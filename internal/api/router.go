@@ -764,6 +764,7 @@ type Router struct {
 	gitCommits                   *gitCommitsCache                                           // brief provider-side cache for the deploy sheet's commits list
 	gitConn                      gitConnectionStore                                         // nil is valid: provider connection health is then not recorded
 	gitRel                       gitReliabilityStore                                        // nil is valid: webhook registration and poll bookkeeping are then not recorded
+	retryRegistryNext            map[string]time.Time                                       // guarded by gitEnqueueMu: when the last automatic retry per registry host is due
 	gitEnqueueMu                 sync.Mutex                                                 // serializes the dedupe check and enqueue of a git head, so a webhook and the poller never both queue one commit
 	lostImageNoted               sync.Map                                                   // app and image refs already given a not-rebuilt event this process
 	gitOAuthLocks                gitOAuthLocks                                              // per-provider mutexes serializing OAuth token refresh

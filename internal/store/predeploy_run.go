@@ -37,3 +37,13 @@ func (db *DB) ReleaseIDPreviouslyServed(ctx context.Context, service, releaseID 
 	}
 	return n > 0, nil
 }
+
+// PreDeployRanSince reports whether any pre-deploy command succeeded for service at or after since.
+func (db *DB) PreDeployRanSince(ctx context.Context, service string, since time.Time) (bool, error) {
+	var n int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM service_predeploy_runs WHERE service_name = ? AND ran_at >= ?`,
+		service, since.Unix()).Scan(&n); err != nil {
+		return false, fmt.Errorf("store: check recent pre-deploy run for %q: %w", service, err)
+	}
+	return n > 0, nil
+}

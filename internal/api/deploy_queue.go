@@ -83,7 +83,7 @@ func (rt *Router) deployBlocker(ctx context.Context, name string) bool {
 		return false
 	}
 	for _, a := range queued {
-		if a.ServiceName == name {
+		if a.ServiceName == name && !retryWaiting(a, time.Now()) {
 			return true
 		}
 	}
@@ -299,6 +299,20 @@ func (rt *Router) startQueued(ctx context.Context) []store.DeployAttempt {
 	}
 	var started []store.DeployAttempt
 	for _, a := range queued {
+		if hr, ok := queuedRequest(a); ok && hr.Retry != nil {
+			// A retry yields to any newer deploy and never holds the app's slot while it backs off.
+			if rt.retryObsolete(ctx, a) || retryWaiting(a, time.Now()) {
+				continue
+			}
+			// Approval rules may have changed while it waited; a retry never mints an approval.
+			if why := rt.retryStartRefusal(ctx, a); why != "" {
+				rt.logger.Info("api: deploy retry: dropped", slog.String("attempt_id", a.ID), slog.String("name", a.ServiceName), slog.String("why", why))
+				if moved, err := rt.deploySafety.CancelDeployAttempt(ctx, a.ID, store.DeployAttemptStatusQueued, "auto-retry", time.Now()); err == nil && moved {
+					rt.dropRetry(ctx, a)
+				}
+				continue
+			}
+		}
 		if busy[a.ServiceName] {
 			continue
 		}
@@ -464,6 +478,9 @@ func (rt *Router) waitFor(ctx context.Context, a store.DeployAttempt, app []stor
 	case store.DeployAttemptStatusHeld:
 		return waitState{Reason: heldWaitReason(a.Reason)}
 	case store.DeployAttemptStatusQueued:
+		if hr, ok := queuedRequest(a); ok && retryWaiting(a, time.Now()) {
+			return waitState{Reason: "retrying at " + hr.Retry.NextAt.UTC().Format(time.RFC3339)}
+		}
 	default:
 		return waitState{}
 	}

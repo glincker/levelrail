@@ -176,3 +176,46 @@ func init() {
 		Description: "When on, an app whose built image was removed from its server before its container started is rebuilt from the same commit once, through the normal deploy queue, freeze windows and approvals. Off only reports it. The next reconcile pass uses a changed value.",
 	})
 }
+
+// Automatic retry of a deploy that failed on a network or rate limit blip.
+const (
+	KeyDeploysAutoRetry               = "deploys.auto_retry"
+	KeyDeploysAutoRetryMax            = "deploys.auto_retry_max"
+	KeyDeploysAutoRetryBackoffSeconds = "deploys.auto_retry_backoff_seconds"
+	KeyDeploysAutoRetryMaxWaitSeconds = "deploys.auto_retry_max_wait_seconds"
+	KeyDeploysAutoRetryMaxInFlight    = "deploys.auto_retry_max_in_flight"
+	KeyDeploysAutoRetryCooldown       = "deploys.auto_retry_registry_cooldown_seconds"
+)
+
+func init() {
+	Register(Definition{
+		Key: KeyDeploysAutoRetry, Category: CategoryDeploys, Kind: KindBool, Default: "true", Env: "APP_DEPLOY_AUTO_RETRY", Apply: ApplyLive,
+		Title:       "Retry deploys after a network blip",
+		Description: "When on, a git deploy that failed on a registry rate limit, an unreachable git host, a registry push error or an unreachable Docker daemon is retried through the normal deploy queue, freeze windows and approvals. Build, test, health check and config failures never retry. A change applies to the next failed deploy.",
+	})
+	Register(Definition{
+		Key: KeyDeploysAutoRetryMax, Category: CategoryDeploys, Kind: KindInt, Default: "2", Env: "APP_DEPLOY_AUTO_RETRY_MAX", Apply: ApplyLive,
+		CheckValue: intRangeCheck(0, 10), Title: "Automatic deploy retries",
+		Description: "Most retries one failed deploy gets, between 0 and 10; 0 turns retrying off. A change applies to the next failed deploy.",
+	})
+	Register(Definition{
+		Key: KeyDeploysAutoRetryBackoffSeconds, Category: CategoryDeploys, Kind: KindInt, Default: "60", Env: "APP_DEPLOY_AUTO_RETRY_BACKOFF_SECONDS", Apply: ApplyLive,
+		CheckValue: intRangeCheck(1, 3600), Title: "Deploy retry backoff",
+		Description: "Seconds before the first retry, between 1 and 3600. Each further retry waits twice as long, spread by up to 100 percent random jitter. A change applies to the next failed deploy.",
+	})
+	Register(Definition{
+		Key: KeyDeploysAutoRetryMaxWaitSeconds, Category: CategoryDeploys, Kind: KindInt, Default: "3600", Env: "APP_DEPLOY_AUTO_RETRY_MAX_WAIT_SECONDS", Apply: ApplyLive,
+		CheckValue: intRangeCheck(60, 21600), Title: "Deploy retry total wait",
+		Description: "Longest a failed deploy keeps retrying, in seconds from its first failure, between 60 and 21600. A retry that would start later than this is not queued. A change applies to the next failed deploy.",
+	})
+	Register(Definition{
+		Key: KeyDeploysAutoRetryMaxInFlight, Category: CategoryDeploys, Kind: KindInt, Default: "5", Env: "APP_DEPLOY_AUTO_RETRY_MAX_IN_FLIGHT", Apply: ApplyLive,
+		CheckValue: intRangeCheck(1, 100), Title: "Deploy retries waiting at once",
+		Description: "Most automatic deploy retries waiting across all apps, between 1 and 100, so one outage does not queue a retry for every app. A change applies to the next failed deploy.",
+	})
+	Register(Definition{
+		Key: KeyDeploysAutoRetryCooldown, Category: CategoryDeploys, Kind: KindInt, Default: "15", Env: "APP_DEPLOY_AUTO_RETRY_REGISTRY_COOLDOWN_SECONDS", Apply: ApplyLive,
+		CheckValue: intRangeCheck(0, 3600), Title: "Deploy retry registry cooldown",
+		Description: "Least seconds between two automatic retries that use the same registry, between 0 and 3600; 0 turns the spacing off. A change applies to the next failed deploy.",
+	})
+}

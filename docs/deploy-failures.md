@@ -163,6 +163,14 @@ The image this control plane built for the app was removed from the server (for 
 ### unknown
 No known class matched. The excerpt and the full deploy log (`apps deploys logs <name> <deploy-id>`) are the source of truth.
 
+## Automatic retry
+
+A git deploy (push webhook, poll or schedule) that failed on a registry rate limit (`registry_rate_limited`), an unreachable git host (`git_host_unreachable`), a registry push error (`registry_push_failed`) or an unreachable Docker daemon (`docker_unreachable`) is retried by the control plane. Nothing else retries: a failed build, a Dockerfile or lockfile error, a full disk, a corrupt image, a failed health check, a bad config, a rollback and a deploy you canceled each stay one attempt.
+
+A retry is a new attempt that points back at the failed one (`rerun_of`) and carries `retry` with its number, the maximum and the failure class. It waits in the normal deploy queue with a growing delay (the backoff doubles each time and adds up to 25 percent jitter), so freeze windows and the emergency lock still apply. It never carries a freeze override. Any newer deploy of the app replaces a waiting retry, and canceling the queued retry ends the chain. An app in a protected environment is not retried, because each deploy there needs a person's approval. A deploy whose pre-deploy command already ran is not retried, so a migration never runs twice. A failure that is being retried raises no notification; the last attempt's outcome does.
+
+Runtime settings control it, each applies to the next failed deploy: `deploys.auto_retry` (the switch, on by default), `deploys.auto_retry_max` (default 2, 0 turns it off), `deploys.auto_retry_backoff_seconds` (default 60), `deploys.auto_retry_max_wait_seconds` (total wait cap), `deploys.auto_retry_max_in_flight` (retries waiting across apps) and `deploys.auto_retry_registry_cooldown_seconds` (spacing per registry). A retry keeps its original deploy order, so it never overwrites a newer deploy, and it is refused for tag deploys, after the deploy step started, and when the environment became protected. See [Runtime settings](/runtime-settings#deploys). `levelrail-cli apps deploys show <app> <id>` prints the retry state.
+
 ## Repair a failed deploy
 
 A repair session turns one failed deploy into typed proposals, applies the one you approve, redeploys and checks the result. It uses the same deterministic rules as the diagnosis. No model is called and nothing is written to your repository.

@@ -280,6 +280,14 @@ func (db *DB) TransitionDeployAttempt(ctx context.Context, id, from, to, reason 
 
 // SetDeployAttemptReason records why an attempt was held, superseded or
 // allowed through a freeze.
+// SetDeployAttemptSequence records the trigger order on an attempt row that was queued without one.
+func (db *DB) SetDeployAttemptSequence(ctx context.Context, id string, seq int64) error {
+	if _, err := db.ExecContext(ctx, `UPDATE deploy_attempts SET sequence = ? WHERE id = ?`, seq, id); err != nil {
+		return fmt.Errorf("store: set deploy attempt %q sequence: %w", id, err)
+	}
+	return nil
+}
+
 func (db *DB) SetDeployAttemptReason(ctx context.Context, id, reason string) error {
 	reason = secretmask.Mask(reason)
 	if _, err := db.ExecContext(ctx, `UPDATE deploy_attempts SET reason = ? WHERE id = ?`, reason, id); err != nil {

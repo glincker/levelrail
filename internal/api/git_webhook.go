@@ -521,6 +521,12 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 		return http.StatusInternalServerError, "deploy failed"
 	}
 	defer cleanup()
+	if order != nil && order.Automatic && order.Before == "" && order.CommitAt.IsZero() {
+		// A replayed deploy has no push payload, so read the commit ordering from the checkout.
+		o := *order
+		o.Before, o.CommitAt = checkoutCommitOrder(sourceDir, checkoutRef)
+		order = &o
+	}
 
 	// Services fan out via DeploySpec. validateGitSourceServices makes them mutually exclusive with AdditionalServices, so this is the one decision point.
 	// A never-deployed app whose repo has only a Procfile fans out too; a deployed app keeps its single-service route.

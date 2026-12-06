@@ -558,6 +558,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DEPLOY_STOP_FIRST_DEFAULT` | [`deploy.stop_first_default`](/runtime-settings#deploys) | `true` |
 | `APP_UPLOAD_MAX_BYTES` | [`deploy.upload_max_bytes`](/runtime-settings#deploys) | `536870912` |
 | `APP_DEPLOY_WATCH_WINDOW` | [`deploy.watch_window`](/runtime-settings#deploys) | `5m` |
+| `APP_DEPLOY_AUTO_RETRY` | [`deploys.auto_retry`](/runtime-settings#deploys) | `true` |
+| `APP_DEPLOY_AUTO_RETRY_BACKOFF_SECONDS` | [`deploys.auto_retry_backoff_seconds`](/runtime-settings#deploys) | `60` |
+| `APP_DEPLOY_AUTO_RETRY_MAX` | [`deploys.auto_retry_max`](/runtime-settings#deploys) | `2` |
+| `APP_DEPLOY_AUTO_RETRY_MAX_IN_FLIGHT` | [`deploys.auto_retry_max_in_flight`](/runtime-settings#deploys) | `5` |
+| `APP_DEPLOY_AUTO_RETRY_MAX_WAIT_SECONDS` | [`deploys.auto_retry_max_wait_seconds`](/runtime-settings#deploys) | `3600` |
+| `APP_DEPLOY_AUTO_RETRY_REGISTRY_COOLDOWN_SECONDS` | [`deploys.auto_retry_registry_cooldown_seconds`](/runtime-settings#deploys) | `15` |
 | `APP_DEPLOY_COALESCE_WINDOW` | [`deploys.coalesce_window`](/runtime-settings#deploys) | `15s` |
 | `APP_PROMOTE_MIN_HEALTHY_DURATION` | [`deploys.promote_min_healthy`](/runtime-settings#deploys) | `0s` |
 | `APP_REBUILD_LOST_IMAGES` | [`deploys.rebuild_lost_images`](/runtime-settings#deploys) | `true` |

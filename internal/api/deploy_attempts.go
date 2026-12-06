@@ -107,6 +107,16 @@ func (rt *Router) beginBuildDeployAttempt(ctx context.Context, req deploy.Reques
 			return "", fallback, noop, noopCommit
 		}
 	}
+	if adopted && seq > 0 {
+		// A queued row has no order until it starts; a retry of this attempt needs it.
+		if setter, ok := rt.deployAttempts.(interface {
+			SetDeployAttemptSequence(ctx context.Context, id string, seq int64) error
+		}); ok {
+			if err := setter.SetDeployAttemptSequence(ctx, id, seq); err != nil {
+				rt.logger.Warn("api: trigger build: record deploy sequence failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
+			}
+		}
+	}
 	if note := freezeOverrideNoteFrom(ctx); note != "" && rt.deploySafety != nil {
 		if err := rt.deploySafety.SetDeployAttemptReason(ctx, id, note); err != nil {
 			rt.logger.Error("api: trigger build: record freeze override failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
@@ -150,13 +160,15 @@ func (rt *Router) beginBuildDeployAttempt(ctx context.Context, req deploy.Reques
 			return
 		}
 		go rt.AfterBuildFinish(req.ServiceName)
+		// A failure that is being retried is not announced; the last attempt's outcome is.
+		retrying := deployErr != nil && rt.scheduleAutoRetry(finishCtx, id, errMsg)
 		// Fires only after FinishDeployAttempt persists the terminal status.
-		if rt.deployNotifier != nil {
+		if rt.deployNotifier != nil && !retrying {
 			outcome := alerting.DeployOutcome{
 				AppName: req.ServiceName, Image: image, Succeeded: deployErr == nil, Error: errMsg, AttemptID: id,
 			}
 			if deployErr == nil {
-				outcome.ReleaseNotes = rt.releaseNotesForDeploy(finishCtx, req.ServiceName, "")
+				outcome.ReleaseNotes = joinReleaseNotes(rt.releaseNotesForDeploy(finishCtx, req.ServiceName, ""), rt.changeSummaryFor(finishCtx, req.ServiceName, id))
 			}
 			rt.deployNotifier.Dispatch(finishCtx, resourceIDForApp(req.ServiceName), outcome)
 		}
@@ -269,6 +281,8 @@ type deployAttemptResource struct {
 	// its 1-based place in that chain, set by the list and single endpoints.
 	RerunOf       string `json:"rerun_of,omitempty"`
 	ChainPosition int    `json:"chain_position,omitempty"`
+	// Retry is set when the deploy is an automatic retry of a network or rate limit failure.
+	Retry *retryResource `json:"retry,omitempty"`
 	// PreviewImageURL is set when a deploy preview thumbnail exists.
 	PreviewImageURL string `json:"preview_image_url,omitempty"`
 	// DeployURL is this deploy's own immutable address while a retained copy exists.
@@ -341,6 +355,7 @@ func toDeployAttemptResource(a store.DeployAttempt) deployAttemptResource {
 		SupersededBy:      a.SupersededBy,
 		CanceledBy:        a.CanceledBy,
 		RerunOf:           a.RerunOf,
+		Retry:             retryResourceOf(a, time.Now()),
 	}
 }
 

@@ -483,6 +483,12 @@ deploy.stop_first_default
 deploy.upload_max_bytes
 deploy.watch_window
 deployments.summary_cache_seconds
+deploys.auto_retry
+deploys.auto_retry_backoff_seconds
+deploys.auto_retry_max
+deploys.auto_retry_max_in_flight
+deploys.auto_retry_max_wait_seconds
+deploys.auto_retry_registry_cooldown_seconds
 deploys.coalesce_window
 deploys.promote_min_healthy
 deploys.rebuild_lost_images

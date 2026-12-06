@@ -11,6 +11,7 @@ import type { DeployAttemptSource } from '../types/deployAttempt'
 import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { DeployDiffPanel } from './DeployDiffPanel'
 import { DeployCompareCommitsCard } from './DeployCompareCommitsCard'
+import { DeployWhatChanged } from './DeployWhatChanged'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -63,6 +64,8 @@ export function DeployCompareView({
       </div>
 
       <DeployDiffPanel compare={compare} />
+
+      <DeployWhatChanged compare={compare} />
 
       <DeployCompareCommitsCard appName={appName} compare={compare} />
 

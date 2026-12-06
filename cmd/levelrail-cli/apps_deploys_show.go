@@ -98,6 +98,16 @@ func printDeployAttemptDetail(w io.Writer, a deployAttemptResource) {
 	if a.FinishedAt != nil {
 		_, _ = fmt.Fprintf(w, "finished: %s\n", a.FinishedAt.Format(time.RFC3339))
 	}
+	if r := a.Retry; r != nil {
+		line := fmt.Sprintf("retry:    %d of %d, after %s", r.Attempt, r.Max, r.Code)
+		if r.NextAt != nil {
+			line += ", next at " + r.NextAt.Format(time.RFC3339)
+		}
+		_, _ = fmt.Fprintln(w, line)
+	}
+	if a.RerunOf != "" {
+		_, _ = fmt.Fprintf(w, "rerun of: %s\n", a.RerunOf)
+	}
 	if a.Failure != nil {
 		_, _ = fmt.Fprintln(w)
 		printDeployFailure(w, a.Failure)

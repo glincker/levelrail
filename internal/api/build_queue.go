@@ -519,6 +519,8 @@ func (rt *Router) handleKillAllBuilds(w http.ResponseWriter, r *http.Request) {
 			rt.logger.Warn("api: kill all builds: cancel queued failed", slog.String("attempt_id", a.ID), slog.String("error", cerr.Error()))
 		case !moved:
 			item.Error = "the build started or finished before the cancel landed"
+		default:
+			rt.retryDroppedIfWaiting(ctx, a)
 		}
 		out.add(item)
 	}

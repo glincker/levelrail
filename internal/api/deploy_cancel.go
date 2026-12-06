@@ -70,6 +70,7 @@ func (rt *Router) handleCancelDeploy(w http.ResponseWriter, r *http.Request) {
 			rt.writeCancelConflict(w, r, a.ID, "the deploy started or finished before the cancel landed")
 			return
 		}
+		rt.retryDroppedIfWaiting(ctx, *a)
 	case store.DeployAttemptStatusRunning:
 		switch rt.cancels.Cancel(a.ID, by) {
 		case deploy.CancelTooLate:

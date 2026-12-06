@@ -163,17 +163,18 @@ var classes = []class{
 		fix:      "Add a Docker Hub access token under Integrations so pulls are authenticated, or wait for the window to reset and retry.",
 		patterns: []string{"toomanyrequests", "pull rate limit", "429 too many requests"},
 	},
-	{
-		code: CodeRegistryPushFailed, retryable: true,
-		cause:    "Pushing the built image to the registry failed.",
-		fix:      "Check the registry credential and repository permissions, and that the registry is reachable from the build node, then retry.",
-		patterns: []string{"failed to push", "error pushing", "push access denied", "blob upload unknown", "pushing to registry"},
-	},
+	// Auth sits before push so a bad credential is never read as a retryable push failure.
 	{
 		code:     CodeRegistryAuthFailed,
 		cause:    "The registry rejected the credentials, or no credential was supplied for a private registry.",
 		fix:      "Add or refresh the registry credential for this registry host (check the username, token scope and expiry), then retry.",
-		patterns: []string{"unauthorized: authentication required", "requested access to the resource is denied", "no basic auth credentials", "incorrect username or password", "denied: permission_denied", "401 unauthorized", "authentication required", "unauthorized: incorrect"},
+		patterns: []string{"unauthorized: authentication required", "requested access to the resource is denied", "no basic auth credentials", "incorrect username or password", "denied: permission_denied", "401 unauthorized", "authentication required", "unauthorized: incorrect", "push access denied", "insufficient_scope", "403 forbidden"},
+	},
+	{
+		code: CodeRegistryPushFailed, retryable: true,
+		cause:    "Pushing the built image to the registry failed.",
+		fix:      "Check the registry credential and repository permissions, and that the registry is reachable from the build node, then retry.",
+		patterns: []string{"failed to push", "error pushing", "blob upload unknown", "pushing to registry"},
 	},
 	{
 		code:     CodePlatformMismatch,

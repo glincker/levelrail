@@ -1,0 +1,5 @@
+{
+  "code": "registry_auth_failed",
+  "retryable": false,
+  "excerpt_contains": ["push access denied"]
+}
