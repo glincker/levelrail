@@ -9,6 +9,7 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { postImageImport, putImage } from './organizationProfile'
 import { useApiMutation } from './useApiMutation'
+import { sessionKeys } from './security'
 
 export const ACCOUNT_AVATAR_MAX_BYTES = Number(
   import.meta.env.VITE_ACCOUNT_AVATAR_MAX_BYTES ?? 262144,
@@ -38,7 +39,7 @@ export function useUploadMyAvatar() {
       file: Blob
       onProgress?: (fraction: number) => void
     }) => putImage(PATH, file, onProgress),
-    invalidate: [selfAvatarVersionKey],
+    invalidate: [selfAvatarVersionKey, sessionKeys.current()],
   })
 }
 
@@ -54,7 +55,7 @@ export function useRemoveMyAvatar() {
         )
       }
     },
-    invalidate: [selfAvatarVersionKey],
+    invalidate: [selfAvatarVersionKey, sessionKeys.current()],
   })
 }
 
@@ -62,7 +63,7 @@ export function useImportMyAvatar() {
   return useApiMutation({
     meta: { errorToast: false },
     fn: (url: string) => postImageImport(`${PATH}/import`, url),
-    invalidate: [selfAvatarVersionKey],
+    invalidate: [selfAvatarVersionKey, sessionKeys.current()],
   })
 }
 

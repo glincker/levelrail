@@ -7,6 +7,8 @@ import (
 	"github.com/glincker/levelrail/internal/netclient"
 	"log/slog"
 	"net/http"
+	"slices"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -148,15 +150,30 @@ func (rt *Router) handleListRuntimeSettings(w http.ResponseWriter, r *http.Reque
 		rt.internalError(w, "api: list runtime settings", err)
 		return
 	}
-	pending, err := rt.runtimeSettings.AnyPendingRestart(r.Context())
-	if err != nil {
-		rt.internalError(w, "api: runtime settings pending restart", err)
-		return
+	// pending_restart stays instance wide even when keys narrows the list.
+	pending := slices.ContainsFunc(all, func(s runtimesettings.Setting) bool { return s.PendingRestart })
+	if q := r.URL.Query(); q.Has("keys") {
+		all = settingsNamed(all, q.Get("keys"))
 	}
 	writeJSON(w, http.StatusOK, runtimeSettingsList{
 		Settings: all,
 		Restart:  runtimeSettingsRestart{Supported: rt.restartResource().Supported, PendingRestart: pending},
 	})
+}
+
+// settingsNamed keeps the settings listed in the comma separated keys; unknown keys are ignored.
+func settingsNamed(all []runtimesettings.Setting, keys string) []runtimesettings.Setting {
+	wanted := map[string]bool{}
+	for _, k := range strings.Split(keys, ",") {
+		wanted[strings.TrimSpace(k)] = true
+	}
+	out := []runtimesettings.Setting{}
+	for _, s := range all {
+		if wanted[s.Key] {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 func (rt *Router) handleGetRuntimeSetting(w http.ResponseWriter, r *http.Request) {

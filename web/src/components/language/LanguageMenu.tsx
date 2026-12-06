@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
@@ -51,7 +52,9 @@ export function LanguageMenu({
   className,
 }: LanguageMenuProps) {
   const { t, i18n } = useTranslation('common')
-  const addonCodes = useAddonLanguages()
+  const [open, setOpen] = useState(false)
+  // The installed list only labels menu rows; an active add-on language was registered on restore.
+  const addonCodes = useAddonLanguages(open)
   const options = supportedLanguages(i18n)
   const nameOf = (code: string) =>
     languageFlag(code)?.native ??
@@ -65,7 +68,7 @@ export function LanguageMenu({
   const label = t('language.change', { language: nameOf(value) })
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         disabled={disabled}
         aria-label={label}

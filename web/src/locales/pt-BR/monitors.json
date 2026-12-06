@@ -56,7 +56,8 @@
     "urlPlaceholder": "https://example.com/health",
     "controlPlane": "Plano de controle",
     "locations": "Verificar a partir de",
-    "locationsHint": "Fora do ar só quando a maioria dos locais que respondem falha. Desconhecido quando metade ou menos responde."
+    "locationsHint": "Fora do ar só quando a maioria dos locais que respondem falha. Desconhecido quando metade ou menos responde.",
+    "locationsRequired": "Escolha pelo menos um local."
   },
   "delete": {
     "action": "Excluir {{name}}",

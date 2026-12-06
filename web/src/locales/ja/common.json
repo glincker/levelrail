@@ -52,6 +52,7 @@
     "promotedPending": "昇格は承認待ちです。",
     "promoteFailed": "昇格できませんでした。",
     "deployNow": "今すぐデプロイ",
+    "loadOlder": "以前のデプロイを読み込む",
     "latest": "最新のデプロイ",
     "earlier": "以前のデプロイ",
     "failedLog": "失敗したステージのログを表示",
@@ -684,7 +685,8 @@
     "navAttention": "{{count}}件に対応が必要です",
     "headerMore": "その他のヘッダー操作",
     "headerUtilities": "その他: 新機能、チャット、ヘルプ、テーマ",
-    "chat": "チャット"
+    "chat": "チャット",
+    "appsLoadError": "アプリを読み込めませんでした"
   },
   "cliConsole": {
     "title": "コンソール",

@@ -26,6 +26,7 @@
     "promotedPending": "La promoción espera aprobación.",
     "promoteFailed": "No se pudo promover.",
     "deployNow": "Desplegar ahora",
+    "loadOlder": "Cargar despliegues anteriores",
     "latest": "Último despliegue",
     "earlier": "Despliegues anteriores",
     "failedLog": "Ver registro de la etapa fallida",
@@ -604,7 +605,8 @@
       }
     },
     "headerUtilities": "Más: novedades, chat, ayuda y tema",
-    "chat": "Chat"
+    "chat": "Chat",
+    "appsLoadError": "No se pudieron cargar las apps"
   },
   "login": {
     "signInTitle": "Iniciar sesión",

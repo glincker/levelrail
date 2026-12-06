@@ -52,6 +52,7 @@
     "promotedPending": "Promotion is waiting for approval.",
     "promoteFailed": "Could not promote.",
     "deployNow": "Deploy now",
+    "loadOlder": "Load older deploys",
     "latest": "Latest deploy",
     "earlier": "Earlier deploys",
     "failedLog": "View failing stage log",
@@ -696,7 +697,8 @@
     "navAttention": "{{count}} need attention",
     "headerMore": "More header controls",
     "headerUtilities": "More: what's new, chat, help and theme",
-    "chat": "Chat"
+    "chat": "Chat",
+    "appsLoadError": "Could not load apps"
   },
   "cliConsole": {
     "title": "Console",

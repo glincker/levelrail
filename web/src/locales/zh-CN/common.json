@@ -52,6 +52,7 @@
     "promotedPending": "提升正在等待审批。",
     "promoteFailed": "无法提升。",
     "deployNow": "立即部署",
+    "loadOlder": "加载更早的部署",
     "latest": "最新部署",
     "earlier": "更早的部署",
     "failedLog": "查看失败阶段日志",
@@ -684,7 +685,8 @@
     "navAttention": "{{count}} 项需要处理",
     "headerMore": "更多顶部栏控件",
     "headerUtilities": "更多：新功能、聊天、帮助和主题",
-    "chat": "聊天"
+    "chat": "聊天",
+    "appsLoadError": "无法加载应用"
   },
   "cliConsole": {
     "title": "控制台",

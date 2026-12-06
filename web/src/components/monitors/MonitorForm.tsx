@@ -14,7 +14,11 @@ import type {
   Monitor,
   MonitorKind,
 } from '../../types/monitor'
-import { CONTROL_PLANE, LocationPicker } from './LocationPicker'
+import {
+  CONTROL_PLANE,
+  LOCATIONS_ERROR_ID,
+  LocationPicker,
+} from './LocationPicker'
 
 // Defaults are the common case so a URL alone is enough to save.
 const DEFAULT_INTERVAL_SECONDS = 60
@@ -97,6 +101,8 @@ export function MonitorForm({ onDone }: { onDone: () => void }) {
   const [statusLink, setStatusLink] = useState(false)
   const [locations, setLocations] = useState<string[]>([CONTROL_PLANE])
   const remoteKind = kind === 'http' || kind === 'tcp'
+  // An empty selection would silently fall back to a control plane check.
+  const noLocation = remoteKind && locations.length === 0
   const hostKind = kind === 'tcp' || kind === 'tls'
   const nameKind = kind === 'dns' || kind === 'ping'
   const [error, setError] = useState<string | null>(null)
@@ -321,7 +327,12 @@ export function MonitorForm({ onDone }: { onDone: () => void }) {
       {remoteKind ? (
         <LocationPicker value={locations} onChange={setLocations} />
       ) : null}
-      <Button type="submit" size="sm" disabled={create.isPending}>
+      <Button
+        type="submit"
+        size="sm"
+        disabled={create.isPending || noLocation}
+        aria-describedby={noLocation ? LOCATIONS_ERROR_ID : undefined}
+      >
         {create.isPending ? t('form.saving') : t('form.save')}
       </Button>
       {error ? (

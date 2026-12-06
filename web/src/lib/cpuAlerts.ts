@@ -20,6 +20,10 @@ export const CPU_ALERT_SETTINGS = {
   },
 } as const
 
+export const CPU_ALERT_SETTING_KEYS: readonly string[] = Object.values(
+  CPU_ALERT_SETTINGS,
+).flatMap((s) => [s.percent, s.minutes])
+
 export type CpuAlertId = keyof typeof CPU_ALERT_SETTINGS
 
 export function isCpuAlertId(id: string): id is CpuAlertId {

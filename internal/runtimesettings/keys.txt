@@ -462,6 +462,7 @@ deploy.cutover_gap_window
 deploy.drain_timeout
 deploy.explain_log_lines
 deploy.git_history_scan_depth
+deploy.history_page_size
 deploy.image_config_scan
 deploy.inline_source_keep
 deploy.inline_source_max_bytes
@@ -497,6 +498,8 @@ disk.history_retention_days
 disk.history_sample_interval
 disk.low_free_mb
 disk.reserve_mb
+disk.usage_fetch_timeout
+disk.usage_max_age_factor
 dns.authority_warn_ttl_seconds
 dns.cache_bytes
 dns.cache_max_ttl
@@ -1004,6 +1007,9 @@ security.webhook_replay_protection
 security.webhook_replay_window
 security.webhook_require_signed_commits
 setup.https_issuing_window_minutes
+shell.live_max_entry_bytes
+shell.live_section_timeout
+shell.live_slow_skip
 shell.section_timeout
 sizing.cpu_margin_pct
 sizing.lookback

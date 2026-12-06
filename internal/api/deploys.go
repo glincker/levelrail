@@ -850,13 +850,13 @@ func (rt *Router) handleAppStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	out := appStatusResource{Conditions: conditions, Backoff: crashBackoffFrom(conditions, time.Now())}
 	if rt.deployAttempts != nil {
-		attempts, err := rt.deployAttempts.ListDeployAttempts(r.Context(), name)
+		newest, err := rt.latestDeployAttempt(r.Context(), name)
 		if err != nil {
 			rt.logger.Warn("api: app status: list attempts failed", slog.String("error", err.Error()), slog.String("name", name))
-		} else if len(attempts) > 0 {
+		} else if newest != nil {
 			var res deployAttemptResource
-			applyDeployOutcome(&res, attempts[0], true, conditions)
-			out.DeployID = attempts[0].ID
+			applyDeployOutcome(&res, *newest, true, conditions)
+			out.DeployID = newest.ID
 			out.Outcome = res.Outcome
 			out.OutcomeReason = res.OutcomeReason
 			out.RolloutCrashLoopRestarts = res.RolloutCrashLoopRestarts
@@ -882,11 +882,11 @@ func (rt *Router) markRestartRollingOut(ctx context.Context, svc store.DesiredSe
 	if rt.deployAttempts == nil || svc.Suspended {
 		return conditions
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, svc.Name)
-	if err != nil || len(attempts) == 0 {
+	latest, err := rt.latestDeployAttempt(ctx, svc.Name)
+	if err != nil || latest == nil {
 		return conditions
 	}
-	newest := attempts[0]
+	newest := *latest
 	if newest.Source != store.DeployAttemptSourceRestart || newest.Status != store.DeployAttemptStatusSucceeded || newest.RolloutState == store.RolloutStateServing {
 		return conditions
 	}

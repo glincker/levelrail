@@ -10,6 +10,7 @@ import {
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import {
   CPU_ALERT_SETTINGS,
+  CPU_ALERT_SETTING_KEYS,
   isCpuAlertId,
   settingNumber,
 } from '../../lib/cpuAlerts'
@@ -25,7 +26,7 @@ import { toast } from '@/components/ui/toast'
 function BuiltInCpuAlerts() {
   const { t } = useTranslation('nodes')
   const defaults = useDefaultAlerts()
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings(CPU_ALERT_SETTING_KEYS)
   const set = useSetDefaultAlertEnabled()
 
   if (defaults.isPending) return <Skeleton className="h-24 w-full" />
@@ -94,7 +95,7 @@ function BuiltInCpuAlerts() {
 function ContainerCpuRuleForm() {
   const { t } = useTranslation('nodes')
   const apps = useAppListOptional()
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings(CPU_ALERT_SETTING_KEYS)
   const [picked, setPicked] = useState('')
   const [percent, setPercent] = useState<string>()
   const [minutes, setMinutes] = useState<string>()

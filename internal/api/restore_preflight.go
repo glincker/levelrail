@@ -43,6 +43,7 @@ type restorePreflightResponse struct {
 }
 
 func restorePreflightTimeout() time.Duration {
+	// ref: 931f2165cb5f
 	if d, err := time.ParseDuration(os.Getenv(restorePreflightTimeoutEnv)); err == nil && d > 0 {
 		return d
 	}

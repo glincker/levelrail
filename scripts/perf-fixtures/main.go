@@ -23,12 +23,18 @@ func main() {
 	nodes := flag.Int("nodes", 50, "nodes to create")
 	deploys := flag.Int("deploys", 20000, "deploy attempts to create")
 	seed := flag.Uint64("seed", 1, "random seed")
+	envs := flag.Int("envs", 0, "env vars per app")
+	domains := flag.Int("domains", 0, "domains per app")
+	place := flag.Bool("place", false, "place apps round-robin on the seeded nodes")
 	flag.Parse()
 	if *dir == "" {
 		fmt.Fprintln(os.Stderr, "perf-fixtures: -data-dir is required")
 		os.Exit(2)
 	}
-	cfg := stressseed.Config{Apps: *apps, Databases: *dbs, Nodes: *nodes, Deploys: *deploys, Seed: *seed}
+	cfg := stressseed.Config{Apps: *apps, Databases: *dbs, Nodes: *nodes, Deploys: *deploys, Seed: *seed, EnvsPerApp: *envs, DomainsPerApp: *domains}
+	if *place {
+		cfg.NodeIDs = stressseed.NodeIDs(*nodes)
+	}
 	if err := run(*dir, cfg); err != nil {
 		fmt.Fprintln(os.Stderr, "perf-fixtures:", err)
 		os.Exit(1)

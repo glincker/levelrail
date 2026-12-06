@@ -52,6 +52,7 @@
     "promotedPending": "A promoção está aguardando aprovação.",
     "promoteFailed": "Não foi possível promover.",
     "deployNow": "Fazer deploy agora",
+    "loadOlder": "Carregar deploys anteriores",
     "latest": "Último deploy",
     "earlier": "Deploys anteriores",
     "failedLog": "Ver o log da etapa que falhou",
@@ -702,7 +703,8 @@
     "navAttention": "{{count}} requerem atenção",
     "headerMore": "Mais controles do cabeçalho",
     "headerUtilities": "Mais: novidades, chat, ajuda e tema",
-    "chat": "Chat"
+    "chat": "Chat",
+    "appsLoadError": "Não foi possível carregar os apps"
   },
   "cliConsole": {
     "title": "Console",

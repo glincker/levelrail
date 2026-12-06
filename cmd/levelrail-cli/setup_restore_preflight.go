@@ -18,6 +18,7 @@ const restorePreflightPath = "/api/v1/setup/restore-preflight"
 // runSetupRestorePreflight is the CLI face of the "I am restoring a lost
 // server" setup step. Secrets come from env, a file or a prompt, never flags.
 func runSetupRestorePreflight(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 3fc4305dcd27
 	fs := flag.NewFlagSet(prog+" setup restore-preflight", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	var req apiclient.RestorePreflightRequest

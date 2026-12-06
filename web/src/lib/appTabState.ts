@@ -45,6 +45,8 @@ export function logsTabState(input: {
   attemptCount: number
   conditionCount: number
 }): LogsTabState {
+  // Conditions come from the layout loader, so they can open the tabs before attempts land.
+  if (input.conditionCount > 0) return 'ready'
   if (input.loading) return 'loading'
-  return input.attemptCount > 0 || input.conditionCount > 0 ? 'ready' : 'empty'
+  return input.attemptCount > 0 ? 'ready' : 'empty'
 }

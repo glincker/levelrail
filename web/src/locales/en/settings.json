@@ -4560,7 +4560,7 @@
     "drillFail": "Restore test failed. Take a fresh backup and test again.",
     "drillError": "Restore test could not run",
     "footerKept": "Scheduled snapshots kept: {{retain}}.",
-    "footer": "Scheduled every 24h by default (APP_CONTROL_PLANE_BACKUP_INTERVAL, 0 disables; APP_CONTROL_PLANE_BACKUP_RETAIN). Manual backups are never deleted automatically."
+    "footer": "Manual backups are never deleted automatically."
   },
   "localBackupStatus": {
     "title": "Local backups",

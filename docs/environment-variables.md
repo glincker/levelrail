@@ -319,7 +319,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_PROXY_UNROUTED_TO_LEVELRAIL` | [`proxy.unrouted_to_levelrail`](/runtime-settings#networking) | `false` |
 | `APP_TRUST_LOOPBACK_FORWARDED` | [`security.trust_loopback_forwarded_headers`](/runtime-settings#networking) | `true` |
 | `APP_SETUP_ISSUING_MINUTES` | [`setup.https_issuing_window_minutes`](/runtime-settings#networking) | `15` |
-| `APP_SHELL_SECTION_TIMEOUT` | [`shell.section_timeout`](/runtime-settings#networking) | `2s` |
+| `APP_SHELL_LIVE_MAX_ENTRY_BYTES` | [`shell.live_max_entry_bytes`](/runtime-settings#networking) | `262144` |
+| `APP_SHELL_LIVE_SECTION_TIMEOUT` | [`shell.live_section_timeout`](/runtime-settings#networking) | `2s` |
+| `APP_SHELL_LIVE_SLOW_SKIP` | [`shell.live_slow_skip`](/runtime-settings#networking) | `30s` |
+| `APP_SHELL_SECTION_TIMEOUT` | [`shell.section_timeout`](/runtime-settings#networking) | `1s` |
 | `APP_TEMPLATE_IMPORT_MAX_BYTES` | [`templates.import_max_bytes`](/runtime-settings#networking) | `262144` |
 | `APP_TEMPLATE_IMPORT_TIMEOUT` | [`templates.import_timeout`](/runtime-settings#networking) | `10s` |
 | `APP_ADVISOR_AUTO_APPLY` | [`advisor.auto_apply`](/runtime-settings#deploys) | `false` |
@@ -524,6 +527,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUILD_HOOK_TRIGGERS_PER_MINUTE` | [`deploy.build_hook_triggers_per_minute`](/runtime-settings#deploys) | `6` |
 | `APP_CI_GATE_MAX_WAITS_PER_APP` | [`deploy.ci_gate_max_waits_per_app`](/runtime-settings#deploys) | `4` |
 | `APP_DEPLOY_DRAIN_TIMEOUT` | [`deploy.drain_timeout`](/runtime-settings#deploys) | `15s` |
+| `APP_DEPLOY_HISTORY_PAGE_SIZE` | [`deploy.history_page_size`](/runtime-settings#deploys) | `25` |
 | `APP_INLINE_SOURCE_KEEP` | [`deploy.inline_source_keep`](/runtime-settings#deploys) | `10` |
 | `APP_INLINE_SOURCE_MAX_BYTES` | [`deploy.inline_source_max_bytes`](/runtime-settings#deploys) | `262144` |
 | `APP_INLINE_SOURCE_MAX_FILES` | [`deploy.inline_source_max_files`](/runtime-settings#deploys) | `20` |
@@ -860,6 +864,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DISK_HISTORY_SAMPLE_INTERVAL` | [`disk.history_sample_interval`](/runtime-settings#observability) | `24h` |
 | `APP_DISK_LOW_FREE_MB` | [`disk.low_free_mb`](/runtime-settings#observability) | `1024` |
 | `APP_DISK_RESERVE_MB` | [`disk.reserve_mb`](/runtime-settings#observability) | `16` |
+| `APP_DISK_USAGE_FETCH_TIMEOUT` | [`disk.usage_fetch_timeout`](/runtime-settings#observability) | `30s` |
+| `APP_DISK_USAGE_MAX_AGE_FACTOR` | [`disk.usage_max_age_factor`](/runtime-settings#observability) | `10` |
 | `LEVELRAIL_DNS_EGRESS_LOG_MAX_ROWS` | [`dns.egress_log_max_rows`](/runtime-settings#observability) | `50000` |
 | `LEVELRAIL_DNS_EGRESS_MAX_PORT_SPAN` | [`dns.egress_max_port_span`](/runtime-settings#observability) | `1024` |
 | `LEVELRAIL_DNS_EGRESS_REPORT_MAX_NAMES` | [`dns.egress_report_max_names`](/runtime-settings#observability) | `500` |

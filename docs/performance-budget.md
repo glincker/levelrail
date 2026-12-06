@@ -32,6 +32,33 @@ On SIGTERM the control plane first ends every live SSE stream (clients reconnect
 
 Because the harness runs the whole boot path, a new background loop shows up in its loop count and goroutine total. It does not exercise container work (no Docker), so use the health page of a real instance for the cost of a live reconcile.
 
+## Page request budget
+
+Each main dashboard page has a ceiling for API requests, response bytes and server time on a cold load. The fleet, the request list per page and every ceiling live in `cmd/levelrail/testdata/page_budget.json` (`APP_PAGE_BUDGET_FILE` points the test at another file).
+
+Measured 2026-12-05 on an Apple Silicon laptop under heavy parallel load, with 20 apps, 6 databases, 3 nodes and 160 deploys, Docker unreachable:
+
+| Page | Requests (ceiling) | Response KB (ceiling) | Server ms (ceiling) | Largest response |
+|---|---|---|---|---|
+| Home `/` | 32 (36) | 174 (260) | 108 (1000) | `shell/live`, 45 KB |
+| Apps list `/apps` | 13 (17) | 123 (150) | 53 (800) | `shell/live`, 83 KB |
+| App overview `/apps/{name}/overview` | 61 (65) | 123 (150) | 581 (3000) | `shell/live`, 83 KB |
+| App deploys `/apps/{name}/deploys` | 26 (28) | 101 (120) | 54 (500) | `shell/live`, 83 KB |
+| App logs `/apps/{name}/logs` | 24 (28) | 100 (120) | 51 (500) | `shell/live`, 83 KB |
+| Databases `/databases` | 8 (12) | 91 (110) | 45 (500) | `shell/live`, 83 KB |
+| Nodes `/nodes` | 15 (19) | 94 (120) | 50 (500) | `shell/live`, 83 KB |
+
+- Requests are every `/api/` call, event streams included, that the built dashboard sends in the first 4.5 seconds (`settle_ms`) of a cold load in headless Chromium.
+- Response size is the decoded body, before gzip. Server time is the sum of the page's requests replayed one at a time over loopback, median of 3 rounds. Streams count as requests only.
+- `go test ./cmd/levelrail -run TestPageRequestBudget` seeds the fleet, boots the real control plane and replays the recorded lists. It fails on a ceiling, or when a request no longer answers with the recorded status. `APP_PAGE_BUDGET_TIME_FACTOR` scales the time ceilings on slow or `-race` runners.
+- The Go test cannot see a query newly added to the web app. After changing what a page fetches, run `PERF_PAGE_BUDGET=1 scripts/perf-measure.sh` (needs Python 3 with playwright; not part of CI): it fails on an unlisted request or too many of them. Add `PAGE_BUDGET_WRITE=1` to re-record the lists, then adjust ceilings by hand and say why in the commit.
+
+Every page shares three shell requests: `GET /api/v1/shell` before first paint, the `GET /api/v1/shell/live` bundle of background reads after it (each entry replayed as the caller with its own gates; the dashboard serves those exact URLs from it once, within `VITE_SHELL_LIVE_WINDOW_MS`), and the change stream. Entry timeout (at most 3.5s, under the dashboard's 4s wait), size and the skip after a timeout come from `shell.live_section_timeout`, `shell.live_max_entry_bytes` and `shell.live_slow_skip`; an entry that timed out is left out of the bundle for that long so a slow read is not started twice. The app overview still sends the most requests and takes the most server time.
+
+Deploy history is read in pages (`deploy.history_page_size`, 25 by default, 200 at most) from the `(service_name, started_at, id)` index without the config snapshot. With 500 attempts the list reads and decorates 26 rows, and the status and timeline routes read one row and one bounded window, never the whole history (`TestDeployHistoryReadsStayBounded`).
+
+`BenchmarkDashboardHomeLoad` in `internal/api` still times the home page's fleet queries at 200 and 1000 apps, and [Dashboard at scale](/performance) covers browser timings at 1000 apps.
+
 ## Loops and caches in practice
 
 - Sweeps, schedulers and retention loops use `footprint.Every` or `footprint.Track`; the reconcile pass itself is one `reconcile pass` entry. The archive sweeper holds no timer while the archive policy is off and wakes when the policy is saved. The deploy URL syncer does one cleanup pass and exits when `APP_DEPLOY_URL_KEEP` is 0.

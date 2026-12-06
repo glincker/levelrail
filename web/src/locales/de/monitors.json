@@ -56,7 +56,8 @@
     "urlPlaceholder": "https://example.com/health",
     "controlPlane": "Control Plane",
     "locations": "Prüfen von",
-    "locationsHint": "Ausgefallen nur, wenn die meisten antwortenden Standorte fehlschlagen. Unbekannt, wenn höchstens die Hälfte antwortet."
+    "locationsHint": "Ausgefallen nur, wenn die meisten antwortenden Standorte fehlschlagen. Unbekannt, wenn höchstens die Hälfte antwortet.",
+    "locationsRequired": "Wählen Sie mindestens einen Standort."
   },
   "delete": {
     "action": "{{name}} löschen",

@@ -701,6 +701,9 @@
       "partial_scan": "Älterer Scan, für volle Ergebnisse neu scannen",
       "truncated_index": "SBOM zu groß, nur teilweise indexiert",
       "unindexable_sbom": "SBOM nicht lesbar, App neu bauen"
-    }
+    },
+    "count": "Treffer: {{total}}",
+    "moreIds": "Weitere Advisory-IDs anzeigen: {{total}}",
+    "fewerIds": "Weniger anzeigen"
   }
 }

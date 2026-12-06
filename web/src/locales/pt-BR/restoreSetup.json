@@ -28,5 +28,7 @@
   },
   "ageDays": "{{value}} dias atrás",
   "ageHours": "{{value}} horas atrás",
-  "commandIntro": "Nada foi restaurado. Pare o plano de controle, coloque a chave mestra no lugar e execute isto no servidor (primeiro com --dry-run):"
+  "commandIntro": "Nada foi restaurado. Pare o plano de controle, coloque a chave mestra no lugar e execute isto no servidor (primeiro com --dry-run):",
+  "noBackups": "Nenhum backup completo encontrado. Verifique o bucket e o prefixo.",
+  "commandLabel": "Comando de restauração"
 }

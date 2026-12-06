@@ -51,7 +51,7 @@ export function CreateBranchDialog({
   const caps = useBranchCapabilities(database).data
   const create = useCreateBranch(database)
   const minTtlMs = parseGoDuration(
-    useRuntimeSettings().data?.settings.find(
+    useRuntimeSettings(['branches.min_ttl']).data?.settings.find(
       (x) => x.key === 'branches.min_ttl',
     )?.value,
   )

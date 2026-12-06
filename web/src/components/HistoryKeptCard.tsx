@@ -23,7 +23,7 @@ const KEEP_MAX = envInt(import.meta.env.VITE_JOBS_HISTORY_KEEP_MAX, 10000)
 // when the setting cannot be read (403 or an older server).
 export function HistoryKeptCard() {
   const { t } = useTranslation('jobs')
-  const { data } = useRuntimeSettings()
+  const { data } = useRuntimeSettings([HISTORY_KEEP_SETTING])
   const save = useSetRuntimeSetting()
   const [draft, setDraft] = useState<string | null>(null)
   const [state, setState] = useState<SaveState>('idle')

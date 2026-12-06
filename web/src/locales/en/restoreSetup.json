@@ -28,5 +28,7 @@
   },
   "ageDays": "Age in days: {{value}}",
   "ageHours": "Age in hours: {{value}}",
-  "commandIntro": "Nothing has been restored. Stop the control plane, put the master key in place, then run this on the server (add --dry-run first):"
+  "commandIntro": "Nothing has been restored. Stop the control plane, put the master key in place, then run this on the server (add --dry-run first):",
+  "noBackups": "No complete backups found. Check the bucket and prefix.",
+  "commandLabel": "Restore command"
 }

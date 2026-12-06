@@ -30,7 +30,11 @@ function inRange(text: string, min: number, max: number): boolean {
 // scheduled rescan. It renders nothing when the settings cannot be read.
 export function SupplyChainRuntimeSettings() {
   const { t } = useTranslation('security')
-  const { data } = useRuntimeSettings()
+  const { data } = useRuntimeSettings([
+    IMAGE_SBOM_SETTING,
+    RESCAN_HOURS_SETTING,
+    RESCAN_MAX_SETTING,
+  ])
   const save = useSetRuntimeSetting()
   const [hours, setHours] = useState<string | null>(null)
   const [perPass, setPerPass] = useState<string | null>(null)

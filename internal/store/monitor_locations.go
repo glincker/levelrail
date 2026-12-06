@@ -11,6 +11,7 @@ var _ monitor.LocationStore = (*DB)(nil)
 
 // InsertLocationResults stores one probe round across locations.
 func (db *DB) InsertLocationResults(ctx context.Context, rows []monitor.LocationResult) error {
+	// ref: f8493e56ba4f
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: insert monitor location results: %w", err)

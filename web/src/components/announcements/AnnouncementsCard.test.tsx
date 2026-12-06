@@ -7,7 +7,8 @@ import { mockApi, setting, type Call } from './announcementsTestApi'
 
 afterEach(() => vi.unstubAllGlobals())
 
-const SETTINGS = 'GET /api/v1/settings/runtime'
+const SETTINGS =
+  'GET /api/v1/settings/runtime?keys=updates.announcements,updates.announcements_feed_url,updates.announcements_interval,updates.announcements_newsletter'
 const BASE = '/api/v1/settings/runtime/'
 
 function put(calls: Call[]) {

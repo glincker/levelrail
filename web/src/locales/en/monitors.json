@@ -56,7 +56,8 @@
     "urlPlaceholder": "https://example.com/health",
     "controlPlane": "Control plane",
     "locations": "Check from",
-    "locationsHint": "Down only when most locations that answer fail. Unknown when half or fewer answer."
+    "locationsHint": "Down only when most locations that answer fail. Unknown when half or fewer answer.",
+    "locationsRequired": "Pick at least one location."
   },
   "delete": {
     "action": "Delete {{name}}",

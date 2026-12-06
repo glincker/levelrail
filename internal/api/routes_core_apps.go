@@ -253,8 +253,12 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// DeployAttemptStore's own doc comment for why this is a separate
 	// endpoint rather than a change to GET .../deploys's existing
 	// response shape. AbilityRead, matching every other passive view of
-	// an app's own state.
+	// an app's own state. Returns the newest page (limit, default from
+	// deploy.history_page_size); older rows follow the X-Next-Cursor header
+	// passed back as cursor.
 	mux.HandleFunc("GET /api/v1/apps/{name}/deploy-attempts", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListDeployAttempts))
+	// The newest page of the same history for several named apps in one call, filtered name by name like the route above.
+	mux.HandleFunc("GET /api/v1/apps-deploy-attempts", rt.requireAbility(AbilityRead, rt.handleBatchDeployAttempts))
 	mux.HandleFunc("GET /api/v1/deploys/failed", rt.requireAbility(AbilityRead, rt.handleListFailedDeploys))
 	mux.HandleFunc("GET /api/v1/deployments", rt.requireAbility(AbilityRead, rt.handleListDeployments))
 	mux.HandleFunc("GET /api/v1/deployments/summary", rt.requireAbility(AbilityRead, rt.handleDeploymentsSummary))

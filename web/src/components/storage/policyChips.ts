@@ -9,6 +9,8 @@ export const POLICY_KEYS = {
   criticalFreePercent: 'storage.critical_free_percent',
 } as const
 
+export const POLICY_SETTING_KEYS: readonly string[] = Object.values(POLICY_KEYS)
+
 const MB_PER_GB = 1024
 
 export type CleanupState = 'off' | 'dryRun' | 'on'

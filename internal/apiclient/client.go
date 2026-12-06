@@ -4553,12 +4553,28 @@ type DeployAttemptFilter struct {
 	Status string
 	Query  string
 	Limit  int
+	// Cursor resumes after a previous page's next cursor.
+	Cursor string
+	// All follows the next cursors until the history ends or the page cap is hit.
+	All bool
 }
 
-// ListDeployAttemptsFiltered is ListDeployAttempts narrowed server side.
-func (c *Client) ListDeployAttemptsFiltered(ctx context.Context, name string, f DeployAttemptFilter) ([]DeployAttemptResource, error) {
+// deployAttemptPageSize is the page size All and ListDeployAttempts request,
+// the server's largest.
+const deployAttemptPageSize = 200
+
+// deployAttemptMaxPages caps how many pages All follows; APP_CLIENT_DEPLOY_HISTORY_MAX_PAGES overrides it.
+func deployAttemptMaxPages() int {
+	if n, err := strconv.Atoi(os.Getenv("APP_CLIENT_DEPLOY_HISTORY_MAX_PAGES")); err == nil && n > 0 {
+		return n
+	}
+	return 10
+}
+
+// ListDeployAttemptsPage returns one page and the cursor for the next, "" at the end.
+func (c *Client) ListDeployAttemptsPage(ctx context.Context, name string, f DeployAttemptFilter) ([]DeployAttemptResource, string, error) {
 	q := url.Values{}
-	for k, v := range map[string]string{"branch": f.Branch, "author": f.Author, "commit": f.Commit, "status": f.Status, "q": f.Query} {
+	for k, v := range map[string]string{"branch": f.Branch, "author": f.Author, "commit": f.Commit, "status": f.Status, "q": f.Query, "cursor": f.Cursor} {
 		if v != "" {
 			q.Set(k, v)
 		}
@@ -4571,17 +4587,39 @@ func (c *Client) ListDeployAttemptsFiltered(ctx context.Context, name string, f 
 		path += "?" + q.Encode()
 	}
 	var out []DeployAttemptResource
-	err := c.do(ctx, http.MethodGet, path, nil, &out)
-	return out, err
+	h, err := c.doHeaders(ctx, http.MethodGet, path, nil, &out)
+	return out, h.Get("X-Next-Cursor"), err
+}
+
+// ListDeployAttemptsFiltered is ListDeployAttempts narrowed server side. It
+// returns one page unless f.All is set.
+func (c *Client) ListDeployAttemptsFiltered(ctx context.Context, name string, f DeployAttemptFilter) ([]DeployAttemptResource, error) {
+	if !f.All {
+		out, _, err := c.ListDeployAttemptsPage(ctx, name, f)
+		return out, err
+	}
+	f.Limit = deployAttemptPageSize
+	var all []DeployAttemptResource
+	for range deployAttemptMaxPages() {
+		page, next, err := c.ListDeployAttemptsPage(ctx, name, f)
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, page...)
+		if next == "" {
+			break
+		}
+		f.Cursor = next
+	}
+	return all, nil
 }
 
 // ListDeployAttempts calls GET /api/v1/apps/{name}/deploy-attempts: the
-// real, row-per-trigger-call deploy history for name, newest first.
+// real, row-per-trigger-call deploy history for name, newest first, following
+// the server's pages up to the page cap.
 // Additive to GetDeployStatus's reconcile conditions, not a replacement.
 func (c *Client) ListDeployAttempts(ctx context.Context, name string) ([]DeployAttemptResource, error) {
-	var out []DeployAttemptResource
-	err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name)+"/deploy-attempts", nil, &out)
-	return out, err
+	return c.ListDeployAttemptsFiltered(ctx, name, DeployAttemptFilter{All: true})
 }
 
 // GetDeploy calls GET /api/v1/apps/{name}/deploys/{deployId}: one deploy

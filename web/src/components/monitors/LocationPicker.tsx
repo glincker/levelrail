@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label'
 import { useNodeListOptional } from '../../queries/nodes'
 
 export const CONTROL_PLANE = 'cp'
+export const LOCATIONS_ERROR_ID = 'monitor-locations-required'
 
 // Hidden when there are no nodes to pick, or the caller may not list them.
 export function LocationPicker({
@@ -41,6 +42,17 @@ export function LocationPicker({
           <Label htmlFor={`monitor-location-${o.id}`}>{o.name}</Label>
         </div>
       ))}
+      {value.length === 0 ? (
+        <p
+          id={LOCATIONS_ERROR_ID}
+          role="alert"
+          className="basis-full text-xs text-destructive"
+        >
+          {t('form.locationsRequired')}
+        </p>
+      ) : null}
     </fieldset>
   )
 }
+
+// ref: dd622690a07b

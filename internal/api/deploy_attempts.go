@@ -16,6 +16,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/failure"
 	"github.com/glincker/levelrail/internal/footprint"
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/supplychain"
@@ -380,35 +381,85 @@ func (rt *Router) handleListDeployAttempts(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	attempts, err := rt.deployAttempts.ListDeployAttempts(r.Context(), name)
+	if pager, ok := rt.deployAttempts.(deployAttemptPager); ok {
+		page, err := rt.pagedDeployAttempts(w, r, pager, name, liveImage, parseDeployAttemptFilter(r), cursor)
+		if err != nil {
+			rt.internalError(w, "api: list deploy attempts failed", err, slog.String("name", name))
+			return
+		}
+		writeJSON(w, http.StatusOK, page)
+		return
+	}
+	out, err := rt.deployAttemptHistory(r, name, liveImage)
 	if err != nil {
 		rt.internalError(w, "api: list deploy attempts failed", err, slog.String("name", name))
 		return
 	}
+	writeJSON(w, http.StatusOK, rt.pageDeployAttempts(w, parseDeployAttemptFilter(r), out, cursor))
+}
 
-	var warnings map[string]string
+// deployAttemptHistory is name's full history as both attempt list routes present it.
+// The caller must already have checked that name may be read.
+func (rt *Router) deployAttemptHistory(r *http.Request, name, liveImage string) ([]deployAttemptResource, error) {
+	attempts, err := rt.deployAttempts.ListDeployAttempts(r.Context(), name)
+	if err != nil {
+		return nil, err
+	}
+	d := rt.newAttemptDecor(r, name)
+	d.liveID = newestSucceededID(attempts)
+	d.waiting = attempts
+	d.chainPos = rerunChainPositions(attempts)
+	newestID := ""
+	if len(attempts) > 0 {
+		newestID = attempts[0].ID
+	}
+	return rt.decorateAttempts(r, liveImage, attempts, d, newestID), nil
+}
+
+// attemptDecor holds what decorating a set of attempts needs beyond the rows
+// themselves; it is built once per request so a paged read does not repeat it.
+type attemptDecor struct {
+	warnings    map[string]string
+	previewURLs map[string]string
+	deployURLs  map[string]string
+	held        map[string]bool
+	pinned      map[string]bool
+	conds       []reconcile.Condition
+	// liveID is the newest succeeded attempt, waiting the queued and running ones.
+	liveID   string
+	waiting  []store.DeployAttempt
+	chainPos func(id string) int
+}
+
+func (rt *Router) newAttemptDecor(r *http.Request, name string) *attemptDecor {
+	d := &attemptDecor{}
 	if l, ok := rt.deployAttempts.(cacheWarningLister); ok {
-		if warnings, err = l.ListDeployAttemptCacheWarnings(r.Context(), name); err != nil {
+		var err error
+		if d.warnings, err = l.ListDeployAttemptCacheWarnings(r.Context(), name); err != nil {
 			rt.logger.Warn("api: list deploy attempt cache warnings failed", slog.String("error", err.Error()), slog.String("name", name))
 		}
 	}
-	previewURLs := rt.previewImageURLs(r.Context(), name)
+	d.previewURLs = rt.previewImageURLs(r.Context(), name)
+	d.deployURLs = rt.deployURLsByAttempt(r.Context(), name)
+	d.held = rt.heldBuildIDs(r.Context(), name)
+	d.conds = rt.rolloutConditions(r.Context(), name)
+	d.pinned = rt.pinnedDeploys(r.Context(), name)
+	return d
+}
+
+// decorateAttempts presents rows (newest first). newestID is the app's newest
+// attempt overall, which a later page never contains.
+func (rt *Router) decorateAttempts(r *http.Request, liveImage string, attempts []store.DeployAttempt, d *attemptDecor, newestID string) []deployAttemptResource {
 	ids := make([]string, 0, len(attempts))
 	for _, a := range attempts {
 		ids = append(ids, a.ID)
 	}
 	supply := rt.supplyChainRecords(r.Context(), ids)
-	deployURLs := rt.deployURLsByAttempt(r.Context(), name)
-	held := rt.heldBuildIDs(r.Context(), name)
-	conds := rt.rolloutConditions(r.Context(), name)
 	out := make([]deployAttemptResource, 0, len(attempts))
-	chainPos := rerunChainPositions(attempts)
-	liveID := newestSucceededID(attempts)
-	pinned := rt.pinnedDeploys(r.Context(), name)
-	for i, a := range attempts {
+	for _, a := range attempts {
 		res := toDeployAttemptResource(a)
-		res.Pinned = pinned[a.ID]
-		applyDeployOutcome(&res, a, i == 0, conds)
+		res.Pinned = d.pinned[a.ID]
+		applyDeployOutcome(&res, a, a.ID == newestID, d.conds)
 		// Same flip the single-deploy endpoint makes, so the overview agrees with it.
 		if res.Outcome == OutcomeFailed {
 			res.Status = presentedDeployStatus(res.Status, res.Outcome)
@@ -416,28 +467,28 @@ func (rt *Router) handleListDeployAttempts(w http.ResponseWriter, r *http.Reques
 		if isRedeployOfEarlierImage(a, attempts) {
 			res.Trigger = store.DeploymentTriggerRollback
 		}
-		res.ChainPosition = chainPos(a.ID)
-		res.DeployURL = deployURLs[a.ID]
+		res.ChainPosition = d.chainPos(a.ID)
+		res.DeployURL = d.deployURLs[a.ID]
 		// A static promote or rollback copy keeps the older deploy's image, so live is the newest success.
-		res.Live = liveImage != "" && a.ID == liveID && (a.Image == liveImage || isStaticAttempt(a))
+		res.Live = liveImage != "" && a.ID == d.liveID && (a.Image == liveImage || isStaticAttempt(a))
 		if res.Outcome == OutcomeFailed {
 			res.Live = false
 		}
-		if held[a.ID] && (!res.Live || isStaticAttempt(a)) {
+		if d.held[a.ID] && (!res.Live || isStaticAttempt(a)) {
 			res.Live = false
 			res.PublishState = publishStateHeld
 		}
-		res.CacheWarning = warnings[a.ID]
+		res.CacheWarning = d.warnings[a.ID]
 		rt.attachFailure(&res, a)
-		rt.applyWait(r.Context(), &res, a, attempts)
-		res.PreviewImageURL = previewURLs[a.ID]
+		rt.applyWait(r.Context(), &res, a, d.waiting)
+		res.PreviewImageURL = d.previewURLs[a.ID]
 		if rec, ok := supply[a.ID]; ok {
 			n, counts := supplyChainRecordSummary(rec)
 			res.SBOMPackages, res.VulnCounts = &n, counts
 		}
 		out = append(out, res)
 	}
-	writeJSON(w, http.StatusOK, rt.pageDeployAttempts(w, parseDeployAttemptFilter(r), out, cursor))
+	return out
 }
 
 // cacheWarningLister and cacheWarningSetter are optional deployAttempts

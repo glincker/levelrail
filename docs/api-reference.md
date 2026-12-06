@@ -2835,7 +2835,9 @@ Routes that do not fit an existing group.
 | POST | /api/v1/agents/sign-in/token | Public | handleAgentSignInToken |
 | GET | /api/v1/supply-chain/search | AbilityRead | handleSearchSupplyChain |
 | POST | /api/v1/database-migrations/lint | AbilityRead | handleLintMigration |
+| GET | /api/v1/apps-deploy-attempts | AbilityRead | handleBatchDeployAttempts |
 | POST | /mcp | Public |  |
+| GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also
 

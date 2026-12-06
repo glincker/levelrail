@@ -28,5 +28,7 @@
   },
   "ageDays": "{{value}} 天前",
   "ageHours": "{{value}} 小时前",
-  "commandIntro": "尚未恢复任何内容。停止控制平面，放置主密钥，然后在服务器上运行（先加 --dry-run）："
+  "commandIntro": "尚未恢复任何内容。停止控制平面，放置主密钥，然后在服务器上运行（先加 --dry-run）：",
+  "noBackups": "未找到完整备份。请检查存储桶和前缀。",
+  "commandLabel": "恢复命令"
 }

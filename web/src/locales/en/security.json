@@ -701,6 +701,9 @@
       "partial_scan": "Older scan, rescan for full results",
       "truncated_index": "SBOM too large, partly indexed",
       "unindexable_sbom": "SBOM cannot be read, rebuild the app"
-    }
+    },
+    "count": "Matches: {{total}}",
+    "moreIds": "Show {{total}} more advisory ids",
+    "fewerIds": "Show fewer"
   }
 }

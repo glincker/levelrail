@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useRestorePreflight,
@@ -8,7 +8,10 @@ import {
 import { formatBytes } from '../lib/format'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
-import { Textarea } from './ui/textarea'
+import { Checkbox } from './ui/checkbox'
+import { CodeBlock } from './ui/code-block'
+import { Label } from './ui/label'
+import { SecretInput } from './ui/secret-input'
 import { Alert, AlertDescription } from './ui/alert'
 import { Field, FieldGroup, FieldLabel } from './ui/field'
 
@@ -42,9 +45,11 @@ const FIELDS = [
 export default function RestorePreflight({
   initialSetupToken,
   onBack,
+  active = true,
 }: {
   initialSetupToken: string
   onBack: () => void
+  active?: boolean
 }) {
   const { t } = useTranslation('restoreSetup')
   const check = useRestorePreflight()
@@ -59,11 +64,18 @@ export default function RestorePreflight({
     path_style: false,
     identity: '',
   })
+  const heading = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (active) heading.current?.focus()
+  }, [active])
 
   return (
     <div className="mt-4 space-y-4">
       <div className="space-y-1">
-        <h2 className="text-sm font-medium">{t('title')}</h2>
+        <h2 ref={heading} tabIndex={-1} className="text-sm font-medium">
+          {t('title')}
+        </h2>
         <p className="text-sm text-muted-foreground">{t('intro')}</p>
       </div>
       <form
@@ -92,27 +104,36 @@ export default function RestorePreflight({
           ))}
           <Field>
             <FieldLabel htmlFor="restore-identity">{t('identity')}</FieldLabel>
-            <Textarea
+            <SecretInput
               id="restore-identity"
-              autoComplete="off"
               spellCheck={false}
+              data-1p-ignore
+              data-lpignore="true"
               required
-              rows={2}
-              className="font-mono [-webkit-text-security:disc]"
+              className="font-mono"
               value={form.identity}
               onChange={(e) => setForm({ ...form, identity: e.target.value })}
+              onPaste={(e) => {
+                // A pasted identity file would collapse into one comment line.
+                const text = e.clipboardData.getData('text')
+                const key = text
+                  .split('\n')
+                  .map((l) => l.trim())
+                  .find((l) => l.startsWith('AGE-SECRET-KEY-'))
+                if (!text.includes('\n') || !key) return
+                e.preventDefault()
+                setForm({ ...form, identity: key })
+              }}
             />
           </Field>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="restore-path-style"
               checked={form.path_style}
-              onChange={(e) =>
-                setForm({ ...form, path_style: e.target.checked })
-              }
+              onCheckedChange={(v) => setForm({ ...form, path_style: v })}
             />
-            {t('pathStyle')}
-          </label>
+            <Label htmlFor="restore-path-style">{t('pathStyle')}</Label>
+          </div>
         </FieldGroup>
         {check.isError ? (
           <Alert variant="destructive">
@@ -123,6 +144,13 @@ export default function RestorePreflight({
           {check.isPending ? t('checking') : t('submit')}
         </Button>
       </form>
+      <p role="status" className="text-sm empty:sr-only">
+        {!check.data
+          ? null
+          : check.data.total === 0
+            ? t('noBackups')
+            : t('found', { total: check.data.total })}
+      </p>
       {check.data ? <PreflightResult result={check.data} /> : null}
       <Button type="button" variant="link" className="w-full" onClick={onBack}>
         {t('back')}
@@ -133,9 +161,11 @@ export default function RestorePreflight({
 
 function PreflightResult({ result }: { result: RestorePreflightResult }) {
   const { t } = useTranslation('restoreSetup')
+  if (result.total === 0) {
+    return result.truncated ? <p className="text-sm">{t('truncated')}</p> : null
+  }
   return (
-    <div className="space-y-3 text-sm" aria-live="polite">
-      <p>{t('found', { total: result.total })}</p>
+    <div className="space-y-3 text-sm">
       <Alert variant={result.key_check === 'opens' ? 'default' : 'destructive'}>
         <AlertDescription>{t(`key.${result.key_check}`)}</AlertDescription>
       </Alert>
@@ -162,11 +192,11 @@ function PreflightResult({ result }: { result: RestorePreflightResult }) {
       {result.command ? (
         <div className="space-y-1">
           <p>{t('commandIntro')}</p>
-          <pre className="overflow-x-auto rounded-md border border-border p-2 font-mono text-xs">
-            {result.command}
-          </pre>
+          <CodeBlock code={result.command} label={t('commandLabel')} wrap />
         </div>
       ) : null}
     </div>
   )
 }
+
+// ref: b91678c69c0b

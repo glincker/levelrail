@@ -200,7 +200,7 @@ var orgInstanceFamilies = strings.Fields(`
 addons agent-update agents ai alert-defaults alert-history alert-maintenance-windows alert-routes alert-silences alert-templates analysis app-types apply apps
 apps-metrics apps-summary archives assets audit-log backup-targets backups benchmarks bitbucket-app build build-cache build-guardrails builders
 build-limits builds cdn certificates changelog ci cleanup cloud cloud-accounts clusters compliance compose connections control-plane costs dashboards database-catalog
-database-engines database-versions databases deploy-policies deploy-targets deployments deploys diagnose dns dockerhub doctor domains
+database-engines database-migrations database-versions databases deploy-policies deploy-targets deployments deploys diagnose dns dockerhub doctor domains
 environments event-webhook-deliveries event-webhook-types event-webhooks export external-databases field-descriptors firewall
 firewall-rules fixes flags forgejo-app frameworks function-invocations function-kv functions git git-connections
 git-providers git-sources gitea-app github-app gitlab-app go-live gpus health-presets hub iac iam images import imports inbox incidents ingress
@@ -210,7 +210,7 @@ node-providers node-provisions nodes notification-channels observability onboard
 pipeline-runs pipelines plugin-keys plugin-marketplace plugin-panels plugins preflight previews private-networks
 project-templates projects prometheus template-upgrades recently-deleted registries registry registry-credentials registry-vendors resilience roles scheduled-maintenance scim
 search secret-rotation security service-templates settings setup silences ssh-node-provisions slo sso stack-templates stacks
-service-map static-sites status-page status-reasons storage storage-env-keys system tags teams templates tokens topology updates usage users`)
+service-map static-sites status-page status-reasons storage storage-env-keys supply-chain system tags teams templates tokens topology updates usage users`)
 
 func orgRouteClass(key, pattern string) string {
 	_, path, _ := strings.Cut(key, " ")
@@ -329,6 +329,7 @@ func TestOrgIsolation_TenantListsAndCounts(t *testing.T) {
 		"/api/v1/attention/feed", "/api/v1/deploy-approvals?status=all",
 		"/api/v1/search?q=b&limit=100", "/api/v1/search?q=" + orgBMarker, "/api/v1/search?q=web", "/api/v1/search/suggest?q=b", "/api/v1/search/suggest?q=" + orgBMarker,
 		"/api/v1/saved-views", "/api/v1/saved-views?list=apps",
+		"/api/v1/shell", "/api/v1/shell/live",
 	}
 	leaks := map[string]string{}
 	var checked []string

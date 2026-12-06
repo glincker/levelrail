@@ -63,6 +63,7 @@ type LocationStore interface {
 
 // Locations is where m is probed from. Kinds and header monitors that cannot leave the control plane stay on it.
 func (m Monitor) Locations() []string {
+	// ref: c734e2973ac7
 	if len(m.Spec.Locations) == 0 || !remoteCapable(m) {
 		return []string{Location}
 	}

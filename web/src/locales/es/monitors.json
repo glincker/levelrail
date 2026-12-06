@@ -56,7 +56,8 @@
     "urlPlaceholder": "https://example.com/health",
     "controlPlane": "Plano de control",
     "locations": "Comprobar desde",
-    "locationsHint": "Caído solo si falla la mayoría de las ubicaciones que responden. Desconocido si responde la mitad o menos."
+    "locationsHint": "Caído solo si falla la mayoría de las ubicaciones que responden. Desconocido si responde la mitad o menos.",
+    "locationsRequired": "Elige al menos una ubicación."
   },
   "delete": {
     "action": "Eliminar {{name}}",

@@ -47,6 +47,7 @@ type ReadOnlyBucket interface {
 
 // ParseIdentityText parses identity keys held in memory.
 func ParseIdentityText(text string) ([]age.Identity, error) {
+	// ref: 07cb62339474
 	if len(text) > maxIdentityText {
 		return nil, ErrBadIdentity
 	}

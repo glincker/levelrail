@@ -28,5 +28,7 @@
   },
   "ageDays": "Antigüedad: {{value}} días",
   "ageHours": "Antigüedad: {{value}} horas",
-  "commandIntro": "No se ha restaurado nada. Detén el plano de control, coloca la clave maestra y ejecuta esto en el servidor (primero con --dry-run):"
+  "commandIntro": "No se ha restaurado nada. Detén el plano de control, coloca la clave maestra y ejecuta esto en el servidor (primero con --dry-run):",
+  "noBackups": "No se encontraron copias completas. Revisa el bucket y el prefijo.",
+  "commandLabel": "Comando de restauración"
 }

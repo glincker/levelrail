@@ -217,6 +217,23 @@ type userAvatarStore interface {
 	DeleteUserAvatar(ctx context.Context, userID string) error
 }
 
+type userAvatarChecker interface {
+	HasUserAvatar(ctx context.Context, userID string) (bool, error)
+}
+
+// hasOwnAvatar is nil when the store cannot say, so the client still asks.
+func (rt *Router) hasOwnAvatar(ctx context.Context, userID string) *bool {
+	c, ok := rt.userAvatarDB().(userAvatarChecker)
+	if !ok {
+		return nil
+	}
+	has, err := c.HasUserAvatar(ctx, userID)
+	if err != nil {
+		return nil
+	}
+	return &has
+}
+
 func (rt *Router) userAvatarDB() userAvatarStore {
 	for _, c := range []any{rt.policies, rt.apps, rt.tokens, rt.auditLog} {
 		if s, ok := c.(userAvatarStore); ok {

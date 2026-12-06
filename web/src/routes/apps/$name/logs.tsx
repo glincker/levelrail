@@ -14,6 +14,7 @@ import { deployAttemptsQueryOptions } from '../../../queries/deployAttempts'
 import { logsTabState } from '../../../lib/appTabState'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Skeleton } from '@/components/ui/skeleton'
 import { LogSearchPanel } from '../../../components/LogSearchPanel'
 import { LiveLogViewer } from '../../../components/LiveLogViewer'
 import { LogArchivePanel } from '../../../components/LogArchivePanel'
@@ -41,8 +42,25 @@ const AccessLogSearchPanel = lazy(
 // reproduces the exact view.
 export const Route = createFileRoute('/apps/$name/logs')({
   validateSearch: parseLogsSearch,
+  // Not awaited: starts beside the layout loader instead of after the first render.
+  loader: ({ context: { queryClient }, params: { name } }) => {
+    void queryClient.prefetchQuery(deployAttemptsQueryOptions(name))
+  },
   component: LogsSection,
 })
+
+function LogsSkeleton() {
+  return (
+    <div className="flex h-full flex-col gap-3" aria-hidden="true">
+      <Skeleton className="h-9 w-96 max-w-full" />
+      <div className="flex flex-wrap items-center gap-2">
+        <Skeleton className="h-9 w-48" />
+        <Skeleton className="h-9 w-40" />
+      </div>
+      <Skeleton className="min-h-64 flex-1" />
+    </div>
+  )
+}
 
 function LogsSection() {
   const { name } = Route.useParams()
@@ -85,7 +103,7 @@ function LogsSection() {
     attemptCount: attempts.data?.length ?? 0,
     conditionCount: conditions.length,
   })
-  if (state === 'loading') return null
+  if (state === 'loading') return <LogsSkeleton />
   if (state === 'empty') {
     return (
       <EmptyState

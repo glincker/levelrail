@@ -127,6 +127,7 @@ export function CommandPalette({
     [],
   )
   const entries = usePaletteEntries({
+    open,
     ps,
     baseItems,
     recentKeys,

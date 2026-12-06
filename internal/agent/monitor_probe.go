@@ -38,6 +38,7 @@ var (
 var monitorCheckers sync.Map
 
 func monitorChecker(cfg monitor.Config) *monitor.Checker {
+	// ref: f01e450dd97c
 	if c, ok := monitorCheckers.Load(cfg.MaxRedirects); ok {
 		return c.(*monitor.Checker)
 	}

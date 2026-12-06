@@ -4606,7 +4606,7 @@
     "drillFail": "O teste de restauração falhou. Faça um backup novo e teste de novo.",
     "drillError": "Não foi possível executar o teste de restauração",
     "footerKept": "Snapshots agendados mantidos: {{retain}}.",
-    "footer": "Agendados a cada 24 h por padrão (APP_CONTROL_PLANE_BACKUP_INTERVAL, 0 desativa; APP_CONTROL_PLANE_BACKUP_RETAIN). Backups manuais nunca são excluídos automaticamente."
+    "footer": "Backups manuais nunca são excluídos automaticamente."
   },
   "localBackupStatus": {
     "title": "Backups locais",

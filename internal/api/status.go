@@ -107,11 +107,15 @@ func (rt *Router) handleSystemStatus(w http.ResponseWriter, r *http.Request) {
 
 	if rt.dockerDiskUsage != nil {
 		done := timePhase(r.Context(), "docker_disk_usage")
-		usage, err := rt.dockerDiskUsage.DiskUsage(r.Context())
-		done()
-		if err == nil {
+		if held, ok := rt.dockerDiskUsage.(heldDiskUsager); ok {
+			// The dashboard shell reads this on every load; docker df can take seconds.
+			if usage, ok := held.HeldDiskUsage(); ok {
+				resp.DockerDiskUsage = toDockerDiskUsageResource(usage)
+			}
+		} else if usage, err := rt.dockerDiskUsage.DiskUsage(r.Context()); err == nil {
 			resp.DockerDiskUsage = toDockerDiskUsageResource(usage)
 		}
+		done()
 		// An error here degrades to "omitted," the same as DockerConnected
 		// above on a failed Ping: a daemon hiccup on this one read must
 		// never turn the whole status endpoint into a 500.

@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import {
   thresholdChips,
   type DatabaseAlertRow,
+  THRESHOLD_SETTING_KEYS,
 } from '../../../lib/databaseHealthAlerts'
 import { useDatabaseAlerts } from '../../../queries/databaseAlerts'
 import { useRuntimeSettings } from '../../../queries/runtimeSettings'
@@ -130,7 +131,7 @@ export function DatabaseAlertsCardView({
 
 export function DatabaseAlertsCard({ databaseName }: { databaseName: string }) {
   const { rows, isLoading } = useDatabaseAlerts(databaseName)
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings(THRESHOLD_SETTING_KEYS)
   return (
     <DatabaseAlertsCardView
       rows={rows}

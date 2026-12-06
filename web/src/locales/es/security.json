@@ -701,6 +701,9 @@
       "partial_scan": "Escaneo antiguo, vuelve a escanear para ver todo",
       "truncated_index": "SBOM demasiado grande, indexado en parte",
       "unindexable_sbom": "No se puede leer el SBOM, vuelve a compilar la app"
-    }
+    },
+    "count": "Coincidencias: {{total}}",
+    "moreIds": "Mostrar más identificadores de avisos: {{total}}",
+    "fewerIds": "Mostrar menos"
   }
 }

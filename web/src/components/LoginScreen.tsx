@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { FlaskConicalGlassIcon, LogOutGlassIcon } from '@thesvg/ui-react'
@@ -16,6 +16,7 @@ import { Card, CardContent } from './ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { Button } from './ui/button'
 import { Alert, AlertDescription } from './ui/alert'
+import { PageSpinner } from './ui/page-spinner'
 import { DemoLoginEntry } from './demo/DemoLoginEntry'
 import { RegisterForm } from './RegisterForm'
 import { OAuthButtons } from './OAuthButtons'
@@ -80,6 +81,16 @@ export function LoginScreen({
     Boolean(setup) || setupStatus.data?.needs_setup !== false
   const [username, setUsername] = useState(getLastUsername)
   const [restoring, setRestoring] = useState(false)
+  // Both panels stay mounted once seen, so toggling never drops typed input.
+  const [restoreOpened, setRestoreOpened] = useState(false)
+  const showRestore = restoring && Boolean(setupStatus.data?.needs_setup)
+  const restoreTrigger = useRef<HTMLButtonElement>(null)
+  const returnFocus = useRef(false)
+  useEffect(() => {
+    if (restoring || !returnFocus.current) return
+    returnFocus.current = false
+    restoreTrigger.current?.focus()
+  }, [restoring])
   // Optional convenience: never blocks or fails the form.
   const devMode = useQuery(devModeQueryOptions())
   const quickLogin = useLogin()
@@ -205,31 +216,40 @@ export function LoginScreen({
                   {signInContent}
                 </TabsContent>
                 <TabsContent value="register" className="pt-2">
-                  {restoring && setupStatus.data?.needs_setup ? (
-                    <Suspense fallback={null}>
-                      <RestorePreflight
-                        initialSetupToken={setup ?? ''}
-                        onBack={() => setRestoring(false)}
-                      />
-                    </Suspense>
-                  ) : (
-                    <>
-                      <RegisterForm
-                        onSwitchToSignIn={() => setTab('sign-in')}
-                        initialSetupToken={setup ?? ''}
-                      />
-                      {setupStatus.data?.needs_setup ? (
-                        <Button
-                          type="button"
-                          variant="link"
-                          className="mt-2 w-full"
-                          onClick={() => setRestoring(true)}
-                        >
-                          {t('foundation.signIn.restoreLostServer')}
-                        </Button>
-                      ) : null}
-                    </>
-                  )}
+                  <div hidden={showRestore}>
+                    <RegisterForm
+                      onSwitchToSignIn={() => setTab('sign-in')}
+                      initialSetupToken={setup ?? ''}
+                    />
+                    {setupStatus.data?.needs_setup ? (
+                      <Button
+                        ref={restoreTrigger}
+                        type="button"
+                        variant="link"
+                        className="mt-2 w-full"
+                        onClick={() => {
+                          setRestoreOpened(true)
+                          setRestoring(true)
+                        }}
+                      >
+                        {t('foundation.signIn.restoreLostServer')}
+                      </Button>
+                    ) : null}
+                  </div>
+                  {restoreOpened ? (
+                    <div hidden={!showRestore}>
+                      <Suspense fallback={<PageSpinner />}>
+                        <RestorePreflight
+                          active={showRestore}
+                          initialSetupToken={setup ?? ''}
+                          onBack={() => {
+                            returnFocus.current = true
+                            setRestoring(false)
+                          }}
+                        />
+                      </Suspense>
+                    </div>
+                  ) : null}
                 </TabsContent>
               </Tabs>
             ) : (

@@ -36,3 +36,5 @@ type RestorePreflightResult struct {
 	Truncated       bool                       `json:"truncated"`
 	Command         string                     `json:"command"`
 }
+
+// ref: 83c57f09dee3

@@ -79,9 +79,11 @@ const KNOBS: RetentionKnob[] = [
   },
 ]
 
+const KNOB_SETTING_KEYS = KNOBS.flatMap((k) => (k.setting ? [k.setting] : []))
+
 export function RetentionOverviewCard() {
   const { t } = useTranslation('runtimeSettings')
-  const { data } = useRuntimeSettings()
+  const { data } = useRuntimeSettings(KNOB_SETTING_KEYS)
   const valueOf = (key: string): string | null => {
     const s = data?.settings.find((x) => x.key === key)
     if (!s) return null

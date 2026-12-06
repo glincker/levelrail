@@ -22,7 +22,7 @@ const TTL_MAX = envInt(import.meta.env.VITE_PREVIEW_TTL_MAX_HOURS, 8760)
 // when the setting cannot be read (403 or an older server).
 export function PreviewTtlCard() {
   const { t } = useTranslation('previews')
-  const { data } = useRuntimeSettings()
+  const { data } = useRuntimeSettings([PREVIEW_TTL_SETTING])
   const save = useSetRuntimeSetting()
   const [draft, setDraft] = useState<string | null>(null)
   const [state, setState] = useState<SaveState>('idle')

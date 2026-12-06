@@ -4560,7 +4560,7 @@
     "drillFail": "La prueba de restauración falló. Haz una copia nueva y vuelve a probar.",
     "drillError": "No se pudo ejecutar la prueba de restauración",
     "footerKept": "Instantáneas programadas que se conservan: {{retain}}.",
-    "footer": "Programadas cada 24 h de forma predeterminada (APP_CONTROL_PLANE_BACKUP_INTERVAL, 0 las desactiva; APP_CONTROL_PLANE_BACKUP_RETAIN). Las copias manuales nunca se eliminan automáticamente."
+    "footer": "Las copias manuales nunca se eliminan automáticamente."
   },
   "localBackupStatus": {
     "title": "Copias locales",

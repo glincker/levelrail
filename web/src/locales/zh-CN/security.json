@@ -700,6 +700,9 @@
       "partial_scan": "扫描结果较旧,重新扫描可获得完整结果",
       "truncated_index": "SBOM 过大,仅部分建立索引",
       "unindexable_sbom": "无法读取 SBOM,请重新构建应用"
-    }
+    },
+    "count": "匹配数：{{total}}",
+    "moreIds": "显示其余公告 ID：{{total}}",
+    "fewerIds": "收起"
   }
 }

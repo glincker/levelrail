@@ -4511,7 +4511,7 @@
     "drillFail": "恢复测试失败。请重新备份后再测试。",
     "drillError": "无法运行恢复测试",
     "footerKept": "保留的计划快照数量:{{retain}}。",
-    "footer": "默认每 24 小时执行一次(APP_CONTROL_PLANE_BACKUP_INTERVAL,0 表示禁用;APP_CONTROL_PLANE_BACKUP_RETAIN)。手动备份永远不会被自动删除。"
+    "footer": "手动备份永远不会被自动删除。"
   },
   "localBackupStatus": {
     "title": "本地备份",

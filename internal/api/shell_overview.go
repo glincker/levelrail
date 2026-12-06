@@ -13,7 +13,7 @@ import (
 )
 
 // defaultShellSectionTimeout applies only when no runtime settings service is wired.
-const defaultShellSectionTimeout = 2 * time.Second
+const defaultShellSectionTimeout = time.Second
 
 // shellSections are the GETs the dashboard shell fires before first paint.
 // The key is the section name the web client maps to its query cache key.
@@ -143,7 +143,8 @@ func (w *shellSectionWriter) Write(b []byte) (int, error) {
 func (rt *Router) shellSectionTimeout(r *http.Request) time.Duration {
 	if rt.runtimeSettings != nil {
 		if d := rt.runtimeSettings.Duration(r.Context(), runtimesettings.KeyShellSectionTimeout); d > 0 {
-			return d
+			// A value stored before the ceiling existed must not outlast the client's wait.
+			return min(d, runtimesettings.ShellSectionTimeoutMax)
 		}
 	}
 	return defaultShellSectionTimeout

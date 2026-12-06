@@ -8,6 +8,7 @@ import {
 import {
   UI_MODE_DISMISSED_STORAGE_KEY,
   UI_MODE_KEY,
+  UI_MODE_SETTING_KEYS,
   UI_MODE_USER_STORAGE_KEY,
   effectiveMode,
   isUiMode,
@@ -46,7 +47,7 @@ export function useUiMode(): {
     dismissedRaw,
     dismissedRaw,
   )
-  const { data } = useRuntimeSettings()
+  const { data } = useRuntimeSettings(UI_MODE_SETTING_KEYS)
   const server = useQuery(serverUiModeQueryOptions()).data
   useEffect(() => {
     if (!server?.available) return

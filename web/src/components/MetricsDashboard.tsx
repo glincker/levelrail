@@ -1,5 +1,9 @@
 import { useRuntimeSettings } from '../queries/runtimeSettings'
-import { CPU_ALERT_SETTINGS, settingNumber } from '../lib/cpuAlerts'
+import {
+  CPU_ALERT_SETTINGS,
+  CPU_ALERT_SETTING_KEYS,
+  settingNumber,
+} from '../lib/cpuAlerts'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityGlassIcon } from '@thesvg/ui-react'
@@ -192,7 +196,7 @@ function ChartCard({
     return capRows(attachPrevious(filled, previous), MAX_CHART_POINTS)
   }, [merged, previous, zeroOnSleep, sleepSince, range, group.secondary])
 
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings(CPU_ALERT_SETTING_KEYS)
   const cpuLimit =
     group.titleKey === 'cpu'
       ? settingNumber(

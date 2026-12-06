@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2604 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2606 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -236,7 +236,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/apps/{name}/contexts", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppContext", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/cost-estimate", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppCostEstimate", Description: "Read-only \"what this would cost elsewhere\" estimate (cost_estimate.go): compares the app's declared or observed CPU/memory against illustrative reference pricing. AbilityRead, same sensitivity as resource-recommendation above; never writes anything."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/delivery-metrics", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppDeliveryMetrics", Description: ""},
-	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-attempts", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListDeployAttempts", Description: "Real deploy-attempt history (deploy_attempts.go): a row per trigger call across all three real trigger paths, additional to (not a replacement for) the reconcile-conditions route above. See DeployAttemptStore's own doc comment for why this is a separate endpoint rather than a change to GET .../deploys's existing response shape. AbilityRead, matching every other passive view of an app's own state."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-attempts", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListDeployAttempts", Description: "Real deploy-attempt history (deploy_attempts.go): a row per trigger call across all three real trigger paths, additional to (not a replacement for) the reconcile-conditions route above. See DeployAttemptStore's own doc comment for why this is a separate endpoint rather than a change to GET .../deploys's existing response shape. AbilityRead, matching every other passive view of an app's own state. Returns the newest page (limit, default from deploy.history_page_size); older rows follow the X-Next-Cursor header passed back as cursor."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-freeze", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppDeployFreeze", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/deploy-freeze", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutAppDeployFreeze", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-safety", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetDeploySafety", Description: ""},
@@ -1321,6 +1321,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/app-types", Ability: "AbilityRoot", Group: "Other", Handler: "handleSaveAppType", Description: ""},
 	{Method: "POST", Path: "/api/v1/app-types/{name}/check", Ability: "AbilityRead", Group: "Other", Handler: "handleCheckAppType", Description: ""},
 	{Method: "POST", Path: "/api/v1/app-types/{name}/publish", Ability: "AbilityRoot", Group: "Other", Handler: "handlePublishAppType", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps-deploy-attempts", Ability: "AbilityRead", Group: "Other", Handler: "handleBatchDeployAttempts", Description: "The newest page of the same history for several named apps in one call, filtered name by name like the route above."},
 	{Method: "GET", Path: "/api/v1/apps-metrics", Ability: "AbilityRead", Group: "Other", Handler: "handleBatchAppMetrics", Description: "Cross-app resource usage ranking (app_resource_usage.go): a literal segment, so Go's ServeMux resolves it ahead of the {name} wildcard on GET /api/v1/apps/{name} in routes.go."},
 	{Method: "GET", Path: "/api/v1/apps-summary", Ability: "AbilityRead", Group: "Other", Handler: "handleAppsSummary", Description: ""},
 	{Method: "GET", Path: "/api/v1/archives", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleListArchives", Description: ""},
@@ -2119,6 +2120,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/setup/guide/visibility", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetSetupGuideVisibility", Description: ""},
 	{Method: "POST", Path: "/api/v1/setup/restore-preflight", Ability: "Public", Group: "Other", Handler: "handleRestorePreflight", Description: ""},
 	{Method: "GET", Path: "/api/v1/shell", Ability: "AbilityRead", Group: "Other", Handler: "handleShellOverview", Description: "Shell bootstrap: each section is replayed as the caller, so it only holds what they can already read."},
+	{Method: "GET", Path: "/api/v1/shell/live", Ability: "AbilityRead", Group: "Other", Handler: "", Description: "Shell background bundle: a fixed list of reads, each replayed as the caller with its own gates."},
 	{Method: "GET", Path: "/api/v1/silences", Ability: "AbilityRead", Group: "Other", Handler: "handleListSilences", Description: ""},
 	{Method: "POST", Path: "/api/v1/silences", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateSilence", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/silences/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteSilence", Description: ""},

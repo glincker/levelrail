@@ -24,7 +24,7 @@ export const FALLBACK_CERTS_SETTING = 'ingress.fallback_certs'
 export function IngressFallbackCertsCard() {
   const { t } = useTranslation('ingressProtection')
   const isRoot = useIsRoot()
-  const { data } = useRuntimeSettings()
+  const { data } = useRuntimeSettings([FALLBACK_CERTS_SETTING])
   const save = useSetRuntimeSetting()
   const reset = useResetRuntimeSetting()
   const setting = data?.settings.find((s) => s.key === FALLBACK_CERTS_SETTING)

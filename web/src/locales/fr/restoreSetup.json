@@ -28,5 +28,7 @@
   },
   "ageDays": "Âge : {{value}} jours",
   "ageHours": "Âge : {{value}} heures",
-  "commandIntro": "Rien n'a été restauré. Arrêtez le plan de contrôle, mettez la clé maître en place, puis exécutez ceci sur le serveur (d'abord avec --dry-run) :"
+  "commandIntro": "Rien n'a été restauré. Arrêtez le plan de contrôle, mettez la clé maître en place, puis exécutez ceci sur le serveur (d'abord avec --dry-run) :",
+  "noBackups": "Aucune sauvegarde complète trouvée. Vérifiez le bucket et le préfixe.",
+  "commandLabel": "Commande de restauration"
 }

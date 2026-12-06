@@ -700,6 +700,9 @@
       "partial_scan": "古いスキャンです。再スキャンすると完全な結果になります",
       "truncated_index": "SBOM が大きすぎるため一部のみインデックス化",
       "unindexable_sbom": "SBOM を読み取れません。アプリを再ビルドしてください"
-    }
+    },
+    "count": "一致件数: {{total}}",
+    "moreIds": "残りのアドバイザリ ID を表示: {{total}}",
+    "fewerIds": "一部のみ表示"
   }
 }

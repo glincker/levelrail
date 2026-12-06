@@ -51,7 +51,7 @@ export function PreviewDomainOn({
   canEdit: boolean
 }) {
   const { t } = useTranslation('previewDomain')
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings([STYLE_KEY])
   const setSetting = useSetRuntimeSetting()
   const disable = useDisablePreviewDomain()
   const [confirmOff, setConfirmOff] = useState(false)

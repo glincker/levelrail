@@ -116,7 +116,7 @@ function Editor({ initial }: { initial: string }) {
 /** Edits advisor.node_prices so reclaimable memory turns into a monthly figure. */
 export function NodePriceEditor() {
   const { t } = useTranslation('resourceAdvisor')
-  const { data } = useRuntimeSettings()
+  const { data } = useRuntimeSettings([NODE_PRICES_KEY])
   if (!data) return null
   const setting = data.settings.find((s) => s.key === NODE_PRICES_KEY)
   const initial = typeof setting?.value === 'string' ? setting.value : ''

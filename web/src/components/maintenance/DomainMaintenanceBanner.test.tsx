@@ -25,17 +25,20 @@ vi.mock('../../queries/domains', () => ({
 }))
 const fleet = vi.hoisted(() => ({
   items: [] as Record<string, unknown>[],
+  reads: 0,
 }))
 vi.mock('../../queries/domainMaintenance', () => ({
   useClearDomainMaintenance: () => ({ mutate: vi.fn(), isPending: false }),
   fleetMaintenanceQueryOptions: () => ({
     queryKey: ['fleet'],
-    queryFn: () =>
-      Promise.resolve({
+    queryFn: () => {
+      fleet.reads++
+      return Promise.resolve({
         items: fleet.items,
         max_duration_seconds: 0,
         attention_after_seconds: 3600,
-      }),
+      })
+    },
   }),
 }))
 vi.mock('@tanstack/react-router', () => ({
@@ -65,12 +68,15 @@ function renderBanner() {
 }
 
 describe('DomainMaintenanceBanner', () => {
-  it('renders nothing when no domain is in maintenance', () => {
+  it('renders nothing and skips the details read when no domain is in maintenance', async () => {
     domains.data = [
       { domain: 'a.test', service_name: 'a', maintenance_enabled: false },
     ]
+    fleet.reads = 0
     const { container } = renderBanner()
     expect(container).toBeEmptyDOMElement()
+    await new Promise((r) => setTimeout(r, 20))
+    expect(fleet.reads).toBe(0)
   })
 
   it('shows a sticky notice with an end action for a domain in maintenance', async () => {

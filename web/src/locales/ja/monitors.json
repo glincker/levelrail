@@ -56,7 +56,8 @@
     "urlPlaceholder": "https://example.com/health",
     "controlPlane": "コントロールプレーン",
     "locations": "確認元",
-    "locationsHint": "応答した拠点の過半数が失敗した場合のみダウンです。応答が半数以下の場合は不明です。"
+    "locationsHint": "応答した拠点の過半数が失敗した場合のみダウンです。応答が半数以下の場合は不明です。",
+    "locationsRequired": "場所を 1 つ以上選択してください。"
   },
   "delete": {
     "action": "{{name}}を削除",

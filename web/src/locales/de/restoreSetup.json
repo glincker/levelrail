@@ -28,5 +28,7 @@
   },
   "ageDays": "{{value}} Tage alt",
   "ageHours": "{{value}} Stunden alt",
-  "commandIntro": "Es wurde nichts wiederhergestellt. Stoppe die Control Plane, lege den Hauptschlüssel ab und führe dann dies auf dem Server aus (zuerst mit --dry-run):"
+  "commandIntro": "Es wurde nichts wiederhergestellt. Stoppe die Control Plane, lege den Hauptschlüssel ab und führe dann dies auf dem Server aus (zuerst mit --dry-run):",
+  "noBackups": "Keine vollständigen Backups gefunden. Prüfen Sie Bucket und Präfix.",
+  "commandLabel": "Wiederherstellungsbefehl"
 }

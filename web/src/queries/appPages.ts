@@ -92,7 +92,19 @@ export function previewPending(pages: readonly AppPage[] | undefined): boolean {
   )
 }
 
-export function appPagesQueryOptions(params: AppPageParams) {
+// One key shape, so a loader that names only some filters shares the page's fetch.
+function normalizePageParams(p: AppPageParams): AppPageParams {
+  return {
+    q: p.q?.trim() ?? '',
+    environments: [...(p.environments ?? [])],
+    tags: [...(p.tags ?? [])],
+    status: p.status ?? null,
+    limit: p.limit ?? APP_PAGE_SIZE,
+  }
+}
+
+export function appPagesQueryOptions(input: AppPageParams) {
+  const params = normalizePageParams(input)
   return infiniteQueryOptions({
     queryKey: [
       ...appKeys.all,

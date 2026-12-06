@@ -702,6 +702,9 @@
       "partial_scan": "Analyse ancienne, relancez-la pour des résultats complets",
       "truncated_index": "SBOM trop volumineux, indexé en partie",
       "unindexable_sbom": "SBOM illisible, reconstruisez l’application"
-    }
+    },
+    "count": "Résultats : {{total}}",
+    "moreIds": "Afficher d’autres identifiants d’avis : {{total}}",
+    "fewerIds": "Afficher moins"
   }
 }
