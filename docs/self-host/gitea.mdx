@@ -16,7 +16,7 @@ Recommended memory: about 512 MiB.
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
 | `db` | `mariadb:11` | none | `gitea_db_data -&#62; /var/lib/mysql` |
-| `gitea` | `gitea/gitea:1.23.1` | 3000, 22 | `gitea_data -&#62; /data` |
+| `gitea` | `gitea/gitea:28.4.0` | 3000, 22 | `gitea_data -&#62; /data` |
 
 ## Environment variables
 
@@ -31,6 +31,7 @@ Recommended memory: about 512 MiB.
 | `gitea` | `GITEA__database__NAME` | Preset in the template |
 | `gitea` | `GITEA__database__PASSWD` | Generated at deploy |
 | `gitea` | `GITEA__database__USER` | Preset in the template |
+| `gitea` | `GITEA__service__DISABLE_REGISTRATION` | Preset in the template |
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
 

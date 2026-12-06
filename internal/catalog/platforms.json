@@ -1774,7 +1774,7 @@
     },
     {
       "image": "gitea/gitea",
-      "tag": "1.23.1",
+      "tag": "28.4.0",
       "platforms": [
         "linux/amd64",
         "linux/arm64"

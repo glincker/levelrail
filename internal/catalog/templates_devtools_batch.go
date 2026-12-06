@@ -93,10 +93,11 @@ func devtoolsBatchTemplates() []Template {
 			// the image repository and major line are correct.
 			Compose: `services:
   gitea:
-    image: gitea/gitea:1.23.1
+    image: gitea/gitea:28.4.0
     ports: ["3000:3000", "2222:22"]
     environment:
       GITEA__database__DB_TYPE: postgres
+      GITEA__service__DISABLE_REGISTRATION: "true"
       GITEA__database__HOST: db:5432
       GITEA__database__NAME: gitea
       GITEA__database__USER: gitea
