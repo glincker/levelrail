@@ -2446,6 +2446,8 @@ export const operations = {
   handleRotateDEK: ["POST","/api/v1/system/encryption-keys/rotate",1,0],
   handleGetIdleFootprint: ["GET","/api/v1/system/footprint",0,0],
   handleGeoIPLookup: ["GET","/api/v1/system/geoip",0,0],
+  handleGetImageIntegrity: ["GET","/api/v1/system/images/integrity",0,0],
+  handleCheckImageIntegrity: ["POST","/api/v1/system/images/integrity",1,0],
   handleGetIntegrity: ["GET","/api/v1/system/integrity",0,0],
   handleIntegrityCheck: ["POST","/api/v1/system/integrity/check",1,0],
   handleIntegrityRestore: ["POST","/api/v1/system/integrity/restore",1,0],

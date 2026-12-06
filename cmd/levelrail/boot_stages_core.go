@@ -80,7 +80,7 @@ func (s *bootState) openDocker() error {
 	// Resolved before the Docker client so every container created from the first pass carries it.
 	instanceID, err := db.GetOrCreateInstanceID(ctx)
 	if err != nil {
-		logger.Warn("instance id not available: cross-instance Docker cleanup safety is disabled", slog.String("error", err.Error()))
+		logger.Warn("instance id not available: cross-instance Docker cleanup safety and rollback image holders are disabled", slog.String("error", err.Error()))
 	}
 
 	guard, err := bootDockerGuard(ctx, logger, db)

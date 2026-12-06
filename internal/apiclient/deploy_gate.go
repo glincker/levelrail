@@ -66,6 +66,12 @@ type RollbackTargetResource struct {
 	PinRef   string    `json:"pin_ref"`
 	PinnedAt time.Time `json:"pinned_at"`
 	Live     bool      `json:"live"`
+	// Present is nil when it was not or could not be checked.
+	Present   *bool  `json:"present,omitempty"`
+	Held      bool   `json:"held"`
+	State     string `json:"state,omitempty"`
+	Reason    string `json:"reason,omitempty"`
+	CommitSHA string `json:"commit_sha,omitempty"`
 }
 
 // DeployGateResource is GET /api/v1/apps/{name}/deploys/{deployId}/gate.

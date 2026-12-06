@@ -82,7 +82,7 @@ func diskConsumers(u docker.DiskUsage) []diskConsumer {
 		{"images", u.ImagesTotalBytes, u.ImagesReclaimableBytes, "docker image prune"},
 		{"build cache", u.BuildCacheTotalBytes, u.BuildCacheReclaimableBytes, "docker builder prune --filter until=168h"},
 		{"volumes", u.VolumesTotalBytes, u.VolumesReclaimableBytes, "docker volume ls -f dangling=true"},
-		{"containers", u.ContainersTotalBytes, u.ContainersReclaimableBytes, "docker container prune"},
+		{"containers", u.ContainersTotalBytes, u.ContainersReclaimableBytes, "the janitor cleanup, which keeps rollback image protection"},
 	}
 	sort.SliceStable(c, func(i, j int) bool { return c[i].total > c[j].total })
 	return c

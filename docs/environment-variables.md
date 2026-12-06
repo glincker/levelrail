@@ -587,8 +587,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_IAC_COMPOSE_MAX_TOTAL_KB` | [`iac.compose_max_total_kb`](/runtime-settings#deploys) | `2048` |
 | `APP_IAC_COMPOSE_REFS` | [`iac.compose_refs`](/runtime-settings#deploys) | `false` |
 | `APP_IAC_PLAN_VALUE_MAX` | [`iac.plan_value_max`](/runtime-settings#deploys) | `120` |
+| `APP_IMAGES_INTEGRITY_INTERVAL` | [`images.integrity_interval`](/runtime-settings#deploys) | `1h` |
 | `APP_IMAGE_KEEP_PER_APP` | [`images.keep_per_app`](/runtime-settings#deploys) | `3` |
+| `APP_IMAGES_OUTSIDE_CLEANUP_SCAN` | [`images.outside_cleanup_scan`](/runtime-settings#deploys) | `true` |
 | `APP_IMAGES_PULL_CONCURRENCY` | [`images.pull_concurrency`](/runtime-settings#deploys) | `3` |
+| `APP_IMAGES_ROLLBACK_HOLDERS` | [`images.rollback_holders`](/runtime-settings#deploys) | `true` |
 | `APP_JOBS_FAILURE_ALERT_BATCH` | [`jobs.failure_alert_batch`](/runtime-settings#deploys) | `50` |
 | `APP_JOBS_FAILURE_ALERT_WINDOW_SECONDS` | [`jobs.failure_alert_window_seconds`](/runtime-settings#deploys) | `3600` |
 | `APP_JOBS_HTTP_TIMEOUT_SECONDS` | [`jobs.http_timeout_seconds`](/runtime-settings#deploys) | `30` |

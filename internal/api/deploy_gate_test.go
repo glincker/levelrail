@@ -120,6 +120,8 @@ func TestDeployGate_NotWiredIs501(t *testing.T) {
 // its pin, and the rollback restores the deploy's config.
 func TestRollbackTo_UsesPinAndRestoresConfig(t *testing.T) {
 	rt, db, cookie := newGateRouter(t)
+	// The pin tag is on the daemon with the recorded content.
+	rt.imageResolver = inspectResolver{id: "sha256:local"}
 	ctx := context.Background()
 	old := store.DesiredService{Name: "web", Image: "web:abc", Port: 80, Env: map[string]string{"MODE": "old"}}
 	seedTarget(t, db, store.DeployAttempt{ID: "dep_old", Image: "web:abc", ImageDigest: "sha256:local", DigestReason: store.DigestReasonLocalBuild, Snapshot: store.NewDeployAttemptSnapshot(old)})

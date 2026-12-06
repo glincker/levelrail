@@ -14,6 +14,7 @@ import {
 } from '@thesvg/ui-react'
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { ReconcileCondition } from '../types/deploy'
+import type { RollbackTarget } from '../types/deployGate'
 import type { EnvironmentResource } from '../types/environment'
 import { isPendingApproval, useTriggerDeploy } from '../queries/deploys'
 import { useRollbackToDeploy } from '../queries/deployControl'
@@ -25,6 +26,7 @@ import {
   DEPLOY_ATTEMPT_STATUS_TONE,
 } from '../lib/deployAttemptPresentation'
 import { CancelDeployDialog } from './CancelDeployDialog'
+import { RollbackTargetBadge } from './RollbackTargetBadge'
 import { RollbackWithDataDialog } from './RollbackWithDataDialog'
 import { DeployAttemptFailure } from './DeployAttemptFailure'
 import { DeployAttemptMeta } from './DeployAttemptMeta'
@@ -64,10 +66,12 @@ export function DeployAttemptRow({
   ackProtected,
   visitUrl,
   pinned = false,
+  rollbackTarget,
 }: {
   appName: string
   visitUrl?: string
   pinned?: boolean
+  rollbackTarget?: RollbackTarget
   attempt: DeployAttempt
   isLatestAttempt: boolean
   conditions: ReconcileCondition[]
@@ -291,6 +295,7 @@ export function DeployAttemptRow({
               {t('deployHistory.current')}
             </Badge>
           ) : null}
+          {live ? null : <RollbackTargetBadge target={rollbackTarget} />}
           {attempt.trigger === 'rollback' ? (
             <Badge variant="muted" className="shrink-0">
               {t('deployHistory.rollbackBadge')}

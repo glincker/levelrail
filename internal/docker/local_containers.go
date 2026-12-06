@@ -62,7 +62,7 @@ func (c *Client) ListLocalContainers(ctx context.Context) ([]LocalContainer, err
 		return nil, fmt.Errorf("docker: list containers: %w", err)
 	}
 	out := make([]LocalContainer, 0, len(summaries))
-	for _, s := range summaries {
+	for _, s := range withoutHolders(summaries) {
 		out = append(out, localFromSummary(s))
 	}
 	return out, nil

@@ -83,6 +83,7 @@ import (
 	"github.com/glincker/levelrail/internal/dbmask"
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/functions"
+	"github.com/glincker/levelrail/internal/hostdiag"
 	"github.com/glincker/levelrail/internal/hostpressure"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	"github.com/glincker/levelrail/internal/nodefailure"
@@ -90,6 +91,7 @@ import (
 	"github.com/glincker/levelrail/internal/nodescale"
 	"github.com/glincker/levelrail/internal/repolayout"
 	"github.com/glincker/levelrail/internal/repolist"
+	"github.com/glincker/levelrail/internal/rollbackref"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/schedulescan"
 	"github.com/glincker/levelrail/internal/search"
@@ -276,6 +278,8 @@ type Router struct {
 	hostPressure            *hostpressure.Guard
 	scaleIn                 *nodescale.Worker // idle node scale-in, dry run only
 	scaleInOnce             sync.Once
+	imageGuard              *rollbackref.Guard // nil is valid: no rollback image protection or integrity routes
+	pruneScan               func() hostdiag.PruneScan
 	localNodeID             string // "" means "not mesh-enabled", set via WithLocalNodeID; the one node HostDiskCollector/HostMemoryCollector's readings are real for
 	meshZone                string // "" means mesh DNS resolution is off, set via SetMeshZone; mirrors application.Controller's own meshZone, see GET /api/v1/apps/{name}/connections' own doc comment
 	readiness               ReadinessProbes

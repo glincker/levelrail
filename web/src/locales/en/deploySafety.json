@@ -134,6 +134,17 @@
     "emptyTitle": "No pinned releases",
     "live": "Live"
   },
+  "rollbackImage": {
+    "protected": "Protected",
+    "protectedHint": "Image cleanup and image prunes cannot remove this rollback image.",
+    "unprotected": "Unprotected",
+    "unprotectedHint": "An image prune on the server can remove this rollback image.",
+    "gone": "Image gone",
+    "goneHint": "Something outside the control plane removed this image.",
+    "bannerTitle": "The newest rollback target is gone",
+    "bannerBody": "Something outside the control plane removed the image of the release you would roll back to. Rebuild it from its commit, and check the server for a scheduled prune.",
+    "bannerAction": "Open that deploy"
+  },
   "publishLock": {
     "lock": "Lock publishing",
     "unlock": "Unlock publishing",

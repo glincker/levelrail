@@ -86,6 +86,8 @@ func buildExplainTable() map[string]Explanation {
 			"Open Doctor, then Disk, and review the cleanup suggestions before you apply one.", "", KindGuided),
 		ex("disk_hygiene", "Images, build cache or volumes are taking a lot of space.", "Left alone they slowly fill the disk.",
 			"Open Doctor, then Disk, and review the suggested cleanup. Nothing is deleted until you confirm.", "", KindGuided),
+		ex("outside_cleanup", "Something outside the control plane removed images apps depend on, or a scheduled command can.", "A rollback fails when its image is gone.",
+			"Open the app's deploy history and rerun a deploy whose image is gone, change the scheduled command on the server yourself, then press Re-check. Platform admins see the files with images integrity.", "", KindManual),
 		ex("data_dir_writable", "The control plane cannot write to its data folder.", "Settings, secrets and backups cannot be saved.",
 			"Fix the folder owner or permissions on the host, then press Re-check. The check details show the path.", "", KindManual),
 		ex("ram", "The host has little free memory.", "Builds and apps get killed when memory runs out.",

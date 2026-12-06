@@ -471,6 +471,7 @@ func (s *bootState) startReconciler() {
 	telemetryDB := s.telemetryDB
 	engine.SetStore(db)
 	gate := newDeployGate(logger, db, client, b.ShortName, meshLocalNodeID(meshCfg))
+	wireImageGuard(ctx, s.apiRouter, db, client, s.agentRegistry, gate, b.ShortName, meshLocalNodeID(meshCfg), s.instanceID, logger)
 	databasereconcile.SetPoolerImageSource(func() string {
 		if svc := s.apiRouter.RuntimeSettings(); svc != nil {
 			return svc.String(context.Background(), runtimesettings.KeyDatabasesPoolerImage)

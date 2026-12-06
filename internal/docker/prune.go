@@ -121,7 +121,7 @@ func aggregateImagesUsage(images []*image.Summary) (total, reclaimable int64) {
 
 func aggregateContainersUsage(containers []*container.Summary) (total, reclaimable int64) {
 	for _, ctr := range containers {
-		if ctr == nil {
+		if ctr == nil || isHolderSummary(*ctr) {
 			continue
 		}
 		total += ctr.SizeRw
@@ -207,7 +207,7 @@ func stoppedNotKept(summaries []container.Summary, keep []string) []container.Su
 	}
 	var out []container.Summary
 	for _, cs := range summaries {
-		if keepSet[containerSummaryName(cs)] {
+		if keepSet[containerSummaryName(cs)] || isHolderSummary(cs) {
 			continue
 		}
 		out = append(out, cs)

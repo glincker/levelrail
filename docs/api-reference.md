@@ -134,6 +134,8 @@ System endpoints for:
 | GET | /api/v1/system/telemetry/storage | AbilityRead | handleGetTelemetryStorage |
 | POST | /api/v1/system/telemetry/storage/preview | AbilityRoot | handlePreviewTelemetryStorage |
 | POST | /api/v1/system/telemetry/storage/reclaim | AbilityRoot | handleReclaimTelemetryStorage |
+| GET | /api/v1/system/images/integrity | AbilityRoot | handleGetImageIntegrity |
+| POST | /api/v1/system/images/integrity | AbilityRoot | handleCheckImageIntegrity |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 

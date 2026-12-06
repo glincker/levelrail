@@ -92,7 +92,7 @@ func (c *Client) StartBrowser(ctx context.Context, spec BrowserSpec) (*Browser, 
 		Image:        spec.Image,
 		Cmd:          spec.Command,
 		Env:          toDockerEnv(spec.Env),
-		Labels:       c.withInstanceLabel(spec.Labels),
+		Labels:       c.workloadLabels(spec.Labels),
 		User:         spec.User,
 		ExposedPorts: nat.PortSet{port: struct{}{}},
 	}

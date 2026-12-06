@@ -71,6 +71,7 @@ var groupRules = []groupRule{
 	{match: "disk_space", group: GroupDisk},
 	{match: "docker_root_disk", group: GroupDisk},
 	{match: "disk_hygiene", group: GroupDisk},
+	{match: "outside_cleanup", group: GroupDisk},
 	{match: "inodes", group: GroupDisk},
 	{match: "disk_io_latency", group: GroupDisk},
 	{match: "certificates", group: GroupCertificates},

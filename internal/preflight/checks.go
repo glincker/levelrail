@@ -200,7 +200,7 @@ func diskCheck(ctx context.Context, req Request, env Env, imageSize int64) Check
 		need := int64(float64(imageSize) * env.Limits.DiskFactor)
 		if free < need {
 			return fail(id, name, fmt.Sprintf("%s free but the image needs about %s once pulled and extracted", diskspace.HumanBytes(free), diskspace.HumanBytes(need)),
-				"Free space on the node (prune unused images and build cache) or add disk.")
+				"Free space on the node with the janitor or cleanup center, which keeps rollback images, or add disk.")
 		}
 	}
 	if free < env.Limits.MinFreeDisk {

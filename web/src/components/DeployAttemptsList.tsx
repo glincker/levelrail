@@ -21,6 +21,7 @@ import {
 } from '../lib/deployAttemptFilter'
 import { DeployAttemptFilterBar } from './DeployAttemptFilters'
 import { DeployAttemptRow } from './DeployAttemptRow'
+import { useRollbackTargets } from '../queries/deployGate'
 import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -97,6 +98,7 @@ export function DeployAttemptsList({
   const [filters, setFilters] = useState(EMPTY_DEPLOY_FILTERS)
   const { t } = useTranslation('common')
   const { data: app } = useApp(appName)
+  const { data: rollbackTargets } = useRollbackTargets(appName)
   const primaryDomain = app?.domains?.[0]
   const visitUrl = primaryDomain ? `https://${primaryDomain}` : undefined
   const protectedEnv = useProtectedEnvironment(app)
@@ -166,6 +168,7 @@ export function DeployAttemptsList({
       visitUrl={visitUrl}
       attempt={a}
       pinned={pinned}
+      rollbackTarget={rollbackTargets?.find((r) => r.deploy_id === a.id)}
       isLatestAttempt={a.id === latestAttemptId}
       conditions={conditions}
       isSelected={selected.includes(a.id)}

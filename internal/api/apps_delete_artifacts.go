@@ -48,6 +48,12 @@ func (rt *Router) removeAppArtifacts(ctx context.Context, name, nodeID string) {
 			rt.logger.Warn("api: delete app: list rollback pins failed", slog.String("error", err.Error()), slog.String("name", name))
 		}
 	}
+	if rt.imageGuard != nil {
+		// Holders go first, or Docker keeps the images they reference.
+		if err := rt.imageGuard.DropApp(ctx, name); err != nil {
+			rt.logger.Warn("api: delete app: remove image holders failed", slog.String("error", err.Error()), slog.String("name", name))
+		}
+	}
 	if rt.imageInventory != nil {
 		rt.removeAppImages(ctx, name, nodeID, pins)
 	}

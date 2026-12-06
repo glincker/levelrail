@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2609 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2611 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2550,6 +2550,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/system/encryption-keys/rotate", Ability: "AbilityRoot", Group: "System", Handler: "handleRotateDEK", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/footprint", Ability: "AbilityRead", Group: "System", Handler: "handleGetIdleFootprint", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/geoip", Ability: "AbilityRead", Group: "System", Handler: "handleGeoIPLookup", Description: "Active country sources and a test lookup for one address."},
+	{Method: "GET", Path: "/api/v1/system/images/integrity", Ability: "AbilityRoot", Group: "System", Handler: "handleGetImageIntegrity", Description: "Root: the result spans every app and names files on the host."},
+	{Method: "POST", Path: "/api/v1/system/images/integrity", Ability: "AbilityRoot", Group: "System", Handler: "handleCheckImageIntegrity", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/integrity", Ability: "AbilityRead", Group: "System", Handler: "handleGetIntegrity", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/integrity/check", Ability: "AbilityRoot", Group: "System", Handler: "handleIntegrityCheck", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/system/integrity/restore", Ability: "AbilityRoot", Group: "System", Handler: "handleIntegrityCancelRestore", Description: ""},

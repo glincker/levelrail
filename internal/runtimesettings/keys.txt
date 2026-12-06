@@ -651,10 +651,13 @@ iac.compose_refs
 iac.plan_value_max
 iac.secret_match_min_len
 iac.v1_hash_accepted
+images.integrity_interval
 images.keep_per_app
+images.outside_cleanup_scan
 images.prune_schedule
 images.pull_concurrency
 images.remove_max_per_request
+images.rollback_holders
 incidents.alert_max_per_hour
 incidents.from_critical_alerts
 incidents.postmortem_action_items_max

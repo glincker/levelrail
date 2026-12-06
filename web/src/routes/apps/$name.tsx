@@ -29,6 +29,7 @@ import {
   PublishLockToggle,
 } from '../../components/PublishLockControls'
 import { AppMaintenanceBanner } from '../../components/maintenance/AppMaintenanceBanner'
+import { RollbackTargetBanner } from '../../components/RollbackTargetBanner'
 import { FixReturnBanner } from '../../components/deployDetail/FixReturnBanner'
 import { TrialAppBanner } from '../../components/TrialAppBanner'
 import { AfterInstallSteps } from '../../components/AfterInstallSteps'
@@ -138,6 +139,8 @@ function AppDetailLayout() {
       <PublishLockBanner appName={app.name} />
       <AppMaintenanceBanner appName={app.name} />
       <FixReturnBanner appName={app.name} image={app.image} />
+      {/* Not on the overview, which has a request budget. */}
+      {isOverview ? null : <RollbackTargetBanner appName={app.name} />}
       {isOverview ? null : (
         <ManagedByStackBanner stack={app.managed_by_stack} />
       )}

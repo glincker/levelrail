@@ -17,6 +17,7 @@ Usage:
   levelrail-cli images policy [--ref repo@sha256:...]
   levelrail-cli images lint <Dockerfile> [--fix]
   levelrail-cli images health
+  levelrail-cli images integrity [--repair]
   levelrail-cli images status <app>
   levelrail-cli images retention get <app>
   levelrail-cli images retention set <app> --keep N [--dry-run]
@@ -25,6 +26,8 @@ Every image on a node with its size, which apps use it and why it is kept.
 gc previews by default and only removes images with --apply. Live images,
 rollback targets, the newest successful deploys of each app and images used
 by a container are never removed.
+integrity lists tracked images that vanished from the server and scheduled
+prune commands found on the host; --repair checks now and restores lost tags.
 rm removes the images you name and prune --unmanaged removes every image no
 app owns and no container uses. Both print the plan and stop unless you pass
 --yes; --dry-run never removes. Images a container, a live app or a rollback

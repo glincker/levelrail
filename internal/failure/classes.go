@@ -118,13 +118,13 @@ var classes = []class{
 	{
 		code: CodeNodeOutOfRoom, retryable: true,
 		cause:    "The node refused this deploy because it is out of room, so nothing was started and the running version keeps serving.",
-		fix:      "Free space on the node (prune unused images and build cache), or open Nodes, then Capacity, to review the limits, then retry.",
+		fix:      "Free space on the node with the janitor or cleanup center, which keeps rollback images, or open Nodes, then Capacity, to review the limits, then retry.",
 		patterns: []string{"this node is out of room"},
 	},
 	{
 		code:     CodeDiskFull,
 		cause:    "The host ran out of disk space.",
-		fix:      "Free disk on the node (prune unused images and build cache, remove old logs), then retry.",
+		fix:      "Free disk on the node with the janitor or cleanup center, which keeps rollback images (or remove old logs), then retry.",
 		patterns: []string{"no space left on device", "disk quota exceeded", "insufficient disk space", "use free space now"},
 	},
 	{
