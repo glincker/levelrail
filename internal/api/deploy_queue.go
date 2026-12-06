@@ -83,7 +83,7 @@ func (rt *Router) deployBlocker(ctx context.Context, name string) bool {
 		return false
 	}
 	for _, a := range queued {
-		if a.ServiceName == name {
+		if a.ServiceName == name && !retryWaiting(a, time.Now()) {
 			return true
 		}
 	}
@@ -142,6 +142,17 @@ func (rt *Router) queueIfBusy(ctx context.Context, name string, gs store.GitSour
 // enqueueDeploy saves a queued attempt for hr and supersedes older queued
 // deploys of the same branch when the app opted in. The caller holds buildStartMu.
 func (rt *Router) enqueueDeploy(ctx context.Context, svc store.DesiredService, source, image string, hr deploy.HeldRequest) (string, error) {
+	id, err := rt.saveQueuedDeploy(ctx, svc, source, image, hr)
+	if err != nil {
+		return "", err
+	}
+	rt.supersedeQueued(ctx, svc.Name, id, hr.Branch)
+	rt.supersedeWaiting(ctx, svc.Name, id, hr.Branch)
+	return id, nil
+}
+
+// saveQueuedDeploy saves the queued attempt row only, for a caller that must never supersede another deploy.
+func (rt *Router) saveQueuedDeploy(ctx context.Context, svc store.DesiredService, source, image string, hr deploy.HeldRequest) (string, error) {
 	payload, err := json.Marshal(hr)
 	if err != nil {
 		return "", fmt.Errorf("marshal queued request: %w", err)
@@ -161,8 +172,6 @@ func (rt *Router) enqueueDeploy(ctx context.Context, svc store.DesiredService, s
 	}); err != nil {
 		return "", fmt.Errorf("save queued deploy attempt: %w", err)
 	}
-	rt.supersedeQueued(ctx, svc.Name, id, hr.Branch)
-	rt.supersedeWaiting(ctx, svc.Name, id, hr.Branch)
 	return id, nil
 }
 
@@ -290,6 +299,20 @@ func (rt *Router) startQueued(ctx context.Context) []store.DeployAttempt {
 	}
 	var started []store.DeployAttempt
 	for _, a := range queued {
+		if hr, ok := queuedRequest(a); ok && hr.Retry != nil {
+			// A retry yields to any newer deploy and never holds the app's slot while it backs off.
+			if rt.retryObsolete(ctx, a) || retryWaiting(a, time.Now()) {
+				continue
+			}
+			// Approval rules may have changed while it waited; a retry never mints an approval.
+			if why := rt.retryStartRefusal(ctx, a); why != "" {
+				rt.logger.Info("api: deploy retry: dropped", slog.String("attempt_id", a.ID), slog.String("name", a.ServiceName), slog.String("why", why))
+				if moved, err := rt.deploySafety.CancelDeployAttempt(ctx, a.ID, store.DeployAttemptStatusQueued, "auto-retry", time.Now()); err == nil && moved {
+					rt.dropRetry(ctx, a)
+				}
+				continue
+			}
+		}
 		if busy[a.ServiceName] {
 			continue
 		}
@@ -455,6 +478,9 @@ func (rt *Router) waitFor(ctx context.Context, a store.DeployAttempt, app []stor
 	case store.DeployAttemptStatusHeld:
 		return waitState{Reason: heldWaitReason(a.Reason)}
 	case store.DeployAttemptStatusQueued:
+		if hr, ok := queuedRequest(a); ok && retryWaiting(a, time.Now()) {
+			return waitState{Reason: "retrying at " + hr.Retry.NextAt.UTC().Format(time.RFC3339)}
+		}
 	default:
 		return waitState{}
 	}

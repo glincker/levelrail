@@ -23,7 +23,10 @@ import {
   useSetRuntimeSetting,
 } from '@/queries/runtimeSettings'
 import { AnnouncementText } from './AnnouncementText'
-import { KEY_NEWSLETTER } from './AnnouncementsCard'
+import {
+  ANNOUNCEMENT_SETTING_KEYS,
+  KEY_NEWSLETTER,
+} from '@/queries/announcementKeys'
 
 const TIER_VARIANT = {
   critical: 'destructive',
@@ -114,7 +117,7 @@ function List({ items, label }: { items: Announcement[]; label: string }) {
 export function AnnouncementsPage() {
   const { t } = useTranslation('announcements')
   const q = useQuery(announcementsQueryOptions())
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings(ANNOUNCEMENT_SETTING_KEYS)
   const save = useSetRuntimeSetting()
   const showNewsletter =
     settings.data?.settings.find((s) => s.key === KEY_NEWSLETTER)?.value !==

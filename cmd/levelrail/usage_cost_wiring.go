@@ -54,26 +54,14 @@ func runCostBudgets(ctx context.Context, r costBudgetTicker) {
 	loopTicks(ctx, "cost budgets", costBudgetInterval, true, func() { r.CostBudgetTick(ctx) })
 }
 
-// loopTicks runs fn on interval (and once at start when first) and records each run on the health page.
+// loopTicks schedules fn on interval (and once at start when first) and records each run on the health page.
 func loopTicks(ctx context.Context, name string, interval time.Duration, first bool, fn func()) {
-	l := footprint.Track(name, interval)
-	defer l.Active()()
-	run := func() {
-		start := time.Now()
-		fn()
-		l.Observe(start, nil)
-	}
+	schedule := footprint.Schedule
 	if first {
-		run()
+		schedule = footprint.ScheduleNow
 	}
-	t := time.NewTicker(interval)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			run()
-		}
-	}
+	schedule(ctx, name, interval, nil, func(context.Context) error {
+		fn()
+		return nil
+	})
 }

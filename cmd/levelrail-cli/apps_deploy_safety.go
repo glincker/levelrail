@@ -228,7 +228,10 @@ func printRollbackTargets(w io.Writer, targets []apiclient.RollbackTargetResourc
 		if t.Live {
 			live = "  live"
 		}
-		_, _ = fmt.Fprintf(w, "%s  %s  %s  %s%s\n", t.PinnedAt.Local().Format(time.DateTime), t.DeployID, unpinnedImage(t.Image), t.PinRef, live)
+		_, _ = fmt.Fprintf(w, "%s  %s  %s  %s%s  %s\n", t.PinnedAt.Local().Format(time.DateTime), t.DeployID, unpinnedImage(t.Image), t.PinRef, live, t.State)
+		if t.Reason != "" {
+			_, _ = fmt.Fprintf(w, "    %s\n", t.Reason)
+		}
 	}
 }
 

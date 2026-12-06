@@ -103,6 +103,7 @@ func scanPipelineRun(scan func(...any) error) (PipelineRun, error) {
 
 // CreatePipelineRun inserts r as queued and assigns its per-pipeline number.
 func (db *DB) CreatePipelineRun(ctx context.Context, r PipelineRun) (PipelineRun, error) {
+	defer db.noteChange(ChangePipelines)
 	if r.InputsJSON == "" {
 		r.InputsJSON = "{}"
 	}
@@ -190,6 +191,7 @@ func (db *DB) ListPipelineRunsInGroup(ctx context.Context, group string) ([]Pipe
 // DecidePipelineRunHold records an approver's decision on a held run. It
 // reports false when the run is not pending a decision.
 func (db *DB) DecidePipelineRunHold(ctx context.Context, id string, approved bool, by string, now time.Time) (bool, error) {
+	defer db.noteChange(ChangePipelines)
 	state := HoldRejected
 	if approved {
 		state = HoldApproved
@@ -206,6 +208,7 @@ func (db *DB) DecidePipelineRunHold(ctx context.Context, id string, approved boo
 // SetPipelineRunStatus moves a run to status with a reason. started and
 // finished, when non-nil, are recorded; existing values are kept otherwise.
 func (db *DB) SetPipelineRunStatus(ctx context.Context, id, status, reason string, started, finished *time.Time) error {
+	defer db.noteChange(ChangePipelines)
 	res, err := db.ExecContext(ctx, `
 		UPDATE pipeline_runs SET status = ?, reason = ?,
 			started_at = COALESCE(?, started_at), finished_at = COALESCE(?, finished_at)
@@ -244,6 +247,7 @@ func (db *DB) SetPipelineRunReport(ctx context.Context, id, provider, state, url
 // RequestPipelineRunCancel flags a non-terminal run for cancellation; the
 // executor observes the flag on its next pass.
 func (db *DB) RequestPipelineRunCancel(ctx context.Context, id string) error {
+	defer db.noteChange(ChangePipelines)
 	res, err := db.ExecContext(ctx, `UPDATE pipeline_runs SET cancel_requested = 1 WHERE id = ? AND status IN ('queued', 'running')`, id)
 	if err != nil {
 		return fmt.Errorf("store: cancel pipeline run %q: %w", id, err)

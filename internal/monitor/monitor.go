@@ -25,7 +25,7 @@ const (
 	KindPing = "ping"
 )
 
-// Location labels results from this control plane, the only vantage point so far.
+// Location labels the control plane as a vantage point; other locations are node ids.
 const Location = "cp"
 
 // Sentinel errors the API maps to status codes.
@@ -63,6 +63,8 @@ type Spec struct {
 	CritDays int `json:"crit_days,omitempty"`
 	// NodeID names the node the probe should run from; empty means the control plane.
 	NodeID string `json:"node_id,omitempty"`
+	// Locations lists vantage points ("cp" or node ids); empty means the control plane only.
+	Locations []string `json:"locations,omitempty"`
 }
 
 // Monitor is one check definition.
@@ -123,6 +125,9 @@ func Normalize(m Monitor) Monitor {
 			m.Spec.Port = 443
 		}
 	}
+	if len(m.Spec.Locations) == 0 && m.Spec.NodeID != "" {
+		m.Spec.Locations = []string{m.Spec.NodeID}
+	}
 	if m.Kind == KindHTTP {
 		if m.Spec.Method == "" {
 			m.Spec.Method = http.MethodGet
@@ -135,11 +140,13 @@ func Normalize(m Monitor) Monitor {
 	return m
 }
 
+func errInvalidf(format string, args ...any) error {
+	return fmt.Errorf("%w: %s", ErrInvalid, fmt.Sprintf(format, args...))
+}
+
 // Validate checks a normalized monitor against the configured limits. Errors wrap ErrInvalid.
 func Validate(m Monitor, cfg Config) error {
-	bad := func(format string, args ...any) error {
-		return fmt.Errorf("%w: %s", ErrInvalid, fmt.Sprintf(format, args...))
-	}
+	bad := errInvalidf
 	if m.Name == "" || len(m.Name) > 120 {
 		return bad("name is required and at most 120 characters")
 	}
@@ -164,6 +171,9 @@ func Validate(m Monitor, cfg Config) error {
 		if !nodeIDRe.MatchString(m.Spec.NodeID) {
 			return bad("node id must be 1 to 64 letters, digits, dot, dash or underscore")
 		}
+	}
+	if err := validateLocations(m, cfg, bad); err != nil {
+		return err
 	}
 	if m.Kind == KindHeartbeat {
 		return validateHeartbeat(m.Spec, cfg, bad)

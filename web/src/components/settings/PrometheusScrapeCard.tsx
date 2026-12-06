@@ -30,7 +30,7 @@ function scrapeJob(token: string): string {
 /** PrometheusScrapeCard toggles the scrape endpoint and mints a read token shown once. */
 export function PrometheusScrapeCard() {
   const { t } = useTranslation('runtimeSettings')
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings([SCRAPE_KEY])
   const setSetting = useSetRuntimeSetting()
   const create = useCreateToken()
   const [token, setToken] = useState('')

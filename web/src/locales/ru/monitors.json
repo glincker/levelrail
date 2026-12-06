@@ -53,7 +53,11 @@
     "saving": "Создание...",
     "created": "Монитор {{name}} создан",
     "error": "Не удалось создать монитор: {{message}}",
-    "urlPlaceholder": "https://example.com/health"
+    "urlPlaceholder": "https://example.com/health",
+    "controlPlane": "Управляющий сервер",
+    "locations": "Проверять из",
+    "locationsHint": "Недоступно, только если не прошла большая часть ответивших точек. Неизвестно, если ответила половина или меньше.",
+    "locationsRequired": "Выберите хотя бы одно расположение."
   },
   "delete": {
     "action": "Удалить {{name}}",
@@ -181,5 +185,12 @@
         "monitor": "Монитор"
       }
     }
+  },
+  "location": {
+    "ok": "ОК",
+    "fail": "Ошибка",
+    "unsupported": "Агент устарел",
+    "unreachable": "Нет ответа",
+    "refused": "Цель отклонена"
   }
 }

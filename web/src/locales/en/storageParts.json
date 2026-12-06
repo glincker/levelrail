@@ -13,5 +13,39 @@
   "pruned": "Pruned {{rows}} rows from {{part}}.",
   "prunedMetrics": "Compacted the metrics database.",
   "pruneFailed": "Prune failed.",
-  "cli": "CLI: system db-space"
+  "cli": "CLI: system db-space",
+  "telemetry": {
+    "title": "Telemetry disk budget",
+    "description": "One limit for metrics, logs, traces, errors and request data.",
+    "loading": "Measuring",
+    "used": "{{used}} of {{budget}}",
+    "usedNoBudget": "{{used}} used, no total budget",
+    "overTrimming": "Over budget. The next sweep trims the oldest data.",
+    "overWarn": "Over budget. Nothing is deleted until enforcement is on.",
+    "fullIn_one": "Full in about {{count}} day at the current rate.",
+    "fullIn_other": "Full in about {{count}} days at the current rate.",
+    "perDay": "(+{{size}} a day)",
+    "sources": {
+      "metrics": "Metrics",
+      "logs": "App logs",
+      "traces": "Traces",
+      "errors": "Errors",
+      "requests": "Request data",
+      "deployLogs": "Deploy logs (never trimmed)",
+      "other": "Other"
+    },
+    "budgetLabel": "Budget in MiB (-1 auto, 0 off)",
+    "save": "Save",
+    "enforce": "Enforce budget",
+    "confirmTitle": "Enforce the telemetry budget?",
+    "confirmBody": "When over budget, the oldest telemetry is deleted. This cannot be undone. Preview first.",
+    "confirm": "Enforce",
+    "preview": "Preview",
+    "trimNow": "Trim now",
+    "trimmed": "Trimmed from {{before}} to {{after}}.",
+    "nothing": "Within budget: nothing would be trimmed.",
+    "cut": "{{source}}: {{size}}, {{rows}} oldest rows",
+    "unmet": "{{size}} stays because each source keeps a minimum.",
+    "cli": "CLI: settings telemetry storage"
+  }
 }

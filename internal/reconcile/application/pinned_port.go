@@ -447,6 +447,9 @@ func (e *secretResolveError) Error() string { return e.err.Error() }
 func (e *secretResolveError) Unwrap() error { return e.err }
 
 func createFailureReason(err error) string {
+	if isBuiltImageMissing(err) {
+		return ReasonBuiltImageMissing
+	}
 	var remote *publishedPortsRemoteError
 	if errors.As(err, &remote) {
 		return ReasonPublishedPortsRemoteNode

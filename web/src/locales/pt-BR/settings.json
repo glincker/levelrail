@@ -4604,7 +4604,9 @@
     "drilling": "Testando...",
     "drillPass": "Teste de restauração aprovado. Seu backup mais recente pode ser restaurado.",
     "drillFail": "O teste de restauração falhou. Faça um backup novo e teste de novo.",
-    "drillError": "Não foi possível executar o teste de restauração"
+    "drillError": "Não foi possível executar o teste de restauração",
+    "footerKept": "Snapshots agendados mantidos: {{retain}}.",
+    "footer": "Backups manuais nunca são excluídos automaticamente."
   },
   "localBackupStatus": {
     "title": "Backups locais",

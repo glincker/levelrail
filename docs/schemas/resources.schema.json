@@ -108,6 +108,7 @@
             "log_level_rate",
             "log_pattern",
             "monitor_down",
+            "monitor_unknown",
             "node_cert_expiring",
             "node_disk_space",
             "node_host_guardrail",

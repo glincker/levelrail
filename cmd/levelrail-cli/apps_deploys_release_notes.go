@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // runAppsDeploysReleaseNotes implements "apps deploys release-notes <name>
@@ -60,6 +62,7 @@ func printDeployCompareExtras(w io.Writer, cmp deployCompareResource) {
 			_, _ = fmt.Fprintf(w, "  %-8s %s\n", e.Status, e.Key)
 		}
 	}
+	printDeployCompareChanges(w, cmp.DeployCompareChanges)
 	if len(cmp.Commits) > 0 {
 		_, _ = fmt.Fprintf(w, "\ncommits (%d):\n", len(cmp.Commits))
 		for _, c := range cmp.Commits {
@@ -99,4 +102,38 @@ Flags:
   --query string      JMESPath expression to filter the result
   -h, --help          show this help
 `, prog)
+}
+
+// printDeployCompareChanges prints the packages, image size and migration hints of a comparison.
+func printDeployCompareChanges(w io.Writer, c apiclient.DeployCompareChanges) {
+	p := c.Packages
+	switch {
+	case p.State == "ok":
+		_, _ = fmt.Fprintf(w, "\npackages: %d added, %d removed, %d changed", len(p.Added), len(p.Removed), len(p.Changed))
+		if p.Truncated {
+			_, _ = fmt.Fprint(w, " (lists cut, counts are a minimum)")
+		}
+		_, _ = fmt.Fprintln(w)
+		for _, a := range p.Added {
+			_, _ = fmt.Fprintf(w, "  + %s %s\n", a.Name, a.Version)
+		}
+		for _, r := range p.Removed {
+			_, _ = fmt.Fprintf(w, "  - %s %s\n", r.Name, r.Version)
+		}
+		for _, m := range p.Changed {
+			_, _ = fmt.Fprintf(w, "  ~ %s %s -> %s\n", m.Name, m.From, m.To)
+		}
+	case p.Note != "":
+		_, _ = fmt.Fprintf(w, "\npackages: %s\n", p.Note)
+	}
+	if s := c.ImageSize; s != nil {
+		if s.Note != "" {
+			_, _ = fmt.Fprintf(w, "\nimage size: %s\n", s.Note)
+		} else {
+			_, _ = fmt.Fprintf(w, "\nimage size: %.1f MB -> %.1f MB (%+.1f MB)\n", float64(s.FromBytes)/(1<<20), float64(s.ToBytes)/(1<<20), float64(s.DeltaBytes)/(1<<20))
+		}
+	}
+	for _, m := range c.Migrations {
+		_, _ = fmt.Fprintf(w, "\nmigrations: %s\n", m)
+	}
 }

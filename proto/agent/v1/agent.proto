@@ -364,6 +364,9 @@ message AgentRequest {
     // ListVolumes reads the node's own named volumes, read only, so the control
     // plane can check who owns a leftover one. Sent only to agents advertising "volume_list".
     ListVolumesRequest list_volumes = 31;
+    // MonitorProbe runs one uptime check of an external target from this node.
+    // Sent only to agents advertising "monitor_probe".
+    MonitorProbeRequest monitor_probe = 32;
   }
 }
 
@@ -400,6 +403,7 @@ message AgentResponse {
     TunnelOpenResponse tunnel_open = 19;
     CleanupResponse cleanup = 20;
     ListVolumesResponse list_volumes = 21;
+    MonitorProbeResponse monitor_probe = 22;
   }
 }
 
@@ -1374,4 +1378,32 @@ message CleanupResponse {
   int64 total_bytes = 2;
   int64 freed_bytes = 3;
   string error = 4;
+}
+
+// MonitorProbeRequest is one http or tcp uptime check. It never carries header
+// values; the node applies its own address guard to every connection.
+message MonitorProbeRequest {
+  string kind = 1;
+  string url = 2;
+  string method = 3;
+  string host = 4;
+  int32 port = 5;
+  repeated MonitorStatusRange expect = 6;
+  string contains = 7;
+  bool follow_redirects = 8;
+  int64 timeout_ns = 9;
+  int32 max_redirects = 10;
+}
+
+message MonitorStatusRange {
+  int32 min = 1;
+  int32 max = 2;
+}
+
+// MonitorProbeResponse carries a short failure class, never a body or header.
+message MonitorProbeResponse {
+  bool ok = 1;
+  int64 latency_ms = 2;
+  int32 code = 3;
+  string reason = 4;
 }

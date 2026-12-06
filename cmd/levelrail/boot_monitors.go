@@ -3,11 +3,13 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"os"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/incident"
 	"github.com/glincker/levelrail/internal/monitor"
@@ -62,12 +64,23 @@ func (s *bootState) superviseMonitors(cfg monitor.Config) {
 func (s *bootState) runMonitors(ctx context.Context, cfg monitor.Config) {
 	cfg.UserAgent = s.b.BinaryName + "-monitor"
 	downs := alerting.NewMonitorDownTracker()
+	unknowns := alerting.NewMonitorDownTracker()
 	if s.alertingEngine != nil {
 		s.alertingEngine.SetMonitorDowns(downs)
+		s.alertingEngine.SetMonitorUnknowns(unknowns)
 	}
 	opener := s.newIncidentOpener()
 	linker := s.newMonitorLinker()
-	opts := monitor.Options{Config: cfg, Store: s.db, Heartbeats: s.db, Logger: s.logger, OnDelete: downs.Forget, Notify: func(t monitor.Transition) {
+	localNode := meshLocalNodeID(s.meshCfg)
+	if localNode == "" {
+		localNode = readLocalNodeID(s.agentDataDir)
+	}
+	forget := func(id string) { downs.Forget(id); unknowns.Forget(id) }
+	notifyUnknown := func(m monitor.Monitor, rounds int, unknown bool) {
+		unknowns.Record(m.ID, m.Name, fmt.Sprintf("no verdict for %d rounds", rounds), unknown, time.Now())
+		s.logger.Warn("monitor unknown state changed", slog.String("monitor", m.ID), slog.Bool("unknown", unknown))
+	}
+	opts := monitor.Options{Config: cfg, Store: s.db, Heartbeats: s.db, Logger: s.logger, OnDelete: forget, NotifyUnknown: notifyUnknown, LocalNodeID: localNode, Notify: func(t monitor.Transition) {
 		downs.Record(t.Monitor.ID, t.Monitor.Name, t.Reason, t.State == monitor.StateDown, time.Now())
 		if opener != nil {
 			opener.Notify(t)
@@ -77,11 +90,17 @@ func (s *bootState) runMonitors(ctx context.Context, cfg monitor.Config) {
 		}
 		s.logger.Warn("monitor state changed", slog.String("monitor", t.Monitor.ID), slog.String("state", t.State), slog.String("reason", t.Reason))
 	}}
+	if s.agentRegistry != nil {
+		opts.Remote = agent.MonitorProber{Registry: s.agentRegistry, MaxRedirects: cfg.MaxRedirects}
+	}
 	if s.secretsManager != nil {
 		opts.Secrets = s.secretsManager
 	}
 	svc := monitor.New(opts)
 	svc.SetRawRetentionSource(retentionSetting(s.apiRouter, runtimesettings.KeyMonitorRawRetained, 0))
+	svc.SetUnknownRoundsSource(func() int {
+		return s.apiRouter.RuntimeSettings().Int(context.Background(), runtimesettings.KeyMonitorUnknownRounds)
+	})
 	s.apiRouter.SetMonitors(svc)
 	var wg sync.WaitGroup
 	run := func(f func(context.Context)) {

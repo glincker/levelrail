@@ -352,6 +352,7 @@ func NewDeployAttemptID() (string, error) {
 // caller bug, not a legitimate retry, and is left to fail on the
 // primary key constraint rather than silently overwriting history.
 func (db *DB) SaveDeployAttempt(ctx context.Context, a DeployAttempt) error {
+	defer db.noteChange(ChangeDeploys)
 	snapshotJSON, err := json.Marshal(a.Snapshot)
 	if err != nil {
 		return fmt.Errorf("store: save deploy attempt %q: marshal snapshot: %w", a.ID, err)
@@ -405,6 +406,7 @@ var ErrDeployAttemptNotFound = errors.New("store: deploy attempt not found")
 // "caller controls the vocabulary" convention for status strings
 // elsewhere in this package.
 func (db *DB) FinishDeployAttempt(ctx context.Context, id, status string, finishedAt time.Time, errMsg string) error {
+	defer db.noteChange(ChangeDeploys)
 	errMsg = secretmask.Mask(errMsg)
 	var errVal sql.NullString
 	if errMsg != "" {
@@ -440,6 +442,7 @@ func (db *DB) FinishDeployAttempt(ctx context.Context, id, status string, finish
 // get its own FinishDeployAttempt call. Returns the number of rows
 // fixed.
 func (db *DB) FailOrphanedDeployAttempts(ctx context.Context, finishedAt time.Time) (int, error) {
+	defer db.noteChange(ChangeDeploys)
 	// A released held deploy goes back to held so the releaser replays it.
 	if _, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, reason = ?

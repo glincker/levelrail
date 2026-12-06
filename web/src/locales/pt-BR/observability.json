@@ -211,6 +211,11 @@
       "description": "Dispara quando um monitor de disponibilidade continua fora do ar após as verificações de confirmação e se resolve quando ele se recupera.",
       "action": "Abra os resultados do monitor para ver o motivo da falha e depois corrija o alvo ou o caminho de rede dele."
     },
+    "monitor_unknown": {
+      "label": "Estado do monitor desconhecido",
+      "description": "Dispara quando um monitor de disponibilidade passa várias rodadas sem respostas suficientes dos locais para ser avaliado, e se resolve quando puder ser avaliado de novo.",
+      "action": "Verifique se os nós do monitor estão online e com agentes atualizados e abra os resultados por local."
+    },
     "oom_killed": {
       "label": "Encerrado por OOM",
       "description": "Dispara quando o kernel encerra o container deste app por falta de memória, repetidamente dentro da janela de reinícios.",

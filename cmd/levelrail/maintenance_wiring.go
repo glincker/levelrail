@@ -2,11 +2,11 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/api"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/maintenance"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -16,15 +16,7 @@ import (
 func startScheduledMaintenance(ctx context.Context, logger *slog.Logger, db *store.DB, channels *alerting.DB, notifier maintenance.Notifier, router *api.Router) {
 	router.SetScheduledMaintenance(db)
 	announcer := &maintenance.Announcer{Store: db, Channels: channels, Notifier: notifier, Logger: logger}
-	go func() {
-		if err := announcer.Run(ctx, maintenance.DefaultInterval); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("maintenance announcer stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.Schedule(ctx, "maintenance", maintenance.DefaultInterval, logger, announcer.Tick)
 	expirer := &maintenance.DomainExpirer{Store: db, Silencer: &maintenance.Silencer{Store: channels}, Nudge: router.NudgeReconciler, Logger: logger}
-	go func() {
-		if err := expirer.Run(ctx, maintenance.DefaultInterval); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("domain maintenance expiry stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.Schedule(ctx, "domain maintenance expiry", maintenance.DefaultInterval, logger, expirer.Tick)
 }

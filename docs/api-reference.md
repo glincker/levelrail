@@ -131,6 +131,11 @@ System endpoints for:
 | POST | /api/v1/system/disk/gc | AbilityRoot | handleDiskGC |
 | GET | /api/v1/system/backups/status | AbilityRoot | handleControlPlaneBackupStatus |
 | GET | /api/v1/system/mode-suggestion | AbilityRoot | handleGetModeSuggestion |
+| GET | /api/v1/system/telemetry/storage | AbilityRead | handleGetTelemetryStorage |
+| POST | /api/v1/system/telemetry/storage/preview | AbilityRoot | handlePreviewTelemetryStorage |
+| POST | /api/v1/system/telemetry/storage/reclaim | AbilityRoot | handleReclaimTelemetryStorage |
+| GET | /api/v1/system/images/integrity | AbilityRoot | handleGetImageIntegrity |
+| POST | /api/v1/system/images/integrity | AbilityRoot | handleCheckImageIntegrity |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -873,6 +878,8 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/tracing/switch | AbilityWriteSensitive | handleDisableTraceSwitch |
 | GET | /api/v1/apps/{name}/delivery-metrics | AbilityRead | handleAppDeliveryMetrics |
 | GET | /api/v1/apps/{name}/pipeline-checks | AbilityRead | handleListPipelineRequiredChecks |
+| GET | /api/v1/apps/{name}/secret-leaks | AbilityRead | handleListSecretLeaks |
+| POST | /api/v1/apps/{name}/secret-leaks/{id}/dismiss | AbilityWriteSensitive | handleDismissSecretLeak |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -2830,7 +2837,14 @@ Routes that do not fit an existing group.
 | GET | /api/v1/sleep/schedules | AbilityRead | handleListSleepSchedules |
 | POST | /api/v1/sleep/schedules | AbilityDeploy | handleCreateSleepSchedule |
 | DELETE | /api/v1/sleep/schedules/{id} | AbilityDeploy | handleDeleteSleepSchedule |
+| POST | /api/v1/setup/restore-preflight | Public | handleRestorePreflight |
+| POST | /api/v1/agents/sign-in/start | Public | handleAgentSignInStart |
+| POST | /api/v1/agents/sign-in/token | Public | handleAgentSignInToken |
+| GET | /api/v1/supply-chain/search | AbilityRead | handleSearchSupplyChain |
+| POST | /api/v1/database-migrations/lint | AbilityRead | handleLintMigration |
+| GET | /api/v1/apps-deploy-attempts | AbilityRead | handleBatchDeployAttempts |
 | POST | /mcp | Public |  |
+| GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also
 

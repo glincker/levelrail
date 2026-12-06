@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"os"
 	"strconv"
+	"sync"
 	"time"
 
 	_ "modernc.org/sqlite" // registers the "sqlite" database/sql driver
@@ -29,6 +30,8 @@ type DB struct {
 	tiers          *TierConfig
 	rawRetentionFn func() time.Duration
 	clock          func() time.Time
+	// budgetMu serializes budget passes: each plans from current usage, so overlapping ones would cut past the floors.
+	budgetMu sync.Mutex
 }
 
 // Open opens (creating if needed) the SQLite database at path, applies

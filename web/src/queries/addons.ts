@@ -18,7 +18,7 @@ export function addonsQueryOptions(enabled = true) {
 }
 
 // Signed-out screens never ask the server for add-ons.
-export function useAddons() {
+export function useAddons(needed = true) {
   const signedIn = useAuthUsername() !== null
-  return useQuery(addonsQueryOptions(signedIn))
+  return useQuery(addonsQueryOptions(signedIn && needed))
 }

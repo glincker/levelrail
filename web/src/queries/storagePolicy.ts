@@ -5,11 +5,12 @@ import {
   useSaveJanitorPolicy,
   type JanitorPolicy,
 } from './janitor'
+import { POLICY_SETTING_KEYS } from '../components/storage/policyChips'
 import { useRuntimeSettings, useSetRuntimeSetting } from './runtimeSettings'
 
 export function useStoragePolicy() {
   const janitor = useJanitorStatus()
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings(POLICY_SETTING_KEYS)
   return {
     janitor: janitor.data?.policy ?? null,
     settings: settings.data?.settings,

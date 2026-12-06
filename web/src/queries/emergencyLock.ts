@@ -3,6 +3,7 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
+import { visibleInterval } from '../lib/idlePause'
 import { pollMs } from '../lib/pollTier'
 import { useApiMutation } from './useApiMutation'
 import { EnvApiError, type StepUpScope } from './envProtection'
@@ -80,7 +81,9 @@ export function emergencyLockQueryOptions(enabled: boolean) {
     queryFn: ({ signal }) => fetchEmergencyLock(signal),
     enabled,
     retry: false,
-    refetchInterval: pollMs('active'),
+    // Idle pause must not hide a lock someone else just set.
+    refetchInterval: visibleInterval(pollMs('active')),
+    refetchIntervalInBackground: true,
   })
 }
 

@@ -12,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/integrity"
+	"github.com/glincker/levelrail/internal/selfupgrade"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/upgradehistory"
 )
@@ -32,7 +33,7 @@ func observedPreMigrateSnapshotHook(dataDir string, obs *upgradehistory.Observed
 			obs.SchemaBefore = from
 		}
 		logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
-		info, err := cpbackup.NewManager(db, dataDir).Create(ctx)
+		info, err := cpbackup.NewManager(db, dataDir).CreateAutomatic(ctx)
 		if err != nil {
 			logger.Error("pre-migration snapshot failed, continuing with migration", slog.Int("from_version", from), slog.Int("to_version", to), slog.String("error", err.Error()))
 			return
@@ -42,6 +43,26 @@ func observedPreMigrateSnapshotHook(dataDir string, obs *upgradehistory.Observed
 		}
 		logger.Info("pre-migration snapshot taken", slog.String("name", info.Name), slog.Int("from_version", from), slog.Int("to_version", to))
 	}
+}
+
+// referencedSnapshots names the backups an unfinished upgrade or a staged restore still points at.
+func referencedSnapshots(dataDir string) ([]string, error) {
+	running, err := selfupgrade.NewJournal(dataDir).RunningStrict()
+	if err != nil {
+		return nil, fmt.Errorf("read upgrade journal: %w", err)
+	}
+	pending, err := integrity.ReadPending(dataDir)
+	if err != nil {
+		return nil, err
+	}
+	var names []string
+	for _, a := range running {
+		names = append(names, a.BackupName)
+	}
+	if pending != nil {
+		names = append(names, pending.Name)
+	}
+	return names, nil
 }
 
 // runRestoreDB implements "levelrail restore-db <file>": an offline swap of

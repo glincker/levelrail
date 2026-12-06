@@ -108,6 +108,10 @@ const TARGETS: Record<string, FailureTarget> = {
     path: (a) => `${app(a)}/deploys`,
     labelKey: 'deploys',
   },
+  built_image_missing: {
+    path: (a) => `${app(a)}/deploys`,
+    labelKey: 'deploys',
+  },
   git_host_unreachable: SOURCE,
   source_not_cached: SOURCE,
 }

@@ -14,6 +14,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { liveMs } from '../lib/pollTier'
 
 // Mirrors device_auth.go's deviceAuthRequestResource exactly. This list
 // only ever contains pending, not-yet-expired requests: the server
@@ -135,7 +136,8 @@ export function useDeviceActivity() {
   return useQuery({
     ...deviceActivityQueryOptions(),
     retry: false,
-    refetchInterval: DEVICE_AUTH_POLL_INTERVAL_MS,
+    // A new login request nudges the inbox topic, so a live stream makes the 4s poll a fallback.
+    refetchInterval: () => liveMs(DEVICE_AUTH_POLL_INTERVAL_MS, 'inbox'),
     refetchIntervalInBackground: false,
   })
 }

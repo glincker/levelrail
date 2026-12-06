@@ -121,6 +121,7 @@ export const ALERT_KIND_OPTIONS: {
   { value: 'cleanup_failing', Icon: ArchiveGlassIcon },
   { value: 'deploy_failed', Icon: RocketGlassIcon },
   { value: 'monitor_down', Icon: GlobeGlassIcon },
+  { value: 'monitor_unknown', Icon: GlobeGlassIcon },
   { value: 'domain_traffic_drop', Icon: GaugeGlassIcon },
   { value: 'parked_domain_cert_expiry', Icon: ShieldAlertGlassIcon },
   { value: 'domain_registration_expiry', Icon: GlobeGlassIcon },
@@ -173,6 +174,7 @@ export const alertRuleFormSchema = z
       'cleanup_failing',
       'deploy_failed',
       'monitor_down',
+      'monitor_unknown',
       'domain_traffic_drop',
       'parked_domain_cert_expiry',
       'domain_registration_expiry',
@@ -216,6 +218,7 @@ export const alertRuleFormSchema = z
       data.kind === 'deploy_failed' ||
       data.kind === 'job_failing' ||
       data.kind === 'monitor_down' ||
+      data.kind === 'monitor_unknown' ||
       data.kind === 'deploy_duration_regression' ||
       data.kind === 'budget_threshold'
     ) {

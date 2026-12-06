@@ -86,8 +86,8 @@ export function appListQueryOptions() {
 // useNodeListOptional/useProjectListOptional's own doc comment exactly.
 // A failure degrades to "no apps to pick from" rather than blocking the
 // surrounding form.
-export function useAppListOptional() {
-  return useQuery({ ...appListQueryOptions(), retry: false })
+export function useAppListOptional(enabled = true) {
+  return useQuery({ ...appListQueryOptions(), retry: false, enabled })
 }
 
 // Fetches the full app resource for the detail route, GET

@@ -451,6 +451,8 @@ export function createResources(op: Bind) {
       disableTracing: op("handleDisableTracing"),
       /** Health check auto-detect (apps_health_discover.go): AbilityRead, the same tier GET .../diagnose already use... Requires `read`. POST /api/v1/apps/{name}/health/discover */
       discoverAppHealth: op("handleDiscoverAppHealth"),
+      /** Dismiss Secret Leak Requires `write:sensitive`. POST /api/v1/apps/{name}/secret-leaks/{id}/dismiss */
+      dismissSecretLeak: op("handleDismissSecretLeak"),
       /** Domain doctor: ordered DNS, CAA, port, TLS, HTTP, redirect and HSTS checks with one fix each. Requires `read`. POST /api/v1/apps/{name}/domains/{domain}/doctor */
       domainDoctor: op("handleDomainDoctor"),
       /** Log export (a plain-text attachment of a bounded window, see logs_download.go): same AbilityRead boundary a... Requires `read`. GET /api/v1/apps/{name}/logs/download */
@@ -887,6 +889,8 @@ export function createResources(op: Bind) {
       listScheduledTasks: op("handleListScheduledTasks"),
       /** List Scheduled Tasks Requires `read`. GET /api/v1/apps/{name}/scheduled-tasks */
       listScheduledTasksGetapiv1appsnamescheduledtasks: op("ListScheduledTasksGetapiv1appsnamescheduledtasks"),
+      /** Secrets seen in the app's own logs: names and counts only. Requires `read`. GET /api/v1/apps/{name}/secret-leaks */
+      listSecretLeaks: op("handleListSecretLeaks"),
       /** Rotation policies hold schedule and progress only, never a value. Requires `read`. GET /api/v1/apps/{name}/secret-rotation */
       listSecretRotation: op("handleListSecretRotation"),
       /** List known secret keys (never values) and toggle a key's lock. Requires `read`. GET /api/v1/apps/{name}/secrets */

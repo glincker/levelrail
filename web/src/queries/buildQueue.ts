@@ -8,7 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { pollMs } from '../lib/pollTier'
+import { topicPollMs } from '../lib/pollTier'
 import { deploymentKeys } from './deployments'
 import type { StepUpScope } from './envProtection'
 
@@ -112,7 +112,7 @@ export function buildQueueOptions() {
     },
     retry: false,
     // react-query skips interval refetches while the tab is hidden.
-    refetchInterval: pollMs('active'),
+    refetchInterval: () => topicPollMs('active', 'builds'),
   })
 }
 

@@ -6,6 +6,9 @@ import (
 	"strings"
 )
 
+// localImageNote is shared with the project export header.
+const localImageNote = "the image has no registry reference and may exist only on the source server"
+
 // dbDump returns dump and restore commands for a known database image.
 func dbDump(image string) (dump, restore string, ok bool) {
 	name := image
@@ -84,6 +87,9 @@ func renderReadme(app string, svcs []Service) string {
 	}
 	var notes []string
 	for _, s := range svcs {
+		if s.LocalImage {
+			notes = append(notes, fmt.Sprintf("- %s: %s (%s). Before `docker compose up`, copy it with `docker save` and `docker load`, or push it to a registry and edit the `image` line.", s.Key, localImageNote, s.Image))
+		}
 		if len(s.BindMounts) > 0 {
 			notes = append(notes, fmt.Sprintf("- %s uses host bind mounts; make sure those paths exist on the new host.", s.Key))
 		}

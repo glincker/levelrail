@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { pollMs } from '@/lib/pollTier'
+import { liveMs, pollMs } from '@/lib/pollTier'
 
 export interface BuildHint {
   code: string
@@ -127,7 +127,9 @@ export function buildCenterQueryOptions() {
       ),
     refetchInterval: (q) => {
       const c = q.state.data?.counts
-      return c && c.queued + c.running > 0 ? ACTIVE_REFETCH_MS : IDLE_REFETCH_MS
+      return c && c.queued + c.running > 0
+        ? ACTIVE_REFETCH_MS
+        : liveMs(IDLE_REFETCH_MS, 'builds')
     },
   })
 }
@@ -216,6 +218,6 @@ export function useBuildCacheQuota() {
         await fetch('/api/v1/builds/cache/quota', { signal }),
         'fetch build cache quota',
       ),
-    refetchInterval: IDLE_REFETCH_MS,
+    refetchInterval: () => liveMs(IDLE_REFETCH_MS, 'builds'),
   })
 }

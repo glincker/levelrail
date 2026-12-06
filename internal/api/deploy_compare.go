@@ -74,6 +74,8 @@ type deployCompareResource struct {
 	CommitsNote         string                   `json:"commits_note,omitempty"`
 	UnsnapshottedFields []string                 `json:"unsnapshotted_fields"`
 	Note                string                   `json:"note"`
+	// Changes since the earlier deploy beyond config: packages, image size and migration hints.
+	deployCompareChanges
 }
 
 // Kept as a field so a future DesiredService field without a snapshot has a place to be listed.
@@ -143,6 +145,11 @@ func (rt *Router) handleCompareDeploys(w http.ResponseWriter, r *http.Request) {
 		UnsnapshottedFields: unsnapshottedDeployFields,
 		Note:                deployCompareUnsnapshottedNote,
 	}
+	toAttemptID := toSide.DeployID
+	if toAttemptID == "" && !pending {
+		toAttemptID = rt.latestSucceededAttemptID(r, name)
+	}
+	out.deployCompareChanges = rt.compareChanges(r.Context(), name, rt.attemptByID(r.Context(), name, fromSide.DeployID), rt.attemptByID(r.Context(), name, toAttemptID), commits)
 	if pending {
 		out = keysOnlyDeployCompare(out)
 	}

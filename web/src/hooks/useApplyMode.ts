@@ -10,6 +10,7 @@ import { EMPTY_NAV_PREFS } from '@/lib/navPrefs'
 import {
   UI_MODE_DISMISSED_STORAGE_KEY,
   UI_MODE_KEY,
+  UI_MODE_SETTING_KEYS,
   UI_MODE_USER_STORAGE_KEY,
   modeDiff,
   storedNavRaw,
@@ -34,7 +35,7 @@ import {
 export function useApplyMode(onDone: () => void) {
   const { t } = useTranslation('dashboard')
   const navigate = useNavigate()
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings(UI_MODE_SETTING_KEYS)
   const templates = useDashboardTemplates()
   const boards = useDashboards()
   const setSetting = useSetRuntimeSetting()

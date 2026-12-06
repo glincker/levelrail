@@ -27,6 +27,7 @@ import {
   driverHeapMb,
   isSparkTask,
   sparkSettingsFrom,
+  SPARK_SETTING_KEYS,
   type SparkSettings,
 } from '../lib/sparkJob'
 import { JobStatusBadge } from './JobStatusBadge'
@@ -169,7 +170,7 @@ function SparkRuns({
 export default function SparkJobsPanel({ appName }: { appName: string }) {
   const { t } = useTranslation('jobs')
   const tasksQuery = useScheduledTasks(appName)
-  const settingsQuery = useRuntimeSettings()
+  const settingsQuery = useRuntimeSettings(SPARK_SETTING_KEYS)
   const settings = sparkSettingsFrom(settingsQuery.data?.settings)
   const sparkTasks: ScheduledTask[] = (tasksQuery.data ?? []).filter(
     isSparkTask,

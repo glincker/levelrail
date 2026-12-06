@@ -80,6 +80,8 @@ type sessionInfoResponse struct {
 	// EmailVerified is true once the address was confirmed, for example by a verified OAuth sign-in.
 	EmailVerified bool   `json:"email_verified"`
 	ExpiresAt     string `json:"expires_at"`
+	// HasAvatar lets the dashboard skip a photo request that would 404; absent when unknown.
+	HasAvatar *bool `json:"has_avatar,omitempty"`
 }
 
 // Email stays under the 'username' wire key for frontend compatibility.
@@ -120,6 +122,7 @@ func (rt *Router) handleGetSession(w http.ResponseWriter, r *http.Request) {
 		HasPassword:   user.PasswordHash != nil,
 		EmailVerified: rt.authEngine.EmailVerified(r.Context(), user.Email),
 		ExpiresAt:     sess.expiresAt.UTC().Format(time.RFC3339),
+		HasAvatar:     rt.hasOwnAvatar(r.Context(), sess.userID),
 	})
 }
 

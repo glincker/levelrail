@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -47,10 +48,18 @@ func MigrationsBetween(from, to int) (int, error) {
 // VACUUM INTO, verifies it with integrity_check, and returns its size and
 // sha256. dest must not exist; it only appears once the copy is verified.
 func (db *DB) SnapshotTo(ctx context.Context, dest string) (size int64, sum string, err error) {
-	tmp := dest + ".tmp"
-	_ = os.Remove(tmp)
 	if _, statErr := os.Stat(dest); statErr == nil {
 		return 0, "", fmt.Errorf("snapshot destination %s already exists", dest)
+	}
+	// A name per call, so concurrent snapshots never remove or rename each other's partial copy.
+	f, err := os.CreateTemp(filepath.Dir(dest), filepath.Base(dest)+".*.tmp")
+	if err != nil {
+		return 0, "", fmt.Errorf("create snapshot temp file: %w", err)
+	}
+	tmp := f.Name()
+	if err := f.Close(); err != nil {
+		_ = os.Remove(tmp)
+		return 0, "", fmt.Errorf("close snapshot temp file: %w", err)
 	}
 	if _, err := db.ExecContext(ctx, "VACUUM INTO "+quoteSQLString(tmp)); err != nil {
 		_ = os.Remove(tmp)

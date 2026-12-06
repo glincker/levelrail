@@ -15,6 +15,7 @@ import {
   filterRows,
   groupRows,
   largeUnmanagedBytes,
+  LARGE_UNMANAGED_KEY,
   parseFilter,
   parseView,
   type ItemGroup,
@@ -136,7 +137,9 @@ export function StorageItemList({
   const [sort, setSort] = useState<SortKey>('size')
   const inventory = useStorageInventory(node)
   const images = useImageInventory(node)
-  const largeBytes = largeUnmanagedBytes(useRuntimeSettings().data?.settings)
+  const largeBytes = largeUnmanagedBytes(
+    useRuntimeSettings([LARGE_UNMANAGED_KEY]).data?.settings,
+  )
   const activeView = parseView(view)
   const activeFilter = parseFilter(filter)
   const unsupported = inventory.data?.unsupported === true

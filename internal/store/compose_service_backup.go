@@ -180,6 +180,7 @@ func (db *DB) ComposeAppExists(ctx context.Context, app string) (bool, error) {
 
 // StartComposeServiceBackupRun records a running attempt.
 func (db *DB) StartComposeServiceBackupRun(ctx context.Context, r ComposeServiceBackupRun) error {
+	defer db.noteChange(ChangeBackups)
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO compose_service_backup_runs (id, app, service, target_id, status, object_key, started_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -192,6 +193,7 @@ func (db *DB) StartComposeServiceBackupRun(ctx context.Context, r ComposeService
 
 // FinishComposeServiceBackupRun settles a running attempt as succeeded or failed.
 func (db *DB) FinishComposeServiceBackupRun(ctx context.Context, id, status string, sizeBytes int64, checksum, errMsg, finishedAt string) error {
+	defer db.noteChange(ChangeBackups)
 	_, err := db.ExecContext(ctx, `
 		UPDATE compose_service_backup_runs SET status = ?, size_bytes = ?, checksum = ?, error = ?, finished_at = ?
 		WHERE id = ?

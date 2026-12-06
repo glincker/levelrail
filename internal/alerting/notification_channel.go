@@ -202,7 +202,7 @@ func sendTextNotification(ctx context.Context, client *http.Client, sender email
 	case NotifySlack:
 		return postJSON(ctx, client, notifyURL, slackPayload{Text: testText})
 	case NotifyDiscord:
-		return postJSON(ctx, client, notifyURL, discordPayload{Content: testText})
+		return postJSON(ctx, client, notifyURL, discordPayload{Content: capRunes(testText, discordMaxContent)})
 	case NotifyTelegram:
 		chatID, err := parseTelegramChatID(notifyURL)
 		if err != nil {
@@ -212,7 +212,7 @@ func sendTextNotification(ctx context.Context, client *http.Client, sender email
 		if err != nil {
 			return fmt.Errorf("alerting: test notification: %w", err)
 		}
-		return postJSON(ctx, client, notifyURL, telegramPayload{ChatID: chatID, ThreadID: thread, Text: testText})
+		return postJSON(ctx, client, notifyURL, telegramPayload{ChatID: chatID, ThreadID: thread, Text: capRunes(testText, telegramMaxText)})
 	case NotifyPushover:
 		token, user, err := parsePushoverCreds(notifyURL)
 		if err != nil {

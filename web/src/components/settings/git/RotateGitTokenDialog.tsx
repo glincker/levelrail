@@ -29,7 +29,7 @@ export function RotateGitTokenDialog({
 }>) {
   const { t } = useTranslation('gitConnect')
   const rotate = useRotateGitConnection()
-  const { data } = useRuntimeSettings()
+  const { data } = useRuntimeSettings([LIFETIME_KEY])
   const [now] = useState(() => Date.now())
   const [typed, setTyped] = useState<string | null>(null)
   const inputId = useId()

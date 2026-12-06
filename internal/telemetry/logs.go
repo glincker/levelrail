@@ -287,6 +287,7 @@ type LogCollector struct {
 	cursors  map[string]time.Time
 
 	pipelines pipelineCache
+	leaks     *LeakDetector
 
 	wake chan struct{}
 }
@@ -408,6 +409,7 @@ func (lc *LogCollector) StreamOne(ctx context.Context, target LogTarget) error {
 		}
 		batch = batch[:0]
 	}
+	leakCfg := lc.leaks.settings(ctx)
 
 	var pending *LogEntry
 	var pendingSince time.Time
@@ -425,7 +427,7 @@ func (lc *LogCollector) StreamOne(ctx context.Context, target LogTarget) error {
 				entry.Structured, entry.FieldsJSON = true, string(raw)
 			}
 		}
-		entry = maskEntry(entry)
+		entry = lc.leaks.mask(target.ResourceID, entry, leakCfg)
 		if lc.broadcaster != nil {
 			lc.broadcaster.Publish(entry)
 		}
@@ -488,6 +490,7 @@ func (lc *LogCollector) StreamOne(ctx context.Context, target LogTarget) error {
 				flushPending()
 			}
 			flush(ctx)
+			leakCfg = lc.leaks.settings(ctx)
 		}
 	}
 }
@@ -526,6 +529,7 @@ func toLogEntry(resourceID, containerID string, line docker.LogLine) LogEntry {
 func (lc *LogCollector) Run(ctx context.Context, resync time.Duration, targetsFunc func(context.Context) ([]LogTarget, error)) error {
 	active := make(map[string]*logStream) // keyed by ContainerID
 	var lastReconcile time.Time
+	go lc.leaks.Run(ctx) //nolint:gosec // Run ends on ctx; its last write deliberately uses a fresh context
 
 	start := func(target LogTarget, prev *logStream) {
 		streamCtx, cancel := context.WithCancel(ctx) //nolint:gosec // cancel is stored in active and called when the target is removed or Run shuts down

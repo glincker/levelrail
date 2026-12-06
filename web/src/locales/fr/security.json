@@ -674,5 +674,37 @@
       "db_external_plain": "Modifiez le mode TLS de la base externe.",
       "backup_seal_unproven": "Lancez une sauvegarde de base vers cette cible."
     }
+  },
+  "packageSearch": {
+    "title": "Qui embarque ce paquet",
+    "description": "Trouvez toutes les applications en cours d’exécution qui contiennent un paquet ou sont touchées par un avis.",
+    "term": "Nom du paquet ou identifiant d’avis",
+    "version": "Version (facultatif)",
+    "action": "Rechercher",
+    "pending": "Recherche en cours",
+    "none": "Aucun résultat dans les applications examinées.",
+    "unknownFix": "Inconnue",
+    "truncated": "Seuls les {{limit}} premiers résultats sont affichés. Ajoutez une version pour affiner la recherche.",
+    "coverage": "{{searched}} applications sur {{running}} entièrement examinées.",
+    "unsearched": "Applications non entièrement examinées : {{total}}",
+    "more": "Autres applications non listées : {{total}}",
+    "columns": {
+      "app": "Application",
+      "package": "Paquet",
+      "installed": "Installée",
+      "fixed": "Corrigée dans",
+      "ids": "Avis"
+    },
+    "reasons": {
+      "no_sbom": "Pas de SBOM pour la version en service",
+      "pending_index": "Pas encore indexée, relancez la recherche",
+      "not_scanned": "Jamais analysée",
+      "partial_scan": "Analyse ancienne, relancez-la pour des résultats complets",
+      "truncated_index": "SBOM trop volumineux, indexé en partie",
+      "unindexable_sbom": "SBOM illisible, reconstruisez l’application"
+    },
+    "count": "Résultats : {{total}}",
+    "moreIds": "Afficher d’autres identifiants d’avis : {{total}}",
+    "fewerIds": "Afficher moins"
   }
 }

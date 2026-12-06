@@ -8,6 +8,12 @@ import (
 )
 
 func TestReportErrorShowsRequestIDAndFix(t *testing.T) {
+	// The error path reads the user config dir and package globals, so isolate both.
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	prevProg, prevJSON := cliProg, errorsAsJSON
+	t.Cleanup(func() { cliProg, errorsAsJSON = prevProg, prevJSON })
+	errorsAsJSON = false
 	err := &apiError{StatusCode: 404, Message: "app not found", Code: "not_found", RequestID: "req_abc", Fix: "run apps list"}
 	var stdout, stderr bytes.Buffer
 	if code := reportError(&stdout, &stderr, false, err); code != exitAPIError {

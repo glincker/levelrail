@@ -46,6 +46,9 @@ func (rt *Router) emitAuditEvent(e store.AuditEntry) {
 	if e.StatusCode >= http.StatusBadRequest {
 		return
 	}
+	if strings.HasPrefix(e.Path, "/api/v1/inbox") {
+		rt.NoteInboxChange()
+	}
 	typ := eventhook.TypeForRequest(e.Method, e.Path, e.Action)
 	if typ == "" {
 		return

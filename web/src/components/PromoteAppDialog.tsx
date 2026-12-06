@@ -74,7 +74,8 @@ export function PromoteAppDialog({
 
   const environmentList = useEnvironmentListOptional(projectId ?? '')
   const environments = environmentList.data ?? []
-  const appList = useAppListOptional()
+  // The closed dialog stays mounted on the overview, so wait for it to open.
+  const appList = useAppListOptional(open)
   const preview = usePromotePreview(appName, environmentId, target)
   const promote = usePromoteApp(appName)
   const selectedEnvironment = environments.find((e) => e.id === environmentId)

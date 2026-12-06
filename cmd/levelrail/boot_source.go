@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/glincker/levelrail/internal/dbadvisor/migrationlint"
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"log/slog"
@@ -318,6 +319,30 @@ func stopFirstDefaultOption(settings func() *runtimesettings.Service) applicatio
 	})
 }
 
+// migrationPreDeployCheck applies the live migration safety mode to a pre-deploy command. When the
+// mode cannot be read, a command with findings is refused.
+func migrationPreDeployCheck(settings func() *runtimesettings.Service) func(context.Context, string) (string, error) {
+	return func(ctx context.Context, command string) (string, error) {
+		s := settings()
+		if s == nil {
+			return unreadableMigrationMode(command, errors.New("runtime settings are not available"))
+		}
+		mode, err := s.StringChecked(ctx, runtimesettings.KeyMigrationLintMode)
+		if err != nil {
+			return unreadableMigrationMode(command, err)
+		}
+		return migrationlint.CheckCommand(mode, command, s.Limit(ctx, runtimesettings.KeyMigrationLintMaxFindings))
+	}
+}
+
+func unreadableMigrationMode(command string, cause error) (string, error) {
+	notice, err := migrationlint.CheckCommand(migrationlint.ModeBlock, command, runtimesettings.LimitDefault(runtimesettings.KeyMigrationLintMaxFindings))
+	if err != nil {
+		return notice, fmt.Errorf("%w (mode unreadable: %w)", err, cause)
+	}
+	return notice, nil
+}
+
 // registryHostMatch reads registry.match_credentials_by_host for each pull, off without a settings service.
 func registryHostMatch(settings func() *runtimesettings.Service) func(context.Context) bool {
 	return func(ctx context.Context) bool {
@@ -338,6 +363,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		stopFirstDefaultOption(deps.settingsService),
 		application.WithDeployRecorder(deps.telemetryDB),
 		application.WithHookRunRecorder(deps.db),
+		application.WithPreDeployCheck(migrationPreDeployCheck(deps.settingsService)),
 		application.WithProbeAttemptRecorder(deps.db),
 		application.WithWakeProbe(deps.db, appsleep.ConfigFromEnv(os.Getenv).WakeProbeInterval),
 		application.WithStorageTargets(deps.db),
@@ -346,6 +372,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithDatabaseScope(deps.db),
 		application.WithVaultSettings(deps.db),
 		application.WithSecretSources(currentSecretSources),
+		application.WithLostImageHandler(currentLostImageHandler),
 		application.WithLegacyVaultPrefixes(func(ctx context.Context) []string {
 			if s := deps.settingsService(); s != nil {
 				return s.List(ctx, runtimesettings.KeyVaultLegacyAllowedPrefixes)

@@ -1,0 +1,8 @@
+{
+  "Status": "failed",
+  "Error": "create \"demo\": the built image demo:4f1c2b9 is no longer on this server, something removed it. A rebuild of commit 4f1c2b9 was queued as deploy da_2",
+  "Condition": {
+    "Reason": "BuiltImageMissing",
+    "Message": "the built image demo:4f1c2b9 is no longer on this server, something removed it"
+  }
+}

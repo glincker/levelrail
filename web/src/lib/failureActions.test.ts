@@ -25,6 +25,7 @@ const KNOWN_CODES = [
   'approval_pending',
   'scan_gate_blocked',
   'rollback_target_gone',
+  'built_image_missing',
   'docker_unreachable',
   'git_host_unreachable',
   'source_not_cached',

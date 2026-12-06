@@ -263,7 +263,13 @@ func (rt *Router) replayGitDeploy(ctx context.Context, name string, req deploy.H
 		gs.Branch = req.Branch
 	}
 	ctx = replayContext(ctx, req)
-	order := rt.nextOrder(ctx, name, req.CommitSHA, req.Before, req.CommitAt)
+	var order *store.DeployOrder
+	if req.Retry != nil && req.Sequence > 0 {
+		// A retry keeps its original place in the order, so it cannot overtake a newer deploy.
+		order = &store.DeployOrder{Sequence: req.Sequence, Automatic: true, CommitSHA: req.CommitSHA, Before: req.Before, CommitAt: req.CommitAt}
+	} else {
+		order = rt.nextOrder(ctx, name, req.CommitSHA, req.Before, req.CommitAt)
+	}
 	status, msg := rt.deployFromGitSource(ctx, name, *gs, req.CheckoutRef, req.CommitLabel, order)
 	if status >= http.StatusBadRequest {
 		return errors.New(strings.TrimSpace(msg))

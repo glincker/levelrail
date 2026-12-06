@@ -73,7 +73,8 @@ jobs:
         run: |
           set -euo pipefail
           src="ghcr.io/glincker/levelrail:$TAG"
-          docker buildx imagetools create -t "docker.io/$NAMESPACE/levelrail:$TAG" "$src"
+          hub_tag="${TAG#v}"
+          docker buildx imagetools create -t "docker.io/$NAMESPACE/levelrail:$hub_tag" "$src"
           digest="sha256:$(docker buildx imagetools inspect "$src" --raw | sha256sum | cut -d' ' -f1)"
           cosign sign --yes "docker.io/$NAMESPACE/levelrail@${digest}"
-          docker buildx imagetools inspect "docker.io/$NAMESPACE/levelrail:$TAG"
+          docker buildx imagetools inspect "docker.io/$NAMESPACE/levelrail:$hub_tag"

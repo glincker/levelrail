@@ -65,6 +65,7 @@ func (db *DB) SetDeployAttemptDigest(ctx context.Context, id, digest, reason str
 // SetDeployAttemptRollout records the rollout state of one attempt by id,
 // for deploys with no container for the application controller to observe.
 func (db *DB) SetDeployAttemptRollout(ctx context.Context, id, state string) error {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `UPDATE deploy_attempts SET rollout_state = ? WHERE id = ?`, state, id)
 	if err != nil {
 		return fmt.Errorf("store: set deploy attempt %q rollout: %w", id, err)
@@ -84,6 +85,7 @@ func (db *DB) SetDeployAttemptRollout(ctx context.Context, id, state string) err
 // attempt that deployed image. It is a no-op when nothing changed, so the
 // reconciler can call it on every pass without write amplification.
 func (db *DB) RecordRollout(ctx context.Context, serviceName, image, state, runningImageID string) error {
+	defer db.noteChange(ChangeDeploys)
 	_, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET rollout_state = ?, running_image_id = ?
 		WHERE id = (
@@ -129,6 +131,7 @@ func (db *DB) supersedeServingBefore(ctx context.Context, id string) error {
 // image to failed: its container never passed readiness, so the
 // "succeeded" recorded optimistically at trigger time no longer holds.
 func (db *DB) RecordRolloutFailure(ctx context.Context, serviceName, image, reason string) error {
+	defer db.noteChange(ChangeDeploys)
 	reason = secretmask.Mask(reason)
 	_, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, rollout_state = ?, error = ?, finished_at = COALESCE(finished_at, ?)
@@ -157,6 +160,7 @@ var inspectFailedSQL = fmt.Sprintf("(status = 'failed' AND substr(error, 1, %d) 
 // image and was not yet observed serving, and returns its id ("" when
 // nothing changed). Older, serving, superseded or mismatched rows are never touched.
 func (db *DB) RecordInspectFailure(ctx context.Context, serviceName, image, reason string) (string, error) {
+	defer db.noteChange(ChangeDeploys)
 	reason = secretmask.Mask(reason)
 	var id string
 	err := db.QueryRowContext(ctx, `
@@ -182,6 +186,7 @@ func (db *DB) RecordInspectFailure(ctx context.Context, serviceName, image, reas
 // (id, or when empty the newest such row of image) to serving and
 // supersedes older serving rows. Any other failure stays failed.
 func (db *DB) RecoverInspectFailure(ctx context.Context, serviceName, image, id, runningImageID string) error {
+	defer db.noteChange(ChangeDeploys)
 	if id == "" {
 		err := db.QueryRowContext(ctx, `
 			SELECT id FROM deploy_attempts WHERE service_name = ? AND image = ? AND `+inspectFailedSQL+`
@@ -210,6 +215,7 @@ func (db *DB) RecoverInspectFailure(ctx context.Context, serviceName, image, id,
 // container has since come up ready. Other sources stay failed, and a
 // newer attempt of any kind is never touched. Safe to call every pass.
 func (db *DB) RecoverRestartRollout(ctx context.Context, serviceName, image string) error {
+	defer db.noteChange(ChangeDeploys)
 	_, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, rollout_state = ?, error = '', reason = ''
 		WHERE id = (
@@ -252,6 +258,7 @@ func (db *DB) ListHeldDeployAttempts(ctx context.Context) ([]DeployAttempt, erro
 // if it is still in from, so two releasers can never both act on it. A
 // terminal to status also stamps finished_at. Reports whether it moved.
 func (db *DB) TransitionDeployAttempt(ctx context.Context, id, from, to, reason string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	reason = secretmask.Mask(reason)
 	var finished sql.NullString
 	if to != DeployAttemptStatusRunning && to != DeployAttemptStatusHeld {
@@ -273,6 +280,14 @@ func (db *DB) TransitionDeployAttempt(ctx context.Context, id, from, to, reason 
 
 // SetDeployAttemptReason records why an attempt was held, superseded or
 // allowed through a freeze.
+// SetDeployAttemptSequence records the trigger order on an attempt row that was queued without one.
+func (db *DB) SetDeployAttemptSequence(ctx context.Context, id string, seq int64) error {
+	if _, err := db.ExecContext(ctx, `UPDATE deploy_attempts SET sequence = ? WHERE id = ?`, seq, id); err != nil {
+		return fmt.Errorf("store: set deploy attempt %q sequence: %w", id, err)
+	}
+	return nil
+}
+
 func (db *DB) SetDeployAttemptReason(ctx context.Context, id, reason string) error {
 	reason = secretmask.Mask(reason)
 	if _, err := db.ExecContext(ctx, `UPDATE deploy_attempts SET reason = ? WHERE id = ?`, reason, id); err != nil {

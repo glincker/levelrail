@@ -40,6 +40,7 @@ Usage:
   levelrail-cli apps auto-rollback enable|disable|status <name> [flags]   opt an app into (or out of) automatic rollback when a crashloop alert fires
   levelrail-cli apps watch get|set|stop <name> [flags]   post-deploy watch: mode (off, notify, auto), window, thresholds, current state
   levelrail-cli apps deploy-safety show|set|targets <name> [flags]   readiness gate, drain and post-deploy watch thresholds, and pinned rollback targets
+  levelrail-cli apps rollback-targets <name> [flags]                 pinned releases and whether each rollback image is protected, unprotected or gone
   levelrail-cli apps sleep enable|disable|status|wake|now|history <name> [flags]   stop an idle app and wake it on the next request
   levelrail-cli apps sleep list [flags]       apps with sleep on, which are asleep, and the memory freed
   levelrail-cli apps urls <name> [flags]   where the app can be reached now: ports, local and LAN addresses, domains, internal DNS name
@@ -1574,7 +1575,7 @@ flags.
 
 ## levelrail-cli apps secrets
 
-Subcommands: build-time, delete, list, lock, rotation, scan, set
+Subcommands: build-time, delete, leaks, list, lock, rotation, scan, set
 
 ```
 Usage:
@@ -1585,6 +1586,7 @@ Usage:
   levelrail-cli apps secrets lock <name> <key> --locked=true|false [flags]  toggle a secret's overwrite guard
   levelrail-cli apps secrets build-time <name> <key> --enabled=true|false [flags]  allow or deny a secret in app.yaml build.secrets
   levelrail-cli apps secrets rotation <list|due|set|remove|rotate> ...      scheduled rotation policies
+  levelrail-cli apps secrets leaks <name> [--all] [--dismiss ID] [flags]    list secrets seen in the app's own logs
 
 A secret you set is injected into the app's container from the next restart
 on. Pass --apply to set to restart right away. If the key already exists as a

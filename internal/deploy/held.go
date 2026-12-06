@@ -31,6 +31,8 @@ type HeldRequest struct {
 	CommitSHA   string    `json:"commit_sha,omitempty"`
 	Before      string    `json:"before,omitempty"`
 	CommitAt    time.Time `json:"commit_at,omitempty"`
+	// Sequence is the original trigger order of a retry, so the retry cannot overtake a newer deploy.
+	Sequence int64 `json:"sequence,omitempty"`
 	// Branch lets a newer queued deploy supersede older ones of the same branch.
 	Branch string `json:"branch,omitempty"`
 	// FreezeNote is set when a manual deploy overrode a freeze window, so the
@@ -58,6 +60,18 @@ type HeldRequest struct {
 	CapGrants         map[string][]string `json:"cap_grants,omitempty"`
 	DropUngrantedCaps bool                `json:"drop_ungranted_caps,omitempty"`
 	AllowBindMounts   bool                `json:"allow_bind_mounts,omitempty"`
+	// Retry is set on an automatic retry; it survives the attempt starting, so history can show it.
+	Retry *RetryInfo `json:"retry,omitempty"`
+}
+
+// RetryInfo says which automatic retry a queued attempt is and why it exists.
+type RetryInfo struct {
+	Attempt int       `json:"attempt"`
+	Max     int       `json:"max"`
+	Code    string    `json:"code"`
+	NextAt  time.Time `json:"next_at"`
+	// FirstAt is when the first attempt failed, so the total wait stays capped.
+	FirstAt time.Time `json:"first_at,omitempty"`
 }
 
 // HeldBuildSettings is the snapshot of store.AppBuildSettings a hold carries.

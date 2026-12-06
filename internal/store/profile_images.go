@@ -95,6 +95,19 @@ func (db *DB) GetUserAvatar(ctx context.Context, userID string) (OrgAvatar, erro
 	return a, nil
 }
 
+// HasUserAvatar reports whether the user stored a photo, without reading it.
+func (db *DB) HasUserAvatar(ctx context.Context, userID string) (bool, error) {
+	var one int
+	err := db.QueryRowContext(ctx, `SELECT 1 FROM user_avatars WHERE user_id = ?`, userID).Scan(&one)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("store: has user avatar: %w", err)
+	}
+	return true, nil
+}
+
 // DeleteUserAvatar removes the photo, or returns ErrUserAvatarNotFound.
 func (db *DB) DeleteUserAvatar(ctx context.Context, userID string) error {
 	res, err := db.ExecContext(ctx, `DELETE FROM user_avatars WHERE user_id = ?`, userID)

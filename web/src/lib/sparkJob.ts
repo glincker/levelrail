@@ -22,6 +22,13 @@ export function isSparkTask(task: ScheduledTask): boolean {
   return task.command.some((part) => part.includes(SPARK_SUBMIT_MARKER))
 }
 
+export const SPARK_SETTING_KEYS = [
+  'jobs.spark_memory_limit_mb',
+  'jobs.spark_driver_memory_percent',
+  'jobs.spark_timeout_seconds',
+  'jobs.spark_log_retention_days',
+] as const
+
 // Reads the four jobs.spark_* runtime settings; null while any is missing.
 export function sparkSettingsFrom(
   settings: RuntimeSetting[] | undefined,

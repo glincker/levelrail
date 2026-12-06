@@ -21,6 +21,8 @@ export interface SessionInfo {
   has_password: boolean
   email_verified: boolean
   expires_at: string
+  // Absent when the server cannot tell; only false skips the photo request.
+  has_avatar?: boolean
 }
 
 export const sessionKeys = {

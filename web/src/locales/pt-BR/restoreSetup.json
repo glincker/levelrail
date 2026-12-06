@@ -1,0 +1,34 @@
+{
+  "back": "Voltar à configuração inicial",
+  "title": "Verifique seus backups",
+  "intro": "O bucket é apenas lido. Nada é restaurado nem salvo. Use HTTPS ou um túnel SSH: as chaves são enviadas a este servidor para uma única requisição.",
+  "setupToken": "Token de configuração",
+  "endpoint": "URL do endpoint S3 (vazio para AWS)",
+  "region": "Região",
+  "bucket": "Bucket",
+  "prefix": "Prefixo (opcional)",
+  "accessKeyId": "ID da chave de acesso",
+  "secretAccessKey": "Chave de acesso secreta",
+  "identity": "Chave de identidade (linha AGE-SECRET-KEY)",
+  "pathStyle": "Usar endereçamento por caminho",
+  "submit": "Verificar backups",
+  "checking": "Verificando...",
+  "found": "Backups completos encontrados: {{total}}",
+  "key": {
+    "opens": "A chave de identidade abre o backup mais recente (somente o cabeçalho foi verificado).",
+    "wrong_key": "A chave de identidade não abre o backup mais recente.",
+    "unreadable": "Não foi possível ler o cabeçalho do backup mais recente.",
+    "not_checked": "Não há backup para verificar a chave."
+  },
+  "truncated": "A listagem foi cortada, então backups mais novos podem estar faltando. Restrinja o prefixo a uma instalação.",
+  "schema": {
+    "compatible": "Esquema compatível",
+    "newer": "Precisa de uma versão mais nova",
+    "unknown": "Esquema desconhecido"
+  },
+  "ageDays": "{{value}} dias atrás",
+  "ageHours": "{{value}} horas atrás",
+  "commandIntro": "Nada foi restaurado. Pare o plano de controle, coloque a chave mestra no lugar e execute isto no servidor (primeiro com --dry-run):",
+  "noBackups": "Nenhum backup completo encontrado. Verifique o bucket e o prefixo.",
+  "commandLabel": "Comando de restauração"
+}

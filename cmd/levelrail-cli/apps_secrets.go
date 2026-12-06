@@ -37,6 +37,8 @@ func runAppsSecrets(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runAppsSecretsBuildTime(prog, args[1:], stdout, stderr, lookupEnv)
 	case "scan":
 		return runAppsSecretsScan(prog, args[1:], stdout, stderr, lookupEnv)
+	case "leaks":
+		return runAppsSecretsLeaks(prog, args[1:], stdout, stderr, lookupEnv)
 	case "rotation":
 		return runAppsSecretsRotation(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -55,6 +57,7 @@ func appsSecretsUsage(prog string) string {
   %[1]s apps secrets lock <name> <key> --locked=true|false [flags]  toggle a secret's overwrite guard
   %[1]s apps secrets build-time <name> <key> --enabled=true|false [flags]  allow or deny a secret in app.yaml build.secrets
   %[1]s apps secrets rotation <list|due|set|remove|rotate> ...      scheduled rotation policies
+  %[1]s apps secrets leaks <name> [--all] [--dismiss ID] [flags]    list secrets seen in the app's own logs
 
 A secret you set is injected into the app's container from the next restart
 on. Pass --apply to set to restart right away. If the key already exists as a

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/url"
 	"sync"
+	"sync/atomic"
 
 	_ "modernc.org/sqlite" // registers the "sqlite" database/sql driver
 )
@@ -16,6 +17,9 @@ import (
 // DB wraps alerting.db, kept apart from levelrail.db and telemetry.db because rule evaluation writes on every tick.
 type DB struct {
 	*sql.DB
+
+	// onHistory runs after a history row is written, so the dashboard can follow the inbox live.
+	onHistory atomic.Pointer[func()]
 
 	secretsMu      sync.RWMutex
 	channelSecrets ChannelSecrets
@@ -58,4 +62,13 @@ func dsn(path string) string {
 	// to actually clear on delete, matching internal/store's own pragma.
 	q.Add("_pragma", "foreign_keys(ON)")
 	return "file:" + path + "?" + q.Encode()
+}
+
+// SetHistoryNotifier installs fn, called after every recorded history row; nil removes it.
+func (db *DB) SetHistoryNotifier(fn func()) {
+	if fn == nil {
+		db.onHistory.Store(nil)
+		return
+	}
+	db.onHistory.Store(&fn)
 }

@@ -1366,6 +1366,7 @@ type DeployCompareResource struct {
 	CommitsNote         string                   `json:"commits_note,omitempty"`
 	UnsnapshottedFields []string                 `json:"unsnapshotted_fields"`
 	Note                string                   `json:"note"`
+	DeployCompareChanges
 }
 
 // DeployCompareEnvChange is one env var key that differs between two deploys.
@@ -4395,6 +4396,9 @@ type DeployAttemptResource struct {
 	BlockedBy     string     `json:"blocked_by,omitempty"`
 	SupersededBy  string     `json:"superseded_by,omitempty"`
 	CanceledBy    string     `json:"canceled_by,omitempty"`
+	RerunOf       string     `json:"rerun_of,omitempty"`
+	// Retry is set when the deploy is an automatic retry of a network or rate limit failure.
+	Retry *DeployRetry `json:"retry,omitempty"`
 	// Pinned is true when retention keeps this deploy and its image.
 	Pinned       bool        `json:"pinned,omitempty"`
 	SBOMPackages *int        `json:"sbom_packages,omitempty"`
@@ -4410,6 +4414,54 @@ type DeployAttemptResource struct {
 	// Phase is the stored attempt status when GetDeploy reports a derived
 	// Status (building, rolling_out, failed).
 	Phase string `json:"phase,omitempty"`
+}
+
+// DeployRetry mirrors internal/api's retryResource.
+type DeployRetry struct {
+	Attempt int        `json:"attempt"`
+	Max     int        `json:"max"`
+	Code    string     `json:"code"`
+	NextAt  *time.Time `json:"next_at,omitempty"`
+}
+
+// DeployCompareChanges is the packages, image size and migration part of a compare.
+type DeployCompareChanges struct {
+	Packages   DeployComparePackages   `json:"packages"`
+	ImageSize  *DeployCompareImageSize `json:"image_size,omitempty"`
+	Migrations []string                `json:"migrations"`
+}
+
+// DeployComparePackages is the package diff between two deploys, or why there is none.
+type DeployComparePackages struct {
+	State     string                `json:"state"`
+	Note      string                `json:"note,omitempty"`
+	Added     []DeployComparePkg    `json:"added"`
+	Removed   []DeployComparePkg    `json:"removed"`
+	Changed   []DeployComparePkgMod `json:"changed"`
+	Truncated bool                  `json:"truncated"`
+}
+
+// DeployComparePkg is one package that appeared or disappeared.
+type DeployComparePkg struct {
+	Name    string `json:"name"`
+	Version string `json:"version,omitempty"`
+	Type    string `json:"type,omitempty"`
+}
+
+// DeployComparePkgMod is one package whose version changed.
+type DeployComparePkgMod struct {
+	Name string `json:"name"`
+	Type string `json:"type,omitempty"`
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// DeployCompareImageSize is the image size on each side of a compare.
+type DeployCompareImageSize struct {
+	FromBytes  int64  `json:"from_bytes"`
+	ToBytes    int64  `json:"to_bytes"`
+	DeltaBytes int64  `json:"delta_bytes"`
+	Note       string `json:"note,omitempty"`
 }
 
 // DeployFailure mirrors internal/failure's Failure: the structured cause of a

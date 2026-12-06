@@ -211,6 +211,11 @@
       "description": "Löst aus, wenn ein Uptime-Monitor nach seinen Bestätigungsprüfungen ausgefallen bleibt, und wird behoben, sobald er sich erholt hat.",
       "action": "Öffnen Sie die Ergebnisse des Monitors, um den Fehlergrund zu sehen, und beheben Sie dann das Ziel oder seinen Netzwerkpfad."
     },
+    "monitor_unknown": {
+      "label": "Monitorstatus unbekannt",
+      "description": "Wird ausgelöst, wenn ein Verfügbarkeitsmonitor mehrere Prüfrunden lang nicht genug Antworten von Standorten erhält, und endet, sobald er wieder bewertet werden kann.",
+      "action": "Prüfe, ob die Knoten des Monitors online und ihre Agenten aktuell sind, und öffne dann die Standortergebnisse."
+    },
     "oom_killed": {
       "label": "OOM beendet",
       "description": "Löst aus, wenn der Kernel den Container dieser App wegen Speichermangels wiederholt innerhalb des Neustartfensters beendet.",

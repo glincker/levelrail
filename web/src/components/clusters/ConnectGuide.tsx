@@ -56,13 +56,15 @@ const CARDS: readonly Card[] = [
   },
 ]
 
+const CARD_SETTING_KEYS = CARDS.flatMap((c) => (c.setting ? [c.setting] : []))
+
 const RECOMMENDED: Card['id'] = 'any'
 
 export function ConnectGuide({
   onPick,
 }: Readonly<{ onPick: (mode: ConnectMode) => void }>) {
   const { t } = useTranslation('clusters')
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings(CARD_SETTING_KEYS)
 
   const isOff = (key: string | null) =>
     key !== null &&

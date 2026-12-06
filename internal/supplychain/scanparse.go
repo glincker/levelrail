@@ -169,6 +169,8 @@ func summarizeVulns(scanner string, vulns []Vuln) ScanSummary {
 		}
 		return uniq[i].ID < uniq[j].ID
 	})
+	// Copied after the sort, so a capped index keeps the most severe findings.
+	sum.All = append([]Vuln{}, uniq...)
 	if len(uniq) > topVulnLimit {
 		uniq = uniq[:topVulnLimit]
 	}

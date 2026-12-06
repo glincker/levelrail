@@ -8,6 +8,10 @@ const (
 	KeyChangesStreamBuffer       = "events.changes_buffer"
 	KeyChangesStreamHeartbeat    = "events.changes_heartbeat"
 	KeyMaxLiveStreams            = "events.max_live_streams"
+	KeyChangesStreamSettle       = "events.changes_settle"
+	KeyChangesStreamMinGap       = "events.changes_min_gap"
+	KeyDashboardStreamFallback   = "dashboard.stream_fallback_seconds"
+	KeyDashboardIdlePause        = "dashboard.idle_pause_seconds"
 )
 
 func init() {
@@ -31,4 +35,24 @@ func init() {
 		CheckValue: durationRangeCheck(5*time.Second, 5*time.Minute),
 		Title:      "Change stream: heartbeat", Description: "How often an idle change stream sends a keepalive and re-reads the caller's access, from 5s to 5m.",
 	})
+	Register(Definition{
+		Key: KeyChangesStreamSettle, Category: CategoryObservability, Kind: KindDuration, Default: "250ms", Env: "APP_CHANGES_STREAM_SETTLE", Apply: ApplyLive,
+		CheckValue: durationRangeCheck(50*time.Millisecond, 5*time.Second),
+		Title:      "Change stream: settle delay", Description: "How long a write waits before it nudges open dashboards, so one burst of writes sends one nudge and the refetch sees committed rows. From 50ms to 5s.",
+	})
+	Register(Definition{
+		Key: KeyChangesStreamMinGap, Category: CategoryObservability, Kind: KindDuration, Default: "1s", Env: "APP_CHANGES_STREAM_MIN_GAP", Apply: ApplyLive,
+		CheckValue: durationRangeCheck(0, time.Minute),
+		Title:      "Change stream: minimum gap per topic", Description: "Fewest time between two nudges of one topic, so a busy write period sends a steady trickle, not a refetch storm. From 0s to 1m; 0s turns the limit off.",
+	})
+	registerLimit(Definition{
+		Key: KeyDashboardStreamFallback, Category: CategoryObservability, Default: "120", Env: "APP_DASHBOARD_STREAM_FALLBACK_SECONDS", Apply: ApplyLive,
+		Title:       "Dashboard: slow poll while live",
+		Description: "How often an open dashboard still re-reads a list the live change stream covers, as a safety net. From 30 to 3600 seconds. Lists poll at their normal pace when the stream is down.",
+	}, 30, 3600)
+	registerLimit(Definition{
+		Key: KeyDashboardIdlePause, Category: CategoryObservability, Default: "600", Env: "APP_DASHBOARD_IDLE_PAUSE_SECONDS", Apply: ApplyLive,
+		Title:       "Dashboard: pause polling when idle",
+		Description: "Seconds without a click, key or pointer move before a dashboard tab stops polling. It catches up on the next input. 0 keeps polling (for a wall display). Up to 86400.",
+	}, 0, 86400)
 }

@@ -16,7 +16,7 @@ type Choice = (typeof CHOICES)[number]
 // It is a platform-wide runtime setting and renders nothing when it cannot be read.
 export function ScanFailurePolicy() {
   const { t } = useTranslation('security')
-  const { data } = useRuntimeSettings()
+  const { data } = useRuntimeSettings([SCAN_FAILURE_SETTING])
   const save = useSetRuntimeSetting()
   const [weaken, setWeaken] = useState<Choice | null>(null)
   const setting = data?.settings.find((s) => s.key === SCAN_FAILURE_SETTING)

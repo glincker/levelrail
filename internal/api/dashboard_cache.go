@@ -8,6 +8,7 @@ import (
 
 	"golang.org/x/sync/singleflight"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
@@ -113,6 +114,13 @@ func WithDashboardCache(ttl, stale time.Duration) Option {
 }
 
 func (rt *Router) warmDashboardCaches() {
+	if c, ok := rt.dockerDiskUsage.(*cachedDiskUsager); ok && rt.runtimeSettings != nil {
+		c.limits = func() (time.Duration, int) {
+			ctx := context.Background()
+			return rt.runtimeSettings.Duration(ctx, runtimesettings.KeyDiskUsageFetchTimeout),
+				rt.runtimeSettings.Int(ctx, runtimesettings.KeyDiskUsageMaxAgeFactor)
+		}
+	}
 	if !rt.dashPrewarm {
 		return
 	}

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2599 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2613 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -236,7 +236,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/apps/{name}/contexts", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppContext", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/cost-estimate", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppCostEstimate", Description: "Read-only \"what this would cost elsewhere\" estimate (cost_estimate.go): compares the app's declared or observed CPU/memory against illustrative reference pricing. AbilityRead, same sensitivity as resource-recommendation above; never writes anything."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/delivery-metrics", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppDeliveryMetrics", Description: ""},
-	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-attempts", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListDeployAttempts", Description: "Real deploy-attempt history (deploy_attempts.go): a row per trigger call across all three real trigger paths, additional to (not a replacement for) the reconcile-conditions route above. See DeployAttemptStore's own doc comment for why this is a separate endpoint rather than a change to GET .../deploys's existing response shape. AbilityRead, matching every other passive view of an app's own state."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-attempts", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListDeployAttempts", Description: "Real deploy-attempt history (deploy_attempts.go): a row per trigger call across all three real trigger paths, additional to (not a replacement for) the reconcile-conditions route above. See DeployAttemptStore's own doc comment for why this is a separate endpoint rather than a change to GET .../deploys's existing response shape. AbilityRead, matching every other passive view of an app's own state. Returns the newest page (limit, default from deploy.history_page_size); older rows follow the X-Next-Cursor header passed back as cursor."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-freeze", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppDeployFreeze", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/deploy-freeze", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutAppDeployFreeze", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-safety", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetDeploySafety", Description: ""},
@@ -513,6 +513,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/scrape-target", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetScrapeTarget", Description: "Scrape target of an app's own metrics endpoint: port and path on its container only, never a host."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/scrape-target", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutScrapeTarget", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/scraped-metrics", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleScrapedMetrics", Description: "Scraped series of one app: names, or one metric's points grouped by label set."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/secret-leaks", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListSecretLeaks", Description: "Secrets seen in the app's own logs: names and counts only."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/secret-leaks/{id}/dismiss", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDismissSecretLeak", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/secret-rotation", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListSecretRotation", Description: "Rotation policies hold schedule and progress only, never a value."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/secret-scan", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetSecretScan", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/secret-scan", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutSecretScan", Description: ""},
@@ -1274,6 +1276,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/agents", Ability: "Session", Group: "Other", Handler: "handleListAgents", Description: "ref: cbf9073b9370"},
 	{Method: "POST", Path: "/api/v1/agents", Ability: "Session", Group: "Other", Handler: "handleCreateAgent", Description: ""},
 	{Method: "GET", Path: "/api/v1/agents/me", Ability: "AbilityRead", Group: "Other", Handler: "handleGetOwnAgent", Description: ""},
+	{Method: "POST", Path: "/api/v1/agents/sign-in/start", Ability: "Public", Group: "Other", Handler: "handleAgentSignInStart", Description: ""},
+	{Method: "POST", Path: "/api/v1/agents/sign-in/token", Ability: "Public", Group: "Other", Handler: "handleAgentSignInToken", Description: ""},
 	{Method: "GET", Path: "/api/v1/agents/{id}", Ability: "Session", Group: "Other", Handler: "handleGetAgent", Description: ""},
 	{Method: "POST", Path: "/api/v1/agents/{id}/production", Ability: "Session", Group: "Other", Handler: "handleAgentProduction", Description: ""},
 	{Method: "POST", Path: "/api/v1/agents/{id}/resume", Ability: "Session", Group: "Other", Handler: "handleResumeAgent", Description: ""},
@@ -1319,6 +1323,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/app-types", Ability: "AbilityRoot", Group: "Other", Handler: "handleSaveAppType", Description: ""},
 	{Method: "POST", Path: "/api/v1/app-types/{name}/check", Ability: "AbilityRead", Group: "Other", Handler: "handleCheckAppType", Description: ""},
 	{Method: "POST", Path: "/api/v1/app-types/{name}/publish", Ability: "AbilityRoot", Group: "Other", Handler: "handlePublishAppType", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps-deploy-attempts", Ability: "AbilityRead", Group: "Other", Handler: "handleBatchDeployAttempts", Description: "The newest page of the same history for several named apps in one call, filtered name by name like the route above."},
 	{Method: "GET", Path: "/api/v1/apps-metrics", Ability: "AbilityRead", Group: "Other", Handler: "handleBatchAppMetrics", Description: "Cross-app resource usage ranking (app_resource_usage.go): a literal segment, so Go's ServeMux resolves it ahead of the {name} wildcard on GET /api/v1/apps/{name} in routes.go."},
 	{Method: "GET", Path: "/api/v1/apps-summary", Ability: "AbilityRead", Group: "Other", Handler: "handleAppsSummary", Description: ""},
 	{Method: "GET", Path: "/api/v1/archives", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleListArchives", Description: ""},
@@ -1548,6 +1553,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/dashboards/{id}/export", Ability: "AbilityRead", Group: "Other", Handler: "handleExportDashboard", Description: ""},
 	{Method: "GET", Path: "/api/v1/database-catalog", Ability: "AbilityRead", Group: "Other", Handler: "handleGetDatabaseCatalogStatus", Description: ""},
 	{Method: "POST", Path: "/api/v1/database-catalog/refresh", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRefreshDatabaseCatalog", Description: ""},
+	{Method: "POST", Path: "/api/v1/database-migrations/lint", Ability: "AbilityRead", Group: "Other", Handler: "handleLintMigration", Description: "ref: dcd073911f81"},
 	{Method: "GET", Path: "/api/v1/database-versions", Ability: "AbilityRead", Group: "Other", Handler: "handleListDatabaseVersions", Description: ""},
 	{Method: "POST", Path: "/api/v1/database-versions/refresh", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRefreshDatabaseVersions", Description: "Live lookups call third parties and rewrite the cache, so they are not a plain read."},
 	{Method: "GET", Path: "/api/v1/delivery-metrics", Ability: "AbilityRead", Group: "Other", Handler: "handleDeliveryMetrics", Description: "ref: 587a7acb0a63"},
@@ -2114,7 +2120,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/setup/guide/reset", Ability: "AbilityRoot", Group: "Other", Handler: "handleResetSetupGuide", Description: ""},
 	{Method: "PUT", Path: "/api/v1/setup/guide/steps/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetSetupGuideStep", Description: ""},
 	{Method: "PUT", Path: "/api/v1/setup/guide/visibility", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetSetupGuideVisibility", Description: ""},
+	{Method: "POST", Path: "/api/v1/setup/restore-preflight", Ability: "Public", Group: "Other", Handler: "handleRestorePreflight", Description: ""},
 	{Method: "GET", Path: "/api/v1/shell", Ability: "AbilityRead", Group: "Other", Handler: "handleShellOverview", Description: "Shell bootstrap: each section is replayed as the caller, so it only holds what they can already read."},
+	{Method: "GET", Path: "/api/v1/shell/live", Ability: "AbilityRead", Group: "Other", Handler: "", Description: "Shell background bundle: a fixed list of reads, each replayed as the caller with its own gates."},
 	{Method: "GET", Path: "/api/v1/silences", Ability: "AbilityRead", Group: "Other", Handler: "handleListSilences", Description: ""},
 	{Method: "POST", Path: "/api/v1/silences", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateSilence", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/silences/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteSilence", Description: ""},
@@ -2203,6 +2211,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/storage/orphans", Ability: "AbilityRead", Group: "Other", Handler: "handleListStorageOrphans", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/storage/orphans/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleReclaimStorageOrphan", Description: ""},
 	{Method: "GET", Path: "/api/v1/storage/providers", Ability: "AbilityRead", Group: "Other", Handler: "handleListStorageProviders", Description: ""},
+	{Method: "GET", Path: "/api/v1/supply-chain/search", Ability: "AbilityRead", Group: "Other", Handler: "handleSearchSupplyChain", Description: ""},
 	{Method: "GET", Path: "/api/v1/tags", Ability: "AbilityRead", Group: "Other", Handler: "handleListTags", Description: ""},
 	{Method: "POST", Path: "/api/v1/tags", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateTag", Description: "Tags (tags.go): arbitrary operator-defined labels for organizing and filtering apps, independent of the project/environment hierarchy. The global collection lives flat under /api/v1/tags (create/list/delete, plus filter-by-tag); attach/detach is scoped under the app it applies to, the same nesting scheduled-tasks/flags above use for their own per-app child resources."},
 	{Method: "DELETE", Path: "/api/v1/tags/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteTag", Description: ""},
@@ -2543,6 +2552,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/system/encryption-keys/rotate", Ability: "AbilityRoot", Group: "System", Handler: "handleRotateDEK", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/footprint", Ability: "AbilityRead", Group: "System", Handler: "handleGetIdleFootprint", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/geoip", Ability: "AbilityRead", Group: "System", Handler: "handleGeoIPLookup", Description: "Active country sources and a test lookup for one address."},
+	{Method: "GET", Path: "/api/v1/system/images/integrity", Ability: "AbilityRoot", Group: "System", Handler: "handleGetImageIntegrity", Description: "Root: the result spans every app and names files on the host."},
+	{Method: "POST", Path: "/api/v1/system/images/integrity", Ability: "AbilityRoot", Group: "System", Handler: "handleCheckImageIntegrity", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/integrity", Ability: "AbilityRead", Group: "System", Handler: "handleGetIntegrity", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/integrity/check", Ability: "AbilityRoot", Group: "System", Handler: "handleIntegrityCheck", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/system/integrity/restore", Ability: "AbilityRoot", Group: "System", Handler: "handleIntegrityCancelRestore", Description: ""},
@@ -2579,6 +2590,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/system/slow-statements", Ability: "AbilityRoot", Group: "System", Handler: "handleGetSlowStatements", Description: "Statement text from the control plane's own database is admin only, like processes."},
 	{Method: "GET", Path: "/api/v1/system/status", Ability: "AbilityRead", Group: "System", Handler: "handleSystemStatus", Description: "System status (General settings page): configured/not-configured signals plus disk usage, AbilityRead like everything else an authenticated operator can passively view."},
 	{Method: "GET", Path: "/api/v1/system/storage/inventory", Ability: "AbilityRead", Group: "System", Handler: "handleStorageInventory", Description: ""},
+	{Method: "GET", Path: "/api/v1/system/telemetry/storage", Ability: "AbilityRead", Group: "System", Handler: "handleGetTelemetryStorage", Description: ""},
+	{Method: "POST", Path: "/api/v1/system/telemetry/storage/preview", Ability: "AbilityRoot", Group: "System", Handler: "handlePreviewTelemetryStorage", Description: "A preview runs uncached scans of the telemetry database, so AbilityRoot."},
+	{Method: "POST", Path: "/api/v1/system/telemetry/storage/reclaim", Ability: "AbilityRoot", Group: "System", Handler: "handleReclaimTelemetryStorage", Description: "Deletes stored telemetry, so AbilityRoot; it refuses while enforcement is off."},
 	{Method: "GET", Path: "/api/v1/system/volumes/orphaned", Ability: "AbilityRead", Group: "System", Handler: "handleListOrphanedVolumes", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/volumes/orphaned/cleanup", Ability: "AbilityRoot", Group: "System", Handler: "handleCleanupOrphanedVolumes", Description: ""},
 	{Method: "GET", Path: "/api/v1/updates", Ability: "AbilityRead", Group: "System", Handler: "handleGetUpdates", Description: "Updates (Settings > Updates page): running version vs. GitHub's latest published release, AbilityRead like system/status above."},

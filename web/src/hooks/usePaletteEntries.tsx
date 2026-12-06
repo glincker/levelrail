@@ -1,5 +1,4 @@
 import * as React from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import {
@@ -16,7 +15,7 @@ import { STARTER_KEYS } from '@/lib/paletteSearchIndex'
 import { groupHits } from '@/lib/paletteGroups'
 import { KIND_VALUES, scopeKeyCompletions, type Chip } from '@/lib/paletteQuery'
 import { isFeatureVisible } from '../lib/experimental'
-import { appListQueryOptions } from '../queries/apps'
+import { useAppListOptional } from '../queries/apps'
 import { useTemplatePaletteItems } from '../components/palette/useTemplatePaletteItems'
 import {
   useDeleteSavedSearch,
@@ -61,6 +60,7 @@ function bucket(items: readonly PaletteItem[]): Map<string, PaletteItem[]> {
 }
 
 interface Input {
+  open: boolean
   ps: ReturnType<typeof usePaletteSearch>
   baseItems: PaletteItem[]
   recentKeys: string[]
@@ -82,7 +82,8 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
   const experimental = useExperimentalFeatures()
   const { restartApp } = usePaletteAppActions()
   const saved = useSavedSearches()
-  const queryClient = useQueryClient()
+  // The starter actions and app previews need the list, read only once the palette is open.
+  const apps = useAppListOptional(input.open).data
   const deleteSavedSearch = useDeleteSavedSearch().mutate
 
   const mode = React.useMemo(() => parseMode(ps.text), [ps.text])
@@ -227,14 +228,10 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
             }),
         })
       }
-      // Cache-only read: opening the palette must not fire a list request.
-      const cachedApps = queryClient.getQueryData(
-        appListQueryOptions().queryKey,
-      )
       const starter =
-        cachedApps === undefined
+        apps === undefined
           ? undefined
-          : cachedApps.length === 0
+          : apps.length === 0
             ? STARTER_KEYS.noApps
             : STARTER_KEYS.hasApps
       const quick = (starter ?? DEFAULT_QUICK_ACTION_KEYS).flatMap((k) => {
@@ -406,7 +403,7 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
     }
     return out
   }, [
-    queryClient,
+    apps,
     mode,
     modeItems,
     related,

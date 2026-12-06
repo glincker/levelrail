@@ -14,6 +14,8 @@ import (
 var metadataAddrs = []netip.Addr{
 	netip.MustParseAddr("100.100.100.200"),
 	netip.MustParseAddr("fd00:ec2::254"),
+	netip.MustParseAddr("fd00:c1::a9fe:a9fe"),
+	netip.MustParseAddr("fd20:ce::254"),
 }
 
 // IsPrivateTargetAllowed reports whether addr may be dialed by a feature that

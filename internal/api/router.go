@@ -83,6 +83,7 @@ import (
 	"github.com/glincker/levelrail/internal/dbmask"
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/functions"
+	"github.com/glincker/levelrail/internal/hostdiag"
 	"github.com/glincker/levelrail/internal/hostpressure"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	"github.com/glincker/levelrail/internal/nodefailure"
@@ -90,6 +91,7 @@ import (
 	"github.com/glincker/levelrail/internal/nodescale"
 	"github.com/glincker/levelrail/internal/repolayout"
 	"github.com/glincker/levelrail/internal/repolist"
+	"github.com/glincker/levelrail/internal/rollbackref"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/schedulescan"
 	"github.com/glincker/levelrail/internal/search"
@@ -219,6 +221,7 @@ type Router struct {
 	logPipelines           LogPipelineStore // nil is valid: log pipeline routes answer 501
 	logBudgets             LogBudgetStore   // nil is valid: log budget routes answer 501
 	logUsageCache          logUsageCache
+	telemetryStorage       telemetryStorageState // nil store: telemetry storage routes answer 501
 	traceKeys              traceKeyCache
 	errTrack               errorTrackingState
 	access                 AccessSource // nil is valid: the access route answers 501
@@ -257,10 +260,13 @@ type Router struct {
 	mfaPending              *mfaPendingStore // always set, same "always present, not an Option" shape sessions itself has
 	passkeyLogin            *loginLimiter
 	setupTokenGuess         *loginLimiter       // failed setup-token guesses per client IP
+	restorePreflightBusy    atomic.Bool         // one restore preflight at a time
+	restorePreflightHTTP    *http.Client        // test seam; nil uses the guarded client
 	wakeTokenGuess          *loginLimiter       // failed wake-token guesses per client IP
 	functionLimiter         functions.Limiter   // requests held per function while it wakes
 	wakeWaiters             appsleep.WaiterGate // requests held per app while it wakes
 	devicePollLimit         *apiRateLimiter
+	agentSignIn             agentSignInState
 	dbRevealLimit           *apiRateLimiter
 	emailRevealLimit        *apiRateLimiter
 	mfaVerify               *loginLimiter // separate budget from logins above: brute-forcing a 6-digit code after a correct password is a distinct attack this must independently rate limit
@@ -272,6 +278,8 @@ type Router struct {
 	hostPressure            *hostpressure.Guard
 	scaleIn                 *nodescale.Worker // idle node scale-in, dry run only
 	scaleInOnce             sync.Once
+	imageGuard              *rollbackref.Guard // nil is valid: no rollback image protection or integrity routes
+	pruneScan               func() hostdiag.PruneScan
 	localNodeID             string // "" means "not mesh-enabled", set via WithLocalNodeID; the one node HostDiskCollector/HostMemoryCollector's readings are real for
 	meshZone                string // "" means mesh DNS resolution is off, set via SetMeshZone; mirrors application.Controller's own meshZone, see GET /api/v1/apps/{name}/connections' own doc comment
 	readiness               ReadinessProbes
@@ -756,7 +764,9 @@ type Router struct {
 	gitCommits                   *gitCommitsCache                                           // brief provider-side cache for the deploy sheet's commits list
 	gitConn                      gitConnectionStore                                         // nil is valid: provider connection health is then not recorded
 	gitRel                       gitReliabilityStore                                        // nil is valid: webhook registration and poll bookkeeping are then not recorded
+	retryRegistryNext            map[string]time.Time                                       // guarded by gitEnqueueMu: when the last automatic retry per registry host is due
 	gitEnqueueMu                 sync.Mutex                                                 // serializes the dedupe check and enqueue of a git head, so a webhook and the poller never both queue one commit
+	lostImageNoted               sync.Map                                                   // app and image refs already given a not-rebuilt event this process
 	gitOAuthLocks                gitOAuthLocks                                              // per-provider mutexes serializing OAuth token refresh
 	repoCache                    *repolist.Cache                                            // always set: per-connection repository list cache behind every git repo picker
 	backupProtection             BackupProtection                                           // nil is valid: backup health, drill, policy and restore-to routes return 501
@@ -887,6 +897,7 @@ type Router struct {
 	addonsState                  addonsHolder             // lazily built add-on store, rebuilt when its limits change
 	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
 	pipelineProg                 pipelineProgress
+	settle                       settleGate
 	changes                      changeBus            // topic nudges for GET /api/v1/events/changes; the zero value is ready
 	webhookDeliveries            WebhookDeliveryStore // always set, same "core Store interface" shape as deployAttempts above
 	policies                     PolicyStore          // always set, same "core Store interface" shape as certs above: iam_policies/iam_policy_attachments always exist, empty is a valid, non-error result

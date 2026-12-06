@@ -1,0 +1,100 @@
+package secretmask
+
+import "strings"
+
+// Shape ids of well known key formats the control plane may not store itself.
+const (
+	ShapeAWSAccessKey   = "aws_access_key_id"
+	ShapeGitHubToken    = "github_token"
+	ShapeGitLabToken    = "gitlab_token"
+	ShapeGoogleAPIKey   = "google_api_key"
+	ShapeNPMToken       = "npm_token"
+	ShapePrivateKey     = "private_key"
+	ShapeSendGridKey    = "sendgrid_key"
+	ShapeSlackToken     = "slack_token"
+	ShapeStripeLiveKey  = "stripe_live_key"
+	privateKeyBegin     = "-----BEGIN "
+	privateKeyEnd       = "PRIVATE KEY-----"
+	privateKeyLabelSpan = 32
+)
+
+type keyShape struct {
+	id, prefix string
+	// body is what may follow the prefix; the run must be min to max bytes, max 0 for unbounded.
+	body     func(byte) bool
+	min, max int
+}
+
+func isUpperDigit(c byte) bool { return c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' }
+func isAlnum(c byte) bool      { return isUpperDigit(c) || c >= 'a' && c <= 'z' }
+func isWord(c byte) bool       { return isAlnum(c) || c == '_' }
+func isURLSafe(c byte) bool    { return isWord(c) || c == '-' }
+func isDotted(c byte) bool     { return isURLSafe(c) || c == '.' }
+func isDashed(c byte) bool     { return isAlnum(c) || c == '-' }
+
+var keyShapes = []keyShape{
+	{ShapeAWSAccessKey, "AKIA", isUpperDigit, 16, 16},
+	{ShapeAWSAccessKey, "ASIA", isUpperDigit, 16, 16},
+	{ShapeGitHubToken, "ghp_", isAlnum, 36, 0},
+	{ShapeGitHubToken, "gho_", isAlnum, 36, 0},
+	{ShapeGitHubToken, "ghs_", isAlnum, 36, 0},
+	{ShapeGitHubToken, "ghu_", isAlnum, 36, 0},
+	{ShapeGitHubToken, "github_pat_", isWord, 60, 0},
+	{ShapeGitLabToken, "glpat-", isURLSafe, 20, 0},
+	{ShapeGoogleAPIKey, "AIza", isURLSafe, 35, 35},
+	{ShapeNPMToken, "npm_", isAlnum, 36, 36},
+	{ShapeSendGridKey, "SG.", isDotted, 66, 66},
+	{ShapeSlackToken, "xoxb-", isDashed, 24, 0},
+	{ShapeSlackToken, "xoxp-", isDashed, 24, 0},
+	{ShapeStripeLiveKey, "sk_live_", isAlnum, 24, 0},
+	{ShapeStripeLiveKey, "rk_live_", isAlnum, 24, 0},
+}
+
+// DetectShapes returns the ids of key shapes found in the first maxBytes of s. It never returns matched text.
+func DetectShapes(s string, maxBytes int) []string {
+	// ref: 10a0307865f5
+	if maxBytes >= 0 && len(s) > maxBytes {
+		s = s[:maxBytes]
+	}
+	var out []string
+	for _, sh := range keyShapes {
+		if (len(out) == 0 || out[len(out)-1] != sh.id) && sh.in(s) {
+			out = append(out, sh.id)
+		}
+	}
+	if hasPrivateKeyHeader(s) {
+		out = append(out, ShapePrivateKey)
+	}
+	return out
+}
+
+func (sh keyShape) in(s string) bool {
+	for from := 0; ; {
+		i := strings.Index(s[from:], sh.prefix)
+		if i < 0 {
+			return false
+		}
+		start := from + i
+		end := start + len(sh.prefix)
+		for end < len(s) && sh.body(s[end]) {
+			end++
+		}
+		n := end - start - len(sh.prefix)
+		if (start == 0 || !isWord(s[start-1])) && n >= sh.min && (sh.max == 0 || n <= sh.max) {
+			return true
+		}
+		from = end
+	}
+}
+
+func hasPrivateKeyHeader(s string) bool {
+	i := strings.Index(s, privateKeyBegin)
+	if i < 0 {
+		return false
+	}
+	rest := s[i+len(privateKeyBegin):]
+	if len(rest) > privateKeyLabelSpan {
+		rest = rest[:privateKeyLabelSpan]
+	}
+	return strings.Contains(rest, privateKeyEnd)
+}

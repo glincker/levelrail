@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Switch } from '@/components/ui/switch'
+import { FleetPackageSearch } from '@/components/security/FleetPackageSearch'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import {
@@ -94,21 +95,24 @@ export function ImageScanningPage() {
   const policy = useQuery(supplyChainDefaultQueryOptions())
   return (
     <PageTemplate title={t('page.title')} description={t('page.description')}>
-      {policy.isPending ? (
-        <p className="text-sm text-muted-foreground">{t('loading')}</p>
-      ) : policy.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t('error')}
-        </p>
-      ) : (
-        <div className="space-y-3">
-          <PolicyForm policy={policy.data} />
-          <p className="text-sm text-muted-foreground">{t('inherit')}</p>
-          {!policy.data.server_enabled ? (
-            <p className="text-sm text-muted-foreground">{t('serverOff')}</p>
-          ) : null}
-        </div>
-      )}
+      <div className="space-y-8">
+        {policy.isPending ? (
+          <p className="text-sm text-muted-foreground">{t('loading')}</p>
+        ) : policy.isError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {t('error')}
+          </p>
+        ) : (
+          <div className="space-y-3">
+            <PolicyForm policy={policy.data} />
+            <p className="text-sm text-muted-foreground">{t('inherit')}</p>
+            {!policy.data.server_enabled ? (
+              <p className="text-sm text-muted-foreground">{t('serverOff')}</p>
+            ) : null}
+          </div>
+        )}
+        <FleetPackageSearch />
+      </div>
     </PageTemplate>
   )
 }

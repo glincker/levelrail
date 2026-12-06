@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { SectionTitle } from '@/components/ui/typography'
 import { RelativeTime } from '@/components/kit/RelativeTime'
 import { useRollbackTargets } from '../queries/deployGate'
+import { RollbackTargetBadge } from './RollbackTargetBadge'
 
 /** RollbackTargetsList shows the releases pinned so image cleanup can never remove them. */
 export function RollbackTargetsList({ appName }: { appName: string }) {
@@ -38,6 +39,7 @@ export function RollbackTargetsList({ appName }: { appName: string }) {
               {target.live ? (
                 <Badge variant="success">{t('targets.live')}</Badge>
               ) : null}
+              <RollbackTargetBadge target={target} />
               <span className="ml-auto text-xs text-muted-foreground">
                 {target.deploy_id} &middot;{' '}
                 <RelativeTime at={target.pinned_at} />

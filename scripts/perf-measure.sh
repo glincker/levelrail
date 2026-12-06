@@ -26,9 +26,16 @@ export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/Library/Cache
 
 (cd "$REPO_ROOT/web" && npm run build >/dev/null) || fail "web build failed"
 (cd "$REPO_ROOT" && go build -tags embedweb -o "$SCRATCH/levelrail" ./cmd/levelrail) || fail "control plane build failed"
-(cd "$REPO_ROOT" && go run ./scripts/perf-fixtures -data-dir "$SCRATCH/data") || fail "seeding failed"
+# PERF_PAGE_BUDGET=1 seeds the small budget fleet and checks the per page request lists instead.
+FIXTURE="$REPO_ROOT/cmd/levelrail/testdata/page_budget.json"
+SEED_ARGS=()
+if [ -n "${PERF_PAGE_BUDGET:-}" ]; then
+  read -r -a SEED_ARGS <<<"$(python3 -c 'import json,sys; f=json.load(open(sys.argv[1]))["fleet"]; print("-apps %d -databases %d -nodes %d -deploys %d -envs %d -domains %d -seed %d -place" % tuple(f[k] for k in ("apps","databases","nodes","deploys","envs_per_app","domains_per_app","seed")))' "$FIXTURE")"
+fi
+(cd "$REPO_ROOT" && go run ./scripts/perf-fixtures -data-dir "$SCRATCH/data" ${SEED_ARGS[@]+"${SEED_ARGS[@]}"}) || fail "seeding failed"
 
 DOCKER_HOST=unix:///nonexistent.sock \
+  XDG_DATA_HOME="$SCRATCH/xdg" XDG_CONFIG_HOME="$SCRATCH/xdg" \
   APP_ADMIN_USERNAME=dev APP_ADMIN_PASSWORD=dev \
   APP_DATA_DIR="$SCRATCH/data" APP_HTTP_ADDR=":${PORT}" APP_AGENT_ADDR=":$((PORT + 1000))" \
   APP_AUTO_PLACEMENT=false APP_PUBLIC_IP_DETECT=off \
@@ -44,4 +51,8 @@ until curl -s -o /dev/null "$BASE_URL/api/v1/brand"; do
 done
 
 LEVELRAIL_URL="$BASE_URL" python3 "$SCRIPT_DIR/screenshots/login_state.py" "$SCRATCH/state.json" >/dev/null || fail "login failed"
-python3 "$SCRIPT_DIR/perf-measure.py" "$BASE_URL" "$SCRATCH/state.json" "${PERF_RUNS:-3}"
+if [ -n "${PERF_PAGE_BUDGET:-}" ]; then
+  python3 "$SCRIPT_DIR/page-budget-record.py" "$BASE_URL" "$SCRATCH/state.json" "$FIXTURE"
+else
+  python3 "$SCRIPT_DIR/perf-measure.py" "$BASE_URL" "$SCRATCH/state.json" "${PERF_RUNS:-3}"
+fi

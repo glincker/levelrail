@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { FolderGlassIcon, LayersGlassIcon } from '@thesvg/ui-react'
 import {
   SidebarMenuAction,
@@ -53,11 +54,30 @@ function ProjectApps({
   projectId,
   apps,
   pathname,
+  onRetry,
 }: {
   projectId: string
-  apps: AppListEntry[]
+  apps: AppListEntry[] | undefined
   pathname: string
+  onRetry?: () => void
 }) {
+  const { t } = useTranslation()
+  if (onRetry) {
+    return (
+      <li className="flex items-center justify-between gap-2 px-2 py-1 text-xs text-sidebar-foreground/70">
+        <span>{t('shell.appsLoadError')}</span>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="rounded-sm underline outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
+          {t('actions.retry')}
+        </button>
+      </li>
+    )
+  }
+  // Nothing while loading, so an unfetched list never reads as an empty project.
+  if (!apps) return null
   const matching = apps.filter((app) => app.project_id === projectId)
   if (matching.length === 0) {
     return (
@@ -90,12 +110,14 @@ function ProjectTreeRow({
   pathname,
   open,
   onToggle,
+  onRetry,
 }: {
   project: ProjectResource
-  apps: AppListEntry[]
+  apps: AppListEntry[] | undefined
   pathname: string
   open: boolean
   onToggle: () => void
+  onRetry?: () => void
 }) {
   const panelId = `nav-panel-project-${project.id}`
   return (
@@ -120,7 +142,12 @@ function ProjectTreeRow({
       </button>
       <NavCollapsePanel id={panelId} open={open}>
         <SidebarMenuSub className="mt-1">
-          <ProjectApps projectId={project.id} apps={apps} pathname={pathname} />
+          <ProjectApps
+            projectId={project.id}
+            apps={apps}
+            pathname={pathname}
+            onRetry={onRetry}
+          />
         </SidebarMenuSub>
       </NavCollapsePanel>
     </SidebarMenuSubItem>
@@ -143,11 +170,16 @@ export function ProjectsNavItem({
   active?: boolean
 }) {
   const projectsQuery = useProjectListOptional()
-  const appsQuery = useAppListOptional()
   const projects = projectsQuery.data ?? []
-  const apps = appsQuery.data ?? []
   const [stored, setOpen] = usePersistedToggles(PROJECTS_TREE_STORAGE_KEY)
   const treeOpen = resolveOpen(stored, TREE_ROOT_ID, false)
+  // The app list is only read once a project is actually expanded.
+  const appsShown =
+    treeOpen && projects.some((p) => resolveOpen(stored, p.id, false))
+  const appsQuery = useAppListOptional(appsShown)
+  const apps = appsQuery.data
+  const retryApps =
+    appsQuery.isError && !apps ? () => void appsQuery.refetch() : undefined
   const panelId = 'nav-panel-projects-tree'
 
   return (
@@ -185,6 +217,7 @@ export function ProjectsNavItem({
                 key={project.id}
                 project={project}
                 apps={apps}
+                onRetry={retryApps}
                 pathname={pathname}
                 open={resolveOpen(stored, project.id, false)}
                 onToggle={() =>

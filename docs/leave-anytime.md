@@ -50,6 +50,7 @@ The output is sorted and byte-stable, so you can commit it to git and diff it.
 
 ## What is not exported
 
+- Locally built images. An app built from source on the server (git push, a git deploy or a manual build) names an image that no other host can pull. The README says which service this applies to: move the image with `docker save` and `docker load`, or push it to a registry and edit the `image` line.
 - Secret values. Anything stored as a secret, bound from a managed database or an external vault, and any key or value that looks like a credential (names with PASSWORD, TOKEN, KEY and similar, or URLs with a password), is replaced by `CHANGE_ME`. Re-enter them or restore them from your own backup.
 - Backup data and volume contents. Download them with the backup commands and restore as the README describes.
 - TLS certificates. Use a reverse proxy with automatic certificates on the new host.

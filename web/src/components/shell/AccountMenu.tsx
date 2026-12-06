@@ -119,7 +119,7 @@ export function AccountMenu() {
   const email = session?.username.includes('@') ? session.username : undefined
   const avatar = (
     <UserAvatar
-      src={SELF_AVATAR_URL}
+      src={session?.has_avatar === false ? '' : SELF_AVATAR_URL}
       version={avatarVersion}
       avatarStyle={avatarStyle ?? undefined}
       name={name}

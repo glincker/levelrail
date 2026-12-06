@@ -128,9 +128,13 @@ export function DomainMaintenanceBanner() {
     ...domainsQueryOptions(),
     refetchInterval: pollMs('idle'),
   })
-  const { data: fleet } = useQuery(fleetMaintenanceQueryOptions())
-  const now = useNow()
   const active = (data ?? []).filter((d) => d.maintenance_enabled)
+  // Details only decorate rows, so with no domain in maintenance the read is skipped.
+  const { data: fleet } = useQuery({
+    ...fleetMaintenanceQueryOptions(),
+    enabled: active.length > 0,
+  })
+  const now = useNow()
   if (active.length === 0) return null
   return (
     <div className="flex flex-col gap-2 px-4 pt-2 md:px-6">

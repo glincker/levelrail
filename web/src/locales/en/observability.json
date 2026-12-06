@@ -211,6 +211,11 @@
       "description": "Fires when an uptime monitor stays down after its confirmation checks, and resolves once it has recovered.",
       "action": "Open the monitor's results to see the failing reason, then fix the target or its network path."
     },
+    "monitor_unknown": {
+      "label": "Monitor state unknown",
+      "description": "Fires when an uptime monitor goes several check rounds without enough location answers to judge it, and resolves once it can be judged again.",
+      "action": "Check that the monitor's nodes are online and their agents up to date, then open its location results."
+    },
     "oom_killed": {
       "label": "OOM killed",
       "description": "Fires when the kernel kills this app's container for running out of memory, repeatedly inside the restart window.",

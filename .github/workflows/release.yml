@@ -91,7 +91,7 @@ jobs:
             echo "| Component | Baseline | Changed | Gates |"
             echo "| --- | --- | --- | --- |"
           } >> "$GITHUB_STEP_SUMMARY"
-          for row in "mcp:${mcp_base}:npm MCP server and MCP Registry" "terraform:${prev}:Terraform mirror sync" "cli:${prev}:report only" "agent:${prev}:report only"; do
+          for row in "mcp:${mcp_base}:npm MCP server and MCP Registry" "terraform:${prev}:report only" "cli:${prev}:report only" "agent:${prev}:report only"; do
             IFS=: read -r name base gates <<<"$row"
             changed="$(detect "$name" "$base" | tail -1)"
             echo "${name}=${changed}" >> "$GITHUB_OUTPUT"
@@ -637,9 +637,8 @@ jobs:
 
   publish-terraform-mirror:
     name: Sync Terraform provider mirror
-    needs: [release, changes]
-    # !cancelled() keeps a failed change detection from skipping the sync; it then publishes.
-    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !cancelled() && needs.release.result == 'success' && needs.changes.outputs.terraform != 'false'
+    needs: release
+    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !inputs.dry_run
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -653,21 +652,14 @@ jobs:
           ref: ${{ env.RELEASE_TAG }}
           fetch-depth: 0
 
-      # Skipped, not failed, until the owner adds the deploy key. The mirror
-      # only gets a new version when the provider changed since the last tag,
-      # unless publish_all asks for a repair sync.
+      # Skipped, not failed, until the owner adds the deploy key. Runs on every
+      # release: the script compares with the mirror, so a failed sync is retried.
       - name: Sync the provider into the mirror and tag it
         if: env.HAS_MIRROR_KEY == 'true'
         env:
           MIRROR_DEPLOY_KEY: ${{ secrets.TF_MIRROR_DEPLOY_KEY }}
-          PUBLISH_ALL: ${{ inputs.publish_all && 'true' || 'false' }}
         run: |
           set -euo pipefail
-          prev="$(git describe --tags --abbrev=0 --match 'v*' "${{ env.RELEASE_TAG }}^" 2>/dev/null || true)"
-          if [ "$PUBLISH_ALL" != "true" ] && [ -n "$prev" ] && git diff --quiet "$prev" "${{ env.RELEASE_TAG }}" -- integrations/terraform-provider; then
-            echo "provider unchanged since $prev, nothing to sync"
-            exit 0
-          fi
           install -d -m 700 ~/.ssh
           printf '%s\n' "$MIRROR_DEPLOY_KEY" > ~/.ssh/mirror_key
           chmod 600 ~/.ssh/mirror_key
@@ -751,6 +743,7 @@ jobs:
     timeout-minutes: 2
     outputs:
       tags: ${{ steps.resolve.outputs.tags }}
+      hub_tags: ${{ steps.resolve.outputs.hub_tags }}
       primary_tag: ${{ steps.resolve.outputs.primary_tag }}
     steps:
       - name: Checkout
@@ -760,7 +753,7 @@ jobs:
 
       # Shared by both merge-image-* jobs: dispatching against main gets
       # :edge, a prerelease tag gets :vX.Y.Z-pre and :beta, a stable tag gets
-      # vX.Y.Z, X.Y.Z, vX.Y, X.Y, vX, X and :latest.
+      # vX.Y.Z, X.Y.Z, X.Y, X and :latest. Docker Hub drops the v form.
       - name: Resolve
         id: resolve
         env:
@@ -776,8 +769,15 @@ jobs:
             major_minor="$(echo "$RELEASE_TAG" | sed -E 's/^(v[0-9]+\.[0-9]+)\.[0-9]+$/\1/')"
             tags="$RELEASE_TAG latest $major_minor"
           fi
-          echo "tags=$tags" >> "$GITHUB_OUTPUT"
-          echo "primary_tag=$(echo "$tags" | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+          hub_tags="$tags"
+          if [ -f scripts/release/image-tags.sh ]; then
+            hub_tags="$(scripts/release/image-tags.sh "$RELEASE_TAG" "$IS_MAIN_PUSH" hub)"
+          fi
+          {
+            echo "tags=$tags"
+            echo "hub_tags=$hub_tags"
+            echo "primary_tag=$(echo "$tags" | awk '{print $1}')"
+          } >> "$GITHUB_OUTPUT"
 
   build-image-levelrail:
     name: Build levelrail image (${{ matrix.platform }})
@@ -959,7 +959,7 @@ jobs:
         run: |
           src="ghcr.io/glincker/levelrail:${{ needs.image-channel.outputs.primary_tag }}"
           tag_args=()
-          for t in ${{ needs.image-channel.outputs.tags }}; do
+          for t in ${{ needs.image-channel.outputs.hub_tags }}; do
             tag_args+=(-t "docker.io/${{ vars.DOCKERHUB_NAMESPACE || 'levelrail' }}/levelrail:$t")
           done
           docker buildx imagetools create "${tag_args[@]}" "$src"
@@ -1158,7 +1158,7 @@ jobs:
         run: |
           src="ghcr.io/glincker/levelrail-agent:${{ needs.image-channel.outputs.primary_tag }}"
           tag_args=()
-          for t in ${{ needs.image-channel.outputs.tags }}; do
+          for t in ${{ needs.image-channel.outputs.hub_tags }}; do
             tag_args+=(-t "docker.io/${{ vars.DOCKERHUB_NAMESPACE || 'levelrail' }}/levelrail-agent:$t")
           done
           docker buildx imagetools create "${tag_args[@]}" "$src"

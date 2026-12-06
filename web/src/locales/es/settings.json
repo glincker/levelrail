@@ -4558,7 +4558,9 @@
     "drilling": "Probando...",
     "drillPass": "Prueba de restauración superada. Tu copia más reciente se puede restaurar.",
     "drillFail": "La prueba de restauración falló. Haz una copia nueva y vuelve a probar.",
-    "drillError": "No se pudo ejecutar la prueba de restauración"
+    "drillError": "No se pudo ejecutar la prueba de restauración",
+    "footerKept": "Instantáneas programadas que se conservan: {{retain}}.",
+    "footer": "Las copias manuales nunca se eliminan automáticamente."
   },
   "localBackupStatus": {
     "title": "Copias locales",

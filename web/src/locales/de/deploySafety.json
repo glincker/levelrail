@@ -134,6 +134,17 @@
     "emptyTitle": "Keine fixierten Releases",
     "live": "Live"
   },
+  "rollbackImage": {
+    "protected": "Geschützt",
+    "protectedHint": "Weder die Image-Bereinigung noch ein Image-Prune kann dieses Rollback-Image entfernen.",
+    "unprotected": "Ungeschützt",
+    "unprotectedHint": "Ein Image-Prune auf dem Server kann dieses Rollback-Image entfernen.",
+    "gone": "Image fehlt",
+    "goneHint": "Etwas außerhalb der Control Plane hat dieses Image entfernt.",
+    "bannerTitle": "Das neueste Rollback-Ziel fehlt",
+    "bannerBody": "Etwas außerhalb der Control Plane hat das Image des Releases entfernt, auf das du zurückrollen würdest. Baue es aus seinem Commit neu und prüfe den Server auf ein geplantes Prune.",
+    "bannerAction": "Dieses Deployment öffnen"
+  },
   "publishLock": {
     "lock": "Veröffentlichung sperren",
     "unlock": "Veröffentlichung entsperren",

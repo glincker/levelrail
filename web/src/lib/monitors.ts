@@ -1,4 +1,8 @@
-import type { Monitor, MonitorResults } from '../types/monitor'
+import type {
+  Monitor,
+  MonitorLocationResult,
+  MonitorResults,
+} from '../types/monitor'
 
 export type MonitorState =
   'up' | 'suspect' | 'down' | 'recovering' | 'degraded' | 'paused' | 'unknown'
@@ -15,6 +19,17 @@ export function deriveMonitorState(
   if (raw.length === 0) return 'unknown'
   const newest = raw.reduce((a, b) => (b.at > a.at ? b : a))
   return newest.ok ? 'up' : 'down'
+}
+
+// Results arrive newest first, so the first row seen per location is its latest.
+export function latestByLocation(
+  results?: MonitorResults,
+): MonitorLocationResult[] {
+  const seen = new Map<string, MonitorLocationResult>()
+  for (const row of results?.locations ?? []) {
+    if (!seen.has(row.location)) seen.set(row.location, row)
+  }
+  return [...seen.values()]
 }
 
 export function lastCheckAt(results?: MonitorResults): number | undefined {

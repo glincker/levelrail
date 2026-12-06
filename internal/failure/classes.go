@@ -34,6 +34,7 @@ const (
 	CodeBuildEngineNoBuild  = "build_engine_unsupported"
 	CodeGitHostUnreachable  = "git_host_unreachable"
 	CodeSourceNotCached     = "source_not_cached"
+	CodeBuiltImageMissing   = "built_image_missing"
 	CodeUnknown             = "unknown"
 
 	docsPagePath = "/deploy-failures"
@@ -64,6 +65,13 @@ var classes = []class{
 		cause:    "The app's env contract is not met, so the deploy stopped before any container changed and the previous release keeps serving.",
 		fix:      "Open the env editor and set or correct the listed keys, then redeploy. The CLI can list them with apps env contract check.",
 		patterns: []string{"env contract not met"},
+	},
+	// Before the registry classes: a removed local build is not a pull or credential problem.
+	{
+		code: CodeBuiltImageMissing, retryable: true,
+		cause:    "The image this control plane built for the app is no longer on the server: something outside the control plane (for example an image prune) removed it before the container was created. No registry or credential is involved.",
+		fix:      "Redeploy the app to build the same commit again. With the setting deploys.rebuild_lost_images on, the control plane rebuilds it once by itself.",
+		patterns: []string{"is no longer on this server, something removed it"},
 	},
 	{
 		code: CodeFreezeWindow, held: true, retryable: true,
@@ -110,13 +118,13 @@ var classes = []class{
 	{
 		code: CodeNodeOutOfRoom, retryable: true,
 		cause:    "The node refused this deploy because it is out of room, so nothing was started and the running version keeps serving.",
-		fix:      "Free space on the node (prune unused images and build cache), or open Nodes, then Capacity, to review the limits, then retry.",
+		fix:      "Free space on the node with the janitor or cleanup center, which keeps rollback images, or open Nodes, then Capacity, to review the limits, then retry.",
 		patterns: []string{"this node is out of room"},
 	},
 	{
 		code:     CodeDiskFull,
 		cause:    "The host ran out of disk space.",
-		fix:      "Free disk on the node (prune unused images and build cache, remove old logs), then retry.",
+		fix:      "Free disk on the node with the janitor or cleanup center, which keeps rollback images (or remove old logs), then retry.",
 		patterns: []string{"no space left on device", "disk quota exceeded", "insufficient disk space", "use free space now"},
 	},
 	{
@@ -155,17 +163,18 @@ var classes = []class{
 		fix:      "Add a Docker Hub access token under Integrations so pulls are authenticated, or wait for the window to reset and retry.",
 		patterns: []string{"toomanyrequests", "pull rate limit", "429 too many requests"},
 	},
-	{
-		code: CodeRegistryPushFailed, retryable: true,
-		cause:    "Pushing the built image to the registry failed.",
-		fix:      "Check the registry credential and repository permissions, and that the registry is reachable from the build node, then retry.",
-		patterns: []string{"failed to push", "error pushing", "push access denied", "blob upload unknown", "pushing to registry"},
-	},
+	// Auth sits before push so a bad credential is never read as a retryable push failure.
 	{
 		code:     CodeRegistryAuthFailed,
 		cause:    "The registry rejected the credentials, or no credential was supplied for a private registry.",
 		fix:      "Add or refresh the registry credential for this registry host (check the username, token scope and expiry), then retry.",
-		patterns: []string{"unauthorized: authentication required", "requested access to the resource is denied", "no basic auth credentials", "incorrect username or password", "denied: permission_denied", "401 unauthorized", "authentication required", "unauthorized: incorrect"},
+		patterns: []string{"unauthorized: authentication required", "requested access to the resource is denied", "no basic auth credentials", "incorrect username or password", "denied: permission_denied", "401 unauthorized", "authentication required", "unauthorized: incorrect", "push access denied", "insufficient_scope", "403 forbidden"},
+	},
+	{
+		code: CodeRegistryPushFailed, retryable: true,
+		cause:    "Pushing the built image to the registry failed.",
+		fix:      "Check the registry credential and repository permissions, and that the registry is reachable from the build node, then retry.",
+		patterns: []string{"failed to push", "error pushing", "blob upload unknown", "pushing to registry"},
 	},
 	{
 		code:     CodePlatformMismatch,

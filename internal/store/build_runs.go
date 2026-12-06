@@ -41,6 +41,7 @@ type BuildRun struct {
 
 // RecordBuildRun appends one finished build and trims the app's history.
 func (db *DB) RecordBuildRun(ctx context.Context, r BuildRun) error {
+	defer db.noteChange(ChangeBuilds)
 	r.Error = secretmask.Mask(r.Error)
 	_, err := db.ExecContext(ctx, `INSERT INTO build_runs
 		(app_name, tag, started_at, duration_ms, queue_wait_ms, status, cached_steps, total_steps, error, node_id, runner_reason, platform, image_bytes, peak_memory_mb)

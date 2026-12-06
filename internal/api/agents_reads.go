@@ -11,6 +11,7 @@ import (
 // agentRefusedReads names no app or database yet can return configuration, env, secret metadata, logs or data.
 var agentRefusedReads = routeSet(
 	"GET /api/v1/analysis/reports/{id}",
+	"GET /api/v1/apps-deploy-attempts",
 	"GET /api/v1/apps-metrics",
 	"GET /api/v1/assets/buckets/{id}/assets",
 	"GET /api/v1/assets/buckets/{id}/urls",
@@ -100,6 +101,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/static-sites/{name}/submissions",
 	"GET /api/v1/storage/buckets/{id}/objects",
 	"GET /api/v1/storage/buckets/{id}/objects/download",
+	"GET /api/v1/supply-chain/search",
 	"GET /api/v1/teams/{id}/events",
 	"GET /api/v2/apps",
 	"GET /metrics",
@@ -182,6 +184,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/settings/traffic-export/sinks/{id}",
 	"GET /api/v1/settings/traffic-export/status",
 	"GET /api/v1/shell",
+	"GET /api/v1/shell/live",
 	"GET /api/v1/stack-templates",
 	"GET /api/v1/stack-templates/{id}",
 	"GET /api/v1/stacks",

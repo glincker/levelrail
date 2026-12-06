@@ -292,18 +292,12 @@ func drainTargets(db *store.DB, secretResolver drainSecretResolver) func(context
 
 // Mirrors runMetricsRetentionSweep; retention is env-configurable, the interval is not.
 func runLogsRetentionSweep(ctx context.Context, db *telemetry.DB, retention func() time.Duration, logger *slog.Logger) {
-	loop := footprint.Track("logs retention sweep", logsRetentionSweepInterval)
-	defer loop.Active()()
-	ticker := time.NewTicker(logsRetentionSweepInterval)
-	defer ticker.Stop()
-
-	sweep := func() {
-		defer loop.Observe(time.Now(), nil)
+	sweep := func(ctx context.Context) error {
 		cutoff := time.Now().Add(-retention())
 		deleted, err := db.RetainLogs(ctx, cutoff)
 		if err != nil {
 			logger.Error("logs retention sweep failed", slog.String("error", err.Error()))
-			return
+			return nil
 		}
 		if deleted > 0 {
 			logger.Info("logs retention sweep", slog.Int64("deleted", deleted), slog.Time("cutoff", cutoff))
@@ -326,16 +320,9 @@ func runLogsRetentionSweep(ctx context.Context, db *telemetry.DB, retention func
 		} else if n > 0 {
 			logger.Info("error tracking retention sweep", slog.Int64("deleted", n), slog.Time("cutoff", cutoff))
 		}
+		return nil
 	}
-
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-			sweep()
-		}
-	}
+	footprint.Schedule(ctx, "logs retention sweep", logsRetentionSweepInterval, nil, sweep)
 }
 
 // drainResolver avoids a typed nil manager becoming a non-nil interface.

@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { AlertHistoryEntry } from '../types/alertNoise'
-import { pollMs } from '@/lib/pollTier'
+import { topicPollMs } from '@/lib/pollTier'
 
 // Matches internal/api's inboxItemResource and inboxPrefsResource.
 export interface InboxItem extends AlertHistoryEntry {
@@ -85,7 +85,7 @@ export function useInbox(unreadOnly: boolean, archived = false) {
     getNextPageParam: (last) =>
       last.length >= PAGE_SIZE ? last.at(-1)?.at : undefined,
     retry: false,
-    refetchInterval: pollMs('steady'),
+    refetchInterval: () => topicPollMs('steady', 'inbox'),
   })
 }
 
@@ -99,7 +99,7 @@ export function useInboxUnreadCount() {
         { signal },
       ),
     retry: false,
-    refetchInterval: pollMs('steady'),
+    refetchInterval: () => topicPollMs('steady', 'inbox'),
     select: (d) => d.unread,
   })
 }
@@ -129,7 +129,7 @@ export function useInboxState() {
         signal,
       }),
     retry: false,
-    refetchInterval: pollMs('steady'),
+    refetchInterval: () => topicPollMs('steady', 'inbox'),
   })
 }
 

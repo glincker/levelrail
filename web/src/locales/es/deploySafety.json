@@ -134,6 +134,17 @@
     "emptyTitle": "Sin versiones fijadas",
     "live": "En vivo"
   },
+  "rollbackImage": {
+    "protected": "Protegida",
+    "protectedHint": "Ni la limpieza de imágenes ni un prune pueden borrar esta imagen de reversión.",
+    "unprotected": "Sin protección",
+    "unprotectedHint": "Un prune de imágenes en el servidor puede borrar esta imagen de reversión.",
+    "gone": "Imagen perdida",
+    "goneHint": "Algo ajeno al panel de control borró esta imagen.",
+    "bannerTitle": "Falta el destino de reversión más reciente",
+    "bannerBody": "Algo ajeno al panel de control borró la imagen de la versión a la que volverías. Reconstrúyela desde su commit y busca en el servidor un prune programado.",
+    "bannerAction": "Abrir ese despliegue"
+  },
   "publishLock": {
     "lock": "Bloquear la publicación",
     "unlock": "Desbloquear la publicación",

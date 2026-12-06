@@ -18,7 +18,7 @@ func demoDoctorReport() systemDoctorResponse {
 	disk := doctorCheckResource{
 		Code: "disk_space", Name: "Disk space", Status: doctorStatusWarn,
 		Message: "14.4 GiB free of 80 GiB on worker-sgp-1, below the 20 percent warning threshold",
-		Fix:     "docker image prune -a --filter until=168h", DocsPath: "/troubleshooting#disk-space", Class: "recommendation",
+		Fix:     "preview the cleanup center, which keeps live and rollback images, then run it", DocsPath: "/troubleshooting#disk-space", Class: "recommendation",
 	}
 	return systemDoctorResponse{OK: true, Checks: []doctorCheckResource{
 		ok("docker", "Docker daemon", "reachable"),

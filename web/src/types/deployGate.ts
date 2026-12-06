@@ -74,7 +74,15 @@ export interface DeploySafety {
   effective: DeploySafetySettings
 }
 
+export type RollbackTargetState =
+  'protected' | 'unprotected' | 'gone' | 'registry' | 'unknown'
+
 export interface RollbackTarget {
+  present?: boolean
+  held?: boolean
+  state?: RollbackTargetState
+  reason?: string
+  commit_sha?: string
   deploy_id: string
   image: string
   image_id?: string

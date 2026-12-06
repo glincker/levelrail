@@ -179,6 +179,37 @@ watch or was rolled back. The API is
 `GET /api/v1/apps/{name}/deploys/{deployId}/gate` (`latest` works as the
 id).
 
+### Rollback images and outside cleanups
+
+A tag alone does not stop `docker image prune -a`. So each pin on the control
+plane's own server also gets a holder: a container that is created and never
+started, with no network, no volumes and no published ports. Docker refuses to
+prune an image a container references. Holders appear in `docker ps -a`, carry
+the instance label, are hidden from app and container listings and cleanup,
+and are removed with their pin or app. A holder does **not** survive
+`docker system prune` or `docker container prune`, which remove stopped
+containers first. Remote nodes get no holders.
+
+An integrity check compares serving images and pins with the server. A lost pin
+tag is restored when the image is still there. Otherwise the target is gone: you
+get one inbox alert per loss, the rollback answers `410` with the commit to
+rebuild (rerun that deploy), and automatic rollback skips it.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `images.rollback_holders` | `true` | Keep holders. Off removes them |
+| `images.integrity_interval` | `1h` | How often to check. `0` turns the check off |
+| `images.outside_cleanup_scan` | `true` | Read cron files and systemd timers for prune commands |
+
+See it with `apps rollback-targets <app>` (state `protected`, `unprotected`,
+`gone` or `registry`), `images integrity [--repair]`
+(`GET`/`POST /api/v1/system/images/integrity`, root) and the `outside_cleanup`
+system check. The schedule scan reads only `/etc/crontab`, `/etc/cron.*`, root's
+crontab and the units of systemd timers, reports the file and the docker command
+and nothing else, and changes nothing. In a container, on other systems or
+without permission it reports unknown. A hardened unit or a non root install may
+not be able to read root's crontab.
+
 ## Runtime settings and defaults
 
 The four deploy timings are runtime settings. Each one resolves as the saved
@@ -430,9 +461,13 @@ In the dashboard, the deploy history row menu has **Roll back to this** and
 **Cancel deploy**, and app **Deploy settings** has the cancel-superseded
 switch. The MCP server exposes `cancel_deploy`.
 
+## What changed since the last deploy
+
+`levelrail-cli apps deploys compare <app> --from ID [--to ID]` and the dashboard compare page list, besides config, env keys and commits: packages added, removed and changed (from the stored SBOMs), the image size on each side when both were built here, and migration hints. The hints are a configured pre-deploy command and commit messages that mention a migration; they are hints, not proof. Package names need app read access. When a side has no SBOM the response says so (`state` is `not_scanned` or `unavailable`) instead of showing an empty diff, and long lists are cut with `truncated` set. A successful deploy notification starts with a short summary of the same changes; env keys appear by name only, never by value.
+
 ## Cleanup never touches a rollback target
 
-Pruning removes only dangling (untagged) images, and Docker itself refuses to remove an image a container still uses, even when its tag has since moved to newer content. A pinned rollback tag is never dangling, so it is never a candidate. Both properties are checked against a real daemon in `internal/docker/prune_images_live_test.go`: a pinned tag, an untagged image still backing a running container, and a truly orphaned image go in, and only the last one comes out. A rollback whose image is gone anyway answers `410` with an instruction to redeploy from source instead of a half-working deploy. See [Delete and clean up](/deploying-apps#delete-and-clean-up) for the container, volume and certificate reaper.
+Pruning removes only dangling (untagged) images, and Docker itself refuses to remove an image a container still uses, even when its tag has since moved to newer content. A pinned rollback tag is never dangling, so it is never a candidate. Both properties are checked against a real daemon in `internal/docker/prune_images_live_test.go`: a pinned tag, an untagged image still backing a running container, and a truly orphaned image go in, and only the last one comes out. A rollback whose image is gone anyway answers `410` with an instruction to rebuild or redeploy from source instead of a half-working deploy. See [Rollback images and outside cleanups](#rollback-images-and-outside-cleanups). See [Delete and clean up](/deploying-apps#delete-and-clean-up) for the container, volume and certificate reaper.
 
 ## Protecting an app
 

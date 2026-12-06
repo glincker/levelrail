@@ -212,6 +212,30 @@ and the Backup set ID (the `cp-backups/<install-id>/` prefix in the bucket;
 `levelrail-cli control-plane-backups list --offbox` shows it while the old server
 still answers).
 
+### Check the backups from a fresh server first
+
+On a new server that has no admin yet, the setup screen offers "I am restoring a lost server". The CLI equivalent:
+
+```bash
+export APP_SETUP_TOKEN=... AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=...
+levelrail-cli setup restore-preflight --api-url https://new-server \
+  --endpoint https://s3.example.com --bucket my-backups --identity backup-identity.txt
+```
+
+What this step does:
+
+- Lists complete control plane backups with age, size and whether this binary supports their schema version (read from the unencrypted manifest).
+- Checks that the identity key opens the newest one by decrypting its age header only.
+- Prints the offline `levelrail restore` command for the newest backup.
+
+What it does not do:
+
+- It restores nothing, and writes nothing to the server or the bucket.
+- It does not download or verify the backup payload. Run the printed command with `--dry-run` for that.
+- It does not recover the master key or agent CA, and does not restore app, database or volume data. Follow the steps below.
+
+The API behind it needs the setup token and stops working for good once an admin exists. The identity key and bucket credentials are held in memory for that one request and are not stored or logged. They do travel to the server, so use HTTPS or an SSH tunnel. Private network object stores are allowed; loopback, link-local and cloud metadata addresses are refused. Limits: `APP_RESTORE_PREFLIGHT_TIMEOUT` (30s), `APP_RESTORE_PREFLIGHT_MAX_OBJECTS` (10000), `APP_RESTORE_PREFLIGHT_MAX_SNAPSHOTS` (25).
+
 <Steps>
 <Step title="Provision the new machine">
 

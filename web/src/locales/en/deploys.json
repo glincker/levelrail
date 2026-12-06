@@ -1006,5 +1006,22 @@
       "not_restored_yet": "Not restored yet",
       "window_too_short": "Window too short"
     }
+  },
+  "whatChanged": {
+    "title": "What changed",
+    "packages": "Packages",
+    "packagesSummary": "{{added}} added, {{removed}} removed, {{changed}} changed",
+    "packagesCut": "The lists are cut, so the counts are a minimum.",
+    "noPackageChanges": "No package changes.",
+    "imageSize": "Image size",
+    "imageSizeValue": "{{from}} to {{to}} ({{delta}})",
+    "migrations": "Migrations",
+    "nothing": "Nothing else changed that this view can see."
+  },
+  "retry": {
+    "line": "Automatic retry {{attempt}} of {{max}}",
+    "reason": "after {{reason}}",
+    "in": "retrying {{when}}",
+    "cancel": "Cancel retry"
   }
 }

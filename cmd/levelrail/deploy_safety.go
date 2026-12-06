@@ -123,7 +123,7 @@ func startHeldDeployReleaser(ctx context.Context, logger *slog.Logger, db *store
 	}
 	r := deploy.Releaser{Store: db, Freeze: db, Handlers: rt.ReleaseHandlers(), Logger: logger}
 	go r.Run(ctx, interval)
-	go runDeployQueueDrain(ctx, rt, interval)
+	runDeployQueueDrain(ctx, rt, interval)
 	go rt.RunGitHostWatch(ctx)
 	go rt.RunGitPoller(ctx)
 	rt.StartSleepSchedules(ctx)
@@ -135,21 +135,11 @@ func startHeldDeployReleaser(ctx context.Context, logger *slog.Logger, db *store
 // runDeployQueueDrain restarts queued deploys a restart or a missed finish
 // left waiting.
 func runDeployQueueDrain(ctx context.Context, rt *api.Router, interval time.Duration) {
-	loop := footprint.Track("deploy queue drain", interval)
-	defer loop.Active()()
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-	for {
-		start := time.Now()
-		rt.ReapDeploys(ctx, start)
+	footprint.ScheduleNow(ctx, "deploy queue drain", interval, nil, func(ctx context.Context) error {
+		rt.ReapDeploys(ctx, time.Now())
 		rt.DrainDeployQueue(ctx)
-		loop.Observe(start, nil)
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
+		return nil
+	})
 }
 
 // digestResolverOptions gives the build pipeline a docker client to resolve

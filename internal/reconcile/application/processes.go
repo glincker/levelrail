@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/dbadvisor/migrationlint"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
 	appspec "github.com/glincker/levelrail/internal/spec"
@@ -123,6 +124,15 @@ func (c *Controller) releaseGate(ctx context.Context, ps processStore, procs map
 		if !claimed {
 			return block(reasonReleaseRunning, errors.New("release command already claimed"))
 		}
+		notice := ""
+		if c.preDeployCheck != nil {
+			// Only never-served images reach this point, so a refusal fails the release.
+			var checkErr error
+			notice, checkErr = c.preDeployCheck(ctx, migrationlint.JoinArgv(release.Command))
+			if checkErr != nil {
+				return c.refuseRelease(ctx, ps, image, release, notice, checkErr, block)
+			}
+		}
 		output, runErr := c.runRelease(ctx, desired, release)
 		status := store.ReleaseSucceeded
 		if runErr != nil {
@@ -135,7 +145,7 @@ func (c *Controller) releaseGate(ctx context.Context, ps processStore, procs map
 		if err := ps.FinishReleaseRun(fctx, c.serviceName, image, status, output); err != nil {
 			return block(reasonProcessStore, err)
 		}
-		c.recordHookRun(fctx, store.HookTypePreDeploy, strings.Join(release.Command, " "), exitCodeOf(runErr), output, runErr)
+		c.recordHookRun(fctx, store.HookTypePreDeploy, strings.Join(release.Command, " "), exitCodeOf(runErr), notice+output, runErr)
 		if runErr != nil {
 			return block(reasonReleaseFailed, runErr)
 		}
@@ -164,6 +174,18 @@ func (c *Controller) releaseGate(ctx context.Context, ps processStore, procs map
 	default:
 		return block(reasonReleaseFailed, errors.New("release command failed for this image, retry it or deploy a fix"))
 	}
+}
+
+// refuseRelease records a release the pre-deploy check would not run as failed.
+func (c *Controller) refuseRelease(ctx context.Context, ps processStore, image string, release appspec.Process, notice string, cause error,
+	block func(string, error) (*reconcile.Result, error),
+) (*reconcile.Result, error) {
+	output := strings.TrimSpace(notice + "\n" + cause.Error())
+	if err := ps.FinishReleaseRun(ctx, c.serviceName, image, store.ReleaseFailed, output); err != nil {
+		return block(reasonProcessStore, err)
+	}
+	c.recordHookRun(ctx, store.HookTypePreDeploy, strings.Join(release.Command, " "), 0, output, cause)
+	return block(reasonReleaseFailed, cause)
 }
 
 type releaseExitError struct{ code int }

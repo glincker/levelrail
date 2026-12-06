@@ -4558,7 +4558,9 @@
     "drilling": "Testing...",
     "drillPass": "Restore test passed. Your newest backup can be restored.",
     "drillFail": "Restore test failed. Take a fresh backup and test again.",
-    "drillError": "Restore test could not run"
+    "drillError": "Restore test could not run",
+    "footerKept": "Scheduled snapshots kept: {{retain}}.",
+    "footer": "Manual backups are never deleted automatically."
   },
   "localBackupStatus": {
     "title": "Local backups",

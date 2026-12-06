@@ -8,7 +8,8 @@ import { ann, mockApi, setting } from './announcementsTestApi'
 afterEach(() => vi.unstubAllGlobals())
 
 const LIST = 'GET /api/v1/announcements'
-const SETTINGS = 'GET /api/v1/settings/runtime'
+const SETTINGS =
+  'GET /api/v1/settings/runtime?keys=updates.announcements,updates.announcements_feed_url,updates.announcements_interval,updates.announcements_newsletter'
 const status = (mode: string) => ({
   mode,
   sequence: 1,

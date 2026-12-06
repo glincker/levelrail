@@ -72,6 +72,7 @@ describe('query cache allowlist', () => {
       ['tokens', 'list'],
       ['session', 'current'],
       ['apps', 'detail', 'web'],
+      ['apps', 'detail', 'web', 'deploy-attempts'],
       ['apps', 'panel', 8, 'typed search', '', ''],
       ['users', 'list'],
       ['sign-in', 'requests'],

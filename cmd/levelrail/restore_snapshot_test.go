@@ -3,11 +3,15 @@ package main
 import (
 	"bytes"
 	"context"
+	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/cpbackup"
+	"github.com/glincker/levelrail/internal/selfupgrade"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -72,5 +76,25 @@ func TestRestoreSnapshotNoSnapshots(t *testing.T) {
 	err := runRestoreSnapshot(context.Background(), []string{"latest"}, t.TempDir(), strings.NewReader(""), &bytes.Buffer{})
 	if err == nil || !strings.Contains(err.Error(), "no local snapshots") {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestAutomaticReferencedSnapshots(t *testing.T) {
+	dir := t.TempDir()
+	journal := selfupgrade.NewJournal(dir)
+	for id, outcome := range map[string]string{"su-running": selfupgrade.OutcomeRunning, "su-done": selfupgrade.OutcomeSucceeded} {
+		if err := journal.Save(selfupgrade.Attempt{ID: id, Outcome: outcome, BackupName: id + ".db", StartedAt: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := referencedSnapshots(dir)
+	if err != nil || !slices.Equal(got, []string{"su-running.db"}) {
+		t.Fatalf("referenced = %v, %v", got, err)
+	}
+	if err := os.WriteFile(filepath.Join(journal.Dir, "su-torn.json"), []byte("{"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := referencedSnapshots(dir); err == nil {
+		t.Fatalf("damaged journal: referenced = %v, want an error", got)
 	}
 }

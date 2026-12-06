@@ -16,6 +16,7 @@ import type slowRequests from '../locales/en/slowRequests.json'
 import type hotSpots from '../locales/en/hotSpots.json'
 import type buildLogs from '../locales/en/buildLogs.json'
 import type storageParts from '../locales/en/storageParts.json'
+import type secretLeaks from '../locales/en/secretLeaks.json'
 import type installCard from '../locales/en/installCard.json'
 import type dockerHubConnection from '../locales/en/dockerHubConnection.json'
 import type rules from '../locales/en/rules.json'
@@ -37,6 +38,7 @@ import type access from '../locales/en/access.json'
 import type logPipeline from '../locales/en/logPipeline.json'
 import type logBudgets from '../locales/en/logBudgets.json'
 import type alertSetup from '../locales/en/alertSetup.json'
+import type restoreSetup from '../locales/en/restoreSetup.json'
 import type twoFactorNudge from '../locales/en/twoFactorNudge.json'
 import type logRuleEdit from '../locales/en/logRuleEdit.json'
 import type environments from '../locales/en/environments.json'
@@ -242,6 +244,7 @@ declare module 'i18next' {
       logPipeline: typeof logPipeline
       logBudgets: typeof logBudgets
       alertSetup: typeof alertSetup
+      restoreSetup: typeof restoreSetup
       twoFactorNudge: typeof twoFactorNudge
       logRuleEdit: typeof logRuleEdit
       environments: typeof environments
@@ -438,6 +441,7 @@ declare module 'i18next' {
       hotSpots: typeof hotSpots
       buildLogs: typeof buildLogs
       storageParts: typeof storageParts
+      secretLeaks: typeof secretLeaks
       installCard: typeof installCard
       dockerHubConnection: typeof dockerHubConnection
     }

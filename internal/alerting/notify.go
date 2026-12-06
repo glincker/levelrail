@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/glincker/levelrail/internal/changes"
 	"github.com/glincker/levelrail/internal/email"
@@ -254,11 +255,14 @@ func notifySlack(ctx context.Context, client *http.Client, url string, ev Event)
 	return postJSON(ctx, client, url, slackPayload{Text: summaryText(ev)})
 }
 
-// Receiver hard limits on message length, in bytes.
+// Receiver hard limits on message length. Slack truncates on its own side, so it has none here.
 const (
 	discordMaxContent   = 2000
 	pagerDutyMaxSummary = 1024
+	telegramMaxText     = 4096
 )
+
+const truncationMark = "..."
 
 // discordPayload is Discord's incoming-webhook shape: the equivalent
 // top-level "content" field.
@@ -287,7 +291,7 @@ func notifyTelegram(ctx context.Context, client *http.Client, rawURL string, ev 
 	if err != nil {
 		return fmt.Errorf("alerting: notify: %w", err)
 	}
-	return postJSON(ctx, client, rawURL, telegramPayload{ChatID: chatID, ThreadID: thread, Text: summaryText(ev)})
+	return postJSON(ctx, client, rawURL, telegramPayload{ChatID: chatID, ThreadID: thread, Text: summaryTextCappedRunes(ev, telegramMaxText)})
 }
 
 // pushoverPayload is the Pushover Message API's request body
@@ -652,11 +656,31 @@ func summaryTextCapped(ev Event, limit int) string {
 	if len(body)+len(suffix) <= limit {
 		return body + suffix
 	}
-	keep := limit - len(suffix) - len("...")
+	keep := limit - len(suffix) - len(truncationMark)
 	if keep < 0 {
-		keep = 0
+		// A suffix that cannot fit keeps the headline instead.
+		whole := body + suffix
+		return strings.ToValidUTF8(whole[:max(limit-len(truncationMark), 0)], "") + truncationMark
 	}
-	return strings.ToValidUTF8(body[:min(keep, len(body))], "") + "..." + suffix
+	return strings.ToValidUTF8(body[:min(keep, len(body))], "") + truncationMark + suffix
+}
+
+// summaryTextCappedRunes is summaryTextCapped for receivers that count characters.
+func summaryTextCappedRunes(ev Event, limit int) string {
+	body, suffix := summaryBody(ev), changesSuffix(ev)
+	keep := limit - utf8.RuneCountInString(suffix) - len(truncationMark)
+	if utf8.RuneCountInString(body)+utf8.RuneCountInString(suffix) <= limit || keep < 0 {
+		return capRunes(body+suffix, limit)
+	}
+	return capRunes(body, keep+len(truncationMark)) + suffix
+}
+
+// capRunes cuts s to at most limit characters, mark included, never splitting one.
+func capRunes(s string, limit int) string {
+	if utf8.RuneCountInString(s) <= limit {
+		return s
+	}
+	return string([]rune(s)[:max(limit-len(truncationMark), 0)]) + truncationMark
 }
 
 func changesSuffix(ev Event) string {

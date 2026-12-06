@@ -26,7 +26,7 @@ export const REVOKED_TOKEN_SETTING = 'retention.revoked_token_days'
 export function RevokedTokensCard({ tokens }: { tokens: TokenResource[] }) {
   const { t } = useTranslation('settings')
   const isRoot = useIsRoot()
-  const { data } = useRuntimeSettings()
+  const { data } = useRuntimeSettings([REVOKED_TOKEN_SETTING])
   const save = useSetRuntimeSetting()
   const cleanup = useCleanupTokens()
   const [confirming, setConfirming] = useState(false)

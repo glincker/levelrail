@@ -128,7 +128,7 @@ func (m *Manager) setValue(ctx context.Context, serviceName, envKey, plaintext s
 	if err := m.store.SaveSecretValue(ctx, serviceName, envKey, ciphertext); err != nil {
 		return fmt.Errorf("secrets: save value for %q/%q: %w", serviceName, envKey, err)
 	}
-	secretmask.Add(plaintext)
+	secretmask.AddNamed(serviceName, envKey, plaintext)
 	return nil
 }
 
@@ -223,7 +223,7 @@ func (m *Manager) resolve(ctx context.Context, serviceName, envKey string) (stri
 		}
 		m.noteLegacy(serviceName, envKey)
 	}
-	secretmask.Add(plaintext)
+	secretmask.AddNamed(serviceName, envKey, plaintext)
 	return plaintext, nil
 }
 
@@ -416,7 +416,7 @@ func (m *Manager) Preload(ctx context.Context) (loaded, failed int) {
 				failed++
 				continue
 			}
-			secretmask.Add(plaintext)
+			secretmask.AddNamed(row.ServiceName, row.EnvKey, plaintext)
 			loaded++
 		}
 		if len(rows) < preloadPageSize {

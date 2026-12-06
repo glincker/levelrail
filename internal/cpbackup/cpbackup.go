@@ -9,8 +9,10 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -22,8 +24,13 @@ const DirName = "control-plane-backups"
 const (
 	nameLayout      = "20060102T150405Z"
 	scheduledSuffix = ".scheduled"
+	automaticSuffix = ".automatic"
 	checksumSuffix  = ".sha256"
 	verifiedSuffix  = ".verified"
+	// claimSuffix reserves a name while its snapshot is written.
+	claimSuffix = ".claim"
+	// pruningSuffix is appended to a class marker once a prune has taken the backup.
+	pruningSuffix = ".pruning"
 )
 
 var (
@@ -59,11 +66,17 @@ type Manager struct {
 	db  Snapshotter
 	dir string
 	now func() time.Time
+	// hash is swapped in tests.
+	hash func(path string) (int64, string, error)
+
+	mu sync.Mutex
+	// idle remembers, per class marker, the file set a prune found nothing to remove in.
+	idle map[string]string
 }
 
 // NewManager returns a Manager storing backups under dataDir/DirName.
 func NewManager(db Snapshotter, dataDir string) *Manager {
-	return &Manager{db: db, dir: filepath.Join(dataDir, DirName), now: time.Now}
+	return &Manager{db: db, dir: filepath.Join(dataDir, DirName), now: time.Now, hash: store.FileSHA256, idle: map[string]string{}}
 }
 
 // ValidName reports whether name is a well-formed backup file name.
@@ -71,28 +84,29 @@ func ValidName(name string) bool { return namePattern.MatchString(name) }
 
 // Create takes a manual snapshot, which is never auto-pruned.
 func (m *Manager) Create(ctx context.Context) (Info, error) {
-	return m.create(ctx, false)
+	return m.create(ctx, "")
 }
 
 // CreateScheduled takes a snapshot that Prune may later remove.
 func (m *Manager) CreateScheduled(ctx context.Context) (Info, error) {
-	return m.create(ctx, true)
+	return m.create(ctx, scheduledSuffix)
 }
 
-func (m *Manager) create(ctx context.Context, scheduled bool) (Info, error) {
+// CreateAutomatic takes a safety snapshot nobody asked for by name, which PruneAutomatic may later remove.
+func (m *Manager) CreateAutomatic(ctx context.Context) (Info, error) {
+	return m.create(ctx, automaticSuffix)
+}
+
+func (m *Manager) create(ctx context.Context, marker string) (Info, error) {
 	if err := os.MkdirAll(m.dir, 0o700); err != nil {
 		return Info{}, fmt.Errorf("create backup dir: %w", err)
 	}
-	ts := m.now().UTC().Truncate(time.Second)
-	var name string
-	for i := 0; i < 60; i++ {
-		name = "levelrail-" + ts.Format(nameLayout) + ".db"
-		if _, err := os.Stat(filepath.Join(m.dir, name)); os.IsNotExist(err) {
-			break
-		}
-		ts = ts.Add(time.Second)
+	name, ts, err := m.claimName()
+	if err != nil {
+		return Info{}, err
 	}
 	path := filepath.Join(m.dir, name)
+	defer func() { _ = os.Remove(path + claimSuffix) }()
 	size, sum, err := m.db.SnapshotTo(ctx, path)
 	if err != nil {
 		return Info{}, err
@@ -103,12 +117,35 @@ func (m *Manager) create(ctx context.Context, scheduled bool) (Info, error) {
 	if err := os.WriteFile(path+checksumSuffix, []byte(sum), 0o600); err != nil {
 		return Info{}, fmt.Errorf("record backup checksum: %w", err)
 	}
-	if scheduled {
-		if err := os.WriteFile(path+scheduledSuffix, nil, 0o600); err != nil {
-			return Info{}, fmt.Errorf("mark backup scheduled: %w", err)
+	if marker != "" {
+		if err := os.WriteFile(path+marker, nil, 0o600); err != nil {
+			return Info{}, fmt.Errorf("mark backup %s: %w", strings.TrimPrefix(marker, "."), err)
 		}
 	}
 	return Info{Name: name, SizeBytes: size, CreatedAt: ts, SHA256: sum}, nil
+}
+
+// claimName reserves the first free per second name, so two processes cannot write the same backup.
+func (m *Manager) claimName() (string, time.Time, error) {
+	ts := m.now().UTC().Truncate(time.Second)
+	for range 60 {
+		name := "levelrail-" + ts.Format(nameLayout) + ".db"
+		path := filepath.Join(m.dir, name)
+		f, err := os.OpenFile(path+claimSuffix, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600) //nolint:gosec // generated backup name
+		switch {
+		case os.IsExist(err):
+		case err != nil:
+			return "", time.Time{}, fmt.Errorf("claim backup name: %w", err)
+		default:
+			_ = f.Close()
+			if _, serr := os.Lstat(path); os.IsNotExist(serr) {
+				return name, ts, nil
+			}
+			_ = os.Remove(path + claimSuffix)
+		}
+		ts = ts.Add(time.Second)
+	}
+	return "", time.Time{}, errors.New("no free backup name")
 }
 
 // List returns every backup, newest first, with the checksum recorded at creation.
@@ -232,16 +269,64 @@ func (m *Manager) Delete(name string) error {
 		}
 		return fmt.Errorf("delete backup: %w", err)
 	}
-	for _, suffix := range []string{scheduledSuffix, checksumSuffix, verifiedSuffix} {
+	for _, suffix := range []string{scheduledSuffix, automaticSuffix, scheduledSuffix + pruningSuffix, automaticSuffix + pruningSuffix, checksumSuffix, verifiedSuffix} {
 		_ = os.Remove(path + suffix)
 	}
 	return nil
+}
+
+// Keep turns a backup into a manual one, for a snapshot an operator chose to restore from.
+// It fails when a prune in another process already took the backup.
+func (m *Manager) Keep(name string) error {
+	if !ValidName(name) {
+		return ErrInvalidName
+	}
+	path := filepath.Join(m.dir, name)
+	for _, marker := range []string{scheduledSuffix, automaticSuffix} {
+		err := os.Remove(path + marker)
+		if err == nil {
+			continue
+		}
+		if !os.IsNotExist(err) {
+			return fmt.Errorf("keep backup: %w", err)
+		}
+		if regular(path + marker + pruningSuffix) {
+			return fmt.Errorf("keep backup %s: it is being pruned: %w", name, ErrNotFound)
+		}
+	}
+	if _, err := os.Lstat(path); os.IsNotExist(err) {
+		return ErrNotFound
+	}
+	return nil
+}
+
+// claimForPrune takes a backup by renaming its marker, which loses to a concurrent Keep.
+func (m *Manager) claimForPrune(name, marker string) (bool, error) {
+	path := filepath.Join(m.dir, name) + marker
+	err := os.Rename(path, path+pruningSuffix)
+	if os.IsNotExist(err) {
+		// A claim left by a prune that stopped half way is still ours to finish.
+		return regular(path + pruningSuffix), nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("claim backup for pruning: %w", err)
+	}
+	return true, nil
 }
 
 // Prune deletes the oldest scheduled backups beyond retain, keeping at least
 // one. Manual backups, symlinks and anything outside the backup dir are never
 // touched, and it never removes the last backup whose checksum still matches.
 func (m *Manager) Prune(retain int) (int, error) {
+	return m.prune(scheduledSuffix, retain, nil)
+}
+
+// PruneAutomatic applies Prune's rules to automatic snapshots, also sparing the protected names.
+func (m *Manager) PruneAutomatic(retain int, protected []string) (int, error) {
+	return m.prune(automaticSuffix, retain, protected)
+}
+
+func (m *Manager) prune(marker string, retain int, protected []string) (int, error) {
 	if retain < 0 {
 		return 0, nil
 	}
@@ -251,18 +336,57 @@ func (m *Manager) Prune(retain int) (int, error) {
 	if !m.dirSafe() {
 		return 0, nil
 	}
-	scheduled, err := sortedScheduled(m)
+	names, err := sortedMarked(m, marker)
 	if os.IsNotExist(err) {
 		return 0, nil
 	}
 	if err != nil {
 		return 0, fmt.Errorf("read backup dir: %w", err)
 	}
-	if len(scheduled) <= retain {
+	if len(names) <= retain {
 		return 0, nil
 	}
-	cut := len(scheduled) - retain
-	doomed, kept := scheduled[:cut], scheduled[cut:]
+	cut := len(names) - retain
+	kept := names[cut:]
+	doomed := slices.DeleteFunc(slices.Clone(names[:cut]), func(n string) bool { return slices.Contains(protected, n) })
+	if len(doomed) == 0 {
+		return 0, nil
+	}
+	state := m.fileState(names, retain, protected)
+	if m.idleSeen(marker, state) {
+		return 0, nil
+	}
+	removed, err := m.remove(marker, doomed, kept)
+	if err == nil && removed == 0 {
+		// Nothing can change until the files do, so do not rehash them every tick.
+		m.mu.Lock()
+		m.idle[marker] = state
+		m.mu.Unlock()
+	}
+	return removed, err
+}
+
+func (m *Manager) idleSeen(marker, state string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.idle[marker] == state
+}
+
+// fileState fingerprints what a prune decides on, without reading any backup.
+func (m *Manager) fileState(names []string, retain int, protected []string) string {
+	var b strings.Builder
+	_, _ = fmt.Fprintf(&b, "%d %q", retain, protected)
+	for _, n := range names {
+		for _, suffix := range []string{"", checksumSuffix} {
+			if fi, err := os.Lstat(filepath.Join(m.dir, n) + suffix); err == nil {
+				_, _ = fmt.Fprintf(&b, "|%s%s %d %d", n, suffix, fi.Size(), fi.ModTime().UnixNano())
+			}
+		}
+	}
+	return b.String()
+}
+
+func (m *Manager) remove(marker string, doomed, kept []string) (int, error) {
 	good := false
 	for _, n := range kept {
 		if m.verified(n) {
@@ -286,6 +410,13 @@ func (m *Manager) Prune(retain int) (int, error) {
 	}
 	removed := 0
 	for _, n := range doomed {
+		ours, err := m.claimForPrune(n, marker)
+		if err != nil {
+			return removed, err
+		}
+		if !ours {
+			continue
+		}
 		if err := m.Delete(n); err != nil {
 			return removed, err
 		}

@@ -103,7 +103,7 @@ func (c *Client) InspectHostContainers(ctx context.Context, secret func(name, va
 		instance = c.instanceLabelValue
 	}
 	out := make([]HostContainer, 0, len(summaries))
-	for _, s := range summaries {
+	for _, s := range withoutHolders(summaries) {
 		resp, err := c.cli.ContainerInspect(ctx, s.ID)
 		if err != nil {
 			if cerrdefs.IsNotFound(err) {

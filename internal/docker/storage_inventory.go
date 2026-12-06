@@ -75,7 +75,7 @@ func (c *Client) ListStoppedContainers(ctx context.Context) ([]InventoryContaine
 		return nil, fmt.Errorf("docker: list stopped containers: %w", err)
 	}
 	out := make([]InventoryContainer, 0, len(summaries))
-	for _, cs := range summaries {
+	for _, cs := range withoutHolders(summaries) {
 		ic := InventoryContainer{ID: cs.ID, Name: strings.TrimPrefix(containerSummaryName(cs), "/"), SizeBytes: cs.SizeRw, Labels: cs.Labels}
 		if resp, ierr := c.cli.ContainerInspect(ctx, cs.ID); ierr == nil && resp.State != nil {
 			if t, perr := time.Parse(time.RFC3339Nano, resp.State.FinishedAt); perr == nil && t.Year() > 1 {

@@ -672,5 +672,37 @@
       "db_external_plain": "修改外部数据库的 TLS 模式。",
       "backup_seal_unproven": "向该目标运行一次数据库备份。"
     }
+  },
+  "packageSearch": {
+    "title": "哪些应用包含此软件包",
+    "description": "查找所有包含某个软件包或受某条安全公告影响的运行中应用。",
+    "term": "软件包名称或公告 ID",
+    "version": "版本(可选)",
+    "action": "搜索",
+    "pending": "搜索中",
+    "none": "在已搜索的应用中没有匹配项。",
+    "unknownFix": "未知",
+    "truncated": "仅显示前 {{limit}} 条结果。请填写版本以缩小范围。",
+    "coverage": "已完整搜索 {{running}} 个运行中应用中的 {{searched}} 个。",
+    "unsearched": "未完整搜索的应用:{{total}}",
+    "more": "未列出的其他应用:{{total}}",
+    "columns": {
+      "app": "应用",
+      "package": "软件包",
+      "installed": "已安装版本",
+      "fixed": "修复版本",
+      "ids": "公告"
+    },
+    "reasons": {
+      "no_sbom": "当前运行版本没有 SBOM",
+      "pending_index": "尚未建立索引,请重新搜索",
+      "not_scanned": "从未扫描",
+      "partial_scan": "扫描结果较旧,重新扫描可获得完整结果",
+      "truncated_index": "SBOM 过大,仅部分建立索引",
+      "unindexable_sbom": "无法读取 SBOM,请重新构建应用"
+    },
+    "count": "匹配数：{{total}}",
+    "moreIds": "显示其余公告 ID：{{total}}",
+    "fewerIds": "收起"
   }
 }

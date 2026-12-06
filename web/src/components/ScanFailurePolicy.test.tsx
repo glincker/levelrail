@@ -40,7 +40,9 @@ describe('ScanFailurePolicy', () => {
             res({ key: 'supply_chain.gate_on_scan_failure', value }),
           )
         }
-        expect(url).toBe('/api/v1/settings/runtime')
+        expect(url).toBe(
+          '/api/v1/settings/runtime?keys=supply_chain.gate_on_scan_failure',
+        )
         return Promise.resolve(
           res({
             settings: [

@@ -54,6 +54,7 @@ func (db *DB) ListRunningDeployAttempts(ctx context.Context) ([]DeployAttempt, e
 // StartQueuedDeployAttempt moves a queued attempt to running and stamps its
 // real start time. Reports whether it moved, so two drainers never both start it.
 func (db *DB) StartQueuedDeployAttempt(ctx context.Context, id string, now time.Time) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, started_at = ?, reason = ''
 		WHERE id = ? AND status = ?
@@ -65,6 +66,7 @@ func (db *DB) StartQueuedDeployAttempt(ctx context.Context, id string, now time.
 // running, so a queue replay never overwrites an outcome the deploy itself
 // already recorded. Reports whether it moved.
 func (db *DB) FinishRunningDeployAttempt(ctx context.Context, id, status string, finishedAt time.Time, errMsg string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	errMsg = secretmask.Mask(errMsg)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, finished_at = ?, error = NULLIF(?, '')
@@ -80,6 +82,7 @@ func (db *DB) FinishRunningDeployAttempt(ctx context.Context, id, status string,
 // CancelDeployAttempt moves an attempt from status from to canceled,
 // recording who canceled it. Reports whether it moved.
 func (db *DB) CancelDeployAttempt(ctx context.Context, id, from, by string, now time.Time) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, reason = ?, canceled_by = ?, finished_at = ?
 		WHERE id = ? AND status = ?
@@ -90,6 +93,7 @@ func (db *DB) CancelDeployAttempt(ctx context.Context, id, from, by string, now 
 // SupersedeQueuedDeployAttempt marks a still-queued attempt as replaced by a
 // newer one. Reports whether it moved; a started attempt is never touched.
 func (db *DB) SupersedeQueuedDeployAttempt(ctx context.Context, id, by string, now time.Time) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, reason = ?, superseded_by = ?, finished_at = ?
 		WHERE id = ? AND status = ?

@@ -338,13 +338,15 @@ describe('CommandPalette', () => {
     await screen.findByRole('option', { name: /prod apis/ })
     const urls = fetchMock.mock.calls.map((c) => c[0])
     // Mail actions need the mail status and the caller's abilities, and the org switcher entry the org list, all cheap reads.
+    // The starter actions read the app list once the palette is open (never a search or any other list).
     expect(
       urls.every(
         (u) =>
           u.startsWith('/api/v1/search') ||
           u.startsWith('/api/v1/mail/status') ||
           u.startsWith('/api/v1/teams') ||
-          u.startsWith('/api/v1/users'),
+          u.startsWith('/api/v1/users') ||
+          u === '/api/v1/apps',
       ),
     ).toBe(true)
     expect(searchCalls()).toHaveLength(0)

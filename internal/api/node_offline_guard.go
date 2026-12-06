@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -53,7 +54,7 @@ func (rt *Router) refuseOfflineNode(ctx context.Context, w http.ResponseWriter, 
 
 // recordPendingAttempt stores a change accepted for an offline node as pending,
 // never as a succeeded rollout.
-func (rt *Router) recordPendingAttempt(ctx context.Context, svc store.DesiredService, image, source string) {
+func (rt *Router) recordPendingAttempt(ctx context.Context, svc store.DesiredService, image, source string, notes ...string) {
 	id, err := store.NewDeployAttemptID()
 	if err != nil {
 		rt.logger.Error("api: record pending attempt: mint id failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
@@ -63,6 +64,7 @@ func (rt *Router) recordPendingAttempt(ctx context.Context, svc store.DesiredSer
 	if n := rt.offlineNodeFor(ctx, svc); n != nil {
 		reason = "queued while node " + n.Name + " is offline; applies when it reconnects"
 	}
+	reason = strings.TrimSpace(reason + " " + strings.Join(notes, " "))
 	if err := rt.deployAttempts.SaveDeployAttempt(ctx, store.DeployAttempt{
 		ID: id, ServiceName: svc.Name, Image: image, Source: source,
 		Status: store.DeployAttemptStatusPending, StartedAt: time.Now(),

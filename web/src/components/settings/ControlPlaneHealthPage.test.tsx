@@ -38,6 +38,9 @@ vi.mock('@/components/settings/ReconcileGuardCard', () => ({
 vi.mock('@/components/settings/StoragePartsCard', () => ({
   StoragePartsCard: () => null,
 }))
+vi.mock('@/components/settings/TelemetryStorageCard', () => ({
+  TelemetryStorageCard: () => null,
+}))
 vi.mock('@/components/system/StatementTimingCard', () => ({
   StatementTimingCard: () => null,
 }))

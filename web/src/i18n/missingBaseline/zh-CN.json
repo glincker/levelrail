@@ -7,7 +7,20 @@
     "deployDetail:buildStages.driver",
     "deployDetail:buildStages.noStageEvents",
     "deployDetail:buildStages.singleLabel",
-    "deployDetail:runActions.retryWhy"
+    "deployDetail:runActions.retryWhy",
+    "deploys:retry.cancel",
+    "deploys:retry.in",
+    "deploys:retry.line",
+    "deploys:retry.reason",
+    "deploys:whatChanged.imageSize",
+    "deploys:whatChanged.imageSizeValue",
+    "deploys:whatChanged.migrations",
+    "deploys:whatChanged.noPackageChanges",
+    "deploys:whatChanged.nothing",
+    "deploys:whatChanged.packages",
+    "deploys:whatChanged.packagesCut",
+    "deploys:whatChanged.packagesSummary",
+    "deploys:whatChanged.title"
   ],
   "knownIssues": []
 }

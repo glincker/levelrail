@@ -54,30 +54,36 @@ func (j *Journal) Save(a Attempt) error {
 // List returns every readable attempt, oldest first. Unreadable files are
 // skipped: a half-written journal must not block an upgrade.
 func (j *Journal) List() ([]Attempt, error) {
+	out, _, err := j.read()
+	return out, err
+}
+
+// read returns the readable attempts, oldest first, and the names of the journal files it could not use.
+func (j *Journal) read() (out []Attempt, damaged []string, err error) {
 	entries, err := os.ReadDir(j.Dir)
 	if os.IsNotExist(err) {
-		return nil, nil
+		return nil, nil, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("read journal directory: %w", err)
+		return nil, nil, fmt.Errorf("read journal directory: %w", err)
 	}
-	var out []Attempt
 	for _, e := range entries {
 		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
 			continue
 		}
 		raw, err := os.ReadFile(filepath.Join(j.Dir, e.Name())) //nolint:gosec // entry of the journal directory
-		if err != nil {
+		if os.IsNotExist(err) {
 			continue
 		}
 		var a Attempt
-		if json.Unmarshal(raw, &a) != nil || !validID(a.ID) {
+		if err != nil || json.Unmarshal(raw, &a) != nil || !validID(a.ID) {
+			damaged = append(damaged, e.Name())
 			continue
 		}
 		out = append(out, a)
 	}
 	sort.Slice(out, func(i, k int) bool { return out[i].StartedAt.Before(out[k].StartedAt) })
-	return out, nil
+	return out, damaged, nil
 }
 
 // Remove deletes an attempt's file.
@@ -93,13 +99,29 @@ func (j *Journal) Running() ([]Attempt, error) {
 	if err != nil {
 		return nil, err
 	}
+	return running(all), nil
+}
+
+// RunningStrict is Running that fails on any damaged journal, for callers that delete what an attempt needs.
+func (j *Journal) RunningStrict() ([]Attempt, error) {
+	all, damaged, err := j.read()
+	if err != nil {
+		return nil, err
+	}
+	if len(damaged) > 0 {
+		return nil, fmt.Errorf("unreadable journal files in %s: %s", j.Dir, strings.Join(damaged, ", "))
+	}
+	return running(all), nil
+}
+
+func running(all []Attempt) []Attempt {
 	var out []Attempt
 	for _, a := range all {
 		if a.Outcome == OutcomeRunning {
 			out = append(out, a)
 		}
 	}
-	return out, nil
+	return out
 }
 
 func validID(id string) bool {

@@ -3,6 +3,7 @@ import {
   API_FIRST_PAINT_BUDGET,
   createApiGate,
   isCriticalApiCall,
+  routeCriticalCheck,
 } from './apiGate'
 
 const STAMPEDE = [
@@ -56,5 +57,23 @@ describe('apiGate', () => {
     const off = createApiGate({ base, engaged: false })
     await off.fetch('/api/v1/nodes')
     expect(base).toHaveBeenCalledTimes(2)
+  })
+
+  it('lets each gated page through its own calls and leaves others ungated', () => {
+    expect(routeCriticalCheck('/settings')).toBeNull()
+    expect(routeCriticalCheck('/apps/new')).toBeNull()
+    expect(routeCriticalCheck('/apps/web/metrics')).toBeNull()
+    const logs = '/apps/web/logs'
+    expect(isCriticalApiCall('/api/v1/apps/web/deploy-attempts', logs)).toBe(
+      true,
+    )
+    expect(isCriticalApiCall('/api/v1/apps/web', logs)).toBe(true)
+    expect(isCriticalApiCall('/api/v1/apps/other', logs)).toBe(false)
+    expect(isCriticalApiCall('/api/v1/changelog', logs)).toBe(false)
+    expect(isCriticalApiCall('/api/v1/shell', logs)).toBe(true)
+    expect(isCriticalApiCall('/api/v1/nodes?limit=50', '/nodes')).toBe(true)
+    expect(isCriticalApiCall('/api/v1/databases', '/databases')).toBe(true)
+    expect(isCriticalApiCall('/api/v1/apps?limit=50', '/apps')).toBe(true)
+    expect(isCriticalApiCall('/api/v1/inbox?limit=50', '/apps')).toBe(false)
   })
 })

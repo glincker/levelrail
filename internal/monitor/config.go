@@ -40,6 +40,7 @@ const (
 	DefaultTLSWarnDays          = 21
 	DefaultTLSCritDays          = 7
 	DefaultTLSTimeout           = 10 * time.Second
+	DefaultMaxLocations         = 5
 )
 
 // Config holds every limit of the monitor engine, all read from APP_MONITOR* variables.
@@ -77,6 +78,7 @@ type Config struct {
 	HeartbeatMinResponse time.Duration
 	TLSWarnDays          int
 	TLSCritDays          int
+	MaxLocations         int
 }
 
 type envReader struct {
@@ -152,6 +154,7 @@ func ConfigFromEnv(lookup func(string) (string, bool)) (Config, error) {
 		HeartbeatMinResponse: e.dur("APP_MONITOR_HEARTBEAT_MIN_RESPONSE", DefaultHeartbeatMinResponse),
 		TLSWarnDays:          e.num("APP_MONITOR_TLS_WARN_DAYS", DefaultTLSWarnDays, 1),
 		TLSCritDays:          e.num("APP_MONITOR_TLS_CRIT_DAYS", DefaultTLSCritDays, 0),
+		MaxLocations:         e.num("APP_MONITOR_MAX_LOCATIONS", DefaultMaxLocations, 1),
 	}
 	if cfg.TLSCritDays >= cfg.TLSWarnDays {
 		e.errs = append(e.errs, "APP_MONITOR_TLS_CRIT_DAYS must be below APP_MONITOR_TLS_WARN_DAYS")

@@ -25,8 +25,10 @@ const (
 	AppEventScale             = "scale"
 	// AppEventEnvContract marks a deploy that met missing, empty or malformed contract keys.
 	AppEventEnvContract = "env_contract"
-	AppEventSuspend     = "suspend"
-	AppEventResume      = "resume"
+	// AppEventMigrationCheck records a migration safety warning on a deploy held for approval.
+	AppEventMigrationCheck = "migration_check"
+	AppEventSuspend        = "suspend"
+	AppEventResume         = "resume"
 	// AppEventSlept and AppEventWoke mark sleep-when-idle stopping and starting an app.
 	AppEventSlept          = "slept"
 	AppEventWoke           = "woke"
@@ -48,6 +50,10 @@ const (
 	AppEventLegacyVaultPathRefused = "legacy_vault_path_refused"
 	// AppEventVolumeOverlapStateful marks a volume overlap opt-out on an image that looks like a database or broker.
 	AppEventVolumeOverlapStateful = "volume_overlap_stateful"
+	// AppEventImageRebuild marks the one automatic rebuild of a built image removed from the server; Keys holds the image ref.
+	AppEventImageRebuild = "image_rebuild"
+	// AppEventImageLost marks a built image removed from the server that was not rebuilt automatically.
+	AppEventImageLost = "image_lost"
 )
 
 const (

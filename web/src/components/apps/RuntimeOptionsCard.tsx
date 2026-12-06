@@ -168,7 +168,7 @@ function RuntimeOptionsForm({
         : 'stop',
   )
   // Read-only hint; a role that cannot list settings simply sees no default.
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings(['deploy.stop_first_default'])
   const stopFirstDefault = settings.data?.settings.find(
     (s) => s.key === 'deploy.stop_first_default',
   )?.value

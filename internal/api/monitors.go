@@ -75,6 +75,8 @@ type monitorRequest struct {
 	CritDays     int `json:"crit_days"`
 	// NodeID runs the probe from that node instead of the control plane.
 	NodeID string `json:"node_id"`
+	// Locations lists vantage points: "cp" and node ids. Naming a node needs the root ability on it.
+	Locations []string `json:"locations"`
 }
 
 // monitorLinkRequest is the PATCH body: status page link settings and the enabled flag.
@@ -109,6 +111,7 @@ type monitorResource struct {
 	WarnDays            int                   `json:"warn_days,omitempty"`
 	CritDays            int                   `json:"crit_days,omitempty"`
 	NodeID              string                `json:"node_id,omitempty"`
+	Locations           []string              `json:"locations,omitempty"`
 	// PingPath is the public heartbeat path including its secret; only create and rotate return it, once.
 	PingPath  string    `json:"ping_path,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
@@ -124,7 +127,7 @@ func toMonitorResource(m monitor.Monitor) monitorResource {
 		HeaderNames: m.Spec.HeaderNames, Expect: m.Spec.Expect, Contains: m.Spec.Contains,
 		FollowRedirects: m.Spec.FollowRedirects, Host: m.Spec.Host, Port: m.Spec.Port, StatusLink: m.Spec.StatusLink,
 		LinkConfirmFailures: m.Spec.LinkConfirmFailures, LinkRecoverySeconds: m.Spec.LinkRecoverySeconds, GraceSeconds: m.Spec.GraceSeconds,
-		WarnDays: m.Spec.WarnDays, CritDays: m.Spec.CritDays, NodeID: m.Spec.NodeID, PingPath: pingPath(m), CreatedAt: m.CreatedAt}
+		WarnDays: m.Spec.WarnDays, CritDays: m.Spec.CritDays, NodeID: m.Spec.NodeID, Locations: m.Spec.Locations, PingPath: pingPath(m), CreatedAt: m.CreatedAt}
 }
 
 func pingPath(m monitor.Monitor) string {
@@ -142,6 +145,15 @@ type monitorResultResource struct {
 	Reason    string `json:"reason,omitempty"`
 }
 
+type monitorLocationResource struct {
+	At        int64  `json:"at"`
+	Location  string `json:"location"`
+	Status    string `json:"status"`
+	LatencyMS int    `json:"latency_ms"`
+	Code      int    `json:"code,omitempty"`
+	Reason    string `json:"reason,omitempty"`
+}
+
 type monitorRollupResource struct {
 	Bucket       int64 `json:"bucket"`
 	Total        int   `json:"total"`
@@ -154,6 +166,8 @@ type monitorResultsResponse struct {
 	MonitorID string                  `json:"monitor_id"`
 	Raw       []monitorResultResource `json:"raw"`
 	Rollup    []monitorRollupResource `json:"rollup"`
+	// Locations holds per vantage point outcomes of monitors that run from nodes, newest first.
+	Locations []monitorLocationResource `json:"locations,omitempty"`
 }
 
 func (rt *Router) monitorError(w http.ResponseWriter, op string, err error) {
@@ -205,15 +219,9 @@ func (rt *Router) handleCreateMonitor(w http.ResponseWriter, r *http.Request) {
 		Spec: monitor.Spec{URL: req.URL, Method: req.Method, Expect: req.Expect, Contains: req.Contains,
 			FollowRedirects: req.FollowRedirects, Host: req.Host, Port: req.Port,
 			StatusLink: req.StatusLink, LinkConfirmFailures: req.LinkConfirmFailures, LinkRecoverySeconds: req.LinkRecoverySeconds,
-			GraceSeconds: req.GraceSeconds, WarnDays: req.WarnDays, CritDays: req.CritDays, NodeID: req.NodeID}}
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "node not found"), nodeRef(req.NodeID)) {
+			GraceSeconds: req.GraceSeconds, WarnDays: req.WarnDays, CritDays: req.CritDays, NodeID: req.NodeID, Locations: req.Locations}}
+	if !rt.authorizeVantagePoints(w, r, req.NodeID, req.Locations) {
 		return
-	}
-	if req.NodeID != "" && rt.nodes != nil {
-		if _, err := rt.nodes.GetNode(r.Context(), req.NodeID); errors.Is(err, store.ErrNodeNotFound) {
-			writeError(w, http.StatusBadRequest, "node not found")
-			return
-		}
 	}
 	created, err := svc.Create(r.Context(), monitor.CreateInput{Monitor: m, Headers: req.Headers})
 	if err != nil {
@@ -221,6 +229,36 @@ func (rt *Router) handleCreateMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, toMonitorResource(created))
+}
+
+// authorizeVantagePoints requires the node operations ability on every node asked to run probes.
+func (rt *Router) authorizeVantagePoints(w http.ResponseWriter, r *http.Request, nodeID string, locations []string) bool {
+	var ids []string
+	for _, id := range append([]string{nodeID}, locations...) {
+		if id != "" && id != monitor.Location {
+			ids = append(ids, id)
+		}
+	}
+	refs := make([]resourceRef, 0, len(ids))
+	for _, id := range ids {
+		refs = append(refs, nodeRef(id))
+	}
+	if !rt.authorizeRefs(w, r, AbilityRoot, notFoundAs(http.StatusBadRequest, "node not found"), refs...) {
+		return false
+	}
+	for _, id := range ids {
+		if rt.nodes == nil {
+			break
+		}
+		if _, err := rt.nodes.GetNode(r.Context(), id); errors.Is(err, store.ErrNodeNotFound) {
+			writeError(w, http.StatusBadRequest, "node not found")
+			return false
+		} else if err != nil {
+			rt.internalError(w, "api: monitor location lookup failed", err)
+			return false
+		}
+	}
+	return true
 }
 
 func (rt *Router) handleUpdateMonitorLink(w http.ResponseWriter, r *http.Request) {
@@ -305,6 +343,9 @@ func (rt *Router) handleMonitorResults(w http.ResponseWriter, r *http.Request) {
 			avg = int(x.LatSum / int64(okN))
 		}
 		out.Rollup = append(out.Rollup, monitorRollupResource{Bucket: x.Bucket, Total: x.Total, Failed: x.Failed, AvgLatencyMS: avg, MaxLatencyMS: x.LatMax})
+	}
+	for _, x := range h.Locations {
+		out.Locations = append(out.Locations, monitorLocationResource{At: x.At, Location: x.Location, Status: x.Status, LatencyMS: x.LatencyMS, Code: x.Code, Reason: x.Reason})
 	}
 	writeJSON(w, http.StatusOK, out)
 }

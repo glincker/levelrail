@@ -1,7 +1,7 @@
 // Resolves who is signed in before anything authenticated renders. The stored
 // username is only a hint: the server (or its injected meta tag) decides.
 
-import { isUnauthorized } from './apiError'
+import { ApiError, isUnauthorized } from './apiError'
 import {
   clearStoredUsername,
   getStoredUsername,
@@ -130,6 +130,21 @@ export async function endSessionIfGone(
 ): Promise<void> {
   if (!isUnauthorized(error) || getStoredUsername() === null) return
   if ((await probeSession()).state === 'anonymous') end()
+}
+
+let onSessionGone: () => void = () => {}
+
+/** The app registers how a revoked session ends, so code outside the query cache can trigger it. */
+export function registerSessionEnd(end: () => void): void {
+  onSessionGone = end
+}
+
+/** A closed change stream may mean the session was revoked, so the session is checked and ended if gone. */
+export function checkSessionGone(): Promise<void> {
+  return endSessionIfGone(
+    new ApiError(401, 'change stream closed'),
+    onSessionGone,
+  )
 }
 
 // ref: e045eb0e2496

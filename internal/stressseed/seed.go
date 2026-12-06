@@ -45,6 +45,17 @@ type column struct {
 	required  bool
 }
 
+func nodeID(i int) string { return fmt.Sprintf("node-%04d", i) }
+
+// NodeIDs lists the ids Seed gives the first n nodes, for Config.NodeIDs.
+func NodeIDs(n int) []string {
+	out := make([]string, n)
+	for i := range out {
+		out[i] = nodeID(i)
+	}
+	return out
+}
+
 // Seed inserts the graph in one transaction. It refuses a store that already holds the seeded app names.
 func Seed(ctx context.Context, db *store.DB, cfg Config) (Manifest, error) {
 	if cfg.Anchor.IsZero() {
@@ -100,7 +111,7 @@ func Seed(ctx context.Context, db *store.DB, cfg Config) (Manifest, error) {
 
 	var m Manifest
 	for i := 0; i < cfg.Nodes; i++ {
-		id := fmt.Sprintf("node-%04d", i)
+		id := nodeID(i)
 		status := []string{"online", "online", "online", "offline"}[rng.Intn(4)]
 		if err := ins("nodes", map[string]any{
 			"id": id, "name": fmt.Sprintf("perf-node-%03d", i),

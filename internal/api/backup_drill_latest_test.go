@@ -19,6 +19,9 @@ import (
 type fakeCPDrill struct{ ok bool }
 
 func (f fakeCPDrill) Create(context.Context) (cpbackup.Info, error) { return cpbackup.Info{}, nil }
+func (f fakeCPDrill) CreateAutomatic(context.Context) (cpbackup.Info, error) {
+	return cpbackup.Info{}, nil
+}
 func (f fakeCPDrill) List() ([]cpbackup.Info, error) {
 	return []cpbackup.Info{{Name: "old", CreatedAt: time.Unix(1, 0)}, {Name: "new", CreatedAt: time.Unix(9, 0)}}, nil
 }

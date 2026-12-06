@@ -93,6 +93,31 @@ levelrail-cli supply-chain gate set closed --yes
 
 `--expires` takes a date (`2026-12-31`), a timestamp or a duration (`30d`, `720h`) and is required. A past date is refused before anything is sent, and an expiry beyond the server cap is refused by the server with its own message. `supply-chain gate set open|closed` writes `supply_chain.gate_on_scan_failure` as a live runtime setting, and `closed` blocks `block_on_critical` and `block_on_high` apps when a scan fails.
 
+## Who ships this package
+
+Search every running app for a package or an advisory: **Security**, **Image scanning**, **Who ships this package** in the dashboard, or:
+
+```bash
+levelrail-cli supply-chain search openssl
+levelrail-cli supply-chain search log4j-core --version 2.14.1
+levelrail-cli supply-chain search CVE-2026-1234
+```
+
+A package name matches exactly, ignoring case. A term shaped like an advisory id (`CVE-`, `GHSA-`, `GO-`, `RUSTSEC-` and similar) is searched as an advisory, and `--kind` overrides the guess. Advisories match only the id the scanner reported, so a CVE and its GHSA alias are separate searches. Each match shows the installed version and, when a scan reported one, the fix version.
+
+Only the serving release (the newest successful deploy) of an app that is not suspended is searched, and only apps you can read. A rollback is answered from the record of the same image: its digest, rollback pin or commit. Every answer says how many running apps were fully searched and lists the rest with a reason:
+
+| Reason | Meaning |
+| --- | --- |
+| `no_sbom` | The serving release has no SBOM, or its document was removed before it was indexed. |
+| `pending_index` | Not indexed yet. Search again. |
+| `not_scanned` | Advisory search only: the release was never scanned. |
+| `partial_scan` | Advisory search only: a scan older than this feature kept only part of its findings. Rescan it. |
+| `truncated_index` | The release has more packages (or findings, for an advisory search) than the index cap. |
+| `unindexable_sbom` | The stored SBOM could not be indexed. Rebuild the app. |
+
+An empty result is only conclusive when every running app was fully searched. New builds and scans are indexed as they happen. Older releases are indexed from their stored SBOM during searches, by one search at a time. The bounds are runtime settings: `supply_chain.search_max_results` (200), `supply_chain.search_backfill_per_query` (25), `supply_chain.search_index_max_entries` (20000) and `supply_chain.search_index_keep_per_app` (3).
+
 ## What is not covered
 
 - Dockerfile builds get an SBOM from BuildKit. Prebuilt registry image deploys get one only when the setting `supply_chain.image_sbom_enabled` is on (off by default): a scanner container pulls the digest pinned image anonymously and prints a CycloneDX document, capped by `supply_chain.image_sbom_max_mb` and `supply_chain.image_sbom_timeout_seconds`, skipped while the host is under pressure. Images behind a registry credential are skipped. A failed generation fails open unless the scan gate is set to closed.
@@ -108,6 +133,7 @@ SBOM documents live in `DataDir/supplychain/<app>/<deploy>.sbom.json`, never in 
 
 | Route | Purpose |
 | --- | --- |
+| `GET /api/v1/supply-chain/search` | Running apps that contain a package or advisory (`q`, `kind`, `version`, `limit`). |
 | `GET /api/v1/apps/{name}/supply-chain` | Scan settings and server state. |
 | `PUT /api/v1/apps/{name}/supply-chain` | Change `scan_enabled` and `scan_gate`. |
 | `POST /api/v1/apps/{name}/supply-chain/override` | Arm the one-shot override with a `reason`. |

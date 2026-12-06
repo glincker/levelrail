@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"time"
 
@@ -29,12 +28,8 @@ func applyLiveSettings(ctx context.Context, rs *runtimesettings.Service) {
 
 // runLiveSettings applies once at boot, then on a short tick so changes need no restart.
 func runLiveSettings(ctx context.Context, rs *runtimesettings.Service, logger *slog.Logger) {
-	applyLiveSettings(ctx, rs)
-	err := footprint.Every(ctx, "live settings apply", liveSettingsEvery, logger, func(c context.Context) error {
+	footprint.ScheduleNow(ctx, "live settings apply", liveSettingsEvery, logger, func(c context.Context) error {
 		applyLiveSettings(c, rs)
 		return nil
 	})
-	if err != nil && !errors.Is(err, context.Canceled) && logger != nil {
-		logger.Error("live settings apply stopped", slog.String("error", err.Error()))
-	}
 }

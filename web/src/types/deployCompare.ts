@@ -117,6 +117,40 @@ export interface DeployCompare {
   commits_note?: string
   unsnapshotted_fields: string[]
   note: string
+  /** Absent on a control plane that predates the what-changed sections. */
+  packages?: DeployComparePackages
+  image_size?: DeployCompareImageSize
+  migrations?: string[]
+}
+
+export interface DeployComparePackage {
+  name: string
+  version?: string
+  type?: string
+}
+
+export interface DeployComparePackageChange {
+  name: string
+  type?: string
+  from: string
+  to: string
+}
+
+/** state is "ok" when the lists are a real diff, else note says why there is none. */
+export interface DeployComparePackages {
+  state: 'ok' | 'not_scanned' | 'unavailable'
+  note?: string
+  added: DeployComparePackage[]
+  removed: DeployComparePackage[]
+  changed: DeployComparePackageChange[]
+  truncated: boolean
+}
+
+export interface DeployCompareImageSize {
+  from_bytes: number
+  to_bytes: number
+  delta_bytes: number
+  note?: string
 }
 
 export interface DeployCompareCommit {

@@ -51,6 +51,7 @@ func (db *DB) GetBuildQueueState(ctx context.Context) (BuildQueueState, error) {
 
 // SetBuildQueueState saves st and appends the change to the event trail in one transaction.
 func (db *DB) SetBuildQueueState(ctx context.Context, st BuildQueueState) error {
+	defer db.noteChange(ChangeBuilds)
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: set build queue state: begin: %w", err)

@@ -1,6 +1,6 @@
 import { RecentlyDeletedCard } from '../../components/apps/RecentlyDeletedCard'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { topicPollMs } from '../../lib/pollTier'
+import { pollMs } from '../../lib/pollTier'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 import {
   keepPreviousData,
@@ -78,11 +78,19 @@ export const Route = createFileRoute('/apps/')({
     parseAppsSearch(search),
   loaderDeps: ({ search }) => ({ status: search.status ?? null }),
   // Only the rows block the first paint; counts and static sites fill in after.
-  loader: ({ context: { queryClient }, deps }) => {
+  loader: ({ context: { queryClient }, deps, location }) => {
     void queryClient.prefetchQuery(appsSummaryQueryOptions())
     void queryClient.prefetchQuery(staticSitesQueryOptions())
+    // Filters stay out of loaderDeps (typing must not suspend), but a cold load asks for them.
+    const search = parseAppsSearch(location.search)
+    const filters = appFiltersFromSearch(search)
     return queryClient.ensureInfiniteQueryData(
-      appPagesQueryOptions({ status: deps.status }),
+      appPagesQueryOptions({
+        status: deps.status,
+        q: filters.query,
+        environments: filters.environments,
+        tags: filters.tags,
+      }),
     )
   },
   component: AppListPage,
@@ -116,12 +124,12 @@ function AppListPage() {
   )
   const pages = useInfiniteQuery({
     ...appPagesQueryOptions(pageParams),
-    refetchInterval: () => topicPollMs('active'),
+    refetchInterval: pollMs('active'),
     placeholderData: keepPreviousData,
   })
   const { data: summary, isPending: summaryPending } = useQuery({
     ...appsSummaryQueryOptions(),
-    refetchInterval: () => topicPollMs('active'),
+    refetchInterval: pollMs('active'),
   })
   const apps = useMemo(
     () => pages.data?.pages.flatMap((p) => p.items) ?? [],
