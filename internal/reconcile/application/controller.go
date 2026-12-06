@@ -262,6 +262,7 @@ type Controller struct {
 	vaultSettings          VaultSettingsStore      // nil is valid: a service with no VaultEnv never needs one, see WithVaultSettings
 	legacyVaultPrefixes    func(context.Context) []string
 	secretSources          func() SecretSources                                      // late bound: the connection service is built after the controllers' options
+	lostImages             func() LostImageHandler                                   // late bound like secretSources; nil keeps the plain pull path
 	vaultResolver          VaultResolver                                             // nil is valid: a service with no VaultEnv never needs one, see WithVaultResolver
 	hookRuns               HookRunRecorder                                           // nil is valid: a hook run's outcome just isn't persisted, see WithHookRunRecorder
 	traceStore             TraceStore                                                // nil is valid: no deploy trace is written, see WithTraceStore
@@ -1262,7 +1263,11 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 				return replicaOutcome{reason: "StartFailed"}, fmt.Errorf("restart %q: start failed (%w) and the broken container could not be removed for recreation: %w", target, startErr, err)
 			}
 			if err := c.createAndStart(ctx, target, desired, released); err != nil {
-				return replicaOutcome{reason: "CreateFailed"}, fmt.Errorf("restart %q: start failed (%w), recreated instead: %w", target, startErr, err)
+				reason := "CreateFailed"
+				if isBuiltImageMissing(err) {
+					reason = ReasonBuiltImageMissing
+				}
+				return replicaOutcome{reason: reason}, fmt.Errorf("restart %q: start failed (%w), recreated instead: %w", target, startErr, err)
 			}
 			created = true
 		}
@@ -1540,6 +1545,9 @@ func (c *Controller) ensureAppNetwork(ctx context.Context, desired *store.Desire
 }
 
 func (c *Controller) createAndStart(ctx context.Context, name string, desired *store.DesiredService, released []docker.ContainerState) error {
+	if err := c.builtImageGone(ctx, desired); err != nil {
+		return err
+	}
 	tr := c.tracer(ctx, desired)
 	c.traceDependenciesMet(ctx, tr, desired)
 	cfgSpan := tr.Begin(ctx, deploytrace.StepConfigValidate, "resolving env and container config")

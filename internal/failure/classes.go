@@ -34,6 +34,7 @@ const (
 	CodeBuildEngineNoBuild  = "build_engine_unsupported"
 	CodeGitHostUnreachable  = "git_host_unreachable"
 	CodeSourceNotCached     = "source_not_cached"
+	CodeBuiltImageMissing   = "built_image_missing"
 	CodeUnknown             = "unknown"
 
 	docsPagePath = "/deploy-failures"
@@ -64,6 +65,13 @@ var classes = []class{
 		cause:    "The app's env contract is not met, so the deploy stopped before any container changed and the previous release keeps serving.",
 		fix:      "Open the env editor and set or correct the listed keys, then redeploy. The CLI can list them with apps env contract check.",
 		patterns: []string{"env contract not met"},
+	},
+	// Before the registry classes: a removed local build is not a pull or credential problem.
+	{
+		code: CodeBuiltImageMissing, retryable: true,
+		cause:    "The image this control plane built for the app is no longer on the server: something outside the control plane (for example an image prune) removed it before the container was created. No registry or credential is involved.",
+		fix:      "Redeploy the app to build the same commit again. With the setting deploys.rebuild_lost_images on, the control plane rebuilds it once by itself.",
+		patterns: []string{"is no longer on this server, something removed it"},
 	},
 	{
 		code: CodeFreezeWindow, held: true, retryable: true,

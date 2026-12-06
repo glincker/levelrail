@@ -157,6 +157,9 @@ The supply chain scan gate blocked the release. Fix the vulnerable packages or r
 ### rollback_target_gone
 The rollback image was garbage collected. Redeploy from source and raise the retained rollback image count.
 
+### built_image_missing
+The image this control plane built for the app was removed from the server (for example by an image prune) before its container started. No registry or credential is involved, so the control plane does not try to pull it. The condition reason is `BuiltImageMissing`. With `deploys.rebuild_lost_images` on (the default), a git source deploy (push webhook, poll or schedule) is rebuilt from the same commit once, through the deploy queue, freeze windows and approvals; the new deploy points back at the lost one and the app timeline records why. Otherwise redeploy the app.
+
 ### unknown
 No known class matched. The excerpt and the full deploy log (`apps deploys logs <name> <deploy-id>`) are the source of truth.
 
@@ -217,6 +220,14 @@ Values you type for a proposal are applied and never stored in the session. Log 
 **How to confirm:** The failure code will be `rollback_target_gone`.
 
 **Fix:** Redeploy from source (git push or `apps builds trigger`). To keep more rollback images in the future, increase `APP_DEPLOY_ROLLBACK_PINS` on the control plane.
+
+### A built image disappeared right after the build
+
+**Likely cause:** Something outside the control plane, such as a scheduled `docker image prune`, removed the freshly built image before its container was created.
+
+**How to confirm:** The failure code is `built_image_missing` and the app timeline shows an `image_rebuild` or `image_lost` event.
+
+**Fix:** Stop the outside cleanup from removing images in use, or exclude the app's images from it. The control plane rebuilds the same commit once by itself when `deploys.rebuild_lost_images` is on (`levelrail-cli settings runtime set deploys.rebuild_lost_images true`); after that, redeploy by hand.
 
 ### Still stuck
 

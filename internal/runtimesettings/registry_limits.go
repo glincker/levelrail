@@ -165,3 +165,14 @@ func init() {
 		Description: "Seconds new worker processes must run without a restart before the previous release's workers are removed. Between 1 and 3600; a change applies to the next reconcile pass.",
 	}, 1, 3600)
 }
+
+// KeyDeploysRebuildLostImages lets the control plane rebuild once a built image something removed from the server.
+const KeyDeploysRebuildLostImages = "deploys.rebuild_lost_images"
+
+func init() {
+	Register(Definition{
+		Key: KeyDeploysRebuildLostImages, Category: CategoryDeploys, Kind: KindBool, Default: "true", Env: "APP_REBUILD_LOST_IMAGES", Apply: ApplyLive,
+		Title:       "Rebuild removed built images",
+		Description: "When on, an app whose built image was removed from its server before its container started is rebuilt from the same commit once, through the normal deploy queue, freeze windows and approvals. Off only reports it. The next reconcile pass uses a changed value.",
+	})
+}

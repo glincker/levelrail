@@ -142,6 +142,17 @@ func (rt *Router) queueIfBusy(ctx context.Context, name string, gs store.GitSour
 // enqueueDeploy saves a queued attempt for hr and supersedes older queued
 // deploys of the same branch when the app opted in. The caller holds buildStartMu.
 func (rt *Router) enqueueDeploy(ctx context.Context, svc store.DesiredService, source, image string, hr deploy.HeldRequest) (string, error) {
+	id, err := rt.saveQueuedDeploy(ctx, svc, source, image, hr)
+	if err != nil {
+		return "", err
+	}
+	rt.supersedeQueued(ctx, svc.Name, id, hr.Branch)
+	rt.supersedeWaiting(ctx, svc.Name, id, hr.Branch)
+	return id, nil
+}
+
+// saveQueuedDeploy saves the queued attempt row only, for a caller that must never supersede another deploy.
+func (rt *Router) saveQueuedDeploy(ctx context.Context, svc store.DesiredService, source, image string, hr deploy.HeldRequest) (string, error) {
 	payload, err := json.Marshal(hr)
 	if err != nil {
 		return "", fmt.Errorf("marshal queued request: %w", err)
@@ -161,8 +172,6 @@ func (rt *Router) enqueueDeploy(ctx context.Context, svc store.DesiredService, s
 	}); err != nil {
 		return "", fmt.Errorf("save queued deploy attempt: %w", err)
 	}
-	rt.supersedeQueued(ctx, svc.Name, id, hr.Branch)
-	rt.supersedeWaiting(ctx, svc.Name, id, hr.Branch)
 	return id, nil
 }
 

@@ -13,6 +13,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "build_out_of_memory", Source: "deploy", Why: "The build ran out of memory and was killed.", Fix: "Give the build node more memory, reduce parallelism in the build (for example lower the bundler worker count), or build a smaller target."},
 	{Code: "build_step_failed", Source: "deploy", Why: "A command in the build exited with an error.", Fix: "See the failing build step above in the log excerpt, fix that command or what it depends on, then redeploy."},
 	{Code: "build_timeout", Source: "deploy", Why: "The build ran past its time limit.", Fix: "Enable the remote build cache, split slow stages, or raise the build timeout, then retry."},
+	{Code: "built_image_missing", Source: "deploy", Why: "The image this control plane built for the app is no longer on the server: something outside the control plane (for example an image prune) removed it before the container was created. No registry or credential is involved.", Fix: "Redeploy the app to build the same commit again. With the setting deploys.rebuild_lost_images on, the control plane rebuilds it once by itself."},
 	{Code: "bulk_confirm_required", Source: "api", Why: "", Fix: ""},
 	{Code: "bulk_too_many_apps", Source: "api", Why: "", Fix: ""},
 	{Code: "commit_signature_invalid", Source: "api", Why: "", Fix: ""},

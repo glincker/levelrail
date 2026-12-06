@@ -760,6 +760,7 @@ type Router struct {
 	gitConn                      gitConnectionStore                                         // nil is valid: provider connection health is then not recorded
 	gitRel                       gitReliabilityStore                                        // nil is valid: webhook registration and poll bookkeeping are then not recorded
 	gitEnqueueMu                 sync.Mutex                                                 // serializes the dedupe check and enqueue of a git head, so a webhook and the poller never both queue one commit
+	lostImageNoted               sync.Map                                                   // app and image refs already given a not-rebuilt event this process
 	gitOAuthLocks                gitOAuthLocks                                              // per-provider mutexes serializing OAuth token refresh
 	repoCache                    *repolist.Cache                                            // always set: per-connection repository list cache behind every git repo picker
 	backupProtection             BackupProtection                                           // nil is valid: backup health, drill, policy and restore-to routes return 501

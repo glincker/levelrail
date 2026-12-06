@@ -310,6 +310,7 @@ func (s *bootState) wireRouter() {
 		MaxHeaderBytes: runtimesettings.ClampLimit(runtimesettings.KeyAPIMaxHeaderBytes, apiRouter.RuntimeSettings().Int(ctx, runtimesettings.KeyAPIMaxHeaderBytes)),
 	}
 	s.apiRouter = apiRouter
+	liveRouter.Store(apiRouter)
 	useSharedGitSettings(apiRouter.RuntimeSettings())
 	s.gateSecret = gateSecret
 	s.cpDR = cpDR

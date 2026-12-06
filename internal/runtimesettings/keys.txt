@@ -482,6 +482,7 @@ deploy.watch_window
 deployments.summary_cache_seconds
 deploys.coalesce_window
 deploys.promote_min_healthy
+deploys.rebuild_lost_images
 deploys.registry_push_debounce
 deploys.registry_push_max_body_bytes
 deploys.registry_push_timeout

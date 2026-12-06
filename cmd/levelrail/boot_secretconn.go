@@ -51,6 +51,17 @@ func wireSecretConnections(rt *api.Router, db *store.DB, mgr *secrets.Manager, l
 // per-pass controller options are first declared; they read it at resolve time.
 var liveSecretConns atomic.Pointer[secretconn.Service]
 
+// liveRouter is set once the API router exists, after the controller options are declared.
+var liveRouter atomic.Pointer[api.Router]
+
+// currentLostImageHandler returns the router, or nil (not a typed nil) before it exists.
+func currentLostImageHandler() application.LostImageHandler {
+	if rt := liveRouter.Load(); rt != nil {
+		return rt
+	}
+	return nil
+}
+
 // currentSecretSources returns the resolver, or nil (not a typed nil) when unwired.
 func currentSecretSources() application.SecretSources {
 	if s := liveSecretConns.Load(); s != nil && s.Sources != nil {

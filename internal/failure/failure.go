@@ -118,6 +118,7 @@ var RolloutFailureReasons = map[string]bool{
 	"InspectFailed":                             true,
 	"EnsureNetworkFailed":                       true,
 	"VanishedAfterStart":                        true,
+	"BuiltImageMissing":                         true,
 	"PreDeployHookFailed":                       true,
 	deploysafety.ReasonOOMKilledDuringReadiness: true,
 	deploysafety.ReasonExitedDuringReadiness:    true,

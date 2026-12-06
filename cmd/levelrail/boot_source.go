@@ -372,6 +372,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithDatabaseScope(deps.db),
 		application.WithVaultSettings(deps.db),
 		application.WithSecretSources(currentSecretSources),
+		application.WithLostImageHandler(currentLostImageHandler),
 		application.WithLegacyVaultPrefixes(func(ctx context.Context) []string {
 			if s := deps.settingsService(); s != nil {
 				return s.List(ctx, runtimesettings.KeyVaultLegacyAllowedPrefixes)
