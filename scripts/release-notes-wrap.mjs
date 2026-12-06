@@ -147,7 +147,7 @@ export function wrap({ version, prev, body, contributors }, cfg = config()) {
     `<a href="${docs(cfg.docsPages.verify)}">Verify this release</a>`,
     cfg.docsPages.faq ? `<a href="${docs(cfg.docsPages.faq)}">FAQ</a>` : '',
     `<a href="${compare}">Full diff</a>`,
-    `[Discussions](${web}/discussions)`,
+    `<a href="${web}/discussions">Discussions</a>`,
   ].filter(Boolean).join(' &middot; ')
 
   const primary = cfg.primaryTag || tag
@@ -155,7 +155,7 @@ export function wrap({ version, prev, body, contributors }, cfg = config()) {
   const pulls = []
   for (const img of cfg.images) {
     pulls.push(`docker pull ${cfg.registry}/${img}:${primary}`)
-    if (cfg.mirrored) pulls.push(`docker pull docker.io/${cfg.hubNamespace}/${img}:${primary}`)
+    if (cfg.mirrored) pulls.push(`docker pull docker.io/${cfg.hubNamespace}/${img}:${primary.replace(/^v/, '')}`)
   }
   const getIt = [
     '## Get it',

@@ -31,10 +31,10 @@ Both registries carry the same multi-arch image (`linux/amd64`, `linux/arm64`) w
 | Tag | Meaning |
 | --- | --- |
 | `latest` | newest stable release |
-| `X.Y.Z`, `vX.Y.Z` | an exact stable release, never moves |
-| `X.Y`, `vX.Y` | newest patch of a minor line |
-| `X`, `vX` | newest release of a major line |
-| `vX.Y.Z-rc.1` | an exact prerelease |
+| `X.Y.Z` | an exact stable release, never moves |
+| `X.Y` | newest patch of a minor line |
+| `X` | newest release of a major line |
+| `X.Y.Z-rc.1` | an exact prerelease |
 | `beta` | newest prerelease |
 | `edge` | unreleased build from the main branch, for testing only |
 

@@ -263,6 +263,9 @@ func perfQueryCeiling(path string, apps int) int64 {
 		return int64(2*apps*len(perfRequestMetrics()) + 50)
 	case "/api/v1/nodes/resource-usage", "/api/v1/apps/resource-usage":
 		return 10
+	case "/api/v1/system/doctor":
+		// One platform CPU window for the Docker daemon log check.
+		return 1
 	}
 	return 0
 }

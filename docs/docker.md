@@ -11,7 +11,7 @@ Levelrail publishes two images to GitHub Container Registry and Docker Hub, buil
 - `ghcr.io/glincker/levelrail` or `docker.io/levelrail/levelrail`: the control plane
 - `ghcr.io/glincker/levelrail-agent` or `docker.io/levelrail/levelrail-agent`: the node agent
 
-Tags: `latest`, `X.Y.Z`, `X.Y`, `X` (and `v` prefixed forms) for stable releases, `beta` for prereleases. See [Installing](/installing#option-2-docker) for the full table.
+Tags: `latest`, `X.Y.Z`, `X.Y` and `X` for stable releases, `beta` for prereleases. GitHub Container Registry also has the exact `vX.Y.Z`. See [Installing](/installing#option-2-docker) for the full table.
 
 See [Installing: image tags](/installing#option-2-docker) for the `:latest`/`:beta`/`:edge` channels and how to verify a signature.
 
