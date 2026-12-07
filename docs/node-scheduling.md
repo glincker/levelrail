@@ -116,5 +116,5 @@ The output lists the eligible nodes, every rejected node with its reason (taint,
 
 ## Not built yet
 
-- One instance per matching node (`workload: per-node` in `app.yaml`) is accepted by validation but not scheduled yet.
+- One instance per matching node is supported with `workload: per-node` in `app.yaml`, see [Workload](/app-spec-reference#workload).
 - `NoExecute` does not evict running workloads by itself. A drain does.

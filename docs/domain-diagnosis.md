@@ -6,7 +6,7 @@ description: Find out why a domain is not working, see the exact DNS record to c
 
 When a domain does not load, open it on the **Domains** page and choose **Diagnose**. The control plane runs a fixed list of checks (no AI is involved), shows each result as it arrives, and gives every problem a fix. The same diagnosis is available as `levelrail-cli domains diagnose` and as an API call.
 
-It builds on the [domain doctor](/domains-and-ingress#domain-doctor): same checks, plus Cloudflare proxy detection, wildcard awareness, plain language certificate errors, propagation timing, and fixes that the platform can apply for you.
+It builds on the [domain doctor](/domain-routing#domain-doctor): same checks, plus Cloudflare proxy detection, wildcard awareness, plain language certificate errors, propagation timing, and fixes that the platform can apply for you.
 
 ## What it checks
 

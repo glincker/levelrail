@@ -4,6 +4,15 @@ description: Define CI/CD pipelines as YAML with triggers, jobs, matrix builds, 
 "og:url": "https://docs.levelrail.com/pipelines"
 ---
 
+Run tests, build, wait for approval and deploy from a YAML file in your repository. Save a file as `.pipelines/release.yaml` (see [A first pipeline](#a-first-pipeline)), then:
+
+```bash
+levelrail-cli pipelines validate .pipelines/release.yaml
+levelrail-cli pipelines save my-app .pipelines/release.yaml
+```
+
+In the dashboard, open **Pipelines** in the app's sidebar.
+
 A pipeline is a YAML file that describes what should happen when code changes: run tests in a container, build an image, wait for a person to approve, then deploy. Pipelines sit on top of the build and deploy features that already exist. They call those primitives; they never touch the reconciler, and no AI is involved in running one.
 
 Each pipeline belongs to one app. Open **Pipelines** in an app's sidebar, use the CLI (`levelrail-cli pipelines ...`), or the API under `/api/v1/apps/{name}/pipelines`.

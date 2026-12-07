@@ -153,4 +153,4 @@ The alert rule kind `email_delivery_failing` fires while recent sends mostly fai
 
 ## Other notification channels
 
-Email is one channel among several. Slack, Discord, Telegram, PagerDuty and the rest are configured per channel at **Settings > Notification channels**. See [Observability](/observability#notification-channels).
+Email is one channel among several. Slack, Discord, Telegram, PagerDuty and the rest are configured per channel at **Settings > Notification channels**. See [Observability](/alert-rules-and-channels#notification-channels).

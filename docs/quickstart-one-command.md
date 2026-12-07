@@ -9,7 +9,7 @@ description: Deploy a project with `levelrail-cli up`, which infers the name, po
 Outcome: your project runs on your Levelrail server, with its database connected, and `up` prints the app's URL.
 
 <Note>
-Before you start: a running Levelrail server ([Getting started](/getting-started)), `levelrail-cli` on your machine ([Installing just the CLI](/installing#installing-just-the-cli)), and your code pushed to a git remote.
+Before you start: a running Levelrail server ([Getting started](/getting-started)), `levelrail-cli` on your machine ([Installing just the CLI](/install-the-cli#installing-just-the-cli)), and your code pushed to a git remote.
 </Note>
 
 If your project is in a git repository with a remote, three commands take it from your laptop to a running app on your server:

@@ -83,7 +83,7 @@ levelrail-cli apps domains add vaultwarden-vaultwarden vault.example.com
 
 Create an `A` record for `vault.example.com` pointing at your server, then check it with `levelrail-cli domains check vaultwarden-vaultwarden vault.example.com`.
 
-Every routed domain gets a TLS certificate. By default it is self-signed, which Bitwarden clients reject. For clients to connect you need a certificate they trust: either enable Let's Encrypt under **Settings, Domains**, or upload your own. See [Domains and ingress](/domains-and-ingress#tls-whats-actually-shipped-today) and the [ACME verification runbook](/acme-verification-runbook) if issuance fails.
+Every routed domain gets a TLS certificate. By default it is self-signed, which Bitwarden clients reject. For clients to connect you need a certificate they trust: either enable Let's Encrypt under **Settings, Domains**, or upload your own. See [Domains and ingress](/domain-certificates#tls-whats-actually-shipped-today) and the [ACME verification runbook](/acme-verification-runbook) if issuance fails.
 
 </Step>
 <Step title="Read the admin token">

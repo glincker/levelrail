@@ -9,7 +9,7 @@ The **DNS** page (Infrastructure, DNS) manages whole zones (a zone is all the DN
 Nothing here is a DNS server of its own. Zones and records live at the provider; the control plane calls its API with the credentials stored under Domains, DNS provider.
 ## Connect a provider
 
-Zone management reuses the DNS-01 credentials from [Domains and ingress](/domains-and-ingress#wildcard-domains-dns-01-providers). Zone level work needs a little more access than DNS-01 alone.
+Zone management reuses the DNS-01 credentials from [Domains and ingress](/domain-certificates#wildcard-domains-dns-01-providers). Zone level work needs a little more access than DNS-01 alone.
 
 <Tabs>
 <Tab title="Cloudflare">

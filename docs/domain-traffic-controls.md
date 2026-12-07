@@ -266,7 +266,7 @@ levelrail-cli domains cache stats my-app example.com
 
 ## Redirects
 
-Whole-domain redirects (one host to a target URL) still use [domain redirects](/domains-and-ingress#domain-redirects); the controls here build on them.
+Whole-domain redirects (one host to a target URL) still use [domain redirects](/domain-edge-controls#domain-redirects); the controls here build on them.
 
 ### Force HTTPS
 
@@ -309,7 +309,7 @@ levelrail-cli domains redirect set my-app example.com --preset apex-to-www
 
 ## Ports
 
-Raw TCP and UDP port forwards are app streams ([raw TCP streams](/domains-and-ingress#raw-tcp-streams-forwarding-a-non-http-port)); the Ports tab and `domains ports show` list them for the domain's app with their target, who may reach them, and conflicts: another stream on the same port, the HTTP ingress port, or a container that already publishes the port.
+Raw TCP and UDP port forwards are app streams ([raw TCP streams](/domain-routing#raw-tcp-streams-forwarding-a-non-http-port)); the Ports tab and `domains ports show` list them for the domain's app with their target, who may reach them, and conflicts: another stream on the same port, the HTTP ingress port, or a container that already publishes the port.
 
 "Open this port only to these IPs" writes [firewall rules](/domains-and-ingress#firewall-ports-80-and-443): one allow rule per address or range, then a deny for everyone else, all labelled `domain-ports:PORT/PROTO`. Removing the restriction deletes exactly those rules.
 

@@ -46,7 +46,7 @@ The step lists the record to create, how far it has propagated, and when it will
 
 ### 5. Certificate
 
-This is the same flow as [Get a real certificate](/domains-and-ingress#tls-whats-actually-shipped-today): a preflight (DNS, port 80, CAA, contact email, rate limits), then the request. The checklist only ever asks for a real certificate. The staging authority is for rehearsal and is refused while a working certificate exists, so it is not offered here. While waiting, the plain-language reason for a CA failure is shown, and when Let's Encrypt asks you to wait, the time you can try again.
+This is the same flow as [Get a real certificate](/domain-certificates#tls-whats-actually-shipped-today): a preflight (DNS, port 80, CAA, contact email, rate limits), then the request. The checklist only ever asks for a real certificate. The staging authority is for rehearsal and is refused while a working certificate exists, so it is not offered here. While waiting, the plain-language reason for a CA failure is shown, and when Let's Encrypt asks you to wait, the time you can try again.
 
 ### 6. Live
 

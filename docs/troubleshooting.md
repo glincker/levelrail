@@ -71,7 +71,7 @@ For anything that is not ready, `levelrail-cli diagnose <app|database|domain|nod
 
 <Accordion title="An app shows CrashLoopBackOff" id="an-app-shows-crashloopbackoff">
 
-The container keeps exiting. Levelrail restarts it immediately once, then waits 5s, 10s, 20s and so on up to 2 minutes between restarts instead of restarting on every exit, so a bad container does not hammer the host. Read the cause first: `levelrail-cli apps logs <name> --tail 50`, and `levelrail-cli apps status <name>` for the countdown to the next restart. Fix the image or its configuration and redeploy; a new deploy starts with a fresh delay. If you need the old restart-immediately behavior, set `APP_RESTART_BACKOFF_BASE=0`. A `crashloop` alert rule sends the last 200 log lines with its notification. See [observability](/observability#alert-rules).
+The container keeps exiting. Levelrail restarts it immediately once, then waits 5s, 10s, 20s and so on up to 2 minutes between restarts instead of restarting on every exit, so a bad container does not hammer the host. Read the cause first: `levelrail-cli apps logs <name> --tail 50`, and `levelrail-cli apps status <name>` for the countdown to the next restart. Fix the image or its configuration and redeploy; a new deploy starts with a fresh delay. If you need the old restart-immediately behavior, set `APP_RESTART_BACKOFF_BASE=0`. A `crashloop` alert rule sends the last 200 log lines with its notification. See [observability](/alert-rules-and-channels#alert-rules).
 
 </Accordion>
 
@@ -92,7 +92,7 @@ The link is built from the primary domain or, failing that, the dashboard URL. S
 
 <Accordion title="I upgraded and want to go back" id="i-upgraded-and-want-to-go-back">
 
-The control plane snapshots its database before applying new migrations. Start the older binary against the newer data and it refuses with `database schema is newer than this binary supports: database is at version N`; nothing is modified. Stop the service, then `levelrail restore-snapshot --list`, `--dry-run latest`, `latest`, and start the older binary. Anything written after the snapshot is lost, and `alerting.db` and `telemetry.db` are not rolled back by `restore-snapshot`. See [Installing](/installing#rolling-back).
+The control plane snapshots its database before applying new migrations. Start the older binary against the newer data and it refuses with `database schema is newer than this binary supports: database is at version N`; nothing is modified. Stop the service, then `levelrail restore-snapshot --list`, `--dry-run latest`, `latest`, and start the older binary. Anything written after the snapshot is lost, and `alerting.db` and `telemetry.db` are not rolled back by `restore-snapshot`. See [Installing](/upgrade-and-uninstall#rolling-back).
 
 </Accordion>
 
@@ -106,7 +106,7 @@ Levelrail pins the previous N images specifically so garbage collection can't or
 
 <Accordion title="A managed database won't accept connections" id="a-managed-database-won-t-accept-connections">
 
-Check whether public access is actually enabled for that database. It's off by default; enabling it needs an explicit port and bind address. See [Managing databases](/managing-databases#public-access).
+Check whether public access is actually enabled for that database. It's off by default; enabling it needs an explicit port and bind address. See [Managing databases](/database-settings#public-access).
 
 </Accordion>
 

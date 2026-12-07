@@ -1,0 +1,177 @@
+---
+title: "TLS certificates and wildcard domains"
+sidebarTitle: "Certificates and wildcards"
+description: "Get trusted HTTPS certificates with Let's Encrypt or your own CA, upload a certificate, set HSTS, and issue wildcard certificates with DNS-01."
+"og:url": "https://docs.levelrail.com/domain-certificates"
+---
+
+Levelrail serves every domain over HTTPS. Start with [a real certificate in one step](#get-a-real-certificate-in-one-step). The rest of this page covers your own certificates, HSTS and wildcards.
+
+## TLS: what's actually shipped today
+
+### Default: self-signed certificates
+
+By default, every routed domain gets a certificate from Caddy's internal, self-signed issuer. It works immediately with no DNS propagation, no outbound connectivity to a certificate authority and no configuration.
+
+The tradeoff: browsers and HTTP clients show a trust warning until you accept the certificate or switch to a real issuer. Use self-signed for internal tools, staging environments, or first local trials, not for public-facing apps.
+
+### Real public ACME (Let's Encrypt or RFC 8555 CA)
+
+Real ACME issuance is built in. Enable it with the **Issue real ACME certificates** toggle on the Domains page, or:
+
+```bash
+levelrail-cli settings ingress set --acme-enabled --acme-email you@yourdomain.com
+```
+
+The API is `GET/PUT /api/v1/settings/ingress`. An account email is required, and a directory URL is optional.
+
+<Tip>
+Real Let's Encrypt issuance, HTTP to HTTPS redirect and trusted-chain handshakes were run on a public VPS (`<dashed-ip>.sslip.io`, ports 80 and 443 open). The recorded run, including what failed before it worked, is in the [ACME verification runbook](/acme-verification-runbook#recorded-run-2026-10-05).
+</Tip>
+
+### Get a real certificate in one step
+
+A domain that still serves the internal certificate shows a browser warning. **Get a real certificate** (on the domain row, the domain's Overview, and the result step after adding a domain) is the one guided action that ends it:
+
+1. **Preflight.** The control plane checks, without calling Let's Encrypt: the name is one a public CA signs, TLS is not terminated by a proxy in front, DNS points at this server, port 80 answers on this server's address, no CAA record blocks Let's Encrypt, a contact email is set, and no Let's Encrypt limit is close. The email defaults to the one already saved, else your admin account's; you can change it. Rate limits (failed validations per hour, duplicate certificates per week) come with a **next safe time**.
+2. **Staging first, optionally.** Tick the staging option to rehearse against Let's Encrypt's test CA, which has no meaningful limits. Its certificates are untrusted by browsers, and the badge says **Staging** so it is never mistaken for the real thing. Run the action again without staging for the trusted one.
+3. **Request and progress.** The action turns public certificates on, clears the domain's internal or wrong-CA certificate and waits with a visible state: challenge pending, issued, or failed with a plain-language reason and the CA's own message. A finished request shows the issuer, expiry, and the date renewal starts (a third of the lifetime before expiry).
+
+Staging is for rehearsal on a domain that has no real certificate yet (still on the internal certificate or on an earlier staging one). The preflight blocks it, and the server refuses it independently, when any working Let's Encrypt certificate exists on the server (switching the CA drops every stored ACME certificate) or the domain has a working uploaded or proxy certificate. An expired or stalled certificate may be replaced. Going from staging to production is always allowed.
+
+Public certificates are a server setting, so the action applies to every domain on this server, not only the one you clicked. A failed port 80 self-check can be acknowledged when you know the port is open (some routers cannot reach themselves); the other checks cannot.
+
+From a terminal:
+
+```bash
+levelrail-cli domains cert shop.example.com --staging --wait
+levelrail-cli domains cert shop.example.com --wait
+levelrail-cli domains cert shop.example.com --preflight
+```
+
+The API is `GET /api/v1/domains/{domain}/cert/preflight`, `POST /api/v1/domains/{domain}/cert` (root ability, audited) and `GET /api/v1/domains/{domain}/cert/status`.
+
+### Where to see certificate status
+
+| Where | What it shows |
+| --- | --- |
+| Domains page, a domain's Overview, the app's domain editor | A badge per domain: **Internal certificate**, **Staging**, **Let's Encrypt** (with days left), **Uploaded certificate**, **Proxy certificate** or **No certificate**, plus the last renewal attempt, its result and the next retry |
+| `levelrail-cli domains certificates` and `GET /api/v1/certificates` | The same facts per certificate: `kind`, `days_left`, `last_renewal`, `next_retry_at` |
+| Doctor, check "Certificate expiry" | Fails when an auto-renewed certificate expired, its renewal stalled or failed, or it has fewer than `APP_CERT_FAIL_DAYS` days left (default 14). The typed fix **Renew now** clears the stored certificate and asks for a new one |
+| Attention center | An item for a failing renewal or a certificate inside the failure window, with the CA's last error |
+
+A renewal watchdog retries stuck or failing renewals on its own with exponential backoff (first retry after `APP_CERT_WATCHDOG_BACKOFF`, default 30 minutes, doubling to at most 12 hours, checked every `APP_CERT_WATCHDOG_INTERVAL`, default 10 minutes). It reuses the normal renewal path (it never runs a second ACME client), leaves a still-valid certificate in place and only asks the ingress to try again, clears a certificate that has already expired, and pauses while a Let's Encrypt rate limit is in the way. The rate-limit ledger lives in memory, so a restart forgets it and the CA's own answer remains the final word. See [Environment variables](/environment-variables#certificates-and-request-thresholds) for the knobs.
+
+### HSTS (HTTP Strict Transport Security)
+
+Turn on **Enable HSTS** on the Domains page (or `levelrail-cli settings ingress set --hsts-enabled`) to send `Strict-Transport-Security` on every https response, including the dashboard's HTML page, no restart required. It is never sent over plain HTTP. HSTS defaults to off on purpose.
+
+`APP_ENABLE_HSTS=true` still works. The two are additive: HSTS is sent if either the dashboard toggle or the environment variable is on, so upgrading never turns HSTS off for a deployment that already had it on.
+
+<Warning>
+HSTS tells browsers to refuse plain HTTP and refuse certificate warnings on this host for one year (`max-age=31536000`). Enabling it before ACME is working (while still on self-signed certificates) can lock you out of your own dashboard. Only enable it once real, browser-trusted certificates are issuing.
+</Warning>
+
+### Bring your own certificate
+
+For domains ACME can't reach (internal-only hosts, externally issued wildcards, or certificates provisioned before DNS cuts over), upload a certificate and key. Caddy loads it directly and skips automatic issuance for that host.
+
+```bash
+levelrail-cli domains tls-cert set <app> <domain> --cert-file fullchain.pem --key-file privkey.pem
+levelrail-cli domains tls-cert get <app> <domain>
+```
+
+The API is `PUT /api/v1/apps/{name}/domains/{domain}/tls-cert`, and the dashboard has a per-domain TLS control.
+
+An upload is all or nothing: if saving the key or the record fails, the previous certificate is restored and the error names the failing step. The certificate shows as Pending until an ingress pass loads it, then In use. Uploading needs the control plane master key (`APP_MASTER_KEY` or `APP_MASTER_KEY_FILE`).
+
+### Domains that are dropped or downgraded
+
+The ingress pass never degrades a domain silently. Each pass records a per-domain issue, shown on the domain list (and by `levelrail-cli domains list`): an uploaded certificate that cannot be read (automatic issuance is used instead), a basic auth password that cannot be read (the domain is not routed rather than served open), a wildcard with no DNS-01 provider, or a standalone target that is unavailable. A dropped domain also turns the ingress Ready condition False with the domain names; fixing the cause clears it on the next pass. Each issue on the domain list has a Fix button: **Use automatic certificate** (root only, clears the uploaded certificate) or **Upload again** for a certificate, **Set password** for basic auth, **Connect DNS provider** for a wildcard, **Open app** or **Check target** for an unavailable target.
+
+## DNS-01 for single hosts
+
+By default only wildcard hosts use DNS-01. If port 80 is closed or the server is behind CGNAT, turn it on for every host. This is a runtime setting (`ingress.dns01_all_hosts`): you manage it from the ingress settings card or the CLI, a stored value applies without a restart, and `APP_INGRESS_DNS01_ALL_HOSTS` only seeds the default while nothing is stored.
+
+```bash
+levelrail-cli settings ingress dns01 show
+levelrail-cli settings ingress dns01 enable
+levelrail-cli settings ingress dns01 disable
+```
+
+API: `GET` and `PUT /api/v1/settings/ingress/dns01`. Enabling is refused while no DNS provider is connected (see below). This path is not yet verified against a real CA.
+
+Moving a live domain from another server? DNS-01 lets the certificate be issued before DNS changes: see [Move a domain with no downtime](/move-a-domain-with-no-downtime).
+
+## GoDaddy DNS
+
+GoDaddy is a token-style DNS provider next to DigitalOcean, Hetzner, Porkbun and deSEC. Store the credential as `key:secret`, an API key pair created in the GoDaddy developer portal (a production key, not an OTE test key). It lists your active domains as zones and manages records and DNS-01 challenge records. Each change replaces only the one name and type it targets, so other records stay as they are. GoDaddy rejects TTLs below 600 seconds, so smaller values are raised to 600. SRV records and creating or deleting zones are not available through this provider.
+
+## Namecheap DNS
+
+Namecheap is a token-style DNS provider next to GoDaddy. Store the credential as `apiuser:apikey:clientip`: your Namecheap API user, its API key, and the public IP of this control plane, which must be on the API whitelist in your Namecheap account. It lists the domains of the account as zones and manages records and DNS-01 challenge records. Namecheap replaces every record of a domain in one call, so each change first reads all current records, merges the one record set and writes everything back. A change is refused when the read fails or returns no records, so a bad read can never wipe a domain. The domain must use Namecheap nameservers. SRV records and creating or deleting zones are not available through this provider. The lowest TTL is 60 seconds.
+
+## Wildcard domains: DNS-01 providers
+
+Wildcard domains like `*.example.com` need ACME's DNS-01 challenge (HTTP-01 cannot validate wildcards). DNS-01 works by creating a short-lived TXT record at your DNS provider, so you must grant API access.
+
+Three providers are supported, configured platform-wide on the **Domains** page or with the CLI. Only one is active per reconcile pass. Precedence is Cloudflare, then Route53, then Google Cloud DNS.
+
+<Tabs>
+<Tab title="Cloudflare">
+
+Use an API token scoped to `Zone:DNS:Edit` and `Zone:Zone:Read` for your zone, never the global API key.
+
+```bash
+levelrail-cli domains cloudflare-dns set --cf-api-token <token>
+levelrail-cli domains cloudflare-dns get
+levelrail-cli domains cloudflare-dns clear
+```
+
+The API is `GET/PUT/DELETE /api/v1/settings/cloudflare-dns`.
+
+</Tab>
+<Tab title="Route53">
+
+Use an AWS IAM access key pair with `route53:ChangeResourceRecordSets`, `route53:ListResourceRecordSets` and `route53:GetChange`. The region and hosted zone ID are optional.
+
+```bash
+levelrail-cli domains route53-dns set --aws-access-key-id <id> --aws-secret-access-key <secret>
+levelrail-cli domains route53-dns get
+levelrail-cli domains route53-dns clear
+```
+
+The API is `GET/PUT/DELETE /api/v1/settings/route53-dns`.
+
+</Tab>
+<Tab title="Google Cloud DNS">
+
+Use a service account JSON key with DNS administrator access to the project that holds your zone.
+
+```bash
+levelrail-cli domains google-cloud-dns set --key-file ./key.json
+levelrail-cli domains google-cloud-dns test
+levelrail-cli domains google-cloud-dns get
+levelrail-cli domains google-cloud-dns clear
+```
+
+The API is `GET/PUT/DELETE /api/v1/settings/google-cloud-dns`.
+
+</Tab>
+</Tabs>
+
+Credentials are envelope-encrypted at rest and never returned by GET: responses report only whether a credential is present.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Add a domain and HTTPS" href="/domains-and-ingress">
+    Point DNS at your server and go live.
+  </Card>
+  <Card title="Protect and shape traffic" href="/domain-edge-controls">
+    WAF, rate limits, maintenance mode, redirects and sign-in.
+  </Card>
+  <Card title="Routing, failover and status" href="/domain-routing">
+    Request flow, client IPs, failover, TCP streams and the doctor.
+  </Card>
+</CardGroup>

@@ -68,7 +68,7 @@ The same switch is in the dashboard under Domains, Platform settings, "Cloudflar
 - Shield never bans or rate limits an address inside the Cloudflare ranges, whatever the preset, because that would block every visitor behind it. It logs a warning once.
 - Any Cloudflare customer can point a proxied record at your server, so trusting Cloudflare's ranges does not prove a request came through your zone.
 
-See also [Real client IPs behind a CDN or proxy](/domains-and-ingress#real-client-ips-behind-a-cdn-or-proxy).
+See also [Real client IPs behind a CDN or proxy](/domain-routing#real-client-ips-behind-a-cdn-or-proxy).
 
 ## Cache purge
 

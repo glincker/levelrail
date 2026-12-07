@@ -136,7 +136,7 @@ Thresholds are read on the control plane:
 | `APP_AGENT_ONBOARDING_INTERVAL` | `1m` | how often the agent resends its facts (set on the agent) |
 
 <Note>
-A node only dials out, so the agent cannot prove that other nodes can reach its mesh port from outside. The firewall check says so and shows the rule to open. Once the mesh has two nodes, [node pair diagnostics](/multi-node#pair-diagnostics) report whether the handshake actually completes. The clock check includes network latency, so it is accurate to about a second.
+A node only dials out, so the agent cannot prove that other nodes can reach its mesh port from outside. The firewall check says so and shows the rule to open. Once the mesh has two nodes, [node pair diagnostics](/node-mesh#pair-diagnostics) report whether the handshake actually completes. The clock check includes network latency, so it is accurate to about a second.
 </Note>
 
 ## Failure-domain aware placement
