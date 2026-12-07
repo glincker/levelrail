@@ -414,6 +414,9 @@ levelrail-cli apps health discover NAME    # probe well-known paths and report w
 
 Or edit the **Health** tab, or set `health:` in `app.yaml`. The dedicated endpoints are `GET`, `PUT`, and `DELETE /api/v1/apps/{name}/health`. On the wire, intervals and timeouts are `time.Duration` JSON (nanoseconds), and the dashboard converts to whole seconds. A probe is either absent or fully specified with a path or command, and the dashboard fills sensible defaults for blank fields.
 
+<img src="/assets/screenshots/app-health-light.png" alt="App Health tab with restarts, CPU, memory and probe settings" className="block dark:hidden" />
+<img src="/assets/screenshots/app-health.png" alt="App Health tab with restarts, CPU, memory and probe settings" className="hidden dark:block" />
+
 ### Resource limits
 
 Four optional dimensions, each independent. A dimension you leave off runs unbounded:

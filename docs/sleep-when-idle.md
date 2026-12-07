@@ -54,6 +54,9 @@ fix. See [What blocks sleep](#limits).
 
 ## What you see
 
+<img src="/assets/screenshots/app-sleep-light.png" alt="App Sleep tab for a sleeping app, with savings, wake time and history" className="block dark:hidden" />
+<img src="/assets/screenshots/app-sleep.png" alt="App Sleep tab for a sleeping app, with savings, wake time and history" className="hidden dark:block" />
+
 - An **Asleep** badge in the apps list.
 - On the app's **Resources** tab: the Sleep when idle card with its state, the
   last request, when it sleeps next, how long it usually takes to wake, and

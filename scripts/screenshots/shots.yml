@@ -148,12 +148,24 @@
   height: 800
   wait: 2000
 
+# The deploy page opens on the finished deploy's last stage, so no click is needed.
 - output: docs/assets/screenshots/deploy-live-log.png
   url: __BASE_URL__/apps/checkout-api/deploys/__DEPLOY_ID__/logs
-  width: 1280
+  width: 1440
   height: 900
-  wait: 2500
-  javascript: "new Promise(r => { let n = 0; const t = setInterval(() => { const b = [...document.querySelectorAll('button,[role=tab]')].find(x => /roll out/i.test(x.textContent)); if (b || ++n > 40) { clearInterval(t); if (b) b.click(); setTimeout(r, 800); } }, 200); })"
+  wait: 3000
+
+- output: docs/assets/screenshots/app-health.png
+  url: __BASE_URL__/apps/checkout-api/health
+  width: 1440
+  height: 900
+  wait: 3000
+
+- output: docs/assets/screenshots/app-sleep.png
+  url: __BASE_URL__/apps/checkout-api/sleep
+  width: 1440
+  height: 900
+  wait: 3000
 
 - output: docs/assets/screenshots/pipeline-run.png
   url: __BASE_URL__/apps/checkout-api/pipelines/runs/__RUN_ID__

@@ -204,7 +204,7 @@ PY
 # The banner is a role=status strip; the blocked-write toast lives in the
 # toast portal; the floating help bubble is the small fixed element in the
 # bottom-right corner. All are hidden with display:none so React keeps its nodes.
-CHROME_JS="(() => { const s = document.createElement('style'); s.textContent = '[data-slot=toast-portal],[data-slot=toast-viewport]{display:none !important}'; document.head.appendChild(s); document.querySelectorAll('[role=status]').forEach(e => { if (/read-only demo/i.test(e.textContent || '')) e.style.display = 'none'; }); document.querySelectorAll('button,a,div').forEach(e => { const r = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && r.width < 90 && r.height < 90 && r.right > innerWidth - 100 && r.bottom > innerHeight - 100) e.style.display = 'none'; }); })()"
+CHROME_JS="(() => { const s = document.createElement('style'); s.textContent = '[data-slot=toast-portal],[data-slot=toast-viewport]{display:none !important}'; document.head.appendChild(s); document.querySelectorAll('[role=status]').forEach(e => { if (/read-only demo|live demo, fictional data/i.test(e.textContent || '')) e.style.display = 'none'; }); document.querySelectorAll('button,a,div').forEach(e => { const r = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && r.width < 90 && r.height < 90 && r.right > innerWidth - 100 && r.bottom > innerHeight - 100) e.style.display = 'none'; }); })()"
 
 # Escape the sed replacement metacharacters that appear in the snippet.
 CHROME_JS_SED="${CHROME_JS//\\/\\\\}"
