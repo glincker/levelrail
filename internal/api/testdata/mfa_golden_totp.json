@@ -57,6 +57,11 @@
     "Body": {
       "code": "validation_failed",
       "error": "invalid request body",
+      "fix": {
+        "id": "\u003credacted\u003e",
+        "label": "Send a JSON body that matches the request shape in the API reference."
+      },
+      "message": "invalid request body",
       "request_id": "\u003credacted\u003e"
     }
   },
@@ -152,6 +157,11 @@
     "Body": {
       "code": "validation_failed",
       "error": "invalid request body",
+      "fix": {
+        "id": "\u003credacted\u003e",
+        "label": "Send a JSON body that matches the request shape in the API reference."
+      },
+      "message": "invalid request body",
       "request_id": "\u003credacted\u003e"
     }
   },

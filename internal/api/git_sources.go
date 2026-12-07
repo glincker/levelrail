@@ -1,15 +1,12 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/glincker/levelrail/internal/gitsshkey"
-	"io"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -17,6 +14,8 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/gitsshkey"
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/experimental"
@@ -853,12 +852,8 @@ func (rt *Router) handleRotateGitSourceWebhookSecret(w http.ResponseWriter, r *h
 
 	name := r.PathValue("name")
 
-	var req rotateGitSourceWebhookSecretRequest
-	if raw, rerr := io.ReadAll(http.MaxBytesReader(w, r.Body, 4096)); rerr != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
-		return
-	} else if len(bytes.TrimSpace(raw)) > 0 && json.Unmarshal(raw, &req) != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[rotateGitSourceWebhookSecretRequest](w, r, 4096, decodeAllowEmpty(), decodeSingle())
+	if !ok {
 		return
 	}
 

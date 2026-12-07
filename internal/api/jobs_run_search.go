@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -127,9 +126,8 @@ func (rt *Router) handleRerunScheduledTaskRun(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusNotFound, "job run not found")
 		return
 	}
-	var req rerunRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[rerunRequest](w, r, 1<<20, decodeAllowEmpty())
+	if !ok {
 		return
 	}
 	if len(req.Env) > 0 {

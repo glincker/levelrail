@@ -4,10 +4,8 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -494,9 +492,8 @@ func (rt *Router) handleRollbackWithData(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	name, deployID := r.PathValue("name"), r.PathValue("deployId")
-	var req rollbackWithDataRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[rollbackWithDataRequest](w, r, 1<<16, decodeAllowEmpty())
+	if !ok {
 		return
 	}
 	existing, err := rt.apps.GetDesiredService(r.Context(), name)

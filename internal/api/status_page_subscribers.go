@@ -291,7 +291,7 @@ func (rt *Router) handleListStatusSubscribers(w http.ResponseWriter, r *http.Req
 	}
 	list, err := s.ListStatusSubscribers(r.Context())
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "could not list subscribers")
+		rt.internalError(w, "api: list status subscribers failed", err)
 		return
 	}
 	out := statusSubscribersResource{Enabled: rt.statusSubscriptionsSetting(r.Context()), MailReady: rt.mailProviderConfigured(r.Context()), Subscribers: make([]statusSubscriberResource, 0, len(list))}
@@ -313,7 +313,7 @@ func (rt *Router) handleExportStatusSubscribers(w http.ResponseWriter, r *http.R
 	}
 	list, err := s.ListStatusSubscribers(r.Context())
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "could not list subscribers")
+		rt.internalError(w, "api: export status subscribers failed", err)
 		return
 	}
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
@@ -340,7 +340,7 @@ func (rt *Router) handleDeleteStatusSubscriber(w http.ResponseWriter, r *http.Re
 	case errors.Is(err, store.ErrStatusSubscriberNotFound):
 		writeError(w, http.StatusNotFound, "subscriber not found")
 	case err != nil:
-		writeError(w, http.StatusInternalServerError, "could not remove subscriber")
+		rt.internalError(w, "api: remove status subscriber failed", err)
 	default:
 		w.WriteHeader(http.StatusNoContent)
 	}

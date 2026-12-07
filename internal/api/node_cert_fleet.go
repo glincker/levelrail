@@ -1,9 +1,7 @@
 package api
 
 import (
-	"encoding/json"
 	"errors"
-	"io"
 	"log/slog"
 	"math"
 	"net/http"
@@ -144,9 +142,8 @@ type nodeCertBulkRenewResponse struct {
 // handleBulkRenewNodeCertificates asks agents inside the warning window to renew, as a dry run unless told otherwise.
 // It uses the same renew-now frame as the single-node route and never issues certificates.
 func (rt *Router) handleBulkRenewNodeCertificates(w http.ResponseWriter, r *http.Request) {
-	var req nodeCertBulkRenewRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxCertRenewBody)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[nodeCertBulkRenewRequest](w, r, maxCertRenewBody, decodeAllowEmpty())
+	if !ok {
 		return
 	}
 	dryRun := req.DryRun == nil || *req.DryRun
