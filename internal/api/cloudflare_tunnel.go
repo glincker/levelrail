@@ -138,6 +138,7 @@ func (rt *Router) handleUpdateCloudflareTunnelSettings(w http.ResponseWriter, r 
 		rt.internalError(w, "api: get cloudflare tunnel settings failed", err)
 		return
 	}
+	wasEnabled := settings.Enabled
 	if req.Enabled != nil {
 		settings.Enabled = *req.Enabled
 	}
@@ -168,7 +169,25 @@ func (rt *Router) handleUpdateCloudflareTunnelSettings(w http.ResponseWriter, r 
 		rt.internalError(w, "api: update cloudflare tunnel settings failed", err)
 		return
 	}
+	if req.Token != "" || req.Enabled != nil && *req.Enabled != wasEnabled {
+		rt.tunnelConfigChanged(r.Context(), settings.Enabled)
+	}
 	writeJSON(w, http.StatusOK, rt.toCloudflareTunnelResource(r.Context(), settings))
+}
+
+// tunnelConfigChanged replaces the last pass's verdict at once, so a changed
+// token or switch never keeps reading "connected", and asks for a pass now.
+func (rt *Router) tunnelConfigChanged(ctx context.Context, enabled bool) {
+	if st, ok := rt.deploys.(reconcile.Store); ok {
+		cond := reconcile.Condition{Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionUnknown, Reason: "Disabled"}
+		if enabled {
+			cond.Reason, cond.Message = cloudflaretunnel.ReasonConnecting, "applying the new tunnel settings"
+		}
+		if err := st.UpsertConditions(ctx, cloudflaretunnel.ControllerName, []reconcile.Condition{cond}); err != nil {
+			rt.logger.Warn("api: reset cloudflare tunnel status failed", slog.String("error", err.Error()))
+		}
+	}
+	rt.nudgeReconciler()
 }
 
 // validTunnelToken mirrors cloudflared's own decoding: base64 JSON with account, secret and tunnel ID.
@@ -205,5 +224,6 @@ func (rt *Router) handleDisconnectCloudflareTunnel(w http.ResponseWriter, r *htt
 		rt.internalError(w, "api: disconnect cloudflare tunnel failed", err)
 		return
 	}
+	rt.tunnelConfigChanged(r.Context(), false)
 	writeJSON(w, http.StatusOK, rt.toCloudflareTunnelResource(r.Context(), settings))
 }

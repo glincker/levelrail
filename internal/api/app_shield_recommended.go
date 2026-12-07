@@ -102,7 +102,7 @@ func (rt *Router) handleApplyRecommendedShield(w http.ResponseWriter, r *http.Re
 		out.Applied = append(out.Applied, domain)
 	}
 	if len(out.Applied) > 0 && !req.DryRun {
-		rt.nudgeReconciler()
+		rt.applyAccessChange(r.Context(), out.Applied...)
 	}
 	writeJSON(w, http.StatusOK, out)
 }

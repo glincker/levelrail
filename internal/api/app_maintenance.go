@@ -145,6 +145,7 @@ func (rt *Router) handleSetAppMaintenance(w http.ResponseWriter, r *http.Request
 		rt.writeMaintenanceFailure(w, fail)
 		return
 	}
+	rt.applyAccessChange(r.Context(), domains...)
 	res, err := rt.appMaintenanceState(r.Context(), app, domains, time.Now())
 	if err != nil {
 		rt.internalError(w, "api: app maintenance state failed", err, slog.String("app", app))
@@ -177,6 +178,7 @@ func (rt *Router) handleClearAppMaintenance(w http.ResponseWriter, r *http.Reque
 		}
 		fail.Cleared = append(fail.Cleared, d)
 	}
+	rt.applyAccessChange(r.Context(), fail.Cleared...)
 	if len(fail.Failed) > 0 {
 		fail.Error = "maintenance could not be ended on every domain; retry to finish"
 		writeJSON(w, http.StatusInternalServerError, fail)

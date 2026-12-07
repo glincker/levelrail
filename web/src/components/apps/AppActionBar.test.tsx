@@ -80,8 +80,8 @@ describe('AppActionBar', () => {
   it('offers Wake now instead of Start or Stop for a sleeping app', async () => {
     sleepState.asleep = true
     render(<AppActionBar app={app} onDeploy={vi.fn()} />)
-    await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
-    await userEvent.click(await screen.findByText('Wake now'))
+    expect(wakeMutate).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Wake now' }))
     expect(wakeMutate).toHaveBeenCalled()
     sleepState.asleep = false
   })

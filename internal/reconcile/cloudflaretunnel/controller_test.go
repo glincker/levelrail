@@ -543,6 +543,7 @@ func TestReconcile_HealthStates(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			rejectedTokens.Clear()
 			rt := newFakeRuntime()
 			rt.notReady, rt.logs, rt.exit = true, tt.logs, tt.exit
 			c := New(&fakeStore{settings: store.CloudflareTunnelSettings{Enabled: true}}, &fakeTokens{value: "tok", set: true}, rt, WithContainerPrefix("acme"))

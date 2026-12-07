@@ -48,6 +48,12 @@ The first visitor waits for the cold start, seconds not milliseconds.
   is a second or two, a JVM or framework-heavy app is often over ten). Levelrail
   measures every wake and shows the real figure per app, see
   [Wake time](#wake-time).
+- A wake of a release that already passed the deploy stability window serves
+  as soon as readiness passes. A new image or changed settings, or a crash right
+  after a wake, brings the window back.
+- A wake of a release that already succeeded is not a deploy: pre-deploy and
+  post-deploy commands do not run, and no deploy record is written.
+- Opening an app in the dashboard does not wake it. Use **Wake now**.
 - Starting the app by hand clears the sleeping state. Turning sleep off wakes
   the app first.
 
@@ -65,9 +71,12 @@ asleep. Anything else wakes the app as usual.
   rule's `stale_if_error_seconds` window. The `X-Cache` header says `HIT` or `STALE`.
 - Never pages that set cookies or are `private` or `no-store`, never requests
   with a cookie or `Authorization`, and no rule that caches with cookies.
-- Hosts with sign in, an auth gate, WAF, a rate limit or abuse defense always
-  wake the app, so every request passes those checks. Redirects, geo rules,
-  shield and header rules stay in front of the cache.
+- Hosts with sign in, an auth gate, WAF, a rate limit or abuse defense never
+  answer from the cache. Those checks run before the wake, so a refused request
+  does not start the app. Redirects, geo rules, shield and header rules also
+  stay in front.
+- Changing any of those drops the host's cached pages before the change is
+  confirmed.
 - The cache is held in memory. After a control plane restart the first request
   for a page wakes the app.
 

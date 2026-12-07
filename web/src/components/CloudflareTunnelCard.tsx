@@ -80,6 +80,7 @@ export function CloudflareTunnelCard({
     requiredTokenMessage: t('form.tokenRequired'),
     saveSuccessTitle: t('toast.saved'),
     disconnectSuccessTitle: t('toast.disconnected'),
+    enableOnFirstToken: true,
   })
   const state = tunnelState(settings)
 

@@ -28,6 +28,7 @@ export function useTokenToggleForm<TSettings extends TokenSettings>({
   requiredTokenMessage,
   saveSuccessTitle,
   disconnectSuccessTitle,
+  enableOnFirstToken = false,
 }: Readonly<{
   settings: TSettings
   updateMutation: UseMutationResult<TSettings, ApiError, TokenSettingsRequest>
@@ -35,6 +36,7 @@ export function useTokenToggleForm<TSettings extends TokenSettings>({
   requiredTokenMessage: string
   saveSuccessTitle: string
   disconnectSuccessTitle: string
+  enableOnFirstToken?: boolean
 }>) {
   const [enabled, setEnabled] = useState(settings.enabled)
   const [token, setTokenValue] = useState('')
@@ -42,7 +44,9 @@ export function useTokenToggleForm<TSettings extends TokenSettings>({
 
   // Pasting the first token turns the switch on, so a first save cannot leave it off.
   function setToken(value: string) {
-    if (!settings.has_token && !token && value) setEnabled(true)
+    if (enableOnFirstToken && !settings.has_token && !token && value) {
+      setEnabled(true)
+    }
     setTokenValue(value)
   }
 

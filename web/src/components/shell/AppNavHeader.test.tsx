@@ -24,7 +24,6 @@ vi.mock('../../queries/deploys', () => ({
 vi.mock('./useRequestRateSpark', () => ({ useRequestRateSpark: () => [] }))
 vi.mock('../../queries/appSleep', () => ({
   useAppAsleep: () => false,
-  usePrewakeSleepingApp: () => undefined,
 }))
 
 describe('AppNavHeader', () => {

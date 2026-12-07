@@ -7,6 +7,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -29,7 +30,7 @@ const (
 	defaultCheckTimeout = 5 * time.Second
 	defaultRecheck      = 5 * time.Second
 	defaultCrashLimit   = 3
-	defaultLogLines     = 40
+	defaultLogLines     = 200
 )
 
 // ReasonConnecting marks a container still inside its connect grace period.
@@ -39,9 +40,14 @@ const ReasonConnecting = "Connecting"
 var badTokenMarkers = []string{
 	"provided tunnel token is not valid",
 	"invalid tunnel secret",
-	"unauthorized: tunnel not found",
-	"unauthorized: failed to get tunnel",
+	"invalid tunnel token",
+	// Every refusal the edge sends at registration starts this way.
+	"unauthorized:",
 }
+
+// rejectedTokens remembers a refusal per container, since the controller is rebuilt
+// every pass and the log line scrolls away between restarts.
+var rejectedTokens sync.Map
 
 // logTailer is the optional runtime capability for reading recent container output.
 type logTailer interface {
@@ -81,12 +87,19 @@ func (c *Controller) health(ctx context.Context, state *docker.ContainerState, j
 	}
 
 	if state.Running && c.connectorReady(ctx, state.ID) {
+		rejectedTokens.Delete(state.Name)
 		return reconcile.Result{Conditions: []reconcile.Condition{{
 			Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionTrue, Reason: "Connected",
 		}}}
 	}
 
+	hash := state.Labels[configLabelKey]
+	refused, _ := rejectedTokens.Load(state.Name)
 	if c.tokenRejected(ctx, state.Name) {
+		refused = hash
+		rejectedTokens.Store(state.Name, hash)
+	}
+	if refused == hash {
 		return unhealthy("BadToken", "Cloudflare refused the tunnel token; copy the token again from the Zero Trust dashboard and save it")
 	}
 

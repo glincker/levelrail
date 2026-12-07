@@ -141,7 +141,7 @@ func (c *Controller) recoverRestart(ctx context.Context, desired *store.DesiredS
 // attempt was recorded succeeded synchronously at trigger time, before
 // this outcome was knowable.
 func (c *Controller) recordRolloutFailure(ctx context.Context, desired *store.DesiredService, cause error) {
-	if c.rollouts == nil || (!c.capturing && !c.replicaIndexes.holdsPrimary()) {
+	if c.rollouts == nil || isQuietWake(ctx) || (!c.capturing && !c.replicaIndexes.holdsPrimary()) {
 		return
 	}
 	if err := c.rollouts.RecordRolloutFailure(ctx, c.serviceName, desired.Image, cause.Error()); err != nil {

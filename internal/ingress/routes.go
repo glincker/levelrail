@@ -767,10 +767,11 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		if len(r.Hosts) == 0 || r.Dial == "" {
 			return nil, fmt.Errorf("ingress: build routes config: wake route %d needs hosts and a dial", i)
 		}
-		routes = append(routes, Route{
-			Match:  []Matcher{{Host: r.Hosts}},
-			Handle: r.handlers(),
-		})
+		handle, err := r.handlers()
+		if err != nil {
+			return nil, fmt.Errorf("ingress: build routes config: wake route %d: %w", i, err)
+		}
+		routes = append(routes, Route{Match: []Matcher{{Host: r.Hosts}}, Handle: handle})
 		allHosts = append(allHosts, r.Hosts...)
 	}
 

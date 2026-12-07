@@ -16,6 +16,7 @@ import {
 import { ActionMenu } from '@/components/kit'
 import { AppAccessDetailsDialog } from '../templates/AppAccessDetails'
 import { hasTemplateAccess } from '../templates/templateAccess'
+import { toast } from '@/components/ui/toast'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useIsStaticSite } from '../../queries/staticSites'
 import { CloneAppDialog } from '../CloneAppDialog'
@@ -81,6 +82,21 @@ export function AppActionBar({
       ) : (
         deployButton
       )}
+      {asleep && !isStatic ? (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={wake.isPending}
+          onClick={() => {
+            wake.mutate(undefined, {
+              onError: (e) => toast.add({ title: e.message, type: 'error' }),
+            })
+          }}
+        >
+          <PlayGlassIcon size="1.4em" aria-hidden="true" />
+          {t('appActions.wake', { defaultValue: 'Wake now' })}
+        </Button>
+      ) : null}
       {isStatic ? (
         <Link
           to="/pages/$name"
@@ -147,27 +163,23 @@ export function AppActionBar({
             disabled: actions.redeploying,
             onSelect: actions.redeploy,
           },
-          ...(isStatic
+          ...(isStatic || asleep
             ? []
             : [
                 {
                   id: 'toggle',
-                  label: asleep
-                    ? t('appActions.wake', { defaultValue: 'Wake now' })
-                    : app.suspended
-                      ? t('appActions.start', { defaultValue: 'Start' })
-                      : actions.stopping
-                        ? t('appPower.stopping')
-                        : t('appActions.stop', { defaultValue: 'Stop' }),
+                  label: app.suspended
+                    ? t('appActions.start', { defaultValue: 'Start' })
+                    : actions.stopping
+                      ? t('appPower.stopping')
+                      : t('appActions.stop', { defaultValue: 'Stop' }),
                   icon: app.suspended ? (
                     <PlayGlassIcon size="1.4em" />
                   ) : (
                     <PauseGlassIcon size="1.4em" />
                   ),
-                  disabled: asleep ? wake.isPending : actions.togglingRunning,
-                  onSelect: asleep
-                    ? () => wake.mutate()
-                    : actions.toggleRunning,
+                  disabled: actions.togglingRunning,
+                  onSelect: actions.toggleRunning,
                 },
               ]),
           {

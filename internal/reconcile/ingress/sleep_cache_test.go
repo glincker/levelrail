@@ -9,7 +9,7 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-func TestApplyAsleepCacheLeavesGuardedHostsAlone(t *testing.T) {
+func TestApplyAsleepPoliciesLeavesGuardedHostsAlone(t *testing.T) {
 	cache := []byte(`{"enabled":true,"rules":[{"match":{"kind":"prefix","path":"/"},"ttl_seconds":60}]}`)
 	rows := []store.DomainTrafficPolicy{
 		{Domain: "open.example.com", Kind: "cache", Spec: cache},
@@ -23,7 +23,7 @@ func TestApplyAsleepCacheLeavesGuardedHostsAlone(t *testing.T) {
 		waf:       map[string]store.DomainWAF{"waf.example.com": {WAFEnabled: true}},
 	}
 	var cached, plain []string
-	for _, r := range c.applyAsleepCache(context.Background(), wake, access, store.IngressSettings{}, nil) {
+	for _, r := range c.applyAsleepPolicies(context.Background(), wake, access, store.IngressSettings{}, nil) {
 		if r.CachePolicy != nil {
 			cached = append(cached, r.Hosts...)
 		} else {

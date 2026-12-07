@@ -1,7 +1,6 @@
 // /api/v1/apps/{name}/sleep (internal/api/app_sleep.go): stop an idle app and
 // wake it on the next request.
 
-import { useEffect, useRef } from 'react'
 import {
   queryOptions,
   useMutation,
@@ -230,29 +229,6 @@ export function useAppSleepActions(appName: string) {
     onSuccess,
   })
   return { setIdle, wake, sleepNow, applyFix }
-}
-
-/** usePrewakeSleepingApp starts a sleeping app once when its page opens, so Open and Logs are ready sooner. */
-export function usePrewakeSleepingApp(appName: string): void {
-  const { data } = useQuery({
-    ...appSleepQueryOptions(appName),
-    staleTime: 15_000,
-    retry: false,
-  })
-  const { wake } = useAppSleepActions(appName)
-  const prewoken = useRef<string | null>(null)
-  const sleeping = data?.sleeping ?? false
-  const mutate = wake.mutate
-  useEffect(() => {
-    if (!sleeping) {
-      prewoken.current = null
-      return
-    }
-    if (prewoken.current === appName) return
-    prewoken.current = appName
-    // A viewer without deploy rights gets a 403; the manual button still reports it.
-    mutate()
-  }, [sleeping, appName, mutate])
 }
 
 /** useAppAsleep reports whether the app is asleep, without suspending or failing the page. */

@@ -109,6 +109,9 @@ func (rt *Router) enableMaintenance(ctx context.Context, app string, domains []s
 		}
 		rt.auditMaintenance(ctx, maintenance.AuditActionStarted, maintenance.StartedDetail(p.row, app, actor), actor, now)
 	}
+	for _, row := range rows {
+		purgeHostCache([]string{row.Domain})
+	}
 	rt.nudgeReconciler()
 	return rows, nil
 }

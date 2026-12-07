@@ -1,5 +1,7 @@
 package ingress
 
+import "strings"
+
 // WakePath is the control plane endpoint a wake route proxies to.
 const WakePath = "/api/v1/hooks/wake"
 
@@ -25,6 +27,14 @@ type WakeRoute struct {
 	CachePolicy *RoutePolicy
 	// Hidden keeps the noindex headers on those answers.
 	Hidden bool
+
+	// The host's access controls, run before a request may reach the cache or wake the app.
+	BasicAuth *BasicAuthAccount
+	WAF       *WAFConfig
+	AuthGate  *AuthGate
+	Abuse     *AbusePolicy
+	// FrontPolicy is the host's shield, redirect, geo and header rules when CachePolicy is unset.
+	FrontPolicy *RoutePolicy
 }
 
 // RewriteHandler is Caddy's "rewrite" handler: it replaces the request URI
@@ -35,27 +45,51 @@ type RewriteHandler struct {
 	Method  string `json:"method,omitempty"`
 }
 
-func (r WakeRoute) handlers() []any {
+func (r WakeRoute) handlers() ([]any, error) {
 	proxy := NewReverseProxyHandler(r.Dial)
 	proxy.Headers = &ProxyHeaders{Request: &HeaderOps{Set: map[string][]string{
 		WakeTokenHeader: {r.Token},
 		WakeAppHeader:   {r.App},
 		// Caddy fills this per request; the rewrite above replaced the path.
 		WakeURIHeader: {"{http.request.orig_uri}"},
-	}}}
+	}, Delete: []string{"Authorization", "Cookie"}}}
 	// The hook answers the waking page (503) or the 307 replay itself, so its
 	// response passes through untouched.
 	wake := []any{RewriteHandler{Handler: "rewrite", URI: WakePath, Method: "GET"}, proxy}
-	p := r.CachePolicy
-	if p == nil || len(r.Hosts) != 1 || p.Policy.Cache == nil || !p.Policy.Cache.Enabled || len(p.Policy.Cache.Rules) == 0 {
-		return wake
+	handle := wake
+	policy := r.FrontPolicy
+	if p := r.CachePolicy; p != nil && len(r.Hosts) == 1 && p.Policy.Cache != nil && p.Policy.Cache.Enabled && len(p.Policy.Cache.Rules) > 0 {
+		cache := newCacheHandler(r.Hosts[0], *p.Policy.Cache, p.Limits)
+		cache.AsleepOnly = true
+		handle, policy = append([]any{cache}, wake...), p
 	}
-	cache := newCacheHandler(r.Hosts[0], *p.Policy.Cache, p.Limits)
-	cache.AsleepOnly = true
-	// Redirects, geo rules, shield and headers stay in front, as when awake.
-	handle := p.wrapFront(r.Hosts[0], append([]any{cache}, wake...))
+	// Same order as an awake route: WAF and rate limit, basic auth, auth gate.
+	if r.AuthGate != nil {
+		gate, err := r.AuthGate.handlers()
+		if err != nil {
+			return nil, err
+		}
+		handle = append(gate, handle...)
+	}
+	if r.BasicAuth != nil {
+		handle = append([]any{NewBasicAuthHandler(r.BasicAuth.Username, r.BasicAuth.Password)}, handle...)
+	}
+	if r.WAF != nil {
+		var waf []any
+		if r.WAF.RateLimitRPS > 0 {
+			waf = append(waf, NewRateLimitHandler(strings.Join(r.Hosts, "+"), r.WAF.RateLimitRPS, r.WAF.RateLimitBurst))
+		}
+		if r.WAF.Enabled {
+			waf = append(waf, NewCorazaWAFHandler(r.WAF.Blocking))
+		}
+		handle = append(waf, handle...)
+	}
 	if r.Hidden {
 		handle = append([]any{NewNoIndexHeadersHandler()}, handle...)
 	}
-	return handle
+	// Redirects, geo rules, shield, headers and abuse stay in front, as when awake.
+	if len(r.Hosts) == 1 {
+		handle = policy.wrapFront(r.Hosts[0], handle)
+	}
+	return r.Abuse.wrap(handle), nil
 }
