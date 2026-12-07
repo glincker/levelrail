@@ -6,7 +6,7 @@ description: "Levelrail is an open source, self-hosted alternative to Vercel's G
 
 **Vercel-style deploys on servers you own**
 
-Push to your git host and get a running app, preview environments per pull request, logs, metrics and one-click rollback, on your own Linux boxes. Deploys start from a forge webhook by default; a native `git push` remote is beta and off by default. HTTPS uses a self-signed certificate until you enable Let's Encrypt (see [Domains and ingress](/domains-and-ingress#tls-whats-actually-shipped-today)). One live Let's Encrypt run is recorded; renewal and DNS-01 wildcards are unverified.
+Push to your git host and get a running app, preview environments per pull request, logs, metrics and one-click rollback, on your own Linux boxes. Deploys start from a forge webhook by default; a native `git push` remote is beta and off by default. HTTPS uses a self-signed certificate until you enable Let's Encrypt (see [Domains and ingress](/domain-certificates#tls-whats-actually-shipped-today)). One live Let's Encrypt run is recorded; renewal and DNS-01 wildcards are unverified.
 
 [Get started](/getting-started) | [Migration guide](/migrate-from-vercel)
 

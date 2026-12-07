@@ -348,7 +348,7 @@ Likely cause: a migration ran in the new version but that version crashed, and n
 
 How to confirm: check `sudo systemctl status levelrail` and `sudo journalctl -u levelrail -n 20`. The output names the version that last ran successfully and the current version.
 
-Fix: there is no going back. Install the new release again with `curl -fsSL https://github.com/glincker/levelrail/releases/latest/download/install.sh | sudo LEVELRAIL_VERSION=<new_version> sh`, which will be the only binary that can read the current database, or restore a backup from before the failed upgrade with `levelrail restore-snapshot <timestamp>` (and keep the old binary for the old schema). See [Rolling back](/installing#rolling-back).
+Fix: there is no going back. Install the new release again with `curl -fsSL https://github.com/glincker/levelrail/releases/latest/download/install.sh | sudo LEVELRAIL_VERSION=<new_version> sh`, which will be the only binary that can read the current database, or restore a backup from before the failed upgrade with `levelrail restore-snapshot <timestamp>` (and keep the old binary for the old schema). See [Rolling back](/upgrade-and-uninstall#rolling-back).
 
 ### The control plane does not restart after an upgrade
 

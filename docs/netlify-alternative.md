@@ -60,7 +60,7 @@ To move, read your `netlify.toml`, deploy the publish folder, check the redirect
 | Blobs | Netlify Blobs | Not offered. Managed Postgres and Redis exist |
 | Image CDN | Image transformation | Image resizing is not yet offered. A CDN in front can cache images you serve |
 | Visitor analytics | Netlify Analytics | Not offered. Request rate, errors and latency percentiles per app are built in |
-| TLS | Automatic | Self-signed until you enable Let's Encrypt. See [Domains and ingress](/domains-and-ingress#tls-whats-actually-shipped-today) |
+| TLS | Automatic | Self-signed until you enable Let's Encrypt. See [Domains and ingress](/domain-certificates#tls-whats-actually-shipped-today) |
 
 [Read the Netlify migration guide](/migrate-from-netlify)
 

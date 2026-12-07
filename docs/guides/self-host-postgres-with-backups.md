@@ -81,7 +81,7 @@ levelrail-cli backups restore main --backup BACKUP_ID --confirm main
 
 ## 6. Get told when backups stop
 
-A `backup_missing` alert rule fires when the newest successful backup trails the schedule by more than the rule's grace period (default 6 hours). It catches both a schedule that stopped running and repeated failures. Route it to a channel that does not depend on the server being backed up. See [observability](/observability#alert-rules).
+A `backup_missing` alert rule fires when the newest successful backup trails the schedule by more than the rule's grace period (default 6 hours). It catches both a schedule that stopped running and repeated failures. Route it to a channel that does not depend on the server being backed up. See [observability](/alert-rules-and-channels#alert-rules).
 
 ## What this does not cover
 

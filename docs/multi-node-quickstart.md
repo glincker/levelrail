@@ -45,7 +45,7 @@ A node left `pending` after its token was spent shows as "Never connected". Dele
 </Step>
 <Step title="Place something on it">
 
-Pick the node in an app's create form, run `levelrail-cli apps set-node <name> <node-id>`, or let [auto-placement](/multi-node#resource-aware-placement-auto-placement) choose.
+Pick the node in an app's create form, run `levelrail-cli apps set-node <name> <node-id>`, or let [auto-placement](/node-placement-and-moves#resource-aware-placement-auto-placement) choose.
 
 </Step>
 </Steps>
@@ -81,7 +81,7 @@ The join flow was run with two real agent processes, each with its own Docker da
 That run did not cover:
 
 - A real WAN or second physical host. Both daemons ran on one machine, so cross-datacenter latency and NAT traversal are untested.
-- The WireGuard mesh between two real hosts. The mesh code is tested against fakes and a single host with a real TUN device. If you turn it on across hosts, open inbound UDP 51820 on the control plane and check `levelrail-cli nodes mesh` for a handshake per peer. See [mesh requirements](/multi-node#multi-node-mesh-requirements).
+- The WireGuard mesh between two real hosts. The mesh code is tested against fakes and a single host with a real TUN device. If you turn it on across hosts, open inbound UDP 51820 on the control plane and check `levelrail-cli nodes mesh` for a handshake per peer. See [mesh requirements](/node-mesh#multi-node-mesh-requirements).
 - Cloud provisioning against real accounts. See [what was not tested](/node-provisioning#what-was-not-tested).
 
 ## If the control plane dies

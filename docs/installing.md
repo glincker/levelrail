@@ -10,18 +10,27 @@ description: Requirements, then every supported way to get the Levelrail control
 
 <div className="flex flex-wrap items-center gap-2 not-prose"><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/ubuntu/default.svg" alt="Ubuntu" title="Ubuntu" width="24" height="24" /></span><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/debian/default.svg" alt="Debian" title="Debian" width="24" height="24" /></span><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="24" height="24" /></span></div>
 
+Get Levelrail running on a Linux server, then open the dashboard. The shortest path, on the server:
+
+```bash
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
+sha256sum --ignore-missing -c checksums.txt && sudo sh install.sh
+```
+
+Check [Requirements](#requirements) first, and keep port 8080 closed to the internet.
+
 Outcome: the Levelrail control plane runs as a service on your Linux host and the dashboard answers.
 
 <Note>
 Before you start: a Linux server (`amd64` or `arm64`) with systemd and root access, 1 vCPU, 1 GB RAM and 10 GB of disk, ports 80 and 443 free, and port 8080 closed to the internet. A domain is optional. See [What you need](/what-you-need) and [Requirements](#requirements). Short path with a first app: [Getting started](/getting-started).
 </Note>
 
-
 ## Choose an install path
 
 How to get the Levelrail control plane (`levelrail`) running on a Linux host, confirm it works, and upgrade or remove it later. The node agent is `levelrail-agent`, and `levelrail-cli` is the client. All three are static Go binaries.
 
-Want only the CLI, to control an instance from your laptop? Jump to [Installing just the CLI](#installing-just-the-cli). `install.sh` sets up the server, not a remote client.
+Want only the CLI, to control an instance from your laptop? Jump to [Installing just the CLI](/install-the-cli#installing-just-the-cli). `install.sh` sets up the server, not a remote client.
 
 <CardGroup cols={3}>
 <Card title="install.sh" href="#option-1-installsh-recommended">
@@ -98,7 +107,7 @@ The script:
 - Prints the dashboard URL, the one-time **setup token** for the first admin, and a reminder to back up `<data dir>/master.key`.
 
 <Warning>
-If something already holds port 80 or 443 (a reverse proxy, another PaaS), the installer switches to coexist mode by itself and moves Levelrail's ingress to 8088 and 8443. Let's Encrypt and visitors then cannot reach Levelrail directly on 80 and 443, so HTTPS issuance does not work until your existing proxy forwards to it. If this server will only run Levelrail, stop the other service first, or pass `--no-coexist` to fail instead. Details: [Server already runs a proxy](#server-already-runs-a-proxy).
+If something already holds port 80 or 443 (a reverse proxy, another PaaS), the installer switches to coexist mode by itself and moves Levelrail's ingress to 8088 and 8443. Let's Encrypt and visitors then cannot reach Levelrail directly on 80 and 443, so HTTPS issuance does not work until your existing proxy forwards to it. If this server will only run Levelrail, stop the other service first, or pass `--no-coexist` to fail instead. Details: [Server already runs a proxy](/install-scenarios#server-already-runs-a-proxy).
 </Warning>
 
 Pass `--profile minimal|standard|suite` to choose how much starts (default `standard`); see [Server profiles](/profiles).
@@ -124,7 +133,6 @@ A missing `checksums.txt` is a hard failure unless you set `LEVELRAIL_SKIP_CHECK
 </Note>
 
 ### First sign-in
-
 
 <Steps>
 <Step title="Open the setup link">
@@ -189,157 +197,6 @@ Environment=APP_ALLOW_INSECURE_LOGIN=true
 </Accordion>
 
 AI chat, AI models, the [load balancer](/load-balancing), [platform as code](/platform-as-code) and Cloudflare Tunnel are hidden until you opt in with `APP_EXPERIMENTAL`, see [experimental features](/experimental-features).
-
-### Common scenarios
-
-Download and verify `install.sh` as in [Option 1](#option-1-installsh-recommended), then run the variant you need:
-
-```bash
-sudo LEVELRAIL_VERSION=v0.9.0 sh install.sh        # pin a specific release
-sudo LEVELRAIL_DATA_DIR=/data/levelrail sh install.sh   # custom data directory
-sudo LEVELRAIL_CONFIGURE_UFW=1 sh install.sh       # configure UFW automatically
-sudo sh install.sh --force                         # ignore a failed preflight check
-```
-
-<Accordion title="Optional environment variables">
-
-| Variable | Default | What it does |
-| --- | --- | --- |
-| `LEVELRAIL_VERSION` | newest release | Pin a specific release tag |
-| `LEVELRAIL_CHANNEL` | stable, else newest pre-release | `stable` or `beta` |
-| `LEVELRAIL_INSTALL_DIR` | `/usr/local/bin` | Where the `levelrail` binary is installed |
-| `LEVELRAIL_DATA_DIR` | `/var/lib/levelrail-data` | Control plane data directory (SQLite database, master key, setup token, generated `brand.yaml`) |
-| `LEVELRAIL_INSTALL_CLI` | `1` | Set to `0` to skip installing `levelrail-cli` to `/usr/local/bin` |
-| `LEVELRAIL_BINARY_FILE` | unset | Install a local binary instead of downloading one |
-| `LEVELRAIL_BINARY_URL` | unset | Download the binary from this URL instead (no checksum verification) |
-| `LEVELRAIL_SKIP_CHECKSUM` | unset | Set to `1` to install even when the release publishes no `checksums.txt` (or omits the binary from it) |
-| `LEVELRAIL_RELEASE_BASE_URL` | `https://github.com/glincker/levelrail/releases/download` | Download release files from `<base>/<tag>/<asset>` instead. https only, checksums and signatures are still verified. See [Install from mainland China](/install-from-china) |
-| `LEVELRAIL_DOCKER_MIRROR` | unset | `Aliyun` or `AzureChinaCloud`, from v0.9.4. Passed to get.docker.com `--mirror` when Docker is installed for you |
-| `LEVELRAIL_REGISTRY_MIRROR` | unset | From v0.9.4. Seeds the runtime setting `registry.mirror_prefix`, a prefix for images the control plane pulls (node agent, BuildKit). Change it later without a restart |
-| `LEVELRAIL_PUBLIC_IP` | discovered | Public IP used for the reachability test and summary |
-| `LEVELRAIL_SKIP_REACHABILITY` | unset | Set to `1` to skip the port 80/443 test |
-| `LEVELRAIL_MIN_RAM_MB` / `LEVELRAIL_MIN_DISK_GB` / `LEVELRAIL_MIN_DOCKER_MAJOR` | `1024` / `10` / `24` | Preflight thresholds |
-| `LEVELRAIL_HEALTH_WAIT` | `60` | Seconds to wait for the service to become healthy |
-| `LEVELRAIL_SOCKET_ACTIVATION` | unset (on for a new install) | systemd holds ports 80/443, so restarting the control plane queues connections instead of refusing them. Set `0` to let the control plane bind the ports itself. On `upgrade`, unset keeps the current mode, `1` switches an existing install over and `0` switches it back. See [Surviving a control plane restart](/domains-and-ingress#surviving-a-control-plane-restart). |
-| `LEVELRAIL_CONFIGURE_UFW` | unset (off) | Set to `1` to allow SSH, then 80/443 (and 443/udp for HTTP/3), then enable `ufw` if it was not active. The script never touches your firewall otherwise. |
-| `LEVELRAIL_DASHBOARD_PORT` | `8080` | Dashboard/API port. If the default is taken the installer picks the next free port; set this to pin one |
-| `LEVELRAIL_HTTP_PORT` / `LEVELRAIL_HTTPS_PORT` | `80` / `443` | Ingress ports. The installer never moves these without consent: Let's Encrypt only validates on 80/443. If either is taken, preflight names the holder and offers [coexist mode](#server-already-runs-a-proxy). Setting both explicitly means no automatic ACME TLS |
-| `LEVELRAIL_COEXIST` | unset | `1` (or `--coexist`) runs behind an existing proxy: ingress on 8088/8443, dashboard on loopback. `0` is `--no-coexist` |
-| `LEVELRAIL_COEXIST_HTTP_PORT` / `LEVELRAIL_COEXIST_HTTPS_PORT` | `8088` / `8443` | Ingress ports coexist mode uses |
-| `APP_PUBLIC_HOST` | unset | Written to the systemd drop-in so the control plane knows its public address |
-| `LEVELRAIL_DOMAIN` | unset | Same as `--domain`: prints the exact `levelrail-cli proxy` command, and with an email enables HTTPS |
-| `LEVELRAIL_EMAIL` | unset | Same as `--email`: the Let's Encrypt contact for the HTTPS step |
-| `APP_INSTALL_VERIFY` | `auto` | `auto`, `require` or `off`. See [Verifying release binaries](#verifying-release-binaries) |
-| `LEVELRAIL_NO_COSIGN` | unset | `1` is the same as `--no-cosign` |
-
-</Accordion>
-
-### Check the server first
-
-`install.sh --check` is a read-only readiness report. It changes nothing and runs without root (port owners are then only partly visible).
-
-<Tabs>
-<Tab title="Before install">
-```bash
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
-grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
-sh install.sh --check --domain apps.example.com
-```
-</Tab>
-<Tab title="After install (CLI)">
-```bash
-levelrail-cli readiness [--domain D]
-```
-</Tab>
-<Tab title="After install (API)">
-`GET /api/v1/system/readiness`, or **Settings > Updates > Server readiness** in the dashboard.
-</Tab>
-</Tabs>
-
-It reports who holds ports 80 and 443 (Traefik, nginx, Caddy, Apache, HAProxy, a container or a host process), the Docker version and whether the daemon is rootless, whether the Docker API is exposed on the network, free disk, memory, the [host firewall](/host-firewall) (on a host with only iptables rules and no ufw or firewalld, a test run of an older release printed no firewall line, so check `sudo iptables -L INPUT -v -n --line-numbers` yourself, see [Host firewall](/host-firewall)), and whether the domain you give resolves to this server. It ends with the recommended mode, own ports or behind your existing proxy, and the exact command to run next. It exits non-zero when a check fails.
-
-### Server already runs a proxy
-
-After coexist mode, [Migrate on the same server](/migrate-same-server) covers staging your apps and moving ports 80 and 443 to Levelrail with a rollback.
-
-Coolify, Traefik, nginx or Caddy on the same box already hold ports 80 and 443, so a default install would start but never serve or issue certificates. The installer checks this before it changes anything (`ss`, and `docker ps --filter publish=<port>` to name a container and image):
-
-```text
-Ports 80 443 are already in use on this server:
-  80: container coolify-proxy (image traefik:v3.1)
-  443: container coolify-proxy (image traefik:v3.1)
-Levelrail can run alongside it: ingress on 8088/8443, dashboard on loopback only, ...
-```
-
-If both ports are free nothing changes. If they are taken, the installer switches to **coexist mode** by itself and says so. Pass `--no-coexist` (or `LEVELRAIL_COEXIST=0`) to fail preflight instead.
-
-In coexist mode Levelrail does not own 80 and 443, so the one-click HTTPS on an `sslip.io` address does not work as it does on a fresh server. How certificates are issued then depends on your existing proxy, see [Run behind an existing proxy](/behind-an-existing-proxy).
-
-| Setting | Coexist value |
-| --- | --- |
-| Ingress HTTP / HTTPS | `8088` / `8443` (override with `--http-port`/`--https-port` or `LEVELRAIL_COEXIST_HTTP_PORT`/`LEVELRAIL_COEXIST_HTTPS_PORT`) |
-| Dashboard | `127.0.0.1:<port>`, reachable by SSH tunnel until your proxy fronts it |
-| `ufw` | left alone, even with `LEVELRAIL_CONFIGURE_UFW=1` |
-
-The installer never prompts. Pass `--coexist` (or `LEVELRAIL_COEXIST=1`) to choose the mode up front, for example to move a server whose ports are currently free:
-
-```bash
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
-grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
-sudo sh install.sh --coexist --domain apps.example.com
-```
-
-`--domain` only fills in the next command, which the installer prints at the end:
-
-```bash
-levelrail-cli proxy --domain apps.example.com --verify
-```
-
-To move an existing install behind a proxy later: `sudo sh install.sh upgrade --coexist`.
-
-Let's Encrypt only validates on 80/443, so certificates for these domains are issued by your existing proxy, not Levelrail. See [Behind an existing proxy](/behind-an-existing-proxy) for the proxy side.
-
-<Accordion title="Where the installer's settings live">
-
-Every address the installer chooses (`APP_HTTP_ADDR`, `APP_INGRESS_HTTP_ADDR`, `APP_INGRESS_HTTPS_ADDR`, and `APP_PUBLIC_HOST` when you set it) is written to a systemd drop-in, `/etc/systemd/system/levelrail.service.d/10-install.conf`, never into the main unit.
-
-- `install.sh upgrade` reads it back and does not rewrite it, so custom ports survive upgrades, including the socket-activation switch that regenerates the main unit.
-- Installs made before the drop-in existed are migrated on their next upgrade (ports are read from the old main unit).
-- If the main unit no longer matches what the installer would write (hand edits or an older installer), `upgrade` warns and, if it has to regenerate the unit, keeps a copy at `levelrail.service.pre-upgrade`.
-- Keep your own overrides in a later-sorting drop-in such as `override.conf` (`systemctl edit levelrail`).
-
-</Accordion>
-
-### Small servers (1 to 2 GB RAM)
-
-A 1 GB or 2 GB VPS installs and runs, but a build can be killed when memory runs out. Three things help.
-
-Add swap. On a host under 2 GB with no swap, the installer asks once whether to create a swap file after the install. It asks only on an interactive terminal. In a piped or scripted install it never asks and creates nothing unless you pass `--swap`. It never touches an existing swap device, swap file or `/etc/fstab` swap line.
-
-```bash
-curl -fsSL https://levelrail.com/install.sh | sudo sh -s -- --swap
-curl -fsSL https://levelrail.com/install.sh | sudo sh -s -- --no-swap
-```
-
-On an existing install, preview the commands first, then apply them as root:
-
-```bash
-levelrail-cli swap
-sudo levelrail-cli swap --apply
-```
-
-The size defaults to the RAM size. Change it with `--size-mb N`, the `host.swap_size_mb` setting, or `LEVELRAIL_SWAP_MB` during install. `levelrail-cli doctor` shows a `host_swap` row.
-
-Keep builds small. `build.max_parallel` sets how many builds run at once. At 0 (the default) it follows the CPU count: 1 on a 1 or 2 vCPU host, 2 on 4 vCPUs, more on bigger hosts. The BuildKit container also runs with a low CPU weight (`build.buildkitd_cpu_shares`, default 256 against the engine default of 1024), so a build slows down before the control plane does.
-
-```bash
-levelrail-cli settings set build.max_parallel 1
-levelrail-cli settings set build.buildkitd_cpu_shares 256
-```
-
-Use the light profile: `--profile minimal` keeps single node, mesh, plugins and experimental features off. The installer suggests it when RAM is under 2 GB.
 
 ### Verifying release binaries
 
@@ -473,171 +330,6 @@ npm run build     # type-check and production build
 
 The control plane listens on `:8080` by default. For a throwaway instance on your laptop, see [Run it on your laptop](/local-development).
 
-## Installing just the CLI
-
-`levelrail-cli` is a separate, small client binary for your own laptop or a CI runner, the same shape as `aws` or `gh`: install it locally, point it at a running instance, authenticate over the network, no SSH key and no inbound port on the server. The dashboard prints these same steps under **Settings, CLI access**, with a copy button on each command.
-
-<img src="/assets/screenshots/cli-access-light.png" alt="Levelrail CLI access page with install, point-at-server, and device login steps" className="block dark:hidden" />
-<img src="/assets/screenshots/cli-access.png" alt="Levelrail CLI access page with install, point-at-server, and device login steps" className="hidden dark:block" />
-
-<Steps>
-<Step title="Install the binary">
-<Tabs>
-<Tab title="Linux">
-```bash
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install-cli.sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
-grep ' install-cli.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
-sh install-cli.sh
-```
-
-Detects amd64 or arm64, verifies the release checksum (and its cosign signature, if `cosign` is installed) the same way `install.sh` does, and installs to `~/.local/bin`, no root needed. For a system-wide install, run with `sudo`: root installs to `/usr/local/bin`.
-</Tab>
-<Tab title="macOS">
-```bash
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install-cli.sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
-grep ' install-cli.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
-sh install-cli.sh
-```
-
-Works on Intel and Apple silicon, with the same checksum and signature checks. It installs to `~/.local/bin` (or `/usr/local/bin` with `sudo`). The installer never edits your shell profile on its own: if the folder is not on your `PATH` it prints the exact line for your shell (`~/.zshrc` for zsh, `~/.bash_profile` for bash, `~/.config/fish/config.fish` for fish). Set `LEVELRAIL_MODIFY_PATH=1` to have it append that line for you:
-
-```bash
-curl -fsSL https://github.com/glincker/levelrail/releases/latest/download/install-cli.sh | LEVELRAIL_MODIFY_PATH=1 sh
-```
-</Tab>
-<Tab title="Homebrew">
-```bash
-brew install levelrail
-```
-
-Installs the CLI and shell completions on macOS or Linux.
-</Tab>
-<Tab title="npm">
-```bash
-npm install -g levelrail-cli
-```
-
-Pulls the binary for your platform (Linux, macOS or Windows, amd64 or arm64) as an optional dependency. Check it with `levelrail-cli help`. This installs the CLI client only, never the server. See [Use the CLI from npm](#use-the-cli-from-npm).
-</Tab>
-<Tab title="Windows">
-```powershell
-irm https://github.com/glincker/levelrail/releases/latest/download/install-cli.ps1 | iex
-```
-
-Run it in PowerShell, no administrator rights needed. It installs `levelrail-cli.exe` to `%LOCALAPPDATA%\Levelrail\bin`, verifies the SHA-256 checksum (and the cosign signature if `cosign` is installed), and adds that folder to your user `PATH`, so open a new terminal after it finishes. Pin a version with `$env:LEVELRAIL_VERSION = "v0.3.0"` before the command. To remove it, save the script and run `.\install-cli.ps1 -Uninstall`. Prefer WSL? The Linux command works there too.
-</Tab>
-</Tabs>
-
-If `levelrail-cli` is not found afterwards, the install folder is not on your `PATH` yet: open a new terminal, or add the folder yourself.
-</Step>
-<Step title="Point it at your instance">
-```bash
-export APP_API_URL=https://your-dashboard-domain
-```
-</Step>
-<Step title="Log in">
-<Tabs>
-<Tab title="Pairing code (a person, fastest)">
-```bash
-levelrail-cli login --api-url https://your-dashboard-domain --code ABCD-EF23
-```
-
-Open the dashboard home, press **Show my command** on the **Connect your CLI** card and paste the line it prints. The code is single use, expires in minutes, and is issued only to a signed-in dashboard session, so it needs no password and no new-device approval. It works over plain HTTP. A password sign-in from a new device (`levelrail-cli login --api-url ...`) prints the dashboard page to approve it on and a two digit number to type there, and opens the page when a desktop browser is available.
-</Tab>
-<Tab title="Device login (a person)">
-```bash
-levelrail-cli auth login --device
-```
-
-Prints a short code and opens a browser approval page on the control plane, the same model `gh auth login` and `aws sso login` use. Approving a code requires an already-authenticated dashboard session, so it inherits that account's two-factor or passkey requirement. Nothing extra to configure.
-</Tab>
-<Tab title="API token (CI or scripts)">
-Mint an [API token](/getting-started#use-the-cli-from-your-laptop), then pass `--api-token` or set `APP_API_TOKEN`. This skips the device flow entirely.
-</Tab>
-</Tabs>
-</Step>
-</Steps>
-
-See the [CLI reference](/cli-reference) for every command.
-
-### Other ways to install the CLI
-
-| Method | Command |
-| --- | --- |
-| Homebrew (macOS and Linux) | `brew install levelrail` ([formula page](https://formulae.brew.sh/formula/levelrail)) |
-| Scoop and winget (Windows) | See [Install on Windows and Linux](#install-on-windows-and-linux). Use the PowerShell installer above until then. |
-| npm, yarn or pnpm | `npx levelrail-cli <command>` or `npm install --global levelrail-cli` ([details](#use-the-cli-from-npm)) |
-| Go | `go install github.com/glincker/levelrail/cmd/levelrail-cli@latest` |
-| Direct download | Pick `levelrail-cli-<os>-<arch>` (`linux`, `darwin`, or `windows`; `amd64` or `arm64`) from the [releases page](https://github.com/glincker/levelrail/releases). Windows files end in `.exe`. |
-
-Every release asset is listed in `checksums.txt`, which is signed with cosign and has a build provenance attestation. Windows binaries are published from the release after `v0.2.0-beta.15`; before that, run the install script from WSL.
-
-### Install on Windows and Linux
-
-These package manager installs are available from the first release that runs the package workflow, and not before. Until then, use the install scripts above.
-
-Windows with Scoop:
-
-```powershell
-scoop bucket add glincker https://github.com/glincker/scoop-bucket
-scoop install levelrail-cli
-```
-
-Windows with winget:
-
-```powershell
-winget install Glincker.LevelrailCli
-```
-
-Debian and Ubuntu (replace `amd64` with `arm64` where needed):
-
-```bash
-sudo dpkg -i levelrail-cli-linux-amd64.deb
-```
-
-Fedora and RHEL:
-
-```bash
-sudo rpm -i levelrail-cli-linux-amd64.rpm
-```
-
-The `.deb` and `.rpm` files are attached to the release page next to `package-checksums.txt`, which lists their SHA-256 sums.
-
-### Use the CLI from npm
-
-The CLI is published on npm as [`levelrail-cli`](https://www.npmjs.com/package/levelrail-cli). It installs only the client. The server needs Linux, systemd and root and is installed with `install.sh`.
-
-```bash
-npx levelrail-cli apps list              # run once, no install
-npm install --global levelrail-cli       # keep it on your PATH
-npx levelrail-cli@0.9.4 --help           # pin a version (CI and reproducible builds)
-```
-
-yarn and pnpm use the same registry: `yarn dlx levelrail-cli` and `pnpm dlx levelrail-cli`.
-
-- Platforms: Linux, macOS and Windows, on amd64 and arm64. The launcher package pulls the matching `levelrail-cli-<os>-<arch>` package as an optional dependency. There is no install script.
-- Provenance: packages are published from the release workflow with npm trusted publishing. Check them with `npm audit signatures` in a project that depends on `levelrail-cli`.
-- Pin the version to your server's version in CI so the client and the control plane stay in step.
-
-## Install channels
-
-Every channel below is published by the release workflow, so it follows each release without manual steps.
-
-| Channel | Command | Where it updates from |
-| --- | --- | --- |
-| GitHub Releases | `gh release download <tag> --repo glincker/levelrail` | Every release tag, with `checksums.txt`, cosign signatures and build provenance |
-| GHCR | `docker pull ghcr.io/glincker/levelrail` (also `levelrail-agent`) | Every release tag, multi-arch, cosign signed |
-| Docker Hub | `docker pull levelrail/levelrail` (also `levelrail-agent`) | Mirror of the GHCR image with the same digest |
-| npm (CLI) | `npm install --global levelrail-cli` | Every release, published with provenance |
-| npm (MCP server) | `npx levelrail-mcp` | Releases that change the MCP server |
-| MCP Registry | `io.github.glincker/levelrail` | Stable releases of the MCP server |
-| Homebrew | `brew install levelrail` (the CLI, from homebrew-core) and `brew install glincker/tap/levelrail-agent` (the macOS agent) | homebrew-core for the CLI, the `glincker/homebrew-tap` formula for the agent |
-| Scoop (Windows) | `scoop bucket add glincker https://github.com/glincker/scoop-bucket` then `scoop install levelrail-cli` | The `glincker/scoop-bucket` manifest, updated on each stable release |
-| AUR and Nix files | `gh release download <tag> --repo glincker/levelrail --pattern 'levelrail-cli*'` | A `PKGBUILD` and a `flake.nix` attached to each release, to copy into your own package |
-| Terraform and OpenTofu provider | `source = "registry.terraform.io/glincker/levelrail"` | The `glincker/terraform-provider-levelrail` mirror, tagged when the provider changes |
-
 ## Verifying the install
 
 `install.sh` already fails loudly if the control plane is not healthy within 60 seconds (`LEVELRAIL_HEALTH_WAIT`). Re-check at any time:
@@ -667,170 +359,10 @@ levelrail-cli status    # check Docker reachability and system config
 </Tab>
 </Tabs>
 
-## Upgrading
-
-To update only the CLI on your laptop, run `levelrail-cli update` (or `self-update`). `update --check --exit-code` exits 10 when a newer release exists, and the old binary stays beside the new one as `levelrail-cli.bak` for rollback. See [Updating the CLI](/cli-reference#updating).
-
-Pick the path that matches how you installed. The self-update (next section) is the safest, because it restores the database as well as the binary on failure.
-
-### Check first, then upgrade
-
-`levelrail-cli upgrade` (or Settings > Updates in the dashboard) runs read-only preflight checks. Nothing is applied unless you start or schedule an upgrade, or automatic upgrades fire in their nightly window (on by default until you save a policy; turn off with `levelrail-cli upgrade auto set --mode off`, see [Upgrade safely](/upgrade-safely#automatic-upgrades)).
-
-| Check | Detail |
-| --- | --- |
-| Release signature | The latest release publishes `checksums.txt` and its cosign signature |
-| Docker Engine | Version is not on the known-bad list (`kit/upgrade/docker_known_bad.json`; replace with your own file via `APP_DOCKER_KNOWN_BAD_FILE`) |
-| Free disk | Above `APP_UPGRADE_MIN_FREE_BYTES` (default 2 GiB) |
-| Control plane backup | Exists and is newer than `APP_UPGRADE_MAX_BACKUP_AGE` (default 26h). **Back up now** in the dashboard, or `levelrail-cli upgrade backup-now`, clears this blocker in one step |
-
-The CLI also takes a fresh [control plane backup](/control-plane-backup) unless you pass `--no-backup`, then prints the exact command to run. The API is `GET /api/v1/updates/preflight`.
-
-### Preview the upgrade
-
-`levelrail-cli upgrade --dry-run` changes nothing and prints the target version, breaking changes, the database schema move (for example `database schema 3034 -> 3048 (14 migrations will run)`), the fact that a database backup is taken before the swap, and the exact rollback commands. On a host where the service does not listen on `localhost:8080`, set `APP_API_URL` first (the address in `APP_HTTP_ADDR` of the unit); `emergency-token` prints the full line for you.
-
-The one command that upgrades is `levelrail-cli upgrade --apply`.
-
-### Upgrade with automatic rollback
-
-Settings > Updates > **Upgrade to vX.Y.Z now** (or **Schedule upgrade**) and `levelrail-cli upgrade --apply` run the safe self-update. It:
-
-1. Downloads the release and checks its checksum and cosign signature.
-2. Snapshots the database.
-3. Tries the new release's migrations on a copy of that snapshot.
-4. Swaps the binary, restarts, and waits for health.
-
-If the new release is not healthy within `--timeout` (90 seconds by default), the previous binary and, when the schema changed, the pre-upgrade database snapshot come back automatically. Every attempt, with its step timeline, is kept on the Updates page.
-
-### Watching an upgrade
-
-After you confirm, the Updates page switches to a live progress view: the ordered steps (check, download, verify checksum, verify signature, probe, back up, migration dry run, stop, swap, start, health check) with a spinner on the running one, elapsed time and an expandable log. The run is journaled on the server's disk, so reloading the page or the control plane restarting mid-upgrade (up to a couple of minutes of "Reconnecting") picks the same run back up. It ends with the new version and a release notes link, or with the step that failed, the error, and whether the previous release was restored.
-
-`levelrail-cli upgrade --apply` streams the same log lines to stderr while it waits, and `levelrail-cli upgrade --attempts` shows finished runs. If the host command cannot even start (for example the release repository cannot be resolved), the run is recorded as refused with the error text instead of silently disappearing.
-
-```bash
-levelrail-cli upgrade --plan                    # breaking changes between here and the latest release
-levelrail-cli upgrade --apply --ack-breaking ID # acknowledge flagged ones, then upgrade
-levelrail-cli upgrade --attempts                # history with step timelines
-```
-
-The same engine runs on the host as `sudo levelrail self-upgrade --to <version>`. See [Upgrade safely](/upgrade-safely) for the runbook and what to do when something fails.
-
-### Run the upgrade
-
-<Tabs>
-<Tab title="install.sh">
-```bash
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
-grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
-sudo sh install.sh upgrade
-```
-
-Replaces the binary with the newest release and keeps your unit file, chosen ports (the `10-install.conf` drop-in, see [Server already runs a proxy](#server-already-runs-a-proxy)), `systemctl edit` overrides and data. It restarts the service and waits for it to come back healthy. If the new binary is not healthy within `LEVELRAIL_HEALTH_WAIT` seconds the previous binary is put back and started again.
-
-<Warning>
-The installer cannot undo a schema migration. For an upgrade that also restores the data, use the self-update above.
-</Warning>
-
-To pin a release instead of the latest, run the same verified script with:
-
-```bash
-sudo LEVELRAIL_VERSION=<version> sh install.sh
-```
-
-Re-running the installer without arguments also works: it repairs the installation and rewrites the unit file, still keeping the ports in the drop-in.
-</Tab>
-<Tab title="Docker">
-Pull the new tag and recreate the container:
-
-```bash
-docker pull ghcr.io/glincker/levelrail:beta
-docker compose up -d
-```
-
-Or with `docker run`:
-
-```bash
-docker rm -f levelrail
-# Re-run the docker run command from the Docker page
-```
-
-The named volume holding `/var/lib/levelrail-data` persists across recreation.
-</Tab>
-<Tab title="Manual binary swap">
-Use this when you replace the binary yourself (a package, your own CI, `scp`). Build from a checkout with the version stamped (`scripts/build-linux.sh [amd64|arm64]`, output `dist/levelrail`), then swap it and run `upgrade-note` so upgrade history does not show an unknown initiator:
-
-```bash
-sudo systemctl stop levelrail
-sudo install -m 0755 ./levelrail-linux-amd64 /usr/local/bin/levelrail
-sudo levelrail upgrade-note --by "$USER" --reason "manual swap"
-sudo systemctl start levelrail
-```
-
-Run `upgrade-note` after replacing the file and before starting the service. It names the version of the binary that runs it, so it must be the new binary. `--method` is `manual` (default), `package` or `ci`; `--data-dir` defaults to `APP_DATA_DIR`. See [Upgrade history](/upgrade-history).
-</Tab>
-</Tabs>
-
-### Older binary refuses to start
-
-A binary older than the database exits with status 78 and prints which release last ran on the data and the exact commands to recover. The installer's unit adds `RestartPreventExitStatus=78`, so systemd does not restart-loop it. Nothing is modified: migrations only go forward.
-
-Run the release it names (`LEVELRAIL_VERSION=vX.Y.Z ... install.sh upgrade`) or restore a backup taken by the older release.
-
-### Rolling back
-
-Before pending migrations run, the control plane snapshots its database as `levelrail-<timestamp>.db` under the data directory's backups folder. To go back after a bad upgrade, install the previous binary, stop the service, then:
-
-```bash
-levelrail restore-snapshot --list              # newest first
-levelrail restore-snapshot --dry-run latest    # verify only, change nothing
-levelrail restore-snapshot latest              # asks for confirmation (--yes to skip)
-```
-
-The live database is kept beside the restored one as `.before-restore-<timestamp>`. The master key is not part of a snapshot.
-
-## Uninstalling
-
-<Tabs>
-<Tab title="install.sh">
-```bash
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
-grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
-
-# removes the service, unit file, and binary; keeps /var/lib/levelrail-data
-sudo sh install.sh uninstall
-
-# also deletes the data directory (database, master key, certificates)
-sudo sh install.sh uninstall --purge
-```
-
-<Warning>
-`--purge` deletes all app and deploy state, and the master key every stored secret is encrypted with.
-</Warning>
-
-Add `--dry-run` to `install`, `upgrade`, `uninstall` or `uninstall --purge` to see the plan first. It prints the version, paths, ports, the systemd unit that would be written, what uninstall keeps and what `--purge` would delete, then exits 0. It needs no root and changes nothing.
-
-```bash
-sh install.sh install --dry-run
-sh install.sh uninstall --purge --dry-run
-```
-</Tab>
-<Tab title="Docker">
-```bash
-docker rm -f levelrail levelrail-agent
-docker volume rm levelrail-data
-```
-</Tab>
-</Tabs>
-
-Uninstalling does not touch Docker itself or any containers, images, or volumes Levelrail created for your deployed apps, and `install.sh uninstall` also removes `levelrail-cli` from `/usr/local/bin`. Remove the apps' containers separately if needed.
-
 ## Troubleshooting
 
-### Preflight checks fail and you cannot proceed
+<AccordionGroup>
+<Accordion title="Preflight checks fail and you cannot proceed">
 
 Preflight checks block the install when they find conflicting software or missing resources. See which one failed in the error output.
 
@@ -840,7 +372,8 @@ How to confirm: run `sh install.sh --check` (download and verify it first, see [
 
 Fix: address the failed check (update Docker, free disk space, stop the process holding the port) and re-run the installer. To skip a check anyway, pass `--force` or set `LEVELRAIL_COEXIST=1` if ports are already taken.
 
-### The control plane starts but does not answer on the port
+</Accordion>
+<Accordion title="The control plane starts but does not answer on the port">
 
 The healthz endpoint may be unreachable even though the process is running.
 
@@ -850,7 +383,8 @@ How to confirm: run `sudo systemctl status levelrail` and `sudo journalctl -u le
 
 Fix: if another process owns the port, either stop it or run the installer again with `LEVELRAIL_DASHBOARD_PORT=<free_port>`. If the unit failed to start, the journal output names the cause (permission denied, address already in use, etc.). Restart with `sudo systemctl restart levelrail` once fixed.
 
-### The dashboard or CLI says Docker is unreachable
+</Accordion>
+<Accordion title="The dashboard or CLI says Docker is unreachable">
 
 The control plane cannot connect to the Docker daemon.
 
@@ -860,7 +394,8 @@ How to confirm: run `sudo docker ps` to confirm Docker itself works, or check Se
 
 Fix: start Docker with `sudo systemctl start docker`, check that the socket exists and is owned by root with group `docker` and mode 660 (`ls -l /var/run/docker.sock`), or set `DOCKER_HOST` if the socket is at a non-standard path and re-run the control plane. Do not make the socket world-writable (for example with `chmod 666`): any local user could then control Docker, which is the same as root on the host.
 
-### The setup link does not work or the token expired
+</Accordion>
+<Accordion title="The setup link does not work or the token expired">
 
 The one-time token for the initial admin setup is either missing or no longer valid.
 
@@ -870,7 +405,8 @@ How to confirm: check the original install output for the full URL, or check Set
 
 Fix: on the server, run `sudo APP_DATA_DIR=/var/lib/levelrail-data levelrail setup-token` to print a new token, then visit `http://<server>:<port>/login#setup=<token>` with the fresh token.
 
-### Common errors
+</Accordion>
+<Accordion title="Common errors">
 
 Install failures (`control plane did not become healthy`, `could not list releases`, `checksum mismatch`) are in [If the install fails](#option-1-installsh-recommended).
 
@@ -879,7 +415,32 @@ Install failures (`control plane did not become healthy`, `could not list releas
 | Login | `start device login: ... connection refused` | The CLI points at the wrong address. Run `export APP_API_URL=http://127.0.0.1:<dashboard port>` and try again. |
 | Import | `plan import: ... connection refused` | The control plane is not running. Start it with `systemctl start levelrail`. |
 
+</Accordion>
+</AccordionGroup>
+
+## More in this guide
+
+<CardGroup cols={2}>
+  <Card title="Special setups" href="/install-scenarios">
+    Existing proxy, small servers and preflight checks.
+  </Card>
+  <Card title="Install the CLI" href="/install-the-cli">
+    levelrail-cli on your laptop or in CI.
+  </Card>
+  <Card title="Upgrade and uninstall" href="/upgrade-and-uninstall">
+    Upgrade safely, roll back or remove.
+  </Card>
+</CardGroup>
+
 ## Next step
 
 1. [Getting started](/getting-started): sign in, enable HTTPS and deploy your first app.
 2. [First backup in 5 minutes](/backups-and-storage#first-backup-in-5-minutes).
+
+## Sections that moved {#sections-that-moved}
+
+Older links to this page still work. Details now live here:
+
+- <span id="after-install-api" /><span id="after-install-cli" /><span id="before-install" /><span id="check-the-server-first" /><span id="common-scenarios" /><span id="optional-environment-variables" /><span id="server-already-runs-a-proxy" /><span id="small-servers-1-to-2-gb-ram" /><span id="where-the-installers-settings-live" />[Special setups](/install-scenarios)
+- <span id="api-token-ci-or-scripts" /><span id="device-login-a-person" /><span id="homebrew" /><span id="install-channels" /><span id="install-on-windows-and-linux" /><span id="install-the-binary" /><span id="installing-just-the-cli" /><span id="linux" /><span id="log-in" /><span id="macos" /><span id="npm" /><span id="other-ways-to-install-the-cli" /><span id="pairing-code-a-person-fastest" /><span id="point-it-at-your-instance" /><span id="use-the-cli-from-npm" /><span id="windows" />[Install the CLI](/install-the-cli)
+- <span id="check-first-then-upgrade" /><span id="docker" /><span id="installsh" /><span id="manual-binary-swap" /><span id="older-binary-refuses-to-start" /><span id="preview-the-upgrade" /><span id="rolling-back" /><span id="run-the-upgrade" /><span id="uninstalling" /><span id="upgrade-with-automatic-rollback" /><span id="upgrading" /><span id="watching-an-upgrade" />[Upgrade and uninstall](/upgrade-and-uninstall)

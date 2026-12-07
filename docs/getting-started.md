@@ -12,6 +12,15 @@ description: Install Levelrail on a Linux server with one command, open the dash
 
 Outcome: a running Levelrail control plane on your Linux server and your first app behind HTTPS, in about 10 minutes. Run one command as root, open the dashboard link it prints, choose a password, and deploy from a template or a Git repository. Each app gets a health check, logs, metrics and rollback.
 
+On a fresh Linux server, start here. Then follow the setup link it prints.
+
+```bash
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
+grep ' install.sh$' checksums.txt | sha256sum -c -
+sudo sh install.sh
+```
+
 ## Pick your install path
 
 <CardGroup cols={3}>
@@ -78,7 +87,7 @@ flowchart LR
 ```
 
 <Note>
-Before you start: a Linux server (`amd64` or `arm64`, systemd, root access, 1 vCPU and 1 GB RAM boots it, 2 vCPU and 2 GB is more comfortable), ports 80 and 443 free and reachable, and port 8080 kept closed to the internet. A domain is optional. Another proxy on 80 and 443 puts the installer in coexist mode, where one-click HTTPS does not work, see [Server already runs a proxy](/installing#server-already-runs-a-proxy). Dashboard access without opening 8080 is in [Dashboard port 8080](/installing#dashboard-port-8080). Full requirements: [Installing](/installing#requirements).
+Before you start: a Linux server (`amd64` or `arm64`, systemd, root access, 1 vCPU and 1 GB RAM boots it, 2 vCPU and 2 GB is more comfortable), ports 80 and 443 free and reachable, and port 8080 kept closed to the internet. A domain is optional. Another proxy on 80 and 443 puts the installer in coexist mode, where one-click HTTPS does not work, see [Server already runs a proxy](/install-scenarios#server-already-runs-a-proxy). Dashboard access without opening 8080 is in [Dashboard port 8080](/installing#dashboard-port-8080). Full requirements: [Installing](/installing#requirements).
 </Note>
 
 ## 1. Install
@@ -202,6 +211,8 @@ Every field is in the [app spec reference](/app-spec-reference). `levelrail-cli 
 </Tab>
 <Tab title="From your computer">
 
+</Accordion>
+
 No git remote yet? Run `levelrail-cli deploy` in the project folder to upload and deploy it directly, see [Deploy from your computer](/deploy-from-cli). To go from a project folder to a running app in one command, see [One command quickstart](/quickstart-one-command).
 
 </Tab>
@@ -259,10 +270,14 @@ Expected: the command prints the go-live steps and exits when the domain is live
 
 ## Troubleshooting the first run
 
+Find the message you see.
+
+<Accordion title="First-run messages and fixes">
+
 | You see | What to do |
 | --- | --- |
 | `<N> preflight check(s) failed. Fix them, or re-run with --force to continue anyway.` | Read the rows marked `FAIL` above that message and fix them. `--force` continues anyway. |
-| Port row: `already in use by ... Automatic TLS needs 80/443. Re-run with --coexist to run behind it, or set LEVELRAIL_HTTP_PORT/LEVELRAIL_HTTPS_PORT to pick other ports (accepting that automatic ACME certs won't work)` | Stop the other service, or use coexist mode. See [Server already runs a proxy](/installing#server-already-runs-a-proxy). |
+| Port row: `already in use by ... Automatic TLS needs 80/443. Re-run with --coexist to run behind it, or set LEVELRAIL_HTTP_PORT/LEVELRAIL_HTTPS_PORT to pick other ports (accepting that automatic ACME certs won't work)` | Stop the other service, or use coexist mode. See [Server already runs a proxy](/install-scenarios#server-already-runs-a-proxy). |
 | `port 8080 ... taken, using <port> instead` | Not an error. Use the printed port in the dashboard link and the SSH tunnel. |
 | `systemd is required as the init system (OpenRC and Alpine are not supported)` | Use a systemd distribution such as Ubuntu or Debian. |
 | `--runtime existing found no working Docker or Podman. Start one, or use --runtime docker to install Docker` | Start Docker with `sudo systemctl start docker`, check `sudo docker ps`, then run the installer again. |
@@ -275,6 +290,8 @@ Expected: the command prints the go-live steps and exits when the domain is live
 | `checksum mismatch for ...` | Run the installer again. Do not set `LEVELRAIL_SKIP_CHECKSUM=1` to get past it. |
 | `plan import: ... connection refused` or `start device login: ... connection refused` | The CLI points at an address where the control plane is not listening. Run `systemctl start levelrail`, or pass `--api-url http://127.0.0.1:<dashboard port>` (or set `APP_API_URL`). |
 | HTTPS fails on the first try | Fix the cause, then run `levelrail-cli settings ingress https status` to re-check, or click **Re-check** in the dashboard. |
+
+</Accordion>
 
 More: [Troubleshooting](/troubleshooting), [Installing: Troubleshooting](/installing#troubleshooting) and the [FAQ](/faq).
 
@@ -300,6 +317,8 @@ $ levelrail-cli login --api-url https://console.example.com --code ABCD-EF23
 logged in as "you@example.com"
 token tk_9fQ2x saved to ~/.config/levelrail-cli/credentials under profile "default", expires 2027-01-18
 ```
+
+<Accordion title="Signing in with a password, approvals and CI tokens">
 
 If you sign in with your password instead (`levelrail-cli login --api-url https://console.example.com`), a new device needs approval from a browser where you are signed in. The CLI tells you exactly where:
 
@@ -328,6 +347,8 @@ After you sign in, the dashboard home shows live stats, recent activity, and a *
 
 The **Get started** checklist starts with four steps: set the dashboard address and turn on HTTPS, secure the admin account, connect a git source (or skip it and deploy an image), and deploy your first app. Each step turns to done on its own when the matching item exists. The other steps are under **More recommended steps**. None of them blocks your first deploy.
 
+<Accordion title="Every checklist step and when it counts as done">
+
 | Step | Done when | Optional |
 | --- | --- | --- |
 | Secure the admin account | Two-factor authentication or a passkey is set up | no |
@@ -344,6 +365,8 @@ The **Get started** checklist starts with four steps: set the dashboard address 
 | Invite a teammate | A second user or a pending invite exists | yes |
 | Choose an upgrade policy | Automatic upgrades are enabled | yes |
 
+</Accordion>
+
 You can **Skip** a step, **Mark done** for something the checklist cannot detect, and **Undo** either. Steps that do not apply to you, such as TLS behind your own proxy, show as "Not needed" and do not count toward your readiness score.
 
 The same checklist works from a terminal:
@@ -358,11 +381,25 @@ Set up backups before anything else. Your control plane database and `master.key
 
 ## What next
 
-- [Features](/features): what Levelrail does and what is stable.
-- [Observability](/observability) and the [alert inbox](/alert-inbox): get told when something breaks.
-- [Backups and storage](/backups-and-storage#first-backup-in-5-minutes): your control plane database and `master.key` are the two things you cannot recreate, so back them up before anything else.
-- [Multi-node quickstart](/multi-node-quickstart): add a second server.
-- [Managing databases](/managing-databases): run Postgres, Redis or another database next to your app.
-- [FAQ](/faq) and [Feature status](/feature-status).
+<CardGroup cols={2}>
+  <Card title="Back up first" href="/backups-and-storage#first-backup-in-5-minutes">
+    Your control plane database and `master.key` are the two things you cannot recreate.
+  </Card>
+  <Card title="Get alerts" href="/observability">
+    Metrics, logs and the [alert inbox](/alert-inbox), so you hear when something breaks.
+  </Card>
+  <Card title="Add a database" href="/managing-databases">
+    Run Postgres, Redis or another database next to your app.
+  </Card>
+  <Card title="Add a second server" href="/multi-node-quickstart">
+    Spread apps across nodes.
+  </Card>
+  <Card title="What's new" href="/whats-new">
+    The latest features and how to use them.
+  </Card>
+  <Card title="Features and status" href="/features">
+    What Levelrail does. See also [Feature status](/feature-status) and the [FAQ](/faq).
+  </Card>
+</CardGroup>
 
 Every command, output format (`--output`, `--query`) and shell completion option is in the [CLI reference](/cli-reference). To build from source or run a development instance, see [Installing](/installing#option-3-build-from-source).

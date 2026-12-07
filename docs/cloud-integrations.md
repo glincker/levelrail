@@ -124,7 +124,7 @@ Not verified:
 | Area | What exists |
 | --- | --- |
 | Git sources | GitHub, GitLab, Bitbucket and Gitea, see [Git integrations](/git-integrations) |
-| Notifications | Slack, Discord, Telegram, PagerDuty, email, generic webhook and more, see [Observability](/observability#notification-channels) |
+| Notifications | Slack, Discord, Telegram, PagerDuty, email, generic webhook and more, see [Observability](/alert-rules-and-channels#notification-channels) |
 | Data export | Loki, syslog, HTTP, OTLP, Prometheus scrape, audit webhook and audit bucket, see [Data export](/data-export) |
 | Automation | Scoped API tokens, the CLI and the MCP server, see [Developers](/developers) and [MCP](/mcp) |
 | Templates | Built-in catalog and custom templates, see [Templates and registry](/templates-and-registry) |

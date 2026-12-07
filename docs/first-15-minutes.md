@@ -5,6 +5,12 @@ description: "A short checklist for a new server: install Levelrail, open the se
 "og:url": "https://docs.levelrail.com/first-15-minutes"
 ---
 
+Run this on a fresh server, then work down the list.
+
+<Note>
+Time: about 15 minutes. You finish with HTTPS, one running app and one backup.
+</Note>
+
 ## What should I do in the first 15 minutes on a new server?
 
 Install, sign in, turn on HTTPS, deploy one app, take one backup and run the doctor. This page is a checklist, not a full guide: each step says what you should see and links to the page with the details. You need a fresh Linux server with root access and ports 80 and 443 open in the cloud firewall. For a slower walkthrough, use [Getting started](/getting-started).
@@ -72,8 +78,17 @@ Read any `fail` rows and fix them. A `warn` on external reachability is a hint, 
 
 ## What next
 
-- [Zero to HTTPS](/zero-to-https): move from the test address to your own domain.
-- [Go live checklist](/go-live): point a domain at an app.
-- [Domains and ingress](/domains-and-ingress): how names and certificates work.
-- [Backups and storage](/backups-and-storage): schedules and restores.
-- [Troubleshooting](/troubleshooting) and the [FAQ](/faq).
+<CardGroup cols={2}>
+  <Card title="Use your own domain" href="/zero-to-https">
+    Move from the test address to your own name.
+  </Card>
+  <Card title="Go live checklist" href="/go-live">
+    Point a domain at an app. See also [Domains and ingress](/domains-and-ingress).
+  </Card>
+  <Card title="Backups" href="/backups-and-storage">
+    Schedules and restores.
+  </Card>
+  <Card title="Something wrong?" href="/troubleshooting">
+    Troubleshooting guide and the [FAQ](/faq).
+  </Card>
+</CardGroup>

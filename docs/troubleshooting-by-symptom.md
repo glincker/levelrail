@@ -26,7 +26,7 @@ levelrail-cli doctor
 - CLI: `levelrail-cli apps logs <name> --tail 50`, then `levelrail-cli apps status <name>` for the countdown to the next restart. Fix the image or its settings and redeploy. To go back to the last good image: `levelrail-cli apps rollback <name>`.
 - API: `GET /api/v1/apps/{name}/status` returns the reconcile conditions, and `GET /api/v1/apps/{name}/deploys` lists the deploys.
 
-Deeper: [Troubleshooting](/troubleshooting), [Observability](/observability#alert-rules).
+Deeper: [Troubleshooting](/troubleshooting), [Observability](/alert-rules-and-channels#alert-rules).
 
 ## Deploy failed
 
@@ -70,7 +70,7 @@ Deeper: [Domains and ingress](/domains-and-ingress#setting-up-dns), [DNS zones](
 - CLI: `levelrail-cli domains certificates` lists every certificate with its `RENEWAL` state (`ok` or `stalled`).
 - API: `GET /api/v1/certificates` returns `kind`, `days_left`, `last_renewal` and `next_retry_at`.
 
-Deeper: [ACME verification runbook](/acme-verification-runbook), [Domains and ingress](/domains-and-ingress#where-to-see-certificate-status).
+Deeper: [ACME verification runbook](/acme-verification-runbook), [Domains and ingress](/domain-certificates#where-to-see-certificate-status).
 
 ## App unreachable
 

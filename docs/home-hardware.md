@@ -53,7 +53,7 @@ Port forwarding does not help with CGNAT. You have three options.
 
 Run the control plane on a small public VPS and enroll the home machine as a node. The node dials out to the control plane, and the control plane never opens a connection to the node, so the home connection needs no inbound port for enrollment. See [Multi-node](/multi-node) for how enrollment works and [Add a node anywhere](/add-node-anywhere) for the guided flow, which treats a home server as a normal node.
 
-Cross-node networking uses the [WireGuard mesh](/multi-node#wireguard-mesh-and-internal-dns). Public traffic lands on the VPS, and the VPS reaches apps on the home node over the mesh. Whether the mesh data path works from behind CGNAT is not yet verified on real hardware. Set `APP_AGENT_ADVERTISE_HOST` to the VPS address, as [Multi-node](/multi-node) describes.
+Cross-node networking uses the [WireGuard mesh](/node-mesh#wireguard-mesh-and-internal-dns). Public traffic lands on the VPS, and the VPS reaches apps on the home node over the mesh. Whether the mesh data path works from behind CGNAT is not yet verified on real hardware. Set `APP_AGENT_ADVERTISE_HOST` to the VPS address, as [Multi-node](/multi-node) describes.
 
 ### Option 2: wildcard certificate
 

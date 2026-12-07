@@ -1,0 +1,342 @@
+---
+title: "Back up and restore databases"
+sidebarTitle: "Backup and restore"
+description: "Back up now or on a schedule, restore in place or as new, branch, verify backups, recover to a point in time and create masked preview branches."
+"og:url": "https://docs.levelrail.com/database-backup-and-restore"
+---
+
+Start with [Back up now](#back-up-now). Read the warning before any restore in place, because it overwrites data.
+
+## Backups
+
+Every backup, restore, and verify action for a database goes through a backup target: a connected S3-compatible bucket whose access key is stored through the same envelope-encrypted secrets path as any other credential. Create one under **Settings, Backup targets** or with `levelrail-cli backup-targets create` (see [Backup targets](/backups-and-storage)) before anything below works. Every backup, restore, and verify endpoint returns `501` if the control plane has no master key configured.
+
+```mermaid
+flowchart TD
+  A[Backup target configured] --> B{Backup type}
+  B -->|Manual trigger| C[Trigger immediately]
+  B -->|Scheduled| D[Cron evaluates schedule]
+  C --> E[Dump and upload]
+  D --> E
+  E --> F[Auto-verify scheduled only]
+  F --> G{Verification passed?}
+  G -->|Yes| H[Backup succeeded]
+  G -->|No| I[Failed auto-verification]
+  H --> J{Restore needed?}
+  J -->|Destructive| K[Restore in place<br/>overwrites live data]
+  J -->|Non-destructive| L[Restore as new<br/>creates fresh database]
+  K --> M[Done]
+  L --> M
+```
+
+### Back up now
+
+```bash
+levelrail-cli backups trigger <database> --target <backup-target-id>
+```
+
+`POST /api/v1/databases/{name}/backups` records the attempt, starts the dump and upload in the background, and returns `202 Accepted` right away rather than when the work finishes. The handler runs the backup against its own background context, not the request's, because the request context is cancelled the moment the handler returns. Poll `backups list` (or `GET .../backups`) for the result.
+
+```text
+$ levelrail-cli backups trigger main --target bkt_ax7f2j1kd
+backup "bkh_p93kd7z1q" for database "main" started; check "levelrail-cli backups list main" for status
+
+$ levelrail-cli backups list main
+ID              LABEL  TARGET         STATUS     SIZE     STARTED               FINISHED
+bkh_p93kd7z1q          bkt_ax7f2j1kd  succeeded  2148291  2026-09-12T03:00:01Z  2026-09-12T03:00:14Z
+```
+
+Add `--label TEXT` to give a manual backup a short name (up to 80 characters, no control characters). The label appears in a `LABEL` column of `backups list` and in a `label` field of the history JSON; the API takes it as `label` in the `POST /api/v1/databases/{name}/backups` body. Backups started without a label show it empty.
+
+```bash
+levelrail-cli backups trigger main --target bkt_ax7f2j1kd --label before-schema-change
+```
+
+On the dashboard, use the target picker and **Back up now** button in the **Backups** card on a database's Overview tab. A manual backup is refused with `507` when the control plane's data directory has less than `APP_MIN_BACKUP_DISK_MB` free (default 256), because the backup history row is written there.
+
+### Export, import and clone
+
+```bash
+levelrail-cli databases export <database> --out main.dump
+levelrail-cli databases export <database> --latest --out - > main.dump
+levelrail-cli databases import <database> --in main.dump
+levelrail-cli databases import <database> --in - --force --yes < main.dump
+levelrail-cli databases clone <database> <new-name>
+levelrail-cli databases clone <database> <new-name> --backup <backup-id>
+```
+
+`export` takes a new backup and downloads it once it succeeds. Add `--latest` to skip the new backup and download the newest succeeded one. The dump is the backup object as stored, so an encrypted backup stays encrypted, and the format is whatever that engine's backup runner writes. Downloading needs `read:sensitive`, the same as `backups download`.
+
+The command waits up to `--wait` for the fresh backup. The default is 15 minutes, and the `LEVELRAIL_EXPORT_WAIT` environment variable sets a different default. Progress goes to stderr and stdout carries only the dump. The command refuses to print a dump to a terminal, writes the file with mode `0600`, and replaces an existing file only with `--force`. If the backup fails or the wait runs out, it exits with an error that names the backup to check. `--target` picks the backup target when more than one is configured.
+
+`import` is the reverse of `export`: it streams a dump from a file or stdin into a running database of the same engine (Postgres, MySQL, MariaDB, MongoDB, Redis or Valkey; Valkey shares the Redis path). KeyDB and Dragonfly databases are refused with `400` by `import`. An encrypted export from `export` is decrypted with the instance key and restored, on the same instance only; an export from another instance is refused. The dump is never printed or logged. A database that already holds data is refused unless you pass `--force`, which also asks you to type the database name; `--yes` skips that prompt and is required with `--in -`. The route is `POST /api/v1/databases/{name}/import` and needs the root ability, like an in-place restore. The largest accepted dump is the `databases.import_max_bytes` setting (default 1 GiB), and the upload is received in full first, so a bigger or interrupted one fails with `413` or `400` before anything is restored. The audit log records the database name, byte count and outcome, never the dump.
+
+`clone` creates a new database from a backup of the source. Without `--backup` it takes a fresh backup first and waits for it, the same as `export`. It can also set `--version` for a different engine version and `--project` for the project the new database joins. The source is never changed. The command prints the started clone and returns. Check progress with `levelrail-cli databases get <new-name>`.
+
+On the dashboard, the **Data transfer** card on a database's Overview page offers the same three actions plus **Back up now**. **Back up now** picks a backup target (the first one by default) and starts a backup through the existing backup endpoint; the button shows as running while the newest history row is running, and it needs `write:sensitive`. **Download latest dump** streams the newest succeeded backup (it does not take a new one, so run a backup first for current data) and needs `read:sensitive`. **Clone** is prefilled with `<name>-clone` and starts a restore into a new database from that backup, which needs `write:sensitive`. **Import** takes a dump file, checks first whether the database already holds data, and for a non-empty database asks you to type its name before replacing it. It shows upload progress and the server's own error text, and needs `root`. Controls you lack the ability for are disabled with one line saying why.
+
+Built and unit tested with fakes (`cmd/levelrail-cli/databases_export_test.go`, `databases_clone_test.go`, `databases_import_test.go`). `export`, `clone` and a plain dump `import` ran against a managed Postgres database on a real host (arm64 Ubuntu VM, 2026-11-08), as did a Redis import guard check. Other engines have no real-host run.
+
+### Scheduled backups
+
+```bash
+levelrail-cli backups schedule set <database> --target <id> --cron "0 3 * * *" [--retain N] [--retain-days N]
+levelrail-cli backups schedule clear <database>
+```
+
+`PUT /api/v1/databases/{name}/backup-schedule` stores a target, a standard 5-field cron expression, and retention settings. `retain` keeps the last N successful backups and `retain_days` deletes anything older than N days. They are independent, and `0` means no limit. See [Retention](/backups-and-storage#retention).
+
+The cron expression is validated when you set it, so a typo is a `400` instead of a silently skipped tick. A scheduler inside the control plane evaluates every schedule on its own tick, and nothing else needs to be running. On the dashboard, use the schedule form at the top of the **Backups** card.
+
+Every scheduled backup that succeeds is automatically re-verified right after. The verification badge shows "Auto-verified" or "Failed auto-verification" with `checked_by: "scheduler"`. Manual backups get no automatic follow-up, so verify those yourself.
+
+If the control plane is down when a scheduled backup should fire, that run is missed. It is not queued or replayed on restart.
+
+### Restore in place (destructive)
+
+```bash
+levelrail-cli backups restore <database> --backup <backup-history-id> [--confirm <database-name>]
+```
+
+<Warning>
+`POST /api/v1/databases/{name}/restore` is the most destructive endpoint in the API. It overwrites the target database's live data in place, with no undo short of restoring from a different backup. It needs the `root` ability.
+</Warning>
+
+Both the CLI and the dashboard require the database's exact name to confirm. In the CLI, pass `--confirm <name>` to skip the prompt: a script without both `--confirm` and a terminal is refused. The dashboard's restore dialog keeps its button disabled until the text matches. Only a succeeded backup can be the source, and the server returns `409` for a running or failed attempt.
+
+```text
+$ levelrail-cli backups restore main --backup bkh_p93kd7z1q --confirm main
+restore "rsh_k2n8fq31z" of database "main" from backup "bkh_p93kd7z1q" started; check "levelrail-cli backups list main" for status
+```
+
+List past attempts with `levelrail-cli backups restores <database>`.
+
+### Restore as new (non-destructive)
+
+```bash
+levelrail-cli backups restore-as-new <database> --backup <id> --new-name <name> [--version V] [--project ID]
+```
+
+`POST /api/v1/databases/{name}/restore-as-new` creates a brand-new database and restores the backup into it, never touching the source's live data. Use it to test a migration or stand up a staging copy. The new database inherits the source's engine, and its version unless you pass `--version`. It needs `write:sensitive`, not `root`, because the worst case is an extra database you can delete like any other.
+
+```text
+$ levelrail-cli backups restore-as-new main --backup bkh_p93kd7z1q --new-name main-staging
+clone-restore "clr_h4t9wpq2m" of database "main" from backup "bkh_p93kd7z1q" into new database "main-staging" started; check "levelrail-cli databases get main-staging" for status
+```
+
+On the dashboard, **Restore** and **Restore as new** sit side by side on every succeeded row of the backup history table. They are separate buttons, not a mode toggle, so the safe action never looks as dangerous as the destructive one. Past attempts show in their own history tables on the same card, and `levelrail-cli backups clone-restores <database>` lists them on the CLI. A failed restore-as-new leaves the new database in place in whatever state the failure left it: delete it and retry.
+
+### Branch a database
+
+```bash
+levelrail-cli databases branch create <source> <new-name> --from-backup <id>
+levelrail-cli databases branch create <source> <new-name> --at 2026-11-01T09:30:00Z
+```
+
+`POST /api/v1/databases/{name}/branches` creates a new, independent database from a succeeded backup of the source, or, with `--at`, from a point in time. It reuses the restore-as-new path, so it takes minutes and reads from the backup bucket. The source is never changed.
+
+The branch has the source's engine, version and size preset. It gets its own generated credentials (nothing is copied from the source), no linked apps and no pooler until you enable one. The name must be new and valid, and the usual database quota and free disk checks apply. It needs `write:sensitive`, like restore-as-new.
+
+`--at` needs point-in-time recovery enabled on the source and a time inside its recoverable window. It is available for MySQL and MariaDB; for Postgres, branch from a backup. On the dashboard, the **Branch** button on the database page opens a dialog where you name the branch and pick a backup or a time.
+
+### Restore safety checks
+
+A Postgres restore replays the dump in one transaction with `ON_ERROR_STOP`: a failing statement rolls everything back and the restore reports failure, so a damaged or partial dump leaves existing data untouched.
+
+Before any restore (in place or restore-as-new), the stored object is hashed in a first pass and compared with the checksum recorded at backup time. A corrupted object is refused with `object is corrupted` and the database is not touched. Backups taken before checksums were recorded skip that pass. Restore-as-new, and in-place restore into a freshly created container, also wait until the server accepts TCP connections, so a restore does not race a database that is still initialising.
+
+### Verify a backup
+
+```bash
+levelrail-cli backups verify <database> --backup <backup-history-id>
+levelrail-cli backups verifications <database> --backup <backup-history-id>
+```
+
+`POST /api/v1/databases/{name}/backups/{historyId}/verify` re-downloads the stored object and checks it for corruption. Like trigger and restore, it returns `202` immediately and does the work in the background. Use `backups verifications` or the badge on the dashboard to see results.
+
+The checks are:
+
+- checksum match,
+- size match,
+- a lightweight structural check: the RDB header for Redis-family engines, and the completion trailer that `pg_dump`, `mysqldump`, and `mariadb-dump` write last, so a truncated dump fails.
+
+Verification never attempts a live restore against a running database. It proves the object is intact, not that it restores cleanly: a periodic restore-as-new into a scratch database is the only proof of that.
+
+```text
+$ levelrail-cli backups verify main --backup bkh_p93kd7z1q
+verification "bkv_9wq2ktz4h" of backup "bkh_p93kd7z1q" started; check "levelrail-cli backups verifications main --backup bkh_p93kd7z1q" for status
+```
+
+On the dashboard, use the **Verify** button and badge in the Verification column of the backup history table.
+
+### Download or delete a backup
+
+```bash
+levelrail-cli backups download <database> <backup-id> > main.dump
+levelrail-cli backups delete <database> <backup-id>
+```
+
+`GET /api/v1/databases/{name}/backups/{historyId}/download` streams the stored object straight through without buffering, so large dumps are never held whole in memory. It needs `read:sensitive`, one tier above the metadata-only `read` that lists history, because the body can be an entire production database. Only a succeeded backup can be downloaded. On the dashboard, use the **Download** button next to Restore.
+
+Deleting removes the stored object and its history row and does not touch the schedule. See [Delete one backup on demand](/backups-and-storage#delete-one-backup-on-demand).
+
+## Check recovery readiness
+
+Open **Backups** to see, for each resource, whether you could get it back today. Only a resource with proof shows as ready. Anything unproven, such as a copy that may sit on the same server as the data, shows as unknown. Where a surviving copy is known, you also see how much data you would lose if this server failed now.
+
+To fix the gaps, open the protect plan from the same section. It lists the changes that would help and the gaps it cannot fix, and changes nothing until you apply it.
+
+Over the API, `GET /api/v1/backups/readiness` returns the report, `GET /api/v1/backups/protect/plan` returns the plan, and `POST /api/v1/backups/protect` applies it (needs the `deploy` ability).
+
+## Point-in-time restore
+
+Every restore above is snapshot-based: it returns the database to the moment a specific backup (a logical dump) was taken. Point-in-time restore can put a Postgres, MySQL or MariaDB database back to any exact timestamp inside its recoverable window. Postgres replays its write-ahead log, either [into a new database](#postgres-into-a-new-database) or in place. MySQL and MariaDB replay their binary log and restore into a new database, see [MySQL and MariaDB](#mysql-and-mariadb). MongoDB has no point-in-time restore: it is not a replica set here, so there is no oplog to replay. Use [backups](#backups) and restore into a new database.
+
+<Warning>
+**Recoverable only from when you enable it, forward**
+
+Point-in-time restore is never retroactive. The moment you run `pitr enable`, Postgres starts continuously archiving its write-ahead log (WAL), and only timestamps from then on can be recovered this way. Anything earlier is recoverable only through an ordinary backup, if one exists. Enable it as early as you reasonably can.
+</Warning>
+
+<Steps>
+<Step title="Enable continuous WAL archiving">
+
+`pitr enable <database>` turns on `wal_level=replica` and `archive_mode=on` going forward. For MySQL and MariaDB it turns on the binary log instead.
+
+</Step>
+<Step title="Take a physical base backup">
+
+`pitr base-backups trigger` runs `pg_basebackup`, the floor a restore replays WAL forward from. Take one periodically: the more recent the latest base backup, the less WAL a restore replays.
+
+</Step>
+<Step title="Check the recoverable window">
+
+`pitr status <database>` reports the oldest succeeded base backup's timestamp on one end and the latest instant WAL archiving has provably reached on the other, forced fresh on every call.
+
+</Step>
+<Step title="Restore to a timestamp">
+
+`pitr restore <database> --base-backup ID --target-time RFC3339` extracts the base backup, replays archived WAL, and stops at the first transaction commit after `--target-time`.
+
+</Step>
+</Steps>
+
+```bash
+levelrail-cli pitr enable <database>
+levelrail-cli pitr status <database>
+levelrail-cli pitr base-backups trigger <database> --target ID
+levelrail-cli pitr base-backups list <database>
+levelrail-cli pitr restore <database> --base-backup ID --target-time RFC3339 [--confirm NAME]
+levelrail-cli pitr restores <database>
+levelrail-cli pitr disable <database>
+```
+
+```text
+$ levelrail-cli pitr status main
+enabled since 2026-09-20T00:00:00Z
+recoverable window: 2026-09-20T00:00:00Z to 2026-09-22T14:32:07Z
+
+$ levelrail-cli pitr restore main --base-backup bbh_h2n8fq31z --target-time 2026-09-21T09:00:00Z --confirm main
+point-in-time restore "pitr_k2n8fq31z" of database "main" to "2026-09-21T09:00:00Z" started; check "levelrail-cli pitr status main" for the database's own condition once it finishes
+```
+
+`pitr restore` has the same "type the database's exact name" gate as `backups restore` (`--confirm`, or an interactive prompt) and the same `root` ability, because it is exactly as destructive. A target timestamp outside the recoverable window is rejected with a `409` before anything is touched.
+
+On the dashboard, the Overview page has a **Point-in-time restore** card, separate from the Backups card: an Enable/Disable toggle, the current recoverable window, base backup history with a manual trigger, and a **Restore to timestamp** dialog whose datetime picker is bounded to the recoverable window.
+
+### Postgres into a new database
+
+Add `--restore-as` to recover to any second inside the window without touching the source:
+
+```bash
+levelrail-cli pitr restore main --base-backup ID --target-time 2026-09-21T09:00:00Z --restore-as main-recovered
+levelrail-cli pitr restores main
+```
+
+The API equivalent is `restore_as` in the body of `POST /api/v1/databases/{name}/pitr-restore`, with the same `root` ability as an in-place restore. The source keeps running, and its volumes are only mounted read only.
+
+The new database has the source's engine version, project, environment and resource limits. It stays stopped until its data volume is filled, then starts, replays the log and is promoted. The source's owner role and database are renamed to the new database's name and given the new database's own password.
+
+Limits:
+
+- Roles other than the owner are copied with the source database's passwords. Change them on the new database if it should not share credentials with the source.
+- The new database cannot be stopped or started while the restore is filling it.
+- Custom engine parameters, public access, pooler settings and backup settings are not copied. A source with raised `max_connections` or similar settings can fail recovery on the default values.
+- Point-in-time restore is off on the new database. Enable it there if you need it.
+- It only works for databases on the control plane's own node.
+- If the restore fails, the volumes it created are removed and the new database is left stopped and empty. Delete it before retrying under the same name.
+- A restore cut off by a control plane restart is marked failed at the next boot and cleaned up the same way.
+
+### MySQL and MariaDB
+
+The steps and commands are the same as for Postgres, with three differences.
+
+- **Restore creates a new database.** `pitr restore <database> --base-backup ID --target-time RFC3339 --restore-as NEW_NAME` creates `NEW_NAME` with the same engine and version, loads the base backup into it, and replays the archived binary log up to the target. The source database is never written to, so there is no confirmation prompt and no downtime. A restore without `--restore-as` is rejected with a `400`. There is no in-place restore for these engines.
+- **A base backup is a consistent dump, not a physical copy.** `pitr base-backups trigger` runs `mysqldump` (`mariadb-dump` on MariaDB) with `--single-transaction` and records the binary log file and position the dump is consistent with. A restore loads the dump, then replays the log from that position.
+- **The window starts when the oldest base backup finished and ends at the last binary log rotation.** `pitr status` reads the server clock and rotates the log in one step, so every event stamped up to the end of the window sits in a closed file. Targets have second resolution, and a restore stops before the first event stamped at or after the target second.
+
+The binary log lives in a `binlog` Docker volume on the same host, mounted at `/var/lib/mysql-binlog`, written in `ROW` format. Closed files are shipped to the backup target under `<database>/binlog/` on the same schedule as Postgres WAL (`APP_PITR_WAL_SHIP_INTERVAL`) and right after every base backup, rotating the active file first. A restore ships the source's closed files before it reads them, so it works from the bucket alone. Local files expire after `APP_PITR_BINLOG_EXPIRE_SECONDS` (default 604800, seven days); base backup retention (`APP_PITR_BASE_BACKUP_KEEP`) prunes the shipped copies the same way it prunes WAL.
+
+Limits:
+
+- The base backup and the replay cover the managed schema, the one named after the database. Other schemas you create by hand, and the `mysql` system schema, are not in a point-in-time restore. Use a regular backup for those.
+- The restore renames the schema from the source's name to the new database's name while replaying. Row changes are covered by the live test; schema changes (DDL) inside the replay window have not been tested.
+- The official MySQL image ships no `mysqlbinlog`. A MySQL restore starts a short-lived tools container from `APP_PITR_MYSQL_TOOLS_IMAGE` (default `percona/percona-server:8.4`), copies the binary log into it, and streams the converted SQL into the new database. The image must be pullable from the Docker host. MariaDB uses the reader in its own image.
+- Shipping covers databases on the control plane's own node only, and enabling needs an S3 compatible backup target, the same as Postgres.
+- Turning the binary log on recreates the database container once, over the same data.
+
+### Why the database goes offline during a restore
+
+A Postgres point-in-time restore replaces the server's own data directory, which cannot happen while the server is running against it. The control plane stops the container, wipes and repopulates its data volume from the base backup, and lets the reconciler bring it back once recovery is configured. A restore therefore takes longer than an in-place logical restore, in proportion to how much WAL there is to replay, not to the database's size.
+
+### WAL retention and disk use
+
+Postgres copies archived WAL into the database's `wal-archive` Docker volume on the same host. The control plane then ships it to the backup target of the newest base backup, under `<database>/wal/` next to the base backups.
+
+- Shipping runs every minute (`APP_PITR_WAL_SHIP_INTERVAL`, a Go duration, `0` disables it) and straight after every base backup, which first forces the current segment out. A segment still being written is never shipped, and an object already in the bucket at the same size is skipped. `pitr status` shows when WAL was last shipped and the last error, on the CLI and the dashboard card.
+- A restore pulls the shipped WAL back into the archive volume before it touches the database, so it works even after the database host's disk is lost.
+- After every successful base backup the control plane keeps the newest `APP_PITR_BASE_BACKUP_KEEP` (default 3) base backups, deletes older ones and their bucket objects, and removes archived WAL older than the oldest remaining base backup, on the host and in the bucket. A base backup that a point-in-time restore record references is kept.
+- When a database has a backup schedule, each scheduled backup of a PITR-enabled database is followed by a base backup, so there is no second schedule to set up. Without a schedule, base backups are manual.
+
+Limits of the remote copy:
+
+- The data loss window after a disk failure is up to one shipping interval of WAL, plus any segment Postgres has not archived yet.
+- Shipping covers databases on the control plane's own node only.
+- An object that exists at the same size is never re-uploaded. After a total host loss, a re-initialised cluster reuses segment names, and the bucket keeps the original lineage, which is what a restore wants.
+- If the bucket is unreachable, shipping fails visibly in `pitr status` and local WAL keeps accumulating on the host.
+
+## Masked branches and previews (Postgres)
+
+Masking rules replace column values in a copy before any app can connect to it. The source database is never changed.
+
+```sh
+levelrail-cli databases masking set <database> --rule users.email=fake_email --rule users.phone=null
+levelrail-cli databases branch create <database> <new-name> --mode anonymized
+```
+
+Transforms are `null`, `hash`, `fake_email`, `fake_name` and `fixed:<value>`. Preview databases seeded from a database with rules are masked the same way and are attached only after masking succeeds.
+
+If a rule fails, names a missing table or column, or the engine is not supported, the copy is removed and the branch shows the reason. A successful branch lists the masked columns and row counts, never values.
+
+Changing rules needs the same access as revealing database credentials. Agent tokens may add rules but may not remove or change them.
+
+Limits:
+
+- Only columns with a rule are masked. This is not a compliance guarantee.
+- MySQL, MariaDB, MongoDB and other engines cannot be masked yet.
+- Masked tables are rewritten, but the copy's write ahead log can still hold original values until it is recycled. Anyone with superuser access to the copy could recover them.
+- Full branches, restores and the shared preview strategy are not masked.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Managing databases" href="/managing-databases">
+    Create, attach and delete databases.
+  </Card>
+  <Card title="Settings and upgrades" href="/database-settings">
+    Public access, TLS, limits, parameters and upgrades.
+  </Card>
+  <Card title="API and CLI" href="/database-api">
+    Endpoints and commands for scripting.
+  </Card>
+</CardGroup>

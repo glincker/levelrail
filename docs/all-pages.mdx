@@ -13,10 +13,14 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Levelrail documentation](/index): Levelrail is an open source, self-hosted deployment platform in one Go binary: git deploys, templates, databases, TLS, backups, observability and MCP.
 - [What is Levelrail](/what-is-levelrail): Levelrail is a self-hosted control plane that runs apps, databases, domains, TLS, backups and logs on your own servers or cloud accounts, with CLI, API and MCP.
 - [All features](/features): Every Levelrail feature by area, with a docs link and a stable, beta or experimental label for each.
+- [What's new in Levelrail](/whats-new): The most useful features from Levelrail 1.6.0 and 1.6.1, each with a short guide: pipelines, recovery, alerts, deploy safety and AI agent sign-in.
 - [Frequently asked questions](/faq): Short answers to the most common questions about Levelrail, a self-hosted deployment platform, with a docs link and a stable, beta or experimental label where one applies.
 - [First 15 minutes](/first-15-minutes): A short checklist for a new server: install Levelrail, open the setup link, turn on HTTPS, deploy an app, take a first backup and run the doctor check.
 - [What you need before you start](/what-you-need): A plain-language checklist for installing Levelrail: a Linux server, a few ports, and optionally a domain. No Kubernetes, no prior DevOps experience.
 - [Installing Levelrail](/installing): Requirements, then every supported way to get the Levelrail control plane running on Linux with install.sh, Docker, or source build.
+- [Install on small or shared servers](/install-scenarios): Preflight checks, common install options, servers that already run a proxy, and small servers with 1 to 2 GB of RAM.
+- [Install the Levelrail CLI](/install-the-cli): Install levelrail-cli on macOS, Linux or Windows, or run it from npm, and choose an install channel to control a server from your laptop.
+- [Upgrade, roll back or uninstall](/upgrade-and-uninstall): Check for a new version, preview it, upgrade with automatic rollback, watch progress, roll back by hand and uninstall Levelrail.
 - [Install with your AI agent](/install-with-ai-agent): Copy-paste prompts that let Claude Code, Cursor or another agent install Levelrail over SSH, connect through MCP with a read-only token and deploy a first app.
 - [Install from mainland China](/install-from-china): Install Levelrail where github.com, ghcr.io or Docker Hub are slow or blocked, using a release base URL, Docker mirrors, a pinned version and signature checks.
 - [Container runtimes](/container-runtimes): Which container runtimes Levelrail supports on a Linux server, how install.sh picks one, and the manual steps for Podman.
@@ -36,6 +40,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 
 - [Go live checklist](/go-live): One guided checklist from a running app to https on your own domain, with live status, one action per step, and a timeline of what happened.
 - [Domains and ingress](/domains-and-ingress): Automatic TLS, domain routing, WAF, rate limiting, and redirects, all embedded in the control plane, with no separate proxy to manage.
+- [TLS certificates and wildcard domains](/domain-certificates): Get trusted HTTPS certificates with Let's Encrypt or your own CA, upload a certificate, set HSTS, and issue wildcard certificates with DNS-01.
+- [Domain controls: WAF, redirects and auth](/domain-edge-controls): Per-domain WAF and rate limiting, maintenance mode, redirects, custom error pages, search engine hiding, auth gate, request limits and proxy tuning.
+- [How domain routing and failover work](/domain-routing): How requests reach your containers, client IPs behind a CDN, failover, raw TCP streams, routing status, the domain doctor and DNS provider connect.
 - [App ports and exposure](/app-exposure): Change an app's container port live, choose between proxy-only and direct IP and port access, and test reachability, without port fights between apps.
 - [Tutorials](/tutorials/index): Step-by-step tutorials for self-hosting with Levelrail, from Docker deploys and Postgres to S3 backups, GitHub Actions, and built-in logs and metrics.
 - [Connect an app to a managed Postgres database](/tutorials/connect-an-app-to-postgres): Create a managed Postgres database on your own server, connect an app with one command, and confirm the connection string reaches the container.
@@ -179,6 +186,10 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Firewall](/firewall): Filter web requests at the embedded ingress with ordered rules, IP lists, automatic bans, a browser challenge, bot handling and attack mode.
 - [Verifying real ACME issuance against a live domain](/acme-verification-runbook): Verify real ACME certificate issuance against a live public domain with Let's Encrypt or another RFC 8555 CA: what to check, common failures, a recorded run.
 - [Multi-node: adding and managing nodes](/multi-node): Enroll additional nodes, manage placement and health, migrate apps with their volumes, and configure the WireGuard mesh.
+- [Place and move apps across nodes](/node-placement-and-moves): Auto-placement, labels, taints, affinity, failure domains, dry runs, verified moves with volumes, zone drains and stranded capacity.
+- [WireGuard mesh and internal DNS](/node-mesh): Turn on the encrypted mesh between nodes, check its status, rotate keys, connect apps to databases on other nodes and route to remote apps.
+- [Agent trust, certificates and node upkeep](/node-security-and-upkeep): How agent trust works, fingerprint checks, certificate renewal, re-enrollment and revocation, node metrics, free space and OS patch status.
+- [Multi-node API and CLI reference](/multi-node-api): Endpoints and levelrail-cli commands for join tokens, nodes, placement, drains, mesh status and the current scope of multi-node support.
 - [Server patching](/server-patching): Preview and install OS package updates on a server, with holds for kernel and container runtime upgrades.
 - [Update center](/update-center): Every pending update in one read only list, with risk and how to undo it.
 - [Add a node anywhere](/add-node-anywhere): Add an EC2 instance, Google Cloud VM, VPS or home server as a node in one guided flow, with zone auto-detect, preflight checks and failure-domain placement.
@@ -202,6 +213,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 ### Databases and storage
 
 - [Managing databases](/managing-databases): Create, back up, restore, upgrade and delete Postgres, MySQL, MongoDB, Redis and other databases from the dashboard, CLI or API.
+- [Back up and restore databases](/database-backup-and-restore): Back up now or on a schedule, restore in place or as new, branch, verify backups, recover to a point in time and create masked preview branches.
+- [Database settings and version upgrades](/database-settings): Public access, resource limits, TLS, engine parameters, version changes, Postgres major upgrades, engine notes and the slow query log.
+- [Database API and CLI reference](/database-api): Endpoints and levelrail-cli commands for creating, backing up, restoring and changing managed databases, with the known limits of each.
 - [Database branch per pull request](/database-branch-per-pull-request): Create a database branch for every pull request with a GitHub Action, see the schema diff in one comment, and delete the branch when the pull request closes.
 - [Managed databases from the command line](/managed-databases): Create a managed database, follow its provisioning steps, plan version upgrades, and rotate the owner password with levelrail-cli.
 - [Postgres connection pooler](/postgres-pooler): Run a pgbouncer style pooler next to a managed Postgres database in transaction pooling mode, so many app connections share a few server connections.
@@ -304,6 +318,10 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Host pressure guard (beta)](/host-pressure): How Levelrail notices a host running out of CPU or memory, holds new builds until it recovers, and tells you what to change.
 - [Chaos test coverage](/chaos-coverage): Which failure scenarios have a test, what each test asserts, and whether it runs under -short with a fake Docker client or live against a real daemon.
 - [Observability: metrics, logs, and alerts](/observability): Node-local metrics, logs, and alerts with federated queries, no central ingestion.
+- [Alert rules and notification channels](/alert-rules-and-channels): Create alert rules, silence noise, review alert history, set SLO burn-rate alerts and send notifications to email, Slack, Discord, webhooks or push.
+- [Metrics, capacity forecast and retention](/metrics-reference): Which metrics are collected, request metrics, route and referrer breakdowns, fleet capacity forecast, health score, rollups, retention and delivery metrics.
+- [Export logs, metrics and traces](/telemetry-export): Send telemetry to Grafana, Datadog, Axiom, Honeycomb, Better Stack or any OTLP endpoint, set up log drains, view traces and database slow queries.
+- [Observability API and CLI reference](/observability-api): Endpoints and levelrail-cli commands for metrics, logs, alert rules, notification channels and the current scope of node-local observability.
 - [Traffic observability: rate, errors and duration](/traffic-observability): Per app and per replica request rate, error rate and p50/p95/p99 latency measured at the ingress, with slow request samples and SLO error-budget burn.
 - [Traffic analytics: page views, API calls and bots](/traffic-analytics): How the edge classifies each request as page, API, asset, bot or prefetch so the Visitors card's Top pages lists page views only. Beta, off by default.
 - [Prometheus scrape endpoint](/prometheus-scrape): Scrape app, database, node and deploy metrics from GET /metrics with a read token.

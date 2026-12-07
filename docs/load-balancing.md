@@ -220,4 +220,4 @@ Still stuck? Run `levelrail-cli lb show <app> --json` and attach its output to a
 ## See also
 
 - [Domains and ingress](/domains-and-ingress): the embedded Caddy that does the balancing, and how a backend outage is handled.
-- [Multi-node](/multi-node#routing-to-apps-on-remote-nodes): how replicas on other nodes are reached.
+- [Multi-node](/node-mesh#routing-to-apps-on-remote-nodes): how replicas on other nodes are reached.

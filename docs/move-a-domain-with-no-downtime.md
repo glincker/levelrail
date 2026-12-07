@@ -61,7 +61,7 @@ The downtime verdict is green (**no downtime expected**) only when steps 1 and 2
 
 Without a certificate, the first visitors after the switch see a browser warning until HTTP-01 succeeds, and HTTP-01 can only succeed once DNS points at the new server. With a DNS provider connected, skip that wait.
 
-1. Connect Cloudflare, Route53 or Google Cloud DNS (see [Domains and ingress](/domains-and-ingress#wildcard-domains-dns-01-providers)).
+1. Connect Cloudflare, Route53 or Google Cloud DNS (see [Domains and ingress](/domain-certificates#wildcard-domains-dns-01-providers)).
 2. On the Cutover card press **Get certificate before switching DNS**, or run `levelrail-cli domains cutover shop.example.com --get-certificate`.
 3. Wait for step 2 to turn green. The certificate is requested through a DNS-01 challenge, which only needs a TXT record in your zone, so the old server keeps serving traffic meanwhile.
 

@@ -30,7 +30,7 @@ To check the script first, use the verified download in [Getting started](/getti
 </Step>
 <Step title="Sign in from your machine">
 
-On your own machine, with `levelrail-cli` installed ([Installing just the CLI](/installing#installing-just-the-cli)):
+On your own machine, with `levelrail-cli` installed ([Installing just the CLI](/install-the-cli#installing-just-the-cli)):
 
 ```bash
 levelrail-cli auth login --device --api-url https://console.example.com

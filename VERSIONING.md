@@ -25,7 +25,7 @@ The stable surface is the HTTP API, CLI flags and exit codes, stable IaC fields,
 - **HTTP API (v1 and v2):** routes, request and response fields and status codes. Removing or renaming one is breaking. See the [API reference](docs/api-reference.md).
 - **CLI:** command names, flag names, exit codes and `--json` fields. See the [CLI reference](docs/cli-reference.md).
 - **Terraform provider:** resource and attribute names and meaning. The provider is built from source today and has no separate release number. See [Terraform provider](docs/terraform-provider.md).
-- **Agent protocol:** the agent reports its version when it connects, and `APP_AGENT_MIN_VERSION` flags older agents. No wire compatibility promise is documented. See [Multi-node](docs/multi-node.md#agent-version).
+- **Agent protocol:** the agent reports its version when it connects, and `APP_AGENT_MIN_VERSION` flags older agents. No wire compatibility promise is documented. See [Multi-node](docs/node-security-and-upkeep.md#agent-version).
 - **Database schema:** migrations after the baseline must be additive, enforced by `go test ./internal/store`. The SQLite schema itself is internal, use the API. See [Upgrade compatibility](docs/upgrade-compatibility.md).
 - **Config:** documented `APP_*` variables. See [Environment variables](docs/environment-variables.md).
 

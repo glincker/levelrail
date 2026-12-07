@@ -116,7 +116,7 @@ The action's `status` output is `succeeded`, `failed`, or `skipped`.
 
 ## Not on GitHub?
 
-The action is a thin wrapper over two commands, so any CI works. Install the CLI with the [install script](/installing#installing-just-the-cli), export `APP_API_URL` and `APP_API_TOKEN`, then run `levelrail-cli apps deploy my-app --image "$IMAGE"` and `levelrail-cli apps wait my-app`. Both exit non-zero on failure.
+The action is a thin wrapper over two commands, so any CI works. Install the CLI with the [install script](/install-the-cli#installing-just-the-cli), export `APP_API_URL` and `APP_API_TOKEN`, then run `levelrail-cli apps deploy my-app --image "$IMAGE"` and `levelrail-cli apps wait my-app`. Both exit non-zero on failure.
 
 ## Where to go next
 

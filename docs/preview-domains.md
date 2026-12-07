@@ -41,4 +41,4 @@ Dashboard: open Platform, Ingress and use the Preview domain card. It shows the 
 
 ## DNS-01 token needs
 
-A wildcard certificate needs the ACME DNS-01 challenge, so Levelrail must be able to write TXT and wildcard records in the zone. Connect a DNS provider first (Cloudflare, Route53 or Google Cloud DNS, see [Domains and ingress](/domains-and-ingress#wildcard-domains-dns-01-providers)). For Cloudflare the token needs `Zone:DNS:Edit` and `Zone:Zone:Read` on the zone that contains the preview domain. The setup check does a safe DNS probe and names a missing scope.
+A wildcard certificate needs the ACME DNS-01 challenge, so Levelrail must be able to write TXT and wildcard records in the zone. Connect a DNS provider first (Cloudflare, Route53 or Google Cloud DNS, see [Domains and ingress](/domain-certificates#wildcard-domains-dns-01-providers)). For Cloudflare the token needs `Zone:DNS:Edit` and `Zone:Zone:Read` on the zone that contains the preview domain. The setup check does a safe DNS probe and names a missing scope.
