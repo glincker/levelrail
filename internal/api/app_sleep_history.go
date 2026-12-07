@@ -119,7 +119,7 @@ func (rt *Router) watchWake(name string, id int64, start time.Time, reason strin
 	hold := cfg.HoldTimeout(rt.wakeTiming(context.Background(), name).ReadyP95Ms)
 	go func() {
 		ctx := context.Background()
-		phases, ready := rt.holdUntilReady(ctx, name, start, hold, cfg.WakeProbeInterval)
+		phases, ready := rt.holdUntilReady(ctx, name, "", start, hold, cfg.WakeProbeInterval)
 		rt.recordWakePhases(ctx, id, phases)
 		rt.finishWake(ctx, name, id, start, hold, ready, reason)
 	}()

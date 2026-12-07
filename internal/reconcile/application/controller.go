@@ -710,6 +710,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		return reconcile.Result{}, nil
 	}
 	if gerr == nil && now != nil && desiredChanged(started, now) {
+		// A suspend pass already removed the containers: its verdict is the truth until the next pass.
+		if started.Suspended && !now.Suspended {
+			return result, rerr
+		}
 		return reconcile.Result{}, nil
 	}
 	c.trackInspect(ctx, started, result)

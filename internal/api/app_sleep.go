@@ -382,7 +382,7 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 	}
 	holding := setting.HoldRequests && err == nil && remaining > 0 && (setting.Sleeping || start.Sub(setting.Since) < hold)
 	if holding {
-		phases, ready := rt.holdUntilReady(r.Context(), name, wakeStart, remaining, cfg.WakeProbeInterval)
+		phases, ready := rt.holdUntilReady(r.Context(), name, r.Host, wakeStart, remaining, cfg.WakeProbeInterval)
 		rt.recordWakePhases(r.Context(), eventID, phases)
 		rt.finishWake(r.Context(), name, eventID, wakeStart, hold, ready, store.SleepReasonRequest)
 		if ready {
@@ -402,26 +402,32 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 // variable so tests can shorten it.
 var wakeIngressSettle = 200 * time.Millisecond
 
-// holdUntilReady waits up to timeout for a Ready=True condition on the app
-// recorded after since (a Ready from before it slept does not count), nudges the
-// ingress at once, then waits for an ingress pass recorded after that, so the
-// route already points at the new container, then a brief settle. false means it timed out.
-func (rt *Router) holdUntilReady(ctx context.Context, name string, since time.Time, timeout, poll time.Duration) (wakePhases, bool) {
+// readyPassReader is the reconcile engine's view of a controller's latest pass.
+type readyPassReader interface {
+	ReadyPassAfter(name string, since time.Time) (time.Time, bool)
+}
+
+// holdUntilReady waits up to timeout for the app to be Ready in a pass that
+// began after since, then for an ingress pass after that, then for host's
+// backend to answer, then a brief settle. false means it timed out.
+func (rt *Router) holdUntilReady(ctx context.Context, name, host string, since time.Time, timeout, poll time.Duration) (wakePhases, bool) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	ticker := time.NewTicker(poll)
 	defer ticker.Stop()
 	var readyAt time.Time
+	var mark uint64
 	var phases wakePhases
 	for {
 		if readyAt.IsZero() {
-			if readyAt = rt.readyConditionAfter(ctx, applicationControllerName(name), since); !readyAt.IsZero() {
+			if readyAt = rt.appReadyAfter(ctx, name, since); !readyAt.IsZero() {
 				ms := max(readyAt.Sub(since).Milliseconds(), 0)
 				phases.appReadyMs = &ms
+				mark = ingress.PassMark()
 				rt.nudgeReconciler()
 			}
-		} else if routed := rt.readyConditionAfter(ctx, wakeIngressController, readyAt); !routed.IsZero() {
-			ms := routed.Sub(readyAt).Milliseconds()
+		} else if routed := rt.routedAfter(ctx, readyAt, mark); !routed.IsZero() && rt.backendServing(ctx, host) {
+			ms := max(routed.Sub(readyAt).Milliseconds(), 0)
 			phases.routeMs = &ms
 			select {
 			case <-time.After(wakeIngressSettle):
@@ -436,6 +442,59 @@ func (rt *Router) holdUntilReady(ctx context.Context, name string, since time.Ti
 			return phases, false
 		}
 	}
+}
+
+// appReadyAfter asks the engine first: a Ready verdict equal to the one before
+// the sleep is never rewritten, so the stored condition alone can miss it.
+func (rt *Router) appReadyAfter(ctx context.Context, name string, since time.Time) time.Time {
+	if v, ok := rt.reconcileNudger.(readyPassReader); ok {
+		if at, ok := v.ReadyPassAfter(applicationControllerName(name), since); ok {
+			return at
+		}
+	}
+	return rt.readyConditionAfter(ctx, applicationControllerName(name), since)
+}
+
+// routedAfter is when an ingress pass begun after readiness was applied, or the zero time.
+func (rt *Router) routedAfter(ctx context.Context, readyAt time.Time, mark uint64) time.Time {
+	if mark > 0 && ingress.AppliedAfter(mark) {
+		return time.Now()
+	}
+	return rt.readyConditionAfter(ctx, wakeIngressController, readyAt)
+}
+
+// backendServing reports whether host's live route reaches a backend that
+// answers HTTP. A host the ingress does not route plainly is not gated.
+func (rt *Router) backendServing(ctx context.Context, host string) bool {
+	if host == "" {
+		return true
+	}
+	dial, known := ingress.BackendFor(host)
+	if !known {
+		return true
+	}
+	if dial == "" {
+		return false
+	}
+	return wakeBackendProbe(ctx, dial, host)
+}
+
+// wakeBackendProbe sends one HEAD to dial, bounded by the hold: any HTTP answer
+// means the app listens. A port proxy accepts and then closes when nothing listens behind it.
+var wakeBackendProbe = func(ctx context.Context, dial, host string) bool {
+	req, err := http.NewRequestWithContext(ctx, http.MethodHead, "http://"+dial+"/", nil)
+	if err != nil {
+		return false
+	}
+	req.Host = host
+	c := &http.Client{Transport: &http.Transport{DisableKeepAlives: true},
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := c.Do(req)
+	if err != nil {
+		return false
+	}
+	_ = resp.Body.Close()
+	return true
 }
 
 // wakeIngressController is the ingress reconciler's condition name.
