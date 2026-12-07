@@ -941,6 +941,7 @@ provider_pool.adoption_history
 provider_pool.call_timeout
 provider_pool.min_refresh_gap
 provider_pool.missing_after
+provider_pool.node_release_reissue_window
 provider_pool.node_release_ttl
 provider_pool.profile_bundle_max_bytes
 provider_pool.profile_passphrase_min_length

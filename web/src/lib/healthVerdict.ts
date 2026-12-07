@@ -162,12 +162,14 @@ export function healthVerdict(input: VerdictInput): HealthVerdict {
 
   const deployFailed = explain?.last_deploy?.status === 'failed'
   const serving = summary === 'Healthy'
-  // A failed deploy behind a release that still serves is degraded, not down.
+  // A failed deploy or its probe behind a release that still serves is degraded, not down.
   const failing =
     summary === 'Node offline' ||
-    Boolean(explain?.crashloop || explain?.failing_check || status?.backoff) ||
-    (explain?.state === 'failing' && !serving)
+    Boolean(explain?.crashloop || status?.backoff) ||
+    (!serving &&
+      Boolean(explain?.failing_check || explain?.state === 'failing'))
   const degraded =
+    Boolean(explain?.failing_check) ||
     explain?.state === 'degraded' ||
     explain?.state === 'failing' ||
     summary === 'Attention needed' ||

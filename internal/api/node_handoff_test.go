@@ -218,16 +218,70 @@ func TestHandoffClaimForceNeedsNodeNameAndOneMode(t *testing.T) {
 	}
 }
 
-func TestHandoffSecondReleaseIsConflict(t *testing.T) {
+func TestHandoffRepeatReleaseReissuesToSameReceiverOnly(t *testing.T) {
 	a := newHandoffSide(t, "")
 	b := newHandoffSide(t, "")
-	seedReleasable(t, a)
+	pid := seedReleasable(t, a)
+	ctx := context.Background()
 	body := `{"to_key_id":"` + b.rt.ownKeyID() + `","confirm":"edge-1"}`
-	if code, out := a.do(t, http.MethodPost, "/api/v1/nodes/node_1/release", body); code != http.StatusOK {
-		t.Fatalf("first release = %d %s", code, out)
+	release := func(body string) (int, signed.Release) {
+		t.Helper()
+		code, out := a.do(t, http.MethodPost, "/api/v1/nodes/node_1/release", body)
+		var res struct {
+			Record signed.Release `json:"record"`
+		}
+		_ = json.Unmarshal([]byte(out), &res)
+		return code, res.Record
 	}
-	if code, _ := a.do(t, http.MethodPost, "/api/v1/nodes/node_1/release", body); code != http.StatusConflict {
-		t.Fatalf("second release = %d, want 409", code)
+	hashOf := func(r signed.Release) string {
+		h, _ := r.Hash()
+		return h
+	}
+	code, first := release(body)
+	if code != http.StatusOK {
+		t.Fatalf("first release = %d", code)
+	}
+	code, again := release(body)
+	if code != http.StatusOK || hashOf(again) != hashOf(first) {
+		t.Fatalf("a live record must come back unchanged: %d", code)
+	}
+	if code, _ := release(`{"to_key_id":"` + strings.Repeat("cd", 8) + `","confirm":"edge-1"}`); code != http.StatusConflict {
+		t.Fatalf("another receiver = %d, want 409", code)
+	}
+
+	state, err := a.db.GetNodeRelease(ctx, "node_1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stale, err := signed.BuildRelease(a.signer, a.rt.anchorKey.PublicKey, b.rt.ownKeyID(), "node_1", "edge-1", signed.MachineRef{Provider: "hostinger", MachineID: "101"}, time.Now().Add(-time.Hour), time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := json.Marshal(stale)
+	state.Record = string(raw)
+	if err := a.db.SaveNodeRelease(ctx, state); err != nil {
+		t.Fatal(err)
+	}
+	code, fresh := release(body)
+	if code != http.StatusOK || hashOf(fresh) == hashOf(stale) || hashOf(fresh) == hashOf(first) {
+		t.Fatalf("an expired record must be replaced: %d", code)
+	}
+
+	if err := a.db.SetConnectionProfileHolder(ctx, pid, a.rt.ownKeyID()); err != nil {
+		t.Fatal(err)
+	}
+	if code, _ := release(body); code != http.StatusConflict {
+		t.Fatalf("release after the profile moved = %d, want 409", code)
+	}
+}
+
+func TestHandoffClaimUsesProfileSSHSettings(t *testing.T) {
+	p := store.ConnectionProfile{User: "deploy", Port: 2222}
+	if got := withProfileSSH(adoptOptions{}, p); got.Username != "deploy" || got.Port != 2222 {
+		t.Fatalf("saved settings ignored: %+v", got)
+	}
+	if got := withProfileSSH(adoptOptions{Username: "root", Port: 22}, p); got.Username != "root" || got.Port != 22 {
+		t.Fatalf("explicit settings must win: %+v", got)
 	}
 }
 
@@ -247,5 +301,120 @@ func TestHandoffForceClaimNeedsAckForOtherHolder(t *testing.T) {
 	claim := "/api/v1/connection-profiles/" + bp.ID + "/claim"
 	if code, _ := b.do(t, http.MethodPost, claim, `{"force":true,"node_name":"edge-1"}`); code != http.StatusConflict {
 		t.Fatalf("force over another holder = %d, want 409", code)
+	}
+}
+
+// claimSide is a receiver with the account, profile and trust a record claim needs.
+func claimSide(t *testing.T, a handoffSide, fake *hostingerfake.Server) (handoffSide, string, string) {
+	t.Helper()
+	b := newHandoffSide(t, fake.URL)
+	if code, body := b.do(t, http.MethodPost, "/api/v1/cloud-accounts", `{"provider":"hostinger","method":"api_token","token":"`+fake.Token+`","label":"main","verify":true,"id":"hostinger-main"}`); code != http.StatusCreated {
+		t.Fatalf("account = %d %s", code, body)
+	}
+	_, body := b.do(t, http.MethodPost, "/api/v1/connection-profiles", handoffProfile)
+	var bp connectionProfileWire
+	_ = json.Unmarshal([]byte(body), &bp)
+	profileStepUp(t, b.rt, b.cookie)
+	if code, _ := b.do(t, http.MethodPost, "/api/v1/connection-profiles/trusted-instances", `{"publicKey":"`+a.rt.anchorKey.PublicKey+`","label":"old"}`); code != http.StatusCreated {
+		t.Fatalf("trust = %d", code)
+	}
+	return b, bp.ID, "/api/v1/connection-profiles/" + bp.ID + "/claim"
+}
+
+func releaseRecord(t *testing.T, a handoffSide, to string) (int, signed.Release) {
+	t.Helper()
+	code, out := a.do(t, http.MethodPost, "/api/v1/nodes/node_1/release", `{"to_key_id":"`+to+`","confirm":"edge-1"}`)
+	var res struct {
+		Record signed.Release `json:"record"`
+	}
+	_ = json.Unmarshal([]byte(out), &res)
+	return code, res.Record
+}
+
+// expireSaved swaps the saved record for an expired one so the next release signs a new record.
+func expireSaved(t *testing.T, a handoffSide) {
+	t.Helper()
+	state, err := a.db.GetNodeRelease(context.Background(), "node_1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	state.Record = "{}"
+	if err := a.db.SaveNodeRelease(context.Background(), state); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestHandoffReissuedRecordOfClaimedReleaseRefused(t *testing.T) {
+	fake := hostingerfake.New()
+	defer fake.Close()
+	a := newHandoffSide(t, "")
+	seedReleasable(t, a)
+	b, _, claim := claimSide(t, a, fake)
+	_, first := releaseRecord(t, a, b.rt.ownKeyID())
+	expireSaved(t, a)
+	code, again := releaseRecord(t, a, b.rt.ownKeyID())
+	firstHash, _ := first.Hash()
+	againHash, _ := again.Hash()
+	firstKey, _ := first.ClaimKey()
+	againKey, _ := again.ClaimKey()
+	if code != http.StatusOK || firstHash == againHash || firstKey != againKey {
+		t.Fatalf("re-issue must be a new record of the same release: %d", code)
+	}
+	if fresh, err := b.db.UseReleaseRecordHash(context.Background(), firstKey); err != nil || !fresh {
+		t.Fatalf("mark used = %v %v", fresh, err)
+	}
+	for _, rec := range []signed.Release{first, again} {
+		raw, _ := json.Marshal(rec)
+		body := `{"record":` + string(raw) + `,"host_key":"SHA256:` + strings.Repeat("A", 43) + `","control_plane_addr":"cp.example.com:8443"}`
+		if code, out := b.do(t, http.MethodPost, claim, body); code != http.StatusConflict || !strings.Contains(out, "already used") {
+			t.Fatalf("second use = %d %s, want 409", code, out)
+		}
+	}
+}
+
+func TestHandoffRecordClaimRefusesOtherHolder(t *testing.T) {
+	fake := hostingerfake.New()
+	defer fake.Close()
+	a := newHandoffSide(t, "")
+	seedReleasable(t, a)
+	b, pid, claim := claimSide(t, a, fake)
+	_, rec := releaseRecord(t, a, b.rt.ownKeyID())
+	if err := b.db.SetConnectionProfileHolder(context.Background(), pid, strings.Repeat("ab", 8)); err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := json.Marshal(rec)
+	if code, out := b.do(t, http.MethodPost, claim, `{"record":`+string(raw)+`}`); code != http.StatusConflict || !strings.Contains(out, "holds the profile") {
+		t.Fatalf("holder mismatch = %d %s, want 409", code, out)
+	}
+}
+
+func TestHandoffReissueRefusedAfterWindowOrRelink(t *testing.T) {
+	a := newHandoffSide(t, "")
+	b := newHandoffSide(t, "")
+	seedReleasable(t, a)
+	ctx := context.Background()
+	if code, _ := releaseRecord(t, a, b.rt.ownKeyID()); code != http.StatusOK {
+		t.Fatalf("release = %d", code)
+	}
+	state, err := a.db.GetNodeRelease(ctx, "node_1")
+	if err != nil || state.FirstIssuedAt == "" || state.ReleaseID == "" {
+		t.Fatalf("state = %+v %v", state, err)
+	}
+	seedNode(t, a.db, "node_2", "edge-2")
+	if err := a.db.SaveNodeProviderLink(ctx, store.NodeProviderLink{NodeID: "node_2", AccountID: "hostinger-main", Provider: "hostinger", MachineID: "101"}); err != nil {
+		t.Fatal(err)
+	}
+	if code, _ := releaseRecord(t, a, b.rt.ownKeyID()); code != http.StatusConflict {
+		t.Fatalf("re-issue after the machine is linked again = %d, want 409", code)
+	}
+	if _, err := a.db.DeleteNodeProviderLink(ctx, "node_2"); err != nil {
+		t.Fatal(err)
+	}
+	state.FirstIssuedAt = time.Now().Add(-25 * time.Hour).UTC().Format(time.RFC3339)
+	if err := a.db.SaveNodeRelease(ctx, state); err != nil {
+		t.Fatal(err)
+	}
+	if code, _ := releaseRecord(t, a, b.rt.ownKeyID()); code != http.StatusConflict {
+		t.Fatalf("re-issue after the window = %d, want 409", code)
 	}
 }

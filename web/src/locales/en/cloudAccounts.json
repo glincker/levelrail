@@ -669,6 +669,7 @@
     "claimStarted": "Adoption started.",
     "release": "Release",
     "claim": "Claim",
-    "close": "Close"
+    "close": "Close",
+    "acknowledgeHolder": "Another instance may still hold this profile. Take it anyway."
   }
 }

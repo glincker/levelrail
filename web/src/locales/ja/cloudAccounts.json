@@ -669,6 +669,7 @@
     "claimStarted": "Adoption started.",
     "release": "Release",
     "claim": "Claim",
-    "close": "Close"
+    "close": "Close",
+    "acknowledgeHolder": "別のインスタンスがこのプロファイルをまだ保持している可能性があります。それでも引き継ぎます。"
   }
 }

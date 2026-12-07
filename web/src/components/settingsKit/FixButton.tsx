@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
@@ -19,11 +19,15 @@ export interface FixButtonProps {
   confirm?: { title: string; consequences: [string, ...string[]] }
   /** The one primary step of a page. */
   primary?: boolean
+  /** The requested work finished, so the button is offered again. */
+  settled?: boolean
+  /** Longest wait for the check; unset or 0 waits for the source. */
+  timeoutMs?: number
 }
 
 type Phase = 'idle' | 'pending' | 'checking'
 
-// "Checking the fix" ends when the source stops reporting the issue, not on a timer.
+// "Checking the fix" ends when the source clears, the work settles or the wait runs out.
 export function FixButton({
   label,
   effect,
@@ -31,14 +35,22 @@ export function FixButton({
   onFix,
   confirm,
   primary = false,
+  settled = false,
+  timeoutMs,
 }: FixButtonProps) {
   const { t } = useTranslation('settingsKit')
   const effectId = useId()
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState<string | null>(null)
 
+  useEffect(() => {
+    if (phase !== 'checking' || !timeoutMs) return
+    const timer = setTimeout(() => setPhase('idle'), timeoutMs)
+    return () => clearTimeout(timer)
+  }, [phase, timeoutMs])
+
   // Reset so a recurring issue offers the button again.
-  if (!active && phase === 'checking') setPhase('idle')
+  if ((!active || settled) && phase === 'checking') setPhase('idle')
   if (!active) return null
 
   async function run() {

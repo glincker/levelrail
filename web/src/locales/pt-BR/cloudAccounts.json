@@ -669,6 +669,7 @@
     "claimStarted": "Adoption started.",
     "release": "Release",
     "claim": "Claim",
-    "close": "Close"
+    "close": "Close",
+    "acknowledgeHolder": "Outra instância ainda pode estar com este perfil. Assumir mesmo assim."
   }
 }

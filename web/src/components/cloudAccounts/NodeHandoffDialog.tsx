@@ -44,6 +44,7 @@ export function NodeHandoffDialog({
   const [confirm, setConfirm] = useState('')
   const [recordText, setRecordText] = useState('')
   const [force, setForce] = useState(false)
+  const [ackHolder, setAckHolder] = useState(false)
   const [hostKey, setHostKey] = useState('')
   const [released, setReleased] = useState<ReleaseResult | null>(null)
   const [claimed, setClaimed] = useState<ClaimResult | null>(null)
@@ -65,6 +66,7 @@ export function NodeHandoffDialog({
         profileId: target.profileId,
         record: force ? undefined : (record ?? undefined),
         force,
+        acknowledgeOtherHolder: force && ackHolder ? true : undefined,
         nodeName: force ? confirm : undefined,
         hostKey: hostKey || undefined,
       },
@@ -120,16 +122,29 @@ export function NodeHandoffDialog({
                     checked={force}
                     onChange={(e) => {
                       setForce(e.target.checked)
+                      setAckHolder(false)
                     }}
                   />
                   {t('handoff.force')}
                 </label>
                 {force ? (
-                  <Alert variant="destructive">
-                    <AlertDescription>
-                      {t('handoff.forceWarning')}
-                    </AlertDescription>
-                  </Alert>
+                  <>
+                    <Alert variant="destructive">
+                      <AlertDescription>
+                        {t('handoff.forceWarning')}
+                      </AlertDescription>
+                    </Alert>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={ackHolder}
+                        onChange={(e) => {
+                          setAckHolder(e.target.checked)
+                        }}
+                      />
+                      {t('handoff.acknowledgeHolder')}
+                    </label>
+                  </>
                 ) : (
                   <textarea
                     className="h-28 w-full rounded-md border p-2 font-mono text-xs"

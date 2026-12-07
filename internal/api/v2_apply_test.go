@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -118,5 +120,31 @@ func TestV2ApplyDryRunMergesWithoutWriting(t *testing.T) {
 	}
 	if svc, _ := db.GetDesiredService(ctx, "web"); svc.Port != 80 {
 		t.Fatalf("dry run changed the app: port %d", svc.Port)
+	}
+}
+
+// The dashboard shows these documents; its own test pins them to the same files.
+func TestV2ApplyAcceptsDashboardPatchDocuments(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web", Image: "nginx:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	for file, field := range map[string]string{"apply-rollout.yaml": "max_surge", "apply-hooks.yaml": "preDeploy"} {
+		raw, err := os.ReadFile(filepath.Join("..", "..", "web", "src", "lib", "__fixtures__", file)) //nolint:gosec // fixed fixture names
+		if err != nil {
+			t.Fatal(err)
+		}
+		docs, issues := iac.ParseDocuments([]iac.Source{{Name: file, Data: raw}})
+		if len(issues) > 0 || len(docs) != 1 || docs[0].Name != "web" || docs[0].Kind != iac.KindApp {
+			t.Fatalf("%s: parse = %+v", file, issues)
+		}
+		req := authedRequest(t, cookie, http.MethodPatch, "/api/v2/apps/web?fieldManager=ui&dryRun=All", string(raw))
+		req.Header.Set("Content-Type", "application/apply-patch+yaml")
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), field) {
+			t.Fatalf("%s: %d %s", file, rec.Code, rec.Body.String())
+		}
 	}
 }

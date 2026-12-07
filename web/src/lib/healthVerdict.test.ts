@@ -48,7 +48,24 @@ describe('healthVerdict', () => {
       undefined,
     ],
     [
-      'a failing probe is failing since the first failure',
+      'a failing probe with nothing serving is failing',
+      {
+        conditions: [cond('False')],
+        explain: explain({
+          state: 'failing',
+          failing_check: {
+            target: '/healthz',
+            status_code: 503,
+            since: '2026-12-01T11:00:00Z',
+            last_probed: '2026-12-01T11:05:00Z',
+          },
+        }),
+      },
+      'failing',
+      '2026-12-01T11:00:00Z',
+    ],
+    [
+      'a failing probe behind a serving release is degraded',
       {
         conditions: [cond('True')],
         explain: explain({
@@ -61,7 +78,7 @@ describe('healthVerdict', () => {
           },
         }),
       },
-      'failing',
+      'degraded',
       '2026-12-01T11:00:00Z',
     ],
     [

@@ -189,6 +189,30 @@ describe('settings kit', () => {
     expect(screen.getByRole('button', { name: 'Turn on' })).toBeEnabled()
   })
 
+  it('offers the button again when the work settles or the wait ends', async () => {
+    const user = userEvent.setup()
+    const ui = (settled: boolean, timeoutMs?: number) => (
+      <Providers>
+        <FixButton
+          label="Restart"
+          effect="restart"
+          active
+          settled={settled}
+          timeoutMs={timeoutMs}
+          onFix={() => Promise.resolve()}
+        />
+      </Providers>
+    )
+    const view = render(ui(false))
+    await user.click(screen.getByRole('button', { name: 'Restart' }))
+    expect(await screen.findByText('Checking the fix')).toBeInTheDocument()
+    view.rerender(ui(true))
+    expect(screen.getByRole('button', { name: 'Restart' })).toBeEnabled()
+    view.rerender(ui(false, 20))
+    await user.click(screen.getByRole('button', { name: 'Restart' }))
+    expect(await screen.findByRole('button', { name: 'Restart' })).toBeEnabled()
+  })
+
   it('focuses search on slash and opens the first hit on Enter', async () => {
     const user = userEvent.setup()
     const onOpen = vi.fn()

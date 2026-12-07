@@ -1,6 +1,7 @@
 // The one place that gathers verdict inputs, so header badge and page agree.
 import { useQuery } from '@tanstack/react-query'
 import { healthVerdict, type HealthVerdict } from '../../lib/healthVerdict'
+import { restartTimestamps } from '../../lib/restartSamples'
 import { appSleepQueryOptions } from '../../queries/appSleep'
 import { appStatusQueryOptions } from '../../queries/appStatus'
 import { useAppTimeline } from '../../queries/appTimeline'
@@ -27,7 +28,7 @@ export function useHealthVerdict(name: string, enabled = true) {
     useDayRange(),
     { enabled },
   )
-  const restartTimes = restarts.data?.points.map((p) => p.timestamp)
+  const restartTimes = restarts.data && restartTimestamps(restarts.data.points)
   const live = status.data?.conditions
   const verdict: HealthVerdict = healthVerdict({
     conditions: live && live.length > 0 ? live : deployConditions,

@@ -51,7 +51,9 @@ type MachineRef struct {
 
 // ReleaseBody is the signed body of a release record.
 type ReleaseBody struct {
-	Version   int        `json:"version"`
+	Version int `json:"version"`
+	// ReleaseID stays the same when a record is issued again; empty on older records.
+	ReleaseID string     `json:"releaseId,omitempty"`
 	Nonce     string     `json:"nonce"`
 	IssuedAt  string     `json:"issuedAt"`
 	ExpiresAt string     `json:"expiresAt"`
@@ -74,7 +76,15 @@ type Release struct {
 
 // BuildRelease signs a record for one node from the releasing instance to toKeyID.
 func BuildRelease(s Signer, publicKey, toKeyID, nodeID, nodeName string, m MachineRef, now time.Time, ttl time.Duration) (Release, error) {
+	return BuildReleaseWithID(s, "", publicKey, toKeyID, nodeID, nodeName, m, now, ttl)
+}
+
+// BuildReleaseWithID signs a record that carries releaseID, so a re-issue counts as the same release.
+func BuildReleaseWithID(s Signer, releaseID, publicKey, toKeyID, nodeID, nodeName string, m MachineRef, now time.Time, ttl time.Duration) (Release, error) {
 	// ref: bd9fd6eaa641
+	if releaseID != "" && !releaseNonceRe.MatchString(releaseID) {
+		return Release{}, errors.New("connprofile: the release id is not valid")
+	}
 	if ttl <= 0 || ttl > MaxReleaseTTL {
 		return Release{}, ErrReleaseLifetime
 	}
@@ -93,7 +103,7 @@ func BuildRelease(s Signer, publicKey, toKeyID, nodeID, nodeName string, m Machi
 		return Release{}, edsig.ErrKeyMismatch
 	}
 	body, err := json.Marshal(ReleaseBody{
-		Version: 1, Nonce: hex.EncodeToString(raw), IssuedAt: now.UTC().Format(time.RFC3339), ExpiresAt: now.UTC().Add(ttl).Format(time.RFC3339),
+		Version: 1, ReleaseID: releaseID, Nonce: hex.EncodeToString(raw), IssuedAt: now.UTC().Format(time.RFC3339), ExpiresAt: now.UTC().Add(ttl).Format(time.RFC3339),
 		FromKeyID: edsig.KeyIDOf(ed25519.PublicKey(pub)), ToKeyID: toKeyID, NodeID: nodeID, NodeName: nodeName, Machine: m,
 	})
 	if err != nil {
@@ -161,6 +171,19 @@ func (r Release) Hash() (string, error) {
 	return hex.EncodeToString(sum[:]), nil
 }
 
+// ClaimKey is what a receiver marks used: the release id when carried, else the record hash.
+func (r Release) ClaimKey() (string, error) {
+	b, err := r.Body()
+	if err != nil {
+		return "", err
+	}
+	if b.ReleaseID == "" {
+		return r.Hash()
+	}
+	sum := sha256.Sum256([]byte(ReleaseDomain + "\nrelease\n" + b.FromKeyID + "\n" + b.ReleaseID))
+	return hex.EncodeToString(sum[:]), nil
+}
+
 // Body decodes and shape checks the signed body.
 func (r Release) Body() (ReleaseBody, error) {
 	var b ReleaseBody
@@ -168,7 +191,7 @@ func (r Release) Body() (ReleaseBody, error) {
 		return ReleaseBody{}, ErrBadRelease
 	}
 	if !releaseNonceRe.MatchString(b.Nonce) || !releaseKeyIDRe.MatchString(b.FromKeyID) || !releaseKeyIDRe.MatchString(b.ToKeyID) ||
-		b.NodeID == "" || b.NodeName == "" || b.Machine.Provider == "" {
+		b.NodeID == "" || b.NodeName == "" || b.Machine.Provider == "" || (b.ReleaseID != "" && !releaseNonceRe.MatchString(b.ReleaseID)) {
 		return ReleaseBody{}, ErrBadRelease
 	}
 	return b, nil

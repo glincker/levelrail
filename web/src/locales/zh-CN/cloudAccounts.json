@@ -669,6 +669,7 @@
     "claimStarted": "Adoption started.",
     "release": "Release",
     "claim": "Claim",
-    "close": "Close"
+    "close": "Close",
+    "acknowledgeHolder": "另一个实例可能仍持有此配置文件。仍要接管。"
   }
 }

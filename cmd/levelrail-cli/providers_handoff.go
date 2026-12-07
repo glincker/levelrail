@@ -19,6 +19,9 @@ func providersHandoffUsage(prog string) string {
   %[1]s providers release NODE --to KEY-ID --confirm NODE [--out FILE]   hand a node to another instance: cordon, drain, revoke its certificate, print a signed record
   %[1]s providers claim PROFILE --record FILE [--host-key SHA256:...]    take over a released node (the host key must be confirmed)
   %[1]s providers claim PROFILE --force --node NAME [--host-key ...]     claim without a record when the old instance is gone
+      add --acknowledge-other-holder to take a profile another instance still holds
+
+A repeated release with the same --to returns the record again, or a new one once it expired.
 
 The receiving instance must trust the releasing key first (providers profiles trust). A record is single use.
 `, prog)
@@ -79,11 +82,12 @@ func runProviderRelease(prog string, args []string, stdout, stderr io.Writer, lo
 
 func runProviderClaim(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var recordFile, nodeName, hostKey, cpAddr string
-	var force, keyInstalled bool
+	var force, keyInstalled, ackHolder bool
 	setup := func(fs *flag.FlagSet) {
 		fs.StringVar(&recordFile, "record", "", "signed release record file")
 		fs.BoolVar(&force, "force", false, "claim without a record, for when the old instance is gone")
 		fs.StringVar(&nodeName, "node", "", "node name, required with --force")
+		fs.BoolVar(&ackHolder, "acknowledge-other-holder", false, "with --force, take a profile another instance still holds")
 		fs.StringVar(&hostKey, "host-key", "", "host key fingerprint you confirmed")
 		fs.StringVar(&cpAddr, "control-plane-addr", "", "address the new agent dials back")
 		fs.BoolVar(&keyInstalled, "key-installed", false, "the adoption key is already on the machine")
@@ -91,6 +95,9 @@ func runProviderClaim(prog string, args []string, stdout, stderr io.Writer, look
 	return cloudCall(prog, "providers claim", args, stdout, stderr, lookupEnv, setup, func(c *apiclient.Client, pos []string, _ outputFlags) (any, func(), error) {
 		if len(pos) != 1 || (recordFile == "") == !force {
 			return nil, nil, newValidationError("usage: providers claim PROFILE --record FILE | --force --node NAME")
+		}
+		if ackHolder && !force {
+			return nil, nil, newValidationError("--acknowledge-other-holder only applies with --force")
 		}
 		ctx := context.Background()
 		id, err := profileRef(ctx, c, pos[0])
@@ -109,6 +116,9 @@ func runProviderClaim(prog string, args []string, stdout, stderr io.Writer, look
 		}
 		if force {
 			body["force"], body["node_name"] = true, nodeName
+			if ackHolder {
+				body["acknowledge_other_holder"] = true
+			}
 		} else {
 			f, oerr := os.Open(recordFile) //nolint:gosec // the operator names the record file
 			if oerr != nil {

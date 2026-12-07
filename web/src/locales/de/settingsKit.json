@@ -246,7 +246,9 @@
       "detail": "{{failed}} von {{probes}} Prüfungen fehlgeschlagen, {{days}} Tage mit Daten",
       "noData": "Für diesen Monat keine Prüfungen erfasst.",
       "cta": "Noch nicht auf der Statusseite, daher keine Verfügbarkeit.",
-      "add": "Zur Statusseite hinzufügen"
+      "add": "Zur Statusseite hinzufügen",
+      "failed": "Der Verfügbarkeitsbericht konnte nicht geladen werden.",
+      "retry": "Erneut versuchen"
     }
   },
   "spPage": "Statusseite",

@@ -18,6 +18,7 @@ import { FixButton } from '../settingsKit/FixButton'
 import { CategoryLink } from './CategoryLink'
 import { DetectProbe } from './DetectProbe'
 import { logWindow } from './logWindow'
+import { RestartFix } from './RestartFix'
 import type { HealthActions } from './useHealthActions'
 
 interface Problem {
@@ -137,7 +138,7 @@ function useProblems({
   if (check) {
     problems.push({
       key: 'probe',
-      severity: 'danger',
+      severity: verdict.state === 'failing' ? 'danger' : 'warning',
       title: t('healthPage.problems.probe'),
       detail: (
         <>
@@ -222,12 +223,7 @@ function useProblems({
           ) : null}
           {logs(verdict.since)}
           {actions.canDeploy ? (
-            <FixButton
-              label={t('healthPage.action.restart')}
-              effect={t('healthPage.action.restartEffect')}
-              active
-              onFix={actions.restart}
-            />
+            <RestartFix app={name} onRestart={actions.restart} />
           ) : null}
           {actions.canDeploy && backoff ? (
             <FixButton

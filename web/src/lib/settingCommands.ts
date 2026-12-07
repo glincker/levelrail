@@ -13,8 +13,8 @@ export interface SettingCommandSet {
   view: string[]
   /** Change commands, current values filled in where known. */
   change?: (app: string, v: SettingValues) => string[]
-  /** Spec-only settings: the YAML to put in the app file before apply. */
-  yaml?: string
+  /** Spec-only settings: a complete patch document for server side apply. */
+  yaml?: (app: string) => string
 }
 
 type Entry = ((app: string) => SettingCommandSet) | { missing: true }
@@ -28,7 +28,7 @@ function val(v: SettingValues, key: string, placeholder: string): string {
 function set(
   view: (a: string) => string[],
   change?: (a: string, v: SettingValues) => string[],
-  yaml?: string,
+  yaml?: (app: string) => string,
 ): Entry {
   return (app) => ({
     view: view(shellQuote(app)),
@@ -38,6 +38,23 @@ function set(
 }
 
 const toggle = (v: SettingValues) => (v.enabled ? 'disable' : 'enable')
+
+// Only the listed fields are sent, so the rest of the app stays as it is.
+const patchDoc = (block: string[]) => (app: string) =>
+  [
+    'version: 1',
+    'kind: App',
+    'metadata:',
+    `  name: ${JSON.stringify(app)}`,
+    'spec:',
+    '  service:',
+    ...block.map((line) => `    ${line}`),
+  ].join('\n') + '\n'
+
+// One manager per setting: a manager that stops sending a field removes it.
+const patchApply = (setting: string) => () => [
+  `apply --server-side --field-manager settings-${setting} -f app.yaml`,
+]
 
 export const SETTING_COMMANDS: Record<SettingId, Entry> = {
   buildHooks: set(
@@ -64,13 +81,13 @@ export const SETTING_COMMANDS: Record<SettingId, Entry> = {
   ),
   rolloutPolicy: set(
     (a) => [`rollout waves ${a}`],
-    () => ['apply -f app.yaml'],
-    'rollout:\n  maxSurge: 1\n  maxUnavailable: 0',
+    patchApply('rollout'),
+    patchDoc(['rollout:', '  max_surge: "1"', '  max_unavailable: "0"']),
   ),
   hooks: set(
     (a) => [`apps get ${a}`, `apps hook-runs ${a}`],
-    () => ['apply -f app.yaml'],
-    'hooks:\n  preDeploy: "COMMAND"\n  postDeploy: "COMMAND"',
+    patchApply('hooks'),
+    patchDoc(['hooks:', '  preDeploy: "COMMAND"', '  postDeploy: "COMMAND"']),
   ),
   safety: set(
     (a) => [`apps deploy-safety show ${a}`],
@@ -209,7 +226,7 @@ export function settingCommandLines(
   return {
     view: spec.view.map(full),
     change: (spec.change?.(app, values) ?? []).map(full),
-    yaml: spec.yaml,
+    yaml: spec.yaml?.(app),
   }
 }
 

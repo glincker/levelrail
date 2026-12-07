@@ -253,7 +253,9 @@
       "detail": "{{failed}} vérifications sur {{probes}} en échec, {{days}} jours de données",
       "noData": "Aucune vérification ce mois-ci.",
       "cta": "Pas encore sur la page de statut, donc pas de chiffre de disponibilité.",
-      "add": "Ajouter à la page de statut"
+      "add": "Ajouter à la page de statut",
+      "failed": "Impossible de charger le rapport de disponibilité.",
+      "retry": "Réessayer"
     }
   },
   "spPage": "Page de statut",

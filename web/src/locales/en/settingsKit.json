@@ -246,7 +246,9 @@
       "detail": "{{failed}} of {{probes}} checks failed, {{days}} days with data",
       "noData": "No checks recorded for this month.",
       "cta": "Not on the status page yet, so there is no uptime figure.",
-      "add": "Add to status page"
+      "add": "Add to status page",
+      "failed": "The uptime report could not be loaded.",
+      "retry": "Try again"
     }
   },
   "spPage": "Status page",

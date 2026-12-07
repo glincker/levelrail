@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 
 interface UptimeRow {
   component: string
@@ -39,7 +39,28 @@ export function AppUptimeReport({ app }: Readonly<{ app: string }>) {
     retry: false,
   })
   if (report.isPending) return null
-  const row = report.data?.rows.find((r) => r.target === app)
+  // A failed request says nothing about whether the app is listed.
+  if (report.isError) {
+    return (
+      <section
+        aria-label={t('healthPage.uptime.title')}
+        className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3"
+      >
+        <p role="alert" className="min-w-0 flex-1 basis-52 text-sm">
+          {t('healthPage.uptime.failed')}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => void report.refetch()}
+        >
+          {t('healthPage.uptime.retry')}
+        </Button>
+      </section>
+    )
+  }
+  const row = report.data.rows.find((r) => r.target === app)
 
   // Without a row this month and on the current month, the app is not listed.
   if (!row && month === currentMonth()) {

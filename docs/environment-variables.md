@@ -1237,6 +1237,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PROVIDER_POOL_CALL_TIMEOUT` | [`provider_pool.call_timeout`](/runtime-settings#experimental) | `20s` |
 | `APP_PROVIDER_POOL_MIN_REFRESH_GAP` | [`provider_pool.min_refresh_gap`](/runtime-settings#experimental) | `30s` |
 | `APP_PROVIDER_POOL_MISSING_AFTER` | [`provider_pool.missing_after`](/runtime-settings#experimental) | `3` |
+| `APP_NODE_RELEASE_REISSUE_WINDOW` | [`provider_pool.node_release_reissue_window`](/runtime-settings#experimental) | `24h` |
 | `APP_NODE_RELEASE_TTL` | [`provider_pool.node_release_ttl`](/runtime-settings#experimental) | `15m` |
 | `APP_PROFILE_BUNDLE_MAX_BYTES` | [`provider_pool.profile_bundle_max_bytes`](/runtime-settings#experimental) | `1048576` |
 | `APP_PROFILE_PASSPHRASE_MIN_LENGTH` | [`provider_pool.profile_passphrase_min_length`](/runtime-settings#experimental) | `12` |

@@ -4,9 +4,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { NodeHandoffDialog } from './NodeHandoffDialog'
 
 const mutate = vi.fn()
+const claimMutate = vi.fn()
 vi.mock('../../queries/nodeHandoff', () => ({
   useReleaseNode: () => ({ mutate, isPending: false, error: null }),
-  useClaimProfile: () => ({ mutate: vi.fn(), isPending: false, error: null }),
+  useClaimProfile: () => ({
+    mutate: claimMutate,
+    isPending: false,
+    error: null,
+  }),
 }))
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
@@ -34,5 +39,27 @@ describe('NodeHandoffDialog', () => {
       { nodeId: 'n1', toKeyId: fakeKeyId, confirm: 'edge-1' },
       expect.any(Object),
     )
+  })
+
+  it('sends the holder acknowledgement only after it is ticked', async () => {
+    render(
+      <NodeHandoffDialog
+        target={{ mode: 'claim', profileId: 'p1', profileName: 'edge' }}
+        onClose={() => undefined}
+      />,
+    )
+    await userEvent.click(screen.getByLabelText('handoff.force'))
+    await userEvent.type(screen.getByRole('textbox'), 'edge-1')
+    const claim = screen.getByRole('button', { name: 'handoff.claim' })
+    await userEvent.click(claim)
+    expect(claimMutate.mock.lastCall?.[0]).toMatchObject({
+      acknowledgeOtherHolder: undefined,
+    })
+    await userEvent.click(screen.getByLabelText('handoff.acknowledgeHolder'))
+    await userEvent.click(claim)
+    expect(claimMutate.mock.lastCall?.[0]).toMatchObject({
+      force: true,
+      acknowledgeOtherHolder: true,
+    })
   })
 })

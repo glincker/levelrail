@@ -18,6 +18,8 @@ export interface ClaimInput {
   profileId: string
   record?: Record<string, unknown>
   force?: boolean
+  /** Confirms a force claim over a profile another instance holds. */
+  acknowledgeOtherHolder?: boolean
   nodeName?: string
   hostKey?: string
 }
@@ -45,7 +47,14 @@ export function useReleaseNode() {
 
 export function useClaimProfile() {
   return useApiMutation<ClaimResult, ClaimInput>({
-    fn: ({ profileId, record, force, nodeName, hostKey }) =>
+    fn: ({
+      profileId,
+      record,
+      force,
+      acknowledgeOtherHolder,
+      nodeName,
+      hostKey,
+    }) =>
       apiRequest<ClaimResult>(
         `/api/v1/connection-profiles/${encodeURIComponent(profileId)}/claim`,
         {
@@ -53,6 +62,7 @@ export function useClaimProfile() {
           body: {
             record,
             force,
+            acknowledge_other_holder: acknowledgeOtherHolder,
             node_name: nodeName,
             host_key: hostKey,
           },

@@ -253,7 +253,9 @@
       "detail": "{{failed}} de {{probes}} comprobaciones fallidas, {{days}} días con datos",
       "noData": "No hay comprobaciones registradas este mes.",
       "cta": "Aún no está en la página de estado, así que no hay cifra de disponibilidad.",
-      "add": "Añadir a la página de estado"
+      "add": "Añadir a la página de estado",
+      "failed": "No se pudo cargar el informe de disponibilidad.",
+      "retry": "Reintentar"
     }
   },
   "spPage": "Página de estado",

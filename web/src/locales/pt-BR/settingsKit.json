@@ -253,7 +253,9 @@
       "detail": "{{failed}} de {{probes}} verificações falharam, {{days}} dias com dados",
       "noData": "Nenhuma verificação neste mês.",
       "cta": "Ainda não está na página de status, por isso não há número.",
-      "add": "Adicionar à página de status"
+      "add": "Adicionar à página de status",
+      "failed": "Não foi possível carregar o relatório de disponibilidade.",
+      "retry": "Tentar novamente"
     }
   },
   "spPage": "Página de status",

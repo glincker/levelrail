@@ -8,6 +8,8 @@ const (
 	KeyProfilePassphraseMinLength = "provider_pool.profile_passphrase_min_length"
 	// KeyNodeReleaseTTL is how long a signed node release record stays valid.
 	KeyNodeReleaseTTL = "provider_pool.node_release_ttl"
+	// KeyNodeReleaseReissueWindow bounds how long after the first record a release can be issued again.
+	KeyNodeReleaseReissueWindow = "provider_pool.node_release_reissue_window"
 )
 
 func init() {
@@ -29,5 +31,11 @@ func init() {
 		Env: "APP_NODE_RELEASE_TTL", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),
 		Title:       "Node handoff: release record lifetime",
 		Description: "How long a signed node release record can be claimed by the receiving instance. Records are single use and expire on their own.",
+	})
+	Register(Definition{
+		Key: KeyNodeReleaseReissueWindow, Category: CategoryExperimental, Kind: KindDuration, Default: "24h",
+		Env: "APP_NODE_RELEASE_REISSUE_WINDOW", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, 168*time.Hour),
+		Title:       "Node handoff: release re-issue window",
+		Description: "How long after the first release record the same release can be issued again to the same receiver, for a lost response or an expired record.",
 	})
 }

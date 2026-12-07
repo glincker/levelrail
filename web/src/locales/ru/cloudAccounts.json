@@ -673,6 +673,7 @@
     "claimStarted": "Adoption started.",
     "release": "Release",
     "claim": "Claim",
-    "close": "Close"
+    "close": "Close",
+    "acknowledgeHolder": "Другой экземпляр может все еще удерживать этот профиль. Все равно забрать."
   }
 }

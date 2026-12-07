@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatSize } from '../../lib/format'
 import { ApiError } from '../../lib/apiError'
+import { restartsPerBucket, restartTotal } from '../../lib/restartSamples'
 import { deployAttemptsQueryOptions } from '../../queries/deployAttempts'
 import { useMetricSeries } from '../../queries/metrics'
 import type { MetricPoint } from '../../types/metrics'
@@ -24,16 +25,6 @@ function rangeOf(points?: MetricPoint[]): [number, number] | undefined {
   if (!points?.length) return undefined
   const values = points.map((p) => p.value)
   return [Math.min(...values), Math.max(...values)]
-}
-
-// Restart events are one sample each, so an hour's bar is how many fell in it.
-function perHour(points: MetricPoint[]): TimeSample[] {
-  const buckets = new Map<number, number>()
-  for (const p of points) {
-    const hour = Math.floor(Date.parse(p.timestamp) / HOUR_MS) * HOUR_MS
-    buckets.set(hour, (buckets.get(hour) ?? 0) + 1)
-  }
-  return [...buckets].map(([t, v]) => ({ t, v }))
 }
 
 /** CPU, memory and restarts over 24 hours, with the probes as the fourth tile. */
@@ -74,7 +65,7 @@ export function HealthCharts({
     points?.[points.length - 1]?.value
   const cpuNow = lastOf(cpu.data?.points)
   const memoryNow = lastOf(memory.data?.points)
-  const restartCount = restarts.data?.points.length ?? 0
+  const restartCount = restartTotal(restarts.data?.points ?? [])
   const error = cpu.error ?? memory.error
 
   return (
@@ -105,7 +96,7 @@ export function HealthCharts({
               {...shared}
               title={t('healthPage.charts.restarts')}
               tone={restartCount > 0 ? 'danger' : 'success'}
-              samples={perHour(restarts.data?.points ?? [])}
+              samples={restartsPerBucket(restarts.data?.points ?? [], HOUR_MS)}
               bars
               format={(v) => String(Math.round(v))}
               headline={String(restartCount)}

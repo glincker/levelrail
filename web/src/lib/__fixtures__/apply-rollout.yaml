@@ -1,0 +1,9 @@
+version: 1
+kind: App
+metadata:
+  name: "web"
+spec:
+  service:
+    rollout:
+      max_surge: "1"
+      max_unavailable: "0"
