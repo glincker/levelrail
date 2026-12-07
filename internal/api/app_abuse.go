@@ -244,7 +244,7 @@ func (rt *Router) handlePutAppAbuse(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: abuse defense: save failed", err, slog.String("name", name))
 		return
 	}
-	rt.nudgeReconciler()
+	rt.applyAccessChange(r.Context(), rt.appHosts(r.Context(), name)...)
 	res, err := rt.abuseResource(r.Context(), name)
 	if err != nil {
 		rt.internalError(w, "api: abuse defense: read back failed", err, slog.String("name", name))

@@ -39,6 +39,6 @@ type RetentionPreview struct {
 func (c *Client) PreviewVolumeRetention(ctx context.Context, name, volume string, req RetentionPreviewRequest) (RetentionPreview, error) {
 	// ref: 3821373e2592
 	var out RetentionPreview
-	err := c.do(ctx, http.MethodPost, volumePolicyPath(name, volume)+"/preview", req, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/volumes/"+PathEscape(volume)+"/backup-policy/preview", req, &out)
 	return out, err
 }

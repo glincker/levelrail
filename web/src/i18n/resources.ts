@@ -84,6 +84,7 @@ import type glossary from '../locales/en/glossary.json'
 import type dnsSetup from '../locales/en/dnsSetup.json'
 import type dnsProviders from '../locales/en/dnsProviders.json'
 import type ddns from '../locales/en/ddns.json'
+import type cloudflareTunnel from '../locales/en/cloudflareTunnel.json'
 import type dns01 from '../locales/en/dns01.json'
 import type ingressProtection from '../locales/en/ingressProtection.json'
 import type platformSettings from '../locales/en/platformSettings.json'
@@ -291,6 +292,7 @@ declare module 'i18next' {
       dnsProviders: typeof dnsProviders
       platformSettings: typeof platformSettings
       ddns: typeof ddns
+      cloudflareTunnel: typeof cloudflareTunnel
       dns01: typeof dns01
       ingressProtection: typeof ingressProtection
       databaseAccess: typeof databaseAccess

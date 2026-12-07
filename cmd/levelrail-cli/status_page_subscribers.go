@@ -2,11 +2,9 @@ package main
 
 import (
 	"context"
-	"encoding/csv"
 	"fmt"
 	"io"
 	"text/tabwriter"
-	"time"
 )
 
 func statusSubscriberSubs() map[string]apiCmd {
@@ -38,25 +36,10 @@ func statusSubscribersExportCommand() apiCmd {
 	return apiCmd{label: "status-page subscribers export", usage: statusPageUsage,
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			res, err := c.ListStatusSubscribers(ctx)
-			return res, func(w io.Writer) {
-				cw := csv.NewWriter(w)
-				_ = cw.Write([]string{"email", "status", "created_at", "confirmed_at"})
-				for _, s := range res.Subscribers {
-					confirmed := ""
-					if s.ConfirmedAt != nil {
-						confirmed = s.ConfirmedAt.Format(time.RFC3339)
-					}
-					_ = cw.Write([]string{csvCell(s.Email), s.Status, s.CreatedAt.Format(time.RFC3339), confirmed})
-				}
-				cw.Flush()
-			}, err
+			if err != nil {
+				return nil, nil, err
+			}
+			data, err := c.ExportStatusSubscribersCSV(ctx)
+			return res, func(w io.Writer) { _, _ = w.Write(data) }, err
 		}}
-}
-
-// csvCell keeps a spreadsheet from running an address that starts with a formula character.
-func csvCell(v string) string {
-	if v != "" && (v[0] == '=' || v[0] == '+' || v[0] == '-' || v[0] == '@' || v[0] == '\t' || v[0] == '\r') {
-		return "'" + v
-	}
-	return v
 }

@@ -1,0 +1,60 @@
+{
+  "title": "Cloudflare Tunnel",
+  "pageDescription": "Expose this control plane to the internet without opening an inbound port.",
+  "description": "A connector on this server dials out to your Cloudflare account. Which hostname reaches which service is set in Cloudflare.",
+  "state": {
+    "connected": "Connected",
+    "connecting": "Connecting",
+    "error": "Error",
+    "off": "Off"
+  },
+  "steps": {
+    "title": "Setup steps",
+    "create": "In Cloudflare, go to Networking > Tunnels and create a tunnel.",
+    "openCloudflare": "Open Cloudflare",
+    "copy": "Copy the tunnel token (only the token, not the whole install command).",
+    "paste": "Paste it below and save.",
+    "route": "In the tunnel, open Routes > Add route > Published application and use one of these service URLs:",
+    "appsLabel": "Apps",
+    "dashboardLabel": "Dashboard",
+    "originNote": "For the https URL, set Origin Server Name to your domain. The dashboard URL does not work if the dashboard listens on 127.0.0.1 only; route it through the apps URL instead."
+  },
+  "form": {
+    "tokenLabel": "Tunnel token",
+    "tokenPlaceholder": "Paste your tunnel token",
+    "tokenStored": "A token is saved. Leave blank to keep it.",
+    "tokenMissing": "No token saved yet.",
+    "tokenRequired": "A tunnel token is required to enable Cloudflare Tunnel.",
+    "enabled": "Enabled",
+    "enabledHint": "Runs the connector for your tunnel.",
+    "enabledAria": "Cloudflare Tunnel enabled",
+    "save": "Save",
+    "saving": "Saving...",
+    "masterKey": "Cloudflare Tunnel needs a master key on this control plane."
+  },
+  "toast": {
+    "saved": "Cloudflare Tunnel settings saved.",
+    "disconnected": "Cloudflare Tunnel disconnected."
+  },
+  "disconnect": {
+    "title": "Disconnect Cloudflare Tunnel?",
+    "stops": "Hostnames routed through this tunnel stop reaching this server.",
+    "token": "The saved token is deleted; you need to paste it again to reconnect.",
+    "cloudflare": "The tunnel and its DNS records stay in Cloudflare until you delete them there.",
+    "confirm": "Disconnect",
+    "pending": "Disconnecting..."
+  },
+  "firewall": {
+    "title": "Connected but visitors get a 502?",
+    "body": "A host firewall such as ufw can block Docker's bridge from reaching this server, and the connector logs then show a dial timeout. Allow the ports your routes use:"
+  },
+  "logs": {
+    "show": "Show connector logs",
+    "hide": "Hide connector logs",
+    "refresh": "Refresh",
+    "loading": "Loading...",
+    "label": "Connector logs",
+    "empty": "No log output yet.",
+    "unavailable": "No connector is running, so there are no logs."
+  }
+}

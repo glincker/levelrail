@@ -21,8 +21,6 @@
     "p95Latency": "El 5 % de despertares más lentos",
     "lastSlept": "Última suspensión",
     "lastWoke": "Último despertar",
-    "memorySaved": "Memoria ahorrada, 30 días",
-    "memorySavedValue": "{{value}} GiB-hora",
     "none": "Ninguno aún"
   },
   "events": {
@@ -43,7 +41,8 @@
       "schedule": "Programación",
       "deploy": "Despliegue",
       "api": "API",
-      "port": "Tráfico en un puerto publicado"
+      "port": "Tráfico en un puerto publicado",
+      "stack": "Junto con su stack"
     },
     "columns": {
       "when": "Cuándo",
@@ -67,5 +66,36 @@
   "badge": {
     "title": "Suspendida, despierta con la próxima petición",
     "asleepFor": "Suspendida {{duration}}"
+  },
+  "savings": {
+    "saved7d": "Ahorrado, 7 días",
+    "saved30d": "Ahorrado, 30 días",
+    "asleepSince": "Dormida desde",
+    "awakeSince": "Despierta desde",
+    "measuredUse": "Usaba {{size}} de memoria, medido justo antes de la última suspensión",
+    "memory": "{{value}} GiB-hora de memoria",
+    "cpu": "{{value}} núcleo-hora de CPU",
+    "line": "{{saved}} (dormida {{asleep}})",
+    "unknown": "Desconocido (dormida {{asleep}}, sin muestra de uso previa)",
+    "partial": "Medido durante {{measured}} de ese tiempo."
+  },
+  "overview": {
+    "title": "Suspender sin actividad",
+    "turnOff": "Desactivar la suspensión por inactividad",
+    "turnOffError": "No se pudo desactivar la suspensión por inactividad"
+  },
+  "suggestion": {
+    "title": "Suspender sin actividad",
+    "detail": "Sin solicitudes en {{period}} y ocupando {{size}} de memoria. Se detendría tras {{minutes}} minutos sin uso y volvería a arrancar con la siguiente solicitud.",
+    "turnOn": "Activar",
+    "notNow": "Ahora no",
+    "period": {
+      "day_one": "{{count}} día",
+      "day_other": "{{count}} días",
+      "hour_one": "{{count}} hora",
+      "hour_other": "{{count}} horas",
+      "minute_one": "{{count}} minuto",
+      "minute_other": "{{count}} minutos"
+    }
   }
 }

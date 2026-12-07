@@ -292,7 +292,10 @@ func (rt *Router) fixitPrune(ctx context.Context) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	res := rt.dockerPruner.Prune(ctx, keep)
+	res, err := rt.pruneDocker(ctx, keep)
+	if err != nil {
+		return 0, err
+	}
 	_, _ = rt.pruneOrphanNetworks(ctx)
 	freed := int64(res.ContainersReclaimedBytes + res.ImagesReclaimedBytes + res.VolumesReclaimedBytes + res.BuildCacheReclaimedBytes) //nolint:gosec // byte counts fit int64
 	if len(res.Errors) > 0 {

@@ -21,8 +21,6 @@
     "p95Latency": "Самые медленные 5% пробуждений",
     "lastSlept": "Последний сон",
     "lastWoke": "Последнее пробуждение",
-    "memorySaved": "Сэкономлено памяти, 30 дней",
-    "memorySavedValue": "{{value}} ГиБ-часов",
     "none": "Пока нет"
   },
   "events": {
@@ -43,7 +41,8 @@
       "schedule": "Расписание",
       "deploy": "Деплой",
       "api": "API",
-      "port": "Трафик на опубликованный порт"
+      "port": "Трафик на опубликованный порт",
+      "stack": "Вместе со своим стеком"
     },
     "columns": {
       "when": "Когда",
@@ -67,5 +66,42 @@
   "badge": {
     "title": "Спит, проснется по следующему запросу",
     "asleepFor": "Спит {{duration}}"
+  },
+  "savings": {
+    "saved7d": "Сэкономлено за 7 дней",
+    "saved30d": "Сэкономлено за 30 дней",
+    "asleepSince": "Спит с",
+    "awakeSince": "Работает с",
+    "measuredUse": "Занимало {{size}} памяти по замеру перед последним сном",
+    "memory": "{{value}} ГиБ-часов памяти",
+    "cpu": "{{value}} ядро-часов CPU",
+    "line": "{{saved}} (сон {{asleep}})",
+    "unknown": "Неизвестно (сон {{asleep}}, нет замера перед сном)",
+    "partial": "Замерено за {{measured}} из этого времени."
+  },
+  "overview": {
+    "title": "Сон при простое",
+    "turnOff": "Выключить сон при простое",
+    "turnOffError": "Не удалось выключить сон при простое"
+  },
+  "suggestion": {
+    "title": "Сон при простое",
+    "detail": "Запросов не было {{period}}, при этом занято {{size}} памяти. Приложение будет останавливаться после {{minutes}} мин. простоя и запускаться при следующем запросе.",
+    "turnOn": "Включить",
+    "notNow": "Не сейчас",
+    "period": {
+      "day_one": "{{count}} день",
+      "day_few": "{{count}} дня",
+      "day_many": "{{count}} дней",
+      "day_other": "{{count}} дня",
+      "hour_one": "{{count}} час",
+      "hour_few": "{{count}} часа",
+      "hour_many": "{{count}} часов",
+      "hour_other": "{{count}} часа",
+      "minute_one": "{{count}} минуту",
+      "minute_few": "{{count}} минуты",
+      "minute_many": "{{count}} минут",
+      "minute_other": "{{count}} минуты"
+    }
   }
 }

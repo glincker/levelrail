@@ -1473,6 +1473,7 @@ Endpoints for:
 | POST | /api/v1/settings/ingress/apps-base-domain/wildcard | AbilityRoot | handleBaseDomainWildcard |
 | GET | /api/v1/certificates/ct-watch | AbilityRead | handleGetCTWatch |
 | POST | /api/v1/certificates/ct-watch/run | AbilityRoot | handleRunCTWatch |
+| GET | /api/v1/settings/cloudflare-tunnel/logs | AbilityRoot | handleCloudflareTunnelLogs |
 
 </Accordion>
 
@@ -2905,8 +2906,6 @@ Routes that do not fit an existing group.
 | GET | /api/v1/secrets/stale | AbilityRoot | handleStaleSecrets |
 | GET | /api/v1/costs/monthly | AbilityRead | handleCostMonthly |
 | GET | /api/v1/access/effective | AbilityRead | handleEffectiveAccess |
-| POST | /mcp | Public |  |
-| GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/cloud-accounts/{id}/machines | Public | handleListProviderMachines |
 | GET | /api/v1/cloud-accounts/{id}/machines/{mid} | Public | handleGetProviderMachine |
 | GET | /api/v1/cloud-accounts/{id}/machines/{mid}/firewall | Public | handleGetProviderFirewall |
@@ -2929,6 +2928,8 @@ Routes that do not fit an existing group.
 | GET | /api/v1/connection-profiles/{id} | AbilityRead | handleGetConnectionProfile |
 | PATCH | /api/v1/connection-profiles/{id} | AbilityRoot | handlePatchConnectionProfile |
 | DELETE | /api/v1/connection-profiles/{id} | AbilityRoot | handleDeleteConnectionProfile |
+| POST | /mcp | Public |  |
+| GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also

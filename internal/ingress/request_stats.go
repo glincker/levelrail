@@ -13,6 +13,7 @@ import (
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 
 	"github.com/glincker/levelrail/internal/abuse"
+	"github.com/glincker/levelrail/internal/probemark"
 	"github.com/glincker/levelrail/internal/telemetry"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
@@ -48,6 +49,10 @@ func (requestStatsModule) CaddyModule() caddy.ModuleInfo {
 }
 
 func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhttp.Handler) error {
+	// The platform's own probes are not traffic: no counters, no access record.
+	if probemark.Consume(r) {
+		return next.ServeHTTP(w, r)
+	}
 	start := time.Now()
 	requestID, traceID := ensureCorrelationHeaders(r)
 	w.Header().Set(headerRequestID, requestID)

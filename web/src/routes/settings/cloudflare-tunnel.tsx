@@ -1,5 +1,5 @@
-import { requireExperimental } from '../../lib/experimental'
 import { createFileRoute } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import {
   cloudflareTunnelSettingsQueryOptions,
   useCloudflareTunnelSettings,
@@ -20,8 +20,6 @@ import { PageHeader } from '@/components/shell/PageHeader'
 // dashboard, out of scope here (see the backend package doc comment,
 // internal/reconcile/cloudflaretunnel).
 export const Route = createFileRoute('/settings/cloudflare-tunnel')({
-  beforeLoad: ({ context: { queryClient }, location }) =>
-    requireExperimental(queryClient, 'cloudflare-tunnel', location.href),
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(cloudflareTunnelSettingsQueryOptions()),
   component: CloudflareTunnelSettingsPage,
@@ -39,13 +37,11 @@ function CloudflareTunnelSettingsSkeleton() {
 
 function CloudflareTunnelSettingsPage() {
   const { data: settings } = useCloudflareTunnelSettings()
+  const { t } = useTranslation('cloudflareTunnel')
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Cloudflare Tunnel"
-        description="Expose this control plane to the internet without opening an inbound port."
-      />
+      <PageHeader title={t('title')} description={t('pageDescription')} />
 
       <CloudflareTunnelCard settings={settings} />
     </div>

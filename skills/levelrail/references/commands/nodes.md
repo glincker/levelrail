@@ -173,12 +173,13 @@ Run "levelrail-cli nodes provisions <subcommand> -h" for a subcommand's own flag
 
 ## levelrail-cli nodes ssh-provisions
 
-Subcommands: list, show
+Subcommands: host-key, list, show
 
 ```
 Usage:
   levelrail-cli nodes ssh-provisions list [flags]        list every SSH node provision, last known status
   levelrail-cli nodes ssh-provisions show <id> [flags]   show one provision, including its install log, refreshed live against the node registry
+  levelrail-cli nodes ssh-provisions host-key [accept] <id> [--fingerprint SHA256:...]   show or accept the pinned ssh host key of a provision
 
 Run "levelrail-cli nodes ssh-provisions <subcommand> -h" for a subcommand's own flags.
 ```

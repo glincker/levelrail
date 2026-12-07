@@ -137,7 +137,8 @@ Merged on `release/v0.9.6`, covered by unit tests, with the labels in [feature s
 
 These exist and are tested, but are gated or carry a beta label. See [feature status](/feature-status) and [experimental features](/experimental-features).
 
-- In-app AI chat, AI models on GPU nodes, [load balancer](/load-balancing), [platform as code](/platform-as-code), Cloudflare Tunnel (all behind `APP_EXPERIMENTAL`).
+- In-app AI chat, AI models on GPU nodes, [load balancer](/load-balancing), [platform as code](/platform-as-code) (all behind `APP_EXPERIMENTAL`).
+- [Cloudflare Tunnel](/cloudflare-tunnel): no switch, off until you give it a token. Not yet verified with a real Cloudflare account.
 - Release snapshots and environment bindings behind `APP_RELEASE_BINDINGS` (`off` by default, `shadow` records, `on` lets promote and rollback use a release). See [promotions and releases](/promotions-and-releases#release-bindings-app_release_bindings).
 - Pipelines, feature flags, deploy freeze, supply chain scanning, [log archive](/log-archive), [scheduled deploys](/scheduled-deploys), deploy cost estimate.
 

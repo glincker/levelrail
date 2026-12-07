@@ -351,7 +351,7 @@
     "fleetBrowseApps": "Elegir aplicaciones",
     "fleetAllAwake": "Todas las aplicaciones con suspensión activada están despiertas ahora.",
     "fleetMore": "y {{count}} más suspendidas",
-    "fleetNoLimits": "Estas aplicaciones no tienen límite de memoria, así que no se puede estimar la memoria que liberan. Define un límite en cada aplicación para verlo aquí.",
+    "fleetNoLimits": "No se midió el uso antes de suspender estas apps, así que se desconoce la memoria liberada.",
     "status": {
       "ready": "Lista para activar",
       "blocked": "Bloqueada",
@@ -372,7 +372,6 @@
       "last": "El último despertar tardó {{last}}.",
       "overBudget": "Despertar puede tardar más de los {{budget}} que espera el proxy, así que los visitantes pueden ver primero una página de espera."
     },
-    "frees": "Libera unos {{size}} mientras está suspendida",
     "checklistLabel": "Requisitos para suspender",
     "blockedPrefix": "Impide la suspensión: ",
     "warnPrefix": "Advertencia: ",

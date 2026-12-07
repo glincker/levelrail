@@ -28,7 +28,6 @@ const (
 const (
 	FixEnablePortWake    = "enable_port_wake"
 	FixRemovePinnedPort  = "remove_pinned_port"
-	FixSetHoldRequests   = "set_hold_requests"
 	FixAttachDomain      = "attach_domain"
 	fixMethodLinkOnly    = "GET"
 	defaultFixIdleMinute = 15
@@ -86,7 +85,6 @@ type Facts struct {
 	CanaryTarget      bool
 	// DependedOnBy lists sibling apps that start after, and reach, this one.
 	DependedOnBy []string
-	HoldRequests bool
 	HasDomain    bool
 	HasStreams   bool
 	IsTrial      bool
@@ -140,10 +138,9 @@ func Evaluate(f Facts) Eligibility {
 			Detail: "Sleeping would stop one side of the canary and skew the result. Finish or cancel the canary first."})
 	}
 
-	if len(f.DependedOnBy) > 0 && !f.HoldRequests {
-		e.Warnings = append(e.Warnings, Item{Code: CodeDependency, Title: "Other apps reach this one internally",
-			Detail: "Requests from " + strings.Join(f.DependedOnBy, ", ") + " over the internal network do not pass the ingress, so they would not wake it. Hold requests makes the first request wait for the wake.",
-			Fix:    &Fix{Kind: FixSetHoldRequests, Label: "Hold requests while waking", Method: http.MethodPut, Path: sleepPath, Body: map[string]any{"idle_minutes": idle, "hold_requests": true}}})
+	if len(f.DependedOnBy) > 0 {
+		e.Warnings = append(e.Warnings, Item{Code: CodeDependency, Title: "Other services use this one",
+			Detail: "It stays awake while " + strings.Join(f.DependedOnBy, ", ") + " is awake, unless the whole stack sleeps together. Waking any of them wakes it too."})
 	}
 	if !f.HasDomain {
 		e.Warnings = append(e.Warnings, Item{Code: CodeNoDomain, Title: "No domain attached",

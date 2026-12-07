@@ -19,6 +19,8 @@ type sleepFleetApp struct {
 	Sleeping    bool   `json:"sleeping"`
 	// MemoryLimitBytes is the app's configured limit, 0 when it has none.
 	MemoryLimitBytes int64 `json:"memory_limit_bytes"`
+	// MeasuredMemoryBytes is the use measured before it went to sleep, null when unknown or awake.
+	MeasuredMemoryBytes *int64 `json:"measured_memory_bytes"`
 	// Since is when it went to sleep, present only while asleep.
 	Since *time.Time `json:"since,omitempty"`
 	// WakeTiming is how long this app usually takes to wake; samples is 0 with no history.
@@ -28,7 +30,7 @@ type sleepFleetApp struct {
 type sleepFleetResource struct {
 	Enabled  int `json:"enabled"`
 	Sleeping int `json:"sleeping"`
-	// ReclaimedBytes sums the memory limits of apps that are asleep right now.
+	// ReclaimedBytes sums the measured use of apps asleep right now; unmeasured apps add nothing.
 	ReclaimedBytes int64           `json:"reclaimed_bytes"`
 	Apps           []sleepFleetApp `json:"apps"`
 	Page           *pageInfo       `json:"page,omitempty"`
@@ -52,7 +54,14 @@ func (rt *Router) handleSleepFleet(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: sleep fleet: list apps", err)
 		return
 	}
-	out := buildSleepFleet(rows, svcs, canRead)
+	now := time.Now()
+	measured := map[string]*int64{}
+	for _, a := range rows {
+		if a.Sleeping && a.IdleMinutes > 0 && canRead(a.ServiceName) {
+			measured[a.ServiceName] = rt.lastMeasuredMemory(r.Context(), a.ServiceName, now)
+		}
+	}
+	out := buildSleepFleet(rows, svcs, measured, canRead)
 	out.Apps, out.Page = pageWithInfo(w, r, out.Apps)
 	for i := range out.Apps {
 		out.Apps[i].WakeTiming = toWakeTimingResource(rt.wakeTiming(r.Context(), out.Apps[i].Name))
@@ -61,7 +70,7 @@ func (rt *Router) handleSleepFleet(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-func buildSleepFleet(rows []store.AppSleep, svcs []store.DesiredService, canRead func(string) bool) sleepFleetResource {
+func buildSleepFleet(rows []store.AppSleep, svcs []store.DesiredService, measured map[string]*int64, canRead func(string) bool) sleepFleetResource {
 	limits := make(map[string]int64, len(svcs))
 	for _, s := range svcs {
 		if s.Resources != nil {
@@ -79,7 +88,10 @@ func buildSleepFleet(rows []store.AppSleep, svcs []store.DesiredService, canRead
 			since := a.Since
 			item.Since = &since
 			out.Sleeping++
-			out.ReclaimedBytes += item.MemoryLimitBytes
+			if v := measured[a.ServiceName]; v != nil {
+				item.MeasuredMemoryBytes = v
+				out.ReclaimedBytes += *v
+			}
 		}
 		out.Apps = append(out.Apps, item)
 	}

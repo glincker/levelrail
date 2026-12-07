@@ -73,8 +73,8 @@ func (rt *Router) SetNodeBudgetOverride(ctx context.Context, nodeID string, gb i
 
 // previewNodeBudget asks the agent for a dry-run preview only and plans against the budget.
 // It never sends a removing request.
-func previewNodeBudget(ctx context.Context, c nodeCleaner, keep []string, budgetBytes int64) (nodecapacity.Preview, nodecapacity.BudgetPlan, error) {
-	res, err := c.NodeCleanup(ctx, true, keep)
+func previewNodeBudget(ctx context.Context, c nodeCleaner, keep, keepImages []string, budgetBytes int64) (nodecapacity.Preview, nodecapacity.BudgetPlan, error) {
+	res, err := c.NodeCleanup(ctx, true, keep, keepImages)
 	if err != nil {
 		return nodecapacity.Preview{}, nodecapacity.BudgetPlan{}, fmt.Errorf("preview node cleanup: %w", err)
 	}
@@ -93,8 +93,13 @@ func (rt *Router) remoteJanitorPass(ctx context.Context, id string, autoClean bo
 		rt.logger.Warn("api: node janitor: desired containers unreadable", slog.String("error", err.Error()), slog.String("node_id", id))
 		return
 	}
+	images, err := rt.stoppedAppImages(ctx)
+	if err != nil {
+		rt.logger.Warn("api: node janitor: stopped app images unreadable", slog.String("error", err.Error()), slog.String("node_id", id))
+		return
+	}
 	started := time.Now()
-	prev, plan, err := previewNodeBudget(ctx, c, keep, rt.nodeBudgetBytes(ctx, id))
+	prev, plan, err := previewNodeBudget(ctx, c, keep, images, rt.nodeBudgetBytes(ctx, id))
 	if err != nil {
 		rt.logger.Warn("api: node janitor: preview failed", slog.String("error", err.Error()), slog.String("node_id", id))
 		return

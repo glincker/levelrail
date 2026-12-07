@@ -28,6 +28,25 @@ func TestRun_CloudflareTunnel_Get(t *testing.T) {
 	}
 }
 
+func TestRun_CloudflareTunnel_Logs(t *testing.T) {
+	var gotURL string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotURL = r.URL.String()
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(cloudflareTunnelLogsResource{Available: true, Logs: "INF Registered tunnel connection\n"})
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"cloudflare-tunnel", "logs", "--lines", "50", "--api-url", srv.URL})
+
+	if gotURL != "/api/v1/settings/cloudflare-tunnel/logs?lines=50" {
+		t.Errorf("url = %q", gotURL)
+	}
+	if stdout != "INF Registered tunnel connection\n" {
+		t.Errorf("stdout = %q", stdout)
+	}
+}
+
 func TestRun_CloudflareTunnel_Get_JSON(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -148,5 +167,25 @@ func TestRun_CloudflareTunnel_UnknownSubcommand(t *testing.T) {
 	got := run("levelrail-cli-test", []string{"cloudflare-tunnel", "bogus"}, &stdout, &stderr, envMap())
 	if got != exitUsage {
 		t.Fatalf("exit = %d, want %d", got, exitUsage)
+	}
+}
+
+func TestResolveTunnelToken(t *testing.T) {
+	env := func(string) (string, bool) { return " from-env ", true }
+	cases := []struct {
+		name, flag, stdin, want string
+		useStdin, wantErr       bool
+	}{
+		{name: "stdin", useStdin: true, stdin: "from-stdin\n", want: "from-stdin"},
+		{name: "flag beats env", flag: "from-flag", want: "from-flag"},
+		{name: "env", want: "from-env"},
+		{name: "empty stdin", useStdin: true, wantErr: true},
+		{name: "both", useStdin: true, flag: "x", stdin: "y", wantErr: true},
+	}
+	for _, tc := range cases {
+		got, err := resolveTunnelToken(tc.flag, tc.useStdin, strings.NewReader(tc.stdin), env)
+		if got != tc.want || (err != nil) != tc.wantErr {
+			t.Errorf("%s: got %q err %v", tc.name, got, err)
+		}
 	}
 }

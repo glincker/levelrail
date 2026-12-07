@@ -21,8 +21,6 @@
     "p95Latency": "5% de despertares mais lentos",
     "lastSlept": "Última hibernação",
     "lastWoke": "Último despertar",
-    "memorySaved": "Memória economizada, 30 dias",
-    "memorySavedValue": "{{value}} GiB-horas",
     "none": "Nenhum ainda"
   },
   "events": {
@@ -43,7 +41,8 @@
       "schedule": "Agendamento",
       "deploy": "Deploy",
       "api": "API",
-      "port": "Tráfego em uma porta publicada"
+      "port": "Tráfego em uma porta publicada",
+      "stack": "Junto com a stack"
     },
     "columns": {
       "when": "Quando",
@@ -67,5 +66,36 @@
   "badge": {
     "title": "Hibernando, desperta na próxima requisição",
     "asleepFor": "Hibernando há {{duration}}"
+  },
+  "savings": {
+    "saved7d": "Economizado, 7 dias",
+    "saved30d": "Economizado, 30 dias",
+    "asleepSince": "Dormindo desde",
+    "awakeSince": "Ativo desde",
+    "measuredUse": "Usava {{size}} de memória, medidos logo antes da última suspensão",
+    "memory": "{{value}} GiB-hora de memória",
+    "cpu": "{{value}} núcleo-hora de CPU",
+    "line": "{{saved}} (dormindo {{asleep}})",
+    "unknown": "Desconhecido (dormindo {{asleep}}, sem amostra de uso antes de suspender)",
+    "partial": "Medido em {{measured}} desse tempo."
+  },
+  "overview": {
+    "title": "Suspender quando ocioso",
+    "turnOff": "Desativar a suspensão por ociosidade",
+    "turnOffError": "Não foi possível desativar a suspensão por ociosidade"
+  },
+  "suggestion": {
+    "title": "Suspender quando ocioso",
+    "detail": "Sem requisições há {{period}}, ocupando {{size}} de memória. Ele pararia após {{minutes}} minutos sem uso e voltaria na próxima requisição.",
+    "turnOn": "Ativar",
+    "notNow": "Agora não",
+    "period": {
+      "day_one": "{{count}} dia",
+      "day_other": "{{count}} dias",
+      "hour_one": "{{count}} hora",
+      "hour_other": "{{count}} horas",
+      "minute_one": "{{count}} minuto",
+      "minute_other": "{{count}} minutos"
+    }
   }
 }

@@ -82,6 +82,8 @@ type Scheduler struct {
 	PortWake   PortWaker
 	PortSync   PortSyncer
 	Cfg        Config
+	// UsageWindow is how far back use is averaged before a sleep; nil uses DefaultUsageWindow.
+	UsageWindow func(context.Context) time.Duration
 	// ObservedFrom starts the observation window; zero means the first tick.
 	ObservedFrom time.Time
 
@@ -249,6 +251,13 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			s.Logger.Debug("appsleep: app cannot sleep", slog.String("app", a.ServiceName), slog.String("reason", bl[0].Code))
 			continue
 		}
+		// A stack sleeps as one; otherwise a service stays up while anything that calls it is up.
+		if len(stacks[a.ServiceName]) < 2 && fleet != nil {
+			if up := fleet.AwakeDependents(a.ServiceName); len(up) > 0 {
+				s.holdBy(a.ServiceName, up[0]+": depends on this service")
+				continue
+			}
+		}
 		since := a.Since
 		var sig Signals
 		var held string
@@ -278,7 +287,7 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			}
 			continue
 		}
-		if err := s.sleep(ctx, a.ServiceName, a.IdleMinutes, now); err != nil {
+		if err := s.sleep(ctx, svc, a.IdleMinutes, now); err != nil {
 			errs = append(errs, fmt.Errorf("app %q: %w", a.ServiceName, err))
 		}
 	}
@@ -426,11 +435,15 @@ func (s *Scheduler) networkActivity(ctx context.Context, settings []store.AppSle
 	return out
 }
 
-func (s *Scheduler) sleep(ctx context.Context, name string, idleMinutes int, now time.Time) error {
-	if err := Sleep(ctx, s.Sleep, s.Apps, s.Nudger, name, now); err != nil {
+func (s *Scheduler) sleep(ctx context.Context, svc *store.DesiredService, idleMinutes int, now time.Time) error {
+	name := svc.Name
+	base := store.SleepEvent{At: now, Reason: store.SleepReasonIdleTimeout, IdleMinutes: idleMinutes, Actor: "system"}
+	measure := func(ctx context.Context, m *store.DesiredService) Usage {
+		return s.measure(ctx, m.Name, m.Replicas, now)
+	}
+	if err := SleepRecorded(ctx, s.Sleep, s.Apps, s.Nudger, s.Events, s.Logger, name, base, measure); err != nil {
 		return err
 	}
-	Record(ctx, s.Events, s.Logger, store.SleepEvent{ServiceName: name, Kind: store.SleepEventSlept, At: now, Reason: store.SleepReasonIdleTimeout, IdleMinutes: idleMinutes, Actor: "system"})
 	s.Logger.Info("appsleep: app idle, stopped", slog.String("app", name))
 	return nil
 }
@@ -507,9 +520,22 @@ func Wake(ctx context.Context, sleep interface {
 	if err := sleep.SetAppSleeping(ctx, name, false, now); err != nil {
 		return false, err
 	}
-	start := func() error { return apps.UpdateServiceSuspended(ctx, name, false) }
+	start := func() error {
+		deps, err := wakeDependencies(ctx, sleep, apps, name, now)
+		if err == nil {
+			err = apps.UpdateServiceSuspended(ctx, name, false)
+		}
+		if err != nil {
+			restoreDependencies(ctx, sleep, apps, deps)
+			return err
+		}
+		for _, d := range deps {
+			recordCompanionWake(ctx, sleep, d.name, d.since, now)
+		}
+		return nil
+	}
 	if StackEnabled(ctx) {
-		start = func() error { return stackStart(ctx, sleep, apps, name, now) }
+		start = func() error { return stackStart(ctx, sleep, apps, name, a.Since, now) }
 	}
 	if err := start(); err != nil {
 		if rerr := sleep.SetAppSleeping(ctx, name, true, now); rerr != nil {

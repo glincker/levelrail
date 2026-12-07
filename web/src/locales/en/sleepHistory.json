@@ -21,8 +21,6 @@
     "p95Latency": "Slowest 5% of wakes",
     "lastSlept": "Last slept",
     "lastWoke": "Last woke",
-    "memorySaved": "Memory saved, 30 days",
-    "memorySavedValue": "{{value}} GiB-hours",
     "none": "None yet"
   },
   "events": {
@@ -43,7 +41,8 @@
       "schedule": "Schedule",
       "deploy": "Deploy",
       "api": "API",
-      "port": "Traffic on a published port"
+      "port": "Traffic on a published port",
+      "stack": "With its stack"
     },
     "columns": {
       "when": "When",
@@ -67,5 +66,36 @@
   "badge": {
     "title": "Asleep, wakes on the next request",
     "asleepFor": "Asleep {{duration}}"
+  },
+  "savings": {
+    "saved7d": "Saved, 7 days",
+    "saved30d": "Saved, 30 days",
+    "asleepSince": "Asleep since",
+    "awakeSince": "Awake since",
+    "measuredUse": "Used {{size}} of memory, measured just before the last sleep",
+    "memory": "{{value}} GiB-hours of memory",
+    "cpu": "{{value}} CPU core-hours",
+    "line": "{{saved}} (asleep {{asleep}})",
+    "unknown": "Unknown (asleep {{asleep}}, no usage sample before sleep)",
+    "partial": "Measured for {{measured}} of that."
+  },
+  "overview": {
+    "title": "Sleep when idle",
+    "turnOff": "Turn off sleep when idle",
+    "turnOffError": "Could not turn off sleep when idle"
+  },
+  "suggestion": {
+    "title": "Sleep when idle",
+    "detail": "No requests for {{period}} while holding {{size}} of memory. It would stop after {{minutes}} quiet minutes and start again on the next request.",
+    "turnOn": "Turn on",
+    "notNow": "Not now",
+    "period": {
+      "day_one": "{{count}} day",
+      "day_other": "{{count}} days",
+      "hour_one": "{{count}} hour",
+      "hour_other": "{{count}} hours",
+      "minute_one": "{{count}} minute",
+      "minute_other": "{{count}} minutes"
+    }
   }
 }

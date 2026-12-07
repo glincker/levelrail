@@ -396,6 +396,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleCloudWatchLogEvents": Operation("GET", "/api/v1/cloud-accounts/{id}/aws/cloudwatch/log-events", False, False),
     "handleCloudWatchLogGroups": Operation("GET", "/api/v1/cloud-accounts/{id}/aws/cloudwatch/log-groups", False, False),
     "handleCloudWatchMetrics": Operation("GET", "/api/v1/cloud-accounts/{id}/aws/cloudwatch/metrics", False, False),
+    "handleCloudflareTunnelLogs": Operation("GET", "/api/v1/settings/cloudflare-tunnel/logs", False, False),
     "handleCompactDB": Operation("POST", "/api/v1/system/db-space/compact", True, False),
     "handleCompareBenchmarks": Operation("GET", "/api/v1/benchmarks/compare", False, False),
     "handleCompareDeployTimelines": Operation("GET", "/api/v1/deployments/{id}/timeline/compare", False, False),

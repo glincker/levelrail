@@ -11,13 +11,14 @@
 // database, this resource has no per-name identity (there is exactly
 // one tunnel connection per control plane, the same "id = 1" singleton
 // shape store.GitHubAppConnection already establishes) and no volume:
-// cloudflared is stateless, so a config change (enable/disable, a
-// rotated token) is handled by create-or-remove, never an in-place
-// replace.
+// cloudflared is stateless, so any config change recreates the container.
 package cloudflaretunnel
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
@@ -26,6 +27,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
+	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -44,6 +46,22 @@ func imageRef() string {
 	}
 	return defaultImage
 }
+
+// Opt-in for installs whose services listen on loopback only; the docker guard still applies.
+const networkEnv = "APP_CLOUDFLARED_NETWORK"
+
+// Lets a public hostname target services on the host without knowing the bridge gateway IP.
+const hostGatewayEntry = "host.docker.internal:host-gateway"
+
+const (
+	roleLabelKey   = appspec.ReservedLabelPrefix + "role"
+	roleLabelValue = ControllerName
+	// configLabelKey holds a keyed hash of the settings a container was created with.
+	configLabelKey = appspec.ReservedLabelPrefix + "tunnel-config"
+	hashPurpose    = "cloudflare-tunnel-config"
+)
+
+const officialRepo = "cloudflare/cloudflared"
 
 const defaultStopTimeout = 10 * time.Second
 
@@ -84,14 +102,20 @@ type TokenResolver interface {
 	Resolve(ctx context.Context, serviceName, envKey string) (string, error)
 }
 
+// keyDeriver is the optional TokenResolver capability that keys the config hash.
+type keyDeriver interface {
+	DeriveKey(purpose string) []byte
+}
+
 // Controller converges the desired Cloudflare Tunnel config to a
 // running or absent cloudflared container.
 type Controller struct {
-	store   Store
-	tokens  TokenResolver
-	runtime docker.Runtime
-	prefix  string
-	enabled func() bool
+	store      Store
+	tokens     TokenResolver
+	runtime    docker.Runtime
+	prefix     string
+	instanceID string
+	now        func() time.Time
 }
 
 // Option configures optional Controller behavior.
@@ -106,10 +130,9 @@ func WithContainerPrefix(prefix string) Option {
 	return func(c *Controller) { c.prefix = prefix }
 }
 
-// WithEnabled gates reconciling on a live switch (the Settings toggle). When
-// it reports false the controller leaves the container as it is.
-func WithEnabled(fn func() bool) Option {
-	return func(c *Controller) { c.enabled = fn }
+// WithInstanceID sets the control plane instance ID used to prove container ownership.
+func WithInstanceID(id string) Option {
+	return func(c *Controller) { c.instanceID = id }
 }
 
 // New builds a Controller. tokens may be nil (no secrets master key
@@ -118,7 +141,7 @@ func WithEnabled(fn func() bool) Option {
 // database.Controller's credentialsBlockedResult already establishes
 // for Postgres/MySQL/MongoDB without WithPostgresCredentials/etc.
 func New(st Store, tokens TokenResolver, runtime docker.Runtime, opts ...Option) *Controller {
-	c := &Controller{store: st, tokens: tokens, runtime: runtime}
+	c := &Controller{store: st, tokens: tokens, runtime: runtime, now: time.Now}
 	for _, opt := range opts {
 		opt(c)
 	}
@@ -143,11 +166,6 @@ func ContainerName(prefix string) string {
 
 // Reconcile implements reconcile.Controller.
 func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
-	if c.enabled != nil && !c.enabled() {
-		return reconcile.Result{Conditions: []reconcile.Condition{{
-			Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionUnknown, Reason: "FeatureOff",
-		}}}, nil
-	}
 	settings, err := c.store.GetCloudflareTunnelSettings(ctx)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("cloudflare-tunnel: get settings: %w", err)
@@ -165,34 +183,35 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		return notReady("TokenCheckFailed", err), fmt.Errorf("cloudflare-tunnel: check token: %w", err)
 	}
 
+	owned := state != nil && c.owns(state)
+
 	if !settings.Enabled || !hasToken {
-		if state == nil {
-			return absentResult(settings, hasToken), nil
-		}
-		if err := c.remove(ctx, state); err != nil {
-			return notReady("RemoveFailed", err), fmt.Errorf("cloudflare-tunnel: remove %q: %w", target, err)
+		// A container that only shares the name is not ours to remove.
+		if owned {
+			if err := c.remove(ctx, state); err != nil {
+				return notReady("RemoveFailed", err), fmt.Errorf("cloudflare-tunnel: remove %q: %w", target, err)
+			}
 		}
 		return absentResult(settings, hasToken), nil
+	}
+
+	if state != nil && !owned {
+		return nameConflict(target), nil
 	}
 
 	token, err := c.tokens.Resolve(ctx, store.CloudflareTunnelSecretsKey(), store.CloudflareTunnelTokenEnvKey)
 	if err != nil {
 		return notReady("TokenResolveFailed", err), fmt.Errorf("cloudflare-tunnel: resolve token: %w", err)
 	}
-
-	spec := docker.ContainerSpec{
-		Name:    target,
-		Image:   imageRef(),
-		Env:     map[string]string{tunnelEnvKey: token},
-		Command: []string{"tunnel", "--no-autoupdate", "run"},
-		// Platform container: it must come back after a daemon or host restart.
-		RestartPolicy: "unless-stopped",
-	}
+	spec := c.desiredSpec(target, token)
 
 	justDeployed := false
 	switch {
 	case state == nil:
 		if err := c.createAndStart(ctx, spec); err != nil {
+			if isNameInUse(err) {
+				return nameConflict(target), nil
+			}
 			reason := "CreateFailed"
 			var startErr *startAfterCreateError
 			if errors.As(err, &startErr) {
@@ -202,7 +221,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 		justDeployed = true
 
-	case !docker.SameImageRef(state.Image, imageRef()):
+	case !docker.SameImageRef(state.Image, spec.Image) || state.Labels[configLabelKey] != spec.Labels[configLabelKey]:
 		if err := c.replace(ctx, state, spec); err != nil {
 			return notReady("ReplaceFailed", err), fmt.Errorf("cloudflare-tunnel: %w", err)
 		}
@@ -220,13 +239,88 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		if err != nil {
 			return notReady("InspectFailed", err), fmt.Errorf("cloudflare-tunnel: re-inspect %q after start: %w", target, err)
 		}
-		if state == nil || !state.Running {
-			return notReady("VanishedAfterStart", nil), fmt.Errorf("cloudflare-tunnel: %q not running immediately after starting it", target)
+		if state == nil {
+			return notReady("VanishedAfterStart", nil), fmt.Errorf("cloudflare-tunnel: %q disappeared immediately after starting it", target)
 		}
-		return ready("Connected"), nil
 	}
 
-	return ready("Connected"), nil
+	return c.health(ctx, state, justDeployed), nil
+}
+
+func (c *Controller) desiredSpec(name, token string) docker.ContainerSpec {
+	spec := docker.ContainerSpec{
+		Name:    name,
+		Image:   imageRef(),
+		Env:     map[string]string{tunnelEnvKey: token},
+		Command: []string{"tunnel", "--no-autoupdate", "--metrics", metricsAddr(), "run"},
+		// Platform container: it must come back after a daemon or host restart.
+		RestartPolicy: "unless-stopped",
+	}
+	if strings.EqualFold(strings.TrimSpace(os.Getenv(networkEnv)), "host") {
+		spec.NetworkMode = "host"
+	} else {
+		spec.ExtraHosts = []string{hostGatewayEntry}
+	}
+	spec.Labels = map[string]string{
+		roleLabelKey:   roleLabelValue,
+		configLabelKey: c.configHash(token, spec),
+	}
+	if c.instanceID != "" {
+		spec.Labels[appspec.InstanceLabelKey] = c.instanceID
+	}
+	return spec
+}
+
+// configHash is keyed so a label read from the Docker socket cannot be used to test token guesses.
+func (c *Controller) configHash(token string, spec docker.ContainerSpec) string {
+	var key []byte
+	if d, ok := c.tokens.(keyDeriver); ok {
+		key = d.DeriveKey(hashPurpose)
+	}
+	if len(key) == 0 {
+		key = []byte(token)
+	}
+	mac := hmac.New(sha256.New, key)
+	for _, part := range append([]string{token, spec.NetworkMode, strings.Join(spec.ExtraHosts, ",")}, spec.Command...) {
+		_, _ = mac.Write([]byte(part + "\x00"))
+	}
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+// owns reports whether this control plane created the container.
+func (c *Controller) owns(s *docker.ContainerState) bool {
+	instance := s.Labels[appspec.InstanceLabelKey]
+	if c.instanceID != "" && instance != "" && instance != c.instanceID {
+		return false
+	}
+	if s.Labels[roleLabelKey] == roleLabelValue {
+		return true
+	}
+	// Containers from releases before the role label carry only the instance label.
+	if c.instanceID == "" || instance != c.instanceID || s.Labels[appspec.AppLabelKey] != "" {
+		return false
+	}
+	repo := imageRepo(s.Image)
+	return repo == officialRepo || repo == imageRepo(imageRef()) || strings.HasPrefix(s.Image, "sha256:")
+}
+
+func imageRepo(ref string) string {
+	ref, _, _ = strings.Cut(ref, "@")
+	if i := strings.LastIndex(ref, ":"); i > strings.LastIndex(ref, "/") {
+		ref = ref[:i]
+	}
+	return strings.TrimPrefix(ref, "docker.io/")
+}
+
+func isNameInUse(err error) bool {
+	return strings.Contains(err.Error(), "is already in use")
+}
+
+func nameConflict(name string) reconcile.Result {
+	return reconcile.Result{Conditions: []reconcile.Condition{{
+		Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionFalse, Reason: "NameConflict",
+		Message: fmt.Sprintf("a container named %q exists that this control plane did not create; rename or remove it", name),
+	}}}
 }
 
 // tokenExists reports whether a token is available to resolve, treating
@@ -284,12 +378,6 @@ func (c *Controller) remove(ctx context.Context, old *docker.ContainerState) err
 		return fmt.Errorf("remove %q: %w", old.Name, err)
 	}
 	return nil
-}
-
-func ready(reason string) reconcile.Result {
-	return reconcile.Result{Conditions: []reconcile.Condition{{
-		Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionTrue, Reason: reason,
-	}}}
 }
 
 func notReady(reason string, err error) reconcile.Result {

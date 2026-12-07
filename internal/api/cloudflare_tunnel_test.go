@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"log/slog"
 	"net/http"
@@ -87,7 +88,7 @@ func TestHandleGetCloudflareTunnelSettings_NeverReturnsTokenValue(t *testing.T) 
 	rt, db := newTestRouterWithCloudflareTunnelSecrets(t, s)
 	cookie := loginTestSession(t, rt, db)
 
-	body := `{"enabled":true,"token":"super-secret-tunnel-token"}`
+	body := `{"enabled":true,"token":"` + fakeTunnelToken("super-secret-tunnel-token") + `"}`
 	rt.Handler().ServeHTTP(httptest.NewRecorder(), authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/cloudflare-tunnel", body))
 
 	rec := httptest.NewRecorder()
@@ -118,7 +119,7 @@ func TestHandleUpdateCloudflareTunnelSettings_NoSecretsConfigured(t *testing.T) 
 	cookie := loginTestSession(t, rt, db)
 
 	rec := httptest.NewRecorder()
-	body := `{"enabled":true,"token":"tok"}`
+	body := `{"enabled":true,"token":"` + fakeTunnelToken("tok") + `"}`
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/cloudflare-tunnel", body))
 	if rec.Code != http.StatusNotImplemented {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusNotImplemented)
@@ -145,7 +146,7 @@ func TestHandleUpdateCloudflareTunnelSettings_Success(t *testing.T) {
 	rt, db := newTestRouterWithCloudflareTunnelSecrets(t, s)
 	cookie := loginTestSession(t, rt, db)
 
-	body := `{"enabled":true,"token":"shh"}`
+	body := `{"enabled":true,"token":"` + fakeTunnelToken("shh") + `"}`
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/cloudflare-tunnel", body))
 	if rec.Code != http.StatusOK {
@@ -159,8 +160,8 @@ func TestHandleUpdateCloudflareTunnelSettings_Success(t *testing.T) {
 	if !settings.Enabled {
 		t.Errorf("Enabled = false, want true")
 	}
-	if s.values[store.CloudflareTunnelTokenEnvKey] != "shh" {
-		t.Errorf("stored token = %q, want shh", s.values[store.CloudflareTunnelTokenEnvKey])
+	if s.values[store.CloudflareTunnelTokenEnvKey] != fakeTunnelToken("shh") {
+		t.Errorf("stored token = %q, want the posted token", s.values[store.CloudflareTunnelTokenEnvKey])
 	}
 }
 
@@ -170,7 +171,7 @@ func TestHandleUpdateCloudflareTunnelSettings_OmittedTokenLeavesExistingIntact(t
 	rt, db := newTestRouterWithCloudflareTunnelSecrets(t, s)
 	cookie := loginTestSession(t, rt, db)
 
-	first := `{"enabled":true,"token":"original"}`
+	first := `{"enabled":true,"token":"` + fakeTunnelToken("original") + `"}`
 	rt.Handler().ServeHTTP(httptest.NewRecorder(), authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/cloudflare-tunnel", first))
 
 	second := `{"enabled":true}`
@@ -179,8 +180,8 @@ func TestHandleUpdateCloudflareTunnelSettings_OmittedTokenLeavesExistingIntact(t
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusOK, rec.Body.String())
 	}
-	if s.values[store.CloudflareTunnelTokenEnvKey] != "original" {
-		t.Errorf("stored token = %q, want it left untouched at 'original'", s.values[store.CloudflareTunnelTokenEnvKey])
+	if s.values[store.CloudflareTunnelTokenEnvKey] != fakeTunnelToken("original") {
+		t.Errorf("stored token = %q, want it left untouched", s.values[store.CloudflareTunnelTokenEnvKey])
 	}
 }
 
@@ -190,7 +191,7 @@ func TestHandleDisconnectCloudflareTunnel_ClearsTokenAndDisables(t *testing.T) {
 	rt, db := newTestRouterWithCloudflareTunnelSecrets(t, s)
 	cookie := loginTestSession(t, rt, db)
 
-	rt.Handler().ServeHTTP(httptest.NewRecorder(), authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/cloudflare-tunnel", `{"enabled":true,"token":"tok"}`))
+	rt.Handler().ServeHTTP(httptest.NewRecorder(), authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/cloudflare-tunnel", `{"enabled":true,"token":"`+fakeTunnelToken("tok")+`"}`))
 
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, "/api/v1/settings/cloudflare-tunnel", ""))
@@ -239,7 +240,7 @@ func TestHandleUpdateCloudflareTunnelSettings_PlainWriteToken_Forbidden(t *testi
 		t.Fatalf("seed token: %v", err)
 	}
 
-	body := `{"enabled":true,"token":"tok"}`
+	body := `{"enabled":true,"token":"` + fakeTunnelToken("tok") + `"}`
 	req := httptest.NewRequest(http.MethodPut, "/api/v1/settings/cloudflare-tunnel", strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+plaintext)
 	rec := httptest.NewRecorder()
@@ -272,7 +273,7 @@ func TestHandleUpdateCloudflareTunnelSettings_RealSecretsManager_RoundTripsThrou
 	rt := NewRouter(logger, testBrand(), db, WithCloudflareTunnelSecrets(secretsManager))
 	cookie := loginTestSession(t, rt, db)
 
-	const token = "correct-horse-battery-staple-tunnel" //nolint:gosec // fake fixture, not a real credential
+	token := fakeTunnelToken("correct-horse-battery-staple-tunnel")
 	body := `{"enabled":true,"token":"` + token + `"}`
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/cloudflare-tunnel", body))
@@ -309,4 +310,37 @@ func TestCloudflareTunnelRoutes_RequireAuth(t *testing.T) {
 		{http.MethodPut, "/api/v1/settings/cloudflare-tunnel"},
 		{http.MethodDelete, "/api/v1/settings/cloudflare-tunnel"},
 	})
+}
+
+func fakeTunnelToken(secret string) string {
+	return base64.StdEncoding.EncodeToString([]byte(`{"a":"acct","t":"tunnel","s":"` + secret + `"}`))
+}
+
+func TestHandleUpdateCloudflareTunnelSettings_ValidationAndOmittedEnabled(t *testing.T) {
+	t.Parallel()
+	sec := newFakeCloudflareTunnelSecrets()
+	rt, db := newTestRouterWithCloudflareTunnelSecrets(t, sec)
+	cookie := loginTestSession(t, rt, db)
+	put := func(body string) int {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/cloudflare-tunnel", body))
+		return rec.Code
+	}
+
+	if code := put(`{"enabled":true,"token":"cloudflared service install abc"}`); code != http.StatusBadRequest {
+		t.Fatalf("bad token status = %d, want 400", code)
+	}
+	if code := put(`{"enabled":true,"token":"  ` + fakeTunnelToken("one") + `  "}`); code != http.StatusOK {
+		t.Fatalf("padded token status = %d, want 200", code)
+	}
+	if got := sec.values[store.CloudflareTunnelTokenEnvKey]; got != fakeTunnelToken("one") {
+		t.Errorf("stored token was not trimmed")
+	}
+	if code := put(`{"token":"` + fakeTunnelToken("two") + `"}`); code != http.StatusOK {
+		t.Fatalf("rotate status = %d, want 200", code)
+	}
+	settings, err := db.GetCloudflareTunnelSettings(context.Background())
+	if err != nil || !settings.Enabled {
+		t.Errorf("Enabled = %v err = %v, want omitted enabled to keep true", settings.Enabled, err)
+	}
 }

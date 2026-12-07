@@ -13,6 +13,8 @@ export interface SleepFleetApp {
   idle_minutes: number
   sleeping: boolean
   memory_limit_bytes: number
+  // Null while awake or when no sample preceded the sleep.
+  measured_memory_bytes: number | null
   wake_timing: WakeTiming
 }
 

@@ -8,6 +8,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { toast } from '@/components/ui/toast'
 import { AppSleepCard } from './AppSleepCard'
 import deploysEn from '../locales/en/deploys.json'
+import sleepHistoryEn from '../locales/en/sleepHistory.json'
 import type { Brand } from '../types/brand'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -38,9 +39,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['deploys'],
+  ns: ['deploys', 'sleepHistory'],
   defaultNS: 'deploys',
-  resources: { en: { deploys: deploysEn } },
+  resources: { en: { deploys: deploysEn, sleepHistory: sleepHistoryEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -81,7 +82,20 @@ const off = {
   port_wake: { supported: false, active: false, ports: [] },
   activity: { open_connections: 0, idle_for_seconds: 0 },
   cold_start_ms_p50: null,
-  estimated_memory_freed_bytes: null,
+  measured_memory_bytes: null,
+  measured_cpu_percent: null,
+  savings_7d: {
+    asleep_seconds: 0,
+    measured_seconds: 0,
+    memory_gib_hours: null,
+    cpu_core_hours: null,
+  },
+  savings_30d: {
+    asleep_seconds: 0,
+    measured_seconds: 0,
+    memory_gib_hours: null,
+    cpu_core_hours: null,
+  },
   wake_timing: { samples: 0 },
   idle_limits: { min_minutes: 5, max_minutes: 10080, default_minutes: 30 },
 }
@@ -246,7 +260,7 @@ describe('AppSleepCard', () => {
         idle_minutes: 30,
         cold_start_ms_p50: 4000,
         wake_timing: { samples: 6, ready_p50_ms: 4200, ready_p95_ms: 9100 },
-        estimated_memory_freed_bytes: 536870912,
+        measured_memory_bytes: 536870912,
         activity: {
           open_connections: 2,
           idle_for_seconds: 60,
@@ -262,7 +276,9 @@ describe('AppSleepCard', () => {
       'Usually wakes in about 4.2 s (p95 9.1 s).',
     )
     expect(
-      screen.getByText('Frees about 512 MiB while asleep'),
+      screen.getByText(
+        'Used 512 MiB of memory, measured just before the last sleep',
+      ),
     ).toBeInTheDocument()
     await act(async () => {
       await vi.advanceTimersByTimeAsync(11 * 60_000 + 30_000)

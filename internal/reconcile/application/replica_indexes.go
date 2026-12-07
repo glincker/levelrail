@@ -59,6 +59,9 @@ func (c *Controller) FinishSpread(ctx context.Context) error {
 		if err := c.runPostDeployHookIfConfigured(ctx, c.spreadTargets, c.spreadDesired); err != nil {
 			errs = append(errs, fmt.Errorf("application/%s: post-deploy hook: %w", c.serviceName, err))
 		}
+		if len(errs) == 0 && c.replicaIndexes.holdsPrimary() {
+			c.promoteRelease(ctx, c.spreadDesired)
+		}
 	}
 	return errors.Join(errs...)
 }

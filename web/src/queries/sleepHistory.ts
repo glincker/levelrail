@@ -4,7 +4,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import type { IdleLimits } from './appSleep'
+import type { IdleLimits, SleepSavings } from './appSleep'
 import { pollMs } from '@/lib/pollTier'
 
 export type SleepEventKind =
@@ -34,7 +34,8 @@ export interface SleepStats {
   last_slept_at?: string
   last_woke_at?: string
   last_wake_reason?: string
-  memory_gib_hours_saved_30d?: number
+  savings_7d: SleepSavings
+  savings_30d: SleepSavings
 }
 
 export interface SleepHistory {

@@ -1,0 +1,60 @@
+{
+  "title": "Cloudflare Tunnel",
+  "pageDescription": "受信ポートを開けずに、このコントロールプレーンをインターネットに公開します。",
+  "description": "このサーバーのコネクターがお使いの Cloudflare アカウントへ外向きに接続します。どのホスト名をどのサービスに送るかは Cloudflare で設定します。",
+  "state": {
+    "connected": "接続済み",
+    "connecting": "接続中",
+    "error": "エラー",
+    "off": "オフ"
+  },
+  "steps": {
+    "title": "セットアップ手順",
+    "create": "Cloudflare で Networking > Tunnels を開き、トンネルを作成します。",
+    "openCloudflare": "Cloudflare を開く",
+    "copy": "トンネルトークンをコピーします（インストールコマンド全体ではなくトークンのみ）。",
+    "paste": "下に貼り付けて保存します。",
+    "route": "トンネルの Routes > Add route > Published application を開き、次のいずれかのサービス URL を指定します。",
+    "appsLabel": "アプリ",
+    "dashboardLabel": "ダッシュボード",
+    "originNote": "https の URL では Origin Server Name にドメインを設定してください。ダッシュボードが 127.0.0.1 のみで待ち受けている場合、ダッシュボードの URL は使えないためアプリの URL 経由にしてください。"
+  },
+  "form": {
+    "tokenLabel": "トンネルトークン",
+    "tokenPlaceholder": "トンネルトークンを貼り付け",
+    "tokenStored": "トークンは保存済みです。変更しない場合は空のままにします。",
+    "tokenMissing": "トークンはまだ保存されていません。",
+    "tokenRequired": "Cloudflare Tunnel を有効にするにはトークンが必要です。",
+    "enabled": "有効",
+    "enabledHint": "トンネルのコネクターを実行します。",
+    "enabledAria": "Cloudflare Tunnel を有効化",
+    "save": "保存",
+    "saving": "保存中...",
+    "masterKey": "Cloudflare Tunnel を使うには、このコントロールプレーンにマスターキーが必要です。"
+  },
+  "toast": {
+    "saved": "Cloudflare Tunnel の設定を保存しました。",
+    "disconnected": "Cloudflare Tunnel を切断しました。"
+  },
+  "disconnect": {
+    "title": "Cloudflare Tunnel を切断しますか？",
+    "stops": "このトンネル経由のホスト名はこのサーバーに届かなくなります。",
+    "token": "保存されたトークンは削除されます。再接続には再度貼り付けが必要です。",
+    "cloudflare": "トンネルと DNS レコードは、Cloudflare で削除するまで残ります。",
+    "confirm": "切断",
+    "pending": "切断中..."
+  },
+  "firewall": {
+    "title": "接続済みなのに訪問者に 502 が表示されますか？",
+    "body": "ufw などのホストファイアウォールが Docker ブリッジからこのサーバーへの通信を遮断している場合があり、コネクターのログに接続タイムアウトが出ます。ルートで使うポートを許可してください。"
+  },
+  "logs": {
+    "show": "コネクターのログを表示",
+    "hide": "コネクターのログを隠す",
+    "refresh": "更新",
+    "loading": "読み込み中...",
+    "label": "コネクターのログ",
+    "empty": "ログはまだありません。",
+    "unavailable": "コネクターが動いていないため、ログはありません。"
+  }
+}

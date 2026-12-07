@@ -21,6 +21,7 @@ const jobsUsage = `Usage:
   %[1]s jobs update <app> <job> [flags] [-- <command> [args...]]
   %[1]s jobs run <app> <job>
   %[1]s jobs run <app> --command "CMD" [--completions N] [--parallelism P] [--backoff-limit B] [--timeout D] [--wait]
+  %[1]s jobs rerun <app> <job-id> <run-id> [-- <command> [args...]]
   %[1]s jobs cancel <job-id>                 cancel a running one-off job
   %[1]s jobs pause <app> <job>
   %[1]s jobs resume <app> <job>
@@ -98,6 +99,8 @@ func runJobs(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 			return runJobsOneShot(prog, args[1:], stdout, stderr, lookupEnv)
 		}
 		return runJobsVerb(prog, "run", args[1:], stdout, stderr, lookupEnv)
+	case "rerun":
+		return runRunRerun(prog, "jobs rerun", (*Client).RerunJobRun, args[1:], stdout, stderr, lookupEnv)
 	case "cancel":
 		return runJobsCancel(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list", "get", "create", "update", "history", "logs", "enable", "disable", "pause", "resume", "delete", "next":

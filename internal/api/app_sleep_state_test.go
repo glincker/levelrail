@@ -108,8 +108,8 @@ func TestAppSleepGetContract(t *testing.T) {
 	if !res.PortWake.Supported || len(res.PortWake.Ports) != 1 || res.PortWake.Ports[0] != 3000 {
 		t.Errorf("port_wake = %+v", res.PortWake)
 	}
-	if res.EstimatedMemoryFreedBytes == nil || *res.EstimatedMemoryFreedBytes != 512<<20 || res.ColdStartMsP50 != nil {
-		t.Errorf("memory/cold start = %v / %v", res.EstimatedMemoryFreedBytes, res.ColdStartMsP50)
+	if res.MeasuredMemoryBytes != nil || res.ColdStartMsP50 != nil {
+		t.Errorf("a limit must not read as measured: memory/cold start = %v / %v", res.MeasuredMemoryBytes, res.ColdStartMsP50)
 	}
 	found := false
 	for _, p := range res.Settings.IgnorePaths {

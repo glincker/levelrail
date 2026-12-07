@@ -380,6 +380,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RUN_MAX_TIMEOUT_SECONDS` | [`apps_run.max_timeout_seconds`](/runtime-settings#deploys) | `3600` |
 | `APP_RUN_MEMORY_LIMIT_MB` | [`apps_run.memory_limit_mb`](/runtime-settings#deploys) | `0` |
 | `APP_SLEEP_MAX_WAITERS` | [`appsleep.max_waiters`](/runtime-settings#deploys) | `200` |
+| `APP_SLEEP_USAGE_WINDOW_MINUTES` | [`appsleep.usage_window_minutes`](/runtime-settings#deploys) | `5` |
 | `APP_SLEEP_WAKE_WAIT_SECONDS` | [`appsleep.wake_wait_seconds`](/runtime-settings#deploys) | `0` |
 | `APP_BACKUP_LOCAL_ROOT` | [`backup.local_root`](/runtime-settings#deploys) | empty |
 | `APP_BACKUP_SFTP_CONNECT_TIMEOUT` | [`backup.sftp_connect_timeout`](/runtime-settings#deploys) | `15s` |
@@ -738,7 +739,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SLEEP_BULK_READY_WAIT_SECONDS` | [`sleep.bulk.ready_wait_seconds`](/runtime-settings#deploys) | `120` |
 | `APP_SLEEP_SCHEDULES` | [`sleep.schedules.enabled`](/runtime-settings#deploys) | `true` |
 | `APP_SLEEP_SCHEDULE_GRACE_MINUTES` | [`sleep.schedules.grace_minutes`](/runtime-settings#deploys) | `60` |
-| `APP_SLEEP_STACK` | [`sleep.stack`](/runtime-settings#deploys) | `false` |
+| `APP_SLEEP_STACK` | [`sleep.stack`](/runtime-settings#deploys) | `true` |
 | `APP_SPEND_PAUSE_STOPS_APPS` | [`spend.pause_stops_apps`](/runtime-settings#deploys) | `false` |
 | `APP_STACK_APPROVAL_TTL` | [`stacks.approval_ttl`](/runtime-settings#deploys) | `24h` |
 | `APP_STACK_DRIFT_INTERVAL` | [`stacks.drift_interval_seconds`](/runtime-settings#deploys) | `900` |

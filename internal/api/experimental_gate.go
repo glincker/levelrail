@@ -38,8 +38,6 @@ func featureForPath(p string) (experimental.Feature, bool) {
 		return experimental.LoadBalancer, true
 	case p == "/api/v1/apply" || strings.HasPrefix(p, "/api/v1/apply/"), p == "/api/v1/export", p == "/api/v1/iac/unmanaged", p == "/api/v1/ci/stack-oidc-exchange", p == "/api/v1/stacks" || strings.HasPrefix(p, "/api/v1/stacks/"), p == "/api/v1/stack-templates" || strings.HasPrefix(p, "/api/v1/stack-templates/"):
 		return experimental.IaC, true
-	case p == "/api/v1/settings/cloudflare-tunnel":
-		return experimental.CloudflareTunnel, true
 	case p == "/api/v1/environments", databaseEnvironmentPath.MatchString(p):
 		return experimental.GlobalEnvironments, true
 	case strings.HasPrefix(p, "/api/v1/resource-advisor/"):

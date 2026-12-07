@@ -26,6 +26,7 @@ func (rt *Router) NewJanitor(db janitor.Store, dk janitor.Docker) *janitor.Engin
 		Docker:            dk,
 		DiskFree:          rt.fixitDiskFree,
 		DesiredContainers: rt.desiredContainerNames,
+		ProtectedImages:   rt.stoppedAppImages,
 		OrphanVolumes: func(ctx context.Context) ([]docker.NamedVolume, error) {
 			if rt.orphanedVolumes == nil {
 				return nil, nil

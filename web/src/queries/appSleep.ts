@@ -1,7 +1,6 @@
 // /api/v1/apps/{name}/sleep (internal/api/app_sleep.go): stop an idle app and
 // wake it on the next request.
 
-import { useEffect, useRef } from 'react'
 import {
   queryOptions,
   useMutation,
@@ -28,12 +27,33 @@ export interface AppSleep {
   activity: SleepActivity
   // Null until the app has recorded wakes.
   cold_start_ms_p50: number | null
-  // Null when the app has no memory limit.
-  estimated_memory_freed_bytes: number | null
+  // Absent while asleep or off.
+  awake_since?: string
+  // Measured before the last sleep; null means unknown.
+  measured_memory_bytes: number | null
+  measured_cpu_percent: number | null
+  savings_7d: SleepSavings
+  savings_30d: SleepSavings
+  // Only on the suggestion query, for an idle app that can sleep.
+  suggestion?: SleepSuggestion
   wake_timing: WakeTiming
   // How long the proxy holds a request while the app wakes; absent on older servers.
   wake_budget_ms?: number
   idle_limits: IdleLimits
+}
+
+/** SleepSavings is measured use times asleep time; a null figure is unknown. */
+export interface SleepSavings {
+  asleep_seconds: number
+  measured_seconds: number
+  memory_gib_hours: number | null
+  cpu_core_hours: number | null
+}
+
+export interface SleepSuggestion {
+  window_seconds: number
+  memory_bytes: number
+  idle_minutes: number
 }
 
 /** WakeTiming summarises recent wakes in ms; every figure is absent while samples is 0. */
@@ -41,6 +61,8 @@ export interface WakeTiming {
   samples: number
   ready_last_ms?: number
   ready_p50_ms?: number
+  app_ready_p50_ms?: number
+  route_p50_ms?: number
   ready_p95_ms?: number
   released_last_ms?: number
   released_p50_ms?: number
@@ -155,6 +177,19 @@ export function appSleepQueryOptions(appName: string) {
   })
 }
 
+const SUGGESTION_STALE_MS = 5 * 60_000
+
+/** useSleepSuggestion asks whether this app sat idle long enough to propose sleep. */
+export function useSleepSuggestion(appName: string): SleepSuggestion | null {
+  const { data } = useQuery({
+    queryKey: [...appSleepKeys.detail(appName), 'suggestion'],
+    queryFn: () => request(appName, 'GET', '?include=suggestion'),
+    staleTime: SUGGESTION_STALE_MS,
+    retry: false,
+  })
+  return data && !data.enabled ? (data.suggestion ?? null) : null
+}
+
 export function useAppSleep(appName: string) {
   return useSuspenseQuery(appSleepQueryOptions(appName))
 }
@@ -163,6 +198,9 @@ export function useAppSleepActions(appName: string) {
   const queryClient = useQueryClient()
   const onSuccess = (result: AppSleep) => {
     queryClient.setQueryData(appSleepKeys.detail(appName), result)
+    void queryClient.invalidateQueries({
+      queryKey: [...appSleepKeys.detail(appName), 'suggestion'],
+    })
     void queryClient.invalidateQueries({
       queryKey: [...appKeys.detail(appName), 'sleep-history'],
     })
@@ -191,29 +229,6 @@ export function useAppSleepActions(appName: string) {
     onSuccess,
   })
   return { setIdle, wake, sleepNow, applyFix }
-}
-
-/** usePrewakeSleepingApp starts a sleeping app once when its page opens, so Open and Logs are ready sooner. */
-export function usePrewakeSleepingApp(appName: string): void {
-  const { data } = useQuery({
-    ...appSleepQueryOptions(appName),
-    staleTime: 15_000,
-    retry: false,
-  })
-  const { wake } = useAppSleepActions(appName)
-  const prewoken = useRef<string | null>(null)
-  const sleeping = data?.sleeping ?? false
-  const mutate = wake.mutate
-  useEffect(() => {
-    if (!sleeping) {
-      prewoken.current = null
-      return
-    }
-    if (prewoken.current === appName) return
-    prewoken.current = appName
-    // A viewer without deploy rights gets a 403; the manual button still reports it.
-    mutate()
-  }, [sleeping, appName, mutate])
 }
 
 /** useAppAsleep reports whether the app is asleep, without suspending or failing the page. */

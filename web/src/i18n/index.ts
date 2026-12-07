@@ -55,6 +55,7 @@ export const NAMESPACES = [
   'dnsProviders',
   'platformSettings',
   'ddns',
+  'cloudflareTunnel',
   'dns01',
   'ingressProtection',
   'exposure',

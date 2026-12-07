@@ -1015,7 +1015,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 				for _, host := range activeHosts {
 					claimedHosts[host] = svc.Name
 				}
-				wakeRoutes = append(wakeRoutes, c.wakeRoute(svc.Name, activeHosts))
+				wakeRoutes = append(wakeRoutes, c.guardedWakeRoutes(ctx, svc.Name, activeHosts, authByDomain, wafByDomain, hiddenByDomain)...)
 			}
 			continue
 		}
@@ -1112,6 +1112,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if routes, err = c.applyDomainTuning(ctx, routes); err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain tuning: %w", err)
 	}
+	if wakeRoutes, err = c.applyAuthGatesToWake(ctx, wakeRoutes); err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list domain auth gates: %w", err)
+	}
+	wakeRoutes = c.applyAsleepPolicies(ctx, wakeRoutes, asleepAccess{basicAuth: authByDomain, waf: wafByDomain, hidden: hiddenByDomain}, settings, tlsCertOverrides)
 
 	var staticRoutes []ingress.StaticRoute
 	for _, site := range staticSites {

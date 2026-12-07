@@ -62,3 +62,11 @@ func idleFinding(r Resource, th Thresholds, now time.Time) (Finding, bool) {
 	}
 	return Finding{}, false
 }
+
+// IdleApp runs the idle rule for one app, for callers outside Analyze.
+func IdleApp(r Resource, th Thresholds, now time.Time) (Finding, bool) {
+	if r.Ref.Kind != ResourceApp {
+		return Finding{}, false
+	}
+	return idleFinding(r, th, now)
+}

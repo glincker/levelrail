@@ -54,12 +54,16 @@ type wakeTimingResource struct {
 	ReleasedLastMs *int64 `json:"released_last_ms,omitempty"`
 	ReleasedP50Ms  *int64 `json:"released_p50_ms,omitempty"`
 	ReleasedP95Ms  *int64 `json:"released_p95_ms,omitempty"`
+	// AppReadyP50Ms is start to the app reporting ready; RouteP50Ms is from there to the updated route.
+	AppReadyP50Ms *int64 `json:"app_ready_p50_ms,omitempty"`
+	RouteP50Ms    *int64 `json:"route_p50_ms,omitempty"`
 }
 
 func toWakeTimingResource(t store.WakeTiming) wakeTimingResource {
 	return wakeTimingResource{
 		Samples: t.Samples, ReadyLastMs: t.ReadyLastMs, ReadyP50Ms: t.ReadyP50Ms, ReadyP95Ms: t.ReadyP95Ms,
 		ReleasedLastMs: t.ReleasedLastMs, ReleasedP50Ms: t.ReleasedP50Ms, ReleasedP95Ms: t.ReleasedP95Ms,
+		AppReadyP50Ms: t.AppReadyP50Ms, RouteP50Ms: t.RouteP50Ms,
 	}
 }
 
@@ -84,6 +88,23 @@ func (rt *Router) wakeTiming(ctx context.Context, name string) store.WakeTiming 
 		rt.logger.Warn("api: wake timing failed", slog.String("app", name), slog.String("error", err.Error()))
 	}
 	return t
+}
+
+// wakePhases are the measured parts of one wake; nil means that part was not reached.
+type wakePhases struct{ appReadyMs, routeMs *int64 }
+
+type wakePhaseStore interface {
+	SetSleepEventPhases(ctx context.Context, id int64, appReadyMs, routeMs *int64) error
+}
+
+func (rt *Router) recordWakePhases(ctx context.Context, id int64, p wakePhases) {
+	s, ok := rt.appSleep.(wakePhaseStore)
+	if !ok || id == 0 || p.appReadyMs == nil {
+		return
+	}
+	if err := s.SetSleepEventPhases(ctx, id, p.appReadyMs, p.routeMs); err != nil {
+		rt.logger.Warn("api: record wake phases failed", slog.String("error", err.Error()))
+	}
 }
 
 // markWakeReleased stamps when held requests were let go for event id.

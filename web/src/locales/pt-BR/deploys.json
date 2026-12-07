@@ -353,7 +353,7 @@
     "fleetBrowseApps": "Escolher apps",
     "fleetAllAwake": "Todo app com hibernação ativada está ativo agora.",
     "fleetMore": "e mais {{count}} hibernando",
-    "fleetNoLimits": "Estes apps não têm limite de memória, então a memória que eles liberam não pode ser estimada. Defina um limite em cada app para vê-la aqui.",
+    "fleetNoLimits": "O uso não foi medido antes de estes apps dormirem, então a memória liberada é desconhecida.",
     "status": {
       "ready": "Pronto para ativar",
       "blocked": "Bloqueado",
@@ -374,7 +374,6 @@
       "last": "O último despertar levou {{last}}.",
       "overBudget": "O despertar pode levar mais que os {{budget}} que o proxy espera, então os visitantes podem ver antes uma página de espera."
     },
-    "frees": "Libera cerca de {{size}} enquanto hiberna",
     "checklistLabel": "Elegibilidade para hibernação",
     "blockedPrefix": "Bloqueia a hibernação: ",
     "warnPrefix": "Aviso: ",

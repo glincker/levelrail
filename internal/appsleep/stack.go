@@ -3,6 +3,7 @@ package appsleep
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"sort"
 	"time"
 
@@ -102,21 +103,55 @@ func stackStop(ctx context.Context, sleep any, apps Apps, name string, now time.
 
 // stackStart starts every member of name's stack in depends_on order so the
 // entry service comes up after what it needs. Sleeping marks clear first.
+// slept is when name went to sleep, used for members with no row of their own.
 func stackStart(ctx context.Context, sleep interface {
 	SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
-}, apps Apps, name string, now time.Time) error {
+}, apps Apps, name string, slept, now time.Time) error {
 	members := stackMembers(ctx, apps, name)
+	since := map[string]time.Time{}
+	var started []string
+	// A failed wake leaves nothing it started running or unmarked.
+	fail := func(err error) error {
+		back := context.WithoutCancel(ctx)
+		for m, at := range since {
+			if rerr := sleep.SetAppSleeping(back, m, true, at); rerr != nil {
+				slog.Warn("appsleep: restore stack mark failed", slog.String("app", m), slog.String("error", rerr.Error()))
+			}
+		}
+		for i := len(started) - 1; i >= 0; i-- {
+			if rerr := apps.UpdateServiceSuspended(back, started[i], true); rerr != nil {
+				slog.Warn("appsleep: restore stack member failed", slog.String("app", started[i]), slog.String("error", rerr.Error()))
+			}
+		}
+		return err
+	}
 	for _, m := range members {
 		if a, ok := hasSleepRow(ctx, sleep, m); ok && a.Sleeping && m != name {
 			if err := sleep.SetAppSleeping(ctx, m, false, now); err != nil {
-				return err
+				return fail(err)
 			}
+			since[m] = a.Since
 		}
 	}
 	for _, m := range members {
+		svc, err := apps.GetDesiredService(ctx, m)
+		stopped := err == nil && svc.Suspended
 		if err := apps.UpdateServiceSuspended(ctx, m, false); err != nil {
-			return err
+			return fail(err)
 		}
+		if stopped {
+			started = append(started, m)
+		}
+	}
+	for _, m := range started {
+		if m == name {
+			continue
+		}
+		at, ok := since[m]
+		if !ok {
+			at = slept
+		}
+		recordCompanionWake(ctx, sleep, m, at, now)
 	}
 	return nil
 }

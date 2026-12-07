@@ -13,7 +13,7 @@ type fakeBudgetAgent struct {
 	prev  nodecapacity.Preview
 }
 
-func (f *fakeBudgetAgent) NodeCleanup(_ context.Context, dryRun bool, _ []string) (nodecapacity.Result, error) {
+func (f *fakeBudgetAgent) NodeCleanup(_ context.Context, dryRun bool, _, _ []string) (nodecapacity.Result, error) {
 	f.calls = append(f.calls, dryRun)
 	return nodecapacity.Result{Preview: f.prev}, nil
 }
@@ -25,7 +25,7 @@ func TestNodeBudgetPreviewListsOldestAndFreesNothing(t *testing.T) {
 		items = append(items, janitor.Item{Name: n, SizeBytes: 2 * gb, Action: janitor.ActionKept})
 	}
 	agent := &fakeBudgetAgent{prev: nodecapacity.Preview{Classes: []nodecapacity.Class{{Name: nodecapacity.ClassRollbackImages, Items: items}}}}
-	_, plan, err := previewNodeBudget(context.Background(), agent, nil, 10*gb)
+	_, plan, err := previewNodeBudget(context.Background(), agent, nil, nil, 10*gb)
 	if err != nil {
 		t.Fatal(err)
 	}

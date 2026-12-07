@@ -382,17 +382,15 @@ func (db *DB) UpdateServiceMaintenanceHold(ctx context.Context, name, hold strin
 // DeleteDesiredService's own doc comment describes for delete.
 func (db *DB) UpdateServiceSuspended(ctx context.Context, name string, suspended bool) error {
 	query := `UPDATE desired_services SET suspended = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`
-	if !suspended {
-		// Resuming clears env_dirty too: removeStale tore down every
-		// replica while suspended, so the next reconcile creates brand
-		// new containers from current desired state, the same "fresh
-		// container creation" moment RestartService already clears it on.
-		query = `UPDATE desired_services SET suspended = ?, env_dirty = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`
-	}
 	if err := db.updateServiceRow(ctx, "update suspended", name, query, suspended, name); err != nil {
 		return err
 	}
 	if !suspended {
+		// Resuming creates fresh containers, so env_dirty clears. Only a dirty row is
+		// written: naming the column bumps rev, which would make every wake a new release.
+		if _, err := db.ExecContext(ctx, `UPDATE desired_services SET env_dirty = 0 WHERE name = ? AND env_dirty = 1`, name); err != nil {
+			return fmt.Errorf("store: clear env dirty for %q: %w", name, err)
+		}
 		if err := db.keepStartedAppExpiry(ctx, name); err != nil {
 			return err
 		}

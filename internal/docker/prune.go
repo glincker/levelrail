@@ -431,6 +431,11 @@ type PruneResult struct {
 // database's container name); see PruneContainers' own doc comment for
 // exactly why this cannot be computed inside this package.
 func (c *Client) Prune(ctx context.Context, keep []string) PruneResult {
+	return c.PruneKeepingImages(ctx, keep, nil)
+}
+
+// PruneKeepingImages is Prune that never removes an image named in protected.
+func (c *Client) PruneKeepingImages(ctx context.Context, keep, protected []string) PruneResult {
 	var result PruneResult
 
 	// containers is used regardless of err: PruneContainers keeps going
@@ -444,7 +449,7 @@ func (c *Client) Prune(ctx context.Context, keep []string) PruneResult {
 	result.ContainersRemoved = containers.Removed
 	result.ContainersReclaimedBytes = containers.ReclaimedBytes
 
-	if images, err := c.PruneDanglingImages(ctx); err != nil {
+	if images, err := c.PruneDanglingImagesKeeping(ctx, protected); err != nil {
 		result.Errors = append(result.Errors, fmt.Sprintf("images: %v", err))
 	} else {
 		result.ImagesRemoved = images.Removed

@@ -51,7 +51,6 @@ describe('experimental navigation', () => {
   it('lists gated settings pages with their feature', () => {
     const items = visibleSettingsSections().flatMap((s) => s.items)
     const cases: [string, string][] = [
-      ['/settings/cloudflare-tunnel', 'cloudflare-tunnel'],
       ['/settings/ai-assistant', 'ai-chat'],
       ['/settings/infrastructure', 'iac'],
     ]

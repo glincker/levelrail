@@ -81,6 +81,22 @@ func (c *Client) CreateSSHNodeProvision(ctx context.Context, req CreateSSHNodePr
 	return out, err
 }
 
+// GetSSHProvisionHostKey calls GET /api/v1/ssh-node-provisions/{id}/host-key.
+func (c *Client) GetSSHProvisionHostKey(ctx context.Context, id string) (NodeSSHHostKey, error) {
+	return getJSON[NodeSSHHostKey](ctx, c, "/api/v1/ssh-node-provisions/"+PathEscape(id)+"/host-key")
+}
+
+// AcceptSSHProvisionHostKey calls POST /api/v1/ssh-node-provisions/{id}/host-key/accept with the confirmed fingerprint.
+func (c *Client) AcceptSSHProvisionHostKey(ctx context.Context, id, fingerprint string, proof *StepUpProof) (NodeSSHHostKey, error) {
+	body := struct {
+		Fingerprint string       `json:"fingerprint"`
+		StepUp      *StepUpProof `json:"step_up,omitempty"`
+	}{fingerprint, proof}
+	var out NodeSSHHostKey
+	err := c.do(ctx, http.MethodPost, "/api/v1/ssh-node-provisions/"+PathEscape(id)+"/host-key/accept", body, &out)
+	return out, err
+}
+
 func sshNodeProvisionsPath() string { return "/api/v1/ssh-node-provisions" }
 
 // ListSSHNodeProvisions calls GET /api/v1/ssh-node-provisions.

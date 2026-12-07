@@ -1357,6 +1357,8 @@ message CleanupRequest {
   // fence_token is the control plane's placement token for fence_target; 0 means not fenced (older control plane).
   uint64 fence_token = 3;
   string fence_target = 4;
+  // keep_images are image refs of stopped apps the node must not remove.
+  repeated string keep_images = 5;
 }
 
 message CleanupItem {

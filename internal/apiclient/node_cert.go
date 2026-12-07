@@ -69,16 +69,14 @@ func (c *Client) RevokeNodeCert(ctx context.Context, id string) (NodeResource, e
 
 // GetNodeSSHHostKey calls GET /api/v1/nodes/{id}/ssh-host-key.
 func (c *Client) GetNodeSSHHostKey(ctx context.Context, id string) (NodeSSHHostKey, error) {
-	var out NodeSSHHostKey
-	err := c.do(ctx, http.MethodGet, nodePath(id)+"/ssh-host-key", nil, &out)
-	return out, err
+	return getJSON[NodeSSHHostKey](ctx, c, "/api/v1/nodes/"+PathEscape(id)+"/ssh-host-key")
 }
 
 // AcceptNodeSSHHostKey calls POST /api/v1/nodes/{id}/ssh-host-key/accept with the fingerprint the user confirmed.
 func (c *Client) AcceptNodeSSHHostKey(ctx context.Context, id, fingerprint string, proof *StepUpProof) (NodeSSHHostKey, error) {
 	var out NodeSSHHostKey
 	body := map[string]any{"fingerprint": fingerprint, "step_up": proof}
-	err := c.do(ctx, http.MethodPost, nodePath(id)+"/ssh-host-key/accept", body, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/nodes/"+PathEscape(id)+"/ssh-host-key/accept", body, &out)
 	return out, err
 }
 
@@ -119,9 +117,7 @@ type NodeCertBulkRenew struct {
 
 // ListNodeCertificates calls GET /api/v1/nodes/certificates.
 func (c *Client) ListNodeCertificates(ctx context.Context) (NodeCertFleet, error) {
-	var out NodeCertFleet
-	err := c.do(ctx, http.MethodGet, "/api/v1/nodes/certificates", nil, &out)
-	return out, err
+	return getJSON[NodeCertFleet](ctx, c, "/api/v1/nodes/certificates")
 }
 
 // BulkRenewNodeCertificates calls POST /api/v1/nodes/certificates/renew.

@@ -21,8 +21,6 @@ const (
 	LoadBalancer Feature = "load-balancer"
 	// IaC is platform as code (plan, apply, export).
 	IaC Feature = "iac"
-	// CloudflareTunnel is the Cloudflare tunnel integration.
-	CloudflareTunnel Feature = "cloudflare-tunnel"
 	// AccessRoles is stored roles, the guest role and per-environment grants.
 	AccessRoles Feature = "access-roles"
 	// GlobalEnvironments is instance-wide typed environments and the environment switcher.
@@ -64,13 +62,13 @@ const EnvVar = "APP_EXPERIMENTAL"
 
 // All returns every gated feature, sorted.
 func All() []Feature {
-	fs := []Feature{AIChat, AIModels, LoadBalancer, IaC, CloudflareTunnel, AccessRoles, GlobalEnvironments, AIControl, ResourceAdvisor, CLIConsole, MobileAPI, SAMLSCIM, Plugins, GitPush, Canvas, Mail, MCPHTTP, Cloud, TrafficAnalytics, MacOSAgent, AgentIngressTunnel, DynamoDB}
+	fs := []Feature{AIChat, AIModels, LoadBalancer, IaC, AccessRoles, GlobalEnvironments, AIControl, ResourceAdvisor, CLIConsole, MobileAPI, SAMLSCIM, Plugins, GitPush, Canvas, Mail, MCPHTTP, Cloud, TrafficAnalytics, MacOSAgent, AgentIngressTunnel, DynamoDB}
 	sort.Slice(fs, func(i, j int) bool { return fs[i] < fs[j] })
 	return fs
 }
 
 // retired keys graduated out of experimental; configurations that still name them stay valid.
-var retired = map[Feature]bool{"documentdb": true}
+var retired = map[Feature]bool{"documentdb": true, "cloudflare-tunnel": true}
 
 // Parse turns a comma separated list into a feature set, rejecting unknown keys.
 func Parse(s string) (map[Feature]bool, error) {

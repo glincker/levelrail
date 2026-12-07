@@ -25,11 +25,35 @@ type AppSleepResource struct {
 	Activity     SleepActivity `json:"activity"`
 	// ColdStartMsP50 is nil when the app has no recorded wakes.
 	ColdStartMsP50 *int64 `json:"cold_start_ms_p50"`
-	// EstimatedMemoryFreedBytes is nil when the app has no memory limit.
+	// Deprecated: use MeasuredMemoryBytes.
 	EstimatedMemoryFreedBytes *int64 `json:"estimated_memory_freed_bytes"`
+	// AwakeSince is absent while asleep or off.
+	AwakeSince *time.Time `json:"awake_since,omitempty"`
+	// MeasuredMemoryBytes and MeasuredCPUPercent are nil when no sample preceded a sleep.
+	MeasuredMemoryBytes *int64       `json:"measured_memory_bytes"`
+	MeasuredCPUPercent  *float64     `json:"measured_cpu_percent"`
+	Savings7d           SleepSavings `json:"savings_7d"`
+	Savings30d          SleepSavings `json:"savings_30d"`
+	// Suggestion is set only when asked for and the app sat idle.
+	Suggestion *SleepSuggestion `json:"suggestion,omitempty"`
 	// WakeTiming has Samples 0 when the app has no timed wakes.
 	WakeTiming WakeTiming      `json:"wake_timing"`
 	IdleLimits SleepIdleLimits `json:"idle_limits"`
+}
+
+// SleepSavings is measured use times asleep time; a nil figure is unknown.
+type SleepSavings struct {
+	AsleepSeconds   int64    `json:"asleep_seconds"`
+	MeasuredSeconds int64    `json:"measured_seconds"`
+	MemoryGiBHours  *float64 `json:"memory_gib_hours"`
+	CPUCoreHours    *float64 `json:"cpu_core_hours"`
+}
+
+// SleepSuggestion mirrors internal/api's sleepSuggestionResource.
+type SleepSuggestion struct {
+	WindowSeconds int64 `json:"window_seconds"`
+	MemoryBytes   int64 `json:"memory_bytes"`
+	IdleMinutes   int   `json:"idle_minutes"`
 }
 
 // Fix kinds a SleepFix can carry.
@@ -96,6 +120,11 @@ func (c *Client) GetAppSleep(ctx context.Context, appName string) (AppSleepResou
 	return getJSON[AppSleepResource](ctx, c, sleepPath(appName))
 }
 
+// GetAppSleepWithSuggestion is GetAppSleep plus the idle suggestion, if any.
+func (c *Client) GetAppSleepWithSuggestion(ctx context.Context, appName string) (AppSleepResource, error) {
+	return getJSON[AppSleepResource](ctx, c, sleepPath(appName)+"?include=suggestion")
+}
+
 // SetAppSleep calls PUT /api/v1/apps/{name}/sleep; 0 minutes turns sleeping off.
 func (c *Client) SetAppSleep(ctx context.Context, appName string, idleMinutes int) (AppSleepResource, error) {
 	var out AppSleepResource
@@ -136,6 +165,8 @@ type SleepFleetApp struct {
 	MemoryLimitBytes int64      `json:"memory_limit_bytes"`
 	Since            *time.Time `json:"since,omitempty"`
 	WakeTiming       WakeTiming `json:"wake_timing"`
+	// MeasuredMemoryBytes is nil when the app is awake or was not sampled.
+	MeasuredMemoryBytes *int64 `json:"measured_memory_bytes"`
 }
 
 // SleepFleet mirrors internal/api's sleepFleetResource.
@@ -171,20 +202,27 @@ type SleepEvent struct {
 	DurationSeconds *int64    `json:"duration_seconds,omitempty"`
 	WakeLatencyMs   *int64    `json:"wake_latency_ms,omitempty"`
 	Actor           string    `json:"actor"`
+	MemoryBytes     *int64    `json:"memory_bytes,omitempty"`
+	CPUPercent      *float64  `json:"cpu_percent,omitempty"`
+	AppReadyMs      *int64    `json:"app_ready_ms,omitempty"`
+	RouteMs         *int64    `json:"route_ms,omitempty"`
 }
 
 // SleepStats mirrors internal/api's sleepStatsResource.
 type SleepStats struct {
-	CurrentlyAsleepSince   *time.Time `json:"currently_asleep_since,omitempty"`
-	AsleepSeconds7d        int64      `json:"asleep_seconds_7d"`
-	AsleepSeconds30d       int64      `json:"asleep_seconds_30d"`
-	WakeCount7d            int        `json:"wake_count_7d"`
-	AvgWakeLatencyMs       *int64     `json:"avg_wake_latency_ms,omitempty"`
-	P95WakeLatencyMs       *int64     `json:"p95_wake_latency_ms,omitempty"`
-	LastSleptAt            *time.Time `json:"last_slept_at,omitempty"`
-	LastWokeAt             *time.Time `json:"last_woke_at,omitempty"`
-	LastWakeReason         string     `json:"last_wake_reason,omitempty"`
-	MemoryGiBHoursSaved30d *float64   `json:"memory_gib_hours_saved_30d,omitempty"`
+	CurrentlyAsleepSince *time.Time   `json:"currently_asleep_since,omitempty"`
+	AsleepSeconds7d      int64        `json:"asleep_seconds_7d"`
+	AsleepSeconds30d     int64        `json:"asleep_seconds_30d"`
+	WakeCount7d          int          `json:"wake_count_7d"`
+	AvgWakeLatencyMs     *int64       `json:"avg_wake_latency_ms,omitempty"`
+	P95WakeLatencyMs     *int64       `json:"p95_wake_latency_ms,omitempty"`
+	LastSleptAt          *time.Time   `json:"last_slept_at,omitempty"`
+	LastWokeAt           *time.Time   `json:"last_woke_at,omitempty"`
+	LastWakeReason       string       `json:"last_wake_reason,omitempty"`
+	Savings7d            SleepSavings `json:"savings_7d"`
+	Savings30d           SleepSavings `json:"savings_30d"`
+	// Deprecated: use Savings30d.MemoryGiBHours.
+	MemoryGiBHoursSaved30d *float64 `json:"memory_gib_hours_saved_30d,omitempty"`
 }
 
 // SleepHistory mirrors internal/api's sleepHistoryResource.

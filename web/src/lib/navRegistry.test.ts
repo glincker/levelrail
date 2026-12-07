@@ -56,6 +56,7 @@ const ALLOWLIST: Record<string, string> = {
   '/settings/certificates': 'redirect',
   '/dev/ui': 'test',
   '/deploy': 'deeplink',
+  '/action-confirm': 'deeplink',
   '/apps/new': 'wizard',
   '/builds': 'tab',
   '/hub': 'tab',

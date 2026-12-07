@@ -7,12 +7,14 @@ import {
   GitBranchGlassIcon,
   GlobeGlassIcon,
   MemoryStickGlassIcon,
+  MoonGlassIcon,
   RotateCwGlassIcon,
   TerminalGlassIcon,
   WrenchGlassIcon,
 } from '@thesvg/ui-react'
 import { toast } from '@/components/ui/toast'
 import { useAppPower } from '../apps/useAppPower'
+import { useAppSleepActions } from '../../queries/appSleep'
 import { useApplyPending } from '../../queries/appTimeline'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
@@ -28,6 +30,7 @@ const ICONS: Record<SuggestionActionKind, React.ReactNode> = {
   open_domains: <GlobeGlassIcon className="size-6" />,
   open_resources: <MemoryStickGlassIcon className="size-6" />,
   connect_git: <GitBranchGlassIcon className="size-6" />,
+  enable_sleep: <MoonGlassIcon className="size-6" />,
 }
 
 export function useSuggestionActions(app: AppDetail, latest?: DeployAttempt) {
@@ -35,12 +38,13 @@ export function useSuggestionActions(app: AppDetail, latest?: DeployAttempt) {
   const navigate = useNavigate()
   const power = useAppPower(app)
   const applyPending = useApplyPending(app.name)
+  const { setIdle } = useAppSleepActions(app.name)
   const [fixOpen, setFixOpen] = useState(false)
   const name = app.name
   const go = (to: string) => () => void navigate({ to, params: { name } })
   const onError = (e: Error) => toast.add({ title: e.message, type: 'error' })
 
-  const run: Record<SuggestionActionKind, () => void> = {
+  const run: Record<SuggestionActionKind, (value?: number) => void> = {
     open_health: go('/apps/$name/health'),
     restart: power.restart,
     apply_pending: () =>
@@ -63,10 +67,15 @@ export function useSuggestionActions(app: AppDetail, latest?: DeployAttempt) {
     open_domains: go('/apps/$name/domains'),
     open_resources: go('/apps/$name/resources'),
     connect_git: go('/apps/$name/source'),
+    enable_sleep: (minutes) => {
+      if (minutes === undefined) return
+      setIdle.mutate({ idle_minutes: minutes }, { onError })
+    },
   }
   const pending: Partial<Record<SuggestionActionKind, boolean>> = {
     restart: power.restarting,
     apply_pending: applyPending.isPending,
+    enable_sleep: setIdle.isPending,
   }
   return {
     run,
@@ -94,8 +103,17 @@ export function toSuggestionItems(
         label: d.action.label,
         kind: 'primary' as const,
         pending: actions.pending[d.action.kind] ?? false,
-        onClick: actions.run[d.action.kind],
+        onClick: () => actions.run[d.action.kind](d.action.value),
       },
+      ...(d.action.dismissLabel
+        ? [
+            {
+              label: d.action.dismissLabel,
+              kind: 'secondary' as const,
+              onClick: () => dismiss(d.id),
+            },
+          ]
+        : []),
     ],
   }))
 }

@@ -1,4 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { summarizeAppStatus } from '../../lib/appStatus'
+import { formatBytes } from '../../lib/format'
+import { useSleepSuggestion } from '../../queries/appSleep'
 import type { ReconcileCondition } from '../../types/deploy'
 import { ApiError } from '../../lib/apiError'
 import { usePendingChanges } from '../../queries/appTimeline'
@@ -13,14 +16,29 @@ import {
   computeSuggestions,
   isAttention,
   isImageDeploy,
+  sleepSuggestion,
   type SuggestionDescriptor,
 } from './suggestions'
 import type { ResourceReading } from './useResourceReading'
 import { useDismissed } from './useDismissed'
 
+/** The largest whole unit of a quiet window, never rounded up. */
+export function quietPeriod(seconds: number): {
+  unit: 'day' | 'hour' | 'minute'
+  count: number
+} {
+  if (seconds >= 86400)
+    return { unit: 'day', count: Math.floor(seconds / 86400) }
+  if (seconds >= 3600)
+    return { unit: 'hour', count: Math.floor(seconds / 3600) }
+  return { unit: 'minute', count: Math.max(1, Math.floor(seconds / 60)) }
+}
+
 export interface OverviewSuggestionData {
   attention: SuggestionDescriptor[]
   setup: SuggestionDescriptor[]
+  /** Kept apart so a hidden setup list never hides it. */
+  sleep: SuggestionDescriptor[]
   dismiss: (id: string) => void
 }
 
@@ -41,6 +59,10 @@ export function useOverviewSuggestions(
   const domainCheck = useDomainCheck(app.name, domain)
   const git = useGitSource(app.name)
   const imageUpdate = useImageUpdate(app.image)
+  const idle = useSleepSuggestion(app.name)
+  const { t } = useTranslation('sleepHistory')
+
+  const quiet = quietPeriod(idle?.window_seconds ?? 0)
 
   const gitKnown =
     git.isSuccess ||
@@ -67,6 +89,22 @@ export function useOverviewSuggestions(
   return {
     attention: all.filter(isAttention),
     setup: all.filter((d) => !isAttention(d)),
+    sleep: sleepSuggestion({
+      idleMinutes: idle?.idle_minutes ?? null,
+      title: t('suggestion.title'),
+      detail: idle
+        ? t('suggestion.detail', {
+            period: t(`suggestion.period.${quiet.unit}`, {
+              count: quiet.count,
+            }),
+            size: formatBytes(idle.memory_bytes),
+            minutes: idle.idle_minutes,
+          })
+        : '',
+      label: t('suggestion.turnOn'),
+      dismissLabel: t('suggestion.notNow'),
+      dismissed,
+    }),
     dismiss,
   }
 }

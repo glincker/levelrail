@@ -23,7 +23,20 @@ const base: AppSleep = {
   port_wake: { supported: false, active: false, ports: [] },
   activity: { open_connections: 0, idle_for_seconds: 0 },
   cold_start_ms_p50: null,
-  estimated_memory_freed_bytes: null,
+  measured_memory_bytes: null,
+  measured_cpu_percent: null,
+  savings_7d: {
+    asleep_seconds: 0,
+    measured_seconds: 0,
+    memory_gib_hours: null,
+    cpu_core_hours: null,
+  },
+  savings_30d: {
+    asleep_seconds: 0,
+    measured_seconds: 0,
+    memory_gib_hours: null,
+    cpu_core_hours: null,
+  },
   wake_timing: { samples: 0 },
   idle_limits: { min_minutes: 5, max_minutes: 10080, default_minutes: 30 },
 }

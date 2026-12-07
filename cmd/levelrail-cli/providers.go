@@ -27,7 +27,7 @@ func providersUsage(prog string) string {
   %[1]s providers add PROVIDER --name LABEL   connect a provider account (token from stdin or a hidden prompt)
   %[1]s providers list                        connected provider accounts
   %[1]s providers verify ACCOUNT              run a read-only check with the stored token
-  %[1]s providers machines ACCOUNT [--refresh] [--json]   machines at the provider and the node each one backs
+  %[1]s providers machines ACCOUNT [MACHINE] [--refresh] [--json]   machines at the provider and the node each one backs
   %[1]s providers adopt ACCOUNT MACHINE|--all|--ids a,b [--host-key SHA256:...]   bring a machine in as a node over SSH (see providers help adopt)
   %[1]s providers power ACCOUNT MACHINE start|stop|restart [--confirm NODE]   power a machine; stop and restart of a node's machine need the node name
   %[1]s providers firewall ACCOUNT MACHINE [--sync --firewall ID]   show or sync the rules this install owns on an existing firewall
@@ -65,7 +65,7 @@ func runProviderAccounts(prog string, args []string, stdout, stderr io.Writer, l
 	}
 	verb, rest := args[0], args[1:]
 	ctx := context.Background()
-	switch verb {
+	switch args[0] {
 	case "help", "-h", "--help":
 		if len(rest) > 0 && rest[0] == "handoff" {
 			_, _ = fmt.Fprint(stdout, providersHandoffUsage(prog))
