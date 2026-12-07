@@ -1340,5 +1340,8 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	if bs, ok := s.(BuildSettingsStore); ok {
 		rt.buildSettings = bs
 	}
+	// Set here, not in Handler: requests read these while another Handler call builds.
+	rt.devLoginToken, _ = rt.devLoginEnabled()
+	rt.slowRequests.stats.bound = rt.liveRouteStatBound
 	return rt
 }

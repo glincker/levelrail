@@ -3,6 +3,8 @@ package api
 import (
 	"net/http"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/failure"
@@ -10,9 +12,23 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+var envContractModes sync.Map // *Router to *atomic.Value
+
+// Background build hooks read rt.runtimeSettings, so swap it once and change only the value.
 func setEnvContractMode(rt *Router, db *store.DB, mode string) {
-	env := map[string]string{"APP_ENV_CONTRACT_MODE": mode}
-	rt.runtimeSettings = runtimesettings.New(db, func(k string) (string, bool) { v, ok := env[k]; return v, ok })
+	v, installed := envContractModes.LoadOrStore(rt, &atomic.Value{})
+	cur := v.(*atomic.Value)
+	cur.Store(mode)
+	if installed {
+		return
+	}
+	rt.runtimeSettings = runtimesettings.New(db, func(k string) (string, bool) {
+		if k != "APP_ENV_CONTRACT_MODE" {
+			return "", false
+		}
+		s, ok := cur.Load().(string)
+		return s, ok
+	})
 }
 
 func requireEnvKey(t *testing.T, db *store.DB, keys ...string) {
