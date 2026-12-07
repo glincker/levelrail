@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
   CopyGlassIcon,
@@ -15,6 +16,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from '@/components/ui/toast'
 import { useRotateGitSourceWebhookSecret } from '../queries/gitSources'
 
@@ -25,9 +27,12 @@ import { useRotateGitSourceWebhookSecret } from '../queries/gitSources'
 // paste into the git provider's webhook settings, and it is never shown
 // again once this dialog closes (gitSourceResource's own doc comment).
 export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
+  const { t } = useTranslation('gitSource')
   const [open, setOpen] = useState(false)
+  const [graceUntil, setGraceUntil] = useState<string | null>(null)
   const [revealed, setRevealed] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [revokeOld, setRevokeOld] = useState(false)
   const rotate = useRotateGitSourceWebhookSecret(appName)
 
   function handleOpenChange(next: boolean) {
@@ -35,7 +40,9 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
     if (!next) {
       rotate.reset()
       setRevealed(null)
+      setGraceUntil(null)
       setCopied(false)
+      setRevokeOld(false)
     }
   }
 
@@ -67,8 +74,10 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
               </DialogTitle>
               <DialogDescription>
                 Copy this now and update the secret on the repository&apos;s
-                webhook settings. It will not be shown again, and the old secret
-                stopped verifying the instant this was generated.
+                webhook settings. It will not be shown again.
+                {graceUntil
+                  ? ` ${t('connected.rotateGrace', { time: new Date(graceUntil).toLocaleString() })}`
+                  : ` ${t('connected.rotateNoGrace')}`}
               </DialogDescription>
             </DialogHeader>
             <div className="flex items-center gap-2 rounded-lg border border-input bg-muted/50 p-2">
@@ -111,13 +120,18 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
                 Rotate webhook secret?
               </DialogTitle>
               <DialogDescription>
-                Generates a fresh secret and makes it this app&apos;s live
-                webhook secret immediately. The current secret stops verifying
-                the moment this completes, so update the repository&apos;s
-                webhook settings with the new value right away or deliveries
-                will fail signature verification.
+                {t('connected.rotateDescription')}
               </DialogDescription>
             </DialogHeader>
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={revokeOld}
+                onCheckedChange={(checked) => {
+                  setRevokeOld(checked === true)
+                }}
+              />
+              {t('connected.rotateRevokeOld')}
+            </label>
             {rotate.isError ? (
               <p className="text-sm text-destructive">{rotate.error.message}</p>
             ) : null}
@@ -136,11 +150,12 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
                 variant="destructive"
                 disabled={rotate.isPending}
                 onClick={() => {
-                  rotate.mutate(undefined, {
+                  rotate.mutate(revokeOld, {
                     onSuccess: (resource) => {
                       if (resource.webhook_secret) {
                         setRevealed(resource.webhook_secret)
                       }
+                      setGraceUntil(resource.webhook_secret_grace_until ?? null)
                       toast.add({
                         title: 'Webhook secret rotated.',
                         type: 'success',

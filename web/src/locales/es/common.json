@@ -683,6 +683,7 @@
     "table": {
       "actions": "Acciones",
       "select": "Seleccionar",
+      "columns": "Columns",
       "rowActions": "Acciones de {{name}}"
     }
   },
@@ -1719,5 +1720,22 @@
     "menuTitle": "Idioma",
     "useBrowser": "Usar el idioma del navegador",
     "addon": "complemento"
+  },
+  "copyView": {
+    "trigger": "Copy this view",
+    "link": "Copy as link",
+    "cli": "Copy as CLI command",
+    "copiedLink": "Link copied",
+    "copiedCli": "CLI command copied",
+    "partial": "Filters the CLI does not support were left out.",
+    "csv": "Download CSV",
+    "csvNone": "No table in this view to export."
+  },
+  "slowLoad": {
+    "message": "Still loading, {{what}} is slow",
+    "page": "this page",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "health": "Check system health"
   }
 }

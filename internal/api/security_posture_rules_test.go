@@ -41,6 +41,7 @@ func healthyPosture() postureInput {
 		StaleSecrets:      &zero,
 		SecretMaxAgeDays:  90,
 		TLSKnown:          true,
+		TokenMaxTTL:       24 * time.Hour,
 		ACMEEnabled:       true,
 		RealCert:          true,
 		HSTS:              true,
@@ -119,6 +120,9 @@ func TestEvaluatePosture_EachRuleFails(t *testing.T) {
 		{"tls_not_public", postureStatusPass, func(in *postureInput) {
 			in.InsecureDomains, in.TLSUpstream = []string{"app.example.com"}, true
 		}},
+		{"token_max_ttl_high", postureStatusFail, func(in *postureInput) { in.TokenMaxTTL = 0 }},
+		{"token_max_ttl_high", postureStatusFail, func(in *postureInput) { in.TokenMaxTTL = 31 * 24 * time.Hour }},
+		{"token_max_ttl_high", postureStatusPass, func(in *postureInput) { in.TokenMaxTTL = 30 * 24 * time.Hour }},
 		{"hsts_off", postureStatusPass, func(in *postureInput) { in.HSTS, in.RealCert = false, false }},
 	}
 	for _, tt := range tests {

@@ -20,6 +20,10 @@
     "unavailable": "Las comprobaciones previas no están disponibles por ahora.",
     "checksLabel": "Comprobaciones previas a la actualización",
     "blocked": "Actualización bloqueada: corrige primero las comprobaciones fallidas.",
+    "blockersLabel": "Blockers, in the order to clear them",
+    "verdictGo": "Go: ready to upgrade.",
+    "verdictNoGo_one": "No go: {{count}} blocker to clear first.",
+    "verdictNoGo_other": "No go: {{count}} blockers to clear first.",
     "upgradeCommand": "Ejecuta esto en el servidor (nunca se ejecuta automáticamente)",
     "rollbackCommand": "Para hacer rollback de la base de datos tras una mala actualización",
     "status": {

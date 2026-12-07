@@ -862,6 +862,9 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			}
 			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = certRedirectServer(":"+strconv.Itoa(port), &AutoHTTPSConfig{DisableRedir: true}, true, tlsHosts, listenPort(opts.ListenAddr), opts.Hardening)
 		}
+		if opts.Hardening != nil {
+			server.TLSConnectionPolicies = opts.Hardening.tlsPolicies()
+		}
 		subjects := allHosts
 		if opts.ACMEEnabled {
 			subjects = opts.PreviewWildcard.certSubjects(allHosts, opts.DNSProvider != nil)

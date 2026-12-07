@@ -151,10 +151,19 @@ export async function deleteGitSource(name: string): Promise<void> {
 // new secret. The response's webhook_secret is populated this one time.
 export async function rotateGitSourceWebhookSecret(
   name: string,
+  revokeOld = false,
 ): Promise<GitSourceResource> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(name)}/git-source/rotate-webhook-secret`,
-    { method: 'POST' },
+    {
+      method: 'POST',
+      ...(revokeOld
+        ? {
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ revoke_old: true }),
+          }
+        : {}),
+    },
   )
   if (res.status === 501) {
     throw new ApiError(
@@ -204,8 +213,8 @@ export function useRegisterGitSourceWebhook(name: string) {
 
 export function useRotateGitSourceWebhookSecret(name: string) {
   const queryClient = useQueryClient()
-  return useMutation<GitSourceResource, ApiError, void>({
-    mutationFn: () => rotateGitSourceWebhookSecret(name),
+  return useMutation<GitSourceResource, ApiError, boolean | undefined>({
+    mutationFn: (revokeOld) => rotateGitSourceWebhookSecret(name, revokeOld),
     // Caches the full response, webhook_secret included, the same as
     // useSetGitSource's own onSuccess does for a fresh connect: it never
     // comes back on a later GET either way (gitSourceResource's own doc

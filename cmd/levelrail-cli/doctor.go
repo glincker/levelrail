@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -23,6 +24,7 @@ type doctorOutput struct {
 type doctorReportOutput struct {
 	systemDoctorResource
 	doctorExtras
+	Summary doctorSummary `json:"summary"`
 }
 
 type doctorSkippedFix struct {
@@ -59,12 +61,21 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	fix := fs.Bool("fix", false, "apply safe automatic fixes after printing the plan")
 	yes := fs.Bool("yes", false, "with --fix: apply without asking for confirmation")
 	local := fs.Bool("local", false, "run only the local checks (Docker, disk, ports), never contact a control plane")
+	failOn := fs.String("fail-on", "", "exit 1 when any check has this status or worse: `fail` or warn (default: fail only in table output)")
+	only := fs.String("only", "", "run only these comma-separated check ids or codes")
 	bundle := fs.Bool("bundle", false, "write a redacted zip (versions, doctor checks, settings, node state) to attach to a bug report")
 	bundlePath := fs.String("bundle-path", "", "with --bundle: where to write the zip (default: levelrail-doctor-bundle-<time>.zip in the current directory)")
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
+	}
+	if *failOn != "" && *failOn != "fail" && *failOn != "warn" {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--fail-on must be fail or warn"))
+	}
+	gate := doctorGateOpts{failOn: *failOn, only: splitDoctorOnly(*only)}
+	plain := func(ex doctorExtras) func(systemDoctorResource) any {
+		return func(r systemDoctorResource) any { return doctorReportOutput{r, ex, summarizeDoctor(r)} }
 	}
 	ctx := context.Background()
 
@@ -81,7 +92,7 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			_, _ = fmt.Fprintln(stderr, "no control plane configured, running local checks only (Docker, disk, ports)")
 		}
 		ex := doctorExtras{CLIUpdate: doctorCLIUpdateState(prog, time.Now())}
-		return finishDoctorExtras(stdout, stderr, of, doctorReportOutput{report, ex}, report, ex)
+		return gate.finish(stdout, stderr, of, report, ex, plain(ex))
 	}
 
 	clientFailed := false
@@ -100,10 +111,10 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	}
 	if diskOnly {
 		report = filterDiskChecks(report, true)
-		return finishDoctorExtras(stdout, stderr, of, doctorReportOutput{report, ex}, report, ex)
+		return gate.finish(stdout, stderr, of, report, ex, plain(ex))
 	}
 	if !*fix {
-		code := finishDoctorExtras(stdout, stderr, of, doctorReportOutput{report, ex}, report, ex)
+		code := gate.finish(stdout, stderr, of, report, ex, plain(ex))
 		if code == exitOK && clientFailed {
 			return exitUsage
 		}
@@ -115,7 +126,81 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return reportError(stdout, stderr, jsonOut, newValidationError("%v", err))
 	}
 	out.doctorExtras = ex
-	return finishDoctorExtras(stdout, stderr, of, out, systemDoctorResource{OK: out.OK, Checks: out.Checks}, ex)
+	return gate.finish(stdout, stderr, of, systemDoctorResource{OK: out.OK, Checks: out.Checks}, ex, func(r systemDoctorResource) any {
+		out.OK, out.Checks = r.OK, r.Checks
+		return out
+	})
+}
+
+// doctorGateOpts holds --fail-on and --only so cron and CI can gate on warnings or a subset.
+type doctorGateOpts struct {
+	failOn string
+	only   []string
+}
+
+type doctorSummary struct {
+	Ok      int `json:"ok"`
+	Warn    int `json:"warn"`
+	Fail    int `json:"fail"`
+	Unknown int `json:"unknown"`
+}
+
+func summarizeDoctor(r systemDoctorResource) doctorSummary {
+	var s doctorSummary
+	for _, c := range r.Checks {
+		switch c.Status {
+		case "ok":
+			s.Ok++
+		case "warn":
+			s.Warn++
+		case "fail":
+			s.Fail++
+		default:
+			s.Unknown++
+		}
+	}
+	return s
+}
+
+func splitDoctorOnly(v string) []string {
+	var ids []string
+	for _, p := range strings.Split(v, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			ids = append(ids, p)
+		}
+	}
+	return ids
+}
+
+func (g doctorGateOpts) filter(r systemDoctorResource) systemDoctorResource {
+	if len(g.only) == 0 {
+		return r
+	}
+	kept := []doctorCheckResource{}
+	for _, c := range r.Checks {
+		for _, id := range g.only {
+			if c.Code == id || c.CheckID == id {
+				kept = append(kept, c)
+				break
+			}
+		}
+	}
+	r.Checks = kept
+	r.OK = summarizeDoctor(r).Fail == 0
+	return r
+}
+
+func (g doctorGateOpts) finish(stdout, stderr io.Writer, of outputFlags, report systemDoctorResource, ex doctorExtras, wrap func(systemDoctorResource) any) int {
+	report = g.filter(report)
+	code := finishDoctorExtras(stdout, stderr, of, wrap(report), report, ex)
+	if code != exitOK || g.failOn == "" {
+		return code
+	}
+	s := summarizeDoctor(report)
+	if s.Fail > 0 || (g.failOn == "warn" && s.Warn > 0) {
+		return exitUsage
+	}
+	return exitOK
 }
 
 func doctorServerConfigured(tokenFlag, apiURLFlag, profileFlag, prog string, lookupEnv func(string) (string, bool)) bool {
@@ -247,12 +332,16 @@ Set APP_DOCTOR_CLIENT_CHECKS=off to leave the section out.
 systemd unit locations on this host and the APP_HTTP_ADDR the unit binds.
 
 Exit code is 0 if every check is ok or warn, 1 if any check fails.
+--fail-on warn also exits 1 on a warning and applies to --json too; --only
+takes comma-separated check ids. JSON carries a summary with counts per status.
 
 Flags:
   --fix                     apply safe automatic fixes: prints the plan first and asks to confirm
   --yes                     with --fix, apply without asking
   --bundle                  write a redacted support zip (versions, checks, settings, node state) for a bug report
   --bundle-path string      with --bundle: output file (default: levelrail-doctor-bundle-<time>.zip)
+  --fail-on string          exit 1 when a check has this status or worse: fail or warn
+  --only string             run only these comma-separated check ids
   --local                   run only the local checks, never contact a control plane
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)

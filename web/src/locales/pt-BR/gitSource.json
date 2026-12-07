@@ -96,6 +96,11 @@
     "servicesFanout": "Fan-out de serviços",
     "webhookUrl": "URL do webhook",
     "webhookNote": "O segredo do webhook foi exibido uma única vez, no momento da conexão. Rotacione-o abaixo para gerar um novo, ou desconecte e reconecte para mudar também o repositório ou o branch.",
+    "graceUntil": "The previous webhook secret still verifies until {{time}}.",
+    "rotateGrace": "The current secret keeps working until {{time}} so the provider can be updated without missed deploys.",
+    "rotateNoGrace": "The old secret stopped verifying the instant this was generated.",
+    "rotateDescription": "Generates a fresh secret and makes it this app's live webhook secret immediately. The current secret keeps verifying for the grace period set in runtime settings (none when it is 0), so update the repository's webhook settings before it ends or deliveries will fail signature verification.",
+    "rotateRevokeOld": "Stop the old secret working right now",
     "edit": "Editar",
     "disconnect": "Desconectar"
   },

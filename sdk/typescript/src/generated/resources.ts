@@ -1077,6 +1077,8 @@ export function createResources(op: Bind) {
       resumeVolumeBackupSchedule: op("handleResumeVolumeBackupSchedule"),
       /** Resync App CDN Requires `write:sensitive`. POST /api/v1/apps/{name}/cdn/resync */
       resyncAppCDN: op("handleResyncAppCDN"),
+      /** Retention Preview Requires `read`. POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview */
+      retentionPreview: op("handleRetentionPreview"),
       /** Retry App Release Requires `deploy`. POST /api/v1/apps/{name}/processes/release/retry */
       retryAppRelease: op("handleRetryAppRelease"),
       /** Retry Build Requires `deploy`. POST /api/v1/apps/{name}/builds/{id}/retry */
@@ -1637,7 +1639,7 @@ export function createResources(op: Bind) {
       deleteParkedDomain: op("handleDeleteParkedDomain"),
       /** Delete Standalone Domain Requires `write:sensitive`. DELETE /api/v1/domains/standalone/{domain} */
       deleteStandaloneDomain: op("handleDeleteStandaloneDomain"),
-      /** One domain's activity timeline: audit rows plus certificate failures, cursor paginated by ?before. Requires `read`. GET /api/v1/domains/{domain}/activity */
+      /** Domain Activity Requires `read`. GET /api/v1/domains/{domain}/activity */
       domainActivity: op("handleDomainActivity"),
       /** Domain Connect Return Requires `root`. GET /api/v1/domains/dns/connect/return */
       domainConnectReturn: op("handleDomainConnectReturn"),
@@ -1661,6 +1663,8 @@ export function createResources(op: Bind) {
       domainDiagnose: op("handleDomainDiagnose"),
       /** Domain Diagnose Stream Requires `read`. GET /api/v1/domains/{domain}/diagnose/stream */
       domainDiagnoseStream: op("handleDomainDiagnoseStream"),
+      /** One domain's activity timeline: audit rows plus certificate failures, cursor paginated by ?before. Requires `read`. GET /api/v1/domains/{domain}/tls-check */
+      domainTLSCheck: op("handleDomainTLSCheck"),
       /** Domain Watch Snapshot Requires `read`. GET /api/v1/domains/{domain}/watch */
       domainWatchSnapshot: op("handleDomainWatchSnapshot"),
       /** Domains Batch Requires `write:sensitive`. POST /api/v1/domains/batch */

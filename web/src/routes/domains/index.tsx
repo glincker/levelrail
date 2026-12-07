@@ -28,6 +28,7 @@ import { PageBanner } from '../../components/PageBanner'
 import { LazyDomainsDiagram } from '../../components/banners/LazyDiagrams'
 
 const SavedViewsMenu = lazy(() => import('../../components/SavedViewsMenu'))
+import { CopyListView } from '../../components/CopyListView'
 import { PageTemplate } from '../../components/shell/PageTemplate'
 
 // The loader primes every query the page uses, so nothing fetches in a
@@ -168,15 +169,18 @@ function DomainsPage() {
               query={query}
               onQueryChange={setQuery}
               toolbar={
-                <Suspense fallback={null}>
-                  <SavedViewsMenu
-                    list="domains"
-                    current={{ q: query }}
-                    onApply={(f) => {
-                      setQuery(f.q ?? '')
-                    }}
-                  />
-                </Suspense>
+                <>
+                  <CopyListView resource="domains" partial={query !== ''} />
+                  <Suspense fallback={null}>
+                    <SavedViewsMenu
+                      list="domains"
+                      current={{ q: query }}
+                      onApply={(f) => {
+                        setQuery(f.q ?? '')
+                      }}
+                    />
+                  </Suspense>
+                </>
               }
               onAdd={() => {
                 setAddOpen(true)

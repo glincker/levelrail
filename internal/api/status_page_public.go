@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -90,6 +91,10 @@ func (rt *Router) StatusHostHandler(next http.Handler) http.Handler {
 			rt.servePublicStatus(w, r, "rss")
 		case "/status.atom", statuspage.AtomPath:
 			rt.servePublicStatus(w, r, "atom")
+		case statusSubscribePath:
+			rt.handlePublicStatusSubscribe(w, r)
+		case statusConfirmPath:
+			rt.handlePublicStatusConfirm(w, r)
 		case "/status/history", statuspage.HistoryPath:
 			rt.servePublicStatus(w, r, "history")
 		case "/status/badge.svg", statuspage.BadgePath:
@@ -194,7 +199,7 @@ func (rt *Router) servePublicStatus(w http.ResponseWriter, r *http.Request, form
 		body, err = statuspage.RenderAtom(v, publicBaseURL(r))
 		ctyp, csp = "application/atom+xml; charset=utf-8", statusAssetCSP
 	case "badge":
-		body = renderStatusBadge(v, r.URL.Query().Get("component"))
+		body = renderStatusBadge(v, r.URL.Query().Get("component"), r.URL.Query().Get("window"))
 		if body == nil {
 			http.NotFound(w, r)
 			return
@@ -215,6 +220,10 @@ func (rt *Router) servePublicStatus(w http.ResponseWriter, r *http.Request, form
 	default:
 		body, err = statuspage.RenderHTML(v)
 		ctyp = "text/html; charset=utf-8"
+		if err == nil && rt.statusSubscriptionsOn(r.Context()) {
+			body = bytes.Replace(body, []byte("<footer>"), append(statusSubscribeForm(), []byte("<footer>")...), 1)
+			csp = strings.Replace(csp, "form-action 'none'", "form-action 'self'", 1)
+		}
 	}
 	if err != nil {
 		rt.logger.Error("api: public status: render failed", "error", err.Error())
@@ -249,15 +258,28 @@ func publicBaseURL(r *http.Request) string {
 }
 
 // renderStatusBadge returns the overall badge, or the badge of the
-// component with the given ID; nil means the component does not exist.
-func renderStatusBadge(v statuspage.View, componentID string) []byte {
+// component with the given ID; with window=30d or 90d a component shows its
+// uptime instead. Nil means the component or window does not exist.
+func renderStatusBadge(v statuspage.View, componentID, window string) []byte {
 	if componentID == "" {
+		if window != "" {
+			return nil
+		}
 		return statuspage.RenderBadge("status", v.Status)
 	}
 	for _, c := range v.Components {
-		if c.ID == componentID {
-			return statuspage.RenderBadge(c.Name, c.Status)
+		if c.ID != componentID {
+			continue
 		}
+		switch window {
+		case "":
+			return statuspage.RenderBadge(c.Name, c.Status)
+		case "30d":
+			return statuspage.RenderUptimeBadge(c.Name+" 30d", c.Status, statuspage.UptimeOver(c.Days, 30))
+		case "90d":
+			return statuspage.RenderUptimeBadge(c.Name+" 90d", c.Status, c.Uptime90)
+		}
+		return nil
 	}
 	return nil
 }

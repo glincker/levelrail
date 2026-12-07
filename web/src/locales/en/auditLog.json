@@ -79,7 +79,9 @@
     "dropped": "Dropped",
     "queued": "Queued",
     "lastError": "Last error",
-    "lastErrorAt": "at {{time}}"
+    "lastErrorAt": "at {{time}}",
+    "signingKey": "Signing key fingerprint",
+    "keyId": "Key id {{id}}"
   },
   "verify": {
     "button": "Verify chain",

@@ -4,8 +4,10 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -395,6 +397,59 @@ type rollbackWithDataResource struct {
 	DeployID   string                      `json:"deploy_id"`
 	RollbackTo string                      `json:"rollback_to"`
 	Snapshots  []predeploySnapshotResource `json:"snapshots"`
+	// KeptDatabases are the databases the app used before; they are never changed, so the app can be pointed back.
+	KeptDatabases []string                  `json:"kept_databases,omitempty"`
+	DryRun        bool                      `json:"dry_run,omitempty"`
+	Preview       []rollbackDataPreviewItem `json:"preview,omitempty"`
+}
+
+// rollbackWithDataRequest is the optional body of the rollback-with-data route.
+type rollbackWithDataRequest struct {
+	Confirm string `json:"confirm"`
+	DryRun  bool   `json:"dry_run"`
+}
+
+// rollbackDataPreviewItem says what a data rollback leaves behind for one database.
+type rollbackDataPreviewItem struct {
+	Database             string `json:"database"`
+	SnapshotAt           string `json:"snapshot_at"`
+	SnapshotSizeBytes    int64  `json:"snapshot_size_bytes"`
+	MinutesSinceSnapshot int64  `json:"minutes_since_snapshot"`
+	WritesSince          string `json:"writes_since"`
+	NewDatabase          string `json:"new_database"`
+}
+
+const (
+	errCodeRollbackNoSnapshot      = "rollback_no_snapshot"
+	errCodeRollbackConfirmRequired = "rollback_confirm_required"
+)
+
+// previewRollbackData lists what is lost per database; row counts are not measurable here, so the
+// age of the snapshot stands in for them.
+func previewRollbackData(usable []store.PredeploySnapshot, now time.Time) []rollbackDataPreviewItem {
+	out := make([]rollbackDataPreviewItem, 0, len(usable))
+	for _, p := range usable {
+		item := rollbackDataPreviewItem{
+			Database: p.DatabaseName, SnapshotAt: p.CreatedAt, SnapshotSizeBytes: p.SizeBytes,
+			WritesSince: "unknown", NewDatabase: p.DatabaseName + "-rb-<id>",
+		}
+		if at, err := time.Parse(time.RFC3339, p.CreatedAt); err == nil && now.After(at) {
+			item.MinutesSinceSnapshot = int64(now.Sub(at) / time.Minute)
+		}
+		out = append(out, item)
+	}
+	return out
+}
+
+// checkRollbackDataRequest refuses a data rollback with no snapshot or without the typed app name.
+func checkRollbackDataRequest(app string, usable []store.PredeploySnapshot, req rollbackWithDataRequest) (status int, code, msg string) {
+	if len(usable) == 0 {
+		return http.StatusConflict, errCodeRollbackNoSnapshot, "no usable pre-deploy snapshot was recorded for this deploy"
+	}
+	if !req.DryRun && req.Confirm != app {
+		return http.StatusBadRequest, errCodeRollbackConfirmRequired, "type the app name in confirm to roll back with data"
+	}
+	return 0, "", ""
 }
 
 // swapDatabaseLinks points the app's env refs from old database names to their restored copies.
@@ -439,6 +494,11 @@ func (rt *Router) handleRollbackWithData(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	name, deployID := r.PathValue("name"), r.PathValue("deployId")
+	var req rollbackWithDataRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
 	existing, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
@@ -460,7 +520,7 @@ func (rt *Router) handleRollbackWithData(w http.ResponseWriter, r *http.Request)
 		}
 	}
 	if len(usable) == 0 {
-		writeError(w, http.StatusConflict, "no usable pre-deploy snapshot was recorded for this deploy")
+		writeCodedError(w, http.StatusConflict, errCodeRollbackNoSnapshot, "no usable pre-deploy snapshot was recorded for this deploy")
 		return
 	}
 	priorID := usable[0].PriorDeployID
@@ -489,6 +549,15 @@ func (rt *Router) handleRollbackWithData(w http.ResponseWriter, r *http.Request)
 	// Refuse before any data is restored; the detached redeploy checks again under the app lock.
 	preview := deploy.RestoreSnapshot(*existing, target.Snapshot)
 	if !rt.envContractDryRunGuard(w, r, existing, &preview) {
+		return
+	}
+
+	if req.DryRun {
+		writeJSON(w, http.StatusOK, rollbackWithDataResource{DeployID: deployID, RollbackTo: priorID, DryRun: true, Preview: previewRollbackData(usable, time.Now().UTC())})
+		return
+	}
+	if status, code, msg := checkRollbackDataRequest(name, usable, req); status != 0 {
+		writeCodedError(w, status, code, msg)
 		return
 	}
 
@@ -546,6 +615,7 @@ func (rt *Router) handleRollbackWithData(w http.ResponseWriter, r *http.Request)
 	out := rollbackWithDataResource{DeployID: deployID, RollbackTo: priorID}
 	for _, j := range jobs {
 		out.Snapshots = append(out.Snapshots, toPredeploySnapshotResource(j.snap))
+		out.KeptDatabases = append(out.KeptDatabases, j.snap.DatabaseName)
 	}
 	writeJSON(w, http.StatusAccepted, out)
 }

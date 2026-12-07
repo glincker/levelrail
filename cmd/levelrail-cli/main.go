@@ -374,6 +374,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runAuditLog(prog, args[1:], stdout, stderr, lookupEnv)
 	case "audit-verify":
 		return runAuditVerify(prog, args[1:], stdout, stderr, lookupEnv)
+	case "audit-anchor-key":
+		return runAuditAnchorKey(prog, args[1:], stdout, stderr, lookupEnv)
 	case "audit-purge":
 		return runAuditPurge(prog, args[1:], stdout, stderr, lookupEnv)
 	case "diagnose":
@@ -675,6 +677,7 @@ Usage:
   %[1]s docker-guard status|set [flags]                       the Docker API allowlist proxy: off, audit, enforce
   %[1]s audit-log [flags]                                     who changed what, --format csv to export
   %[1]s audit-verify [flags]                                  check the audit log for edited, removed or cut-off entries
+  %[1]s audit-anchor-key [flags]                              print the public key that verifies signed audit anchors
   %[1]s audit-purge [flags]                                 delete audit log entries past the retention window now
   %[1]s diagnose <app|database|domain|node> <name> [flags]    why isn't this running: ranked causes, evidence and next actions
   %[1]s attention [flags]                                     everything failing right now: apps, nodes, certificates, doctor checks

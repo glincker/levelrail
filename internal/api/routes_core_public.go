@@ -32,6 +32,8 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/system/resilience", rt.requireAbility(AbilityRead, rt.handleGetResilience))
 	mux.HandleFunc("POST /api/v1/system/resilience/simulate", rt.requireAbility(AbilityWrite, rt.handleSimulateResilience))
 	mux.HandleFunc("POST /api/v1/system/resilience/snapshot", rt.requireAbility(AbilityRoot, rt.handleResilienceFix))
+	// Redacted support zip, the same one "doctor --bundle" writes. Root only, audited, one build at a time.
+	mux.HandleFunc("GET /api/v1/system/diagnostics-bundle", rt.requireAbility(AbilityRoot, rt.handleDiagnosticsBundle))
 	mux.HandleFunc("GET /api/v1/system/doctor/checks", rt.requireAbility(AbilityRead, rt.handleListDoctorChecks))
 	mux.HandleFunc("GET /api/v1/system/doctor/stream", rt.requireAbility(AbilityRead, rt.withStreamReauth(doctorStreamResource, rt.handleStreamDoctor)))
 	mux.HandleFunc("POST /api/v1/system/doctor/checks/{id}/run", rt.requireAbility(AbilityRead, rt.handleRunDoctorCheck))

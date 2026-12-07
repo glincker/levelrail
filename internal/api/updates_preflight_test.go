@@ -108,3 +108,28 @@ func TestHandleUpdatePreflight_RespectsConfiguredChannel(t *testing.T) {
 		t.Error("UpdateAvailable = false, want true for a newer beta release")
 	}
 }
+
+func TestBuildBlockersOrderAndVerdict(t *testing.T) {
+	checks := []upgrade.Check{
+		{Code: "docker_engine", Name: "Docker", Status: upgrade.StatusFail},
+		{Code: "control_plane_backup", Name: "Backup", Status: upgrade.StatusFail},
+		{Code: "disk_space", Name: "Disk", Status: upgrade.StatusFail},
+		{Code: "release_signature", Name: "Sig", Status: upgrade.StatusOK},
+	}
+	got := buildBlockers(checks)
+	want := []string{"disk_space", "control_plane_backup", "docker_engine"}
+	if len(got) != len(want) {
+		t.Fatalf("blockers = %+v", got)
+	}
+	for i, c := range want {
+		if got[i].Code != c || got[i].Command == "" {
+			t.Errorf("blocker %d = %+v, want %s with a command", i, got[i], c)
+		}
+	}
+	if v, _ := upgradeVerdict(updatePreflightResource{Blocked: true, Blockers: got}); v != verdictNoGo {
+		t.Errorf("verdict = %s", v)
+	}
+	if v, line := upgradeVerdict(updatePreflightResource{}); v != verdictGo || line != "go" {
+		t.Errorf("verdict = %s %q", v, line)
+	}
+}

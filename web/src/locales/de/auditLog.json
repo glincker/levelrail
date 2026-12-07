@@ -79,7 +79,9 @@
     "dropped": "Verworfen",
     "queued": "In Warteschlange",
     "lastError": "Letzter Fehler",
-    "lastErrorAt": "um {{time}}"
+    "lastErrorAt": "um {{time}}",
+    "signingKey": "Signing key fingerprint",
+    "keyId": "Key id {{id}}"
   },
   "verify": {
     "button": "Kette verifizieren",

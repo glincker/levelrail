@@ -11,6 +11,7 @@ import {
 import { StatusComponentsPanel } from '../../components/StatusComponentsPanel'
 import { StatusIncidentsPanel } from '../../components/StatusIncidentsPanel'
 import { StatusPageSettingsPanel } from '../../components/StatusPageSettingsPanel'
+import { StatusSubscribersCard } from '../../components/StatusSubscribersCard'
 import { StatusWebhooksPanel } from '../../components/StatusWebhooksPanel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageHeader } from '@/components/shell/PageHeader'
@@ -77,6 +78,7 @@ function StatusPageSettingsRoute() {
         {has('webhooks') ? (
           <TabsContent value="webhooks" className="pt-3">
             <StatusWebhooksPanel />
+            <StatusSubscribersCard />
           </TabsContent>
         ) : null}
       </Tabs>

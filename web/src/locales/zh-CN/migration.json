@@ -701,6 +701,7 @@
     "platform": "平台",
     "sourceUrl": "源 URL",
     "herokuUrlPlaceholder": "留空以使用公共 Heroku API",
+    "portainerUrlPlaceholder": "https://portainer.example.com, the API key comes from your Portainer account settings",
     "skipTakenLabel": "跳过已被使用的名称",
     "skipTaken": "跳过名称已被占用的资源（默认会重命名它们）",
     "privateLabel": "源端在专用网络中",
@@ -749,6 +750,17 @@
         "review": "待查看",
         "failed": "失败",
         "unsupported": "不支持"
+      }
+    },
+    "switchCost": {
+      "label": "Switch cost",
+      "sideBySide": "can run side by side",
+      "dns": "DNS",
+      "copy": "copy data",
+      "downtime": {
+        "none": "no downtime",
+        "seconds": "seconds of downtime (DNS switch)",
+        "data-copy": "downtime while data is copied"
       }
     }
   },

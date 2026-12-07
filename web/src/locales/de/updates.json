@@ -20,6 +20,10 @@
     "unavailable": "Vorabprüfungen sind derzeit nicht verfügbar.",
     "checksLabel": "Vorabprüfungen für das Upgrade",
     "blocked": "Upgrade blockiert: Beheben Sie zuerst die fehlgeschlagenen Prüfungen.",
+    "blockersLabel": "Blockers, in the order to clear them",
+    "verdictGo": "Go: ready to upgrade.",
+    "verdictNoGo_one": "No go: {{count}} blocker to clear first.",
+    "verdictNoGo_other": "No go: {{count}} blockers to clear first.",
     "upgradeCommand": "Führen Sie dies auf dem Server aus (läuft nie automatisch)",
     "rollbackCommand": "Um die Datenbank nach einem fehlerhaften Upgrade zurückzurollen",
     "status": {

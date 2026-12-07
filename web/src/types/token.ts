@@ -161,6 +161,8 @@ export interface CreateTokenRequest {
   // Omitted applies the server default (90 days); never-expire needs no_expiry.
   expires_in_days?: number
   no_expiry?: boolean
+  // Short lifetime such as "15m", refused above the server's tokens.max_ttl.
+  ttl?: string
   // Labels the token as issued to an AI agent; audit entries record its name.
   agent?: TokenAgent
   // Limits the token to one project of one team; team_id is required with the others.

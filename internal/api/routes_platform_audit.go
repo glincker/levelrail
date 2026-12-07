@@ -23,6 +23,8 @@ func (rt *Router) registerAuditRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/audit-log/anchor", rt.requireAbility(AbilityRoot, rt.handleGetAuditAnchor))
 	// Webhook export state: last exported sequence and last error, never the URL or secret.
 	mux.HandleFunc("GET /api/v1/audit-log/anchor-status", rt.requireAbility(AbilityRoot, rt.handleGetAuditAnchorStatus))
+	// Public key and fingerprint for verifying signed anchors; holds no secret.
+	mux.HandleFunc("GET /api/v1/audit-log/anchor-key", rt.requireAbility(AbilityRead, rt.handleGetAuditAnchorKey))
 	mux.HandleFunc("POST /api/v1/audit-log/anchor-check", rt.requireAbility(AbilityRoot, rt.handleCheckAuditAnchors))
 	// Manual retention purge (audit_retention.go): runs the same
 	// operator-configured retention window PurgeOldAuditEntries' own

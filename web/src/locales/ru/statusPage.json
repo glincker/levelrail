@@ -104,12 +104,17 @@
     "badge": "Бейдж статуса",
     "badgeFor": "Бейдж для",
     "badgeOverall": "Общий статус",
+    "badgeWindow": "Badge shows",
     "copied": "Скопировано",
     "copy": "Копировать: {{what}}",
     "history": "История",
+    "html": "HTML snippet",
     "markdown": "Фрагмент Markdown",
     "page": "Страница",
-    "title": "Публичные ссылки"
+    "title": "Публичные ссылки",
+    "window30": "30 day uptime",
+    "window90": "90 day uptime",
+    "windowStatus": "Current status"
   },
   "page": {
     "description": "Публичная страница только для чтения со статусом компонентов, графиками доступности за 90 дней, инцидентами и объявлениями об обслуживании. Показывает только выбранные вами публичные названия и статусы.",
@@ -143,6 +148,18 @@
     "operational": "работает",
     "outage": "сбой",
     "unknown": "неизвестно"
+  },
+  "subscribers": {
+    "title": "Email subscribers",
+    "intro": "Visitors can subscribe on the public page and get a mail when an incident opens or resolves. Each mail has a one click unsubscribe link.",
+    "count": "{{confirmed}} confirmed, {{pending}} pending",
+    "off": "Subscriptions are off. Turn on status_page.email_subscriptions under Settings, Security and runtime.",
+    "noMail": "Subscriptions are on but no mail provider is configured, so the public form stays hidden.",
+    "export": "Export CSV",
+    "empty": "No subscribers yet.",
+    "remove": "Remove {{email}}",
+    "pending": "Pending",
+    "confirmed": "Confirmed"
   },
   "webhooks": {
     "active": "Активен",

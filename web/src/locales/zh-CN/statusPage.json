@@ -104,12 +104,17 @@
     "badge": "状态徽章",
     "badgeFor": "徽章对象",
     "badgeOverall": "整体状态",
+    "badgeWindow": "Badge shows",
     "copied": "已复制",
     "copy": "复制{{what}}",
     "history": "历史",
+    "html": "HTML snippet",
     "markdown": "Markdown 代码片段",
     "page": "页面",
-    "title": "公开链接"
+    "title": "公开链接",
+    "window30": "30 day uptime",
+    "window90": "90 day uptime",
+    "windowStatus": "Current status"
   },
   "page": {
     "description": "一个只读的公开页面,包含组件状态、90 天可用性条、事件和维护公告。它只暴露你选择的公开名称和状态。",
@@ -143,6 +148,18 @@
     "operational": "运行正常",
     "outage": "中断",
     "unknown": "未知"
+  },
+  "subscribers": {
+    "title": "Email subscribers",
+    "intro": "Visitors can subscribe on the public page and get a mail when an incident opens or resolves. Each mail has a one click unsubscribe link.",
+    "count": "{{confirmed}} confirmed, {{pending}} pending",
+    "off": "Subscriptions are off. Turn on status_page.email_subscriptions under Settings, Security and runtime.",
+    "noMail": "Subscriptions are on but no mail provider is configured, so the public form stays hidden.",
+    "export": "Export CSV",
+    "empty": "No subscribers yet.",
+    "remove": "Remove {{email}}",
+    "pending": "Pending",
+    "confirmed": "Confirmed"
   },
   "webhooks": {
     "active": "活跃",

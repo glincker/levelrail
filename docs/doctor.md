@@ -34,6 +34,10 @@ levelrail-cli doctor --local      # Docker, disk and ports only, no control plan
 
 `doctor paths` never contacts a control plane. It takes `--json`, `--output` and `--query` like the other commands, prints the `APP_HTTP_ADDR` value when that variable is set, and uses `LEVELRAIL_RELEASES_DIR` and `APP_DATA_DIR` for the releases and data dirs when they are set. With no control plane configured (no token, no `--api-url`), `doctor` runs the local checks only. `--fix` always needs a control plane, applies only fixes that are automatic and safe, and lists the rest as skipped with the command to apply them on purpose (`fixes apply ID`). Without `--yes` it asks on a terminal and refuses to run otherwise. The exit code is 1 when any check fails.
 
+### Cron and CI
+
+`--fail-on warn` exits 1 when any check warns or fails, in table and JSON output alike. `--fail-on fail` exits 1 only on a failure. `--only ID[,ID]` runs the report for just the named check ids, for example `levelrail-cli doctor --only disk_space,control_plane_backup --fail-on warn --json`. JSON output carries `summary` with `ok`, `warn`, `fail` and `unknown` counts. Exit codes: 0 for a clean result under the chosen gate, 1 when the gate trips, other values for usage or connection errors. Without these flags nothing changes.
+
 Expected output:
 
 ```text
@@ -102,5 +106,11 @@ One or more checks failed. See above.
 | Hardware | GPU and network share checks | GPU attach and placement, NAS client tools |
 
 Fixes never delete user data or volumes. The cleanup fix removes only unreferenced Docker data and keeps rollback targets; anything destructive is a manual step.
+
+## Diagnostics bundle
+
+`levelrail-cli doctor --bundle` writes a redacted zip (versions, doctor checks, runtime settings, node state, a masked environment) to attach to a bug report. When a control plane is reachable the CLI downloads the zip the server builds from `GET /api/v1/system/diagnostics-bundle`; otherwise it collects the sections itself. The same download is the Download diagnostics button on the Doctor page (Settings > System status).
+
+The route needs a root token, is audited, and builds one bundle at a time (a second request gets 429). Secret-looking environment values, tokens, Authorization headers, passwords inside connection URLs and private keys are replaced with `[redacted]`, and master key files are never read. Skim the zip before sharing it. The size limit is the runtime setting `system.diagnostics_bundle_max_mb` (default 50).
 
 See also [Troubleshooting](/troubleshooting) and the [Fix-it engine](/fix-it).

@@ -106,7 +106,12 @@
     "save": "Richtlinie speichern",
     "saved": "Backup-Richtlinie gespeichert",
     "failed": "Die Backup-Richtlinie konnte nicht gespeichert werden",
-    "loadFailed": "Die Backup-Richtlinie konnte nicht geladen werden: {{error}}"
+    "loadFailed": "Die Backup-Richtlinie konnte nicht geladen werden: {{error}}",
+    "preview": {
+      "summary": "{{count}} backups would be deleted, {{size}} freed",
+      "delete": "would be deleted",
+      "keep": "kept: {{why}}"
+    }
   },
   "drills": {
     "title": "Wiederherstellungsübungen",

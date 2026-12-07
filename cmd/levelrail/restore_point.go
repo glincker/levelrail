@@ -17,26 +17,42 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/rollback"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/selfupgrade"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/version"
 )
 
 const (
-	envRestorePoints      = "APP_UPGRADE_RESTORE_POINTS"
-	envRestorePointsMaxMB = "APP_UPGRADE_RESTORE_POINTS_MAX_MB"
-	envVerifyWindow       = "APP_UPGRADE_VERIFY_WINDOW"
-	defaultVerifyWindow   = 3 * time.Minute
-	unitDir               = "/etc/systemd/system"
-	agentPollInterval     = 2 * time.Second
+	envVerifyWindow     = "APP_UPGRADE_VERIFY_WINDOW"
+	defaultVerifyWindow = 3 * time.Minute
+	unitDir             = "/etc/systemd/system"
+	agentPollInterval   = 2 * time.Second
 )
 
 // verifyWindow is how long a new release gets to pass verification.
 func verifyWindow() time.Duration { return envDuration(envVerifyWindow, defaultVerifyWindow) }
 
-func restoreRetention() (int, int64) {
-	return envInt(envRestorePoints, selfupgrade.DefaultRestorePoints),
-		int64(envInt(envRestorePointsMaxMB, selfupgrade.DefaultRestoreMaxMB)) << 20
+// roSettings serves saved runtime settings from the live database file so the
+// upgrade command honors changes made in the dashboard.
+type roSettings struct{ path string }
+
+func (r roSettings) ListRuntimeSettings(ctx context.Context) ([]store.RuntimeSettingRow, error) {
+	return store.ListRuntimeSettingsReadOnly(ctx, r.path)
+}
+
+func (roSettings) SetRuntimeSetting(context.Context, string, string, string, time.Time) error {
+	return errors.New("read only")
+}
+
+func (roSettings) DeleteRuntimeSetting(context.Context, string) error {
+	return errors.New("read only")
+}
+
+func restoreRetention(ctx context.Context, live string) (int, int64) {
+	svc := runtimesettings.New(roSettings{path: live}, nil)
+	return svc.Int(ctx, runtimesettings.KeyUpdatesRestorePointsKeep),
+		int64(svc.Int(ctx, runtimesettings.KeyUpdatesRestorePointsMaxMB)) << 20
 }
 
 // wireSafetyNet adds the restore point, the post-upgrade verification and the
@@ -51,7 +67,7 @@ func wireSafetyNet(deps *selfupgrade.Deps, name, dataDir, live, healthBase strin
 		if err != nil {
 			return "", err
 		}
-		count, maxBytes := restoreRetention()
+		count, maxBytes := restoreRetention(context.Background(), live)
 		if dropped, perr := rp.Prune(count, maxBytes); perr != nil {
 			logger.Warn("restore point pruning failed", slog.String("error", perr.Error()))
 		} else if len(dropped) > 0 {

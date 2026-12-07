@@ -29,4 +29,16 @@ export interface RollbackWithDataResult {
   deploy_id: string
   rollback_to: string
   snapshots: PredeploySnapshot[]
+  kept_databases?: string[]
+  dry_run?: boolean
+  preview?: RollbackDataPreviewItem[]
+}
+
+export interface RollbackDataPreviewItem {
+  database: string
+  snapshot_at: string
+  snapshot_size_bytes: number
+  minutes_since_snapshot: number
+  writes_since: string
+  new_database: string
 }

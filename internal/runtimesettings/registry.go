@@ -65,6 +65,7 @@ const (
 const (
 	KeyWebhookReplayProtection = "security.webhook_replay_protection"
 	KeyWebhookReplayWindow     = "security.webhook_replay_window"
+	KeyWebhookSecretGrace      = "security.webhook_secret_grace"
 	KeyAuditSensitiveReads     = "security.audit_sensitive_reads"
 	KeyBindBlockCredentialDirs = "security.bind_block_credential_dirs"
 	KeyBindAllowedRoots        = "security.bind_allowed_roots"
@@ -192,6 +193,12 @@ func init() {
 		TitleKey: "runtimeSettings:items.webhookReplayWindow.title", DescKey: "runtimeSettings:items.webhookReplayWindow.description",
 		Title:       "Webhook replay window",
 		Description: "How long an identical signed webhook body is remembered.",
+	})
+	Register(Definition{
+		Key: KeyWebhookSecretGrace, Category: CategorySecurity, Kind: KindDuration, Default: "24h",
+		Env: "APP_WEBHOOK_SECRET_GRACE", Apply: ApplyLive, CheckValue: durationRangeCheck(0, 168*time.Hour),
+		Title:       "Webhook secret grace period",
+		Description: "How long the previous git webhook secret stays valid after a rotation, so the provider can be updated without missed deploys. 0 turns the grace period off, the maximum is 168h.",
 	})
 	Register(Definition{
 		Key: KeyAuditSensitiveReads, Category: CategorySecurity, Kind: KindBool, Default: "true",

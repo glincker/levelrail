@@ -19,6 +19,8 @@ func runTokens(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return exitOK
 	case "create":
 		return runTokensCreate(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
+	case "mint":
+		return runTokensMint(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "prune":
 		return runTokensPrune(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "list", "ls":
@@ -45,6 +47,7 @@ func runTokens(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 func tokensUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s tokens create --name NAME --abilities LIST [flags]   mint a new API token
+  %[1]s tokens mint --ability NAME --ttl 15m [flags]            mint a short lived token, printed once
   %[1]s tokens list [flags]                                       list tokens (never shows a secret)
   %[1]s tokens ls [--status S] [--groups] [flags]                 same as list, with filters and one row per name
   %[1]s tokens revoke <id>... [flags]                           revoke tokens

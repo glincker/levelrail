@@ -218,3 +218,42 @@ export function useRestoreAppToNode(app: string) {
     },
   })
 }
+
+export interface RetentionPreviewItem {
+  id: string
+  at: string
+  size_bytes: number
+  action: 'keep' | 'delete'
+  reasons?: string[]
+}
+
+export interface RetentionPreview {
+  active: boolean
+  delete_count: number
+  keep_count: number
+  freed_bytes: number
+  items: RetentionPreviewItem[]
+}
+
+export function useRetentionPreview(
+  app: string,
+  volume: string,
+  counts: { daily: number; weekly: number; monthly: number },
+) {
+  return useQuery({
+    queryKey: ['backup-retention-preview', app, volume, counts],
+    queryFn: async (): Promise<RetentionPreview> => {
+      const res = await fetch(`${policyPath(app, volume)}/preview`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          retain_daily: counts.daily,
+          retain_weekly: counts.weekly,
+          retain_monthly: counts.monthly,
+        }),
+      })
+      if (!res.ok) return failure(res, 'preview backup retention')
+      return (await res.json()) as RetentionPreview
+    },
+  })
+}

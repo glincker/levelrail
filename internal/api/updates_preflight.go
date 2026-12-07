@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"os"
+	"strconv"
 	"time"
 
 	"github.com/glincker/levelrail/internal/diskfree"
@@ -40,15 +41,70 @@ type updatePreflightResource struct {
 	Channel     string        `json:"channel"`
 	Edge        *edgeGuidance `json:"edge,omitempty"`
 	// State classifies this install against the newest release (UpdateState*).
-	State               string `json:"state"`
-	StateReason         string `json:"state_reason"`
-	DBSchema            *int   `json:"db_schema"`
-	LatestSchema        *int   `json:"latest_schema"`
-	MigrationsToApply   *int   `json:"migrations_to_apply"`
-	RestorePointFirst   bool   `json:"restore_point_first"`
-	VerifyWindowSeconds int    `json:"verify_window_seconds"`
+	State             string `json:"state"`
+	StateReason       string `json:"state_reason"`
+	DBSchema          *int   `json:"db_schema"`
+	LatestSchema      *int   `json:"latest_schema"`
+	MigrationsToApply *int   `json:"migrations_to_apply"`
+	RestorePointFirst bool   `json:"restore_point_first"`
+	// RestorePointPrune previews what the next upgrade would prune; additive.
+	RestorePointPrune   *restorePointPrunePreview `json:"restore_point_prune,omitempty"`
+	VerifyWindowSeconds int                       `json:"verify_window_seconds"`
 	// RollbackVersion is the newest retained release a rollback can return to.
 	RollbackVersion string `json:"rollback_version,omitempty"`
+	// Blockers lists the checks that stop an upgrade, in the order to clear them.
+	Blockers    []upgradeBlocker `json:"blockers"`
+	Verdict     string           `json:"verdict"`
+	VerdictLine string           `json:"verdict_line"`
+}
+
+// upgradeBlocker is one blocking check with the exact command that clears it.
+type upgradeBlocker struct {
+	Code    string `json:"code"`
+	Name    string `json:"name"`
+	Message string `json:"message"`
+	Command string `json:"command"`
+}
+
+const (
+	verdictGo   = "go"
+	verdictNoGo = "no_go"
+)
+
+// blockerOrder and blockerCommands reuse the existing preflight checks: disk for the
+// restore point first, then the backup, migrations and the Docker version.
+var blockerOrder = []string{"disk_space", "control_plane_backup", upgrade.CodeSchemaCompat, "docker_engine"}
+
+var blockerCommands = map[string]string{
+	"disk_space":             "levelrail-cli doctor disk",
+	"control_plane_backup":   "levelrail-cli upgrade backup-now",
+	upgrade.CodeSchemaCompat: "levelrail-cli upgrade --plan",
+	"docker_engine":          "docker version",
+}
+
+func buildBlockers(checks []upgrade.Check) []upgradeBlocker {
+	out := []upgradeBlocker{}
+	rank := func(code string) int {
+		for i, c := range blockerOrder {
+			if c == code {
+				return i
+			}
+		}
+		return len(blockerOrder)
+	}
+	for r := 0; r <= len(blockerOrder); r++ {
+		for _, c := range checks {
+			if rank(c.Code) != r || (c.Status != upgrade.StatusFail && c.Status != upgrade.StatusPending) {
+				continue
+			}
+			cmd, ok := blockerCommands[c.Code]
+			if !ok {
+				cmd = "levelrail-cli upgrade --now"
+			}
+			out = append(out, upgradeBlocker{Code: c.Code, Name: c.Name, Message: c.Message, Command: cmd})
+		}
+	}
+	return out
 }
 
 // handleUpdatePreflight handles GET /api/v1/updates/preflight: read-only
@@ -131,7 +187,16 @@ func (rt *Router) evaluatePreflight(ctx context.Context, release *upgrade.Releas
 	}
 	out.Blocked = upgrade.Blocked(out.Checks)
 	out.Waiting = out.Blocked && onlyRetryableBlockers(out.Checks)
+	out.Blockers = buildBlockers(out.Checks)
+	out.Verdict, out.VerdictLine = upgradeVerdict(out)
 	return out
+}
+
+func upgradeVerdict(p updatePreflightResource) (string, string) {
+	if p.Blocked {
+		return verdictNoGo, "no go: " + strconv.Itoa(len(p.Blockers)) + " blocker(s) to clear first"
+	}
+	return verdictGo, "go"
 }
 
 func onlyRetryableBlockers(checks []upgrade.Check) bool {

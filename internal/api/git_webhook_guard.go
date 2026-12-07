@@ -58,7 +58,7 @@ func isWebhookReplay(ctx context.Context) bool {
 // webhookDeliveryID returns the provider's own delivery identifier, empty
 // when the request carries none.
 func webhookDeliveryID(h http.Header) string {
-	for _, k := range []string{webhook.HeaderGitHubDelivery, webhook.HeaderGitLabEventUUID, webhook.HeaderGiteaDelivery, webhook.HeaderBitbucketRequest} {
+	for _, k := range []string{webhook.HeaderGitHubDelivery, webhook.HeaderGitLabEventUUID, webhook.HeaderGiteaDelivery, webhook.HeaderGogsDelivery, webhook.HeaderBitbucketRequest, webhook.HeaderIdempotencyKey} {
 		if v := strings.TrimSpace(h.Get(k)); v != "" {
 			if len(v) > 128 {
 				v = v[:128]

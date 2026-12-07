@@ -1125,7 +1125,15 @@
     "showPassed": "Показать остальные проверки ({{count}})",
     "hidePassed": "Скрыть остальные проверки",
     "notFound": "Этот домен ещё не привязан к приложению. Сначала добавьте его к приложению, затем запустите диагностику.",
-    "failed": "Не удалось выполнить диагностику: {{message}}"
+    "failed": "Не удалось выполнить диагностику: {{message}}",
+    "tls": {
+      "button": "Check TLS versions",
+      "running": "Checking TLS...",
+      "accepted": "accepted",
+      "refused": "refused",
+      "chain": "Served: {{subject}}, issued by {{issuer}}, expires {{date}}",
+      "failed": "TLS check failed: {{message}}"
+    }
   },
   "appLimits": {
     "title": "Лимит размера запроса",
@@ -1929,5 +1937,13 @@
       }
     },
     "notApplied": "Ingress отклонил эту настройку, поэтому домен работает со значениями по умолчанию. Выберите другой пресет или сбросьте настройку."
+  },
+  "tlsPolicy": {
+    "label": "Edge TLS policy",
+    "min": "TLS {{version}} or newer",
+    "profile": {
+      "modern": "Modern ciphers",
+      "compatible": "Compatible ciphers"
+    }
   }
 }

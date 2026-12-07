@@ -701,6 +701,7 @@
     "platform": "プラットフォーム",
     "sourceUrl": "移行元URL",
     "herokuUrlPlaceholder": "公開のHeroku APIを使う場合は空のまま",
+    "portainerUrlPlaceholder": "https://portainer.example.com, the API key comes from your Portainer account settings",
     "skipTakenLabel": "使用中の名前をスキップ",
     "skipTaken": "名前がすでに使われているリソースをスキップ (既定では名前を変更します)",
     "privateLabel": "移行元はプライベートネットワーク上にあります",
@@ -749,6 +750,17 @@
         "review": "要確認",
         "failed": "失敗",
         "unsupported": "非対応"
+      }
+    },
+    "switchCost": {
+      "label": "Switch cost",
+      "sideBySide": "can run side by side",
+      "dns": "DNS",
+      "copy": "copy data",
+      "downtime": {
+        "none": "no downtime",
+        "seconds": "seconds of downtime (DNS switch)",
+        "data-copy": "downtime while data is copied"
       }
     }
   },

@@ -77,3 +77,16 @@ func (rt *Router) handleGetAuditAnchorStatus(w http.ResponseWriter, r *http.Requ
 	}
 	writeJSON(w, http.StatusOK, rt.anchorStatus(r.Context()))
 }
+
+// SetAnchorKey wires the public half of the anchor signing key; it is never the private key.
+func (rt *Router) SetAnchorKey(info auditanchor.KeyInfo) { rt.anchorKey = &info }
+
+// handleGetAuditAnchorKey handles GET /api/v1/audit-log/anchor-key: the public
+// key and fingerprint a verifier needs to check signed anchors. No secrets.
+func (rt *Router) handleGetAuditAnchorKey(w http.ResponseWriter, _ *http.Request) {
+	if rt.anchorKey == nil {
+		writeError(w, http.StatusNotFound, "audit anchor signing is not available on this install")
+		return
+	}
+	writeJSON(w, http.StatusOK, rt.anchorKey)
+}

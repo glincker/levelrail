@@ -396,6 +396,7 @@ cutover.verify_min_interval
 cutover.verify_slow_ttfb
 cutover.verify_timeout
 dashboard.idle_pause_seconds
+dashboard.slow_load_hint_ms
 dashboard.stream_fallback_seconds
 dashboards.cert_expiry_window_days
 dashboards.cloud_resources_concurrency
@@ -703,6 +704,8 @@ ingress.issue_for_wildcard_dns_hosts
 ingress.max_body_bytes
 ingress.max_requests_per_ip
 ingress.proxy_cert_wait
+ingress.tls_cipher_profile
+ingress.tls_min_version
 ingress.trusted_proxy_preset
 ingress.unmatched_mode
 ingress.unmatched_redirect_url
@@ -1042,6 +1045,7 @@ security.trust_loopback_forwarded_headers
 security.webhook_replay_protection
 security.webhook_replay_window
 security.webhook_require_signed_commits
+security.webhook_secret_grace
 setup.https_issuing_window_minutes
 shell.live_bundle_concurrency
 shell.live_max_entry_bytes
@@ -1087,6 +1091,10 @@ stacks.sync_refresh_min_seconds
 stacks.sync_sparse_watch_ms
 stacks.sync_tick_seconds
 stacks.sync_webhook_max_body_kb
+status_page.email_subscriptions
+status_page.subscribe_cooldown_minutes
+status_page.subscribe_per_hour
+status_page.subscriber_confirm_hours
 status_page.templates_max
 storage.critical_free_percent
 storage.large_unmanaged_image_mb
@@ -1111,6 +1119,7 @@ supply_chain.search_backfill_per_query
 supply_chain.search_index_keep_per_app
 supply_chain.search_index_max_entries
 supply_chain.search_max_results
+system.diagnostics_bundle_max_mb
 system.processes_max_rows
 tags.max_per_app
 tags.max_per_resource
@@ -1159,6 +1168,7 @@ tokens.bulk_max
 tokens.default_ttl_days
 tokens.emergency_max_live
 tokens.expiry_warning_days
+tokens.max_ttl
 tokens.site_deploy_max_days
 tokens.system_rotation_lead_minutes
 tokens.unused_alert_days
@@ -1182,6 +1192,9 @@ updates.check_alert_after
 updates.check_backoff_max
 updates.fallback_release_base_url
 updates.offered_channels
+updates.restore_points_disk_share_pct
+updates.restore_points_keep
+updates.restore_points_max_mb
 upgrade.soak_seconds
 upgrade.verify_backup
 vault.allow_private_address

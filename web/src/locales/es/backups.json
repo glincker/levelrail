@@ -106,7 +106,12 @@
     "save": "Guardar política",
     "saved": "Política de respaldo guardada",
     "failed": "No se pudo guardar la política de respaldo",
-    "loadFailed": "No se pudo cargar la política de respaldo: {{error}}"
+    "loadFailed": "No se pudo cargar la política de respaldo: {{error}}",
+    "preview": {
+      "summary": "{{count}} backups would be deleted, {{size}} freed",
+      "delete": "would be deleted",
+      "keep": "kept: {{why}}"
+    }
   },
   "drills": {
     "title": "Simulacros de restauración",

@@ -104,7 +104,8 @@ func restExemptionSet(groups map[string][]string) map[string]string {
 
 // Routes that need no audit_log row; each group states why, checked against its handler.
 var restExemptions = restExemptionSet(map[string][]string{
-	"dry run of a bulk sleep or wake, persists nothing": {"POST /api/v1/sleep/bulk/plan"},
+	"dry run of a bulk sleep or wake, persists nothing":                      {"POST /api/v1/sleep/bulk/plan"},
+	"retention preview, lists what a prune would delete and deletes nothing": {"POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview"},
 	"public webhook or ingest authenticated by its own token, signature or DSN, not an operator mutation": {
 		"POST /api/v1/hooks/image-update/{name}/{token}",
 		"POST /api/v1/hooks/pipeline/{id}/{token}",
@@ -124,6 +125,8 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/sentry/api/{project}/envelope/",
 		"POST /api/v1/sentry/api/{project}/store/",
 		"POST /api/v1/forms/{app}/{name}",
+		"POST /public/status/subscribe",
+		"POST /public/status/subscribe/confirm",
 		"POST /api/v1/heartbeat/{token}",
 		"POST /api/v1/heartbeat/{token}/{signal}",
 		"PUT /api/v1/function-kv/entry",

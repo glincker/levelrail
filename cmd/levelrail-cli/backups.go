@@ -37,6 +37,8 @@ func runBackups(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runBackupsTargets(prog, args[1:], stdout, stderr, lookupEnv)
 	case "drill":
 		return runBackupsDrill(prog, args[1:], stdout, stderr, lookupEnv)
+	case "retention":
+		return runBackupsRetention(prog, args[1:], stdout, stderr, lookupEnv)
 	case "volumes":
 		return runBackupsVolumes(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list-all":

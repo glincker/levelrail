@@ -349,6 +349,21 @@
       "title": "Automatische Sicherheitsupdates sind aus",
       "pass": "Automatische Sicherheitsupdates sind an",
       "why": "Bekannte Lücken bleiben offen, bis jemand manuell patcht."
+    },
+    "tls_min_version_low": {
+      "title": "Minimum TLS version is below 1.2",
+      "pass": "The minimum TLS version is 1.2 or newer",
+      "why": "TLS 1.0 and 1.1 have known weaknesses and should not be offered to visitors."
+    },
+    "token_max_ttl_high": {
+      "title": "Short-lived token cap is unset or above 30 days",
+      "pass": "Short-lived tokens are capped at 30 days or less",
+      "why": "A long cap lets a token minted with a ttl stay valid for weeks. A short cap keeps leaked tokens useless quickly."
+    },
+    "tls_cipher_compatible": {
+      "title": "Compatible cipher profile is on",
+      "pass": "The modern cipher profile is in use",
+      "why": "The compatible profile adds older CBC suites for legacy clients. Switch back to modern when none of your visitors need them."
     }
   },
   "actions": {

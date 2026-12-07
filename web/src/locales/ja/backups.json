@@ -106,7 +106,12 @@
     "save": "ポリシーを保存",
     "saved": "バックアップポリシーを保存しました",
     "failed": "バックアップポリシーを保存できませんでした",
-    "loadFailed": "バックアップポリシーを読み込めませんでした: {{error}}"
+    "loadFailed": "バックアップポリシーを読み込めませんでした: {{error}}",
+    "preview": {
+      "summary": "{{count}} backups would be deleted, {{size}} freed",
+      "delete": "would be deleted",
+      "keep": "kept: {{why}}"
+    }
   },
   "drills": {
     "title": "リストア訓練",

@@ -40,6 +40,10 @@ This is the runbook for moving a running server to a newer release. The self-upd
 
 The same facts are in `GET /api/v1/updates/self-upgrade/plan` (`disk`, `downtime_seconds`, `restart_behaviour`, `backup`, `pending_migrations`, `target_schema_version`).
 
+## One go or no go verdict
+
+`levelrail-cli upgrade --check` takes no backup and changes nothing. It lists what blocks the upgrade in the order to clear it (free disk for the restore point, newest control plane backup, migration plan, Docker version), the exact command for each, and one last line: `go` or `no go`. It exits 1 on no go. The same list and verdict are in the dashboard preflight card and in `GET /api/v1/updates/preflight` (`blockers`, `verdict`, `verdict_line`).
+
 ## The backup before every upgrade
 
 Every real upgrade takes a control plane backup first and keeps it as the restore point. If the backup fails, the upgrade is refused and nothing changes. `levelrail-cli upgrade --apply` also refuses when the disk check says there is not enough space. To go on anyway, add `--skip-backup` (CLI, or `sudo levelrail self-upgrade --skip-backup`): the binary still rolls back automatically, but the database cannot be restored and the migration trial is skipped. To restore a backup by hand:

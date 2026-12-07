@@ -30,6 +30,7 @@ import {
   readinessSteps,
   type ReadinessInput,
 } from './domainReadiness'
+import { DomainTlsPolicyRow } from './DomainTlsPolicyRow'
 import { DomainReadinessSteps } from './DomainReadinessSteps'
 import { DomainRollbackStrip } from './DomainRollbackStrip'
 import { DeliveryCard, ProtectionCard } from './DomainSettingsCards'
@@ -233,6 +234,7 @@ export function DomainDetailPage({
                 <DomainRedirectControl appName={appName} domain={domain} />
               </DetailCard>
               <DetailCard title={t('detail.tls')}>
+                <DomainTlsPolicyRow />
                 {needsRealCert ? (
                   <GetCertificateButton domain={domain} />
                 ) : null}

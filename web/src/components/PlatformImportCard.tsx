@@ -41,6 +41,7 @@ const platforms: {
   { id: 'caprover', label: 'CapRover', tokenKey: 'tokenPassword' },
   { id: 'heroku', label: 'Heroku', tokenKey: 'tokenKey' },
   { id: 'vercel', label: 'Vercel', tokenKey: 'tokenAccess' },
+  { id: 'portainer', label: 'Portainer', tokenKey: 'tokenKey' },
 ]
 
 // Three steps: connect (source URL and credential), review (the dry-run
@@ -331,7 +332,9 @@ export function PlatformImportCard() {
                   ? t('platformImport.herokuUrlPlaceholder')
                   : platform === 'vercel'
                     ? t('platformImport.vercelUrlPlaceholder')
-                    : 'https://coolify.example.com'
+                    : platform === 'portainer'
+                      ? t('platformImport.portainerUrlPlaceholder')
+                      : 'https://coolify.example.com'
               }
               value={url}
               onChange={(e) => setUrl(e.target.value)}

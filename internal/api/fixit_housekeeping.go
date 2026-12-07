@@ -83,7 +83,7 @@ func (rt *Router) housekeepingFixes() []fixit.Fix {
 			},
 		}),
 	}
-	fixes = append(fixes, rt.controlPlaneDRFix())
+	fixes = append(fixes, rt.controlPlaneDRFix(), rt.tlsMinVersionFix())
 	fixes = append(fixes, rt.drillTargetFixes()...)
 	if rt.authLib.tokens != nil {
 		eng := rt.authLib.tokens

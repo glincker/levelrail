@@ -174,7 +174,8 @@ func (rt *Router) importPlanOptions(ctx context.Context, req platformImportReque
 		return platformimport.PlanOptions{}, nil, fmt.Errorf("list databases: %w", err)
 	}
 	opts := platformimport.PlanOptions{Only: req.Only, Collision: req.Collision,
-		ExistingApps: map[string]string{}, TakenApps: map[string]bool{}, ExistingDatabases: map[string]string{}}
+		ExistingApps: map[string]string{}, TakenApps: map[string]bool{}, ExistingDatabases: map[string]string{},
+		IngressAddress: rt.advertisedPublicHost(ctx)}
 	domains := map[string]string{}
 	for _, s := range svcs {
 		opts.TakenApps[s.Name] = true

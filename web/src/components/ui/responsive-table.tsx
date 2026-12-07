@@ -1,12 +1,19 @@
 import {
+  useCallback,
   useEffect,
   useRef,
+  useState,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
 } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { EllipsisGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
+import {
+  CheckGlassIcon,
+  EllipsisGlassIcon,
+  SlidersHorizontalGlassIcon,
+} from '@thesvg/ui-react'
 import { ActionMenu, type ActionMenuItem } from '@/components/kit'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,11 +27,12 @@ import {
 } from '@/components/ui/table'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
+import { loadTablePrefs, saveTablePrefs } from '@/lib/tablePrefs'
 import {
   DEFAULT_VIRTUALIZE_OVER,
   cardFields,
+  columnClass,
   paddingFor,
-  priorityClass,
   shouldVirtualize,
   splitColumns,
   type ColumnPriority,
@@ -86,6 +94,8 @@ export interface ResponsiveTableProps<T> {
   estimateRowHeight?: number
   /** Lets the page read or drive the scroll position. */
   scrollRef?: RefObject<HTMLDivElement | null>
+  /** Stable id; with it, optional columns get a Columns menu that is remembered. */
+  tableId?: string
   className?: string
 }
 
@@ -121,6 +131,49 @@ function RowActions<T>({
         items={items}
       />
     </span>
+  )
+}
+
+function ColumnChooser<T>({
+  columns,
+  choices,
+  onToggle,
+}: {
+  columns: readonly ResponsiveColumn<T>[]
+  choices: Record<string, boolean>
+  onToggle: (id: string, show: boolean) => void
+}) {
+  const { t } = useTranslation('common')
+  const optional = columns.filter((c) => (c.priority ?? 1) > 1)
+  if (optional.length === 0) return null
+  const items: ActionMenuItem[] = optional.map((c) => {
+    // Without a choice the width default decides; the menu shows the choice or on.
+    const shown = choices[c.id] !== false
+    return {
+      id: c.id,
+      label: c.cardLabel ?? (typeof c.header === 'string' ? c.header : c.id),
+      icon: shown ? (
+        <CheckGlassIcon size="1.1em" aria-hidden="true" />
+      ) : (
+        <span className="inline-block size-[1.1em]" aria-hidden="true" />
+      ),
+      onSelect: () => {
+        onToggle(c.id, !shown)
+      },
+    }
+  })
+  return (
+    <div className="hidden justify-end border-b border-border px-2 py-1 md:flex">
+      <ActionMenu
+        trigger={
+          <Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs">
+            <SlidersHorizontalGlassIcon size="1.2em" aria-hidden="true" />
+            {t('foundation.table.columns')}
+          </Button>
+        }
+        items={items}
+      />
+    </div>
   )
 }
 
@@ -181,7 +234,23 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
     horizontalScroll = false,
     estimateRowHeight = 56,
     className,
+    tableId,
   } = props
+  const [choices, setChoices] = useState<Record<string, boolean>>(() =>
+    tableId ? loadTablePrefs(tableId).columns : {},
+  )
+  const toggleColumn = useCallback(
+    (id: string, show: boolean) => {
+      setChoices((prev) => {
+        const next = { ...prev, [id]: show }
+        if (tableId) {
+          saveTablePrefs(tableId, { ...loadTablePrefs(tableId), columns: next })
+        }
+        return next
+      })
+    },
+    [tableId],
+  )
   const tableMode = useMediaQuery('(min-width: 768px)')
   const ownRef = useRef<HTMLDivElement>(null)
   const scrollRef = props.scrollRef ?? ownRef
@@ -302,6 +371,13 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
   const colSpan = columns.length + (leading ? 1 : 0) + (hasActions ? 1 : 0)
   return (
     <div ref={scrollRef} className={scrollClass}>
+      {tableId ? (
+        <ColumnChooser
+          columns={columns}
+          choices={choices}
+          onToggle={toggleColumn}
+        />
+      ) : null}
       <Table
         aria-label={ariaLabel}
         aria-rowcount={virtual ? rows.length + 1 : undefined}
@@ -325,7 +401,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                   'text-xs font-medium text-muted-foreground',
                   c.align === 'end' && 'text-right',
                   c.width,
-                  priorityClass(c.priority),
+                  columnClass(c.priority, choices[c.id]),
                 )}
               >
                 {c.header}
@@ -383,7 +459,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                     className={cn(
                       'break-words whitespace-normal',
                       c.align === 'end' && TABLE_NUMERIC,
-                      priorityClass(c.priority),
+                      columnClass(c.priority, choices[c.id]),
                     )}
                   >
                     {c.cell(row)}

@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import type {
@@ -60,6 +61,29 @@ function ItemLink({ item }: { item: PlatformImportItem }) {
   return null
 }
 
+function SwitchCost({ item }: { item: PlatformImportItem }) {
+  const { t } = useTranslation('migration')
+  const c = item.cutover
+  if (!c) return null
+  const dns = (c.dns ?? [])
+    .map((d) => `${d.domain} ${d.current ?? '?'} > ${d.new ?? '?'}`)
+    .join('; ')
+  const data = (c.data_to_copy ?? [])
+    .map((v) => (v.size_bytes ? `${v.name} (${v.size_bytes} B)` : v.name))
+    .join(', ')
+  return (
+    <p className="text-xs text-muted-foreground">
+      <span className="font-medium text-foreground">
+        {t('platformImport.switchCost.label')}:{' '}
+      </span>
+      {t(`platformImport.switchCost.downtime.${c.downtime}`)}
+      {c.side_by_side ? ` / ${t('platformImport.switchCost.sideBySide')}` : ''}
+      {dns ? ` / ${t('platformImport.switchCost.dns')}: ${dns}` : ''}
+      {data ? ` / ${t('platformImport.switchCost.copy')}: ${data}` : ''}
+    </p>
+  )
+}
+
 interface Props {
   items: PlatformImportItem[]
   selected?: ReadonlySet<string>
@@ -119,6 +143,7 @@ export function PlatformImportReportList({ items, selected, onToggle }: Props) {
                   ))}
                 </ul>
               ) : null}
+              <SwitchCost item={item} />
               <ItemLink item={item} />
             </div>
           </li>

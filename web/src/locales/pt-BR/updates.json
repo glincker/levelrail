@@ -20,6 +20,10 @@
     "unavailable": "As verificações prévias estão indisponíveis no momento.",
     "checksLabel": "Verificações prévias da atualização",
     "blocked": "Atualização bloqueada: corrija primeiro as verificações com falha.",
+    "blockersLabel": "Blockers, in the order to clear them",
+    "verdictGo": "Go: ready to upgrade.",
+    "verdictNoGo_one": "No go: {{count}} blocker to clear first.",
+    "verdictNoGo_other": "No go: {{count}} blockers to clear first.",
     "upgradeCommand": "Execute isto no servidor (nunca roda automaticamente)",
     "rollbackCommand": "Para fazer rollback do banco de dados após uma atualização ruim",
     "status": {

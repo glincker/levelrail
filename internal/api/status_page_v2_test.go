@@ -72,3 +72,34 @@ func TestStatusPageV2_GroupsBrandingAndPublicRoutes(t *testing.T) {
 		t.Errorf("group delete = %d", rec.Code)
 	}
 }
+
+func TestStatusPageComponentUptimeBadge(t *testing.T) {
+	rt, _, cookie := newStatusRouter(t, 100)
+	if r := publicGet(rt, "/public/status/badge.svg?component=x&window=30d"); r.Code != http.StatusNotFound {
+		t.Errorf("private page badge = %d, want 404", r.Code)
+	}
+	if rec := apiDo(t, rt, cookie, http.MethodPut, "/api/v1/status-page", `{"enabled":true,"title":"Acme"}`); rec.Code != http.StatusOK {
+		t.Fatalf("enable = %d %s", rec.Code, rec.Body.String())
+	}
+	rec := apiDo(t, rt, cookie, http.MethodPost, "/api/v1/status-page/components", `{"kind":"domain","target":"example.com","display_name":"Site"}`)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("component create = %d %s", rec.Code, rec.Body.String())
+	}
+	var comp struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &comp); err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range []string{"30d", "90d"} {
+		r := publicGet(rt, "/public/status/badge.svg?component="+comp.ID+"&window="+w)
+		if r.Code != http.StatusOK || !strings.Contains(r.Body.String(), "Site "+w) || r.Header().Get("Cache-Control") == "" {
+			t.Errorf("window %s = %d %q", w, r.Code, r.Body.String())
+		}
+	}
+	for _, path := range []string{"component=nope&window=30d", "component=" + comp.ID + "&window=7d"} {
+		if r := publicGet(rt, "/public/status/badge.svg?"+path); r.Code != http.StatusNotFound {
+			t.Errorf("%s = %d, want 404", path, r.Code)
+		}
+	}
+}

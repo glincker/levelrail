@@ -106,7 +106,12 @@
     "save": "保存策略",
     "saved": "备份策略已保存",
     "failed": "无法保存备份策略",
-    "loadFailed": "无法加载备份策略：{{error}}"
+    "loadFailed": "无法加载备份策略：{{error}}",
+    "preview": {
+      "summary": "{{count}} backups would be deleted, {{size}} freed",
+      "delete": "would be deleted",
+      "keep": "kept: {{why}}"
+    }
   },
   "drills": {
     "title": "恢复演练",

@@ -701,6 +701,7 @@
     "platform": "Платформа",
     "sourceUrl": "URL источника",
     "herokuUrlPlaceholder": "Оставьте пустым для публичного API Heroku",
+    "portainerUrlPlaceholder": "https://portainer.example.com, the API key comes from your Portainer account settings",
     "skipTakenLabel": "Пропускать занятые имена",
     "skipTaken": "Пропускать ресурсы, имя которых уже занято (по умолчанию они переименовываются)",
     "privateLabel": "Источник в частной сети",
@@ -755,6 +756,17 @@
         "review": "Проверить",
         "failed": "Ошибка",
         "unsupported": "Не поддерживается"
+      }
+    },
+    "switchCost": {
+      "label": "Switch cost",
+      "sideBySide": "can run side by side",
+      "dns": "DNS",
+      "copy": "copy data",
+      "downtime": {
+        "none": "no downtime",
+        "seconds": "seconds of downtime (DNS switch)",
+        "data-copy": "downtime while data is copied"
       }
     }
   },

@@ -132,3 +132,67 @@ func (p NetProber) Cert(ctx context.Context, host string, addrs []string) (CertI
 	}
 	return CertInfo{Issuer: issuer, NotAfter: certs[0].NotAfter, Trusted: verr == nil}, nil
 }
+
+// TLSVersionResult is one protocol version's handshake outcome.
+type TLSVersionResult struct {
+	Version  string `json:"version"`
+	Accepted bool   `json:"accepted"`
+	Cipher   string `json:"cipher,omitempty"`
+	Error    string `json:"error,omitempty"`
+}
+
+// TLSChainCert is one certificate the server presented.
+type TLSChainCert struct {
+	Subject  string    `json:"subject"`
+	Issuer   string    `json:"issuer"`
+	NotAfter time.Time `json:"not_after"`
+}
+
+// TLSVersionReport is what a host accepts at each TLS version and the chain it presents.
+type TLSVersionReport struct {
+	Versions []TLSVersionResult `json:"versions"`
+	Chain    []TLSChainCert     `json:"chain,omitempty"`
+}
+
+var tlsProbeVersions = []struct {
+	name string
+	id   uint16
+}{
+	{"TLS 1.0", tls.VersionTLS10},
+	{"TLS 1.1", tls.VersionTLS11},
+	{"TLS 1.2", tls.VersionTLS12},
+	{"TLS 1.3", tls.VersionTLS13},
+}
+
+// TLSVersions handshakes host once per protocol version, pinning each of the
+// dials to addrs. Min and Max are both set because Go will not offer 1.0 or 1.1 otherwise.
+func (p NetProber) TLSVersions(ctx context.Context, host string, addrs []string) TLSVersionReport {
+	var rep TLSVersionReport
+	for _, v := range tlsProbeVersions {
+		res := TLSVersionResult{Version: v.name}
+		raw, err := p.dialPinned(addrs)(ctx, "tcp", net.JoinHostPort(host, "443"))
+		if err != nil {
+			res.Error = err.Error()
+			rep.Versions = append(rep.Versions, res)
+			continue
+		}
+		conn := tls.Client(raw, &tls.Config{ServerName: host, MinVersion: v.id, MaxVersion: v.id, InsecureSkipVerify: true}) //nolint:gosec // only the protocol is under test
+		hctx, cancel := context.WithTimeout(ctx, p.Timeout)
+		err = conn.HandshakeContext(hctx)
+		cancel()
+		if err != nil {
+			res.Error = err.Error()
+		} else {
+			st := conn.ConnectionState()
+			res.Accepted, res.Cipher = true, tls.CipherSuiteName(st.CipherSuite)
+			if len(rep.Chain) == 0 {
+				for _, c := range st.PeerCertificates {
+					rep.Chain = append(rep.Chain, TLSChainCert{Subject: c.Subject.String(), Issuer: c.Issuer.String(), NotAfter: c.NotAfter})
+				}
+			}
+		}
+		_ = raw.Close()
+		rep.Versions = append(rep.Versions, res)
+	}
+	return rep
+}

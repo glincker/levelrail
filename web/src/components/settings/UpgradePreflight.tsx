@@ -58,6 +58,31 @@ export function UpgradePreflight({
           <UpgradeCheckRow key={c.code} check={c} />
         ))}
       </ul>
+      {data.blockers && data.blockers.length > 0 ? (
+        <ol className="space-y-2" aria-label={t('preflight.blockersLabel')}>
+          {data.blockers.map((b) => (
+            <li key={b.code}>
+              <CopyCommand
+                label={`${b.name}: ${b.message}`}
+                command={b.command}
+              />
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      {data.verdict ? (
+        <p
+          className={
+            data.verdict === 'go'
+              ? 'text-sm font-medium text-success'
+              : 'text-sm font-medium text-destructive'
+          }
+        >
+          {data.verdict === 'go'
+            ? t('preflight.verdictGo')
+            : t('preflight.verdictNoGo', { count: data.blockers?.length ?? 0 })}
+        </p>
+      ) : null}
       {data.waiting ? (
         <p className="text-sm text-muted-foreground">
           {t('preflight.waiting')}

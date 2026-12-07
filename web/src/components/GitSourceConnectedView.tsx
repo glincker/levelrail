@@ -108,6 +108,14 @@ export function GitSourceConnectedView({
         description={t('connected.webhookNote')}
       />
 
+      {source.webhook_secret_grace_until ? (
+        <p className="text-xs text-muted-foreground">
+          {t('connected.graceUntil', {
+            time: new Date(source.webhook_secret_grace_until).toLocaleString(),
+          })}
+        </p>
+      ) : null}
+
       <div className="flex gap-2">
         <Button type="button" size="sm" variant="outline" onClick={onEdit}>
           {t('connected.edit')}

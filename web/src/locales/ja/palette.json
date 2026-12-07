@@ -307,5 +307,22 @@
     "moved": "{{x}}, {{y}} に移動しました"
   },
   "switchOrg": "Switch organization",
-  "switchOrgKeywords": "org organization team tenant scope change"
+  "switchOrgKeywords": "org organization team tenant scope change",
+  "shortcutsSheet": {
+    "openCli": "Open CLI setup",
+    "palette": "Open the command palette",
+    "quickNav": "Open quick navigation",
+    "search": "Focus the search field on this page",
+    "close": "Close a dialog, or leave the search field",
+    "show": "Show this sheet",
+    "moveRows": "Move through list rows",
+    "selectRow": "Select the focused row",
+    "openRow": "Open the focused row",
+    "groups": {
+      "global": "Everywhere",
+      "goTo": "Go to a page",
+      "lists": "Lists",
+      "deployments": "Deployments page"
+    }
+  }
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -107,6 +108,11 @@ func runAppsRollbackWithData(prog string, args []string, stdout, stderr io.Write
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps rollback --with-data", "print the operation as JSON to stdout and nothing else", stderr)
 	var deployID string
 	fs.StringVar(&deployID, "deploy", "", "the deploy to undo (default: the newest deploy that has a usable snapshot)")
+	fs.StringVar(&deployID, "to", "", "alias of --deploy")
+	var confirm string
+	var dryRun bool
+	fs.StringVar(&confirm, "confirm", "", "type the app name to confirm the data rollback")
+	fs.BoolVar(&dryRun, "dry-run", false, "show what would be lost and change nothing")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsRollbackUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -135,11 +141,20 @@ func runAppsRollbackWithData(prog string, args []string, stdout, stderr io.Write
 			return reportError(stdout, stderr, jsonOut, newValidationError("app %q has no pre-deploy snapshot to roll back to; enable one with \"apps settings predeploy-snapshot\"", appName))
 		}
 	}
-	result, err := client.RollbackWithData(ctx, appName, deployID)
+	if !dryRun && confirm != appName {
+		return reportError(stdout, stderr, jsonOut, newValidationError("rolling back with data needs --confirm %s (or --dry-run to preview)", appName))
+	}
+	result, err := client.RollbackWithData(ctx, appName, deployID, confirm, dryRun)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("roll back app %q with data: %w", appName, err))
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
-		_, _ = fmt.Fprintf(stdout, "app %q rolling back to deploy %s with data restored into new databases (%d); the old databases are untouched\n", appName, result.RollbackTo, len(result.Snapshots))
+		if result.DryRun {
+			for _, p := range result.Preview {
+				_, _ = fmt.Fprintf(stdout, "database %s: writes since the snapshot are %s (about %d minutes of writes), restored into a new database\n", p.Database, p.WritesSince, p.MinutesSinceSnapshot)
+			}
+			return
+		}
+		_, _ = fmt.Fprintf(stdout, "app %q rolling back to deploy %s with data restored into new databases (%d); the old databases are untouched (%s)\n", appName, result.RollbackTo, len(result.Snapshots), strings.Join(result.KeptDatabases, ", "))
 	})
 }

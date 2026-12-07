@@ -73,12 +73,16 @@ type Publisher struct {
 	client   *http.Client
 	lastSeq  int64
 	lastHash string
+	signer   *Signer
 }
 
 // New builds a Publisher; call Run to start it.
 func New(cfg Config, src HeadSource, log *slog.Logger) *Publisher {
 	return &Publisher{cfg: cfg, src: src, log: log, client: netguard.NewClient()}
 }
+
+// SetSigner adds the installation signature to every published anchor; nil keeps the legacy shape.
+func (p *Publisher) SetSigner(s *Signer) { p.signer = s }
 
 // Run publishes on every interval until ctx ends. Sink errors are logged and
 // retried next tick; they never reach the audit write path.
@@ -111,7 +115,7 @@ func (p *Publisher) Tick(ctx context.Context) {
 	}
 	failed := false
 	if p.cfg.Dir != "" {
-		if err := appendFile(p.cfg.Dir, a); err != nil {
+		if err := appendFile(p.cfg.Dir, p.signer, a); err != nil {
 			failed = true
 			p.log.Warn("audit anchor: file sink failed", slog.String("error", err.Error()))
 		}
@@ -127,11 +131,15 @@ func (p *Publisher) Tick(ctx context.Context) {
 	}
 }
 
-func appendFile(dir string, a store.AuditAnchor) error {
+func appendFile(dir string, sg *Signer, a store.AuditAnchor) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return fmt.Errorf("create anchor dir: %w", err)
 	}
-	line, err := json.Marshal(a)
+	rec, err := record(sg, a)
+	if err != nil {
+		return fmt.Errorf("sign anchor: %w", err)
+	}
+	line, err := json.Marshal(rec)
 	if err != nil {
 		return fmt.Errorf("encode anchor: %w", err)
 	}
@@ -156,7 +164,11 @@ func (p *Publisher) post(ctx context.Context, a store.AuditAnchor) error {
 	if err := netguard.ValidateURL(ctx, p.cfg.URL); err != nil {
 		return fmt.Errorf("anchor url refused: %w", err)
 	}
-	body, err := json.Marshal(a)
+	rec, err := record(p.signer, a)
+	if err != nil {
+		return fmt.Errorf("sign anchor: %w", err)
+	}
+	body, err := json.Marshal(rec)
 	if err != nil {
 		return fmt.Errorf("encode anchor: %w", err)
 	}

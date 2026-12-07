@@ -920,6 +920,7 @@
     "table": {
       "actions": "操作",
       "select": "選択",
+      "columns": "Columns",
       "rowActions": "{{name}}の操作"
     }
   },
@@ -1704,5 +1705,22 @@
     "menuTitle": "言語",
     "useBrowser": "ブラウザの言語を使用",
     "addon": "アドオン"
+  },
+  "copyView": {
+    "trigger": "Copy this view",
+    "link": "Copy as link",
+    "cli": "Copy as CLI command",
+    "copiedLink": "Link copied",
+    "copiedCli": "CLI command copied",
+    "partial": "Filters the CLI does not support were left out.",
+    "csv": "Download CSV",
+    "csvNone": "No table in this view to export."
+  },
+  "slowLoad": {
+    "message": "Still loading, {{what}} is slow",
+    "page": "this page",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "health": "Check system health"
   }
 }

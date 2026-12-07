@@ -32,6 +32,8 @@ Flags:
     	list recorded self-upgrade attempts with their step timelines
   -channel string
     	with --list: stable, beta or all (default: the configured channel)
+  -check
+    	read-only readiness verdict: ordered blockers with the command for each and a go or no go line (exit 1 on no go); takes no backup
   -dry-run
     	same as --plan: show target schema, migration count and rollback commands, change nothing
   -history

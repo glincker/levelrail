@@ -138,6 +138,7 @@ System endpoints for:
 | POST | /api/v1/system/images/integrity | AbilityRoot | handleCheckImageIntegrity |
 | GET | /api/v1/system/control-plane-dr/gameday | AbilityRead | handleGetGameDay |
 | POST | /api/v1/system/control-plane-dr/gameday | AbilityWriteSensitive | handleRunGameDay |
+| GET | /api/v1/system/diagnostics-bundle | AbilityRoot | handleDiagnosticsBundle |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -1564,6 +1565,7 @@ Endpoints for:
 | GET | /api/v1/domains/dns/connect/return | AbilityRoot | handleDomainConnectReturn |
 | GET | /api/v1/domains/{domain}/dns/connect/status | AbilityRoot | handleDomainConnectStatus |
 | GET | /api/v1/backup-targets/local-status | AbilityRead | handleLocalBackupStatus |
+| GET | /api/v1/domains/{domain}/tls-check | AbilityRead | handleDomainTLSCheck |
 
 ## Built-in Container Registry
 
@@ -1700,6 +1702,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/volumes/{volume}/size-history | AbilityRead | handleVolumeSizeHistory |
 | PUT | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin | AbilityWriteSensitive | handlePinVolumeBackup |
 | DELETE | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin | AbilityWriteSensitive | handleUnpinVolumeBackup |
+| POST | /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview | AbilityRead | handleRetentionPreview |
 
 ## App Storage / Database Attach
 
@@ -1733,6 +1736,7 @@ Endpoints for:
 | GET | /api/v1/audit-log/anchor | AbilityRoot | handleGetAuditAnchor |
 | POST | /api/v1/audit-log/anchor-check | AbilityRoot | handleCheckAuditAnchors |
 | GET | /api/v1/audit-log/anchor-status | AbilityRoot | handleGetAuditAnchorStatus |
+| GET | /api/v1/audit-log/anchor-key | AbilityRead | handleGetAuditAnchorKey |
 
 `GET /api/v1/audit-log` accepts optional query params: `limit`, `before` (RFC3339 cursor), `path`, `method`, `client_kind` (exact match), `q` (case-insensitive substring across actor name, ability, method, path and remote address), `status=failed` (only `status_code >= 400`), and `format=csv`. All filters combine with AND and the CSV export honors them.
 
@@ -2866,6 +2870,12 @@ Routes that do not fit an existing group.
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
+| POST | /public/status/subscribe | Public | handlePublicStatusSubscribe |
+| GET | /public/status/subscribe/confirm | Public | handlePublicStatusConfirm |
+| POST | /public/status/subscribe/confirm | Public | handlePublicStatusConfirm |
+| GET | /api/v1/status-page/subscribers | AbilityReadSensitive | handleListStatusSubscribers |
+| GET | /api/v1/status-page/subscribers/export | AbilityReadSensitive | handleExportStatusSubscribers |
+| DELETE | /api/v1/status-page/subscribers/{id} | AbilityWrite | handleDeleteStatusSubscriber |
 
 ## See also
 

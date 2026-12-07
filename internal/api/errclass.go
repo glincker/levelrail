@@ -65,10 +65,24 @@ const (
 	errCodeCommitUnverifiable  = "commit_signature_unverifiable"
 	errCodeTokenIPNotAllowed   = "token_ip_not_allowed" //nolint:gosec // error code, not a credential
 
+	errCodeAppNotFound        = "app_not_found"
+	errCodeDatabaseNotFound   = "database_not_found"
+	errCodeNodeNotFound       = "node_not_found"
+	errCodeAppNameTaken       = "app_name_taken"
+	errCodeDatabaseNameTaken  = "database_name_taken"
+	errCodeDeployInProgress   = "deploy_in_progress"
+	errCodeMasterKeyMissing   = "master_key_missing"
+	errCodeGitSourceMissing   = "git_source_missing"
+	errCodeRegistryCredGone   = "registry_credential_not_found" //nolint:gosec // error code name, not a credential
+	errCodeBackupNotFound     = "backup_not_found"
+	errCodePortInvalid        = "port_invalid"
+	errCodeQuotaExceeded      = "quota_exceeded"
+	errCodeTelemetryNotConfig = "telemetry_not_configured"
+
 	envLeftoverVolumeTimeout = "APP_LEFTOVER_VOLUME_CHECK_TIMEOUT"
 	defaultLeftoverTimeout   = 5 * time.Second
 
-	dockerUnavailableMessage = "Docker is not responding on this server. Databases cannot be created until it is back."
+	dockerUnavailableMessage = "Docker is not responding on this server. Actions that need the engine are paused until it is back."
 )
 
 type errorFix struct {
@@ -90,6 +104,14 @@ type typedError struct {
 // classifyError maps a wrapped cause to a typed response, or nil when the
 // cause is unknown and should stay a generic 500.
 func classifyError(err error) *typedError {
+	t := classifyCause(err)
+	if t != nil && t.Fix == nil {
+		t.Fix = fixForCode(t.Code)
+	}
+	return t
+}
+
+func classifyCause(err error) *typedError {
 	if err == nil {
 		return nil
 	}
@@ -104,8 +126,11 @@ func classifyError(err error) *typedError {
 			"The server is out of disk space. Free some space and try again.",
 			&errorFix{ID: "disk.reclaim", Label: "Free up disk space"})
 	case errors.Is(err, docker.ErrDaemonUnresponsive) || dockerclient.IsErrConnectionFailed(err) ||
-		strings.Contains(text, "docker-guard.sock") || strings.Contains(text, "cannot connect to the docker daemon"):
-		return mk(http.StatusServiceUnavailable, errCodeDockerUnavailable, dockerUnavailableMessage, nil)
+		strings.Contains(text, "docker-guard.sock") || strings.Contains(text, "cannot connect to the docker daemon") ||
+		isDockerSocketDialError(text):
+		msg := dockerUnavailableMessage + " Fix: start Docker and check the socket path (" + dockerSocketHint() + ")."
+		return mk(http.StatusServiceUnavailable, errCodeDockerUnavailable, msg,
+			&errorFix{ID: "docker.recheck", Label: "Start Docker, then re-check"})
 	case errors.As(err, new(*store.ErrWildcardNeedsRoot)):
 		return mk(http.StatusForbidden, wildcardNeedsRoot, "only a root user can add a wildcard domain", nil)
 	case errors.As(err, new(*store.ErrDomainTaken)):
@@ -159,4 +184,19 @@ func (rt *Router) rejectIfDockerDegraded(w http.ResponseWriter) bool {
 	t.RequestID = w.Header().Get(requestIDHeader)
 	writeJSON(w, t.status, t)
 	return true
+}
+
+// isDockerSocketDialError catches raw dial failures on a unix socket that the
+// Docker client did not wrap as a connection error.
+func isDockerSocketDialError(text string) bool {
+	return strings.Contains(text, "dial unix") &&
+		(strings.Contains(text, "no such file") || strings.Contains(text, "connection refused") || strings.Contains(text, "permission denied"))
+}
+
+// dockerSocketHint names the configured engine endpoint for the fix line.
+func dockerSocketHint() string {
+	if h := os.Getenv("DOCKER_HOST"); h != "" {
+		return h
+	}
+	return dockerclient.DefaultDockerHost
 }

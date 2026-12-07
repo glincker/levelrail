@@ -104,6 +104,9 @@ type postureInput struct {
 	InsecureDomains   []string
 	RealCert          bool
 	HSTS              bool
+	TLSMinVersion     string
+	TokenMaxTTL       time.Duration
+	TLSCompatible     bool
 	ShieldKnown       bool
 	UnshieldedDomains []string
 	OutdatedAgents    []string
@@ -230,6 +233,9 @@ func evaluatePosture(in postureInput) []postureItem {
 		staleSecretsRule(in),
 		tlsRule(in),
 		hstsRule(in),
+		tlsMinVersionRule(in),
+		tokenMaxTTLRule(in),
+		tlsCompatibleRule(in),
 		shieldRule(in),
 		samlDomainsRule(in),
 		microsoftTenantRule(in),
@@ -383,6 +389,38 @@ func tlsRule(in postureInput) postureItem {
 		return pass(id, postureHigh)
 	}
 	return failing(id, postureHigh, slices.Clone(in.InsecureDomains), linkFix("/domains"))
+}
+
+// tlsMinVersionRule flags a floor below 1.2 that an imported or legacy value could carry; empty means not read and passes.
+func tlsMinVersionRule(in postureInput) postureItem {
+	const id = "tls_min_version_low"
+	if in.TLSMinVersion == "" || in.TLSMinVersion == "1.2" || in.TLSMinVersion == "1.3" {
+		return pass(id, postureHigh)
+	}
+	return failing(id, postureHigh, nil, &postureFix{Kind: postureFixLink, Link: "/domains", CLI: "settings runtime set ingress.tls_min_version 1.2"})
+}
+
+// maxPostureTokenTTL is the longest token ttl cap that still counts as short lived.
+const maxPostureTokenTTL = 30 * 24 * time.Hour
+
+// tokenMaxTTLRule warns when the short-lived token cap is unset or above 30 days.
+func tokenMaxTTLRule(in postureInput) postureItem {
+	const id = "token_max_ttl_high"
+	if in.TokenMaxTTL > 0 && in.TokenMaxTTL <= maxPostureTokenTTL {
+		return pass(id, postureLow)
+	}
+	return failing(id, postureLow, nil, &postureFix{Kind: postureFixLink, Link: "/settings/security", CLI: "settings runtime set tokens.max_ttl 24h"})
+}
+
+// tlsCompatibleRule is informational: the wider cipher list is a choice, so it never lowers the score.
+func tlsCompatibleRule(in postureInput) postureItem {
+	const id = "tls_cipher_compatible"
+	if !in.TLSCompatible {
+		return pass(id, postureLow)
+	}
+	it := failing(id, postureLow, nil, &postureFix{Kind: postureFixLink, Link: "/domains", CLI: "settings runtime set ingress.tls_cipher_profile modern"})
+	it.Recommended = true
+	return it
 }
 
 func hstsRule(in postureInput) postureItem {

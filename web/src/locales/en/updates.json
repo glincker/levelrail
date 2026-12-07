@@ -20,6 +20,10 @@
     "unavailable": "Preflight checks are unavailable right now.",
     "checksLabel": "Upgrade preflight checks",
     "blocked": "Upgrade blocked: fix the failing checks first.",
+    "blockersLabel": "Blockers, in the order to clear them",
+    "verdictGo": "Go: ready to upgrade.",
+    "verdictNoGo_one": "No go: {{count}} blocker to clear first.",
+    "verdictNoGo_other": "No go: {{count}} blockers to clear first.",
     "upgradeCommand": "Run this on the server (never runs automatically)",
     "rollbackCommand": "To roll back the database after a bad upgrade",
     "status": {

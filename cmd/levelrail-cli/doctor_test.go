@@ -252,3 +252,30 @@ func TestPrintSystemDoctorHuman_WarningsNotAllPassed(t *testing.T) {
 		t.Errorf("out = %q", out)
 	}
 }
+
+func TestRun_Doctor_FailOnAndOnly(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(systemDoctorResource{OK: true, Checks: []doctorCheckResource{
+			{Code: "docker", Name: "Docker daemon", Status: "ok", Message: "reachable"},
+			{Code: "ram", Name: "Memory", Status: "warn", Message: "low"},
+		}})
+	}))
+	defer srv.Close()
+
+	run1 := func(args ...string) (int, string) {
+		var stdout, stderr bytes.Buffer
+		code := run("levelrail-cli-test", append([]string{"doctor", "--api-url", srv.URL, "--json"}, args...), &stdout, &stderr, envMap())
+		return code, stdout.String()
+	}
+	if code, _ := run1(); code != exitOK {
+		t.Errorf("default exit = %d, want 0", code)
+	}
+	code, out := run1("--fail-on", "warn")
+	if code != exitUsage || !strings.Contains(out, `"warn": 1`) {
+		t.Errorf("fail-on warn: exit=%d out=%s", code, out)
+	}
+	if code, _ := run1("--fail-on", "warn", "--only", "docker"); code != exitOK {
+		t.Errorf("only docker exit = %d, want 0", code)
+	}
+}

@@ -5,11 +5,13 @@ import {
   ActivityGlassIcon,
   CircleCheckGlassIcon,
   CircleXGlassIcon,
+  DownloadGlassIcon,
   InfoGlassIcon,
   RefreshCwGlassIcon,
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { toast } from '@/components/ui/toast'
 import { HelpLink } from '@/components/HelpLink'
 import { PageHeader } from '@/components/shell/PageHeader'
 import { DoctorFixAll } from '@/components/doctor/DoctorFixAll'
@@ -23,6 +25,7 @@ import {
 } from '../../lib/doctorDiagnostics'
 import { DiskResilienceCard } from '../../components/DiskResilienceCard'
 import { ResilienceReportCard } from '../../components/ResilienceReportCard'
+import { useDiagnosticsBundle } from '../../queries/diagnosticsBundle'
 import { useDoctorStream } from '../../hooks/useDoctorStream'
 import { allChecks, countSeverity, groupChecks } from '../../lib/doctorModel'
 
@@ -68,6 +71,23 @@ function SummaryBanner({
 function DoctorPage() {
   const { t } = useTranslation('settings')
   const { state, rerun, recheck } = useDoctorStream()
+  const bundle = useDiagnosticsBundle()
+  const download = () =>
+    bundle.mutate(undefined, {
+      onSuccess: ({ blob, filename }) => {
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = filename
+        a.click()
+        URL.revokeObjectURL(url)
+      },
+      onError: (e) =>
+        toast.add({
+          title: t('doctorPage.downloadFailed', { error: e.message }),
+          type: 'error',
+        }),
+    })
   const checks = allChecks(state)
   const counts = countSeverity(checks)
   const [filter, setFilter] = useState<DoctorFilter>('all')
@@ -93,22 +113,33 @@ function DoctorPage() {
             helpPath="/doctor"
             helpLabel={t('doctorPage.guide')}
             actions={
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={rerun}
-                disabled={state.running}
-              >
-                <RefreshCwGlassIcon
-                  size="1.4em"
-                  className={
-                    state.running
-                      ? 'animate-spin motion-reduce:animate-none'
-                      : ''
-                  }
-                />
-                {t('doctorPage.rerun')}
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={download}
+                  disabled={bundle.isPending}
+                >
+                  <DownloadGlassIcon size="1.4em" aria-hidden="true" />
+                  {t('doctorPage.download')}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={rerun}
+                  disabled={state.running}
+                >
+                  <RefreshCwGlassIcon
+                    size="1.4em"
+                    className={
+                      state.running
+                        ? 'animate-spin motion-reduce:animate-none'
+                        : ''
+                    }
+                  />
+                  {t('doctorPage.rerun')}
+                </Button>
+              </div>
             }
           />
         </div>

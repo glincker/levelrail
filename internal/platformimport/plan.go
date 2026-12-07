@@ -53,6 +53,8 @@ type PlanOptions struct {
 	// databases whose source reports no version.
 	DBVersions       map[string]string
 	LatestDBVersions map[string]string
+	// IngressAddress is this install's public address, the new DNS target.
+	IngressAddress string
 }
 
 // HealthPlan is an HTTP readiness probe, or an exec probe when Exec is set.
@@ -137,6 +139,36 @@ type Item struct {
 	Status     string   `json:"status"`
 	Reasons    []string `json:"reasons,omitempty"`
 	Manual     []string `json:"manual,omitempty"`
+	// Cutover is the switch cost of an app, additive in the JSON.
+	Cutover *Cutover `json:"cutover,omitempty"`
+}
+
+// Downtime classes of a cutover.
+const (
+	DowntimeNone     = "none"
+	DowntimeSeconds  = "seconds"
+	DowntimeDataCopy = "data-copy"
+)
+
+// DNSStep is one record to change at cutover.
+type DNSStep struct {
+	Domain  string `json:"domain"`
+	Current string `json:"current,omitempty"`
+	New     string `json:"new,omitempty"`
+}
+
+// DataCopyStep is a volume whose data moves before the switch.
+type DataCopyStep struct {
+	Name      string `json:"name"`
+	SizeBytes int64  `json:"size_bytes,omitempty"`
+}
+
+// Cutover is what switching one app to this install costs.
+type Cutover struct {
+	Downtime   string         `json:"downtime"`
+	SideBySide bool           `json:"side_by_side"`
+	DNS        []DNSStep      `json:"dns,omitempty"`
+	DataToCopy []DataCopyStep `json:"data_to_copy,omitempty"`
 }
 
 // Report is the per-item outcome of a discover, plan or apply.
@@ -153,6 +185,7 @@ type Plan struct {
 	Apps         []AppPlan
 	Databases    []DatabasePlan
 	Report       Report
+	serverAddr   map[string]string
 }
 
 // DataNote is added to every report that contains databases.
@@ -208,7 +241,10 @@ func uniqueName(base string, taken map[string]bool) string {
 
 // BuildPlan maps a Discovery onto create requests and a Report.
 func BuildPlan(d *Discovery, o PlanOptions) *Plan {
-	p := &Plan{Report: Report{Platform: d.Platform, Counts: map[string]int{}}}
+	p := &Plan{Report: Report{Platform: d.Platform, Counts: map[string]int{}}, serverAddr: map[string]string{}}
+	for _, sv := range d.Servers {
+		p.serverAddr[sv.Name] = sv.Address
+	}
 	taken := map[string]bool{}
 	for n := range o.TakenApps {
 		taken[n] = true
@@ -349,6 +385,7 @@ func (p *Plan) planApp(platform Platform, a App, o PlanOptions, taken map[string
 	if item.Status == "" {
 		item.Status = StatusMapped
 	}
+	item.Cutover = p.cutoverFor(a, plan, o.IngressAddress)
 	p.Apps = append(p.Apps, plan)
 	p.add(item)
 }
@@ -466,4 +503,33 @@ func (p *Plan) planCompose(c ComposeApp) {
 		item.Reasons = append(item.Reasons, n.Reason)
 	}
 	p.add(item)
+}
+
+// cutoverFor classes the switch cost: a DNS flip is seconds, moving volumes
+// is a data copy, and an app with neither can run beside the old one.
+func (p *Plan) cutoverFor(a App, plan AppPlan, ingress string) *Cutover {
+	c := &Cutover{Downtime: DowntimeNone, SideBySide: true}
+	current := p.serverAddr[a.Server]
+	for _, d := range plan.Domains {
+		c.DNS = append(c.DNS, DNSStep{Domain: d, Current: current, New: ingress})
+	}
+	if len(c.DNS) > 0 {
+		c.Downtime = DowntimeSeconds
+	}
+	sizes := map[string]int64{}
+	for _, v := range a.Volumes {
+		sizes[SanitizeName(v.Name)] = v.SizeBytes
+	}
+	for _, v := range plan.Volumes {
+		name := v.Name
+		if name == "" {
+			name = v.HostPath
+			c.SideBySide = false
+		}
+		c.DataToCopy = append(c.DataToCopy, DataCopyStep{Name: name, SizeBytes: sizes[v.Name]})
+	}
+	if len(c.DataToCopy) > 0 {
+		c.Downtime = DowntimeDataCopy
+	}
+	return c
 }

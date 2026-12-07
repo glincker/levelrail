@@ -106,7 +106,12 @@
     "save": "Salvar política",
     "saved": "Política de backup salva",
     "failed": "Não foi possível salvar a política de backup",
-    "loadFailed": "Não foi possível carregar a política de backup: {{error}}"
+    "loadFailed": "Não foi possível carregar a política de backup: {{error}}",
+    "preview": {
+      "summary": "{{count}} backups would be deleted, {{size}} freed",
+      "delete": "would be deleted",
+      "keep": "kept: {{why}}"
+    }
   },
   "drills": {
     "title": "Testes de restauração",
