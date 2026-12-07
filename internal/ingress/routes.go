@@ -107,6 +107,9 @@ type ProxyRoute struct {
 	Maintenance *MaintenanceGate
 	// NextSkew routes old Next.js asset requests to held previous releases, one entry per release.
 	NextSkew []NextSkewRoute
+	// Stable names the app whose live backend this route dials per request;
+	// it pairs with the app's wake route in one switch route (stable_route.go).
+	Stable string
 }
 
 // ErrorPage is one status-code-to-body mapping for a domain
@@ -564,6 +567,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		})
 		allHosts = append(allHosts, r.Hosts...)
 	}
+	var stable stableRoutes
 	for i, r := range opts.Routes {
 		if len(r.Hosts) == 0 {
 			return nil, fmt.Errorf("ingress: build routes config: route %d has no hosts", i)
@@ -574,113 +578,26 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			slog.Warn("ingress: skipping route with no valid host", slog.Int("route", i))
 			continue
 		}
-		if r.BackendDial == "" && (r.LB == nil || len(r.LB.Upstreams) == 0) {
-			return nil, fmt.Errorf("ingress: build routes config: route %d has no backend dial address", i)
+		handle, err := proxyHandle(&opts, i, r)
+		if err != nil {
+			return nil, err
 		}
-		handle := []any{NewReverseProxyHandler(r.BackendDial)}
-		if r.LB != nil && len(r.LB.Upstreams) > 0 {
-			handle = []any{NewLBReverseProxyHandler(r.LB)}
-			if r.LB.RateLimitRPS > 0 {
-				handle = append([]any{NewRateLimitHandler("lb-"+strings.Join(r.Hosts, "+"), r.LB.RateLimitRPS, r.LB.RateLimitBurst)}, handle...)
+		if r.Stable != "" {
+			if len(r.NextSkew) > 0 || r.LB != nil {
+				return nil, fmt.Errorf("ingress: build routes config: stable route %d cannot carry a load balancer or skew routes", i)
 			}
-		}
-		if opts.Hardening != nil {
-			if rp, ok := handle[len(handle)-1].(ReverseProxyHandler); ok {
-				opts.Hardening.applyProxy(&rp)
-				handle[len(handle)-1] = rp
+			chain := []Route{{Handle: handle}}
+			if r.Hidden {
+				chain = append([]Route{{Match: []Matcher{{Path: []string{"/robots.txt"}}}, Handle: []any{NewHiddenRobotsResponse()}}}, chain...)
 			}
-		}
-		if len(r.RequestHeaders) > 0 {
-			if rp, ok := handle[len(handle)-1].(ReverseProxyHandler); ok {
-				rp.setRequestHeaders(r.RequestHeaders)
-				handle[len(handle)-1] = rp
-			}
-		}
-		if limit := opts.Hardening.bodyLimitFor(r.MaxBodyBytes); limit != nil {
-			handle = append([]any{limit}, handle...)
-			// Only a per-domain or per-app cap gets the early check; the instance cap keeps the stream limit alone.
-			if r.MaxBodyBytes > 0 {
-				handle = append([]any{BodyGuardHandler{Handler: "levelrail_body_guard", MaxSize: r.MaxBodyBytes}}, handle...)
-			}
-		}
-		if g := opts.Hardening.connGuard(); g != nil {
-			handle = append([]any{g}, handle...)
-		}
-		// Traffic controls, backend side: cache and path forwarders sit
-		// right before the reverse proxy, behind auth and WAF.
-		streamDelay := opts.Hardening.streamCloseDelay()
-		if r.Tuning != nil && r.Tuning.StreamCloseDelay > 0 {
-			streamDelay = r.Tuning.StreamCloseDelay
-		}
-		handle = r.Policy.wrapBackend(r.Hosts[0], handle, streamDelay)
-		if r.Upstream != nil && (r.LB == nil || len(r.LB.Upstreams) == 0) {
-			// After forwarders so their path rules match the original path.
-			handle = r.Upstream.apply(handle)
-		}
-		handle = applyUpstreamTimeouts(handle, r.ReadTimeout, r.WriteTimeout)
-		handle = applyDomainTuning(handle, r.Tuning)
-		if r.AuthGate != nil {
-			// After WAF, rate limit and basic auth, before cache and the proxy.
-			gate, err := r.AuthGate.handlers()
-			if err != nil {
-				return nil, fmt.Errorf("ingress: build routes config: route %d auth gate: %w", i, err)
-			}
-			handle = append(gate, handle...)
-		}
-		if r.BasicAuth != nil {
-			// Prepended, not appended: Caddy runs a route's handlers in
-			// order, so authentication must short-circuit with 401 before
-			// reverse_proxy ever dials the backend.
-			handle = append([]any{NewBasicAuthHandler(r.BasicAuth.Username, r.BasicAuth.Password)}, handle...)
-		}
-		if r.WAF != nil {
-			// Prepended ahead of BasicAuth too: a malicious or excessive
-			// request should be rejected or throttled before this route
-			// spends any effort authenticating it. Rate limit runs first
-			// among the two so a client already being throttled never
-			// reaches the (more expensive) WAF rule evaluation either.
-			zonePrefix := strings.Join(r.Hosts, "+")
-			var wafHandle []any
-			if r.WAF.RateLimitRPS > 0 {
-				wafHandle = append(wafHandle, NewRateLimitHandler(zonePrefix, r.WAF.RateLimitRPS, r.WAF.RateLimitBurst))
-			}
-			if r.WAF.Enabled {
-				wafHandle = append(wafHandle, NewCorazaWAFHandler(r.WAF.Blocking))
-			}
-			handle = append(wafHandle, handle...)
+			stable.addProxy(r.Stable, r.Hosts, chain)
+			continue
 		}
 		if r.Hidden {
-			handle = append([]any{NewNoIndexHeadersHandler()}, handle...)
 			routes = append(routes, Route{
 				Match:  []Matcher{{Host: r.Hosts, Path: []string{"/robots.txt"}}},
 				Handle: []any{NewHiddenRobotsResponse()},
 			})
-		}
-		if len(r.ErrorPages) > 0 {
-			// The reverse_proxy handler is always handle's last element
-			// (BasicAuth/WAF are only ever prepended ahead of it above),
-			// so it's addressed directly here to attach HandleResponse.
-			if rp, ok := handle[len(handle)-1].(ReverseProxyHandler); ok {
-				rp.HandleResponse = errorPageResponseHandlers(r.ErrorPages)
-				handle[len(handle)-1] = rp
-			}
-			handle = []any{SubrouteHandler{
-				Handler: "subroute",
-				Routes:  []Route{{Handle: handle}},
-				Errors:  &ErrorsConfig{Routes: errorPageErrorRoutes(r.ErrorPages)},
-			}}
-		}
-		// Traffic controls, front side: redirects, geo and headers run first.
-		handle = r.Policy.wrapFront(r.Hosts[0], handle)
-		handle = r.Abuse.wrap(handle)
-		if DefaultSplits().Active(r.Hosts) {
-			handle = append([]any{NewSplitTestingHandler()}, handle...)
-		}
-		if r.Maintenance != nil {
-			handle = r.Maintenance.wrap(handle)
-		}
-		if opts.RequestStats {
-			handle = append([]any{NewRequestStatsHandler(r.Hosts[0])}, handle...)
 		}
 		// Before the host route (Caddy takes the first match), but carrying the
 		// host's whole chain so old-build requests are authenticated and filtered too.
@@ -771,9 +688,16 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		if err != nil {
 			return nil, fmt.Errorf("ingress: build routes config: wake route %d: %w", i, err)
 		}
+		if r.Stable {
+			stable.addWake(r.App, r.Hosts, []Route{{Handle: handle}})
+			continue
+		}
 		routes = append(routes, Route{Match: []Matcher{{Host: r.Hosts}}, Handle: handle})
 		allHosts = append(allHosts, r.Hosts...)
 	}
+	stableRouted, stableHosts := stable.routes()
+	routes = append(routes, stableRouted...)
+	allHosts = append(allHosts, stableHosts...)
 
 	routes = exactHostsFirst(routes)
 	if opts.Firewall {
@@ -944,4 +868,117 @@ func hostMatcherSafe(h string) bool {
 	return h != "" && !strings.ContainsFunc(h, func(r rune) bool {
 		return unicode.IsSpace(r) || unicode.IsControl(r) || strings.ContainsRune("{}/\\", r)
 	})
+}
+
+// proxyHandle builds a proxy route's handler chain, from the front policy
+// down to the reverse proxy; the caller adds the route's own matchers.
+func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
+	if r.Stable == "" && r.BackendDial == "" && (r.LB == nil || len(r.LB.Upstreams) == 0) {
+		return nil, fmt.Errorf("ingress: build routes config: route %d has no backend dial address", i)
+	}
+	handle := []any{NewReverseProxyHandler(r.BackendDial)}
+	if r.Stable != "" {
+		handle = []any{newStableProxyHandler(r.Stable)}
+	}
+	if r.LB != nil && len(r.LB.Upstreams) > 0 {
+		handle = []any{NewLBReverseProxyHandler(r.LB)}
+		if r.LB.RateLimitRPS > 0 {
+			handle = append([]any{NewRateLimitHandler("lb-"+strings.Join(r.Hosts, "+"), r.LB.RateLimitRPS, r.LB.RateLimitBurst)}, handle...)
+		}
+	}
+	if opts.Hardening != nil {
+		if rp, ok := handle[len(handle)-1].(ReverseProxyHandler); ok {
+			opts.Hardening.applyProxy(&rp)
+			handle[len(handle)-1] = rp
+		}
+	}
+	if len(r.RequestHeaders) > 0 {
+		if rp, ok := handle[len(handle)-1].(ReverseProxyHandler); ok {
+			rp.setRequestHeaders(r.RequestHeaders)
+			handle[len(handle)-1] = rp
+		}
+	}
+	if limit := opts.Hardening.bodyLimitFor(r.MaxBodyBytes); limit != nil {
+		handle = append([]any{limit}, handle...)
+		// Only a per-domain or per-app cap gets the early check; the instance cap keeps the stream limit alone.
+		if r.MaxBodyBytes > 0 {
+			handle = append([]any{BodyGuardHandler{Handler: "levelrail_body_guard", MaxSize: r.MaxBodyBytes}}, handle...)
+		}
+	}
+	if g := opts.Hardening.connGuard(); g != nil {
+		handle = append([]any{g}, handle...)
+	}
+	// Traffic controls, backend side: cache and path forwarders sit
+	// right before the reverse proxy, behind auth and WAF.
+	streamDelay := opts.Hardening.streamCloseDelay()
+	if r.Tuning != nil && r.Tuning.StreamCloseDelay > 0 {
+		streamDelay = r.Tuning.StreamCloseDelay
+	}
+	handle = r.Policy.wrapBackend(r.Hosts[0], handle, streamDelay)
+	if r.Upstream != nil && (r.LB == nil || len(r.LB.Upstreams) == 0) {
+		// After forwarders so their path rules match the original path.
+		handle = r.Upstream.apply(handle)
+	}
+	handle = applyUpstreamTimeouts(handle, r.ReadTimeout, r.WriteTimeout)
+	handle = applyDomainTuning(handle, r.Tuning)
+	if r.AuthGate != nil {
+		// After WAF, rate limit and basic auth, before cache and the proxy.
+		gate, err := r.AuthGate.handlers()
+		if err != nil {
+			return nil, fmt.Errorf("ingress: build routes config: route %d auth gate: %w", i, err)
+		}
+		handle = append(gate, handle...)
+	}
+	if r.BasicAuth != nil {
+		// Prepended, not appended: Caddy runs a route's handlers in
+		// order, so authentication must short-circuit with 401 before
+		// reverse_proxy ever dials the backend.
+		handle = append([]any{NewBasicAuthHandler(r.BasicAuth.Username, r.BasicAuth.Password)}, handle...)
+	}
+	if r.WAF != nil {
+		// Prepended ahead of BasicAuth too: a malicious or excessive
+		// request should be rejected or throttled before this route
+		// spends any effort authenticating it. Rate limit runs first
+		// among the two so a client already being throttled never
+		// reaches the (more expensive) WAF rule evaluation either.
+		zonePrefix := strings.Join(r.Hosts, "+")
+		var wafHandle []any
+		if r.WAF.RateLimitRPS > 0 {
+			wafHandle = append(wafHandle, NewRateLimitHandler(zonePrefix, r.WAF.RateLimitRPS, r.WAF.RateLimitBurst))
+		}
+		if r.WAF.Enabled {
+			wafHandle = append(wafHandle, NewCorazaWAFHandler(r.WAF.Blocking))
+		}
+		handle = append(wafHandle, handle...)
+	}
+	if r.Hidden {
+		handle = append([]any{NewNoIndexHeadersHandler()}, handle...)
+	}
+	if len(r.ErrorPages) > 0 {
+		// The reverse_proxy handler is always handle's last element
+		// (BasicAuth/WAF are only ever prepended ahead of it above),
+		// so it's addressed directly here to attach HandleResponse.
+		if rp, ok := handle[len(handle)-1].(ReverseProxyHandler); ok {
+			rp.HandleResponse = errorPageResponseHandlers(r.ErrorPages)
+			handle[len(handle)-1] = rp
+		}
+		handle = []any{SubrouteHandler{
+			Handler: "subroute",
+			Routes:  []Route{{Handle: handle}},
+			Errors:  &ErrorsConfig{Routes: errorPageErrorRoutes(r.ErrorPages)},
+		}}
+	}
+	// Traffic controls, front side: redirects, geo and headers run first.
+	handle = r.Policy.wrapFront(r.Hosts[0], handle)
+	handle = r.Abuse.wrap(handle)
+	if DefaultSplits().Active(r.Hosts) {
+		handle = append([]any{NewSplitTestingHandler()}, handle...)
+	}
+	if r.Maintenance != nil {
+		handle = r.Maintenance.wrap(handle)
+	}
+	if opts.RequestStats {
+		handle = append([]any{NewRequestStatsHandler(r.Hosts[0])}, handle...)
+	}
+	return handle, nil
 }

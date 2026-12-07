@@ -191,6 +191,8 @@ type ExpressionMatcher struct {
 type ReverseProxyHandler struct {
 	Handler   string     `json:"handler"`
 	Upstreams []Upstream `json:"upstreams"`
+	// DynamicUpstreams, when set, picks the backend per request instead of Upstreams.
+	DynamicUpstreams *AppUpstreams `json:"dynamic_upstreams,omitempty"`
 	// HandleResponse mirrors reverse_proxy's own handle_response field:
 	// routes evaluated against the backend's actual response, ahead of
 	// it being written to the client. Used by error-page routes to

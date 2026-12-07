@@ -313,6 +313,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_INGRESS_MAX_BODY_BYTES` | [`ingress.max_body_bytes`](/runtime-settings#networking) | `1073741824` |
 | `APP_INGRESS_MAX_REQUESTS_PER_IP` | [`ingress.max_requests_per_ip`](/runtime-settings#networking) | `256` |
 | `APP_PROXY_CERT_WAIT` | [`ingress.proxy_cert_wait`](/runtime-settings#networking) | `5m0s` |
+| `APP_INGRESS_STABLE_SLEEP_ROUTES` | [`ingress.stable_sleep_routes`](/runtime-settings#networking) | `false` |
 | `APP_INGRESS_TLS_CIPHER_PROFILE` | [`ingress.tls_cipher_profile`](/runtime-settings#networking) | `modern` |
 | `APP_INGRESS_TLS_MIN_VERSION` | [`ingress.tls_min_version`](/runtime-settings#networking) | `1.2` |
 | `APP_INGRESS_TRUSTED_PROXY_PRESET` | [`ingress.trusted_proxy_preset`](/runtime-settings#networking) | `none` |

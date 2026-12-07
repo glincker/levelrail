@@ -313,6 +313,8 @@ type Controller struct {
 	dnsTokens CloudflareDNSTokenResolver
 	// dns01AllHosts is read every pass so the stored setting applies without a restart; nil means off.
 	dns01AllHosts func(context.Context) bool
+	// stableSleepRoutes is read every pass; nil means off.
+	stableSleepRoutes func(context.Context) bool
 	// previewWildcard is read every pass so previews.domain changes apply without a restart; nil means off.
 	previewWildcard func(context.Context) PreviewWildcardState
 	// fallbackCerts returns the ingress.fallback_certs mode; nil means eager.
@@ -620,6 +622,11 @@ func WithDNS01AllHosts(fn func(context.Context) bool) Option {
 	return func(c *Controller) { c.dns01AllHosts = fn }
 }
 
+// WithStableSleepRoutes supplies the live switch that keeps a sleeping app's routes in the config.
+func WithStableSleepRoutes(fn func(context.Context) bool) Option {
+	return func(c *Controller) { c.stableSleepRoutes = fn }
+}
+
 // PreviewWildcardState is the live preview domain and whether its wildcard DNS record is confirmed.
 type PreviewWildcardState struct {
 	Domain    string
@@ -894,6 +901,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	var wakeRoutes []ingress.WakeRoute
 	woken := map[string]uint64{}
 	sleepRows := c.sleepingApps(ctx, now, services)
+	stableOn := c.stableSleepRoutes != nil && c.stableSleepRoutes(ctx)
+	stableStates := map[string]ingress.StableState{}
 	sleeping := sleepRows.asleep
 	showHoldReason := c.holdReasonGate != nil && c.holdReasonGate(ctx)
 	claimedHosts := make(map[string]string, len(services)+len(staticSites)) // host -> owning service/static site, this pass only
@@ -1013,11 +1022,34 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			continue
 		}
 
+		_, balancedApp := lbConfigs[svc.Name]
+		stable := stableOn && sleepRows.enabled[svc.Name] && !balancedApp && len(gatedMaintenance) == 0 && len(activeHosts) > 0 &&
+			(canaries[svc.Name].release.ServiceName == "" || canaries[svc.Name].release.Weight <= 0)
+		// A stable app keeps both chains in its config, so sleep and wake only change the live map.
+		stableBoth := func(dial string, asleep bool) {
+			stableStates[svc.Name] = ingress.StableState{Asleep: asleep, Dial: dial}
+			svcRoutes := c.routesForService(ctx, activeHosts, dial, authByDomain, wafByDomain, errorPagesByDomain, hiddenByDomain)
+			for i := range svcRoutes {
+				svcRoutes[i].Stable = svc.Name
+				svcRoutes[i].MaxBodyBytes = bodyLimits[svc.Name]
+			}
+			routes = append(routes, svcRoutes...)
+			wr := c.guardedWakeRoutes(ctx, svc.Name, activeHosts, authByDomain, wafByDomain, hiddenByDomain)
+			for i := range wr {
+				wr[i].Stable = true
+			}
+			wakeRoutes = append(wakeRoutes, wr...)
+		}
+
 		if (sleeping[svc.Name] || sleepRows.stacked[svc.Name]) && (svc.Suspended || falling[svc.Name]) {
 			maintenanceRoutes = append(maintenanceRoutes, maintenancePages(gatedMaintenance, maintenanceSettings)...)
 			if len(activeHosts) > 0 {
 				for _, host := range activeHosts {
 					claimedHosts[host] = svc.Name
+				}
+				if stable {
+					stableBoth("", true)
+					continue
 				}
 				wakeRoutes = append(wakeRoutes, c.guardedWakeRoutes(ctx, svc.Name, activeHosts, authByDomain, wafByDomain, hiddenByDomain)...)
 			}
@@ -1051,6 +1083,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 				c.lastDial.Delete(svc.Name)
 				for _, host := range activeHosts {
 					claimedHosts[host] = svc.Name
+				}
+				if stable {
+					stableBoth("", false)
+					continue
 				}
 				wakeRoutes = append(wakeRoutes, c.guardedWakeRoutes(ctx, svc.Name, activeHosts, authByDomain, wafByDomain, hiddenByDomain)...)
 				continue
@@ -1087,6 +1123,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		for _, host := range activeHosts {
 			claimedHosts[host] = svc.Name
 			c.holds.Routed(host, now)
+		}
+		if stable && lb == nil && len(c.nextSkewFor(ctx, svc, dial, now)) == 0 {
+			stableBoth(dial, false)
+			continue
 		}
 		svcRoutes := c.routesForService(ctx, activeHosts, dial, authByDomain, wafByDomain, errorPagesByDomain, hiddenByDomain)
 		gatedRoutes, fallback := c.gatedMaintenanceRoutes(ctx, svc, gatedMaintenance, dial, maintenanceSettings, domainFeatures{
@@ -1321,10 +1361,13 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	}
 
 	c.publishRequestHostOwners(claimedHosts)
+	// Merged before the apply so new switch routes find their state; exact after it.
+	ingress.MergeStableBackends(stableStates)
 	cfg, droppedTuning, err := c.applyWithTuningFallback(ctx, routesOpts, cfg)
 	if err != nil {
 		return notReady("ApplyFailed", err), fmt.Errorf("ingress: apply config: %w", err)
 	}
+	ingress.PublishStableBackends(stableStates)
 	ingress.PublishBackends(routesOpts.Routes, routesOpts.HoldRoutes, routesOpts.WakeRoutes)
 	routesLive()
 	c.wokenAfterApply(woken)
