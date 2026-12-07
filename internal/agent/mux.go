@@ -10,7 +10,9 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"os"
 	"sync"
+	"time"
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
 	"github.com/glincker/levelrail/internal/docker"
@@ -61,7 +63,8 @@ var ErrBuildWindowViolated = errors.New("agent: build peer exceeded its flow-con
 type mux struct {
 	stream sessionStream
 
-	sendMu sync.Mutex
+	// sendSem serializes sends like a mutex but lets a caller give up on its deadline.
+	sendSem chan struct{}
 
 	mu       sync.Mutex
 	pending  map[string]chan *agentpb.AgentResponse // nil once closed
@@ -138,6 +141,7 @@ type muxHandlers struct {
 func newMuxWithHandlers(stream sessionStream, h muxHandlers) *mux {
 	m := &mux{
 		stream:    stream,
+		sendSem:   make(chan struct{}, 1),
 		pending:   make(map[string]chan *agentpb.AgentResponse),
 		watchers:  make(map[string]chan *agentpb.ProxiedEvent),
 		execs:     make(map[string]*execSub),
@@ -424,12 +428,54 @@ func (m *mux) sendBuildCredit(buildID string, frames uint32) error {
 // against every other writer (a gRPC stream is not safe for concurrent
 // Send calls).
 func (m *mux) sendFrame(msg *agentpb.ControlMessage) error {
-	m.sendMu.Lock()
-	defer m.sendMu.Unlock()
-	if err := m.stream.Send(msg); err != nil {
-		return fmt.Errorf("agent: send frame: %w", err)
+	ctx, cancel := context.WithTimeout(context.Background(), sendTimeout())
+	defer cancel()
+	return m.sendFrameCtx(ctx, msg)
+}
+
+// EnvSendTimeout bounds frames sent without a caller context (cancels, credits, GoAway).
+const EnvSendTimeout = "APP_AGENT_SEND_TIMEOUT"
+
+// defaultSendTimeout only seeds the bound; the env value wins.
+const defaultSendTimeout = 10 * time.Second
+
+func sendTimeout() time.Duration {
+	if d, err := time.ParseDuration(os.Getenv(EnvSendTimeout)); err == nil && d > 0 {
+		return d
 	}
-	return nil
+	return defaultSendTimeout
+}
+
+// sendFrameCtx stops waiting at ctx's end, so a wedged node (a full socket
+// buffer) costs a caller its own deadline instead of pinning its worker.
+func (m *mux) sendFrameCtx(ctx context.Context, msg *agentpb.ControlMessage) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	select {
+	case m.sendSem <- struct{}{}:
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-m.closed:
+		return fmt.Errorf("%w: %w", ErrSessionClosed, m.err)
+	}
+	done := make(chan error, 1)
+	go func() {
+		err := m.stream.Send(msg)
+		<-m.sendSem
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err != nil {
+			return fmt.Errorf("agent: send frame: %w", err)
+		}
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-m.closed:
+		return fmt.Errorf("%w: %w", ErrSessionClosed, m.err)
+	}
 }
 
 func (m *mux) sendExecInput(in *agentpb.ExecInput) error {
@@ -529,7 +575,7 @@ func (m *mux) CallWithID(ctx context.Context, id string, req *agentpb.AgentReque
 	m.pending[id] = ch
 	m.mu.Unlock()
 
-	if sendErr := m.sendFrame(&agentpb.ControlMessage{Payload: &agentpb.ControlMessage_Request{Request: req}}); sendErr != nil {
+	if sendErr := m.sendFrameCtx(ctx, &agentpb.ControlMessage{Payload: &agentpb.ControlMessage_Request{Request: req}}); sendErr != nil {
 		m.mu.Lock()
 		delete(m.pending, id)
 		m.mu.Unlock()
