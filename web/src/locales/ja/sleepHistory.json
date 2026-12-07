@@ -86,8 +86,16 @@
   },
   "suggestion": {
     "title": "アイドル時にスリープ",
-    "detail": "{{days}} 日間リクエストがないまま {{size}} のメモリを使用しています。{{minutes}} 分間利用がないと停止し、次のリクエストで再開します。",
+    "detail": "{{period}}リクエストがないまま {{size}} のメモリを使用しています。{{minutes}} 分間利用がないと停止し、次のリクエストで再開します。",
     "turnOn": "オンにする",
-    "notNow": "今はしない"
+    "notNow": "今はしない",
+    "period": {
+      "day_one": "{{count}} 日間",
+      "day_other": "{{count}} 日間",
+      "hour_one": "{{count}} 時間",
+      "hour_other": "{{count}} 時間",
+      "minute_one": "{{count}} 分間",
+      "minute_other": "{{count}} 分間"
+    }
   }
 }

@@ -93,3 +93,5 @@ kit/upgrade 27
 registry 24
 internal/updatewindow 86
 internal/pipeline 29
+# probemark 191: stdlib-only marker for platform probes, used by ingress and every probe sender.
+internal/probemark 191

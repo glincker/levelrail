@@ -86,8 +86,16 @@
   },
   "suggestion": {
     "title": "Suspender quando ocioso",
-    "detail": "Sem requisições há {{days}} dias, ocupando {{size}} de memória. Ele pararia após {{minutes}} minutos sem uso e voltaria na próxima requisição.",
+    "detail": "Sem requisições há {{period}}, ocupando {{size}} de memória. Ele pararia após {{minutes}} minutos sem uso e voltaria na próxima requisição.",
     "turnOn": "Ativar",
-    "notNow": "Agora não"
+    "notNow": "Agora não",
+    "period": {
+      "day_one": "{{count}} dia",
+      "day_other": "{{count}} dias",
+      "hour_one": "{{count}} hora",
+      "hour_other": "{{count}} horas",
+      "minute_one": "{{count}} minuto",
+      "minute_other": "{{count}} minutos"
+    }
   }
 }

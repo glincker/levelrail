@@ -86,8 +86,22 @@
   },
   "suggestion": {
     "title": "Сон при простое",
-    "detail": "Нет запросов {{days}} дн., при этом занято {{size}} памяти. Приложение будет останавливаться после {{minutes}} мин. простоя и запускаться при следующем запросе.",
+    "detail": "Запросов не было {{period}}, при этом занято {{size}} памяти. Приложение будет останавливаться после {{minutes}} мин. простоя и запускаться при следующем запросе.",
     "turnOn": "Включить",
-    "notNow": "Не сейчас"
+    "notNow": "Не сейчас",
+    "period": {
+      "day_one": "{{count}} день",
+      "day_few": "{{count}} дня",
+      "day_many": "{{count}} дней",
+      "day_other": "{{count}} дня",
+      "hour_one": "{{count}} час",
+      "hour_few": "{{count}} часа",
+      "hour_many": "{{count}} часов",
+      "hour_other": "{{count}} часа",
+      "minute_one": "{{count}} минуту",
+      "minute_few": "{{count}} минуты",
+      "minute_many": "{{count}} минут",
+      "minute_other": "{{count}} минуты"
+    }
   }
 }

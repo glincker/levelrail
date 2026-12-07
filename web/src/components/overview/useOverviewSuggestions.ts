@@ -22,6 +22,18 @@ import {
 import type { ResourceReading } from './useResourceReading'
 import { useDismissed } from './useDismissed'
 
+/** The largest whole unit of a quiet window, never rounded up. */
+export function quietPeriod(seconds: number): {
+  unit: 'day' | 'hour' | 'minute'
+  count: number
+} {
+  if (seconds >= 86400)
+    return { unit: 'day', count: Math.floor(seconds / 86400) }
+  if (seconds >= 3600)
+    return { unit: 'hour', count: Math.floor(seconds / 3600) }
+  return { unit: 'minute', count: Math.max(1, Math.floor(seconds / 60)) }
+}
+
 export interface OverviewSuggestionData {
   attention: SuggestionDescriptor[]
   setup: SuggestionDescriptor[]
@@ -49,6 +61,8 @@ export function useOverviewSuggestions(
   const imageUpdate = useImageUpdate(app.image)
   const idle = useSleepSuggestion(app.name)
   const { t } = useTranslation('sleepHistory')
+
+  const quiet = quietPeriod(idle?.window_seconds ?? 0)
 
   const gitKnown =
     git.isSuccess ||
@@ -80,7 +94,9 @@ export function useOverviewSuggestions(
       title: t('suggestion.title'),
       detail: idle
         ? t('suggestion.detail', {
-            days: Math.max(1, Math.round(idle.window_seconds / 86400)),
+            period: t(`suggestion.period.${quiet.unit}`, {
+              count: quiet.count,
+            }),
             size: formatBytes(idle.memory_bytes),
             minutes: idle.idle_minutes,
           })

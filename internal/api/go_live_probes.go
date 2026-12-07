@@ -16,6 +16,8 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/kit/netguard"
+
+	"github.com/glincker/levelrail/internal/probemark"
 )
 
 const (
@@ -201,7 +203,7 @@ func defaultHTTPProbe(ctx context.Context, rawURL, dialAddr string) (int, error)
 		tr.DialContext = d.DialContext
 	}
 	client := &http.Client{
-		Transport:     tr,
+		Transport:     probemark.Transport(tr),
 		Timeout:       probeHTTPTimeout,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}

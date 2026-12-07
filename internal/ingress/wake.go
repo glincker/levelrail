@@ -55,7 +55,11 @@ func (r WakeRoute) handlers() ([]any, error) {
 	}, Delete: []string{"Authorization", "Cookie"}}}
 	// The hook answers the waking page (503) or the 307 replay itself, so its
 	// response passes through untouched.
-	wake := []any{RewriteHandler{Handler: "rewrite", URI: WakePath, Method: "GET"}, proxy}
+	wake := []any{NewPlatformProbeHandler()}
+	if r.BasicAuth == nil && r.AuthGate == nil {
+		wake = append(wake, asleepBotRoutes(r.Hidden))
+	}
+	wake = append(wake, RewriteHandler{Handler: "rewrite", URI: WakePath, Method: "GET"}, proxy)
 	handle := wake
 	policy := r.FrontPolicy
 	if p := r.CachePolicy; p != nil && len(r.Hosts) == 1 && p.Policy.Cache != nil && p.Policy.Cache.Enabled && len(p.Policy.Cache.Rules) > 0 {

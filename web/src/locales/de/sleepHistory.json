@@ -86,8 +86,16 @@
   },
   "suggestion": {
     "title": "Schlafen bei Inaktivität",
-    "detail": "Seit {{days}} Tagen keine Anfragen, dabei {{size}} Arbeitsspeicher belegt. Die App würde nach {{minutes}} ruhigen Minuten stoppen und bei der nächsten Anfrage wieder starten.",
+    "detail": "Seit {{period}} keine Anfragen, dabei {{size}} Arbeitsspeicher belegt. Die App würde nach {{minutes}} ruhigen Minuten stoppen und bei der nächsten Anfrage wieder starten.",
     "turnOn": "Einschalten",
-    "notNow": "Jetzt nicht"
+    "notNow": "Jetzt nicht",
+    "period": {
+      "day_one": "{{count}} Tag",
+      "day_other": "{{count}} Tagen",
+      "hour_one": "{{count}} Stunde",
+      "hour_other": "{{count}} Stunden",
+      "minute_one": "{{count}} Minute",
+      "minute_other": "{{count}} Minuten"
+    }
   }
 }

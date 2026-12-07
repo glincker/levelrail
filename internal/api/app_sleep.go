@@ -503,7 +503,7 @@ func (rt *Router) handleSleepAppNow(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := time.Now()
-	base := store.SleepEvent{At: now, Reason: store.SleepReasonManual, IdleMinutes: a.IdleMinutes, Actor: rt.eventActor(r)}
+	base := store.SleepEvent{At: now, Reason: store.SleepReasonManual, Actor: rt.eventActor(r)}
 	measure := func(ctx context.Context, m *store.DesiredService) appsleep.Usage {
 		return rt.measureSleepUsage(ctx, m.Name, m.Replicas, now)
 	}

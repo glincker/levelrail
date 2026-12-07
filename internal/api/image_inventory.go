@@ -109,6 +109,16 @@ func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife
 	if err != nil {
 		return nil, fmt.Errorf("list apps: %w", err)
 	}
+	sleeping := map[string]bool{}
+	if rt.appSleep != nil {
+		rows, err := rt.appSleep.ListAppSleep(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("list sleeping apps: %w", err)
+		}
+		for _, r := range rows {
+			sleeping[r.ServiceName] = r.Sleeping
+		}
+	}
 	out := make([]imagelife.AppState, 0, len(services))
 	for _, svc := range services {
 		if svc.NodeID != nodeID {
@@ -118,7 +128,7 @@ func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife
 		if err != nil {
 			return nil, fmt.Errorf("list deploys of %s: %w", svc.Name, err)
 		}
-		state := imagelife.AppState{Name: svc.Name, LiveImage: svc.Image, LiveImageID: svc.LocalImageID()}
+		state := imagelife.AppState{Name: svc.Name, LiveImage: svc.Image, LiveImageID: svc.LocalImageID(), Sleeping: sleeping[svc.Name]}
 		pinned := rt.pinnedDeploys(ctx, svc.Name)
 		for _, a := range attempts {
 			state.Attempts = append(state.Attempts, imagelife.Attempt{

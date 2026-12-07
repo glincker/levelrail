@@ -86,8 +86,16 @@
   },
   "suggestion": {
     "title": "Veille en cas d'inactivité",
-    "detail": "Aucune requête depuis {{days}} jours pour {{size}} de mémoire occupée. L'application s'arrêterait après {{minutes}} minutes calmes et redémarrerait à la requête suivante.",
+    "detail": "Aucune requête depuis {{period}} pour {{size}} de mémoire occupée. L'application s'arrêterait après {{minutes}} minutes calmes et redémarrerait à la requête suivante.",
     "turnOn": "Activer",
-    "notNow": "Pas maintenant"
+    "notNow": "Pas maintenant",
+    "period": {
+      "day_one": "{{count}} jour",
+      "day_other": "{{count}} jours",
+      "hour_one": "{{count}} heure",
+      "hour_other": "{{count}} heures",
+      "minute_one": "{{count}} minute",
+      "minute_other": "{{count}} minutes"
+    }
   }
 }

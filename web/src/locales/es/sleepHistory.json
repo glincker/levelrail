@@ -86,8 +86,16 @@
   },
   "suggestion": {
     "title": "Suspender sin actividad",
-    "detail": "Sin solicitudes en {{days}} días y ocupando {{size}} de memoria. Se detendría tras {{minutes}} minutos sin uso y volvería a arrancar con la siguiente solicitud.",
+    "detail": "Sin solicitudes en {{period}} y ocupando {{size}} de memoria. Se detendría tras {{minutes}} minutos sin uso y volvería a arrancar con la siguiente solicitud.",
     "turnOn": "Activar",
-    "notNow": "Ahora no"
+    "notNow": "Ahora no",
+    "period": {
+      "day_one": "{{count}} día",
+      "day_other": "{{count}} días",
+      "hour_one": "{{count}} hora",
+      "hour_other": "{{count}} horas",
+      "minute_one": "{{count}} minuto",
+      "minute_other": "{{count}} minutos"
+    }
   }
 }

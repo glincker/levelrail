@@ -86,8 +86,16 @@
   },
   "suggestion": {
     "title": "Sleep when idle",
-    "detail": "No requests for {{days}} days while holding {{size}} of memory. It would stop after {{minutes}} quiet minutes and start again on the next request.",
+    "detail": "No requests for {{period}} while holding {{size}} of memory. It would stop after {{minutes}} quiet minutes and start again on the next request.",
     "turnOn": "Turn on",
-    "notNow": "Not now"
+    "notNow": "Not now",
+    "period": {
+      "day_one": "{{count}} day",
+      "day_other": "{{count}} days",
+      "hour_one": "{{count}} hour",
+      "hour_other": "{{count}} hours",
+      "minute_one": "{{count}} minute",
+      "minute_other": "{{count}} minutes"
+    }
   }
 }

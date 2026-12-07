@@ -75,7 +75,8 @@ func sleepEventDetail(e apiclient.SleepEvent) string {
 	if e.TriggerSource != "" {
 		parts = append(parts, "from "+e.TriggerSource)
 	}
-	if e.IdleMinutes > 0 {
+	// Rows from before manual sleeps dropped the idle time still carry it.
+	if e.IdleMinutes > 0 && e.Reason != "manual" {
 		parts = append(parts, fmt.Sprintf("after %d min idle", e.IdleMinutes))
 	}
 	if e.Detail != "" {
@@ -140,8 +141,23 @@ func printSleepSuggestion(out io.Writer, app string, s *apiclient.SleepSuggestio
 	if s == nil {
 		return
 	}
-	_, _ = fmt.Fprintf(out, "suggestion: no requests for %d days while holding %d MiB; turn on with: %s apps sleep enable %s --after %dm\n",
-		s.WindowSeconds/86400, s.MemoryBytes>>20, cliProg, app, s.IdleMinutes)
+	_, _ = fmt.Fprintf(out, "suggestion: no requests for %s while holding %d MiB; turn on with: %s apps sleep enable %s --after %dm\n",
+		quietPeriod(s.WindowSeconds), s.MemoryBytes>>20, cliProg, app, s.IdleMinutes)
+}
+
+// quietPeriod names a window in its largest whole unit.
+func quietPeriod(seconds int64) string {
+	n, unit := seconds/60, "minute"
+	switch {
+	case seconds >= 86400:
+		n, unit = seconds/86400, "day"
+	case seconds >= 3600:
+		n, unit = seconds/3600, "hour"
+	}
+	if n != 1 {
+		unit += "s"
+	}
+	return fmt.Sprintf("%d %s", n, unit)
 }
 
 func humanAgo(t, now time.Time) string {

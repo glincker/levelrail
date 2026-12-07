@@ -56,6 +56,12 @@ func (rt *Router) toCloudflareTunnelResource(ctx context.Context, s store.Cloudf
 		res.HasToken = exists
 	}
 
+	// A pass already in flight can still record Ready after the switch is off.
+	if !s.Enabled {
+		res.Status = "disconnected"
+		return res
+	}
+
 	conditions, err := rt.deploys.GetConditions(ctx, cloudflaretunnel.ControllerName)
 	if err != nil {
 		rt.logger.Warn("api: get cloudflare tunnel conditions failed", slog.String("error", err.Error()))

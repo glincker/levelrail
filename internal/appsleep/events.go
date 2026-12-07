@@ -53,6 +53,9 @@ func timelineEntry(e store.SleepEvent) (kind, title string) {
 		if e.Reason == store.SleepReasonIdleTimeout {
 			return store.AppEventSlept, fmt.Sprintf("Went to sleep after %d min idle", e.IdleMinutes)
 		}
+		if e.Reason == store.SleepReasonManual {
+			return store.AppEventSlept, "Put to sleep manually"
+		}
 		return store.AppEventSlept, "Put to sleep"
 	case store.SleepEventWoke:
 		return store.AppEventWoke, "Woke up (" + e.Reason + ")"

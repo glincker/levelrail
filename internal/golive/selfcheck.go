@@ -13,6 +13,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/probemark"
 )
 
 // ScopeControlPlane labels a probe that ran on this server: it cannot prove
@@ -102,7 +104,7 @@ func SelfCheck(ctx context.Context, in SelfCheckInput) SelfCheckResult {
 		DisableKeepAlives: true,
 	}
 	defer tr.CloseIdleConnections()
-	client := &http.Client{Transport: tr, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	client := &http.Client{Transport: probemark.Transport(tr), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://"+in.Domain+path, nil)
 	if err != nil {
 		res.Error = fmt.Sprintf("build request: %v", err)

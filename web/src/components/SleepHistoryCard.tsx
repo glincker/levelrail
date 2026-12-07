@@ -221,7 +221,7 @@ export function SleepHistoryCard({
         if (e.trigger_path) parts.push(e.trigger_path)
         if (e.trigger_source)
           parts.push(t('events.fromSource', { source: e.trigger_source }))
-        if (e.idle_minutes)
+        if (e.idle_minutes && e.reason !== 'manual')
           parts.push(t('events.idleAfter', { minutes: e.idle_minutes }))
         if (e.detail) parts.push(e.detail)
         if (e.actor && e.actor !== 'system')

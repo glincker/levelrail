@@ -176,6 +176,14 @@ API. Requests are matched on the route as the metrics store keeps it (ids
 collapsed, three segments deep). If route counting is off
 (`APP_REQUEST_ROUTES=off`) probes cannot be told apart and every request counts.
 
+## Platform checks and crawlers
+
+Reachability, go-live and uptime checks run by this server are not counted as
+traffic and never wake an app; a sleeping app answers them `200 asleep`. On a
+route without basic auth or an auth gate, a sleeping app also answers
+`/robots.txt` and gives 404 for `/favicon.ico` without waking. A monitor that
+looks for a keyword fails while the app sleeps.
+
 ## Port wake
 
 An app that pins a host port (a Grafana template on `3000`, say) is reached

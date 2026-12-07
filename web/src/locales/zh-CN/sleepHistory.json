@@ -86,8 +86,16 @@
   },
   "suggestion": {
     "title": "空闲时休眠",
-    "detail": "{{days}} 天没有请求，但占用了 {{size}} 内存。开启后空闲 {{minutes}} 分钟即停止，收到下一个请求时重新启动。",
+    "detail": "{{period}}没有请求，但占用了 {{size}} 内存。开启后空闲 {{minutes}} 分钟即停止，收到下一个请求时重新启动。",
     "turnOn": "开启",
-    "notNow": "暂不"
+    "notNow": "暂不",
+    "period": {
+      "day_one": "{{count}}天",
+      "day_other": "{{count}}天",
+      "hour_one": "{{count}}小时",
+      "hour_other": "{{count}}小时",
+      "minute_one": "{{count}}分钟",
+      "minute_other": "{{count}}分钟"
+    }
   }
 }

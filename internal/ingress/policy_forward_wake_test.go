@@ -21,7 +21,7 @@ func TestForwardHandleAppStates(t *testing.T) {
 		wantWakeRW bool
 	}{
 		{"running proxies with strip", RoutePolicy{AppDials: map[string]string{"hello": "127.0.0.1:9"}}, 2, false},
-		{"asleep wakes the app", RoutePolicy{AppWake: map[string]WakeRoute{"hello": wake}}, 2, true},
+		{"asleep wakes the app", RoutePolicy{AppWake: map[string]WakeRoute{"hello": wake}}, 4, true},
 		{"running wins over a stale wake entry", RoutePolicy{AppDials: map[string]string{"hello": "127.0.0.1:9"}, AppWake: map[string]WakeRoute{"hello": wake}}, 2, false},
 	}
 	for _, tc := range tests {
@@ -30,9 +30,14 @@ func TestForwardHandleAppStates(t *testing.T) {
 			if len(got) != tc.wantLen {
 				t.Fatalf("handlers = %d, want %d", len(got), tc.wantLen)
 			}
-			_, isWake := got[0].(RewriteHandler)
+			isWake := false
+			for _, h := range got {
+				if r, ok := h.(RewriteHandler); ok && r.URI == WakePath {
+					isWake = true
+				}
+			}
 			if isWake != tc.wantWakeRW {
-				t.Fatalf("first handler %T, wake rewrite = %v, want %v", got[0], isWake, tc.wantWakeRW)
+				t.Fatalf("wake rewrite = %v, want %v in %T", isWake, tc.wantWakeRW, got)
 			}
 		})
 	}
