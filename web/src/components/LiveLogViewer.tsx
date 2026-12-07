@@ -1,3 +1,5 @@
+import { Badge } from '@/components/ui/badge'
+import { useAppAsleep } from '../queries/appSleep'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -30,6 +32,7 @@ export function LiveLogViewer({
   const { t } = useTranslation('observability')
   const { t: tRows } = useTranslation('appRows')
   const isDemo = useIsDemo()
+  const asleep = useAppAsleep(appName)
   const url = buildLiveLogStreamUrl(appName)
   const { lines, connectionState, isPaused, pause, resume, runStatus } =
     useLogStream(url)
@@ -57,11 +60,15 @@ export function LiveLogViewer({
             {t(countKey, { count: lines.length })}
           </p>
         )}
-        <LogConnectionBadge
-          state={connectionState}
-          notRunning={stopped}
-          noContainer={noContainer}
-        />
+        {asleep ? (
+          <Badge variant="muted">{tRows('status.asleep')}</Badge>
+        ) : (
+          <LogConnectionBadge
+            state={connectionState}
+            notRunning={stopped}
+            noContainer={noContainer}
+          />
+        )}
       </div>
 
       {runStatus && !runStatus.running ? (

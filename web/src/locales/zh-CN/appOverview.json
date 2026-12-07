@@ -84,15 +84,14 @@
   "summary": {
     "lastChange": "最近变更:",
     "by": "操作者:{{actor}}",
-    "unknownActor": "操作者未知",
     "fix": {
       "node": "检查服务器",
       "deployLog": "查看失败的部署",
       "health": "查看失败的检查"
     },
     "label": "应用概览",
-    "noMessage": "无提交信息",
-    "none": "尚未部署"
+    "none": "尚未部署",
+    "redeploy": "重新部署"
   },
   "state": {
     "succeeded": "成功",

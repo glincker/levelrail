@@ -83,7 +83,8 @@
     "retryNow": "Tentar agora",
     "polling": "Stream ao vivo indisponível. Atualizando a cada 3s.",
     "closed": "Deploy concluído. Stream ao vivo encerrado.",
-    "connecting": "Conectando"
+    "connecting": "Conectando",
+    "logComplete": "Log de build concluído. Aguardando o app ficar saudável."
   },
   "build": {
     "source": "Origem",

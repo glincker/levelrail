@@ -84,15 +84,14 @@
   "summary": {
     "lastChange": "Letzte Änderung:",
     "by": "von {{actor}}",
-    "unknownActor": "von unbekannt",
     "fix": {
       "node": "Server prüfen",
       "deployLog": "Fehlgeschlagenes Deployment ansehen",
       "health": "Fehlgeschlagene Prüfung ansehen"
     },
     "label": "App-Zusammenfassung",
-    "noMessage": "Keine Commit-Nachricht",
-    "none": "Noch nicht deployt"
+    "none": "Noch nicht deployt",
+    "redeploy": "Erneutes Deployment"
   },
   "state": {
     "succeeded": "Erfolgreich",

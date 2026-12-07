@@ -83,7 +83,8 @@
     "retryNow": "Retry now",
     "polling": "Live stream unavailable. Refreshing every 3s.",
     "closed": "Deploy finished. Live stream closed.",
-    "connecting": "Connecting"
+    "connecting": "Connecting",
+    "logComplete": "Build log complete. Waiting for the app to be healthy."
   },
   "build": {
     "source": "Source",

@@ -16,19 +16,25 @@ export function DeployLiveStatus({
   lastEventAt,
   retryAt,
   onRetry,
+  finished,
 }: {
   transport: LogStreamTransport
   connectionState: LogStreamConnectionState
   lastEventAt: number | null
   retryAt: number | null
   onRetry: () => void
+  finished: boolean
 }) {
   const { t } = useDeployDetailT()
   const ticking = transport !== 'closed'
   const now = useNowTick(ticking)
 
   if (transport === 'closed') {
-    return <Badge variant="muted">{t('live.closed')}</Badge>
+    return (
+      <Badge variant="muted">
+        {t(finished ? 'live.closed' : 'live.logComplete')}
+      </Badge>
+    )
   }
   if (transport === 'polling') {
     return (

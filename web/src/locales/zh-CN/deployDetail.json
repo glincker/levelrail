@@ -83,7 +83,8 @@
     "retryNow": "立即重试",
     "polling": "实时流不可用。每 3 秒刷新一次。",
     "closed": "部署已完成。实时流已关闭。",
-    "connecting": "正在连接"
+    "connecting": "正在连接",
+    "logComplete": "构建日志已完成。正在等待应用恢复正常。"
   },
   "build": {
     "source": "来源",

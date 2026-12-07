@@ -83,7 +83,8 @@
     "retryNow": "Jetzt wiederholen",
     "polling": "Live-Stream nicht verfügbar. Aktualisierung alle 3 s.",
     "closed": "Deploy abgeschlossen. Live-Stream geschlossen.",
-    "connecting": "Verbindet"
+    "connecting": "Verbindet",
+    "logComplete": "Build-Log vollständig. Warten, bis die App fehlerfrei läuft."
   },
   "build": {
     "source": "Quelle",

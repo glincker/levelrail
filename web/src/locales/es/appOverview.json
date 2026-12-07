@@ -84,15 +84,14 @@
   "summary": {
     "lastChange": "Último cambio:",
     "by": "por {{actor}}",
-    "unknownActor": "por un autor desconocido",
     "fix": {
       "node": "Revisar el servidor",
       "deployLog": "Ver despliegue fallido",
       "health": "Ver comprobación fallida"
     },
     "label": "Resumen de la app",
-    "noMessage": "Sin mensaje de commit",
-    "none": "Aún sin desplegar"
+    "none": "Aún sin desplegar",
+    "redeploy": "Nuevo despliegue"
   },
   "state": {
     "succeeded": "Correcto",

@@ -9,6 +9,8 @@ import { parseRunStatus } from '../hooks/useLogStream'
 import type { ReconcileCondition } from '../types/deploy'
 import { LiveLogViewer } from './LiveLogViewer'
 
+vi.mock('../queries/appSleep', () => ({ useAppAsleep: () => false }))
+
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
 }))

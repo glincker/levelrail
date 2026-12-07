@@ -83,7 +83,8 @@
     "retryNow": "Reintentar ahora",
     "polling": "Flujo en directo no disponible, actualizando cada 3 s",
     "closed": "El despliegue terminó, el flujo en directo se ha cerrado",
-    "connecting": "Conectando"
+    "connecting": "Conectando",
+    "logComplete": "Registro de compilación completo. Esperando a que la app esté en buen estado."
   },
   "build": {
     "source": "Origen",

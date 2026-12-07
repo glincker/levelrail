@@ -1,3 +1,4 @@
+import { absoluteUrl } from '@/lib/utils'
 import { Suspense, lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LoaderGlassIcon } from '@thesvg/ui-react'
@@ -105,7 +106,7 @@ export function GitSourceConnectedView({
       <GitSourceCopyField
         id="git-source-webhook-url-connected"
         label={t('connected.webhookUrl')}
-        value={`${window.location.origin}${source.webhook_url}`}
+        value={absoluteUrl(source.webhook_url)}
         description={t('connected.webhookNote')}
       />
 

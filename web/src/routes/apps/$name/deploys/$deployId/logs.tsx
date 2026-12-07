@@ -388,6 +388,7 @@ function DeployLogsPage() {
                 lastEventAt={lastEventAt}
                 retryAt={retryAt}
                 onRetry={retry}
+                finished={finished}
               />
             }
           />

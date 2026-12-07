@@ -15,6 +15,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { AppDetail } from '../types/appDetail'
 import { useAppNetwork } from '../queries/appNetwork'
+import { useAppAsleep } from '../queries/appSleep'
 import { DomainDnsCheck } from './DomainDnsCheck'
 import { DomainBasicAuthControl } from './DomainBasicAuthControl'
 import { DomainAuthGateControl } from './DomainAuthGateControl'
@@ -43,6 +44,8 @@ export function AppNetworkPanel({ app }: { app: AppDetail }) {
   const { data: network, isLoading } = useAppNetwork(app.name)
   const domains = app.domains ?? []
   const running = network?.running ?? false
+  const asleep = useAppAsleep(app.name)
+  const { t: tRows } = useTranslation('appRows')
   const hostPort = network?.host_port
   const fallbackURL = network?.fallback_url
   // pinnedHostPort is the configured value (PortEditor), independent of
@@ -106,8 +109,12 @@ export function AppNetworkPanel({ app }: { app: AppDetail }) {
             </FlowField>
           ) : null}
           <FlowField label="Status">
-            <Badge variant={running ? 'success' : 'muted'}>
-              {running ? 'Running' : 'Not running'}
+            <Badge variant={running && !asleep ? 'success' : 'muted'}>
+              {asleep
+                ? tRows('status.asleep')
+                : running
+                  ? 'Running'
+                  : 'Not running'}
             </Badge>
           </FlowField>
         </div>

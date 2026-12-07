@@ -83,7 +83,8 @@
     "retryNow": "Réessayer maintenant",
     "polling": "Flux en direct indisponible. Actualisation toutes les 3 s.",
     "closed": "Deploy terminé. Flux en direct fermé.",
-    "connecting": "Connexion"
+    "connecting": "Connexion",
+    "logComplete": "Journal de build terminé. En attente que l’application soit saine."
   },
   "build": {
     "source": "Source",
