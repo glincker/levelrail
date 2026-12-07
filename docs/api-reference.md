@@ -880,6 +880,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/pipeline-checks | AbilityRead | handleListPipelineRequiredChecks |
 | GET | /api/v1/apps/{name}/secret-leaks | AbilityRead | handleListSecretLeaks |
 | POST | /api/v1/apps/{name}/secret-leaks/{id}/dismiss | AbilityWriteSensitive | handleDismissSecretLeak |
+| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -2849,6 +2850,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/agents/sign-in/requests/{user_code}/deny | Session | handleDenyAgentSignIn |
 | DELETE | /api/v1/recently-deleted/{kind}/{name} | AbilityRoot | handlePurgeRecentlyDeleted |
 | POST | /mcp | Public |  |
+| GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also

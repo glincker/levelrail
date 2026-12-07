@@ -122,6 +122,9 @@ type shellSectionWriter struct {
 	header http.Header
 	body   bytes.Buffer
 	status int
+	// max stops buffering past that many bytes (0 means no cap); over records it.
+	max  int
+	over bool
 }
 
 func (w *shellSectionWriter) Header() http.Header { return w.header }
@@ -135,6 +138,11 @@ func (w *shellSectionWriter) WriteHeader(code int) {
 func (w *shellSectionWriter) Write(b []byte) (int, error) {
 	if w.status == 0 {
 		w.status = http.StatusOK
+	}
+	if w.over || (w.max > 0 && w.body.Len()+len(b) > w.max) {
+		w.over = true
+		w.body.Reset()
+		return len(b), nil
 	}
 	return w.body.Write(b)
 }

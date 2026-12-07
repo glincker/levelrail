@@ -639,6 +639,9 @@ func (s *bootState) startSchedulers() {
 	// Forgets parked domains older than domains.parked_retention_days; does nothing while that is 0.
 	apiRouter.StartParkedRetentionSweeper(ctx)
 
+	// Keeps the shared security posture warm so the first page after idle is fast.
+	apiRouter.StartSummaryWarmer(ctx)
+
 	// Drops undo entries for deleted apps and databases once their window passes.
 	apiRouter.StartRecentlyDeletedSweeper(ctx)
 

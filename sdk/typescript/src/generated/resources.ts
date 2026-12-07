@@ -735,6 +735,8 @@ export function createResources(op: Bind) {
       getVolumeBackupPolicy: op("handleGetVolumeBackupPolicy"),
       /** Get Volume Backup Schedule Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/backup-schedule */
       getVolumeBackupSchedule: op("handleGetVolumeBackupSchedule"),
+      /** App overview bundle: fixed reads for one app, each replayed as the caller with its own gates. Requires `read`. GET /api/v1/apps/{name}/bundle */
+      getapiv1appsnamebundle: op("Getapiv1appsnamebundle"),
       /** GET /api/v1/apps/{name}/notes Requires `read`. GET /api/v1/apps/{name}/notes */
       getapiv1appsnamenotes: op("Getapiv1appsnamenotes"),
       /** Git Source Affected Requires `read`. POST /api/v1/apps/{name}/git-source/affected */

@@ -39,13 +39,13 @@ export const SHELL_LIVE_PATHS: ReadonlySet<string> = new Set([
   '/api/v1/users',
 ])
 
-interface LiveEntry {
+export interface LiveEntry {
   status: number
   body: unknown
   total_count?: string
 }
 
-interface LiveBundle {
+export interface LiveBundle {
   entries?: Record<string, LiveEntry>
 }
 
@@ -62,13 +62,13 @@ export interface ShellLive {
   reset: () => void
 }
 
-function envNumber(raw: unknown, fallback: number): number {
+export function envNumber(raw: unknown, fallback: number): number {
   const n = Number(raw)
   return Number.isFinite(n) && n > 0 ? n : fallback
 }
 
 // Same-origin relative form, or null for a URL this never serves.
-function localPath(input: RequestInfo | URL): string | null {
+export function localPath(input: RequestInfo | URL): string | null {
   if (typeof input !== 'string' && !(input instanceof URL)) return null
   const raw = typeof input === 'string' ? input : input.href
   if (raw.startsWith('/')) return raw
@@ -82,7 +82,7 @@ function localPath(input: RequestInfo | URL): string | null {
   }
 }
 
-function entryResponse(e: LiveEntry): Response {
+export function entryResponse(e: LiveEntry): Response {
   const headers = new Headers({ 'Content-Type': 'application/json' })
   if (e.total_count) headers.set('X-Total-Count', e.total_count)
   return new Response(JSON.stringify(e.body), { status: e.status, headers })

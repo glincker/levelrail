@@ -1,4 +1,5 @@
 import type { Query, QueryClient } from '@tanstack/react-query'
+import { resetPageBundle } from '../lib/pageBundle'
 
 // Literal keys keep the list query modules out of the shell chunk; the test pins them to the real key factories.
 export const CHANGE_TOPIC_KEYS = {
@@ -68,6 +69,8 @@ export function invalidateChangeTopic(
   qc: QueryClient,
   topic: ChangeTopic,
 ): void {
+  // A change made elsewhere makes a held bundle entry stale before its window ends.
+  resetPageBundle()
   let perTopic = throttles.get(qc)
   if (!perTopic) {
     perTopic = new Map<ChangeTopic, TopicThrottle>()

@@ -66,6 +66,7 @@ var tenantRoutes = map[string]bool{
 	// Each section is replayed through the gate as its own request.
 	"GET /api/v1/shell":                  true,
 	"GET /api/v1/shell/live":             true,
+	"GET /api/v1/home/bundle":            true,
 	"GET /api/v1/traffic/summary":        true,
 	"GET /api/v1/usage/summary":          true,
 	"GET /api/v1/static-sites":           true,

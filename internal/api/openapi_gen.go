@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2618 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2620 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -179,6 +179,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/builds", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleTriggerBuild", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/builds/{id}/cancel", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCancelBuild", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/builds/{id}/retry", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRetryBuild", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/bundle", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "", Description: "App overview bundle: fixed reads for one app, each replayed as the caller with its own gates."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/cache", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppCache", Description: "App-level cache view, purge across the app's domains, purge history and the one-click static assets preset; instance cache and CDN overview."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/cache/preset", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleApplyCachePreset", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/cache/purge", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePurgeAppCache", Description: ""},
@@ -1730,6 +1731,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/heartbeat/{token}", Ability: "Public", Group: "Other", Handler: "handleHeartbeatPing", Description: "Heartbeat ping for a cron monitor, authenticated only by the secret token in the path. Answers 204 or a uniform 404."},
 	{Method: "GET", Path: "/api/v1/heartbeat/{token}/{signal}", Ability: "Public", Group: "Other", Handler: "handleHeartbeatPing", Description: "Heartbeat start or fail signal; a fail marks the monitor down at once."},
 	{Method: "POST", Path: "/api/v1/heartbeat/{token}/{signal}", Ability: "Public", Group: "Other", Handler: "handleHeartbeatPing", Description: "Heartbeat start or fail signal; a fail marks the monitor down at once."},
+	{Method: "GET", Path: "/api/v1/home/bundle", Ability: "AbilityRead", Group: "Other", Handler: "", Description: "Home bundle: fixed reads for the home page, each replayed as the caller with its own gates."},
 	{Method: "POST", Path: "/api/v1/hooks/deploy/{id}/{token}", Ability: "Public", Group: "Other", Handler: "handleBuildHookTrigger", Description: ""},
 	{Method: "POST", Path: "/api/v1/hooks/image-update/{name}/{token}", Ability: "Public", Group: "Other", Handler: "handleImageUpdateWebhook", Description: ""},
 	{Method: "POST", Path: "/api/v1/hooks/pages/{site}/{secret}", Ability: "Public", Group: "Other", Handler: "handleStaticSiteHookTrigger", Description: ""},

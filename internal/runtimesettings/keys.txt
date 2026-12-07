@@ -1029,10 +1029,14 @@ security.webhook_replay_protection
 security.webhook_replay_window
 security.webhook_require_signed_commits
 setup.https_issuing_window_minutes
+shell.live_bundle_concurrency
 shell.live_max_entry_bytes
 shell.live_section_timeout
 shell.live_slow_skip
+shell.live_total_concurrency
 shell.section_timeout
+shell.warm_enabled
+shell.warm_interval
 sizing.cpu_margin_pct
 sizing.lookback
 sizing.lower_at_pct

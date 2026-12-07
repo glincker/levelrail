@@ -16,6 +16,7 @@ import { signInRequestsQueryOptions } from './signIn'
 import { projectListQueryOptions } from './projects'
 import { teamListQueryOptions } from './teams'
 import { setDemoInfo, type DemoInfo } from '../lib/demoStore'
+import { resetPageBundle } from '../lib/pageBundle'
 import { resetShellLive } from '../lib/shellLive'
 
 export interface ShellOverview {
@@ -118,6 +119,7 @@ export function clearSessionCache(qc: QueryClient): void {
   qc.getMutationCache().clear()
   resetShellCache()
   resetShellLive()
+  resetPageBundle()
 }
 
 export function resetShellCache(): void {

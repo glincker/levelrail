@@ -1,11 +1,14 @@
 package api
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"regexp"
 	"strconv"
+	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -62,5 +65,85 @@ func TestShellLiveSkipsTimedOutPath(t *testing.T) {
 	call()
 	if hits.Load() != 2 {
 		t.Fatalf("slow path ran %d times after the window, want 2", hits.Load())
+	}
+}
+
+func TestShellLiveBoundsConcurrentReplays(t *testing.T) {
+	var cur, peak atomic.Int32
+	inner := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		n := cur.Add(1)
+		for {
+			p := peak.Load()
+			if n <= p || peak.CompareAndSwap(p, n) {
+				break
+			}
+		}
+		time.Sleep(5 * time.Millisecond)
+		cur.Add(-1)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{}`))
+	})
+	paths := make([]string, 40)
+	for i := range paths {
+		paths[i] = fmt.Sprintf("/api/v1/p%d", i)
+	}
+	s := &shellLive{
+		inner:         inner,
+		paths:         func(*http.Request) []string { return paths },
+		bundleReplays: func(*http.Request) int { return 4 },
+		totalReplays:  func(*http.Request) int { return 6 },
+	}
+	var wg sync.WaitGroup
+	for range 3 {
+		wg.Go(func() {
+			s.handle(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/api/v1/home/bundle", nil))
+		})
+	}
+	wg.Wait()
+	if peak.Load() > 6 {
+		t.Fatalf("peak replays %d, want at most the total cap 6", peak.Load())
+	}
+}
+
+func TestShellLiveOversizedBodyIsNotBuffered(t *testing.T) {
+	var wrote atomic.Int64
+	inner := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		chunk := make([]byte, 1024)
+		for range 64 {
+			n, _ := w.Write(chunk)
+			wrote.Add(int64(n))
+		}
+	})
+	rec := &shellSectionWriter{header: http.Header{}, max: 4096}
+	inner.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/x", nil))
+	if !rec.over || rec.body.Len() > 4096 {
+		t.Fatalf("over=%v buffered=%d, want over and nothing past the cap", rec.over, rec.body.Len())
+	}
+	s := &shellLive{
+		inner:    inner,
+		maxBytes: func(*http.Request) int { return 4096 },
+		paths:    func(*http.Request) []string { return []string{"/api/v1/big"} },
+	}
+	w := httptest.NewRecorder()
+	s.handle(w, httptest.NewRequest(http.MethodGet, "/api/v1/shell/live", nil))
+	if got := strings.TrimSpace(w.Body.String()); got != `{"entries":{}}` {
+		t.Fatalf("oversized entry kept: %s", got)
+	}
+}
+
+func TestShellLiveSlowMapStaysBounded(t *testing.T) {
+	now := time.Unix(1000, 0)
+	s := &shellLive{now: func() time.Time { return now }}
+	for i := range maxSlowEntries + 50 {
+		s.markSlow(fmt.Sprintf("/p%d", i), time.Minute)
+	}
+	if len(s.slowUntil) > maxSlowEntries {
+		t.Fatalf("slowUntil grew to %d", len(s.slowUntil))
+	}
+	now = now.Add(2 * time.Minute)
+	s.markSlow("/fresh", time.Minute)
+	if len(s.slowUntil) != 1 {
+		t.Fatalf("expired keys not pruned: %d left", len(s.slowUntil))
 	}
 }

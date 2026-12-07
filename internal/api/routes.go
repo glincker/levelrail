@@ -126,6 +126,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerLogExplorerRoutes(mux)
 	rt.registerMobileRoutes(mux)
 	shell, shellLive := rt.registerShellRoutes(mux)
+	pageBundles := rt.registerPageBundleRoutes(mux)
 	mcpHTTP := rt.registerMCPHTTPRoutes(mux)
 	rt.registerAccountSelfRoutes(mux)
 	rt.registerMeOnboardingRoutes(mux)
@@ -157,6 +158,9 @@ func (rt *Router) Handler() http.Handler {
 	mcpHTTP.inner = h
 	shell.inner = h
 	shellLive.inner = h
+	for _, b := range pageBundles {
+		b.inner = h
+	}
 	platformImport.inner = h
 	return h
 }

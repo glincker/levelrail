@@ -185,6 +185,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/settings/traffic-export/status",
 	"GET /api/v1/shell",
 	"GET /api/v1/shell/live",
+	"GET /api/v1/home/bundle",
 	"GET /api/v1/stack-templates",
 	"GET /api/v1/stack-templates/{id}",
 	"GET /api/v1/stacks",

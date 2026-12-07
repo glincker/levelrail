@@ -328,10 +328,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_PROXY_UNROUTED_TO_LEVELRAIL` | [`proxy.unrouted_to_levelrail`](/runtime-settings#networking) | `false` |
 | `APP_TRUST_LOOPBACK_FORWARDED` | [`security.trust_loopback_forwarded_headers`](/runtime-settings#networking) | `true` |
 | `APP_SETUP_ISSUING_MINUTES` | [`setup.https_issuing_window_minutes`](/runtime-settings#networking) | `15` |
+| `APP_SHELL_LIVE_BUNDLE_CONCURRENCY` | [`shell.live_bundle_concurrency`](/runtime-settings#networking) | `8` |
 | `APP_SHELL_LIVE_MAX_ENTRY_BYTES` | [`shell.live_max_entry_bytes`](/runtime-settings#networking) | `262144` |
 | `APP_SHELL_LIVE_SECTION_TIMEOUT` | [`shell.live_section_timeout`](/runtime-settings#networking) | `2s` |
 | `APP_SHELL_LIVE_SLOW_SKIP` | [`shell.live_slow_skip`](/runtime-settings#networking) | `30s` |
+| `APP_SHELL_LIVE_TOTAL_CONCURRENCY` | [`shell.live_total_concurrency`](/runtime-settings#networking) | `32` |
 | `APP_SHELL_SECTION_TIMEOUT` | [`shell.section_timeout`](/runtime-settings#networking) | `1s` |
+| `APP_SHELL_WARM_ENABLED` | [`shell.warm_enabled`](/runtime-settings#networking) | `true` |
+| `APP_SHELL_WARM_INTERVAL` | [`shell.warm_interval`](/runtime-settings#networking) | `20s` |
 | `APP_TEMPLATE_IMPORT_MAX_BYTES` | [`templates.import_max_bytes`](/runtime-settings#networking) | `262144` |
 | `APP_TEMPLATE_IMPORT_TIMEOUT` | [`templates.import_timeout`](/runtime-settings#networking) | `10s` |
 | `APP_ADVISOR_AUTO_APPLY` | [`advisor.auto_apply`](/runtime-settings#deploys) | `false` |

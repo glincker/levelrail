@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"strings"
@@ -15,7 +16,48 @@ const (
 	defaultShellLiveSectionTimeout = 2 * time.Second
 	defaultShellLiveMaxEntryBytes  = 256 << 10
 	defaultShellLiveSlowSkip       = 30 * time.Second
+	defaultShellLiveBundleReplays  = 8
+	defaultShellLiveTotalReplays   = 32
+	// maxSlowEntries bounds slowUntil: one key per path, and app paths grow with apps.
+	maxSlowEntries = 1024
 )
+
+// replayGate caps replays in flight across every bundle, so a burst of
+// bundle calls queues at the door instead of piling up goroutines.
+type replayGate struct {
+	mu       sync.Mutex
+	inflight int
+	wake     chan struct{}
+}
+
+var liveReplayGate = &replayGate{wake: make(chan struct{})}
+
+// acquire waits for a free slot under limit; false means ctx ended first.
+func (g *replayGate) acquire(ctx context.Context, limit int) bool {
+	for {
+		g.mu.Lock()
+		if g.inflight < limit {
+			g.inflight++
+			g.mu.Unlock()
+			return true
+		}
+		wake := g.wake
+		g.mu.Unlock()
+		select {
+		case <-wake:
+		case <-ctx.Done():
+			return false
+		}
+	}
+}
+
+func (g *replayGate) release() {
+	g.mu.Lock()
+	g.inflight--
+	close(g.wake)
+	g.wake = make(chan struct{})
+	g.mu.Unlock()
+}
 
 // shellLivePaths are the background GETs every dashboard page sends after
 // first paint, spelled exactly as the web client requests them. The list is
@@ -68,6 +110,11 @@ type shellLive struct {
 	timeout  func(*http.Request) time.Duration
 	maxBytes func(*http.Request) int
 	slowSkip func(*http.Request) time.Duration
+	// bundleReplays and totalReplays cap replays in flight per call and process wide; nil uses the defaults.
+	bundleReplays func(*http.Request) int
+	totalReplays  func(*http.Request) int
+	// paths names the fixed list for this request; nil means the shell list.
+	paths func(*http.Request) []string
 
 	// slowUntil remembers per path until when a timed out entry is left out.
 	mu        sync.Mutex
@@ -102,12 +149,27 @@ func (s *shellLive) markSlow(path string, d time.Duration) {
 	if s.slowUntil == nil {
 		s.slowUntil = map[string]time.Time{}
 	}
-	s.slowUntil[path] = s.clock().Add(d)
+	now := s.clock()
+	if len(s.slowUntil) >= maxSlowEntries {
+		for k, until := range s.slowUntil {
+			if !now.Before(until) {
+				delete(s.slowUntil, k)
+			}
+		}
+		if len(s.slowUntil) >= maxSlowEntries {
+			return
+		}
+	}
+	s.slowUntil[path] = now.Add(d)
 }
 
 func (s *shellLive) handle(w http.ResponseWriter, r *http.Request) {
 	// ref: 0c7eada46857
-	out := shellLiveResponse{Entries: make(map[string]shellLiveEntry, len(shellLivePaths))}
+	list := shellLivePaths
+	if s.paths != nil {
+		list = s.paths(r)
+	}
+	out := shellLiveResponse{Entries: make(map[string]shellLiveEntry, len(list))}
 	if s.inner != nil {
 		limit, maxBytes := defaultShellLiveSectionTimeout, defaultShellLiveMaxEntryBytes
 		if s.timeout != nil {
@@ -120,23 +182,49 @@ func (s *shellLive) handle(w http.ResponseWriter, r *http.Request) {
 		if s.slowSkip != nil {
 			skip = s.slowSkip(r)
 		}
-		got := make([]*shellLiveEntry, len(shellLivePaths))
+		perCall, total := defaultShellLiveBundleReplays, defaultShellLiveTotalReplays
+		if s.bundleReplays != nil {
+			perCall = s.bundleReplays(r)
+		}
+		if s.totalReplays != nil {
+			total = s.totalReplays(r)
+		}
+		// Past the client's wait nothing more is started; those entries go to the client's own calls.
+		dispatch, stop := context.WithTimeout(r.Context(), runtimesettings.ShellLiveSectionTimeoutMax)
+		defer stop()
+		got := make([]*shellLiveEntry, len(list))
+		sem := make(chan struct{}, max(perCall, 1))
 		var wg sync.WaitGroup
-		for i, path := range shellLivePaths {
+		for i, path := range list {
 			// A path that just timed out is left to the client's own call, not started twice.
 			if s.isSlow(path) {
 				continue
 			}
+			select {
+			case sem <- struct{}{}:
+			case <-dispatch.Done():
+			}
+			if dispatch.Err() != nil {
+				break
+			}
+			if !liveReplayGate.acquire(dispatch, max(total, 1)) {
+				<-sem
+				break
+			}
 			wg.Go(func() {
-				var timedOut bool
-				got[i], timedOut = shellLiveReplay(s.inner, r, path, limit, maxBytes)
-				if timedOut && r.Context().Err() == nil {
+				defer func() {
+					liveReplayGate.release()
+					<-sem
+				}()
+				var skipIt bool
+				got[i], skipIt = shellLiveReplay(s.inner, r, path, limit, maxBytes)
+				if skipIt && r.Context().Err() == nil {
 					s.markSlow(path, skip)
 				}
 			})
 		}
 		wg.Wait()
-		for i, path := range shellLivePaths {
+		for i, path := range list {
 			if got[i] != nil {
 				out.Entries[path] = *got[i]
 			}
@@ -149,9 +237,10 @@ func (s *shellLive) handle(w http.ResponseWriter, r *http.Request) {
 
 // shellLiveReplay keeps a 200 or a JSON 404 only. A 401, 403, timeout or
 // error is left out so the real call reports it with its own status.
-func shellLiveReplay(h http.Handler, r *http.Request, path string, limit time.Duration, maxBytes int) (entry *shellLiveEntry, timedOut bool) {
-	status, header, body := replayGet(h, r, path, limit)
-	if status == 0 {
+// skip is true for a timeout or an oversized body: both are not retried for a while.
+func shellLiveReplay(h http.Handler, r *http.Request, path string, limit time.Duration, maxBytes int) (entry *shellLiveEntry, skip bool) {
+	status, header, body, tooLarge := replayGetCapped(h, r, path, limit, maxBytes)
+	if status == 0 || tooLarge {
 		return nil, true
 	}
 	if status != http.StatusOK && status != http.StatusNotFound {
@@ -191,4 +280,22 @@ func (rt *Router) shellLiveMaxEntryBytes(r *http.Request) int {
 		}
 	}
 	return defaultShellLiveMaxEntryBytes
+}
+
+func (rt *Router) shellLiveBundleReplays(r *http.Request) int {
+	if rt.runtimeSettings != nil {
+		if n := rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyShellLiveBundleReplays); n > 0 {
+			return n
+		}
+	}
+	return defaultShellLiveBundleReplays
+}
+
+func (rt *Router) shellLiveTotalReplays(r *http.Request) int {
+	if rt.runtimeSettings != nil {
+		if n := rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyShellLiveTotalReplays); n > 0 {
+			return n
+		}
+	}
+	return defaultShellLiveTotalReplays
 }
