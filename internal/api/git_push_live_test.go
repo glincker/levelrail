@@ -90,7 +90,7 @@ func TestGitPushLive_RealClientDeploysAndShowsRemoteLines(t *testing.T) {
 	if strings.Contains(out, token) {
 		t.Errorf("token echoed to the client:\n%s", out)
 	}
-	if e.b.files["hello.txt"] != "live" {
+	if e.b.pushedHello() != "live" {
 		t.Fatalf("builder files = %v", e.b.files)
 	}
 

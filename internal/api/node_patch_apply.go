@@ -357,7 +357,8 @@ func (rt *Router) handleNodePatchApply(w http.ResponseWriter, r *http.Request) {
 	started = true
 	actor := rt.accessActor(r)
 	bg := context.WithoutCancel(r.Context())
-	go func() {
+	// By value: the goroutine reassigns run while the response below still reads it.
+	go func(run nodePatchRun) {
 		defer p.release(id)
 		var late <-chan patchInstallResult
 		run, late = rt.executePatchRun(bg, p, run, plan)
@@ -368,7 +369,7 @@ func (rt *Router) handleNodePatchApply(w http.ResponseWriter, r *http.Request) {
 		if p.done != nil {
 			p.done <- run.ID
 		}
-	}()
+	}(run)
 	writeJSON(w, http.StatusAccepted, run)
 }
 

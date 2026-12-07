@@ -13,7 +13,7 @@ import (
 )
 
 func quietDoctorProbes(ip string) *domaindoctor.Probes {
-	called := false
+	var called atomic.Bool
 	return &domaindoctor.Probes{DNS: doctorFakeDNS{ips: []string{ip}}, TLS: doctorFakeTLS{called: &called}, HTTP: doctorFakeTLS{called: &called}}
 }
 

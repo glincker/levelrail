@@ -179,12 +179,11 @@ func TestWebhook_Live_PushToRunningContainer(t *testing.T) {
 	// desired state the webhook just wrote, with no glue code beyond
 	// what both packages already independently expose.
 	ctrl := application.New(serviceName, db, runtime)
-	result, err := ctrl.Reconcile(context.Background())
-	if err != nil {
-		t.Fatalf("application Controller.Reconcile() error = %v, result = %+v", err, result)
-	}
-	if len(result.Conditions) == 0 || result.Conditions[0].Status != "True" {
-		t.Fatalf("Reconcile() result = %+v, want a True Ready condition", result)
+	// Level-triggered, as in production: one pass can hit a stalled daemon call.
+	reconcileCtx, reconcileCancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer reconcileCancel()
+	if _, err := reconcileUntilAppReady(reconcileCtx, ctrl, 2*time.Minute); err != nil {
+		t.Fatalf("application did not converge: %v", err)
 	}
 
 	// Independent verification, not trusting the controller's own
