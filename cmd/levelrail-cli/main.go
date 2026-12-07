@@ -767,7 +767,8 @@ Usage:
   %[1]s mobile pair|devices [flags]   pair a phone with the mobile app and manage paired phones
   %[1]s pairings list|revoke [flags]   list and revoke pending CLI, mobile and node pairing codes
   %[1]s plugins list|show|inspect|install|upgrade|approve|enable|disable|restart|uninstall|run|trust [flags]   signed plugins (needs the plugins experimental feature)
-  %[1]s migrate coolify --url URL --token TOKEN [flags]   migrate apps from a Coolify instance
+  %[1]s import apps --from coolify|dokploy|caprover --url URL --token-stdin --plan   move apps from another platform (start here)
+  %[1]s migrate coolify|dokploy|caprover --url URL --token TOKEN [flags]   older per-source commands, "%[1]s migrate -h" says which to use
   %[1]s import platform coolify|dokploy|caprover|heroku|vercel|render --url URL [flags]   import apps from another platform, see "%[1]s import platform -h"
   %[1]s import record PLATFORM --url URL --out DIR [flags]   write redacted response fixtures from a source platform, see "%[1]s import record -h"
   %[1]s import gap DIR [--json]   offline: compare a recording with what the importer reads, see "%[1]s import gap -h"

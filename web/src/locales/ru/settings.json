@@ -665,8 +665,8 @@
         "description": "Используйте свой ключ API LLM для чат-ассистента платформы."
       },
       "import-platform": {
-        "title": "Импорт с другой платформы",
-        "description": "Перенесите приложения из Coolify, Dokploy или CapRover."
+        "title": "Миграция",
+        "description": "Перенесите приложения и базы данных с другой платформы."
       },
       "general": {
         "title": "Общие",
@@ -2267,11 +2267,6 @@
     "routeCount_many": "{{count}} маршрутов",
     "routeCount_other": "{{count}} маршрута",
     "noMatch": "Нет маршрутов по запросу «{{filter}}»."
-  },
-  "importPlatformPage": {
-    "title": "Импорт с другой платформы",
-    "description": "Перенесите приложения и базы данных из Coolify, Dokploy или CapRover. Базы данных и тома начинают пустыми, а повторный запуск пропускает уже импортированное.",
-    "checklistLink": "Открыть чек-лист миграции"
   },
   "builtInRegistryPage": {
     "title": "Реестр контейнеров",

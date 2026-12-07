@@ -96,7 +96,7 @@ The audit behind this report, including what is not proven because no real Cooli
 
 <Tabs>
 <Tab title="Dashboard">
-Open Settings, Import from another platform, and choose "Move apps from Coolify".
+Open Migrate (Settings or the command palette) and choose Coolify.
 </Tab>
 <Tab title="CLI">
 ```bash

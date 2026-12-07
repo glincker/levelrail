@@ -119,7 +119,7 @@ export const settingsNavSections: SettingsNavSection[] = [
       },
       {
         id: 'import-platform',
-        to: '/settings/import-platform',
+        to: '/migrate',
         icon: DownloadGlassIcon,
       },
       {

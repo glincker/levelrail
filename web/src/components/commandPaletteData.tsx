@@ -217,9 +217,9 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
   ),
   nav(
     'action-import',
-    'Import',
+    'Migrate from another platform',
     <UploadGlassIcon size="1.4em" />,
-    '/settings/import-platform',
+    '/migrate',
     'Actions',
   ),
   {

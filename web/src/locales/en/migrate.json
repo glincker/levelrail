@@ -6,7 +6,8 @@
     "cutover": "Cutover",
     "takeover": "Take over ports",
     "agent": "Source agent",
-    "adopt": "Adopt this host"
+    "adopt": "Adopt this host",
+    "start": "Start"
   },
   "connect": {
     "title": "Read the source",
@@ -298,6 +299,24 @@
       "no_restart": "It has no restart policy and will not come back after a reboot.",
       "other_platform": "{{subject}} appears to manage it and may recreate or remove it.",
       "engine_guess": "The database engine ({{subject}}) is inferred from the image name only."
+    }
+  },
+  "start": {
+    "title": "Where are you coming from?",
+    "description": "Pick your current platform. The source is only read, and nothing is cut over until you say so.",
+    "otherWays": "Other ways to bring things over",
+    "source": {
+      "coolify": "Coolify",
+      "dokploy": "Dokploy",
+      "caprover": "CapRover",
+      "dokku": "Dokku",
+      "heroku": "Heroku",
+      "vercel": "Vercel",
+      "portainer": "Portainer",
+      "compose": "Compose file",
+      "docker": "Docker snapshot",
+      "ssh": "Server over SSH",
+      "databases": "Databases only"
     }
   }
 }

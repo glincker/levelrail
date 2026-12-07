@@ -6,7 +6,8 @@
     "cutover": "Bascule",
     "takeover": "Reprendre les ports",
     "agent": "Agent source",
-    "adopt": "Adopter cet hôte"
+    "adopt": "Adopter cet hôte",
+    "start": "Démarrer"
   },
   "connect": {
     "title": "Lire la source",
@@ -298,6 +299,24 @@
       "no_restart": "Il n'a pas de politique de redémarrage et ne reviendra pas après un reboot.",
       "other_platform": "{{subject}} semble le gérer et pourrait le recréer ou le supprimer.",
       "engine_guess": "Le moteur de base de données ({{subject}}) est déduit du seul nom de l'image."
+    }
+  },
+  "start": {
+    "title": "D’où venez-vous ?",
+    "description": "Choisissez votre plateforme actuelle. La source est seulement lue et rien ne bascule sans votre accord.",
+    "otherWays": "Autres façons de reprendre vos données",
+    "source": {
+      "coolify": "Coolify",
+      "dokploy": "Dokploy",
+      "caprover": "CapRover",
+      "dokku": "Dokku",
+      "heroku": "Heroku",
+      "vercel": "Vercel",
+      "portainer": "Portainer",
+      "compose": "Fichier Compose",
+      "docker": "Instantané Docker",
+      "ssh": "Serveur via SSH",
+      "databases": "Bases de données seules"
     }
   }
 }

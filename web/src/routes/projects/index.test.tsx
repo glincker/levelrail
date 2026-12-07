@@ -57,7 +57,7 @@ describe('page banners', () => {
     render(<AppsEmptyActions />)
     expect(
       screen.getByRole('link', { name: 'Import' }).getAttribute('href'),
-    ).toBe('/settings/import-platform')
+    ).toBe('/migrate')
     expect(
       screen.getByRole('link', { name: 'Connect Git' }).getAttribute('href'),
     ).toBe('/settings/github-app')

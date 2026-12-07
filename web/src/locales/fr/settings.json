@@ -229,8 +229,8 @@
         "description": "Utilisez votre propre clé d'API LLM pour l'assistant de chat de la plateforme."
       },
       "import-platform": {
-        "title": "Importer depuis une autre plateforme",
-        "description": "Reprenez vos apps depuis Coolify, Dokploy ou CapRover."
+        "title": "Migrer",
+        "description": "Reprenez vos apps et bases de données depuis une autre plateforme."
       },
       "general": {
         "title": "Général",

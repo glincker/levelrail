@@ -248,8 +248,8 @@
         "description": "Usa tu propia clave de API de un LLM para el chat asistente de la plataforma."
       },
       "import-platform": {
-        "title": "Importar desde otra plataforma",
-        "description": "Trae aplicaciones desde Coolify, Dokploy o CapRover."
+        "title": "Migrar",
+        "description": "Trae apps y bases de datos desde otra plataforma."
       },
       "general": {
         "title": "General",
@@ -3754,11 +3754,6 @@
     "toastCreated": "Política \"{{name}}\" creada.",
     "toastCreatedAttached": "Política \"{{name}}\" creada y adjuntada.",
     "trigger": "Añadir desde plantilla"
-  },
-  "importPlatformPage": {
-    "checklistLink": "Abrir la lista de verificación de migración",
-    "description": "Traiga apps y bases de datos desde Coolify, Dokploy o CapRover. Las bases de datos y los volúmenes empiezan vacíos, y volver a ejecutar omite lo que ya se importó.",
-    "title": "Importar desde otra plataforma"
   },
   "mobileDevices": {
     "codeLabel": "Código",

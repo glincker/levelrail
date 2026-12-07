@@ -336,7 +336,11 @@ func printAppImportPreflight(w io.Writer, v apiclient.AppImportView) {
 }
 
 func importAppsUsage(prog string) string {
-	return fmt.Sprintf(`Usage:
+	return fmt.Sprintf(`The primary command for moving apps from Coolify, Dokploy, CapRover, Dokku,
+a Compose file or a Docker host. Start with --plan, then --apply, then --verify.
+
+Usage:
+  %[1]s import apps --from coolify|dokploy|caprover --url URL --token-stdin --plan
   %[1]s import apps --from coolify --url URL --token-stdin --plan [--only NAME] [--map OLD=NEW] [--json]
   %[1]s import apps --from docker --snapshot inspect.json --plan
   %[1]s import apps --from compose --snapshot docker-compose.yml --plan

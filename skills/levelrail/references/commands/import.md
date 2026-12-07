@@ -8,6 +8,7 @@ Subcommands: adopt, cloud-run, compose-ref, config, cutover, deploy-yml, do-app,
 
 ```
 Usage:
+  levelrail-cli import apps --from coolify|dokploy|caprover ...        move apps from another platform (start here), see "levelrail-cli import apps -h"
   levelrail-cli import <repo-url|image> [flags]
   levelrail-cli import -f compose.yaml|Dockerfile [flags]
   levelrail-cli import plan <compose.yaml|dir> [--json]               dry run: what would be created, what is unsupported, name conflicts
@@ -95,6 +96,10 @@ Subcommands: caprover, coolify, dokploy
 ```
 Usage:
   levelrail-cli import platform coolify|dokploy|caprover|heroku|vercel|render --url URL [flags]
+
+To move apps from Coolify, Dokploy or CapRover, prefer "levelrail-cli import apps": it
+stages them stopped, verifies them and can roll back. This command creates
+resources directly.
 
 Reads apps, databases and settings from another platform (read-only) and
 creates them here. Use --dry-run first. Databases and volumes are created

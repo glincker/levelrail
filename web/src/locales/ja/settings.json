@@ -229,8 +229,8 @@
         "description": "プラットフォームのチャットアシスタント用に、独自の LLM API キーを使います。"
       },
       "import-platform": {
-        "title": "別のプラットフォームからインポート",
-        "description": "Coolify、Dokploy、CapRover からアプリを移行します。"
+        "title": "移行",
+        "description": "別のプラットフォームからアプリとデータベースを移行します。"
       },
       "general": {
         "title": "一般",

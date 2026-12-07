@@ -60,7 +60,7 @@ Dokploy apps and databases import over its HTTP API, read-only. Data, volumes an
 
 <Tabs>
 <Tab title="Dashboard">
-Open Settings, Import from another platform, and choose Dokploy.
+Open Migrate (Settings or the command palette) and choose Dokploy.
 </Tab>
 <Tab title="CLI">
 ```bash

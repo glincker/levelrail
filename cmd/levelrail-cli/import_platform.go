@@ -247,6 +247,10 @@ func importPlatformUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s import platform coolify|dokploy|caprover|heroku|vercel|render --url URL [flags]
 
+To move apps from Coolify, Dokploy or CapRover, prefer "%[1]s import apps": it
+stages them stopped, verifies them and can roll back. This command creates
+resources directly.
+
 Reads apps, databases and settings from another platform (read-only) and
 creates them here. Use --dry-run first. Databases and volumes are created
 empty, data is not migrated. Re-running skips what was already imported.

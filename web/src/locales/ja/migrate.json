@@ -6,7 +6,8 @@
     "cutover": "切り替え",
     "takeover": "ポートの引き継ぎ",
     "agent": "移行元エージェント",
-    "adopt": "このホストを取り込む"
+    "adopt": "このホストを取り込む",
+    "start": "開始"
   },
   "connect": {
     "title": "移行元を読み取る",
@@ -298,6 +299,24 @@
       "no_restart": "再起動ポリシーがないため、サーバー再起動後に復帰しません。",
       "other_platform": "{{subject}} が管理しているようで、再作成や削除をする可能性があります。",
       "engine_guess": "データベースエンジン ({{subject}}) はイメージ名のみからの推定です。"
+    }
+  },
+  "start": {
+    "title": "どこから移行しますか?",
+    "description": "現在のプラットフォームを選んでください。移行元は読み取りのみで、指示するまで切り替えは行いません。",
+    "otherWays": "その他の取り込み方法",
+    "source": {
+      "coolify": "Coolify",
+      "dokploy": "Dokploy",
+      "caprover": "CapRover",
+      "dokku": "Dokku",
+      "heroku": "Heroku",
+      "vercel": "Vercel",
+      "portainer": "Portainer",
+      "compose": "Compose ファイル",
+      "docker": "Docker スナップショット",
+      "ssh": "SSH 経由のサーバー",
+      "databases": "データベースのみ"
     }
   }
 }

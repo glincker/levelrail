@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeftRightGlassIcon } from '@thesvg/ui-react'
@@ -8,10 +8,20 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { MigrateChecklistCard } from '../components/migrate/MigrateChecklistCard'
+import { MigrateStart } from '../components/migrate/MigrateStart'
 import { MigratePlan } from '../components/migrate/MigratePlan'
 import { MigrateVerifyCard } from '../components/migrate/MigrateVerifyCard'
 import { PortTakeoverPanel } from '../components/PortTakeoverPanel'
 import { useMigrateChecklists } from '../queries/migrateWizard'
+import { isMigrateSource, type MigrateSource } from '../lib/migrateSources'
+
+const TABS = ['start', 'plan', 'cutover', 'agent', 'takeover', 'adopt'] as const
+type MigrateTab = (typeof TABS)[number]
+
+interface MigrateSearch {
+  from?: MigrateSource
+  tab?: MigrateTab
+}
 
 const MigrateAgentPanel = lazy(() =>
   import('../components/migrate/MigrateAgentPanel').then((m) => ({
@@ -26,6 +36,10 @@ const AdoptPanel = lazy(() =>
 )
 
 export const Route = createFileRoute('/migrate')({
+  validateSearch: (s: Record<string, unknown>): MigrateSearch => ({
+    from: isMigrateSource(s.from) ? s.from : undefined,
+    tab: TABS.find((v) => v === s.tab),
+  }),
   component: MigratePage,
 })
 
@@ -60,7 +74,11 @@ function CutoverTab() {
 
 function MigratePage() {
   const { t } = useTranslation('migrate')
-  const [tab, setTab] = useState<string>('plan')
+  const { from, tab = 'start' } = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const setTab = (v: string) => {
+    void navigate({ search: { from, tab: TABS.find((x) => x === v) } })
+  }
   return (
     <PageTemplate
       icon={<ArrowLeftRightGlassIcon size="1.4em" />}
@@ -69,12 +87,19 @@ function MigratePage() {
     >
       <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
         <TabsList>
+          <TabsTrigger value="start">{t('tabs.start')}</TabsTrigger>
           <TabsTrigger value="plan">{t('tabs.plan')}</TabsTrigger>
           <TabsTrigger value="cutover">{t('tabs.cutover')}</TabsTrigger>
           <TabsTrigger value="agent">{t('tabs.agent')}</TabsTrigger>
           <TabsTrigger value="takeover">{t('tabs.takeover')}</TabsTrigger>
           <TabsTrigger value="adopt">{t('tabs.adopt')}</TabsTrigger>
         </TabsList>
+        <TabsContent value="start">
+          <MigrateStart
+            source={from}
+            onPick={(s) => void navigate({ search: { from: s } })}
+          />
+        </TabsContent>
         <TabsContent value="plan">
           <MigratePlan onOpenCutover={() => setTab('cutover')} />
         </TabsContent>

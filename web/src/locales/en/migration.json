@@ -885,5 +885,13 @@
       "confirm": "Roll back",
       "pending": "Rolling back"
     }
+  },
+  "agentPrompt": {
+    "button": "Copy agent prompt",
+    "hint": "A brief for your AI assistant. It never contains a token.",
+    "copied": "Prompt copied",
+    "start": "After I approve the plan, stage the apps with: {{apply}}",
+    "resume": "A session already exists. Check where it stands first: {{receipt}}",
+    "text": "Help me migrate apps to this server.\nSource type: {{type}}\n\nStart with this read-only command:\n{{command}}\n\n{{next}}\nVerify staged apps with: {{verify}}\nUndo with: {{rollback}}\n\nRules:\n- Never ask me to paste a token, password or private key into this chat. I set the source token myself in {{tokenEnv}} in my own shell.\n- Ask me before every apply, before every data, volume or image copy, and before any cutover or DNS change.\n- Show me the plan and its warnings first, and stop if anything is unclear."
   }
 }

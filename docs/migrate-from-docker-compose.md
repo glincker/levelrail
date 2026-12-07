@@ -54,7 +54,7 @@ If you run a plain compose stack on a VM, there are two routes. Import the compo
 levelrail-cli import apps --from compose --snapshot docker-compose.yml --plan
 ```
 
-Dashboard: Settings, Import from another platform, the Compose file tab. The content stays in memory for the session and secret values stay masked.
+Dashboard: Migrate, then Compose file. The content stays in memory for the session and secret values stay masked.
 
 </Step>
 <Step title="Stage">

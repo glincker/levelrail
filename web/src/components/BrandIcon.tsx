@@ -12,6 +12,12 @@ import {
 // don't.
 export type BrandIconName =
   | 'docker'
+  | 'coolify'
+  | 'dokploy'
+  | 'caprover'
+  | 'dokku'
+  | 'heroku'
+  | 'portainer'
   | 'postgres'
   | 'redis'
   | 'mysql'
@@ -197,6 +203,12 @@ const LOADERS: Record<
   () => Promise<{ default: LogoComponent }>
 > = {
   docker: () => import('@thesvg/react/docker'),
+  coolify: () => import('@thesvg/react/coolify'),
+  dokploy: () => import('@thesvg/react/dokploy'),
+  caprover: () => import('@thesvg/react/caprover'),
+  dokku: () => import('@thesvg/react/dokku'),
+  heroku: () => import('@thesvg/react/heroku'),
+  portainer: () => import('@thesvg/react/portainer'),
   postgres: () => import('@thesvg/react/postgresql'),
   redis: () => import('@thesvg/react/redis'),
   mysql: () => import('@thesvg/react/mysql'),

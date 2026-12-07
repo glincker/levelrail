@@ -165,6 +165,9 @@ func migrateCoolifyUsage(prog string) string {
   %[1]s migrate coolify resume --journal FILE --url URL --token TOKEN [flags]
   %[1]s migrate coolify undo --journal FILE [--dry-run] [--yes] [--force] [--include-data]
 
+Recommended: "%[1]s import apps --from coolify" stages and verifies apps and can roll
+them back. This command stays for writing app.yaml files and direct creation.
+
 One-way migration from a live Coolify instance to Levelrail. Default
 mode writes app.yaml files plus a migration report; --apply creates apps
 directly on a target Levelrail instance instead of writing files.
