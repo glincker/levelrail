@@ -141,6 +141,9 @@ func (svc *Service) validate(name string) error {
 	if svc.Resources != nil && svc.Resources.SwapMemory != "" && svc.Resources.Memory == "" {
 		return fmt.Errorf("spec: service %q: resources.swapMemory requires resources.memory to also be set", name)
 	}
+	if err := svc.validateRequests(name); err != nil {
+		return err
+	}
 	if err := ValidateLabels(svc.Labels); err != nil {
 		return fmt.Errorf("spec: service %q: %w", name, err)
 	}

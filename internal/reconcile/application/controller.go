@@ -2676,10 +2676,17 @@ const maxCrashCheckInterval = time.Second
 // level-triggered: a redeploy that changes readyTimeout takes effect on
 // its own next wait, never a stale value from an earlier pass.
 func (c *Controller) effectiveReadyBudget(desired *store.DesiredService) time.Duration {
+	budget := c.readyBudget
 	if desired.Health != nil && desired.Health.ReadyTimeout > 0 {
-		return desired.Health.ReadyTimeout
+		budget = desired.Health.ReadyTimeout
 	}
-	return c.readyBudget
+	// A startup probe standing in as the gate may take its whole failure budget to pass.
+	if readinessProbeFor(desired) == nil {
+		if sp := startupProbeFor(desired); sp != nil {
+			budget = max(budget, startupWindow(*sp))
+		}
+	}
+	return budget
 }
 
 // waitReady gates a freshly (re)started container on its readiness

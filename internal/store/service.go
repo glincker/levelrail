@@ -16,6 +16,10 @@ import (
 type ServiceResources struct {
 	MemoryBytes int64 `json:"memory_bytes,omitempty"`
 	NanoCPUs    int64 `json:"nano_cpus,omitempty"`
+	// RequestMemoryBytes and RequestNanoCPUs are what placement reserves; zero
+	// means "same as the limit". Quota always charges the larger of the two.
+	RequestMemoryBytes int64 `json:"request_memory_bytes,omitempty"`
+	RequestNanoCPUs    int64 `json:"request_nano_cpus,omitempty"`
 	// SwapMemoryBytes is Docker's own MemorySwap: total memory plus swap
 	// combined, only meaningful alongside MemoryBytes.
 	SwapMemoryBytes int64 `json:"swap_memory_bytes,omitempty"`
@@ -103,6 +107,8 @@ func (p ServiceProbe) NeedsPort() bool { return len(p.Exec) == 0 }
 type ServiceHealth struct {
 	Readiness *ServiceProbe `json:"readiness,omitempty"`
 	Liveness  *ServiceProbe `json:"liveness,omitempty"`
+	// Startup holds liveness off until it passes once (see spec.Health.Startup).
+	Startup *ServiceProbe `json:"startup,omitempty"`
 	// ReadyTimeout overrides internal/reconcile/application's own
 	// defaultReadyBudget (60s) for this service alone, zero meaning
 	// "use the default". See internal/spec.Health.ReadyTimeout, its
@@ -276,3 +282,28 @@ const (
 // PublishedPort is one host-published port of a service, see
 // spec.PublishedPort.
 type PublishedPort = spec.PublishedPort
+
+// Reserved returns the memory and CPU placement should count for one
+// replica: the request when set, otherwise the limit.
+func (r *ServiceResources) Reserved() (memoryBytes, nanoCPUs int64) {
+	if r == nil {
+		return 0, 0
+	}
+	memoryBytes, nanoCPUs = r.MemoryBytes, r.NanoCPUs
+	if r.RequestMemoryBytes > 0 {
+		memoryBytes = r.RequestMemoryBytes
+	}
+	if r.RequestNanoCPUs > 0 {
+		nanoCPUs = r.RequestNanoCPUs
+	}
+	return memoryBytes, nanoCPUs
+}
+
+// QuotaCharge is what quota counts for one replica: the larger of request and
+// limit, so a tiny request cannot hide a large limit from the quota.
+func (r *ServiceResources) QuotaCharge() (memoryBytes, nanoCPUs int64) {
+	if r == nil {
+		return 0, 0
+	}
+	return max(r.MemoryBytes, r.RequestMemoryBytes), max(r.NanoCPUs, r.RequestNanoCPUs)
+}

@@ -8,6 +8,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
+	"github.com/glincker/levelrail/internal/startupgate"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -18,6 +19,10 @@ import (
 const (
 	defaultLivenessInterval = 30 * time.Second
 	defaultLivenessFailures = 3
+	// A startup probe is polled faster than liveness and gets a long budget,
+	// since its whole job is to tolerate a slow start.
+	defaultStartupInterval = 5 * time.Second
+	defaultStartupFailures = 30
 )
 
 // livenessSeverity orders one pass's outcomes so a multi-replica service
@@ -66,6 +71,8 @@ type LivenessTracker struct {
 	// flagged holds containers reported unhealthy, kept across reset so a restart does not hide the failure.
 	flagged map[string]string // container -> service
 	observe func(container, service string, unhealthy bool, failures int, at time.Time)
+	// startup holds liveness off per container until its startup probe passes.
+	startup *startupgate.Gate
 }
 
 // SetObserver reports a container going unhealthy (failures reached the threshold) and recovering
@@ -95,7 +102,7 @@ func (t *LivenessTracker) flag(name, service string, unhealthy bool, failures in
 // NewLivenessTracker builds an empty tracker. Long-running callers want
 // exactly one, shared across every controller they build.
 func NewLivenessTracker() *LivenessTracker {
-	return &LivenessTracker{state: make(map[string]*livenessEntry), flagged: make(map[string]string)}
+	return &LivenessTracker{state: make(map[string]*livenessEntry), flagged: make(map[string]string), startup: startupgate.New()}
 }
 
 // due reports whether name is ready for its next probe. This is the
@@ -141,6 +148,7 @@ func (t *LivenessTracker) reset(name string, now time.Time) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.state[name] = &livenessEntry{lastProbe: now}
+	t.startup.Reset(name)
 }
 
 // resetAll is reset for every name in names, plus retain: the shape a
@@ -151,6 +159,7 @@ func (t *LivenessTracker) resetAll(serviceName string, names []string, now time.
 	defer t.mu.Unlock()
 	for _, name := range names {
 		t.state[name] = &livenessEntry{lastProbe: now}
+		t.startup.Reset(name)
 	}
 }
 
@@ -168,6 +177,7 @@ func (t *LivenessTracker) retain(serviceName string, names []string) {
 	for name := range t.state {
 		if !keep[name] && ownsContainer(serviceName, name) {
 			delete(t.state, name)
+			t.startup.Reset(name)
 		}
 	}
 	for name := range t.flagged {
@@ -201,24 +211,36 @@ func (t *LivenessTracker) entry(name string) *livenessEntry {
 // health.liveness block, or an HTTP probe but no port, is never probed.
 func (c *Controller) checkLiveness(ctx context.Context, targets []string, desired *store.DesiredService) livenessOutcome {
 	cfg := livenessProbeFor(desired)
-	if cfg == nil {
+	startup := startupProbeFor(desired)
+	if cfg == nil && startup == nil {
 		c.liveness.retain(c.serviceName, nil)
 		return livenessOutcome{}
 	}
 	c.liveness.retain(c.serviceName, targets)
 
-	interval := cfg.Interval
-	if interval <= 0 {
-		interval = defaultLivenessInterval
-	}
-	threshold := cfg.Failures
-	if threshold <= 0 {
-		threshold = defaultLivenessFailures
-	}
-
 	now := time.Now()
 	worst := livenessOutcome{}
 	for _, target := range targets {
+		if startup != nil {
+			held, out := c.checkReplicaStartup(ctx, target, desired, *startup, now)
+			if out.severity > worst.severity {
+				worst = out
+			}
+			if held {
+				continue
+			}
+		}
+		if cfg == nil {
+			continue
+		}
+		interval := cfg.Interval
+		if interval <= 0 {
+			interval = defaultLivenessInterval
+		}
+		threshold := cfg.Failures
+		if threshold <= 0 {
+			threshold = defaultLivenessFailures
+		}
 		out := c.checkReplicaLiveness(ctx, target, desired.NodeID, desired.Port, *cfg, interval, threshold, now)
 		if out.severity > worst.severity {
 			worst = out

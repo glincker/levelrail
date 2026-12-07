@@ -27,6 +27,8 @@ export interface ServiceProbe {
   follow_redirects?: boolean
   expected_status?: string
   exec?: string[]
+  // Healthy when a TCP connection to the service port opens.
+  tcp?: boolean
   interval?: number
   timeout?: number
   failures?: number
@@ -35,6 +37,8 @@ export interface ServiceProbe {
 export interface ServiceHealth {
   readiness?: ServiceProbe | null
   liveness?: ServiceProbe | null
+  // Holds liveness off until it passes once, for slow starters.
+  startup?: ServiceProbe | null
   // Nanoseconds; overrides how long a deploy waits for readiness.
   ready_timeout?: number
 }

@@ -267,7 +267,9 @@
       "properties": {
         "max_surge": { "description": "Extra replicas allowed above the target during a rolling deploy.", "$ref": "#/$defs/rolloutValue" },
         "max_unavailable": { "description": "Replicas allowed to be unavailable during a rolling deploy.", "$ref": "#/$defs/rolloutValue" },
-        "min_available": { "description": "Replicas that must stay available during a rolling deploy.", "$ref": "#/$defs/rolloutValue" }
+        "min_available": { "description": "Replicas that must stay available during a rolling deploy.", "$ref": "#/$defs/rolloutValue" },
+        "progress_deadline": { "description": "How long a rolling deploy may run, paused time excluded, before it stops: no further replicas of that release start, the previous release keeps serving and status shows ProgressDeadlineExceeded until the next deploy. Unset or 0s turns it off.", "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" },
+        "min_ready": { "description": "How long each new wave must stay ready before the next wave starts.", "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" }
       }
     },
     "canary": {
@@ -584,12 +586,13 @@
       "properties": {
         "readiness": { "description": "Probe that gates traffic to a new container.", "$ref": "#/$defs/probe" },
         "liveness": { "description": "Probe that restarts an unhealthy container.", "$ref": "#/$defs/probe" },
+        "startup": { "description": "Probe that holds liveness off until it passes once, for slow starters.", "$ref": "#/$defs/probe" },
         "readyTimeout": { "description": "How long a deploy waits for readiness to pass.", "default": "60s", "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" }
       }
     },
     "probe": {
       "type": "object",
-      "anyOf": [{ "required": ["path"] }, { "required": ["exec"] }],
+      "anyOf": [{ "required": ["path"] }, { "required": ["exec"] }, { "required": ["tcp"] }],
       "additionalProperties": false,
       "properties": {
         "path": { "description": "HTTP path to request.", "type": "string", "minLength": 1 },
@@ -612,6 +615,7 @@
             { "type": "array", "minItems": 1, "items": { "type": "string" } }
           ]
         },
+        "tcp": { "description": "Check that a TCP connection to the service port opens.", "type": "boolean" },
         "interval": { "description": "Time between checks.", "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" },
         "timeout": { "description": "Time to wait for a check.", "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" },
         "failures": { "description": "Consecutive failures before the probe fails.", "type": "integer", "minimum": 1 }
@@ -662,6 +666,15 @@
       "properties": {
         "memory": { "description": "Memory limit, such as 512Mi or 1Gi.", "type": "string", "pattern": "^[0-9]+(Mi|Gi)$" },
         "cpu": { "description": "CPU limit in cores.", "type": "number", "exclusiveMinimum": 0 },
+        "requests": {
+          "description": "Capacity placement and quota reserve. Unset fields use the limit.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "memory": { "description": "Reserved memory, such as 256Mi. At most the memory limit.", "type": "string", "pattern": "^[0-9]+(Mi|Gi)$" },
+            "cpu": { "description": "Reserved CPU in cores. At most the CPU limit.", "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
         "swapMemory": { "description": "Memory plus swap limit; needs memory.", "type": "string", "pattern": "^[0-9]+(Mi|Gi)$" },
         "cpuSet": { "description": "Host CPUs to pin to, such as 0-3 or 0,2.", "type": "string", "pattern": "^[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*$" },
         "gpu": {

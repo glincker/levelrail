@@ -176,11 +176,12 @@ Exactly one of `name` or `hostPath` must be set:
 | --- | --- | --- | --- | --- |
 | `readiness` | `Probe` | no | none | Checked before cutting traffic to a new container. See [Health checks](#health-checks). |
 | `liveness` | `Probe` | no | none | Checked on a running container to detect a crashloop. |
+| `startup` | `Probe` | no | none | Holds `liveness` off until it passes once, so a slow starter is not restarted while it boots. It is checked every `interval` (default 5s) and a container that fails it `failures` times in a row (default 30) is restarted. With no `readiness` probe, a deploy also waits on this probe before cutover. |
 | `readyTimeout` | string | no | `60s` | Duration string matching `^[0-9]+(ms\|s\|m\|h)$`. How long a fresh deploy waits for `readiness` to pass before the deploy is marked `ReadinessFailed`. Raise this for a service with a genuinely slow cold start (JVM warm-up, a large migration, a slow external connection) instead of it being falsely flagged as failed; the platform still self-heals on the next resync once the container is actually healthy, but this avoids the false signal in the meantime. |
 
 ### `Probe`
 
-A probe is either an HTTP(S) request (set `path`) or a command run inside the container (set `exec`), never both.
+A probe is an HTTP(S) request (set `path`), a command run inside the container (set `exec`), or a TCP connect to the service port (set `tcp: true`). Set exactly one.
 
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -191,13 +192,14 @@ A probe is either an HTTP(S) request (set `path`) or a command run inside the co
 | `follow_redirects` | boolean | no | follow | `false` judges a 3xx response itself against `expected_status` instead of following it. Left unset, redirects are followed (up to `APP_PROBE_MAX_REDIRECTS`, default 10), which is how probes behaved before this field existed. |
 | `expected_status` | string, integer, or list | no | `200-299` | Accepted status codes: a code (`204`), a range (`200-399`), a comma-separated string (`"200,301-302"`), or a list (`[200, "301-302"]`). |
 | `exec` | string or list | one of `path`/`exec` | none | A string runs through `/bin/sh -c`; a list runs as argv (for images with no shell). Exit code 0 means healthy. Runs through the Docker Engine API, bounded by `timeout`; its output (capped at `APP_PROBE_EXEC_OUTPUT_BYTES`, default 512) shows up in the failure reason. A command that hangs past `timeout` is reported as failed, but Docker has no API to kill an exec'd process, so it keeps running inside the container. |
+| `tcp` | boolean | one of `path`/`exec`/`tcp` | `false` | Healthy when a TCP connection to the service `port` opens. Needs a `port`, and cannot be combined with `path` or `exec`. |
 | `interval` | string | no | `2s` (`APP_PROBE_DEFAULT_INTERVAL`) | Duration string matching `^[0-9]+(ms\|s\|m\|h)$`, for example `5s`. |
 | `timeout` | string | no | `2s` (`APP_PROBE_DEFAULT_TIMEOUT`) | Same duration pattern as `interval`. |
 | `failures` | integer | no | none | Minimum 1 if set. |
 
 ### Health checks
 
-Readiness gates cutover: the new container must pass it before the old one is retired. Liveness runs on every reconcile pass against a running container and restarts it after `failures` consecutive failures. An HTTP probe needs a `port`; an exec probe does not, so a worker with nothing listening can still have one.
+Readiness gates cutover: the new container must pass it before the old one is retired. A `startup` probe holds liveness off until a slow start finishes. Liveness runs on every reconcile pass against a running container and restarts it after `failures` consecutive failures. An HTTP probe needs a `port`; an exec probe does not, so a worker with nothing listening can still have one.
 
 ```yaml
 health:
@@ -230,6 +232,7 @@ A Compose file's `healthcheck:` is translated into a readiness probe: a `curl`/`
 | --- | --- | --- | --- | --- |
 | `memory` | string | no | none | Pattern `^[0-9]+(Mi\|Gi)$`, for example `512Mi`. |
 | `cpu` | number | no | none | Must be greater than 0 if set. |
+| `requests` | object | no | the limits | `memory` (same pattern as `memory`) and `cpu` (cores). The capacity placement and team or project quotas reserve for each replica. A field left out reserves its limit, so an app without `requests` is counted exactly as before. Each request may not exceed its limit. The limits stay the container's cgroup cap. |
 | `swapMemory` | string | no | none | Same pattern as `memory`. Docker's `MemorySwap`: the combined memory+swap ceiling, not swap on top of memory, so it must be at least `memory` and requires `memory` to also be set. |
 | `cpuSet` | string | no | none | Docker's `cpuset-cpus` format, for example `0-3` or `0,2`. Pins the container to specific host CPUs. |
 | `gpu` | `all`, integer, or object | no | none | Requests NVIDIA GPUs. `all`, a count such as `2`, or `{count: 2}` / `{devices: ["0", "GPU-uuid"]}` (device indexes or UUIDs win over count). The app is refused on a node without a GPU and the nvidia container runtime, and moving it to such a node is rejected. See [AI models](/ai-models#gpu-nodes). |
@@ -565,6 +568,7 @@ Checked by `ValidateLabels` (`internal/spec/labels.go`):
 
 **Resource limits**
 
+- `resources.requests.memory` and `resources.requests.cpu` may not exceed `resources.memory` and `resources.cpu` when both are set.
 - `resources.swapMemory` requires `resources.memory` to also be set.
 - `resources.swapMemory` must be at least `resources.memory` (checked during deploy translation in `internal/deploy`, since both values need byte conversion). Docker's `MemorySwap` is the combined memory+swap ceiling, not swap on top of memory.
 

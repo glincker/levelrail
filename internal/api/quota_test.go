@@ -255,3 +255,29 @@ func TestQuota_StandingShmOnlyAppsCountTowardMemory(t *testing.T) {
 		t.Fatalf("third shm-only create = %d %s, want 409", code, body)
 	}
 }
+
+func TestQuota_TinyRequestCannotHideLargeLimit(t *testing.T) {
+	rt, db, cookie, proj := quotaFixture(t)
+	if err := db.SetQuota(context.Background(), quota.ScopeProject, proj, quota.Amounts{MemoryBytes: 4 << 30}); err != nil {
+		t.Fatal(err)
+	}
+	huge := fmt.Sprintf(`,"resources":{"memory_bytes":%d,"request_memory_bytes":%d}`, int64(64)<<30, int64(1)<<20)
+	if code, body := createQuotaApp(t, rt, cookie, "huge", proj, huge); code != http.StatusConflict || !strings.Contains(body, "memory quota") {
+		t.Fatalf("64Gi limit with a 1Mi request = %d %s, want 409 on the memory quota", code, body)
+	}
+	inverted := fmt.Sprintf(`,"resources":{"memory_bytes":%d,"request_memory_bytes":%d}`, int64(1)<<20, int64(2)<<20)
+	if code, body := createQuotaApp(t, rt, cookie, "inv", proj, inverted); code != http.StatusBadRequest || !strings.Contains(body, "request_memory_bytes") {
+		t.Fatalf("request above limit = %d %s, want 400", code, body)
+	}
+	ok := fmt.Sprintf(`,"resources":{"memory_bytes":%d,"request_memory_bytes":%d}`, int64(1)<<30, int64(1)<<20)
+	if code, body := createQuotaApp(t, rt, cookie, "fits", proj, ok); code != http.StatusCreated {
+		t.Fatalf("1Gi limit = %d %s, want 201", code, body)
+	}
+	used, err := db.QuotaUsage(context.Background(), quota.ScopeProject, proj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if used.MemoryBytes != 1<<30 {
+		t.Fatalf("stored usage = %d, want the 1Gi limit, not the request", used.MemoryBytes)
+	}
+}

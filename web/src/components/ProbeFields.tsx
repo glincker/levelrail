@@ -40,11 +40,17 @@ import { Switch } from '@/components/ui/switch'
 export interface HealthFormValues {
   readiness: ProbeFormValues
   liveness: ProbeFormValues
+  startup: ProbeFormValues
 }
 
-type Prefix = 'readiness' | 'liveness'
+type Prefix = 'readiness' | 'liveness' | 'startup'
 type BoolField =
-  'enabled' | 'useExec' | 'https' | 'tlsSkipVerify' | 'followRedirects'
+  | 'enabled'
+  | 'useExec'
+  | 'useTcp'
+  | 'https'
+  | 'tlsSkipVerify'
+  | 'followRedirects'
 
 interface ProbeFieldsProps {
   title: string
@@ -144,6 +150,8 @@ export function ProbeFields({
   const presets = catalog?.presets ?? []
   const [showAllPresets, setShowAllPresets] = useState(false)
   const [pickedCustom, setPickedCustom] = useState(false)
+  // A startup probe is tuned like liveness: slow, patient defaults.
+  const timingKind = fieldPrefix === 'readiness' ? 'readiness' : 'liveness'
 
   const currentSummary = currentProbe
     ? `Currently: ${describeProbe(currentProbe)}, every ${formatDurationNs(currentProbe.interval)}`
@@ -151,8 +159,9 @@ export function ProbeFields({
 
   function applyPreset(path: string) {
     setPickedCustom(false)
-    const defaults = presetTiming(catalog?.[fieldPrefix], fieldPrefix)
+    const defaults = presetTiming(catalog?.[timingKind], timingKind)
     setValue(`${fieldPrefix}.useExec`, false, { shouldDirty: true })
+    setValue(`${fieldPrefix}.useTcp`, false, { shouldDirty: true })
     setValue(`${fieldPrefix}.path`, path, {
       shouldDirty: true,
       shouldValidate: true,
@@ -171,7 +180,8 @@ export function ProbeFields({
   function useCustomPath() {
     setPickedCustom(true)
     setValue(`${fieldPrefix}.useExec`, false, { shouldDirty: true })
-    const defaults = probeTimingDefaults(fieldPrefix)
+    setValue(`${fieldPrefix}.useTcp`, false, { shouldDirty: true })
+    const defaults = probeTimingDefaults(timingKind)
     if (value.intervalSeconds === '') {
       setValue(`${fieldPrefix}.intervalSeconds`, defaults.intervalSeconds, {
         shouldDirty: true,
@@ -214,14 +224,25 @@ export function ProbeFields({
 
       {value.enabled ? (
         <FieldGroup className="mt-3 gap-2">
-          <ToggleField
-            control={control}
-            fieldPrefix={fieldPrefix}
-            name="useExec"
-            label="Run a command instead of HTTP"
-            description="Exit code 0 inside the container means healthy."
-          />
-          {value.useExec ? (
+          {value.useTcp ? null : (
+            <ToggleField
+              control={control}
+              fieldPrefix={fieldPrefix}
+              name="useExec"
+              label="Run a command instead of HTTP"
+              description="Exit code 0 inside the container means healthy."
+            />
+          )}
+          {value.useExec ? null : (
+            <ToggleField
+              control={control}
+              fieldPrefix={fieldPrefix}
+              name="useTcp"
+              label="Check a TCP connection instead of HTTP"
+              description="Healthy when a connection to the service port opens."
+            />
+          )}
+          {value.useTcp ? null : value.useExec ? (
             <Field>
               <FieldLabel htmlFor={`${fieldPrefix}-exec`}>Command</FieldLabel>
               <Input
@@ -318,7 +339,7 @@ export function ProbeFields({
             control={control}
             register={register}
             formState={formState}
-            useExec={value.useExec}
+            useExec={value.useExec || value.useTcp}
             https={value.https}
           />
         </FieldGroup>

@@ -22,6 +22,7 @@ type probeFields struct {
 	FollowRedirects *bool    `json:"follow_redirects,omitempty" yaml:"follow_redirects,omitempty"`
 	ExpectedStatus  string   `json:"expected_status,omitempty" yaml:"expected_status,omitempty"`
 	Exec            []string `json:"exec,omitempty" yaml:"exec,omitempty"`
+	TCP             bool     `json:"tcp,omitempty" yaml:"tcp,omitempty"`
 	Interval        string   `json:"interval,omitempty" yaml:"interval,omitempty"`
 	Timeout         string   `json:"timeout,omitempty" yaml:"timeout,omitempty"`
 	Failures        int      `json:"failures,omitempty" yaml:"failures,omitempty"`
@@ -30,14 +31,17 @@ type probeFields struct {
 type healthFields struct {
 	Readiness    *probeFields `json:"readiness,omitempty" yaml:"readiness,omitempty"`
 	Liveness     *probeFields `json:"liveness,omitempty" yaml:"liveness,omitempty"`
+	Startup      *probeFields `json:"startup,omitempty" yaml:"startup,omitempty"`
 	ReadyTimeout string       `json:"readyTimeout,omitempty" yaml:"readyTimeout,omitempty"`
 }
 
 // rolloutFields mirrors the app rollout policy; empty values inherit env defaults.
 type rolloutFields struct {
-	MaxSurge       string `json:"max_surge,omitempty" yaml:"max_surge,omitempty"`
-	MaxUnavailable string `json:"max_unavailable,omitempty" yaml:"max_unavailable,omitempty"`
-	MinAvailable   string `json:"min_available,omitempty" yaml:"min_available,omitempty"`
+	MaxSurge         string `json:"max_surge,omitempty" yaml:"max_surge,omitempty"`
+	MaxUnavailable   string `json:"max_unavailable,omitempty" yaml:"max_unavailable,omitempty"`
+	MinAvailable     string `json:"min_available,omitempty" yaml:"min_available,omitempty"`
+	ProgressDeadline string `json:"progress_deadline,omitempty" yaml:"progress_deadline,omitempty"`
+	MinReady         string `json:"min_ready,omitempty" yaml:"min_ready,omitempty"`
 }
 
 // fileFields is one non-secret inline file; secret files never appear in documents.
@@ -64,7 +68,7 @@ func rolloutFromSpec(r *spec.Rollout) *rolloutFields {
 	if r == nil {
 		return nil
 	}
-	out := rolloutFields{MaxSurge: r.MaxSurge, MaxUnavailable: r.MaxUnavailable, MinAvailable: r.MinAvailable}
+	out := rolloutFields{MaxSurge: r.MaxSurge, MaxUnavailable: r.MaxUnavailable, MinAvailable: r.MinAvailable, ProgressDeadline: r.ProgressDeadline, MinReady: r.MinReady}
 	if out == (rolloutFields{}) {
 		return nil
 	}
@@ -138,6 +142,13 @@ type resourceFields struct {
 	CPU        float64 `json:"cpu,omitempty" yaml:"cpu,omitempty"`
 	SwapMemory string  `json:"swapMemory,omitempty" yaml:"swapMemory,omitempty"`
 	CPUSet     string  `json:"cpuSet,omitempty" yaml:"cpuSet,omitempty"`
+	// Requests is what placement and quota reserve; empty means the limits.
+	Requests requestFields `json:"requests,omitzero" yaml:"requests,omitempty"`
+}
+
+type requestFields struct {
+	Memory string  `json:"memory,omitempty" yaml:"memory,omitempty"`
+	CPU    float64 `json:"cpu,omitempty" yaml:"cpu,omitempty"`
 }
 
 // securityFields is the declared per-app hardening; nil pointer fields inherit.
@@ -264,7 +275,7 @@ func probeFromSpec(p *spec.Probe) (*probeFields, error) {
 		return nil, err
 	}
 	return &probeFields{Path: p.Path, Scheme: p.Scheme, Host: p.Host, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
-		ExpectedStatus: string(p.ExpectedStatus), Exec: []string(p.Exec), Interval: iv, Timeout: to, Failures: p.Failures}, nil
+		ExpectedStatus: string(p.ExpectedStatus), Exec: []string(p.Exec), TCP: p.TCP, Interval: iv, Timeout: to, Failures: p.Failures}, nil
 }
 
 func healthFromSpec(h *spec.Health) (*healthFields, error) {
@@ -279,6 +290,9 @@ func healthFromSpec(h *spec.Health) (*healthFields, error) {
 	if out.Liveness, err = probeFromSpec(h.Liveness); err != nil {
 		return nil, fmt.Errorf("liveness: %w", err)
 	}
+	if out.Startup, err = probeFromSpec(h.Startup); err != nil {
+		return nil, fmt.Errorf("startup: %w", err)
+	}
 	if out.ReadyTimeout, err = normDuration(h.ReadyTimeout); err != nil {
 		return nil, fmt.Errorf("readyTimeout: %w", err)
 	}
@@ -286,7 +300,7 @@ func healthFromSpec(h *spec.Health) (*healthFields, error) {
 }
 
 func nonEmptyHealth(h *healthFields) *healthFields {
-	if h == nil || (h.Readiness == nil && h.Liveness == nil && h.ReadyTimeout == "") {
+	if h == nil || (h.Readiness == nil && h.Liveness == nil && h.Startup == nil && h.ReadyTimeout == "") {
 		return nil
 	}
 	return h
@@ -297,14 +311,14 @@ func probeFromStore(p *store.ServiceProbe) *probeFields {
 		return nil
 	}
 	return &probeFields{Path: p.Path, Scheme: p.Scheme, Host: p.Host, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
-		ExpectedStatus: p.ExpectedStatus, Exec: p.Exec, Interval: fmtDuration(p.Interval), Timeout: fmtDuration(p.Timeout), Failures: p.Failures}
+		ExpectedStatus: p.ExpectedStatus, Exec: p.Exec, TCP: p.TCP, Interval: fmtDuration(p.Interval), Timeout: fmtDuration(p.Timeout), Failures: p.Failures}
 }
 
 func healthFromStore(h *store.ServiceHealth) *healthFields {
 	if h == nil {
 		return nil
 	}
-	return nonEmptyHealth(&healthFields{Readiness: probeFromStore(h.Readiness), Liveness: probeFromStore(h.Liveness), ReadyTimeout: fmtDuration(h.ReadyTimeout)})
+	return nonEmptyHealth(&healthFields{Readiness: probeFromStore(h.Readiness), Liveness: probeFromStore(h.Liveness), Startup: probeFromStore(h.Startup), ReadyTimeout: fmtDuration(h.ReadyTimeout)})
 }
 
 func resourcesFromSpec(r *spec.Resources) *resourceFields {
@@ -312,6 +326,9 @@ func resourcesFromSpec(r *spec.Resources) *resourceFields {
 		return nil
 	}
 	out := resourceFields{Memory: r.Memory, CPU: r.CPU, SwapMemory: r.SwapMemory, CPUSet: r.CPUSet}
+	if r.Requests != nil {
+		out.Requests = requestFields{Memory: r.Requests.Memory, CPU: r.Requests.CPU}
+	}
 	if out == (resourceFields{}) {
 		return nil
 	}
@@ -332,6 +349,12 @@ func resourcesFromStore(r *store.ServiceResources) *resourceFields {
 	if r.NanoCPUs > 0 {
 		out.CPU = float64(r.NanoCPUs) / 1e9
 	}
+	if r.RequestMemoryBytes > 0 {
+		out.Requests.Memory = memoryString(r.RequestMemoryBytes)
+	}
+	if r.RequestNanoCPUs > 0 {
+		out.Requests.CPU = float64(r.RequestNanoCPUs) / 1e9
+	}
 	if out == (resourceFields{}) {
 		return nil
 	}
@@ -345,7 +368,7 @@ func probeToStore(p *probeFields) *store.ServiceProbe {
 	iv, _ := time.ParseDuration(p.Interval)
 	to, _ := time.ParseDuration(p.Timeout)
 	return &store.ServiceProbe{Path: p.Path, Scheme: p.Scheme, Host: p.Host, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
-		ExpectedStatus: p.ExpectedStatus, Exec: p.Exec, Interval: iv, Timeout: to, Failures: p.Failures}
+		ExpectedStatus: p.ExpectedStatus, Exec: p.Exec, TCP: p.TCP, Interval: iv, Timeout: to, Failures: p.Failures}
 }
 
 func healthToStore(h *healthFields) *store.ServiceHealth {
@@ -353,7 +376,7 @@ func healthToStore(h *healthFields) *store.ServiceHealth {
 		return nil
 	}
 	rt, _ := time.ParseDuration(h.ReadyTimeout)
-	return &store.ServiceHealth{Readiness: probeToStore(h.Readiness), Liveness: probeToStore(h.Liveness), ReadyTimeout: rt}
+	return &store.ServiceHealth{Readiness: probeToStore(h.Readiness), Liveness: probeToStore(h.Liveness), Startup: probeToStore(h.Startup), ReadyTimeout: rt}
 }
 
 func resourcesToStore(r *resourceFields) *store.ServiceResources {
@@ -367,6 +390,10 @@ func resourcesToStore(r *resourceFields) *store.ServiceResources {
 	if r.SwapMemory != "" {
 		out.SwapMemoryBytes, _ = parseMemory(r.SwapMemory)
 	}
+	if r.Requests.Memory != "" {
+		out.RequestMemoryBytes, _ = parseMemory(r.Requests.Memory)
+	}
+	out.RequestNanoCPUs = int64(r.Requests.CPU * 1e9)
 	return &out
 }
 

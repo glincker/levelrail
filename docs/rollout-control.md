@@ -18,6 +18,8 @@ services:
       max_surge: 2          # up to 2 extra replicas while a wave starts
       max_unavailable: 25%  # up to 1 of 6 replicas may be down during the rollout
       min_available: 4      # voluntary operations must leave 4 replicas up
+      progress_deadline: 10m  # stop a rollout still running after 10 minutes
+      min_ready: 30s          # a new wave stays ready 30 seconds before the next starts
 ```
 
 Each value is a whole number or a percent of `replicas`. Percents round up
@@ -41,6 +43,10 @@ previous release keeps old replicas running on purpose (see
 If a new replica fails readiness or crash loops, the rollout stops at that
 wave. The usual crash loop rollback then applies, the same as for a single
 replica deploy.
+
+## Progress deadline and min ready time
+
+`progress_deadline` and `min_ready` are Go durations such as `10m` or `30s`, and `min_ready` must be shorter than `progress_deadline`. They are saved with the rest of the block and by `PUT /api/v1/apps/{name}/rollout`. A rollout still starting waves after `progress_deadline` (time spent paused does not count) fails with the `ProgressDeadlineExceeded` reason: it starts no further replicas of that release, the previous release keeps serving, and later passes keep that status until a new image or a redeploy starts a fresh rollout with its own clock. It does not roll back on its own. After each wave but the last, the rollout waits `min_ready` (the reconciler requeues rather than blocking) and checks the new replicas are still running before the next wave starts and the old replicas retire. Both are off by default.
 
 ## Pause and resume
 
@@ -73,6 +79,8 @@ rollout uses the new value.
 | `rollout.max_surge` | default `max_surge` | `APP_ROLLOUT_MAX_SURGE` |
 | `rollout.max_unavailable` | default `max_unavailable` | `APP_ROLLOUT_MAX_UNAVAILABLE` |
 | `rollout.min_available` | default `min_available` | `APP_ROLLOUT_MIN_AVAILABLE` |
+| `rollout.progress_deadline` | default `progress_deadline`, empty is off | `APP_ROLLOUT_PROGRESS_DEADLINE` |
+| `rollout.min_ready` | default `min_ready`, empty is off | `APP_ROLLOUT_MIN_READY` |
 
 The env variable only seeds a setting that was never saved. With nothing
 set, a rollout replaces one replica at a time and keeps every replica

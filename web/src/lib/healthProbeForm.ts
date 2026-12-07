@@ -30,6 +30,7 @@ export const probeSchema = z
   .object({
     enabled: z.boolean(),
     useExec: z.boolean(),
+    useTcp: z.boolean(),
     path: z.string().trim(),
     https: z.boolean(),
     host: z.string().trim(),
@@ -46,7 +47,9 @@ export const probeSchema = z
     const issue = (path: string, message: string) =>
       ctx.addIssue({ code: 'custom', message, path: [path] })
 
-    if (data.useExec) {
+    if (data.useTcp) {
+      // A TCP connect needs no path or command.
+    } else if (data.useExec) {
       if (!data.execCommand) issue('execCommand', 'Command is required')
     } else {
       if (!data.path) issue('path', 'Path is required')
@@ -100,6 +103,7 @@ export function toProbeFieldValues(
   return {
     enabled: !!probe,
     useExec: !!probe?.exec?.length,
+    useTcp: !!probe?.tcp,
     path: probe?.path ?? '',
     https: probe?.scheme === 'https',
     host: probe?.host ?? '',
@@ -116,20 +120,22 @@ export function toProbeFieldValues(
 
 export function toProbe(values: ProbeFormValues): ServiceProbe | null {
   if (!values.enabled) return null
-  const probe: ServiceProbe = values.useExec
-    ? { path: '', exec: ['/bin/sh', '-c', values.execCommand.trim()] }
-    : {
-        path: values.path.trim(),
-        follow_redirects: values.followRedirects,
-        ...(values.https ? { scheme: 'https' as const } : {}),
-        ...(values.https && values.tlsSkipVerify
-          ? { tls_skip_verify: true }
-          : {}),
-        ...(values.host ? { host: values.host.trim() } : {}),
-        ...(values.expectedStatus
-          ? { expected_status: values.expectedStatus.trim() }
-          : {}),
-      }
+  const probe: ServiceProbe = values.useTcp
+    ? { path: '', tcp: true }
+    : values.useExec
+      ? { path: '', exec: ['/bin/sh', '-c', values.execCommand.trim()] }
+      : {
+          path: values.path.trim(),
+          follow_redirects: values.followRedirects,
+          ...(values.https ? { scheme: 'https' as const } : {}),
+          ...(values.https && values.tlsSkipVerify
+            ? { tls_skip_verify: true }
+            : {}),
+          ...(values.host ? { host: values.host.trim() } : {}),
+          ...(values.expectedStatus
+            ? { expected_status: values.expectedStatus.trim() }
+            : {}),
+        }
   if (values.intervalSeconds !== '') {
     probe.interval = Math.round(Number(values.intervalSeconds) * NS_PER_SECOND)
   }
@@ -143,6 +149,7 @@ export function toProbe(values: ProbeFormValues): ServiceProbe | null {
 
 // Short human summary of a saved probe for the card's "Currently:" line.
 export function describeProbe(probe: ServiceProbe): string {
+  if (probe.tcp) return 'TCP connect to the service port'
   if (probe.exec?.length) return `exec ${execToCommand(probe.exec)}`
   const scheme = probe.scheme ?? 'http'
   const status = probe.expected_status ?? '200-299'

@@ -185,6 +185,9 @@ func validateDatabaseResource(d databaseResource) error {
 	if d.Version == "" {
 		return errors.New("version is required")
 	}
+	if err := validateServiceResources(d.Resources); err != nil {
+		return err
+	}
 	return database.ValidateEngineVersion(d.Engine, d.Version)
 }
 
@@ -828,6 +831,10 @@ func (rt *Router) handleSetDatabaseResources(w http.ResponseWriter, r *http.Requ
 
 	var req setDatabaseResourcesRequest
 	if !decodeReq(w, r, &req) {
+		return
+	}
+	if err := validateServiceResources(req.Resources); err != nil {
+		writeAppInvalid(w, err)
 		return
 	}
 

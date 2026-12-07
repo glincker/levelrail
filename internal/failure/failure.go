@@ -126,6 +126,7 @@ var RolloutFailureReasons = map[string]bool{
 	deploysafety.ReasonExitedDuringWindow:       true,
 	deploysafety.ReasonRestartedDuringWindow:    true,
 	deploysafety.ReasonGateTimeout:              true,
+	deploysafety.ReasonProgressDeadline:         true,
 }
 
 var ansiRe = regexp.MustCompile("\x1b\\[[0-9;?]*[A-Za-z]")

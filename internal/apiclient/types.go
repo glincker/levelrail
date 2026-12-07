@@ -38,6 +38,7 @@ type ServiceProbe struct {
 	FollowRedirects *bool    `json:"follow_redirects,omitempty"`
 	ExpectedStatus  string   `json:"expected_status,omitempty"`
 	Exec            []string `json:"exec,omitempty"`
+	TCP             bool     `json:"tcp,omitempty"`
 	Interval        int64    `json:"interval,omitempty"`
 	Timeout         int64    `json:"timeout,omitempty"`
 	Failures        int      `json:"failures,omitempty"`
@@ -47,6 +48,7 @@ type ServiceProbe struct {
 type ServiceHealth struct {
 	Readiness    *ServiceProbe `json:"readiness,omitempty"`
 	Liveness     *ServiceProbe `json:"liveness,omitempty"`
+	Startup      *ServiceProbe `json:"startup,omitempty"`
 	ReadyTimeout int64         `json:"ready_timeout,omitempty"`
 	Restart      string        `json:"restart,omitempty"`
 }

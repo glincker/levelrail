@@ -105,11 +105,11 @@ func serviceReservation(res *store.ServiceResources, replicas int) quota.Amounts
 	}
 	n := int64(max(replicas, 1))
 	// /dev/shm is charged to the memory cgroup, so mem_limit bounds it when set.
-	mem := res.MemoryBytes
+	mem, nano := res.QuotaCharge()
 	if mem == 0 {
 		mem = res.ShmSizeBytes
 	}
-	return quota.Amounts{MemoryBytes: mem * n, NanoCPUs: res.NanoCPUs * n}
+	return quota.Amounts{MemoryBytes: mem * n, NanoCPUs: nano * n}
 }
 
 // quotaDenial is a refused change, naming the scope, limit and usage.

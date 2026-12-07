@@ -70,13 +70,15 @@ func (db *DB) QuotaScopeIDs(ctx context.Context, scope string) ([]string, error)
 	return out, rows.Err()
 }
 
-// A service reserves its memory and CPU once per replica. /dev/shm is tmpfs
-// charged to the memory cgroup, so it counts only when no memory limit bounds it.
+// A service is charged max(request, limit) once per replica, matching
+// ServiceResources.QuotaCharge. /dev/shm is tmpfs charged to the memory
+// cgroup, so it counts only when no memory size bounds it.
 const (
-	quotaMemExpr = `(CASE WHEN COALESCE(json_extract(s.resources, '$.memory_bytes'), 0) > 0
-		THEN json_extract(s.resources, '$.memory_bytes')
+	quotaMemOne  = `MAX(COALESCE(json_extract(s.resources, '$.memory_bytes'), 0), COALESCE(json_extract(s.resources, '$.request_memory_bytes'), 0))`
+	quotaMemExpr = `(CASE WHEN ` + quotaMemOne + ` > 0
+		THEN ` + quotaMemOne + `
 		ELSE COALESCE(json_extract(s.resources, '$.shm_size_bytes'), 0) END) * MAX(s.replicas, 1)`
-	quotaCPUExpr = `COALESCE(json_extract(s.resources, '$.nano_cpus'), 0) * MAX(s.replicas, 1)`
+	quotaCPUExpr = `MAX(COALESCE(json_extract(s.resources, '$.nano_cpus'), 0), COALESCE(json_extract(s.resources, '$.request_nano_cpus'), 0)) * MAX(s.replicas, 1)`
 )
 
 // QuotaUsage totals what a team or project currently holds. Preview apps
@@ -103,8 +105,8 @@ func (db *DB) QuotaUsage(ctx context.Context, scope, scopeID string) (quota.Amou
 	var dbCount, dbMem, dbCPU int64
 	err = db.QueryRowContext(ctx, `
 		SELECT COUNT(*),
-			COALESCE(SUM(COALESCE(json_extract(d.resources, '$.memory_bytes'), 0)), 0),
-			COALESCE(SUM(COALESCE(json_extract(d.resources, '$.nano_cpus'), 0)), 0)
+			COALESCE(SUM(MAX(COALESCE(json_extract(d.resources, '$.memory_bytes'), 0), COALESCE(json_extract(d.resources, '$.request_memory_bytes'), 0))), 0),
+			COALESCE(SUM(MAX(COALESCE(json_extract(d.resources, '$.nano_cpus'), 0), COALESCE(json_extract(d.resources, '$.request_nano_cpus'), 0))), 0)
 		FROM desired_databases d `+dbJoin+` WHERE `+dbWhere, scopeID).Scan(&dbCount, &dbMem, &dbCPU)
 	if err != nil {
 		return quota.Amounts{}, fmt.Errorf("store: quota usage databases %s/%s: %w", scope, scopeID, err)

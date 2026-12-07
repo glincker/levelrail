@@ -41,6 +41,10 @@ func (c *Controller) deployReadinessProbeFor(desired *store.DesiredService) *sto
 	if p := readinessProbeFor(desired); p != nil {
 		return p
 	}
+	// With no readiness probe, the startup probe is the deploy's gate.
+	if p := startupProbeFor(desired); p != nil {
+		return p
+	}
 	if c.gateDefaults != nil && desired.Port > 0 {
 		return &store.ServiceProbe{TCP: true}
 	}

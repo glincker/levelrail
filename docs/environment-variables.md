@@ -702,6 +702,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ROLLOUT_MAX_SURGE` | [`rollout.max_surge`](/runtime-settings#deploys) | `1` |
 | `APP_ROLLOUT_MAX_UNAVAILABLE` | [`rollout.max_unavailable`](/runtime-settings#deploys) | `0` |
 | `APP_ROLLOUT_MIN_AVAILABLE` | [`rollout.min_available`](/runtime-settings#deploys) | `0` |
+| `APP_ROLLOUT_MIN_READY` | [`rollout.min_ready`](/runtime-settings#deploys) | empty |
+| `APP_ROLLOUT_PROGRESS_DEADLINE` | [`rollout.progress_deadline`](/runtime-settings#deploys) | empty |
 | `APP_RUNTIME_CAP_ADD_ENABLED` | [`runtime.cap_add_enabled`](/runtime-settings#deploys) | `0` |
 | `APP_RUNTIME_DNS_MAX` | [`runtime.dns_max`](/runtime-settings#deploys) | `3` |
 | `APP_RUNTIME_EXTRA_HOSTS_MAX` | [`runtime.extra_hosts_max`](/runtime-settings#deploys) | `32` |

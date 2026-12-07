@@ -40,6 +40,16 @@ func validateServiceResources(r *store.ServiceResources) error {
 			return resourcesError{fmt.Sprintf("resources.%s must not be negative", f.name)}
 		}
 	}
+	// A request above its limit would reserve capacity the container can never use.
+	if r.RequestMemoryBytes < 0 || r.RequestNanoCPUs < 0 {
+		return resourcesError{"resources.request_memory_bytes and request_nano_cpus must not be negative"}
+	}
+	if r.MemoryBytes > 0 && r.RequestMemoryBytes > r.MemoryBytes {
+		return resourcesError{fmt.Sprintf("resources.request_memory_bytes %d is above memory_bytes %d", r.RequestMemoryBytes, r.MemoryBytes)}
+	}
+	if r.NanoCPUs > 0 && r.RequestNanoCPUs > r.NanoCPUs {
+		return resourcesError{fmt.Sprintf("resources.request_nano_cpus %d is above nano_cpus %d", r.RequestNanoCPUs, r.NanoCPUs)}
+	}
 	if r.GPU != nil && r.GPU.Count < -1 {
 		return resourcesError{"resources.gpu.count must be -1 (every GPU) or more"}
 	}

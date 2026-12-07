@@ -31,6 +31,7 @@ var reasonCatalog = []ReasonInfo{
 	{ReasonExitedDuringWindow, ReasonKindGate, "The new container was ready but exited during the stability window.", "Read the app logs for the crash cause, fix it and redeploy."},
 	{ReasonRestartedDuringWindow, ReasonKindGate, "The new container restarted during the stability window, so it was not trusted with traffic.", "Read the app logs for the restart cause, fix it and redeploy."},
 	{ReasonGateTimeout, ReasonKindGate, "The stability gate did not finish inside its time limit.", "Check that the app starts promptly and the probe responds, then redeploy."},
+	{ReasonProgressDeadline, ReasonKindGate, "The rolling deploy did not finish inside its progress deadline, so it was stopped and the previous release stays in place.", "Check why new replicas are slow to become ready, then raise rollout.progress_deadline or fix the app and redeploy."},
 	{ReasonWatchCrashloop, ReasonKindWatch, "The live release started crash looping after cutover.", "Read the app logs, fix the crash or roll back to the previous release."},
 	{ReasonWatchOOMKilled, ReasonKindWatch, "The live release was killed for memory after cutover.", "Raise the app memory limit or roll back to the previous release."},
 	{ReasonWatchExited, ReasonKindWatch, "The live release exited after cutover.", "Read the app logs for the exit cause or roll back to the previous release."},

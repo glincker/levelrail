@@ -13,6 +13,10 @@ type Rollout struct {
 	MaxSurge       string `yaml:"max_surge,omitempty"`
 	MaxUnavailable string `yaml:"max_unavailable,omitempty"`
 	MinAvailable   string `yaml:"min_available,omitempty"`
+	// ProgressDeadline stops a rollout that has not finished in this long,
+	// leaving the previous release serving; MinReady keeps a new wave ready this long before the next.
+	ProgressDeadline string `yaml:"progress_deadline,omitempty"`
+	MinReady         string `yaml:"min_ready,omitempty"`
 }
 
 // Policy converts the block to its rolloutpolicy form; nil is empty.
@@ -20,7 +24,10 @@ func (r *Rollout) Policy() rolloutpolicy.Policy {
 	if r == nil {
 		return rolloutpolicy.Policy{}
 	}
-	return rolloutpolicy.Policy{MaxSurge: r.MaxSurge, MaxUnavailable: r.MaxUnavailable, MinAvailable: r.MinAvailable}
+	return rolloutpolicy.Policy{
+		MaxSurge: r.MaxSurge, MaxUnavailable: r.MaxUnavailable, MinAvailable: r.MinAvailable,
+		ProgressDeadline: r.ProgressDeadline, MinReady: r.MinReady,
+	}
 }
 
 // Validate checks the block's values; nil is valid.

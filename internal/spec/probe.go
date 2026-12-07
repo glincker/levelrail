@@ -125,6 +125,7 @@ func (p Probe) ProbeConfig() (probe.Config, error) {
 		FollowRedirects: p.FollowRedirects,
 		ExpectedStatus:  string(p.ExpectedStatus),
 		Exec:            []string(p.Exec),
+		TCP:             p.TCP,
 		Interval:        interval,
 		Timeout:         timeout,
 	}, nil
@@ -149,7 +150,7 @@ func (h *Health) Validate(service string) error {
 	for _, pr := range []struct {
 		name  string
 		probe *Probe
-	}{{"readiness", h.Readiness}, {"liveness", h.Liveness}} {
+	}{{"readiness", h.Readiness}, {"liveness", h.Liveness}, {"startup", h.Startup}} {
 		if pr.probe == nil {
 			continue
 		}
