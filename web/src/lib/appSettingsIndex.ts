@@ -7,7 +7,7 @@ import type {
 
 export type SettingId = SettingsCardKey | 'healthProbe' | 'sleep'
 
-// Health and Sleep entries join once their pages handle ?panel.
+// Sleep entries join once its page handles ?panel; the health probe is listed by the palette hook.
 export type AppSettingPage = 'deploy-settings'
 
 export const APP_SETTING_PAGE_PATH = {

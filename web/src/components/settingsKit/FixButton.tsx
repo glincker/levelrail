@@ -17,6 +17,8 @@ export interface FixButtonProps {
   /** Rejects on failure; should invalidate the source query on success. */
   onFix: () => Promise<unknown>
   confirm?: { title: string; consequences: [string, ...string[]] }
+  /** The one primary step of a page. */
+  primary?: boolean
 }
 
 type Phase = 'idle' | 'pending' | 'checking'
@@ -28,6 +30,7 @@ export function FixButton({
   active,
   onFix,
   confirm,
+  primary = false,
 }: FixButtonProps) {
   const { t } = useTranslation('settingsKit')
   const effectId = useId()
@@ -57,7 +60,7 @@ export function FixButton({
           <Button
             type="button"
             size="sm"
-            variant="outline"
+            variant={primary ? 'default' : 'outline'}
             disabled={phase === 'pending'}
             aria-describedby={effectId}
             onClick={onClick}

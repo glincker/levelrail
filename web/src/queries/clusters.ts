@@ -1,4 +1,5 @@
 // Fetchers and hooks for the Kubernetes cluster endpoints (internal/api/routes_k8s.go).
+import { isKnownNonRoot } from '../lib/rootAccess'
 import {
   infiniteQueryOptions,
   queryOptions,
@@ -82,8 +83,11 @@ export function isClustersOff(error: unknown): boolean {
 export function clustersQueryOptions() {
   return queryOptions({
     queryKey: clusterKeys.list(),
-    queryFn: async () =>
-      (await request<ClusterList>(root, undefined, 'list clusters')).clusters,
+    queryFn: async () => {
+      if (await isKnownNonRoot()) return []
+      return (await request<ClusterList>(root, undefined, 'list clusters'))
+        .clusters
+    },
     retry: false,
   })
 }

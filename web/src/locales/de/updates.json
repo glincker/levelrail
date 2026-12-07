@@ -838,12 +838,6 @@
     "none": "Sie nutzen die neueste Version, oder die Release-Notes konnten nicht geladen werden.",
     "breaking": "Inkompatible Änderungen"
   },
-  "uptimeReport": {
-    "title": "Monatliche Verfügbarkeit",
-    "month": "Monat",
-    "loading": "Verfügbarkeit wird geladen...",
-    "none": "Keine Verfügbarkeitsdaten für diesen Monat. Fügen Sie die App der Statusseite hinzu, um die Aufzeichnung zu starten."
-  },
   "smoke": {
     "title": "Smoke-Check nach dem Upgrade",
     "run": "Smoke-Check starten",

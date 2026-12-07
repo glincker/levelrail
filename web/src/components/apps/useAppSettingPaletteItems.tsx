@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { RocketGlassIcon } from '@thesvg/ui-react'
+import { ActivityGlassIcon, RocketGlassIcon } from '@thesvg/ui-react'
 import type { PaletteItem } from '../commandPaletteData'
 import { APP_SETTING_PAGE_PATH, APP_SETTINGS } from '../../lib/appSettingsIndex'
 
@@ -16,7 +16,20 @@ export function useAppSettingPaletteItems(): PaletteItem[] {
   })
   return React.useMemo(() => {
     if (!app || !ready) return []
-    return APP_SETTINGS.map((entry) => ({
+    const probe: PaletteItem = {
+      key: `app-setting-${app}-healthProbe`,
+      label: t('palette.open', { setting: t('titles.healthProbe') }),
+      group: app,
+      icon: <ActivityGlassIcon size="1.4em" />,
+      keywords: 'readiness liveness startup probe healthz',
+      run: () =>
+        void navigate({
+          to: '/apps/$name/health',
+          params: { name: decodeURIComponent(app) },
+          search: { panel: 'healthProbe' },
+        }),
+    }
+    const settings: PaletteItem[] = APP_SETTINGS.map((entry) => ({
       key: `app-setting-${app}-${entry.id}`,
       label: t('palette.open', { setting: t(`titles.${entry.id}`) }),
       group: app,
@@ -29,6 +42,7 @@ export function useAppSettingPaletteItems(): PaletteItem[] {
           search: { panel: entry.id },
         }),
     }))
+    return [...settings, probe]
   }, [app, ready, navigate, t])
 }
 

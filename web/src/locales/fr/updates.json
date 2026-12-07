@@ -845,12 +845,6 @@
     "none": "Vous êtes sur la dernière version, ou les notes n'ont pas pu être récupérées.",
     "breaking": "Changements incompatibles"
   },
-  "uptimeReport": {
-    "title": "Disponibilité mensuelle",
-    "month": "Mois",
-    "loading": "Chargement de la disponibilité...",
-    "none": "Aucune donnée de disponibilité ce mois-ci. Ajoutez l'app à la page d'état pour commencer l'enregistrement."
-  },
   "smoke": {
     "title": "Contrôle rapide après mise à jour",
     "run": "Lancer le contrôle rapide",

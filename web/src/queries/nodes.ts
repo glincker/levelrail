@@ -12,6 +12,7 @@
 // dashboard today), so a permission failure there degrades gracefully
 // rather than breaking the page.
 
+import { isKnownNonRoot } from '../lib/rootAccess'
 import {
   infiniteQueryOptions,
   queryOptions,
@@ -48,6 +49,7 @@ export const nodeKeys = {
 // (internal/api/nodes.go's handleListNodes) returns a bare array, no
 // cursor, no separate summary projection.
 export async function fetchNodes(): Promise<NodeResource[]> {
+  if (await isKnownNonRoot()) return []
   const res = await fetch('/api/v1/nodes')
   if (!res.ok) {
     throw new ApiError(
@@ -70,6 +72,7 @@ export function nodePagesQueryOptions() {
   return infiniteQueryOptions({
     queryKey: [...nodeKeys.list(), 'pages'] as const,
     queryFn: async ({ pageParam, signal }): Promise<NodePage> => {
+      if (await isKnownNonRoot()) return { items: [], total: 0, offset: 0 }
       const res = await fetch(
         `/api/v1/nodes?limit=${String(NODE_PAGE_SIZE)}&offset=${String(pageParam)}`,
         { signal },

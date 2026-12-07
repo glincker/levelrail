@@ -18,12 +18,14 @@ vi.mock('@/components/ui/sidebar', () => ({
   ),
   useSidebar: () => ({ state: 'expanded' }),
 }))
-vi.mock('../../queries/deploys', () => ({
-  useDeployStatus: () => ({ data: [] }),
-}))
 vi.mock('./useRequestRateSpark', () => ({ useRequestRateSpark: () => [] }))
-vi.mock('../../queries/appSleep', () => ({
-  useAppAsleep: () => false,
+vi.mock('../../queries/staticSites', () => ({
+  useIsStaticSite: () => false,
+}))
+vi.mock('../health/useHealthVerdict', () => ({
+  useHealthVerdict: () => ({
+    verdict: { state: 'degraded', label: 'degraded', facts: [] },
+  }),
 }))
 
 describe('AppNavHeader', () => {
@@ -31,6 +33,12 @@ describe('AppNavHeader', () => {
     state.error = new ApiError(404, 'app not found: ghost')
     render(<AppNavHeader name="ghost" />)
     expect(screen.getByText('ghost')).toBeTruthy()
+  })
+
+  it('shows the shared health verdict', async () => {
+    state.error = null
+    render(<AppNavHeader name="web" />)
+    expect(await screen.findByText(/degraded$/i)).toBeTruthy()
   })
 
   it('still throws other errors', () => {
