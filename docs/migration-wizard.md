@@ -1,17 +1,19 @@
 ---
 title: "Migration wizard"
 sidebarTitle: "Migration wizard"
-description: "Move apps, databases and volumes off Coolify, Dokploy, CapRover or an old server in one guided, resumable job with live progress and a safe-to-delete gate."
+description: "The dashboard job that moves a source platform in steps, resumes after a restart and gates the safe-to-delete decision."
 "og:url": "https://docs.levelrail.com/migration-wizard"
 ---
 
 The wizard walks one migration from "connect the old platform" to "safe to delete it". It is the dashboard face of an import job: the same job is reachable from the API, the CLI (`--resume`) and a read-only MCP tool, and it survives a restart of the control plane.
 
-Open it in the dashboard under **Settings, Import**. Read the [migration overview](/migrate-to-levelrail) first for the flow and the downtime table.
+Open it in the dashboard under **Settings**, then **Import from another platform**. Read the [migration overview](/migrate-to-levelrail) first for the flow and the downtime table.
 
-## How far to trust this
+<span id="how-far-to-trust-this" /><span id="what-it-does-not-do-yet" />
 
-No real Coolify, Dokploy or CapRover instance was available while this was built. The wizard was exercised against fixture servers shaped from each platform's documented API, with fake credentials, plus unit and API tests. That proves the job logic, the read-only guarantee (the fixture servers reject every non-GET), resumability and the safe-to-delete rules. It does not prove that a field name or route matches your version of the old platform. Run **Test connection** and a plan against your own instance first, and compare two or three apps you know well before you rely on a result.
+## How it was tested
+
+No real Coolify, Dokploy or CapRover instance was available while this was built. The wizard was exercised against fixture servers shaped from each platform's documented API, with fake credentials, plus unit and API tests. That proves the job logic, the read-only guarantee (the fixture servers reject every non-GET), resumability and the safe-to-delete rules. It does not prove that a field name or route matches your version of the old platform. Run **Test connection** and a plan against your own instance first, and compare two or three apps you know well with the result.
 
 ## Check the importer against your instance
 
@@ -131,10 +133,9 @@ The event stream polls stored state at the interval set by `APP_MIGRATE_EVENTS_I
 
 `get_migration_job_status` is a read-only MCP tool. It reports the phase, progress, failed items with their reasons, the next steps and which safe-to-delete gates are open. It never runs a probe and cannot change a job. Text written by the source (app names, error reasons) is untrusted input.
 
-## What it does not do yet
+## What you do yourself
 
 - Environments of one Coolify project share one project here.
 - Database data is copied by a command you run or by the data copy API, not by the staging button, and a database that takes writes during the final copy needs a write pause you arrange.
 - Volume copies marked by hand are taken at your word. Only the SSH volume copy records file and byte counts.
 - Network-level facts of the old platform (custom Docker networks, team members, notification channels) are listed as invisible in the [gap report](/coolify-exit-gap-report), not migrated.
-- Nothing here has run against a real production instance of the old platforms.

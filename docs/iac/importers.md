@@ -101,11 +101,11 @@ Other job kinds (no schedule is recorded), static sites, instance sizes and data
 levelrail-cli import render render.yaml --write ./iac
 ```
 
-Reads services, databases and cron jobs from a `render.yaml`. Variable values are not read. To read a live Render account instead, use `levelrail-cli import platform render`. See [Migrating from Render](/migrating-from-render).
+Reads services, databases and cron jobs from a `render.yaml`. Variable values are not read. To read a live Render account instead, use `levelrail-cli import platform render`. See [Migrate from Render](/migrate-from-render).
 
 ## Netlify and Cloud Run
 
-`levelrail-cli import netlify netlify.toml` turns the build command, publish directory, redirects and headers into a static site App. `levelrail-cli import cloud-run service.yaml` reads the output of `gcloud run services describe NAME --format export`. Full guides: [Migrating from Netlify](/migrating-from-netlify) and [Migrating from Cloud Run](/migrating-from-cloud-run).
+`levelrail-cli import netlify netlify.toml` turns the build command, publish directory, redirects and headers into a static site App. `levelrail-cli import cloud-run service.yaml` reads the output of `gcloud run services describe NAME --format export`. Full guides: [Migrate from Netlify](/migrate-from-netlify) and [Migrate from Cloud Run](/migrate-from-cloud-run).
 
 ## Heroku
 
@@ -127,6 +127,6 @@ You can also pass the token with `--token-stdin`. `--dry-run` needs a logged-in 
 | other process types (worker, clock) | one App each, from the same repository |
 | `heroku-postgresql`, `heroku-redis` add-ons | an empty Postgres or Redis Database |
 
-Heroku keeps no repository for the app, so import the repository with `levelrail-cli import REPO_URL` and attach it. Database data is not migrated: dump and restore it, see [Managing databases](/managing-databases). Add-ons with no managed equivalent are listed as warnings. `import platform` also reads Vercel and Render accounts, see [Migrating from Vercel](/migrating-from-vercel).
+Heroku keeps no repository for the app, so import the repository with `levelrail-cli import REPO_URL` and attach it. Database data is not migrated: dump and restore it, see [Managing databases](/managing-databases). Add-ons with no managed equivalent are listed as warnings. `import platform` also reads Vercel and Render accounts, see [Migrate from Vercel](/migrate-from-vercel).
 
 The size limit for the input file is `LEVELRAIL_IMPORT_FILE_MAX_BYTES`.

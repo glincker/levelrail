@@ -1,129 +1,145 @@
 ---
-title: "Migrate from CapRover"
-sidebarTitle: "From CapRover"
-description: Import CapRover apps, env vars, domains and volumes into Levelrail with a read-only dry run. CapRover builds locally, so images need a repo or registry.
+title: "Migrate from CapRover to Levelrail"
+sidebarTitle: "CapRover"
+description: "Move CapRover apps, env vars, domains and volumes to Levelrail. Give each app a git repo or registry image, verify, then switch one domain at a time."
 "og:url": "https://docs.levelrail.com/migrate-from-caprover"
 ---
 
-After this guide your CapRover apps, env vars, domains and volumes exist on Levelrail, with data copied and DNS switched when you are ready.
+Your CapRover apps run on Levelrail, built from a git repository or a registry image.
 
-CapRover apps import over its HTTP API, read-only. The main difference from the other sources is that CapRover builds images on its own host and does not expose them, so every app needs a source here: a git repository or a registry image. Read the [migration overview](/migrate-to-levelrail) first for the flow and the downtime table.
+<Note>
+**Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
+</Note>
 
-## What do I need before I start? {#prerequisites}
+<span id="an-app-has-no-image" /><span id="database-copy-cannot-connect" /><span id="databases-and-the-downtime-window" /><span id="domain-not-imported" /><span id="domains-and-tls" /><span id="give-each-app-a-source-and-build" /><span id="how-do-domains-and-tls-switch-over-domains-and-tls" /><span id="how-long-is-the-downtime-window-databases-and-the-downtime-window" /><span id="import" /><span id="login-fails" /><span id="prerequisites" /><span id="what-do-i-need-before-i-start-prerequisites" /><span id="what-do-i-still-do-by-hand-what-needs-a-manual-step" /><span id="what-moves" /><span id="what-moves-to-levelrail-what-moves" /><span id="what-needs-a-manual-step" />
 
-- Levelrail installed on the new server and the CLI signed in (`levelrail-cli auth login`).
-- The CapRover login password. It is exchanged for a session token with `POST /api/v2/login` (the only non-GET request the importer makes).
-- The CapRover URL reachable from the Levelrail control plane. For a private address, set `APP_IMPORT_ALLOW_PRIVATE_NETWORKS=true` and pass `--allow-private`.
-- Each app's git repository, or a registry you can push its image to.
+## Before you start
+- Levelrail is [installed](/installing) and `levelrail-cli auth login` works.
+- You have the CapRover password, and a git repository or registry image per app. CapRover does not expose the images it built.
+- The Levelrail server can reach the old URL. For a private address, see [private networks](/migration-reference#reaching-a-source-on-a-private-network).
 
-## What moves to Levelrail? {#what-moves}
+<span id="dry-run" /><span id="how-do-i-run-the-migration-steps" /><span id="steps" />
 
-| Item | Result |
-| --- | --- |
-| Apps | One app per CapRover app, with instance count as replicas |
-| Port | `containerHttpPort` (80 when unset) |
-| Environment variables | Imported. Secret-looking names go through the encrypted secrets store |
-| Domains | `<app>.<root domain>` unless not exposed, plus custom domains |
-| Volumes | Volumes and bind mounts |
-| Git source | The repository and branch when CapRover has an `appPushWebhook` |
+<Tabs>
+<Tab title="Let your AI agent do it">
 
-## What do I still do by hand? {#what-needs-a-manual-step}
+In the folder you will start the agent from, set the secrets yourself. Never paste them into the chat.
+```bash
+export APP_API_URL=https://levelrail.example.com
+export APP_API_TOKEN=...             # Levelrail token with write:sensitive
+export APP_IMPORT_SOURCE_TOKEN=...   # CapRover password
+levelrail-cli mcp add claude-code --mode read-only
+levelrail-cli mcp verify claude-code
+```
+`mcp add` shows a diff and asks before it writes `.mcp.json`. `mcp verify` prints a fix for anything that fails. It needs [`levelrail-mcp`](/ai-assistant) on your `PATH`.
 
-- **A source for every app.** Connect the repository (with credentials for a private one) and run a build, or push an image to a registry and set it as the source.
-- **Volume contents**, by `rsync` commands you run.
-- **Raw host port mappings** are not imported. Publish a port in the app settings if it must be reachable.
-- **Pre-deploy script.** Reported as a plan item and not copied, because it is JavaScript run by CapRover and may hold credentials. Rewrite it as a shell command and set it as the app's pre-deploy hook.
-- **Node pin.** Reported only. Node ids are never mapped, so pick the target node in the app's placement settings.
-- **Tags and deploy token.** Tags are listed. When a deploy token is enabled, the token value is never read into the plan or the report: create a new one for the app's build hook and update the caller.
-- **Health checks.** CapRover has none to import. Add a readiness path here.
+The MCP migration tools are read-only. Changes run through `levelrail-cli` in the agent's terminal, so keep command approval on. Paste this:
+```text
+Migrate my apps from CapRover at https://captain.example.com to Levelrail.
+Follow https://docs.levelrail.com/migrate-from-caprover.
+Read state with the Levelrail MCP tools (enable the migrate toolset). Make changes with levelrail-cli.
+Any tokens are already in the environment. Never print them or ask me to paste them.
+Start with --plan only, and list the apps that have no repository or image.
+Before every apply, data copy, volume copy, cutover or rollback, show the exact command and wait for my yes.
+Do not stop or change anything on the old platform.
+```
 
-## What does not move? {#what-does-not-move}
+</Tab>
+<Tab title="Dashboard">
 
-- Images built on CapRover: there is no recoverable image through its API. Rebuild from source.
-- Databases as a feature. CapRover runs databases as ordinary apps or one-click apps, so nothing maps to a managed database. Create a [managed database](/managing-databases) here and copy the data.
-- Certificates, DNS records, deploy history, logs and metrics.
-- `captain-definition` files and one-click app definitions. Neither has an importer yet. The [feature map](/caprover-alternative) lists where each CapRover feature lives here.
+1. Open **Settings**, then **Import from another platform**. In the migration wizard pick CapRover, enter the URL and password, press **Test connection**, then **Read inventory**.
+2. **Inventory** and **Preflight**: select apps and read each verdict. Create and copy databases first (see the CLI tab).
+3. **Stage**: press **Stage apps**. Apps appear stopped and unrouted.
+4. **Build and verify**: press **Verify all**.
+5. **Volumes**: press **Show commands**, run them, tick each volume.
+6. **Cutover**: open **Guided cutover** per app, run **Dry run**, then **Switch traffic**. **Safe to delete** tells you when the old server can go.
 
-## How do I run the migration? {#steps}
+</Tab>
+<Tab title="CLI">
 
-<Steps>
-<Step title="Dry run">
-
+### 1. Plan
 ```bash
 export APP_IMPORT_SOURCE_TOKEN=...   # the CapRover password
-levelrail-cli import platform caprover --url https://captain.example.com --dry-run
+levelrail-cli import apps --from caprover --url https://captain.example.com --plan
 ```
+You see "Plan (nothing was created)". Apps with no repository or image say so in the reason.
 
-</Step>
-<Step title="Import">
-
+### 2. Stage the apps
 ```bash
-levelrail-cli import platform caprover --url https://captain.example.com --only blog,api
+levelrail-cli import apps --from caprover --url https://captain.example.com --apply --only blog,api
 ```
+You see "Staged (stopped and not routed)" and a session id starting `appimp-`.
 
-Per-app proxy flags (force HTTPS, websocket support, redirect domain, basic auth user) are listed as domain policy lines in MIGRATION.md; the basic auth password is never imported.
-
-Apps are created without a running image. The report names the repository and branch where one is known. For verdicts and one-click fixes, use `levelrail-cli migrate plan --platform caprover --url https://captain.example.com`, then add `--apply --only ID`.
-
-</Step>
-<Step title="Give each app a source and build">
-
-Connect the git repository or set the registry image on the app, then deploy it. See [Importing apps](/importing-apps).
-
-</Step>
-<Step title="Move database data">
-
-Create a managed database of the same engine, with the same or a newer major version. Then copy:
-
+### 3. Give each app a source
+Only for apps without a connected repository. Use one of these.
 ```bash
+levelrail-cli apps git-source set blog --repo-url https://github.com/you/blog.git --branch main --build-type dockerfile
+levelrail-cli apps deploy blog --image registry.example.com/you/blog:1.0
+```
+The app now has something to build or pull.
+
+### 4. Move databases
+CapRover databases are ordinary apps, so create a managed database of the same engine and copy into it.
+```bash
+levelrail-cli databases create --name main-db --engine postgres --version 16
 export APP_MIGRATE_SOURCE_DB_PASSWORD=...
-levelrail-cli migrate db-copy main --host db.old.example.com --user app --database app
+levelrail-cli migrate db-copy main-db --host db.old.example.com --user app --database app
+levelrail-cli databases link main-db blog
 ```
+The copy ends as verified. The app gets the new connection variable.
 
-The CapRover database container must publish a port the Levelrail node can reach. Publish it temporarily and restrict it by firewall. Point the app at the managed database and set its connection variable.
+### 5. Verify and copy volumes
+```bash
+levelrail-cli import apps --session SESSION_ID --verify
+```
+Each app is built or pulled, started until healthy, then **stopped again**. Each row ends `verified` or `verify-failed` with the reason. The app runs with the env you staged, so check database hosts first.
 
-</Step>
-<Step title="Copy volumes, check, switch">
-
+Then copy volumes.
 ```bash
 levelrail-cli migrate volumes --source root@old.example.com
-levelrail-cli migrate cutover
-levelrail-cli migrate cutover --verify
 ```
+Run the printed `rsync` commands as root on the Levelrail node, once now and once more right before cutover.
 
-</Step>
-</Steps>
+### 6. Cut over, one app at a time
+Lower the DNS TTL a day ahead. Pause writes on the old app and repeat any data copy first.
+```bash
+levelrail-cli import cutover plan --session SESSION_ID --app web
+levelrail-cli import cutover run --session SESSION_ID --app web --dry-run
+levelrail-cli import cutover run --session SESSION_ID --app web --confirm web
+```
+The dry run starts the app, probes it through this server and stops it. The confirmed run switches traffic and rolls back by itself if the public check fails. Read any warning before you add `--accept-warnings`.
 
-## How long is the downtime window? {#databases-and-the-downtime-window}
+</Tab>
+</Tabs>
 
-The database copy is a full dump and restore with row counts compared, repeatable, with the source read-only. There is no incremental sync. Pause the old app, run the final copy, start the app here, switch DNS. The window is the final copy time plus a restart. Apps without a database and without volumes can move with no outage you would notice. See the [downtime table](/migrate-to-levelrail#what-stays-online-during-the-move).
+<span id="how-do-i-verify-and-roll-back-verify-and-roll-back" /><span id="verify-and-roll-back" />
 
-## How do domains and TLS switch over? {#domains-and-tls}
+## Roll back
+```bash
+levelrail-cli import cutover rollback --session SESSION_ID --app web   # after a switch
+levelrail-cli import apps --session SESSION_ID --rollback              # remove staged apps
+```
+The old server is only read, so it still has everything. Data written on Levelrail after the switch is not copied back.
 
-CapRover runs nginx on ports 80 and 443. Point DNS at a new server, or install Levelrail in [coexist mode](/behind-an-existing-proxy). Lower the TTL to 300 seconds a day ahead and let `levelrail-cli migrate cutover` tell you when it is low enough. Certificates are issued here on first use once DNS points here. See [Domains and ingress](/domains-and-ingress).
+<span id="copy-volumes-check-switch" /><span id="move-database-data" /><span id="what-does-not-move-what-does-not-move" />
 
-## What if something goes wrong? {#common-problems-and-fixes}
+## What does not move
+| Item | What to do |
+| --- | --- |
+| Images built on CapRover | Rebuild from source or push to a registry |
+| One-click apps and `captain-definition` files | Recreate them, see the [feature map](/caprover-alternative) |
+| Pre-deploy script, node pin, deploy token, raw port mappings | Set them on the app by hand |
+| Health checks | CapRover has none, so add a readiness path |
+| Certificates, DNS records, history, logs, metrics | Certificates are issued here once DNS points here |
 
-<AccordionGroup>
-<Accordion title="Login fails">
-Use the CapRover password, not a token, and check the URL scheme
-</Accordion>
-<Accordion title="An app has no image">
-Expected. Connect a repo or registry image and deploy
-</Accordion>
-<Accordion title="Domain not imported">
-The app was not exposed in CapRover. Add the domain by hand on the app
-</Accordion>
-<Accordion title="Database copy cannot connect">
-The source database port is not reachable from the Levelrail node
-</Accordion>
-</AccordionGroup>
-## How do I verify and roll back? {#verify-and-roll-back}
+<span id="choose-to-stay-if" /><span id="common-problems-and-fixes" /><span id="what-if-something-goes-wrong-common-problems-and-fixes" /><span id="when-should-i-stay-where-i-am-choose-to-stay-if" />
 
-Run `levelrail-cli migrate cutover --verify` after you switch DNS. It checks the certificate, the health path and DNS.
+## FAQ
+**Will my apps have downtime?** Stateless apps should not notice. Databases need a write pause for the last copy. See the [downtime table](/migrate-to-levelrail#what-stays-online-during-the-move).
 
-The copy only reads the old server, so nothing there is changed. To roll back, restart the old app if you paused it and point DNS back at the old server.
+**Login fails** Use the password, not a token, and check the URL scheme.
 
-## When should I stay where I am? {#choose-to-stay-if}
+**A domain is missing** The app was not exposed in CapRover. Add it with `levelrail-cli apps domains add`.
 
-CapRover's one-click apps and simple Swarm setup already cover what you run, and you do not want to re-point apps at a git source. Levelrail has no recorded run against a live CapRover. See [CapRover alternative](/caprover-alternative) and the [comparison](/comparison).
+## Reference
+[Migration reference](/migration-reference), [Coolify and Dokploy details](/migration-reference-coolify-dokploy), [same server](/migrate-same-server).

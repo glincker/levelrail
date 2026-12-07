@@ -1,0 +1,123 @@
+---
+title: "Migrate from Portainer to Levelrail"
+sidebarTitle: "Portainer"
+description: "Move Portainer stacks to Levelrail from their compose files: plan, stage, copy data, verify and switch DNS while Portainer keeps running."
+"og:url": "https://docs.levelrail.com/migrate-from-portainer"
+---
+
+The services in your Portainer stack run on Levelrail as apps and managed databases.
+
+<Note>
+**Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
+</Note>
+
+## Before you start
+- Levelrail is [installed](/installing) and `levelrail-cli auth login` works.
+- You saved the stack's compose file from Portainer as `stack.yml`, with its environment values filled in.
+- You have shell access to the Docker host for data.
+
+<Tabs>
+<Tab title="Let your AI agent do it">
+
+In the folder you will start the agent from, set the secrets yourself. Never paste them into the chat.
+```bash
+export APP_API_URL=https://levelrail.example.com
+export APP_API_TOKEN=...             # Levelrail token with write:sensitive
+levelrail-cli mcp add claude-code --mode read-only
+levelrail-cli mcp verify claude-code
+```
+`mcp add` shows a diff and asks before it writes `.mcp.json`. `mcp verify` prints a fix for anything that fails. It needs [`levelrail-mcp`](/ai-assistant) on your `PATH`.
+
+The MCP migration tools are read-only. Changes run through `levelrail-cli` in the agent's terminal, so keep command approval on. Paste this:
+```text
+Migrate the Portainer stack in ./stack.yml to Levelrail.
+Follow https://docs.levelrail.com/migrate-from-portainer.
+Read state with the Levelrail MCP tools (enable the migrate toolset). Make changes with levelrail-cli.
+Any tokens are already in the environment. Never print them or ask me to paste them.
+Start with --plan only and tell me which services are unsupported or are databases.
+Before every apply, data copy, volume copy, cutover or rollback, show the exact command and wait for my yes.
+Do not stop or change anything on the old platform.
+```
+
+</Tab>
+<Tab title="Dashboard">
+
+1. Open **Settings**, then **Import from another platform**. In the migration wizard choose **Compose file** and paste the stack file.
+2. **Inventory** and **Preflight**: select apps and read each verdict.
+3. Create managed databases (CLI step 2).
+4. **Stage**: press **Stage apps**.
+5. **Build and verify**: press **Verify all**.
+6. **Volumes**: run the printed commands. Then add domains and switch DNS (CLI step 6).
+
+</Tab>
+<Tab title="CLI">
+
+### 1. Plan
+```bash
+levelrail-cli import apps --from compose --snapshot stack.yml --plan
+```
+You see "Plan (nothing was created)". Database images are not listed as apps.
+
+### 2. Move databases
+Create one managed database per database service, then copy. Publish the old port to the new server only.
+```bash
+levelrail-cli databases create --name main-db --engine postgres --version 16
+export APP_MIGRATE_SOURCE_DB_PASSWORD=...
+levelrail-cli migrate db-copy main-db --host old.example.com --port 5432 --user app --database app
+```
+The copy ends as verified after row counts match.
+
+### 3. Stage the apps
+```bash
+levelrail-cli import apps --from compose --snapshot stack.yml --apply
+```
+You see "Staged (stopped and not routed)" and a session id. Then connect each app to its new database:
+```bash
+levelrail-cli databases link main-db web
+```
+Env values that still use an old service name need updating, or pass `--map OLD_HOST=NEW_HOST` when you stage.
+
+### 4. Verify
+```bash
+levelrail-cli import apps --session SESSION_ID --verify
+```
+Each app is built or pulled, started until healthy, then **stopped again**. Each row ends `verified` or `verify-failed` with the reason. The app runs with the env you staged, so check database hosts first.
+
+### 5. Copy volumes
+Skip this if no app has a volume.
+```bash
+levelrail-cli migrate volumes --source root@old.example.com
+```
+Run the printed `rsync` commands as root on the Levelrail node, once now and once more right before cutover.
+
+### 6. Switch DNS
+Stop the writers in Portainer, repeat the copies, then:
+```bash
+levelrail-cli apps domains add web app.example.com
+levelrail-cli apps start web
+levelrail-cli migrate cutover
+```
+It prints `go`, `wait`, `no-go` or `switched` per domain with the record to set. After the switch, run it with `--verify`.
+
+</Tab>
+</Tabs>
+
+## Roll back
+Point DNS back and start the stack in Portainer again. To remove what was staged:
+```bash
+levelrail-cli import apps --session SESSION_ID --rollback
+```
+## What does not move
+| Item | What to do |
+| --- | --- |
+| Services with only `build:` | Push an image first |
+| Networks, `depends_on`, restart policy, `command` overrides, `env_file` | Set what matters on each app |
+| Portainer users, teams and registries | Recreate [access](/identity-and-access) and [registry credentials](/private-registries) |
+
+## FAQ
+**I only have the stack export JSON** `levelrail-cli import portainer stack.json` prints reviewable documents without values, see [importers](/iac/importers#portainer).
+
+**Variables are empty** Values set in Portainer are not in the compose file. Add them to the file or set them on the app.
+
+## Reference
+[Compose details](/migration-reference-docker#docker-compose), [importers](/iac/importers#portainer).

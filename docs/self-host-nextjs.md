@@ -8,7 +8,7 @@ description: "How to self-host a Next.js app with Levelrail: Dockerfile build, a
 
 Build with the Next.js preset or your own Dockerfile, get HTTPS, preview environments per pull request, a managed database and one-click rollback, deployed on every push to your git host.
 
-[Get started](/getting-started) | [Vercel migration runbook](/migrating-from-vercel)
+[Get started](/getting-started) | [Vercel migration guide](/migrate-from-vercel)
 
 ```bash
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
@@ -111,4 +111,4 @@ The time depends mostly on your first build. Plan for the install and build of y
 
 Start with a side project and move the rest when you trust it.
 
-[Get started](/getting-started) | [Vercel migration runbook](/migrating-from-vercel)
+[Get started](/getting-started) | [Vercel migration guide](/migrate-from-vercel)

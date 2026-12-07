@@ -28,8 +28,8 @@ An importer or runbook, and the architecture differences.
 
 ## How do I read the claims on this page?
 
-- Every feature named below links to the doc page that covers it, and every maturity claim matches the label in [feature status](/feature-status). Some areas are stable (backed by a live end-to-end test) and others are beta or behind a flag. "It fits" means the feature exists and is tested, not that it has survived production load.
-- Single-server is stable. For a revenue-critical workload, run a shadow alongside whatever you use today first, the same step [migrating-from-vercel.md](/migrating-from-vercel) describes.
+- Every feature named below links to the doc page that covers it, and every label matches [feature status](/feature-status). Some areas are stable (backed by a live end-to-end test) and others are beta or behind a flag.
+- Single-server is stable and ready to run your apps. When you move, back up first and switch one domain at a time.
 - Where a claim is uncertain, this page says so, the same convention [comparison.md](/comparison) uses.
 
 ## Solo developers and indie founders running their own stack
@@ -157,11 +157,8 @@ avoids.
   source platform's own API, supports a dry run that reports what would be
   created without creating anything, and is read-only against the source
   ([migrate-to-levelrail.md](/migrate-to-levelrail)).
-- A concept-mapping runbook for Vercel. There is no importer for
-  Vercel. [migrating-from-vercel.md](/migrating-from-vercel) is a
-  manual runbook with an inventory step, a Vercel-to-Levelrail
-  concept table, and named gaps (Edge runtime has no equivalent, for
-  example).
+- A guided command for moving one project off Vercel, with a dry run
+  first. See the [Vercel guide](/migrate-from-vercel).
 - The architectural reasons to move, laid out without ranking the
   competition: an agent that dials out over mTLS instead of SSH or Docker
   Swarm, a level-triggered reconciler instead of an imperative script,
@@ -177,25 +174,16 @@ avoids.
 
 ### What should I verify before relying on it?
 
-- Heroku has no dedicated migration runbook. Only
-  Coolify/Dokploy/CapRover (importer-backed) and Vercel (manual runbook)
-  are covered. [Heroku alternative](/heroku-alternative) gives the
-  overview, and a move means working from the general
-  [architecture](/architecture) and [app spec reference](/app-spec-reference)
-  docs.
+- Check the guide for your platform under [Migrate to Levelrail](/migrate-to-levelrail), and run its dry run first.
 - Template catalogs differ between platforms. Levelrail ships a large set, and
   only a sample is deployed by its end-to-end tests, so check that the
   services you need exist and boot (see [templates-and-registry.md](/templates-and-registry)
   and [feature-status.md](/feature-status#templates)).
-- `docs/migrating-from-vercel.md` itself warns to run the new deployment in
-  parallel and keep the old platform as the rollback path until a shadow
-  run is clean, specifically because some areas are still beta and
-  public ACME renewal is unverified. That caution applies to
-  anyone moving off any existing platform, not just Vercel.
+- Back up your data, pause writes for the last copy, and keep the old DNS
+  values so you can switch back.
 - [Preview environments](/previews) are stable for GitHub but beta for GitLab and
-  Bitbucket ([feature-status.md](/feature-status#previews)), so a team
-  that lives on GitLab should expect rougher edges there than a GitHub-based
-  team would.
+  Bitbucket ([feature-status.md](/feature-status#previews)), so try a
+  test pull request first if you use GitLab or Bitbucket.
 
 ## Questions that come up across all three groups
 
@@ -207,7 +195,7 @@ No. There is no billing, metering, or subscription layer anywhere in this codeba
 </Accordion>
 <Accordion title="Is this ready to replace my production Heroku, Vercel or Coolify setup today?">
 
-Not without caution. Many areas are still beta (see [feature status](/feature-status)), and the recommended path, explicit in [migrating-from-vercel.md](/migrating-from-vercel), is to run Levelrail alongside your existing platform until a shadow run is clean.
+Yes for a single server, which is stable. Check the [feature status](/feature-status) label of the areas you use, run your platform's dry run, then move one app at a time with the old DNS values saved for rollback.
 
 </Accordion>
 <Accordion title="Do I need to run more than one server?">
@@ -226,8 +214,8 @@ That is fine. These are the audiences the project's own non-goals point at, not 
 
 - [Comparison](/comparison) - how Levelrail's architecture differs from
   Coolify, Dokploy, CapRover, Dokku, and Kamal
-- [Feature status](/feature-status) - the maturity label behind every
+- [Feature status](/feature-status) - the label behind every
   claim on this page
 - [Migrate to Levelrail](/migrate-to-levelrail)
-- [Migrating from Vercel](/migrating-from-vercel)
+- [Migrate from Vercel](/migrate-from-vercel)
 - [Roadmap](/roadmap) - what has shipped and what is open

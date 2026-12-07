@@ -1,6 +1,8 @@
 ---
 title: "Preview adopting an existing Docker host"
 description: "List the containers already running on this server that Levelrail does not manage, and see what adopting them would involve. Read only."
+sidebarTitle: "Existing Docker host"
+og:url: "https://docs.levelrail.com/adopt-docker-host"
 ---
 
 If you install Levelrail on a server that already runs containers, discovery shows what is there before you move anything. It only lists and inspects containers. It never stops, changes or runs a command in one, and there is no apply step yet.

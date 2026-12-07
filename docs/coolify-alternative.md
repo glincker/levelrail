@@ -6,7 +6,7 @@ description: "Levelrail is an open source Coolify alternative: Docker Engine API
 "og:url": "https://docs.levelrail.com/coolify-alternative"
 ---
 
-After this guide you know how Levelrail compares with Coolify and can move your apps over in four steps while Coolify keeps serving.
+How Levelrail compares with Coolify, and how to move your apps over while Coolify keeps serving. Statements about Coolify come from its public documentation as of 2026-12-06 and can change.
 
 **A self-hosted deploy platform for Coolify users**
 
@@ -24,6 +24,8 @@ sudo sh install.sh
 <img src="/assets/screenshots/apps-list-light.png" alt="Levelrail apps list showing every service, its status and its node" className="block dark:hidden" />
 <img src="/assets/screenshots/apps-list.png" alt="Levelrail apps list showing every service, its status and its node" className="hidden dark:block" />
 
+<span id="cut-dns-when-you-are-ready" /><span id="dry-run-the-importer" /><span id="footprint" /><span id="import-and-deploy" /><span id="install-on-a-linux-box" /><span id="move-over-in-four-steps" /><span id="moving-over-from-coolify" /><span id="the-short-version" /><span id="use-coolify-if-use-levelrail-if" /><span id="what-levelrail-does-not-do-yet" /><span id="when-coolify-is-the-better-choice" /><span id="when-levelrail-may-fit-better" />
+
 ## Why people look for a Coolify alternative
 
 <CardGroup cols={3}>
@@ -40,25 +42,18 @@ sudo sh install.sh
 
 ## Bring your apps with you
 
-The importer reads your Coolify instance through its API and changes nothing there. It creates the apps and databases on your Levelrail server. Databases and volumes are created empty, so copy their data separately (see the migration guide). Run a dry run first.
+The importer reads your Coolify instance through its API and changes nothing there. Start with a plan, which creates nothing.
 
-```bash title="install, import, dry run"
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
-grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
-sudo sh install.sh
-# on the server: sign in, then pass the Coolify API token from the environment
-levelrail-cli login --device
-export APP_IMPORT_SOURCE_TOKEN=...   # or pipe it in with --token-stdin
-levelrail-cli import platform coolify --url https://coolify.example.com --dry-run
-levelrail-cli import platform coolify --url https://coolify.example.com --only web,api
+```bash title="plan, nothing is created"
+export APP_IMPORT_SOURCE_TOKEN=...   # your Coolify API token
+levelrail-cli import apps --from coolify --url https://coolify.example.com --plan
 ```
 
-Re-running the import skips what it already created. For the full steps, including database copy and DNS cutover, see [Migrate from Coolify](/migrate-from-coolify).
+Apps are then staged stopped and unrouted. Databases are created and copied separately. The [Coolify migration guide](/migrate-from-coolify) has every step, including the AI agent path.
 
 ## Coolify and Levelrail, side by side
 
-Architecture and design choices, not a ranking. Coolify is a mature project with a wide template catalog.
+Architecture and design choices, side by side.
 
 | | Coolify | Levelrail |
 | --- | --- | --- |
@@ -70,28 +65,16 @@ Architecture and design choices, not a ranking. Coolify is a mature project with
 
 [Read the full comparison](/comparison)
 
-## Use Coolify if, use Levelrail if
+## What you get on Levelrail
 
-Use Coolify if it already does what you need and your team knows it. Coolify is a mature project with a wide template catalog, and Levelrail has fewer users and a migration path with little time on production data.
+Levelrail is stable on a single server and ready to run your apps. You get:
 
-Use Levelrail if you want an agent that dials out over mTLS instead of SSH, metrics and log search in the core, and a rollback target that cleanup cannot remove. If you cannot take a write freeze or test a rollback, wait.
+- Nodes that dial out, so a managed server needs no inbound port and works behind NAT.
+- A deploy that counts as healthy only after the new container passes its readiness probe, with the old release serving until then. See [zero-downtime deploys](/guides/zero-downtime-deploys-without-kubernetes).
+- Metrics, log search and alerts without installing a separate stack. See [observability](/observability).
+- OAuth and OpenID Connect sign-in, passkeys, IAM policies and an audit log in one free edition. See [identity and access](/identity-and-access).
 
-## Move over in four steps
-
-<Steps>
-  <Step title="Install on a Linux box">
-    One script checks the host, installs Docker if missing, and starts the control plane as a systemd service.
-  </Step>
-  <Step title="Dry-run the importer">
-    Point it at your Coolify URL with --dry-run. You get a report of what would be created. Nothing changes on either side.
-  </Step>
-  <Step title="Import and deploy">
-    Import all apps and databases or a subset with --only, then deploy and watch the readiness probe gate the cutover.
-  </Step>
-  <Step title="Cut DNS when you are ready">
-    Keep Coolify running until the new setup has earned your trust, then switch your domains.
-  </Step>
-</Steps>
+To move, plan the import, stage and verify your apps, then switch one domain at a time. Back up first, pause writes for the last database copy, and keep the rollback command at hand. The [Coolify migration guide](/migrate-from-coolify) has each step, and [feature status](/feature-status) labels each area.
 
 ## Frequently asked questions
 
@@ -115,6 +98,8 @@ Use Levelrail if you want an agent that dials out over mTLS instead of SSH, metr
     Levelrail has password, passkey and TOTP sign-in, OAuth sign-in with 20 providers and generic OpenID Connect, IAM policies, teams and a hash-chained audit log, all in the one free edition. SAML single sign-on and SCIM provisioning exist but are beta: they sit behind the `saml-scim` feature toggle, are off by default, and are tested against a test identity provider rather than a live Okta or Entra ID tenant. See [SAML and SCIM](/sso-saml). For what Coolify supports, see its own documentation.
   </Accordion>
 </AccordionGroup>
+
+<span id="next-steps" />
 
 ## Try it next to your current setup
 

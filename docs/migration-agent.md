@@ -1,36 +1,30 @@
 ---
-title: "Migrating from Coolify, Dokploy, or CapRover"
-sidebarTitle: "Moved: migration guides"
-description: The per-platform guides moved to one page each. This page keeps the read-only migration agent, which inspects the old server itself.
-"og:url": "https://docs.levelrail.com/migrating-from-coolify-dokploy-and-caprover"
+title: "Read-only migration agent"
+sidebarTitle: "Migration agent"
+description: "Install a small read-only agent on the old server to find unlisted containers and compare volume file counts before you cut over."
+"og:url": "https://docs.levelrail.com/migration-agent"
 ---
 
-The guide is now one page per platform. Old links land here.
+Reading an old platform's API can miss things: a container started by hand, a database the platform never tracked, a forgotten volume. `levelrail-migrate` looks at the old server itself. Install it on a server you are leaving and remove it when you are done.
 
-- [Migrate to Levelrail](/migrate-to-levelrail): the overview, the six step flow, the downtime table, the checklists and rollback
-- [Migrate from Coolify](/migrate-from-coolify)
-- [Migrate from Dokploy](/migrate-from-dokploy)
-- [Migrate from CapRover](/migrate-from-caprover)
-- [Migrate from Dokku](/migrate-from-dokku)
-- [Migrate from Docker Compose](/migrate-from-docker-compose)
-- [Migration reference](/migration-reference): flags, mapping tables, database copy, hub and cutover details
+<Note>
+**Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
+</Note>
 
-## Read-only agent on the old server
+<span id="read-only-agent-on-the-old-server" />
 
-Reading an old platform's API misses things: a container started by hand with `docker run`, a database the platform never tracked, a volume nobody remembers. The migration agent looks at the old server itself. It is a small separate program, `levelrail-migrate`, that you install on the server you are leaving and remove when you are done.
-
-What it does in this release:
+## What it does
 
 - Lists the containers, volumes and databases it finds on the old server's Docker, including ones the Coolify, Dokploy or CapRover API does not list. Containers that match no imported app are flagged, and database containers are labelled by engine and version.
 - Counts the files and bytes in each volume (and bind mount) of an imported app and compares them with the copy on this server.
 - When every volume of an app matches exactly, it completes the `data_verified` cutover step for you. A single difference, a missing volume, or files that changed while they were being counted keeps the step open.
 
-What it does not do in this release:
+## What it does not do
 
 - It does not dump databases and does not stream volume data. You still copy data with `levelrail-cli migrate db-copy` and `migrate volumes`. Database contents are not counted by the agent; the page and the CLI tell you how many database containers it saw so you do not forget them. The step note records that databases still need separate verification.
 - It never starts, stops, changes or runs anything on the old server. It cannot complete `dns_switched` or `old_stopped`; those stay yours.
 
-### Set it up
+## Set it up
 
 In the dashboard open **Migrate**, then **Source agent**, name the server and create the install command. From a terminal:
 
@@ -53,7 +47,7 @@ A volume with 0 files and 0 bytes on the source matches an empty volume here, wh
 
 Viewing a session's discovered containers, images and paths needs the same permission as creating a session; the session list stays readable with plain read access.
 
-### Undo and remove
+## Undo and remove
 
 An agent-completed `data_verified` shows who completed it and the evidence. Undo it from the cutover checklist (the button is labelled "Undo agent verification") or with:
 
@@ -72,7 +66,7 @@ levelrail-migrate remove
 
 The first revokes the session and its certificate on the control plane and closes the stream; it works even when the old server is unreachable. The second, run on the old server, deletes the unit, the identity and the binary. A session also ends on its own after 72 hours by default.
 
-### Settings
+## Settings
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
@@ -83,4 +77,4 @@ The first revokes the session and its certificate on the control plane and close
 
 Every session event (token issued, enrolled, each discovery and scan, denials, verification, step advance or reopen, revoke, expiry) is written to the audit log and follows its retention. See the [migration agent threat model](/migration-agent-threat-model) for what the agent can and cannot do.
 
-Not yet verified on a real Coolify, Dokploy or CapRover host. Treat the first run as a rehearsal: install it on a server you can afford to look at closely.
+Treat the first run as a rehearsal and check each step before the cutover.

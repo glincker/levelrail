@@ -1,134 +1,134 @@
 ---
-title: "Migrate from Docker Compose"
-sidebarTitle: "From Docker Compose"
-description: Turn a docker-compose.yml into Levelrail apps and managed databases with a plan first, then copy data and switch DNS while the old stack keeps running.
+title: "Migrate from Docker Compose to Levelrail"
+sidebarTitle: "Docker Compose"
+description: "Turn a docker-compose.yml into Levelrail apps and managed databases: plan, stage, copy data, verify, then switch DNS. The old stack keeps running."
 "og:url": "https://docs.levelrail.com/migrate-from-docker-compose"
 ---
 
-After this guide the services in your Docker Compose file run on Levelrail as separate apps and managed databases, with data copied and DNS switched when you are ready.
+Each service in your compose file runs on Levelrail as its own app or managed database.
 
-If you run a plain compose stack on a VM, there are two routes. Import the compose file to get one app per service and managed databases for the database images, or deploy the whole file as one compose app. Read the [migration overview](/migrate-to-levelrail) first for the flow and the downtime table.
+<Note>
+**Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
+</Note>
 
-## What do I need before I start? {#prerequisites}
+<span id="--snapshot-file-is-required" /><span id="a-service-shows-unsupported" /><span id="app-cannot-find-its-database" /><span id="copy-database-data" /><span id="databases-and-the-downtime-window" /><span id="domains-and-tls" /><span id="how-do-domains-and-tls-switch-over-domains-and-tls" /><span id="how-long-is-the-downtime-window-databases-and-the-downtime-window" /><span id="pick-a-route" /><span id="plan" /><span id="prerequisites" /><span id="stage" /><span id="verify-and-switch" /><span id="volume-sizes-unknown" /><span id="what-do-i-need-before-i-start-prerequisites" /><span id="what-do-i-still-do-by-hand-what-needs-a-manual-step" /><span id="what-moves" /><span id="what-moves-to-levelrail-what-moves" /><span id="what-needs-a-manual-step" />
 
-- Levelrail installed on the new server and the CLI signed in (`levelrail-cli auth login`).
-- The compose file, and for volumes and databases, shell access to the host that runs it.
+## Before you start
+- Levelrail is [installed](/installing) and `levelrail-cli auth login` works.
+- You have the compose file, and shell access to its host for data.
+- Each service has an `image`. Services with only `build:` need an image pushed first.
 
-## Pick a route
+<span id="how-do-i-run-the-migration-steps" /><span id="steps" />
 
-| Route | Use it when | Command |
-| --- | --- | --- |
-| Import the file | You want separate apps and managed databases, with backups and per-app settings | `levelrail-cli import apps --from compose --snapshot docker-compose.yml --plan` |
-| Deploy as a compose app | You want the stack to stay one unit, as it runs today | `levelrail-cli apps deploy-compose NAME --file docker-compose.yml`, see [compose apps](/compose-apps) |
-| Snapshot the running containers | The file is out of date or the images were built locally | `docker inspect $(docker ps -aq) > inspect.json`, then `--from docker --snapshot inspect.json` |
+<Tabs>
+<Tab title="Let your AI agent do it">
 
-## What moves to Levelrail? {#what-moves}
+In the folder you will start the agent from, set the secrets yourself. Never paste them into the chat.
+```bash
+export APP_API_URL=https://levelrail.example.com
+export APP_API_TOKEN=...             # Levelrail token with write:sensitive
+levelrail-cli mcp add claude-code --mode read-only
+levelrail-cli mcp verify claude-code
+```
+`mcp add` shows a diff and asks before it writes `.mcp.json`. `mcp verify` prints a fix for anything that fails. It needs [`levelrail-mcp`](/ai-assistant) on your `PATH`.
 
-| Item | Result |
-| --- | --- |
-| Services with an `image` | One app each: image, first container port, replicas 1 |
-| Database-looking images | A managed database of that engine and major version |
-| Environment | Variables from the service. Secret-looking names are stored as secrets |
-| Volumes | Named volumes and bind mounts, listed on the app |
-| Domains | Where the file's metadata names one |
+The MCP migration tools are read-only. Changes run through `levelrail-cli` in the agent's terminal, so keep command approval on. Paste this:
+```text
+Migrate the stack in ./docker-compose.yml to Levelrail.
+Follow https://docs.levelrail.com/migrate-from-docker-compose.
+Read state with the Levelrail MCP tools (enable the migrate toolset). Make changes with levelrail-cli.
+Any tokens are already in the environment. Never print them or ask me to paste them.
+Start with --plan only and tell me which services are unsupported or are databases.
+Before every apply, data copy, volume copy, cutover or rollback, show the exact command and wait for my yes.
+Do not stop or change anything on the old platform.
+```
 
-## What do I still do by hand? {#what-needs-a-manual-step}
+</Tab>
+<Tab title="Dashboard">
 
-- **Services with only a `build:` block** are unsupported. Build and push an image, or create the app from its git repository.
-- **Database and volume contents**, by the copy steps below.
-- **Networks, `depends_on`, restart policy and `command` overrides** are not mapped. Set what matters on each app.
-- **Hostnames between services.** Apps reach managed databases by connection variable, not by the compose service name. Rewrite them with the mapping table in the plan.
+1. Open **Settings**, then **Import from another platform**. In the migration wizard choose **Compose file** and paste the file.
+2. **Inventory** and **Preflight**: select apps and read each verdict.
+3. Create managed databases (CLI step 2).
+4. **Stage**: press **Stage apps**.
+5. **Build and verify**: press **Verify all**.
+6. **Volumes**: run the printed commands. Then add domains and switch DNS (CLI step 6).
 
-## What does not move? {#what-does-not-move}
+</Tab>
+<Tab title="CLI">
 
-- Services without an image (build only).
-- The compose network model: services do not share one bridge network by default.
-- Anything the file does not say: running data, certificates and host proxy config.
-
-## How do I run the migration? {#steps}
-
-<Steps>
-<Step title="Plan">
-
+### 1. Plan
 ```bash
 levelrail-cli import apps --from compose --snapshot docker-compose.yml --plan
 ```
+You see "Plan (nothing was created)". Database images are not listed as apps.
 
-Dashboard: Settings, Import from another platform, the Compose file tab. The content stays in memory for the session and secret values stay masked.
+### 2. Move databases
+Create one managed database per database service, then copy. Publish the old port to the new server only.
+```bash
+levelrail-cli databases create --name main-db --engine postgres --version 16
+export APP_MIGRATE_SOURCE_DB_PASSWORD=...
+levelrail-cli migrate db-copy main-db --host old.example.com --port 5432 --user app --database app
+```
+The copy ends as verified after row counts match.
 
-</Step>
-<Step title="Stage">
-
+### 3. Stage the apps
 ```bash
 levelrail-cli import apps --from compose --snapshot docker-compose.yml --apply
 ```
-
-Apps are created stopped and not routed, and the session id is printed. Add `--only NAME` for a subset.
-
-</Step>
-<Step title="Copy database data">
-
+You see "Staged (stopped and not routed)" and a session id. Then connect each app to its new database:
 ```bash
-export APP_MIGRATE_SOURCE_DB_PASSWORD=...
-levelrail-cli migrate db-copy main --host old.example.com --port 5432 --user app --database app
+levelrail-cli databases link main-db web
 ```
+Env values that still use an old service name need updating, or pass `--map OLD_HOST=NEW_HOST` when you stage.
 
-The compose database must publish its port to the new server (restrict it by firewall), or run the dump yourself and use the [restore tools](/backups-and-storage).
+### 4. Verify
+```bash
+levelrail-cli import apps --session SESSION_ID --verify
+```
+Each app is built or pulled, started until healthy, then **stopped again**. Each row ends `verified` or `verify-failed` with the reason. The app runs with the env you staged, so check database hosts first.
 
-</Step>
-<Step title="Copy volumes">
-
+### 5. Copy volumes
+Skip this if no app has a volume.
 ```bash
 levelrail-cli migrate volumes --source root@old.example.com
 ```
+Run the printed `rsync` commands as root on the Levelrail node, once now and once more right before cutover.
 
-Run the printed `rsync` commands as root on the node that hosts the app.
-
-</Step>
-<Step title="Verify and switch">
-
+### 6. Switch DNS
+Stop writers with `docker compose stop web`, repeat the copies, then:
 ```bash
-levelrail-cli import apps --session ID --verify
+levelrail-cli apps domains add web app.example.com
+levelrail-cli apps start web
 levelrail-cli migrate cutover
-levelrail-cli import cutover run --session ID --app NAME --dry-run
-levelrail-cli import cutover run --session ID --app NAME --confirm NAME
 ```
+It prints `go`, `wait`, `no-go` or `switched` per domain with the record to set. After the switch, run it with `--verify`.
 
-Roll back with `levelrail-cli import cutover rollback --session ID --app NAME`.
+</Tab>
+</Tabs>
 
-</Step>
-</Steps>
+<span id="how-do-i-verify-and-roll-back-verify-and-roll-back" /><span id="verify-and-roll-back" />
 
-## How long is the downtime window? {#databases-and-the-downtime-window}
+## Roll back
+Point DNS back and `docker compose start` the old services. To remove what was staged:
+```bash
+levelrail-cli import apps --session SESSION_ID --rollback
+```
+<span id="copy-volumes" /><span id="what-does-not-move-what-does-not-move" />
 
-Full dump and restore with row counts compared, repeatable, source read-only. No incremental sync. Stop the writers (`docker compose stop web`), run the final copy, start the app here, switch DNS. The window is the final copy time plus a restart. Stateless services with no volumes need no pause. See the [downtime table](/migrate-to-levelrail#what-stays-online-during-the-move).
+## What does not move
+| Item | What to do |
+| --- | --- |
+| Services with only `build:` | Push an image, or create the app from its git repository |
+| Networks, `depends_on`, restart policy, `command` overrides | Set what matters on each app |
+| Database and volume contents | Copy them with steps 2 and 5 |
+| Your host proxy and certificates | Certificates are issued here once DNS points here |
 
-## How do domains and TLS switch over? {#domains-and-tls}
+<span id="choose-to-stay-if" /><span id="common-problems-and-fixes" /><span id="what-if-something-goes-wrong-common-problems-and-fixes" /><span id="when-should-i-stay-where-i-am-choose-to-stay-if" />
 
-A plain compose stack usually sits behind your own reverse proxy. Point DNS at the new server or install Levelrail in [coexist mode](/behind-an-existing-proxy). Lower the TTL to 300 seconds a day ahead and run `levelrail-cli migrate cutover` for a go or no-go per domain. See [Domains and ingress](/domains-and-ingress).
+## FAQ
+**Can I keep the stack as one unit?** Yes: `levelrail-cli apps deploy-compose NAME --file docker-compose.yml`, see [compose apps](/compose-apps).
 
-## What if something goes wrong? {#common-problems-and-fixes}
+**The file is out of date** Snapshot the running containers, see [Docker snapshot](/migration-reference#no-api-token-claim-containers-from-a-docker-snapshot).
 
-<AccordionGroup>
-<Accordion title="A service shows unsupported">
-It has no image. Build and push one
-</Accordion>
-<Accordion title="--snapshot FILE is required">
-Pass the compose file path, or `-` to read stdin
-</Accordion>
-<Accordion title="App cannot find its database">
-Use the connection variable from the managed database, not the old service name
-</Accordion>
-<Accordion title="Volume sizes unknown">
-The file has no sizes. The `rsync` comparison gives file counts and bytes
-</Accordion>
-</AccordionGroup>
-## How do I verify and roll back? {#verify-and-roll-back}
-
-Run `levelrail-cli import apps --session ID --verify` before the cutover and `levelrail-cli migrate cutover --verify` after you switch DNS. To roll back, restart the old services if you paused them and point DNS back at the old server. The copy only reads the old server.
-
-## When should I stay where I am? {#choose-to-stay-if}
-
-One VM and one compose file already do the job, and you do not need TLS automation, backups or rollback beyond what you built. A compose file is a fine deployment. Move when you want those things managed. See the [comparison](/comparison).
-
-Leaving later is just as simple: [export any app back to plain Compose](/leave-anytime).
+## Reference
+[Compose details](/migration-reference-docker#docker-compose), [compose apps](/compose-apps), [export back to Compose](/leave-anytime).

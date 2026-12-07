@@ -8,7 +8,7 @@ description: "Levelrail is an open source, self-hosted alternative to Vercel's G
 
 Push to your git host and get a running app, preview environments per pull request, logs, metrics and one-click rollback, on your own Linux boxes. Deploys start from a forge webhook by default; a native `git push` remote is beta and off by default. HTTPS uses a self-signed certificate until you enable Let's Encrypt (see [Domains and ingress](/domains-and-ingress#tls-whats-actually-shipped-today)). One live Let's Encrypt run is recorded; renewal and DNS-01 wildcards are unverified.
 
-[Get started](/getting-started) | [Migration guide](/migrating-from-vercel)
+[Get started](/getting-started) | [Migration guide](/migrate-from-vercel)
 
 ```bash
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
@@ -52,7 +52,7 @@ Vercel is a managed cloud with a global edge network. Levelrail is the other mod
 | Visitor analytics | Web Analytics | Not offered. Request rate, errors and latency percentiles per app are built in |
 | Blob and KV storage | Blob, KV | Not offered. Managed Postgres and Redis, and S3-compatible storage for backups |
 
-[Read the Vercel migration runbook](/migrating-from-vercel)
+[Read the Vercel migration guide](/migrate-from-vercel)
 
 ## From Vercel to your own server
 
@@ -72,7 +72,7 @@ Vercel is a managed cloud with a global edge network. Levelrail is the other mod
 
 <AccordionGroup>
   <Accordion title="Can Levelrail host Next.js?">
-    Yes, as a container built from your Dockerfile. Build-time variables such as NEXT_PUBLIC_* are inlined at build, which the migration runbook covers.
+    Yes, as a container built from your Dockerfile. Build-time variables such as NEXT_PUBLIC_* are inlined at build, which the migration guide covers.
   </Accordion>
   <Accordion title="Does it have serverless functions or an edge network?">
     Functions, yes: `levelrail-cli functions` deploys a handler as a container app that sleeps when idle and answers the first request after a cold start (one URL per function, no per-request concurrency control). See [Functions](/functions). There is no edge runtime, since code runs on your servers. For a global edge network, connect Cloudflare: Levelrail manages its DNS records, the per-app proxy and cache purge. `levelrail-cli cdn setup <app>` (after a `--dry-run`) runs the setup checks and turns the proxy on. See [Cloudflare in front](/cloudflare-in-front) and [CDN and caching](/cdn-and-caching).
@@ -90,7 +90,7 @@ Vercel is a managed cloud with a global edge network. Levelrail is the other mod
 
 ## Related
 
-- [Migrating from Vercel](/migrating-from-vercel)
+- [Migrate from Vercel](/migrate-from-vercel)
 - [Cloud Run alternative](/cloud-run-alternative)
 - [Self-host Next.js](/self-host-nextjs)
 
@@ -98,4 +98,4 @@ Vercel is a managed cloud with a global edge network. Levelrail is the other mod
 
 Run a side project on it first. Open source, so you can read how every step works.
 
-[Get started](/getting-started) | [Migration guide](/migrating-from-vercel)
+[Get started](/getting-started) | [Migration guide](/migrate-from-vercel)
