@@ -42,6 +42,7 @@ type rolloutFields struct {
 	MinAvailable     string `json:"min_available,omitempty" yaml:"min_available,omitempty"`
 	ProgressDeadline string `json:"progress_deadline,omitempty" yaml:"progress_deadline,omitempty"`
 	MinReady         string `json:"min_ready,omitempty" yaml:"min_ready,omitempty"`
+	DrainDelay       string `json:"drain_delay,omitempty" yaml:"drain_delay,omitempty"`
 }
 
 // fileFields is one non-secret inline file; secret files never appear in documents.
@@ -68,7 +69,7 @@ func rolloutFromSpec(r *spec.Rollout) *rolloutFields {
 	if r == nil {
 		return nil
 	}
-	out := rolloutFields{MaxSurge: r.MaxSurge, MaxUnavailable: r.MaxUnavailable, MinAvailable: r.MinAvailable, ProgressDeadline: r.ProgressDeadline, MinReady: r.MinReady}
+	out := rolloutFields{MaxSurge: r.MaxSurge, MaxUnavailable: r.MaxUnavailable, MinAvailable: r.MinAvailable, ProgressDeadline: r.ProgressDeadline, MinReady: r.MinReady, DrainDelay: r.DrainDelay}
 	if out == (rolloutFields{}) {
 		return nil
 	}

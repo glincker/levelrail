@@ -19,6 +19,7 @@ const (
 	KeyRolloutMinAvailable     = "rollout.min_available"
 	KeyRolloutProgressDeadline = "rollout.progress_deadline"
 	KeyRolloutMinReady         = "rollout.min_ready"
+	KeyRolloutDrainDelay       = "rollout.drain_delay"
 	KeyCanaryStages            = "canary.stages"
 	KeyCanaryInterval          = "canary.interval"
 	KeyCanaryMaxErrorRate      = "canary.max_error_rate"
@@ -39,6 +40,7 @@ var rolloutEnvKeys = map[string]string{
 	rolloutpolicy.EnvMinAvailable:     KeyRolloutMinAvailable,
 	rolloutpolicy.EnvProgressDeadline: KeyRolloutProgressDeadline,
 	rolloutpolicy.EnvMinReady:         KeyRolloutMinReady,
+	rolloutpolicy.EnvDrainDelay:       KeyRolloutDrainDelay,
 	rolloutpolicy.EnvBudgetExtra:      KeyRolloutBudgetExtra,
 	canarypolicy.EnvStages:            KeyCanaryStages,
 	canarypolicy.EnvInterval:          KeyCanaryInterval,
@@ -110,6 +112,12 @@ func init() {
 		Env: rolloutpolicy.EnvMinReady, Apply: ApplyLive, CheckValue: rolloutWindowCheck,
 		Title:       "Rollout min ready time",
 		Description: "How long each new wave must stay ready before the next wave starts, such as 30s. An empty value starts the next wave at once. An app's own rollout block wins. The next rollout uses a changed value.",
+	})
+	Register(Definition{
+		Key: KeyRolloutDrainDelay, Category: CategoryDeploys, Kind: KindString, Default: "",
+		Env: rolloutpolicy.EnvDrainDelay, Apply: ApplyLive, CheckValue: rolloutWindowCheck,
+		Title:       "Rollout drain delay",
+		Description: "How long a replaced replica keeps serving after it leaves the load balancer, so in flight requests finish, such as 20s. An empty value adds no extra delay beyond the deploy drain timeout. An app's own rollout block wins. The next rollout uses a changed value.",
 	})
 	Register(Definition{
 		Key: KeyRolloutBudgetExtra, Category: CategoryDeploys, Kind: KindBool, Default: "true",

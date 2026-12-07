@@ -198,6 +198,9 @@ const defaultHookTimeout = 5 * time.Minute
 // reasonInitFailed is the reconcile reason when an init container fails.
 const reasonInitFailed = "InitContainerFailed"
 
+// reasonSidecarFailed is the reconcile reason when a sidecar container does not start.
+const reasonSidecarFailed = "SidecarFailed"
+
 // hookOutputCap bounds how much of a hook command's output this
 // controller holds in memory and persists via HookRunRecorder, the same
 // "an unbounded buffer fed by a command this package doesn't control is
@@ -332,6 +335,7 @@ type Controller struct {
 	gateRecorder         GateRecorder
 	gateTick             time.Duration
 	drain                *DrainTracker
+	sidecarsOn           bool // the service declares sidecars, so removing an app container also removes its companions
 	pinner               RollbackPinner
 	exitRecorder         ExitRecorder                        // nil is valid: exits are only reported, not captured
 	startupWatch         time.Duration                       // see WithStartupWatch
@@ -735,6 +739,7 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	}
 
 	desired = c.withPolicyCaps(ctx, c.withIncarnation(ctx, desired))
+	c.sidecarsOn = len(desired.Sidecars) > 0
 
 	// Suspended is an operator-requested stop (DesiredService.Suspended's
 	// own doc comment): converge to zero containers and return early,
@@ -901,10 +906,14 @@ func (c *Controller) Teardown(ctx context.Context) error {
 	if c.dockerAPI != nil {
 		c.dockerAPI.Revoke(c.serviceName)
 	}
+	c.sidecarsOn = true
 	if err := c.removeStale(ctx, nil); err != nil {
 		return err
 	}
 	if err := c.removeWorkers(ctx, nil); err != nil {
+		return err
+	}
+	if err := c.removeAllSidecars(ctx); err != nil {
 		return err
 	}
 	return c.removeAllEgressSidecars(ctx)
@@ -940,6 +949,9 @@ func (c *Controller) reconcileBlueGreen(ctx context.Context, targets []string, d
 	// Every target is running and ready: retire the rest, holding the
 	// previous release for WithPreviousReleaseHold if configured. A spread
 	// node keeps it until every node is proven (FinishSpread).
+	if err := c.ensureSidecars(ctx, targets, desired); err != nil {
+		return notReady(reasonSidecarFailed, err), fmt.Errorf("application/%s: %w", c.serviceName, err)
+	}
 	if c.gateOn {
 		return c.finishReconcile(ctx, targets, desired, anyDeployed)
 	}
@@ -1228,6 +1240,11 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			c.markGateFailure(ctx, desired, reasonInitFailed)
 			return replicaOutcome{reason: reasonInitFailed}, c.abortHandoff(ctx, target, released, err)
 		}
+		if err := c.startSidecars(ctx, target, desired, false); err != nil {
+			c.recordRolloutFailure(ctx, desired, err)
+			c.markGateFailure(ctx, desired, reasonSidecarFailed)
+			return replicaOutcome{reason: reasonSidecarFailed}, c.abortHandoff(ctx, target, released, err)
+		}
 		if err := c.createAndStart(ctx, target, desired, released); err != nil {
 			reason, err := c.createFailure(err)
 			c.traceAbort(ctx, desired, target, reason, err)
@@ -1248,6 +1265,9 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		c.restartBackoff.recordRestart(target, time.Now())
 		if err := c.runInitContainers(ctx, desired); err != nil {
 			return replicaOutcome{reason: reasonInitFailed}, fmt.Errorf("restart %q: %w", target, err)
+		}
+		if err := c.startSidecars(ctx, target, desired, true); err != nil {
+			return replicaOutcome{reason: reasonSidecarFailed}, fmt.Errorf("restart %q: %w", target, err)
 		}
 		// The container's own network can go missing between reconcile
 		// passes (an operator running docker network prune, or any other
@@ -3054,6 +3074,9 @@ func (c *Controller) removeContainers(ctx context.Context, cs []docker.Container
 		}
 		if err := c.removeContainer(ctx, container.ID); err != nil && firstErr == nil {
 			firstErr = fmt.Errorf("remove stale container %s: %w", container.Name, err)
+		}
+		if err := c.removeSidecarsOf(ctx, container.Name); err != nil && firstErr == nil {
+			firstErr = err
 		}
 	}
 	return firstErr

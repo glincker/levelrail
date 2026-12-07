@@ -2232,6 +2232,11 @@
     "rollout": {
       "additionalProperties": false,
       "properties": {
+        "drain_delay": {
+          "description": "How long a replaced replica keeps serving after it leaves the load balancer, so in flight requests finish. Unset adds no delay beyond the deploy drain timeout.",
+          "pattern": "^[0-9]+(ms|s|m|h)$",
+          "type": "string"
+        },
         "max_surge": {
           "$ref": "#/$defs/rolloutValue",
           "description": "Extra replicas allowed above the target during a rolling deploy."
@@ -2785,6 +2790,43 @@
         "security": {
           "$ref": "#/$defs/security",
           "description": "Per-service container hardening overrides."
+        },
+        "sidecars": {
+          "description": "Companion containers that start before the app container and stop after it, with the app's volumes, restarting with the app.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "description": "Argv, never shell-interpreted. Empty keeps the image's own command.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "env": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Literal variables added to the service's own environment.",
+                "type": "object"
+              },
+              "image": {
+                "description": "Image to run.",
+                "type": "string"
+              },
+              "name": {
+                "description": "Lowercase name, unique within the service.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "image"
+            ],
+            "type": "object"
+          },
+          "maxItems": 8,
+          "type": "array"
         },
         "static": {
           "$ref": "#/$defs/staticOptions",

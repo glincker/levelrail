@@ -88,6 +88,22 @@
             }
           }
         },
+        "sidecars": {
+          "description": "Companion containers that start before the app container and stop after it, with the app's volumes, restarting with the app.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "image"],
+            "properties": {
+              "name": { "description": "Lowercase name, unique within the service.", "type": "string" },
+              "image": { "description": "Image to run.", "type": "string" },
+              "command": { "description": "Argv, never shell-interpreted. Empty keeps the image's own command.", "type": "array", "items": { "type": "string" } },
+              "env": { "description": "Literal variables added to the service's own environment.", "type": "object", "additionalProperties": { "type": "string" } }
+            }
+          }
+        },
         "ordered": {
           "description": "Reserved, not yet scheduled. Settings for workload: ordered.",
           "type": "object",
@@ -286,7 +302,8 @@
         "max_unavailable": { "description": "Replicas allowed to be unavailable during a rolling deploy.", "$ref": "#/$defs/rolloutValue" },
         "min_available": { "description": "Replicas that must stay available during a rolling deploy.", "$ref": "#/$defs/rolloutValue" },
         "progress_deadline": { "description": "How long a rolling deploy may run, paused time excluded, before it stops: no further replicas of that release start, the previous release keeps serving and status shows ProgressDeadlineExceeded until the next deploy. Unset or 0s turns it off.", "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" },
-        "min_ready": { "description": "How long each new wave must stay ready before the next wave starts.", "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" }
+        "min_ready": { "description": "How long each new wave must stay ready before the next wave starts.", "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" },
+        "drain_delay": { "description": "How long a replaced replica keeps serving after it leaves the load balancer, so in flight requests finish. Unset adds no delay beyond the deploy drain timeout.", "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" }
       }
     },
     "canary": {

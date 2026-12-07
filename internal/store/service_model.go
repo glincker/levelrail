@@ -153,6 +153,8 @@ type DesiredService struct {
 	PerNodeDrain string
 	// InitContainers run to completion in order before every start of the app container.
 	InitContainers []spec.InitContainer
+	// Sidecars start before the app container and stop after it.
+	Sidecars []spec.Sidecar
 	// InternalDNSNames are extra names under the mesh zone that resolve like the app's own name.
 	InternalDNSNames []string
 	// Rev is the row revision as read. With CheckRev set, a save is rejected with

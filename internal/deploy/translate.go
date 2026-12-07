@@ -136,6 +136,7 @@ func toDesiredService(name, image string, svc spec.Service) (store.DesiredServic
 		}
 	}
 	d.InitContainers = svc.Init
+	d.Sidecars = svc.Sidecars
 
 	return d, nil
 }

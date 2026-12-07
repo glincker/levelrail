@@ -18,14 +18,16 @@ type RolloutPolicy struct {
 	// ProgressDeadline and MinReady are Go durations, empty to inherit.
 	ProgressDeadline string
 	MinReady         string
+	// DrainDelay is a Go duration, empty to inherit.
+	DrainDelay string
 }
 
 // GetRolloutPolicy returns serviceName's rollout settings and whether any exist.
 func (db *DB) GetRolloutPolicy(ctx context.Context, serviceName string) (RolloutPolicy, bool, error) {
 	p := RolloutPolicy{ServiceName: serviceName}
 	err := db.QueryRowContext(ctx, `
-		SELECT max_surge, max_unavailable, min_available, progress_deadline, min_ready FROM rollout_policies WHERE service_name = ?
-	`, serviceName).Scan(&p.MaxSurge, &p.MaxUnavailable, &p.MinAvailable, &p.ProgressDeadline, &p.MinReady)
+		SELECT max_surge, max_unavailable, min_available, progress_deadline, min_ready, drain_delay FROM rollout_policies WHERE service_name = ?
+	`, serviceName).Scan(&p.MaxSurge, &p.MaxUnavailable, &p.MinAvailable, &p.ProgressDeadline, &p.MinReady, &p.DrainDelay)
 	if errors.Is(err, sql.ErrNoRows) {
 		return p, false, nil
 	}
@@ -38,13 +40,13 @@ func (db *DB) GetRolloutPolicy(ctx context.Context, serviceName string) (Rollout
 // SetRolloutPolicy replaces p.ServiceName's rollout settings.
 func (db *DB) SetRolloutPolicy(ctx context.Context, p RolloutPolicy) error {
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO rollout_policies (service_name, max_surge, max_unavailable, min_available, progress_deadline, min_ready, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO rollout_policies (service_name, max_surge, max_unavailable, min_available, progress_deadline, min_ready, drain_delay, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(service_name) DO UPDATE SET max_surge = excluded.max_surge,
 			max_unavailable = excluded.max_unavailable, min_available = excluded.min_available,
-			progress_deadline = excluded.progress_deadline, min_ready = excluded.min_ready,
+			progress_deadline = excluded.progress_deadline, min_ready = excluded.min_ready, drain_delay = excluded.drain_delay,
 			updated_at = excluded.updated_at
-	`, p.ServiceName, p.MaxSurge, p.MaxUnavailable, p.MinAvailable, p.ProgressDeadline, p.MinReady, time.Now().UTC().Format(time.RFC3339Nano))
+	`, p.ServiceName, p.MaxSurge, p.MaxUnavailable, p.MinAvailable, p.ProgressDeadline, p.MinReady, p.DrainDelay, time.Now().UTC().Format(time.RFC3339Nano))
 	if err != nil {
 		return fmt.Errorf("store: set rollout policy for %q: %w", p.ServiceName, err)
 	}

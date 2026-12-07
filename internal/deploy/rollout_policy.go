@@ -35,7 +35,7 @@ func (p *Pipeline) saveRolloutPolicy(ctx context.Context, req Request) error {
 	}
 	err := p.rolloutPolicies.SetRolloutPolicy(ctx, store.RolloutPolicy{
 		ServiceName: req.ServiceName, MaxSurge: r.MaxSurge, MaxUnavailable: r.MaxUnavailable, MinAvailable: r.MinAvailable,
-		ProgressDeadline: r.ProgressDeadline, MinReady: r.MinReady,
+		ProgressDeadline: r.ProgressDeadline, MinReady: r.MinReady, DrainDelay: r.DrainDelay,
 	})
 	if err != nil {
 		return fmt.Errorf("deploy: service %q: save rollout policy: %w", req.ServiceName, err)

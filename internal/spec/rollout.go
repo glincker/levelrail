@@ -17,6 +17,8 @@ type Rollout struct {
 	// leaving the previous release serving; MinReady keeps a new wave ready this long before the next.
 	ProgressDeadline string `yaml:"progress_deadline,omitempty"`
 	MinReady         string `yaml:"min_ready,omitempty"`
+	// DrainDelay keeps a replaced replica running this long after it leaves the load balancer.
+	DrainDelay string `yaml:"drain_delay,omitempty"`
 }
 
 // Policy converts the block to its rolloutpolicy form; nil is empty.
@@ -26,7 +28,7 @@ func (r *Rollout) Policy() rolloutpolicy.Policy {
 	}
 	return rolloutpolicy.Policy{
 		MaxSurge: r.MaxSurge, MaxUnavailable: r.MaxUnavailable, MinAvailable: r.MinAvailable,
-		ProgressDeadline: r.ProgressDeadline, MinReady: r.MinReady,
+		ProgressDeadline: r.ProgressDeadline, MinReady: r.MinReady, DrainDelay: r.DrainDelay,
 	}
 }
 

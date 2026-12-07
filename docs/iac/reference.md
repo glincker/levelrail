@@ -136,6 +136,7 @@ No fields.
 | `spec.service.routes` | list of object | no | Redirects and rewrites for a static site. |
 | `spec.service.runtime` | object | no | Allowlisted docker run options. |
 | `spec.service.security` | object | no | Per-service container hardening overrides. |
+| `spec.service.sidecars` | list of object | no | Companion containers that start before the app container and stop after it, with the app's volumes, restarting with the app. |
 | `spec.service.static` | object | no | Serving options for a static site. |
 | `spec.service.strategy` | `rolling`, `recreate`, `blue-green`, `canary` | no | Deploy strategy. Canary promotes through blue-green once the canary passes. |
 | `spec.service.tolerations` | list of object | no | Node taints this service may be placed despite. |

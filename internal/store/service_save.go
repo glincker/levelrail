@@ -109,6 +109,14 @@ func (db *DB) saveDesiredService(ctx context.Context, svc DesiredService, inTx f
 		}
 		initJSON = string(b)
 	}
+	sidecarsJSON := ""
+	if len(svc.Sidecars) > 0 {
+		b, err := json.Marshal(svc.Sidecars)
+		if err != nil {
+			return fmt.Errorf("store: marshal sidecars for service %q: %w", svc.Name, err)
+		}
+		sidecarsJSON = string(b)
+	}
 	dnsNamesJSON, err := json.Marshal(svc.InternalDNSNames)
 	if err != nil {
 		return fmt.Errorf("store: marshal internal_dns_names for service %q: %w", svc.Name, err)
@@ -208,8 +216,8 @@ func (db *DB) saveDesiredService(ctx context.Context, svc DesiredService, inTx f
 	}
 
 	res, err := tx.ExecContext(ctx, `
-		INSERT INTO desired_services (name, image, port, host_port, bind_address, domains, env, command, entrypoint, secret_env, env_dirty, database_env, vault_env, resources, health, hooks, egress_policy, node_id, strategy, replicas, labels, volumes, bind_mounts, registry_credential_id, project_id, environment_id, app_id, is_trial, template_id, pull_policy, image_id, image_id_ref, depends_on, depends_on_healthy, published_ports, files, incarnation, tolerations, affinity, next_cache, next_image_cache, run_user, working_dir, runtime_options, granted_caps, internal_dns_names, kind, workload, per_node_drain, init_containers, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+		INSERT INTO desired_services (name, image, port, host_port, bind_address, domains, env, command, entrypoint, secret_env, env_dirty, database_env, vault_env, resources, health, hooks, egress_policy, node_id, strategy, replicas, labels, volumes, bind_mounts, registry_credential_id, project_id, environment_id, app_id, is_trial, template_id, pull_policy, image_id, image_id_ref, depends_on, depends_on_healthy, published_ports, files, incarnation, tolerations, affinity, next_cache, next_image_cache, run_user, working_dir, runtime_options, granted_caps, internal_dns_names, kind, workload, per_node_drain, init_containers, sidecars, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 		ON CONFLICT (name) DO UPDATE SET
 			image = excluded.image,
 			port = excluded.port,
@@ -251,10 +259,11 @@ func (db *DB) saveDesiredService(ctx context.Context, svc DesiredService, inTx f
 			workload = excluded.workload,
 			per_node_drain = excluded.per_node_drain,
 			init_containers = excluded.init_containers,
+			sidecars = excluded.sidecars,
 			files = CASE WHEN ? THEN excluded.files ELSE desired_services.files END,
 			updated_at = excluded.updated_at
 		WHERE NOT ? OR desired_services.rev = ?
-	`, svc.Name, svc.Image, svc.Port, hostPortToNull(svc.HostPort), bindAddress, string(domainsJSON), string(envJSON), string(commandJSON), string(entrypointJSON), string(secretEnvJSON), svc.EnvDirty, string(databaseEnvJSON), string(vaultEnvJSON), string(resourcesJSON), string(healthJSON), string(hooksJSON), string(egressJSON), strategy, replicas, string(labelsJSON), string(volumesJSON), string(bindMountsJSON), svc.RegistryCredentialID, sql.NullString{String: svc.AppID, Valid: svc.AppID != ""}, svc.IsTrial, svc.TemplateID, svc.PullPolicy, svc.ImageID, svc.ImageIDRef, string(dependsOnJSON), string(dependsOnHealthyJSON), string(publishedPortsJSON), string(filesJSON), incarnation, string(tolerationsJSON), string(affinityJSON), svc.NextCache, svc.NextImageCache, svc.User, svc.WorkingDir, runtimeJSON, grantedJSON, string(dnsNamesJSON), serviceKind(svc.Kind), svc.Workload, svc.PerNodeDrain, initJSON, svc.Files != nil, svc.CheckRev, svc.Rev)
+	`, svc.Name, svc.Image, svc.Port, hostPortToNull(svc.HostPort), bindAddress, string(domainsJSON), string(envJSON), string(commandJSON), string(entrypointJSON), string(secretEnvJSON), svc.EnvDirty, string(databaseEnvJSON), string(vaultEnvJSON), string(resourcesJSON), string(healthJSON), string(hooksJSON), string(egressJSON), strategy, replicas, string(labelsJSON), string(volumesJSON), string(bindMountsJSON), svc.RegistryCredentialID, sql.NullString{String: svc.AppID, Valid: svc.AppID != ""}, svc.IsTrial, svc.TemplateID, svc.PullPolicy, svc.ImageID, svc.ImageIDRef, string(dependsOnJSON), string(dependsOnHealthyJSON), string(publishedPortsJSON), string(filesJSON), incarnation, string(tolerationsJSON), string(affinityJSON), svc.NextCache, svc.NextImageCache, svc.User, svc.WorkingDir, runtimeJSON, grantedJSON, string(dnsNamesJSON), serviceKind(svc.Kind), svc.Workload, svc.PerNodeDrain, initJSON, sidecarsJSON, svc.Files != nil, svc.CheckRev, svc.Rev)
 	if err != nil {
 		return fmt.Errorf("store: save desired service %q: %w", svc.Name, err)
 	}

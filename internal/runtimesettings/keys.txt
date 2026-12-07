@@ -988,6 +988,7 @@ retention.status_incident_days
 retention.usage_cost_days
 retention.webhook_delivery_days
 rollout.budget_extra
+rollout.drain_delay
 rollout.max_surge
 rollout.max_unavailable
 rollout.min_available

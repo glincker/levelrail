@@ -128,6 +128,7 @@ A prebuilt image needs no build block: `image: ghcr.io/your-org/web:1.0` on the 
 | `workload` | string | no | `replicated` | `replicated`, `per-node` or `ordered`. `per-node` runs one replica on every eligible node (a DaemonSet style service). `ordered` is reserved: validation accepts it, but the reconciler does not read it yet, so it still runs as `replicated`. See [`Workload`](#workload). |
 | `perNode` | `PerNode` | no | none | Only with `workload: per-node`. |
 | `ordered` | `Ordered` | no | none | Reserved, not yet scheduled. Required with `workload: ordered`. |
+| `sidecars` | list of `Sidecar` | no | none | Companion containers started before the app container and stopped after it. See [`Sidecar`](#sidecar). |
 | `init` | list of `InitContainer` | no | none | Commands run to completion, in order, before the app container on every start. See [`InitContainer`](#initcontainer). |
 | `restart` | string | no | none | `"no"` or `on-failure` (also `on-failure:N`, N a non-negative integer that is accepted and ignored) runs the service to completion, the same as a compose `restart:`: exit code 0 marks it `Completed` and it is not restarted; a nonzero exit is restarted with crash backoff. `always` and `unless-stopped` keep the default. Any other value fails validation. A redeploy from app.yaml replaces the stored value, so keep `restart` in the file. Not supported by `apply` yet. |
 
@@ -309,6 +310,17 @@ Runs before the app container is created or restarted, on every replica start. E
 | `command` | list of string | yes | none | Argv, never shell-interpreted. |
 | `env` | map of string to string | no | none | Literal variables added to the service's own environment for this step. |
 | `timeout` | duration | no | `deploys.init_timeout_seconds` | Longest run before the step fails, such as `2m`. |
+
+### `Sidecar`
+
+A companion container such as a log shipper or proxy. It starts before the app container, mounts the same volumes and environment, joins the app's network, and is removed after the app container is stopped. When the app container restarts, its sidecars are replaced, and one that exits while the app runs is started again on the next pass. At most 8 entries, and not with `static` or `compose` builds. A sidecar that fails to start fails the deploy with the `SidecarFailed` reason.
+
+| Field | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | yes | none | Lowercase name, unique within the service. |
+| `image` | string | yes | none | Image to run. |
+| `command` | list of string | no | the image command | Argv, never shell-interpreted. |
+| `env` | map of string to string | no | none | Literal variables added to the service's own environment. |
 
 ### `Next`
 

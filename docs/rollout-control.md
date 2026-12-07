@@ -20,6 +20,7 @@ services:
       min_available: 4      # voluntary operations must leave 4 replicas up
       progress_deadline: 10m  # stop a rollout still running after 10 minutes
       min_ready: 30s          # a new wave stays ready 30 seconds before the next starts
+      drain_delay: 20s        # a replaced replica keeps serving 20 seconds before it stops
 ```
 
 Each value is a whole number or a percent of `replicas`. Percents round up
@@ -43,6 +44,10 @@ previous release keeps old replicas running on purpose (see
 If a new replica fails readiness or crash loops, the rollout stops at that
 wave. The usual crash loop rollback then applies, the same as for a single
 replica deploy.
+
+## Drain delay
+
+`drain_delay` is a Go duration such as `20s`. A replaced replica keeps running for at least that long after traffic moves to its successor, so requests already in flight finish before the container stops. It only lengthens the deploy drain window (`drain_timeout`), never shortens it, and it is empty (no extra delay) by default.
 
 ## Progress deadline and min ready time
 
@@ -81,6 +86,7 @@ rollout uses the new value.
 | `rollout.min_available` | default `min_available` | `APP_ROLLOUT_MIN_AVAILABLE` |
 | `rollout.progress_deadline` | default `progress_deadline`, empty is off | `APP_ROLLOUT_PROGRESS_DEADLINE` |
 | `rollout.min_ready` | default `min_ready`, empty is off | `APP_ROLLOUT_MIN_READY` |
+| `rollout.drain_delay` | default `drain_delay`, empty adds no delay | `APP_ROLLOUT_DRAIN_DELAY` |
 
 The env variable only seeds a setting that was never saved. With nothing
 set, a rollout replaces one replica at a time and keeps every replica

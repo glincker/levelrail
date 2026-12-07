@@ -22,6 +22,8 @@ const (
 	// each off, which is how rollouts behaved before they existed.
 	EnvProgressDeadline = "APP_ROLLOUT_PROGRESS_DEADLINE"
 	EnvMinReady         = "APP_ROLLOUT_MIN_READY"
+	// EnvDrainDelay is how long a replaced replica keeps serving after traffic leaves it.
+	EnvDrainDelay = "APP_ROLLOUT_DRAIN_DELAY"
 	// EnvBudgetExtra switches min_available on for the unattended paths
 	// (autoscale scale down) on top of the operator actions it always guards.
 	EnvBudgetExtra = "APP_ROLLOUT_BUDGET_EXTRA"
@@ -71,6 +73,8 @@ type Policy struct {
 	// ready before the next one starts. Go durations, "0" or empty for none.
 	ProgressDeadline string `json:"progress_deadline,omitempty"`
 	MinReady         string `json:"min_ready,omitempty"`
+	// DrainDelay keeps a replaced replica running this long after it leaves the load balancer.
+	DrainDelay string `json:"drain_delay,omitempty"`
 }
 
 // Resolved is a Policy turned into replica counts for one replica total.
@@ -80,6 +84,7 @@ type Resolved struct {
 	MinAvailable     int           `json:"min_available"`
 	ProgressDeadline time.Duration `json:"progress_deadline,omitempty"`
 	MinReady         time.Duration `json:"min_ready,omitempty"`
+	DrainDelay       time.Duration `json:"drain_delay,omitempty"`
 }
 
 // ParseWindow reads a progress deadline or min ready value: empty is 0,
@@ -154,7 +159,7 @@ func (p Policy) Validate() error {
 		}
 	}
 	for _, f := range []struct{ name, v string }{
-		{"progress_deadline", p.ProgressDeadline}, {"min_ready", p.MinReady},
+		{"progress_deadline", p.ProgressDeadline}, {"min_ready", p.MinReady}, {"drain_delay", p.DrainDelay},
 	} {
 		if _, err := ParseWindow(f.v); err != nil {
 			return fmt.Errorf("rollout.%s: %w", f.name, err)
@@ -213,6 +218,7 @@ func Resolve(p Policy, env Env, replicas int) Resolved {
 	return Resolved{
 		MaxSurge: surge, MaxUnavailable: unavail, MinAvailable: minAvail,
 		ProgressDeadline: window(p.ProgressDeadline, EnvProgressDeadline), MinReady: window(p.MinReady, EnvMinReady),
+		DrainDelay: window(p.DrainDelay, EnvDrainDelay),
 	}
 }
 

@@ -81,7 +81,7 @@ func (c *Controller) rolloutFor(ctx context.Context, replicas int) rolloutpolicy
 		} else if found {
 			pol = rolloutpolicy.Policy{
 				MaxSurge: p.MaxSurge, MaxUnavailable: p.MaxUnavailable, MinAvailable: p.MinAvailable,
-				ProgressDeadline: p.ProgressDeadline, MinReady: p.MinReady,
+				ProgressDeadline: p.ProgressDeadline, MinReady: p.MinReady, DrainDelay: p.DrainDelay,
 			}
 		}
 	}

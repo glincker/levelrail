@@ -78,6 +78,7 @@ func mergeOmittedAppFields(req *appResource, existing store.DesiredService, sent
 func preserveUnsentAppFields(desired *store.DesiredService, existing store.DesiredService, req appResource, imageChanged bool) {
 	desired.DatabaseEnv = existing.DatabaseEnv
 	desired.Workload, desired.PerNodeDrain, desired.InitContainers = existing.Workload, existing.PerNodeDrain, existing.InitContainers
+	desired.Sidecars = existing.Sidecars
 	desired.TemplateID = existing.TemplateID
 	desired.Volumes = existing.Volumes
 	desired.BindMounts = existing.BindMounts

@@ -71,14 +71,14 @@ func (rt *Router) handlePutRollout(w http.ResponseWriter, r *http.Request) {
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if err := (&spec.Rollout{MaxSurge: req.MaxSurge, MaxUnavailable: req.MaxUnavailable, MinAvailable: req.MinAvailable, ProgressDeadline: req.ProgressDeadline, MinReady: req.MinReady}).Validate(name); err != nil {
+	if err := (&spec.Rollout{MaxSurge: req.MaxSurge, MaxUnavailable: req.MaxUnavailable, MinAvailable: req.MinAvailable, ProgressDeadline: req.ProgressDeadline, MinReady: req.MinReady, DrainDelay: req.DrainDelay}).Validate(name); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	if !rt.appExists(w, r, name) {
 		return
 	}
-	err := w2.SetRolloutPolicy(r.Context(), store.RolloutPolicy{ServiceName: name, MaxSurge: req.MaxSurge, MaxUnavailable: req.MaxUnavailable, MinAvailable: req.MinAvailable, ProgressDeadline: req.ProgressDeadline, MinReady: req.MinReady})
+	err := w2.SetRolloutPolicy(r.Context(), store.RolloutPolicy{ServiceName: name, MaxSurge: req.MaxSurge, MaxUnavailable: req.MaxUnavailable, MinAvailable: req.MinAvailable, ProgressDeadline: req.ProgressDeadline, MinReady: req.MinReady, DrainDelay: req.DrainDelay})
 	if err != nil {
 		rt.internalError(w, "api: set rollout policy failed", err, slog.String("name", name))
 		return
@@ -185,7 +185,7 @@ func (rt *Router) rolloutPolicy(ctx context.Context, name string) (rolloutpolicy
 	if err != nil {
 		return rolloutpolicy.Policy{}, err
 	}
-	return rolloutpolicy.Policy{MaxSurge: p.MaxSurge, MaxUnavailable: p.MaxUnavailable, MinAvailable: p.MinAvailable, ProgressDeadline: p.ProgressDeadline, MinReady: p.MinReady}, nil
+	return rolloutpolicy.Policy{MaxSurge: p.MaxSurge, MaxUnavailable: p.MaxUnavailable, MinAvailable: p.MinAvailable, ProgressDeadline: p.ProgressDeadline, MinReady: p.MinReady, DrainDelay: p.DrainDelay}, nil
 }
 
 // Voluntary disruptions the min_available budget guards.

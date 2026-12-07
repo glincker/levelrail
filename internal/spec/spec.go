@@ -131,6 +131,9 @@ type Service struct {
 	// Init containers run to completion in order before every start of the app container.
 	Init []InitContainer `yaml:"init,omitempty"`
 
+	// Sidecars start before the app container and stop after it.
+	Sidecars []Sidecar `yaml:"sidecars,omitempty"`
+
 	// LoadBalancer configures balancing across this service's replicas
 	// (internal/loadbalancer). Nil keeps the plain single-upstream route.
 	LoadBalancer *loadbalancer.Config `yaml:"loadbalancer,omitempty"`
