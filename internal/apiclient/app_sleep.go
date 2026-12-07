@@ -204,6 +204,8 @@ type SleepEvent struct {
 	Actor           string    `json:"actor"`
 	MemoryBytes     *int64    `json:"memory_bytes,omitempty"`
 	CPUPercent      *float64  `json:"cpu_percent,omitempty"`
+	AppReadyMs      *int64    `json:"app_ready_ms,omitempty"`
+	RouteMs         *int64    `json:"route_ms,omitempty"`
 }
 
 // SleepStats mirrors internal/api's sleepStatsResource.

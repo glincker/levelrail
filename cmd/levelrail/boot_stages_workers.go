@@ -479,6 +479,15 @@ func (s *bootState) startSchedulers() {
 			return time.Duration(apiRouter.RuntimeSettings().Limit(c, runtimesettings.KeyAppSleepUsageWindowMinutes)) * time.Minute
 		},
 	}
+	if keptOff, err := db.SleepStackKeptOff(ctx); err != nil || keptOff {
+		// A read failure also keeps per service sleep: it never stops more than before.
+		if err != nil {
+			logger.Warn("app sleep: read stack default failed", slog.String("error", err.Error()))
+		}
+		if err := apiRouter.RuntimeSettings().SetDefault(runtimesettings.KeySleepStack, "false"); err != nil {
+			logger.Warn("app sleep: keep per service default failed", slog.String("error", err.Error()))
+		}
+	}
 	appsleep.SetStackSource(func(c context.Context) bool {
 		return apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeySleepStack)
 	})

@@ -21,6 +21,10 @@ type WakeRoute struct {
 	Dial  string
 	Token string
 	App   string
+	// CachePolicy, set only for a public host with caching on, lets stored pages answer without a wake.
+	CachePolicy *RoutePolicy
+	// Hidden keeps the noindex headers on those answers.
+	Hidden bool
 }
 
 // RewriteHandler is Caddy's "rewrite" handler: it replaces the request URI
@@ -41,5 +45,17 @@ func (r WakeRoute) handlers() []any {
 	}}}
 	// The hook answers the waking page (503) or the 307 replay itself, so its
 	// response passes through untouched.
-	return []any{RewriteHandler{Handler: "rewrite", URI: WakePath, Method: "GET"}, proxy}
+	wake := []any{RewriteHandler{Handler: "rewrite", URI: WakePath, Method: "GET"}, proxy}
+	p := r.CachePolicy
+	if p == nil || len(r.Hosts) != 1 || p.Policy.Cache == nil || !p.Policy.Cache.Enabled || len(p.Policy.Cache.Rules) == 0 {
+		return wake
+	}
+	cache := newCacheHandler(r.Hosts[0], *p.Policy.Cache, p.Limits)
+	cache.AsleepOnly = true
+	// Redirects, geo rules, shield and headers stay in front, as when awake.
+	handle := p.wrapFront(r.Hosts[0], append([]any{cache}, wake...))
+	if r.Hidden {
+		handle = append([]any{NewNoIndexHeadersHandler()}, handle...)
+	}
+	return handle
 }

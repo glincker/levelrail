@@ -109,7 +109,9 @@ func (rt *Router) watchWake(name string, id int64, start time.Time, reason strin
 	hold := cfg.HoldTimeout(rt.wakeTiming(context.Background(), name).ReadyP95Ms)
 	go func() {
 		ctx := context.Background()
-		rt.finishWake(ctx, name, id, start, hold, rt.holdUntilReady(ctx, name, start, hold, cfg.WakeProbeInterval), reason)
+		phases, ready := rt.holdUntilReady(ctx, name, start, hold, cfg.WakeProbeInterval)
+		rt.recordWakePhases(ctx, id, phases)
+		rt.finishWake(ctx, name, id, start, hold, ready, reason)
 	}()
 }
 
@@ -127,6 +129,8 @@ type sleepEventResource struct {
 	Actor           string    `json:"actor"`
 	MemoryBytes     *int64    `json:"memory_bytes,omitempty"`
 	CPUPercent      *float64  `json:"cpu_percent,omitempty"`
+	AppReadyMs      *int64    `json:"app_ready_ms,omitempty"`
+	RouteMs         *int64    `json:"route_ms,omitempty"`
 }
 
 type sleepStatsResource struct {
@@ -169,7 +173,7 @@ func toSleepStatsResource(st store.SleepStats) sleepStatsResource {
 func toSleepEventResource(e store.SleepEvent) sleepEventResource {
 	return sleepEventResource{ID: e.ID, Kind: e.Kind, At: e.At.UTC(), Reason: e.Reason, IdleMinutes: e.IdleMinutes, TriggerPath: e.TriggerPath,
 		TriggerSource: e.TriggerSource, Detail: e.Detail, DurationSeconds: e.DurationSeconds, WakeLatencyMs: e.WakeLatencyMs, Actor: e.Actor,
-		MemoryBytes: e.MemoryBytes, CPUPercent: e.CPUPercent}
+		MemoryBytes: e.MemoryBytes, CPUPercent: e.CPUPercent, AppReadyMs: e.AppReadyMs, RouteMs: e.RouteMs}
 }
 
 // parseSleepSince reads "7d", "36h" or an RFC3339 time; empty means no bound.

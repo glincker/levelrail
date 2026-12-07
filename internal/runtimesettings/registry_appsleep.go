@@ -57,9 +57,9 @@ func init() {
 		Description: "Seconds a held request waits for the app before it gets 503 with Retry-After. 0 uses the window learned from the app's own wake history.",
 	})
 	Register(Definition{
-		Key: KeySleepStack, Category: CategoryDeploys, Kind: KindBool, Default: "false",
+		Key: KeySleepStack, Category: CategoryDeploys, Kind: KindBool, Default: "true",
 		Env: "APP_SLEEP_STACK", Apply: ApplyLive,
 		Title:       "Sleep multi-service apps as one stack",
-		Description: "Off by default. On, the services of one multi-service app sleep and wake as a unit, with one idle clock. Only apps with sleep enabled are affected. Applies on the next sleep check.",
+		Description: "On, the services of one multi-service app sleep and wake as a unit, with one idle clock. Only apps with sleep enabled are affected. Installs that already used sleep before upgrading start with it off. Applies on the next sleep check.",
 	})
 }

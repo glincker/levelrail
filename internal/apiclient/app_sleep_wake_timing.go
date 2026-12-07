@@ -11,6 +11,8 @@ type WakeTiming struct {
 	ReleasedLastMs *int64 `json:"released_last_ms,omitempty"`
 	ReleasedP50Ms  *int64 `json:"released_p50_ms,omitempty"`
 	ReleasedP95Ms  *int64 `json:"released_p95_ms,omitempty"`
+	AppReadyP50Ms  *int64 `json:"app_ready_p50_ms,omitempty"`
+	RouteP50Ms     *int64 `json:"route_p50_ms,omitempty"`
 }
 
 // SleepIdleLimits mirrors internal/api's sleepIdleLimits.

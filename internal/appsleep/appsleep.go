@@ -251,6 +251,13 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			s.Logger.Debug("appsleep: app cannot sleep", slog.String("app", a.ServiceName), slog.String("reason", bl[0].Code))
 			continue
 		}
+		// A stack sleeps as one; otherwise a service stays up while anything that calls it is up.
+		if len(stacks[a.ServiceName]) < 2 && fleet != nil {
+			if up := fleet.AwakeDependents(a.ServiceName); len(up) > 0 {
+				s.holdBy(a.ServiceName, up[0]+": depends on this service")
+				continue
+			}
+		}
 		since := a.Since
 		var sig Signals
 		var held string
@@ -513,7 +520,12 @@ func Wake(ctx context.Context, sleep interface {
 	if err := sleep.SetAppSleeping(ctx, name, false, now); err != nil {
 		return false, err
 	}
-	start := func() error { return apps.UpdateServiceSuspended(ctx, name, false) }
+	start := func() error {
+		if err := wakeDependencies(ctx, sleep, apps, name, now); err != nil {
+			return err
+		}
+		return apps.UpdateServiceSuspended(ctx, name, false)
+	}
 	if StackEnabled(ctx) {
 		start = func() error { return stackStart(ctx, sleep, apps, name, a.Since, now) }
 	}

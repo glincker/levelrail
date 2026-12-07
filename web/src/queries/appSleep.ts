@@ -62,6 +62,8 @@ export interface WakeTiming {
   samples: number
   ready_last_ms?: number
   ready_p50_ms?: number
+  app_ready_p50_ms?: number
+  route_p50_ms?: number
   ready_p95_ms?: number
   released_last_ms?: number
   released_p50_ms?: number

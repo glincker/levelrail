@@ -739,7 +739,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SLEEP_BULK_READY_WAIT_SECONDS` | [`sleep.bulk.ready_wait_seconds`](/runtime-settings#deploys) | `120` |
 | `APP_SLEEP_SCHEDULES` | [`sleep.schedules.enabled`](/runtime-settings#deploys) | `true` |
 | `APP_SLEEP_SCHEDULE_GRACE_MINUTES` | [`sleep.schedules.grace_minutes`](/runtime-settings#deploys) | `60` |
-| `APP_SLEEP_STACK` | [`sleep.stack`](/runtime-settings#deploys) | `false` |
+| `APP_SLEEP_STACK` | [`sleep.stack`](/runtime-settings#deploys) | `true` |
 | `APP_SPEND_PAUSE_STOPS_APPS` | [`spend.pause_stops_apps`](/runtime-settings#deploys) | `false` |
 | `APP_STACK_APPROVAL_TTL` | [`stacks.approval_ttl`](/runtime-settings#deploys) | `24h` |
 | `APP_STACK_DRIFT_INTERVAL` | [`stacks.drift_interval_seconds`](/runtime-settings#deploys) | `900` |

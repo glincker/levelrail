@@ -58,6 +58,9 @@ type SleepEvent struct {
 	// MemoryBytes and CPUPercent are the app's measured use before a sleep (slept rows), nil when unsampled.
 	MemoryBytes *int64
 	CPUPercent  *float64
+	// AppReadyMs and RouteMs are the timed parts of a wake (woke rows).
+	AppReadyMs *int64
+	RouteMs    *int64
 }
 
 func sleepEventsKeep() int {
@@ -125,7 +128,7 @@ func (db *DB) querySleepEvents(ctx context.Context, resourceKind, name string, s
 	if limit <= 0 {
 		limit = sleepEventListLimit
 	}
-	q := `SELECT id, service_name, kind, at, reason, idle_minutes, trigger_path, trigger_source, detail, duration_seconds, wake_latency_ms, actor, resource_kind, memory_bytes, cpu_percent FROM sleep_events WHERE service_name = ? AND resource_kind = ?`
+	q := `SELECT id, service_name, kind, at, reason, idle_minutes, trigger_path, trigger_source, detail, duration_seconds, wake_latency_ms, actor, resource_kind, memory_bytes, cpu_percent, app_ready_ms, route_ms FROM sleep_events WHERE service_name = ? AND resource_kind = ?`
 	args := []any{name, resourceKind}
 	if !since.IsZero() {
 		q += ` AND at >= ?`
@@ -146,7 +149,7 @@ func (db *DB) querySleepEvents(ctx context.Context, resourceKind, name string, s
 	for rows.Next() {
 		var e SleepEvent
 		var at string
-		if err := rows.Scan(&e.ID, &e.ServiceName, &e.Kind, &at, &e.Reason, &e.IdleMinutes, &e.TriggerPath, &e.TriggerSource, &e.Detail, &e.DurationSeconds, &e.WakeLatencyMs, &e.Actor, &e.ResourceKind, &e.MemoryBytes, &e.CPUPercent); err != nil {
+		if err := rows.Scan(&e.ID, &e.ServiceName, &e.Kind, &at, &e.Reason, &e.IdleMinutes, &e.TriggerPath, &e.TriggerSource, &e.Detail, &e.DurationSeconds, &e.WakeLatencyMs, &e.Actor, &e.ResourceKind, &e.MemoryBytes, &e.CPUPercent, &e.AppReadyMs, &e.RouteMs); err != nil {
 			return nil, fmt.Errorf("store: scan sleep event: %w", err)
 		}
 		if e.At, err = time.Parse(appEventTimeFormat, at); err != nil {

@@ -1112,6 +1112,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if routes, err = c.applyDomainTuning(ctx, routes); err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain tuning: %w", err)
 	}
+	wakeRoutes = c.applyAsleepCache(ctx, wakeRoutes, asleepAccess{basicAuth: authByDomain, waf: wafByDomain, hidden: hiddenByDomain}, settings, tlsCertOverrides)
 
 	var staticRoutes []ingress.StaticRoute
 	for _, site := range staticSites {

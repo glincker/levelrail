@@ -376,7 +376,8 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 	}
 	holding := setting.HoldRequests && err == nil && remaining > 0 && (setting.Sleeping || start.Sub(setting.Since) < hold)
 	if holding {
-		ready := rt.holdUntilReady(r.Context(), name, wakeStart, remaining, cfg.WakeProbeInterval)
+		phases, ready := rt.holdUntilReady(r.Context(), name, wakeStart, remaining, cfg.WakeProbeInterval)
+		rt.recordWakePhases(r.Context(), eventID, phases)
 		rt.finishWake(r.Context(), name, eventID, wakeStart, hold, ready, store.SleepReasonRequest)
 		if ready {
 			rt.markWakeReleased(r.Context(), eventID, wakeStart)
@@ -396,31 +397,37 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 var wakeIngressSettle = 200 * time.Millisecond
 
 // holdUntilReady waits up to timeout for a Ready=True condition on the app
-// recorded after since (a Ready from before it slept does not count), then for
-// an ingress reconcile pass recorded after that, so the route already points
-// at the new container, then a brief settle. It checks every poll, the short
-// wake interval, and returns on the first ready signal. false means it timed out.
-func (rt *Router) holdUntilReady(ctx context.Context, name string, since time.Time, timeout, poll time.Duration) bool {
+// recorded after since (a Ready from before it slept does not count), nudges the
+// ingress at once, then waits for an ingress pass recorded after that, so the
+// route already points at the new container, then a brief settle. false means it timed out.
+func (rt *Router) holdUntilReady(ctx context.Context, name string, since time.Time, timeout, poll time.Duration) (wakePhases, bool) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	ticker := time.NewTicker(poll)
 	defer ticker.Stop()
 	var readyAt time.Time
+	var phases wakePhases
 	for {
 		if readyAt.IsZero() {
-			readyAt = rt.readyConditionAfter(ctx, applicationControllerName(name), since)
-		} else if !rt.readyConditionAfter(ctx, wakeIngressController, readyAt).IsZero() {
+			if readyAt = rt.readyConditionAfter(ctx, applicationControllerName(name), since); !readyAt.IsZero() {
+				ms := max(readyAt.Sub(since).Milliseconds(), 0)
+				phases.appReadyMs = &ms
+				rt.nudgeReconciler()
+			}
+		} else if routed := rt.readyConditionAfter(ctx, wakeIngressController, readyAt); !routed.IsZero() {
+			ms := routed.Sub(readyAt).Milliseconds()
+			phases.routeMs = &ms
 			select {
 			case <-time.After(wakeIngressSettle):
-				return true
+				return phases, true
 			case <-ctx.Done():
-				return false
+				return phases, false
 			}
 		}
 		select {
 		case <-ticker.C:
 		case <-ctx.Done():
-			return false
+			return phases, false
 		}
 	}
 }

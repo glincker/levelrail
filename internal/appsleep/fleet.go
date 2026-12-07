@@ -111,7 +111,7 @@ func (f *Fleet) Facts(svc *store.DesiredService, setting store.AppSleep, pw Port
 	facts := Facts{
 		App: svc.Name, IdleMinutes: setting.IdleMinutes, PinnedPorts: PinnedPorts(svc), PortWakeEnabled: setting.PortWake,
 		IsManagedDatabase: f.databases[svc.Name], NodeUnschedulable: f.nodeUnschedulable(svc.NodeID),
-		CanaryTarget: f.canary[svc.Name], DependedOnBy: f.dependsOn[svc.Name], HoldRequests: setting.HoldRequests,
+		CanaryTarget: f.canary[svc.Name], DependedOnBy: f.dependsOn[svc.Name],
 		HasDomain: len(svc.Domains) > 0, HasStreams: f.streams[svc.Name] > 0, IsTrial: svc.IsTrial, Replicas: svc.Replicas,
 		LastWakeError: setting.WakeError, StatefulImage: isStatefulImage(svc.Image),
 	}
@@ -122,6 +122,17 @@ func (f *Fleet) Facts(svc *store.DesiredService, setting store.AppSleep, pw Port
 		facts.PortWakeUnsupportedReason = "port wake is not running on this control plane"
 	}
 	return facts
+}
+
+// AwakeDependents lists the services that depend on name and are not stopped.
+func (f *Fleet) AwakeDependents(name string) []string {
+	var out []string
+	for _, d := range f.dependsOn[name] {
+		if s, ok := f.Services[d]; ok && !s.Suspended {
+			out = append(out, d)
+		}
+	}
+	return out
 }
 
 func (f *Fleet) nodeUnschedulable(id string) bool {

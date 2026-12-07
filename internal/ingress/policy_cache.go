@@ -38,6 +38,8 @@ type CacheHandler struct {
 	Rules          []trafficpolicy.CacheRule `json:"rules"`
 	MaxObjectBytes int64                     `json:"max_object_bytes"`
 	MaxTTLSeconds  int                       `json:"max_ttl_seconds"`
+	// AsleepOnly serves stored pages for a sleeping app and never stores.
+	AsleepOnly bool `json:"asleep_only,omitempty"`
 }
 
 func newCacheHandler(host string, c trafficpolicy.Cache, l trafficpolicy.Limits) CacheHandler {
@@ -58,6 +60,7 @@ type cacheModule struct {
 	Rules          []trafficpolicy.CacheRule `json:"rules"`
 	MaxObjectBytes int64                     `json:"max_object_bytes"`
 	MaxTTLSeconds  int                       `json:"max_ttl_seconds"`
+	AsleepOnly     bool                      `json:"asleep_only,omitempty"`
 	store          *ResponseCache
 }
 
@@ -200,7 +203,34 @@ func dropCachedRequestExtras(r *http.Request) {
 	}
 }
 
+// serveAsleep answers from the cache only when the stored page is fresh or inside
+// the rule's stale-if-error window; anything else goes on to wake the app.
+func (m *cacheModule) serveAsleep(w http.ResponseWriter, r *http.Request, next caddyhttp.Handler) error {
+	rule, ok := m.rule(r)
+	// Cookie rules can hold per visitor pages, so they never answer for a sleeping app.
+	if !ok || rule.Never || rule.CacheWithCookies || bypassReason(r, rule) != "" ||
+		hasDirective(r.Header.Values("Cache-Control"), "no-cache") || r.Header.Get("Pragma") == "no-cache" {
+		return next.ServeHTTP(w, r)
+	}
+	host := requestHost(r)
+	key, _ := cacheKey(host, r, rule)
+	now := m.store.now()
+	e := m.store.peek(key)
+	if e == nil || !entryAcceptable(e, r) || (!e.fresh(now) && !e.servableOnError(now)) {
+		return next.ServeHTTP(w, r)
+	}
+	outcome := cacheHit
+	if !e.fresh(now) {
+		outcome = cacheStale
+	}
+	m.serveCached(w, r, host, e, outcome)
+	return nil
+}
+
 func (m *cacheModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhttp.Handler) error {
+	if m.AsleepOnly {
+		return m.serveAsleep(w, r, next)
+	}
 	rule, ok := m.rule(r)
 	if !ok || rule.Never {
 		return next.ServeHTTP(w, r)

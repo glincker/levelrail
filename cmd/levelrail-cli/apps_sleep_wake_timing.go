@@ -29,6 +29,9 @@ func wakeTimingText(t apiclient.WakeTiming) string {
 	if t.ReadyLastMs != nil {
 		s += ", last " + formatWakeMs(*t.ReadyLastMs)
 	}
+	if t.AppReadyP50Ms != nil && t.RouteP50Ms != nil {
+		s += ", app start " + formatWakeMs(*t.AppReadyP50Ms) + " then route " + formatWakeMs(*t.RouteP50Ms)
+	}
 	if t.Samples == 1 {
 		return s + ", from 1 wake"
 	}
