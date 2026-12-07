@@ -30,6 +30,9 @@ type AgentSignInStore interface {
 	AgentSignInByDeviceHash(ctx context.Context, hash string) (*store.AgentSignInRequest, error)
 	PaceAgentSignInPoll(ctx context.Context, id string, now time.Time, maxInterval time.Duration) (bool, time.Duration, error)
 	RedeemAgentSignIn(ctx context.Context, id, agentID string, now time.Time) error
+	AgentSignInByUserCodeHash(ctx context.Context, hash string) (*store.AgentSignInRequest, error)
+	ListPendingAgentSignIns(ctx context.Context, now time.Time) ([]store.AgentSignInRequest, error)
+	DecideAgentSignIn(ctx context.Context, id string, d store.AgentSignInDecision, now time.Time) error
 }
 
 const (
@@ -115,6 +118,8 @@ type agentSignInState struct {
 	fallbackOnce sync.Once
 	fallbackKey  []byte
 	fallbackErr  error
+	missesOnce   sync.Once
+	misses       *apiRateLimiter
 }
 
 // ephemeralKey keys user codes on a control plane without a master key.
@@ -349,7 +354,7 @@ func (rt *Router) redeemAgentSignIn(w http.ResponseWriter, r *http.Request, req 
 		rt.internalError(w, "api: agent sign-in: load approver failed", err)
 		return
 	}
-	if rt.accountDisabled(ctx, approver.ID) {
+	if rt.accountDisabled(ctx, approver.ID) || !rt.agentApproverAllowed(ctx, approver) {
 		writeError(w, http.StatusBadRequest, msgAgentSignInDenied)
 		return
 	}
@@ -423,7 +428,8 @@ func (rt *Router) auditAgentSignIn(r *http.Request, action string, status int, w
 	}
 	body, _ := json.Marshal(detail)
 	who.ID, who.Action, who.Detail, who.StatusCode = id, action, string(body), status
-	who.Ability, who.Method, who.Path, who.RemoteAddr = AbilityWrite, r.Method, r.URL.Path, clientIP(r)
+	path, _ := redactAgentSignInCode(r.URL.Path)
+	who.Ability, who.Method, who.Path, who.RemoteAddr = AbilityWrite, r.Method, path, clientIP(r)
 	who.CreatedAt, who.ClientKind = store.FormatAuditTime(time.Now()), clientKindFromUserAgent(r.UserAgent())
 	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(r.Context()), who); err != nil {
 		return fmt.Errorf("save audit entry: %w", err)

@@ -80,6 +80,37 @@ levelrail-cli ai-control set --mode operate --env-kinds dev,test,uat,preview,cus
 </Tab>
 </Tabs>
 
+## How does an AI agent sign in as itself?
+
+An agent can ask for its own identity instead of borrowing a person's login. A person approves it and chooses what it may do. It is off until an administrator turns on `agent.sign_in_enabled` (Settings > Security and runtime).
+
+1. The agent runs:
+
+   ```bash
+   levelrail-cli agents login --name coder --client codex --json
+   ```
+
+   The first output line is JSON with a link and an 8 character code. The agent shows both to its person and waits.
+2. A signed-in person opens the link (or Settings > Agents, then **Enter a code**), checks the code, the self-declared client, the address the request came from and a warning when it is another network, then picks abilities and a lifetime and approves or denies.
+3. On approval the agent receives its own agent identity and token, saved under the CLI profile `agent-<name>`. The person who approved is its sponsor.
+
+What keeps it safe:
+
+- Only a person with a real browser session can review or approve. API tokens, agents and sessions opened from a token are refused, so an agent can never approve another agent.
+- The grant can never exceed what the approver holds, and `root`, `write:sensitive` and secret reveal are never granted. The agent's abilities shrink with its sponsor and are checked again on every request. It has no production reach until a second admin approves it.
+- Codes are stored as keyed hashes and never listed. Unknown codes count against the approver (`agent.sign_in_approver_misses_per_hour`), starts are limited per address and in total.
+- `agent.sign_in_approvers` set to `admins` limits approval to administrators.
+- Requests, approvals, denials and pickups are written to the audit log as `agent.sign_in.requested`, `agent.sign_in.approved`, `agent.sign_in.denied` and `agent.sign_in.redeemed`, without codes or tokens.
+
+| Method | Path | Who |
+| --- | --- | --- |
+| `POST` | `/api/v1/agents/sign-in/start` | anyone, rate limited |
+| `POST` | `/api/v1/agents/sign-in/token` | the agent, with its device code |
+| `GET` | `/api/v1/agents/sign-in/requests` | signed-in session |
+| `GET` | `/api/v1/agents/sign-in/requests/{user_code}` | signed-in session |
+| `POST` | `/api/v1/agents/sign-in/requests/{user_code}/approve` | signed-in session, `{"abilities": [...], "expires_in_days": N}` |
+| `POST` | `/api/v1/agents/sign-in/requests/{user_code}/deny` | signed-in session |
+
 ## How do I revoke every agent token?
 
 ```bash

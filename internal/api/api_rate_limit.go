@@ -101,6 +101,19 @@ func (l *apiRateLimiter) spend(key string) {
 	l.spendLocked(key)
 }
 
+// refund returns one token taken by allow, for callers that charge up front and keep only failures.
+func (l *apiRateLimiter) refund(key string) {
+	capacity := l.refresh()
+	if capacity <= 0 {
+		return
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if b := l.refilled(key, l.now()); b != nil {
+		b.tokens = min(capacity, b.tokens+1)
+	}
+}
+
 // hasLocked reports whether key holds n tokens, and if not how long until it
 // will. Callers hold l.mu.
 func (l *apiRateLimiter) hasLocked(key string, n float64) (ok bool, retryAfter time.Duration) {

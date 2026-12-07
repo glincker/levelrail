@@ -52,6 +52,8 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"POST /api/v1/auth/login-approvals/{id}/deny",
 		"POST /api/v1/auth/device/{user_code}/approve",
 		"POST /api/v1/auth/device/{user_code}/deny",
+		"POST /api/v1/agents/sign-in/requests/{user_code}/approve",
+		"POST /api/v1/agents/sign-in/requests/{user_code}/deny",
 		"POST /api/v1/mcp/oauth/consent/{id}/approve",
 		"POST /api/v1/mcp/oauth/consent/{id}/deny",
 		"POST /api/v1/ai/sessions/{id}/confirmations/{confirmation_id}",

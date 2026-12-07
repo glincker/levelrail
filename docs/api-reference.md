@@ -2843,6 +2843,10 @@ Routes that do not fit an existing group.
 | GET | /api/v1/supply-chain/search | AbilityRead | handleSearchSupplyChain |
 | POST | /api/v1/database-migrations/lint | AbilityRead | handleLintMigration |
 | GET | /api/v1/apps-deploy-attempts | AbilityRead | handleBatchDeployAttempts |
+| GET | /api/v1/agents/sign-in/requests | Session | handleListAgentSignIns |
+| GET | /api/v1/agents/sign-in/requests/{user_code} | Session | handleGetAgentSignIn |
+| POST | /api/v1/agents/sign-in/requests/{user_code}/approve | Session | handleApproveAgentSignIn |
+| POST | /api/v1/agents/sign-in/requests/{user_code}/deny | Session | handleDenyAgentSignIn |
 | POST | /mcp | Public |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
 

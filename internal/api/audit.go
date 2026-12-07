@@ -162,7 +162,7 @@ func (rt *Router) recordAudit(ctx context.Context, r *http.Request, required, ac
 		ActorName:  actorName,
 		Ability:    required,
 		Method:     r.Method,
-		Path:       r.URL.Path,
+		Path:       auditRequestPath(r.URL.Path),
 		StatusCode: status,
 		RemoteAddr: clientIP(r),
 		CreatedAt:  store.FormatAuditTime(time.Now()),
@@ -185,7 +185,7 @@ func (rt *Router) recordAudit(ctx context.Context, r *http.Request, required, ac
 		entry.OnBehalfOf = onBehalfOfFrom(ctx)
 	}
 	if err := rt.auditLog.SaveAuditEntry(ctx, entry); err != nil {
-		rt.logger.Warn("api: save audit entry failed", slog.String("error", err.Error()), slog.String("path", r.URL.Path))
+		rt.logger.Warn("api: save audit entry failed", slog.String("error", err.Error()), slog.String("path", entry.Path))
 		return
 	}
 	// Client-reported tag rows stay out of the webhook queue.
@@ -488,4 +488,10 @@ func mcpTagRowAllowed(tokenID string) bool {
 	}
 	w.count++
 	return w.count <= limit
+}
+
+// auditRequestPath keeps one-time codes out of stored audit paths.
+func auditRequestPath(path string) string {
+	redacted, _ := redactAgentSignInCode(path)
+	return redacted
 }

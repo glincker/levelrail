@@ -40,13 +40,16 @@ type cliAgentToken struct {
 
 func agentsIdentityUsage(prog string) string {
 	// ref: 1690ea285af4
-	return fmt.Sprintf(`  %[1]s agents list
+	return fmt.Sprintf(`  %[1]s agents login --name NAME --client KIND [--ability read]... [--profile P] [--json]
+  %[1]s agents list
   %[1]s agents show <id>
   %[1]s agents create --name NAME --client KIND [--ability read]... [--days N] [--production]
   %[1]s agents token <id>
   %[1]s agents suspend|resume|revoke <id>
   %[1]s agents production approve|remove <id>
 
+agents login is run by the AI agent: it prints a link and code, a person signed in to the dashboard
+approves it and picks the abilities, and the agent token is saved under profile agent-<name>.
 Agent identities are managed with a signed-in session (--username, --password), never an API token.
 The token printed by create and token is shown once. Do not paste it into prompts, chat or files in a repository.
 Production reach must be approved by an admin other than the agent's owner.

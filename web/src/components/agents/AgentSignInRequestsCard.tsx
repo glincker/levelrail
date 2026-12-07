@@ -1,0 +1,59 @@
+import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { Badge } from '@/components/ui/badge'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { RelativeTime } from '../kit/RelativeTime'
+import { useAgentSignInRequests } from '../../queries/agentSignIn'
+
+/** Waiting AI agent sign-ins. Hidden when the feature is off or the viewer may not approve. */
+export function AgentSignInRequestsCard() {
+  const { t } = useTranslation('agentIdentities')
+  const { data } = useAgentSignInRequests()
+  if (!data || data.length === 0) return null
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          {t('signIn.waitingTitle', { count: data.length })}
+        </CardTitle>
+        <CardDescription>{t('signIn.waitingDescription')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ul className="divide-y">
+          {data.map((r) => (
+            <li
+              key={r.id}
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm"
+            >
+              <span className="font-medium break-all">{r.name}</span>
+              <Badge variant="muted">
+                {t(`client.${r.client_kind}`, { defaultValue: r.client_kind })}
+              </Badge>
+              <span className="text-muted-foreground">{r.requester_ip}</span>
+              <span className="text-muted-foreground">
+                <RelativeTime at={r.created_at} />
+              </span>
+              {r.ip_mismatch ? (
+                <Badge variant="warning">{t('signIn.otherNetworkShort')}</Badge>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        <Link
+          to="/agent-sign-in"
+          className="mt-3 inline-block text-sm underline underline-offset-2"
+        >
+          {t('signIn.enterCode')}
+        </Link>
+      </CardContent>
+    </Card>
+  )
+}
+
+// ref: 65a0801d66dc

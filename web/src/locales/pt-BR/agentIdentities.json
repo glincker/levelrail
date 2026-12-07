@@ -99,5 +99,31 @@
     "badge": "Sem identidade",
     "enrol": "Criar identidade",
     "enrolFor": "Criar identidade para {{name}}"
+  },
+  "signIn": {
+    "title": "Aprovar um agente de IA",
+    "description": "Digite o código que o agente mostrou. Confira quem pediu e escolha o que ele pode fazer.",
+    "pageTitle": "Login de agente de IA",
+    "pageDescription": "Um agente de IA pediu para entrar com a própria identidade. Só você pode aprovar.",
+    "code": "Código do agente",
+    "check": "Verificar código",
+    "agent": "Agente",
+    "client": "Cliente",
+    "selfDeclared": "autodeclarado",
+    "purpose": "Finalidade",
+    "from": "De",
+    "asked": "Pediu",
+    "askedNothing": "nada específico",
+    "otherNetwork": "Este pedido veio de uma rede diferente da sua. Aprove só se você iniciou este agente.",
+    "otherNetworkShort": "Outra rede",
+    "ceiling": "Você só pode conceder permissões que tem. Um agente nunca recebe root nem escrita de segredos.",
+    "approve": "Aprovar agente",
+    "deny": "Negar",
+    "approved": "Aprovado. O agente pega o próprio token na próxima verificação.",
+    "denied": "Negado. O agente foi avisado.",
+    "waitingTitle_one": "{{count}} agente de IA aguardando login",
+    "waitingTitle_other": "{{count}} agentes de IA aguardando login",
+    "waitingDescription": "Aprove só um agente que você iniciou. Peça o código que ele mostra.",
+    "enterCode": "Inserir um código"
   }
 }

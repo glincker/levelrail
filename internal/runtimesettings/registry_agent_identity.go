@@ -11,6 +11,14 @@ const (
 	KeyAgentSignInStartPerIPHour = "agent.sign_in_start_per_ip_per_hour"
 	KeyAgentSignInPendingMax     = "agent.sign_in_pending_max"
 	KeyAgentSignInPendingPerIP   = "agent.sign_in_pending_per_ip_max"
+	KeyAgentSignInApprovers      = "agent.sign_in_approvers"
+	KeyAgentSignInApproverMisses = "agent.sign_in_approver_misses_per_hour"
+)
+
+// Who may approve an AI agent sign-in request.
+const (
+	AgentSignInApproversAny    = "any"
+	AgentSignInApproversAdmins = "admins"
 )
 
 // AgentSignInPollMaxSeconds is the widest poll interval, set or reached by slow_down.
@@ -64,4 +72,18 @@ func init() {
 		Title:       "AI agents: pending sign-in requests per address",
 		Description: "How many sign-in requests from one network address (one /64 for IPv6) may wait for approval at once, from 1 to 50.",
 	}, 1, 50)
+	Register(Definition{
+		Key: KeyAgentSignInApprovers, Category: CategorySecurity, Kind: KindString, Default: AgentSignInApproversAny,
+		Env: "APP_AGENT_SIGN_IN_APPROVERS", Apply: ApplyLive, Risk: RiskWeakensSecurity, FailClosed: true,
+		AllowedStrings: []string{AgentSignInApproversAny, AgentSignInApproversAdmins},
+		StrengthOrder:  []string{AgentSignInApproversAny, AgentSignInApproversAdmins},
+		Title:          "AI agents: who may approve sign-in",
+		Description:    "Any signed-in user may approve an AI agent within their own abilities, or only administrators.",
+	})
+	registerLimit(Definition{
+		Key: KeyAgentSignInApproverMisses, Category: CategorySecurity, Default: "10", Env: "APP_AGENT_SIGN_IN_APPROVER_MISSES_PER_HOUR", Apply: ApplyLive,
+		Risk: RiskWeakensSecurity, HigherIsWeaker: true,
+		Title:       "AI agents: wrong sign-in codes per person",
+		Description: "How many unknown or used AI agent sign-in codes one person may enter in an hour before lookups pause, from 1 to 100.",
+	}, 1, 100)
 }

@@ -172,6 +172,26 @@ func (e *Engine) FinishSAMLLogin(ctx context.Context, connID, samlResponse, user
 	return token, sess.UserID.String(), nil
 }
 
+// EnsureInstanceMember makes the library user a member of the instance organization and reports
+// whether it was added. The library links a SAML identity by email only to a member.
+func (e *Engine) EnsureInstanceMember(ctx context.Context, engineID string) (bool, error) {
+	id, err := parseULID(engineID)
+	if err != nil {
+		return false, err
+	}
+	_, err = e.store.OrganizationMemberRole(ctx, e.orgID, id)
+	if err == nil {
+		return false, nil
+	}
+	if !errors.Is(err, theauth.ErrStorageNotFound) {
+		return false, fmt.Errorf("authengine: instance membership: %w", err)
+	}
+	if err := e.auth.AddOrganizationMember(ctx, e.orgID, id, "member"); err != nil {
+		return false, fmt.Errorf("authengine: instance membership: %w", err)
+	}
+	return true, nil
+}
+
 // SAMLIdentityUser returns the library user linked to (connection, NameID), or "".
 func (e *Engine) SAMLIdentityUser(ctx context.Context, connID, nameID string) (string, error) {
 	var uid string

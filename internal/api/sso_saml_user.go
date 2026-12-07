@@ -22,6 +22,8 @@ type samlPlan struct {
 	created      bool
 	nameID       string
 	wasLinked    bool
+	// joined marks an instance membership this sign-in added, undone when it is refused.
+	joined bool
 }
 
 // samlPlanSignIn applies the platform policy to a verified assertion: domain
@@ -81,7 +83,11 @@ func (rt *Router) samlPlanSignIn(ctx context.Context, c store.SSOConnection, ide
 		if err != nil {
 			return samlPlan{}, samlErrInternal, err
 		}
-		return samlPlan{expectEngine: engine, legacyID: existing.ID, desiredRole: desired, nameID: ident.NameID}, "", nil
+		joined, err := rt.authEngine.EnsureInstanceMember(ctx, engine)
+		if err != nil {
+			return samlPlan{}, samlErrInternal, err
+		}
+		return samlPlan{expectEngine: engine, legacyID: existing.ID, desiredRole: desired, nameID: ident.NameID, joined: joined}, "", nil
 	case !errors.Is(err, store.ErrUserNotFound):
 		return samlPlan{}, samlErrInternal, err
 	}
@@ -117,6 +123,10 @@ func (rt *Router) samlProvision(ctx context.Context, c store.SSOConnection, iden
 		return samlPlan{}, samlErrInternal, err
 	}
 	plan.expectEngine = engine
+	if plan.joined, err = rt.authEngine.EnsureInstanceMember(ctx, engine); err != nil {
+		rt.samlRollback(ctx, plan)
+		return samlPlan{}, samlErrInternal, err
+	}
 	rt.logger.Info("api: saml: provisioned user", slog.String("user_id", id), slog.String("connection_id", c.ID), slog.String("role_id", roleID))
 	return plan, "", nil
 }
@@ -157,12 +167,19 @@ var samlUnlinkRaceHook func()
 // samlUnlink undoes what the library wrote for a sign-in that was then
 // refused: a link to any user but the planned one would lock the NameID out.
 func (rt *Router) samlUnlink(ctx context.Context, c store.SSOConnection, plan samlPlan) {
+	ctx = context.WithoutCancel(ctx)
+	unjoined := plan.joined && !plan.created
+	if unjoined {
+		if err := rt.authEngine.SetDirectoryMember(ctx, plan.expectEngine, false); err != nil {
+			rt.logger.Error("api: saml: undo instance membership failed", slog.String("connection_id", c.ID), slog.String("error", err.Error()))
+		}
+	}
 	if plan.wasLinked || plan.nameID == "" {
 		return
 	}
-	ctx = context.WithoutCancel(ctx)
 	linked, err := rt.authEngine.SAMLIdentityUser(ctx, c.LibraryID, plan.nameID)
-	if err != nil || linked == "" || linked == plan.expectEngine {
+	// A link to the planned user outlives its undone membership only as a lockout, so it goes too.
+	if err != nil || linked == "" || (linked == plan.expectEngine && !unjoined) {
 		return
 	}
 	if samlUnlinkRaceHook != nil {

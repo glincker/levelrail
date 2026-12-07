@@ -39,6 +39,8 @@ advisor.node_prices
 agent.fence_required
 agent.identity_default_days
 agent.identity_max_days
+agent.sign_in_approver_misses_per_hour
+agent.sign_in_approvers
 agent.sign_in_code_ttl_seconds
 agent.sign_in_enabled
 agent.sign_in_pending_max

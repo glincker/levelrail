@@ -154,6 +154,9 @@ func loggablePath(raw string) string {
 	if strings.HasPrefix(path, pipelineStatusPrefix) {
 		return pipelineStatusPrefix + "redacted"
 	}
+	if redacted, ok := redactAgentSignInCode(path); ok {
+		return redacted
+	}
 	for _, prefix := range []string{imageUpdateHookPrefix, pipelineHookPrefix, buildHookURLPrefix, pagesHookURLPrefix} {
 		if rest, ok := strings.CutPrefix(path, prefix); ok {
 			name, _, _ := strings.Cut(rest, "/")

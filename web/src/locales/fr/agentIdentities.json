@@ -99,5 +99,31 @@
     "badge": "Sans identité",
     "enrol": "Créer une identité",
     "enrolFor": "Créer une identité pour {{name}}"
+  },
+  "signIn": {
+    "title": "Approuver un agent IA",
+    "description": "Saisissez le code affiché par l'agent. Vérifiez qui le demande, puis choisissez ce qu'il peut faire.",
+    "pageTitle": "Connexion d'un agent IA",
+    "pageDescription": "Un agent IA demande à se connecter avec sa propre identité. Vous seul pouvez l'approuver.",
+    "code": "Code de l'agent",
+    "check": "Vérifier le code",
+    "agent": "Agent",
+    "client": "Client",
+    "selfDeclared": "déclaré par lui",
+    "purpose": "Objet",
+    "from": "Depuis",
+    "asked": "Demandé",
+    "askedNothing": "rien de précis",
+    "otherNetwork": "Cette demande vient d'un autre réseau que le vôtre. Approuvez-la seulement si vous avez lancé cet agent vous-même.",
+    "otherNetworkShort": "Autre réseau",
+    "ceiling": "Vous ne pouvez accorder que des droits que vous avez. Un agent ne reçoit jamais root ni l'écriture des secrets.",
+    "approve": "Approuver l'agent",
+    "deny": "Refuser",
+    "approved": "Approuvé. L'agent récupère son propre jeton à sa prochaine vérification.",
+    "denied": "Refusé. L'agent a été informé.",
+    "waitingTitle_one": "{{count}} agent IA attend de se connecter",
+    "waitingTitle_other": "{{count}} agents IA attendent de se connecter",
+    "waitingDescription": "N'approuvez qu'un agent que vous avez lancé. Demandez-lui le code qu'il affiche.",
+    "enterCode": "Saisir un code"
   }
 }

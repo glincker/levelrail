@@ -99,5 +99,31 @@
     "badge": "Ohne Identität",
     "enrol": "Identität anlegen",
     "enrolFor": "Identität für {{name}} anlegen"
+  },
+  "signIn": {
+    "title": "KI-Agent freigeben",
+    "description": "Geben Sie den Code ein, den der Agent angezeigt hat. Prüfen Sie, wer anfragt, und wählen Sie, was er darf.",
+    "pageTitle": "Anmeldung eines KI-Agenten",
+    "pageDescription": "Ein KI-Agent möchte sich mit eigener Identität anmelden. Nur Sie können das freigeben.",
+    "code": "Code vom Agenten",
+    "check": "Code prüfen",
+    "agent": "Agent",
+    "client": "Client",
+    "selfDeclared": "selbst angegeben",
+    "purpose": "Zweck",
+    "from": "Von",
+    "asked": "Angefragt",
+    "askedNothing": "nichts Bestimmtes",
+    "otherNetwork": "Diese Anfrage kam aus einem anderen Netz als Ihrem. Geben Sie sie nur frei, wenn Sie diesen Agenten selbst gestartet haben.",
+    "otherNetworkShort": "Anderes Netz",
+    "ceiling": "Sie können nur Rechte vergeben, die Sie selbst haben. Root und Schreibzugriff auf Geheimnisse erhält ein Agent nie.",
+    "approve": "Agent freigeben",
+    "deny": "Ablehnen",
+    "approved": "Freigegeben. Der Agent holt sein eigenes Token bei der nächsten Abfrage ab.",
+    "denied": "Abgelehnt. Der Agent wurde informiert.",
+    "waitingTitle_one": "{{count}} KI-Agent wartet auf Anmeldung",
+    "waitingTitle_other": "{{count}} KI-Agenten warten auf Anmeldung",
+    "waitingDescription": "Geben Sie nur einen Agenten frei, den Sie gestartet haben. Fragen Sie ihn nach seinem Code.",
+    "enterCode": "Code eingeben"
   }
 }
