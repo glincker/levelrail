@@ -106,7 +106,12 @@
     "save": "Enregistrer la politique",
     "saved": "Politique de sauvegarde enregistrée",
     "failed": "Impossible d'enregistrer la politique de sauvegarde",
-    "loadFailed": "Impossible de charger la politique de sauvegarde : {{error}}"
+    "loadFailed": "Impossible de charger la politique de sauvegarde : {{error}}",
+    "preview": {
+      "summary": "{{count}} backups would be deleted, {{size}} freed",
+      "delete": "would be deleted",
+      "keep": "kept: {{why}}"
+    }
   },
   "drills": {
     "title": "Tests de restauration",

@@ -47,6 +47,18 @@ type UpdatePreflight struct {
 	MigrationsToApply   *int   `json:"migrations_to_apply,omitempty"`
 	VerifyWindowSeconds int    `json:"verify_window_seconds,omitempty"`
 	RollbackVersion     string `json:"rollback_version,omitempty"`
+
+	Blockers    []UpgradeBlocker `json:"blockers,omitempty"`
+	Verdict     string           `json:"verdict,omitempty"`
+	VerdictLine string           `json:"verdict_line,omitempty"`
+}
+
+// UpgradeBlocker is one blocking check with the command that clears it.
+type UpgradeBlocker struct {
+	Code    string `json:"code"`
+	Name    string `json:"name"`
+	Message string `json:"message"`
+	Command string `json:"command"`
 }
 
 // EdgeGuidance is what the edge channel means for this install: a moving

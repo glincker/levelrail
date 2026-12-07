@@ -94,6 +94,8 @@ func (e ingressEdge) effectiveHardening(ctx context.Context, db edgeOverrideStor
 		h.MaxBodyBytes = ingressBodyCap(ctx, rs, h.MaxBodyBytes)
 		h.BodyReadTimeout = time.Duration(rs.Limit(ctx, runtimesettings.KeyIngressBodyReadTimeoutSec)) * time.Second
 		h.MaxConnsPerIP = rs.Limit(ctx, runtimesettings.KeyIngressMaxRequestsPerIP)
+		h.TLSMinVersion = rs.String(ctx, runtimesettings.KeyIngressTLSMinVersion)
+		h.TLSCipherProfile = rs.String(ctx, runtimesettings.KeyIngressTLSCipherProfile)
 		h.UnmatchedMode = rs.String(ctx, runtimesettings.KeyIngressUnmatchedMode)
 		h.UnmatchedRedirectURL = rs.String(ctx, runtimesettings.KeyIngressUnmatchedRedirectURL)
 		h = withTrustedProxyPreset(h, rs.TrustedProxyPreset(ctx), cloudflareips.Default().CIDRs())

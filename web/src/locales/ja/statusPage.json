@@ -104,12 +104,17 @@
     "badge": "ステータスバッジ",
     "badgeFor": "バッジの対象",
     "badgeOverall": "全体のステータス",
+    "badgeWindow": "Badge shows",
     "copied": "コピーしました",
     "copy": "{{what}}をコピー",
     "history": "履歴",
+    "html": "HTML snippet",
     "markdown": "Markdownスニペット",
     "page": "ページ",
-    "title": "公開リンク"
+    "title": "公開リンク",
+    "window30": "30 day uptime",
+    "window90": "90 day uptime",
+    "windowStatus": "Current status"
   },
   "page": {
     "description": "コンポーネントのステータス、90日間の稼働率バー、インシデント、メンテナンスのお知らせを表示する読み取り専用の公開ページです。あなたが選んだ公開名とステータス以外は公開されません。",
@@ -143,6 +148,18 @@
     "operational": "正常稼働",
     "outage": "障害",
     "unknown": "不明"
+  },
+  "subscribers": {
+    "title": "Email subscribers",
+    "intro": "Visitors can subscribe on the public page and get a mail when an incident opens or resolves. Each mail has a one click unsubscribe link.",
+    "count": "{{confirmed}} confirmed, {{pending}} pending",
+    "off": "Subscriptions are off. Turn on status_page.email_subscriptions under Settings, Security and runtime.",
+    "noMail": "Subscriptions are on but no mail provider is configured, so the public form stays hidden.",
+    "export": "Export CSV",
+    "empty": "No subscribers yet.",
+    "remove": "Remove {{email}}",
+    "pending": "Pending",
+    "confirmed": "Confirmed"
   },
   "webhooks": {
     "active": "有効",

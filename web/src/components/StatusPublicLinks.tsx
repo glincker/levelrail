@@ -11,13 +11,18 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { COPY_FEEDBACK_MS } from '../lib/copyFeedback'
-import { badgeMarkdown, componentBadgeUrl } from '../lib/statusPageHelpers'
+import {
+  badgeHtml,
+  badgeMarkdown,
+  componentBadgeUrl,
+} from '../lib/statusPageHelpers'
 import {
   useStatusComponents,
   type StatusPageSettings,
 } from '../queries/statusPage'
 
 const OVERALL = '__overall__'
+const WINDOWS = ['status', '30d', '90d'] as const
 
 function CopyRow({
   label,
@@ -79,6 +84,7 @@ export function StatusPublicLinks({
   const { t } = useTranslation('statusPage')
   const { data: components } = useStatusComponents()
   const [target, setTarget] = useState(OVERALL)
+  const [badgeWindow, setWindow] = useState<(typeof WINDOWS)[number]>('status')
   const origin = settings.custom_domain
     ? `https://${settings.custom_domain}`
     : window.location.origin
@@ -92,9 +98,19 @@ export function StatusPublicLinks({
     ? `${origin}/status.atom`
     : `${origin}/public/status.atom`
   const badgeUrl =
-    target === OVERALL ? badgeBase : componentBadgeUrl(badgeBase, target)
+    target === OVERALL
+      ? badgeBase
+      : componentBadgeUrl(
+          badgeBase,
+          target,
+          badgeWindow === 'status' ? '' : badgeWindow,
+        )
   const picked = (components ?? []).find((c) => c.id === target)
-  const label = picked ? picked.display_name : settings.title || 'status'
+  const baseLabel = picked ? picked.display_name : settings.title || 'status'
+  const label =
+    picked && badgeWindow !== 'status'
+      ? `${baseLabel} ${badgeWindow}`
+      : baseLabel
 
   return (
     <section className="space-y-2" aria-labelledby="sp-links-title">
@@ -133,9 +149,38 @@ export function StatusPublicLinks({
           </SelectContent>
         </Select>
       </div>
+      {target !== OVERALL ? (
+        <div className="flex items-center gap-2">
+          <span className="w-28 shrink-0 text-xs text-muted-foreground">
+            {t('links.badgeWindow')}
+          </span>
+          <Select
+            value={badgeWindow}
+            onValueChange={(v) => {
+              setWindow(WINDOWS.find((w) => w === v) ?? 'status')
+            }}
+          >
+            <SelectTrigger
+              className="w-full max-w-xs"
+              aria-label={t('links.badgeWindow')}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="status">{t('links.windowStatus')}</SelectItem>
+              <SelectItem value="30d">{t('links.window30')}</SelectItem>
+              <SelectItem value="90d">{t('links.window90')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      ) : null}
       <CopyRow
         label={t('links.markdown')}
         value={badgeMarkdown(pageUrl, badgeUrl, label)}
+      />
+      <CopyRow
+        label={t('links.html')}
+        value={badgeHtml(pageUrl, badgeUrl, label)}
       />
     </section>
   )

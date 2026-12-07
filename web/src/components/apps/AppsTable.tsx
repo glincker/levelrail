@@ -165,6 +165,7 @@ export function AppsTable({
   )
   return (
     <ResponsiveTable
+      tableId="apps"
       rows={apps}
       columns={columns}
       getRowId={(app) => app.name}

@@ -20,7 +20,7 @@ func TestReportErrorShowsRequestIDAndFix(t *testing.T) {
 		t.Fatalf("exit = %d, want %d", code, exitAPIError)
 	}
 	out := stderr.String()
-	if !strings.Contains(out, "fix: run apps list\n") || !strings.HasSuffix(out, "request id: req_abc\n") {
+	if !strings.Contains(out, "next: run apps list\n") || !strings.HasSuffix(out, "request id: req_abc\n") {
 		t.Fatalf("stderr = %q", out)
 	}
 	if stdout.Len() != 0 {
@@ -31,7 +31,7 @@ func TestReportErrorShowsRequestIDAndFix(t *testing.T) {
 func TestReportErrorHumanOmitsEmptyFields(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	reportError(&stdout, &stderr, false, &apiError{StatusCode: 500, Message: "x"})
-	if strings.Contains(stderr.String(), "request id") || strings.Contains(stderr.String(), "fix:") {
+	if strings.Contains(stderr.String(), "request id") || strings.Contains(stderr.String(), "next:") {
 		t.Fatalf("stderr = %q", stderr.String())
 	}
 }
@@ -46,5 +46,17 @@ func TestReportErrorJSONIncludesFields(t *testing.T) {
 	}
 	if got["code"] != "not_found" || got["api_code"] != "not_found" || got["request_id"] != "req_abc" || got["fix"] != "run apps list" || got["exit_code"] != float64(exitAPIError) {
 		t.Fatalf("json = %v", got)
+	}
+}
+
+func TestReportErrorTextPrintsNextAndRequestIDOn5xx(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	err := &apiError{StatusCode: 503, Message: "Docker is not responding", Code: "docker_unavailable", RequestID: "req_5xx", Fix: "Start Docker, then re-check"}
+	var stdout, stderr bytes.Buffer
+	reportError(&stdout, &stderr, false, err)
+	out := stderr.String()
+	if !strings.Contains(out, "next: Start Docker, then re-check\n") || !strings.Contains(out, "request id: req_5xx\n") {
+		t.Fatalf("stderr = %q", out)
 	}
 }

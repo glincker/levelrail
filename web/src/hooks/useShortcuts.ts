@@ -29,8 +29,10 @@ function keyInputFrom(e: KeyboardEvent): KeyInput {
 
 export function useShortcuts({
   onOpenStageOverlay,
+  onShowShortcuts,
 }: {
   onOpenStageOverlay: () => void
+  onShowShortcuts?: () => void
 }) {
   const navigate = useNavigate()
   const experimental = useExperimentalFeatures()
@@ -76,6 +78,9 @@ export function useShortcuts({
         } else if (action.type === 'open-cli') {
           e.preventDefault()
           openCliModal()
+        } else if (action.type === 'show-shortcuts') {
+          e.preventDefault()
+          onShowShortcuts?.()
         } else {
           const field = findSearchField()
           if (field) {
@@ -113,5 +118,11 @@ export function useShortcuts({
       window.removeEventListener('blur', clearLongPress)
       clearLongPress()
     }
-  }, [navigate, onOpenStageOverlay, experimental, routeAvailable])
+  }, [
+    navigate,
+    onOpenStageOverlay,
+    onShowShortcuts,
+    experimental,
+    routeAvailable,
+  ])
 }

@@ -1095,7 +1095,15 @@
     "showPassed": "ほかの {{count}} 件のチェックを表示",
     "hidePassed": "ほかのチェックを隠す",
     "notFound": "このドメインはまだアプリに関連付けられていません。先にアプリに追加してから診断してください。",
-    "failed": "診断を実行できませんでした: {{message}}"
+    "failed": "診断を実行できませんでした: {{message}}",
+    "tls": {
+      "button": "Check TLS versions",
+      "running": "Checking TLS...",
+      "accepted": "accepted",
+      "refused": "refused",
+      "chain": "Served: {{subject}}, issued by {{issuer}}, expires {{date}}",
+      "failed": "TLS check failed: {{message}}"
+    }
   },
   "appLimits": {
     "title": "リクエストサイズの上限",
@@ -1857,5 +1865,13 @@
       }
     },
     "notApplied": "Ingress がこのチューニングを拒否したため、ドメインは既定値で動作しています。別のプリセットを選ぶか、リセットしてください。"
+  },
+  "tlsPolicy": {
+    "label": "Edge TLS policy",
+    "min": "TLS {{version}} or newer",
+    "profile": {
+      "modern": "Modern ciphers",
+      "compatible": "Compatible ciphers"
+    }
   }
 }

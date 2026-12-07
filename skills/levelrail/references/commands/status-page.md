@@ -13,10 +13,13 @@ Usage:
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
+  levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
   levelrail-cli status-page components list
   levelrail-cli status-page components add --kind app|domain|check --target T --name PUBLIC_NAME
   levelrail-cli status-page components set <id> [--group GROUP_ID_OR_NAME] [--description TEXT] [--name PUBLIC_NAME]
   levelrail-cli status-page components delete <id>
+  levelrail-cli status-page subscribers list|export
+  levelrail-cli status-page subscribers rm <id>
   levelrail-cli status-page group add --name NAME
   levelrail-cli status-page group list
   levelrail-cli status-page group rename <id> --name NAME
@@ -46,10 +49,13 @@ Usage:
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
+  levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
   levelrail-cli status-page components list
   levelrail-cli status-page components add --kind app|domain|check --target T --name PUBLIC_NAME
   levelrail-cli status-page components set <id> [--group GROUP_ID_OR_NAME] [--description TEXT] [--name PUBLIC_NAME]
   levelrail-cli status-page components delete <id>
+  levelrail-cli status-page subscribers list|export
+  levelrail-cli status-page subscribers rm <id>
   levelrail-cli status-page group add --name NAME
   levelrail-cli status-page group list
   levelrail-cli status-page group rename <id> --name NAME
@@ -79,10 +85,13 @@ Usage:
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
+  levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
   levelrail-cli status-page components list
   levelrail-cli status-page components add --kind app|domain|check --target T --name PUBLIC_NAME
   levelrail-cli status-page components set <id> [--group GROUP_ID_OR_NAME] [--description TEXT] [--name PUBLIC_NAME]
   levelrail-cli status-page components delete <id>
+  levelrail-cli status-page subscribers list|export
+  levelrail-cli status-page subscribers rm <id>
   levelrail-cli status-page group add --name NAME
   levelrail-cli status-page group list
   levelrail-cli status-page group rename <id> --name NAME
@@ -112,10 +121,13 @@ Usage:
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
+  levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
   levelrail-cli status-page components list
   levelrail-cli status-page components add --kind app|domain|check --target T --name PUBLIC_NAME
   levelrail-cli status-page components set <id> [--group GROUP_ID_OR_NAME] [--description TEXT] [--name PUBLIC_NAME]
   levelrail-cli status-page components delete <id>
+  levelrail-cli status-page subscribers list|export
+  levelrail-cli status-page subscribers rm <id>
   levelrail-cli status-page group add --name NAME
   levelrail-cli status-page group list
   levelrail-cli status-page group rename <id> --name NAME
@@ -145,10 +157,13 @@ Usage:
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
+  levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
   levelrail-cli status-page components list
   levelrail-cli status-page components add --kind app|domain|check --target T --name PUBLIC_NAME
   levelrail-cli status-page components set <id> [--group GROUP_ID_OR_NAME] [--description TEXT] [--name PUBLIC_NAME]
   levelrail-cli status-page components delete <id>
+  levelrail-cli status-page subscribers list|export
+  levelrail-cli status-page subscribers rm <id>
   levelrail-cli status-page group add --name NAME
   levelrail-cli status-page group list
   levelrail-cli status-page group rename <id> --name NAME
@@ -178,10 +193,13 @@ Usage:
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
+  levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
   levelrail-cli status-page components list
   levelrail-cli status-page components add --kind app|domain|check --target T --name PUBLIC_NAME
   levelrail-cli status-page components set <id> [--group GROUP_ID_OR_NAME] [--description TEXT] [--name PUBLIC_NAME]
   levelrail-cli status-page components delete <id>
+  levelrail-cli status-page subscribers list|export
+  levelrail-cli status-page subscribers rm <id>
   levelrail-cli status-page group add --name NAME
   levelrail-cli status-page group list
   levelrail-cli status-page group rename <id> --name NAME
@@ -211,10 +229,13 @@ Usage:
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
+  levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
   levelrail-cli status-page components list
   levelrail-cli status-page components add --kind app|domain|check --target T --name PUBLIC_NAME
   levelrail-cli status-page components set <id> [--group GROUP_ID_OR_NAME] [--description TEXT] [--name PUBLIC_NAME]
   levelrail-cli status-page components delete <id>
+  levelrail-cli status-page subscribers list|export
+  levelrail-cli status-page subscribers rm <id>
   levelrail-cli status-page group add --name NAME
   levelrail-cli status-page group list
   levelrail-cli status-page group rename <id> --name NAME

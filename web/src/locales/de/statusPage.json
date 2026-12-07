@@ -104,12 +104,17 @@
     "badge": "Status-Badge",
     "badgeFor": "Badge für",
     "badgeOverall": "Gesamtstatus",
+    "badgeWindow": "Badge shows",
     "copied": "Kopiert",
     "copy": "{{what}} kopieren",
     "history": "Verlauf",
+    "html": "HTML snippet",
     "markdown": "Markdown-Snippet",
     "page": "Seite",
-    "title": "Öffentliche Links"
+    "title": "Öffentliche Links",
+    "window30": "30 day uptime",
+    "window90": "90 day uptime",
+    "windowStatus": "Current status"
   },
   "page": {
     "description": "Eine schreibgeschützte öffentliche Seite mit Komponentenstatus, 90-Tage-Verfügbarkeitsbalken, Vorfällen und Wartungsmitteilungen. Sie zeigt nur die öffentlichen Namen und Status, die Sie wählen.",
@@ -143,6 +148,18 @@
     "operational": "in Betrieb",
     "outage": "Ausfall",
     "unknown": "unbekannt"
+  },
+  "subscribers": {
+    "title": "Email subscribers",
+    "intro": "Visitors can subscribe on the public page and get a mail when an incident opens or resolves. Each mail has a one click unsubscribe link.",
+    "count": "{{confirmed}} confirmed, {{pending}} pending",
+    "off": "Subscriptions are off. Turn on status_page.email_subscriptions under Settings, Security and runtime.",
+    "noMail": "Subscriptions are on but no mail provider is configured, so the public form stays hidden.",
+    "export": "Export CSV",
+    "empty": "No subscribers yet.",
+    "remove": "Remove {{email}}",
+    "pending": "Pending",
+    "confirmed": "Confirmed"
   },
   "webhooks": {
     "active": "Aktiv",

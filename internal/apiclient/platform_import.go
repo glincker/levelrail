@@ -24,13 +24,29 @@ type PlatformImportRequest struct {
 
 // PlatformImportItem is one row of a platform import report.
 type PlatformImportItem struct {
-	Kind       string   `json:"kind"`
-	SourceID   string   `json:"source_id"`
-	SourceName string   `json:"source_name"`
-	Target     string   `json:"target,omitempty"`
-	Status     string   `json:"status"`
-	Reasons    []string `json:"reasons,omitempty"`
-	Manual     []string `json:"manual,omitempty"`
+	Kind       string                 `json:"kind"`
+	SourceID   string                 `json:"source_id"`
+	SourceName string                 `json:"source_name"`
+	Target     string                 `json:"target,omitempty"`
+	Status     string                 `json:"status"`
+	Reasons    []string               `json:"reasons,omitempty"`
+	Manual     []string               `json:"manual,omitempty"`
+	Cutover    *PlatformImportCutover `json:"cutover,omitempty"`
+}
+
+// PlatformImportCutover is the per-app switch cost of an import plan.
+type PlatformImportCutover struct {
+	Downtime   string `json:"downtime"`
+	SideBySide bool   `json:"side_by_side"`
+	DNS        []struct {
+		Domain  string `json:"domain"`
+		Current string `json:"current,omitempty"`
+		New     string `json:"new,omitempty"`
+	} `json:"dns,omitempty"`
+	DataToCopy []struct {
+		Name      string `json:"name"`
+		SizeBytes int64  `json:"size_bytes,omitempty"`
+	} `json:"data_to_copy,omitempty"`
 }
 
 // PlatformImportReport is the discover or apply result.

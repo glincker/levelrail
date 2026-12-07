@@ -253,6 +253,8 @@ type Router struct {
 	statusHooksStore        statuswebhook.Store
 	statusTemplates         statusTemplateStore
 	statusLimiter           *apiRateLimiter
+	subscribeLimiterOnce    sync.Once
+	subscribeLimiterVal     *apiRateLimiter
 	heartbeatMu             sync.Mutex
 	heartbeatLimiter        *apiRateLimiter
 	statusHost              statusHostCache
@@ -739,6 +741,7 @@ type Router struct {
 	wakeToken                    string                                                // empty disables the wake hook
 	canaries                     CanaryStore                                           // always set, in-flight canary releases
 	splitStore                   SplitTestStore                                        // nil disables split testing routes
+	anchorKey                    *auditanchor.KeyInfo                                  // nil is valid: GET anchor-key then answers 404 (no master key, so no signing key)
 	anchorStatus                 func(context.Context) auditanchor.Status              // nil is valid: GET anchor-status then reports the export as off
 	scheduleScan                 schedulescan.Source                                   // nil is valid: the schedule never runs doctor check then reports unknown
 	canaryProgress               CanaryProgress                                        // nil is valid: GET canary then omits the live stage comparison

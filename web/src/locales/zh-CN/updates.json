@@ -20,6 +20,10 @@
     "unavailable": "目前无法进行预检。",
     "checksLabel": "升级预检项",
     "blocked": "升级被阻止：请先修复未通过的检查。",
+    "blockersLabel": "Blockers, in the order to clear them",
+    "verdictGo": "Go: ready to upgrade.",
+    "verdictNoGo_one": "No go: {{count}} blocker to clear first.",
+    "verdictNoGo_other": "No go: {{count}} blockers to clear first.",
     "upgradeCommand": "请在服务器上运行此命令（绝不会自动运行）",
     "rollbackCommand": "在升级出问题后回滚数据库",
     "status": {

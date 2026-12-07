@@ -604,12 +604,16 @@ func (s *bootState) startSchedulers() {
 		}
 	}()
 
+	anchorSigner := loadAnchorSigner(ctx, logger, s.secretsManager, s.apiRouter)
 	// Publishes the signed audit chain head off the box; does nothing unless APP_AUDIT_ANCHOR_* is set.
 	if cfg := auditanchor.ConfigFromEnv(os.LookupEnv); cfg.Enabled() {
-		go auditanchor.New(cfg, db, logger).Run(ctx)
+		pub := auditanchor.New(cfg, db, logger)
+		pub.SetSigner(anchorSigner)
+		go pub.Run(ctx)
 	}
 	// Webhook export of each new checkpoint; the URL is a live runtime setting and empty means off.
 	anchorExp := auditanchor.NewExporter(auditanchor.ExportConfigFromEnv(os.LookupEnv), auditanchor.ConfigFromEnv(os.LookupEnv).Interval, db, apiRouter.RuntimeSettings(), logger)
+	anchorExp.SetSigner(anchorSigner)
 	apiRouter.SetAnchorStatus(anchorExp.Status)
 	go anchorExp.Run(ctx)
 	// Dead man's switch: pings an operator URL so an external monitor pages when the control plane goes silent. Empty URL means off.

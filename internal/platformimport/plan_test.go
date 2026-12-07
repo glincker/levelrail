@@ -272,3 +272,26 @@ func TestPlanNeverSerializesSecrets(t *testing.T) {
 		t.Fatal("secret should be held for apply")
 	}
 }
+
+func TestPlanCutoverCost(t *testing.T) {
+	d := &Discovery{Platform: "coolify",
+		Servers: []Server{{Name: "old", Address: "10.0.0.5"}},
+		Apps: []App{
+			{SourceID: "1", Name: "web", Server: "old", Kind: SourceImage, Image: "nginx", Port: 80, Domains: []string{"a.example.com"}},
+			{SourceID: "2", Name: "files", Kind: SourceImage, Image: "x", Port: 80,
+				Volumes: []Volume{{Name: "data", ContainerPath: "/d", SizeBytes: 2048}}},
+		}}
+	p := BuildPlan(d, PlanOptions{IngressAddress: "203.0.113.9"})
+	got := map[string]*Cutover{}
+	for _, it := range p.Report.Items {
+		got[it.SourceName] = it.Cutover
+	}
+	w := got["web"]
+	if w.Downtime != DowntimeSeconds || !w.SideBySide || len(w.DNS) != 1 || w.DNS[0].Current != "10.0.0.5" || w.DNS[0].New != "203.0.113.9" {
+		t.Errorf("web cutover = %+v", w)
+	}
+	f := got["files"]
+	if f.Downtime != DowntimeDataCopy || len(f.DataToCopy) != 1 || f.DataToCopy[0].SizeBytes != 2048 {
+		t.Errorf("files cutover = %+v", f)
+	}
+}

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2634 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2644 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -79,6 +79,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/apps/{name}/volumes", Ability: "AbilityWrite", Group: "App Volume Backups / Restore", Handler: "handleSetAppVolumes", Description: "Attach/detach a named Docker volume outside a redeploy (apps_volumes_attach.go): AbilityWrite, the same tier health above uses, since this is an ordinary declarative resource, not a secret or network-exfiltration surface like egress-policy/storage."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/backup-policy", Ability: "AbilityRead", Group: "App Volume Backups / Restore", Handler: "handleGetVolumeBackupPolicy", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/volumes/{volume}/backup-policy", Ability: "AbilityWriteSensitive", Group: "App Volume Backups / Restore", Handler: "handleSetVolumeBackupPolicy", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/backup-policy/preview", Ability: "AbilityRead", Group: "App Volume Backups / Restore", Handler: "handleRetentionPreview", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/volumes/{volume}/backup-schedule", Ability: "AbilityWriteSensitive", Group: "App Volume Backups / Restore", Handler: "handleClearVolumeBackupSchedule", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/backup-schedule", Ability: "AbilityRead", Group: "App Volume Backups / Restore", Handler: "handleGetVolumeBackupSchedule", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/volumes/{volume}/backup-schedule", Ability: "AbilityWriteSensitive", Group: "App Volume Backups / Restore", Handler: "handleSetVolumeBackupSchedule", Description: ""},
@@ -601,6 +602,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/audit-log", Ability: "AbilityRoot", Group: "Audit Log / Log Drain", Handler: "handleListAuditLog", Description: "Audit log (audit.go): who did what, across every session and API token, docs/comparison.md's own \"no audit log exists anywhere in the codebase\" gap. AbilityRoot, the same tier as the node and GitHub App routes above: this is operational data about every other identity on this control plane, not an ordinary per-app read."},
 	{Method: "GET", Path: "/api/v1/audit-log/anchor", Ability: "AbilityRoot", Group: "Audit Log / Log Drain", Handler: "handleGetAuditAnchor", Description: "Signed chain head to copy off the box, and the check of an exported anchor list against the live chain."},
 	{Method: "POST", Path: "/api/v1/audit-log/anchor-check", Ability: "AbilityRoot", Group: "Audit Log / Log Drain", Handler: "handleCheckAuditAnchors", Description: ""},
+	{Method: "GET", Path: "/api/v1/audit-log/anchor-key", Ability: "AbilityRead", Group: "Audit Log / Log Drain", Handler: "handleGetAuditAnchorKey", Description: "Public key and fingerprint for verifying signed anchors; holds no secret."},
 	{Method: "GET", Path: "/api/v1/audit-log/anchor-status", Ability: "AbilityRoot", Group: "Audit Log / Log Drain", Handler: "handleGetAuditAnchorStatus", Description: "Webhook export state: last exported sequence and last error, never the URL or secret."},
 	{Method: "GET", Path: "/api/v1/audit-log/export", Ability: "AbilityRoot", Group: "Audit Log / Log Drain", Handler: "handleExportAuditLog", Description: ""},
 	{Method: "POST", Path: "/api/v1/audit-log/purge", Ability: "AbilityRoot", Group: "Audit Log / Log Drain", Handler: "handlePurgeAuditLog", Description: "Manual retention purge (audit_retention.go): runs the same operator-configured retention window PurgeOldAuditEntries' own periodic sweep uses, on demand instead of waiting for its next tick. AbilityRoot, matching the read route above: clearing audit history is at least as sensitive as reading it."},
@@ -2188,6 +2190,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/status-page/incidents/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteStatusIncident", Description: ""},
 	{Method: "POST", Path: "/api/v1/status-page/incidents/{id}/updates", Ability: "AbilityWrite", Group: "Other", Handler: "handlePostStatusIncidentUpdate", Description: ""},
 	{Method: "GET", Path: "/api/v1/status-page/preview", Ability: "AbilityRead", Group: "Other", Handler: "handleStatusPagePreview", Description: ""},
+	{Method: "GET", Path: "/api/v1/status-page/subscribers", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleListStatusSubscribers", Description: ""},
+	{Method: "GET", Path: "/api/v1/status-page/subscribers/export", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleExportStatusSubscribers", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/status-page/subscribers/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteStatusSubscriber", Description: ""},
 	{Method: "GET", Path: "/api/v1/status-page/uptime-report", Ability: "AbilityRead", Group: "Other", Handler: "handleStatusUptimeReport", Description: ""},
 	{Method: "GET", Path: "/api/v1/status-page/webhooks", Ability: "AbilityRead", Group: "Other", Handler: "handleListStatusWebhooks", Description: ""},
 	{Method: "POST", Path: "/api/v1/status-page/webhooks", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateStatusWebhook", Description: ""},
@@ -2300,6 +2305,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/public/status/badge.svg", Ability: "Public", Group: "Other", Handler: "handlePublicStatusBadge", Description: ""},
 	{Method: "GET", Path: "/public/status/history", Ability: "Public", Group: "Other", Handler: "handlePublicStatusHistory", Description: ""},
 	{Method: "GET", Path: "/public/status/incidents/{id}", Ability: "Public", Group: "Other", Handler: "handlePublicStatusIncident", Description: ""},
+	{Method: "POST", Path: "/public/status/subscribe", Ability: "Public", Group: "Other", Handler: "handlePublicStatusSubscribe", Description: ""},
+	{Method: "GET", Path: "/public/status/subscribe/confirm", Ability: "Public", Group: "Other", Handler: "handlePublicStatusConfirm", Description: ""},
+	{Method: "POST", Path: "/public/status/subscribe/confirm", Ability: "Public", Group: "Other", Handler: "handlePublicStatusConfirm", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/environment", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetAppEnvironment", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/project", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetAppProject", Description: "Move an app or database into a project (project_id \"\" removes it): AbilityWrite, since project membership is an organizational edit, not infrastructure placement."},
 	{Method: "PUT", Path: "/api/v1/databases/{name}/project", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetDatabaseProject", Description: ""},
@@ -2464,7 +2472,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/domains/standalone/{domain}", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDeleteStandaloneDomain", Description: ""},
 	{Method: "PUT", Path: "/api/v1/domains/standalone/{domain}", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleUpdateStandaloneDomain", Description: ""},
 	{Method: "GET", Path: "/api/v1/domains/watch", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainsWatch", Description: ""},
-	{Method: "GET", Path: "/api/v1/domains/{domain}/activity", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainActivity", Description: "One domain's activity timeline: audit rows plus certificate failures, cursor paginated by ?before. Visible to callers who can see its app."},
+	{Method: "GET", Path: "/api/v1/domains/{domain}/activity", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainActivity", Description: ""},
 	{Method: "POST", Path: "/api/v1/domains/{domain}/cert", Ability: "AbilityRoot", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleGetCert", Description: ""},
 	{Method: "GET", Path: "/api/v1/domains/{domain}/cert/preflight", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleCertPreflight", Description: "Guided public certificate: preflight, request, progress. Request is root tier."},
 	{Method: "GET", Path: "/api/v1/domains/{domain}/cert/status", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleCertStatus", Description: ""},
@@ -2479,6 +2487,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/domains/{domain}/dns-check", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainDNSCheck", Description: ""},
 	{Method: "POST", Path: "/api/v1/domains/{domain}/dns/connect/start", Ability: "AbilityRoot", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainConnectStart", Description: ""},
 	{Method: "GET", Path: "/api/v1/domains/{domain}/dns/connect/status", Ability: "AbilityRoot", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainConnectStatus", Description: ""},
+	{Method: "GET", Path: "/api/v1/domains/{domain}/tls-check", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainTLSCheck", Description: "One domain's activity timeline: audit rows plus certificate failures, cursor paginated by ?before. Visible to callers who can see its app. TLS 1.0 to 1.3 handshakes against the served domain."},
 	{Method: "GET", Path: "/api/v1/domains/{domain}/verify", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainCutoverVerify", Description: "Read-only verifier for a domain that already moved: DNS, proxy, redirect, certificate, HSTS, response, www/apex."},
 	{Method: "GET", Path: "/api/v1/domains/{domain}/watch", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainWatchSnapshot", Description: ""},
 	{Method: "GET", Path: "/api/v1/registry-credentials", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleListRegistryCredentials", Description: "Registry credentials (registry_credentials.go): same ability tiers as backup targets just above, same reasoning (POST/PUT/DELETE handle live pull credentials)."},
@@ -2560,6 +2569,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/system/control-plane-health/fix", Ability: "AbilityRoot", Group: "System", Handler: "handleCPHealthFix", Description: "Checkpointing and ANALYZE briefly hold the single database connection, so AbilityRoot."},
 	{Method: "GET", Path: "/api/v1/system/db-space", Ability: "AbilityRead", Group: "System", Handler: "handleGetDBSpace", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/db-space/compact", Ability: "AbilityRoot", Group: "System", Handler: "handleCompactDB", Description: "VACUUM holds the single writer connection, so AbilityRoot, and it only runs on request."},
+	{Method: "GET", Path: "/api/v1/system/diagnostics-bundle", Ability: "AbilityRoot", Group: "System", Handler: "handleDiagnosticsBundle", Description: "Redacted support zip, the same one \"doctor --bundle\" writes. Root only, audited, one build at a time."},
 	{Method: "POST", Path: "/api/v1/system/disk/gc", Ability: "AbilityRoot", Group: "System", Handler: "handleDiskGC", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/disk/history", Ability: "AbilityRead", Group: "System", Handler: "handleDiskHistory", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/docker-guard", Ability: "AbilityRead", Group: "System", Handler: "handleGetDockerGuard", Description: "Docker API guard status (Security settings page): AbilityRead like system/doctor."},

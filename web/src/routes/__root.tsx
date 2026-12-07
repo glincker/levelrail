@@ -37,6 +37,11 @@ import { Toaster } from '../components/ui/toast'
 const ShellBanners = React.lazy(
   () => import('../components/shell/ShellBanners'),
 )
+const ShortcutsSheet = React.lazy(() =>
+  import('../components/shell/ShortcutsSheet').then((m) => ({
+    default: m.ShortcutsSheet,
+  })),
+)
 const StageOverlay = React.lazy(() =>
   import('../components/StageOverlay').then((m) => ({
     default: m.StageOverlay,
@@ -204,7 +209,16 @@ function AppShell() {
     setStageOverlayMounted(true)
     setStageOverlayOpen(true)
   }, [])
-  useShortcuts({ onOpenStageOverlay: openStageOverlay })
+  const [shortcutsOpen, setShortcutsOpen] = React.useState(false)
+  const [shortcutsMounted, setShortcutsMounted] = React.useState(false)
+  const openShortcuts = React.useCallback(() => {
+    setShortcutsMounted(true)
+    setShortcutsOpen(true)
+  }, [])
+  useShortcuts({
+    onOpenStageOverlay: openStageOverlay,
+    onShowShortcuts: openShortcuts,
+  })
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const hash = useRouterState({ select: (s) => s.location.hash })
   useResetMainScroll(pathname, hash)
@@ -224,7 +238,15 @@ function AppShell() {
           <CommandPalette
             open={commandPaletteOpen}
             onOpenChange={setCommandPaletteOpen}
-            onShowShortcuts={openStageOverlay}
+            onShowShortcuts={openShortcuts}
+          />
+        </React.Suspense>
+      )}
+      {shortcutsMounted && (
+        <React.Suspense fallback={null}>
+          <ShortcutsSheet
+            open={shortcutsOpen}
+            onOpenChange={setShortcutsOpen}
           />
         </React.Suspense>
       )}

@@ -57,7 +57,7 @@ func TestPushRepoMatches(t *testing.T) {
 }
 
 func TestWebhookDeliveryIDHeaders(t *testing.T) {
-	for _, h := range []string{webhook.HeaderGitHubDelivery, webhook.HeaderGitLabEventUUID, webhook.HeaderGiteaDelivery, webhook.HeaderBitbucketRequest} {
+	for _, h := range []string{webhook.HeaderGitHubDelivery, webhook.HeaderGitLabEventUUID, webhook.HeaderGiteaDelivery, webhook.HeaderGogsDelivery, webhook.HeaderBitbucketRequest, webhook.HeaderIdempotencyKey} {
 		hd := http.Header{}
 		hd.Set(h, "abc-123")
 		if got := webhookDeliveryID(hd); got != "abc-123" {

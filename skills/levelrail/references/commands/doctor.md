@@ -43,12 +43,16 @@ Set APP_DOCTOR_CLIENT_CHECKS=off to leave the section out.
 systemd unit locations on this host and the APP_HTTP_ADDR the unit binds.
 
 Exit code is 0 if every check is ok or warn, 1 if any check fails.
+--fail-on warn also exits 1 on a warning and applies to --json too; --only
+takes comma-separated check ids. JSON carries a summary with counts per status.
 
 Flags:
   --fix                     apply safe automatic fixes: prints the plan first and asks to confirm
   --yes                     with --fix, apply without asking
   --bundle                  write a redacted support zip (versions, checks, settings, node state) for a bug report
   --bundle-path string      with --bundle: output file (default: levelrail-doctor-bundle-<time>.zip)
+  --fail-on string          exit 1 when a check has this status or worse: fail or warn
+  --only string             run only these comma-separated check ids
   --local                   run only the local checks, never contact a control plane
   --token string          API token (default: LEVELRAIL_TOKEN or APP_API_TOKEN env var, then the credentials file)
   --api-url string       control plane base URL (default: LEVELRAIL_API_URL or APP_API_URL env var, then http://localhost:8080)

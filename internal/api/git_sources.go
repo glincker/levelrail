@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/base64"
@@ -8,11 +9,13 @@ import (
 	"errors"
 	"fmt"
 	"github.com/glincker/levelrail/internal/gitsshkey"
+	"io"
 	"log/slog"
 	"maps"
 	"net/http"
 	"regexp"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
@@ -134,6 +137,8 @@ type gitSourceResource struct {
 	HasToken      bool   `json:"has_token"`
 	WebhookURL    string `json:"webhook_url"`
 	WebhookSecret string `json:"webhook_secret,omitempty"`
+	// WebhookSecretGraceUntil is when the previous secret stops verifying, set only while that window is open. The old secret itself is never returned.
+	WebhookSecretGraceUntil string `json:"webhook_secret_grace_until,omitempty"`
 	// PreviewEnabled mirrors store.GitSource.PreviewEnabled: read-only
 	// here, set via PUT /api/v1/apps/{name}/preview-settings
 	// (preview_environments_handlers.go), not this resource's own PUT.
@@ -819,12 +824,27 @@ func (rt *Router) connectGitSource(ctx context.Context, name string, p connectGi
 	return connectGitSourceResult{Resource: resource, Creating: creating}, nil
 }
 
+// rotateGitSourceWebhookSecretRequest is the optional body of the rotate route.
+type rotateGitSourceWebhookSecretRequest struct {
+	// RevokeOld drops any previous secret at once instead of keeping it for the grace window.
+	RevokeOld bool `json:"revoke_old,omitempty"`
+}
+
+var gitSourceRotateLocks sync.Map
+
+func lockGitSourceRotate(name string) func() {
+	v, _ := gitSourceRotateLocks.LoadOrStore(name, &sync.Mutex{})
+	mu, _ := v.(*sync.Mutex)
+	mu.Lock()
+	return mu.Unlock
+}
+
 // handleRotateGitSourceWebhookSecret handles POST
 // /api/v1/apps/{name}/git-source/rotate-webhook-secret: mints a fresh
 // secret without touching repo_url/branch/build config, the narrow
 // alternative to DELETE-then-PUT. WebhookSecret is populated once, same
-// as handleSetGitSource's create path; the old secret stops verifying
-// the instant this returns.
+// as handleSetGitSource's create path; the old secret keeps verifying
+// until security.webhook_secret_grace ends (never when that is 0).
 func (rt *Router) handleRotateGitSourceWebhookSecret(w http.ResponseWriter, r *http.Request) {
 	if rt.gitSourceSecrets == nil {
 		writeError(w, http.StatusNotImplemented, "git sources are not configured on this control plane (no master key set)")
@@ -832,6 +852,18 @@ func (rt *Router) handleRotateGitSourceWebhookSecret(w http.ResponseWriter, r *h
 	}
 
 	name := r.PathValue("name")
+
+	var req rotateGitSourceWebhookSecretRequest
+	if raw, rerr := io.ReadAll(http.MaxBytesReader(w, r.Body, 4096)); rerr != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	} else if len(bytes.TrimSpace(raw)) > 0 && json.Unmarshal(raw, &req) != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+
+	// Serializes concurrent rotations so one cannot stage the other's already replaced secret.
+	defer lockGitSourceRotate(name)()
 
 	gs, err := rt.gitSources.GetGitSource(r.Context(), name)
 	if errors.Is(err, store.ErrGitSourceNotFound) {
@@ -850,7 +882,18 @@ func (rt *Router) handleRotateGitSourceWebhookSecret(w http.ResponseWriter, r *h
 	}
 
 	key := store.GitSourceSecretsKey(name)
+	// A missing current secret just means nothing to keep during the grace window.
+	oldSecret, _ := rt.gitSourceSecrets.Resolve(r.Context(), key, gitSourceSecretKey)
+	if req.RevokeOld {
+		oldSecret = ""
+	}
+	graceUntil, err := rt.stageOldWebhookSecret(r.Context(), name, oldSecret)
+	if err != nil {
+		rt.internalError(w, "api: rotate git source webhook secret: keep old secret failed", err, slog.String("name", name))
+		return
+	}
 	if err := rt.gitSourceSecrets.SetValue(r.Context(), key, gitSourceSecretKey, newSecret); err != nil {
+		rt.clearOldWebhookSecret(r.Context(), name)
 		rt.internalError(w, "api: rotate git source webhook secret: save secret failed", err, slog.String("name", name))
 		return
 	}
@@ -863,8 +906,9 @@ func (rt *Router) handleRotateGitSourceWebhookSecret(w http.ResponseWriter, r *h
 
 	resource := rt.gitSourceResourceFor(withRequestOrigin(r.Context(), r), *gs, hasToken, name)
 	resource.WebhookSecret = newSecret
+	resource.WebhookSecretGraceUntil = formatGraceUntil(graceUntil)
 
-	rt.logger.Info("api: git source webhook secret rotated", slog.String("name", name))
+	rt.logger.Info("api: git source webhook secret rotated", slog.String("name", name), slog.Bool("grace", !graceUntil.IsZero()))
 	writeJSON(w, http.StatusOK, resource)
 }
 

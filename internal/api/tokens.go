@@ -82,6 +82,9 @@ type createTokenRequest struct {
 	// that never expires needs NoExpiry from a root caller.
 	ExpiresInDays int  `json:"expires_in_days,omitempty"`
 	NoExpiry      bool `json:"no_expiry,omitempty"`
+	// TTL is a short lifetime such as "15m", capped by tokens.max_ttl and
+	// exclusive with expires_in_days and no_expiry.
+	TTL string `json:"ttl,omitempty"`
 	// Agent optionally labels the token as issued to an AI agent.
 	Agent *agentIdentity `json:"agent,omitempty"`
 	// AllowChanges opts a token with no explicit abilities into read and write
@@ -135,6 +138,13 @@ func (rt *Router) handleCreateToken(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "expires_in_days must not be negative")
 		return
 	}
+	ttl, ttlOK := rt.parseTokenTTL(w, r, req)
+	if !ttlOK {
+		return
+	}
+	if ttl > 0 && !req.NoExpiry {
+		req.ExpiresInDays = int((ttl + hygieneDay - 1) / hygieneDay)
+	}
 	if msg := signInApproveTokenProblem(req); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
 		return
@@ -157,6 +167,8 @@ func (rt *Router) handleCreateToken(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusForbidden, "only a root caller can create a token that never expires")
 			return
 		}
+	} else if ttl > 0 {
+		req.ExpiresInDays = int((ttl + hygieneDay - 1) / hygieneDay)
 	} else if req.ExpiresInDays == 0 {
 		req.ExpiresInDays = rt.defaultTokenLifetimeDays(r.Context())
 	}
@@ -201,7 +213,10 @@ func (rt *Router) handleCreateToken(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var expiresAt *time.Time
-	if req.ExpiresInDays > 0 {
+	if ttl > 0 {
+		expires := time.Now().Add(ttl)
+		expiresAt = &expires
+	} else if req.ExpiresInDays > 0 {
 		expires := time.Now().Add(time.Duration(req.ExpiresInDays) * 24 * time.Hour)
 		expiresAt = &expires
 	}

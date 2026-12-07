@@ -249,3 +249,31 @@ func (c *Client) DomainVerify(ctx context.Context, domain string, expectIPs []st
 	}
 	return getJSON[DomainVerifyReport](ctx, c, path)
 }
+
+// TLSVersionResult is one TLS version's handshake outcome.
+type TLSVersionResult struct {
+	Version  string `json:"version"`
+	Accepted bool   `json:"accepted"`
+	Cipher   string `json:"cipher,omitempty"`
+	Error    string `json:"error,omitempty"`
+}
+
+// TLSChainCert is one certificate the server presented.
+type TLSChainCert struct {
+	Subject  string    `json:"subject"`
+	Issuer   string    `json:"issuer"`
+	NotAfter time.Time `json:"not_after"`
+}
+
+// DomainTLSCheck is GET /api/v1/domains/{domain}/tls-check's body.
+type DomainTLSCheck struct {
+	Domain   string             `json:"domain"`
+	Versions []TLSVersionResult `json:"versions"`
+	Chain    []TLSChainCert     `json:"chain,omitempty"`
+	Note     string             `json:"note,omitempty"`
+}
+
+// DomainTLSCheck calls GET /api/v1/domains/{domain}/tls-check.
+func (c *Client) DomainTLSCheck(ctx context.Context, domain string) (DomainTLSCheck, error) {
+	return getJSON[DomainTLSCheck](ctx, c, "/api/v1/domains/"+PathEscape(domain)+"/tls-check")
+}

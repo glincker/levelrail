@@ -171,7 +171,7 @@ func TestClient_GitSourceLifecycle(t *testing.T) {
 		{
 			name: "RotateGitSourceWebhookSecret",
 			call: func(c *Client) error {
-				_, err := c.RotateGitSourceWebhookSecret(context.Background(), "web")
+				_, err := c.RotateGitSourceWebhookSecret(context.Background(), "web", false)
 				return err
 			},
 			wantMethod: http.MethodPost,

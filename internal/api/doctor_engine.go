@@ -85,6 +85,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 
 		one("disk_space", doctorGroupHost, func(context.Context) doctorCheckResource { return rt.doctorCheckDiskSpace() }),
 		one("inodes", doctorGroupHost, rt.doctorCheckInodes),
+		one("restore_points_disk", doctorGroupHost, rt.doctorCheckRestorePoints),
 		one("docker_root_disk", doctorGroupHost, rt.doctorCheckDockerRootDisk),
 		one("disk_hygiene", doctorGroupHost, rt.doctorCheckDiskHygiene),
 		one("telemetry_budget", doctorGroupHost, rt.doctorCheckTelemetryBudget),

@@ -9,6 +9,7 @@ Subcommands: cleanup, create, list, ls, networks, prune, revoke, scrape, unused
 ```
 Usage:
   levelrail-cli tokens create --name NAME --abilities LIST [flags]   mint a new API token
+  levelrail-cli tokens mint --ability NAME --ttl 15m [flags]            mint a short lived token, printed once
   levelrail-cli tokens list [flags]                                       list tokens (never shows a secret)
   levelrail-cli tokens ls [--status S] [--groups] [flags]                 same as list, with filters and one row per name
   levelrail-cli tokens revoke <id>... [flags]                           revoke tokens

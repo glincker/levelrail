@@ -126,16 +126,23 @@ type Server struct {
 	// that trade-off explicit instead of silently trying to grab port 80.
 	AutomaticHTTPS *AutoHTTPSConfig `json:"automatic_https,omitempty"`
 
-	ReadHeaderTimeout    string                `json:"read_header_timeout,omitempty"`
-	ReadTimeout          string                `json:"read_timeout,omitempty"`
-	WriteTimeout         string                `json:"write_timeout,omitempty"`
-	IdleTimeout          string                `json:"idle_timeout,omitempty"`
-	MaxHeaderBytes       int                   `json:"max_header_bytes,omitempty"`
-	Protocols            []string              `json:"protocols,omitempty"`
-	TrustedProxies       *TrustedProxiesConfig `json:"trusted_proxies,omitempty"`
-	TrustedProxiesStrict int                   `json:"trusted_proxies_strict,omitempty"`
-	ClientIPHeaders      []string              `json:"client_ip_headers,omitempty"`
-	Errors               *ErrorsConfig         `json:"errors,omitempty"`
+	ReadHeaderTimeout     string                `json:"read_header_timeout,omitempty"`
+	ReadTimeout           string                `json:"read_timeout,omitempty"`
+	WriteTimeout          string                `json:"write_timeout,omitempty"`
+	IdleTimeout           string                `json:"idle_timeout,omitempty"`
+	MaxHeaderBytes        int                   `json:"max_header_bytes,omitempty"`
+	Protocols             []string              `json:"protocols,omitempty"`
+	TrustedProxies        *TrustedProxiesConfig `json:"trusted_proxies,omitempty"`
+	TrustedProxiesStrict  int                   `json:"trusted_proxies_strict,omitempty"`
+	ClientIPHeaders       []string              `json:"client_ip_headers,omitempty"`
+	Errors                *ErrorsConfig         `json:"errors,omitempty"`
+	TLSConnectionPolicies []TLSConnectionPolicy `json:"tls_connection_policies,omitempty"`
+}
+
+// TLSConnectionPolicy mirrors the Caddy fields of a catch-all TLS connection policy that this package sets.
+type TLSConnectionPolicy struct {
+	ProtocolMin  string   `json:"protocol_min,omitempty"`
+	CipherSuites []string `json:"cipher_suites,omitempty"`
 }
 
 // AutoHTTPSConfig mirrors Caddy's automatic_https server field. See the

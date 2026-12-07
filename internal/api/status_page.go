@@ -620,6 +620,7 @@ func (rt *Router) handlePostStatusIncidentUpdate(w http.ResponseWriter, r *http.
 		return
 	}
 	now := time.Now().UTC()
+	wasResolved := isClosedStatus(inc.Status)
 	inc.Status = req.Status
 	inc.ResolvedAt = nil
 	if isClosedStatus(req.Status) {
@@ -634,7 +635,7 @@ func (rt *Router) handlePostStatusIncidentUpdate(w http.ResponseWriter, r *http.
 		return
 	}
 	rt.statusView.Invalidate()
-	rt.emitStatusIncidentEvent(r.Context(), inc.ID, false)
+	rt.emitStatusIncidentTransition(r.Context(), inc.ID, false, wasResolved)
 	writeJSON(w, http.StatusOK, toStatusIncidentResource(inc))
 }
 

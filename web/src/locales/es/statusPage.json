@@ -104,12 +104,17 @@
     "badge": "Insignia de estado",
     "badgeFor": "Insignia de",
     "badgeOverall": "Estado general",
+    "badgeWindow": "Badge shows",
     "copied": "Copiado",
     "copy": "Copiar {{what}}",
     "history": "Historial",
+    "html": "HTML snippet",
     "markdown": "Fragmento de Markdown",
     "page": "Página",
-    "title": "Enlaces públicos"
+    "title": "Enlaces públicos",
+    "window30": "30 day uptime",
+    "window90": "90 day uptime",
+    "windowStatus": "Current status"
   },
   "page": {
     "description": "Una página pública de solo lectura con el estado de los componentes, barras de disponibilidad de 90 días, incidentes y avisos de mantenimiento. Solo expone los nombres y estados públicos que tú elijas.",
@@ -143,6 +148,18 @@
     "operational": "operativo",
     "outage": "caído",
     "unknown": "desconocido"
+  },
+  "subscribers": {
+    "title": "Email subscribers",
+    "intro": "Visitors can subscribe on the public page and get a mail when an incident opens or resolves. Each mail has a one click unsubscribe link.",
+    "count": "{{confirmed}} confirmed, {{pending}} pending",
+    "off": "Subscriptions are off. Turn on status_page.email_subscriptions under Settings, Security and runtime.",
+    "noMail": "Subscriptions are on but no mail provider is configured, so the public form stays hidden.",
+    "export": "Export CSV",
+    "empty": "No subscribers yet.",
+    "remove": "Remove {{email}}",
+    "pending": "Pending",
+    "confirmed": "Confirmed"
   },
   "webhooks": {
     "active": "Activo",

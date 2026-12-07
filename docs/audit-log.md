@@ -33,3 +33,9 @@ Each row carries a hash of its content and the previous row. Verify re-computes 
 - API: `GET /api/v1/audit-log/verify?from=SEQ&to=SEQ`. Without a range it reports the whole chain. `to=0` or no `to` means open ended. The whole chain is always walked: `ok` covers the requested range, `chain_ok` the whole chain, and `problems_outside_range` counts breaks elsewhere. `head` and `head_hash` are the top of the chain; `range_end` and `range_end_hash` are where the range stopped. A range that reaches past the head, covers removed rows or ends on a removed row is not ok.
 - CLI: `levelrail-cli audit-verify --range 100-200` (either side may be empty). It prints `range 100-200 intact` only for that range, warns when the chain is broken elsewhere, and exits 1 on any break.
 - Agents: the `verify_audit_log` tool takes optional `from` and `to` and returns the same report. Root token.
+
+## Signed anchors
+
+Each exported anchor carries an Ed25519 signature (`ed_sig`) from an installation key that is stored encrypted under the master key. The public key and fingerprint are at `GET /api/v1/audit-log/anchor-key`, on the audit settings card and from `levelrail-cli audit-anchor-key`. Without a master key, anchors are exported unsigned.
+
+The signature covers these lines, joined by single newlines with no trailing newline: `levelrail-audit-anchor-v1`, the install id (32 hex characters), the chain sequence in decimal, the chain head hash, and the anchor time as exported. `key_id` (the first 16 hex characters of the SHA-256 of the public key) is not signed; it selects the key. Anchors without `ed_sig` predate signing and stay valid as unsigned.

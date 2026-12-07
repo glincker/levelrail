@@ -28,6 +28,19 @@ type errorCodeExplanation struct {
 // apiCodeText covers the codes whose registry holds only the value, so the
 // server text lives in the handlers; TestExplain_EveryRegisteredCodeHasText fails on a gap.
 var apiCodeText = map[string]struct{ why, fix string }{
+	"app_not_found":                        {"No app has that name on this server.", "Run {prog} apps list and use one of the names shown."},
+	"database_not_found":                   {"No database has that name on this server.", "Run {prog} databases list and use one of the names shown."},
+	"node_not_found":                       {"No node has that id or name.", "Run {prog} nodes list and use one of the ids shown."},
+	"app_name_taken":                       {"An app with this name already exists.", "Choose another app name, or work on the existing app."},
+	"database_name_taken":                  {"A database with this name already exists.", "Choose another database name, or use the existing one."},
+	"deploy_in_progress":                   {"A deploy for this app is already running.", "Wait for it to finish or cancel it, then deploy again."},
+	"master_key_missing":                   {"The control plane has no master key, so features that store secrets are off.", "Set the master key on the control plane, restart it, then retry."},
+	"git_source_missing":                   {"The app has no git source connected.", "Connect a git source to the app, then retry."},
+	"registry_credential_not_found":        {"No registry credential has that name.", "Run {prog} registries list and use one of the names shown."},
+	"backup_not_found":                     {"No backup has that id, it may have been pruned.", "Run {prog} backups list and pick an id that is still listed."},
+	"port_invalid":                         {"The port is outside the range 1 to 65535.", "Use a port number from 1 to 65535."},
+	"quota_exceeded":                       {"The write would take the bucket over its quota.", "Delete objects or raise the bucket quota, then upload again."},
+	"telemetry_not_configured":             {"Telemetry storage is not set up on this control plane.", "Turn telemetry storage on in the control plane settings, then retry."},
 	"docker_unavailable":                   {"Docker is not responding on the server, so anything that needs a container cannot start.", "Check the Docker service on the server, then retry. {prog} doctor shows the server side checks."},
 	"timeout":                              {"The server gave up waiting on a step before it finished.", "Retry once, and if it repeats check the server load with {prog} doctor."},
 	"database_busy":                        {"The control plane database was busy and did not answer in time.", "Wait a few seconds and retry; a long running backup or import can hold it."},

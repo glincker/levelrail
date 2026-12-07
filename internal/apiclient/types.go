@@ -2177,9 +2177,11 @@ type GitSourceResource struct {
 	// WebhookRegistration is the outcome of registering the webhook on the provider.
 	WebhookRegistration *GitWebhookRegistrationResource `json:"webhook_registration,omitempty"`
 	// Poll is the missed-webhook poller's view of the source.
-	Poll           *GitPollStatusResource `json:"poll,omitempty"`
-	WebhookSecret  string                 `json:"webhook_secret,omitempty"`
-	PreviewEnabled bool                   `json:"preview_enabled"`
+	Poll          *GitPollStatusResource `json:"poll,omitempty"`
+	WebhookSecret string                 `json:"webhook_secret,omitempty"`
+	// WebhookSecretGraceUntil is when the previous secret stops verifying, RFC 3339, empty outside a grace window.
+	WebhookSecretGraceUntil string `json:"webhook_secret_grace_until,omitempty"`
+	PreviewEnabled          bool   `json:"preview_enabled"`
 	// PostPRComments mirrors store.GitSource.PostPRComments: the opt-in
 	// toggle for a preview deploy's GitHub PR comment/commit status, set
 	// via SetPreviewPostPRComments (preview-settings, same route as
@@ -4345,6 +4347,15 @@ type AuditAnchorStatus struct {
 	Failed          int64  `json:"failed"`
 	Dropped         int64  `json:"dropped"`
 	Queued          int    `json:"queued"`
+}
+
+// AuditAnchorKey mirrors auditanchor.KeyInfo: the public half only.
+type AuditAnchorKey struct {
+	Algorithm   string `json:"algorithm"`
+	KeyID       string `json:"key_id"`
+	PublicKey   string `json:"public_key"`
+	Fingerprint string `json:"fingerprint"`
+	InstallID   string `json:"install_id"`
 }
 
 // AuditAnchorReport mirrors store.AuditAnchorReport.

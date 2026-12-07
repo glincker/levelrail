@@ -80,7 +80,9 @@
     "dropped": "Abandonné",
     "queued": "En file",
     "lastError": "Dernière erreur",
-    "lastErrorAt": "à {{time}}"
+    "lastErrorAt": "à {{time}}",
+    "signingKey": "Signing key fingerprint",
+    "keyId": "Key id {{id}}"
   },
   "verify": {
     "button": "Vérifier la chaîne",

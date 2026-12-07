@@ -172,6 +172,8 @@ export interface GitSourceResource {
     detail?: string
   }
   webhook_secret?: string
+  /** RFC 3339 end of the window where the previous secret still verifies. Empty outside it. */
+  webhook_secret_grace_until?: string
   // preview_enabled mirrors store.GitSource.PreviewEnabled: read-only
   // here, set via PUT /api/v1/apps/{name}/preview-settings
   // (queries/previewEnvironments.ts's setPreviewEnabled), not this

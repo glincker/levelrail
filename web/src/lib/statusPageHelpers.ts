@@ -97,8 +97,26 @@ export function badgeMarkdown(
 export function componentBadgeUrl(
   badgeUrl: string,
   componentId: string,
+  window = '',
 ): string {
-  return `${badgeUrl}?component=${encodeURIComponent(componentId)}`
+  const base = `${badgeUrl}?component=${encodeURIComponent(componentId)}`
+  return window ? `${base}&window=${window}` : base
+}
+
+function escapeAttr(v: string): string {
+  return v
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+}
+
+export function badgeHtml(
+  pageUrl: string,
+  badgeUrl: string,
+  label: string,
+): string {
+  return `<a href="${escapeAttr(pageUrl)}"><img src="${escapeAttr(badgeUrl)}" alt="${escapeAttr(label)}"></a>`
 }
 
 export interface BrandingValues {

@@ -30,7 +30,7 @@ func runAppsGitSourceWebhook(prog string, args []string, stdout, stderr io.Write
 	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps git-source webhook", "print the webhook settings as JSON to stdout and nothing else", stderr)
 	var rotate bool
-	fs.BoolVar(&rotate, "rotate", false, "mint a fresh secret and print it once (the old one stops verifying)")
+	fs.BoolVar(&rotate, "rotate", false, "mint a fresh secret and print it once (the old one stays valid for the grace window)")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source webhook <name> [--rotate] [flags]\n\nPrints the webhook URL, content type and events to paste into the git\nprovider's webhook settings. The secret is only shown with --rotate.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
@@ -45,7 +45,7 @@ func runAppsGitSourceWebhook(prog string, args []string, stdout, stderr io.Write
 		err error
 	)
 	if rotate {
-		gs, err = client.RotateGitSourceWebhookSecret(context.Background(), name)
+		gs, err = client.RotateGitSourceWebhookSecret(context.Background(), name, false)
 	} else {
 		gs, err = client.GetGitSource(context.Background(), name)
 	}

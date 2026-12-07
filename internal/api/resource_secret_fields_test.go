@@ -24,6 +24,7 @@ var responseStructName = regexp.MustCompile(`(Resource|Response)$`)
 // deliberately serialized. Add an entry only with the reason it is safe (input-only request body, show-once
 // value at creation, a name or flag rather than a value).
 var sensitiveFieldAllowlist = map[string]string{ //nolint:gosec // field names and reasons, not credentials
+	"gitSourceResource.WebhookSecretGraceUntil":         "timestamp only, never the old secret",
 	"agentTokenResponse.Token":                          "show-once agent token returned only when it is issued, never listed",
 	"databaseNetworkResponse.PasswordRequired":          "a flag saying clients must authenticate, never a value",
 	"pipelineResource.PRSecrets":                        "the pull request secrets policy word, never a secret value",

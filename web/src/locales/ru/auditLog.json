@@ -81,7 +81,9 @@
     "dropped": "Отброшено",
     "queued": "В очереди",
     "lastError": "Последняя ошибка",
-    "lastErrorAt": "в {{time}}"
+    "lastErrorAt": "в {{time}}",
+    "signingKey": "Signing key fingerprint",
+    "keyId": "Key id {{id}}"
   },
   "verify": {
     "button": "Проверить цепочку",

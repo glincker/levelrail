@@ -1,3 +1,4 @@
+import { loadTableSort, saveTableSort } from '@/lib/tablePrefs'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueries } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
@@ -92,7 +93,9 @@ export function DomainsTable({
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [batchAction, setBatchAction] = useState<BatchAction | null>(null)
   const [status, setStatus] = useState<StatusFilter>('all')
-  const [sortKey, setSortKey] = useState<SortKey>('attention')
+  const [sortKey, setSortKey] = useState<SortKey>(() =>
+    loadTableSort('domains', SORTS, 'attention'),
+  )
 
   // Shares the row queries' cache, and only fetches while that filter is on.
   const dnsStates = useQueries({
@@ -355,7 +358,9 @@ export function DomainsTable({
             <select
               value={sortKey}
               onChange={(e) => {
-                setSortKey(e.target.value as SortKey)
+                const next = e.target.value as SortKey
+                setSortKey(next)
+                saveTableSort('domains', next)
               }}
               className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
@@ -433,6 +438,7 @@ export function DomainsTable({
 
       {visible.length === 0 ? null : (
         <ResponsiveTable
+          tableId="domains"
           rows={visible}
           columns={columns}
           getRowId={(d) => `${d.service_name}/${d.domain}`}

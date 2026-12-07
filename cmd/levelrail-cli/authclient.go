@@ -183,6 +183,7 @@ type createTokenRequest struct {
 	AllowChanges  bool        `json:"allow_changes,omitempty"`
 	ExpiresInDays int         `json:"expires_in_days,omitempty"`
 	NoExpiry      bool        `json:"no_expiry,omitempty"`
+	TTL           string      `json:"ttl,omitempty"`
 	Agent         *tokenAgent `json:"agent,omitempty"`
 	TeamID        string      `json:"team_id,omitempty"`
 	ProjectID     string      `json:"project_id,omitempty"`

@@ -104,12 +104,17 @@
     "badge": "Status badge",
     "badgeFor": "Badge for",
     "badgeOverall": "Overall status",
+    "badgeWindow": "Badge shows",
     "copied": "Copied",
     "copy": "Copy {{what}}",
     "history": "History",
+    "html": "HTML snippet",
     "markdown": "Markdown snippet",
     "page": "Page",
-    "title": "Public links"
+    "title": "Public links",
+    "window30": "30 day uptime",
+    "window90": "90 day uptime",
+    "windowStatus": "Current status"
   },
   "page": {
     "description": "A read-only public page with component status, 90 day uptime bars, incidents and maintenance announcements. It exposes nothing but the public names and statuses you choose.",
@@ -143,6 +148,18 @@
     "operational": "operational",
     "outage": "outage",
     "unknown": "unknown"
+  },
+  "subscribers": {
+    "title": "Email subscribers",
+    "intro": "Visitors can subscribe on the public page and get a mail when an incident opens or resolves. Each mail has a one click unsubscribe link.",
+    "count": "{{confirmed}} confirmed, {{pending}} pending",
+    "off": "Subscriptions are off. Turn on status_page.email_subscriptions under Settings, Security and runtime.",
+    "noMail": "Subscriptions are on but no mail provider is configured, so the public form stays hidden.",
+    "export": "Export CSV",
+    "empty": "No subscribers yet.",
+    "remove": "Remove {{email}}",
+    "pending": "Pending",
+    "confirmed": "Confirmed"
   },
   "webhooks": {
     "active": "Active",

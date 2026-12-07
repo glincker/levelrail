@@ -6,7 +6,10 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { ApiError } from '../lib/apiError'
-import { auditAnchorStatusQueryOptions } from '../queries/auditLog'
+import {
+  auditAnchorKeyQueryOptions,
+  auditAnchorStatusQueryOptions,
+} from '../queries/auditLog'
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
@@ -20,6 +23,7 @@ function Stat({ label, value }: { label: string; value: number }) {
 export function AuditAnchorCard() {
   const { t } = useTranslation('auditLog')
   const { data, error } = useQuery(auditAnchorStatusQueryOptions())
+  const { data: key } = useQuery(auditAnchorKeyQueryOptions())
 
   if (error instanceof ApiError && [403, 404].includes(error.status)) {
     return null
@@ -62,6 +66,15 @@ export function AuditAnchorCard() {
           </>
         )}
       </div>
+      {key ? (
+        <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
+          <span>{t('anchor.signingKey')}</span>
+          <code className="break-all font-mono" title={key.public_key}>
+            {key.fingerprint}
+          </code>
+          <span>{t('anchor.keyId', { id: key.key_id })}</span>
+        </p>
+      ) : null}
       {data.enabled && data.last_error ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon size="1.2em" aria-hidden="true" />

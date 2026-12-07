@@ -33,6 +33,7 @@ func runUpgrade(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	dryRun := fs.Bool("dry-run", false, "same as --plan: show target schema, migration count and rollback commands, change nothing")
 	migrateCheck := fs.Bool("migrate-check", false, "try the running binary's pending migrations on a copy of the database and report; the live database is not touched")
 	attempts := fs.Bool("attempts", false, "list recorded self-upgrade attempts with their step timelines")
+	check := fs.Bool("check", false, "read-only readiness verdict: ordered blockers with the command for each and a go or no go line (exit 1 on no go); takes no backup")
 	noWatch := fs.Bool("no-wait", false, "with --apply: return once the upgrade has started instead of following it")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s upgrade [flags]\n\nChecks the running version against the latest release, runs the preflight\n(release signature, Docker Engine, free disk, backup), takes a control plane\nbackup, and prints the command that upgrades. It never upgrades by itself.\n\n--history shows every recorded upgrade and --ack <id> acknowledges one;\n--plan (or --dry-run) shows breaking changes and the rollback commands and --apply upgrades with automatic rollback;\n--attempts lists self-upgrade runs; --migrate-check tries the pending migrations on a copy of the database; --rollback <version> --yes returns to a retained release (binary only); --list shows recent releases; --rollback-plan <version> previews returning to\none. The upgrade is refused when its backup fails or the disk is short unless you pass --skip-backup. Subcommands: schedule (--at TIME | --window, show, cancel), auto (get, set) and backup-now. A rollback that needs a backup restore is applied on the host with `sudo <control plane binary> rollback`.\n\nFlags:\n", prog)
@@ -78,6 +79,16 @@ func runUpgrade(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrade preflight: %w", err))
 	}
+	if *check {
+		if err := renderResult(stdout, of.Format, of.Query, pre, func() { printUpgradeVerdict(stdout, pre) }); err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return exitCodeForError(err)
+		}
+		if pre.Verdict == "no_go" {
+			return exitCheckFailed
+		}
+		return exitOK
+	}
 	backupNote := "skipped (--no-backup)"
 	backupFailed := false
 	if !*noBackup && !pre.Blocked {
@@ -104,6 +115,13 @@ func runUpgrade(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	return exitOK
 }
 
+func printUpgradeVerdict(out io.Writer, p updatePreflight) {
+	for i, b := range p.Blockers {
+		_, _ = fmt.Fprintf(out, "%d. %s: %s\n   run: %s\n", i+1, b.Name, b.Message, b.Command)
+	}
+	_, _ = fmt.Fprintln(out, p.VerdictLine)
+}
+
 func printUpgradeHuman(out io.Writer, p updatePreflight, backupNote string) {
 	_, _ = fmt.Fprintf(out, "running version:  %s\n", p.CurrentVersion)
 	if p.LatestVersion == nil {
@@ -114,6 +132,12 @@ func printUpgradeHuman(out io.Writer, p updatePreflight, backupNote string) {
 	if p.State != "" {
 		_, _ = fmt.Fprintf(out, "state:           %s\n", p.State)
 		_, _ = fmt.Fprintf(out, "reason:          %s\n", p.StateReason)
+	}
+	for i, b := range p.Blockers {
+		_, _ = fmt.Fprintf(out, "blocker %d: %s: %s\n      run: %s\n", i+1, b.Name, b.Message, b.Command)
+	}
+	if p.VerdictLine != "" {
+		_, _ = fmt.Fprintf(out, "verdict: %s\n", p.VerdictLine)
 	}
 	for _, c := range p.Checks {
 		_, _ = fmt.Fprintf(out, "[%s] %s: %s\n", c.Status, c.Name, c.Message)

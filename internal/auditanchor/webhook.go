@@ -100,6 +100,7 @@ type Exporter struct {
 	client   *http.Client
 	queue    chan store.AuditAnchor
 	sleep    func(context.Context, time.Duration)
+	signer   *Signer
 
 	mu       sync.Mutex
 	queuedTo store.AuditAnchor
@@ -122,6 +123,9 @@ func NewExporter(cfg ExportConfig, interval time.Duration, src HeadSource, set S
 		queue: make(chan store.AuditAnchor, cfg.Queue), sleep: sleepCtx,
 	}
 }
+
+// SetSigner adds the installation signature to each exported anchor, next to the HMAC header.
+func (e *Exporter) SetSigner(s *Signer) { e.signer = s }
 
 func sleepCtx(ctx context.Context, d time.Duration) {
 	t := time.NewTimer(d)
@@ -247,7 +251,11 @@ func (e *Exporter) send(ctx context.Context, a store.AuditAnchor) error {
 	if err := netguard.ValidateURL(ctx, target); err != nil {
 		return fmt.Errorf("anchor webhook url refused: %w", err)
 	}
-	body, err := json.Marshal(a)
+	rec, err := record(e.signer, a)
+	if err != nil {
+		return fmt.Errorf("sign anchor: %w", err)
+	}
+	body, err := json.Marshal(rec)
 	if err != nil {
 		return fmt.Errorf("encode anchor: %w", err)
 	}

@@ -20,6 +20,10 @@
     "unavailable": "現在、プリフライトチェックを利用できません。",
     "checksLabel": "アップグレードのプリフライトチェック",
     "blocked": "アップグレードがブロックされています。先に、失敗しているチェックを修正してください。",
+    "blockersLabel": "Blockers, in the order to clear them",
+    "verdictGo": "Go: ready to upgrade.",
+    "verdictNoGo_one": "No go: {{count}} blocker to clear first.",
+    "verdictNoGo_other": "No go: {{count}} blockers to clear first.",
     "upgradeCommand": "サーバーでこれを実行してください(自動では実行されません)",
     "rollbackCommand": "アップグレードに失敗した後に、データベースをロールバックするには",
     "status": {

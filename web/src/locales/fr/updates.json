@@ -20,6 +20,10 @@
     "unavailable": "Les contrôles préalables sont indisponibles pour le moment.",
     "checksLabel": "Contrôles préalables à la mise à niveau",
     "blocked": "Mise à niveau bloquée : corrigez d'abord les vérifications en échec.",
+    "blockersLabel": "Blockers, in the order to clear them",
+    "verdictGo": "Go: ready to upgrade.",
+    "verdictNoGo_one": "No go: {{count}} blocker to clear first.",
+    "verdictNoGo_other": "No go: {{count}} blockers to clear first.",
     "upgradeCommand": "Exécutez ceci sur le serveur (ne s'exécute jamais automatiquement)",
     "rollbackCommand": "Pour revenir en arrière sur la base de données après une mauvaise mise à niveau",
     "status": {

@@ -59,7 +59,7 @@ export const BASE_DOCS: ShortcutDoc[] = [
   { keys: ['j', 'k'], description: 'Move through list rows' },
   { keys: ['x'], description: 'Select the focused list row' },
   { keys: ['Enter'], description: 'Open the focused list row' },
-  { keys: ['?'], description: 'Show the list shortcut hint' },
+  { keys: ['?'], description: 'Show every keyboard shortcut' },
 ]
 
 export interface ChordState {
@@ -80,6 +80,7 @@ export type ShortcutAction =
   | { type: 'go'; to: string; search?: BetaFeaturesSearch }
   | { type: 'focus-search' }
   | { type: 'open-cli' }
+  | { type: 'show-shortcuts' }
   | null
 
 export const INITIAL_CHORD: ChordState = { pending: false, startedAt: 0 }
@@ -126,6 +127,9 @@ export function stepChord(
   }
   if (input.key === 'g') {
     return { state: { pending: true, startedAt: now }, action: null }
+  }
+  if (input.key === '?') {
+    return { state: INITIAL_CHORD, action: { type: 'show-shortcuts' } }
   }
   if (input.key === '/') {
     return { state: INITIAL_CHORD, action: { type: 'focus-search' } }

@@ -347,3 +347,39 @@ export function useDeleteStatusWebhook() {
     ),
   )
 }
+
+export interface StatusSubscriber {
+  id: string
+  email: string
+  status: 'pending' | 'confirmed'
+  created_at: string
+  confirmed_at?: string
+}
+
+export interface StatusSubscribers {
+  enabled: boolean
+  mail_ready: boolean
+  confirmed: number
+  pending: number
+  subscribers: StatusSubscriber[]
+}
+
+export const STATUS_SUBSCRIBERS_EXPORT_URL = `${base}/subscribers/export`
+
+export function useStatusSubscribers() {
+  return useQuery({
+    queryKey: [...statusPageKeys.all, 'subscribers'] as const,
+    queryFn: () =>
+      request<StatusSubscribers>('/subscribers', 'list subscribers'),
+  })
+}
+
+export function useDeleteStatusSubscriber() {
+  return useStatusMutation((id: string) =>
+    request<void>(
+      `/subscribers/${encodeURIComponent(id)}`,
+      'remove subscriber',
+      send('DELETE'),
+    ),
+  )
+}

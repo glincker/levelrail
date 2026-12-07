@@ -20,6 +20,10 @@
     "unavailable": "Предварительные проверки сейчас недоступны.",
     "checksLabel": "Предварительные проверки обновления",
     "blocked": "Обновление заблокировано: сначала исправьте непройденные проверки.",
+    "blockersLabel": "Blockers, in the order to clear them",
+    "verdictGo": "Go: ready to upgrade.",
+    "verdictNoGo_one": "No go: {{count}} blocker to clear first.",
+    "verdictNoGo_other": "No go: {{count}} blockers to clear first.",
     "upgradeCommand": "Выполните это на сервере (автоматически не запускается)",
     "rollbackCommand": "Чтобы откатить базу данных после неудачного обновления",
     "status": {
@@ -40,7 +44,9 @@
       "rechecking": "Повторная проверка...",
       "openRollback": "Перейти к откату"
     },
-    "retry": "Повторить"
+    "retry": "Повторить",
+    "verdictNoGo_few": "No go: {{count}} blockers to clear first.",
+    "verdictNoGo_many": "No go: {{count}} blockers to clear first."
   },
   "history": {
     "olderSummary": "Более старые релизы ({{count}})",

@@ -82,7 +82,10 @@
         "resources": "Recursos",
         "health": "Verificação de saúde"
       }
-    }
+    },
+    "lostLabel": "What is lost",
+    "lost": "{{database}}: writes since the snapshot are not restored (unknown, about {{minutes}} minutes of writes). The original database is kept.",
+    "typeToConfirm": "Type {{name}} to confirm"
   },
   "autoRollbackSloBurn": {
     "title": "Rollback automático por consumo de SLO",

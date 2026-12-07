@@ -251,6 +251,13 @@ func (rt *Router) statusEventsOn(ctx context.Context) bool {
 // emitStatusIncidentEvent queues a webhook for a published incident. An unpublished incident
 // is not found by the public read and so can never produce an event.
 func (rt *Router) emitStatusIncidentEvent(ctx context.Context, id string, opened bool) {
+	rt.emitStatusIncidentTransition(ctx, id, opened, false)
+}
+
+// emitStatusIncidentTransition is the same, told whether the incident was already resolved so a later
+// update to it never mails "resolved" again.
+func (rt *Router) emitStatusIncidentTransition(ctx context.Context, id string, opened, wasResolved bool) {
+	rt.notifyStatusSubscribersAsync(ctx, id, opened, wasResolved)
 	if !rt.statusEventsOn(ctx) {
 		return
 	}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,14 +14,67 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import {
+  useRetentionPreview,
   useSetVolumeBackupPolicy,
   useVolumeBackupPolicy,
 } from '../../queries/backupProtection'
+import { formatBytes } from '../../lib/format'
 import type { VolumeBackupPolicy } from '../../types/backupProtection'
 
 function toCount(value: string): number {
   const n = Number.parseInt(value, 10)
   return Number.isNaN(n) || n < 0 ? 0 : n
+}
+
+const PREVIEW_DEBOUNCE_MS = 400
+
+function RetentionPreviewList({
+  app,
+  volume,
+  counts,
+}: {
+  app: string
+  volume: string
+  counts: { daily: number; weekly: number; monthly: number }
+}) {
+  const { t } = useTranslation('backups')
+  const { daily, weekly, monthly } = counts
+  const [debounced, setDebounced] = useState(counts)
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setDebounced({ daily, weekly, monthly })
+    }, PREVIEW_DEBOUNCE_MS)
+    return () => {
+      clearTimeout(id)
+    }
+  }, [daily, weekly, monthly])
+  const preview = useRetentionPreview(app, volume, debounced)
+  const data = preview.data
+  if (!data) return null
+  return (
+    <details className="rounded-md border border-border px-3 py-2 text-sm">
+      <summary className="cursor-pointer">
+        {t('policy.preview.summary', {
+          count: data.delete_count,
+          size: formatBytes(data.freed_bytes),
+        })}
+      </summary>
+      <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto text-xs">
+        {data.items.map((it) => (
+          <li key={it.id} className="flex justify-between gap-2">
+            <span className="font-mono">{it.at}</span>
+            <span className="text-muted-foreground">
+              {it.action === 'delete'
+                ? t('policy.preview.delete')
+                : t('policy.preview.keep', {
+                    why: (it.reasons ?? []).join(', '),
+                  })}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
 }
 
 function PolicyForm({
@@ -100,6 +153,15 @@ function PolicyForm({
         ))}
       </div>
       <FieldHint>{t('policy.retentionHint')}</FieldHint>
+      <RetentionPreviewList
+        app={app}
+        volume={volume}
+        counts={{
+          daily: toCount(daily),
+          weekly: toCount(weekly),
+          monthly: toCount(monthly),
+        }}
+      />
       {initial.hooks_hidden ? (
         <FieldHint>{t('policy.hooksHidden')}</FieldHint>
       ) : null}

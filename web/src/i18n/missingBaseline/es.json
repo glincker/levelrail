@@ -49,6 +49,8 @@
     "deploys:whatChanged.packagesCut",
     "deploys:whatChanged.packagesSummary",
     "deploys:whatChanged.title",
+    "settings:doctorPage.download",
+    "settings:doctorPage.downloadFailed",
     "settings:rehydrate.estimate",
     "teams:envDefaults.clear",
     "teams:envDefaults.cleared",

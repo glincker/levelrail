@@ -1095,7 +1095,15 @@
     "showPassed": "显示其他 {{count}} 项检查",
     "hidePassed": "隐藏其他检查",
     "notFound": "此域名尚未关联到应用。请先将其添加到应用,再进行诊断。",
-    "failed": "无法运行诊断:{{message}}"
+    "failed": "无法运行诊断:{{message}}",
+    "tls": {
+      "button": "Check TLS versions",
+      "running": "Checking TLS...",
+      "accepted": "accepted",
+      "refused": "refused",
+      "chain": "Served: {{subject}}, issued by {{issuer}}, expires {{date}}",
+      "failed": "TLS check failed: {{message}}"
+    }
   },
   "appLimits": {
     "title": "请求大小上限",
@@ -1857,5 +1865,13 @@
       }
     },
     "notApplied": "入口拒绝了此调优,因此该域名使用默认值。请选择其他预设或重置。"
+  },
+  "tlsPolicy": {
+    "label": "Edge TLS policy",
+    "min": "TLS {{version}} or newer",
+    "profile": {
+      "modern": "Modern ciphers",
+      "compatible": "Compatible ciphers"
+    }
   }
 }

@@ -920,6 +920,7 @@
     "table": {
       "actions": "操作",
       "select": "选择",
+      "columns": "Columns",
       "rowActions": "{{name}} 的操作"
     }
   },
@@ -1704,5 +1705,22 @@
     "menuTitle": "语言",
     "useBrowser": "使用浏览器语言",
     "addon": "附加包"
+  },
+  "copyView": {
+    "trigger": "Copy this view",
+    "link": "Copy as link",
+    "cli": "Copy as CLI command",
+    "copiedLink": "Link copied",
+    "copiedCli": "CLI command copied",
+    "partial": "Filters the CLI does not support were left out.",
+    "csv": "Download CSV",
+    "csvNone": "No table in this view to export."
+  },
+  "slowLoad": {
+    "message": "Still loading, {{what}} is slow",
+    "page": "this page",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "health": "Check system health"
   }
 }

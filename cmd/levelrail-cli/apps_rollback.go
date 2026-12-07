@@ -153,6 +153,8 @@ Flags:
   --yes, -y                  same as --confirm
   --release string           roll back to this release id of the app, from "releases list" (server needs APP_RELEASE_BINDINGS=on)
   --with-data                restore the pre-deploy database snapshot into new databases, swap the app's links and roll back the code (--deploy ID picks the deploy to undo)
+  --confirm NAME             with --with-data: type the app name to confirm
+  --dry-run                  with --with-data: show what would be lost and change nothing
   --diff                     show what this rollback would change against the last successful deploy, then exit without rolling back
   --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)
   --token string          API token (default: %[2]s env var, then the credentials file)

@@ -106,7 +106,12 @@
     "save": "Save policy",
     "saved": "Backup policy saved",
     "failed": "Could not save the backup policy",
-    "loadFailed": "Could not load the backup policy: {{error}}"
+    "loadFailed": "Could not load the backup policy: {{error}}",
+    "preview": {
+      "summary": "{{count}} backups would be deleted, {{size}} freed",
+      "delete": "would be deleted",
+      "keep": "kept: {{why}}"
+    }
   },
   "drills": {
     "title": "Restore drills",

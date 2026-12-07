@@ -11,6 +11,10 @@ func (rt *Router) registerStatusPageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /public/status/incidents/{id}", rt.handlePublicStatusIncident)
 	mux.HandleFunc("GET /public/status/badge.svg", rt.handlePublicStatusBadge)
 
+	mux.HandleFunc("POST /public/status/subscribe", rt.handlePublicStatusSubscribe)
+	mux.HandleFunc("GET /public/status/subscribe/confirm", rt.handlePublicStatusConfirm)
+	mux.HandleFunc("POST /public/status/subscribe/confirm", rt.handlePublicStatusConfirm)
+
 	mux.HandleFunc("GET /api/v1/status-page", rt.requireAbilityForResource(AbilityRead, statusPageResource, rt.handleGetStatusPage))
 	mux.HandleFunc("PUT /api/v1/status-page", rt.requireAbilityForResource(AbilityWrite, statusPageResource, rt.handlePutStatusPage))
 	mux.HandleFunc("GET /api/v1/status-page/preview", rt.requireAbilityForResource(AbilityRead, statusPageResource, rt.handleStatusPagePreview))
@@ -39,4 +43,7 @@ func (rt *Router) registerStatusPageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/status-page/webhooks/{id}/resume", rt.requireAbilityForResource(AbilityWrite, statusPageResource, rt.handleResumeStatusWebhook))
 	mux.HandleFunc("POST /api/v1/status-page/webhooks/{id}/test", rt.requireAbilityForResource(AbilityWrite, statusPageResource, rt.handleTestStatusWebhook))
 	mux.HandleFunc("GET /api/v1/status-page/webhooks/{id}/deliveries", rt.requireAbilityForResource(AbilityRead, statusPageResource, rt.handleListStatusWebhookDeliveries))
+	mux.HandleFunc("GET /api/v1/status-page/subscribers", rt.requireAbilityForResource(AbilityReadSensitive, statusPageResource, rt.handleListStatusSubscribers))
+	mux.HandleFunc("GET /api/v1/status-page/subscribers/export", rt.requireAbilityForResource(AbilityReadSensitive, statusPageResource, rt.handleExportStatusSubscribers))
+	mux.HandleFunc("DELETE /api/v1/status-page/subscribers/{id}", rt.requireAbilityForResource(AbilityWrite, statusPageResource, rt.handleDeleteStatusSubscriber))
 }
