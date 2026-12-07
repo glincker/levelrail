@@ -47,7 +47,8 @@ Off-box disaster recovery for the control plane database:
 
 schedule set flags: --enable | --disable, --destination ID, --recipient KEY (repeat),
 --schedule CRON, --drill-schedule CRON, --retain-daily N, --retain-weekly N,
---retain-monthly N, --escrow-destination ID. Only the flags you pass change.
+--retain-monthly N, --escrow-destination ID,
+--copy-destination ID (second destination for every new backup, empty turns it off). Only the flags you pass change.
 ```
 
 ## levelrail-cli control-plane-backups keys
@@ -71,7 +72,8 @@ Off-box disaster recovery for the control plane database:
 
 schedule set flags: --enable | --disable, --destination ID, --recipient KEY (repeat),
 --schedule CRON, --drill-schedule CRON, --retain-daily N, --retain-weekly N,
---retain-monthly N, --escrow-destination ID. Only the flags you pass change.
+--retain-monthly N, --escrow-destination ID,
+--copy-destination ID (second destination for every new backup, empty turns it off). Only the flags you pass change.
 ```
 
 ## levelrail-cli control-plane-backups schedule
@@ -95,6 +97,7 @@ Off-box disaster recovery for the control plane database:
 
 schedule set flags: --enable | --disable, --destination ID, --recipient KEY (repeat),
 --schedule CRON, --drill-schedule CRON, --retain-daily N, --retain-weekly N,
---retain-monthly N, --escrow-destination ID. Only the flags you pass change.
+--retain-monthly N, --escrow-destination ID,
+--copy-destination ID (second destination for every new backup, empty turns it off). Only the flags you pass change.
 ```
 

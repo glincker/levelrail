@@ -363,6 +363,7 @@ var DispatchedVerbs = []string{
 	"freeze",
 	"functions",
 	"game-status",
+	"gameday",
 	"gap",
 	"gate",
 	"gc",

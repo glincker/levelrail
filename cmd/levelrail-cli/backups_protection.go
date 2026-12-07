@@ -75,6 +75,10 @@ func runBackupsHealth(prog string, args []string, stdout, stderr io.Writer, look
 		if p, err := c.client.BackupPosture(context.Background()); err == nil {
 			printBackupPosture(stdout, p)
 		}
+		// The control plane's own backup copy: a missing or unreadable status is not an error here.
+		if dr, err := c.client.GetControlPlaneDR(context.Background()); err == nil {
+			printControlPlaneCopy(stdout, dr)
+		}
 	})
 }
 
@@ -517,4 +521,19 @@ func runBackupsRestoreApp(prog string, args []string, stdout, stderr io.Writer, 
 		}
 		_ = tw.Flush()
 	})
+}
+
+func printControlPlaneCopy(out io.Writer, dr apiclient.ControlPlaneDR) {
+	c := dr.Copy
+	if c == nil {
+		return
+	}
+	state := "ok"
+	switch {
+	case c.LastError != "":
+		state = "failing: " + c.LastError
+	case c.Behind:
+		state = "behind by " + (time.Duration(c.LagSeconds) * time.Second).String()
+	}
+	_, _ = fmt.Fprintf(out, "\nControl plane backup copy to %s: %s (last copy %s)\n", orDash(c.TargetName), state, orDash(c.LastAt))
 }

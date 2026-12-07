@@ -326,6 +326,14 @@ A backup nobody has restored is a hope. The drill runs on its own schedule (week
 
 The result (time, pass or fail, partial, duration) is stored and shown in the dashboard, `drill status` (exit code 1 when the last drill failed or none has run) and `doctor`.
 
+## Game day
+
+`levelrail-cli control-plane gameday` runs the rehearsal as one timed pass: a restore preflight against the destination (lists restorable backups, tries the drill key on the newest), the restore drill, and the rehydrate plan. Nothing live is changed. It prints each step's time, the total, the measured recovery time (elapsed time plus the rehydrate estimate) and the data loss window (the oldest backup a recovery would use), each against `backups.target_rto_minutes` and `backups.target_rpo_hours` when set. Exit code 1 means a step failed or a target was missed. `--last` shows the stored report without running. It needs a root token. The latest report also shows on the dashboard's disaster recovery card. API: `POST` and `GET /api/v1/system/control-plane-dr/gameday`. `APP_GAMEDAY_TIMEOUT` (default 30m) bounds one run.
+
+## Second destination
+
+`levelrail-cli control-plane-backups schedule set --copy-destination ID` sends every new encrypted backup, with its manifest, to a second destination, ideally another provider or region, and applies the same retention there. A failed copy never fails the backup: it is recorded, shown in `schedule show` and `backups health`, and raises the `control_plane_backup_stale` alert. A copy that lags past `APP_BACKUP_COPY_LAG_ALERT` (default 1h, shared with app backup copies) does the same. Pass an empty value to turn it off. The second destination must be a different bucket from the first.
+
 ## Alerts and the doctor check
 
 Off-box failures and failed or overdue drills fire the existing `control_plane_backup_stale` alert rule, so if you already created that rule you are covered. Create it if you have not:

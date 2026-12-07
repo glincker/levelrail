@@ -78,7 +78,7 @@ func (rt *Router) handleGetControlPlaneDR(w http.ResponseWriter, r *http.Request
 		rt.writeCPDRError(w, "status", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, st)
+	writeJSON(w, http.StatusOK, controlPlaneDRView{Status: st, GameDay: rt.latestGameDay(r.Context())})
 }
 
 type controlPlaneDRSettingsRequest struct {
@@ -91,6 +91,8 @@ type controlPlaneDRSettingsRequest struct {
 	RetainWeekly   int      `json:"retain_weekly"`
 	RetainMonthly  int      `json:"retain_monthly"`
 	EscrowTargetID string   `json:"escrow_target_id"`
+	// CopyTargetID is a pointer so a client that does not know the field keeps the current value.
+	CopyTargetID *string `json:"copy_target_id"`
 }
 
 func (rt *Router) handleUpdateControlPlaneDR(w http.ResponseWriter, r *http.Request) {
@@ -102,9 +104,15 @@ func (rt *Router) handleUpdateControlPlaneDR(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
+	copyTarget := ""
+	if req.CopyTargetID != nil {
+		copyTarget = *req.CopyTargetID
+	} else if cur, serr := dr.Status(r.Context()); serr == nil && cur.Copy != nil {
+		copyTarget = cur.Copy.TargetID
+	}
 	err := dr.UpdateConfig(r.Context(), cpbackup.ConfigUpdate{
 		Enabled: req.Enabled, TargetID: req.TargetID, Recipients: req.Recipients, Schedule: req.Schedule,
-		DrillSchedule: req.DrillSchedule, EscrowTargetID: req.EscrowTargetID,
+		DrillSchedule: req.DrillSchedule, EscrowTargetID: req.EscrowTargetID, CopyTargetID: copyTarget,
 		Retention: cpbackup.Retention{Daily: req.RetainDaily, Weekly: req.RetainWeekly, Monthly: req.RetainMonthly},
 	})
 	if err != nil {

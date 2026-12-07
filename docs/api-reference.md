@@ -136,6 +136,8 @@ System endpoints for:
 | POST | /api/v1/system/telemetry/storage/reclaim | AbilityRoot | handleReclaimTelemetryStorage |
 | GET | /api/v1/system/images/integrity | AbilityRoot | handleGetImageIntegrity |
 | POST | /api/v1/system/images/integrity | AbilityRoot | handleCheckImageIntegrity |
+| GET | /api/v1/system/control-plane-dr/gameday | AbilityRead | handleGetGameDay |
+| POST | /api/v1/system/control-plane-dr/gameday | AbilityWriteSensitive | handleRunGameDay |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 

@@ -3131,7 +3131,18 @@
     "lastDrill": "Last restore drill",
     "drillIdentity": "Drill identity",
     "identityConfigured": "configured, drills decrypt and restore fully",
-    "identityMissing": "not configured, drills verify checksums only (APP_CONTROL_PLANE_DRILL_IDENTITY_FILE)"
+    "identityMissing": "not configured, drills verify checksums only (APP_CONTROL_PLANE_DRILL_IDENTITY_FILE)",
+    "lastGameDay": "Last game day",
+    "gameDayNever": "never run (levelrail-cli control-plane gameday)",
+    "gameDaySummary": "{{when}}, {{state}}, recovery {{rto}}, data loss window {{rpo}}{{note}}",
+    "gameDayOver": ", over target",
+    "gameDayPassed": "passed",
+    "gameDayFailed": "failed",
+    "gameDayNoRpo": "not measured",
+    "secondCopy": "Second destination",
+    "copySummary": "{{name}}, last copy {{when}}",
+    "copyNever": "{{name}}, no copy yet",
+    "copyBehind": "{{name}}, behind by {{lag}}"
   },
   "buildCache": {
     "modeMax": "max (cache every layer, fastest rebuilds)",

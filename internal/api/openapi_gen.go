@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2622 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2624 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2540,6 +2540,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/system/control-plane-dr/drill", Ability: "AbilityWriteSensitive", Group: "System", Handler: "handleRunControlPlaneDRDrill", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/control-plane-dr/escrow", Ability: "AbilityRoot", Group: "System", Handler: "handleControlPlaneDREscrow", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/control-plane-dr/escrow/ack", Ability: "AbilityWriteSensitive", Group: "System", Handler: "handleAckControlPlaneDREscrow", Description: ""},
+	{Method: "GET", Path: "/api/v1/system/control-plane-dr/gameday", Ability: "AbilityRead", Group: "System", Handler: "handleGetGameDay", Description: "Game day: one timed run of preflight, restore drill and rehydrate plan against the RPO and RTO targets. The run needs root like the drills it chains."},
+	{Method: "POST", Path: "/api/v1/system/control-plane-dr/gameday", Ability: "AbilityWriteSensitive", Group: "System", Handler: "handleRunGameDay", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/control-plane-dr/keys", Ability: "AbilityWriteSensitive", Group: "System", Handler: "handleGenerateControlPlaneDRKeypair", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/control-plane-dr/restore-plan", Ability: "AbilityRead", Group: "System", Handler: "handleGetControlPlaneRestorePlan", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/control-plane-dr/run", Ability: "AbilityWriteSensitive", Group: "System", Handler: "handleRunControlPlaneDRBackup", Description: ""},

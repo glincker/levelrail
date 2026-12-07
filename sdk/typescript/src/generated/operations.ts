@@ -2436,6 +2436,8 @@ export const operations = {
   handleRunControlPlaneDRDrill: ["POST","/api/v1/system/control-plane-dr/drill",1,0],
   handleControlPlaneDREscrow: ["POST","/api/v1/system/control-plane-dr/escrow",1,0],
   handleAckControlPlaneDREscrow: ["POST","/api/v1/system/control-plane-dr/escrow/ack",1,0],
+  handleGetGameDay: ["GET","/api/v1/system/control-plane-dr/gameday",0,0],
+  handleRunGameDay: ["POST","/api/v1/system/control-plane-dr/gameday",1,0],
   handleGenerateControlPlaneDRKeypair: ["POST","/api/v1/system/control-plane-dr/keys",1,0],
   handleGetControlPlaneRestorePlan: ["GET","/api/v1/system/control-plane-dr/restore-plan",0,0],
   handleRunControlPlaneDRBackup: ["POST","/api/v1/system/control-plane-dr/run",1,0],

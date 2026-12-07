@@ -195,6 +195,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/status-page/uptime-report",
 	"GET /api/v1/storage-env-keys",
 	"GET /api/v1/system/control-plane-dr",
+	"GET /api/v1/system/control-plane-dr/gameday",
 	"GET /api/v1/system/control-plane-dr/backups",
 	"GET /api/v1/system/control-plane-dr/restore-plan",
 	"GET /api/v1/system/control-plane-health",

@@ -35,7 +35,8 @@ func controlPlaneDRUsage(prog string) string {
 
 schedule set flags: --enable | --disable, --destination ID, --recipient KEY (repeat),
 --schedule CRON, --drill-schedule CRON, --retain-daily N, --retain-weekly N,
---retain-monthly N, --escrow-destination ID. Only the flags you pass change.
+--retain-monthly N, --escrow-destination ID,
+--copy-destination ID (second destination for every new backup, empty turns it off). Only the flags you pass change.
 `, prog)
 }
 
@@ -119,6 +120,15 @@ func printDRStatus(out io.Writer, st drStatus) {
 	row("Recipients", fmt.Sprintf("%d", len(st.Recipients)))
 	row("Backup schedule", st.Schedule)
 	row("Retention", fmt.Sprintf("%d daily, %d weekly, %d monthly", st.RetainDaily, st.RetainWeekly, st.RetainMonthly))
+	if c := st.Copy; c != nil {
+		row("Second destination", c.TargetID)
+		row("Last copy", orNone(c.LastAt))
+		if c.LastError != "" {
+			row("Copy error", c.LastError)
+		} else if c.Behind {
+			row("Copy lag", (time.Duration(c.LagSeconds) * time.Second).String())
+		}
+	}
 	row("Last backup", orNone(st.LastBackupAt))
 	if st.LastBackupError != "" {
 		row("Last error", st.LastBackupError)
@@ -161,6 +171,7 @@ func runDRSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	disable := fs.Bool("disable", false, "turn scheduled off-box backups off")
 	dest := fs.String("destination", "", "storage destination ID for backups")
 	escrowDest := fs.String("escrow-destination", "", "separate storage destination ID for optional escrow upload")
+	copyDest := fs.String("copy-destination", "", "second storage destination ID every new backup is also copied to (empty turns it off)")
 	schedule := fs.String("schedule", "", "backup cron expression (5 fields)")
 	drillSchedule := fs.String("drill-schedule", "", "restore drill cron expression (5 fields)")
 	daily := fs.Int("retain-daily", 0, "daily backups to keep")
@@ -192,6 +203,8 @@ func runDRSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 			set.TargetID = *dest
 		case "escrow-destination":
 			set.EscrowTargetID = *escrowDest
+		case "copy-destination":
+			set.CopyTargetID = copyDest
 		case "schedule":
 			set.Schedule = *schedule
 		case "drill-schedule":

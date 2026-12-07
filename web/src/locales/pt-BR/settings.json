@@ -3173,7 +3173,18 @@
     "lastDrill": "Última simulação de restauração",
     "drillIdentity": "Identidade da simulação",
     "identityConfigured": "configurada, as simulações descriptografam e restauram por completo",
-    "identityMissing": "não configurada, as simulações verificam apenas checksums (APP_CONTROL_PLANE_DRILL_IDENTITY_FILE)"
+    "identityMissing": "não configurada, as simulações verificam apenas checksums (APP_CONTROL_PLANE_DRILL_IDENTITY_FILE)",
+    "lastGameDay": "Último game day",
+    "gameDayNever": "nunca executado (levelrail-cli control-plane gameday)",
+    "gameDaySummary": "{{when}}, {{state}}, recuperação {{rto}}, janela de perda de dados {{rpo}}{{note}}",
+    "gameDayOver": ", acima da meta",
+    "gameDayPassed": "aprovado",
+    "gameDayFailed": "falhou",
+    "gameDayNoRpo": "não medido",
+    "secondCopy": "Segundo destino",
+    "copySummary": "{{name}}, última cópia {{when}}",
+    "copyNever": "{{name}}, ainda sem cópia",
+    "copyBehind": "{{name}}, atrasado em {{lag}}"
   },
   "buildCache": {
     "modeMax": "max (cache de todas as camadas, rebuilds mais rápidos)",

@@ -57,7 +57,20 @@ type ControlPlaneDR struct {
 	DrillRunning            bool                    `json:"drill_running"`
 	Checklist               ControlPlaneDRChecklist `json:"checklist"`
 	Warnings                []ControlPlaneDRWarning `json:"warnings"`
+	Copy                    *ControlPlaneCopy       `json:"copy,omitempty"`
+	GameDay                 *GameDayReport          `json:"game_day,omitempty"`
 	Replica                 *ControlPlaneReplica    `json:"replica,omitempty"`
+}
+
+// ControlPlaneCopy mirrors internal/cpbackup.CopyStatus: the second destination.
+type ControlPlaneCopy struct {
+	TargetID   string `json:"target_id"`
+	TargetName string `json:"target_name,omitempty"`
+	LastAt     string `json:"last_at,omitempty"`
+	LastKey    string `json:"last_key,omitempty"`
+	LastError  string `json:"last_error,omitempty"`
+	LagSeconds int64  `json:"lag_seconds"`
+	Behind     bool   `json:"behind"`
 }
 
 // ControlPlaneReplica is the opt-in continuous replica state.
@@ -82,6 +95,8 @@ type ControlPlaneDRSettings struct {
 	RetainWeekly   int      `json:"retain_weekly"`
 	RetainMonthly  int      `json:"retain_monthly"`
 	EscrowTargetID string   `json:"escrow_target_id"`
+	// CopyTargetID is the second destination; nil leaves it unchanged, an empty string turns it off.
+	CopyTargetID *string `json:"copy_target_id,omitempty"`
 }
 
 // ControlPlaneOffboxBackup mirrors internal/cpbackup.Remote.

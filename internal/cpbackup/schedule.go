@@ -23,6 +23,8 @@ type ConfigUpdate struct {
 	DrillSchedule  string
 	Retention      Retention
 	EscrowTargetID string
+	// CopyTargetID is the optional second destination for every new backup.
+	CopyTargetID string
 }
 
 const maxRetention = 3650
@@ -56,7 +58,7 @@ func (s *Service) UpdateConfig(ctx context.Context, u ConfigUpdate) error {
 			return fmt.Errorf("%w: %w", ErrInvalid, err)
 		}
 	}
-	for _, id := range []string{u.TargetID, u.EscrowTargetID} {
+	for _, id := range []string{u.TargetID, u.EscrowTargetID, u.CopyTargetID} {
 		if id == "" {
 			continue
 		}
@@ -64,12 +66,20 @@ func (s *Service) UpdateConfig(ctx context.Context, u ConfigUpdate) error {
 			return fmt.Errorf("%w: storage destination %q is not usable", ErrInvalid, id)
 		}
 	}
+	if u.CopyTargetID != "" {
+		if u.CopyTargetID == u.TargetID {
+			return fmt.Errorf("%w: the second destination must differ from the primary one", ErrInvalid)
+		}
+		if same, err := s.sameBucket(ctx, u.TargetID, u.CopyTargetID); u.TargetID != "" && err == nil && same {
+			return fmt.Errorf("%w: the second destination is the same bucket as the primary one", ErrInvalid)
+		}
+	}
 	if u.Enabled && (u.TargetID == "" || len(recipients) == 0) {
 		return fmt.Errorf("%w: %w", ErrInvalid, ErrNotConfigured)
 	}
 	cfg := store.CPDRSettings{
 		Enabled: u.Enabled, TargetID: u.TargetID, Recipients: recipients, Schedule: u.Schedule, DrillSchedule: u.DrillSchedule,
-		RetainDaily: u.Retention.Daily, RetainWeekly: u.Retention.Weekly, RetainMonthly: u.Retention.Monthly, EscrowTargetID: u.EscrowTargetID,
+		RetainDaily: u.Retention.Daily, RetainWeekly: u.Retention.Weekly, RetainMonthly: u.Retention.Monthly, EscrowTargetID: u.EscrowTargetID, CopyTargetID: u.CopyTargetID,
 	}
 	if err := s.Store.UpdateCPDRConfig(ctx, cfg, s.now()); err != nil {
 		return fmt.Errorf("save settings: %w", err)

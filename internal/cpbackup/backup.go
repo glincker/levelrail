@@ -168,6 +168,8 @@ func (s *Service) runBackup(ctx context.Context, slot, started time.Time) (Manif
 		return Manifest{}, err
 	}
 
+	s.copyBackup(ctx, cfg, installID, dataKey, cipherPath, m, started)
+
 	ret := s.effective(cfg).Retention
 	if n, err := pruneRemote(ctx, bucket, installPrefix(installID), ret, s.Opts.MaxPrune, s.Opts.OrphanAge, started); err != nil {
 		s.logger().Warn("prune off-box control plane backups failed", slog.String("error", err.Error()))

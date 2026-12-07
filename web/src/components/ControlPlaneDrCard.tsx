@@ -16,7 +16,9 @@ import {
   useControlPlaneDr,
   useRunControlPlaneDrBackup,
   useRunControlPlaneDrDrill,
+  type ControlPlaneDrCopy,
   type ControlPlaneDrDrill,
+  type ControlPlaneDrGameDay,
   type ControlPlaneDrReplica,
 } from '../queries/controlPlaneDr'
 import { ControlPlaneDrChecklistView } from './ControlPlaneDrChecklist'
@@ -36,6 +38,41 @@ function drillSummary(
     when,
     seconds: Math.max(1, Math.round(d.duration_ms / 1000)),
   })
+}
+
+function formatSeconds(seconds: number): string {
+  if (seconds < 120) return `${String(seconds)}s`
+  if (seconds < 7200) return `${String(Math.round(seconds / 60))}m`
+  return `${String(Math.round(seconds / 3600))}h`
+}
+
+function gameDaySummary(
+  g: ControlPlaneDrGameDay,
+  t: TFunction<'settings'>,
+): string {
+  const over = g.rto_met === false || g.rpo_met === false
+  return t('drCard.gameDaySummary', {
+    when: formatAge(g.finished_at),
+    state:
+      g.state === 'passed'
+        ? t('drCard.gameDayPassed')
+        : t('drCard.gameDayFailed'),
+    rto: formatSeconds(g.measured_rto_seconds),
+    rpo:
+      g.measured_rpo_seconds === undefined
+        ? t('drCard.gameDayNoRpo')
+        : formatSeconds(g.measured_rpo_seconds),
+    note: over ? t('drCard.gameDayOver') : '',
+  })
+}
+
+function copySummary(c: ControlPlaneDrCopy, t: TFunction<'settings'>): string {
+  const name = c.target_name ?? c.target_id
+  if (c.behind) {
+    return t('drCard.copyBehind', { name, lag: formatSeconds(c.lag_seconds) })
+  }
+  if (c.last_at === undefined) return t('drCard.copyNever', { name })
+  return t('drCard.copySummary', { name, when: formatAge(c.last_at) })
 }
 
 function replicaSummary(
@@ -160,6 +197,20 @@ export function ControlPlaneDrCard() {
           ) : null}
           <dt className="text-muted-foreground">{t('drCard.lastDrill')}</dt>
           <dd>{drillSummary(status.last_drill, t)}</dd>
+          <dt className="text-muted-foreground">{t('drCard.lastGameDay')}</dt>
+          <dd>
+            {status.game_day
+              ? gameDaySummary(status.game_day, t)
+              : t('drCard.gameDayNever')}
+          </dd>
+          {status.copy ? (
+            <>
+              <dt className="text-muted-foreground">
+                {t('drCard.secondCopy')}
+              </dt>
+              <dd>{copySummary(status.copy, t)}</dd>
+            </>
+          ) : null}
           <dt className="text-muted-foreground">{t('drCard.drillIdentity')}</dt>
           <dd>
             {status.drill_identity_configured
