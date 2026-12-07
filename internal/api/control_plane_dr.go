@@ -93,6 +93,8 @@ type controlPlaneDRSettingsRequest struct {
 	EscrowTargetID string   `json:"escrow_target_id"`
 	// CopyTargetID is a pointer so a client that does not know the field keeps the current value.
 	CopyTargetID *string `json:"copy_target_id"`
+	// IncludeCerts keeps the certificate store and ACME account in backups; nil keeps the current choice.
+	IncludeCerts *bool `json:"include_certs"`
 }
 
 func (rt *Router) handleUpdateControlPlaneDR(w http.ResponseWriter, r *http.Request) {
@@ -110,9 +112,15 @@ func (rt *Router) handleUpdateControlPlaneDR(w http.ResponseWriter, r *http.Requ
 	} else if cur, serr := dr.Status(r.Context()); serr == nil && cur.Copy != nil {
 		copyTarget = cur.Copy.TargetID
 	}
+	excludeCerts := false
+	if req.IncludeCerts != nil {
+		excludeCerts = !*req.IncludeCerts
+	} else if cur, serr := dr.Status(r.Context()); serr == nil {
+		excludeCerts = !cur.IncludeCerts
+	}
 	err := dr.UpdateConfig(r.Context(), cpbackup.ConfigUpdate{
 		Enabled: req.Enabled, TargetID: req.TargetID, Recipients: req.Recipients, Schedule: req.Schedule,
-		DrillSchedule: req.DrillSchedule, EscrowTargetID: req.EscrowTargetID, CopyTargetID: copyTarget,
+		DrillSchedule: req.DrillSchedule, EscrowTargetID: req.EscrowTargetID, CopyTargetID: copyTarget, ExcludeCerts: excludeCerts,
 		Retention: cpbackup.Retention{Daily: req.RetainDaily, Weekly: req.RetainWeekly, Monthly: req.RetainMonthly},
 	})
 	if err != nil {
@@ -278,13 +286,22 @@ func (rt *Router) controlPlaneDRFix() fixit.Fix {
 			if !st.Configured {
 				return fixit.ErrCannotFixHere
 			}
-			return rt.cpDR.UpdateConfig(ctx, cpbackup.ConfigUpdate{
-				Enabled: true, TargetID: st.TargetID, Recipients: st.Recipients, Schedule: st.Schedule,
-				DrillSchedule: st.DrillSchedule, EscrowTargetID: st.EscrowTargetID,
-				Retention: cpbackup.Retention{Daily: st.RetainDaily, Weekly: st.RetainWeekly, Monthly: st.RetainMonthly},
-			})
+			return rt.cpDR.UpdateConfig(ctx, enableSavedDRConfig(st))
 		},
 	}
+}
+
+// enableSavedDRConfig turns the saved schedule on while keeping every other saved choice.
+func enableSavedDRConfig(st cpbackup.Status) cpbackup.ConfigUpdate {
+	u := cpbackup.ConfigUpdate{
+		Enabled: true, TargetID: st.TargetID, Recipients: st.Recipients, Schedule: st.Schedule,
+		DrillSchedule: st.DrillSchedule, EscrowTargetID: st.EscrowTargetID, ExcludeCerts: !st.IncludeCerts,
+		Retention: cpbackup.Retention{Daily: st.RetainDaily, Weekly: st.RetainWeekly, Monthly: st.RetainMonthly},
+	}
+	if st.Copy != nil {
+		u.CopyTargetID = st.Copy.TargetID
+	}
+	return u
 }
 
 func (rt *Router) doctorCheckControlPlaneDR(ctx context.Context) doctorCheckResource {

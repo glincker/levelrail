@@ -77,6 +77,8 @@ type PreflightSnapshot struct {
 	Schema        string    `json:"schema"`
 	SchemaVersion int       `json:"schema_version,omitempty"`
 	BinaryVersion string    `json:"binary_version,omitempty"`
+	// Certs reports whether the backup holds the certificate store and ACME account; nil when the manifest predates them.
+	Certs *CertInfo `json:"certs,omitempty"`
 }
 
 // PreflightResult is what a preflight found.
@@ -141,7 +143,7 @@ func Preflight(ctx context.Context, b ReadOnlyBucket, opts PreflightOptions) (Pr
 		}
 		s := PreflightSnapshot{Key: r.Key, InstallID: install, CreatedAt: r.CreatedAt, AgeSeconds: int64(opts.Now.Sub(r.CreatedAt).Seconds()), SizeBytes: r.SizeBytes, Schema: SchemaUnknown}
 		if m, err := readOnlyManifest(ctx, b, r.Key); err == nil {
-			s.SchemaVersion, s.BinaryVersion = m.SchemaVersion, clip(m.BinaryVersion)
+			s.SchemaVersion, s.BinaryVersion, s.Certs = m.SchemaVersion, clip(m.BinaryVersion), m.Certs
 			if m.SchemaVersion > latest {
 				s.Schema = SchemaNewer
 			} else if m.SchemaVersion > 0 {

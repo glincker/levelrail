@@ -164,6 +164,7 @@ type payload struct {
 	hasAlerting bool
 	// alertingWarning is set when alerting.db exists but could not be snapshotted.
 	alertingWarning string
+	certs           *CertInfo
 	bundleKind      string
 	schemaVersion   int
 	migrations      int
@@ -184,6 +185,9 @@ func (s *Service) buildPayload(ctx context.Context, tmp string) (payload, error)
 		return p, err
 	}
 	p.instanceID = readInstanceID(ctx, p.snapshot)
+	if p.certs, err = s.prepareCerts(ctx, p.snapshot); err != nil {
+		return p, err
+	}
 	alertSnap := filepath.Join(tmp, "alerting-snapshot.db")
 	has, err := snapshotAlerting(ctx, s.DataDir, alertSnap)
 	if err != nil {

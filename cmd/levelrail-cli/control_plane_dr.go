@@ -36,7 +36,8 @@ func controlPlaneDRUsage(prog string) string {
 schedule set flags: --enable | --disable, --destination ID, --recipient KEY (repeat),
 --schedule CRON, --drill-schedule CRON, --retain-daily N, --retain-weekly N,
 --retain-monthly N, --escrow-destination ID,
---copy-destination ID (second destination for every new backup, empty turns it off). Only the flags you pass change.
+--copy-destination ID (second destination for every new backup, empty turns it off),
+--include-certs | --exclude-certs (keep the certificate store and ACME account in backups, default on). Only the flags you pass change.
 `, prog)
 }
 
@@ -129,6 +130,10 @@ func printDRStatus(out io.Writer, st drStatus) {
 			row("Copy lag", (time.Duration(c.LagSeconds) * time.Second).String())
 		}
 	}
+	row("Certificates in backups", fmt.Sprint(st.IncludeCerts))
+	if c := st.Certs; c != nil {
+		row("Certificate store", fmt.Sprintf("%d entries, %d bytes, ACME account %t", c.Entries, c.Bytes, c.ACMEAccount))
+	}
 	row("Last backup", orNone(st.LastBackupAt))
 	if st.LastBackupError != "" {
 		row("Last error", st.LastBackupError)
@@ -172,6 +177,8 @@ func runDRSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	dest := fs.String("destination", "", "storage destination ID for backups")
 	escrowDest := fs.String("escrow-destination", "", "separate storage destination ID for optional escrow upload")
 	copyDest := fs.String("copy-destination", "", "second storage destination ID every new backup is also copied to (empty turns it off)")
+	includeCerts := fs.Bool("include-certs", false, "keep the certificate store and ACME account in backups (default on)")
+	excludeCerts := fs.Bool("exclude-certs", false, "leave the certificate store and ACME account out of backups")
 	schedule := fs.String("schedule", "", "backup cron expression (5 fields)")
 	drillSchedule := fs.String("drill-schedule", "", "restore drill cron expression (5 fields)")
 	daily := fs.Int("retain-daily", 0, "daily backups to keep")
@@ -185,6 +192,10 @@ func runDRSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	}
 	if *enable && *disable {
 		_, _ = fmt.Fprintln(stderr, "--enable and --disable cannot be combined")
+		return exitValidation
+	}
+	if *includeCerts && *excludeCerts {
+		_, _ = fmt.Fprintln(stderr, "--include-certs and --exclude-certs cannot be combined")
 		return exitValidation
 	}
 	ctx := context.Background()
@@ -205,6 +216,9 @@ func runDRSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 			set.EscrowTargetID = *escrowDest
 		case "copy-destination":
 			set.CopyTargetID = copyDest
+		case "include-certs", "exclude-certs":
+			v := *includeCerts
+			set.IncludeCerts = &v
 		case "schedule":
 			set.Schedule = *schedule
 		case "drill-schedule":

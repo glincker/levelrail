@@ -53,6 +53,8 @@ type Manifest struct {
 	IncludesAlerting bool   `json:"includes_alerting,omitempty"`
 	// AlertingWarning says why alerting.db was left out although it exists.
 	AlertingWarning string `json:"alerting_warning,omitempty"`
+	// Certs describes the certificate store and ACME account the database snapshot carries; nil on older backups.
+	Certs *CertInfo `json:"certs,omitempty"`
 }
 
 var keyPattern = regexp.MustCompile(`^` + Prefix + `/([^/]+)/(\d{4})/(\d{2})/(\d{2})/(\d{8}T\d{6}Z)\.db\.age$`)

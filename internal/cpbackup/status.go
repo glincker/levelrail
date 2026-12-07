@@ -67,6 +67,10 @@ type Status struct {
 	Warnings                []Warning   `json:"warnings"`
 	// Copy is set only when a second destination is configured.
 	Copy *CopyStatus `json:"copy,omitempty"`
+	// IncludeCerts says whether backups carry the certificate store and ACME account.
+	IncludeCerts bool `json:"include_certs"`
+	// Certs sizes the live certificate store, so its share of each backup is visible.
+	Certs *CertInfo `json:"certs,omitempty"`
 	// Replica is set only when the opt-in continuous replica is running.
 	Replica *ReplicaStatus `json:"replica,omitempty"`
 }
@@ -155,6 +159,8 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 			st.TargetName = loc.Name
 		}
 	}
+	st.IncludeCerts = !cfg.ExcludeCerts
+	st.Certs = s.liveCerts(ctx, !cfg.ExcludeCerts)
 	st.Warnings = s.warnings(ctx, cfg, eff, now)
 	if cfg.CopyTargetID != "" {
 		st.Copy = s.copyStatus(ctx, cfg, now)

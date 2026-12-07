@@ -181,6 +181,7 @@ func Restore(ctx context.Context, src Source, opts RestoreOptions) (RestoreRepor
 	}
 	rep.SchemaVersion = version
 	rep.Checks = append(rep.Checks, Check{Name: "integrity", OK: true, Detail: "integrity_check ok"})
+	rep.Checks = append(rep.Checks, certCheck(ctx, restored))
 	latest, err := store.MaxSchemaVersion()
 	if err != nil {
 		return rep, err

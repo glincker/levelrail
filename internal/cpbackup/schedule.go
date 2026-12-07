@@ -25,6 +25,8 @@ type ConfigUpdate struct {
 	EscrowTargetID string
 	// CopyTargetID is the optional second destination for every new backup.
 	CopyTargetID string
+	// ExcludeCerts leaves the certificate store and ACME account out of backups.
+	ExcludeCerts bool
 }
 
 const maxRetention = 3650
@@ -79,7 +81,7 @@ func (s *Service) UpdateConfig(ctx context.Context, u ConfigUpdate) error {
 	}
 	cfg := store.CPDRSettings{
 		Enabled: u.Enabled, TargetID: u.TargetID, Recipients: recipients, Schedule: u.Schedule, DrillSchedule: u.DrillSchedule,
-		RetainDaily: u.Retention.Daily, RetainWeekly: u.Retention.Weekly, RetainMonthly: u.Retention.Monthly, EscrowTargetID: u.EscrowTargetID, CopyTargetID: u.CopyTargetID,
+		RetainDaily: u.Retention.Daily, RetainWeekly: u.Retention.Weekly, RetainMonthly: u.Retention.Monthly, EscrowTargetID: u.EscrowTargetID, CopyTargetID: u.CopyTargetID, ExcludeCerts: u.ExcludeCerts,
 	}
 	if err := s.Store.UpdateCPDRConfig(ctx, cfg, s.now()); err != nil {
 		return fmt.Errorf("save settings: %w", err)

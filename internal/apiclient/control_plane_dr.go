@@ -60,6 +60,16 @@ type ControlPlaneDR struct {
 	Copy                    *ControlPlaneCopy       `json:"copy,omitempty"`
 	GameDay                 *GameDayReport          `json:"game_day,omitempty"`
 	Replica                 *ControlPlaneReplica    `json:"replica,omitempty"`
+	IncludeCerts            bool                    `json:"include_certs"`
+	Certs                   *ControlPlaneCerts      `json:"certs,omitempty"`
+}
+
+// ControlPlaneCerts mirrors internal/cpbackup.CertInfo: size of the certificate store and ACME account.
+type ControlPlaneCerts struct {
+	Included    bool  `json:"included"`
+	Entries     int   `json:"entries"`
+	Bytes       int64 `json:"bytes"`
+	ACMEAccount bool  `json:"acme_account"`
 }
 
 // ControlPlaneCopy mirrors internal/cpbackup.CopyStatus: the second destination.
@@ -97,6 +107,8 @@ type ControlPlaneDRSettings struct {
 	EscrowTargetID string   `json:"escrow_target_id"`
 	// CopyTargetID is the second destination; nil leaves it unchanged, an empty string turns it off.
 	CopyTargetID *string `json:"copy_target_id,omitempty"`
+	// IncludeCerts keeps the certificate store and ACME account in backups; nil leaves it unchanged.
+	IncludeCerts *bool `json:"include_certs,omitempty"`
 }
 
 // ControlPlaneOffboxBackup mirrors internal/cpbackup.Remote.
