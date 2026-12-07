@@ -211,8 +211,6 @@ Every field is in the [app spec reference](/app-spec-reference). `levelrail-cli 
 </Tab>
 <Tab title="From your computer">
 
-</Accordion>
-
 No git remote yet? Run `levelrail-cli deploy` in the project folder to upload and deploy it directly, see [Deploy from your computer](/deploy-from-cli). To go from a project folder to a running app in one command, see [One command quickstart](/quickstart-one-command).
 
 </Tab>
@@ -335,6 +333,8 @@ Waiting up to 3m0s. Press Ctrl+C to cancel.
 ```
 
 On a desktop terminal the CLI opens that page for you (`--open`, or `--open=false` to turn it off); over SSH and in scripts it does not. In a script it stops at once with the same instructions on one line, unless you pass `--wait`. Change the wait with `--approval-timeout` or `APP_LOGIN_APPROVAL_TIMEOUT`. `login --device` still works when you prefer to start from the CLI and approve in the dashboard. For CI, create an API token under **Settings, API tokens** and set it as `APP_API_TOKEN`.
+
+</Accordion>
 
 No git remote yet? Run `levelrail-cli deploy` in the project folder to upload and deploy it directly, see [Deploy from your computer](/deploy-from-cli).
 
