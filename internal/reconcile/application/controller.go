@@ -756,7 +756,9 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		}
 		// The bare name also matches other services, so keep only this one's replicas and sidecars.
 		all := withNamePrefix(listed, c.serviceName+"-")
-		if err := c.removeContainers(ctx, c.filterStale(all, nil)); err != nil {
+		idled := c.filterStale(all, nil)
+		c.restartBackoff.noteIdled(idled)
+		if err := c.removeContainers(ctx, idled); err != nil {
 			return notReady("SuspendFailed", err), fmt.Errorf("application/%s: suspend: remove containers: %w", c.serviceName, err)
 		}
 		// Sleep only idles web; workers stop on an operator suspend.
@@ -1266,6 +1268,7 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		justDeployed = true
 		created = true
 	case !state.Running:
+		c.noteExitAfterWake(ctx, state, desired)
 		if held, restarts := c.restartBackoff.Quarantined(target); held {
 			return replicaOutcome{reason: reasonQuarantined}, errors.New(deploysafety.QuarantineMessage(target, restarts))
 		}

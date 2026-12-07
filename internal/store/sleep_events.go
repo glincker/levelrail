@@ -6,6 +6,8 @@ import (
 	"os"
 	"strconv"
 	"time"
+
+	"github.com/glincker/levelrail/internal/secretmask"
 )
 
 // Sleep event kinds and reasons recorded in sleep_events (migrations/0790).
@@ -98,6 +100,28 @@ func (db *DB) AddSleepEvent(ctx context.Context, e SleepEvent) (int64, error) {
 		return id, fmt.Errorf("store: trim sleep events for %q: %w", e.ServiceName, err)
 	}
 	return id, nil
+}
+
+// RecordWakeFailure adds a wake_failed row for the wake that happened at or after
+// since, with that wake's reason. It does nothing when there was no wake or the
+// failure is already recorded, and reports whether it added a row.
+func (db *DB) RecordWakeFailure(ctx context.Context, name, detail string, since time.Time) (bool, error) {
+	// Sleep state times are stored to the second.
+	from := since.Truncate(time.Second).UTC().Format(appEventTimeFormat)
+	res, err := db.ExecContext(ctx, `
+		INSERT INTO sleep_events (service_name, kind, at, reason, detail, actor, resource_kind)
+		SELECT service_name, ?, ?, reason, ?, 'system', resource_kind FROM sleep_events
+		WHERE service_name = ? AND resource_kind = ? AND kind = ? AND at >= ?
+		AND NOT EXISTS (SELECT 1 FROM sleep_events WHERE service_name = ? AND resource_kind = ? AND kind = ? AND at >= ?)
+		ORDER BY at DESC, id DESC LIMIT 1
+	`, SleepEventWakeFailed, time.Now().UTC().Format(appEventTimeFormat), secretmask.Mask(detail),
+		name, SleepResourceApp, SleepEventWoke, from,
+		name, SleepResourceApp, SleepEventWakeFailed, from)
+	if err != nil {
+		return false, fmt.Errorf("store: record wake failure for %q: %w", name, err)
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
 }
 
 // SetSleepEventLatency records how long a wake took to become healthy.

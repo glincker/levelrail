@@ -130,6 +130,7 @@ func (db *DB) supersedeServingBefore(ctx context.Context, id string) error {
 // RecordRolloutFailure flips the newest succeeded attempt that deployed
 // image to failed: its container never passed readiness, so the
 // "succeeded" recorded optimistically at trigger time no longer holds.
+// An attempt already observed serving is history and is never rewritten.
 func (db *DB) RecordRolloutFailure(ctx context.Context, serviceName, image, reason string) error {
 	defer db.noteChange(ChangeDeploys)
 	reason = secretmask.Mask(reason)
@@ -139,9 +140,9 @@ func (db *DB) RecordRolloutFailure(ctx context.Context, serviceName, image, reas
 			SELECT id FROM deploy_attempts
 			WHERE service_name = ? AND image = ? AND (status = ? OR `+inspectFailedSQL+`)
 			ORDER BY started_at DESC LIMIT 1
-		)
+		) AND rollout_state NOT IN (?, ?)
 	`, DeployAttemptStatusFailed, RolloutStateFailed, reason, time.Now().UTC().Format(time.RFC3339Nano),
-		serviceName, image, DeployAttemptStatusSucceeded)
+		serviceName, image, DeployAttemptStatusSucceeded, RolloutStateServing, RolloutStateSuperseded)
 	if err != nil {
 		return fmt.Errorf("store: record rollout failure for %q: %w", serviceName, err)
 	}

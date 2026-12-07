@@ -478,7 +478,7 @@ func (s *bootState) startReconciler() {
 		}
 		return ""
 	})
-	restartBackoff := newRestartBackoff(logger)
+	restartBackoff := s.crashBackoff(logger)
 	wireRestartQuarantine(ctx, restartBackoff, db, s.alertingDB, logger)
 	s.apiRouter.SetCrashBreaker(restartBackoff)
 	agentTunnels := startAgentTunnels(s.agentServer, dataDirFromEnv(), logger, s.later)
@@ -647,6 +647,14 @@ func cloudRunBase(engineDir string) string {
 		return ""
 	}
 	return dir
+}
+
+// crashBackoff returns the one shared restart backoff, created on first use so alerting can observe it.
+func (s *bootState) crashBackoff(logger *slog.Logger) *application.RestartBackoff {
+	if s.restartBackoff == nil {
+		s.restartBackoff = newRestartBackoff(logger)
+	}
+	return s.restartBackoff
 }
 
 // liveness returns the one shared liveness tracker, created on first use so alerting can observe it.

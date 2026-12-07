@@ -91,6 +91,14 @@ func (t *RestartTracker) Observe(resourceID, containerName string, at time.Time)
 	}
 }
 
+// Forget drops containerName's first-start mark after an intentional stop (sleep
+// or suspend), so the start that brings it back is not counted as a restart.
+func (t *RestartTracker) Forget(containerName string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	delete(t.seen, containerName)
+}
+
 // CountSince returns how many restarts resourceID has had strictly
 // after since. Safe for concurrent use.
 func (t *RestartTracker) CountSince(resourceID string, since time.Time) int {

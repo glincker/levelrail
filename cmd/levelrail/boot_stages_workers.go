@@ -161,6 +161,7 @@ func (s *bootState) startAlerting() {
 	telemetryDB := s.telemetryDB
 	// WithRecorder also persists restarts as a container_restart_count sample for the metrics dashboard.
 	restartTracker := alerting.NewRestartTracker().WithRecorder(telemetryDB, logger)
+	s.crashBackoff(logger).SetIdleObserver(restartTracker.Forget)
 	go func() {
 		if err := restartTracker.Run(ctx, resilientEventSource{client, logger}, db, restartTrackerResyncInterval, logger); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("alerting restart tracker stopped", slog.String("error", err.Error()))
