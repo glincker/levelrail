@@ -732,6 +732,10 @@ type CloudflareTunnelResource struct {
 	HasToken bool   `json:"has_token"`
 	Status   string `json:"status"`
 	Message  string `json:"message,omitempty"`
+	Network  string `json:"network,omitempty"`
+	// Subnet and Commands are set only while status is "degraded".
+	Subnet   string   `json:"subnet,omitempty"`
+	Commands []string `json:"commands,omitempty"`
 }
 
 // CloudflareTunnelLogsResource is GET /api/v1/settings/cloudflare-tunnel/logs.

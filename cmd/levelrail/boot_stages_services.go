@@ -40,6 +40,7 @@ import (
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
+	"github.com/glincker/levelrail/internal/tunnelpeer"
 	"github.com/glincker/levelrail/internal/webhook"
 )
 
@@ -490,6 +491,8 @@ func (s *bootState) startReconciler() {
 		dockerAPI = gs
 		s.later(gs.Close)
 	}
+	// The ingress adds or drops its tunnel handler, so a switch must not wait for the resync.
+	tunnelpeer.SetOnToggle(func() { engine.NudgeController("ingress") })
 	sourceDeps := dynamicSourceDeps{
 		dockerAPI:                    dockerAPI,
 		spreadPlan:                   routerSpreadPlanner(s.apiRouter),

@@ -1,14 +1,42 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CommandBlock } from '@/components/ui/code-block'
+import type { CloudflareTunnelSettings } from '@/queries/cloudflareTunnel'
 
 const DASHBOARD_URL = 'https://dash.cloudflare.com/?to=/:account/tunnels'
 const INGRESS_SERVICE_URL = 'https://host.docker.internal:443'
 const DASHBOARD_SERVICE_URL = 'http://host.docker.internal:8080'
-const FIREWALL_COMMANDS = [
-  'sudo ufw allow in on docker0 to any port 443 proto tcp',
-  'sudo ufw allow in on docker0 to any port 8080 proto tcp',
-] as const
+const FIREWALL_PORTS = [443, 8080] as const
+
+function firewallCommand(network: string, port: number): string {
+  const subnet = `$(docker network inspect ${network} -f '{{(index .IPAM.Config 0).Subnet}}')`
+  return `sudo ufw allow from "${subnet}" to any port ${String(port)} proto tcp`
+}
+
+export function TunnelBlockedNotice({
+  settings,
+}: Readonly<{
+  settings: Pick<CloudflareTunnelSettings, 'network' | 'subnet' | 'commands'>
+}>) {
+  const { t } = useTranslation('cloudflareTunnel')
+  return (
+    <div
+      role="alert"
+      className="space-y-2 rounded-lg border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
+    >
+      <p className="font-medium text-foreground">{t('blocked.title')}</p>
+      <p className="break-words text-foreground">
+        {t('blocked.body', {
+          network: settings.network,
+          subnet: settings.subnet,
+        })}
+      </p>
+      {settings.commands?.map((command) => (
+        <CommandBlock key={command} code={command} wrap />
+      ))}
+    </div>
+  )
+}
 
 function Disclosure({
   title,
@@ -67,15 +95,22 @@ export function TunnelSetupSteps({
 }
 
 export function TunnelFirewallHelp({
+  network,
   defaultOpen,
-}: Readonly<{ defaultOpen: boolean }>) {
+}: Readonly<{ network?: string; defaultOpen: boolean }>) {
   const { t } = useTranslation('cloudflareTunnel')
   return (
     <Disclosure title={t('firewall.title')} defaultOpen={defaultOpen}>
       <p>{t('firewall.body')}</p>
-      {FIREWALL_COMMANDS.map((command) => (
-        <CommandBlock key={command} code={command} wrap />
-      ))}
+      {network
+        ? FIREWALL_PORTS.map((port) => (
+            <CommandBlock
+              key={port}
+              code={firewallCommand(network, port)}
+              wrap
+            />
+          ))
+        : null}
     </Disclosure>
   )
 }

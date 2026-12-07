@@ -88,8 +88,12 @@ func (c *Controller) health(ctx context.Context, state *docker.ContainerState, j
 
 	if state.Running && c.connectorReady(ctx, state.ID) {
 		rejectedTokens.Delete(state.Name)
+		note := ""
+		if hostNetworked(state) {
+			note = hostNetworkNote
+		}
 		return reconcile.Result{Conditions: []reconcile.Condition{{
-			Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionTrue, Reason: "Connected",
+			Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionTrue, Reason: "Connected", Message: note,
 		}}}
 	}
 

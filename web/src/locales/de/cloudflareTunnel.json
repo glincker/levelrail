@@ -6,7 +6,8 @@
     "connected": "Verbunden",
     "connecting": "Verbindet",
     "error": "Fehler",
-    "off": "Aus"
+    "off": "Aus",
+    "degraded": "Eingeschränkt"
   },
   "steps": {
     "title": "Einrichtung",
@@ -46,7 +47,7 @@
   },
   "firewall": {
     "title": "Verbunden, aber Besucher sehen 502?",
-    "body": "Eine Host-Firewall wie ufw kann den Zugriff der Docker-Bridge auf diesen Server blockieren; die Connector-Logs zeigen dann ein Dial-Timeout. Erlauben Sie die Ports Ihrer Routen:"
+    "body": "Eine Host-Firewall wie ufw kann verhindern, dass das Connector-Netzwerk diesen Server erreicht; die Connector-Protokolle zeigen dann eine Zeitüberschreitung beim Verbinden. Geben Sie die Ports frei, die Ihre Routen verwenden:"
   },
   "logs": {
     "show": "Connector-Logs anzeigen",
@@ -56,5 +57,9 @@
     "label": "Connector-Logs",
     "empty": "Noch keine Log-Ausgabe.",
     "unavailable": "Es läuft kein Connector, daher gibt es keine Logs."
+  },
+  "blocked": {
+    "title": "Besucher erreichen diesen Server nicht",
+    "body": "Cloudflare ist verbunden, aber eine Firewall auf diesem Host blockiert das Connector-Netzwerk {{network}} (Subnetz {{subnet}}). Führen Sie dies auf dem Server aus oder legen Sie dieselbe Regel in Ihrer Firewall an. Es wird nicht automatisch ausgeführt, und der Hinweis verschwindet bei der nächsten Prüfung."
   }
 }

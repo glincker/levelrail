@@ -6,7 +6,8 @@
     "connected": "Connecté",
     "connecting": "Connexion",
     "error": "Erreur",
-    "off": "Désactivé"
+    "off": "Désactivé",
+    "degraded": "Dégradé"
   },
   "steps": {
     "title": "Étapes de configuration",
@@ -46,7 +47,7 @@
   },
   "firewall": {
     "title": "Connecté mais les visiteurs voient une erreur 502 ?",
-    "body": "Un pare-feu hôte comme ufw peut empêcher le pont Docker d'atteindre ce serveur ; les journaux du connecteur montrent alors un délai de connexion dépassé. Autorisez les ports de vos routes :"
+    "body": "Un pare-feu de l'hôte comme ufw peut empêcher le réseau du connecteur d'atteindre ce serveur, et les journaux du connecteur affichent alors un délai de connexion dépassé. Autorisez les ports utilisés par vos routes :"
   },
   "logs": {
     "show": "Afficher les journaux du connecteur",
@@ -56,5 +57,9 @@
     "label": "Journaux du connecteur",
     "empty": "Aucune sortie pour le moment.",
     "unavailable": "Aucun connecteur ne tourne, il n'y a donc pas de journaux."
+  },
+  "blocked": {
+    "title": "Les visiteurs ne peuvent pas atteindre ce serveur",
+    "body": "Cloudflare est connecté, mais un pare-feu sur cet hôte bloque le réseau du connecteur {{network}} (sous-réseau {{subnet}}). Exécutez ceci sur le serveur ou ajoutez la même règle à votre pare-feu. Rien n'est exécuté à votre place, et cet avis disparaît à la prochaine vérification."
   }
 }

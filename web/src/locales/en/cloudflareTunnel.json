@@ -6,7 +6,8 @@
     "connected": "Connected",
     "connecting": "Connecting",
     "error": "Error",
-    "off": "Off"
+    "off": "Off",
+    "degraded": "Degraded"
   },
   "steps": {
     "title": "Setup steps",
@@ -46,7 +47,7 @@
   },
   "firewall": {
     "title": "Connected but visitors get a 502?",
-    "body": "A host firewall such as ufw can block Docker's bridge from reaching this server, and the connector logs then show a dial timeout. Allow the ports your routes use:"
+    "body": "A host firewall such as ufw can block the connector network from reaching this server, and the connector logs then show a dial timeout. Allow the ports your routes use:"
   },
   "logs": {
     "show": "Show connector logs",
@@ -56,5 +57,9 @@
     "label": "Connector logs",
     "empty": "No log output yet.",
     "unavailable": "No connector is running, so there are no logs."
+  },
+  "blocked": {
+    "title": "Visitors cannot reach this server",
+    "body": "Cloudflare is connected, but a firewall on this host blocks the connector network {{network}} (subnet {{subnet}}). Run this on the server, or add the same rule to your firewall. It is not run for you, and this notice clears at the next check."
   }
 }

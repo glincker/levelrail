@@ -60,6 +60,9 @@ func peerIsTrustedProxy(r *http.Request) bool {
 	if requestFromIngress(r) {
 		return true
 	}
+	if hop := ingressHopOf(r); hop.tunnel {
+		return hop.peerTrust
+	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		host = r.RemoteAddr

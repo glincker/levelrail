@@ -276,7 +276,8 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		}
 		controllers = append(controllers, cloudflaretunnel.New(deps.db, tunnelTokens, deps.runtime,
 			cloudflaretunnel.WithContainerPrefix(deps.networkPrefix),
-			cloudflaretunnel.WithInstanceID(deps.instanceID)))
+			cloudflaretunnel.WithInstanceID(deps.instanceID),
+			cloudflaretunnel.WithOriginPorts(tunnelOriginPorts(ingressHTTPSAddr(), httpAddr())...)))
 
 		// The registry credential is generated when an operator enables the registry, so this only resolves an existing one.
 		var registryCreds registryreconcile.CredentialResolver

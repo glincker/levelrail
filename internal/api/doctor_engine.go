@@ -122,6 +122,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("dns_domains", doctorGroupNetwork, rt.doctorCheckDomainDNS),
 		one("dashboard_https", doctorGroupNetwork, rt.doctorCheckDashboardHTTPS),
 		one("ingress_peer", doctorGroupNetwork, func(context.Context) doctorCheckResource { return rt.doctorCheckIngressPeer() }),
+		many("cloudflare_tunnel_origin", doctorGroupNetwork, rt.doctorCheckTunnelOrigin),
 		many("registry", doctorGroupNetwork, rt.doctorCheckRegistryReachability),
 		one("registry_mirror", doctorGroupNetwork, rt.doctorCheckMirrorReachability),
 		many("dockerhub", doctorGroupNetwork, rt.doctorCheckDockerHub),

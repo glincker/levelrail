@@ -6,7 +6,8 @@
     "connected": "Conectado",
     "connecting": "Conectando",
     "error": "Error",
-    "off": "Desactivado"
+    "off": "Desactivado",
+    "degraded": "Degradado"
   },
   "steps": {
     "title": "Pasos de configuración",
@@ -46,7 +47,7 @@
   },
   "firewall": {
     "title": "¿Conectado pero los visitantes ven un 502?",
-    "body": "Un cortafuegos del host como ufw puede impedir que el puente de Docker llegue a este servidor; los registros del conector muestran entonces un tiempo de espera de conexión. Permite los puertos de tus rutas:"
+    "body": "Un cortafuegos del host como ufw puede impedir que la red del conector llegue a este servidor, y los registros del conector muestran entonces un tiempo de espera agotado. Permita los puertos que usan sus rutas:"
   },
   "logs": {
     "show": "Ver registros del conector",
@@ -56,5 +57,9 @@
     "label": "Registros del conector",
     "empty": "Aún no hay registros.",
     "unavailable": "No hay ningún conector en marcha, así que no hay registros."
+  },
+  "blocked": {
+    "title": "Los visitantes no pueden llegar a este servidor",
+    "body": "Cloudflare está conectado, pero un cortafuegos en este host bloquea la red del conector {{network}} (subred {{subnet}}). Ejecute esto en el servidor o añada la misma regla a su cortafuegos. No se ejecuta por usted, y este aviso desaparece en la siguiente comprobación."
   }
 }

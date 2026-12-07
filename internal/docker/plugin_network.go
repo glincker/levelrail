@@ -19,6 +19,8 @@ type IsolatedNetworkOptions struct {
 	// Recreate replaces an existing network whose settings differ. Docker cannot
 	// change these in place, so attached containers are disconnected first.
 	Recreate bool
+	// Pooled takes the subnet from the configured network pool.
+	Pooled bool
 }
 
 func (o IsolatedNetworkOptions) matches(in dockernetwork.Inspect) bool {
@@ -47,6 +49,15 @@ func (c *Client) EnsureIsolatedNetwork(ctx context.Context, name string, opts Is
 	create := dockernetwork.CreateOptions{Driver: "bridge", Labels: c.networkLabels(name), Internal: opts.Internal}
 	if opts.DisableICC {
 		create.Options = map[string]string{iccOption: "false"}
+	}
+	if opts.Pooled && c.pool != nil {
+		id, err := c.alloc.create(ctx, c.cli, *c.pool, name, create.Labels, func(o *dockernetwork.CreateOptions) {
+			o.Options, o.Internal = create.Options, create.Internal
+		})
+		if err != nil {
+			return "", false, fmt.Errorf("docker: create network %q: %w", name, err)
+		}
+		return id, true, nil
 	}
 	resp, err := c.cli.NetworkCreate(ctx, name, create)
 	if err != nil {

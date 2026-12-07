@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"net/netip"
 	"strconv"
 	"strings"
 	"sync"
@@ -90,7 +91,8 @@ func (f *fakeRuntime) seed(image string, running bool) {
 	f.nextID++
 	const name = "acme-cloudflared"
 	f.containers[name] = &docker.ContainerState{ID: strconv.Itoa(f.nextID), Name: name, Image: image, Running: running,
-		Labels: (&Controller{tokens: &fakeTokens{}}).desiredSpec(name, "tok").Labels}
+		Networks: []docker.ContainerNetwork{{Name: NetworkName("acme")}},
+		Labels:   (&Controller{tokens: &fakeTokens{}, prefix: "acme"}).desiredSpec(name, "tok").Labels}
 }
 
 func (f *fakeRuntime) InspectByName(_ context.Context, name string) (*docker.ContainerState, error) {
@@ -114,7 +116,11 @@ func (f *fakeRuntime) Create(_ context.Context, spec docker.ContainerSpec) (stri
 	}
 	f.nextID++
 	id := strconv.Itoa(f.nextID)
-	f.containers[spec.Name] = &docker.ContainerState{ID: id, Name: spec.Name, Image: spec.Image, Labels: spec.Labels}
+	cs := &docker.ContainerState{ID: id, Name: spec.Name, Image: spec.Image, Labels: spec.Labels}
+	if spec.Network != nil {
+		cs.Networks = []docker.ContainerNetwork{{Name: spec.Network.Name, IPAddress: "10.88.0.2"}}
+	}
+	f.containers[spec.Name] = cs
 	return id, nil
 }
 
@@ -214,6 +220,10 @@ func (f *fakeRuntime) InspectExitState(context.Context, string) (*docker.ExitSta
 
 func (f *fakeRuntime) ExecWithInput(_ context.Context, _ string, _ []string, _ io.Reader) (io.ReadCloser, error) {
 	return nil, errors.New("fakeRuntime: ExecWithInput not implemented")
+}
+
+func (f *fakeRuntime) EnsureReservedNetwork(context.Context, string) (netip.Prefix, error) {
+	return netip.MustParsePrefix("10.88.0.0/24"), nil
 }
 
 func conditionOf(t *testing.T, result reconcile.Result) reconcile.Condition {

@@ -84,6 +84,7 @@ with a message when something is wrong. `cloudflare-tunnel get` returns
 | --- | --- |
 | `connected` | `cloudflared` reports at least one active connection to Cloudflare. This does not test your public hostname routes. |
 | `connecting` | The container started recently and has no connection yet. |
+| `degraded` | Connected to Cloudflare, but a firewall on this host drops traffic from the connector network, so visitors time out. The status shows the subnet and the commands to run. See [the host firewall](#host-firewall). |
 | `error` | Enabled but not working: no token, a refused token, a crash loop, no connection to Cloudflare, a name conflict, or a create or start failure. The message has the reason. |
 | `disconnected` | Disabled or never configured. |
 
@@ -91,9 +92,24 @@ Status updates on the reconcile pass, so it can lag by one interval.
 
 ## Reach your services
 
-The container runs on the default Docker bridge and has `host.docker.internal` mapped to the host gateway. Point the public hostname at the ingress through that name, for example `https://host.docker.internal:443` with the origin server name set to your domain. Use your ingress port if you changed it.
+The container runs on its own network, `Levelrail-cloudflared-edge` (`<Brand>-cloudflared-edge`, the product name with its capital letter, as network names are case sensitive), and has `host.docker.internal` mapped to the host gateway. No other container can be attached to that network through Levelrail, and traffic between containers on it is off. A tunnel created by an earlier release is recreated on it once. Point the public hostname at the ingress through that name, for example `https://host.docker.internal:443` with the origin server name set to your domain. Use your ingress port if you changed it.
 
-A service that listens on `127.0.0.1` only (the dashboard does by default when `APP_DASHBOARD_URL` is `https`) is not reachable from the bridge. Route through the ingress, or set `APP_CLOUDFLARED_NETWORK=host` on the control plane and use `http://localhost:PORT`. Host networking lets the connector reach every loopback service on the machine, and an enforcing Docker guard also needs `APP_DOCKER_GUARD_ALLOW_HOST_NETWORK=true`.
+A service that listens on `127.0.0.1` only (the dashboard does by default when `APP_DASHBOARD_URL` is `https`) is not reachable from the connector. Route through the ingress, or set `APP_CLOUDFLARED_NETWORK=host` on the control plane and use `http://localhost:PORT`. Host networking lets the connector reach every loopback service on the machine, and an enforcing Docker guard also needs `APP_DOCKER_GUARD_ALLOW_HOST_NETWORK=true`.
+
+## Upgrading from an earlier release
+
+The connector moves to its own network, `Levelrail-cloudflared-edge`, with a new subnet. Firewall rules written for `docker0` or `172.16.0.0/12` no longer match it, so on a host with `ufw` or a similar firewall the public URL can time out while the connector still reaches Cloudflare. The status then reads `degraded` on the dashboard card, in `levelrail-cli cloudflare-tunnel get`, in the API and in the doctor, with the exact commands. Run them on the host. Levelrail never changes the firewall itself, and the notice stays until the connector can reach the host.
+
+## Visitor addresses
+
+Unless the connector uses host networking, Levelrail restores the visitor's address from the `Cf-Connecting-Ip` header. Rate limits, abuse and geo rules, token network allowlists, sessions, access logs and the audit log then see each visitor, both on app routes and on the dashboard and API. There is nothing to turn on.
+
+- The header is believed only while the tunnel is enabled, and only from the current address, on its own network, of the connector container this control plane created. A new address is picked up automatically, within `APP_CLOUDFLARED_TRUST_MAX_AGE`.
+- While the tunnel is enabled, the ingress removes the header from any other source before your app sees it. Proxies you list as trusted keep theirs.
+- The other forwarding headers are unchanged. Listing the connector or its network range in `APP_INGRESS_TRUSTED_PROXIES` is not needed for client addresses.
+- With `APP_CLOUDFLARED_NETWORK=host`, visitor addresses are not restored. The connector shares the host's addresses with every local process, so the header cannot be believed, and the ingress removes it. The tunnel status message says so.
+- A setup where the connector's connections do not arrive from its container address, such as some desktop Docker runtimes, keeps the previous behavior.
+- Do not attach other containers to the connector network by hand. A neighbour on that network could impersonate the connector.
 
 ## Connector logs
 
@@ -102,15 +118,18 @@ Choose **Show connector logs** on the dashboard card, or run `levelrail-cli clou
 ## Troubleshooting
 
 <AccordionGroup>
-<Accordion title="Connected but visitors get a 502">
+<Accordion title="Degraded, or visitors get a 502 or a timeout">
 
 <span id="host-firewall" />
 
-A host firewall such as `ufw` can drop traffic from the Docker bridge to the host. The connector logs then show a dial timeout. Allow the bridge to reach the ports your routes use:
+Levelrail checks this by dialing the host from a short lived container on the connector network (`APP_CLOUDFLARED_PROBE_IMAGE`, repeated every `APP_CLOUDFLARED_PROBE_INTERVAL`, or `APP_CLOUDFLARED_PROBE_RETRY` while blocked). It checks the host ports your tunnel routes name, or the ingress and dashboard ports when none is named. Nothing is checked with host networking.
+
+A host firewall such as `ufw` can drop traffic from the connector network to the host. The connector logs then show a dial timeout. The network's subnet comes from `APP_NETWORK_POOL` (default `10.88.0.0/14`, on Podman `10.200.0.0/14`), not from Docker's `172.16.0.0/12`, so rules written for `docker0` or that range no longer cover it. Allow its subnet to reach the ports your routes use:
 
 ```bash
-sudo ufw allow in on docker0 to any port 443 proto tcp
-sudo ufw allow in on docker0 to any port 8080 proto tcp
+subnet=$(docker network inspect Levelrail-cloudflared-edge -f '{{(index .IPAM.Config 0).Subnet}}')
+sudo ufw allow from "$subnet" to any port 443 proto tcp
+sudo ufw allow from "$subnet" to any port 8080 proto tcp
 ```
 
 </Accordion>
@@ -121,7 +140,7 @@ Read the message on the card, then the connector logs. If Cloudflare refused the
 </Accordion>
 <Accordion title="The dashboard URL does not load">
 
-A dashboard that listens on `127.0.0.1` only is not reachable from the bridge. Route it through the apps URL, or see [Reach your services](#reach-your-services).
+A dashboard that listens on `127.0.0.1` only is not reachable from the connector. Route it through the apps URL, or see [Reach your services](#reach-your-services).
 
 </Accordion>
 </AccordionGroup>
@@ -130,18 +149,24 @@ A dashboard that listens on `127.0.0.1` only is not reachable from the bridge. R
 
 `GET`, `PUT` and `DELETE /api/v1/settings/cloudflare-tunnel`. `PUT` trims the token and rejects anything that is not a tunnel token. Omitting `enabled` keeps the current value.
 
-The container is named `<brand>-cloudflared` (for example `levelrail-cloudflared`) and runs `tunnel --no-autoupdate --metrics 127.0.0.1:20241 run`. The token reaches it as `TUNNEL_TOKEN`. Health comes from `cloudflared`'s own `/ready` endpoint, asked from inside the container, so no port is published. A keyed hash on a container label detects token changes; the label never holds the token.
+The container is named `<Brand>-cloudflared` (for example `Levelrail-cloudflared`) and runs `tunnel --no-autoupdate --metrics 127.0.0.1:20241 run`. The token reaches it as `TUNNEL_TOKEN`. Health comes from `cloudflared`'s own `/ready` endpoint, asked from inside the container, so no port is published. A keyed hash on a container label detects token changes; the label never holds the token.
 
 This token is separate from the DNS-01 token in `domains cloudflare-dns`. For the orange cloud proxy, see [Run behind Cloudflare](/behind-cloudflare).
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `APP_CLOUDFLARED_IMAGE` | pinned tag | Image override or mirror |
+| `APP_CLOUDFLARED_PROBE_IMAGE` | `alpine:3.20` | image for the origin check |
+| `APP_CLOUDFLARED_PROBE_INTERVAL` | `5m` | time between origin checks |
+| `APP_CLOUDFLARED_PROBE_RETRY` | `1m` | time between checks while blocked |
+| `APP_CLOUDFLARED_PROBE_TIMEOUT` | `1m` | limit for one check, image pull included |
+| `APP_CLOUDFLARED_PROBE_DIAL_SECONDS` | `3` | dial timeout per port |
 | `APP_CLOUDFLARED_NETWORK` | bridge | `host` for loopback-only services |
 | `APP_CLOUDFLARED_METRICS_ADDR` | `127.0.0.1:20241` | Metrics address used for the health check |
 | `APP_CLOUDFLARED_CONNECT_GRACE` | `1m` | How long a new container reports `connecting` |
 | `APP_CLOUDFLARED_RECHECK` | `5s` | Recheck delay while connecting |
-| `APP_CLOUDFLARED_CHECK_TIMEOUT` | `5s` | Timeout of one health check |
+| `APP_CLOUDFLARED_CHECK_TIMEOUT` | `5s` | Timeout of one health check or connector address lookup |
+| `APP_CLOUDFLARED_TRUST_MAX_AGE` | `2s` | How long a looked up connector address is reused, at most `5s` |
 | `APP_CLOUDFLARED_CRASH_RESTARTS` | `3` | Restarts that count as a crash loop |
 | `APP_CLOUDFLARED_LOG_LINES` | `40` | Log lines scanned for a refused token |
 | `APP_CLOUDFLARED_LOGS_LINES` | `200` | Default lines returned by the logs view |
@@ -153,7 +178,7 @@ This token is separate from the DNS-01 token in `domains cloudflare-dns`. For th
 - The token is visible in the container's environment to anything with access to the Docker socket on the host, like other credentials the platform injects into containers.
 - Changing settings needs the root ability. Reading status needs read access.
 - The tunnel exposes only the hostnames you route in Cloudflare. Levelrail does not add any. Add Cloudflare Access policies for anything that should not be public, and keep your own login in front of the dashboard.
-- Traffic reaches the server from the `cloudflared` container, so client addresses are not the visitor's. See [Run behind Cloudflare](/behind-cloudflare) for real client IP handling.
+- Traffic reaches the server from the `cloudflared` container. See [Visitor addresses](#visitor-addresses) for how the real client address is restored.
 
 ## Remove it
 

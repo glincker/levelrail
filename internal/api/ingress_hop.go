@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/ingresstrust"
+	"github.com/glincker/levelrail/internal/tunnelpeer"
 )
 
 const envInsecureLoginLogInterval = "APP_INSECURE_LOGIN_LOG_INTERVAL" //nolint:gosec // env var name
@@ -23,6 +24,10 @@ type ingressHop struct {
 	verified   bool   // carried this process's ingress marker
 	markerSeen bool   // carried a marker header, valid or not
 	proto      string // X-Forwarded-Proto as received, for refusal logs
+	// tunnel means RemoteAddr now holds the visitor; peerTrust keeps the
+	// connector's own standing for the other forwarding headers.
+	tunnel    bool
+	peerTrust bool
 }
 
 func ingressHopOf(r *http.Request) ingressHop {
@@ -44,6 +49,9 @@ func IngressHopMiddleware(next http.Handler) http.Handler {
 			hop.verified = len(vals) == 1 && ingresstrust.Valid(vals[0])
 			r.Header.Del(ingresstrust.HeaderName)
 		}
+		if !hop.verified {
+			restoreTunnelVisitor(r, &hop)
+		}
 		ctx := context.WithValue(r.Context(), ingressHopKey{}, hop)
 		if hop.verified {
 			observeIngressPeer(r.RemoteAddr)
@@ -55,6 +63,24 @@ func IngressHopMiddleware(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// restoreTunnelVisitor replaces the connector's address with the visitor's, so
+// limits, allowlists, sessions and audit all read it from RemoteAddr.
+func restoreTunnelVisitor(r *http.Request, hop *ingressHop) {
+	visitor, ok := tunnelpeer.Visitor(r.Context(), r.RemoteAddr, r.Header.Values(tunnelpeer.Header))
+	if !ok {
+		return
+	}
+	_, port, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		port = "0"
+	}
+	hop.tunnel, hop.peerTrust = true, peerIsTrustedProxy(r)
+	r.RemoteAddr = net.JoinHostPort(visitor.String(), port)
+	for _, h := range []string{tunnelpeer.Header, "X-Forwarded-For", "X-Real-Ip"} {
+		r.Header.Del(h)
+	}
 }
 
 // ingressPeerObservation is the last TCP peer that delivered a verified

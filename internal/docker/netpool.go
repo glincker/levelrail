@@ -205,7 +205,7 @@ type poolAllocator struct {
 }
 
 // create makes name as a bridge network on an explicit free subnet.
-func (a *poolAllocator) create(ctx context.Context, api networkAPI, pool NetworkPool, name string, labels map[string]string) (string, error) {
+func (a *poolAllocator) create(ctx context.Context, api networkAPI, pool NetworkPool, name string, labels map[string]string, mutate ...func(*dockernetwork.CreateOptions)) (string, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 
@@ -224,11 +224,15 @@ func (a *poolAllocator) create(ctx context.Context, api networkAPI, pool Network
 		if !ok {
 			return "", &PoolExhaustedError{Pool: pool.Base.String(), InUse: poolUsage(pool, nets), Capacity: pool.Capacity()}
 		}
-		resp, err := api.NetworkCreate(ctx, name, dockernetwork.CreateOptions{
+		options := dockernetwork.CreateOptions{
 			Driver: "bridge",
 			Labels: labels,
 			IPAM:   &dockernetwork.IPAM{Config: []dockernetwork.IPAMConfig{{Subnet: subnet.String()}}},
-		})
+		}
+		for _, m := range mutate {
+			m(&options)
+		}
+		resp, err := api.NetworkCreate(ctx, name, options)
 		if err == nil {
 			return resp.ID, nil
 		}

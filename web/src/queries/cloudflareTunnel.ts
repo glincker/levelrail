@@ -29,11 +29,16 @@ const STEADY_POLL_MS =
 export interface CloudflareTunnelSettings {
   enabled: boolean
   has_token: boolean
-  status: 'connected' | 'connecting' | 'disconnected' | 'error'
+  status: 'connected' | 'connecting' | 'degraded' | 'disconnected' | 'error'
   message?: string
+  network?: string
+  // Set only while degraded.
+  subnet?: string
+  commands?: string[]
 }
 
-export type TunnelState = 'connected' | 'connecting' | 'error' | 'off'
+export type TunnelState =
+  'connected' | 'connecting' | 'degraded' | 'error' | 'off'
 
 // The status comes from reconcile conditions, which lag a save by one pass.
 export function tunnelState(

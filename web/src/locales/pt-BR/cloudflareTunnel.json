@@ -6,7 +6,8 @@
     "connected": "Conectado",
     "connecting": "Conectando",
     "error": "Erro",
-    "off": "Desligado"
+    "off": "Desligado",
+    "degraded": "Degradado"
   },
   "steps": {
     "title": "Passos de configuração",
@@ -46,7 +47,7 @@
   },
   "firewall": {
     "title": "Conectado, mas os visitantes veem 502?",
-    "body": "Um firewall do host como o ufw pode impedir que a bridge do Docker alcance este servidor; os logs do conector mostram então um tempo esgotado de conexão. Libere as portas usadas pelas rotas:"
+    "body": "Um firewall do host, como o ufw, pode impedir que a rede do conector alcance este servidor, e os logs do conector então mostram tempo limite de conexão. Libere as portas que suas rotas usam:"
   },
   "logs": {
     "show": "Ver logs do conector",
@@ -56,5 +57,9 @@
     "label": "Logs do conector",
     "empty": "Ainda não há saída de log.",
     "unavailable": "Nenhum conector está em execução, então não há logs."
+  },
+  "blocked": {
+    "title": "Os visitantes não conseguem acessar este servidor",
+    "body": "A Cloudflare está conectada, mas um firewall neste host bloqueia a rede do conector {{network}} (sub-rede {{subnet}}). Execute isto no servidor ou adicione a mesma regra ao seu firewall. Nada é executado por você, e este aviso some na próxima verificação."
   }
 }

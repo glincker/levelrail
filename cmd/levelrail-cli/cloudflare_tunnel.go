@@ -215,4 +215,10 @@ func printCloudflareTunnelSettings(out io.Writer, s cloudflareTunnelResource) {
 	if s.Message != "" {
 		_, _ = fmt.Fprintf(out, "message:   %s\n", s.Message)
 	}
+	if len(s.Commands) > 0 {
+		_, _ = fmt.Fprintf(out, "network:   %s\nsubnet:    %s\nrun on this host (not run for you):\n", s.Network, s.Subnet)
+		for _, c := range s.Commands {
+			_, _ = fmt.Fprintf(out, "  %s\n", c)
+		}
+	}
 }

@@ -29,6 +29,7 @@ import (
 	"github.com/glincker/levelrail/internal/staticroutes"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
+	"github.com/glincker/levelrail/internal/tunnelpeer"
 )
 
 // ServiceStore is the narrow surface this controller needs from
@@ -1316,6 +1317,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		TLSCertificates:      tlsCertOverrides,
 		RequestStats:         c.requestStats,
 		Firewall:             c.firewall,
+		TunnelClient:         tunnelpeer.Enabled(),
 		Streams:              streamRoutes,
 	}
 	cfg, err := ingress.BuildRoutesConfig(routesOpts)

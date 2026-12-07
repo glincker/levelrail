@@ -21,6 +21,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"net/netip"
 	"os"
 	"strings"
 	"time"
@@ -29,6 +30,7 @@ import (
 	"github.com/glincker/levelrail/internal/reconcile"
 	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/tunnelpeer"
 )
 
 // image is the official Cloudflare Tunnel daemon image, run as a
@@ -115,7 +117,9 @@ type Controller struct {
 	runtime    docker.Runtime
 	prefix     string
 	instanceID string
-	now        func() time.Time
+	// originPorts are the host ports probed when no route names one.
+	originPorts []int
+	now         func() time.Time
 }
 
 // Option configures optional Controller behavior.
@@ -186,6 +190,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	owned := state != nil && c.owns(state)
 
 	if !settings.Enabled || !hasToken {
+		tunnelpeer.Disable()
 		// A container that only shares the name is not ours to remove.
 		if owned {
 			if err := c.remove(ctx, state); err != nil {
@@ -194,9 +199,18 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 		return absentResult(settings, hasToken), nil
 	}
+	// Deferred so trust always reflects what this pass left running.
+	var subnet netip.Prefix
+	defer func() { c.publishPeer(ctx, subnet) }()
 
 	if state != nil && !owned {
 		return nameConflict(target), nil
+	}
+
+	if !hostNetworkOptIn() {
+		if subnet, err = c.ensureNetwork(ctx); err != nil {
+			return notReady("NetworkFailed", err), fmt.Errorf("cloudflare-tunnel: %w", err)
+		}
 	}
 
 	token, err := c.tokens.Resolve(ctx, store.CloudflareTunnelSecretsKey(), store.CloudflareTunnelTokenEnvKey)
@@ -221,13 +235,15 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 		justDeployed = true
 
-	case !docker.SameImageRef(state.Image, spec.Image) || state.Labels[configLabelKey] != spec.Labels[configLabelKey]:
+	case !docker.SameImageRef(state.Image, spec.Image) || state.Labels[configLabelKey] != spec.Labels[configLabelKey] ||
+		(spec.Network != nil && !onlyOn(state, spec.Network.Name)):
 		if err := c.replace(ctx, state, spec); err != nil {
 			return notReady("ReplaceFailed", err), fmt.Errorf("cloudflare-tunnel: %w", err)
 		}
 		justDeployed = true
 
 	case !state.Running:
+		tunnelpeer.Invalidate()
 		if err := c.runtime.Start(ctx, state.ID); err != nil {
 			return notReady("StartFailed", err), fmt.Errorf("cloudflare-tunnel: restart %q: %w", target, err)
 		}
@@ -244,7 +260,15 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 	}
 
-	return c.health(ctx, state, justDeployed), nil
+	res := c.health(ctx, state, justDeployed)
+	if subnet.IsValid() && !hostNetworked(state) && connected(res) {
+		res = c.checkOrigin(ctx, state, subnet, res)
+	}
+	return res, nil
+}
+
+func connected(r reconcile.Result) bool {
+	return len(r.Conditions) == 1 && r.Conditions[0].Status == reconcile.ConditionTrue
 }
 
 func (c *Controller) desiredSpec(name, token string) docker.ContainerSpec {
@@ -256,9 +280,13 @@ func (c *Controller) desiredSpec(name, token string) docker.ContainerSpec {
 		// Platform container: it must come back after a daemon or host restart.
 		RestartPolicy: "unless-stopped",
 	}
-	if strings.EqualFold(strings.TrimSpace(os.Getenv(networkEnv)), "host") {
+	if hostNetworkOptIn() {
 		spec.NetworkMode = "host"
 	} else {
+		network := NetworkName(c.prefix)
+		// Both are set so the container joins this network only, never the default bridge too.
+		spec.NetworkMode, spec.Network = network, &docker.NetworkAttachment{Name: network}
+		spec.ReservedNetwork = true
 		spec.ExtraHosts = []string{hostGatewayEntry}
 	}
 	spec.Labels = map[string]string{
@@ -369,6 +397,7 @@ func (c *Controller) replace(ctx context.Context, old *docker.ContainerState, sp
 }
 
 func (c *Controller) remove(ctx context.Context, old *docker.ContainerState) error {
+	tunnelpeer.Invalidate()
 	if old.Running {
 		if err := c.runtime.Stop(ctx, old.ID, defaultStopTimeout); err != nil {
 			return fmt.Errorf("stop %q: %w", old.Name, err)

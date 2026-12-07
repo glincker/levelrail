@@ -501,6 +501,8 @@ type RoutesOptions struct {
 	RequestStats bool
 	// Firewall puts the instance firewall handler in front of every host route.
 	Firewall bool
+	// TunnelClient restores visitor addresses from the tunnel connector.
+	TunnelClient bool
 	// Hardening, if non-nil, applies server limits, failover defaults and the
 	// friendly 503 page. Nil keeps the legacy bare config.
 	Hardening *Hardening
@@ -778,6 +780,10 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 	routes = exactHostsFirst(routes)
 	if opts.Firewall {
 		routes = append([]Route{{Handle: []any{NewFirewallHandler()}}}, routes...)
+	}
+	// First, so every later handler sees the visitor's address.
+	if opts.TunnelClient {
+		routes = append([]Route{{Handle: []any{TunnelClientHandler{Handler: "levelrail_tunnel_client"}}}}, routes...)
 	}
 	if opts.Hardening != nil {
 		routes = append(routes, diagnosticCatchAll(opts.Hardening))

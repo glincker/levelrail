@@ -40,13 +40,19 @@ type cloudflareTunnelResource struct {
 	// the same "status lives in reconcile conditions, not a settings
 	// column" convention handleDatabaseStatus already follows: "connected"
 	// (cloudflared holds a connection to Cloudflare), "connecting" (inside the
-	// start grace), "error" (enabled but not converging) or "disconnected".
+	// start grace), "degraded" (connected, but a host firewall blocks the
+	// connector), "error" (enabled but not converging) or "disconnected".
 	Status  string `json:"status"`
 	Message string `json:"message,omitempty"`
+	// Network is the connector's own network.
+	Network string `json:"network,omitempty"`
+	// Subnet and Commands are set only while degraded; the commands are never run here.
+	Subnet   string   `json:"subnet,omitempty"`
+	Commands []string `json:"commands,omitempty"`
 }
 
 func (rt *Router) toCloudflareTunnelResource(ctx context.Context, s store.CloudflareTunnelSettings) cloudflareTunnelResource {
-	res := cloudflareTunnelResource{Enabled: s.Enabled}
+	res := cloudflareTunnelResource{Enabled: s.Enabled, Network: cloudflaretunnel.NetworkName(rt.brand.ShortName)}
 
 	if rt.cloudflareTunnelSecrets != nil {
 		exists, err := rt.cloudflareTunnelSecrets.Exists(ctx, store.CloudflareTunnelSecretsKey(), store.CloudflareTunnelTokenEnvKey)
@@ -69,11 +75,30 @@ func (rt *Router) toCloudflareTunnelResource(ctx context.Context, s store.Cloudf
 		return res
 	}
 	res.Status, res.Message = cloudflareTunnelStatus(conditions)
+	if res.Status == tunnelStatusDegraded {
+		res.Message, res.Subnet, res.Commands = splitFirewallNotice(res.Message)
+	}
 	return res
 }
 
+const tunnelStatusDegraded = "degraded"
+
+// splitFirewallNotice separates the blocked origin message into text, subnet and commands.
+func splitFirewallNotice(notice string) (message, subnet string, commands []string) {
+	lines := strings.Split(notice, "\n")
+	for _, line := range lines[1:] {
+		rest, ok := strings.CutPrefix(line, cloudflaretunnel.FirewallCommandPrefix)
+		if !ok {
+			continue
+		}
+		subnet, _, _ = strings.Cut(rest, " ")
+		commands = append(commands, line)
+	}
+	return lines[0], subnet, commands
+}
+
 // cloudflareTunnelStatus reduces the controller's own Ready condition to
-// the states an operator cares about: "connected" (True), "error" (False),
+// the states an operator cares about: "connected" (True), "degraded" or "error" (False),
 // "connecting" or "disconnected" (no conditions yet, or disabled).
 func cloudflareTunnelStatus(conditions []reconcile.Condition) (status, message string) {
 	for _, c := range conditions {
@@ -82,8 +107,11 @@ func cloudflareTunnelStatus(conditions []reconcile.Condition) (status, message s
 		}
 		switch c.Status {
 		case reconcile.ConditionTrue:
-			return "connected", ""
+			return "connected", c.Message
 		case reconcile.ConditionFalse:
+			if c.Reason == cloudflaretunnel.ReasonOriginBlocked {
+				return tunnelStatusDegraded, c.Message
+			}
 			return "error", c.Message
 		default:
 			if c.Reason == cloudflaretunnel.ReasonConnecting {

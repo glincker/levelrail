@@ -281,6 +281,9 @@ type ContainerSpec struct {
 	// non-default NetworkMode with an EndpointsConfig attachment; callers
 	// that set NetworkMode leave Network nil.
 	NetworkMode string
+	// ReservedNetwork lets the tunnel connector, and nothing else, join its own
+	// network. Not carried over the agent transport, so remote nodes refuse it.
+	ReservedNetwork bool
 	// CPUShares is the relative CPU weight under contention (Docker's
 	// default is 1024). 0 keeps the default. Local nodes only; not carried
 	// over the agent transport.

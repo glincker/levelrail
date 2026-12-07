@@ -121,6 +121,9 @@ func policyClientAddr(r *http.Request) netip.Addr {
 	if err != nil {
 		return netip.Addr{}
 	}
+	if ingressHopOf(r).tunnel {
+		return peer.Unmap()
+	}
 	trusted := peerTrusted
 	if requestFromIngress(r) {
 		// Only the marked hop itself is trusted; earlier hops still need peerTrusted.

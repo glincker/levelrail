@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/input'
 import { BrandIcon } from './BrandIcon'
 import { TunnelLogs } from './cloudflareTunnel/TunnelLogs'
 import {
+  TunnelBlockedNotice,
   TunnelFirewallHelp,
   TunnelSetupSteps,
 } from './cloudflareTunnel/TunnelHelp'
@@ -44,6 +45,7 @@ const STATE_VARIANT: Record<
 > = {
   connected: 'success',
   connecting: 'muted',
+  degraded: 'warning',
   error: 'destructive',
   off: 'muted',
 }
@@ -51,6 +53,7 @@ const STATE_VARIANT: Record<
 const STATE_ICON: Record<TunnelState, UiIcon> = {
   connected: CircleCheckGlassIcon,
   connecting: CircleMinusGlassIcon,
+  degraded: CircleAlertGlassIcon,
   error: CircleAlertGlassIcon,
   off: CircleMinusGlassIcon,
 }
@@ -105,6 +108,10 @@ export function CloudflareTunnelCard({
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
+        {state === 'degraded' ? (
+          <TunnelBlockedNotice settings={settings} />
+        ) : null}
+
         <TunnelSetupSteps defaultOpen={!settings.has_token} />
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -184,7 +191,10 @@ export function CloudflareTunnelCard({
           />
         </form>
 
-        <TunnelFirewallHelp defaultOpen={state === 'error'} />
+        <TunnelFirewallHelp
+          network={settings.network}
+          defaultOpen={state === 'error'}
+        />
         {settings.has_token ? <TunnelLogs /> : null}
       </CardContent>
     </Card>
