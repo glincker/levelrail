@@ -30,6 +30,7 @@ import { SecretInput } from '@/components/ui/secret-input'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
+import { formatDateTime } from '@/lib/formatDate'
 
 interface FormValues {
   enabled: boolean
@@ -83,7 +84,7 @@ const CHIP_VARIANT = {
 
 function when(iso: string | undefined): string | null {
   if (!iso || iso.startsWith('0001-')) return null
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 function LastCheckLine({ status }: { status: DdnsStatus | undefined }) {

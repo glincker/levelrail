@@ -43,7 +43,29 @@ func (db *DB) RecordNotificationDelivery(ctx context.Context, d NotificationDeli
 	if err != nil {
 		return fmt.Errorf("alerting: record notification delivery %q: %w", d.ID, err)
 	}
+	if p := db.onDelivery.Load(); p != nil {
+		(*p)(ctx, d.ChannelID)
+	}
 	return nil
+}
+
+// ChannelFailStreak counts the newest deliveries that failed in a row, looking at most limit records back, and returns the latest error.
+func (db *DB) ChannelFailStreak(ctx context.Context, channelID string, limit int) (int, string, error) {
+	rows, err := db.ListNotificationDeliveries(ctx, channelID, limit, nil)
+	if err != nil {
+		return 0, "", err
+	}
+	streak, lastErr := 0, ""
+	for _, d := range rows {
+		if d.Success {
+			break
+		}
+		if streak == 0 {
+			lastErr = d.Error
+		}
+		streak++
+	}
+	return streak, lastErr, nil
 }
 
 // ListNotificationDeliveries returns up to limit records for channelID, newest first, paginated by an optional before cutoff.

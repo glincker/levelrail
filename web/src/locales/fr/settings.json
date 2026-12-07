@@ -334,6 +334,18 @@
     "description": "Configuration du compte, de l'équipe et de la plateforme.",
     "jumpTo": "Aller à un domaine"
   },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
+  },
   "securityPage": {
     "session": {
       "title": "Session actuelle",
@@ -614,7 +626,13 @@
       "emptyBody": "Les sessions apparaissent ici après une connexion depuis un navigateur.",
       "deviceRemoving": "Retrait...",
       "deviceRemoveLabel": "Retirer l'appareil de confiance {{device}}",
-      "deviceConfirmTitle": "Retirer l'appareil de confiance {{device}} ?"
+      "deviceConfirmTitle": "Retirer l'appareil de confiance {{device}} ?",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      }
     },
     "providers": {
       "title": "Fournisseurs de connexion liés",
@@ -1270,5 +1288,10 @@
   },
   "alertHistoryLabel": "Alert history",
   "alertHistoryFilterOutcome": "Filter by outcome",
-  "alertHistoryFilterEvent": "Filter by event"
+  "alertHistoryFilterEvent": "Filter by event",
+  "channelsPage": {
+    "table": {
+      "failing": "En échec ({{streak}})"
+    }
+  }
 }

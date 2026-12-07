@@ -16,6 +16,7 @@ import {
   useVerifyProxyDomain,
   type ProxyDomain,
 } from '../../queries/proxyIntegration'
+import { formatTime } from '@/lib/formatDate'
 
 type BadgeVariant = VariantProps<typeof badgeVariants>['variant']
 
@@ -187,7 +188,7 @@ export function ProxyDomainRow({ row }: { row: ProxyDomain }) {
   const { t } = useTranslation('domains')
   const checked = row.checked_at
     ? t('proxySetup.domains.checked', {
-        time: new Date(row.checked_at).toLocaleTimeString(),
+        time: formatTime(new Date(row.checked_at)),
       })
     : t('proxySetup.domains.neverChecked')
   return (

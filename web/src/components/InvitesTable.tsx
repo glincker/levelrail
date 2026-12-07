@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { RevokeInviteDialog } from './RevokeInviteDialog'
 import type { InviteResource } from '../queries/invites'
+import { formatDate } from '@/lib/formatDate'
 
 function CopyLinkButton({ link }: { link: string }) {
   const [copied, setCopied] = useState(false)
@@ -122,7 +123,7 @@ function InviteRow({
         className={invite.expired ? 'opacity-60' : undefined}
         leading={<MailGlassIcon className="size-5" />}
         title={invite.email}
-        subtitle={`${invite.role ?? 'custom'} · Sent ${new Date(invite.created_at).toLocaleDateString()} · Expires ${new Date(invite.expires_at).toLocaleDateString()}`}
+        subtitle={`${invite.role ?? 'custom'} · Sent ${formatDate(new Date(invite.created_at))} · Expires ${formatDate(new Date(invite.expires_at))}`}
         status={
           invite.expired ? (
             <Badge variant="destructive">Expired</Badge>

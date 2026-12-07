@@ -28,16 +28,22 @@ type TeamInvite struct {
 	AcceptedAt *time.Time
 	AcceptedBy string
 	RevokedAt  *time.Time
+	// ProjectIDs are the projects the invite lands the member on, first one first.
+	ProjectIDs []string
 }
 
-const teamInviteColumns = `id, team_id, email, role, token_hash, created_by, created_at, expires_at, accepted_at, COALESCE(accepted_by, ''), revoked_at`
+const teamInviteColumns = `id, team_id, email, role, token_hash, created_by, created_at, expires_at, accepted_at, COALESCE(accepted_by, ''), revoked_at, project_ids`
 
 func scanTeamInvite(scan func(dest ...any) error) (TeamInvite, error) {
 	var inv TeamInvite
 	var created, expires string
 	var accepted, revoked sql.NullString
-	if err := scan(&inv.ID, &inv.TeamID, &inv.Email, &inv.Role, &inv.TokenHash, &inv.CreatedBy, &created, &expires, &accepted, &inv.AcceptedBy, &revoked); err != nil {
+	var projects string
+	if err := scan(&inv.ID, &inv.TeamID, &inv.Email, &inv.Role, &inv.TokenHash, &inv.CreatedBy, &created, &expires, &accepted, &inv.AcceptedBy, &revoked, &projects); err != nil {
 		return TeamInvite{}, err
+	}
+	if projects != "" {
+		inv.ProjectIDs = strings.Split(projects, ",")
 	}
 	var err error
 	if inv.CreatedAt, err = time.Parse(time.RFC3339Nano, created); err != nil {
@@ -61,9 +67,9 @@ func (db *DB) CreateTeamInvite(ctx context.Context, inv TeamInvite) error {
 		return ErrInvalidTeamRole
 	}
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO team_invites (id, team_id, email, role, token_hash, created_by, created_at, expires_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		inv.ID, inv.TeamID, inv.Email, inv.Role, inv.TokenHash, inv.CreatedBy, formatTime(inv.CreatedAt), formatTime(inv.ExpiresAt))
+		INSERT INTO team_invites (id, team_id, email, role, token_hash, created_by, created_at, expires_at, project_ids)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		inv.ID, inv.TeamID, inv.Email, inv.Role, inv.TokenHash, inv.CreatedBy, formatTime(inv.CreatedAt), formatTime(inv.ExpiresAt), strings.Join(inv.ProjectIDs, ","))
 	if err != nil {
 		return fmt.Errorf("store: create team invite: %w", err)
 	}

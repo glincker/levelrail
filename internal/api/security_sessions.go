@@ -26,6 +26,8 @@ type sessionResource struct {
 	// CanApprove is whether this session was used recently enough to count as
 	// someone who can approve a new browser (APP_AUTH_APPROVER_SESSION_FRESH_FOR).
 	CanApprove bool `json:"can_approve"`
+	// Binding is the coarse sign-in fingerprint and the last change seen (sessions.binding).
+	Binding *sessionBinding `json:"binding,omitempty"`
 }
 
 type securitySessionsResponse struct {
@@ -97,7 +99,8 @@ func (rt *Router) handleListSecuritySessions(w http.ResponseWriter, r *http.Requ
 	for _, v := range views {
 		out.Sessions = append(out.Sessions, sessionResource{ID: v.ID, Browser: browserLabel(v.UserAgent), IP: safeSignInIP(v.IP), Network: ipNetworkPrefix(v.IP),
 			CreatedAt: v.CreatedAt, LastSeenAt: v.LastSeenAt, ExpiresAt: v.ExpiresAt, Current: v.Current,
-			CanApprove: rt.codeLogin.approverFreshness <= 0 || now.Sub(v.LastSeenAt) <= rt.codeLogin.approverFreshness})
+			CanApprove: rt.codeLogin.approverFreshness <= 0 || now.Sub(v.LastSeenAt) <= rt.codeLogin.approverFreshness,
+			Binding:    sessionBindingView(v.ID, v.UserAgent, v.IP)})
 	}
 	devices, err := rt.loginCodes.ListTrustedDevices(ctx, target, now)
 	if err != nil {

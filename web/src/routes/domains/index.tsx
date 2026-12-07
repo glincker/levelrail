@@ -17,6 +17,7 @@ import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { DomainsTable } from '../../components/DomainsTable'
 import { ParkedDomainsGroup } from '../../components/domains/ParkedDomainsGroup'
 import { DomainsFirstRun } from '../../components/domains/DomainsFirstRun'
+import { DomainsEmptyState } from '../../components/empty/DomainsEmptyState'
 import { usePlatformStatus } from '../../components/platform/usePlatformStatus'
 import { DomainsStatusBar } from '../../components/domains/DomainsStatusBar'
 import { serverAddressQueryOptions } from '../../queries/serverAddress'
@@ -147,7 +148,16 @@ function DomainsPage() {
         }}
       />
 
-      {noDomains ? (
+      {noDomains && apps.length > 0 ? (
+        <DomainsEmptyState
+          total={domains.length}
+          onAdd={() => {
+            setAddOpen(true)
+          }}
+        />
+      ) : null}
+
+      {noDomains && apps.length === 0 ? (
         <DomainsFirstRun
           appCount={apps.length}
           domainCount={domains.length}

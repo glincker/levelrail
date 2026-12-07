@@ -25,6 +25,9 @@ const (
 	ModeOff     Mode = "off"
 	ModeWarn    Mode = "warn"
 	ModeEnforce Mode = "enforce"
+	// ModeRequire is enforce plus a refusal when no attestation is found. Only
+	// the provenance rule accepts it.
+	ModeRequire Mode = "require"
 )
 
 // Rule ids, the keys of a Set.
@@ -41,6 +44,7 @@ const (
 	RuleRequireDigest     = "require_image_digest"
 	RuleRequireLimits     = "require_resource_limits"
 	RuleRequireSignature  = "require_image_signature"
+	RuleProvenanceCommit  = "require_provenance_commit_match"
 )
 
 // Stable machine readable violation codes.
@@ -58,6 +62,11 @@ const (
 	CodeLimitsRequired      = "policy_resource_limits_required"
 	CodeSignatureRequired   = "policy_image_signature_required"
 	CodeSignatureUnverified = "policy_image_signature_unverifiable"
+	CodeProvenanceMismatch  = "policy_provenance_commit_mismatch"
+	// CodeProvenanceLookupFailed is the fail-closed code for a registry error.
+	CodeProvenanceLookupFailed = "policy_provenance_lookup_failed"
+	// CodeProvenanceMissing is the require-mode refusal for an image with no attestation.
+	CodeProvenanceMissing = "policy_provenance_missing"
 	// CodeViolation is the response code of a blocked deploy.
 	CodeViolation = "policy_violation"
 )
@@ -95,6 +104,9 @@ type Subject struct {
 	// Signature is the image signature verdict. Nil means no check ran, which
 	// the signature rule treats as unverifiable rather than as a pass.
 	Signature *SignatureVerdict
+	// Provenance compares the attested build commit with the deployed one;
+	// nil means no check ran, which passes.
+	Provenance *ProvenanceVerdict
 }
 
 // Violation is one rule a subject breaks, with a stable code and the next
@@ -115,7 +127,7 @@ func RuleIDs() []string {
 	return []string{
 		RuleAllowedRegistries, RuleRequireReadiness, RuleMaxMemoryMB, RuleMaxCPU,
 		RuleForbidPrivileged, RuleForbidHostMounts, RuleRequiredLabels, RuleMaxReplicas,
-		RuleForbidLatestTag, RuleRequireDigest, RuleRequireLimits, RuleRequireSignature,
+		RuleForbidLatestTag, RuleRequireDigest, RuleRequireLimits, RuleRequireSignature, RuleProvenanceCommit,
 	}
 }
 
@@ -135,6 +147,10 @@ func Validate(s Set) error {
 		}
 		switch r.Mode {
 		case ModeOff, ModeWarn, ModeEnforce:
+		case ModeRequire:
+			if id != RuleProvenanceCommit {
+				return fmt.Errorf("rule %s: mode require is only valid for %s", id, RuleProvenanceCommit)
+			}
 		default:
 			return fmt.Errorf("rule %s: mode must be off, warn or enforce", id)
 		}
@@ -201,6 +217,9 @@ func Evaluate(s Set, subj Subject) []Violation {
 		}
 		for _, v := range evalRule(id, r, subj) {
 			v.Rule, v.Mode = id, r.Mode
+			if v.Mode == ModeRequire {
+				v.Mode = ModeEnforce
+			}
 			out = append(out, v)
 		}
 	}
@@ -265,6 +284,8 @@ func evalRule(id string, r Rule, s Subject) []Violation {
 		return evalLimits(s)
 	case RuleRequireSignature:
 		return evalSignature(s)
+	case RuleProvenanceCommit:
+		return evalProvenance(s, r.Mode == ModeRequire)
 	}
 	return nil
 }

@@ -72,6 +72,10 @@
     "require_image_signature": {
       "title": "要求已签名镜像",
       "hint": "只有按摘要固定且由受信任签名者签名的镜像才会部署。"
+    },
+    "require_provenance_commit_match": {
+      "title": "Require provenance to match the commit",
+      "hint": "Git built images whose attestation names another commit are blocked. Images without provenance pass."
     }
   },
   "save": "保存策略",

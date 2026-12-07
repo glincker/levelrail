@@ -21,6 +21,10 @@ func applyLiveSettings(ctx context.Context, rs *runtimesettings.Service) {
 		return
 	}
 	docker.SetPullConcurrency(rs.Int(ctx, runtimesettings.KeyImagesPullConcurrency))
+	docker.SetLogRotationSource(func() docker.LogRotation {
+		size, files := rs.ContainerLogRotation(context.Background())
+		return docker.LogRotation{MaxSizeMB: size, MaxFiles: files}
+	})
 	spool.SetMaxAge(int64(rs.Int(ctx, runtimesettings.KeySpoolMaxAgeSeconds)))
 	spool.SetQuota(int64(rs.Int(ctx, runtimesettings.KeySpoolQuotaBytes)))
 	api.SetExpensiveReadTTL(int64(rs.Int(ctx, runtimesettings.KeyAPIExpensiveReadTTL)))

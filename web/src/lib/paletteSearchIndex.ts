@@ -12,6 +12,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-backup-targets': 'backup s3 bucket storage restore destination',
   'settings-storage': 's3 bucket object storage volume disk',
   'nav-domains': 'domain dns ssl tls cert certificate https hostname url',
+  'settings-certificates': 'certificate cert tls ssl expiry renew issue domain',
   'nav-dns': 'dns domain nameserver record zone cname',
   'nav-firewall': 'firewall ports security network ingress rules',
   'nav-private-networks': 'network vpc subnet wireguard mesh private',
@@ -148,7 +149,11 @@ export const SYNONYM_GROUPS: readonly SynonymGroup[] = [
   },
   {
     terms: ['domain', 'dns', 'ssl', 'tls', 'cert', 'certificate'],
-    keys: ['nav-domains', 'nav-dns', 'nav-firewall'],
+    keys: ['nav-domains', 'settings-certificates', 'nav-dns', 'nav-firewall'],
+  },
+  {
+    terms: ['node', 'server', 'host', 'vps', 'cordon', 'drain'],
+    keys: ['action-nodes'],
   },
   {
     terms: ['https', 'ingress', 'platform'],

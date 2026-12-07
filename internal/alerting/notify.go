@@ -86,6 +86,10 @@ type Event struct {
 	// LogsLink opens the logs for the firing window; DeployLink the app's deploys when a deploy is among the changes.
 	LogsLink   string
 	DeployLink string
+	// muteApp is the app a firing alert can be muted for; the link itself is minted per channel in deliverTo.
+	muteApp, muteRuleID string
+	// MuteLine is the signed "Mute 1 hour" line, empty unless action links are on.
+	MuteLine string
 
 	// CustomText is the rendered per channel message template; it replaces the default first lines.
 	CustomText string

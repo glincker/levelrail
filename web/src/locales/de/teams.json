@@ -55,7 +55,7 @@
     "email": "E-Mail (optional)",
     "emailHint": "Leer lassen für einen Einmal-Link, den jeder einlösen kann, der ihn besitzt.",
     "role": "Rolle",
-    "expires": "Läuft ab in Stunden (optional)",
+    "expires": "Expires in",
     "submit": "Einladung erstellen",
     "created": "Einladung erstellt. Kopieren Sie den Link jetzt, er wird nicht erneut angezeigt.",
     "copy": "Link kopieren",
@@ -69,6 +69,13 @@
       "accepted": "Angenommen",
       "revoked": "Widerrufen",
       "expired": "Abgelaufen"
+    },
+    "projects": "Projects the invite lands on",
+    "expiryDefault": "Default",
+    "expiry": {
+      "h24": "24 hours",
+      "h72": "72 hours",
+      "h168": "7 days"
     }
   },
   "events": {
@@ -144,5 +151,24 @@
   },
   "errors": {
     "generic": "Die Anfrage ist fehlgeschlagen: {{message}}"
+  },
+  "access": {
+    "button": "View access",
+    "action": "View access for {{name}}",
+    "title": "Access for {{name}}",
+    "hint": "What this account can do per project and app. Hover a No for the reason.",
+    "loading": "Loading access...",
+    "empty": "No projects are visible for this account.",
+    "resource": "Project and app",
+    "allowed": "{{ability}}: allowed",
+    "denied": "{{ability}}: denied",
+    "no": "No",
+    "abilities": {
+      "read": "Read",
+      "deploy": "Deploy",
+      "write": "Write",
+      "read_sensitive": "Read secrets",
+      "write_sensitive": "Write secrets"
+    }
   }
 }

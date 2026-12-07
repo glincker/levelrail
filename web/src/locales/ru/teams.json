@@ -57,7 +57,7 @@
     "email": "Email (необязательно)",
     "emailHint": "Оставьте пустым для одноразовой ссылки, которую может использовать любой, у кого она есть.",
     "role": "Роль",
-    "expires": "Срок действия в часах (необязательно)",
+    "expires": "Expires in",
     "submit": "Создать приглашение",
     "created": "Приглашение создано. Скопируйте ссылку сейчас, повторно она не показывается.",
     "copy": "Копировать ссылку",
@@ -71,6 +71,13 @@
       "accepted": "Принято",
       "revoked": "Отозвано",
       "expired": "Истекло"
+    },
+    "projects": "Projects the invite lands on",
+    "expiryDefault": "Default",
+    "expiry": {
+      "h24": "24 hours",
+      "h72": "72 hours",
+      "h168": "7 days"
     }
   },
   "events": {
@@ -146,5 +153,24 @@
   },
   "errors": {
     "generic": "Запрос не удался: {{message}}"
+  },
+  "access": {
+    "button": "View access",
+    "action": "View access for {{name}}",
+    "title": "Access for {{name}}",
+    "hint": "What this account can do per project and app. Hover a No for the reason.",
+    "loading": "Loading access...",
+    "empty": "No projects are visible for this account.",
+    "resource": "Project and app",
+    "allowed": "{{ability}}: allowed",
+    "denied": "{{ability}}: denied",
+    "no": "No",
+    "abilities": {
+      "read": "Read",
+      "deploy": "Deploy",
+      "write": "Write",
+      "read_sensitive": "Read secrets",
+      "write_sensitive": "Write secrets"
+    }
   }
 }

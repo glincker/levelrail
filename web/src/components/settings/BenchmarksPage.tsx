@@ -34,6 +34,7 @@ import {
   useDeleteBenchmark,
   type BenchmarkRunSummary,
 } from '../../queries/benchmarks'
+import { formatDateTime } from '@/lib/formatDate'
 
 const RunDetail = lazy(() =>
   import('./BenchmarkRunDetail').then((m) => ({
@@ -225,7 +226,7 @@ export function BenchmarksPage() {
                       />
                     </TableCell>
                     <TableCell className="tabular-nums">
-                      {new Date(r.generated_at).toLocaleString()}
+                      {formatDateTime(new Date(r.generated_at))}
                     </TableCell>
                     <TableCell>
                       <span className="font-medium">{r.version}</span>{' '}

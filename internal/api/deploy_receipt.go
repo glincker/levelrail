@@ -16,7 +16,7 @@ import (
 )
 
 // handleGetDeployReceipt handles GET /api/v1/apps/{name}/deployments/{id}/receipt:
-// one unsigned document with the commit, image digest, requester, approver,
+// one document, signed when the install has a key, with the commit, image digest, requester, approver,
 // SBOM summary and gate timeline of a deploy. ?format=md returns markdown.
 func (rt *Router) handleGetDeployReceipt(w http.ResponseWriter, r *http.Request) {
 	format := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("format")))
@@ -55,7 +55,17 @@ func (rt *Router) handleGetDeployReceipt(w http.ResponseWriter, r *http.Request)
 		}
 		in.Gate = events
 	}
+	if p := rt.deployProvenance(ctx, a); p != nil {
+		in.Provenance = &deployreceipt.Provenance{Builder: p.Builder, SourceURI: p.SourceURI, Commit: p.Commit, Match: p.Match}
+	}
 	rec := deployreceipt.Assemble(in)
+	if rt.receiptSigner != nil {
+		if signed, err := deployreceipt.Sign(rt.receiptSigner, rec); err != nil {
+			rt.logger.Warn("api: deploy receipt: signing failed, serving unsigned", slog.String("deploy_id", a.ID), slog.String("error", err.Error()))
+		} else {
+			rec = signed
+		}
+	}
 	w.Header().Set("Cache-Control", "no-store")
 	filename := a.ID + ".receipt"
 	if format == "md" {
@@ -67,6 +77,9 @@ func (rt *Router) handleGetDeployReceipt(w http.ResponseWriter, r *http.Request)
 	w.Header().Set("Content-Disposition", `attachment; filename="`+filename+`.json"`)
 	writeJSON(w, http.StatusOK, rec)
 }
+
+// SetDeployReceiptSigner wires the installation key; nil keeps receipts unsigned.
+func (rt *Router) SetDeployReceiptSigner(s deployreceipt.Signer) { rt.receiptSigner = s }
 
 // receiptApprovalWindow bounds the image-and-time fallback match; the runtime
 // setting is the source, the default only covers a router without settings.

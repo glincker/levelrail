@@ -30,6 +30,7 @@ import {
   TopRoutesCard,
 } from './TrafficTables'
 import { SegmentedControl } from '@/components/ui/segmented-control'
+import { formatDateTime } from '@/lib/formatDate'
 
 const WINDOWS: TrafficWindow[] = ['5m', '1h', '24h', '7d']
 
@@ -137,7 +138,7 @@ export function TrafficDetailPanel({ app }: Readonly<{ app: string }>) {
             tObs('markers.deploy', {
               status: tObs(`deployStatus.${a.status}`),
               image: a.image,
-              time: new Date(at).toLocaleString(),
+              time: formatDateTime(new Date(at)),
             }),
           )
         : [],

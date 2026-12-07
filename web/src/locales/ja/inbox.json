@@ -176,7 +176,9 @@
     "more": "その他のアラート設定",
     "silences": "サイレンス",
     "maintenance": "メンテナンス",
-    "back": "アラートに戻る"
+    "back": "アラートに戻る",
+    "retry": "Retry",
+    "loading": "Loading alerts"
   },
   "ack": {
     "title": "アラートを確認",

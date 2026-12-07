@@ -26,6 +26,7 @@ import {
 } from '../queries/externalDatabases'
 import type { ExternalDatabase } from '../types/externalDatabase'
 import { ExternalHealthBadge } from './ExternalHealthBadge'
+import { formatDateTime } from '@/lib/formatDate'
 
 const CONFLICT_STATUS = 409
 
@@ -172,7 +173,7 @@ export function ExternalDatabaseOverview({ db }: { db: ExternalDatabase }) {
           <span className="text-xs text-muted-foreground">
             {db.health?.checked_at
               ? t('external.overview.lastChecked', {
-                  when: new Date(db.health.checked_at).toLocaleString(),
+                  when: formatDateTime(new Date(db.health.checked_at)),
                 })
               : t('external.overview.neverChecked')}
           </span>

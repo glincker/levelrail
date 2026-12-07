@@ -20,6 +20,7 @@ import type { ErrorFilters } from '../../queries/errorTracking'
 import type { ErrorStatus } from '../../types/errorTracking'
 import { ErrorIssueDetail } from './ErrorIssueDetail'
 import { ErrorTrackingSetupCard } from './ErrorTrackingSetupCard'
+import { formatDateTime } from '@/lib/formatDate'
 
 const STATUSES = ['all', 'open', 'resolved', 'ignored'] as const
 const WINDOWS = ['1', '24', '168', '720'] as const
@@ -40,7 +41,7 @@ function statusVariant(status: ErrorStatus): 'success' | 'muted' | 'outline' {
 }
 
 function whenNs(ns: number): string {
-  return new Date(ns / 1_000_000).toLocaleString()
+  return formatDateTime(new Date(ns / 1_000_000))
 }
 
 /** ErrorsPanel is the app's Errors section: setup, filters, issues, detail. */

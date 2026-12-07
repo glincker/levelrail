@@ -23,6 +23,7 @@ import {
   useSetCapture,
   type FunctionInvocation,
 } from '../../queries/functionInvocations'
+import { formatTime } from '@/lib/formatDate'
 
 function statusTone(status: number) {
   if (status >= 500) return 'danger'
@@ -47,7 +48,7 @@ export function InvocationsTable({
         primary: true,
         cell: (inv) => (
           <time dateTime={inv.time} className="tabular-nums">
-            {new Date(inv.time).toLocaleTimeString()}
+            {formatTime(new Date(inv.time))}
           </time>
         ),
       },

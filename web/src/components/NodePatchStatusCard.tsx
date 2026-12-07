@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { RoleGate } from '@/components/ui/RoleGate'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { VariantProps } from 'class-variance-authority'
+import { formatDateTime } from '@/lib/formatDate'
 
 const NodePatchDialog = lazy(() => import('./nodes/NodePatchDialog'))
 const NodePatchRuns = lazy(() => import('./nodes/NodePatchRuns'))
@@ -121,7 +122,7 @@ export function NodePatchStatusCard({
           {data?.checked_at ? (
             <span className="text-xs text-muted-foreground">
               {t('checkedAt', {
-                time: new Date(data.checked_at).toLocaleString(),
+                time: formatDateTime(new Date(data.checked_at)),
               })}
             </span>
           ) : null}

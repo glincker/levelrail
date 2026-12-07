@@ -34,6 +34,7 @@ import { JobStatusBadge } from './JobStatusBadge'
 import { RunScheduledTaskButton } from './RunScheduledTaskButton'
 import { SparkJobDialog } from './SparkJobDialog'
 import { SparkTerm } from './SparkTerm'
+import { formatDateTime } from '@/lib/formatDate'
 
 function formatDuration(ms: number): string {
   if (ms < 1000) return `${ms} ms`
@@ -70,7 +71,7 @@ function SparkLogDialog({
           </DialogTitle>
           <DialogDescription>
             {run.job_name || run.task_id} {'· '}
-            {new Date(run.started_at).toLocaleString()} {'· '}
+            {formatDateTime(new Date(run.started_at))} {'· '}
             {retentionDays > 0
               ? t('spark.retention', { count: retentionDays })
               : t('spark.retentionForever')}
@@ -131,7 +132,7 @@ function SparkRuns({
       priority: 2,
       cell: (r) => (
         <span className="text-xs text-muted-foreground">
-          {new Date(r.started_at).toLocaleString()}
+          {formatDateTime(new Date(r.started_at))}
         </span>
       ),
     },

@@ -15,6 +15,7 @@ import {
   useRevokeDeployLogShare,
 } from '../../queries/deployLogShares'
 import { useDeployDetailT } from './useDeployDetailT'
+import { formatDateTime } from '@/lib/formatDate'
 
 const TTL_CHOICES = [
   { value: '15m', seconds: 900 },
@@ -130,7 +131,7 @@ export function DeployLogShare({
               >
                 <span className="text-muted-foreground">
                   {t('share.row', {
-                    expires: new Date(s.expires_at).toLocaleString(),
+                    expires: formatDateTime(new Date(s.expires_at)),
                     views: s.view_count,
                   })}
                 </span>

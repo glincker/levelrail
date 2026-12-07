@@ -33,7 +33,8 @@ func (rt *Router) handleMyCredentials(w http.ResponseWriter, r *http.Request) {
 	for _, v := range views {
 		out.Sessions = append(out.Sessions, sessionResource{ID: v.ID, Browser: browserLabel(v.UserAgent), IP: safeSignInIP(v.IP), Network: ipNetworkPrefix(v.IP),
 			CreatedAt: v.CreatedAt, LastSeenAt: v.LastSeenAt, ExpiresAt: v.ExpiresAt, Current: v.Current,
-			CanApprove: rt.codeLogin.approverFreshness <= 0 || now.Sub(v.LastSeenAt) <= rt.codeLogin.approverFreshness})
+			CanApprove: rt.codeLogin.approverFreshness <= 0 || now.Sub(v.LastSeenAt) <= rt.codeLogin.approverFreshness,
+			Binding:    sessionBindingView(v.ID, v.UserAgent, v.IP)})
 	}
 	tokens, err := rt.libraryListTokens(r.Context(), userID, false)
 	if err != nil {

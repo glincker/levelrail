@@ -11,6 +11,7 @@ import {
   useSiteDeployTokens,
 } from '../../queries/pagesCiTokens'
 import { ciSnippets } from './ciSnippets'
+import { formatDate } from '@/lib/formatDate'
 
 type Snippet = keyof ReturnType<typeof ciSnippets>
 
@@ -98,7 +99,7 @@ export default function SiteCiCard({ name }: Readonly<{ name: string }>) {
               <span className="min-w-0 truncate">
                 {tok.name}
                 {tok.expires_at
-                  ? ` · ${t('ci.expires', { date: new Date(tok.expires_at).toLocaleDateString() })}`
+                  ? ` · ${t('ci.expires', { date: formatDate(new Date(tok.expires_at)) })}`
                   : ''}
               </span>
               <Button

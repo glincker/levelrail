@@ -6,6 +6,7 @@ import {
   useRestoreMailVersion,
   type MailVersion,
 } from '../../queries/mail'
+import { formatDateTime } from '@/lib/formatDate'
 
 /** TemplateHistory lists the last saved versions of a template and restores one. */
 export function TemplateHistory({
@@ -44,7 +45,7 @@ export function TemplateHistory({
                   {v.subject}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {new Date(v.created_at).toLocaleString()}
+                  {formatDateTime(new Date(v.created_at))}
                   {v.created_by
                     ? ` ${t('templates.history.by', { who: v.created_by })}`
                     : ''}

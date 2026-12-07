@@ -26,11 +26,13 @@ export function BottomTabBar() {
         <Link
           key={id}
           to={to}
-          className="flex min-h-11 flex-col items-center justify-center gap-0.5 py-1 text-xs font-medium text-muted-foreground [&.active]:text-foreground"
+          className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1 text-xs font-medium text-muted-foreground [&.active]:text-foreground"
           activeProps={{ 'aria-current': 'page', className: 'active' }}
         >
           <Icon size="1.4em" />
-          {t(`phoneHome.tabs.${id}`)}
+          <span className="max-w-full truncate">
+            {t(`phoneHome.tabs.${id}`)}
+          </span>
         </Link>
       ))}
     </nav>

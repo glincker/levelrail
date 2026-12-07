@@ -25,6 +25,7 @@ import type {
   ShieldSpec,
 } from '../../queries/domainPolicyTypes'
 import { setVisibleInterval } from '../../lib/pageVisibility'
+import { formatTime } from '@/lib/formatDate'
 
 const DEFAULT_SHIELD: ShieldSpec = { enabled: false }
 const BOT_ROW_HEIGHT = 28
@@ -84,7 +85,7 @@ function UnderAttackPanel({
           />
           <AlertDescription>
             {t('shield.attack.active', {
-              time: new Date(untilMs).toLocaleTimeString(),
+              time: formatTime(new Date(untilMs)),
             })}
           </AlertDescription>
         </Alert>

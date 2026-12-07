@@ -74,6 +74,7 @@ package api
 import (
 	"context"
 	"crypto/ecdsa"
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/appsleep"
 	"github.com/glincker/levelrail/internal/archive"
 	"github.com/glincker/levelrail/internal/certflow"
@@ -108,6 +109,7 @@ import (
 	"github.com/glincker/levelrail/internal/auditanchor"
 	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/cleanup"
+	"github.com/glincker/levelrail/internal/deployreceipt"
 	"github.com/glincker/levelrail/internal/dnsinspect"
 	"github.com/glincker/levelrail/internal/dnsstatus"
 	"github.com/glincker/levelrail/internal/dnszones"
@@ -235,16 +237,18 @@ type Router struct {
 	// same "this package never reads the environment directly"
 	// convention WithSessionTTL's own doc comment establishes.
 	requestLogThresholds    requestLogThresholds
-	slowRequests            slowRequestRing     // latest requests over the slow threshold, shown on the health page
-	presence                *telemetry.Presence // nil is valid: touches are no-ops
-	alertRules              AlertRules          // nil is valid: alert rule routes return 501, same shape as secrets/telemetry above
-	lb                      lbDeps              // zero value is valid: load balancer routes return 501
-	iac                     iacDeps             // zero value is valid: lazily builds the in-process handler apply calls
-	alertNoise              AlertNoise          // nil is valid: silence, maintenance window and alert history routes return 501
-	alertDefaults           AlertDefaults       // nil is valid: default alert routes return 501
-	alertDigestPreview      AlertDigestPreview  // nil is valid: preview returns 501
-	inbox                   InboxStore          // nil is valid: notification inbox routes return 501
-	statusPage              StatusPageStore     // nil is valid: status page routes return 501 and the public page stays off
+	loadShed                loadShedder
+	slowRequests            slowRequestRing       // latest requests over the slow threshold, shown on the health page
+	presence                *telemetry.Presence   // nil is valid: touches are no-ops
+	alertRules              AlertRules            // nil is valid: alert rule routes return 501, same shape as secrets/telemetry above
+	lb                      lbDeps                // zero value is valid: load balancer routes return 501
+	iac                     iacDeps               // zero value is valid: lazily builds the in-process handler apply calls
+	actionLinks             *alerting.ActionLinks // nil leaves the action link routes answering as off
+	alertNoise              AlertNoise            // nil is valid: silence, maintenance window and alert history routes return 501
+	alertDefaults           AlertDefaults         // nil is valid: default alert routes return 501
+	alertDigestPreview      AlertDigestPreview    // nil is valid: preview returns 501
+	inbox                   InboxStore            // nil is valid: notification inbox routes return 501
+	statusPage              StatusPageStore       // nil is valid: status page routes return 501 and the public page stays off
 	statusView              StatusPageViewer
 	incidents               IncidentStore // nil is valid: /api/v1/incidents answers 501 (APP_INCIDENTS_ENABLED off)
 	incidentBodyMax         int
@@ -350,6 +354,7 @@ type Router struct {
 	ingressSettings         IngressSettingsStore // always set, same "core Store interface, not an optional plug-in" shape as certs above: the settings row always exists (migrations/0023's own seeded row)
 	dnsWatcher              *dnsstatus.Watcher   // built lazily from the store; nil when it cannot persist
 	dnsWatcherOnce          sync.Once
+	ctWatch                 ctWatchState
 	domains                 DomainStore                 // always set, same shape as ingressSettings above: service_domains is always queryable, empty is a valid, non-error result
 	domainBasicAuth         DomainBasicAuthStore        // always set, same "core Store interface" shape as domains above
 	domainBasicAuthSecrets  DomainBasicAuthSecrets      // nil is valid: PUT/DELETE .../domains/{domain}/auth return 501, same shape as cloudflareTunnelSecrets above
@@ -742,6 +747,7 @@ type Router struct {
 	wakeToken                    string                                                // empty disables the wake hook
 	canaries                     CanaryStore                                           // always set, in-flight canary releases
 	splitStore                   SplitTestStore                                        // nil disables split testing routes
+	receiptSigner                deployreceipt.Signer                                  // nil leaves deploy receipts unsigned
 	anchorKey                    *auditanchor.KeyInfo                                  // nil is valid: GET anchor-key then answers 404 (no master key, so no signing key)
 	anchorStatus                 func(context.Context) auditanchor.Status              // nil is valid: GET anchor-status then reports the export as off
 	scheduleScan                 schedulescan.Source                                   // nil is valid: the schedule never runs doctor check then reports unknown

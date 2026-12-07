@@ -72,6 +72,10 @@
     "require_image_signature": {
       "title": "Требовать подписанный образ",
       "hint": "Развертываются только образы, закрепленные по digest и подписанные доверенным подписантом."
+    },
+    "require_provenance_commit_match": {
+      "title": "Require provenance to match the commit",
+      "hint": "Git built images whose attestation names another commit are blocked. Images without provenance pass."
     }
   },
   "save": "Сохранить политику",

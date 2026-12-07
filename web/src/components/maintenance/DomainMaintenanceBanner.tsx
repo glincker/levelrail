@@ -14,6 +14,7 @@ import {
 import { isEnforced } from '../../lib/domainEnforcement'
 import { elapsedSince, formatElapsed } from '../../lib/maintenanceElapsed'
 import { pollMs } from '@/lib/pollTier'
+import { formatDateTime } from '@/lib/formatDate'
 
 const MAX_SHOWN = 3
 const TICK_MS = 30_000
@@ -52,11 +53,11 @@ function DomainRow({
   const elapsed = elapsedSince(detail?.started_at, now)
   const endNote = detail?.until
     ? t('domainBanner.endsAt', {
-        date: new Date(detail.until).toLocaleString(),
+        date: formatDateTime(new Date(detail.until)),
       })
     : detail?.auto_off_at
       ? t('domainBanner.autoOff', {
-          date: new Date(detail.auto_off_at).toLocaleString(),
+          date: formatDateTime(new Date(detail.auto_off_at)),
         })
       : t('domainBanner.noEnd')
   const long = overdueSeconds > 0 && (elapsed ?? 0) > overdueSeconds

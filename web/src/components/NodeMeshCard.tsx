@@ -23,12 +23,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { formatDateTime } from '@/lib/formatDate'
 
 function formatHandshake(t: TFunction<'statePlaceholders'>, iso?: string) {
   if (!iso) {
     return t('mesh.never')
   }
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 function handshakeAge(t: TFunction<'statePlaceholders'>, iso?: string) {
@@ -42,7 +43,7 @@ function handshakeAge(t: TFunction<'statePlaceholders'>, iso?: string) {
   if (secs < 5400) {
     return t('mesh.minutesAgo', { count: Math.round(secs / 60) })
   }
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 function PeerRow({ peer }: { peer: MeshPeerResource }) {
@@ -228,16 +229,16 @@ export function NodeMeshCard({
               rotation.confirmed
                 ? rotation.confirmed_at
                   ? t('mesh.rotationConfirmed', {
-                      started: new Date(rotation.started_at).toLocaleString(),
-                      confirmed: new Date(
-                        rotation.confirmed_at,
-                      ).toLocaleString(),
+                      started: formatDateTime(new Date(rotation.started_at)),
+                      confirmed: formatDateTime(
+                        new Date(rotation.confirmed_at),
+                      ),
                     })
                   : t('mesh.rotationConfirmedNoTime', {
-                      started: new Date(rotation.started_at).toLocaleString(),
+                      started: formatDateTime(new Date(rotation.started_at)),
                     })
                 : t('mesh.rotationPending', {
-                    started: new Date(rotation.started_at).toLocaleString(),
+                    started: formatDateTime(new Date(rotation.started_at)),
                   })
             }
           />

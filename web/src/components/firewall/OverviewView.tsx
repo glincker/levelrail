@@ -20,6 +20,7 @@ import { TopList, TopListSkeleton } from './TopList'
 import { TopRulesCard } from './TopRulesCard'
 import { useFirewallLabels } from './useFirewallLabels'
 import type { FirewallActions } from './useFirewallActions'
+import { formatTime } from '@/lib/formatDate'
 
 /** OverviewView is the firewall at a glance: state, outcomes over time, alerts, busiest rules and clients. */
 export function OverviewView({
@@ -83,7 +84,7 @@ export function OverviewView({
             subtitle={
               attack?.active && attack.until
                 ? t('status.attackUntil', {
-                    time: new Date(attack.until).toLocaleTimeString(),
+                    time: formatTime(new Date(attack.until)),
                   })
                 : spiking
                   ? t('status.spikeSubtitle')

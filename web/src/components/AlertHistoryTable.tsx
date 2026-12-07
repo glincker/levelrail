@@ -35,6 +35,7 @@ import type {
   AlertOutcome,
   AlertHistoryEntry,
 } from '../types/alertNoise'
+import { formatDateTime } from '@/lib/formatDate'
 
 const OUTCOME_VARIANT: Record<
   AlertOutcome,
@@ -91,7 +92,7 @@ function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
               )}
             </button>
           ) : null}
-          {new Date(entry.at).toLocaleString()}
+          {formatDateTime(new Date(entry.at))}
         </TableCell>
         <TableCell className="font-medium text-foreground">
           {entry.rule_name}

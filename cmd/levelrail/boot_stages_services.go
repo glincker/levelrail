@@ -234,7 +234,7 @@ func (s *bootState) wireRouter() {
 		logger: logger, b: b, db: db, telemetryDB: telemetryDB, alertingDB: alertingDB,
 		secretsManager: secretsManager, masterKeyFilePath: masterKeyFilePath, webhookHandler: webhookHandler,
 		client: client, builder: builder, buildClient: s.buildClient, deployRecorder: deployRecorder, logBroadcaster: logBroadcaster,
-		deployDispatcher: deployDispatcher, backupRunner: backupRunner, backupVerifyRunner: backupVerifyRunner,
+		deployDispatcher: deployDispatcher, actionLinks: s.actionLinks, backupRunner: backupRunner, backupVerifyRunner: backupVerifyRunner,
 		agentRegistry: agentRegistry, agentCAFingerprint: agentCA.Fingerprint(), agentCANotAfter: agentCA.NotAfter(), emailSender: emailSender,
 		scheduledTaskRunner: scheduledTaskRunner, functionQueue: s.functionQueue, engine: engine, ingressDriver: ingressDriver,
 		pushVAPIDPublicKey: pushVAPIDPublicKey,

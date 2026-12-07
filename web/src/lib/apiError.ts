@@ -20,6 +20,7 @@ interface TypedDetails {
   needs?: string
   capability?: string
   zones?: string[]
+  retryAfterMs?: number
 }
 
 // readErrorMessage records typed bodies here, keyed by their message, so the
@@ -35,6 +36,7 @@ export class ApiError extends Error {
   readonly needs?: string
   readonly capability?: string
   readonly zones?: string[]
+  readonly retryAfterMs?: number
 
   constructor(status: number, message: string, details?: TypedDetails) {
     super(message)
@@ -48,6 +50,7 @@ export class ApiError extends Error {
       this.needs = d.needs
       this.capability = d.capability
       this.zones = d.zones
+      this.retryAfterMs = d.retryAfterMs
     }
   }
 }
@@ -75,10 +78,27 @@ export function shouldRetryQuery(
   return !isDemoFinalError(error) && failureCount < 3
 }
 
+const MAX_RETRY_DELAY_MS = 30_000
+
+// retryDelayForQuery waits as long as a 429 Retry-After asks, else TanStack's usual backoff.
+export function retryDelayForQuery(attempt: number, error: unknown): number {
+  if (error instanceof ApiError && error.retryAfterMs) {
+    return Math.min(error.retryAfterMs, MAX_RETRY_DELAY_MS)
+  }
+  return Math.min(1000 * 2 ** attempt, MAX_RETRY_DELAY_MS)
+}
+
 // TanStack Router's own errorComponent props type error as unknown, not
 // Error, since a thrown value is never actually guaranteed to be one.
 export function routeErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
+}
+
+// Only a 429 carries a usable Retry-After for query backoff.
+function retryAfterMs(res: Response): number | undefined {
+  if (res.status !== 429) return undefined
+  const secs = Number(res.headers.get('Retry-After'))
+  return Number.isFinite(secs) && secs > 0 ? secs * 1000 : undefined
 }
 
 // Reads the `{"error": "..."}` body shape every internal/api handler's
@@ -110,6 +130,7 @@ export async function readErrorMessage(
       needs: body.needs,
       capability: body.capability,
       zones: body.zones,
+      retryAfterMs: retryAfterMs(res),
     })
     return text
   }

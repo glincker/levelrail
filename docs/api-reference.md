@@ -1470,6 +1470,8 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/domains/{domain}/tuning | AbilityDeploy | handleClearDomainTuning |
 | POST | /api/v1/settings/route53-dns/test | AbilityRoot | handleTestRoute53DNS |
 | POST | /api/v1/settings/ingress/apps-base-domain/wildcard | AbilityRoot | handleBaseDomainWildcard |
+| GET | /api/v1/certificates/ct-watch | AbilityRead | handleGetCTWatch |
+| POST | /api/v1/certificates/ct-watch/run | AbilityRoot | handleRunCTWatch |
 
 </Accordion>
 
@@ -2896,6 +2898,12 @@ Routes that do not fit an existing group.
 | POST | /api/v1/deploy-policies/signers/test | AbilityRoot | handleTestTrustedSigners |
 | GET | /api/v1/ssh-node-provisions/{id}/host-key | AbilityRoot | handleGetSSHProvisionHostKey |
 | POST | /api/v1/ssh-node-provisions/{id}/host-key/accept | AbilityRoot | handleAcceptSSHProvisionHostKey |
+| GET | /api/v1/pairings | AbilityRoot | handleListPairings |
+| DELETE | /api/v1/pairings/{kind}/{id} | AbilityRoot | handleRevokePairing |
+| POST | /api/v1/tokens/sweep | Session | handleSweepTokens |
+| GET | /api/v1/secrets/stale | AbilityRoot | handleStaleSecrets |
+| GET | /api/v1/costs/monthly | AbilityRead | handleCostMonthly |
+| GET | /api/v1/access/effective | AbilityRead | handleEffectiveAccess |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

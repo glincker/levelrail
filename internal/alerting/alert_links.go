@@ -31,12 +31,15 @@ func alertLinks(alertsLink string, res changes.Result) (logs, deploy string) {
 
 // linksSuffix adds the "jump to" lines to a firing message.
 func linksSuffix(ev Event) string {
-	if ev.Resolved || ev.LogsLink == "" {
+	if ev.Resolved {
 		return ""
+	}
+	if ev.LogsLink == "" {
+		return ev.MuteLine
 	}
 	out := "\nLogs for this window: " + ev.LogsLink
 	if ev.DeployLink != "" {
 		out += "\nNearest deploy: " + ev.DeployLink
 	}
-	return out
+	return out + ev.MuteLine
 }

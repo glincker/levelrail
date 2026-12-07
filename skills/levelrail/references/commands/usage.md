@@ -9,6 +9,7 @@ Subcommands: budgets, report, settings
 ```
 Usage:
   levelrail-cli usage report [--period mtd|30d|last_month|custom] [--from D --to D] [--by project|environment|team|resource|tag] [--csv]
+  levelrail-cli usage cost monthly [--month YYYY-MM] [--csv]     cost per project and app for a month
   levelrail-cli usage settings                                   show prices and node bills
   levelrail-cli usage settings set [flags]                       change prices (instance admin)
   levelrail-cli usage budgets                                    list budgets and where they stand

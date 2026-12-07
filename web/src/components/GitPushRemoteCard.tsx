@@ -29,6 +29,7 @@ import {
   useSetGitRemoteBranch,
 } from '../queries/gitRemote'
 import type { GitRemoteResource } from '../types/gitRemote'
+import { formatDateTime } from '@/lib/formatDate'
 
 function CopyLine({ text, label }: { text: string; label: string }) {
   const { t } = useTranslation('gitBuild')
@@ -210,7 +211,7 @@ export function GitPushRemoteCard({ appName }: { appName: string }) {
             <p className="text-sm text-muted-foreground">
               {data.last_push_at
                 ? t('push.lastPush', {
-                    when: new Date(data.last_push_at).toLocaleString(),
+                    when: formatDateTime(new Date(data.last_push_at)),
                     commit: (data.last_push_commit ?? '').slice(0, 7),
                     result: data.last_push_result ?? '',
                   })

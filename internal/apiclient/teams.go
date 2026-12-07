@@ -33,22 +33,24 @@ type TeamRoleResource struct {
 
 // TeamInviteResource mirrors internal/api's teamInviteResource.
 type TeamInviteResource struct {
-	ID        string `json:"id"`
-	TeamID    string `json:"team_id"`
-	Email     string `json:"email"`
-	Role      string `json:"role"`
-	CreatedAt string `json:"created_at"`
-	ExpiresAt string `json:"expires_at"`
-	Status    string `json:"status"`
-	Token     string `json:"token,omitempty"`
-	Link      string `json:"link,omitempty"`
+	ID         string   `json:"id"`
+	TeamID     string   `json:"team_id"`
+	Email      string   `json:"email"`
+	Role       string   `json:"role"`
+	CreatedAt  string   `json:"created_at"`
+	ExpiresAt  string   `json:"expires_at"`
+	Status     string   `json:"status"`
+	Token      string   `json:"token,omitempty"`
+	Link       string   `json:"link,omitempty"`
+	ProjectIDs []string `json:"project_ids,omitempty"`
 }
 
 // CreateTeamInviteRequest is POST /api/v1/teams/{id}/invites' body.
 type CreateTeamInviteRequest struct {
-	Email          string `json:"email,omitempty"`
-	Role           string `json:"role"`
-	ExpiresInHours int    `json:"expires_in_hours,omitempty"`
+	Email          string   `json:"email,omitempty"`
+	Role           string   `json:"role"`
+	ExpiresInHours int      `json:"expires_in_hours,omitempty"`
+	ProjectIDs     []string `json:"project_ids,omitempty"`
 }
 
 // AcceptTeamInviteRequest is POST /api/v1/team-invites/accept's body.

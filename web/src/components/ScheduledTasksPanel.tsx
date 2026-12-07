@@ -29,6 +29,7 @@ import {
   useSetScheduledTaskEnabled,
 } from '../queries/scheduledTasks'
 import type { ScheduledTask } from '../types/scheduledTasks'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Spark section loads on demand to stay inside the route chunk budget.
 const SparkJobsPanel = lazy(() => import('./SparkJobsPanel'))
@@ -76,7 +77,7 @@ function LastRunCell({ task }: { task: ScheduledTask }) {
     <div className="flex flex-col gap-1">
       <JobStatusBadge status={task.last_run_status} />
       <span className="text-xs text-muted-foreground">
-        {new Date(task.last_run_at).toLocaleString()}
+        {formatDateTime(new Date(task.last_run_at))}
       </span>
       {task.consecutive_failures > 0 ? (
         <span className="text-xs text-destructive">

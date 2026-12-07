@@ -25,6 +25,7 @@ import {
   policyVersionsQueryOptions,
 } from '../../queries/iamBuilder'
 import type { StatementChange } from '../../queries/iamBuilder'
+import { formatDateTime } from '@/lib/formatDate'
 
 function StatementCard({
   s,
@@ -92,7 +93,7 @@ function Versions({
             <span className="font-medium text-foreground">
               {t('versions.version', { n: v.version })}
             </span>{' '}
-            {new Date(v.created_at).toLocaleString()}{' '}
+            {formatDateTime(new Date(v.created_at))}{' '}
             {t('versions.by', {
               actor: actorName(v.actor) || t('versions.unknownActor'),
             })}

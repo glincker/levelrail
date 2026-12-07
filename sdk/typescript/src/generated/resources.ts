@@ -1647,6 +1647,8 @@ export function createResources(op: Bind) {
       rotateToken: op("handleRotateToken"),
       /** Set Token Networks Requires `session`. PUT /api/v1/auth/tokens/{id}/networks */
       setTokenNetworks: op("handleSetTokenNetworks"),
+      /** Session only and root: revokes idle tokens, so a bearer token can never call it. Requires `session`. POST /api/v1/tokens/sweep */
+      sweepTokens: op("handleSweepTokens"),
       /** Read-only list of idle tokens, same audience as the token list. Requires `session`. GET /api/v1/tokens/unused */
       unusedTokens: op("handleUnusedTokens"),
     },

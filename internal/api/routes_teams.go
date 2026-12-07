@@ -31,6 +31,7 @@ func (rt *Router) registerTeamRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/teams/{id}/invites", rt.requireAbility(AbilityRead, rt.handleListTeamInvites))
 	mux.HandleFunc("POST /api/v1/teams/{id}/invites", rt.requireAbility(AbilityWrite, rt.handleCreateTeamInvite))
 	mux.HandleFunc("DELETE /api/v1/teams/{id}/invites/{invite}", rt.requireAbility(AbilityWrite, rt.handleRevokeTeamInvite))
+	mux.HandleFunc("GET /api/v1/access/effective", rt.requireAbility(AbilityRead, rt.handleEffectiveAccess))
 	mux.HandleFunc("GET /api/v1/team-invites/{token}", rt.requireAuth(rt.handlePreviewTeamInvite))
 	mux.HandleFunc("POST /api/v1/team-invites/accept", rt.handleAcceptTeamInvite)
 }

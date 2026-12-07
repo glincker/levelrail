@@ -20,6 +20,7 @@ import {
   useConfirmRestriction,
   usePreviewRestriction,
 } from '../../queries/exposure'
+import { formatTime } from '@/lib/formatDate'
 
 function parseSources(text: string): string[] {
   return text
@@ -123,7 +124,7 @@ export function ExposureRestrictDialog({
             <DialogTitle>{t('dialog.trialTitle')}</DialogTitle>
             <DialogDescription>
               {t('dialog.trialBody', {
-                time: new Date(trial.revert_at ?? '').toLocaleTimeString(),
+                time: formatTime(new Date(trial.revert_at ?? '')),
               })}
             </DialogDescription>
           </DialogHeader>

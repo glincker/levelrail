@@ -3,6 +3,7 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { LogLevelGutter } from './LogLevelChips'
 import { bucketOf } from '../lib/logLevels'
 import type { LogEntry } from '../types/logs'
+import { formatTime } from '@/lib/formatDate'
 
 const ROW_HEIGHT_PX = 22
 
@@ -76,7 +77,7 @@ export function LogSearchRows({
                 bucket={bucketOf(entry.level)}
               />
               <span className="shrink-0 text-neutral-500">
-                {new Date(entry.timestamp).toLocaleTimeString()}
+                {formatTime(new Date(entry.timestamp))}
               </span>
               <span
                 className={`shrink-0 rounded px-1 text-[0.65rem] uppercase ${
@@ -95,7 +96,7 @@ export function LogSearchRows({
               {entry.count && entry.count > 1 ? (
                 <span
                   className="shrink-0 rounded bg-amber-900/40 px-1 text-[0.65rem] text-amber-300"
-                  title={`${new Date(entry.first ?? entry.timestamp).toLocaleTimeString()} - ${new Date(entry.last ?? entry.timestamp).toLocaleTimeString()}`}
+                  title={`${formatTime(new Date(entry.first ?? entry.timestamp))} - ${formatTime(new Date(entry.last ?? entry.timestamp))}`}
                 >
                   {`x${String(entry.count)}`}
                 </span>

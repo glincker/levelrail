@@ -156,7 +156,7 @@ export function HeaderOverflow() {
             variant="ghost"
             size="icon"
             aria-label={t('shell.headerMore')}
-            className="@max-md:size-10 @md:hidden"
+            className="@max-md:min-h-11 @max-md:min-w-11 @md:hidden"
           />
         }
       >

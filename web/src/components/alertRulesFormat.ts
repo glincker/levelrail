@@ -7,6 +7,7 @@ import {
   TRAFFIC_DROP_DEFAULTS,
   domainFromResourceId,
 } from '@/lib/alertTrafficKinds'
+import { formatDateTime } from '@/lib/formatDate'
 
 export const STATE_LABEL = {
   firing: 'Firing',
@@ -142,7 +143,7 @@ export function formatCondition(rule: AlertRule): string {
 }
 
 export function formatDate(iso: string | undefined, fallback: string): string {
-  return iso ? new Date(iso).toLocaleString() : fallback
+  return iso ? formatDateTime(new Date(iso)) : fallback
 }
 
 export function formatLastValue(rule: AlertRule): string {

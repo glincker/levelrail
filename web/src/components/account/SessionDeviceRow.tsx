@@ -61,6 +61,17 @@ export function SessionDeviceRow({
               {t('accountPage.sessions.canApprove')}
             </Badge>
           ) : null}
+          {session.binding?.mismatch ? (
+            <Badge
+              variant="warning"
+              title={t(
+                `accountPage.sessions.bindingReason.${session.binding.mismatch}`,
+                { defaultValue: session.binding.mismatch },
+              )}
+            >
+              {t('accountPage.sessions.changedNetwork')}
+            </Badge>
+          ) : null}
         </p>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">

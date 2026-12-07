@@ -36,6 +36,7 @@ import {
 import { RuleSelect } from '../rules/RuleSelect'
 import { TemplatePreview } from './TemplatePreview'
 import { TokenPanel } from './TokenPanel'
+import { formatDateTime } from '@/lib/formatDate'
 
 const DEFAULT_TEMPLATE = 'announcement'
 
@@ -342,7 +343,7 @@ export function BroadcastComposer({
                 ...(later && scheduleAt
                   ? [
                       t('messages.confirm.schedule', {
-                        time: new Date(scheduleAt).toLocaleString(),
+                        time: formatDateTime(new Date(scheduleAt)),
                       }),
                     ]
                   : []),

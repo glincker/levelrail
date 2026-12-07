@@ -54,7 +54,7 @@
     "email": "メールアドレス(任意)",
     "emailHint": "空欄にすると、リンクを持っている人なら誰でも使える、1回限りのリンクになります。",
     "role": "ロール",
-    "expires": "有効期限(時間、任意)",
+    "expires": "Expires in",
     "submit": "招待を作成",
     "created": "招待を作成しました。リンクは再表示されないため、今すぐコピーしてください。",
     "copy": "リンクをコピー",
@@ -68,6 +68,13 @@
       "accepted": "承諾済み",
       "revoked": "取り消し済み",
       "expired": "期限切れ"
+    },
+    "projects": "Projects the invite lands on",
+    "expiryDefault": "Default",
+    "expiry": {
+      "h24": "24 hours",
+      "h72": "72 hours",
+      "h168": "7 days"
     }
   },
   "events": {
@@ -143,5 +150,24 @@
   },
   "errors": {
     "generic": "リクエストに失敗しました: {{message}}"
+  },
+  "access": {
+    "button": "View access",
+    "action": "View access for {{name}}",
+    "title": "Access for {{name}}",
+    "hint": "What this account can do per project and app. Hover a No for the reason.",
+    "loading": "Loading access...",
+    "empty": "No projects are visible for this account.",
+    "resource": "Project and app",
+    "allowed": "{{ability}}: allowed",
+    "denied": "{{ability}}: denied",
+    "no": "No",
+    "abilities": {
+      "read": "Read",
+      "deploy": "Deploy",
+      "write": "Write",
+      "read_sensitive": "Read secrets",
+      "write_sensitive": "Write secrets"
+    }
   }
 }

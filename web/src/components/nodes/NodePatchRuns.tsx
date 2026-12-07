@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useNodePatchRuns } from '../../queries/nodePatch'
 import { PatchRunDetails, PatchRunStatusBadge } from './NodePatchRunDetails'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Recent patch runs of one node, newest first, each expandable to its details.
 export default function NodePatchRuns({ nodeId }: { nodeId: string }) {
@@ -47,7 +48,7 @@ export default function NodePatchRuns({ nodeId }: { nodeId: string }) {
                 className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-left text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="text-foreground">
-                  {new Date(run.started_at).toLocaleString()}
+                  {formatDateTime(new Date(run.started_at))}
                 </span>
                 <span className="text-muted-foreground">
                   {t('by', { actor: run.actor })}

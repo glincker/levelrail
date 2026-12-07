@@ -978,6 +978,18 @@
       "banner": "部署在推送时运行。Azure DevOps 不支持拉取请求预览和提交状态。"
     }
   },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
+  },
   "securityPage": {
     "session": {
       "title": "当前会话",
@@ -1571,6 +1583,7 @@
       "connected": "已连接",
       "enabled": "已启用",
       "disabled": "已停用",
+      "failing": "失败 ({{streak}})",
       "test": "测试",
       "sending": "发送中...",
       "testOk": "测试通知已发送。",
@@ -1984,7 +1997,13 @@
       "deviceRemoving": "移除中...",
       "deviceRemoveLabel": "移除受信任的设备 {{device}}",
       "deviceConfirmTitle": "移除受信任的设备 {{device}}？",
-      "deviceConsequence": "该设备在下次登录时必须重新获得批准。"
+      "deviceConsequence": "该设备在下次登录时必须重新获得批准。",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      }
     },
     "providers": {
       "title": "已关联的登录提供商",

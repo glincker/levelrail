@@ -187,6 +187,8 @@ type DeployOutcome struct {
 	Author, Commit, URL string
 	// CustomText is the rendered channel template; set per target by Dispatch.
 	CustomText string
+	// ActionLines holds signed confirm links for chat messages, set per send by Dispatch.
+	ActionLines string
 }
 
 // deployLogExcerptLines is how many trailing lines a text channel shows.
@@ -229,7 +231,7 @@ func summaryDeployText(ev DeployOutcome) string {
 	if len(ev.LogLines) > 0 {
 		msg += "\nLast log lines:\n" + deployLogExcerpt(ev.LogLines)
 	}
-	return msg
+	return msg + ev.ActionLines
 }
 
 // deployDiagnosisLine is the one-line likely cause from internal/diagnose, empty when nothing matched.
@@ -265,6 +267,8 @@ type deployGenericPayload struct {
 	URL          string `json:"url,omitempty"`
 	// CustomText is the template text used by chat kinds, never sent in the JSON shape.
 	CustomText string `json:"-"`
+	// ActionLines is chat-only text, never sent in the JSON shape.
+	ActionLines string `json:"-"`
 }
 
 // sendDeployOutcome sends ev to one target, dispatching on t.NotifyKind.
@@ -435,6 +439,13 @@ type DeployDispatcher struct {
 	buildLogs  DeployLogSource
 	outcomes   *DeployOutcomeTracker
 	filter     DeployEventFilter
+	links      *ActionLinks
+}
+
+// WithActionLinks adds a signed Roll back link to failed deploy messages while links are on.
+func (d *DeployDispatcher) WithActionLinks(l *ActionLinks) *DeployDispatcher {
+	d.links = l
+	return d
 }
 
 // DeployLogSource reads a deploy attempt's build output; *telemetry.DB satisfies it.
@@ -534,6 +545,9 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 		if sendErr == nil {
 			t.NotifyURL = target
 			sendEv := ev
+			if !ev.Succeeded && ev.AttemptID != "" && IsChatKind(t.NotifyKind) {
+				sendEv.ActionLines = d.links.RollbackLine(ctx, ev.AppName, ev.AttemptID)
+			}
 			if tpl := d.db.ChannelMessageTemplate(ctx, t.ChannelID); tpl != "" {
 				sendEv.CustomText = RenderMessageTemplate(tpl, deployTemplateVars(ev))
 			}

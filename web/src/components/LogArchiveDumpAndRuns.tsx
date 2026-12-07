@@ -14,6 +14,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useLogArchiveRuns, useStartLogArchiveDump } from '../queries/storage'
 import type { LogArchiveRun, StorageDestination } from '../types/storage'
+import { formatDateTime } from '@/lib/formatDate'
 
 function toLocalInput(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -44,7 +45,7 @@ function RunRow({ run }: { run: LogArchiveRun }) {
         {run.lines} lines, {run.objects} objects, {formatBytes(run.bytes)}
       </span>
       <span className="text-xs text-muted-foreground">
-        {new Date(run.started_at).toLocaleString()}
+        {formatDateTime(new Date(run.started_at))}
       </span>
       {run.error ? (
         <span className="w-full text-xs text-destructive">{run.error}</span>

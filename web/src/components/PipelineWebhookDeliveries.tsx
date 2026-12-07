@@ -10,6 +10,7 @@ import {
   useReplayWebhookDelivery,
 } from '../queries/pipelineExtras'
 import type { PipelineWebhookOutcome } from '../types/pipelines'
+import { formatDateTime } from '@/lib/formatDate'
 
 const OUTCOME_VARIANT: Record<
   PipelineWebhookOutcome,
@@ -58,7 +59,7 @@ export function PipelineWebhookDeliveries({
                 dateTime={d.received_at}
                 className="tabular-nums text-muted-foreground"
               >
-                {new Date(d.received_at).toLocaleString()}
+                {formatDateTime(new Date(d.received_at))}
               </time>
               <Badge variant={OUTCOME_VARIANT[d.outcome]}>
                 {t(`webhook.outcomes.${d.outcome}`)}

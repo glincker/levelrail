@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { toast } from '@/components/ui/toast'
+import { formatDateTime } from '@/lib/formatDate'
 
 // DeployCompareView renders GET .../deploys/compare's before/after diff:
 // two side cards (each with its own "Roll back to this" CTA, distinct
@@ -144,7 +145,7 @@ function DeployCompareSideCard({
         </div>
         {side.started_at ? (
           <p className="text-xs text-muted-foreground/70">
-            Started {new Date(side.started_at).toLocaleString()}
+            Started {formatDateTime(new Date(side.started_at))}
             {side.finished_at
               ? ` · ${formatDeployDuration(side.started_at, side.finished_at)}`
               : ''}

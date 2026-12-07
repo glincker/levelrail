@@ -4,6 +4,7 @@ import { CopyGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { Button } from './ui/button'
 import { useLogSearch } from '../queries/logs'
 import type { LogEntry } from '../types/logs'
+import { formatTime } from '@/lib/formatDate'
 
 const CONTEXT_WINDOW_MS = 30_000
 const CONTEXT_LINES = 5
@@ -76,7 +77,7 @@ export function LogEntryDetail({
       }`}
     >
       <span className="mr-2 tabular-nums">
-        {new Date(e.timestamp).toLocaleTimeString()}
+        {formatTime(new Date(e.timestamp))}
       </span>
       {e.message}
     </p>

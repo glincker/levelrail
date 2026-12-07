@@ -1011,6 +1011,18 @@
       "banner": "Деплои запускаются по push. Превью для pull request и статусы коммитов для Azure DevOps недоступны."
     }
   },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
+  },
   "securityPage": {
     "session": {
       "title": "Текущая сессия",
@@ -1619,6 +1631,7 @@
       "connected": "Подключён",
       "enabled": "Включён",
       "disabled": "Отключён",
+      "failing": "Сбои ({{streak}})",
       "test": "Тест",
       "sending": "Отправка...",
       "testOk": "Тестовое уведомление отправлено.",
@@ -2094,7 +2107,13 @@
       "deviceRemoving": "Удаление...",
       "deviceRemoveLabel": "Удалить доверенное устройство {{device}}",
       "deviceConfirmTitle": "Удалить доверенное устройство {{device}}?",
-      "deviceConsequence": "Это устройство придётся подтвердить снова при следующем входе."
+      "deviceConsequence": "Это устройство придётся подтвердить снова при следующем входе.",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      }
     },
     "providers": {
       "title": "Привязанные провайдеры входа",

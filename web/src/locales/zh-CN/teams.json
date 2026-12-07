@@ -54,7 +54,7 @@
     "email": "邮箱（可选）",
     "emailHint": "留空则生成一次性链接，任何持有该链接的人都可以兑换。",
     "role": "角色",
-    "expires": "过期时间（小时，可选）",
+    "expires": "Expires in",
     "submit": "创建邀请",
     "created": "邀请已创建。请立即复制链接，之后不再显示。",
     "copy": "复制链接",
@@ -68,6 +68,13 @@
       "accepted": "已接受",
       "revoked": "已撤销",
       "expired": "已过期"
+    },
+    "projects": "Projects the invite lands on",
+    "expiryDefault": "Default",
+    "expiry": {
+      "h24": "24 hours",
+      "h72": "72 hours",
+      "h168": "7 days"
     }
   },
   "events": {
@@ -143,5 +150,24 @@
   },
   "errors": {
     "generic": "请求失败：{{message}}"
+  },
+  "access": {
+    "button": "View access",
+    "action": "View access for {{name}}",
+    "title": "Access for {{name}}",
+    "hint": "What this account can do per project and app. Hover a No for the reason.",
+    "loading": "Loading access...",
+    "empty": "No projects are visible for this account.",
+    "resource": "Project and app",
+    "allowed": "{{ability}}: allowed",
+    "denied": "{{ability}}: denied",
+    "no": "No",
+    "abilities": {
+      "read": "Read",
+      "deploy": "Deploy",
+      "write": "Write",
+      "read_sensitive": "Read secrets",
+      "write_sensitive": "Write secrets"
+    }
   }
 }

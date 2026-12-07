@@ -99,24 +99,26 @@ export function DatabasesError({ message }: Readonly<{ message: string }>) {
   const { t } = useTranslation('databases')
   return (
     <DatabasesShell size="compact" empty={false}>
-      <EmptyState
-        icon={
-          <CircleAlertGlassIcon className="text-tone-danger" size="1.4em" />
-        }
-        title={t('list.errorTitle')}
-        description={`${t('list.errorBody')} ${message}`}
-        action={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              globalThis.location.reload()
-            }}
-          >
-            {t('list.retry')}
-          </Button>
-        }
-      />
+      <div role="alert">
+        <EmptyState
+          icon={
+            <CircleAlertGlassIcon className="text-tone-danger" size="1.4em" />
+          }
+          title={t('list.errorTitle')}
+          description={`${t('list.errorBody')} ${message}`}
+          action={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                globalThis.location.reload()
+              }}
+            >
+              {t('list.retry')}
+            </Button>
+          }
+        />
+      </div>
     </DatabasesShell>
   )
 }

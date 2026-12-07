@@ -25,6 +25,7 @@ import {
 } from '../queries/nodeCert'
 import type { NodeReenrollTokenResponse } from '../types/nodeCert'
 import type { NodeResource } from '../types/nodeDetail'
+import { formatTime } from '@/lib/formatDate'
 
 // Generates a re-enrollment token for an existing node and shows the
 // command once, the same shape as AddNodeDialog.
@@ -77,7 +78,7 @@ export function ReenrollNodeDialog({
               <TriangleAlertGlassIcon className="mt-0.5 size-6 shrink-0 text-tone-warning" />
               <p className="text-sm">
                 {t('reenroll.shownOnce', {
-                  time: new Date(created.expires_at).toLocaleTimeString(),
+                  time: formatTime(new Date(created.expires_at)),
                 })}
               </p>
             </div>

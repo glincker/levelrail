@@ -8,6 +8,7 @@ import {
   artifactDownloadUrl,
   usePipelineArtifacts,
 } from '../queries/pipelineExtras'
+import { formatDate } from '@/lib/formatDate'
 
 export function PipelineArtifactsPanel({
   app,
@@ -65,7 +66,7 @@ export function PipelineArtifactsPanel({
               </code>
               <span className="text-xs text-muted-foreground">
                 {t('artifacts.retention', {
-                  date: new Date(a.expires_at).toLocaleDateString(),
+                  date: formatDate(new Date(a.expires_at)),
                 })}
               </span>
               <a

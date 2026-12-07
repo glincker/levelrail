@@ -22,6 +22,7 @@ import type { CostBudgetStatus, SpendGuardMode } from '../../types/costExplorer'
 import { GuardModeField } from './GuardModeField'
 import { PausePreviewDialog } from './PausePreviewDialog'
 import { SpendMeter } from './SpendMeter'
+import { formatDate } from '@/lib/formatDate'
 
 function CapForm({
   budget,
@@ -195,7 +196,7 @@ export function ProjectSpendCard({
             </Badge>
             <span className="text-xs text-muted-foreground">
               {t('project.resets', {
-                date: new Date(budget.resets_at).toLocaleDateString(),
+                date: formatDate(new Date(budget.resets_at)),
               })}
             </span>
             {budget.guard_mode === 'block_deploys' ? (

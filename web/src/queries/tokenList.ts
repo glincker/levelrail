@@ -14,6 +14,7 @@ import { tokenKeys } from './tokens'
 import type {
   BulkRevokeResult,
   PruneResult,
+  SweepResult,
   TokenFilter,
   TokenGroupsPage,
   TokenPage,
@@ -170,6 +171,45 @@ export function usePruneTokens() {
     meta: { errorToast: false },
     fn: ({ days, dryRun }: { days: number; dryRun: boolean }) =>
       pruneTokens(days, dryRun),
+    invalidate: (vars) => (vars.dryRun ? [] : [tokenKeys.list()]),
+  })
+}
+
+async function sweepTokens(
+  unusedDays: number,
+  dryRun: boolean,
+  confirmCount?: number,
+): Promise<SweepResult> {
+  const res = await fetch('/api/v1/tokens/sweep', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      unused_days: unusedDays,
+      dry_run: dryRun,
+      confirm_count: dryRun ? undefined : confirmCount,
+    }),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `sweep tokens failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as SweepResult
+}
+
+export function useSweepTokens() {
+  return useApiMutation({
+    meta: { errorToast: false },
+    fn: ({
+      days,
+      dryRun,
+      confirmCount,
+    }: {
+      days: number
+      dryRun: boolean
+      confirmCount?: number
+    }) => sweepTokens(days, dryRun, confirmCount),
     invalidate: (vars) => (vars.dryRun ? [] : [tokenKeys.list()]),
   })
 }

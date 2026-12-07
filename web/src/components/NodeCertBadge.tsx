@@ -6,6 +6,7 @@ import type {
   NodeCertState,
 } from '../types/nodeCert'
 import { nodeCertLabel } from '../lib/nodeCertLabel'
+import { formatDateTime } from '@/lib/formatDate'
 
 const CERT_VARIANT: Record<
   NodeCertState,
@@ -33,7 +34,7 @@ export function NodeCertBadge({
   return (
     <Badge
       variant={CERT_VARIANT[cert.state]}
-      title={cert.not_after ? new Date(cert.not_after).toLocaleString() : ''}
+      title={cert.not_after ? formatDateTime(new Date(cert.not_after)) : ''}
     >
       {nodeCertLabel(cert)}
     </Badge>

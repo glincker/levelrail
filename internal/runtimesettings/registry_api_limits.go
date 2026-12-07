@@ -15,9 +15,27 @@ const (
 	KeyGitAccessNamesMax             = "git.access_names_max"
 	KeyExternalProbeConcurrency      = "databases.external_probe_concurrency"
 	KeyStatusBucketCacheSeconds      = "api.status_bucket_cache_seconds"
+	KeyExpensiveMaxInflight          = "api.expensive_max_inflight"
+	KeyExpensiveQueue                = "api.expensive_queue"
+	KeyExpensiveWaitMS               = "api.expensive_wait_ms"
 )
 
 func init() {
+	registerLimit(Definition{
+		Key: KeyExpensiveMaxInflight, Category: CategoryObservability, Default: "16", Apply: ApplyLive,
+		Title:       "Heavy reads at once",
+		Description: "Most summary and list reads that fan out to Docker or telemetry that run at the same time. The rest wait in a short queue. From 1 to 1000.",
+	}, 1, 1000)
+	registerLimit(Definition{
+		Key: KeyExpensiveQueue, Category: CategoryObservability, Default: "64", Apply: ApplyLive,
+		Title:       "Heavy reads queue length",
+		Description: "How many heavy reads may wait for a slot; past this the answer is 429 with Retry-After and the code overloaded. From 1 to 10000.",
+	}, 1, 10000)
+	registerLimit(Definition{
+		Key: KeyExpensiveWaitMS, Category: CategoryObservability, Default: "2000", Apply: ApplyLive,
+		Title:       "Heavy reads max wait",
+		Description: "Milliseconds a queued heavy read waits for a slot before it gets 429 with Retry-After. From 100 to 30000.",
+	}, 100, 30000)
 	registerLimit(Definition{
 		Key: KeyStatusBucketCacheSeconds, Category: CategoryObservability, Default: "5", Apply: ApplyLive,
 		Title:       "App status count cache",

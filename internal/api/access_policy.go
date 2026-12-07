@@ -214,6 +214,9 @@ func (rt *Router) checkSessionRules(w http.ResponseWriter, r *http.Request, sub 
 		writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
 		return false
 	}
+	if !rt.checkSessionBinding(w, r, sub, act) {
+		return false
+	}
 	if v := rules.SessionAge(now, act.CreatedAt, act.LastSeenAt, act.Seen); v != accesspolicy.Allowed {
 		rt.sessions.revoke(sub.token)
 		setSessionCookie(w, r, "", time.Time{})

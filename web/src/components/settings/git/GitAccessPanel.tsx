@@ -31,6 +31,7 @@ import type { GitProviderConnection } from '../../../types/gitConnections'
 import { GitConnectionRow } from '../GitConnectionRow'
 import { GitCredentialStatus } from './GitCredentialStatus'
 import { RotateGitTokenDialog } from './RotateGitTokenDialog'
+import { formatDate, formatDateTime } from '@/lib/formatDate'
 
 const CAP_STATE = {
   allowed: { Icon: CircleCheckGlassIcon, tone: 'text-tone-success' },
@@ -235,14 +236,14 @@ export function GitAccessPanel({
               </Fact>
               <Fact label={t('access.expires')}>
                 {connection.expires_at || info?.expires_at
-                  ? new Date(
-                      connection.expires_at ?? info?.expires_at ?? '',
-                    ).toLocaleDateString()
+                  ? formatDate(
+                      new Date(connection.expires_at ?? info?.expires_at ?? ''),
+                    )
                   : t('credential.noExpiry')}
               </Fact>
               <Fact label={t('access.lastUsed')}>
                 {info?.last_used_at
-                  ? new Date(info.last_used_at).toLocaleString()
+                  ? formatDateTime(new Date(info.last_used_at))
                   : none}
               </Fact>
             </dl>

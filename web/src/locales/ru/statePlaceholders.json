@@ -515,6 +515,16 @@
       "title": "Сертификатов пока нет",
       "body": "Сертификаты выпускаются автоматически, когда вы добавляете домен к приложению.",
       "action": "Добавить домен"
+    },
+    "domains": {
+      "title": "No domains yet",
+      "body": "Point a domain at an app and a certificate is issued for it automatically.",
+      "action": "Add a domain"
+    },
+    "storage": {
+      "title": "Nothing stored yet",
+      "body": "Images, volumes and caches show up here once an app deploys on this node.",
+      "action": "Deploy an app"
     }
   }
 }

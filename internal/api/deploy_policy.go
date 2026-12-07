@@ -17,6 +17,7 @@ const (
 	policyOverrideReasonCode    = "policy_override_reason_required"
 	policySignersRequiredCode   = "policy_signers_required"
 	appEventPolicySignature     = "policy.signature"
+	appEventPolicyProvenance    = "policy.provenance"
 	appEventPolicyOverride      = "policy.override"
 )
 
@@ -102,6 +103,10 @@ func (rt *Router) policyGate(w http.ResponseWriter, r *http.Request, svc store.D
 	subj.Signature = rt.signatureVerdict(r.Context(), set, svc.Image)
 	if subj.Signature != nil {
 		rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: appEventPolicySignature, Title: "Image signature checked", Detail: signatureVerdictNote(subj.Signature)})
+	}
+	subj.Provenance = rt.provenanceVerdict(r.Context(), set, svc)
+	if subj.Provenance != nil {
+		rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: appEventPolicyProvenance, Title: "Image provenance checked", Detail: subj.Provenance.Note()})
 	}
 	vs := policy.Evaluate(set, subj)
 	for _, v := range vs {

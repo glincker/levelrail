@@ -20,6 +20,15 @@ func dashboardBaseURL() string {
 	return ""
 }
 
+// actionLinkBaseURL keeps signed links off unless the address is https or set explicitly, so a token never travels over plain http by default.
+func actionLinkBaseURL() string {
+	base := dashboardBaseURL()
+	if strings.TrimSpace(os.Getenv("APP_DASHBOARD_URL")) != "" || strings.HasPrefix(base, "https://") {
+		return base
+	}
+	return ""
+}
+
 // alertDashboardLink maps an app to its alerts page for notification links.
 func alertDashboardLink() func(app string) string {
 	base := dashboardBaseURL()

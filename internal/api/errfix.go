@@ -40,6 +40,7 @@ var codeGuides = map[string]errorGuide{
 	errCodeDatabaseBusy:        {fixID: "request.retry", next: "Wait a few seconds and retry."},
 	errCodeRegistryUnreachable: {fixID: "registries.check", next: "Check the registry address and the server network, then retry."},
 	errCodeTimeout:             {fixID: "request.retry", next: "Retry once, and check the server load if it repeats."},
+	errCodeOverloaded:          {fixID: "request.retry", next: "Wait for the Retry-After seconds and retry, or ask a root user to raise api.expensive_max_inflight."},
 	errCodeInternal:            {fixID: "support.request_id", next: "Retry, and if it repeats send the request id to the operator."},
 }
 

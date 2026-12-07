@@ -7,6 +7,7 @@ import {
   type NodeTimelineSegment,
   type TimelineWindow,
 } from '../../queries/nodeInsight'
+import { formatDateTime } from '@/lib/formatDate'
 
 const WINDOWS: TimelineWindow[] = ['24h', '168h', '720h']
 const STRIP_WIDTH = 1000
@@ -51,7 +52,7 @@ function Strip({
             height={24}
             className={STATE_FILL[s.state] ?? 'fill-muted'}
           >
-            <title>{`${s.state}: ${new Date(s.from).toLocaleString()}`}</title>
+            <title>{`${s.state}: ${formatDateTime(new Date(s.from))}`}</title>
           </rect>
         )
         return rect

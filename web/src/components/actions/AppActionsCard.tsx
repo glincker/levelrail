@@ -11,6 +11,7 @@ import type { Deployment, DeploymentListPage } from '../../types/deployment'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { formatDateTime } from '@/lib/formatDate'
 
 const DEPLOYS_SHOWN = 3
 const CHANGES_SHOWN = 5
@@ -28,7 +29,7 @@ async function fetchRecentDeploys(app: string): Promise<Deployment[]> {
   return ((await res.json()) as DeploymentListPage).items
 }
 
-const when = (iso: string) => new Date(iso).toLocaleString()
+const when = (iso: string) => formatDateTime(new Date(iso))
 
 function DeployLine({ d }: Readonly<{ d: Deployment }>) {
   const { t } = useTranslation('appOverview')

@@ -40,6 +40,8 @@ export interface NotificationChannel {
   notify_device_login_expired: boolean
   // Custom message text with {{app}} style variables, empty for the default.
   message_template?: string
+  // Failed deliveries in a row, 0 when the last send worked.
+  failing_streak?: number
   created_at: string
   updated_at: string
 }

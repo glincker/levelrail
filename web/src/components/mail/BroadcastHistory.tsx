@@ -18,6 +18,7 @@ import {
   type MailBroadcast,
   type MailBroadcastStatus,
 } from '../../queries/mail'
+import { formatDateTime } from '@/lib/formatDate'
 
 const STATUS_VARIANT: Record<
   MailBroadcastStatus,
@@ -152,11 +153,13 @@ export function BroadcastHistory({
                   total: b.total,
                 })}
                 {' - '}
-                {new Date(
-                  b.status === 'scheduled' && b.scheduled_at
-                    ? b.scheduled_at
-                    : b.created_at,
-                ).toLocaleString()}
+                {formatDateTime(
+                  new Date(
+                    b.status === 'scheduled' && b.scheduled_at
+                      ? b.scheduled_at
+                      : b.created_at,
+                  ),
+                )}
               </p>
             </li>
           )

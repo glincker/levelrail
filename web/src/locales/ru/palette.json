@@ -31,7 +31,9 @@
     "related": "Связанное",
     "Languages": "Языки",
     "Create": "Создать",
-    "Ask": "Не нашли?"
+    "Ask": "Не нашли?",
+    "Page actions": "Page actions",
+    "Jump": "Jump to"
   },
   "kind": {
     "app": "Приложения",
@@ -327,5 +329,18 @@
       "lists": "Lists",
       "deployments": "Deployments page"
     }
+  },
+  "pageActions": {
+    "restart": "Restart {{name}}",
+    "redeploy": "Redeploy {{name}}",
+    "addDomain": "Add a domain to {{name}}",
+    "backupNow": "Back up {{name}} now",
+    "openConsole": "Open the console of {{name}}",
+    "cordon": "Cordon {{name}}",
+    "uncordon": "Uncordon {{name}}",
+    "checkTls": "Check TLS for {{name}}",
+    "reissueCert": "Re-issue the certificate for {{name}}",
+    "cordoned": "Cordoned \"{{name}}\".",
+    "uncordoned": "Uncordoned \"{{name}}\"."
   }
 }

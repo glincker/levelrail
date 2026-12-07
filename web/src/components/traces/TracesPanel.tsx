@@ -22,6 +22,7 @@ import { useTraces, useTracing } from '../../queries/traces'
 import { TraceSwitchCard } from './TraceSwitchCard'
 import { TraceWaterfall } from './TraceWaterfall'
 import { TracingSetupCard } from './TracingSetupCard'
+import { formatTime } from '@/lib/formatDate'
 
 const SETUP_ID = 'tracing-setup'
 const WINDOWS = ['15', '60', '360', '1440'] as const
@@ -146,7 +147,7 @@ export function TracesPanel({ app }: { app: string }) {
                         {tr.root_name}
                       </span>
                       <span className="block text-xs text-muted-foreground">
-                        {new Date(tr.start_ns / 1_000_000).toLocaleTimeString()}{' '}
+                        {formatTime(new Date(tr.start_ns / 1_000_000))}{' '}
                         <span className="font-mono">
                           {tr.trace_id.slice(0, 8)}
                         </span>

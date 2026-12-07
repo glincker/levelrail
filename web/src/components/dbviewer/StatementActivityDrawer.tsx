@@ -9,6 +9,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { useStatementAudit } from '../../queries/databaseViewer'
+import { formatDateTime } from '@/lib/formatDate'
 
 const ROWS = 50
 
@@ -81,7 +82,7 @@ export function StatementActivityDrawer({
                 {items.map((row) => (
                   <tr key={row.id} className="border-t align-top">
                     <td className="whitespace-nowrap py-1.5 pr-3">
-                      {new Date(row.at).toLocaleString()}
+                      {formatDateTime(new Date(row.at))}
                     </td>
                     <td className="py-1.5 pr-3">
                       {row.principal_name || row.principal_id}

@@ -88,6 +88,16 @@ type Session struct {
 	LastSeenAt time.Time `json:"last_seen_at"`
 	ExpiresAt  time.Time `json:"expires_at"`
 	Current    bool      `json:"current"`
+	// Binding is the coarse sign-in fingerprint and last change; absent on older servers.
+	Binding *SessionBinding `json:"binding,omitempty"`
+}
+
+// SessionBinding mirrors internal/api's sessionBinding: coarse values only.
+type SessionBinding struct {
+	Browser    string     `json:"browser"`
+	Network    string     `json:"network"`
+	Mismatch   string     `json:"mismatch,omitempty"`
+	MismatchAt *time.Time `json:"mismatch_at,omitempty"`
 }
 
 // SessionToken is the subset of an API token the sessions view shows.

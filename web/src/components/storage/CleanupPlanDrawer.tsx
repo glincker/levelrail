@@ -36,6 +36,7 @@ import {
   type PlanGroup,
   type PlanRow,
 } from './cleanupPlan'
+import { formatDateTime } from '@/lib/formatDate'
 
 interface Props {
   open: boolean
@@ -392,7 +393,7 @@ function HistoryList({ enabled }: { enabled: boolean }) {
             className="text-sm tabular-nums"
             title={t('history.time')}
           >
-            {new Date(r.started_at).toLocaleString()}
+            {formatDateTime(new Date(r.started_at))}
           </time>
           <span className="text-xs text-muted-foreground">
             {r.actor

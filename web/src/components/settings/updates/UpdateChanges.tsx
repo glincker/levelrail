@@ -5,6 +5,7 @@ import { ReleaseNotes } from '../ReleaseNotes'
 import { UpgradeNow } from '../UpgradeNow'
 import { LazySection } from './LazySection'
 import { UpdateMigrations } from './UpdateMigrations'
+import { formatDate } from '@/lib/formatDate'
 
 function Notes({ status }: { status: UpdateStatus }) {
   const { t } = useTranslation('updates')
@@ -16,7 +17,7 @@ function Notes({ status }: { status: UpdateStatus }) {
       <p className="text-xs text-muted-foreground">
         {published
           ? t('quick.released', {
-              date: new Date(published).toLocaleDateString(),
+              date: formatDate(new Date(published)),
             })
           : t('changes.releasedUnknown')}
       </p>

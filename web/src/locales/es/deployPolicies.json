@@ -72,6 +72,10 @@
     "require_image_signature": {
       "title": "Exigir imagen firmada",
       "hint": "Solo se despliegan imágenes fijadas por digest y firmadas por un firmante de confianza."
+    },
+    "require_provenance_commit_match": {
+      "title": "Require provenance to match the commit",
+      "hint": "Git built images whose attestation names another commit are blocked. Images without provenance pass."
     }
   },
   "save": "Guardar política",

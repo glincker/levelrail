@@ -19,6 +19,7 @@ import { EmptyState } from './ui/empty-state'
 import { Skeleton } from './ui/skeleton'
 import { TimeRangeControls } from './TimeRangeControls'
 import { ResponsiveTable, type ResponsiveColumn } from './ui/responsive-table'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Slow query log viewer for a Postgres/MySQL database, the slow-query
 // counterpart to DatabaseLogSearchPanel: same time-range presets and
@@ -305,7 +306,7 @@ function buildColumns(
       cardLabel: 'Timestamp',
       cell: ({ entry }) => (
         <span className="text-xs text-muted-foreground">
-          {new Date(entry.timestamp).toLocaleString()}
+          {formatDateTime(new Date(entry.timestamp))}
         </span>
       ),
     },

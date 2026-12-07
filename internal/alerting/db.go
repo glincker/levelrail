@@ -20,6 +20,8 @@ type DB struct {
 
 	// onHistory runs after a history row is written, so the dashboard can follow the inbox live.
 	onHistory atomic.Pointer[func()]
+	// onDelivery runs after a channel delivery record is written, so a failing streak can be checked.
+	onDelivery atomic.Pointer[func(ctx context.Context, channelID string)]
 
 	secretsMu      sync.RWMutex
 	channelSecrets ChannelSecrets
@@ -71,4 +73,13 @@ func (db *DB) SetHistoryNotifier(fn func()) {
 		return
 	}
 	db.onHistory.Store(&fn)
+}
+
+// SetDeliveryNotifier installs fn, called after every recorded channel delivery; nil removes it.
+func (db *DB) SetDeliveryNotifier(fn func(ctx context.Context, channelID string)) {
+	if fn == nil {
+		db.onDelivery.Store(nil)
+		return
+	}
+	db.onDelivery.Store(&fn)
 }

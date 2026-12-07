@@ -24,6 +24,7 @@ import {
   type AgentSession,
 } from '../../queries/migrateAgent'
 import { MigrateAgentVerify } from './MigrateAgentVerify'
+import { formatDateTime } from '@/lib/formatDate'
 
 function stateVariant(s: AgentSession['state']) {
   if (s === 'connected') return 'success'
@@ -114,7 +115,7 @@ function SessionCard({ session }: { session: AgentSession }) {
           {session.session_expires_at ? (
             <span className="text-sm text-muted-foreground">
               {t('agent.endsBy', {
-                at: new Date(session.session_expires_at).toLocaleString(),
+                at: formatDateTime(new Date(session.session_expires_at)),
               })}
             </span>
           ) : null}

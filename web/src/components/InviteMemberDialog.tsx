@@ -40,6 +40,7 @@ import { isFeatureVisible } from '../lib/experimental'
 import { hasAbility } from '../types/token'
 import type { Ability } from '../types/token'
 import type { CreateInviteResponse } from '../queries/invites'
+import { formatDateTime } from '@/lib/formatDate'
 
 // AbilityWrite-gated (POST /api/v1/invites, internal/api/invites.go's
 // handleCreateInvite doc comment), not AbilityRoot: any session holding
@@ -178,7 +179,7 @@ export function InviteMemberDialog({
               </Button>
             </div>
             <p className="text-sm text-muted-foreground">
-              Expires {new Date(created.expires_at).toLocaleString()}. If no
+              Expires {formatDateTime(new Date(created.expires_at))}. If no
               email capability is configured, this link is the only way they can
               accept.
             </p>

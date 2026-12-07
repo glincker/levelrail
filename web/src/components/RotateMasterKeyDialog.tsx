@@ -23,6 +23,7 @@ import { HelpLink } from './HelpLink'
 import { useRotateMasterKey } from '../queries/masterKey'
 import type { RotateMasterKeyResult } from '../queries/masterKey'
 import { activeClient } from '../lib/cliCommand'
+import { formatDateTime } from '@/lib/formatDate'
 
 const CONFIRM_PHRASE = 'ROTATE'
 
@@ -82,7 +83,7 @@ export function RotateMasterKeyDialog() {
                 Master key rotated
               </DialogTitle>
               <DialogDescription>
-                Rotated at {new Date(result.rotatedAt).toLocaleString()}. Every
+                Rotated at {formatDateTime(new Date(result.rotatedAt))}. Every
                 stored secret was re-wrapped under the new key; nothing else
                 changed.
               </DialogDescription>

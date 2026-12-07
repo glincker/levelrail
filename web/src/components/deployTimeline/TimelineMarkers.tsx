@@ -19,6 +19,7 @@ import {
   type TimelineDeploy,
 } from '../../lib/deployTimeline'
 import { spreadOffset } from '../../lib/timelineLayout'
+import { formatDateTime } from '@/lib/formatDate'
 
 export type ActiveHandler = (
   d: TimelineDeploy | null,
@@ -40,7 +41,7 @@ function useBarLabel() {
       status: t(`status.${d.status}` as 'status.ready', {
         defaultValue: d.status,
       }),
-      when: new Date(d.started_at).toLocaleString(),
+      when: formatDateTime(new Date(d.started_at)),
       duration,
     })
   }
@@ -243,7 +244,7 @@ export function AlertMarker({
   const left = ((at - windowStart) / (windowEnd - windowStart)) * 100
   const label = t('chart.alertLabel', {
     rule: alert.rule_name,
-    when: new Date(alert.at).toLocaleString(),
+    when: formatDateTime(new Date(alert.at)),
   })
   return (
     <span

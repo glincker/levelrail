@@ -26,6 +26,7 @@ import { NodeCertBadge } from './NodeCertBadge'
 import { NodeNeverConnectedBadge } from './NodeNeverConnected'
 import { NodeCPUCell, NodeMemoryCell } from './NodeUtilizationCells'
 import { CopyAsCommand } from './CopyAsCommand'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Same anatomy as DATABASE_LIST_GRID: icon, name with status beneath, lg-only
 // columns, trailing kebab. Shared by the sticky header and every row.
@@ -60,7 +61,7 @@ export function NodeRow({
     }
   }
   const lastSeen = node.last_seen_at
-    ? new Date(node.last_seen_at).toLocaleString()
+    ? formatDateTime(new Date(node.last_seen_at))
     : t('list.never')
 
   return (
@@ -166,6 +167,7 @@ export function NodeRow({
             <Button
               variant="ghost"
               size="icon-sm"
+              className="max-md:min-h-11 max-md:min-w-11"
               aria-label={t('row.actions', { name: node.name })}
             >
               <EllipsisGlassIcon size="1.4em" aria-hidden="true" />

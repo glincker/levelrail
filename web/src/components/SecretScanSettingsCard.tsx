@@ -17,6 +17,7 @@ import {
   useUnallowSecretFingerprint,
 } from '../queries/secretScan'
 import type { SecretScanPolicy, SecretScanSettings } from '../types/secretScan'
+import { formatDate } from '@/lib/formatDate'
 
 const POLICIES: SecretScanPolicy[] = ['off', 'warn', 'block']
 
@@ -110,7 +111,7 @@ function AllowList({
                 <p className="text-xs text-muted-foreground">
                   {t('settings.allowedBy', {
                     actor: e.actor,
-                    date: new Date(e.created_at).toLocaleDateString(),
+                    date: formatDate(new Date(e.created_at)),
                   })}
                 </p>
               </div>

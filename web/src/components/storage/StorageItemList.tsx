@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LockGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
+import { StorageEmptyState } from '../empty/StorageEmptyState'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { RelativeTime } from '@/components/kit'
@@ -257,11 +258,19 @@ export function StorageItemList({
           </Button>
         </div>
       )}
-      {!loading && !failed && groups.length === 0 && (
-        <p className="px-1 py-6 text-sm text-muted-foreground">
-          {query || activeFilter ? t('emptyFiltered') : t('empty')}
-        </p>
-      )}
+      {!loading &&
+        !failed &&
+        groups.length === 0 &&
+        !query &&
+        !activeFilter && <StorageEmptyState total={groups.length} />}
+      {!loading &&
+        !failed &&
+        groups.length === 0 &&
+        (query || activeFilter) && (
+          <p className="px-1 py-6 text-sm text-muted-foreground">
+            {t('emptyFiltered')}
+          </p>
+        )}
 
       {!loading && !failed && groups.length > 0 && (
         <div className="overflow-hidden rounded-lg border bg-card">

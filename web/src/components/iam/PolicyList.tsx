@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import type { PolicyResource } from '../../queries/iamPolicies'
 import type { IamPrincipal } from '../../queries/iamBuilder'
 import { VirtualRows } from './VirtualRows'
+import { formatDate } from '@/lib/formatDate'
 
 /** PolicyList is the scannable policy index: rule mix, how many principals each applies to, and when it last changed. */
 export function PolicyList({
@@ -73,7 +74,7 @@ export function PolicyList({
                 : t('list.appliesToCount', { count: n })}
             </span>
             <span className="hidden w-32 shrink-0 text-xs text-muted-foreground lg:block">
-              {new Date(p.updated_at).toLocaleDateString()}
+              {formatDate(new Date(p.updated_at))}
             </span>
             <Button size="sm" variant="outline" onClick={() => onOpen(p)}>
               {t('list.open')}

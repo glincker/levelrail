@@ -49,6 +49,8 @@ type CertInfo struct {
 	OriginCA bool
 	// HasOCSPResponder is true when the leaf names an OCSP responder, so a missing staple is meaningful.
 	HasOCSPResponder bool
+	// Serial is the leaf serial in lowercase hex without leading zeros.
+	Serial string
 }
 
 // Certificate expiry buckets reported by CertExpiryStatus.
@@ -119,6 +121,7 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 			OriginCA:  isOriginCACert(cert),
 
 			HasOCSPResponder: len(cert.OCSPServer) > 0,
+			Serial:           cert.SerialNumber.Text(16),
 		})
 	}
 

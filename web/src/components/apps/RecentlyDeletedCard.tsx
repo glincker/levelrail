@@ -9,6 +9,7 @@ import {
   usePurgeRecentlyDeleted,
   useRestoreRecentlyDeleted,
 } from '../../queries/recentlyDeleted'
+import { formatDate } from '@/lib/formatDate'
 
 // Hidden while nothing was deleted inside the undo window.
 export function RecentlyDeletedCard() {
@@ -44,7 +45,7 @@ export function RecentlyDeletedCard() {
                   {t(`recentlyDeleted.kind.${entry.kind}`)}
                   {' · '}
                   {t('recentlyDeleted.expires', {
-                    date: new Date(entry.expires_at).toLocaleDateString(),
+                    date: formatDate(new Date(entry.expires_at)),
                   })}
                   {entry.last_backup
                     ? ` · ${t('recentlyDeleted.withBackup')}`

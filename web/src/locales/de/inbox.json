@@ -190,7 +190,9 @@
     "more": "Weitere Alarmeinstellungen",
     "silences": "Stummschaltungen",
     "maintenance": "Wartung",
-    "back": "Zurück zu Alarmen"
+    "back": "Zurück zu Alarmen",
+    "retry": "Retry",
+    "loading": "Loading alerts"
   },
   "ack": {
     "title": "Alarm bestätigen",

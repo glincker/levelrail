@@ -1035,6 +1035,23 @@
       ],
       "type": "object"
     },
+    "DeployProvenanceResource": {
+      "properties": {
+        "builder": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "match": {
+          "type": "boolean"
+        },
+        "source_uri": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "DnsRecordResource": {
       "properties": {
         "name": {
@@ -1443,6 +1460,9 @@
         },
         "preview_image_url": {
           "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/components/schemas/DeployProvenanceResource"
         },
         "publish_state": {
           "type": "string"

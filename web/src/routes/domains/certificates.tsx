@@ -5,6 +5,7 @@ import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Banner } from '@/components/ui/banner'
 import { AutoHostList } from '../../components/certificates/AutoHostList'
 import { CertBudgetCard } from '../../components/certificates/CertBudgetCard'
+import { CTWatchCard } from '../../components/certificates/CTWatchCard'
 import { CertificateCenterTable } from '../../components/CertificateCenterTable'
 import { CertificatesEmptyState } from '../../components/empty/CertificatesEmptyState'
 import { HelpLink } from '../../components/HelpLink'
@@ -79,6 +80,7 @@ function CertificatesTab() {
         </Banner>
       ) : null}
       <CertBudgetCard />
+      <CTWatchCard />
       {rows.length === 0 ? (
         <CertificatesEmptyState total={rows.length} />
       ) : (

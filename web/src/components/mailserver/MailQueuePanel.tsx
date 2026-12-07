@@ -13,6 +13,7 @@ import {
 } from '../../queries/mailMailboxes'
 import { StepUpDialog } from '../env/StepUpDialog'
 import { PanelCard, Reason } from './mailPanelUi'
+import { formatDateTime } from '@/lib/formatDate'
 
 /** Instance-wide queue. Hidden when the API refuses it for this caller. */
 export function MailQueuePanel() {
@@ -112,7 +113,7 @@ export function MailQueuePanel() {
                   <td className="py-1.5 pr-3 whitespace-nowrap">
                     {m.hold
                       ? t('queue.held')
-                      : new Date(m.next_attempt).toLocaleString()}
+                      : formatDateTime(new Date(m.next_attempt))}
                   </td>
                   <td className="py-1.5 pr-3 break-words">
                     {m.last_error ?? ''}

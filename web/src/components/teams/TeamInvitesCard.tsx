@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -18,6 +19,8 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { toast } from '@/components/ui/toast'
+import { useTeamScope } from '../../lib/teamScope'
+import { projectListQueryOptions } from '../../queries/projects'
 import {
   teamInvitesQueryOptions,
   useCreateTeamInvite,
@@ -32,6 +35,9 @@ function inviteRoles(myRole: TeamResource['role'], root: boolean): TeamRole[] {
     ? ['admin', 'developer', 'viewer']
     : ['developer', 'viewer']
 }
+
+// Only lifetimes shorter than the server default are offered; empty keeps the default.
+const EXPIRY_HOURS = ['24', '72', '168'] as const
 
 function absoluteLink(link: string): string {
   return link.startsWith('/') ? `${window.location.origin}${link}` : link
@@ -54,6 +60,14 @@ export function TeamInvitesCard({
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<TeamRole>('developer')
   const [hours, setHours] = useState('')
+  const scope = useTeamScope()
+  const { data: allProjects = [] } = useQuery(projectListQueryOptions())
+  const teamProjects = allProjects.filter((p) => p.org_id === team.id)
+  const [picked, setPicked] = useState<string[] | null>(null)
+  // Prefilled with the project the shell is scoped to, when it belongs to this team.
+  const selected =
+    picked ??
+    teamProjects.filter((p) => p.id === scope.project).map((p) => p.id)
   const [link, setLink] = useState('')
 
   const fail = (e: Error) =>
@@ -106,6 +120,7 @@ export function TeamInvitesCard({
                 email: email.trim(),
                 role,
                 expires_in_hours: Number.isNaN(n) ? undefined : n,
+                project_ids: selected.length > 0 ? selected : undefined,
               },
               {
                 onSuccess: (inv) => {
@@ -156,18 +171,52 @@ export function TeamInvitesCard({
             <FieldLabel htmlFor="invite-hours">
               {t('invites.expires')}
             </FieldLabel>
-            <Input
-              id="invite-hours"
-              inputMode="numeric"
-              value={hours}
-              onChange={(e) => {
-                setHours(e.target.value)
+            <Select
+              value={hours === '' ? 'default' : hours}
+              onValueChange={(next) => {
+                setHours(!next || next === 'default' ? '' : next)
               }}
-            />
+            >
+              <SelectTrigger id="invite-hours" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="default">
+                  {t('invites.expiryDefault')}
+                </SelectItem>
+                {EXPIRY_HOURS.map((h) => (
+                  <SelectItem key={h} value={h}>
+                    {t(`invites.expiry.h${h}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
           <Button type="submit" disabled={create.isPending}>
             {t('invites.submit')}
           </Button>
+          {teamProjects.length > 0 && (
+            <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:col-span-full">
+              <legend className="mb-1 text-xs font-medium text-muted-foreground">
+                {t('invites.projects')}
+              </legend>
+              {teamProjects.map((p) => (
+                <label key={p.id} className="flex items-center gap-1.5 text-sm">
+                  <Checkbox
+                    checked={selected.includes(p.id)}
+                    onCheckedChange={(on) => {
+                      setPicked(
+                        on
+                          ? [...selected, p.id]
+                          : selected.filter((id) => id !== p.id),
+                      )
+                    }}
+                  />
+                  {p.name}
+                </label>
+              ))}
+            </fieldset>
+          )}
         </form>
         {link !== '' && (
           <div className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2">

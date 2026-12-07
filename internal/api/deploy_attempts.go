@@ -310,6 +310,9 @@ type deployAttemptResource struct {
 	// Exit is set by the single-deploy endpoint when the release's container
 	// stopped before it could serve: how, and its last output.
 	Exit *deployExitResource `json:"exit,omitempty"`
+	// Provenance is set by the single-deploy endpoint when the image carries a
+	// build attestation; unsigned display data.
+	Provenance *deployProvenanceResource `json:"provenance,omitempty"`
 }
 
 // applyWait fills the queue and wait fields of res for attempt a.

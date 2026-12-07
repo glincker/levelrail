@@ -1,27 +1,25 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
-	"os"
-	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/identity"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// teamInviteTTLEnv overrides how long a team invite link stays valid.
-const teamInviteTTLEnv = "APP_TEAM_INVITE_TTL_HOURS"
-
-const defaultTeamInviteTTL = 7 * 24 * time.Hour
-
-func teamInviteTTL(requestedHours int) time.Duration {
-	ttl := defaultTeamInviteTTL
-	if n, err := strconv.Atoi(os.Getenv(teamInviteTTLEnv)); err == nil && n > 0 {
-		ttl = time.Duration(n) * time.Hour
+// teamInviteTTL is the runtime setting's lifetime, or a shorter requested one.
+func (rt *Router) teamInviteTTL(ctx context.Context, requestedHours int) time.Duration {
+	ttl := 7 * 24 * time.Hour
+	if rs := rt.RuntimeSettings(); rs != nil {
+		if d := rs.Duration(ctx, runtimesettings.KeyTeamsInviteTTL); d > 0 {
+			ttl = d
+		}
 	}
 	if requestedHours > 0 && time.Duration(requestedHours)*time.Hour < ttl {
 		return time.Duration(requestedHours) * time.Hour
@@ -30,15 +28,16 @@ func teamInviteTTL(requestedHours int) time.Duration {
 }
 
 type teamInviteResource struct {
-	ID         string  `json:"id"`
-	TeamID     string  `json:"team_id"`
-	Email      string  `json:"email"`
-	Role       string  `json:"role"`
-	CreatedAt  string  `json:"created_at"`
-	ExpiresAt  string  `json:"expires_at"`
-	AcceptedAt *string `json:"accepted_at,omitempty"`
-	RevokedAt  *string `json:"revoked_at,omitempty"`
-	Status     string  `json:"status"`
+	ID         string   `json:"id"`
+	TeamID     string   `json:"team_id"`
+	Email      string   `json:"email"`
+	Role       string   `json:"role"`
+	CreatedAt  string   `json:"created_at"`
+	ExpiresAt  string   `json:"expires_at"`
+	AcceptedAt *string  `json:"accepted_at,omitempty"`
+	RevokedAt  *string  `json:"revoked_at,omitempty"`
+	ProjectIDs []string `json:"project_ids,omitempty"`
+	Status     string   `json:"status"`
 	// Token and Link are returned once, on creation only.
 	Token string `json:"token,omitempty"`
 	Link  string `json:"link,omitempty"`
@@ -46,7 +45,7 @@ type teamInviteResource struct {
 
 func toTeamInviteResource(inv store.TeamInvite, now time.Time) teamInviteResource {
 	out := teamInviteResource{ID: inv.ID, TeamID: inv.TeamID, Email: inv.Email, Role: inv.Role,
-		CreatedAt: inv.CreatedAt.UTC().Format(time.RFC3339), ExpiresAt: inv.ExpiresAt.UTC().Format(time.RFC3339)}
+		ProjectIDs: inv.ProjectIDs, CreatedAt: inv.CreatedAt.UTC().Format(time.RFC3339), ExpiresAt: inv.ExpiresAt.UTC().Format(time.RFC3339)}
 	switch {
 	case inv.AcceptedAt != nil:
 		s := inv.AcceptedAt.UTC().Format(time.RFC3339)
@@ -91,10 +90,38 @@ type createTeamInviteRequest struct {
 	Email          string `json:"email"`
 	Role           string `json:"role"`
 	ExpiresInHours int    `json:"expires_in_hours"`
+	// ProjectIDs picks the landing project only (the first one); the role applies to the whole team.
+	ProjectIDs []string `json:"project_ids"`
+}
+
+// inviteProjectsProblem checks every project belongs to the team and that the
+// caller holds at least the invited role on it, so an invite never grants above the inviter.
+func (rt *Router) inviteProjectsProblem(ctx context.Context, teamID, role string, ids []string) (int, string) {
+	db := rt.teamDB()
+	scope, _ := callerTeamScope(ctx)
+	seen := map[string]bool{}
+	for _, id := range ids {
+		if seen[id] {
+			return http.StatusBadRequest, "project_ids lists " + id + " twice"
+		}
+		seen[id] = true
+		if db == nil {
+			return http.StatusBadRequest, "projects are not available"
+		}
+		owner, err := db.TeamOfProject(ctx, id)
+		if err != nil || owner != teamID {
+			return http.StatusBadRequest, "project " + id + " is not in this team"
+		}
+		if scope != nil && !store.TeamRoleAtLeast(scope.roleFor(&store.ResourceOwner{TeamID: teamID, ProjectID: id}), role) {
+			return http.StatusForbidden, "you do not hold the " + role + " role on project " + id
+		}
+	}
+	return 0, ""
 }
 
 // handleCreateTeamInvite handles POST /api/v1/teams/{id}/invites. An empty
-// email makes a link anyone holding it can redeem once.
+// email makes a link anyone holding it can redeem once. project_ids sets the
+// landing project only; the role applies to the whole team.
 func (rt *Router) handleCreateTeamInvite(w http.ResponseWriter, r *http.Request) {
 	teamID := r.PathValue("id")
 	var req createTeamInviteRequest
@@ -130,6 +157,10 @@ func (rt *Router) handleCreateTeamInvite(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusForbidden, "an admin can only invite developers and viewers")
 		return
 	}
+	if status, msg := rt.inviteProjectsProblem(r.Context(), teamID, req.Role, req.ProjectIDs); status != 0 {
+		writeError(w, status, msg)
+		return
+	}
 	plain, err := randomToken()
 	if err != nil {
 		rt.internalError(w, "api: create team invite: token", err)
@@ -142,7 +173,7 @@ func (rt *Router) handleCreateTeamInvite(w http.ResponseWriter, r *http.Request)
 	}
 	now := time.Now()
 	inv := store.TeamInvite{ID: id, TeamID: teamID, Email: req.Email, Role: req.Role, TokenHash: hashToken(plain),
-		CreatedBy: caller.userID, CreatedAt: now, ExpiresAt: now.Add(teamInviteTTL(req.ExpiresInHours))}
+		CreatedBy: caller.userID, CreatedAt: now, ExpiresAt: now.Add(rt.teamInviteTTL(r.Context(), req.ExpiresInHours)), ProjectIDs: req.ProjectIDs}
 	if err := rt.teamAdmin().CreateTeamInvite(r.Context(), inv); err != nil {
 		rt.internalError(w, "api: create team invite", err)
 		return
@@ -198,9 +229,10 @@ type acceptTeamInviteRequest struct {
 }
 
 type acceptTeamInviteResponse struct {
-	TeamID string `json:"team_id"`
-	Role   string `json:"role"`
-	Email  string `json:"email"`
+	TeamID     string   `json:"team_id"`
+	Role       string   `json:"role"`
+	Email      string   `json:"email"`
+	ProjectIDs []string `json:"project_ids,omitempty"`
 }
 
 // handleAcceptTeamInvite handles POST /api/v1/team-invites/accept. A signed
@@ -256,7 +288,10 @@ func (rt *Router) handleAcceptTeamInvite(w http.ResponseWriter, r *http.Request)
 	if !user.created {
 		rt.recordAuthAudit(r, user.ID, accountEventTeamInviteAccepted, http.StatusOK, map[string]string{"team_id": inv.TeamID, "role": inv.Role})
 	}
-	writeJSON(w, http.StatusOK, acceptTeamInviteResponse{TeamID: inv.TeamID, Role: inv.Role, Email: user.Email})
+	if user.created && len(inv.ProjectIDs) > 0 {
+		rt.landOnInviteProject(r.Context(), user.ID, inv.ProjectIDs[0])
+	}
+	writeJSON(w, http.StatusOK, acceptTeamInviteResponse{TeamID: inv.TeamID, Role: inv.Role, Email: user.Email, ProjectIDs: inv.ProjectIDs})
 }
 
 // precheckAccepter rejects a request that could never succeed before the
@@ -378,4 +413,20 @@ func (rt *Router) handlePreviewTeamInvite(w http.ResponseWriter, r *http.Request
 		return
 	}
 	writeJSON(w, http.StatusOK, teamInvitePreview{TeamName: org.Name, Role: inv.Role, Email: inv.Email, ExpiresAt: inv.ExpiresAt.UTC().Format(time.RFC3339)})
+}
+
+// landOnInviteProject points a new member's first sign in at the invited project.
+func (rt *Router) landOnInviteProject(ctx context.Context, userID, projectID string) {
+	db := rt.accountDB()
+	if db == nil {
+		return
+	}
+	p, err := db.GetUserPreferences(ctx, userID)
+	if err == nil && p.LandingPage == "" {
+		p.LandingPage = "/projects/" + projectID
+		err = db.SetUserPreferences(ctx, p)
+	}
+	if err != nil {
+		rt.logger.Warn("api: invite landing project not set", slog.String("error", err.Error()))
+	}
 }

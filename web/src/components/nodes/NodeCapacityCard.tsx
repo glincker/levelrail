@@ -14,6 +14,7 @@ import type { CapacityLevel, CapacityMetric } from '../../types/nodeCapacity'
 import { METRIC_LABEL } from './capacityKeys'
 import { FreeSpaceDialog } from './FreeSpaceDialog'
 import { NodeGuardrailSettings } from './NodeGuardrailSettings'
+import { formatDateTime } from '@/lib/formatDate'
 
 const LEVEL_BAR: Record<CapacityLevel, string> = {
   unknown: '',
@@ -80,7 +81,7 @@ function History({ nodeId }: Readonly<{ nodeId: string }>) {
       {data.map((r) => (
         <li key={r.id} className="flex justify-between gap-2">
           <span>
-            {new Date(r.started_at).toLocaleString()} (
+            {formatDateTime(new Date(r.started_at))} (
             {r.trigger === 'auto'
               ? t('capacity.triggers.auto')
               : t('capacity.triggers.manual')}

@@ -17,6 +17,7 @@ Usage:
   levelrail-cli tokens prune [--older-than 30d] [--dry-run] [--yes]     delete old revoked and expired tokens (root API token)
   levelrail-cli tokens rotate <id|name> [flags]                  replace a token, old one works for a grace period
   levelrail-cli tokens unused [flags]                                     list tokens idle past tokens.unused_alert_days
+  levelrail-cli tokens sweep --unused-days N [--apply]                    revoke tokens idle for N days, previews first (needs a sign-in)
   levelrail-cli tokens networks <id> show|set|clear [--yes]              show or change the networks a token may be used from
   levelrail-cli tokens scrape [--rotate]                                  create the Prometheus scrape token, print a scrape config
   levelrail-cli tokens cleanup [--older-than-days N]                   remove old revoked tokens (root API token)

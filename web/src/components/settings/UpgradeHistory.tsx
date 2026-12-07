@@ -36,6 +36,7 @@ import {
 import { ReleaseNotes } from './ReleaseNotes'
 import { RollbackPlanDialog } from './RollbackPlanDialog'
 import { AgentVersionTimeline } from './AgentVersionTimeline'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Rows shown before "Show all"; the dashboard keeps this fixed.
 const PREVIEW_COUNT = 10
@@ -93,7 +94,7 @@ function HistoryRow({
   const ack = useAckUpgrade()
   const [open, setOpen] = useState(false)
   const hasNotes = item.notes_state === 'fetched' && item.notes !== ''
-  const absolute = new Date(item.occurred_at).toLocaleString()
+  const absolute = formatDateTime(new Date(item.occurred_at))
   const who =
     item.initiator === 'unknown'
       ? t('upgradeHistory.unknownShort')
@@ -306,7 +307,7 @@ function HistoryRow({
               {t('upgradeHistory.ackedBy', {
                 who: item.acked_by || t('upgradeHistory.initiatorUnknownShort'),
                 when: item.acked_at
-                  ? new Date(item.acked_at).toLocaleString()
+                  ? formatDateTime(new Date(item.acked_at))
                   : '',
               })}
             </p>

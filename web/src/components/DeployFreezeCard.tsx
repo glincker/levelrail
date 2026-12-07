@@ -17,6 +17,7 @@ import {
   useSetDeployFreeze,
   type FreezeWindow,
 } from '../queries/deployFreeze'
+import { formatDateTime } from '@/lib/formatDate'
 
 const EMPTY_WINDOW: FreezeWindow = {
   cron: '0 17 * * 5',
@@ -69,7 +70,7 @@ export function DeployFreezeCard({ appName }: { appName: string }) {
             <Badge variant="warning">
               Frozen
               {status.until
-                ? ` until ${new Date(status.until).toLocaleString()}`
+                ? ` until ${formatDateTime(new Date(status.until))}`
                 : ''}
             </Badge>
           ) : (

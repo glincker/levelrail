@@ -70,6 +70,7 @@ var demoReadDenylist = []string{
 	"/api/v1/clusters/{name}/deployments/{app}",
 	"/api/v1/clusters/{name}/deployments/{app}/logs",
 	"/api/v1/clusters/{name}/pull-secrets",
+	"/api/v1/secrets/stale",
 	// Bulk exports and downloads.
 	"/api/v1/apps/{name}/env/export",
 	"/api/v1/export",

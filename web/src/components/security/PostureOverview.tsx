@@ -28,6 +28,7 @@ import {
 import { useUpdateCodeLoginSettings } from '../../queries/signIn'
 import { HstsFixButton } from './HstsFixButton'
 import { postureItemKey } from './postureCopy'
+import { formatTime } from '@/lib/formatDate'
 
 const SEVERITY_VARIANT = {
   critical: 'destructive',
@@ -102,7 +103,7 @@ export function PostureScoreCard({ posture }: { posture: SecurityPosture }) {
           ) : null}
           <p className="text-xs text-muted-foreground">
             {t('score.generated', {
-              time: new Date(posture.generated_at).toLocaleTimeString(),
+              time: formatTime(new Date(posture.generated_at)),
             })}
           </p>
           {posture.full ? null : (

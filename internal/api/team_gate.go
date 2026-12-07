@@ -86,7 +86,9 @@ var tenantRoutes = map[string]bool{
 	"GET /api/v1/search/suggest":         true,
 	"GET /api/v1/teams/roles":            true,
 	"POST /api/v1/team-invites/accept":   true,
-	"GET /api/v1/team-invites/{token}":   true,
+	// The handler limits a team admin to subjects in teams they administer.
+	"GET /api/v1/access/effective":     true,
+	"GET /api/v1/team-invites/{token}": true,
 	// Mail resources filter by the owning team and answer 404 outside it.
 	"GET /api/v1/mail/domains":                       true,
 	"POST /api/v1/mail/domains":                      true,

@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import type { DatabaseCredential } from '../../types/databaseAccess'
+import { formatDateTime } from '@/lib/formatDate'
 
 function CopyField({ label, value }: { label: string; value: string }) {
   const { t } = useTranslation('databaseAccess')
@@ -100,7 +101,7 @@ export function CredentialDialog({
               {credential.expires_at ? (
                 <p className="text-xs text-muted-foreground">
                   {t('credential.expires', {
-                    when: new Date(credential.expires_at).toLocaleString(),
+                    when: formatDateTime(new Date(credential.expires_at)),
                   })}
                 </p>
               ) : null}

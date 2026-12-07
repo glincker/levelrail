@@ -25,6 +25,7 @@ import { ControlPlaneDrChecklistView } from './ControlPlaneDrChecklist'
 import { ControlPlaneDrEscrow } from './ControlPlaneDrEscrow'
 import { ControlPlaneDrRestore } from './ControlPlaneDrRestore'
 import { ControlPlaneDrSettings } from './ControlPlaneDrSettings'
+import { formatDateTime } from '@/lib/formatDate'
 
 function drillSummary(
   d: ControlPlaneDrDrill,
@@ -186,7 +187,7 @@ export function ControlPlaneDrCard() {
               ? formatAge(status.last_backup_at)
               : t('drCard.never')}
             {status.next_backup_at !== undefined
-              ? `, ${t('drCard.nextBackup', { when: new Date(status.next_backup_at).toLocaleString() })}`
+              ? `, ${t('drCard.nextBackup', { when: formatDateTime(new Date(status.next_backup_at)) })}`
               : ''}
           </dd>
           {status.replica ? (

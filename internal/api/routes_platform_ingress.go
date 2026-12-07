@@ -13,6 +13,8 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	// expire is ordinary operator visibility, not a fleet-admin
 	// mutation the way the node routes above are.
 	mux.HandleFunc("GET /api/v1/certificates", rt.requireAbility(AbilityRead, rt.handleListCertificates))
+	mux.HandleFunc("GET /api/v1/certificates/ct-watch", rt.requireAbility(AbilityRead, rt.handleGetCTWatch))
+	mux.HandleFunc("POST /api/v1/certificates/ct-watch/run", rt.requireAbility(AbilityRoot, rt.handleRunCTWatch))
 
 	// Ingress settings: GET is AbilityRead. PUT is AbilityRoot, since flipping acme_enabled changes
 	// certificate automation fleet-wide on the next reconcile.

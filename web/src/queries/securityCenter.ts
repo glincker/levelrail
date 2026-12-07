@@ -96,6 +96,15 @@ export interface SessionEntry {
   current: boolean
   // Used recently enough to approve a new browser.
   can_approve: boolean
+  binding?: SessionBinding
+}
+
+/** SessionBinding is the coarse sign-in fingerprint and the last change seen. */
+export interface SessionBinding {
+  browser: string
+  network: string
+  mismatch?: string
+  mismatch_at?: string
 }
 
 export interface SessionToken {

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import type { SetDomainMaintenanceRequest } from '../../queries/domainMaintenance'
 import { MaintenancePreview } from './MaintenancePreview'
+import { formatDateTime } from '@/lib/formatDate'
 
 // States exactly what visitors get before the site goes down, so maintenance
 // is never switched on by a stray click.
@@ -26,7 +27,7 @@ export function EnableMaintenanceDialog({
   const req = request ?? {}
   const autoOff =
     req.until !== undefined
-      ? t('confirm.endsAt', { date: new Date(req.until).toLocaleString() })
+      ? t('confirm.endsAt', { date: formatDateTime(new Date(req.until)) })
       : (req.max_duration_seconds ?? defaultMaxSeconds) > 0
         ? t('confirm.autoOff', {
             hours:

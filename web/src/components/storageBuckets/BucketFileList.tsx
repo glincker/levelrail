@@ -16,6 +16,7 @@ import {
   usePresignBucketObject,
 } from '../../queries/storageBuckets'
 import type { BucketObject } from '../../types/storageBuckets'
+import { formatDate } from '@/lib/formatDate'
 
 const GRID =
   'grid grid-cols-[minmax(0,1fr)_5.5rem_9rem_7rem] items-center gap-3 px-3'
@@ -125,7 +126,7 @@ export function BucketFileList({
                     {formatBytes(o.size)}
                   </span>
                   <span className="text-muted-foreground">
-                    {new Date(o.last_modified).toLocaleDateString()}
+                    {formatDate(new Date(o.last_modified))}
                   </span>
                   <span className="flex justify-end gap-1">
                     <Button

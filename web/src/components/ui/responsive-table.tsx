@@ -123,6 +123,7 @@ function RowActions<T>({
           <Button
             variant="ghost"
             size="icon-sm"
+            className="max-md:min-h-11 max-md:min-w-11"
             aria-label={actionsLabel?.(row) ?? 'Row actions'}
           >
             <EllipsisGlassIcon size="1.4em" aria-hidden="true" />

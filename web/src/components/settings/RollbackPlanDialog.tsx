@@ -24,6 +24,7 @@ import { toast } from '../ui/toast'
 import type { UpgradeCheckStatus } from '../../queries/updates'
 import { FixCli, type CliStep } from '../fixit/FixCli'
 import { ReleaseNotes } from './ReleaseNotes'
+import { formatDateTime } from '@/lib/formatDate'
 
 const STATUS_TONE: Record<UpgradeCheckStatus, Tone> = {
   ok: 'success',
@@ -55,7 +56,7 @@ function schemaLabel(v: number): string | null {
 }
 
 function when(iso: string): string {
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 function DataLossBlock({ plan }: { plan: RollbackPlan }) {

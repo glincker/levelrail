@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon, ClockGlassIcon } from '@thesvg/ui-react'
 import type { TimelineEvent } from '../../queries/goLiveChecklist'
+import { formatDateTime } from '@/lib/formatDate'
 
 export function Timeline({ events }: { events: TimelineEvent[] }) {
   const { t } = useTranslation('golive')
@@ -33,7 +34,7 @@ export function Timeline({ events }: { events: TimelineEvent[] }) {
                   <p className="text-xs text-muted-foreground">{e.detail}</p>
                 ) : null}
                 <time dateTime={e.at} className="text-xs text-muted-foreground">
-                  {new Date(e.at).toLocaleString()}
+                  {formatDateTime(new Date(e.at))}
                 </time>
               </div>
             </li>

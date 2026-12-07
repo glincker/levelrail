@@ -6,6 +6,7 @@ import { MetricTile, SkeletonList } from '@/components/kit'
 import { useBuildCacheQuota } from '../../queries/buildCenter'
 import type { BuildCacheReclaim } from '../../queries/buildCenter'
 import { sizeLabel } from './buildFormat'
+import { formatDateTime } from '@/lib/formatDate'
 
 function reclaimNoteKey(
   r: BuildCacheReclaim,
@@ -93,7 +94,7 @@ export default function BuildCacheQuotaCard() {
                         {t(`quota.trigger.${r.trigger}`)}
                       </td>
                       <td className="px-3 py-2 tabular-nums">
-                        {new Date(r.at).toLocaleString()}
+                        {formatDateTime(new Date(r.at))}
                       </td>
                       <td className="px-3 py-2 tabular-nums">
                         {sizeLabel(r.freed_bytes)}

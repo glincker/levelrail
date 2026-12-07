@@ -14,6 +14,7 @@ import {
   useImageAutoUpdate,
   useSetImageAutoUpdate,
 } from '../queries/imageAutoUpdate'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Prefill for the window length; deployments can tune it at build time.
 const DEFAULT_WINDOW_MINUTES =
@@ -213,7 +214,7 @@ export function ImageAutoUpdateCard({ appName }: { appName: string }) {
               ? t('imageAutoUpdate.lastCheck', {
                   result: lastResult,
                   when: lastChecked
-                    ? new Date(lastChecked).toLocaleString()
+                    ? formatDateTime(new Date(lastChecked))
                     : '',
                 })
               : t('imageAutoUpdate.neverChecked')}

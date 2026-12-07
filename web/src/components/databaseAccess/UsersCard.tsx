@@ -21,6 +21,7 @@ import {
 } from '../../queries/databaseAccess'
 import { CreateUserDialog } from './CreateUserDialog'
 import { DeleteUserDialog } from './DeleteUserDialog'
+import { formatDate } from '@/lib/formatDate'
 
 function userStatus(user: DatabaseUser): 'disabled' | 'expired' | 'active' {
   if (!user.can_login) return 'disabled'
@@ -133,7 +134,7 @@ function UsersTable({
         cell: (user) => (
           <span className="text-xs">
             {user.valid_until
-              ? new Date(user.valid_until).toLocaleDateString()
+              ? formatDate(new Date(user.valid_until))
               : t('users.never')}
           </span>
         ),
