@@ -9,7 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { toast } from '@/components/ui/toast'
+import { toast, useUndoable } from '@/components/ui/toast'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import {
   sanitizeViewFilter,
@@ -47,6 +47,7 @@ export function SavedViewsMenu({
   onApply: (filter: ViewFilter) => void
 }) {
   const { t } = useTranslation('uiShared')
+  const { t: tc } = useTranslation('common')
   const qc = useQueryClient()
   const [name, setName] = useState('')
   const [team, setTeam] = useState(false)
@@ -140,7 +141,11 @@ export function SavedViewsMenu({
     )
   }
 
-  const items = views.data ?? []
+  const undoable = useUndoable()
+  const [hiddenIds, setHiddenIds] = useState<string[]>([])
+  const unhideView = (id: string) =>
+    setHiddenIds((h) => h.filter((x) => x !== id))
+  const items = (views.data ?? []).filter((v) => !hiddenIds.includes(v.id))
   return (
     <Popover>
       <PopoverTrigger
@@ -179,17 +184,20 @@ export function SavedViewsMenu({
                     size="icon-sm"
                     variant="ghost"
                     aria-label={t('savedViews.delete', { name: v.name })}
-                    onClick={() =>
-                      remove.mutate(v.id, {
-                        onSuccess: () =>
-                          toast.add({
-                            title: t('savedViews.deleted'),
-                            type: 'success',
+                    onClick={() => {
+                      setHiddenIds((h) => [...h, v.id])
+                      undoable({
+                        title: t('savedViews.deleted'),
+                        undoLabel: tc('undo.action'),
+                        onCommit: () =>
+                          remove.mutate(v.id, {
+                            onSettled: () => unhideView(v.id),
+                            onError: (err) =>
+                              toast.add({ title: err.message, type: 'error' }),
                           }),
-                        onError: (err) =>
-                          toast.add({ title: err.message, type: 'error' }),
+                        onUndo: () => unhideView(v.id),
                       })
-                    }
+                    }}
                   >
                     <TrashGlassIcon size="1.4em" />
                   </Button>

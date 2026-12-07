@@ -4,6 +4,7 @@
 #   2. the candidate's schema is not lower than the previous release's
 #   3. previous release -> candidate boots healthy on the same data and ends at schema head
 #   4. the candidate refuses to start on a database newer than itself (exit 78)
+#   5. the OpenAPI document breaks no operation or parameter of the last release tag
 # Hermetic: no Docker, only the control plane's own /readyz. Needs jq, sqlite3, curl, python3.
 set -euo pipefail
 
@@ -106,6 +107,8 @@ if [ -n "$manifest" ]; then
 		fail "release manifest does not describe $tag at schema $cand_schema: $(cat "$manifest")"
 	echo "ok: manifest names $tag at schema $cand_schema"
 fi
+
+"$repo_root/scripts/check-openapi-breaking.sh" || fail "the API breaks clients of the last release (see scripts/openapi-breaking-allow.txt)"
 
 if [ -z "$prev_bin" ]; then
 	warn "no previous release to compare against: the monotonic schema and upgrade smoke gates were skipped"

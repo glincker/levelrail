@@ -185,6 +185,7 @@ backups.drill_max_concurrent
 backups.drill_reserved_scheduled
 backups.drill_retention_days
 backups.drill_timeout
+backups.drill_trend_keep
 backups.readiness_max_backup_age_hours
 backups.readiness_max_copy_lag_hours
 backups.readiness_max_running_hours
@@ -551,6 +552,7 @@ docker.log_read_idle_seconds
 docker.log_read_max_seconds
 docker.log_reader_max_age_minutes
 doctor.cert_store_min_free_mb
+doctor.fd_warn_pct
 doctor.low_memory_mb
 doctor.reachability_dialback_allow_private
 doctor.reachability_dialback_url
@@ -771,6 +773,7 @@ metrics.5m_query_max_range
 metrics.cap_target_percent
 metrics.idle_interval
 metrics.max_db_bytes
+metrics.max_markers
 metrics.presence_window
 metrics.prune_every
 metrics.raw_query_max_range
@@ -1011,6 +1014,7 @@ runtime.ulimit_bytes_max
 runtime.ulimit_count_max
 scheduled_tasks.history_keep
 scheduled_tasks.max_output_bytes
+secrets.drill_failed_names_max
 secrets.provider_cache_ttl_seconds
 secrets.provider_max_response_kib
 secrets.provider_max_rps
@@ -1048,6 +1052,10 @@ security.webhook_require_signed_commits
 security.webhook_secret_grace
 setup.https_issuing_window_minutes
 shell.live_bundle_concurrency
+sharing.deploy_logs_enabled
+sharing.max_ttl
+sharing.view_audit_window
+sharing.view_rate_per_minute
 shell.live_max_entry_bytes
 shell.live_section_timeout
 shell.live_slow_skip

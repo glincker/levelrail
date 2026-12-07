@@ -91,7 +91,44 @@ func slug(s string) string {
 }
 
 func errorRef() map[string]any {
-	return map[string]any{"$ref": "#/components/schemas/ErrorResponse"}
+	return map[string]any{"$ref": "#/components/schemas/Error"}
+}
+
+var errorCodeLine = regexp.MustCompile(`\{Code: "([a-z0-9_]+)"`)
+
+// registeredErrorCodes reads the code list gen-errorcodes writes, so the enum cannot drift from it.
+func registeredErrorCodes() []string {
+	for _, p := range []string{"cmd/levelrail-cli/error_codes_gen.go", "../../cmd/levelrail-cli/error_codes_gen.go"} {
+		raw, err := os.ReadFile(p) //nolint:gosec // developer tool reading a repo file
+		if err != nil {
+			continue
+		}
+		var out []string
+		for _, m := range errorCodeLine.FindAllStringSubmatch(string(raw), -1) {
+			out = append(out, m[1])
+		}
+		sort.Strings(out)
+		return out
+	}
+	return nil
+}
+
+func errorSchema() map[string]any {
+	code := map[string]any{"type": "string", "description": "Stable machine readable code."}
+	if codes := registeredErrorCodes(); len(codes) > 0 {
+		code["enum"] = codes
+	}
+	return map[string]any{
+		"type":     "object",
+		"required": []string{"error", "code"},
+		"properties": map[string]any{
+			"error":      map[string]any{"type": "string", "description": "Human readable message."},
+			"code":       code,
+			"message":    map[string]any{"type": "string", "description": "Same text as error on classified failures."},
+			"fix":        map[string]any{"type": "object", "description": "Suggested remedy on classified failures.", "properties": map[string]any{"id": map[string]any{"type": "string"}, "label": map[string]any{"type": "string", "description": "What the fix does, in words."}}},
+			"request_id": map[string]any{"type": "string", "description": "Correlation id, equal to the X-Request-Id response header."},
+		},
+	}
 }
 
 func jsonContent(schema any) map[string]any {
@@ -112,6 +149,7 @@ func genOpenAPI31(routes []route, groups map[string]string, brand brandInfo) ([]
 		return sorted[i].method < sorted[j].method
 	})
 
+	resp := loadResponseSchemas()
 	paths := map[string]map[string]any{}
 	usedIDs := map[string]bool{}
 	tagSet := map[string]bool{}
@@ -147,7 +185,11 @@ func genOpenAPI31(routes []route, groups map[string]string, brand brandInfo) ([]
 		responses := map[string]any{
 			"200":     map[string]any{"description": "Successful response. The body shape is not described in this document.", "content": jsonContent(map[string]any{})},
 			"4XX":     map[string]any{"description": "Client error.", "content": jsonContent(errorRef())},
+			"5XX":     map[string]any{"description": "Server error.", "content": jsonContent(errorRef())},
 			"default": map[string]any{"description": "Error response.", "content": jsonContent(errorRef())},
+		}
+		if rs, ok := resp.Responses[r.key()]; ok {
+			responses["200"] = map[string]any{"description": "Successful response.", "content": jsonContent(rs)}
 		}
 		switch scope, ok := abilityScope[r.ability]; {
 		case ok:
@@ -209,6 +251,11 @@ func genOpenAPI31(routes []route, groups map[string]string, brand brandInfo) ([]
 		tags = append(tags, map[string]string{"name": t, "description": "Routes in the " + t + " group."})
 	}
 
+	schemas := map[string]any{"Error": errorSchema()}
+	for k, v := range resp.Components {
+		schemas[k] = v
+	}
+
 	doc := map[string]any{
 		"openapi": "3.1.0",
 		"info": map[string]any{
@@ -216,7 +263,7 @@ func genOpenAPI31(routes []route, groups map[string]string, brand brandInfo) ([]
 			"version": "v1",
 			"description": "HTTP API of a self-hosted " + brand.Name + " control plane, generated from its route registrations. " +
 				"It lists every route with its method, path, path parameters and required token ability. " +
-				"Request and response bodies are not described yet, so they are left generic. " +
+				"Response bodies of the most used read routes are described, other bodies are left generic. " +
 				"Every instance also serves a route table at GET /api/v1/openapi.json.",
 			"license": map[string]any{"name": "Apache 2.0", "identifier": "Apache-2.0"},
 			"contact": map[string]any{"name": brand.Name, "email": brand.SupportEmail, "url": brand.DocsURL},
@@ -256,18 +303,7 @@ func genOpenAPI31(routes []route, groups map[string]string, brand brandInfo) ([]
 					"schema":      map[string]any{"type": "string", "maxLength": 255},
 				},
 			},
-			"schemas": map[string]any{
-				"ErrorResponse": map[string]any{
-					"type":     "object",
-					"required": []string{"error"},
-					"properties": map[string]any{
-						"error":      map[string]any{"type": "string", "description": "Human readable message."},
-						"code":       map[string]any{"type": "string", "description": "Stable machine readable code, for example not_found, validation_failed, unauthorized, forbidden, conflict, rate_limited or internal_error."},
-						"request_id": map[string]any{"type": "string", "description": "Correlation id, equal to the X-Request-Id response header."},
-						"fix":        map[string]any{"description": "Optional suggested remedy, a string or an object with id and label."},
-					},
-				},
-			},
+			"schemas": schemas,
 		},
 	}
 
@@ -276,4 +312,29 @@ func genOpenAPI31(routes []route, groups map[string]string, brand brandInfo) ([]
 		return nil, fmt.Errorf("marshal openapi document: %w", err)
 	}
 	return append(out, '\n'), nil
+}
+
+// responseSchemas is the checked-in output of internal/api's schema test, so
+// this generator needs no import of internal/api.
+type responseSchemas struct {
+	Responses  map[string]map[string]any `json:"responses"`
+	Components map[string]any            `json:"components"`
+}
+
+func loadResponseSchemas() responseSchemas {
+	var out responseSchemas
+	// Tests run from the package dir, the generator from the repo root.
+	raw, err := os.ReadFile("internal/api/openapi_response_schemas.json")
+	if err != nil {
+		raw, err = os.ReadFile("../../internal/api/openapi_response_schemas.json")
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "read response schemas:", err)
+		os.Exit(1)
+	}
+	if err := json.Unmarshal(raw, &out); err != nil {
+		fmt.Fprintln(os.Stderr, "parse response schemas:", err)
+		os.Exit(1)
+	}
+	return out
 }

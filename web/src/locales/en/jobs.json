@@ -176,7 +176,16 @@
     "logsRedacted": "Secrets are redacted from this output.",
     "driverLog": "Full driver log file: {{path}}. Print it with:",
     "alertsHint": "Get notified when a job fails, misses runs or runs too long with Alerts, using the job failure, missed run or running too long kinds.",
-    "outputWithheld": "Output is withheld. Viewing job output needs sensitive read access."
+    "outputWithheld": "Output is withheld. Viewing job output needs sensitive read access.",
+    "searchOutput": "Search output",
+    "since": "Date range",
+    "sinceAny": "Any time",
+    "sinceLast": "Last {{age}}",
+    "rerun": "Re-run with changes",
+    "rerunTitle": "Re-run with changes",
+    "rerunHint": "Starts one new one-off run. The job itself is not changed.",
+    "rerunCommand": "Command",
+    "rerunSubmit": "Re-run"
   },
   "historyKept": {
     "label": "History kept (runs per job)",

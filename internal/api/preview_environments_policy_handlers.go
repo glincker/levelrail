@@ -100,12 +100,15 @@ type previewPolicyResource struct {
 	EffectiveIdleSleepMinutes int    `json:"effective_idle_sleep_minutes"`
 	DatabaseStrategy          string `json:"database_strategy"`
 	SeedDatabase              string `json:"seed_database"`
-	AllowForkSecrets          bool   `json:"allow_fork_secrets"`
-	GateBasicAuth             bool   `json:"gate_basic_auth"`
-	GateUsername              string `json:"gate_username"`
-	GatePasswordSet           bool   `json:"gate_password_set"`
-	AllowIndexing             bool   `json:"allow_indexing"`
-	MigrateCommand            string `json:"migrate_command"`
+	SeedMaskProfile           string `json:"seed_mask_profile"`
+	// SeedUnmasked is true when the seed strategy copies real rows because no mask profile is set.
+	SeedUnmasked     bool   `json:"seed_unmasked"`
+	AllowForkSecrets bool   `json:"allow_fork_secrets"`
+	GateBasicAuth    bool   `json:"gate_basic_auth"`
+	GateUsername     string `json:"gate_username"`
+	GatePasswordSet  bool   `json:"gate_password_set"`
+	AllowIndexing    bool   `json:"allow_indexing"`
+	MigrateCommand   string `json:"migrate_command"`
 	// MigrateTimeoutSeconds is the app's own bound (0 uses the platform default).
 	MigrateTimeoutSeconds          int    `json:"migrate_timeout_seconds"`
 	EffectiveMigrateTimeoutSeconds int    `json:"effective_migrate_timeout_seconds"`
@@ -139,7 +142,8 @@ func (rt *Router) previewPolicyFor(ctx context.Context, appName string) (preview
 		MaxPreviews: s.MaxPreviews, MemoryLimit: s.MemoryLimit, CPULimit: s.CPULimit,
 		EffectiveMemory: memory, EffectiveCPU: cpu,
 		IdleSleepMinutes: s.IdleSleepMinutes, EffectiveIdleSleepMinutes: previewIdleSleepMinutes(s),
-		DatabaseStrategy: s.DatabaseStrategy, SeedDatabase: s.SeedDatabase, AllowForkSecrets: s.AllowForkSecrets,
+		DatabaseStrategy: s.DatabaseStrategy, SeedDatabase: s.SeedDatabase, SeedMaskProfile: s.SeedMaskProfile,
+		SeedUnmasked: s.DatabaseStrategy == store.PreviewDatabaseStrategySeed && s.SeedMaskProfile == "", AllowForkSecrets: s.AllowForkSecrets,
 		GateBasicAuth: s.GateBasicAuth, GateUsername: s.GateUsername, GatePasswordSet: gateSet, AllowIndexing: s.AllowIndexing,
 		MigrateCommand: s.MigrateCommand, MigrateTimeoutSeconds: s.MigrateTimeoutSeconds,
 		EffectiveMigrateTimeoutSeconds: int(previewMigrateTimeoutOr(s, rt.previewMigratePlatformTimeout(ctx)) / time.Second), ImageTagTemplate: s.ImageTagTemplate,
@@ -168,9 +172,11 @@ type setPreviewPolicyRequest struct {
 	IdleSleepMinutes  *int     `json:"idle_sleep_minutes,omitempty"`
 	DatabaseStrategy  *string  `json:"database_strategy,omitempty"`
 	SeedDatabase      *string  `json:"seed_database,omitempty"`
-	AllowForkSecrets  *bool    `json:"allow_fork_secrets,omitempty"`
-	GateBasicAuth     *bool    `json:"gate_basic_auth,omitempty"`
-	GateUsername      *string  `json:"gate_username,omitempty"`
+	// SeedMaskProfile requires masked seed data: "default" uses the source database rules, empty turns it off.
+	SeedMaskProfile  *string `json:"seed_mask_profile,omitempty"`
+	AllowForkSecrets *bool   `json:"allow_fork_secrets,omitempty"`
+	GateBasicAuth    *bool   `json:"gate_basic_auth,omitempty"`
+	GateUsername     *string `json:"gate_username,omitempty"`
 	// GatePassword is write-only; it is stored encrypted and never returned.
 	GatePassword  *string `json:"gate_password,omitempty"`
 	AllowIndexing *bool   `json:"allow_indexing,omitempty"`
@@ -231,6 +237,10 @@ func (rt *Router) handleSetPreviewPolicy(w http.ResponseWriter, r *http.Request)
 	}
 	if msg := rt.applyPreviewPolicyLifecycleFields(ctx, name, &s, req); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
+	if code, msg := rt.checkPreviewSeedMask(ctx, name, s); code != 0 {
+		writeCodedError(w, code, "masking_rules_required", msg)
 		return
 	}
 	if msg := rt.applyPreviewHostFields(ctx, name, &s, req); msg != "" {

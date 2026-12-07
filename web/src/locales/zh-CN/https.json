@@ -108,7 +108,17 @@
     "proxyUnknown": "由你的代理管理。尚未看到：请在代理页面验证路由。",
     "proxyLink": "打开代理页面",
     "getTrusted": "获取受信任的证书",
-    "useOwn": "使用我自己的证书"
+    "useOwn": "使用我自己的证书",
+    "ocspGood": "OCSP: good",
+    "ocspRevoked": "OCSP: revoked",
+    "ocspStale": "OCSP: stale",
+    "ocspUnknown": "OCSP: unknown",
+    "ocspNoStaple": "OCSP: no staple",
+    "ocspGoodHint": "The CA confirmed this certificate is valid. Checked {{checked}}, next update {{next}}.",
+    "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
+    "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
+    "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
+    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet."
   },
   "domainCert": {
     "action": "获取真实证书",

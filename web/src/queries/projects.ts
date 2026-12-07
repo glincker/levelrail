@@ -25,6 +25,7 @@ import type {
 } from '../types/projectDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
+import { useApiMutation } from './useApiMutation'
 import { databaseKeys } from './databases'
 
 export const projectKeys = {
@@ -125,6 +126,33 @@ export function useCreateProject() {
       queryClient.setQueryData(projectKeys.detail(created.id), created)
       void queryClient.invalidateQueries({ queryKey: projectKeys.list() })
     },
+  })
+}
+
+// PATCH /api/v1/projects/{id} (handleRenameProject): display name only.
+export async function renameProject(
+  id: string,
+  name: string,
+): Promise<ProjectResource> {
+  const res = await fetch(`/api/v1/projects/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `rename project failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as ProjectResource
+}
+
+export function useRenameProject() {
+  return useApiMutation<ProjectResource, { id: string; name: string }>({
+    fn: ({ id, name }) => renameProject(id, name),
+    invalidate: [projectKeys.all],
+    meta: { errorToast: false },
   })
 }
 

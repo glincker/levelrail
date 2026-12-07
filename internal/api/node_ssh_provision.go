@@ -375,6 +375,7 @@ func (rt *Router) runSSHNodeProvision(id string, creds sshprovision.Credentials,
 
 	if err != nil {
 		log.add("failed: " + err.Error())
+		rt.recordSSHHostKeyMismatch(context.Background(), id, err)
 		rt.updateSSHNodeProvision(context.Background(), id, store.SSHNodeProvisionStatusFailed, host.OS, host.Arch, log.String(), "", err.Error())
 		return
 	}

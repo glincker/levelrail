@@ -3,6 +3,7 @@ import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PendingJoinTokensCard } from '../../components/nodes/PendingJoinTokensCard'
 import { NodeVersionSkewCard } from './NodeVersionSkewCard'
+import { NodeCertificatesCard } from './NodeCertificatesCard'
 import { ServerGlassIcon } from '@thesvg/ui-react'
 import { nodePagesQueryOptions } from '../../queries/nodes'
 import { useFleetResourceUsage } from '../../queries/fleetResourceUsage'
@@ -98,6 +99,7 @@ export function NodeListView({
       <BuildersSection />
       <PendingJoinTokensCard />
       <NodeVersionSkewCard />
+      <NodeCertificatesCard />
       <BuildStrainSuggestion nodes={nodes} />
       {nodes.length > 0 ? (
         <>

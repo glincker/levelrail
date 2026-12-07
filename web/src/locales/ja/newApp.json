@@ -392,7 +392,10 @@
     "replicas": "レプリカ",
     "replicasHint": "同時に実行するアプリのコピーの数です。空欄にすると1つです。",
     "creating": "作成中...",
-    "create": "アプリを作成"
+    "create": "アプリを作成",
+    "nameTaken": "{{name}} is already taken. Pick another name.",
+    "portRange": "Enter a port from 1 to 65535.",
+    "createMissing": "Add {{missing}}"
   },
   "upload": {
     "title": "自分のコンピューターからデプロイ",

@@ -56,7 +56,8 @@
   },
   "errors": {
     "load": "无法加载加密密钥状态",
-    "rotate": "轮换失败"
+    "rotate": "轮换失败",
+    "drill": "Key drill failed"
   },
   "title": "加密密钥",
   "description": "每个密钥值都使用其应用的数据密钥加密,而这些密钥由主密钥保护。定期轮换可限制任何单个密钥的使用时长。",
@@ -80,5 +81,30 @@
     "keys_other": "{{count}} keys",
     "oldest_other": "oldest {{count}} days",
     "maxAge_other": "Max age {{count}} days"
+  },
+  "drill": {
+    "title": "Key drill",
+    "description": "Read every secret with the current key without changing anything. Add a candidate key file (inside the data or backup directory) to test a rotation target.",
+    "candidateLabel": "Candidate key file",
+    "candidatePlaceholder": "Candidate key file (optional)",
+    "run": "Run drill",
+    "running": "Running",
+    "summary": "{{total}} secrets checked: {{ok}} ok, {{failed}} failed.",
+    "failedNames": "Failed: {{names}}",
+    "candidate": "Candidate reads {{unwrapped}} of {{total}} data keys as stored; re-wrapping works for {{rewrap}}.",
+    "candidateSame": "The candidate is the active key."
+  },
+  "escrow": {
+    "pathLabel": "Key backup file",
+    "pathPlaceholder": "Backup file (default: backup directory)",
+    "check": "Check backup",
+    "checking": "Checking",
+    "match": "Backup at {{path}} matches the active key.",
+    "problem": {
+      "not_found": "No key backup found at {{path}}.",
+      "unreadable": "The backup at {{path}} cannot be read.",
+      "not_a_master_key": "The file at {{path}} is not a master key.",
+      "fingerprint_mismatch": "The backup at {{path}} belongs to a different key."
+    }
   }
 }

@@ -287,6 +287,8 @@ func (rt *Router) writeDeploySafety(w http.ResponseWriter, r *http.Request, name
 	})
 }
 
+// handleGetDeploySafety shows the safety checks that would run before this app deploys.
+//
 // handleGetDeploySafety handles GET /api/v1/apps/{name}/deploy-safety.
 func (rt *Router) handleGetDeploySafety(w http.ResponseWriter, r *http.Request) {
 	if !rt.gateReady(w) {
@@ -325,6 +327,8 @@ func (rt *Router) handlePutDeploySafety(w http.ResponseWriter, r *http.Request) 
 	rt.writeDeploySafety(w, r, svc.Name)
 }
 
+// handleListRollbackTargets lists the releases an app can be rolled back to.
+//
 // handleListRollbackTargets handles GET /api/v1/apps/{name}/rollback-targets:
 // pinned releases plus succeeded deploys, the set a rollback accepts.
 func (rt *Router) handleListRollbackTargets(w http.ResponseWriter, r *http.Request) {

@@ -36,6 +36,7 @@ import { PinBackupButton } from './PinBackupButton'
 import { RestoreHistoryTable } from './RestoreHistoryTable'
 import { CloneRestoreDialog } from './CloneRestoreDialog'
 import { CloneRestoreHistoryTable } from './CloneRestoreHistoryTable'
+import { DrillScheduleRow } from './backups/DrillScheduleRow'
 import { RestoreTestRow } from './backups/RestoreTestRow'
 import { BackupScheduleForm } from './BackupScheduleForm'
 import { BackupScheduleSuggestion } from './backups/BackupScheduleSuggestion'
@@ -488,6 +489,7 @@ export function BackupsSection({ database }: { database: DatabaseResource }) {
         <BackupScheduleForm database={database} />
         <TriggerBackupRow databaseName={databaseName} />
         <RestoreTestRow databaseName={databaseName} />
+        <DrillScheduleRow databaseName={databaseName} />
         <BackupHistoryTable databaseName={databaseName} />
         <RestoreHistoryTable databaseName={databaseName} />
         <CloneRestoreHistoryTable databaseName={databaseName} />

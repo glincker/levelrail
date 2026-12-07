@@ -823,6 +823,9 @@ Usage:
   levelrail-cli apps deploys cancel <name> <deploy-id> [flags]            cancel a queued or in-progress deploy before it cuts traffic
   levelrail-cli apps deploys pin <name> <deploy-id> [flags]               keep a deploy and its image out of retention and cleanup
   levelrail-cli apps deploys unpin <name> <deploy-id> [flags]             release a pin so retention may remove it again
+  levelrail-cli apps deploys share <name> <deploy-id> [--ttl 1h]          expiring read-only link to one deploy log, secrets masked
+  levelrail-cli apps deploys shares <name>                                active share links of an app
+  levelrail-cli apps deploys unshare <name> <share-id>                    revoke a share link
   levelrail-cli apps deploys rollback-to <name> <deploy-id> [flags]       redeploy a past succeeded deploy's exact image, pinned by digest
   levelrail-cli apps deploys promote <name> <deploy-id> [flags]           alias of rollback-to: make any past succeeded deploy the live one
   levelrail-cli apps deploys rollback <name> <deploy-id> [flags]          alias of rollback-to
@@ -1441,13 +1444,14 @@ Run "levelrail-cli apps previews pr-status <enable|disable> -h" for a verb's own
 
 ## levelrail-cli apps projects
 
-Subcommands: apps, backfill-default-env, create, databases, delete, env-get, env-set, export, get, import, list, restart, show, start, stop, topology
+Subcommands: apps, backfill-default-env, create, databases, delete, env-get, env-set, export, get, import, list, rename, restart, show, start, stop, topology
 
 ```
 Usage:
   levelrail-cli apps projects create --name NAME [flags]        create a project
   levelrail-cli apps projects list [flags]                         list projects
   levelrail-cli apps projects get <id> [flags]                     show one project
+  levelrail-cli apps projects rename <id> <new-name> [flags]       rename a project
   levelrail-cli apps projects delete <id> [flags]                  delete a project
   levelrail-cli apps projects stop <id> [flags]                    stop every app and database in a project
   levelrail-cli apps projects start <id> [flags]                   start every app and database in a project
@@ -1556,7 +1560,7 @@ Common flags:
 
 ## levelrail-cli apps scheduled-tasks
 
-Subcommands: create, delete, get, list, run, update
+Subcommands: create, delete, get, list, rerun, run, runs, update
 
 ```
 Usage:
@@ -1566,6 +1570,8 @@ Usage:
   levelrail-cli apps scheduled-tasks update <app> <id> --schedule CRON [--disabled] -- <command> [args...]
   levelrail-cli apps scheduled-tasks delete <app> <id> [flags]
   levelrail-cli apps scheduled-tasks run <app> <id> [flags]
+  levelrail-cli apps scheduled-tasks runs <app> <id> [--status S] [--grep TEXT] [--since 7d] [--until T]
+  levelrail-cli apps scheduled-tasks rerun <app> <id> <run> [-- <command> [args...]]
 
 Manage an app's scheduled tasks: an arbitrary command run inside its
 currently running container on a cron schedule. <command> is a real argv
@@ -1841,6 +1847,7 @@ Usage:
   levelrail-cli apps volumes rm <app> <volume> <path> [flags]                  delete one file
   levelrail-cli apps volumes export <app> <volume> --out FILE.tar.gz [flags]   save a whole volume as a tar.gz (also: volumes export)
   levelrail-cli apps volumes import <app> <volume> --in FILE.tar.gz [--force]   fill a volume of a stopped app from a tar.gz
+  levelrail-cli apps volumes growth-check <app> <volume> --size 20G [--dry-run]         check free disk on the node for a bigger volume
 
 NAME is the volume's logical name (lowercase letters, numbers, and
 hyphens, starting with a letter), scoped to this service; PATH is the

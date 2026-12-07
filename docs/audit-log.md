@@ -39,3 +39,17 @@ Each row carries a hash of its content and the previous row. Verify re-computes 
 Each exported anchor carries an Ed25519 signature (`ed_sig`) from an installation key that is stored encrypted under the master key. The public key and fingerprint are at `GET /api/v1/audit-log/anchor-key`, on the audit settings card and from `levelrail-cli audit-anchor-key`. Without a master key, anchors are exported unsigned.
 
 The signature covers these lines, joined by single newlines with no trailing newline: `levelrail-audit-anchor-v1`, the install id (32 hex characters), the chain sequence in decimal, the chain head hash, and the anchor time as exported. `key_id` (the first 16 hex characters of the SHA-256 of the public key) is not signed; it selects the key. Anchors without `ed_sig` predate signing and stay valid as unsigned.
+
+## Verify offline
+
+`levelrail-cli audit-verify --file export.ndjson [--anchor anchors.ndjson] [--key PUBLIC_KEY]` checks an audit export with no server connection. It sorts the rows by chain sequence, checks that each row links to the one before it, and recomputes the hash of every plain-hash row. Rows chained under the server's secret key (`chain_alg` `k`) are linked but cannot be recomputed without that key, and the export omits the lifecycle detail some rows were hashed with, so only rows without detail recompute exactly.
+
+### Chain-verifiable export
+
+A normal export masks token-shaped strings and omits the lifecycle detail, so a row that carries either cannot be recomputed. Root can request `GET /api/v1/audit-log/export?chain=true` (NDJSON only) for rows with every hashed field exactly as stored, including `detail`, marked `chain_exact`. This export holds unmasked stored values, so keep it as private as the audit log itself.
+
+The offline verifier reports rows in three groups: recomputed, linked only (keyed rows) and not recomputable (masked or detail-less rows without `chain_exact`). A mismatch on a `chain_exact` row is tampering; on any other row it only counts as not recomputable. Rows written before the chain existed are counted as legacy unchained and are not problems.
+
+The result is not OK while any row was only link-checked, unless you pass `--allow-linked-only`. Files larger than `LEVELRAIL_AUDIT_VERIFY_MAX_MB` (default 512) are refused.
+
+With `--anchor` it finds the newest anchor whose sequence is in the export and compares its hash to the row's chain hash. With `--key` (a base64 Ed25519 public key, or a file holding it or the `audit-anchor-key` JSON) it also verifies the anchor signature. The output lists rows verified, the head hash, anchor match, signature validity and key id; `--json` prints the same as JSON. The exit code is 1 on any break or mismatch.

@@ -98,7 +98,8 @@ var exportAuditCSVHeader = []string{
 
 // handleExportAuditLog streams the audit log between ?from (inclusive) and
 // ?to (exclusive), oldest first, as NDJSON (default) or ?format=csv. Rows
-// pass through the same redaction as the streaming export.
+// pass through the same redaction as the streaming export, except
+// ?chain=true (ndjson only), which keeps the hashed fields exact.
 func (rt *Router) handleExportAuditLog(w http.ResponseWriter, r *http.Request) {
 	svc, ok := rt.dataExportOrNotImplemented(w)
 	if !ok {
@@ -127,6 +128,11 @@ func (rt *Router) handleExportAuditLog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	chain := r.URL.Query().Get("chain") == "true"
+	if chain && format != "ndjson" {
+		writeError(w, http.StatusBadRequest, "chain=true needs format ndjson")
+		return
+	}
 	var emit func(dataexport.AuditRecord) error
 	var finish func() error
 	if format == "csv" {
@@ -150,7 +156,11 @@ func (rt *Router) handleExportAuditLog(w http.ResponseWriter, r *http.Request) {
 		finish = func() error { return nil }
 	}
 	w.WriteHeader(http.StatusOK)
-	if err := svc.StreamAudit(r.Context(), from, to, emit); err != nil {
+	stream := svc.StreamAudit
+	if chain {
+		stream = svc.StreamAuditChain
+	}
+	if err := stream(r.Context(), from, to, emit); err != nil {
 		rt.logger.Warn("api: export audit log failed mid-stream", slog.String("error", err.Error()))
 	}
 	if err := finish(); err != nil {

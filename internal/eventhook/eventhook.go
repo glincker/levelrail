@@ -14,6 +14,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -315,7 +316,9 @@ func (s *Service) send(ctx context.Context, w store.EventWebhook, eventID, event
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set(s.hdrPfx+"-Event", eventType)
 	req.Header.Set(s.hdrPfx+"-Event-Id", eventID)
-	req.Header.Set(s.hdrPfx+"-Signature", dataexport.Sign(secret, s.d.Now(), body))
+	now := s.d.Now()
+	req.Header.Set(s.hdrPfx+"-Timestamp", strconv.FormatInt(now.Unix(), 10))
+	req.Header.Set(s.hdrPfx+"-Signature", dataexport.Sign(secret, now, body))
 	resp, err := s.client.Do(req)
 	if err != nil {
 		return 0, fmt.Errorf("eventhook: send: %w", err)

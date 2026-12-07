@@ -326,6 +326,10 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// attempt's full log as a plain-text attachment instead of an SSE
 	// stream, mirroring /apps/{name}/logs/download for runtime logs.
 	mux.HandleFunc("GET /api/v1/apps/{name}/deploys/{deployId}/logs/download", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleDownloadDeployLog))
+	mux.HandleFunc("POST /api/v1/apps/{name}/deploys/{deployId}/share", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleCreateDeployLogShare))
+	mux.HandleFunc("GET /api/v1/apps/{name}/deploy-log-shares", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleListDeployLogShares))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/deploy-log-shares/{shareId}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRevokeDeployLogShare))
+	mux.HandleFunc("GET /api/v1/hooks/deploy-log-share/{token}", rt.handlePublicDeployLogShare)
 
 	// Read-only failure diagnosis (diagnose.go): synthesizes the app's
 	// newest (or ?deploy_id=-pinned) deploy attempt, current reconcile

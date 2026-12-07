@@ -46,6 +46,8 @@ type Verifier struct {
 }
 
 // NewVerifier returns a Verifier with a bounded HTTP timeout.
+// Registries on private networks are common for self-hosted installs, so the
+// deploy gate dials any registry the operator configured.
 func NewVerifier() *Verifier { return &Verifier{HTTP: &http.Client{Timeout: 20 * time.Second}} }
 
 // ParsePublicKey reads a PEM encoded ECDSA public key.

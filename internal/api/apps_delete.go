@@ -16,6 +16,8 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+// handleDeleteApp deletes an app and its containers, routes and certificates.
+//
 // handleDeleteApp handles DELETE /api/v1/apps/{name}. 204 means containers are
 // gone; 202 means desired state is deleted but teardown is retried by a
 // tombstone (application.DeleteFinalizer). An emptied store.App row is removed too.

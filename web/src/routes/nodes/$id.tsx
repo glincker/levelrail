@@ -23,6 +23,7 @@ import { NodeCapacityForecastCard } from '../../components/NodeCapacityForecastC
 import { NodeGpuCard } from '../../components/NodeGpuCard'
 import { NodeDrainsCard } from '../../components/NodeDrainsCard'
 import { NodeFailureCard } from '../../components/NodeFailureCard'
+import { NodeSSHHostKeyBanner } from '../../components/NodeSSHHostKeyBanner'
 import { NodeLabelsCard } from '../../components/NodeLabelsCard'
 import { NodeTaintsCard } from '../../components/NodeTaintsCard'
 import { NodeRegionCard } from '../../components/nodes/NodeRegionCard'
@@ -239,6 +240,7 @@ function NodeDetailPage() {
       <NodeLabelsCard nodeId={id} />
       <NodeTaintsCard nodeId={id} />
       <NodeDrainsCard nodeId={id} />
+      <NodeSSHHostKeyBanner nodeId={id} />
       <NodeFailureCard nodeId={id} />
 
       <NodePatchStatusCard

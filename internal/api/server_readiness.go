@@ -50,6 +50,8 @@ func (rt *Router) readinessProbes() serverready.Probes {
 	return p
 }
 
+// handleServerReadiness reports whether this server is ready to run apps and what to fix first.
+//
 // handleServerReadiness handles GET /api/v1/system/readiness: port owners,
 // Docker, disk, memory, firewall and (with ?domain=) DNS, with the install mode
 // and next step. Read-only.

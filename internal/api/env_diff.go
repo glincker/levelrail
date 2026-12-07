@@ -96,6 +96,8 @@ func diffEnvSides(app, against string, base, other envDiffSide) envDiffResource 
 	return res
 }
 
+// handleEnvDiff compares environment variables between two sources.
+//
 // handleEnvDiff handles GET /api/v1/apps/{name}/env-diff?against=: keys that
 // are added, removed or changed against another app, a shared environment
 // (environment:<id>) or this app's preview overrides (preview).

@@ -2,18 +2,15 @@ package store
 
 import (
 	"context"
-	"crypto/hmac"
-	"crypto/sha256"
 	"database/sql"
-	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"sort"
-	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"github.com/glincker/levelrail/internal/auditchain"
 )
 
 const (
@@ -48,21 +45,16 @@ type auditChainDB interface {
 }
 
 func auditChainPayload(prev string, e AuditEntry) []byte {
-	fields, _ := json.Marshal([]string{
-		e.ID, e.ActorType, e.ActorID, e.ActorName, e.Ability, e.Method, e.Path, strconv.Itoa(e.StatusCode),
-		e.RemoteAddr, e.CreatedAt, e.ClientKind, e.AgentName, e.AgentClient, e.Action, e.OnBehalfOf, e.Detail,
+	return auditchain.Payload(prev, auditchain.Fields{
+		ID: e.ID, ActorType: e.ActorType, ActorID: e.ActorID, ActorName: e.ActorName, Ability: e.Ability,
+		Method: e.Method, Path: e.Path, Status: e.StatusCode, RemoteAddr: e.RemoteAddr, CreatedAt: e.CreatedAt,
+		ClientKind: e.ClientKind, AgentName: e.AgentName, AgentClient: e.AgentClient, Action: e.Action,
+		OnBehalfOf: e.OnBehalfOf, Detail: e.Detail,
 	})
-	return append([]byte(prev+"\n"), fields...)
 }
 
 func auditDigest(key []byte, alg string, payload []byte) string {
-	if alg == auditAlgKeyed {
-		mac := hmac.New(sha256.New, key)
-		mac.Write(payload)
-		return hex.EncodeToString(mac.Sum(nil))
-	}
-	sum := sha256.Sum256(payload)
-	return hex.EncodeToString(sum[:])
+	return auditchain.Digest(key, alg, payload)
 }
 
 func auditChainAlg(key []byte) string {

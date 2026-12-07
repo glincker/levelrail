@@ -334,6 +334,7 @@ func (r *cpHealthResource) normalizeSlices() {
 	}
 }
 
+// handleGetCPHealth returns the health of the control plane itself.
 func (rt *Router) handleGetCPHealth(w http.ResponseWriter, _ *http.Request) {
 	res, ok := rt.cpHealthSnapshot()
 	if !ok {

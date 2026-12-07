@@ -400,7 +400,10 @@
     "replicas": "Réplicas",
     "replicasHint": "Cuántas copias de tu aplicación se ejecutan a la vez. Déjalo en blanco para ejecutar solo una.",
     "creating": "Creando...",
-    "create": "Crear aplicación"
+    "create": "Crear aplicación",
+    "nameTaken": "{{name}} is already taken. Pick another name.",
+    "portRange": "Enter a port from 1 to 65535.",
+    "createMissing": "Add {{missing}}"
   },
   "upload": {
     "title": "Desplegar desde tu computadora",

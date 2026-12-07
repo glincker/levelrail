@@ -27,6 +27,8 @@ func runAppsProjects(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsProjectsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "get", "show":
 		return runAppsProjectsGet(prog, args[1:], stdout, stderr, lookupEnv)
+	case "rename":
+		return runAppsProjectsRename(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
 		return runAppsProjectsDelete(prog, args[1:], stdout, stderr, lookupEnv)
 	case "stop":
@@ -65,6 +67,7 @@ func appsProjectsUsage(prog string) string {
   %[1]s apps projects create --name NAME [flags]        create a project
   %[1]s apps projects list [flags]                         list projects
   %[1]s apps projects get <id> [flags]                     show one project
+  %[1]s apps projects rename <id> <new-name> [flags]       rename a project
   %[1]s apps projects delete <id> [flags]                  delete a project
   %[1]s apps projects stop <id> [flags]                    stop every app and database in a project
   %[1]s apps projects start <id> [flags]                   start every app and database in a project
@@ -221,6 +224,30 @@ Flags:
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+}
+
+func runAppsProjectsRename(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps projects rename", "print the project as JSON to stdout and nothing else", stderr)
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps projects rename <id> <new-name> [flags]\n\nChanges the display name only; the id and every app inside stay as they are.\n\nFlags:\n", prog)
+		fs.PrintDefaults()
+	}
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	rest, ok := requireArgs(fs, stderr, prog, "apps projects rename", "a project id and a new name", 2)
+	if !ok {
+		return exitUsage
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	p, err := client.RenameProject(context.Background(), rest[0], rest[1])
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rename project %q: %w", rest[0], err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, p, func() {
+		_, _ = fmt.Fprintf(stdout, "project %q renamed to %q\n", rest[0], p.Name)
+	})
 }
 
 func runAppsProjectsDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

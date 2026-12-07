@@ -17,6 +17,9 @@ func (rt *Router) registerDockerGuardRoutes(mux *http.ServeMux) {
 	// Rotation rewrites every secret of an app, and the policy drives alerts: both AbilityRoot, rotation also needs step-up.
 	mux.HandleFunc("PUT /api/v1/system/encryption-keys/policy", rt.requireAbility(AbilityRoot, rt.handleUpdateKeyPolicy))
 	mux.HandleFunc("POST /api/v1/system/encryption-keys/rotate", rt.requireAbility(AbilityRoot, rt.handleRotateDEK))
+	// A drill unwraps every stored secret in memory and may read a key file, so AbilityRoot plus step-up; writes nothing.
+	mux.HandleFunc("POST /api/v1/system/encryption-keys/drill", rt.requireAbility(AbilityRoot, rt.handleKeyDrill))
+	mux.HandleFunc("POST /api/v1/system/encryption-keys/escrow-check", rt.requireAbility(AbilityRoot, rt.handleKeyEscrowCheck))
 	mux.HandleFunc("GET /api/v1/system/restart", rt.requireAbility(AbilityRead, rt.handleGetSystemRestart))
 	// Exiting the process drops every in-flight request and node session, so AbilityRoot.
 	mux.HandleFunc("POST /api/v1/system/restart", rt.requireAbility(AbilityRoot, rt.handleSystemRestart))

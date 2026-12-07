@@ -431,6 +431,17 @@
       "schedule": "スケジュール"
     }
   },
+  "volumeGrow": {
+    "title": "Grow volume",
+    "size": "Requested size",
+    "placeholder": "20G",
+    "check": "Check free disk",
+    "fits": "Fits on this node",
+    "noFit": "Does not fit",
+    "used": "Used {{value}}",
+    "free": "Node free {{value}}",
+    "growth": "Needs {{value}}"
+  },
   "volumeFiles": {
     "title": "ファイル",
     "volume": "ボリューム",
@@ -736,6 +747,20 @@
         "failed": "失敗",
         "pending_approval": "承認待ち"
       }
+    }
+  },
+  "drillSchedule": {
+    "label": "Restore drill",
+    "none": "No drill yet",
+    "passed": "Last drill passed",
+    "failed": "Last drill failed",
+    "running": "Drill running",
+    "trend": "Recent restore drills, oldest first",
+    "saveFailed": "Could not save the drill schedule.",
+    "choice": {
+      "default": "Global interval",
+      "off": "Off",
+      "every": "Every {{every}}"
     }
   }
 }

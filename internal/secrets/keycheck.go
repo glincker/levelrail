@@ -14,3 +14,6 @@ func (mk *MasterKey) CountUnwrappable(wrapped [][]byte) int {
 
 // MasterFingerprint returns the active master key's fingerprint.
 func (m *Manager) MasterFingerprint() string { return m.masterKey().Fingerprint() }
+
+// ActiveKey returns the active master key for read-only checks such as an escrow comparison.
+func (m *Manager) ActiveKey() *MasterKey { return m.masterKey() }

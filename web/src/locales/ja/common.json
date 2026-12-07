@@ -1,4 +1,7 @@
 {
+  "inlineEdit": {
+    "failed": "Rename failed"
+  },
   "deployNote": {
     "queueLabel": "キューについて",
     "queueBody": "1つのアプリのデプロイは1件ずつ実行されます。このデプロイは、先行するデプロイが完了またはキャンセルされると自動的に開始されます。"
@@ -477,6 +480,7 @@
       "paletteSubtitle": "ロックされたベータ機能です。ベータ機能で有効にしてください"
     },
     "skipToContent": "コンテンツへスキップ",
+    "routeAnnounced": "Opened {{title}}",
     "topBar": "トップバー",
     "toggleSidebar": "サイドバーを切り替え",
     "search": {
@@ -1208,6 +1212,7 @@
       "retry": "再試行"
     },
     "card": {
+      "rename": "Rename {{name}}",
       "actions": "Actions for {{name}}",
       "pinned": "Pinned",
       "clone": "Clone",
@@ -1722,5 +1727,19 @@
     "retry": "Retry",
     "cancel": "Cancel",
     "health": "Check system health"
+  },
+  "stickySaveBar": {
+    "label": "Unsaved changes",
+    "changed_one": "{{count}} change",
+    "changed_other": "{{count}} changes",
+    "save": "Save",
+    "saving": "Saving...",
+    "discard": "Discard"
+  },
+  "undo": {
+    "action": "Undo",
+    "tagRemoved": "Tag {{name}} removed.",
+    "envRemoved": "Variable removed.",
+    "pinRemoved": "Page unpinned."
   }
 }

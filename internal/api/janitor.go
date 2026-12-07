@@ -81,6 +81,8 @@ func (rt *Router) janitorReady(w http.ResponseWriter) bool {
 	return true
 }
 
+// handleGetJanitor returns the cleanup schedule and its recent state.
+//
 // handleGetJanitor handles GET /api/v1/system/janitor.
 func (rt *Router) handleGetJanitor(w http.ResponseWriter, r *http.Request) {
 	if !rt.janitorReady(w) {
@@ -167,6 +169,8 @@ func (rt *Router) janitorActor(r *http.Request) *janitor.Actor {
 	return &janitor.Actor{Name: name, Kind: kind}
 }
 
+// handleRunJanitor runs the cleanup job now, or previews what it would remove.
+//
 // handleRunJanitor handles POST /api/v1/system/janitor/run. dry_run=true
 // previews without changing anything. force=false waits for disk pressure.
 func (rt *Router) handleRunJanitor(w http.ResponseWriter, r *http.Request) {

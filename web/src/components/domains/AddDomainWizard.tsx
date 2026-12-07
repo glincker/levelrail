@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { fillIfEmpty, subdomainFor } from '../../lib/formPrefill'
+import { ingressSettingsQueryOptions } from '../../queries/domains'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -89,6 +92,16 @@ export function AddDomainWizard({
   const [busy, setBusy] = useState(false)
   const [addError, setAddError] = useState('')
   const edit = useEditAppDomains(state.app)
+
+  const ingress = useQuery({ ...ingressSettingsQueryOptions(), retry: false })
+  const suggested = subdomainFor(state.app, ingress.data?.apps_base_domain)
+  const [prefilled, setPrefilled] = useState(false)
+  // Prefill once per mount so clearing the field is respected.
+  if (!prefilled && state.step === 1 && suggested) {
+    setPrefilled(true)
+    const next = fillIfEmpty(state.domain, suggested)
+    if (next !== state.domain) setState({ ...state, domain: next })
+  }
 
   useEffect(() => {
     saveWizardState(state)

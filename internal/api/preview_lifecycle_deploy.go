@@ -79,6 +79,12 @@ func (rt *Router) applyPreviewDatabaseStrategyReady(ctx context.Context, preview
 		rt.logger.Error("api: preview database source not found", slog.String("error", err.Error()), slog.String("database", source))
 		return strategySkippedNew(ready, "database "+source+" was not found, no preview database was created")
 	}
+	if s.DatabaseStrategy == store.PreviewDatabaseStrategySeed && s.SeedMaskProfile != "" {
+		// Fail closed before any container exists: a required mask with no rules never copies raw rows.
+		if p, perr := rt.maskingPlanFor(ctx, source); perr != nil || p == nil {
+			return strategySkippedNew(ready, "database "+source+" has no masking rules, so the masked seed was not started and no preview database was created")
+		}
+	}
 	db, created, err := rt.provisionOneEphemeralDatabase(ctx, preview.ID, previewName, previewDatabaseSourceKey, spec.Database{Engine: src.Engine, Version: src.Version})
 	if err != nil {
 		rt.logger.Error("api: provision preview database failed", slog.String("error", err.Error()), slog.String("preview_app", previewName))

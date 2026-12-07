@@ -47,6 +47,8 @@ func (rt *Router) setDatabaseSuspended(ctx context.Context, name string, suspend
 	return rt.databases.UpdateDatabaseSuspended(ctx, name, suspended)
 }
 
+// handleStartDatabase starts a stopped database.
+//
 // handleStartDatabase handles POST /api/v1/databases/{name}/start:
 // clears Suspended, letting the reconciler recreate the container on its
 // next pass, against the same data volume it always used. No request

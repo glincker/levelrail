@@ -373,6 +373,7 @@ type systemCacheResponse struct {
 	Apps   []systemCacheApp      `json:"apps"`
 }
 
+// handleSystemCache returns cache sizes and hit rates for the server.
 func (rt *Router) handleSystemCache(w http.ResponseWriter, r *http.Request) {
 	svcs, err := rt.apps.ListDesiredServices(r.Context())
 	if err != nil {

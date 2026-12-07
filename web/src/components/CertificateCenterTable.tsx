@@ -14,9 +14,42 @@ import {
   isInternalCert,
   isProxyManagedCert,
 } from '../lib/certStatus'
+import type { CertificateStatus } from '../queries/certificates'
 import type { CertificateCenterRow } from '../lib/certificateCenter'
 import { DomainTLSCertControl } from './DomainTLSCertControl'
 import { RenewCertificateButton } from './RenewCertificateButton'
+
+const ocspVariant = {
+  good: 'success',
+  revoked: 'destructive',
+  stale: 'warning',
+  unknown: 'muted',
+  no_staple: 'muted',
+} as const
+
+// OcspBadge stays hidden for no_responder, the neutral case for CAs without OCSP.
+function OcspBadge({ cert }: { cert: CertificateStatus }) {
+  const { t } = useTranslation('https')
+  const s = cert.ocsp_status
+  if (!s || s === 'no_responder') return null
+  const when = (iso?: string) => (iso ? new Date(iso).toLocaleString() : '-')
+  const opts = {
+    checked: when(cert.ocsp_fetched_at),
+    next: when(cert.ocsp_next_update),
+  }
+  const [label, hint] = {
+    good: [t('certTable.ocspGood'), t('certTable.ocspGoodHint', opts)],
+    revoked: [t('certTable.ocspRevoked'), t('certTable.ocspRevokedHint')],
+    stale: [t('certTable.ocspStale'), t('certTable.ocspStaleHint')],
+    unknown: [t('certTable.ocspUnknown'), t('certTable.ocspUnknownHint')],
+    no_staple: [t('certTable.ocspNoStaple'), t('certTable.ocspNoStapleHint')],
+  }[s]
+  return (
+    <Badge variant={ocspVariant[s]} title={hint} data-testid="cert-ocsp-badge">
+      {label}
+    </Badge>
+  )
+}
 
 // One line per domain: name, one status chip, expiry, Renew now. Uploading
 // a certificate of your own is a collapsed action so it stays out of the way.
@@ -80,6 +113,7 @@ function CertificateRow({ row }: { row: CertificateCenterRow }) {
           )}
         </div>
         {chip}
+        {cert ? <OcspBadge cert={cert} /> : null}
         <span
           className="w-28 text-xs text-muted-foreground"
           title={cert?.not_after}

@@ -58,6 +58,7 @@ Usage:
   levelrail-cli nodes mesh [flags]                                           show this control plane's live WireGuard mesh state and peers
   levelrail-cli nodes rotate-key <id> [flags]                                rotate a node's WireGuard key (local or remote)
   levelrail-cli nodes rejoin-mesh <id> [flags]                               force an immediate mesh resync for a peer that looks stuck
+  levelrail-cli nodes host-key [accept] <node> [flags]                          show the pinned ssh host key and any changed key, or accept it with step-up
   levelrail-cli nodes reenroll-token <id> [flags]                            mint a one-time token to re-issue a node's agent certificate, shown once
   levelrail-cli nodes revoke-cert <id> [flags]                               revoke a node's agent certificate and disconnect it
   levelrail-cli nodes security <id> [--rejected] [flags]                     show how a node's agent is verified: fingerprints, renewal, recent security events

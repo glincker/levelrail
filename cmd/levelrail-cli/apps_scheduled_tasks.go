@@ -35,6 +35,10 @@ func runAppsScheduledTasks(prog string, args []string, stdout, stderr io.Writer,
 		return runAppsScheduledTasksDelete(prog, args[1:], stdout, stderr, lookupEnv)
 	case "run":
 		return runAppsScheduledTasksRun(prog, args[1:], stdout, stderr, lookupEnv)
+	case "runs":
+		return runAppsScheduledTasksRuns(prog, args[1:], stdout, stderr, lookupEnv)
+	case "rerun":
+		return runAppsScheduledTasksRerun(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps scheduled-tasks subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, appsScheduledTasksUsage(prog))
@@ -50,6 +54,8 @@ func appsScheduledTasksUsage(prog string) string {
   %[1]s apps scheduled-tasks update <app> <id> --schedule CRON [--disabled] -- <command> [args...]
   %[1]s apps scheduled-tasks delete <app> <id> [flags]
   %[1]s apps scheduled-tasks run <app> <id> [flags]
+  %[1]s apps scheduled-tasks runs <app> <id> [--status S] [--grep TEXT] [--since 7d] [--until T]
+  %[1]s apps scheduled-tasks rerun <app> <id> <run> [-- <command> [args...]]
 
 Manage an app's scheduled tasks: an arbitrary command run inside its
 currently running container on a cron schedule. <command> is a real argv

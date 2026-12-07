@@ -176,7 +176,16 @@
     "logsRedacted": "Secrets sind in dieser Ausgabe geschwärzt.",
     "driverLog": "Vollständige Treiber-Logdatei: {{path}}. Ausgabe mit:",
     "alertsHint": "Lassen Sie sich mit Alarmen benachrichtigen, wenn ein Job fehlschlägt, Ausführungen verpasst oder zu lange läuft, über die Arten Job-Fehler, Verpasste Ausführung oder Zu lange Laufzeit.",
-    "outputWithheld": "Die Ausgabe wird zurückgehalten. Zum Anzeigen von Job-Ausgaben ist Lesezugriff auf sensible Daten erforderlich."
+    "outputWithheld": "Die Ausgabe wird zurückgehalten. Zum Anzeigen von Job-Ausgaben ist Lesezugriff auf sensible Daten erforderlich.",
+    "searchOutput": "Search output",
+    "since": "Date range",
+    "sinceAny": "Any time",
+    "sinceLast": "Last {{age}}",
+    "rerun": "Re-run with changes",
+    "rerunTitle": "Re-run with changes",
+    "rerunHint": "Starts one new one-off run. The job itself is not changed.",
+    "rerunCommand": "Command",
+    "rerunSubmit": "Re-run"
   },
   "historyKept": {
     "label": "Aufbewahrter Verlauf (Ausführungen pro Job)",

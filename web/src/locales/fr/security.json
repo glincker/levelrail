@@ -30,7 +30,8 @@
     "critical": "Critique",
     "high": "Élevée",
     "medium": "Moyenne",
-    "low": "Faible"
+    "low": "Faible",
+    "info": "Info"
   },
   "status": {
     "pass": "Réussi",
@@ -364,6 +365,11 @@
       "title": "Compatible cipher profile is on",
       "pass": "The modern cipher profile is in use",
       "why": "The compatible profile adds older CBC suites for legacy clients. Switch back to modern when none of your visitors need them."
+    },
+    "unsigned_images_allowed": {
+      "title": "Unsigned images are allowed",
+      "pass": "Deploys require a signed image",
+      "why": "Any image can be deployed without proof of who built it. Require a trusted signature in the deploy policies."
     }
   },
   "actions": {

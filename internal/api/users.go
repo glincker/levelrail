@@ -54,6 +54,8 @@ func toUserResource(u store.User, providers []string) userResource {
 	}
 }
 
+// handleListUsers lists the people who can sign in to this control plane.
+//
 // handleListUsers handles GET /api/v1/users. A root caller sees every
 // account; any other caller sees only their own record (the UI needs it
 // to know its own role), so a read-scoped user or token cannot enumerate

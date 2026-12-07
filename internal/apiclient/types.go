@@ -3570,6 +3570,18 @@ type NodeResource struct {
 	PlacedDatabases []string          `json:"placed_databases,omitempty"`
 	Labels          map[string]string `json:"labels,omitempty"`
 	Taints          []NodeTaint       `json:"taints,omitempty"`
+	// SSHHostKey is set while a changed ssh host key waits for an explicit accept.
+	SSHHostKey *NodeSSHHostKey `json:"ssh_host_key,omitempty"`
+}
+
+// NodeSSHHostKey is the pinned and pending ssh host key of a node.
+type NodeSSHHostKey struct {
+	NodeID        string     `json:"node_id,omitempty"`
+	Pinned        string     `json:"pinned"`
+	Pending       string     `json:"pending,omitempty"`
+	PendingType   string     `json:"pending_type,omitempty"`
+	PendingSeenAt *time.Time `json:"pending_seen_at,omitempty"`
+	Mismatch      bool       `json:"mismatch"`
 }
 
 // NodeAlertStatusResource mirrors internal/api's nodeAlertStatusResource
@@ -4170,8 +4182,18 @@ type MetricPointResource struct {
 // AppMetricsResource mirrors internal/api's metricsResponse
 // (internal/api/metrics.go).
 type AppMetricsResource struct {
-	Metric string                `json:"metric"`
-	Points []MetricPointResource `json:"points"`
+	Metric  string                 `json:"metric"`
+	Points  []MetricPointResource  `json:"points"`
+	Markers []MetricMarkerResource `json:"markers,omitempty"`
+}
+
+// MetricMarkerResource is one deploy, rollback or config change in a metrics window.
+type MetricMarkerResource struct {
+	At       time.Time `json:"at"`
+	Kind     string    `json:"kind"`
+	DeployID string    `json:"deploy_id"`
+	Commit   string    `json:"commit,omitempty"`
+	Actor    string    `json:"actor,omitempty"`
 }
 
 // AppResourceUsageResource mirrors internal/api's
@@ -4571,6 +4593,11 @@ type CertificateResource struct {
 	// LastRenewal is the last issue or renewal attempt.
 	LastRenewal *CertRenewal `json:"last_renewal,omitempty"`
 	NextRetryAt *time.Time   `json:"next_retry_at,omitempty"`
+	// OCSPStatus is good, revoked, unknown, no_staple, stale or no_responder.
+	OCSPStatus     string     `json:"ocsp_status,omitempty"`
+	OCSPThisUpdate *time.Time `json:"ocsp_this_update,omitempty"`
+	OCSPNextUpdate *time.Time `json:"ocsp_next_update,omitempty"`
+	OCSPFetchedAt  *time.Time `json:"ocsp_fetched_at,omitempty"`
 }
 
 // RenewCertificateResource mirrors internal/api's

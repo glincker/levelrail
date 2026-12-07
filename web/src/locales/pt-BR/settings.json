@@ -4649,5 +4649,8 @@
     "fromTo": "De {{before}} para {{after}}",
     "unsized": "Sem tamanho (sem limites de CPU e memória): {{names}}",
     "note": "Apenas uma estimativa, não uma fatura. Limites declarados com preços de referência e uma checagem simples de capacidade."
-  }
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event"
 }

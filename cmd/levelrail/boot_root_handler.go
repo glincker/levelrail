@@ -61,6 +61,7 @@ type rootDeps struct {
 	backupVerifyRunner  *backup.VerifyRunner
 	agentRegistry       *agent.Registry
 	agentCAFingerprint  string
+	agentCANotAfter     time.Time
 	emailSender         email.Sender
 	scheduledTaskRunner *scheduledtask.Runner
 	functionQueue       *functions.Queue
@@ -167,6 +168,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithRegistryAuthTester(client),
 		api.WithDBPinger(db),
 		api.WithAgentCAFingerprint(agentCAFingerprint),
+		api.WithAgentCANotAfter(d.agentCANotAfter),
 		api.WithSecretRotationWarnAge(secretRotationWarnAge(logger)),
 		api.WithDoctorDiskWarningBytes(doctorDiskWarningBytes(logger)),
 		api.WithIngressPortOwner(ingressDriver),

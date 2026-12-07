@@ -29,6 +29,8 @@ func (rt *Router) lookupDatabaseResource(ctx context.Context, name string) (stri
 	return resourceIDForDatabase(name), true, nil
 }
 
+// handleQueryDatabaseLogs returns recent log lines from a database.
+//
 // handleQueryDatabaseLogs handles GET /api/v1/databases/{name}/logs: the
 // database-kind counterpart to handleQueryLogs (logs.go); both share
 // queryResourceLogs's implementation, differing only in the

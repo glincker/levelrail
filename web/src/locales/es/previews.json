@@ -55,6 +55,9 @@
       "seed": "Con datos iniciales: una copia de la última copia de seguridad de una base de datos indicada",
       "seedName": "Base de datos de origen",
       "seedHint": "Vacío usa la base de datos asociada a la aplicación.",
+      "seedMask": "Require masked data",
+      "seedMaskHint": "Seed from a masked copy using the database's masking rules. Refused if it has none.",
+      "seedUnmaskedWarning": "Seeds real rows, add a mask profile.",
       "sharedWarning": "Cada vista previa, incluidas las de ramas sin revisar, puede leer y modificar los datos de producción."
     },
     "exposure": {

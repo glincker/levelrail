@@ -55,6 +55,9 @@
       "seed": "シード: 指定したデータベースの最新のバックアップのコピー",
       "seedName": "シードのデータベース",
       "seedHint": "空の場合は、アプリにアタッチされているデータベースを使用します。",
+      "seedMask": "Require masked data",
+      "seedMaskHint": "Seed from a masked copy using the database's masking rules. Refused if it has none.",
+      "seedUnmaskedWarning": "Seeds real rows, add a mask profile.",
       "sharedWarning": "未レビューのブランチを含むすべてのプレビューが、本番データを読み取り、変更できます。"
     },
     "exposure": {

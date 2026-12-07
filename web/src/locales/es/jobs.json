@@ -176,7 +176,16 @@
     "logsRedacted": "Los secretos se ocultan en esta salida.",
     "driverLog": "Archivo completo del log del driver: {{path}}. Muéstralo con:",
     "alertsHint": "Recibe un aviso cuando una tarea falle, pierda ejecuciones o se ejecute demasiado tiempo con Alertas, usando los tipos de fallo de tarea, ejecución perdida o ejecución demasiado larga.",
-    "outputWithheld": "La salida está oculta. Ver la salida de los trabajos requiere acceso de lectura sensible."
+    "outputWithheld": "La salida está oculta. Ver la salida de los trabajos requiere acceso de lectura sensible.",
+    "searchOutput": "Search output",
+    "since": "Date range",
+    "sinceAny": "Any time",
+    "sinceLast": "Last {{age}}",
+    "rerun": "Re-run with changes",
+    "rerunTitle": "Re-run with changes",
+    "rerunHint": "Starts one new one-off run. The job itself is not changed.",
+    "rerunCommand": "Command",
+    "rerunSubmit": "Re-run"
   },
   "historyKept": {
     "label": "Historial conservado (ejecuciones por tarea)",

@@ -117,3 +117,67 @@ func (c *Client) UpdateKeyPolicy(ctx context.Context, upd KeyPolicyUpdate) (Encr
 	err := c.do(ctx, http.MethodPut, "/api/v1/system/encryption-keys/policy", upd, &out)
 	return out, err
 }
+
+// KeyDrillNamespace mirrors secrets.DrillNamespace.
+type KeyDrillNamespace struct {
+	Namespace string `json:"namespace"`
+	Total     int    `json:"total"`
+	OK        int    `json:"ok"`
+	Failed    int    `json:"failed"`
+}
+
+// KeyDrillCandidate mirrors secrets.DrillCandidate.
+type KeyDrillCandidate struct {
+	Fingerprint  string `json:"fingerprint"`
+	SameAsActive bool   `json:"same_as_active"`
+	Namespaces   int    `json:"namespaces"`
+	Unwrapped    int    `json:"unwrapped"`
+	RewrapOK     int    `json:"rewrap_ok"`
+}
+
+// KeyDrillReport mirrors secrets.DrillReport.
+type KeyDrillReport struct {
+	ActiveFingerprint    string              `json:"active_fingerprint"`
+	Total                int                 `json:"total"`
+	OK                   int                 `json:"ok"`
+	Failed               int                 `json:"failed"`
+	Namespaces           []KeyDrillNamespace `json:"namespaces"`
+	FailedNames          []string            `json:"failed_names"`
+	FailedNamesTruncated bool                `json:"failed_names_truncated,omitempty"`
+	Candidate            *KeyDrillCandidate  `json:"candidate,omitempty"`
+}
+
+// KeyEscrowReport mirrors secrets.EscrowReport.
+type KeyEscrowReport struct {
+	Path              string `json:"path"`
+	Exists            bool   `json:"exists"`
+	Readable          bool   `json:"readable"`
+	Fingerprint       string `json:"fingerprint,omitempty"`
+	ActiveFingerprint string `json:"active_fingerprint"`
+	Match             bool   `json:"match"`
+	Problem           string `json:"problem,omitempty"`
+}
+
+type keyDrillRequest struct {
+	CandidateKeyFile string       `json:"candidate_key_file,omitempty"`
+	StepUp           *StepUpProof `json:"step_up,omitempty"`
+}
+
+// KeyDrill calls POST /api/v1/system/encryption-keys/drill. It needs the token owner's step-up proof.
+func (c *Client) KeyDrill(ctx context.Context, candidateKeyFile string, proof *StepUpProof) (KeyDrillReport, error) {
+	var out KeyDrillReport
+	err := c.do(ctx, http.MethodPost, "/api/v1/system/encryption-keys/drill", keyDrillRequest{CandidateKeyFile: candidateKeyFile, StepUp: proof}, &out)
+	return out, err
+}
+
+type keyEscrowCheckRequest struct {
+	Path   string       `json:"path,omitempty"`
+	StepUp *StepUpProof `json:"step_up,omitempty"`
+}
+
+// KeyEscrowCheck calls POST /api/v1/system/encryption-keys/escrow-check; an empty path uses the server default. It needs the token owner's step-up proof.
+func (c *Client) KeyEscrowCheck(ctx context.Context, path string, proof *StepUpProof) (KeyEscrowReport, error) {
+	var out KeyEscrowReport
+	err := c.do(ctx, http.MethodPost, "/api/v1/system/encryption-keys/escrow-check", keyEscrowCheckRequest{Path: path, StepUp: proof}, &out)
+	return out, err
+}

@@ -3288,6 +3288,13 @@ func (c *Client) GetProject(ctx context.Context, id string) (ProjectResource, er
 	return out, err
 }
 
+// RenameProject calls PATCH /api/v1/projects/{id}.
+func (c *Client) RenameProject(ctx context.Context, id, name string) (ProjectResource, error) {
+	var out ProjectResource
+	err := c.do(ctx, http.MethodPatch, projectPath(id), map[string]string{"name": name}, &out)
+	return out, err
+}
+
 // DeleteProject calls DELETE /api/v1/projects/{id}.
 func (c *Client) DeleteProject(ctx context.Context, id string) error {
 	return c.do(ctx, http.MethodDelete, projectPath(id), nil, nil)

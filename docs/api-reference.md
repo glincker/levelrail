@@ -139,6 +139,8 @@ System endpoints for:
 | GET | /api/v1/system/control-plane-dr/gameday | AbilityRead | handleGetGameDay |
 | POST | /api/v1/system/control-plane-dr/gameday | AbilityWriteSensitive | handleRunGameDay |
 | GET | /api/v1/system/diagnostics-bundle | AbilityRoot | handleDiagnosticsBundle |
+| POST | /api/v1/system/encryption-keys/drill | AbilityRoot | handleKeyDrill |
+| POST | /api/v1/system/encryption-keys/escrow-check | AbilityRoot | handleKeyEscrowCheck |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -884,6 +886,11 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/secret-leaks | AbilityRead | handleListSecretLeaks |
 | POST | /api/v1/apps/{name}/secret-leaks/{id}/dismiss | AbilityWriteSensitive | handleDismissSecretLeak |
 | GET | /api/v1/apps/{name}/drift | AbilityRead | handleAppDrift |
+| POST | /api/v1/apps/{name}/deploys/{deployId}/share | AbilityWriteSensitive | handleCreateDeployLogShare |
+| GET | /api/v1/apps/{name}/deploy-log-shares | AbilityReadSensitive | handleListDeployLogShares |
+| DELETE | /api/v1/apps/{name}/deploy-log-shares/{shareId} | AbilityWriteSensitive | handleRevokeDeployLogShare |
+| POST | /api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun | AbilityRoot | handleRerunScheduledTaskRun |
+| POST | /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}/rerun | AbilityRoot | handleRerunScheduledTaskRun |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1134,6 +1141,9 @@ Endpoints for:
 | POST | /api/v1/databases/{name}/sleep/now | AbilityWriteSensitive | handleSleepDatabaseNow |
 | POST | /api/v1/databases/{name}/sleep/wake | AbilityDeploy | handleWakeDatabase |
 | GET | /api/v1/databases/{name}/health-figures | AbilityRead | handleGetDatabaseHealthFigures |
+| GET | /api/v1/databases/{name}/drill-schedule | AbilityRead | handleGetDatabaseDrillSchedule |
+| PUT | /api/v1/databases/{name}/drill-schedule | AbilityWrite | handleSetDatabaseDrillSchedule |
+| GET | /api/v1/databases/{name}/drills | AbilityRead | handleListDatabaseDrills |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 
@@ -1233,6 +1243,7 @@ Endpoints for:
 | GET | /api/v1/environments/{id}/defaults | AbilityRead | handleGetEnvironmentDefaults |
 | PUT | /api/v1/environments/{id}/defaults | AbilityWrite | handleSetEnvironmentDefaults |
 | DELETE | /api/v1/environments/{id}/defaults | AbilityWrite | handleDeleteEnvironmentDefaults |
+| PATCH | /api/v1/projects/{id} | AbilityWrite | handleRenameProject |
 
 ## Nodes
 
@@ -1309,6 +1320,10 @@ Endpoints for:
 | DELETE | /api/v1/nodes/{id}/agent-update/hold | AbilityRoot | handleNodeAgentUpdateControl |
 | POST | /api/v1/nodes/{id}/agent-update/override | AbilityRoot | handleNodeAgentUpdateControl |
 | GET | /api/v1/nodes/scale-in/preview | AbilityRoot | handleNodeScaleInPreview |
+| GET | /api/v1/nodes/certificates | AbilityRoot | handleListNodeCertificates |
+| POST | /api/v1/nodes/certificates/renew | AbilityRoot | handleBulkRenewNodeCertificates |
+| GET | /api/v1/nodes/{id}/ssh-host-key | AbilityRoot | handleGetNodeSSHHostKey |
+| POST | /api/v1/nodes/{id}/ssh-host-key/accept | AbilityRoot | handleAcceptNodeSSHHostKey |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -1703,6 +1718,7 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin | AbilityWriteSensitive | handlePinVolumeBackup |
 | DELETE | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin | AbilityWriteSensitive | handleUnpinVolumeBackup |
 | POST | /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview | AbilityRead | handleRetentionPreview |
+| POST | /api/v1/apps/{name}/volumes/{volume}/growth-check | AbilityRead | handleVolumeGrowCheck |
 
 ## App Storage / Database Attach
 
@@ -2867,15 +2883,22 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/recently-deleted/{kind}/{name} | AbilityRoot | handlePurgeRecentlyDeleted |
 | GET | /api/v1/control-plane/runbook | AbilityRead | handleDRRunbook |
 | POST | /api/v1/deploy-approvals/batches/{batch}/approve | AbilityDeploy | handleApproveDeployApprovalBatch |
-| POST | /mcp | Public |  |
-| GET | /api/v1/home/bundle | AbilityRead |  |
-| GET | /api/v1/shell/live | AbilityRead |  |
 | POST | /public/status/subscribe | Public | handlePublicStatusSubscribe |
 | GET | /public/status/subscribe/confirm | Public | handlePublicStatusConfirm |
 | POST | /public/status/subscribe/confirm | Public | handlePublicStatusConfirm |
 | GET | /api/v1/status-page/subscribers | AbilityReadSensitive | handleListStatusSubscribers |
 | GET | /api/v1/status-page/subscribers/export | AbilityReadSensitive | handleExportStatusSubscribers |
 | DELETE | /api/v1/status-page/subscribers/{id} | AbilityWrite | handleDeleteStatusSubscriber |
+| GET | /api/v1/hooks/deploy-log-share/{token} | Public | handlePublicDeployLogShare |
+| GET | /api/v1/deploy-policies/signers | AbilityRead | handleListTrustedSigners |
+| POST | /api/v1/deploy-policies/signers | AbilityRoot | handleAddTrustedSigner |
+| DELETE | /api/v1/deploy-policies/signers | AbilityRoot | handleRemoveTrustedSigner |
+| POST | /api/v1/deploy-policies/signers/test | AbilityRoot | handleTestTrustedSigners |
+| GET | /api/v1/ssh-node-provisions/{id}/host-key | AbilityRoot | handleGetSSHProvisionHostKey |
+| POST | /api/v1/ssh-node-provisions/{id}/host-key/accept | AbilityRoot | handleAcceptSSHProvisionHostKey |
+| POST | /mcp | Public |  |
+| GET | /api/v1/home/bundle | AbilityRead |  |
+| GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also
 

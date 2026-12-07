@@ -1,12 +1,14 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/policy"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 func TestDeployPolicyEnforcedAndOverridden(t *testing.T) {
@@ -70,10 +72,19 @@ func TestDeployPolicyImageSignatureFailsClosed(t *testing.T) {
 			t.Fatalf("put %s = %d %s", mode, res.Code, res.Body)
 		}
 	}
+	refused := serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/deploy-policies/org/org",
+		`{"rules":{"require_image_signature":{"mode":"enforce"}}}`))
+	if refused.Code != http.StatusUnprocessableEntity || !strings.Contains(refused.Body.String(), policySignersRequiredCode) {
+		t.Fatalf("enforce without signers = %d %s", refused.Code, refused.Body)
+	}
+	if _, err := rt.RuntimeSettings().Set(context.Background(), runtimesettings.KeyPolicyImageSigners,
+		json.RawMessage(`["keyless:https://issuer.example|id@example.com"]`), "test"); err != nil {
+		t.Fatal(err)
+	}
 	put("enforce")
 	blocked := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploys", `{"image":"ghcr.io/acme/app:1"}`))
 	if blocked.Code != http.StatusUnprocessableEntity {
-		t.Fatalf("enforced without signers = %d %s", blocked.Code, blocked.Body)
+		t.Fatalf("enforced with an unpinned image = %d %s", blocked.Code, blocked.Body)
 	}
 	var body policyViolationBody
 	_ = json.Unmarshal(blocked.Body.Bytes(), &body)

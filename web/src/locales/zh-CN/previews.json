@@ -55,6 +55,9 @@
       "seed": "种子:指定数据库最新备份的副本",
       "seedName": "种子数据库",
       "seedHint": "留空则使用应用关联的数据库。",
+      "seedMask": "Require masked data",
+      "seedMaskHint": "Seed from a masked copy using the database's masking rules. Refused if it has none.",
+      "seedUnmaskedWarning": "Seeds real rows, add a mask profile.",
       "sharedWarning": "每个预览,包括未经审查的分支,都可以读取和修改生产数据。"
     },
     "exposure": {

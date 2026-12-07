@@ -31,6 +31,8 @@ interface Props {
   modes: Partial<Record<PolicyRuleId, PolicyMode>>
   inputs: RuleInputs
   disabled: boolean
+  /** Configured trusted signers; null while unknown. */
+  signerCount?: number | null
   onMode: (id: PolicyRuleId, mode: PolicyMode) => void
   onInput: (id: PolicyRuleId, value: string) => void
 }
@@ -39,6 +41,7 @@ export function PolicyRuleEditor({
   modes,
   inputs,
   disabled,
+  signerCount = null,
   onMode,
   onInput,
 }: Props) {
@@ -68,6 +71,19 @@ export function PolicyRuleEditor({
                   >
                     {t('signers.link')}
                   </Link>
+                </p>
+              ) : null}
+              {id === 'require_image_signature' && signerCount !== null ? (
+                <p
+                  className={
+                    mode !== 'off' && signerCount === 0
+                      ? 'text-xs font-medium text-destructive'
+                      : 'text-xs text-muted-foreground'
+                  }
+                >
+                  {mode !== 'off' && signerCount === 0
+                    ? t('signers.noneWarning')
+                    : t('signers.count', { count: signerCount })}
                 </p>
               ) : null}
             </div>

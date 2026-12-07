@@ -34,6 +34,7 @@ Usage:
   levelrail-cli databases sleep <name> [flags]    put a database to sleep ("sleep status <name>" shows blockers)
   levelrail-cli databases wake <name> [flags]     wake a sleeping database
   levelrail-cli databases restore-test <name> [flags]  restore the newest backup into a throwaway container and report ok or failed
+  levelrail-cli databases drill schedule|history <name> [flags]  unattended restore drill cadence and its pass or fail trend
   levelrail-cli databases bulk start|stop|backup <names...|--selector S> [--dry-run] [--confirm-count N]  one audited call for many databases
   levelrail-cli databases resource-recommendation <name> [flags]  suggest memory/CPU limits from historical usage
   levelrail-cli databases metrics <name> --metric NAME [flags]  query a database's metric time series

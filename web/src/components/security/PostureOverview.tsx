@@ -34,6 +34,7 @@ const SEVERITY_VARIANT = {
   high: 'destructive',
   medium: 'warning',
   low: 'muted',
+  info: 'info',
 } as const
 
 function scoreTone(score: number): string {

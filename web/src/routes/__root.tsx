@@ -28,6 +28,7 @@ import { BottomTabBar } from '../components/shell/BottomTabBar'
 import { AppHeader } from '../components/shell/AppHeader'
 import { ShellBanner } from '../components/shell/ShellBanner'
 import { MAIN_CONTENT_ID, SkipLink } from '../components/shell/SkipLink'
+import { RouteAnnouncer } from '../components/shell/RouteAnnouncer'
 import { useResetMainScroll } from '../components/shell/useResetMainScroll'
 import { SidebarInset, SidebarProvider } from '../components/ui/sidebar'
 import { Toaster } from '../components/ui/toast'
@@ -232,6 +233,7 @@ function AppShell() {
       <PreferencesApplier />
       <AppearanceSyncApplier />
       <SkipLink />
+      <RouteAnnouncer pathname={pathname} paused={commandPaletteOpen} />
       <AppSidebar />
       {paletteMounted && (
         <React.Suspense fallback={null}>

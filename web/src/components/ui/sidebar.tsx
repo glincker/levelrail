@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { useTranslation } from 'react-i18next'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { cva, type VariantProps } from 'class-variance-authority'
@@ -386,12 +387,13 @@ function SidebarSeparator({
 }
 
 function SidebarContent({ className, ...props }: React.ComponentProps<'div'>) {
+  const { t } = useTranslation('uiShared')
   return (
     <div
       data-slot="sidebar-content"
       data-sidebar="content"
       role="navigation"
-      aria-label="Primary"
+      aria-label={t('sidebarPrimary')}
       className={cn(
         'nav-scroll flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto overflow-x-hidden [mask-image:linear-gradient(to_bottom,transparent,black_8px,black_calc(100%-8px),transparent)] group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:[mask-image:none]',
         className,

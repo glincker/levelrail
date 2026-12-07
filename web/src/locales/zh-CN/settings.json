@@ -4553,5 +4553,8 @@
     "fromTo": "从 {{before}} 到 {{after}}",
     "unsized": "未设定规格（缺少 CPU 和内存限制）：{{names}}",
     "note": "仅为估算，并非账单。基于声明的限制、参考价格和简单的容量检查。"
-  }
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event"
 }

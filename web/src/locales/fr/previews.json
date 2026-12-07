@@ -55,6 +55,9 @@
       "seed": "Amorcée : une copie de la dernière sauvegarde d'une base de données nommée",
       "seedName": "Base de données d'amorçage",
       "seedHint": "Vide utilise la base de données attachée à l'app.",
+      "seedMask": "Require masked data",
+      "seedMaskHint": "Seed from a masked copy using the database's masking rules. Refused if it has none.",
+      "seedUnmaskedWarning": "Seeds real rows, add a mask profile.",
       "sharedWarning": "Chaque preview, y compris les branches non relues, peut lire et modifier les données de production."
     },
     "exposure": {

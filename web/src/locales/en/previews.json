@@ -55,6 +55,9 @@
       "seed": "Seed: a copy of a named database's latest backup",
       "seedName": "Seed database",
       "seedHint": "Empty uses the database attached to the app.",
+      "seedMask": "Require masked data",
+      "seedMaskHint": "Seed from a masked copy using the database's masking rules. Refused if it has none.",
+      "seedUnmaskedWarning": "Seeds real rows, add a mask profile.",
       "sharedWarning": "Every preview, including unreviewed branches, can read and change production data."
     },
     "exposure": {
