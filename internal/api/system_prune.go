@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -57,7 +58,11 @@ func (rt *Router) handleSystemPrune(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result := rt.dockerPruner.Prune(r.Context(), keep)
+	result, err := rt.pruneDocker(r.Context(), keep)
+	if err != nil {
+		rt.internalError(w, "api: system prune: list protected images failed", err)
+		return
+	}
 	if len(result.Errors) > 0 {
 		rt.logger.Error("api: system prune: one or more stages failed",
 			slog.Any("errors", result.Errors),
@@ -77,6 +82,36 @@ func (rt *Router) handleSystemPrune(w http.ResponseWriter, r *http.Request) {
 		BuildCacheReclaimedBytes: result.BuildCacheReclaimedBytes,
 		Errors:                   result.Errors,
 	})
+}
+
+// stoppedAppImages is the image of every stopped app, sleeping ones included.
+func (rt *Router) stoppedAppImages(ctx context.Context) ([]string, error) {
+	services, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list desired services: %w", err)
+	}
+	var out []string
+	for _, svc := range services {
+		if svc.Suspended {
+			out = append(out, svc.Image)
+		}
+	}
+	return out, nil
+}
+
+// pruneDocker runs the manual prune, sparing stopped apps' images.
+func (rt *Router) pruneDocker(ctx context.Context, keep []string) (docker.PruneResult, error) {
+	p, ok := rt.dockerPruner.(interface {
+		PruneKeepingImages(ctx context.Context, keep, protected []string) docker.PruneResult
+	})
+	if !ok {
+		return rt.dockerPruner.Prune(ctx, keep), nil
+	}
+	protected, err := rt.stoppedAppImages(ctx)
+	if err != nil {
+		return docker.PruneResult{}, err
+	}
+	return p.PruneKeepingImages(ctx, keep, protected), nil
 }
 
 // orEmpty turns a nil slice into an empty one so the JSON wire shape is

@@ -60,6 +60,10 @@ func (s *bootState) openStore() error {
 	if err := api.LoadBetaFeatures(ctx, db); err != nil {
 		logger.Warn("beta feature switches not loaded", slog.String("error", err.Error()))
 	}
+	// Fails the boot: starting without it could publish a tunnel an admin parked.
+	if err := settleTunnelUpgrade(ctx, db, logger); err != nil {
+		return err
+	}
 
 	if moved, merr := db.ReconcileInstanceHost(ctx, dataDirFromEnv()); merr != nil {
 		logger.Warn("instance host check failed", slog.String("error", merr.Error()))

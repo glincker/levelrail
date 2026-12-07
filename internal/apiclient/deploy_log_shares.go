@@ -45,9 +45,7 @@ func (c *Client) CreateDeployLogShare(ctx context.Context, appName, deployID, tt
 
 // ListDeployLogShares calls GET /api/v1/apps/{name}/deploy-log-shares.
 func (c *Client) ListDeployLogShares(ctx context.Context, appName string) (DeployLogShareList, error) {
-	var out DeployLogShareList
-	err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(appName)+"/deploy-log-shares", nil, &out)
-	return out, err
+	return getJSON[DeployLogShareList](ctx, c, "/api/v1/apps/"+PathEscape(appName)+"/deploy-log-shares")
 }
 
 // RevokeDeployLogShare calls DELETE /api/v1/apps/{name}/deploy-log-shares/{shareId}.

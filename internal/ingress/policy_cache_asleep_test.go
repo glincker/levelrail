@@ -58,3 +58,20 @@ func TestCacheAsleepMissNeverStores(t *testing.T) {
 		t.Fatalf("upstream calls = %d, a waking response must not be cached", got)
 	}
 }
+
+func TestCacheRefusesCookieEntriesAfterRuleTurnsOff(t *testing.T) {
+	on := allPaths
+	on.CacheWithCookies = true
+	on.StaleIfErrorSeconds = 300
+	for _, asleep := range []bool{false, true} {
+		h := newCacheHarness(on)
+		h.do(t, http.MethodGet, "a.example.com", "/page", map[string]string{"Cookie": "s=1"})
+		h.m.Rules = []trafficpolicy.CacheRule{allPaths}
+		h.m.AsleepOnly = asleep
+		before := h.calls.Load()
+		h.do(t, http.MethodGet, "a.example.com", "/page", nil)
+		if h.calls.Load() == before {
+			t.Fatalf("asleep=%v: a page stored with cookies was served after the rule changed", asleep)
+		}
+	}
+}

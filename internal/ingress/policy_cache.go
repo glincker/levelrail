@@ -203,6 +203,11 @@ func dropCachedRequestExtras(r *http.Request) {
 	}
 }
 
+// usableEntry also refuses a page stored with cookies once the rule stops caching them.
+func usableEntry(e *cacheEntry, r *http.Request, rule trafficpolicy.CacheRule) bool {
+	return (rule.CacheWithCookies || !e.cookieRule) && entryAcceptable(e, r)
+}
+
 // serveAsleep answers from the cache only when the stored page is fresh or inside
 // the rule's stale-if-error window; anything else goes on to wake the app.
 func (m *cacheModule) serveAsleep(w http.ResponseWriter, r *http.Request, next caddyhttp.Handler) error {
@@ -216,7 +221,7 @@ func (m *cacheModule) serveAsleep(w http.ResponseWriter, r *http.Request, next c
 	key, _ := cacheKey(host, r, rule)
 	now := m.store.now()
 	e := m.store.peek(key)
-	if e == nil || !entryAcceptable(e, r) || (!e.fresh(now) && !e.servableOnError(now)) {
+	if e == nil || !usableEntry(e, r, rule) || (!e.fresh(now) && !e.servableOnError(now)) {
 		return next.ServeHTTP(w, r)
 	}
 	outcome := cacheHit
@@ -248,7 +253,7 @@ func (m *cacheModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next cad
 	leader, waited := false, false
 	for {
 		if !noCache {
-			if e, fresh, stale := m.store.lookup(key); e != nil && entryAcceptable(e, r) {
+			if e, fresh, stale := m.store.lookup(key); e != nil && usableEntry(e, r, rule) {
 				outcome := cacheHit
 				if stale && !fresh {
 					outcome = cacheStale
@@ -272,7 +277,7 @@ func (m *cacheModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next cad
 
 	now := m.store.now()
 	var old *cacheEntry
-	if e := m.store.peek(key); e != nil && !e.fresh(now) && entryAcceptable(e, r) {
+	if e := m.store.peek(key); e != nil && !e.fresh(now) && usableEntry(e, r, rule) {
 		old = e
 	}
 	guard := old != nil && old.servableOnError(now)
@@ -326,7 +331,8 @@ func (m *cacheModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next cad
 			tags:   parseTags(rec.Header().Values(cacheTagHeader())),
 			header: storedHeader(rec.Header()), body: rec.buf.Bytes(),
 			stored: stored, expires: stored.Add(ttl), stale: stale,
-			onError: time.Duration(rule.StaleIfErrorSeconds) * time.Second,
+			onError:    time.Duration(rule.StaleIfErrorSeconds) * time.Second,
+			cookieRule: rule.CacheWithCookies,
 		})
 	}
 	return nil

@@ -270,6 +270,10 @@ func (rt *Router) handleWakeApp(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		rt.recordSleepEvent(r.Context(), store.SleepEvent{ServiceName: name, Kind: store.SleepEventWakeFailed, At: start, Reason: store.SleepReasonManual, Detail: err.Error(), Actor: rt.eventActor(r)})
+		if errors.Is(err, appsleep.ErrCapped) {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 		rt.internalError(w, "api: wake app", err, slog.String("name", name))
 		return
 	}

@@ -2,8 +2,10 @@ package appsleep
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
+	"strings"
 	"testing"
 	"time"
 
@@ -56,5 +58,32 @@ func TestDependencyStaysAwakeAndWakesWithItsCaller(t *testing.T) {
 	want := []string{"start shop-db", "start shop-api", "start shop-web"}
 	if len(apps.calls) != 3 || apps.calls[0] != want[0] || apps.calls[1] != want[1] || apps.calls[2] != want[2] {
 		t.Fatalf("wake order = %v, want %v", apps.calls, want)
+	}
+}
+
+type cappedDepSleep struct {
+	*fakeSleep
+	capped string
+}
+
+func (c cappedDepSleep) SpendCapped(_ context.Context, n string) (bool, error) {
+	return n == c.capped, nil
+}
+
+func TestFailedWakeRestoresStartedDependencies(t *testing.T) {
+	now := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
+	apps, rows := newStackApps(), stackSleepRows(now.Add(-time.Hour))
+	for n, r := range rows.rows {
+		r.Sleeping, apps.suspended[n] = true, true
+	}
+	// The deepest dependency starts first, then the capped one stops the wake.
+	_, err := Wake(context.Background(), cappedDepSleep{rows, "shop-api"}, apps, nil, "shop-web", now)
+	if !errors.Is(err, ErrCapped) || !strings.Contains(err.Error(), "shop-api") {
+		t.Fatalf("err = %v, want a capped dependency error naming shop-api", err)
+	}
+	for n, r := range rows.rows {
+		if !r.Sleeping || !apps.suspended[n] {
+			t.Errorf("%s must stay asleep after a failed wake: sleeping=%v suspended=%v", n, r.Sleeping, apps.suspended[n])
+		}
 	}
 }

@@ -521,10 +521,18 @@ func Wake(ctx context.Context, sleep interface {
 		return false, err
 	}
 	start := func() error {
-		if err := wakeDependencies(ctx, sleep, apps, name, now); err != nil {
+		deps, err := wakeDependencies(ctx, sleep, apps, name, now)
+		if err == nil {
+			err = apps.UpdateServiceSuspended(ctx, name, false)
+		}
+		if err != nil {
+			restoreDependencies(ctx, sleep, apps, deps)
 			return err
 		}
-		return apps.UpdateServiceSuspended(ctx, name, false)
+		for _, d := range deps {
+			recordCompanionWake(ctx, sleep, d.name, d.since, now)
+		}
+		return nil
 	}
 	if StackEnabled(ctx) {
 		start = func() error { return stackStart(ctx, sleep, apps, name, a.Since, now) }
