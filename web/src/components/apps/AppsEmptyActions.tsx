@@ -11,7 +11,7 @@ export function AppsEmptyActions() {
       <Button
         size="sm"
         variant="outline"
-        render={<Link to="/settings/import-platform" />}
+        render={<Link to="/migrate" />}
         nativeButton={false}
       >
         <DownloadGlassIcon size="1.4em" />

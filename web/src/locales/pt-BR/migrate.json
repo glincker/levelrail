@@ -6,7 +6,8 @@
     "cutover": "Cutover",
     "takeover": "Assumir portas",
     "agent": "Agent de origem",
-    "adopt": "Adotar este host"
+    "adopt": "Adotar este host",
+    "start": "Início"
   },
   "connect": {
     "title": "Ler a origem",
@@ -298,6 +299,24 @@
       "no_restart": "Não tem política de reinício e não voltará após reiniciar o servidor.",
       "other_platform": "{{subject}} parece gerenciá-lo e pode recriá-lo ou removê-lo.",
       "engine_guess": "O mecanismo de banco de dados ({{subject}}) é inferido apenas pelo nome da imagem."
+    }
+  },
+  "start": {
+    "title": "De onde você vem?",
+    "description": "Escolha sua plataforma atual. A origem é apenas lida e nada é virado até você mandar.",
+    "otherWays": "Outras formas de trazer dados",
+    "source": {
+      "coolify": "Coolify",
+      "dokploy": "Dokploy",
+      "caprover": "CapRover",
+      "dokku": "Dokku",
+      "heroku": "Heroku",
+      "vercel": "Vercel",
+      "portainer": "Portainer",
+      "compose": "Arquivo Compose",
+      "docker": "Snapshot do Docker",
+      "ssh": "Servidor via SSH",
+      "databases": "Somente bancos de dados"
     }
   }
 }

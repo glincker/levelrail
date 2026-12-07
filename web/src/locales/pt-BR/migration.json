@@ -887,5 +887,13 @@
       "confirm": "Fazer rollback",
       "pending": "Fazendo rollback"
     }
+  },
+  "agentPrompt": {
+    "button": "Copiar prompt para agente",
+    "hint": "Instruções para o seu assistente de IA. Nunca incluem um token.",
+    "copied": "Prompt copiado",
+    "start": "Depois que eu aprovar o plano, prepare os apps com: {{apply}}",
+    "resume": "Já existe uma sessão. Primeiro confira a situação dela: {{receipt}}",
+    "text": "Me ajude a migrar apps para este servidor.\nTipo de origem: {{type}}\n\nComece com este comando somente leitura:\n{{command}}\n\n{{next}}\nVerifique os apps preparados com: {{verify}}\nDesfaça com: {{rollback}}\n\nRegras:\n- Nunca me peça para colar um token, senha ou chave privada neste chat. Eu mesmo defino o token da origem em {{tokenEnv}} no meu terminal.\n- Pergunte antes de cada apply, antes de cada cópia de dados, volumes ou imagens e antes de qualquer virada ou mudança de DNS.\n- Mostre primeiro o plano e os avisos, e pare se algo não estiver claro."
   }
 }

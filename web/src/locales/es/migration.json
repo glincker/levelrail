@@ -885,5 +885,13 @@
       "confirm": "Revertir",
       "pending": "Revirtiendo"
     }
+  },
+  "agentPrompt": {
+    "button": "Copiar prompt para agente",
+    "hint": "Instrucciones para tu asistente de IA. Nunca incluyen un token.",
+    "copied": "Prompt copiado",
+    "start": "Cuando apruebe el plan, prepara las apps con: {{apply}}",
+    "resume": "Ya existe una sesión. Comprueba primero su estado: {{receipt}}",
+    "text": "Ayúdame a migrar apps a este servidor.\nTipo de origen: {{type}}\n\nEmpieza con este comando de solo lectura:\n{{command}}\n\n{{next}}\nVerifica las apps preparadas con: {{verify}}\nDeshaz con: {{rollback}}\n\nReglas:\n- Nunca me pidas pegar un token, una contraseña o una clave privada en este chat. Yo defino el token del origen en {{tokenEnv}} en mi propia terminal.\n- Pregúntame antes de cada apply, antes de cada copia de datos, volúmenes o imágenes y antes de cualquier cambio de tráfico o de DNS.\n- Muéstrame primero el plan y sus avisos, y detente si algo no está claro."
   }
 }

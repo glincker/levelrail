@@ -229,8 +229,8 @@
         "description": "Eigenen LLM-API-Schlüssel für den Chat-Assistenten der Plattform verwenden."
       },
       "import-platform": {
-        "title": "Von einer anderen Plattform importieren",
-        "description": "Apps aus Coolify, Dokploy oder CapRover übernehmen."
+        "title": "Migrieren",
+        "description": "Apps und Datenbanken von einer anderen Plattform übernehmen."
       },
       "general": {
         "title": "Allgemein",

@@ -637,8 +637,8 @@
         "description": "为平台聊天助手使用你自己的 LLM API 密钥。"
       },
       "import-platform": {
-        "title": "从其他平台导入",
-        "description": "从 Coolify、Dokploy 或 CapRover 迁移应用。"
+        "title": "迁移",
+        "description": "从其他平台迁入应用和数据库。"
       },
       "general": {
         "title": "常规",
@@ -2151,11 +2151,6 @@
     "summary": "{{count}} 个路由，其中 {{examples}} 个带有可用示例（{{percent}}%）。没有描述的路由只是表示其注册处上方还没有文档注释，并不表示它不受支持。",
     "routeCount_other": "{{count}} 个路由",
     "noMatch": "没有路由匹配“{{filter}}”。"
-  },
-  "importPlatformPage": {
-    "title": "从其他平台导入",
-    "description": "从 Coolify、Dokploy 或 CapRover 迁移应用和数据库。数据库和卷初始为空，重新运行会跳过已导入的内容。",
-    "checklistLink": "打开迁移清单"
   },
   "builtInRegistryPage": {
     "title": "容器镜像仓库",

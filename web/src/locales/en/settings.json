@@ -645,8 +645,8 @@
         "description": "Bring your own LLM API key for the platform chat assistant."
       },
       "import-platform": {
-        "title": "Import from another platform",
-        "description": "Bring apps over from Coolify, Dokploy or CapRover."
+        "title": "Migrate",
+        "description": "Bring apps and databases over from another platform."
       },
       "general": {
         "title": "General",
@@ -2187,11 +2187,6 @@
     "routeCount_one": "{{count}} route",
     "routeCount_other": "{{count}} routes",
     "noMatch": "No routes match \"{{filter}}\"."
-  },
-  "importPlatformPage": {
-    "title": "Import from another platform",
-    "description": "Bring apps and databases over from Coolify, Dokploy or CapRover. Databases and volumes start empty, and re-running skips what was already imported.",
-    "checklistLink": "Open the migration checklist"
   },
   "builtInRegistryPage": {
     "title": "Container registry",

@@ -653,8 +653,8 @@
         "description": "Traga sua própria chave de API de LLM para o assistente de chat da plataforma."
       },
       "import-platform": {
-        "title": "Importar de outra plataforma",
-        "description": "Traga apps do Coolify, Dokploy ou CapRover."
+        "title": "Migrar",
+        "description": "Traga apps e bancos de dados de outra plataforma."
       },
       "general": {
         "title": "Geral",
@@ -2221,11 +2221,6 @@
     "routeCount_many": "{{count}} rotas",
     "routeCount_other": "{{count}} rotas",
     "noMatch": "Nenhuma rota corresponde a \"{{filter}}\"."
-  },
-  "importPlatformPage": {
-    "title": "Importar de outra plataforma",
-    "description": "Traga apps e bancos de dados do Coolify, Dokploy ou CapRover. Bancos de dados e volumes começam vazios, e rodar de novo pula o que já foi importado.",
-    "checklistLink": "Abrir a checklist de migração"
   },
   "builtInRegistryPage": {
     "title": "Registry de containers",

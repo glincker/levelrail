@@ -198,7 +198,8 @@ function CopyBlock({ copy }: { copy: DataCopyInfo }) {
       ) : null}
       <p className="text-xs text-muted-foreground">
         <Link
-          to="/settings/import-platform"
+          to="/migrate"
+          search={{ from: 'databases' }}
           className="text-primary hover:underline"
         >
           {t('viewer.states.openMigrationHub')}

@@ -25,10 +25,13 @@ func runMigrate(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		_, _ = fmt.Fprint(stdout, migrateUsage(prog))
 		return exitOK
 	case "coolify":
+		hintImportApps(prog, args[0], stderr)
 		return runMigrateCoolify(prog, args[1:], stdout, stderr, lookupEnv)
 	case "dokploy":
+		hintImportApps(prog, args[0], stderr)
 		return runMigrateDokploy(prog, args[1:], stdout, stderr, lookupEnv)
 	case "caprover":
+		hintImportApps(prog, args[0], stderr)
 		return runMigrateCaprover(prog, args[1:], stdout, stderr, lookupEnv)
 	case "verify":
 		return runMigrateVerify(prog, args[1:], stdout, stderr, lookupEnv)
@@ -61,8 +64,19 @@ func runMigrate(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	}
 }
 
+// hintImportApps points the older per-source commands at the primary one; stderr keeps --json stdout clean.
+func hintImportApps(prog, source string, stderr io.Writer) {
+	_, _ = fmt.Fprintf(stderr, "%s: hint: the recommended way to move apps is \"%s import apps --from %s\" (staged, verified, reversible); \"migrate %s\" keeps working\n", prog, prog, source, source)
+}
+
 func migrateUsage(prog string) string {
-	return fmt.Sprintf(`Usage:
+	return fmt.Sprintf(`Moving from Coolify, Dokploy or CapRover? Use "%[1]s import apps":
+  %[1]s import apps --from coolify|dokploy|caprover --url URL --token-stdin --plan
+It reads the source only, stages apps stopped and unrouted, verifies them and can
+roll them back. See "%[1]s import apps -h". The "migrate <source>" commands below
+still work, mainly to write app.yaml files for review.
+
+Usage:
   %[1]s migrate coolify --url URL --token TOKEN [flags]    migrate apps from a Coolify instance
   %[1]s migrate dokploy --url URL --token TOKEN [flags]    migrate apps from a Dokploy instance
   %[1]s migrate caprover --url URL --token TOKEN [flags]   migrate apps from a CapRover instance

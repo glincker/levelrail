@@ -6,7 +6,8 @@
     "cutover": "Cambio de producción",
     "takeover": "Tomar los puertos",
     "agent": "Agente de origen",
-    "adopt": "Adoptar este host"
+    "adopt": "Adoptar este host",
+    "start": "Inicio"
   },
   "connect": {
     "title": "Leer el origen",
@@ -298,6 +299,24 @@
       "no_restart": "No tiene política de reinicio y no volverá tras reiniciar el servidor.",
       "other_platform": "Parece que {{subject}} lo gestiona y podría recrearlo o eliminarlo.",
       "engine_guess": "El motor de base de datos ({{subject}}) se deduce solo del nombre de la imagen."
+    }
+  },
+  "start": {
+    "title": "¿Desde dónde vienes?",
+    "description": "Elige tu plataforma actual. El origen solo se lee y no se cambia nada de producción hasta que tú lo indiques.",
+    "otherWays": "Otras formas de traer datos",
+    "source": {
+      "coolify": "Coolify",
+      "dokploy": "Dokploy",
+      "caprover": "CapRover",
+      "dokku": "Dokku",
+      "heroku": "Heroku",
+      "vercel": "Vercel",
+      "portainer": "Portainer",
+      "compose": "Archivo Compose",
+      "docker": "Instantánea de Docker",
+      "ssh": "Servidor por SSH",
+      "databases": "Solo bases de datos"
     }
   }
 }

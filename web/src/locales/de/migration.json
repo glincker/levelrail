@@ -885,5 +885,13 @@
       "confirm": "Zurückrollen",
       "pending": "Wird zurückgerollt"
     }
+  },
+  "agentPrompt": {
+    "button": "Agent-Prompt kopieren",
+    "hint": "Eine Anweisung für deinen KI-Assistenten. Sie enthält nie ein Token.",
+    "copied": "Prompt kopiert",
+    "start": "Nachdem ich den Plan freigegeben habe, bereite die Apps vor mit: {{apply}}",
+    "resume": "Es gibt bereits eine Sitzung. Prüfe zuerst ihren Stand: {{receipt}}",
+    "text": "Hilf mir, Apps auf diesen Server zu migrieren.\nQuelltyp: {{type}}\n\nBeginne mit diesem rein lesenden Befehl:\n{{command}}\n\n{{next}}\nVorbereitete Apps prüfen: {{verify}}\nRückgängig machen: {{rollback}}\n\nRegeln:\n- Bitte mich nie, ein Token, Passwort oder einen privaten Schlüssel in diesen Chat einzufügen. Das Quell-Token setze ich selbst in {{tokenEnv}} in meiner eigenen Shell.\n- Frag mich vor jedem Apply, vor jeder Kopie von Daten, Volumes oder Images und vor jeder Umstellung oder DNS-Änderung.\n- Zeig mir zuerst den Plan und seine Warnungen und halte an, wenn etwas unklar ist."
   }
 }

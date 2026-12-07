@@ -411,6 +411,7 @@ func stackFileSubcommand(path string) string {
 
 func importUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
+  %[1]s import apps --from coolify|dokploy|caprover ...        move apps from another platform (start here), see "%[1]s import apps -h"
   %[1]s import <repo-url|image> [flags]
   %[1]s import -f compose.yaml|Dockerfile [flags]
   %[1]s import plan <compose.yaml|dir> [--json]               dry run: what would be created, what is unsupported, name conflicts

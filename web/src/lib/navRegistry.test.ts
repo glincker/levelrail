@@ -52,6 +52,7 @@ const ALLOWLIST: Record<string, string> = {
   '/images': 'redirect',
   '/databases/new': 'redirect',
   '/settings/integrations': 'redirect',
+  '/settings/import-platform': 'redirect',
   '/settings/janitor': 'redirect',
   '/settings/certificates': 'redirect',
   '/dev/ui': 'test',
@@ -154,7 +155,6 @@ describe('nav registry', () => {
     expect(extra.sort()).toEqual([
       'get-started',
       'integrations-aws-link',
-      'migrate',
       'welcome',
     ])
   })

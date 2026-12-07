@@ -21,6 +21,8 @@ import { AppImportRun } from './AppImportRun'
 import { CoolifyExitReportPanel } from './CoolifyExitReport'
 import { AppImportVolumes } from './AppImportVolumes'
 import { PortTakeoverPanel } from './PortTakeoverPanel'
+import { CopyAgentPrompt } from './migrate/CopyAgentPrompt'
+import { sessionPlatform, type WizardSource } from '../lib/migrateSources'
 
 const MigrationRetire = lazy(() => import('./MigrationRetire'))
 
@@ -189,13 +191,14 @@ function Session({
   )
 }
 
-export function AppImportWizard() {
+export function AppImportWizard({ source }: { source: WizardSource }) {
   const { t } = useTranslation('migration')
   const list = useAppImportSessions()
   const [picked, setPicked] = useState<string | null>(null)
   const [fresh, setFresh] = useState(false)
   const del = useDeleteAppImportSession()
-  const latest = list.data?.[0]?.id ?? null
+  const platform = sessionPlatform(source)
+  const latest = list.data?.find((s) => s.platform === platform)?.id ?? null
   const id = fresh ? picked : (picked ?? latest)
   const session = useAppImportSession(id)
 
@@ -220,6 +223,11 @@ export function AppImportWizard() {
           {t('appImport.description')}
         </p>
         <SafeToSkip />
+        <CopyAgentPrompt
+          source={source}
+          sourceUrl={session.data?.source_url}
+          sessionId={session.data?.id}
+        />
         {list.isError || session.isError ? (
           <Alert variant="destructive">
             <AlertDescription>{t('appImport.loadError')}</AlertDescription>
@@ -233,6 +241,7 @@ export function AppImportWizard() {
           />
         ) : list.isPending ? null : (
           <AppImportConnect
+            source={source}
             onCreated={(newId) => {
               setPicked(newId)
               setFresh(false)
