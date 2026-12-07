@@ -5,8 +5,8 @@ import (
 	"strings"
 )
 
-// Workload kinds. Reserved, not yet scheduled: the reconciler ignores these
-// fields, so a spec that sets them validates and behaves like replicated.
+// Workload kinds. per-node is scheduled one replica per eligible node;
+// ordered is reserved and behaves like replicated.
 const (
 	WorkloadReplicated = "replicated"
 	WorkloadPerNode    = "per-node"

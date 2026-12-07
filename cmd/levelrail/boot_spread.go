@@ -13,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -190,7 +191,7 @@ func spreadWanted(ctx context.Context, deps dynamicSourceDeps, svc store.Desired
 	if store.IsCanaryService(svc.Name) {
 		return len(cl.list(svc.Name)) > 0
 	}
-	if len(svc.ReplicaNodes) > 0 {
+	if len(svc.ReplicaNodes) > 0 || svc.Workload == spec.WorkloadPerNode {
 		return true
 	}
 	if s := deps.settingsService(); s != nil && svc.Replicas > 1 && s.Bool(ctx, api.KeyPlacementReplicaSpread) {
@@ -285,11 +286,12 @@ func spreadDepsFor(ctx context.Context, deps dynamicSourceDeps, svc store.Desire
 		Commit: func(ctx context.Context, name string, nodes []string) error {
 			return deps.db.UpdateServiceReplicaNodes(ctx, name, nodes)
 		},
-		Pending:   func() []string { return cleanup.pending(svc.Name) },
-		NextRetry: func() time.Duration { return cleanup.nextDue(svc.Name) },
-		Hooks:     spreadHookState(),
-		Cutover:   spreadCutoverState(),
-		Inspect:   spreadInspectState(),
+		SetReplicas: deps.db.UpdateServiceReplicas,
+		Pending:     func() []string { return cleanup.pending(svc.Name) },
+		NextRetry:   func() time.Duration { return cleanup.nextDue(svc.Name) },
+		Hooks:       spreadHookState(),
+		Cutover:     spreadCutoverState(),
+		Inspect:     spreadInspectState(),
 		InspectFailThreshold: func(ctx context.Context) int {
 			if s := deps.settingsService(); s != nil {
 				return s.Int(ctx, runtimesettings.KeyReconcileInspectFailThreshold)

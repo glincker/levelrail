@@ -195,6 +195,9 @@ const defaultReadyBudget = 60 * time.Second
 // HTTP readiness probe.
 const defaultHookTimeout = 5 * time.Minute
 
+// reasonInitFailed is the reconcile reason when an init container fails.
+const reasonInitFailed = "InitContainerFailed"
+
 // hookOutputCap bounds how much of a hook command's output this
 // controller holds in memory and persists via HookRunRecorder, the same
 // "an unbounded buffer fed by a command this package doesn't control is
@@ -268,6 +271,7 @@ type Controller struct {
 	traceStore             TraceStore                                                // nil is valid: no deploy trace is written, see WithTraceStore
 	probeAttempts          ProbeAttemptRecorder                                      // nil is valid: individual probe attempts just aren't persisted, see WithProbeAttemptRecorder
 	preDeployCheck         func(ctx context.Context, command string) (string, error) // nil runs every hook unchecked
+	initTimeout            func(ctx context.Context) time.Duration                   // nil uses hookTimeout
 	hookTimeout            time.Duration                                             // defaults to defaultHookTimeout, see WithHookTimeout
 	wakeWindow             WakeWindowReader                                          // nil is valid: no short probe interval after a wake, see WithWakeProbe
 	wakeProbeInterval      time.Duration
@@ -1219,6 +1223,11 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 				released = append(released, c.locateReleased(ctx, prior.released)...)
 			}
 		}
+		if err := c.runInitContainers(ctx, desired); err != nil {
+			c.recordRolloutFailure(ctx, desired, err)
+			c.markGateFailure(ctx, desired, reasonInitFailed)
+			return replicaOutcome{reason: reasonInitFailed}, c.abortHandoff(ctx, target, released, err)
+		}
 		if err := c.createAndStart(ctx, target, desired, released); err != nil {
 			reason, err := c.createFailure(err)
 			c.traceAbort(ctx, desired, target, reason, err)
@@ -1237,6 +1246,9 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			return replicaOutcome{reason: reasonCrashLoopBackOff}, errors.New(deploysafety.CrashLoopMessage(target, restarts, wait))
 		}
 		c.restartBackoff.recordRestart(target, time.Now())
+		if err := c.runInitContainers(ctx, desired); err != nil {
+			return replicaOutcome{reason: reasonInitFailed}, fmt.Errorf("restart %q: %w", target, err)
+		}
 		// The container's own network can go missing between reconcile
 		// passes (an operator running docker network prune, or any other
 		// external interference this codebase can't prevent): re-ensure

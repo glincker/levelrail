@@ -122,11 +122,14 @@ type Service struct {
 	// DNS lists extra internal names that resolve to this service (beta).
 	DNS *DNS `yaml:"dns,omitempty"`
 
-	// Workload, PerNode and Ordered are reserved, not yet scheduled: they
-	// validate but the reconciler does not read them yet.
+	// Workload per-node runs one replica on every eligible node. Ordered is
+	// reserved, not yet scheduled: it validates but the reconciler ignores it.
 	Workload string   `yaml:"workload,omitempty"`
 	PerNode  *PerNode `yaml:"perNode,omitempty"`
 	Ordered  *Ordered `yaml:"ordered,omitempty"`
+
+	// Init containers run to completion in order before every start of the app container.
+	Init []InitContainer `yaml:"init,omitempty"`
 
 	// LoadBalancer configures balancing across this service's replicas
 	// (internal/loadbalancer). Nil keeps the plain single-upstream route.

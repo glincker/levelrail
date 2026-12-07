@@ -575,6 +575,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DEPLOY_AUTO_RETRY_MAX_WAIT_SECONDS` | [`deploys.auto_retry_max_wait_seconds`](/runtime-settings#deploys) | `3600` |
 | `APP_DEPLOY_AUTO_RETRY_REGISTRY_COOLDOWN_SECONDS` | [`deploys.auto_retry_registry_cooldown_seconds`](/runtime-settings#deploys) | `15` |
 | `APP_DEPLOY_COALESCE_WINDOW` | [`deploys.coalesce_window`](/runtime-settings#deploys) | `15s` |
+| `APP_INIT_TIMEOUT_SECONDS` | [`deploys.init_timeout_seconds`](/runtime-settings#deploys) | `300` |
 | `APP_PROMOTE_MIN_HEALTHY_DURATION` | [`deploys.promote_min_healthy`](/runtime-settings#deploys) | `0s` |
 | `APP_REBUILD_LOST_IMAGES` | [`deploys.rebuild_lost_images`](/runtime-settings#deploys) | `true` |
 | `APP_REGISTRY_PUSH_DEBOUNCE` | [`deploys.registry_push_debounce`](/runtime-settings#deploys) | `30s` |

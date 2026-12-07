@@ -129,6 +129,13 @@ func toDesiredService(name, image string, svc spec.Service) (store.DesiredServic
 	}
 
 	d.Files = toServiceFiles(name, svc.Files)
+	if svc.EffectiveWorkload() == spec.WorkloadPerNode {
+		d.Workload, d.PerNodeDrain = spec.WorkloadPerNode, spec.PerNodeDrainKeep
+		if svc.PerNode != nil && svc.PerNode.OnDrain != "" {
+			d.PerNodeDrain = svc.PerNode.OnDrain
+		}
+	}
+	d.InitContainers = svc.Init
 
 	return d, nil
 }

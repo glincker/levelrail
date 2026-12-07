@@ -281,6 +281,14 @@ func (db *DB) UpdateServiceApp(ctx context.Context, name, appID string) error {
 	`, appID, name)
 }
 
+// UpdateServiceReplicas sets the replica count alone, for a per-node service whose
+// count follows the eligible node list.
+func (db *DB) UpdateServiceReplicas(ctx context.Context, name string, replicas int) error {
+	return db.updateServiceRow(ctx, "update replicas", name, `
+		UPDATE desired_services SET replicas = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
+	`, replicas, name)
+}
+
 // UpdateServiceReplicaNodes records the node of each replica index, or clears
 // the spread when nodes is empty. It bumps the fence token when a replica
 // changes node, so a late call from the old placement is refused.

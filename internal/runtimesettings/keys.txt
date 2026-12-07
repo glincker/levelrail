@@ -500,6 +500,7 @@ deploys.auto_retry_max_in_flight
 deploys.auto_retry_max_wait_seconds
 deploys.auto_retry_registry_cooldown_seconds
 deploys.coalesce_window
+deploys.init_timeout_seconds
 deploys.promote_min_healthy
 deploys.rebuild_lost_images
 deploys.registry_push_debounce

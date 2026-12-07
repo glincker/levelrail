@@ -416,6 +416,12 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 			}
 			return 0
 		}),
+		application.WithInitTimeout(func(ctx context.Context) time.Duration {
+			if s := deps.settingsService(); s != nil {
+				return time.Duration(s.Int(ctx, runtimesettings.KeyDeploysInitTimeoutSeconds)) * time.Second
+			}
+			return 0
+		}),
 		application.WithPinnedPortRetry(pinnedPortRetry(deps.logger)),
 		application.WithStartupWatch(startupWatch(deps.logger)),
 		application.WithExitRecorder(deps.db),

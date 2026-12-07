@@ -62,13 +62,30 @@
         "strategy": { "description": "Deploy strategy. Canary promotes through blue-green once the canary passes.", "default": "blue-green", "enum": ["rolling", "recreate", "blue-green", "canary"] },
         "canary": { "description": "Canary stages and abort thresholds, used when strategy is canary.", "$ref": "#/$defs/canary" },
         "rollout": { "description": "Surge and availability limits for a rolling deploy.", "$ref": "#/$defs/rollout" },
-        "workload": { "description": "Reserved, not yet scheduled. Workload kind: replicated, per-node or ordered.", "default": "replicated", "enum": ["replicated", "per-node", "ordered"] },
+        "workload": { "description": "Workload kind: replicated, per-node (one replica on every eligible node) or ordered (reserved, runs as replicated).", "default": "replicated", "enum": ["replicated", "per-node", "ordered"] },
         "perNode": {
-          "description": "Reserved, not yet scheduled. Settings for workload: per-node.",
+          "description": "Settings for workload: per-node.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "onDrain": { "description": "What a node drain does to the instance: keep or evict.", "default": "keep", "enum": ["keep", "evict"] }
+            "onDrain": { "description": "What a cordoned or NoSchedule-tainted node does to its replica: keep or evict.", "default": "keep", "enum": ["keep", "evict"] }
+          }
+        },
+        "init": {
+          "description": "Commands run to completion, in order, before the app container on every start.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "command"],
+            "properties": {
+              "name": { "description": "Lowercase name, unique within the service.", "type": "string" },
+              "image": { "description": "Image to run; empty runs the service image.", "type": "string" },
+              "command": { "description": "Argv, never shell-interpreted.", "type": "array", "items": { "type": "string" }, "minItems": 1 },
+              "env": { "description": "Literal variables added for this step.", "type": "object", "additionalProperties": { "type": "string" } },
+              "timeout": { "description": "Longest run, such as 2m. Empty uses deploys.init_timeout_seconds.", "type": "string" }
+            }
           }
         },
         "ordered": {

@@ -94,6 +94,10 @@ type appResource struct {
 	// value, and an empty value on input falls to the store defaults.
 	Strategy string `json:"strategy"`
 	Replicas int    `json:"replicas"`
+	// Workload is response-only: per-node when the app runs one replica on each eligible node.
+	// ReplicaNodes is response-only: the node of each replica, "" being the control plane node.
+	Workload     string   `json:"workload,omitempty"`
+	ReplicaNodes []string `json:"replica_nodes,omitempty"`
 	// Target puts the app on a connected Kubernetes cluster instead of a local container. Set on create only;
 	// it needs k8s.app_target_enabled and a root caller.
 	Target *appTarget `json:"target,omitempty"`
@@ -318,6 +322,8 @@ func toAppResourceRaw(svc store.DesiredService) appResource {
 		DNSNames:            svc.InternalDNSNames,
 		Strategy:            svc.Strategy,
 		Replicas:            svc.Replicas,
+		Workload:            svc.Workload,
+		ReplicaNodes:        svc.ReplicaNodes,
 		NextCache:           svc.NextCache,
 		NextImageCache:      svc.NextImageCache,
 		Labels:              svc.Labels,

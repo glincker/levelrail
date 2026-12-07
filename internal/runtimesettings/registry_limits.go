@@ -166,6 +166,17 @@ func init() {
 	}, 1, 3600)
 }
 
+// KeyDeploysInitTimeoutSeconds is the run limit of an init container that sets no timeout.
+const KeyDeploysInitTimeoutSeconds = "deploys.init_timeout_seconds"
+
+func init() {
+	registerLimit(Definition{
+		Key: KeyDeploysInitTimeoutSeconds, Category: CategoryDeploys, Default: "300", Env: "APP_INIT_TIMEOUT_SECONDS", Apply: ApplyLive,
+		Title:       "Init container time limit",
+		Description: "Seconds an init container may run before the start fails, used when the container sets no timeout. Between 1 and 3600; a change applies to the next start.",
+	}, 1, 3600)
+}
+
 // KeyDeploysRebuildLostImages lets the control plane rebuild once a built image something removed from the server.
 const KeyDeploysRebuildLostImages = "deploys.rebuild_lost_images"
 
