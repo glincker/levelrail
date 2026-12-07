@@ -741,5 +741,20 @@
         "pending_approval": "Waiting for approval"
       }
     }
+  },
+  "posture": {
+    "title": "Recovery posture",
+    "description": "What a disaster would cost today, measured from your backups and restore drills.",
+    "rpo": "Data at risk (RPO)",
+    "rto": "Restore time (RTO)",
+    "rpoHint": "Age of the oldest newest-backup across your resources.",
+    "rtoHint": "Longest restore drill measured.",
+    "notMeasured": "Not measured yet",
+    "overTarget_one": "{{count}} resource is over its target",
+    "overTarget_other": "{{count}} resources are over their target",
+    "unprotected_one": "{{count}} resource has no backup",
+    "unprotected_other": "{{count}} resources have no backup",
+    "targetsHint": "Set targets in settings: backups.target_rpo_hours and backups.target_rto_minutes.",
+    "loadFailed": "Could not load the recovery posture."
   }
 }

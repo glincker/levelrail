@@ -159,7 +159,7 @@ func (s *Service) runBackup(ctx context.Context, slot, started time.Time) (Manif
 		BinaryVersion: s.BinaryVersion, SchemaVersion: pl.schemaVersion, MigrationsApplied: pl.migrations,
 		SHA256: sl.SHA256, SizeBytes: sl.Size, PlainSHA256: sl.PlainSHA256, PlainSizeBytes: sl.PlainSize,
 		Compression: "gzip", Encryption: "age", RecipientCount: len(recipients),
-		ContainsWrappedSecrets: true, IncludesMasterKey: false, Bundle: pl.bundleKind, IncludesAlerting: pl.hasAlerting, AlertingWarning: pl.alertingWarning,
+		ContainsWrappedSecrets: true, IncludesMasterKey: false, Bundle: pl.bundleKind, IncludesAlerting: pl.hasAlerting, AlertingWarning: pl.alertingWarning, Certs: pl.certs,
 	}
 	if s.MasterFingerprint != nil {
 		m.MasterKeyFP = s.MasterFingerprint()
@@ -167,6 +167,8 @@ func (s *Service) runBackup(ctx context.Context, slot, started time.Time) (Manif
 	if err := upload(ctx, bucket, dataKey, cipherPath, m); err != nil {
 		return Manifest{}, err
 	}
+
+	s.copyBackup(ctx, cfg, installID, dataKey, cipherPath, m, started)
 
 	ret := s.effective(cfg).Retention
 	if n, err := pruneRemote(ctx, bucket, installPrefix(installID), ret, s.Opts.MaxPrune, s.Opts.OrphanAge, started); err != nil {

@@ -11,7 +11,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/diskspace"
 	"github.com/glincker/levelrail/kit/ticker"
 )
@@ -23,6 +22,10 @@ type Tuning struct {
 	Retain   int
 	// MinFreeBytes 0 turns the disk guard off.
 	MinFreeBytes int64
+	// AutomaticRetain 0 leaves automatic snapshots alone.
+	AutomaticRetain int
+	// Protected names snapshots an unfinished upgrade or restore still needs; an error skips pruning.
+	Protected func() ([]string, error)
 }
 
 // LocalStatus is the last outcome of the scheduled local backup, for display.
@@ -98,7 +101,28 @@ func (m *Manager) RunLive(ctx context.Context, tune func(context.Context) Tuning
 	}
 }
 
+// rotateAutomatic runs on every tick, so it also applies when scheduled snapshots are off.
+func (m *Manager) rotateAutomatic(tn Tuning, logger *slog.Logger) {
+	if tn.AutomaticRetain <= 0 {
+		return
+	}
+	var protected []string
+	if tn.Protected != nil {
+		var err error
+		if protected, err = tn.Protected(); err != nil {
+			logger.Warn("automatic control plane backups not pruned", slog.String("error", err.Error()))
+			return
+		}
+	}
+	if n, err := m.PruneAutomatic(tn.AutomaticRetain, protected); err != nil {
+		logger.Error("prune automatic control plane backups failed", slog.String("error", err.Error()))
+	} else if n > 0 {
+		logger.Info("pruned old automatic control plane backups", slog.Int("removed", n))
+	}
+}
+
 func (m *Manager) tick(ctx context.Context, tn Tuning, logger *slog.Logger) {
+	m.rotateAutomatic(tn, logger)
 	if tn.Interval <= 0 {
 		return
 	}
@@ -139,7 +163,7 @@ func (m *Manager) verified(name string) bool {
 	if err != nil || !regular(path) {
 		return false
 	}
-	_, sum, err := store.FileSHA256(path)
+	_, sum, err := m.hash(path)
 	return err == nil && sum == strings.TrimSpace(string(want))
 }
 
@@ -150,6 +174,11 @@ func (m *Manager) dirSafe() bool {
 }
 
 func sortedScheduled(m *Manager) ([]string, error) {
+	return sortedMarked(m, scheduledSuffix)
+}
+
+// sortedMarked returns the regular backups carrying marker, oldest first.
+func sortedMarked(m *Manager, marker string) ([]string, error) {
 	entries, err := os.ReadDir(m.dir)
 	if err != nil {
 		return nil, err
@@ -159,7 +188,8 @@ func sortedScheduled(m *Manager) ([]string, error) {
 		if !ValidName(e.Name()) || !regular(filepath.Join(m.dir, e.Name())) {
 			continue
 		}
-		if regular(filepath.Join(m.dir, e.Name()+scheduledSuffix)) {
+		path := filepath.Join(m.dir, e.Name()+marker)
+		if regular(path) || regular(path+pruningSuffix) {
 			out = append(out, e.Name())
 		}
 	}

@@ -177,6 +177,10 @@ func (c *Controller) draining(cfg deploysafety.Effective, justDeployed bool, now
 // release for the hold after that.
 func (c *Controller) retireStale(ctx context.Context, targets []string, desired *store.DesiredService, justDeployed bool) error {
 	cfg := c.safetyFor(ctx, desired)
+	// rollout.drain_delay can only lengthen the window, never cut a deploy drain short.
+	if delay := c.rolloutFor(ctx, max(len(targets), 1)).DrainDelay; delay > cfg.DrainTimeout {
+		cfg.DrainTimeout = delay
+	}
 	now := c.clock()
 	// A rollback onto a held release that is still running creates nothing,
 	// but the release it replaces still owes its in-flight requests a drain.

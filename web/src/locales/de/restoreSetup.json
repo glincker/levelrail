@@ -1,0 +1,34 @@
+{
+  "back": "Zurück zur Ersteinrichtung",
+  "title": "Backups prüfen",
+  "intro": "Der Bucket wird nur gelesen. Nichts wird wiederhergestellt oder gespeichert. Verwende HTTPS oder einen SSH-Tunnel: Die Schlüssel werden für eine Anfrage an diesen Server gesendet.",
+  "setupToken": "Setup-Token",
+  "endpoint": "S3-Endpunkt-URL (leer für AWS)",
+  "region": "Region",
+  "bucket": "Bucket",
+  "prefix": "Präfix (optional)",
+  "accessKeyId": "Zugriffsschlüssel-ID",
+  "secretAccessKey": "Geheimer Zugriffsschlüssel",
+  "identity": "Identitätsschlüssel (AGE-SECRET-KEY-Zeile)",
+  "pathStyle": "Pfadbasierte Adressierung verwenden",
+  "submit": "Backups prüfen",
+  "checking": "Wird geprüft...",
+  "found": "Vollständige Backups gefunden: {{total}}",
+  "key": {
+    "opens": "Der Identitätsschlüssel öffnet das neueste Backup (nur Header geprüft).",
+    "wrong_key": "Der Identitätsschlüssel öffnet das neueste Backup nicht.",
+    "unreadable": "Der Header des neuesten Backups konnte nicht gelesen werden.",
+    "not_checked": "Kein Backup, an dem der Schlüssel geprüft werden kann."
+  },
+  "truncated": "Die Auflistung wurde abgeschnitten, neuere Backups können fehlen. Grenze das Präfix auf eine Installation ein.",
+  "schema": {
+    "compatible": "Schema unterstützt",
+    "newer": "Benötigt eine neuere Version",
+    "unknown": "Schema unbekannt"
+  },
+  "ageDays": "{{value}} Tage alt",
+  "ageHours": "{{value}} Stunden alt",
+  "commandIntro": "Es wurde nichts wiederhergestellt. Stoppe die Control Plane, lege den Hauptschlüssel ab und führe dann dies auf dem Server aus (zuerst mit --dry-run):",
+  "noBackups": "Keine vollständigen Backups gefunden. Prüfen Sie Bucket und Präfix.",
+  "commandLabel": "Wiederherstellungsbefehl"
+}

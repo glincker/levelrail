@@ -106,6 +106,12 @@ export function fitGuide(
   }
 }
 
+// Everything the mode picker reads, so the shell asks for them in one request.
+export const UI_MODE_SETTING_KEYS: readonly string[] = [
+  UI_MODE_KEY,
+  ...Object.values(MODE_PRESETS).flatMap((p) => Object.keys(p.settings)),
+]
+
 export function isUiMode(v: unknown): v is UiMode {
   return typeof v === 'string' && (UI_MODES as readonly string[]).includes(v)
 }

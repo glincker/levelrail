@@ -159,21 +159,18 @@ func TestParsePullRequestEventForProvider_GitLabSynchronizeReopenAndClosed(t *te
 	}
 }
 
-// TestParsePullRequestEventForProvider_GitLabApprovalActionIgnored
-// documents current, deliberate behavior for action values GitLab's
-// Merge Request Hook can send that this package has no use for
-// ("approved", "unapproved", the events fired by an MR approval, not a
-// code change): normalizePullRequestAction has no case for them, so
-// they surface as ErrPullRequestEventFieldsMissing exactly like an
-// unrecognized GitHub action does (see
-// TestParsePullRequestEventForProvider_GitHubUnrecognizedAction), one
-// shared table producing one shared "not a lifecycle event this
-// package acts on" outcome across all three providers.
+// Approval deliveries are not lifecycle events but must be told apart from malformed ones.
 func TestParsePullRequestEventForProvider_GitLabApprovalActionIgnored(t *testing.T) {
-	body := gitlabMergeRequestFixture("approved", 14, "fix-bug", "develop", "abc999")
-	_, err := ParsePullRequestEventForProvider(body, headerWith("X-Gitlab-Event", "Merge Request Hook"))
-	if !errors.Is(err, ErrPullRequestEventFieldsMissing) {
-		t.Fatalf("ParsePullRequestEventForProvider() error = %v, want ErrPullRequestEventFieldsMissing", err)
+	for _, action := range []string{"approval", "approved", "unapproval", "unapproved"} {
+		body := gitlabMergeRequestFixture(action, 14, "fix-bug", "develop", "abc999")
+		_, err := ParsePullRequestEventForProvider(body, headerWith("X-Gitlab-Event", "Merge Request Hook"))
+		if !errors.Is(err, ErrPullRequestActionIgnored) || !errors.Is(err, ErrPullRequestEventFieldsMissing) {
+			t.Fatalf("%s: error = %v, want ErrPullRequestActionIgnored", action, err)
+		}
+	}
+	body := gitlabMergeRequestFixture("bogus", 14, "fix-bug", "develop", "abc999")
+	if _, err := ParsePullRequestEventForProvider(body, headerWith("X-Gitlab-Event", "Merge Request Hook")); errors.Is(err, ErrPullRequestActionIgnored) {
+		t.Fatalf("unknown action must stay an error, got %v", err)
 	}
 }
 

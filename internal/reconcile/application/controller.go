@@ -195,6 +195,12 @@ const defaultReadyBudget = 60 * time.Second
 // HTTP readiness probe.
 const defaultHookTimeout = 5 * time.Minute
 
+// reasonInitFailed is the reconcile reason when an init container fails.
+const reasonInitFailed = "InitContainerFailed"
+
+// reasonSidecarFailed is the reconcile reason when a sidecar container does not start.
+const reasonSidecarFailed = "SidecarFailed"
+
 // hookOutputCap bounds how much of a hook command's output this
 // controller holds in memory and persists via HookRunRecorder, the same
 // "an unbounded buffer fed by a command this package doesn't control is
@@ -261,13 +267,16 @@ type Controller struct {
 	databases              DatabaseAttachmentStore // nil is valid: a service with no DatabaseEnv/DatabaseAttachment never needs one, see WithDatabaseAttachments
 	vaultSettings          VaultSettingsStore      // nil is valid: a service with no VaultEnv never needs one, see WithVaultSettings
 	legacyVaultPrefixes    func(context.Context) []string
-	secretSources          func() SecretSources // late bound: the connection service is built after the controllers' options
-	vaultResolver          VaultResolver        // nil is valid: a service with no VaultEnv never needs one, see WithVaultResolver
-	hookRuns               HookRunRecorder      // nil is valid: a hook run's outcome just isn't persisted, see WithHookRunRecorder
-	traceStore             TraceStore           // nil is valid: no deploy trace is written, see WithTraceStore
-	probeAttempts          ProbeAttemptRecorder // nil is valid: individual probe attempts just aren't persisted, see WithProbeAttemptRecorder
-	hookTimeout            time.Duration        // defaults to defaultHookTimeout, see WithHookTimeout
-	wakeWindow             WakeWindowReader     // nil is valid: no short probe interval after a wake, see WithWakeProbe
+	secretSources          func() SecretSources                                      // late bound: the connection service is built after the controllers' options
+	lostImages             func() LostImageHandler                                   // late bound like secretSources; nil keeps the plain pull path
+	vaultResolver          VaultResolver                                             // nil is valid: a service with no VaultEnv never needs one, see WithVaultResolver
+	hookRuns               HookRunRecorder                                           // nil is valid: a hook run's outcome just isn't persisted, see WithHookRunRecorder
+	traceStore             TraceStore                                                // nil is valid: no deploy trace is written, see WithTraceStore
+	probeAttempts          ProbeAttemptRecorder                                      // nil is valid: individual probe attempts just aren't persisted, see WithProbeAttemptRecorder
+	preDeployCheck         func(ctx context.Context, command string) (string, error) // nil runs every hook unchecked
+	initTimeout            func(ctx context.Context) time.Duration                   // nil uses hookTimeout
+	hookTimeout            time.Duration                                             // defaults to defaultHookTimeout, see WithHookTimeout
+	wakeWindow             WakeWindowReader                                          // nil is valid: no short probe interval after a wake, see WithWakeProbe
 	wakeProbeInterval      time.Duration
 	liveness               *LivenessTracker                                          // per-container liveness failure counts, in memory only, see LivenessTracker
 	fenceCtx               func(ctx context.Context, service string) context.Context // nil means unfenced
@@ -326,6 +335,7 @@ type Controller struct {
 	gateRecorder         GateRecorder
 	gateTick             time.Duration
 	drain                *DrainTracker
+	sidecarsOn           bool // the service declares sidecars, so removing an app container also removes its companions
 	pinner               RollbackPinner
 	exitRecorder         ExitRecorder                        // nil is valid: exits are only reported, not captured
 	startupWatch         time.Duration                       // see WithStartupWatch
@@ -564,6 +574,12 @@ func WithHookRunRecorder(r HookRunRecorder) Option {
 	return func(ctrl *Controller) { ctrl.hookRuns = r }
 }
 
+// WithPreDeployCheck vets a pre-deploy command before it runs. The returned notice is kept with the
+// hook run; an error stops the command from running and fails the hook.
+func WithPreDeployCheck(check func(ctx context.Context, command string) (string, error)) Option {
+	return func(ctrl *Controller) { ctrl.preDeployCheck = check }
+}
+
 // WithLivenessTracker shares one liveness failure history across every
 // controller a caller builds, which is what makes the failure threshold
 // mean anything: without it each Controller keeps its own, and a caller
@@ -723,6 +739,7 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	}
 
 	desired = c.withPolicyCaps(ctx, c.withIncarnation(ctx, desired))
+	c.sidecarsOn = len(desired.Sidecars) > 0
 
 	// Suspended is an operator-requested stop (DesiredService.Suspended's
 	// own doc comment): converge to zero containers and return early,
@@ -889,10 +906,14 @@ func (c *Controller) Teardown(ctx context.Context) error {
 	if c.dockerAPI != nil {
 		c.dockerAPI.Revoke(c.serviceName)
 	}
+	c.sidecarsOn = true
 	if err := c.removeStale(ctx, nil); err != nil {
 		return err
 	}
 	if err := c.removeWorkers(ctx, nil); err != nil {
+		return err
+	}
+	if err := c.removeAllSidecars(ctx); err != nil {
 		return err
 	}
 	return c.removeAllEgressSidecars(ctx)
@@ -928,6 +949,9 @@ func (c *Controller) reconcileBlueGreen(ctx context.Context, targets []string, d
 	// Every target is running and ready: retire the rest, holding the
 	// previous release for WithPreviousReleaseHold if configured. A spread
 	// node keeps it until every node is proven (FinishSpread).
+	if err := c.ensureSidecars(ctx, targets, desired); err != nil {
+		return notReady(reasonSidecarFailed, err), fmt.Errorf("application/%s: %w", c.serviceName, err)
+	}
 	if c.gateOn {
 		return c.finishReconcile(ctx, targets, desired, anyDeployed)
 	}
@@ -1211,6 +1235,16 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 				released = append(released, c.locateReleased(ctx, prior.released)...)
 			}
 		}
+		if err := c.runInitContainers(ctx, desired); err != nil {
+			c.recordRolloutFailure(ctx, desired, err)
+			c.markGateFailure(ctx, desired, reasonInitFailed)
+			return replicaOutcome{reason: reasonInitFailed}, c.abortHandoff(ctx, target, released, err)
+		}
+		if err := c.startSidecars(ctx, target, desired, false); err != nil {
+			c.recordRolloutFailure(ctx, desired, err)
+			c.markGateFailure(ctx, desired, reasonSidecarFailed)
+			return replicaOutcome{reason: reasonSidecarFailed}, c.abortHandoff(ctx, target, released, err)
+		}
 		if err := c.createAndStart(ctx, target, desired, released); err != nil {
 			reason, err := c.createFailure(err)
 			c.traceAbort(ctx, desired, target, reason, err)
@@ -1229,6 +1263,12 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			return replicaOutcome{reason: reasonCrashLoopBackOff}, errors.New(deploysafety.CrashLoopMessage(target, restarts, wait))
 		}
 		c.restartBackoff.recordRestart(target, time.Now())
+		if err := c.runInitContainers(ctx, desired); err != nil {
+			return replicaOutcome{reason: reasonInitFailed}, fmt.Errorf("restart %q: %w", target, err)
+		}
+		if err := c.startSidecars(ctx, target, desired, true); err != nil {
+			return replicaOutcome{reason: reasonSidecarFailed}, fmt.Errorf("restart %q: %w", target, err)
+		}
 		// The container's own network can go missing between reconcile
 		// passes (an operator running docker network prune, or any other
 		// external interference this codebase can't prevent): re-ensure
@@ -1255,7 +1295,11 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 				return replicaOutcome{reason: "StartFailed"}, fmt.Errorf("restart %q: start failed (%w) and the broken container could not be removed for recreation: %w", target, startErr, err)
 			}
 			if err := c.createAndStart(ctx, target, desired, released); err != nil {
-				return replicaOutcome{reason: "CreateFailed"}, fmt.Errorf("restart %q: start failed (%w), recreated instead: %w", target, startErr, err)
+				reason := "CreateFailed"
+				if isBuiltImageMissing(err) {
+					reason = ReasonBuiltImageMissing
+				}
+				return replicaOutcome{reason: reason}, fmt.Errorf("restart %q: start failed (%w), recreated instead: %w", target, startErr, err)
 			}
 			created = true
 		}
@@ -1324,7 +1368,7 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	// migration hasn't applied yet would otherwise never pass its own
 	// readiness probe.
 	if created && index == 0 {
-		if err := c.runPreDeployHook(ctx, state.ID, desired); err != nil {
+		if err := c.runPreDeployHook(ctx, state, desired); err != nil {
 			// A failing pre-deploy hook must block cutover, so this
 			// container never becomes the one a later reconcile pass (or
 			// internal/reconcile/ingress's own, independent
@@ -1533,6 +1577,9 @@ func (c *Controller) ensureAppNetwork(ctx context.Context, desired *store.Desire
 }
 
 func (c *Controller) createAndStart(ctx context.Context, name string, desired *store.DesiredService, released []docker.ContainerState) error {
+	if err := c.builtImageGone(ctx, desired); err != nil {
+		return err
+	}
 	tr := c.tracer(ctx, desired)
 	c.traceDependenciesMet(ctx, tr, desired)
 	cfgSpan := tr.Begin(ctx, deploytrace.StepConfigValidate, "resolving env and container config")
@@ -1839,6 +1886,7 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 			return nil, &secretResolveError{err: fmt.Errorf("resolve vault env: %w", err)}
 		}
 		for k, v := range vaultEnvVars {
+			secretmask.Label(secretmask.RefNamespace(c.serviceName), k, v)
 			env[k] = v
 		}
 	}
@@ -2467,11 +2515,30 @@ func (c *Controller) resolveStorageEnv(ctx context.Context, targetID string) (ma
 // containerID via runHook. See ensureReplicaRunning's own call site for
 // the full timing contract; this method is only ever invoked there, for
 // index 0 of a genuinely new container.
-func (c *Controller) runPreDeployHook(ctx context.Context, containerID string, desired *store.DesiredService) error {
+func (c *Controller) runPreDeployHook(ctx context.Context, state *docker.ContainerState, desired *store.DesiredService) error {
 	if desired.Hooks == nil || desired.Hooks.PreDeploy == "" {
 		return nil
 	}
-	return c.runHook(ctx, containerID, store.HookTypePreDeploy, desired.Hooks.PreDeploy)
+	command := desired.Hooks.PreDeploy
+	ids := c.releaseIDs(ctx, state, desired)
+	notice := ""
+	if c.preDeployCheck != nil {
+		n, skip, err := c.vetPreDeploy(ctx, ids, command)
+		if err != nil {
+			c.recordHookRun(ctx, store.HookTypePreDeploy, command, 0, n, err)
+			return err
+		}
+		if skip {
+			c.recordHookRun(ctx, store.HookTypePreDeploy, command, 0, n, errPreDeploySkipped)
+			return nil
+		}
+		notice = n
+	}
+	if err := c.runHook(ctx, state.ID, store.HookTypePreDeploy, command, notice); err != nil {
+		return err
+	}
+	c.rememberPreDeploy(ctx, ids, command)
+	return nil
 }
 
 // runPostDeployHookIfConfigured runs desired.Hooks.PostDeploy (if
@@ -2503,7 +2570,7 @@ func (c *Controller) runPostDeployHookIfConfigured(ctx context.Context, targets 
 	if state == nil || !state.Running {
 		return fmt.Errorf("%q is not running, cannot run post-deploy hook", primary)
 	}
-	return c.runHook(ctx, state.ID, store.HookTypePostDeploy, desired.Hooks.PostDeploy)
+	return c.runHook(ctx, state.ID, store.HookTypePostDeploy, desired.Hooks.PostDeploy, "")
 }
 
 // runHook execs command inside containerID via a shell ("sh", "-c",
@@ -2516,7 +2583,7 @@ func (c *Controller) runPostDeployHookIfConfigured(ctx context.Context, targets 
 // configured, always best-effort: see recordHookRun's own doc comment
 // for why a persistence failure never changes the outcome this method
 // itself reports.
-func (c *Controller) runHook(ctx context.Context, containerID, hookType, command string) error {
+func (c *Controller) runHook(ctx context.Context, containerID, hookType, command, notice string) error {
 	hookCtx, cancel := context.WithTimeout(ctx, c.hookTimeout)
 	defer cancel()
 
@@ -2535,17 +2602,17 @@ func (c *Controller) runHook(ctx context.Context, containerID, hookType, command
 	var execErr *docker.ExecExitError
 	switch {
 	case readErr == nil:
-		c.recordHookRun(ctx, hookType, command, 0, buf.String(), nil)
+		c.recordHookRun(ctx, hookType, command, 0, notice+buf.String(), nil)
 		return nil
 	case errors.As(readErr, &execErr):
 		output := buf.String()
 		if execErr.Stderr != "" {
 			output += "\n" + execErr.Stderr
 		}
-		c.recordHookRun(ctx, hookType, command, execErr.ExitCode, output, readErr)
+		c.recordHookRun(ctx, hookType, command, execErr.ExitCode, notice+output, readErr)
 		return fmt.Errorf("exited %d: %s", execErr.ExitCode, execErr.Stderr)
 	default:
-		c.recordHookRun(ctx, hookType, command, 0, buf.String(), readErr)
+		c.recordHookRun(ctx, hookType, command, 0, notice+buf.String(), readErr)
 		return fmt.Errorf("read output: %w", readErr)
 	}
 }
@@ -2641,10 +2708,17 @@ const maxCrashCheckInterval = time.Second
 // level-triggered: a redeploy that changes readyTimeout takes effect on
 // its own next wait, never a stale value from an earlier pass.
 func (c *Controller) effectiveReadyBudget(desired *store.DesiredService) time.Duration {
+	budget := c.readyBudget
 	if desired.Health != nil && desired.Health.ReadyTimeout > 0 {
-		return desired.Health.ReadyTimeout
+		budget = desired.Health.ReadyTimeout
 	}
-	return c.readyBudget
+	// A startup probe standing in as the gate may take its whole failure budget to pass.
+	if readinessProbeFor(desired) == nil {
+		if sp := startupProbeFor(desired); sp != nil {
+			budget = max(budget, startupWindow(*sp))
+		}
+	}
+	return budget
 }
 
 // waitReady gates a freshly (re)started container on its readiness
@@ -3000,6 +3074,9 @@ func (c *Controller) removeContainers(ctx context.Context, cs []docker.Container
 		}
 		if err := c.removeContainer(ctx, container.ID); err != nil && firstErr == nil {
 			firstErr = fmt.Errorf("remove stale container %s: %w", container.Name, err)
+		}
+		if err := c.removeSidecarsOf(ctx, container.Name); err != nil && firstErr == nil {
+			firstErr = err
 		}
 	}
 	return firstErr

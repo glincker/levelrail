@@ -16,6 +16,8 @@ import { signInRequestsQueryOptions } from './signIn'
 import { projectListQueryOptions } from './projects'
 import { teamListQueryOptions } from './teams'
 import { setDemoInfo, type DemoInfo } from '../lib/demoStore'
+import { resetPageBundle } from '../lib/pageBundle'
+import { resetShellLive } from '../lib/shellLive'
 
 export interface ShellOverview {
   sections: Record<string, unknown>
@@ -116,6 +118,8 @@ export function clearSessionCache(qc: QueryClient): void {
   qc.removeQueries({ predicate: (q) => !keep.includes(q.queryKey[0]) })
   qc.getMutationCache().clear()
   resetShellCache()
+  resetShellLive()
+  resetPageBundle()
 }
 
 export function resetShellCache(): void {

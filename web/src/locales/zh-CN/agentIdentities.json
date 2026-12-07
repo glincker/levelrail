@@ -99,5 +99,31 @@
     "badge": "未登记",
     "enrol": "创建身份",
     "enrolFor": "为 {{name}} 创建身份"
+  },
+  "signIn": {
+    "title": "批准 AI 代理",
+    "description": "输入代理显示的代码。确认请求方，然后选择它可以做什么。",
+    "pageTitle": "AI 代理登录",
+    "pageDescription": "一个 AI 代理请求以自己的身份登录。只有你可以批准。",
+    "code": "代理提供的代码",
+    "check": "检查代码",
+    "agent": "代理",
+    "client": "客户端",
+    "selfDeclared": "自行声明",
+    "purpose": "用途",
+    "from": "来源",
+    "asked": "请求",
+    "askedNothing": "无特定请求",
+    "otherNetwork": "此请求来自与你不同的网络。仅当你亲自启动了该代理时才批准。",
+    "otherNetworkShort": "其他网络",
+    "ceiling": "你只能授予自己拥有的权限。root 和密钥写入权限永远不会授予代理。",
+    "approve": "批准代理",
+    "deny": "拒绝",
+    "approved": "已批准。代理会在下次检查时取回自己的令牌。",
+    "denied": "已拒绝。代理已收到通知。",
+    "waitingTitle_one": "{{count}} 个 AI 代理等待登录",
+    "waitingTitle_other": "{{count}} 个 AI 代理等待登录",
+    "waitingDescription": "只批准你自己启动的代理。向它询问显示的代码。",
+    "enterCode": "输入代码"
   }
 }

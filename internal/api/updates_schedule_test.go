@@ -21,6 +21,10 @@ type fakeBackupManager struct {
 	list []cpbackup.Info
 }
 
+func (f *fakeBackupManager) CreateAutomatic(ctx context.Context) (cpbackup.Info, error) {
+	return f.Create(ctx)
+}
+
 func (f *fakeBackupManager) Create(context.Context) (cpbackup.Info, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

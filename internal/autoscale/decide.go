@@ -22,6 +22,7 @@ const (
 	ReasonAtMinimum          = "AtMinimum"
 	ReasonBoundsCorrected    = "BoundsCorrected"
 	ReasonSuspended          = "Suspended"
+	ReasonDisruptionBudget   = "DisruptionBudget"
 )
 
 // Blockers recorded when a wanted change did not happen, or only partly.
@@ -36,6 +37,7 @@ const (
 	BlockedStepLimit     = "step_limit"
 	BlockedNoMetrics     = "no_metrics"
 	BlockedSuspended     = "suspended"
+	BlockedDisruption    = "disruption_budget"
 )
 
 // Input is everything one decision depends on. Decide reads nothing else, so

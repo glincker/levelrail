@@ -18,6 +18,7 @@ import (
 // ControlPlaneBackupManager is the surface the /system/backups routes need.
 type ControlPlaneBackupManager interface {
 	Create(ctx context.Context) (cpbackup.Info, error)
+	CreateAutomatic(ctx context.Context) (cpbackup.Info, error)
 	List() ([]cpbackup.Info, error)
 	Open(name string) (*os.File, cpbackup.Info, error)
 	Delete(name string) error

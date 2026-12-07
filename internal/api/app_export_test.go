@@ -166,3 +166,19 @@ func TestExportApp_GroupDeniedMember(t *testing.T) {
 		t.Fatalf("denied member status = %d, want 404", rec.Code)
 	}
 }
+
+// A git built or pushed app runs an image only its source server holds; the export says so.
+func TestExportInput_LocalBuiltImageIsFlagged(t *testing.T) {
+	t.Parallel()
+	rt, _ := newTestRouter(t)
+	built := store.DesiredService{Name: "site", Image: "site:9b20886", ImageID: "sha256:abc", ImageIDRef: "site:9b20886"}
+	pulled := store.DesiredService{Name: "web", Image: "acme/web:1", ImageID: "sha256:def", ImageIDRef: "acme/web:0"}
+	got := rt.exportInput(context.Background(), "site", []store.DesiredService{built})
+	if len(got) != 1 || !got[0].LocalImage {
+		t.Fatalf("built image export = %+v, want LocalImage", got)
+	}
+	got = rt.exportInput(context.Background(), "web", []store.DesiredService{pulled})
+	if len(got) != 1 || got[0].LocalImage {
+		t.Fatalf("pulled image export = %+v, want no LocalImage", got)
+	}
+}

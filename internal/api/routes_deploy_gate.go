@@ -13,4 +13,7 @@ func (rt *Router) registerDeployGateRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/watch", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppWatch))
 	mux.HandleFunc("POST /api/v1/apps/{name}/watch/stop", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleStopAppWatch))
 	mux.HandleFunc("GET /api/v1/apps/{name}/rollback-targets", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListRollbackTargets))
+	// Root: the result spans every app and names files on the host.
+	mux.HandleFunc("GET /api/v1/system/images/integrity", rt.requireAbility(AbilityRoot, rt.handleGetImageIntegrity))
+	mux.HandleFunc("POST /api/v1/system/images/integrity", rt.requireAbility(AbilityRoot, rt.handleCheckImageIntegrity))
 }

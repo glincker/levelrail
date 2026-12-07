@@ -16,8 +16,8 @@
   },
   "favicon": "/public/favicon.svg",
   "logo": {
-    "light": "/assets/brand/levelrail-nav-light.svg",
-    "dark": "/assets/brand/levelrail-nav-dark.svg",
+    "light": "/assets/brand/levelrail-nav-dark.svg",
+    "dark": "/assets/brand/levelrail-nav-light.svg",
     "href": "https://levelrail.com"
   },
   "appearance": {
@@ -398,6 +398,7 @@
               "cloud-integrations",
               "rollback",
               "predeploy-snapshot",
+              "migration-safety-check",
               "resilience",
               "resilience-summary",
               "host-pressure",

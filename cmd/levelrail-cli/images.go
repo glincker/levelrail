@@ -21,6 +21,7 @@ func imagesUsage(prog string) string {
   %[1]s images policy [--ref repo@sha256:...]
   %[1]s images lint <Dockerfile> [--fix]
   %[1]s images health
+  %[1]s images integrity [--repair]
   %[1]s images status <app>
   %[1]s images retention get <app>
   %[1]s images retention set <app> --keep N [--dry-run]
@@ -29,6 +30,8 @@ Every image on a node with its size, which apps use it and why it is kept.
 gc previews by default and only removes images with --apply. Live images,
 rollback targets, the newest successful deploys of each app and images used
 by a container are never removed.
+integrity lists tracked images that vanished from the server and scheduled
+prune commands found on the host; --repair checks now and restores lost tags.
 rm removes the images you name and prune --unmanaged removes every image no
 app owns and no container uses. Both print the plan and stop unless you pass
 --yes; --dry-run never removes. Images a container, a live app or a rollback
@@ -65,6 +68,8 @@ func runImages(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runImagesPolicy(prog, args[1:], stdout, stderr, lookupEnv)
 	case "lint":
 		return runImagesLint(prog, args[1:], stdout, stderr, lookupEnv)
+	case "integrity":
+		return runImagesIntegrity(prog, args[1:], stdout, stderr, lookupEnv)
 	case "health":
 		return runImagesHealth(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status":

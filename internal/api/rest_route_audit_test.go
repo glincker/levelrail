@@ -130,6 +130,9 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"DELETE /api/v1/function-kv/entry",
 		"POST <unsubscribePath>",
 	},
+	"setup-token gated read of the operator's own bucket before any account exists; changes nothing": {
+		"POST /api/v1/setup/restore-preflight",
+	},
 	"unauthenticated demo endpoint with no platform state": {
 		"POST /api/v1/demo/session",
 		"POST /api/v1/demo/cta",
@@ -211,6 +214,7 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/deploy-policies/check",
 		"POST /api/v1/app-types/{name}/check",
 		"POST /api/v1/mail/dns/plan",
+		"POST /api/v1/database-migrations/lint",
 		"POST /api/v1/docker/lint",
 		"POST /api/v1/domains/{domain}/diagnose",
 		"POST /api/v1/domains/{domain}/dns-check",
@@ -270,6 +274,10 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/agents/{id}/suspend",
 		"POST /api/v1/agents/{id}/token",
 		"POST /api/v1/auth/sign-in-links",
+		"POST /api/v1/agents/sign-in/start",
+		"POST /api/v1/agents/sign-in/token",
+		"POST /api/v1/agents/sign-in/requests/{user_code}/approve",
+		"POST /api/v1/agents/sign-in/requests/{user_code}/deny",
 	},
 	"audited inside the handler by its own lifecycle row (device login, CI exchange)": {
 		"POST /api/v1/auth/device/{user_code}/approve",

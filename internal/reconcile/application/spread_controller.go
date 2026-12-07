@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/reconcile"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -26,6 +27,9 @@ type SpreadDeps struct {
 	Plan func(ctx context.Context, svc *store.DesiredService) ([]string, string)
 	// Commit persists ReplicaNodes (nil clears it) once the new nodes are proven ready.
 	Commit func(ctx context.Context, name string, nodes []string) error
+	// SetReplicas stores the node count of a per-node service as its replica count, so every sub
+	// controller sees one index per node. Nil leaves the count alone.
+	SetReplicas func(ctx context.Context, name string, replicas int) error
 	// Build makes a node's controller: nil indexes means every replica, empty means cleanup only.
 	// rec must be installed last so it wins over any real deploy recorder.
 	Build func(node string, indexes []int, rec DeployRecorder) SpreadSub
@@ -548,6 +552,11 @@ func (s *SpreadController) remember(groups []spreadGroup, stale []string) {
 
 // plan returns the node of every replica index, falling back to the home node.
 func (s *SpreadController) plan(ctx context.Context, svc *store.DesiredService) []string {
+	if svc.Workload == spec.WorkloadPerNode {
+		if nodes := s.perNodePlan(ctx, svc); nodes != nil {
+			return nodes
+		}
+	}
 	replicas := max(svc.Replicas, store.DefaultReplicas)
 	var nodes []string
 	switch {
@@ -561,6 +570,33 @@ func (s *SpreadController) plan(ctx context.Context, svc *store.DesiredService) 
 		for i := range nodes {
 			nodes[i] = svc.NodeID
 		}
+	}
+	return nodes
+}
+
+// perNodePlan returns one node per replica for a per-node service and makes the stored replica count
+// match. An empty plan keeps the committed nodes, so a failed node read never evicts every replica.
+// Nil means the plan could not be applied and the plain fallback decides.
+func (s *SpreadController) perNodePlan(ctx context.Context, svc *store.DesiredService) []string {
+	var nodes []string
+	if s.deps.Plan != nil {
+		nodes, _ = s.deps.Plan(ctx, svc)
+	}
+	if len(nodes) == 0 {
+		nodes = slices.Clone(svc.ReplicaNodes)
+	}
+	if len(nodes) == 0 {
+		return nil
+	}
+	if svc.Replicas != len(nodes) {
+		if s.deps.SetReplicas == nil {
+			return nil
+		}
+		if err := s.deps.SetReplicas(ctx, s.name, len(nodes)); err != nil {
+			slog.Warn("reconcile: per-node replica count not stored", slog.String("service", s.name), slog.String("error", err.Error()))
+			return nil
+		}
+		svc.Replicas = len(nodes)
 	}
 	return nodes
 }

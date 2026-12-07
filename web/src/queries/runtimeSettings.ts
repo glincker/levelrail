@@ -21,6 +21,8 @@ const BASE = '/api/v1/settings/runtime'
 export const runtimeSettingsKeys = {
   all: ['runtime-settings'] as const,
   list: () => [...runtimeSettingsKeys.all, 'list'] as const,
+  subset: (keys: readonly string[]) =>
+    [...runtimeSettingsKeys.all, 'subset', ...keys] as const,
   onboarding: () => [...runtimeSettingsKeys.all, 'onboarding'] as const,
 }
 
@@ -43,20 +45,24 @@ function send(method: string, body?: unknown): RequestInit {
   }
 }
 
-export function runtimeSettingsQueryOptions() {
+// The full catalog is large, so only the settings page asks without keys.
+export function runtimeSettingsQueryOptions(keys?: readonly string[]) {
+  const wanted = keys ? [...new Set(keys)].sort() : null
+  const url = wanted
+    ? `${BASE}?keys=${wanted.map(encodeURIComponent).join(',')}`
+    : BASE
   return queryOptions({
-    queryKey: runtimeSettingsKeys.list(),
+    queryKey: wanted
+      ? runtimeSettingsKeys.subset(wanted)
+      : runtimeSettingsKeys.list(),
     queryFn: async () =>
-      json<RuntimeSettingsResponse>(
-        await fetch(BASE),
-        'fetch runtime settings',
-      ),
+      json<RuntimeSettingsResponse>(await fetch(url), 'fetch runtime settings'),
     staleTime: 10_000,
   })
 }
 
-export function useRuntimeSettings() {
-  return useQuery(runtimeSettingsQueryOptions())
+export function useRuntimeSettings(keys?: readonly string[]) {
+  return useQuery(runtimeSettingsQueryOptions(keys))
 }
 
 export function runtimeOnboardingQueryOptions() {

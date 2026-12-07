@@ -40,6 +40,7 @@ const SCANNED = [
 const ALLOWLIST: Record<string, string> = {
   '/accept-invite': 'auth',
   '/accept-team-invite': 'auth',
+  '/agent-sign-in': 'auth',
   '/approve-sign-in': 'auth',
   '/forgot-password': 'auth',
   '/login': 'auth',

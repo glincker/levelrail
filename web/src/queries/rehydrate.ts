@@ -39,6 +39,7 @@ export interface RehydrateSummary {
   skipped: number
   blocked: number
   worst_backup_age_seconds: number
+  estimate_seconds?: number
 }
 
 export interface RehydrateReport {

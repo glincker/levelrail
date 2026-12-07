@@ -46,7 +46,8 @@ func serviceRequests(res *store.ServiceResources, replicas int) placement.Resour
 	if res == nil {
 		return placement.Resources{}
 	}
-	return placement.Resources{CPUMilli: res.NanoCPUs / 1_000_000, MemoryBytes: res.MemoryBytes}.Times(int64(max(replicas, 1)))
+	mem, nano := res.Reserved()
+	return placement.Resources{CPUMilli: nano / 1_000_000, MemoryBytes: mem}.Times(int64(max(replicas, 1)))
 }
 
 // nodeCapacity is what node reports about itself; anything it did not

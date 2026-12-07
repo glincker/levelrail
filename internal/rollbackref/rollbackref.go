@@ -20,6 +20,11 @@ func Resolve(ctx context.Context, inspector docker.ImageInspector, logger *slog.
 		return "", http.StatusConflict, "only a succeeded deploy can be rolled back to"
 	}
 	if ref, safe := deploy.RollbackRef(target, pin); safe {
+		if inspector != nil && deploy.LocalOnlyRef(pin, ref) {
+			if status, msg := checkPin(ctx, inspector, logger, target, *pin); status != 0 {
+				return "", status, msg
+			}
+		}
 		return ref, 0, ""
 	}
 	digest := target.ImageDigest
@@ -42,3 +47,38 @@ func Resolve(ctx context.Context, inspector docker.ImageInspector, logger *slog.
 	}
 	return target.Image, 0, ""
 }
+
+// checkPin verifies the pin tag still holds the recorded content, re-tagging it
+// when only the tag was removed.
+func checkPin(ctx context.Context, inspector docker.ImageInspector, logger *slog.Logger, target store.DeployAttempt, pin store.RollbackPin) (status int, msg string) {
+	id, err := inspector.InspectImageID(ctx, pin.PinRef)
+	if err != nil {
+		logger.Error("rollback: inspect pin failed", slog.String("error", err.Error()), slog.String("image", pin.PinRef))
+		return http.StatusBadGateway, "could not inspect the image on the node"
+	}
+	if id != "" && (pin.ImageID == "" || id == pin.ImageID) {
+		return 0, ""
+	}
+	if images, ok := inspector.(Images); ok {
+		repaired, err := Retag(ctx, images, pin)
+		if err != nil {
+			logger.Error("rollback: re-tag pin failed", slog.String("error", err.Error()), slog.String("image", pin.PinRef))
+			return http.StatusBadGateway, "could not restore the rollback image tag on the node"
+		}
+		if repaired {
+			return 0, ""
+		}
+	}
+	return http.StatusGone, GoneReason(target)
+}
+
+// GoneReason says why a rollback target cannot be used and what to do instead.
+func GoneReason(target store.DeployAttempt) string {
+	const lead = "the rollback image of this deploy is no longer on this server, something outside the control plane removed it; "
+	if target.CommitSHA != "" {
+		return lead + "rebuild it by rerunning deploy " + target.ID + " (commit " + shortSHA(target.CommitSHA) + ")"
+	}
+	return lead + "redeploy from source instead"
+}
+
+func shortSHA(sha string) string { return sha[:min(len(sha), 12)] }

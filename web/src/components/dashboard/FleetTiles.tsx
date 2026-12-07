@@ -48,6 +48,7 @@ export function FleetTiles({
   const nodes = useQuery({
     ...nodeListQueryOptions(),
     retry: false,
+    // Node heartbeat never publishes, so this keeps the normal pace.
     refetchInterval: pollMs('steady'),
   })
   const gpus = useGpuNodes()

@@ -127,7 +127,8 @@ func dimension(name string, capacity Amount, pct int, requested, need int64) Dim
 	alloc := capacity.Value * int64(pct) / 100
 	free := alloc - requested
 	d.Allocatable, d.Free = &alloc, &free
-	if need > free {
+	// A workload that asks for nothing is never short, even on an already overcommitted node.
+	if need > 0 && need > free {
 		d.Shortfall = need - free
 	}
 	return d
@@ -172,6 +173,10 @@ func (d Dimension) format(v int64) string {
 
 // FormatCPU renders millicores as cores.
 func FormatCPU(milli int64) string {
+	// Two decimals would round a small request to 0 CPU, so show millicores.
+	if milli != 0 && milli > -5 && milli < 5 {
+		return fmt.Sprintf("%dm CPU", milli)
+	}
 	s := fmt.Sprintf("%.2f", float64(milli)/1000)
 	s = strings.TrimRight(strings.TrimRight(s, "0"), ".")
 	if s == "" {

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/autoscale"
+	"github.com/glincker/levelrail/internal/rolloutpolicy"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -35,11 +36,25 @@ func (rt *Router) autoscaleController() *autoscale.Controller {
 		Nudge:         rt.nudgeReconciler,
 		Ceiling:       autoscale.CeilingFromEnv(os.Getenv),
 		FlapThreshold: autoscale.FlapThresholdFromEnv(os.Getenv),
+		MinAvailable:  rt.autoscaleMinAvailable,
 	}
 	if rec, ok := rt.telemetry.(autoscaleGaugeSink); ok {
 		c.Recorder = gaugeRecorder{rec}
 	}
 	return c
+}
+
+// autoscaleMinAvailable is the app's min_available floor, 0 when the extra
+// enforcement is off or the policy cannot be read (never block on a read error).
+func (rt *Router) autoscaleMinAvailable(ctx context.Context, app string, replicas int) int {
+	if !rolloutpolicy.ExtraEnforced(rolloutpolicy.OSEnv) {
+		return 0
+	}
+	pol, err := rt.rolloutPolicy(ctx, app)
+	if err != nil {
+		return 0
+	}
+	return rolloutpolicy.Resolve(pol, rolloutpolicy.OSEnv, replicas).MinAvailable
 }
 
 type autoscaleGaugeSink interface {

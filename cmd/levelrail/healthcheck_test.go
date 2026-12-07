@@ -80,3 +80,21 @@ func TestRunHealthcheck_ReadyPath(t *testing.T) {
 		})
 	}
 }
+
+func TestRunHealthcheck_ReadyUsesConfiguredAddr(t *testing.T) {
+	var gotPath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer srv.Close()
+	t.Setenv("APP_HTTP_ADDR", strings.TrimPrefix(srv.URL, "http://"))
+
+	var out bytes.Buffer
+	if err := runHealthcheck(context.Background(), &out, true); err != nil {
+		t.Fatalf("runHealthcheck(ready) error = %v", err)
+	}
+	if gotPath != "/readyz" {
+		t.Errorf("path = %q, want /readyz", gotPath)
+	}
+}

@@ -29,7 +29,8 @@
     "BoundsCorrected": "Ramené dans la plage",
     "Suspended": "App arrêtée",
     "ScaleFailed": "Échec de la mise à l'échelle",
-    "Flapping": "Oscillation"
+    "Flapping": "Oscillation",
+    "DisruptionBudget": "Maintenu: réduire descendrait sous le minimum de réplicas disponibles"
   },
   "blocked": {
     "cooldown": "période de repos",
@@ -41,7 +42,8 @@
     "global_ceiling": "plafond global",
     "step_limit": "limite de pas",
     "no_metrics": "pas de métriques",
-    "suspended": "app arrêtée"
+    "suspended": "app arrêtée",
+    "disruption_budget": "minimum de réplicas disponibles"
   },
   "next": {
     "no_capacity": "Aucun node n'a la place pour un réplica supplémentaire. Ajoutez un node, libérez de la capacité ou réduisez la demande de CPU et de mémoire de l'app. Voir la carte Placement.",

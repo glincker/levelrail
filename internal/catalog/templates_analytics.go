@@ -1,14 +1,15 @@
 package catalog
 
-var analyticsTemplates = []Template{
-	{
-		ID:                     "metabase",
-		Name:                   "Metabase",
-		Slogan:                 "Ask questions of your data and share dashboards, no SQL required.",
-		Category:               "Analytics",
-		DocumentationURL:       "https://www.metabase.com/docs/latest/",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+func analyticsTemplates() []Template {
+	return []Template{
+		{
+			ID:                     "metabase",
+			Name:                   "Metabase",
+			Slogan:                 "Ask questions of your data and share dashboards, no SQL required.",
+			Category:               "Analytics",
+			DocumentationURL:       "https://www.metabase.com/docs/latest/",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   metabase:
     image: metabase/metabase:v0.50.8
     ports: ["3000:3000"]
@@ -22,5 +23,6 @@ var analyticsTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
+		},
+	}
 }

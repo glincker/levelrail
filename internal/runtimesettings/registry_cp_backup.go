@@ -7,6 +7,8 @@ const (
 	KeyCPBackupInterval  = "cp_backup.interval"
 	KeyCPBackupRetain    = "cp_backup.retain"
 	KeyCPBackupMinFreeMB = "cp_backup.min_free_mb"
+	// KeyCPBackupAutomaticRetain bounds the safety snapshots taken around upgrades.
+	KeyCPBackupAutomaticRetain = "cp_backup.automatic_retain"
 )
 
 func init() {
@@ -21,6 +23,12 @@ func init() {
 		Env: "APP_CONTROL_PLANE_BACKUP_RETAIN", Apply: ApplyLive, CheckValue: intRangeCheck(1, 365),
 		Title:       "Local control plane backups to keep",
 		Description: "How many scheduled snapshots stay on disk, from 1 to 365. Older ones are deleted after each run. The newest good snapshot is never deleted and manual snapshots are never touched.",
+	})
+	Register(Definition{
+		Key: KeyCPBackupAutomaticRetain, Category: CategoryRetention, Kind: KindInt, Default: "15",
+		Env: "APP_CONTROL_PLANE_BACKUP_AUTOMATIC_RETAIN", Apply: ApplyLive, CheckValue: intRangeCheck(1, 365),
+		Title:       "Automatic control plane backups to keep",
+		Description: "How many safety snapshots taken before upgrades, rollbacks and database migrations stay on disk, from 1 to 365. One scheduled upgrade can take 3, so the default covers about 10 upgrades. Manual snapshots are never touched.",
 	})
 	Register(Definition{
 		Key: KeyCPBackupMinFreeMB, Category: CategoryRetention, Kind: KindInt, Default: "512",

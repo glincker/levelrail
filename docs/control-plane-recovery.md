@@ -28,7 +28,7 @@ New containers get restart policy `unless-stopped` (setting `containers.restart_
 
 ## What a backup holds
 
-The encrypted off-box backup holds `levelrail.db` and `alerting.db` (alert rules and channels). It does not hold volume data or the age identity. Details are in [Control plane backup](/control-plane-backup). The master key and agent CA come from the escrow bundle ([Disaster recovery](/disaster-recovery)).
+The encrypted off-box backup holds `levelrail.db` and `alerting.db` (alert rules and channels). It also holds the ingress certificate store and the ACME account key, so a rebuilt server serves HTTPS right away instead of re-issuing and hitting CA rate limits. Turn that off with `levelrail-cli control-plane-backups schedule set --exclude-certs` (on again with `--include-certs`); it applies to the next backup and never touches the running server. `schedule show` sizes the store, `restore` lists what it puts back, and the restore preflight shows per backup whether it holds them. It does not hold volume data or the age identity. Details are in [Control plane backup](/control-plane-backup). The master key and agent CA come from the escrow bundle ([Disaster recovery](/disaster-recovery)).
 
 ## Recover onto a new host
 

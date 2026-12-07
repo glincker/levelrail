@@ -39,6 +39,11 @@ func (rt *Router) registerDockerGuardRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/system/integrity/restore", rt.requireAbility(AbilityRoot, rt.handleIntegrityRestore))
 	mux.HandleFunc("DELETE /api/v1/system/integrity/restore", rt.requireAbility(AbilityRoot, rt.handleIntegrityCancelRestore))
 	mux.HandleFunc("GET /api/v1/system/db-space", rt.requireAbility(AbilityRead, rt.handleGetDBSpace))
+	mux.HandleFunc("GET /api/v1/system/telemetry/storage", rt.requireAbility(AbilityRead, rt.handleGetTelemetryStorage))
+	// A preview runs uncached scans of the telemetry database, so AbilityRoot.
+	mux.HandleFunc("POST /api/v1/system/telemetry/storage/preview", rt.requireAbility(AbilityRoot, rt.handlePreviewTelemetryStorage))
+	// Deletes stored telemetry, so AbilityRoot; it refuses while enforcement is off.
+	mux.HandleFunc("POST /api/v1/system/telemetry/storage/reclaim", rt.requireAbility(AbilityRoot, rt.handleReclaimTelemetryStorage))
 	// VACUUM holds the single writer connection, so AbilityRoot, and it only runs on request.
 	mux.HandleFunc("POST /api/v1/system/db-space/compact", rt.requireAbility(AbilityRoot, rt.handleCompactDB))
 	// Process names and memory of the control plane host are admin only.

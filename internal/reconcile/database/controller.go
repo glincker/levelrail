@@ -250,6 +250,8 @@ type Controller struct {
 	shared *SharedState
 	// remoteNode means the control plane cannot dial the container address.
 	remoteNode bool
+	// restartPolicy reads the live containers.restart_policy setting.
+	restartPolicy func(context.Context) string
 }
 
 // Option configures optional Controller behavior.
@@ -741,6 +743,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 	for _, fn := range customize {
 		fn(&spec)
 	}
+	spec.RestartPolicy = c.restartPolicyFor(ctx)
 	if c.prov != nil {
 		spec.OnPull = c.prov.Pull
 	}
@@ -954,6 +957,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 			return notReady("VanishedAfterStart", nil), fmt.Errorf("database/%s: %q not running immediately after starting it", c.dbName, target)
 		}
 	}
+	c.syncRestartPolicy(ctx, state, desired.NodeID)
 	if res, ok := c.probeReady(ctx, state, desired.Engine, meshPort); !ok {
 		return res, nil
 	}

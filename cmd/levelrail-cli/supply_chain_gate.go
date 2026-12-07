@@ -15,8 +15,9 @@ func supplyChainUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s supply-chain gate show
   %[1]s supply-chain gate set open|closed [--yes]
+  %[1]s supply-chain search <package|advisory-id> [--version V]
 
-Controls what the scan gate does when a scan cannot finish (scanner error, timeout
+search finds the running apps that ship a package or advisory. gate controls what the scan gate does when a scan cannot finish (scanner error, timeout
 or unreadable report). open lets the release through. closed blocks it for apps
 whose gate is block_on_critical or block_on_high. The change applies at once.
 %[2]s`, prog, commonFlagsHelp)
@@ -38,6 +39,8 @@ func runSupplyChain(prog string, args []string, stdout, stderr io.Writer, lookup
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, supplyChainUsage(prog))
 		return exitOK
+	case "search":
+		return runSupplyChainSearch(prog, args[1:], stdout, stderr, lookupEnv)
 	case "gate":
 		if len(args) < 2 {
 			_, _ = fmt.Fprint(stderr, supplyChainUsage(prog))

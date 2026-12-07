@@ -392,7 +392,7 @@ func (w *Watcher) rollbackTarget(ctx context.Context, svc *store.DesiredService,
 			continue
 		}
 		target, err := w.Store.GetDeployAttempt(ctx, pin.DeployAttemptID)
-		if err != nil || target.Status != store.DeployAttemptStatusSucceeded {
+		if err != nil || target.Status != store.DeployAttemptStatusSucceeded || w.pinGone(ctx, *target, pin) {
 			continue
 		}
 		return target, &pin, nil
@@ -409,6 +409,17 @@ func (w *Watcher) rollbackTarget(ctx context.Context, svc *store.DesiredService,
 		return &a, nil, nil
 	}
 	return nil, nil, nil
+}
+
+// pinGone is true only when the rollback would use the pin tag and that tag is verifiably absent.
+func (w *Watcher) pinGone(ctx context.Context, target store.DeployAttempt, pin store.RollbackPin) bool {
+	ref, _ := deploy.RollbackRef(target, &pin)
+	inspector, ok := w.Resolver.(docker.ImageInspector)
+	if !ok || !deploy.LocalOnlyRef(&pin, ref) {
+		return false
+	}
+	id, err := inspector.InspectImageID(ctx, ref)
+	return err == nil && id == ""
 }
 
 // tagStillMatches reports whether target's bare tag still resolves locally

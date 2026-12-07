@@ -130,6 +130,9 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 	}
 	plan := selfUpgradePlan{Current: version.Version, Target: target, Breaking: breaking, Disk: hostDiskReport(dataDir, live, exe), VerifyBackup: verifyBackupEnabled(ctx, live), RestoreCommand: restoreCommandFor(name, dataDir)}
 	if f.dryRun {
+		if err := selfupgrade.CheckTarget(version.Version, target); err != nil {
+			return err
+		}
 		return printSelfUpgradePlan(stdout, plan, f.asJSON)
 	}
 	acked := splitIDs(f.ack)
@@ -512,7 +515,7 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 				return selfupgrade.BackupInfo{}, fmt.Errorf("open database for backup: %w", err)
 			}
 			defer func() { _ = db.Close() }()
-			info, err := cpbackup.NewManager(db, dataDir).Create(ctx)
+			info, err := cpbackup.NewManager(db, dataDir).CreateAutomatic(ctx)
 			if err != nil {
 				return selfupgrade.BackupInfo{}, err
 			}

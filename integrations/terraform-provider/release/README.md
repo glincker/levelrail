@@ -25,7 +25,7 @@ The Terraform and OpenTofu registries need a repository named `terraform-provide
 The release workflow now runs these steps itself (job `publish-terraform-mirror`) once the repository secret `TF_MIRROR_DEPLOY_KEY` holds a write deploy key for the mirror. It skips when the provider did not change since the previous tag. The manual steps below stay as the fallback.
 
 1. Bump the version through the release-please trailer in the monorepo release flow; note the provider version.
-2. Bump `../VERSION` (the provider semver, independent of the monorepo tag) when the provider changed. Clone the mirror and dry run: `release/mirror-sync.sh --clone <path>` (the version comes from `../VERSION`).
+2. Bump `../VERSION` (the provider semver, independent of the monorepo tag) for a minor or major change; if it is already published and the files differ, the next patch is used. Clone the mirror and dry run: `release/mirror-sync.sh --clone <path>` (the version comes from `../VERSION`).
 3. Read the output, then run it again with `--yes`. It commits, tags `vX.Y.Z` and pushes to the mirror.
 4. The tag triggers the workflow. goreleaser builds, signs and publishes the GitHub release.
 5. The registry webhook picks up the new version. Check the release assets (SHA256SUMS, .sig, manifest).

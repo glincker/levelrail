@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/footprint"
@@ -105,6 +106,7 @@ type deployApprovalOptions struct {
 	includeEnv     bool
 	promoteEnv     string
 	releaseID      string
+	batchID        string
 }
 
 // requestDeployApproval creates and saves a pending deploy_approvals row
@@ -140,7 +142,7 @@ func (rt *Router) requestDeployApproval(w http.ResponseWriter, r *http.Request, 
 		CreatedAt:      store.FormatAuditTime(now),
 		ExpiresAt:      store.FormatAuditTime(now.Add(rt.effectiveDeployApprovalTTL())),
 		FreezeOverride: opts.freezeOverride, Pull: opts.pull, IncludeEnv: opts.includeEnv,
-		PromoteEnv: opts.promoteEnv, ReleaseID: opts.releaseID,
+		PromoteEnv: opts.promoteEnv, ReleaseID: opts.releaseID, BatchID: opts.batchID,
 	}
 	if err := rt.deployApprovals.SaveDeployApproval(r.Context(), a); err != nil {
 		rt.internalError(w, "api: request deploy approval failed", err, slog.String("service", serviceName))
@@ -540,6 +542,9 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 			case found:
 				deploy.MarkRollback(&target, t)
 			}
+		}
+		if _, _, rollback := parseRollbackNote(a.FreezeOverride); !rollback {
+			note = strings.TrimSpace(note + " " + rt.migrationLintNote(ctx, target))
 		}
 		updated, err = rt.executeConfirmedDeploy(ctx, target, a.Image, confirmedDeployOptions{pull: a.Pull, reason: note})
 		if err != nil {

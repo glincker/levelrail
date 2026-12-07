@@ -10,6 +10,7 @@ Subcommands: create, list, production, resume, revoke, show, skills, suspend, to
 Usage:
   levelrail-cli agents skills list
   levelrail-cli agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
+  levelrail-cli agents login --name NAME --client KIND [--description TEXT] [--ability read]... [--api-url URL] [--profile P] [--print-token] [--json]
   levelrail-cli agents list
   levelrail-cli agents show <id>
   levelrail-cli agents create --name NAME --client KIND [--ability read]... [--days N] [--production]
@@ -17,6 +18,8 @@ Usage:
   levelrail-cli agents suspend|resume|revoke <id>
   levelrail-cli agents production approve|remove <id>
 
+agents login is run by the AI agent: it prints a link and code, a person signed in to the dashboard
+approves it and picks the abilities, and the agent token is saved under profile agent-<name>.
 Agent identities are managed with a signed-in session (--username, --password), never an API token.
 The token printed by create and token is shown once. Do not paste it into prompts, chat or files in a repository.
 Production reach must be approved by an admin other than the agent's owner.
@@ -34,6 +37,7 @@ Subcommands: approve, remove
 Usage:
   levelrail-cli agents skills list
   levelrail-cli agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
+  levelrail-cli agents login --name NAME --client KIND [--description TEXT] [--ability read]... [--api-url URL] [--profile P] [--print-token] [--json]
   levelrail-cli agents list
   levelrail-cli agents show <id>
   levelrail-cli agents create --name NAME --client KIND [--ability read]... [--days N] [--production]
@@ -41,6 +45,8 @@ Usage:
   levelrail-cli agents suspend|resume|revoke <id>
   levelrail-cli agents production approve|remove <id>
 
+agents login is run by the AI agent: it prints a link and code, a person signed in to the dashboard
+approves it and picks the abilities, and the agent token is saved under profile agent-<name>.
 Agent identities are managed with a signed-in session (--username, --password), never an API token.
 The token printed by create and token is shown once. Do not paste it into prompts, chat or files in a repository.
 Production reach must be approved by an admin other than the agent's owner.
@@ -58,6 +64,7 @@ Subcommands: install, list
 Usage:
   levelrail-cli agents skills list
   levelrail-cli agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
+  levelrail-cli agents login --name NAME --client KIND [--description TEXT] [--ability read]... [--api-url URL] [--profile P] [--print-token] [--json]
   levelrail-cli agents list
   levelrail-cli agents show <id>
   levelrail-cli agents create --name NAME --client KIND [--ability read]... [--days N] [--production]
@@ -65,6 +72,8 @@ Usage:
   levelrail-cli agents suspend|resume|revoke <id>
   levelrail-cli agents production approve|remove <id>
 
+agents login is run by the AI agent: it prints a link and code, a person signed in to the dashboard
+approves it and picks the abilities, and the agent token is saved under profile agent-<name>.
 Agent identities are managed with a signed-in session (--username, --password), never an API token.
 The token printed by create and token is shown once. Do not paste it into prompts, chat or files in a repository.
 Production reach must be approved by an admin other than the agent's owner.

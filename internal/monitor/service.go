@@ -49,7 +49,18 @@ type Service struct {
 	onDel          func(id string)
 	hb             HeartbeatStore
 	started        time.Time
+	remote         RemoteProber
+	unknownMu      sync.Mutex
+	unknown        map[string]unknownRun
+	onUnknown      UnknownNotifier
+	localNode      string
+
+	unknownRoundsFn func() int
 }
+
+// UnknownNotifier hears that a monitor could not be judged for the threshold of rounds (unknown true)
+// and that it can be judged again (unknown false). It must not block the probe worker.
+type UnknownNotifier func(m Monitor, rounds int, unknown bool)
 
 // Options configures a Service. Secrets may be nil, which rejects monitors that carry headers.
 type Options struct {
@@ -63,6 +74,12 @@ type Options struct {
 	OnDelete func(id string)
 	// Heartbeats stores heartbeat tokens and pings; nil rejects heartbeat monitors.
 	Heartbeats HeartbeatStore
+	// Remote probes from nodes; nil leaves every node location unanswered.
+	Remote RemoteProber
+	// NotifyUnknown receives long unknown runs; nil drops them.
+	NotifyUnknown UnknownNotifier
+	// LocalNodeID is the control plane's own node, probed as "cp".
+	LocalNodeID string
 }
 
 // New builds a Service.
@@ -71,13 +88,16 @@ func New(o Options) *Service {
 	if logger == nil {
 		logger = slog.Default()
 	}
-	return &Service{onDel: o.OnDelete, hb: o.Heartbeats, started: time.Now(), cfg: o.Config, store: o.Store, secrets: o.Secrets, logger: logger, now: time.Now,
+	return &Service{onUnknown: o.NotifyUnknown, localNode: o.LocalNodeID, remote: o.Remote, onDel: o.OnDelete, hb: o.Heartbeats, started: time.Now(), cfg: o.Config, store: o.Store, secrets: o.Secrets, logger: logger, now: time.Now,
 		checker: NewChecker(o.Config), sched: NewScheduler(o.Config, nil), batcher: NewBatcher(o.Store, o.Config.BufferMax),
 		tracker: NewTracker(o.Config.ConfirmFailures, o.Config.RecoveryOKs, o.Notify)}
 }
 
 // State returns the confirmed state of a monitor, or "" before its first probe.
 func (s *Service) State(id string) string {
+	if s.isUnknown(id) {
+		return StateUnknown
+	}
 	if s.tracker.Degraded(id) {
 		return StateDegraded
 	}
@@ -85,7 +105,13 @@ func (s *Service) State(id string) string {
 }
 
 // Status returns the confirmed state with its consecutive failure and success counts.
-func (s *Service) Status(id string) Status { return s.tracker.Status(id) }
+func (s *Service) Status(id string) Status {
+	st := s.tracker.Status(id)
+	if s.isUnknown(id) {
+		st.State = StateUnknown
+	}
+	return st
+}
 
 // Config returns the engine settings.
 func (s *Service) Config() Config { return s.cfg }
@@ -171,6 +197,10 @@ func (s *Service) probe(ctx context.Context, m Monitor) {
 		s.tracker.Observe(m, r)
 		return
 	}
+	if locations := s.canonicalLocations(m.Locations()); usesNodes(locations) {
+		s.probeLocations(ctx, m, locations, headers)
+		return
+	}
 	r := s.checker.Check(ctx, m, headers)
 	s.batcher.Add(r)
 	if m.Kind == KindTLS && certVerdict(r.Reason) {
@@ -248,6 +278,17 @@ func (s *Service) Prune(ctx context.Context) error {
 				break
 			}
 		}
+		if ls, ok := s.store.(LocationStore); ok {
+			for {
+				n, err := ls.PruneLocationResults(ctx, m.ID, rawBefore, s.cfg.PruneBatch)
+				if err != nil {
+					return err
+				}
+				if n < s.cfg.PruneBatch {
+					break
+				}
+			}
+		}
 		for {
 			n, err := s.store.PruneRollups(ctx, m.ID, hourBefore, s.cfg.PruneBatch)
 			if err != nil {
@@ -282,6 +323,7 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (Monitor, error) {
 	}
 	sort.Strings(m.Spec.HeaderNames)
 	m = Normalize(m)
+	m.Spec.Locations = s.canonicalLocations(m.Spec.Locations)
 	if err := Validate(m, s.cfg); err != nil {
 		return Monitor{}, err
 	}
@@ -367,6 +409,10 @@ func (s *Service) SetEnabled(ctx context.Context, id string, enabled bool) (Moni
 		return Monitor{}, err
 	}
 	s.sched.Add(m, s.now())
+	if !enabled {
+		// A paused monitor runs no rounds, so an open unknown alert would never clear.
+		s.trackUnknown(m, false)
+	}
 	return m, nil
 }
 
@@ -393,6 +439,7 @@ func (s *Service) Delete(ctx context.Context, id string) error {
 	}
 	s.sched.Remove(id)
 	s.tracker.Forget(id)
+	s.forgetUnknown(id)
 	if s.onDel != nil {
 		s.onDel(id)
 	}
@@ -406,8 +453,9 @@ func (s *Service) Delete(ctx context.Context, id string) error {
 
 // History is the recent raw results plus hourly rollups for a window.
 type History struct {
-	Raw    []Result
-	Rollup []Rollup
+	Raw       []Result
+	Rollup    []Rollup
+	Locations []LocationResult
 }
 
 // Results returns history for the last window, clamped to the retention periods and the limit cap.
@@ -432,5 +480,11 @@ func (s *Service) Results(ctx context.Context, id string, window time.Duration, 
 	if err != nil {
 		return History{}, err
 	}
-	return History{Raw: raw, Rollup: roll}, nil
+	h := History{Raw: raw, Rollup: roll}
+	if ls, ok := s.store.(LocationStore); ok {
+		if h.Locations, err = ls.ListLocationResults(ctx, id, rawSince, limit); err != nil {
+			return History{}, err
+		}
+	}
+	return h, nil
 }

@@ -34,7 +34,7 @@ export function useIncidents() {
     queryKey: incidentKeys.list(),
     queryFn: fetchIncidents,
     retry: false,
-    refetchInterval: () => topicPollMs('steady'),
+    refetchInterval: () => topicPollMs('steady', 'incidents'),
   })
 }
 

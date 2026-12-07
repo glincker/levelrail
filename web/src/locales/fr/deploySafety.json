@@ -135,6 +135,17 @@
     "emptyTitle": "Aucune version épinglée",
     "live": "En ligne"
   },
+  "rollbackImage": {
+    "protected": "Protégée",
+    "protectedHint": "Ni le nettoyage des images ni un prune ne peuvent supprimer cette image de retour arrière.",
+    "unprotected": "Non protégée",
+    "unprotectedHint": "Un prune des images sur le serveur peut supprimer cette image de retour arrière.",
+    "gone": "Image disparue",
+    "goneHint": "Un élément extérieur au plan de contrôle a supprimé cette image.",
+    "bannerTitle": "La cible de retour arrière la plus récente a disparu",
+    "bannerBody": "Un élément extérieur au plan de contrôle a supprimé l’image de la version vers laquelle vous reviendriez. Reconstruisez-la depuis son commit et cherchez un prune planifié sur le serveur.",
+    "bannerAction": "Ouvrir ce déploiement"
+  },
   "publishLock": {
     "lock": "Verrouiller la publication",
     "unlock": "Déverrouiller la publication",

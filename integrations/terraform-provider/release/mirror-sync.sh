@@ -13,11 +13,12 @@ usage() {
 
 clone=""
 version=""
+explicit=0
 yes=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --clone) clone="${2:-}"; shift 2 ;;
-    --version) version="${2:-}"; shift 2 ;;
+    --version) version="${2:-}"; explicit=1; shift 2 ;;
     --yes) yes=1; shift ;;
     *) usage ;;
   esac
@@ -62,14 +63,23 @@ mkdir -p "$clone/.github/workflows"
 cp "$src/release/workflow.yml.example" "$clone/.github/workflows/release.yml"
 
 git -C "$clone" add -A
-if git -C "$clone" diff --cached --quiet; then
+if git -C "$clone" diff --cached --quiet -- . ':(exclude)VERSION'; then
   echo "mirror already matches the provider files, nothing to sync"
   exit 0
 fi
-if git -C "$clone" ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null 2>&1; then
-  echo "mirror content changed but v$version already exists: bump integrations/terraform-provider/VERSION" >&2
-  exit 1
+tags="$(git -C "$clone" ls-remote --tags --refs origin 'v*' | sed 's|.*refs/tags/v||')"
+if grep -qxF "$version" <<<"$tags"; then
+  if [ "$explicit" -eq 1 ]; then
+    echo "mirror content changed but v$version already exists: pick a new --version" >&2
+    exit 1
+  fi
+  # A forgotten VERSION bump must not block publishing, so take the next patch.
+  latest="$(grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' <<<"$tags" | sort -V | tail -1)"
+  version="${latest%.*}.$((${latest##*.} + 1))"
+  echo "v$(tr -d '[:space:]' <"$src/VERSION") already exists, publishing v$version"
 fi
+echo "$version" >"$clone/VERSION"
+git -C "$clone" add VERSION
 git -C "$clone" commit -m "chore: sync v$version"
 git -C "$clone" tag "v$version"
 git -C "$clone" push origin HEAD "v$version"

@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { BackupCopy, BackupCopySettings } from '../types/backupCopy'
-import { pollMs } from '@/lib/pollTier'
+import { topicPollMs } from '@/lib/pollTier'
 
 export const backupCopyKeys = {
   all: ['backup-copies'] as const,
@@ -43,7 +43,7 @@ export function backupCopyListQueryOptions() {
         await fetch('/api/v1/backups/copies'),
         'fetch backup copies',
       ),
-    refetchInterval: pollMs('steady'),
+    refetchInterval: () => topicPollMs('steady', 'backups'),
   })
 }
 

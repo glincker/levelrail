@@ -234,6 +234,14 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		return
 	}
 
+	lintNote := ""
+	if rollbackTo == "" {
+		var lintOK bool
+		if lintNote, lintOK = rt.migrationLintGate(w, r, existing); !lintOK {
+			return
+		}
+	}
+
 	env, protected, ok := rt.checkEnvironmentProtection(r.Context(), w, existing.EnvironmentID, req.Confirm)
 	if !ok {
 		return
@@ -246,6 +254,10 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		if req.contractDone != nil && rollbackTo == "" {
 			req.contractDone()
 		}
+		// The approval note decides freeze overrides, so the warning goes on the app timeline instead.
+		if lintNote != "" {
+			rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventMigrationCheck, Title: "Migration safety warning", Detail: lintNote})
+		}
 		writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval})
 		return
 	}
@@ -256,7 +268,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 			rt.internalError(w, "api: queue deploy for offline node failed", err, slog.String("name", name))
 			return
 		}
-		rt.recordPendingAttempt(r.Context(), updated, req.Image, store.DeployAttemptSourceImage)
+		rt.recordPendingAttempt(r.Context(), updated, req.Image, store.DeployAttemptSourceImage, lintNote)
 		if req.contractDone != nil && rollbackTo == "" {
 			req.contractDone()
 		}
@@ -265,6 +277,8 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res})
 		return
 	}
+
+	note = strings.TrimSpace(note + " " + lintNote)
 
 	var snapshotIDs []string
 	if rollbackTo == "" {
@@ -836,13 +850,13 @@ func (rt *Router) handleAppStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	out := appStatusResource{Conditions: conditions, Backoff: crashBackoffFrom(conditions, time.Now())}
 	if rt.deployAttempts != nil {
-		attempts, err := rt.deployAttempts.ListDeployAttempts(r.Context(), name)
+		newest, err := rt.latestDeployAttempt(r.Context(), name)
 		if err != nil {
 			rt.logger.Warn("api: app status: list attempts failed", slog.String("error", err.Error()), slog.String("name", name))
-		} else if len(attempts) > 0 {
+		} else if newest != nil {
 			var res deployAttemptResource
-			applyDeployOutcome(&res, attempts[0], true, conditions)
-			out.DeployID = attempts[0].ID
+			applyDeployOutcome(&res, *newest, true, conditions)
+			out.DeployID = newest.ID
 			out.Outcome = res.Outcome
 			out.OutcomeReason = res.OutcomeReason
 			out.RolloutCrashLoopRestarts = res.RolloutCrashLoopRestarts
@@ -868,11 +882,11 @@ func (rt *Router) markRestartRollingOut(ctx context.Context, svc store.DesiredSe
 	if rt.deployAttempts == nil || svc.Suspended {
 		return conditions
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, svc.Name)
-	if err != nil || len(attempts) == 0 {
+	latest, err := rt.latestDeployAttempt(ctx, svc.Name)
+	if err != nil || latest == nil {
 		return conditions
 	}
-	newest := attempts[0]
+	newest := *latest
 	if newest.Source != store.DeployAttemptSourceRestart || newest.Status != store.DeployAttemptStatusSucceeded || newest.RolloutState == store.RolloutStateServing {
 		return conditions
 	}

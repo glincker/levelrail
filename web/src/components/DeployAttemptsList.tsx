@@ -10,6 +10,10 @@ import {
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { ReconcileCondition } from '../types/deploy'
 import { useApp } from '../queries/apps'
+import {
+  fetchDeployAttemptsPage,
+  olderDeployAttemptsCursor,
+} from '../queries/deployAttempts'
 import { useProtectedEnvironment } from '../queries/environments'
 import {
   EMPTY_DEPLOY_FILTERS,
@@ -17,6 +21,7 @@ import {
 } from '../lib/deployAttemptFilter'
 import { DeployAttemptFilterBar } from './DeployAttemptFilters'
 import { DeployAttemptRow } from './DeployAttemptRow'
+import { useRollbackTargets } from '../queries/deployGate'
 import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -34,19 +39,15 @@ import { EmptyState } from '@/components/ui/empty-state'
 // handleTriggerDeploy's own doc comment framing a redeploy to an older
 // tag as identical to one to a newer tag.
 //
-// Newest-first, no pagination: matches ListDeployAttempts' own documented
-// scope (a known, deliberately deferred follow-up if a single app's
-// history grows very large), and this list is not virtualized for the
-// same reason AppRow's own list is expected to stay well under the
-// virtualization threshold in realistic usage; revisit both together if
-// that assumption stops holding.
+// Newest-first. The server sends one page; "Load older" follows its cursor,
+// and a newer deploy landing restarts from the fresh first page so no row is skipped.
 //
 // conditions is optional and only used for the latest attempt's badge
 // (which stage is running or failed, see lib/deployStages.ts): older
 // attempts have no reconcile-status signal to draw on.
 export function DeployAttemptsList({
   appName,
-  attempts,
+  attempts: firstPage,
   conditions = [],
   onDeploy,
 }: {
@@ -62,10 +63,42 @@ export function DeployAttemptsList({
   // before the empty-state early return below so hook order stays fixed
   // regardless of attempts.length.
   const [selected, setSelected] = useState<string[]>([])
+  const baseId = firstPage[0]?.id
+  const [olderState, setOlderState] = useState<{
+    base: string | undefined
+    rows: DeployAttempt[]
+    cursor: string | null
+  } | null>(null)
+  const [loadingOlder, setLoadingOlder] = useState(false)
+  const older =
+    olderState !== null && olderState.base === baseId
+      ? olderState
+      : { base: baseId, rows: [], cursor: olderDeployAttemptsCursor(appName) }
+  const attempts = [
+    ...firstPage,
+    ...older.rows.filter((r) => !firstPage.some((a) => a.id === r.id)),
+  ]
+  const loadOlder = () => {
+    if (!older.cursor || loadingOlder) return
+    setLoadingOlder(true)
+    fetchDeployAttemptsPage(appName, older.cursor)
+      .then((page) => {
+        setOlderState({
+          base: baseId,
+          rows: [...older.rows, ...page.attempts],
+          cursor: page.next,
+        })
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        setLoadingOlder(false)
+      })
+  }
   const [ackProtected, setAckProtected] = useState(false)
   const [filters, setFilters] = useState(EMPTY_DEPLOY_FILTERS)
   const { t } = useTranslation('common')
   const { data: app } = useApp(appName)
+  const { data: rollbackTargets } = useRollbackTargets(appName)
   const primaryDomain = app?.domains?.[0]
   const visitUrl = primaryDomain ? `https://${primaryDomain}` : undefined
   const protectedEnv = useProtectedEnvironment(app)
@@ -135,6 +168,7 @@ export function DeployAttemptsList({
       visitUrl={visitUrl}
       attempt={a}
       pinned={pinned}
+      rollbackTarget={rollbackTargets?.find((r) => r.deploy_id === a.id)}
       isLatestAttempt={a.id === latestAttemptId}
       conditions={conditions}
       isSelected={selected.includes(a.id)}
@@ -228,6 +262,18 @@ export function DeployAttemptsList({
           <ul className="-mx-4 -mb-4 divide-y divide-border border-t border-border">
             {visibleAttempts.map((a) => rowFor(a, false))}
           </ul>
+        ) : null}
+        {older.cursor ? (
+          <div className="mt-4 flex justify-center">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={loadingOlder}
+              onClick={loadOlder}
+            >
+              {t('deployHistory.loadOlder')}
+            </Button>
+          </div>
         ) : null}
       </CardContent>
     </Card>

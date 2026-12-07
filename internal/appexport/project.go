@@ -154,6 +154,9 @@ func collectGaps(svcs []Service, databases []string, present map[string]bool, in
 				gaps = append(gaps, fmt.Sprintf("%s: depends_on %s is outside this export and was removed", s.Key, d))
 			}
 		}
+		if s.LocalImage {
+			gaps = append(gaps, s.Key+": "+localImageNote)
+		}
 		if len(s.FilePaths) > 0 {
 			gaps = append(gaps, fmt.Sprintf("%s: managed config files are not exported (%s); recreate them as bind mounts", s.Key, strings.Join(sortedCopy(s.FilePaths), ", ")))
 		}

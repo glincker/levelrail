@@ -212,6 +212,30 @@ and the Backup set ID (the `cp-backups/<install-id>/` prefix in the bucket;
 `levelrail-cli control-plane-backups list --offbox` shows it while the old server
 still answers).
 
+### Check the backups from a fresh server first
+
+On a new server that has no admin yet, the setup screen offers "I am restoring a lost server". The CLI equivalent:
+
+```bash
+export APP_SETUP_TOKEN=... AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=...
+levelrail-cli setup restore-preflight --api-url https://new-server \
+  --endpoint https://s3.example.com --bucket my-backups --identity backup-identity.txt
+```
+
+What this step does:
+
+- Lists complete control plane backups with age, size and whether this binary supports their schema version (read from the unencrypted manifest).
+- Checks that the identity key opens the newest one by decrypting its age header only.
+- Prints the offline `levelrail restore` command for the newest backup.
+
+What it does not do:
+
+- It restores nothing, and writes nothing to the server or the bucket.
+- It does not download or verify the backup payload. Run the printed command with `--dry-run` for that.
+- It does not recover the master key or agent CA, and does not restore app, database or volume data. Follow the steps below.
+
+The API behind it needs the setup token and stops working for good once an admin exists. The identity key and bucket credentials are held in memory for that one request and are not stored or logged. They do travel to the server, so use HTTPS or an SSH tunnel. Private network object stores are allowed; loopback, link-local and cloud metadata addresses are refused. Limits: `APP_RESTORE_PREFLIGHT_TIMEOUT` (30s), `APP_RESTORE_PREFLIGHT_MAX_OBJECTS` (10000), `APP_RESTORE_PREFLIGHT_MAX_SNAPSHOTS` (25).
+
 <Steps>
 <Step title="Provision the new machine">
 
@@ -301,6 +325,14 @@ A backup nobody has restored is a hope. The drill runs on its own schedule (week
 - Without it the drill is partial: it downloads and verifies the ciphertext checksum and manifest only. The dashboard, `drill status` and doctor all say so.
 
 The result (time, pass or fail, partial, duration) is stored and shown in the dashboard, `drill status` (exit code 1 when the last drill failed or none has run) and `doctor`.
+
+## Game day
+
+`levelrail-cli control-plane gameday` runs the rehearsal as one timed pass: a restore preflight against the destination (lists restorable backups, tries the drill key on the newest), the restore drill, and the rehydrate plan. Nothing live is changed. It prints each step's time, the total, the measured recovery time (elapsed time plus the rehydrate estimate) and the data loss window (the oldest backup a recovery would use), each against `backups.target_rto_minutes` and `backups.target_rpo_hours` when set. Exit code 1 means a step failed or a target was missed. `--last` shows the stored report without running. It needs a root token. The latest report also shows on the dashboard's disaster recovery card. API: `POST` and `GET /api/v1/system/control-plane-dr/gameday`. `APP_GAMEDAY_TIMEOUT` (default 30m) bounds one run.
+
+## Second destination
+
+`levelrail-cli control-plane-backups schedule set --copy-destination ID` sends every new encrypted backup, with its manifest, to a second destination, ideally another provider or region, and applies the same retention there. A failed copy never fails the backup: it is recorded, shown in `schedule show` and `backups health`, and raises the `control_plane_backup_stale` alert. A copy that lags past `APP_BACKUP_COPY_LAG_ALERT` (default 1h, shared with app backup copies) does the same. Pass an empty value to turn it off. The second destination must be a different bucket from the first.
 
 ## Alerts and the doctor check
 

@@ -367,6 +367,7 @@ func (c *Client) ListByPrefix(ctx context.Context, prefix string) ([]ContainerSt
 	if err != nil {
 		return nil, fmt.Errorf("docker: list containers with prefix %q: %w", prefix, err)
 	}
+	summaries = withoutHolders(summaries)
 	if len(summaries) == 0 {
 		return nil, nil
 	}
@@ -481,7 +482,7 @@ func (c *Client) Create(ctx context.Context, spec ContainerSpec) (string, error)
 			Image:        spec.Image,
 			ExposedPorts: exposedPorts,
 			Env:          toDockerEnv(spec.Env),
-			Labels:       c.withInstanceLabel(spec.Labels),
+			Labels:       c.workloadLabels(spec.Labels),
 			Cmd:          spec.Command,
 			Entrypoint:   spec.Entrypoint,
 			User:         spec.User,
@@ -1434,7 +1435,7 @@ func (c *Client) Events(ctx context.Context) (<-chan Event, <-chan error) {
 					return
 				}
 				action := mapAction(msg.Action)
-				if action == "" {
+				if action == "" || isHolderEvent(msg.Actor.Attributes) {
 					continue // not a lifecycle action a controller needs
 				}
 				select {

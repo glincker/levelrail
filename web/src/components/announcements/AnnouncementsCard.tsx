@@ -15,13 +15,16 @@ import {
   useResetRuntimeSetting,
   useSetRuntimeSetting,
 } from '@/queries/runtimeSettings'
+import {
+  ANNOUNCEMENT_SETTING_KEYS,
+  KEY_INTERVAL,
+  KEY_MODE,
+  KEY_NEWSLETTER,
+  KEY_URL,
+} from '@/queries/announcementKeys'
 import type { RuntimeSetting } from '@/types/runtimeSettings'
 
 export const ANNOUNCEMENTS_CARD_ID = 'announcements'
-export const KEY_MODE = 'updates.announcements'
-export const KEY_URL = 'updates.announcements_feed_url'
-export const KEY_NEWSLETTER = 'updates.announcements_newsletter'
-const KEY_INTERVAL = 'updates.announcements_interval'
 
 type Mode = 'off' | 'security' | 'all'
 
@@ -33,7 +36,7 @@ function find(list: RuntimeSetting[], key: string) {
 // choice says exactly what a fetch reveals.
 export function AnnouncementsCard() {
   const { t } = useTranslation('announcements')
-  const q = useRuntimeSettings()
+  const q = useRuntimeSettings(ANNOUNCEMENT_SETTING_KEYS)
   const save = useSetRuntimeSetting()
   const reset = useResetRuntimeSetting()
   const [url, setUrl] = useState<string | null>(null)

@@ -21,6 +21,7 @@ import { PageTemplate } from '../shell/PageTemplate'
 import { useImageInventory } from '../../queries/imageInventory'
 import { useNodeListOptional } from '../../queries/nodes'
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
+import { POLICY_SETTING_KEYS } from './policyChips'
 import { useStorageInventory } from '../../queries/storageInventory'
 import { useSystemStatusOptional } from '../../queries/systemStatus'
 import { useDiskHistory } from '../../queries/diskHistory'
@@ -84,7 +85,7 @@ export function StorageHubPage({
   const images = useImageInventory(node)
   const inventory = useStorageInventory(node)
   const status = useSystemStatusOptional()
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings(POLICY_SETTING_KEYS)
   const history = useDiskHistory(30)
   const local = node === ''
   const active = parseFilter(filter)

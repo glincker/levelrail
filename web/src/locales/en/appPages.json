@@ -42,7 +42,7 @@
     "probeOn": "On",
     "probeOff": "Off",
     "probes": "Probes",
-    "probesTip": "Readiness gates a deploy cutover. Liveness restarts a hung container. Each is an HTTP request or a command run inside the container.",
+    "probesTip": "Readiness gates a deploy cutover. Liveness restarts a hung container. Startup holds liveness off until a slow start finishes. Each is an HTTP request, a TCP connect or a command run inside the container.",
     "categories": "Checks",
     "pass": "Passing",
     "warn": "Warning",

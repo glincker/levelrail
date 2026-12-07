@@ -36,6 +36,7 @@ const REASONS = [
   'Suspended',
   'ScaleFailed',
   'Flapping',
+  'DisruptionBudget',
 ] as const
 type Reason = (typeof REASONS)[number]
 

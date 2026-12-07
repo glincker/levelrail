@@ -44,3 +44,14 @@ func TestHandlerMasksMessageAttrsGroupsAndErrors(t *testing.T) {
 		t.Fatalf("expected marker in output: %s", buf.String())
 	}
 }
+
+func TestSendGridShapeNeedsTheRealForm(t *testing.T) {
+	valid := "SG." + strings.Repeat("a", 22) + "." + strings.Repeat("b", 43)
+	if got := DetectShapes("key "+valid, 4096); len(got) != 1 || got[0] != ShapeSendGridKey {
+		t.Fatalf("valid form = %v", got)
+	}
+	long := "SG." + strings.Repeat("svc.handler.", 8)
+	if got := DetectShapes(long, 4096); len(got) != 0 {
+		t.Fatalf("dotted identifier = %v, want none", got)
+	}
+}

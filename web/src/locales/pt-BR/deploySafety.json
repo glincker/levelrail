@@ -135,6 +135,17 @@
     "emptyTitle": "Nenhuma versão fixada",
     "live": "No ar"
   },
+  "rollbackImage": {
+    "protected": "Protegida",
+    "protectedHint": "Nem a limpeza de imagens nem um prune podem remover esta imagem de rollback.",
+    "unprotected": "Sem proteção",
+    "unprotectedHint": "Um prune de imagens no servidor pode remover esta imagem de rollback.",
+    "gone": "Imagem ausente",
+    "goneHint": "Algo fora do plano de controle removeu esta imagem.",
+    "bannerTitle": "O alvo de rollback mais recente sumiu",
+    "bannerBody": "Algo fora do plano de controle removeu a imagem da versão para a qual você voltaria. Reconstrua a partir do commit e verifique se há um prune agendado no servidor.",
+    "bannerAction": "Abrir esse deploy"
+  },
   "publishLock": {
     "lock": "Bloquear publicação",
     "unlock": "Desbloquear publicação",

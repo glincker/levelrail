@@ -55,6 +55,7 @@ type DeploySpecServiceProbe struct {
 	FollowRedirects *bool    `json:"follow_redirects,omitempty"`
 	ExpectedStatus  string   `json:"expected_status,omitempty"`
 	Exec            []string `json:"exec,omitempty"`
+	TCP             bool     `json:"tcp,omitempty"`
 	Interval        string   `json:"interval,omitempty"`
 	Timeout         string   `json:"timeout,omitempty"`
 	Failures        int      `json:"failures,omitempty"`
@@ -64,6 +65,7 @@ type DeploySpecServiceProbe struct {
 type DeploySpecServiceHealth struct {
 	Readiness    *DeploySpecServiceProbe `json:"readiness,omitempty"`
 	Liveness     *DeploySpecServiceProbe `json:"liveness,omitempty"`
+	Startup      *DeploySpecServiceProbe `json:"startup,omitempty"`
 	ReadyTimeout string                  `json:"readyTimeout,omitempty"`
 }
 
@@ -71,6 +73,14 @@ type DeploySpecServiceHealth struct {
 // human-readable "512Mi"/0.5 values, not ServiceResources' bytes/
 // nanoCPUs encoding.
 type DeploySpecServiceResources struct {
+	Memory string  `json:"memory,omitempty"`
+	CPU    float64 `json:"cpu,omitempty"`
+	// Requests is what placement and quota reserve; empty means the limits.
+	Requests *DeploySpecServiceRequests `json:"requests,omitempty"`
+}
+
+// DeploySpecServiceRequests mirrors internal/spec.ResourceRequests.
+type DeploySpecServiceRequests struct {
 	Memory string  `json:"memory,omitempty"`
 	CPU    float64 `json:"cpu,omitempty"`
 }

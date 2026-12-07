@@ -1,21 +1,22 @@
 package catalog
 
-var media1Templates = []Template{
-	{
-		ID:                     "jellyfin",
-		Name:                   "Jellyfin",
-		Slogan:                 "A free media server for streaming your own movies, shows, and music to any device.",
-		Category:               "Media",
-		DocumentationURL:       "https://jellyfin.org/docs/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Jellyfin normally plays back files from a bind-mounted media
-		// library; this template still starts with an empty named
-		// volume, since a template can't know an operator's real host
-		// paths ahead of time, but a real media directory can now be
-		// bind-mounted onto jellyfin_media by redeploying via compose
-		// with an absolute host path in volumes: (root ability
-		// required, internal/compose's own doc comment on volumes:).
-		Compose: `services:
+func media1Templates() []Template {
+	return []Template{
+		{
+			ID:                     "jellyfin",
+			Name:                   "Jellyfin",
+			Slogan:                 "A free media server for streaming your own movies, shows, and music to any device.",
+			Category:               "Media",
+			DocumentationURL:       "https://jellyfin.org/docs/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Jellyfin normally plays back files from a bind-mounted media
+			// library; this template still starts with an empty named
+			// volume, since a template can't know an operator's real host
+			// paths ahead of time, but a real media directory can now be
+			// bind-mounted onto jellyfin_media by redeploying via compose
+			// with an absolute host path in volumes: (root ability
+			// required, internal/compose's own doc comment on volumes:).
+			Compose: `services:
   jellyfin:
     image: lscr.io/linuxserver/jellyfin:10.11.8
     ports: ["8096:8096"]
@@ -28,17 +29,17 @@ var media1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "qbittorrent",
-		Name:                   "qBittorrent",
-		Slogan:                 "A free, self-hosted BitTorrent client with a full web UI for remote download management.",
-		Category:               "Media",
-		DocumentationURL:       "https://github.com/qbittorrent/qBittorrent/wiki",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		Compose: `services:
+		},
+		{
+			ID:                     "qbittorrent",
+			Name:                   "qBittorrent",
+			Slogan:                 "A free, self-hosted BitTorrent client with a full web UI for remote download management.",
+			Category:               "Media",
+			DocumentationURL:       "https://github.com/qbittorrent/qBittorrent/wiki",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			Compose: `services:
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:5.0.3
     ports: ["8080:8080", "6881:6881"]
@@ -61,20 +62,20 @@ var media1Templates = []Template{
       retries: 6
       start_period: 20s
 `,
-	},
-	{
-		ID:                     "immich",
-		Name:                   "Immich",
-		Slogan:                 "Self-hosted photo and video backup with mobile apps, facial recognition, and timeline search.",
-		Category:               "Media",
-		DocumentationURL:       "https://immich.app/docs",
-		RecommendedMemoryBytes: 1610612736, // 1536Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository and major line are correct. Pins to a
-		// specific release rather than upstream's own floating
-		// "release" default, since this compose subset has no way to
-		// override an env default per deploy yet.
-		Compose: `services:
+		},
+		{
+			ID:                     "immich",
+			Name:                   "Immich",
+			Slogan:                 "Self-hosted photo and video backup with mobile apps, facial recognition, and timeline search.",
+			Category:               "Media",
+			DocumentationURL:       "https://immich.app/docs",
+			RecommendedMemoryBytes: 1610612736, // 1536Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository and major line are correct. Pins to a
+			// specific release rather than upstream's own floating
+			// "release" default, since this compose subset has no way to
+			// override an env default per deploy yet.
+			Compose: `services:
   immich-server:
     image: ghcr.io/immich-app/immich-server:v1.126.1
     ports: ["2283:2283"]
@@ -106,15 +107,15 @@ var media1Templates = []Template{
     volumes:
       - immich_db_data:/var/lib/postgresql/data
 `,
-	},
-	{
-		ID:                     "audiobookshelf",
-		Name:                   "Audiobookshelf",
-		Slogan:                 "A self-hosted server for your audiobooks and podcasts, with sync across every device.",
-		Category:               "Media",
-		DocumentationURL:       "https://www.audiobookshelf.org/docs",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "audiobookshelf",
+			Name:                   "Audiobookshelf",
+			Slogan:                 "A self-hosted server for your audiobooks and podcasts, with sync across every device.",
+			Category:               "Media",
+			DocumentationURL:       "https://www.audiobookshelf.org/docs",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   audiobookshelf:
     image: ghcr.io/advplyr/audiobookshelf:2.34.0
     ports: ["80:80"]
@@ -131,18 +132,18 @@ var media1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "calcom",
-		Name:                   "Cal.com",
-		Slogan:                 "Open-source scheduling infrastructure for booking meetings without the back-and-forth.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://cal.com/docs/self-hosting/installation",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		// calcom/cal.com's own registry doesn't publish a clean semver
-		// tag list; this tag's exact string couldn't be verified against
-		// a live registry in this environment.
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "calcom",
+			Name:                   "Cal.com",
+			Slogan:                 "Open-source scheduling infrastructure for booking meetings without the back-and-forth.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://cal.com/docs/self-hosting/installation",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			// calcom/cal.com's own registry doesn't publish a clean semver
+			// tag list; this tag's exact string couldn't be verified against
+			// a live registry in this environment.
+			Compose: `services:
   calcom:
     image: calcom/cal.com:v5.0.9
     ports: ["3000:3000"]
@@ -168,18 +169,18 @@ var media1Templates = []Template{
     volumes:
       - calcom_db_data:/var/lib/postgresql/data
 `,
-	},
-	{
-		ID:                     "calibre-web",
-		Name:                   "Calibre-Web",
-		Slogan:                 "A clean web interface for browsing, reading, and downloading your existing Calibre ebook library.",
-		Category:               "Media",
-		DocumentationURL:       "https://github.com/janeczku/calibre-web/wiki",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// linuxserver only publishes this image under a rolling :latest
-		// tag; this pinned version couldn't be verified against a live
-		// registry in this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "calibre-web",
+			Name:                   "Calibre-Web",
+			Slogan:                 "A clean web interface for browsing, reading, and downloading your existing Calibre ebook library.",
+			Category:               "Media",
+			DocumentationURL:       "https://github.com/janeczku/calibre-web/wiki",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// linuxserver only publishes this image under a rolling :latest
+			// tag; this pinned version couldn't be verified against a live
+			// registry in this environment.
+			Compose: `services:
   calibre-web:
     image: lscr.io/linuxserver/calibre-web:0.6.24
     ports: ["8083:8083"]
@@ -196,18 +197,18 @@ var media1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "navidrome",
-		Name:                   "Navidrome",
-		Slogan:                 "Stream your own music collection from a Subsonic-compatible server to any device, anywhere.",
-		Category:               "Media",
-		DocumentationURL:       "https://www.navidrome.org/docs/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Only published under a rolling :latest tag upstream; this
-		// pinned version couldn't be verified against a live registry in
-		// this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "navidrome",
+			Name:                   "Navidrome",
+			Slogan:                 "Stream your own music collection from a Subsonic-compatible server to any device, anywhere.",
+			Category:               "Media",
+			DocumentationURL:       "https://www.navidrome.org/docs/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Only published under a rolling :latest tag upstream; this
+			// pinned version couldn't be verified against a live registry in
+			// this environment.
+			Compose: `services:
   navidrome:
     image: deluan/navidrome:0.54.1
     ports: ["4533:4533"]
@@ -223,18 +224,18 @@ var media1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "overseerr",
-		Name:                   "Overseerr",
-		Slogan:                 "Lets your Plex users request new movies and TV shows straight from a shared web UI.",
-		Category:               "Media",
-		DocumentationURL:       "https://docs.overseerr.dev",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Only published under a rolling :latest tag upstream; this
-		// pinned version couldn't be verified against a live registry in
-		// this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "overseerr",
+			Name:                   "Overseerr",
+			Slogan:                 "Lets your Plex users request new movies and TV shows straight from a shared web UI.",
+			Category:               "Media",
+			DocumentationURL:       "https://docs.overseerr.dev",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Only published under a rolling :latest tag upstream; this
+			// pinned version couldn't be verified against a live registry in
+			// this environment.
+			Compose: `services:
   overseerr:
     image: sctx/overseerr:1.34.0
     ports: ["5055:5055"]
@@ -248,18 +249,18 @@ var media1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "prowlarr",
-		Name:                   "Prowlarr",
-		Slogan:                 "An indexer manager that syncs your torrent and Usenet indexers across the whole Arr stack.",
-		Category:               "Media",
-		DocumentationURL:       "https://wiki.servarr.com/prowlarr",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// linuxserver only publishes this image under a rolling :latest
-		// tag; this pinned version couldn't be verified against a live
-		// registry in this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "prowlarr",
+			Name:                   "Prowlarr",
+			Slogan:                 "An indexer manager that syncs your torrent and Usenet indexers across the whole Arr stack.",
+			Category:               "Media",
+			DocumentationURL:       "https://wiki.servarr.com/prowlarr",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// linuxserver only publishes this image under a rolling :latest
+			// tag; this pinned version couldn't be verified against a live
+			// registry in this environment.
+			Compose: `services:
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:2.6.5
     ports: ["9696:9696"]
@@ -275,18 +276,18 @@ var media1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "radarr",
-		Name:                   "Radarr",
-		Slogan:                 "Watches your favorite indexers for movies and automatically grabs, sorts, and renames them.",
-		Category:               "Media",
-		DocumentationURL:       "https://wiki.servarr.com/radarr",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// linuxserver only publishes this image under a rolling :latest
-		// tag; this pinned version couldn't be verified against a live
-		// registry in this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "radarr",
+			Name:                   "Radarr",
+			Slogan:                 "Watches your favorite indexers for movies and automatically grabs, sorts, and renames them.",
+			Category:               "Media",
+			DocumentationURL:       "https://wiki.servarr.com/radarr",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// linuxserver only publishes this image under a rolling :latest
+			// tag; this pinned version couldn't be verified against a live
+			// registry in this environment.
+			Compose: `services:
   radarr:
     image: lscr.io/linuxserver/radarr:6.4.4
     ports: ["7878:7878"]
@@ -302,18 +303,18 @@ var media1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "sonarr",
-		Name:                   "Sonarr",
-		Slogan:                 "Watches your favorite indexers for new TV episodes and automatically grabs, sorts, and renames them.",
-		Category:               "Media",
-		DocumentationURL:       "https://wiki.servarr.com/sonarr",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// linuxserver only publishes this image under a rolling :latest
-		// tag; this pinned version couldn't be verified against a live
-		// registry in this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "sonarr",
+			Name:                   "Sonarr",
+			Slogan:                 "Watches your favorite indexers for new TV episodes and automatically grabs, sorts, and renames them.",
+			Category:               "Media",
+			DocumentationURL:       "https://wiki.servarr.com/sonarr",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// linuxserver only publishes this image under a rolling :latest
+			// tag; this pinned version couldn't be verified against a live
+			// registry in this environment.
+			Compose: `services:
   sonarr:
     image: lscr.io/linuxserver/sonarr:4.0.12
     ports: ["8989:8989"]
@@ -329,18 +330,18 @@ var media1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "transmission",
-		Name:                   "Transmission",
-		Slogan:                 "A fast, lightweight BitTorrent client with a simple web interface.",
-		Category:               "Media",
-		DocumentationURL:       "https://docs.linuxserver.io/images/docker-transmission/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Only published under a rolling :latest tag upstream; this
-		// pinned version couldn't be verified against a live registry in
-		// this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "transmission",
+			Name:                   "Transmission",
+			Slogan:                 "A fast, lightweight BitTorrent client with a simple web interface.",
+			Category:               "Media",
+			DocumentationURL:       "https://docs.linuxserver.io/images/docker-transmission/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Only published under a rolling :latest tag upstream; this
+			// pinned version couldn't be verified against a live registry in
+			// this environment.
+			Compose: `services:
   transmission:
     image: lscr.io/linuxserver/transmission:4.0.6
     ports: ["9091:9091"]
@@ -359,15 +360,15 @@ var media1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "grimmory",
-		Name:                   "Grimmory",
-		Slogan:                 "Organize, read, annotate, and sync your entire book collection from one place.",
-		Category:               "Media",
-		DocumentationURL:       "https://github.com/grimmory-tools/grimmory",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "grimmory",
+			Name:                   "Grimmory",
+			Slogan:                 "Organize, read, annotate, and sync your entire book collection from one place.",
+			Category:               "Media",
+			DocumentationURL:       "https://github.com/grimmory-tools/grimmory",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   grimmory:
     image: grimmory/grimmory:nightly-20260403-3a371f7
     ports: ["80:80"]
@@ -393,5 +394,6 @@ var media1Templates = []Template{
     volumes:
       - grimmory_db_data:/var/lib/mysql
 `,
-	},
+		},
+	}
 }

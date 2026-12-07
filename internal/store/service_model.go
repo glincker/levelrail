@@ -147,6 +147,14 @@ type DesiredService struct {
 	// ReplicaNodes is the node id of each replica index when replicas are spread;
 	// nil keeps every replica on NodeID. Written by UpdateServiceReplicaNodes only, never by a save.
 	ReplicaNodes []string
+	// Workload is "" or replicated for the default, per-node to run one replica on every eligible node.
+	// PerNodeDrain is keep or evict for a per-node service whose node is cordoned.
+	Workload     string
+	PerNodeDrain string
+	// InitContainers run to completion in order before every start of the app container.
+	InitContainers []spec.InitContainer
+	// Sidecars start before the app container and stop after it.
+	Sidecars []spec.Sidecar
 	// InternalDNSNames are extra names under the mesh zone that resolve like the app's own name.
 	InternalDNSNames []string
 	// Rev is the row revision as read. With CheckRev set, a save is rejected with

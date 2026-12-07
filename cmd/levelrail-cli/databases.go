@@ -113,6 +113,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesNetwork(prog, rest, stdout, stderr, lookupEnv)
 	case "engine-stats":
 		return runDatabasesEngineStats(prog, rest, stdout, stderr, lookupEnv)
+	case "lint":
+		return runDatabasesLint(prog, rest, stdout, stderr)
 	case "advisor":
 		return runDatabasesAdvisor(prog, rest, stdout, stderr, lookupEnv)
 	case "explorer":
@@ -211,6 +213,7 @@ func databasesUsage(prog string) string {
   %[1]s databases access temp|list|revoke|who|grant <name> ...  temporary credentials and who can access
   %[1]s databases network show|allow|deny|make-private|scope|tls <name> ...  reachability, allowed sources, scope, TLS
   %[1]s databases engine-stats <name> [flags]  live counts for a search engine or Memcached database
+  %[1]s databases lint [--dialect mysql] [--fail-on warn|critical] <file.sql ...|->  check migration SQL locally for data loss and locking
   %[1]s databases advisor <name> [--severity warn] [flags]  read-only Postgres performance findings with suggested fixes as text (needs query access)
   %[1]s databases explorer capabilities <name> [flags]  which explorer features the engine supports and the viewer limits
   %[1]s databases dynamo tables|query|scan <name> ...  read-only DynamoDB local tables and items

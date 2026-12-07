@@ -2,12 +2,12 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/api"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/keyreminder"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
@@ -21,11 +21,7 @@ func startKeyLifecycle(ctx context.Context, logger *slog.Logger, db *store.DB, m
 	}
 	router.SetEncryptionKeys(secrets.NewDEKRotator(manager, db, logger), db)
 	reminder := &keyreminder.Reminder{Source: keyReminderSource{db: db, manager: manager}, Channels: channels, Notifier: notifier, Logger: logger}
-	go func() {
-		if err := reminder.Run(ctx, keyreminder.DefaultInterval); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("key reminder stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.Schedule(ctx, "keyreminder", keyreminder.DefaultInterval, logger, reminder.Tick)
 }
 
 type keyReminderSource struct {

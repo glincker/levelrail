@@ -13,6 +13,7 @@ import { ManagedByStackPanel } from '../../../components/apps/ManagedByStackPane
 import { OomHintCard } from '../../../components/apps/OomHintCard'
 import { LaunchSuccessCard } from '../../../components/apps/LaunchSuccessCard'
 import { PendingChangesNotice } from '../../../components/apps/PendingChangesNotice'
+import { AppDriftBadge } from '../../../components/apps/AppDriftBadge'
 import { TemplateUpgradeBadge } from '../../../components/apps/TemplateUpgradeBadge'
 import { PanelHost } from '../../../components/plugins/PanelHost'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -68,6 +69,7 @@ function OverviewSection() {
       <ManagedByStackPanel stack={app.managed_by_stack} />
       <PendingChangesNotice appName={name} />
       <TemplateUpgradeBadge appName={name} />
+      <AppDriftBadge appName={name} />
       <OomHintCard appName={name} />
       <LaunchSuccessCard app={app} attempts={attempts} />
       <OverviewPage app={app} conditions={conditions} attempts={attempts} />

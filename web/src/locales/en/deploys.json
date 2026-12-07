@@ -1006,5 +1006,49 @@
       "not_restored_yet": "Not restored yet",
       "window_too_short": "Window too short"
     }
+  },
+  "whatChanged": {
+    "title": "What changed",
+    "packages": "Packages",
+    "packagesSummary": "{{added}} added, {{removed}} removed, {{changed}} changed",
+    "packagesCut": "The lists are cut, so the counts are a minimum.",
+    "noPackageChanges": "No package changes.",
+    "imageSize": "Image size",
+    "imageSizeValue": "{{from}} to {{to}} ({{delta}})",
+    "migrations": "Migrations",
+    "nothing": "Nothing else changed that this view can see."
+  },
+  "retry": {
+    "line": "Automatic retry {{attempt}} of {{max}}",
+    "reason": "after {{reason}}",
+    "in": "retrying {{when}}",
+    "cancel": "Cancel retry"
+  },
+  "drift": {
+    "check": "Check drift",
+    "badge_one": "Drifted: {{count}} change",
+    "badge_other": "Drifted: {{count}} changes",
+    "none": "No drift",
+    "failed": "Could not check drift"
+  },
+  "promoteAll": {
+    "button": "Promote all",
+    "title": "Promote {{from}} to {{to}}",
+    "description": "Deploys the images of every app in the source environment to its counterpart in the target.",
+    "loading": "Loading preview",
+    "nothing": "Nothing to promote, the target already matches.",
+    "needsApproval": "The target is protected, so each app waits for approval.",
+    "includeEnv": "Also copy {{count}} differing env var keys",
+    "confirm": "I confirm promoting into {{to}}",
+    "run": "Promote",
+    "cancel": "Cancel",
+    "close": "Close",
+    "done_one": "{{count}} app promoted.",
+    "done_other": "{{count}} apps promoted.",
+    "pending_one": "{{count}} awaiting approval",
+    "pending_other": "{{count}} awaiting approval",
+    "batch": "Batch {{id}}",
+    "approve": "Approve batch",
+    "approved": "Batch approved"
   }
 }

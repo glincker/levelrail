@@ -53,6 +53,7 @@ func newSupplyChainTestRouter(t *testing.T) (*Router, *store.DB, *supplychain.Se
 	cfg := supplychain.ConfigFromEnv(func(string) (string, bool) { return "", false }, nil)
 	svc := supplychain.New(cfg, supplychain.Deps{
 		Store: supplychain.NewSQLStore(db), Resolver: scResolver{}, Runner: runner, DataDir: t.TempDir(), Namespace: "lr",
+		Search: supplychain.NewSQLStore(db),
 	})
 	rt.SetSupplyChain(svc)
 	return rt, db, svc, runner

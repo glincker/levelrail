@@ -71,14 +71,14 @@ func (rt *Router) handlePutRollout(w http.ResponseWriter, r *http.Request) {
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if err := (&spec.Rollout{MaxSurge: req.MaxSurge, MaxUnavailable: req.MaxUnavailable, MinAvailable: req.MinAvailable}).Validate(name); err != nil {
+	if err := (&spec.Rollout{MaxSurge: req.MaxSurge, MaxUnavailable: req.MaxUnavailable, MinAvailable: req.MinAvailable, ProgressDeadline: req.ProgressDeadline, MinReady: req.MinReady, DrainDelay: req.DrainDelay}).Validate(name); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	if !rt.appExists(w, r, name) {
 		return
 	}
-	err := w2.SetRolloutPolicy(r.Context(), store.RolloutPolicy{ServiceName: name, MaxSurge: req.MaxSurge, MaxUnavailable: req.MaxUnavailable, MinAvailable: req.MinAvailable})
+	err := w2.SetRolloutPolicy(r.Context(), store.RolloutPolicy{ServiceName: name, MaxSurge: req.MaxSurge, MaxUnavailable: req.MaxUnavailable, MinAvailable: req.MinAvailable, ProgressDeadline: req.ProgressDeadline, MinReady: req.MinReady, DrainDelay: req.DrainDelay})
 	if err != nil {
 		rt.internalError(w, "api: set rollout policy failed", err, slog.String("name", name))
 		return
@@ -185,7 +185,7 @@ func (rt *Router) rolloutPolicy(ctx context.Context, name string) (rolloutpolicy
 	if err != nil {
 		return rolloutpolicy.Policy{}, err
 	}
-	return rolloutpolicy.Policy{MaxSurge: p.MaxSurge, MaxUnavailable: p.MaxUnavailable, MinAvailable: p.MinAvailable}, nil
+	return rolloutpolicy.Policy{MaxSurge: p.MaxSurge, MaxUnavailable: p.MaxUnavailable, MinAvailable: p.MinAvailable, ProgressDeadline: p.ProgressDeadline, MinReady: p.MinReady, DrainDelay: p.DrainDelay}, nil
 }
 
 // Voluntary disruptions the min_available budget guards.
@@ -206,9 +206,9 @@ func (rt *Router) checkDisruption(r *http.Request, svc store.DesiredService, act
 		return nil //nolint:nilerr // an unreadable budget must not block an operator's own action
 	}
 	replicas := max(svc.Replicas, store.DefaultReplicas)
-	res := rolloutpolicy.Resolve(pol, rolloutpolicy.OSEnv, replicas)
 	removing := replicas
 	if action == disruptionRestart {
+		res := rolloutpolicy.Resolve(pol, rolloutpolicy.OSEnv, replicas)
 		switch svc.Strategy {
 		case spec.StrategyBlueGreen, spec.StrategyCanary, "":
 			removing = 0 // the new set is proven ready before the old one retires
@@ -216,7 +216,7 @@ func (rt *Router) checkDisruption(r *http.Request, svc store.DesiredService, act
 			removing = res.MaxUnavailable
 		}
 	}
-	return rolloutpolicy.CheckDisruption(svc.Name, action, res.MinAvailable, replicas, removing)
+	return rolloutpolicy.Guard(svc.Name, action, pol, rolloutpolicy.OSEnv, replicas, replicas, removing)
 }
 
 // writeDisruption writes 409 for a budget breach and reports whether it did.

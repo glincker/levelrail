@@ -85,6 +85,20 @@ function settingValue(settings: RuntimeSetting[], key: string): string {
   return found === undefined ? '' : String(found.value)
 }
 
+export const THRESHOLD_SETTING_KEYS: readonly string[] = [
+  'disk_growth_warn_days',
+  'disk_growth_critical_days',
+  'disk_growth_for',
+  'connections_percent',
+  'connections_for',
+  'cache_hit_percent',
+  'cache_hit_for',
+  'long_queries_count',
+  'long_queries_for',
+  'backup_missing_window',
+  'backup_unprotected_mb',
+].map((k) => SETTING_PREFIX + k)
+
 export interface ThresholdChip {
   id: string
   value: string

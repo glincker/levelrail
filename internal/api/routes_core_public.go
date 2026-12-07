@@ -77,6 +77,9 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/system/control-plane-dr/run", rt.requireAbility(AbilityWriteSensitive, rt.handleRunControlPlaneDRBackup))
 	mux.HandleFunc("POST /api/v1/system/control-plane-dr/drill", rt.requireAbility(AbilityWriteSensitive, rt.handleRunControlPlaneDRDrill))
 	mux.HandleFunc("GET /api/v1/system/control-plane-dr/restore-plan", rt.requireAbility(AbilityRead, rt.handleGetControlPlaneRestorePlan))
+	// Game day: one timed run of preflight, restore drill and rehydrate plan against the RPO and RTO targets. The run needs root like the drills it chains.
+	mux.HandleFunc("GET /api/v1/system/control-plane-dr/gameday", rt.requireAbility(AbilityRead, rt.handleGetGameDay))
+	mux.HandleFunc("POST /api/v1/system/control-plane-dr/gameday", rt.requireAbility(AbilityWriteSensitive, rt.handleRunGameDay))
 	mux.HandleFunc("POST /api/v1/system/control-plane-dr/keys", rt.requireAbility(AbilityWriteSensitive, rt.handleGenerateControlPlaneDRKeypair))
 	mux.HandleFunc("POST /api/v1/system/control-plane-dr/escrow", rt.requireAbility(AbilityRoot, rt.handleControlPlaneDREscrow))
 	mux.HandleFunc("POST /api/v1/system/control-plane-dr/escrow/ack", rt.requireAbility(AbilityWriteSensitive, rt.handleAckControlPlaneDREscrow))

@@ -129,6 +129,14 @@ func toDesiredService(name, image string, svc spec.Service) (store.DesiredServic
 	}
 
 	d.Files = toServiceFiles(name, svc.Files)
+	if svc.EffectiveWorkload() == spec.WorkloadPerNode {
+		d.Workload, d.PerNodeDrain = spec.WorkloadPerNode, spec.PerNodeDrainKeep
+		if svc.PerNode != nil && svc.PerNode.OnDrain != "" {
+			d.PerNodeDrain = svc.PerNode.OnDrain
+		}
+	}
+	d.InitContainers = svc.Init
+	d.Sidecars = svc.Sidecars
 
 	return d, nil
 }
@@ -307,6 +315,16 @@ func toServiceResources(r spec.Resources) (store.ServiceResources, error) {
 		}
 		out.SwapMemoryBytes = bytes
 	}
+	if req := r.Requests; req != nil {
+		if req.Memory != "" {
+			bytes, err := parseMemoryBytes(req.Memory)
+			if err != nil {
+				return out, fmt.Errorf("requests: %w", err)
+			}
+			out.RequestMemoryBytes = bytes
+		}
+		out.RequestNanoCPUs = int64(req.CPU * 1e9)
+	}
 	out.CPUSetCPUs = r.CPUSet
 	if r.GPU != nil && r.GPU.Requested() {
 		out.GPU = &store.ServiceGPU{Count: r.GPU.Count, DeviceIDs: r.GPU.Devices}
@@ -359,6 +377,13 @@ func toServiceHealth(h spec.Health) (store.ServiceHealth, error) {
 		}
 		out.Liveness = &p
 	}
+	if h.Startup != nil {
+		p, err := toServiceProbe(*h.Startup)
+		if err != nil {
+			return out, fmt.Errorf("startup: %w", err)
+		}
+		out.Startup = &p
+	}
 	readyTimeout, err := parseDurationOrZero(h.ReadyTimeout)
 	if err != nil {
 		return out, fmt.Errorf("readyTimeout: %w", err)
@@ -384,6 +409,7 @@ func toServiceProbe(p spec.Probe) (store.ServiceProbe, error) {
 		FollowRedirects: p.FollowRedirects,
 		ExpectedStatus:  string(p.ExpectedStatus),
 		Exec:            []string(p.Exec),
+		TCP:             p.TCP,
 		Interval:        interval,
 		Timeout:         timeout,
 		Failures:        p.Failures,

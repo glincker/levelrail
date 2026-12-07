@@ -9,6 +9,8 @@ import (
 	"log/slog"
 	"sort"
 	"time"
+
+	"github.com/glincker/levelrail/internal/rolloutpolicy"
 )
 
 // Event kinds recorded in an app's history.
@@ -112,10 +114,13 @@ type Recorder interface {
 // holds no state of its own: every tick re-derives the decision from the
 // store and the signals, so a restart or a missed tick changes nothing.
 type Controller struct {
-	Store         Store
-	Signals       Signals
-	Recorder      Recorder
-	Nudge         func()
+	Store    Store
+	Signals  Signals
+	Recorder Recorder
+	Nudge    func()
+	// MinAvailable returns the app's min_available floor in replicas, or 0
+	// when none applies or the budget guard is switched off.
+	MinAvailable  func(ctx context.Context, app string, replicas int) int
 	Ceiling       int
 	FlapThreshold int
 	Logger        *slog.Logger
@@ -162,9 +167,32 @@ func (c *Controller) Reconcile(ctx context.Context, p Policy, now time.Time) err
 	dec := Decision{Current: current, Desired: current, Reason: ReasonSuspended, BlockedBy: BlockedSuspended,
 		Message: "the app is stopped, asleep or frozen, so its replicas are left alone"}
 	if !suspended {
-		dec = Decide(p, c.input(ctx, p, st, current, now))
+		dec = c.withinBudget(ctx, p.App, Decide(p, c.input(ctx, p, st, current, now)))
 	}
 	return c.apply(ctx, p, st, dec, now)
+}
+
+// withinBudget trims a scale down so the app keeps its min_available
+// replicas, and holds it when no removal is allowed at all.
+func (c *Controller) withinBudget(ctx context.Context, app string, dec Decision) Decision {
+	if c.MinAvailable == nil || dec.Desired >= dec.Current {
+		return dec
+	}
+	floor := c.MinAvailable(ctx, app, dec.Current)
+	err := rolloutpolicy.CheckDisruption(app, "autoscale scale down", floor, dec.Current, dec.Current-dec.Desired)
+	if err == nil {
+		return dec
+	}
+	if floor >= dec.Current {
+		dec.Desired = dec.Current
+		dec.Reason, dec.BlockedBy, dec.Message = ReasonDisruptionBudget, BlockedDisruption, err.Error()
+		dec.resetDown()
+		return dec
+	}
+	dec.Desired = floor
+	dec.BlockedBy = BlockedDisruption
+	dec.Message += fmt.Sprintf(", kept at %d by min_available", floor)
+	return dec
 }
 
 func (c *Controller) input(ctx context.Context, p Policy, st State, current int, now time.Time) Input {

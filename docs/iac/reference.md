@@ -119,12 +119,13 @@ No fields.
 | `spec.service.host_port` | integer | no | Host port the container port is bound to; unset auto-assigns one. |
 | `spec.service.image` | string | no | Prebuilt image reference to deploy as-is; shorthand for build type image. |
 | `spec.service.images` | object | no | Image retention for this service. |
+| `spec.service.init` | list of object | no | Commands run to completion, in order, before the app container on every start. |
 | `spec.service.jobs` | list of object | no | Cron-scheduled commands for this service. |
 | `spec.service.labels` | object | no | Extra Docker labels applied to the container. |
 | `spec.service.loadbalancer` | object | no | Load balancing, health and timeout settings across replicas. |
 | `spec.service.next` | object | no | Next.js options. |
 | `spec.service.ordered` | object | no | Reserved, not yet scheduled. Settings for workload: ordered. |
-| `spec.service.perNode` | object | no | Reserved, not yet scheduled. Settings for workload: per-node. |
+| `spec.service.perNode` | object | no | Settings for workload: per-node. |
 | `spec.service.port` | integer | no | Container port the service listens on. |
 | `spec.service.processes` | object | no | Named processes run from this one build: web, release (gates the rollout) and workers. |
 | `spec.service.published_ports` | list of object | no | Ports bound straight on the host, bypassing the proxy (for UDP). |
@@ -135,13 +136,14 @@ No fields.
 | `spec.service.routes` | list of object | no | Redirects and rewrites for a static site. |
 | `spec.service.runtime` | object | no | Allowlisted docker run options. |
 | `spec.service.security` | object | no | Per-service container hardening overrides. |
+| `spec.service.sidecars` | list of object | no | Companion containers that start before the app container and stop after it, with the app's volumes, restarting with the app. |
 | `spec.service.static` | object | no | Serving options for a static site. |
 | `spec.service.strategy` | `rolling`, `recreate`, `blue-green`, `canary` | no | Deploy strategy. Canary promotes through blue-green once the canary passes. |
 | `spec.service.tolerations` | list of object | no | Node taints this service may be placed despite. |
 | `spec.service.user` | string | no | Container user as a name or uid, optionally :group or :gid. |
 | `spec.service.volumes` | list of object | no | Named volumes or host bind mounts to mount into the container. |
 | `spec.service.working_dir` | string | no | Absolute working directory that overrides the image's WORKDIR. |
-| `spec.service.workload` | `replicated`, `per-node`, `ordered` | no | Reserved, not yet scheduled. Workload kind: replicated, per-node or ordered. |
+| `spec.service.workload` | `replicated`, `per-node`, `ordered` | no | Workload kind: replicated, per-node (one replica on every eligible node) or ordered (reserved, runs as replicated). |
 
 ## Domain
 
@@ -189,7 +191,7 @@ No fields.
 | `spec.restartCountThreshold` | integer | no | Restarts within restartWindow that fire a crashloop alert. Also the consecutive failed runs for scheduled_task_failure and failed backups for database_backup_failing. |
 | `spec.restartWindow` | string | no | Window the restart count is measured over. |
 | `spec.threshold` | number | no | Value the metric is compared against. |
-| `spec.type` | `audit_chain_broken`, `backup_copy_behind`, `backup_failed`, `backup_missing`, `budget_threshold`, `cert_expiring`, `cert_expiry`, `cert_renewal_stalled`, `cleanup_failing`, `control_plane_backup_stale`, `crashloop`, `database_backup_failing`, `database_backup_stale`, `database_connections_high`, `database_disk_high`, `database_down`, `deploy_failed`, `dns_credential_failing`, `domain_health`, `domain_not_resolving`, `domain_registration_expiry`, `domain_traffic_drop`, `email_delivery_failing`, `export_behind`, `log_archive_stale`, `log_level_rate`, `log_pattern`, `monitor_down`, `node_cert_expiring`, `node_disk_space`, `node_host_guardrail`, `node_offline`, `node_resource_usage`, `oom_killed`, `parked_domain_cert_expiry`, `patch_status`, `pooler_saturated`, `registry_refresh_failing`, `restore_drill_failed`, `scheduled_task_failure`, `scheduled_task_missed`, `scheduled_task_running_long`, `slo_burn`, `threshold`, `version_skew` | yes | Kind of alert rule. Decides which other fields apply, such as metric, comparator and threshold for a threshold rule. |
+| `spec.type` | `audit_chain_broken`, `backup_copy_behind`, `backup_failed`, `backup_missing`, `budget_threshold`, `cert_expiring`, `cert_expiry`, `cert_renewal_stalled`, `cleanup_failing`, `control_plane_backup_stale`, `crashloop`, `database_backup_failing`, `database_backup_stale`, `database_connections_high`, `database_disk_high`, `database_down`, `deploy_failed`, `dns_credential_failing`, `domain_health`, `domain_not_resolving`, `domain_registration_expiry`, `domain_traffic_drop`, `email_delivery_failing`, `export_behind`, `log_archive_stale`, `log_level_rate`, `log_pattern`, `monitor_down`, `monitor_unknown`, `node_cert_expiring`, `node_disk_space`, `node_host_guardrail`, `node_offline`, `node_resource_usage`, `oom_killed`, `parked_domain_cert_expiry`, `patch_status`, `pooler_saturated`, `registry_refresh_failing`, `restore_drill_failed`, `scheduled_task_failure`, `scheduled_task_missed`, `scheduled_task_running_long`, `slo_burn`, `threshold`, `version_skew` | yes | Kind of alert rule. Decides which other fields apply, such as metric, comparator and threshold for a threshold rule. |
 
 ## CronJob
 

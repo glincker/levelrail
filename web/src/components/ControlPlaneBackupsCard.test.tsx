@@ -56,6 +56,19 @@ describe('ControlPlaneBackupsCard', () => {
     )
   })
 
+  it('quotes the live retention count in the footer', async () => {
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve(
+        url.endsWith('/status')
+          ? json({ retain: 5, schedule_off: false })
+          : json([backup]),
+      ),
+    )
+    renderCard()
+    expect(await screen.findByText(/cpBackupStatus\.footerKept/)).toBeTruthy()
+    expect(screen.queryByText(/newest 7/i)).toBeNull()
+  })
+
   it('shows never verified, then verifies with POST and toasts the result', async () => {
     fetchMock.mockImplementation((_url: string, init?: RequestInit) =>
       Promise.resolve(

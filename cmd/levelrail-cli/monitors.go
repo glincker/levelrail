@@ -23,7 +23,7 @@ func runMonitors(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 func monitorsUsage(prog string) string {
 	return fmt.Sprintf(`Usage (turn monitors on with: settings runtime set monitors.enabled true):
-  %[1]s monitors create --name N --kind http --url URL [--method GET] [--header NAME=VALUE]... [--expect 200-299,301] [--contains TEXT] [--follow-redirects] [--interval 60s] [--timeout 5s] [--status-link] [--link-confirm N] [--link-recovery 2m]
+  %[1]s monitors create --name N --kind http --url URL [--method GET] [--header NAME=VALUE]... [--expect 200-299,301] [--contains TEXT] [--follow-redirects] [--interval 60s] [--timeout 5s] [--status-link] [--link-confirm N] [--link-recovery 2m] [--location cp|NODE_ID]...
   %[1]s monitors create --name N --kind tcp --host HOST --port PORT [--interval 60s] [--timeout 5s] [--status-link]
   %[1]s monitors create --name N --kind heartbeat --interval 1h [--grace 10m] [--status-link]
   %[1]s monitors create --name N --kind tls --host HOST [--port 443] [--interval 24h] [--warn-days 21] [--crit-days 7] [--status-link]
@@ -48,6 +48,9 @@ goes down when no ping arrives within --interval plus --grace (default from APP_
 and up on the next ping. A tls monitor reports days left on the certificate: degraded under
 --warn-days and down under --crit-days (defaults APP_MONITOR_TLS_WARN_DAYS and APP_MONITOR_TLS_CRIT_DAYS);
 an invalid chain is reported as a failure. rotate-token replaces the heartbeat URL at once.
+
+--location (http and tcp, no --header) runs the check from several places. It is down only when
+most locations that answered fail, and unknown when half or fewer answer.
 
 Header values are stored encrypted and are never shown again. Interval floors
 and limits come from the APP_MONITOR_* settings on the control plane.
@@ -88,7 +91,7 @@ func monitorsCreateCommand() apiCmd {
 	var follow, statusLink bool
 	var linkConfirm, warnDays, critDays int
 	var linkRecovery, grace time.Duration
-	var headers headerFlags
+	var headers, locations headerFlags
 	interval, timeout := 60*time.Second, 5*time.Second
 	return apiCmd{label: "monitors create", usage: monitorsUsage,
 		setup: func(fs *flag.FlagSet) {
@@ -102,6 +105,7 @@ func monitorsCreateCommand() apiCmd {
 			fs.BoolVar(&follow, "follow-redirects", false, "follow redirects up to the server limit")
 			fs.StringVar(&host, "host", "", "host to connect to or resolve (tcp, tls, dns and ping kinds)")
 			fs.StringVar(&nodeID, "node", "", "node id to run the probe from (default: the control plane)")
+			fs.Var(&locations, "location", "vantage point, repeatable: cp or a node id (http and tcp kinds)")
 			fs.IntVar(&port, "port", 0, "port to connect to (tcp kind; tls defaults to 443)")
 			fs.DurationVar(&interval, "interval", interval, "time between checks")
 			fs.DurationVar(&timeout, "timeout", timeout, "per check timeout")
@@ -131,7 +135,7 @@ func monitorsCreateCommand() apiCmd {
 			m := apiclient.Monitor{Name: name, Kind: kind, IntervalSeconds: int(interval / time.Second), TimeoutMS: int(timeout / time.Millisecond),
 				URL: urlStr, Method: method, Headers: hdr, Expect: ranges, Contains: contains, FollowRedirects: follow, Host: host, Port: port,
 				StatusLink: statusLink, LinkConfirmFailures: linkConfirm, LinkRecoverySeconds: int(linkRecovery / time.Second),
-				GraceSeconds: int(grace / time.Second), WarnDays: warnDays, CritDays: critDays, NodeID: nodeID}
+				GraceSeconds: int(grace / time.Second), WarnDays: warnDays, CritDays: critDays, NodeID: nodeID, Locations: locations}
 			created, err := c.CreateMonitor(ctx, m)
 			return created, func(w io.Writer) {
 				_, _ = fmt.Fprintf(w, "monitor %s created: %s (%s every %ds)\n", created.ID, created.Name, created.Kind, created.IntervalSeconds)
@@ -208,6 +212,16 @@ func monitorsResultsCommand() apiCmd {
 				_, _ = fmt.Fprintln(tw, "TIME (UTC)\tOK\tCODE\tMS\tREASON")
 				for _, r := range res.Raw {
 					_, _ = fmt.Fprintf(tw, "%s\t%t\t%d\t%d\t%s\n", time.Unix(r.At, 0).UTC().Format("2006-01-02 15:04:05"), r.OK, r.Code, r.LatencyMS, orDash(r.Reason))
+				}
+				_ = tw.Flush()
+				if len(res.Locations) == 0 {
+					return
+				}
+				_, _ = fmt.Fprintln(w)
+				tw = tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+				_, _ = fmt.Fprintln(tw, "TIME (UTC)\tLOCATION\tSTATUS\tCODE\tMS\tREASON")
+				for _, r := range res.Locations {
+					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\t%s\n", time.Unix(r.At, 0).UTC().Format("2006-01-02 15:04:05"), r.Location, r.Status, r.Code, r.LatencyMS, orDash(r.Reason))
 				}
 				_ = tw.Flush()
 			}, err

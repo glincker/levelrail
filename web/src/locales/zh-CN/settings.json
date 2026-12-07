@@ -3087,7 +3087,18 @@
     "lastDrill": "上次恢复演练",
     "drillIdentity": "演练身份",
     "identityConfigured": "已配置，演练会完整解密并恢复",
-    "identityMissing": "未配置，演练仅校验校验和（APP_CONTROL_PLANE_DRILL_IDENTITY_FILE）"
+    "identityMissing": "未配置，演练仅校验校验和（APP_CONTROL_PLANE_DRILL_IDENTITY_FILE）",
+    "lastGameDay": "上次演练日",
+    "gameDayNever": "从未运行(levelrail-cli control-plane gameday)",
+    "gameDaySummary": "{{when}},{{state}},恢复耗时 {{rto}},数据丢失窗口 {{rpo}}{{note}}",
+    "gameDayOver": ",超出目标",
+    "gameDayPassed": "通过",
+    "gameDayFailed": "失败",
+    "gameDayNoRpo": "未测量",
+    "secondCopy": "第二目标",
+    "copySummary": "{{name}},上次复制 {{when}}",
+    "copyNever": "{{name}},尚无副本",
+    "copyBehind": "{{name}},落后 {{lag}}"
   },
   "buildCache": {
     "modeMax": "max（缓存每一层，重建最快）",
@@ -4509,7 +4520,9 @@
     "drilling": "测试中...",
     "drillPass": "恢复测试通过。你的最新备份可以恢复。",
     "drillFail": "恢复测试失败。请重新备份后再测试。",
-    "drillError": "无法运行恢复测试"
+    "drillError": "无法运行恢复测试",
+    "footerKept": "保留的计划快照数量:{{retain}}。",
+    "footer": "手动备份永远不会被自动删除。"
   },
   "localBackupStatus": {
     "title": "本地备份",

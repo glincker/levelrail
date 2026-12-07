@@ -285,7 +285,7 @@ func sendDeployOutcome(ctx context.Context, client *http.Client, sender email.Se
 	case NotifySlack:
 		return postJSON(ctx, client, t.NotifyURL, slackPayload{Text: deployText(t.NotifyKind, ev)})
 	case NotifyDiscord:
-		return postJSON(ctx, client, t.NotifyURL, discordPayload{Content: deployText(t.NotifyKind, ev)})
+		return postJSON(ctx, client, t.NotifyURL, discordPayload{Content: capRunes(deployText(t.NotifyKind, ev), discordMaxContent)})
 	case NotifyTelegram:
 		chatID, err := parseTelegramChatID(t.NotifyURL)
 		if err != nil {
@@ -295,7 +295,7 @@ func sendDeployOutcome(ctx context.Context, client *http.Client, sender email.Se
 		if err != nil {
 			return fmt.Errorf("alerting: notify deploy outcome: %w", err)
 		}
-		return postJSON(ctx, client, t.NotifyURL, telegramPayload{ChatID: chatID, ThreadID: thread, Text: deployText(t.NotifyKind, ev)})
+		return postJSON(ctx, client, t.NotifyURL, telegramPayload{ChatID: chatID, ThreadID: thread, Text: capRunes(deployText(t.NotifyKind, ev), telegramMaxText)})
 	case NotifyPushover:
 		token, user, err := parsePushoverCreds(t.NotifyURL)
 		if err != nil {

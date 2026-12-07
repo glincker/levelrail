@@ -125,6 +125,13 @@ func isPrefetch(r *http.Request) bool {
 
 // replayGet runs one GET through the API chain as the caller. Status 0 means no answer in time.
 func replayGet(h http.Handler, r *http.Request, path string, limit time.Duration) (int, http.Header, []byte) {
+	status, header, body, _ := replayGetCapped(h, r, path, limit, 0)
+	return status, header, body
+}
+
+// replayGetCapped is replayGet that stops buffering past maxBytes (0 means no cap)
+// and reports tooLarge, so a huge answer is never held whole.
+func replayGetCapped(h http.Handler, r *http.Request, path string, limit time.Duration, maxBytes int) (status int, header http.Header, body []byte, tooLarge bool) {
 	// Only the ingress hop is carried over, so client IP and TLS are judged as for the outer request.
 	base := context.WithValue(context.Background(), ingressHopKey{}, ingressHopOf(r))
 	ctx, cancel := context.WithTimeout(base, limit)
@@ -133,7 +140,7 @@ func replayGet(h http.Handler, r *http.Request, path string, limit time.Duration
 	defer stop()
 	sub, err := http.NewRequestWithContext(ctx, http.MethodGet, path, nil)
 	if err != nil {
-		return 0, http.Header{}, nil
+		return 0, http.Header{}, nil, false
 	}
 	sub.Host, sub.RemoteAddr, sub.TLS = r.Host, r.RemoteAddr, r.TLS
 	for k, v := range r.Header {
@@ -143,7 +150,7 @@ func replayGet(h http.Handler, r *http.Request, path string, limit time.Duration
 		}
 		sub.Header[k] = v
 	}
-	rec := &shellSectionWriter{header: http.Header{}}
+	rec := &shellSectionWriter{header: http.Header{}, max: maxBytes}
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
@@ -160,10 +167,10 @@ func replayGet(h http.Handler, r *http.Request, path string, limit time.Duration
 	}
 	// An answer produced under an expired context is not trustworthy.
 	if ctx.Err() != nil {
-		return 0, http.Header{}, nil
+		return 0, http.Header{}, nil, false
 	}
 	if rec.status == 0 {
 		rec.status = http.StatusOK
 	}
-	return rec.status, rec.header, rec.body.Bytes()
+	return rec.status, rec.header, rec.body.Bytes(), rec.over
 }

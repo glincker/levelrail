@@ -3,16 +3,17 @@ package catalog
 // catalogBatch6Templates ports a further wave of templates from Coolify's
 // public service catalog (ADR 015), adapted to this platform's Compose
 // subset: no bind mounts, cap_add, privileged/host networking, or UDP ports.
-var catalogBatch6Templates = []Template{
-	{
-		// LinuxServer publishes only rolling tags for Emby.
-		ID:                     "emby",
-		Name:                   "Emby",
-		Slogan:                 "A media server that organizes your movies, shows, and music and streams them to any device.",
-		Category:               "Media",
-		DocumentationURL:       "https://emby.media/support/articles/Home.html",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+func catalogBatch6Templates() []Template {
+	return []Template{
+		{
+			// LinuxServer publishes only rolling tags for Emby.
+			ID:                     "emby",
+			Name:                   "Emby",
+			Slogan:                 "A media server that organizes your movies, shows, and music and streams them to any device.",
+			Category:               "Media",
+			DocumentationURL:       "https://emby.media/support/articles/Home.html",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   emby:
     image: lscr.io/linuxserver/emby:latest
     ports: ["8096:8096"]
@@ -31,15 +32,15 @@ var catalogBatch6Templates = []Template{
       retries: 5
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "embystat",
-		Name:                   "EmbyStat",
-		Slogan:                 "Watch statistics and insight dashboards for your Emby or Jellyfin server.",
-		Category:               "Analytics",
-		DocumentationURL:       "https://github.com/mregni/EmbyStat",
-		RecommendedMemoryBytes: 268435456,
-		Compose: `services:
+		},
+		{
+			ID:                     "embystat",
+			Name:                   "EmbyStat",
+			Slogan:                 "Watch statistics and insight dashboards for your Emby or Jellyfin server.",
+			Category:               "Analytics",
+			DocumentationURL:       "https://github.com/mregni/EmbyStat",
+			RecommendedMemoryBytes: 268435456,
+			Compose: `services:
   embystat:
     image: lscr.io/linuxserver/embystat:latest
     ports: ["6555:6555"]
@@ -56,15 +57,15 @@ var catalogBatch6Templates = []Template{
       retries: 5
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "budge",
-		Name:                   "Budge",
-		Slogan:                 "A self-hosted envelope budgeting app for personal finance.",
-		Category:               "Finance",
-		DocumentationURL:       "https://github.com/linuxserver/budge",
-		RecommendedMemoryBytes: 268435456,
-		Compose: `services:
+		},
+		{
+			ID:                     "budge",
+			Name:                   "Budge",
+			Slogan:                 "A self-hosted envelope budgeting app for personal finance.",
+			Category:               "Finance",
+			DocumentationURL:       "https://github.com/linuxserver/budge",
+			RecommendedMemoryBytes: 268435456,
+			Compose: `services:
   budge:
     image: lscr.io/linuxserver/budge:latest
     ports: ["80:80"]
@@ -81,15 +82,15 @@ var catalogBatch6Templates = []Template{
       retries: 5
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "snapdrop",
-		Name:                   "Snapdrop",
-		Slogan:                 "Local network file sharing in the browser, inspired by AirDrop.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://github.com/RobinLinus/snapdrop",
-		RecommendedMemoryBytes: 134217728,
-		Compose: `services:
+		},
+		{
+			ID:                     "snapdrop",
+			Name:                   "Snapdrop",
+			Slogan:                 "Local network file sharing in the browser, inspired by AirDrop.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://github.com/RobinLinus/snapdrop",
+			RecommendedMemoryBytes: 134217728,
+			Compose: `services:
   snapdrop:
     image: lscr.io/linuxserver/snapdrop:latest
     ports: ["80:80"]
@@ -106,15 +107,15 @@ var catalogBatch6Templates = []Template{
       retries: 5
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "firefox-browser",
-		Name:                   "Firefox",
-		Slogan:                 "A private Firefox browser running on your server and streamed to a web page.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://github.com/jlesage/docker-firefox",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+		},
+		{
+			ID:                     "firefox-browser",
+			Name:                   "Firefox",
+			Slogan:                 "A private Firefox browser running on your server and streamed to a web page.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://github.com/jlesage/docker-firefox",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   firefox:
     image: jlesage/firefox:latest
     ports: ["5800:5800"]
@@ -127,16 +128,16 @@ var catalogBatch6Templates = []Template{
       retries: 5
       start_period: 20s
 `,
-	},
-	{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
-		ID:                     "lobe-chat",
-		Name:                   "Lobe Chat",
-		Slogan:                 "A modern, open-source AI chat framework supporting many model providers.",
-		Description:            "Optional: set OPENAI_API_KEY (and OPENAI_BASE_URL for a compatible endpoint) to preconfigure a provider. Users can also add keys in the app's settings.",
-		Category:               "AI",
-		DocumentationURL:       "https://lobehub.com/docs/self-hosting/start",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+		},
+		{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
+			ID:                     "lobe-chat",
+			Name:                   "Lobe Chat",
+			Slogan:                 "A modern, open-source AI chat framework supporting many model providers.",
+			Description:            "Optional: set OPENAI_API_KEY (and OPENAI_BASE_URL for a compatible endpoint) to preconfigure a provider. Users can also add keys in the app's settings.",
+			Category:               "AI",
+			DocumentationURL:       "https://lobehub.com/docs/self-hosting/start",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   lobe-chat:
     image: lobehub/lobe-chat:1.135.5
     ports: ["3210:3210"]
@@ -151,15 +152,15 @@ var catalogBatch6Templates = []Template{
       retries: 5
       start_period: 20s
 `,
-	},
-	{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
-		ID:                     "convertx-app",
-		Name:                   "ConvertX",
-		Slogan:                 "A self-hosted online file converter supporting over a thousand formats.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://github.com/C4illin/ConvertX",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+		},
+		{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
+			ID:                     "convertx-app",
+			Name:                   "ConvertX",
+			Slogan:                 "A self-hosted online file converter supporting over a thousand formats.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://github.com/C4illin/ConvertX",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   convertx:
     image: ghcr.io/c4illin/convertx:latest
     ports: ["3000:3000"]
@@ -177,15 +178,15 @@ var catalogBatch6Templates = []Template{
       retries: 5
       start_period: 20s
 `,
-	},
-	{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
-		ID:                     "marimo",
-		Name:                   "marimo",
-		Slogan:                 "A reactive Python notebook that is reproducible, git-friendly, and shareable as an app.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://marimo.io/",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+		},
+		{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
+			ID:                     "marimo",
+			Name:                   "marimo",
+			Slogan:                 "A reactive Python notebook that is reproducible, git-friendly, and shareable as an app.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://marimo.io/",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   marimo:
     image: ghcr.io/marimo-team/marimo:latest-sql
     ports: ["8080:8080"]
@@ -201,15 +202,15 @@ var catalogBatch6Templates = []Template{
       retries: 5
       start_period: 20s
 `,
-	},
-	{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
-		ID:                     "proxyscotch",
-		Name:                   "Proxyscotch",
-		Slogan:                 "A small CORS proxy that lets Hoppscotch call APIs from the browser.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://github.com/hoppscotch/proxyscotch",
-		RecommendedMemoryBytes: 67108864,
-		Compose: `services:
+		},
+		{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
+			ID:                     "proxyscotch",
+			Name:                   "Proxyscotch",
+			Slogan:                 "A small CORS proxy that lets Hoppscotch call APIs from the browser.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://github.com/hoppscotch/proxyscotch",
+			RecommendedMemoryBytes: 67108864,
+			Compose: `services:
   proxyscotch:
     image: hoppscotch/proxyscotch:v0.1.4
     ports: ["9159:9159"]
@@ -223,16 +224,16 @@ var catalogBatch6Templates = []Template{
       retries: 5
       start_period: 5s
 `,
-	},
-	{
-		// Probe is a TCP check: the image is minimal and no health route is documented.
-		ID:                     "trailbase",
-		Name:                   "TrailBase",
-		Slogan:                 "A fast Rust and SQLite application server with type-safe APIs and auth.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://trailbase.io/",
-		RecommendedMemoryBytes: 134217728,
-		Compose: `services:
+		},
+		{
+			// Probe is a TCP check: the image is minimal and no health route is documented.
+			ID:                     "trailbase",
+			Name:                   "TrailBase",
+			Slogan:                 "A fast Rust and SQLite application server with type-safe APIs and auth.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://trailbase.io/",
+			RecommendedMemoryBytes: 134217728,
+			Compose: `services:
   trailbase:
     image: trailbase/trailbase:0.22.6
     ports: ["4000:4000"]
@@ -245,15 +246,15 @@ var catalogBatch6Templates = []Template{
       retries: 5
       start_period: 20s
 `,
-	},
-	{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
-		ID:                     "unstructured",
-		Name:                   "Unstructured",
-		Slogan:                 "An API that turns PDFs, Word files, and other documents into clean data for RAG pipelines.",
-		Category:               "AI",
-		DocumentationURL:       "https://github.com/Unstructured-IO/unstructured-api",
-		RecommendedMemoryBytes: 2147483648,
-		Compose: `services:
+		},
+		{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
+			ID:                     "unstructured",
+			Name:                   "Unstructured",
+			Slogan:                 "An API that turns PDFs, Word files, and other documents into clean data for RAG pipelines.",
+			Category:               "AI",
+			DocumentationURL:       "https://github.com/Unstructured-IO/unstructured-api",
+			RecommendedMemoryBytes: 2147483648,
+			Compose: `services:
   unstructured:
     image: downloads.unstructured.io/unstructured-io/unstructured-api:latest
     ports: ["8000:8000"]
@@ -266,15 +267,15 @@ var catalogBatch6Templates = []Template{
       retries: 5
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "vvveb",
-		Name:                   "Vvveb CMS",
-		Slogan:                 "A CMS for building websites, blogs, and ecommerce stores.",
-		Category:               "Applications",
-		DocumentationURL:       "https://docs.vvveb.com",
-		RecommendedMemoryBytes: 268435456,
-		Compose: `services:
+		},
+		{
+			ID:                     "vvveb",
+			Name:                   "Vvveb CMS",
+			Slogan:                 "A CMS for building websites, blogs, and ecommerce stores.",
+			Category:               "Applications",
+			DocumentationURL:       "https://docs.vvveb.com",
+			RecommendedMemoryBytes: 268435456,
+			Compose: `services:
   vvveb:
     image: vvveb/vvvebcms:latest
     ports: ["80:80"]
@@ -287,15 +288,15 @@ var catalogBatch6Templates = []Template{
       retries: 5
       start_period: 20s
 `,
-	},
-	{
-		ID:                     "chibisafe",
-		Name:                   "Chibisafe",
-		Slogan:                 "A file vault for uploading and sharing files from the cloud.",
-		Category:               "Storage",
-		DocumentationURL:       "https://chibisafe.app/docs/intro",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+		},
+		{
+			ID:                     "chibisafe",
+			Name:                   "Chibisafe",
+			Slogan:                 "A file vault for uploading and sharing files from the cloud.",
+			Category:               "Storage",
+			DocumentationURL:       "https://chibisafe.app/docs/intro",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   chibisafe:
     image: chibisafe/chibisafe:v6.5.5
     ports: ["8001:8001"]
@@ -322,15 +323,15 @@ var catalogBatch6Templates = []Template{
       retries: 3
       start_period: 10s
 `,
-	},
-	{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
-		ID:                     "cloudreve",
-		Name:                   "Cloudreve",
-		Slogan:                 "A self-hosted file management and sharing system with multiple storage backends.",
-		Category:               "Storage",
-		DocumentationURL:       "https://docs.cloudreve.org/",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+		},
+		{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
+			ID:                     "cloudreve",
+			Name:                   "Cloudreve",
+			Slogan:                 "A self-hosted file management and sharing system with multiple storage backends.",
+			Category:               "Storage",
+			DocumentationURL:       "https://docs.cloudreve.org/",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   cloudreve:
     image: cloudreve/cloudreve:4.10.1
     ports: ["5212:5212"]
@@ -382,15 +383,15 @@ var catalogBatch6Templates = []Template{
       timeout: 5s
       retries: 5
 `,
-	},
-	{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
-		ID:                     "ryot",
-		Name:                   "Ryot",
-		Slogan:                 "A self-hosted tracker for media, fitness, and other parts of life.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://github.com/ignisda/ryot",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+		},
+		{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
+			ID:                     "ryot",
+			Name:                   "Ryot",
+			Slogan:                 "A self-hosted tracker for media, fitness, and other parts of life.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://github.com/ignisda/ryot",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   ryot:
     image: ignisda/ryot:v10.3.0
     ports: ["8000:8000"]
@@ -421,15 +422,15 @@ var catalogBatch6Templates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
-		ID:                     "new-api",
-		Name:                   "New API",
-		Slogan:                 "An LLM gateway and AI asset management system that unifies many model providers.",
-		Category:               "AI",
-		DocumentationURL:       "https://docs.newapi.pro/en/getting-started/",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+		},
+		{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
+			ID:                     "new-api",
+			Name:                   "New API",
+			Slogan:                 "An LLM gateway and AI asset management system that unifies many model providers.",
+			Category:               "AI",
+			DocumentationURL:       "https://docs.newapi.pro/en/getting-started/",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   new-api:
     image: calciumion/new-api:v0.9.2.0
     ports: ["3000:3000"]
@@ -473,15 +474,15 @@ var catalogBatch6Templates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
-		ID:                     "gramps-web",
-		Name:                   "Gramps Web",
-		Slogan:                 "An online genealogy system for researching and sharing family trees.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://www.grampsweb.org/install_setup/setup/",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+		},
+		{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
+			ID:                     "gramps-web",
+			Name:                   "Gramps Web",
+			Slogan:                 "An online genealogy system for researching and sharing family trees.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://www.grampsweb.org/install_setup/setup/",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   grampsweb:
     image: ghcr.io/gramps-project/grampsweb:25.9.0
     ports: ["5000:5000"]
@@ -517,17 +518,17 @@ var catalogBatch6Templates = []Template{
       timeout: 5s
       retries: 5
 `,
-	},
-	{
-		// Set the API token and domains before deploy.
-		ID:                     "cloudflare-ddns",
-		Name:                   "Cloudflare DDNS",
-		Slogan:                 "Keeps Cloudflare DNS records pointed at your current public IP address.",
-		Description:            "Required: CLOUDFLARE_API_TOKEN (a token with DNS edit rights for the zone) and DOMAINS (comma separated records to keep updated).",
-		Category:               "Infrastructure",
-		DocumentationURL:       "https://github.com/favonia/cloudflare-ddns",
-		RecommendedMemoryBytes: 33554432,
-		Compose: `services:
+		},
+		{
+			// Set the API token and domains before deploy.
+			ID:                     "cloudflare-ddns",
+			Name:                   "Cloudflare DDNS",
+			Slogan:                 "Keeps Cloudflare DNS records pointed at your current public IP address.",
+			Description:            "Required: CLOUDFLARE_API_TOKEN (a token with DNS edit rights for the zone) and DOMAINS (comma separated records to keep updated).",
+			Category:               "Infrastructure",
+			DocumentationURL:       "https://github.com/favonia/cloudflare-ddns",
+			RecommendedMemoryBytes: 33554432,
+			Compose: `services:
   cloudflare-ddns:
     image: favonia/cloudflare-ddns:1.15.1
     environment:
@@ -540,15 +541,15 @@ var catalogBatch6Templates = []Template{
       timeout: 10s
       retries: 3
 `,
-	},
-	{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
-		ID:                     "sparkyfitness",
-		Name:                   "SparkyFitness",
-		Slogan:                 "A fitness tracker for nutrition, exercise, and body measurements.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://codewithcj.github.io/SparkyFitness/",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+		},
+		{ //nolint:gosec // credential-looking env vars below are compose magic-var tokens, not real credentials
+			ID:                     "sparkyfitness",
+			Name:                   "SparkyFitness",
+			Slogan:                 "A fitness tracker for nutrition, exercise, and body measurements.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://codewithcj.github.io/SparkyFitness/",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   sparkyfitness-frontend:
     image: codewithcj/sparkyfitness:v1.6.1
     ports: ["8080:80"]
@@ -601,5 +602,6 @@ var catalogBatch6Templates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
+		},
+	}
 }

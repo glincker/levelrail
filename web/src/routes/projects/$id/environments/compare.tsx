@@ -172,7 +172,7 @@ function EnvironmentCompareLoaded({
   b: string
 }) {
   const { data: compare } = useEnvironmentCompare(projectId, a, b)
-  return <EnvironmentEnvCompareView compare={compare} />
+  return <EnvironmentEnvCompareView compare={compare} projectId={projectId} />
 }
 
 function EnvironmentComparePagePending() {

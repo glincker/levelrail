@@ -212,9 +212,8 @@ func diskCheck(f Facts, cfg Config) Check {
 	switch {
 	case f.DiskFreeBytes < cfg.MinDiskFreeBytes:
 		return Check{ID: CheckDisk, Status: StatusFail,
-			Detail:     fmt.Sprintf("%d MiB free, at least %d MiB are needed for images and volumes", free, minMiB),
-			Fix:        "Free space or grow the disk. Pruning unused images is the quickest way.",
-			FixCommand: "docker system prune --all --force"}
+			Detail: fmt.Sprintf("%d MiB free, at least %d MiB are needed for images and volumes", free, minMiB),
+			Fix:    "Free space with the janitor or images gc cleanup, which keeps live and rollback images, or grow the disk. Do not remove all unused Docker images: rollback images count as unused."}
 	case f.DiskFreeBytes < cfg.MinDiskFreeBytes*2:
 		return Check{ID: CheckDisk, Status: StatusWarn,
 			Detail: fmt.Sprintf("%d MiB free, close to the %d MiB minimum", free, minMiB),

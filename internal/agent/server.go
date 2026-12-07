@@ -443,11 +443,18 @@ func (s *Server) NotifyShutdown() {
 	s.sessionsMu.Unlock()
 
 	goAway := &agentpb.ControlMessage{Payload: &agentpb.ControlMessage_GoAway{GoAway: &agentpb.GoAway{}}}
+	// Parallel, so wedged sessions cost one send bound in total, not one each.
+	var wg sync.WaitGroup
 	for _, m := range muxes {
-		if err := m.sendFrame(goAway); err != nil {
-			s.logger.Warn("agent: notify shutdown: send go-away failed", slog.String("error", err.Error()))
-		}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := m.sendFrame(goAway); err != nil {
+				s.logger.Warn("agent: notify shutdown: send go-away failed", slog.String("error", err.Error()))
+			}
+		}()
 	}
+	wg.Wait()
 }
 
 // untrackSession reports whether live was still the node's current session.

@@ -9,15 +9,16 @@ package catalog
 // every image: tag here is one already verified to exist. Swap that
 // service's image: for your own build output; the env var wiring and
 // depends_on graph are the part meant to be copied as-is.
-var starterKitsTemplates = []Template{
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "node-postgres-starter",
-		Name:                   "Node.js API + PostgreSQL",
-		Slogan:                 "A minimal Node HTTP service wired to a Postgres database, the most common backend pairing.",
-		Category:               "Starter Kits",
-		DocumentationURL:       "https://node-postgres.com/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+func starterKitsTemplates() []Template {
+	return []Template{
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "node-postgres-starter",
+			Name:                   "Node.js API + PostgreSQL",
+			Slogan:                 "A minimal Node HTTP service wired to a Postgres database, the most common backend pairing.",
+			Category:               "Starter Kits",
+			DocumentationURL:       "https://node-postgres.com/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   web:
     image: node:22-alpine
     command: ["node", "-e", "require('http').createServer((req,res)=>{res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({status:'ok',database_url:process.env.DATABASE_URL?'configured':'missing'}));}).listen(3000);"]
@@ -47,15 +48,15 @@ var starterKitsTemplates = []Template{
       retries: 5
       start_period: 15s
 `,
-	},
-	{
-		ID:                     "redis-cache-starter",
-		Name:                   "Redis Cache Starter",
-		Slogan:                 "A web service backed by a Redis cache, the cache-aside pattern most apps reach for first.",
-		Category:               "Starter Kits",
-		DocumentationURL:       "https://redis.io/docs/latest/develop/connect/clients/",
-		RecommendedMemoryBytes: 201326592, // 192Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "redis-cache-starter",
+			Name:                   "Redis Cache Starter",
+			Slogan:                 "A web service backed by a Redis cache, the cache-aside pattern most apps reach for first.",
+			Category:               "Starter Kits",
+			DocumentationURL:       "https://redis.io/docs/latest/develop/connect/clients/",
+			RecommendedMemoryBytes: 201326592, // 192Mi
+			Compose: `services:
   web:
     image: node:22-alpine
     command: ["node", "-e", "require('http').createServer((req,res)=>{res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({status:'ok',redis_url:process.env.REDIS_URL?'configured':'missing'}));}).listen(3000);"]
@@ -81,15 +82,15 @@ var starterKitsTemplates = []Template{
       retries: 5
       start_period: 10s
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "nextjs-postgres-starter",
-		Name:                   "Next.js + PostgreSQL",
-		Slogan:                 "The SSR-plus-database pairing behind most Next.js apps, wired with a healthchecked Postgres.",
-		Category:               "Starter Kits",
-		DocumentationURL:       "https://nextjs.org/docs/app/building-your-application/deploying",
-		RecommendedMemoryBytes: 402653184, // 384Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "nextjs-postgres-starter",
+			Name:                   "Next.js + PostgreSQL",
+			Slogan:                 "The SSR-plus-database pairing behind most Next.js apps, wired with a healthchecked Postgres.",
+			Category:               "Starter Kits",
+			DocumentationURL:       "https://nextjs.org/docs/app/building-your-application/deploying",
+			RecommendedMemoryBytes: 402653184, // 384Mi
+			Compose: `services:
   web:
     image: node:22-alpine
     command: ["node", "-e", "require('http').createServer((req,res)=>{res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({status:'ok',framework:'nextjs-reference',database_url:process.env.DATABASE_URL?'configured':'missing'}));}).listen(3000);"]
@@ -119,15 +120,15 @@ var starterKitsTemplates = []Template{
       retries: 5
       start_period: 15s
 `,
-	},
-	{
-		ID:                     "static-site-api-starter",
-		Name:                   "Static Site + API Backend",
-		Slogan:                 "A static frontend and a separate API service deployed together, the split most SPAs actually run.",
-		Category:               "Starter Kits",
-		DocumentationURL:       "https://nginx.org/en/docs/",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "static-site-api-starter",
+			Name:                   "Static Site + API Backend",
+			Slogan:                 "A static frontend and a separate API service deployed together, the split most SPAs actually run.",
+			Category:               "Starter Kits",
+			DocumentationURL:       "https://nginx.org/en/docs/",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			Compose: `services:
   static:
     image: nginx:1.27-alpine
     ports: ["8080:80"]
@@ -150,15 +151,15 @@ var starterKitsTemplates = []Template{
       retries: 3
       start_period: 20s
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "fastapi-postgres-starter",
-		Name:                   "FastAPI + PostgreSQL",
-		Slogan:                 "A minimal Python HTTP service wired to a Postgres database, the reference pairing for a FastAPI backend.",
-		Category:               "Starter Kits",
-		DocumentationURL:       "https://fastapi.tiangolo.com/deployment/docker/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "fastapi-postgres-starter",
+			Name:                   "FastAPI + PostgreSQL",
+			Slogan:                 "A minimal Python HTTP service wired to a Postgres database, the reference pairing for a FastAPI backend.",
+			Category:               "Starter Kits",
+			DocumentationURL:       "https://fastapi.tiangolo.com/deployment/docker/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   api:
     image: python:3.12-alpine
     command: ["python3", "-c", "import http.server,os,socketserver,json\nclass H(http.server.BaseHTTPRequestHandler):\n    def do_GET(self):\n        self.send_response(200)\n        self.send_header('Content-Type','application/json')\n        self.end_headers()\n        self.wfile.write(json.dumps({'status':'ok','database_url':'configured' if os.environ.get('DATABASE_URL') else 'missing'}).encode())\nsocketserver.TCPServer(('0.0.0.0',8000),H).serve_forever()\n"]
@@ -187,15 +188,15 @@ var starterKitsTemplates = []Template{
       retries: 5
       start_period: 15s
 `,
-	},
-	{
-		ID:                     "worker-redis-queue-starter",
-		Name:                   "Background Worker + Redis Queue",
-		Slogan:                 "A worker process pulling jobs off a Redis-backed queue, the base shape for async job processing.",
-		Category:               "Starter Kits",
-		DocumentationURL:       "https://redis.io/docs/latest/develop/data-types/lists/",
-		RecommendedMemoryBytes: 201326592, // 192Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "worker-redis-queue-starter",
+			Name:                   "Background Worker + Redis Queue",
+			Slogan:                 "A worker process pulling jobs off a Redis-backed queue, the base shape for async job processing.",
+			Category:               "Starter Kits",
+			DocumentationURL:       "https://redis.io/docs/latest/develop/data-types/lists/",
+			RecommendedMemoryBytes: 201326592, // 192Mi
+			Compose: `services:
   worker:
     image: node:22-alpine
     command: ["node", "-e", "console.log('worker started, queue url configured:', !!process.env.QUEUE_URL); setInterval(()=>console.log('polling queue...'), 15000);"]
@@ -214,15 +215,15 @@ var starterKitsTemplates = []Template{
       retries: 5
       start_period: 10s
 `,
-	},
-	{
-		ID:                     "nginx-multi-backend-starter",
-		Name:                   "Nginx Reverse Proxy (Multi-Backend)",
-		Slogan:                 "One Nginx entrypoint routing to two independent backend services, demonstrating depends_on across three services.",
-		Category:               "Starter Kits",
-		DocumentationURL:       "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
-		RecommendedMemoryBytes: 201326592, // 192Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "nginx-multi-backend-starter",
+			Name:                   "Nginx Reverse Proxy (Multi-Backend)",
+			Slogan:                 "One Nginx entrypoint routing to two independent backend services, demonstrating depends_on across three services.",
+			Category:               "Starter Kits",
+			DocumentationURL:       "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+			RecommendedMemoryBytes: 201326592, // 192Mi
+			Compose: `services:
   proxy:
     image: nginx:1.27-alpine
     ports: ["8080:80"]
@@ -257,5 +258,6 @@ var starterKitsTemplates = []Template{
     environment:
       NODE_ENV: production
 `,
-	},
+		},
+	}
 }

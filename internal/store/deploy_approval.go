@@ -105,6 +105,8 @@ type DeployApproval struct {
 	ReleaseID string
 	// HeldAttemptID is the awaiting_approval attempt a replay approval releases.
 	HeldAttemptID string
+	// BatchID ties the approvals of one bulk environment promote together.
+	BatchID string
 }
 
 // deployApprovalIDPrefix mirrors auditEntryIDPrefix's own "short,
@@ -125,20 +127,22 @@ func NewDeployApprovalID() (string, error) {
 // a decision is recorded with the dedicated Approve/RejectDeployApproval
 // methods below, never by re-inserting.
 func (db *DB) SaveDeployApproval(ctx context.Context, a DeployApproval) error {
+	// Approval lists poll slowly while the change stream covers deploys, so every write must nudge it.
+	defer db.noteChange(ChangeDeploys)
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO deploy_approvals (
 			id, service_name, source_service_name, environment_id, action, image, status,
 			requested_by_type, requested_by, requested_by_name,
 			approved_by_type, approved_by, approved_by_name, reason,
 			created_at, expires_at, decided_at, freeze_override, pull, include_env, promote_env,
-			requester_user_id, release_id, held_attempt_id
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			requester_user_id, release_id, held_attempt_id, batch_id
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`, a.ID, a.ServiceName, a.SourceServiceName, a.EnvironmentID, a.Action, a.Image, a.Status,
 		a.RequestedByType, a.RequestedBy, a.RequestedByName,
 		a.ApprovedByType, a.ApprovedBy, a.ApprovedByName, a.Reason,
 		a.CreatedAt, a.ExpiresAt, a.DecidedAt, a.FreezeOverride, a.Pull, a.IncludeEnv, a.PromoteEnv,
 		sql.NullString{String: a.RequesterUserID, Valid: a.RequesterRecorded},
-		sql.NullString{String: a.ReleaseID, Valid: a.ReleaseID != ""}, a.HeldAttemptID)
+		sql.NullString{String: a.ReleaseID, Valid: a.ReleaseID != ""}, a.HeldAttemptID, a.BatchID)
 	if err != nil {
 		return fmt.Errorf("store: save deploy approval %q: %w", a.ID, err)
 	}
@@ -195,6 +199,7 @@ func (db *DB) ListDeployApprovals(ctx context.Context, status, serviceName strin
 // concurrency shape a single UPDATE ... WHERE status = 'pending' gives
 // for free without a separate SELECT-then-UPDATE round trip.
 func (db *DB) DecideDeployApproval(ctx context.Context, id, newStatus, approvedByType, approvedBy, approvedByName, reason, decidedAt string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_approvals
 		SET status = ?, approved_by_type = ?, approved_by = ?, approved_by_name = ?, reason = ?, decided_at = ?
@@ -214,6 +219,7 @@ func (db *DB) DecideDeployApproval(ctx context.Context, id, newStatus, approvedB
 // decider; only the caller that gets ok=true may apply the gated change.
 // claimedAt is stored in decided_at and identifies this claim later.
 func (db *DB) ClaimDeployApproval(ctx context.Context, id, approvedByType, approvedBy, approvedByName, claimedAt string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_approvals
 		SET status = ?, approved_by_type = ?, approved_by = ?, approved_by_name = ?, decided_at = ?
@@ -225,6 +231,7 @@ func (db *DB) ClaimDeployApproval(ctx context.Context, id, approvedByType, appro
 
 // FinishDeployApproval marks this claim approved once its change applied.
 func (db *DB) FinishDeployApproval(ctx context.Context, id, claimedAt, decidedAt string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_approvals SET status = ?, decided_at = ?
 		WHERE id = ? AND status = ? AND decided_at = ?
@@ -235,6 +242,7 @@ func (db *DB) FinishDeployApproval(ctx context.Context, id, claimedAt, decidedAt
 // ReleaseDeployApproval returns this claim to pending with no decider, after
 // its apply failed or its claimer vanished, so someone can decide it again.
 func (db *DB) ReleaseDeployApproval(ctx context.Context, id, claimedAt string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_approvals
 		SET status = ?, approved_by_type = '', approved_by = '', approved_by_name = '', decided_at = ''
@@ -259,7 +267,7 @@ const deployApprovalSelect = `
 		requested_by_type, requested_by, requested_by_name,
 		approved_by_type, approved_by, approved_by_name, reason,
 		created_at, expires_at, decided_at, freeze_override, pull, include_env, promote_env,
-		requester_user_id, release_id, held_attempt_id
+		requester_user_id, release_id, held_attempt_id, batch_id
 	FROM deploy_approvals
 `
 
@@ -274,7 +282,7 @@ func scanDeployApproval(s rowScanner) (DeployApproval, error) {
 		&a.RequestedByType, &a.RequestedBy, &a.RequestedByName,
 		&a.ApprovedByType, &a.ApprovedBy, &a.ApprovedByName, &a.Reason,
 		&a.CreatedAt, &a.ExpiresAt, &a.DecidedAt, &a.FreezeOverride, &a.Pull, &a.IncludeEnv, &a.PromoteEnv,
-		&requester, &releaseID, &a.HeldAttemptID,
+		&requester, &releaseID, &a.HeldAttemptID, &a.BatchID,
 	)
 	a.ReleaseID = releaseID.String
 	a.RequesterUserID, a.RequesterRecorded = requester.String, requester.Valid

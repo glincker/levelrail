@@ -1175,7 +1175,9 @@
     "drilling": "Test läuft...",
     "drillPass": "Wiederherstellungstest bestanden. Dein neuestes Backup lässt sich wiederherstellen.",
     "drillFail": "Wiederherstellungstest fehlgeschlagen. Erstelle ein neues Backup und teste erneut.",
-    "drillError": "Der Wiederherstellungstest konnte nicht laufen"
+    "drillError": "Der Wiederherstellungstest konnte nicht laufen",
+    "footerKept": "Aufbewahrte geplante Snapshots: {{retain}}.",
+    "footer": "Manuelle Backups werden nie automatisch gelöscht."
   },
   "backupTargetsPage": {
     "table": {

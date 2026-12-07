@@ -6,7 +6,6 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import appRowsEn from '../../locales/en/appRows.json'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppRow } from '../AppRow'
-import { withLimit } from '../../queries/fleetTraffic'
 import type { AppListEntry } from '../../types/appDetail'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -129,21 +128,6 @@ describe('AppRow', () => {
       expect(screen.getAllByText('100 ms')).toHaveLength(10)
     })
     expect(urls).toEqual(['/api/v1/apps-metrics'])
-  })
-})
-
-describe('withLimit', () => {
-  it('runs queued tasks after earlier ones finish', async () => {
-    const order: number[] = []
-    await Promise.all(
-      [1, 2, 3, 4, 5, 6].map((n) =>
-        withLimit(async () => {
-          await new Promise((r) => setTimeout(r, 2))
-          order.push(n)
-        }),
-      ),
-    )
-    expect(order).toHaveLength(6)
   })
 })
 

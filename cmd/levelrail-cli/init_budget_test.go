@@ -38,7 +38,7 @@ func TestCLIInitClockWithinBudget(t *testing.T) {
 	}
 }
 
-const initClockSamples = 5
+const initClockSamples = 15
 
 func initClock(t *testing.T, bin string) float64 {
 	t.Helper()

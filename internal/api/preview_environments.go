@@ -118,10 +118,27 @@ func (rt *Router) handlePullRequestWebhookEvent(ctx context.Context, appName str
 		return http.StatusOK, msg
 	}
 
+	if msg := rt.unchangedPreviewMessage(ctx, appName, ev); msg != "" {
+		return http.StatusOK, msg
+	}
+
 	if rt.builder == nil {
 		return http.StatusNotImplemented, "git push deploys are not configured on this control plane\n"
 	}
 	return rt.deployPreviewEnvironment(ctx, appName, gs, ev, false)
+}
+
+// unchangedPreviewMessage skips an update with no new commit (a title or label edit) while the
+// preview is healthy. Replays and explicit redeploys still build.
+func (rt *Router) unchangedPreviewMessage(ctx context.Context, appName string, ev webhook.PullRequestEvent) string {
+	if ev.Action != webhook.PullRequestSynchronize || isWebhookReplay(ctx) {
+		return ""
+	}
+	p, err := rt.previewEnvironments.GetPreviewEnvironmentByAppAndPR(ctx, appName, ev.Number)
+	if err != nil || p.Status != store.PreviewStatusActive || p.HeadSHA != ev.HeadSHA {
+		return ""
+	}
+	return fmt.Sprintf("ignored: pull request #%d has no new commit, the preview is up to date\n", ev.Number)
 }
 
 // deployPreviewEnvironment gates a pull request event (fork approval,

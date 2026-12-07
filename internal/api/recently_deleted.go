@@ -242,6 +242,103 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 	writeJSON(w, http.StatusOK, map[string]string{"status": "restored", "kind": kind, "name": name})
 }
 
+// AuditActionAppPurge is the audit event for ending an app's undo window early.
+const AuditActionAppPurge = "app.purge"
+
+// deletedAppDataPurger is the store surface that erases the history kept for a deleted app.
+type deletedAppDataPurger interface {
+	PurgeDeletedAppData(ctx context.Context, name string) error
+}
+
+// handlePurgeRecentlyDeleted handles DELETE /api/v1/recently-deleted/{kind}/{name}.
+// It ends the undo window of one deleted app now, erasing its parked secrets and kept history so the name is free.
+// A failed DNS cleanup is reported as dns_failed, not retried.
+func (rt *Router) handlePurgeRecentlyDeleted(w http.ResponseWriter, r *http.Request) {
+	kind, name := r.PathValue("kind"), r.PathValue("name")
+	const gone = "nothing to purge: the undo window has passed or it was never deleted"
+	st := rt.recentlyDeleted()
+	if st == nil {
+		writeError(w, http.StatusNotFound, gone)
+		return
+	}
+	if kind != store.RecentlyDeletedApp {
+		writeError(w, http.StatusBadRequest, "purge supports deleted apps only")
+		return
+	}
+	body, ok := decodeJSON[restoreConfirmBody](w, r, 4096, decodeMessage("purge needs confirm set to the exact app name"))
+	if !ok {
+		return
+	}
+	unlock := lockAppName(name)
+	defer unlock()
+	e, err := rt.liveDeleted(r.Context(), kind, name)
+	if errors.Is(err, store.ErrRecentlyDeletedNotFound) || (err == nil && !rt.deletedVisibleToCaller(r, e)) {
+		writeError(w, http.StatusNotFound, gone)
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: purge recently deleted", err, slog.String("name", name))
+		return
+	}
+	if body.Confirm != e.Name {
+		writeError(w, http.StatusBadRequest, "purge needs confirm set to the exact app name")
+		return
+	}
+	if !rt.authorizeAppPurge(w, r, e) {
+		return
+	}
+	// One transaction drops the undo entry, kept history and parked secrets, so a failure never leaves a
+	// restorable entry without its secrets.
+	if p, ok := rt.apps.(deletedAppDataPurger); ok {
+		if err := p.PurgeDeletedAppData(r.Context(), name); err != nil {
+			rt.internalError(w, "api: purge erase kept data", err, slog.String("name", name))
+			return
+		}
+	} else {
+		if err := rt.dropParkedSecrets(r.Context(), name); err != nil {
+			rt.internalError(w, "api: purge erase parked secrets", err, slog.String("name", name))
+			return
+		}
+		if err := st.DeleteRecentlyDeleted(r.Context(), kind, name); err != nil {
+			rt.internalError(w, "api: purge drop undo entry", err, slog.String("name", name))
+			return
+		}
+	}
+	failed := rt.removeExpiredAppDNS(r.Context(), []store.RecentlyDeleted{e})
+	if len(failed) > 0 {
+		rt.logger.Warn("api: purge: dns removal failed", slog.String("name", name), slog.Any("domains", failed))
+	}
+	rt.auditAppPurge(r, name)
+	rt.changes.Publish(changeApps, name)
+	resp := map[string]any{"status": "purged", "kind": kind, "name": name}
+	if len(failed) > 0 {
+		resp["dns_failed"] = failed
+	}
+	writeJSON(w, http.StatusOK, resp)
+}
+
+func (rt *Router) auditAppPurge(r *http.Request, app string) {
+	if rt.auditLog == nil {
+		return
+	}
+	a := rt.accessActor(r)
+	id, err := store.NewAuditEntryID()
+	if err != nil {
+		rt.logger.Warn("api: app purge audit id failed", slog.String("error", err.Error()))
+		return
+	}
+	entry := store.AuditEntry{
+		ID: id, ActorType: a.kind, ActorID: a.id, ActorName: a.name,
+		Ability: AbilityRoot, Method: http.MethodDelete, Path: "/api/v1/recently-deleted/app/" + app, StatusCode: http.StatusOK,
+		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
+		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")),
+		Action:     AuditActionAppPurge, Detail: "{}",
+	}
+	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(r.Context()), entry); err != nil {
+		rt.logger.Warn("api: app purge audit save failed", slog.String("error", err.Error()), slog.String("app", app))
+	}
+}
+
 type errRestoreConflict string
 
 func (e errRestoreConflict) Error() string { return string(e) }
@@ -427,7 +524,7 @@ func (rt *Router) SweepRecentlyDeleted(ctx context.Context, now time.Time) (int,
 
 // removeExpiredAppDNS drops the platform's records for an app whose delete opted in
 // once its undo window ended, skipping any name another app has claimed since.
-func (rt *Router) removeExpiredAppDNS(ctx context.Context, expired []store.RecentlyDeleted) {
+func (rt *Router) removeExpiredAppDNS(ctx context.Context, expired []store.RecentlyDeleted) (failed []string) {
 	owners, _ := rt.apps.(interface {
 		DomainOwnerOf(ctx context.Context, domain string) (string, bool, error)
 	})
@@ -445,8 +542,9 @@ func (rt *Router) removeExpiredAppDNS(ctx context.Context, expired []store.Recen
 			}
 			free = append(free, d)
 		}
-		rt.removeDeletedAppDNS(ctx, e.Name, free)
+		failed = append(failed, rt.removeDeletedAppDNS(ctx, e.Name, free)...)
 	}
+	return failed
 }
 
 // StartRecentlyDeletedSweeper runs SweepRecentlyDeleted hourly until ctx ends.

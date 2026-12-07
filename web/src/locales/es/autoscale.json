@@ -29,7 +29,8 @@
     "BoundsCorrected": "Movida al rango",
     "Suspended": "Aplicación detenida",
     "ScaleFailed": "Falló el escalado",
-    "Flapping": "Inestable"
+    "Flapping": "Inestable",
+    "DisruptionBudget": "Retenido: reducir escalaría por debajo de las réplicas mínimas disponibles"
   },
   "blocked": {
     "cooldown": "enfriamiento",
@@ -41,7 +42,8 @@
     "global_ceiling": "tope global",
     "step_limit": "límite de paso",
     "no_metrics": "falta de métricas",
-    "suspended": "aplicación detenida"
+    "suspended": "aplicación detenida",
+    "disruption_budget": "réplicas mínimas disponibles"
   },
   "next": {
     "no_capacity": "Ningún nodo tiene espacio para otra réplica. Agrega un nodo, libera capacidad o baja la solicitud de CPU y memoria de la aplicación. Revisa la tarjeta de Ubicación.",

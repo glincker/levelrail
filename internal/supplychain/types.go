@@ -101,6 +101,8 @@ type ScanSummary struct {
 	Top []Vuln `json:"top,omitempty"`
 	// Gating lists every critical, high and unknown finding by ID so exceptions can be applied exactly.
 	Gating []GateRef `json:"gating,omitempty"`
+	// All is every finding of a fresh scan, for the search index; it is never stored on the record.
+	All []Vuln `json:"-"`
 }
 
 // GateRef is one finding that can count toward a gate.

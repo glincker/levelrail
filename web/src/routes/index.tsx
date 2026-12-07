@@ -37,6 +37,7 @@ function DashboardPage() {
   useEnvironmentScope()
   const summaryQuery = useQuery({
     ...appsSummaryQueryOptions(),
+    // Crashes and health never publish, so these keep the normal pace.
     refetchInterval: pollMs('active'),
     refetchOnWindowFocus: false,
   })

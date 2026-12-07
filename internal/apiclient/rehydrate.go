@@ -38,6 +38,7 @@ type RehydrateSummary struct {
 	Skipped               int   `json:"skipped"`
 	Blocked               int   `json:"blocked"`
 	WorstBackupAgeSeconds int64 `json:"worst_backup_age_seconds"`
+	EstimateSeconds       int64 `json:"estimate_seconds,omitempty"`
 }
 
 // RehydrateReport is the plan or DR report of a whole-server recovery.

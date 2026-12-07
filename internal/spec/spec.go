@@ -122,11 +122,17 @@ type Service struct {
 	// DNS lists extra internal names that resolve to this service (beta).
 	DNS *DNS `yaml:"dns,omitempty"`
 
-	// Workload, PerNode and Ordered are reserved, not yet scheduled: they
-	// validate but the reconciler does not read them yet.
+	// Workload per-node runs one replica on every eligible node. Ordered is
+	// reserved, not yet scheduled: it validates but the reconciler ignores it.
 	Workload string   `yaml:"workload,omitempty"`
 	PerNode  *PerNode `yaml:"perNode,omitempty"`
 	Ordered  *Ordered `yaml:"ordered,omitempty"`
+
+	// Init containers run to completion in order before every start of the app container.
+	Init []InitContainer `yaml:"init,omitempty"`
+
+	// Sidecars start before the app container and stop after it.
+	Sidecars []Sidecar `yaml:"sidecars,omitempty"`
 
 	// LoadBalancer configures balancing across this service's replicas
 	// (internal/loadbalancer). Nil keeps the plain single-upstream route.
@@ -359,6 +365,10 @@ type Build struct {
 type Health struct {
 	Readiness *Probe `yaml:"readiness,omitempty"`
 	Liveness  *Probe `yaml:"liveness,omitempty"`
+	// Startup holds liveness off until it passes once, so a slow starter is
+	// not restarted for failing liveness while it boots. It also gates a
+	// deploy when no readiness probe is set.
+	Startup *Probe `yaml:"startup,omitempty"`
 	// ReadyTimeout overrides how long a fresh deploy waits for Readiness
 	// to pass before the deploy is marked ReadinessFailed (internal/
 	// reconcile/application.defaultReadyBudget, 60s, when unset). A slow
@@ -367,8 +377,9 @@ type Health struct {
 	ReadyTimeout string `yaml:"readyTimeout,omitempty"`
 }
 
-// Probe is a single health check: an HTTP(S) request to Path, or a
-// command run inside the container when Exec is set.
+// Probe is a single health check: an HTTP(S) request to Path, a command run
+// inside the container when Exec is set, or a TCP connect to the service
+// port when TCP is true.
 type Probe struct {
 	Path            string      `yaml:"path,omitempty"`
 	Scheme          string      `yaml:"scheme,omitempty" json:"scheme,omitempty"`
@@ -377,6 +388,7 @@ type Probe struct {
 	FollowRedirects *bool       `yaml:"follow_redirects,omitempty" json:"follow_redirects,omitempty"`
 	ExpectedStatus  StatusCodes `yaml:"expected_status,omitempty" json:"expected_status,omitempty"`
 	Exec            ExecCommand `yaml:"exec,omitempty" json:"exec,omitempty"`
+	TCP             bool        `yaml:"tcp,omitempty" json:"tcp,omitempty"`
 	Interval        string      `yaml:"interval,omitempty"`
 	Timeout         string      `yaml:"timeout,omitempty"`
 	Failures        int         `yaml:"failures,omitempty"`
@@ -390,10 +402,14 @@ type Security struct {
 	ReadOnlyRootfs *bool `yaml:"read_only_rootfs,omitempty" json:"read_only_rootfs,omitempty"`
 }
 
-// Resources holds a service's resource limits.
+// Resources holds a service's resource limits and, optionally, the smaller
+// requests placement and quota count instead.
 type Resources struct {
 	Memory string  `yaml:"memory,omitempty"`
 	CPU    float64 `yaml:"cpu,omitempty"`
+	// Requests is what placement and quota reserve. Unset fields fall back to
+	// the limit, so an app without requests behaves as it always did.
+	Requests *ResourceRequests `yaml:"requests,omitempty"`
 	// SwapMemory caps memory plus swap combined, the same "512Mi"/"1Gi"
 	// shape as Memory (Docker's own MemorySwap semantics); only
 	// meaningful alongside Memory, see Validate.
@@ -404,6 +420,13 @@ type Resources struct {
 	// GPU requests NVIDIA GPUs; the service is placed only on a node
 	// with a usable GPU. nil means no GPU.
 	GPU *GPU `yaml:"gpu,omitempty"`
+}
+
+// ResourceRequests is the reserved share of a service's resources: the same
+// "512Mi" memory and core-count CPU shapes as the limits.
+type ResourceRequests struct {
+	Memory string  `yaml:"memory,omitempty"`
+	CPU    float64 `yaml:"cpu,omitempty"`
 }
 
 // Supported managed database engines: Postgres and Redis shipped as

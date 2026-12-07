@@ -6,6 +6,9 @@ package quota
 const (
 	ScopeTeam    = "team"
 	ScopeProject = "project"
+	// ScopeEnvironment sits below project, so the lowest ceiling of team,
+	// project and environment applies.
+	ScopeEnvironment = "environment"
 )
 
 // Resource names one limited dimension.
@@ -98,5 +101,27 @@ func Merge(explicit, defaults Amounts) Amounts {
 		MemoryBytes: pick(explicit.MemoryBytes, defaults.MemoryBytes),
 		NanoCPUs:    pick(explicit.NanoCPUs, defaults.NanoCPUs),
 		Previews:    pick(explicit.Previews, defaults.Previews),
+	}
+}
+
+// Lowest returns, per dimension, the smallest nonzero ceiling among all, so
+// the tightest of team, project and environment wins. Zero means unlimited
+// and never lowers a ceiling.
+func Lowest(all ...Amounts) Amounts {
+	pick := func(get func(Amounts) int64) int64 {
+		var low int64
+		for _, a := range all {
+			if v := get(a); v > 0 && (low == 0 || v < low) {
+				low = v
+			}
+		}
+		return low
+	}
+	return Amounts{
+		Apps:        pick(func(a Amounts) int64 { return a.Apps }),
+		Databases:   pick(func(a Amounts) int64 { return a.Databases }),
+		MemoryBytes: pick(func(a Amounts) int64 { return a.MemoryBytes }),
+		NanoCPUs:    pick(func(a Amounts) int64 { return a.NanoCPUs }),
+		Previews:    pick(func(a Amounts) int64 { return a.Previews }),
 	}
 }

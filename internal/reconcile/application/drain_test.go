@@ -7,6 +7,8 @@ import (
 
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/rolloutpolicy"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestEffectiveHold(t *testing.T) {
@@ -261,4 +263,58 @@ func TestDrain_PublishesHoldDuringDrainWindow(t *testing.T) {
 	if applied.heldUntil().IsZero() {
 		t.Fatal("hold window not published while the drain window was open")
 	}
+}
+
+// rollout.drain_delay lengthens the window a retired replica keeps running,
+// and never shortens a longer deploy drain timeout.
+func TestDrain_DelayExtendsWindowButNeverShortensIt(t *testing.T) {
+	t.Setenv(rolloutpolicy.EnvDrainDelay, "")
+	for _, tt := range []struct {
+		name         string
+		drain, delay time.Duration
+		at           time.Duration
+		wantRunning  bool
+	}{
+		{"delay outlasts a short drain", 2 * time.Second, 20 * time.Second, 10 * time.Second, true},
+		{"delay window ends", 2 * time.Second, 20 * time.Second, 21 * time.Second, false},
+		{"short delay keeps the longer drain", 30 * time.Second, 5 * time.Second, 20 * time.Second, true},
+		{"longer drain still ends", 30 * time.Second, 5 * time.Second, 31 * time.Second, false},
+		{"no delay keeps the plain drain", 2 * time.Second, 0, 3 * time.Second, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			srv := alwaysHealthy()
+			defer srv.Close()
+			rt := newFakeRuntime(serverPort(t, srv))
+			old := ContainerName("web", "img:v1", "")
+			cur := ContainerName("web", "img:v2", "")
+			rt.seed(old, true)
+			rt.seed(cur, true)
+			desired := gateDesired()
+			start := time.Now()
+			rt.containers[old].Created = start.Add(-time.Hour)
+			rt.containers[cur].Created = start
+			ps := &deadlinePolicyStore{fakeStore: fakeStore{svc: desired}, pol: store.RolloutPolicy{MaxSurge: "1", DrainDelay: durString(tt.delay)}}
+			opts := append(gateOptions(&fakeGateRecorder{}, 1, 0, tt.drain), WithDrainTracker(NewDrainTracker()))
+			c := New("web", ps, rt, opts...)
+			c.now = func() time.Time { return start }
+			if err := c.retireStale(context.Background(), []string{cur}, desired, true); err != nil {
+				t.Fatalf("cutover: %v", err)
+			}
+			c.now = func() time.Time { return start.Add(tt.at) }
+			if err := c.retireStale(context.Background(), []string{cur}, desired, false); err != nil {
+				t.Fatalf("later pass: %v", err)
+			}
+			cs, _ := rt.InspectByName(context.Background(), old)
+			if got := cs != nil && cs.Running; got != tt.wantRunning {
+				t.Errorf("old replica running = %v, want %v", got, tt.wantRunning)
+			}
+		})
+	}
+}
+
+func durString(d time.Duration) string {
+	if d == 0 {
+		return ""
+	}
+	return d.String()
 }

@@ -14,7 +14,7 @@ export interface TokenExpiryPolicy {
 
 // Read only: the values are edited under runtime settings.
 export function useTokenExpiryPolicy(): TokenExpiryPolicy {
-  const settings = useRuntimeSettings().data?.settings
+  const settings = useRuntimeSettings([WINDOWS_KEY, GRACE_KEY]).data?.settings
   const windows = settings?.find((s) => s.key === WINDOWS_KEY)?.value
   const grace = settings?.find((s) => s.key === GRACE_KEY)?.value
   return {

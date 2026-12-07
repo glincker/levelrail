@@ -3,9 +3,15 @@ package application
 import (
 	"context"
 	"errors"
+	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 
+	"github.com/glincker/levelrail/internal/dbadvisor/migrationlint"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
+	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -278,5 +284,143 @@ func TestController_Reconcile_NoHooks_NeverCallsExec(t *testing.T) {
 	}
 	if len(rt.execCalls) != 0 {
 		t.Errorf("execCalls = %d, want 0", len(rt.execCalls))
+	}
+}
+
+func TestController_Reconcile_PreDeployCheck(t *testing.T) {
+	for _, mode := range []string{migrationlint.ModeWarn, migrationlint.ModeBlock} {
+		t.Run(mode, func(t *testing.T) {
+			rt := newFakeRuntime(0)
+			oldTarget := ContainerName("web", "img:v1", "")
+			rt.seed(oldTarget, true)
+			recorder := &fakeHookRunRecorder{}
+			desired := &store.DesiredService{
+				Name: "web", Image: "img:v2", Port: 80,
+				Hooks: &store.ServiceHooks{PreDeploy: `psql -c "drop table users"`},
+			}
+			c := New("web", &fakeStore{svc: desired}, rt, WithHookRunRecorder(recorder),
+				WithPreDeployCheck(func(_ context.Context, command string) (string, error) {
+					return migrationlint.CheckCommand(mode, command, 10)
+				}))
+
+			_, err := c.Reconcile(context.Background())
+			blocked := mode == migrationlint.ModeBlock
+			if blocked != errors.Is(err, migrationlint.ErrBlocked) {
+				t.Fatalf("Reconcile() error = %v, blocked want %v", err, blocked)
+			}
+			if wantExec := map[bool]int{true: 0, false: 1}[blocked]; len(rt.execCalls) != wantExec {
+				t.Errorf("execCalls = %d, want %d", len(rt.execCalls), wantExec)
+			}
+			if len(recorder.runs) != 1 || recorder.runs[0].Success == blocked || !strings.Contains(recorder.runs[0].Output, migrationlint.KindDropTable) {
+				t.Errorf("recorded runs = %+v", recorder.runs)
+			}
+			if state, _ := rt.InspectByName(context.Background(), oldTarget); blocked && (state == nil || rt.count() != 1) {
+				t.Errorf("containers = %v, want only the old one after a blocked hook", rt.names())
+			}
+		})
+	}
+}
+
+// imageRuntime reports a fixed running image ID, as Docker does.
+type imageRuntime struct {
+	*fakeRuntime
+	imageID string
+}
+
+func (r imageRuntime) InspectByName(ctx context.Context, name string) (*docker.ContainerState, error) {
+	state, err := r.fakeRuntime.InspectByName(ctx, name)
+	if state == nil {
+		return state, err
+	}
+	cp := *state
+	cp.ImageID = r.imageID
+	return &cp, err
+}
+
+// Each step starts on an empty runtime, as after a host loss, with block mode switched on after the first.
+func TestPreDeployBlockModeExemptions(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "levelrail.db"))
+	if err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	const original, changed = `psql -c "drop table a"`, `psql -c "drop table b"`
+	mode := migrationlint.ModeWarn
+	pass := func(image, imageID, hook string) (int, error) {
+		t.Helper()
+		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: image, Port: 80, Hooks: &store.ServiceHooks{PreDeploy: hook}}); err != nil {
+			t.Fatalf("save: %v", err)
+		}
+		rt := newFakeRuntime(0)
+		c := New("web", db, imageRuntime{rt, imageID}, WithHookRunRecorder(db),
+			WithPreDeployCheck(func(_ context.Context, command string) (string, error) {
+				return migrationlint.CheckCommand(mode, command, 10)
+			}))
+		_, err := c.Reconcile(ctx)
+		return len(rt.execCalls), err
+	}
+	serve := func(id, image, imageID string) {
+		t.Helper()
+		if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{ID: id, ServiceName: "web", Image: image, Source: store.DeployAttemptSourceManual, Status: store.DeployAttemptStatusSucceeded, StartedAt: time.Now()}); err != nil {
+			t.Fatalf("attempt: %v", err)
+		}
+		if err := db.RecordRollout(ctx, "web", image, store.RolloutStateServing, imageID); err != nil {
+			t.Fatalf("rollout: %v", err)
+		}
+	}
+	if n, err := pass("web:latest", "sha256:one", original); err != nil || n != 1 {
+		t.Fatalf("first release: exec %d err %v", n, err)
+	}
+	serve("da_one", "web:latest", "sha256:one")
+	if n, err := pass("web:v2", "sha256:two", "true"); err != nil || n != 1 {
+		t.Fatalf("second release: exec %d err %v", n, err)
+	}
+	serve("da_two", "web:v2", "sha256:two")
+	mode = migrationlint.ModeBlock
+
+	tests := []struct {
+		name, image, imageID, hook string
+		execs                      int
+		blocked                    bool
+	}{
+		{"host recovery of the same digest", "web:latest", "sha256:one", original, 1, false},
+		{"rollback", "web:latest", "sha256:one", original, 1, false},
+		{"changed command on a served release is not run", "web:latest", "sha256:one", changed, 0, false},
+		{"moved tag", "web:latest", "sha256:three", original, 0, true},
+		{"unknown digest", "web:latest", "", original, 0, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			n, err := pass(tt.image, tt.imageID, tt.hook)
+			if n != tt.execs || errors.Is(err, migrationlint.ErrBlocked) != tt.blocked || (!tt.blocked && err != nil) {
+				t.Fatalf("exec %d err %v", n, err)
+			}
+		})
+	}
+}
+
+func TestReleaseCommandBlockedByCheck(t *testing.T) {
+	ctx := context.Background()
+	db, rt := processFixture(t)
+	procs := map[string]appspec.Process{"release": {Command: []string{"/bin/sh", "-c", `psql -c "drop table a"`}}}
+	if err := db.SaveServiceProcesses(ctx, "shop", "shop:v2", procs); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "shop", Image: "shop:v2", Port: 3000}); err != nil {
+		t.Fatal(err)
+	}
+	ctrl := New("shop", db, rt, WithPreDeployCheck(func(_ context.Context, command string) (string, error) {
+		return migrationlint.CheckCommand(migrationlint.ModeBlock, command, 10)
+	}))
+	for range 2 {
+		res, err := ctrl.Reconcile(ctx)
+		if err == nil || res.Conditions[0].Reason != reasonReleaseFailed {
+			t.Fatalf("result = %+v, err = %v", res, err)
+		}
+	}
+	run, err := db.GetReleaseRun(ctx, "shop", "shop:v2")
+	if err != nil || run == nil || run.Status != store.ReleaseFailed || rt.runs != 0 {
+		t.Fatalf("run = %+v, runs = %d, err = %v", run, rt.runs, err)
 	}
 }

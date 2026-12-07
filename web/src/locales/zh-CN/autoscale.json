@@ -29,7 +29,8 @@
     "BoundsCorrected": "已调回范围内",
     "Suspended": "应用已停止",
     "ScaleFailed": "扩缩容失败",
-    "Flapping": "反复波动"
+    "Flapping": "反复波动",
+    "DisruptionBudget": "已保留: 缩容会低于最少可用副本数"
   },
   "blocked": {
     "cooldown": "冷却",
@@ -41,7 +42,8 @@
     "global_ceiling": "全局上限",
     "step_limit": "步长限制",
     "no_metrics": "没有指标",
-    "suspended": "应用已停止"
+    "suspended": "应用已停止",
+    "disruption_budget": "最少可用副本数"
   },
   "next": {
     "no_capacity": "没有节点有空间容纳更多副本。请添加节点、释放容量，或降低应用的 CPU 和内存请求。参见“放置”卡片。",

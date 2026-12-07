@@ -13,7 +13,7 @@ const (
 
 // mailTemplates holds the experimental in-house mail engine (ADR 058). The
 // control plane adapter in internal/mail talks to its private admin API.
-var mailTemplates = []Template{mailMoxTemplate()}
+func mailTemplates() []Template { return []Template{mailMoxTemplate()} }
 
 func mailMoxTemplate() Template {
 	base := Template{

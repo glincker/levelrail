@@ -3,6 +3,7 @@ package backup
 import (
 	"archive/tar"
 	"bytes"
+	"compress/gzip"
 	"context"
 	"errors"
 	"io"
@@ -149,5 +150,29 @@ func TestHelperSpecIsLockedDown(t *testing.T) {
 		if spec.Volumes[0].ReadOnly != readOnly {
 			t.Fatal("mount mode does not match the helper kind")
 		}
+	}
+}
+
+func TestImportRestoresSymlinkOwner(t *testing.T) {
+	var buf bytes.Buffer
+	gz := gzip.NewWriter(&buf)
+	tw := tar.NewWriter(gz)
+	_ = tw.WriteHeader(&tar.Header{Name: "plain.txt", Typeflag: tar.TypeReg, Mode: 0o644, Size: 1, Uid: 1000, Gid: 1000})
+	_, _ = tw.Write([]byte("x"))
+	_ = tw.WriteHeader(&tar.Header{Name: "link", Typeflag: tar.TypeSymlink, Linkname: "plain.txt", Mode: 0o777, Uid: 1000, Gid: 1000})
+	_ = tw.Close()
+	_ = gz.Close()
+	f := &fakeTransferRuntime{}
+	if _, err := (&VolumeTransfer{Runtime: f}).Import(context.Background(), "data", &buf, ImportOptions{MaxBytes: 1 << 20}); err != nil {
+		t.Fatal(err)
+	}
+	var found bool
+	for _, c := range f.cmds {
+		if c[0] == "chown" && len(c) == 5 && c[1] == "-h" && c[2] == "1000:1000" && c[3] == "--" && c[4] == "/vol/link" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("no lchown of the symlink in %v", f.cmds)
 	}
 }

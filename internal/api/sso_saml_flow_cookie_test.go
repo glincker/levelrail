@@ -9,6 +9,8 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // flowJar keeps flow cookies by path the way a browser does, so two Set-Cookie
@@ -159,4 +161,27 @@ func TestSAMLRefusedSignInKeepsALinkWrittenMeanwhile(t *testing.T) {
 	if got := h.libraryUsers(); got < before {
 		t.Fatalf("library users = %d, want at least %d", got, before)
 	}
+}
+
+func TestSAMLRefusedJoinForgetsTheLink(t *testing.T) {
+	h := newSAMLHarness(t, nil)
+	id, flow := h.start()
+	wantSAMLSession(t, h, h.post(flow, h.respond(id, "nid-join", "join@example.com")))
+	ctx := context.Background()
+	engine, err := h.rt.authEngine.SAMLIdentityUser(ctx, h.libID(), "nid-join")
+	if err != nil || engine == "" {
+		t.Fatalf("identity = %q %v", engine, err)
+	}
+	legacy, err := h.rt.authEngine.LegacyUserFor(ctx, engine)
+	if err != nil || legacy == "" {
+		t.Fatalf("legacy = %q %v", legacy, err)
+	}
+	// A refused sign-in that added the membership undoes it, and the link with it.
+	h.rt.samlUnlink(ctx, store.SSOConnection{ID: h.connID, LibraryID: h.libID()},
+		samlPlan{expectEngine: engine, legacyID: legacy, nameID: "nid-join", joined: true})
+	if got, err := h.rt.authEngine.SAMLIdentityUser(ctx, h.libID(), "nid-join"); err != nil || got != "" {
+		t.Fatalf("link kept without membership = %q %v", got, err)
+	}
+	id, flow = h.start()
+	wantSAMLSession(t, h, h.post(flow, h.respond(id, "nid-join", "join@example.com")))
 }

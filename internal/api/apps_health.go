@@ -24,7 +24,7 @@ func validateHealth(h *store.ServiceHealth) error {
 	for _, p := range []struct {
 		name  string
 		probe *store.ServiceProbe
-	}{{"readiness", h.Readiness}, {"liveness", h.Liveness}} {
+	}{{"readiness", h.Readiness}, {"liveness", h.Liveness}, {"startup", h.Startup}} {
 		if p.probe == nil {
 			continue
 		}
@@ -63,7 +63,7 @@ func (rt *Router) handleSetAppHealth(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	health := &req
-	if req.Readiness == nil && req.Liveness == nil && req.ReadyTimeout == 0 {
+	if req.Readiness == nil && req.Liveness == nil && req.Startup == nil && req.ReadyTimeout == 0 {
 		health = nil
 	}
 	rt.saveAppHealth(w, r, name, health)

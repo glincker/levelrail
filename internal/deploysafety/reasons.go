@@ -41,6 +41,7 @@ const (
 	ReasonExitedDuringWindow       = "ExitedDuringStableWindow"
 	ReasonRestartedDuringWindow    = "RestartedDuringStableWindow"
 	ReasonGateTimeout              = "StabilityGateTimeout"
+	ReasonProgressDeadline         = "ProgressDeadlineExceeded"
 	ReasonWatchCrashloop           = "PostDeployCrashloop"
 	ReasonWatchOOMKilled           = "PostDeployOOMKilled"
 	ReasonWatchExited              = "PostDeployExited"
@@ -55,7 +56,7 @@ const (
 // GateFailureReasons is every reason that means a release never took traffic.
 var GateFailureReasons = []string{
 	ReasonReadinessFailed, ReasonOOMKilledDuringReadiness, ReasonExitedDuringReadiness,
-	ReasonOOMKilledDuringWindow, ReasonExitedDuringWindow, ReasonRestartedDuringWindow, ReasonGateTimeout,
+	ReasonOOMKilledDuringWindow, ReasonExitedDuringWindow, ReasonRestartedDuringWindow, ReasonGateTimeout, ReasonProgressDeadline,
 }
 
 // WatchTripReasons is every reason the post-deploy watch can trip on.

@@ -122,6 +122,20 @@ function BackupStatusStrip() {
   )
 }
 
+// The retention count is the live setting, so the footer never quotes a stale default.
+function ScheduleFooter() {
+  const { t } = useTranslation('settings')
+  const { data: st } = useControlPlaneBackupStatus()
+  return (
+    <p className="text-xs text-muted-foreground">
+      {st && st.retain > 0
+        ? `${t('cpBackupStatus.footerKept', { retain: st.retain })} `
+        : null}
+      {t('cpBackupStatus.footer')}
+    </p>
+  )
+}
+
 function VerifiedBadge({ backup }: { backup: ControlPlaneBackup }) {
   if (backup.verified_at === undefined) {
     return <span> · never verified</span>
@@ -335,12 +349,7 @@ export function ControlPlaneBackupsCard() {
             ))}
           </div>
         )}
-        <p className="text-xs text-muted-foreground">
-          Scheduled every 24h by default, keeping the newest 7 scheduled
-          snapshots (APP_CONTROL_PLANE_BACKUP_INTERVAL, 0 disables;
-          APP_CONTROL_PLANE_BACKUP_RETAIN). Manual backups are never deleted
-          automatically.
-        </p>
+        <ScheduleFooter />
       </CardContent>
       <DeleteBackupDialog
         name={deleting}

@@ -18,6 +18,15 @@ const (
 	EnvMaxSurge       = "APP_ROLLOUT_MAX_SURGE"
 	EnvMaxUnavailable = "APP_ROLLOUT_MAX_UNAVAILABLE"
 	EnvMinAvailable   = "APP_ROLLOUT_MIN_AVAILABLE"
+	// EnvProgressDeadline and EnvMinReady are durations; 0 (the seed) turns
+	// each off, which is how rollouts behaved before they existed.
+	EnvProgressDeadline = "APP_ROLLOUT_PROGRESS_DEADLINE"
+	EnvMinReady         = "APP_ROLLOUT_MIN_READY"
+	// EnvDrainDelay is how long a replaced replica keeps serving after traffic leaves it.
+	EnvDrainDelay = "APP_ROLLOUT_DRAIN_DELAY"
+	// EnvBudgetExtra switches min_available on for the unattended paths
+	// (autoscale scale down) on top of the operator actions it always guards.
+	EnvBudgetExtra = "APP_ROLLOUT_BUDGET_EXTRA"
 )
 
 // Fallbacks used only when the env is unset: they keep the one replica at
@@ -59,13 +68,37 @@ type Policy struct {
 	MaxSurge       string `json:"max_surge,omitempty"`
 	MaxUnavailable string `json:"max_unavailable,omitempty"`
 	MinAvailable   string `json:"min_available,omitempty"`
+	// ProgressDeadline is how long a rollout may run, paused time excluded,
+	// before it stops starting the release; MinReady is how long a new wave must stay
+	// ready before the next one starts. Go durations, "0" or empty for none.
+	ProgressDeadline string `json:"progress_deadline,omitempty"`
+	MinReady         string `json:"min_ready,omitempty"`
+	// DrainDelay keeps a replaced replica running this long after it leaves the load balancer.
+	DrainDelay string `json:"drain_delay,omitempty"`
 }
 
 // Resolved is a Policy turned into replica counts for one replica total.
 type Resolved struct {
-	MaxSurge       int `json:"max_surge"`
-	MaxUnavailable int `json:"max_unavailable"`
-	MinAvailable   int `json:"min_available"`
+	MaxSurge         int           `json:"max_surge"`
+	MaxUnavailable   int           `json:"max_unavailable"`
+	MinAvailable     int           `json:"min_available"`
+	ProgressDeadline time.Duration `json:"progress_deadline,omitempty"`
+	MinReady         time.Duration `json:"min_ready,omitempty"`
+	DrainDelay       time.Duration `json:"drain_delay,omitempty"`
+}
+
+// ParseWindow reads a progress deadline or min ready value: empty is 0,
+// anything else is a non-negative Go duration.
+func ParseWindow(v string) (time.Duration, error) {
+	s := strings.TrimSpace(v)
+	if s == "" {
+		return 0, nil
+	}
+	d, err := time.ParseDuration(s)
+	if err != nil || d < 0 {
+		return 0, fmt.Errorf("%q is not a non-negative duration such as 10m or 30s", v)
+	}
+	return d, nil
 }
 
 // Step is how many replicas one wave replaces.
@@ -125,6 +158,18 @@ func (p Policy) Validate() error {
 			return fmt.Errorf("rollout.%s: %w", f.name, err)
 		}
 	}
+	for _, f := range []struct{ name, v string }{
+		{"progress_deadline", p.ProgressDeadline}, {"min_ready", p.MinReady}, {"drain_delay", p.DrainDelay},
+	} {
+		if _, err := ParseWindow(f.v); err != nil {
+			return fmt.Errorf("rollout.%s: %w", f.name, err)
+		}
+	}
+	if dl, _ := ParseWindow(p.ProgressDeadline); dl > 0 {
+		if mr, _ := ParseWindow(p.MinReady); mr >= dl {
+			return fmt.Errorf("rollout: min_ready (%s) must be shorter than progress_deadline (%s), or no rollout could finish", p.MinReady, p.ProgressDeadline)
+		}
+	}
 	if isZero(p.MaxSurge) && isZero(p.MaxUnavailable) {
 		return fmt.Errorf("rollout: max_surge and max_unavailable cannot both be 0, a rollout could never make progress")
 	}
@@ -160,7 +205,33 @@ func Resolve(p Policy, env Env, replicas int) Resolved {
 		// A percent can round both to zero on small replica counts.
 		surge = 1
 	}
-	return Resolved{MaxSurge: surge, MaxUnavailable: unavail, MinAvailable: minAvail}
+	window := func(own, envName string) time.Duration {
+		if own == "" {
+			own = env(envName)
+		}
+		d, err := ParseWindow(own)
+		if err != nil {
+			return 0
+		}
+		return d
+	}
+	return Resolved{
+		MaxSurge: surge, MaxUnavailable: unavail, MinAvailable: minAvail,
+		ProgressDeadline: window(p.ProgressDeadline, EnvProgressDeadline), MinReady: window(p.MinReady, EnvMinReady),
+		DrainDelay: window(p.DrainDelay, EnvDrainDelay),
+	}
+}
+
+// DeadlineExceeded reports whether a rollout that began at started has run
+// past its progress deadline at now. A zero deadline never expires.
+func DeadlineExceeded(started, now time.Time, deadline time.Duration) bool {
+	return deadline > 0 && !started.IsZero() && now.Sub(started) > deadline
+}
+
+// ReadyLongEnough reports whether a wave that became ready at readySince has
+// stayed ready for minReady by now. A zero minReady is always satisfied.
+func ReadyLongEnough(readySince, now time.Time, minReady time.Duration) bool {
+	return minReady <= 0 || (!readySince.IsZero() && now.Sub(readySince) >= minReady)
 }
 
 // DisruptionError is returned when a voluntary operation would breach an
@@ -191,6 +262,27 @@ func CheckDisruption(app, action string, minAvailable, available, removing int) 
 	return nil
 }
 
+// ExtraEnforced reports whether unattended removals (autoscale scale down)
+// honor min_available. It is on unless the setting says otherwise.
+func ExtraEnforced(env Env) bool {
+	if env == nil {
+		env = OSEnv
+	}
+	switch strings.ToLower(strings.TrimSpace(env(EnvBudgetExtra))) {
+	case "false", "0", "off", "no":
+		return false
+	}
+	return true
+}
+
+// Guard resolves pol for replicas and checks that removing replicas out of
+// available keeps min_available. Every voluntary path calls it, so the rule
+// and its message live once.
+func Guard(app, action string, pol Policy, env Env, replicas, available, removing int) error {
+	res := Resolve(pol, env, max(replicas, 1))
+	return CheckDisruption(app, action, res.MinAvailable, available, removing)
+}
+
 // Progress is one app's rolling deploy as the reconciler last saw it.
 type Progress struct {
 	Active         bool      `json:"active"`
@@ -208,6 +300,15 @@ type Progress struct {
 	Message        string    `json:"message,omitempty"`
 	StartedAt      time.Time `json:"started_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
+	// Release names the target release, so a new image or redeploy starts a fresh clock.
+	Release string `json:"release,omitempty"`
+	// PausedAt and PausedFor keep operator pauses out of the progress deadline.
+	PausedAt  time.Time     `json:"paused_at,omitempty"`
+	PausedFor time.Duration `json:"paused_for,omitempty"`
+	// WaveReadyAt is when the last finished wave passed readiness, for min ready.
+	WaveReadyAt time.Time `json:"wave_ready_at,omitempty"`
+	// Reason is the status reason of a failed rollout; a deadline failure blocks its release.
+	Reason string `json:"reason,omitempty"`
 }
 
 // Rollout phases.
@@ -220,11 +321,11 @@ const (
 
 var progress sync.Map // service name -> Progress
 
-// Record stores p for service, keeping the first StartedAt of a rollout.
+// Record stores p for service, keeping the first StartedAt of a rollout of the same release.
 func Record(service string, p Progress) {
 	now := time.Now().UTC()
 	p.UpdatedAt = now
-	if prev, ok := Lookup(service); ok && prev.Active && !prev.StartedAt.IsZero() {
+	if prev, ok := Lookup(service); ok && prev.Active && !prev.StartedAt.IsZero() && prev.Release == p.Release {
 		p.StartedAt = prev.StartedAt
 	}
 	if p.StartedAt.IsZero() {

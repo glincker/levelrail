@@ -14,6 +14,12 @@ import (
 // hundreds of milliseconds on a host with real images and volumes.
 const defaultDiskUsageCacheTTL = 30 * time.Second
 
+// Fallbacks when no runtime settings are wired.
+const (
+	defaultDiskUsageFetchTimeout = 30 * time.Second
+	defaultDiskUsageMaxAgeFactor = 10
+)
+
 // diskUsageMaxBackoffShift caps the hold after repeated failures at ttl << shift.
 const diskUsageMaxBackoffShift = 4
 
@@ -27,6 +33,8 @@ type cachedDiskUsager struct {
 	ttl   time.Duration
 	stale time.Duration
 	now   func() time.Time
+	// limits reads the live fetch timeout and the held-age factor; nil uses the defaults.
+	limits func() (timeout time.Duration, maxAgeFactor int)
 
 	mu      sync.Mutex
 	usage   docker.DiskUsage
@@ -133,14 +141,44 @@ func (c *cachedDiskUsager) refresh(flight chan struct{}) {
 }
 
 // fetchGuarded keeps a panicking source from crashing the process off the
-// request path, where net/http's per request recover does not apply.
-func (c *cachedDiskUsager) fetchGuarded() (u docker.DiskUsage, err error) {
-	defer func() {
-		if r := recover(); r != nil {
-			err = fmt.Errorf("api: docker disk usage panicked: %v", r)
-		}
+// request path, and a hung one from holding the single flight forever.
+func (c *cachedDiskUsager) fetchGuarded() (docker.DiskUsage, error) {
+	timeout, _ := c.limitsOrDefault()
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	type result struct {
+		u   docker.DiskUsage
+		err error
+	}
+	ch := make(chan result, 1)
+	go func() {
+		defer func() {
+			if r := recover(); r != nil {
+				ch <- result{err: fmt.Errorf("api: docker disk usage panicked: %v", r)}
+			}
+		}()
+		u, err := c.inner.DiskUsage(ctx)
+		ch <- result{u, err}
 	}()
-	return c.inner.DiskUsage(context.Background())
+	select {
+	case r := <-ch:
+		return r.u, r.err
+	case <-ctx.Done():
+		return docker.DiskUsage{}, fmt.Errorf("api: docker disk usage read timed out after %s", timeout)
+	}
+}
+
+func (c *cachedDiskUsager) limitsOrDefault() (time.Duration, int) {
+	timeout, factor := defaultDiskUsageFetchTimeout, defaultDiskUsageMaxAgeFactor
+	if c.limits != nil {
+		if t, f := c.limits(); t > 0 {
+			timeout = t
+			if f > 0 {
+				factor = f
+			}
+		}
+	}
+	return timeout, factor
 }
 
 // prewarm starts one background fetch so the first dashboard load after a
@@ -151,4 +189,25 @@ func (c *cachedDiskUsager) prewarm() {
 	if !c.valid {
 		c.startRefreshLocked()
 	}
+}
+
+// heldDiskUsager is the request path view: it answers from memory only.
+type heldDiskUsager interface {
+	HeldDiskUsage() (docker.DiskUsage, bool)
+}
+
+// HeldDiskUsage returns the last good result of any age without calling
+// docker, and starts one background refresh once it is older than ttl. With
+// nothing held yet it reports false, so a slow df never holds a request.
+func (c *cachedDiskUsager) HeldDiskUsage() (docker.DiskUsage, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.now().Before(c.retryAt) && (!c.valid || c.now().Sub(c.fetched) >= c.ttl) {
+		c.startRefreshLocked()
+	}
+	// A value older than factor times its ttl is dropped, so a stuck read never shows old numbers.
+	if _, factor := c.limitsOrDefault(); c.valid && c.now().Sub(c.fetched) > c.ttl*time.Duration(factor) {
+		return docker.DiskUsage{}, false
+	}
+	return c.usage, c.valid
 }

@@ -231,7 +231,7 @@ func (r *Replicator) ship(ctx context.Context) (size int64, uploaded bool, err e
 		BinaryVersion: s.BinaryVersion, SchemaVersion: pl.schemaVersion, MigrationsApplied: pl.migrations,
 		SHA256: sl.SHA256, SizeBytes: sl.Size, PlainSHA256: sl.PlainSHA256, PlainSizeBytes: sl.PlainSize,
 		Compression: "gzip", Encryption: "age", RecipientCount: len(recipients),
-		ContainsWrappedSecrets: true, IncludesMasterKey: false, Bundle: pl.bundleKind, IncludesAlerting: pl.hasAlerting, AlertingWarning: pl.alertingWarning,
+		ContainsWrappedSecrets: true, IncludesMasterKey: false, Bundle: pl.bundleKind, IncludesAlerting: pl.hasAlerting, AlertingWarning: pl.alertingWarning, Certs: pl.certs,
 	}
 	// The slot's old manifest goes first so a half-written ciphertext is never described by a stale one.
 	_ = bucket.Delete(ctx, ManifestKey(key))

@@ -323,3 +323,43 @@ func TestSpreadStaleNodeTrackedBeforeCommit(t *testing.T) {
 		t.Fatalf("tracked at commit = %v, want the dropped node B stored before the placement stops naming it", atCommit)
 	}
 }
+
+func TestPerNodeServiceFollowsNodeList(t *testing.T) {
+	svc := spreadSvc(1)
+	svc.Workload = "per-node"
+	h := newSpreadHarness(svc, []string{"", "n1"})
+	var setErr error
+	set := func(_ context.Context, _ string, n int) error { svc.Replicas = n; return setErr }
+	pass := func() {
+		t.Helper()
+		c := h.controllerWith(func(d *SpreadDeps) { d.SetReplicas = set })
+		if _, err := c.Reconcile(context.Background()); err != nil {
+			t.Fatalf("Reconcile() error = %v", err)
+		}
+		if n := len(h.commits); n > 0 {
+			svc.ReplicaNodes = h.commits[n-1]
+		}
+	}
+	pass()
+	if svc.Replicas != 2 || len(h.rts["n1"].names()) != 1 || len(h.rts[""].names()) != 1 {
+		t.Fatalf("one replica per node: replicas=%d cp=%v n1=%v", svc.Replicas, h.rts[""].names(), h.rts["n1"].names())
+	}
+
+	h.planNode = []string{"", "n1", "n2"} // a node joins
+	pass()
+	if svc.Replicas != 3 || len(h.rts["n2"].names()) != 1 {
+		t.Fatalf("joined node must get a replica: replicas=%d n2=%v", svc.Replicas, h.rts["n2"].names())
+	}
+
+	h.planNode = []string{"", "n2"} // n1 drained
+	pass()
+	if svc.Replicas != 2 || len(h.rts["n1"].names()) != 0 {
+		t.Fatalf("drained node must lose its replica: replicas=%d n1=%v", svc.Replicas, h.rts["n1"].names())
+	}
+
+	h.planNode = nil // node list unreadable: keep the committed placement
+	pass()
+	if svc.Replicas != 2 || len(h.rts["n2"].names()) != 1 {
+		t.Fatalf("an empty plan must keep replicas: replicas=%d n2=%v", svc.Replicas, h.rts["n2"].names())
+	}
+}

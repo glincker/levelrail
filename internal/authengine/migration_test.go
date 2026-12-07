@@ -17,6 +17,7 @@ var librarySlices = []struct {
 }{
 	{"../store/migrations/0372_authengine_tables.sql", 9},
 	{"../store/migrations/0750_authengine_enterprise.sql", 7},
+	{"../store/migrations/3422_authengine_account_features.sql", 31},
 }
 
 func TestMigrationMatchesLibrary(t *testing.T) {

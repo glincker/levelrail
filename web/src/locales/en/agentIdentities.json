@@ -99,5 +99,31 @@
     "badge": "Unenrolled",
     "enrol": "Create identity",
     "enrolFor": "Create identity for {{name}}"
+  },
+  "signIn": {
+    "title": "Approve an AI agent",
+    "description": "Type the code the agent showed you. Check who asked, then choose what it may do.",
+    "pageTitle": "AI agent sign-in",
+    "pageDescription": "An AI agent asked to sign in as its own identity. Only you can approve it.",
+    "code": "Code from the agent",
+    "check": "Check code",
+    "agent": "Agent",
+    "client": "Client",
+    "selfDeclared": "self declared",
+    "purpose": "Purpose",
+    "from": "From",
+    "asked": "Asked for",
+    "askedNothing": "nothing specific",
+    "otherNetwork": "This request came from a different network than you. Approve it only if you started this agent yourself.",
+    "otherNetworkShort": "Other network",
+    "ceiling": "You can grant only abilities you hold. Root and secret writes are never granted to an agent.",
+    "approve": "Approve agent",
+    "deny": "Deny",
+    "approved": "Approved. The agent picks up its own token on its next check.",
+    "denied": "Denied. The agent was told no.",
+    "waitingTitle_one": "{{count}} AI agent waiting to sign in",
+    "waitingTitle_other": "{{count}} AI agents waiting to sign in",
+    "waitingDescription": "Approve only an agent you started. Ask it for the code it shows.",
+    "enterCode": "Enter a code"
   }
 }

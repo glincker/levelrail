@@ -219,7 +219,7 @@ func init() {
 		Env: "APP_CONTAINERS_RESTART_POLICY", Apply: ApplyLive, AllowedStrings: []string{"unless-stopped", "on-failure", "no"},
 		TitleKey: "runtimeSettings:items.containersRestartPolicy.title", DescKey: "runtimeSettings:items.containersRestartPolicy.description",
 		Title:       "Container restart policy",
-		Description: "Docker restart policy for long-running app containers, so apps come back after a host reboot or Docker restart. On a small host (1 GB) many apps starting at boot at once compete for memory; use no to rely on the control plane's sequential start. Applies to containers created on the next deploy or recreate; existing containers keep their old policy.",
+		Description: "Docker restart policy for long-running app and managed database containers, so they come back after a host reboot or Docker restart. On a small host (1 GB) many apps starting at boot at once compete for memory; use no to rely on the control plane's sequential start. Applies to app containers created on the next deploy or recreate; existing app containers keep their old policy. Running database containers are updated in place on the next reconcile pass, without a restart.",
 	})
 	Register(Definition{
 		Key: KeyDatabasesPoolerDefault, Category: CategoryDeploys, Kind: KindString, Default: "off",

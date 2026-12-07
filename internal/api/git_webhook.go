@@ -146,6 +146,9 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string, gs store.GitSource, body []byte, header http.Header) (status int, message string) {
 	if webhook.IsPullRequestEvent(header) {
 		prEv, err := webhook.ParsePullRequestEventForProvider(body, header)
+		if errors.Is(err, webhook.ErrPullRequestActionIgnored) {
+			return http.StatusOK, "ignored: this pull request action needs no preview change\n"
+		}
 		if err != nil {
 			rt.logger.Warn("api: git push webhook: malformed pull request payload", slog.String("error", err.Error()), slog.String("name", name))
 			return http.StatusBadRequest, "malformed payload"
@@ -518,6 +521,12 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 		return http.StatusInternalServerError, "deploy failed"
 	}
 	defer cleanup()
+	if order != nil && order.Automatic && order.Before == "" && order.CommitAt.IsZero() {
+		// A replayed deploy has no push payload, so read the commit ordering from the checkout.
+		o := *order
+		o.Before, o.CommitAt = checkoutCommitOrder(sourceDir, checkoutRef)
+		order = &o
+	}
 
 	// Services fan out via DeploySpec. validateGitSourceServices makes them mutually exclusive with AdditionalServices, so this is the one decision point.
 	// A never-deployed app whose repo has only a Procfile fans out too; a deployed app keeps its single-service route.

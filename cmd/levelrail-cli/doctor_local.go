@@ -99,7 +99,7 @@ func localDiskCheck(lookupEnv func(string) (string, bool)) doctorCheckResource {
 	if free < warn {
 		c.Status = "warn"
 		c.Message = fmt.Sprintf("%s free, below the %s warning threshold", diskspace.HumanBytes(free), diskspace.HumanBytes(warn))
-		c.Fix = "free disk space, for example docker system prune after checking what it would remove"
+		c.Fix = "free disk space; on a running control plane use \"janitor run --dry-run\", then \"janitor run\", which keeps live and rollback images"
 		return c
 	}
 	c.Status, c.Message = "ok", diskspace.HumanBytes(free)+" free"

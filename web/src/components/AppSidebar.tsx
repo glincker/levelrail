@@ -101,20 +101,20 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" variant="floating">
-      <SidebarHeader className="min-h-12 justify-center gap-0 px-2 py-1 group-data-[collapsible=icon]:items-center">
+      <SidebarHeader className="min-h-14 justify-center gap-0 px-2 py-1 group-data-[collapsible=icon]:items-center">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               render={<Link to="/" />}
-              className="cursor-pointer gap-2 rounded-md transition-colors duration-150 ease-out motion-reduce:transition-none data-[slot=sidebar-menu-button]:!p-1 h-7 hover:bg-sidebar-accent/70 active:bg-sidebar-accent"
+              className="cursor-pointer gap-2 rounded-md transition-colors duration-150 ease-out motion-reduce:transition-none data-[slot=sidebar-menu-button]:!p-1 h-10 hover:bg-sidebar-accent/70 active:bg-sidebar-accent"
             >
               {stockWordmark ? (
                 <>
                   <BrandWordmark
-                    width={80}
-                    height={28}
-                    className="h-7 w-auto group-data-[collapsible=icon]:hidden"
+                    width={114}
+                    height={40}
+                    className="h-10 w-auto group-data-[collapsible=icon]:hidden"
                   />
                   <span className="relative hidden size-5 shrink-0 items-center justify-center text-sm font-bold text-foreground group-data-[collapsible=icon]:flex">
                     <BrandMarkGlyph svgWrapperClassName="flex size-5 items-center justify-center [&_svg]:size-full" />

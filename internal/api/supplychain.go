@@ -32,6 +32,7 @@ type SupplyChainService interface {
 	DeleteException(ctx context.Context, app, id string) (supplychain.Exception, bool, error)
 	Exceptions(ctx context.Context, app string) ([]supplychain.Exception, error)
 	ExceptionMaxDays(ctx context.Context) int
+	Search(ctx context.Context, q supplychain.SearchQuery) (supplychain.SearchResult, error)
 }
 
 // SetSupplyChain enables the SBOM and scan routes.

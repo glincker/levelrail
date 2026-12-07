@@ -53,7 +53,11 @@
     "saving": "作成中...",
     "created": "モニター{{name}}を作成しました",
     "error": "モニターを作成できませんでした: {{message}}",
-    "urlPlaceholder": "https://example.com/health"
+    "urlPlaceholder": "https://example.com/health",
+    "controlPlane": "コントロールプレーン",
+    "locations": "確認元",
+    "locationsHint": "応答した拠点の過半数が失敗した場合のみダウンです。応答が半数以下の場合は不明です。",
+    "locationsRequired": "場所を 1 つ以上選択してください。"
   },
   "delete": {
     "action": "{{name}}を削除",
@@ -181,5 +185,12 @@
         "monitor": "モニター"
       }
     }
+  },
+  "location": {
+    "ok": "正常",
+    "fail": "失敗",
+    "unsupported": "エージェントが古すぎます",
+    "unreachable": "応答なし",
+    "refused": "対象は拒否されました"
   }
 }

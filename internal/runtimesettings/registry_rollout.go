@@ -14,19 +14,23 @@ import (
 // Platform defaults for rolling deploys and staged canaries. An app's own
 // rollout or canary block still wins; the env names only seed these.
 const (
-	KeyRolloutMaxSurge       = "rollout.max_surge"
-	KeyRolloutMaxUnavailable = "rollout.max_unavailable"
-	KeyRolloutMinAvailable   = "rollout.min_available"
-	KeyCanaryStages          = "canary.stages"
-	KeyCanaryInterval        = "canary.interval"
-	KeyCanaryMaxErrorRate    = "canary.max_error_rate"
-	SettingCanaryMaxP95Ratio = "canary.max_p95_ratio"
-	KeyCanaryMinRequests     = "canary.min_requests"
-	SettingCanaryP95FloorMS  = "canary.p95_floor_ms"
-	KeyCanaryTick            = "canary.tick"
-	KeyCanarySticky          = "canary.sticky"
-	KeyCanaryMaxHealthFails  = "canary.max_health_failures"
-	KeyCanaryAlertRuleID     = "canary.alert_rule_id"
+	KeyRolloutMaxSurge         = "rollout.max_surge"
+	KeyRolloutMaxUnavailable   = "rollout.max_unavailable"
+	KeyRolloutMinAvailable     = "rollout.min_available"
+	KeyRolloutProgressDeadline = "rollout.progress_deadline"
+	KeyRolloutMinReady         = "rollout.min_ready"
+	KeyRolloutDrainDelay       = "rollout.drain_delay"
+	KeyCanaryStages            = "canary.stages"
+	KeyCanaryInterval          = "canary.interval"
+	KeyCanaryMaxErrorRate      = "canary.max_error_rate"
+	SettingCanaryMaxP95Ratio   = "canary.max_p95_ratio"
+	KeyCanaryMinRequests       = "canary.min_requests"
+	SettingCanaryP95FloorMS    = "canary.p95_floor_ms"
+	KeyCanaryTick              = "canary.tick"
+	KeyCanarySticky            = "canary.sticky"
+	KeyCanaryMaxHealthFails    = "canary.max_health_failures"
+	KeyCanaryAlertRuleID       = "canary.alert_rule_id"
+	KeyRolloutBudgetExtra      = "rollout.budget_extra"
 )
 
 // rolloutEnvKeys maps each env name the policy packages read to its setting.
@@ -34,6 +38,10 @@ var rolloutEnvKeys = map[string]string{
 	rolloutpolicy.EnvMaxSurge:         KeyRolloutMaxSurge,
 	rolloutpolicy.EnvMaxUnavailable:   KeyRolloutMaxUnavailable,
 	rolloutpolicy.EnvMinAvailable:     KeyRolloutMinAvailable,
+	rolloutpolicy.EnvProgressDeadline: KeyRolloutProgressDeadline,
+	rolloutpolicy.EnvMinReady:         KeyRolloutMinReady,
+	rolloutpolicy.EnvDrainDelay:       KeyRolloutDrainDelay,
+	rolloutpolicy.EnvBudgetExtra:      KeyRolloutBudgetExtra,
 	canarypolicy.EnvStages:            KeyCanaryStages,
 	canarypolicy.EnvInterval:          KeyCanaryInterval,
 	canarypolicy.EnvMaxErrorRate:      KeyCanaryMaxErrorRate,
@@ -48,6 +56,11 @@ var rolloutEnvKeys = map[string]string{
 
 func rolloutValueCheck(canonical string) error {
 	_, _, err := rolloutpolicy.ParseValue(canonical)
+	return err
+}
+
+func rolloutWindowCheck(canonical string) error {
+	_, err := rolloutpolicy.ParseWindow(canonical)
 	return err
 }
 
@@ -87,6 +100,30 @@ func init() {
 		Env: rolloutpolicy.EnvMinAvailable, Apply: ApplyLive, CheckValue: rolloutValueCheck,
 		Title:       "Default min available replicas",
 		Description: "Replicas that must keep serving during a rollout or a restart, as a whole number or a percent. 0 sets no floor. An app's own rollout block wins. The next rollout uses a changed value.",
+	})
+	Register(Definition{
+		Key: KeyRolloutProgressDeadline, Category: CategoryDeploys, Kind: KindString, Default: "",
+		Env: rolloutpolicy.EnvProgressDeadline, Apply: ApplyLive, CheckValue: rolloutWindowCheck,
+		Title:       "Rollout progress deadline",
+		Description: "How long a rolling deploy may run, paused time excluded, before it stops starting the new release and leaves the previous release serving, such as 10m. An empty value turns it off. An app's own rollout block wins. The next rollout uses a changed value.",
+	})
+	Register(Definition{
+		Key: KeyRolloutMinReady, Category: CategoryDeploys, Kind: KindString, Default: "",
+		Env: rolloutpolicy.EnvMinReady, Apply: ApplyLive, CheckValue: rolloutWindowCheck,
+		Title:       "Rollout min ready time",
+		Description: "How long each new wave must stay ready before the next wave starts, such as 30s. An empty value starts the next wave at once. An app's own rollout block wins. The next rollout uses a changed value.",
+	})
+	Register(Definition{
+		Key: KeyRolloutDrainDelay, Category: CategoryDeploys, Kind: KindString, Default: "",
+		Env: rolloutpolicy.EnvDrainDelay, Apply: ApplyLive, CheckValue: rolloutWindowCheck,
+		Title:       "Rollout drain delay",
+		Description: "How long a replaced replica keeps serving after it leaves the load balancer, so in flight requests finish, such as 20s. An empty value adds no extra delay beyond the deploy drain timeout. An app's own rollout block wins. The next rollout uses a changed value.",
+	})
+	Register(Definition{
+		Key: KeyRolloutBudgetExtra, Category: CategoryDeploys, Kind: KindBool, Default: "true",
+		Env: rolloutpolicy.EnvBudgetExtra, Apply: ApplyLive,
+		Title:       "Min available also guards autoscale",
+		Description: "When on, autoscale never scales an app below its min_available replicas. Manual restarts, stops, scheduled restarts, node drains and rolling deploys always honor min_available. A change applies on the next autoscale tick.",
 	})
 	Register(Definition{
 		Key: KeyCanaryStages, Category: CategoryDeploys, Kind: KindString, Default: "10,25,50,100",

@@ -9,9 +9,9 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-func newWebhookQueueRouter(t *testing.T) (*Router, *store.DB, *gateBuilder, store.GitSource) {
+func newWebhookQueueRouter(t *testing.T, opts ...Option) (*Router, *store.DB, *gateBuilder, store.GitSource) {
 	t.Helper()
-	rt, db, _, gb := newQueueRouter(t)
+	rt, db, _, gb := newQueueRouter(t, opts...)
 	gs := store.GitSource{ServiceName: "web", RepoURL: "https://github.com/org/web.git", Branch: "main", BuildType: "dockerfile"}
 	if err := db.SaveGitSource(context.Background(), gs); err != nil {
 		t.Fatal(err)

@@ -81,6 +81,7 @@ type BackupHistory struct {
 // empty, so every existing caller (database backups, which never set it)
 // keeps writing the identical row shape it always has.
 func (db *DB) StartBackupHistory(ctx context.Context, h BackupHistory) error {
+	defer db.noteChange(ChangeBackups)
 	kind := h.ResourceKind
 	if kind == "" {
 		kind = BackupResourceKindDatabase
@@ -109,6 +110,7 @@ func (db *DB) StartBackupHistory(ctx context.Context, h BackupHistory) error {
 // Runner while streaming it to the upload target; empty on a failed
 // attempt, since there is no complete dump to have hashed.
 func (db *DB) FinishBackupHistory(ctx context.Context, id, status string, sizeBytes int64, checksum, errMsg, finishedAt string) error {
+	defer db.noteChange(ChangeBackups)
 	res, err := db.ExecContext(ctx, `
 		UPDATE backup_history
 		SET status = ?, size_bytes = ?, checksum_sha256 = ?, error = ?, finished_at = ?
@@ -158,6 +160,7 @@ func (db *DB) GetBackupHistory(ctx context.Context, id string) (BackupHistory, e
 // object first (internal/backup.DeleteRunner does this); this only ever
 // touches the store row.
 func (db *DB) DeleteBackupHistory(ctx context.Context, id string) error {
+	defer db.noteChange(ChangeBackups)
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: delete backup history %q: %w", id, err)
@@ -215,6 +218,7 @@ type PrunedBackup struct {
 // databaseName that violates either retention limit: beyond the newest
 // keep (ordered by started_at), or older than olderThan, and returns the.
 func (db *DB) PruneBackupHistory(ctx context.Context, databaseName string, keep int, olderThan time.Time) ([]PrunedBackup, error) {
+	defer db.noteChange(ChangeBackups)
 	countActive := keep > 0
 	ageActive := !olderThan.IsZero()
 	if !countActive && !ageActive {
@@ -440,6 +444,7 @@ func (db *DB) ListServiceVolumeBackupHistory(ctx context.Context, serviceName, v
 // comment for the count/age semantics), scoped to serviceName/volumeName
 // and resource_kind = 'volume' instead of a single database_name.
 func (db *DB) PruneServiceVolumeBackupHistory(ctx context.Context, serviceName, volumeName string, keep int, olderThan time.Time) ([]PrunedBackup, error) {
+	defer db.noteChange(ChangeBackups)
 	countActive := keep > 0
 	ageActive := !olderThan.IsZero()
 	if !countActive && !ageActive {

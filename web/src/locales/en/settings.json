@@ -3131,7 +3131,18 @@
     "lastDrill": "Last restore drill",
     "drillIdentity": "Drill identity",
     "identityConfigured": "configured, drills decrypt and restore fully",
-    "identityMissing": "not configured, drills verify checksums only (APP_CONTROL_PLANE_DRILL_IDENTITY_FILE)"
+    "identityMissing": "not configured, drills verify checksums only (APP_CONTROL_PLANE_DRILL_IDENTITY_FILE)",
+    "lastGameDay": "Last game day",
+    "gameDayNever": "never run (levelrail-cli control-plane gameday)",
+    "gameDaySummary": "{{when}}, {{state}}, recovery {{rto}}, data loss window {{rpo}}{{note}}",
+    "gameDayOver": ", over target",
+    "gameDayPassed": "passed",
+    "gameDayFailed": "failed",
+    "gameDayNoRpo": "not measured",
+    "secondCopy": "Second destination",
+    "copySummary": "{{name}}, last copy {{when}}",
+    "copyNever": "{{name}}, no copy yet",
+    "copyBehind": "{{name}}, behind by {{lag}}"
   },
   "buildCache": {
     "modeMax": "max (cache every layer, fastest rebuilds)",
@@ -3666,6 +3677,7 @@
     "cancel": "Cancel",
     "started": "Recovery started",
     "empty": "No plan or run yet. Start with a dry run.",
+    "estimate": "Expected restore time about {{time}}, from past restore drills.",
     "noItems": "No databases or app volumes to restore.",
     "summary": "{{restorable}} to restore, {{succeeded}} done, {{failed}} failed, {{blocked}} blocked, {{skipped}} skipped. Data loss window: {{window}}.",
     "backupAge": "backup {{age}} old",
@@ -4558,7 +4570,9 @@
     "drilling": "Testing...",
     "drillPass": "Restore test passed. Your newest backup can be restored.",
     "drillFail": "Restore test failed. Take a fresh backup and test again.",
-    "drillError": "Restore test could not run"
+    "drillError": "Restore test could not run",
+    "footerKept": "Scheduled snapshots kept: {{retain}}.",
+    "footer": "Manual backups are never deleted automatically."
   },
   "localBackupStatus": {
     "title": "Local backups",

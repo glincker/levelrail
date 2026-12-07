@@ -29,6 +29,7 @@ type AgentStore interface {
 	RevokeAllAgents(ctx context.Context, actor string) error
 	SetAgentProductionApproval(ctx context.Context, id, approver string) error
 	TouchAgent(ctx context.Context, id string) error
+	AgentSignInStore
 }
 
 // agentClientKinds are self declared and never verified.
@@ -236,17 +237,13 @@ func (rt *Router) handleCreateAgent(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, fmt.Sprintf("expires_in_days must be from 1 to %d", maxDays))
 		return
 	}
-	id, err := randomTokenID()
+	id, err := newAgentID()
 	if err != nil {
 		rt.internalError(w, "api: create agent: generate id failed", err)
 		return
 	}
-	now := time.Now().UTC()
-	a := store.Agent{
-		ID: "agt_" + strings.TrimPrefix(id, "tok_"), OwnerUserID: ownerID, Name: label.Name, Description: label.Description,
-		ClientKind: req.ClientKind, Status: store.AgentStatusActive, Abilities: slices.Compact(slices.Sorted(slices.Values(req.Abilities))),
-		ProductionRequested: req.Production, CreatedAt: now, ExpiresAt: now.Add(time.Duration(days) * 24 * time.Hour),
-	}
+	a := newAgentRecord(id, ownerID, label, req.ClientKind, req.Abilities, days)
+	a.ProductionRequested = req.Production
 	if err := rt.agents.SaveAgent(r.Context(), a); err != nil {
 		rt.internalError(w, "api: create agent failed", err)
 		return
@@ -255,26 +252,40 @@ func (rt *Router) handleCreateAgent(w http.ResponseWriter, r *http.Request) {
 	rt.issueAgentToken(w, r, a, http.StatusCreated)
 }
 
-// issueAgentToken mints a token linked to a. The plaintext is returned only after the link is stored.
-func (rt *Router) issueAgentToken(w http.ResponseWriter, r *http.Request, a store.Agent, status int) {
-	ctx := r.Context()
+func newAgentID() (string, error) {
+	id, err := randomTokenID()
+	if err != nil {
+		return "", err
+	}
+	return "agt_" + strings.TrimPrefix(id, "tok_"), nil
+}
+
+// newAgentRecord builds an active, non production agent; callers vet the label, kind, abilities and lifetime first.
+func newAgentRecord(id, ownerID string, label agentIdentity, clientKind string, abilities []string, days int) store.Agent {
+	now := time.Now().UTC()
+	return store.Agent{
+		ID: id, OwnerUserID: ownerID, Name: label.Name, Description: label.Description,
+		ClientKind: clientKind, Status: store.AgentStatusActive, Abilities: slices.Compact(slices.Sorted(slices.Values(abilities))),
+		CreatedAt: now, ExpiresAt: now.Add(time.Duration(days) * 24 * time.Hour),
+	}
+}
+
+// mintAgentToken mints a token linked to a and returns its plaintext and row id, only after the link is stored.
+func (rt *Router) mintAgentToken(ctx context.Context, a store.Agent) (raw, tokenID string, err error) {
 	legacyID, err := randomTokenID()
 	if err != nil {
-		rt.internalError(w, "api: agent token: generate id failed", err)
-		return
+		return "", "", fmt.Errorf("generate id: %w", err)
 	}
 	// Linked before the token exists, so it is never usable as an unlinked token.
 	if err := rt.agents.LinkAgentToken(ctx, legacyID, a.ID); err != nil {
-		rt.internalError(w, "api: agent token: link failed", err)
-		return
+		return "", "", fmt.Errorf("link: %w", err)
 	}
 	expires := a.ExpiresAt
 	raw, rec, err := rt.authLib.tokens.MintToken(ctx, authengine.MintInput{
 		OwnerLegacyID: a.OwnerUserID, Name: "agent: " + a.Name, Abilities: a.Abilities, ExpiresAt: &expires, AgentName: a.Name,
 	})
 	if err != nil {
-		rt.internalError(w, "api: agent token: mint failed", err)
-		return
+		return "", "", fmt.Errorf("mint: %w", err)
 	}
 	err = rt.tokens.SaveAPIToken(ctx, store.APIToken{
 		ID: legacyID, Name: rec.Name, TokenHash: rec.HashHex, Abilities: a.Abilities, CreatedAt: rec.CreatedAt,
@@ -287,7 +298,17 @@ func (rt *Router) issueAgentToken(w http.ResponseWriter, r *http.Request, a stor
 		if rerr := rt.authLib.tokens.RevokeToken(ctx, rec.EngineID); rerr != nil {
 			rt.logger.Error("api: agent token: revoke after failed save", slog.String("token_id", legacyID), slog.String("error", rerr.Error()))
 		}
-		rt.internalError(w, "api: agent token: save failed", err)
+		return "", "", fmt.Errorf("save: %w", err)
+	}
+	return raw, legacyID, nil
+}
+
+// issueAgentToken mints a token for a and writes it as the response.
+func (rt *Router) issueAgentToken(w http.ResponseWriter, r *http.Request, a store.Agent, status int) {
+	ctx := r.Context()
+	raw, _, err := rt.mintAgentToken(ctx, a)
+	if err != nil {
+		rt.internalError(w, "api: agent token failed", err)
 		return
 	}
 	res, err := rt.toAgentResource(ctx, a)

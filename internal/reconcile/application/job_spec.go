@@ -33,6 +33,12 @@ func (c *Controller) BuildJobSpec(ctx context.Context, desired *store.DesiredSer
 	if len(command) == 0 {
 		return JobSpec{}, fmt.Errorf("build job spec: command is required")
 	}
+	return c.buildContainerSpec(ctx, desired, name, command, res)
+}
+
+// buildContainerSpec is BuildJobSpec with an optional command: empty keeps
+// the image's own entrypoint, as a sidecar running its own image needs.
+func (c *Controller) buildContainerSpec(ctx context.Context, desired *store.DesiredService, name string, command []string, res *docker.Resources) (JobSpec, error) {
 	env, err := c.resolveEnv(ctx, desired)
 	if err != nil {
 		return JobSpec{}, fmt.Errorf("resolve env: %w", err)
@@ -53,8 +59,12 @@ func (c *Controller) BuildJobSpec(ctx context.Context, desired *store.DesiredSer
 	spec.GPU = nil
 	spec.Labels = nil
 	spec.Env = env
-	spec.Entrypoint = []string{command[0]}
-	spec.Command = append([]string(nil), command[1:]...)
+	if len(command) > 0 {
+		spec.Entrypoint = []string{command[0]}
+		spec.Command = append([]string(nil), command[1:]...)
+	} else {
+		spec.Entrypoint, spec.Command = nil, nil
+	}
 	spec.ForcePull = false
 	if c.instanceID != "" {
 		spec.Labels = mergeLabel(spec.Labels, appspec.InstanceLabelKey, c.instanceID)

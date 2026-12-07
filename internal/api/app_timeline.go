@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/base64"
 	"errors"
 	"fmt"
@@ -128,16 +129,12 @@ func (rt *Router) handleAppTimeline(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if rt.deployAttempts != nil {
-		attempts, err := rt.deployAttempts.ListDeployAttempts(r.Context(), name)
+		list, err := rt.timelineAttemptItems(r.Context(), name, cursor, limit+1)
 		if err != nil {
 			rt.internalError(w, "api: timeline: list deploy attempts failed", err, slog.String("name", name))
 			return
 		}
-		for _, it := range attemptTimelineItems(attempts) {
-			if timelineBefore(it.At, it.ID, cursor) {
-				items = append(items, it)
-			}
-		}
+		items = append(items, list...)
 	}
 
 	items = append(items, rt.deliveryTimelineItems(r.Context(), name, cursor, limit+1)...)
@@ -262,4 +259,62 @@ func attemptDetail(a store.DeployAttempt) string {
 		parts = append(parts, msg)
 	}
 	return strings.Join(parts, "; ")
+}
+
+// timelineAttemptItems returns up to want attempt items older than cursor. A
+// store with bounded reads fetches that window plus one row of context, and
+// asks one index-only query for the images older history deployed, so rollback
+// labels match the full history without reading it.
+func (rt *Router) timelineAttemptItems(ctx context.Context, name string, cursor *store.AppEventCursor, want int) ([]timelineItem, error) {
+	p, ok := rt.deployAttempts.(deployAttemptPager)
+	if !ok {
+		attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+		if err != nil {
+			return nil, err
+		}
+		var out []timelineItem
+		for _, it := range attemptTimelineItems(attempts) {
+			if timelineBefore(it.At, it.ID, cursor) {
+				out = append(out, it)
+			}
+		}
+		return out, nil
+	}
+	var after *store.DeployAttemptKey
+	if cursor != nil {
+		// Equal timestamps are filtered below, so start at the cursor instant inclusive.
+		after = &store.DeployAttemptKey{StartedAt: cursor.At.UTC().Add(time.Nanosecond).Format(time.RFC3339Nano), ID: ""}
+	}
+	// Two rows beyond want: the predecessor and the first row the rollback rule looks past.
+	rows, err := p.ListDeployAttemptsPage(ctx, name, after, want+2)
+	if err != nil {
+		return nil, err
+	}
+	var beyond map[string]bool
+	if len(rows) == want+2 {
+		if beyond, err = p.SucceededDeployImagesBefore(ctx, name, store.KeyOf(rows[len(rows)-1])); err != nil {
+			return nil, err
+		}
+	}
+	var out []timelineItem
+	for i, a := range rows {
+		if i >= want+1 {
+			break
+		}
+		rollback := windowRollback(a, rows[i+1:], beyond)
+		it := attemptTimelineItem(a, rollback)
+		if timelineBefore(it.At, it.ID, cursor) {
+			out = append(out, it)
+		}
+	}
+	return out, nil
+}
+
+// windowRollback is changes.IsRollbackAttempt with the rows past the window
+// summarised as the set of images they deployed successfully.
+func windowRollback(a store.DeployAttempt, older []store.DeployAttempt, beyond map[string]bool) bool {
+	if isRollbackAttempt(a, older) {
+		return true
+	}
+	return len(older) >= 1 && older[0].Image != a.Image && beyond[a.Image]
 }

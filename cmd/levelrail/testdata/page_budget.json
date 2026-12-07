@@ -1,0 +1,201 @@
+{
+  "fleet": {
+    "apps": 20,
+    "databases": 6,
+    "nodes": 3,
+    "deploys": 160,
+    "envs_per_app": 8,
+    "domains_per_app": 1,
+    "seed": 1
+  },
+  "settle_ms": 4500,
+  "time_rounds": 3,
+  "pages": [
+    {
+      "name": "home",
+      "path": "/",
+      "budget": {
+        "requests": 8,
+        "response_kb": 260,
+        "server_ms": 1000
+      },
+      "requests": [
+        "200 /api/v1/apps-deploy-attempts?names=perf-app-0000,perf-app-0001,perf-app-0002,perf-app-0003,perf-app-0004,perf-app-0005,perf-app-0006,perf-app-0007",
+        "SSE /api/v1/events/changes",
+        "200 /api/v1/home/bundle",
+        "200 /api/v1/shell",
+        "200 /api/v1/shell/live"
+      ],
+      "idle_requests": 57
+    },
+    {
+      "name": "apps list",
+      "path": "/apps",
+      "budget": {
+        "requests": 17,
+        "response_kb": 150,
+        "server_ms": 800
+      },
+      "requests": [
+        "200 /api/v1/apps-metrics",
+        "200 /api/v1/apps-summary",
+        "200 /api/v1/apps?limit=100",
+        "SSE /api/v1/events/changes",
+        "200 /api/v1/functions?window=1h",
+        "200 /api/v1/recently-deleted",
+        "200 /api/v1/saved-views?list=apps",
+        "200 /api/v1/setup/guide",
+        "200 /api/v1/shell",
+        "200 /api/v1/shell/live",
+        "200 /api/v1/static-sites",
+        "200 /api/v1/tags",
+        "200 /api/v1/traffic/summary"
+      ],
+      "idle_requests": 40
+    },
+    {
+      "name": "app overview",
+      "path": "/apps/perf-app-0001/overview",
+      "budget": {
+        "requests": 16,
+        "response_kb": 150,
+        "server_ms": 1500
+      },
+      "requests": [
+        "200 /api/v1/apps/perf-app-0001/bundle",
+        "200 /api/v1/apps/perf-app-0001/domains/perf-app-0001-0.stress.invalid/check?refresh=true",
+        "404 /api/v1/apps/perf-app-0001/git-source",
+        "SSE /api/v1/apps/perf-app-0001/logs/stream",
+        "200 /api/v1/apps/perf-app-0001/metrics?metric=cpu_percent&from={ago:15}&to={ago:0}",
+        "200 /api/v1/apps/perf-app-0001/metrics?metric=memory_limit_bytes&from={ago:15}&to={ago:0}",
+        "200 /api/v1/apps/perf-app-0001/metrics?metric=memory_usage_bytes&from={ago:15}&to={ago:0}",
+        "200 /api/v1/apps/perf-app-0001/requests?from={ago:30}&to={ago:0}&step=60s&compare=previous",
+        "200 /api/v1/apps/perf-app-0001/requests?from={ago:60}&to={ago:0}&step=2m",
+        "200 /api/v1/deployments/dpl_perf000043/timeline",
+        "SSE /api/v1/events/changes",
+        "200 /api/v1/shell",
+        "200 /api/v1/shell/live"
+      ],
+      "idle_requests": 104
+    },
+    {
+      "name": "app deploys",
+      "path": "/apps/perf-app-0001/deploys",
+      "budget": {
+        "requests": 28,
+        "response_kb": 120,
+        "server_ms": 500
+      },
+      "requests": [
+        "200 /api/v1/apps/perf-app-0001",
+        "500 /api/v1/apps/perf-app-0001/build-cache",
+        "200 /api/v1/apps/perf-app-0001/build-limits",
+        "200 /api/v1/apps/perf-app-0001/build-stats?limit=20",
+        "200 /api/v1/apps/perf-app-0001/changes?window=1s",
+        "200 /api/v1/apps/perf-app-0001/deploy-attempts",
+        "200 /api/v1/apps/perf-app-0001/deploys",
+        "404 /api/v1/apps/perf-app-0001/git-source",
+        "200 /api/v1/apps/perf-app-0001/maintenance",
+        "200 /api/v1/apps/perf-app-0001/network",
+        "200 /api/v1/apps/perf-app-0001/publish-lock",
+        "200 /api/v1/apps/perf-app-0001/requests?from={ago:60}&to={ago:0}&step=2m",
+        "200 /api/v1/apps/perf-app-0001/rollback-targets",
+        "200 /api/v1/apps/perf-app-0001/scheduled-deploys",
+        "200 /api/v1/apps/perf-app-0001/secret-leaks",
+        "200 /api/v1/apps/perf-app-0001/sleep",
+        "200 /api/v1/apps/perf-app-0001/timeline?limit=8",
+        "200 /api/v1/backups/coverage",
+        "200 /api/v1/builds/queue",
+        "200 /api/v1/deploy-approvals?status=pending&service=perf-app-0001",
+        "200 /api/v1/diagnose/app/perf-app-0001",
+        "SSE /api/v1/events/changes",
+        "200 /api/v1/go-live/status",
+        "200 /api/v1/organizations",
+        "200 /api/v1/shell",
+        "200 /api/v1/shell/live",
+        "200 /api/v1/static-sites"
+      ]
+    },
+    {
+      "name": "app logs",
+      "path": "/apps/perf-app-0001/logs",
+      "budget": {
+        "requests": 28,
+        "response_kb": 120,
+        "server_ms": 500
+      },
+      "requests": [
+        "200 /api/v1/apps/perf-app-0001",
+        "200 /api/v1/apps/perf-app-0001/deploy-attempts",
+        "200 /api/v1/apps/perf-app-0001/deploys",
+        "404 /api/v1/apps/perf-app-0001/git-source",
+        "200 /api/v1/apps/perf-app-0001/group",
+        "200 /api/v1/apps/perf-app-0001/log-budget",
+        "SSE /api/v1/apps/perf-app-0001/logs/stream",
+        "200 /api/v1/apps/perf-app-0001/maintenance",
+        "200 /api/v1/apps/perf-app-0001/network",
+        "200 /api/v1/apps/perf-app-0001/publish-lock",
+        "200 /api/v1/apps/perf-app-0001/requests?from={ago:60}&to={ago:0}&step=2m",
+        "200 /api/v1/apps/perf-app-0001/rollback-targets",
+        "200 /api/v1/apps/perf-app-0001/secret-leaks",
+        "200 /api/v1/apps/perf-app-0001/sleep",
+        "200 /api/v1/backups/coverage",
+        "200 /api/v1/deploy-approvals?status=pending&service=perf-app-0001",
+        "200 /api/v1/diagnose/app/perf-app-0001",
+        "SSE /api/v1/events/changes",
+        "200 /api/v1/go-live/status",
+        "200 /api/v1/logs/queries?app=perf-app-0001",
+        "200 /api/v1/logs/usage",
+        "200 /api/v1/organizations",
+        "200 /api/v1/shell",
+        "200 /api/v1/shell/live",
+        "200 /api/v1/static-sites"
+      ]
+    },
+    {
+      "name": "databases",
+      "path": "/databases",
+      "budget": {
+        "requests": 12,
+        "response_kb": 110,
+        "server_ms": 500
+      },
+      "requests": [
+        "200 /api/v1/databases",
+        "SSE /api/v1/events/changes",
+        "200 /api/v1/functions?window=1h",
+        "200 /api/v1/saved-views?list=databases",
+        "200 /api/v1/setup/guide",
+        "200 /api/v1/shell",
+        "200 /api/v1/shell/live",
+        "200 /api/v1/traffic/summary"
+      ]
+    },
+    {
+      "name": "nodes",
+      "path": "/nodes",
+      "budget": {
+        "requests": 19,
+        "response_kb": 120,
+        "server_ms": 500
+      },
+      "requests": [
+        "200 /api/v1/builders",
+        "SSE /api/v1/events/changes",
+        "200 /api/v1/functions?window=1h",
+        "200 /api/v1/node-pools",
+        "200 /api/v1/nodes/domains",
+        "200 /api/v1/nodes/join-tokens",
+        "200 /api/v1/nodes/resource-usage",
+        "200 /api/v1/nodes/version-skew",
+        "200 /api/v1/nodes/zones",
+        "200 /api/v1/nodes?limit=100&offset=0",
+        "200 /api/v1/setup/guide",
+        "200 /api/v1/shell",
+        "200 /api/v1/shell/live",
+        "200 /api/v1/system/resilience",
+        "200 /api/v1/traffic/summary"
+      ]
+    }
+  ]
+}

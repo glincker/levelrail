@@ -1,0 +1,74 @@
+package application
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/glincker/levelrail/internal/startupgate"
+	"github.com/glincker/levelrail/internal/store"
+)
+
+func startupProbeFor(desired *store.DesiredService) *store.ServiceProbe {
+	if desired.Health == nil {
+		return nil
+	}
+	return runnableProbe(desired.Health.Startup, desired.Port)
+}
+
+// checkReplicaStartup runs the startup probe for one replica until it passes
+// once. held is true while liveness must stay off. A replica that exhausts the
+// failure budget is restarted and judged again from scratch.
+func (c *Controller) checkReplicaStartup(ctx context.Context, target string, desired *store.DesiredService, cfg store.ServiceProbe, now time.Time) (held bool, out livenessOutcome) {
+	gate := c.liveness.startup
+	if gate.Open(target) {
+		return false, livenessOutcome{}
+	}
+	interval := cfg.Interval
+	if interval <= 0 {
+		interval = defaultStartupInterval
+	}
+	if !gate.Due(target, now, interval) {
+		return true, livenessOutcome{}
+	}
+	state, err := c.inspectByName(ctx, target)
+	if err != nil {
+		return true, livenessOutcome{severity: livenessProbeUnavailable, err: fmt.Errorf("startup probe: inspect %q: %w", target, err)}
+	}
+	if state == nil || !state.Running {
+		return true, livenessOutcome{}
+	}
+	at, err := c.probeTarget(ctx, state, cfg, desired.Port, desired.NodeID)
+	if err != nil {
+		return true, livenessOutcome{severity: livenessProbeUnavailable, err: fmt.Errorf("startup probe: %w", err)}
+	}
+	probeErr := c.prober().Check(ctx, at, cfg.ProbeConfig())
+	budget := cfg.Failures
+	if budget <= 0 {
+		budget = defaultStartupFailures
+	}
+	switch gate.Observe(target, probeErr == nil, budget, now) {
+	case startupgate.Started:
+		return false, livenessOutcome{}
+	case startupgate.Failed:
+		if err := c.restartReplica(ctx, state); err != nil {
+			return true, livenessOutcome{severity: livenessRestartFailed, err: fmt.Errorf("startup probe for %q failed %d times and the restart failed: %w", target, budget, err)}
+		}
+		c.liveness.reset(target, now)
+		return true, livenessOutcome{severity: livenessRestarted, err: fmt.Errorf("startup probe for %q failed %d times (%v), container restarted", target, budget, probeErr)} //nolint:errorlint // probeErr is the probe's own report
+	}
+	return true, livenessOutcome{}
+}
+
+// startupWindow is how long the startup probe may keep failing: interval times failures.
+func startupWindow(cfg store.ServiceProbe) time.Duration {
+	interval := cfg.Interval
+	if interval <= 0 {
+		interval = defaultStartupInterval
+	}
+	failures := cfg.Failures
+	if failures <= 0 {
+		failures = defaultStartupFailures
+	}
+	return interval * time.Duration(failures)
+}

@@ -96,7 +96,7 @@ func VerifiedFor(t Template) (VerifiedRecord, bool) {
 		return VerifiedRecord{}, false
 	}
 	// A recorded digest must still match the lock, else the tag was repushed.
-	if l, ok := lockData.Images[refs[0]]; ok && rec.Digest != "" && l.Digest != "" && rec.Digest != l.Digest {
+	if l, ok := lockData().Images[refs[0]]; ok && rec.Digest != "" && l.Digest != "" && rec.Digest != l.Digest {
 		return VerifiedRecord{}, false
 	}
 	return rec, true

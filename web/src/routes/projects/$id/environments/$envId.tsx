@@ -22,6 +22,8 @@ import { DeleteEnvironmentDialog } from '../../../../components/DeleteEnvironmen
 import { CloneEnvironmentDialog } from '../../../../components/CloneEnvironmentDialog'
 import { ProtectedEnvironmentToggle } from '../../../../components/ProtectedEnvironmentToggle'
 import { EnvironmentEnvEditor } from '../../../../components/EnvironmentEnvEditor'
+import { EnvironmentDefaultsCard } from '../../../../components/environments/EnvironmentDefaultsCard'
+import { QuotaCard } from '../../../../components/teams/QuotaCard'
 import { AllowedBuildersCard } from '../../../../components/environments/AllowedBuildersCard'
 import { SharedEnvSecretsCard } from '../../../../components/SharedEnvSecretsCard'
 import { AppRow, RowSkeleton } from '../../../../components/AppRow'
@@ -154,6 +156,8 @@ function EnvironmentDetailPage() {
       <EnvironmentEnvEditor environmentId={envId} />
       <SharedEnvSecretsCard scope="environment" id={envId} />
       <AllowedBuildersCard environmentId={envId} />
+      <QuotaCard scope="environment" scopeId={envId} />
+      <EnvironmentDefaultsCard environmentId={envId} />
 
       {siblingEnvironments.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">

@@ -112,3 +112,31 @@ func TestListServiceHeadsMatchesFullLoad(t *testing.T) {
 		}
 	}
 }
+
+func TestListServiceLabelHeadsMatchesFullLoad(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	seedListApps(t, db, 6)
+	if err := db.SaveDesiredService(ctx, DesiredService{
+		Name: "labeled", Image: "img:1", Port: 80, Labels: map[string]string{"restore-needs-attention": "env"},
+	}); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	full, err := db.ListDesiredServices(ctx)
+	if err != nil {
+		t.Fatalf("full: %v", err)
+	}
+	heads, err := db.ListServiceLabelHeads(ctx)
+	if err != nil {
+		t.Fatalf("heads: %v", err)
+	}
+	if len(heads) != len(full) {
+		t.Fatalf("%d heads, %d full", len(heads), len(full))
+	}
+	for i := range full {
+		h, s := heads[i], full[i]
+		if h.Name != s.Name || h.EnvironmentID != s.EnvironmentID || !reflect.DeepEqual(h.Labels, s.Labels) {
+			t.Fatalf("row %d: head %+v differs from full %+v", i, h, s)
+		}
+	}
+}

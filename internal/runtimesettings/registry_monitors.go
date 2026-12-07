@@ -11,3 +11,15 @@ func init() {
 		Description: "Run uptime monitors (http, tcp, tls, dns, ping and cron heartbeat checks). Turning it on starts the engine and turning it off stops it within seconds; saved monitors and history are kept.",
 	})
 }
+
+// KeyMonitorUnknownRounds is how many unjudged rounds in a row raise the unknown monitor alert.
+const KeyMonitorUnknownRounds = "monitors.unknown_alert_rounds"
+
+func init() {
+	Register(Definition{
+		Key: KeyMonitorUnknownRounds, Category: CategoryObservability, Kind: KindInt, Default: "5",
+		Env: "APP_MONITOR_UNKNOWN_ALERT_ROUNDS", Apply: ApplyLive, CheckValue: intRangeCheck(0, 10000),
+		Title:       "Unknown monitor alert after",
+		Description: "Check rounds in a row without enough location answers before the monitor_unknown alert fires, from 1 to 10000. 0 turns it off.",
+	})
+}

@@ -18,7 +18,9 @@ export function CleanupOverviewTab() {
   const { t } = useTranslation('cleanup')
   const isRoot = useIsRoot()
   const overview = useCleanupOverview()
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings(
+    (overview.data?.targets ?? []).map((x) => x.policy_key).filter(Boolean),
+  )
   const [category, setCategory] = useState<CleanupCategory | null>(null)
   const [reviewOnly, setReviewOnly] = useState(false)
   const reclaim = useReclaimable(overview.data?.targets ?? [])

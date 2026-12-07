@@ -105,6 +105,8 @@ export interface DeployAttempt {
   queue_position?: number
   /** The attempt this one retried or rebuilt, absent when it is not a rerun. */
   rerun_of?: string
+  /** Set when this deploy is an automatic retry of a network or rate limit failure. */
+  retry?: DeployAttemptRetry
   /** 1-based position in the rerun chain, computed by the server. */
   chain_position?: number
   /** Why a queued or held deploy waits, e.g. "waiting for #dep_x". */
@@ -122,4 +124,13 @@ export interface DeployAttempt {
   failure?: DeployFailure
   /** Single-deploy endpoint only: how the release container stopped. */
   exit?: ContainerExit
+}
+
+export interface DeployAttemptRetry {
+  attempt: number
+  max: number
+  /** The failure class that caused the retry, e.g. registry_rate_limited. */
+  code: string
+  /** When the retry starts, present only while it still waits. */
+  next_at?: string
 }

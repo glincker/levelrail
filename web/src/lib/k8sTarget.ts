@@ -24,7 +24,7 @@ export function splitClusterApps(apps: readonly AppListEntry[]): {
 
 // Off until the owner turns the runtime setting on; unreadable counts as off.
 export function useAppTargetEnabled(enabled: boolean): boolean {
-  const settings = useRuntimeSettings().data?.settings
+  const settings = useRuntimeSettings([SETTING_KEY]).data?.settings
   if (!enabled) return false
   return settings?.find((s) => s.key === SETTING_KEY)?.value === true
 }

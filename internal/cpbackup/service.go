@@ -30,6 +30,8 @@ const (
 	EnvDrillSchedule     = "APP_CONTROL_PLANE_DRILL_SCHEDULE"
 	EnvDrillIdentityFile = "APP_CONTROL_PLANE_DRILL_IDENTITY_FILE"
 	EnvGrace             = "APP_CONTROL_PLANE_DR_GRACE"
+	// EnvCopyLagAlert is shared with app backup copies: how long a backup may go without its second copy.
+	EnvCopyLagAlert = "APP_BACKUP_COPY_LAG_ALERT"
 )
 
 // Options tunes off-box backups and drills.
@@ -44,6 +46,8 @@ type Options struct {
 	Grace time.Duration
 	// OrphanAge is how old an object without its partner must be before pruning removes it.
 	OrphanAge time.Duration
+	// CopyLag is how long a backup may lack its second copy before it counts as behind.
+	CopyLag time.Duration
 }
 
 // DefaultOptions returns the built-in tuning: daily backups at 02:00, weekly drills.
@@ -51,7 +55,7 @@ func DefaultOptions() Options {
 	return Options{
 		Schedule: "0 2 * * *", DrillSchedule: "0 5 * * 0",
 		Retention: Retention{Daily: 7, Weekly: 4, Monthly: 6},
-		MaxPrune:  50, Tick: time.Minute, RetryAfter: 30 * time.Minute, Grace: 6 * time.Hour, OrphanAge: 24 * time.Hour,
+		MaxPrune:  50, Tick: time.Minute, RetryAfter: 30 * time.Minute, Grace: 6 * time.Hour, OrphanAge: 24 * time.Hour, CopyLag: time.Hour,
 	}
 }
 
@@ -71,7 +75,7 @@ func OptionsFromEnv(lookup func(string) (string, bool)) Options {
 			}
 		}
 	}
-	for env, dst := range map[string]*time.Duration{EnvTick: &o.Tick, EnvRetryAfter: &o.RetryAfter, EnvGrace: &o.Grace} {
+	for env, dst := range map[string]*time.Duration{EnvTick: &o.Tick, EnvRetryAfter: &o.RetryAfter, EnvGrace: &o.Grace, EnvCopyLagAlert: &o.CopyLag} {
 		if v, ok := lookup(env); ok {
 			if d, err := time.ParseDuration(strings.TrimSpace(v)); err == nil && d > 0 {
 				*dst = d
@@ -120,6 +124,7 @@ type SettingsStore interface {
 	UpdateCPDRConfig(ctx context.Context, s store.CPDRSettings, now time.Time) error
 	SetCPDRInstallID(ctx context.Context, id string) error
 	RecordCPDRBackup(ctx context.Context, at time.Time, key, runErr string) error
+	RecordCPDRCopy(ctx context.Context, at time.Time, key, runErr string) error
 	RecordCPDRDrill(ctx context.Context, at time.Time, ok, partial bool, detail string, ms int64) error
 	RecordCPDREscrow(ctx context.Context, at time.Time, masterFP string) error
 	AckCPDREscrow(ctx context.Context, at time.Time) error

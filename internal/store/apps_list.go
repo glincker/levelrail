@@ -192,27 +192,82 @@ func (db *DB) ListServiceHeads(ctx context.Context, f AppListFilter) ([]DesiredS
 		return nil, fmt.Errorf("store: list service heads: %w", err)
 	}
 	defer func() { _ = rows.Close() }()
-	var out []DesiredService
+	// Growing a slice of the wide DesiredService copied every row on each doubling; collect small heads, size once.
+	var heads []serviceHead
 	for rows.Next() {
 		var (
-			svc                  DesiredService
+			h                    serviceHead
 			envID                sql.NullString
 			domainsJSON, volumes string
 		)
-		if err := rows.Scan(&svc.Name, &svc.NodeID, &envID, &domainsJSON, &volumes); err != nil {
+		if err := rows.Scan(&h.name, &h.nodeID, &envID, &domainsJSON, &volumes); err != nil {
 			return nil, fmt.Errorf("store: scan service head row: %w", err)
 		}
-		svc.EnvironmentID = envID.String
-		if err := json.Unmarshal([]byte(domainsJSON), &svc.Domains); err != nil {
+		h.envID = envID.String
+		if err := json.Unmarshal([]byte(domainsJSON), &h.domains); err != nil {
 			return nil, fmt.Errorf("store: unmarshal service head domains: %w", err)
 		}
-		if err := json.Unmarshal([]byte(volumes), &svc.Volumes); err != nil {
+		if err := json.Unmarshal([]byte(volumes), &h.volumes); err != nil {
 			return nil, fmt.Errorf("store: unmarshal service head volumes: %w", err)
 		}
-		out = append(out, svc)
+		heads = append(heads, h)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("store: iterate service head rows: %w", err)
+	}
+	if len(heads) == 0 {
+		return nil, nil
+	}
+	out := make([]DesiredService, len(heads))
+	for i, h := range heads {
+		out[i] = DesiredService{Name: h.name, NodeID: h.nodeID, EnvironmentID: h.envID, Domains: h.domains, Volumes: h.volumes}
+	}
+	return out, nil
+}
+
+type serviceHead struct {
+	name, nodeID, envID string
+	domains             []string
+	volumes             []ServiceVolume
+}
+
+// ListServiceLabelHeads returns every non CI service ordered by name with only
+// Name, EnvironmentID and Labels set, for feed checks that scan the whole fleet.
+func (db *DB) ListServiceLabelHeads(ctx context.Context) ([]DesiredService, error) {
+	rows, err := db.reader().QueryContext(ctx, `SELECT name, environment_id, labels FROM desired_services WHERE kind <> 'ci' ORDER BY name`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list service label heads: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	type labelHead struct {
+		name, envID string
+		labels      map[string]string
+	}
+	var heads []labelHead
+	for rows.Next() {
+		var (
+			h      labelHead
+			envID  sql.NullString
+			labels string
+		)
+		if err := rows.Scan(&h.name, &envID, &labels); err != nil {
+			return nil, fmt.Errorf("store: scan service label head row: %w", err)
+		}
+		h.envID = envID.String
+		if err := decodeJSONCol(labels, &h.labels); err != nil {
+			return nil, fmt.Errorf("store: unmarshal service label head labels: %w", err)
+		}
+		heads = append(heads, h)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate service label head rows: %w", err)
+	}
+	if len(heads) == 0 {
+		return nil, nil
+	}
+	out := make([]DesiredService, len(heads))
+	for i, h := range heads {
+		out[i] = DesiredService{Name: h.name, EnvironmentID: h.envID, Labels: h.labels}
 	}
 	return out, nil
 }

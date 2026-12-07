@@ -15,6 +15,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import {
   deriveMonitorState,
+  latestByLocation,
   lastCheckAt,
   monitorTarget,
   uptimePercent,
@@ -28,6 +29,8 @@ import {
   useRotateMonitorToken,
   useSetMonitorEnabled,
 } from '../../queries/monitors'
+import { useNodeListOptional } from '../../queries/nodes'
+import { CONTROL_PLANE } from './LocationPicker'
 import type { Monitor } from '../../types/monitor'
 import { MonitorForm, PingPanel } from './MonitorForm'
 
@@ -75,6 +78,13 @@ export function MonitorRow({
   const last = lastCheckAt(data)
   const lastIso = last === undefined ? undefined : new Date(last).toISOString()
   const uptime = uptimePercent(data)
+  const byLocation = latestByLocation(data)
+  const { data: nodes } = useNodeListOptional()
+  const locationName = (id: string) => {
+    if (id === CONTROL_PLANE) return t('form.controlPlane')
+    const list = Array.isArray(nodes) ? nodes : []
+    return list.find((n) => n.id === id)?.name ?? id
+  }
   return (
     <li
       ref={ref}
@@ -147,6 +157,16 @@ export function MonitorRow({
           aria-hidden="true"
         />
       </Button>
+      {byLocation.length > 0 ? (
+        <ul className="flex basis-full flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {byLocation.map((r) => (
+            <li key={r.location}>
+              {locationName(r.location)}: {t(`location.${r.status}`)}
+              {r.status === 'ok' ? ` (${r.latency_ms} ms)` : ''}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </li>
   )
 }

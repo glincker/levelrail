@@ -18,10 +18,16 @@ const (
 	changeCompose
 	changeDatabases
 	changeIncidents
+	changeDeploys
+	changeBuilds
+	changePipelines
+	changeBackups
+	changeInbox
+	changeCertificates
 	changeTopicCount
 )
 
-var changeTopicNames = [changeTopicCount]string{"apps", "nodes", "alerts", "domains", "loadbalancers", "scheduled_tasks", "compose", "databases", "incidents"}
+var changeTopicNames = [changeTopicCount]string{"apps", "nodes", "alerts", "domains", "loadbalancers", "scheduled_tasks", "compose", "databases", "incidents", "deploys", "builds", "pipelines", "backups", "inbox", "certificates"}
 
 // changeEvent carries the resource name only so the stream can check read
 // access; the name never leaves the server.

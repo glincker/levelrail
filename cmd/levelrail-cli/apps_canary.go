@@ -35,9 +35,12 @@ func appsCanaryUsage(prog string) string {
   %[1]s apps canary start <app-name> --image <ref> [--weight 10]   run a new image beside the app and send it a share of traffic
   %[1]s apps canary start <app-name> --image <ref> --stages 10,25,50,100 [--interval 5m] [--max-error-rate 0.02] [--max-p95-ratio 1.5]
                                                                    staged canary: the control plane advances each stage and rolls back on a breach
+  %[1]s apps canary start <app-name> --image <ref> --steps 10:5m,50:manual,100
+                                                                   step plan: hold each weight for a duration or until you advance it
   %[1]s apps canary status <app-name>                              show the running canary
   %[1]s apps canary weight <app-name> --weight <0-99>              change the share (0 pauses it)
   %[1]s apps canary promote <app-name>                             deploy the canary image to the app, then remove the canary
+  %[1]s apps canary promote <app-name> --step                      move a staged canary past its current pause to the next step
   %[1]s apps canary abort <app-name>                               remove the canary, all traffic returns to the app
 
 A staged canary compares the canary's 5xx rate and p95 latency with the
@@ -56,6 +59,8 @@ func runAppsCanaryVerb(prog, verb string, args []string, stdout, stderr io.Write
 	image := fs.String("image", "", "image reference for the canary (start)")
 	weight := fs.Int("weight", 0, "percent of traffic for the canary, 1-99 (start, weight)")
 	stages := fs.String("stages", "", "staged canary: comma separated traffic percents, such as 10,25,50,100 (start)")
+	steps := fs.String("steps", "", "step plan: weight:pause pairs, such as 10:5m,50:manual,100 (start)")
+	step := fs.Bool("step", false, "move to the next step instead of promoting everything (promote)")
 	interval := fs.String("interval", "", "staged canary: how long each stage observes traffic, such as 5m (start)")
 	maxErr := fs.Float64("max-error-rate", 0, "staged canary: roll back when the canary 5xx rate exceeds the stable release by this fraction (start)")
 	maxP95 := fs.Float64("max-p95-ratio", 0, "staged canary: roll back when the canary p95 latency exceeds this multiple of the stable release (start)")
@@ -95,11 +100,19 @@ func runAppsCanaryVerb(prog, verb string, args []string, stdout, stderr io.Write
 			_, _ = fmt.Fprintf(stderr, "%s: apps canary start: %v\n", prog, err)
 			return exitUsage
 		}
+		if req.Steps, err = parseCanarySteps(*steps); err != nil {
+			_, _ = fmt.Fprintf(stderr, "%s: apps canary start: %v\n", prog, err)
+			return exitUsage
+		}
 		result, err = client.StartCanaryWith(ctx, appName, req)
 	case "weight":
 		result, err = client.SetCanaryWeight(ctx, appName, *weight)
 	case "promote":
-		result, err = client.PromoteCanary(ctx, appName)
+		if *step {
+			result, err = client.AdvanceCanaryStep(ctx, appName)
+		} else {
+			result, err = client.PromoteCanary(ctx, appName)
+		}
 	case "abort":
 		result, err = client.AbortCanary(ctx, appName)
 	default:
@@ -122,6 +135,22 @@ func parseCanaryStages(v string) ([]int, error) {
 			return nil, fmt.Errorf("--stages: %q is not a whole number", strings.TrimSpace(part))
 		}
 		out = append(out, n)
+	}
+	return out, nil
+}
+
+func parseCanarySteps(v string) ([]apiclient.CanaryStep, error) {
+	if strings.TrimSpace(v) == "" {
+		return nil, nil
+	}
+	var out []apiclient.CanaryStep
+	for _, part := range strings.Split(v, ",") {
+		w, pause, _ := strings.Cut(part, ":")
+		n, err := strconv.Atoi(strings.TrimSpace(w))
+		if err != nil {
+			return nil, fmt.Errorf("--steps: %q does not start with a whole number", strings.TrimSpace(part))
+		}
+		out = append(out, apiclient.CanaryStep{Weight: n, Pause: strings.TrimSpace(pause)})
 	}
 	return out, nil
 }
@@ -155,6 +184,10 @@ func printCanary(out io.Writer, verb string, r canaryResource) {
 	if p := r.Progress; p != nil {
 		_, _ = fmt.Fprintf(out, "canary:  %d requests, %.1f%% errors, p95 %.0f ms\n", p.CanaryRequests, p.CanaryErrRate*100, p.CanaryP95MS)
 		_, _ = fmt.Fprintf(out, "stable:  %d requests, %.1f%% errors, p95 %.0f ms\n", p.StableRequests, p.StableErrRate*100, p.StableP95MS)
-		_, _ = fmt.Fprintf(out, "next:    %s (%ds of %ds)\n", p.Next, p.ElapsedSecs, p.IntervalSecs)
+		if p.Manual {
+			_, _ = fmt.Fprintf(out, "next:    %s (run apps canary promote --step)\n", p.Next)
+		} else {
+			_, _ = fmt.Fprintf(out, "next:    %s (%ds of %ds)\n", p.Next, p.ElapsedSecs, p.IntervalSecs)
+		}
 	}
 }

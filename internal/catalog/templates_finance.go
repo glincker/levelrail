@@ -1,16 +1,17 @@
 package catalog
 
-var financeTemplates = []Template{
-	{
-		ID:                     "firefly-iii",
-		Name:                   "Firefly III",
-		Slogan:                 "A self-hosted personal finance manager for tracking budgets, bills, and spending.",
-		Category:               "Finance",
-		DocumentationURL:       "https://docs.firefly-iii.org",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository and major line are correct.
-		Compose: `services:
+func financeTemplates() []Template {
+	return []Template{
+		{
+			ID:                     "firefly-iii",
+			Name:                   "Firefly III",
+			Slogan:                 "A self-hosted personal finance manager for tracking budgets, bills, and spending.",
+			Category:               "Finance",
+			DocumentationURL:       "https://docs.firefly-iii.org",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository and major line are correct.
+			Compose: `services:
   firefly:
     image: fireflyiii/core:version-6.2.3
     ports: ["8080:8080"]
@@ -40,15 +41,15 @@ var financeTemplates = []Template{
     volumes:
       - firefly_db_data:/var/lib/mysql
 `,
-	},
-	{
-		ID:                     "invoice-ninja",
-		Name:                   "Invoice Ninja",
-		Slogan:                 "Self-hosted invoicing, quotes, and payments for freelancers and small businesses.",
-		Category:               "Finance",
-		DocumentationURL:       "https://invoiceninja.github.io",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "invoice-ninja",
+			Name:                   "Invoice Ninja",
+			Slogan:                 "Self-hosted invoicing, quotes, and payments for freelancers and small businesses.",
+			Category:               "Finance",
+			DocumentationURL:       "https://invoiceninja.github.io",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   invoiceninja:
     image: invoiceninja/invoiceninja:5
     ports: ["8080:80"]
@@ -81,15 +82,15 @@ var financeTemplates = []Template{
     volumes:
       - invoiceninja_redis_data:/data
 `,
-	},
-	{
-		ID:                     "actual-budget",
-		Name:                   "Actual Budget",
-		Slogan:                 "A local-first, envelope-style budgeting app with optional multi-device sync.",
-		Category:               "Finance",
-		DocumentationURL:       "https://actualbudget.org/docs/install/docker/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "actual-budget",
+			Name:                   "Actual Budget",
+			Slogan:                 "A local-first, envelope-style budgeting app with optional multi-device sync.",
+			Category:               "Finance",
+			DocumentationURL:       "https://actualbudget.org/docs/install/docker/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   actual:
     image: actualbudget/actual-server:26.9.0
     ports: ["5006:5006"]
@@ -101,5 +102,6 @@ var financeTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
+		},
+	}
 }

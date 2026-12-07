@@ -33,6 +33,18 @@ export function setChangeStreamHealthy(healthy: boolean): void {
   streamHealthy = healthy
 }
 
+// What the server announced on the stream: topics it nudges this caller for on every write,
+// and the slow poll that backs them. Null means no ping yet, so the build time factor applies.
+interface StreamPolicy {
+  liveTopics: ReadonlySet<string>
+  fallbackMs: number | null
+}
+let policy: StreamPolicy = { liveTopics: new Set(), fallbackMs: null }
+
+export function setStreamPolicy(next: Partial<StreamPolicy>): void {
+  policy = { ...policy, ...next }
+}
+
 export function resolveStreamFactor(
   env: Record<string, unknown> = import.meta.env,
 ): number {
@@ -50,10 +62,19 @@ export function pollMs(tier: PollTier): number {
   return demoSlowed(resolveTierMs(tier))
 }
 
-/** Poll cadence for a query the change stream covers; call it per render, not at import. */
-export function topicPollMs(tier: PollTier): number {
+/**
+ * Poll cadence for a query the change stream covers; call it per render, not at import.
+ * With a topic, only a stream that nudges this caller for that topic slows the poll.
+ */
+export function topicPollMs(tier: PollTier, topic?: string): number {
   const ms = resolveTierMs(tier)
-  return demoSlowed(
-    streamHealthy && tier !== 'live' ? ms * resolveStreamFactor() : ms,
-  )
+  return demoSlowed(streamHealthy && tier !== 'live' ? liveMs(ms, topic) : ms)
+}
+
+/** The slow fallback for a poll of ms, when the stream is healthy and covers topic. */
+export function liveMs(ms: number, topic?: string): number {
+  if (!streamHealthy) return ms
+  if (topic === undefined) return ms * resolveStreamFactor()
+  if (!policy.liveTopics.has(topic)) return ms
+  return Math.max(ms, policy.fallbackMs ?? ms * resolveStreamFactor())
 }

@@ -258,6 +258,10 @@ The `control_plane_backup` check warns when the newest control plane snapshot is
 
 The `control_plane_dr` check warns when encrypted off-box backups are off or unhealthy. The message names the problem: no recipient set, last run failed (the error is shown; a rejected credential or a full bucket are the usual causes), run overdue, no escrow bundle, no drill yet, a failed or overdue drill, or the escrow destination being the backup bucket. `levelrail-cli control-plane-backups schedule show` lists every warning. See [Disaster recovery](/disaster-recovery).
 
+### Rollback images removed {#rollback-images-removed}
+
+The `outside_cleanup` check warns when an image an app depends on vanished, or a scheduled command on the server can remove it. Run `levelrail-cli images integrity --repair` as a platform admin: it lists the apps, files and commands, and restores tags whose image is still there. Rerun the deploy of a gone target to rebuild it from its commit. Then change the schedule yourself: `docker image prune` without `-a` only removes dangling images, while `docker system prune` and `docker container prune` also remove the containers that protect rollback images. Levelrail never edits host files.
+
 ### App network pool {#app-network-pool}
 
 Each app gets its own Docker network. Docker's default pools allow about 30, after which a deploy fails with `all predefined address pools have been fully subnetted`. New networks therefore get an explicit /24 from `APP_NETWORK_POOL` (default `10.88.0.0/14`, about 1000 apps), and the `network_pool` check warns above 80% use. A deploy that cannot get a subnet reports `NetworkPoolExhausted` with the pool size and usage.

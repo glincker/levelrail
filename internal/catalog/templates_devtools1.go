@@ -1,14 +1,15 @@
 package catalog
 
-var devtools1Templates = []Template{
-	{
-		ID:                     "code-server",
-		Name:                   "code-server",
-		Slogan:                 "Run VS Code in the browser, on your own hardware, from any device with a tab open.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://coder.com/docs/code-server",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+func devtools1Templates() []Template {
+	return []Template{
+		{
+			ID:                     "code-server",
+			Name:                   "code-server",
+			Slogan:                 "Run VS Code in the browser, on your own hardware, from any device with a tab open.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://coder.com/docs/code-server",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   code-server:
     image: codercom/code-server:4.93.1
     ports: ["8080:8080"]
@@ -22,17 +23,17 @@ var devtools1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "gitea",
-		Name:                   "Gitea",
-		Slogan:                 "A lightweight, self-hosted Git service with issues, pull requests, and a package registry.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://docs.gitea.com",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository and major line are correct.
-		Compose: `services:
+		},
+		{
+			ID:                     "gitea",
+			Name:                   "Gitea",
+			Slogan:                 "A lightweight, self-hosted Git service with issues, pull requests, and a package registry.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://docs.gitea.com",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository and major line are correct.
+			Compose: `services:
   gitea:
     image: gitea/gitea:1.23.1
     ports: ["3000:3000", "2222:22"]
@@ -59,15 +60,15 @@ var devtools1Templates = []Template{
     volumes:
       - gitea_db_data:/var/lib/mysql
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "plausible",
-		Name:                   "Plausible Analytics",
-		Slogan:                 "Lightweight, privacy-friendly, cookie-free web analytics with no consent banner required.",
-		Category:               "Analytics",
-		DocumentationURL:       "https://plausible.io/docs/self-hosting",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "plausible",
+			Name:                   "Plausible Analytics",
+			Slogan:                 "Lightweight, privacy-friendly, cookie-free web analytics with no consent banner required.",
+			Category:               "Analytics",
+			DocumentationURL:       "https://plausible.io/docs/self-hosting",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   plausible:
     image: ghcr.io/plausible/community-edition:v3.0.1
     ports: ["8000:8000"]
@@ -112,15 +113,15 @@ var devtools1Templates = []Template{
       timeout: 5s
       retries: 20
 `,
-	},
-	{
-		ID:                     "directus",
-		Name:                   "Directus",
-		Slogan:                 "An open-source headless CMS and instant REST/GraphQL API layer over your own database.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://docs.directus.io",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "directus",
+			Name:                   "Directus",
+			Slogan:                 "An open-source headless CMS and instant REST/GraphQL API layer over your own database.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://docs.directus.io",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   directus:
     image: directus/directus:11
     ports: ["8055:8055"]
@@ -166,15 +167,15 @@ var devtools1Templates = []Template{
     volumes:
       - directus_redis_data:/data
 `,
-	},
-	{
-		ID:                     "shlink",
-		Name:                   "Shlink",
-		Slogan:                 "A self-hosted URL shortener with a full REST API for creating and tracking short links.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://shlink.io/documentation/",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "shlink",
+			Name:                   "Shlink",
+			Slogan:                 "A self-hosted URL shortener with a full REST API for creating and tracking short links.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://shlink.io/documentation/",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			Compose: `services:
   shlink:
     image: shlinkio/shlink:stable
     ports: ["8080:8080"]
@@ -189,17 +190,17 @@ var devtools1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "gotenberg",
-		Name:                   "Gotenberg",
-		Slogan:                 "A stateless API for converting HTML, Markdown, Office, and PDF documents in the background.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://gotenberg.dev/docs/getting-started/introduction",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		Compose: `services:
+		},
+		{
+			ID:                     "gotenberg",
+			Name:                   "Gotenberg",
+			Slogan:                 "A stateless API for converting HTML, Markdown, Office, and PDF documents in the background.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://gotenberg.dev/docs/getting-started/introduction",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			Compose: `services:
   gotenberg:
     image: gotenberg/gotenberg:8.15
     ports: ["3000:3000"]
@@ -209,15 +210,15 @@ var devtools1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{ //nolint:gosec // MM_SQLSETTINGS_DATASOURCE below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "mattermost",
-		Name:                   "Mattermost",
-		Slogan:                 "An open-source, self-hosted alternative to Slack for team messaging and collaboration.",
-		Category:               "Communication",
-		DocumentationURL:       "https://docs.mattermost.com",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // MM_SQLSETTINGS_DATASOURCE below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "mattermost",
+			Name:                   "Mattermost",
+			Slogan:                 "An open-source, self-hosted alternative to Slack for team messaging and collaboration.",
+			Category:               "Communication",
+			DocumentationURL:       "https://docs.mattermost.com",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   mattermost:
     image: mattermost/mattermost-team-edition:release-10
     ports: ["8065:8065"]
@@ -241,17 +242,17 @@ var devtools1Templates = []Template{
     volumes:
       - mattermost_db_data:/var/lib/postgresql/data
 `,
-	},
-	{
-		ID:                     "appsmith",
-		Name:                   "Appsmith",
-		Slogan:                 "A low-code platform for building internal tools and admin panels on top of your own data.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://docs.appsmith.com",
-		RecommendedMemoryBytes: 2147483648, // 2048Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		Compose: `services:
+		},
+		{
+			ID:                     "appsmith",
+			Name:                   "Appsmith",
+			Slogan:                 "A low-code platform for building internal tools and admin panels on top of your own data.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://docs.appsmith.com",
+			RecommendedMemoryBytes: 2147483648, // 2048Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			Compose: `services:
   appsmith:
     image: appsmith/appsmith-ce:v2.4.2
     ports: ["8080:80"]
@@ -264,17 +265,17 @@ var devtools1Templates = []Template{
       retries: 3
       start_period: 180s
 `,
-	},
-	{
-		ID:                     "it-tools",
-		Name:                   "IT Tools",
-		Slogan:                 "A collection of handy online tools for developers: converters, generators, formatters, and more.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://it-tools.tech",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		Compose: `services:
+		},
+		{
+			ID:                     "it-tools",
+			Name:                   "IT Tools",
+			Slogan:                 "A collection of handy online tools for developers: converters, generators, formatters, and more.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://it-tools.tech",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			Compose: `services:
   it-tools:
     image: corentinth/it-tools:2024.10.22-7ca5933
     ports: ["8080:80"]
@@ -284,15 +285,15 @@ var devtools1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "meilisearch",
-		Name:                   "Meilisearch",
-		Slogan:                 "A fast, typo-tolerant search engine API you can drop into any app's search bar.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://www.meilisearch.com/docs",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "meilisearch",
+			Name:                   "Meilisearch",
+			Slogan:                 "A fast, typo-tolerant search engine API you can drop into any app's search bar.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://www.meilisearch.com/docs",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   meilisearch:
     image: getmeili/meilisearch:v1.11.1
     ports: ["7700:7700"]
@@ -307,17 +308,17 @@ var devtools1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "docmost",
-		Name:                   "Docmost",
-		Slogan:                 "An open-source, Notion-style collaborative wiki and documentation workspace.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docmost.com/docs",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "docmost",
+			Name:                   "Docmost",
+			Slogan:                 "An open-source, Notion-style collaborative wiki and documentation workspace.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docmost.com/docs",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			Compose: `services:
   docmost:
     image: docmost/docmost:0.96.0
     ports: ["3000:3000"]
@@ -347,15 +348,15 @@ var devtools1Templates = []Template{
     volumes:
       - docmost_redis_data:/data
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "glitchtip",
-		Name:                   "GlitchTip",
-		Slogan:                 "A lightweight, self-hosted error tracking service compatible with the Sentry SDK.",
-		Category:               "Monitoring",
-		DocumentationURL:       "https://glitchtip.com/documentation",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "glitchtip",
+			Name:                   "GlitchTip",
+			Slogan:                 "A lightweight, self-hosted error tracking service compatible with the Sentry SDK.",
+			Category:               "Monitoring",
+			DocumentationURL:       "https://glitchtip.com/documentation",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   glitchtip:
     image: glitchtip/glitchtip:6.0
     ports: ["8080:8080"]
@@ -384,19 +385,19 @@ var devtools1Templates = []Template{
     volumes:
       - glitchtip_redis_data:/data
 `,
-	},
-	{
-		ID:                     "convertx",
-		Name:                   "ConvertX",
-		Slogan:                 "A self-hosted file converter that handles well over a thousand image, document, and media formats.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://github.com/C4illin/ConvertX",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Only published under a rolling :latest tag upstream; this
-		// pinned version couldn't be verified against a live registry in
-		// this environment.
-		// Upstream publishes no release tags on ghcr.
-		Compose: `services:
+		},
+		{
+			ID:                     "convertx",
+			Name:                   "ConvertX",
+			Slogan:                 "A self-hosted file converter that handles well over a thousand image, document, and media formats.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://github.com/C4illin/ConvertX",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Only published under a rolling :latest tag upstream; this
+			// pinned version couldn't be verified against a live registry in
+			// this environment.
+			// Upstream publishes no release tags on ghcr.
+			Compose: `services:
   convertx:
     image: ghcr.io/c4illin/convertx:latest
     ports: ["3000:3000"]
@@ -412,15 +413,15 @@ var devtools1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "soketi",
-		Name:                   "Soketi",
-		Slogan:                 "A simple, fast, Pusher-protocol-compatible WebSockets server for real-time app features.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://docs.soketi.app",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "soketi",
+			Name:                   "Soketi",
+			Slogan:                 "A simple, fast, Pusher-protocol-compatible WebSockets server for real-time app features.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://docs.soketi.app",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   soketi:
     image: quay.io/soketi/soketi:1.6-16-debian
     ports: ["6001:6001"]
@@ -435,5 +436,6 @@ var devtools1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
+		},
+	}
 }

@@ -6,6 +6,8 @@ description: "Snapshot an app's linked databases before each deploy and roll bac
 
 When an app is linked to a managed database, a deploy can run a migration that a plain code rollback cannot undo. Turn on pre-deploy snapshots and the control plane takes a backup of each linked database right before the deploy, records it on the deploy, and lets you roll back with the data.
 
+To catch destructive or table locking SQL before it runs, see the [migration safety check](migration-safety-check.md).
+
 ## Turn it on
 
 ```bash

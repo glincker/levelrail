@@ -242,3 +242,19 @@ func TestRun_AppsHealth_Discover_NotFound(t *testing.T) {
 		t.Errorf("stderr = %q, want the server's error message", stderr)
 	}
 }
+
+func TestProbeFlagsTCPProbe(t *testing.T) {
+	p, err := probeFlags{which: "startup", tcp: true, interval: "2s", failures: 30}.toProbe()
+	if err != nil {
+		t.Fatalf("toProbe() error = %v", err)
+	}
+	if !p.TCP || p.Failures != 30 || p.Path != "" {
+		t.Fatalf("probe = %+v, want a tcp probe with 30 failures", p)
+	}
+	if got := describeProbe(p); !strings.HasPrefix(got, "tcp connect") {
+		t.Fatalf("describeProbe() = %q", got)
+	}
+	if _, err := (probeFlags{which: "startup", tcp: true, path: "/x"}).toProbe(); err == nil {
+		t.Fatal("tcp with a path must be rejected")
+	}
+}

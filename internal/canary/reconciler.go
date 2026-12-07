@@ -8,6 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/glincker/levelrail/internal/canarypolicy"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -162,7 +163,7 @@ func (r *Reconciler) Run(ctx context.Context) {
 }
 
 func policyOf(rel store.CanaryRelease) Policy {
-	return Policy{Stages: rel.Stages, Interval: time.Duration(rel.IntervalSecs) * time.Second, MaxErrorRate: rel.MaxErrorRate, MaxP95Ratio: rel.MaxP95Ratio}
+	return Policy{Stages: rel.Stages, Interval: time.Duration(rel.IntervalSecs) * time.Second, MaxErrorRate: rel.MaxErrorRate, MaxP95Ratio: rel.MaxP95Ratio, Pauses: canarypolicy.PausesFromSecs(rel.PauseSecs)}
 }
 
 // Reconcile evaluates every staged canary once.
@@ -266,10 +267,12 @@ func (r *Reconciler) input(rel store.CanaryRelease, w *window, totals map[string
 
 // Progress is the live view of a staged canary for the dashboard, CLI and MCP.
 type Progress struct {
-	Stage          int     `json:"stage"`
-	StageCount     int     `json:"stage_count"`
-	ElapsedSecs    int     `json:"elapsed_secs"`
-	IntervalSecs   int     `json:"interval_secs"`
+	Stage        int `json:"stage"`
+	StageCount   int `json:"stage_count"`
+	ElapsedSecs  int `json:"elapsed_secs"`
+	IntervalSecs int `json:"interval_secs"`
+	// Manual is true while the stage waits for an operator to advance it.
+	Manual         bool    `json:"manual,omitempty"`
 	CanaryRequests uint64  `json:"canary_requests"`
 	CanaryErrRate  float64 `json:"canary_error_rate"`
 	CanaryP95MS    float64 `json:"canary_p95_ms"`
@@ -296,7 +299,8 @@ func (r *Reconciler) Progress(rel store.CanaryRelease) (Progress, bool) {
 	d := Decide(in)
 	return Progress{
 		Stage: rel.StageIndex + 1, StageCount: len(rel.Stages),
-		ElapsedSecs: int(in.Elapsed / time.Second), IntervalSecs: rel.IntervalSecs,
+		ElapsedSecs: int(in.Elapsed / time.Second), IntervalSecs: int(max(in.Policy.PauseFor(rel.StageIndex), 0) / time.Second),
+		Manual:         in.Policy.PauseFor(rel.StageIndex) == canarypolicy.ManualPause,
 		CanaryRequests: in.Canary.Requests, CanaryErrRate: in.Canary.ErrorRate(), CanaryP95MS: in.Canary.P95(),
 		StableRequests: in.Baseline.Requests, StableErrRate: in.Baseline.ErrorRate(), StableP95MS: in.Baseline.P95(),
 		Next: d.Reason, Breaching: d.Action == Rollback,

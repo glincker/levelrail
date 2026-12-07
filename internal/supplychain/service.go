@@ -59,6 +59,8 @@ type Deps struct {
 	Live Live
 	// Rescan enables scheduled rescans of serving releases; nil keeps them off.
 	Rescan RescanStore
+	// Search indexes packages and findings for fleet search; nil turns search off.
+	Search SearchStore
 }
 
 // Live is the runtime settings reader; *runtimesettings.Service satisfies it.
@@ -82,6 +84,7 @@ type Service struct {
 	scanMu     sync.Mutex
 	opMu       sync.Mutex
 	settingsMu sync.Mutex
+	backfillMu sync.Mutex
 }
 
 // Option customizes a Service.
@@ -270,6 +273,11 @@ func (s *Service) storeSBOM(ctx context.Context, app, attemptID string, att buil
 		_ = s.fs.Remove(app, attemptID)
 		return nil, err
 	}
+	if err := s.indexPackages(ctx, app, attemptID, pkgs); err != nil {
+		s.log.Warn("supplychain: index packages failed", slog.String("app", app), slog.String("attempt_id", attemptID), slog.String("error", err.Error()))
+	} else if err := s.pruneApp(ctx, app); err != nil {
+		s.log.Warn("supplychain: prune search index failed", slog.String("app", app), slog.String("error", err.Error()))
+	}
 	return &rec, nil
 }
 
@@ -289,6 +297,9 @@ func (s *Service) scanAndStore(ctx context.Context, rec *Record, sbom []byte) (*
 	rec.ScanStatus, rec.ScanError, rec.Scan = ScanOK, "", &sum
 	if err := s.persist(ctx, *rec); err != nil {
 		return &sum, fmt.Errorf("supplychain: save scan result: %w", err)
+	}
+	if err := s.indexFindings(ctx, rec.App, rec.AttemptID, rec.ScannedAt, &sum); err != nil {
+		s.log.Warn("supplychain: index findings failed", slog.String("app", rec.App), slog.String("attempt_id", rec.AttemptID), slog.String("error", err.Error()))
 	}
 	return &sum, nil
 }

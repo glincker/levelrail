@@ -21,6 +21,10 @@ func runControlPlane(prog string, args []string, stdout, stderr io.Writer, looku
 	}
 	switch args[0] {
 	case "rehydrate":
+	case "gameday":
+		return runGameDay(prog, args[1:], stdout, stderr, lookupEnv)
+	case "runbook":
+		return runDRRunbook(prog, args[1:], stdout, stderr, lookupEnv)
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, controlPlaneUsage(prog))
 		return exitOK
@@ -54,10 +58,14 @@ func controlPlaneUsage(prog string) string {
   %[1]s control-plane rehydrate plan [flags]     dry run: which databases and volumes would be restored, and from which backup
   %[1]s control-plane rehydrate run --yes        restore them, with a per-resource result and a DR report
   %[1]s control-plane rehydrate status [flags]   the live or last DR report
+  %[1]s control-plane gameday [--last] [flags]  timed run of preflight, restore drill and rehydrate plan against the RPO and RTO targets
+  %[1]s control-plane runbook [flags]            a markdown recovery runbook built from this install's data
 
 Run these after the control plane itself is restored. A run overwrites live
 databases and volumes, so it needs --yes. Backups older than
 APP_REHYDRATE_MAX_BACKUP_AGE block their resource unless --allow-stale is set.
+gameday flags: --last shows the stored report without running; the common flags
+(--token, --api-url, --profile, --json, --output, --query) apply to every subcommand.
 All subcommands need a root-scoped token.
 `, prog)
 }
@@ -183,4 +191,7 @@ func printRehydrateReport(out io.Writer, rep apiclient.RehydrateReport) {
 	s := rep.Summary
 	_, _ = fmt.Fprintf(out, "restorable %d, succeeded %d, failed %d, blocked %d, skipped %d, oldest backup used %s\n",
 		s.Restorable, s.Succeeded, s.Failed, s.Blocked, s.Skipped, (time.Duration(s.WorstBackupAgeSeconds) * time.Second).String())
+	if s.EstimateSeconds > 0 {
+		_, _ = fmt.Fprintf(out, "estimated restore time %s (from the speed of past restore drills)\n", (time.Duration(s.EstimateSeconds) * time.Second).String())
+	}
 }

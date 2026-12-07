@@ -5,6 +5,7 @@ import { tokenListQueryOptions } from '../../queries/tokens'
 import { useBrand } from '../../hooks/useBrand'
 import { AgentIdentitiesCard } from '../../components/agents/AgentIdentitiesCard'
 import { AgentConnectCard } from '../../components/agents/AgentConnectCard'
+import { AgentSignInRequestsCard } from '../../components/agents/AgentSignInRequestsCard'
 import { AgentTokensCard } from '../../components/agents/AgentTokensCard'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { useTranslation } from 'react-i18next'
@@ -28,6 +29,7 @@ function AgentsPage() {
       title={t('agentsPage.title')}
       description={t('agentsPage.description')}
     >
+      <AgentSignInRequestsCard />
       <AgentIdentitiesCard
         tokens={tokens}
         cli={brand.CLIBinaryName ?? `${brand.BinaryName}-cli`}

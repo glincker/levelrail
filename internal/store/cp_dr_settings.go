@@ -33,11 +33,19 @@ type CPDRSettings struct {
 	LastDrillMs       int64
 	// EscrowMasterFP is the master key fingerprint the last escrow bundle holds.
 	EscrowMasterFP string
+	// CopyTargetID is the optional second destination every new backup is also sent to.
+	CopyTargetID  string
+	LastCopyAt    time.Time
+	LastCopyKey   string
+	LastCopyError string
+	// ExcludeCerts leaves the certificate store and ACME account out of backups; the default keeps them in.
+	ExcludeCerts bool
 }
 
 const cpDRColumns = `install_id, enabled, target_id, recipients, schedule, retain_daily, retain_weekly, retain_monthly,
 	drill_schedule, escrow_target_id, escrow_generated_at, escrow_acked_at, last_backup_at, last_backup_key,
-	last_backup_error, last_attempt_at, last_drill_at, last_drill_ok, last_drill_partial, last_drill_detail, last_drill_ms, escrow_master_fp`
+	last_backup_error, last_attempt_at, last_drill_at, last_drill_ok, last_drill_partial, last_drill_detail, last_drill_ms, escrow_master_fp,
+	copy_target_id, last_copy_at, last_copy_key, last_copy_error, exclude_certs`
 
 func parseCPDRTime(s string) time.Time {
 	t, err := time.Parse(time.RFC3339, s)
@@ -57,15 +65,16 @@ func formatCPDRTime(t time.Time) string {
 // GetCPDRSettings returns the single settings row, which the migration seeds.
 func (db *DB) GetCPDRSettings(ctx context.Context) (CPDRSettings, error) {
 	var (
-		s                                                    CPDRSettings
-		recipients                                           string
-		enabled, drillOK, drillPartial                       int
-		escGen, escAck, lastBackup, lastAttempt, lastDrillAt string
+		s                                                              CPDRSettings
+		recipients                                                     string
+		enabled, drillOK, drillPartial, excludeCerts                   int
+		escGen, escAck, lastBackup, lastAttempt, lastDrillAt, lastCopy string
 	)
 	err := db.QueryRowContext(ctx, `SELECT `+cpDRColumns+` FROM control_plane_dr_settings WHERE id = 1`).Scan(
 		&s.InstallID, &enabled, &s.TargetID, &recipients, &s.Schedule, &s.RetainDaily, &s.RetainWeekly, &s.RetainMonthly,
 		&s.DrillSchedule, &s.EscrowTargetID, &escGen, &escAck, &lastBackup, &s.LastBackupKey,
-		&s.LastBackupError, &lastAttempt, &lastDrillAt, &drillOK, &drillPartial, &s.LastDrillDetail, &s.LastDrillMs, &s.EscrowMasterFP)
+		&s.LastBackupError, &lastAttempt, &lastDrillAt, &drillOK, &drillPartial, &s.LastDrillDetail, &s.LastDrillMs, &s.EscrowMasterFP,
+		&s.CopyTargetID, &lastCopy, &s.LastCopyKey, &s.LastCopyError, &excludeCerts)
 	if err != nil {
 		return CPDRSettings{}, fmt.Errorf("store: get control plane dr settings: %w", err)
 	}
@@ -75,6 +84,8 @@ func (db *DB) GetCPDRSettings(ctx context.Context) (CPDRSettings, error) {
 	s.Enabled, s.LastDrillOK, s.LastDrillPartial = enabled != 0, drillOK != 0, drillPartial != 0
 	s.EscrowGeneratedAt, s.EscrowAckedAt = parseCPDRTime(escGen), parseCPDRTime(escAck)
 	s.LastBackupAt, s.LastAttemptAt, s.LastDrillAt = parseCPDRTime(lastBackup), parseCPDRTime(lastAttempt), parseCPDRTime(lastDrillAt)
+	s.LastCopyAt = parseCPDRTime(lastCopy)
+	s.ExcludeCerts = excludeCerts != 0
 	return s, nil
 }
 
@@ -86,9 +97,9 @@ func (db *DB) UpdateCPDRConfig(ctx context.Context, s CPDRSettings, now time.Tim
 		return fmt.Errorf("store: encode control plane dr recipients: %w", err)
 	}
 	_, err = db.ExecContext(ctx, `UPDATE control_plane_dr_settings SET enabled = ?, target_id = ?, recipients = ?, schedule = ?,
-		retain_daily = ?, retain_weekly = ?, retain_monthly = ?, drill_schedule = ?, escrow_target_id = ?, updated_at = ? WHERE id = 1`,
+		retain_daily = ?, retain_weekly = ?, retain_monthly = ?, drill_schedule = ?, escrow_target_id = ?, copy_target_id = ?, exclude_certs = ?, updated_at = ? WHERE id = 1`,
 		boolInt(s.Enabled), s.TargetID, string(recipients), s.Schedule, s.RetainDaily, s.RetainWeekly, s.RetainMonthly,
-		s.DrillSchedule, s.EscrowTargetID, formatCPDRTime(now))
+		s.DrillSchedule, s.EscrowTargetID, s.CopyTargetID, boolInt(s.ExcludeCerts), formatCPDRTime(now))
 	if err != nil {
 		return fmt.Errorf("store: update control plane dr config: %w", err)
 	}
@@ -139,6 +150,20 @@ func (db *DB) RecordCPDREscrow(ctx context.Context, at time.Time, masterFP strin
 func (db *DB) AckCPDREscrow(ctx context.Context, at time.Time) error {
 	if _, err := db.ExecContext(ctx, `UPDATE control_plane_dr_settings SET escrow_acked_at = ? WHERE id = 1 AND escrow_generated_at != ''`, formatCPDRTime(at)); err != nil {
 		return fmt.Errorf("store: ack control plane dr escrow: %w", err)
+	}
+	return nil
+}
+
+// RecordCPDRCopy records the outcome of copying a backup to the second destination.
+func (db *DB) RecordCPDRCopy(ctx context.Context, at time.Time, key, runErr string) error {
+	q := `UPDATE control_plane_dr_settings SET last_copy_error = ? WHERE id = 1`
+	args := []any{runErr}
+	if runErr == "" {
+		q = `UPDATE control_plane_dr_settings SET last_copy_error = '', last_copy_at = ?, last_copy_key = ? WHERE id = 1`
+		args = []any{formatCPDRTime(at), key}
+	}
+	if _, err := db.ExecContext(ctx, q, args...); err != nil {
+		return fmt.Errorf("store: record control plane dr copy: %w", err)
 	}
 	return nil
 }

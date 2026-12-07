@@ -17,16 +17,24 @@ export function createResources(op: Bind) {
       createGlobalEnvironment: op("handleCreateGlobalEnvironment"),
       /** Delete Environment Requires `write`. DELETE /api/v1/environments/{id} */
       deleteEnvironment: op("handleDeleteEnvironment"),
+      /** Delete Environment Defaults Requires `write`. DELETE /api/v1/environments/{id}/defaults */
+      deleteEnvironmentDefaults: op("handleDeleteEnvironmentDefaults"),
       /** Delete Environment Env Secret Requires `write`. DELETE /api/v1/environments/{id}/env/secrets/{key} */
       deleteEnvironmentEnvSecret: op("handleDeleteEnvironmentEnvSecret"),
+      /** Delete Quota Requires `write`. DELETE /api/v1/environments/{id}/quota */
+      deleteQuota: op("handleDeleteQuota"),
       /** Environment Clone Requires `deploy`. POST /api/v1/environments/{id}/clone */
       environmentClone: op("handleEnvironmentClone"),
-      /** Clone environment (environment_clone.go): copy a whole environment's app set plus config into a brand-new e... Requires `read`. GET /api/v1/environments/{id}/clone/preview */
+      /** Environment Clone Preview Requires `read`. GET /api/v1/environments/{id}/clone/preview */
       environmentClonePreview: op("handleEnvironmentClonePreview"),
       /** Environment Env Usage Requires `read`. GET /api/v1/environments/{id}/env/usage */
       environmentEnvUsage: op("handleEnvironmentEnvUsage"),
+      /** Environment defaults: resources inherited by new apps and the default deny network flag. Requires `read`. GET /api/v1/environments/{id}/defaults */
+      getEnvironmentDefaults: op("handleGetEnvironmentDefaults"),
       /** Shared env vars every service tagged with this environment inherits (environment_env.go): the tier between... Requires `read`. GET /api/v1/environments/{id}/env */
       getEnvironmentEnv: op("handleGetEnvironmentEnv"),
+      /** Environment quota: the lowest ceiling of team, project and environment wins. Requires `read`. GET /api/v1/environments/{id}/quota */
+      getQuota: op("handleGetQuota"),
       /** Global typed environments (environments_global.go, environment_move.go), behind the global-environments exp... Requires `read`. GET /api/v1/environments */
       listAllEnvironments: op("handleListAllEnvironments"),
       /** Secret-backed shared env vars at the environment tier, mirroring the organization tier's own four routes ab... Requires `read`. GET /api/v1/environments/{id}/env/all */
@@ -35,16 +43,22 @@ export function createResources(op: Bind) {
       listEnvironmentEnvSecretKeys: op("handleListEnvironmentEnvSecretKeys"),
       /** Rotate Environment Env Secret Requires `session`. POST /api/v1/environments/{id}/env/secrets/{key}/rotate */
       rotateEnvironmentEnvSecret: op("handleRotateEnvironmentEnvSecret"),
+      /** Set Environment Defaults Requires `write`. PUT /api/v1/environments/{id}/defaults */
+      setEnvironmentDefaults: op("handleSetEnvironmentDefaults"),
       /** Set Environment Env Requires `write`. PUT /api/v1/environments/{id}/env */
       setEnvironmentEnv: op("handleSetEnvironmentEnv"),
       /** Set Environment Env Secret Requires `write`. PUT /api/v1/environments/{id}/env/secrets/{key} */
       setEnvironmentEnvSecret: op("handleSetEnvironmentEnvSecret"),
+      /** Set Quota Requires `write`. PUT /api/v1/environments/{id}/quota */
+      setQuota: op("handleSetQuota"),
       /** Update Environment Requires `write`. PATCH /api/v1/environments/{id} */
       updateEnvironment: op("handleUpdateEnvironment"),
     },
     deploys: {
       /** Approve Deploy Approval Requires `deploy`. POST /api/v1/deploy-approvals/{id}/approve */
       approveDeployApproval: op("handleApproveDeployApproval"),
+      /** Approve Deploy Approval Batch Requires `deploy`. POST /api/v1/deploy-approvals/batches/{batch}/approve */
+      approveDeployApprovalBatch: op("handleApproveDeployApprovalBatch"),
       /** Cancel Deploy Requires `deploy`. POST /api/v1/apps/{name}/deploys/{deployId}/cancel */
       cancelDeploy: op("handleCancelDeploy"),
       /** Check Deploy Policy Requires `read`. POST /api/v1/deploy-policies/check */
@@ -155,6 +169,8 @@ export function createResources(op: Bind) {
       appCostEstimate: op("handleAppCostEstimate"),
       /** App Delivery Metrics Requires `read`. GET /api/v1/apps/{name}/delivery-metrics */
       appDeliveryMetrics: op("handleAppDeliveryMetrics"),
+      /** Promotion (promote.go): move a known-good image from this app to a sibling app tagged with another environm... Requires `read`. GET /api/v1/apps/{name}/drift */
+      appDrift: op("handleAppDrift"),
       /** App Egress Log Requires `read`. GET /api/v1/apps/{name}/egress-log */
       appEgressLog: op("handleAppEgressLog"),
       /** App Egress Report Requires `read`. GET /api/v1/apps/{name}/egress-report */
@@ -451,6 +467,8 @@ export function createResources(op: Bind) {
       disableTracing: op("handleDisableTracing"),
       /** Health check auto-detect (apps_health_discover.go): AbilityRead, the same tier GET .../diagnose already use... Requires `read`. POST /api/v1/apps/{name}/health/discover */
       discoverAppHealth: op("handleDiscoverAppHealth"),
+      /** Dismiss Secret Leak Requires `write:sensitive`. POST /api/v1/apps/{name}/secret-leaks/{id}/dismiss */
+      dismissSecretLeak: op("handleDismissSecretLeak"),
       /** Domain doctor: ordered DNS, CAA, port, TLS, HTTP, redirect and HSTS checks with one fix each. Requires `read`. POST /api/v1/apps/{name}/domains/{domain}/doctor */
       domainDoctor: op("handleDomainDoctor"),
       /** Log export (a plain-text attachment of a bounded window, see logs_download.go): same AbilityRead boundary a... Requires `read`. GET /api/v1/apps/{name}/logs/download */
@@ -733,6 +751,8 @@ export function createResources(op: Bind) {
       getVolumeBackupPolicy: op("handleGetVolumeBackupPolicy"),
       /** Get Volume Backup Schedule Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/backup-schedule */
       getVolumeBackupSchedule: op("handleGetVolumeBackupSchedule"),
+      /** App overview bundle: fixed reads for one app, each replayed as the caller with its own gates. Requires `read`. GET /api/v1/apps/{name}/bundle */
+      getapiv1appsnamebundle: op("Getapiv1appsnamebundle"),
       /** GET /api/v1/apps/{name}/notes Requires `read`. GET /api/v1/apps/{name}/notes */
       getapiv1appsnamenotes: op("Getapiv1appsnamenotes"),
       /** Git Source Affected Requires `read`. POST /api/v1/apps/{name}/git-source/affected */
@@ -887,6 +907,8 @@ export function createResources(op: Bind) {
       listScheduledTasks: op("handleListScheduledTasks"),
       /** List Scheduled Tasks Requires `read`. GET /api/v1/apps/{name}/scheduled-tasks */
       listScheduledTasksGetapiv1appsnamescheduledtasks: op("ListScheduledTasksGetapiv1appsnamescheduledtasks"),
+      /** Secrets seen in the app's own logs: names and counts only. Requires `read`. GET /api/v1/apps/{name}/secret-leaks */
+      listSecretLeaks: op("handleListSecretLeaks"),
       /** Rotation policies hold schedule and progress only, never a value. Requires `read`. GET /api/v1/apps/{name}/secret-rotation */
       listSecretRotation: op("handleListSecretRotation"),
       /** List known secret keys (never values) and toggle a key's lock. Requires `read`. GET /api/v1/apps/{name}/secrets */
@@ -953,7 +975,7 @@ export function createResources(op: Bind) {
       promoteApp: op("handlePromoteApp"),
       /** Promote Canary Requires `deploy`. POST /api/v1/apps/{name}/canary/promote */
       promoteCanary: op("handlePromoteCanary"),
-      /** Promotion (promote.go): move a known-good image from this app to a sibling app tagged with another environm... Requires `read`. GET /api/v1/apps/{name}/promote/preview */
+      /** Promote Preview Requires `read`. GET /api/v1/apps/{name}/promote/preview */
       promotePreview: op("handlePromotePreview"),
       /** Promote Split Requires `deploy`. POST /api/v1/apps/{name}/split/promote */
       promoteSplit: op("handlePromoteSplit"),

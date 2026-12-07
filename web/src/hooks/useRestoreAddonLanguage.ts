@@ -10,13 +10,22 @@ import {
 import { preferencesQueryOptions } from '../queries/accountSelf'
 import { useAddons } from '../queries/addons'
 
+function wantsAddonLanguage(code: string): boolean {
+  if (!code) return false
+  const want = code.toLowerCase()
+  return !SUPPORTED_LANGUAGES.some((c) => c.toLowerCase() === want)
+}
+
 /** Switches once to the saved add-on language after the installed list loads; English stays until then. */
 export function useRestoreAddonLanguage(): void {
   const { i18n } = useTranslation('common')
-  const { data: list } = useAddons()
   const { data: prefs } = useQuery(preferencesQueryOptions())
-  const applied = useRef('')
   const account = prefs?.language ?? ''
+  // pickAddonLanguage only ever picks a code outside the bundled set, so skip the list otherwise.
+  const { data: list } = useAddons(
+    wantsAddonLanguage(account) || wantsAddonLanguage(readAddonLanguage()),
+  )
+  const applied = useRef('')
 
   useEffect(() => {
     if (!list) return

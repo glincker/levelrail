@@ -28,6 +28,11 @@ export const ALERT_KIND_COPY = {
     description: 'alertKinds.monitor_down.description',
     action: 'alertKinds.monitor_down.action',
   },
+  monitor_unknown: {
+    label: 'alertKinds.monitor_unknown.label',
+    description: 'alertKinds.monitor_unknown.description',
+    action: 'alertKinds.monitor_unknown.action',
+  },
   database_down: {
     label: 'alertKinds.database_down.label',
     description: 'alertKinds.database_down.description',

@@ -67,6 +67,7 @@ type Engine struct {
 	databaseHealth   DatabaseHealthSource
 	deployFailures   DeployFailureSource
 	monitorDowns     MonitorDownSource
+	monitorUnknowns  MonitorDownSource
 	appHealth        AppHealthSource
 	services         ServiceLister
 	defaultsOn       func(context.Context) bool
@@ -122,6 +123,8 @@ type Engine struct {
 	backupCopyDefault time.Duration
 	backupSize        BackupSizeSource
 	backupSizePolicy  func(context.Context) BackupSizePolicy
+	unprotected       UnprotectedBackupSource
+	unprotectedPolicy func(context.Context) UnprotectedBackupPolicy
 	durations         DurationSource
 	durationsPolicy   func(context.Context) DurationRegressionPolicy
 
@@ -273,6 +276,11 @@ func (e *Engine) SetBackupSizeAnomaly(src BackupSizeSource, policy func(context.
 	e.backupSize, e.backupSizePolicy = src, policy
 }
 
+// SetBackupUnprotected enables kind=backup_unprotected rules; policy is read on every tick so settings apply live.
+func (e *Engine) SetBackupUnprotected(src UnprotectedBackupSource, policy func(context.Context) UnprotectedBackupPolicy) {
+	e.unprotected, e.unprotectedPolicy = src, policy
+}
+
 // SetDurationRegression enables kind=deploy_duration_regression rules; policy is read on every tick so settings apply live.
 func (e *Engine) SetDurationRegression(src DurationSource, policy func(context.Context) DurationRegressionPolicy) {
 	e.durations, e.durationsPolicy = src, policy
@@ -322,6 +330,9 @@ func (e *Engine) defaultThresholds(ctx context.Context) DefaultThresholds {
 
 // SetMonitorDowns wires the source the monitor_down rule reads; unset keeps the rule inert.
 func (e *Engine) SetMonitorDowns(src MonitorDownSource) { e.monitorDowns = src }
+
+// SetMonitorUnknowns wires the source the monitor_unknown rule reads; unset keeps the rule inert.
+func (e *Engine) SetMonitorUnknowns(src MonitorDownSource) { e.monitorUnknowns = src }
 
 // SetDeployFailures wires the source the deploy_failed rule reads.
 func (e *Engine) SetDeployFailures(src DeployFailureSource) { e.deployFailures = src }
@@ -667,6 +678,15 @@ func (e *Engine) Tick(ctx context.Context) error {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
 			}
+		case KindMonitorUnknown:
+			if e.monitorUnknowns == nil {
+				continue
+			}
+			next, backupMissingNoticeText, err = EvaluateMonitorUnknown(ctx, e.monitorUnknowns, r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
 		case KindAppUnhealthy:
 			if e.appHealth == nil {
 				continue
@@ -758,6 +778,15 @@ func (e *Engine) Tick(ctx context.Context) error {
 				continue
 			}
 			next, backupMissingNoticeText, err = EvaluateBackupSizeAnomaly(ctx, e.backupSize, e.backupSizePolicy(ctx), r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
+		case KindBackupUnprotected:
+			if e.unprotected == nil || e.unprotectedPolicy == nil {
+				continue
+			}
+			next, backupMissingNoticeText, err = EvaluateBackupUnprotected(ctx, e.unprotected, e.unprotectedPolicy(ctx), r, now)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
@@ -1043,7 +1072,7 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 	if (r.Kind == KindDomainHealth || r.Kind == KindDomainNotResolving || r.Kind == KindDomainTrafficDrop) && !resolved {
 		ev.DomainHealthNotices = domainHealthNotices
 	}
-	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindCertWriteFailing || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || IsDefaultRule(r)) && !resolved {
+	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindCertWriteFailing || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || IsDefaultRule(r)) && !resolved {
 		ev.BackupMissingNotice = backupMissingNotice
 	}
 	if r.Kind == KindVersionSkew && !resolved {

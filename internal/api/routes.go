@@ -44,6 +44,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerDeployGateRoutes(mux)
 	rt.registerRolloutRoutes(mux)
 	rt.registerPredeploySnapshotRoutes(mux)
+	rt.registerMigrationLintRoutes(mux)
 	rt.registerNextBuildReportRoutes(mux)
 	rt.registerImageRoutes(mux)
 	rt.registerIaCRoutes(mux)
@@ -124,7 +125,8 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerDeliveryRoutes(mux)
 	rt.registerLogExplorerRoutes(mux)
 	rt.registerMobileRoutes(mux)
-	shell := rt.registerShellRoutes(mux)
+	shell, shellLive := rt.registerShellRoutes(mux)
+	pageBundles := rt.registerPageBundleRoutes(mux)
 	mcpHTTP := rt.registerMCPHTTPRoutes(mux)
 	rt.registerAccountSelfRoutes(mux)
 	rt.registerMeOnboardingRoutes(mux)
@@ -132,6 +134,7 @@ func (rt *Router) Handler() http.Handler {
 
 	h := rt.stackLockMiddleware(capturePatternMiddleware(mux))
 	h = rt.bodyLimitMiddleware(h)
+	h = rt.webhookGateMiddleware(h)
 	h = rt.streamDrainMiddleware(h)
 	h = rt.accountEventMiddleware(h)
 	h = experimentalGateMiddleware(h)
@@ -155,6 +158,10 @@ func (rt *Router) Handler() http.Handler {
 	}
 	mcpHTTP.inner = h
 	shell.inner = h
+	shellLive.inner = h
+	for _, b := range pageBundles {
+		b.inner = h
+	}
 	platformImport.inner = h
 	return h
 }

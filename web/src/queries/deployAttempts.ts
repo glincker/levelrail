@@ -19,11 +19,26 @@ export const deployAttemptKeys = {
     [...appKeys.detail(appName), 'deploy-attempts'] as const,
 }
 
-export async function fetchDeployAttempts(
+// The server returns the newest page; X-Next-Cursor leads to older rows.
+const nextCursors = new Map<string, string | null>()
+
+/** Cursor for the page after the one fetchDeployAttempts last returned, if any. */
+export function olderDeployAttemptsCursor(appName: string): string | null {
+  return nextCursors.get(appName) ?? null
+}
+
+export interface DeployAttemptPage {
+  attempts: DeployAttempt[]
+  next: string | null
+}
+
+export async function fetchDeployAttemptsPage(
   appName: string,
-): Promise<DeployAttempt[]> {
+  cursor?: string,
+): Promise<DeployAttemptPage> {
+  const q = cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''
   const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(appName)}/deploy-attempts`,
+    `/api/v1/apps/${encodeURIComponent(appName)}/deploy-attempts${q}`,
   )
   if (!res.ok) {
     throw new ApiError(
@@ -35,7 +50,18 @@ export async function fetchDeployAttempts(
     )
   }
   const body = (await res.json()) as DeployAttempt[] | null
-  return body ?? []
+  return {
+    attempts: body ?? [],
+    next: res.headers.get('X-Next-Cursor'),
+  }
+}
+
+export async function fetchDeployAttempts(
+  appName: string,
+): Promise<DeployAttempt[]> {
+  const page = await fetchDeployAttemptsPage(appName)
+  nextCursors.set(appName, page.next)
+  return page.attempts
 }
 
 // Polls while the app's latest attempt is still 'running' (newest-first,

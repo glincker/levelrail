@@ -114,6 +114,7 @@
     "title": "Quotas",
     "teamHint": "Limits for everything filed under this team. A change that would go past a limit is refused with the limit and current usage.",
     "projectHint": "Limits for everything filed under this project, on top of any team limits.",
+    "environmentHint": "Limits for everything filed under this environment, on top of project and team limits. The lowest ceiling applies.",
     "resources": {
       "apps": "Apps",
       "databases": "Databases",
@@ -144,5 +145,19 @@
   },
   "errors": {
     "generic": "The request failed: {{message}}"
+  },
+  "envDefaults": {
+    "title": "Defaults for new apps",
+    "hint": "Apps created here without their own resources inherit these limits and requests. App values always win and the lowest quota ceiling still applies. 0 means no default.",
+    "fields": {
+      "memory_mb": "Memory limit (MB)",
+      "cpu": "CPU limit (cores)",
+      "request_memory_mb": "Memory request (MB)",
+      "request_cpu": "CPU request (cores)"
+    },
+    "save": "Save defaults",
+    "clear": "Clear defaults",
+    "saved": "Environment defaults saved",
+    "cleared": "Environment defaults cleared"
   }
 }

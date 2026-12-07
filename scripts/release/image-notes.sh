@@ -35,7 +35,7 @@ render() {
 		echo
 		echo '```bash'
 		echo "docker pull ghcr.io/glincker/$name:$primary"
-		[ "$mirrored" = "true" ] && echo "docker pull docker.io/$ns/$name:$primary"
+		[ "$mirrored" = "true" ] && echo "docker pull docker.io/$ns/$name:${primary#v}"
 		echo '```'
 		echo
 		[ -n "$digest" ] && echo "- Digest: \`$digest\`"

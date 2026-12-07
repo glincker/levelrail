@@ -145,6 +145,12 @@ type rollbackTargetResource struct {
 	PinRef   string    `json:"pin_ref"`
 	PinnedAt time.Time `json:"pinned_at"`
 	Live     bool      `json:"live"`
+	// Present is nil when it was not or could not be checked.
+	Present   *bool  `json:"present,omitempty"`
+	Held      bool   `json:"held"`
+	State     string `json:"state,omitempty"`
+	Reason    string `json:"reason,omitempty"`
+	CommitSHA string `json:"commit_sha,omitempty"`
 }
 
 type deployGateResource struct {
@@ -348,8 +354,10 @@ func (rt *Router) handleListRollbackTargets(w http.ResponseWriter, r *http.Reque
 	}
 	// Succeeded deploys without a pin are valid rollback targets too, the same
 	// set the rollback preflight accepts, so the list and the check agree.
+	var attempts []store.DeployAttempt
 	if rt.deployAttempts != nil {
-		attempts, err := rt.deployAttempts.ListDeployAttempts(r.Context(), svc.Name)
+		var err error
+		attempts, err = rt.deployAttempts.ListDeployAttempts(r.Context(), svc.Name)
 		if err != nil {
 			rt.internalError(w, "api: rollback targets: list attempts failed", err, slog.String("name", svc.Name))
 			return
@@ -363,5 +371,6 @@ func (rt *Router) handleListRollbackTargets(w http.ResponseWriter, r *http.Reque
 			out = append(out, rollbackTargetResource{DeployID: a.ID, Image: a.Image, Live: unpinnedRef(a.Image) == unpinnedRef(svc.Image)})
 		}
 	}
+	rt.annotateRollbackTargets(r.Context(), *svc, out, attempts)
 	writeJSON(w, http.StatusOK, map[string][]rollbackTargetResource{"targets": out})
 }

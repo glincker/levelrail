@@ -64,7 +64,9 @@ Snapshots sit on the same disk as the database. To survive losing the machine, s
 | `APP_CONTROL_PLANE_BACKUP_RETAIN` | `5` | How many scheduled snapshots to keep (1 to 365). Older scheduled ones are deleted, the newest verified one never is. Also a live setting. |
 | `APP_CONTROL_PLANE_BACKUP_MIN_FREE_MB` | `512` | A scheduled snapshot is skipped with a warning when free disk is below this plus the last snapshot size. `0` turns it off. Also a live setting. |
 
-Manual snapshots (created from the CLI or API) and pre-upgrade snapshots are never deleted automatically.
+Manual snapshots (created from the CLI or API, or with a **Back up now** or fix button) are never deleted automatically.
+
+Safety snapshots that Levelrail takes on its own (before an upgrade, a rollback or a database migration, and when a scheduled upgrade fires) are a separate automatic class. The control plane keeps the newest `cp_backup.automatic_retain` of them (default 15, about 5 upgrades because one scheduled upgrade can take 3, env `APP_CONTROL_PLANE_BACKUP_AUTOMATIC_RETAIN` seeds the default, live setting). A snapshot named by an unfinished upgrade or a staged restore is kept (nothing automatic is pruned while an upgrade journal cannot be read), and one you pick with `rollback --restore-backup` becomes manual. Snapshots written by earlier releases carry no class, so they are treated as manual: delete the ones you do not need.
 
 ### Rotation, status card and restore test
 

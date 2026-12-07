@@ -1,16 +1,17 @@
 package catalog
 
-var productivity2Templates = []Template{
-	{ //nolint:gosec // CORE_DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "zipline",
-		Name:                   "Zipline",
-		Slogan:                 "A self-hosted file and screenshot host with a share-first upload flow and its own URL shortener.",
-		Category:               "Storage",
-		DocumentationURL:       "https://zipline.diced.sh/docs",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		Compose: `services:
+func productivity2Templates() []Template {
+	return []Template{
+		{ //nolint:gosec // CORE_DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "zipline",
+			Name:                   "Zipline",
+			Slogan:                 "A self-hosted file and screenshot host with a share-first upload flow and its own URL shortener.",
+			Category:               "Storage",
+			DocumentationURL:       "https://zipline.diced.sh/docs",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			Compose: `services:
   zipline:
     image: ghcr.io/diced/zipline:3.7.9
     ports: ["3000:3000"]
@@ -35,15 +36,15 @@ var productivity2Templates = []Template{
     volumes:
       - zipline_db_data:/var/lib/postgresql/data
 `,
-	},
-	{
-		ID:                     "memos",
-		Name:                   "Memos",
-		Slogan:                 "A lightweight, privacy-first note-taking service for jotting down quick thoughts.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://www.usememos.com/docs",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "memos",
+			Name:                   "Memos",
+			Slogan:                 "A lightweight, privacy-first note-taking service for jotting down quick thoughts.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://www.usememos.com/docs",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			Compose: `services:
   memos:
     image: neosmemo/memos:stable
     ports: ["5230:5230"]
@@ -55,18 +56,18 @@ var productivity2Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "leantime",
-		Name:                   "Leantime",
-		Slogan:                 "A goals-focused project management tool built for people who aren't professional project managers.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.leantime.io",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Only published under a rolling :latest tag upstream; this
-		// pinned version couldn't be verified against a live registry in
-		// this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "leantime",
+			Name:                   "Leantime",
+			Slogan:                 "A goals-focused project management tool built for people who aren't professional project managers.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.leantime.io",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Only published under a rolling :latest tag upstream; this
+			// pinned version couldn't be verified against a live registry in
+			// this environment.
+			Compose: `services:
   leantime:
     image: leantime/leantime:3.5.6
     ports: ["8080:8080"]
@@ -102,19 +103,19 @@ var productivity2Templates = []Template{
     volumes:
       - leantime_redis_data:/data
 `,
-	},
-	{
-		ID:                     "osticket",
-		Name:                   "osTicket",
-		Slogan:                 "A widely used open-source support ticket system for teams handling customer requests.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.osticket.com/en/latest/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Only published under a rolling :latest tag upstream; this
-		// pinned version couldn't be verified against a live registry in
-		// this environment.
-		// Tag unverified: registry returned 401.
-		Compose: `services:
+		},
+		{
+			ID:                     "osticket",
+			Name:                   "osTicket",
+			Slogan:                 "A widely used open-source support ticket system for teams handling customer requests.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.osticket.com/en/latest/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Only published under a rolling :latest tag upstream; this
+			// pinned version couldn't be verified against a live registry in
+			// this environment.
+			// Tag unverified: registry returned 401.
+			Compose: `services:
   osticket:
     image: tiredofit/osticket:1.18.2
     ports: ["80:80"]
@@ -145,15 +146,15 @@ var productivity2Templates = []Template{
     volumes:
       - osticket_db_data:/var/lib/mysql
 `,
-	},
-	{
-		ID:                     "penpot",
-		Name:                   "Penpot",
-		Slogan:                 "An open-source design and prototyping platform, a self-hosted alternative to Figma.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://help.penpot.app",
-		RecommendedMemoryBytes: 2147483648, // 2048Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "penpot",
+			Name:                   "Penpot",
+			Slogan:                 "An open-source design and prototyping platform, a self-hosted alternative to Figma.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://help.penpot.app",
+			RecommendedMemoryBytes: 2147483648, // 2048Mi
+			Compose: `services:
   frontend:
     image: penpotapp/frontend:2.11.1
     ports: ["8080:8080"]
@@ -201,18 +202,18 @@ var productivity2Templates = []Template{
     volumes:
       - penpot_valkey_data:/data
 `,
-	},
-	{
-		ID:                     "grist",
-		Name:                   "Grist",
-		Slogan:                 "A modern relational spreadsheet that combines spreadsheet flexibility with database structure.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://support.getgrist.com",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Only published under a rolling :latest tag upstream; this
-		// pinned version couldn't be verified against a live registry in
-		// this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "grist",
+			Name:                   "Grist",
+			Slogan:                 "A modern relational spreadsheet that combines spreadsheet flexibility with database structure.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://support.getgrist.com",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Only published under a rolling :latest tag upstream; this
+			// pinned version couldn't be verified against a live registry in
+			// this environment.
+			Compose: `services:
   grist:
     image: gristlabs/grist:1.3.3
     ports: ["8484:8484"]
@@ -244,16 +245,16 @@ var productivity2Templates = []Template{
     volumes:
       - grist_redis_data:/data
 `,
-	},
-	{
-		ID:                     "readeck",
-		Name:                   "Readeck",
-		Slogan:                 "Save the readable content of web pages you want to keep, free of ads and clutter.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://readeck.org/en/docs/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// The image has no curl, so the healthcheck uses readeck's own command.
-		Compose: `services:
+		},
+		{
+			ID:                     "readeck",
+			Name:                   "Readeck",
+			Slogan:                 "Save the readable content of web pages you want to keep, free of ads and clutter.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://readeck.org/en/docs/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// The image has no curl, so the healthcheck uses readeck's own command.
+			Compose: `services:
   readeck:
     image: codeberg.org/readeck/readeck:0.23.4
     ports: ["8000:8000"]
@@ -265,18 +266,18 @@ var productivity2Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "linkding",
-		Name:                   "Linkding",
-		Slogan:                 "A minimal, fast bookmark manager built for keeping a personal link archive.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://linkding.link",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		// Only published under a rolling :latest tag upstream; this
-		// pinned version couldn't be verified against a live registry in
-		// this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "linkding",
+			Name:                   "Linkding",
+			Slogan:                 "A minimal, fast bookmark manager built for keeping a personal link archive.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://linkding.link",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			// Only published under a rolling :latest tag upstream; this
+			// pinned version couldn't be verified against a live registry in
+			// this environment.
+			Compose: `services:
   linkding:
     image: sissbruecker/linkding:1.31.0
     ports: ["9090:9090"]
@@ -291,18 +292,18 @@ var productivity2Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{ //nolint:gosec // CMD_DB_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "hedgedoc",
-		Name:                   "HedgeDoc",
-		Slogan:                 "Real-time collaborative markdown notes you can host yourself.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.hedgedoc.org",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Only published under a rolling :latest tag upstream; this
-		// pinned version couldn't be verified against a live registry in
-		// this environment.
-		Compose: `services:
+		},
+		{ //nolint:gosec // CMD_DB_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "hedgedoc",
+			Name:                   "HedgeDoc",
+			Slogan:                 "Real-time collaborative markdown notes you can host yourself.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.hedgedoc.org",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Only published under a rolling :latest tag upstream; this
+			// pinned version couldn't be verified against a live registry in
+			// this environment.
+			Compose: `services:
   hedgedoc:
     image: quay.io/hedgedoc/hedgedoc:1.9.9
     ports: ["3000:3000"]
@@ -328,15 +329,15 @@ var productivity2Templates = []Template{
     volumes:
       - hedgedoc_db_data:/var/lib/postgresql/data
 `,
-	},
-	{
-		ID:                     "kanboard",
-		Name:                   "Kanboard",
-		Slogan:                 "A minimalist, keyboard-friendly kanban board for personal and team task tracking.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.kanboard.org",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "kanboard",
+			Name:                   "Kanboard",
+			Slogan:                 "A minimalist, keyboard-friendly kanban board for personal and team task tracking.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.kanboard.org",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   kanboard:
     image: kanboard/kanboard:v1.2.54
     ports: ["80:80"]
@@ -349,15 +350,15 @@ var productivity2Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "wallabag",
-		Name:                   "Wallabag",
-		Slogan:                 "A read-it-later app that saves web articles in a clean, distraction-free format.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://doc.wallabag.org",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "wallabag",
+			Name:                   "Wallabag",
+			Slogan:                 "A read-it-later app that saves web articles in a clean, distraction-free format.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://doc.wallabag.org",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   wallabag:
     image: wallabag/wallabag:2.6.14
     ports: ["80:80"]
@@ -374,5 +375,6 @@ var productivity2Templates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
+		},
+	}
 }

@@ -356,7 +356,7 @@ func diskCheck(f Facts, th Thresholds) Check {
 	case f.DiskFreeGB < floor:
 		c.Status = StatusFail
 		c.Detail = fmt.Sprintf("%.1f GB free on %s, %.0f GB needed for images, builds and backups", f.DiskFreeGB, orDefault(f.DiskPath, "/"), floor)
-		c.Fix = "Free space (docker system prune) or move the data directory to a larger disk."
+		c.Fix = "Free space or move the data directory to a larger disk. On a server that already runs apps use the janitor cleanup: removing all unused Docker images also removes rollback images."
 	default:
 		c.Status, c.Detail = StatusPass, fmt.Sprintf("%.1f GB free on %s", f.DiskFreeGB, orDefault(f.DiskPath, "/"))
 	}

@@ -1,0 +1,435 @@
+package api
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net/http"
+	"sort"
+	"strings"
+
+	"github.com/glincker/levelrail/internal/store"
+)
+
+// Bulk environment promote: one diff of the whole source environment against
+// the target, then one request that promotes every changed app. A protected
+// target raises one approval batch that a single decision releases.
+
+// Bulk promote result statuses.
+const (
+	bulkPromoteChanged   = "changed"
+	bulkPromoteUnchanged = "unchanged"
+	bulkPromoteUnmatched = "unmatched"
+	bulkPromoteBlocked   = "blocked"
+	bulkPromotePromoted  = "promoted"
+	bulkPromotePending   = "pending_approval"
+	bulkPromoteFailed    = "failed"
+)
+
+type environmentPromoteApp struct {
+	SourceApp string `json:"source_app"`
+	TargetApp string `json:"target_app,omitempty"`
+	FromImage string `json:"from_image"`
+	ToImage   string `json:"to_image,omitempty"`
+	Status    string `json:"status"`
+	Reason    string `json:"reason,omitempty"`
+}
+
+type environmentPromotePreview struct {
+	ProjectID         string                    `json:"project_id"`
+	From              environmentResource       `json:"from"`
+	To                environmentResource       `json:"to"`
+	Apps              []environmentPromoteApp   `json:"apps"`
+	EnvDiff           []environmentEnvDiffEntry `json:"env_diff"`
+	Changed           int                       `json:"changed"`
+	NeedsApproval     bool                      `json:"needs_approval"`
+	NeedsConfirmation bool                      `json:"needs_confirmation"`
+}
+
+type environmentPromoteRequest struct {
+	From         string `json:"from"`
+	To           string `json:"to"`
+	Confirm      bool   `json:"confirm,omitempty"`
+	IncludeEnv   bool   `json:"include_env,omitempty"`
+	Force        bool   `json:"force,omitempty"`
+	OverrideSoak bool   `json:"override_soak,omitempty"`
+}
+
+type environmentPromoteResult struct {
+	ProjectID string                  `json:"project_id"`
+	BatchID   string                  `json:"batch_id,omitempty"`
+	Apps      []environmentPromoteApp `json:"apps"`
+	Promoted  int                     `json:"promoted"`
+	Pending   int                     `json:"pending"`
+}
+
+// promotePairKey strips the environment name from an app name so
+// "shop-staging" and "shop-production" pair on "shop".
+func promotePairKey(appName, envName string) string {
+	n, e := strings.ToLower(appName), strings.ToLower(envName)
+	if e == "" {
+		return n
+	}
+	for _, sep := range []string{"-", "_", "."} {
+		n = strings.TrimSuffix(n, sep+e)
+		n = strings.TrimPrefix(n, e+sep)
+	}
+	return n
+}
+
+// pairPromoteApps matches each source app to one target app. Names pair on
+// their environment-free stem; a lone app on each side always pairs.
+func pairPromoteApps(sources, targets []store.DesiredService, fromName, toName string) (pairs [][2]store.DesiredService, unmatched []store.DesiredService) {
+	byKey := map[string][]store.DesiredService{}
+	for _, t := range targets {
+		k := promotePairKey(t.Name, toName)
+		byKey[k] = append(byKey[k], t)
+	}
+	if len(sources) == 1 && len(targets) == 1 {
+		return [][2]store.DesiredService{{sources[0], targets[0]}}, nil
+	}
+	for _, s := range sources {
+		c := byKey[promotePairKey(s.Name, fromName)]
+		if len(c) == 1 {
+			pairs = append(pairs, [2]store.DesiredService{s, c[0]})
+			continue
+		}
+		unmatched = append(unmatched, s)
+	}
+	return pairs, unmatched
+}
+
+type bulkPromotePlan struct {
+	project store.Project
+	from    store.Environment
+	to      store.Environment
+	pairs   [][2]store.DesiredService
+	missing []store.DesiredService
+}
+
+// loadBulkPromotePlan resolves both environments and their paired apps,
+// writing the response itself on failure.
+func (rt *Router) loadBulkPromotePlan(w http.ResponseWriter, r *http.Request, fromID, toID string) (bulkPromotePlan, bool) {
+	var plan bulkPromotePlan
+	var ok bool
+	project, err := rt.projects.GetProject(r.Context(), r.PathValue("id"))
+	if errors.Is(err, store.ErrProjectNotFound) {
+		writeError(w, http.StatusNotFound, "project not found")
+		return plan, false
+	}
+	if err != nil {
+		rt.internalError(w, "api: bulk promote: load project failed", err)
+		return plan, false
+	}
+	if fromID == "" || toID == "" || fromID == toID {
+		writeError(w, http.StatusBadRequest, "from and to must be two different environment ids")
+		return plan, false
+	}
+	if !rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusNotFound, "environment not found"), environmentRef(fromID), environmentRef(toID)) {
+		return plan, false
+	}
+	if plan.from, ok = rt.loadProjectEnvironmentForCompare(w, r, project, fromID, "a"); !ok {
+		return plan, false
+	}
+	if plan.to, ok = rt.loadProjectEnvironmentForCompare(w, r, project, toID, "b"); !ok {
+		return plan, false
+	}
+	all, err := rt.apps.ListDesiredServices(r.Context())
+	if err == nil {
+		all, err = rt.authorizeReadableServices(r, all)
+	}
+	if err != nil {
+		rt.internalError(w, "api: bulk promote: list apps failed", err)
+		return plan, false
+	}
+	var sources, targets []store.DesiredService
+	for _, s := range all {
+		if s.ProjectID != project.ID {
+			continue
+		}
+		switch s.EnvironmentID {
+		case plan.from.ID:
+			sources = append(sources, s)
+		case plan.to.ID:
+			targets = append(targets, s)
+		}
+	}
+	sort.Slice(sources, func(i, j int) bool { return sources[i].Name < sources[j].Name })
+	plan.project = project
+	plan.pairs, plan.missing = pairPromoteApps(sources, targets, plan.from.Name, plan.to.Name)
+	return plan, true
+}
+
+func bulkPromoteRows(plan bulkPromotePlan) []environmentPromoteApp {
+	rows := make([]environmentPromoteApp, 0, len(plan.pairs)+len(plan.missing))
+	for _, p := range plan.pairs {
+		src, dst := p[0], p[1]
+		row := environmentPromoteApp{SourceApp: src.Name, TargetApp: dst.Name, FromImage: src.Image, ToImage: dst.Image, Status: bulkPromoteChanged}
+		if promoteImageRef(src) == promoteImageRef(dst) {
+			row.Status = bulkPromoteUnchanged
+		}
+		rows = append(rows, row)
+	}
+	for _, m := range plan.missing {
+		rows = append(rows, environmentPromoteApp{SourceApp: m.Name, FromImage: m.Image, Status: bulkPromoteUnmatched, Reason: "no single matching app in the target environment"})
+	}
+	return rows
+}
+
+// handleEnvironmentPromotePreview handles
+// GET /api/v1/projects/{id}/environments/promote-preview?from=&to=.
+func (rt *Router) handleEnvironmentPromotePreview(w http.ResponseWriter, r *http.Request) {
+	plan, ok := rt.loadBulkPromotePlan(w, r, r.URL.Query().Get("from"), r.URL.Query().Get("to"))
+	if !ok {
+		return
+	}
+	effA, err := rt.resolveEffectiveSharedEnv(r.Context(), plan.project, plan.from)
+	if err == nil {
+		var effB map[string]effectiveSharedEnvEntry
+		if effB, err = rt.resolveEffectiveSharedEnv(r.Context(), plan.project, plan.to); err == nil {
+			rows := bulkPromoteRows(plan)
+			out := environmentPromotePreview{
+				ProjectID: plan.project.ID, From: toEnvironmentResource(plan.from), To: toEnvironmentResource(plan.to),
+				Apps: rows, EnvDiff: diffEffectiveEnv(effA, effB),
+				NeedsApproval: plan.to.Protected, NeedsConfirmation: promoteNeedsConfirmation(plan.to, false),
+			}
+			for _, row := range rows {
+				if row.Status == bulkPromoteChanged {
+					out.Changed++
+				}
+			}
+			writeJSON(w, http.StatusOK, out)
+			return
+		}
+	}
+	rt.internalError(w, "api: bulk promote preview: resolve env failed", err, slog.String("project_id", plan.project.ID))
+}
+
+// bulkPromoteGate says why one pair may not be promoted, or "".
+func (rt *Router) bulkPromoteGate(r *http.Request, req environmentPromoteRequest, src, dst store.DesiredService) (string, error) {
+	denied, err := rt.firstDeniedRef(r, AbilityDeploy, []resourceRef{appRef(dst.Name)})
+	if err != nil {
+		return "", err
+	}
+	if denied != nil {
+		return "your account lacks deploy rights on " + dst.Name, nil
+	}
+	if !req.Force {
+		blockers, err := rt.promoteBlockers(r.Context(), src)
+		if err != nil {
+			return "", err
+		}
+		if len(blockers) > 0 {
+			return strings.Join(blockers, "; "), nil
+		}
+	}
+	soak, err := rt.promoteSoak(r.Context(), src.Name)
+	if err != nil {
+		return "", err
+	}
+	if soak != nil && soak.RemainingSeconds > 0 && !req.OverrideSoak {
+		return soak.Message(src.Name), nil
+	}
+	frozen, reason, err := rt.freezeCheck(r.Context(), dst.Name)
+	if err != nil {
+		return "", err
+	}
+	if frozen {
+		return "deploy freeze: " + reason, nil
+	}
+	if status, msg := rt.enforceImageSignature(r.Context(), promoteImageRef(src)); status != 0 {
+		return msg, nil
+	}
+	return "", nil
+}
+
+// handleEnvironmentPromote handles POST /api/v1/projects/{id}/environments/promote.
+func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Request) {
+	var req environmentPromoteRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	plan, ok := rt.loadBulkPromotePlan(w, r, req.From, req.To)
+	if !ok {
+		return
+	}
+	if promoteNeedsConfirmation(plan.to, req.Confirm) {
+		writeEnvironmentConfirmationRequired(w, plan.to)
+		return
+	}
+	batchID := ""
+	if plan.to.Protected {
+		id, err := store.NewDeployApprovalID()
+		if err != nil {
+			rt.internalError(w, "api: bulk promote: mint batch id failed", err)
+			return
+		}
+		batchID = id
+	}
+	out := environmentPromoteResult{ProjectID: plan.project.ID, BatchID: batchID, Apps: []environmentPromoteApp{}}
+	for _, row := range bulkPromoteRows(plan) {
+		if row.Status != bulkPromoteChanged {
+			out.Apps = append(out.Apps, row)
+			continue
+		}
+		src, dst := pairByNames(plan.pairs, row.SourceApp)
+		reason, err := rt.bulkPromoteGate(r, req, src, dst)
+		if err != nil {
+			rt.internalError(w, "api: bulk promote: gate failed", err, slog.String("source", src.Name))
+			return
+		}
+		if reason != "" {
+			row.Status, row.Reason = bulkPromoteBlocked, reason
+			out.Apps = append(out.Apps, row)
+			continue
+		}
+		if plan.to.Protected {
+			snapshot, err := promoteEnvSnapshot(src, dst, req.IncludeEnv)
+			if err != nil {
+				rt.internalError(w, "api: bulk promote: snapshot env failed", err, slog.String("source", src.Name))
+				return
+			}
+			if _, ok := rt.requestDeployApproval(w, r, plan.to, dst.Name, src.Name, store.DeployApprovalActionPromote, rt.promotionPinnedImage(r.Context(), src),
+				deployApprovalOptions{includeEnv: req.IncludeEnv, promoteEnv: snapshot, batchID: batchID}); !ok {
+				return
+			}
+			row.Status = bulkPromotePending
+			out.Pending++
+		} else if err := rt.applyBulkPromote(r, req, src, dst); err != nil {
+			rt.logger.Warn("api: bulk promote: apply failed", slog.String("source", src.Name), slog.String("target", dst.Name), slog.String("error", err.Error()))
+			row.Status, row.Reason = bulkPromoteFailed, "promotion failed; see the app's deploys"
+		} else {
+			row.Status = bulkPromotePromoted
+			out.Promoted++
+		}
+		out.Apps = append(out.Apps, row)
+	}
+	if out.Promoted > 0 {
+		rt.nudgeReconciler()
+	}
+	writeJSON(w, http.StatusAccepted, out)
+}
+
+func pairByNames(pairs [][2]store.DesiredService, source string) (store.DesiredService, store.DesiredService) {
+	for _, p := range pairs {
+		if p[0].Name == source {
+			return p[0], p[1]
+		}
+	}
+	return store.DesiredService{}, store.DesiredService{}
+}
+
+// applyBulkPromote is the unprotected single-app promote path: same digest
+// check, same desired-image write, same deploy attempt and audit rows.
+func (rt *Router) applyBulkPromote(r *http.Request, req environmentPromoteRequest, src, dst store.DesiredService) error {
+	ctx := r.Context()
+	image := promoteImageRef(src)
+	if err := rt.verifyPromotionDigest(ctx, image); err != nil {
+		return err
+	}
+	target := dst
+	if req.IncludeEnv {
+		applyPromoteEnv(&target, src, buildPromoteDiff(src, dst))
+	}
+	updated, err := rt.setDesiredImage(ctx, target, image)
+	if err != nil {
+		return err
+	}
+	rt.recordInstantDeployAttempt(ctx, updated, image, store.DeployAttemptSourcePromote)
+	rt.recordPromoteAudit(ctx, r, src.Name, dst.Name)
+	return nil
+}
+
+type approvalBatchResult struct {
+	BatchID  string                   `json:"batch_id"`
+	Approved []deployApprovalResource `json:"approved"`
+	Waiting  []deployApprovalResource `json:"waiting,omitempty"`
+	Failed   []approvalBatchFailure   `json:"failed,omitempty"`
+}
+
+type approvalBatchFailure struct {
+	ID    string `json:"id"`
+	Error string `json:"error"`
+}
+
+// handleApproveDeployApprovalBatch handles
+// POST /api/v1/deploy-approvals/batches/{batch}/approve: one decision for
+// every pending approval a bulk promote raised, each applied through the
+// same path as a single approval.
+func (rt *Router) handleApproveDeployApprovalBatch(w http.ResponseWriter, r *http.Request) {
+	batch := r.PathValue("batch")
+	deciderType, deciderID, deciderName, ok := rt.currentActor(r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "authentication required")
+		return
+	}
+	pending, err := rt.deployApprovals.ListDeployApprovals(r.Context(), store.DeployApprovalStatusPending, "")
+	if err != nil {
+		rt.internalError(w, "api: approve batch: list failed", err)
+		return
+	}
+	scope, _ := callerTeamScope(r.Context())
+	var abilities []string
+	if scope != nil {
+		if _, _, abilities, err = rt.callerPrincipal(r); err != nil {
+			rt.internalError(w, "api: approve batch: resolve caller failed", err)
+			return
+		}
+	}
+	out := approvalBatchResult{BatchID: batch, Approved: []deployApprovalResource{}}
+	found := 0
+	for _, a := range pending {
+		if a.BatchID != batch || batch == "" {
+			continue
+		}
+		// Same team check the gate runs for a single approval; rows the caller cannot see stay invisible.
+		if scope != nil {
+			status, msg, serr := rt.approvalScopeStatus(r.Context(), scope, a, AbilityDeploy, abilities)
+			if serr != nil {
+				rt.internalError(w, "api: approve batch: scope check failed", serr)
+				return
+			}
+			if status == http.StatusNotFound {
+				continue
+			}
+			if status != 0 {
+				found++
+				out.Failed = append(out.Failed, approvalBatchFailure{ID: a.ID, Error: msg})
+				continue
+			}
+		}
+		found++
+		rt.decideBatchRow(r.Context(), a.ID, deciderType, deciderID, deciderName, &out)
+	}
+	if found == 0 {
+		writeError(w, http.StatusNotFound, "no pending approvals in this batch")
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// decideBatchRow decides one row and records the outcome in out.
+func (rt *Router) decideBatchRow(ctx context.Context, id, deciderType, deciderID, deciderName string, out *approvalBatchResult) {
+	a, err := rt.loadDecidableApprovalAs(ctx, id, deciderType, deciderID)
+	if err == nil {
+		var resp deployApprovalDecisionResponse
+		if resp, err = rt.applyAndDecideApproval(ctx, a, deciderType, deciderID, deciderName); err == nil {
+			if resp.Approval.Status == store.DeployApprovalStatusPending {
+				out.Waiting = append(out.Waiting, resp.Approval)
+				return
+			}
+			out.Approved = append(out.Approved, resp.Approval)
+			return
+		}
+	}
+	msg := "approval failed"
+	var de *deployApprovalDecisionError
+	if errors.As(err, &de) {
+		msg = de.reason
+	} else {
+		rt.logger.Warn("api: approve batch: row failed", slog.String("id", id), slog.String("error", err.Error()))
+	}
+	out.Failed = append(out.Failed, approvalBatchFailure{ID: id, Error: msg})
+}

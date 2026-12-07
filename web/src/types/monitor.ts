@@ -26,7 +26,8 @@ export interface Monitor {
   // Secret ping path, returned once by create.
   ping_path?: string
   created_at: string
-  state?: 'up' | 'suspect' | 'down' | 'recovering' | 'degraded'
+  locations?: string[]
+  state?: 'up' | 'suspect' | 'down' | 'recovering' | 'degraded' | 'unknown'
   consecutive_failures?: number
   consecutive_successes?: number
 }
@@ -47,7 +48,17 @@ export interface MonitorRollup {
   max_latency_ms: number
 }
 
+export interface MonitorLocationResult {
+  at: number
+  location: string
+  status: 'ok' | 'fail' | 'unsupported' | 'unreachable' | 'refused'
+  latency_ms: number
+  code?: number
+  reason?: string
+}
+
 export interface MonitorResults {
+  locations?: MonitorLocationResult[]
   monitor_id: string
   raw: MonitorResult[]
   rollup: MonitorRollup[]
@@ -65,4 +76,5 @@ export interface CreateMonitorInput {
   host?: string
   port?: number
   status_link?: boolean
+  locations?: string[]
 }

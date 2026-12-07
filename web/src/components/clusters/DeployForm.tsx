@@ -37,7 +37,7 @@ type ResourceKey = (typeof RESOURCE_FIELDS)[number]['input']
 export function DeployForm({ cluster }: Readonly<{ cluster: string }>) {
   const { t } = useTranslation('clusters')
   const deploy = useDeployApp(cluster)
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings(['k8s.default_namespace'])
   const pullSecrets = usePullSecrets(cluster)
   const [app, setApp] = useState('')
   const [image, setImage] = useState('')

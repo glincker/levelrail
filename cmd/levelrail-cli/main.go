@@ -682,6 +682,7 @@ Usage:
   %[1]s advisor findings|summary|apply|dismiss|snooze [flags]  resource advice (beta): limits, idle apps, database tuning
   %[1]s resources list|tag|untag|views [flags]                 every app, database, node, domain, bucket and network in one list, tags, bulk tag with --dry-run, saved views
   %[1]s supply-chain gate show|set open|closed [flags]         scan gate behaviour when a scan fails
+  %[1]s supply-chain search <package|advisory-id> [flags]      running apps that ship a package or advisory
   %[1]s usage report|settings|budgets [flags]                  cost showback per app, project and team
   %[1]s spend caps list|status|set|rm|dry-run|override        per app and project spend caps with a deploy guard and a pause preview
   %[1]s costs explore|budgets [flags]                         cost explorer with forecast and movers, named budgets with alerts and a 100%% action
@@ -735,7 +736,7 @@ Usage:
   %[1]s users grants get|set <user> [--environment ID ...]     the environments a guest user can see
   %[1]s invites create|list|revoke [flags]                     invite a teammate by email, list or revoke pending invites
   %[1]s teams list|create|show|rename|delete|use|roles|transfer|events|members|invites   teams, their members, roles and invitations
-  %[1]s quota show|set|clear <team|project> <id> [flags]       per-team and per-project limits on apps, databases, memory, CPU and previews
+  %[1]s quota show|set|clear <team|project|environment> <id> [flags]  per-team, project and environment limits on apps, databases, memory, CPU and previews
   %[1]s orgs show|rename|set-slug|set-description|avatar <org> ...   organization profile (name, slug, description, avatar) and home summary
   %[1]s members list|set-role|remove|leave <team> ...          shortcut for "teams members"
   %[1]s --team ID [--project ID] <command> ...                 narrow any command to one team or project (also APP_TEAM, APP_PROJECT, "teams use")

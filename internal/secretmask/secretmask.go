@@ -40,19 +40,21 @@ func maxPrimaries() int {
 type Registry struct {
 	mu        sync.Mutex
 	primaries map[string]struct{}
-	forms     map[string]struct{}
-	max       int
-	warned    atomic.Bool
-	dirty     atomic.Bool
-	sorted    atomic.Pointer[[]string]
+	// forms maps an encoded form to the primary it came from.
+	forms  map[string]string
+	max    int
+	warned atomic.Bool
+	dirty  atomic.Bool
+	sorted atomic.Pointer[[]string]
 	// maxNL is the longest registered value containing a newline, zero if none.
 	maxNL  atomic.Int64
 	nlList atomic.Pointer[[]string]
+	labels labelSet
 }
 
 // New returns an empty registry.
 func New() *Registry {
-	r := &Registry{primaries: make(map[string]struct{}), forms: make(map[string]struct{}), max: maxPrimaries()}
+	r := &Registry{primaries: make(map[string]struct{}), forms: make(map[string]string), max: maxPrimaries()}
 	empty := []string{}
 	r.sorted.Store(&empty)
 	return r
@@ -99,7 +101,7 @@ func (r *Registry) add(v string) {
 	}
 	// Tools echo a secret base64 or URL encoded (auth headers, DSNs), so those forms are masked too.
 	for _, form := range encodedForms(v) {
-		r.forms[form] = struct{}{}
+		r.forms[form] = v
 	}
 	r.primaries[v] = struct{}{}
 	// Sorting is deferred to the next Mask so a burst of Adds (startup preload) pays once.
@@ -191,8 +193,9 @@ func jsonForms(v string) []string {
 
 // Mask replaces every registered value in s. Overlapping and prefix matches are
 // merged into one span so no tail of a longer secret survives a shorter hit.
-func (r *Registry) Mask(s string) string {
-	spans := r.mergedSpans(s)
+func (r *Registry) Mask(s string) string { return replaceSpans(s, r.mergedSpans(s)) }
+
+func replaceSpans(s string, spans [][2]int) string {
 	if len(spans) == 0 {
 		return s
 	}
@@ -218,7 +221,10 @@ func (r *Registry) multiLineSpans(s string) [][2]int {
 	return spansOf(*r.nlList.Load(), s)
 }
 
-func spansOf(list []string, s string) [][2]int {
+func spansOf(list []string, s string) [][2]int { return spansMatched(list, s, nil) }
+
+// spansMatched is spansOf that also collects which listed values were found, when matched is not nil.
+func spansMatched(list []string, s string, matched *[]string) [][2]int {
 	if len(list) == 0 || s == "" {
 		return nil
 	}
@@ -230,6 +236,9 @@ func spansOf(list []string, s string) [][2]int {
 				break
 			}
 			spans = append(spans, [2]int{from + i, from + i + len(v)})
+			if matched != nil && (len(*matched) == 0 || (*matched)[len(*matched)-1] != v) {
+				*matched = append(*matched, v)
+			}
 			from += i + 1
 		}
 	}

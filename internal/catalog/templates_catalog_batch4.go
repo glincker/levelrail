@@ -7,18 +7,19 @@ package catalog
 // that fundamentally need one of those (Dozzle's docker.sock mount,
 // WireGuard Easy's NET_ADMIN capability, ESPHome's host networking) were
 // left out rather than shipped half-working.
-var catalogBatch4Templates = []Template{
-	{
-		// LinuxServer's own Plex tag tracks Plex's point releases closely;
-		// this exact build string could not be verified against a live
-		// registry in this environment.
-		ID:                     "plex",
-		Name:                   "Plex",
-		Slogan:                 "A media server that organizes your movies, TV, and music and streams them to any device.",
-		Category:               "Media",
-		DocumentationURL:       "https://docs.linuxserver.io/images/docker-plex/",
-		RecommendedMemoryBytes: 2147483648, // 2Gi
-		Compose: `services:
+func catalogBatch4Templates() []Template {
+	return []Template{
+		{
+			// LinuxServer's own Plex tag tracks Plex's point releases closely;
+			// this exact build string could not be verified against a live
+			// registry in this environment.
+			ID:                     "plex",
+			Name:                   "Plex",
+			Slogan:                 "A media server that organizes your movies, TV, and music and streams them to any device.",
+			Category:               "Media",
+			DocumentationURL:       "https://docs.linuxserver.io/images/docker-plex/",
+			RecommendedMemoryBytes: 2147483648, // 2Gi
+			Compose: `services:
   plex:
     image: lscr.io/linuxserver/plex:1.43.4.10903-e5521bd8c-ls327
     ports: ["32400:32400"]
@@ -36,19 +37,19 @@ var catalogBatch4Templates = []Template{
       retries: 5
       start_period: 30s
 `,
-	},
-	{
-		// SYNAPSE_SERVER_NAME becomes the permanent domain in every user's
-		// ID (@user:domain) and can't change after the first boot; the
-		// official image auto-generates homeserver.yaml from these two
-		// env vars when /data has none yet, no entrypoint override needed.
-		ID:                     "matrix-synapse",
-		Name:                   "Matrix Synapse",
-		Slogan:                 "A federated, end-to-end encrypted chat server implementing the Matrix protocol.",
-		Category:               "Communication",
-		DocumentationURL:       "https://element-hq.github.io/synapse/latest/setup/installation.html",
-		RecommendedMemoryBytes: 1073741824, // 1Gi
-		Compose: `services:
+		},
+		{
+			// SYNAPSE_SERVER_NAME becomes the permanent domain in every user's
+			// ID (@user:domain) and can't change after the first boot; the
+			// official image auto-generates homeserver.yaml from these two
+			// env vars when /data has none yet, no entrypoint override needed.
+			ID:                     "matrix-synapse",
+			Name:                   "Matrix Synapse",
+			Slogan:                 "A federated, end-to-end encrypted chat server implementing the Matrix protocol.",
+			Category:               "Communication",
+			DocumentationURL:       "https://element-hq.github.io/synapse/latest/setup/installation.html",
+			RecommendedMemoryBytes: 1073741824, // 1Gi
+			Compose: `services:
   synapse:
     image: matrixdotorg/synapse:v1.145.0
     ports: ["8008:8008"]
@@ -64,17 +65,17 @@ var catalogBatch4Templates = []Template{
       retries: 5
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "phpmyadmin",
-		Name:                   "phpMyAdmin",
-		Slogan:                 "A web-based admin tool for MySQL and MariaDB, built for ad-hoc use against any reachable database.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://www.phpmyadmin.net/docs/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// No bundled database: PMA_ARBITRARY lets the login screen accept
-		// any host, so one instance can administer several databases.
-		Compose: `services:
+		},
+		{
+			ID:                     "phpmyadmin",
+			Name:                   "phpMyAdmin",
+			Slogan:                 "A web-based admin tool for MySQL and MariaDB, built for ad-hoc use against any reachable database.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://www.phpmyadmin.net/docs/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// No bundled database: PMA_ARBITRARY lets the login screen accept
+			// any host, so one instance can administer several databases.
+			Compose: `services:
   phpmyadmin:
     image: phpmyadmin:5.2.2
     ports: ["8080:80"]
@@ -87,15 +88,15 @@ var catalogBatch4Templates = []Template{
       timeout: 10s
       retries: 5
 `,
-	},
-	{
-		ID:                     "redis-insight",
-		Name:                   "Redis Insight",
-		Slogan:                 "A GUI for exploring keys, running commands, and profiling workloads on any Redis-compatible server.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://redis.io/docs/latest/operate/redisinsight/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "redis-insight",
+			Name:                   "Redis Insight",
+			Slogan:                 "A GUI for exploring keys, running commands, and profiling workloads on any Redis-compatible server.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://redis.io/docs/latest/operate/redisinsight/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   redisinsight:
     image: redis/redisinsight:2.70
     ports: ["5540:5540"]
@@ -111,22 +112,22 @@ var catalogBatch4Templates = []Template{
       retries: 5
       start_period: 10s
 `,
-	},
-	{
-		// mosquitto-no-auth.conf ships inside the official image for
-		// exactly this case (no bind mount available here): it sets
-		// allow_anonymous, fine for a mesh-internal broker, not for one
-		// exposed publicly without a reverse-proxy auth layer in front.
-		ID:     "mosquitto",
-		Name:   "Eclipse Mosquitto",
-		Slogan: "A lightweight MQTT broker for connecting IoT devices, sensors, and home automation hubs.",
-		Description: "Anonymous access is off: clients log in with the generated MQTT_USER and MQTT_PASSWORD from the app's environment.\n" +
-			"Port 1883 is plain MQTT without TLS and binds privately by default.\n" +
-			"To reach it from other machines, set a public bind in the app's Network settings and open TCP 1883 in the firewall.",
-		Category:               "IoT",
-		DocumentationURL:       "https://mosquitto.org/documentation/",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		Compose: `services:
+		},
+		{
+			// mosquitto-no-auth.conf ships inside the official image for
+			// exactly this case (no bind mount available here): it sets
+			// allow_anonymous, fine for a mesh-internal broker, not for one
+			// exposed publicly without a reverse-proxy auth layer in front.
+			ID:     "mosquitto",
+			Name:   "Eclipse Mosquitto",
+			Slogan: "A lightweight MQTT broker for connecting IoT devices, sensors, and home automation hubs.",
+			Description: "Anonymous access is off: clients log in with the generated MQTT_USER and MQTT_PASSWORD from the app's environment.\n" +
+				"Port 1883 is plain MQTT without TLS and binds privately by default.\n" +
+				"To reach it from other machines, set a public bind in the app's Network settings and open TCP 1883 in the firewall.",
+			Category:               "IoT",
+			DocumentationURL:       "https://mosquitto.org/documentation/",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			Compose: `services:
   mosquitto:
     image: eclipse-mosquitto:2.0.20
     ports: ["1883:1883"]
@@ -143,18 +144,18 @@ var catalogBatch4Templates = []Template{
       retries: 5
       start_period: 10s
 `,
-	},
-	{
-		// Tag not independently verified against a live registry in this
-		// environment; the image repository matches upstream's own
-		// self-host instructions.
-		ID:                     "whoogle",
-		Name:                   "Whoogle Search",
-		Slogan:                 "A privacy-focused front end for Google search results, with no tracking, ads, or JavaScript required.",
-		Category:               "Security",
-		DocumentationURL:       "https://github.com/benbusby/whoogle-search",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			// Tag not independently verified against a live registry in this
+			// environment; the image repository matches upstream's own
+			// self-host instructions.
+			ID:                     "whoogle",
+			Name:                   "Whoogle Search",
+			Slogan:                 "A privacy-focused front end for Google search results, with no tracking, ads, or JavaScript required.",
+			Category:               "Security",
+			DocumentationURL:       "https://github.com/benbusby/whoogle-search",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   whoogle:
     image: benbusby/whoogle-search:0.9.3
     ports: ["5000:5000"]
@@ -169,15 +170,15 @@ var catalogBatch4Templates = []Template{
       timeout: 10s
       retries: 5
 `,
-	},
-	{
-		ID:                     "checkmate",
-		Name:                   "Checkmate",
-		Slogan:                 "An open-source uptime and server monitoring app with incident history and status pages.",
-		Category:               "Monitoring",
-		DocumentationURL:       "https://docs.checkmate.so",
-		RecommendedMemoryBytes: 1073741824, // 1Gi
-		Compose: `services:
+		},
+		{
+			ID:                     "checkmate",
+			Name:                   "Checkmate",
+			Slogan:                 "An open-source uptime and server monitoring app with incident history and status pages.",
+			Category:               "Monitoring",
+			DocumentationURL:       "https://docs.checkmate.so",
+			RecommendedMemoryBytes: 1073741824, // 1Gi
+			Compose: `services:
   checkmate:
     image: ghcr.io/bluewave-labs/checkmate-backend-mono-multiarch:v3.2.0
     ports: ["52345:52345"]
@@ -198,15 +199,15 @@ var catalogBatch4Templates = []Template{
     volumes:
       - checkmate_mongo_data:/data/db
 `,
-	},
-	{
-		ID:                     "traccar",
-		Name:                   "Traccar",
-		Slogan:                 "An open-source GPS tracking platform supporting over 170 device protocols.",
-		Category:               "IoT",
-		DocumentationURL:       "https://www.traccar.org/documentation/",
-		RecommendedMemoryBytes: 1073741824, // 1Gi
-		Compose: `services:
+		},
+		{
+			ID:                     "traccar",
+			Name:                   "Traccar",
+			Slogan:                 "An open-source GPS tracking platform supporting over 170 device protocols.",
+			Category:               "IoT",
+			DocumentationURL:       "https://www.traccar.org/documentation/",
+			RecommendedMemoryBytes: 1073741824, // 1Gi
+			Compose: `services:
   traccar:
     image: traccar/traccar:6.6
     ports: ["8082:8082"]
@@ -237,17 +238,17 @@ var catalogBatch4Templates = []Template{
       timeout: 5s
       retries: 5
 `,
-	},
-	{
-		// cockpithq only publishes rolling "core-latest"/"latest" tags, no
-		// pinned semver release exists on this image's registry.
-		ID:                     "cockpit-cms",
-		Name:                   "Cockpit CMS",
-		Slogan:                 "A headless content platform for managing structured content behind a clean API, without a big CMS footprint.",
-		Category:               "Applications",
-		DocumentationURL:       "https://getcockpit.com/documentation/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			// cockpithq only publishes rolling "core-latest"/"latest" tags, no
+			// pinned semver release exists on this image's registry.
+			ID:                     "cockpit-cms",
+			Name:                   "Cockpit CMS",
+			Slogan:                 "A headless content platform for managing structured content behind a clean API, without a big CMS footprint.",
+			Category:               "Applications",
+			DocumentationURL:       "https://getcockpit.com/documentation/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   cockpit-cms:
     image: cockpithq/cockpit:core-latest
     ports: ["80:80"]
@@ -262,19 +263,19 @@ var catalogBatch4Templates = []Template{
       retries: 5
       start_period: 15s
 `,
-	},
-	{
-		// No basic-auth htpasswd configured (upstream's own setup needs a
-		// bind-mounted entrypoint script, unsupported here): fine for a
-		// mesh-internal registry, put a real auth layer in front before
-		// exposing it publicly.
-		ID:                     "docker-registry",
-		Name:                   "Docker Registry",
-		Slogan:                 "A private registry for storing and distributing your own container images.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://distribution.github.io/distribution/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			// No basic-auth htpasswd configured (upstream's own setup needs a
+			// bind-mounted entrypoint script, unsupported here): fine for a
+			// mesh-internal registry, put a real auth layer in front before
+			// exposing it publicly.
+			ID:                     "docker-registry",
+			Name:                   "Docker Registry",
+			Slogan:                 "A private registry for storing and distributing your own container images.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://distribution.github.io/distribution/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   registry:
     image: registry:3
     ports: ["5000:5000"]
@@ -288,17 +289,17 @@ var catalogBatch4Templates = []Template{
       timeout: 10s
       retries: 5
 `,
-	},
-	{
-		// Tag not independently verified against a live registry in this
-		// environment; the image repository matches upstream's own docs.
-		ID:                     "flipt",
-		Name:                   "Flipt",
-		Slogan:                 "A self-hosted feature flag and experimentation platform with a built-in UI and REST/gRPC APIs.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://www.flipt.io/docs",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			// Tag not independently verified against a live registry in this
+			// environment; the image repository matches upstream's own docs.
+			ID:                     "flipt",
+			Name:                   "Flipt",
+			Slogan:                 "A self-hosted feature flag and experimentation platform with a built-in UI and REST/gRPC APIs.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://www.flipt.io/docs",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   flipt:
     image: docker.flipt.io/flipt/flipt:v1.60.0
     ports: ["8080:8080"]
@@ -311,5 +312,6 @@ var catalogBatch4Templates = []Template{
       retries: 5
       start_period: 10s
 `,
-	},
+		},
+	}
 }

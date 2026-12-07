@@ -29,7 +29,8 @@
     "BoundsCorrected": "Moved into range",
     "Suspended": "App stopped",
     "ScaleFailed": "Scale failed",
-    "Flapping": "Flapping"
+    "Flapping": "Flapping",
+    "DisruptionBudget": "Held: scaling down would break the minimum available replicas"
   },
   "blocked": {
     "cooldown": "cooldown",
@@ -41,7 +42,8 @@
     "global_ceiling": "global ceiling",
     "step_limit": "step limit",
     "no_metrics": "no metrics",
-    "suspended": "app stopped"
+    "suspended": "app stopped",
+    "disruption_budget": "minimum available replicas"
   },
   "next": {
     "no_capacity": "No node has room for another replica. Add a node, free capacity, or lower the app's CPU and memory request. See the Placement card.",

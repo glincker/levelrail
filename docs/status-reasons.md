@@ -24,6 +24,7 @@ Each reason below appears in `apps deploys list` and in the deploy gate timeline
 | `PostDeployExited` | watch | The live release exited after cutover. | Read the app logs for the exit cause or roll back to the previous release. |
 | `PostDeployLatencyRegression` | watch | Response time of the live release regressed past the post-deploy watch limit. | Compare latency with the previous release, fix forward or roll back. |
 | `PostDeployOOMKilled` | watch | The live release was killed for memory after cutover. | Raise the app memory limit or roll back to the previous release. |
+| `ProgressDeadlineExceeded` | gate | The rolling deploy did not finish inside its progress deadline, so it was stopped and the previous release stays in place. | Check why new replicas are slow to become ready, then raise rollout.progress_deadline or fix the app and redeploy. |
 | `ReadinessFailed` | gate | The new container never passed its readiness probe. The old release keeps serving when the strategy allows it. | Check the probe path and port, then read the app logs and redeploy. |
 | `RestartedDuringStableWindow` | gate | The new container restarted during the stability window, so it was not trusted with traffic. | Read the app logs for the restart cause, fix it and redeploy. |
 | `StabilityGateTimeout` | gate | The stability gate did not finish inside its time limit. | Check that the app starts promptly and the probe responds, then redeploy. |

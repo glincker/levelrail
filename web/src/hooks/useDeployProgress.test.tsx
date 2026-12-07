@@ -19,6 +19,7 @@ function fakeJsonResponse(body: unknown): Response {
   return {
     ok: true,
     status: 200,
+    headers: new Headers(),
     json: () => Promise.resolve(body),
   } as unknown as Response
 }

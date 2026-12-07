@@ -127,6 +127,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsDeploys(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "promote":
 		return runAppsPromote(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as below
+	case "drift":
+		return runAppsDrift(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "summary":
 		return runAppsSummary(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "changes":
@@ -153,6 +155,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsMaintenance(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "recently-deleted":
 		return runAppsRecentlyDeleted(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "purge":
+		return runAppsPurge(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "restore":
 		return runAppsRestoreDeleted(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "keep":
@@ -283,6 +287,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsClone(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "save-as-template":
 		return runAppsSaveAsTemplate(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "rollback-targets":
+		return runAppsDeploySafetyVerb(prog, "targets", args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "images":
 		return runAppsImages(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "storage":
@@ -379,6 +385,7 @@ func appsUsage(prog string) string {
   %[1]s apps auto-rollback enable|disable|status <name> [flags]   opt an app into (or out of) automatic rollback when a crashloop alert fires
   %[1]s apps watch get|set|stop <name> [flags]   post-deploy watch: mode (off, notify, auto), window, thresholds, current state
   %[1]s apps deploy-safety show|set|targets <name> [flags]   readiness gate, drain and post-deploy watch thresholds, and pinned rollback targets
+  %[1]s apps rollback-targets <name> [flags]                 pinned releases and whether each rollback image is protected, unprotected or gone
   %[1]s apps sleep enable|disable|status|wake|now|history <name> [flags]   stop an idle app and wake it on the next request
   %[1]s apps sleep list [flags]       apps with sleep on, which are asleep, and the memory freed
   %[1]s apps urls <name> [flags]   where the app can be reached now: ports, local and LAN addresses, domains, internal DNS name
@@ -404,6 +411,7 @@ func appsUsage(prog string) string {
   %[1]s apps template-upgrade fleet|bulk [flags]   list upgradable template apps, dry run then apply a low risk bulk upgrade with a confirm token
   %[1]s apps settings predeploy-snapshot <name> [--mode off|on|require]   snapshot linked databases before each deploy; "apps rollback <name> --with-data" restores them
   %[1]s apps restore <name> [flags]                              bring a deleted app back, stopped, within the undo window
+  %[1]s apps purge <name> --confirm <name> [flags]               end a deleted app's undo window now and free its name
   %[1]s apps recently-deleted list|restore [kind name] [flags]   restore a deleted app or database within the undo window
   %[1]s apps auto-rollback-slo-burn set|status <name> [mode] [flags]   how an app reacts when an SLO burn-rate alert fires: off, auto, dry_run, pause_for_human
   %[1]s apps inspect <app> <view> [flags]                         read-only diagnostics: effective-config, pending-changes, failure-context, rollback-targets, image-status

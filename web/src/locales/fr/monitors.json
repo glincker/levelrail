@@ -53,7 +53,11 @@
     "saving": "Création...",
     "created": "Moniteur {{name}} créé",
     "error": "Impossible de créer le moniteur : {{message}}",
-    "urlPlaceholder": "https://example.com/health"
+    "urlPlaceholder": "https://example.com/health",
+    "controlPlane": "Plan de contrôle",
+    "locations": "Vérifier depuis",
+    "locationsHint": "En panne seulement si la majorité des emplacements qui répondent échouent. Inconnu si la moitié ou moins répondent.",
+    "locationsRequired": "Choisissez au moins un emplacement."
   },
   "delete": {
     "action": "Supprimer {{name}}",
@@ -181,5 +185,12 @@
         "monitor": "Moniteur"
       }
     }
+  },
+  "location": {
+    "ok": "OK",
+    "fail": "En échec",
+    "unsupported": "Agent trop ancien",
+    "unreachable": "Pas de réponse",
+    "refused": "Cible refusée"
   }
 }

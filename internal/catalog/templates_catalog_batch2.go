@@ -8,15 +8,16 @@ package catalog
 // which internal/bindmount forbids), wireguard-easy and esphome (need
 // cap_add/sysctls or network_mode: host, none of which this compose
 // subset models).
-var catalogBatch2Templates = []Template{
-	{
-		ID:                     "babybuddy",
-		Name:                   "Baby Buddy",
-		Slogan:                 "Track sleep, feeding, diaper changes, and growth for a baby or toddler, with charts and timers.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.baby-buddy.net/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+func catalogBatch2Templates() []Template {
+	return []Template{
+		{
+			ID:                     "babybuddy",
+			Name:                   "Baby Buddy",
+			Slogan:                 "Track sleep, feeding, diaper changes, and growth for a baby or toddler, with charts and timers.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.baby-buddy.net/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   babybuddy:
     image: lscr.io/linuxserver/babybuddy:latest
     ports: ["8000:8000"]
@@ -33,15 +34,15 @@ var catalogBatch2Templates = []Template{
       retries: 15
       start_period: 20s
 `,
-	},
-	{ //nolint:gosec // MYSQL_PASSWORD/REDIS_PASSWORD below are compose magic-var tokens, not real credentials
-		ID:                     "castopod",
-		Name:                   "Castopod",
-		Slogan:                 "An open-source podcast hosting platform with built-in analytics, a web player, and ActivityPub federation.",
-		Category:               "Media",
-		DocumentationURL:       "https://docs.castopod.org/",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // MYSQL_PASSWORD/REDIS_PASSWORD below are compose magic-var tokens, not real credentials
+			ID:                     "castopod",
+			Name:                   "Castopod",
+			Slogan:                 "An open-source podcast hosting platform with built-in analytics, a web player, and ActivityPub federation.",
+			Category:               "Media",
+			DocumentationURL:       "https://docs.castopod.org/",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   castopod:
     image: castopod/castopod:1.15.4
     ports: ["8080:8080"]
@@ -91,15 +92,15 @@ var catalogBatch2Templates = []Template{
       timeout: 20s
       retries: 10
 `,
-	},
-	{ //nolint:gosec // ADMIN_PASSWORD/DB_PASSWORD below are compose magic-var tokens, not real credentials
-		ID:                     "matrix-synapse-postgres",
-		Name:                   "Matrix Synapse (Postgres)",
-		Slogan:                 "A Matrix homeserver backed by Postgres, for self-hosted federated chat and voice/video signaling.",
-		Category:               "Communication",
-		DocumentationURL:       "https://element-hq.github.io/synapse/latest/",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // ADMIN_PASSWORD/DB_PASSWORD below are compose magic-var tokens, not real credentials
+			ID:                     "matrix-synapse-postgres",
+			Name:                   "Matrix Synapse (Postgres)",
+			Slogan:                 "A Matrix homeserver backed by Postgres, for self-hosted federated chat and voice/video signaling.",
+			Category:               "Communication",
+			DocumentationURL:       "https://element-hq.github.io/synapse/latest/",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   synapse:
     image: matrixdotorg/synapse:latest
     ports: ["8008:8008"]
@@ -198,15 +199,15 @@ var catalogBatch2Templates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{ //nolint:gosec // UNLEASH_DEFAULT_ADMIN_PASSWORD/POSTGRES_PASSWORD below are compose magic-var tokens, not real credentials
-		ID:                     "unleash-postgres",
-		Name:                   "Unleash (Postgres)",
-		Slogan:                 "An open-source feature flag platform with gradual rollouts, A/B testing, and a permission model.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://docs.getunleash.io/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // UNLEASH_DEFAULT_ADMIN_PASSWORD/POSTGRES_PASSWORD below are compose magic-var tokens, not real credentials
+			ID:                     "unleash-postgres",
+			Name:                   "Unleash (Postgres)",
+			Slogan:                 "An open-source feature flag platform with gradual rollouts, A/B testing, and a permission model.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://docs.getunleash.io/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   unleash:
     image: unleashorg/unleash-server:latest
     ports: ["4242:4242"]
@@ -237,15 +238,15 @@ var catalogBatch2Templates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{
-		ID:                     "libreoffice",
-		Name:                   "LibreOffice (Remote Desktop)",
-		Slogan:                 "A full LibreOffice desktop running in a container, reachable from any browser, for editing office documents.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://www.libreoffice.org/discover/libreoffice/",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "libreoffice",
+			Name:                   "LibreOffice (Remote Desktop)",
+			Slogan:                 "A full LibreOffice desktop running in a container, reachable from any browser, for editing office documents.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://www.libreoffice.org/discover/libreoffice/",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   libreoffice:
     image: lscr.io/linuxserver/libreoffice:latest
     ports: ["3000:3000"]
@@ -262,15 +263,15 @@ var catalogBatch2Templates = []Template{
       retries: 10
       start_period: 30s
 `,
-	},
-	{ //nolint:gosec // MARIADB_ROOT_PASSWORD/ADMIN_PASS below are compose magic-var tokens, not real credentials
-		ID:                     "freescout",
-		Name:                   "FreeScout",
-		Slogan:                 "A free, self-hosted help desk and shared mailbox, a lighter alternative to Zendesk or Help Scout.",
-		Category:               "Communication",
-		DocumentationURL:       "https://github.com/freescout-helpdesk/freescout/wiki",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // MARIADB_ROOT_PASSWORD/ADMIN_PASS below are compose magic-var tokens, not real credentials
+			ID:                     "freescout",
+			Name:                   "FreeScout",
+			Slogan:                 "A free, self-hosted help desk and shared mailbox, a lighter alternative to Zendesk or Help Scout.",
+			Category:               "Communication",
+			DocumentationURL:       "https://github.com/freescout-helpdesk/freescout/wiki",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   freescout:
     image: ghcr.io/nfrastack/container-freescout:latest
     ports: ["8080:80"]
@@ -310,18 +311,18 @@ var catalogBatch2Templates = []Template{
       retries: 15
       start_period: 15s
 `,
-	},
-	{ //nolint:gosec // MYSQL_ROOT_PASSWORD/ORANGEHRM_DATABASE_PASSWORD below are compose magic-var tokens, not real credentials
-		ID:                     "orangehrm",
-		Name:                   "OrangeHRM",
-		Slogan:                 "An open-source human resources management suite: PTO, recruitment, performance, and an employee directory.",
-		Category:               "Applications",
-		DocumentationURL:       "https://docs.orangehrm.com/",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		// Upstream's own template pins platform: linux/amd64; this
-		// platform's compose subset has no platform: field, so an arm64
-		// host will try (and may fail) to pull a native image instead.
-		Compose: `services:
+		},
+		{ //nolint:gosec // MYSQL_ROOT_PASSWORD/ORANGEHRM_DATABASE_PASSWORD below are compose magic-var tokens, not real credentials
+			ID:                     "orangehrm",
+			Name:                   "OrangeHRM",
+			Slogan:                 "An open-source human resources management suite: PTO, recruitment, performance, and an employee directory.",
+			Category:               "Applications",
+			DocumentationURL:       "https://docs.orangehrm.com/",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			// Upstream's own template pins platform: linux/amd64; this
+			// platform's compose subset has no platform: field, so an arm64
+			// host will try (and may fail) to pull a native image instead.
+			Compose: `services:
   orangehrm:
     image: orangehrm/orangehrm:latest
     ports: ["8080:80"]
@@ -354,15 +355,15 @@ var catalogBatch2Templates = []Template{
       timeout: 10s
       retries: 10
 `,
-	},
-	{ //nolint:gosec // ADMIN_KEY below is a compose magic-var token, not a real credential
-		ID:                     "cap-captcha",
-		Name:                   "Cap",
-		Slogan:                 "A lightweight, privacy-friendly proof-of-work CAPTCHA, an alternative to reCAPTCHA or hCaptcha.",
-		Category:               "Security",
-		DocumentationURL:       "https://capjs.js.org/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // ADMIN_KEY below is a compose magic-var token, not a real credential
+			ID:                     "cap-captcha",
+			Name:                   "Cap",
+			Slogan:                 "A lightweight, privacy-friendly proof-of-work CAPTCHA, an alternative to reCAPTCHA or hCaptcha.",
+			Category:               "Security",
+			DocumentationURL:       "https://capjs.js.org/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   cap:
     image: tiago2/cap:3.0.4
     ports: ["3000:3000"]
@@ -387,5 +388,6 @@ var catalogBatch2Templates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
+		},
+	}
 }

@@ -115,3 +115,21 @@ export interface StorageOrphans {
   total_bytes: number
   threshold_bytes: number
 }
+
+export interface BackupPostureSummary {
+  total: number
+  ok: number
+  over_target: number
+  no_data: number
+  unprotected: number
+  worst_rpo_seconds?: number
+  worst_rto_seconds?: number
+}
+
+export interface BackupPosture {
+  generated_at: string
+  summary: BackupPostureSummary
+  restore_bytes_per_second: number
+  target_rpo_hours: number
+  target_rto_minutes: number
+}

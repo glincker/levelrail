@@ -3,6 +3,7 @@ package catalog
 import (
 	_ "embed"
 	"encoding/json"
+	"sync"
 )
 
 //go:embed tombstones.json
@@ -48,7 +49,8 @@ type LockFile struct {
 	Admission map[string]Admission   `json:"admission"`
 }
 
-var lockData = loadLock()
+// lockData parses on first use so CLI start-up does not pay a JSON decode.
+var lockData = sync.OnceValue(loadLock)
 
 func loadLock() LockFile {
 	l := LockFile{Images: map[string]LockedImage{}, Admission: map[string]Admission{}}
@@ -59,4 +61,4 @@ func loadLock() LockFile {
 }
 
 // Lock returns the committed image lock.
-func Lock() LockFile { return lockData }
+func Lock() LockFile { return lockData() }

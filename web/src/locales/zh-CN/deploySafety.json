@@ -133,6 +133,17 @@
     "emptyTitle": "没有已固定的版本",
     "live": "线上"
   },
+  "rollbackImage": {
+    "protected": "受保护",
+    "protectedHint": "镜像清理和 prune 都无法删除此回滚镜像。",
+    "unprotected": "未受保护",
+    "unprotectedHint": "服务器上的镜像 prune 可能删除此回滚镜像。",
+    "gone": "镜像丢失",
+    "goneHint": "控制平面之外的某个操作删除了此镜像。",
+    "bannerTitle": "最新的回滚目标已丢失",
+    "bannerBody": "控制平面之外的某个操作删除了你要回滚到的版本的镜像。请从对应提交重新构建，并检查服务器上是否有定时 prune。",
+    "bannerAction": "打开该部署"
+  },
   "publishLock": {
     "lock": "锁定发布",
     "unlock": "解锁发布",

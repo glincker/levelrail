@@ -4,6 +4,7 @@
   "loadFailed": "Could not preview this restore: {{error}}",
   "size": "Backup size",
   "age": "Taken",
+  "estimate": "Expected restore time",
   "target": "Stored on",
   "encrypted": "Sealed with the instance key",
   "overwrites": "Overwrites",

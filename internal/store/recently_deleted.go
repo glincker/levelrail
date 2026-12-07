@@ -209,6 +209,38 @@ func revisionsKept(ctx context.Context) bool {
 	return v
 }
 
+// PurgeDeletedAppData ends a deleted app's undo window in one transaction: its undo entry, parked secrets,
+// history, trace token and function data. A live app of the same name keeps its own history and data.
+func (db *DB) PurgeDeletedAppData(ctx context.Context, name string) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: purge deleted app data: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := deleteServiceSecretsTx(ctx, tx, DeletedAppSecretsKey(name)); err != nil {
+		return fmt.Errorf("store: purge deleted app data: %w", err)
+	}
+	var live int
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM desired_services WHERE name = ?`, name).Scan(&live); err != nil {
+		return fmt.Errorf("store: purge deleted app data: %w", err)
+	}
+	if live == 0 {
+		if err := deleteServiceSecretsTx(ctx, tx, TraceIngestSecretsKey(name)); err != nil {
+			return fmt.Errorf("store: purge deleted app data: %w", err)
+		}
+		if err := dropAppRevisions(ctx, tx, name); err != nil {
+			return fmt.Errorf("store: purge deleted app data: %w", err)
+		}
+		if err := dropFunctionData(ctx, tx, name); err != nil {
+			return fmt.Errorf("store: purge deleted app data: %w", err)
+		}
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM recently_deleted WHERE kind = ? AND name = ?`, RecentlyDeletedApp, name); err != nil {
+		return fmt.Errorf("store: purge deleted app data: %w", err)
+	}
+	return tx.Commit()
+}
+
 // PurgeAppRevisions drops the kept history of a deleted app, for a soft delete that could not reserve its name.
 func (db *DB) PurgeAppRevisions(ctx context.Context, name string) error {
 	tx, err := db.BeginTx(ctx, nil)

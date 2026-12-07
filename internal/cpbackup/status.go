@@ -65,8 +65,26 @@ type Status struct {
 	DrillRunning            bool        `json:"drill_running"`
 	Checklist               Checklist   `json:"checklist"`
 	Warnings                []Warning   `json:"warnings"`
+	// Copy is set only when a second destination is configured.
+	Copy *CopyStatus `json:"copy,omitempty"`
+	// IncludeCerts says whether backups carry the certificate store and ACME account.
+	IncludeCerts bool `json:"include_certs"`
+	// Certs sizes the live certificate store, so its share of each backup is visible.
+	Certs *CertInfo `json:"certs,omitempty"`
 	// Replica is set only when the opt-in continuous replica is running.
 	Replica *ReplicaStatus `json:"replica,omitempty"`
+}
+
+// CopyStatus is the second destination's state: where it points, when the last copy landed and how far behind it is.
+type CopyStatus struct {
+	TargetID   string     `json:"target_id"`
+	TargetName string     `json:"target_name,omitempty"`
+	LastAt     *time.Time `json:"last_at,omitempty"`
+	LastKey    string     `json:"last_key,omitempty"`
+	LastError  string     `json:"last_error,omitempty"`
+	// LagSeconds is how long the newest backup has gone without a copy, 0 when it has one.
+	LagSeconds int64 `json:"lag_seconds"`
+	Behind     bool  `json:"behind"`
 }
 
 func timePtr(t time.Time) *time.Time {
@@ -141,7 +159,12 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 			st.TargetName = loc.Name
 		}
 	}
+	st.IncludeCerts = !cfg.ExcludeCerts
+	st.Certs = s.liveCerts(ctx, !cfg.ExcludeCerts)
 	st.Warnings = s.warnings(ctx, cfg, eff, now)
+	if cfg.CopyTargetID != "" {
+		st.Copy = s.copyStatus(ctx, cfg, now)
+	}
 	if s.Replica != nil && s.Replica.Interval > 0 {
 		rs := s.Replica.Status()
 		st.Replica = &rs
@@ -178,6 +201,9 @@ func (s *Service) warnings(ctx context.Context, cfg store.CPDRSettings, eff Effe
 	}
 	if !cfg.Enabled || cfg.TargetID == "" || len(cfg.Recipients) == 0 {
 		return out
+	}
+	if p := s.copyProblem(cfg, now); p != "" {
+		add("copy_behind", p)
 	}
 	if cfg.LastBackupError != "" {
 		add("backup_failed", "The last off-box backup failed: "+cfg.LastBackupError)
@@ -244,6 +270,8 @@ func (s *Service) Problem(now time.Time) string {
 		return "control plane off-box backup failed: " + cfg.LastBackupError
 	case overdue(eff.Schedule, cfg.LastBackupAt, now, s.Opts.Grace):
 		return "control plane off-box backup is overdue"
+	case s.copyProblem(cfg, now) != "":
+		return s.copyProblem(cfg, now)
 	case !cfg.LastDrillAt.IsZero() && !cfg.LastDrillOK:
 		return "control plane restore drill failed: " + cfg.LastDrillDetail
 	case overdue(eff.DrillSchedule, cfg.LastDrillAt, now, s.Opts.Grace):

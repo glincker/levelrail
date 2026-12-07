@@ -32,3 +32,24 @@ func TestCanaryRelease(t *testing.T) {
 		t.Fatal("row survived delete")
 	}
 }
+
+func TestCanaryStepPausesRoundTrip(t *testing.T) {
+	db := openTestDB(t)
+	ctx := t.Context()
+	c := CanaryRelease{ServiceName: "web", CanaryService: "web--canary", Image: "nginx:2", Weight: 10,
+		Stages: []int{10, 50, 100}, PauseSecs: []int{300, CanaryManualPause, 0}, IntervalSecs: 60}
+	if err := db.SetCanaryRelease(ctx, c); err != nil {
+		t.Fatal(err)
+	}
+	got, _, err := db.GetCanaryRelease(ctx, "web")
+	if err != nil || len(got.Stages) != 3 || got.PauseSecs[0] != 300 || got.PauseSecs[1] != CanaryManualPause || got.PauseSecs[2] != 0 {
+		t.Fatalf("got %+v err=%v", got, err)
+	}
+	c.PauseSecs = nil
+	if err := db.SetCanaryRelease(ctx, c); err != nil {
+		t.Fatal(err)
+	}
+	if got, _, _ = db.GetCanaryRelease(ctx, "web"); got.PauseSecs != nil || len(got.Stages) != 3 {
+		t.Fatalf("plain stages grew pauses: %+v", got)
+	}
+}

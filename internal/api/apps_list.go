@@ -471,6 +471,27 @@ type appsSummaryResource struct {
 	ByEnvironment map[string]int `json:"by_environment"`
 }
 
+// visibleServices keeps the readable rows without copying when all are readable, the common
+// root case; an unsized append of wide rows used to dominate apps summary allocations.
+func visibleServices(svcs []store.DesiredService, canRead func(string) bool) []store.DesiredService {
+	n := 0
+	for i := range svcs {
+		if canRead(svcs[i].Name) {
+			n++
+		}
+	}
+	if n == len(svcs) {
+		return svcs
+	}
+	out := make([]store.DesiredService, 0, n)
+	for i := range svcs {
+		if canRead(svcs[i].Name) {
+			out = append(out, svcs[i])
+		}
+	}
+	return out
+}
+
 // handleAppsSummary handles GET /api/v1/apps-summary: status and environment
 // counts over the same filters and visibility as the list, so a dashboard
 // can show tiles without downloading every app.
@@ -493,12 +514,7 @@ func (rt *Router) handleAppsSummary(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: apps summary failed", err)
 		return
 	}
-	visible := svcs[:0:0]
-	for _, s := range svcs {
-		if canRead(s.Name) {
-			visible = append(visible, s)
-		}
-	}
+	visible := visibleServices(svcs, canRead)
 	buckets, err := rt.cachedAppStatusBuckets(r.Context(), visible)
 	if err != nil {
 		rt.internalError(w, "api: apps summary: batch load conditions failed", err)

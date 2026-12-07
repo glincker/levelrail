@@ -240,7 +240,7 @@ func (h upgradeHost) BackupNow(ctx context.Context) (string, error) {
 	if !h.rt.controlPlaneBackupConfigured() {
 		return "", upgradesched.ErrBackupNotAvail
 	}
-	info, err := h.rt.cpBackups.Create(ctx)
+	info, err := h.rt.cpBackups.CreateAutomatic(ctx)
 	if err != nil {
 		return "", fmt.Errorf("create control plane backup: %w", err)
 	}

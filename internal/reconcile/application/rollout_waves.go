@@ -7,7 +7,9 @@ import (
 	"log/slog"
 	"sort"
 	"sync"
+	"time"
 
+	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/rolloutpolicy"
@@ -77,7 +79,10 @@ func (c *Controller) rolloutFor(ctx context.Context, replicas int) rolloutpolicy
 		if err != nil {
 			slog.WarnContext(ctx, "application: rollout policy unreadable, using env defaults", "service", c.serviceName, "error", err)
 		} else if found {
-			pol = rolloutpolicy.Policy{MaxSurge: p.MaxSurge, MaxUnavailable: p.MaxUnavailable, MinAvailable: p.MinAvailable}
+			pol = rolloutpolicy.Policy{
+				MaxSurge: p.MaxSurge, MaxUnavailable: p.MaxUnavailable, MinAvailable: p.MinAvailable,
+				ProgressDeadline: p.ProgressDeadline, MinReady: p.MinReady, DrainDelay: p.DrainDelay,
+			}
 		}
 	}
 	return rolloutpolicy.Resolve(pol, rolloutpolicy.OSEnv, replicas)
@@ -96,10 +101,16 @@ func (c *Controller) reconcileRolling(ctx context.Context, targets []string, des
 	resumed := c.hydrateProgress(ctx)
 	step := res.Step()
 	waves := res.Waves(len(targets))
+	now := c.clock()
 	prog := rolloutpolicy.Progress{
 		Active: true, Phase: rolloutpolicy.PhaseRolling, Waves: waves, Desired: len(targets),
-		MaxSurge: res.MaxSurge, MaxUnavailable: res.MaxUnavailable,
+		MaxSurge: res.MaxSurge, MaxUnavailable: res.MaxUnavailable, Release: targets[0],
 	}
+	// A release that ran out its deadline stays stopped: the old release keeps serving until a new deploy.
+	if res.ProgressDeadline > 0 && c.deadlineBlocked(prog.Release) && c.missingTargets(ctx, targets) > 0 {
+		return notReady(deploysafety.ReasonProgressDeadline, fmt.Errorf("rollout stopped at its progress deadline of %s, the previous release keeps serving; deploy again to retry", res.ProgressDeadline)), nil
+	}
+	c.carryClock(&prog, now)
 	// Live running replicas never drop below this, whatever the counts say.
 	floor := max(res.MinAvailable, len(targets)-res.MaxUnavailable)
 	anyDeployed := false
@@ -108,8 +119,32 @@ func (c *Controller) reconcileRolling(ctx context.Context, targets []string, des
 		wave := targets[lo:hi]
 		pre := 0
 		prog.Wave = w + 1
-		if w > 0 && c.holdBeforeWave(ctx, targets, wave, lo, &prog) {
+		if w > 0 && c.holdBeforeWave(ctx, targets, wave, lo, &prog, now) {
 			return notReady("RolloutPaused", fmt.Errorf("rollout paused before wave %d of %d", w+1, waves)), nil
+		}
+		if !prog.PausedAt.IsZero() {
+			prog.PausedFor += now.Sub(prog.PausedAt)
+			prog.PausedAt = time.Time{}
+		}
+		if res.ProgressDeadline > 0 && c.missingTargets(ctx, wave) > 0 && rolloutpolicy.DeadlineExceeded(prog.StartedAt.Add(prog.PausedFor), now, res.ProgressDeadline) {
+			derr := c.failPastDeadline(ctx, desired, res.ProgressDeadline)
+			prog.Phase, prog.Active, prog.Message, prog.Reason = rolloutpolicy.PhaseFailed, false, derr.Error(), deploysafety.ReasonProgressDeadline
+			c.noteProgress(ctx, targets, lo, &prog)
+			return notReady(deploysafety.ReasonProgressDeadline, derr), fmt.Errorf("application/%s: %w", c.serviceName, derr)
+		}
+		if w > 0 && c.missingTargets(ctx, wave) > 0 {
+			wait, merr := c.minReadyGate(ctx, targets[lo-step:lo], &prog, now, res.MinReady)
+			if merr != nil {
+				prog.Phase, prog.Active, prog.Message = rolloutpolicy.PhaseFailed, false, merr.Error()
+				c.noteProgress(ctx, targets, lo, &prog)
+				return notReady(deploysafety.ReasonReadinessFailed, merr), fmt.Errorf("application/%s: %w", c.serviceName, merr)
+			}
+			if wait > 0 {
+				c.noteProgress(ctx, targets, lo, &prog)
+				return minReadyResult(w, waves, wait), nil
+			}
+			// The previous wave proved itself, so its old replicas may retire now.
+			c.retireOld(ctx, targets, desired, c.staleCount(ctx, targets)-(len(targets)-lo), floor)
 		}
 		if res.MaxUnavailable > 0 {
 			if missing := c.missingTargets(ctx, wave); missing > 0 {
@@ -122,6 +157,12 @@ func (c *Controller) reconcileRolling(ctx context.Context, targets []string, des
 			prog.Phase, prog.Active, prog.Message = rolloutpolicy.PhaseFailed, false, werr.err.Error()
 			c.noteProgress(ctx, targets, lo+werr.at, &prog)
 			return notReady(werr.reason, werr.err), fmt.Errorf("application/%s: %w", c.serviceName, werr.err)
+		}
+		if deployedInWave > 0 && hi < len(targets) && res.MinReady > 0 {
+			// Hold the rest of the old wave until min ready passes, without sleeping in this pass.
+			prog.WaveReadyAt = c.clock()
+			c.noteProgress(ctx, targets, hi, &prog)
+			return minReadyResult(w+1, waves, res.MinReady), nil
 		}
 		if deployedInWave > 0 {
 			anyDeployed = true
@@ -151,9 +192,12 @@ func (c *Controller) reconcileRolling(ctx context.Context, targets []string, des
 // holdBeforeWave pauses at a wave boundary the operator asked to stop at. A
 // wave whose replicas already run is not a boundary, so a pass that restarts
 // after the request walks past the finished waves first.
-func (c *Controller) holdBeforeWave(ctx context.Context, targets, wave []string, lo int, p *rolloutpolicy.Progress) bool {
+func (c *Controller) holdBeforeWave(ctx context.Context, targets, wave []string, lo int, p *rolloutpolicy.Progress, now time.Time) bool {
 	if c.missingTargets(ctx, wave) == 0 || !rolloutpolicy.ShouldHold(c.serviceName, targets[0]) {
 		return false
+	}
+	if p.PausedAt.IsZero() {
+		p.PausedAt = now
 	}
 	p.Paused, p.Phase = true, rolloutpolicy.PhasePaused
 	p.Message = fmt.Sprintf("paused before wave %d, resume to continue or roll back to abort", p.Wave)
@@ -270,6 +314,15 @@ func (c *Controller) retireOld(ctx context.Context, targets []string, desired *s
 		}
 	}
 	return removed
+}
+
+// staleCount is how many old release containers this app still has.
+func (c *Controller) staleCount(ctx context.Context, targets []string) int {
+	stale, err := c.staleContainers(ctx, targets)
+	if err != nil {
+		return 0
+	}
+	return len(stale)
 }
 
 // liveRunning counts this app's containers that are running right now, so a

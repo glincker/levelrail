@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/glincker/levelrail/internal/canarypolicy"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
@@ -131,7 +132,11 @@ func Decide(in Input) Decision {
 	if breach, why := Breach(in); breach {
 		return Decision{Rollback, why}
 	}
-	if in.Elapsed < in.Policy.Interval {
+	pause := in.Policy.PauseFor(in.Stage)
+	if pause == canarypolicy.ManualPause {
+		return Decision{Hold, "paused until an operator advances the canary"}
+	}
+	if in.Elapsed < pause {
 		return Decision{Hold, "observing stage"}
 	}
 	if in.Canary.Requests < in.Limits.MinRequests {

@@ -71,5 +71,5 @@ func wireWeeklyDigest(ctx context.Context, logger *slog.Logger, router *api.Rout
 		SetLast: func(c context.Context, day string) { adb.MarkWeeklyDigestSent(c, day) },
 		Logger:  logger,
 	}
-	go loopTicks(ctx, "weekly digest", weeklyDigestCheckEvery, false, func() { w.Tick(ctx, time.Now()) })
+	loopTicks(ctx, "weekly digest", weeklyDigestCheckEvery, false, func() { w.Tick(ctx, time.Now()) })
 }

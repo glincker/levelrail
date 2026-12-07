@@ -70,6 +70,8 @@ type Service struct {
 	saved  map[string]store.RuntimeSettingRow
 	loaded bool
 	boot   map[string]string
+	// defaults replaces a built-in default for this instance only; see SetDefault.
+	defaults map[string]string
 	// lastGood and retryAt serve the previous rows briefly after a failed load, so a database error is not a query per request.
 	lastGood map[string]store.RuntimeSettingRow
 	retryAt  time.Time
@@ -85,19 +87,42 @@ func loadRetryInterval() time.Duration {
 
 // New builds a Service over the global registry. lookup defaults to os.LookupEnv.
 func New(s Store, lookup func(string) (string, bool)) *Service {
-	svc := NewWithDefinitions(s, lookup, Definitions())
+	defs, idx := sharedSnapshot()
+	svc := newService(s, lookup, defs, idx)
 	svc.live = true
 	return svc
+}
+
+type registrySnapshot struct {
+	defs []Definition
+	idx  map[string]Definition
+}
+
+var shared atomic.Pointer[registrySnapshot]
+
+// sharedSnapshot is one read-only copy of the registry for every live Service; a private copy each cost about 0.5 MB.
+func sharedSnapshot() ([]Definition, map[string]Definition) {
+	if cur := shared.Load(); cur != nil && len(cur.defs) == registryLen() {
+		return cur.defs, cur.idx
+	}
+	defs := Definitions()
+	next := &registrySnapshot{defs: defs[:len(defs):len(defs)], idx: indexOf(defs)}
+	shared.Store(next)
+	return next.defs, next.idx
+}
+
+func indexOf(defs []Definition) map[string]Definition {
+	idx := make(map[string]Definition, len(defs))
+	for _, d := range defs {
+		idx[d.Key] = d
+	}
+	return idx
 }
 
 // snapshot returns the definitions and index, refreshing them first when the global registry grew.
 func (s *Service) snapshot() ([]Definition, map[string]Definition) {
 	if s.live && registryLen() != len(s.defsLocked()) {
-		defs := Definitions()
-		idx := make(map[string]Definition, len(defs))
-		for _, d := range defs {
-			idx[d.Key] = d
-		}
+		defs, idx := sharedSnapshot()
 		s.mu.Lock()
 		s.defs, s.index = defs, idx
 		s.mu.Unlock()
@@ -115,12 +140,12 @@ func (s *Service) defsLocked() []Definition {
 
 // NewWithDefinitions builds a Service over an explicit definition list.
 func NewWithDefinitions(s Store, lookup func(string) (string, bool), defs []Definition) *Service {
+	return newService(s, lookup, defs, indexOf(defs))
+}
+
+func newService(s Store, lookup func(string) (string, bool), defs []Definition, idx map[string]Definition) *Service {
 	if lookup == nil {
 		lookup = os.LookupEnv
-	}
-	idx := make(map[string]Definition, len(defs))
-	for _, d := range defs {
-		idx[d.Key] = d
 	}
 	return &Service{store: s, lookup: lookup, defs: defs, index: idx, boot: map[string]string{}}
 }
@@ -199,6 +224,37 @@ func (s *Service) lookupEnv(name string) (string, bool) {
 	return s.lookup(name)
 }
 
+// SetDefault replaces the built-in default of key for this instance; a saved value or env seed still wins.
+func (s *Service) SetDefault(key, value string) error {
+	d, ok := s.definition(key)
+	if !ok {
+		return ErrUnknownKey
+	}
+	c, err := canonicalFromString(d, value)
+	if err != nil {
+		return fmt.Errorf("runtimesettings: default of %s: %w", key, err)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.defaults == nil {
+		s.defaults = map[string]string{}
+	}
+	s.defaults[key] = c
+	return nil
+}
+
+func (s *Service) defaultOf(d Definition) string {
+	if s == nil {
+		return d.Default
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if v, ok := s.defaults[d.Key]; ok {
+		return v
+	}
+	return d.Default
+}
+
 // resolve applies saved > env > default. A saved or env value that no longer
 // validates is skipped so a bad value never disables a protection by accident.
 func (s *Service) resolve(ctx context.Context, d Definition) (resolved, error) {
@@ -219,7 +275,7 @@ func (s *Service) resolve(ctx context.Context, d Definition) (resolved, error) {
 		}
 		warnInvalidEnv(d)
 	}
-	c, _ := canonicalFromString(d, d.Default)
+	c, _ := canonicalFromString(d, s.defaultOf(d))
 	r := resolved{def: d, canonical: c, source: SourceDefault, invalid: invalid}
 	if !d.FailClosed {
 		r.invalid = ""
@@ -238,7 +294,7 @@ func maskSensitive(v json.RawMessage) json.RawMessage {
 
 func (s *Service) build(r resolved) Setting {
 	d := r.def
-	def, _ := canonicalFromString(d, d.Default)
+	def, _ := canonicalFromString(d, s.defaultOf(d))
 	out := Setting{
 		Key: d.Key, Category: string(d.Category), Kind: string(d.Kind), Title: d.Title, Description: d.Description,
 		Default: typed(d, def), Value: typed(d, r.canonical), Source: r.source, Env: d.Env,

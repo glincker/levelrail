@@ -115,6 +115,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithErrorStore(telemetryDB),
 		api.WithLogPipelineStore(telemetryDB),
 		api.WithLogBudgetStore(telemetryDB),
+		api.WithTelemetryStorageStore(telemetryDB),
 		api.WithAccessSource(api.EdgeAccess{Stats: ingressdriver.DefaultRequestStats(), Log: ingressdriver.DefaultAccessLog()}),
 		api.WithRequestSummaryWindow(requestSummaryWindow()),
 		api.WithAlertRules(alertingDB),
@@ -181,7 +182,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithDoctorAgentAdvertise(agentAdvertiseHost(), ingressPortFromAddr(agentAddr())),
 		api.WithDoctorDiskIOWarnLatency(doctorDiskIOWarnLatency(logger)),
 		api.WithExecRuntime(func(nodeID string) (docker.Runtime, error) {
-			return resolveNodeTransport(client, agentRegistry, nodeID)
+			return execNodeTransport(client, agentRegistry, nodeID)
 		}),
 		imageInventoryOption(func(nodeID string) (docker.Runtime, error) {
 			return resolveNodeTransport(client, agentRegistry, nodeID)
@@ -446,6 +447,10 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		}))
 	}
 	rt := api.NewRouter(logger, b, db, opts...)
+	db.SetChangeNotifier(rt.NoteStoreChange)
+	if alertingDB != nil {
+		alertingDB.SetHistoryNotifier(rt.NoteInboxChange)
+	}
 	rt.RecoverMailHolds(context.Background())
 	// The writer flushes when the process context ends, and on its own interval until then.
 	auditCtx := d.ctx

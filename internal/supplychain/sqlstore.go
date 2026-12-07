@@ -234,6 +234,9 @@ func (s *SQLStore) DeleteRecords(ctx context.Context, ids []string) error {
 		if _, err := s.db.ExecContext(ctx, `DELETE FROM deploy_supply_chain WHERE attempt_id = ?`, id); err != nil {
 			return fmt.Errorf("store: delete supply chain record %q: %w", id, err)
 		}
+		if err := s.dropIndex(ctx, id); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -242,6 +245,10 @@ func (s *SQLStore) DeleteRecords(ctx context.Context, ids []string) error {
 func (s *SQLStore) DeleteApp(ctx context.Context, app string) error {
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM deploy_supply_chain WHERE app_name = ?`, app); err != nil {
 		return fmt.Errorf("store: delete supply chain records of %q: %w", app, err)
+	}
+	// Records go first, so a concurrent index write sees them gone.
+	if err := s.dropAppIndex(ctx, app); err != nil {
+		return err
 	}
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM supply_chain_exceptions WHERE app_name = ?`, app); err != nil {
 		return fmt.Errorf("store: delete supply chain exceptions of %q: %w", app, err)

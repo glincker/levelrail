@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"image"
 	"image/jpeg"
@@ -427,5 +428,31 @@ func TestProfileImages_URLImportConcurrencyLimit(t *testing.T) {
 	}
 	if rec := importPost(t, f, "/api/v1/account/avatar/import", "https://img.example/a.png", store.TeamRoleDeveloper); rec.Code != http.StatusOK {
 		t.Errorf("slot not released: %d", rec.Code)
+	}
+}
+
+// The session says whether the caller has a photo, so the dashboard can skip a 404.
+func TestProfileImages_SessionReportsOwnAvatar(t *testing.T) {
+	f := newTeamFixture(t)
+	hasAvatar := func(role string) *bool {
+		t.Helper()
+		rec := imgDo(t, f, http.MethodGet, "/api/v1/auth/session", nil, "", role)
+		var got sessionInfoResponse
+		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+			t.Fatalf("session = %d %s", rec.Code, rec.Body.String())
+		}
+		return got.HasAvatar
+	}
+	if v := hasAvatar(store.TeamRoleDeveloper); v == nil || *v {
+		t.Fatalf("before upload has_avatar = %v, want false", v)
+	}
+	if rec := imgDo(t, f, http.MethodPut, "/api/v1/account/avatar", orgPNG(t, 64, 64), "image/png", store.TeamRoleDeveloper); rec.Code != http.StatusOK {
+		t.Fatalf("PUT = %d %s", rec.Code, rec.Body.String())
+	}
+	if v := hasAvatar(store.TeamRoleDeveloper); v == nil || !*v {
+		t.Fatalf("after upload has_avatar = %v, want true", v)
+	}
+	if v := hasAvatar(store.TeamRoleViewer); v == nil || *v {
+		t.Fatalf("another user's photo must not count: has_avatar = %v", v)
 	}
 }

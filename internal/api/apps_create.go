@@ -114,6 +114,19 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	if !envOK {
 		return
 	}
+	// An environment outside the caller's team or project is ignored, so it can
+	// neither leak its defaults nor be charged.
+	if !rt.authorizeCreateEnvironment(r.Context(), req.EnvironmentID, req.ProjectID) {
+		req.EnvironmentID = ""
+	}
+	// Explicit values win; the environment only fills what the request left unset.
+	if inherited := rt.environmentResourceDefaults(r.Context(), firstNonEmpty(req.EnvironmentID, defaultEnvID)).ApplyTo(req.Resources); inherited != req.Resources {
+		if err := validateServiceResources(inherited); err != nil {
+			writeError(w, http.StatusBadRequest, "environment defaults conflict with this app: "+err.Error())
+			return
+		}
+		req.Resources = inherited
+	}
 
 	// node_id present in the body (even "") is an explicit placement
 	// override, validated the same way handleSetAppNode validates one.
@@ -148,7 +161,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: create app: check stack name failed", merr, slog.String("name", req.Name))
 		return
 	} else if taken {
-		writeError(w, http.StatusConflict, "an app with this name already exists")
+		writeError(w, http.StatusConflict, rt.nameTakenMessage(r.Context(), req.Name))
 		return
 	}
 
@@ -195,7 +208,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	defer portsRelease()
 
 	appReserve := serviceReservation(req.Resources, req.Replicas)
-	quotaRelease, quotaOK := rt.admitQuotaOrWrite(w, r, req.ProjectID, store.ResourceOwner{},
+	quotaRelease, quotaOK := rt.admitQuotaEnvOrWrite(w, r, req.ProjectID, firstNonEmpty(req.EnvironmentID, defaultEnvID), store.ResourceOwner{},
 		quota.Amounts{Apps: 1, MemoryBytes: appReserve.MemoryBytes, NanoCPUs: appReserve.NanoCPUs})
 	if !quotaOK {
 		return
@@ -211,7 +224,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	// row below doesn't exist yet.
 	// The checks above ran unlocked; a clone or compose deploy may have taken the name since.
 	if ferr := rt.appNameFree(r.Context(), req.Name); errors.Is(ferr, errAppNameTaken) {
-		writeError(w, http.StatusConflict, "an app with this name already exists")
+		writeError(w, http.StatusConflict, rt.nameTakenMessage(r.Context(), req.Name))
 		return
 	} else if ferr != nil {
 		rt.internalError(w, "api: create app: recheck name failed", ferr, slog.String("name", req.Name))

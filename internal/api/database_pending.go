@@ -158,6 +158,10 @@ func (rt *Router) handleUpdatePendingDatabase(w http.ResponseWriter, r *http.Req
 	}) {
 		return
 	}
+	if err := validateServiceResources(req.Resources); err != nil {
+		writeAppInvalid(w, err)
+		return
+	}
 	next.Resources = req.Resources
 	release, admitted := rt.admitDatabaseResizeQuota(w, r, *d, req.Resources)
 	if !admitted {

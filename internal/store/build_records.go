@@ -28,6 +28,7 @@ type BuildRecord struct {
 
 // SaveBuildRecord stores a freshly signed record.
 func (db *DB) SaveBuildRecord(ctx context.Context, r BuildRecord) error {
+	defer db.noteChange(ChangeBuilds)
 	if r.Digest == "" || r.Repo == "" {
 		var c struct {
 			Digest string `json:"digest"`

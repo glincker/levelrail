@@ -199,6 +199,14 @@ func Execute(ctx context.Context, rt docker.Runtime, req *agentpb.AgentRequest, 
 		}
 		resp.Result = &agentpb.AgentResponse_Probe{Probe: out}
 
+	case *agentpb.AgentRequest_MonitorProbe:
+		out, err := executeMonitorProbe(ctx, op.MonitorProbe)
+		if err != nil {
+			resp.Error = err.Error()
+			return resp
+		}
+		resp.Result = &agentpb.AgentResponse_MonitorProbe{MonitorProbe: out}
+
 	case *agentpb.AgentRequest_TunnelOpen:
 		out, err := executeTunnelOpen(ctx, rt, op.TunnelOpen)
 		if err != nil {

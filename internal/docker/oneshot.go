@@ -65,7 +65,7 @@ func (c *Client) RunOneShot(ctx context.Context, spec OneShotSpec) (OneShotResul
 		pids := spec.PidsLimit
 		hc.PidsLimit = &pids
 	}
-	cfg := &container.Config{Image: spec.Image, Cmd: spec.Command, Env: toDockerEnv(spec.Env), Labels: c.withInstanceLabel(spec.Labels)}
+	cfg := &container.Config{Image: spec.Image, Cmd: spec.Command, Env: toDockerEnv(spec.Env), Labels: c.workloadLabels(spec.Labels)}
 	resp, err := c.cli.ContainerCreate(ctx, cfg, hc, nil, nil, spec.Name)
 	if err != nil {
 		return OneShotResult{}, fmt.Errorf("docker: create one-shot container %q: %w", spec.Name, err)

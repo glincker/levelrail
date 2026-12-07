@@ -131,6 +131,13 @@ System endpoints for:
 | POST | /api/v1/system/disk/gc | AbilityRoot | handleDiskGC |
 | GET | /api/v1/system/backups/status | AbilityRoot | handleControlPlaneBackupStatus |
 | GET | /api/v1/system/mode-suggestion | AbilityRoot | handleGetModeSuggestion |
+| GET | /api/v1/system/telemetry/storage | AbilityRead | handleGetTelemetryStorage |
+| POST | /api/v1/system/telemetry/storage/preview | AbilityRoot | handlePreviewTelemetryStorage |
+| POST | /api/v1/system/telemetry/storage/reclaim | AbilityRoot | handleReclaimTelemetryStorage |
+| GET | /api/v1/system/images/integrity | AbilityRoot | handleGetImageIntegrity |
+| POST | /api/v1/system/images/integrity | AbilityRoot | handleCheckImageIntegrity |
+| GET | /api/v1/system/control-plane-dr/gameday | AbilityRead | handleGetGameDay |
+| POST | /api/v1/system/control-plane-dr/gameday | AbilityWriteSensitive | handleRunGameDay |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -873,6 +880,10 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/tracing/switch | AbilityWriteSensitive | handleDisableTraceSwitch |
 | GET | /api/v1/apps/{name}/delivery-metrics | AbilityRead | handleAppDeliveryMetrics |
 | GET | /api/v1/apps/{name}/pipeline-checks | AbilityRead | handleListPipelineRequiredChecks |
+| GET | /api/v1/apps/{name}/secret-leaks | AbilityRead | handleListSecretLeaks |
+| POST | /api/v1/apps/{name}/secret-leaks/{id}/dismiss | AbilityWriteSensitive | handleDismissSecretLeak |
+| GET | /api/v1/apps/{name}/drift | AbilityRead | handleAppDrift |
+| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -1213,6 +1224,14 @@ Endpoints for:
 | GET | /api/v1/organizations/{id}/env/usage | AbilityRead | handleOrganizationEnvUsage |
 | GET | /api/v1/environments/{id}/env/usage | AbilityRead | handleEnvironmentEnvUsage |
 | GET | /api/v1/projects/{id}/env/usage | AbilityRead | handleProjectEnvUsage |
+| GET | /api/v1/projects/{id}/environments/promote-preview | AbilityRead | handleEnvironmentPromotePreview |
+| POST | /api/v1/projects/{id}/environments/promote | AbilityDeploy | handleEnvironmentPromote |
+| GET | /api/v1/environments/{id}/quota | AbilityRead | handleGetQuota |
+| PUT | /api/v1/environments/{id}/quota | AbilityWrite | handleSetQuota |
+| DELETE | /api/v1/environments/{id}/quota | AbilityWrite | handleDeleteQuota |
+| GET | /api/v1/environments/{id}/defaults | AbilityRead | handleGetEnvironmentDefaults |
+| PUT | /api/v1/environments/{id}/defaults | AbilityWrite | handleSetEnvironmentDefaults |
+| DELETE | /api/v1/environments/{id}/defaults | AbilityWrite | handleDeleteEnvironmentDefaults |
 
 ## Nodes
 
@@ -1641,6 +1660,7 @@ Endpoints for:
 | GET | /api/v1/backups/readiness | AbilityRead | handleBackupReadiness |
 | GET | /api/v1/backups/protect/plan | AbilityRead | handlePlanBackupProtect |
 | POST | /api/v1/backups/protect | AbilityDeploy | handleApplyBackupProtect |
+| GET | /api/v1/backups/posture | AbilityRead | handleBackupPosture |
 
 ## App Volume Backups / Restore
 
@@ -2830,7 +2850,22 @@ Routes that do not fit an existing group.
 | GET | /api/v1/sleep/schedules | AbilityRead | handleListSleepSchedules |
 | POST | /api/v1/sleep/schedules | AbilityDeploy | handleCreateSleepSchedule |
 | DELETE | /api/v1/sleep/schedules/{id} | AbilityDeploy | handleDeleteSleepSchedule |
+| POST | /api/v1/setup/restore-preflight | Public | handleRestorePreflight |
+| POST | /api/v1/agents/sign-in/start | Public | handleAgentSignInStart |
+| POST | /api/v1/agents/sign-in/token | Public | handleAgentSignInToken |
+| GET | /api/v1/supply-chain/search | AbilityRead | handleSearchSupplyChain |
+| POST | /api/v1/database-migrations/lint | AbilityRead | handleLintMigration |
+| GET | /api/v1/apps-deploy-attempts | AbilityRead | handleBatchDeployAttempts |
+| GET | /api/v1/agents/sign-in/requests | Session | handleListAgentSignIns |
+| GET | /api/v1/agents/sign-in/requests/{user_code} | Session | handleGetAgentSignIn |
+| POST | /api/v1/agents/sign-in/requests/{user_code}/approve | Session | handleApproveAgentSignIn |
+| POST | /api/v1/agents/sign-in/requests/{user_code}/deny | Session | handleDenyAgentSignIn |
+| DELETE | /api/v1/recently-deleted/{kind}/{name} | AbilityRoot | handlePurgeRecentlyDeleted |
+| GET | /api/v1/control-plane/runbook | AbilityRead | handleDRRunbook |
+| POST | /api/v1/deploy-approvals/batches/{batch}/approve | AbilityDeploy | handleApproveDeployApprovalBatch |
 | POST | /mcp | Public |  |
+| GET | /api/v1/home/bundle | AbilityRead |  |
+| GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also
 

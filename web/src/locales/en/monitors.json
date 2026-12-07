@@ -53,7 +53,11 @@
     "saving": "Creating...",
     "created": "Monitor {{name}} created",
     "error": "Could not create the monitor: {{message}}",
-    "urlPlaceholder": "https://example.com/health"
+    "urlPlaceholder": "https://example.com/health",
+    "controlPlane": "Control plane",
+    "locations": "Check from",
+    "locationsHint": "Down only when most locations that answer fail. Unknown when half or fewer answer.",
+    "locationsRequired": "Pick at least one location."
   },
   "delete": {
     "action": "Delete {{name}}",
@@ -181,5 +185,12 @@
         "monitor": "Monitor"
       }
     }
+  },
+  "location": {
+    "ok": "OK",
+    "fail": "Failing",
+    "unsupported": "Agent too old",
+    "unreachable": "No answer",
+    "refused": "Target refused"
   }
 }

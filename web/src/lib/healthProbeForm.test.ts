@@ -37,4 +37,14 @@ describe('toProbe / toProbeFieldValues', () => {
       interval: 5_000_000_000,
     })
   })
+
+  it('round trips a TCP probe', () => {
+    const values = toProbeFieldValues({ path: '', tcp: true })
+    expect(values.useTcp).toBe(true)
+    expect(toProbe({ ...values, intervalSeconds: '2' })).toEqual({
+      path: '',
+      tcp: true,
+      interval: 2_000_000_000,
+    })
+  })
 })

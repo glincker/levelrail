@@ -35,7 +35,7 @@ export function AgentConnectForm({
 }: Readonly<{ existing: readonly string[]; modeSwitch: ReactNode }>) {
   const { t } = useTranslation('clusters')
   const connect = useConnectAgentCluster()
-  const settings = useRuntimeSettings()
+  const settings = useRuntimeSettings([AGENT_SETTING])
   const [name, setName] = useState('')
   const [namespaces, setNamespaces] = useState('')
   const [clusterRead, setClusterRead] = useState(false)

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"net/http"
@@ -23,6 +24,11 @@ type commentHarness struct {
 	comments *fakePRComments
 	created  func() int
 	failWith func(error)
+}
+
+// withNewCommit moves a fixture's head, as a real push does.
+func withNewCommit(body []byte) []byte {
+	return bytes.Replace(body, []byte(`"sha1"`), []byte(`"sha2"`), 1)
 }
 
 func commentHarnesses(t *testing.T) map[string]*commentHarness {
@@ -56,7 +62,7 @@ func commentHarnesses(t *testing.T) map[string]*commentHarness {
 				return sendGitLabPullRequestWebhook(rt, secret, gitlabPullRequestBody("open"))
 			},
 			push: func() *httptest.ResponseRecorder {
-				return sendGitLabPullRequestWebhook(rt, secret, gitlabPullRequestBody("update"))
+				return sendGitLabPullRequestWebhook(rt, secret, withNewCommit(gitlabPullRequestBody("update")))
 			},
 			closePR: func() *httptest.ResponseRecorder {
 				return sendGitLabPullRequestWebhook(rt, secret, gitlabPullRequestBody("close"))
@@ -75,7 +81,7 @@ func commentHarnesses(t *testing.T) map[string]*commentHarness {
 				return sendBitbucketPullRequestWebhook(rt, secret, "pullrequest:created", bitbucketPullRequestBody())
 			},
 			push: func() *httptest.ResponseRecorder {
-				return sendBitbucketPullRequestWebhook(rt, secret, "pullrequest:updated", bitbucketPullRequestBody())
+				return sendBitbucketPullRequestWebhook(rt, secret, "pullrequest:updated", withNewCommit(bitbucketPullRequestBody()))
 			},
 			closePR: func() *httptest.ResponseRecorder {
 				return sendBitbucketPullRequestWebhook(rt, secret, "pullrequest:fulfilled", bitbucketPullRequestBody())
@@ -94,7 +100,7 @@ func commentHarnesses(t *testing.T) map[string]*commentHarness {
 				return sendGiteaPullRequestWebhook(rt, secret, giteaPullRequestBody("opened"))
 			},
 			push: func() *httptest.ResponseRecorder {
-				return sendGiteaPullRequestWebhook(rt, secret, giteaPullRequestBody("synchronized"))
+				return sendGiteaPullRequestWebhook(rt, secret, withNewCommit(giteaPullRequestBody("synchronized")))
 			},
 			closePR: func() *httptest.ResponseRecorder {
 				return sendGiteaPullRequestWebhook(rt, secret, giteaPullRequestBody("closed"))

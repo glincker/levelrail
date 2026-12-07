@@ -44,9 +44,9 @@ func runAppsHealth(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 func appsHealthUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps health get <name> [flags]                                    show an app's readiness and liveness probes
-  %[1]s apps health set <name> --probe readiness|liveness [probe flags]   set one probe, keeping the other as-is
-  %[1]s apps health clear <name> [--probe readiness|liveness]             remove one probe, or both
+  %[1]s apps health get <name> [flags]                                    show an app's readiness, liveness and startup probes
+  %[1]s apps health set <name> --probe readiness|liveness|startup [probe flags]   set one probe, keeping the others as-is
+  %[1]s apps health clear <name> [--probe readiness|liveness|startup]   remove one probe, or all
   %[1]s apps health explain <name>                                       say why an app is red or amber and what to try next
   %[1]s apps health discover <name>                                      actively probe well-known paths, report what each one really did
 
@@ -82,12 +82,13 @@ func runAppsHealthGet(prog string, args []string, stdout, stderr io.Writer, look
 type probeFlags struct {
 	which, path, exec, scheme, host, followRedirects, expectedStatus, preset string
 	interval, timeout, readyTimeout                                          string
-	tlsSkipVerify                                                            bool
+	tlsSkipVerify, tcp                                                       bool
 	failures                                                                 int
 }
 
 func (f *probeFlags) register(fs *flag.FlagSet) {
-	fs.StringVar(&f.which, "probe", "", "which probe to set: readiness or liveness (required)")
+	fs.StringVar(&f.which, "probe", "", "which probe to set: readiness, liveness or startup (required)")
+	fs.BoolVar(&f.tcp, "tcp", false, "healthy when a TCP connection to the service port opens, instead of --path or --exec")
 	fs.StringVar(&f.path, "path", "", "HTTP path to request, e.g. /healthz")
 	fs.StringVar(&f.exec, "exec", "", "command run inside the container through /bin/sh -c; exit 0 means healthy")
 	fs.StringVar(&f.scheme, "scheme", "", "http (default) or https")
@@ -109,7 +110,7 @@ func (f probeFlags) toProbe() (serviceProbe, error) {
 		if !ok {
 			return serviceProbe{}, fmt.Errorf("--preset: unknown preset %q (want one of %s)", f.preset, healthpreset.Names())
 		}
-		if path == "" && f.exec == "" {
+		if path == "" && f.exec == "" && !f.tcp {
 			path = preset.Path
 		}
 		timing := healthpreset.TimingFor(f.which)
@@ -133,7 +134,7 @@ func (f probeFlags) toProbe() (serviceProbe, error) {
 		return serviceProbe{}, fmt.Errorf("--timeout: %w", err)
 	}
 	p := serviceProbe{
-		Path: path, Scheme: f.scheme, Host: f.host, TLSSkipVerify: f.tlsSkipVerify,
+		Path: path, Scheme: f.scheme, Host: f.host, TLSSkipVerify: f.tlsSkipVerify, TCP: f.tcp,
 		ExpectedStatus: f.expectedStatus, Interval: interval.Nanoseconds(), Timeout: timeout.Nanoseconds(), Failures: failures,
 	}
 	if f.exec != "" {
@@ -148,7 +149,7 @@ func (f probeFlags) toProbe() (serviceProbe, error) {
 	}
 	cfg := probe.Config{
 		Path: p.Path, Scheme: p.Scheme, Host: p.Host, TLSSkipVerify: p.TLSSkipVerify, FollowRedirects: p.FollowRedirects,
-		ExpectedStatus: p.ExpectedStatus, Exec: p.Exec, Interval: interval, Timeout: timeout,
+		ExpectedStatus: p.ExpectedStatus, Exec: p.Exec, TCP: p.TCP, Interval: interval, Timeout: timeout,
 	}
 	if err := cfg.Validate(); err != nil {
 		return serviceProbe{}, err
@@ -161,7 +162,7 @@ func runAppsHealthSet(prog string, args []string, stdout, stderr io.Writer, look
 	var pf probeFlags
 	pf.register(fs)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps health set <name> --probe readiness|liveness (--path PATH | --exec CMD) [flags]\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps health set <name> --probe readiness|liveness|startup (--path PATH | --exec CMD | --tcp) [flags]\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -172,8 +173,8 @@ func runAppsHealthSet(prog string, args []string, stdout, stderr io.Writer, look
 	if !ok {
 		return exitUsage
 	}
-	if pf.which != "readiness" && pf.which != "liveness" {
-		_, _ = fmt.Fprintf(stderr, "%s: apps health set requires --probe readiness or --probe liveness\n\n", prog)
+	if pf.which != "readiness" && pf.which != "liveness" && pf.which != "startup" {
+		_, _ = fmt.Fprintf(stderr, "%s: apps health set requires --probe readiness, liveness or startup\n\n", prog)
 		fs.Usage()
 		return exitUsage
 	}
@@ -195,9 +196,12 @@ func runAppsHealthSet(prog string, args []string, stdout, stderr io.Writer, look
 	if current.Health != nil {
 		health = *current.Health
 	}
-	if pf.which == "readiness" {
+	switch pf.which {
+	case "readiness":
 		health.Readiness = &p
-	} else {
+	case "startup":
+		health.Startup = &p
+	default:
 		health.Liveness = &p
 	}
 	if readyTimeout > 0 {
@@ -213,9 +217,9 @@ func runAppsHealthSet(prog string, args []string, stdout, stderr io.Writer, look
 func runAppsHealthClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps health clear", "print the resulting health config as JSON to stdout and nothing else", stderr)
 	var which string
-	fs.StringVar(&which, "probe", "", "readiness or liveness; omit to clear both")
+	fs.StringVar(&which, "probe", "", "readiness, liveness or startup; omit to clear all")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps health clear <name> [--probe readiness|liveness] [flags]\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps health clear <name> [--probe readiness|liveness|startup] [flags]\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -226,8 +230,8 @@ func runAppsHealthClear(prog string, args []string, stdout, stderr io.Writer, lo
 	if !ok {
 		return exitUsage
 	}
-	if which != "" && which != "readiness" && which != "liveness" {
-		return reportError(stdout, stderr, jsonOut, newValidationError("--probe must be readiness or liveness"))
+	if which != "" && which != "readiness" && which != "liveness" && which != "startup" {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--probe must be readiness, liveness or startup"))
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -245,10 +249,15 @@ func runAppsHealthClear(prog string, args []string, stdout, stderr io.Writer, lo
 	if current.Health != nil {
 		health = *current.Health
 	}
-	if which == "readiness" {
+	switch which {
+	case "readiness":
 		health.Readiness = nil
-	} else {
+	case "liveness":
 		health.Liveness = nil
+	case "startup":
+		health.Startup = nil
+	default:
+		health.Readiness, health.Liveness, health.Startup = nil, nil, nil
 	}
 	result, err := client.SetAppHealth(context.Background(), name, health)
 	if err != nil {
@@ -296,12 +305,13 @@ func printHealthDiscoveryTable(out io.Writer, result healthDiscoveryResponse) {
 }
 
 func printHealthHuman(out io.Writer, h *serviceHealth) {
-	if h == nil || (h.Readiness == nil && h.Liveness == nil) {
+	if h == nil || (h.Readiness == nil && h.Liveness == nil && h.Startup == nil) {
 		_, _ = fmt.Fprintln(out, "health:    no probes configured")
 		return
 	}
 	printProbeHuman(out, "readiness", h.Readiness)
 	printProbeHuman(out, "liveness", h.Liveness)
+	printProbeHuman(out, "startup", h.Startup)
 	if h.ReadyTimeout > 0 {
 		_, _ = fmt.Fprintf(out, "ready timeout: %s\n", time.Duration(h.ReadyTimeout))
 	}
@@ -318,7 +328,9 @@ func printProbeHuman(out io.Writer, label string, p *serviceProbe) {
 // describeProbe renders p on one line, e.g. "GET https://:port/health (expect 200-399, follow redirects)".
 func describeProbe(p serviceProbe) string {
 	var b strings.Builder
-	if len(p.Exec) > 0 {
+	if p.TCP {
+		b.WriteString("tcp connect to the service port")
+	} else if len(p.Exec) > 0 {
 		b.WriteString("exec " + probe.DescribeCommand(p.Exec))
 	} else {
 		scheme := p.Scheme

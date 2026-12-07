@@ -46,6 +46,8 @@ func runSettings(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runSettingsVacation(prog, args[1:], stdout, stderr, lookupEnv)
 	case "domain-automation":
 		return runSettingsDomainAutomation(prog, args[1:], stdout, stderr, lookupEnv)
+	case "telemetry":
+		return runSettingsTelemetry(prog, args[1:], stdout, stderr, lookupEnv)
 	case "beta-features":
 		return runSettingsBetaFeatures(prog, args[1:], stdout, stderr, lookupEnv)
 	case "profile":
@@ -80,6 +82,7 @@ func settingsUsage(prog string) string {
   %[1]s settings supply-chain get|set [flags]             instance-wide image scanning policy apps inherit
   %[1]s settings domain-automation get|set [flags]      the add-a-domain-and-go-live policy
   %[1]s settings beta-features list|set <feature> on|off   gated features, switch one (saved at once)
+  %[1]s settings telemetry storage [--preview|--reclaim]  telemetry usage against its total disk budget
   %[1]s settings profile get|set minimal|standard|suite   the server profile: which optional subsystems start
   %[1]s settings deploy-url-copies get|set <off|private|public|default>   retained deploy copies: kept, private or public
   %[1]s settings deploy-freeze show [flags]             show the fleet-wide deploy freeze windows

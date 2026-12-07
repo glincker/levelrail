@@ -989,7 +989,7 @@ Likely cause: The reconciler has not processed the database resource yet, or Doc
 
 How to confirm: `levelrail-cli databases status <name>` (or the status card on the database's Overview) shows the condition and reason. If it stays "pending" for more than 2 minutes, check the control plane logs: `lrail logs --since 5m | grep database`.
 
-Fix: Wait a minute for the next reconcile pass (every 15 seconds). If it is still pending after 3 minutes, check the node's free disk space with `levelrail-cli nodes list`, and delete old containers or images with `docker system prune` on that node if it is running out.
+Fix: Wait a minute for the next reconcile pass (every 15 seconds). If it is still pending after 3 minutes, check the node's free disk space with `levelrail-cli nodes list`, and free space with `levelrail-cli janitor run --node <id>` if it is running out. Avoid `docker system prune` there: it removes stopped containers and images you may still need.
 
 Still stuck: Check the reconciler logs with `lrail logs database <name>` or read the full resource status: `levelrail-cli databases get <name> --output json | jq '.status'`.
 

@@ -35,6 +35,9 @@ type Pinner struct {
 	Namespace   string
 	LocalNodeID string
 	Logger      *slog.Logger
+	// Holders and HoldersOn keep pinned images referenced by a never started container; nil Holders disables it.
+	Holders   docker.ImageHolders
+	HoldersOn func(ctx context.Context) bool
 }
 
 // PinRef is the local tag that pins attemptID's image for serviceName.
@@ -98,6 +101,7 @@ func (p *Pinner) PinServing(ctx context.Context, desired store.DesiredService, i
 		_ = p.Images.UntagImage(ctx, ref)
 		return "", fmt.Errorf("deploywatch: pin %q: %w", desired.Name, err)
 	}
+	p.hold(ctx, pin)
 	p.prune(ctx, desired.Name)
 	return ref, nil
 }
@@ -122,6 +126,8 @@ func (p *Pinner) prune(ctx context.Context, serviceName string) {
 		if kept++; kept <= p.Keep {
 			continue
 		}
+		// The holder goes first: Docker refuses to drop the last tag of an image a container references.
+		p.release(ctx, old)
 		if err := p.Images.UntagImage(ctx, old.PinRef); err != nil {
 			p.logger().Warn("deploywatch: unpin old release failed", slog.String("service", serviceName), slog.String("pin", old.PinRef), slog.String("error", err.Error()))
 			continue
@@ -129,6 +135,26 @@ func (p *Pinner) prune(ctx context.Context, serviceName string) {
 		if err := p.Store.DeleteRollbackPin(ctx, serviceName, old.DeployAttemptID); err != nil {
 			p.logger().Warn("deploywatch: delete rollback pin failed", slog.String("service", serviceName), slog.String("attempt_id", old.DeployAttemptID), slog.String("error", err.Error()))
 		}
+	}
+}
+
+// hold is best effort: the integrity pass creates any holder this misses.
+func (p *Pinner) hold(ctx context.Context, pin store.RollbackPin) {
+	if p.Holders == nil || (p.HoldersOn != nil && !p.HoldersOn(ctx)) {
+		return
+	}
+	spec := docker.HolderSpec{Name: docker.HolderName(p.Namespace, pin.ServiceName, pin.DeployAttemptID), Image: pin.PinRef, App: pin.ServiceName, DeployID: pin.DeployAttemptID}
+	if err := p.Holders.CreateImageHolder(ctx, spec); err != nil {
+		p.logger().Warn("deploywatch: protect rollback image failed", slog.String("service", pin.ServiceName), slog.String("attempt_id", pin.DeployAttemptID), slog.String("error", err.Error()))
+	}
+}
+
+func (p *Pinner) release(ctx context.Context, pin store.RollbackPin) {
+	if p.Holders == nil {
+		return
+	}
+	if err := p.Holders.RemoveImageHolder(ctx, docker.HolderName(p.Namespace, pin.ServiceName, pin.DeployAttemptID)); err != nil {
+		p.logger().Warn("deploywatch: remove image holder failed", slog.String("service", pin.ServiceName), slog.String("attempt_id", pin.DeployAttemptID), slog.String("error", err.Error()))
 	}
 }
 

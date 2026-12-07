@@ -69,6 +69,18 @@ func (t *MonitorDownTracker) MonitorsDown() []MonitorDown {
 	return out
 }
 
+// KindMonitorUnknown fires while any monitor has gone too long without a verdict.
+const KindMonitorUnknown Kind = "monitor_unknown"
+
+// EvaluateMonitorUnknown fires while src lists monitors that could not be judged.
+func EvaluateMonitorUnknown(ctx context.Context, src MonitorDownSource, r Rule, now time.Time) (Rule, string, error) {
+	next, notice, err := EvaluateMonitorDown(ctx, src, r, now)
+	if notice != "" {
+		notice = "monitor state unknown: " + strings.TrimPrefix(notice, "monitor down: ")
+	}
+	return next, notice, err
+}
+
 // EvaluateMonitorDown fires while any monitor is confirmed down. Confirmation already happened
 // in the monitor state machine, so the rule's own ForDuration is the only extra delay.
 func EvaluateMonitorDown(_ context.Context, src MonitorDownSource, r Rule, now time.Time) (Rule, string, error) {

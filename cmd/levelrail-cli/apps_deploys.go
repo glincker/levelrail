@@ -117,6 +117,7 @@ func runAppsDeploysList(prog string, args []string, stdout, stderr io.Writer, lo
 	fs.StringVar(&filter.Status, "status", "", "only deploys with this status (succeeded, failed, running, ...)")
 	fs.StringVar(&filter.Query, "search", "", "only deploys whose message, image, branch or author contains this text")
 	fs.IntVar(&filter.Limit, "limit", 0, "show at most this many deploys (newest first)")
+	fs.BoolVar(&filter.All, "all", false, "follow every page of history instead of showing the first page")
 	var failOnError bool
 	fs.BoolVar(&failOnError, "fail-on-error", false, "exit non-zero when the newest listed attempt failed")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsDeploysListUsage(prog)) }
@@ -153,7 +154,8 @@ Flags:
   --commit string         only deploys whose commit SHA starts with this prefix
   --status string         only deploys with this status
   --search string         only deploys whose message, image, branch or author contains this text
-  --limit int             show at most this many deploys
+  --limit int             show at most this many deploys (default: the server page size)
+  --all                   follow every page of history
   --fail-on-error         exit 7 when the newest listed attempt failed
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)

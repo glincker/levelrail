@@ -28,6 +28,7 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/apps/{name}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDeleteApp))
 	mux.HandleFunc("GET /api/v1/recently-deleted", rt.requireAbility(AbilityRead, rt.handleListRecentlyDeleted))
 	mux.HandleFunc("POST /api/v1/recently-deleted/{kind}/{name}/restore", rt.requireAbility(AbilityWrite, rt.handleRestoreRecentlyDeleted))
+	mux.HandleFunc("DELETE /api/v1/recently-deleted/{kind}/{name}", rt.requireAbility(AbilityRoot, rt.handlePurgeRecentlyDeleted))
 
 	// Stage 1 of multi-service apps (migrations/0039_apps.sql,
 	// apps_group.go): a service plus its siblings under the same
@@ -253,8 +254,12 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// DeployAttemptStore's own doc comment for why this is a separate
 	// endpoint rather than a change to GET .../deploys's existing
 	// response shape. AbilityRead, matching every other passive view of
-	// an app's own state.
+	// an app's own state. Returns the newest page (limit, default from
+	// deploy.history_page_size); older rows follow the X-Next-Cursor header
+	// passed back as cursor.
 	mux.HandleFunc("GET /api/v1/apps/{name}/deploy-attempts", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListDeployAttempts))
+	// The newest page of the same history for several named apps in one call, filtered name by name like the route above.
+	mux.HandleFunc("GET /api/v1/apps-deploy-attempts", rt.requireAbility(AbilityRead, rt.handleBatchDeployAttempts))
 	mux.HandleFunc("GET /api/v1/deploys/failed", rt.requireAbility(AbilityRead, rt.handleListFailedDeploys))
 	mux.HandleFunc("GET /api/v1/deployments", rt.requireAbility(AbilityRead, rt.handleListDeployments))
 	mux.HandleFunc("GET /api/v1/deployments/summary", rt.requireAbility(AbilityRead, rt.handleDeploymentsSummary))
@@ -291,6 +296,7 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// through the exact same deploy path a plain trigger uses. Preview is
 	// AbilityRead like the comparison view above; the trigger itself is
 	// AbilityDeploy, matching POST .../deploys.
+	mux.HandleFunc("GET /api/v1/apps/{name}/drift", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppDrift))
 	mux.HandleFunc("GET /api/v1/apps/{name}/promote/preview", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePromotePreview))
 	mux.HandleFunc("POST /api/v1/apps/{name}/advisory-refresh", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleAdvisoryRefresh)))
 	mux.HandleFunc("POST /api/v1/apps/{name}/promote", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handlePromoteApp)))

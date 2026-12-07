@@ -21,6 +21,7 @@ import { useRestartRequiredToast } from '../hooks/useRestartRequiredToast'
 const healthSchema = z.object({
   readiness: probeSchema,
   liveness: probeSchema,
+  startup: probeSchema,
 })
 
 // Same add/remove-list-free, full-replace-PUT pattern as DomainEditor and
@@ -40,6 +41,7 @@ export function HealthCheckEditor({ app }: { app: AppDetail }) {
       values: {
         readiness: toProbeFieldValues(app.health?.readiness),
         liveness: toProbeFieldValues(app.health?.liveness),
+        startup: toProbeFieldValues(app.health?.startup),
       },
       resetOptions: { keepDirtyValues: true },
     })
@@ -58,6 +60,7 @@ export function HealthCheckEditor({ app }: { app: AppDetail }) {
         ...liveness,
         enabled: readiness.enabled,
         useExec: readiness.useExec,
+        useTcp: readiness.useTcp,
         path: readiness.path,
         https: readiness.https,
         host: readiness.host,
@@ -81,6 +84,7 @@ export function HealthCheckEditor({ app }: { app: AppDetail }) {
           ...app.health,
           readiness: toProbe(values.readiness),
           liveness: toProbe(values.liveness),
+          startup: toProbe(values.startup),
         },
       },
       {
@@ -145,6 +149,17 @@ export function HealthCheckEditor({ app }: { app: AppDetail }) {
                   Same as readiness
                 </Button>
               }
+            />
+            <ProbeFields
+              key={`${app.name}-startup`}
+              title="Startup probe"
+              fieldPrefix="startup"
+              control={control}
+              register={register}
+              setValue={setValue}
+              formState={formState}
+              currentProbe={app.health?.startup}
+              appName={app.name}
             />
           </div>
           <div className="flex items-center gap-2">

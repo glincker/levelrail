@@ -8,7 +8,7 @@ Subcommands: create, delete, list, pause, results, resume, rotate-token, update
 
 ```
 Usage (turn monitors on with: settings runtime set monitors.enabled true):
-  levelrail-cli monitors create --name N --kind http --url URL [--method GET] [--header NAME=VALUE]... [--expect 200-299,301] [--contains TEXT] [--follow-redirects] [--interval 60s] [--timeout 5s] [--status-link] [--link-confirm N] [--link-recovery 2m]
+  levelrail-cli monitors create --name N --kind http --url URL [--method GET] [--header NAME=VALUE]... [--expect 200-299,301] [--contains TEXT] [--follow-redirects] [--interval 60s] [--timeout 5s] [--status-link] [--link-confirm N] [--link-recovery 2m] [--location cp|NODE_ID]...
   levelrail-cli monitors create --name N --kind tcp --host HOST --port PORT [--interval 60s] [--timeout 5s] [--status-link]
   levelrail-cli monitors create --name N --kind heartbeat --interval 1h [--grace 10m] [--status-link]
   levelrail-cli monitors create --name N --kind tls --host HOST [--port 443] [--interval 24h] [--warn-days 21] [--crit-days 7] [--status-link]
@@ -33,6 +33,9 @@ goes down when no ping arrives within --interval plus --grace (default from APP_
 and up on the next ping. A tls monitor reports days left on the certificate: degraded under
 --warn-days and down under --crit-days (defaults APP_MONITOR_TLS_WARN_DAYS and APP_MONITOR_TLS_CRIT_DAYS);
 an invalid chain is reported as a failure. rotate-token replaces the heartbeat URL at once.
+
+--location (http and tcp, no --header) runs the check from several places. It is down only when
+most locations that answered fail, and unknown when half or fewer answer.
 
 Header values are stored encrypted and are never shown again. Interval floors
 and limits come from the APP_MONITOR_* settings on the control plane.

@@ -77,6 +77,9 @@ type ReplicaSpreadPlan struct {
 // PlanReplicaSpread picks the node of every replica of svc. Node ids use the
 // service convention, so the control plane node is "".
 func (rt *Router) PlanReplicaSpread(ctx context.Context, svc store.DesiredService) ReplicaSpreadPlan {
+	if isPerNode(svc) {
+		return rt.planPerNode(ctx, svc)
+	}
 	if rt.runtimeSettings == nil || !rt.runtimeSettings.Bool(ctx, KeyPlacementReplicaSpread) || svc.Replicas <= 1 {
 		return ReplicaSpreadPlan{}
 	}

@@ -52,6 +52,27 @@ export interface ControlPlaneDr {
   checklist: ControlPlaneDrChecklist
   warnings: ControlPlaneDrWarning[]
   replica?: ControlPlaneDrReplica
+  copy?: ControlPlaneDrCopy
+  game_day?: ControlPlaneDrGameDay
+}
+
+export interface ControlPlaneDrCopy {
+  target_id: string
+  target_name?: string
+  last_at?: string
+  last_error?: string
+  lag_seconds: number
+  behind: boolean
+}
+
+export interface ControlPlaneDrGameDay {
+  id: string
+  state: 'passed' | 'failed'
+  finished_at: string
+  measured_rto_seconds: number
+  measured_rpo_seconds?: number
+  rpo_met?: boolean
+  rto_met?: boolean
 }
 
 export interface ControlPlaneDrReplica {

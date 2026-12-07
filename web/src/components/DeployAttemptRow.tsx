@@ -14,6 +14,7 @@ import {
 } from '@thesvg/ui-react'
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { ReconcileCondition } from '../types/deploy'
+import type { RollbackTarget } from '../types/deployGate'
 import type { EnvironmentResource } from '../types/environment'
 import { isPendingApproval, useTriggerDeploy } from '../queries/deploys'
 import { useRollbackToDeploy } from '../queries/deployControl'
@@ -25,12 +26,14 @@ import {
   DEPLOY_ATTEMPT_STATUS_TONE,
 } from '../lib/deployAttemptPresentation'
 import { CancelDeployDialog } from './CancelDeployDialog'
+import { RollbackTargetBadge } from './RollbackTargetBadge'
 import { RollbackWithDataDialog } from './RollbackWithDataDialog'
 import { DeployAttemptFailure } from './DeployAttemptFailure'
 import { DeployAttemptMeta } from './DeployAttemptMeta'
 import { ActionMenu } from './kit'
 import { DeployAttemptNote } from './DeployAttemptNote'
 import { DeployPinnedStatus } from './DeployPinnedStatus'
+import { formatRelativeTime } from '../lib/relativeTime'
 import { cn } from '@/lib/utils'
 import { commitSubject } from '../lib/deploymentPresentation'
 import { unpinnedImage } from '../lib/imageDigest'
@@ -64,10 +67,12 @@ export function DeployAttemptRow({
   ackProtected,
   visitUrl,
   pinned = false,
+  rollbackTarget,
 }: {
   appName: string
   visitUrl?: string
   pinned?: boolean
+  rollbackTarget?: RollbackTarget
   attempt: DeployAttempt
   isLatestAttempt: boolean
   conditions: ReconcileCondition[]
@@ -291,6 +296,7 @@ export function DeployAttemptRow({
               {t('deployHistory.current')}
             </Badge>
           ) : null}
+          {live ? null : <RollbackTargetBadge target={rollbackTarget} />}
           {attempt.trigger === 'rollback' ? (
             <Badge variant="muted" className="shrink-0">
               {t('deployHistory.rollbackBadge')}
@@ -324,6 +330,39 @@ export function DeployAttemptRow({
                 id: attempt.rerun_of.slice(0, 12),
               })}
             </Link>
+          ) : null}
+          {attempt.retry ? (
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+              {t('retry.line', {
+                ns: 'deploys',
+                attempt: attempt.retry.attempt,
+                max: attempt.retry.max,
+              })}
+              {' ('}
+              {t('retry.reason', {
+                ns: 'deploys',
+                reason: attempt.retry.code.replace(/_/g, ' '),
+              })}
+              {')'}
+              {attempt.retry.next_at ? (
+                <>
+                  {', '}
+                  {t('retry.in', {
+                    ns: 'deploys',
+                    when: formatRelativeTime(attempt.retry.next_at),
+                  })}
+                  {isCancelable ? (
+                    <button
+                      type="button"
+                      className="relative z-10 underline hover:text-foreground"
+                      onClick={() => setCancelDialogOpen(true)}
+                    >
+                      {t('retry.cancel', { ns: 'deploys' })}
+                    </button>
+                  ) : null}
+                </>
+              ) : null}
+            </span>
           ) : null}
         </div>
 

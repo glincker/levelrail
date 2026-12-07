@@ -3223,7 +3223,18 @@
     "lastDrill": "Последнее учение по восстановлению",
     "drillIdentity": "Ключ учения",
     "identityConfigured": "настроен, учения полностью расшифровывают и восстанавливают",
-    "identityMissing": "не настроен, учения проверяют только контрольные суммы (APP_CONTROL_PLANE_DRILL_IDENTITY_FILE)"
+    "identityMissing": "не настроен, учения проверяют только контрольные суммы (APP_CONTROL_PLANE_DRILL_IDENTITY_FILE)",
+    "lastGameDay": "Последний game day",
+    "gameDayNever": "не запускался (levelrail-cli control-plane gameday)",
+    "gameDaySummary": "{{when}}, {{state}}, восстановление {{rto}}, окно потери данных {{rpo}}{{note}}",
+    "gameDayOver": ", вне цели",
+    "gameDayPassed": "пройден",
+    "gameDayFailed": "провален",
+    "gameDayNoRpo": "не измерено",
+    "secondCopy": "Второе хранилище",
+    "copySummary": "{{name}}, последняя копия {{when}}",
+    "copyNever": "{{name}}, копий пока нет",
+    "copyBehind": "{{name}}, отставание {{lag}}"
   },
   "buildCache": {
     "modeMax": "max (кэшировать каждый слой, самые быстрые пересборки)",
@@ -4668,7 +4679,9 @@
     "drilling": "Проверка...",
     "drillPass": "Проверка восстановления пройдена. Самый свежий бэкап можно восстановить.",
     "drillFail": "Проверка восстановления не пройдена. Сделайте новый бэкап и проверьте снова.",
-    "drillError": "Не удалось запустить проверку восстановления"
+    "drillError": "Не удалось запустить проверку восстановления",
+    "footerKept": "Сохраняемых снимков по расписанию: {{retain}}.",
+    "footer": "Ручные резервные копии никогда не удаляются автоматически."
   },
   "localBackupStatus": {
     "title": "Локальные бэкапы",

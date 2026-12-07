@@ -38,7 +38,9 @@ var tenantRoutes = map[string]bool{
 	"GET /api/v1/deployments/stream":      true,
 	"GET /api/v1/events/changes":          true,
 	"GET /api/v1/deploy-approvals":        true,
-	"GET /api/v1/attention/feed":          true,
+	// Each batch row gets the single approval team check and hidden rows are skipped.
+	"POST /api/v1/deploy-approvals/batches/{batch}/approve": true,
+	"GET /api/v1/attention/feed":                            true,
 	// Each class applies its own source route's team, ability and visibility rules.
 	"GET /api/v1/update-center": true,
 	// Cloud accounts filter by grant or owning team and answer 404 outside it.
@@ -65,6 +67,8 @@ var tenantRoutes = map[string]bool{
 	"GET /api/v1/cloud-accounts/{id}/aws/guard":                                        true,
 	// Each section is replayed through the gate as its own request.
 	"GET /api/v1/shell":                  true,
+	"GET /api/v1/shell/live":             true,
+	"GET /api/v1/home/bundle":            true,
 	"GET /api/v1/traffic/summary":        true,
 	"GET /api/v1/usage/summary":          true,
 	"GET /api/v1/static-sites":           true,

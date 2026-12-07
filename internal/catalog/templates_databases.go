@@ -1,16 +1,17 @@
 package catalog
 
-var databasesTemplates = []Template{
-	{
-		ID:                     "nocodb",
-		Name:                   "NocoDB",
-		Slogan:                 "Turn any database into a smart spreadsheet, with a real-time collaborative grid UI.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://docs.nocodb.com",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		Compose: `services:
+func databasesTemplates() []Template {
+	return []Template{
+		{
+			ID:                     "nocodb",
+			Name:                   "NocoDB",
+			Slogan:                 "Turn any database into a smart spreadsheet, with a real-time collaborative grid UI.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://docs.nocodb.com",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			Compose: `services:
   nocodb:
     image: nocodb/nocodb:2026.09.0
     ports: ["8080:8080"]
@@ -23,17 +24,17 @@ var databasesTemplates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "pgadmin",
-		Name:                   "pgAdmin",
-		Slogan:                 "A full-featured web GUI for administering and querying PostgreSQL databases.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://www.pgadmin.org/docs/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		Compose: `services:
+		},
+		{
+			ID:                     "pgadmin",
+			Name:                   "pgAdmin",
+			Slogan:                 "A full-featured web GUI for administering and querying PostgreSQL databases.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://www.pgadmin.org/docs/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			Compose: `services:
   pgadmin:
     image: dpage/pgadmin4:8.14
     ports: ["8080:80"]
@@ -49,15 +50,15 @@ var databasesTemplates = []Template{
       retries: 3
       start_period: 90s
 `,
-	},
-	{
-		ID:                     "redisinsight",
-		Name:                   "RedisInsight",
-		Slogan:                 "A GUI for browsing keys, running commands, and profiling performance on any Redis instance.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://redis.io/docs/latest/operate/redisinsight/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "redisinsight",
+			Name:                   "RedisInsight",
+			Slogan:                 "A GUI for browsing keys, running commands, and profiling performance on any Redis instance.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://redis.io/docs/latest/operate/redisinsight/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   redisinsight:
     image: redis/redisinsight:2.70
     ports: ["5540:5540"]
@@ -73,18 +74,18 @@ var databasesTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "qdrant",
-		Name:                   "Qdrant",
-		Slogan:                 "A vector similarity search engine for storing, searching, and managing embeddings.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://qdrant.tech/documentation/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Only published under a rolling :latest tag upstream; this
-		// pinned version couldn't be verified against a live registry in
-		// this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "qdrant",
+			Name:                   "Qdrant",
+			Slogan:                 "A vector similarity search engine for storing, searching, and managing embeddings.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://qdrant.tech/documentation/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Only published under a rolling :latest tag upstream; this
+			// pinned version couldn't be verified against a live registry in
+			// this environment.
+			Compose: `services:
   qdrant:
     image: qdrant/qdrant:v1.12.4
     ports: ["6333:6333"]
@@ -98,15 +99,15 @@ var databasesTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "influxdb",
-		Name:                   "InfluxDB",
-		Slogan:                 "An open-source time-series database for metrics, events, and IoT analytics.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://docs.influxdata.com/influxdb/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "influxdb",
+			Name:                   "InfluxDB",
+			Slogan:                 "An open-source time-series database for metrics, events, and IoT analytics.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://docs.influxdata.com/influxdb/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   influxdb:
     image: influxdb:2.7-alpine
     ports: ["8086:8086"]
@@ -126,15 +127,15 @@ var databasesTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "baserow",
-		Name:                   "Baserow",
-		Slogan:                 "A no-code database and spreadsheet hybrid you can build internal tools and apps on top of.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://baserow.io/docs/installation%2Finstall-with-docker",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "baserow",
+			Name:                   "Baserow",
+			Slogan:                 "A no-code database and spreadsheet hybrid you can build internal tools and apps on top of.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://baserow.io/docs/installation%2Finstall-with-docker",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   baserow:
     image: baserow/baserow:2.3.3
     ports: ["80:80"]
@@ -149,15 +150,15 @@ var databasesTemplates = []Template{
       retries: 3
       start_period: 240s
 `,
-	},
-	{
-		ID:                     "clickhouse",
-		Name:                   "ClickHouse",
-		Slogan:                 "A columnar database built for fast analytical queries over large datasets.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://hub.docker.com/r/clickhouse/clickhouse-server",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "clickhouse",
+			Name:                   "ClickHouse",
+			Slogan:                 "A columnar database built for fast analytical queries over large datasets.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://hub.docker.com/r/clickhouse/clickhouse-server",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   clickhouse:
     image: clickhouse/clickhouse-server:26.3-alpine
     ports: ["8123:8123"]
@@ -171,15 +172,15 @@ var databasesTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "adminer",
-		Name:                   "Adminer",
-		Slogan:                 "A single-file database admin tool for MySQL, PostgreSQL, SQLite, and more.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://www.adminer.org",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "adminer",
+			Name:                   "Adminer",
+			Slogan:                 "A single-file database admin tool for MySQL, PostgreSQL, SQLite, and more.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://www.adminer.org",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			Compose: `services:
   adminer:
     image: adminer:5
     ports: ["8080:8080"]
@@ -189,15 +190,15 @@ var databasesTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "bytebase",
-		Name:                   "Bytebase",
-		Slogan:                 "A database schema change and migration tool with review workflows built in.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://docs.bytebase.com/get-started/step-by-step/deploy-with-docker",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "bytebase",
+			Name:                   "Bytebase",
+			Slogan:                 "A database schema change and migration tool with review workflows built in.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://docs.bytebase.com/get-started/step-by-step/deploy-with-docker",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   bytebase:
     image: bytebase/bytebase:3.9.2
     command: ["--data", "/var/opt/bytebase", "--port", "8080"]
@@ -211,15 +212,15 @@ var databasesTemplates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "cloudbeaver",
-		Name:                   "CloudBeaver",
-		Slogan:                 "A web-based database manager for browsing and querying Postgres, MySQL, SQLite and more.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://dbeaver.com/docs/cloudbeaver/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "cloudbeaver",
+			Name:                   "CloudBeaver",
+			Slogan:                 "A web-based database manager for browsing and querying Postgres, MySQL, SQLite and more.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://dbeaver.com/docs/cloudbeaver/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   cloudbeaver:
     image: dbeaver/cloudbeaver:24.1.0
     ports: ["8978:8978"]
@@ -232,5 +233,6 @@ var databasesTemplates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
+		},
+	}
 }

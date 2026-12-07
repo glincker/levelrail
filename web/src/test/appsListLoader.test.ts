@@ -5,6 +5,7 @@ import { Route } from '../routes/apps/index'
 type Loader = (args: {
   context: { queryClient: QueryClient }
   deps: { status: null }
+  location: { search: Record<string, unknown> }
 }) => Promise<unknown>
 
 describe('apps list loader', () => {
@@ -25,7 +26,11 @@ describe('apps list loader', () => {
     })
     const queryClient = new QueryClient()
     const loader = Route.options.loader as unknown as Loader
-    await loader({ context: { queryClient }, deps: { status: null } })
+    await loader({
+      context: { queryClient },
+      deps: { status: null },
+      location: { search: {} },
+    })
     expect(seen).toHaveLength(3)
     queryClient.clear()
   }, 2000)

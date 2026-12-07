@@ -504,11 +504,13 @@ func reservedSecretNamespace(name string) bool {
 
 // removeDeletedAppDNS deletes only the tracked records the platform created for
 // domains; a provider failure is logged and never fails the delete.
-func (rt *Router) removeDeletedAppDNS(ctx context.Context, name string, domains []string) {
+func (rt *Router) removeDeletedAppDNS(ctx context.Context, name string, domains []string) (failed []string) {
 	ctx = context.WithoutCancel(ctx)
 	for _, d := range domains {
 		if _, err := rt.removeManagedDNSChecked(ctx, nil, name, d); err != nil {
 			rt.logger.Warn("api: delete app: remove dns records failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("domain", d))
+			failed = append(failed, d)
 		}
 	}
+	return failed
 }

@@ -130,7 +130,7 @@ func (rt *Router) restoreNeedsAttentionItems(r *http.Request, abilities []string
 		return nil
 	}
 	ctx := r.Context()
-	apps, err := rt.apps.ListDesiredServices(ctx)
+	apps, err := rt.serviceLabelHeads(ctx)
 	if err != nil {
 		return nil
 	}

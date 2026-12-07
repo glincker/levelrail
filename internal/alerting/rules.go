@@ -52,6 +52,8 @@ const (
 	KindBackupCopyBehind Kind = "backup_copy_behind"
 	// KindBackupSizeAnomaly is platform-wide: it fires when the newest successful backup is far smaller than the ones before it.
 	KindBackupSizeAnomaly Kind = "backup_size_anomaly"
+	// KindBackupUnprotected is platform-wide: it fires while a database or app volume has no backup schedule or never ran a backup.
+	KindBackupUnprotected Kind = "backup_unprotected"
 	// KindRegistryRefreshFailing is platform-wide: it fires while a cloud registry credential cannot refresh.
 	KindRegistryRefreshFailing Kind = "registry_refresh_failing"
 	// KindDNSCredentialFailing is platform-wide: it fires while a stored DNS provider credential is revoked or lacks zone rights.

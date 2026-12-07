@@ -2971,6 +2971,17 @@
     "failed": "falló el {{when}}: {{detail}}",
     "identityConfigured": "configurada, los simulacros descifran y restauran por completo",
     "identityMissing": "no configurada, los simulacros solo verifican sumas de control (APP_CONTROL_PLANE_DRILL_IDENTITY_FILE)",
+    "lastGameDay": "Último día de simulacro",
+    "gameDayNever": "sin ejecutar (levelrail-cli control-plane gameday)",
+    "gameDaySummary": "{{when}}, {{state}}, recuperación {{rto}}, ventana de pérdida de datos {{rpo}}{{note}}",
+    "gameDayOver": ", fuera del objetivo",
+    "gameDayPassed": "superado",
+    "gameDayFailed": "fallido",
+    "gameDayNoRpo": "sin medir",
+    "secondCopy": "Segundo destino",
+    "copySummary": "{{name}}, última copia {{when}}",
+    "copyNever": "{{name}}, aún sin copia",
+    "copyBehind": "{{name}}, con un retraso de {{lag}}",
     "labelBackup": "Copia de seguridad",
     "labelDrill": "Simulacro de restauración",
     "lastBackup": "Última copia",
@@ -4558,7 +4569,9 @@
     "drilling": "Probando...",
     "drillPass": "Prueba de restauración superada. Tu copia más reciente se puede restaurar.",
     "drillFail": "La prueba de restauración falló. Haz una copia nueva y vuelve a probar.",
-    "drillError": "No se pudo ejecutar la prueba de restauración"
+    "drillError": "No se pudo ejecutar la prueba de restauración",
+    "footerKept": "Instantáneas programadas que se conservan: {{retain}}.",
+    "footer": "Las copias manuales nunca se eliminan automáticamente."
   },
   "localBackupStatus": {
     "title": "Copias locales",

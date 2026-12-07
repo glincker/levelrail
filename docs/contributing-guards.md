@@ -209,12 +209,17 @@ Both take minutes on a full run. Use `-r` with a test name to stay under a minut
 
 ## Real-host proof scripts
 
-`scripts/proof-abuse.sh`, `scripts/proof-gitpush.sh` and `scripts/proof-mesh.sh` drive a running Levelrail through its API and clean up what they create. They are not part of CI and need a host you control.
+The `scripts/proof-*.sh` scripts drive a running Levelrail through its API and clean up what they create. They are not part of CI and need a host you control.
 
 | Script | What it checks |
 | --- | --- |
 | `proof-abuse.sh` | Ingress abuse defense on a throwaway app, in replay (`log_only`) then enforce mode, with the per-request latency overhead of each mode against no policy. |
-| `proof-gitpush.sh` | Git push deploy with a real BuildKit build, served on an sslip.io host with a certificate. |
+| `proof-gitpush.sh` | Git push deploy with a real BuildKit build, served on an sslip.io host with a certificate, then wrong token, wrong branch, broken build, freeze and delete. |
+| `proof-notify.sh` | ntfy, Discord, Slack and Telegram channels: test send, a rule firing and resolving, a failed deploy, and no secret in the journal. |
+| `proof-gitlab-preview.sh` | GitLab merge request previews on a real forge: open, approve, edits, new commit and merge. |
+| `proof-volume-transfer.sh` | Volume export and import checksums, ownership, refusals and helper container cleanup. |
+| `proof-export-compose.sh` | App export as plain Compose, then run on a Docker host without Levelrail. |
+| `proof-advisor.sh` | Resource advisor suggestion and manual apply on a throwaway app, in two runs a day apart. |
 | `proof-mesh.sh` | A two-node WireGuard mesh: joins a second machine, checks the tunnel, runs an app on the remote node, drains it and simulates losing it. |
 
-Run each as `scripts/proof-<name>.sh`. All three need `LEVELRAIL_API_URL` (the dashboard address of the host) and `LEVELRAIL_TOKEN` (an API token). `proof-mesh.sh` also needs `PROOF_NODE_SSH` (the machine to join) and `PROOF_AGENT_BIN` (a `levelrail-agent` binary built for it). Optional variables such as `PROOF_APP`, `PROOF_BASE_IMAGE`, `PROOF_SSH` (abuse) and `PROOF_WAIT_SECONDS` (git push) are listed in each script's header comment.
+Run each as `scripts/proof-<name>.sh`. All need `LEVELRAIL_API_URL` (the dashboard address of the host) and `LEVELRAIL_TOKEN` (an API token). `proof-mesh.sh` also needs `PROOF_NODE_SSH` (the machine to join) and `PROOF_AGENT_BIN` (a `levelrail-agent` binary built for it). Every other required and optional variable is listed in each script's header comment.

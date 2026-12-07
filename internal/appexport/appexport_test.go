@@ -150,3 +150,21 @@ func TestDotenvQuoteBackslash(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestRenderNamesImagesThatNoOtherHostCanPull(t *testing.T) {
+	for _, local := range []bool{true, false} {
+		files, err := Render(Input{AppName: "web", Services: []Service{{Key: "web", Image: "web:abc123", LocalImage: local}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var readme string
+		for _, f := range files {
+			if f.Name == "README.md" {
+				readme = string(f.Content)
+			}
+		}
+		if got := strings.Contains(readme, localImageNote) && strings.Contains(readme, "web:abc123"); got != local {
+			t.Fatalf("local=%v: note present = %v", local, got)
+		}
+	}
+}

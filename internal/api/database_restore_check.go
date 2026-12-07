@@ -100,9 +100,11 @@ type restorePreviewResource struct {
 	SizeBytes  int64  `json:"size_bytes"`
 	TakenAt    string `json:"taken_at"`
 	AgeSeconds int64  `json:"age_seconds"`
-	TargetID   string `json:"target_id"`
-	TargetName string `json:"target_name,omitempty"`
-	Encrypted  bool   `json:"encrypted"`
+	// EstimateSeconds is the expected restore time from the size and the speed of past drills, absent when no drill measured one.
+	EstimateSeconds int64  `json:"estimate_seconds,omitempty"`
+	TargetID        string `json:"target_id"`
+	TargetName      string `json:"target_name,omitempty"`
+	Encrypted       bool   `json:"encrypted"`
 	// Overwrites names what the restore replaces: the live data of Database, in place.
 	Overwrites string `json:"overwrites"`
 	// SafetyBackupID is the newest other succeeded backup, the way back if this restore is wrong.
@@ -151,6 +153,9 @@ func (rt *Router) handleDatabaseRestorePreview(w http.ResponseWriter, r *http.Re
 	}
 	if t, terr := time.Parse(time.RFC3339, bh.StartedAt); terr == nil {
 		out.AgeSeconds = int64(time.Since(t).Seconds())
+	}
+	if s, ok := backup.EstimateRestoreSeconds(bh.SizeBytes, rt.measuredRestoreThroughput(r.Context())); ok {
+		out.EstimateSeconds = s
 	}
 	if t, terr := rt.backupTargets.GetBackupTarget(r.Context(), bh.TargetID); terr == nil {
 		out.TargetName = t.Name

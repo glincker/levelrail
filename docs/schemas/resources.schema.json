@@ -108,6 +108,7 @@
             "log_level_rate",
             "log_pattern",
             "monitor_down",
+            "monitor_unknown",
             "node_cert_expiring",
             "node_disk_space",
             "node_host_guardrail",
@@ -1536,6 +1537,10 @@
           "description": "How long a deploy waits for readiness to pass.",
           "pattern": "^[0-9]+(ms|s|m|h)$",
           "type": "string"
+        },
+        "startup": {
+          "$ref": "#/$defs/probe",
+          "description": "Probe that holds liveness off until it passes once, for slow starters."
         }
       },
       "type": "object"
@@ -2011,6 +2016,11 @@
           "required": [
             "exec"
           ]
+        },
+        {
+          "required": [
+            "tcp"
+          ]
         }
       ],
       "properties": {
@@ -2085,6 +2095,10 @@
             "http",
             "https"
           ]
+        },
+        "tcp": {
+          "description": "Check that a TCP connection to the service port opens.",
+          "type": "boolean"
         },
         "timeout": {
           "description": "Time to wait for a check.",
@@ -2190,6 +2204,23 @@
           "pattern": "^[0-9]+(Mi|Gi)$",
           "type": "string"
         },
+        "requests": {
+          "additionalProperties": false,
+          "description": "Capacity placement and quota reserve. Unset fields use the limit.",
+          "properties": {
+            "cpu": {
+              "description": "Reserved CPU in cores. At most the CPU limit.",
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "memory": {
+              "description": "Reserved memory, such as 256Mi. At most the memory limit.",
+              "pattern": "^[0-9]+(Mi|Gi)$",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
         "swapMemory": {
           "description": "Memory plus swap limit; needs memory.",
           "pattern": "^[0-9]+(Mi|Gi)$",
@@ -2201,6 +2232,11 @@
     "rollout": {
       "additionalProperties": false,
       "properties": {
+        "drain_delay": {
+          "description": "How long a replaced replica keeps serving after it leaves the load balancer, so in flight requests finish. Unset adds no delay beyond the deploy drain timeout.",
+          "pattern": "^[0-9]+(ms|s|m|h)$",
+          "type": "string"
+        },
         "max_surge": {
           "$ref": "#/$defs/rolloutValue",
           "description": "Extra replicas allowed above the target during a rolling deploy."
@@ -2212,6 +2248,16 @@
         "min_available": {
           "$ref": "#/$defs/rolloutValue",
           "description": "Replicas that must stay available during a rolling deploy."
+        },
+        "min_ready": {
+          "description": "How long each new wave must stay ready before the next wave starts.",
+          "pattern": "^[0-9]+(ms|s|m|h)$",
+          "type": "string"
+        },
+        "progress_deadline": {
+          "description": "How long a rolling deploy may run, paused time excluded, before it stops: no further replicas of that release start, the previous release keeps serving and status shows ProgressDeadlineExceeded until the next deploy. Unset or 0s turns it off.",
+          "pattern": "^[0-9]+(ms|s|m|h)$",
+          "type": "string"
         }
       },
       "type": "object"
@@ -2546,6 +2592,48 @@
           },
           "type": "object"
         },
+        "init": {
+          "description": "Commands run to completion, in order, before the app container on every start.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "description": "Argv, never shell-interpreted.",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "env": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Literal variables added for this step.",
+                "type": "object"
+              },
+              "image": {
+                "description": "Image to run; empty runs the service image.",
+                "type": "string"
+              },
+              "name": {
+                "description": "Lowercase name, unique within the service.",
+                "type": "string"
+              },
+              "timeout": {
+                "description": "Longest run, such as 2m. Empty uses deploys.init_timeout_seconds.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "command"
+            ],
+            "type": "object"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
         "jobs": {
           "description": "Cron-scheduled commands for this service.",
           "items": {
@@ -2614,11 +2702,11 @@
         },
         "perNode": {
           "additionalProperties": false,
-          "description": "Reserved, not yet scheduled. Settings for workload: per-node.",
+          "description": "Settings for workload: per-node.",
           "properties": {
             "onDrain": {
               "default": "keep",
-              "description": "What a node drain does to the instance: keep or evict.",
+              "description": "What a cordoned or NoSchedule-tainted node does to its replica: keep or evict.",
               "enum": [
                 "keep",
                 "evict"
@@ -2703,6 +2791,43 @@
           "$ref": "#/$defs/security",
           "description": "Per-service container hardening overrides."
         },
+        "sidecars": {
+          "description": "Companion containers that start before the app container and stop after it, with the app's volumes, restarting with the app.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "description": "Argv, never shell-interpreted. Empty keeps the image's own command.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "env": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Literal variables added to the service's own environment.",
+                "type": "object"
+              },
+              "image": {
+                "description": "Image to run.",
+                "type": "string"
+              },
+              "name": {
+                "description": "Lowercase name, unique within the service.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "image"
+            ],
+            "type": "object"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
         "static": {
           "$ref": "#/$defs/staticOptions",
           "description": "Serving options for a static site."
@@ -2743,7 +2868,7 @@
         },
         "workload": {
           "default": "replicated",
-          "description": "Reserved, not yet scheduled. Workload kind: replicated, per-node or ordered.",
+          "description": "Workload kind: replicated, per-node (one replica on every eligible node) or ordered (reserved, runs as replicated).",
           "enum": [
             "replicated",
             "per-node",

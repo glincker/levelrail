@@ -99,5 +99,31 @@
     "badge": "未登録",
     "enrol": "ID を作成",
     "enrolFor": "{{name}} の ID を作成"
+  },
+  "signIn": {
+    "title": "AI エージェントを承認",
+    "description": "エージェントが表示したコードを入力します。依頼元を確認し、許可する操作を選びます。",
+    "pageTitle": "AI エージェントのサインイン",
+    "pageDescription": "AI エージェントが自分の ID でのサインインを求めています。承認できるのはあなただけです。",
+    "code": "エージェントのコード",
+    "check": "コードを確認",
+    "agent": "エージェント",
+    "client": "クライアント",
+    "selfDeclared": "自己申告",
+    "purpose": "目的",
+    "from": "送信元",
+    "asked": "要求",
+    "askedNothing": "特になし",
+    "otherNetwork": "このリクエストはあなたとは別のネットワークから来ています。自分で起動したエージェントの場合のみ承認してください。",
+    "otherNetworkShort": "別のネットワーク",
+    "ceiling": "付与できるのは自分が持つ権限だけです。root とシークレットの書き込みはエージェントに付与されません。",
+    "approve": "エージェントを承認",
+    "deny": "拒否",
+    "approved": "承認しました。エージェントは次の確認時に自分のトークンを受け取ります。",
+    "denied": "拒否しました。エージェントに通知されました。",
+    "waitingTitle_one": "{{count}} 件の AI エージェントがサインイン待ち",
+    "waitingTitle_other": "{{count}} 件の AI エージェントがサインイン待ち",
+    "waitingDescription": "自分で起動したエージェントだけを承認してください。表示されているコードを確認してください。",
+    "enterCode": "コードを入力"
   }
 }

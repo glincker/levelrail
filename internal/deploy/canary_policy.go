@@ -36,7 +36,7 @@ func (p *Pipeline) saveCanaryPolicy(ctx context.Context, req Request) error {
 		return fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
 	err = p.canaryPolicies.SetCanaryPolicy(ctx, store.CanaryPolicy{
-		ServiceName: req.ServiceName, Stages: pol.Stages, IntervalSecs: int(pol.Interval.Seconds()),
+		ServiceName: req.ServiceName, Stages: pol.Stages, PauseSecs: pol.PauseSecs(), IntervalSecs: int(pol.Interval.Seconds()),
 		MaxErrorRate: pol.MaxErrorRate, MaxP95Ratio: pol.MaxP95Ratio,
 	})
 	if err != nil {

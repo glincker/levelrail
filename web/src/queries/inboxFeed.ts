@@ -17,7 +17,10 @@ export function useInboxEntries(archived = false): {
   loadMore: () => void
 } {
   const { t } = useTranslation('inbox', { useSuspense: false })
-  const opts = { retry: false, refetchInterval: pollUnlessMissing(30_000) }
+  const opts = {
+    retry: false,
+    refetchInterval: pollUnlessMissing(30_000, 'deploys'),
+  }
   const alerts = useInbox(false, archived)
   const state = useInboxState()
   const failed = useQuery({ ...failedDeploysQueryOptions(), ...opts })

@@ -50,5 +50,8 @@ describe('appTabState', () => {
     expect(logsTabState(base)).toBe('empty')
     expect(logsTabState({ ...base, attemptCount: 1 })).toBe('ready')
     expect(logsTabState({ ...base, conditionCount: 1 })).toBe('ready')
+    expect(logsTabState({ ...base, loading: true, conditionCount: 1 })).toBe(
+      'ready',
+    )
   })
 })

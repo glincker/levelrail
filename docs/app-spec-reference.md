@@ -125,9 +125,11 @@ A prebuilt image needs no build block: `image: ghcr.io/your-org/web:1.0` on the 
 | `dependsOn` | list of string | no | none | Sibling `services:` keys this service waits on: the reconciler does not create this service's container until every named dependency has at least one running container. Start order only, real Docker Compose's own default `depends_on:` semantic (`service_started`), not a wait for the dependency's own readiness or health check. Each entry must name a real sibling service with a single running container (not `static` or `compose`), and a cycle between services fails validation. |
 | `tolerations` | list of `Toleration` | no | none | Lets the service land on nodes carrying matching taints. Each entry has `key`, `operator` (`Equal` or `Exists`), `value` and `effect` (`NoSchedule`, `PreferNoSchedule`, `NoExecute`). Without a matching entry a tainted node is skipped. |
 | `affinity` | `Affinity` | no | none | Steers placement by node labels and by the workloads on each node: `node_required` and `node_preferred` match node labels, `together` pulls the service next to named workloads, `apart` keeps it away from them. Omitted keeps plain resource-aware placement. |
-| `workload` | string | no | `replicated` | Reserved, not yet scheduled. `replicated`, `per-node` or `ordered`. Validation accepts it, but the reconciler does not read it yet, so every service still runs as `replicated`. See [`Workload`](#workload). |
-| `perNode` | `PerNode` | no | none | Reserved, not yet scheduled. Only with `workload: per-node`. |
+| `workload` | string | no | `replicated` | `replicated`, `per-node` or `ordered`. `per-node` runs one replica on every eligible node (a DaemonSet style service). `ordered` is reserved: validation accepts it, but the reconciler does not read it yet, so it still runs as `replicated`. See [`Workload`](#workload). |
+| `perNode` | `PerNode` | no | none | Only with `workload: per-node`. |
 | `ordered` | `Ordered` | no | none | Reserved, not yet scheduled. Required with `workload: ordered`. |
+| `sidecars` | list of `Sidecar` | no | none | Companion containers started before the app container and stopped after it. See [`Sidecar`](#sidecar). |
+| `init` | list of `InitContainer` | no | none | Commands run to completion, in order, before the app container on every start. See [`InitContainer`](#initcontainer). |
 | `restart` | string | no | none | `"no"` or `on-failure` (also `on-failure:N`, N a non-negative integer that is accepted and ignored) runs the service to completion, the same as a compose `restart:`: exit code 0 marks it `Completed` and it is not restarted; a nonzero exit is restarted with crash backoff. `always` and `unless-stopped` keep the default. Any other value fails validation. A redeploy from app.yaml replaces the stored value, so keep `restart` in the file. Not supported by `apply` yet. |
 
 ### `Build`
@@ -176,11 +178,12 @@ Exactly one of `name` or `hostPath` must be set:
 | --- | --- | --- | --- | --- |
 | `readiness` | `Probe` | no | none | Checked before cutting traffic to a new container. See [Health checks](#health-checks). |
 | `liveness` | `Probe` | no | none | Checked on a running container to detect a crashloop. |
+| `startup` | `Probe` | no | none | Holds `liveness` off until it passes once, so a slow starter is not restarted while it boots. It is checked every `interval` (default 5s) and a container that fails it `failures` times in a row (default 30) is restarted. With no `readiness` probe, a deploy also waits on this probe before cutover. |
 | `readyTimeout` | string | no | `60s` | Duration string matching `^[0-9]+(ms\|s\|m\|h)$`. How long a fresh deploy waits for `readiness` to pass before the deploy is marked `ReadinessFailed`. Raise this for a service with a genuinely slow cold start (JVM warm-up, a large migration, a slow external connection) instead of it being falsely flagged as failed; the platform still self-heals on the next resync once the container is actually healthy, but this avoids the false signal in the meantime. |
 
 ### `Probe`
 
-A probe is either an HTTP(S) request (set `path`) or a command run inside the container (set `exec`), never both.
+A probe is an HTTP(S) request (set `path`), a command run inside the container (set `exec`), or a TCP connect to the service port (set `tcp: true`). Set exactly one.
 
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -191,13 +194,14 @@ A probe is either an HTTP(S) request (set `path`) or a command run inside the co
 | `follow_redirects` | boolean | no | follow | `false` judges a 3xx response itself against `expected_status` instead of following it. Left unset, redirects are followed (up to `APP_PROBE_MAX_REDIRECTS`, default 10), which is how probes behaved before this field existed. |
 | `expected_status` | string, integer, or list | no | `200-299` | Accepted status codes: a code (`204`), a range (`200-399`), a comma-separated string (`"200,301-302"`), or a list (`[200, "301-302"]`). |
 | `exec` | string or list | one of `path`/`exec` | none | A string runs through `/bin/sh -c`; a list runs as argv (for images with no shell). Exit code 0 means healthy. Runs through the Docker Engine API, bounded by `timeout`; its output (capped at `APP_PROBE_EXEC_OUTPUT_BYTES`, default 512) shows up in the failure reason. A command that hangs past `timeout` is reported as failed, but Docker has no API to kill an exec'd process, so it keeps running inside the container. |
+| `tcp` | boolean | one of `path`/`exec`/`tcp` | `false` | Healthy when a TCP connection to the service `port` opens. Needs a `port`, and cannot be combined with `path` or `exec`. |
 | `interval` | string | no | `2s` (`APP_PROBE_DEFAULT_INTERVAL`) | Duration string matching `^[0-9]+(ms\|s\|m\|h)$`, for example `5s`. |
 | `timeout` | string | no | `2s` (`APP_PROBE_DEFAULT_TIMEOUT`) | Same duration pattern as `interval`. |
 | `failures` | integer | no | none | Minimum 1 if set. |
 
 ### Health checks
 
-Readiness gates cutover: the new container must pass it before the old one is retired. Liveness runs on every reconcile pass against a running container and restarts it after `failures` consecutive failures. An HTTP probe needs a `port`; an exec probe does not, so a worker with nothing listening can still have one.
+Readiness gates cutover: the new container must pass it before the old one is retired. A `startup` probe holds liveness off until a slow start finishes. Liveness runs on every reconcile pass against a running container and restarts it after `failures` consecutive failures. An HTTP probe needs a `port`; an exec probe does not, so a worker with nothing listening can still have one.
 
 ```yaml
 health:
@@ -230,6 +234,7 @@ A Compose file's `healthcheck:` is translated into a readiness probe: a `curl`/`
 | --- | --- | --- | --- | --- |
 | `memory` | string | no | none | Pattern `^[0-9]+(Mi\|Gi)$`, for example `512Mi`. |
 | `cpu` | number | no | none | Must be greater than 0 if set. |
+| `requests` | object | no | the limits | `memory` (same pattern as `memory`) and `cpu` (cores). The capacity placement and team or project quotas reserve for each replica. A field left out reserves its limit, so an app without `requests` is counted exactly as before. Each request may not exceed its limit. The limits stay the container's cgroup cap. |
 | `swapMemory` | string | no | none | Same pattern as `memory`. Docker's `MemorySwap`: the combined memory+swap ceiling, not swap on top of memory, so it must be at least `memory` and requires `memory` to also be set. |
 | `cpuSet` | string | no | none | Docker's `cpuset-cpus` format, for example `0-3` or `0,2`. Pins the container to specific host CPUs. |
 | `gpu` | `all`, integer, or object | no | none | Requests NVIDIA GPUs. `all`, a count such as `2`, or `{count: 2}` / `{devices: ["0", "GPU-uuid"]}` (device indexes or UUIDs win over count). The app is refused on a node without a GPU and the nvidia container runtime, and moving it to such a node is rejected. See [AI models](/ai-models#gpu-nodes). |
@@ -274,13 +279,15 @@ All fields are optional, but at least one of `egress` and `cost` is required. Se
 
 ### `Workload`
 
-Reserved, not yet scheduled. These fields validate, but nothing reads them yet: an app that sets them deploys exactly as before.
+`workload: per-node` runs one replica on every node that can take it. A node is skipped when it is cordoned, offline, tainted without a matching toleration, outside the node selector, or fails `affinity.node_required`. A node that joins gets a replica on the next reconcile pass, and a node that stops being eligible loses it. `replicas` is the node count and is shown per node in the app's `replica_nodes`. Volumes are per node, each node gets its own.
 
-`perNode` fields (with `workload: per-node`):
+`ordered` is reserved: these fields validate, but nothing reads them yet, so the service deploys as `replicated`.
+
+`perNode` fields (with `workload: per-node`) (with `workload: per-node`):
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onDrain` | string | `keep` | `keep` or `evict`. |
+| `onDrain` | string | `keep` | `keep` leaves a replica on a node that is cordoned or carries a `NoSchedule` taint, and only a node that is offline or has a `NoExecute` taint loses it. `evict` removes the replica from any node that stops being eligible. |
 
 `ordered` fields (with `workload: ordered`):
 
@@ -291,6 +298,29 @@ Reserved, not yet scheduled. These fields validate, but nothing reads them yet: 
 | `partition` | integer | `0` | Ordinals below this keep the old release on update. At most `replicas`. |
 
 Refused for both kinds: `domains`, a `rollout.max_surge` above 0, `static` and `compose` builds, and a service name longer than 55 characters. A `per-node` service also refuses `replicas` and `strategy`.
+
+### `InitContainer`
+
+Runs before the app container is created or restarted, on every replica start. Entries run one at a time in list order, and the first failure stops the chain: the deploy fails, the app container is not started, and the message carries the tail of the init container's output with secret values masked. At most 8 entries, and not with `static` or `compose` builds.
+
+| Field | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | yes | none | Lowercase name, unique within the service. |
+| `image` | string | no | the service image | Image to run. Empty runs the service's own image, the usual choice for a migration. |
+| `command` | list of string | yes | none | Argv, never shell-interpreted. |
+| `env` | map of string to string | no | none | Literal variables added to the service's own environment for this step. |
+| `timeout` | duration | no | `deploys.init_timeout_seconds` | Longest run before the step fails, such as `2m`. |
+
+### `Sidecar`
+
+A companion container such as a log shipper or proxy. It starts before the app container, mounts the same volumes and environment, joins the app's network, and is removed after the app container is stopped. When the app container restarts, its sidecars are replaced, and one that exits while the app runs is started again on the next pass. At most 8 entries, and not with `static` or `compose` builds. A sidecar that fails to start fails the deploy with the `SidecarFailed` reason.
+
+| Field | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | yes | none | Lowercase name, unique within the service. |
+| `image` | string | yes | none | Image to run. |
+| `command` | list of string | no | the image command | Argv, never shell-interpreted. |
+| `env` | map of string to string | no | none | Literal variables added to the service's own environment. |
 
 ### `Next`
 
@@ -565,6 +595,7 @@ Checked by `ValidateLabels` (`internal/spec/labels.go`):
 
 **Resource limits**
 
+- `resources.requests.memory` and `resources.requests.cpu` may not exceed `resources.memory` and `resources.cpu` when both are set.
 - `resources.swapMemory` requires `resources.memory` to also be set.
 - `resources.swapMemory` must be at least `resources.memory` (checked during deploy translation in `internal/deploy`, since both values need byte conversion). Docker's `MemorySwap` is the combined memory+swap ceiling, not swap on top of memory.
 
