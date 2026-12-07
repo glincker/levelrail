@@ -1649,6 +1649,7 @@ Endpoints for:
 | GET | /api/v1/backups/readiness | AbilityRead | handleBackupReadiness |
 | GET | /api/v1/backups/protect/plan | AbilityRead | handlePlanBackupProtect |
 | POST | /api/v1/backups/protect | AbilityDeploy | handleApplyBackupProtect |
+| GET | /api/v1/backups/posture | AbilityRead | handleBackupPosture |
 
 ## App Volume Backups / Restore
 
@@ -2849,6 +2850,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/agents/sign-in/requests/{user_code}/approve | Session | handleApproveAgentSignIn |
 | POST | /api/v1/agents/sign-in/requests/{user_code}/deny | Session | handleDenyAgentSignIn |
 | DELETE | /api/v1/recently-deleted/{kind}/{name} | AbilityRoot | handlePurgeRecentlyDeleted |
+| GET | /api/v1/control-plane/runbook | AbilityRead | handleDRRunbook |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

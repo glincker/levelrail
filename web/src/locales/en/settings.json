@@ -3666,6 +3666,7 @@
     "cancel": "Cancel",
     "started": "Recovery started",
     "empty": "No plan or run yet. Start with a dry run.",
+    "estimate": "Expected restore time about {{time}}, from past restore drills.",
     "noItems": "No databases or app volumes to restore.",
     "summary": "{{restorable}} to restore, {{succeeded}} done, {{failed}} failed, {{blocked}} blocked, {{skipped}} skipped. Data loss window: {{window}}.",
     "backupAge": "backup {{age}} old",

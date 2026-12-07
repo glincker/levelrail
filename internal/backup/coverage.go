@@ -34,23 +34,25 @@ type CoverageResource struct {
 
 // CoverageRow is the derived protection state of one CoverageResource.
 type CoverageRow struct {
-	Kind            string
-	AppName         string
-	Name            string
-	Scratch         bool
-	State           string
-	Reason          string
-	PrimaryAction   string
-	Schedule        string
-	TargetID        string
-	NextRun         string
-	LastBackupAt    string
-	LastBackupID    string
-	LastVerifiedAt  string
-	TotalBytes      int64
-	BackupCount     int
-	Encrypted       bool
-	ProtectionLevel string
+	Kind           string
+	AppName        string
+	Name           string
+	Scratch        bool
+	State          string
+	Reason         string
+	PrimaryAction  string
+	Schedule       string
+	TargetID       string
+	NextRun        string
+	LastBackupAt   string
+	LastBackupID   string
+	LastVerifiedAt string
+	// LastVerifiedDurationMS is how long the newest passed drill took, the measured restore time.
+	LastVerifiedDurationMS int64
+	TotalBytes             int64
+	BackupCount            int
+	Encrypted              bool
+	ProtectionLevel        string
 }
 
 // CoverageSummary aggregates the non-scratch rows.
@@ -147,6 +149,7 @@ func fillFromHealth(row *CoverageRow, h *ResourceHealth) {
 	}
 	if h.LastVerifiedRestore != nil {
 		row.LastVerifiedAt = h.LastVerifiedRestore.At
+		row.LastVerifiedDurationMS = h.LastVerifiedRestore.DurationMS
 	}
 }
 

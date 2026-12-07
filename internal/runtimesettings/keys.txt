@@ -189,7 +189,11 @@ backups.readiness_max_backup_age_hours
 backups.readiness_max_copy_lag_hours
 backups.readiness_max_running_hours
 backups.readiness_max_verify_age_hours
+backups.resource_targets
 backups.schedule_retain_default
+backups.target_rpo_hours
+backups.target_rto_minutes
+backups.unprotected_alert_include_never_ran
 boot.deferred_stages
 boot.event_recheck
 boot.rechecks

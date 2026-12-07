@@ -215,6 +215,9 @@ func (s *bootState) startAlerting() {
 			Baseline: live.Int(c, runtimesettings.KeyBackupSizeAnomalyBaseline),
 		}
 	})
+	alertingEngine.SetBackupUnprotected(apiRouter, func(c context.Context) alerting.UnprotectedBackupPolicy {
+		return alerting.UnprotectedBackupPolicy{IncludeNeverRan: apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyBackupUnprotectedIncludeNeverRan)}
+	})
 	alertingEngine.SetDurationRegression(durationAlertSource{db: db}, func(c context.Context) alerting.DurationRegressionPolicy {
 		live := apiRouter.RuntimeSettings()
 		return alerting.DurationRegressionPolicy{

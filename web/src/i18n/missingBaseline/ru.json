@@ -1,5 +1,22 @@
 {
   "missing": [
+    "backups:posture.description",
+    "backups:posture.loadFailed",
+    "backups:posture.notMeasured",
+    "backups:posture.overTarget_few",
+    "backups:posture.overTarget_many",
+    "backups:posture.overTarget_one",
+    "backups:posture.overTarget_other",
+    "backups:posture.rpo",
+    "backups:posture.rpoHint",
+    "backups:posture.rto",
+    "backups:posture.rtoHint",
+    "backups:posture.targetsHint",
+    "backups:posture.title",
+    "backups:posture.unprotected_few",
+    "backups:posture.unprotected_many",
+    "backups:posture.unprotected_one",
+    "backups:posture.unprotected_other",
     "deployDetail:buildStages.cache.unknown",
     "deployDetail:buildStages.driver",
     "deployDetail:buildStages.noStageEvents",
@@ -17,7 +34,8 @@
     "deploys:whatChanged.packages",
     "deploys:whatChanged.packagesCut",
     "deploys:whatChanged.packagesSummary",
-    "deploys:whatChanged.title"
+    "deploys:whatChanged.title",
+    "settings:rehydrate.estimate"
   ],
   "knownIssues": []
 }

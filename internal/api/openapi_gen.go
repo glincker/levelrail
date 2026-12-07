@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2620 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2622 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -850,6 +850,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/backups/encryption-key/ack", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleAckBackupEncryptionKey", Description: ""},
 	{Method: "GET", Path: "/api/v1/backups/fleet", Ability: "AbilityRead", Group: "Database Backups / Restore / Clone Restore", Handler: "handleBackupsFleet", Description: ""},
 	{Method: "GET", Path: "/api/v1/backups/health", Ability: "AbilityRead", Group: "Database Backups / Restore / Clone Restore", Handler: "handleBackupHealth", Description: "App service volume backups (app_volume_backups.go/ app_volume_backup_download.go/app_volume_backup_verify.go): the exact same ability tiers as the database routes just above, applied to a service's named volume instead of a managed database. See those handlers' own doc comments for the per-route reasoning this mirrors."},
+	{Method: "GET", Path: "/api/v1/backups/posture", Ability: "AbilityRead", Group: "Database Backups / Restore / Clone Restore", Handler: "handleBackupPosture", Description: ""},
 	{Method: "POST", Path: "/api/v1/backups/protect", Ability: "AbilityDeploy", Group: "Database Backups / Restore / Clone Restore", Handler: "handleApplyBackupProtect", Description: "Deploy opens the route only: every item is authorized again by the request it sends as the caller."},
 	{Method: "POST", Path: "/api/v1/backups/protect-all", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleProtectAll", Description: ""},
 	{Method: "GET", Path: "/api/v1/backups/protect/plan", Ability: "AbilityRead", Group: "Database Backups / Restore / Clone Restore", Handler: "handlePlanBackupProtect", Description: ""},
@@ -1539,6 +1540,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/control-plane/rehydrate/plan", Ability: "AbilityRoot", Group: "Other", Handler: "handleRehydratePlan", Description: "Whole-server recovery: plan is a dry run, run pulls data back over live databases and volumes. Operator only."},
 	{Method: "GET", Path: "/api/v1/control-plane/rehydrate/report", Ability: "AbilityRoot", Group: "Other", Handler: "handleRehydrateReport", Description: ""},
 	{Method: "POST", Path: "/api/v1/control-plane/rehydrate/run", Ability: "AbilityRoot", Group: "Other", Handler: "handleRehydrateRun", Description: ""},
+	{Method: "GET", Path: "/api/v1/control-plane/runbook", Ability: "AbilityRead", Group: "Other", Handler: "handleDRRunbook", Description: ""},
 	{Method: "GET", Path: "/api/v1/costs/app-caps", Ability: "AbilityRead", Group: "Other", Handler: "handleListSpendCaps", Description: ""},
 	{Method: "GET", Path: "/api/v1/costs/budgets", Ability: "AbilityRead", Group: "Other", Handler: "handleListCostBudgets", Description: ""},
 	{Method: "POST", Path: "/api/v1/costs/budgets", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateCostBudget", Description: ""},

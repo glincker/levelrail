@@ -11,6 +11,7 @@ export interface RestorePreview {
   size_bytes: number
   taken_at: string
   age_seconds: number
+  estimate_seconds?: number
   target_id: string
   target_name?: string
   encrypted: boolean

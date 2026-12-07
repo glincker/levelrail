@@ -141,19 +141,21 @@ type BackupRef struct {
 
 // Item is one resource in the plan and, after a run, its outcome.
 type Item struct {
-	ID         string     `json:"id"`
-	Kind       string     `json:"kind"`
-	App        string     `json:"app,omitempty"`
-	Volume     string     `json:"volume,omitempty"`
-	Database   string     `json:"database,omitempty"`
-	Engine     string     `json:"engine,omitempty"`
-	Status     string     `json:"status"`
-	Reason     string     `json:"reason,omitempty"`
-	Backup     *BackupRef `json:"backup,omitempty"`
-	RestoreID  string     `json:"restore_id,omitempty"`
-	Error      string     `json:"error,omitempty"`
-	StartedAt  *time.Time `json:"started_at,omitempty"`
-	FinishedAt *time.Time `json:"finished_at,omitempty"`
+	ID       string     `json:"id"`
+	Kind     string     `json:"kind"`
+	App      string     `json:"app,omitempty"`
+	Volume   string     `json:"volume,omitempty"`
+	Database string     `json:"database,omitempty"`
+	Engine   string     `json:"engine,omitempty"`
+	Status   string     `json:"status"`
+	Reason   string     `json:"reason,omitempty"`
+	Backup   *BackupRef `json:"backup,omitempty"`
+	// EstimateSeconds is the expected restore time from the backup size and the drill speed.
+	EstimateSeconds int64      `json:"estimate_seconds,omitempty"`
+	RestoreID       string     `json:"restore_id,omitempty"`
+	Error           string     `json:"error,omitempty"`
+	StartedAt       *time.Time `json:"started_at,omitempty"`
+	FinishedAt      *time.Time `json:"finished_at,omitempty"`
 }
 
 // Summary counts items by outcome.
@@ -166,6 +168,8 @@ type Summary struct {
 	Blocked    int `json:"blocked"`
 	// WorstBackupAgeSeconds is the data-loss window: the oldest backup used or planned.
 	WorstBackupAgeSeconds int64 `json:"worst_backup_age_seconds"`
+	// EstimateSeconds is the expected wall time of the restorable items at the configured concurrency, 0 when no drill measured a speed.
+	EstimateSeconds int64 `json:"estimate_seconds,omitempty"`
 }
 
 // Report is the plan and the DR report of a run; the same shape serves both.
@@ -186,6 +190,8 @@ type Report struct {
 type PlanOptions struct {
 	// AllowStale restores from backups older than MaxBackupAge instead of blocking them.
 	AllowStale bool
+	// BytesPerSecond is the restore speed measured by drills. Zero leaves the estimate out.
+	BytesPerSecond float64
 }
 
 // BuildPlan matches every database and volume to its newest usable backup.
@@ -239,6 +245,7 @@ func BuildPlan(ctx context.Context, inv Inventory, cfg Config, opts PlanOptions,
 		rep.Items = append(rep.Items, it)
 	}
 	rep.Summary = summarize(rep.Items)
+	applyEstimates(&rep, opts.BytesPerSecond)
 	return rep, nil
 }
 
@@ -288,4 +295,25 @@ func summarize(items []Item) Summary {
 		}
 	}
 	return s
+}
+
+// applyEstimates fills each restorable item and the run total from the measured speed.
+func applyEstimates(rep *Report, bytesPerSecond float64) {
+	if bytesPerSecond <= 0 {
+		return
+	}
+	var total int64
+	for i := range rep.Items {
+		it := &rep.Items[i]
+		if it.Backup == nil || it.Status != StatusPlanned {
+			continue
+		}
+		it.EstimateSeconds = int64(float64(it.Backup.SizeBytes)/bytesPerSecond) + 1
+		total += it.EstimateSeconds
+	}
+	workers := int64(rep.Concurrency)
+	if workers < 1 {
+		workers = 1
+	}
+	rep.Summary.EstimateSeconds = (total + workers - 1) / workers
 }

@@ -11,6 +11,7 @@ Usage:
   levelrail-cli control-plane rehydrate plan [flags]     dry run: which databases and volumes would be restored, and from which backup
   levelrail-cli control-plane rehydrate run --yes        restore them, with a per-resource result and a DR report
   levelrail-cli control-plane rehydrate status [flags]   the live or last DR report
+  levelrail-cli control-plane runbook [flags]            a markdown recovery runbook built from this install's data
 
 Run these after the control plane itself is restored. A run overwrites live
 databases and volumes, so it needs --yes. Backups older than
@@ -27,6 +28,7 @@ Usage:
   levelrail-cli control-plane rehydrate plan [flags]     dry run: which databases and volumes would be restored, and from which backup
   levelrail-cli control-plane rehydrate run --yes        restore them, with a per-resource result and a DR report
   levelrail-cli control-plane rehydrate status [flags]   the live or last DR report
+  levelrail-cli control-plane runbook [flags]            a markdown recovery runbook built from this install's data
 
 Run these after the control plane itself is restored. A run overwrites live
 databases and volumes, so it needs --yes. Backups older than

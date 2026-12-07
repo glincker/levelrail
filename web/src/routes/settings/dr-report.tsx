@@ -187,6 +187,14 @@ function ReportCard({ report }: { report: RehydrateReport }) {
             skipped: s.skipped,
             window: formatDuration(s.worst_backup_age_seconds),
           })}
+          {s.estimate_seconds ? (
+            <>
+              {' '}
+              {t('rehydrate.estimate', {
+                time: formatDuration(s.estimate_seconds),
+              })}
+            </>
+          ) : null}
         </CardDescription>
       </CardHeader>
       <CardContent>

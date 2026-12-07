@@ -62,6 +62,9 @@ type DrillSummary struct {
 	Error   string
 	Trigger string
 	Files   int64
+	// DurationMS and Bytes are the measured length and restored size of the drill, the base of the recovery time figures.
+	DurationMS int64
+	Bytes      int64
 }
 
 // ResourceHealth is the protection state of one database or app volume.
@@ -254,7 +257,7 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 		if !ok || owners.inheritedDrill(d, disowned[k], oldestOwned[k]) {
 			continue
 		}
-		s := DrillSummary{ID: d.ID, At: d.StartedAt, Status: d.Status, Stage: d.Stage, Error: d.Error, Trigger: d.Trigger, Files: d.Files}
+		s := DrillSummary{ID: d.ID, At: d.StartedAt, Status: d.Status, Stage: d.Stage, Error: d.Error, Trigger: d.Trigger, Files: d.Files, DurationMS: d.DurationMS, Bytes: d.Bytes}
 		if d.Status == store.DrillStatusRunning {
 			continue
 		}

@@ -10,6 +10,7 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type {
   BackupCoverage,
+  BackupPosture,
   CoverageEncryption,
   ProtectAllRequest,
   ProtectAllResponse,
@@ -20,6 +21,7 @@ export const backupCoverageKeys = {
   all: ['backup-coverage'] as const,
   coverage: () => [...backupCoverageKeys.all, 'coverage'] as const,
   orphans: () => [...backupCoverageKeys.all, 'orphans'] as const,
+  posture: () => [...backupCoverageKeys.all, 'posture'] as const,
 }
 
 async function failure(res: Response, what: string): Promise<never> {
@@ -135,5 +137,19 @@ export function useAckBackupKey() {
         queryKey: backupCoverageKeys.coverage(),
       })
     },
+  })
+}
+
+export async function fetchBackupPosture(): Promise<BackupPosture> {
+  const res = await fetch('/api/v1/backups/posture')
+  if (!res.ok) return failure(res, 'fetch backup posture')
+  return (await res.json()) as BackupPosture
+}
+
+/** Only the Backups page mounts this, so no other page pays for the request. */
+export function useBackupPosture() {
+  return useQuery({
+    queryKey: backupCoverageKeys.posture(),
+    queryFn: fetchBackupPosture,
   })
 }

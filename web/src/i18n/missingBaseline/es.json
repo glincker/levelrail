@@ -1,5 +1,18 @@
 {
   "missing": [
+    "backups:posture.description",
+    "backups:posture.loadFailed",
+    "backups:posture.notMeasured",
+    "backups:posture.overTarget_one",
+    "backups:posture.overTarget_other",
+    "backups:posture.rpo",
+    "backups:posture.rpoHint",
+    "backups:posture.rto",
+    "backups:posture.rtoHint",
+    "backups:posture.targetsHint",
+    "backups:posture.title",
+    "backups:posture.unprotected_one",
+    "backups:posture.unprotected_other",
     "deploys:retry.cancel",
     "deploys:retry.in",
     "deploys:retry.line",
@@ -12,7 +25,8 @@
     "deploys:whatChanged.packages",
     "deploys:whatChanged.packagesCut",
     "deploys:whatChanged.packagesSummary",
-    "deploys:whatChanged.title"
+    "deploys:whatChanged.title",
+    "settings:rehydrate.estimate"
   ],
   "knownIssues": [
     "cdn:edge.pipelineLabel: lost protected term \"Git\"",

@@ -69,7 +69,41 @@ func runBackupsHealth(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return c.fail(fmt.Errorf("backup health: %w", err))
 	}
-	return c.render(h, func() { printBackupHealth(stdout, h) })
+	return c.render(h, func() {
+		printBackupHealth(stdout, h)
+		// Posture is extra context: a failure to read it must not hide the health table.
+		if p, err := c.client.BackupPosture(context.Background()); err == nil {
+			printBackupPosture(stdout, p)
+		}
+	})
+}
+
+func printBackupPosture(out io.Writer, p apiclient.BackupPosture) {
+	if p.Summary.Total == 0 {
+		return
+	}
+	_, _ = fmt.Fprintf(out, "\nRecovery posture: %d ok, %d over target, %d unprotected, %d not measured yet\n", p.Summary.OK, p.Summary.OverTarget, p.Summary.Unprotected, p.Summary.NoData)
+	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	_, _ = fmt.Fprintln(tw, "RESOURCE\tPOSTURE\tRPO (DATA AT RISK)\tRTO (LAST DRILL)")
+	for _, r := range p.Resources {
+		name := r.Name
+		if r.Kind == "volume" {
+			name = r.AppName + "/" + r.Name
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", name, r.State, postureSeconds(r.RPOSeconds, r.TargetRPOSeconds), postureSeconds(r.RTOSeconds, r.TargetRTOSeconds))
+	}
+	_ = tw.Flush()
+}
+
+func postureSeconds(v *int64, target int64) string {
+	if v == nil {
+		return "-"
+	}
+	out := (time.Duration(*v) * time.Second).String()
+	if target > 0 {
+		out += " (target " + (time.Duration(target) * time.Second).String() + ")"
+	}
+	return out
 }
 
 func printBackupHealth(out io.Writer, h apiclient.BackupHealthResponse) {

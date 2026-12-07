@@ -2,6 +2,12 @@ import { useTranslation } from 'react-i18next'
 import { useRestorePreview } from '../queries/restorePreview'
 import { formatAge, formatBytes } from '../lib/format'
 
+function formatEstimate(seconds: number): string {
+  if (seconds < 90) return `${seconds}s`
+  if (seconds < 5400) return `${Math.round(seconds / 60)}m`
+  return `${Math.round(seconds / 3600)}h`
+}
+
 // Shown inside the restore confirm dialog so the operator sees what gets
 // replaced, and what the fallback is, before typing the database name.
 export function RestorePreviewPanel({
@@ -28,6 +34,11 @@ export function RestorePreviewPanel({
   const rows: Array<[string, string]> = [
     [t('size'), formatBytes(p.size_bytes)],
     [t('age'), formatAge(p.taken_at)],
+    ...(p.estimate_seconds
+      ? ([[t('estimate'), formatEstimate(p.estimate_seconds)]] as Array<
+          [string, string]
+        >)
+      : []),
     [t('target'), p.target_name ?? p.target_id],
     [t('overwrites'), p.overwrites],
     [

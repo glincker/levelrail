@@ -7,6 +7,8 @@ import "net/http"
 // non-default teams.
 func (rt *Router) registerBackupCoverageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/backups/coverage", rt.requireAbility(AbilityRead, rt.handleBackupCoverage))
+	mux.HandleFunc("GET /api/v1/control-plane/runbook", rt.requireAbility(AbilityRead, rt.handleDRRunbook))
+	mux.HandleFunc("GET /api/v1/backups/posture", rt.requireAbility(AbilityRead, rt.handleBackupPosture))
 	mux.HandleFunc("GET /api/v1/backups/readiness", rt.requireAbility(AbilityRead, rt.handleBackupReadiness))
 	mux.HandleFunc("GET /api/v1/backups/protect/plan", rt.requireAbility(AbilityRead, rt.handlePlanBackupProtect))
 	// Deploy opens the route only: every item is authorized again by the request it sends as the caller.

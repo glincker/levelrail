@@ -169,7 +169,7 @@ func (rt *Router) handleRehydratePlan(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	rep, err := svc.Plan(r.Context(), rehydrate.PlanOptions{AllowStale: decodeRehydrateRequest(r).AllowStale})
+	rep, err := svc.Plan(r.Context(), rehydrate.PlanOptions{AllowStale: decodeRehydrateRequest(r).AllowStale, BytesPerSecond: rt.measuredRestoreThroughput(r.Context())})
 	if err != nil {
 		rt.internalError(w, "api: rehydrate plan failed", err)
 		return
@@ -183,7 +183,7 @@ func (rt *Router) handleRehydrateRun(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	rep, err := svc.Start(r.Context(), rehydrate.PlanOptions{AllowStale: decodeRehydrateRequest(r).AllowStale})
+	rep, err := svc.Start(r.Context(), rehydrate.PlanOptions{AllowStale: decodeRehydrateRequest(r).AllowStale, BytesPerSecond: rt.measuredRestoreThroughput(r.Context())})
 	switch {
 	case errors.Is(err, rehydrate.ErrNotConfigured):
 		writeError(w, http.StatusNotImplemented, "restores are not configured on this control plane (no master key set)")

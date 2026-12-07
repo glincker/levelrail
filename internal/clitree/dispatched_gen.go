@@ -723,6 +723,7 @@ var DispatchedVerbs = []string{
 	"run",
 	"run-local",
 	"run-now",
+	"runbook",
 	"runner",
 	"runners",
 	"runs",

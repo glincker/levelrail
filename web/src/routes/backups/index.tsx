@@ -17,6 +17,7 @@ import { CoverageList } from '../../components/backups/CoverageList'
 import { restorableApps } from '../../components/backups/coverageHelpers'
 import { RestoreToNewServerWizard } from '../../components/backups/RestoreToNewServerWizard'
 import { CoverageSummary } from '../../components/backups/CoverageSummary'
+import { PostureCard } from '../../components/backups/PostureCard'
 import { DrillTimeline } from '../../components/backups/DrillTimeline'
 import { FirstRunSetup } from '../../components/backups/FirstRunSetup'
 import { OrphanedDataPanel } from '../../components/backups/OrphanedDataPanel'
@@ -135,6 +136,7 @@ function BackupsPage() {
           {isEmpty ? null : (
             <CoverageSummary summary={data.summary} showAction={false} />
           )}
+          {isEmpty ? null : <PostureCard />}
           {isEmpty ? null : (
             <Suspense fallback={<Skeleton className="h-24 w-full" />}>
               <ReadinessSection />

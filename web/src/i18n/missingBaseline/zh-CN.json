@@ -1,5 +1,16 @@
 {
   "missing": [
+    "backups:posture.description",
+    "backups:posture.loadFailed",
+    "backups:posture.notMeasured",
+    "backups:posture.overTarget_other",
+    "backups:posture.rpo",
+    "backups:posture.rpoHint",
+    "backups:posture.rto",
+    "backups:posture.rtoHint",
+    "backups:posture.targetsHint",
+    "backups:posture.title",
+    "backups:posture.unprotected_other",
     "common:confirmDialog.impactBackups_other",
     "common:confirmDialog.impactDomains_other",
     "common:confirmDialog.impactVolumes_other",
@@ -20,7 +31,8 @@
     "deploys:whatChanged.packages",
     "deploys:whatChanged.packagesCut",
     "deploys:whatChanged.packagesSummary",
-    "deploys:whatChanged.title"
+    "deploys:whatChanged.title",
+    "settings:rehydrate.estimate"
   ],
   "knownIssues": []
 }

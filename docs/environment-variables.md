@@ -1105,7 +1105,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_READINESS_MAX_COPY_LAG_HOURS` | [`backups.readiness_max_copy_lag_hours`](/runtime-settings#data-retention) | `6` |
 | `APP_BACKUP_READINESS_MAX_RUNNING_HOURS` | [`backups.readiness_max_running_hours`](/runtime-settings#data-retention) | `6` |
 | `APP_BACKUP_READINESS_MAX_VERIFY_AGE_HOURS` | [`backups.readiness_max_verify_age_hours`](/runtime-settings#data-retention) | `336` |
+| `APP_BACKUP_RESOURCE_TARGETS` | [`backups.resource_targets`](/runtime-settings#data-retention) | empty |
 | `APP_BACKUP_SCHEDULE_RETAIN_DEFAULT` | [`backups.schedule_retain_default`](/runtime-settings#data-retention) | `0` |
+| `APP_BACKUP_TARGET_RPO_HOURS` | [`backups.target_rpo_hours`](/runtime-settings#data-retention) | `0` |
+| `APP_BACKUP_TARGET_RTO_MINUTES` | [`backups.target_rto_minutes`](/runtime-settings#data-retention) | `0` |
+| `APP_BACKUP_UNPROTECTED_INCLUDE_NEVER_RAN` | [`backups.unprotected_alert_include_never_ran`](/runtime-settings#data-retention) | `true` |
 | `APP_CDN_PURGE_HISTORY` | [`cdn.purge_history`](/runtime-settings#data-retention) | `20` |
 | `APP_CLEANUP_ENABLED` | [`cleanup.enabled`](/runtime-settings#data-retention) | `true` |
 | `APP_CLEANUP_FAILING_FLOOR` | [`cleanup.failing_floor`](/runtime-settings#data-retention) | `1` |
