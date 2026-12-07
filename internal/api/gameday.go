@@ -13,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/gameday"
 	"github.com/glincker/levelrail/internal/rehydrate"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 const gameDayTimeoutEnv = "APP_GAMEDAY_TIMEOUT"
@@ -31,9 +32,32 @@ type gameDayResponse struct {
 	Report  *gameday.Report `json:"report,omitempty"`
 }
 
+type gameDayRunStore interface {
+	SaveGameDayRun(ctx context.Context, r store.GameDayRun) error
+	LatestGameDayRun(ctx context.Context) (store.GameDayRun, error)
+}
+
+// gameDayAdapter maps the store rows onto the gameday package's own row type.
+type gameDayAdapter struct{ s gameDayRunStore }
+
+func (a gameDayAdapter) SaveRun(ctx context.Context, r gameday.Row) error {
+	return a.s.SaveGameDayRun(ctx, store.GameDayRun(r))
+}
+
+func (a gameDayAdapter) LatestRun(ctx context.Context) (gameday.Row, error) {
+	r, err := a.s.LatestGameDayRun(ctx)
+	if errors.Is(err, store.ErrGameDayRunNotFound) {
+		return gameday.Row{}, gameday.ErrNotFound
+	}
+	return gameday.Row(r), err
+}
+
 func (rt *Router) gameDayStore() (gameday.RunStore, bool) {
-	s, ok := rt.rehydrateStore.(gameday.RunStore)
-	return s, ok
+	s, ok := rt.rehydrateStore.(gameDayRunStore)
+	if !ok {
+		return nil, false
+	}
+	return gameDayAdapter{s}, true
 }
 
 func (rt *Router) latestGameDay(ctx context.Context) *gameday.Report {

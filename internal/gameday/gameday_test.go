@@ -6,27 +6,25 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/glincker/levelrail/internal/store"
 )
 
 type memStore struct {
 	mu   sync.Mutex
-	rows []store.GameDayRun
+	rows []Row
 }
 
-func (m *memStore) SaveGameDayRun(_ context.Context, r store.GameDayRun) error {
+func (m *memStore) SaveRun(_ context.Context, r Row) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.rows = append(m.rows, r)
 	return nil
 }
 
-func (m *memStore) LatestGameDayRun(context.Context) (store.GameDayRun, error) {
+func (m *memStore) LatestRun(context.Context) (Row, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if len(m.rows) == 0 {
-		return store.GameDayRun{}, store.ErrGameDayRunNotFound
+		return Row{}, ErrNotFound
 	}
 	return m.rows[len(m.rows)-1], nil
 }

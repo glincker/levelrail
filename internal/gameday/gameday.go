@@ -11,8 +11,6 @@ import (
 	"fmt"
 	"sync"
 	"time"
-
-	"github.com/glincker/levelrail/internal/store"
 )
 
 // Step and report states.
@@ -79,10 +77,22 @@ type Targets struct {
 	RTOMinutes int
 }
 
-// RunStore persists the latest report.
+// ErrNotFound is returned by a RunStore before the first run.
+var ErrNotFound = errors.New("gameday: no run yet")
+
+// Row is one persisted report; Report is its JSON.
+type Row struct {
+	ID         string
+	State      string
+	StartedAt  string
+	FinishedAt string
+	Report     string
+}
+
+// RunStore persists the latest report. Keeping it free of the store package keeps this package's dependents small.
 type RunStore interface {
-	SaveGameDayRun(ctx context.Context, r store.GameDayRun) error
-	LatestGameDayRun(ctx context.Context) (store.GameDayRun, error)
+	SaveRun(ctx context.Context, r Row) error
+	LatestRun(ctx context.Context) (Row, error)
 }
 
 // Runner executes steps in order and stores the report. One run at a time.
@@ -172,14 +182,14 @@ func (r *Runner) save(ctx context.Context, rep Report) error {
 	if err != nil {
 		return fmt.Errorf("gameday: encode report: %w", err)
 	}
-	row := store.GameDayRun{ID: rep.ID, State: rep.State, StartedAt: rep.StartedAt.Format(time.RFC3339Nano), FinishedAt: rep.FinishedAt.Format(time.RFC3339Nano), Report: string(body)}
-	return r.Store.SaveGameDayRun(context.WithoutCancel(ctx), row)
+	row := Row{ID: rep.ID, State: rep.State, StartedAt: rep.StartedAt.Format(time.RFC3339Nano), FinishedAt: rep.FinishedAt.Format(time.RFC3339Nano), Report: string(body)}
+	return r.Store.SaveRun(context.WithoutCancel(ctx), row)
 }
 
 // Latest returns the newest stored report; found is false before the first run.
 func Latest(ctx context.Context, s RunStore) (Report, bool, error) {
-	row, err := s.LatestGameDayRun(ctx)
-	if errors.Is(err, store.ErrGameDayRunNotFound) {
+	row, err := s.LatestRun(ctx)
+	if errors.Is(err, ErrNotFound) {
 		return Report{}, false, nil
 	}
 	if err != nil {
