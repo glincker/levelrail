@@ -22,18 +22,18 @@
   },
   "approval": {
     "waitingTitle": "Aprueba este inicio de sesión",
-    "waitingHint": "Tu contraseña es correcta, pero este navegador es nuevo. Abre un panel donde ya hayas iniciado sesión, elige Aprobar e ingresa este número, o ejecuta {{cli}} allí.",
+    "waitingHint": "La contraseña es correcta, pero este navegador es nuevo. Apruébalo en un panel donde ya tengas sesión y escribe este número.",
     "matchLabel": "Ingresa este número al aprobar",
-    "reference": "Solicitud {{id}}",
     "denied": "El inicio de sesión fue rechazado desde otra sesión.",
-    "expired": "Nadie aprobó el inicio de sesión a tiempo. Vuelve e inicia sesión de nuevo para obtener una solicitud nueva.",
-    "alternative": "¿No tienes otro dispositivo a mano? Inicia sesión con un código enviado a tu correo.",
+    "expired": "Esta solicitud de inicio de sesión caducó.",
     "back": "Volver a iniciar sesión",
     "matchAria": "Número de coincidencia {{number}}",
     "countdown": "Vence en {{time}}",
-    "hostTitle": "¿Sin otro dispositivo con sesión iniciada? Aprueba desde el servidor",
-    "hostHint": "Ejecuta esto en la máquina que corre el control plane, con el usuario dueño de su directorio de datos. No se necesita correo ni otra sesión.",
-    "alternativeNoEmail": "Este servidor no tiene correo configurado. El código solo se muestra en un panel donde ya hayas iniciado sesión; de lo contrario, aprueba desde el servidor como se indica arriba."
+    "serverTitle": "O ejecútalo en el servidor",
+    "serverNote": "¿Instalación propia sin el servicio estándar? Añade APP_DATA_DIR=/path/to/data después de sudo.",
+    "vmNote": "Ejecútalo dentro de la VM: {{command}}",
+    "startAgain": "Empezar de nuevo",
+    "reconnecting": "Reconectando..."
   },
   "twoFactor": {
     "codeLabel": "Código del autenticador",
@@ -99,7 +99,10 @@
     "studioLabel": "GLINR Studios (se abre en una pestaña nueva)"
   },
   "passkey": {
-    "discoverable": "Iniciar sesión con una passkey"
+    "discoverable": "Iniciar sesión con una passkey",
+    "cancelled": "Se cerró la solicitud de passkey.",
+    "timeout": "La solicitud de passkey caducó.",
+    "retry": "Reintentar"
   },
   "approvalCard": {
     "title": "¿Aprobar este inicio de sesión?",
@@ -311,11 +314,14 @@
     "signingIn": "Iniciando sesión..."
   },
   "otherWays": {
-    "title": "Otras formas de iniciar sesión",
+    "label": "Otras formas de iniciar sesión",
+    "code": "Usar un código",
+    "terminal": "Usar tu terminal",
+    "terminalNeeds": "Solo funciona si la CLI ya ha iniciado sesión en este servidor.",
+    "terminalOpens": "Se abre una pestaña del navegador con la sesión iniciada.",
+    "terminalFallback": "¿La CLI aún no ha iniciado sesión? Iníciala:",
     "noEmail": "El correo no está configurado aquí, así que un código de acceso solo llega a un panel con la sesión ya iniciada. Si no, usa tu contraseña, tu terminal o el host del servidor.",
-    "desktop": "Iniciar sesión con este Mac",
-    "terminal": "En una terminal con la sesión iniciada, ejecuta:",
-    "host": "¿Sin acceso? Quien tenga acceso al servidor puede recuperar la cuenta, consulta el enlace de ayuda de abajo."
+    "desktop": "Iniciar sesión con este Mac"
   },
   "link": {
     "confirmTitle": "¿Iniciar sesión como {{email}}?",
@@ -326,5 +332,8 @@
     "switchBody": "Este navegador tiene la sesión de {{current}}. Este enlace inicia sesión en otra cuenta, {{email}}. Al cambiar se cierra tu sesión actual.",
     "switch": "Cambiar de cuenta",
     "stay": "Mantener la sesión"
+  },
+  "setup": {
+    "tokenHint": "Se muestra al final de la instalación. Para verlo de nuevo, ejecute esto en el servidor:"
   }
 }

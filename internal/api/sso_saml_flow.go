@@ -13,11 +13,10 @@ import (
 )
 
 const (
-	samlFlowCookie       = "__Secure-saml_flow"
-	samlRequestTTL       = 10 * time.Minute
-	samlMaxInFlight      = 10000
-	samlMaxFormBytes     = 300 << 10
-	samlCompleteRedirect = "/oauth/complete"
+	samlFlowCookie   = "__Secure-saml_flow"
+	samlRequestTTL   = 10 * time.Minute
+	samlMaxInFlight  = 10000
+	samlMaxFormBytes = 300 << 10
 
 	samlErrUnavailable    = "saml_unavailable"
 	samlErrInvalidState   = "invalid_state"
@@ -47,6 +46,7 @@ type samlFlow struct {
 	connectionID string
 	requestID    string
 	testUser     string
+	returnTo     string
 	expires      time.Time
 }
 
@@ -191,7 +191,7 @@ func (rt *Router) beginSAMLFlow(w http.ResponseWriter, r *http.Request, c store.
 		return
 	}
 	now := time.Now()
-	if !rt.samlFlows.put(hashToken(secret), samlFlow{connectionID: c.ID, requestID: requestID, testUser: testUser, expires: now.Add(samlRequestTTL)}, now) {
+	if !rt.samlFlows.put(hashToken(secret), samlFlow{connectionID: c.ID, requestID: requestID, testUser: testUser, returnTo: returnPathParam(r), expires: now.Add(samlRequestTTL)}, now) {
 		redirectSAMLError(w, r, samlErrRateLimited)
 		return
 	}
@@ -295,10 +295,10 @@ func (rt *Router) handleSAMLACS(w http.ResponseWriter, r *http.Request) {
 		rt.samlReject(w, r, c, code, detail)
 		return
 	}
-	rt.finishSAMLSignIn(w, r, c, user, token)
+	rt.finishSAMLSignIn(w, r, c, user, token, flow.returnTo)
 }
 
-func (rt *Router) finishSAMLSignIn(w http.ResponseWriter, r *http.Request, c store.SSOConnection, user store.User, token string) {
+func (rt *Router) finishSAMLSignIn(w http.ResponseWriter, r *http.Request, c store.SSOConnection, user store.User, token, back string) {
 	ctx := r.Context()
 	hold, err := rt.holdForApproval(w, r, user, token, signInMethodSAML)
 	switch {
@@ -310,7 +310,7 @@ func (rt *Router) finishSAMLSignIn(w http.ResponseWriter, r *http.Request, c sto
 		redirectSAMLError(w, r, samlErrRateLimited)
 		return
 	case hold != nil:
-		http.Redirect(w, r, "/login?approval="+url.QueryEscape(hold.approval.ID), http.StatusFound)
+		http.Redirect(w, r, approvalWaitURL(hold.approval.ID, back), http.StatusFound)
 		return
 	}
 	if sid, ok := rt.libSessions.SessionIDFor(ctx, token); ok && rt.accessPolicy != nil {
@@ -320,7 +320,7 @@ func (rt *Router) finishSAMLSignIn(w http.ResponseWriter, r *http.Request, c sto
 	}
 	rt.finishLibSession(w, r, user, token)
 	rt.auditSignIn(ctx, r, signInActor{kind: auditActorTypeSession, id: user.ID, name: user.Email}, auditActionSAMLSignIn, samlPathPrefix+c.ID+"/acs", http.StatusFound)
-	http.Redirect(w, r, samlCompleteRedirect, http.StatusFound)
+	http.Redirect(w, r, signInDoneURL(back), http.StatusFound)
 }
 
 // samlReject audits a refused sign-in with its internal reason, then sends the
@@ -328,5 +328,10 @@ func (rt *Router) finishSAMLSignIn(w http.ResponseWriter, r *http.Request, c sto
 func (rt *Router) samlReject(w http.ResponseWriter, r *http.Request, c store.SSOConnection, code, detail string) {
 	rt.logger.Warn("api: saml sign-in refused", slog.String("connection_id", c.ID), slog.String("code", code), slog.String("detail", detail))
 	rt.auditSignIn(r.Context(), r, anonymousSignIn(""), auditActionSAMLRejected, samlPathPrefix+c.ID+"/acs?code="+code, http.StatusForbidden)
-	redirectSAMLError(w, r, code)
+	public := code
+	if code == samlErrRootLink {
+		// The browser is told the same as for any account with no access.
+		public = samlErrNotProvisioned
+	}
+	redirectSAMLError(w, r, public)
 }

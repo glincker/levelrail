@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"net/url"
 
 	"github.com/glincker/levelrail/internal/authengine"
 )
@@ -57,10 +58,19 @@ func (rt *Router) authLibOAuthStart(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "unknown oauth provider")
 		return
 	}
-	out := rt.authLibOAuth.OAuthStart(r, provider)
+	back := returnPathParam(r)
+	// The library never sees the destination, only this server keeps it.
+	start := r.Clone(r.Context())
+	q := start.URL.Query()
+	q.Del("return")
+	start.URL.RawQuery = q.Encode()
+	out := rt.authLibOAuth.OAuthStart(start, provider)
 	switch {
 	case out.Status == http.StatusFound && out.Location != "":
 		rt.forwardOAuthCookies(w, r, provider, out.Cookies)
+		if u, err := url.Parse(out.Location); err == nil {
+			rt.oauthState.keepReturn(u.Query().Get("state"), clientIP(r), back)
+		}
 		http.Redirect(w, r, out.Location, http.StatusFound)
 	case out.ErrorCode == authengine.OAuthErrRedirectUnavailable:
 		writeError(w, http.StatusBadRequest, authengine.ErrOAuthRedirectUnavailable.Error())
@@ -85,6 +95,8 @@ func (rt *Router) authLibOAuthCallback(w http.ResponseWriter, r *http.Request) {
 	if isTest {
 		r = r.WithContext(authengine.WithDryRun(r.Context()))
 	}
+	// Taken before the outcome is known, so a failed callback leaves nothing behind.
+	back := rt.oauthState.takeReturn(r.URL.Query().Get("state"))
 	out := rt.authLibOAuth.OAuthCallback(r, provider)
 	rt.forwardOAuthCookies(w, r, provider, out.Cookies)
 	if isTest {
@@ -101,5 +113,6 @@ func (rt *Router) authLibOAuthCallback(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	settled.back = back
 	rt.finishOAuthSignIn(w, r, provider, settled)
 }

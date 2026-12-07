@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useLogStream } from '../../../../../hooks/useLogStream'
 import { useDeployStepStream } from '../../../../../hooks/useDeployStepStream'
@@ -31,14 +31,12 @@ import { findLastGoodAttempt } from '../../../../../lib/deployFailureSummary'
 import { Breadcrumbs } from '../../../../../components/Breadcrumbs'
 import { LogTerminal } from '../../../../../components/LogTerminal'
 import { DeployHeader } from '../../../../../components/DeployHeader'
-import { DeployFailureSummaryCard } from '../../../../../components/DeployFailureSummaryCard'
 import { DeployExitCard } from '../../../../../components/DeployExitCard'
 import { DeployNewErrorTypes } from '../../../../../components/DeployNewErrorTypes'
 import { DeployQuickLinks } from '../../../../../components/DeployQuickLinks'
 import { SecretScanSection } from '../../../../../components/SecretScanSection'
 import { useProbeAttempts } from '../../../../../queries/probeAttempts'
 import { DeployExplainPanel } from '../../../../../components/deployDetail/DeployExplainPanel'
-import { DeployStatusCard } from '../../../../../components/deployDetail/DeployStatusCard'
 import { DeployLiveStatus } from '../../../../../components/deployDetail/DeployLiveStatus'
 import { StreamDropBanner } from '../../../../../components/deployDetail/StreamDropBanner'
 import { DeployPhases } from '../../../../../components/deployDetail/DeployPhases'
@@ -63,6 +61,18 @@ import {
 } from '../../../../../hooks/useRunLiveFeedback'
 import { isLogHash, scrollBehavior } from '../../../../../lib/runSections'
 import { Skeleton } from '@/components/ui/skeleton'
+
+// Split out: only a failed or unusual deploy needs these cards.
+const DeployFailureSummaryCard = lazy(() =>
+  import('../../../../../components/DeployFailureSummaryCard').then((m) => ({
+    default: m.DeployFailureSummaryCard,
+  })),
+)
+const DeployStatusCard = lazy(() =>
+  import('../../../../../components/deployDetail/DeployStatusCard').then(
+    (m) => ({ default: m.DeployStatusCard }),
+  ),
+)
 
 // Sources whose deploy pulls an image as is: no build runs.
 const IMAGE_ONLY_SOURCES: ReadonlySet<string> = new Set([
@@ -272,7 +282,9 @@ function DeployLogsPage() {
       rail.outcome,
     )
   const statusCard = needsStatusCard ? (
-    <DeployStatusCard appName={name} state={state} onOpenBuild={showRawLog} />
+    <Suspense fallback={<Skeleton className="h-24 w-full rounded-lg" />}>
+      <DeployStatusCard appName={name} state={state} onOpenBuild={showRawLog} />
+    </Suspense>
   ) : null
 
   return (
@@ -307,15 +319,17 @@ function DeployLogsPage() {
         >
           <RunDiagnosis>
             <DeployExplainPanel deployId={deployId} failed />
-            <DeployFailureSummaryCard
-              appName={name}
-              attempt={attempt}
-              attempts={attempts}
-              stages={failureStages}
-              conditions={conditions}
-              lines={lines}
-              onViewLogs={showRawLog}
-            />
+            <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+              <DeployFailureSummaryCard
+                appName={name}
+                attempt={attempt}
+                attempts={attempts}
+                stages={failureStages}
+                conditions={conditions}
+                lines={lines}
+                onViewLogs={showRawLog}
+              />
+            </Suspense>
             <LazyRepairPanel appName={name} deployId={deployId} />
             <DeployExitCard appName={name} deployId={deployId} failed />
           </RunDiagnosis>

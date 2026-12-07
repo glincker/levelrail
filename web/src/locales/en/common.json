@@ -913,8 +913,7 @@
         "sso_not_provisioned": "Your account has not been set up here yet. Ask an administrator to invite you or turn on automatic account creation.",
         "sso_no_role": "Your identity provider groups do not grant access here. Ask an administrator to map one of your groups to a role.",
         "sso_no_email": "Your identity provider did not send an email address, so no account could be matched.",
-        "account_disabled": "This account is disabled. Ask an administrator to restore access.",
-        "sso_root_not_linkable": "This email belongs to an administrator account that cannot be linked through single sign-on. Sign in with your password."
+        "account_disabled": "This account is disabled. Ask an administrator to restore access."
       },
       "ssoEmail": "Work email",
       "ssoContinue": "Continue with SSO",
@@ -1017,7 +1016,6 @@
     "title": "Get back in from the server",
     "description": "These run on the machine that hosts the control plane, as a user that can read its data directory. Nothing here needs email or another signed-in browser.",
     "copy": "Copy command",
-    "footer": "If the data directory is not the default, set APP_DATA_DIR in front of the command.",
     "vm": {
       "title": "Get back into this Mac instance",
       "description": "This server runs in a virtual machine managed by the Mac app, so host commands cannot run directly in the Mac terminal."
@@ -1041,15 +1039,12 @@
         "title": "Get a short lived root token",
         "body": "For fixing settings from the CLI when the dashboard cannot be used. It expires on its own."
       },
-      "approve": {
-        "title": "Approve a waiting sign-in",
-        "body": "Use the request id and the number shown on the new browser's approval screen."
-      },
       "twofactor": {
         "title": "Lost your authenticator",
         "body": "Resets the password and removes two-factor authentication from that account."
       }
-    }
+    },
+    "approvalNote": "For a sign-in waiting for approval, the approval screen shows the exact command."
   },
   "pages": {
     "title": "Pages",
@@ -1097,20 +1092,6 @@
     "rebuildNoCache": "Rebuild without cache"
   },
   "deploySettings": {
-    "nav": {
-      "label": "Deploy settings sections"
-    },
-    "flow": {
-      "title": "How your deploy works",
-      "build": "Build",
-      "push": "Push",
-      "rollout": "Rollout",
-      "healthCheck": "Health check",
-      "buildHint": "Turns your source into an image.",
-      "pushHint": "Stores the image so any node can run it.",
-      "rolloutHint": "Starts new replicas and moves traffic over.",
-      "healthCheckHint": "Confirms the new release is healthy before it stays live."
-    },
     "recommended": "Fields left empty use the platform default, shown in grey inside the field.",
     "groups": {
       "build": {
@@ -1147,15 +1128,18 @@
       "freeze": "Blocks automatic deploys during windows you choose, such as a holiday.",
       "scheduled": "Queues a deploy to run at a later time you pick.",
       "cancelSuperseded": "Cancels older queued deploys when a newer one arrives.",
-      "preview": "Builds a temporary copy of your app for each pull request.",
+      "preview": "Takes a thumbnail of each deploy, shown in the deploy history.",
       "imageAutoUpdate": "Redeploys automatically when a newer image for your tag is published.",
       "badge": "Shows a live deploy status badge you can embed in a README.",
       "githubActions": "Lets a GitHub Actions workflow deploy this app.",
       "ciDeploy": "Gives your CI system a token and a command to deploy this app.",
       "rolloutPolicy": "Limits how many replicas may surge or go unavailable while a rolling release rolls out.",
-      "buildRunner": "Picks which build node this app builds on, or lets the global strategy decide."
-    },
-    "whatItDoes": "What this does:"
+      "buildRunner": "Picks which build node this app builds on, or lets the global strategy decide.",
+      "imageRetention": "Deletes older images of this app, keeping the number you choose.",
+      "appExpiry": "Stops the app at a date you pick, then deletes it after a grace period.",
+      "restartSchedule": "Restarts the app on a cron or interval schedule.",
+      "ciTemplates": "Gives you a ready pipeline file for your CI system."
+    }
   },
   "cardSkeleton": {
     "loading": "Loading"

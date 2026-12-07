@@ -71,7 +71,11 @@ function FindingRow({
           variant="outline"
           nativeButton={false}
           render={
-            <Link to="/apps/$name/deploy-settings" params={{ name: appName }} />
+            <Link
+              to="/apps/$name/deploy-settings"
+              params={{ name: appName }}
+              search={{ panel: 'buildCache' }}
+            />
           }
         >
           {t('speed.fix.guided')}

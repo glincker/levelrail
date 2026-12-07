@@ -118,7 +118,7 @@ Some screens do not exist on a single node: the multi-node topology view, cross-
 Never commit a credential, a session token, or a `.env` file from this process. Only the resulting PNGs and doc edits are safe to commit.
 </Warning>
 
-If you lose access to the admin account on a cluster you own, `sudo APP_DATA_DIR=<data dir> levelrail recover-admin` resets or creates the first admin directly against the local database (add `-username` and `-password` to pin either, otherwise both are generated). It changes a live credential, so rotate or remove it once you are done.
+If you lose access to the admin account on a cluster you own, `sudo APP_DATA_DIR=<data dir> levelrail recover-admin` resets the `admin` account directly against the local database (add `-username` to pick another, `-password` to pin the password, `-create` when the account does not exist yet). It changes a live credential, so rotate or remove it once you are done.
 
 ## See also
 

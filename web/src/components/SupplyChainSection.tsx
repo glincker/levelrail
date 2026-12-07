@@ -242,6 +242,7 @@ export function SupplyChainSection({
             <Link
               to="/apps/$name/deploy-settings"
               params={{ name: appName }}
+              search={{ panel: 'supplyChain' }}
               className="underline underline-offset-4"
             >
               Deploy settings

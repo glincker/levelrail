@@ -23,16 +23,13 @@ void testI18n.use(initReactI18next).init({
 
 type DesktopWindow = Window & { __LEVELRAIL_DESKTOP__?: unknown }
 
-function renderWays(emailConfigured: boolean) {
+function renderWays(onUseCode?: () => void) {
   const client = new QueryClient()
-  client.setQueryData(signInKeys.options, {
-    code_login: true,
-    email_configured: emailConfigured,
-  })
+  client.setQueryData(signInKeys.options, { code_login: true })
   return render(
     <QueryClientProvider client={client}>
       <I18nextProvider i18n={testI18n}>
-        <SignInOtherWays />
+        <SignInOtherWays onUseCode={onUseCode} />
       </I18nextProvider>
     </QueryClientProvider>,
   )
@@ -44,17 +41,26 @@ describe('SignInOtherWays', () => {
     window.location.hash = ''
   })
 
-  it('offers the terminal command and no desktop button in a browser', () => {
-    renderWays(true)
-    expect(screen.getByText(/auth open/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /mac/i })).toBeNull()
-    expect(screen.queryByRole('status')).toBeNull()
+  it('shows no command until the terminal option is opened', () => {
+    renderWays()
+    expect(screen.queryByText(/auth open/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Use a code' })).toBeNull()
+    const toggle = screen.getByRole('button', { name: 'Use your terminal' })
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    const origin = window.location.origin
+    expect(
+      screen.getByText(`srv-cli auth open --api-url ${origin}`),
+    ).toBeTruthy()
+    expect(screen.getByText(`srv-cli login --api-url ${origin}`)).toBeTruthy()
   })
 
-  it('asks the desktop app through the fragment and explains missing email', () => {
+  it('offers a code only when given one, and asks the desktop app', () => {
     ;(window as DesktopWindow).__LEVELRAIL_DESKTOP__ = true
-    renderWays(false)
-    expect(screen.getByRole('status')).toBeTruthy()
+    const onUseCode = vi.fn()
+    renderWays(onUseCode)
+    fireEvent.click(screen.getByRole('button', { name: 'Use a code' }))
+    expect(onUseCode).toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: /mac/i }))
     expect(window.location.hash).toBe('#lr-desktop-signin')
   })

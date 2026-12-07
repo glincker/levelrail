@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -42,7 +44,7 @@ func runApproveSignIn(ctx context.Context, logger *slog.Logger, args []string, s
 
 	a, err := db.GetLoginApproval(ctx, id)
 	if errors.Is(err, store.ErrLoginApprovalNotFound) {
-		return fmt.Errorf("no pending sign-in with id %q", id)
+		return noPendingSignIn(id)
 	}
 	if err != nil {
 		return fmt.Errorf("load sign-in request: %w", err)
@@ -58,7 +60,7 @@ func runApproveSignIn(ctx context.Context, logger *slog.Logger, args []string, s
 		return fmt.Errorf("approve sign-in: %w", err)
 	}
 	if !decided {
-		return fmt.Errorf("no pending sign-in with id %q (it may have expired)", id)
+		return noPendingSignIn(id)
 	}
 	auditID, err := randomEmergencyID("aud_")
 	if err == nil {
@@ -73,4 +75,16 @@ func runApproveSignIn(ctx context.Context, logger *slog.Logger, args []string, s
 	logger.Warn("sign-in approved from the host", slog.String("request_id", id), slog.String("ip", a.RequesterIP))
 	_, _ = fmt.Fprintf(stdout, "approved sign-in from %s (%s). The waiting browser signs in within a few seconds.\n", a.RequesterIP, a.UserAgent)
 	return nil
+}
+
+// A wrong data directory looks like a missing request, so name the one that was read.
+func noPendingSignIn(id string) error {
+	dir := os.Getenv("APP_DATA_DIR")
+	if dir == "" {
+		dir = defaultDataDir
+	}
+	if abs, err := filepath.Abs(dir); err == nil {
+		dir = abs
+	}
+	return fmt.Errorf("no pending sign-in with id %q in data directory %q (it may have expired). If the server uses another data directory, run again with APP_DATA_DIR=<server data dir> after sudo", id, dir)
 }

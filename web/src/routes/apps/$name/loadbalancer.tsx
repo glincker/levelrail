@@ -22,7 +22,11 @@ function LoadBalancerSection() {
       appName={name}
       replicas={app.replicas}
       onSetReplicas={() =>
-        void navigate({ to: '/apps/$name/deploy-settings', params: { name } })
+        void navigate({
+          to: '/apps/$name/deploy-settings',
+          params: { name },
+          search: { panel: 'strategy' },
+        })
       }
     />
   )

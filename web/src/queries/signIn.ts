@@ -130,6 +130,28 @@ export function pollLoginApproval() {
   return send<ApprovalPoll>('POST', '/api/v1/auth/login-approval/poll')
 }
 
+export const APPROVAL_POLL_MS = 3000
+const APPROVAL_POLL_MAX_MS = 15_000
+// How long a resumed wait looks for a first answer before offering a restart.
+export const APPROVAL_RESUME_DEADLINE_MS = 60_000
+
+// A blip, a server error or a rate limit says nothing about the request.
+export function isTransientPollError(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return true
+  return error.status === 429 || error.status >= 500
+}
+
+// Never sooner than the normal pace, and never sooner than Retry-After.
+export function approvalPollDelay(failures: number, error?: unknown): number {
+  const backoff = Math.min(
+    APPROVAL_POLL_MS * 2 ** Math.max(0, failures - 1),
+    APPROVAL_POLL_MAX_MS,
+  )
+  const asked =
+    error instanceof RateLimitError ? error.retryAfterSeconds * 1000 : 0
+  return Math.max(backoff, asked)
+}
+
 export function signInRequestsQueryOptions() {
   return queryOptions({
     queryKey: signInKeys.requests,

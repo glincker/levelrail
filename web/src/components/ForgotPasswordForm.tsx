@@ -6,22 +6,28 @@ import { useForgotPassword } from '../queries/passwordReset'
 import { brandQueryOptions } from '../queries/brand'
 import { loginOptionsQueryOptions } from '../queries/signIn'
 import { CopyLine } from './LockedOutDialog'
+import { recoveryCommand, usernameArg } from '../lib/cliCommand'
+import { getLastUsername } from '../lib/authStore'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Field, FieldLabel } from './ui/field'
 import { Alert, AlertDescription, AlertTitle } from './ui/alert'
 
 // Static for everyone, so it can say nothing about whether an account exists.
-function OtherWaysIn() {
+function OtherWaysIn({ username }: { username: string }) {
   const { t } = useTranslation('signIn')
   const brand = useQuery(brandQueryOptions())
-  const bin = brand.data?.BinaryName || 'server-binary'
+  const localVM = useQuery(loginOptionsQueryOptions()).data?.local_vm === true
   return (
     <div className="space-y-2 text-sm text-muted-foreground">
       <p>{t('forgot.otherWaysAdmin')}</p>
       <p>{t('forgot.otherWaysHost')}</p>
       <CopyLine
-        value={`sudo ${bin} recover-admin --username <your username>`}
+        value={recoveryCommand(
+          brand.data ?? {},
+          `recover-admin ${usernameArg(username)}`,
+          localVM,
+        )}
       />
       <p>{t('forgot.resetTwoFactor')}</p>
     </div>
@@ -46,7 +52,7 @@ export function ForgotPasswordForm() {
     return (
       <div className="space-y-3">
         <p className="text-sm text-foreground">{t('forgot.unavailable')}</p>
-        <OtherWaysIn />
+        <OtherWaysIn username={getLastUsername()} />
       </div>
     )
   }
@@ -89,7 +95,7 @@ export function ForgotPasswordForm() {
             <AlertTitle>{t('forgot.received')}</AlertTitle>
             <AlertDescription>{t('forgot.receivedBody')}</AlertDescription>
           </Alert>
-          <OtherWaysIn />
+          <OtherWaysIn username={identifier || getLastUsername()} />
         </>
       ) : forgotPassword.isError ? (
         <Alert variant="destructive">

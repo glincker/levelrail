@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -65,3 +66,13 @@ func TestRunApproveSignIn(t *testing.T) {
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }
+
+func TestApproveSignInNotFoundNamesDataDir(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("APP_DATA_DIR", dir)
+	logger := slog.New(slog.NewTextHandler(bytes.NewBuffer(nil), nil))
+	err := runApproveSignIn(context.Background(), logger, []string{"la_missing", "--match", "42"}, &bytes.Buffer{}, openStore)
+	if err == nil || !strings.Contains(err.Error(), dir) || !strings.Contains(err.Error(), "APP_DATA_DIR") {
+		t.Fatalf("error = %v, want the data directory and APP_DATA_DIR", err)
+	}
+}

@@ -127,6 +127,7 @@ import type autoscaleSchedule from '../locales/en/autoscaleSchedule.json'
 import type appBulkResources from '../locales/en/appBulkResources.json'
 import type appBulkScale from '../locales/en/appBulkScale.json'
 import type sleepHistory from '../locales/en/sleepHistory.json'
+import type settingsKit from '../locales/en/settingsKit.json'
 import type sleepSchedules from '../locales/en/sleepSchedules.json'
 import type sleepBulk from '../locales/en/sleepBulk.json'
 import type forms from '../locales/en/forms.json'
@@ -331,6 +332,7 @@ declare module 'i18next' {
       appBulkResources: typeof appBulkResources
       appBulkScale: typeof appBulkScale
       sleepHistory: typeof sleepHistory
+      settingsKit: typeof settingsKit
       sleepSchedules: typeof sleepSchedules
       sleepBulk: typeof sleepBulk
       forms: typeof forms

@@ -22,18 +22,18 @@
   },
   "approval": {
     "waitingTitle": "Approuver cette connexion",
-    "waitingHint": "Votre mot de passe était correct, mais ce navigateur est nouveau. Ouvrez un tableau de bord où vous êtes déjà connecté, choisissez Approuver et saisissez ce numéro. Ou exécutez {{cli}} là-bas.",
+    "waitingHint": "Le mot de passe est correct, mais ce navigateur est nouveau. Approuvez-le dans un tableau de bord déjà connecté et saisissez ce nombre.",
     "matchLabel": "Saisissez ce numéro lors de l'approbation",
-    "reference": "Demande {{id}}",
     "denied": "La connexion a été refusée depuis une autre session.",
-    "expired": "Personne n'a approuvé la connexion à temps. Revenez en arrière et reconnectez-vous pour obtenir une nouvelle demande.",
-    "alternative": "Aucun autre appareil sous la main ? Connectez-vous avec un code envoyé à votre e-mail.",
+    "expired": "Cette demande de connexion a expiré.",
     "back": "Retour à la connexion",
     "matchAria": "Numéro à faire correspondre {{number}}",
     "countdown": "Expire dans {{time}}",
-    "hostTitle": "Aucun autre appareil connecté ? Approuvez depuis le serveur",
-    "hostHint": "Exécutez ceci sur la machine qui fait tourner le control plane, avec l'utilisateur propriétaire de son répertoire de données. Vous n'avez besoin ni d'e-mail ni d'une autre session.",
-    "alternativeNoEmail": "Ce serveur n'a pas d'e-mail configuré. Un code n'apparaît que dans un tableau de bord où vous êtes déjà connecté. Sinon, approuvez depuis le serveur ci-dessus."
+    "serverTitle": "Ou exécutez sur le serveur",
+    "serverNote": "Installation personnalisée sans le service standard ? Ajoutez APP_DATA_DIR=/path/to/data après sudo.",
+    "vmNote": "Exécutez-la dans la VM : {{command}}",
+    "startAgain": "Recommencer",
+    "reconnecting": "Reconnexion..."
   },
   "twoFactor": {
     "codeLabel": "Code d'authentification",
@@ -100,7 +100,10 @@
     "studioLabel": "GLINR Studios (s'ouvre dans un nouvel onglet)"
   },
   "passkey": {
-    "discoverable": "Se connecter avec une passkey"
+    "discoverable": "Se connecter avec une passkey",
+    "cancelled": "Demande de passkey fermée.",
+    "timeout": "La demande de passkey a expiré.",
+    "retry": "Réessayer"
   },
   "approvalCard": {
     "title": "Approuver cette connexion ?",
@@ -317,11 +320,14 @@
     "signingIn": "Connexion en cours..."
   },
   "otherWays": {
-    "title": "Autres moyens de se connecter",
+    "label": "Autres façons de se connecter",
+    "code": "Utiliser un code",
+    "terminal": "Utiliser votre terminal",
+    "terminalNeeds": "Fonctionne seulement si la CLI est déjà connectée à ce serveur.",
+    "terminalOpens": "Un onglet du navigateur s'ouvre, déjà connecté.",
+    "terminalFallback": "La CLI n'est pas encore connectée ? Connectez-la :",
     "noEmail": "L'e-mail n'est pas configuré ici : un code de connexion n'arrive que sur un tableau de bord déjà connecté. Sinon, utilisez votre mot de passe, votre terminal ou l'hôte du serveur.",
-    "desktop": "Se connecter avec ce Mac",
-    "terminal": "Depuis un terminal déjà connecté, exécutez :",
-    "host": "Accès perdu ? Toute personne ayant accès au serveur peut récupérer le compte, voir le lien d'aide ci-dessous."
+    "desktop": "Se connecter avec ce Mac"
   },
   "link": {
     "confirmTitle": "Se connecter en tant que {{email}} ?",
@@ -332,5 +338,8 @@
     "switchBody": "Ce navigateur est connecté en tant que {{current}}. Ce lien connecte un autre compte, {{email}}. Changer de compte met fin à votre session actuelle.",
     "switch": "Changer de compte",
     "stay": "Rester connecté"
+  },
+  "setup": {
+    "tokenHint": "Affiché à la fin de l'installation. Pour le revoir, exécutez ceci sur le serveur :"
   }
 }

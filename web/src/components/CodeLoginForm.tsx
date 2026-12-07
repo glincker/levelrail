@@ -33,10 +33,12 @@ export function CodeLoginForm({
   username,
   onUsernameChange,
   onBack,
+  noEmail = false,
 }: {
   username: string
   onUsernameChange: (value: string) => void
   onBack: () => void
+  noEmail?: boolean
 }) {
   const { t } = useTranslation('signIn')
   const brand = useBrand()
@@ -111,6 +113,11 @@ export function CodeLoginForm({
         }}
       >
         <p className="text-sm text-muted-foreground">{t('code.requestHint')}</p>
+        {noEmail ? (
+          <p role="status" className="text-xs text-muted-foreground">
+            {t('otherWays.noEmail')}
+          </p>
+        ) : null}
         <Field>
           <FieldLabel htmlFor="code-login-username">
             {t('code.username')}

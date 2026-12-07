@@ -38,6 +38,7 @@ const NOT_NAV_PAGES: Record<string, string> = {
   certificates: 'redirects to the Domains certificates tab',
   // Integrations hub lives at /integrations, this route only redirects there.
   integrations: 'redirects to /integrations',
+  'import-platform': 'redirects to /migrate',
 }
 
 const allItems = settingsNavSections.flatMap((s) =>

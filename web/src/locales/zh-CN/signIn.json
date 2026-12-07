@@ -22,18 +22,18 @@
   },
   "approval": {
     "waitingTitle": "批准此次登录",
-    "waitingHint": "你的密码正确，但此浏览器是新的。请打开一个你已登录的仪表盘，选择“批准”并输入这个数字。或者在那里运行 {{cli}}。",
+    "waitingHint": "密码正确，但这是一个新浏览器。请在已登录的控制台中批准，并输入此数字。",
     "matchLabel": "批准时请输入这个数字",
-    "reference": "请求 {{id}}",
     "denied": "此次登录已在另一个会话中被拒绝。",
-    "expired": "没有人在规定时间内批准此次登录。请返回并重新登录以获取新的请求。",
-    "alternative": "手边没有其他设备？使用发送到你邮箱的验证码登录。",
+    "expired": "此登录请求已过期。",
     "back": "返回登录",
     "matchAria": "匹配数字 {{number}}",
     "countdown": "将在 {{time}} 后过期",
-    "hostTitle": "没有其他已登录的设备？在服务器上批准",
-    "hostHint": "请在运行控制平面的机器上，以拥有其数据目录的用户身份运行此命令。你不需要邮箱或其他会话。",
-    "alternativeNoEmail": "此服务器没有设置邮件。验证码只会出现在你已登录的仪表盘中。否则，请按上面的说明在服务器上批准。"
+    "serverTitle": "或在服务器上运行",
+    "serverNote": "自定义部署且未使用标准服务？请在 sudo 后添加 APP_DATA_DIR=/path/to/data。",
+    "vmNote": "在虚拟机内运行：{{command}}",
+    "startAgain": "重新开始",
+    "reconnecting": "正在重新连接..."
   },
   "twoFactor": {
     "codeLabel": "验证器代码",
@@ -98,7 +98,10 @@
     "studioLabel": "GLINR Studios（在新标签页中打开）"
   },
   "passkey": {
-    "discoverable": "使用通行密钥登录"
+    "discoverable": "使用通行密钥登录",
+    "cancelled": "通行密钥提示已关闭。",
+    "timeout": "通行密钥提示已超时。",
+    "retry": "重试"
   },
   "approvalCard": {
     "title": "批准此次登录？",
@@ -305,11 +308,14 @@
     "signingIn": "登录中..."
   },
   "otherWays": {
-    "title": "其他登录方式",
+    "label": "其他登录方式",
+    "code": "使用验证码",
+    "terminal": "使用终端",
+    "terminalNeeds": "仅当 CLI 已登录此服务器时可用。",
+    "terminalOpens": "浏览器将打开一个已登录的标签页。",
+    "terminalFallback": "CLI 尚未登录？请先登录：",
     "noEmail": "这里未配置电子邮件，因此登录验证码只会发送到已登录的控制台。否则请使用密码、终端或服务器主机。",
-    "desktop": "使用这台 Mac 登录",
-    "terminal": "在已登录的终端中运行：",
-    "host": "无法访问？能够访问服务器主机的人可以恢复账户，请参阅下方的帮助链接。"
+    "desktop": "使用这台 Mac 登录"
   },
   "link": {
     "confirmTitle": "以 {{email}} 身份登录？",
@@ -320,5 +326,8 @@
     "switchBody": "此浏览器当前登录的是 {{current}}。此链接将登录另一个账户 {{email}}。切换会结束您当前的会话。",
     "switch": "切换账户",
     "stay": "保持登录"
+  },
+  "setup": {
+    "tokenHint": "安装结束时会显示。如需再次查看，请在服务器上运行："
   }
 }

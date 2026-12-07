@@ -68,14 +68,16 @@ async function request<T>(
   return (await res.json()) as T
 }
 
+export function ciTrustsQueryOptions(appName: string) {
+  return queryOptions({
+    queryKey: ciDeployKeys.trusts(appName),
+    queryFn: () =>
+      request<CITrust[]>(`${base(appName)}/trusts`, undefined, 'list trusts'),
+  })
+}
+
 export function useCITrusts(appName: string) {
-  return useSuspenseQuery(
-    queryOptions({
-      queryKey: ciDeployKeys.trusts(appName),
-      queryFn: () =>
-        request<CITrust[]>(`${base(appName)}/trusts`, undefined, 'list trusts'),
-    }),
-  )
+  return useSuspenseQuery(ciTrustsQueryOptions(appName))
 }
 
 export function useCIWorkflow(appName: string) {

@@ -77,20 +77,18 @@
   },
   {
     "Step": "login begin for an unknown user",
-    "Status": 401,
+    "Status": 200,
     "Body": {
-      "code": "unauthorized",
-      "error": "no passkey available for this account",
-      "request_id": "\u003credacted\u003e"
+      "options": "\u003credacted\u003e",
+      "session_id": "\u003credacted\u003e"
     }
   },
   {
     "Step": "login begin with no passkey registered",
-    "Status": 401,
+    "Status": 200,
     "Body": {
-      "code": "unauthorized",
-      "error": "no passkey available for this account",
-      "request_id": "\u003credacted\u003e"
+      "options": "\u003credacted\u003e",
+      "session_id": "\u003credacted\u003e"
     }
   },
   {

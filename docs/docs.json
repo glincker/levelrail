@@ -173,6 +173,25 @@
         "tab": "How-to guides",
         "groups": [
           {
+            "group": "How-to",
+            "pages": [
+              "how-to/index",
+              "how-to/deploy-a-docker-app",
+              "how-to/deploy-from-git",
+              "how-to/add-a-domain-with-https",
+              "how-to/set-environment-variables-and-secrets",
+              "how-to/view-logs",
+              "how-to/back-up-a-database",
+              "how-to/roll-back-a-deploy",
+              "how-to/set-up-alerts",
+              "how-to/publish-a-status-page",
+              "how-to/add-another-server",
+              "how-to/install-a-one-click-template",
+              "how-to/let-an-app-sleep-when-idle"
+            ],
+            "icon": "/assets/icons/list-bullets.svg"
+          },
+          {
             "group": "Essentials",
             "pages": [
               "doctor-and-import",

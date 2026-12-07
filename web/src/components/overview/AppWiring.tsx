@@ -265,6 +265,7 @@ function Center({
       <Link
         to="/apps/$name/deploy-settings"
         params={{ name: app.name }}
+        search={{ panel: 'strategy' }}
         className={buttonVariants({ size: 'xs' })}
       >
         {t('wiring.openSettings')}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CountdownGlassIcon,
@@ -8,17 +8,18 @@ import {
 import { useFinishSignIn } from '../queries/auth'
 import { useQuery } from '@tanstack/react-query'
 import {
+  approvalPollDelay,
+  isTransientPollError,
   loginOptionsQueryOptions,
   pollLoginApproval,
   type ApprovalPollStatus,
 } from '../queries/signIn'
 import { useBrand } from '../hooks/useBrand'
-import { cliCommand } from '../lib/cliCommand'
-import { Alert, AlertDescription } from './ui/alert'
+import { clientLongName, hostCommand } from '../lib/cliCommand'
 import { Button } from './ui/button'
 import { TwoFactorVerifyForm } from './TwoFactorVerifyForm'
-
-const POLL_MS = 3000
+import { CopyLine } from './LockedOutDialog'
+import { Alert, AlertDescription } from './ui/alert'
 
 // Shown after a correct password from a new browser: polls until another
 // session approves or denies it. The poll is bound to this browser's cookie.
@@ -38,11 +39,21 @@ export function NewDeviceApprovalWait({
   const { t } = useTranslation('signIn')
   const brand = useBrand()
   const finish = useFinishSignIn()
+  // A new callback identity must not restart the poll and drop its backoff.
+  const finishRef = useRef(finish)
+  useEffect(() => {
+    finishRef.current = finish
+  }, [finish])
   const options = useQuery(loginOptionsQueryOptions())
-  const emailConfigured = options.data?.email_configured ?? true
-  const hostCommand = `${brand.BinaryName || 'levelrail'} approve-signin ${approvalId} --match ${matchNumber}`
+  const localVM = options.data?.local_vm === true
+  const command = hostCommand(
+    brand,
+    `approve-signin ${approvalId} --match ${matchNumber}`,
+    localVM,
+  )
   const [status, setStatus] = useState<ApprovalPollStatus>('pending')
   const [mfaToken, setMfaToken] = useState<string | null>(null)
+  const [reconnecting, setReconnecting] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const [totalSeconds] = useState(() =>
     Math.max(
@@ -64,24 +75,48 @@ export function NewDeviceApprovalWait({
     if (status !== 'pending') {
       return
     }
-    const id = window.setInterval(() => {
+    let stopped = false
+    let failures = 0
+    let timer = 0
+    const deadline = new Date(expiresAt).getTime()
+    const schedule = (delay: number) => {
+      timer = window.setTimeout(poll, delay)
+    }
+    const poll = () => {
       pollLoginApproval()
         .then((res) => {
+          if (stopped) return
+          failures = 0
+          setReconnecting(false)
           if (res.status === 'approved' && res.mfa_required && res.mfa_token) {
             setMfaToken(res.mfa_token)
           } else if (res.status === 'approved' && res.username) {
-            finish(res.username)
+            finishRef.current(res.username)
           }
           setStatus(res.status)
+          if (res.status === 'pending' && Date.now() < deadline) {
+            schedule(approvalPollDelay(0))
+          }
         })
-        .catch(() => {
-          setStatus('expired')
+        .catch((error: unknown) => {
+          if (stopped) return
+          if (!isTransientPollError(error)) {
+            setStatus('expired')
+            return
+          }
+          failures += 1
+          setReconnecting(true)
+          if (Date.now() < deadline) {
+            schedule(approvalPollDelay(failures, error))
+          }
         })
-    }, POLL_MS)
-    return () => {
-      window.clearInterval(id)
     }
-  }, [status, finish])
+    schedule(approvalPollDelay(0))
+    return () => {
+      stopped = true
+      window.clearTimeout(timer)
+    }
+  }, [status, expiresAt])
 
   if (mfaToken) {
     return <TwoFactorVerifyForm mfaToken={mfaToken} onBack={onBack} />
@@ -111,9 +146,7 @@ export function NewDeviceApprovalWait({
             {t('approval.waitingTitle')}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {t('approval.waitingHint', {
-              cli: cliCommand(brand, 'auth code'),
-            })}
+            {t('approval.waitingHint')}
           </p>
           {matchNumber > 0 ? (
             <div>
@@ -144,53 +177,86 @@ export function NewDeviceApprovalWait({
           <p className="sr-only" role="status" aria-live="polite">
             {t('approval.countdown', { time: formatRemaining(announced) })}
           </p>
-          <p className="font-mono text-xs text-muted-foreground">
-            {t('approval.reference', { id: approvalId })}
-          </p>
         </section>
       ) : (
-        <Alert variant="destructive">
-          <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
-          <AlertDescription>
-            {effective === 'denied'
-              ? t('approval.denied')
-              : t('approval.expired')}
-          </AlertDescription>
-        </Alert>
+        <ApprovalEnded denied={effective === 'denied'} onStartAgain={onBack} />
       )}
-      {effective === 'pending' ? (
-        <details className="rounded-lg border border-border bg-card p-3 text-left">
-          <summary className="cursor-pointer text-sm font-medium text-foreground">
-            {t('approval.hostTitle')}
-          </summary>
-          <p className="mt-2 text-xs text-muted-foreground">
-            {t('approval.hostHint')}
+      {effective === 'pending' && reconnecting ? <Reconnecting /> : null}
+      {effective === 'pending' && matchNumber > 0 ? (
+        <section
+          aria-labelledby="approval-server"
+          className="space-y-2 rounded-lg border border-border bg-card p-3"
+        >
+          <h3 id="approval-server" className="text-sm font-medium">
+            {t('approval.serverTitle')}
+          </h3>
+          <CopyLine value={command} />
+          <p className="text-xs text-muted-foreground">
+            {localVM
+              ? t('approval.vmNote', {
+                  command: `${clientLongName(brand)} vm shell`,
+                })
+              : t('approval.serverNote')}
           </p>
-          <code className="mt-2 block overflow-x-auto rounded-md bg-muted px-3 py-2 font-mono text-xs text-foreground">
-            {hostCommand}
-          </code>
-        </details>
+        </section>
       ) : null}
-      <p className="text-xs text-muted-foreground">
-        {emailConfigured
-          ? t('approval.alternative')
-          : t('approval.alternativeNoEmail')}
-      </p>
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full"
-        onClick={onUseCode}
+      {effective === 'pending' ? (
+        <>
+          {options.data?.code_login === false ? null : (
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={onUseCode}
+            >
+              {t('code.useCode')}
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="link"
+            className="w-full text-xs text-muted-foreground"
+            onClick={onBack}
+          >
+            {t('approval.back')}
+          </Button>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
+export function Reconnecting() {
+  const { t } = useTranslation('signIn')
+  return (
+    <p role="status" className="text-center text-xs text-muted-foreground">
+      {t('approval.reconnecting')}
+    </p>
+  )
+}
+
+// Expiry is expected and calm; only a denial is an error.
+export function ApprovalEnded({
+  denied,
+  onStartAgain,
+}: {
+  denied: boolean
+  onStartAgain: () => void
+}) {
+  const { t } = useTranslation('signIn')
+  return (
+    <div className="space-y-3">
+      <Alert
+        role={denied ? 'alert' : 'status'}
+        variant={denied ? 'destructive' : 'default'}
       >
-        {t('code.useCode')}
-      </Button>
-      <Button
-        type="button"
-        variant="link"
-        className="w-full text-xs text-muted-foreground"
-        onClick={onBack}
-      >
-        {t('approval.back')}
+        <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
+        <AlertDescription>
+          {denied ? t('approval.denied') : t('approval.expired')}
+        </AlertDescription>
+      </Alert>
+      <Button type="button" className="w-full" onClick={onStartAgain}>
+        {t('approval.startAgain')}
       </Button>
     </div>
   )

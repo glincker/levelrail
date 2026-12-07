@@ -23,7 +23,6 @@ import { OAuthButtons } from './OAuthButtons'
 import { OAuthErrorBanner } from './OAuthErrorBanner'
 import { SsoAutoRedirect } from './SsoAutoRedirect'
 import { SignInFlow } from './SignInFlow'
-import { SignInOtherWays } from './SignInOtherWays'
 import { SessionLinkPanel } from './SessionLinkPanel'
 import { InsecureConnectionBanner } from './InsecureConnectionBanner'
 import { ThemeToggle } from './ThemeToggle'
@@ -31,7 +30,6 @@ import { HeaderLanguageSelect } from './language/HeaderLanguageSelect'
 import { BrandMarkGlyph } from './BrandMarkGlyph'
 import { BrandWordmark } from './BrandWordmark'
 import { LoginBrandPanel } from './LoginBrandPanel'
-import { LockedOutDialog } from './LockedOutDialog'
 import { LoginAttribution } from './LoginAttribution'
 import { Display, Eyebrow, Lede } from './ui/typography'
 
@@ -110,6 +108,7 @@ export function LoginScreen({
       username={username}
       onUsernameChange={setUsername}
       resumeApprovalId={resumeApprovalId}
+      providers={<OAuthButtons />}
     />
   )
 
@@ -255,8 +254,7 @@ export function LoginScreen({
             ) : (
               <div className="space-y-3">{signInContent}</div>
             )}
-            <OAuthButtons />
-            {isRegister ? null : <SignInOtherWays />}
+            {isRegister ? <OAuthButtons /> : null}
             <DemoLoginEntry />
           </div>
 
@@ -304,11 +302,6 @@ export function LoginScreen({
           ) : null}
         </main>
 
-        {isRegister ? null : (
-          <footer className="relative z-10 mx-auto w-full max-w-sm">
-            <LockedOutDialog />
-          </footer>
-        )}
         <footer className="mx-auto w-full max-w-sm">
           <LoginAttribution />
         </footer>

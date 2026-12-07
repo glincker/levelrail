@@ -901,8 +901,7 @@
         "sso_not_provisioned": "你的账户尚未在此处创建。请让管理员邀请你，或开启自动创建账户。",
         "sso_no_role": "你的身份提供商组不授予此处的访问权限。请让管理员将你的某个组映射到一个角色。",
         "sso_no_email": "你的身份提供商没有发送邮箱地址，因此无法匹配账户。",
-        "account_disabled": "此账户已被停用。请让管理员恢复访问。",
-        "sso_root_not_linkable": "此邮箱属于管理员账户，无法通过单点登录关联。请使用密码登录。"
+        "account_disabled": "此账户已被停用。请让管理员恢复访问。"
       },
       "ssoEmail": "工作邮箱",
       "ssoContinue": "使用 SSO 继续",
@@ -1005,7 +1004,6 @@
     "title": "从服务器上重新登录",
     "description": "这些命令在托管控制平面的机器上运行，需以可读取其数据目录的用户身份执行。这里的一切都不需要邮件或另一个已登录的浏览器。",
     "copy": "复制命令",
-    "footer": "如果数据目录不是默认位置，请在命令前设置 APP_DATA_DIR。",
     "vm": {
       "title": "重新访问这台 Mac 上的实例",
       "description": "此服务器运行在由 Mac 应用管理的虚拟机中,因此无法直接在 Mac 终端中运行主机命令。"
@@ -1029,15 +1027,12 @@
         "title": "获取短期 root 令牌",
         "body": "用于在无法使用仪表盘时通过 CLI 修复设置。它会自动过期。"
       },
-      "approve": {
-        "title": "批准等待中的登录",
-        "body": "使用请求 ID 以及新浏览器审批界面上显示的数字。"
-      },
       "twofactor": {
         "title": "丢失了验证器",
         "body": "重置密码并移除该账户的双重验证。"
       }
-    }
+    },
+    "approvalNote": "对于正在等待批准的登录，批准界面会显示准确的命令。"
   },
   "pages": {
     "title": "页面",
@@ -1084,20 +1079,6 @@
     "rebuildNoCache": "不使用缓存重新构建"
   },
   "deploySettings": {
-    "nav": {
-      "label": "部署设置分区"
-    },
-    "flow": {
-      "title": "你的部署如何运作",
-      "build": "构建",
-      "push": "推送",
-      "rollout": "发布",
-      "healthCheck": "健康检查",
-      "buildHint": "把你的源码变成镜像。",
-      "pushHint": "存储镜像，使任何节点都能运行它。",
-      "rolloutHint": "启动新副本并切换流量。",
-      "healthCheckHint": "在新版本保持上线之前，确认它是健康的。"
-    },
     "recommended": "留空的字段使用平台默认值，以灰色显示在字段内。",
     "groups": {
       "build": {
@@ -1134,15 +1115,18 @@
       "freeze": "在你选择的时间窗口（例如假期）内阻止自动部署。",
       "scheduled": "把一次部署排入队列，在你选择的稍后时间运行。",
       "cancelSuperseded": "当更新的部署到来时，取消排队中较旧的部署。",
-      "preview": "为每个拉取请求构建应用的临时副本。",
+      "preview": "为每次部署生成缩略图，显示在部署历史中。",
       "imageAutoUpdate": "当你的标签有更新的镜像发布时自动重新部署。",
       "badge": "显示可嵌入 README 的实时部署状态徽章。",
       "githubActions": "允许 GitHub Actions 工作流部署此应用。",
       "ciDeploy": "为你的 CI 系统提供用于部署此应用的令牌和命令。",
       "rolloutPolicy": "限制滚动发布期间可额外增加或不可用的副本数量。",
-      "buildRunner": "选择此应用在哪个构建节点上构建,或交给全局策略决定。"
-    },
-    "whatItDoes": "作用："
+      "buildRunner": "选择此应用在哪个构建节点上构建,或交给全局策略决定。",
+      "imageRetention": "删除此应用的旧镜像，保留你指定的数量。",
+      "appExpiry": "在指定日期停止应用，宽限期过后删除。",
+      "restartSchedule": "按 cron 或固定间隔重启应用。",
+      "ciTemplates": "提供适用于你的 CI 系统的流水线文件。"
+    }
   },
   "cardSkeleton": {
     "loading": "加载中"

@@ -22,7 +22,7 @@ func TestRecoverAdminReset2FA(t *testing.T) {
 		}
 		return out.String()
 	}
-	run("--password", "first-password-123")
+	run("--create", "--password", "first-password-123")
 	db, err := open(ctx)
 	if err != nil {
 		t.Fatal(err)

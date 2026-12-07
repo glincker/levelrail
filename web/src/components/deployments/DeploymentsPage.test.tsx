@@ -25,6 +25,7 @@ vi.mock('@tanstack/react-router', async (orig) => ({
   Link: ({ children }: { children?: React.ReactNode }) => (
     <a href="/">{children}</a>
   ),
+  useRouter: () => ({ routesByPath: {} }),
 }))
 
 class FakeEventSource {

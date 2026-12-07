@@ -31,6 +31,7 @@ type oauthSettled struct {
 	user    store.User
 	session string
 	created bool
+	back    string // validated path to land on, empty means home
 }
 
 // oauthDesiredRole picks the role a sign-in earns: the best group mapping, else
@@ -228,10 +229,10 @@ func (rt *Router) finishOAuthSignIn(w http.ResponseWriter, r *http.Request, prov
 		redirectOAuthError(w, r, samlErrRateLimited)
 		return
 	case hold != nil:
-		http.Redirect(w, r, "/login?approval="+url.QueryEscape(hold.approval.ID), http.StatusFound)
+		http.Redirect(w, r, approvalWaitURL(hold.approval.ID, s.back), http.StatusFound)
 		return
 	}
 	rt.finishLibSession(w, r, s.user, s.session)
 	rt.auditOAuth(r, s.user, auditActionOIDCSignedIn, provider, nil)
-	http.Redirect(w, r, "/oauth/complete", http.StatusFound)
+	http.Redirect(w, r, signInDoneURL(s.back), http.StatusFound)
 }

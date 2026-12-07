@@ -1,5 +1,5 @@
-// Single source for the settings groups so the nav, the flow strip and the
-// group sections cannot drift apart.
+// Single source for the settings stages so the pipeline and the grouped rows
+// cannot drift apart.
 export const SETTINGS_GROUP_IDS = [
   'build',
   'run',
@@ -8,10 +8,6 @@ export const SETTINGS_GROUP_IDS = [
 ] as const
 
 export type SettingsGroupId = (typeof SETTINGS_GROUP_IDS)[number]
-
-export function cardAnchor(card: string): string {
-  return `card-${card}`
-}
 
 // Keys of deploySettings.cards in common.json; typed so t() stays checked.
 export type SettingsCardKey =
@@ -38,3 +34,7 @@ export type SettingsCardKey =
   | 'badge'
   | 'githubActions'
   | 'ciDeploy'
+  | 'imageRetention'
+  | 'appExpiry'
+  | 'restartSchedule'
+  | 'ciTemplates'

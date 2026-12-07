@@ -12,6 +12,8 @@ If sign-in is broken (a lost password, passkeys that cannot work without HTTPS, 
 sudo APP_DATA_DIR=/var/lib/levelrail-data /usr/local/bin/levelrail recover-admin --username admin
 ```
 
+The username must already exist: a name that does not match stops with the list of admin accounts. Add `--create` to make a new root account.
+
 Lost your authenticator and recovery codes too? Add `--reset-2fa`. It removes two-factor authentication from that account (passkeys are kept), revokes its sessions and trusted browsers, and writes an audit entry. It runs only on the server host; there is no HTTP equivalent.
 
 Another root user can also reset it from Settings > Users, or with `levelrail-cli users reset-2fa <id>`. Both ask you to confirm it is you, and neither works on your own account. The wrong-code budget and lockout length are the `auth.mfa_max_failures` and `auth.mfa_lockout` settings.

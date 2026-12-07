@@ -143,7 +143,7 @@ func TestRunRecoverAdmin_GeneratesAndPrintsPasswordWhenOmitted(t *testing.T) {
 	var stdout bytes.Buffer
 
 	// Each call reopens the same file, since runRecoverAdmin closes the store it is handed.
-	err := runRecoverAdmin(ctx, logger, []string{"--username", "admin"}, &stdout, func(ctx context.Context) (*store.DB, error) {
+	err := runRecoverAdmin(ctx, logger, []string{"--username", "admin", "--create"}, &stdout, func(ctx context.Context) (*store.DB, error) {
 		return store.Open(ctx, dbPath)
 	})
 	if err != nil {
@@ -191,7 +191,7 @@ func TestRunRecoverAdmin_UsesExplicitPasswordWithoutPrintingIt(t *testing.T) {
 	logger := slog.New(slog.NewTextHandler(bytes.NewBuffer(nil), nil))
 	var stdout bytes.Buffer
 
-	err := runRecoverAdmin(ctx, logger, []string{"--username", "admin", "--password", "explicit-pass-1"}, &stdout, func(ctx context.Context) (*store.DB, error) {
+	err := runRecoverAdmin(ctx, logger, []string{"--username", "admin", "--create", "--password", "explicit-pass-1"}, &stdout, func(ctx context.Context) (*store.DB, error) {
 		return store.Open(ctx, dbPath)
 	})
 	if err != nil {
@@ -238,7 +238,7 @@ func TestRunRecoverAdmin_RetiresSignInGrants(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "levelrail.db")
 	logger := slog.New(slog.NewTextHandler(bytes.NewBuffer(nil), nil))
 	open := func(ctx context.Context) (*store.DB, error) { return store.Open(ctx, dbPath) }
-	args := []string{"--username", "admin", "--password", "explicit-pass-1"}
+	args := []string{"--username", "admin", "--create", "--password", "explicit-pass-1"}
 	if err := runRecoverAdmin(ctx, logger, args, &bytes.Buffer{}, open); err != nil {
 		t.Fatal(err)
 	}
@@ -313,5 +313,37 @@ func TestRunRecoverAdmin_RetiresSignInGrants(t *testing.T) {
 				t.Fatalf("revoked = %v, want %v", got, tt.revoked)
 			}
 		})
+	}
+}
+
+func TestRunRecoverAdmin_UnknownNameNeedsCreate(t *testing.T) {
+	ctx := context.Background()
+	dbPath := filepath.Join(t.TempDir(), "levelrail.db")
+	logger := slog.New(slog.NewTextHandler(bytes.NewBuffer(nil), nil))
+	open := func(ctx context.Context) (*store.DB, error) { return store.Open(ctx, dbPath) }
+	run := func(args ...string) (string, error) {
+		var out bytes.Buffer
+		err := runRecoverAdmin(ctx, logger, args, &out, open)
+		return out.String(), err
+	}
+	out, err := run("--username", "admin", "--create")
+	if err != nil || !strings.Contains(out, `created root account "admin"`) {
+		t.Fatalf("create: %v, %q", err, out)
+	}
+	out, err = run("--username", "admin")
+	if err != nil || !strings.Contains(out, `reset existing account "admin"`) {
+		t.Fatalf("reset: %v, %q", err, out)
+	}
+	_, err = run("--username", "admni")
+	if err == nil || !strings.Contains(err.Error(), `"admin"`) || !strings.Contains(err.Error(), "--create") {
+		t.Fatalf("typo error = %v, want the admin list and --create", err)
+	}
+	db, err := open(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	if _, err := db.GetUserByEmail(ctx, "admni"); !errors.Is(err, store.ErrUserNotFound) {
+		t.Fatalf("typo created a user: %v", err)
 	}
 }

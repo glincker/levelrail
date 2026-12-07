@@ -664,8 +664,7 @@
         "sso_not_provisioned": "Tu cuenta aún no está configurada aquí. Pide a un administrador que te invite o que active la creación automática de cuentas.",
         "sso_no_role": "Los grupos de tu proveedor de identidad no dan acceso aquí. Pide a un administrador que asigne uno de tus grupos a un rol.",
         "sso_no_email": "Tu proveedor de identidad no envió una dirección de correo, por lo que no se pudo asociar ninguna cuenta.",
-        "account_disabled": "Esta cuenta está desactivada. Pide a un administrador que restablezca el acceso.",
-        "sso_root_not_linkable": "Este correo pertenece a una cuenta de administrador que no se puede vincular mediante inicio de sesión único. Inicia sesión con tu contraseña."
+        "account_disabled": "Esta cuenta está desactivada. Pide a un administrador que restablezca el acceso."
       },
       "ssoCheck": "Continuar",
       "ssoContinue": "Continuar con SSO",
@@ -696,7 +695,6 @@
     "title": "Vuelve a entrar desde el servidor",
     "description": "Esto se ejecuta en la máquina que aloja el plano de control, con un usuario que pueda leer su directorio de datos. Nada de esto necesita correo ni otro navegador con sesión iniciada.",
     "copy": "Copiar comando",
-    "footer": "Si el directorio de datos no es el predeterminado, define APP_DATA_DIR delante del comando.",
     "vm": {
       "title": "Recupera el acceso a esta instancia del Mac",
       "description": "Este servidor se ejecuta en una máquina virtual gestionada por la app de Mac, así que los comandos del host no se pueden ejecutar directamente en el terminal del Mac."
@@ -720,15 +718,12 @@
         "title": "Obtener un token raíz de corta duración",
         "body": "Para corregir ajustes desde la CLI cuando no se puede usar el panel. Caduca por sí solo."
       },
-      "approve": {
-        "title": "Aprobar un inicio de sesión en espera",
-        "body": "Usa el identificador de la solicitud y el número que aparece en la pantalla de aprobación del navegador nuevo."
-      },
       "twofactor": {
         "title": "Perdiste tu autenticador",
         "body": "Restablece la contraseña y quita la verificación en dos pasos de esa cuenta."
       }
-    }
+    },
+    "approvalNote": "Para un inicio de sesión pendiente de aprobación, la pantalla de aprobación muestra el comando exacto."
   },
   "pages": {
     "title": "Páginas",
@@ -767,20 +762,6 @@
     "rebuildNoCache": "Reconstruir sin caché"
   },
   "deploySettings": {
-    "nav": {
-      "label": "Secciones de ajustes de despliegue"
-    },
-    "flow": {
-      "title": "Cómo funciona tu despliegue",
-      "build": "Compilación",
-      "push": "Subida",
-      "rollout": "Despliegue gradual",
-      "healthCheck": "Comprobación de estado",
-      "buildHint": "Convierte tu código fuente en una imagen.",
-      "pushHint": "Guarda la imagen para que cualquier nodo pueda ejecutarla.",
-      "rolloutHint": "Inicia nuevas réplicas y redirige el tráfico hacia ellas.",
-      "healthCheckHint": "Confirma que la nueva versión está sana antes de mantenerla activa."
-    },
     "recommended": "Los campos vacíos usan el valor predeterminado de la plataforma, que aparece en gris dentro del campo.",
     "groups": {
       "build": {
@@ -816,16 +797,19 @@
       "freeze": "Bloquea los despliegues automáticos durante las ventanas que elijas, como un festivo.",
       "scheduled": "Pone en cola un despliegue para que se ejecute más tarde, en el momento que elijas.",
       "cancelSuperseded": "Cancela los despliegues en cola más antiguos cuando llega uno más reciente.",
-      "preview": "Crea una copia temporal de tu aplicación para cada pull request.",
+      "preview": "Toma una miniatura de cada despliegue y la muestra en el historial.",
       "imageAutoUpdate": "Vuelve a desplegar automáticamente cuando se publica una imagen más reciente para tu etiqueta.",
       "badge": "Muestra una insignia de estado de despliegue en vivo que puedes incrustar en un README.",
       "githubActions": "Permite que un flujo de trabajo de GitHub Actions despliegue esta aplicación.",
       "ciDeploy": "Da a tu sistema de CI un token y un comando para desplegar esta aplicación.",
       "rolloutPolicy": "Limita cuántas réplicas pueden sobrar o no estar disponibles durante una actualización progresiva.",
       "predeploySnapshot": "Hace una copia de seguridad de las bases de datos vinculadas antes de cada despliegue, para que una reversión también pueda restaurar los datos.",
-      "buildRunner": "Elige en qué nodo de build se compila esta app, o deja que decida la estrategia global."
-    },
-    "whatItDoes": "Qué hace esto:"
+      "buildRunner": "Elige en qué nodo de build se compila esta app, o deja que decida la estrategia global.",
+      "imageRetention": "Borra imágenes antiguas de esta app y conserva las que elijas.",
+      "appExpiry": "Detiene la app en la fecha elegida y la borra tras un periodo de gracia.",
+      "restartSchedule": "Reinicia la app según un horario cron o por intervalo.",
+      "ciTemplates": "Te da un archivo de pipeline listo para tu sistema CI."
+    }
   },
   "cardSkeleton": {
     "loading": "Cargando"

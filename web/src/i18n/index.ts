@@ -95,6 +95,7 @@ export const NAMESPACES = [
   'appBulkResources',
   'appBulkScale',
   'sleepHistory',
+  'settingsKit',
   'sleepSchedules',
   'sleepBulk',
   'forms',
