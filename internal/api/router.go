@@ -484,6 +484,8 @@ type Router struct {
 	webhookRateLimit *apiRateLimiter
 	// webhookIPRateLimit is the same route's per-client-IP budget across all app names. nil means unthrottled.
 	webhookIPRateLimit *apiRateLimiter
+	// webhookGate caps inbound webhook handlers in flight across all senders (webhook_gate.go).
+	webhookGate webhookGate
 	// tokenRedeemRateLimit throttles the unauthenticated token-redeeming
 	// routes (reset-password, invite accept) per client IP. nil means unthrottled.
 	tokenRedeemRateLimit *apiRateLimiter

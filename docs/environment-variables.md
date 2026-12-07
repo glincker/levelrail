@@ -226,6 +226,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_API_CONDITIONAL_GET_MAX_BYTES` | [`api.conditional_get_max_bytes`](/runtime-settings#networking) | `4194304` |
 | `APP_API_MAX_BODY_BYTES` | [`api.max_body_bytes`](/runtime-settings#networking) | `16777216` |
 | `APP_API_MAX_HEADER_BYTES` | [`api.max_header_bytes`](/runtime-settings#networking) | `65536` |
+| `APP_API_WEBHOOK_MAX_CONCURRENT` | [`api.webhook_max_concurrent`](/runtime-settings#networking) | `32` |
+| `APP_API_WEBHOOK_MAX_PER_IP` | [`api.webhook_max_per_ip`](/runtime-settings#networking) | `0` |
+| `APP_API_WEBHOOK_QUEUE_WAIT_MS` | [`api.webhook_queue_wait_ms`](/runtime-settings#networking) | `2000` |
+| `APP_API_WEBHOOK_READ_TIMEOUT_MS` | [`api.webhook_read_timeout_ms`](/runtime-settings#networking) | `10000` |
 | `APP_BUNDLE_IMPORT_MAX_BYTES` | [`apps.bundle_import_max_bytes`](/runtime-settings#networking) | `4194304` |
 | `APP_BUNDLE_IMPORT_MAX_ENTRIES` | [`apps.bundle_import_max_entries`](/runtime-settings#networking) | `16` |
 | `APP_BUNDLE_IMPORT_MAX_ENTRY_BYTES` | [`apps.bundle_import_max_entry_bytes`](/runtime-settings#networking) | `1048576` |
@@ -918,6 +922,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CHANGES_STREAM_SETTLE` | [`events.changes_settle`](/runtime-settings#observability) | `250ms` |
 | `APP_MAX_LIVE_STREAMS` | [`events.max_live_streams`](/runtime-settings#observability) | `500` |
 | `APP_GC_PERCENT` | [`footprint.gc_percent`](/runtime-settings#observability) | `50` |
+| `APP_GOMEMLIMIT_MB` | [`footprint.memlimit_mb`](/runtime-settings#observability) | `0` |
 | `APP_GOMEMLIMIT_PERCENT` | [`footprint.memlimit_percent`](/runtime-settings#observability) | `80` |
 | `APP_MEM_TRIM_INTERVAL` | [`footprint.trim_interval`](/runtime-settings#observability) | `2m0s` |
 | `APP_MEM_TRIM_MIN_IDLE_MB` | [`footprint.trim_min_idle_mb`](/runtime-settings#observability) | `24` |

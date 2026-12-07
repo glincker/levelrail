@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -11,6 +12,7 @@ import (
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/lognorm"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // envChangeFeedRows bounds the history read per feed build.
@@ -79,16 +81,33 @@ func (rt *Router) protectedAppNames(r *http.Request) map[string]bool {
 	if rt.environments == nil {
 		return out
 	}
-	svcs, err := rt.apps.ListDesiredServices(r.Context())
+	svcs, err := rt.serviceLabelHeads(r.Context())
 	if err != nil {
 		return out
 	}
+	// One environment lookup per environment, not per app: the feed used to issue a query for every app.
+	protected := map[string]bool{}
 	for _, s := range svcs {
-		if rt.environmentProtected(r.Context(), s.EnvironmentID) {
+		p, seen := protected[s.EnvironmentID]
+		if !seen {
+			p = rt.environmentProtected(r.Context(), s.EnvironmentID)
+			protected[s.EnvironmentID] = p
+		}
+		if p {
 			out[s.Name] = true
 		}
 	}
 	return out
+}
+
+// serviceLabelHeads lists every app with only name, environment and labels when the store can, so fleet-wide feed checks skip decoding full rows.
+func (rt *Router) serviceLabelHeads(ctx context.Context) ([]store.DesiredService, error) {
+	if hs, ok := rt.apps.(interface {
+		ListServiceLabelHeads(context.Context) ([]store.DesiredService, error)
+	}); ok {
+		return hs.ListServiceLabelHeads(ctx)
+	}
+	return rt.apps.ListDesiredServices(ctx)
 }
 
 func sortedKeys(m map[string]bool) []string {

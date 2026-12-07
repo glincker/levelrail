@@ -134,6 +134,7 @@ func (rt *Router) Handler() http.Handler {
 
 	h := rt.stackLockMiddleware(capturePatternMiddleware(mux))
 	h = rt.bodyLimitMiddleware(h)
+	h = rt.webhookGateMiddleware(h)
 	h = rt.streamDrainMiddleware(h)
 	h = rt.accountEventMiddleware(h)
 	h = experimentalGateMiddleware(h)

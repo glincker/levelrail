@@ -298,6 +298,7 @@ func (s *bootState) startAlerting() {
 	go footprint.RunTrim(ctx, logger, os.Getenv, &footprint.LiveSettings{
 		GCPercent:       func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintGCPercent) },
 		MemLimitPercent: func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintMemLimitPercent) },
+		MemLimitMB:      func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintMemLimitMB) },
 		TrimInterval:    func(c context.Context) time.Duration { return rs.Duration(c, runtimesettings.KeyFootprintTrimInterval) },
 		TrimMinIdleMB:   func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintTrimMinIdleMB) },
 	})

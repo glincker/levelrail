@@ -152,7 +152,8 @@ func (rt *Router) liveSummarySignals(ctx context.Context, svcs []store.DesiredSe
 
 	c := &rt.appSummaryCache
 	out := make(map[string]liveSignals, len(svcs))
-	var due, cold []store.DesiredService
+	// Pointers, not copies: a cold cache claims every app and the wide struct copies dominated list allocations.
+	var due, cold []*store.DesiredService
 	for i := range svcs {
 		name := svcs[i].Name
 		if kinds[name] == appKindCron {
@@ -163,9 +164,9 @@ func (rt *Router) liveSummarySignals(ctx context.Context, svcs []store.DesiredSe
 			out[name] = sig
 		}
 		if claimed {
-			due = append(due, svcs[i])
+			due = append(due, &svcs[i])
 			if !show {
-				cold = append(cold, svcs[i])
+				cold = append(cold, &svcs[i])
 			}
 		}
 	}
@@ -191,7 +192,7 @@ func (rt *Router) liveSummarySignals(ctx context.Context, svcs []store.DesiredSe
 }
 
 // refreshLiveSignals reads the claimed apps off the request path, each within timeout, and closes the channel when done.
-func (rt *Router) refreshLiveSignals(ctx context.Context, due []store.DesiredService, kinds map[string]string, withDBSize bool, timeout time.Duration, maxEntries int) <-chan struct{} {
+func (rt *Router) refreshLiveSignals(ctx context.Context, due []*store.DesiredService, kinds map[string]string, withDBSize bool, timeout time.Duration, maxEntries int) <-chan struct{} {
 	c := &rt.appSummaryCache
 	// kinds is copied: the caller's map must not be read after the request returns.
 	own := make(map[string]string, len(due))
@@ -205,8 +206,7 @@ func (rt *Router) refreshLiveSignals(ctx context.Context, due []store.DesiredSer
 		defer c.wg.Done()
 		defer close(done)
 		instanceID := rt.summaryInstanceID(ctx)
-		for i := range due {
-			s := &due[i]
+		for _, s := range due {
 			key := summaryCacheKey(s.Name, withDBSize)
 			c.sem <- struct{}{}
 			batch.Add(1)

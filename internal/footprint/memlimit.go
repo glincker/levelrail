@@ -85,6 +85,21 @@ func ApplyMemoryLimitPercent(pct int, logger *slog.Logger) MemoryLimit {
 	return applied
 }
 
+// ApplyMemoryLimitMB sets a fixed soft limit in MiB; it works where container and host memory cannot be read.
+// A value under the safe floor falls back to the percent default so a typo cannot starve the heap.
+func ApplyMemoryLimitMB(mb int, logger *slog.Logger) MemoryLimit {
+	limit := int64(mb) << 20
+	if limit < minLimitBytes {
+		return ApplyMemoryLimitPercent(DefaultPercent, logger)
+	}
+	debug.SetMemoryLimit(limit)
+	if logger != nil {
+		logger.Info("footprint: memory limit set", slog.Int64("limit_bytes", limit), slog.String("source", "setting"))
+	}
+	applied = MemoryLimit{LimitBytes: limit, Source: "setting"}
+	return applied
+}
+
 var applied MemoryLimit
 
 // CurrentMemoryLimit returns what the last ApplyMemoryLimit call decided.

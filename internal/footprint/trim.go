@@ -51,8 +51,10 @@ const DefaultSettingsPoll = 30 * time.Second
 type LiveSettings struct {
 	GCPercent       func(context.Context) int
 	MemLimitPercent func(context.Context) int
-	TrimInterval    func(context.Context) time.Duration
-	TrimMinIdleMB   func(context.Context) int
+	// MemLimitMB is a fixed limit that wins over the percent when above 0.
+	MemLimitMB    func(context.Context) int
+	TrimInterval  func(context.Context) time.Duration
+	TrimMinIdleMB func(context.Context) int
 }
 
 // RunTrim returns heap the runtime is holding but not using to the OS. Boot allocates transient hundreds of MB (catalog parse, password hashing) and the scavenger gives it back slowly, so RSS stays high for no reason.
@@ -81,7 +83,7 @@ func RunTrim(ctx context.Context, logger *slog.Logger, getenv func(string) strin
 		return
 	}
 	var lastTrim time.Time
-	var lastGC, lastPct = -1, -1
+	var lastGC, lastPct, lastMB = -1, -1, -1
 	_ = Every(ctx, trimLoopName, DefaultSettingsPoll, logger, func(ctx context.Context) error {
 		if live.GCPercent != nil && getenv("GOGC") == "" {
 			if n := live.GCPercent(ctx); n > 0 && n != lastGC {
@@ -89,11 +91,8 @@ func RunTrim(ctx context.Context, logger *slog.Logger, getenv func(string) strin
 				lastGC = n
 			}
 		}
-		if live.MemLimitPercent != nil && getenv(EnvMemLimit) == "" {
-			if n := live.MemLimitPercent(ctx); n != lastPct {
-				ApplyMemoryLimitPercent(n, logger)
-				lastPct = n
-			}
+		if getenv(EnvMemLimit) == "" {
+			lastMB, lastPct = applyLiveMemLimit(ctx, live, logger, lastMB, lastPct)
 		}
 		if live.TrimInterval != nil {
 			every = live.TrimInterval(ctx)
@@ -109,6 +108,28 @@ func RunTrim(ctx context.Context, logger *slog.Logger, getenv func(string) strin
 		}
 		return nil
 	})
+}
+
+// applyLiveMemLimit applies the fixed MiB limit when set, else the percent, only when the chosen value changed.
+func applyLiveMemLimit(ctx context.Context, live *LiveSettings, logger *slog.Logger, lastMB, lastPct int) (int, int) {
+	mb := 0
+	if live.MemLimitMB != nil {
+		mb = live.MemLimitMB(ctx)
+	}
+	if int64(mb)<<20 >= minLimitBytes {
+		if mb != lastMB {
+			ApplyMemoryLimitMB(mb, logger)
+		}
+		return mb, -1
+	}
+	if live.MemLimitPercent == nil {
+		return 0, lastPct
+	}
+	if n := live.MemLimitPercent(ctx); n != lastPct || lastMB > 0 {
+		ApplyMemoryLimitPercent(n, logger)
+		return 0, n
+	}
+	return 0, lastPct
 }
 
 func trimIfIdle(minIdleMB uint64) {
