@@ -159,7 +159,9 @@ func (rt *Router) handleSetAppSleep(w http.ResponseWriter, r *http.Request) {
 	prev, _ := rt.appSleep.GetAppSleep(r.Context(), name)
 	actor := rt.eventActor(r)
 	if req.IdleMinutes == 0 {
-		woke, err := appsleep.Wake(r.Context(), rt.appSleep, rt.apps, rt.reconcileNudger, name, time.Now())
+		// One timestamp: companion wake events are matched to this app's by exact time.
+		start := time.Now()
+		woke, err := appsleep.Wake(r.Context(), rt.appSleep, rt.apps, rt.reconcileNudger, name, start)
 		if isImportBusy(err) {
 			writeImportBusy(w)
 			return
@@ -169,7 +171,7 @@ func (rt *Router) handleSetAppSleep(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if woke {
-			rt.recordSleepEvent(r.Context(), appsleep.WokeEvent(name, store.SleepReasonManual, actor, prev.Since, time.Now()))
+			rt.recordSleepEvent(r.Context(), appsleep.WokeEvent(name, store.SleepReasonManual, actor, prev.Since, start))
 		}
 	}
 	if err := rt.appSleep.SetAppSleepIdle(r.Context(), name, req.IdleMinutes, time.Now()); err != nil {
