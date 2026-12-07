@@ -321,7 +321,7 @@
       "hint": {
         "off": "Certificados públicos estão desligados neste servidor.",
         "pending": "Emitido automaticamente quando o DNS apontar para cá. Atualiza sozinho.",
-        "issued": "Visitantes recebem um certificado válido, renovado automaticamente.",
+        "issued": "Visitantes recebem um certificado HTTPS válido, renovado automaticamente.",
         "failed": "A última tentativa falhou. Corrija a causa e tente de novo."
       },
       "wait": "Próxima tentativa segura: {{when}}.",

@@ -325,6 +325,7 @@ var Tree = map[string]*Node{
 		"badge":       nil,
 		"subscribers": {Subs: map[string]*Node{"list": nil, "export": nil, "rm": nil}},
 		"subscriber":  {Subs: map[string]*Node{"list": nil, "export": nil, "rm": nil}},
+		"domain":      {Subs: map[string]*Node{"check": nil, "dns": nil, "renew": nil}},
 		"get":         nil, "set": nil, "preview": nil, "uptime-report": nil,
 		"components": {Subs: map[string]*Node{"list": nil, "add": nil, "set": nil, "delete": nil}},
 		"component":  {Subs: map[string]*Node{"list": nil, "add": nil, "set": nil, "delete": nil}},
