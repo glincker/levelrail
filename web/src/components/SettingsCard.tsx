@@ -37,8 +37,14 @@ export function useTokenToggleForm<TSettings extends TokenSettings>({
   disconnectSuccessTitle: string
 }>) {
   const [enabled, setEnabled] = useState(settings.enabled)
-  const [token, setToken] = useState('')
+  const [token, setTokenValue] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
+
+  // Pasting the first token turns the switch on, so a first save cannot leave it off.
+  function setToken(value: string) {
+    if (!settings.has_token && !token && value) setEnabled(true)
+    setTokenValue(value)
+  }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -58,12 +64,13 @@ export function useTokenToggleForm<TSettings extends TokenSettings>({
     )
   }
 
-  function handleDisconnect() {
+  function handleDisconnect(onDone?: () => void) {
     disconnectMutation.mutate(undefined, {
       onSuccess: () => {
         setEnabled(false)
         setToken('')
         toast.add({ title: disconnectSuccessTitle, type: 'success' })
+        onDone?.()
       },
     })
   }
@@ -86,7 +93,9 @@ export function SettingsEnabledRow({
   onCheckedChange,
   disabled,
   ariaLabel,
+  label = 'Enabled',
 }: Readonly<{
+  label?: string
   description: string
   checked: boolean
   onCheckedChange: (checked: boolean) => void
@@ -96,7 +105,7 @@ export function SettingsEnabledRow({
   return (
     <div className="flex items-center justify-between gap-4">
       <div>
-        <p className="text-sm font-medium text-foreground">Enabled</p>
+        <p className="text-sm font-medium text-foreground">{label}</p>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       <Switch
@@ -137,7 +146,11 @@ export function SettingsFormActions({
   secondaryLabel,
   secondaryPendingLabel,
   onSecondaryClick,
+  saveLabel = 'Save',
+  savingLabel = 'Saving...',
 }: Readonly<{
+  saveLabel?: string
+  savingLabel?: string
   pending: boolean
   savePending: boolean
   showSecondary: boolean
@@ -149,7 +162,7 @@ export function SettingsFormActions({
   return (
     <div className="flex items-center gap-2">
       <Button type="submit" size="sm" disabled={pending}>
-        {savePending ? 'Saving...' : 'Save'}
+        {savePending ? savingLabel : saveLabel}
       </Button>
       {showSecondary && (
         <Button
@@ -157,7 +170,9 @@ export function SettingsFormActions({
           size="sm"
           variant="outline"
           disabled={pending}
-          onClick={onSecondaryClick}
+          onClick={() => {
+            onSecondaryClick()
+          }}
         >
           {secondaryPending ? secondaryPendingLabel : secondaryLabel}
         </Button>

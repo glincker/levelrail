@@ -388,6 +388,7 @@ var Operations = map[string]Operation{
 	"handleCloudWatchLogEvents":                {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/aws/cloudwatch/log-events", HasBody: false, Stream: false},
 	"handleCloudWatchLogGroups":                {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/aws/cloudwatch/log-groups", HasBody: false, Stream: false},
 	"handleCloudWatchMetrics":                  {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/aws/cloudwatch/metrics", HasBody: false, Stream: false},
+	"handleCloudflareTunnelLogs":               {Method: "GET", Path: "/api/v1/settings/cloudflare-tunnel/logs", HasBody: false, Stream: false},
 	"handleCompactDB":                          {Method: "POST", Path: "/api/v1/system/db-space/compact", HasBody: true, Stream: false},
 	"handleCompareBenchmarks":                  {Method: "GET", Path: "/api/v1/benchmarks/compare", HasBody: false, Stream: false},
 	"handleCompareDeployTimelines":             {Method: "GET", Path: "/api/v1/deployments/{id}/timeline/compare", HasBody: false, Stream: false},

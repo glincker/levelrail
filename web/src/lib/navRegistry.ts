@@ -880,7 +880,7 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     area: 'settings-domains',
     titleKey: 'settings:nav.items.cloudflare-tunnel.title',
     icon: 'CloudCheck',
-    helpPath: null,
+    helpPath: '/cloudflare-tunnel',
     gated: null,
     palette: true,
     sidebar: false,

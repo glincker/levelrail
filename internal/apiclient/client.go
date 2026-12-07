@@ -1400,6 +1400,17 @@ func (c *Client) DisconnectCloudflareTunnel(ctx context.Context) (CloudflareTunn
 	return out, err
 }
 
+// GetCloudflareTunnelLogs calls GET /api/v1/settings/cloudflare-tunnel/logs; lines 0 uses the server default.
+func (c *Client) GetCloudflareTunnelLogs(ctx context.Context, lines int) (CloudflareTunnelLogsResource, error) {
+	var out CloudflareTunnelLogsResource
+	path := "/api/v1/settings/cloudflare-tunnel/logs"
+	if lines > 0 {
+		path += "?lines=" + strconv.Itoa(lines)
+	}
+	err := c.do(ctx, http.MethodGet, path, nil, &out)
+	return out, err
+}
+
 // GetVault calls GET /api/v1/settings/vault: the external Vault
 // integration's configured state, for resolving { vault: { path, key } }
 // app.yaml env vars.

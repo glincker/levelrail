@@ -35,7 +35,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-heartbeat': 'heartbeat dead man ping uptime monitor notify',
   'settings-deploy-policies': 'ci gate deploy policy checks required status',
   'settings-cloudflare-tunnel':
-    'tunnel cloudflare cloudflared expose hostname no ports',
+    'tunnel cloudflare cloudflared expose hostname no ports token zero trust connector logs nat cgnat firewall ufw 502',
   'nav-deploy-timeline': 'deploy deploys history releases timeline events',
   'nav-hub': 'hub deploys pipelines runs build nodes cache overview',
   'nav-approvals': 'approve review gate deploy approvals',

@@ -32,6 +32,8 @@ func runCloudflareTunnel(prog string, args []string, stdout, stderr io.Writer, l
 		return runCloudflareTunnelGet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "set":
 		return runCloudflareTunnelSet(prog, args[1:], stdout, stderr, lookupEnv, stdin)
+	case "logs":
+		return runCloudflareTunnelLogs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "disconnect":
 		return runCloudflareTunnelDisconnect(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -45,6 +47,7 @@ func cloudflareTunnelUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s cloudflare-tunnel get [flags]                          show the current settings and connection status
   %[1]s cloudflare-tunnel set --token-stdin [flags]            configure and enable
+  %[1]s cloudflare-tunnel logs [--lines N] [flags]             recent connector logs, token redacted
   %[1]s cloudflare-tunnel disconnect [flags]                   disable and forget the token
 
 Runs the cloudflared container connected to a tunnel token generated in
@@ -141,6 +144,42 @@ func resolveTunnelToken(flagValue string, fromStdin bool, stdin io.Reader, looku
 	}
 	v, _ := lookupEnv(cloudflareTunnelTokenEnv)
 	return strings.TrimSpace(v), nil
+}
+
+func runCloudflareTunnelLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "cloudflare-tunnel logs", "print the logs as JSON to stdout and nothing else", stderr)
+	var lines int
+	fs.IntVar(&lines, "lines", 0, "how many recent lines to read (0 uses the server default)")
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s cloudflare-tunnel logs [--lines N] [flags]\n\nShows recent cloudflared logs with the tunnel token redacted. Needs the root ability.\n\nFlags:\n", prog)
+		fs.PrintDefaults()
+	}
+
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+
+	res, err := client.GetCloudflareTunnelLogs(context.Background(), lines)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get cloudflare tunnel logs: %w", err))
+	}
+
+	if err := renderResult(stdout, of.Format, of.Query, res, func() { printCloudflareTunnelLogs(stdout, res) }); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	return exitOK
+}
+
+func printCloudflareTunnelLogs(out io.Writer, r cloudflareTunnelLogsResource) {
+	if !r.Available {
+		_, _ = fmt.Fprintln(out, "no connector container: the tunnel is off or has not started yet")
+		return
+	}
+	_, _ = fmt.Fprintln(out, strings.TrimRight(r.Logs, "\n"))
 }
 
 func runCloudflareTunnelDisconnect(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

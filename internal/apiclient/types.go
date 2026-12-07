@@ -734,6 +734,12 @@ type CloudflareTunnelResource struct {
 	Message  string `json:"message,omitempty"`
 }
 
+// CloudflareTunnelLogsResource is GET /api/v1/settings/cloudflare-tunnel/logs.
+type CloudflareTunnelLogsResource struct {
+	Available bool   `json:"available"`
+	Logs      string `json:"logs"`
+}
+
 // UpdateCloudflareTunnelRequest mirrors internal/api's
 // updateCloudflareTunnelRequest. Token empty on an update means "leave
 // the currently stored token unchanged".

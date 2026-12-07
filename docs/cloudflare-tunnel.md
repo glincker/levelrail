@@ -26,8 +26,8 @@ The control plane needs its secrets master key. Without one, `PUT` and `DELETE` 
 
 ## Set it up
 
-1. In the Cloudflare Zero Trust dashboard, create a tunnel and copy its token.
-2. In the same dashboard, add a public hostname for the tunnel and point it at a service the `cloudflared` container can reach. See [Reach your services](#reach-your-services).
+1. In the Cloudflare dashboard, go to Networking, Tunnels, create a tunnel and copy its token (only the token value, not the whole install command).
+2. Open the tunnel's Routes tab, choose Add route, then Published application, and set a service URL the `cloudflared` container can reach: `https://host.docker.internal:443` for apps behind the ingress, or `http://host.docker.internal:8080` for the dashboard. See [Reach your services](#reach-your-services).
 3. Give the token to Levelrail, in the dashboard under Settings, Cloudflare Tunnel, or with the CLI:
 
 ```
@@ -43,7 +43,14 @@ The same settings are available over `GET`, `PUT` and `DELETE /api/v1/settings/c
 
 The container runs on the default Docker bridge and has `host.docker.internal` mapped to the host gateway. Point the public hostname at the ingress through that name, for example `https://host.docker.internal:443` with the origin server name set to your domain. Use your ingress port if you changed it.
 
-A service that listens on `127.0.0.1` only (the dashboard does by default when `APP_DASHBOARD_URL` is `https`) is not reachable from the bridge. Route through the ingress, or set `APP_CLOUDFLARED_NETWORK=host` on the control plane and use `http://localhost:PORT`. Host networking lets the connector reach every loopback service on the machine, and an enforcing Docker guard also needs `APP_DOCKER_GUARD_ALLOW_HOST_NETWORK=true`. A host firewall can also block traffic from the bridge to the host.
+A service that listens on `127.0.0.1` only (the dashboard does by default when `APP_DASHBOARD_URL` is `https`) is not reachable from the bridge. Route through the ingress, or set `APP_CLOUDFLARED_NETWORK=host` on the control plane and use `http://localhost:PORT`. Host networking lets the connector reach every loopback service on the machine, and an enforcing Docker guard also needs `APP_DOCKER_GUARD_ALLOW_HOST_NETWORK=true`. ### Host firewall
+
+A host firewall such as `ufw` can drop traffic from the Docker bridge to the host. The connector then shows `connected`, but visitors get a 502 and the connector logs show a dial timeout. Allow the bridge to reach the ports your routes use:
+
+```
+sudo ufw allow in on docker0 to any port 443 proto tcp
+sudo ufw allow in on docker0 to any port 8080 proto tcp
+```
 
 ## Check status
 
@@ -58,6 +65,10 @@ A service that listens on `127.0.0.1` only (the dashboard does by default when `
 
 Status updates on the reconcile pass, so it can lag by one interval.
 
+## Connector logs
+
+Read recent `cloudflared` output in the dashboard card or with `levelrail-cli cloudflare-tunnel logs --lines 200`. The tunnel token is redacted. Logs need the root ability (`GET /api/v1/settings/cloudflare-tunnel/logs`) and exist only while the connector container does.
+
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `APP_CLOUDFLARED_IMAGE` | pinned tag | Image override or mirror |
@@ -68,6 +79,8 @@ Status updates on the reconcile pass, so it can lag by one interval.
 | `APP_CLOUDFLARED_CHECK_TIMEOUT` | `5s` | Timeout of one health check |
 | `APP_CLOUDFLARED_CRASH_RESTARTS` | `3` | Restarts that count as a crash loop |
 | `APP_CLOUDFLARED_LOG_LINES` | `40` | Log lines scanned for a refused token |
+| `APP_CLOUDFLARED_LOGS_LINES` | `200` | Default lines returned by the logs view |
+| `APP_CLOUDFLARED_LOGS_MAX_LINES` | `1000` | Most lines one logs request returns |
 
 ## Security notes
 

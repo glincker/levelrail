@@ -28,6 +28,25 @@ func TestRun_CloudflareTunnel_Get(t *testing.T) {
 	}
 }
 
+func TestRun_CloudflareTunnel_Logs(t *testing.T) {
+	var gotURL string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotURL = r.URL.String()
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(cloudflareTunnelLogsResource{Available: true, Logs: "INF Registered tunnel connection\n"})
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"cloudflare-tunnel", "logs", "--lines", "50", "--api-url", srv.URL})
+
+	if gotURL != "/api/v1/settings/cloudflare-tunnel/logs?lines=50" {
+		t.Errorf("url = %q", gotURL)
+	}
+	if stdout != "INF Registered tunnel connection\n" {
+		t.Errorf("stdout = %q", stdout)
+	}
+}
+
 func TestRun_CloudflareTunnel_Get_JSON(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

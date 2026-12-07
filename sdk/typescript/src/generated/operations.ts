@@ -2213,6 +2213,7 @@ export const operations = {
   handleGetCloudflareTunnelSettings: ["GET","/api/v1/settings/cloudflare-tunnel",0,0],
   handleUpdateCloudflareTunnelSettings: ["PUT","/api/v1/settings/cloudflare-tunnel",1,0],
   handleDisconnectCloudflareTunnel: ["DELETE","/api/v1/settings/cloudflare-tunnel",0,0],
+  handleCloudflareTunnelLogs: ["GET","/api/v1/settings/cloudflare-tunnel/logs",0,0],
   handleGetDashboardURL: ["GET","/api/v1/settings/dashboard-url",0,0],
   handleUpdateDashboardURL: ["PUT","/api/v1/settings/dashboard-url",1,0],
   handlePutDatabaseCatalogSettings: ["PUT","/api/v1/settings/database-catalog",1,0],

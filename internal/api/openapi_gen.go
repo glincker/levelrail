@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2698 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2699 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1164,6 +1164,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/settings/cloudflare-tunnel", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleDisconnectCloudflareTunnel", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/cloudflare-tunnel", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetCloudflareTunnelSettings", Description: "Cloudflare Tunnel (instance-level, one connection per control plane): GET is AbilityRead; PUT/DELETE are AbilityRoot, matching PUT /api/v1/settings/email's own tier for infrastructure config that changes how this control plane is reachable."},
 	{Method: "PUT", Path: "/api/v1/settings/cloudflare-tunnel", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleUpdateCloudflareTunnelSettings", Description: ""},
+	{Method: "GET", Path: "/api/v1/settings/cloudflare-tunnel/logs", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleCloudflareTunnelLogs", Description: "Connector output can name hostnames and origins, so it is Root, not Read."},
 	{Method: "GET", Path: "/api/v1/settings/dashboard-url", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetDashboardURL", Description: ""},
 	{Method: "PUT", Path: "/api/v1/settings/dashboard-url", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleUpdateDashboardURL", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/email", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetEmailSettings", Description: "Deprecated: kept for the dashboard, CLI and scripts that predate email providers. Reads the primary provider plus sender identity, use /api/v1/settings/email/providers."},

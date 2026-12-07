@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import {
   cloudflareTunnelSettingsQueryOptions,
   useCloudflareTunnelSettings,
@@ -36,13 +37,11 @@ function CloudflareTunnelSettingsSkeleton() {
 
 function CloudflareTunnelSettingsPage() {
   const { data: settings } = useCloudflareTunnelSettings()
+  const { t } = useTranslation('cloudflareTunnel')
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Cloudflare Tunnel"
-        description="Expose this control plane to the internet without opening an inbound port."
-      />
+      <PageHeader title={t('title')} description={t('pageDescription')} />
 
       <CloudflareTunnelCard settings={settings} />
     </div>

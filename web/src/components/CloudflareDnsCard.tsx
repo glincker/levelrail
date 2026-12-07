@@ -117,7 +117,9 @@ export function CloudflareDnsCard({
             secondaryPending={disconnect.isPending}
             secondaryLabel="Disconnect"
             secondaryPendingLabel="Disconnecting..."
-            onSecondaryClick={handleDisconnect}
+            onSecondaryClick={() => {
+              handleDisconnect()
+            }}
           />
         </form>
       </CardContent>
