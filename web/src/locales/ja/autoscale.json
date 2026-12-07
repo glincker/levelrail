@@ -29,7 +29,8 @@
     "BoundsCorrected": "範囲内に補正",
     "Suspended": "アプリは停止中",
     "ScaleFailed": "スケールに失敗",
-    "Flapping": "フラッピング"
+    "Flapping": "フラッピング",
+    "DisruptionBudget": "保留中: 縮小すると最小稼働レプリカ数を下回るため保留"
   },
   "blocked": {
     "cooldown": "クールダウン",
@@ -41,7 +42,8 @@
     "global_ceiling": "グローバル上限",
     "step_limit": "ステップ上限",
     "no_metrics": "メトリクスなし",
-    "suspended": "アプリは停止中"
+    "suspended": "アプリは停止中",
+    "disruption_budget": "最小稼働レプリカ数"
   },
   "next": {
     "no_capacity": "追加のレプリカを置ける余裕のあるノードがありません。ノードを追加するか、容量を空けるか、アプリのCPUとメモリの要求を下げてください。配置カードを参照してください。",

@@ -604,6 +604,9 @@ func databaseControllersFor(ctx context.Context, deps dynamicSourceDeps, databas
 			dbOpts = append(dbOpts, database.WithMeshEndpoint(newMeshPathResolver(deps.meshCfg, deps.db), deps.db))
 		}
 		dbOpts = append(dbOpts, database.WithProvisionRecorder(provisionRecorder(deps.db)))
+		if deps.restartPolicy != nil {
+			dbOpts = append(dbOpts, database.WithRestartPolicy(deps.restartPolicy))
+		}
 		dbOpts = append(dbOpts, database.WithSharedState(databaseSharedState()), database.WithRemoteNode(runtimeNodeID(deps, desired.NodeID) != ""))
 		dbOpts = append(dbOpts, database.WithAgentVersion(agentVersionLookup(deps)))
 		dbOpts = append(dbOpts, database.WithParamsMaxMemory(func() int {

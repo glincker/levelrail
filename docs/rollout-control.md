@@ -97,6 +97,14 @@ replicas up than it allows:
   breach the budget (blue-green and canary restarts prove the new set
   first, so they are never blocked)
 - node drain, for every running app on that node
+- scheduled restarts (the run is skipped and retried, never forced)
+- autoscale scale down: the app is trimmed to its `min_available` floor,
+  or held when no replica can go (reason `DisruptionBudget`). The runtime
+  setting `rollout.budget_extra` (default on) switches this guard off.
+- rolling deploys, which never drop below the floor between waves
+
+Janitor pruning only removes stopped containers no desired app owns, so
+it cannot lower the number of serving replicas and needs no check.
 
 A blocked call returns HTTP 409, and the message says what to do: scale
 the app up first, wait for its replicas to be ready, or lower

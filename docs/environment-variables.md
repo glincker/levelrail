@@ -699,6 +699,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_REGISTRY_MIRROR_PREFIX` | [`registry.mirror_prefix`](/runtime-settings#deploys) | empty |
 | `APP_RESOURCE_DESCRIPTION_MAX_CHARS` | [`resources.description_max_chars`](/runtime-settings#deploys) | `280` |
 | `APP_RESOURCE_NOTES_MAX_BYTES` | [`resources.notes_max_bytes`](/runtime-settings#deploys) | `65536` |
+| `APP_ROLLOUT_BUDGET_EXTRA` | [`rollout.budget_extra`](/runtime-settings#deploys) | `true` |
 | `APP_ROLLOUT_MAX_SURGE` | [`rollout.max_surge`](/runtime-settings#deploys) | `1` |
 | `APP_ROLLOUT_MAX_UNAVAILABLE` | [`rollout.max_unavailable`](/runtime-settings#deploys) | `0` |
 | `APP_ROLLOUT_MIN_AVAILABLE` | [`rollout.min_available`](/runtime-settings#deploys) | `0` |

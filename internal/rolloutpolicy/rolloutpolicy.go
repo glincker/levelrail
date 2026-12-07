@@ -22,6 +22,9 @@ const (
 	// each off, which is how rollouts behaved before they existed.
 	EnvProgressDeadline = "APP_ROLLOUT_PROGRESS_DEADLINE"
 	EnvMinReady         = "APP_ROLLOUT_MIN_READY"
+	// EnvBudgetExtra switches min_available on for the unattended paths
+	// (autoscale scale down) on top of the operator actions it always guards.
+	EnvBudgetExtra = "APP_ROLLOUT_BUDGET_EXTRA"
 )
 
 // Fallbacks used only when the env is unset: they keep the one replica at
@@ -251,6 +254,27 @@ func CheckDisruption(app, action string, minAvailable, available, removing int) 
 		return &DisruptionError{App: app, Action: action, MinAvailable: minAvailable, Available: available, Remaining: max(0, remaining)}
 	}
 	return nil
+}
+
+// ExtraEnforced reports whether unattended removals (autoscale scale down)
+// honor min_available. It is on unless the setting says otherwise.
+func ExtraEnforced(env Env) bool {
+	if env == nil {
+		env = OSEnv
+	}
+	switch strings.ToLower(strings.TrimSpace(env(EnvBudgetExtra))) {
+	case "false", "0", "off", "no":
+		return false
+	}
+	return true
+}
+
+// Guard resolves pol for replicas and checks that removing replicas out of
+// available keeps min_available. Every voluntary path calls it, so the rule
+// and its message live once.
+func Guard(app, action string, pol Policy, env Env, replicas, available, removing int) error {
+	res := Resolve(pol, env, max(replicas, 1))
+	return CheckDisruption(app, action, res.MinAvailable, available, removing)
 }
 
 // Progress is one app's rolling deploy as the reconciler last saw it.

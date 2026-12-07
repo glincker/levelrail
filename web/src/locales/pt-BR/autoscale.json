@@ -29,7 +29,8 @@
     "BoundsCorrected": "Movido para dentro do intervalo",
     "Suspended": "App parado",
     "ScaleFailed": "O escalonamento falhou",
-    "Flapping": "Oscilando"
+    "Flapping": "Oscilando",
+    "DisruptionBudget": "Retido: reduzir quebraria o mínimo de réplicas disponíveis"
   },
   "blocked": {
     "cooldown": "resfriamento",
@@ -41,7 +42,8 @@
     "global_ceiling": "teto global",
     "step_limit": "limite de passo",
     "no_metrics": "sem métricas",
-    "suspended": "app parado"
+    "suspended": "app parado",
+    "disruption_budget": "mínimo de réplicas disponíveis"
   },
   "next": {
     "no_capacity": "Nenhum node tem espaço para outra réplica. Adicione um node, libere capacidade ou reduza a solicitação de CPU e memória do app. Veja o cartão Posicionamento.",

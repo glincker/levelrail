@@ -206,9 +206,9 @@ func (rt *Router) checkDisruption(r *http.Request, svc store.DesiredService, act
 		return nil //nolint:nilerr // an unreadable budget must not block an operator's own action
 	}
 	replicas := max(svc.Replicas, store.DefaultReplicas)
-	res := rolloutpolicy.Resolve(pol, rolloutpolicy.OSEnv, replicas)
 	removing := replicas
 	if action == disruptionRestart {
+		res := rolloutpolicy.Resolve(pol, rolloutpolicy.OSEnv, replicas)
 		switch svc.Strategy {
 		case spec.StrategyBlueGreen, spec.StrategyCanary, "":
 			removing = 0 // the new set is proven ready before the old one retires
@@ -216,7 +216,7 @@ func (rt *Router) checkDisruption(r *http.Request, svc store.DesiredService, act
 			removing = res.MaxUnavailable
 		}
 	}
-	return rolloutpolicy.CheckDisruption(svc.Name, action, res.MinAvailable, replicas, removing)
+	return rolloutpolicy.Guard(svc.Name, action, pol, rolloutpolicy.OSEnv, replicas, replicas, removing)
 }
 
 // writeDisruption writes 409 for a budget breach and reports whether it did.

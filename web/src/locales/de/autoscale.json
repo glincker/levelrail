@@ -29,7 +29,8 @@
     "BoundsCorrected": "In den Bereich verschoben",
     "Suspended": "App gestoppt",
     "ScaleFailed": "Skalierung fehlgeschlagen",
-    "Flapping": "Flattern"
+    "Flapping": "Flattern",
+    "DisruptionBudget": "Gehalten: Herunterskalieren würde die minimal verfügbaren Replikate unterschreiten"
   },
   "blocked": {
     "cooldown": "Abkühlphase",
@@ -41,7 +42,8 @@
     "global_ceiling": "globale Obergrenze",
     "step_limit": "Schrittlimit",
     "no_metrics": "keine Metriken",
-    "suspended": "App gestoppt"
+    "suspended": "App gestoppt",
+    "disruption_budget": "minimal verfügbare Replikate"
   },
   "next": {
     "no_capacity": "Kein Node hat Platz für ein weiteres Replikat. Fügen Sie einen Node hinzu, schaffen Sie Kapazität oder senken Sie die CPU- und Arbeitsspeicheranforderung der App. Siehe die Karte Platzierung.",

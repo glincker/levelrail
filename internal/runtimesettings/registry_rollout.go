@@ -29,6 +29,7 @@ const (
 	KeyCanarySticky            = "canary.sticky"
 	KeyCanaryMaxHealthFails    = "canary.max_health_failures"
 	KeyCanaryAlertRuleID       = "canary.alert_rule_id"
+	KeyRolloutBudgetExtra      = "rollout.budget_extra"
 )
 
 // rolloutEnvKeys maps each env name the policy packages read to its setting.
@@ -38,6 +39,7 @@ var rolloutEnvKeys = map[string]string{
 	rolloutpolicy.EnvMinAvailable:     KeyRolloutMinAvailable,
 	rolloutpolicy.EnvProgressDeadline: KeyRolloutProgressDeadline,
 	rolloutpolicy.EnvMinReady:         KeyRolloutMinReady,
+	rolloutpolicy.EnvBudgetExtra:      KeyRolloutBudgetExtra,
 	canarypolicy.EnvStages:            KeyCanaryStages,
 	canarypolicy.EnvInterval:          KeyCanaryInterval,
 	canarypolicy.EnvMaxErrorRate:      KeyCanaryMaxErrorRate,
@@ -108,6 +110,12 @@ func init() {
 		Env: rolloutpolicy.EnvMinReady, Apply: ApplyLive, CheckValue: rolloutWindowCheck,
 		Title:       "Rollout min ready time",
 		Description: "How long each new wave must stay ready before the next wave starts, such as 30s. An empty value starts the next wave at once. An app's own rollout block wins. The next rollout uses a changed value.",
+	})
+	Register(Definition{
+		Key: KeyRolloutBudgetExtra, Category: CategoryDeploys, Kind: KindBool, Default: "true",
+		Env: rolloutpolicy.EnvBudgetExtra, Apply: ApplyLive,
+		Title:       "Min available also guards autoscale",
+		Description: "When on, autoscale never scales an app below its min_available replicas. Manual restarts, stops, scheduled restarts, node drains and rolling deploys always honor min_available. A change applies on the next autoscale tick.",
 	})
 	Register(Definition{
 		Key: KeyCanaryStages, Category: CategoryDeploys, Kind: KindString, Default: "10,25,50,100",
