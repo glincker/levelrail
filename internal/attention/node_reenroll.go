@@ -73,3 +73,25 @@ func nodeFailureItem(n apiclient.NodeResource, f *apiclient.NodeFailureSummary) 
 	it.Params = map[string]string{"node_id": n.ID}
 	return it
 }
+
+// nodeHostKeyItem flags a node whose ssh host key differs from the pinned one.
+func nodeHostKeyItem(n apiclient.NodeResource, k *apiclient.NodeSSHHostKey) Item {
+	detail := "The server offered " + SafeErrorText(k.Pending) + " instead of the pinned " + SafeErrorText(k.Pinned) + ". The new key was refused; accept it to trust it and retry."
+	it := newItem(Critical, KindNodeHostKey, n.Name, detail)
+	it.ID = KindNodeHostKey + ":" + n.ID
+	it.Class = ClassIncident
+	it.Link = linkNodes + "/" + n.ID
+	it.Params = map[string]string{"node_id": n.ID, "pinned": k.Pinned, "pending": k.Pending}
+	return it
+}
+
+// ProvisionHostKeyItem flags an ssh provision whose server offered a different host key before any node enrolled.
+func ProvisionHostKeyItem(provisionID, name, pinned, pending string) Item {
+	detail := "The server offered " + SafeErrorText(pending) + " instead of the pinned " + SafeErrorText(pinned) + ". The new key was refused; accept it to retry provisioning."
+	it := newItem(Critical, KindNodeHostKey, name, detail)
+	it.ID = KindNodeHostKey + ":provision:" + provisionID
+	it.Class = ClassIncident
+	it.Link = linkNodes
+	it.Params = map[string]string{"provision_id": provisionID, "pinned": pinned, "pending": pending}
+	return it
+}

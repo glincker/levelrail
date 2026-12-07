@@ -15,6 +15,8 @@ import (
 const (
 	policyOverrideForbiddenCode = "policy_override_forbidden"
 	policyOverrideReasonCode    = "policy_override_reason_required"
+	policySignersRequiredCode   = "policy_signers_required"
+	appEventPolicySignature     = "policy.signature"
 	appEventPolicyOverride      = "policy.override"
 )
 
@@ -98,6 +100,9 @@ func (rt *Router) policyGate(w http.ResponseWriter, r *http.Request, svc store.D
 	}
 	subj := deployPolicySubject(svc)
 	subj.Signature = rt.signatureVerdict(r.Context(), set, svc.Image)
+	if subj.Signature != nil {
+		rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: appEventPolicySignature, Title: "Image signature checked", Detail: signatureVerdictNote(subj.Signature)})
+	}
 	vs := policy.Evaluate(set, subj)
 	for _, v := range vs {
 		if !v.Blocks() {
@@ -235,6 +240,15 @@ func (rt *Router) handleSetDeployPolicy(w http.ResponseWriter, r *http.Request) 
 	if err := policy.Validate(body.Rules); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
+	}
+	if signatureRuleOn(body.Rules) {
+		rt.signerMu.Lock()
+		defer rt.signerMu.Unlock()
+		// Without a signer every deploy would be refused, so turning the rule on is refused first.
+		if n, known := rt.trustedSignerCount(r.Context()); known && n == 0 {
+			writeCodedError(w, http.StatusUnprocessableEntity, policySignersRequiredCode, "add a trusted signer before requiring signed images")
+			return
+		}
 	}
 	if err := db.SetDeployPolicy(r.Context(), scope, id, body.Rules, rt.eventActor(r)); err != nil {
 		rt.internalError(w, "api: deploy policy: save", err)

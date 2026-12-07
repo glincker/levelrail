@@ -64,9 +64,12 @@ levelrail-cli policy check --fail
 - `PUT /api/v1/deploy-policies/{scope}/{id}` with `{"rules": {...}}`, scope `org` (id `org`), `project` or `environment`
 - `DELETE /api/v1/deploy-policies/{scope}/{id}`
 - `POST /api/v1/deploy-policies/check`
+- `GET|POST|DELETE /api/v1/deploy-policies/signers` and `POST /api/v1/deploy-policies/signers/test`: the trusted signer list shared by every scope (CLI: `signers list|add|remove|test`). Keys must be ECDSA public keys in PEM form. Keyless identities are matched exactly, so patterns such as `.*` are refused.
 
 There is no MCP tool for policies yet: the tool list is at its token budget, so it returns once heavier tool descriptions are trimmed.
 
 ## Not covered yet
 
 Builds from git check policy at their image deploy, not before the build starts. The privileged rule applies to preflight requests that declare it, since apps have no privileged setting today.
+
+Turning `require_image_signature` on while no trusted signer is configured is refused with the code `policy_signers_required`, since every deploy would fail. Each signature check writes a `policy.signature` event on the app with the verdict (signer matched, or the reason). The security posture lists an info item, `unsigned_images_allowed`, while no scope enforces the rule; it never lowers the score. Set the rule per project with `policy set project:ID --rule require_image_signature=enforce`.

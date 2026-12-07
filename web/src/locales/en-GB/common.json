@@ -46,5 +46,19 @@
     "retry": "Retry",
     "cancel": "Cancel",
     "health": "Check system health"
+  },
+  "stickySaveBar": {
+    "label": "Unsaved changes",
+    "changed_one": "{{count}} change",
+    "changed_other": "{{count}} changes",
+    "save": "Save",
+    "saving": "Saving...",
+    "discard": "Discard"
+  },
+  "undo": {
+    "action": "Undo",
+    "tagRemoved": "Tag {{name}} removed.",
+    "envRemoved": "Variable removed.",
+    "pinRemoved": "Page unpinned."
   }
 }

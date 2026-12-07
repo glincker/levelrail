@@ -30,6 +30,7 @@ export function errorReport(
     `message: ${capText(redactText(routeErrorMessage(error)), MESSAGE_MAX_CHARS)}`,
     api ? `status: ${api.status}` : null,
     api?.code ? `code: ${api.code}` : null,
+    api?.fix ? `fix: ${api.fix.id}` : null,
     api?.requestId ? `request_id: ${api.requestId}` : null,
     `route: ${routeTemplate(window.location.pathname)}`,
     version ? `version: ${version}` : null,

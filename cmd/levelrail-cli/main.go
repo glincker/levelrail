@@ -342,6 +342,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runMaintenance(prog, args[1:], stdout, stderr, lookupEnv)
 	case "policy":
 		return runPolicy(prog, args[1:], stdout, stderr, lookupEnv)
+	case "signers":
+		return runSigners(prog, args[1:], stdout, stderr, lookupEnv)
 	case "app-types":
 		return runAppTypes(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status-reasons":
@@ -646,6 +648,7 @@ Usage:
   %[1]s export destinations list|create|test|status|enable|disable|delete, export audit   send logs, audit events and metrics to your own tools
   %[1]s otel destinations list|add|test|remove                 OTLP/HTTP metric and log export to your own collector
   %[1]s event-webhooks list|create|test|deliveries|replay|enable|disable|rotate-secret|delete   signed outbound event webhooks with a delivery log
+  %[1]s signers list|add|remove|test [flags]                      trusted image signers for the signature policy rule
   %[1]s policy list|set|check [flags]                           deploy guardrails: registries, probes, limits, mounts, labels, replicas
   %[1]s app-types list|apply|check [flags]                      admin-defined app types and spec conformance checks
   %[1]s instance show [flags]                                  Instance ID, fingerprint, Backup set ID and pin status of the server

@@ -78,6 +78,8 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"DELETE /api/v1/costs/budgets/{id}",
 		"PUT /api/v1/deploy-policies/{scope}/{id}",
 		"DELETE /api/v1/deploy-policies/{scope}/{id}",
+		"POST /api/v1/deploy-policies/signers",
+		"DELETE /api/v1/deploy-policies/signers",
 		"PATCH /api/v1/environments/{id}",
 		"PUT /api/v1/apps/{name}/env/settings",
 		"POST /api/v1/apps/{name}/secrets/{key}/lock",
@@ -116,6 +118,7 @@ var (
 		"auth.",                // sign-in, session and second factor policy
 		"agent.",               // agent.fence_required feeds the node agent fence
 		"nodes.",               // node agent updates, patching and scale-in
+		"policy.",              // deploy policy knobs, including the trusted image signers
 		"networking.lan_open_", // temporary network openings, including the one without a subnet limit
 	}
 )

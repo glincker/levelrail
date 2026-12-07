@@ -176,7 +176,16 @@
     "logsRedacted": "Секреты в этом выводе замаскированы.",
     "driverLog": "Полный файл лога драйвера: {{path}}. Показать командой:",
     "alertsHint": "Получайте уведомления, когда задача падает, пропускает запуски или выполняется слишком долго, через оповещения с типами: сбой задачи, пропущенный запуск или слишком долгое выполнение.",
-    "outputWithheld": "Вывод скрыт. Для просмотра вывода задач нужен доступ на чтение конфиденциальных данных."
+    "outputWithheld": "Вывод скрыт. Для просмотра вывода задач нужен доступ на чтение конфиденциальных данных.",
+    "searchOutput": "Search output",
+    "since": "Date range",
+    "sinceAny": "Any time",
+    "sinceLast": "Last {{age}}",
+    "rerun": "Re-run with changes",
+    "rerunTitle": "Re-run with changes",
+    "rerunHint": "Starts one new one-off run. The job itself is not changed.",
+    "rerunCommand": "Command",
+    "rerunSubmit": "Re-run"
   },
   "historyKept": {
     "label": "Хранить историю (запусков на задачу)",

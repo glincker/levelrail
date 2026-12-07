@@ -27,6 +27,7 @@ const (
 	KeyBackupsDrillIntervalHours     = "backups.drill_interval_hours"
 	KeyBackupsDrillRetentionDays     = "backups.drill_retention_days"
 	KeyBackupsDrillTimeout           = "backups.drill_timeout"
+	KeyBackupsDrillTrendKeep         = "backups.drill_trend_keep"
 	KeyBackupsDrillMaxConcurrent     = "backups.drill_max_concurrent"
 	KeyBackupsDrillReservedScheduled = "backups.drill_reserved_scheduled"
 )
@@ -51,6 +52,12 @@ func init() {
 		Env: "APP_BACKUP_DRILL_RETENTION_DAYS", Apply: ApplyLive, CheckValue: intRangeCheck(0, 3650),
 		Title:       "Restore drill history retention",
 		Description: "Days of restore drill results to keep, from 0 to 3650. 0 keeps every result. The newest drill of each resource is always kept so health and alerts stay accurate. The next scheduler pass uses a changed value.",
+	})
+	Register(Definition{
+		Key: KeyBackupsDrillTrendKeep, Category: CategoryRetention, Kind: KindInt, Default: "26",
+		Env: "APP_BACKUP_DRILL_TREND_KEEP", Apply: ApplyLive, CheckValue: intRangeCheck(1, 500),
+		Title:       "Restore drill trend length",
+		Description: "How many restore drill results to keep per database for its pass and fail trend, from 1 to 500. Older results are dropped by the scheduler. The next scheduler pass uses a changed value.",
 	})
 	Register(Definition{
 		Key: KeyBackupsDrillTimeout, Category: CategoryRetention, Kind: KindDuration, Default: "1h",

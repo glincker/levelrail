@@ -1,0 +1,22 @@
+package api
+
+import "github.com/glincker/levelrail/internal/reconcile"
+
+// OpenAPIResponseTypes maps "METHOD path" (as in the route table) to a zero
+// value of the Go type the handler writes on 200. The API reference generator
+// reflects over these to emit component schemas, so they cannot drift from the code.
+func OpenAPIResponseTypes() map[string]any {
+	// ref: 594ecf57b5eb
+	return map[string]any{
+		"GET /api/v1/apps":                []appListResource{},
+		"GET /api/v1/apps/{name}":         appWithRequests{},
+		"GET /api/v1/apps/{name}/deploys": []reconcile.Condition{},
+		"GET /api/v1/deploys/failed":      []failedDeployResource{},
+		"GET /api/v1/databases":           []databaseListResource{},
+		"GET /api/v1/databases/{name}":    databaseListResource{},
+		"GET /api/v1/nodes":               []nodeResource{},
+		"GET /api/v1/nodes/{id}":          nodeResource{},
+		"GET /api/v1/domains":             []domainResource{},
+		"GET /api/v1/system/status":       systemStatusResponse{},
+	}
+}

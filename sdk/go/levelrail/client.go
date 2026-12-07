@@ -96,6 +96,10 @@ func (c *Client) checkRedirect(req *http.Request, via []*http.Request) error {
 type APIError struct {
 	Status  int
 	Message string
+	// Code, FixID and RequestID are empty when the server did not send them.
+	Code      string
+	FixID     string
+	RequestID string
 }
 
 func (e *APIError) Error() string { return fmt.Sprintf("levelrail: HTTP %d: %s", e.Status, e.Message) }
@@ -190,7 +194,12 @@ func (c *Client) request(ctx context.Context, opID string, params []string, q ur
 func readAPIError(resp *http.Response) error {
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
 	var env struct {
-		Error string `json:"error"`
+		Error     string `json:"error"`
+		Code      string `json:"code"`
+		RequestID string `json:"request_id"`
+		Fix       *struct {
+			ID string `json:"id"`
+		} `json:"fix"`
 	}
 	msg := strings.TrimSpace(string(raw))
 	if json.Unmarshal(raw, &env) == nil && env.Error != "" {
@@ -199,7 +208,11 @@ func readAPIError(resp *http.Response) error {
 	if msg == "" {
 		msg = http.StatusText(resp.StatusCode)
 	}
-	return &APIError{Status: resp.StatusCode, Message: msg}
+	apiErr := &APIError{Status: resp.StatusCode, Message: msg, Code: env.Code, RequestID: env.RequestID}
+	if env.Fix != nil {
+		apiErr.FixID = env.Fix.ID
+	}
+	return apiErr
 }
 
 // Invoke calls any operation by id and decodes the JSON response into out

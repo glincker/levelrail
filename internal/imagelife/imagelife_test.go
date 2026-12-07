@@ -109,7 +109,7 @@ func TestVerify(t *testing.T) {
 	defer srv.Close()
 	host := strings.TrimPrefix(srv.URL, "http://")
 	// httptest binds 127.0.0.1, which regClient treats as plain http.
-	v := NewVerifier()
+	v := newLocalVerifier()
 	ctx := context.Background()
 	if err := v.Verify(ctx, host+"/app@"+digest, pub, Credentials{}); err != nil {
 		t.Fatalf("valid signature rejected: %v", err)

@@ -4606,5 +4606,8 @@
     "fromTo": "{{before}} to {{after}}",
     "unsized": "Not sized (no CPU and memory limits): {{names}}",
     "note": "Estimate only, not a bill. Declared limits against reference rates, and a first fit capacity check."
-  }
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event"
 }

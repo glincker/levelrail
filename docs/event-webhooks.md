@@ -62,6 +62,7 @@ Every request carries these headers, with the brand short name as the prefix (sh
 | --- | --- |
 | `X-Brand-Event` | event type |
 | `X-Brand-Event-Id` | event id, stable across retries and replays |
+| `X-Brand-Timestamp` | Unix seconds, the same value as `t` in the signature |
 | `X-Brand-Signature` | `t=<unix>,v1=<hex>` |
 
 The signature is an HMAC-SHA256, keyed with the signing secret, over `"<t>.<raw body>"`. Recompute it over the raw bytes, compare in constant time, and reject timestamps older than a few minutes to stop replayed captures.
@@ -74,6 +75,51 @@ def verify(secret: str, header: str, body: bytes, tolerance=300) -> bool:
     mac = hmac.new(secret.encode(), parts["t"].encode() + b"." + body, hashlib.sha256).hexdigest()
     fresh = abs(time.time() - int(parts["t"])) <= tolerance
     return fresh and hmac.compare_digest(mac, parts["v1"])
+```
+
+Node:
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto'
+function verify(secret, header, rawBody, toleranceSec = 300) {
+  const p = Object.fromEntries(header.split(',').map((x) => x.trim().split('=')))
+  if (Math.abs(Date.now() / 1000 - Number(p.t)) > toleranceSec) return false
+  const want = createHmac('sha256', secret).update(`${p.t}.${rawBody}`).digest('hex')
+  return want.length === p.v1.length && timingSafeEqual(Buffer.from(want), Buffer.from(p.v1))
+}
+```
+
+Go:
+
+```go
+func verify(secret, header string, body []byte, now time.Time, tolerance time.Duration) bool {
+	var ts, sig string
+	for _, part := range strings.Split(header, ",") {
+		k, v, _ := strings.Cut(strings.TrimSpace(part), "=")
+		switch k {
+		case "t":
+			ts = v
+		case "v1":
+			sig = v
+		}
+	}
+	unix, err := strconv.ParseInt(ts, 10, 64)
+	if err != nil || sig == "" {
+		return false
+	}
+	got, err := hex.DecodeString(sig)
+	if err != nil {
+		return false
+	}
+	m := hmac.New(sha256.New, []byte(secret))
+	m.Write([]byte(ts + "."))
+	m.Write(body)
+	if !hmac.Equal(got, m.Sum(nil)) {
+		return false
+	}
+	age := now.Sub(time.Unix(unix, 0))
+	return age <= tolerance && age >= -tolerance
+}
 ```
 
 ## Delivery, retries and the dead letter state

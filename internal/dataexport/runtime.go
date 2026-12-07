@@ -565,6 +565,15 @@ func (s *Service) selfSeries(ctx context.Context) []Series {
 // StreamAudit calls fn for every redacted audit row in [from, to), oldest
 // first, up to the configured row cap.
 func (s *Service) StreamAudit(ctx context.Context, from, to time.Time, fn func(AuditRecord) error) error {
+	return s.streamAudit(ctx, from, to, NewAuditRecord, fn)
+}
+
+// StreamAuditChain is StreamAudit with unmasked, hash-covered fields for offline chain checks.
+func (s *Service) StreamAuditChain(ctx context.Context, from, to time.Time, fn func(AuditRecord) error) error {
+	return s.streamAudit(ctx, from, to, NewChainAuditRecord, fn)
+}
+
+func (s *Service) streamAudit(ctx context.Context, from, to time.Time, conv func(store.AuditEntry) AuditRecord, fn func(AuditRecord) error) error {
 	at := ""
 	if !from.IsZero() {
 		at = store.FormatAuditTime(from.Add(-time.Nanosecond))
@@ -585,7 +594,7 @@ func (s *Service) StreamAudit(ctx context.Context, from, to time.Time, fn func(A
 			return fmt.Errorf("dataexport: %w", err)
 		}
 		for _, e := range rows {
-			if err := fn(NewAuditRecord(e)); err != nil {
+			if err := fn(conv(e)); err != nil {
 				return err
 			}
 		}

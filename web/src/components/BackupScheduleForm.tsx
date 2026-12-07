@@ -1,4 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import {
+  fillIfEmpty,
+  pickBackupTarget,
+  readLastBackupTarget,
+  rememberBackupTarget,
+} from '../lib/formPrefill'
 import { Controller, useForm } from 'react-hook-form'
 import { ClockGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -72,6 +78,7 @@ export function BackupScheduleForm({
       },
       {
         onSuccess: () => {
+          rememberBackupTarget(values.targetId)
           toast.add({ title: 'Backup schedule saved.', type: 'success' })
         },
         onError: (error) => {
@@ -103,7 +110,13 @@ export function BackupScheduleForm({
   return (
     <BackupScheduleFormView
       idPrefix="backup-schedule"
-      values={toFieldValues(database)}
+      values={{
+        ...toFieldValues(database),
+        targetId: fillIfEmpty(
+          database.backup_target_id ?? '',
+          pickBackupTarget(targets, readLastBackupTarget()),
+        ),
+      }}
       scheduled={scheduled}
       summary={
         scheduled

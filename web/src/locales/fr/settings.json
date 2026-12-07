@@ -1267,5 +1267,8 @@
       "body": "Les check runs de pipeline exigent l’écriture sur checks et les commentaires de pull request sur pull requests. Pour une App enregistrée auparavant, ajoutez-les dans GitHub puis acceptez-les sur chaque installation.",
       "docs": "Comment accepter"
     }
-  }
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event"
 }

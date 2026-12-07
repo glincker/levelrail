@@ -1,4 +1,7 @@
 {
+  "inlineEdit": {
+    "failed": "Rename failed"
+  },
   "deployNote": {
     "queueLabel": "About the queue",
     "queueBody": "Deploys of one app run one at a time. This one starts on its own when the deploy ahead of it finishes or is canceled."
@@ -487,6 +490,7 @@
       "paletteSubtitle": "Locked beta feature. Enable it in Beta features"
     },
     "skipToContent": "Skip to content",
+    "routeAnnounced": "Opened {{title}}",
     "topBar": "Top bar",
     "toggleSidebar": "Toggle sidebar",
     "search": {
@@ -1222,6 +1226,7 @@
       "retry": "Retry"
     },
     "card": {
+      "rename": "Rename {{name}}",
       "actions": "Actions for {{name}}",
       "pinned": "Pinned",
       "clone": "Clone",
@@ -1737,5 +1742,19 @@
     "retry": "Retry",
     "cancel": "Cancel",
     "health": "Check system health"
+  },
+  "stickySaveBar": {
+    "label": "Unsaved changes",
+    "changed_one": "{{count}} change",
+    "changed_other": "{{count}} changes",
+    "save": "Save",
+    "saving": "Saving...",
+    "discard": "Discard"
+  },
+  "undo": {
+    "action": "Undo",
+    "tagRemoved": "Tag {{name}} removed.",
+    "envRemoved": "Variable removed.",
+    "pinRemoved": "Page unpinned."
   }
 }

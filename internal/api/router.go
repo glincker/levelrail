@@ -322,6 +322,7 @@ type Router struct {
 	imageVerifyRequested    string
 	imageVerifier           *imagelife.Verifier
 	imageTrust              imageTrustState
+	signerMu                sync.Mutex            // serializes trusted signer edits against the signature rule check
 	dockerPruner            DockerPruner          // nil is valid: POST /system/prune returns 501, same shape as builder/secrets above
 	orphanedVolumes         OrphanedVolumeManager // nil is valid: GET/POST /system/volumes/orphaned* return 501, same shape as dockerPruner above
 	janitor                 *janitor.Engine       // nil is valid: /system/janitor* return 501, and the disk fix falls back to a plain prune

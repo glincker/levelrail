@@ -1,0 +1,12 @@
+{
+  "error": {
+    "status": 409,
+    "body": {"error": "app name already taken", "code": "app_name_taken", "request_id": "req-contract-1", "fix": {"id": "fix.rename_app"}}
+  },
+  "pages": [
+    {"items": [{"name": "a"}, {"name": "b"}], "next_cursor": "c2"},
+    {"items": [{"name": "c"}], "next_cursor": ""}
+  ],
+  "idempotency_key": "idem-contract-1",
+  "rate_limit": {"status": 429, "retry_after_seconds": 1, "body": {"error": "slow down", "code": "rate_limited"}}
+}

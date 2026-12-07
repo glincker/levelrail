@@ -79,6 +79,7 @@ func (rt *Router) handleCreateControlPlaneBackup(w http.ResponseWriter, r *http.
 	writeJSON(w, http.StatusCreated, info)
 }
 
+// handleListControlPlaneBackups lists the stored backups of the control plane.
 func (rt *Router) handleListControlPlaneBackups(w http.ResponseWriter, _ *http.Request) {
 	m, ok := rt.cpBackupsOrNotImplemented(w)
 	if !ok {
@@ -167,6 +168,7 @@ func (rt *Router) handleDownloadControlPlaneBackup(w http.ResponseWriter, r *htt
 	}
 }
 
+// handleVerifyControlPlaneBackup checks that a stored control plane backup can be restored.
 func (rt *Router) handleVerifyControlPlaneBackup(w http.ResponseWriter, r *http.Request) {
 	m, ok := rt.cpBackupsOrNotImplemented(w)
 	if !ok {
@@ -180,6 +182,7 @@ func (rt *Router) handleVerifyControlPlaneBackup(w http.ResponseWriter, r *http.
 	writeJSON(w, http.StatusOK, res)
 }
 
+// handleDeleteControlPlaneBackup deletes a stored control plane backup.
 func (rt *Router) handleDeleteControlPlaneBackup(w http.ResponseWriter, r *http.Request) {
 	m, ok := rt.cpBackupsOrNotImplemented(w)
 	if !ok {

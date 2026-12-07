@@ -89,6 +89,19 @@ type certificateStatus struct {
 	DaysLeft    int               `json:"days_left"`
 	LastRenewal *certflow.Renewal `json:"last_renewal,omitempty"`
 	NextRetryAt *time.Time        `json:"next_retry_at,omitempty"`
+	// OCSPStatus is good, revoked, unknown, no_staple, stale or no_responder
+	// (neutral: the CA publishes no OCSP responder). Read-only.
+	OCSPStatus     string     `json:"ocsp_status,omitempty"`
+	OCSPThisUpdate *time.Time `json:"ocsp_this_update,omitempty"`
+	OCSPNextUpdate *time.Time `json:"ocsp_next_update,omitempty"`
+	OCSPFetchedAt  *time.Time `json:"ocsp_fetched_at,omitempty"`
+}
+
+func ocspTime(t time.Time) *time.Time {
+	if t.IsZero() {
+		return nil
+	}
+	return &t
 }
 
 // CertObservationSource lists the expiry observations kind=cert_expiry
@@ -152,6 +165,7 @@ func (rt *Router) certificateStatuses(r *http.Request) ([]certificateStatus, err
 
 	snap := rt.tlsSnapshot(r.Context())
 	shortLived := attention.ShortLivedCertLimit()
+	staples := alerting.ListOCSPStatuses(r.Context(), rt.certs, infos, time.Now(), rt.logger)
 	out := make([]certificateStatus, 0, len(infos))
 	for _, info := range infos {
 		if !certVisible(info.Domain, info.SANs, owners, canSee) || snap.Suppressed(info.Domain) {
@@ -170,6 +184,7 @@ func (rt *Router) certificateStatuses(r *http.Request) ([]certificateStatus, err
 			Routed: len(apps) > 0 || strings.EqualFold(info.Domain, rt.publicHost),
 		}
 		badge := rt.certBadgeFor(truth)
+		staple := staples[info.Domain]
 		out = append(out, certificateStatus{
 			Domain:    info.Domain,
 			SANs:      info.SANs,
@@ -185,6 +200,9 @@ func (rt *Router) certificateStatuses(r *http.Request) ([]certificateStatus, err
 			TLSOwner:    tlsOwner,
 			ExpiryClass: attention.CertExpiryClass(certDoctorFacts(truth), shortLived),
 			Kind:        badge.Kind, DaysLeft: badge.DaysLeft, LastRenewal: badge.LastRenewal, NextRetryAt: badge.NextRetryAt,
+
+			OCSPStatus: staple.Status, OCSPThisUpdate: ocspTime(staple.ThisUpdate),
+			OCSPNextUpdate: ocspTime(staple.NextUpdate), OCSPFetchedAt: ocspTime(staple.FetchedAt),
 		})
 	}
 	out = append(out, rt.proxyCertificateRows(snap, owners, canSee, time.Now())...)

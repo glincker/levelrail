@@ -160,6 +160,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PROJECT_ARCHIVE_MIN_PASSPHRASE` | [`projects.archive_min_passphrase`](/runtime-settings#security) | `12` |
 | `APP_REGISTRY_MATCH_CREDENTIALS_BY_HOST` | [`registry.match_credentials_by_host`](/runtime-settings#security) | `false` |
 | `APP_REGISTRY_TOKEN_RATE_LIMIT_RPM` | [`registry.token_rate_limit_rpm`](/runtime-settings#security) | `120` |
+| `APP_SECRETS_DRILL_FAILED_NAMES_MAX` | [`secrets.drill_failed_names_max`](/runtime-settings#security) | `100` |
 | `APP_SECRET_PROVIDER_CACHE_TTL_SECONDS` | [`secrets.provider_cache_ttl_seconds`](/runtime-settings#security) | `60` |
 | `APP_SECRET_PROVIDER_MAX_RESPONSE_KIB` | [`secrets.provider_max_response_kib`](/runtime-settings#security) | `1024` |
 | `APP_SECRET_PROVIDER_MAX_RPS` | [`secrets.provider_max_rps`](/runtime-settings#security) | `20` |
@@ -193,6 +194,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_WEBHOOK_REPLAY_WINDOW` | [`security.webhook_replay_window`](/runtime-settings#security) | `10m` |
 | `APP_WEBHOOK_REQUIRE_SIGNED_COMMITS` | [`security.webhook_require_signed_commits`](/runtime-settings#security) | `false` |
 | `APP_WEBHOOK_SECRET_GRACE` | [`security.webhook_secret_grace`](/runtime-settings#security) | `24h` |
+| `APP_SHARING_DEPLOY_LOGS_ENABLED` | [`sharing.deploy_logs_enabled`](/runtime-settings#security) | `false` |
+| `APP_SHARING_MAX_TTL` | [`sharing.max_ttl`](/runtime-settings#security) | `24h` |
+| `APP_SHARING_VIEW_AUDIT_WINDOW` | [`sharing.view_audit_window`](/runtime-settings#security) | `10m` |
+| `APP_SHARING_VIEW_RATE_PER_MINUTE` | [`sharing.view_rate_per_minute`](/runtime-settings#security) | `30` |
 | `APP_STACK_DRIFT_TOKEN_TTL` | [`stacks.drift_rotation_minutes`](/runtime-settings#security) | `120` |
 | `APP_STACK_OIDC_TTL` | [`stacks.oidc_ttl`](/runtime-settings#security) | `15m` |
 | `APP_STACK_PRUNE_MAX_COUNT` | [`stacks.prune_max_count`](/runtime-settings#security) | `10` |
@@ -922,6 +927,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DOCKER_LOG_READ_MAX_SECONDS` | [`docker.log_read_max_seconds`](/runtime-settings#observability) | `300` |
 | `APP_DOCKER_LOG_READER_MAX_AGE_MINUTES` | [`docker.log_reader_max_age_minutes`](/runtime-settings#observability) | `60` |
 | `APP_DOCTOR_CERT_STORE_MIN_FREE_MB` | [`doctor.cert_store_min_free_mb`](/runtime-settings#observability) | `200` |
+| `APP_DOCTOR_FD_WARN_PCT` | [`doctor.fd_warn_pct`](/runtime-settings#observability) | `70` |
 | `APP_DOCTOR_LOW_MEMORY_MB` | [`doctor.low_memory_mb`](/runtime-settings#observability) | `1536` |
 | `APP_ENV_CHANGE_FEED_HOURS` | [`env.change_feed.hours`](/runtime-settings#observability) | `24` |
 | `APP_ERROR_DEDUP_HOURS` | [`errors.dedup_hours`](/runtime-settings#observability) | `168` |
@@ -984,6 +990,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_METRICS_5M_QUERY_MAX_RANGE` | [`metrics.5m_query_max_range`](/runtime-settings#observability) | `72h` |
 | `APP_METRICS_IDLE_INTERVAL` | [`metrics.idle_interval`](/runtime-settings#observability) | `1m` |
 | `APP_METRICS_MAX_DB_BYTES` | [`metrics.max_db_bytes`](/runtime-settings#observability) | `1073741824` |
+| `APP_METRICS_MAX_MARKERS` | [`metrics.max_markers`](/runtime-settings#observability) | `50` |
 | `APP_METRICS_PRESENCE_WINDOW` | [`metrics.presence_window`](/runtime-settings#observability) | `2m` |
 | `APP_METRICS_PRUNE_EVERY` | [`metrics.prune_every`](/runtime-settings#observability) | `1h` |
 | `APP_METRICS_RAW_QUERY_MAX_RANGE` | [`metrics.raw_query_max_range`](/runtime-settings#observability) | `6h` |
@@ -1114,6 +1121,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_DRILL_RESERVED_SCHEDULED` | [`backups.drill_reserved_scheduled`](/runtime-settings#data-retention) | `1` |
 | `APP_BACKUP_DRILL_RETENTION_DAYS` | [`backups.drill_retention_days`](/runtime-settings#data-retention) | `90` |
 | `APP_BACKUP_DRILL_TIMEOUT` | [`backups.drill_timeout`](/runtime-settings#data-retention) | `1h` |
+| `APP_BACKUP_DRILL_TREND_KEEP` | [`backups.drill_trend_keep`](/runtime-settings#data-retention) | `26` |
 | `APP_BACKUP_READINESS_MAX_BACKUP_AGE_HOURS` | [`backups.readiness_max_backup_age_hours`](/runtime-settings#data-retention) | `30` |
 | `APP_BACKUP_READINESS_MAX_COPY_LAG_HOURS` | [`backups.readiness_max_copy_lag_hours`](/runtime-settings#data-retention) | `6` |
 | `APP_BACKUP_READINESS_MAX_RUNNING_HOURS` | [`backups.readiness_max_running_hours`](/runtime-settings#data-retention) | `6` |

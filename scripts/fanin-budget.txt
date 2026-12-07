@@ -1,6 +1,8 @@
 # Max transitive dependents per package (scripts/check-fanin.sh). Raise a number only
 # with a reason in the PR; lowering it after a split is the point.
 internal/abuse 88
+# auditchain 188: stdlib-only hash helper shared by the store and the offline CLI verifier.
+internal/auditchain 188
 internal/autoscale 201
 internal/bindaddr 201
 internal/bindmount 203

@@ -36,6 +36,7 @@ import {
 } from '../../queries/encryptionKeys'
 import { StepUpDialog } from '../env/StepUpDialog'
 import { AppKeyList } from './AppKeyList'
+import { KeyDrillPanel } from './KeyDrillPanel'
 
 const STEP_UP_SCOPE = {
   action: 'manage',
@@ -355,6 +356,8 @@ export function EncryptionKeysCard() {
             <AlertDescription>{failure}</AlertDescription>
           </Alert>
         ) : null}
+
+        <KeyDrillPanel />
 
         <PolicyForm
           key={`${status.policy.max_key_age_days}:${status.policy.remind_every_days}`}

@@ -21,10 +21,13 @@ class LevelrailError(Exception):
 class APIError(LevelrailError):
     """A non-2xx response. The message never echoes request bodies."""
 
-    def __init__(self, status: int, message: str) -> None:
+    def __init__(self, status: int, message: str, code: str = "", fix: Optional[Dict[str, Any]] = None, request_id: str = "") -> None:
         super().__init__("levelrail: HTTP %d: %s" % (status, message))
         self.status = status
         self.message = message
+        self.code = code
+        self.fix = fix
+        self.request_id = request_id
 
 
 def build_path(template: str, params: Sequence[str]) -> str:
@@ -215,10 +218,18 @@ def _api_error(err: urllib.error.HTTPError) -> APIError:
     finally:
         err.close()
     msg = raw
+    code, fix, request_id = "", None, ""
     try:
         parsed = json.loads(raw)
-        if isinstance(parsed, dict) and isinstance(parsed.get("error"), str) and parsed["error"]:
-            msg = parsed["error"]
+        if isinstance(parsed, dict):
+            if isinstance(parsed.get("error"), str) and parsed["error"]:
+                msg = parsed["error"]
+            if isinstance(parsed.get("code"), str):
+                code = parsed["code"]
+            if isinstance(parsed.get("fix"), dict):
+                fix = parsed["fix"]
+            if isinstance(parsed.get("request_id"), str):
+                request_id = parsed["request_id"]
     except ValueError:
         pass
-    return APIError(err.code, msg or (err.reason if isinstance(err.reason, str) else "") or "error")
+    return APIError(err.code, msg or (err.reason if isinstance(err.reason, str) else "") or "error", code, fix, request_id)

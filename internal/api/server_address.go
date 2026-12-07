@@ -194,6 +194,8 @@ type serverAddressRequest struct {
 	IPv6 string `json:"ipv6"`
 }
 
+// handleSetServerAddress sets the public address apps and the dashboard are reached on.
+//
 // handleSetServerAddress handles PUT /api/v1/system/server-address: the
 // manual override; both fields empty clears it.
 func (rt *Router) handleSetServerAddress(w http.ResponseWriter, r *http.Request) {

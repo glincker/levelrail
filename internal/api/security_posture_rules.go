@@ -18,6 +18,7 @@ const (
 	postureHigh     = "high"
 	postureMedium   = "medium"
 	postureLow      = "low"
+	postureInfo     = "info"
 
 	postureStatusPass    = "pass"
 	postureStatusFail    = "fail"
@@ -27,9 +28,9 @@ const (
 	postureFixAction = "action"
 )
 
-var postureWeights = map[string]int{postureCritical: 25, postureHigh: 15, postureMedium: 8, postureLow: 3}
+var postureWeights = map[string]int{postureCritical: 25, postureHigh: 15, postureMedium: 8, postureLow: 3, postureInfo: 0}
 
-var postureRank = map[string]int{postureCritical: 0, postureHigh: 1, postureMedium: 2, postureLow: 3}
+var postureRank = map[string]int{postureCritical: 0, postureHigh: 1, postureMedium: 2, postureLow: 3, postureInfo: 4}
 
 type postureFix struct {
 	Kind   string            `json:"kind"`
@@ -92,34 +93,36 @@ type postureInput struct {
 	PlainOffsite      []string
 	OffsiteKnown      bool
 	AuditAnchor       *bool
-	MasterKey         bool
-	MasterKeyRotated  *time.Time
-	MasterKeyKnown    bool
-	MasterKeyMaxAge   time.Duration
-	StaleSecrets      *int
-	SecretMaxAgeDays  int
-	TLSKnown          bool
-	TLSUpstream       bool
-	ACMEEnabled       bool
-	InsecureDomains   []string
-	RealCert          bool
-	HSTS              bool
-	TLSMinVersion     string
-	TokenMaxTTL       time.Duration
-	TLSCompatible     bool
-	ShieldKnown       bool
-	UnshieldedDomains []string
-	OutdatedAgents    []string
-	AgentsKnown       bool
-	Anomalies         []loginAnomaly
-	SecretRevealAllow bool
-	AppsLive          bool
-	Strict            bool
-	OpenSAML          []string
-	SAMLKnown         bool
-	MicrosoftNoTenant bool
-	Agent             agentPostureInput
-	Hardening         *hostdiag.HardeningReport
+	// SignedImagesRequired is nil when the deploy policies could not be read.
+	SignedImagesRequired *bool
+	MasterKey            bool
+	MasterKeyRotated     *time.Time
+	MasterKeyKnown       bool
+	MasterKeyMaxAge      time.Duration
+	StaleSecrets         *int
+	SecretMaxAgeDays     int
+	TLSKnown             bool
+	TLSUpstream          bool
+	ACMEEnabled          bool
+	InsecureDomains      []string
+	RealCert             bool
+	HSTS                 bool
+	TLSMinVersion        string
+	TokenMaxTTL          time.Duration
+	TLSCompatible        bool
+	ShieldKnown          bool
+	UnshieldedDomains    []string
+	OutdatedAgents       []string
+	AgentsKnown          bool
+	Anomalies            []loginAnomaly
+	SecretRevealAllow    bool
+	AppsLive             bool
+	Strict               bool
+	OpenSAML             []string
+	SAMLKnown            bool
+	MicrosoftNoTenant    bool
+	Agent                agentPostureInput
+	Hardening            *hostdiag.HardeningReport
 }
 
 func pass(id, sev string) postureItem {
@@ -229,6 +232,7 @@ func evaluatePosture(in postureInput) []postureItem {
 		recommendUntilLive(in, boolRule("offbox_backup_off", postureHigh, in.OffBoxBackups, false, &postureFix{Kind: postureFixLink, Link: "/settings/control-plane-backup", CLI: "control-plane-backups schedule show"})),
 		recommendUntilLive(in, boolRule("audit_anchor_off", postureMedium, in.AuditAnchor, false, &postureFix{Kind: postureFixLink, Link: "/settings/audit-log", CLI: auditanchor.EnvDir + "=/var/lib/levelrail-anchors"})),
 		offsiteEncryptionRule(in),
+		unsignedImagesRule(in),
 		masterKeyRule(in),
 		staleSecretsRule(in),
 		tlsRule(in),
@@ -508,4 +512,18 @@ func postureGrade(score int) string {
 		return "C"
 	}
 	return "D"
+}
+
+// unsignedImagesRule is advice only: it never costs score, so a fresh install is not penalized.
+func unsignedImagesRule(in postureInput) postureItem {
+	const id = "unsigned_images_allowed"
+	if in.SignedImagesRequired == nil {
+		return unknown(id, postureInfo, "deploy policies could not be read")
+	}
+	if *in.SignedImagesRequired {
+		return pass(id, postureInfo)
+	}
+	it := failing(id, postureInfo, nil, linkFix("/settings/deploy-policies"))
+	it.Recommended = true
+	return it
 }

@@ -52,6 +52,25 @@ func (db *DB) SaveProject(ctx context.Context, p Project) error {
 	return nil
 }
 
+// RenameProject sets a project's display name. The global project keeps its name.
+func (db *DB) RenameProject(ctx context.Context, id, name string) error {
+	if id == GlobalProjectID {
+		return ErrReservedProject
+	}
+	res, err := db.ExecContext(ctx, `UPDATE projects SET name = ? WHERE id = ?`, name, id)
+	if err != nil {
+		return fmt.Errorf("store: rename project %q: %w", id, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("store: rename project %q: %w", id, err)
+	}
+	if n == 0 {
+		return ErrProjectNotFound
+	}
+	return nil
+}
+
 // GetProject returns the project with this ID, or ErrProjectNotFound.
 func (db *DB) GetProject(ctx context.Context, id string) (Project, error) {
 	var (

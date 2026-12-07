@@ -21,6 +21,7 @@ func (rt *Router) registerJobRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/jobs/{id}/disable", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetScheduledTaskEnabled(false)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/jobs/{id}/runs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListScheduledTaskRuns))
 	mux.HandleFunc("GET /api/v1/apps/{name}/jobs/{id}/runs/{run}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetScheduledTaskRun))
+	mux.HandleFunc("POST /api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRerunScheduledTaskRun))
 
 	mux.HandleFunc("POST /api/v1/apps/{name}/scheduled-tasks", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCreateScheduledTask))
 	mux.HandleFunc("GET /api/v1/apps/{name}/scheduled-tasks", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListScheduledTasks))
@@ -32,6 +33,7 @@ func (rt *Router) registerJobRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/scheduled-tasks/{id}/disable", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetScheduledTaskEnabled(false)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/scheduled-tasks/{id}/runs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListScheduledTaskRuns))
 	mux.HandleFunc("GET /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetScheduledTaskRun))
+	mux.HandleFunc("POST /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}/rerun", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRerunScheduledTaskRun))
 
 	mux.HandleFunc("GET /api/v1/apps/{name}/job-runs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListScheduledTaskRuns))
 }

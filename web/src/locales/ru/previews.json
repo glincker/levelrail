@@ -55,6 +55,9 @@
       "seed": "Из копии: копия последней резервной копии указанной базы",
       "seedName": "База-источник",
       "seedHint": "Если пусто, используется база, подключенная к приложению.",
+      "seedMask": "Require masked data",
+      "seedMaskHint": "Seed from a masked copy using the database's masking rules. Refused if it has none.",
+      "seedUnmaskedWarning": "Seeds real rows, add a mask profile.",
       "sharedWarning": "Любое превью, включая непроверенные ветки, может читать и менять боевые данные."
     },
     "exposure": {

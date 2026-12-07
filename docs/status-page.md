@@ -205,6 +205,18 @@ func verify(secret, ts string, body []byte, sig string) bool {
 }
 ```
 
+Python:
+
+```python
+import hmac, hashlib, time
+
+def verify(secret: str, ts: str, body: bytes, sig: str, tolerance=300) -> bool:
+    if abs(time.time() - int(ts)) > tolerance:
+        return False
+    want = "sha256=" + hmac.new(secret.encode(), ts.encode() + b"." + body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(want, sig)
+```
+
 Delivery is queued in the database and sent by one worker. Failures retry with exponential backoff; a delivery that uses all its attempts counts toward a failure streak, and the subscriber is paused when the streak reaches the limit. Response bodies are never stored; the delivery log keeps status codes and a truncated error. Targets must be public https hosts. Tuning:
 
 | Variable | Default |

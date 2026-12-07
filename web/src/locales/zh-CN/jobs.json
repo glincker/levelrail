@@ -176,7 +176,16 @@
     "logsRedacted": "此输出中的密钥已被脱敏。",
     "driverLog": "完整的驱动日志文件: {{path}}。使用以下命令查看:",
     "alertsHint": "通过“告警”，使用任务失败、错过运行或运行时间过长这几种类型，在任务失败、错过运行或运行过久时收到通知。",
-    "outputWithheld": "输出已隐藏。查看任务输出需要敏感信息读取权限。"
+    "outputWithheld": "输出已隐藏。查看任务输出需要敏感信息读取权限。",
+    "searchOutput": "Search output",
+    "since": "Date range",
+    "sinceAny": "Any time",
+    "sinceLast": "Last {{age}}",
+    "rerun": "Re-run with changes",
+    "rerunTitle": "Re-run with changes",
+    "rerunHint": "Starts one new one-off run. The job itself is not changed.",
+    "rerunCommand": "Command",
+    "rerunSubmit": "Re-run"
   },
   "historyKept": {
     "label": "保留的历史（每个任务的运行次数）",

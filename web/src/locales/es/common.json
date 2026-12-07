@@ -1,4 +1,7 @@
 {
+  "inlineEdit": {
+    "failed": "Rename failed"
+  },
   "deployNote": {
     "queueLabel": "Sobre la cola",
     "queueBody": "Los despliegues de una app se ejecutan de uno en uno. Este empieza solo cuando termina o se cancela el que tiene delante."
@@ -332,6 +335,7 @@
       "paletteSubtitle": "Función beta bloqueada. Actívala en Funciones beta"
     },
     "skipToContent": "Saltar al contenido",
+    "routeAnnounced": "Opened {{title}}",
     "topBar": "Barra superior",
     "toggleSidebar": "Mostrar u ocultar la barra lateral",
     "search": {
@@ -944,6 +948,7 @@
       "retry": "Reintentar"
     },
     "card": {
+      "rename": "Rename {{name}}",
       "actions": "Actions for {{name}}",
       "pinned": "Pinned",
       "clone": "Clone",
@@ -1737,5 +1742,19 @@
     "retry": "Retry",
     "cancel": "Cancel",
     "health": "Check system health"
+  },
+  "stickySaveBar": {
+    "label": "Unsaved changes",
+    "changed_one": "{{count}} change",
+    "changed_other": "{{count}} changes",
+    "save": "Save",
+    "saving": "Saving...",
+    "discard": "Discard"
+  },
+  "undo": {
+    "action": "Undo",
+    "tagRemoved": "Tag {{name}} removed.",
+    "envRemoved": "Variable removed.",
+    "pinRemoved": "Page unpinned."
   }
 }

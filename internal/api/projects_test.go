@@ -459,3 +459,38 @@ func TestHandleSetDatabaseProject_UnknownDatabase_NotFound(t *testing.T) {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusNotFound)
 	}
 }
+
+func TestHandleRenameProject(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	create := func(name string) string {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/projects", `{"name":"`+name+`"}`))
+		var p struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &p); err != nil || rec.Code != http.StatusCreated {
+			t.Fatalf("create = %d %s", rec.Code, rec.Body.String())
+		}
+		return p.ID
+	}
+	id := create("alpha")
+	create("beta")
+	patch := func(id, body string) int {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPatch, "/api/v1/projects/"+id, body))
+		return rec.Code
+	}
+	if got := patch(id, `{"name":"gamma"}`); got != http.StatusOK {
+		t.Fatalf("rename = %d, want 200", got)
+	}
+	if got := patch(id, `{"name":"BETA"}`); got != http.StatusConflict {
+		t.Fatalf("duplicate rename = %d, want 409", got)
+	}
+	if got := patch(id, `{"name":""}`); got != http.StatusBadRequest {
+		t.Fatalf("empty rename = %d, want 400", got)
+	}
+	if got := patch("missing", `{"name":"x"}`); got != http.StatusNotFound {
+		t.Fatalf("unknown project = %d, want 404", got)
+	}
+}

@@ -34,6 +34,7 @@ import { defaultCreateProject } from '../lib/createProject'
 import { useFormDraft } from '../hooks/useFormDraft'
 import { usePersistedFlag } from '../hooks/usePersistedFlag'
 import { useAppForm } from '../hooks/useAppForm'
+import { useNameFree } from '../hooks/useNameFree'
 import {
   HEALTH_CHECK_DEFAULT_PATH,
   healthCheckFrom,
@@ -105,7 +106,8 @@ const createAppSchema = z
     port: z.coerce
       .number({ error: 'Port is required' })
       .int('Port must be a whole number')
-      .positive('Port must be a positive integer'),
+      .positive('Port must be a positive integer')
+      .max(65535, 'Port must be 65535 or lower'),
     // Optional target node id, empty string means the local node. Only
     // ever populated from the Select below, which only ever offers real
     // node ids or the local sentinel, so no further validation is needed
@@ -260,6 +262,24 @@ export function CreateAppFields({
       defaultValues: initialValues(),
     })
   const healthCheckEnabled = watch('healthCheckEnabled')
+  const nameValue = watch('name') ?? ''
+  const imageValue = watch('image') ?? ''
+  const portWatched: unknown = watch('port')
+  const portRaw =
+    typeof portWatched === 'string' || typeof portWatched === 'number'
+      ? String(portWatched).trim()
+      : ''
+  const portNum = Number(portRaw)
+  const portOutOfRange =
+    portRaw !== '' &&
+    (!Number.isInteger(portNum) || portNum < 1 || portNum > 65535)
+  const nameFree = useNameFree('app', nameValue, open)
+  const nameTaken = nameFree === false
+  const missing = [
+    nameValue.trim() === '' ? t('fields.name') : null,
+    imageValue.trim() === '' ? t('fields.image') : null,
+    portRaw === '' ? t('fields.port') : null,
+  ].filter((m): m is string => m !== null)
 
   const onSubmit = handleSubmit((values) => {
     const nodeId = values.node ?? LOCAL_NODE_VALUE
@@ -344,6 +364,11 @@ export function CreateAppFields({
             {...register('name')}
           />
           <FieldError errors={[formState.errors.name]} />
+          {nameTaken && !formState.errors.name ? (
+            <FieldError>
+              {t('fields.nameTaken', { name: nameValue.trim() })}
+            </FieldError>
+          ) : null}
         </Field>
 
         <RegistryImagePicker
@@ -401,6 +426,9 @@ export function CreateAppFields({
           />
           <FieldHint>{t('fields.portHint')}</FieldHint>
           <FieldError errors={[formState.errors.port]} />
+          {portOutOfRange && !formState.errors.port ? (
+            <FieldError>{t('fields.portRange')}</FieldError>
+          ) : null}
         </Field>
       </div>
 
@@ -578,8 +606,15 @@ export function CreateAppFields({
       ) : null}
 
       <DialogFooter>
-        <Button type="submit" disabled={createApp.isPending}>
-          {createApp.isPending ? t('fields.creating') : t('fields.create')}
+        <Button
+          type="submit"
+          disabled={createApp.isPending || nameTaken || portOutOfRange}
+        >
+          {createApp.isPending
+            ? t('fields.creating')
+            : missing.length > 0
+              ? t('fields.createMissing', { missing: missing.join(', ') })
+              : t('fields.create')}
         </Button>
       </DialogFooter>
     </CreateFormShell>

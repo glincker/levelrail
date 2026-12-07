@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // The server decides which metric names are valid, so the CLI keeps no list of them.
@@ -22,7 +24,7 @@ func runAppsMetrics(prog string, args []string, stdout, stderr io.Writer, lookup
 		usage:    appsMetricsUsage,
 		query: func(ctx context.Context, client *Client, name, metric string, from, to time.Time, step time.Duration) (metricsQueryResult, error) {
 			res, err := client.QueryAppMetrics(ctx, name, metric, from, to, step)
-			return metricsQueryResult{Value: res, Metric: res.Metric, Points: res.Points}, err
+			return metricsQueryResult{Value: res, Metric: res.Metric, Points: res.Points, Extra: func(w io.Writer) { printMetricMarkers(w, res.Markers) }}, err
 		},
 	})
 }
@@ -37,4 +39,16 @@ omitted, returned as raw unaggregated samples.
 
 Flags:
 %[2]s`, prog, metricsUsageFlags(prog))
+}
+
+// printMetricMarkers lists the changes in the queried window under the table.
+func printMetricMarkers(w io.Writer, markers []apiclient.MetricMarkerResource) {
+	if len(markers) == 0 {
+		return
+	}
+	_, _ = fmt.Fprintln(w, "Changes in window:")
+	for _, m := range markers {
+		_, _ = fmt.Fprintf(w, "  %s  %-8s  %s  %s  %s\n", m.At.Format(time.RFC3339), m.Kind, m.Commit, m.Actor, m.DeployID)
+	}
+	_, _ = fmt.Fprintln(w)
 }

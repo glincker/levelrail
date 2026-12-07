@@ -117,6 +117,9 @@ const AuditActionEmailSecretRevealed = "email.secret.reveal"
 // AuditActionSSHProvisionHostKeySkipped marks an SSH node provision that skipped host key verification.
 const AuditActionSSHProvisionHostKeySkipped = "node_ssh_provision.host_key_skipped"
 
+// AuditActionSSHHostKeyAccepted marks an explicit replacement of a node SSH host key pin; its Detail holds both fingerprints.
+const AuditActionSSHHostKeyAccepted = "node_ssh_host_key.accepted"
+
 // AuditActionLegacyTokenMigrated marks a pre-library API token imported into the auth library on upgrade.
 const AuditActionLegacyTokenMigrated = "api_token.legacy_migrated"
 

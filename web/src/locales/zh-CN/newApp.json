@@ -391,7 +391,10 @@
     "replicas": "副本数",
     "replicasHint": "同时运行多少份应用副本。留空则为一份。",
     "creating": "创建中...",
-    "create": "创建应用"
+    "create": "创建应用",
+    "nameTaken": "{{name}} is already taken. Pick another name.",
+    "portRange": "Enter a port from 1 to 65535.",
+    "createMissing": "Add {{missing}}"
   },
   "upload": {
     "title": "从你的电脑部署",

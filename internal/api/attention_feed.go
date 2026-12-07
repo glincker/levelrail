@@ -42,6 +42,8 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 	items = append(items, rt.tokenGraceSweepAttentionItems(abilities)...)
 	items = append(items, rt.gitCredentialAttentionItems(r, abilities, now)...)
 	items = append(items, rt.databaseAttentionItems(r, abilities, now)...)
+	items = append(items, rt.drillFailedAttentionItems(r, abilities)...)
+	items = append(items, rt.sshProvisionHostKeyAttentionItems(r, abilities)...)
 	items = append(items, rt.upgradeAttentionItems(r, abilities)...)
 	items = append(items, rt.inviteAttentionItems(r, abilities, now)...)
 	items = append(items, rt.signInAttentionItems(r, now)...)

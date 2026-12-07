@@ -408,7 +408,10 @@
     "replicas": "Réplicas",
     "replicasHint": "Quantas cópias do seu app rodam ao mesmo tempo. Deixe em branco para uma.",
     "creating": "Criando...",
-    "create": "Criar app"
+    "create": "Criar app",
+    "nameTaken": "{{name}} is already taken. Pick another name.",
+    "portRange": "Enter a port from 1 to 65535.",
+    "createMissing": "Add {{missing}}"
   },
   "upload": {
     "title": "Fazer deploy a partir do seu computador",

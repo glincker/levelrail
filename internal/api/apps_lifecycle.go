@@ -11,6 +11,8 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+// handleRestartApp restarts an app's containers without changing its image.
+//
 // handleRestartApp handles POST /api/v1/apps/{name}/restart: force a
 // running container to be recreated with no image change. No request
 // body. See store.DB.RestartService's own doc comment for the mechanism
@@ -120,6 +122,8 @@ func (rt *Router) handleStopApp(w http.ResponseWriter, r *http.Request) {
 	rt.reloadAndWriteApp(w, r, name, "stop app")
 }
 
+// handleStartApp starts a stopped app.
+//
 // handleStartApp handles POST /api/v1/apps/{name}/start: clears
 // Suspended, letting the reconciler bring containers back on its next
 // pass. No request body.

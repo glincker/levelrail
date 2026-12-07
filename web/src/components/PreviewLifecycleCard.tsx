@@ -137,6 +137,9 @@ function LifecycleForm({
     policy.database_strategy,
   )
   const [seed, setSeed] = useState(policy.seed_database)
+  const [seedMask, setSeedMask] = useState(
+    (policy.seed_mask_profile ?? '') !== '',
+  )
   const [forkSecrets, setForkSecrets] = useState(policy.allow_fork_secrets)
   const [indexing, setIndexing] = useState(policy.allow_indexing)
   const [gate, setGate] = useState(policy.gate_basic_auth)
@@ -157,6 +160,7 @@ function LifecycleForm({
       idle_sleep_minutes: Number(idle),
       database_strategy: strategy,
       seed_database: seed.trim(),
+      seed_mask_profile: seedMask ? 'default' : '',
       allow_fork_secrets: forkSecrets,
       allow_indexing: indexing,
       gate_username: gateUser.trim(),
@@ -286,6 +290,23 @@ function LifecycleForm({
               }}
             />
           </Field>
+        ) : null}
+        {strategy === 'seed' ? (
+          <>
+            <SwitchRow
+              label={t('lifecycle.database.seedMask')}
+              hint={t('lifecycle.database.seedMaskHint')}
+              checked={seedMask}
+              onChange={setSeedMask}
+            />
+            {!seedMask ? (
+              <Alert variant="destructive">
+                <AlertDescription>
+                  {t('lifecycle.database.seedUnmaskedWarning')}
+                </AlertDescription>
+              </Alert>
+            ) : null}
+          </>
         ) : null}
         {strategy === 'shared' ? (
           <Alert variant="destructive">

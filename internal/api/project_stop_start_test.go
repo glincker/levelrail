@@ -384,6 +384,9 @@ func (f *fakeProjectLifecycleProjectStore) GetProject(_ context.Context, id stri
 func (f *fakeProjectLifecycleProjectStore) ListProjects(context.Context) ([]store.Project, error) {
 	return nil, nil
 }
+func (f *fakeProjectLifecycleProjectStore) RenameProject(context.Context, string, string) error {
+	return nil
+}
 func (f *fakeProjectLifecycleProjectStore) DeleteProject(context.Context, string) error { return nil }
 func (f *fakeProjectLifecycleProjectStore) SetProjectEnvVars(context.Context, string, map[string]string) error {
 	return nil

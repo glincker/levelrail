@@ -75,6 +75,7 @@ func (rt *Router) restartResource() systemRestartResource {
 // Supported reports whether a supervisor will relaunch the process.
 func (r Restarter) Supported() bool { return r.Trigger != nil && r.Supervised }
 
+// handleGetSystemRestart returns whether the server needs a restart to apply changes.
 func (rt *Router) handleGetSystemRestart(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, rt.restartResource())
 }

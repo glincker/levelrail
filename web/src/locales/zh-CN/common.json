@@ -1,4 +1,7 @@
 {
+  "inlineEdit": {
+    "failed": "Rename failed"
+  },
   "deployNote": {
     "queueLabel": "关于队列",
     "queueBody": "同一应用的部署按顺序逐个运行。排在前面的部署完成或被取消后，这一个会自动开始。"
@@ -477,6 +480,7 @@
       "paletteSubtitle": "已锁定的 Beta 功能。请在 Beta 功能中启用"
     },
     "skipToContent": "跳到内容",
+    "routeAnnounced": "Opened {{title}}",
     "topBar": "顶部栏",
     "toggleSidebar": "切换侧边栏",
     "search": {
@@ -1208,6 +1212,7 @@
       "retry": "重试"
     },
     "card": {
+      "rename": "Rename {{name}}",
       "actions": "Actions for {{name}}",
       "pinned": "Pinned",
       "clone": "Clone",
@@ -1722,5 +1727,19 @@
     "retry": "Retry",
     "cancel": "Cancel",
     "health": "Check system health"
+  },
+  "stickySaveBar": {
+    "label": "Unsaved changes",
+    "changed_one": "{{count}} change",
+    "changed_other": "{{count}} changes",
+    "save": "Save",
+    "saving": "Saving...",
+    "discard": "Discard"
+  },
+  "undo": {
+    "action": "Undo",
+    "tagRemoved": "Tag {{name}} removed.",
+    "envRemoved": "Variable removed.",
+    "pinRemoved": "Page unpinned."
   }
 }

@@ -8,6 +8,8 @@ const (
 	KeySecretRefMaxSegments = "secrets.ref_max_path_depth" //nolint:gosec // setting key, not a credential
 	KeySecretRefMaxKey      = "secrets.ref_max_key_bytes"  //nolint:gosec // setting key, not a credential
 
+	KeySecretsDrillFailedNamesMax = "secrets.drill_failed_names_max" //nolint:gosec // setting key, not a credential
+
 	KeyVaultLegacyAllowedPrefixes = "vault.legacy_allowed_prefixes"
 )
 
@@ -41,6 +43,12 @@ func init() {
 		Env: "APP_SECRETREF_MAX_KEY", Apply: ApplyLive, CheckValue: intRangeCheck(8, 512),
 		Title:       "Secret references: key length",
 		Description: "Longest key name inside a secret reference, in bytes, from 8 to 512.",
+	})
+	Register(Definition{
+		Key: KeySecretsDrillFailedNamesMax, Category: CategorySecurity, Kind: KindInt, Default: "100",
+		Env: "APP_SECRETS_DRILL_FAILED_NAMES_MAX", Apply: ApplyLive, CheckValue: intRangeCheck(1, 10000),
+		Title:       "Key drill: failed names listed",
+		Description: "Most failed secret names a key drill lists, from 1 to 10000. The counts always cover every value; the report says when the list is cut short.",
 	})
 	Register(Definition{
 		Key: KeyVaultLegacyAllowedPrefixes, Category: CategorySecurity, Kind: KindStringList, Default: "",

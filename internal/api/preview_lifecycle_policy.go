@@ -68,6 +68,13 @@ func (rt *Router) applyPreviewPolicyLifecycleFields(ctx context.Context, appName
 	if req.SeedDatabase != nil {
 		s.SeedDatabase = strings.TrimSpace(*req.SeedDatabase)
 	}
+	if req.SeedMaskProfile != nil {
+		m := strings.TrimSpace(*req.SeedMaskProfile)
+		if m != "" && m != previewSeedMaskDefault {
+			return "seed_mask_profile must be default or empty"
+		}
+		s.SeedMaskProfile = m
+	}
 	if req.AllowForkSecrets != nil {
 		s.AllowForkSecrets = *req.AllowForkSecrets
 	}
@@ -154,4 +161,29 @@ func (rt *Router) handleExtendPreviewEnvironment(w http.ResponseWriter, r *http.
 		return
 	}
 	writeJSON(w, http.StatusOK, rt.toPreviewEnvironmentResource(ctx, *p, ttl))
+}
+
+const previewSeedMaskDefault = "default"
+
+// checkPreviewSeedMask refuses a masked seed whose source database has no masking rules, so raw rows are never copied by accident.
+func (rt *Router) checkPreviewSeedMask(ctx context.Context, appName string, s store.PreviewAppSettings) (int, string) {
+	if s.DatabaseStrategy != store.PreviewDatabaseStrategySeed || s.SeedMaskProfile == "" {
+		return 0, ""
+	}
+	source := s.SeedDatabase
+	if source == "" {
+		prod, err := rt.apps.GetDesiredService(ctx, appName)
+		if err != nil || prod.DatabaseAttachment == nil {
+			return http.StatusConflict, "the app has no database to seed from; set seed_database"
+		}
+		source = prod.DatabaseAttachment.DatabaseName
+	}
+	plan, err := rt.maskingPlanFor(ctx, source)
+	if err != nil {
+		return http.StatusInternalServerError, "the masking rules of " + source + " could not be read"
+	}
+	if plan == nil {
+		return http.StatusConflict, "database " + source + " has no masking rules; define them before seeding previews from it"
+	}
+	return 0, ""
 }

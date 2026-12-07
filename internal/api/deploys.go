@@ -764,6 +764,8 @@ func describeResolution(res deploy.ImageResolution) (digestReason, reason string
 	return digestReason, ""
 }
 
+// handleDeployHistory lists an app's past deploys, newest first, with their outcome.
+//
 // handleDeployHistory handles GET /api/v1/apps/{name}/deploys. It
 // surfaces the application controller's stored reconcile conditions for
 // this app, per the reconciler contract that every reconcile emits a
@@ -829,6 +831,8 @@ func clearStaleSuspended(svc store.DesiredService, conditions []reconcile.Condit
 	return out
 }
 
+// handleAppStatus returns an app's live status, health and latest deploy outcome.
+//
 // handleAppStatus handles GET /api/v1/apps/{name}/status: the same
 // conditions as the deploys route plus the newest deploy's outcome, computed
 // by applyDeployOutcome so clients never re-derive the crash-loop rule.

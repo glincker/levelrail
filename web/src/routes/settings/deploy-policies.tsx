@@ -20,12 +20,14 @@ import {
 import { toast } from '@/components/ui/toast'
 import { VacationFreezeCard } from '../../components/settings/VacationFreezeCard'
 import { PolicyCheckResults } from '../../components/policy/PolicyCheckResults'
+import { TrustedSigners } from '../../components/policy/TrustedSigners'
 import { PolicyRuleEditor } from '../../components/policy/PolicyRuleEditor'
 import {
   inputsFromRules,
   rulesFromInputs,
   type RuleInputs,
 } from '../../components/policy/policyRules'
+import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { ApiError } from '../../lib/apiError'
 import {
@@ -52,6 +54,9 @@ function DeployPoliciesPage() {
   const isRoot = useIsRoot()
   const { data, isPending, error } = useQuery(deployPoliciesQueryOptions())
   const save = useSaveDeployPolicy()
+  const signerSetting = useRuntimeSettings(['policy.image_trusted_signers'])
+  const signerValue = signerSetting.data?.settings[0]?.value
+  const signerCount = Array.isArray(signerValue) ? signerValue.length : null
   const clear = useClearDeployPolicy()
   const check = useCheckDeployPolicy()
   const [scope, setScope] = useState<PolicyScope>('org')
@@ -183,6 +188,7 @@ function DeployPoliciesPage() {
         modes={modes}
         inputs={inputs}
         disabled={!isRoot}
+        signerCount={signerCount}
         onMode={(rid, m) => {
           setModes((prev) => ({ ...prev, [rid]: m }))
         }}
@@ -190,6 +196,7 @@ function DeployPoliciesPage() {
           setInputs((prev) => ({ ...prev, [rid]: v }))
         }}
       />
+      <TrustedSigners disabled={!isRoot} />
       {formError ? <Banner variant="critical" title={formError} /> : null}
       <div className="flex flex-wrap items-center gap-2">
         <Button disabled={!isRoot || save.isPending} onClick={onSave}>

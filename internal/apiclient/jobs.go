@@ -88,3 +88,39 @@ func (c *Client) ListJobRuns(ctx context.Context, app, id, status string, limit 
 func (c *Client) GetJobRun(ctx context.Context, app, id, runID string) (JobRunResource, error) {
 	return getJSON[JobRunResource](ctx, c, jobPath(app, id)+"/runs/"+PathEscape(runID))
 }
+
+// JobRunSearch narrows a run listing: status, output text, and a start-time range.
+type JobRunSearch struct {
+	Status, Grep, Since, Until string
+	Limit                      int
+}
+
+// SearchJobRuns calls GET .../jobs/{id}/runs with the search query params.
+func (c *Client) SearchJobRuns(ctx context.Context, app, id string, s JobRunSearch) ([]JobRunResource, error) {
+	q := url.Values{}
+	for k, v := range map[string]string{"status": s.Status, "grep": s.Grep, "since": s.Since, "until": s.Until} {
+		if v != "" {
+			q.Set(k, v)
+		}
+	}
+	if s.Limit > 0 {
+		q.Set("limit", strconv.Itoa(s.Limit))
+	}
+	path := jobPath(app, id) + "/runs"
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	return getJSON[[]JobRunResource](ctx, c, path)
+}
+
+// JobRerunRequest changes the command for one re-run.
+type JobRerunRequest struct {
+	Command []string `json:"command,omitempty"`
+}
+
+// RerunJobRun calls POST .../jobs/{id}/runs/{run}/rerun and returns the new one-off job.
+func (c *Client) RerunJobRun(ctx context.Context, app, id, runID string, req JobRerunRequest) (map[string]any, error) {
+	var out map[string]any
+	err := c.do(ctx, http.MethodPost, jobPath(app, id)+"/runs/"+PathEscape(runID)+"/rerun", req, &out)
+	return out, err
+}

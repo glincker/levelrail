@@ -146,6 +146,7 @@ func (rt *Router) handleListControlPlaneDRBackups(w http.ResponseWriter, r *http
 	writeJSON(w, http.StatusOK, list)
 }
 
+// handleRunControlPlaneDRBackup takes a control plane backup now.
 func (rt *Router) handleRunControlPlaneDRBackup(w http.ResponseWriter, _ *http.Request) {
 	dr, ok := rt.cpDROrNotImplemented(w)
 	if !ok {

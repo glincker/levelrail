@@ -47,6 +47,8 @@ type CertInfo struct {
 	Internal bool
 	// OriginCA marks a CDN origin certificate the user imported; it is never renewed automatically.
 	OriginCA bool
+	// HasOCSPResponder is true when the leaf names an OCSP responder, so a missing staple is meaningful.
+	HasOCSPResponder bool
 }
 
 // Certificate expiry buckets reported by CertExpiryStatus.
@@ -115,6 +117,8 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 			Status:    CertExpiryStatus(cert.NotAfter, now, warningWindow),
 			Internal:  isInternalCert(cert, key),
 			OriginCA:  isOriginCACert(cert),
+
+			HasOCSPResponder: len(cert.OCSPServer) > 0,
 		})
 	}
 

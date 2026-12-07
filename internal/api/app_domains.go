@@ -63,6 +63,7 @@ var errDomainNotSet = errors.New("domain is not set")
 // domainNeedsHTTPPortCode refuses a domain on an app that only publishes host ports.
 const domainNeedsHTTPPortCode = "domain_needs_http_port"
 
+// handleEditAppDomains adds or removes the domains an app is served on.
 func (rt *Router) handleEditAppDomains(w http.ResponseWriter, r *http.Request) {
 	editor, ok := rt.apps.(serviceDomainsEditor)
 	if !ok {

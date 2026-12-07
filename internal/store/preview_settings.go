@@ -37,6 +37,8 @@ type PreviewAppSettings struct {
 	// SeedDatabase names the database whose latest backup seeds a preview
 	// under the seed strategy.
 	SeedDatabase string
+	// SeedMaskProfile, when set, requires masked data for the seed; a seed with no masking rules then fails closed.
+	SeedMaskProfile string
 	// AllowForkSecrets lets an approved or allowed fork preview receive the
 	// app's secret environment variables; off by default.
 	AllowForkSecrets bool
@@ -83,7 +85,7 @@ func ValidPreviewDatabaseStrategy(s string) bool {
 const previewSettingsColumns = `app_name, on_limit, allow_fork_previews, ttl_hours, updated_at,
 	max_previews, memory_limit, cpu_limit, idle_sleep_minutes, database_strategy, seed_database,
 	allow_fork_secrets, gate_basic_auth, gate_username, allow_indexing,
-	migrate_command, migrate_timeout_seconds, image_tag_template, host_template, wildcard_domain, exclude_services, require_label`
+	migrate_command, migrate_timeout_seconds, image_tag_template, host_template, wildcard_domain, exclude_services, require_label, seed_mask_profile`
 
 func scanPreviewSettings(scan func(dest ...any) error) (PreviewAppSettings, error) {
 	var (
@@ -93,7 +95,7 @@ func scanPreviewSettings(scan func(dest ...any) error) (PreviewAppSettings, erro
 	err := scan(&s.AppName, &s.OnLimit, &allowFork, &s.TTLHours, &s.UpdatedAt,
 		&s.MaxPreviews, &s.MemoryLimit, &s.CPULimit, &s.IdleSleepMinutes, &s.DatabaseStrategy, &s.SeedDatabase,
 		&forkSecrets, &gate, &s.GateUsername, &indexing,
-		&s.MigrateCommand, &s.MigrateTimeoutSeconds, &s.ImageTagTemplate, &s.HostTemplate, &s.WildcardDomain, &s.ExcludeServices, &s.RequireLabel)
+		&s.MigrateCommand, &s.MigrateTimeoutSeconds, &s.ImageTagTemplate, &s.HostTemplate, &s.WildcardDomain, &s.ExcludeServices, &s.RequireLabel, &s.SeedMaskProfile)
 	s.AllowForkPreviews, s.AllowForkSecrets, s.GateBasicAuth, s.AllowIndexing = allowFork != 0, forkSecrets != 0, gate != 0, indexing != 0
 	return s, err
 }
@@ -150,7 +152,7 @@ func (db *DB) SavePreviewAppSettings(ctx context.Context, s PreviewAppSettings) 
 	}
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO preview_app_settings (`+previewSettingsColumns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(app_name) DO UPDATE SET
 			on_limit = excluded.on_limit,
 			allow_fork_previews = excluded.allow_fork_previews,
@@ -172,11 +174,12 @@ func (db *DB) SavePreviewAppSettings(ctx context.Context, s PreviewAppSettings) 
 			host_template = excluded.host_template,
 			wildcard_domain = excluded.wildcard_domain,
 			exclude_services = excluded.exclude_services,
-			require_label = excluded.require_label
+			require_label = excluded.require_label,
+			seed_mask_profile = excluded.seed_mask_profile
 	`, s.AppName, s.OnLimit, boolToInt(s.AllowForkPreviews), s.TTLHours, s.UpdatedAt,
 		s.MaxPreviews, s.MemoryLimit, s.CPULimit, s.IdleSleepMinutes, s.DatabaseStrategy, s.SeedDatabase,
 		boolToInt(s.AllowForkSecrets), boolToInt(s.GateBasicAuth), s.GateUsername, boolToInt(s.AllowIndexing),
-		s.MigrateCommand, s.MigrateTimeoutSeconds, s.ImageTagTemplate, s.HostTemplate, s.WildcardDomain, s.ExcludeServices, s.RequireLabel)
+		s.MigrateCommand, s.MigrateTimeoutSeconds, s.ImageTagTemplate, s.HostTemplate, s.WildcardDomain, s.ExcludeServices, s.RequireLabel, s.SeedMaskProfile)
 	if err != nil {
 		return fmt.Errorf("store: save preview settings for %q: %w", s.AppName, err)
 	}

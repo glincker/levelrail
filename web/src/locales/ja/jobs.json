@@ -176,7 +176,16 @@
     "logsRedacted": "この出力では、シークレットがマスクされています。",
     "driverLog": "ドライバーログの全文ファイル: {{path}}。次のコマンドで表示します:",
     "alertsHint": "ジョブの失敗、未実行、実行時間超過の種類を使ったアラートで、ジョブが失敗したり、実行されなかったり、実行に時間がかかりすぎたりしたときに通知を受け取れます。",
-    "outputWithheld": "出力は非表示です。ジョブの出力を表示するには、機密情報の読み取り権限が必要です。"
+    "outputWithheld": "出力は非表示です。ジョブの出力を表示するには、機密情報の読み取り権限が必要です。",
+    "searchOutput": "Search output",
+    "since": "Date range",
+    "sinceAny": "Any time",
+    "sinceLast": "Last {{age}}",
+    "rerun": "Re-run with changes",
+    "rerunTitle": "Re-run with changes",
+    "rerunHint": "Starts one new one-off run. The job itself is not changed.",
+    "rerunCommand": "Command",
+    "rerunSubmit": "Re-run"
   },
   "historyKept": {
     "label": "保持する履歴(ジョブごとの実行数)",

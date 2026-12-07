@@ -40,6 +40,8 @@ type PreviewPolicyResource struct {
 	EffectiveIdleSleepMinutes int     `json:"effective_idle_sleep_minutes"`
 	DatabaseStrategy          string  `json:"database_strategy"`
 	SeedDatabase              string  `json:"seed_database"`
+	SeedMaskProfile           string  `json:"seed_mask_profile"`
+	SeedUnmasked              bool    `json:"seed_unmasked"`
 	AllowForkSecrets          bool    `json:"allow_fork_secrets"`
 	GateBasicAuth             bool    `json:"gate_basic_auth"`
 	GateUsername              string  `json:"gate_username"`
@@ -68,6 +70,7 @@ type SetPreviewPolicyRequest struct {
 	IdleSleepMinutes *int     `json:"idle_sleep_minutes,omitempty"`
 	DatabaseStrategy *string  `json:"database_strategy,omitempty"`
 	SeedDatabase     *string  `json:"seed_database,omitempty"`
+	SeedMaskProfile  *string  `json:"seed_mask_profile,omitempty"`
 	AllowForkSecrets *bool    `json:"allow_fork_secrets,omitempty"`
 	GateBasicAuth    *bool    `json:"gate_basic_auth,omitempty"`
 	GateUsername     *string  `json:"gate_username,omitempty"`

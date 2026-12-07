@@ -103,6 +103,8 @@ type nodeResource struct {
 	PlacedDatabases []string          `json:"placed_databases,omitempty"`
 	Labels          map[string]string `json:"labels,omitempty"`
 	Taints          []placement.Taint `json:"taints,omitempty"`
+	// SSHHostKey is set only while a changed ssh host key waits for an explicit accept.
+	SSHHostKey *nodeSSHHostKeyResource `json:"ssh_host_key,omitempty"`
 }
 
 // nodeAlertStatusResource is alerting.NodeAlertStatus's wire shape: each
@@ -280,6 +282,10 @@ func (rt *Router) handleListNodes(w http.ResponseWriter, r *http.Request) {
 	}
 	failures := rt.failureSummaries(r.Context())
 	tiers := rt.nodeBuildTrusts(r.Context())
+	var pendingKeys map[string]store.SSHHostKeyState
+	if hs, ok := rt.sshHostKeys(); ok && rt.callerIsRoot(r) {
+		pendingKeys, _ = hs.ListSSHHostKeyPending(r.Context())
+	}
 	out := make([]nodeResource, 0, len(nodes))
 	for _, n := range nodes {
 		res := toNodeResource(n)
@@ -293,12 +299,18 @@ func (rt *Router) handleListNodes(w http.ResponseWriter, r *http.Request) {
 		res.StatusReason = nodeStatusReason(n, now, nodePendingStaleAfter())
 		res.GPU = gpus[n.ID]
 		res.Cert, res.Agent = rt.nodeCertAndAgent(n, now, renewal)
+		if st, ok := pendingKeys[n.ID]; ok {
+			hk := toNodeSSHHostKeyResource(n.ID, st)
+			res.SSHHostKey = &hk
+		}
 		out = append(out, res)
 	}
 	w.Header().Set("X-Total-Count", strconv.Itoa(total))
 	writeJSON(w, http.StatusOK, out)
 }
 
+// handleGetNode returns one node's details, capacity and health.
+//
 // handleGetNode handles GET /api/v1/nodes/{id}. When telemetry is
 // configured, the response also carries alert_status: a live re-evaluation
 // of this node's patch_status/node_disk_space/node_resource_usage
@@ -329,6 +341,12 @@ func (rt *Router) handleGetNode(w http.ResponseWriter, r *http.Request) {
 	res.GPU = rt.nodeGPUResources(r.Context())[n.ID]
 	res.Failure = rt.failureSummaries(r.Context())[n.ID]
 	res.Cert, res.Agent = rt.nodeCertAndAgent(*n, time.Now(), rt.renewalStates(r.Context()))
+	if hs, ok := rt.sshHostKeys(); ok && rt.callerIsRoot(r) {
+		if st, err := hs.GetSSHHostKeyStateByNode(r.Context(), n.ID); err == nil && st.PendingFingerprint != "" {
+			hk := toNodeSSHHostKeyResource(n.ID, st)
+			res.SSHHostKey = &hk
+		}
+	}
 	if res.IsLocal && res.Agent != nil {
 		if kind := rt.detectRuntimeInfo(r.Context()).Kind; kind != docker.RuntimeKindUnknown {
 			res.Agent.RuntimeKind = string(kind)
@@ -344,6 +362,8 @@ func (rt *Router) handleGetNode(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, res)
 }
 
+// handleDeleteNode removes a node from the cluster.
+//
 // handleDeleteNode handles DELETE /api/v1/nodes/{id}. Idempotent at the
 // store layer (store.DeleteNode), matching handleDeleteAlertRule's own
 // idempotent-delete shape: deleting an already-gone or never-placed-on

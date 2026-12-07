@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/secrets"
@@ -28,11 +29,14 @@ type SecretKeyPolicyStore interface {
 type encryptionKeysDeps struct {
 	rotator EncryptionKeyRotator
 	policy  SecretKeyPolicyStore
+	drill   EncryptionKeyDrill
+	// drillBusy admits one drill or escrow check at a time.
+	drillBusy atomic.Bool
 }
 
 // SetEncryptionKeys enables the /api/v1/system/encryption-keys routes.
 func (rt *Router) SetEncryptionKeys(r EncryptionKeyRotator, p SecretKeyPolicyStore) {
-	rt.encryptionKeys = encryptionKeysDeps{rotator: r, policy: p}
+	rt.encryptionKeys.rotator, rt.encryptionKeys.policy = r, p
 }
 
 const (
@@ -133,6 +137,8 @@ func (rt *Router) encryptionKeysReady(w http.ResponseWriter) bool {
 	return true
 }
 
+// handleGetEncryptionKeys shows encryption key ages and rotation progress.
+//
 // handleGetEncryptionKeys serves GET /api/v1/system/encryption-keys: key
 // ages and rotation progress, never key material.
 func (rt *Router) handleGetEncryptionKeys(w http.ResponseWriter, r *http.Request) {
@@ -295,6 +301,8 @@ func (rt *Router) handleUpdateKeyPolicy(w http.ResponseWriter, r *http.Request) 
 	writeJSON(w, http.StatusOK, res)
 }
 
+// handleRotateDEK rotates the data encryption key for one app or all apps.
+//
 // handleRotateDEK serves POST /api/v1/system/encryption-keys/rotate: one
 // app's data key (app) or every app's (all), behind a fresh step-up.
 func (rt *Router) handleRotateDEK(w http.ResponseWriter, r *http.Request) {

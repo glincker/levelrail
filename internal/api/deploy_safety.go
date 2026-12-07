@@ -375,6 +375,8 @@ func (rt *Router) loadFreeze(ctx context.Context, name string) ([]store.DeployFr
 	return own, global, err
 }
 
+// handleGetAppDeployFreeze returns the windows when deploys to an app are blocked.
+//
 // handleGetAppDeployFreeze handles GET /api/v1/apps/{name}/deploy-freeze.
 func (rt *Router) handleGetAppDeployFreeze(w http.ResponseWriter, r *http.Request) {
 	name, ok := rt.freezeApp(w, r)
@@ -389,6 +391,8 @@ func (rt *Router) handleGetAppDeployFreeze(w http.ResponseWriter, r *http.Reques
 	writeJSON(w, http.StatusOK, deployFreezeView(own, global))
 }
 
+// handlePutAppDeployFreeze sets the windows when deploys to an app are blocked.
+//
 // handlePutAppDeployFreeze handles PUT /api/v1/apps/{name}/deploy-freeze:
 // replaces the app's windows; an empty list clears them.
 func (rt *Router) handlePutAppDeployFreeze(w http.ResponseWriter, r *http.Request) {

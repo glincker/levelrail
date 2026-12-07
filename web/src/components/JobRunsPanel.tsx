@@ -26,7 +26,14 @@ import {
 } from '@/components/ui/select'
 import { CodeBlock } from '@/components/ui/code-block'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
-import { useJobRun, useJobRuns } from '../queries/scheduledTasks'
+import { useQuery } from '@tanstack/react-query'
+import { Input } from '@/components/ui/input'
+import {
+  fetchScheduledTasks,
+  useJobRun,
+  useJobRuns,
+  useRerunJobRun,
+} from '../queries/scheduledTasks'
 import type { JobRun, ScheduledTaskRunStatus } from '../types/scheduledTasks'
 import { JobStatusBadge } from './JobStatusBadge'
 import { activeClient } from '../lib/cliCommand'
@@ -45,6 +52,69 @@ const STATUSES: ScheduledTaskRunStatus[] = [
 ]
 
 const ALL = 'all'
+const SINCE_OPTIONS = ['1d', '7d', '30d']
+
+// RerunDialog re-runs one past run once with a changed command;
+// the job itself is never changed.
+function RerunDialog({ appName, run }: { appName: string; run: JobRun }) {
+  const { t } = useTranslation('jobs')
+  const [open, setOpen] = useState(false)
+  const [command, setCommand] = useState<string | null>(null)
+  const rerun = useRerunJobRun()
+  const { data: tasks } = useQuery({
+    queryKey: ['job-rerun-tasks', appName],
+    queryFn: () => fetchScheduledTasks(appName),
+    enabled: open,
+  })
+  const original = (
+    tasks?.find((x) => x.id === run.task_id)?.command ?? []
+  ).join(' ')
+  const shown = command ?? original
+
+  function submit() {
+    const changed = shown.trim() !== original.trim()
+    rerun.mutate(
+      {
+        appName,
+        taskId: run.task_id,
+        runId: run.id,
+        command: changed ? shown.trim().split(/\s+/) : undefined,
+      },
+      { onSuccess: () => setOpen(false) },
+    )
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+        {t('history.rerun')}
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t('history.rerunTitle')}</DialogTitle>
+          <DialogDescription>{t('history.rerunHint')}</DialogDescription>
+        </DialogHeader>
+        <label className="space-y-1 text-xs text-muted-foreground">
+          {t('history.rerunCommand')}
+          <Input
+            value={shown}
+            onChange={(e) => setCommand(e.target.value)}
+            className="font-mono"
+          />
+        </label>
+        {rerun.error ? (
+          <p className="text-sm text-destructive">{rerun.error.message}</p>
+        ) : null}
+        <Button
+          onClick={submit}
+          disabled={rerun.isPending || shown.trim() === ''}
+        >
+          {t('history.rerunSubmit')}
+        </Button>
+      </DialogContent>
+    </Dialog>
+  )
+}
 
 function formatDuration(ms: number): string {
   if (ms < 1000) return `${ms} ms`
@@ -172,10 +242,14 @@ function RunLogsDialog({ appName, run }: { appName: string; run: JobRun }) {
 export function JobRunsPanel({ appName }: { appName: string }) {
   const { t } = useTranslation('jobs')
   const [status, setStatus] = useState<string>(ALL)
+  const [grepDraft, setGrepDraft] = useState('')
+  const [grep, setGrep] = useState('')
+  const [since, setSince] = useState<string>(ALL)
   const { data, isLoading, error } = useJobRuns(
     appName,
     '',
     status === ALL ? '' : status,
+    { grep, since: since === ALL ? '' : since },
   )
   const runs = data ?? []
 
@@ -266,24 +340,55 @@ export function JobRunsPanel({ appName }: { appName: string }) {
             {t('history.description')}
           </p>
         </div>
-        <Select<string>
-          value={status}
-          onValueChange={(value) => {
-            setStatus(value ?? ALL)
+        <form
+          className="flex flex-wrap items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            setGrep(grepDraft.trim())
           }}
         >
-          <SelectTrigger className="w-52" aria-label={t('history.filter')}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{t('history.filterAll')}</SelectItem>
-            {STATUSES.map((s) => (
-              <SelectItem key={s} value={s}>
-                {t(`status.${s}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          <Input
+            value={grepDraft}
+            onChange={(e) => setGrepDraft(e.target.value)}
+            placeholder={t('history.searchOutput')}
+            aria-label={t('history.searchOutput')}
+            className="w-44"
+          />
+          <Select<string>
+            value={since}
+            onValueChange={(value) => setSince(value ?? ALL)}
+          >
+            <SelectTrigger className="w-36" aria-label={t('history.since')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t('history.sinceAny')}</SelectItem>
+              {SINCE_OPTIONS.map((d) => (
+                <SelectItem key={d} value={d}>
+                  {t('history.sinceLast', { age: d })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select<string>
+            value={status}
+            onValueChange={(value) => {
+              setStatus(value ?? ALL)
+            }}
+          >
+            <SelectTrigger className="w-52" aria-label={t('history.filter')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t('history.filterAll')}</SelectItem>
+              {STATUSES.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {t(`status.${s}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </form>
       </div>
 
       <DurationTrend runs={runs} />
@@ -299,7 +404,9 @@ export function JobRunsPanel({ appName }: { appName: string }) {
             icon={<ClockGlassIcon className="size-5" aria-hidden="true" />}
             title={t('history.emptyTitle')}
             description={
-              status === ALL ? t('history.empty') : t('history.emptyFiltered')
+              status === ALL && !grep && since === ALL
+                ? t('history.empty')
+                : t('history.emptyFiltered')
             }
           />
         ) : (
@@ -309,7 +416,10 @@ export function JobRunsPanel({ appName }: { appName: string }) {
             getRowId={(run) => run.id}
             ariaLabel={t('history.title')}
             renderActions={(run) => (
-              <RunLogsDialog appName={appName} run={run} />
+              <div className="flex gap-2">
+                <RunLogsDialog appName={appName} run={run} />
+                <RerunDialog appName={appName} run={run} />
+              </div>
             )}
           />
         )}

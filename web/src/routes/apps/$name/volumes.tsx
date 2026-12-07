@@ -4,6 +4,7 @@ import { useApp } from '../../../queries/apps'
 import { AppVolumesEditor } from '../../../components/AppVolumesEditor'
 import { AppVolumeBackupsSection } from '../../../components/AppVolumeBackupsSection'
 import { AppVolumeFilesSection } from '../../../components/AppVolumeFilesSection'
+import { AppVolumeGrowSection } from '../../../components/AppVolumeGrowSection'
 import { AppBindMountsSection } from '../../../components/AppBindMountsSection'
 
 const ComposeDbBackupsCard = lazy(() =>
@@ -37,6 +38,7 @@ function VolumesSection() {
         <ComposeDbBackupsCard appName={name} />
       </Suspense>
       <AppVolumeFilesSection appName={name} volumes={app.volumes} />
+      <AppVolumeGrowSection appName={name} volumes={app.volumes} />
       <AppBindMountsSection bindMounts={app.bind_mounts} />
     </div>
   )

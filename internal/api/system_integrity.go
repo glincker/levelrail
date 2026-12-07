@@ -45,6 +45,7 @@ func (rt *Router) integrityProbe(w http.ResponseWriter) IntegrityProbe {
 	return p.Integrity
 }
 
+// handleGetIntegrity returns the result of the last data integrity check.
 func (rt *Router) handleGetIntegrity(w http.ResponseWriter, _ *http.Request) {
 	ip := rt.integrityProbe(w)
 	if ip == nil {

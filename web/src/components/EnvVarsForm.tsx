@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toastUndo } from '@/components/ui/toast'
 import { useFieldArray, useWatch, type Control } from 'react-hook-form'
 import { z } from 'zod'
 import { BracesGlassIcon, PlusGlassIcon, XGlassIcon } from '@thesvg/ui-react'
@@ -164,7 +165,7 @@ export function EnvVarsForm({
   const { control, register, handleSubmit, formState, getValues, reset } = form
   const unsavedGuard = useUnsavedGuard(formState.isDirty)
   const watchedVars = useWatch({ control, name: 'vars' })
-  const { fields, append, remove, replace, update } = useFieldArray({
+  const { fields, append, remove, replace, update, insert } = useFieldArray({
     control,
     name: 'vars',
   })
@@ -312,7 +313,15 @@ export function EnvVarsForm({
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => {
+                        const removed = getValues(`vars.${index}`)
                         remove(index)
+                        toastUndo({
+                          title: tc('undo.envRemoved'),
+                          undoLabel: tc('undo.action'),
+                          // The row is only form state until saved, so undo re-inserts it.
+                          onCommit: () => undefined,
+                          onUndo: () => insert(index, removed),
+                        })
                       }}
                     >
                       <XGlassIcon size="1.4em" />

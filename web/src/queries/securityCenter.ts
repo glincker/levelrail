@@ -8,7 +8,7 @@ import type { TrustedDevice } from './signIn'
 
 // Security center (internal/api/security_*.go).
 
-export type PostureSeverity = 'critical' | 'high' | 'medium' | 'low'
+export type PostureSeverity = 'critical' | 'high' | 'medium' | 'low' | 'info'
 export type PostureStatus = 'pass' | 'fail' | 'unknown'
 
 export interface PostureFix {

@@ -110,6 +110,8 @@ func (rt *Router) handleGetProject(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, rt.projectResourceWithDefault(r.Context(), p))
 }
 
+// handleCreateProject creates a project that groups apps and databases.
+//
 // handleCreateProject handles POST /api/v1/projects. No conflict check
 // against an existing name: migrations/0022_projects.sql's own comment
 // explains why project names are deliberately not unique, a project is
@@ -161,6 +163,56 @@ func (rt *Router) handleCreateProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, rt.projectResourceWithDefault(r.Context(), p))
+}
+
+// renameProjectRequest is PATCH /api/v1/projects/{id}'s body.
+type renameProjectRequest struct {
+	Name string `json:"name"`
+}
+
+// handleRenameProject renames a project, leaving its id and members alone.
+//
+// handleRenameProject handles PATCH /api/v1/projects/{id}: it changes the display name only,
+// the id and every app filed under the project stay as they are.
+func (rt *Router) handleRenameProject(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	var req renameProjectRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	name, nameOK := cleanNameInput(w, "name", req.Name)
+	if !nameOK {
+		return
+	}
+	all, err := rt.projects.ListProjects(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: rename project: list failed", err, slog.String("id", id))
+		return
+	}
+	for _, other := range all {
+		if other.ID != id && strings.EqualFold(other.Name, name) {
+			writeError(w, http.StatusConflict, "a project with that name already exists")
+			return
+		}
+	}
+	switch err := rt.projects.RenameProject(r.Context(), id, name); {
+	case errors.Is(err, store.ErrProjectNotFound):
+		writeError(w, http.StatusNotFound, "project not found")
+		return
+	case errors.Is(err, store.ErrReservedProject):
+		writeError(w, http.StatusBadRequest, "the global project cannot be renamed")
+		return
+	case err != nil:
+		rt.internalError(w, "api: rename project failed", err, slog.String("id", id))
+		return
+	}
+	p, err := rt.projects.GetProject(r.Context(), id)
+	if err != nil {
+		rt.internalError(w, "api: rename project: reload failed", err, slog.String("id", id))
+		return
+	}
+	writeJSON(w, http.StatusOK, rt.projectResourceWithDefault(r.Context(), p))
 }
 
 // handleDeleteProject handles DELETE /api/v1/projects/{id}. By default every

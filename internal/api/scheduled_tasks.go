@@ -696,7 +696,7 @@ func toJobRunResource(run store.ScheduledTaskRun, withOutput bool) scheduledTask
 
 // handleListScheduledTaskRuns serves GET .../jobs/{id}/runs and the
 // app-wide GET /api/v1/apps/{name}/job-runs, newest first, with optional
-// ?status= and ?limit= filters.
+// ?status=, ?limit=, ?since=, ?until= and ?grep= (output text) filters.
 func (rt *Router) handleListScheduledTaskRuns(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	if !rt.requireJobApp(w, r, name, "list job runs") {
@@ -724,10 +724,26 @@ func (rt *Router) handleListScheduledTaskRuns(w http.ResponseWriter, r *http.Req
 		}
 		filter.Limit = n
 	}
+	search, serr := parseRunSearch(r)
+	if serr != nil {
+		writeError(w, http.StatusBadRequest, serr.Error())
+		return
+	}
+	if search.grep != "" && !rt.callerHasAbility(r, AbilityReadSensitive) {
+		writeError(w, http.StatusForbidden, "searching run output needs read_sensitive")
+		return
+	}
+	wantLimit := filter.Limit
+	if search.active() {
+		filter.Limit = runSearchScanMax
+	}
 	runs, err := rt.scheduledTasks.ListScheduledTaskRuns(r.Context(), filter)
 	if err != nil {
 		rt.internalError(w, "api: list job runs failed", err, slog.String("name", name))
 		return
+	}
+	if search.active() {
+		runs = rt.searchRuns(r.Context(), runs, search, wantLimit)
 	}
 	out := make([]scheduledTaskRunResource, 0, len(runs))
 	for _, run := range runs {

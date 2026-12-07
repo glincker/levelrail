@@ -19,6 +19,8 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+// handleCreateApp creates an app from an image, git source or template and queues its first deploy.
+//
 // handleCreateApp handles POST /api/v1/apps. A duplicate name or a taken
 // domain is a 409 (PUT is the update path). ProjectID is accepted only here
 // and written via UpdateServiceProject, the single writer of project_id.

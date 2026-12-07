@@ -14,6 +14,8 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/nodes", rt.requireAbility(AbilityRoot, rt.handleListNodes))
 	mux.HandleFunc("GET /api/v1/nodes/scale-in/preview", rt.requireAbility(AbilityRoot, rt.handleNodeScaleInPreview))
 	mux.HandleFunc("GET /api/v1/deploy-targets", rt.requireAbility(AbilityRoot, rt.handleListDeployTargets))
+	mux.HandleFunc("GET /api/v1/nodes/certificates", rt.requireAbility(AbilityRoot, rt.handleListNodeCertificates))
+	mux.HandleFunc("POST /api/v1/nodes/certificates/renew", rt.requireAbility(AbilityRoot, rt.handleBulkRenewNodeCertificates))
 	mux.HandleFunc("GET /api/v1/nodes/{id}", rt.requireAbility(AbilityRoot, rt.handleGetNode))
 	mux.HandleFunc("DELETE /api/v1/nodes/{id}", rt.requireAbility(AbilityRoot, rt.handleDeleteNode))
 	mux.HandleFunc("PUT /api/v1/nodes/{id}/workloads", rt.requireAbility(AbilityRoot, rt.handleSetNodeWorkloads))
@@ -77,6 +79,8 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/nodes/ssh-provision/preflight", rt.requireAbility(AbilityRoot, rt.handleSSHProvisionPreflight))
 	mux.HandleFunc("GET /api/v1/ssh-node-provisions", rt.requireAbility(AbilityRoot, rt.handleListSSHNodeProvisions))
 	mux.HandleFunc("GET /api/v1/ssh-node-provisions/{id}", rt.requireAbility(AbilityRoot, rt.handleGetSSHNodeProvision))
+	mux.HandleFunc("GET /api/v1/ssh-node-provisions/{id}/host-key", rt.requireAbility(AbilityRoot, rt.handleGetSSHProvisionHostKey))
+	mux.HandleFunc("POST /api/v1/ssh-node-provisions/{id}/host-key/accept", rt.requireAbility(AbilityRoot, rt.handleAcceptSSHProvisionHostKey))
 	// Node-level metrics (sum of per-container samples for everything
 	// placed on this node, see handleQueryNodeMetrics's own doc comment
 	// for exactly what that does and doesn't mean): same AbilityRoot
@@ -127,6 +131,8 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	// Trust panel (node_trust.go): what was verified and when.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/security", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetNodeTrust))
 	mux.HandleFunc("GET /api/v1/nodes/{id}/security/events", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleListNodeSecurityEvents))
+	mux.HandleFunc("GET /api/v1/nodes/{id}/ssh-host-key", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetNodeSSHHostKey))
+	mux.HandleFunc("POST /api/v1/nodes/{id}/ssh-host-key/accept", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleAcceptNodeSSHHostKey))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/cert/renew", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleRenewNodeCert))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/cert/drill", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleNodeCertDrill))
 	rt.registerMultiNodeRoutes(mux)

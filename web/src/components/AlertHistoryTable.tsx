@@ -150,7 +150,7 @@ export function AlertHistoryTable({ app }: { app?: string }) {
   } = useListKeyboard<HTMLDivElement>()
 
   return (
-    <section className="space-y-3" aria-label="Alert history">
+    <section className="space-y-3" aria-label={t('alertHistoryLabel')}>
       <ListKeyboardHint open={hintOpen} onClose={closeHint} />
       <div className="flex flex-wrap items-center gap-2">
         <Select
@@ -159,7 +159,10 @@ export function AlertHistoryTable({ app }: { app?: string }) {
             setOutcome(v === ALL ? '' : (v as AlertOutcome))
           }}
         >
-          <SelectTrigger className="w-44" aria-label="Filter by outcome">
+          <SelectTrigger
+            className="w-44"
+            aria-label={t('alertHistoryFilterOutcome')}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -177,7 +180,10 @@ export function AlertHistoryTable({ app }: { app?: string }) {
             setEvent(v === ALL ? '' : (v as AlertEventName))
           }}
         >
-          <SelectTrigger className="w-44" aria-label="Filter by event">
+          <SelectTrigger
+            className="w-44"
+            aria-label={t('alertHistoryFilterEvent')}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

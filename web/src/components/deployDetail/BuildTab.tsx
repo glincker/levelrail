@@ -10,6 +10,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { EffectiveConfigPanel } from '../EffectiveConfigPanel'
 import { BuildLogHints } from '../BuildLogHints'
 import { DeployStepFeed } from '../DeployStepFeed'
+import { DeployLogShare } from './DeployLogShare'
 import { LogTerminal } from '../LogTerminal'
 import type { LogLine } from '../../hooks/useLogStream'
 import type { DeployStepEvent } from '../../hooks/useDeployStepStream'
@@ -181,14 +182,17 @@ export function BuildTab({
                   })
                 : t('cache.unknown')}
             </p>
-            <a
-              href={deployLogDownloadURL(appName, deployId)}
-              download
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            >
-              <DownloadGlassIcon className="size-5" aria-hidden="true" />
-              {t('build.download')}
-            </a>
+            <div className="flex items-center gap-2">
+              <DeployLogShare appName={appName} deployId={deployId} />
+              <a
+                href={deployLogDownloadURL(appName, deployId)}
+                download
+                className={buttonVariants({ variant: 'outline', size: 'sm' })}
+              >
+                <DownloadGlassIcon className="size-5" aria-hidden="true" />
+                {t('build.download')}
+              </a>
+            </div>
           </div>
           <BuildLogHints lines={lines} />
           <BuildPhaseChips

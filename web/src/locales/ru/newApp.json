@@ -416,7 +416,10 @@
     "replicas": "Реплики",
     "replicasHint": "Сколько копий приложения работает одновременно. Оставьте пустым для одной.",
     "creating": "Создание...",
-    "create": "Создать приложение"
+    "create": "Создать приложение",
+    "nameTaken": "{{name}} is already taken. Pick another name.",
+    "portRange": "Enter a port from 1 to 65535.",
+    "createMissing": "Add {{missing}}"
   },
   "upload": {
     "title": "Развернуть с вашего компьютера",

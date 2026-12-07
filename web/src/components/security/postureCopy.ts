@@ -21,6 +21,7 @@ const KNOWN = new Set<string>([
   'docker_api_exposed',
   'offbox_backup_off',
   'offsite_backup_unencrypted',
+  'unsigned_images_allowed',
   'audit_anchor_off',
   'master_key_rotation',
   'secrets_old',

@@ -1,4 +1,7 @@
 {
+  "inlineEdit": {
+    "failed": "Rename failed"
+  },
   "deployNote": {
     "queueLabel": "Sobre a fila",
     "queueBody": "Os deploys de um app rodam um de cada vez. Este começa sozinho quando o deploy à frente dele termina ou é cancelado."
@@ -491,6 +494,7 @@
       "paletteSubtitle": "Recurso beta bloqueado. Ative-o em Recursos beta"
     },
     "skipToContent": "Pular para o conteúdo",
+    "routeAnnounced": "Opened {{title}}",
     "topBar": "Barra superior",
     "toggleSidebar": "Alternar barra lateral",
     "search": {
@@ -1230,6 +1234,7 @@
       "retry": "Tentar novamente"
     },
     "card": {
+      "rename": "Rename {{name}}",
       "actions": "Actions for {{name}}",
       "pinned": "Pinned",
       "clone": "Clone",
@@ -1746,5 +1751,19 @@
     "retry": "Retry",
     "cancel": "Cancel",
     "health": "Check system health"
+  },
+  "stickySaveBar": {
+    "label": "Unsaved changes",
+    "changed_one": "{{count}} change",
+    "changed_other": "{{count}} changes",
+    "save": "Save",
+    "saving": "Saving...",
+    "discard": "Discard"
+  },
+  "undo": {
+    "action": "Undo",
+    "tagRemoved": "Tag {{name}} removed.",
+    "envRemoved": "Variable removed.",
+    "pinRemoved": "Page unpinned."
   }
 }

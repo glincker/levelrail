@@ -45,6 +45,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesStop(prog, rest, stdout, stderr, lookupEnv)
 	case "restore-test":
 		return runDatabasesRestoreTest(prog, rest, stdout, stderr, lookupEnv)
+	case "drill":
+		return runDatabasesDrill(prog, rest, stdout, stderr, lookupEnv)
 	case "start":
 		return runDatabasesStart(prog, rest, stdout, stderr, lookupEnv)
 	case "sleep", "wake":
@@ -192,6 +194,7 @@ func databasesUsage(prog string) string {
   %[1]s databases sleep <name> [flags]    put a database to sleep ("sleep status <name>" shows blockers)
   %[1]s databases wake <name> [flags]     wake a sleeping database
   %[1]s databases restore-test <name> [flags]  restore the newest backup into a throwaway container and report ok or failed
+  %[1]s databases drill schedule|history <name> [flags]  unattended restore drill cadence and its pass or fail trend
   %[1]s databases bulk start|stop|backup <names...|--selector S> [--dry-run] [--confirm-count N]  one audited call for many databases
   %[1]s databases resource-recommendation <name> [flags]  suggest memory/CPU limits from historical usage
   %[1]s databases metrics <name> --metric NAME [flags]  query a database's metric time series

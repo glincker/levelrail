@@ -131,6 +131,8 @@ func (rt *Router) handleCreateDeployNotifyTarget(w http.ResponseWriter, r *http.
 	writeJSON(w, http.StatusCreated, toDeployTargetResource(*saved))
 }
 
+// handleListDeployNotifyTargets lists where an app sends deploy notifications.
+//
 // handleListDeployNotifyTargets handles
 // GET /api/v1/apps/{name}/deploy-notify-targets: every target scoped to
 // this app, including disabled ones, the same "let the UI show and

@@ -1,4 +1,7 @@
 {
+  "inlineEdit": {
+    "failed": "Rename failed"
+  },
   "deployNote": {
     "queueLabel": "Об очереди",
     "queueBody": "Деплои одного приложения выполняются по одному. Этот запустится сам, когда деплой перед ним завершится или будет отменен."
@@ -501,6 +504,7 @@
       "paletteSubtitle": "Заблокированная бета-функция. Включите ее в бета-функциях"
     },
     "skipToContent": "Перейти к содержимому",
+    "routeAnnounced": "Opened {{title}}",
     "topBar": "Верхняя панель",
     "toggleSidebar": "Показать или скрыть боковую панель",
     "search": {
@@ -1244,6 +1248,7 @@
       "retry": "Повторить"
     },
     "card": {
+      "rename": "Rename {{name}}",
       "actions": "Actions for {{name}}",
       "pinned": "Pinned",
       "clone": "Clone",
@@ -1761,5 +1766,21 @@
     "retry": "Retry",
     "cancel": "Cancel",
     "health": "Check system health"
+  },
+  "stickySaveBar": {
+    "label": "Unsaved changes",
+    "changed_one": "{{count}} change",
+    "changed_other": "{{count}} changes",
+    "save": "Save",
+    "saving": "Saving...",
+    "discard": "Discard",
+    "changed_few": "{{count}} changes",
+    "changed_many": "{{count}} changes"
+  },
+  "undo": {
+    "action": "Undo",
+    "tagRemoved": "Tag {{name}} removed.",
+    "envRemoved": "Variable removed.",
+    "pinRemoved": "Page unpinned."
   }
 }
