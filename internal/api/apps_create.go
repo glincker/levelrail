@@ -114,6 +114,19 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	if !envOK {
 		return
 	}
+	// An environment outside the caller's team or project is ignored, so it can
+	// neither leak its defaults nor be charged.
+	if !rt.authorizeCreateEnvironment(r.Context(), req.EnvironmentID, req.ProjectID) {
+		req.EnvironmentID = ""
+	}
+	// Explicit values win; the environment only fills what the request left unset.
+	if inherited := rt.environmentResourceDefaults(r.Context(), firstNonEmpty(req.EnvironmentID, defaultEnvID)).ApplyTo(req.Resources); inherited != req.Resources {
+		if err := validateServiceResources(inherited); err != nil {
+			writeError(w, http.StatusBadRequest, "environment defaults conflict with this app: "+err.Error())
+			return
+		}
+		req.Resources = inherited
+	}
 
 	// node_id present in the body (even "") is an explicit placement
 	// override, validated the same way handleSetAppNode validates one.

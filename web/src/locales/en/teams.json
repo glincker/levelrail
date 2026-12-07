@@ -145,5 +145,19 @@
   },
   "errors": {
     "generic": "The request failed: {{message}}"
+  },
+  "envDefaults": {
+    "title": "Defaults for new apps",
+    "hint": "Apps created here without their own resources inherit these limits and requests. App values always win and the lowest quota ceiling still applies. 0 means no default.",
+    "fields": {
+      "memory_mb": "Memory limit (MB)",
+      "cpu": "CPU limit (cores)",
+      "request_memory_mb": "Memory request (MB)",
+      "request_cpu": "CPU request (cores)"
+    },
+    "save": "Save defaults",
+    "clear": "Clear defaults",
+    "saved": "Environment defaults saved",
+    "cleared": "Environment defaults cleared"
   }
 }

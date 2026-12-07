@@ -120,6 +120,10 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/environments/{id}/quota", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleGetQuota(quota.ScopeEnvironment))))
 	mux.HandleFunc("PUT /api/v1/environments/{id}/quota", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleSetQuota(quota.ScopeEnvironment))))
 	mux.HandleFunc("DELETE /api/v1/environments/{id}/quota", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleDeleteQuota(quota.ScopeEnvironment))))
+	// Environment defaults: resources inherited by new apps and the default deny network flag.
+	mux.HandleFunc("GET /api/v1/environments/{id}/defaults", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleGetEnvironmentDefaults)))
+	mux.HandleFunc("PUT /api/v1/environments/{id}/defaults", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleSetEnvironmentDefaults)))
+	mux.HandleFunc("DELETE /api/v1/environments/{id}/defaults", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleDeleteEnvironmentDefaults)))
 	mux.HandleFunc("GET /api/v1/environments/{id}/clone/preview", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleEnvironmentClonePreview)))
 	mux.HandleFunc("POST /api/v1/environments/{id}/clone", rt.requireAbility(AbilityDeploy, rt.requireEnvironmentGrant(AbilityDeploy, rt.handleEnvironmentClone)))
 

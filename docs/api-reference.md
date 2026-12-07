@@ -1229,6 +1229,9 @@ Endpoints for:
 | GET | /api/v1/environments/{id}/quota | AbilityRead | handleGetQuota |
 | PUT | /api/v1/environments/{id}/quota | AbilityWrite | handleSetQuota |
 | DELETE | /api/v1/environments/{id}/quota | AbilityWrite | handleDeleteQuota |
+| GET | /api/v1/environments/{id}/defaults | AbilityRead | handleGetEnvironmentDefaults |
+| PUT | /api/v1/environments/{id}/defaults | AbilityWrite | handleSetEnvironmentDefaults |
+| DELETE | /api/v1/environments/{id}/defaults | AbilityWrite | handleDeleteEnvironmentDefaults |
 
 ## Nodes
 

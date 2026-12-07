@@ -50,6 +50,16 @@
     "deploys:whatChanged.packagesSummary",
     "deploys:whatChanged.title",
     "settings:rehydrate.estimate",
+    "teams:envDefaults.clear",
+    "teams:envDefaults.cleared",
+    "teams:envDefaults.fields.cpu",
+    "teams:envDefaults.fields.memory_mb",
+    "teams:envDefaults.fields.request_cpu",
+    "teams:envDefaults.fields.request_memory_mb",
+    "teams:envDefaults.hint",
+    "teams:envDefaults.save",
+    "teams:envDefaults.saved",
+    "teams:envDefaults.title",
     "teams:quota.environmentHint"
   ],
   "knownIssues": [

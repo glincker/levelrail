@@ -17,6 +17,8 @@ export function createResources(op: Bind) {
       createGlobalEnvironment: op("handleCreateGlobalEnvironment"),
       /** Delete Environment Requires `write`. DELETE /api/v1/environments/{id} */
       deleteEnvironment: op("handleDeleteEnvironment"),
+      /** Delete Environment Defaults Requires `write`. DELETE /api/v1/environments/{id}/defaults */
+      deleteEnvironmentDefaults: op("handleDeleteEnvironmentDefaults"),
       /** Delete Environment Env Secret Requires `write`. DELETE /api/v1/environments/{id}/env/secrets/{key} */
       deleteEnvironmentEnvSecret: op("handleDeleteEnvironmentEnvSecret"),
       /** Delete Quota Requires `write`. DELETE /api/v1/environments/{id}/quota */
@@ -27,6 +29,8 @@ export function createResources(op: Bind) {
       environmentClonePreview: op("handleEnvironmentClonePreview"),
       /** Environment Env Usage Requires `read`. GET /api/v1/environments/{id}/env/usage */
       environmentEnvUsage: op("handleEnvironmentEnvUsage"),
+      /** Environment defaults: resources inherited by new apps and the default deny network flag. Requires `read`. GET /api/v1/environments/{id}/defaults */
+      getEnvironmentDefaults: op("handleGetEnvironmentDefaults"),
       /** Shared env vars every service tagged with this environment inherits (environment_env.go): the tier between... Requires `read`. GET /api/v1/environments/{id}/env */
       getEnvironmentEnv: op("handleGetEnvironmentEnv"),
       /** Environment quota: the lowest ceiling of team, project and environment wins. Requires `read`. GET /api/v1/environments/{id}/quota */
@@ -39,6 +43,8 @@ export function createResources(op: Bind) {
       listEnvironmentEnvSecretKeys: op("handleListEnvironmentEnvSecretKeys"),
       /** Rotate Environment Env Secret Requires `session`. POST /api/v1/environments/{id}/env/secrets/{key}/rotate */
       rotateEnvironmentEnvSecret: op("handleRotateEnvironmentEnvSecret"),
+      /** Set Environment Defaults Requires `write`. PUT /api/v1/environments/{id}/defaults */
+      setEnvironmentDefaults: op("handleSetEnvironmentDefaults"),
       /** Set Environment Env Requires `write`. PUT /api/v1/environments/{id}/env */
       setEnvironmentEnv: op("handleSetEnvironmentEnv"),
       /** Set Environment Env Secret Requires `write`. PUT /api/v1/environments/{id}/env/secrets/{key} */

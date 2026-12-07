@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2631 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2634 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2312,6 +2312,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/environments/{id}/builders", Ability: "Session", Group: "Projects / Organizations / Environments", Handler: "handleSetEnvironmentBuilders", Description: ""},
 	{Method: "POST", Path: "/api/v1/environments/{id}/clone", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentClone", Description: ""},
 	{Method: "GET", Path: "/api/v1/environments/{id}/clone/preview", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentClonePreview", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/environments/{id}/defaults", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteEnvironmentDefaults", Description: ""},
+	{Method: "GET", Path: "/api/v1/environments/{id}/defaults", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetEnvironmentDefaults", Description: "Environment defaults: resources inherited by new apps and the default deny network flag."},
+	{Method: "PUT", Path: "/api/v1/environments/{id}/defaults", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetEnvironmentDefaults", Description: ""},
 	{Method: "GET", Path: "/api/v1/environments/{id}/env", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetEnvironmentEnv", Description: "Shared env vars every service tagged with this environment inherits (environment_env.go): the tier between organizations/{id}/env and projects/{id}/env above and a service's own env below."},
 	{Method: "PUT", Path: "/api/v1/environments/{id}/env", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetEnvironmentEnv", Description: ""},
 	{Method: "GET", Path: "/api/v1/environments/{id}/env/all", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListEnvironmentEnvAll", Description: "Secret-backed shared env vars at the environment tier, mirroring the organization tier's own four routes above."},
