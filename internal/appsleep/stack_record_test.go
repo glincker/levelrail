@@ -2,7 +2,6 @@ package appsleep
 
 import (
 	"context"
-	"errors"
 	"io"
 	"log/slog"
 	"testing"
@@ -45,7 +44,7 @@ func (c cappedMember) SpendCapped(_ context.Context, n string) (bool, error) {
 	return n == c.capped, nil
 }
 
-// A member held by a spend cap fails the wake instead of being started behind it.
+// A member held by a spend cap stays stopped and does not hold back the rest.
 func TestStackWakeChecksEachMember(t *testing.T) {
 	stackOn(t)
 	now := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
@@ -53,8 +52,8 @@ func TestStackWakeChecksEachMember(t *testing.T) {
 	sleepStack(t, apps, sleep, now)
 	apps.calls = nil
 	woke, err := Wake(context.Background(), cappedMember{sleep, "shop-db"}, apps, nil, "shop-web", now)
-	if !errors.Is(err, ErrCapped) || woke || len(apps.calls) != 0 {
-		t.Fatalf("woke=%v err=%v calls=%v, want ErrCapped and nothing started", woke, err, apps.calls)
+	if err != nil || !woke || apps.suspended["shop-web"] || apps.suspended["shop-api"] || !apps.suspended["shop-db"] || !sleep.rows["shop-db"].Sleeping {
+		t.Fatalf("woke=%v err=%v suspended=%v, want only the capped member left asleep", woke, err, apps.suspended)
 	}
 }
 

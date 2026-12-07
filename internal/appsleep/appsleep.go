@@ -585,11 +585,16 @@ func Wake(ctx context.Context, sleep interface {
 		return nil
 	}
 	// What the sleep recorded decides, not today's stack setting, so no member is left stopped.
-	if members := recordedStack(ctx, apps, name, a); len(members) > 1 {
+	if members := recordedStack(ctx, sleep, apps, name, a); len(members) > 1 {
 		start = func() error { return stackStart(ctx, sleep, apps, name, members, a.Since, now) }
 	}
 	if err := start(); err != nil {
-		if rerr := sleep.SetAppSleeping(ctx, name, true, now); rerr != nil {
+		at := now
+		// An unrecorded stack is recognised by members sharing one sleep time.
+		if a.StackUnrecorded {
+			at = a.Since
+		}
+		if rerr := sleep.SetAppSleeping(ctx, name, true, at); rerr != nil {
 			slog.Warn("appsleep: wake rollback failed", slog.String("app", name), slog.String("error", rerr.Error()))
 		}
 		return false, fmt.Errorf("start sleeping app: %w", err)

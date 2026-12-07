@@ -51,7 +51,7 @@ func WakeTarget(ctx context.Context, sleep any, apps Apps, name string) string {
 		return name
 	}
 	for _, m := range stackMembers(ctx, apps, name) {
-		if a, ok := hasSleepRow(ctx, sleep, m); ok && a.Sleeping && slices.Contains(recordedStack(ctx, apps, m, a), name) {
+		if a, ok := hasSleepRow(ctx, sleep, m); ok && a.Sleeping && slices.Contains(recordedStack(ctx, sleep, apps, m, a), name) {
 			return m
 		}
 	}
@@ -69,7 +69,7 @@ func HoldSettings(ctx context.Context, sleep any, apps Apps, name string) store.
 	var lead store.AppSleep
 	found := false
 	for _, m := range stackMembers(ctx, apps, name) {
-		if a, ok := hasSleepRow(ctx, sleep, m); ok && m != name && slices.Contains(recordedStack(ctx, apps, m, a), name) && (!found || a.Since.After(lead.Since)) {
+		if a, ok := hasSleepRow(ctx, sleep, m); ok && m != name && slices.Contains(recordedStack(ctx, sleep, apps, m, a), name) && (!found || a.Since.After(lead.Since)) {
 			lead, found = a, true
 		}
 	}

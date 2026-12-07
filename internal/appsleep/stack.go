@@ -82,12 +82,30 @@ func hasSleepRow(ctx context.Context, sleep any, name string) (store.AppSleep, b
 }
 
 // recordedStack is what a sleep of name stopped. A row asleep since before
-// members were recorded falls back to the whole stack so no member stays stopped.
-func recordedStack(ctx context.Context, apps Apps, name string, a store.AppSleep) []string {
-	if a.StackUnrecorded {
-		return stackMembers(ctx, apps, name)
+// members were recorded is judged by what its siblings' sleep rows show.
+func recordedStack(ctx context.Context, sleep any, apps Apps, name string, a store.AppSleep) []string {
+	if !a.StackUnrecorded {
+		return a.StackMembers
 	}
-	return a.StackMembers
+	var out []string
+	together, apart := false, false
+	for _, m := range stackMembers(ctx, apps, name) {
+		row, ok := hasSleepRow(ctx, sleep, m)
+		switch {
+		case m == name || !ok:
+			out = append(out, m)
+		case row.Sleeping && row.Since.Equal(a.Since):
+			together = true
+			out = append(out, m)
+		case row.Sleeping || row.Since.Before(a.Since):
+			apart = true
+		}
+	}
+	// A stack sleep marked every opted-in member at one moment, so this one slept alone.
+	if apart && !together {
+		return nil
+	}
+	return out
 }
 
 // stackRecorder is the optional store call that records what a stack sleep stopped.
@@ -111,14 +129,20 @@ func stackStop(ctx context.Context, apps Apps, members []string) error {
 func stackStart(ctx context.Context, sleep interface {
 	SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
 }, apps Apps, name string, recorded []string, slept, now time.Time) error {
-	members := recordedOrder(stackMembers(ctx, apps, name), recorded)
-	for _, m := range members {
-		if m == name {
-			continue
+	var members []string
+	for _, m := range recordedOrder(stackMembers(ctx, apps, name), recorded) {
+		if m != name {
+			err := mayWake(ctx, sleep, m)
+			// A capped sibling stays stopped and asleep; it must not hold back the others.
+			if errors.Is(err, ErrCapped) {
+				slog.Info("appsleep: stack member stays stopped by its spend cap", slog.String("app", m))
+				continue
+			}
+			if err != nil {
+				return fmt.Errorf("stack member %q cannot wake: %w", m, err)
+			}
 		}
-		if err := mayWake(ctx, sleep, m); err != nil {
-			return fmt.Errorf("stack member %q cannot wake: %w", m, err)
-		}
+		members = append(members, m)
 	}
 	markWaking(members...)
 	since := map[string]time.Time{}
@@ -152,13 +176,13 @@ func stackStart(ctx context.Context, sleep interface {
 			continue
 		}
 		if err != nil {
-			return fail(err)
+			return fail(fmt.Errorf("stack member %q: %w", m, err))
 		}
 		if !svc.Suspended {
 			continue
 		}
 		if err := apps.UpdateServiceSuspended(ctx, m, false); err != nil {
-			return fail(err)
+			return fail(fmt.Errorf("stack member %q: %w", m, err))
 		}
 		started = append(started, m)
 	}

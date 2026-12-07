@@ -2,10 +2,57 @@ package store
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/secretmask"
 )
+
+// stackFailurePrefix opens the failure copied to the requested app, naming the service that failed.
+const stackFailurePrefix = "stack member %q failed to wake: "
+
+// recordRequestedWakeFailure copies a companion's failed wake to the app whose
+// wake started it, unless that app already has a failure for that wake.
+func (db *DB) recordRequestedWakeFailure(ctx context.Context, member, detail, from string) error {
+	var app, reason string
+	err := db.QueryRowContext(ctx, `
+		SELECT r.service_name, r.reason FROM sleep_events c
+		JOIN sleep_events r ON r.at = c.at AND r.resource_kind = c.resource_kind AND r.kind = c.kind AND r.reason <> c.reason
+		JOIN desired_services cs ON cs.name = c.service_name AND cs.app_id <> ''
+		JOIN desired_services rs ON rs.name = r.service_name AND rs.app_id = cs.app_id
+		WHERE c.service_name = ? AND c.resource_kind = ? AND c.kind = ? AND c.reason = ? AND c.at >= ?
+		AND NOT EXISTS (SELECT 1 FROM sleep_events f WHERE f.service_name = r.service_name AND f.resource_kind = r.resource_kind AND f.kind = ? AND f.at >= r.at)
+		ORDER BY c.at DESC, r.id DESC LIMIT 1
+	`, member, SleepResourceApp, SleepEventWoke, SleepReasonStack, from, SleepEventWakeFailed).Scan(&app, &reason)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("store: find requested app for %q wake failure: %w", member, err)
+	}
+	_, err = db.AddSleepEvent(ctx, SleepEvent{ServiceName: app, Kind: SleepEventWakeFailed, Reason: reason, Detail: fmt.Sprintf(stackFailurePrefix, member) + secretmask.Mask(detail)})
+	return err
+}
+
+// onePerStackFailure drops a member's entry when the requested app's entry already names it.
+func onePerStackFailure(in []FailedWake) []FailedWake {
+	var out []FailedWake
+	for _, f := range in {
+		prefix := fmt.Sprintf(stackFailurePrefix, f.ServiceName)
+		named := false
+		for _, other := range in {
+			named = named || strings.HasPrefix(other.Detail, prefix)
+		}
+		if !named {
+			out = append(out, f)
+		}
+	}
+	return out
+}
 
 // lastGoodWake is the newest wake that became healthy; failures after it are one episode.
 const lastGoodWake = `COALESCE((SELECT MAX(at) FROM sleep_events g WHERE g.service_name = %s AND g.resource_kind = 'app' AND g.kind = 'woke' AND g.wake_latency_ms IS NOT NULL), '')`
@@ -61,5 +108,5 @@ func (db *DB) ListFailedWakes(ctx context.Context, since time.Time) ([]FailedWak
 		}
 		out = append(out, f)
 	}
-	return out, rows.Err()
+	return onePerStackFailure(out), rows.Err()
 }

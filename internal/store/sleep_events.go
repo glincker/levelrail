@@ -126,6 +126,9 @@ func (db *DB) RecordWakeFailure(ctx context.Context, name, detail string, since 
 	n, _ := res.RowsAffected()
 	if n > 0 {
 		db.noteWakeFailed(ctx, name, detail)
+		if err := db.recordRequestedWakeFailure(ctx, name, detail, from); err != nil {
+			return true, err
+		}
 	}
 	return n > 0, nil
 }
