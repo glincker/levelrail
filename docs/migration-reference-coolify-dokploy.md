@@ -81,7 +81,7 @@ A token passed with `--token` is visible in the process list while the command r
 
 ## Dokploy: backups and alert channels from the dashboard {#dashboard-extras}
 
-The import page in the dashboard (Settings, Import from another platform, Dokploy) shows the same backup and alert channel plan as `migrate dokploy`. For each S3 destination it lists the target name, provider, endpoint host, bucket and whether the source holds keys. For each database backup it lists the database, cron, retention and whether the schedule will run or stay paused. For each notification provider it lists the channel name, kind, whether the source holds a token and whether the channel will be enabled. Providers with no matching channel kind and items that need a review are listed with the reason.
+The import page in the dashboard (Migrate, then Dokploy) shows the same backup and alert channel plan as `migrate dokploy`. For each S3 destination it lists the target name, provider, endpoint host, bucket and whether the source holds keys. For each database backup it lists the database, cron, retention and whether the schedule will run or stay paused. For each notification provider it lists the channel name, kind, whether the source holds a token and whether the channel will be enabled. Providers with no matching channel kind and items that need a review are listed with the reason.
 
 Three switches control the apply step. All are off by default:
 

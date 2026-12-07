@@ -204,6 +204,10 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 	led := map[string]bool{}
 	var errs []error
 	for _, a := range settings {
+		// Checked before the read: a falling app is marked asleep but not yet stopped.
+		if Routes.Falling(a.ServiceName) {
+			continue
+		}
 		svc, err := s.Apps.GetDesiredService(ctx, a.ServiceName)
 		if errors.Is(err, store.ErrServiceNotFound) {
 			continue
@@ -449,18 +453,45 @@ func (s *Scheduler) sleep(ctx context.Context, svc *store.DesiredService, idleMi
 }
 
 // Sleep stops name now and marks it asleep, rolling the flag back if the stop fails.
+// The wake route goes live before any container is stopped.
 func Sleep(ctx context.Context, sleep interface {
 	SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
 }, apps Apps, nudger Nudger, name string, now time.Time) error {
-	if err := sleep.SetAppSleeping(ctx, name, true, now); err != nil {
-		return err
+	stack := StackEnabled(ctx)
+	targets, marked := []string{name}, []string{name}
+	if stack {
+		targets = stackMembers(ctx, apps, name)
+		for _, m := range targets {
+			if _, ok := hasSleepRow(ctx, sleep, m); ok && m != name {
+				marked = append(marked, m)
+			}
+		}
 	}
+	// A request that arrives while falling waits here in Wake, then starts the app again.
+	defer lockWakes(targets)()
+	defer Routes.fall(targets)()
+	// A caller that goes away must not leave the app half asleep.
+	ctx = context.WithoutCancel(ctx)
+	unmark := func() {
+		for _, m := range marked {
+			if svc, err := apps.GetDesiredService(ctx, m); m == name || (err == nil && !svc.Suspended) {
+				_ = sleep.SetAppSleeping(ctx, m, false, now)
+			}
+		}
+	}
+	for _, m := range marked {
+		if err := sleep.SetAppSleeping(ctx, m, true, now); err != nil {
+			unmark()
+			return err
+		}
+	}
+	publishWakeRoutes(ctx, nudger, name)
 	stop := func() error { return apps.UpdateServiceSuspended(ctx, name, true) }
-	if StackEnabled(ctx) {
+	if stack {
 		stop = func() error { return stackStop(ctx, sleep, apps, name, now) }
 	}
 	if err := stop(); err != nil {
-		_ = sleep.SetAppSleeping(ctx, name, false, now)
+		unmark()
 		return fmt.Errorf("stop idle app: %w", err)
 	}
 	if nudger != nil {
@@ -516,6 +547,8 @@ func Wake(ctx context.Context, sleep interface {
 	if err := backup.CheckNoImport(name); err != nil {
 		return false, err
 	}
+	// Before any store write, so no ingress pass sees the app neither asleep nor waking.
+	markWaking(name)
 	// Clear the sleeping mark first: the reconciler keeps a sleeping deploy copy down.
 	if err := sleep.SetAppSleeping(ctx, name, false, now); err != nil {
 		return false, err

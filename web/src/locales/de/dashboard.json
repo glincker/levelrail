@@ -238,7 +238,8 @@
     "resources": "Ressourcen",
     "advisor": "Ressourcenberater",
     "alerts": "Letzte Alarme",
-    "usage": "Nutzungsdetails"
+    "usage": "Nutzungsdetails",
+    "sleep": "Ruhezustand bei Inaktivität"
   },
   "customize": {
     "edit": "Anpassen",
@@ -462,5 +463,16 @@
   },
   "staleData": {
     "showing": "Aktualisierung fehlgeschlagen. Angezeigt werden Daten vom {{time}}."
+  },
+  "sleepCard": {
+    "title": "Ruhezustand bei Inaktivität",
+    "asleep_one": "{{sleeping}} von {{count}} schlafen",
+    "asleep_other": "{{sleeping}} von {{count}} schlafen",
+    "freed": "{{size}} Arbeitsspeicher aktuell frei",
+    "partial": "(gemessen bei {{measured}} von {{total}})",
+    "week": "{{duration}} App-Zeit im Ruhezustand, letzte 7 Tage",
+    "view": "Schlafende Apps ansehen",
+    "suggestions_one": "{{count}} inaktive App prüfen",
+    "suggestions_other": "{{count}} inaktive Apps prüfen"
   }
 }

@@ -107,5 +107,8 @@
     "count_other": "{{count}} 个应用",
     "select": "选择分组",
     "deselect": "取消选择分组"
+  },
+  "status": {
+    "asleep": "休眠中"
   }
 }

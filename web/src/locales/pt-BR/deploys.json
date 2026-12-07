@@ -349,7 +349,6 @@
     "sleepNow": "Hibernar agora",
     "sleepNowHelp": "Para o app agora em vez de esperar o tempo de inatividade. A próxima requisição o inicia.",
     "fleetEmptyShort": "Nada hibernando ainda",
-    "fleetReclaimedLabel": "memória sem uso",
     "fleetBrowseApps": "Escolher apps",
     "fleetAllAwake": "Todo app com hibernação ativada está ativo agora.",
     "fleetMore": "e mais {{count}} hibernando",

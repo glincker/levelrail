@@ -52,7 +52,7 @@ levelrail-cli import apps --from dokku --app-name blog --snapshot dokku-env.txt 
 levelrail-cli import apps --from dokku --app-name blog --snapshot dokku-env.txt --apply
 ```
 
-Dashboard: Settings, Import from another platform, the Dokku env dump tab. The content stays in memory for the session and secret-looking values stay masked.
+Dashboard: Migrate, then Dokku. The content stays in memory for the session and secret-looking values stay masked.
 
 **Set the image or repository, port and domains**
 

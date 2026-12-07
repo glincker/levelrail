@@ -219,6 +219,7 @@ type Router struct {
 	rotation               atomic.Pointer[secretRotationState] // nil until SetSecretRotation: rotation policy endpoints answer 501
 	composeSecrets         ComposeSecretStore                  // nil is valid: a compose file needing a generated secret fails loudly instead, see handleDeployCompose
 	crashBreaker           atomic.Pointer[CrashBreaker]
+	restartCounter         atomic.Pointer[RestartCounter]
 	telemetry              TelemetryQuerier // nil is valid: metrics/logs query routes return 501, same shape as secrets above
 	traces                 TraceStore       // nil is valid: trace routes answer 501
 	logPipelines           LogPipelineStore // nil is valid: log pipeline routes answer 501

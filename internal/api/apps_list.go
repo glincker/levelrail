@@ -356,7 +356,7 @@ func (rt *Router) handleListApps(w http.ResponseWriter, r *http.Request) {
 		}
 		item := appListResource{
 			appResource:     resource,
-			Status:          summarizeAppConditions(conditions),
+			Status:          withSleepStatus(summarizeAppConditions(conditions), sleepRows[s.Name].Sleeping),
 			EnvironmentName: envNames[s.EnvironmentID],
 			ManagedByStack:  owners.of("App", "App/"+s.Name),
 			Description:     descriptions[s.Name],
@@ -467,6 +467,7 @@ type appsSummaryResource struct {
 	Failing       int            `json:"failing"`
 	Deploying     int            `json:"deploying"`
 	Stopped       int            `json:"stopped"`
+	Asleep        int            `json:"asleep"`
 	Attention     int            `json:"attention"`
 	ByEnvironment map[string]int `json:"by_environment"`
 }
@@ -530,6 +531,8 @@ func (rt *Router) handleAppsSummary(w http.ResponseWriter, r *http.Request) {
 			sum.Failing++
 		case appBucketStopped:
 			sum.Stopped++
+		case appBucketAsleep:
+			sum.Asleep++
 		default:
 			sum.Deploying++
 		}

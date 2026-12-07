@@ -62,6 +62,7 @@ func wakeDependencies(ctx context.Context, sleep interface {
 		if err := mayWake(ctx, sleep, m); err != nil {
 			return started, fmt.Errorf("dependency %q cannot wake: %w", m, err)
 		}
+		markWaking(m)
 		if err := sleep.SetAppSleeping(ctx, m, false, now); err != nil {
 			return started, fmt.Errorf("wake dependency %q: %w", m, err)
 		}

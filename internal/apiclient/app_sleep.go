@@ -171,10 +171,12 @@ type SleepFleetApp struct {
 
 // SleepFleet mirrors internal/api's sleepFleetResource.
 type SleepFleet struct {
-	Enabled        int             `json:"enabled"`
-	Sleeping       int             `json:"sleeping"`
-	ReclaimedBytes int64           `json:"reclaimed_bytes"`
-	Apps           []SleepFleetApp `json:"apps"`
+	Enabled        int   `json:"enabled"`
+	Sleeping       int   `json:"sleeping"`
+	ReclaimedBytes int64 `json:"reclaimed_bytes"`
+	// AsleepSeconds7d is nil when the history could not be read.
+	AsleepSeconds7d *int64          `json:"asleep_seconds_7d"`
+	Apps            []SleepFleetApp `json:"apps"`
 }
 
 // ListSleepFleet calls GET /api/v1/sleep.

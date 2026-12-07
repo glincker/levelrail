@@ -217,7 +217,8 @@
     "resources": "资源",
     "advisor": "资源顾问",
     "alerts": "最近的告警",
-    "usage": "用量详情"
+    "usage": "用量详情",
+    "sleep": "空闲时休眠"
   },
   "customize": {
     "edit": "自定义",
@@ -438,5 +439,14 @@
   },
   "staleData": {
     "showing": "无法刷新。当前显示 {{time}} 的数据。"
+  },
+  "sleepCard": {
+    "title": "空闲时休眠",
+    "asleep_other": "{{count}} 个中有 {{sleeping}} 个休眠中",
+    "freed": "当前释放内存 {{size}}",
+    "partial": "（{{total}} 个中已测量 {{measured}} 个）",
+    "week": "过去 7 天应用累计休眠 {{duration}}",
+    "view": "查看休眠中的应用",
+    "suggestions_other": "{{count}} 个空闲应用待查看"
   }
 }

@@ -62,6 +62,7 @@ type AppsSummary struct {
 	Deploying int `json:"deploying"`
 	Stopped   int `json:"stopped"`
 	Unknown   int `json:"unknown"`
+	Asleep    int `json:"asleep"`
 }
 
 // AppListQuery narrows GET /api/v1/apps and /api/v1/apps-summary.

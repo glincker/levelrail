@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"sort"
@@ -31,9 +32,11 @@ type sleepFleetResource struct {
 	Enabled  int `json:"enabled"`
 	Sleeping int `json:"sleeping"`
 	// ReclaimedBytes sums the measured use of apps asleep right now; unmeasured apps add nothing.
-	ReclaimedBytes int64           `json:"reclaimed_bytes"`
-	Apps           []sleepFleetApp `json:"apps"`
-	Page           *pageInfo       `json:"page,omitempty"`
+	ReclaimedBytes int64 `json:"reclaimed_bytes"`
+	// AsleepSeconds7d sums the last 7 days over every app with sleeping on, null when unknown.
+	AsleepSeconds7d *int64          `json:"asleep_seconds_7d"`
+	Apps            []sleepFleetApp `json:"apps"`
+	Page            *pageInfo       `json:"page,omitempty"`
 }
 
 // handleSleepFleet handles GET /api/v1/sleep: every app with sleeping on that
@@ -55,19 +58,45 @@ func (rt *Router) handleSleepFleet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := time.Now()
-	measured := map[string]*int64{}
-	for _, a := range rows {
-		if a.Sleeping && a.IdleMinutes > 0 && canRead(a.ServiceName) {
-			measured[a.ServiceName] = rt.lastMeasuredMemory(r.Context(), a.ServiceName, now)
-		}
-	}
+	measured, asleep7d := rt.fleetSleepStats(r.Context(), rows, canRead, now)
 	out := buildSleepFleet(rows, svcs, measured, canRead)
+	out.AsleepSeconds7d = asleep7d
 	out.Apps, out.Page = pageWithInfo(w, r, out.Apps)
 	for i := range out.Apps {
 		out.Apps[i].WakeTiming = toWakeTimingResource(rt.wakeTiming(r.Context(), out.Apps[i].Name))
 	}
 	rt.logger.Debug("api: sleep fleet", slog.Int("enabled", out.Enabled), slog.Int("sleeping", out.Sleeping))
 	writeJSON(w, http.StatusOK, out)
+}
+
+// fleetSleepStats reads each readable app's history once; one failed read makes the total unknown.
+func (rt *Router) fleetSleepStats(ctx context.Context, rows []store.AppSleep, canRead func(string) bool, now time.Time) (map[string]*int64, *int64) {
+	measured := map[string]*int64{}
+	s := rt.sleepEvents()
+	if s == nil {
+		return measured, nil
+	}
+	var total int64
+	complete := true
+	for _, a := range rows {
+		if a.IdleMinutes <= 0 || !canRead(a.ServiceName) {
+			continue
+		}
+		st, err := s.GetSleepStats(ctx, a.ServiceName, now)
+		if err != nil {
+			rt.logger.Warn("api: sleep fleet: stats failed", slog.String("app", a.ServiceName), slog.String("error", err.Error()))
+			complete = false
+			continue
+		}
+		total += st.AsleepSeconds7d
+		if a.Sleeping {
+			measured[a.ServiceName] = st.LastMemoryBytes
+		}
+	}
+	if !complete {
+		return measured, nil
+	}
+	return measured, &total
 }
 
 func buildSleepFleet(rows []store.AppSleep, svcs []store.DesiredService, measured map[string]*int64, canRead func(string) bool) sleepFleetResource {

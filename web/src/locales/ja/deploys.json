@@ -345,7 +345,6 @@
     "sleepNow": "今すぐスリープ",
     "sleepNowHelp": "アイドル時間を待たずに、今すぐアプリを停止します。次のリクエストで起動します。",
     "fleetEmptyShort": "スリープ中のものはまだありません",
-    "fleetReclaimedLabel": "使用されていないメモリ",
     "fleetBrowseApps": "アプリを選択",
     "fleetAllAwake": "スリープが有効なすべてのアプリが、現在起動しています。",
     "fleetMore": "ほかに {{count}} 件がスリープ中",

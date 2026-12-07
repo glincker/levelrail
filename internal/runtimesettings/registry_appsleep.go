@@ -1,5 +1,7 @@
 package runtimesettings
 
+import "time"
+
 // Limits for requests held while a sleeping app wakes.
 const (
 	KeyAppSleepMaxWaiters      = "appsleep.max_waiters"
@@ -11,9 +13,16 @@ const (
 	KeySleepSchedulesGrace        = "sleep.schedules.grace_minutes"
 	KeySleepBulkMaxTargets        = "sleep.bulk.max_targets"
 	KeySleepBulkReadyWait         = "sleep.bulk.ready_wait_seconds"
+	KeyAppSleepRouteWait          = "appsleep.route_wait"
 )
 
 func init() {
+	Register(Definition{
+		Key: KeyAppSleepRouteWait, Category: CategoryDeploys, Kind: KindDuration, Default: "10s",
+		Env: "APP_SLEEP_ROUTE_WAIT", Apply: ApplyLive, CheckValue: durationRangeCheck(0, 2*time.Minute),
+		Title:       "Wait for the wake route before a sleep",
+		Description: "Longest a sleep waits for the ingress to serve the wake route before it stops the app anyway. 0s does not wait.",
+	})
 	Register(Definition{
 		Key: KeySleepSchedulesEnabled, Category: CategoryDeploys, Kind: KindBool, Default: "true",
 		Env: "APP_SLEEP_SCHEDULES", Apply: ApplyLive,

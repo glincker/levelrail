@@ -217,7 +217,8 @@
     "resources": "リソース",
     "advisor": "リソースアドバイザー",
     "alerts": "最近のアラート",
-    "usage": "使用状況の詳細"
+    "usage": "使用状況の詳細",
+    "sleep": "アイドル時スリープ"
   },
   "customize": {
     "edit": "カスタマイズ",
@@ -438,5 +439,14 @@
   },
   "staleData": {
     "showing": "更新できませんでした。{{time}} 時点のデータを表示しています。"
+  },
+  "sleepCard": {
+    "title": "アイドル時スリープ",
+    "asleep_other": "{{count}} 件中 {{sleeping}} 件がスリープ中",
+    "freed": "現在 {{size}} のメモリを解放中",
+    "partial": "（{{total}} 件中 {{measured}} 件で計測）",
+    "week": "過去 7 日間のアプリのスリープ時間 {{duration}}",
+    "view": "スリープ中のアプリを表示",
+    "suggestions_other": "確認が必要なアイドルアプリ {{count}} 件"
   }
 }

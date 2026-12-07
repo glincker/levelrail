@@ -40,6 +40,10 @@ The first visitor waits for the cold start, seconds not milliseconds.
   not within 5 minutes after any wake, so it cannot flap.
 - Sleeping stops the app the same way **Stop** does. Its settings, domains,
   secrets and volumes stay.
+- Before any container stops, the app's domains switch to the wake route. A
+  request that arrives while the app is falling asleep waits for the stop to
+  finish and then wakes it. If the ingress does not confirm the switch within
+  the runtime setting `appsleep.route_wait`, the app goes to sleep anyway.
 - While asleep, the app's domains answer a short "Waking up" page that retries
   on its own. The first request starts the app, so the first visitor waits for
   the cold start.
@@ -103,6 +107,9 @@ stays awake while any of them is awake, and waking one of them wakes it first.
 - A service without its own sleep setting still joins the stack and counts
   toward its idle clock.
 - History and measured savings are recorded for every service.
+- Every service with a domain answers with the wake route while the stack
+  sleeps, including one without its own sleep setting, and a request to it
+  wakes the stack.
 
 ## Wake time
 
@@ -147,6 +154,10 @@ While an app wakes, its readiness is probed every
 `APP_SLEEP_WAKE_PROBE_INTERVAL` (250 ms by default) instead of the app's own
 interval, and held requests are released on the first ready signal. The normal
 interval applies again afterwards.
+
+Measured on a 2 vCPU Linux host with nginx class images: about 1.2 s to wake a
+single app and about 1.7 s for a two service stack. Heavier apps take as long as
+they take to boot.
 
 Pausing a container instead of stopping it could wake in milliseconds, but it
 keeps the memory in use and has not been benchmarked here, so it is not offered.
@@ -268,6 +279,7 @@ signal is keeping the app awake. The API carries it as `activity.held_by`, omitt
 | `APP_SLEEP_HOLD_DEFAULT` | `30s` | Hold limit for an app with no wake history |
 | `APP_SLEEP_HOLD_HEADROOM` | `1.5` | Hold limit is the app's p95 wake times this factor (at least 1) |
 | `APP_SLEEP_WAKE_PROBE_INTERVAL` | `250ms` | Readiness probe interval while an app wakes |
+| `APP_SLEEP_ROUTE_WAIT` | `10s` | Seeds `appsleep.route_wait`: the longest a sleep waits for the wake route before stopping the app anyway. Change it live with `settings runtime set` |
 | `APP_SLEEP_PORT_WAKE_TIMEOUT` | `30s` | How long a held port connection waits for the app |
 | `APP_SLEEP_PORT_WAKE_COLLECT` | `250ms` | How long the port stays open after the first connection to hold a burst |
 | `APP_SLEEP_PORT_WAKE_RETRY` | `2s` | How often a missing port wake listener is retried |

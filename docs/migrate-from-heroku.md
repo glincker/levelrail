@@ -43,7 +43,7 @@ Do not stop or change anything on the old platform.
 </Tab>
 <Tab title="Dashboard">
 
-1. Open **Settings**, then **Import from another platform**. In **Connect the source platform** pick Heroku, enter the API key and press **Discover**.
+1. Open **Migrate** (in Settings or the command palette) and choose your source. In **Connect the source platform** pick Heroku, enter the API key and press **Discover**.
 2. Tick the apps and databases and import them.
 3. Connect each app's repository on its page and deploy.
 4. Copy the database with the CLI (step 4).

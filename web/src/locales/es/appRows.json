@@ -110,5 +110,8 @@
     "count_other": "{{count}} aplicaciones",
     "select": "Seleccionar grupo",
     "deselect": "Deseleccionar grupo"
+  },
+  "status": {
+    "asleep": "Dormida"
   }
 }

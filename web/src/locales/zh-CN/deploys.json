@@ -345,7 +345,6 @@
     "sleepNow": "立即休眠",
     "sleepNowHelp": "立即停止应用,而不是等待空闲时间。下一个请求会启动它。",
     "fleetEmptyShort": "暂无休眠的应用",
-    "fleetReclaimedLabel": "未使用的内存",
     "fleetBrowseApps": "选择应用",
     "fleetAllAwake": "所有开启了休眠的应用目前都处于唤醒状态。",
     "fleetMore": "另有 {{count}} 个处于休眠",

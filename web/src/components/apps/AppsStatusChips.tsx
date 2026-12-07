@@ -1,4 +1,10 @@
-import { Grid2x2GlassIcon, Rows2GlassIcon } from '@thesvg/ui-react'
+import { Suspense } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  Grid2x2GlassIcon,
+  MoonGlassIcon,
+  Rows2GlassIcon,
+} from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
 import { TONE } from '@/components/kit/tone'
 import {
@@ -13,6 +19,13 @@ const CHIP: Record<StatusBucket, { label: string; dot: string }> = {
   deploying: { label: 'Deploying', dot: TONE.warning.solid },
   failing: { label: 'Failing', dot: TONE.danger.solid },
   stopped: { label: 'Stopped', dot: TONE.neutral.solid },
+  asleep: { label: '', dot: TONE.info.solid },
+}
+
+// Its own boundary, so a late namespace never blanks the whole chip row.
+function AsleepLabel() {
+  const { t } = useTranslation('appRows')
+  return t('status.asleep')
 }
 
 export function AppsStatusChips({
@@ -25,13 +38,17 @@ export function AppsStatusChips({
   active: StatusFilter
   onChange: (next: StatusFilter) => void
 }) {
+  // Only fleets that actually have a sleeping app get the extra chip.
+  const buckets = STATUS_BUCKETS.filter(
+    (b) => b !== 'asleep' || active === b || (counts?.asleep ?? 0) > 0,
+  )
   return (
     <div
       role="group"
       aria-label="Filter by status"
       className="flex flex-wrap items-center gap-2"
     >
-      {STATUS_BUCKETS.map((bucket) => {
+      {buckets.map((bucket) => {
         const chip = CHIP[bucket]
         const on = active === bucket
         return (
@@ -50,10 +67,17 @@ export function AppsStatusChips({
               counts?.[bucket] === 0 && !on && 'text-muted-foreground/70',
             )}
           >
-            <span
-              aria-hidden="true"
-              className={cn('size-2 rounded-full', chip.dot)}
-            />
+            {bucket === 'asleep' ? (
+              <MoonGlassIcon
+                aria-hidden="true"
+                className={cn('size-4', TONE.info.text)}
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className={cn('size-2 rounded-full', chip.dot)}
+              />
+            )}
             {counts ? (
               <span className="font-medium tabular-nums text-foreground">
                 {counts[bucket]}
@@ -64,7 +88,13 @@ export function AppsStatusChips({
                 className="h-3.5 w-4 animate-pulse rounded bg-muted motion-reduce:animate-none"
               />
             )}
-            {chip.label}
+            {bucket === 'asleep' ? (
+              <Suspense fallback={null}>
+                <AsleepLabel />
+              </Suspense>
+            ) : (
+              chip.label
+            )}
           </button>
         )
       })}

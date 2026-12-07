@@ -8,7 +8,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/healthpreset"
 	"github.com/glincker/levelrail/internal/secretmask"
@@ -83,20 +82,13 @@ func (rt *Router) handleGetAppHealthExplain(w http.ResponseWriter, r *http.Reque
 	}
 	out := appHealthExplainResource{AppName: name, ComputedAt: time.Now().UTC()}
 
-	if n, ok := rt.liveRestarts(ctx, *svc, rt.summaryInstanceID(ctx)); ok {
+	live, liveOK := rt.liveRestarts(ctx, *svc, rt.summaryInstanceID(ctx))
+	tracked, counted, looping := rt.crashView(ctx, name, time.Now())
+	if liveOK || counted {
+		n := max(live, tracked)
 		out.Restarts = &n
 	}
-	if rt.alertRules != nil {
-		rules, err := rt.alertRules.ListRulesForResource(ctx, resourceIDForApp(name))
-		if err != nil {
-			rt.logger.Warn("api: health explain: list rules failed", slog.String("app", name), slog.String("error", err.Error()))
-		}
-		for _, rl := range rules {
-			if rl.Kind == alerting.KindCrashloop && rl.Firing {
-				out.Crashloop = true
-			}
-		}
-	}
+	out.Crashloop = looping
 
 	var attempts []store.DeployAttempt
 	if rt.deployAttempts != nil {

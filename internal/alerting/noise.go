@@ -126,7 +126,7 @@ func (n *NoiseControl) describe(ctx context.Context, r Rule) alertScope {
 	if IsPlatformKind(r.Kind) {
 		return sc
 	}
-	sc.ac.App = strings.TrimPrefix(r.ResourceID, "service:")
+	sc.ac.App = strings.TrimPrefix(r.target(), "service:")
 	if n.placement == nil {
 		return sc
 	}

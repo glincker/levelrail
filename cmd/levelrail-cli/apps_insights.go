@@ -15,7 +15,7 @@ import (
 func runAppsSummary(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps summary", "print the summary as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps summary [flags]\n\nShows how many apps are running, failing, deploying, stopped or unknown.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps summary [flags]\n\nShows how many apps are running, failing, deploying, stopped, asleep or unknown.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -28,8 +28,8 @@ func runAppsSummary(prog string, args []string, stdout, stderr io.Writer, lookup
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get apps summary: %w", err))
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, sum, func() {
-		_, _ = fmt.Fprintf(stdout, "total %d: running %d, failing %d, deploying %d, stopped %d, unknown %d\n",
-			sum.Total, sum.Running, sum.Failing, sum.Deploying, sum.Stopped, sum.Unknown)
+		_, _ = fmt.Fprintf(stdout, "total %d: running %d, failing %d, deploying %d, stopped %d, asleep %d, unknown %d\n",
+			sum.Total, sum.Running, sum.Failing, sum.Deploying, sum.Stopped, sum.Asleep, sum.Unknown)
 	})
 }
 

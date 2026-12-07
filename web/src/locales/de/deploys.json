@@ -347,7 +347,6 @@
     "sleepNow": "Jetzt in den Ruhezustand",
     "sleepNowHelp": "Die App jetzt stoppen, statt auf die Leerlaufzeit zu warten. Die nächste Anfrage startet sie.",
     "fleetEmptyShort": "Noch nichts ruht",
-    "fleetReclaimedLabel": "Speicher nicht in Benutzung",
     "fleetBrowseApps": "Apps wählen",
     "fleetAllAwake": "Jede App mit eingeschaltetem Ruhezustand ist gerade wach.",
     "fleetMore": "und {{count}} weitere im Ruhezustand",

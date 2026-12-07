@@ -238,7 +238,8 @@
     "resources": "Resources",
     "advisor": "Resource advisor",
     "alerts": "Recent alerts",
-    "usage": "Usage details"
+    "usage": "Usage details",
+    "sleep": "Sleep when idle"
   },
   "customize": {
     "edit": "Customize",
@@ -462,5 +463,16 @@
   },
   "staleData": {
     "showing": "Could not refresh. Showing data from {{time}}."
+  },
+  "sleepCard": {
+    "title": "Sleep when idle",
+    "asleep_one": "{{sleeping}} of {{count}} asleep",
+    "asleep_other": "{{sleeping}} of {{count}} asleep",
+    "freed": "{{size}} of memory freed now",
+    "partial": "(measured on {{measured}} of {{total}})",
+    "week": "{{duration}} of app time asleep, last 7 days",
+    "view": "View sleeping apps",
+    "suggestions_one": "{{count}} idle app to review",
+    "suggestions_other": "{{count}} idle apps to review"
   }
 }

@@ -142,6 +142,7 @@ apps_run.max_concurrent_per_app
 apps_run.max_timeout_seconds
 apps_run.memory_limit_mb
 appsleep.max_waiters
+appsleep.route_wait
 appsleep.usage_window_minutes
 appsleep.wake_wait_seconds
 assets.upload_max_bytes
@@ -1075,11 +1076,11 @@ security.webhook_require_signed_commits
 security.webhook_secret_grace
 sessions.binding
 setup.https_issuing_window_minutes
-shell.live_bundle_concurrency
 sharing.deploy_logs_enabled
 sharing.max_ttl
 sharing.view_audit_window
 sharing.view_rate_per_minute
+shell.live_bundle_concurrency
 shell.live_max_entry_bytes
 shell.live_section_timeout
 shell.live_slow_skip

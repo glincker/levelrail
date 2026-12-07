@@ -1044,7 +1044,7 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 
 	ev := Event{Rule: r, Resolved: resolved}
 	if (r.Kind == KindCrashloop || r.Kind == KindOOMKilled) && !resolved {
-		ev.LogLines = e.fetchRecentLogLines(ctx, r.ResourceID)
+		ev.LogLines = e.fetchRecentLogLines(ctx, r.target())
 	}
 	if (r.Kind == KindCertExpiry || r.Kind == KindCertExpiring || r.Kind == KindCertRenewalStalled || r.Kind == KindParkedDomainCertExpiry) && !resolved {
 		ev.CertNotices = certNotices
@@ -1105,7 +1105,7 @@ func (e *Engine) attachChanges(ctx context.Context, ev *Event) {
 	if e.changes == nil {
 		return
 	}
-	app, ok := strings.CutPrefix(ev.Rule.ResourceID, "service:")
+	app, ok := strings.CutPrefix(ev.Rule.target(), "service:")
 	if !ok || app == "" {
 		return
 	}

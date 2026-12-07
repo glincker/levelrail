@@ -44,7 +44,7 @@ Do not stop or change anything on the old platform.
 </Tab>
 <Tab title="Dashboard">
 
-1. Open **Settings**, then **Import from another platform**. In the migration wizard choose **Connect over SSH**.
+1. Open **Migrate** (in Settings or the command palette) and choose your source. In the migration wizard choose **Connect over SSH**.
 2. Enter the address, user and key. Press **Read host key**, compare the fingerprint and confirm it.
 3. Press **Test connection**. It shows the counts it can read. Then press **Read inventory**.
 4. Select apps, press **Stage apps**, move images, then press **Verify all**.

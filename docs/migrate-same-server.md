@@ -47,7 +47,7 @@ Do not stop or change anything on the old platform.
 <Tab title="Dashboard">
 
 1. Install with CLI step 1.
-2. Import, stage and verify in **Settings**, then **Import from another platform**.
+2. Import, stage and verify under **Migrate** (in Settings or the command palette).
 3. Press **Enable routing** per app.
 4. Open **Migrate**, then **Take over ports**. Read the checklist and plan, and press **Re-check** after each fix.
 5. Press **Take over ports**, type `takeover` and confirm. Each step is shown live.

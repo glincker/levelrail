@@ -7,7 +7,7 @@ description: "The dashboard job that moves a source platform in steps, resumes a
 
 The wizard walks one migration from "connect the old platform" to "safe to delete it". It is the dashboard face of an import job: the same job is reachable from the API, the CLI (`--resume`) and a read-only MCP tool, and it survives a restart of the control plane.
 
-Open it in the dashboard under **Settings**, then **Import from another platform**. Read the [migration overview](/migrate-to-levelrail) first for the flow and the downtime table.
+Open it in the dashboard under **Migrate** (in Settings or the command palette). Read the [migration overview](/migrate-to-levelrail) first for the flow and the downtime table.
 
 <span id="how-far-to-trust-this" /><span id="what-it-does-not-do-yet" />
 

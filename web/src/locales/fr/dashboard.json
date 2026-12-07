@@ -259,7 +259,8 @@
     "resources": "Ressources",
     "advisor": "Conseiller de ressources",
     "alerts": "Alertes récentes",
-    "usage": "Détails d'usage"
+    "usage": "Détails d'usage",
+    "sleep": "Mise en veille si inactive"
   },
   "customize": {
     "edit": "Personnaliser",
@@ -485,5 +486,18 @@
   },
   "staleData": {
     "showing": "Actualisation impossible. Données affichées du {{time}}."
+  },
+  "sleepCard": {
+    "title": "Mise en veille si inactive",
+    "asleep_one": "{{sleeping}} sur {{count}} en veille",
+    "asleep_other": "{{sleeping}} sur {{count}} en veille",
+    "freed": "{{size}} de mémoire libérée actuellement",
+    "partial": "(mesuré sur {{measured}} sur {{total}})",
+    "week": "{{duration}} de temps de veille cumulé, 7 derniers jours",
+    "view": "Voir les applications en veille",
+    "suggestions_one": "{{count}} application inactive à examiner",
+    "suggestions_other": "{{count}} applications inactives à examiner",
+    "asleep_many": "{{sleeping}} sur {{count}} en veille",
+    "suggestions_many": "{{count}} applications inactives à examiner"
   }
 }

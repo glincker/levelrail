@@ -96,7 +96,17 @@ func (rt *Router) finishWake(ctx context.Context, name string, id int64, start t
 		}
 		return
 	}
-	rt.recordSleepEvent(ctx, store.SleepEvent{ServiceName: name, Kind: store.SleepEventWakeFailed, At: time.Now(), Reason: reason, Detail: "app was not healthy within " + hold.String(), Actor: "system"})
+	detail := "app was not healthy within " + hold.String()
+	// The reconciler may already have recorded this wake's real cause.
+	if r, ok := s.(interface {
+		RecordWakeFailure(ctx context.Context, name, detail string, since time.Time) (bool, error)
+	}); ok {
+		if _, err := r.RecordWakeFailure(ctx, name, detail, start); err != nil {
+			rt.logger.Warn("api: record wake failure failed", slog.String("app", name), slog.String("error", err.Error()))
+		}
+		return
+	}
+	rt.recordSleepEvent(ctx, store.SleepEvent{ServiceName: name, Kind: store.SleepEventWakeFailed, At: time.Now(), Reason: reason, Detail: detail, Actor: "system"})
 }
 
 // watchWake measures a wake's latency in the background for callers that
@@ -109,7 +119,7 @@ func (rt *Router) watchWake(name string, id int64, start time.Time, reason strin
 	hold := cfg.HoldTimeout(rt.wakeTiming(context.Background(), name).ReadyP95Ms)
 	go func() {
 		ctx := context.Background()
-		phases, ready := rt.holdUntilReady(ctx, name, start, hold, cfg.WakeProbeInterval)
+		phases, ready := rt.holdUntilReady(ctx, name, "", start, hold, cfg.WakeProbeInterval)
 		rt.recordWakePhases(ctx, id, phases)
 		rt.finishWake(ctx, name, id, start, hold, ready, reason)
 	}()

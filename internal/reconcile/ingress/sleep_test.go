@@ -22,13 +22,15 @@ func TestController_Sleep_SleepingAppGetsWakeRoute(t *testing.T) {
 		t.Fatal(err)
 	}
 	routes := applier.routes(t)
-	if len(routes) != 1 || len(routes[0].Handle) != 2 {
+	if len(routes) != 1 || len(routes[0].Handle) < 2 {
 		t.Fatalf("routes = %+v, want one wake route", routes)
 	}
-	if rw, ok := routes[0].Handle[0].(ingress.RewriteHandler); !ok || rw.URI != ingress.WakePath || rw.Method != "GET" {
+	// Probe and bot answers come first; the wake itself is the last two handlers.
+	wake := routes[0].Handle[len(routes[0].Handle)-2:]
+	if rw, ok := wake[0].(ingress.RewriteHandler); !ok || rw.URI != ingress.WakePath || rw.Method != "GET" {
 		t.Errorf("first handler = %+v", routes[0].Handle[0])
 	}
-	rp, ok := routes[0].Handle[1].(ingress.ReverseProxyHandler)
+	rp, ok := wake[1].(ingress.ReverseProxyHandler)
 	if !ok || rp.Upstreams[0].Dial != "127.0.0.1:8080" {
 		t.Fatalf("second handler = %+v", routes[0].Handle[1])
 	}
