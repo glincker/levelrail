@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2617 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2618 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2065,6 +2065,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/project-templates", Ability: "AbilityRead", Group: "Other", Handler: "handleListProjectTemplates", Description: ""},
 	{Method: "POST", Path: "/api/v1/project-templates/{id}/render", Ability: "AbilityRead", Group: "Other", Handler: "handleRenderProjectTemplate", Description: "A POST that only validates parameters and renders text, so AbilityRead."},
 	{Method: "GET", Path: "/api/v1/recently-deleted", Ability: "AbilityRead", Group: "Other", Handler: "handleListRecentlyDeleted", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/recently-deleted/{kind}/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handlePurgeRecentlyDeleted", Description: ""},
 	{Method: "POST", Path: "/api/v1/recently-deleted/{kind}/{name}/restore", Ability: "AbilityWrite", Group: "Other", Handler: "handleRestoreRecentlyDeleted", Description: ""},
 	{Method: "GET", Path: "/api/v1/registries/dockerhub/tags", Ability: "AbilityRead", Group: "Other", Handler: "handleDockerHubTagBrowse", Description: "Tag picker (dockerhub_tag_browse.go): saved token view for sensitive readers, anonymous otherwise; instance class like registry-credentials."},
 	{Method: "GET", Path: "/api/v1/registry-vendors", Ability: "AbilityRead", Group: "Other", Handler: "handleListRegistryVendors", Description: ""},

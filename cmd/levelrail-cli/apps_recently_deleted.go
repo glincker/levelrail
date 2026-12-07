@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"strings"
@@ -34,6 +35,7 @@ func appsRecentlyDeletedUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps recently-deleted list [flags]                      deleted apps and databases that can still be restored
   %[1]s apps recently-deleted restore <app|database> <name>     bring one back from its saved config
+  %[1]s apps purge <name> --confirm <name>                      end the undo window now, erase the saved config and free the name
 
 The undo window is the runtime setting retention.recently_deleted_days.
 Secret values come back. The deploy source, deploy token, log drain, integrations and build hooks do not; restore prints the command to recreate each.
@@ -115,4 +117,40 @@ func printRestoreAttention(w io.Writer, res apiclient.RestoreResult) {
 	for _, a := range res.NeedsAttention {
 		_, _ = fmt.Fprintf(w, "not restored: %s, recreate with: %s\n", strings.ReplaceAll(a.Category, "_", " "), a.Fix)
 	}
+}
+
+// runAppsPurge is "apps purge <name> --confirm <name>": end a deleted app's undo window now.
+func runAppsPurge(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps purge", "print {\"purged\": true} as JSON to stdout on success and nothing else", stderr)
+	confirm := fs.String("confirm", "", "the app name again; the saved config, secrets and history are erased for good")
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, _, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	name, ok := requireOneArg(fs, stderr, prog, "apps purge", "app name")
+	if !ok {
+		return exitUsage
+	}
+	if *confirm != name {
+		return reportError(stdout, stderr, jsonOut, newValidationError("apps purge needs --confirm %s: a purged app can no longer be restored", name))
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	res, err := client.PurgeRecentlyDeleted(context.Background(), name, *confirm)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("purge app %q: %w", name, err))
+	}
+	if jsonOut {
+		out := map[string]any{"purged": true}
+		if len(res.DNSFailed) > 0 {
+			out["dns_failed"] = res.DNSFailed
+		}
+		b, _ := json.Marshal(out)
+		_, _ = fmt.Fprintln(stdout, string(b))
+		return exitOK
+	}
+	_, _ = fmt.Fprintf(stdout, "purged %q; its name is free again\n", name)
+	if len(res.DNSFailed) > 0 {
+		_, _ = fmt.Fprintf(stderr, "dns records were not removed for: %s\n", strings.Join(res.DNSFailed, ", "))
+	}
+	return exitOK
 }

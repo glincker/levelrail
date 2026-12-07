@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"time"
 )
 
@@ -15,9 +17,10 @@ func runHealthcheck(ctx context.Context, out io.Writer, ready bool) error {
 	ctx, cancel := context.WithTimeout(ctx, healthcheckTimeout)
 	defer cancel()
 
-	addr := dashboardDialAddr(httpAddr())
+	listen := healthcheckListenAddr(ctx)
+	addr := dashboardDialAddr(listen)
 	if addr == "" {
-		return fmt.Errorf("no dialable address for %q", httpAddr())
+		return fmt.Errorf("no dialable address for %q", listen)
 	}
 
 	path := "/api/v1/brand"
@@ -39,4 +42,12 @@ func runHealthcheck(ctx context.Context, out io.Writer, ready bool) error {
 	}
 	_, _ = fmt.Fprintln(out, "ok")
 	return nil
+}
+
+// A shell run has no APP_HTTP_ADDR, so fall back to the service unit's value before the default.
+func healthcheckListenAddr(ctx context.Context) string {
+	if exe, err := os.Executable(); err == nil {
+		return serviceHTTPAddr(ctx, filepath.Base(exe))
+	}
+	return httpAddr()
 }

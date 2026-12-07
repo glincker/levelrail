@@ -153,6 +153,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsMaintenance(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "recently-deleted":
 		return runAppsRecentlyDeleted(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "purge":
+		return runAppsPurge(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "restore":
 		return runAppsRestoreDeleted(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "keep":
@@ -407,6 +409,7 @@ func appsUsage(prog string) string {
   %[1]s apps template-upgrade fleet|bulk [flags]   list upgradable template apps, dry run then apply a low risk bulk upgrade with a confirm token
   %[1]s apps settings predeploy-snapshot <name> [--mode off|on|require]   snapshot linked databases before each deploy; "apps rollback <name> --with-data" restores them
   %[1]s apps restore <name> [flags]                              bring a deleted app back, stopped, within the undo window
+  %[1]s apps purge <name> --confirm <name> [flags]               end a deleted app's undo window now and free its name
   %[1]s apps recently-deleted list|restore [kind name] [flags]   restore a deleted app or database within the undo window
   %[1]s apps auto-rollback-slo-burn set|status <name> [mode] [flags]   how an app reacts when an SLO burn-rate alert fires: off, auto, dry_run, pause_for_human
   %[1]s apps inspect <app> <view> [flags]                         read-only diagnostics: effective-config, pending-changes, failure-context, rollback-targets, image-status

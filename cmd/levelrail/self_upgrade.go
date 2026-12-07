@@ -130,6 +130,9 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 	}
 	plan := selfUpgradePlan{Current: version.Version, Target: target, Breaking: breaking, Disk: hostDiskReport(dataDir, live, exe), VerifyBackup: verifyBackupEnabled(ctx, live), RestoreCommand: restoreCommandFor(name, dataDir)}
 	if f.dryRun {
+		if err := selfupgrade.CheckTarget(version.Version, target); err != nil {
+			return err
+		}
 		return printSelfUpgradePlan(stdout, plan, f.asJSON)
 	}
 	acked := splitIDs(f.ack)

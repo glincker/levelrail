@@ -67,3 +67,26 @@ export function useRestoreRecentlyDeleted() {
     invalidate: [recentlyDeletedKeys.all, appKeys.all, databaseKeys.all],
   })
 }
+
+// Root only: ends an app's undo window now. The handler refuses unless confirm is the exact name.
+export function usePurgeRecentlyDeleted() {
+  return useApiMutation({
+    fn: async (entry: Pick<RecentlyDeletedEntry, 'name'>) => {
+      const res = await fetch(
+        `/api/v1/recently-deleted/app/${encodeURIComponent(entry.name)}`,
+        {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ confirm: entry.name }),
+        },
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `purge failed: ${res.status}`),
+        )
+      }
+    },
+    invalidate: [recentlyDeletedKeys.all, appKeys.all],
+  })
+}

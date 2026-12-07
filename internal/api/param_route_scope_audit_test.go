@@ -111,6 +111,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"GET /api/v1/database-engines/{id}/latest":                                              "{id} is a global engine registry id, not a tenant resource",
 	"GET /api/v1/deploys/{id}/why":                                                          "deploy id resolves to its app and callerAppVisibility answers 404 for unreadable apps",
 	"POST /api/v1/recently-deleted/{kind}/{name}/restore":                                   "a deleted app has no environment to resolve; the handler checks the original team, write ability, deny policies and confirm",
+	"DELETE /api/v1/recently-deleted/{kind}/{name}":                                         "a deleted app has no environment to resolve; root ability required, the handler checks the original team and confirm",
 	"DELETE /api/v1/cloud-accounts/{id}":                                                    "requireCloudAccess or requireAbility checks the account grant",
 	"DELETE /api/v1/cloud-accounts/{id}/grants/{gid}":                                       "requireCloudAccess or requireAbility checks the account grant",
 	"DELETE /api/v1/cloud-accounts/{id}/instances/{iid}":                                    "requireCloudAccess or requireAbility checks the account grant",

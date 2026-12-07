@@ -1898,6 +1898,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handlePurgeAppCache": Operation("POST", "/api/v1/apps/{name}/cache/purge", True, False),
     "handlePurgeAuditLog": Operation("POST", "/api/v1/audit-log/purge", True, False),
     "handlePurgeDomainCache": Operation("POST", "/api/v1/apps/{name}/domains/{domain}/cache/purge", True, False),
+    "handlePurgeRecentlyDeleted": Operation("DELETE", "/api/v1/recently-deleted/{kind}/{name}", False, False),
     "handlePutAccountSecurity": Operation("PUT", "/api/v1/security/account", True, False),
     "handlePutAlertDefaultsSettings": Operation("PUT", "/api/v1/alert-defaults/settings", True, False),
     "handlePutAppAbuse": Operation("PUT", "/api/v1/apps/{name}/abuse", True, False),

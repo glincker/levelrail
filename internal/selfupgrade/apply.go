@@ -314,17 +314,25 @@ func Recover(ctx context.Context, d Deps, a Attempt, healthTimeout time.Duration
 	return r.rollbackAndFinish(ctx, a.lastStep(), interrupted)
 }
 
-func guard(req Request) (string, error) {
-	if !ValidTag(req.TargetVersion) {
-		return "", fmt.Errorf("refusing unsafe release tag %q", req.TargetVersion)
+// CheckTarget is the tag and version-order part of the guard, shared with dry runs.
+func CheckTarget(current, target string) error {
+	if !ValidTag(target) {
+		return fmt.Errorf("refusing unsafe release tag %q", target)
 	}
-	if cmp, ok := semver.Compare(req.TargetVersion, req.CurrentVersion); ok {
+	if cmp, ok := semver.Compare(target, current); ok {
 		switch {
 		case cmp == 0:
-			return "", fmt.Errorf("already running %s", req.CurrentVersion)
+			return fmt.Errorf("already running %s", current)
 		case cmp < 0:
-			return "", fmt.Errorf("%w: %s is older than the running %s. Use rollback to return to an older release", ErrDowngrade, req.TargetVersion, req.CurrentVersion)
+			return fmt.Errorf("%w: %s is older than the running %s. Use rollback to return to an older release", ErrDowngrade, target, current)
 		}
+	}
+	return nil
+}
+
+func guard(req Request) (string, error) {
+	if err := CheckTarget(req.CurrentVersion, req.TargetVersion); err != nil {
+		return "", err
 	}
 	if missing := MissingAcks(req.Breaking, req.Acked); len(missing) > 0 {
 		return "", AckError(missing)

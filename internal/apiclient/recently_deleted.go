@@ -46,3 +46,15 @@ func (c *Client) RestoreRecentlyDeletedResult(ctx context.Context, kind, name st
 	err := c.do(ctx, http.MethodPost, "/api/v1/recently-deleted/"+PathEscape(kind)+"/"+PathEscape(name)+"/restore", map[string]string{"confirm": name}, &out)
 	return out, err
 }
+
+// PurgeResult is the purge response; DNSFailed lists domains whose DNS records could not be removed.
+type PurgeResult struct {
+	DNSFailed []string `json:"dns_failed,omitempty"`
+}
+
+// PurgeRecentlyDeleted calls DELETE /api/v1/recently-deleted/app/{name}; confirm must be the exact name.
+func (c *Client) PurgeRecentlyDeleted(ctx context.Context, name, confirm string) (PurgeResult, error) {
+	var out PurgeResult
+	err := c.do(ctx, http.MethodDelete, "/api/v1/recently-deleted/app/"+PathEscape(name), map[string]string{"confirm": confirm}, &out)
+	return out, err
+}

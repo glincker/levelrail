@@ -21,10 +21,17 @@ MARK="gitpush-proof-$RUN"
 FEATURE_WAS=""
 host=""
 
+# purge_deleted_app: frees the name a delete holds for the undo window (root token).
+purge_deleted_app() {
+  api DELETE "/api/v1/recently-deleted/app/$APP" "{\"confirm\":\"$APP\"}"
+  case "$CODE" in 2* | 404) ;; *) die "purge deleted app $APP: HTTP $CODE $(brief)" ;; esac
+}
+
 cleanup() {
   if [ "${#CREATED_APPS[@]}" -gt 0 ]; then
     api DELETE "/api/v1/apps/$APP/git-remote"
     delete_created_apps
+    api DELETE "/api/v1/recently-deleted/app/$APP" "{\"confirm\":\"$APP\"}"
   fi
   if [ "$FEATURE_WAS" = "false" ]; then
     api PUT /api/v1/settings/beta-features/git-push '{"enabled":false}'
@@ -159,6 +166,8 @@ else
 fi
 
 # 9. The recreated name accepts an unrelated history without a force push.
+# The delete holds the name for the undo window, so end the window first.
+purge_deleted_app
 create_app "$APP" "$app_json"
 issue_remote
 new_repo fresh "fresh-$RUN"

@@ -59,10 +59,14 @@ EOF
   api GET "/api/v1/apps/$app"
   want "read $app" 200
   volume="$(jq -r '.volumes[0].name' "$WORK/body")"
+  # The name goes into a remote ssh command, so refuse anything that is not a plain volume name.
+  [[ "$volume" =~ ^[A-Za-z0-9_.-]+$ ]] || die "unexpected volume name from the API: $volume"
   VOLUMES+=("app-$app-$volume")
 }
 
-ready() { api GET "/api/v1/apps/$1/volumes/$2/files"; [ "$CODE" = 200 ]; }
+# Ready means a running container holds the volume. The check is on the host, so it does not
+# depend on the node offering the volume files API (a remote node answers 501 there).
+ready() { [ -n "$(host_ssh "docker ps -q --filter status=running --filter 'volume=app-$1-$2'" 2>/dev/null)" ]; }
 set_state() {
   api POST "/api/v1/apps/$1/$2"
   want "$2 $1" 200 202 204

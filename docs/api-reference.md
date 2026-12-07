@@ -2847,6 +2847,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/agents/sign-in/requests/{user_code} | Session | handleGetAgentSignIn |
 | POST | /api/v1/agents/sign-in/requests/{user_code}/approve | Session | handleApproveAgentSignIn |
 | POST | /api/v1/agents/sign-in/requests/{user_code}/deny | Session | handleDenyAgentSignIn |
+| DELETE | /api/v1/recently-deleted/{kind}/{name} | AbilityRoot | handlePurgeRecentlyDeleted |
 | POST | /mcp | Public |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
 

@@ -66,6 +66,7 @@ Usage:
   levelrail-cli apps template-upgrade fleet|bulk [flags]   list upgradable template apps, dry run then apply a low risk bulk upgrade with a confirm token
   levelrail-cli apps settings predeploy-snapshot <name> [--mode off|on|require]   snapshot linked databases before each deploy; "apps rollback <name> --with-data" restores them
   levelrail-cli apps restore <name> [flags]                              bring a deleted app back, stopped, within the undo window
+  levelrail-cli apps purge <name> --confirm <name> [flags]               end a deleted app's undo window now and free its name
   levelrail-cli apps recently-deleted list|restore [kind name] [flags]   restore a deleted app or database within the undo window
   levelrail-cli apps auto-rollback-slo-burn set|status <name> [mode] [flags]   how an app reacts when an SLO burn-rate alert fires: off, auto, dry_run, pause_for_human
   levelrail-cli apps inspect <app> <view> [flags]                         read-only diagnostics: effective-config, pending-changes, failure-context, rollback-targets, image-status
@@ -1475,6 +1476,7 @@ Subcommands: list, restore
 Usage:
   levelrail-cli apps recently-deleted list [flags]                      deleted apps and databases that can still be restored
   levelrail-cli apps recently-deleted restore <app|database> <name>     bring one back from its saved config
+  levelrail-cli apps purge <name> --confirm <name>                      end the undo window now, erase the saved config and free the name
 
 The undo window is the runtime setting retention.recently_deleted_days.
 Secret values come back. The deploy source, deploy token, log drain, integrations and build hooks do not; restore prints the command to recreate each.

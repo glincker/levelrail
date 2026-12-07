@@ -1890,6 +1890,7 @@ var Operations = map[string]Operation{
 	"handlePurgeAppCache":                      {Method: "POST", Path: "/api/v1/apps/{name}/cache/purge", HasBody: true, Stream: false},
 	"handlePurgeAuditLog":                      {Method: "POST", Path: "/api/v1/audit-log/purge", HasBody: true, Stream: false},
 	"handlePurgeDomainCache":                   {Method: "POST", Path: "/api/v1/apps/{name}/domains/{domain}/cache/purge", HasBody: true, Stream: false},
+	"handlePurgeRecentlyDeleted":               {Method: "DELETE", Path: "/api/v1/recently-deleted/{kind}/{name}", HasBody: false, Stream: false},
 	"handlePutAccountSecurity":                 {Method: "PUT", Path: "/api/v1/security/account", HasBody: true, Stream: false},
 	"handlePutAlertDefaultsSettings":           {Method: "PUT", Path: "/api/v1/alert-defaults/settings", HasBody: true, Stream: false},
 	"handlePutAppAbuse":                        {Method: "PUT", Path: "/api/v1/apps/{name}/abuse", HasBody: true, Stream: false},

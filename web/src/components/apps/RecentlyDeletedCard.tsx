@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import {
   useRecentlyDeleted,
+  usePurgeRecentlyDeleted,
   useRestoreRecentlyDeleted,
 } from '../../queries/recentlyDeleted'
 
@@ -12,6 +15,8 @@ export function RecentlyDeletedCard() {
   const { t } = useTranslation('lifecycle')
   const { data } = useRecentlyDeleted()
   const restore = useRestoreRecentlyDeleted()
+  const purge = usePurgeRecentlyDeleted()
+  const [purging, setPurging] = useState<string | null>(null)
   if (!data || data.length === 0) return null
   return (
     <Card>
@@ -76,9 +81,51 @@ export function RecentlyDeletedCard() {
                   ? t('recentlyDeleted.restoring')
                   : t('recentlyDeleted.restore')}
               </Button>
+              {entry.kind === 'app' ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setPurging(entry.name)}
+                >
+                  {t('recentlyDeleted.purge')}
+                </Button>
+              ) : null}
             </li>
           ))}
         </ul>
+        <ConfirmDialog
+          open={purging !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setPurging(null)
+              purge.reset()
+            }
+          }}
+          title={t('recentlyDeleted.purgeTitle', { name: purging ?? '' })}
+          description={t('recentlyDeleted.purgeBody')}
+          tone="destructive"
+          requireTyped={purging ?? undefined}
+          confirmLabel={t('recentlyDeleted.purge')}
+          pendingLabel={t('recentlyDeleted.purging')}
+          pending={purge.isPending}
+          error={purge.error?.message ?? null}
+          onConfirm={() => {
+            if (purging === null) return
+            const name = purging
+            purge.mutate(
+              { name },
+              {
+                onSuccess: () => {
+                  setPurging(null)
+                  toast.add({
+                    title: t('recentlyDeleted.purged', { name }),
+                    type: 'success',
+                  })
+                },
+              },
+            )
+          }}
+        />
       </CardContent>
     </Card>
   )

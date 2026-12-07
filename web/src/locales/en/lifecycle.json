@@ -11,6 +11,11 @@
     "restoring": "Restoring",
     "restored": "{{name}} restored",
     "restoreFailed": "Could not restore {{name}}: {{message}}",
+    "purge": "Purge",
+    "purging": "Purging",
+    "purged": "{{name}} purged",
+    "purgeTitle": "Purge {{name}} now?",
+    "purgeBody": "This ends the undo window. The saved config, parked secret values and kept history are erased and the name is free again. It cannot be restored afterwards.",
     "withBackup": "Last backup kept",
     "tableLabel": "Recently deleted apps and databases",
     "columns": {

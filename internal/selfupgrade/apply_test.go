@@ -391,3 +391,15 @@ func TestRollbackFloorFromEnv(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckTarget(t *testing.T) {
+	if err := CheckTarget("v1.6.0", "v1.6.1"); err != nil {
+		t.Fatalf("newer target: %v", err)
+	}
+	if err := CheckTarget("v1.6.1", "v1.6.1"); err == nil {
+		t.Fatal("same version: want error")
+	}
+	if err := CheckTarget("v1.6.1", "v1.6.0"); !errors.Is(err, ErrDowngrade) {
+		t.Fatalf("older target: got %v, want ErrDowngrade", err)
+	}
+}

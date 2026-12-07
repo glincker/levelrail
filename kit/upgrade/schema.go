@@ -18,7 +18,7 @@ const (
 
 // DowngradeRefusal is the shared reason text of the pre-click check and the
 // upgrade's own downgrade guard, so both say the same thing.
-const DowngradeRefusal = "target release is older than the database schema"
+const DowngradeRefusal = "target release is older than your database and cannot open it"
 
 // Schema states a caller reports for the target release.
 const (

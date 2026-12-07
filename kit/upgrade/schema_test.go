@@ -15,7 +15,7 @@ func TestSchemaCheck(t *testing.T) {
 		wantMsg    string
 	}{
 		{"older than database", SchemaInput{Tag: "v0.6.0", State: SchemaKnown, DB: 2160, Release: 1010}, StatusFail, FixOpenRollback,
-			"target release is older than the database schema: database is at schema 2160, v0.6.0 supports 1010"},
+			"target release is older than your database and cannot open it: database is at schema 2160, v0.6.0 supports 1010"},
 		{"equal", SchemaInput{Tag: "v1.0.0", State: SchemaKnown, DB: 10, Release: 10}, StatusOK, "", "same database schema"},
 		{"newer migrates", SchemaInput{Tag: "v1.1.0", State: SchemaKnown, DB: 10, Release: 12}, StatusOK, "", "from schema 10 to 12"},
 		{"database unreadable", SchemaInput{Tag: "v1.1.0", State: SchemaKnown, DB: -1, Release: 12}, StatusUnknown, "", "could not be read"},

@@ -37,7 +37,7 @@ func TestPrintUpgradeHumanSchemaOlderPointsToRollback(t *testing.T) {
 		CurrentVersion: "v0.6.0-138-gabbfcdba5", LatestVersion: &latest, Blocked: true,
 		Checks: []apiclient.UpgradeCheck{{
 			Code: "schema_compat", Name: "Compatible with your database", Status: "fail",
-			Message: "target release is older than the database schema: database is at schema 2160, v0.6.0 supports 1010",
+			Message: "target release is older than your database and cannot open it: database is at schema 2160, v0.6.0 supports 1010",
 			Hint:    "This release is older than your database. Stay on your current version, or use Roll back to go to an older release on purpose.",
 			Fix:     &apiclient.UpgradeFix{Action: "open_rollback"},
 		}},

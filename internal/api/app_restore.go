@@ -39,7 +39,7 @@ func (rt *Router) nameTakenMessage(ctx context.Context, name string) string {
 		return generic
 	}
 	until := e.DeletedAt.Add(rt.recentlyDeletedWindow(ctx)).UTC().Format("2006-01-02 15:04 MST")
-	return fmt.Sprintf("an app named %q was deleted and its name is held until %s so the delete can be undone; restore it (POST /api/v1/recently-deleted/app/%s/restore) or pick another name", name, until, name)
+	return fmt.Sprintf("an app named %q was deleted and its name is held until %s so the delete can be undone; restore it (POST /api/v1/recently-deleted/app/%s/restore), purge it now (apps purge %s --confirm %s) or pick another name", name, until, name, name, name)
 }
 
 // deletedAppEnvironment resolves the environment a deleted app was tagged with; nil when none or gone.
@@ -105,6 +105,46 @@ func (rt *Router) deletedVisibleToCaller(r *http.Request, e store.RecentlyDelete
 		return false
 	}
 	return scope.roleFor(&owner) != ""
+}
+
+// authorizeAppPurge applies the restore's principal visibility and policy checks to a purge, so a deny that
+// blocks delete and restore also blocks purge. It writes the refusal itself.
+func (rt *Router) authorizeAppPurge(w http.ResponseWriter, r *http.Request, e store.RecentlyDeleted) bool {
+	const gone = "nothing to purge: the undo window has passed or it was never deleted"
+	var svc store.DesiredService
+	if err := json.Unmarshal([]byte(e.Snapshot), &svc); err != nil {
+		rt.internalError(w, "api: purge app: read snapshot", err, slog.String("name", e.Name))
+		return false
+	}
+	principalType, principalID, abilities, err := rt.callerPrincipal(r)
+	if err != nil {
+		rt.internalError(w, "api: purge app: resolve caller", err)
+		return false
+	}
+	ref, err := rt.deletedAppEnvironment(r.Context(), svc)
+	if err != nil {
+		rt.internalError(w, "api: purge app: resolve environment", err, slog.String("name", e.Name))
+		return false
+	}
+	vis, err := rt.principalVisibility(r.Context(), principalType, principalID)
+	if err != nil {
+		rt.internalError(w, "api: purge app: resolve visibility", err)
+		return false
+	}
+	if vis.Restricted && (ref == nil || !vis.Allows(ref.ID)) {
+		writeError(w, http.StatusNotFound, gone)
+		return false
+	}
+	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
+	if err != nil {
+		rt.internalError(w, "api: purge app: load policies", err)
+		return false
+	}
+	if !authorizeResource(abilities, policies, AbilityRoot, "app:"+e.Name, environmentResources(ref)...) {
+		writeError(w, http.StatusForbidden, "a policy denies purging this app")
+		return false
+	}
+	return true
 }
 
 // authorizeAppRestore runs the checks a restore adds to the route's ability gate: the original team,
