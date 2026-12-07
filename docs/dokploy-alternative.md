@@ -36,7 +36,7 @@ sudo sh install.sh
 
 ## Bring your apps with you
 
-The importer reads your existing instance through its own HTTP API and never changes anything there. Run it with --dry-run first to see exactly what would be created.
+The importer reads your existing instance through its own HTTP API and never changes anything there. Run it with --plan first to see what would be created.
 
 ```bash title="install, import, verify"
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
@@ -44,15 +44,15 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/check
 grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
 sudo sh install.sh
 # control plane running as a systemd service
-levelrail-cli import platform dokploy --url https://dokploy.example.com --dry-run
-# dry run: report only, nothing is written here or changed there
-levelrail-cli import platform dokploy --url https://dokploy.example.com --only web,api
-# apps and databases created, ready to deploy
+levelrail-cli import apps --from dokploy --url https://dokploy.example.com --plan
+# plan only: nothing is written here or changed there
+levelrail-cli import apps --from dokploy --url https://dokploy.example.com --apply --only web,api
+# apps staged, stopped and not routed; databases move separately
 ```
 
 ## Dokploy and Levelrail, side by side
 
-Dokploy is a polished project built on a mature mechanism. These are the design differences.
+These are the design differences.
 
 | | Dokploy | Levelrail |
 | --- | --- | --- |
@@ -64,17 +64,17 @@ Dokploy is a polished project built on a mature mechanism. These are the design 
 
 [Read the full comparison](/comparison)
 
-## Evaluate it safely
+## Move over safely
 
 <Steps>
   <Step title="Install on a spare box">
     Run the install script on any Linux server with outbound access.
   </Step>
   <Step title="Import read-only">
-    The importer only reads from Dokploy through its API. Use --dry-run to see the report first.
+    The importer only reads from Dokploy through its API. Use --plan to see the report first.
   </Step>
   <Step title="Deploy and compare">
-    Run both for a while. Rollback, readiness gating and the built-in charts are easy to judge side by side.
+    Deploy, check the app here, then switch DNS. Point DNS back to roll back.
   </Step>
 </Steps>
 
@@ -85,13 +85,13 @@ Dokploy is a polished project built on a mature mechanism. These are the design 
     No. It runs plain Docker containers on each node, driven through the Docker Engine API by a reconciler. Placement across nodes is explicit, and cordon and drain are supported.
   </Accordion>
   <Accordion title="How do I migrate from Dokploy?">
-    Use the platform importer, levelrail-cli import platform dokploy with your Dokploy URL. It is read-only against the source and supports --dry-run and --only. Read [Migrate from Dokploy](/migrate-from-dokploy) for what maps and the downtime window.
+    Use levelrail-cli import apps --from dokploy with your Dokploy URL, first with --plan, then with --apply. It is read-only against the source. Read [Migrate from Dokploy](/migrate-from-dokploy) for what maps and the downtime window.
   </Accordion>
   <Accordion title="Is Levelrail free?">
     Yes, Apache 2.0 with a single edition and no feature gated behind a plan.
   </Accordion>
-  <Accordion title="How mature is it?">
-    Levelrail is v1.x. Single-server is stable, and multi-node is beta: enrollment, cordon and drain have been verified against real Docker daemons.
+  <Accordion title="Is it ready to run my apps?">
+    Yes. Single-server is stable in v1.x. Multi-node is beta: enrollment, cordon and drain are verified against real Docker daemons.
   </Accordion>
   <Accordion title="Does Levelrail support SSO, SAML and SCIM?">
     Levelrail has password, passkey and TOTP sign-in, OAuth sign-in with 20 providers and generic OpenID Connect, IAM policies, teams and a hash-chained audit log, all in the one free edition. SAML single sign-on and SCIM provisioning exist but are beta: they sit behind the `saml-scim` feature toggle, are off by default, and are tested against a test identity provider rather than a live Okta or Entra ID tenant. See [SAML and SCIM](/sso-saml). Dokploy also has SSO support; see its own documentation for which protocols and plans.

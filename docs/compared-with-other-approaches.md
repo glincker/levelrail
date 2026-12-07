@@ -1,6 +1,6 @@
 ---
 title: "Levelrail vs other platforms: Coolify, Dokploy, Vercel, Heroku, Kubernetes and more"
-description: "Levelrail compared with Coolify, Dokploy, CapRover, Dokku, Kamal, Heroku, Railway, Vercel, Render, Kubernetes and DIY stacks, and when each fits better."
+description: "Levelrail compared with Coolify, Dokploy, CapRover, Dokku, Kamal, Heroku, Railway, Vercel, Render, Kubernetes and DIY stacks, and where each one fits."
 "og:url": "https://docs.levelrail.com/compared-with-other-approaches"
 ---
 
@@ -26,21 +26,21 @@ Examples: [Heroku](https://devcenter.heroku.com/), [Railway](https://docs.railwa
 
 You hand the servers to a provider, who runs them for you. Setup time is minimal and there is no server to patch. This fits teams that want no operations work and accept the provider's regions, limits and pricing, which are listed on each provider's own pricing page. Levelrail fits when you want apps on your own servers or cloud accounts, with data and logs staying there.
 
-Pages for each: [Heroku alternative](/heroku-alternative), [Railway alternative](/railway-alternative), [Vercel alternative](/vercel-alternative), [Netlify alternative](/netlify-alternative), [Cloud Run alternative](/cloud-run-alternative). Moving in: [Migrate from Vercel](/migrate-from-vercel), [Migrate from Netlify](/migrating-from-netlify), [Migrate from Render](/migrating-from-render), [Migrate from Cloud Run](/migrating-from-cloud-run).
+Pages for each: [Heroku alternative](/heroku-alternative), [Railway alternative](/railway-alternative), [Vercel alternative](/vercel-alternative), [Netlify alternative](/netlify-alternative), [Cloud Run alternative](/cloud-run-alternative). Moving in: [Migrate from Vercel](/migrate-from-vercel), [Migrate from Netlify](/migrate-from-netlify), [Migrate from Render](/migrate-from-render), [Migrate from Cloud Run](/migrate-from-cloud-run).
 
 ## Self-hosted deploy platforms
 
 Examples: [Coolify](https://coolify.io/docs), [Dokploy](https://docs.dokploy.com/), [CapRover](https://caprover.com/docs/), [Dokku](https://dokku.com/docs/getting-started/installation/) and [Kamal](https://kamal-deploy.org/).
 
-These also run on your own servers and cover the deploy workflow. They differ in scope, so check their docs for what each includes. If one of them already covers what you need, it is a reasonable choice and moving costs you time. Levelrail adds a single control plane with built-in observability, preview environments, an AI control plane over MCP, and Terraform, API and CLI parity.
+These also run on your own servers and cover the deploy workflow. They differ in scope, so check their docs for what each includes. Levelrail adds a single control plane with built-in observability, preview environments, an AI control plane over MCP, and Terraform, API and CLI parity.
 
-Pages for each: [Coolify alternative](/coolify-alternative), [Dokploy alternative](/dokploy-alternative), [CapRover alternative](/caprover-alternative), [Dokku alternative](/dokku-alternative), [Kamal alternative](/kamal-alternative). A side-by-side with the features checked in this repo is in [Coolify vs Levelrail](/guides/coolify-vs-levelrail) and [vs Coolify, Dokploy, CapRover, Dokku and Kamal](/comparison). Moving in: [Migrate from Coolify](/migrate-from-coolify), [Migrate from Dokploy](/migrate-from-dokploy), [Migrate from CapRover](/migrate-from-caprover), [Migrate from Dokku](/migrate-from-dokku).
+Pages for each: [Coolify alternative](/coolify-alternative), [Dokploy alternative](/dokploy-alternative), [CapRover alternative](/caprover-alternative), [Dokku alternative](/dokku-alternative), [Kamal alternative](/kamal-alternative). A side-by-side with the features checked in this repo is in [Coolify vs Levelrail](/coolify-alternative) and [vs Coolify, Dokploy, CapRover, Dokku and Kamal](/comparison). Moving in: [Migrate from Coolify](/migrate-from-coolify), [Migrate from Dokploy](/migrate-from-dokploy), [Migrate from CapRover](/migrate-from-caprover), [Migrate from Dokku](/migrate-from-dokku).
 
 ## Kubernetes platforms
 
 Examples: [Kubernetes](https://kubernetes.io/docs/home/) itself, lightweight distributions such as [K3s](https://docs.k3s.io/), and platforms built on Kubernetes such as [Rancher](https://ranchermanager.docs.rancher.com/) and [OpenShift](https://docs.redhat.com/en/documentation/openshift_container_platform).
 
-Kubernetes gives a large ecosystem, many nodes and fine control over scheduling. It fits big fleets and teams with platform engineers, and if you already run a cluster for the rest of your company, keeping apps there is a sound choice. Levelrail targets smaller fleets (see [Who Levelrail is for](/use-cases)) and works next to Kubernetes: you can [import Kubernetes manifests](/import-kubernetes) into apps, and [connect a cluster](/kubernetes-clusters) you already run (experimental, see [Feature status](/feature-status)).
+Kubernetes gives a large ecosystem, many nodes and fine control over scheduling. It is built for big fleets and teams with platform engineers. Levelrail targets fleets of 1 to 10 machines (see [Who Levelrail is for](/use-cases)) and works next to Kubernetes: you can [import Kubernetes manifests](/import-kubernetes) into apps, and [connect a cluster](/kubernetes-clusters) you already run (experimental, see [Feature status](/feature-status)).
 
 ## Plain Docker Compose and scripts
 

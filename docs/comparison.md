@@ -8,15 +8,14 @@ description: "Honest comparison of Levelrail with Coolify, Dokploy, CapRover, Do
 
 <div className="flex flex-wrap items-center gap-2 not-prose"><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/coolify/default.svg" alt="Coolify" title="Coolify" width="24" height="24" /></span><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/dokploy/default.svg" alt="Dokploy" title="Dokploy" width="24" height="24" /></span><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/caprover/default.svg" alt="CapRover" title="CapRover" width="24" height="24" /></span><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/dokku/default.svg" alt="Dokku" title="Dokku" width="24" height="24" /></span><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/kamal/default.svg" alt="Kamal" title="Kamal" width="24" height="24" /></span></div>
 
-This page compares architecture and feature breadth. Per-feature maturity labels are in [feature status](/feature-status).
+This page compares architecture and feature breadth. Per-feature labels are in [feature status](/feature-status).
 
-This is positioning, not a ranking. Coolify, Dokploy, CapRover, Dokku and Kamal are all real projects with active users, and any of them may be the right choice for you. This page shows where Levelrail makes different design choices so you can decide.
+Levelrail is stable on a single server and ready to run your apps. This page shows where it makes different design choices from Coolify, Dokploy, CapRover, Dokku and Kamal.
 
 ## How to read this page
 
-- Statements about other projects are limited to what their public documentation and repositories state. They can be out of date: these projects ship quickly. Check their own docs before deciding.
+- Statements about other projects are limited to what their public documentation and repositories state. They can be out of date: these projects ship quickly. Check their own docs for current details.
 - Where something is uncertain, we say so.
-- For Levelrail's own scope limits, see [What Levelrail does not do yet](#what-levelrail-does-not-do-yet).
 
 ## At a glance
 
@@ -29,17 +28,17 @@ This is positioning, not a ranking. Coolify, Dokploy, CapRover, Dokku and Kamal 
 | Dokku | Commands run on the host itself, driven over SSH or `git push` | A plugin-based scheduler over Docker on one host (other schedulers exist, see their docs) | nginx by default, other proxies via plugins | A set of scripts on the host, no separate web service |
 | Kamal | SSH from your machine or CI to each server | None: it runs Docker commands per deploy | `kamal-proxy` | A command line tool, no server component |
 
-## What each project is good at
+## How each project works
 
-Coolify has a large catalog of one-click services and a polished dashboard, and it manages servers you already have over plain SSH with nothing to install beyond Docker. If you want the broadest template list and are fine with SSH-driven management, it is a strong choice.
+Coolify has a large catalog of one-click services and a polished dashboard, and it manages servers you already have over plain SSH with nothing to install beyond Docker.
 
-Dokploy builds on Docker Swarm, so [multi-node](/multi-node) scheduling and rolling updates come from a mature, widely understood mechanism, with a modern dashboard on top. If you already think in Swarm terms, it fits naturally.
+Dokploy builds on Docker Swarm, so [multi-node](/multi-node) scheduling and rolling updates come from Swarm, with a dashboard on top.
 
-CapRover is a long-running, simple, Swarm-based platform with a one-click app store and a CLI. It has a large install base and is easy to pick up.
+CapRover is a long-running, simple, Swarm-based platform with a one-click app store and a CLI.
 
-Dokku is the classic "Heroku on your own box": `git push` to deploy, buildpacks, a rich plugin ecosystem, and almost no idle footprint because there is no long-running control service. For a single server it is hard to beat on simplicity. Levelrail's zero-DNS HTTPS is the closest counter. Coming from Dokku? See the [command map](/migrate-from-dokku#dokku-command-map).
+Dokku is the classic "Heroku on your own box": `git push` to deploy, buildpacks, a rich plugin ecosystem, and almost no idle footprint because there is no long-running control service. Coming from Dokku? See the [command map](/migration-reference-docker#dokku-command-map).
 
-Kamal is deliberately minimal: no control plane, no database, no agent. It runs over SSH from your CI and pairs with `kamal-proxy` for zero-downtime cutover. If you want as few moving parts as possible and don't need a dashboard, it is excellent.
+Kamal is deliberately minimal: no control plane, no database, no agent. It runs over SSH from your CI and pairs with `kamal-proxy` for zero-downtime cutover. There is no dashboard.
 
 ## Where Levelrail differs
 
@@ -67,23 +66,11 @@ Levelrail has one edition. It is Apache 2.0 licensed, there is no license key, n
 | SCIM provisioning | Beta, off by default | Not documented here, see their docs | Not documented here, see their docs | Not documented here, see their docs | Not documented here, see their docs | None: no server component |
 | Audit log and streaming | Hash-chained, CSV export, forwarding to syslog, a webhook or a bucket | Not documented here, see their docs | Not documented here, see their docs | Not documented here, see their docs | Not documented here, see their docs | None: no server component |
 
-If SSO, audit logging or fine-grained roles matter to you, check each project's own pricing and licensing pages. We have not verified every project's current split, and it changes over time.
+For how other projects license SSO, audit logging and roles, check each project's own pricing and licensing pages. We have not verified every project's current split, and it changes over time.
 
-## What Levelrail does not do yet
+## Move to Levelrail
 
-- LDAP: OAuth and OIDC sign-in are supported, and SAML single sign-on and SCIM provisioning are beta (off by default, run against Keycloak and SimpleSAMLphp in a local lab, not tested against Okta or Entra ID); LDAP directory sync is not supported.
-- The largest template catalog: Levelrail ships one-click templates, each a Compose file the platform deploys and manages. Coolify's catalog is in the same range and other projects may list more, and the end-to-end suite live-deploys a sample of Levelrail's templates, not all of them. See [Templates and registry](/templates-and-registry).
-- Public ACME has had one live run: TLS defaults to an internal issuer. The public ACME issuer was verified once against Let's Encrypt on a public VPS. Renewal and DNS-01 wildcards are not yet exercised live. See the [roadmap](/roadmap).
-- No Windows or non-Linux nodes, and no Kubernetes compatibility layer: these are deliberate non-goals.
-
-## Choosing
-
-- One server, want the simplest possible thing: Dokku or Kamal.
-- Broadest template list and SSH-only server management: Coolify.
-- Docker Swarm is already your model: Dokploy or CapRover.
-- Want an agent-based control plane with built-in observability, IAM and audit on one binary: Levelrail.
-
-To move an existing setup, see [Migrate to Levelrail](/migrate-to-levelrail).
+Levelrail gives you an agent-based control plane with built-in observability, IAM and audit in one binary, on one server or several. To move an existing setup, see [Migrate to Levelrail](/migrate-to-levelrail).
 
 ## See also
 

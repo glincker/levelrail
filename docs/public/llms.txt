@@ -64,7 +64,6 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 ## Guides
 
 - [Guides](https://docs.levelrail.com/guides/): task-focused guides that answer one question end to end.
-- [Coolify vs Levelrail for self-hosters](https://docs.levelrail.com/guides/coolify-vs-levelrail): how they differ, when each fits, and what Levelrail does not do yet.
 - [Self-host Postgres with verified backups](https://docs.levelrail.com/guides/self-host-postgres-with-backups): create a database, schedule S3 backups, and rehearse a restore.
 - [Zero-downtime deploys without Kubernetes](https://docs.levelrail.com/guides/zero-downtime-deploys-without-kubernetes): readiness gating, digest-pinned images, rollback, and freeze windows on plain Docker.
 
@@ -159,14 +158,19 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Migrate over SSH](https://docs.levelrail.com/migrate-over-ssh): import from an old host with only an SSH login, read only.
 - [Migrate on the same server](https://docs.levelrail.com/migrate-same-server): install in coexist mode beside the old platform, then take over ports 80 and 443.
 - [Preview adopting an existing Docker host](https://docs.levelrail.com/adopt-docker-host): read-only discovery of unmanaged containers and what adopting them would involve.
-- [Migrate a project from Vercel](https://docs.levelrail.com/migrate-from-vercel): move one Vercel project with levelrail-cli import vercel.
+- [Migrate from Vercel](https://docs.levelrail.com/migrate-from-vercel): move one project with a dry run, then switch DNS.
+- [Migrate from Heroku](https://docs.levelrail.com/migrate-from-heroku): apps, config vars and Postgres, dry run first.
+- [Migrate from Render](https://docs.levelrail.com/migrate-from-render): services, env vars, databases and disks.
+- [Migrate from Railway](https://docs.levelrail.com/migrate-from-railway): config file reader and repository deploy.
+- [Migrate from Netlify](https://docs.levelrail.com/migrate-from-netlify): static sites with redirects and headers.
+- [Migrate from Cloud Run](https://docs.levelrail.com/migrate-from-cloud-run): run the same image and move Cloud SQL data.
+- [Migrate from Portainer](https://docs.levelrail.com/migrate-from-portainer): stacks from their compose files.
+- [Read-only migration agent](https://docs.levelrail.com/migration-agent): find unlisted containers and compare volumes on the old server.
 - [Import a repository](https://docs.levelrail.com/import-a-repo): from a git repository to a running app, with detection that explains itself.
 - [Import Kubernetes manifests](https://docs.levelrail.com/import-kubernetes): convert Kubernetes YAML into Levelrail apps, text only.
 - [Doctor and import from the command line](https://docs.levelrail.com/doctor-and-import): server checks, safe fixes, and planning apps from the CLI.
 - [Migration wizard](https://docs.levelrail.com/migration-wizard): the guided, resumable job for moving off Coolify, Dokploy, CapRover or an old server, with a safe-to-delete gate.
 - [Coolify exit gap report](https://docs.levelrail.com/coolify-exit-gap-report): what the Coolify importer moves, reports or cannot see, and what is not proven.
-- [Migrating from Coolify, Dokploy, or CapRover](https://docs.levelrail.com/migrating-from-coolify-dokploy-and-caprover): move an existing deployment to Levelrail.
-- [Migrating from Vercel](https://docs.levelrail.com/migrating-from-vercel): a runbook for moving a Vercel-hosted Next.js app to Levelrail.
 
 ## Reference
 

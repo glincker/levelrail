@@ -8,7 +8,7 @@ description: "Levelrail is an open source, self-hosted Netlify alternative for s
 
 Connect a repository, set a build command and a publish directory, and Levelrail builds the site and serves it from its own ingress. `_redirects` and `_headers` files work as written. Branches get stable URLs, forms land in an inbox, and a secret URL rebuilds the site when your CMS publishes.
 
-[Get started](/getting-started) | [Migration guide](/migrating-from-netlify)
+[Get started](/getting-started) | [Migration guide](/migrate-from-netlify)
 
 ```bash
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
@@ -31,11 +31,11 @@ sudo sh install.sh
   </Card>
 </CardGroup>
 
-## When to choose it, and when not to
+## What you get on Levelrail
 
-Choose Levelrail if you already rent a server, you run more than static sites (databases, containers, workers) and want one place for all of it, or you want deploy data and logs to stay on your own machines. The software is free under Apache 2.0. Your cost is the servers.
+Static sites, containers, databases and workers run in one place, on servers you own, with deploy data and logs stored there. Levelrail is stable on a single server and ready to serve your sites. The software is free under Apache 2.0, and your cost is the servers. For global delivery, put Cloudflare in front: Levelrail manages the DNS records, proxy switch and cache purge.
 
-Stay on Netlify if you need Edge Functions, Netlify Identity or built-in analytics, which Levelrail does not offer. For global delivery, Levelrail connects to Cloudflare and manages the DNS records, proxy switch and cache purge, but it does not run its own multi-region network. The gaps are listed in the table below and in the guide.
+To move, read your `netlify.toml`, deploy the publish folder, check the redirects and switch DNS. The [Netlify migration guide](/migrate-from-netlify) has each command and the rollback.
 
 ## Comparison
 
@@ -62,13 +62,13 @@ Stay on Netlify if you need Edge Functions, Netlify Identity or built-in analyti
 | Visitor analytics | Netlify Analytics | Not offered. Request rate, errors and latency percentiles per app are built in |
 | TLS | Automatic | Self-signed until you enable Let's Encrypt. See [Domains and ingress](/domains-and-ingress#tls-whats-actually-shipped-today) |
 
-[Read the Netlify migration guide](/migrating-from-netlify)
+[Read the Netlify migration guide](/migrate-from-netlify)
 
 ## Frequently asked questions
 
 <AccordionGroup>
   <Accordion title="Is there an importer for Netlify?">
-    No. Migration is manual. The guide maps each `netlify.toml` key to a Levelrail setting and marks the ones with no equivalent.
+    Yes, for the config file: `levelrail-cli import netlify netlify.toml` reads the build command, publish folder, redirects and headers. The guide covers the rest.
   </Accordion>
   <Accordion title="Do my _redirects and _headers files work?">
     Yes, in Netlify syntax, with the exceptions above. A bad line is skipped and reported in the deploy log, and `levelrail-cli static-sites routes lint` checks the files before you deploy.
@@ -83,6 +83,6 @@ Stay on Netlify if you need Edge Functions, Netlify Identity or built-in analyti
 
 ## Related
 
-- [Migrating from Netlify](/migrating-from-netlify)
+- [Migrate from Netlify](/migrate-from-netlify)
 - [Vercel alternative](/vercel-alternative)
 - [Static pages](/pages)

@@ -1,7 +1,7 @@
 ---
 title: "Migration agent threat model"
 sidebarTitle: "Migration agent threat model"
-description: What the read-only migration agent on the old server can and cannot do, how it is constrained, and the risks that remain.
+description: "What the read-only migration agent on the old server can and cannot do, how it is limited, and the risks that remain."
 "og:url": "https://docs.levelrail.com/migration-agent-threat-model"
 ---
 
@@ -35,6 +35,6 @@ The migration agent runs on a server you are leaving. This page lists what it is
 - **A compromised control plane** can ask the agent to count files in any volume the agent reported. It cannot make the agent read file contents, change anything, or run anything.
 - **Counts are not content hashes.** Matching file counts and sizes catch a missed or truncated copy, not silent corruption. Data is not streamed by this release, so this release does not claim to verify it end to end.
 - **Databases are out of scope.** The agent does not dump or count database rows. Verify databases with the database copy tools.
-- **Not yet run against a real production host.** The systemd hardening options and the allowlist against every Docker version are unverified outside tests.
+- **Check your versions.** The systemd hardening options and the allowlist are covered by tests. Rehearse the agent on your own systemd and Docker versions first.
 
 Report a security concern with the process in the security policy of the repository.

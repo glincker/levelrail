@@ -43,7 +43,7 @@ Dokku has almost no idle footprint and is hard to beat for simplicity on one ser
 | Runs as | A set of scripts on the host, no separate web service | One Go binary with an embedded dashboard |
 | Observability | Add your own stack | Metrics and log search in the core |
 
-[Read the full comparison](/comparison) or see the [Dokku command map](/migrate-from-dokku#dokku-command-map)
+[Read the full comparison](/comparison) or see the [Dokku command map](/migration-reference-docker#dokku-command-map)
 
 ## Getting started
 
@@ -79,12 +79,12 @@ Dokku has almost no idle footprint and is hard to beat for simplicity on one ser
   </Accordion>
 </AccordionGroup>
 
-## Choose Dokku if
+## From git push to a platform
 
-Choose Dokku if you want the smallest possible setup on one server: one `git push` to your own host deploys the app, there is no long-running control service, no dashboard to log in to, and no separate account on a git provider. Levelrail costs more to learn and to run (a resident service, a dashboard login, a git provider connection for push deploys) and earns that back once you want history, rollback, metrics, or a second server. Levelrail's zero-DNS HTTPS on a `sslip.io` hostname is the closest counter to Dokku's simplicity.
+Levelrail is stable on a single server and ready to run your Dokku apps. You get deploy history, rollback, metrics, log search and a dashboard, zero-DNS HTTPS on a `sslip.io` hostname, and a second server when you need one. The [Dokku migration guide](/migrate-from-dokku) reads your host over SSH and has the rollback.
 
 ## Add a dashboard to your deploys
 
-Install it beside your current setup and compare.
+Install it beside your current setup and move one app at a time.
 
 [Get started](/getting-started) | [View on GitHub](https://github.com/glincker/levelrail)

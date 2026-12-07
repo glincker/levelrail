@@ -1,7 +1,7 @@
 ---
 title: "Known limits"
 sidebarTitle: "Known limits"
-description: "Current Levelrail limits by area: release maturity, multi-node, features not yet verified on real infrastructure, upgrades, templates and beta flags."
+description: "Current Levelrail limits by area: release status, multi-node, features not yet verified on real infrastructure, upgrades, templates and beta flags."
 "og:url": "https://docs.levelrail.com/known-limits"
 ---
 
@@ -9,7 +9,7 @@ Last updated 2026-11-08 (release/v0.9.5 branch).
 
 Current limits, each with the page it comes from. Labels and evidence change with every release, so check [feature status](feature-status.md) for the latest.
 
-## Release maturity
+## Release status
 
 - Levelrail is v1.x. Single node is production ready; the per-feature labels below and in [feature status](feature-status.md) say what is still beta. Source: [roadmap](roadmap.md).
 - Single node is the stable scope. Multi-node, stacks and flagged features are beta or experimental. Source: [feature status](feature-status.md).
@@ -49,7 +49,7 @@ Current limits, each with the page it comes from. Labels and evidence change wit
 - Restoring across a schema change discards data written since the pre-upgrade snapshot. The attempt records how many minutes that was. Source: [upgrade safely](upgrade-safely.md).
 - A release older than your database schema is blocked and not offered. Source: [upgrade safely](upgrade-safely.md).
 - After the first verified release signature, an upgrade to a release without a signature bundle is refused. Source: [upgrade safely](upgrade-safely.md).
-- Upgrade and downgrade testing across versions with real data is still part of the work toward a stable release. The populated-database SQLite test uses synthetic rows, and the domains table is not seeded yet. Source: [roadmap](roadmap.md).
+- Upgrade and downgrade testing across versions with real data is still being extended. The populated-database SQLite test uses synthetic rows, and the domains table is not seeded yet. Source: [roadmap](roadmap.md).
 
 ## Templates and databases
 

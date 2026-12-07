@@ -60,7 +60,6 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 
 - [Guides](/guides/index): Task-focused Levelrail guides: compare it with Coolify, self-host Postgres with verified backups, ship zero-downtime deploys and run OpenClaw agents safely.
 - [Minecraft on a small server](/game-servers): Run a Minecraft Java server on a small VM with Levelrail: rough memory sizing, TCP and UDP ports, the two firewall layers, and backups.
-- [Coolify vs Levelrail for self-hosters](/guides/coolify-vs-levelrail): A fair Coolify vs Levelrail comparison for self-hosters: how each manages servers, what each does well, what Levelrail lacks, and how to choose between them.
 - [Self-host Postgres with verified backups](/guides/self-host-postgres-with-backups): Run managed Postgres on your own server and back it up to S3-compatible storage on a schedule, with a restore you have actually tested.
 - [Zero-downtime deploys without Kubernetes](/guides/zero-downtime-deploys-without-kubernetes): Ship containers to your own servers with no downtime and a fast rollback, using readiness probes, pinned images and freeze windows.
 - [Control Levelrail from OpenClaw](/guides/control-levelrail-from-openclaw): Give an OpenClaw agent a least-privilege Levelrail token over MCP or the CLI, so it can read logs, deploy and roll back without changing guardrails.
@@ -315,6 +314,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Scheduled maintenance](/scheduled-maintenance): Announce planned downtime ahead of time with a dashboard banner, a status page entry and a channel notice, and optionally hold automatic deploys for the window.
 - [Deploy policies](/deploy-policies): Guardrails checked before every deploy at organization, project and environment scope, with warn or enforce modes and an audited override.
 - [What's new panel](/whats-new-panel): The dashboard's "What's new" panel shows recent release notes after an upgrade, sourced from the control plane's own CHANGELOG.md.
+- [Connect and deploy to an existing Kubernetes cluster](/kubernetes-clusters): Connect a Kubernetes cluster you already run, deploy a public image to it, and read status and logs from Levelrail. Experimental and off by default.
 
 ### AI and agents
 
@@ -335,32 +335,6 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Arm64 compatibility](/arm-compatibility): Which one-click templates list a linux/arm64 image, for Raspberry Pi and Arm VMs, generated from the registry scan.
 - [Template capabilities](/template-capabilities): How a template asks for elevated access (Docker API, host network, devices, net_admin, kernel modules), which settings gate it, and how to grant it at install.
 - [Starter kit templates](/templates): Seven starter-kit templates that show multi-service Compose wiring patterns: web plus database, worker plus queue, reverse proxy plus backends.
-
-### Migrate
-
-- [Migrate to Levelrail](/migrate-to-levelrail): Move from Coolify, Dokploy, CapRover, Dokku or a compose file with the old server kept running, an honest downtime table and a rollback path.
-- [Migration wizard](/migration-wizard): Move apps, databases and volumes off Coolify, Dokploy, CapRover or an old server in one guided, resumable job with live progress and a safe-to-delete gate.
-- [Migrate from Coolify](/migrate-from-coolify): Move Coolify apps, databases, env vars and domains to Levelrail with a read-only plan, staged copies and a reversible cutover. Coolify keeps serving.
-- [Coolify exit gap report](/coolify-exit-gap-report): What the Coolify importer carries over, what it reports for you to finish, and what it cannot see yet, audited against what a real Coolify instance holds.
-- [Move a Coolify one-click service to a Compose app](/coolify-service-to-compose): See how migrate coolify turns a Coolify one-click service into a Compose file, how magic variables are translated, and what you still fix by hand.
-- [Migrate from Dokploy](/migrate-from-dokploy): Import Dokploy applications, databases, env vars and domains into Levelrail with a read-only dry run, then copy data and switch DNS while Dokploy keeps serving.
-- [Migrate from CapRover](/migrate-from-caprover): Import CapRover apps, env vars, domains and volumes into Levelrail with a read-only dry run. CapRover builds locally, so images need a repo or registry.
-- [Migrate from Dokku](/migrate-from-dokku): Move Dokku apps to Levelrail by reading the Dokku host's Docker over SSH, or from an env dump as the fallback. Includes a Dokku command map.
-- [Migrate from Docker Compose](/migrate-from-docker-compose): Turn a docker-compose.yml into Levelrail apps and managed databases with a plan first, then copy data and switch DNS while the old stack keeps running.
-- [Import Kubernetes manifests](/import-kubernetes): Convert existing Kubernetes YAML into Levelrail apps with levelrail-cli import k8s. The conversion is text only: no fetch, no execution, no cluster contact.
-- [Connect and deploy to an existing Kubernetes cluster](/kubernetes-clusters): Connect a Kubernetes cluster you already run, deploy a public image to it, and read status and logs from Levelrail. Experimental and off by default.
-- [Migration reference](/migration-reference): Flags, mapping tables, database copy and hub details, cutover verdicts and environment variables for the Levelrail migration importer.
-- [Migrating from Coolify, Dokploy, or CapRover](/migrating-from-coolify-dokploy-and-caprover): The per-platform guides moved to one page each. This page keeps the read-only migration agent, which inspects the old server itself.
-- [Migration agent threat model](/migration-agent-threat-model): What the read-only migration agent on the old server can and cannot do, how it is constrained, and the risks that remain.
-- [Migrate on the same server](/migrate-same-server): Move from Coolify, Dokploy or CapRover to Levelrail on the same machine: install in coexist mode, import, verify, then take over ports 80 and 443.
-- [Preview adopting an existing Docker host](/adopt-docker-host): List the containers already running on this server that Levelrail does not manage, and see what adopting them would involve. Read only.
-- [Move a domain with no downtime](/move-a-domain-with-no-downtime): Test a domain on its new Levelrail server before touching DNS, get its certificate ahead of time, then switch with a checklist that shows each step.
-- [Migrate over SSH](/migrate-over-ssh): Import apps, env, images and volumes from an old Coolify, Dokploy, CapRover or Dokku host with only an SSH login. Read only, no agent, no remote command.
-- [Migrate a project from Vercel](/migrate-from-vercel): Move one Vercel project to Levelrail with levelrail-cli import vercel: a dry run first, seven printed steps, domains attached, DNS left for you, and a rollback path.
-- [Migrating a Next.js app from Vercel](/migrating-from-vercel): A runbook for moving a Vercel Next.js app to Levelrail: inventory, concept mapping, a DNS cutover and rollback plan, gaps with no equivalent and a shadow run.
-- [Migrating a static site from Netlify](/migrating-from-netlify): A runbook for moving a Netlify site to Levelrail: build settings, netlify.toml mapping, redirects and headers, forms, a DNS cutover and gaps.
-- [Migrating from Render](/migrating-from-render): A runbook for moving Render services to Levelrail: the import command, concept mapping, environment variables, disks, databases, cron jobs, a DNS cutover and what has no equivalent.
-- [Migrating a service from Cloud Run](/migrating-from-cloud-run): A runbook for moving a Google Cloud Run service to Levelrail: concept mapping, deploying the same image, secrets, Cloud SQL, domains, jobs and what you give up.
 
 ### Infrastructure as code
 
@@ -401,6 +375,48 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Cleanup center](/cleanup-center): Keep control plane data bounded with per-data-type retention, a scheduled cleanup with preview mode, floors for security data, and an exportable run history.
 - [Unified search](/search): One search over apps, databases, nodes, domains, templates, settings and actions, filtered by what you are allowed to see.
 
+## Migrate
+
+### Start
+
+- [Migrate to Levelrail](/migrate-to-levelrail): Pick your starting platform, see what stays online during the move, and follow a plan, stage, verify, cut over order with a way back.
+- [Migration wizard](/migration-wizard): The dashboard job that moves a source platform in steps, resumes after a restart and gates the safe-to-delete decision.
+
+### By platform
+
+- [Migrate from Coolify to Levelrail](/migrate-from-coolify): Move Coolify apps, env vars, domains and databases to Levelrail while Coolify keeps serving. Plan, stage, verify, then switch one domain at a time.
+- [Migrate from Dokploy to Levelrail](/migrate-from-dokploy): Move Dokploy apps, env vars, domains and databases to Levelrail while Dokploy keeps serving. Plan, stage, verify, then switch one domain at a time.
+- [Migrate from CapRover to Levelrail](/migrate-from-caprover): Move CapRover apps, env vars, domains and volumes to Levelrail. Give each app a git repo or registry image, verify, then switch one domain at a time.
+- [Migrate from Dokku to Levelrail](/migrate-from-dokku): Move Dokku apps to Levelrail by reading the host Docker over SSH, read-only. Copy images, volumes and databases, then switch DNS.
+- [Migrate from Docker Compose to Levelrail](/migrate-from-docker-compose): Turn a docker-compose.yml into Levelrail apps and managed databases: plan, stage, copy data, verify, then switch DNS. The old stack keeps running.
+- [Migrate from Portainer to Levelrail](/migrate-from-portainer): Move Portainer stacks to Levelrail from their compose files: plan, stage, copy data, verify and switch DNS while Portainer keeps running.
+- [Migrate from Heroku to Levelrail](/migrate-from-heroku): Move Heroku apps, config vars, domains and Postgres data to Levelrail with a dry run first, then switch DNS while Heroku stays available.
+- [Migrate from Render to Levelrail](/migrate-from-render): Move Render services, env vars, domains, Postgres data and disks to Levelrail with a dry run first, then switch DNS while Render stays up.
+- [Migrate from Railway to Levelrail](/migrate-from-railway): Move a Railway service to Levelrail: read railway.toml for settings, deploy the repo, load variables and data, then switch DNS.
+- [Migrate from Vercel to Levelrail](/migrate-from-vercel): Move one Vercel project to Levelrail with a dry run, deploy it from your folder, check it, then switch DNS yourself. Vercel is left untouched.
+- [Migrate from Netlify to Levelrail](/migrate-from-netlify): Move a Netlify site to Levelrail: read netlify.toml, deploy the built site, check redirects and headers, then switch DNS.
+- [Migrate from Cloud Run to Levelrail](/migrate-from-cloud-run): Move a Cloud Run service to Levelrail: export its YAML, run the same image, copy secrets and Cloud SQL data, then switch DNS.
+- [Migrate from Kubernetes to Levelrail](/import-kubernetes): Convert Kubernetes YAML into Levelrail apps with import k8s. Text only: nothing is fetched, executed or sent to a cluster.
+
+### Same server and SSH
+
+- [Migrate to Levelrail on the same server](/migrate-same-server): Install Levelrail beside Coolify, Dokploy or CapRover, stage and verify your apps, then take over ports 80 and 443 with a rollback.
+- [Migrate to Levelrail over SSH](/migrate-over-ssh): Import apps, images and volumes from an old Docker host with only an SSH login. The importer only reads, and installs nothing there.
+- [Preview adopting an existing Docker host](/adopt-docker-host): List the containers already running on this server that Levelrail does not manage, and see what adopting them would involve. Read only.
+- [Read-only migration agent](/migration-agent): Install a small read-only agent on the old server to find unlisted containers and compare volume file counts before you cut over.
+
+### Reference
+
+- [Migration reference](/migration-reference): Importer flags, mapping tables, image and database copy, volumes, cutover verdicts and environment variables for migrations.
+- [Coolify and Dokploy migration details](/migration-reference-coolify-dokploy): What the older migrate coolify and migrate dokploy commands add: build settings, webhooks, node map, Compose staging, resume and undo.
+- [Docker Compose and Dokku migration details](/migration-reference-docker): Compose file mapping, the Dokku env dump route, a Dokku to Levelrail command map and datastore coverage.
+- [Hosted platform migration details](/migration-reference-hosted): Concept mapping and edge cases for moving from Vercel, Render, Netlify, Cloud Run, Heroku and Railway.
+- [SSH import and port takeover details](/migration-reference-hosts): What the SSH import reads and never does, key hardening, moving an app between instances, and how the port takeover works.
+- [Coolify exit report and importer coverage](/coolify-exit-gap-report): Read the Coolify exit report, switch DNS in a safe order, and see what the importer moves, reports or cannot see.
+- [Move a Coolify one-click service to a Compose app](/coolify-service-to-compose): How migrate coolify turns a one-click service into a Compose file, translates magic variables, and what you fix by hand.
+- [Move a domain with no downtime](/move-a-domain-with-no-downtime): Test a domain on its new Levelrail server before touching DNS, get its certificate ahead of time, then switch with a checklist that shows each step.
+- [Migration agent threat model](/migration-agent-threat-model): What the read-only migration agent on the old server can and cannot do, how it is limited, and the risks that remain.
+
 ## Reference
 
 ### Reference
@@ -437,7 +453,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Threat model](/threat-model): Trust boundaries, assets, attackers, the mitigations that exist today with file references, known gaps, and how to report a vulnerability.
 - [Verify a release](/verify-a-release): Check that a Levelrail binary or image came from this repository's release workflow: checksum, cosign signature, build provenance and SBOM, with exact commands.
 - [Docker access and the API guard](/docker-access): Every Docker Engine API call Levelrail makes, why it needs it, and the guard that refuses everything else, including privileged containers and host mounts.
-- [Levelrail vs other platforms: Coolify, Dokploy, Vercel, Heroku, Kubernetes and more](/compared-with-other-approaches): Levelrail compared with Coolify, Dokploy, CapRover, Dokku, Kamal, Heroku, Railway, Vercel, Render, Kubernetes and DIY stacks, and when each fits better.
+- [Levelrail vs other platforms: Coolify, Dokploy, Vercel, Heroku, Kubernetes and more](/compared-with-other-approaches): Levelrail compared with Coolify, Dokploy, CapRover, Dokku, Kamal, Heroku, Railway, Vercel, Render, Kubernetes and DIY stacks, and where each one fits.
 - [vs Coolify, Dokploy, CapRover, Dokku, and Kamal](/comparison): Honest comparison of Levelrail with Coolify, Dokploy, CapRover, Dokku and Kamal: architecture, what each is good at, and what ships without a paywall.
 - [Who Levelrail is for](/use-cases): Check whether Levelrail fits you: three audiences (solo developers, small agencies, teams moving platforms), the features that fit each and what to verify first.
 - [White-labeling](/white-labeling): How the brand layer works, which names and prefixes it drives, the brand.yaml fields and APP_BRAND_* overrides, and what a fork must still change by hand.
@@ -462,7 +478,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Self-hosted Railway alternative with built-in observability](/railway-alternative): Levelrail is an open source Railway alternative you run on your own servers: push-to-deploy from your git host, managed databases, domains with TLS.
 - [Self-hosted Vercel alternative for Next.js and Docker apps](/vercel-alternative): Levelrail is an open source, self-hosted alternative to Vercel's Git deploys: webhook push-to-deploy, TLS and preview environments per pull request.
 - [Self-hosted Netlify alternative for static sites and Docker apps](/netlify-alternative): Levelrail is an open source, self-hosted Netlify alternative for static sites: build from git, _redirects and _headers, branch deploys and forms.
-- [Self-hosted alternative to Cloud Run for steady workloads](/cloud-run-alternative): When an always-on container is cheaper on your own server than on Cloud Run, when it is not, and how Levelrail fits for git or image deploys.
+- [Self-hosted alternative to Cloud Run for steady workloads](/cloud-run-alternative): Run the same Cloud Run container on a server you own with Levelrail: TLS, rollback, logs and metrics, with a dated cost model.
 - [Self-host Next.js on your own server with TLS and rollback](/self-host-nextjs): How to self-host a Next.js app with Levelrail: Dockerfile build, automatic HTTPS, preview environments per pull request and env vars.
 
 ### Design proposals
@@ -474,7 +490,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 ### Status and roadmap
 
 - [Roadmap](/roadmap): What Levelrail has shipped by area, what is still open, and what is out of scope.
-- [Feature status](/feature-status): Check how mature each Levelrail feature is: stable, beta or hide-behind-flag labels, with the test, end-to-end, docs and real-host evidence behind each one.
+- [Feature status](/feature-status): Check the status of each Levelrail feature: stable, beta or hide-behind-flag labels, with the test, end-to-end, docs and real-host evidence behind each one.
 - [Feature coverage](/feature-coverage): What Levelrail covers, one row per capability, with a status label and a link to the page that explains it. Written from the code and the existing docs.
 - [Experimental features](/experimental-features): Features hidden at launch, the APP_EXPERIMENTAL switch that turns them on, and what each surface does while a feature is off.
 - [Support policy (draft)](/support-policy): Draft compatibility and support policy for a future stable line. Not yet in force.

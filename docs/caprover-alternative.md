@@ -33,7 +33,7 @@ sudo sh install.sh
 
 ## Bring your apps with you
 
-The importer reads your existing instance through its own HTTP API and never changes anything there. Run it with --dry-run first.
+The importer reads your existing instance through its own HTTP API and never changes anything there. Run it with --plan first.
 
 ```bash title="install, import, verify"
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
@@ -41,10 +41,10 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/check
 grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
 sudo sh install.sh
 # control plane running as a systemd service
-levelrail-cli import platform caprover --url https://captain.example.com --dry-run
-# dry run: report only, nothing is written here or changed there
-levelrail-cli import platform caprover --url https://captain.example.com --only web,api
-# apps and databases created, ready to deploy
+levelrail-cli import apps --from caprover --url https://captain.example.com --plan
+# plan only: nothing is written here or changed there
+levelrail-cli import apps --from caprover --url https://captain.example.com --apply --only web,api
+# apps staged, stopped and not routed; databases move separately
 ```
 
 ## CapRover and Levelrail, side by side
@@ -81,10 +81,10 @@ Every command below exists on the current release branch. Run `levelrail-cli <co
 | Cluster nodes | Agent per node | `levelrail-cli nodes list` |
 | Git push-to-deploy | Repository source with webhooks | `levelrail-cli apps webhook-deliveries list <app-name>` |
 
-## Not there yet
+## What you set up differently
 
-- **Definition files.** CapRover reads a `captain-definition` file from the repository. Levelrail has no equivalent file format yet; describe the app in the dashboard, with `apps deploy-spec`, or with platform-as-code. A definition-file format is planned.
-- **Template import.** You cannot paste a CapRover one-click app definition into Levelrail yet. Pick the matching entry from the template catalog or deploy the service as a Compose file. Template import is planned.
+- **Definition files.** CapRover reads a `captain-definition` file from the repository. On Levelrail, describe the app in the dashboard, with `apps deploy-spec`, or with platform-as-code.
+- **Template import.** For a CapRover one-click app, pick the matching entry from the template catalog or deploy the service as a Compose file.
 - **Images built on CapRover** are not recoverable through its API, so the importer needs a repository or registry for each app.
 
 ## Move over safely
@@ -93,11 +93,11 @@ Every command below exists on the current release branch. Run `levelrail-cli <co
   <Step title="Install on a spare server">
     One script checks the host, installs Docker if missing and starts the control plane.
   </Step>
-  <Step title="Dry-run the importer">
-    Point it at your CapRover URL with --dry-run. The importer is read-only against the source.
+  <Step title="Plan the import">
+    Point it at your CapRover URL with --plan. The importer is read-only against the source.
   </Step>
   <Step title="Import and compare">
-    Import a subset with --only, deploy it, and run both for a while before switching DNS.
+    Import a subset with --only, deploy it, and check it, then switch DNS. Point DNS back to roll back.
   </Step>
 </Steps>
 
@@ -108,7 +108,7 @@ Every command below exists on the current release branch. Run `levelrail-cli <co
     No. It runs plain Docker containers on each node. Placement across servers is explicit, and cordon and drain are supported.
   </Accordion>
   <Accordion title="How do I migrate from CapRover?">
-    Use levelrail-cli import platform caprover with your CapRover URL. It is read-only against the source and supports --dry-run and --only. Read [Migrate from CapRover](/migrate-from-caprover) for what maps and the downtime window.
+    Use levelrail-cli import apps --from caprover with your CapRover URL, first with --plan, then with --apply. It is read-only against the source. Read [Migrate from CapRover](/migrate-from-caprover) for what maps and the downtime window.
   </Accordion>
   <Accordion title="Does it have a one-click app store?">
     Levelrail ships a catalog of one-click templates, each a Compose file the platform deploys. CapRover has its own one-click app store with a different set of apps. Check that the services you need are covered in either catalog.

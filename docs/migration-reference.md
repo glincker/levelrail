@@ -1,13 +1,11 @@
 ---
 title: "Migration reference"
 sidebarTitle: "Reference"
-description: Flags, mapping tables, database copy and hub details, cutover verdicts and environment variables for the Levelrail migration importer.
+description: "Importer flags, mapping tables, image and database copy, volumes, cutover verdicts and environment variables for migrations."
 "og:url": "https://docs.levelrail.com/migration-reference"
 ---
 
-<div className="flex flex-wrap items-center gap-2 not-prose"><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/coolify/default.svg" alt="Coolify" title="Coolify" width="24" height="24" /></span><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/dokploy/default.svg" alt="Dokploy" title="Dokploy" width="24" height="24" /></span><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/caprover/default.svg" alt="CapRover" title="CapRover" width="24" height="24" /></span></div>
-
-This is the reference for the importer. For the step by step flow, start with the [migration overview](/migrate-to-levelrail).
+Reference for the importers. For steps, start with the [migration overview](/migrate-to-levelrail). More detail: [Coolify and Dokploy](/migration-reference-coolify-dokploy), [Compose and Dokku](/migration-reference-docker), [hosted platforms](/migration-reference-hosted), [SSH and takeover](/migration-reference-hosts).
 
 The platform importer reads a live Coolify, Dokploy or CapRover instance through its own HTTP API and creates the matching apps and databases here. It is read-only against the source: it never stops, changes or deletes anything there, and a test asserts it issues nothing but GET requests (CapRover's one login POST aside).
 
@@ -499,11 +497,11 @@ Because nothing on the source changed, no source-side rollback is needed. Keep D
 
 ## The older `migrate` commands
 
-`levelrail-cli migrate coolify|dokploy|caprover` predates the importer. It reads the same sources but writes `app.yaml` files (or creates apps one by one with `--apply`) instead of talking to the server-side importer, and it does not handle databases, volumes as resources, idempotent re-runs or the network opt-in. Use `import platform` for new work.
+`levelrail-cli migrate coolify|dokploy|caprover` predates the importer. It writes `app.yaml` files, or creates apps one by one with `--apply`. It does not handle databases, volumes as resources or the network opt-in. It still carries some settings the importer does not, see [Coolify and Dokploy details](/migration-reference-coolify-dokploy).
 
-## Guided app import from Coolify
+## Guided app import {#guided-app-import}
 
-Settings, Import from another platform, "Move apps from Coolify" walks every application through plan, stage, verify, volumes and cutover. The CLI mirrors it:
+The migration wizard under Settings, Import from another platform, walks each application of a Coolify, Dokploy or CapRover source through plan, stage, verify, volumes and cutover. It moves apps, not databases. The CLI mirrors it:
 
 ```
 levelrail-cli import apps --from coolify --url https://coolify.example.com --token-stdin --plan
@@ -518,7 +516,7 @@ What it guarantees:
 - Staged apps are created stopped and not routed. Variables and secrets are imported encrypted, domains are held back until you enable routing.
 - Each app gets a verdict (ready, ready with notes, needs attention, unsupported) with the reason and next action. Docker Compose apps and one-click services are listed as unsupported with the manual path.
 - Old database hostnames are only rewritten through a mapping table you confirm, with a masked before and after diff. Suggestions come from databases you already moved. When the target is a managed database, the staged app also gets a connection variable so it joins that database's network.
-- Verify builds or pulls the app, waits for its own health check and stops it again until cutover.
+- Verify builds or pulls the app, waits for its own health check and stops it again until cutover. To probe it through this server, use a cutover dry run.
 - Volume data is copied by you with a generated rsync command per volume, and you confirm it. Volume sizes are shown only when Coolify reports them.
 - Rollback removes only apps carrying this session's label. Volumes are kept on disk.
 - The receipt is a JSON download with no secret values. The MCP tool `get_app_import_plan` is read-only.
@@ -559,7 +557,7 @@ Warnings do not stop a dry run. A switch needs `--accept-warnings` (the checkbox
 2. Switch. Needs the app name typed as confirmation. It repeats the dry run, then switches each domain by the first method that applies:
    - DNS provider: with Cloudflare or Route 53 connected and a root credential, the record is replaced and the previous value is stored in the run before the write, so a rollback restores it exactly.
    - Managed proxy: with proxy coexistence active, the route is written to the proxy and no DNS record changes.
-   - Manual: otherwise the run pauses and prints the exact record. Set it, then press "I changed it" (or `import cutover confirm-dns`).
+   - Manual: otherwise the run pauses and prints the exact record. Set it, then press "I changed the record" (or `import cutover confirm-dns`).
 3. Verify. The public name is checked with the domain doctor, polling until it passes or `APP_CUTOVER_VERIFY_TIMEOUT` (5 minutes) passes. If it never passes, the run rolls itself back: DNS records are restored and the staged app is stopped.
 
 Rollback is one click (`import cutover rollback`) at any point after the switch. It is safe to repeat after a partial failure. A run interrupted by a restart resumes within `APP_CUTOVER_RESUME_MAX_AGE` (30 minutes), or is rolled back if it is older.

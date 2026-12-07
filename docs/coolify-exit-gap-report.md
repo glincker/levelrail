@@ -1,17 +1,54 @@
 ---
-title: "Coolify exit gap report"
-sidebarTitle: "Coolify exit gaps"
-description: What the Coolify importer carries over, what it reports for you to finish, and what it cannot see yet, audited against what a real Coolify instance holds.
+title: "Coolify exit report and importer coverage"
+sidebarTitle: "Coolify exit report"
+description: "Read the Coolify exit report, switch DNS in a safe order, and see what the importer moves, reports or cannot see."
 "og:url": "https://docs.levelrail.com/coolify-exit-gap-report"
 ---
 
-This is the audit behind the [Coolify exit plan](/migrate-from-coolify#exit-report-and-cutover-checklist). It compares what a Coolify v4 instance holds with what the importer reads, and says for each item whether it moves, is reported, or is invisible to the tool.
+This is the audit behind the [Coolify guide](/migrate-from-coolify). It compares what a Coolify v4 instance holds with what the importer reads, and says for each item whether it moves, is reported, or is invisible to the tool.
 
-## How far to trust this
+## How it was tested
 
 No real Coolify instance was available while this was written. The importer was checked against JSON fixtures shaped from Coolify's documented API responses, with fake credentials. That proves the mapping logic, the read-only guarantee (the fixture server rejects every non-GET) and the report. It does not prove that a field name or route matches your Coolify version. Field names such as `is_build_time`, `manual_webhook_secret_github` and the `/databases/{uuid}/backups` route are best knowledge, and a read that fails softly shows up as a note on the report instead of stopping it.
 
 Before you delete Coolify, run `migrate coolify --dry-run` against your own instance, then compare the output with the Coolify dashboard for two or three apps you know well.
+
+## Exit report and cutover checklist {#exit-report-and-cutover-checklist}
+
+To leave Coolify completely, start with a dry run. It reads Coolify (GET requests only), creates nothing, and prints one row per resource with its outcome: **imported**, **manual** (a person finishes it) or **skipped** (it will not move, with the reason). It also prints the DNS switch order and an ordered cutover checklist.
+
+```bash
+levelrail-cli migrate coolify --url https://coolify.example.com --token "$COOLIFY_TOKEN" --dry-run
+levelrail-cli migrate coolify --url https://coolify.example.com --token "$COOLIFY_TOKEN" --dry-run --json --only web,api
+```
+
+After staging, ask the control plane for the same report. Apps that already exist here show as imported, so it doubles as the post-migration verification report:
+
+```bash
+levelrail-cli migrate coolify --url https://coolify.example.com --token "$COOLIFY_TOKEN" --verify
+levelrail-cli import apps --session appimp-123 --exit-report
+```
+
+The dashboard shows the report on the import page ("Exit report"), the API serves it at `POST /api/v1/migration/coolify/exit-report` and `GET /api/v1/migration/apps/sessions/{id}/exit-report`, and the read-only MCP tool is `get_app_import_exit_report`.
+
+How to read it:
+
+- **Skipped** rows never move on their own. One-click services, engines without a managed equivalent, and backup schedules and S3 storage destinations (with the `backups schedule set` or `backup-targets create` command that recreates them) land here. Staged one-click services are written as compose files and still need a deploy.
+- **Manual** rows are the work list: volume data, database data (with the exact `migrate db-copy` command), backup schedules of imported databases, webhooks on your code host, a proxy that owns ports 80 and 443.
+- The report says `ready_to_retire` only when nothing is manual or skipped.
+
+DNS switch order, least risky first:
+
+1. Stateless apps (no volume, no database). A bad switch loses nothing.
+2. Apps with a volume or a database. Pause writes on the old app, run the last data copy, then switch.
+3. Apps with both. Switch last, one at a time.
+
+Keep Coolify as the fallback:
+
+- Do not stop or delete anything on Coolify until the app has run a full traffic cycle here.
+- Lower the TTL ahead of time. A rollback restores the previous record (`levelrail-cli import cutover rollback`) and the old app answers again.
+- For an app with a database, the fallback holds only until the first write lands here. After that, copy the data back before rolling back.
+- Before you delete Coolify, keep a copy of its `.env` (the `APP_KEY` decrypts everything it stored) and a dump of its own database.
 
 ## Audit
 
@@ -63,21 +100,14 @@ Status words: **moves** means created on the new side, **reported** means the to
 - A DNS switch order (stateless apps first, apps with a volume and a database last) and an ordered cutover checklist that keeps Coolify as the fallback until you have verified.
 - `ready_to_retire` is true only when every resource is imported and nothing needs a person. Skipped items always block it.
 
-## Not proven yet
+## Check these on your instance
 
-- The environment create step in the guided import API (the applier now creates environments and places apps and databases in them, covered by a unit test but not yet run against a real Coolify instance).
-- A run against a real Coolify instance, including large instances with many environments.
-- That Coolify's API returns the fields above for every build pack and version.
-- Restoring a backup copied across, and the write pause needed for a database that takes writes during the final copy.
-- Fallback to Coolify after the first write lands on the new database. Copy the data back first.
-- The `destination.network` and memory swap field names in the application payload, which are assumed from the documented API and not checked on a real instance.
-- One-click service staging (compose translation, generated secrets and the `compose deploy` step) against a real Coolify instance. Pending run.
+- Compare the fields above with the dry run output for your Coolify version and build packs.
+- Restore a copied backup once before you depend on it.
+- Pause writes during the final database copy.
+- After the first write lands on the new database, copy the data back before you roll back to Coolify.
+- Review one-click service files before you run `compose deploy`.
 
 ## Checked against the code
 
 Last checked against the importer in `internal/platformimport/coolify.go` on 2026-11-08. Backup schedules and S3 destinations are still only listed as manual rows with the command to run (`reportBackups`); nothing creates them during `--apply` yet. Every row marked built or moves is covered by fixture tests in `internal/platformimport` and `cmd/levelrail-cli`, none by a real instance.
-
-## Next gaps, by value
-
-1. Import database backup schedules and S3 targets instead of listing them.
-2. Run `--create-webhooks` against a real Coolify instance and real GitHub, GitLab, Gitea and Bitbucket connections. It is covered by fake-provider tests only.

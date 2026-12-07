@@ -67,7 +67,7 @@ Two offline or read-only helpers exist, and neither changes anything on Heroku:
 
 To move the Postgres data itself, create a managed database and run `levelrail-cli databases import-hosted` while the Heroku app is in maintenance mode. The steps and limits are in [Move a hosted Postgres](/migration-reference#move-a-hosted-postgres-heroku).
 
-The two helpers above are previews you review, not a one-click migration. Add-ons and anything the findings flag as a blocker still need manual work. See [Migrate to Levelrail](/migrate-to-levelrail).
+The two helpers above are previews you review, not a one-click migration. Add-ons and anything the findings flag as a blocker still need manual work. The full steps are in [Migrate from Heroku](/migrate-from-heroku).
 
 ### Emit it as a stack and review it in a pull request
 

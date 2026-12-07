@@ -12,7 +12,7 @@ This directory is the source of truth for Levelrail's user-facing and contributo
 | --- | --- |
 | [Install in one command](/installing) | Linux server to dashboard in about ten minutes |
 | [Deploy a first app](/getting-started) | From the dashboard or the CLI |
-| [Compare with Coolify and Dokploy](/comparison) | Sourced, honest, includes where Levelrail trails |
+| [Compare with Coolify and Dokploy](/comparison) | Architecture and features, side by side, with sources |
 | [Feature status](/feature-status) and [roadmap](/roadmap) | What is stable, beta, or planned |
 | [Security policy](https://github.com/glincker/levelrail/blob/main/.github/SECURITY.md) | Report a vulnerability privately |
 
@@ -130,7 +130,7 @@ Four main types, plus two Levelrail-specific categories:
 | [migrate-from-dokku.md](/migrate-from-dokku) | Import a Dokku env dump or container snapshot. No live Dokku import |
 | [migrate-from-docker-compose.md](/migrate-from-docker-compose) | Turn a compose file into apps and managed databases |
 | [migration-reference.md](/migration-reference) | Importer flags, mapping tables, database copy, hub and cutover details |
-| [migrating-from-coolify-dokploy-and-caprover.md](/migrating-from-coolify-dokploy-and-caprover) | Moved: points at the migration hub |
+| [migration-agent.md](/migration-agent) | Read-only agent on the server you are leaving |
 | [feature-flags.md](/feature-flags) | Toggle app behavior at runtime without a redeploy |
 | [platform-as-code.md](/platform-as-code) | Describe projects, environments, apps, domains and databases as YAML, then export, diff, plan and apply them from the CLI, the dashboard, MCP or CI |
 | [terraform-provider.md](/terraform-provider) | Manage projects, environments, apps, domains, databases and shared variables from Terraform or OpenTofu |

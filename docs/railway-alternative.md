@@ -71,7 +71,7 @@ Railway is a managed cloud. Levelrail is software you run.
     No. Levelrail is self-hosted software only today.
   </Accordion>
   <Accordion title="Can I import from Railway?">
-    There is no Railway importer. You deploy from the same git repos and recreate env vars and domains.
+    The importer reads a railway.toml or railway.json file, not your account. See [Migrate from Railway](/migrate-from-railway).
   </Accordion>
   <Accordion title="Is it open source?">
     Yes, Apache 2.0.

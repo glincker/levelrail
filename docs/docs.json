@@ -132,7 +132,6 @@
             "pages": [
               "guides/index",
               "game-servers",
-              "guides/coolify-vs-levelrail",
               "guides/self-host-postgres-with-backups",
               "guides/zero-downtime-deploys-without-kubernetes",
               "guides/control-levelrail-from-openclaw",
@@ -413,7 +412,8 @@
               "external-monitoring",
               "scheduled-maintenance",
               "deploy-policies",
-              "whats-new-panel"
+              "whats-new-panel",
+              "kubernetes-clusters"
             ],
             "icon": "/assets/icons/chart-line-up.svg"
           },
@@ -442,35 +442,6 @@
               "templates"
             ],
             "icon": "/assets/icons/squares-four.svg"
-          },
-          {
-            "group": "Migrate",
-            "pages": [
-              "migrate-to-levelrail",
-              "migration-wizard",
-              "migrate-from-coolify",
-              "coolify-exit-gap-report",
-              "coolify-service-to-compose",
-              "migrate-from-dokploy",
-              "migrate-from-caprover",
-              "migrate-from-dokku",
-              "migrate-from-docker-compose",
-              "import-kubernetes",
-              "kubernetes-clusters",
-              "migration-reference",
-              "migrating-from-coolify-dokploy-and-caprover",
-              "migration-agent-threat-model",
-              "migrate-same-server",
-              "adopt-docker-host",
-              "move-a-domain-with-no-downtime",
-              "migrate-over-ssh",
-              "migrate-from-vercel",
-              "migrating-from-vercel",
-              "migrating-from-netlify",
-              "migrating-from-render",
-              "migrating-from-cloud-run"
-            ],
-            "icon": "/assets/icons/arrows-left-right.svg"
           },
           {
             "group": "Infrastructure as code",
@@ -519,6 +490,63 @@
           }
         ],
         "icon": "/assets/icons/book-open.svg"
+      },
+      {
+        "tab": "Migrate",
+        "groups": [
+          {
+            "group": "Start",
+            "icon": "/assets/icons/arrows-left-right.svg",
+            "pages": [
+              "migrate-to-levelrail",
+              "migration-wizard"
+            ]
+          },
+          {
+            "group": "By platform",
+            "icon": "/assets/icons/arrows-left-right.svg",
+            "pages": [
+              "migrate-from-coolify",
+              "migrate-from-dokploy",
+              "migrate-from-caprover",
+              "migrate-from-dokku",
+              "migrate-from-docker-compose",
+              "migrate-from-portainer",
+              "migrate-from-heroku",
+              "migrate-from-render",
+              "migrate-from-railway",
+              "migrate-from-vercel",
+              "migrate-from-netlify",
+              "migrate-from-cloud-run",
+              "import-kubernetes"
+            ]
+          },
+          {
+            "group": "Same server and SSH",
+            "icon": "/assets/icons/arrows-left-right.svg",
+            "pages": [
+              "migrate-same-server",
+              "migrate-over-ssh",
+              "adopt-docker-host",
+              "migration-agent"
+            ]
+          },
+          {
+            "group": "Reference",
+            "icon": "/assets/icons/arrows-left-right.svg",
+            "pages": [
+              "migration-reference",
+              "migration-reference-coolify-dokploy",
+              "migration-reference-docker",
+              "migration-reference-hosted",
+              "migration-reference-hosts",
+              "coolify-exit-gap-report",
+              "coolify-service-to-compose",
+              "move-a-domain-with-no-downtime",
+              "migration-agent-threat-model"
+            ]
+          }
+        ]
       },
       {
         "tab": "Reference",
@@ -1524,6 +1552,36 @@
       "source": "/tutorials",
       "destination": "/getting-started",
       "permanent": false
+    },
+    {
+      "source": "/migrating-from-vercel",
+      "destination": "/migrate-from-vercel",
+      "permanent": true
+    },
+    {
+      "source": "/migrating-from-render",
+      "destination": "/migrate-from-render",
+      "permanent": true
+    },
+    {
+      "source": "/migrating-from-netlify",
+      "destination": "/migrate-from-netlify",
+      "permanent": true
+    },
+    {
+      "source": "/migrating-from-cloud-run",
+      "destination": "/migrate-from-cloud-run",
+      "permanent": true
+    },
+    {
+      "source": "/migrating-from-coolify-dokploy-and-caprover",
+      "destination": "/migration-agent",
+      "permanent": true
+    },
+    {
+      "source": "/guides/coolify-vs-levelrail",
+      "destination": "/coolify-alternative",
+      "permanent": true
     }
   ]
 }

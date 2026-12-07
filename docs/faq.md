@@ -81,7 +81,7 @@ Stable means tests plus a live end-to-end run on one machine. Beta works and is 
 
 ## Can I move from Coolify, Dokploy, CapRover or Dokku?
 
-Yes. Guides cover each of them, using read-only API access where the source offers one. For an honest side-by-side of architecture and trade-offs, including what Levelrail does not do yet, see [Migrate to Levelrail](/migrate-to-levelrail) and [Comparison](/comparison).
+Yes. Guides cover each of them, using read-only API access where the source offers one. For a side-by-side of architecture and features, see [Migrate to Levelrail](/migrate-to-levelrail) and [Comparison](/comparison).
 
 ## What license does Levelrail use?
 

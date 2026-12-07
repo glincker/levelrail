@@ -1,7 +1,8 @@
 ---
-title: "Import Kubernetes manifests"
-description: "Convert existing Kubernetes YAML into Levelrail apps with levelrail-cli import k8s. The conversion is text only: no fetch, no execution, no cluster contact."
+title: "Migrate from Kubernetes to Levelrail"
+description: "Convert Kubernetes YAML into Levelrail apps with import k8s. Text only: nothing is fetched, executed or sent to a cluster."
 "og:url": "https://docs.levelrail.com/import-kubernetes"
+sidebarTitle: "Kubernetes"
 ---
 
 After this guide your Kubernetes manifests are translated into Levelrail apps in the stack format, with a report of what mapped and what did not.

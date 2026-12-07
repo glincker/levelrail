@@ -65,8 +65,8 @@ Positioning, not a ranking. Every project below is useful, and the full comparis
   <Accordion title="Is it a Kubernetes alternative?">
     No. There is no bin-packing scheduler or CRD ecosystem. Replica [autoscaling](/autoscaling) on CPU, memory or request load is built in (beta), and the reconciler pattern runs without the Kubernetes runtime.
   </Accordion>
-  <Accordion title="How mature is it?">
-    Pre-release and moving fast. The case studies page lists what has been measured and what has not.
+  <Accordion title="Is it ready to run my apps?">
+    Yes. Single-server is stable in v1.x, and the [feature status](/feature-status) page labels every area.
   </Accordion>
 </AccordionGroup>
 
