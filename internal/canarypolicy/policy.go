@@ -57,7 +57,16 @@ type Policy struct {
 	MaxErrorRate float64
 	// MaxP95Ratio is how many times the stable p95 the canary's p95 may reach.
 	MaxP95Ratio float64
+	// Pauses holds one hold time per stage: 0 uses Interval, ManualPause waits
+	// for an operator. Empty means every stage uses Interval.
+	Pauses []time.Duration
 }
+
+// ManualPause marks a stage that only an operator can move past.
+const ManualPause time.Duration = -1
+
+// ManualWord is how a manual pause is written in specs, the CLI and storage.
+const ManualWord = "manual"
 
 // Limits are the judgement knobs that are global rather than per app.
 type Limits struct {
@@ -198,6 +207,14 @@ func (p Policy) Validate() error {
 	if p.Interval < time.Second {
 		return errors.New("canary interval must be at least 1s")
 	}
+	if len(p.Pauses) > 0 && len(p.Pauses) != len(p.Stages) {
+		return errors.New("canary steps need one pause per weight")
+	}
+	for _, d := range p.Pauses {
+		if d != 0 && d != ManualPause && d < time.Second {
+			return errors.New("canary step pause must be manual or at least 1s")
+		}
+	}
 	if p.MaxErrorRate <= 0 || p.MaxErrorRate > 1 {
 		return errors.New("canary max_error_rate must be greater than 0 and at most 1")
 	}
@@ -213,4 +230,82 @@ func (p Policy) Weight(i int) int {
 		return 0
 	}
 	return min(p.Stages[i], MaxWeight)
+}
+
+// PauseFor is how long stage i observes traffic, or ManualPause.
+func (p Policy) PauseFor(i int) time.Duration {
+	if i >= 0 && i < len(p.Pauses) && p.Pauses[i] != 0 {
+		return p.Pauses[i]
+	}
+	return p.Interval
+}
+
+// ParsePause reads "5m" or "manual"; an empty string means the default interval.
+func ParsePause(v string) (time.Duration, error) {
+	v = strings.TrimSpace(v)
+	switch v {
+	case "":
+		return 0, nil
+	case ManualWord:
+		return ManualPause, nil
+	}
+	d, err := time.ParseDuration(v)
+	if err != nil || d < time.Second {
+		return 0, fmt.Errorf("canary pause %q must be %q or a duration of at least 1s", v, ManualWord)
+	}
+	return d, nil
+}
+
+// ParseSteps parses "10:5m,50:manual,100" into weights and per-step pauses.
+func ParseSteps(v string) ([]int, []time.Duration, error) {
+	if strings.TrimSpace(v) == "" {
+		return nil, nil, nil
+	}
+	var stages []int
+	var pauses []time.Duration
+	for _, part := range strings.Split(v, ",") {
+		w, pause, _ := strings.Cut(part, ":")
+		n, err := strconv.Atoi(strings.TrimSpace(w))
+		if err != nil {
+			return nil, nil, fmt.Errorf("canary step %q does not start with a whole number", strings.TrimSpace(part))
+		}
+		d, err := ParsePause(pause)
+		if err != nil {
+			return nil, nil, err
+		}
+		stages, pauses = append(stages, n), append(pauses, d)
+	}
+	return stages, pauses, nil
+}
+
+// PauseSecs is Pauses as whole seconds for storage, -1 for a manual pause.
+func (p Policy) PauseSecs() []int {
+	if len(p.Pauses) == 0 {
+		return nil
+	}
+	out := make([]int, len(p.Pauses))
+	for i, d := range p.Pauses {
+		if d == ManualPause {
+			out[i] = -1
+		} else {
+			out[i] = int(d / time.Second)
+		}
+	}
+	return out
+}
+
+// PausesFromSecs is the inverse of PauseSecs.
+func PausesFromSecs(secs []int) []time.Duration {
+	if len(secs) == 0 {
+		return nil
+	}
+	out := make([]time.Duration, len(secs))
+	for i, n := range secs {
+		if n < 0 {
+			out[i] = ManualPause
+		} else {
+			out[i] = time.Duration(n) * time.Second
+		}
+	}
+	return out
 }

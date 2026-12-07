@@ -29,11 +29,13 @@ type CanaryRelease struct {
 	Weight        int
 	CreatedAt     time.Time
 	Stages        []int
-	StageIndex    int
-	IntervalSecs  int
-	MaxErrorRate  float64
-	MaxP95Ratio   float64
-	StatusReason  string
+	// PauseSecs is the hold per stage: 0 uses IntervalSecs, CanaryManualPause waits for an operator.
+	PauseSecs    []int
+	StageIndex   int
+	IntervalSecs int
+	MaxErrorRate float64
+	MaxP95Ratio  float64
+	StatusReason string
 }
 
 // Staged reports whether the canary reconciler owns this release's weight.
@@ -43,10 +45,14 @@ func (c CanaryRelease) Staged() bool { return len(c.Stages) > 0 }
 type CanaryPolicy struct {
 	ServiceName  string
 	Stages       []int
+	PauseSecs    []int
 	IntervalSecs int
 	MaxErrorRate float64
 	MaxP95Ratio  float64
 }
+
+// CanaryManualPause is the PauseSecs value for a stage an operator must advance.
+const CanaryManualPause = -1
 
 // Canary outcomes recorded in CanaryOutcome.Outcome.
 const (
@@ -64,25 +70,47 @@ type CanaryOutcome struct {
 	At          time.Time
 }
 
-func joinStages(stages []int) string {
+// joinStages writes "10@300,50@manual,100"; the pause part is optional, so
+// plain stage lists keep their old stored form.
+func joinStages(stages, pauses []int) string {
 	parts := make([]string, len(stages))
 	for i, s := range stages {
 		parts[i] = strconv.Itoa(s)
+		if i < len(pauses) && pauses[i] != 0 {
+			if pauses[i] == CanaryManualPause {
+				parts[i] += "@manual"
+			} else {
+				parts[i] += "@" + strconv.Itoa(pauses[i])
+			}
+		}
 	}
 	return strings.Join(parts, ",")
 }
 
-func splitStages(v string) []int {
+func splitStages(v string) (stages, pauses []int) {
 	if v == "" {
-		return nil
+		return nil, nil
 	}
-	var out []int
+	hasPause := false
 	for _, p := range strings.Split(v, ",") {
-		if n, err := strconv.Atoi(strings.TrimSpace(p)); err == nil {
-			out = append(out, n)
+		w, pause, _ := strings.Cut(strings.TrimSpace(p), "@")
+		n, err := strconv.Atoi(w)
+		if err != nil {
+			continue
 		}
+		secs := 0
+		if pause == "manual" {
+			secs = CanaryManualPause
+		} else if pn, perr := strconv.Atoi(pause); perr == nil {
+			secs = pn
+		}
+		hasPause = hasPause || secs != 0
+		stages, pauses = append(stages, n), append(pauses, secs)
 	}
-	return out
+	if !hasPause {
+		pauses = nil
+	}
+	return stages, pauses
 }
 
 // SetCanaryRelease creates or replaces serviceName's canary row.
@@ -97,7 +125,7 @@ func (db *DB) SetCanaryRelease(ctx context.Context, c CanaryRelease) error {
 			stages = excluded.stages, stage_index = excluded.stage_index, interval_secs = excluded.interval_secs,
 			max_error_rate = excluded.max_error_rate, max_p95_ratio = excluded.max_p95_ratio, status_reason = excluded.status_reason
 	`, c.ServiceName, c.CanaryService, c.Image, c.Weight, c.CreatedAt.UTC().Format(time.RFC3339),
-		joinStages(c.Stages), c.StageIndex, c.IntervalSecs, c.MaxErrorRate, c.MaxP95Ratio, c.StatusReason)
+		joinStages(c.Stages, c.PauseSecs), c.StageIndex, c.IntervalSecs, c.MaxErrorRate, c.MaxP95Ratio, c.StatusReason)
 	if err != nil {
 		return fmt.Errorf("store: set canary release for %q: %w", c.ServiceName, err)
 	}
@@ -118,7 +146,8 @@ func scanCanary(row canaryScanner) (CanaryRelease, error) {
 	if err != nil {
 		return CanaryRelease{}, err
 	}
-	c.CreatedAt, c.Stages = t, splitStages(stages)
+	c.CreatedAt = t
+	c.Stages, c.PauseSecs = splitStages(stages)
 	return c, nil
 }
 
@@ -166,7 +195,7 @@ func (db *DB) SetCanaryPolicy(ctx context.Context, p CanaryPolicy) error {
 		INSERT INTO canary_policies (service_name, stages, interval_secs, max_error_rate, max_p95_ratio) VALUES (?, ?, ?, ?, ?)
 		ON CONFLICT(service_name) DO UPDATE SET stages = excluded.stages, interval_secs = excluded.interval_secs,
 			max_error_rate = excluded.max_error_rate, max_p95_ratio = excluded.max_p95_ratio
-	`, p.ServiceName, joinStages(p.Stages), p.IntervalSecs, p.MaxErrorRate, p.MaxP95Ratio)
+	`, p.ServiceName, joinStages(p.Stages, p.PauseSecs), p.IntervalSecs, p.MaxErrorRate, p.MaxP95Ratio)
 	if err != nil {
 		return fmt.Errorf("store: set canary policy for %q: %w", p.ServiceName, err)
 	}
@@ -186,7 +215,7 @@ func (db *DB) GetCanaryPolicy(ctx context.Context, serviceName string) (CanaryPo
 	if err != nil {
 		return CanaryPolicy{}, false, fmt.Errorf("store: get canary policy for %q: %w", serviceName, err)
 	}
-	p.Stages = splitStages(stages)
+	p.Stages, p.PauseSecs = splitStages(stages)
 	return p, true, nil
 }
 

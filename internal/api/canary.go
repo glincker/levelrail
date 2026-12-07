@@ -13,6 +13,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/canary"
+	"github.com/glincker/levelrail/internal/canarypolicy"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -55,6 +56,7 @@ type canaryResource struct {
 	CreatedAt    *time.Time             `json:"created_at,omitempty"`
 	Staged       bool                   `json:"staged,omitempty"`
 	Stages       []int                  `json:"stages,omitempty"`
+	PauseSecs    []int                  `json:"pause_secs,omitempty"`
 	Stage        int                    `json:"stage,omitempty"`
 	IntervalSecs int                    `json:"interval_secs,omitempty"`
 	MaxErrorRate float64                `json:"max_error_rate,omitempty"`
@@ -65,13 +67,20 @@ type canaryResource struct {
 }
 
 type canaryRequest struct {
-	Image        string  `json:"image"`
-	Weight       *int    `json:"weight,omitempty"`
-	Staged       *bool   `json:"staged,omitempty"`
-	Stages       []int   `json:"stages,omitempty"`
-	Interval     string  `json:"interval,omitempty"`
-	MaxErrorRate float64 `json:"max_error_rate,omitempty"`
-	MaxP95Ratio  float64 `json:"max_p95_ratio,omitempty"`
+	Image  string `json:"image"`
+	Weight *int   `json:"weight,omitempty"`
+	Staged *bool  `json:"staged,omitempty"`
+	Stages []int  `json:"stages,omitempty"`
+	// Steps is Stages with a hold per step: a duration such as 5m or "manual".
+	Steps        []canaryStepRequest `json:"steps,omitempty"`
+	Interval     string              `json:"interval,omitempty"`
+	MaxErrorRate float64             `json:"max_error_rate,omitempty"`
+	MaxP95Ratio  float64             `json:"max_p95_ratio,omitempty"`
+}
+
+type canaryStepRequest struct {
+	Weight int    `json:"weight"`
+	Pause  string `json:"pause,omitempty"`
 }
 
 func (rt *Router) toCanaryResource(ctx context.Context, name string, c store.CanaryRelease, ok bool) canaryResource {
@@ -84,7 +93,7 @@ func (rt *Router) toCanaryResource(ctx context.Context, name string, c store.Can
 	}
 	out := canaryResource{Active: true, Image: c.Image, Weight: c.Weight, CreatedAt: &c.CreatedAt, StatusReason: c.StatusReason}
 	if c.Staged() {
-		out.Staged, out.Stages, out.Stage = true, c.Stages, c.StageIndex+1
+		out.Staged, out.Stages, out.PauseSecs, out.Stage = true, c.Stages, c.PauseSecs, c.StageIndex+1
 		out.IntervalSecs, out.MaxErrorRate, out.MaxP95Ratio = c.IntervalSecs, c.MaxErrorRate, c.MaxP95Ratio
 		if rt.canaryProgress != nil {
 			if p, seen := rt.canaryProgress.Progress(c); seen {
@@ -119,13 +128,27 @@ func (rt *Router) resolveCanaryPolicy(ctx context.Context, name string, req cana
 		pol.Stages = saved.Stages
 		pol.Interval = time.Duration(saved.IntervalSecs) * time.Second
 		pol.MaxErrorRate, pol.MaxP95Ratio = saved.MaxErrorRate, saved.MaxP95Ratio
+		pol.Pauses = canarypolicy.PausesFromSecs(saved.PauseSecs)
 	}
-	staged := len(req.Stages) > 0 || (req.Staged != nil && *req.Staged) || (req.Staged == nil && req.Weight == nil && hasSaved)
+	staged := len(req.Stages) > 0 || len(req.Steps) > 0 || (req.Staged != nil && *req.Staged) || (req.Staged == nil && req.Weight == nil && hasSaved)
 	if !staged {
 		return pol, false, nil
 	}
+	if len(req.Stages) > 0 && len(req.Steps) > 0 {
+		return pol, true, errors.New("send either stages or steps, not both")
+	}
 	if len(req.Stages) > 0 {
-		pol.Stages = req.Stages
+		pol.Stages, pol.Pauses = req.Stages, nil
+	}
+	if len(req.Steps) > 0 {
+		pol.Stages, pol.Pauses = nil, nil
+		for _, st := range req.Steps {
+			d, err := canarypolicy.ParsePause(st.Pause)
+			if err != nil {
+				return pol, true, err
+			}
+			pol.Stages, pol.Pauses = append(pol.Stages, st.Weight), append(pol.Pauses, d)
+		}
 	}
 	if req.Interval != "" {
 		d, err := time.ParseDuration(req.Interval)
@@ -245,7 +268,7 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 	}
 	rel := store.CanaryRelease{ServiceName: name, CanaryService: canaryName, Image: req.Image, Weight: weight}
 	if staged {
-		rel.Stages, rel.IntervalSecs = pol.Stages, int(pol.Interval/time.Second)
+		rel.Stages, rel.PauseSecs, rel.IntervalSecs = pol.Stages, pol.PauseSecs(), int(pol.Interval/time.Second)
 		rel.MaxErrorRate, rel.MaxP95Ratio = pol.MaxErrorRate, pol.MaxP95Ratio
 	}
 	if err := rt.canaries.SetCanaryRelease(r.Context(), rel); err != nil {
@@ -324,7 +347,7 @@ func (rt *Router) handleAbortCanary(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, store.CanaryRelease{}, false))
 }
 
-// handlePromoteCanary deploys the canary image to the stable app through the
+// handlePromoteCanary deploys (with ?step=true on a staged canary it only moves to the next step) the canary image to the stable app through the
 // normal deploy path (readiness gate, rollback target), then removes the clone.
 func (rt *Router) handlePromoteCanary(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
@@ -336,6 +359,19 @@ func (rt *Router) handlePromoteCanary(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		writeError(w, http.StatusNotFound, "no canary is running for this app")
 		return
+	}
+	if r.URL.Query().Get("step") == "true" && c.Staged() {
+		if next := c.StageIndex + 1; next < len(c.Stages) && c.Stages[next] < canarypolicy.Full {
+			c.StageIndex, c.StatusReason = next, ""
+			c.Weight = canary.Policy{Stages: c.Stages}.Weight(next)
+			if err := rt.canaries.SetCanaryRelease(r.Context(), c); err != nil {
+				rt.internalError(w, "api: advance canary step", err, slog.String("name", name))
+				return
+			}
+			rt.nudgeReconciler()
+			writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, c, true))
+			return
+		}
 	}
 	contractDone := noEnvContractWarning
 	if stable, gerr := rt.apps.GetDesiredService(r.Context(), name); gerr == nil && stable.Image != c.Image {

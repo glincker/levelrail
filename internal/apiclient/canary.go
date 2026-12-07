@@ -12,6 +12,7 @@ type CanaryProgress struct {
 	StageCount     int     `json:"stage_count"`
 	ElapsedSecs    int     `json:"elapsed_secs"`
 	IntervalSecs   int     `json:"interval_secs"`
+	Manual         bool    `json:"manual,omitempty"`
 	CanaryRequests uint64  `json:"canary_requests"`
 	CanaryErrRate  float64 `json:"canary_error_rate"`
 	CanaryP95MS    float64 `json:"canary_p95_ms"`
@@ -38,6 +39,7 @@ type CanaryResource struct {
 	CreatedAt    *time.Time      `json:"created_at,omitempty"`
 	Staged       bool            `json:"staged,omitempty"`
 	Stages       []int           `json:"stages,omitempty"`
+	PauseSecs    []int           `json:"pause_secs,omitempty"`
 	Stage        int             `json:"stage,omitempty"`
 	IntervalSecs int             `json:"interval_secs,omitempty"`
 	MaxErrorRate float64         `json:"max_error_rate,omitempty"`
@@ -47,17 +49,24 @@ type CanaryResource struct {
 	LastOutcome  *CanaryOutcome  `json:"last_outcome,omitempty"`
 }
 
+// CanaryStep is one weight and how long to hold it: a duration or "manual".
+type CanaryStep struct {
+	Weight int    `json:"weight"`
+	Pause  string `json:"pause,omitempty"`
+}
+
 // CanaryStartRequest is the body of POST /api/v1/apps/{name}/canary. Weight
 // starts a manual canary; Stages (or Staged) starts one the control plane walks
 // up and rolls back on its own. Zero values use the server defaults.
 type CanaryStartRequest struct {
-	Image        string  `json:"image"`
-	Weight       int     `json:"weight,omitempty"`
-	Staged       bool    `json:"staged,omitempty"`
-	Stages       []int   `json:"stages,omitempty"`
-	Interval     string  `json:"interval,omitempty"`
-	MaxErrorRate float64 `json:"max_error_rate,omitempty"`
-	MaxP95Ratio  float64 `json:"max_p95_ratio,omitempty"`
+	Image        string       `json:"image"`
+	Weight       int          `json:"weight,omitempty"`
+	Staged       bool         `json:"staged,omitempty"`
+	Stages       []int        `json:"stages,omitempty"`
+	Steps        []CanaryStep `json:"steps,omitempty"`
+	Interval     string       `json:"interval,omitempty"`
+	MaxErrorRate float64      `json:"max_error_rate,omitempty"`
+	MaxP95Ratio  float64      `json:"max_p95_ratio,omitempty"`
 }
 
 func canaryPath(appName string) string { return "/api/v1/apps/" + PathEscape(appName) + "/canary" }
@@ -97,5 +106,13 @@ func (c *Client) PromoteCanary(ctx context.Context, appName string) (CanaryResou
 func (c *Client) AbortCanary(ctx context.Context, appName string) (CanaryResource, error) {
 	var out CanaryResource
 	err := c.do(ctx, http.MethodDelete, canaryPath(appName), nil, &out)
+	return out, err
+}
+
+// AdvanceCanaryStep calls POST /api/v1/apps/{name}/canary/promote?step=true,
+// moving a staged canary past its current (usually manual) pause.
+func (c *Client) AdvanceCanaryStep(ctx context.Context, appName string) (CanaryResource, error) {
+	var out CanaryResource
+	err := c.do(ctx, http.MethodPost, canaryPath(appName)+"/promote?step=true", nil, &out)
 	return out, err
 }

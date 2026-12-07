@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/canarypolicy"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -318,5 +319,48 @@ func TestBreachHealthAndAlertSignals(t *testing.T) {
 	off.Limits.AlertRuleID, off.AlertFiring = "", true
 	if b, _ := Breach(off); b {
 		t.Fatal("no configured rule means the alert signal is ignored")
+	}
+}
+
+func TestDecideStepPauses(t *testing.T) {
+	pol := testPolicy()
+	pol.Pauses = []time.Duration{5 * time.Minute, canarypolicy.ManualPause, 0}
+	healthy := Input{Policy: pol, Limits: testLimits(), Canary: sample(100, 0, 2), Baseline: sample(900, 0, 2)}
+
+	in := healthy
+	in.Elapsed = 2 * time.Minute
+	if got := Decide(in); got.Action != Hold {
+		t.Fatalf("inside a 5m step pause = %s, want hold", got.Action)
+	}
+	in.Elapsed = 5 * time.Minute
+	if got := Decide(in); got.Action != Advance {
+		t.Fatalf("after a 5m step pause = %s, want advance", got.Action)
+	}
+	in.Stage, in.Elapsed = 1, 24*time.Hour
+	if got := Decide(in); got.Action != Hold {
+		t.Fatalf("manual pause = %s, want hold however long it waits", got.Action)
+	}
+	in.Canary = sample(100, 20, 2)
+	if got := Decide(in); got.Action != Rollback {
+		t.Fatalf("error breach during a manual pause = %s, want rollback", got.Action)
+	}
+}
+
+func TestParseSteps(t *testing.T) {
+	stages, pauses, err := canarypolicy.ParseSteps("10:5m,50:manual,100")
+	if err != nil || len(stages) != 3 || stages[1] != 50 || pauses[0] != 5*time.Minute || pauses[1] != canarypolicy.ManualPause || pauses[2] != 0 {
+		t.Fatalf("ParseSteps = %v %v %v", stages, pauses, err)
+	}
+	for _, bad := range []string{"x:5m", "10:soon", "10:500ms"} {
+		if _, _, err := canarypolicy.ParseSteps(bad); err == nil {
+			t.Errorf("ParseSteps(%q) accepted", bad)
+		}
+	}
+	p := Policy{Stages: []int{10, 50}, Interval: time.Minute, MaxErrorRate: 0.02, MaxP95Ratio: 1.5, Pauses: []time.Duration{0}}
+	if p.Validate() == nil {
+		t.Fatal("pauses shorter than stages must not validate")
+	}
+	if got := canarypolicy.PausesFromSecs(canarypolicy.Policy{Pauses: pauses}.PauseSecs()); got[1] != canarypolicy.ManualPause || got[0] != 5*time.Minute {
+		t.Fatalf("pause seconds round trip = %v", got)
 	}
 }

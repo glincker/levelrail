@@ -593,9 +593,12 @@ Usage:
   levelrail-cli apps canary start <app-name> --image <ref> [--weight 10]   run a new image beside the app and send it a share of traffic
   levelrail-cli apps canary start <app-name> --image <ref> --stages 10,25,50,100 [--interval 5m] [--max-error-rate 0.02] [--max-p95-ratio 1.5]
                                                                    staged canary: the control plane advances each stage and rolls back on a breach
+  levelrail-cli apps canary start <app-name> --image <ref> --steps 10:5m,50:manual,100
+                                                                   step plan: hold each weight for a duration or until you advance it
   levelrail-cli apps canary status <app-name>                              show the running canary
   levelrail-cli apps canary weight <app-name> --weight <0-99>              change the share (0 pauses it)
   levelrail-cli apps canary promote <app-name>                             deploy the canary image to the app, then remove the canary
+  levelrail-cli apps canary promote <app-name> --step                      move a staged canary past its current pause to the next step
   levelrail-cli apps canary abort <app-name>                               remove the canary, all traffic returns to the app
 
 A staged canary compares the canary's 5xx rate and p95 latency with the

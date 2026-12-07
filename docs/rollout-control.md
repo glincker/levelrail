@@ -73,6 +73,27 @@ release changed. The dashboard shows Pause and Resume on the rollout panel
 of a deploy. The API is `POST /api/v1/apps/{name}/rollout/pause` and
 `/resume`, both needing the deploy ability.
 
+## Canary step plan
+
+A staged canary can hold each weight for its own time, or until you move it:
+
+```yaml
+canary:
+  steps:
+    - { weight: 10, pause: 5m }
+    - { weight: 50, pause: manual }
+    - { weight: 100 }
+```
+
+A step without `pause` uses `canary.interval`. The canary is judged the
+whole time it holds, a manual pause included: a breach of the error rate,
+latency, health or alert gate rolls it back to the previous release. A
+`manual` step waits until you run `levelrail-cli apps canary promote web
+--step`, which moves to the next step (the last step promotes). The API is
+`POST /api/v1/apps/{name}/canary/promote?step=true`. From the CLI the plan
+is `apps canary start web --image <ref> --steps 10:5m,50:manual,100`.
+`apps canary status` shows the current step and whether it waits for you.
+
 ## Defaults
 
 Unset values come from runtime settings, which you change live in Settings

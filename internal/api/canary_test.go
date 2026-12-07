@@ -191,3 +191,49 @@ func TestCanaryStartUsesSavedPolicy(t *testing.T) {
 		t.Fatalf("saved policy not applied: %+v", rel)
 	}
 }
+
+func canaryPromoteCall(t *testing.T, rt *Router, query string) *httptest.ResponseRecorder {
+	t.Helper()
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/apps/web/canary/promote"+query, nil)
+	req.SetPathValue("name", "web")
+	rec := httptest.NewRecorder()
+	rt.handlePromoteCanary(rec, req)
+	return rec
+}
+
+func TestCanaryPromoteStep(t *testing.T) {
+	rt, db, _ := newSafetyRouter(t, stubResolver{digest: newDigest})
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "nginx:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	body := `{"image":"nginx:2","steps":[{"weight":10,"pause":"manual"},{"weight":50,"pause":"manual"},{"weight":100}]}`
+	if rec := canaryCall(t, rt.handleStartCanary, http.MethodPost, body); rec.Code != http.StatusCreated {
+		t.Fatalf("start = %d %s", rec.Code, rec.Body)
+	}
+	rel, _, _ := db.GetCanaryRelease(ctx, "web")
+	if rel.Weight != 10 || len(rel.PauseSecs) != 3 || rel.PauseSecs[0] != store.CanaryManualPause {
+		t.Fatalf("release = %+v", rel)
+	}
+
+	if rec := canaryPromoteCall(t, rt, "?step=true"); rec.Code != http.StatusOK {
+		t.Fatalf("step = %d %s", rec.Code, rec.Body)
+	}
+	rel, ok, _ := db.GetCanaryRelease(ctx, "web")
+	if !ok || rel.StageIndex != 1 || rel.Weight != 50 {
+		t.Fatalf("after step: %+v ok=%v", rel, ok)
+	}
+	if stable, _ := db.GetDesiredService(ctx, "web"); stable.Image != "nginx:1" {
+		t.Fatalf("a step must not deploy the canary image, got %q", stable.Image)
+	}
+
+	if rec := canaryPromoteCall(t, rt, "?step=true"); rec.Code != http.StatusOK {
+		t.Fatalf("last step = %d %s", rec.Code, rec.Body)
+	}
+	if _, ok, _ := db.GetCanaryRelease(ctx, "web"); ok {
+		t.Error("stepping past the last weight must promote and remove the canary")
+	}
+	if stable, _ := db.GetDesiredService(ctx, "web"); !strings.HasPrefix(stable.Image, "nginx:2") {
+		t.Errorf("stable image = %q, want canary image", stable.Image)
+	}
+}
