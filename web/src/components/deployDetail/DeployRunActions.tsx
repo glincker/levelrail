@@ -16,6 +16,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { CancelDeployDialog } from '../CancelDeployDialog'
 import type { DeployAttempt } from '../../types/deployAttempt'
+import { imageTag } from '../../lib/deploymentPresentation'
 import { useRollbackToDeploy } from '../../queries/deployControl'
 import { useTriggerDeploy } from '../../queries/deploys'
 import { useDeployDetailT } from './useDeployDetailT'
@@ -52,15 +53,17 @@ function Tip({
   )
 }
 
-/** Top-right actions of the run page: stop, retry, roll back, share. */
+/** Header actions of the deploy page: stop, retry, roll back, share. */
 export function DeployRunActions({
   appName,
   attempt,
   isLive,
+  previousGood,
 }: {
   appName: string
   attempt: DeployAttempt
   isLive: boolean
+  previousGood?: DeployAttempt
 }) {
   const { t } = useDeployDetailT()
   const navigate = useNavigate()
@@ -70,7 +73,9 @@ export function DeployRunActions({
   const [linkCopied, setLinkCopied] = useState(false)
   const cancelable = CANCELABLE.has(attempt.status)
   const finished = !cancelable
-  const canRollback = attempt.status === 'succeeded' && !isLive
+  // A past release rolls back to itself, the live one to the release before it.
+  const target =
+    attempt.status !== 'succeeded' ? undefined : isLive ? previousGood : attempt
 
   const doRedeploy = () => {
     redeploy.mutate(
@@ -89,8 +94,9 @@ export function DeployRunActions({
     )
   }
   const doRollback = () => {
+    if (!target) return
     rollback.mutate(
-      { deployId: attempt.id, confirm: false },
+      { deployId: target.id, confirm: false },
       {
         onSuccess: () => {
           toast.add({ title: t('runActions.rollbackStarted'), type: 'success' })
@@ -163,7 +169,7 @@ export function DeployRunActions({
         }
       >
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           writeAction
           disabled={!finished || redeploy.isPending}
@@ -177,27 +183,37 @@ export function DeployRunActions({
           )}
         </Button>
       </Tip>
-      <Tip
-        shortcut=""
-        reason={
-          canRollback
-            ? t('runActions.rollbackWhy')
-            : t('runActions.rollbackOff')
-        }
-      >
-        <Button
-          variant="outline"
-          size="sm"
-          writeAction
-          disabled={!canRollback || rollback.isPending}
-          onClick={doRollback}
+      {attempt.status === 'succeeded' ? (
+        <Tip
+          shortcut=""
+          reason={
+            !target
+              ? t('runActions.rollbackOff')
+              : target === attempt
+                ? t('runActions.rollbackWhy')
+                : t('deployRail.rollbackPreviousWhy', {
+                    image: imageTag(target.image),
+                  })
+          }
         >
-          <RotateCcwGlassIcon className="size-5" data-icon="inline-start" />
-          {t('runActions.rollback')}
-        </Button>
-      </Tip>
+          <Button
+            variant="outline"
+            size="sm"
+            writeAction
+            disabled={!target || rollback.isPending}
+            onClick={doRollback}
+          >
+            <RotateCcwGlassIcon className="size-5" data-icon="inline-start" />
+            {t(
+              target === attempt
+                ? 'runActions.rollback'
+                : 'deployRail.rollbackPrevious',
+            )}
+          </Button>
+        </Tip>
+      ) : null}
       <Tip shortcut="Shift+L" reason={t('runActions.copyLinkWhy')}>
-        <Button variant="outline" size="sm" onClick={copyLink}>
+        <Button variant="ghost" size="sm" onClick={copyLink}>
           {linkCopied ? (
             <CheckGlassIcon className="size-5" data-icon="inline-start" />
           ) : (

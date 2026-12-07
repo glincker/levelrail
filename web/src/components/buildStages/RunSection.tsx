@@ -1,15 +1,12 @@
 import { ChevronDownGlassIcon, ChevronRightGlassIcon } from '@thesvg/ui-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
-  RUN_SECTION_OPEN_EVENT,
   readSectionOpen,
   sectionDomId,
   sectionFromHash,
   writeSectionOpen,
   type RunSectionId,
 } from '../../lib/runSections'
-
-const FLASH_MS = 1200
 
 /** One collapsible block of the run page; open state is remembered. */
 export function RunSection({
@@ -30,26 +27,6 @@ export function RunSection({
       typeof window !== 'undefined' && sectionFromHash(window.location.hash)
     return fromHash === id ? true : readSectionOpen(id, defaultOpen)
   })
-  const [flash, setFlash] = useState(false)
-
-  useEffect(() => {
-    let timer = 0
-    const onOpen = (e: Event) => {
-      if (!(e instanceof CustomEvent) || e.detail !== id) return
-      setOpen(true)
-      setFlash(true)
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => {
-        setFlash(false)
-      }, FLASH_MS)
-    }
-    window.addEventListener(RUN_SECTION_OPEN_EVENT, onOpen)
-    return () => {
-      window.removeEventListener(RUN_SECTION_OPEN_EVENT, onOpen)
-      window.clearTimeout(timer)
-    }
-  }, [id])
-
   const toggle = () => {
     setOpen((prev) => {
       writeSectionOpen(id, !prev)
@@ -63,7 +40,7 @@ export function RunSection({
     <section
       id={sectionDomId(id)}
       aria-label={title}
-      className={`scroll-mt-16 rounded-lg border border-border bg-card ${flash ? 'ring-2 ring-ring' : ''}`}
+      className="rounded-lg border border-border bg-card"
     >
       <h2 className="m-0">
         <button

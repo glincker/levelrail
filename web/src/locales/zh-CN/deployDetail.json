@@ -93,8 +93,6 @@
     "builder": "构建器",
     "framework": "检测到的框架",
     "image": "镜像",
-    "steps": "构建步骤({{count}})",
-    "traceSteps": "流水线追踪({{count}})",
     "download": "下载",
     "builderValue": {
       "dockerfile": "Dockerfile",
@@ -394,19 +392,13 @@
   "sections": {
     "summary": "摘要",
     "waterfall": "瀑布图",
-    "rollout": "发布",
-    "logs": "日志",
-    "compare": "对比",
-    "navLabel": "运行分区"
+    "rollout": "发布"
   },
   "run": {
     "progressLabel": "各阶段进度",
     "elapsed": "已用 {{time}}",
-    "stageCount": "{{count}}个阶段",
     "stageFilter": "阶段",
     "allStages": "所有阶段",
-    "compareBody": "按阶段将此次运行与上一次成功的运行对比。",
-    "compareCta": "与上一次运行对比",
     "titleRunning": "构建中:",
     "titleFailed": "失败:",
     "doneToast": "运行已结束。",
@@ -431,29 +423,6 @@
     "redeployFailed": "无法重新部署。",
     "rollbackStarted": "已触发回滚。",
     "rollbackFailed": "无法回滚。"
-  },
-  "noStages": {
-    "prebuilt": "没有构建阶段：此部署使用了预构建镜像。",
-    "label": "此部署的阶段",
-    "pullWarning": "摘要解析失败,已使用未解析的镜像部署",
-    "step": {
-      "build": "构建",
-      "publish": "发布",
-      "live": "已上线",
-      "pull": "拉取镜像",
-      "create": "创建容器",
-      "readiness": "就绪检查",
-      "rollout": "发布"
-    },
-    "status": {
-      "pending": "等待中",
-      "running": "进行中",
-      "done": "已完成",
-      "failed": "失败",
-      "skipped": "已跳过",
-      "unknown": "等待中",
-      "warning": "警告"
-    }
   },
   "repair": {
     "title": "修复助手",
@@ -504,5 +473,54 @@
     "lineNoBuilder": "Built from commit {{commit}}",
     "mismatch": "The attested commit {{attested}} differs from the deployed commit {{deployed}}.",
     "unsigned": "Read from the image attestation, not verified."
+  },
+  "deployRail": {
+    "stages": "部署阶段",
+    "raw": "完整日志",
+    "steps": "步骤",
+    "stageLog": "阶段日志",
+    "noLines": "没有日志行。",
+    "emptyFinished": "此部署未记录任何日志。",
+    "emptyWaiting": "正在等待第一行日志。",
+    "notStarted": "尚未开始。",
+    "notReached": "部署在此阶段之前已停止。",
+    "allDeploys": "所有部署",
+    "open": "打开",
+    "compare": "比较",
+    "copyId": "复制 ID",
+    "rollbackPrevious": "回滚",
+    "rollbackPreviousWhy": "重新提供 {{image}}。",
+    "reason": "原因：{{reason}}",
+    "status": {
+      "done": "完成",
+      "running": "运行中",
+      "failed": "失败",
+      "warning": "警告",
+      "skipped": "已跳过",
+      "pending": "未开始",
+      "canceled": "已取消"
+    },
+    "result": {
+      "live": "已上线",
+      "liveIn": "{{time}}后上线",
+      "published": "已发布",
+      "publishedIn": "{{time}}内发布",
+      "deployed": "已部署",
+      "deployedIn": "{{time}}内部署",
+      "built": "构建完成",
+      "failed": "失败",
+      "failedAt": "在{{stage}}阶段失败",
+      "deploying": "部署中...",
+      "canceled": "已取消",
+      "superseded": "已被取代",
+      "queued": "排队中",
+      "held": "已搁置",
+      "approval": "等待审批"
+    },
+    "skip": {
+      "cached": "本服务器已有",
+      "noCredential": "公共镜像，无需登录",
+      "other": "无需执行"
+    }
   }
 }

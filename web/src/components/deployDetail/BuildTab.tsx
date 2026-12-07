@@ -1,22 +1,13 @@
-import {
-  CountdownGlassIcon,
-  DownloadGlassIcon,
-  PackageGlassIcon,
-} from '@thesvg/ui-react'
+import { CountdownGlassIcon, PackageGlassIcon } from '@thesvg/ui-react'
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { buttonVariants } from '@/components/ui/button'
 import { EffectiveConfigPanel } from '../EffectiveConfigPanel'
 import { BuildLogHints } from '../BuildLogHints'
-import { DeployStepFeed } from '../DeployStepFeed'
-import { DeployLogShare } from './DeployLogShare'
 import { LogTerminal } from '../LogTerminal'
 import type { LogLine } from '../../hooks/useLogStream'
-import type { DeployStepEvent } from '../../hooks/useDeployStepStream'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import type { GitSourceResource } from '../../types/gitSource'
-import { deployLogDownloadURL } from '../../queries/deployLogs'
 import { buildStagesQueryOptions } from '../../queries/buildStages'
 import { parseBuildCacheStats } from '../../lib/buildCacheStats'
 import { analyzeBuildLog, type BuildStep } from '../../lib/buildLogPhases'
@@ -49,7 +40,6 @@ export function BuildTab({
   attempt,
   gitSource,
   lines,
-  steps,
   noBuildStep,
   finished,
   isPaused,
@@ -62,7 +52,6 @@ export function BuildTab({
   attempt: DeployAttempt
   gitSource?: GitSourceResource
   lines: LogLine[]
-  steps: DeployStepEvent[]
   noBuildStep: boolean
   finished: boolean
   isPaused: boolean
@@ -152,48 +141,19 @@ export function BuildTab({
         </section>
       ) : null}
 
-      {part !== 'summary' && steps.length > 0 ? (
-        <details
-          open={noBuildStep || !finished}
-          className="rounded-lg border border-border px-3 py-2"
-        >
-          <summary className="cursor-pointer text-sm font-medium text-foreground">
-            {t(noBuildStep ? 'build.traceSteps' : 'build.steps', {
-              count: steps.length,
-            })}
-          </summary>
-          <div className="pt-2">
-            <DeployStepFeed steps={steps} />
-          </div>
-        </details>
-      ) : null}
-
       {part === 'summary' ? null : lines.length > 0 ? (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p
-              className="text-sm text-muted-foreground"
-              data-testid="build-cache"
-            >
-              {cacheStats
-                ? t('cache.summary', {
-                    cached: cacheStats.cached,
-                    total: cacheStats.total,
-                  })
-                : t('cache.unknown')}
-            </p>
-            <div className="flex items-center gap-2">
-              <DeployLogShare appName={appName} deployId={deployId} />
-              <a
-                href={deployLogDownloadURL(appName, deployId)}
-                download
-                className={buttonVariants({ variant: 'outline', size: 'sm' })}
-              >
-                <DownloadGlassIcon className="size-5" aria-hidden="true" />
-                {t('build.download')}
-              </a>
-            </div>
-          </div>
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="build-cache"
+          >
+            {cacheStats
+              ? t('cache.summary', {
+                  cached: cacheStats.cached,
+                  total: cacheStats.total,
+                })
+              : t('cache.unknown')}
+          </p>
           <BuildLogHints lines={lines} />
           <BuildPhaseChips
             analysis={analysis}
@@ -215,7 +175,7 @@ export function BuildTab({
             isFinished={finished}
           />
         </>
-      ) : steps.length > 0 ? null : (
+      ) : (
         <div className="flex items-start gap-3 rounded-lg border border-dashed border-border p-4">
           {emptyKind === 'waiting' ? (
             <CountdownGlassIcon

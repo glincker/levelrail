@@ -53,5 +53,13 @@
     "shownOnce": "Shown once. Copy it now.",
     "row": "Expires {{expires}}, {{views}} views",
     "revoke": "Revoke"
+  },
+  "deployRail": {
+    "status": {
+      "canceled": "Cancelled"
+    },
+    "result": {
+      "canceled": "Cancelled"
+    }
   }
 }

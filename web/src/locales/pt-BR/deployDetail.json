@@ -93,8 +93,6 @@
     "builder": "Construtor",
     "framework": "Framework detectado",
     "image": "Imagem",
-    "steps": "Etapas do build ({{count}})",
-    "traceSteps": "Trace do pipeline ({{count}})",
     "download": "Baixar",
     "builderValue": {
       "dockerfile": "Dockerfile",
@@ -402,19 +400,13 @@
   "sections": {
     "summary": "Resumo",
     "waterfall": "Cascata",
-    "rollout": "Rollout",
-    "logs": "Logs",
-    "compare": "Comparar",
-    "navLabel": "Seções da execução"
+    "rollout": "Rollout"
   },
   "run": {
     "progressLabel": "Progresso por etapa",
     "elapsed": "Decorrido {{time}}",
-    "stageCount": "{{count}} etapas",
     "stageFilter": "Etapa",
     "allStages": "Todas as etapas",
-    "compareBody": "Compare esta execução com a última bem-sucedida, etapa por etapa.",
-    "compareCta": "Comparar com a execução anterior",
     "titleRunning": "Compilando:",
     "titleFailed": "Falhou:",
     "doneToast": "A execução terminou.",
@@ -439,29 +431,6 @@
     "redeployFailed": "Não foi possível reimplantar.",
     "rollbackStarted": "Reversão iniciada.",
     "rollbackFailed": "Não foi possível reverter."
-  },
-  "noStages": {
-    "prebuilt": "Sem etapas de build: este deploy usou uma imagem pré-construída.",
-    "label": "Fases deste deploy",
-    "pullWarning": "Falha ao resolver o digest, implantado com a imagem não resolvida",
-    "step": {
-      "build": "Build",
-      "publish": "Publicar",
-      "live": "No ar",
-      "pull": "Baixar imagem",
-      "create": "Criar contêiner",
-      "readiness": "Prontidão",
-      "rollout": "Distribuição"
-    },
-    "status": {
-      "pending": "Aguardando",
-      "running": "Em andamento",
-      "done": "Concluído",
-      "failed": "Falhou",
-      "skipped": "Ignorado",
-      "unknown": "Aguardando",
-      "warning": "Aviso"
-    }
   },
   "repair": {
     "title": "Reparo assistido",
@@ -512,5 +481,54 @@
     "lineNoBuilder": "Built from commit {{commit}}",
     "mismatch": "The attested commit {{attested}} differs from the deployed commit {{deployed}}.",
     "unsigned": "Read from the image attestation, not verified."
+  },
+  "deployRail": {
+    "stages": "Etapas do deploy",
+    "raw": "Log completo",
+    "steps": "Passos",
+    "stageLog": "Log da etapa",
+    "noLines": "Sem linhas de log.",
+    "emptyFinished": "Este deploy não registrou linhas de log.",
+    "emptyWaiting": "Aguardando a primeira linha de log.",
+    "notStarted": "Ainda não começou.",
+    "notReached": "O deploy parou antes desta etapa.",
+    "allDeploys": "Todos os deploys",
+    "open": "Abrir",
+    "compare": "Comparar",
+    "copyId": "Copiar ID",
+    "rollbackPrevious": "Reverter",
+    "rollbackPreviousWhy": "Servir {{image}} novamente.",
+    "reason": "Motivo: {{reason}}",
+    "status": {
+      "done": "Concluído",
+      "running": "Em andamento",
+      "failed": "Falhou",
+      "warning": "Aviso",
+      "skipped": "Ignorado",
+      "pending": "Não iniciado",
+      "canceled": "Cancelado"
+    },
+    "result": {
+      "live": "No ar",
+      "liveIn": "No ar em {{time}}",
+      "published": "Publicado",
+      "publishedIn": "Publicado em {{time}}",
+      "deployed": "Implantado",
+      "deployedIn": "Implantado em {{time}}",
+      "built": "Build concluído",
+      "failed": "Falhou",
+      "failedAt": "Falhou em {{stage}}",
+      "deploying": "Implantando...",
+      "canceled": "Cancelado",
+      "superseded": "Substituído",
+      "queued": "Na fila",
+      "held": "Retido",
+      "approval": "Aguardando aprovação"
+    },
+    "skip": {
+      "cached": "já está neste servidor",
+      "noCredential": "imagem pública, sem login",
+      "other": "não necessário"
+    }
   }
 }

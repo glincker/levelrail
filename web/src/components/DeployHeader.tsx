@@ -1,84 +1,93 @@
 import { Display } from '@/components/ui/typography'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
 import {
   ArrowLeftGlassIcon,
   CheckGlassIcon,
-  ClockGlassIcon,
-  CommitGraphGlassIcon,
   CopyGlassIcon,
   ExternalLinkGlassIcon,
-  GitBranchGlassIcon,
   GitCompareGlassIcon,
-  UserGlassIcon,
-  ZapGlassIcon,
 } from '@thesvg/ui-react'
 import type { DeployAttempt } from '../types/deployAttempt'
-import {
-  DEPLOY_ATTEMPT_SOURCE_LABEL,
-  DEPLOY_ATTEMPT_STATUS_LABEL,
-  DEPLOY_ATTEMPT_STATUS_TONE,
-} from '../lib/deployAttemptPresentation'
+import { DEPLOY_ATTEMPT_SOURCE_LABEL } from '../lib/deployAttemptPresentation'
 import { commitSubject, imageTag } from '../lib/deploymentPresentation'
-import { formatDeployDuration } from '../lib/deployDuration'
-import { imageTagOf } from './overview/imageTag'
-import { RelativeTime, StatusPill, type Tone } from './kit'
+import { formatDurationMs } from '../lib/deployDuration'
+import type { DeployOutcome, RailStageId, RailStatus } from '../lib/deployRail'
+import { RelativeTime, StatusPill } from './kit'
 import { DeployRunActions } from './deployDetail/DeployRunActions'
+import { RailStatusIcon } from './deployDetail/rail/RailStatusIcon'
+import { useDeployDetailT } from './deployDetail/useDeployDetailT'
 import { DeployReceiptButton } from './deploy/DeployReceiptButton'
 import { Button } from '@/components/ui/button'
 import { RunnerChip } from './buildRunners/RunnerChip'
 import { ImageBloatNote } from './builds/ImageBloatNote'
 import type { BuildRunnerInfo } from '../queries/buildRunners'
 
-const SHA_RE = /^[0-9a-f]{40}$/
-
-function Meta({
-  icon,
-  children,
-  title,
-}: {
-  icon: React.ReactNode
-  children: React.ReactNode
-  title?: string
-}) {
-  return (
-    <span className="inline-flex items-center gap-1.5" title={title}>
-      <span className="text-muted-foreground/70" aria-hidden="true">
-        {icon}
-      </span>
-      {children}
-    </span>
-  )
+const OUTCOME_STATUS: Record<DeployOutcome, RailStatus> = {
+  deploying: 'running',
+  live: 'done',
+  published: 'done',
+  deployed: 'done',
+  built: 'done',
+  failed: 'failed',
+  canceled: 'canceled',
+  superseded: 'skipped',
+  queued: 'pending',
+  held: 'warning',
+  approval: 'warning',
 }
+
+const TIMED: ReadonlySet<DeployOutcome> = new Set([
+  'live',
+  'published',
+  'deployed',
+])
 
 export function DeployHeader({
   appName,
   attempt,
+  outcome,
+  failedStage = null,
+  totalMs = null,
+  size = null,
   domain,
   branch,
   isLive,
-  displayStatus,
+  previousGood,
   build,
 }: {
   appName: string
   attempt: DeployAttempt
+  outcome: DeployOutcome
+  failedStage?: RailStageId | null
+  totalMs?: number | null
+  /** Image size as reported by the inspect step. */
+  size?: string | null
   domain?: string
   branch?: string
   isLive: boolean
-  /** Replaces the raw attempt badge with the page's single derived state. */
-  displayStatus?: { tone: Tone; label: string; live?: boolean }
+  /** Newest earlier successful deploy with a different image. */
+  previousGood?: DeployAttempt
   /** Build row fields for the runner badge and queue wait; absent shows nothing. */
   build?: BuildRunnerInfo | null
 }) {
-  const { t } = useTranslation('deployDetail')
+  const { t } = useDeployDetailT()
   const [copied, setCopied] = useState(false)
-  const tag = imageTagOf(attempt.image)
-  const title =
-    (attempt.commit_message && commitSubject(attempt.commit_message)) ||
-    (SHA_RE.test(tag) ? tag.slice(0, 7) : imageTag(attempt.image))
   const branchName = attempt.branch || branch
-  const running = attempt.status === 'running' || attempt.status === 'queued'
+  const sha = attempt.commit_sha?.slice(0, 7)
+  const duration = totalMs === null ? null : formatDurationMs(totalMs)
+  const who =
+    attempt.author ||
+    (attempt.source ? DEPLOY_ATTEMPT_SOURCE_LABEL[attempt.source] : null)
+  const succeeded = TIMED.has(outcome)
+  const result =
+    outcome === 'failed' && failedStage
+      ? t('deployRail.result.failedAt', {
+          stage: t(`trace.group.${failedStage}`),
+        })
+      : TIMED.has(outcome) && duration
+        ? t(`deployRail.result.${outcome}In`, { time: duration })
+        : t(`deployRail.result.${outcome}`)
 
   const copyId = () => {
     void navigator.clipboard.writeText(attempt.id).then(() => {
@@ -90,112 +99,49 @@ export function DeployHeader({
   }
 
   return (
-    <header className="space-y-3">
+    <header className="space-y-2">
       <Link
         to="/apps/$name/deploys"
         params={{ name: appName }}
         className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
       >
         <ArrowLeftGlassIcon className="size-5" aria-hidden="true" />
-        All deploys
+        {t('deployRail.allDeploys')}
       </Link>
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-2">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Display as="h1" size="page" className="max-w-full truncate">
-              {title}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+          <RailStatusIcon status={OUTCOME_STATUS[outcome]} className="size-7" />
+          <div role="status">
+            <Display as="h1" size="page">
+              {result}
             </Display>
+          </div>
+          {outcome === 'deploying' && duration ? (
+            <span className="text-sm text-muted-foreground tabular-nums">
+              {duration}
+            </span>
+          ) : null}
+          {isLive ? (
+            <StatusPill tone="success" label={t('page.currentChip')} />
+          ) : null}
+          {attempt.chain_position && attempt.chain_position > 1 ? (
             <StatusPill
-              tone={
-                displayStatus?.tone ??
-                DEPLOY_ATTEMPT_STATUS_TONE[attempt.status]
-              }
-              label={
-                displayStatus?.label ??
-                DEPLOY_ATTEMPT_STATUS_LABEL[attempt.status]
-              }
-              live={displayStatus?.live ?? running}
+              tone="neutral"
+              label={t('chain.position', {
+                position: attempt.chain_position,
+              })}
             />
-            {isLive ? <StatusPill tone="success" label="Current" /> : null}
-            {attempt.chain_position && attempt.chain_position > 1 ? (
-              <StatusPill
-                tone="neutral"
-                label={t('chain.position', {
-                  position: attempt.chain_position,
-                })}
-              />
-            ) : null}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
-            {branchName ? (
-              <Meta icon={<GitBranchGlassIcon className="size-5" />}>
-                <span className="break-all font-mono text-foreground">
-                  {branchName}
-                </span>
-              </Meta>
-            ) : null}
-            {attempt.commit_sha ? (
-              <Meta
-                icon={<CommitGraphGlassIcon className="size-5" />}
-                title={attempt.commit_sha}
-              >
-                <span className="break-all font-mono text-foreground">
-                  {attempt.commit_sha.slice(0, 7)}
-                </span>
-              </Meta>
-            ) : null}
-            {attempt.author ? (
-              <Meta icon={<UserGlassIcon className="size-5" />}>
-                {attempt.author}
-              </Meta>
-            ) : null}
-            {attempt.source ? (
-              <Meta icon={<ZapGlassIcon className="size-5" />}>
-                {DEPLOY_ATTEMPT_SOURCE_LABEL[attempt.source]}
-              </Meta>
-            ) : null}
-            <RunnerChip info={build} />
-            <ImageBloatNote bloat={build?.image_bloat} />
-            <Meta icon={<ClockGlassIcon className="size-5" />}>
-              <RelativeTime at={attempt.started_at} live />
-              <span aria-hidden="true">·</span>
-              {formatDeployDuration(attempt.started_at, attempt.finished_at)}
-            </Meta>
-          </div>
+          ) : null}
         </div>
-
         <div className="flex flex-wrap items-center gap-2">
           <DeployRunActions
             appName={appName}
             attempt={attempt}
             isLive={isLive}
+            previousGood={previousGood}
           />
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={
-              <Link
-                to="/apps/$name/deploys/compare"
-                params={{ name: appName }}
-                search={{ from: attempt.id }}
-              />
-            }
-          >
-            <GitCompareGlassIcon className="size-5" data-icon="inline-start" />
-            Compare
-          </Button>
-          <DeployReceiptButton appName={appName} deployId={attempt.id} />
-          <Button variant="outline" size="sm" onClick={copyId}>
-            {copied ? (
-              <CheckGlassIcon className="size-5" data-icon="inline-start" />
-            ) : (
-              <CopyGlassIcon className="size-5" data-icon="inline-start" />
-            )}
-            {copied ? 'Copied' : 'Copy ID'}
-          </Button>
-          {domain && attempt.status === 'succeeded' ? (
+          {domain && succeeded ? (
             <Button
               size="sm"
               nativeButton={false}
@@ -211,9 +157,68 @@ export function DeployHeader({
                 className="size-5"
                 data-icon="inline-start"
               />
-              Visit
+              {t('deployRail.open')}
             </Button>
           ) : null}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <Link
+            to="/apps/$name/overview"
+            params={{ name: appName }}
+            className="font-medium text-foreground hover:underline"
+          >
+            {appName}
+          </Link>
+          <span className="font-mono break-all" title={attempt.image}>
+            {imageTag(attempt.image.split('@')[0] ?? attempt.image)}
+          </span>
+          {size ? <span>{size}</span> : null}
+          {who ? <span>{who}</span> : null}
+          <RelativeTime at={attempt.started_at} live />
+          {branchName ? (
+            <span className="font-mono break-all">{branchName}</span>
+          ) : null}
+          {sha ? (
+            <span className="font-mono" title={attempt.commit_sha}>
+              {sha}
+            </span>
+          ) : null}
+          {attempt.commit_message ? (
+            <span className="max-w-full truncate text-foreground">
+              {commitSubject(attempt.commit_message)}
+            </span>
+          ) : null}
+          <RunnerChip info={build} />
+          <ImageBloatNote bloat={build?.image_bloat} />
+        </p>
+        <div className="flex flex-wrap items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            nativeButton={false}
+            render={
+              <Link
+                to="/apps/$name/deploys/compare"
+                params={{ name: appName }}
+                search={{ from: attempt.id }}
+              />
+            }
+          >
+            <GitCompareGlassIcon className="size-5" data-icon="inline-start" />
+            {t('deployRail.compare')}
+          </Button>
+          <DeployReceiptButton appName={appName} deployId={attempt.id} />
+          <Button variant="ghost" size="sm" onClick={copyId}>
+            {copied ? (
+              <CheckGlassIcon className="size-5" data-icon="inline-start" />
+            ) : (
+              <CopyGlassIcon className="size-5" data-icon="inline-start" />
+            )}
+            {t(copied ? 'runActions.copied' : 'deployRail.copyId')}
+          </Button>
         </div>
       </div>
     </header>
