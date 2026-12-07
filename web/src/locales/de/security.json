@@ -256,6 +256,11 @@
       "pass": "Jede Domain hat ein öffentliches Zertifikat",
       "why": "Browser warnen bei diesen Domains, was Menschen darauf trainiert, Warnungen wegzuklicken."
     },
+    "tls_min_version_low": {
+      "title": "Die minimale TLS-Version liegt unter 1.2",
+      "pass": "Die minimale TLS-Version ist 1.2 oder höher",
+      "why": "Versionen unter TLS 1.2 haben bekannte Schwächen, und kaum ein Client braucht sie noch."
+    },
     "hsts_off": {
       "title": "HSTS ist aus, obwohl echte Zertifikate vorhanden sind",
       "pass": "HSTS ist an oder noch nicht nötig",

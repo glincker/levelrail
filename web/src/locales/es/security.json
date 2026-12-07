@@ -256,6 +256,11 @@
       "pass": "Todos los dominios tienen un certificado público",
       "why": "Los navegadores muestran advertencias en estos dominios, lo que acostumbra a la gente a ignorarlas."
     },
+    "tls_min_version_low": {
+      "title": "La versión mínima de TLS es inferior a 1.2",
+      "pass": "La versión mínima de TLS es 1.2 o superior",
+      "why": "Las versiones anteriores a TLS 1.2 tienen debilidades conocidas y casi ningún cliente las necesita ya."
+    },
     "hsts_off": {
       "title": "HSTS está desactivado aunque hay certificados reales",
       "pass": "HSTS está activado o aún no hace falta",
