@@ -1,5 +1,58 @@
 # Changelog
 
+## [1.6.1](https://github.com/glincker/levelrail/compare/v1.6.0...v1.6.1) (2026-12-07)
+
+
+### Features
+
+* add a read only restore preflight for rebuilding a lost server ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* alert when an app prints one of its secrets into its logs ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* canary step plan with per-step holds and manual advance ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* carry the certificate store and ACME account in control plane backups ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* control plane game day report and second backup destination ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* default resources per environment inherited by new apps ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* enforce the disruption budget on autoscale and restart managed databases on reboot ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* environment scoped quota, bulk environment promote and app drift check ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* find every running app that ships a package or advisory ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* give metrics, logs and traces one disk budget ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* keep rollback images through an outside image cleanup ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* let an AI agent request sign-in and poll for its own identity ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* Levelrail v1.6.1, a faster dashboard and safer deploys ([#1888](https://github.com/glincker/levelrail/issues/1888)) ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* lists update live from the change stream and idle tabs go quiet ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* per-node workloads scheduled on every eligible node and init containers run before each start ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* purge recently deleted apps and fix healthcheck, dry-run and downgrade message ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* retry deploys that fail on a network blip and show what changed ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* run uptime monitors from other nodes with a location quorum ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* show RPO and RTO, restore estimates, unprotected backup alerts and a generated DR runbook ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* sidecar containers started before and stopped after the app, and a rollout drain delay ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* startup and TCP probes, resource requests and rollout deadlines ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* warn about database migrations that lock tables or destroy data ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* wire theauth-go 2.14.1 and agent sign-in approval ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+
+
+### Bug Fixes
+
+* bound agent sends so a wedged node cannot stall others ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* bound budget deletes by full keys, search the served release, nudge approval writes ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* check only server release tags on Docker Hub, steady two nightly budget tests and repair the release header link ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* clear capacity and name-reuse messages, local image cleanup on delete, local volume browsing, symlink owners on import ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* clear wave 2 CI failures in lint, route classification, change topics, CLI help and backups tests ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* game day report no longer pulls the store into the fan-in budget, new locale keys baselined, bulk promote batch approval test ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* keep GitLab hooks and previews steady, cap chat messages ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* larger dashboard sidebar logo and docs logo shown in the matching color mode ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* prune automatic control plane safety snapshots to a configurable newest count ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* rebuild an app whose built image was removed from the server ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* regenerate IaC docs and schema, scope batch approval to the caller's teams, trim CLI init work, raise the app spec docs chunk budget ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+
+
+### Performance
+
+* bound control plane bursts in list, feed and webhook paths ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* load each dashboard page with fewer and smaller requests ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* load home and overview from one bundled request and warm the posture summary ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* move the fleet package search strings into their own namespace ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+* share the settings registry copy, schedule idle loops from timers and idle the DNS watch scan when empty ([4bc629e](https://github.com/glincker/levelrail/commit/4bc629e0cf2a9769db377c6d8c94b931df2c31e7))
+
 ## [1.6.0](https://github.com/glincker/levelrail/compare/v1.5.20...v1.6.0) (2026-12-05)
 
 

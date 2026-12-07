@@ -4,6 +4,58 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 "og:url": "https://docs.levelrail.com/changelog"
 ---
 
+<Update label="1.6.1" description="2026-12-07">
+**Features**
+
+* add a read only restore preflight for rebuilding a lost server
+* alert when an app prints one of its secrets into its logs
+* canary step plan with per-step holds and manual advance
+* carry the certificate store and ACME account in control plane backups
+* control plane game day report and second backup destination
+* default resources per environment inherited by new apps
+* enforce the disruption budget on autoscale and restart managed databases on reboot
+* environment scoped quota, bulk environment promote and app drift check
+* find every running app that ships a package or advisory
+* give metrics, logs and traces one disk budget
+* keep rollback images through an outside image cleanup
+* let an AI agent request sign-in and poll for its own identity
+* Levelrail v1.6.1, a faster dashboard and safer deploys (#1888)
+* lists update live from the change stream and idle tabs go quiet
+* per-node workloads scheduled on every eligible node and init containers run before each start
+* purge recently deleted apps and fix healthcheck, dry-run and downgrade message
+* retry deploys that fail on a network blip and show what changed
+* run uptime monitors from other nodes with a location quorum
+* show RPO and RTO, restore estimates, unprotected backup alerts and a generated DR runbook
+* sidecar containers started before and stopped after the app, and a rollout drain delay
+* startup and TCP probes, resource requests and rollout deadlines
+* warn about database migrations that lock tables or destroy data
+* wire theauth-go 2.14.1 and agent sign-in approval
+
+
+**Bug Fixes**
+
+* bound agent sends so a wedged node cannot stall others
+* bound budget deletes by full keys, search the served release, nudge approval writes
+* check only server release tags on Docker Hub, steady two nightly budget tests and repair the release header link
+* clear capacity and name-reuse messages, local image cleanup on delete, local volume browsing, symlink owners on import
+* clear wave 2 CI failures in lint, route classification, change topics, CLI help and backups tests
+* game day report no longer pulls the store into the fan-in budget, new locale keys baselined, bulk promote batch approval test
+* keep GitLab hooks and previews steady, cap chat messages
+* larger dashboard sidebar logo and docs logo shown in the matching color mode
+* prune automatic control plane safety snapshots to a configurable newest count
+* rebuild an app whose built image was removed from the server
+* regenerate IaC docs and schema, scope batch approval to the caller's teams, trim CLI init work, raise the app spec docs chunk budget
+
+
+**Performance**
+
+* bound control plane bursts in list, feed and webhook paths
+* load each dashboard page with fewer and smaller requests
+* load home and overview from one bundled request and warm the posture summary
+* move the fleet package search strings into their own namespace
+* share the settings registry copy, schedule idle loops from timers and idle the DNS watch scan when empty
+</Update>
+
 <Update label="1.6.0" description="2026-12-05">
 **Features**
 
