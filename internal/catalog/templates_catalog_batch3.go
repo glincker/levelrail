@@ -8,15 +8,16 @@ package catalog
 // and start), and slugs already shipped under a different ID
 // (docuseal, joomla, drupal, label-studio, Postgres Gitea/Forgejo/
 // Keycloak, pocket-id, vikunja, outline, paperless, freshrss, n8n).
-var catalogBatch3Templates = []Template{
-	{
-		ID:                     "sure",
-		Name:                   "Sure",
-		Slogan:                 "A privacy-first personal finance app for tracking net worth, budgets, and investments across every account.",
-		Category:               "Finance",
-		DocumentationURL:       "https://github.com/we-promise/sure",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+func catalogBatch3Templates() []Template {
+	return []Template{
+		{
+			ID:                     "sure",
+			Name:                   "Sure",
+			Slogan:                 "A privacy-first personal finance app for tracking net worth, budgets, and investments across every account.",
+			Category:               "Finance",
+			DocumentationURL:       "https://github.com/we-promise/sure",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   web:
     image: ghcr.io/we-promise/sure:0.6.7
     ports: ["3000:3000"]
@@ -86,16 +87,16 @@ volumes:
   sure_postgresql_data:
   sure_valkey_data:
 `,
-	},
-	{
-		ID:                     "vert",
-		Name:                   "Vert",
-		Slogan:                 "A fast file converter for images, video, audio, and documents, processed entirely without a third-party upload.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://github.com/vert-sh/vert",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		// Only published under a rolling :latest tag upstream.
-		Compose: `services:
+		},
+		{
+			ID:                     "vert",
+			Name:                   "Vert",
+			Slogan:                 "A fast file converter for images, video, audio, and documents, processed entirely without a third-party upload.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://github.com/vert-sh/vert",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			// Only published under a rolling :latest tag upstream.
+			Compose: `services:
   vert:
     image: ghcr.io/vert-sh/vert:latest
     ports: ["80:80"]
@@ -111,15 +112,15 @@ volumes:
       retries: 10
       start_period: 10s
 `,
-	},
-	{
-		ID:                     "organizr",
-		Name:                   "Organizr",
-		Slogan:                 "A unified homepage and tabbed dashboard for linking every self-hosted app behind one interface.",
-		Category:               "Dashboard",
-		DocumentationURL:       "https://docs.organizr.app/",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "organizr",
+			Name:                   "Organizr",
+			Slogan:                 "A unified homepage and tabbed dashboard for linking every self-hosted app behind one interface.",
+			Category:               "Dashboard",
+			DocumentationURL:       "https://docs.organizr.app/",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			Compose: `services:
   organizr:
     image: organizr/organizr:latest
     ports: ["80:80"]
@@ -133,15 +134,15 @@ volumes:
       timeout: 5s
       retries: 10
 `,
-	},
-	{
-		ID:                     "ollama-open-webui",
-		Name:                   "Ollama + Open WebUI",
-		Slogan:                 "A local LLM runtime paired with a ChatGPT-style web interface, for running open models on your own hardware.",
-		Category:               "AI",
-		DocumentationURL:       "https://docs.openwebui.com/",
-		RecommendedMemoryBytes: 2147483648, // 2048Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "ollama-open-webui",
+			Name:                   "Ollama + Open WebUI",
+			Slogan:                 "A local LLM runtime paired with a ChatGPT-style web interface, for running open models on your own hardware.",
+			Category:               "AI",
+			DocumentationURL:       "https://docs.openwebui.com/",
+			RecommendedMemoryBytes: 2147483648, // 2048Mi
+			Compose: `services:
   ollama-api:
     image: ollama/ollama:latest
     volumes:
@@ -165,17 +166,17 @@ volumes:
       timeout: 30s
       retries: 10
 `,
-	},
-	{ //nolint:gosec // SECRET_KEY_BASE below is a compose magic-var token, not a real credential
-		ID:                     "campfire",
-		Name:                   "Campfire",
-		Slogan:                 "Basecamp's open-source group chat app: rooms, direct messages, and file sharing, self-hosted as one container.",
-		Category:               "Communication",
-		DocumentationURL:       "https://github.com/basecamp/once-campfire",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Only published under a rolling "main" tag upstream, no
-		// versioned release yet.
-		Compose: `services:
+		},
+		{ //nolint:gosec // SECRET_KEY_BASE below is a compose magic-var token, not a real credential
+			ID:                     "campfire",
+			Name:                   "Campfire",
+			Slogan:                 "Basecamp's open-source group chat app: rooms, direct messages, and file sharing, self-hosted as one container.",
+			Category:               "Communication",
+			DocumentationURL:       "https://github.com/basecamp/once-campfire",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Only published under a rolling "main" tag upstream, no
+			// versioned release yet.
+			Compose: `services:
   campfire:
     image: ghcr.io/basecamp/once-campfire:main
     ports: ["80:80"]
@@ -193,18 +194,18 @@ volumes:
       retries: 5
       start_period: 15s
 `,
-	},
-	{ //nolint:gosec // POSTGRES_PASSWORD below is a compose magic-var token, not a real credential
-		ID:                     "supertokens",
-		Name:                   "SuperTokens",
-		Slogan:                 "A self-hosted authentication backend with session management, social login, and passwordless, backed by Postgres.",
-		Category:               "Security",
-		DocumentationURL:       "https://supertokens.com/docs/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// No curl/wget in this image; GET /hello via a raw /dev/tcp
-		// connection is the documented check, so it has no HTTP-probe
-		// translation here (see catalog_test.go's tcpOnlyTemplates).
-		Compose: `services:
+		},
+		{ //nolint:gosec // POSTGRES_PASSWORD below is a compose magic-var token, not a real credential
+			ID:                     "supertokens",
+			Name:                   "SuperTokens",
+			Slogan:                 "A self-hosted authentication backend with session management, social login, and passwordless, backed by Postgres.",
+			Category:               "Security",
+			DocumentationURL:       "https://supertokens.com/docs/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// No curl/wget in this image; GET /hello via a raw /dev/tcp
+			// connection is the documented check, so it has no HTTP-probe
+			// translation here (see catalog_test.go's tcpOnlyTemplates).
+			Compose: `services:
   supertokens:
     image: registry.supertokens.io/supertokens/supertokens-postgresql:latest
     ports: ["3567:3567"]
@@ -231,15 +232,15 @@ volumes:
       timeout: 5s
       retries: 10
 `,
-	},
-	{
-		ID:                     "goatcounter",
-		Name:                   "GoatCounter",
-		Slogan:                 "A privacy-friendly, open-source web analytics platform that never tracks individual visitors.",
-		Category:               "Analytics",
-		DocumentationURL:       "https://www.goatcounter.com/help",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "goatcounter",
+			Name:                   "GoatCounter",
+			Slogan:                 "A privacy-friendly, open-source web analytics platform that never tracks individual visitors.",
+			Category:               "Analytics",
+			DocumentationURL:       "https://www.goatcounter.com/help",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			Compose: `services:
   goatcounter:
     image: arp242/goatcounter:2.7
     ports: ["8080:8080"]
@@ -251,22 +252,22 @@ volumes:
       timeout: 5s
       retries: 10
 `,
-	},
-	{ //nolint:gosec // POSTGRES_PASSWORD below is a compose magic-var token, not a real credential
-		ID:                     "nodebb",
-		Name:                   "NodeBB",
-		Slogan:                 "A modern forum platform with real-time discussions, SSO, and a plugin ecosystem, backed by Postgres.",
-		Category:               "Communication",
-		DocumentationURL:       "https://docs.nodebb.org/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// No curl/wget in this image; a raw /dev/tcp connect is the
-		// documented check, so it has no HTTP-probe translation here
-		// (see catalog_test.go's tcpOnlyTemplates). The setup.json this
-		// writes at container start is NodeBB's own documented
-		// non-interactive config path; $POSTGRES_PASSWORD is this
-		// service's own real env var (set below), expanded by the
-		// shell at container start, not a magic-var token.
-		Compose: `services:
+		},
+		{ //nolint:gosec // POSTGRES_PASSWORD below is a compose magic-var token, not a real credential
+			ID:                     "nodebb",
+			Name:                   "NodeBB",
+			Slogan:                 "A modern forum platform with real-time discussions, SSO, and a plugin ecosystem, backed by Postgres.",
+			Category:               "Communication",
+			DocumentationURL:       "https://docs.nodebb.org/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// No curl/wget in this image; a raw /dev/tcp connect is the
+			// documented check, so it has no HTTP-probe translation here
+			// (see catalog_test.go's tcpOnlyTemplates). The setup.json this
+			// writes at container start is NodeBB's own documented
+			// non-interactive config path; $POSTGRES_PASSWORD is this
+			// service's own real env var (set below), expanded by the
+			// shell at container start, not a magic-var token.
+			Compose: `services:
   nodebb:
     image: ghcr.io/nodebb/nodebb:latest
     ports: ["4567:4567"]
@@ -315,16 +316,16 @@ volumes:
       timeout: 5s
       retries: 10
 `,
-	},
-	{ //nolint:gosec // SECRET_KEY/MYSQL_PASSWORD below are compose magic-var tokens, not real credentials
-		ID:                     "bugsink",
-		Name:                   "Bugsink",
-		Slogan:                 "A self-hosted, lightweight error tracking server with a Sentry-compatible SDK ingestion API.",
-		Category:               "Monitoring",
-		DocumentationURL:       "https://www.bugsink.com/docs/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Only published under a rolling :latest tag upstream.
-		Compose: `services:
+		},
+		{ //nolint:gosec // SECRET_KEY/MYSQL_PASSWORD below are compose magic-var tokens, not real credentials
+			ID:                     "bugsink",
+			Name:                   "Bugsink",
+			Slogan:                 "A self-hosted, lightweight error tracking server with a Sentry-compatible SDK ingestion API.",
+			Category:               "Monitoring",
+			DocumentationURL:       "https://www.bugsink.com/docs/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Only published under a rolling :latest tag upstream.
+			Compose: `services:
   web:
     image: bugsink/bugsink:latest
     ports: ["8000:8000"]
@@ -355,15 +356,15 @@ volumes:
       timeout: 20s
       retries: 10
 `,
-	},
-	{
-		ID:                     "termix",
-		Name:                   "Termix",
-		Slogan:                 "A web-based SSH, RDP, and VNC terminal manager for organizing and connecting to every server from one dashboard.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://github.com/LukeGus/Termix",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "termix",
+			Name:                   "Termix",
+			Slogan:                 "A web-based SSH, RDP, and VNC terminal manager for organizing and connecting to every server from one dashboard.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://github.com/LukeGus/Termix",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   termix:
     image: ghcr.io/lukegus/termix:2.6.1
     ports: ["8080:8080"]
@@ -383,5 +384,6 @@ volumes:
   guacd:
     image: guacamole/guacd:1.6.0
 `,
-	},
+		},
+	}
 }

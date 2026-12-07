@@ -1,16 +1,17 @@
 package catalog
 
-var media2Templates = []Template{
-	{
-		ID:                     "photoprism",
-		Name:                   "PhotoPrism",
-		Slogan:                 "An AI-powered photo management app that indexes and organizes your library as you own it.",
-		Category:               "Media",
-		DocumentationURL:       "https://docs.photoprism.app/getting-started/docker-compose/",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		// PhotoPrism's official releases use a date-based tag scheme
-		// (YYMMDD) rather than semver.
-		Compose: `services:
+func media2Templates() []Template {
+	return []Template{
+		{
+			ID:                     "photoprism",
+			Name:                   "PhotoPrism",
+			Slogan:                 "An AI-powered photo management app that indexes and organizes your library as you own it.",
+			Category:               "Media",
+			DocumentationURL:       "https://docs.photoprism.app/getting-started/docker-compose/",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			// PhotoPrism's official releases use a date-based tag scheme
+			// (YYMMDD) rather than semver.
+			Compose: `services:
   photoprism:
     image: photoprism/photoprism:260728
     ports: ["2342:2342"]
@@ -28,15 +29,15 @@ var media2Templates = []Template{
       retries: 3
       start_period: 120s
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "planka",
-		Name:                   "Planka",
-		Slogan:                 "A Trello-style kanban board for visualizing and tracking work across a team.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.planka.cloud/docs/installation/docker/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "planka",
+			Name:                   "Planka",
+			Slogan:                 "A Trello-style kanban board for visualizing and tracking work across a team.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.planka.cloud/docs/installation/docker/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   planka:
     image: ghcr.io/plankanban/planka:2.2.1
     ports: ["3000:1337"]
@@ -60,15 +61,15 @@ var media2Templates = []Template{
     volumes:
       - planka_db_data:/var/lib/postgresql/data
 `,
-	},
-	{
-		ID:                     "kavita",
-		Name:                   "Kavita",
-		Slogan:                 "A fast, feature-rich reader server for manga, comics, and ebooks.",
-		Category:               "Media",
-		DocumentationURL:       "https://wiki.kavitareader.com/installation/docker/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "kavita",
+			Name:                   "Kavita",
+			Slogan:                 "A fast, feature-rich reader server for manga, comics, and ebooks.",
+			Category:               "Media",
+			DocumentationURL:       "https://wiki.kavitareader.com/installation/docker/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   kavita:
     image: jvmilazz0/kavita:0.9.1
     ports: ["5000:5000"]
@@ -82,15 +83,15 @@ var media2Templates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "komga",
-		Name:                   "Komga",
-		Slogan:                 "A media server for comics, manga, and digital books with a clean reading interface.",
-		Category:               "Media",
-		DocumentationURL:       "https://komga.org/docs/installation/docker",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "komga",
+			Name:                   "Komga",
+			Slogan:                 "A media server for comics, manga, and digital books with a clean reading interface.",
+			Category:               "Media",
+			DocumentationURL:       "https://komga.org/docs/installation/docker",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   komga:
     image: gotson/komga:1.26.3
     ports: ["25600:25600"]
@@ -104,15 +105,15 @@ var media2Templates = []Template{
       retries: 3
       start_period: 120s
 `,
-	},
-	{
-		ID:                     "lidarr",
-		Name:                   "Lidarr",
-		Slogan:                 "Watches your indexers for new albums from artists you follow and automatically grabs and organizes them.",
-		Category:               "Media",
-		DocumentationURL:       "https://wiki.servarr.com/lidarr",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "lidarr",
+			Name:                   "Lidarr",
+			Slogan:                 "Watches your indexers for new albums from artists you follow and automatically grabs and organizes them.",
+			Category:               "Media",
+			DocumentationURL:       "https://wiki.servarr.com/lidarr",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   lidarr:
     image: lscr.io/linuxserver/lidarr:2.9.6
     ports: ["8686:8686"]
@@ -129,15 +130,15 @@ var media2Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "bazarr",
-		Name:                   "Bazarr",
-		Slogan:                 "Companion to Sonarr and Radarr that finds and downloads subtitles for your media library.",
-		Category:               "Media",
-		DocumentationURL:       "https://wiki.bazarr.media",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "bazarr",
+			Name:                   "Bazarr",
+			Slogan:                 "Companion to Sonarr and Radarr that finds and downloads subtitles for your media library.",
+			Category:               "Media",
+			DocumentationURL:       "https://wiki.bazarr.media",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   bazarr:
     image: lscr.io/linuxserver/bazarr:1.5.1
     ports: ["6767:6767"]
@@ -154,15 +155,15 @@ var media2Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "jackett",
-		Name:                   "Jackett",
-		Slogan:                 "A proxy that translates queries from your media apps into torrent tracker searches.",
-		Category:               "Media",
-		DocumentationURL:       "https://github.com/Jackett/Jackett#readme",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "jackett",
+			Name:                   "Jackett",
+			Slogan:                 "A proxy that translates queries from your media apps into torrent tracker searches.",
+			Category:               "Media",
+			DocumentationURL:       "https://github.com/Jackett/Jackett#readme",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   jackett:
     image: lscr.io/linuxserver/jackett:0.24.2663
     ports: ["9117:9117"]
@@ -180,5 +181,6 @@ var media2Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
+		},
+	}
 }

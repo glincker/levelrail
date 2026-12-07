@@ -39,6 +39,7 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 	msgAgentNoPosture: {"GET /api/v1/security/encryption"},
 	msgAgentNoApprove: {
 		"POST /api/v1/deploy-approvals/{id}/approve",
+		"POST /api/v1/deploy-approvals/batches/{batch}/approve",
 		"POST /api/v1/apps/{name}/repairs/{id}/approve",
 		"POST /api/v1/deploy-approvals/{id}/reject",
 		"POST /api/v1/apps/{name}/pipeline-runs/{id}/approvals/{approval}",

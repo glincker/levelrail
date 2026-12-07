@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -38,7 +39,20 @@ const maxPublisherReview = 400 * 24 * time.Hour
 
 var publisherNamespacePattern = regexp.MustCompile(`^[a-z0-9.-]+(:\d+)?/[a-z0-9][a-z0-9._-]*$`)
 
-var publishers = loadPublishers()
+// publishers parses on first use so CLI start-up does not pay a YAML decode.
+var (
+	publishers     []Publisher
+	publishersOnce sync.Once
+)
+
+func publisherList() []Publisher {
+	publishersOnce.Do(func() {
+		if publishers == nil {
+			publishers = loadPublishers()
+		}
+	})
+	return publishers
+}
 
 // publisherClock is swapped in tests so expiry is deterministic.
 var publisherClock = time.Now
@@ -52,7 +66,7 @@ func loadPublishers() []Publisher {
 }
 
 // Publishers returns the committed allowlist, expired entries included.
-func Publishers() []Publisher { return publishers }
+func Publishers() []Publisher { return publisherList() }
 
 // Validate reports why an entry cannot be trusted: missing proof, missing
 // reviewer, bad dates or an https-less evidence link.
@@ -121,7 +135,7 @@ func verifiedPublisherFor(img, sourceRepo string, now time.Time) bool {
 	if ns == "" || m == nil {
 		return false
 	}
-	for _, p := range publishers {
+	for _, p := range publisherList() {
 		if strings.ToLower(p.Namespace) != ns || p.Validate() != nil || p.Expired(now) {
 			continue
 		}

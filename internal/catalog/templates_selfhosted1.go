@@ -1,14 +1,15 @@
 package catalog
 
-var selfhosted1Templates = []Template{
-	{
-		ID:                     "loki",
-		Name:                   "Grafana Loki",
-		Slogan:                 "A horizontally scalable log aggregation system that indexes labels, not full text, to keep storage cheap.",
-		Category:               "Monitoring",
-		DocumentationURL:       "https://grafana.com/docs/loki/latest",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+func selfhosted1Templates() []Template {
+	return []Template{
+		{
+			ID:                     "loki",
+			Name:                   "Grafana Loki",
+			Slogan:                 "A horizontally scalable log aggregation system that indexes labels, not full text, to keep storage cheap.",
+			Category:               "Monitoring",
+			DocumentationURL:       "https://grafana.com/docs/loki/latest",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   loki:
     image: grafana/loki:3.7.8
     command: ["-config.file=/etc/loki/local-config.yaml"]
@@ -22,15 +23,15 @@ var selfhosted1Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "victoriametrics",
-		Name:                   "VictoriaMetrics",
-		Slogan:                 "A fast, resource-frugal time-series database that speaks the Prometheus query and remote-write APIs. Has no authentication, so point Prometheus-style senders at victoriametrics:8428 from other services in this project, or attach a domain only behind Basic Auth. Not published on the host.",
-		Category:               "Monitoring",
-		DocumentationURL:       "https://docs.victoriametrics.com",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+		},
+		{
+			ID:                     "victoriametrics",
+			Name:                   "VictoriaMetrics",
+			Slogan:                 "A fast, resource-frugal time-series database that speaks the Prometheus query and remote-write APIs. Has no authentication, so point Prometheus-style senders at victoriametrics:8428 from other services in this project, or attach a domain only behind Basic Auth. Not published on the host.",
+			Category:               "Monitoring",
+			DocumentationURL:       "https://docs.victoriametrics.com",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   victoriametrics:
     image: victoriametrics/victoria-metrics:v1.152.0
     command: ["-storageDataPath=/storage", "-retentionPeriod=12"]
@@ -43,15 +44,15 @@ var selfhosted1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "netdata",
-		Name:                   "Netdata",
-		Slogan:                 "Per-second infrastructure metrics with zero configuration and a live dashboard out of the box.",
-		Category:               "Monitoring",
-		DocumentationURL:       "https://learn.netdata.cloud",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+		},
+		{
+			ID:                     "netdata",
+			Name:                   "Netdata",
+			Slogan:                 "Per-second infrastructure metrics with zero configuration and a live dashboard out of the box.",
+			Category:               "Monitoring",
+			DocumentationURL:       "https://learn.netdata.cloud",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   netdata:
     image: netdata/netdata:v2.11.1
     ports: ["19999:19999"]
@@ -66,15 +67,15 @@ var selfhosted1Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "authentik",
-		Name:                   "authentik",
-		Slogan:                 "An identity provider and SSO platform with flows, policies, and support for OIDC, SAML, LDAP, and proxy auth.",
-		Category:               "Security",
-		DocumentationURL:       "https://docs.goauthentik.io",
-		RecommendedMemoryBytes: 2147483648,
-		Compose: `services:
+		},
+		{
+			ID:                     "authentik",
+			Name:                   "authentik",
+			Slogan:                 "An identity provider and SSO platform with flows, policies, and support for OIDC, SAML, LDAP, and proxy auth.",
+			Category:               "Security",
+			DocumentationURL:       "https://docs.goauthentik.io",
+			RecommendedMemoryBytes: 2147483648,
+			Compose: `services:
   authentik:
     image: ghcr.io/goauthentik/server:2026.8.3
     command: ["server"]
@@ -124,15 +125,15 @@ volumes:
     x-levelrail-shared: true
   authentik_db_data:
 `,
-	},
-	{ //nolint:gosec // credential in URL below is a compose magic-var token, not a real credential
-		ID:                     "logto",
-		Name:                   "Logto",
-		Slogan:                 "Modern, developer-first customer identity: sign-in experiences, social login, and OIDC without the plumbing.",
-		Category:               "Security",
-		DocumentationURL:       "https://docs.logto.io",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+		},
+		{ //nolint:gosec // credential in URL below is a compose magic-var token, not a real credential
+			ID:                     "logto",
+			Name:                   "Logto",
+			Slogan:                 "Modern, developer-first customer identity: sign-in experiences, social login, and OIDC without the plumbing.",
+			Category:               "Security",
+			DocumentationURL:       "https://docs.logto.io",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   logto:
     image: svhd/logto:1.43.0
     command: ["sh", "-c", "npm run cli db seed -- --swe && npm start"]
@@ -162,15 +163,15 @@ volumes:
       timeout: 5s
       retries: 5
 `,
-	},
-	{
-		ID:                     "lldap",
-		Name:                   "lldap",
-		Slogan:                 "A lightweight LDAP server with a friendly web UI, built for homelab and small-team authentication.",
-		Category:               "Security",
-		DocumentationURL:       "https://github.com/lldap/lldap",
-		RecommendedMemoryBytes: 134217728,
-		Compose: `services:
+		},
+		{
+			ID:                     "lldap",
+			Name:                   "lldap",
+			Slogan:                 "A lightweight LDAP server with a friendly web UI, built for homelab and small-team authentication.",
+			Category:               "Security",
+			DocumentationURL:       "https://github.com/lldap/lldap",
+			RecommendedMemoryBytes: 134217728,
+			Compose: `services:
   lldap:
     image: lldap/lldap:v0.6.3
     ports: ["17170:17170", "3890:3890"]
@@ -188,15 +189,15 @@ volumes:
       retries: 3
       start_period: 15s
 `,
-	},
-	{
-		ID:                     "2fauth",
-		Name:                   "2FAuth",
-		Slogan:                 "A web app to manage your two-factor authentication accounts and generate one-time codes.",
-		Category:               "Security",
-		DocumentationURL:       "https://docs.2fauth.app",
-		RecommendedMemoryBytes: 134217728,
-		Compose: `services:
+		},
+		{
+			ID:                     "2fauth",
+			Name:                   "2FAuth",
+			Slogan:                 "A web app to manage your two-factor authentication accounts and generate one-time codes.",
+			Category:               "Security",
+			DocumentationURL:       "https://docs.2fauth.app",
+			RecommendedMemoryBytes: 134217728,
+			Compose: `services:
   2fauth:
     image: 2fauth/2fauth:8.0.2
     ports: ["8000:8000"]
@@ -214,15 +215,15 @@ volumes:
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "seaweedfs",
-		Name:                   "SeaweedFS",
-		Slogan:                 "A distributed file and object store with an S3 gateway, built for billions of small files.",
-		Category:               "Storage",
-		DocumentationURL:       "https://github.com/seaweedfs/seaweedfs/wiki",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+		},
+		{
+			ID:                     "seaweedfs",
+			Name:                   "SeaweedFS",
+			Slogan:                 "A distributed file and object store with an S3 gateway, built for billions of small files.",
+			Category:               "Storage",
+			DocumentationURL:       "https://github.com/seaweedfs/seaweedfs/wiki",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   seaweedfs:
     image: chrislusf/seaweedfs:3.99
     command: ["server", "-dir=/data", "-filer", "-master.volumeSizeLimitMB=1024"]
@@ -249,15 +250,15 @@ volumes:
       retries: 3
       start_period: 40s
 `,
-	},
-	{
-		ID:                     "copyparty",
-		Name:                   "copyparty",
-		Slogan:                 "A portable file server with resumable uploads, a media player, and search, in a single small image.",
-		Category:               "Storage",
-		DocumentationURL:       "https://github.com/9001/copyparty",
-		RecommendedMemoryBytes: 268435456,
-		Compose: `services:
+		},
+		{
+			ID:                     "copyparty",
+			Name:                   "copyparty",
+			Slogan:                 "A portable file server with resumable uploads, a media player, and search, in a single small image.",
+			Category:               "Storage",
+			DocumentationURL:       "https://github.com/9001/copyparty",
+			RecommendedMemoryBytes: 268435456,
+			Compose: `services:
   copyparty:
     image: copyparty/ac:1.20.24
     environment:
@@ -273,16 +274,16 @@ volumes:
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "woodpecker",
-		Name:                   "Woodpecker CI",
-		Slogan:                 "A simple, container-native CI engine with a server and an agent, driven by pipelines in your repo.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://woodpecker-ci.org/docs",
-		RecommendedMemoryBytes: 536870912,
-		// WOODPECKER_GITEA_* values are placeholders to edit before deploying: a forge must be configured for login.
-		Compose: `services:
+		},
+		{
+			ID:                     "woodpecker",
+			Name:                   "Woodpecker CI",
+			Slogan:                 "A simple, container-native CI engine with a server and an agent, driven by pipelines in your repo.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://woodpecker-ci.org/docs",
+			RecommendedMemoryBytes: 536870912,
+			// WOODPECKER_GITEA_* values are placeholders to edit before deploying: a forge must be configured for login.
+			Compose: `services:
   woodpecker-server:
     image: woodpeckerci/woodpecker-server:v3.18.1
     ports: ["8000:8000"]
@@ -308,16 +309,16 @@ volumes:
       WOODPECKER_SERVER: woodpecker-server:9000
       WOODPECKER_AGENT_SECRET: $SERVICE_HEX_32_AGENTSECRET
 `,
-	},
-	{
-		ID:                     "sonarqube",
-		Name:                   "SonarQube Community",
-		Slogan:                 "Continuous code quality and security analysis across 30+ languages, with quality gates for every pull request.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://docs.sonarsource.com/sonarqube-community-build",
-		RecommendedMemoryBytes: 3221225472,
-		// Rolling community tag: SonarQube publishes only community, lts, and dated release tags in this form.
-		Compose: `services:
+		},
+		{
+			ID:                     "sonarqube",
+			Name:                   "SonarQube Community",
+			Slogan:                 "Continuous code quality and security analysis across 30+ languages, with quality gates for every pull request.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://docs.sonarsource.com/sonarqube-community-build",
+			RecommendedMemoryBytes: 3221225472,
+			// Rolling community tag: SonarQube publishes only community, lts, and dated release tags in this form.
+			Compose: `services:
   sonarqube:
     image: sonarqube:community
     ports: ["9000:9000"]
@@ -349,15 +350,15 @@ volumes:
       timeout: 5s
       retries: 5
 `,
-	},
-	{
-		ID:                     "jenkins",
-		Name:                   "Jenkins",
-		Slogan:                 "The long-running automation server for building, testing, and deploying with thousands of plugins.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://www.jenkins.io/doc",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+		},
+		{
+			ID:                     "jenkins",
+			Name:                   "Jenkins",
+			Slogan:                 "The long-running automation server for building, testing, and deploying with thousands of plugins.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://www.jenkins.io/doc",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   jenkins:
     image: jenkins/jenkins:2.583
     ports: ["8080:8080", "50000:50000"]
@@ -370,15 +371,15 @@ volumes:
       retries: 3
       start_period: 90s
 `,
-	},
-	{
-		ID:                     "nexus",
-		Name:                   "Sonatype Nexus Repository",
-		Slogan:                 "A universal artifact repository for Maven, npm, Docker, PyPI, and more, with proxying and caching.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://help.sonatype.com/en/sonatype-nexus-repository.html",
-		RecommendedMemoryBytes: 3221225472,
-		Compose: `services:
+		},
+		{
+			ID:                     "nexus",
+			Name:                   "Sonatype Nexus Repository",
+			Slogan:                 "A universal artifact repository for Maven, npm, Docker, PyPI, and more, with proxying and caching.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://help.sonatype.com/en/sonatype-nexus-repository.html",
+			RecommendedMemoryBytes: 3221225472,
+			Compose: `services:
   nexus:
     image: sonatype/nexus3:3.96.3
     ports: ["8081:8081"]
@@ -391,15 +392,15 @@ volumes:
       retries: 3
       start_period: 180s
 `,
-	},
-	{
-		ID:                     "semaphore",
-		Name:                   "Semaphore UI",
-		Slogan:                 "A modern web UI for running Ansible, Terraform, and shell tasks with schedules, history, and access control.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://docs.semaphoreui.com",
-		RecommendedMemoryBytes: 268435456,
-		Compose: `services:
+		},
+		{
+			ID:                     "semaphore",
+			Name:                   "Semaphore UI",
+			Slogan:                 "A modern web UI for running Ansible, Terraform, and shell tasks with schedules, history, and access control.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://docs.semaphoreui.com",
+			RecommendedMemoryBytes: 268435456,
+			Compose: `services:
   semaphore:
     image: semaphoreui/semaphore:v2.19.14
     ports: ["3000:3000"]
@@ -420,5 +421,6 @@ volumes:
       retries: 3
       start_period: 30s
 `,
-	},
+		},
+	}
 }

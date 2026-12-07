@@ -1,14 +1,15 @@
 package catalog
 
-var productivity3Templates = []Template{
-	{
-		ID:                     "tandoor-recipes",
-		Name:                   "Tandoor Recipes",
-		Slogan:                 "A recipe manager and meal planner with shopping lists and shared cookbooks.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.tandoor.dev/install/docker/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+func productivity3Templates() []Template {
+	return []Template{
+		{
+			ID:                     "tandoor-recipes",
+			Name:                   "Tandoor Recipes",
+			Slogan:                 "A recipe manager and meal planner with shopping lists and shared cookbooks.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.tandoor.dev/install/docker/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   tandoor:
     image: vabene1111/recipes:2.6.15
     ports: ["8080:80"]
@@ -39,15 +40,15 @@ var productivity3Templates = []Template{
     volumes:
       - tandoor_db_data:/var/lib/postgresql/data
 `,
-	},
-	{
-		ID:                     "homebox",
-		Name:                   "Homebox",
-		Slogan:                 "A home inventory and organization system for tracking what you own and where it is.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://homebox.software/en/quick-start/install/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "homebox",
+			Name:                   "Homebox",
+			Slogan:                 "A home inventory and organization system for tracking what you own and where it is.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://homebox.software/en/quick-start/install/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   homebox:
     image: ghcr.io/sysadminsmedia/homebox:0.11.1
     ports: ["7745:7745"]
@@ -61,15 +62,15 @@ var productivity3Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "dokuwiki",
-		Name:                   "DokuWiki",
-		Slogan:                 "A simple, database-free wiki that stores pages as plain text files, easy to back up.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://www.dokuwiki.org/manual",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "dokuwiki",
+			Name:                   "DokuWiki",
+			Slogan:                 "A simple, database-free wiki that stores pages as plain text files, easy to back up.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://www.dokuwiki.org/manual",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			Compose: `services:
   dokuwiki:
     image: lscr.io/linuxserver/dokuwiki:2026-07-14c-ls325
     ports: ["80:80"]
@@ -86,15 +87,15 @@ var productivity3Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "etherpad",
-		Name:                   "Etherpad",
-		Slogan:                 "A real-time collaborative editor for documents, with plugins and a clean export story.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.etherpad.org",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "etherpad",
+			Name:                   "Etherpad",
+			Slogan:                 "A real-time collaborative editor for documents, with plugins and a clean export story.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.etherpad.org",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   etherpad:
     image: etherpad/etherpad:2.2.4
     ports: ["9001:9001"]
@@ -110,15 +111,15 @@ var productivity3Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "shiori",
-		Name:                   "Shiori",
-		Slogan:                 "A simple bookmark manager with offline archiving, built as a single Go binary.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://github.com/go-shiori/shiori/tree/master/docs",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "shiori",
+			Name:                   "Shiori",
+			Slogan:                 "A simple bookmark manager with offline archiving, built as a single Go binary.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://github.com/go-shiori/shiori/tree/master/docs",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			Compose: `services:
   shiori:
     image: ghcr.io/go-shiori/shiori:v1.7.1
     ports: ["8080:8080"]
@@ -131,15 +132,15 @@ var productivity3Templates = []Template{
       retries: 3
       start_period: 15s
 `,
-	},
-	{
-		ID:                     "flatnotes",
-		Name:                   "flatnotes",
-		Slogan:                 "A database-less note-taking app that keeps notes as plain Markdown files.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://github.com/dullage/flatnotes/wiki",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "flatnotes",
+			Name:                   "flatnotes",
+			Slogan:                 "A database-less note-taking app that keeps notes as plain Markdown files.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://github.com/dullage/flatnotes/wiki",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			Compose: `services:
   flatnotes:
     image: dullage/flatnotes:v5.5.5
     ports: ["8080:8080"]
@@ -157,5 +158,6 @@ var productivity3Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
+		},
+	}
 }

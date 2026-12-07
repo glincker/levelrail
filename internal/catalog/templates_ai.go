@@ -1,14 +1,15 @@
 package catalog
 
-var aiTemplates = []Template{
-	{
-		ID:                     "open-webui",
-		Name:                   "Open WebUI",
-		Slogan:                 "A self-hosted chat interface for running local large language models through Ollama.",
-		Category:               "AI",
-		DocumentationURL:       "https://docs.openwebui.com",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+func aiTemplates() []Template {
+	return []Template{
+		{
+			ID:                     "open-webui",
+			Name:                   "Open WebUI",
+			Slogan:                 "A self-hosted chat interface for running local large language models through Ollama.",
+			Category:               "AI",
+			DocumentationURL:       "https://docs.openwebui.com",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   ollama:
     image: ollama/ollama:0.33.3
     volumes:
@@ -27,15 +28,15 @@ var aiTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "linkwarden",
-		Name:                   "Linkwarden",
-		Slogan:                 "A bookmark manager that archives full page snapshots, not just links, so pages stay readable.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.linkwarden.app/self-hosting/setup",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "linkwarden",
+			Name:                   "Linkwarden",
+			Slogan:                 "A bookmark manager that archives full page snapshots, not just links, so pages stay readable.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.linkwarden.app/self-hosting/setup",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   linkwarden:
     image: ghcr.io/linkwarden/linkwarden:v2.9.3
     ports: ["3000:3000"]
@@ -68,15 +69,15 @@ var aiTemplates = []Template{
     volumes:
       - linkwarden_meili_data:/meili_data
 `,
-	},
-	{
-		ID:                     "ollama",
-		Name:                   "Ollama",
-		Slogan:                 "A local LLM runtime with an HTTP API. Pull any model yourself once it's running.",
-		Category:               "AI",
-		DocumentationURL:       "https://github.com/ollama/ollama",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "ollama",
+			Name:                   "Ollama",
+			Slogan:                 "A local LLM runtime with an HTTP API. Pull any model yourself once it's running.",
+			Category:               "AI",
+			DocumentationURL:       "https://github.com/ollama/ollama",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   ollama:
     image: ollama/ollama:0.33.3
     ports: ["11434:11434"]
@@ -88,21 +89,21 @@ var aiTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	// The five ollama-* entries pin an explicit parameter-size tag, not
-	// a bare alias (Ollama's default can change under a bare alias).
-	// RecommendedMemoryBytes is Q4 quantization's rule of thumb: ~0.6 GB
-	// per billion parameters plus ~1.5 GB overhead, rounded up to a
-	// whole GiB. The auto-pull command polls "ollama list" for
-	// readiness instead of a fixed sleep.
-	{
-		ID:                     "ollama-mistral",
-		Name:                   "Ollama: Mistral 7B",
-		Slogan:                 "Mistral's 7B instruct model, served locally through Ollama's HTTP API.",
-		Category:               "AI",
-		DocumentationURL:       "https://ollama.com/library/mistral",
-		RecommendedMemoryBytes: 6 * 1024 * 1024 * 1024, // 7B * 0.6 GB/B + 1.5 GB overhead ~= 5.7 GB
-		Compose: `services:
+		},
+		// The five ollama-* entries pin an explicit parameter-size tag, not
+		// a bare alias (Ollama's default can change under a bare alias).
+		// RecommendedMemoryBytes is Q4 quantization's rule of thumb: ~0.6 GB
+		// per billion parameters plus ~1.5 GB overhead, rounded up to a
+		// whole GiB. The auto-pull command polls "ollama list" for
+		// readiness instead of a fixed sleep.
+		{
+			ID:                     "ollama-mistral",
+			Name:                   "Ollama: Mistral 7B",
+			Slogan:                 "Mistral's 7B instruct model, served locally through Ollama's HTTP API.",
+			Category:               "AI",
+			DocumentationURL:       "https://ollama.com/library/mistral",
+			RecommendedMemoryBytes: 6 * 1024 * 1024 * 1024, // 7B * 0.6 GB/B + 1.5 GB overhead ~= 5.7 GB
+			Compose: `services:
   ollama:
     image: ollama/ollama:0.33.3
     ports: ["11434:11434"]
@@ -115,15 +116,15 @@ var aiTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "ollama-llama3",
-		Name:                   "Ollama: Llama 3 8B",
-		Slogan:                 "Meta's Llama 3 8B model, served locally through Ollama's HTTP API.",
-		Category:               "AI",
-		DocumentationURL:       "https://ollama.com/library/llama3",
-		RecommendedMemoryBytes: 7 * 1024 * 1024 * 1024, // 8B * 0.6 GB/B + 1.5 GB overhead ~= 6.3 GB
-		Compose: `services:
+		},
+		{
+			ID:                     "ollama-llama3",
+			Name:                   "Ollama: Llama 3 8B",
+			Slogan:                 "Meta's Llama 3 8B model, served locally through Ollama's HTTP API.",
+			Category:               "AI",
+			DocumentationURL:       "https://ollama.com/library/llama3",
+			RecommendedMemoryBytes: 7 * 1024 * 1024 * 1024, // 8B * 0.6 GB/B + 1.5 GB overhead ~= 6.3 GB
+			Compose: `services:
   ollama:
     image: ollama/ollama:0.33.3
     ports: ["11434:11434"]
@@ -136,15 +137,15 @@ var aiTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "ollama-qwen",
-		Name:                   "Ollama: Qwen 2.5 7B",
-		Slogan:                 "Alibaba's Qwen 2.5 7B model, served locally through Ollama's HTTP API.",
-		Category:               "AI",
-		DocumentationURL:       "https://ollama.com/library/qwen2.5",
-		RecommendedMemoryBytes: 6 * 1024 * 1024 * 1024, // 7B * 0.6 GB/B + 1.5 GB overhead ~= 5.7 GB
-		Compose: `services:
+		},
+		{
+			ID:                     "ollama-qwen",
+			Name:                   "Ollama: Qwen 2.5 7B",
+			Slogan:                 "Alibaba's Qwen 2.5 7B model, served locally through Ollama's HTTP API.",
+			Category:               "AI",
+			DocumentationURL:       "https://ollama.com/library/qwen2.5",
+			RecommendedMemoryBytes: 6 * 1024 * 1024 * 1024, // 7B * 0.6 GB/B + 1.5 GB overhead ~= 5.7 GB
+			Compose: `services:
   ollama:
     image: ollama/ollama:0.33.3
     ports: ["11434:11434"]
@@ -157,15 +158,15 @@ var aiTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "ollama-phi",
-		Name:                   "Ollama: Phi-3 Mini",
-		Slogan:                 "Microsoft's Phi-3 Mini (3.8B), the smallest model in this catalog, good for constrained nodes.",
-		Category:               "AI",
-		DocumentationURL:       "https://ollama.com/library/phi3",
-		RecommendedMemoryBytes: 4 * 1024 * 1024 * 1024, // 3.8B * 0.6 GB/B + 1.5 GB overhead ~= 3.8 GB
-		Compose: `services:
+		},
+		{
+			ID:                     "ollama-phi",
+			Name:                   "Ollama: Phi-3 Mini",
+			Slogan:                 "Microsoft's Phi-3 Mini (3.8B), the smallest model in this catalog, good for constrained nodes.",
+			Category:               "AI",
+			DocumentationURL:       "https://ollama.com/library/phi3",
+			RecommendedMemoryBytes: 4 * 1024 * 1024 * 1024, // 3.8B * 0.6 GB/B + 1.5 GB overhead ~= 3.8 GB
+			Compose: `services:
   ollama:
     image: ollama/ollama:0.33.3
     ports: ["11434:11434"]
@@ -178,15 +179,15 @@ var aiTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "ollama-deepseek",
-		Name:                   "Ollama: DeepSeek-R1 7B",
-		Slogan:                 "DeepSeek's R1 distilled 7B reasoning model, served locally through Ollama's HTTP API.",
-		Category:               "AI",
-		DocumentationURL:       "https://ollama.com/library/deepseek-r1",
-		RecommendedMemoryBytes: 6 * 1024 * 1024 * 1024, // 7B * 0.6 GB/B + 1.5 GB overhead ~= 5.7 GB
-		Compose: `services:
+		},
+		{
+			ID:                     "ollama-deepseek",
+			Name:                   "Ollama: DeepSeek-R1 7B",
+			Slogan:                 "DeepSeek's R1 distilled 7B reasoning model, served locally through Ollama's HTTP API.",
+			Category:               "AI",
+			DocumentationURL:       "https://ollama.com/library/deepseek-r1",
+			RecommendedMemoryBytes: 6 * 1024 * 1024 * 1024, // 7B * 0.6 GB/B + 1.5 GB overhead ~= 5.7 GB
+			Compose: `services:
   ollama:
     image: ollama/ollama:0.33.3
     ports: ["11434:11434"]
@@ -199,5 +200,6 @@ var aiTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
+		},
+	}
 }

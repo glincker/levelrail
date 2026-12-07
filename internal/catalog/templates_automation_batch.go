@@ -6,15 +6,16 @@ package catalog
 // injection, no cap_add/sysctls, no volumes_from, no UDP ports. Several
 // upstream multi-service templates were simplified or dropped outright
 // where the gap had no real translation (see the PR description).
-var automationBatchTemplates = []Template{
-	{
-		ID:                     "n8n-postgres",
-		Name:                   "n8n (Postgres)",
-		Slogan:                 "n8n backed by Postgres instead of its default SQLite file, for production workflow volumes.",
-		Category:               "Automation",
-		DocumentationURL:       "https://docs.n8n.io/hosting/installation/server-setups/postgresql/",
-		RecommendedMemoryBytes: 1073741824, // 1Gi
-		Compose: `services:
+func automationBatchTemplates() []Template {
+	return []Template{
+		{
+			ID:                     "n8n-postgres",
+			Name:                   "n8n (Postgres)",
+			Slogan:                 "n8n backed by Postgres instead of its default SQLite file, for production workflow volumes.",
+			Category:               "Automation",
+			DocumentationURL:       "https://docs.n8n.io/hosting/installation/server-setups/postgresql/",
+			RecommendedMemoryBytes: 1073741824, // 1Gi
+			Compose: `services:
   n8n:
     image: n8nio/n8n:2.10.2
     ports: ["5678:5678"]
@@ -52,15 +53,15 @@ var automationBatchTemplates = []Template{
       timeout: 5s
       retries: 5
 `,
-	},
-	{
-		ID:                     "flowise-postgres",
-		Name:                   "Flowise (Postgres + Qdrant)",
-		Slogan:                 "Flowise with a Postgres record manager, a Redis cache, and a Qdrant vector store, for production RAG flows.",
-		Category:               "AI",
-		DocumentationURL:       "https://docs.flowiseai.com",
-		RecommendedMemoryBytes: 2147483648, // 2Gi
-		Compose: `services:
+		},
+		{
+			ID:                     "flowise-postgres",
+			Name:                   "Flowise (Postgres + Qdrant)",
+			Slogan:                 "Flowise with a Postgres record manager, a Redis cache, and a Qdrant vector store, for production RAG flows.",
+			Category:               "AI",
+			DocumentationURL:       "https://docs.flowiseai.com",
+			RecommendedMemoryBytes: 2147483648, // 2Gi
+			Compose: `services:
   flowise:
     image: flowiseai/flowise:3.1.4
     ports: ["3000:3000"]
@@ -132,21 +133,21 @@ var automationBatchTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		// budibase.docker.scarf.sh is budibase's own self-hosted
-		// distribution channel (a scarf.sh analytics proxy in front of
-		// the real images); self-hosters pin :latest and rely on an
-		// external updater by upstream's own convention, so that is
-		// kept here rather than guessing a version tag that does not
-		// exist in this channel.
-		ID:                     "budibase",
-		Name:                   "Budibase",
-		Slogan:                 "An open-source low-code platform for building internal tools, forms, and admin panels.",
-		Category:               "Applications",
-		DocumentationURL:       "https://docs.budibase.com/docs/docker-compose",
-		RecommendedMemoryBytes: 2147483648, // 2Gi
-		Compose: `services:
+		},
+		{
+			// budibase.docker.scarf.sh is budibase's own self-hosted
+			// distribution channel (a scarf.sh analytics proxy in front of
+			// the real images); self-hosters pin :latest and rely on an
+			// external updater by upstream's own convention, so that is
+			// kept here rather than guessing a version tag that does not
+			// exist in this channel.
+			ID:                     "budibase",
+			Name:                   "Budibase",
+			Slogan:                 "An open-source low-code platform for building internal tools, forms, and admin panels.",
+			Category:               "Applications",
+			DocumentationURL:       "https://docs.budibase.com/docs/docker-compose",
+			RecommendedMemoryBytes: 2147483648, // 2Gi
+			Compose: `services:
   app-service:
     image: budibase.docker.scarf.sh/budibase/apps:latest
     environment:
@@ -249,15 +250,15 @@ var automationBatchTemplates = []Template{
       timeout: 10s
       retries: 5
 `,
-	},
-	{
-		ID:                     "lowcoder",
-		Name:                   "Lowcoder",
-		Slogan:                 "An open-source low-code platform for building internal apps, dashboards, and workflows with drag-and-drop.",
-		Category:               "Applications",
-		DocumentationURL:       "https://docs.lowcoder.cloud",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "lowcoder",
+			Name:                   "Lowcoder",
+			Slogan:                 "An open-source low-code platform for building internal apps, dashboards, and workflows with drag-and-drop.",
+			Category:               "Applications",
+			DocumentationURL:       "https://docs.lowcoder.cloud",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   lowcoder:
     image: lowcoderorg/lowcoder-ce:2.7.6
     ports: ["3000:3000"]
@@ -274,15 +275,15 @@ var automationBatchTemplates = []Template{
       retries: 5
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "uptime-kuma-mariadb",
-		Name:                   "Uptime Kuma (MariaDB)",
-		Slogan:                 "Uptime Kuma with a MariaDB sidecar provisioned, for the setups that opt out of its default SQLite file.",
-		Category:               "Monitoring",
-		DocumentationURL:       "https://github.com/louislam/uptime-kuma/wiki",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "uptime-kuma-mariadb",
+			Name:                   "Uptime Kuma (MariaDB)",
+			Slogan:                 "Uptime Kuma with a MariaDB sidecar provisioned, for the setups that opt out of its default SQLite file.",
+			Category:               "Monitoring",
+			DocumentationURL:       "https://github.com/louislam/uptime-kuma/wiki",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   uptime-kuma:
     image: louislam/uptime-kuma:2
     ports: ["3001:3001"]
@@ -311,18 +312,18 @@ var automationBatchTemplates = []Template{
       timeout: 10s
       retries: 5
 `,
-	},
-	{
-		// Tag not independently verified against a live registry in
-		// this environment; the image repository (Amazon ECR Public) is
-		// correct and matches upstream's own self-host instructions.
-		ID:                     "openobserve",
-		Name:                   "OpenObserve",
-		Slogan:                 "A lightweight, single-binary observability platform for logs, metrics, and traces with a built-in UI.",
-		Category:               "Monitoring",
-		DocumentationURL:       "https://openobserve.ai/docs",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			// Tag not independently verified against a live registry in
+			// this environment; the image repository (Amazon ECR Public) is
+			// correct and matches upstream's own self-host instructions.
+			ID:                     "openobserve",
+			Name:                   "OpenObserve",
+			Slogan:                 "A lightweight, single-binary observability platform for logs, metrics, and traces with a built-in UI.",
+			Category:               "Monitoring",
+			DocumentationURL:       "https://openobserve.ai/docs",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   openobserve:
     image: public.ecr.aws/zinclabs/openobserve:v0.90.0
     ports: ["5080:5080"]
@@ -340,15 +341,15 @@ var automationBatchTemplates = []Template{
       retries: 5
       start_period: 60s
 `,
-	},
-	{ //nolint:gosec // SEAFILE_MYSQL_DB_PASSWORD/INIT_SEAFILE_MYSQL_ROOT_PASSWORD below are compose magic-var tokens, not real credentials
-		ID:                     "seafile",
-		Name:                   "Seafile",
-		Slogan:                 "Self-hosted file sync and share with real file-level versioning and client-side encryption options.",
-		Category:               "Storage",
-		DocumentationURL:       "https://manual.seafile.com",
-		RecommendedMemoryBytes: 1073741824, // 1Gi
-		Compose: `services:
+		},
+		{ //nolint:gosec // SEAFILE_MYSQL_DB_PASSWORD/INIT_SEAFILE_MYSQL_ROOT_PASSWORD below are compose magic-var tokens, not real credentials
+			ID:                     "seafile",
+			Name:                   "Seafile",
+			Slogan:                 "Self-hosted file sync and share with real file-level versioning and client-side encryption options.",
+			Category:               "Storage",
+			DocumentationURL:       "https://manual.seafile.com",
+			RecommendedMemoryBytes: 1073741824, // 1Gi
+			Compose: `services:
   seafile:
     image: seafileltd/seafile-mc:13.0.28
     ports: ["8080:80"]
@@ -397,18 +398,18 @@ var automationBatchTemplates = []Template{
     image: memcached:latest
     entrypoint: ["memcached", "-m", "256"]
 `,
-	},
-	{
-		// Only published under rolling sha/edge/nightly tags upstream,
-		// no pinned semver release exists on this image's registry; edge
-		// is upstream's own recommended "stable rolling" tag.
-		ID:                     "actualbudget",
-		Name:                   "Actual Budget",
-		Slogan:                 "A local-first personal finance and budgeting app with multi-device sync you fully own.",
-		Category:               "Finance",
-		DocumentationURL:       "https://actualbudget.org/docs/install/docker",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			// Only published under rolling sha/edge/nightly tags upstream,
+			// no pinned semver release exists on this image's registry; edge
+			// is upstream's own recommended "stable rolling" tag.
+			ID:                     "actualbudget",
+			Name:                   "Actual Budget",
+			Slogan:                 "A local-first personal finance and budgeting app with multi-device sync you fully own.",
+			Category:               "Finance",
+			DocumentationURL:       "https://actualbudget.org/docs/install/docker",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   actual:
     image: actualbudget/actual-server:edge
     ports: ["5006:5006"]
@@ -423,15 +424,15 @@ var automationBatchTemplates = []Template{
       retries: 5
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "linkding-plus",
-		Name:                   "Linkding Plus",
-		Slogan:                 "Linkding's extended image with full-page snapshot archiving bundled in, for bookmarks that must survive link rot.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://linkding.link",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "linkding-plus",
+			Name:                   "Linkding Plus",
+			Slogan:                 "Linkding's extended image with full-page snapshot archiving bundled in, for bookmarks that must survive link rot.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://linkding.link",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   linkding-plus:
     image: sissbruecker/linkding:1.47.0-plus
     ports: ["9090:9090"]
@@ -447,20 +448,20 @@ var automationBatchTemplates = []Template{
       retries: 5
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "espocrm",
-		Name:                   "EspoCRM",
-		Slogan:                 "An open-source CRM for managing sales, support, and customer relationships end to end.",
-		Category:               "Applications",
-		DocumentationURL:       "https://docs.espocrm.com",
-		RecommendedMemoryBytes: 1073741824, // 1Gi
-		// Upstream's compose also ships espocrm-daemon and
-		// espocrm-websocket sidecars via volumes_from, which this
-		// platform's Compose subset doesn't support; both are optional
-		// background workers (scheduled jobs, live notifications), so
-		// dropping them keeps the core CRM fully functional.
-		Compose: `services:
+		},
+		{
+			ID:                     "espocrm",
+			Name:                   "EspoCRM",
+			Slogan:                 "An open-source CRM for managing sales, support, and customer relationships end to end.",
+			Category:               "Applications",
+			DocumentationURL:       "https://docs.espocrm.com",
+			RecommendedMemoryBytes: 1073741824, // 1Gi
+			// Upstream's compose also ships espocrm-daemon and
+			// espocrm-websocket sidecars via volumes_from, which this
+			// platform's Compose subset doesn't support; both are optional
+			// background workers (scheduled jobs, live notifications), so
+			// dropping them keeps the core CRM fully functional.
+			Compose: `services:
   espocrm:
     image: espocrm/espocrm:10
     ports: ["8080:80"]
@@ -499,5 +500,6 @@ var automationBatchTemplates = []Template{
       retries: 5
       start_period: 15s
 `,
-	},
+		},
+	}
 }

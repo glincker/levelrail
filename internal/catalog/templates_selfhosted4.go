@@ -1,17 +1,18 @@
 package catalog
 
-var selfhosted4Templates = []Template{
-	{
-		ID:                     "karakeep",
-		Name:                   "Karakeep",
-		Slogan:                 "A self-hosted bookmark, note, and read-it-later manager with full-text search and tagging.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.karakeep.app",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// The optional headless-Chrome sidecar (full-page screenshots) and
-		// OpenAI-powered auto-tagging are both left out: neither is
-		// required for bookmarking, search, or the reading view to work.
-		Compose: `services:
+func selfhosted4Templates() []Template {
+	return []Template{
+		{
+			ID:                     "karakeep",
+			Name:                   "Karakeep",
+			Slogan:                 "A self-hosted bookmark, note, and read-it-later manager with full-text search and tagging.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.karakeep.app",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// The optional headless-Chrome sidecar (full-page screenshots) and
+			// OpenAI-powered auto-tagging are both left out: neither is
+			// required for bookmarking, search, or the reading view to work.
+			Compose: `services:
   karakeep:
     image: ghcr.io/karakeep-app/karakeep:0.33.2
     ports: ["3000:3000"]
@@ -38,15 +39,15 @@ var selfhosted4Templates = []Template{
     volumes:
       - karakeep_meili_data:/meili_data
 `,
-	},
-	{
-		ID:                     "flaresolverr",
-		Name:                   "FlareSolverr",
-		Slogan:                 "A headless-browser proxy that solves Cloudflare and DDoS-Guard challenges for other self-hosted tools.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://github.com/FlareSolverr/FlareSolverr",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "flaresolverr",
+			Name:                   "FlareSolverr",
+			Slogan:                 "A headless-browser proxy that solves Cloudflare and DDoS-Guard challenges for other self-hosted tools.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://github.com/FlareSolverr/FlareSolverr",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   flaresolverr:
     image: ghcr.io/flaresolverr/flaresolverr:v3.5.0
     ports: ["8191:8191"]
@@ -60,15 +61,15 @@ var selfhosted4Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "autobrr",
-		Name:                   "autobrr",
-		Slogan:                 "Matches torrent releases from your indexers against filters and pushes hits straight to your download client.",
-		Category:               "Automation",
-		DocumentationURL:       "https://autobrr.com/installation/docker",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "autobrr",
+			Name:                   "autobrr",
+			Slogan:                 "Matches torrent releases from your indexers against filters and pushes hits straight to your download client.",
+			Category:               "Automation",
+			DocumentationURL:       "https://autobrr.com/installation/docker",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   autobrr:
     image: ghcr.io/autobrr/autobrr:v1.87.0
     ports: ["7474:7474"]
@@ -85,19 +86,19 @@ var selfhosted4Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "kopia",
-		Name:                   "Kopia",
-		Slogan:                 "Fast, incremental, encrypted backups to a repository, driven from a web UI instead of a cron script.",
-		Category:               "Storage",
-		DocumentationURL:       "https://kopia.io/docs/installation/#quick-setup-using-docker",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Connects to (or creates, on first boot) a repository on a local
-		// volume rather than a cloud target, so this works with no extra
-		// credentials. The server's self-signed cert is why the
-		// healthcheck curls with -k.
-		Compose: `services:
+		},
+		{
+			ID:                     "kopia",
+			Name:                   "Kopia",
+			Slogan:                 "Fast, incremental, encrypted backups to a repository, driven from a web UI instead of a cron script.",
+			Category:               "Storage",
+			DocumentationURL:       "https://kopia.io/docs/installation/#quick-setup-using-docker",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Connects to (or creates, on first boot) a repository on a local
+			// volume rather than a cloud target, so this works with no extra
+			// credentials. The server's self-signed cert is why the
+			// healthcheck curls with -k.
+			Compose: `services:
   kopia:
     image: kopia/kopia:0.19.0
     ports: ["51515:51515"]
@@ -118,15 +119,15 @@ var selfhosted4Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "pingvin-share",
-		Name:                   "Pingvin Share",
-		Slogan:                 "A self-hosted, ad-free alternative to WeTransfer for sending files with expiring links.",
-		Category:               "Storage",
-		DocumentationURL:       "https://github.com/stonith404/pingvin-share",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "pingvin-share",
+			Name:                   "Pingvin Share",
+			Slogan:                 "A self-hosted, ad-free alternative to WeTransfer for sending files with expiring links.",
+			Category:               "Storage",
+			DocumentationURL:       "https://github.com/stonith404/pingvin-share",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   pingvin-share:
     image: stonith404/pingvin-share:v1.13.0
     ports: ["3000:3000"]
@@ -142,17 +143,17 @@ var selfhosted4Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{ //nolint:gosec // MYSQL_PORT_3306_TCP_ADDR/APP_KEY below are compose magic-var tokens and a service hostname, not real credentials
-		ID:                     "snipe-it",
-		Name:                   "Snipe-IT",
-		Slogan:                 "IT asset management for tracking hardware, licenses, and accessories, and who currently has what.",
-		Category:               "Infrastructure",
-		DocumentationURL:       "https://snipe-it.readme.io/docs/docker",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// A raw 32 char APP_KEY is a valid AES-256 key; base64: plus a
-		// 32 char token would decode to only 24 bytes.
-		Compose: `services:
+		},
+		{ //nolint:gosec // MYSQL_PORT_3306_TCP_ADDR/APP_KEY below are compose magic-var tokens and a service hostname, not real credentials
+			ID:                     "snipe-it",
+			Name:                   "Snipe-IT",
+			Slogan:                 "IT asset management for tracking hardware, licenses, and accessories, and who currently has what.",
+			Category:               "Infrastructure",
+			DocumentationURL:       "https://snipe-it.readme.io/docs/docker",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// A raw 32 char APP_KEY is a valid AES-256 key; base64: plus a
+			// 32 char token would decode to only 24 bytes.
+			Compose: `services:
   snipeit:
     image: snipe/snipe-it:v7.1.16
     ports: ["8080:80"]
@@ -182,15 +183,15 @@ var selfhosted4Templates = []Template{
     volumes:
       - snipeit_db_data:/var/lib/mysql
 `,
-	},
-	{
-		ID:                     "speedtest-tracker",
-		Name:                   "Speedtest Tracker",
-		Slogan:                 "Runs Ookla speed tests on a schedule and charts your connection's throughput, latency, and jitter over time.",
-		Category:               "Monitoring",
-		DocumentationURL:       "https://docs.speedtest-tracker.dev",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "speedtest-tracker",
+			Name:                   "Speedtest Tracker",
+			Slogan:                 "Runs Ookla speed tests on a schedule and charts your connection's throughput, latency, and jitter over time.",
+			Category:               "Monitoring",
+			DocumentationURL:       "https://docs.speedtest-tracker.dev",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   speedtest-tracker:
     image: lscr.io/linuxserver/speedtest-tracker:v1.15.0-ls174
     ports: ["8765:80"]
@@ -210,19 +211,19 @@ var selfhosted4Templates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "technitium-dns",
-		Name:                   "Technitium DNS Server",
-		Slogan:                 "A full-featured authoritative and recursive DNS server with DNS-over-HTTPS/TLS and a web console.",
-		Category:               "Infrastructure",
-		DocumentationURL:       "https://technitium.com/dns/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Real deployments also expose DNS on 53/tcp+udp; this platform
-		// tracks a single container port per service, so only the web
-		// console is reachable here, same limitation as this catalog's
-		// existing pi-hole and adguard-home entries.
-		Compose: `services:
+		},
+		{
+			ID:                     "technitium-dns",
+			Name:                   "Technitium DNS Server",
+			Slogan:                 "A full-featured authoritative and recursive DNS server with DNS-over-HTTPS/TLS and a web console.",
+			Category:               "Infrastructure",
+			DocumentationURL:       "https://technitium.com/dns/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Real deployments also expose DNS on 53/tcp+udp; this platform
+			// tracks a single container port per service, so only the web
+			// console is reachable here, same limitation as this catalog's
+			// existing pi-hole and adguard-home entries.
+			Compose: `services:
   technitium-dns:
     image: technitium/dns-server:15.5.1
     ports: ["5380:5380"]
@@ -238,15 +239,15 @@ var selfhosted4Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "drawio",
-		Name:                   "draw.io",
-		Slogan:                 "A self-hosted diagramming and whiteboarding editor for flowcharts, architecture diagrams, and more.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://www.drawio.com/doc/faq/docker",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "drawio",
+			Name:                   "draw.io",
+			Slogan:                 "A self-hosted diagramming and whiteboarding editor for flowcharts, architecture diagrams, and more.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://www.drawio.com/doc/faq/docker",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   drawio:
     image: jgraph/drawio:29.0.3
     ports: ["8080:8080"]
@@ -257,15 +258,15 @@ var selfhosted4Templates = []Template{
       retries: 3
       start_period: 15s
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "postiz",
-		Name:                   "Postiz",
-		Slogan:                 "Schedules and publishes posts across social platforms from one calendar, with basic analytics.",
-		Category:               "Communication",
-		DocumentationURL:       "https://docs.postiz.com/installation/docker",
-		RecommendedMemoryBytes: 1073741824, // 1Gi
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "postiz",
+			Name:                   "Postiz",
+			Slogan:                 "Schedules and publishes posts across social platforms from one calendar, with basic analytics.",
+			Category:               "Communication",
+			DocumentationURL:       "https://docs.postiz.com/installation/docker",
+			RecommendedMemoryBytes: 1073741824, // 1Gi
+			Compose: `services:
   postiz:
     image: ghcr.io/gitroomhq/postiz-app:v2.23.0
     ports: ["5000:5000"]
@@ -304,21 +305,21 @@ var selfhosted4Templates = []Template{
     volumes:
       - postiz_redis_data:/data
 `,
-	},
-	{
-		ID:                     "stalwart",
-		Name:                   "Stalwart Mail Server",
-		Slogan:                 "An all-in-one SMTP, IMAP, JMAP, and WebDAV mail server in a single lightweight container.",
-		Category:               "Communication",
-		DocumentationURL:       "https://stalw.art/docs/install/platform/docker/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// First boot generates an admin password and prints it to the
-		// container logs; sign in at the management console to finish
-		// domain and mailbox setup. Only the management/JMAP HTTP port is
-		// reachable here; real mail transport ports (25, 143, 465, 587,
-		// 993) aren't exposed by this platform's single-port-per-service
-		// model.
-		Compose: `services:
+		},
+		{
+			ID:                     "stalwart",
+			Name:                   "Stalwart Mail Server",
+			Slogan:                 "An all-in-one SMTP, IMAP, JMAP, and WebDAV mail server in a single lightweight container.",
+			Category:               "Communication",
+			DocumentationURL:       "https://stalw.art/docs/install/platform/docker/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// First boot generates an admin password and prints it to the
+			// container logs; sign in at the management console to finish
+			// domain and mailbox setup. Only the management/JMAP HTTP port is
+			// reachable here; real mail transport ports (25, 143, 465, 587,
+			// 993) aren't exposed by this platform's single-port-per-service
+			// model.
+			Compose: `services:
   stalwart:
     image: stalwartlabs/stalwart:v0.16.23
     ports: ["8080:8080"]
@@ -332,18 +333,18 @@ var selfhosted4Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "tdarr",
-		Name:                   "Tdarr",
-		Slogan:                 "Automated media transcoding, health checks, and library-wide format standardization.",
-		Category:               "Media",
-		DocumentationURL:       "https://docs.tdarr.io",
-		RecommendedMemoryBytes: 1073741824, // 1Gi
-		// Runs the combined server+node image in CPU-only mode; GPU
-		// transcoding needs a separate node container with a device
-		// reservation, not set up here.
-		Compose: `services:
+		},
+		{
+			ID:                     "tdarr",
+			Name:                   "Tdarr",
+			Slogan:                 "Automated media transcoding, health checks, and library-wide format standardization.",
+			Category:               "Media",
+			DocumentationURL:       "https://docs.tdarr.io",
+			RecommendedMemoryBytes: 1073741824, // 1Gi
+			// Runs the combined server+node image in CPU-only mode; GPU
+			// transcoding needs a separate node container with a device
+			// reservation, not set up here.
+			Compose: `services:
   tdarr:
     image: ghcr.io/haveagitgat/tdarr:2.86.01
     ports: ["8265:8265"]
@@ -370,15 +371,15 @@ var selfhosted4Templates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "photoview",
-		Name:                   "Photoview",
-		Slogan:                 "A fast, simple photo gallery that indexes an existing folder tree without importing or duplicating files.",
-		Category:               "Media",
-		DocumentationURL:       "https://photoview.github.io/docs/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "photoview",
+			Name:                   "Photoview",
+			Slogan:                 "A fast, simple photo gallery that indexes an existing folder tree without importing or duplicating files.",
+			Category:               "Media",
+			DocumentationURL:       "https://photoview.github.io/docs/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   photoview:
     image: photoview/photoview:2.4.0
     ports: ["8080:80"]
@@ -398,20 +399,20 @@ var selfhosted4Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "zabbix",
-		Name:                   "Zabbix",
-		Slogan:                 "Enterprise-grade network, server, and application monitoring with alerting and trend graphs.",
-		Category:               "Monitoring",
-		DocumentationURL:       "https://www.zabbix.com/documentation/current/en/manual/installation/containers",
-		RecommendedMemoryBytes: 1073741824, // 1Gi
-		// Zabbix's own images use a rolling per-branch tag, not this
-		// catalog's usual pinned-version convention: alpine-7.4-latest is
-		// a real tag from their own registry that tracks the newest 7.4.x
-		// patch. The zabbix-agent container (for monitoring the host
-		// Zabbix itself runs on) is left out; add it separately if wanted.
-		Compose: `services:
+		},
+		{
+			ID:                     "zabbix",
+			Name:                   "Zabbix",
+			Slogan:                 "Enterprise-grade network, server, and application monitoring with alerting and trend graphs.",
+			Category:               "Monitoring",
+			DocumentationURL:       "https://www.zabbix.com/documentation/current/en/manual/installation/containers",
+			RecommendedMemoryBytes: 1073741824, // 1Gi
+			// Zabbix's own images use a rolling per-branch tag, not this
+			// catalog's usual pinned-version convention: alpine-7.4-latest is
+			// a real tag from their own registry that tracks the newest 7.4.x
+			// patch. The zabbix-agent container (for monitoring the host
+			// Zabbix itself runs on) is left out; add it separately if wanted.
+			Compose: `services:
   zabbix-server:
     image: zabbix/zabbix-server-pgsql:alpine-7.4-latest
     environment:
@@ -453,20 +454,20 @@ var selfhosted4Templates = []Template{
       timeout: 5s
       retries: 5
 `,
-	},
-	{
-		ID:                     "netbox",
-		Name:                   "NetBox",
-		Slogan:                 "Source-of-truth IPAM and DCIM for tracking IP space, racks, devices, and cabling.",
-		Category:               "Infrastructure",
-		DocumentationURL:       "https://github.com/netbox-community/netbox-docker",
-		RecommendedMemoryBytes: 1073741824, // 1Gi
-		// A minimal single-process deploy: the separate netbox-worker and
-		// netbox-housekeeping containers real installs also run
-		// (background jobs, scheduled cleanup) are left out, so those two
-		// features won't run here. One redis instance backs both the
-		// task queue and the cache, split by database index.
-		Compose: `services:
+		},
+		{
+			ID:                     "netbox",
+			Name:                   "NetBox",
+			Slogan:                 "Source-of-truth IPAM and DCIM for tracking IP space, racks, devices, and cabling.",
+			Category:               "Infrastructure",
+			DocumentationURL:       "https://github.com/netbox-community/netbox-docker",
+			RecommendedMemoryBytes: 1073741824, // 1Gi
+			// A minimal single-process deploy: the separate netbox-worker and
+			// netbox-housekeeping containers real installs also run
+			// (background jobs, scheduled cleanup) are left out, so those two
+			// features won't run here. One redis instance backs both the
+			// task queue and the cache, split by database index.
+			Compose: `services:
   netbox:
     image: netboxcommunity/netbox:v4.6-5.0.2
     ports: ["8080:8080"]
@@ -515,15 +516,15 @@ var selfhosted4Templates = []Template{
     volumes:
       - netbox_redis_data:/data
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "affine",
-		Name:                   "AFFiNE",
-		Slogan:                 "A block-based workspace combining docs, whiteboards, and databases in one self-hosted app.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.affine.pro/self-host-affine/references/docker-compose-yml",
-		RecommendedMemoryBytes: 1073741824, // 1Gi
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "affine",
+			Name:                   "AFFiNE",
+			Slogan:                 "A block-based workspace combining docs, whiteboards, and databases in one self-hosted app.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.affine.pro/self-host-affine/references/docker-compose-yml",
+			RecommendedMemoryBytes: 1073741824, // 1Gi
+			Compose: `services:
   affine:
     image: ghcr.io/toeverything/affine:stable
     ports: ["3010:3010"]
@@ -562,5 +563,6 @@ var selfhosted4Templates = []Template{
     volumes:
       - affine_redis_data:/data
 `,
-	},
+		},
+	}
 }

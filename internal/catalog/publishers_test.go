@@ -52,7 +52,7 @@ func TestPublisherValidateRejectsGaps(t *testing.T) {
 }
 
 func TestExpiredPublisherStopsValidating(t *testing.T) {
-	old := publishers
+	old := publisherList()
 	defer func() { publishers = old }()
 	publishers = []Publisher{{Namespace: "docker.io/acme", SourceOrgs: []string{"Acme-Inc"}, Evidence: "https://github.com/acme/app", ReviewedBy: "me", ReviewedAt: "2026-01-01", Expires: "2026-06-01"}}
 	repo := "https://github.com/acme-inc/app"
@@ -128,7 +128,7 @@ func TestExceptionsAreKeyedByImageRepo(t *testing.T) {
 }
 
 func TestPersonalAccountIsRepoScoped(t *testing.T) {
-	old, oldClock := publishers, publisherClock
+	old, oldClock := publisherList(), publisherClock
 	defer func() { publishers, publisherClock = old, oldClock }()
 	publisherClock = func() time.Time { return time.Date(2026, 11, 11, 0, 0, 0, 0, time.UTC) }
 	publishers = []Publisher{{Namespace: "docker.io/someone", SourceOrgs: []string{"acme"}, Evidence: "https://github.com/acme/app", ReviewedBy: "me", ReviewedAt: "2026-11-10", Expires: "2027-02-01", Personal: true, Repos: []string{"someone/app"}}}

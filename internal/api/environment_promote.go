@@ -370,11 +370,35 @@ func (rt *Router) handleApproveDeployApprovalBatch(w http.ResponseWriter, r *htt
 		rt.internalError(w, "api: approve batch: list failed", err)
 		return
 	}
+	scope, _ := callerTeamScope(r.Context())
+	var abilities []string
+	if scope != nil {
+		if _, _, abilities, err = rt.callerPrincipal(r); err != nil {
+			rt.internalError(w, "api: approve batch: resolve caller failed", err)
+			return
+		}
+	}
 	out := approvalBatchResult{BatchID: batch, Approved: []deployApprovalResource{}}
 	found := 0
 	for _, a := range pending {
 		if a.BatchID != batch || batch == "" {
 			continue
+		}
+		// Same team check the gate runs for a single approval; rows the caller cannot see stay invisible.
+		if scope != nil {
+			status, msg, serr := rt.approvalScopeStatus(r.Context(), scope, a, AbilityDeploy, abilities)
+			if serr != nil {
+				rt.internalError(w, "api: approve batch: scope check failed", serr)
+				return
+			}
+			if status == http.StatusNotFound {
+				continue
+			}
+			if status != 0 {
+				found++
+				out.Failed = append(out.Failed, approvalBatchFailure{ID: a.ID, Error: msg})
+				continue
+			}
 		}
 		found++
 		rt.decideBatchRow(r.Context(), a.ID, deciderType, deciderID, deciderName, &out)

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"sort"
 	"strings"
+	"sync"
 
 	"gopkg.in/yaml.v3"
 )
@@ -37,7 +38,8 @@ type PlatformsFile struct {
 	Templates map[string][]string `json:"templates"`
 }
 
-var platformsData = loadPlatforms()
+// platformsData parses on first use so CLI start-up does not pay a JSON decode.
+var platformsData = sync.OnceValue(loadPlatforms)
 
 func loadPlatforms() PlatformsFile {
 	var f PlatformsFile
@@ -48,13 +50,13 @@ func loadPlatforms() PlatformsFile {
 }
 
 // PlatformsData returns the committed scan result.
-func PlatformsData() PlatformsFile { return platformsData }
+func PlatformsData() PlatformsFile { return platformsData() }
 
 // Merging at build keeps Platforms out of every template literal: empty
 // means "not checked", never a claim.
 func mergePlatforms(tpls []Template) {
 	for i := range tpls {
-		if p := platformsData.Templates[tpls[i].ID]; len(p) > 0 {
+		if p := platformsData().Templates[tpls[i].ID]; len(p) > 0 {
 			tpls[i].Platforms = append([]string(nil), p...)
 		}
 	}

@@ -1,23 +1,17 @@
 package catalog
 
-var infrastructureTemplates = []Template{
-	{
-		ID:                     "portainer",
-		Name:                   "Portainer",
-		Slogan:                 "A web UI for managing containers, images, volumes, and networks.",
-		Category:               "Infrastructure",
-		DocumentationURL:       "https://docs.portainer.io",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Portainer's usual setup bind-mounts the host Docker socket to
-		// manage other containers; bind mounts of ordinary host
-		// directories are now supported in general (internal/compose's
-		// own doc comment on volumes:), but Docker-socket access
-		// specifically stays unsupported by design, since it's a full
-		// container-escape-to-host-root vector via the Docker API, a
-		// categorically different and unreviewed capability that needs
-		// its own explicit design decision later, not bundled into
-		// general bind-mount support.
-		Compose: `services:
+func infrastructureTemplates() []Template {
+	return []Template{
+		{
+			ID:                     "portainer",
+			Name:                   "Portainer",
+			Slogan:                 "A web UI for managing containers, images, volumes, and networks.",
+			Category:               "Infrastructure",
+			DocumentationURL:       "https://docs.portainer.io",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// No Docker socket mount: socket access is a container escape to host
+			// root, so it stays out of general bind-mount support by design.
+			Compose: `services:
   portainer:
     image: portainer/portainer-ce:2.21.0
     ports: ["9443:9443"]
@@ -29,18 +23,18 @@ var infrastructureTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "rabbitmq",
-		Name:                   "RabbitMQ",
-		Slogan:                 "A widely used open-source message broker supporting AMQP, MQTT, and STOMP.",
-		Category:               "Infrastructure",
-		DocumentationURL:       "https://www.rabbitmq.com/documentation.html",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Upstream only publishes a floating "3-management" major tag for
-		// this variant; this pinned version couldn't be verified against
-		// a live registry in this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "rabbitmq",
+			Name:                   "RabbitMQ",
+			Slogan:                 "A widely used open-source message broker supporting AMQP, MQTT, and STOMP.",
+			Category:               "Infrastructure",
+			DocumentationURL:       "https://www.rabbitmq.com/documentation.html",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Upstream only publishes a floating "3-management" major tag for
+			// this variant; this pinned version couldn't be verified against
+			// a live registry in this environment.
+			Compose: `services:
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
     ports: ["15672:15672"]
@@ -56,21 +50,21 @@ var infrastructureTemplates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "pi-hole",
-		Name:                   "Pi-hole",
-		Slogan:                 "Network-wide ad blocking that works as a DNS sinkhole for your whole network.",
-		Category:               "Infrastructure",
-		DocumentationURL:       "https://docs.pi-hole.net",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Real Pi-hole setups also expose DNS on 53/tcp+udp; this
-		// platform tracks a single container port per service, so only
-		// the web admin UI is reachable here, not DNS resolution. Only
-		// published under a rolling :latest tag upstream; this pinned
-		// version couldn't be verified against a live registry in this
-		// environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "pi-hole",
+			Name:                   "Pi-hole",
+			Slogan:                 "Network-wide ad blocking that works as a DNS sinkhole for your whole network.",
+			Category:               "Infrastructure",
+			DocumentationURL:       "https://docs.pi-hole.net",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Real Pi-hole setups also expose DNS on 53/tcp+udp; this
+			// platform tracks a single container port per service, so only
+			// the web admin UI is reachable here, not DNS resolution. Only
+			// published under a rolling :latest tag upstream; this pinned
+			// version couldn't be verified against a live registry in this
+			// environment.
+			Compose: `services:
   pihole:
     image: pihole/pihole:2024.07.0
     ports: ["80:80"]
@@ -85,15 +79,15 @@ var infrastructureTemplates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "adguard-home",
-		Name:                   "AdGuard Home",
-		Slogan:                 "Network-wide ad and tracker blocking with a DNS server and a friendly admin dashboard.",
-		Category:               "Infrastructure",
-		DocumentationURL:       "https://github.com/AdguardTeam/AdGuardHome/wiki/Docker",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "adguard-home",
+			Name:                   "AdGuard Home",
+			Slogan:                 "Network-wide ad and tracker blocking with a DNS server and a friendly admin dashboard.",
+			Category:               "Infrastructure",
+			DocumentationURL:       "https://github.com/AdguardTeam/AdGuardHome/wiki/Docker",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			Compose: `services:
   adguard:
     image: adguard/adguardhome:v0.107.55
     ports: ["3000:3000"]
@@ -107,15 +101,15 @@ var infrastructureTemplates = []Template{
       retries: 3
       start_period: 15s
 `,
-	},
-	{
-		ID:                     "nginx-proxy-manager",
-		Name:                   "Nginx Proxy Manager",
-		Slogan:                 "A web UI for managing Nginx reverse-proxy hosts, redirects, and Let's Encrypt certificates.",
-		Category:               "Infrastructure",
-		DocumentationURL:       "https://nginxproxymanager.com/guide/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "nginx-proxy-manager",
+			Name:                   "Nginx Proxy Manager",
+			Slogan:                 "A web UI for managing Nginx reverse-proxy hosts, redirects, and Let's Encrypt certificates.",
+			Category:               "Infrastructure",
+			DocumentationURL:       "https://nginxproxymanager.com/guide/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   npm:
     image: jc21/nginx-proxy-manager:2.12.3
     ports: ["81:81"]
@@ -131,5 +125,6 @@ var infrastructureTemplates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
+		},
+	}
 }

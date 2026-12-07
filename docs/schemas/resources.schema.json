@@ -2587,6 +2587,48 @@
           },
           "type": "object"
         },
+        "init": {
+          "description": "Commands run to completion, in order, before the app container on every start.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "description": "Argv, never shell-interpreted.",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "env": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Literal variables added for this step.",
+                "type": "object"
+              },
+              "image": {
+                "description": "Image to run; empty runs the service image.",
+                "type": "string"
+              },
+              "name": {
+                "description": "Lowercase name, unique within the service.",
+                "type": "string"
+              },
+              "timeout": {
+                "description": "Longest run, such as 2m. Empty uses deploys.init_timeout_seconds.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "command"
+            ],
+            "type": "object"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
         "jobs": {
           "description": "Cron-scheduled commands for this service.",
           "items": {
@@ -2655,11 +2697,11 @@
         },
         "perNode": {
           "additionalProperties": false,
-          "description": "Reserved, not yet scheduled. Settings for workload: per-node.",
+          "description": "Settings for workload: per-node.",
           "properties": {
             "onDrain": {
               "default": "keep",
-              "description": "What a node drain does to the instance: keep or evict.",
+              "description": "What a cordoned or NoSchedule-tainted node does to its replica: keep or evict.",
               "enum": [
                 "keep",
                 "evict"
@@ -2784,7 +2826,7 @@
         },
         "workload": {
           "default": "replicated",
-          "description": "Reserved, not yet scheduled. Workload kind: replicated, per-node or ordered.",
+          "description": "Workload kind: replicated, per-node (one replica on every eligible node) or ordered (reserved, runs as replicated).",
           "enum": [
             "replicated",
             "per-node",

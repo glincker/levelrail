@@ -1,15 +1,16 @@
 package catalog
 
-var selfhosted3Templates = []Template{
-	{
-		ID:                     "roundcube",
-		Name:                   "Roundcube Webmail",
-		Slogan:                 "A browser-based IMAP email client with a clean interface, address books, and plugin support.",
-		Category:               "Communication",
-		DocumentationURL:       "https://roundcube.net/about",
-		RecommendedMemoryBytes: 268435456,
-		// ROUNDCUBEMAIL_DEFAULT_HOST and SMTP_SERVER are placeholders to edit before deploying.
-		Compose: `services:
+func selfhosted3Templates() []Template {
+	return []Template{
+		{
+			ID:                     "roundcube",
+			Name:                   "Roundcube Webmail",
+			Slogan:                 "A browser-based IMAP email client with a clean interface, address books, and plugin support.",
+			Category:               "Communication",
+			DocumentationURL:       "https://roundcube.net/about",
+			RecommendedMemoryBytes: 268435456,
+			// ROUNDCUBEMAIL_DEFAULT_HOST and SMTP_SERVER are placeholders to edit before deploying.
+			Compose: `services:
   roundcube:
     image: roundcube/roundcubemail:1.7.4-apache
     ports: ["8080:80"]
@@ -26,15 +27,15 @@ var selfhosted3Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "wallos",
-		Name:                   "Wallos",
-		Slogan:                 "A personal subscription tracker that shows what you pay each month, with reminders and multi-currency support.",
-		Category:               "Finance",
-		DocumentationURL:       "https://github.com/ellite/Wallos",
-		RecommendedMemoryBytes: 134217728,
-		Compose: `services:
+		},
+		{
+			ID:                     "wallos",
+			Name:                   "Wallos",
+			Slogan:                 "A personal subscription tracker that shows what you pay each month, with reminders and multi-currency support.",
+			Category:               "Finance",
+			DocumentationURL:       "https://github.com/ellite/Wallos",
+			RecommendedMemoryBytes: 134217728,
+			Compose: `services:
   wallos:
     image: bellamy/wallos:5.8.1
     ports: ["8282:80"]
@@ -48,15 +49,15 @@ var selfhosted3Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{ //nolint:gosec // credential in URL below is a compose magic-var token, not a real credential
-		ID:                     "ghostfolio",
-		Name:                   "Ghostfolio",
-		Slogan:                 "A privacy-first wealth tracker for stocks, ETFs, and crypto, with portfolio analytics and no ads.",
-		Category:               "Finance",
-		DocumentationURL:       "https://github.com/ghostfolio/ghostfolio",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+		},
+		{ //nolint:gosec // credential in URL below is a compose magic-var token, not a real credential
+			ID:                     "ghostfolio",
+			Name:                   "Ghostfolio",
+			Slogan:                 "A privacy-first wealth tracker for stocks, ETFs, and crypto, with portfolio analytics and no ads.",
+			Category:               "Finance",
+			DocumentationURL:       "https://github.com/ghostfolio/ghostfolio",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   ghostfolio:
     image: ghostfolio/ghostfolio:3.72.0
     ports: ["3333:3333"]
@@ -90,15 +91,15 @@ var selfhosted3Templates = []Template{
     volumes:
       - ghostfolio_redis_data:/data
 `,
-	},
-	{
-		ID:                     "silverbullet",
-		Name:                   "SilverBullet",
-		Slogan:                 "A programmable, Markdown-based notes app you can extend with your own scripts and queries.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://silverbullet.md",
-		RecommendedMemoryBytes: 268435456,
-		Compose: `services:
+		},
+		{
+			ID:                     "silverbullet",
+			Name:                   "SilverBullet",
+			Slogan:                 "A programmable, Markdown-based notes app you can extend with your own scripts and queries.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://silverbullet.md",
+			RecommendedMemoryBytes: 268435456,
+			Compose: `services:
   silverbullet:
     image: ghcr.io/silverbulletmd/silverbullet:2.11.1
     ports: ["3000:3000"]
@@ -113,5 +114,6 @@ var selfhosted3Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
+		},
+	}
 }

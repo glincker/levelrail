@@ -1,15 +1,16 @@
 package catalog
 
-var aiml1Templates = []Template{
-	{
-		ID:                     "vllm",
-		Name:                   "vLLM",
-		Slogan:                 "A fast, high-throughput inference server that exposes an OpenAI-compatible API for open-weight language models.",
-		Category:               "AI",
-		DocumentationURL:       "https://docs.vllm.ai",
-		RecommendedMemoryBytes: 8589934592,
-		RequiresGPU:            true,
-		Compose: `services:
+func aiml1Templates() []Template {
+	return []Template{
+		{
+			ID:                     "vllm",
+			Name:                   "vLLM",
+			Slogan:                 "A fast, high-throughput inference server that exposes an OpenAI-compatible API for open-weight language models.",
+			Category:               "AI",
+			DocumentationURL:       "https://docs.vllm.ai",
+			RecommendedMemoryBytes: 8589934592,
+			RequiresGPU:            true,
+			Compose: `services:
   vllm:
     image: vllm/vllm-openai:v0.30.0
     deploy:
@@ -32,16 +33,16 @@ var aiml1Templates = []Template{
       retries: 3
       start_period: 300s
 `,
-	},
-	{
-		ID:                     "llama-cpp",
-		Name:                   "llama.cpp Server",
-		Slogan:                 "The llama.cpp HTTP server: run quantized GGUF models on plain CPUs with an OpenAI-compatible API.",
-		Category:               "AI",
-		DocumentationURL:       "https://github.com/ggml-org/llama.cpp/tree/master/tools/server",
-		RecommendedMemoryBytes: 4294967296,
-		// Rolling server tag: upstream publishes only build-numbered and rolling tags.
-		Compose: `services:
+		},
+		{
+			ID:                     "llama-cpp",
+			Name:                   "llama.cpp Server",
+			Slogan:                 "The llama.cpp HTTP server: run quantized GGUF models on plain CPUs with an OpenAI-compatible API.",
+			Category:               "AI",
+			DocumentationURL:       "https://github.com/ggml-org/llama.cpp/tree/master/tools/server",
+			RecommendedMemoryBytes: 4294967296,
+			// Rolling server tag: upstream publishes only build-numbered and rolling tags.
+			Compose: `services:
   llama-cpp:
     image: ghcr.io/ggml-org/llama.cpp:server
     command: ["-hf", "ggml-org/gemma-3-1b-it-GGUF", "--host", "0.0.0.0", "--port", "8080"]
@@ -57,16 +58,16 @@ var aiml1Templates = []Template{
       retries: 3
       start_period: 120s
 `,
-	},
-	{
-		ID:                     "text-generation-inference",
-		Name:                   "Text Generation Inference",
-		Slogan:                 "Hugging Face's production inference server for transformer language models, with continuous batching and streaming.",
-		Category:               "AI",
-		DocumentationURL:       "https://huggingface.co/docs/text-generation-inference",
-		RecommendedMemoryBytes: 8589934592,
-		RequiresGPU:            true,
-		Compose: `services:
+		},
+		{
+			ID:                     "text-generation-inference",
+			Name:                   "Text Generation Inference",
+			Slogan:                 "Hugging Face's production inference server for transformer language models, with continuous batching and streaming.",
+			Category:               "AI",
+			DocumentationURL:       "https://huggingface.co/docs/text-generation-inference",
+			RecommendedMemoryBytes: 8589934592,
+			RequiresGPU:            true,
+			Compose: `services:
   tgi:
     image: ghcr.io/huggingface/text-generation-inference:3.3.6
     deploy:
@@ -87,15 +88,15 @@ var aiml1Templates = []Template{
       retries: 3
       start_period: 300s
 `,
-	},
-	{
-		ID:                     "text-embeddings-inference",
-		Name:                   "Text Embeddings Inference",
-		Slogan:                 "A lean server that turns text into embeddings with popular open models, on CPU with no extra setup.",
-		Category:               "AI",
-		DocumentationURL:       "https://huggingface.co/docs/text-embeddings-inference",
-		RecommendedMemoryBytes: 2147483648,
-		Compose: `services:
+		},
+		{
+			ID:                     "text-embeddings-inference",
+			Name:                   "Text Embeddings Inference",
+			Slogan:                 "A lean server that turns text into embeddings with popular open models, on CPU with no extra setup.",
+			Category:               "AI",
+			DocumentationURL:       "https://huggingface.co/docs/text-embeddings-inference",
+			RecommendedMemoryBytes: 2147483648,
+			Compose: `services:
   tei:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
     command: ["--model-id", "BAAI/bge-small-en-v1.5", "--port", "80"]
@@ -109,16 +110,16 @@ var aiml1Templates = []Template{
       retries: 3
       start_period: 120s
 `,
-	},
-	{
-		ID:                     "comfyui",
-		Name:                   "ComfyUI",
-		Slogan:                 "A node-graph editor for building and running Stable Diffusion and other image generation pipelines.",
-		Category:               "AI",
-		DocumentationURL:       "https://docs.comfy.org",
-		RecommendedMemoryBytes: 8589934592,
-		RequiresGPU:            true,
-		Compose: `services:
+		},
+		{
+			ID:                     "comfyui",
+			Name:                   "ComfyUI",
+			Slogan:                 "A node-graph editor for building and running Stable Diffusion and other image generation pipelines.",
+			Category:               "AI",
+			DocumentationURL:       "https://docs.comfy.org",
+			RecommendedMemoryBytes: 8589934592,
+			RequiresGPU:            true,
+			Compose: `services:
   comfyui:
     image: ghcr.io/ai-dock/comfyui:latest-cuda
     deploy:
@@ -142,16 +143,16 @@ var aiml1Templates = []Template{
       retries: 5
       start_period: 120s
 `,
-	},
-	{
-		ID:                     "stable-diffusion-webui",
-		Name:                   "Stable Diffusion WebUI",
-		Slogan:                 "A browser interface for generating and editing images with Stable Diffusion checkpoints.",
-		Category:               "AI",
-		DocumentationURL:       "https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki",
-		RecommendedMemoryBytes: 8589934592,
-		RequiresGPU:            true,
-		Compose: `services:
+		},
+		{
+			ID:                     "stable-diffusion-webui",
+			Name:                   "Stable Diffusion WebUI",
+			Slogan:                 "A browser interface for generating and editing images with Stable Diffusion checkpoints.",
+			Category:               "AI",
+			DocumentationURL:       "https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki",
+			RecommendedMemoryBytes: 8589934592,
+			RequiresGPU:            true,
+			Compose: `services:
   sd-webui:
     image: ghcr.io/ai-dock/stable-diffusion-webui:latest-cuda
     deploy:
@@ -175,15 +176,15 @@ var aiml1Templates = []Template{
       retries: 5
       start_period: 180s
 `,
-	},
-	{
-		ID:                     "localai",
-		Name:                   "LocalAI",
-		Slogan:                 "A drop-in OpenAI-compatible API that runs language, image, and speech models on your own hardware.",
-		Category:               "AI",
-		DocumentationURL:       "https://localai.io",
-		RecommendedMemoryBytes: 4294967296,
-		Compose: `services:
+		},
+		{
+			ID:                     "localai",
+			Name:                   "LocalAI",
+			Slogan:                 "A drop-in OpenAI-compatible API that runs language, image, and speech models on your own hardware.",
+			Category:               "AI",
+			DocumentationURL:       "https://localai.io",
+			RecommendedMemoryBytes: 4294967296,
+			Compose: `services:
   localai:
     image: localai/localai:v3.7.0
     ports: ["8080:8080"]
@@ -198,15 +199,15 @@ var aiml1Templates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "litellm",
-		Name:                   "LiteLLM Proxy",
-		Slogan:                 "One OpenAI-format gateway in front of 100+ model providers, with keys, budgets, and spend tracking.",
-		Category:               "AI",
-		DocumentationURL:       "https://docs.litellm.ai/docs/simple_proxy",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+		},
+		{
+			ID:                     "litellm",
+			Name:                   "LiteLLM Proxy",
+			Slogan:                 "One OpenAI-format gateway in front of 100+ model providers, with keys, budgets, and spend tracking.",
+			Category:               "AI",
+			DocumentationURL:       "https://docs.litellm.ai/docs/simple_proxy",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   litellm:
     image: ghcr.io/berriai/litellm:main-stable
     ports: ["4000:4000"]
@@ -234,16 +235,16 @@ var aiml1Templates = []Template{
       timeout: 5s
       retries: 5
 `,
-	},
-	{
-		ID:                     "langfuse",
-		Name:                   "Langfuse",
-		Slogan:                 "Trace, evaluate, and debug LLM applications with prompt management and cost analytics.",
-		Category:               "AI",
-		DocumentationURL:       "https://langfuse.com/self-hosting",
-		RecommendedMemoryBytes: 4294967296,
-		// Tag of the bundled MinIO unverified: quay.io returns 401 anonymously.
-		Compose: `services:
+		},
+		{
+			ID:                     "langfuse",
+			Name:                   "Langfuse",
+			Slogan:                 "Trace, evaluate, and debug LLM applications with prompt management and cost analytics.",
+			Category:               "AI",
+			DocumentationURL:       "https://langfuse.com/self-hosting",
+			RecommendedMemoryBytes: 4294967296,
+			// Tag of the bundled MinIO unverified: quay.io returns 401 anonymously.
+			Compose: `services:
   langfuse-web:
     image: langfuse/langfuse:3.225.11
     ports: ["3000:3000"]
@@ -323,15 +324,15 @@ var aiml1Templates = []Template{
     volumes:
       - langfuse_minio_data:/data
 `,
-	},
-	{
-		ID:                     "flowise",
-		Name:                   "Flowise",
-		Slogan:                 "Drag-and-drop builder for LLM chatbots, agents, and RAG flows, with an API for each flow.",
-		Category:               "AI",
-		DocumentationURL:       "https://docs.flowiseai.com",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+		},
+		{
+			ID:                     "flowise",
+			Name:                   "Flowise",
+			Slogan:                 "Drag-and-drop builder for LLM chatbots, agents, and RAG flows, with an API for each flow.",
+			Category:               "AI",
+			DocumentationURL:       "https://docs.flowiseai.com",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   flowise:
     image: flowiseai/flowise:3.1.4
     ports: ["3000:3000"]
@@ -359,15 +360,15 @@ var aiml1Templates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "langflow",
-		Name:                   "Langflow",
-		Slogan:                 "A visual low-code tool for building and deploying multi-agent and RAG workflows in Python.",
-		Category:               "AI",
-		DocumentationURL:       "https://docs.langflow.org",
-		RecommendedMemoryBytes: 2147483648,
-		Compose: `services:
+		},
+		{
+			ID:                     "langflow",
+			Name:                   "Langflow",
+			Slogan:                 "A visual low-code tool for building and deploying multi-agent and RAG workflows in Python.",
+			Category:               "AI",
+			DocumentationURL:       "https://docs.langflow.org",
+			RecommendedMemoryBytes: 2147483648,
+			Compose: `services:
   langflow:
     image: langflowai/langflow:1.12.3
     ports: ["7860:7860"]
@@ -399,15 +400,15 @@ var aiml1Templates = []Template{
       timeout: 5s
       retries: 5
 `,
-	},
-	{
-		ID:                     "weaviate",
-		Name:                   "Weaviate",
-		Slogan:                 "An open-source vector database with hybrid search, built-in modules, and a GraphQL and REST API.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://weaviate.io/developers/weaviate",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+		},
+		{
+			ID:                     "weaviate",
+			Name:                   "Weaviate",
+			Slogan:                 "An open-source vector database with hybrid search, built-in modules, and a GraphQL and REST API.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://weaviate.io/developers/weaviate",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   weaviate:
     image: semitechnologies/weaviate:1.39.6
     command: ["--host", "0.0.0.0", "--port", "8080", "--scheme", "http"]
@@ -430,5 +431,6 @@ var aiml1Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
+		},
+	}
 }

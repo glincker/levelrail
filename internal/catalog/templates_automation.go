@@ -1,14 +1,15 @@
 package catalog
 
-var automationTemplates = []Template{
-	{
-		ID:                     "n8n",
-		Name:                   "n8n",
-		Slogan:                 "Build automations and connect your tools with a visual, node-based workflow editor.",
-		Category:               "Automation",
-		DocumentationURL:       "https://docs.n8n.io",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+func automationTemplates() []Template {
+	return []Template{
+		{
+			ID:                     "n8n",
+			Name:                   "n8n",
+			Slogan:                 "Build automations and connect your tools with a visual, node-based workflow editor.",
+			Category:               "Automation",
+			DocumentationURL:       "https://docs.n8n.io",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   n8n:
     image: n8nio/n8n:1.62.1
     ports: ["5678:5678"]
@@ -24,15 +25,15 @@ var automationTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "activepieces",
-		Name:                   "Activepieces",
-		Slogan:                 "An open-source, no-code automation tool for connecting apps and building AI-powered workflows.",
-		Category:               "Automation",
-		DocumentationURL:       "https://www.activepieces.com/docs",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "activepieces",
+			Name:                   "Activepieces",
+			Slogan:                 "An open-source, no-code automation tool for connecting apps and building AI-powered workflows.",
+			Category:               "Automation",
+			DocumentationURL:       "https://www.activepieces.com/docs",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   activepieces:
     image: ghcr.io/activepieces/activepieces:0.75.0
     ports: ["8080:80"]
@@ -64,15 +65,15 @@ var automationTemplates = []Template{
     volumes:
       - activepieces_redis_data:/data
 `,
-	},
-	{
-		ID:                     "node-red",
-		Name:                   "Node-RED",
-		Slogan:                 "A flow-based visual editor for wiring together hardware, APIs, and online services.",
-		Category:               "Automation",
-		DocumentationURL:       "https://nodered.org/docs/getting-started/docker",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "node-red",
+			Name:                   "Node-RED",
+			Slogan:                 "A flow-based visual editor for wiring together hardware, APIs, and online services.",
+			Category:               "Automation",
+			DocumentationURL:       "https://nodered.org/docs/getting-started/docker",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   nodered:
     image: nodered/node-red:4.1.15-22
     ports: ["1880:1880"]
@@ -84,5 +85,6 @@ var automationTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
+		},
+	}
 }

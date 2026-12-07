@@ -1,14 +1,15 @@
 package catalog
 
-var aiml2Templates = []Template{
-	{
-		ID:                     "chroma",
-		Name:                   "Chroma",
-		Slogan:                 "A developer-friendly embedding database for AI applications, served over a simple HTTP API. Open to anyone who can reach it, so reach it from other services in this project at chroma:8000, or attach a domain only behind Basic Auth. Not published on the host.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://docs.trychroma.com",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+func aiml2Templates() []Template {
+	return []Template{
+		{
+			ID:                     "chroma",
+			Name:                   "Chroma",
+			Slogan:                 "A developer-friendly embedding database for AI applications, served over a simple HTTP API. Open to anyone who can reach it, so reach it from other services in this project at chroma:8000, or attach a domain only behind Basic Auth. Not published on the host.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://docs.trychroma.com",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   chroma:
     image: ghcr.io/chroma-core/chroma:1.0.0
     ports: ["8000"]
@@ -25,15 +26,15 @@ var aiml2Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "milvus",
-		Name:                   "Milvus",
-		Slogan:                 "A cloud-native vector database built for billion-scale similarity search, run here as a single standalone node. Has no authentication, so reach it from other services in this project at milvus:19530, or attach a domain (it routes to port 19530 only) only behind Basic Auth. Not published on the host.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://milvus.io/docs",
-		RecommendedMemoryBytes: 4294967296,
-		Compose: `services:
+		},
+		{
+			ID:                     "milvus",
+			Name:                   "Milvus",
+			Slogan:                 "A cloud-native vector database built for billion-scale similarity search, run here as a single standalone node. Has no authentication, so reach it from other services in this project at milvus:19530, or attach a domain (it routes to port 19530 only) only behind Basic Auth. Not published on the host.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://milvus.io/docs",
+			RecommendedMemoryBytes: 4294967296,
+			Compose: `services:
   milvus:
     image: milvusdb/milvus:v3.0.2
     command: ["milvus", "run", "standalone"]
@@ -52,15 +53,15 @@ var aiml2Templates = []Template{
       retries: 3
       start_period: 90s
 `,
-	},
-	{
-		ID:                     "speaches",
-		Name:                   "Speaches",
-		Slogan:                 "An OpenAI-compatible speech server: Whisper transcription and text-to-speech behind one API.",
-		Category:               "AI",
-		DocumentationURL:       "https://speaches.ai",
-		RecommendedMemoryBytes: 2147483648,
-		Compose: `services:
+		},
+		{
+			ID:                     "speaches",
+			Name:                   "Speaches",
+			Slogan:                 "An OpenAI-compatible speech server: Whisper transcription and text-to-speech behind one API.",
+			Category:               "AI",
+			DocumentationURL:       "https://speaches.ai",
+			RecommendedMemoryBytes: 2147483648,
+			Compose: `services:
   speaches:
     image: ghcr.io/speaches-ai/speaches:0.8.3-cpu
     ports: ["8000:8000"]
@@ -75,16 +76,16 @@ var aiml2Templates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "jupyter-gpu",
-		Name:                   "Jupyter GPU Notebook",
-		Slogan:                 "JupyterLab with a CUDA-ready data science stack for training and experimenting with models.",
-		Category:               "AI",
-		DocumentationURL:       "https://github.com/iot-salzburg/gpu-jupyter",
-		RecommendedMemoryBytes: 4294967296,
-		RequiresGPU:            true,
-		Compose: `services:
+		},
+		{
+			ID:                     "jupyter-gpu",
+			Name:                   "Jupyter GPU Notebook",
+			Slogan:                 "JupyterLab with a CUDA-ready data science stack for training and experimenting with models.",
+			Category:               "AI",
+			DocumentationURL:       "https://github.com/iot-salzburg/gpu-jupyter",
+			RecommendedMemoryBytes: 4294967296,
+			RequiresGPU:            true,
+			Compose: `services:
   jupyter:
     image: cschranz/gpu-jupyter:v1.11_cuda-13.0_ubuntu-24.04_python-only
     deploy:
@@ -106,15 +107,15 @@ var aiml2Templates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "mlflow",
-		Name:                   "MLflow",
-		Slogan:                 "Track experiments, compare runs, and manage models with a self-hosted MLflow tracking server.",
-		Category:               "AI",
-		DocumentationURL:       "https://mlflow.org/docs/latest",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+		},
+		{
+			ID:                     "mlflow",
+			Name:                   "MLflow",
+			Slogan:                 "Track experiments, compare runs, and manage models with a self-hosted MLflow tracking server.",
+			Category:               "AI",
+			DocumentationURL:       "https://mlflow.org/docs/latest",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   mlflow:
     image: ghcr.io/mlflow/mlflow:v3.16.1
     command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--default-artifact-root", "/mlflow/artifacts"]
@@ -128,15 +129,15 @@ var aiml2Templates = []Template{
       retries: 3
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "label-studio",
-		Name:                   "Label Studio",
-		Slogan:                 "A flexible data labeling tool for text, images, audio, and video, with export to common ML formats.",
-		Category:               "AI",
-		DocumentationURL:       "https://labelstud.io/guide",
-		RecommendedMemoryBytes: 1073741824,
-		Compose: `services:
+		},
+		{
+			ID:                     "label-studio",
+			Name:                   "Label Studio",
+			Slogan:                 "A flexible data labeling tool for text, images, audio, and video, with export to common ML formats.",
+			Category:               "AI",
+			DocumentationURL:       "https://labelstud.io/guide",
+			RecommendedMemoryBytes: 1073741824,
+			Compose: `services:
   label-studio:
     image: heartexlabs/label-studio:1.21.0
     ports: ["8080:8080"]
@@ -153,15 +154,15 @@ var aiml2Templates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "anythingllm",
-		Name:                   "AnythingLLM",
-		Slogan:                 "A private chat workspace over your documents, with built-in RAG and support for local or hosted models.",
-		Category:               "AI",
-		DocumentationURL:       "https://docs.anythingllm.com",
-		RecommendedMemoryBytes: 2147483648,
-		Compose: `services:
+		},
+		{
+			ID:                     "anythingllm",
+			Name:                   "AnythingLLM",
+			Slogan:                 "A private chat workspace over your documents, with built-in RAG and support for local or hosted models.",
+			Category:               "AI",
+			DocumentationURL:       "https://docs.anythingllm.com",
+			RecommendedMemoryBytes: 2147483648,
+			Compose: `services:
   anythingllm:
     image: mintplexlabs/anythingllm:1.16.2
     ports: ["3001:3001"]
@@ -178,15 +179,15 @@ var aiml2Templates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "librechat",
-		Name:                   "LibreChat",
-		Slogan:                 "A self-hosted ChatGPT-style interface for many model providers, with agents, search, and multi-user login.",
-		Category:               "AI",
-		DocumentationURL:       "https://www.librechat.ai/docs",
-		RecommendedMemoryBytes: 2147483648,
-		Compose: `services:
+		},
+		{
+			ID:                     "librechat",
+			Name:                   "LibreChat",
+			Slogan:                 "A self-hosted ChatGPT-style interface for many model providers, with agents, search, and multi-user login.",
+			Category:               "AI",
+			DocumentationURL:       "https://www.librechat.ai/docs",
+			RecommendedMemoryBytes: 2147483648,
+			Compose: `services:
   librechat:
     image: ghcr.io/danny-avila/librechat:v0.8.7
     ports: ["3080:3080"]
@@ -223,15 +224,15 @@ var aiml2Templates = []Template{
     volumes:
       - librechat_meili_data:/meili_data
 `,
-	},
-	{
-		ID:                     "n8n-ai-starter",
-		Name:                   "n8n AI Starter Kit",
-		Slogan:                 "n8n wired to a local Ollama model and a Qdrant vector store, ready for private AI workflows.",
-		Category:               "AI",
-		DocumentationURL:       "https://docs.n8n.io/advanced-ai",
-		RecommendedMemoryBytes: 4294967296,
-		Compose: `services:
+		},
+		{
+			ID:                     "n8n-ai-starter",
+			Name:                   "n8n AI Starter Kit",
+			Slogan:                 "n8n wired to a local Ollama model and a Qdrant vector store, ready for private AI workflows.",
+			Category:               "AI",
+			DocumentationURL:       "https://docs.n8n.io/advanced-ai",
+			RecommendedMemoryBytes: 4294967296,
+			Compose: `services:
   n8n:
     image: n8nio/n8n:1.62.1
     ports: ["5678:5678"]
@@ -272,15 +273,15 @@ var aiml2Templates = []Template{
     volumes:
       - n8n_ai_qdrant:/qdrant/storage
 `,
-	},
-	{
-		ID:                     "pgvector",
-		Name:                   "pgvector Postgres",
-		Slogan:                 "PostgreSQL 17 with the pgvector extension preinstalled, for embeddings next to your relational data.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://github.com/pgvector/pgvector",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+		},
+		{
+			ID:                     "pgvector",
+			Name:                   "pgvector Postgres",
+			Slogan:                 "PostgreSQL 17 with the pgvector extension preinstalled, for embeddings next to your relational data.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://github.com/pgvector/pgvector",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   pgvector:
     image: pgvector/pgvector:0.8.6-pg17-trixie
     ports: ["5432:5432"]
@@ -296,5 +297,6 @@ var aiml2Templates = []Template{
       timeout: 5s
       retries: 5
 `,
-	},
+		},
+	}
 }

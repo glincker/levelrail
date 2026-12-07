@@ -119,12 +119,13 @@ No fields.
 | `spec.service.host_port` | integer | no | Host port the container port is bound to; unset auto-assigns one. |
 | `spec.service.image` | string | no | Prebuilt image reference to deploy as-is; shorthand for build type image. |
 | `spec.service.images` | object | no | Image retention for this service. |
+| `spec.service.init` | list of object | no | Commands run to completion, in order, before the app container on every start. |
 | `spec.service.jobs` | list of object | no | Cron-scheduled commands for this service. |
 | `spec.service.labels` | object | no | Extra Docker labels applied to the container. |
 | `spec.service.loadbalancer` | object | no | Load balancing, health and timeout settings across replicas. |
 | `spec.service.next` | object | no | Next.js options. |
 | `spec.service.ordered` | object | no | Reserved, not yet scheduled. Settings for workload: ordered. |
-| `spec.service.perNode` | object | no | Reserved, not yet scheduled. Settings for workload: per-node. |
+| `spec.service.perNode` | object | no | Settings for workload: per-node. |
 | `spec.service.port` | integer | no | Container port the service listens on. |
 | `spec.service.processes` | object | no | Named processes run from this one build: web, release (gates the rollout) and workers. |
 | `spec.service.published_ports` | list of object | no | Ports bound straight on the host, bypassing the proxy (for UDP). |
@@ -141,7 +142,7 @@ No fields.
 | `spec.service.user` | string | no | Container user as a name or uid, optionally :group or :gid. |
 | `spec.service.volumes` | list of object | no | Named volumes or host bind mounts to mount into the container. |
 | `spec.service.working_dir` | string | no | Absolute working directory that overrides the image's WORKDIR. |
-| `spec.service.workload` | `replicated`, `per-node`, `ordered` | no | Reserved, not yet scheduled. Workload kind: replicated, per-node or ordered. |
+| `spec.service.workload` | `replicated`, `per-node`, `ordered` | no | Workload kind: replicated, per-node (one replica on every eligible node) or ordered (reserved, runs as replicated). |
 
 ## Domain
 

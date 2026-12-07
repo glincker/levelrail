@@ -1,14 +1,15 @@
 package catalog
 
-var productivity1Templates = []Template{
-	{
-		ID:                     "vikunja",
-		Name:                   "Vikunja",
-		Slogan:                 "An open-source task and project manager for teams that outgrew sticky notes.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://vikunja.io/docs/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+func productivity1Templates() []Template {
+	return []Template{
+		{
+			ID:                     "vikunja",
+			Name:                   "Vikunja",
+			Slogan:                 "An open-source task and project manager for teams that outgrew sticky notes.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://vikunja.io/docs/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   vikunja:
     image: vikunja/vikunja:0.24.1
     ports: ["3456:3456"]
@@ -50,15 +51,15 @@ var productivity1Templates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{
-		ID:                     "outline",
-		Name:                   "Outline",
-		Slogan:                 "A fast, structured team wiki and knowledge base with real-time collaborative editing.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.getoutline.com",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "outline",
+			Name:                   "Outline",
+			Slogan:                 "A fast, structured team wiki and knowledge base with real-time collaborative editing.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.getoutline.com",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   outline:
     image: outlinewiki/outline:0.79.0
     ports: ["3000:3000"]
@@ -98,15 +99,15 @@ var productivity1Templates = []Template{
     volumes:
       - outline_redis_data:/data
 `,
-	},
-	{
-		ID:                     "mealie",
-		Name:                   "Mealie",
-		Slogan:                 "A self-hosted recipe manager and meal planner with a clean web UI and API.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.mealie.io",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "mealie",
+			Name:                   "Mealie",
+			Slogan:                 "A self-hosted recipe manager and meal planner with a clean web UI and API.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.mealie.io",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   mealie:
     image: ghcr.io/mealie-recipes/mealie:v3.28.0
     ports: ["9925:9000"]
@@ -121,17 +122,17 @@ var productivity1Templates = []Template{
       retries: 3
       start_period: 60s
 `,
-	},
-	{
-		ID:                     "miniflux",
-		Name:                   "Miniflux",
-		Slogan:                 "A minimalist, fast RSS/Atom feed reader with no bloat and a keyboard-driven UI.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://miniflux.app/docs/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository and major line are correct.
-		Compose: `services:
+		},
+		{
+			ID:                     "miniflux",
+			Name:                   "Miniflux",
+			Slogan:                 "A minimalist, fast RSS/Atom feed reader with no bloat and a keyboard-driven UI.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://miniflux.app/docs/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository and major line are correct.
+			Compose: `services:
   miniflux:
     image: ghcr.io/miniflux/miniflux:2.2.4
     ports: ["8080:8080"]
@@ -162,17 +163,17 @@ var productivity1Templates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{
-		ID:                     "bookstack",
-		Name:                   "BookStack",
-		Slogan:                 "A simple, self-hosted platform for organizing documentation into books, chapters, and pages.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://www.bookstackapp.com/docs/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		Compose: `services:
+		},
+		{
+			ID:                     "bookstack",
+			Name:                   "BookStack",
+			Slogan:                 "A simple, self-hosted platform for organizing documentation into books, chapters, and pages.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://www.bookstackapp.com/docs/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			Compose: `services:
   bookstack:
     image: lscr.io/linuxserver/bookstack:24.05.2
     ports: ["6875:80"]
@@ -200,15 +201,15 @@ var productivity1Templates = []Template{
     volumes:
       - bookstack_db_data:/var/lib/mysql
 `,
-	},
-	{
-		ID:                     "trilium",
-		Name:                   "TriliumNext Notes",
-		Slogan:                 "A hierarchical, self-hosted note-taking application built for large personal knowledge bases.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://triliumnext.github.io/Docs/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "trilium",
+			Name:                   "TriliumNext Notes",
+			Slogan:                 "A hierarchical, self-hosted note-taking application built for large personal knowledge bases.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://triliumnext.github.io/Docs/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   trilium:
     image: ghcr.io/triliumnext/trilium:stable
     ports: ["8080:8080"]
@@ -220,17 +221,17 @@ var productivity1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "stirling-pdf",
-		Name:                   "Stirling PDF",
-		Slogan:                 "A self-hosted, all-in-one toolkit for merging, splitting, converting, and editing PDFs.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.stirlingpdf.com",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		Compose: `services:
+		},
+		{
+			ID:                     "stirling-pdf",
+			Name:                   "Stirling PDF",
+			Slogan:                 "A self-hosted, all-in-one toolkit for merging, splitting, converting, and editing PDFs.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.stirlingpdf.com",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			Compose: `services:
   stirling-pdf:
     image: stirlingtools/stirling-pdf:0.36.2
     ports: ["8080:8080"]
@@ -243,19 +244,19 @@ var productivity1Templates = []Template{
       retries: 3
       start_period: 120s
 `,
-	},
-	{
-		ID:                     "paperless-ngx",
-		Name:                   "Paperless-ngx",
-		Slogan:                 "Scan, index, and archive your paper documents into a searchable digital library.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.paperless-ngx.com",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct. Runs against its own
-		// embedded SQLite database rather than a separate Postgres
-		// service, to keep this template to two containers.
-		Compose: `services:
+		},
+		{
+			ID:                     "paperless-ngx",
+			Name:                   "Paperless-ngx",
+			Slogan:                 "Scan, index, and archive your paper documents into a searchable digital library.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.paperless-ngx.com",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct. Runs against its own
+			// embedded SQLite database rather than a separate Postgres
+			// service, to keep this template to two containers.
+			Compose: `services:
   paperless:
     image: paperlessngx/paperless-ngx:2.14.5
     ports: ["8000:8000"]
@@ -277,17 +278,17 @@ var productivity1Templates = []Template{
     volumes:
       - paperless_redis_data:/data
 `,
-	},
-	{
-		ID:                     "freshrss",
-		Name:                   "FreshRSS",
-		Slogan:                 "A lightweight, self-hosted RSS aggregator with multi-user support and a mobile-friendly API.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://freshrss.github.io/FreshRSS/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		Compose: `services:
+		},
+		{
+			ID:                     "freshrss",
+			Name:                   "FreshRSS",
+			Slogan:                 "A lightweight, self-hosted RSS aggregator with multi-user support and a mobile-friendly API.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://freshrss.github.io/FreshRSS/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			Compose: `services:
   freshrss:
     image: freshrss/freshrss:1.25.0
     ports: ["8080:80"]
@@ -314,17 +315,17 @@ var productivity1Templates = []Template{
     volumes:
       - freshrss_db_data:/var/lib/mysql
 `,
-	},
-	{
-		ID:                     "joplin-server",
-		Name:                   "Joplin Server",
-		Slogan:                 "A self-hosted sync target for the Joplin note-taking app, replacing Dropbox or OneDrive sync.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://joplinapp.org/help/api/server_config/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		Compose: `services:
+		},
+		{
+			ID:                     "joplin-server",
+			Name:                   "Joplin Server",
+			Slogan:                 "A self-hosted sync target for the Joplin note-taking app, replacing Dropbox or OneDrive sync.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://joplinapp.org/help/api/server_config/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			Compose: `services:
   joplin:
     image: joplin/server:3.7.2
     ports: ["22300:22300"]
@@ -350,15 +351,15 @@ var productivity1Templates = []Template{
     volumes:
       - joplin_db_data:/var/lib/postgresql/data
 `,
-	},
-	{
-		ID:                     "grocy",
-		Name:                   "Grocy",
-		Slogan:                 "A self-hosted ERP for your household: groceries, chores, and a shopping list that stays in sync.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://grocy.info/en/docs",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "grocy",
+			Name:                   "Grocy",
+			Slogan:                 "A self-hosted ERP for your household: groceries, chores, and a shopping list that stays in sync.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://grocy.info/en/docs",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   grocy:
     image: lscr.io/linuxserver/grocy:4.6.0
     ports: ["8080:80"]
@@ -370,15 +371,15 @@ var productivity1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "kimai",
-		Name:                   "Kimai",
-		Slogan:                 "A self-hosted time tracking tool for freelancers and teams, with invoicing and reporting.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://www.kimai.org/documentation/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "kimai",
+			Name:                   "Kimai",
+			Slogan:                 "A self-hosted time tracking tool for freelancers and teams, with invoicing and reporting.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://www.kimai.org/documentation/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   kimai:
     image: kimai/kimai2:apache
     ports: ["8001:8001"]
@@ -404,18 +405,18 @@ var productivity1Templates = []Template{
     volumes:
       - kimai_db_data:/var/lib/mysql
 `,
-	},
-	{
-		ID:                     "excalidraw",
-		Name:                   "Excalidraw",
-		Slogan:                 "A self-hosted virtual whiteboard for sketching diagrams that feel hand-drawn.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://github.com/excalidraw/excalidraw#docker",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct.
-		// Upstream publishes only latest and sha tags.
-		Compose: `services:
+		},
+		{
+			ID:                     "excalidraw",
+			Name:                   "Excalidraw",
+			Slogan:                 "A self-hosted virtual whiteboard for sketching diagrams that feel hand-drawn.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://github.com/excalidraw/excalidraw#docker",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository is correct.
+			// Upstream publishes only latest and sha tags.
+			Compose: `services:
   excalidraw:
     image: excalidraw/excalidraw:latest
     ports: ["8080:80"]
@@ -425,5 +426,6 @@ var productivity1Templates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
+		},
+	}
 }

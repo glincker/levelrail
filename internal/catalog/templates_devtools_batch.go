@@ -8,23 +8,24 @@ package catalog
 // setup needs one of those (Supabase's config injection, Dozzle's
 // docker.sock access, which internal/bindmount forbids), the entry was
 // dropped rather than shipped half-working.
-var devtoolsBatchTemplates = []Template{
-	{ //nolint:gosec // every *_PASS/*_PASSWORD/*_SECRET value below is a compose magic-var token, not a real credential
-		ID:                     "appwrite",
-		Name:                   "Appwrite",
-		Slogan:                 "An open-source backend-as-a-service with auth, databases, storage, and functions behind one API.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://appwrite.io/docs",
-		RecommendedMemoryBytes: 2147483648, // 2048Mi
-		// Upstream's real stack is 20+ containers (one per queue worker:
-		// mails, webhooks, builds, functions, ...). This keeps only the
-		// API, console, database, and cache, so the control plane, auth,
-		// and basic database/storage features work; anything that needs a
-		// background worker (outgoing email, functions, certificate
-		// renewal) will not run. Console calls the API via relative paths
-		// that assume one shared origin; on its own port here, routing
-		// both through one ingress host needs a manual Caddy path rule.
-		Compose: `services:
+func devtoolsBatchTemplates() []Template {
+	return []Template{
+		{ //nolint:gosec // every *_PASS/*_PASSWORD/*_SECRET value below is a compose magic-var token, not a real credential
+			ID:                     "appwrite",
+			Name:                   "Appwrite",
+			Slogan:                 "An open-source backend-as-a-service with auth, databases, storage, and functions behind one API.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://appwrite.io/docs",
+			RecommendedMemoryBytes: 2147483648, // 2048Mi
+			// Upstream's real stack is 20+ containers (one per queue worker:
+			// mails, webhooks, builds, functions, ...). This keeps only the
+			// API, console, database, and cache, so the control plane, auth,
+			// and basic database/storage features work; anything that needs a
+			// background worker (outgoing email, functions, certificate
+			// renewal) will not run. Console calls the API via relative paths
+			// that assume one shared origin; on its own port here, routing
+			// both through one ingress host needs a manual Caddy path rule.
+			Compose: `services:
   appwrite:
     image: appwrite/appwrite:1.7.4
     ports: ["80:80"]
@@ -80,17 +81,17 @@ var devtoolsBatchTemplates = []Template{
     volumes:
       - appwrite_redis_data:/data
 `,
-	},
-	{ //nolint:gosec // GITEA__database__PASSWD/POSTGRES_PASSWORD below are compose magic-var tokens, not real credentials
-		ID:                     "gitea-postgres",
-		Name:                   "Gitea (Postgres)",
-		Slogan:                 "Gitea backed by Postgres instead of its default MySQL, for operators standardizing on one database engine.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://docs.gitea.com",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository and major line are correct.
-		Compose: `services:
+		},
+		{ //nolint:gosec // GITEA__database__PASSWD/POSTGRES_PASSWORD below are compose magic-var tokens, not real credentials
+			ID:                     "gitea-postgres",
+			Name:                   "Gitea (Postgres)",
+			Slogan:                 "Gitea backed by Postgres instead of its default MySQL, for operators standardizing on one database engine.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://docs.gitea.com",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Tag not verified against a live registry in this environment;
+			// the image repository and major line are correct.
+			Compose: `services:
   gitea:
     image: gitea/gitea:1.23.1
     ports: ["3000:3000", "2222:22"]
@@ -122,16 +123,16 @@ var devtoolsBatchTemplates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{ //nolint:gosec // FORGEJO__security__SECRET_KEY/database__PASSWD below are compose magic-var tokens, not real credentials
-		ID:                     "forgejo-postgres",
-		Name:                   "Forgejo (Postgres)",
-		Slogan:                 "Forgejo backed by Postgres instead of its default SQLite, for a multi-writer-safe production setup.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://forgejo.org/docs/latest/admin/installation-docker/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Tag unverified: codeberg.org returned 401 in this environment.
-		Compose: `services:
+		},
+		{ //nolint:gosec // FORGEJO__security__SECRET_KEY/database__PASSWD below are compose magic-var tokens, not real credentials
+			ID:                     "forgejo-postgres",
+			Name:                   "Forgejo (Postgres)",
+			Slogan:                 "Forgejo backed by Postgres instead of its default SQLite, for a multi-writer-safe production setup.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://forgejo.org/docs/latest/admin/installation-docker/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Tag unverified: codeberg.org returned 401 in this environment.
+			Compose: `services:
   forgejo:
     image: codeberg.org/forgejo/forgejo:9.0.3
     ports: ["3000:3000"]
@@ -166,21 +167,21 @@ var devtoolsBatchTemplates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{ //nolint:gosec // GITLAB_ROOT_PASSWORD below is a compose magic-var token, not a real credential
-		ID:                     "gitlab",
-		Name:                   "GitLab",
-		Slogan:                 "GitLab Community Edition: Git hosting, CI/CD, issues, and a container registry in one Omnibus image.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://docs.gitlab.com/ee/install/docker.html",
-		RecommendedMemoryBytes: 4294967296, // 4096Mi
-		// Tag unverified against a live registry in this environment.
-		// nginx['listen_port']/listen_https pin the bundled nginx to plain
-		// HTTP on 80, matching how this platform's own ingress terminates
-		// TLS in front, the same override the existing keycloak entry uses
-		// (KC_PROXY_HEADERS) for an identical reason. First boot can take
-		// several minutes; expect a long start_period before Ready.
-		Compose: `services:
+		},
+		{ //nolint:gosec // GITLAB_ROOT_PASSWORD below is a compose magic-var token, not a real credential
+			ID:                     "gitlab",
+			Name:                   "GitLab",
+			Slogan:                 "GitLab Community Edition: Git hosting, CI/CD, issues, and a container registry in one Omnibus image.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://docs.gitlab.com/ee/install/docker.html",
+			RecommendedMemoryBytes: 4294967296, // 4096Mi
+			// Tag unverified against a live registry in this environment.
+			// nginx['listen_port']/listen_https pin the bundled nginx to plain
+			// HTTP on 80, matching how this platform's own ingress terminates
+			// TLS in front, the same override the existing keycloak entry uses
+			// (KC_PROXY_HEADERS) for an identical reason. First boot can take
+			// several minutes; expect a long start_period before Ready.
+			Compose: `services:
   gitlab:
     image: gitlab/gitlab-ce:17.5.2-ce.0
     ports: ["8080:80", "2224:22"]
@@ -198,19 +199,19 @@ var devtoolsBatchTemplates = []Template{
       retries: 10
       start_period: 300s
 `,
-	},
-	{ //nolint:gosec // REGISTRY_AUTH_USER/PASS below are compose magic-var tokens, not real credentials
-		ID:                     "docker-registry-auth",
-		Name:                   "Docker Registry (Authenticated)",
-		Slogan:                 "A private container registry with HTTP basic auth baked in at boot, unlike the catalog's open registry entry.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://distribution.github.io/distribution/",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// No bind-mount support for a pre-built htpasswd file, so command:
-		// generates one at container start from HTPASSWD_USER/PASS: not
-		// REGISTRY_*, since registry:3 auto-maps every REGISTRY_ env var
-		// onto its own config and a REGISTRY_AUTH_PASS collides with that.
-		Compose: `services:
+		},
+		{ //nolint:gosec // REGISTRY_AUTH_USER/PASS below are compose magic-var tokens, not real credentials
+			ID:                     "docker-registry-auth",
+			Name:                   "Docker Registry (Authenticated)",
+			Slogan:                 "A private container registry with HTTP basic auth baked in at boot, unlike the catalog's open registry entry.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://distribution.github.io/distribution/",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// No bind-mount support for a pre-built htpasswd file, so command:
+			// generates one at container start from HTPASSWD_USER/PASS: not
+			// REGISTRY_*, since registry:3 auto-maps every REGISTRY_ env var
+			// onto its own config and a REGISTRY_AUTH_PASS collides with that.
+			Compose: `services:
   registry:
     image: registry:3
     ports: ["5000:5000"]
@@ -230,20 +231,20 @@ var devtoolsBatchTemplates = []Template{
       retries: 3
       start_period: 10s
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL/DATA_ENCRYPTION_KEY below are compose magic-var tokens, not real credentials
-		ID:                     "hoppscotch",
-		Name:                   "Hoppscotch",
-		Slogan:                 "An open-source API development platform, a self-hosted alternative to Postman, backed by Postgres.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://docs.hoppscotch.io",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Upstream's own compose runs a separate one-shot "prisma migrate
-		// deploy" init container before the backend starts; this platform
-		// has no one-shot-container equivalent (restart: is not enforced
-		// as a run-once policy), so this relies on the backend image
-		// applying its own pending migrations on normal startup instead.
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL/DATA_ENCRYPTION_KEY below are compose magic-var tokens, not real credentials
+			ID:                     "hoppscotch",
+			Name:                   "Hoppscotch",
+			Slogan:                 "An open-source API development platform, a self-hosted alternative to Postman, backed by Postgres.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://docs.hoppscotch.io",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Upstream's own compose runs a separate one-shot "prisma migrate
+			// deploy" init container before the backend starts; this platform
+			// has no one-shot-container equivalent (restart: is not enforced
+			// as a run-once policy), so this relies on the backend image
+			// applying its own pending migrations on normal startup instead.
+			Compose: `services:
   hoppscotch:
     image: hoppscotch/hoppscotch:2026.2.1
     ports: ["3080:80"]
@@ -275,18 +276,18 @@ var devtoolsBatchTemplates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{
-		ID:                     "jupyter-notebook",
-		Name:                   "Jupyter Notebook",
-		Slogan:                 "A Jupyter Notebook server for interactive Python data work, protected by a generated access token.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://jupyter.org/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Only published under a rolling :latest tag upstream; this
-		// pinned version couldn't be verified against a live registry in
-		// this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "jupyter-notebook",
+			Name:                   "Jupyter Notebook",
+			Slogan:                 "A Jupyter Notebook server for interactive Python data work, protected by a generated access token.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://jupyter.org/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Only published under a rolling :latest tag upstream; this
+			// pinned version couldn't be verified against a live registry in
+			// this environment.
+			Compose: `services:
   jupyter:
     image: quay.io/jupyter/base-notebook:latest
     ports: ["8888:8888"]
@@ -301,21 +302,21 @@ var devtoolsBatchTemplates = []Template{
       retries: 5
       start_period: 30s
 `,
-	},
-	{ //nolint:gosec // DATABASE_PASSWORD/JWT_SECRET/ADMIN_JWT_SECRET below are compose magic-var tokens, not real credentials
-		ID:                     "strapi",
-		Name:                   "Strapi",
-		Slogan:                 "An open-source headless CMS with a customizable admin panel and a REST/GraphQL content API.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://docs.strapi.io/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// No official turnkey "run anywhere" Strapi image exists (a real
-		// project normally builds its own from a template); this uses the
-		// same community-maintained production image most self-host
-		// guides reach for, dropping the source template's dev-mode Vite
-		// HMR workaround since this platform runs it as a plain
-		// production service.
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_PASSWORD/JWT_SECRET/ADMIN_JWT_SECRET below are compose magic-var tokens, not real credentials
+			ID:                     "strapi",
+			Name:                   "Strapi",
+			Slogan:                 "An open-source headless CMS with a customizable admin panel and a REST/GraphQL content API.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://docs.strapi.io/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// No official turnkey "run anywhere" Strapi image exists (a real
+			// project normally builds its own from a template); this uses the
+			// same community-maintained production image most self-host
+			// guides reach for, dropping the source template's dev-mode Vite
+			// HMR workaround since this platform runs it as a plain
+			// production service.
+			Compose: `services:
   strapi:
     image: elestio/strapi-production:v5.33.4
     ports: ["1337:1337"]
@@ -353,20 +354,20 @@ var devtoolsBatchTemplates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{ //nolint:gosec // KC_BOOTSTRAP_ADMIN_PASSWORD/KC_DB_PASSWORD below are compose magic-var tokens, not real credentials
-		ID:                     "keycloak-postgres",
-		Name:                   "Keycloak (Postgres)",
-		Slogan:                 "Keycloak backed by Postgres instead of its default embedded database, for a real multi-instance setup.",
-		Category:               "Security",
-		DocumentationURL:       "https://www.keycloak.org/documentation",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		// Same production-mode fixes the catalog's own plain "keycloak"
-		// entry needs: KC_LEGACY_OBSERVABILITY_INTERFACE keeps
-		// /health/ready on the main port instead of Keycloak 26's default
-		// split to port 9000, and KC_PROXY_HEADERS trusts this platform's
-		// own TLS-terminating ingress in front.
-		Compose: `services:
+		},
+		{ //nolint:gosec // KC_BOOTSTRAP_ADMIN_PASSWORD/KC_DB_PASSWORD below are compose magic-var tokens, not real credentials
+			ID:                     "keycloak-postgres",
+			Name:                   "Keycloak (Postgres)",
+			Slogan:                 "Keycloak backed by Postgres instead of its default embedded database, for a real multi-instance setup.",
+			Category:               "Security",
+			DocumentationURL:       "https://www.keycloak.org/documentation",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			// Same production-mode fixes the catalog's own plain "keycloak"
+			// entry needs: KC_LEGACY_OBSERVABILITY_INTERFACE keeps
+			// /health/ready on the main port instead of Keycloak 26's default
+			// split to port 9000, and KC_PROXY_HEADERS trusts this platform's
+			// own TLS-terminating ingress in front.
+			Compose: `services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.1
     command: ["start"]
@@ -406,20 +407,20 @@ var devtoolsBatchTemplates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{
-		ID:                     "vault",
-		Name:                   "Vault",
-		Slogan:                 "HashiCorp Vault for secrets storage, encryption as a service, and dynamic credentials, with integrated Raft storage. Vault is reachable only from services in this project at vault:8200 over plain HTTP and is not published on the host. It starts uninitialized and sealed: run vault operator init and vault operator unseal from the app console, keep the unseal keys and root token offline, and put a domain with HTTPS in front of it before anything outside this project talks to it.",
-		Category:               "Security",
-		DocumentationURL:       "https://developer.hashicorp.com/vault/docs/deploy/run-container",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// disable_mlock is required for integrated storage and avoids the
-		// IPC_LOCK capability this compose subset has no field for. The
-		// healthcheck passes for an uninitialized or sealed Vault (the
-		// query overrides the 501 and 503 answers) so a first deploy is
-		// not judged failed before the operator has run init.
-		Compose: `services:
+		},
+		{
+			ID:                     "vault",
+			Name:                   "Vault",
+			Slogan:                 "HashiCorp Vault for secrets storage, encryption as a service, and dynamic credentials, with integrated Raft storage. Vault is reachable only from services in this project at vault:8200 over plain HTTP and is not published on the host. It starts uninitialized and sealed: run vault operator init and vault operator unseal from the app console, keep the unseal keys and root token offline, and put a domain with HTTPS in front of it before anything outside this project talks to it.",
+			Category:               "Security",
+			DocumentationURL:       "https://developer.hashicorp.com/vault/docs/deploy/run-container",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// disable_mlock is required for integrated storage and avoids the
+			// IPC_LOCK capability this compose subset has no field for. The
+			// healthcheck passes for an uninitialized or sealed Vault (the
+			// query overrides the 501 and 503 answers) so a first deploy is
+			// not judged failed before the operator has run init.
+			Compose: `services:
   vault:
     image: hashicorp/vault:2.1.2
     command: ["server"]
@@ -436,21 +437,21 @@ var devtoolsBatchTemplates = []Template{
       retries: 12
       start_period: 15s
 `,
-	},
-	{
-		ID:                     "elasticsearch-kibana",
-		Name:                   "Elasticsearch + Kibana",
-		Slogan:                 "Elasticsearch paired with Kibana for log and document search with a visual dashboard. Kibana has no login, so anyone who can open it controls the data: before attaching a domain, enable Basic Auth or the auth gate on it. Elasticsearch is reachable only from services in this project at elasticsearch:9200 and is not published on the host.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-kibana-with-docker",
-		RecommendedMemoryBytes: 2147483648, // 2048Mi
-		// Security is disabled on both sides rather than wired through a
-		// service-account token: the source template's token-generator
-		// sidecar is a one-shot container with no equivalent here (see
-		// the hoppscotch entry's own comment on that limitation), so a
-		// secured ES would otherwise leave Kibana permanently unable to
-		// authenticate on first boot.
-		Compose: `services:
+		},
+		{
+			ID:                     "elasticsearch-kibana",
+			Name:                   "Elasticsearch + Kibana",
+			Slogan:                 "Elasticsearch paired with Kibana for log and document search with a visual dashboard. Kibana has no login, so anyone who can open it controls the data: before attaching a domain, enable Basic Auth or the auth gate on it. Elasticsearch is reachable only from services in this project at elasticsearch:9200 and is not published on the host.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-kibana-with-docker",
+			RecommendedMemoryBytes: 2147483648, // 2048Mi
+			// Security is disabled on both sides rather than wired through a
+			// service-account token: the source template's token-generator
+			// sidecar is a one-shot container with no equivalent here (see
+			// the hoppscotch entry's own comment on that limitation), so a
+			// secured ES would otherwise leave Kibana permanently unable to
+			// authenticate on first boot.
+			Compose: `services:
   elasticsearch:
     image: elasticsearch:9.1.2
     ports: ["9200"]
@@ -481,15 +482,15 @@ var devtoolsBatchTemplates = []Template{
       retries: 30
       start_period: 60s
 `,
-	},
-	{ //nolint:gosec // GF_SECURITY_ADMIN_PASSWORD/GF_DATABASE_PASSWORD below are compose magic-var tokens, not real credentials
-		ID:                     "grafana-postgres",
-		Name:                   "Grafana (Postgres)",
-		Slogan:                 "Grafana backed by Postgres instead of its default embedded SQLite, for multi-instance or external-DB setups.",
-		Category:               "Monitoring",
-		DocumentationURL:       "https://grafana.com/docs/grafana/latest/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // GF_SECURITY_ADMIN_PASSWORD/GF_DATABASE_PASSWORD below are compose magic-var tokens, not real credentials
+			ID:                     "grafana-postgres",
+			Name:                   "Grafana (Postgres)",
+			Slogan:                 "Grafana backed by Postgres instead of its default embedded SQLite, for multi-instance or external-DB setups.",
+			Category:               "Monitoring",
+			DocumentationURL:       "https://grafana.com/docs/grafana/latest/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   grafana:
     image: grafana/grafana:11.2.0
     ports: ["3000:3000"]
@@ -525,5 +526,6 @@ var devtoolsBatchTemplates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
+		},
+	}
 }

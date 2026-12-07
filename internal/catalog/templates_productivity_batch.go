@@ -7,21 +7,22 @@ package catalog
 // an nginx reverse proxy fed by an inline config file this platform's
 // compose subset can't express (no bind-mount file content, see
 // templates_applications.go's SearXNG entry for the same limitation).
-var productivityBatchTemplates = []Template{
-	{
-		ID:                     "appflowy",
-		Name:                   "AppFlowy",
-		Slogan:                 "A self-hosted, open-source workspace for notes and collaborative knowledge, an alternative to Notion.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.appflowy.io/docs/documentation/appflowy-cloud",
-		RecommendedMemoryBytes: 1610612736, // 1536Mi
-		// Upstream's own compose fronts gotrue/the cloud API/the admin
-		// console with an nginx reverse proxy driven by a mounted
-		// nginx.conf; this platform's compose subset has no bind-mount
-		// file content support, so each backend is reached directly and
-		// only the admin console (AppFlowy's only browser UI; the real
-		// client is the desktop/mobile app) is exposed.
-		Compose: `services:
+func productivityBatchTemplates() []Template {
+	return []Template{
+		{
+			ID:                     "appflowy",
+			Name:                   "AppFlowy",
+			Slogan:                 "A self-hosted, open-source workspace for notes and collaborative knowledge, an alternative to Notion.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.appflowy.io/docs/documentation/appflowy-cloud",
+			RecommendedMemoryBytes: 1610612736, // 1536Mi
+			// Upstream's own compose fronts gotrue/the cloud API/the admin
+			// console with an nginx reverse proxy driven by a mounted
+			// nginx.conf; this platform's compose subset has no bind-mount
+			// file content support, so each backend is reached directly and
+			// only the admin console (AppFlowy's only browser UI; the real
+			// client is the desktop/mobile app) is exposed.
+			Compose: `services:
   postgres:
     image: pgvector/pgvector:pg16
     environment:
@@ -119,15 +120,15 @@ var productivityBatchTemplates = []Template{
       APPFLOWY_GOTRUE_BASE_URL: http://gotrue:9999
       APPFLOWY_BASE_URL: ${SERVICE_URL_ADMIN_FRONTEND:-http://localhost:3000}
 `,
-	},
-	{
-		ID:                     "joplin",
-		Name:                   "Joplin Server",
-		Slogan:                 "A self-hosted sync server for the Joplin note-taking app, keeping notes off third-party clouds.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://github.com/laurent22/joplin/blob/dev/packages/server/README.md",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "joplin",
+			Name:                   "Joplin Server",
+			Slogan:                 "A self-hosted sync server for the Joplin note-taking app, keeping notes off third-party clouds.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://github.com/laurent22/joplin/blob/dev/packages/server/README.md",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   postgres:
     image: postgres:16
     environment:
@@ -161,15 +162,15 @@ var productivityBatchTemplates = []Template{
       timeout: 5s
       retries: 5
 `,
-	},
-	{
-		ID:                     "triliumnext",
-		Name:                   "TriliumNext",
-		Slogan:                 "A hierarchical, self-hosted notebook for building a personal knowledge base, with full-text search.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://github.com/TriliumNext/Trilium",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "triliumnext",
+			Name:                   "TriliumNext",
+			Slogan:                 "A hierarchical, self-hosted notebook for building a personal knowledge base, with full-text search.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://github.com/TriliumNext/Trilium",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   triliumnext:
     image: ghcr.io/triliumnext/trilium:stable
     ports: ["8080:8080"]
@@ -183,15 +184,15 @@ var productivityBatchTemplates = []Template{
       timeout: 5s
       retries: 5
 `,
-	},
-	{ //nolint:gosec // PRISMA_DATABASE_URL/DATABASE_URL below are compose magic-var tokens ($SERVICE_PASSWORD_DB), not real credentials
-		ID:                     "teable",
-		Name:                   "Teable",
-		Slogan:                 "A spreadsheet-style visual database backed by real PostgreSQL, an Airtable alternative.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://help.teable.io/",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // PRISMA_DATABASE_URL/DATABASE_URL below are compose magic-var tokens ($SERVICE_PASSWORD_DB), not real credentials
+			ID:                     "teable",
+			Name:                   "Teable",
+			Slogan:                 "A spreadsheet-style visual database backed by real PostgreSQL, an Airtable alternative.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://help.teable.io/",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   teable-db:
     image: postgres:15.4
     environment:
@@ -247,15 +248,15 @@ var productivityBatchTemplates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{
-		ID:                     "nocobase",
-		Name:                   "NocoBase",
-		Slogan:                 "An extensible no-code/low-code platform for building internal tools and databases.",
-		Category:               "Developer Tools",
-		DocumentationURL:       "https://docs.nocobase.com/",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "nocobase",
+			Name:                   "NocoBase",
+			Slogan:                 "An extensible no-code/low-code platform for building internal tools and databases.",
+			Category:               "Developer Tools",
+			DocumentationURL:       "https://docs.nocobase.com/",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   postgres:
     image: postgres:17-alpine
     environment:
@@ -291,21 +292,21 @@ var productivityBatchTemplates = []Template{
       timeout: 10s
       retries: 10
 `,
-	},
-	{
-		ID:                     "plane",
-		Name:                   "Plane",
-		Slogan:                 "An open-source project management tool for tracking issues and cycles, an alternative to Linear and Jira.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.plane.so/self-hosting/methods/docker-compose",
-		RecommendedMemoryBytes: 2147483648, // 2048Mi
-		// Upstream's own compose also runs a worker, a beat-worker, a
-		// migrator, a space app, an admin app, and a live (realtime)
-		// service off the same two backend images; trimmed here to the
-		// path that actually serves traffic, the same simplification
-		// templates_communication.go's Chatwoot entry makes for its own
-		// sidekiq worker.
-		Compose: `services:
+		},
+		{
+			ID:                     "plane",
+			Name:                   "Plane",
+			Slogan:                 "An open-source project management tool for tracking issues and cycles, an alternative to Linear and Jira.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.plane.so/self-hosting/methods/docker-compose",
+			RecommendedMemoryBytes: 2147483648, // 2048Mi
+			// Upstream's own compose also runs a worker, a beat-worker, a
+			// migrator, a space app, an admin app, and a live (realtime)
+			// service off the same two backend images; trimmed here to the
+			// path that actually serves traffic, the same simplification
+			// templates_communication.go's Chatwoot entry makes for its own
+			// sidekiq worker.
+			Compose: `services:
   plane-db:
     image: postgres:15.7-alpine
     environment:
@@ -407,18 +408,18 @@ var productivityBatchTemplates = []Template{
       timeout: 10s
       retries: 15
 `,
-	},
-	{
-		ID:                     "twenty",
-		Name:                   "Twenty CRM",
-		Slogan:                 "An open-source CRM you fully control, built to look and feel like a modern spreadsheet.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.twenty.com",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		// Upstream's own compose also runs a "worker" off the same image
-		// for background jobs; dropped here, same simplification as
-		// templates_communication.go's Chatwoot entry.
-		Compose: `services:
+		},
+		{
+			ID:                     "twenty",
+			Name:                   "Twenty CRM",
+			Slogan:                 "An open-source CRM you fully control, built to look and feel like a modern spreadsheet.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.twenty.com",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			// Upstream's own compose also runs a "worker" off the same image
+			// for background jobs; dropped here, same simplification as
+			// templates_communication.go's Chatwoot entry.
+			Compose: `services:
   postgres:
     image: postgres:16-alpine
     environment:
@@ -468,15 +469,15 @@ var productivityBatchTemplates = []Template{
       retries: 10
       start_period: 30s
 `,
-	},
-	{
-		ID:                     "moodle",
-		Name:                   "Moodle",
-		Slogan:                 "A widely used, highly customizable learning management system for online courses.",
-		Category:               "Applications",
-		DocumentationURL:       "https://moodle.org",
-		RecommendedMemoryBytes: 1073741824, // 1024Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "moodle",
+			Name:                   "Moodle",
+			Slogan:                 "A widely used, highly customizable learning management system for online courses.",
+			Category:               "Applications",
+			DocumentationURL:       "https://moodle.org",
+			RecommendedMemoryBytes: 1073741824, // 1024Mi
+			Compose: `services:
   mariadb:
     image: mariadb:11.1
     environment:
@@ -516,15 +517,15 @@ var productivityBatchTemplates = []Template{
       timeout: 10s
       retries: 10
 `,
-	},
-	{
-		ID:                     "limesurvey",
-		Name:                   "LimeSurvey",
-		Slogan:                 "A mature, self-hosted online survey tool for building and analyzing anonymous surveys.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://www.limesurvey.org/manual/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "limesurvey",
+			Name:                   "LimeSurvey",
+			Slogan:                 "A mature, self-hosted online survey tool for building and analyzing anonymous surveys.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://www.limesurvey.org/manual/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   mariadb:
     image: mariadb:11
     environment:
@@ -574,17 +575,17 @@ var productivityBatchTemplates = []Template{
       timeout: 10s
       retries: 10
 `,
-	},
-	{
-		ID:                     "documenso",
-		Name:                   "Documenso",
-		Slogan:                 "An open-source document signing platform, a self-hosted alternative to DocuSign.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://docs.documenso.com/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Documenso needs a local signing certificate; this generates a
-		// self-signed one on first boot instead of mounting a real cert.
-		Compose: `services:
+		},
+		{
+			ID:                     "documenso",
+			Name:                   "Documenso",
+			Slogan:                 "An open-source document signing platform, a self-hosted alternative to DocuSign.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://docs.documenso.com/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Documenso needs a local signing certificate; this generates a
+			// self-signed one on first boot instead of mounting a real cert.
+			Compose: `services:
   database:
     image: postgres:17
     environment:
@@ -634,15 +635,15 @@ var productivityBatchTemplates = []Template{
       timeout: 10s
       retries: 20
 `,
-	},
-	{
-		ID:                     "docuseal",
-		Name:                   "DocuSeal",
-		Slogan:                 "A free, open-source document signing tool, a lighter alternative to DocuSign.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://www.docuseal.co/",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "docuseal",
+			Name:                   "DocuSeal",
+			Slogan:                 "A free, open-source document signing tool, a lighter alternative to DocuSign.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://www.docuseal.co/",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   postgresql:
     image: postgres:16-alpine
     environment:
@@ -673,15 +674,15 @@ var productivityBatchTemplates = []Template{
       timeout: 10s
       retries: 10
 `,
-	},
-	{
-		ID:                     "fider",
-		Name:                   "Fider",
-		Slogan:                 "A feedback platform for collecting and prioritizing user feature requests.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://fider.io",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "fider",
+			Name:                   "Fider",
+			Slogan:                 "A feedback platform for collecting and prioritizing user feature requests.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://fider.io",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			Compose: `services:
   database:
     image: postgres:12
     environment:
@@ -712,5 +713,6 @@ var productivityBatchTemplates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
+		},
+	}
 }

@@ -1,19 +1,20 @@
 package catalog
 
-var storageTemplates = []Template{
-	{
-		ID:                     "minio",
-		Name:                   "MinIO",
-		Slogan:                 "S3-compatible object storage you run yourself, with a built-in web console.",
-		Category:               "Storage",
-		DocumentationURL:       "https://min.io/docs/minio/linux/index.html",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// Real MinIO images require a "server /data" style command to
-		// actually serve.
-		// quay.io/minio/minio and Docker Hub's minio/minio both retired
-		// free anonymous pulls in Sept 2026; aistor/minio is MinIO's
-		// replacement public path, verified pullable 2026-10-03.
-		Compose: `services:
+func storageTemplates() []Template {
+	return []Template{
+		{
+			ID:                     "minio",
+			Name:                   "MinIO",
+			Slogan:                 "S3-compatible object storage you run yourself, with a built-in web console.",
+			Category:               "Storage",
+			DocumentationURL:       "https://min.io/docs/minio/linux/index.html",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// Real MinIO images require a "server /data" style command to
+			// actually serve.
+			// quay.io/minio/minio and Docker Hub's minio/minio both retired
+			// free anonymous pulls in Sept 2026; aistor/minio is MinIO's
+			// replacement public path, verified pullable 2026-10-03.
+			Compose: `services:
   minio:
     image: quay.io/minio/aistor/minio:RELEASE.2026-09-19T17-05-25Z.hotfix.4ef74f03d6f2
     command: ["server", "/data", "--console-address", ":9001"]
@@ -30,24 +31,17 @@ var storageTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "filebrowser",
-		Name:                   "File Browser",
-		Slogan:                 "A simple web UI for browsing, uploading, and sharing files from your own storage.",
-		Category:               "Storage",
-		DocumentationURL:       "https://filebrowser.org",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct. Filebrowser normally serves
-		// a bind-mounted host directory; this template still starts
-		// pointed at an empty named volume, since a template can't know
-		// an operator's real host paths ahead of time, but a real
-		// directory can now be bind-mounted onto filebrowser_data by
-		// redeploying via compose with an absolute host path in
-		// volumes: (root ability required, internal/compose's own doc
-		// comment on volumes:).
-		Compose: `services:
+		},
+		{
+			ID:                     "filebrowser",
+			Name:                   "File Browser",
+			Slogan:                 "A simple web UI for browsing, uploading, and sharing files from your own storage.",
+			Category:               "Storage",
+			DocumentationURL:       "https://filebrowser.org",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			// Starts on an empty named volume since host paths are unknown; a real
+			// directory can be bind-mounted onto filebrowser_data by redeploying with an absolute path.
+			Compose: `services:
   filebrowser:
     image: filebrowser/filebrowser:v2.31.2
     ports: ["8080:80"]
@@ -60,24 +54,17 @@ var storageTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "syncthing",
-		Name:                   "Syncthing",
-		Slogan:                 "Continuous, peer-to-peer file synchronization between your own devices, no cloud in between.",
-		Category:               "Storage",
-		DocumentationURL:       "https://docs.syncthing.net",
-		RecommendedMemoryBytes: 268435456, // 256Mi
-		// Tag not verified against a live registry in this environment;
-		// the image repository is correct. Syncthing normally syncs a
-		// bind-mounted host directory; this template still starts
-		// pointed at an empty named volume, since a template can't know
-		// an operator's real host paths ahead of time, but a real
-		// directory can now be bind-mounted onto syncthing_data by
-		// redeploying via compose with an absolute host path in
-		// volumes: (root ability required, internal/compose's own doc
-		// comment on volumes:).
-		Compose: `services:
+		},
+		{
+			ID:                     "syncthing",
+			Name:                   "Syncthing",
+			Slogan:                 "Continuous, peer-to-peer file synchronization between your own devices, no cloud in between.",
+			Category:               "Storage",
+			DocumentationURL:       "https://docs.syncthing.net",
+			RecommendedMemoryBytes: 268435456, // 256Mi
+			// Starts on an empty named volume since host paths are unknown; a real
+			// directory can be bind-mounted onto syncthing_data by redeploying with an absolute path.
+			Compose: `services:
   syncthing:
     image: lscr.io/linuxserver/syncthing:1.29.4
     ports: ["8384:8384", "22000:22000"]
@@ -90,18 +77,18 @@ var storageTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{
-		ID:                     "duplicati",
-		Name:                   "Duplicati",
-		Slogan:                 "Scheduled, encrypted backups of your files to local storage, network shares, or cloud storage.",
-		Category:               "Storage",
-		DocumentationURL:       "https://duplicati.readthedocs.io",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		// linuxserver only publishes this image under a rolling :latest
-		// tag; this pinned version couldn't be verified against a live
-		// registry in this environment.
-		Compose: `services:
+		},
+		{
+			ID:                     "duplicati",
+			Name:                   "Duplicati",
+			Slogan:                 "Scheduled, encrypted backups of your files to local storage, network shares, or cloud storage.",
+			Category:               "Storage",
+			DocumentationURL:       "https://duplicati.readthedocs.io",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			// linuxserver only publishes this image under a rolling :latest
+			// tag; this pinned version couldn't be verified against a live
+			// registry in this environment.
+			Compose: `services:
   duplicati:
     image: lscr.io/linuxserver/duplicati:2.4.0
     ports: ["8200:8200"]
@@ -120,15 +107,15 @@ var storageTemplates = []Template{
       timeout: 5s
       retries: 3
 `,
-	},
-	{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "formbricks",
-		Name:                   "Formbricks",
-		Slogan:                 "An open-source survey and experience-management platform you run on your own infrastructure.",
-		Category:               "Productivity",
-		DocumentationURL:       "https://formbricks.com/docs/self-hosting/setup/docker",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // DATABASE_URL below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "formbricks",
+			Name:                   "Formbricks",
+			Slogan:                 "An open-source survey and experience-management platform you run on your own infrastructure.",
+			Category:               "Productivity",
+			DocumentationURL:       "https://formbricks.com/docs/self-hosting/setup/docker",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   formbricks:
     image: ghcr.io/formbricks/formbricks:4.5.0
     ports: ["3000:3000"]
@@ -161,15 +148,15 @@ var storageTemplates = []Template{
     volumes:
       - formbricks_redis_data:/data
 `,
-	},
-	{ //nolint:gosec // DB_CONNECTION_URI below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
-		ID:                     "infisical",
-		Name:                   "Infisical",
-		Slogan:                 "An open-source secrets manager to centralize API keys, database credentials, and app config.",
-		Category:               "Security",
-		DocumentationURL:       "https://infisical.com/docs/self-hosting/overview",
-		RecommendedMemoryBytes: 536870912, // 512Mi
-		Compose: `services:
+		},
+		{ //nolint:gosec // DB_CONNECTION_URI below is a compose magic-var token ($SERVICE_PASSWORD_DB), not a real credential
+			ID:                     "infisical",
+			Name:                   "Infisical",
+			Slogan:                 "An open-source secrets manager to centralize API keys, database credentials, and app config.",
+			Category:               "Security",
+			DocumentationURL:       "https://infisical.com/docs/self-hosting/overview",
+			RecommendedMemoryBytes: 536870912, // 512Mi
+			Compose: `services:
   infisical:
     image: infisical/infisical:v0.154.6
     ports: ["8080:8080"]
@@ -197,15 +184,15 @@ var storageTemplates = []Template{
     volumes:
       - infisical_redis_data:/data
 `,
-	},
-	{
-		ID:                     "sftpgo",
-		Name:                   "SFTPGo",
-		Slogan:                 "An SFTP, FTP/S, and WebDAV server with a web admin UI and per-user storage backends.",
-		Category:               "Storage",
-		DocumentationURL:       "https://docs.sftpgo.com/latest/",
-		RecommendedMemoryBytes: 134217728, // 128Mi
-		Compose: `services:
+		},
+		{
+			ID:                     "sftpgo",
+			Name:                   "SFTPGo",
+			Slogan:                 "An SFTP, FTP/S, and WebDAV server with a web admin UI and per-user storage backends.",
+			Category:               "Storage",
+			DocumentationURL:       "https://docs.sftpgo.com/latest/",
+			RecommendedMemoryBytes: 134217728, // 128Mi
+			Compose: `services:
   sftpgo:
     image: drakkan/sftpgo:v2.6.6
     ports: ["8080:8080"]
@@ -219,5 +206,6 @@ var storageTemplates = []Template{
       retries: 3
       start_period: 15s
 `,
-	},
+		},
+	}
 }

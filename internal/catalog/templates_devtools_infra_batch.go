@@ -3,15 +3,16 @@ package catalog
 // catalogDevtoolsInfraTemplates holds backing services with no browser UI of
 // their own (caches, brokers, KV stores), so they cannot be manifests, which
 // require a domain prompt. All pins are explicit tags.
-var catalogDevtoolsInfraTemplates = []Template{
-	{
-		ID:                     "valkey",
-		Name:                   "Valkey",
-		Slogan:                 "A Redis-compatible in-memory key-value store under the Linux Foundation, with password auth and append-only persistence.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://valkey.io/docs/",
-		RecommendedMemoryBytes: 268435456,
-		Compose: `services:
+func catalogDevtoolsInfraTemplates() []Template {
+	return []Template{
+		{
+			ID:                     "valkey",
+			Name:                   "Valkey",
+			Slogan:                 "A Redis-compatible in-memory key-value store under the Linux Foundation, with password auth and append-only persistence.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://valkey.io/docs/",
+			RecommendedMemoryBytes: 268435456,
+			Compose: `services:
   valkey:
     image: valkey/valkey:8.0-alpine
     ports: ["6379"]
@@ -26,15 +27,15 @@ var catalogDevtoolsInfraTemplates = []Template{
       timeout: 5s
       retries: 10
 `,
-	},
-	{
-		ID:                     "memcached",
-		Name:                   "Memcached",
-		Slogan:                 "A fast in-memory cache for query results, sessions and rendered pages, reachable by other apps on host memcached.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://memcached.org/",
-		RecommendedMemoryBytes: 134217728,
-		Compose: `services:
+		},
+		{
+			ID:                     "memcached",
+			Name:                   "Memcached",
+			Slogan:                 "A fast in-memory cache for query results, sessions and rendered pages, reachable by other apps on host memcached.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://memcached.org/",
+			RecommendedMemoryBytes: 134217728,
+			Compose: `services:
   memcached:
     image: memcached:1.6-alpine
     ports: ["11211"]
@@ -45,15 +46,15 @@ var catalogDevtoolsInfraTemplates = []Template{
       timeout: 5s
       retries: 5
 `,
-	},
-	{
-		ID:                     "nats",
-		Name:                   "NATS",
-		Slogan:                 "A lightweight messaging server for pub/sub, request/reply and durable streams, with JetStream persistence enabled.",
-		Category:               "Infrastructure",
-		DocumentationURL:       "https://docs.nats.io/",
-		RecommendedMemoryBytes: 134217728,
-		Compose: `services:
+		},
+		{
+			ID:                     "nats",
+			Name:                   "NATS",
+			Slogan:                 "A lightweight messaging server for pub/sub, request/reply and durable streams, with JetStream persistence enabled.",
+			Category:               "Infrastructure",
+			DocumentationURL:       "https://docs.nats.io/",
+			RecommendedMemoryBytes: 134217728,
+			Compose: `services:
   nats:
     image: nats:2.10-alpine
     ports: ["4222", "8222"]
@@ -67,15 +68,15 @@ var catalogDevtoolsInfraTemplates = []Template{
       retries: 5
       start_period: 5s
 `,
-	},
-	{
-		ID:                     "etcd",
-		Name:                   "etcd",
-		Slogan:                 "A distributed key-value store for configuration and coordination, running as a single member.",
-		Category:               "Infrastructure",
-		DocumentationURL:       "https://etcd.io/docs/",
-		RecommendedMemoryBytes: 268435456,
-		Compose: `services:
+		},
+		{
+			ID:                     "etcd",
+			Name:                   "etcd",
+			Slogan:                 "A distributed key-value store for configuration and coordination, running as a single member.",
+			Category:               "Infrastructure",
+			DocumentationURL:       "https://etcd.io/docs/",
+			RecommendedMemoryBytes: 268435456,
+			Compose: `services:
   etcd:
     image: quay.io/coreos/etcd:v3.5.17
     ports: ["2379"]
@@ -89,15 +90,15 @@ var catalogDevtoolsInfraTemplates = []Template{
       retries: 10
       start_period: 5s
 `,
-	},
-	{ //nolint:gosec // the password values below are compose magic-var tokens, not real credentials
-		ID:                     "mongo-express",
-		Name:                   "Mongo Express",
-		Slogan:                 "A web admin console for MongoDB, bundled with its own MongoDB 7 instance and basic auth.",
-		Category:               "Database Tools",
-		DocumentationURL:       "https://github.com/mongo-express/mongo-express",
-		RecommendedMemoryBytes: 536870912,
-		Compose: `services:
+		},
+		{ //nolint:gosec // the password values below are compose magic-var tokens, not real credentials
+			ID:                     "mongo-express",
+			Name:                   "Mongo Express",
+			Slogan:                 "A web admin console for MongoDB, bundled with its own MongoDB 7 instance and basic auth.",
+			Category:               "Database Tools",
+			DocumentationURL:       "https://github.com/mongo-express/mongo-express",
+			RecommendedMemoryBytes: 536870912,
+			Compose: `services:
   mongo-express:
     image: mongo-express:1.0.2-20-alpine3.19
     ports: ["8081"]
@@ -129,5 +130,6 @@ var catalogDevtoolsInfraTemplates = []Template{
       retries: 10
       start_period: 20s
 `,
-	},
+		},
+	}
 }
