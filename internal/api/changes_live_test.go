@@ -50,9 +50,16 @@ func TestChangesStream_StoreTopicsHaveAccessRule(t *testing.T) {
 	if got := nextChangeTopics(t, tenant); !reflect.DeepEqual(got, []string{"domains"}) {
 		t.Errorf("tenant topics = %v, want [domains]", got)
 	}
-	var got []string
-	for len(got) < len(want) {
-		got = append(got, nextChangeTopics(t, root)...)
+	// The app-named domains publish may reach root as a separate batch, so collect a set.
+	seen := map[string]bool{}
+	for len(seen) < len(want) {
+		for _, n := range nextChangeTopics(t, root) {
+			seen[n] = true
+		}
+	}
+	got := make([]string, 0, len(seen))
+	for n := range seen {
+		got = append(got, n)
 	}
 	sort.Strings(got)
 	sort.Strings(want)

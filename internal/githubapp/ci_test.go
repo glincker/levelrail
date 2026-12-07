@@ -39,7 +39,7 @@ func TestCompareChangedFilesOverflow(t *testing.T) {
 }
 
 func TestChangedFilesTruncatedAtThePageCap(t *testing.T) {
-	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+	c := newTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(`[` + filesJSON(100) + `]`))
 	})
 	if _, err := c.PullRequestFiles(context.Background(), "", "tok", "o", "r", 9); !errors.Is(err, ErrChangedFilesTruncated) {

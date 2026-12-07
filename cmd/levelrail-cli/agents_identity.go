@@ -40,7 +40,7 @@ type cliAgentToken struct {
 
 func agentsIdentityUsage(prog string) string {
 	// ref: 1690ea285af4
-	return fmt.Sprintf(`  %[1]s agents login --name NAME --client KIND [--ability read]... [--profile P] [--json]
+	return fmt.Sprintf(`  %[1]s agents login --name NAME --client KIND [--description TEXT] [--ability read]... [--api-url URL] [--profile P] [--print-token] [--json]
   %[1]s agents list
   %[1]s agents show <id>
   %[1]s agents create --name NAME --client KIND [--ability read]... [--days N] [--production]

@@ -123,7 +123,7 @@ func (rt *Router) UnprotectedBackups(ctx context.Context) ([]alerting.Unprotecte
 	if rt.backupProtection == nil {
 		return nil, nil
 	}
-	rows, _, err := rt.buildCoverage(ctx)
+	rows, err := rt.buildCoverage(ctx)
 	if err != nil {
 		return nil, err
 	}

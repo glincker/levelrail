@@ -22,6 +22,22 @@ type agentLoginPendingLine struct {
 	ExpiresAt       time.Time `json:"expires_at"`
 }
 
+// agentsLoginUsage lists every flag of agents login.
+func agentsLoginUsage(prog string) string {
+	return fmt.Sprintf(`Usage: %s agents login --name NAME --client KIND [flags]
+
+Flags:
+  --name         agent name shown to the approver
+  --client       client kind: claude-code, codex, cursor, grok, vscode, windsurf or other
+  --description  what the agent is for
+  --ability      ability to ask for, repeatable: read, read:sensitive, write, deploy
+  --api-url      control plane base URL
+  --profile      credentials profile to save the agent token under
+  --print-token  print the token value (default: only save it)
+  --json         print one JSON line with the approval link first, then the agent as JSON
+`, prog)
+}
+
 // runAgentsLogin asks the server for an AI agent identity and waits until a person approves it.
 // The token lands in its own profile, so the agent never borrows a human login.
 func runAgentsLogin(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -37,7 +53,7 @@ func runAgentsLogin(prog string, args []string, stdout, stderr io.Writer, lookup
 	printToken := fs.Bool("print-token", false, "print the token value (default: only save it)")
 	var abilities repeatedFlag
 	fs.Var(&abilities, "ability", "ability to ask for, repeatable: read, read:sensitive, write, deploy (the approver decides)")
-	fs.Usage = func() { _, _ = fmt.Fprint(stderr, agentsUsage(prog)) }
+	fs.Usage = func() { _, _ = fmt.Fprint(stderr, agentsLoginUsage(prog)+"\n"+agentsUsage(prog)) }
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return exitOK

@@ -10,7 +10,7 @@ Subcommands: create, list, production, resume, revoke, show, skills, suspend, to
 Usage:
   levelrail-cli agents skills list
   levelrail-cli agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
-  levelrail-cli agents login --name NAME --client KIND [--ability read]... [--profile P] [--json]
+  levelrail-cli agents login --name NAME --client KIND [--description TEXT] [--ability read]... [--api-url URL] [--profile P] [--print-token] [--json]
   levelrail-cli agents list
   levelrail-cli agents show <id>
   levelrail-cli agents create --name NAME --client KIND [--ability read]... [--days N] [--production]
@@ -37,7 +37,7 @@ Subcommands: approve, remove
 Usage:
   levelrail-cli agents skills list
   levelrail-cli agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
-  levelrail-cli agents login --name NAME --client KIND [--ability read]... [--profile P] [--json]
+  levelrail-cli agents login --name NAME --client KIND [--description TEXT] [--ability read]... [--api-url URL] [--profile P] [--print-token] [--json]
   levelrail-cli agents list
   levelrail-cli agents show <id>
   levelrail-cli agents create --name NAME --client KIND [--ability read]... [--days N] [--production]
@@ -64,7 +64,7 @@ Subcommands: install, list
 Usage:
   levelrail-cli agents skills list
   levelrail-cli agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
-  levelrail-cli agents login --name NAME --client KIND [--ability read]... [--profile P] [--json]
+  levelrail-cli agents login --name NAME --client KIND [--description TEXT] [--ability read]... [--api-url URL] [--profile P] [--print-token] [--json]
   levelrail-cli agents list
   levelrail-cli agents show <id>
   levelrail-cli agents create --name NAME --client KIND [--ability read]... [--days N] [--production]

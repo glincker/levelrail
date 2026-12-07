@@ -13,7 +13,9 @@ import (
 func TestRun_BackupsHealth(t *testing.T) {
 	var gotPath string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotPath = r.URL.Path
+		if r.URL.Path == "/api/v1/backups/health" {
+			gotPath = r.URL.Path
+		}
 		_, _ = io.WriteString(w, `{"resources":[{"kind":"volume","app_name":"web","resource_name":"data","backup_count":2,"total_bytes":2048,"encrypted":true,"state":"unverified","state_reason":"no restore has been proven to work yet","last_backup":{"id":"b1","at":"2026-10-01T00:00:00Z","status":"succeeded","size_bytes":1024}}],"targets":[{"target_id":"bkt_1","level":"open","can_delete":true,"warning":"The backup key can delete or overwrite stored backups","checked_at":"2026-10-01T00:00:00Z"}],"encryption":{"enabled":true,"codec":"zstd+age"}}`)
 	}))
 	defer srv.Close()

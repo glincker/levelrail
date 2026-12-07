@@ -213,17 +213,17 @@ func (rt *Router) scratchResourceNames(ctx context.Context) (apps, databases map
 	return apps, databases, nil
 }
 
-func (rt *Router) buildCoverage(ctx context.Context) ([]backup.CoverageRow, backup.CoverageSummary, error) {
+func (rt *Router) buildCoverage(ctx context.Context) ([]backup.CoverageRow, error) {
 	health, err := rt.backupProtection.Health(ctx)
 	if err != nil {
-		return nil, backup.CoverageSummary{}, fmt.Errorf("backup health: %w", err)
+		return nil, fmt.Errorf("backup health: %w", err)
 	}
 	res, err := rt.coverageResources(ctx, health)
 	if err != nil {
-		return nil, backup.CoverageSummary{}, err
+		return nil, err
 	}
-	rows, sum := backup.DeriveCoverage(res, health)
-	return rows, sum, nil
+	rows, _ := backup.DeriveCoverage(res, health)
+	return rows, nil
 }
 
 // callerCoverage is buildCoverage over the resources the caller may read; hidden is true when any were left out.
@@ -380,7 +380,7 @@ func (rt *Router) handleProtectAll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rows, _, err := rt.buildCoverage(r.Context())
+	rows, err := rt.buildCoverage(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: protect all: coverage failed", err)
 		return

@@ -309,7 +309,7 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	if bin == "" {
 		return errors.New("--control-plane-bin PATH is required (a linux build)")
 	}
-	if fi, err := os.Stat(bin); err != nil || fi.IsDir() {
+	if fi, err := os.Stat(bin); err != nil || fi.IsDir() { //nolint:gosec // operator-chosen path
 		return fmt.Errorf("control plane binary %s is not readable", bin)
 	}
 	if err := e.checkLimaHome(); err != nil {

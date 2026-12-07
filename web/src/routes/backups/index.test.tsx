@@ -9,7 +9,11 @@ import backupsEn from '../../locales/en/backups.json'
 import commonEn from '../../locales/en/common.json'
 import { shouldPromptForBackupTarget, Route } from './index'
 import type { Brand } from '../../types/brand'
-import type { BackupCoverage, StorageOrphans } from '../../types/backupCoverage'
+import type {
+  BackupCoverage,
+  BackupPosture,
+  StorageOrphans,
+} from '../../types/backupCoverage'
 import type { BackupReadiness } from '../../types/backupReadiness'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -135,6 +139,14 @@ const READINESS: BackupReadiness = {
   ],
 }
 
+const POSTURE: BackupPosture = {
+  generated_at: '2026-10-10T03:00:00Z',
+  summary: { total: 0, ok: 0, over_target: 0, no_data: 0, unprotected: 0 },
+  restore_bytes_per_second: 0,
+  target_rpo_hours: 24,
+  target_rto_minutes: 60,
+}
+
 function stubFetch(cov: BackupCoverage, orphans: StorageOrphans = NO_ORPHANS) {
   vi.stubGlobal(
     'fetch',
@@ -145,17 +157,19 @@ function stubFetch(cov: BackupCoverage, orphans: StorageOrphans = NO_ORPHANS) {
           : input instanceof URL
             ? input.href
             : input.url
-      const body = url.includes('/backups/readiness')
-        ? READINESS
-        : url.includes('/backups/coverage')
-          ? cov
-          : url.includes('/storage/orphans')
-            ? orphans
-            : url.includes('/backups/health')
-              ? { resources: [], targets: [], encryption: { enabled: false } }
-              : url.includes('/backup-targets')
-                ? []
-                : []
+      const body = url.includes('/backups/posture')
+        ? POSTURE
+        : url.includes('/backups/readiness')
+          ? READINESS
+          : url.includes('/backups/coverage')
+            ? cov
+            : url.includes('/storage/orphans')
+              ? orphans
+              : url.includes('/backups/health')
+                ? { resources: [], targets: [], encryption: { enabled: false } }
+                : url.includes('/backup-targets')
+                  ? []
+                  : []
       return Promise.resolve(
         new Response(JSON.stringify(body), {
           status: 200,
