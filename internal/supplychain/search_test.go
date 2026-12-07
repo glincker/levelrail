@@ -120,3 +120,27 @@ func TestSearch_CorruptSBOMDoesNotStarveOthersAndIndexFollowsRecords(t *testing.
 		t.Fatalf("index left behind: %+v %+v (%v %v)", states, rows, err, ferr)
 	}
 }
+
+func TestSearch_HeldBuildIsNotTheServedRelease(t *testing.T) {
+	h := searchHarness(t)
+	ctx := context.Background()
+	seedRelease(t, h, store.DeployAttempt{ID: "dep_live", ServiceName: "locked", Image: "reg/locked:1", StartedAt: h.now}, searchSBOM)
+	held := store.DeployAttempt{ID: "dep_held", ServiceName: "locked", Image: "reg/locked:2", StartedAt: h.now.Add(time.Hour),
+		Status: store.DeployAttemptStatusSucceeded, Source: store.DeployAttemptSourceImage}
+	if err := h.sql.db.SaveDeployAttempt(ctx, held); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.svc.fs.Write("locked", "dep_held", []byte(`{"spdxVersion":"SPDX-2.3","packages":[{"SPDXID":"p1","name":"zlib","versionInfo":"1"}]}`)); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.sql.SaveRecord(ctx, Record{AttemptID: "dep_held", App: "locked", GeneratedAt: held.StartedAt}); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.sql.db.SaveHeldBuild(ctx, "dep_held", store.DesiredService{Name: "locked", Image: held.Image, Port: 3000}, held.StartedAt); err != nil {
+		t.Fatal(err)
+	}
+	res := searchMusl(t, h)
+	if len(res.Matches) != 1 || res.Matches[0].DeploymentID != "dep_live" {
+		t.Fatalf("result = %+v", res)
+	}
+}

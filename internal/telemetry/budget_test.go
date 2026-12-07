@@ -2,6 +2,8 @@ package telemetry
 
 import (
 	"context"
+	"math"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -253,5 +255,32 @@ func TestShareBytesDoesNotOverflow(t *testing.T) {
 	const huge = int64(1) << 50
 	if got := shareBytes(huge, huge/2, huge); got != huge/2 {
 		t.Fatalf("shareBytes = %d, want %d", got, huge/2)
+	}
+}
+
+func TestDeleteOldestStopsAtBatchWhenTimestampsTie(t *testing.T) {
+	db := newTestDB(t)
+	ctx := context.Background()
+	at := budgetNow.Add(-time.Hour)
+	var samples []Sample
+	for i := range 1000 {
+		samples = append(samples, Sample{ResourceID: "service:web", Metric: "m" + strconv.Itoa(i), Timestamp: at, Value: 1})
+	}
+	if err := db.WriteSamples(ctx, samples); err != nil {
+		t.Fatalf("seed samples: %v", err)
+	}
+	var table budgetTable
+	for _, bt := range budgetTables {
+		if bt.table == "metric_samples" {
+			table = bt
+		}
+	}
+	// The kept 900 rows stand in for a source floor: a tied boundary used to delete all 1000.
+	n, err := db.deleteOldest(ctx, table, math.MaxInt64, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if left := rowCounts(t, db)["metric_samples"]; n != 100 || left != 900 {
+		t.Fatalf("deleted %d, left %d; want 100 and 900", n, left)
 	}
 }

@@ -9,6 +9,7 @@ import (
 	"math/bits"
 	"sort"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 )
@@ -316,12 +317,14 @@ func (db *DB) applyCut(ctx context.Context, c BudgetCut, deadline time.Time) (in
 }
 
 func (db *DB) deleteOldest(ctx context.Context, t budgetTable, limit, n int64) (int64, error) {
-	bound, err := db.boundary(ctx, t, limit, n)
+	pk, err := db.primaryKey(ctx, t.table)
 	if err != nil {
 		return 0, err
 	}
+	// Full keys, not a key boundary: rows tied on the order key would otherwise overshoot the batch and the floor.
 	cond, args := t.where(limit)
-	res, err := db.ExecContext(ctx, `DELETE FROM `+t.table+` WHERE `+cond+` AND `+t.key+` <= ?`, append(args, bound)...)
+	res, err := db.ExecContext(ctx, `DELETE FROM `+t.table+` WHERE (`+pk+`) IN (SELECT `+pk+` FROM `+t.table+
+		` WHERE `+cond+` ORDER BY `+t.key+` LIMIT ?)`, append(args, n)...)
 	if err != nil {
 		return 0, fmt.Errorf("telemetry: budget delete %s: %w", t.table, err)
 	}
@@ -330,6 +333,39 @@ func (db *DB) deleteOldest(ctx context.Context, t budgetTable, limit, n int64) (
 		return 0, fmt.Errorf("telemetry: budget rows affected: %w", err)
 	}
 	return deleted, nil
+}
+
+// primaryKeys caches each budget table's key columns; the schema is fixed for the process lifetime.
+var primaryKeys sync.Map
+
+// primaryKey returns the table's primary key columns, or rowid when it has none declared.
+func (db *DB) primaryKey(ctx context.Context, table string) (string, error) {
+	if v, ok := primaryKeys.Load(table); ok {
+		return v.(string), nil
+	}
+	rows, err := db.QueryContext(ctx, `SELECT name, pk FROM pragma_table_info(?) WHERE pk > 0 ORDER BY pk`, table)
+	if err != nil {
+		return "", fmt.Errorf("telemetry: primary key %s: %w", table, err)
+	}
+	defer func() { _ = rows.Close() }()
+	var cols []string
+	for rows.Next() {
+		var name string
+		var pos int
+		if err := rows.Scan(&name, &pos); err != nil {
+			return "", fmt.Errorf("telemetry: scan primary key %s: %w", table, err)
+		}
+		cols = append(cols, name)
+	}
+	if err := rows.Err(); err != nil {
+		return "", fmt.Errorf("telemetry: primary key %s: %w", table, err)
+	}
+	pk := "rowid"
+	if len(cols) > 0 {
+		pk = strings.Join(cols, ", ")
+	}
+	primaryKeys.Store(table, pk)
+	return pk, nil
 }
 
 // logIndexMergePages bounds one full text index merge; negative asks FTS5 to merge every segment incrementally.

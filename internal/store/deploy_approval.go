@@ -125,6 +125,8 @@ func NewDeployApprovalID() (string, error) {
 // a decision is recorded with the dedicated Approve/RejectDeployApproval
 // methods below, never by re-inserting.
 func (db *DB) SaveDeployApproval(ctx context.Context, a DeployApproval) error {
+	// Approval lists poll slowly while the change stream covers deploys, so every write must nudge it.
+	defer db.noteChange(ChangeDeploys)
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO deploy_approvals (
 			id, service_name, source_service_name, environment_id, action, image, status,
@@ -195,6 +197,7 @@ func (db *DB) ListDeployApprovals(ctx context.Context, status, serviceName strin
 // concurrency shape a single UPDATE ... WHERE status = 'pending' gives
 // for free without a separate SELECT-then-UPDATE round trip.
 func (db *DB) DecideDeployApproval(ctx context.Context, id, newStatus, approvedByType, approvedBy, approvedByName, reason, decidedAt string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_approvals
 		SET status = ?, approved_by_type = ?, approved_by = ?, approved_by_name = ?, reason = ?, decided_at = ?
@@ -214,6 +217,7 @@ func (db *DB) DecideDeployApproval(ctx context.Context, id, newStatus, approvedB
 // decider; only the caller that gets ok=true may apply the gated change.
 // claimedAt is stored in decided_at and identifies this claim later.
 func (db *DB) ClaimDeployApproval(ctx context.Context, id, approvedByType, approvedBy, approvedByName, claimedAt string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_approvals
 		SET status = ?, approved_by_type = ?, approved_by = ?, approved_by_name = ?, decided_at = ?
@@ -225,6 +229,7 @@ func (db *DB) ClaimDeployApproval(ctx context.Context, id, approvedByType, appro
 
 // FinishDeployApproval marks this claim approved once its change applied.
 func (db *DB) FinishDeployApproval(ctx context.Context, id, claimedAt, decidedAt string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_approvals SET status = ?, decided_at = ?
 		WHERE id = ? AND status = ? AND decided_at = ?
@@ -235,6 +240,7 @@ func (db *DB) FinishDeployApproval(ctx context.Context, id, claimedAt, decidedAt
 // ReleaseDeployApproval returns this claim to pending with no decider, after
 // its apply failed or its claimer vanished, so someone can decide it again.
 func (db *DB) ReleaseDeployApproval(ctx context.Context, id, claimedAt string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_approvals
 		SET status = ?, approved_by_type = '', approved_by = '', approved_by_name = '', decided_at = ''

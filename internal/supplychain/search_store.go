@@ -18,7 +18,8 @@ func placeholders(n int) string { return strings.TrimSuffix(strings.Repeat("?,",
 func searchKey(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
 
 // A rollback deploys a digest ref or a pin tag and has no record of its own, so
-// the record of an earlier attempt with the same content describes it.
+// the record of an earlier attempt with the same content describes it. The serving
+// attempt is the one desired_services runs; a build a publish lock still holds is not live.
 const servingQuery = `
 	SELECT s.name, a.id, COALESCE((
 		SELECT r.attempt_id FROM deploy_supply_chain r JOIN deploy_attempts b ON b.id = r.attempt_id
@@ -31,7 +32,10 @@ const servingQuery = `
 				WHERE p.service_name = s.name AND p.pin_ref = a.image))
 		ORDER BY (b.id = a.id) DESC, r.generated_at DESC LIMIT 1), '')
 	FROM desired_services s
-	JOIN deploy_attempts a ON a.id = (SELECT id FROM deploy_attempts WHERE service_name = s.name AND status = ? ORDER BY started_at DESC LIMIT 1)
+	JOIN deploy_attempts a ON a.id = (SELECT d.id FROM deploy_attempts d
+		WHERE d.service_name = s.name AND d.status = ?
+			AND NOT EXISTS (SELECT 1 FROM held_builds h WHERE h.deploy_id = d.id AND h.published_at IS NULL)
+		ORDER BY (d.image = s.image) DESC, d.started_at DESC LIMIT 1)
 	WHERE s.suspended = 0`
 
 // ServingReleases implements SearchStore.

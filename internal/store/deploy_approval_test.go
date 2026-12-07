@@ -192,3 +192,20 @@ func TestDeployApprovalReplayActionRoundTrip(t *testing.T) {
 		t.Errorf("GetDeployApproval() = %+v, want %+v", got, want)
 	}
 }
+
+func TestDeployApprovalWritesNoteDeployChanges(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	var seen []ChangeKind
+	db.SetChangeNotifier(func(k ChangeKind) { seen = append(seen, k) })
+
+	if err := db.SaveDeployApproval(ctx, testDeployApproval("apr_note")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.DecideDeployApproval(ctx, "apr_note", DeployApprovalStatusRejected, PrincipalTypeUser, "user_a", "A", "no", "2026-09-22T01:00:00Z"); err != nil {
+		t.Fatal(err)
+	}
+	if len(seen) != 2 || seen[0] != ChangeDeploys || seen[1] != ChangeDeploys {
+		t.Fatalf("notes = %v, want two deploy changes", seen)
+	}
+}
