@@ -1654,7 +1654,7 @@ Usage:
   levelrail-cli apps sleep enable <app-name> [--after 30m] [--hold] [--port-wake|--no-port-wake] [--ignore-path /healthz]   stop the app after it has had no requests for this long
   levelrail-cli apps sleep disable <app-name>                never sleep (wakes the app first if it is asleep)
   levelrail-cli apps sleep list                              every app with sleep on, which are asleep, and the memory freed
-  levelrail-cli apps sleep status <app-name>                 show the setting, whether it is asleep, last slept and woke, and 7 day asleep time
+  levelrail-cli apps sleep status <app-name>                 show the setting, awake or asleep since when, and measured savings over 7 and 30 days
   levelrail-cli apps sleep history <app-name> [--since 7d] [--limit N]   when the app slept and woke, and why
   levelrail-cli apps sleep now <app-name>                    put the app to sleep now instead of waiting for the idle time
   levelrail-cli apps sleep wake <app-name>                   start a sleeping app now

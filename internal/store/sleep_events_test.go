@@ -49,7 +49,7 @@ func TestComputeSleepStats(t *testing.T) {
 		{Kind: SleepEventWoke, At: h(24*7 - 6), Reason: "request", WakeLatencyMs: i64(3000)},
 		{Kind: SleepEventSlept, At: h(5)},
 	}
-	st := ComputeSleepStats(events, true, nil, now)
+	st := ComputeSleepStats(events, &SleepEvent{Kind: SleepEventSlept}, nil, now)
 	// 30d: prior sleep opened at window start until 29d ago = 1d, then 18h clipped
 	// to 7d window edge; 7d: 6h of the edge interval + open 5h.
 	wantOpen := int64(5 * 3600)
@@ -75,7 +75,7 @@ func TestComputeSleepStats(t *testing.T) {
 func TestComputeSleepStatsLegacyOpenSleep(t *testing.T) {
 	now := time.Date(2026, 10, 15, 12, 0, 0, 0, time.UTC)
 	since := now.Add(-2 * time.Hour)
-	st := ComputeSleepStats(nil, false, &since, now)
+	st := ComputeSleepStats(nil, nil, &since, now)
 	if st.AsleepSeconds7d != 7200 || st.CurrentlyAsleepSince == nil {
 		t.Errorf("stats = %+v", st)
 	}
@@ -97,5 +97,29 @@ func TestGetSleepStatsPriorAsleep(t *testing.T) {
 	}
 	if st.AsleepSeconds7d < 7*24*3600-5 || st.CurrentlyAsleepSince == nil {
 		t.Errorf("a sleep older than the window must fill it: %+v", st)
+	}
+}
+
+func TestSleepSavingsUseOnlyMeasuredIntervals(t *testing.T) {
+	now := time.Date(2026, 1, 20, 12, 0, 0, 0, time.UTC)
+	mem, cpu := int64(1<<30), 50.0
+	events := []SleepEvent{
+		{Kind: SleepEventSlept, At: now.Add(-10 * time.Hour), MemoryBytes: &mem, CPUPercent: &cpu},
+		{Kind: SleepEventWoke, At: now.Add(-8 * time.Hour)},
+		{Kind: SleepEventSlept, At: now.Add(-time.Hour)},
+	}
+	st := ComputeSleepStats(events, nil, nil, now)
+	s := st.Savings7d
+	if s.AsleepSeconds != 3*3600 || s.MeasuredSeconds != 2*3600 {
+		t.Fatalf("asleep/measured = %d/%d", s.AsleepSeconds, s.MeasuredSeconds)
+	}
+	if s.MemoryByteSeconds == nil || *s.MemoryByteSeconds != float64(mem)*7200 || s.CPUPercentSeconds == nil || *s.CPUPercentSeconds != cpu*7200 {
+		t.Fatalf("savings = %v / %v", s.MemoryByteSeconds, s.CPUPercentSeconds)
+	}
+	if st.LastMemoryBytes != nil {
+		t.Fatalf("the open sleep had no sample, got %d", *st.LastMemoryBytes)
+	}
+	if none := ComputeSleepStats(events[2:], nil, nil, now).Savings30d; none.MemoryByteSeconds != nil {
+		t.Fatalf("unmeasured sleep must stay unknown, got %v", *none.MemoryByteSeconds)
 	}
 }

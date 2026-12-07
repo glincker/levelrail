@@ -12,6 +12,7 @@ import { toast } from '@/components/ui/toast'
 import { RelativeTime } from './kit/RelativeTime'
 import { useAppSleepActions } from '../queries/appSleep'
 import { useSleepHistory, type SleepEvent } from '../queries/sleepHistory'
+import { savingsText } from '../lib/sleepSavings'
 import { buildSleepSegments, formatSleepDuration } from '../lib/sleepTimeline'
 
 const WINDOW_MS = 7 * 24 * 3600 * 1000
@@ -64,7 +65,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="truncate text-sm font-medium text-foreground">{value}</dd>
+      <dd className="text-sm font-medium text-foreground">{value}</dd>
     </div>
   )
 }
@@ -293,14 +294,12 @@ export function SleepHistoryCard({
             value={ms(stats.p95_wake_latency_ms)}
           />
           <Stat
-            label={t('stats.memorySaved')}
-            value={
-              stats.memory_gib_hours_saved_30d === undefined
-                ? none
-                : t('stats.memorySavedValue', {
-                    value: stats.memory_gib_hours_saved_30d.toFixed(1),
-                  })
-            }
+            label={t('savings.saved7d')}
+            value={savingsText(t, stats.savings_7d)}
+          />
+          <Stat
+            label={t('savings.saved30d')}
+            value={savingsText(t, stats.savings_30d)}
           />
           <div className="min-w-0">
             <dt className="text-xs text-muted-foreground">

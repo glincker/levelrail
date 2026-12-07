@@ -330,6 +330,14 @@ export function OverviewPage({
       ]}
     />
   )
+  const sleepCard = (
+    <OverviewSuggestions
+      app={app}
+      descriptors={suggestions.sleep}
+      dismiss={suggestions.dismiss}
+      latest={latest}
+    />
+  )
   const sheet = (
     <DeploySheet
       appName={app.name}
@@ -358,6 +366,7 @@ export function OverviewPage({
       {top.map((id) => (
         <Fragment key={id}>{sections[id]}</Fragment>
       ))}
+      {sleepCard}
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-3">
           <AppWiring

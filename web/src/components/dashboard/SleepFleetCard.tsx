@@ -44,9 +44,9 @@ function SleepingRow({ app }: { app: SleepFleetApp }) {
                   p95: formatWakeMs(estimate.p95Ms),
                 })}
         </span>
-        {app.memory_limit_bytes > 0 ? (
+        {app.measured_memory_bytes ? (
           <span className="text-xs tabular-nums text-muted-foreground">
-            {formatSize(app.memory_limit_bytes)}
+            {formatSize(app.measured_memory_bytes)}
           </span>
         ) : null}
         <Button

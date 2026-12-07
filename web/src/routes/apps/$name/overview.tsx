@@ -8,6 +8,7 @@ import { AppActionsCard } from '../../../components/actions/AppActionsCard'
 import { SleepHistoryCard } from '../../../components/SleepHistoryCard'
 import { BuildQueueBanner } from '../../../components/buildQueue/BuildQueueBanner'
 import { OverviewPage } from '../../../components/overview/OverviewPage'
+import { OverviewSleepState } from '../../../components/overview/OverviewSleepState'
 import { AppEdgeCard } from '../../../components/apps/AppEdgeCard'
 import { ManagedByStackPanel } from '../../../components/apps/ManagedByStackPanel'
 import { OomHintCard } from '../../../components/apps/OomHintCard'
@@ -72,6 +73,7 @@ function OverviewSection() {
       <AppDriftBadge appName={name} />
       <OomHintCard appName={name} />
       <LaunchSuccessCard app={app} attempts={attempts} />
+      <OverviewSleepState appName={name} />
       <OverviewPage app={app} conditions={conditions} attempts={attempts} />
       <AppActionsCard appName={name} />
       <AppEdgeCard appName={name} />

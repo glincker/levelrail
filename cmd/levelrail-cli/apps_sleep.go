@@ -40,7 +40,7 @@ func appsSleepUsage(prog string) string {
   %[1]s apps sleep enable <app-name> [--after 30m] [--hold] [--port-wake|--no-port-wake] [--ignore-path /healthz]   stop the app after it has had no requests for this long
   %[1]s apps sleep disable <app-name>                never sleep (wakes the app first if it is asleep)
   %[1]s apps sleep list                              every app with sleep on, which are asleep, and the memory freed
-  %[1]s apps sleep status <app-name>                 show the setting, whether it is asleep, last slept and woke, and 7 day asleep time
+  %[1]s apps sleep status <app-name>                 show the setting, awake or asleep since when, and measured savings over 7 and 30 days
   %[1]s apps sleep history <app-name> [--since 7d] [--limit N]   when the app slept and woke, and why
   %[1]s apps sleep now <app-name>                    put the app to sleep now instead of waiting for the idle time
   %[1]s apps sleep wake <app-name>                   start a sleeping app now
@@ -177,7 +177,7 @@ func runAppsSleepVerb(prog, verb string, args []string, stdout, stderr io.Writer
 	case "now":
 		result, err = client.SleepAppNow(ctx, appName)
 	default:
-		result, err = client.GetAppSleep(ctx, appName)
+		result, err = client.GetAppSleepWithSuggestion(ctx, appName)
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("sleep %s for app %q: %w", verb, appName, err))
@@ -193,6 +193,8 @@ func runAppsSleepVerb(prog, verb string, args []string, stdout, stderr io.Writer
 			_, _ = fmt.Fprintln(stdout, "sleep: off")
 			if verb == "status" {
 				printSleepEligibility(stdout, appName, result)
+				printSleepSavings(stdout, result)
+				printSleepSuggestion(stdout, appName, result.Suggestion)
 			}
 			return
 		}
@@ -200,8 +202,12 @@ func runAppsSleepVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		if verb == "status" || verb == "enable" {
 			printSleepEligibility(stdout, appName, result)
 		}
-		if hist != nil {
-			printSleepStatusStats(stdout, hist.Stats)
+		if verb == "status" {
+			printSleepState(stdout, result, time.Now())
+			if hist != nil {
+				printSleepStatusStats(stdout, hist.Stats)
+			}
+			printSleepSavings(stdout, result)
 		}
 	})
 }
@@ -228,7 +234,7 @@ func runAppsSleepList(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintln(stdout, "no app sleeps when idle")
 			return
 		}
-		_, _ = fmt.Fprintf(stdout, "%d of %d apps asleep, %d MiB of memory limits not in use\n", fleet.Sleeping, fleet.Enabled, fleet.ReclaimedBytes>>20)
+		_, _ = fmt.Fprintf(stdout, "%d of %d apps asleep, %d MiB of measured memory not in use\n", fleet.Sleeping, fleet.Enabled, fleet.ReclaimedBytes>>20)
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "APP\tSTATE\tAFTER\tSINCE\tLAST WOKE\tUSUALLY WAKES")
 		for _, a := range fleet.Apps {

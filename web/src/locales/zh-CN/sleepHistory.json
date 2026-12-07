@@ -21,8 +21,6 @@
     "p95Latency": "最慢的 5% 唤醒",
     "lastSlept": "上次休眠",
     "lastWoke": "上次唤醒",
-    "memorySaved": "节省内存,30 天",
-    "memorySavedValue": "{{value}} GiB 小时",
     "none": "暂无"
   },
   "events": {
@@ -43,7 +41,8 @@
       "schedule": "计划",
       "deploy": "部署",
       "api": "API",
-      "port": "已发布端口上的流量"
+      "port": "已发布端口上的流量",
+      "stack": "随所属堆栈一起"
     },
     "columns": {
       "when": "时间",
@@ -67,5 +66,28 @@
   "badge": {
     "title": "休眠中,下一次请求时唤醒",
     "asleepFor": "已休眠 {{duration}}"
+  },
+  "savings": {
+    "saved7d": "节省量（7 天）",
+    "saved30d": "节省量（30 天）",
+    "asleepSince": "休眠开始于",
+    "awakeSince": "运行开始于",
+    "measuredUse": "上次休眠前实测内存占用 {{size}}",
+    "memory": "内存 {{value}} GiB 小时",
+    "cpu": "CPU {{value}} 核小时",
+    "line": "{{saved}}（休眠 {{asleep}}）",
+    "unknown": "未知（休眠 {{asleep}}，休眠前没有用量样本）",
+    "partial": "其中 {{measured}} 有实测数据。"
+  },
+  "overview": {
+    "title": "空闲时休眠",
+    "turnOff": "关闭空闲时休眠",
+    "turnOffError": "无法关闭空闲时休眠"
+  },
+  "suggestion": {
+    "title": "空闲时休眠",
+    "detail": "{{days}} 天没有请求，但占用了 {{size}} 内存。开启后空闲 {{minutes}} 分钟即停止，收到下一个请求时重新启动。",
+    "turnOn": "开启",
+    "notNow": "暂不"
   }
 }

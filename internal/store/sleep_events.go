@@ -24,6 +24,8 @@ const (
 	SleepReasonAPI         = "api"
 	SleepReasonPort        = "port"
 	SleepReasonCapped      = "capped"
+	// SleepReasonStack marks a service woken because another service of its app was.
+	SleepReasonStack = "stack"
 
 	SleepResourceApp      = "app"
 	SleepResourceDatabase = "database"
@@ -53,6 +55,9 @@ type SleepEvent struct {
 	DurationSeconds *int64
 	WakeLatencyMs   *int64
 	Actor           string
+	// MemoryBytes and CPUPercent are the app's measured use before a sleep (slept rows), nil when unsampled.
+	MemoryBytes *int64
+	CPUPercent  *float64
 }
 
 func sleepEventsKeep() int {
@@ -75,9 +80,9 @@ func (db *DB) AddSleepEvent(ctx context.Context, e SleepEvent) (int64, error) {
 		e.ResourceKind = SleepResourceApp
 	}
 	res, err := db.ExecContext(ctx, `
-		INSERT INTO sleep_events (service_name, kind, at, reason, idle_minutes, trigger_path, trigger_source, detail, duration_seconds, wake_latency_ms, actor, resource_kind)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, e.ServiceName, e.Kind, e.At.UTC().Format(appEventTimeFormat), e.Reason, e.IdleMinutes, e.TriggerPath, e.TriggerSource, e.Detail, e.DurationSeconds, e.WakeLatencyMs, e.Actor, e.ResourceKind)
+		INSERT INTO sleep_events (service_name, kind, at, reason, idle_minutes, trigger_path, trigger_source, detail, duration_seconds, wake_latency_ms, actor, resource_kind, memory_bytes, cpu_percent)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, e.ServiceName, e.Kind, e.At.UTC().Format(appEventTimeFormat), e.Reason, e.IdleMinutes, e.TriggerPath, e.TriggerSource, e.Detail, e.DurationSeconds, e.WakeLatencyMs, e.Actor, e.ResourceKind, e.MemoryBytes, e.CPUPercent)
 	if err != nil {
 		return 0, fmt.Errorf("store: add sleep event for %q: %w", e.ServiceName, err)
 	}
@@ -120,7 +125,7 @@ func (db *DB) querySleepEvents(ctx context.Context, resourceKind, name string, s
 	if limit <= 0 {
 		limit = sleepEventListLimit
 	}
-	q := `SELECT id, service_name, kind, at, reason, idle_minutes, trigger_path, trigger_source, detail, duration_seconds, wake_latency_ms, actor, resource_kind FROM sleep_events WHERE service_name = ? AND resource_kind = ?`
+	q := `SELECT id, service_name, kind, at, reason, idle_minutes, trigger_path, trigger_source, detail, duration_seconds, wake_latency_ms, actor, resource_kind, memory_bytes, cpu_percent FROM sleep_events WHERE service_name = ? AND resource_kind = ?`
 	args := []any{name, resourceKind}
 	if !since.IsZero() {
 		q += ` AND at >= ?`
@@ -141,7 +146,7 @@ func (db *DB) querySleepEvents(ctx context.Context, resourceKind, name string, s
 	for rows.Next() {
 		var e SleepEvent
 		var at string
-		if err := rows.Scan(&e.ID, &e.ServiceName, &e.Kind, &at, &e.Reason, &e.IdleMinutes, &e.TriggerPath, &e.TriggerSource, &e.Detail, &e.DurationSeconds, &e.WakeLatencyMs, &e.Actor, &e.ResourceKind); err != nil {
+		if err := rows.Scan(&e.ID, &e.ServiceName, &e.Kind, &at, &e.Reason, &e.IdleMinutes, &e.TriggerPath, &e.TriggerSource, &e.Detail, &e.DurationSeconds, &e.WakeLatencyMs, &e.Actor, &e.ResourceKind, &e.MemoryBytes, &e.CPUPercent); err != nil {
 			return nil, fmt.Errorf("store: scan sleep event: %w", err)
 		}
 		if e.At, err = time.Parse(appEventTimeFormat, at); err != nil {
@@ -155,7 +160,7 @@ func (db *DB) querySleepEvents(ctx context.Context, resourceKind, name string, s
 // LastSleepStateEventBefore returns the newest slept or woke event strictly
 // before t, or nil. It tells whether an app was already asleep at a window start.
 func (db *DB) LastSleepStateEventBefore(ctx context.Context, name string, t time.Time) (*SleepEvent, error) {
-	rows, err := db.QueryContext(ctx, `SELECT kind, at FROM sleep_events WHERE service_name = ? AND resource_kind = 'app' AND kind IN ('slept','woke') AND at < ? ORDER BY at DESC, id DESC LIMIT 1`,
+	rows, err := db.QueryContext(ctx, `SELECT kind, at, memory_bytes, cpu_percent FROM sleep_events WHERE service_name = ? AND resource_kind = 'app' AND kind IN ('slept','woke') AND at < ? ORDER BY at DESC, id DESC LIMIT 1`,
 		name, t.UTC().Format(appEventTimeFormat))
 	if err != nil {
 		return nil, fmt.Errorf("store: last sleep state event for %q: %w", name, err)
@@ -166,7 +171,7 @@ func (db *DB) LastSleepStateEventBefore(ctx context.Context, name string, t time
 	}
 	var e SleepEvent
 	var at string
-	if err := rows.Scan(&e.Kind, &at); err != nil {
+	if err := rows.Scan(&e.Kind, &at, &e.MemoryBytes, &e.CPUPercent); err != nil {
 		return nil, fmt.Errorf("store: scan sleep state event: %w", err)
 	}
 	var perr error

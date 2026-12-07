@@ -21,8 +21,6 @@
     "p95Latency": "Langsamste 5% der Aufwachvorgänge",
     "lastSlept": "Zuletzt eingeschlafen",
     "lastWoke": "Zuletzt aufgewacht",
-    "memorySaved": "Gesparter Speicher, 30 Tage",
-    "memorySavedValue": "{{value}} GiB-Stunden",
     "none": "Noch keine"
   },
   "events": {
@@ -43,7 +41,8 @@
       "schedule": "Zeitplan",
       "deploy": "Deploy",
       "api": "API",
-      "port": "Traffic auf einem veröffentlichten Port"
+      "port": "Traffic auf einem veröffentlichten Port",
+      "stack": "Zusammen mit seinem Stack"
     },
     "columns": {
       "when": "Wann",
@@ -67,5 +66,28 @@
   "badge": {
     "title": "Im Ruhezustand, wacht bei der nächsten Anfrage auf",
     "asleepFor": "{{duration}} im Ruhezustand"
+  },
+  "savings": {
+    "saved7d": "Gespart, 7 Tage",
+    "saved30d": "Gespart, 30 Tage",
+    "asleepSince": "Schläft seit",
+    "awakeSince": "Wach seit",
+    "measuredUse": "{{size}} Arbeitsspeicher belegt, gemessen kurz vor dem letzten Schlaf",
+    "memory": "{{value}} GiB-Stunden Arbeitsspeicher",
+    "cpu": "{{value}} CPU-Kernstunden",
+    "line": "{{saved}} ({{asleep}} geschlafen)",
+    "unknown": "Unbekannt ({{asleep}} geschlafen, keine Messung vor dem Schlaf)",
+    "partial": "Davon {{measured}} gemessen."
+  },
+  "overview": {
+    "title": "Schlafen bei Inaktivität",
+    "turnOff": "Schlafen bei Inaktivität ausschalten",
+    "turnOffError": "Schlafen bei Inaktivität konnte nicht ausgeschaltet werden"
+  },
+  "suggestion": {
+    "title": "Schlafen bei Inaktivität",
+    "detail": "Seit {{days}} Tagen keine Anfragen, dabei {{size}} Arbeitsspeicher belegt. Die App würde nach {{minutes}} ruhigen Minuten stoppen und bei der nächsten Anfrage wieder starten.",
+    "turnOn": "Einschalten",
+    "notNow": "Jetzt nicht"
   }
 }

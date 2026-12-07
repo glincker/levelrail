@@ -142,6 +142,7 @@ apps_run.max_concurrent_per_app
 apps_run.max_timeout_seconds
 apps_run.memory_limit_mb
 appsleep.max_waiters
+appsleep.usage_window_minutes
 appsleep.wake_wait_seconds
 assets.upload_max_bytes
 audit.anchor_webhook_secret

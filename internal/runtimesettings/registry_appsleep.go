@@ -5,10 +5,12 @@ const (
 	KeyAppSleepMaxWaiters      = "appsleep.max_waiters"
 	KeyAppSleepWakeWaitSeconds = "appsleep.wake_wait_seconds" //nolint:gosec // setting key, not a credential
 	KeySleepStack              = "sleep.stack"
-	KeySleepSchedulesEnabled   = "sleep.schedules.enabled"
-	KeySleepSchedulesGrace     = "sleep.schedules.grace_minutes"
-	KeySleepBulkMaxTargets     = "sleep.bulk.max_targets"
-	KeySleepBulkReadyWait      = "sleep.bulk.ready_wait_seconds"
+	// KeyAppSleepUsageWindowMinutes is how far back use is averaged before a sleep.
+	KeyAppSleepUsageWindowMinutes = "appsleep.usage_window_minutes"
+	KeySleepSchedulesEnabled      = "sleep.schedules.enabled"
+	KeySleepSchedulesGrace        = "sleep.schedules.grace_minutes"
+	KeySleepBulkMaxTargets        = "sleep.bulk.max_targets"
+	KeySleepBulkReadyWait         = "sleep.bulk.ready_wait_seconds"
 )
 
 func init() {
@@ -35,6 +37,12 @@ func init() {
 		Env: "APP_SLEEP_BULK_READY_WAIT_SECONDS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 900),
 		Title:       "Wait for databases during a bulk wake",
 		Description: "Seconds a bulk wake waits for woken databases to be ready before it skips the apps that use them.",
+	})
+	Register(Definition{
+		Key: KeyAppSleepUsageWindowMinutes, Category: CategoryDeploys, Kind: KindInt, Default: "5",
+		Env: "APP_SLEEP_USAGE_WINDOW_MINUTES", Apply: ApplyLive, CheckValue: intRangeCheck(1, 60),
+		Title:       "Usage measured before a sleep",
+		Description: "Minutes of memory and CPU samples averaged just before an app sleeps. Savings are this measured use times the time asleep.",
 	})
 	Register(Definition{
 		Key: KeyAppSleepMaxWaiters, Category: CategoryDeploys, Kind: KindInt, Default: "200",

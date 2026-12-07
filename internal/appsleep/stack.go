@@ -102,20 +102,32 @@ func stackStop(ctx context.Context, sleep any, apps Apps, name string, now time.
 
 // stackStart starts every member of name's stack in depends_on order so the
 // entry service comes up after what it needs. Sleeping marks clear first.
+// slept is when name went to sleep, used for members with no row of their own.
 func stackStart(ctx context.Context, sleep interface {
 	SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
-}, apps Apps, name string, now time.Time) error {
+}, apps Apps, name string, slept, now time.Time) error {
 	members := stackMembers(ctx, apps, name)
+	since := map[string]time.Time{}
 	for _, m := range members {
 		if a, ok := hasSleepRow(ctx, sleep, m); ok && a.Sleeping && m != name {
+			since[m] = a.Since
 			if err := sleep.SetAppSleeping(ctx, m, false, now); err != nil {
 				return err
 			}
 		}
 	}
 	for _, m := range members {
+		svc, err := apps.GetDesiredService(ctx, m)
+		stopped := err == nil && svc.Suspended
 		if err := apps.UpdateServiceSuspended(ctx, m, false); err != nil {
 			return err
+		}
+		if stopped && m != name {
+			at, ok := since[m]
+			if !ok {
+				at = slept
+			}
+			recordCompanionWake(ctx, sleep, m, at, now)
 		}
 	}
 	return nil

@@ -351,7 +351,7 @@
     "fleetBrowseApps": "Apps wählen",
     "fleetAllAwake": "Jede App mit eingeschaltetem Ruhezustand ist gerade wach.",
     "fleetMore": "und {{count}} weitere im Ruhezustand",
-    "fleetNoLimits": "Diese Apps haben kein Speicherlimit, daher lässt sich der von ihnen freigegebene Speicher nicht schätzen. Legen Sie für jede App ein Limit fest, um ihn hier zu sehen.",
+    "fleetNoLimits": "Vor dem Schlafen wurde keine Nutzung gemessen, daher ist der freigegebene Arbeitsspeicher unbekannt.",
     "status": {
       "ready": "Bereit zum Einschalten",
       "blocked": "Blockiert",
@@ -372,7 +372,6 @@
       "last": "Der letzte Start dauerte {{last}}.",
       "overBudget": "Starts können länger dauern als die {{budget}}, die der Proxy wartet. Besucher sehen dann zuerst eine Warteseite."
     },
-    "frees": "Gibt im Ruhezustand etwa {{size}} frei",
     "checklistLabel": "Eignung für den Ruhezustand",
     "blockedPrefix": "Verhindert den Ruhezustand: ",
     "warnPrefix": "Warnung: ",

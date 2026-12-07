@@ -120,8 +120,9 @@ Memory is the limit on a small VPS, and most side projects are idle most of
 the time. With sleep on, an app that nobody visits holds no memory, so the
 box only needs room for the apps in use at once, plus the platform itself.
 
-- Give each app a **memory limit** (App, Settings). The dashboard counts a
-  sleeping app's limit as memory it is not using.
+- Savings are measured, not guessed: memory and CPU are averaged over the
+  minutes before each sleep (setting `appsleep.usage_window_minutes`, default
+  5) and multiplied by the time asleep. With no sample they show as unknown.
 - Start with 30 minutes. Shorter saves more memory but makes more visitors
   wait for a cold start.
 - Turn on **hold requests while waking** for apps that other services call.
@@ -272,8 +273,9 @@ and a LAST WOKE column.
 
 `GET /api/v1/apps/{name}/sleep/history?since=7d&limit=100` returns the events
 plus totals: asleep seconds over 7 and 30 days, wakes in 7 days, average and
-95th percentile wake latency, last slept and woke, and memory saved (GiB-hours,
-from the app's memory limit, only when it has one).
+95th percentile wake latency, last slept and woke, and `savings_7d` and
+`savings_30d`: `asleep_seconds`, `measured_seconds`, `memory_gib_hours` and
+`cpu_core_hours`, null when nothing was measured.
 `GET /api/v1/sleep/overview` lists the apps asleep now with their start time and
 the apps that slept the most in the last 7 days. Both need the `read` ability.
 
@@ -297,7 +299,11 @@ its time asleep in the app header.
 `detail` and an optional `fix` naming the API call), `eligible`, `settings`
 (`idle_minutes`, `hold_requests`, `ignore_paths`, `port_wake`), `port_wake`,
 `activity` (last request and network activity, open connections, idle seconds,
-`will_sleep_at`), `cold_start_ms_p50` and `estimated_memory_freed_bytes`.
+`will_sleep_at`), `cold_start_ms_p50`, `awake_since`, `measured_memory_bytes`,
+`measured_cpu_percent`, `savings_7d` and `savings_30d`. Add
+`?include=suggestion` to learn whether an app with sleep off sat idle for the
+whole advisor idle window (`advisor.idle_hours`). The app overview and
+`apps sleep status` show that suggestion; nothing is turned on by itself.
 `PUT` takes `idle_minutes` and optionally `hold_requests`, `ignore_paths` and
 `port_wake`, and answers 409 with `blockers` when sleep cannot be turned on. `GET /api/v1/apps/sleep/overview`
 summarises every app that has sleep on or could. `PUT` and the wake route need

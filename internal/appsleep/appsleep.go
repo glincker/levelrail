@@ -82,6 +82,8 @@ type Scheduler struct {
 	PortWake   PortWaker
 	PortSync   PortSyncer
 	Cfg        Config
+	// UsageWindow is how far back use is averaged before a sleep; nil uses DefaultUsageWindow.
+	UsageWindow func(context.Context) time.Duration
 	// ObservedFrom starts the observation window; zero means the first tick.
 	ObservedFrom time.Time
 
@@ -278,7 +280,7 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			}
 			continue
 		}
-		if err := s.sleep(ctx, a.ServiceName, a.IdleMinutes, now); err != nil {
+		if err := s.sleep(ctx, svc, a.IdleMinutes, now); err != nil {
 			errs = append(errs, fmt.Errorf("app %q: %w", a.ServiceName, err))
 		}
 	}
@@ -426,11 +428,15 @@ func (s *Scheduler) networkActivity(ctx context.Context, settings []store.AppSle
 	return out
 }
 
-func (s *Scheduler) sleep(ctx context.Context, name string, idleMinutes int, now time.Time) error {
-	if err := Sleep(ctx, s.Sleep, s.Apps, s.Nudger, name, now); err != nil {
+func (s *Scheduler) sleep(ctx context.Context, svc *store.DesiredService, idleMinutes int, now time.Time) error {
+	name := svc.Name
+	base := store.SleepEvent{At: now, Reason: store.SleepReasonIdleTimeout, IdleMinutes: idleMinutes, Actor: "system"}
+	measure := func(ctx context.Context, m *store.DesiredService) Usage {
+		return s.measure(ctx, m.Name, m.Replicas, now)
+	}
+	if err := SleepRecorded(ctx, s.Sleep, s.Apps, s.Nudger, s.Events, s.Logger, name, base, measure); err != nil {
 		return err
 	}
-	Record(ctx, s.Events, s.Logger, store.SleepEvent{ServiceName: name, Kind: store.SleepEventSlept, At: now, Reason: store.SleepReasonIdleTimeout, IdleMinutes: idleMinutes, Actor: "system"})
 	s.Logger.Info("appsleep: app idle, stopped", slog.String("app", name))
 	return nil
 }
@@ -509,7 +515,7 @@ func Wake(ctx context.Context, sleep interface {
 	}
 	start := func() error { return apps.UpdateServiceSuspended(ctx, name, false) }
 	if StackEnabled(ctx) {
-		start = func() error { return stackStart(ctx, sleep, apps, name, now) }
+		start = func() error { return stackStart(ctx, sleep, apps, name, a.Since, now) }
 	}
 	if err := start(); err != nil {
 		if rerr := sleep.SetAppSleeping(ctx, name, true, now); rerr != nil {

@@ -21,8 +21,6 @@
     "p95Latency": "5 % de réveils les plus lents",
     "lastSlept": "Dernière mise en veille",
     "lastWoke": "Dernier réveil",
-    "memorySaved": "Mémoire économisée, 30 jours",
-    "memorySavedValue": "{{value}} Gio-heures",
     "none": "Aucun pour l'instant"
   },
   "events": {
@@ -43,7 +41,8 @@
       "schedule": "Planification",
       "deploy": "Deploy",
       "api": "API",
-      "port": "Trafic sur un port publié"
+      "port": "Trafic sur un port publié",
+      "stack": "Avec sa stack"
     },
     "columns": {
       "when": "Quand",
@@ -67,5 +66,28 @@
   "badge": {
     "title": "En veille, se réveille à la prochaine requête",
     "asleepFor": "En veille depuis {{duration}}"
+  },
+  "savings": {
+    "saved7d": "Économisé, 7 jours",
+    "saved30d": "Économisé, 30 jours",
+    "asleepSince": "En veille depuis",
+    "awakeSince": "Active depuis",
+    "measuredUse": "{{size}} de mémoire utilisés, mesurés juste avant la dernière mise en veille",
+    "memory": "{{value}} Gio-heures de mémoire",
+    "cpu": "{{value}} cœur-heures de CPU",
+    "line": "{{saved}} (en veille {{asleep}})",
+    "unknown": "Inconnu (en veille {{asleep}}, aucune mesure avant la veille)",
+    "partial": "Mesuré sur {{measured}} de cette durée."
+  },
+  "overview": {
+    "title": "Veille en cas d'inactivité",
+    "turnOff": "Désactiver la veille en cas d'inactivité",
+    "turnOffError": "Impossible de désactiver la veille en cas d'inactivité"
+  },
+  "suggestion": {
+    "title": "Veille en cas d'inactivité",
+    "detail": "Aucune requête depuis {{days}} jours pour {{size}} de mémoire occupée. L'application s'arrêterait après {{minutes}} minutes calmes et redémarrerait à la requête suivante.",
+    "turnOn": "Activer",
+    "notNow": "Pas maintenant"
   }
 }

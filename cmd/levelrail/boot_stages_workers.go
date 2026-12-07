@@ -475,6 +475,9 @@ func (s *bootState) startSchedulers() {
 	appSleepScheduler := &appsleep.Scheduler{
 		Sleep: db, Apps: db, Traffic: telemetryDB, Nudger: engine, Events: db, Logger: logger, Cfg: sleepCfg,
 		Metrics: telemetryDB, Breakdowns: telemetryDB, Conns: portWake, Ops: db, Fleet: db, PortWake: portWake, PortSync: portWake,
+		UsageWindow: func(c context.Context) time.Duration {
+			return time.Duration(apiRouter.RuntimeSettings().Limit(c, runtimesettings.KeyAppSleepUsageWindowMinutes)) * time.Minute
+		},
 	}
 	appsleep.SetStackSource(func(c context.Context) bool {
 		return apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeySleepStack)
