@@ -319,11 +319,21 @@ func (rt *Router) handleUpdateIngressSettings(w http.ResponseWriter, r *http.Req
 	if prevErr == nil {
 		rt.purgeOnIssuerChange(r.Context(), prev, settings)
 	}
+	if upd.AppsBaseDomain != nil && settings.AppsBaseDomain != prev.AppsBaseDomain {
+		if taken, err := rt.isStatusPageHost(r.Context(), settings.AppsBaseDomain); err != nil {
+			rt.internalError(w, "api: update ingress settings: check status page host", err)
+			return
+		} else if taken {
+			writeError(w, http.StatusConflict, standaloneConflictMessage(settings.AppsBaseDomain, statusPageHostLabel))
+			return
+		}
+	}
 	if err := rt.ingressSettings.UpdateIngressSettings(r.Context(), settings); err != nil {
 		rt.internalError(w, "api: update ingress settings failed", err)
 		return
 	}
 	rt.hstsDBEnabled.Store(settings.HSTSEnabled)
+	rt.statusHost.invalidate()
 	if settings.TLSTerminatedUpstream {
 		ingress.DefaultACMEFailures().ClearAll()
 	}
@@ -340,6 +350,11 @@ func (rt *Router) handleUpdateIngressSettings(w http.ResponseWriter, r *http.Req
 // collision that still produces two Caddy routes for the same Host
 // header once lowercased by the browser and by Caddy's own matcher.
 func (rt *Router) primaryDomainOwner(ctx context.Context, domain string) (string, error) {
+	if taken, err := rt.isStatusPageHost(ctx, domain); err != nil {
+		return "", err
+	} else if taken {
+		return statusPageHostLabel, nil
+	}
 	domains, err := rt.domains.ListServiceDomains(ctx)
 	if err != nil {
 		return "", err

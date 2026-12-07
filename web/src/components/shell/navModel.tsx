@@ -604,6 +604,7 @@ export type AppTo =
   | '/apps/$name/environment'
   | '/apps/$name/services'
   | '/apps/$name/resources'
+  | '/apps/$name/sleep'
   | '/apps/$name/volumes'
   | '/apps/$name/health'
   | '/apps/$name/containers'
@@ -725,6 +726,7 @@ export const APP_NAV_SECTIONS: AppNavSection[] = [
       ),
       item('services', 'Services', '/apps/$name/services', glass('Layers')),
       item('resources', 'Resources', '/apps/$name/resources', glass('Cpu')),
+      item('sleep', 'Sleep', '/apps/$name/sleep', glass('Moon')),
       item('volumes', 'Volumes', '/apps/$name/volumes', glass('Server')),
       item('health', 'Health', '/apps/$name/health', glass('Activity')),
       item(

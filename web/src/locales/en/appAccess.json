@@ -62,7 +62,8 @@
     "down": "Not answering",
     "unchecked": "Not checked",
     "checking": "Checking",
-    "stopped": "Not running"
+    "stopped": "Not running",
+    "asleep": "Asleep"
   },
   "security": {
     "secure": "Secure",

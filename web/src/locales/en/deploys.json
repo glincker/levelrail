@@ -343,7 +343,7 @@
     "badgeAsleep": "Asleep",
     "fleetTitle": "Sleeping apps",
     "fleetSummary": "{{sleeping}} of {{enabled}} apps asleep",
-    "fleetEmpty": "No app sleeps when idle yet. Turn it on from an app's Deploys tab to free its memory while nobody visits.",
+    "fleetEmpty": "No app sleeps when idle yet. Turn it on from an app's Sleep tab to free its memory while nobody visits.",
     "sleepNow": "Sleep now",
     "sleepNowHelp": "Stop the app now instead of waiting for the idle time. The next request starts it.",
     "fleetEmptyShort": "Nothing sleeps yet",

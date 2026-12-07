@@ -215,7 +215,11 @@ func (rt *Router) mailProviderConfigured(ctx context.Context) bool {
 }
 
 func (rt *Router) unsubscribeURL(ctx context.Context, addr string) string {
-	return rt.emailLinkBase(ctx) + "/mail/unsubscribe?t=" + mailgroups.SignUnsubscribe(rt.sec.alertKey, addr)
+	return rt.unsubscribeURLAt(rt.emailLinkBase(ctx), addr)
+}
+
+func (rt *Router) unsubscribeURLAt(base, addr string) string {
+	return base + unsubscribePath + "?t=" + mailgroups.SignUnsubscribe(rt.sec.alertKey, addr)
 }
 
 func (rt *Router) renderBroadcastMessage(ctx context.Context, b store.MailBroadcast, rc store.MailRecipient) (email.Message, error) {

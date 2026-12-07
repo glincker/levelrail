@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -153,6 +154,9 @@ func (rt *Router) explainFailingCheck(r *http.Request, attempts []store.DeployAt
 	return nil
 }
 
+// Browsers ask for icons unprompted, so a missing one is not an app error.
+var missingIconLine = regexp.MustCompile(`(?i)(favicon|apple-touch-icon)[^ "]*\.(ico|png|svg).*(\b404\b|not found|no such file)`)
+
 // explainLogError returns the newest error level line in the diagnostic window, masked and shortened.
 func (rt *Router) explainLogError(r *http.Request, name string) string {
 	if rt.telemetry == nil {
@@ -164,7 +168,7 @@ func (rt *Router) explainLogError(r *http.Request, name string) string {
 		return ""
 	}
 	for i := len(entries) - 1; i >= 0; i-- {
-		if classifyLogLevel(entries[i]) != "error" {
+		if classifyLogLevel(entries[i]) != "error" || missingIconLine.MatchString(entries[i].Message) {
 			continue
 		}
 		line := secretmask.Mask(strings.TrimSpace(entries[i].Message))

@@ -1,7 +1,11 @@
 import * as React from 'react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ActivityGlassIcon, RocketGlassIcon } from '@thesvg/ui-react'
+import {
+  ActivityGlassIcon,
+  MoonGlassIcon,
+  RocketGlassIcon,
+} from '@thesvg/ui-react'
 import type { PaletteItem } from '../commandPaletteData'
 import { APP_SETTING_PAGE_PATH, APP_SETTINGS } from '../../lib/appSettingsIndex'
 
@@ -29,6 +33,19 @@ export function useAppSettingPaletteItems(): PaletteItem[] {
           search: { panel: 'healthProbe' },
         }),
     }
+    const sleep: PaletteItem = {
+      key: `app-setting-${app}-sleep`,
+      label: t('palette.open', { setting: t('titles.sleep') }),
+      group: app,
+      icon: <MoonGlassIcon size="1.4em" />,
+      keywords: 'sleep idle scale to zero wake suspend save memory',
+      run: () =>
+        void navigate({
+          to: '/apps/$name/sleep',
+          params: { name: decodeURIComponent(app) },
+          search: { panel: 'sleep' },
+        }),
+    }
     const settings: PaletteItem[] = APP_SETTINGS.map((entry) => ({
       key: `app-setting-${app}-${entry.id}`,
       label: t('palette.open', { setting: t(`titles.${entry.id}`) }),
@@ -42,7 +59,7 @@ export function useAppSettingPaletteItems(): PaletteItem[] {
           search: { panel: entry.id },
         }),
     }))
-    return [...settings, probe]
+    return [...settings, probe, sleep]
   }, [app, ready, navigate, t])
 }
 

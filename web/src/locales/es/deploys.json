@@ -343,7 +343,7 @@
     "badgeAsleep": "Suspendida",
     "fleetTitle": "Aplicaciones suspendidas",
     "fleetSummary": "{{sleeping}} de {{enabled}} aplicaciones suspendidas",
-    "fleetEmpty": "Ninguna aplicación se suspende por inactividad todavía. Actívalo desde la pestaña Despliegues de una aplicación para liberar su memoria mientras nadie la visita.",
+    "fleetEmpty": "Ninguna aplicación se suspende por inactividad todavía. Actívalo desde la pestaña Suspensión de una aplicación para liberar su memoria mientras nadie la visita.",
     "sleepNow": "Suspender ahora",
     "sleepNowHelp": "Detiene la aplicación ahora en lugar de esperar al tiempo de inactividad. La siguiente solicitud la inicia.",
     "fleetEmptyShort": "Nada se suspende todavía",

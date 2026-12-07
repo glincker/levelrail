@@ -23,7 +23,6 @@ export type SuggestionActionKind =
   | 'open_domains'
   | 'open_resources'
   | 'connect_git'
-  | 'enable_sleep'
 
 export interface SuggestionDescriptor {
   id: string
@@ -38,36 +37,6 @@ export interface SuggestionDescriptor {
     /** Set when the card offers an explicit decline next to the action. */
     dismissLabel?: string
   }
-}
-
-export const SLEEP_SUGGESTION_ID = 'sleep_when_idle'
-
-/** sleepSuggestion proposes sleep for an idle app; the caller supplies translated text. */
-export function sleepSuggestion(input: {
-  idleMinutes: number | null
-  title: string
-  detail: string
-  label: string
-  dismissLabel: string
-  dismissed: ReadonlySet<string>
-}): SuggestionDescriptor[] {
-  if (input.idleMinutes === null || input.dismissed.has(SLEEP_SUGGESTION_ID))
-    return []
-  return [
-    {
-      id: SLEEP_SUGGESTION_ID,
-      priority: 20,
-      tone: 'info',
-      title: input.title,
-      detail: input.detail,
-      action: {
-        kind: 'enable_sleep',
-        label: input.label,
-        value: input.idleMinutes,
-        dismissLabel: input.dismissLabel,
-      },
-    },
-  ]
 }
 
 export interface SuggestionInput {

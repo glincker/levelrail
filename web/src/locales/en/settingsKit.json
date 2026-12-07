@@ -19,7 +19,9 @@
   "agent": {
     "label": "Prompt for an agent",
     "change": "In {{product}}, for app {{app}}, change the \"{{setting}}\" setting. Run: `{{change}}`. Then confirm with `{{view}}` and report the new value.",
-    "read": "In {{product}}, for app {{app}}, check the \"{{setting}}\" setting. Run: `{{view}}` and report the value."
+    "read": "In {{product}}, for app {{app}}, check the \"{{setting}}\" setting. Run: `{{view}}` and report the value.",
+    "changePage": "In {{product}}, change the \"{{setting}}\" setting of the status page. Run: `{{change}}`. Then confirm with `{{view}}` and report the new value.",
+    "readPage": "In {{product}}, check the \"{{setting}}\" setting of the status page. Run: `{{view}}` and report the value."
   },
   "fix": {
     "willDo": "This will: {{effect}}",
@@ -245,6 +247,54 @@
       "noData": "No checks recorded for this month.",
       "cta": "Not on the status page yet, so there is no uptime figure.",
       "add": "Add to status page"
+    }
+  },
+  "spPage": "Status page",
+  "sp": {
+    "publish": {
+      "title": "Publish and title",
+      "desc": "Turn the public page on and name it",
+      "help": "Only the names and statuses you choose are ever published."
+    },
+    "branding": {
+      "title": "Branding",
+      "desc": "Logo, accent colour, about and footer",
+      "help": "The preview updates as you type."
+    },
+    "domain": {
+      "title": "Domain and SSL",
+      "desc": "Your own subdomain with DNS and HTTPS",
+      "help": "Serve the status page on a subdomain you own. Each step shows what is left to do."
+    },
+    "components": {
+      "title": "Components",
+      "desc": "Apps, domains and checks shown, in groups",
+      "help": "Targets stay private; only public names are shown."
+    },
+    "incidents": {
+      "title": "Incidents and maintenance",
+      "desc": "Announce outages and planned work",
+      "help": "Updates show on the page, feeds, webhooks and subscriber mail."
+    },
+    "subscribers": {
+      "title": "Email subscribers",
+      "desc": "Who gets incident mail",
+      "help": "Addresses are sensitive and need the matching permission."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "desc": "Signed events for your own systems",
+      "help": "Each request is signed so the receiver can verify it."
+    },
+    "links": {
+      "title": "Links and badge",
+      "desc": "Page, feed and badge snippets to copy",
+      "help": "Embed the badge in a README or your site."
+    },
+    "uptime": {
+      "title": "Uptime report",
+      "desc": "Availability per month",
+      "help": "Calculated from the status page probes."
     }
   }
 }

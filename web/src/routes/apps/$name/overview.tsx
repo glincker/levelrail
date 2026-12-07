@@ -5,10 +5,9 @@ import { useApp } from '../../../queries/apps'
 import { deployAttemptsQueryOptions } from '../../../queries/deployAttempts'
 import { useDeployProgress } from '../../../hooks/useDeployProgress'
 import { AppActionsCard } from '../../../components/actions/AppActionsCard'
-import { SleepHistoryCard } from '../../../components/SleepHistoryCard'
 import { BuildQueueBanner } from '../../../components/buildQueue/BuildQueueBanner'
 import { OverviewPage } from '../../../components/overview/OverviewPage'
-import { OverviewSleepState } from '../../../components/overview/OverviewSleepState'
+import { SleepOverviewRow } from '../../../components/sleep/SleepOverviewRow'
 import { AppEdgeCard } from '../../../components/apps/AppEdgeCard'
 import { ManagedByStackPanel } from '../../../components/apps/ManagedByStackPanel'
 import { OomHintCard } from '../../../components/apps/OomHintCard'
@@ -73,7 +72,7 @@ function OverviewSection() {
       <AppDriftBadge appName={name} />
       <OomHintCard appName={name} />
       <LaunchSuccessCard app={app} attempts={attempts} />
-      <OverviewSleepState appName={name} />
+      <SleepOverviewRow appName={name} />
       <OverviewPage app={app} conditions={conditions} attempts={attempts} />
       <AppActionsCard appName={name} />
       <AppEdgeCard appName={name} />
@@ -89,7 +88,6 @@ function OverviewSection() {
           <KafkaViewPanel appName={name} />
         </Suspense>
       ) : null}
-      <SleepHistoryCard appName={name} hideWhenOff />
       <ResourceLabelsCard path="apps" name={name} />
       <PanelHost slot="app-detail" appId={name} />
     </div>

@@ -9,18 +9,15 @@ import {
 } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
-import type { SettingId } from '../../lib/appSettingsIndex'
 import type { SettingValues } from '../../lib/settingCommands'
 import { StatusPill } from '../kit/StatusPill'
-import { CommandTabs } from './CommandTabs'
+import { CommandTabs, type CommandSource } from './CommandTabs'
 import type { SettingValueChip } from './SettingIndexRow'
 import { settingRowId } from './settingRowId'
 
-export interface SettingSheetProps {
+export type SettingSheetProps = CommandSource & {
   open: boolean
   onClose: () => void
-  settingId: SettingId
-  app: string
   title: string
   help: string
   value?: SettingValueChip | null
@@ -31,18 +28,22 @@ export interface SettingSheetProps {
   children: ReactNode
 }
 
-export function SettingSheet({
-  open,
-  onClose,
-  settingId,
-  app,
-  title,
-  help,
-  value,
-  values,
-  wide = false,
-  children,
-}: SettingSheetProps) {
+export function SettingSheet(props: SettingSheetProps) {
+  const {
+    open,
+    onClose,
+    settingId,
+    title,
+    help,
+    value,
+    values,
+    wide = false,
+    children,
+  } = props
+  const source: CommandSource =
+    props.commands === undefined
+      ? { settingId: props.settingId, app: props.app }
+      : { settingId: props.settingId, commands: props.commands }
   const side = useMediaQuery('(min-width: 640px)') ? 'right' : 'bottom'
   return (
     <Sheet
@@ -76,8 +77,7 @@ export function SettingSheet({
         <div className="px-4 pb-4">
           <CommandTabs
             key={settingId}
-            settingId={settingId}
-            app={app}
+            {...source}
             title={title}
             values={values}
           >

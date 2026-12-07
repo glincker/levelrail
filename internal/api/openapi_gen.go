@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2699 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2702 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2228,6 +2228,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/status-page/components", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateStatusComponent", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/status-page/components/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteStatusComponent", Description: ""},
 	{Method: "PUT", Path: "/api/v1/status-page/components/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleUpdateStatusComponent", Description: ""},
+	{Method: "GET", Path: "/api/v1/status-page/domain", Ability: "AbilityRead", Group: "Other", Handler: "handleGetStatusPageDomain", Description: "Reports the custom domain: route, DNS record, certificate and reachability."},
+	{Method: "POST", Path: "/api/v1/status-page/domain/cert/renew", Ability: "AbilityRoot", Group: "Other", Handler: "handleRenewStatusPageCert", Description: "Forces a new certificate for the status page host."},
+	{Method: "POST", Path: "/api/v1/status-page/domain/dns", Ability: "AbilityRoot", Group: "Other", Handler: "handleStatusPageDomainDNS", Description: "DNS records and certificate removal use instance credentials, so both need root."},
 	{Method: "GET", Path: "/api/v1/status-page/groups", Ability: "AbilityRead", Group: "Other", Handler: "handleListStatusGroups", Description: ""},
 	{Method: "POST", Path: "/api/v1/status-page/groups", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateStatusGroup", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/status-page/groups/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteStatusGroup", Description: ""},

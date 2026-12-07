@@ -109,7 +109,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-github-app': 'github git repo repository app',
   'settings-agents':
     'agent ai identity identities mcp token claude codex cursor suspend revoke production connect',
-  'settings-status-page': 'status uptime public page incident',
+  'settings-status-page':
+    'status uptime public page incident subdomain domain dns ssl certificate subscribers badge branding',
   'settings-updates': 'update upgrade version release',
   'settings-announcements':
     'announcement notice news security advisory newsletter feed banner',

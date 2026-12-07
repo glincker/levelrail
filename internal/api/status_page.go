@@ -193,6 +193,8 @@ type statusSettingsRequest struct {
 	Website      *string `json:"website"`
 	NoIndex      *bool   `json:"noindex"`
 	PoweredBy    *bool   `json:"powered_by"`
+	// ConfirmDashboardRisk accepts that the host may be an unseen tunnel or proxy name.
+	ConfirmDashboardRisk bool `json:"confirm_dashboard_risk"`
 }
 
 var statusAccentRe = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
@@ -252,7 +254,8 @@ func (rt *Router) handlePutStatusPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Title, req.Description = strings.TrimSpace(req.Title), strings.TrimSpace(req.Description)
-	req.CustomDomain = strings.ToLower(strings.TrimSpace(req.CustomDomain))
+	domain, domainErr := normalizeStatusDomain(req.CustomDomain)
+	req.CustomDomain = domain
 	switch {
 	case len(req.Title) > maxStatusTitle:
 		writeError(w, http.StatusBadRequest, "title is too long")
@@ -260,13 +263,27 @@ func (rt *Router) handlePutStatusPage(w http.ResponseWriter, r *http.Request) {
 	case len(req.Description) > 500:
 		writeError(w, http.StatusBadRequest, "description is too long")
 		return
-	case req.CustomDomain != "" && !statusDomainRe.MatchString(req.CustomDomain):
-		writeError(w, http.StatusBadRequest, "custom_domain must be a plain hostname such as status.example.com")
+	case domainErr != nil:
+		writeError(w, http.StatusBadRequest, domainErr.Error())
 		return
 	}
 	next, err := rt.statusPage.GetStatusPageSettings(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: save status page settings: load failed", err)
+		return
+	}
+	// Checked on change or publish only, so an older row never blocks unrelated edits.
+	changed := req.CustomDomain != comparableHost(next.CustomDomain)
+	// The host decides what the control plane serves, so only root moves or clears it.
+	if changed && !rt.callerIsRoot(r) {
+		writeError(w, http.StatusForbidden, "changing the status page custom domain requires the root ability")
+		return
+	}
+	claiming := req.CustomDomain != "" && (changed || (req.Enabled && !next.Enabled))
+	if claiming && !rt.allowStatusDomain(w, r, req.CustomDomain) {
+		return
+	}
+	if changed && req.CustomDomain != "" && !rt.confirmStatusDomainRisk(w, r, req.CustomDomain, req.ConfirmDashboardRisk) {
 		return
 	}
 	next.Enabled, next.Title, next.Description, next.CustomDomain = req.Enabled, req.Title, req.Description, req.CustomDomain

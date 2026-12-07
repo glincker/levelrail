@@ -33,6 +33,7 @@ const (
 	defaultFailDays = 14
 )
 
+// Name pattern used only for a leaf that carries no issuer organisation.
 var leIntermediate = regexp.MustCompile(`^(R|E)\d+$`)
 
 // Source and owner strings match what GET /certificates reports.
@@ -43,10 +44,11 @@ const (
 	ownerIntern  = "internal"
 )
 
-// Classify names the signer from the leaf's issuer common name, the row's
-// source and who owns TLS for the host.
-func Classify(issuer, source, owner string) Kind {
+// Classify names the signer from the leaf's issuer common name and
+// organisation, the row's source and who owns TLS for the host.
+func Classify(issuer, org, source, owner string) Kind {
 	l := strings.ToLower(strings.TrimSpace(issuer))
+	o := strings.ToLower(strings.TrimSpace(org))
 	switch {
 	case source == sourceCustom:
 		return KindCustom
@@ -54,9 +56,9 @@ func Classify(issuer, source, owner string) Kind {
 		return KindProxy
 	case strings.Contains(l, "local authority"):
 		return KindInternal
-	case strings.Contains(l, "(staging)") || strings.Contains(l, "fake le"):
+	case strings.Contains(l, "(staging)") || strings.Contains(o, "(staging)") || strings.Contains(l, "fake le"):
 		return KindStaging
-	case strings.Contains(l, "let's encrypt") || strings.Contains(l, "isrg") || leIntermediate.MatchString(strings.ToUpper(strings.TrimSpace(issuer))):
+	case isLetsEncrypt(l, o):
 		return KindLetsEncrypt
 	case owner == ownerIntern:
 		return KindInternal
@@ -64,6 +66,14 @@ func Classify(issuer, source, owner string) Kind {
 		return KindNone
 	}
 	return KindOther
+}
+
+// isLetsEncrypt trusts the organisation, because intermediate names keep changing.
+func isLetsEncrypt(cn, org string) bool {
+	if org != "" {
+		return strings.Contains(org, "let's encrypt") || strings.Contains(org, "internet security research group")
+	}
+	return strings.Contains(cn, "let's encrypt") || strings.Contains(cn, "isrg") || leIntermediate.MatchString(strings.ToUpper(cn))
 }
 
 // RenewalResult is the outcome of the last automatic issue or renewal.

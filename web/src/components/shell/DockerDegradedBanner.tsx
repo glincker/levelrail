@@ -7,6 +7,18 @@ import { TelemetryLed } from '@/components/ui/TelemetryPanel'
 import { HelpLink } from '@/components/HelpLink'
 import type { useDockerDegraded } from './useDockerDegraded'
 
+// Shared shell warning: a compact floating card, severity carried by ring and icon.
+export function FloatingBar({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="mx-3 mt-2 flex w-fit max-w-[calc(100%-1.5rem)] shrink-0 flex-wrap items-center gap-2 self-center rounded-(--glinr-radius-card) bg-card py-1 pr-1 pl-3 text-sm text-foreground shadow-floating ring-1 ring-destructive/40 [&>[aria-hidden]]:text-tone-danger"
+    >
+      {children}
+    </div>
+  )
+}
+
 export function DockerDegradedBanner({
   state,
 }: {
@@ -15,15 +27,10 @@ export function DockerDegradedBanner({
   const { t } = useTranslation('images')
   if (!state.visible) return null
   return (
-    <div
-      role="alert"
-      className="mx-3 mt-2 flex min-h-9 shrink-0 flex-wrap items-center gap-2 rounded-(--glinr-radius-card) bg-destructive/10 px-3 py-1 text-sm text-destructive shadow-[inset_0_0_14px_0_var(--tone-danger-soft)] ring-1 ring-destructive/20"
-    >
+    <FloatingBar>
       <BrandIcon name="docker" className="size-5 shrink-0" />
       <TelemetryLed state="fault" />
-      <span className="min-w-0 flex-1 truncate">
-        {t('dockerDegraded.message')}
-      </span>
+      <span className="min-w-0 truncate">{t('dockerDegraded.message')}</span>
       <HelpLink
         path="/troubleshooting"
         label={t('dockerDegraded.guide')}
@@ -54,6 +61,6 @@ export function DockerDegradedBanner({
       >
         <XGlassIcon size="1.4em" />
       </Button>
-    </div>
+    </FloatingBar>
   )
 }

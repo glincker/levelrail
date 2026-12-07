@@ -17,8 +17,6 @@
     "asleep7d": "Ruhezustand, 7 Tage",
     "asleep30d": "Ruhezustand, 30 Tage",
     "wakes7d": "Aufwachen, 7 Tage",
-    "avgLatency": "Durchschnittliches Aufwachen",
-    "p95Latency": "Langsamste 5% der Aufwachvorgänge",
     "lastSlept": "Zuletzt eingeschlafen",
     "lastWoke": "Zuletzt aufgewacht",
     "none": "Noch keine"
@@ -80,15 +78,10 @@
     "partial": "Davon {{measured}} gemessen."
   },
   "overview": {
-    "title": "Schlafen bei Inaktivität",
-    "turnOff": "Schlafen bei Inaktivität ausschalten",
-    "turnOffError": "Schlafen bei Inaktivität konnte nicht ausgeschaltet werden"
+    "title": "Schlafen bei Inaktivität"
   },
   "suggestion": {
-    "title": "Schlafen bei Inaktivität",
     "detail": "Seit {{period}} keine Anfragen, dabei {{size}} Arbeitsspeicher belegt. Die App würde nach {{minutes}} ruhigen Minuten stoppen und bei der nächsten Anfrage wieder starten.",
-    "turnOn": "Einschalten",
-    "notNow": "Jetzt nicht",
     "period": {
       "day_one": "{{count}} Tag",
       "day_other": "{{count}} Tagen",
@@ -97,5 +90,49 @@
       "minute_one": "{{count}} Minute",
       "minute_other": "{{count}} Minuten"
     }
+  },
+  "page": {
+    "on": "An",
+    "off": "Aus",
+    "heroLabel": "Ruhezustand",
+    "state": {
+      "asleep": "Schläft",
+      "awake": "Wach",
+      "off": "Ruhezustand ist aus",
+      "blocked": "Kann noch nicht ruhen"
+    },
+    "asleepBody": "Belegt weder Speicher noch CPU. Die nächste Anfrage startet die App.",
+    "awakeBody": "Stoppt nach {{minutes}} ruhigen Minuten und startet bei der nächsten Anfrage wieder.",
+    "offBody": "Diese App stoppen, solange niemand sie nutzt. Die nächste Anfrage startet sie wieder.",
+    "blockedBody": "Zuerst beheben: {{titles}}",
+    "settings": "Einstellungen",
+    "settingsHint": "Leerlaufzeit, Anfragen halten, Port-Wecken und ignorierte Pfade.",
+    "cta": {
+      "error": "Ruhezustand konnte nicht geändert werden",
+      "wakeHint": "Startet die App jetzt, ohne auf eine Anfrage zu warten.",
+      "nowHint": "Stoppt die App jetzt. Die nächste Anfrage startet sie.",
+      "turnOn": "Nach {{minutes}} Min. einschalten",
+      "turnOnHint": "Die App stoppt nach {{minutes}} Minuten ohne Anfragen. Sie können das jederzeit ändern oder ausschalten."
+    },
+    "tiles": {
+      "unknown": "Unbekannt",
+      "memoryUnit": "GiB-Stunden",
+      "asleepFor": "{{duration}} geschlafen",
+      "savedInfo": "Kurz vor dem Ruhezustand gemessener Speicher mal Schlafzeit. Nichts ist geschätzt.",
+      "share": "Schlafzeit, letzte 7 Tage",
+      "shareLabel": "{{percent}}% der letzten 7 Tage geschlafen",
+      "shareInfo": "Anteil der letzten 7 Tage, in dem die App gestoppt war.",
+      "wake": "Typisches Aufwecken",
+      "wakeInfo": "Median bis zur Bereitschaft bei den letzten Weckvorgängen.",
+      "p95": "Langsamste 5%: {{value}}",
+      "samples_one": "Median des letzten {{count}} gemessenen Aufwachens",
+      "samples_other": "Median der letzten {{count}} gemessenen Aufwachvorgänge"
+    },
+    "idleHelp": "Wie lange ohne Anfragen, bis die App stoppt",
+    "activity": "Was sie wach hält",
+    "sheetHelp": "Leerlaufzeit, Anfragen halten, Port-Wecken und Pfade, die nicht als Traffic zählen.",
+    "static": "Eine statische Seite hat keinen Container, es gibt also nichts schlafen zu legen.",
+    "open": "Tab Ruhezustand öffnen",
+    "pointer": "Diese App stoppen, solange niemand sie nutzt, im Tab Ruhezustand."
   }
 }

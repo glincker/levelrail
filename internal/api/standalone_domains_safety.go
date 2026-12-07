@@ -16,6 +16,8 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+const statusPageHostLabel = "the status page"
+
 // StandaloneSafety is what the API needs to refuse dangerous standalone targets.
 type StandaloneSafety struct {
 	// ControlPorts are this platform's own listeners on this server.
@@ -104,7 +106,7 @@ func (rt *Router) platformDomainOwnerStrict(ctx context.Context, domain string) 
 	if err != nil {
 		return "", err
 	}
-	return hosts[strings.ToLower(domain)], nil
+	return hosts[comparableHost(domain)], nil
 }
 
 // platformHostSet maps every host the platform serves itself to its owner
@@ -142,8 +144,9 @@ func (rt *Router) platformHostSet(ctx context.Context) (map[string]string, error
 		if readErr(err) {
 			return nil, fmt.Errorf("read status page settings: %w", err)
 		}
-		if err == nil && s.Enabled {
-			add(s.CustomDomain, "the status page")
+		// Held even while unpublished: the host is already locked to public status routes.
+		if err == nil {
+			add(s.CustomDomain, statusPageHostLabel)
 		}
 	}
 	if rt.models != nil {

@@ -17,6 +17,7 @@ export interface StatusPageSettings {
   noindex?: boolean
   powered_by?: boolean
   public_path?: string
+  confirm_dashboard_risk?: boolean
 }
 
 export interface StatusGroup {
@@ -60,11 +61,20 @@ export interface StatusIncident {
   updates?: StatusUpdate[]
 }
 
+export interface StatusPreviewComponent {
+  name: string
+  status: string
+  uptime_90d: number | null
+  days?: { date: string; status: string }[]
+}
+
 export interface StatusPreview {
   title: string
   status: string
   status_text: string
-  components: { name: string; status: string; uptime_90d: number | null }[]
+  components: StatusPreviewComponent[]
+  incidents?: { id: string; title: string; status: string }[]
+  maintenance?: { id: string; title: string; status: string }[]
 }
 
 export const INCIDENT_STATUSES: Record<IncidentKind, string[]> = {

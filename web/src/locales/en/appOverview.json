@@ -196,13 +196,15 @@
       "down": "The app is stopped or not ready, so this address will not answer yet.",
       "waiting_dns": "Waiting for DNS: the domain does not point here yet.",
       "local_only": "This address only works on this computer.",
-      "unknown": "The app address could not be checked yet."
+      "unknown": "The app address could not be checked yet.",
+      "asleep": "The app is asleep. The next request starts it."
     },
     "chip": {
       "down": "Not ready",
       "waiting_dns": "Waiting for DNS",
       "local_only": "This computer only",
-      "unknown": "Unchecked"
+      "unknown": "Unchecked",
+      "asleep": "Asleep"
     },
     "qr": {
       "open": "Show QR code",

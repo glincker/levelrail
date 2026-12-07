@@ -62,7 +62,8 @@
     "down": "Antwortet nicht",
     "unchecked": "Nicht geprüft",
     "checking": "Wird geprüft",
-    "stopped": "Läuft nicht"
+    "stopped": "Läuft nicht",
+    "asleep": "Schläft"
   },
   "security": {
     "secure": "Sicher",

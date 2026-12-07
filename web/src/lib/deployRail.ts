@@ -184,6 +184,8 @@ export interface DeployRailInput {
   phase: DeployPhase
   isStatic: boolean
   isLatestAttempt: boolean
+  /** The release failed after cutover, so the failure is a runtime one. */
+  postDeploy?: boolean
   /** The log has build output even though no build stage was reported. */
   hasBuildOutput: boolean
   startedAt: string
@@ -296,7 +298,11 @@ export function buildDeployRail(input: DeployRailInput): DeployRail {
   })
 
   let failed = stages.find((s) => s.status === 'failed')
-  if (!failed && outcome === 'failed') {
+  const runtime = input.postDeploy === true && outcome === 'failed'
+  if (runtime) {
+    failed = stages.find((s) => s.id === 'readiness')
+    if (failed) failed.status = 'failed'
+  } else if (!failed && outcome === 'failed') {
     failed = failedFallback(stages, phase)
     if (failed) failed.status = 'failed'
   }
@@ -304,7 +310,7 @@ export function buildDeployRail(input: DeployRailInput): DeployRail {
   return {
     stages,
     outcome,
-    failedStage: failed?.id ?? null,
+    failedStage: failed?.id ?? (runtime ? 'readiness' : null),
     totalMs: totalMs(input, trace, build, outcome),
   }
 }

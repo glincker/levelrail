@@ -16,6 +16,7 @@ import { useGitSource } from '../../../../../queries/gitSources'
 import { useIsStaticSite } from '../../../../../queries/staticSites'
 import {
   computeDeployStages,
+  isPostDeployFailure,
   computeRolloutSubStages,
   settleRolloutSubStages,
 } from '../../../../../lib/deployStages'
@@ -242,6 +243,7 @@ function DeployLogsPage() {
     phase: state.phase,
     isStatic,
     isLatestAttempt,
+    postDeploy: isPostDeployFailure(attempt),
     hasBuildOutput: !noBuildStep && lines.some((l) => !isTraceLine(l.line)),
     startedAt: attempt.started_at,
     finishedAt: attempt.finished_at,

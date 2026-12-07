@@ -19,7 +19,9 @@
   "agent": {
     "label": "Prompt für einen Agenten",
     "change": "Ändere in {{product}} für die App {{app}} die Einstellung \"{{setting}}\". Führe aus: `{{change}}`. Bestätige dann mit `{{view}}` und nenne den neuen Wert.",
-    "read": "Prüfe in {{product}} für die App {{app}} die Einstellung \"{{setting}}\". Führe `{{view}}` aus und nenne den Wert."
+    "read": "Prüfe in {{product}} für die App {{app}} die Einstellung \"{{setting}}\". Führe `{{view}}` aus und nenne den Wert.",
+    "changePage": "Ändere in {{product}} die Einstellung \"{{setting}}\" der Statusseite. Führe aus: `{{change}}`. Bestätige dann mit `{{view}}` und nenne den neuen Wert.",
+    "readPage": "Prüfe in {{product}} die Einstellung \"{{setting}}\" der Statusseite. Führe `{{view}}` aus und nenne den Wert."
   },
   "fix": {
     "willDo": "Das passiert: {{effect}}",
@@ -245,6 +247,54 @@
       "noData": "Für diesen Monat keine Prüfungen erfasst.",
       "cta": "Noch nicht auf der Statusseite, daher keine Verfügbarkeit.",
       "add": "Zur Statusseite hinzufügen"
+    }
+  },
+  "spPage": "Statusseite",
+  "sp": {
+    "publish": {
+      "title": "Veröffentlichung und Titel",
+      "desc": "Seite einschalten und benennen",
+      "help": "Veröffentlicht werden nur die von dir gewählten Namen und Status."
+    },
+    "branding": {
+      "title": "Erscheinungsbild",
+      "desc": "Logo, Akzentfarbe, Info und Fußzeile",
+      "help": "Die Vorschau aktualisiert sich beim Tippen."
+    },
+    "domain": {
+      "title": "Domain und SSL",
+      "desc": "Eigene Subdomain mit DNS und HTTPS",
+      "help": "Statusseite auf eigener Subdomain ausliefern. Jeder Schritt zeigt, was noch fehlt."
+    },
+    "components": {
+      "title": "Komponenten",
+      "desc": "Angezeigte Apps, Domains und Prüfungen in Gruppen",
+      "help": "Ziele bleiben privat; gezeigt werden nur öffentliche Namen."
+    },
+    "incidents": {
+      "title": "Vorfälle und Wartung",
+      "desc": "Ausfälle und geplante Arbeiten ankündigen",
+      "help": "Meldungen erscheinen auf der Seite, in Feeds, Webhooks und E-Mails."
+    },
+    "subscribers": {
+      "title": "E-Mail-Abonnenten",
+      "desc": "Wer Vorfall-E-Mails erhält",
+      "help": "Adressen sind sensibel und erfordern die passende Berechtigung."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "desc": "Signierte Ereignisse für eigene Systeme",
+      "help": "Jede Anfrage ist signiert und prüfbar."
+    },
+    "links": {
+      "title": "Links und Badge",
+      "desc": "Seite, Feed und Badge zum Kopieren",
+      "help": "Das Badge in README oder Website einbetten."
+    },
+    "uptime": {
+      "title": "Verfügbarkeitsbericht",
+      "desc": "Verfügbarkeit pro Monat",
+      "help": "Berechnet aus den Prüfungen der Statusseite."
     }
   }
 }

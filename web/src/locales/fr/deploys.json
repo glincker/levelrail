@@ -345,7 +345,7 @@
     "badgeAsleep": "En veille",
     "fleetTitle": "Apps en veille",
     "fleetSummary": "{{sleeping}} apps en veille sur {{enabled}}",
-    "fleetEmpty": "Aucune app ne se met encore en veille en cas d'inactivité. Activez-la depuis l'onglet Deploys d'une app pour libérer sa mémoire quand personne ne la visite.",
+    "fleetEmpty": "Aucune app ne se met encore en veille en cas d'inactivité. Activez-la depuis l'onglet Veille d'une app pour libérer sa mémoire quand personne ne la visite.",
     "sleepNow": "Mettre en veille maintenant",
     "sleepNowHelp": "Arrête l'app maintenant au lieu d'attendre la durée d'inactivité. La prochaine requête la démarre.",
     "fleetEmptyShort": "Rien n'est encore en veille",

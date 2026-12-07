@@ -343,7 +343,7 @@
     "badgeAsleep": "Im Ruhezustand",
     "fleetTitle": "Ruhende Apps",
     "fleetSummary": "{{sleeping}} von {{enabled}} Apps im Ruhezustand",
-    "fleetEmpty": "Noch keine App geht bei Leerlauf in den Ruhezustand. Schalten Sie es im Tab Deploys einer App ein, um ihren Speicher freizugeben, solange niemand zugreift.",
+    "fleetEmpty": "Noch keine App geht bei Leerlauf in den Ruhezustand. Schalten Sie es im Tab Ruhezustand einer App ein, um ihren Speicher freizugeben, solange niemand zugreift.",
     "sleepNow": "Jetzt in den Ruhezustand",
     "sleepNowHelp": "Die App jetzt stoppen, statt auf die Leerlaufzeit zu warten. Die nächste Anfrage startet sie.",
     "fleetEmptyShort": "Noch nichts ruht",

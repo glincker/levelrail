@@ -136,6 +136,7 @@
       "deploy_summary": "デプロイ結果"
     },
     "group": {
+      "build": "ビルド",
       "compose": "Compose",
       "image": "イメージ",
       "prepare": "準備",

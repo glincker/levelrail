@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
+  CodeGlassIcon,
   CopyGlassIcon,
   EllipsisGlassIcon,
   KeyGlassIcon,
@@ -12,6 +13,7 @@ import {
   RocketGlassIcon,
   RotateCwGlassIcon,
   TrashGlassIcon,
+  UploadGlassIcon,
 } from '@thesvg/ui-react'
 import { ActionMenu } from '@/components/kit'
 import { AppAccessDetailsDialog } from '../templates/AppAccessDetails'
@@ -35,6 +37,9 @@ import { useAppAsleep, useAppSleepActions } from '../../queries/appSleep'
 import { useGitSource } from '../../queries/gitSources'
 import { DeployLinkDialog } from '../newapp/DeployLinkDialog'
 import { CopyAsCommand } from '../CopyAsCommand'
+import { useIacExportDialog } from '../useIacExportDialog'
+import { IacImportPreview } from '../IacImportPreview'
+import { usePublishLockMenuItem } from '../usePublishLockMenuItem'
 
 // One primary action, Restart beside it, everything else behind the overflow
 // menu so Delete never carries the same visual weight as Deploy.
@@ -60,6 +65,10 @@ export function AppActionBar({
   const { t: tn } = useTranslation('newApp')
   const { t: tm } = useTranslation('maintenance')
   const inMaintenance = useAppInMaintenance(app.name)
+  const { t: ts } = useTranslation('settings')
+  const publishLockItem = usePublishLockMenuItem(app.name)
+  const exportDialog = useIacExportDialog('app', app.name)
+  const [importOpen, setImportOpen] = useState(false)
   const deployButton = (
     <Button
       size="sm"
@@ -222,6 +231,21 @@ export function AppActionBar({
                 },
               ]
             : []),
+          ...(publishLockItem ? [publishLockItem] : []),
+          {
+            id: 'export-code',
+            label: ts('iacExport.button'),
+            icon: <CodeGlassIcon size="1.4em" />,
+            onSelect: exportDialog.open,
+          },
+          {
+            id: 'import-yaml',
+            label: ts('iacImport.button'),
+            icon: <UploadGlassIcon size="1.4em" />,
+            onSelect: () => {
+              setImportOpen(true)
+            },
+          },
           {
             id: 'delete',
             label: t('appActions.delete', { defaultValue: 'Delete...' }),
@@ -232,6 +256,11 @@ export function AppActionBar({
             },
           },
         ]}
+      />
+      {exportDialog.element}
+      <IacImportPreview
+        name={app.name}
+        control={{ open: importOpen, onOpenChange: setImportOpen }}
       />
       <PromoteAppDialog
         appName={app.name}

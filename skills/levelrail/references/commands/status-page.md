@@ -9,8 +9,11 @@ Subcommands: badge, component, components, get, group, incidents, preview, set, 
 ```
 Usage:
   levelrail-cli status-page get
-  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST [--confirm-dashboard-risk]] [--accent #RRGGBB] [--logo-url URL]
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  levelrail-cli status-page domain check [--refresh]
+  levelrail-cli status-page domain dns [--confirm] [--replace]
+  levelrail-cli status-page domain renew [--reason TEXT]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
@@ -45,8 +48,11 @@ Subcommands: add, delete, list, set
 ```
 Usage:
   levelrail-cli status-page get
-  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST [--confirm-dashboard-risk]] [--accent #RRGGBB] [--logo-url URL]
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  levelrail-cli status-page domain check [--refresh]
+  levelrail-cli status-page domain dns [--confirm] [--replace]
+  levelrail-cli status-page domain renew [--reason TEXT]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
@@ -81,8 +87,11 @@ Subcommands: add, delete, list, set
 ```
 Usage:
   levelrail-cli status-page get
-  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST [--confirm-dashboard-risk]] [--accent #RRGGBB] [--logo-url URL]
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  levelrail-cli status-page domain check [--refresh]
+  levelrail-cli status-page domain dns [--confirm] [--replace]
+  levelrail-cli status-page domain renew [--reason TEXT]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
@@ -117,8 +126,11 @@ Subcommands: add, delete, list, move, rename
 ```
 Usage:
   levelrail-cli status-page get
-  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST [--confirm-dashboard-risk]] [--accent #RRGGBB] [--logo-url URL]
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  levelrail-cli status-page domain check [--refresh]
+  levelrail-cli status-page domain dns [--confirm] [--replace]
+  levelrail-cli status-page domain renew [--reason TEXT]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
@@ -153,8 +165,11 @@ Subcommands: create, delete, list, update
 ```
 Usage:
   levelrail-cli status-page get
-  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST [--confirm-dashboard-risk]] [--accent #RRGGBB] [--logo-url URL]
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  levelrail-cli status-page domain check [--refresh]
+  levelrail-cli status-page domain dns [--confirm] [--replace]
+  levelrail-cli status-page domain renew [--reason TEXT]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
@@ -189,8 +204,11 @@ Subcommands: export, list, rm
 ```
 Usage:
   levelrail-cli status-page get
-  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST [--confirm-dashboard-risk]] [--accent #RRGGBB] [--logo-url URL]
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  levelrail-cli status-page domain check [--refresh]
+  levelrail-cli status-page domain dns [--confirm] [--replace]
+  levelrail-cli status-page domain renew [--reason TEXT]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
@@ -225,8 +243,11 @@ Subcommands: export, list, rm
 ```
 Usage:
   levelrail-cli status-page get
-  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST [--confirm-dashboard-risk]] [--accent #RRGGBB] [--logo-url URL]
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  levelrail-cli status-page domain check [--refresh]
+  levelrail-cli status-page domain dns [--confirm] [--replace]
+  levelrail-cli status-page domain renew [--reason TEXT]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
@@ -261,8 +282,11 @@ Subcommands: add, delete, list, pause, resume, rotate, test
 ```
 Usage:
   levelrail-cli status-page get
-  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST [--confirm-dashboard-risk]] [--accent #RRGGBB] [--logo-url URL]
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  levelrail-cli status-page domain check [--refresh]
+  levelrail-cli status-page domain dns [--confirm] [--replace]
+  levelrail-cli status-page domain renew [--reason TEXT]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
@@ -297,8 +321,11 @@ Subcommands: add, delete, list, pause, resume, rotate, test
 ```
 Usage:
   levelrail-cli status-page get
-  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST [--confirm-dashboard-risk]] [--accent #RRGGBB] [--logo-url URL]
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  levelrail-cli status-page domain check [--refresh]
+  levelrail-cli status-page domain dns [--confirm] [--replace]
+  levelrail-cli status-page domain renew [--reason TEXT]
   levelrail-cli status-page preview
   levelrail-cli status-page uptime-report [--month YYYY-MM]
   levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]

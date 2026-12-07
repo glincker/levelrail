@@ -2,17 +2,20 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/statuspage"
 )
 
@@ -38,6 +41,8 @@ type statusHostCache struct {
 	mu      sync.Mutex
 	domain  string
 	expires time.Time
+	// primary is the last dashboard domain read, for when the database stops answering.
+	primary string
 }
 
 func (c *statusHostCache) invalidate() {
@@ -46,20 +51,101 @@ func (c *statusHostCache) invalidate() {
 	c.mu.Unlock()
 }
 
-func (rt *Router) statusCustomDomain(r *http.Request) string {
+// statusCustomDomain returns known=false when the settings cannot be read and
+// no domain is cached, so nobody can tell which host is the status page.
+func (rt *Router) statusCustomDomain(r *http.Request) (domain string, known bool) {
 	c := &rt.statusHost
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if time.Now().Before(c.expires) {
-		return c.domain
+		return c.domain, true
 	}
 	// Keep the domain while the page is disabled or settings are unreadable so
 	// the host stays locked to public routes (servePublicStatus 404s when off).
-	if s, err := rt.statusPage.GetStatusPageSettings(r.Context()); err == nil {
-		c.domain = s.CustomDomain
+	s, err := rt.statusPage.GetStatusPageSettings(r.Context())
+	if err != nil {
+		rt.logger.Warn("api: status host: read settings failed", "error", err.Error())
+		if c.domain == "" {
+			return "", false
+		}
+	} else {
+		c.domain = comparableHost(s.CustomDomain)
+		// A stored dashboard host would lock admins out, so it never takes the lock.
+		if c.domain != "" && rt.isDashboardHost(r.Context(), c.domain) {
+			c.domain = ""
+		}
+		if rt.ingressSettings != nil {
+			if in, err := rt.ingressSettings.GetIngressSettings(r.Context()); err == nil {
+				c.primary = comparableHost(in.PrimaryDomain)
+			}
+		}
 	}
 	c.expires = time.Now().Add(statusHostCacheTTL)
-	return c.domain
+	return c.domain, true
+}
+
+// surelyDashboardHost reports a host that can never be the status page: an
+// address, a single label, or a known dashboard name.
+func (rt *Router) surelyDashboardHost(ctx context.Context, host string) bool {
+	if !strings.Contains(host, ".") || net.ParseIP(strings.Trim(host, "[]")) != nil {
+		return true
+	}
+	rt.statusHost.mu.Lock()
+	primary := rt.statusHost.primary
+	rt.statusHost.mu.Unlock()
+	return host == primary || rt.isDashboardHost(ctx, host)
+}
+
+func (rt *Router) isDashboardHost(ctx context.Context, host string) bool {
+	if host == comparableHost(rt.publicHost) || (host != "" && host == rt.dashboardURLHost(ctx)) {
+		return true
+	}
+	if rt.ingressSettings == nil {
+		return false
+	}
+	s, err := rt.ingressSettings.GetIngressSettings(ctx)
+	return err == nil && s.PrimaryDomain != "" && host == comparableHost(s.PrimaryDomain)
+}
+
+// statusMailBase is the status page's own origin once it can serve HTTPS, so
+// mailed links keep readers off the dashboard host.
+func (rt *Router) statusMailBase(ctx context.Context) string {
+	fallback := rt.emailLinkBase(ctx)
+	if rt.statusPage == nil {
+		return fallback
+	}
+	s, err := rt.statusPage.GetStatusPageSettings(ctx)
+	host := comparableHost(s.CustomDomain)
+	if err != nil || !s.Enabled || host == "" || rt.isDashboardHost(ctx, host) || !rt.hostServesHTTPS(ctx, host) {
+		return fallback
+	}
+	return "https://" + host
+}
+
+func (rt *Router) hostServesHTTPS(ctx context.Context, host string) bool {
+	if rt.ingressSettings != nil {
+		if in, err := rt.ingressSettings.GetIngressSettings(ctx); err == nil && in.TLSTerminatedUpstream {
+			return true
+		}
+	}
+	if rt.domainTLSCert != nil {
+		if _, found, err := rt.domainTLSCert.GetDomainTLSCert(ctx, host); err == nil && found {
+			return true
+		}
+	}
+	if rt.certs == nil {
+		return false
+	}
+	now := time.Now()
+	infos, err := alerting.ListCertificates(ctx, rt.certs, alerting.DefaultCertExpiryWarningWindow, now, rt.logger)
+	if err != nil {
+		rt.logger.Warn("api: status mail links: list certificates failed", "error", err.Error())
+		return false
+	}
+	return slices.ContainsFunc(infos, func(i alerting.CertInfo) bool {
+		staging := strings.Contains(strings.ToUpper(i.Issuer+i.IssuerOrg), "STAGING")
+		return !i.Internal && !staging && i.NotAfter.After(now) && certInfoCovers(i, host)
+	})
 }
 
 // StatusHostHandler serves only the public status page when a request's
@@ -72,12 +158,14 @@ func (rt *Router) StatusHostHandler(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		host := r.Host
-		if h, _, err := net.SplitHostPort(host); err == nil {
-			host = h
+		host := comparableHost(r.Host)
+		domain, known := rt.statusCustomDomain(r)
+		if !known && !rt.surelyDashboardHost(r.Context(), host) {
+			http.Error(w, "unavailable", http.StatusServiceUnavailable)
+			return
 		}
-		domain := rt.statusCustomDomain(r)
-		if domain == "" || !strings.EqualFold(host, domain) {
+		// A session never widens this host: a sibling subdomain can plant a cookie.
+		if domain == "" || host != domain {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -95,6 +183,12 @@ func (rt *Router) StatusHostHandler(next http.Handler) http.Handler {
 			rt.handlePublicStatusSubscribe(w, r)
 		case statusConfirmPath:
 			rt.handlePublicStatusConfirm(w, r)
+		case unsubscribePath:
+			if r.Method == http.MethodPost {
+				rt.handleUnsubscribe(w, r)
+				return
+			}
+			rt.handleUnsubscribePage(w, r)
 		case "/status/history", statuspage.HistoryPath:
 			rt.servePublicStatus(w, r, "history")
 		case "/status/badge.svg", statuspage.BadgePath:

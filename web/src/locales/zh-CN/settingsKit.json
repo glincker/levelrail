@@ -19,7 +19,9 @@
   "agent": {
     "label": "给智能代理的提示",
     "change": "在 {{product}} 中，修改应用 {{app}} 的“{{setting}}”设置。运行：`{{change}}`。然后用 `{{view}}` 确认并报告新值。",
-    "read": "在 {{product}} 中，检查应用 {{app}} 的“{{setting}}”设置。运行 `{{view}}` 并报告值。"
+    "read": "在 {{product}} 中，检查应用 {{app}} 的“{{setting}}”设置。运行 `{{view}}` 并报告值。",
+    "changePage": "在 {{product}} 中修改状态页的“{{setting}}”设置。运行：`{{change}}`。然后用 `{{view}}` 确认并报告新值。",
+    "readPage": "在 {{product}} 中检查状态页的“{{setting}}”设置。运行 `{{view}}` 并报告该值。"
   },
   "fix": {
     "willDo": "将执行：{{effect}}",
@@ -241,6 +243,54 @@
       "noData": "本月没有检查记录。",
       "cta": "尚未加入状态页，因此没有可用率。",
       "add": "添加到状态页"
+    }
+  },
+  "spPage": "状态页",
+  "sp": {
+    "publish": {
+      "title": "发布与标题",
+      "desc": "开启公开页面并命名",
+      "help": "只会公开您选择的名称和状态。"
+    },
+    "branding": {
+      "title": "品牌外观",
+      "desc": "徽标、强调色、简介和页脚",
+      "help": "预览会随输入实时更新。"
+    },
+    "domain": {
+      "title": "域名与 SSL",
+      "desc": "自有子域名及 DNS、HTTPS",
+      "help": "在您自有的子域名上提供状态页，每一步都会显示待办事项。"
+    },
+    "components": {
+      "title": "组件",
+      "desc": "展示的应用、域名和检查及分组",
+      "help": "目标保持私密，仅显示公开名称。"
+    },
+    "incidents": {
+      "title": "故障与维护",
+      "desc": "发布故障与计划维护公告",
+      "help": "更新会出现在页面、订阅源、Webhook 和订阅邮件中。"
+    },
+    "subscribers": {
+      "title": "邮件订阅者",
+      "desc": "谁会收到故障邮件",
+      "help": "邮箱地址属于敏感信息，需要相应权限。"
+    },
+    "webhooks": {
+      "title": "Webhook",
+      "desc": "向您的系统发送签名事件",
+      "help": "每个请求都经过签名，便于接收方校验。"
+    },
+    "links": {
+      "title": "链接与徽章",
+      "desc": "可复制的页面、订阅源和徽章代码",
+      "help": "可将徽章嵌入 README 或网站。"
+    },
+    "uptime": {
+      "title": "可用性报告",
+      "desc": "按月统计可用性",
+      "help": "根据状态页探测结果计算。"
     }
   }
 }

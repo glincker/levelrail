@@ -136,6 +136,7 @@
       "deploy_summary": "Resultado do deploy"
     },
     "group": {
+      "build": "Build",
       "compose": "Compose",
       "image": "Imagem",
       "prepare": "Preparação",

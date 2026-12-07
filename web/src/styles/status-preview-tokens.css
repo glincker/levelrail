@@ -1,0 +1,26 @@
+/* Mirrors the public page variables in internal/statuspage/page.go. */
+.sp-preview-light {
+  --sp-bg: #f7f8fa;
+  --sp-fg: #14181f;
+  --sp-muted: #5b6472;
+  --sp-card: #fff;
+  --sp-line: #dfe3ea;
+  --sp-ok: #1a7f4b;
+  --sp-warn: #a15c00;
+  --sp-bad: #b42318;
+  --sp-maint: #3b5bdb;
+  --sp-none: #c9ced8;
+}
+
+.sp-preview-dark {
+  --sp-bg: #0e1116;
+  --sp-fg: #e8ebf0;
+  --sp-muted: #98a2b3;
+  --sp-card: #171b22;
+  --sp-line: #2a303b;
+  --sp-ok: #3ecf8e;
+  --sp-warn: #f5b849;
+  --sp-bad: #ff6b5e;
+  --sp-maint: #8ea2ff;
+  --sp-none: #3a414d;
+}

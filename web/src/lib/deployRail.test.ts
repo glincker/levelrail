@@ -142,3 +142,12 @@ describe('buildDeployRail', () => {
     expect(stageLogLines(lines, 'cutover', rail).map((l) => l.id)).toEqual([2])
   })
 })
+
+describe('buildDeployRail post-deploy failure', () => {
+  it('blames readiness, not the build, when the release dies after cutover', () => {
+    const rail = buildDeployRail(
+      input({ phase: 'failed', postDeploy: true, hasBuildOutput: true }),
+    )
+    expect(rail.failedStage).toBe('readiness')
+  })
+})

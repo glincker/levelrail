@@ -3,22 +3,9 @@ import {
   showHeartbeat,
   showRegistryExtras,
   showRevokedTokens,
-  statusPageTabs,
 } from './settingsPageState'
 
 describe('settings page state rules', () => {
-  it('shows no tabs when the status page is off', () => {
-    expect(statusPageTabs({ enabled: false, componentCount: 3 })).toEqual([])
-  })
-  it('shows only settings and components when there are no components', () => {
-    expect(statusPageTabs({ enabled: true, componentCount: 0 })).toEqual([
-      'settings',
-      'components',
-    ])
-  })
-  it('shows all four tabs with components', () => {
-    expect(statusPageTabs({ enabled: true, componentCount: 1 })).toHaveLength(4)
-  })
   it('shows revoked tokens and heartbeat only with something to act on', () => {
     expect(showRevokedTokens(0)).toBe(false)
     expect(showRevokedTokens(2)).toBe(true)

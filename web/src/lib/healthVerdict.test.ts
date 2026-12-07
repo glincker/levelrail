@@ -123,6 +123,16 @@ describe('healthVerdict', () => {
     })
   })
 
+  it('never reads the crash loop threshold as observed restarts', () => {
+    const verdict = healthVerdict({
+      conditions: [cond('True')],
+      explain: explain(),
+      status: { conditions: [], rollout_crash_loop_restarts: 2 },
+    })
+    expect(verdict.state).toBe('healthy')
+    expect(verdict.facts.some((f) => f.kind === 'restarts')).toBe(false)
+  })
+
   it('keeps at most three facts', () => {
     const verdict = healthVerdict({
       conditions: [cond('False')],

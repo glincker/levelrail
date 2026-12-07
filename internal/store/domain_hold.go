@@ -179,7 +179,7 @@ func checkNewServiceDomain(ctx context.Context, tx *sql.Tx, domain, team string,
 	if instance[0] != "" && strings.EqualFold(domain, instance[0]) {
 		return &ErrDomainTaken{Domain: domain, Owner: "the dashboard (primary domain)", Reason: DomainTakenByPlatform}
 	}
-	if owner, ok := platform[strings.ToLower(domain)]; ok {
+	if owner, ok := platform[strings.TrimSuffix(strings.ToLower(domain), ".")]; ok {
 		return &ErrDomainTaken{Domain: domain, Owner: owner, Reason: DomainTakenByPlatform}
 	}
 	if strings.HasPrefix(domain, "*.") && !claimMayAddWildcard(ctx) {

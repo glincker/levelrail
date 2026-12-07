@@ -72,3 +72,14 @@ describe('shareableUrl', () => {
     expect(shareableUrl('https://a.io', down, net)).toBeNull()
   })
 })
+
+describe('urlReachability asleep', () => {
+  it('says asleep before stopped or not running', () => {
+    const reach = urlReachability(
+      { suspended: true, asleep: true },
+      { running: false },
+      { url: 'https://app.example.com', ready: false },
+    )
+    expect(reach.state).toBe('asleep')
+  })
+})

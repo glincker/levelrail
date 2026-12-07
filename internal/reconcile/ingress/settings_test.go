@@ -162,6 +162,8 @@ func TestController_Reconcile_PlatformDomainRoute_NoDashboardDial_Skipped(t *tes
 func TestController_Reconcile_StatusPageRoute(t *testing.T) {
 	conflictApp := store.DesiredService{Name: "web", Image: "img:v1", Port: 80, Domains: []string{"status.example.com"}}
 
+	wildcardApp := store.DesiredService{Name: "web", Image: "img:v1", Port: 80, Domains: []string{"*.example.com"}}
+
 	tests := []struct {
 		name          string
 		statusPage    store.StatusPageSettings
@@ -198,6 +200,15 @@ func TestController_Reconcile_StatusPageRoute(t *testing.T) {
 			conflictApp:   &conflictApp,
 			wantReason:    "DomainsDropped",
 			wantRoutes:    1,
+			wantDial:      "127.0.0.1:8080",
+		},
+		{
+			name:          "matched before a wildcard app route",
+			statusPage:    store.StatusPageSettings{Enabled: true, CustomDomain: "status.example.com"},
+			withDashboard: true,
+			conflictApp:   &wildcardApp,
+			wantReason:    "Routed2Services",
+			wantRoutes:    2,
 			wantDial:      "127.0.0.1:8080",
 		},
 	}

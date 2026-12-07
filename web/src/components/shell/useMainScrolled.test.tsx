@@ -1,7 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MAIN_SENTINEL_ATTR, useMainScrolled } from './useMainScrolled'
-import { MAIN_CONTENT_ID } from './SkipLink'
 
 let notify: (intersecting: boolean) => void = () => {}
 
@@ -21,7 +20,7 @@ describe('useMainScrolled', () => {
         disconnect() {}
       },
     )
-    document.body.innerHTML = `<main id="${MAIN_CONTENT_ID}"><div ${MAIN_SENTINEL_ATTR}></div></main>`
+    document.body.innerHTML = `<div ${MAIN_SENTINEL_ATTR}></div>`
   })
   afterEach(() => {
     vi.unstubAllGlobals()

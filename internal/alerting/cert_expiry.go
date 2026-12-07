@@ -38,6 +38,7 @@ type CertInfo struct {
 	Domain    string
 	SANs      []string
 	Issuer    string
+	IssuerOrg string
 	NotBefore time.Time
 	NotAfter  time.Time
 	// Status is "healthy", "expiring_soon", or "expired"; see
@@ -114,6 +115,7 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 			Domain:    certDomain(cert, key),
 			SANs:      cert.DNSNames,
 			Issuer:    cert.Issuer.CommonName,
+			IssuerOrg: strings.Join(cert.Issuer.Organization, " "),
 			NotBefore: cert.NotBefore,
 			NotAfter:  cert.NotAfter,
 			Status:    CertExpiryStatus(cert.NotAfter, now, warningWindow),

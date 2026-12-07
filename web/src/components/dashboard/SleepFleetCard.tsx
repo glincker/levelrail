@@ -24,7 +24,7 @@ function SleepingRow({ app }: { app: SleepFleetApp }) {
           className="size-1.5 shrink-0 rounded-full bg-primary motion-safe:animate-pulse"
         />
         <Link
-          to="/apps/$name/deploys"
+          to="/apps/$name/sleep"
           params={{ name: app.name }}
           className="truncate text-sm text-foreground hover:underline"
         >

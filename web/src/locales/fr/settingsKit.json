@@ -19,7 +19,9 @@
   "agent": {
     "label": "Consigne pour un agent",
     "change": "Dans {{product}}, pour l'application {{app}}, modifiez le réglage \"{{setting}}\". Exécutez : `{{change}}`. Confirmez ensuite avec `{{view}}` et indiquez la nouvelle valeur.",
-    "read": "Dans {{product}}, pour l'application {{app}}, vérifiez le réglage \"{{setting}}\". Exécutez `{{view}}` et indiquez la valeur."
+    "read": "Dans {{product}}, pour l'application {{app}}, vérifiez le réglage \"{{setting}}\". Exécutez `{{view}}` et indiquez la valeur.",
+    "changePage": "Dans {{product}}, modifiez le réglage « {{setting}} » de la page de statut. Exécutez : `{{change}}`. Confirmez avec `{{view}}` et indiquez la nouvelle valeur.",
+    "readPage": "Dans {{product}}, vérifiez le réglage « {{setting}} » de la page de statut. Exécutez `{{view}}` et indiquez la valeur."
   },
   "fix": {
     "willDo": "Effet : {{effect}}",
@@ -252,6 +254,54 @@
       "noData": "Aucune vérification ce mois-ci.",
       "cta": "Pas encore sur la page de statut, donc pas de chiffre de disponibilité.",
       "add": "Ajouter à la page de statut"
+    }
+  },
+  "spPage": "Page de statut",
+  "sp": {
+    "publish": {
+      "title": "Publication et titre",
+      "desc": "Activer la page et la nommer",
+      "help": "Seuls les noms et statuts choisis sont publiés."
+    },
+    "branding": {
+      "title": "Image de marque",
+      "desc": "Logo, couleur, présentation et pied de page",
+      "help": "L’aperçu se met à jour pendant la saisie."
+    },
+    "domain": {
+      "title": "Domaine et SSL",
+      "desc": "Votre sous-domaine avec DNS et HTTPS",
+      "help": "Servez la page sur votre sous-domaine. Chaque étape indique ce qui reste."
+    },
+    "components": {
+      "title": "Composants",
+      "desc": "Apps, domaines et contrôles, en groupes",
+      "help": "Les cibles restent privées ; seuls les noms publics apparaissent."
+    },
+    "incidents": {
+      "title": "Incidents et maintenance",
+      "desc": "Annoncer pannes et travaux prévus",
+      "help": "Les mises à jour paraissent sur la page, les flux, webhooks et e-mails."
+    },
+    "subscribers": {
+      "title": "Abonnés par e-mail",
+      "desc": "Qui reçoit les e-mails d’incident",
+      "help": "Les adresses sont sensibles et exigent le droit correspondant."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "desc": "Événements signés pour vos systèmes",
+      "help": "Chaque requête est signée et vérifiable."
+    },
+    "links": {
+      "title": "Liens et badge",
+      "desc": "Page, flux et badge à copier",
+      "help": "Intégrez le badge dans un README ou votre site."
+    },
+    "uptime": {
+      "title": "Rapport de disponibilité",
+      "desc": "Disponibilité par mois",
+      "help": "Calculé à partir des sondes de la page."
     }
   }
 }

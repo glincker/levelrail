@@ -62,7 +62,8 @@
     "down": "Ne répond pas",
     "unchecked": "Non contrôlé",
     "checking": "Contrôle en cours",
-    "stopped": "Ne tourne pas"
+    "stopped": "Ne tourne pas",
+    "asleep": "En veille"
   },
   "security": {
     "secure": "Sécurisé",

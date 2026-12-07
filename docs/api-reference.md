@@ -2928,6 +2928,9 @@ Routes that do not fit an existing group.
 | GET | /api/v1/connection-profiles/{id} | AbilityRead | handleGetConnectionProfile |
 | PATCH | /api/v1/connection-profiles/{id} | AbilityRoot | handlePatchConnectionProfile |
 | DELETE | /api/v1/connection-profiles/{id} | AbilityRoot | handleDeleteConnectionProfile |
+| GET | /api/v1/status-page/domain | AbilityRead | handleGetStatusPageDomain |
+| POST | /api/v1/status-page/domain/dns | AbilityRoot | handleStatusPageDomainDNS |
+| POST | /api/v1/status-page/domain/cert/renew | AbilityRoot | handleRenewStatusPageCert |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

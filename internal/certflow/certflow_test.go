@@ -28,7 +28,7 @@ func TestClassify(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := Classify(tc.issuer, tc.source, tc.owner); got != tc.want {
+			if got := Classify(tc.issuer, "", tc.source, tc.owner); got != tc.want {
 				t.Fatalf("Classify = %q, want %q", got, tc.want)
 			}
 		})
@@ -333,5 +333,22 @@ func TestLedgerIssuedSinceCountsAcrossDomains(t *testing.T) {
 	}
 	if got := l.IssuedSince(now.Add(3*24*time.Hour), BudgetWindow); got != 2 {
 		t.Fatalf("issued after clock moves = %d, want 2", got)
+	}
+}
+
+func TestClassifyByOrganisation(t *testing.T) {
+	for _, tc := range []struct {
+		issuer, org string
+		want        Kind
+	}{
+		{"YE1", "Let's Encrypt", KindLetsEncrypt},
+		{"YR2", "Let's Encrypt", KindLetsEncrypt},
+		{"(STAGING) Tenuous Tomato R13", "(STAGING) Let's Encrypt", KindStaging},
+		{"YE9", "(STAGING) Let's Encrypt", KindStaging},
+		{"R1", "Some Private CA", KindOther},
+	} {
+		if got := Classify(tc.issuer, tc.org, "acme", "acme"); got != tc.want {
+			t.Errorf("Classify(%q, %q) = %q, want %q", tc.issuer, tc.org, got, tc.want)
+		}
 	}
 }

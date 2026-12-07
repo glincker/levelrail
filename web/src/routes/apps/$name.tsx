@@ -11,8 +11,6 @@ import {
 import { HealthBadge } from '../../components/health/HealthBadge'
 import { useIsStaticSite } from '../../queries/staticSites'
 import { Breadcrumbs } from '../../components/Breadcrumbs'
-import { IacExportButton } from '../../components/IacExportButton'
-import { IacImportPreview } from '../../components/IacImportPreview'
 import { AppActionBar } from '../../components/apps/AppActionBar'
 import { AppTabStrip } from '../../components/apps/AppTabStrip'
 import { AppPaletteActions } from '../../components/apps/AppPaletteActions'
@@ -24,10 +22,7 @@ import {
   type DeployTab,
 } from '../../components/overview/DeploySheet'
 import { PendingDeployApprovalBanner } from '../../components/PendingDeployApprovalBanner'
-import {
-  PublishLockBanner,
-  PublishLockToggle,
-} from '../../components/PublishLockControls'
+import { PublishLockBanner } from '../../components/PublishLockControls'
 import { SecretLeakBanner } from '../../components/env/SecretLeakBanner'
 import { AppMaintenanceBanner } from '../../components/maintenance/AppMaintenanceBanner'
 import { RollbackTargetBanner } from '../../components/RollbackTargetBanner'
@@ -58,6 +53,7 @@ const APP_SECTION_LABELS: Record<string, string> = {
   'deploy-settings': 'Deploy settings',
   health: 'Health',
   resources: 'Resources',
+  sleep: 'Sleep',
   volumes: 'Volumes',
   integrations: 'Integrations',
   'scheduled-tasks': 'Jobs',
@@ -187,9 +183,6 @@ function AppDetailLayout() {
             className="hidden h-5 w-px bg-border lg:block"
           />
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <PublishLockToggle appName={app.name} />
-            <IacExportButton kind="app" name={app.name} />
-            <IacImportPreview name={app.name} />
             <AppActionBar app={app} onDeploy={setDeployTab} />
           </div>
         </>

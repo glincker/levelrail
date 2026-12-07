@@ -23,6 +23,8 @@ export interface SettingIndexRowProps {
   value?: SettingValueChip | null
   icon?: ReactNode
   recommended?: boolean
+  /** False when the row navigates instead of opening a sheet. */
+  opensDialog?: boolean
   onOpen: () => void
 }
 
@@ -33,6 +35,7 @@ export function SettingIndexRow({
   value,
   icon,
   recommended = false,
+  opensDialog = true,
   onOpen,
 }: SettingIndexRowProps) {
   const { t } = useTranslation('settingsKit')
@@ -46,7 +49,7 @@ export function SettingIndexRow({
           <button
             type="button"
             id={settingRowId(id)}
-            aria-haspopup="dialog"
+            aria-haspopup={opensDialog ? 'dialog' : undefined}
             onClick={onOpen}
             className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
           />

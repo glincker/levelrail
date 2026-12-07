@@ -136,6 +136,7 @@
       "deploy_summary": "部署结果"
     },
     "group": {
+      "build": "构建",
       "compose": "Compose",
       "image": "镜像",
       "prepare": "准备",

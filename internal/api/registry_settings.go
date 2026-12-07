@@ -173,6 +173,14 @@ func (rt *Router) handleUpdateRegistrySettings(w http.ResponseWriter, r *http.Re
 		return
 	}
 
+	if taken, err := rt.isStatusPageHost(r.Context(), req.Host); err != nil {
+		rt.internalError(w, "api: check status page host failed", err)
+		return
+	} else if req.Enabled && taken {
+		writeError(w, http.StatusConflict, standaloneConflictMessage(req.Host, statusPageHostLabel))
+		return
+	}
+
 	current, err := rt.registry.GetRegistrySettings(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: get registry settings failed", err)

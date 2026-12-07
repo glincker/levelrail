@@ -96,6 +96,14 @@ func (rt *Router) editAppEnvironmentDomains(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	claimed := slices.Clone(add)
+	if set != nil {
+		claimed = append(claimed, normalizeDomainList(*set)...)
+	}
+	if !rt.refusePlatformDomains(w, r, claimed) {
+		return
+	}
+
 	var before []string
 	next, changed, err := editor.EditServiceEnvironmentDomains(r.Context(), name, env.ID, func(current []string) ([]string, error) {
 		before = slices.Clone(current)

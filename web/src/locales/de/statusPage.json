@@ -40,7 +40,8 @@
     "publicNamePlaceholder": "Website",
     "remove": "Entfernen",
     "removeLabel": "{{name}} entfernen",
-    "target": "Ziel (privat)"
+    "target": "Ziel (privat)",
+    "addRunning": "Alle laufenden Apps hinzufügen ({{n}})"
   },
   "groups": {
     "add": "Gruppe hinzufügen",
@@ -114,26 +115,16 @@
     "title": "Öffentliche Links",
     "window30": "30 day uptime",
     "window90": "90 day uptime",
-    "windowStatus": "Current status"
+    "windowStatus": "Current status",
+    "afterPublish": "Links, Badges und Feeds funktionieren nach dem Veröffentlichen."
   },
   "page": {
     "description": "Eine schreibgeschützte öffentliche Seite mit Komponentenstatus, 90-Tage-Verfügbarkeitsbalken, Vorfällen und Wartungsmitteilungen. Sie zeigt nur die öffentlichen Namen und Status, die Sie wählen.",
-    "tabComponents": "Komponenten",
-    "tabIncidents": "Vorfälle und Wartung",
-    "tabSettings": "Einstellungen",
-    "tabWebhooks": "Webhooks",
     "title": "Statusseite"
   },
   "settings": {
-    "customDomain": "Eigene Domain",
     "description": "Beschreibung",
-    "domainHint": "Optional. Wird geroutet, sobald ihr DNS-Record hierher zeigt, mit automatisch ausgestelltem TLS-Zertifikat; auf diesem Host wird nur die Statusseite ausgeliefert.",
-    "domainPlaceholder": "status.example.com",
     "noData": "keine Daten",
-    "off": "Die Seite ist aus. Es wird nichts veröffentlicht, bis Sie sie einschalten.",
-    "openPublic": "Öffentliche Seite öffnen",
-    "previewEmpty": "Noch keine Komponenten. Fügen Sie auf dem Tab Komponenten welche hinzu.",
-    "previewTitle": "Was die Öffentlichkeit sieht",
     "publish": "Statusseite veröffentlichen",
     "save": "Speichern",
     "saved": "Statusseite gespeichert.",
@@ -204,5 +195,169 @@
         "help": "Alle abgewählt lassen, um jedes Ereignis zu erhalten."
       }
     }
+  },
+  "unavailable": "Die Statusseite ist auf dieser Control Plane nicht eingerichtet.",
+  "search": "Statusseiten-Einstellungen durchsuchen",
+  "groupTitle": {
+    "page": "Seite",
+    "domain": "Domain",
+    "content": "Inhalte",
+    "audience": "Publikum"
+  },
+  "hero": {
+    "label": "Zustand der Statusseite",
+    "live": "Online unter der Adresse der Control Plane",
+    "liveAt": "Online unter {{where}}",
+    "off": "Noch ist nichts öffentlich.",
+    "domainPending": "{{host}}: {{state}}",
+    "fixDomain": "Domain abschließen",
+    "open": "Seite öffnen",
+    "publish": "Seite veröffentlichen",
+    "unpublish": "Zurückziehen",
+    "unpublishTitle": "Statusseite zurückziehen?",
+    "unpublishWarn": "Besucher, Badges und Feeds funktionieren erst nach erneutem Veröffentlichen.",
+    "setup": "Einrichtung: {{done}} von {{total}}",
+    "stepDone": "{{step}}: erledigt",
+    "stepTodo": "{{step}}: offen"
+  },
+  "value": {
+    "published": "Veröffentlicht",
+    "off": "Aus",
+    "custom": "Angepasst",
+    "default": "Standard",
+    "noAccess": "Kein Zugriff",
+    "subscribers": "Bestätigt: {{n}}",
+    "components": "Gelistet: {{n}}, Gruppen: {{groups}}",
+    "open": "Offen: {{n}}",
+    "webhooks": "Endpunkte: {{n}}",
+    "ready": "Bereit",
+    "afterPublish": "Nach Veröffentlichung"
+  },
+  "verdict": {
+    "unset": "Keine eigene Domain",
+    "off": "Wartet auf Veröffentlichung",
+    "conflict": "Hostname bereits belegt",
+    "dns": "DNS fehlt",
+    "propagating": "DNS wird verteilt",
+    "certPending": "Zertifikat ausstehend",
+    "certFailed": "Zertifikat fehlgeschlagen",
+    "unreachable": "Noch nicht erreichbar",
+    "live": "Über HTTPS erreichbar"
+  },
+  "perm": {
+    "write": "Benötigt die Schreibberechtigung.",
+    "root": "Nur für Admins (root).",
+    "domainRoot": "Das Ändern der eigenen Domain erfordert root."
+  },
+  "domain": {
+    "host": "Subdomain für die Statusseite",
+    "hostHint": "Auf diesem Host wird nur die Statusseite ausgeliefert, mit eigenem HTTPS-Zertifikat.",
+    "save": "Domain speichern",
+    "use": "{{host}} verwenden",
+    "remove": "Domain entfernen",
+    "change": "Domain ändern",
+    "fix400": "Lösung: reinen Hostnamen wie status.example.com ohne https:// oder Pfad eingeben.",
+    "fix409": "Lösung: einen Namen wählen, den weder App, Registry noch Dashboard nutzen.",
+    "confirmRisk": "Diesen Host trotzdem verwenden",
+    "riskHint": "Lösung: einen Namen wählen, unter dem Sie das Dashboard nie öffnen, oder bestätigen.",
+    "recheck": "Erneut prüfen",
+    "checking": "Wird geprüft...",
+    "step": {
+      "route": "Routing",
+      "dns": "DNS",
+      "cert": "Zertifikat (SSL)",
+      "http": "Erreichbarkeit"
+    },
+    "route": {
+      "unset": "Nicht gesetzt",
+      "off": "Seite ist aus",
+      "ok": "Geroutet",
+      "conflict": "Konflikt"
+    },
+    "routeOffHint": "Der Host wird nach dem Veröffentlichen geroutet.",
+    "dns": {
+      "connected": "Zeigt hierher",
+      "propagating": "Wird verteilt",
+      "resolves_elsewhere": "Zeigt woandershin",
+      "not_resolving": "Eintrag fehlt",
+      "unconfigured": "Serveradresse unbekannt"
+    },
+    "dnsHint": {
+      "connected": "Der Name zeigt auf diesen Server. Nichts zu tun.",
+      "propagating": "Einige Resolver sehen den Eintrag schon. Die Anzeige aktualisiert sich selbst.",
+      "resolves_elsewhere": "Ändere den Eintrag beim DNS-Anbieter auf den Wert unten.",
+      "not_resolving": "Lege diesen Eintrag beim DNS-Anbieter an.",
+      "unconfigured": "Hinterlege die öffentliche Serveradresse, damit der Eintrag geprüft werden kann."
+    },
+    "resolvesTo": "Löst auf zu {{value}}",
+    "wildcardDns": "Durch den Wildcard-Eintrag {{name}} abgedeckt: kein weiterer Eintrag nötig.",
+    "setAddress": "Serveradresse festlegen",
+    "addRecord": "Anzulegender DNS-Eintrag",
+    "record": {
+      "type": "Typ",
+      "name": "Name",
+      "value": "Wert",
+      "ttl": "TTL (Sekunden)"
+    },
+    "noProvider": "Kein verbundener DNS-Anbieter verwaltet diese Zone.",
+    "connectProvider": "Anbieter verbinden",
+    "dnsPreview": "Eintrag mit {{provider}} anlegen",
+    "dnsPreviewTitle": "Vorschau: noch nichts geändert",
+    "dnsResultTitle": "DNS-Ergebnis",
+    "dnsRemoves": "Entfernt: {{record}}",
+    "dnsShowReplace": "Auswirkung des Ersetzens anzeigen",
+    "dnsConfirm": "Eintrag schreiben",
+    "dnsReplace": "Eintrag ersetzen",
+    "dnsReplaceTitle": "Vorhandenen DNS-Eintrag ersetzen?",
+    "dnsReplaceWarn": "Alles, was den alten Eintrag nutzt, wird nicht mehr dorthin aufgelöst.",
+    "cert": {
+      "daysLeft": "Resttage: {{n}}",
+      "state": {
+        "off": "HTTPS aus",
+        "pending": "Ausstehend",
+        "issued": "Ausgestellt",
+        "failed": "Fehlgeschlagen"
+      },
+      "hint": {
+        "off": "Öffentliche Zertifikate sind für diesen Server deaktiviert.",
+        "pending": "Wird automatisch ausgestellt, sobald DNS hierher zeigt. Aktualisiert sich selbst.",
+        "issued": "Besucher erhalten ein gültiges HTTPS-Zertifikat. Es verlängert sich automatisch.",
+        "failed": "Der letzte Versuch schlug fehl. Ursache unten beheben, dann erneut versuchen."
+      },
+      "wait": "Nächster sicherer Versuch: {{when}}.",
+      "validUntil": "Gültig bis {{when}}, ausgestellt von {{issuer}}.",
+      "unknownIssuer": "unbekannt",
+      "uploaded": "Dieser Host nutzt ein von dir hochgeladenes Zertifikat.",
+      "turnOn": "HTTPS aktivieren",
+      "retry": "Zertifikat erneut anfordern",
+      "retryEffect": "jetzt ein neues Zertifikat für diesen Host anfordern",
+      "renew": "Jetzt erneuern",
+      "renewTitle": "Neues Zertifikat erzwingen?",
+      "renewWarn": "Das aktuelle wird verworfen und neu angefordert. Zertifizierungsstellen begrenzen das.",
+      "requested": "Erneuerung angefordert."
+    },
+    "http": {
+      "ok": "Wird ausgeliefert",
+      "failed": "Antwortet nicht",
+      "skipped": "Noch nicht geprüft"
+    },
+    "retryAt": "Erneut versuchen nach {{when}}."
+  },
+  "preview": {
+    "title": "Live-Vorschau",
+    "open": "Vorschau anzeigen",
+    "theme": "Vorschau-Design",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "width": "Vorschaubreite",
+    "phone": "Handy",
+    "desktop": "Desktop",
+    "loading": "Lädt...",
+    "empty": "Hinzugefügte Komponenten erscheinen hier.",
+    "credit": "Herkunftshinweis in der Fußzeile"
+  },
+  "uptime": {
+    "month": "Berichtsmonat",
+    "empty": "Keine Verfügbarkeitsdaten für diesen Monat."
   }
 }

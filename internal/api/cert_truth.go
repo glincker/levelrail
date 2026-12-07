@@ -67,7 +67,7 @@ func (rt *Router) certTruthRows(ctx context.Context, now time.Time) ([]certTruth
 			source = "custom"
 		}
 		owner := string(snap.Owner(in.Domain))
-		kind := certflow.Classify(in.Issuer, source, owner)
+		kind := certflow.Classify(in.Issuer, in.IssuerOrg, source, owner)
 		out = append(out, certTruthRow{
 			Info: in, Kind: kind, Source: source, Owner: owner, Renewal: renewal[in.Domain],
 			Failure:  acmeFailureIn(snap, in.Domain),

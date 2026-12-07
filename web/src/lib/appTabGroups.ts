@@ -40,6 +40,7 @@ export const APP_TAB_GROUPS: readonly AppTabGroupDef[] = [
       'environment',
       'services',
       'resources',
+      'sleep',
       'volumes',
       'health',
       'containers',
@@ -79,6 +80,7 @@ export const STATIC_HIDDEN_SLUGS: readonly string[] = [
   'containers',
   'exec',
   'scheduled-tasks',
+  'sleep',
 ]
 
 export const FALLBACK_GROUP: AppTabGroupId = 'config'

@@ -29,6 +29,7 @@ import { useMailPaletteItems } from '../components/mailPaletteItems'
 import { useResourcePaletteItems } from '../components/resourcePaletteItems'
 import { useAppTabPaletteItems } from '../components/apps/useAppTabPaletteItems'
 import { useAppSettingPaletteItems } from '../components/apps/useAppSettingPaletteItems'
+import { useStatusSettingPaletteItems } from '../components/statusSettings/useStatusSettingPaletteItems'
 import { useSettingsPaletteEntries } from '../lib/settingsPaletteEntries'
 import { useExperimentalFeatures } from './useExperimental'
 import { usePalettePageActions } from './usePalettePageActions'
@@ -63,6 +64,7 @@ export function usePaletteBaseItems(
   const resourceItems = useResourcePaletteItems()
   const appTabItems = useAppTabPaletteItems()
   const appSettingItems = useAppSettingPaletteItems()
+  const statusSettingItems = useStatusSettingPaletteItems()
   const mailItems = useMailPaletteItems()
   const pageActionItems = usePalettePageActions()
   const settingsEntries = useSettingsPaletteEntries()
@@ -154,6 +156,7 @@ export function usePaletteBaseItems(
       ...resourceItems,
       ...appTabItems,
       ...appSettingItems,
+      ...statusSettingItems,
       ...mailItems,
       ...pageActionItems,
     )
@@ -166,6 +169,7 @@ export function usePaletteBaseItems(
     resourceItems,
     appTabItems,
     appSettingItems,
+    statusSettingItems,
     mailItems,
     pageActionItems,
     multiOrg,

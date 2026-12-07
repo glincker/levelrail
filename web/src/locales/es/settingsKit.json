@@ -19,7 +19,9 @@
   "agent": {
     "label": "Instrucción para un agente",
     "change": "En {{product}}, para la app {{app}}, cambia el ajuste \"{{setting}}\". Ejecuta: `{{change}}`. Después confirma con `{{view}}` e informa del valor nuevo.",
-    "read": "En {{product}}, para la app {{app}}, comprueba el ajuste \"{{setting}}\". Ejecuta `{{view}}` e informa del valor."
+    "read": "En {{product}}, para la app {{app}}, comprueba el ajuste \"{{setting}}\". Ejecuta `{{view}}` e informa del valor.",
+    "changePage": "En {{product}}, cambia el ajuste \"{{setting}}\" de la página de estado. Ejecuta: `{{change}}`. Confirma con `{{view}}` e informa el nuevo valor.",
+    "readPage": "En {{product}}, revisa el ajuste \"{{setting}}\" de la página de estado. Ejecuta `{{view}}` e informa el valor."
   },
   "fix": {
     "willDo": "Esto hará: {{effect}}",
@@ -252,6 +254,54 @@
       "noData": "No hay comprobaciones registradas este mes.",
       "cta": "Aún no está en la página de estado, así que no hay cifra de disponibilidad.",
       "add": "Añadir a la página de estado"
+    }
+  },
+  "spPage": "Página de estado",
+  "sp": {
+    "publish": {
+      "title": "Publicación y título",
+      "desc": "Activa la página y ponle nombre",
+      "help": "Solo se publican los nombres y estados que elijas."
+    },
+    "branding": {
+      "title": "Marca",
+      "desc": "Logo, color, descripción y pie",
+      "help": "La vista previa se actualiza al escribir."
+    },
+    "domain": {
+      "title": "Dominio y SSL",
+      "desc": "Tu subdominio con DNS y HTTPS",
+      "help": "Publica la página en tu subdominio. Cada paso muestra lo que falta."
+    },
+    "components": {
+      "title": "Componentes",
+      "desc": "Apps, dominios y comprobaciones en grupos",
+      "help": "Los destinos son privados; solo se ven los nombres públicos."
+    },
+    "incidents": {
+      "title": "Incidentes y mantenimiento",
+      "desc": "Anuncia caídas y trabajos planificados",
+      "help": "Las novedades salen en la página, feeds, webhooks y correo."
+    },
+    "subscribers": {
+      "title": "Suscriptores por correo",
+      "desc": "Quién recibe correos de incidentes",
+      "help": "Las direcciones son sensibles y requieren permiso."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "desc": "Eventos firmados para tus sistemas",
+      "help": "Cada petición va firmada para verificarla."
+    },
+    "links": {
+      "title": "Enlaces e insignia",
+      "desc": "Página, feed e insignia para copiar",
+      "help": "Inserta la insignia en un README o tu web."
+    },
+    "uptime": {
+      "title": "Informe de disponibilidad",
+      "desc": "Disponibilidad por mes",
+      "help": "Calculado con las sondas de la página."
     }
   }
 }

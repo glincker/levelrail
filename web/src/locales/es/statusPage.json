@@ -40,7 +40,8 @@
     "publicNamePlaceholder": "Sitio web",
     "remove": "Quitar",
     "removeLabel": "Quitar {{name}}",
-    "target": "Destino (privado)"
+    "target": "Destino (privado)",
+    "addRunning": "Añadir todas las apps en ejecución ({{n}})"
   },
   "groups": {
     "add": "Añadir grupo",
@@ -114,26 +115,16 @@
     "title": "Enlaces públicos",
     "window30": "30 day uptime",
     "window90": "90 day uptime",
-    "windowStatus": "Current status"
+    "windowStatus": "Current status",
+    "afterPublish": "Los enlaces, insignias y feeds funcionan al publicar la página."
   },
   "page": {
     "description": "Una página pública de solo lectura con el estado de los componentes, barras de disponibilidad de 90 días, incidentes y avisos de mantenimiento. Solo expone los nombres y estados públicos que tú elijas.",
-    "tabComponents": "Componentes",
-    "tabIncidents": "Incidentes y mantenimiento",
-    "tabSettings": "Ajustes",
-    "tabWebhooks": "Webhooks",
     "title": "Página de estado"
   },
   "settings": {
-    "customDomain": "Dominio personalizado",
     "description": "Descripción",
-    "domainHint": "Opcional. Se enruta cuando su registro DNS apunta aquí, con un certificado TLS emitido automáticamente; en ese host solo se sirve la página de estado.",
-    "domainPlaceholder": "status.example.com",
     "noData": "sin datos",
-    "off": "La página está desactivada. No se publica nada hasta que la actives.",
-    "openPublic": "Abrir la página pública",
-    "previewEmpty": "Aún no hay componentes. Añade algunos en la pestaña Componentes.",
-    "previewTitle": "Lo que ve el público",
     "publish": "Publicar la página de estado",
     "save": "Guardar",
     "saved": "Página de estado guardada.",
@@ -204,5 +195,169 @@
         "help": "Deja todo sin marcar para recibir cada evento."
       }
     }
+  },
+  "unavailable": "La página de estado no está configurada en este plano de control.",
+  "search": "Buscar ajustes de la página de estado",
+  "groupTitle": {
+    "page": "Página",
+    "domain": "Dominio",
+    "content": "Contenido",
+    "audience": "Audiencia"
+  },
+  "hero": {
+    "label": "Estado de la página",
+    "live": "Publicada en la dirección del plano de control",
+    "liveAt": "Publicada en {{where}}",
+    "off": "Todavía no hay nada público.",
+    "domainPending": "{{host}}: {{state}}",
+    "fixDomain": "Terminar el dominio",
+    "open": "Abrir página",
+    "publish": "Publicar página",
+    "unpublish": "Despublicar",
+    "unpublishTitle": "¿Despublicar la página de estado?",
+    "unpublishWarn": "Visitantes, insignias y feeds dejan de funcionar hasta que publiques de nuevo.",
+    "setup": "Configuración: {{done}} de {{total}}",
+    "stepDone": "{{step}}: hecho",
+    "stepTodo": "{{step}}: pendiente"
+  },
+  "value": {
+    "published": "Publicada",
+    "off": "Desactivada",
+    "custom": "Personalizada",
+    "default": "Predeterminada",
+    "noAccess": "Sin acceso",
+    "subscribers": "Confirmados: {{n}}",
+    "components": "Listados: {{n}}, grupos: {{groups}}",
+    "open": "Abiertos: {{n}}",
+    "webhooks": "Destinos: {{n}}",
+    "ready": "Listos",
+    "afterPublish": "Tras publicar"
+  },
+  "verdict": {
+    "unset": "Sin dominio propio",
+    "off": "Esperando publicación",
+    "conflict": "El nombre ya está en uso",
+    "dns": "Falta DNS",
+    "propagating": "DNS propagándose",
+    "certPending": "Certificado pendiente",
+    "certFailed": "Error de certificado",
+    "unreachable": "Aún no accesible",
+    "live": "Accesible por HTTPS"
+  },
+  "perm": {
+    "write": "Requiere permiso de escritura.",
+    "root": "Requiere un administrador (root).",
+    "domainRoot": "Cambiar el dominio propio requiere root."
+  },
+  "domain": {
+    "host": "Subdominio de la página de estado",
+    "hostHint": "En este nombre solo se sirve la página de estado, con su certificado HTTPS.",
+    "save": "Guardar dominio",
+    "use": "Usar {{host}}",
+    "remove": "Quitar dominio",
+    "change": "Cambiar el dominio",
+    "fix400": "Solución: escribe solo el nombre, como status.example.com, sin https:// ni ruta.",
+    "fix409": "Solución: elige un nombre que no use ninguna app, registro ni el panel.",
+    "confirmRisk": "Usar este host de todos modos",
+    "riskHint": "Solución: elige un nombre que nunca uses para abrir el panel, o confirma para continuar.",
+    "recheck": "Comprobar de nuevo",
+    "checking": "Comprobando...",
+    "step": {
+      "route": "Enrutamiento",
+      "dns": "DNS",
+      "cert": "Certificado (SSL)",
+      "http": "Accesibilidad"
+    },
+    "route": {
+      "unset": "Sin definir",
+      "off": "Página desactivada",
+      "ok": "Enrutado",
+      "conflict": "Conflicto"
+    },
+    "routeOffHint": "El nombre se enruta al publicar la página.",
+    "dns": {
+      "connected": "Apunta aquí",
+      "propagating": "Propagándose",
+      "resolves_elsewhere": "Apunta a otro sitio",
+      "not_resolving": "Falta el registro",
+      "unconfigured": "Dirección del servidor desconocida"
+    },
+    "dnsHint": {
+      "connected": "El nombre resuelve a este servidor. No hay nada que hacer.",
+      "propagating": "Algunos resolutores ya ven el registro. Se actualiza solo.",
+      "resolves_elsewhere": "Cambia el registro en tu proveedor DNS al valor de abajo.",
+      "not_resolving": "Añade este registro en tu proveedor DNS.",
+      "unconfigured": "Define la dirección pública del servidor para comprobar el registro."
+    },
+    "resolvesTo": "Resuelve a {{value}}",
+    "wildcardDns": "Cubierto por tu registro comodín {{name}}: no hace falta otro.",
+    "setAddress": "Definir dirección del servidor",
+    "addRecord": "Registro DNS que añadir",
+    "record": {
+      "type": "Tipo",
+      "name": "Nombre",
+      "value": "Valor",
+      "ttl": "TTL (segundos)"
+    },
+    "noProvider": "Ningún proveedor DNS conectado gestiona esta zona.",
+    "connectProvider": "Conectar un proveedor",
+    "dnsPreview": "Añadir registro con {{provider}}",
+    "dnsPreviewTitle": "Vista previa: aún no se ha cambiado nada",
+    "dnsResultTitle": "Resultado DNS",
+    "dnsRemoves": "Elimina: {{record}}",
+    "dnsShowReplace": "Ver qué cambia al reemplazar",
+    "dnsConfirm": "Escribir este registro",
+    "dnsReplace": "Reemplazar registro",
+    "dnsReplaceTitle": "¿Reemplazar el registro DNS existente?",
+    "dnsReplaceWarn": "Lo que use el registro anterior dejará de resolver hacia él.",
+    "cert": {
+      "daysLeft": "Días restantes: {{n}}",
+      "state": {
+        "off": "HTTPS desactivado",
+        "pending": "Pendiente",
+        "issued": "Emitido",
+        "failed": "Fallido"
+      },
+      "hint": {
+        "off": "Los certificados públicos están desactivados en este servidor.",
+        "pending": "Se emite solo cuando el DNS apunta aquí. Se actualiza solo.",
+        "issued": "Los visitantes reciben un certificado HTTPS válido que se renueva solo.",
+        "failed": "El último intento falló. Corrige la causa y reintenta."
+      },
+      "wait": "Próximo reintento seguro: {{when}}.",
+      "validUntil": "Válido hasta {{when}}, emitido por {{issuer}}.",
+      "unknownIssuer": "un emisor desconocido",
+      "uploaded": "Este nombre usa un certificado que subiste.",
+      "turnOn": "Activar HTTPS",
+      "retry": "Reintentar certificado",
+      "retryEffect": "solicitar ahora un certificado nuevo para este nombre",
+      "renew": "Renovar ahora",
+      "renewTitle": "¿Forzar un certificado nuevo?",
+      "renewWarn": "El actual se descarta y se pide de nuevo. Las autoridades lo limitan.",
+      "requested": "Renovación solicitada."
+    },
+    "http": {
+      "ok": "Respondiendo",
+      "failed": "Sin respuesta",
+      "skipped": "Aún sin comprobar"
+    },
+    "retryAt": "Reinténtalo después de {{when}}."
+  },
+  "preview": {
+    "title": "Vista previa en vivo",
+    "open": "Ver vista previa",
+    "theme": "Tema de la vista previa",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "width": "Ancho de la vista previa",
+    "phone": "Móvil",
+    "desktop": "Escritorio",
+    "loading": "Cargando...",
+    "empty": "Los componentes que añadas aparecen aquí.",
+    "credit": "Crédito en el pie visible"
+  },
+  "uptime": {
+    "month": "Mes del informe",
+    "empty": "Sin datos de disponibilidad este mes."
   }
 }

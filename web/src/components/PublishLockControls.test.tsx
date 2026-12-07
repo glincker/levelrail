@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PublishLock } from '../queries/publishLock'
-import { PublishLockBanner, PublishLockToggle } from './PublishLockControls'
+import { PublishLockBanner } from './PublishLockControls'
+import { usePublishLockMenuItem } from './usePublishLockMenuItem'
 
 const lockMutate = vi.fn()
 const unlockMutate = vi.fn()
@@ -28,18 +29,17 @@ describe('PublishLockControls', () => {
     unlockMutate.mockReset()
   })
 
-  it('renders nothing while the lock state is unknown', () => {
+  it('offers no menu entry while the lock state is unknown', () => {
     state.data = undefined
-    const { container } = render(<PublishLockToggle appName="web" />)
-    expect(container).toBeEmptyDOMElement()
+    const { result } = renderHook(() => usePublishLockMenuItem('web'))
+    expect(result.current).toBeNull()
   })
 
-  it('locks an unlocked app from the header toggle', async () => {
+  it('locks an unlocked app from the menu entry', () => {
     state.data = { locked: false, held_builds: [] }
-    render(<PublishLockToggle appName="web" />)
-    await userEvent.click(
-      screen.getByRole('button', { name: 'publishLock.lock' }),
-    )
+    const { result } = renderHook(() => usePublishLockMenuItem('web'))
+    expect(result.current?.label).toBe('publishLock.lock')
+    result.current?.onSelect()
     expect(lockMutate).toHaveBeenCalledWith('', expect.anything())
   })
 

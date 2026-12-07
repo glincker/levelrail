@@ -59,7 +59,7 @@ export function AppQrPanel({
   let note = why
   if (shareUrl) {
     note =
-      reach.state === 'reachable'
+      reach.state === 'reachable' || reach.state === 'asleep'
         ? t('launch.body')
         : tStatus('status.qr.fallback')
   } else if (encoded) {

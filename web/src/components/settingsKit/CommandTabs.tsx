@@ -14,9 +14,12 @@ import {
 // The file name used by the apply command, not UI copy.
 const SPEC_FILE = 'app.yaml'
 
-export interface CommandTabsProps {
-  settingId: SettingId
-  app: string
+/** An app setting from the shared index, or a page that brings its own commands. */
+export type CommandSource =
+  | { settingId: SettingId; app: string; commands?: never }
+  | { settingId: string; app?: never; commands: ResolvedCommands | null }
+
+export type CommandTabsProps = CommandSource & {
   /** Translated setting title, used in the agent prompt. */
   title: string
   values?: SettingValues
@@ -24,21 +27,19 @@ export interface CommandTabsProps {
   children: ReactNode
 }
 
-export function CommandTabs({
-  settingId,
-  app,
-  title,
-  values,
-  children,
-}: CommandTabsProps) {
+export function CommandTabs(props: CommandTabsProps) {
+  const { title, values, children, app } = props
   const { t } = useTranslation('settingsKit')
   const brand = useBrand()
-  const commands = settingCommandLines(
-    settingId,
-    app,
-    clientName(brand),
-    values,
-  )
+  const commands =
+    props.commands === undefined
+      ? settingCommandLines(
+          props.settingId,
+          props.app,
+          clientName(brand),
+          values,
+        )
+      : props.commands
   return (
     <Tabs defaultValue="dashboard">
       <TabsList aria-label={t('tabs.label')}>
@@ -76,9 +77,9 @@ export function CommandTabs({
     const base = { product: brand.Name, app, setting: title }
     const view = commands.view.join('; ')
     if (commands.change.length === 0) {
-      return t('agent.read', { ...base, view })
+      return t(app ? 'agent.read' : 'agent.readPage', { ...base, view })
     }
-    const prompt = t('agent.change', {
+    const prompt = t(app ? 'agent.change' : 'agent.changePage', {
       ...base,
       change: commands.change[0],
       view,

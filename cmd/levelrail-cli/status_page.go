@@ -26,6 +26,8 @@ func runStatusPage(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return dispatchSub(prog, "status-page", statusPageUsage, top, args, stdout, stderr, lookupEnv)
 		case "components", "component":
 			return dispatchSub(prog, "status-page components", statusPageUsage, compSubs, args[1:], stdout, stderr, lookupEnv)
+		case "domain":
+			return dispatchSub(prog, "status-page domain", statusPageUsage, statusDomainSubs(), args[1:], stdout, stderr, lookupEnv)
 		case "group", "groups":
 			subs := map[string]apiCmd{"add": statusGroupAddCommand(), "list": statusGroupListCommand(), "rename": statusGroupRenameCommand(),
 				"move": statusGroupMoveCommand(), "delete": statusDeleteCommand("group", func(ctx context.Context, c *Client, id string) error { return c.DeleteStatusGroup(ctx, id) })}
@@ -46,8 +48,11 @@ func runStatusPage(prog string, args []string, stdout, stderr io.Writer, lookupE
 func statusPageUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s status-page get
-  %[1]s status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+  %[1]s status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST [--confirm-dashboard-risk]] [--accent #RRGGBB] [--logo-url URL]
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  %[1]s status-page domain check [--refresh]
+  %[1]s status-page domain dns [--confirm] [--replace]
+  %[1]s status-page domain renew [--reason TEXT]
   %[1]s status-page preview
   %[1]s status-page uptime-report [--month YYYY-MM]
   %[1]s status-page badge <component> [--window 30d|90d] [--format md|html]
@@ -118,6 +123,7 @@ func statusSetCommand() apiCmd {
 		accent, logo        string
 		about, website      string
 		noindex, powered    bool
+		confirmRisk         bool
 		fsRef               *flag.FlagSet
 	)
 	return apiCmd{label: "status-page set", usage: statusPageUsage,
@@ -134,6 +140,7 @@ func statusSetCommand() apiCmd {
 			fs.BoolVar(&noindex, "noindex", false, "ask search engines not to index the page")
 			fs.BoolVar(&powered, "powered-by", true, "show the powered by credit in the footer")
 			fs.StringVar(&domain, "domain", "", "serve the page on this hostname (the ingress must route it to the control plane)")
+			fs.BoolVar(&confirmRisk, "confirm-dashboard-risk", false, "use --domain even though a tunnel or proxy may serve the dashboard under it")
 		},
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			if enable && disable {
@@ -165,6 +172,7 @@ func statusSetCommand() apiCmd {
 					cur.PoweredBy = powered
 				}
 			})
+			cur.ConfirmDashboardRisk = confirmRisk
 			if enable {
 				cur.Enabled = true
 			}

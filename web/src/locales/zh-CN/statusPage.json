@@ -40,7 +40,8 @@
     "publicNamePlaceholder": "网站",
     "remove": "移除",
     "removeLabel": "移除 {{name}}",
-    "target": "目标(私有)"
+    "target": "目标(私有)",
+    "addRunning": "添加所有运行中的应用（{{n}}）"
   },
   "groups": {
     "add": "添加分组",
@@ -114,26 +115,16 @@
     "title": "公开链接",
     "window30": "30 day uptime",
     "window90": "90 day uptime",
-    "windowStatus": "Current status"
+    "windowStatus": "Current status",
+    "afterPublish": "发布页面后链接、徽章和订阅源才会生效。"
   },
   "page": {
     "description": "一个只读的公开页面,包含组件状态、90 天可用性条、事件和维护公告。它只暴露你选择的公开名称和状态。",
-    "tabComponents": "组件",
-    "tabIncidents": "事件与维护",
-    "tabSettings": "设置",
-    "tabWebhooks": "Webhook",
     "title": "状态页"
   },
   "settings": {
-    "customDomain": "自定义域名",
     "description": "描述",
-    "domainHint": "可选。其 DNS 记录指向此处后即开始路由,并自动签发 TLS 证书;在该主机上只提供状态页。",
-    "domainPlaceholder": "status.example.com",
     "noData": "无数据",
-    "off": "页面已关闭。在你开启之前不会发布任何内容。",
-    "openPublic": "打开公开页面",
-    "previewEmpty": "暂无组件。请在组件标签页中添加。",
-    "previewTitle": "公众所见",
     "publish": "发布状态页",
     "save": "保存",
     "saved": "状态页已保存。",
@@ -204,5 +195,169 @@
         "help": "全部不勾选则接收所有事件。"
       }
     }
+  },
+  "unavailable": "此控制平面未配置状态页。",
+  "search": "搜索状态页设置",
+  "groupTitle": {
+    "page": "页面",
+    "domain": "域名",
+    "content": "内容",
+    "audience": "受众"
+  },
+  "hero": {
+    "label": "状态页状态",
+    "live": "已在控制平面地址上线",
+    "liveAt": "已在 {{where}} 上线",
+    "off": "尚未公开任何内容。",
+    "domainPending": "{{host}}：{{state}}",
+    "fixDomain": "完成域名设置",
+    "open": "打开页面",
+    "publish": "发布页面",
+    "unpublish": "取消发布",
+    "unpublishTitle": "要取消发布状态页吗？",
+    "unpublishWarn": "重新发布前，访客、徽章和订阅源都将失效。",
+    "setup": "设置进度：{{done}}/{{total}}",
+    "stepDone": "{{step}}：已完成",
+    "stepTodo": "{{step}}：未完成"
+  },
+  "value": {
+    "published": "已发布",
+    "off": "已关闭",
+    "custom": "已自定义",
+    "default": "默认",
+    "noAccess": "无权限",
+    "subscribers": "已确认：{{n}}",
+    "components": "已列出：{{n}}，分组：{{groups}}",
+    "open": "进行中：{{n}}",
+    "webhooks": "端点：{{n}}",
+    "ready": "可用",
+    "afterPublish": "发布后"
+  },
+  "verdict": {
+    "unset": "未设置自定义域名",
+    "off": "等待发布",
+    "conflict": "主机名已被占用",
+    "dns": "需要配置 DNS",
+    "propagating": "DNS 生效中",
+    "certPending": "证书签发中",
+    "certFailed": "证书签发失败",
+    "unreachable": "尚无法访问",
+    "live": "可通过 HTTPS 访问"
+  },
+  "perm": {
+    "write": "需要写入权限。",
+    "root": "需要管理员（root）权限。",
+    "domainRoot": "修改自定义域名需要 root 权限。"
+  },
+  "domain": {
+    "host": "状态页子域名",
+    "hostHint": "该主机仅提供状态页，并使用独立的 HTTPS 证书。",
+    "save": "保存域名",
+    "use": "使用 {{host}}",
+    "remove": "移除域名",
+    "change": "更改域名",
+    "fix400": "解决办法：仅输入主机名（如 status.example.com），不含 https:// 或路径。",
+    "fix409": "解决办法：选择应用、镜像仓库和控制台均未使用的名称。",
+    "confirmRisk": "仍然使用此主机",
+    "riskHint": "解决办法：选择从不用来打开控制台的名称，或确认后继续。",
+    "recheck": "重新检查",
+    "checking": "检查中...",
+    "step": {
+      "route": "路由",
+      "dns": "DNS",
+      "cert": "证书（SSL）",
+      "http": "可达性"
+    },
+    "route": {
+      "unset": "未设置",
+      "off": "页面已关闭",
+      "ok": "已路由",
+      "conflict": "冲突"
+    },
+    "routeOffHint": "发布页面后该主机才会被路由。",
+    "dns": {
+      "connected": "已指向本服务器",
+      "propagating": "生效中",
+      "resolves_elsewhere": "指向了其他地址",
+      "not_resolving": "缺少记录",
+      "unconfigured": "服务器地址未知"
+    },
+    "dnsHint": {
+      "connected": "该名称已解析到本服务器，无需操作。",
+      "propagating": "部分解析器已看到该记录，状态会自动更新。",
+      "resolves_elsewhere": "请在 DNS 服务商处将记录改为以下值。",
+      "not_resolving": "请在 DNS 服务商处添加此记录。",
+      "unconfigured": "请设置服务器公网地址以便检查记录。"
+    },
+    "resolvesTo": "解析到 {{value}}",
+    "wildcardDns": "已由泛解析记录 {{name}} 覆盖，无需另加记录。",
+    "setAddress": "设置服务器地址",
+    "addRecord": "需添加的 DNS 记录",
+    "record": {
+      "type": "类型",
+      "name": "名称",
+      "value": "值",
+      "ttl": "TTL（秒）"
+    },
+    "noProvider": "没有已连接的 DNS 服务商管理此区域。",
+    "connectProvider": "连接服务商",
+    "dnsPreview": "通过 {{provider}} 添加记录",
+    "dnsPreviewTitle": "预览：尚未做任何更改",
+    "dnsResultTitle": "DNS 结果",
+    "dnsRemoves": "将删除：{{record}}",
+    "dnsShowReplace": "查看替换的影响",
+    "dnsConfirm": "写入该记录",
+    "dnsReplace": "替换记录",
+    "dnsReplaceTitle": "要替换现有 DNS 记录吗？",
+    "dnsReplaceWarn": "依赖旧记录的服务将不再解析到原地址。",
+    "cert": {
+      "daysLeft": "剩余天数：{{n}}",
+      "state": {
+        "off": "HTTPS 已关闭",
+        "pending": "签发中",
+        "issued": "已签发",
+        "failed": "失败"
+      },
+      "hint": {
+        "off": "本服务器未启用公共证书。",
+        "pending": "DNS 指向本服务器后自动签发，状态会自动更新。",
+        "issued": "访客将获得有效的 HTTPS 证书，并会自动续期。",
+        "failed": "上次尝试失败。请排除下述原因后重试。"
+      },
+      "wait": "下次可安全重试时间：{{when}}。",
+      "validUntil": "有效期至 {{when}}，签发方 {{issuer}}。",
+      "unknownIssuer": "未知",
+      "uploaded": "该主机使用您上传的证书。",
+      "turnOn": "启用 HTTPS",
+      "retry": "重试签发证书",
+      "retryEffect": "立即为该主机申请新证书",
+      "renew": "立即续期",
+      "renewTitle": "要强制签发新证书吗？",
+      "renewWarn": "将丢弃当前证书并重新申请。证书机构对此有频率限制。",
+      "requested": "已请求续期。"
+    },
+    "http": {
+      "ok": "正常提供",
+      "failed": "无响应",
+      "skipped": "尚未检查"
+    },
+    "retryAt": "请在 {{when}} 之后重试。"
+  },
+  "preview": {
+    "title": "实时预览",
+    "open": "预览页面",
+    "theme": "预览主题",
+    "light": "浅色",
+    "dark": "深色",
+    "width": "预览宽度",
+    "phone": "手机",
+    "desktop": "桌面",
+    "loading": "加载中...",
+    "empty": "添加的组件会显示在这里。",
+    "credit": "页脚显示署名"
+  },
+  "uptime": {
+    "month": "报告月份",
+    "empty": "本月没有可用性数据。"
   }
 }

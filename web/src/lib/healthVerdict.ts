@@ -100,7 +100,6 @@ export function restartFact(
   const count = Math.max(
     input.explain?.restarts ?? 0,
     input.status?.backoff?.restarts ?? 0,
-    input.status?.rollout_crash_loop_restarts ?? 0,
   )
   return count > 0 ? { kind: 'restarts', count, window: 'container' } : null
 }
@@ -172,8 +171,7 @@ export function healthVerdict(input: VerdictInput): HealthVerdict {
     explain?.state === 'degraded' ||
     explain?.state === 'failing' ||
     summary === 'Attention needed' ||
-    score?.status === 'fail' ||
-    (status?.rollout_crash_loop_restarts ?? 0) > 0
+    score?.status === 'fail'
 
   if (failing || degraded) {
     const since = troubleSince(input, deployFailed)

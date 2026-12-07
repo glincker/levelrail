@@ -1239,13 +1239,16 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 				slog.String("domain", host),
 				slog.String("already_routed_to", owner),
 			)
+			c.issues.note(host, store.DomainCondTargetUnavailable, store.DomainConditionDropped,
+				"the status page is not routed on this host because it is already routed elsewhere")
 		} else {
 			claimedHosts[statusPageSettings.CustomDomain] = statusPageRouteOwner
-			routes = append(routes, ingress.ProxyRoute{
+			// First, because the proxy takes the first match and a wildcard app route would capture this exact host.
+			routes = append([]ingress.ProxyRoute{{
 				Hosts:          []string{statusPageSettings.CustomDomain},
 				BackendDial:    c.dashboardDial,
 				RequestHeaders: controlPlaneHopHeaders(),
-			})
+			}}, routes...)
 		}
 	}
 

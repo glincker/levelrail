@@ -154,8 +154,6 @@ export function SleepHistoryCard({
 
   const { stats } = history
   const none = t('stats.none')
-  const ms = (v?: number) =>
-    v === undefined ? none : formatSleepDuration(v / 1000)
   const rel = (v?: string) => (v ? <RelativeTime at={v} /> : none)
   const rows = history.events.slice(0, EVENT_ROWS)
 
@@ -284,14 +282,6 @@ export function SleepHistoryCard({
           <Stat
             label={t('stats.wakes7d')}
             value={String(stats.wake_count_7d)}
-          />
-          <Stat
-            label={t('stats.avgLatency')}
-            value={ms(stats.avg_wake_latency_ms)}
-          />
-          <Stat
-            label={t('stats.p95Latency')}
-            value={ms(stats.p95_wake_latency_ms)}
           />
           <Stat
             label={t('savings.saved7d')}

@@ -3,6 +3,7 @@ const APP_SLUG_DOCS: Record<string, string> = {
   source: 'git-integrations',
   'deploy-settings': 'deploy-safety',
   previews: 'previews',
+  sleep: 'sleep-when-idle',
   pipelines: 'pipelines',
   domains: 'domains-and-ingress',
   loadbalancer: 'load-balancing',

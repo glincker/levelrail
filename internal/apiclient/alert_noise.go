@@ -195,7 +195,9 @@ type StatusPageSettings struct {
 	Website      string `json:"website"`
 	NoIndex      bool   `json:"noindex"`
 	PoweredBy    bool   `json:"powered_by"`
-	PublicPath   string `json:"public_path,omitempty"`
+	// ConfirmDashboardRisk is write only: see PutStatusPage's refusal.
+	ConfirmDashboardRisk bool   `json:"confirm_dashboard_risk,omitempty"`
+	PublicPath           string `json:"public_path,omitempty"`
 }
 
 // StatusComponent mirrors internal/api's statusComponentResource.

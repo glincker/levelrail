@@ -34,6 +34,8 @@ import {
 } from '../pages/wiringKit'
 import { linkedDatabases, registryHost } from './wiringModel'
 import { deriveHeroStatus } from './heroStatus'
+import { ASLEEP_LABEL } from '../../lib/appStatus'
+import { useAppAsleep } from '../../queries/appSleep'
 
 /** Domains listed inline before the rest collapse into a +N. */
 const SHOWN_DOMAINS = 3
@@ -230,10 +232,13 @@ function Center({
   serverOutcome?: { outcome?: string; reason?: string }
 }>) {
   const { t } = useTranslation('appOverview')
+  const { t: tRows } = useTranslation('appRows')
   const git = useGitSource(app.name).data
+  const asleep = useAppAsleep(app.name)
   const status = deriveHeroStatus({
     conditions,
     suspended: app.suspended,
+    asleep,
     envDirty: app.env_dirty,
     deploying: latest?.status === 'running',
     latestAttemptStatus: latest?.status,
@@ -245,7 +250,11 @@ function Center({
         <h3 className="truncate text-sm font-semibold">{app.name}</h3>
         <StatusPill
           tone={status.tone}
-          label={status.label}
+          label={
+            status.label === ASLEEP_LABEL
+              ? tRows('status.asleep')
+              : status.label
+          }
           live={status.live}
           title={status.title}
         />

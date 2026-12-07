@@ -17,8 +17,6 @@
     "asleep7d": "休眠,7 天",
     "asleep30d": "休眠,30 天",
     "wakes7d": "唤醒,7 天",
-    "avgLatency": "平均唤醒时间",
-    "p95Latency": "最慢的 5% 唤醒",
     "lastSlept": "上次休眠",
     "lastWoke": "上次唤醒",
     "none": "暂无"
@@ -80,15 +78,10 @@
     "partial": "其中 {{measured}} 有实测数据。"
   },
   "overview": {
-    "title": "空闲时休眠",
-    "turnOff": "关闭空闲时休眠",
-    "turnOffError": "无法关闭空闲时休眠"
+    "title": "空闲时休眠"
   },
   "suggestion": {
-    "title": "空闲时休眠",
     "detail": "{{period}}没有请求，但占用了 {{size}} 内存。开启后空闲 {{minutes}} 分钟即停止，收到下一个请求时重新启动。",
-    "turnOn": "开启",
-    "notNow": "暂不",
     "period": {
       "day_one": "{{count}}天",
       "day_other": "{{count}}天",
@@ -97,5 +90,48 @@
       "minute_one": "{{count}}分钟",
       "minute_other": "{{count}}分钟"
     }
+  },
+  "page": {
+    "on": "已开启",
+    "off": "已关闭",
+    "heroLabel": "休眠状态",
+    "state": {
+      "asleep": "休眠中",
+      "awake": "运行中",
+      "off": "休眠已关闭",
+      "blocked": "暂时无法休眠"
+    },
+    "asleepBody": "不占用内存和 CPU。下一个请求会启动它。",
+    "awakeBody": "连续 {{minutes}} 分钟无访问后停止,并在下一个请求时重新启动。",
+    "offBody": "无人使用时停止此应用。下一个请求会重新启动它。",
+    "blockedBody": "请先解决: {{titles}}",
+    "settings": "设置",
+    "settingsHint": "空闲时间、请求保持、端口唤醒和忽略的路径。",
+    "cta": {
+      "error": "无法更改休眠设置",
+      "wakeHint": "立即启动应用,无需等待请求。",
+      "nowHint": "立即停止应用。下一个请求会启动它。",
+      "turnOn": "以 {{minutes}} 分钟开启",
+      "turnOnHint": "应用在 {{minutes}} 分钟没有请求后停止。你可以随时修改或关闭。"
+    },
+    "tiles": {
+      "unknown": "未知",
+      "memoryUnit": "GiB 小时",
+      "asleepFor": "休眠 {{duration}}",
+      "savedInfo": "休眠前测得的内存乘以休眠时长,不含任何估算。",
+      "share": "近 7 天休眠",
+      "shareLabel": "近 7 天中 {{percent}}% 处于休眠",
+      "shareInfo": "近 7 天中应用处于停止状态的比例。",
+      "wake": "典型唤醒时间",
+      "wakeInfo": "最近几次唤醒到就绪用时的中位数。",
+      "p95": "最慢的 5%: {{value}}",
+      "samples_other": "最近 {{count}} 次计时唤醒的中位数"
+    },
+    "idleHelp": "多长时间没有请求后应用停止",
+    "activity": "保持运行的原因",
+    "sheetHelp": "空闲时间、请求保持、端口唤醒以及不计为流量的路径。",
+    "static": "静态站点没有容器,因此无需休眠。",
+    "open": "打开休眠标签页",
+    "pointer": "无人使用时停止此应用,在休眠标签页中设置。"
   }
 }

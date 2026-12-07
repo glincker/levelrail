@@ -79,9 +79,10 @@ func statusPageURL(base, path string) string { return strings.TrimRight(base, "/
 
 // statusSubscribeForm is spliced into the public page only while subscriptions are on.
 func statusSubscribeForm() []byte {
-	return []byte(`<form method="post" action="` + statusSubscribePath + `"><p><label>Get incident emails <input type="email" name="email" required maxlength="254" autocomplete="email"></label> ` +
+	return []byte(`<form class="subscribe" method="post" action="` + statusSubscribePath + `"><label for="subscribe-email">Get incident emails</label>` +
 		`<span hidden><input type="text" name="website" tabindex="-1" autocomplete="off"></span>` +
-		`<button type="submit">Subscribe</button></p></form>`)
+		`<div class="fields"><input id="subscribe-email" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">` +
+		`<button type="submit">Subscribe</button></div></form>`)
 }
 
 func (rt *Router) statusPublicGuard(w http.ResponseWriter, r *http.Request) bool {
@@ -177,7 +178,7 @@ func (rt *Router) startStatusSubscription(ctx context.Context, addr string) erro
 	if title == "" {
 		title = rt.brand.Name
 	}
-	link := statusPageURL(rt.emailLinkBase(ctx), statusConfirmPath) + "?t=" + url.QueryEscape(tok)
+	link := statusPageURL(rt.statusMailBase(ctx), statusConfirmPath) + "?t=" + url.QueryEscape(tok)
 	body := "Confirm your subscription to incident emails from " + title + ":\n\n" + link + "\n\nThe link works once and expires in " + strconv.Itoa(hours) + " hours. If you did not ask for this, ignore this message.\n"
 	// Sent in the background so new and confirmed addresses answer in the same time.
 	bg := context.WithoutCancel(ctx)
@@ -242,14 +243,15 @@ func (rt *Router) notifyStatusSubscribers(ctx context.Context, id string, opened
 		rt.logger.Warn("api: status subscribers: list failed", slog.String("error", err.Error()))
 		return
 	}
-	page := statusPageURL(rt.emailLinkBase(ctx), statuspage.PagePath)
+	base := rt.statusMailBase(ctx)
+	page := statusPageURL(base, statuspage.PagePath)
 	subject := verb + ": " + inc.Title
 	for i, a := range addrs {
 		if ctx.Err() != nil {
 			rt.logger.Warn("api: status subscribers: fan-out stopped early", slog.Int("unsent", len(addrs)-i), slog.Int("total", len(addrs)))
 			return
 		}
-		unsub := rt.unsubscribeURL(ctx, a)
+		unsub := rt.unsubscribeURLAt(base, a)
 		text := subject + "\n\nDetails: " + page + "\n\nUnsubscribe: " + unsub + "\n"
 		m := email.Message{To: a, Subject: subject, Text: text,
 			Headers: map[string]string{"List-Unsubscribe": "<" + unsub + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}}

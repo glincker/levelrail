@@ -19,7 +19,9 @@
   "agent": {
     "label": "Instrução para um agente",
     "change": "No {{product}}, no app {{app}}, mude a configuração \"{{setting}}\". Execute: `{{change}}`. Depois confirme com `{{view}}` e informe o novo valor.",
-    "read": "No {{product}}, no app {{app}}, confira a configuração \"{{setting}}\". Execute `{{view}}` e informe o valor."
+    "read": "No {{product}}, no app {{app}}, confira a configuração \"{{setting}}\". Execute `{{view}}` e informe o valor.",
+    "changePage": "No {{product}}, altere a configuração \"{{setting}}\" da página de status. Execute: `{{change}}`. Confirme com `{{view}}` e informe o novo valor.",
+    "readPage": "No {{product}}, verifique a configuração \"{{setting}}\" da página de status. Execute `{{view}}` e informe o valor."
   },
   "fix": {
     "willDo": "Isto vai: {{effect}}",
@@ -252,6 +254,54 @@
       "noData": "Nenhuma verificação neste mês.",
       "cta": "Ainda não está na página de status, por isso não há número.",
       "add": "Adicionar à página de status"
+    }
+  },
+  "spPage": "Página de status",
+  "sp": {
+    "publish": {
+      "title": "Publicação e título",
+      "desc": "Ligue a página e dê um nome",
+      "help": "Só são publicados os nomes e status que você escolher."
+    },
+    "branding": {
+      "title": "Identidade visual",
+      "desc": "Logo, cor de destaque, sobre e rodapé",
+      "help": "A prévia atualiza enquanto você digita."
+    },
+    "domain": {
+      "title": "Domínio e SSL",
+      "desc": "Seu subdomínio com DNS e HTTPS",
+      "help": "Sirva a página no seu subdomínio. Cada etapa mostra o que falta."
+    },
+    "components": {
+      "title": "Componentes",
+      "desc": "Apps, domínios e verificações em grupos",
+      "help": "Os alvos ficam privados; só os nomes públicos aparecem."
+    },
+    "incidents": {
+      "title": "Incidentes e manutenção",
+      "desc": "Anuncie quedas e trabalhos planejados",
+      "help": "As atualizações aparecem na página, feeds, webhooks e e-mail."
+    },
+    "subscribers": {
+      "title": "Assinantes por e-mail",
+      "desc": "Quem recebe e-mails de incidentes",
+      "help": "Os endereços são sensíveis e exigem permissão."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "desc": "Eventos assinados para seus sistemas",
+      "help": "Cada requisição é assinada para verificação."
+    },
+    "links": {
+      "title": "Links e selo",
+      "desc": "Página, feed e selo para copiar",
+      "help": "Incorpore o selo em um README ou no seu site."
+    },
+    "uptime": {
+      "title": "Relatório de disponibilidade",
+      "desc": "Disponibilidade por mês",
+      "help": "Calculado a partir das sondagens da página."
     }
   }
 }

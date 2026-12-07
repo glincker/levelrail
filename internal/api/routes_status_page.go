@@ -17,6 +17,10 @@ func (rt *Router) registerStatusPageRoutes(mux *http.ServeMux) {
 
 	mux.HandleFunc("GET /api/v1/status-page", rt.requireAbilityForResource(AbilityRead, statusPageResource, rt.handleGetStatusPage))
 	mux.HandleFunc("PUT /api/v1/status-page", rt.requireAbilityForResource(AbilityWrite, statusPageResource, rt.handlePutStatusPage))
+	mux.HandleFunc("GET /api/v1/status-page/domain", rt.requireAbilityForResource(AbilityRead, statusPageResource, rt.handleGetStatusPageDomain))
+	// DNS records and certificate removal use instance credentials, so both need root.
+	mux.HandleFunc("POST /api/v1/status-page/domain/dns", rt.requireAbilityForResource(AbilityRoot, statusPageResource, rt.handleStatusPageDomainDNS))
+	mux.HandleFunc("POST /api/v1/status-page/domain/cert/renew", rt.requireAbilityForResource(AbilityRoot, statusPageResource, rt.handleRenewStatusPageCert))
 	mux.HandleFunc("GET /api/v1/status-page/preview", rt.requireAbilityForResource(AbilityRead, statusPageResource, rt.handleStatusPagePreview))
 	mux.HandleFunc("GET /api/v1/status-page/uptime-report", rt.requireAbilityForResource(AbilityRead, statusPageResource, rt.handleStatusUptimeReport))
 	mux.HandleFunc("GET /api/v1/status-page/components", rt.requireAbilityForResource(AbilityRead, statusPageResource, rt.handleListStatusComponents))

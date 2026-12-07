@@ -166,3 +166,10 @@ describe('deriveHeroStatus', () => {
     expect(deriveHeroStatus({ ...base, conditions }).label).toBe('Starting up')
   })
 })
+
+describe('deriveHeroStatus asleep', () => {
+  it('is neutral and wins over stopped', () => {
+    const s = deriveHeroStatus({ ...base, suspended: true, asleep: true })
+    expect(s).toEqual({ tone: 'neutral', label: 'Asleep', live: false })
+  })
+})

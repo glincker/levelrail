@@ -18,13 +18,15 @@ import { activeClient } from '../lib/cliCommand'
 
 interface IacImportPreviewProps {
   name: string
+  /** Set when a menu owns the dialog, so no trigger button renders. */
+  control?: { open: boolean; onOpenChange: (open: boolean) => void }
 }
 
 // Preview only: the plan call never changes state, apply stays in the CLI.
-export function IacImportPreview({ name }: IacImportPreviewProps) {
+export function IacImportPreview({ name, control }: IacImportPreviewProps) {
   const { t } = useTranslation('settings')
   const planIac = usePlanIac()
-  const [open, setOpen] = useState(false)
+  const [ownOpen, setOwnOpen] = useState(false)
   const [text, setText] = useState('')
   const [fileName, setFileName] = useState('pasted.yaml')
   const uploadRef = useRef<HTMLInputElement>(null)
@@ -45,16 +47,21 @@ export function IacImportPreview({ name }: IacImportPreviewProps) {
 
   return (
     <>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => setOpen(true)}
+      {control ? null : (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setOwnOpen(true)}
+        >
+          <UploadGlassIcon className="size-4" aria-hidden="true" />
+          {t('iacImport.button')}
+        </Button>
+      )}
+      <Dialog
+        open={control?.open ?? ownOpen}
+        onOpenChange={control?.onOpenChange ?? setOwnOpen}
       >
-        <UploadGlassIcon className="size-4" aria-hidden="true" />
-        {t('iacImport.button')}
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t('iacImport.dialogTitle', { name })}</DialogTitle>

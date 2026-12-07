@@ -71,6 +71,15 @@ function isRolloutCrashLoop(c: ReconcileCondition, limit: number): boolean {
 
 const ROLLOUT_DONE_REASONS = ['Deployed', 'AlreadyRunning']
 
+// The post-deploy watch fails an attempt after cutover, so neither the build
+// nor the earlier rollout steps are what broke.
+export function isPostDeployFailure(attempt: DeployAttempt): boolean {
+  return (
+    attempt.status === 'failed' &&
+    (attempt.reason?.startsWith('PostDeploy') ?? false)
+  )
+}
+
 // Fixed-length tuple, not DeployStage[]: always exactly Build then Roll
 // out, so callers indexing stages[0] don't need an unnecessary
 // possibly-undefined check.
@@ -79,6 +88,20 @@ export function computeDeployStages(
   conditions: ReconcileCondition[],
   isLatestAttempt: boolean,
 ): [DeployStage, DeployStage] {
+  if (isPostDeployFailure(attempt)) {
+    return [
+      {
+        ...computeBuildStage({ ...attempt, status: 'succeeded' }),
+        finishedAt: undefined,
+      },
+      {
+        key: 'health-check',
+        label: 'Readiness',
+        status: 'failed',
+        detail: attempt.error,
+      },
+    ]
+  }
   return [
     computeBuildStage(attempt),
     computeRolloutStage(attempt, conditions, isLatestAttempt),
@@ -334,6 +357,11 @@ export function computeRolloutSubStages(
   conditions: ReconcileCondition[],
   isLatestAttempt: boolean,
 ): RolloutSubStage {
+  if (isPostDeployFailure(attempt)) {
+    const shells = rolloutSubStageShells('skipped')
+    shells[0] = { ...shells[0], status: 'failed', detail: attempt.error }
+    return shells
+  }
   if (attempt.status === 'failed') {
     return rolloutSubStageShells(
       'skipped',

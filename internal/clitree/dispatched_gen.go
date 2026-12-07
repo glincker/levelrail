@@ -285,6 +285,7 @@ var DispatchedVerbs = []string{
 	"docs",
 	"doctor",
 	"dokploy",
+	"domain",
 	"domain-automation",
 	"domains",
 	"down",

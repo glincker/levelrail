@@ -62,7 +62,8 @@
     "down": "无响应",
     "unchecked": "未检查",
     "checking": "正在检查",
-    "stopped": "未运行"
+    "stopped": "未运行",
+    "asleep": "休眠中"
   },
   "security": {
     "secure": "安全",

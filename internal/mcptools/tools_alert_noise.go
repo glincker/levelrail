@@ -116,7 +116,7 @@ func registerAlertNoiseTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_status_page",
-		Description: "Public status page settings and a preview of what it shows (components, statuses, uptime).",
+		Description: "Public status page settings, a preview of what it shows and the custom domain state (DNS record, certificate, reachability).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, statusPageOutput, error) {
 		settings, err := client.GetStatusPage(ctx)
 		if err != nil {
@@ -126,7 +126,15 @@ func registerAlertNoiseTools(server *mcp.Server, client *apiclient.Client) {
 		if err != nil {
 			return nil, statusPageOutput{}, fmt.Errorf("preview status page: %w", err)
 		}
-		return nil, statusPageOutput{Settings: settings, Preview: preview}, nil
+		out := statusPageOutput{Settings: settings, Preview: preview}
+		if settings.CustomDomain != "" {
+			domain, err := client.StatusPageDomain(ctx, false)
+			if err != nil {
+				return nil, statusPageOutput{}, fmt.Errorf("check status page domain: %w", err)
+			}
+			out.Domain = &domain
+		}
+		return nil, out, nil
 	})
 
 	addTool(server, &mcp.Tool{
@@ -144,4 +152,5 @@ func registerAlertNoiseTools(server *mcp.Server, client *apiclient.Client) {
 type statusPageOutput struct {
 	Settings apiclient.StatusPageSettings `json:"settings"`
 	Preview  apiclient.StatusPageView     `json:"preview"`
+	Domain   *apiclient.StatusPageDomain  `json:"domain,omitempty"`
 }

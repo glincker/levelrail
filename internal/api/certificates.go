@@ -179,7 +179,7 @@ func (rt *Router) certificateStatuses(r *http.Request) ([]certificateStatus, err
 		tlsOwner := string(snap.Owner(info.Domain))
 		failure := acmeFailureIn(snap, info.Domain)
 		truth := certTruthRow{
-			Info: info, Kind: certflow.Classify(info.Issuer, source, tlsOwner), Source: source, Owner: tlsOwner,
+			Info: info, Kind: certflow.Classify(info.Issuer, info.IssuerOrg, source, tlsOwner), Source: source, Owner: tlsOwner,
 			Renewal: renewal[info.Domain], Failure: failure, DaysLeft: certflow.DaysLeft(info.NotAfter, time.Now()),
 			Routed: len(apps) > 0 || strings.EqualFold(info.Domain, rt.publicHost),
 		}
