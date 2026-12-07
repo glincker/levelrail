@@ -10,6 +10,7 @@ Levelrail is a lightweight, self-hosted deployment platform: one Go binary whose
 
 Guide: [Deploying apps](/deploying-apps).
 
+- Sleep when idle: idle apps stop, use no memory or CPU, and wake on the next request. See [Sleep when idle](/sleep-when-idle).
 - Git push or webhook deploys from GitHub, GitLab, Bitbucket, Gitea and Forgejo. See [Git integrations](/git-integrations) and [Git push deploy](/git-push-deploy).
 - Dockerfile, Compose and Railpack builds (Railpack is beta) with a build queue. See [Build Center](/build-center).
 - Readiness-gated rollouts and one-step rollback. See [Zero-downtime deploys](/zero-downtime-deploys) and [Rollback](/rollback).
@@ -30,6 +31,7 @@ Guide: [Template catalog](/template-catalog). How they work: [Templates and regi
 
 Guide: [Domains and ingress](/domains-and-ingress).
 
+- Built-in Cloudflare Tunnel: paste a tunnel token and publish with no open inbound port. See [Cloudflare Tunnel](/cloudflare-tunnel).
 - Embedded ingress with automatic TLS through HTTP-01 and DNS-01 wildcards.
 - Per-domain headers, forwarders, geo rules, caching and redirects. See [Domain traffic controls](/domain-traffic-controls).
 - Firewall rules, IP lists, browser challenge, bot lists and attack mode. See [Firewall](/firewall).

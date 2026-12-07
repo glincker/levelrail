@@ -19,8 +19,8 @@ type RouteGate struct {
 }
 
 type wakeMark struct {
-	seq   uint64
-	until time.Time
+	seq       uint64
+	at, until time.Time
 }
 
 // Routes is the gate shared by every sleep path and the ingress reconciler.
@@ -48,8 +48,8 @@ func (g *RouteGate) BeginPass() (falling map[string]bool, applied func()) {
 	}
 }
 
-// StackSleep reports whether a sleeping service takes its whole stack down with it.
-func (g *RouteGate) StackSleep(ctx context.Context) bool { return StackEnabled(ctx) }
+// WakeWindow is how long after a wake the ingress keeps a backendless app on its wake route.
+func (g *RouteGate) WakeWindow() time.Duration { return ConfigFromEnv(nil).HoldMax }
 
 // Falling reports whether name is between its sleeping mark and its stop.
 func (g *RouteGate) Falling(name string) bool {
@@ -86,21 +86,32 @@ func (g *RouteGate) MarkWaking(ttl time.Duration, names ...string) {
 		g.waking = map[string]wakeMark{}
 	}
 	g.wakes++
+	now := time.Now()
 	for _, n := range names {
-		g.waking[n] = wakeMark{seq: g.wakes, until: time.Now().Add(ttl)}
+		g.waking[n] = wakeMark{seq: g.wakes, at: now, until: now.Add(ttl)}
 	}
 }
 
-// Waking reports whether name was woken and has no published backend yet; seq names that wake.
-func (g *RouteGate) Waking(name string) (seq uint64, ok bool) {
+// HoldUntil keeps name's wake mark at least until a request held on it gives up.
+func (g *RouteGate) HoldUntil(name string, until time.Time) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if m, ok := g.waking[name]; ok && until.After(m.until) {
+		m.until = until
+		g.waking[name] = m
+	}
+}
+
+// Waking reports whether name was woken and has no fresh backend yet; seq names that wake, at when it began.
+func (g *RouteGate) Waking(name string) (seq uint64, at time.Time, ok bool) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	m, ok := g.waking[name]
 	if ok && time.Now().After(m.until) {
 		delete(g.waking, name)
-		return 0, false
+		return 0, time.Time{}, false
 	}
-	return m.seq, ok
+	return m.seq, m.at, ok
 }
 
 // Woken drops the mark of wake seq once its backend is live; a newer wake keeps its own.

@@ -125,6 +125,7 @@ func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, 
 	registerSecurityTools(server, client)
 	registerMigrateTools(server, client)
 	registerIdentityTools(server, client)
+	registerAppSleepTools(server, client)
 
 	registerPrompts(server, opts)
 	registerResources(server, client)

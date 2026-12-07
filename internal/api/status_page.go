@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -73,6 +74,7 @@ func WithStatusPage(db StatusPageDB, cfg statuspage.Config, perMinute int) Optio
 			svc.SetWindows(ws)
 		}
 		svc.SetMonitors(statusMonitorSource{rt})
+		svc.SetSleep(statusAppSource{rt})
 		rt.statusPage, rt.statusView, rt.statusSampler = db, svc, svc
 		rt.statusLimiter = newAPIRateLimiter(perMinute)
 		if ts, ok := any(db).(statusTemplateStore); ok {
@@ -128,6 +130,30 @@ type statusAppSource struct{ rt *Router }
 
 func (s statusAppSource) AppStatus(ctx context.Context, name string) (string, error) {
 	return s.rt.StatusPageAppStatus(ctx, name)
+}
+
+// SleepingHost reports whether host serves an app asleep by design, and
+// whether its last wake failed, so a status check never wakes it.
+func (s statusAppSource) SleepingHost(ctx context.Context, host string) (asleep, wakeFailed bool) {
+	if s.rt.appSleep == nil || host == "" {
+		return false, false
+	}
+	rows, err := s.rt.appSleep.ListAppSleep(ctx)
+	if err != nil {
+		return false, false
+	}
+	for _, a := range rows {
+		if !a.Sleeping {
+			continue
+		}
+		for _, name := range append([]string{a.ServiceName}, a.StackMembers...) {
+			hosts := append(s.rt.appHosts(ctx, name), s.rt.DeployURLHost(ctx, name))
+			if slices.ContainsFunc(hosts, func(h string) bool { return h != "" && strings.EqualFold(h, host) }) {
+				return true, a.WakeError != ""
+			}
+		}
+	}
+	return false, false
 }
 
 func statusPageResource(*http.Request) string { return "status-page" }
@@ -670,7 +696,19 @@ func (rt *Router) StatusPageAppStatus(ctx context.Context, name string) (string,
 	if err != nil {
 		return "", err
 	}
-	summary := summarizeAppConditions(conds[applicationControllerName(name)])
+	sleeping, err := rt.sleepingApps(ctx)
+	if err != nil {
+		return "", err
+	}
+	summary := withSleepStatus(summarizeAppConditions(conds[applicationControllerName(name)]), sleeping[name])
+	// Asleep by design wakes on request, and the public page never says it sleeps.
+	if summary.Label == asleepStatusLabel {
+		// A wake that failed means a visitor cannot reach it.
+		if a, err := rt.appSleep.GetAppSleep(ctx, name); err == nil && a.WakeError != "" {
+			return statuspage.Outage, nil
+		}
+		return statuspage.Operational, nil
+	}
 	switch summary.Variant {
 	case "success":
 		return statuspage.Operational, nil

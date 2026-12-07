@@ -893,8 +893,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	var holdRoutes []ingress.HoldRoute
 	var wakeRoutes []ingress.WakeRoute
 	woken := map[string]uint64{}
-	sleeping := c.sleepingApps(ctx)
-	stacks := c.sleepingStacks(ctx, services, sleeping, falling)
+	sleepRows := c.sleepingApps(ctx, now, services)
+	sleeping := sleepRows.asleep
 	showHoldReason := c.holdReasonGate != nil && c.holdReasonGate(ctx)
 	claimedHosts := make(map[string]string, len(services)+len(staticSites)) // host -> owning service/static site, this pass only
 	if err := c.reservePlatformHosts(ctx, claimedHosts, settings, registrySettings, statusPageSettings); err != nil {
@@ -1013,7 +1013,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			continue
 		}
 
-		if (sleeping[svc.Name] || stacks[svc.AppID]) && (svc.Suspended || falling[svc.Name]) {
+		if (sleeping[svc.Name] || sleepRows.stacked[svc.Name]) && (svc.Suspended || falling[svc.Name]) {
 			maintenanceRoutes = append(maintenanceRoutes, maintenancePages(gatedMaintenance, maintenanceSettings)...)
 			if len(activeHosts) > 0 {
 				for _, host := range activeHosts {
@@ -1025,7 +1025,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 
 		// Taken before dialing, so only a wake already marked can be cleared by this backend.
-		wake, waking := c.waking(svc.Name)
+		wake, wakeAt, waking := c.waking(svc.Name)
 		var lb *ingress.LBRoute
 		var dial string
 		var ok bool
@@ -1046,8 +1046,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		if !ok {
 			// No backend to bypass to: the gated hosts still get the page.
 			maintenanceRoutes = append(maintenanceRoutes, maintenancePages(gatedMaintenance, maintenanceSettings)...)
-			// A wake in progress stays on its wake route, never the hold page.
-			if _, late := c.waking(svc.Name); late {
+			// A wake in progress stays on its wake route, never the hold page, also after a restart lost the mark.
+			if _, _, late := c.waking(svc.Name); late || (sleepRows.recent[svc.Name] && !svc.Suspended) {
 				c.lastDial.Delete(svc.Name)
 				for _, host := range activeHosts {
 					claimedHosts[host] = svc.Name
@@ -1081,7 +1081,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 				lb = c.failoverRoute(ctx, svc, dial)
 			}
 		}
-		if waking && !svc.Suspended {
+		if waking && !svc.Suspended && c.freshAfterWake(ctx, svc, dial, wakeAt, readyAt[svc.Name]) {
 			woken[svc.Name] = wake
 		}
 		for _, host := range activeHosts {

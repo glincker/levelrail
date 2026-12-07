@@ -6,10 +6,12 @@ import {
   DatabaseGlassIcon,
   GlobeGlassIcon,
   LayersGlassIcon,
+  MoonGlassIcon,
   ServerGlassIcon,
   SplitGlassIcon,
 } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
+import { TONE } from '@/components/kit/tone'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
 import {
   type CanvasHealth,
@@ -38,6 +40,7 @@ const HEALTH_DOT: Record<CanvasHealth, string> = {
   deploying: 'bg-amber-500 motion-safe:animate-pulse',
   failed: 'bg-destructive',
   idle: 'bg-muted-foreground/40',
+  asleep: '',
 }
 
 const NUDGE = 16
@@ -165,7 +168,15 @@ function InfraCanvasNodeBase({
           {t(`kind.${node.kind}`)}
         </span>
       </span>
-      {node.kind === 'app' || node.kind === 'database' ? (
+      {health === 'asleep' ? (
+        <span
+          className={cn('shrink-0', TONE.info.text)}
+          role="img"
+          aria-label={healthLabel}
+        >
+          <MoonGlassIcon className="size-4" aria-hidden="true" />
+        </span>
+      ) : node.kind === 'app' || node.kind === 'database' ? (
         <span
           className={cn('size-2.5 shrink-0 rounded-full', HEALTH_DOT[health])}
           role="img"

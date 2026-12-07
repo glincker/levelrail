@@ -32,6 +32,7 @@
     "deploying": "デプロイ中",
     "failed": "失敗",
     "idle": "状態なし",
+    "asleep": "スリープ中",
     "draft": "下書き(未適用)"
   },
   "toolbar": {

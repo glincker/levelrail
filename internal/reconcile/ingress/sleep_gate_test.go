@@ -17,9 +17,9 @@ func (g *fakeSleepGate) BeginPass() (map[string]bool, func()) {
 	return map[string]bool{"web": true}, func() { g.applied++ }
 }
 
-func (g *fakeSleepGate) StackSleep(context.Context) bool { return true }
+func (g *fakeSleepGate) WakeWindow() time.Duration { return time.Minute }
 
-func (g *fakeSleepGate) Waking(string) (uint64, bool) { return 0, false }
+func (g *fakeSleepGate) Waking(string) (uint64, time.Time, bool) { return 0, time.Time{}, false }
 
 func (g *fakeSleepGate) Woken(string, uint64) {}
 
@@ -27,7 +27,7 @@ func TestController_Sleep_StackMemberWithoutSettingGetsWakeRoute(t *testing.T) {
 	web := store.DesiredService{Name: "shop-web", AppID: "shop", Image: "img:v1", Port: 80, Replicas: 1, Suspended: true, Domains: []string{"web.example.com"}}
 	db := store.DesiredService{Name: "shop-db", AppID: "shop", Image: "img:v1", Replicas: 1, Suspended: true}
 	applier := &fakeApplier{}
-	src := fakeSleepSource{rows: []store.AppSleep{{ServiceName: "shop-db", IdleMinutes: 30, Sleeping: true}}}
+	src := fakeSleepSource{rows: []store.AppSleep{{ServiceName: "shop-db", IdleMinutes: 30, Sleeping: true, StackMembers: []string{"shop-db", "shop-web"}}}}
 	c := New(&fakeStore{services: []store.DesiredService{web, db}}, newFakeRuntime(), applier, WithLogger(slog.New(slog.DiscardHandler)),
 		WithAppWake(src, "127.0.0.1:8080", "tok"), WithSleepGate(&fakeSleepGate{}))
 	if _, err := c.Reconcile(context.Background()); err != nil {
@@ -94,10 +94,66 @@ func TestController_Sleep_WakingAppKeepsWakeRouteUntilBackend(t *testing.T) {
 		t.Fatalf("mid wake dial = %q, want the wake hook", got)
 	}
 	rt.seedRunning(replicaName(svc, 0), 30000)
+	setCreated(rt, replicaName(svc, 0), time.Now().Add(time.Second))
 	if got := dial(); got == "127.0.0.1:8080" {
 		t.Fatalf("ready dial = %q, want the backend", got)
 	}
-	if _, ok := gate.Waking(svc.Name); ok {
+	if _, _, ok := gate.Waking(svc.Name); ok {
 		t.Fatal("mark kept after the backend was published")
+	}
+}
+
+func setCreated(rt *fakeRuntime, name string, at time.Time) {
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	rt.containers[name].Created = at
+}
+
+// The old container, still stopping with its Ready from before sleep, must not end the wake.
+func TestController_Sleep_OldContainerMidWakeKeepsTheWakeMark(t *testing.T) {
+	svc := lbService(1)
+	rt := newFakeRuntime()
+	rt.seedRunning(replicaName(svc, 0), 30000)
+	setCreated(rt, replicaName(svc, 0), time.Now().Add(-time.Hour))
+	applier := &fakeApplier{}
+	gate := &appsleep.RouteGate{}
+	holds := ingress.NewHoldTracker(time.Minute)
+	c := New(&fakeStore{services: []store.DesiredService{svc}, readyAt: map[string]time.Time{svc.Name: time.Now().Add(-time.Hour)}}, rt, applier,
+		WithLogger(slog.New(slog.DiscardHandler)), WithAppWake(fakeSleepSource{}, "127.0.0.1:8080", "tok"), WithSleepGate(gate), WithHoldTracker(holds))
+	gate.MarkWaking(time.Minute, svc.Name)
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, ok := gate.Waking(svc.Name); !ok {
+		t.Fatal("the old container cleared the wake mark")
+	}
+	rt.mu.Lock()
+	delete(rt.containers, replicaName(svc, 0))
+	rt.mu.Unlock()
+	c.lastDial.Delete(svc.Name)
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	h := applier.routes(t)[0].Handle
+	if rp, ok := h[len(h)-1].(ingress.ReverseProxyHandler); !ok || rp.Upstreams[0].Dial != "127.0.0.1:8080" {
+		t.Fatalf("handler = %+v, want the wake hook once the old container is gone", h[len(h)-1])
+	}
+}
+
+// After a restart lost the mark, a row woken moments ago keeps its wake route.
+func TestController_Sleep_RecentWakeWithoutMarkKeepsWakeRoute(t *testing.T) {
+	svc := lbService(1)
+	applier := &fakeApplier{}
+	holds := ingress.NewHoldTracker(time.Minute)
+	holds.Routed(svc.Domains[0], time.Now())
+	src := fakeSleepSource{rows: []store.AppSleep{{ServiceName: svc.Name, IdleMinutes: 30, Since: time.Now().Add(-5 * time.Second)}}}
+	c := New(&fakeStore{services: []store.DesiredService{svc}}, newFakeRuntime(), applier, WithLogger(slog.New(slog.DiscardHandler)),
+		WithAppWake(src, "127.0.0.1:8080", "tok"), WithSleepGate(&appsleep.RouteGate{}), WithHoldTracker(holds))
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	h := applier.routes(t)[0].Handle
+	if rp, ok := h[len(h)-1].(ingress.ReverseProxyHandler); !ok || rp.Upstreams[0].Dial != "127.0.0.1:8080" {
+		t.Fatalf("handler = %+v, want the wake hook", h[len(h)-1])
 	}
 }

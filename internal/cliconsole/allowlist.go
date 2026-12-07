@@ -75,6 +75,7 @@ var allowlist = []AllowEntry{
 	{"apps scheduled-tasks get", "read: shows one record from the API, secrets masked server side"},
 	{"apps scheduled-tasks list", "read: lists records from the API"},
 	{"apps sleep history", "read: lists past events from the API"},
+	{"apps sleep suggest", "read: reports whether sleep is worth turning on"},
 	{"apps sleep list", "read: lists records from the API"},
 	{"apps sleep status", "read: reports status from the API"},
 	{"apps split status", "read: reports status from the API"},

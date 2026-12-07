@@ -183,7 +183,7 @@ func (s *bootState) startAlerting() {
 		db, nodeCPUThreshold(logger), nodeMemoryThreshold(logger), db, apiRouter, domainHealthCheckInterval(logger),
 		db, backupMissingGracePeriod(logger), alertingNewNotifier, logger)
 	appHealth := alerting.NewAppHealthTracker()
-	alertingEngine.SetAppHealth(appHealth)
+	alertingEngine.SetAppHealth(alerting.WithFailedWakes(appHealth, db))
 	canary.SetDefaultSignals(alerting.NewCanarySignals(appHealth, alertingDB))
 	s.liveness().SetObserver(func(container, service string, unhealthy bool, failures int, at time.Time) {
 		appHealth.Record(container, service, unhealthy, failures, at)

@@ -31,6 +31,7 @@ var deployTierTools = map[string]struct{}{
 	"deploy_app": {}, "deploy_compose": {}, "deploy_template": {}, "rollback_app": {}, "rollback_app_to_deploy": {},
 	"cancel_deploy": {}, "start_canary": {}, "promote_canary": {}, "abort_canary": {},
 	"restart_app": {}, "promote_app": {}, "approve_deploy_approval": {}, "reject_deploy_approval": {},
+	"set_app_sleep": {},
 }
 
 // rootTierTools are read tools whose API route needs the root ability, so a read token cannot call them.

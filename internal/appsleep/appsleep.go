@@ -457,25 +457,42 @@ func (s *Scheduler) sleep(ctx context.Context, svc *store.DesiredService, idleMi
 func Sleep(ctx context.Context, sleep interface {
 	SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
 }, apps Apps, nudger Nudger, name string, now time.Time) error {
-	stack := StackEnabled(ctx)
-	targets, marked := []string{name}, []string{name}
-	if stack {
+	targets := []string{name}
+	if StackEnabled(ctx) {
 		targets = stackMembers(ctx, apps, name)
-		for _, m := range targets {
-			if _, ok := hasSleepRow(ctx, sleep, m); ok && m != name {
-				marked = append(marked, m)
-			}
-		}
 	}
 	// A request that arrives while falling waits here in Wake, then starts the app again.
 	defer lockWakes(targets)()
 	defer Routes.fall(targets)()
 	// A caller that goes away must not leave the app half asleep.
 	ctx = context.WithoutCancel(ctx)
+	// Only what is running now is stopped and recorded: a hand stop or a spend cap stays as it was.
+	var stopped []string
+	if len(targets) > 1 {
+		for _, m := range targets {
+			if svc, err := apps.GetDesiredService(ctx, m); m == name || (err == nil && !svc.Suspended) {
+				stopped = append(stopped, m)
+			}
+		}
+	}
+	marked := []string{name}
+	for _, m := range stopped {
+		if _, ok := hasSleepRow(ctx, sleep, m); ok && m != name {
+			marked = append(marked, m)
+		}
+	}
 	unmark := func() {
 		for _, m := range marked {
 			if svc, err := apps.GetDesiredService(ctx, m); m == name || (err == nil && !svc.Suspended) {
 				_ = sleep.SetAppSleeping(ctx, m, false, now)
+			}
+		}
+	}
+	// Recorded before the mark, so every reader of a sleeping row sees what it stopped.
+	if rec, ok := sleep.(stackRecorder); ok {
+		for _, m := range marked {
+			if err := rec.SetAppSleepStack(ctx, m, stopped); err != nil {
+				return err
 			}
 		}
 	}
@@ -487,8 +504,8 @@ func Sleep(ctx context.Context, sleep interface {
 	}
 	publishWakeRoutes(ctx, nudger, name)
 	stop := func() error { return apps.UpdateServiceSuspended(ctx, name, true) }
-	if stack {
-		stop = func() error { return stackStop(ctx, sleep, apps, name, now) }
+	if len(stopped) > 1 {
+		stop = func() error { return stackStop(ctx, apps, stopped) }
 	}
 	if err := stop(); err != nil {
 		unmark()
@@ -567,8 +584,9 @@ func Wake(ctx context.Context, sleep interface {
 		}
 		return nil
 	}
-	if StackEnabled(ctx) {
-		start = func() error { return stackStart(ctx, sleep, apps, name, a.Since, now) }
+	// What the sleep recorded decides, not today's stack setting, so no member is left stopped.
+	if members := recordedStack(ctx, apps, name, a); len(members) > 1 {
+		start = func() error { return stackStart(ctx, sleep, apps, name, members, a.Since, now) }
 	}
 	if err := start(); err != nil {
 		if rerr := sleep.SetAppSleeping(ctx, name, true, now); rerr != nil {

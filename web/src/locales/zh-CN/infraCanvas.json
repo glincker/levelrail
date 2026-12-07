@@ -32,6 +32,7 @@
     "deploying": "部署中",
     "failed": "失败",
     "idle": "无状态",
+    "asleep": "休眠中",
     "draft": "草稿，尚未应用"
   },
   "toolbar": {

@@ -70,6 +70,7 @@ const (
 	errCodeDatabaseNotFound   = "database_not_found"
 	errCodeNodeNotFound       = "node_not_found"
 	errCodeAppNameTaken       = "app_name_taken"
+	errCodeAppNameHeld        = "app_name_held"
 	errCodeDatabaseNameTaken  = "database_name_taken"
 	errCodeDeployInProgress   = "deploy_in_progress"
 	errCodeMasterKeyMissing   = "master_key_missing"

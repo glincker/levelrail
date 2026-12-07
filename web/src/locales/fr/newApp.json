@@ -461,6 +461,7 @@
     "errors": {
       "tooLarge": "Ce site dépasse les limites d'import. Supprimez les gros fichiers dont vous n'avez pas besoin, ou demandez à un admin d'augmenter les limites.",
       "rejected": "L'import a été rejeté.",
+      "nameHeld": "Une app supprimée récemment utilise encore ce nom. Restaurez-la ou purgez-la dans « Supprimées récemment », ou choisissez un autre nom.",
       "nameTaken": "Un site ou une app portant ce nom existe déjà. Modifiez le nom ci-dessus et réessayez.",
       "network": "L'import a été interrompu. Vérifiez votre connexion et réessayez.",
       "tooManyFiles": "Ce dossier contient trop de fichiers pour un seul dépôt. Compressez plutôt un dossier de sortie de build plus petit.",

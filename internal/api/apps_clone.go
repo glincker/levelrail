@@ -75,7 +75,7 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 
 	// Covers the undo-window name reservation too; it also rejects a self-clone as a conflict instead of overwriting the source.
 	if ferr := rt.appNameFree(r.Context(), req.NewName); errors.Is(ferr, errAppNameTaken) {
-		writeError(w, http.StatusConflict, "an app with this name already exists")
+		rt.writeNameTaken(r.Context(), w, req.NewName, "an app with this name already exists")
 		return
 	} else if ferr != nil {
 		rt.internalError(w, "api: clone app: check new name failed", ferr, slog.String("new_name", req.NewName))

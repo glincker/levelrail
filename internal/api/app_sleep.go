@@ -305,9 +305,9 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	name := r.Header.Get(ingress.WakeAppHeader)
-	appsleep.AwaitFallen(name)
-	name = appsleep.WakeTarget(r.Context(), rt.appSleep, rt.apps, name)
+	routed := r.Header.Get(ingress.WakeAppHeader)
+	appsleep.AwaitFallen(routed)
+	name := appsleep.WakeTarget(r.Context(), rt.appSleep, rt.apps, routed)
 	if rt.retainedWakeBlocked(r.Context(), name) {
 		http.NotFound(w, r)
 		return
@@ -325,10 +325,11 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set(ingress.WakeHeldHeader, "1")
-	setting, _ := rt.appSleep.GetAppSleep(r.Context(), name)
+	// A stack member with no row of its own holds by the row whose sleep stopped it.
+	setting := appsleep.HoldSettings(r.Context(), rt.appSleep, rt.apps, name)
 	timing := rt.wakeTiming(r.Context(), name)
 	cfg := appsleep.ConfigFromEnv(nil)
-	hold := cfg.HoldTimeout(timing.ReadyP95Ms)
+	hold := rt.holdWithStableWindow(r.Context(), name, cfg, cfg.HoldTimeout(timing.ReadyP95Ms))
 	if secs := rt.tunableInt(r.Context(), runtimesettings.KeyAppSleepWakeWaitSeconds, "APP_SLEEP_WAKE_WAIT_SECONDS", 0); secs > 0 {
 		hold = time.Duration(secs) * time.Second
 	}
@@ -382,6 +383,8 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 	}
 	holding := setting.HoldRequests && err == nil && remaining > 0 && (setting.Sleeping || start.Sub(setting.Since) < hold)
 	if holding {
+		// The wake route must outlive this hold, or its later requests fall to the 503 page.
+		appsleep.Routes.HoldUntil(routed, wakeStart.Add(hold))
 		phases, ready := rt.holdUntilReady(r.Context(), name, r.Host, wakeStart, remaining, cfg.WakeProbeInterval)
 		rt.recordWakePhases(r.Context(), eventID, phases)
 		rt.finishWake(r.Context(), name, eventID, wakeStart, hold, ready, store.SleepReasonRequest)

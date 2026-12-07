@@ -146,6 +146,8 @@ var toolTable = map[string]Meta{
 	"promote_canary":                        {clsD, "canary", 0},
 	"abort_canary":                          {clsD, "canary", 0},
 	"restart_app":                           {clsM, "apps", 0},
+	"get_app_sleep":                         {clsR, "apps", unt},
+	"set_app_sleep":                         {clsM, "apps", 0},
 	"clone_app":                             {clsM, "apps", 0},
 	"bulk_apps":                             {clsM, "apps", 0},
 	"bulk_delete_apps":                      {clsD, "apps", 0},

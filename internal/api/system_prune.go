@@ -84,7 +84,7 @@ func (rt *Router) handleSystemPrune(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// stoppedAppImages is the image of every stopped app, sleeping ones included.
+// stoppedAppImages is the image and content ID of every stopped app, sleeping ones included.
 func (rt *Router) stoppedAppImages(ctx context.Context) ([]string, error) {
 	services, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
@@ -93,7 +93,11 @@ func (rt *Router) stoppedAppImages(ctx context.Context) ([]string, error) {
 	var out []string
 	for _, svc := range services {
 		if svc.Suspended {
+			// The content ID too: a tag moved since the deploy leaves the sleeping image dangling.
 			out = append(out, svc.Image)
+			if id := svc.LocalImageID(); id != "" {
+				out = append(out, id)
+			}
 		}
 	}
 	return out, nil

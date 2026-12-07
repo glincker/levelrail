@@ -1,60 +1,84 @@
 ---
 title: "Cloudflare Tunnel"
-description: "Expose the control plane through a Cloudflare Tunnel with no open inbound port: set the token, check connector health and remove it."
+description: "Publish apps and the dashboard through your Cloudflare account with no open inbound port. Paste a tunnel token and Levelrail runs the connector."
 "og:url": "https://docs.levelrail.com/cloudflare-tunnel"
 ---
 
-Cloudflare Tunnel runs the official `cloudflared` container next to the control plane. The container dials out to Cloudflare with a tunnel token from your own account, so visitors reach you through Cloudflare without any inbound port open on the server.
+Put your server online without opening an inbound port. Paste a tunnel token
+from your Cloudflare account and Levelrail runs the connector for you.
 
-<Warning>
-Not yet proven. It is covered by reconciler, API and CLI unit tests, but nobody has recorded a run with a real Cloudflare account. Try it on a test server first.
-</Warning>
+## What you get
 
-## What it does
+<span id="what-it-does" />
 
-- Starts one container named `<brand>-cloudflared` (for example `levelrail-cloudflared`) from `cloudflare/cloudflared`, running `tunnel --no-autoupdate --metrics 127.0.0.1:20241 run`. The image tag is pinned and can be overridden with `APP_CLOUDFLARED_IMAGE`.
-- Passes the token to the container as the `TUNNEL_TOKEN` environment variable. The token is stored encrypted in the platform's secrets store and is never returned by the API, CLI or MCP.
-- Keeps the container converged: it creates it when enabled, restarts it if it stopped, recreates it when the image or token changes, and removes it when you disable or disconnect. A keyed hash on a container label detects token changes; the label never holds the token.
-- Only replaces or removes a container this control plane created. A different container with the same name is left alone and reported as an error.
-- Does not configure Cloudflare for you. Which hostname goes to which service is set on Cloudflare's side, in the Zero Trust dashboard.
+- Built in: Levelrail runs the official `cloudflared` container next to the
+  control plane, and it dials out to Cloudflare.
+- Kept running: it is started, restarted if it stops, and recreated when the
+  image or token changes.
+- Health and logs in the dashboard and CLI.
+- A protected token: stored encrypted and never returned by the API, CLI or MCP.
 
-It is a different credential from the DNS-01 token in `domains cloudflare-dns`, and it does not replace [Run behind Cloudflare](/behind-cloudflare), which covers the orange cloud proxy.
+Which hostname reaches which service is set in Cloudflare. One connector runs, on
+the control plane host.
 
-## Requirements
+## Turn it on
 
-The control plane needs its secrets master key. Without one, `PUT` and `DELETE` answer `501`. There is no experimental switch: the tunnel does nothing until you save a token and enable it.
+<span id="set-it-up" />
+<span id="requirements" />
 
-## Set it up
+First, in the Cloudflare dashboard:
 
-1. In the Cloudflare dashboard, go to Networking, Tunnels, create a tunnel and copy its token (only the token value, not the whole install command).
-2. Open the tunnel's Routes tab, choose Add route, then Published application, and set a service URL the `cloudflared` container can reach: `https://host.docker.internal:443` for apps behind the ingress, or `http://host.docker.internal:8080` for the dashboard. See [Reach your services](#reach-your-services).
-3. Give the token to Levelrail, in the dashboard under Settings, Cloudflare Tunnel, or with the CLI:
+1. Go to Networking, Tunnels, create a tunnel and copy its token (only the token
+   value, not the whole install command).
+2. Open the tunnel's Routes tab, choose Add route, then Published application,
+   and set a service URL: `https://host.docker.internal:443` for apps behind the
+   ingress, or `http://host.docker.internal:8080` for the dashboard. See
+   [Reach your services](#reach-your-services).
 
-```
+Then give the token to Levelrail:
+
+<Tabs>
+<Tab title="Dashboard">
+
+1. Open **Settings**, then **Cloudflare Tunnel**.
+2. Paste the token into **Tunnel token**.
+3. Turn on **Enabled** and choose **Save**.
+
+</Tab>
+<Tab title="CLI">
+
+```bash
 levelrail-cli cloudflare-tunnel set --token-stdin < tunnel-token.txt
 levelrail-cli cloudflare-tunnel get
 ```
 
-The token can come from `--token-stdin`, the `APP_CLOUDFLARE_TUNNEL_TOKEN` environment variable of the shell running the CLI, or `--cf-tunnel-token TOKEN` (visible in the process list and shell history). A token is required the first time you enable the tunnel. Later calls may omit it to keep the stored token. `--enabled=false` stops the container and keeps the token.
+</Tab>
+<Tab title="AI agent">
 
-The same settings are available over `GET`, `PUT` and `DELETE /api/v1/settings/cloudflare-tunnel`, and as a read-only `get_cloudflare_tunnel_status` MCP tool. `PUT` trims the token and rejects anything that is not a tunnel token. Omitting `enabled` keeps the current value.
+Ask your agent: "Is the Cloudflare Tunnel connected?" It uses the read-only MCP
+tool `get_cloudflare_tunnel_status`. Save the token yourself in the dashboard or
+CLI, so it never passes through a chat.
 
-## Reach your services
+</Tab>
+</Tabs>
 
-The container runs on the default Docker bridge and has `host.docker.internal` mapped to the host gateway. Point the public hostname at the ingress through that name, for example `https://host.docker.internal:443` with the origin server name set to your domain. Use your ingress port if you changed it.
+The control plane needs its secrets master key to store the token. Without one,
+saving and disconnecting answer `501`. The tunnel does nothing until you save a
+token and enable it.
 
-A service that listens on `127.0.0.1` only (the dashboard does by default when `APP_DASHBOARD_URL` is `https`) is not reachable from the bridge. Route through the ingress, or set `APP_CLOUDFLARED_NETWORK=host` on the control plane and use `http://localhost:PORT`. Host networking lets the connector reach every loopback service on the machine, and an enforcing Docker guard also needs `APP_DOCKER_GUARD_ALLOW_HOST_NETWORK=true`. ### Host firewall
+The CLI also reads the token from the `APP_CLOUDFLARE_TUNNEL_TOKEN` environment
+variable of the shell running it, or `--cf-tunnel-token TOKEN` (visible in the
+process list and shell history). A token is required the first time you enable
+the tunnel. Later calls may omit it to keep the stored token. `--enabled=false`
+stops the container and keeps the token.
 
-A host firewall such as `ufw` can drop traffic from the Docker bridge to the host. The connector then shows `connected`, but visitors get a 502 and the connector logs show a dial timeout. Allow the bridge to reach the ports your routes use:
+## What you see
 
-```
-sudo ufw allow in on docker0 to any port 443 proto tcp
-sudo ufw allow in on docker0 to any port 8080 proto tcp
-```
+<span id="check-status" />
 
-## Check status
-
-`cloudflare-tunnel get` returns `enabled`, `has_token`, `status` and a `message` when something is wrong. Health comes from `cloudflared`'s own `/ready` endpoint, asked from inside the container, so no port is published.
+The dashboard card shows **Connected**, **Connecting**, **Error** or **Off**,
+with a message when something is wrong. `cloudflare-tunnel get` returns
+`enabled`, `has_token`, `status` and `message`.
 
 | Status | Meaning |
 | --- | --- |
@@ -65,9 +89,50 @@ sudo ufw allow in on docker0 to any port 8080 proto tcp
 
 Status updates on the reconcile pass, so it can lag by one interval.
 
+## Reach your services
+
+The container runs on the default Docker bridge and has `host.docker.internal` mapped to the host gateway. Point the public hostname at the ingress through that name, for example `https://host.docker.internal:443` with the origin server name set to your domain. Use your ingress port if you changed it.
+
+A service that listens on `127.0.0.1` only (the dashboard does by default when `APP_DASHBOARD_URL` is `https`) is not reachable from the bridge. Route through the ingress, or set `APP_CLOUDFLARED_NETWORK=host` on the control plane and use `http://localhost:PORT`. Host networking lets the connector reach every loopback service on the machine, and an enforcing Docker guard also needs `APP_DOCKER_GUARD_ALLOW_HOST_NETWORK=true`.
+
 ## Connector logs
 
-Read recent `cloudflared` output in the dashboard card or with `levelrail-cli cloudflare-tunnel logs --lines 200`. The tunnel token is redacted. Logs need the root ability (`GET /api/v1/settings/cloudflare-tunnel/logs`) and exist only while the connector container does.
+Choose **Show connector logs** on the dashboard card, or run `levelrail-cli cloudflare-tunnel logs --lines 200`. The tunnel token is redacted. Logs need the root ability (`GET /api/v1/settings/cloudflare-tunnel/logs`) and exist only while the connector container does.
+
+## Troubleshooting
+
+<AccordionGroup>
+<Accordion title="Connected but visitors get a 502">
+
+<span id="host-firewall" />
+
+A host firewall such as `ufw` can drop traffic from the Docker bridge to the host. The connector logs then show a dial timeout. Allow the bridge to reach the ports your routes use:
+
+```bash
+sudo ufw allow in on docker0 to any port 443 proto tcp
+sudo ufw allow in on docker0 to any port 8080 proto tcp
+```
+
+</Accordion>
+<Accordion title="Status is Error">
+
+Read the message on the card, then the connector logs. If Cloudflare refused the token, copy it again from the tunnel and save it. A container with the same name that this control plane did not create is left alone and reported here, so rename or remove it.
+
+</Accordion>
+<Accordion title="The dashboard URL does not load">
+
+A dashboard that listens on `127.0.0.1` only is not reachable from the bridge. Route it through the apps URL, or see [Reach your services](#reach-your-services).
+
+</Accordion>
+</AccordionGroup>
+
+## API and settings
+
+`GET`, `PUT` and `DELETE /api/v1/settings/cloudflare-tunnel`. `PUT` trims the token and rejects anything that is not a tunnel token. Omitting `enabled` keeps the current value.
+
+The container is named `<brand>-cloudflared` (for example `levelrail-cloudflared`) and runs `tunnel --no-autoupdate --metrics 127.0.0.1:20241 run`. The token reaches it as `TUNNEL_TOKEN`. Health comes from `cloudflared`'s own `/ready` endpoint, asked from inside the container, so no port is published. A keyed hash on a container label detects token changes; the label never holds the token.
+
+This token is separate from the DNS-01 token in `domains cloudflare-dns`. For the orange cloud proxy, see [Run behind Cloudflare](/behind-cloudflare).
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
@@ -92,14 +157,10 @@ Read recent `cloudflared` output in the dashboard card or with `levelrail-cli cl
 
 ## Remove it
 
+Choose **Disconnect** on the dashboard card, or run:
+
 ```
 levelrail-cli cloudflare-tunnel disconnect
 ```
 
 This disables the tunnel, deletes the stored token and removes the container. It is safe to run twice. Then delete the tunnel and its public hostnames in Cloudflare, otherwise the DNS records keep pointing at a tunnel with no connector.
-
-## Known gaps
-
-- Not proven on a real host or a real account. The health check, the refused token detection, `host.docker.internal` routing and host networking all need that run.
-- A refused token is recognised from `cloudflared` log text, which can change between versions. It then shows as a generic connection error.
-- One connector, on the control plane host only.

@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { AsleepStatus } from '../apps/AsleepStatus'
 import type {
   ProjectTopologyEdge,
   ProjectTopologyNode,
@@ -45,8 +46,11 @@ export function InfraCanvasPanel({
           <p className="truncate font-medium text-foreground">{node.label}</p>
           <p className="text-xs text-muted-foreground">
             {t(`kind.${node.kind}`)}
-            {node.status ? ` · ${t(`status.${health}`)}` : ''}
+            {node.status && health !== 'asleep'
+              ? ` · ${t(`status.${health}`)}`
+              : ''}
           </p>
+          {health === 'asleep' ? <AsleepStatus /> : null}
         </div>
         <Button
           variant="ghost"

@@ -163,7 +163,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: create app: check stack name failed", merr, slog.String("name", req.Name))
 		return
 	} else if taken {
-		writeError(w, http.StatusConflict, rt.nameTakenMessage(r.Context(), req.Name))
+		rt.writeNameTaken(r.Context(), w, req.Name, "an app with this name already exists")
 		return
 	}
 
@@ -226,7 +226,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	// row below doesn't exist yet.
 	// The checks above ran unlocked; a clone or compose deploy may have taken the name since.
 	if ferr := rt.appNameFree(r.Context(), req.Name); errors.Is(ferr, errAppNameTaken) {
-		writeError(w, http.StatusConflict, rt.nameTakenMessage(r.Context(), req.Name))
+		rt.writeNameTaken(r.Context(), w, req.Name, "an app with this name already exists")
 		return
 	} else if ferr != nil {
 		rt.internalError(w, "api: create app: recheck name failed", ferr, slog.String("name", req.Name))

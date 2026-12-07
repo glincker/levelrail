@@ -1647,7 +1647,7 @@ Roll back with the data using "levelrail-cli apps rollback <app-name> --with-dat
 
 ## levelrail-cli apps sleep
 
-Subcommands: disable, enable, history, list, now, status, wake
+Subcommands: disable, enable, history, list, now, status, suggest, wake
 
 ```
 Usage:
@@ -1655,6 +1655,7 @@ Usage:
   levelrail-cli apps sleep disable <app-name>                never sleep (wakes the app first if it is asleep)
   levelrail-cli apps sleep list                              every app with sleep on, which are asleep, and the memory freed
   levelrail-cli apps sleep status <app-name>                 show the setting, awake or asleep since when, and measured savings over 7 and 30 days
+  levelrail-cli apps sleep suggest <app-name>                whether the app sat idle long enough to be worth sleeping, and the command to turn it on
   levelrail-cli apps sleep history <app-name> [--since 7d] [--limit N]   when the app slept and woke, and why
   levelrail-cli apps sleep now <app-name>                    put the app to sleep now instead of waiting for the idle time
   levelrail-cli apps sleep wake <app-name>                   start a sleeping app now

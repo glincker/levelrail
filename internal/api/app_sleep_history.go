@@ -86,6 +86,11 @@ func wakeRequestEvent(r *http.Request, name string, slept, now time.Time) store.
 // finishWake stamps the wake's latency once the app is healthy, or records a
 // wake_failed row when it never became ready within the hold timeout.
 func (rt *Router) finishWake(ctx context.Context, name string, id int64, start time.Time, hold time.Duration, ready bool, reason string) {
+	rt.settleWake(ctx, name, id, start, hold, ready, reason, false)
+}
+
+// settleWake is finishWake; late means the extra watch after a hold timeout already ran.
+func (rt *Router) settleWake(ctx context.Context, name string, id int64, start time.Time, hold time.Duration, ready bool, reason string, late bool) {
 	s := rt.sleepEvents()
 	if s == nil || id == 0 {
 		return
@@ -94,6 +99,16 @@ func (rt *Router) finishWake(ctx context.Context, name string, id int64, start t
 		if err := s.SetSleepEventLatency(ctx, id, time.Since(start).Milliseconds()); err != nil {
 			rt.logger.Warn("api: record wake latency failed", slog.String("app", name), slog.String("error", err.Error()))
 		}
+		return
+	}
+	// A hold that ran out is not a failed wake by itself: keep watching up to the cap.
+	cfg := appsleep.ConfigFromEnv(nil)
+	if left := cfg.HoldMax - time.Since(start); !late && left > 0 {
+		go func() {
+			ctx := context.WithoutCancel(ctx)
+			_, ready := rt.holdUntilReady(ctx, name, "", start, left, cfg.WakeProbeInterval)
+			rt.settleWake(ctx, name, id, start, hold, ready, reason, true)
+		}()
 		return
 	}
 	detail := "app was not healthy within " + hold.String()
@@ -109,6 +124,19 @@ func (rt *Router) finishWake(ctx context.Context, name string, id int64, start t
 	rt.recordSleepEvent(ctx, store.SleepEvent{ServiceName: name, Kind: store.SleepEventWakeFailed, At: time.Now(), Reason: reason, Detail: detail, Actor: "system"})
 }
 
+// holdWithStableWindow adds the app's deploy stability window to hold, capped
+// at HoldMax: a changed release is not Ready until it has stayed up that long.
+func (rt *Router) holdWithStableWindow(ctx context.Context, name string, cfg appsleep.Config, hold time.Duration) time.Duration {
+	eff := rt.deployGateDefaults
+	if rt.deployGate != nil {
+		_, eff, _ = rt.effectiveSafety(ctx, name)
+	}
+	if eff.StableWindow <= 0 {
+		return hold
+	}
+	return min(hold+eff.StableWindow, max(cfg.HoldMax, hold))
+}
+
 // watchWake measures a wake's latency in the background for callers that
 // answer before the app is ready.
 func (rt *Router) watchWake(name string, id int64, start time.Time, reason string) {
@@ -116,7 +144,7 @@ func (rt *Router) watchWake(name string, id int64, start time.Time, reason strin
 		return
 	}
 	cfg := appsleep.ConfigFromEnv(nil)
-	hold := cfg.HoldTimeout(rt.wakeTiming(context.Background(), name).ReadyP95Ms)
+	hold := rt.holdWithStableWindow(context.Background(), name, cfg, cfg.HoldTimeout(rt.wakeTiming(context.Background(), name).ReadyP95Ms))
 	go func() {
 		ctx := context.Background()
 		phases, ready := rt.holdUntilReady(ctx, name, "", start, hold, cfg.WakeProbeInterval)

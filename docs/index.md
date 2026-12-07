@@ -34,6 +34,12 @@ The control plane idles at 223 MB of RAM on a 1 vCPU Ampere A1 VM, measured 2026
 </CardGroup>
 
 <CardGroup cols={2}>
+  <Card title="Sleep when idle" icon="/assets/icons/scales.svg" href="/sleep-when-idle">
+    Idle apps stop, use no memory or CPU, and wake on the next request.
+  </Card>
+  <Card title="Cloudflare Tunnel" icon="/assets/icons/shield-check.svg" href="/cloudflare-tunnel">
+    Publish through your Cloudflare account with no open inbound port.
+  </Card>
   <Card title="Lower infrastructure cost" icon="/assets/icons/scales.svg" href="/lower-infrastructure-cost">
     Where cost drops: one control plane, commodity servers, sleep when idle.
   </Card>
@@ -52,6 +58,8 @@ The control plane idles at 223 MB of RAM on a 1 vCPU Ampere A1 VM, measured 2026
 
 - **Ship with git push.** Dockerfile, Compose and Railpack builds, previews, rollback. See [Deploying apps](/deploying-apps).
 - **Templates.** 570+ templates in the catalog (574 catalog entries: 565 active, 9 deprecated). See [Template catalog](/template-catalog).
+- **Sleep when idle.** Idle apps use no memory or CPU and wake on request. See [Sleep when idle](/sleep-when-idle).
+- **Cloudflare Tunnel.** No open inbound port. See [Cloudflare Tunnel](/cloudflare-tunnel).
 - **Automatic HTTPS and edge.** Ingress, firewall, rate limits. See [Domains and ingress](/domains-and-ingress) and [Firewall](/firewall).
 - **Spin up nodes on any cloud.** Six providers. See [Node provisioning](/node-provisioning) and [Cloud integrations](/cloud-integrations).
 - **Managed databases and backups.** 13 engines, restore drills. See [Managed databases](/managed-databases).

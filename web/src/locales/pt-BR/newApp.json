@@ -461,6 +461,7 @@
     "errors": {
       "tooLarge": "Este site ultrapassa os limites de envio. Remova arquivos grandes de que não precisa, ou peça a um administrador para aumentar os limites.",
       "rejected": "O envio foi rejeitado.",
+      "nameHeld": "Um app excluído recentemente ainda usa esse nome. Restaure-o ou apague-o definitivamente em Excluídos recentemente, ou escolha outro nome.",
       "nameTaken": "Já existe um site ou app com esse nome. Altere o nome acima e tente novamente.",
       "network": "O envio foi interrompido. Verifique sua conexão e tente novamente.",
       "tooManyFiles": "Essa pasta tem arquivos demais para um único envio. Compacte em zip uma pasta de saída de build menor.",

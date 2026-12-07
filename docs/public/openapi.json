@@ -1337,6 +1337,7 @@
             "description": "Stable machine readable code.",
             "enum": [
               "alert_rule_invalid",
+              "app_name_held",
               "app_name_taken",
               "app_not_found",
               "apply_disabled",

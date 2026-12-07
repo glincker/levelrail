@@ -453,6 +453,7 @@
     "errors": {
       "tooLarge": "Diese Website überschreitet die Upload-Limits. Entfernen Sie große Dateien, die Sie nicht brauchen, oder bitten Sie einen Admin, die Limits zu erhöhen.",
       "rejected": "Der Upload wurde abgelehnt.",
+      "nameHeld": "Eine kürzlich gelöschte App belegt diesen Namen noch. Stellen Sie sie unter „Kürzlich gelöscht“ wieder her oder löschen Sie sie endgültig, oder wählen Sie einen anderen Namen.",
       "nameTaken": "Eine Website oder App mit diesem Namen existiert bereits. Ändern Sie oben den Namen und versuchen Sie es erneut.",
       "network": "Der Upload wurde unterbrochen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "tooManyFiles": "Dieser Ordner hat zu viele Dateien für ein Ablegen. Packen Sie stattdessen einen kleineren Build-Ausgabeordner als Zip.",

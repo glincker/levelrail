@@ -304,7 +304,7 @@ func (rt *Router) refuseForeignServiceNames(ctx context.Context, w http.Response
 			if !taken {
 				continue
 			}
-			writeError(w, http.StatusConflict, "an app named "+n+" already exists")
+			rt.writeNameTaken(ctx, w, n, "an app named "+n+" already exists")
 			return false
 		}
 		if err != nil {

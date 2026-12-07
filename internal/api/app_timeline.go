@@ -157,7 +157,7 @@ func (rt *Router) handleAppTimeline(w http.ResponseWriter, r *http.Request) {
 
 func eventTimelineItem(e store.AppEvent) timelineItem {
 	return timelineItem{
-		ID: e.ID, At: e.CreatedAt.UTC(), Kind: e.Kind, Status: timelineInfo,
+		ID: e.ID, At: e.CreatedAt.UTC(), Kind: e.Kind, Status: appEventStatus(e.Kind),
 		Actor: e.Actor, Title: e.Title, Detail: e.Detail,
 	}
 }
@@ -179,6 +179,13 @@ func attemptTimelineItems(attempts []store.DeployAttempt) []timelineItem {
 
 func isRollbackAttempt(a store.DeployAttempt, older []store.DeployAttempt) bool {
 	return changes.IsRollbackAttempt(a, older)
+}
+
+func appEventStatus(kind string) string {
+	if kind == store.AppEventWakeFailed {
+		return timelineFailed
+	}
+	return timelineInfo
 }
 
 func attemptTimelineItem(a store.DeployAttempt, rollback bool) timelineItem {

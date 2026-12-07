@@ -34,6 +34,7 @@
     "create": "Crear y publicar",
     "creating": "Trabajando...",
     "cancel": "Cancelar",
+    "nameHeld": "Una aplicación eliminada recientemente todavía tiene ese nombre. Restáurala o elimínala definitivamente en Eliminadas recientemente, o elige otro nombre.",
     "nameTaken": "Ese nombre ya está en uso.",
     "failed": "No se pudo crear el sitio: {{message}}",
     "mode": "Empezar desde",

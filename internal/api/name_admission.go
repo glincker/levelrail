@@ -63,7 +63,7 @@ func (rt *Router) admitServiceNames(w http.ResponseWriter, r *http.Request, name
 			case errors.Is(err, spec.ErrReservedNamespace):
 				writeError(w, http.StatusBadRequest, "service name "+n+" is reserved")
 			case errors.Is(err, errAppNameTaken):
-				writeError(w, http.StatusConflict, "an app named "+n+" already exists")
+				rt.writeNameTaken(r.Context(), w, n, "an app named "+n+" already exists")
 			default:
 				rt.internalError(w, "api: admit service name failed", err)
 			}

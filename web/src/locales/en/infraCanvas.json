@@ -32,6 +32,7 @@
     "deploying": "Deploying",
     "failed": "Failed",
     "idle": "No status",
+    "asleep": "Asleep",
     "draft": "Draft, not applied yet"
   },
   "toolbar": {

@@ -152,6 +152,10 @@ func (rt *Router) mobileOverviewApps(r *http.Request) ([]mobileOverviewApp, int,
 	if err != nil {
 		return nil, 0, err
 	}
+	sleeping, err := rt.sleepingApps(r.Context())
+	if err != nil {
+		return nil, 0, err
+	}
 	latest := map[string]store.LatestDeploymentStatus{}
 	if ls, ok := rt.deployAttempts.(latestDeploymentStore); ok {
 		if latest, err = ls.LatestDeploymentsFor(r.Context(), names); err != nil {
@@ -160,7 +164,7 @@ func (rt *Router) mobileOverviewApps(r *http.Request) ([]mobileOverviewApp, int,
 	}
 	out := make([]mobileOverviewApp, 0, len(svcs))
 	for _, s := range svcs {
-		a := mobileOverviewApp{Name: s.Name, Status: summarizeAppConditions(conds[applicationControllerName(s.Name)])}
+		a := mobileOverviewApp{Name: s.Name, Status: withSleepStatus(summarizeAppConditions(conds[applicationControllerName(s.Name)]), sleeping[s.Name])}
 		if len(s.Domains) > 0 {
 			a.URL = "https://" + s.Domains[0]
 		}

@@ -34,6 +34,7 @@
     "create": "Erstellen und veröffentlichen",
     "creating": "Wird verarbeitet...",
     "cancel": "Abbrechen",
+    "nameHeld": "Eine kürzlich gelöschte App belegt diesen Namen noch. Stellen Sie sie unter „Kürzlich gelöscht“ wieder her oder löschen Sie sie endgültig, oder wählen Sie einen anderen Namen.",
     "nameTaken": "Dieser Name ist bereits vergeben.",
     "failed": "Die Website konnte nicht erstellt werden: {{message}}",
     "mode": "Starten mit",

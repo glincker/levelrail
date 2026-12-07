@@ -92,6 +92,9 @@ func (db *DB) AddSleepEvent(ctx context.Context, e SleepEvent) (int64, error) {
 		return 0, fmt.Errorf("store: add sleep event for %q: %w", e.ServiceName, err)
 	}
 	id, _ := res.LastInsertId()
+	if e.Kind == SleepEventWakeFailed && e.ResourceKind == SleepResourceApp {
+		db.noteWakeFailed(ctx, e.ServiceName, e.Detail)
+	}
 	_, err = db.ExecContext(ctx, `
 		DELETE FROM sleep_events WHERE service_name = ? AND resource_kind = ? AND id NOT IN (
 			SELECT id FROM sleep_events WHERE service_name = ? AND resource_kind = ? ORDER BY at DESC, id DESC LIMIT ?)
@@ -121,6 +124,9 @@ func (db *DB) RecordWakeFailure(ctx context.Context, name, detail string, since 
 		return false, fmt.Errorf("store: record wake failure for %q: %w", name, err)
 	}
 	n, _ := res.RowsAffected()
+	if n > 0 {
+		db.noteWakeFailed(ctx, name, detail)
+	}
 	return n > 0, nil
 }
 

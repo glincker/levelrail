@@ -32,6 +32,7 @@
     "deploying": "Déploiement en cours",
     "failed": "Échec",
     "idle": "Aucun statut",
+    "asleep": "En veille",
     "draft": "Brouillon, pas encore appliqué"
   },
   "toolbar": {

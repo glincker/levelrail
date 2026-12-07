@@ -6,6 +6,7 @@ package main
 // where the registry holds only the code, error_codes_text.go fills those.
 var registeredErrorCodes = []errorCodeInfo{
 	{Code: "alert_rule_invalid", Source: "plan and apply", Why: "An AlertRule lacks the fields its type needs.", Fix: ""},
+	{Code: "app_name_held", Source: "api", Why: "", Fix: ""},
 	{Code: "app_name_taken", Source: "api", Why: "", Fix: ""},
 	{Code: "app_not_found", Source: "api", Why: "", Fix: ""},
 	{Code: "apply_disabled", Source: "plan and apply", Why: "Applying changes through this API is switched off on this server.", Fix: ""},

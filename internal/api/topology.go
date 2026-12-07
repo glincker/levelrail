@@ -106,9 +106,14 @@ func (rt *Router) respondTopology(w http.ResponseWriter, r *http.Request, allSer
 		return
 	}
 
+	sleeping, err := rt.sleepingApps(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: get topology: list sleeping apps failed", err, slog.String("path", r.URL.Path))
+		return
+	}
 	appStatus := make(map[string]appStatusSummary, len(services))
 	for _, s := range services {
-		appStatus[s.Name] = summarizeAppConditions(conditionsByController[applicationControllerName(s.Name)])
+		appStatus[s.Name] = withSleepStatus(summarizeAppConditions(conditionsByController[applicationControllerName(s.Name)]), sleeping[s.Name])
 	}
 	dbStatus := make(map[string]appStatusSummary, len(databases))
 	for _, d := range databases {

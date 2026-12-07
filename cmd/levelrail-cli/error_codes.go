@@ -31,6 +31,7 @@ var apiCodeText = map[string]struct{ why, fix string }{
 	"app_not_found":                        {"No app has that name on this server.", "Run {prog} apps list and use one of the names shown."},
 	"database_not_found":                   {"No database has that name on this server.", "Run {prog} databases list and use one of the names shown."},
 	"node_not_found":                       {"No node has that id or name.", "Run {prog} nodes list and use one of the ids shown."},
+	"app_name_held":                        {"A deleted app still holds this name.", "Restore or permanently remove the deleted app, or choose another name."},
 	"app_name_taken":                       {"An app with this name already exists.", "Choose another app name, or work on the existing app."},
 	"database_name_taken":                  {"A database with this name already exists.", "Choose another database name, or use the existing one."},
 	"deploy_in_progress":                   {"A deploy for this app is already running.", "Wait for it to finish or cancel it, then deploy again."},

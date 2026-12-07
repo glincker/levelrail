@@ -2,8 +2,10 @@ package appsleep
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"sort"
 	"time"
 
@@ -79,35 +81,45 @@ func hasSleepRow(ctx context.Context, sleep any, name string) (store.AppSleep, b
 	return a, err == nil && a.IdleMinutes > 0
 }
 
-// stackStop stops every member of name's stack, dependents first, and
-// marks the ones with a sleep row as sleeping.
-func stackStop(ctx context.Context, sleep any, apps Apps, name string, now time.Time) error {
-	members := stackMembers(ctx, apps, name)
+// recordedStack is what a sleep of name stopped. A row asleep since before
+// members were recorded falls back to the whole stack so no member stays stopped.
+func recordedStack(ctx context.Context, apps Apps, name string, a store.AppSleep) []string {
+	if a.StackUnrecorded {
+		return stackMembers(ctx, apps, name)
+	}
+	return a.StackMembers
+}
+
+// stackRecorder is the optional store call that records what a stack sleep stopped.
+type stackRecorder interface {
+	SetAppSleepStack(ctx context.Context, serviceName string, members []string) error
+}
+
+// stackStop stops the given members, in depends_on order, dependents first.
+func stackStop(ctx context.Context, apps Apps, members []string) error {
 	for i := len(members) - 1; i >= 0; i-- {
-		m := members[i]
-		if _, ok := hasSleepRow(ctx, sleep, m); ok && m != name {
-			if s, ok := sleep.(interface {
-				SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
-			}); ok {
-				if err := s.SetAppSleeping(ctx, m, true, now); err != nil {
-					return err
-				}
-			}
-		}
-		if err := apps.UpdateServiceSuspended(ctx, m, true); err != nil {
+		if err := apps.UpdateServiceSuspended(ctx, members[i], true); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// stackStart starts every member of name's stack in depends_on order so the
+// stackStart starts the members the sleep recorded, in depends_on order so the
 // entry service comes up after what it needs. Sleeping marks clear first.
 // slept is when name went to sleep, used for members with no row of their own.
 func stackStart(ctx context.Context, sleep interface {
 	SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
-}, apps Apps, name string, slept, now time.Time) error {
-	members := stackMembers(ctx, apps, name)
+}, apps Apps, name string, recorded []string, slept, now time.Time) error {
+	members := recordedOrder(stackMembers(ctx, apps, name), recorded)
+	for _, m := range members {
+		if m == name {
+			continue
+		}
+		if err := mayWake(ctx, sleep, m); err != nil {
+			return fmt.Errorf("stack member %q cannot wake: %w", m, err)
+		}
+	}
 	markWaking(members...)
 	since := map[string]time.Time{}
 	var started []string
@@ -136,13 +148,19 @@ func stackStart(ctx context.Context, sleep interface {
 	}
 	for _, m := range members {
 		svc, err := apps.GetDesiredService(ctx, m)
-		stopped := err == nil && svc.Suspended
+		if errors.Is(err, store.ErrServiceNotFound) {
+			continue
+		}
+		if err != nil {
+			return fail(err)
+		}
+		if !svc.Suspended {
+			continue
+		}
 		if err := apps.UpdateServiceSuspended(ctx, m, false); err != nil {
 			return fail(err)
 		}
-		if stopped {
-			started = append(started, m)
-		}
+		started = append(started, m)
 	}
 	for _, m := range started {
 		if m == name {
@@ -155,6 +173,23 @@ func stackStart(ctx context.Context, sleep interface {
 		recordCompanionWake(ctx, sleep, m, at, now)
 	}
 	return nil
+}
+
+// recordedOrder keeps the recorded members in the stack's current depends_on
+// order; a recorded member no longer listed goes last.
+func recordedOrder(order, recorded []string) []string {
+	out := make([]string, 0, len(recorded))
+	for _, m := range order {
+		if slices.Contains(recorded, m) {
+			out = append(out, m)
+		}
+	}
+	for _, m := range recorded {
+		if !slices.Contains(out, m) {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 // stackPlan maps each opted-in app to its stack members (only multi-service

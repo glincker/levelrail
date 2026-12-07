@@ -37,6 +37,7 @@
     "create": "Create and publish",
     "creating": "Working...",
     "cancel": "Cancel",
+    "nameHeld": "A recently deleted app still holds that name. Restore or purge it under Recently deleted, or pick another name.",
     "nameTaken": "That name is already taken.",
     "failed": "Could not create the site: {{message}}",
     "mode": "Start from",
