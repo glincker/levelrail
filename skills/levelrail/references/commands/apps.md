@@ -799,7 +799,7 @@ Flags:
 
 ## levelrail-cli apps deploys
 
-Subcommands: attempts, build-report, cancel, compare, failed, gate, list, logs, pin, probes, promote, receipt, release-notes, rollback-to, show, stages, status, steps, timeline, unpin, url, wait, why
+Subcommands: attempts, build-report, cancel, compare, failed, gate, list, logs, pin, probes, promote, receipt, release-notes, rollback-to, share, shares, show, stages, status, steps, timeline, unpin, unshare, url, wait, why
 
 ```
 Usage:
@@ -1835,7 +1835,7 @@ Run "levelrail-cli apps vault-env <subcommand> -h" for a subcommand's own flags.
 
 ## levelrail-cli apps volumes
 
-Subcommands: attach, cp, detach, get, ls, rm
+Subcommands: attach, cp, detach, get, growth-check, ls, rm
 
 ```
 Usage:

@@ -25,6 +25,7 @@ import { CloudAccountAccess } from './CloudAccountAccess'
 import { DoctorPanel } from './DoctorPanel'
 import { OracleReloginCard } from './OracleReloginCard'
 import { CloudInstancesTab } from './CloudInstancesTab'
+import { ProviderMachinesTab } from './ProviderMachinesTab'
 import { CloudServicesTab } from './CloudServicesTab'
 import { CloudSpendCard } from './CloudSpendCard'
 import { CloudProviderMark } from './CloudProviderMark'
@@ -105,7 +106,11 @@ export function CloudAccountDetail({ id }: Readonly<{ id: string }>) {
       <Tabs defaultValue="overview">
         <TabsList aria-label={t('detail.tabs')}>
           <TabsTrigger value="overview">{t('detail.overview')}</TabsTrigger>
-          <TabsTrigger value="instances">{t('detail.instances')}</TabsTrigger>
+          <TabsTrigger value="instances">
+            {a.provider === 'hostinger'
+              ? t('detail.machines')
+              : t('detail.instances')}
+          </TabsTrigger>
           {a.provider === 'aws' ? (
             <TabsTrigger value="services">{t('detail.services')}</TabsTrigger>
           ) : null}
@@ -247,7 +252,11 @@ export function CloudAccountDetail({ id }: Readonly<{ id: string }>) {
           </section>
         </TabsContent>
         <TabsContent value="instances" className="pt-2">
-          <CloudInstancesTab accountId={id} provider={a.provider} />
+          {a.provider === 'hostinger' ? (
+            <ProviderMachinesTab accountId={id} />
+          ) : (
+            <CloudInstancesTab accountId={id} provider={a.provider} />
+          )}
         </TabsContent>
         {a.provider === 'aws' ? (
           <TabsContent value="services" className="pt-2">

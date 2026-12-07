@@ -64,5 +64,12 @@
       "due": "due",
       "failing": "failing"
     }
+  },
+  "providerWarning": {
+    "missing": "Missing at provider",
+    "destroying": "Being destroyed",
+    "destroyed": "Destroyed at provider",
+    "suspended": "Suspended",
+    "since": "Not seen since {{when}}"
   }
 }

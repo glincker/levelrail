@@ -65,7 +65,7 @@ func VerifyDomain(pub ed25519.PublicKey, domain, keyID, installID string, body [
 	if len(pub) != ed25519.PublicKeySize || keyID != KeyIDOf(pub) {
 		return ErrKeyMismatch
 	}
-	raw, err := base64.StdEncoding.DecodeString(sig)
+	raw, err := base64.StdEncoding.Strict().DecodeString(sig)
 	if err != nil {
 		return ErrBadSignature
 	}

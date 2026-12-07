@@ -129,7 +129,7 @@ func imageRepoOf(ref string) string {
 
 func appsRollbackUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps rollback <name> [--image IMAGE] [flags]
+  %[1]s apps rollback <name> [--image IMAGE] [--to DEPLOY_ID] [flags]
 
 Without --image, rolls back to the app's previous successful deploy.
 Points an existing app's desired image back at an older, already-built
@@ -153,6 +153,7 @@ Flags:
   --yes, -y                  same as --confirm
   --release string           roll back to this release id of the app, from "releases list" (server needs APP_RELEASE_BINDINGS=on)
   --with-data                restore the pre-deploy database snapshot into new databases, swap the app's links and roll back the code (--deploy ID picks the deploy to undo)
+  --to string                alias of --deploy with --with-data
   --confirm NAME             with --with-data: type the app name to confirm
   --dry-run                  with --with-data: show what would be lost and change nothing
   --diff                     show what this rollback would change against the last successful deploy, then exit without rolling back

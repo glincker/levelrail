@@ -1324,6 +1324,7 @@ Endpoints for:
 | POST | /api/v1/nodes/certificates/renew | AbilityRoot | handleBulkRenewNodeCertificates |
 | GET | /api/v1/nodes/{id}/ssh-host-key | AbilityRoot | handleGetNodeSSHHostKey |
 | POST | /api/v1/nodes/{id}/ssh-host-key/accept | AbilityRoot | handleAcceptNodeSSHHostKey |
+| POST | /api/v1/nodes/{id}/release | AbilityRoot | handleReleaseNode |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -2906,6 +2907,28 @@ Routes that do not fit an existing group.
 | GET | /api/v1/access/effective | AbilityRead | handleEffectiveAccess |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
+| GET | /api/v1/cloud-accounts/{id}/machines | Public | handleListProviderMachines |
+| GET | /api/v1/cloud-accounts/{id}/machines/{mid} | Public | handleGetProviderMachine |
+| GET | /api/v1/cloud-accounts/{id}/machines/{mid}/firewall | Public | handleGetProviderFirewall |
+| POST | /api/v1/cloud-accounts/{id}/machines/{mid}/firewall/sync | Public | handleSyncProviderFirewall |
+| GET | /api/v1/provider-pool/ssh-key | AbilityRoot | handleGetAdoptSSHKey |
+| GET | /api/v1/provider-pool/adoptions | AbilityRoot | handleListAdoptions |
+| GET | /api/v1/provider-pool/adoptions/{id} | AbilityRoot | handleGetAdoption |
+| POST | /api/v1/provider-pool/adoptions/{id}/cancel | AbilityRoot | handleCancelAdoption |
+| POST | /api/v1/cloud-accounts/{id}/machines/adopt | Public | handleAdoptProviderMachines |
+| POST | /api/v1/cloud-accounts/{id}/machines/{mid}/adopt | Public | handleAdoptProviderMachine |
+| GET | /api/v1/connection-profiles | AbilityRead | handleListConnectionProfiles |
+| POST | /api/v1/connection-profiles | AbilityRoot | handleCreateConnectionProfile |
+| GET | /api/v1/connection-profiles/export | AbilityRoot | handleExportConnectionProfiles |
+| POST | /api/v1/connection-profiles/export/sealed | AbilityRoot | handleExportSealedConnectionProfiles |
+| POST | /api/v1/connection-profiles/import | AbilityRoot | handleImportConnectionProfiles |
+| GET | /api/v1/connection-profiles/trusted-instances | AbilityRoot | handleListTrustedInstances |
+| POST | /api/v1/connection-profiles/trusted-instances | AbilityRoot | handleAddTrustedInstance |
+| DELETE | /api/v1/connection-profiles/trusted-instances/{key_id} | AbilityRoot | handleDeleteTrustedInstance |
+| POST | /api/v1/connection-profiles/{id}/claim | AbilityRoot | handleClaimProfile |
+| GET | /api/v1/connection-profiles/{id} | AbilityRead | handleGetConnectionProfile |
+| PATCH | /api/v1/connection-profiles/{id} | AbilityRoot | handlePatchConnectionProfile |
+| DELETE | /api/v1/connection-profiles/{id} | AbilityRoot | handleDeleteConnectionProfile |
 | GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also

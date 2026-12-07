@@ -20,6 +20,8 @@ import { OracleCredentialForm } from '../nodeProviders/OracleCredentialForm'
 import { CloudProviderMark } from './CloudProviderMark'
 import { DigitalOceanConnect } from './DigitalOceanConnect'
 import { DoctorPanel } from './DoctorPanel'
+import { ConnectionProfilesSection } from './ConnectionProfilesSection'
+import { HostingerConnect } from './HostingerConnect'
 
 const HEADING =
   'font-(family-name:--glinr-font-display) text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground'
@@ -41,6 +43,7 @@ export function CloudAccountsSection() {
         {actions.create ? (
           <div className="flex flex-wrap items-center gap-2">
             <DigitalOceanConnect />
+            <HostingerConnect />
             <Button
               variant="outline"
               size="sm"
@@ -143,6 +146,7 @@ export function CloudAccountsSection() {
           />
         </DialogContent>
       </Dialog>
+      <ConnectionProfilesSection />
     </section>
   )
 }

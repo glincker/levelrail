@@ -660,6 +660,9 @@ func (rt *Router) checkCloudAccount(ctx context.Context, a store.CloudAccount, v
 	if isOracleAccount(a) {
 		return rt.oracleCheckResult(ctx, a, value)
 	}
+	if a.Provider == providerHostinger {
+		return rt.hostingerCheckResult(ctx, value)
+	}
 	ok, _, scope := rt.testNodeProviderScope(ctx, a.Provider, value)
 	if ok {
 		return cloudCheckResult{OK: true, Class: cloudconn.ClassOK, Message: cloudCheckMessages[cloudconn.ClassOK]}

@@ -198,6 +198,7 @@ type Router struct {
 	nodeProviderCatalog    *providerCatalogCache       // always set (NewRouter constructs one unconditionally); purely in-memory, brief cache, see its own doc comment
 	providerCaps           providerCapCache            // zero value usable; in-memory permission probe cache and learned write results
 	oracleTestBase         string                      // plain HTTP fake endpoint for tests, empty in production
+	hostingerTestBase      string                      // plain HTTP fake endpoint for tests, empty in production
 	nodeProvisionerFactory NodeProvisionerFactory      // nil uses defaultNodeProvisionerFactory, overridable in this package's own tests
 	sshProvisions          SSHNodeProvisionStore       // always set, same "core Store interface" shape as nodeProvisions above
 	sshProvisioner         SSHProvisioner              // nil uses sshprovision.New(), overridable in this package's own tests

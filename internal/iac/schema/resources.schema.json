@@ -9,11 +9,11 @@
     "Project": "stable", "Environment": "stable", "Tag": "stable", "Node": "stable", "Setting": "stable",
     "Database": "stable", "App": "stable", "Domain": "stable",
     "LoadBalancer": "beta", "Pipeline": "beta", "AlertRule": "beta", "CronJob": "beta",
-    "CloudAccount": "beta", "CloudNetwork": "beta", "CloudInstance": "beta", "CloudBucket": "beta"
+    "CloudAccount": "beta", "CloudNetwork": "beta", "CloudInstance": "beta", "CloudBucket": "beta", "ConnectionProfile": "beta"
   },
   "properties": {
     "version": { "const": 1 },
-    "kind": { "enum": ["Project", "Environment", "Tag", "CloudAccount", "CloudNetwork", "CloudInstance", "CloudBucket", "Node", "Setting", "Database", "App", "Domain", "LoadBalancer", "Pipeline", "AlertRule", "CronJob"] },
+    "kind": { "enum": ["Project", "Environment", "Tag", "CloudAccount", "CloudNetwork", "CloudInstance", "CloudBucket", "Node", "ConnectionProfile", "Setting", "Database", "App", "Domain", "LoadBalancer", "Pipeline", "AlertRule", "CronJob"] },
     "metadata": { "$ref": "#/$defs/metadata" },
     "spec": { "type": "object" }
   },
@@ -27,6 +27,7 @@
     { "if": { "properties": { "kind": { "const": "CloudInstance" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/cloudInstanceSpec" } } } },
     { "if": { "properties": { "kind": { "const": "CloudBucket" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/cloudBucketSpec" } } } },
     { "if": { "properties": { "kind": { "const": "Node" } }, "required": ["kind"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/nodeSpec" } } } },
+    { "if": { "properties": { "kind": { "const": "ConnectionProfile" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/connectionProfileSpec" } } } },
     { "if": { "properties": { "kind": { "const": "Setting" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/settingSpec" } } } },
     { "if": { "properties": { "kind": { "const": "Database" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/databaseSpec" } } } },
     { "if": { "properties": { "kind": { "const": "App" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/appSpec" } } } },
@@ -243,6 +244,22 @@
             }
           }
         }
+      }
+    },
+    "connectionProfileSpec": {
+      "description": "How to reach a machine or provider account. Holds the name of a credential, never a value; a secret shaped value is rejected. Apply creates and updates profiles only and never adopts a machine.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "host": { "description": "Host name or address of the machine.", "type": "string", "maxLength": 253 },
+        "port": { "description": "SSH port. Defaults to 22.", "type": "integer", "minimum": 1, "maximum": 65535 },
+        "user": { "description": "SSH account name.", "type": "string", "maxLength": 32 },
+        "hostKeyFingerprint": { "description": "Pinned SSH host key fingerprint, SHA256:<base64>.", "type": "string", "pattern": "^SHA256:[A-Za-z0-9+/]{43}$" },
+        "labels": { "type": "object", "maxProperties": 32, "additionalProperties": { "type": "string", "maxLength": 128 } },
+        "provider": { "description": "Where the machine lives.", "enum": ["ssh", "hostinger", "oracle", "aws"] },
+        "accountId": { "description": "Id of the connected provider account.", "type": "string", "maxLength": 253 },
+        "machineId": { "description": "Id of the machine at the provider.", "type": "string", "maxLength": 253 },
+        "credentialName": { "description": "Name of the stored credential to use. Never a value.", "type": "string", "maxLength": 128 }
       }
     },
     "settingSpec": {

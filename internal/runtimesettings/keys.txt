@@ -935,6 +935,16 @@ projects.default_environment_name
 projects.import_max_bytes
 projects.import_max_concurrent
 projects.import_max_concurrent_global
+provider_pool.adoption_history
+provider_pool.call_timeout
+provider_pool.min_refresh_gap
+provider_pool.missing_after
+provider_pool.node_release_ttl
+provider_pool.profile_bundle_max_bytes
+provider_pool.profile_passphrase_min_length
+provider_pool.refresh_interval
+provider_pool.remove_key_after_adopt
+providers.hostinger.api_base_url
 provision.allow_unknown_price
 provision.capabilities.cache_ttl_seconds
 provision.capabilities.probe_concurrency

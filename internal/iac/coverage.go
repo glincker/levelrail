@@ -42,6 +42,7 @@ var coverageMatrix = []CoverageRow{
 	{Kind: KindCloudInstance, Feature: "cloud instance (beta, off by default)", Status: CoverageNotYet, Code: CodeUnavailable, Reason: "cloud provisioning is not enabled", Probe: cloudInstanceDoc},
 	{Kind: KindCloudBucket, Feature: "cloud bucket (beta, off by default)", Status: CoverageNotYet, Code: CodeUnavailable, Reason: "cloud provisioning is not enabled", Probe: cloudBucketDoc},
 	{Kind: KindNode, Feature: "labels and taints", Status: CoverageInFiles},
+	{Kind: KindConnectionProfile, Feature: "connection profiles: host, port, pinned host key, labels, provider reference and credential name (beta, create and update only)", Status: CoverageInFiles},
 	{Kind: KindSetting, Feature: "saved runtime settings (non-sensitive)", Status: CoverageInFiles},
 	{Kind: KindDatabase, Feature: "engine, version, project, pooler and backup schedules", Status: CoverageInFiles},
 	{Kind: KindDatabase, Feature: "database placement", Status: CoverageNotYet, Code: CodeSchemaUnknownField, Reason: unknownFn,

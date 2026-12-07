@@ -17,6 +17,7 @@ export function dnsProviderBrand(provider: string): string {
 
 const NODE_PROVIDER_BRAND: Record<string, string> = {
   hetzner: 'hetzner',
+  hostinger: 'hostinger',
   digitalocean: 'digitalocean',
   vultr: 'vultr',
   aws: 'aws',

@@ -16,6 +16,8 @@ func secretsKeysUsage(prog string) string {
   %[1]s secrets rotate-dek <app> [flags]
   %[1]s secrets rotate-dek --all [flags]
   %[1]s secrets key-policy [--max-age-days N] [--remind-every-days N] [flags]
+  %[1]s secrets key-drill [--candidate FILE] [flags]
+  %[1]s secrets key-escrow-check [--path FILE] [flags]
 
 key-status shows the master key age, each app's data key age and the
 last rotate-all run. rotate-dek replaces an app's data key (or every

@@ -1231,6 +1231,16 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_K8S_WORKLOADS_PAGE_SIZE` | [`k8s.workloads_page_size`](/runtime-settings#experimental) | `100` |
 | `APP_ONBOARDING_ENABLED` | [`onboarding.enabled`](/runtime-settings#experimental) | `true` |
 | `APP_ONBOARDING_RESTORE_REMINDER_DAYS` | [`onboarding.restore_reminder_days`](/runtime-settings#experimental) | `7` |
+| `APP_PROVIDER_POOL_ADOPTION_HISTORY` | [`provider_pool.adoption_history`](/runtime-settings#experimental) | `50` |
+| `APP_PROVIDER_POOL_CALL_TIMEOUT` | [`provider_pool.call_timeout`](/runtime-settings#experimental) | `20s` |
+| `APP_PROVIDER_POOL_MIN_REFRESH_GAP` | [`provider_pool.min_refresh_gap`](/runtime-settings#experimental) | `30s` |
+| `APP_PROVIDER_POOL_MISSING_AFTER` | [`provider_pool.missing_after`](/runtime-settings#experimental) | `3` |
+| `APP_NODE_RELEASE_TTL` | [`provider_pool.node_release_ttl`](/runtime-settings#experimental) | `15m` |
+| `APP_PROFILE_BUNDLE_MAX_BYTES` | [`provider_pool.profile_bundle_max_bytes`](/runtime-settings#experimental) | `1048576` |
+| `APP_PROFILE_PASSPHRASE_MIN_LENGTH` | [`provider_pool.profile_passphrase_min_length`](/runtime-settings#experimental) | `12` |
+| `APP_PROVIDER_POOL_REFRESH_INTERVAL` | [`provider_pool.refresh_interval`](/runtime-settings#experimental) | `5m` |
+| `APP_PROVIDER_POOL_REMOVE_KEY_AFTER_ADOPT` | [`provider_pool.remove_key_after_adopt`](/runtime-settings#experimental) | `true` |
+| `APP_PROVIDERS_HOSTINGER_API_BASE_URL` | [`providers.hostinger.api_base_url`](/runtime-settings#experimental) | `https://developers.hostinger.com` |
 | `APP_PROVISION_ALLOW_UNKNOWN_PRICE` | [`provision.allow_unknown_price`](/runtime-settings#experimental) | `false` |
 | `APP_PROVISION_CAPABILITIES_CACHE_TTL_SECONDS` | [`provision.capabilities.cache_ttl_seconds`](/runtime-settings#experimental) | `900` |
 | `APP_PROVISION_CAPABILITIES_PROBE_CONCURRENCY` | [`provision.capabilities.probe_concurrency`](/runtime-settings#experimental) | `4` |

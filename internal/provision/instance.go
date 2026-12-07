@@ -53,6 +53,9 @@ type Instance struct {
 	OCPUs      float64
 	MemoryGB   float64
 	PublicIPv4 string
+	// PublicIPv6 and OS are set by drivers whose API reports them.
+	PublicIPv6 string
+	OS         string
 	// PrivateIPv4 is set on list rows by drivers that resolve it; detail has its own copy.
 	PrivateIPv4 string
 	// IPNote says why the addresses are empty when the caller may not read them.
@@ -77,6 +80,8 @@ type InstanceDetail struct {
 	ResizeAdvisory string
 	// CompartmentID is set by drivers with compartments so callers can enforce scope.
 	CompartmentID string
+	// FirewallID is the firewall group attached to the machine, empty when none or unsupported.
+	FirewallID string
 }
 
 // InstanceEvent is one provider-side event or operation on an instance.
@@ -109,6 +114,46 @@ type InstanceManager interface {
 	InstanceEvents(ctx context.Context, id string, since time.Time) ([]InstanceEvent, error)
 }
 
+// SSHKey is one public key installed on an instance. Name is the key comment.
+type SSHKey struct {
+	Name string
+	Key  string
+}
+
+// KeyInstaller is optional: a driver that implements it can install and remove
+// SSH public keys on an existing instance.
+type KeyInstaller interface {
+	AddSSHKey(ctx context.Context, id, publicKey string) error
+	ListSSHKeys(ctx context.Context, id string) ([]SSHKey, error)
+	RemoveSSHKey(ctx context.Context, id, publicKey string) error
+}
+
+// FirewallRule is one inbound accept rule. Source is "any" or an IP, CIDR or range.
+type FirewallRule struct {
+	ID       string
+	Protocol string
+	Port     string
+	Source   string
+}
+
+// FirewallState is a firewall group as the provider reports it.
+type FirewallState struct {
+	ID     string
+	Name   string
+	Synced bool
+	Rules  []FirewallRule
+}
+
+// FirewallSyncer is optional: a driver that implements it can change rules on
+// an existing firewall group. Providers without rule names track ownership by
+// the caller: owned lists the rules this product created earlier.
+type FirewallSyncer interface {
+	FirewallState(ctx context.Context, firewallID string) (FirewallState, error)
+	// SyncFirewall makes the owned rules equal desired, never touching any other
+	// rule, then applies the group. It returns the owned rules now in place.
+	SyncFirewall(ctx context.Context, firewallID string, owned, desired []FirewallRule) ([]FirewallRule, error)
+}
+
 // InstanceVerb names one thing a driver may or may not do.
 type InstanceVerb string
 
@@ -128,6 +173,8 @@ const (
 	VerbKeepBootVol   InstanceVerb = "keep_boot_volume"
 	VerbEvents        InstanceVerb = "events"
 	VerbResizeByShape InstanceVerb = "resize_by_type"
+	VerbSSHKeys       InstanceVerb = "ssh_keys"
+	VerbFirewallSync  InstanceVerb = "firewall_sync"
 )
 
 // actionVerbs is the one table mapping an action kind to its verb.

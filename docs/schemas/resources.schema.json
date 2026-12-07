@@ -666,6 +666,66 @@
       ],
       "type": "object"
     },
+    "connectionProfileSpec": {
+      "additionalProperties": false,
+      "description": "How to reach a machine or provider account. Holds the name of a credential, never a value; a secret shaped value is rejected. Apply creates and updates profiles only and never adopts a machine.",
+      "properties": {
+        "accountId": {
+          "description": "Id of the connected provider account.",
+          "maxLength": 253,
+          "type": "string"
+        },
+        "credentialName": {
+          "description": "Name of the stored credential to use. Never a value.",
+          "maxLength": 128,
+          "type": "string"
+        },
+        "host": {
+          "description": "Host name or address of the machine.",
+          "maxLength": 253,
+          "type": "string"
+        },
+        "hostKeyFingerprint": {
+          "description": "Pinned SSH host key fingerprint, SHA256:\u003cbase64\u003e.",
+          "pattern": "^SHA256:[A-Za-z0-9+/]{43}$",
+          "type": "string"
+        },
+        "labels": {
+          "additionalProperties": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxProperties": 32,
+          "type": "object"
+        },
+        "machineId": {
+          "description": "Id of the machine at the provider.",
+          "maxLength": 253,
+          "type": "string"
+        },
+        "port": {
+          "description": "SSH port. Defaults to 22.",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "provider": {
+          "description": "Where the machine lives.",
+          "enum": [
+            "ssh",
+            "hostinger",
+            "oracle",
+            "aws"
+          ]
+        },
+        "user": {
+          "description": "SSH account name.",
+          "maxLength": 32,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "contextConfig": {
       "additionalProperties": false,
       "properties": {
@@ -3245,6 +3305,28 @@
       "if": {
         "properties": {
           "kind": {
+            "const": "ConnectionProfile"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/connectionProfileSpec"
+          }
+        },
+        "required": [
+          "spec"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
             "const": "Setting"
           }
         },
@@ -3430,6 +3512,7 @@
         "CloudInstance",
         "CloudBucket",
         "Node",
+        "ConnectionProfile",
         "Setting",
         "Database",
         "App",
@@ -3464,6 +3547,7 @@
     "CloudBucket": "beta",
     "CloudInstance": "beta",
     "CloudNetwork": "beta",
+    "ConnectionProfile": "beta",
     "CronJob": "beta",
     "Database": "stable",
     "Domain": "stable",

@@ -4740,6 +4740,8 @@
     "note": "Это оценка, а не счёт. Заявленные лимиты по справочным ценам и простая проверка ёмкости."
   },
   "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event"
 }

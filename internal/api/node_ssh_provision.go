@@ -215,43 +215,16 @@ func (rt *Router) handleCreateSSHNodeProvision(w http.ResponseWriter, r *http.Re
 	creds.HostKeyFingerprint = fingerprint
 	creds.InsecureSkipHostKeyCheck = req.InsecureSkipHostKeyCheck
 
-	if taken, err := rt.nodeNameTaken(r.Context(), req.Name); err != nil {
-		rt.internalError(w, "api: ssh node provision: check name collision failed", err)
-		return
-	} else if taken {
+	rec, params, err := rt.prepareSSHProvision(r.Context(), req.Name, role, fingerprint, req.ControlPlaneAddr)
+	if errors.Is(err, errSSHNameTaken) {
 		writeError(w, http.StatusConflict, "a node or an in-progress provision already uses this name")
 		return
 	}
-
-	token, err := rt.mintNodeJoinToken(r.Context(), sshNodeProvisionJoinTokenTTL)
 	if err != nil {
-		rt.internalError(w, "api: ssh node provision: mint join token failed", err)
+		rt.internalError(w, "api: ssh node provision: prepare failed", err)
 		return
 	}
-
-	id, err := randomSSHNodeProvisionID()
-	if err != nil {
-		rt.internalError(w, "api: ssh node provision: generate id failed", err)
-		return
-	}
-	now := time.Now()
-	rec := store.SSHNodeProvision{
-		ID: id, Name: req.Name, Role: role, HostKeyFingerprint: fingerprint,
-		Status: store.SSHNodeProvisionStatusConnecting, CreatedAt: now, UpdatedAt: now,
-	}
-	if err := rt.sshProvisions.SaveSSHNodeProvision(r.Context(), rec); err != nil {
-		rt.internalError(w, "api: ssh node provision: save failed", err)
-		return
-	}
-
-	params := sshprovision.InstallParams{
-		ControlPlaneAddr: req.ControlPlaneAddr,
-		JoinToken:        token.plaintext,
-		CAFingerprint:    rt.agentCAFingerprint,
-		NodeName:         req.Name,
-		AgentImage:       registrymirror.Apply(sshProvisionAgentImage(rt.brand.AgentName()), rt.registryMirrorPrefix(r.Context())),
-		MeshEnabled:      rt.mesh != nil,
-	}
+	id := rec.ID
 	go rt.runSSHNodeProvision(id, creds, params) //nolint:gosec // deliberate: the request context is gone by the time this goroutine finishes, runSSHNodeProvision derives its own bounded context (sshNodeProvisionTimeout) instead
 
 	rt.logger.Info("api: ssh node provision created", slog.String("provision_id", id), slog.String("name", req.Name))
@@ -262,6 +235,45 @@ func (rt *Router) handleCreateSSHNodeProvision(w http.ResponseWriter, r *http.Re
 		resp.Warnings = []string{sshInsecureHostKeyWarning}
 	}
 	writeJSON(w, http.StatusCreated, resp)
+}
+
+var errSSHNameTaken = errors.New("api: ssh node provision: name already in use")
+
+// prepareSSHProvision mints the join token, saves the progress row and builds the install
+// parameters. The manual route and the provider adoption share it so both show up the same way.
+func (rt *Router) prepareSSHProvision(ctx context.Context, name, role, fingerprint, controlPlaneAddr string) (store.SSHNodeProvision, sshprovision.InstallParams, error) {
+	taken, err := rt.nodeNameTaken(ctx, name)
+	if err != nil {
+		return store.SSHNodeProvision{}, sshprovision.InstallParams{}, fmt.Errorf("check name collision: %w", err)
+	}
+	if taken {
+		return store.SSHNodeProvision{}, sshprovision.InstallParams{}, errSSHNameTaken
+	}
+	token, err := rt.mintNodeJoinToken(ctx, sshNodeProvisionJoinTokenTTL)
+	if err != nil {
+		return store.SSHNodeProvision{}, sshprovision.InstallParams{}, fmt.Errorf("mint join token: %w", err)
+	}
+	id, err := randomSSHNodeProvisionID()
+	if err != nil {
+		return store.SSHNodeProvision{}, sshprovision.InstallParams{}, err
+	}
+	now := time.Now()
+	rec := store.SSHNodeProvision{
+		ID: id, Name: name, Role: role, HostKeyFingerprint: fingerprint,
+		Status: store.SSHNodeProvisionStatusConnecting, CreatedAt: now, UpdatedAt: now,
+	}
+	if err := rt.sshProvisions.SaveSSHNodeProvision(ctx, rec); err != nil {
+		return store.SSHNodeProvision{}, sshprovision.InstallParams{}, fmt.Errorf("save: %w", err)
+	}
+	params := sshprovision.InstallParams{
+		ControlPlaneAddr: controlPlaneAddr,
+		JoinToken:        token.plaintext,
+		CAFingerprint:    rt.agentCAFingerprint,
+		NodeName:         name,
+		AgentImage:       registrymirror.Apply(sshProvisionAgentImage(rt.brand.AgentName()), rt.registryMirrorPrefix(ctx)),
+		MeshEnabled:      rt.mesh != nil,
+	}
+	return rec, params, nil
 }
 
 // auditSSHHostKeySkipped writes a dedicated audit row so an insecure
@@ -352,7 +364,12 @@ func (rt *Router) sshProvisionerOrDefault() SSHProvisioner {
 // this runs), so a stuck remote command can't leak the goroutine
 // forever.
 func (rt *Router) runSSHNodeProvision(id string, creds sshprovision.Credentials, params sshprovision.InstallParams) {
-	ctx, cancel := context.WithTimeout(context.Background(), sshNodeProvisionTimeout())
+	rt.runSSHNodeProvisionCtx(context.Background(), id, creds, params)
+}
+
+// runSSHNodeProvisionCtx is runSSHNodeProvision bounded by a parent that may cancel the install.
+func (rt *Router) runSSHNodeProvisionCtx(parent context.Context, id string, creds sshprovision.Credentials, params sshprovision.InstallParams) {
+	ctx, cancel := context.WithTimeout(parent, sshNodeProvisionTimeout())
 	defer cancel()
 
 	var log logAccumulator

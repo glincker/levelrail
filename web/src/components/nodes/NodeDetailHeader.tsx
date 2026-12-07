@@ -9,6 +9,7 @@ import {
 } from '@thesvg/ui-react'
 import { ActionMenu } from '@/components/kit'
 import { Badge } from '@/components/ui/badge'
+import { ProviderWarningChip } from './ProviderWarningChip'
 import { Button } from '@/components/ui/button'
 import { PageBanner } from '../PageBanner'
 import { LazyNodesDiagram } from '../banners/LazyInfraDiagrams'
@@ -56,6 +57,7 @@ export function NodeDetailHeader({
             {node.is_local ? (
               <Badge variant="info">{t('row.thisServer')}</Badge>
             ) : null}
+            <ProviderWarningChip node={node} />
             <CordonNodeDialog node={node} />
             <DrainNodeDialog node={node} />
             <DestroyServerAction nodeId={node.id} />

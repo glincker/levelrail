@@ -68,6 +68,20 @@ No fields.
 | `spec.labels` | object | no |  |
 | `spec.taints` | list of object | no |  |
 
+## ConnectionProfile
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `spec.accountId` | string | no | Id of the connected provider account. |
+| `spec.credentialName` | string | no | Name of the stored credential to use. Never a value. |
+| `spec.host` | string | no | Host name or address of the machine. |
+| `spec.hostKeyFingerprint` | string | no | Pinned SSH host key fingerprint, SHA256:&lt;base64>. |
+| `spec.labels` | object | no |  |
+| `spec.machineId` | string | no | Id of the machine at the provider. |
+| `spec.port` | integer | no | SSH port. Defaults to 22. |
+| `spec.provider` | `ssh`, `hostinger`, `oracle`, `aws` | no | Where the machine lives. |
+| `spec.user` | string | no | SSH account name. |
+
 ## Setting
 
 | Field | Type | Required | Description |
