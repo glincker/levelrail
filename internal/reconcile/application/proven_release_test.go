@@ -2,6 +2,7 @@ package application
 
 import (
 	"context"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -71,9 +72,9 @@ func TestWake_ProvenReleaseSkipsStabilityWindow(t *testing.T) {
 func TestWake_CrashAfterWakeDistrustsRelease(t *testing.T) {
 	rec := &provenRecorder{proven: "x"}
 	c := New("web", &fakeStore{svc: gateDesired()}, newFakeRuntime(0), WithGateRecorder(rec), WithWakeProbe(wokeAt{time.Now()}, time.Millisecond))
-	c.distrustWokenRelease(context.Background(), gateDesired())
-	if rec.proven != "!x" {
-		t.Fatalf("proven = %q, want the fast path withdrawn after a crash inside the wake window", rec.proven)
+	c.forgetOnRestart(context.Background(), gateDesired())
+	if rec.proven != "" {
+		t.Fatalf("proven = %q, want trust withdrawn after a crash inside the wake window", rec.proven)
 	}
 }
 
@@ -119,11 +120,97 @@ func TestWake_ReleasedImageRunsNoDeploySteps(t *testing.T) {
 	if execs, events := run("img:v1", true); execs != 0 || events != 0 || deploys.n != 0 {
 		t.Fatalf("wake ran %d hooks, wrote %d gate events and %d deploy records, want none", execs, events, deploys.n)
 	}
-	rec.proven = distrusted + rec.proven
-	if execs, _ := run("img:v1", true); execs != 0 {
-		t.Fatalf("wake after a distrusted wake ran %d hooks, want none", execs)
+	rec.proven = ""
+	if execs, events := run("img:v1", true); execs != 2 || events == 0 {
+		t.Fatalf("wake of a distrusted release ran %d hooks and wrote %d events, want a normal deploy", execs, events)
 	}
 	if execs, _ := run("img:v2", true); execs != 2 {
 		t.Fatalf("new image ran %d hooks, want pre and post", execs)
+	}
+}
+
+func TestWake_OnlyAnUnchangedReleaseIsTrusted(t *testing.T) {
+	srv := alwaysHealthy()
+	defer srv.Close()
+	rec := &provenRecorder{}
+	shared := &fakeProjectEnvStore{vars: map[string]map[string]string{"p1": {"URL": "a"}}}
+	rev := int64(1)
+	hookExit := 0
+
+	run := func() int {
+		t.Helper()
+		desired := gateDesired()
+		desired.ProjectID, desired.Rev = "p1", rev
+		desired.Hooks = &store.ServiceHooks{PreDeploy: "migrate", PostDeploy: "notify"}
+		rt := newFakeRuntime(serverPort(t, srv))
+		rt.setExitState(ContainerName("web", desired.Image, ""), &docker.ExitState{Running: true})
+		if hookExit != 0 {
+			desired.Hooks.PreDeploy, rt.execExitCode = "", hookExit
+		}
+		_, err := New("web", &fakeStore{svc: desired}, rt, WithStabilityGate(gateDefaultsFor(0), nil), WithGateRecorder(rec),
+			WithProjectEnv(shared), WithReadyBudget(2*time.Second), WithWakeProbe(wokeAt{time.Now()}, time.Millisecond)).Reconcile(context.Background())
+		if (err != nil) != (hookExit != 0) {
+			t.Fatalf("Reconcile() error = %v", err)
+		}
+		return len(rt.execCalls)
+	}
+
+	run()
+	if got := run(); got != 0 {
+		t.Fatalf("unchanged wake ran %d hooks, want none", got)
+	}
+	shared.vars["p1"]["URL"] = "b"
+	if got := run(); got != 2 {
+		t.Fatalf("wake with a changed shared var ran %d hooks, want a deploy", got)
+	}
+	rev++
+	if got := run(); got != 2 {
+		t.Fatalf("redeploy of an unchanged spec ran %d hooks, want a deploy", got)
+	}
+	before := rec.proven
+	if before == "" || before[:1] == pendingMark {
+		t.Fatalf("proven = %q, want a trusted mark", before)
+	}
+	rev++
+	hookExit = 1
+	run()
+	if len(rec.proven) == 0 || rec.proven[:1] != pendingMark {
+		t.Fatalf("proven = %q, want pending while the post-deploy hook has not succeeded", rec.proven)
+	}
+}
+
+func TestWake_ResumeKeepsRevision(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "levelrail.db"))
+	if err != nil {
+		t.Fatalf("store.Open() error = %v", err)
+	}
+	defer func() { _ = db.Close() }()
+	svc := store.DesiredService{Name: "web", Image: "img:v1"}
+	rev := func() int64 {
+		t.Helper()
+		got, err := db.GetDesiredService(ctx, "web")
+		if err != nil {
+			t.Fatalf("GetDesiredService() error = %v", err)
+		}
+		return got.Rev
+	}
+	if err := db.SaveDesiredService(ctx, svc); err != nil {
+		t.Fatalf("SaveDesiredService() error = %v", err)
+	}
+	slept := rev()
+	for _, suspended := range []bool{true, false} {
+		if err := db.UpdateServiceSuspended(ctx, "web", suspended); err != nil {
+			t.Fatalf("UpdateServiceSuspended() error = %v", err)
+		}
+	}
+	if got := rev(); got != slept {
+		t.Fatalf("sleep and wake moved rev %d to %d", slept, got)
+	}
+	if err := db.SaveDesiredService(ctx, svc); err != nil {
+		t.Fatalf("SaveDesiredService() error = %v", err)
+	}
+	if got := rev(); got == slept {
+		t.Fatalf("a redeploy kept rev %d, want it bumped", got)
 	}
 }

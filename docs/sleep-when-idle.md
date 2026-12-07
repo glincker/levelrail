@@ -48,11 +48,11 @@ The first visitor waits for the cold start, seconds not milliseconds.
   is a second or two, a JVM or framework-heavy app is often over ten). Levelrail
   measures every wake and shows the real figure per app, see
   [Wake time](#wake-time).
-- A wake of a release that already passed the deploy stability window serves
-  as soon as readiness passes. A new image or changed settings, or a crash right
-  after a wake, brings the window back.
-- A wake of a release that already succeeded is not a deploy: pre-deploy and
-  post-deploy commands do not run, and no deploy record is written.
+- A wake of a release whose deploy fully succeeded serves as soon as readiness
+  passes. A new image, a redeploy, changed settings, variables, secrets or files,
+  or a crash right after a wake, makes the next start a normal deploy again.
+- Such a wake is not a deploy: pre-deploy and post-deploy commands do not run,
+  and no deploy record is written.
 - Opening an app in the dashboard does not wake it. Use **Wake now**.
 - Starting the app by hand clears the sleeping state. Turning sleep off wakes
   the app first.

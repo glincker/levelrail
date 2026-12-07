@@ -317,6 +317,7 @@ type Controller struct {
 	now                  func() time.Time // nil uses time.Now; tests step a fake clock
 	unconfirmedMu        sync.Mutex
 	unconfirmed          map[string]*store.AppliedConfig // created but not yet proven ready, by container name
+	createdResolved      map[string]string               // resolved env and file fingerprint of new containers, guarded by unconfirmedMu
 	pinnedPortRetry      time.Duration                   // see WithPinnedPortRetry
 	reviveWatch          time.Duration                   // see WithReviveWatch
 	handoffMu            sync.Mutex                      // parallel replica starts share handoffFailed
@@ -1097,6 +1098,10 @@ func (c *Controller) finishReconcile(ctx context.Context, targets []string, desi
 			Reason: "PostDeployHookFailed", Message: err.Error(),
 		}}}, fmt.Errorf("application/%s: post-deploy hook: %w", c.serviceName, err)
 	}
+	// A spread is trusted only after the commit, in FinishSpread.
+	if !c.replicaIndexes.set {
+		c.promoteRelease(ctx, desired)
+	}
 
 	// Best-effort, secondary to the deploy itself: every target is
 	// already confirmed running (and ready, and stale ones already
@@ -1268,7 +1273,7 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			return replicaOutcome{reason: reasonCrashLoopBackOff}, errors.New(deploysafety.CrashLoopMessage(target, restarts, wait))
 		}
 		c.restartBackoff.recordRestart(target, time.Now())
-		c.distrustWokenRelease(ctx, desired)
+		c.forgetOnRestart(ctx, desired)
 		if err := c.runInitContainers(ctx, desired); err != nil {
 			return replicaOutcome{reason: reasonInitFailed}, fmt.Errorf("restart %q: %w", target, err)
 		}
@@ -1365,7 +1370,7 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		return replicaOutcome{reason: reasonPinnedPortUnbound}, c.abortHandoff(ctx, target, released, cause)
 	}
 
-	woke := created && c.wokeReleased(ctx, state, desired)
+	woke := created && c.classifyCreate(ctx, state, desired)
 	if woke {
 		ctx = quietWake(ctx)
 	}
@@ -1437,8 +1442,8 @@ func (c *Controller) readinessVerdict(ctx context.Context, target string, state 
 		c.recordRolloutFailure(ctx, desired, err)
 		c.markGateFailure(ctx, desired, reason)
 		abortErr := c.abortHandoff(ctx, target, released, err)
-		if woke {
-			c.distrust(ctx)
+		if created {
+			c.setMark(ctx, "")
 		}
 		if c.retained != nil {
 			if _, stopped, nerr := c.retained.NoteUnready(ctx, c.serviceName); nerr != nil {
@@ -1460,14 +1465,16 @@ func (c *Controller) readinessVerdict(ctx context.Context, target string, state 
 		reason := readinessReason(err, deploysafety.ReasonGateTimeout)
 		c.traceAbort(ctx, desired, target, reason, err)
 		// A steady-state crash is not a rollout: it must not fail an earlier, succeeded deploy.
-		if created {
+		// A crash right after a wake is recorded, so auto-rollback can act on it.
+		if created || c.recentlyWoken(ctx, desired) {
 			c.recordRolloutFailure(ctx, desired, err)
 			c.markGateFailure(ctx, desired, reason)
-		} else if crash := (*readinessCrashError)(nil); errors.As(err, &crash) {
+		}
+		if crash := (*readinessCrashError)(nil); !created && errors.As(err, &crash) {
 			c.captureExit(ctx, desired, target, crash.exit, crash.verdict())
 		}
-		if woke {
-			c.distrust(ctx)
+		if created {
+			c.setMark(ctx, "")
 		}
 		return replicaOutcome{reason: reason}, c.abortHandoff(ctx, target, released, err)
 	}
@@ -1656,6 +1663,7 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	if spec.Files, err = c.resolveFiles(ctx, desired, env); err != nil {
 		return fmt.Errorf("resolve files: %w", err)
 	}
+	c.holdResolved(name, c.resolvedFingerprint(env, spec.Files))
 	if c.instanceID != "" {
 		spec.Labels = mergeLabel(spec.Labels, appspec.InstanceLabelKey, c.instanceID)
 	}
