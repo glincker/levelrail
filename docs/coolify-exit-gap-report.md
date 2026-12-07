@@ -7,6 +7,8 @@ description: "Read the Coolify exit report, switch DNS in a safe order, and see 
 
 This is the audit behind the [Coolify guide](/migrate-from-coolify). It compares what a Coolify v4 instance holds with what the importer reads, and says for each item whether it moves, is reported, or is invisible to the tool.
 
+<span id="how-far-to-trust-this" /><span id="next-gaps-by-value" /><span id="not-proven-yet" />
+
 ## How it was tested
 
 No real Coolify instance was available while this was written. The importer was checked against JSON fixtures shaped from Coolify's documented API responses, with fake credentials. That proves the mapping logic, the read-only guarantee (the fixture server rejects every non-GET) and the report. It does not prove that a field name or route matches your Coolify version. Field names such as `is_build_time`, `manual_webhook_secret_github` and the `/databases/{uuid}/backups` route are best knowledge, and a read that fails softly shows up as a note on the report instead of stopping it.

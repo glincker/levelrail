@@ -11,6 +11,8 @@ Your static site is served by Levelrail with its redirects and headers.
 **Commands checked against v1.6.1 on 2026-12-06.** The importer reads `netlify.toml`, not your account.
 </Note>
 
+<span id="1-inventory-what-netlify-holds" /><span id="2-create-the-site" /><span id="3-map-netlifytoml" /><span id="4-settings-around-the-site" /><span id="6-domains-and-dns-cutover" /><span id="branch-deploys" /><span id="build-hooks" /><span id="checklist" /><span id="deploy-previews" /><span id="drop-deploy" /><span id="environment-variables-and-deploy-contexts" /><span id="forms" /><span id="lock-deploys" /><span id="redirects-and-headers" /><span id="scheduled-functions" /><span id="see-also" /><span id="split-testing" />
+
 ## Before you start
 - Levelrail is [installed](/installing) and `levelrail-cli auth login` works.
 - You have the repository, with `netlify.toml`, `_redirects` and `_headers` if you use them.
@@ -86,6 +88,8 @@ The check passes once DNS points here.
 
 ## Roll back
 Restore the old DNS records. These steps never touch the Netlify site.
+
+<span id="5-where-netlify-is-ahead-and-what-has-no-equivalent" />
 
 ## What does not move
 | Item | What to do |

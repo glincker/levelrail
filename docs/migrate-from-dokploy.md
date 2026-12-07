@@ -11,10 +11,14 @@ Your Dokploy apps run on Levelrail, and each domain switches only when you say s
 **Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
 </Note>
 
+<span id="401-from-dokploy" /><span id="app-shows-as-unsupported" /><span id="apply-journal" /><span id="check-and-switch" /><span id="compose-stacks" /><span id="copy-databases" /><span id="database-copy-fails" /><span id="databases-and-the-downtime-window" /><span id="domain-shows-wait" /><span id="domains-and-tls" /><span id="how-do-domains-and-tls-switch-over-domains-and-tls" /><span id="how-long-is-the-downtime-window-databases-and-the-downtime-window" /><span id="import" /><span id="import-optionally-a-subset" /><span id="plan-with-fixes" /><span id="prerequisites" /><span id="the-url-is-refused" /><span id="what-do-i-need-before-i-start-prerequisites" /><span id="what-do-i-still-do-by-hand-what-needs-a-manual-step" /><span id="what-moves" /><span id="what-moves-to-levelrail-what-moves" /><span id="what-needs-a-manual-step" />
+
 ## Before you start
 - Levelrail is [installed](/installing) and `levelrail-cli auth login` works.
 - You have a Dokploy API key.
 - The Levelrail server can reach the old URL. For a private address, see [private networks](/migration-reference#reaching-a-source-on-a-private-network).
+
+<span id="dashboard-extras" /><span id="dry-run" /><span id="how-do-i-run-the-migration-steps" /><span id="import-backups-and-alert-channels-from-the-dashboard-dashboard-extras" /><span id="resume-or-undo-an---apply-run-apply-journal" /><span id="steps" />
 
 <Tabs>
 <Tab title="Let your AI agent do it">
@@ -100,12 +104,16 @@ The dry run starts the app, probes it through this server and stops it. The conf
 </Tab>
 </Tabs>
 
+<span id="how-do-i-verify-and-roll-back-verify-and-roll-back" /><span id="verify-and-roll-back" />
+
 ## Roll back
 ```bash
 levelrail-cli import cutover rollback --session SESSION_ID --app web   # after a switch
 levelrail-cli import apps --session SESSION_ID --rollback              # remove staged apps
 ```
 The old server is only read, so it still has everything. Data written on Levelrail after the switch is not copied back.
+
+<span id="copy-volumes" /><span id="what-does-not-move-what-does-not-move" />
 
 ## What does not move
 | Item | What to do |
@@ -114,6 +122,8 @@ The old server is only read, so it still has everything. Data written on Levelra
 | Scheduled jobs | Check the plan, and recreate missing ones as [scheduled jobs](/scheduled-jobs) |
 | Apps uploaded as an archive, Swarm placement and overlay networks | Deploy from git or an image |
 | Certificates, DNS records, history, logs, metrics | Certificates are issued here once DNS points here |
+
+<span id="choose-to-stay-if" /><span id="common-problems-and-fixes" /><span id="what-if-something-goes-wrong-common-problems-and-fixes" /><span id="when-should-i-stay-where-i-am-choose-to-stay-if" />
 
 ## FAQ
 **Will my apps have downtime?** Stateless apps should not notice. Databases need a write pause for the last copy. See the [downtime table](/migrate-to-levelrail#what-stays-online-during-the-move).

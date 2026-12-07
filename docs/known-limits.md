@@ -9,6 +9,8 @@ Last updated 2026-11-08 (release/v0.9.5 branch).
 
 Current limits, each with the page it comes from. Labels and evidence change with every release, so check [feature status](feature-status.md) for the latest.
 
+<span id="release-maturity" />
+
 ## Release status
 
 - Levelrail is v1.x. Single node is production ready; the per-feature labels below and in [feature status](feature-status.md) say what is still beta. Source: [roadmap](roadmap.md).

@@ -66,6 +66,8 @@ To move, read your `netlify.toml`, deploy the publish folder, check the redirect
 
 ## Frequently asked questions
 
+<span id="when-to-choose-it-and-when-not-to" />
+
 <AccordionGroup>
   <Accordion title="Is there an importer for Netlify?">
     Yes, for the config file: `levelrail-cli import netlify netlify.toml` reads the build command, publish folder, redirects and headers. The guide covers the rest.

@@ -11,10 +11,14 @@ Your Coolify apps run on Levelrail, and each domain switches only when you say s
 **Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
 </Note>
 
+<span id="a-name-is-taken" /><span id="a-whole-server" /><span id="apply-journal" /><span id="copy-databases" /><span id="cut-over" /><span id="cutover-reports-block" /><span id="database-copy-says-failed-with-differing-tables" /><span id="databases" /><span id="domains-and-tls" /><span id="downtime-window" /><span id="exit-report-and-cutover-checklist" /><span id="exit-report-and-cutover-checklist-exit-report-and-cutover-checklist" /><span id="how-are-databases-copied-databases" /><span id="how-do-domains-and-tls-switch-over-domains-and-tls" /><span id="how-long-is-the-downtime-window-downtime-window" /><span id="one-database" /><span id="pg_dump-refuses-the-server" /><span id="plan" /><span id="prerequisites" /><span id="retire-coolify" /><span id="secrets-show-as-empty" /><span id="stage" /><span id="the-import-url-is-refused" /><span id="verify" /><span id="what-do-i-need-before-i-start-prerequisites" /><span id="what-do-i-still-do-by-hand-what-needs-a-manual-step" /><span id="what-moves" /><span id="what-moves-to-levelrail-what-moves" /><span id="what-needs-a-manual-step" />
+
 ## Before you start
 - Levelrail is [installed](/installing) and `levelrail-cli auth login` works. On the same server as Coolify, follow [same server](/migrate-same-server) too.
 - You have a Coolify API token with `read:sensitive`, or secret values come back empty.
 - The Levelrail server can reach your Coolify URL. For a private address, see [private networks](/migration-reference#reaching-a-source-on-a-private-network).
+
+<span id="how-do-i-run-the-migration-steps" /><span id="resume-or-undo-an---apply-run-apply-journal" /><span id="steps" />
 
 <Tabs>
 <Tab title="Let your AI agent do it">
@@ -107,6 +111,8 @@ levelrail-cli import apps --session SESSION_ID --rollback              # remove 
 ```
 Coolify is only read, so it still has everything. Data written on Levelrail after the switch is not copied back.
 
+<span id="copy-volumes" /><span id="image-move-fails-on-a-remote-node" /><span id="move-images-built-on-the-coolify-host" /><span id="what-does-not-move" /><span id="what-does-not-move-what-does-not-move" />
+
 ## What does not move with these steps
 | Item | What to do |
 | --- | --- |
@@ -114,6 +120,8 @@ Coolify is only read, so it still has everything. Data written on Levelrail afte
 | Base directory edge cases, start command, deploy hooks, webhooks, proxy rules | Set them by hand, or see the [`migrate coolify` path](/migration-reference-coolify-dokploy) |
 | Certificates, DNS records, history, logs, metrics | Certificates are issued here once DNS points here |
 | Backup schedules and S3 destinations | Recreate them, see [backups](/backups-and-storage) |
+
+<span id="choose-to-stay-if" /><span id="common-problems-and-fixes" /><span id="what-if-something-goes-wrong-common-problems-and-fixes" /><span id="when-should-i-stay-where-i-am-choose-to-stay-if" />
 
 ## FAQ
 **Will my apps have downtime?** Stateless apps should not notice. Databases need a write pause for the last copy. See the [downtime table](/migrate-to-levelrail#what-stays-online-during-the-move).

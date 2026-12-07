@@ -27,7 +27,11 @@ Pick your platform below. In every guide the old setup keeps running while you p
 
 Moving something else? [Import a repository](/import-a-repo), [any image or docker run command](/importing-apps), or use the [file importers](/iac/importers) for Fly.io and DigitalOcean.
 
+<span id="can-i-migrate-one-app-at-a-time" /><span id="how-long-does-it-take" /><span id="if-something-fails" /><span id="install-and-connect" /><span id="inventory" /><span id="pick-your-starting-point" /><span id="see-also" /><span id="stage-and-verify" /><span id="the-generic-flow" /><span id="what-happens-to-my-environment-secrets" />
+
 ## What order to follow
+
+<span id="does-it-run-commands-on-my-old-server" /><span id="plan-with-a-dry-run" />
 
 <Steps>
 <Step title="Back up">
@@ -62,6 +66,8 @@ Wait a full traffic cycle, including weekly jobs, before you delete anything.
 </Step>
 </Steps>
 
+<span id="what-about-volumes" />
+
 ## What stays online during the move
 
 Levelrail never stops the old server. Users can only notice the final data copy and the DNS switch.
@@ -74,6 +80,8 @@ Levelrail never stops the old server. Users can only notice the final data copy 
 
 A first HTTPS request to a newly pointed domain can be slow or show a certificate warning while the certificate is issued. See [domains and ingress](/domains-and-ingress).
 
+<span id="cutover-one-domain-at-a-time" /><span id="pre-flight-checklist" />
+
 ## Cutover checklist
 
 - [ ] Every item you are moving is ready, or has a note you have read.
@@ -83,9 +91,13 @@ A first HTTPS request to a newly pointed domain can be slow or show a certificat
 - [ ] Writes are paused on the old side and the final copy is done.
 - [ ] DNS is switched and the post-switch check passes.
 
+<span id="can-i-undo-it" />
+
 ## Rollback
 
 Until you delete the old server, rollback means pointing DNS back and restarting anything you paused. Data written on Levelrail after the switch is not copied back, so decide early.
+
+<span id="does-the-old-server-need-to-stay-up" />
 
 ## FAQ
 

@@ -11,6 +11,8 @@ The apps on your old Docker host are staged on Levelrail, using nothing but an S
 **Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
 </Note>
 
+<span id="address-not-allowed" /><span id="api" /><span id="connect" /><span id="hardening-the-old-host-optional" /><span id="host-key-mismatch" /><span id="how-do-i-connect-connect" /><span id="how-does-the-ssh-import-work-how-it-works" /><span id="how-it-works" /><span id="is-there-an-api-api" /><span id="login-refused" /><span id="moving-an-app-between-levelrail-instances" /><span id="no-socket-at-that-path" /><span id="permission-denied-on-the-socket" /><span id="should-i-harden-the-old-host-hardening-the-old-host-optional" /><span id="socket-forwarding-refused" /><span id="what-does-it-never-do-what-it-never-does" /><span id="what-does-it-read-on-the-old-host-what-it-reads" /><span id="what-it-never-does" /><span id="what-it-reads" />
+
 ## Before you start
 - Levelrail is [installed](/installing) and `levelrail-cli auth login` works.
 - You have an SSH key for a user that can use the old host's Docker socket (`docker` group or root). Make a key just for this move.
@@ -101,12 +103,16 @@ Point DNS back at the old host and start anything you stopped there. To remove w
 ```bash
 levelrail-cli import apps --session SESSION_ID --rollback
 ```
+<span id="how-do-i-move-an-app-between-levelrail-instances-moving-an-app-between-levelrail-instances" /><span id="how-do-images-and-volumes-move-images-and-volumes" /><span id="images-and-volumes" />
+
 ## What does not move
 | Item | What to do |
 | --- | --- |
 | The old platform's stored settings, including domains kept only there | Add them to each app |
 | Database contents | Copy them, see [data copy](/migration-reference#step-2-copy-database-data) |
 | Stopped containers' volumes and bind mounts | Run the printed `rsync` commands |
+
+<span id="what-do-i-do-when-the-connection-fails-failures-and-their-fixes" />
 
 ## When the connection fails {#failures-and-their-fixes}
 | Message | Fix |

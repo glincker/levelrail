@@ -11,10 +11,14 @@ One Vercel project runs on Levelrail under its own domain.
 **Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
 </Note>
 
+<span id="1-inventory-what-vercel-holds" /><span id="2-map-vercel-concepts-to-levelrail" /><span id="3-procedure" /><span id="cron-recipe-with-a-bearer-header" /><span id="cut-over-dns" /><span id="export-checklist-before-a-plan-change-or-shutdown" /><span id="my-redirects-or-headers-did-not-carry-over" /><span id="not-translated" /><span id="see-also" /><span id="verify" /><span id="what-moves" />
+
 ## Before you start
 - Levelrail is [installed](/installing) and `levelrail-cli auth login` works.
 - You have the project folder with `vercel.json` or `package.json`.
 - You pulled Production variables with `vercel env pull .env.production.local --environment production`. Sensitive ones are not included.
+
+<span id="6-shadow-run-checklist" /><span id="dry-run" /><span id="run-it" /><span id="steps" /><span id="the-seven-printed-steps" />
 
 <Tabs>
 <Tab title="Let your AI agent do it">
@@ -83,8 +87,12 @@ Run both side by side: keep the Vercel project until you have seen a full traffi
 </Tab>
 </Tabs>
 
+<span id="5-dns-cutover-and-rollback-plan" /><span id="roll-back-if-needed" />
+
 ## Roll back
 Restore the old DNS records. Vercel is never changed. For a bad release here, run `levelrail-cli apps deploys list my-site`, then `levelrail-cli apps deploys rollback-to my-site DEPLOY_ID`.
+
+<span id="4-what-has-no-equivalent" /><span id="build-time-versus-runtime-env" /><span id="environment-variables-from-vercel-env-pull" /><span id="the-command-refuses-my-env-file" />
 
 ## What does not move
 | Item | What to do |

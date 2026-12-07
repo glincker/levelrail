@@ -31,6 +31,8 @@ sudo sh install.sh
   </Card>
 </CardGroup>
 
+<span id="choose-dokku-if" />
+
 ## Dokku and Levelrail, side by side
 
 Dokku has almost no idle footprint and is hard to beat for simplicity on one server. These are the design differences.

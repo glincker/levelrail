@@ -17,6 +17,8 @@ grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
 sudo sh install.sh
 ```
 
+<span id="what-to-know-before-you-try-it" /><span id="when-to-stay-on-cloud-run" />
+
 ## What carries over from Cloud Run
 
 <CardGroup cols={3}>
@@ -100,6 +102,8 @@ Estimates for one service with 1 vCPU and 0.5 GiB of memory for a 30 day month, 
 - [Vercel alternative](/vercel-alternative)
 - [Cost estimate](/cost-estimate)
 - [Feature status](/feature-status)
+
+<span id="check-the-numbers-on-one-service" />
 
 ## Move your first service
 

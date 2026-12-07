@@ -12,6 +12,8 @@ This page compares architecture and feature breadth. Per-feature labels are in [
 
 Levelrail is stable on a single server and ready to run your apps. This page shows where it makes different design choices from Coolify, Dokploy, CapRover, Dokku and Kamal.
 
+<span id="choosing" /><span id="what-levelrail-does-not-do-yet" />
+
 ## How to read this page
 
 - Statements about other projects are limited to what their public documentation and repositories state. They can be out of date: these projects ship quickly. Check their own docs for current details.
@@ -27,6 +29,8 @@ Levelrail is stable on a single server and ready to run your apps. This page sho
 | CapRover | Docker Swarm | Docker Swarm services | nginx | A web application running as a Swarm service |
 | Dokku | Commands run on the host itself, driven over SSH or `git push` | A plugin-based scheduler over Docker on one host (other schedulers exist, see their docs) | nginx by default, other proxies via plugins | A set of scripts on the host, no separate web service |
 | Kamal | SSH from your machine or CI to each server | None: it runs Docker commands per deploy | `kamal-proxy` | A command line tool, no server component |
+
+<span id="what-each-project-is-good-at" />
 
 ## How each project works
 

@@ -24,6 +24,8 @@ sudo sh install.sh
 <img src="/assets/screenshots/apps-list-light.png" alt="Levelrail apps list showing every service, its status and its node" className="block dark:hidden" />
 <img src="/assets/screenshots/apps-list.png" alt="Levelrail apps list showing every service, its status and its node" className="hidden dark:block" />
 
+<span id="cut-dns-when-you-are-ready" /><span id="dry-run-the-importer" /><span id="footprint" /><span id="import-and-deploy" /><span id="install-on-a-linux-box" /><span id="move-over-in-four-steps" /><span id="moving-over-from-coolify" /><span id="the-short-version" /><span id="use-coolify-if-use-levelrail-if" /><span id="what-levelrail-does-not-do-yet" /><span id="when-coolify-is-the-better-choice" /><span id="when-levelrail-may-fit-better" />
+
 ## Why people look for a Coolify alternative
 
 <CardGroup cols={3}>
@@ -96,6 +98,8 @@ To move, plan the import, stage and verify your apps, then switch one domain at 
     Levelrail has password, passkey and TOTP sign-in, OAuth sign-in with 20 providers and generic OpenID Connect, IAM policies, teams and a hash-chained audit log, all in the one free edition. SAML single sign-on and SCIM provisioning exist but are beta: they sit behind the `saml-scim` feature toggle, are off by default, and are tested against a test identity provider rather than a live Okta or Entra ID tenant. See [SAML and SCIM](/sso-saml). For what Coolify supports, see its own documentation.
   </Accordion>
 </AccordionGroup>
+
+<span id="next-steps" />
 
 ## Try it next to your current setup
 

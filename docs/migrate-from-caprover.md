@@ -11,10 +11,14 @@ Your CapRover apps run on Levelrail, built from a git repository or a registry i
 **Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
 </Note>
 
+<span id="an-app-has-no-image" /><span id="database-copy-cannot-connect" /><span id="databases-and-the-downtime-window" /><span id="domain-not-imported" /><span id="domains-and-tls" /><span id="give-each-app-a-source-and-build" /><span id="how-do-domains-and-tls-switch-over-domains-and-tls" /><span id="how-long-is-the-downtime-window-databases-and-the-downtime-window" /><span id="import" /><span id="login-fails" /><span id="prerequisites" /><span id="what-do-i-need-before-i-start-prerequisites" /><span id="what-do-i-still-do-by-hand-what-needs-a-manual-step" /><span id="what-moves" /><span id="what-moves-to-levelrail-what-moves" /><span id="what-needs-a-manual-step" />
+
 ## Before you start
 - Levelrail is [installed](/installing) and `levelrail-cli auth login` works.
 - You have the CapRover password, and a git repository or registry image per app. CapRover does not expose the images it built.
 - The Levelrail server can reach the old URL. For a private address, see [private networks](/migration-reference#reaching-a-source-on-a-private-network).
+
+<span id="dry-run" /><span id="how-do-i-run-the-migration-steps" /><span id="steps" />
 
 <Tabs>
 <Tab title="Let your AI agent do it">
@@ -108,12 +112,16 @@ The dry run starts the app, probes it through this server and stops it. The conf
 </Tab>
 </Tabs>
 
+<span id="how-do-i-verify-and-roll-back-verify-and-roll-back" /><span id="verify-and-roll-back" />
+
 ## Roll back
 ```bash
 levelrail-cli import cutover rollback --session SESSION_ID --app web   # after a switch
 levelrail-cli import apps --session SESSION_ID --rollback              # remove staged apps
 ```
 The old server is only read, so it still has everything. Data written on Levelrail after the switch is not copied back.
+
+<span id="copy-volumes-check-switch" /><span id="move-database-data" /><span id="what-does-not-move-what-does-not-move" />
 
 ## What does not move
 | Item | What to do |
@@ -123,6 +131,8 @@ The old server is only read, so it still has everything. Data written on Levelra
 | Pre-deploy script, node pin, deploy token, raw port mappings | Set them on the app by hand |
 | Health checks | CapRover has none, so add a readiness path |
 | Certificates, DNS records, history, logs, metrics | Certificates are issued here once DNS points here |
+
+<span id="choose-to-stay-if" /><span id="common-problems-and-fixes" /><span id="what-if-something-goes-wrong-common-problems-and-fixes" /><span id="when-should-i-stay-where-i-am-choose-to-stay-if" />
 
 ## FAQ
 **Will my apps have downtime?** Stateless apps should not notice. Databases need a write pause for the last copy. See the [downtime table](/migrate-to-levelrail#what-stays-online-during-the-move).

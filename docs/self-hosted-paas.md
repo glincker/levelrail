@@ -17,6 +17,8 @@ grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
 sudo sh install.sh
 ```
 
+<span id="how-mature-is-it" />
+
 ## The six questions
 
 <CardGroup cols={3}>

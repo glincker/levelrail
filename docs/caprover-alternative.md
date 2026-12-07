@@ -17,6 +17,8 @@ grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
 sudo sh install.sh
 ```
 
+<span id="not-there-yet" />
+
 ## Where Levelrail differs
 
 <CardGroup cols={3}>
@@ -88,6 +90,8 @@ Every command below exists on the current release branch. Run `levelrail-cli <co
 - **Images built on CapRover** are not recoverable through its API, so the importer needs a repository or registry for each app.
 
 ## Move over safely
+
+<span id="dry-run-the-importer" />
 
 <Steps>
   <Step title="Install on a spare server">

@@ -11,10 +11,14 @@ Each service in your compose file runs on Levelrail as its own app or managed da
 **Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
 </Note>
 
+<span id="--snapshot-file-is-required" /><span id="a-service-shows-unsupported" /><span id="app-cannot-find-its-database" /><span id="copy-database-data" /><span id="databases-and-the-downtime-window" /><span id="domains-and-tls" /><span id="how-do-domains-and-tls-switch-over-domains-and-tls" /><span id="how-long-is-the-downtime-window-databases-and-the-downtime-window" /><span id="pick-a-route" /><span id="plan" /><span id="prerequisites" /><span id="stage" /><span id="verify-and-switch" /><span id="volume-sizes-unknown" /><span id="what-do-i-need-before-i-start-prerequisites" /><span id="what-do-i-still-do-by-hand-what-needs-a-manual-step" /><span id="what-moves" /><span id="what-moves-to-levelrail-what-moves" /><span id="what-needs-a-manual-step" />
+
 ## Before you start
 - Levelrail is [installed](/installing) and `levelrail-cli auth login` works.
 - You have the compose file, and shell access to its host for data.
 - Each service has an `image`. Services with only `build:` need an image pushed first.
+
+<span id="how-do-i-run-the-migration-steps" /><span id="steps" />
 
 <Tabs>
 <Tab title="Let your AI agent do it">
@@ -102,11 +106,15 @@ It prints `go`, `wait`, `no-go` or `switched` per domain with the record to set.
 </Tab>
 </Tabs>
 
+<span id="how-do-i-verify-and-roll-back-verify-and-roll-back" /><span id="verify-and-roll-back" />
+
 ## Roll back
 Point DNS back and `docker compose start` the old services. To remove what was staged:
 ```bash
 levelrail-cli import apps --session SESSION_ID --rollback
 ```
+<span id="copy-volumes" /><span id="what-does-not-move-what-does-not-move" />
+
 ## What does not move
 | Item | What to do |
 | --- | --- |
@@ -114,6 +122,8 @@ levelrail-cli import apps --session SESSION_ID --rollback
 | Networks, `depends_on`, restart policy, `command` overrides | Set what matters on each app |
 | Database and volume contents | Copy them with steps 2 and 5 |
 | Your host proxy and certificates | Certificates are issued here once DNS points here |
+
+<span id="choose-to-stay-if" /><span id="common-problems-and-fixes" /><span id="what-if-something-goes-wrong-common-problems-and-fixes" /><span id="when-should-i-stay-where-i-am-choose-to-stay-if" />
 
 ## FAQ
 **Can I keep the stack as one unit?** Yes: `levelrail-cli apps deploy-compose NAME --file docker-compose.yml`, see [compose apps](/compose-apps).

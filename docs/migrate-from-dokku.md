@@ -11,10 +11,14 @@ Your Dokku apps run on Levelrail, and the importer only reads the Dokku host.
 **Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
 </Note>
 
+<span id="--app-name-is-required" /><span id="build-fails-without-a-dockerfile" /><span id="check-and-switch" /><span id="copy-databases" /><span id="database-copy-cannot-connect" /><span id="databases-and-the-downtime-window" /><span id="datastore-coverage" /><span id="dokku-command-map" /><span id="domains-and-tls" /><span id="domains-are-missing-after-the-import" /><span id="how-do-domains-and-tls-switch-over-domains-and-tls" /><span id="how-long-is-the-downtime-window-databases-and-the-downtime-window" /><span id="plan-and-stage-the-app" /><span id="plan-and-stage-the-apps" /><span id="prerequisites" /><span id="set-the-domains" /><span id="set-the-image-or-repository-port-and-domains" /><span id="ssh-test-fails" /><span id="test-the-ssh-connection" /><span id="variables-missing" /><span id="what-do-i-need-before-i-start-prerequisites" /><span id="what-do-i-still-do-by-hand-what-needs-a-manual-step" /><span id="what-moves" /><span id="what-moves-to-levelrail-what-moves" /><span id="what-needs-a-manual-step" />
+
 ## Before you start
 - Levelrail is [installed](/installing) and `levelrail-cli auth login` works.
 - You have an SSH key for a user on the Dokku host that can use the Docker socket (`docker` group or root).
 - Each app has a git repository or image for later deploys.
+
+<span id="how-do-i-run-the-migration-steps" /><span id="steps" /><span id="the-app-has-no-image-to-run" />
 
 <Tabs>
 <Tab title="Let your AI agent do it">
@@ -103,17 +107,23 @@ It prints `go`, `wait`, `no-go` or `switched` per domain with the record to set.
 </Tab>
 </Tabs>
 
+<span id="how-do-i-verify-and-roll-back-verify-and-roll-back" /><span id="verify-and-roll-back" />
+
 ## Roll back
 Point DNS back at the Dokku host and run `dokku ps:start APP`. To remove what was staged:
 ```bash
 levelrail-cli import apps --session SESSION_ID --rollback
 ```
+<span id="dump-the-env-on-the-dokku-host" /><span id="fallback-env-dump-for-one-app" /><span id="move-images-and-volumes" /><span id="what-does-not-move-what-does-not-move" />
+
 ## What does not move
 | Item | What to do |
 | --- | --- |
 | Domains, cron, plugin config, Procfile process types | Add them by hand. `levelrail-cli import config` reads a `Procfile` offline |
 | Heroku buildpacks | Build with a Dockerfile or Railpack |
 | Dokku certificates and deploy history | Certificates are issued here once DNS points here |
+
+<span id="choose-to-stay-if" /><span id="common-problems-and-fixes" /><span id="what-if-something-goes-wrong-common-problems-and-fixes" /><span id="when-should-i-stay-where-i-am-choose-to-stay-if" />
 
 ## FAQ
 **No SSH login to give?** Import one app's variables from a dump, see [env dump](/migration-reference-docker#dokku-env-dump).

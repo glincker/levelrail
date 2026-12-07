@@ -11,10 +11,14 @@ Levelrail replaces your old platform on the same machine, and takes ports 80 and
 **Commands checked against v1.6.1 on 2026-12-06.** Take a server snapshot first.
 </Note>
 
+<span id="1-how-do-i-install-in-coexist-mode-1-install-in-coexist-mode" /><span id="2-how-do-i-import-and-stage-the-apps-2-import-and-stage" /><span id="2-import-and-stage" /><span id="3-how-do-i-verify-the-staged-apps-3-verify-the-staged-apps" /><span id="3-verify-the-staged-apps" /><span id="4-how-do-i-take-over-this-servers-ports-4-take-over-this-servers-ports" /><span id="a-container-that-is-not-a-recognised-proxy-holds-a-port" /><span id="a-host-service-nginx-apache-holds-a-port" /><span id="automatic-certificates-are-off" /><span id="certificates-are-issued-on-first-use-http-01" /><span id="from-the-api" /><span id="nginx-or-caddy-as-the-old-proxy" /><span id="read-the-plan" /><span id="read-the-preflight" /><span id="related" /><span id="systemd-holds-the-ingress-sockets" /><span id="the-old-platform-starts-its-proxy-again" /><span id="the-old-proxy-has-restart-policy-always" /><span id="the-old-proxy-serves-domains-levelrail-does-not-manage" /><span id="the-path-in-five-stages" /><span id="the-verification-window" /><span id="what-are-the-five-stages-the-path-in-five-stages" /><span id="what-can-go-wrong" /><span id="what-can-go-wrong-what-can-go-wrong" />
+
 ## Before you start
 - You have root on the server, a fresh backup of every database and volume, and a quiet hour.
 - Ports 8088 and 8443 are free.
 - You will import with your platform's guide: [Coolify](/migrate-from-coolify), [Dokploy](/migrate-from-dokploy) or [CapRover](/migrate-from-caprover).
+
+<span id="from-the-cli" /><span id="run-it" /><span id="what-the-run-does-exactly" />
 
 <Tabs>
 <Tab title="Let your AI agent do it">
@@ -92,11 +96,15 @@ You see each step and the result per domain. Keep the old platform stopped, not 
 </Tab>
 </Tabs>
 
+<span id="5-how-do-i-roll-back-5-rolling-back" />
+
 ## Roll back {#5-rolling-back}
 ```bash
 levelrail-cli import takeover rollback
 ```
 The previous ports and TLS settings return and the old proxy container starts again. If it cannot, the run says "Needs attention" and prints the `docker start` command.
+
+<span id="a-domain-does-not-resolve-here" />
 
 ## Two copies of one domain
 An app imported from Coolify keeps its Traefik labels on the old container. Traefik can then pick the old router, so a domain looks fine but still reaches the old app. The proxy page says "the proxy answers, but not through this server's ingress". After the takeover only Levelrail answers. The preflight lists every domain claimed twice.

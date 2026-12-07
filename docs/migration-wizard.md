@@ -9,6 +9,8 @@ The wizard walks one migration from "connect the old platform" to "safe to delet
 
 Open it in the dashboard under **Settings**, then **Import from another platform**. Read the [migration overview](/migrate-to-levelrail) first for the flow and the downtime table.
 
+<span id="how-far-to-trust-this" /><span id="what-it-does-not-do-yet" />
+
 ## How it was tested
 
 No real Coolify, Dokploy or CapRover instance was available while this was built. The wizard was exercised against fixture servers shaped from each platform's documented API, with fake credentials, plus unit and API tests. That proves the job logic, the read-only guarantee (the fixture servers reject every non-GET), resumability and the safe-to-delete rules. It does not prove that a field name or route matches your version of the old platform. Run **Test connection** and a plan against your own instance first, and compare two or three apps you know well with the result.

@@ -20,6 +20,8 @@ sudo sh install.sh
 <img src="/assets/screenshots/apps-list-light.png" alt="Levelrail apps list showing every service, its status and its node" className="block dark:hidden" />
 <img src="/assets/screenshots/apps-list.png" alt="Levelrail apps list showing every service, its status and its node" className="hidden dark:block" />
 
+<span id="how-mature-is-it" />
+
 ## What is different in how it works
 
 <CardGroup cols={3}>
@@ -63,6 +65,8 @@ These are the design differences.
 | Observability | Monitoring features in the dashboard | Node-local metrics and log search with deploy markers, federated across agents |
 
 [Read the full comparison](/comparison)
+
+<span id="evaluate-it-safely" />
 
 ## Move over safely
 

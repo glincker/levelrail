@@ -499,6 +499,8 @@ Because nothing on the source changed, no source-side rollback is needed. Keep D
 
 `levelrail-cli migrate coolify|dokploy|caprover` predates the importer. It writes `app.yaml` files, or creates apps one by one with `--apply`. It does not handle databases, volumes as resources or the network opt-in. It still carries some settings the importer does not, see [Coolify and Dokploy details](/migration-reference-coolify-dokploy).
 
+<span id="guided-app-import-from-coolify" />
+
 ## Guided app import {#guided-app-import}
 
 The migration wizard under Settings, Import from another platform, walks each application of a Coolify, Dokploy or CapRover source through plan, stage, verify, volumes and cutover. It moves apps, not databases. The CLI mirrors it:

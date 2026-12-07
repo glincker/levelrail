@@ -11,6 +11,8 @@ Reading an old platform's API can miss things: a container started by hand, a da
 **Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
 </Note>
 
+<span id="read-only-agent-on-the-old-server" />
+
 ## What it does
 
 - Lists the containers, volumes and databases it finds on the old server's Docker, including ones the Coolify, Dokploy or CapRover API does not list. Containers that match no imported app are flagged, and database containers are labelled by engine and version.

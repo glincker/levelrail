@@ -11,10 +11,14 @@ The same container image runs on your own server.
 **Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
 </Note>
 
+<span id="1-inventory-what-cloud-run-holds" /><span id="3-deploy-the-same-container-image" /><span id="6-domains-jobs-logs-and-metrics" /><span id="8-what-you-give-up" /><span id="domains-and-certificates" /><span id="image-not-reachable-from-your-server" /><span id="logs-and-metrics" /><span id="private-image-in-artifact-registry" /><span id="public-image" /><span id="scheduled-jobs" /><span id="see-also" />
+
 ## Before you start
 - Levelrail is [installed](/installing) and `levelrail-cli auth login` works.
 - You have `gcloud` access to the project.
 - The server can pull the image, or you add a [registry credential](/migration-reference-hosted#cloud-run).
+
+<span id="2-map-cloud-run-concepts-to-levelrail" /><span id="7-cutover-and-shadow-run" />
 
 <Tabs>
 <Tab title="Let your AI agent do it">
@@ -91,8 +95,12 @@ The check passes once DNS points here.
 </Tab>
 </Tabs>
 
+<span id="redeploy-and-roll-back" />
+
 ## Roll back
 Restore the old DNS records and domain mapping. These steps never change Cloud Run. For a bad release here, use `levelrail-cli apps deploys rollback-to web DEPLOY_ID`.
+
+<span id="4-env-vars-secrets-health-checks" /><span id="5-move-cloud-sql-data" />
 
 ## What does not move
 | Item | What to do |

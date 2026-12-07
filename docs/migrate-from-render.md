@@ -11,10 +11,14 @@ Your Render services run on Levelrail with their env vars and data.
 **Commands checked against v1.6.1 on 2026-12-06.** Read the plan before you apply it, and move one low-risk app first.
 </Note>
 
+<span id="1-inventory-what-render-holds" /><span id="3-concept-mapping" /><span id="4-environment-variables-and-secrets" /><span id="5-build-start-commands-and-cron-jobs" /><span id="6-databases-and-disks" /><span id="7-domains-and-dns-cutover" /><span id="checklist" /><span id="see-also" />
+
 ## Before you start
 - Levelrail is [installed](/installing) and `levelrail-cli auth login` works.
 - You have a Render API key.
 - You have the external Postgres URL from Render if you use its database.
+
+<span id="2-run-the-importer" />
 
 <Tabs>
 <Tab title="Let your AI agent do it">
@@ -95,6 +99,8 @@ The first prints the record to set per domain. Run the second after you change i
 
 ## Roll back
 Point DNS back at Render. The importer only reads Render. Rows written to the new database after the switch are not copied back.
+
+<span id="8-limits-and-gaps" />
 
 ## What does not move
 | Item | What to do |
