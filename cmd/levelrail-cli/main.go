@@ -235,7 +235,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	case "app-volume-backups":
 		return runAppVolumeBackups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cloudflare-tunnel":
-		return runCloudflareTunnel(prog, args[1:], stdout, stderr, lookupEnv)
+		return runCloudflareTunnel(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "vault":
 		return runVault(prog, args[1:], stdout, stderr, lookupEnv)
 	case "registry":

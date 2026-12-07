@@ -150,3 +150,23 @@ func TestRun_CloudflareTunnel_UnknownSubcommand(t *testing.T) {
 		t.Fatalf("exit = %d, want %d", got, exitUsage)
 	}
 }
+
+func TestResolveTunnelToken(t *testing.T) {
+	env := func(string) (string, bool) { return " from-env ", true }
+	cases := []struct {
+		name, flag, stdin, want string
+		useStdin, wantErr       bool
+	}{
+		{name: "stdin", useStdin: true, stdin: "from-stdin\n", want: "from-stdin"},
+		{name: "flag beats env", flag: "from-flag", want: "from-flag"},
+		{name: "env", want: "from-env"},
+		{name: "empty stdin", useStdin: true, wantErr: true},
+		{name: "both", useStdin: true, flag: "x", stdin: "y", wantErr: true},
+	}
+	for _, tc := range cases {
+		got, err := resolveTunnelToken(tc.flag, tc.useStdin, strings.NewReader(tc.stdin), env)
+		if got != tc.want || (err != nil) != tc.wantErr {
+			t.Errorf("%s: got %q err %v", tc.name, got, err)
+		}
+	}
+}

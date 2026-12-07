@@ -34,18 +34,21 @@ const STATUS_VARIANT: Record<
   VariantProps<typeof badgeVariants>['variant']
 > = {
   connected: 'success',
+  connecting: 'muted',
   error: 'destructive',
   disconnected: 'muted',
 }
 
 const STATUS_LABEL: Record<CloudflareTunnelSettings['status'], string> = {
   connected: 'Connected',
+  connecting: 'Connecting',
   error: 'Error',
   disconnected: 'Disconnected',
 }
 
 const STATUS_ICON: Record<CloudflareTunnelSettings['status'], UiIcon> = {
   connected: CircleCheckGlassIcon,
+  connecting: CircleMinusGlassIcon,
   error: CircleAlertGlassIcon,
   disconnected: CircleMinusGlassIcon,
 }

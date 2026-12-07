@@ -24,7 +24,6 @@ func TestExperimentalToolsHiddenByDefault(t *testing.T) {
 		{experimental.AIModels, []string{"list_models", "deploy_model", "list_gpu_nodes"}},
 		{experimental.LoadBalancer, []string{"list_load_balancers", "set_app_load_balancer"}},
 		{experimental.IaC, []string{"plan_apply", "apply_resources"}},
-		{experimental.CloudflareTunnel, []string{"get_cloudflare_tunnel_status"}},
 		{experimental.AccessRoles, []string{"list_roles"}},
 		{experimental.Plugins, []string{"list_plugins", "get_plugin", "list_marketplace_plugins"}},
 		{experimental.GlobalEnvironments, []string{"list_global_environments", "move_app_environment"}},

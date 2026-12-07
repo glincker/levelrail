@@ -9,7 +9,7 @@ Subcommands: disconnect, get, set
 ```
 Usage:
   levelrail-cli cloudflare-tunnel get [flags]                          show the current settings and connection status
-  levelrail-cli cloudflare-tunnel set --cf-tunnel-token TOKEN [flags]  configure and enable
+  levelrail-cli cloudflare-tunnel set --token-stdin [flags]            configure and enable
   levelrail-cli cloudflare-tunnel disconnect [flags]                   disable and forget the token
 
 Runs the cloudflared container connected to a tunnel token generated in

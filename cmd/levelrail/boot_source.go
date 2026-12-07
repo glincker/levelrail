@@ -274,10 +274,9 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		if deps.secretsManager != nil {
 			tunnelTokens = deps.secretsManager
 		}
-		// Always registered; the live switch decides each pass, so Settings needs no restart.
 		controllers = append(controllers, cloudflaretunnel.New(deps.db, tunnelTokens, deps.runtime,
 			cloudflaretunnel.WithContainerPrefix(deps.networkPrefix),
-			cloudflaretunnel.WithEnabled(func() bool { return experimental.Enabled(experimental.CloudflareTunnel) })))
+			cloudflaretunnel.WithInstanceID(deps.instanceID)))
 
 		// The registry credential is generated when an operator enables the registry, so this only resolves an existing one.
 		var registryCreds registryreconcile.CredentialResolver

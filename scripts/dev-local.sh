@@ -77,7 +77,7 @@ start_api() {
 	# APP_PUBLIC_HOST=localhost gives <app>.localhost links, which browsers resolve to
 	# this machine with no DNS or hosts edit (a loopback sslip name is refused as non-public).
 	# APP_MAIL_DEMO=1 serves fake mail data (dev mode only); LOCAL_MAIL_DEMO=0 opts out.
-	(cd "$repo_root" && APP_EXPERIMENTAL="${LOCAL_EXPERIMENTAL:-load-balancer,ai-models,iac,cloudflare-tunnel,access-roles,global-environments,ai-control,mail}" \
+	(cd "$repo_root" && APP_EXPERIMENTAL="${LOCAL_EXPERIMENTAL:-load-balancer,ai-models,iac,access-roles,global-environments,ai-control,mail}" \
 		APP_DEV_MODE=1 APP_MAIL_DEMO="${LOCAL_MAIL_DEMO:-1}" APP_DEV_FIXTURES_FILE="$repo_root/test/fixtures/dev-fixtures.yml" \
 		APP_DATA_DIR="$dir/data" APP_HTTP_ADDR="127.0.0.1:$api_port" APP_AGENT_ADDR="127.0.0.1:0" \
 		APP_INGRESS_HTTP_ADDR="127.0.0.1:0" APP_INGRESS_HTTPS_ADDR="127.0.0.1:0" \

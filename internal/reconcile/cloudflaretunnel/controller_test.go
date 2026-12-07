@@ -5,12 +5,14 @@ import (
 	"errors"
 	"io"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
+	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -66,6 +68,11 @@ type fakeRuntime struct {
 	stopErr   error
 	removeErr error
 
+	// notReady, logs and exit drive the health probes.
+	notReady bool
+	logs     string
+	exit     *docker.ExitState
+
 	createCalls    int
 	removeCalls    int
 	lastCreateSpec docker.ContainerSpec
@@ -82,7 +89,8 @@ func (f *fakeRuntime) seed(image string, running bool) {
 	defer f.mu.Unlock()
 	f.nextID++
 	const name = "acme-cloudflared"
-	f.containers[name] = &docker.ContainerState{ID: strconv.Itoa(f.nextID), Name: name, Image: image, Running: running}
+	f.containers[name] = &docker.ContainerState{ID: strconv.Itoa(f.nextID), Name: name, Image: image, Running: running,
+		Labels: (&Controller{tokens: &fakeTokens{}}).desiredSpec(name, "tok").Labels}
 }
 
 func (f *fakeRuntime) InspectByName(_ context.Context, name string) (*docker.ContainerState, error) {
@@ -106,7 +114,7 @@ func (f *fakeRuntime) Create(_ context.Context, spec docker.ContainerSpec) (stri
 	}
 	f.nextID++
 	id := strconv.Itoa(f.nextID)
-	f.containers[spec.Name] = &docker.ContainerState{ID: id, Name: spec.Name, Image: spec.Image}
+	f.containers[spec.Name] = &docker.ContainerState{ID: id, Name: spec.Name, Image: spec.Image, Labels: spec.Labels}
 	return id, nil
 }
 
@@ -192,7 +200,16 @@ func (f *fakeRuntime) ListNetworksByPrefix(_ context.Context, _ string) ([]docke
 }
 
 func (f *fakeRuntime) Exec(_ context.Context, _ string, _ []string) (io.ReadCloser, error) {
-	return nil, errors.New("fakeRuntime: Exec not implemented")
+	if f.notReady {
+		return nil, errors.New("not ready")
+	}
+	return io.NopCloser(strings.NewReader("")), nil
+}
+
+func (f *fakeRuntime) TailLogs(context.Context, string, int) (string, error) { return f.logs, nil }
+
+func (f *fakeRuntime) InspectExitState(context.Context, string) (*docker.ExitState, error) {
+	return f.exit, nil
 }
 
 func (f *fakeRuntime) ExecWithInput(_ context.Context, _ string, _ []string, _ io.Reader) (io.ReadCloser, error) {
@@ -271,9 +288,9 @@ func TestReconcile_EnabledWithToken_CreatesAndStartsContainer(t *testing.T) {
 
 func TestReconcile_AlreadyRunning_Idempotent_NoRecreate(t *testing.T) {
 	rt := newFakeRuntime()
-	rt.seed(defaultImage, true)
 	tokens := &fakeTokens{value: "tok", set: true}
 	c := New(&fakeStore{settings: store.CloudflareTunnelSettings{Enabled: true}}, tokens, rt, WithContainerPrefix("acme"))
+	converge(t, c, rt)
 
 	result, err := c.Reconcile(context.Background())
 	if err != nil {
@@ -293,9 +310,12 @@ func TestReconcile_AlreadyRunning_Idempotent_NoRecreate(t *testing.T) {
 
 func TestReconcile_Stopped_Restarts(t *testing.T) {
 	rt := newFakeRuntime()
-	rt.seed(defaultImage, false)
 	tokens := &fakeTokens{value: "tok", set: true}
 	c := New(&fakeStore{settings: store.CloudflareTunnelSettings{Enabled: true}}, tokens, rt, WithContainerPrefix("acme"))
+	converge(t, c, rt)
+	for _, cs := range rt.containers {
+		cs.Running = false
+	}
 
 	result, err := c.Reconcile(context.Background())
 	if err != nil {
@@ -448,27 +468,91 @@ func TestImageRef_EnvOverridesPinnedDefault(t *testing.T) {
 	}
 }
 
-func TestReconcile_FeatureSwitchedLive(t *testing.T) {
+// converge creates the container once and resets the call counters.
+func converge(t *testing.T, c *Controller, rt *fakeRuntime) {
+	t.Helper()
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatalf("initial Reconcile() error = %v", err)
+	}
+	rt.createCalls, rt.removeCalls = 0, 0
+}
+
+func TestReconcile_TokenRotated_Recreates(t *testing.T) {
 	rt := newFakeRuntime()
-	on := false
+	tokens := &fakeTokens{value: "first-token", set: true}
+	c := New(&fakeStore{settings: store.CloudflareTunnelSettings{Enabled: true}}, tokens, rt, WithContainerPrefix("acme"))
+	converge(t, c, rt)
+
+	tokens.value = "second-token"
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatalf("Reconcile() error = %v", err)
+	}
+	if rt.removeCalls != 1 || rt.createCalls != 1 || rt.lastCreateSpec.Env[tunnelEnvKey] != "second-token" {
+		t.Fatalf("remove=%d create=%d, want one recreate with the new token", rt.removeCalls, rt.createCalls)
+	}
+	for k, v := range rt.lastCreateSpec.Labels {
+		if strings.Contains(v, "second-token") {
+			t.Errorf("label %q carries the token", k)
+		}
+	}
+}
+
+func TestReconcile_ForeignContainer_NeverTouched(t *testing.T) {
+	for _, enabled := range []bool{true, false} {
+		for _, labels := range []map[string]string{nil, {appspec.InstanceLabelKey: "other", roleLabelKey: roleLabelValue}} {
+			rt := newFakeRuntime()
+			rt.seed(defaultImage, true)
+			rt.containers["acme-cloudflared"].Labels = labels
+			c := New(&fakeStore{settings: store.CloudflareTunnelSettings{Enabled: enabled}}, &fakeTokens{value: "tok", set: true}, rt,
+				WithContainerPrefix("acme"), WithInstanceID("mine"))
+			result, err := c.Reconcile(context.Background())
+			if err != nil || rt.removeCalls != 0 || rt.createCalls != 0 {
+				t.Fatalf("enabled=%v: err=%v remove=%d create=%d", enabled, err, rt.removeCalls, rt.createCalls)
+			}
+			if enabled && conditionOf(t, result).Reason != "NameConflict" {
+				t.Errorf("reason = %q, want NameConflict", conditionOf(t, result).Reason)
+			}
+		}
+	}
+}
+
+func TestReconcile_LegacyContainer_IsAdoptedByReplacing(t *testing.T) {
+	rt := newFakeRuntime()
+	rt.seed(defaultImage, true)
+	rt.containers["acme-cloudflared"].Labels = map[string]string{appspec.InstanceLabelKey: "mine"}
 	c := New(&fakeStore{settings: store.CloudflareTunnelSettings{Enabled: true}}, &fakeTokens{value: "tok", set: true}, rt,
-		WithEnabled(func() bool { return on }))
-
-	result, err := c.Reconcile(context.Background())
-	if err != nil || rt.count() != 0 {
-		t.Fatalf("feature off must not reconcile: err=%v containers=%d", err, rt.count())
+		WithContainerPrefix("acme"), WithInstanceID("mine"))
+	if _, err := c.Reconcile(context.Background()); err != nil || rt.removeCalls != 1 || rt.createCalls != 1 {
+		t.Fatalf("err=%v remove=%d create=%d, want one replace", err, rt.removeCalls, rt.createCalls)
 	}
-	if cond := conditionOf(t, result); cond.Reason != "FeatureOff" {
-		t.Errorf("reason = %q, want FeatureOff", cond.Reason)
-	}
+}
 
-	on = true
-	if _, err := c.Reconcile(context.Background()); err != nil || rt.count() != 1 {
-		t.Fatalf("switching on must converge without a restart: err=%v containers=%d", err, rt.count())
+func TestReconcile_HealthStates(t *testing.T) {
+	old := time.Now().Add(-time.Hour)
+	tests := []struct {
+		name   string
+		logs   string
+		exit   *docker.ExitState
+		status reconcile.ConditionStatus
+		reason string
+	}{
+		{"starting", "", &docker.ExitState{Running: true, StartedAt: time.Now()}, reconcile.ConditionUnknown, ReasonConnecting},
+		{"never connects", "", &docker.ExitState{Running: true, StartedAt: old}, reconcile.ConditionFalse, "NotConnected"},
+		{"bad token", "Provided Tunnel token is not valid.", nil, reconcile.ConditionFalse, "BadToken"},
+		{"crash loop", "", &docker.ExitState{Running: true, RestartCount: 9, ExitCode: 1, StartedAt: time.Now()}, reconcile.ConditionFalse, "CrashLooping"},
 	}
-
-	on = false
-	if _, err := c.Reconcile(context.Background()); err != nil || rt.count() != 1 {
-		t.Fatalf("switching off must stop reconciling and leave the container: err=%v containers=%d", err, rt.count())
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rt := newFakeRuntime()
+			rt.notReady, rt.logs, rt.exit = true, tt.logs, tt.exit
+			c := New(&fakeStore{settings: store.CloudflareTunnelSettings{Enabled: true}}, &fakeTokens{value: "tok", set: true}, rt, WithContainerPrefix("acme"))
+			result, err := c.Reconcile(context.Background())
+			if err != nil {
+				t.Fatalf("Reconcile() error = %v", err)
+			}
+			if cond := conditionOf(t, result); cond.Status != tt.status || cond.Reason != tt.reason {
+				t.Errorf("condition = %+v, want %s %s", cond, tt.status, tt.reason)
+			}
+		})
 	}
 }

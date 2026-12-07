@@ -23,7 +23,7 @@ export const cloudflareTunnelKeys = {
 export interface CloudflareTunnelSettings {
   enabled: boolean
   has_token: boolean
-  status: 'connected' | 'disconnected' | 'error'
+  status: 'connected' | 'connecting' | 'disconnected' | 'error'
   message?: string
 }
 

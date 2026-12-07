@@ -2,9 +2,11 @@ package api
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/cloudflaretunnel"
@@ -37,9 +39,8 @@ type cloudflareTunnelResource struct {
 	// (cloudflaretunnel.ControllerName's own conditions) on every read,
 	// the same "status lives in reconcile conditions, not a settings
 	// column" convention handleDatabaseStatus already follows: "connected"
-	// (the container is up), "error" (enabled but not converging, e.g. no
-	// token yet or a create/start failure), or "disconnected" (disabled,
-	// or never configured).
+	// (cloudflared holds a connection to Cloudflare), "connecting" (inside the
+	// start grace), "error" (enabled but not converging) or "disconnected".
 	Status  string `json:"status"`
 	Message string `json:"message,omitempty"`
 }
@@ -66,9 +67,8 @@ func (rt *Router) toCloudflareTunnelResource(ctx context.Context, s store.Cloudf
 }
 
 // cloudflareTunnelStatus reduces the controller's own Ready condition to
-// the three states an operator cares about: "connected" (True),
-// "error" (False: enabled but not converging), or "disconnected" (no
-// conditions recorded yet, or Unknown: disabled/never configured).
+// the states an operator cares about: "connected" (True), "error" (False),
+// "connecting" or "disconnected" (no conditions yet, or disabled).
 func cloudflareTunnelStatus(conditions []reconcile.Condition) (status, message string) {
 	for _, c := range conditions {
 		if c.Type != reconcile.ConditionTypeReady {
@@ -80,6 +80,9 @@ func cloudflareTunnelStatus(conditions []reconcile.Condition) (status, message s
 		case reconcile.ConditionFalse:
 			return "error", c.Message
 		default:
+			if c.Reason == cloudflaretunnel.ReasonConnecting {
+				return "connecting", c.Message
+			}
 			return "disconnected", ""
 		}
 	}
@@ -99,7 +102,8 @@ func (rt *Router) handleGetCloudflareTunnelSettings(w http.ResponseWriter, r *ht
 }
 
 type updateCloudflareTunnelRequest struct {
-	Enabled bool `json:"enabled"`
+	// Enabled is optional: omitted keeps the stored setting.
+	Enabled *bool `json:"enabled,omitempty"`
 	// Token is optional on update: empty means "leave the currently
 	// stored token unchanged", the same convention
 	// updateOAuthProviderSettingsRequest.ClientSecret already establishes.
@@ -123,6 +127,21 @@ func (rt *Router) handleUpdateCloudflareTunnelSettings(w http.ResponseWriter, r 
 		return
 	}
 
+	req.Token = strings.TrimSpace(req.Token)
+	if req.Token != "" && !validTunnelToken(req.Token) {
+		writeError(w, http.StatusBadRequest, "token is not a Cloudflare tunnel token: paste only the token value from the Zero Trust dashboard, not the whole install command")
+		return
+	}
+
+	settings, err := rt.cloudflareTunnel.GetCloudflareTunnelSettings(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: get cloudflare tunnel settings failed", err)
+		return
+	}
+	if req.Enabled != nil {
+		settings.Enabled = *req.Enabled
+	}
+
 	key := store.CloudflareTunnelSecretsKey()
 	hasToken := req.Token != ""
 	if !hasToken {
@@ -133,7 +152,7 @@ func (rt *Router) handleUpdateCloudflareTunnelSettings(w http.ResponseWriter, r 
 		}
 		hasToken = exists
 	}
-	if req.Enabled && !hasToken {
+	if settings.Enabled && !hasToken {
 		writeError(w, http.StatusBadRequest, "token is required the first time cloudflare tunnel is enabled")
 		return
 	}
@@ -145,12 +164,25 @@ func (rt *Router) handleUpdateCloudflareTunnelSettings(w http.ResponseWriter, r 
 		}
 	}
 
-	settings := store.CloudflareTunnelSettings{Enabled: req.Enabled}
 	if err := rt.cloudflareTunnel.UpdateCloudflareTunnelSettings(r.Context(), settings); err != nil {
 		rt.internalError(w, "api: update cloudflare tunnel settings failed", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, rt.toCloudflareTunnelResource(r.Context(), settings))
+}
+
+// validTunnelToken mirrors cloudflared's own decoding: base64 JSON with account, secret and tunnel ID.
+func validTunnelToken(token string) bool {
+	raw, err := base64.StdEncoding.DecodeString(token)
+	if err != nil {
+		return false
+	}
+	var t struct {
+		Account string `json:"a"`
+		Secret  string `json:"s"`
+		Tunnel  string `json:"t"`
+	}
+	return json.Unmarshal(raw, &t) == nil && t.Account != "" && t.Secret != "" && t.Tunnel != ""
 }
 
 // handleDisconnectCloudflareTunnel handles DELETE

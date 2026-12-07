@@ -48,7 +48,6 @@ func TestExperimentalCommandsGated(t *testing.T) {
 		{[]string{"apply", "-f", "x.yaml"}, experimental.IaC, "apply -f"},
 		{[]string{"diff", "-f", "x.yaml"}, experimental.IaC, ""},
 		{[]string{"export"}, experimental.IaC, "export [--project"},
-		{[]string{"cloudflare-tunnel", "get"}, experimental.CloudflareTunnel, "cloudflare-tunnel get"},
 		{[]string{"settings", "ai-assistant", "get"}, experimental.AIChat, "and the BYOK AI assistant"},
 		{[]string{"roles", "list"}, experimental.AccessRoles, "roles list|create"},
 		{[]string{"users", "role", "set", "u", "r"}, experimental.AccessRoles, "users role set"},

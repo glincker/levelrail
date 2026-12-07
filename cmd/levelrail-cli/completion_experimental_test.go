@@ -27,7 +27,6 @@ func TestCompletionTree_HidesDisabledExperimental(t *testing.T) {
 		{"lb off", nil, "", "lb", false},
 		{"apply off", nil, "", "apply", false},
 		{"diff off", nil, "", "diff", false},
-		{"tunnel off", nil, "", "cloudflare-tunnel", false},
 		{"ai-assistant off", nil, "settings", "ai-assistant", false},
 		{"apps apply stays", nil, "apps", "apply", true},
 		{"apps stays", nil, "", "apps", true},

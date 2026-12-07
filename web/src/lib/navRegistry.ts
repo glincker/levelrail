@@ -881,7 +881,7 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     titleKey: 'settings:nav.items.cloudflare-tunnel.title',
     icon: 'CloudCheck',
     helpPath: null,
-    gated: 'cloudflare-tunnel',
+    gated: null,
     palette: true,
     sidebar: false,
     settingsArea: 'domains',
