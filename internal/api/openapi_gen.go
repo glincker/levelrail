@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2624 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2631 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -272,6 +272,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/dns-provider", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppDNSProvider", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/dns-provider", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppDNSProvider", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/dns-provider/test", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleTestAppDNSProvider", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/drift", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppDrift", Description: "Promotion (promote.go): move a known-good image from this app to a sibling app tagged with another environment in the same project, through the exact same deploy path a plain trigger uses. Preview is AbilityRead like the comparison view above; the trigger itself is AbilityDeploy, matching POST .../deploys."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/edge", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppEdge", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/effective-config", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetEffectiveConfig", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/egress-log", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppEgressLog", Description: ""},
@@ -462,7 +463,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/processes/release/retry", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRetryAppRelease", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/processes/{process}", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleScaleAppProcess", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/promote", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePromoteApp", Description: ""},
-	{Method: "GET", Path: "/api/v1/apps/{name}/promote/preview", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePromotePreview", Description: "Promotion (promote.go): move a known-good image from this app to a sibling app tagged with another environment in the same project, through the exact same deploy path a plain trigger uses. Preview is AbilityRead like the comparison view above; the trigger itself is AbilityDeploy, matching POST .../deploys."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/promote/preview", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePromotePreview", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/protection", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteAppProtection", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/protection", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppProtection", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/protection", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutAppProtection", Description: ""},
@@ -1568,6 +1569,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/demo/cta", Ability: "Public", Group: "Other", Handler: "handleDemoCTA", Description: ""},
 	{Method: "POST", Path: "/api/v1/demo/session", Ability: "Public", Group: "Other", Handler: "handleDemoSession", Description: ""},
 	{Method: "GET", Path: "/api/v1/deploy-approvals", Ability: "AbilityRead", Group: "Other", Handler: "handleListDeployApprovals", Description: "Deploy approvals (deploy_approvals.go): the real two-person gate behind a protected environment's confirm: true, replacing a same-actor confirm flag. List/get are AbilityRead; approve/reject are AbilityDeploy, the same tier the gated deploy/promote itself needs, plus loadDecidableApproval's own same-actor rejection."},
+	{Method: "POST", Path: "/api/v1/deploy-approvals/batches/{batch}/approve", Ability: "AbilityDeploy", Group: "Other", Handler: "handleApproveDeployApprovalBatch", Description: ""},
 	{Method: "GET", Path: "/api/v1/deploy-approvals/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetDeployApproval", Description: ""},
 	{Method: "POST", Path: "/api/v1/deploy-approvals/{id}/approve", Ability: "AbilityDeploy", Group: "Other", Handler: "handleApproveDeployApproval", Description: ""},
 	{Method: "POST", Path: "/api/v1/deploy-approvals/{id}/reject", Ability: "AbilityDeploy", Group: "Other", Handler: "handleRejectDeployApproval", Description: ""},
@@ -2309,7 +2311,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/environments/{id}/builders", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetEnvironmentBuilders", Description: ""},
 	{Method: "PUT", Path: "/api/v1/environments/{id}/builders", Ability: "Session", Group: "Projects / Organizations / Environments", Handler: "handleSetEnvironmentBuilders", Description: ""},
 	{Method: "POST", Path: "/api/v1/environments/{id}/clone", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentClone", Description: ""},
-	{Method: "GET", Path: "/api/v1/environments/{id}/clone/preview", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentClonePreview", Description: "Clone environment (environment_clone.go): copy a whole environment's app set plus config into a brand-new environment, AbilityDeploy-gated like promote.go's own trigger route since it actually deploys real containers, not just database rows."},
+	{Method: "GET", Path: "/api/v1/environments/{id}/clone/preview", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentClonePreview", Description: ""},
 	{Method: "GET", Path: "/api/v1/environments/{id}/env", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetEnvironmentEnv", Description: "Shared env vars every service tagged with this environment inherits (environment_env.go): the tier between organizations/{id}/env and projects/{id}/env above and a service's own env below."},
 	{Method: "PUT", Path: "/api/v1/environments/{id}/env", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetEnvironmentEnv", Description: ""},
 	{Method: "GET", Path: "/api/v1/environments/{id}/env/all", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListEnvironmentEnvAll", Description: "Secret-backed shared env vars at the environment tier, mirroring the organization tier's own four routes above."},
@@ -2318,6 +2320,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/environments/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetEnvironmentEnvSecret", Description: ""},
 	{Method: "POST", Path: "/api/v1/environments/{id}/env/secrets/{key}/rotate", Ability: "Session", Group: "Projects / Organizations / Environments", Handler: "handleRotateEnvironmentEnvSecret", Description: ""},
 	{Method: "GET", Path: "/api/v1/environments/{id}/env/usage", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentEnvUsage", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/environments/{id}/quota", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteQuota", Description: ""},
+	{Method: "GET", Path: "/api/v1/environments/{id}/quota", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetQuota", Description: "Environment quota: the lowest ceiling of team, project and environment wins."},
+	{Method: "PUT", Path: "/api/v1/environments/{id}/quota", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetQuota", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListOrganizations", Description: "Organizations (organizations.go): groups projects, same ordinary AbilityRead/AbilityWrite boundary as projects above."},
 	{Method: "POST", Path: "/api/v1/organizations", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCreateOrganization", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations/presets", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListOrganizationPresets", Description: ""},
@@ -2366,6 +2371,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/projects/{id}/environments", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListEnvironments", Description: "Environments (environments.go): staging/production-style labels scoped to a project, tagged onto a service via its own app route."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/environments", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCreateEnvironment", Description: ""},
 	{Method: "GET", Path: "/api/v1/projects/{id}/environments/compare", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleCompareEnvironmentEnv", Description: "Cross-environment env var drift check (environment_compare.go): resolved effective env vars for two of this project's environments, secret values always redacted."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/environments/promote", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentPromote", Description: ""},
+	{Method: "GET", Path: "/api/v1/projects/{id}/environments/promote-preview", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentPromotePreview", Description: "Clone environment (environment_clone.go): copy a whole environment's app set plus config into a brand-new environment, AbilityDeploy-gated like promote.go's own trigger route since it actually deploys real containers, not just database rows. Bulk promote (environment_promote.go): whole environment diff, then one request and one approval batch."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/export", Ability: "AbilityReadSensitive", Group: "Projects / Organizations / Environments", Handler: "handleExportProject", Description: ""},
 	{Method: "POST", Path: "/api/v1/projects/{id}/export", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleExportProjectArchive", Description: ".lrx archive (project_transfer.go): write:sensitive, per-app and secret checks run in the handlers."},
 	{Method: "PUT", Path: "/api/v1/projects/{id}/organization", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetProjectOrganization", Description: ""},

@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
 
-export type QuotaScope = 'team' | 'project'
+export type QuotaScope = 'team' | 'project' | 'environment'
 
 export type QuotaResourceKey =
   'apps' | 'databases' | 'memory' | 'cpu' | 'previews'

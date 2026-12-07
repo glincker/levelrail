@@ -23,7 +23,7 @@ func (rt *Router) admitAppResizeQuota(w http.ResponseWriter, r *http.Request, ex
 	if delta.Unlimited() {
 		return func() {}, true
 	}
-	return rt.admitQuotaOrWrite(w, r, existing.ProjectID, store.ResourceOwner{}, delta)
+	return rt.admitQuotaEnvOrWrite(w, r, existing.ProjectID, existing.EnvironmentID, store.ResourceOwner{}, delta)
 }
 
 // admitDatabaseResizeQuota gates a resource increase on a database.

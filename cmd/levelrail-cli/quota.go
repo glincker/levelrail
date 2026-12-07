@@ -13,9 +13,9 @@ import (
 
 func quotaUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s quota show <team|project> <id>            limits and current usage
-  %[1]s quota set <team|project> <id> [flags]     replace the limits (admins); 0 means unlimited
-  %[1]s quota clear <team|project> <id>           remove every limit (admins)
+  %[1]s quota show <team|project|environment> <id>            limits and current usage
+  %[1]s quota set <team|project|environment> <id> [flags]     replace the limits (admins); 0 means unlimited
+  %[1]s quota clear <team|project|environment> <id>           remove every limit (admins)
 
 Flags for set: --max-apps N --max-databases N --max-memory-mb N --max-cpu F --max-previews N
 `, prog)
@@ -36,7 +36,7 @@ func runQuota(prog string, args []string, stdout, stderr io.Writer, lookupEnv lo
 		return exitUsage
 	}
 	var limits apiclient.QuotaLimits
-	c, code, ok := parseTeamsCmd(prog, "quota "+verb, "quota "+verb+" <team|project> <id> [flags]", 2, rest, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	c, code, ok := parseTeamsCmd(prog, "quota "+verb, "quota "+verb+" <team|project|environment> <id> [flags]", 2, rest, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		if verb != "set" {
 			return
 		}
@@ -50,8 +50,8 @@ func runQuota(prog string, args []string, stdout, stderr io.Writer, lookupEnv lo
 		return code
 	}
 	scope, id := c.args[0], c.args[1]
-	if scope != "team" && scope != "project" {
-		_, _ = fmt.Fprintf(stderr, "%s: quota scope must be team or project, got %q\n", prog, scope)
+	if scope != "team" && scope != "project" && scope != "environment" {
+		_, _ = fmt.Fprintf(stderr, "%s: quota scope must be team, project or environment, got %q\n", prog, scope)
 		return exitUsage
 	}
 	ctx := context.Background()

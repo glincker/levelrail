@@ -114,6 +114,7 @@
     "title": "Quotas",
     "teamHint": "Limits for everything filed under this team. A change that would go past a limit is refused with the limit and current usage.",
     "projectHint": "Limits for everything filed under this project, on top of any team limits.",
+    "environmentHint": "Limits for everything filed under this environment, on top of project and team limits. The lowest ceiling applies.",
     "resources": {
       "apps": "Apps",
       "databases": "Databases",

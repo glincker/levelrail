@@ -663,7 +663,7 @@ func (rt *Router) admitComposeQuota(w http.ResponseWriter, r *http.Request, prev
 		if delta.Unlimited() {
 			continue
 		}
-		denial, err := rt.quotaDenialFor(r.Context(), db, projectID, store.ResourceOwner{}, delta)
+		denial, err := rt.quotaDenialFor(r.Context(), db, projectID, "", store.ResourceOwner{}, delta)
 		if err != nil {
 			rt.quotaMu.Unlock()
 			rt.internalError(w, "api: quota check failed", err, slog.String("project_id", projectID))

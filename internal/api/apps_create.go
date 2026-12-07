@@ -195,7 +195,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	defer portsRelease()
 
 	appReserve := serviceReservation(req.Resources, req.Replicas)
-	quotaRelease, quotaOK := rt.admitQuotaOrWrite(w, r, req.ProjectID, store.ResourceOwner{},
+	quotaRelease, quotaOK := rt.admitQuotaEnvOrWrite(w, r, req.ProjectID, firstNonEmpty(req.EnvironmentID, defaultEnvID), store.ResourceOwner{},
 		quota.Amounts{Apps: 1, MemoryBytes: appReserve.MemoryBytes, NanoCPUs: appReserve.NanoCPUs})
 	if !quotaOK {
 		return

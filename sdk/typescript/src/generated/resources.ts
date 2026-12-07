@@ -19,14 +19,18 @@ export function createResources(op: Bind) {
       deleteEnvironment: op("handleDeleteEnvironment"),
       /** Delete Environment Env Secret Requires `write`. DELETE /api/v1/environments/{id}/env/secrets/{key} */
       deleteEnvironmentEnvSecret: op("handleDeleteEnvironmentEnvSecret"),
+      /** Delete Quota Requires `write`. DELETE /api/v1/environments/{id}/quota */
+      deleteQuota: op("handleDeleteQuota"),
       /** Environment Clone Requires `deploy`. POST /api/v1/environments/{id}/clone */
       environmentClone: op("handleEnvironmentClone"),
-      /** Clone environment (environment_clone.go): copy a whole environment's app set plus config into a brand-new e... Requires `read`. GET /api/v1/environments/{id}/clone/preview */
+      /** Environment Clone Preview Requires `read`. GET /api/v1/environments/{id}/clone/preview */
       environmentClonePreview: op("handleEnvironmentClonePreview"),
       /** Environment Env Usage Requires `read`. GET /api/v1/environments/{id}/env/usage */
       environmentEnvUsage: op("handleEnvironmentEnvUsage"),
       /** Shared env vars every service tagged with this environment inherits (environment_env.go): the tier between... Requires `read`. GET /api/v1/environments/{id}/env */
       getEnvironmentEnv: op("handleGetEnvironmentEnv"),
+      /** Environment quota: the lowest ceiling of team, project and environment wins. Requires `read`. GET /api/v1/environments/{id}/quota */
+      getQuota: op("handleGetQuota"),
       /** Global typed environments (environments_global.go, environment_move.go), behind the global-environments exp... Requires `read`. GET /api/v1/environments */
       listAllEnvironments: op("handleListAllEnvironments"),
       /** Secret-backed shared env vars at the environment tier, mirroring the organization tier's own four routes ab... Requires `read`. GET /api/v1/environments/{id}/env/all */
@@ -39,12 +43,16 @@ export function createResources(op: Bind) {
       setEnvironmentEnv: op("handleSetEnvironmentEnv"),
       /** Set Environment Env Secret Requires `write`. PUT /api/v1/environments/{id}/env/secrets/{key} */
       setEnvironmentEnvSecret: op("handleSetEnvironmentEnvSecret"),
+      /** Set Quota Requires `write`. PUT /api/v1/environments/{id}/quota */
+      setQuota: op("handleSetQuota"),
       /** Update Environment Requires `write`. PATCH /api/v1/environments/{id} */
       updateEnvironment: op("handleUpdateEnvironment"),
     },
     deploys: {
       /** Approve Deploy Approval Requires `deploy`. POST /api/v1/deploy-approvals/{id}/approve */
       approveDeployApproval: op("handleApproveDeployApproval"),
+      /** Approve Deploy Approval Batch Requires `deploy`. POST /api/v1/deploy-approvals/batches/{batch}/approve */
+      approveDeployApprovalBatch: op("handleApproveDeployApprovalBatch"),
       /** Cancel Deploy Requires `deploy`. POST /api/v1/apps/{name}/deploys/{deployId}/cancel */
       cancelDeploy: op("handleCancelDeploy"),
       /** Check Deploy Policy Requires `read`. POST /api/v1/deploy-policies/check */
@@ -155,6 +163,8 @@ export function createResources(op: Bind) {
       appCostEstimate: op("handleAppCostEstimate"),
       /** App Delivery Metrics Requires `read`. GET /api/v1/apps/{name}/delivery-metrics */
       appDeliveryMetrics: op("handleAppDeliveryMetrics"),
+      /** Promotion (promote.go): move a known-good image from this app to a sibling app tagged with another environm... Requires `read`. GET /api/v1/apps/{name}/drift */
+      appDrift: op("handleAppDrift"),
       /** App Egress Log Requires `read`. GET /api/v1/apps/{name}/egress-log */
       appEgressLog: op("handleAppEgressLog"),
       /** App Egress Report Requires `read`. GET /api/v1/apps/{name}/egress-report */
@@ -959,7 +969,7 @@ export function createResources(op: Bind) {
       promoteApp: op("handlePromoteApp"),
       /** Promote Canary Requires `deploy`. POST /api/v1/apps/{name}/canary/promote */
       promoteCanary: op("handlePromoteCanary"),
-      /** Promotion (promote.go): move a known-good image from this app to a sibling app tagged with another environm... Requires `read`. GET /api/v1/apps/{name}/promote/preview */
+      /** Promote Preview Requires `read`. GET /api/v1/apps/{name}/promote/preview */
       promotePreview: op("handlePromotePreview"),
       /** Promote Split Requires `deploy`. POST /api/v1/apps/{name}/split/promote */
       promoteSplit: op("handlePromoteSplit"),

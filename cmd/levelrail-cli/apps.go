@@ -127,6 +127,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsDeploys(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "promote":
 		return runAppsPromote(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as below
+	case "drift":
+		return runAppsDrift(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "summary":
 		return runAppsSummary(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "changes":

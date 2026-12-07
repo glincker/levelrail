@@ -86,6 +86,9 @@ const (
 func (db *DB) QuotaUsage(ctx context.Context, scope, scopeID string) (quota.Amounts, error) {
 	svcWhere, dbWhere := "s.project_id = ?", "d.project_id = ?"
 	svcJoin, dbJoin := "", ""
+	if scope == quota.ScopeEnvironment {
+		svcWhere, dbWhere = "s.environment_id = ?", "d.environment_id = ?"
+	}
 	if scope == quota.ScopeTeam {
 		svcJoin = "LEFT JOIN projects p ON p.id = s.project_id"
 		dbJoin = "LEFT JOIN projects p ON p.id = d.project_id"
@@ -132,6 +135,9 @@ func (db *DB) QuotaUsage(ctx context.Context, scope, scopeID string) (quota.Amou
 // reservation is counted on.
 func (db *DB) QuotaScopeServices(ctx context.Context, scope, scopeID string) ([]string, error) {
 	join, where := "", "s.project_id = ?"
+	if scope == quota.ScopeEnvironment {
+		where = "s.environment_id = ?"
+	}
 	if scope == quota.ScopeTeam {
 		join = "LEFT JOIN projects p ON p.id = s.project_id"
 		where = "COALESCE(p.org_id, '" + DefaultTeamID + "') = ?"

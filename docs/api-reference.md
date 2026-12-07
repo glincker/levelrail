@@ -882,6 +882,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/pipeline-checks | AbilityRead | handleListPipelineRequiredChecks |
 | GET | /api/v1/apps/{name}/secret-leaks | AbilityRead | handleListSecretLeaks |
 | POST | /api/v1/apps/{name}/secret-leaks/{id}/dismiss | AbilityWriteSensitive | handleDismissSecretLeak |
+| GET | /api/v1/apps/{name}/drift | AbilityRead | handleAppDrift |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1223,6 +1224,11 @@ Endpoints for:
 | GET | /api/v1/organizations/{id}/env/usage | AbilityRead | handleOrganizationEnvUsage |
 | GET | /api/v1/environments/{id}/env/usage | AbilityRead | handleEnvironmentEnvUsage |
 | GET | /api/v1/projects/{id}/env/usage | AbilityRead | handleProjectEnvUsage |
+| GET | /api/v1/projects/{id}/environments/promote-preview | AbilityRead | handleEnvironmentPromotePreview |
+| POST | /api/v1/projects/{id}/environments/promote | AbilityDeploy | handleEnvironmentPromote |
+| GET | /api/v1/environments/{id}/quota | AbilityRead | handleGetQuota |
+| PUT | /api/v1/environments/{id}/quota | AbilityWrite | handleSetQuota |
+| DELETE | /api/v1/environments/{id}/quota | AbilityWrite | handleDeleteQuota |
 
 ## Nodes
 
@@ -2853,6 +2859,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/agents/sign-in/requests/{user_code}/deny | Session | handleDenyAgentSignIn |
 | DELETE | /api/v1/recently-deleted/{kind}/{name} | AbilityRoot | handlePurgeRecentlyDeleted |
 | GET | /api/v1/control-plane/runbook | AbilityRead | handleDRRunbook |
+| POST | /api/v1/deploy-approvals/batches/{batch}/approve | AbilityDeploy | handleApproveDeployApprovalBatch |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

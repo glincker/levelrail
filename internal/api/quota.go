@@ -147,6 +147,11 @@ func (rt *Router) quotaScopeName(ctx context.Context, scope, id string) string {
 			return p.Name
 		}
 	}
+	if scope == quota.ScopeEnvironment && rt.environments != nil {
+		if e, err := rt.environments.GetEnvironment(ctx, id); err == nil && e.Name != "" {
+			return e.Name
+		}
+	}
 	if scope == quota.ScopeTeam {
 		if o, ok := rt.projects.(interface {
 			GetOrganization(context.Context, string) (store.Organization, error)
@@ -159,10 +164,11 @@ func (rt *Router) quotaScopeName(ctx context.Context, scope, id string) string {
 	return id
 }
 
-// quotaDenialFor checks delta against the destination project and team,
-// skipping any scope the resource already sits in (from). Callers that
-// race must hold quotaMu, or be serialized some other way.
-func (rt *Router) quotaDenialFor(ctx context.Context, db quotaStore, projectID string, from store.ResourceOwner, delta quota.Amounts) (*quotaDenial, error) {
+// quotaDenialFor checks delta against the destination environment, project
+// and team, skipping any scope the resource already sits in (from). Every
+// scope must pass, so the lowest ceiling wins. envID may be empty. Callers
+// that race must hold quotaMu, or be serialized some other way.
+func (rt *Router) quotaDenialFor(ctx context.Context, db quotaStore, projectID, envID string, from store.ResourceOwner, delta quota.Amounts) (*quotaDenial, error) {
 	teamID := store.DefaultTeamID
 	if projectID != "" {
 		t, err := db.TeamOfProject(ctx, projectID)
@@ -178,6 +184,9 @@ func (rt *Router) quotaDenialFor(ctx context.Context, db quotaStore, projectID s
 	}
 	if teamID != from.TeamID {
 		targets = append(targets, target{quota.ScopeTeam, teamID})
+	}
+	if envID != "" {
+		targets = append(targets, target{quota.ScopeEnvironment, envID})
 	}
 	for _, t := range targets {
 		limits, err := rt.effectiveQuota(ctx, db, t.scope, t.id)
@@ -202,13 +211,18 @@ func (rt *Router) quotaDenialFor(ctx context.Context, db quotaStore, projectID s
 // returned release must be called after the change is saved, so concurrent
 // creates cannot both pass the same remaining headroom.
 func (rt *Router) admitQuota(ctx context.Context, projectID string, from store.ResourceOwner, delta quota.Amounts) (release func(), denial *quotaDenial, err error) {
+	return rt.admitQuotaEnv(ctx, projectID, "", from, delta)
+}
+
+// admitQuotaEnv is admitQuota that also checks the environment's own ceiling.
+func (rt *Router) admitQuotaEnv(ctx context.Context, projectID, envID string, from store.ResourceOwner, delta quota.Amounts) (release func(), denial *quotaDenial, err error) {
 	noop := func() {}
 	db := rt.quotaDB()
 	if db == nil {
 		return noop, nil, nil
 	}
 	rt.quotaMu.Lock()
-	denial, err = rt.quotaDenialFor(ctx, db, projectID, from, delta)
+	denial, err = rt.quotaDenialFor(ctx, db, projectID, envID, from, delta)
 	if err != nil || denial != nil {
 		rt.quotaMu.Unlock()
 		return noop, denial, err
@@ -218,7 +232,12 @@ func (rt *Router) admitQuota(ctx context.Context, projectID string, from store.R
 
 // admitQuotaOrWrite runs admitQuota and writes the 409 or 500 itself.
 func (rt *Router) admitQuotaOrWrite(w http.ResponseWriter, r *http.Request, projectID string, from store.ResourceOwner, delta quota.Amounts) (func(), bool) {
-	release, denial, err := rt.admitQuota(r.Context(), projectID, from, delta)
+	return rt.admitQuotaEnvOrWrite(w, r, projectID, "", from, delta)
+}
+
+// admitQuotaEnvOrWrite is admitQuotaOrWrite with the environment ceiling.
+func (rt *Router) admitQuotaEnvOrWrite(w http.ResponseWriter, r *http.Request, projectID, envID string, from store.ResourceOwner, delta quota.Amounts) (func(), bool) {
+	release, denial, err := rt.admitQuotaEnv(r.Context(), projectID, envID, from, delta)
 	if err != nil {
 		rt.internalError(w, "api: quota check failed", err, slog.String("project_id", projectID))
 		return nil, false
@@ -241,7 +260,7 @@ func (rt *Router) previewQuotaReason(ctx context.Context, appName string) (strin
 	if err != nil || owner == nil {
 		return "", err
 	}
-	denial, err := rt.quotaDenialFor(ctx, db, owner.ProjectID, store.ResourceOwner{}, quota.Amounts{Previews: 1})
+	denial, err := rt.quotaDenialFor(ctx, db, owner.ProjectID, "", store.ResourceOwner{}, quota.Amounts{Previews: 1})
 	if err != nil || denial == nil {
 		return "", err
 	}
@@ -310,6 +329,25 @@ func (rt *Router) quotaTarget(w http.ResponseWriter, r *http.Request, scope stri
 		return nil, "", "", false
 	}
 	scopeID, teamID = r.PathValue("id"), r.PathValue("id")
+	if scope == quota.ScopeEnvironment {
+		o, ok := db.(interface {
+			TeamOfEnvironment(context.Context, string) (store.ResourceOwner, error)
+		})
+		if !ok {
+			writeError(w, http.StatusNotImplemented, "environment quotas are not available on this control plane")
+			return nil, "", "", false
+		}
+		owner, err := o.TeamOfEnvironment(r.Context(), scopeID)
+		if errors.Is(err, store.ErrEnvironmentNotFound) {
+			writeError(w, http.StatusNotFound, "environment not found")
+			return nil, "", "", false
+		}
+		if err != nil {
+			rt.internalError(w, "api: quota: team of environment", err)
+			return nil, "", "", false
+		}
+		return db, scopeID, owner.TeamID, true
+	}
 	if scope == quota.ScopeProject {
 		t, err := db.TeamOfProject(r.Context(), scopeID)
 		if errors.Is(err, store.ErrProjectNotFound) {
@@ -354,9 +392,15 @@ func (rt *Router) buildQuotaResource(ctx context.Context, db quotaStore, scope, 
 	if err != nil {
 		return quotaResource{}, err
 	}
+	effective := quota.Merge(explicit, rt.quotaDefaults(ctx))
+	if scope == quota.ScopeEnvironment {
+		if effective, err = rt.environmentCeiling(ctx, db, scopeID, explicit); err != nil {
+			return quotaResource{}, err
+		}
+	}
 	return quotaResource{
 		Scope: scope, ScopeID: scopeID, Name: rt.quotaScopeName(ctx, scope, scopeID),
-		Limits: limitsResource(explicit), Effective: limitsResource(quota.Merge(explicit, rt.quotaDefaults(ctx))),
+		Limits: limitsResource(explicit), Effective: limitsResource(effective),
 		Usage: usageResource(usage), Live: rt.quotaLiveUsage(ctx, db, scope, scopeID), WarnPercent: quotaWarnPercent(), CanManage: canManage,
 	}, nil
 }
@@ -426,4 +470,28 @@ func (rt *Router) writeQuotaAfterChange(w http.ResponseWriter, r *http.Request, 
 		return
 	}
 	writeJSON(w, http.StatusOK, res)
+}
+
+// environmentCeiling is the lowest ceiling among the environment's own limits
+// and its project and team, which is what admission actually enforces.
+func (rt *Router) environmentCeiling(ctx context.Context, db quotaStore, envID string, explicit quota.Amounts) (quota.Amounts, error) {
+	o, ok := db.(interface {
+		TeamOfEnvironment(context.Context, string) (store.ResourceOwner, error)
+	})
+	if !ok {
+		return explicit, nil
+	}
+	owner, err := o.TeamOfEnvironment(ctx, envID)
+	if err != nil {
+		return quota.Amounts{}, err
+	}
+	project, err := rt.effectiveQuota(ctx, db, quota.ScopeProject, owner.ProjectID)
+	if err != nil {
+		return quota.Amounts{}, err
+	}
+	team, err := rt.effectiveQuota(ctx, db, quota.ScopeTeam, owner.TeamID)
+	if err != nil {
+		return quota.Amounts{}, err
+	}
+	return quota.Lowest(explicit, project, team), nil
 }

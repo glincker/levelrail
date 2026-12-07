@@ -281,3 +281,31 @@ func TestQuota_TinyRequestCannotHideLargeLimit(t *testing.T) {
 		t.Fatalf("stored usage = %d, want the 1Gi limit, not the request", used.MemoryBytes)
 	}
 }
+
+func TestQuota_EnvironmentCeilingIsLowest(t *testing.T) {
+	rt, db, cookie, proj := quotaFixture(t)
+	ctx := context.Background()
+	if err := db.SaveEnvironment(ctx, store.Environment{ID: "env_q", ProjectID: proj, Name: "staging", CreatedAt: "2026-10-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetQuota(ctx, quota.ScopeProject, proj, quota.Amounts{Apps: 5}); err != nil {
+		t.Fatal(err)
+	}
+	if code, body := quotaDo(t, rt, cookie, http.MethodPut, "/api/v1/environments/env_q/quota", `{"max_apps":1}`); code != http.StatusOK {
+		t.Fatalf("set env quota = %d %s", code, body)
+	}
+	if code, body := createQuotaApp(t, rt, cookie, "e1", proj, `,"environment_id":"env_q"`); code != http.StatusCreated {
+		t.Fatalf("first create = %d %s", code, body)
+	}
+	if err := db.SetServiceEnvironment(ctx, "e1", "env_q"); err != nil {
+		t.Fatal(err)
+	}
+	code, body := createQuotaApp(t, rt, cookie, "e2", proj, `,"environment_id":"env_q"`)
+	if code != http.StatusConflict || !strings.Contains(body, "staging") {
+		t.Fatalf("second create = %d %s, want 409 naming the environment", code, body)
+	}
+	_, body = quotaDo(t, rt, cookie, http.MethodGet, "/api/v1/environments/env_q/quota", "")
+	if !strings.Contains(body, `"max_apps":1`) {
+		t.Errorf("effective limits = %s, want the lowest ceiling 1", body)
+	}
+}

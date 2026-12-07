@@ -10,6 +10,7 @@ import type {
 } from '../types/environmentCompare'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { PromoteAllDialog } from './PromoteAllDialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
 // Human labels/variants for environmentEnvDiffEntry.status
@@ -44,14 +45,23 @@ const DIFF_STATUS_VARIANT: Record<
 // all (same value, both plain).
 export function EnvironmentEnvCompareView({
   compare,
+  projectId,
 }: {
   compare: EnvironmentCompare
+  projectId: string
 }) {
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
           <CardTitle>Env var drift</CardTitle>
+          <PromoteAllDialog
+            projectId={projectId}
+            from={compare.a.environment.id}
+            to={compare.b.environment.id}
+            fromName={compare.a.environment.name}
+            toName={compare.b.environment.name}
+          />
         </CardHeader>
         <CardContent>
           {compare.diff.length === 0 ? (

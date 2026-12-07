@@ -1,0 +1,217 @@
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { RocketGlassIcon } from '@thesvg/ui-react'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+import {
+  promotePreviewQueryOptions,
+  useApproveBatch,
+  usePromoteEnvironment,
+  type PromoteResult,
+} from '../queries/environmentPromote'
+
+// Promotes every app of environment `from` into `to`. The preview is only
+// fetched while the dialog is open.
+export function PromoteAllDialog({
+  projectId,
+  from,
+  to,
+  fromName,
+  toName,
+}: {
+  projectId: string
+  from: string
+  to: string
+  fromName: string
+  toName: string
+}) {
+  const { t } = useTranslation('deploys')
+  const [open, setOpen] = useState(false)
+  const [confirm, setConfirm] = useState(false)
+  const [includeEnv, setIncludeEnv] = useState(false)
+  const [result, setResult] = useState<PromoteResult | null>(null)
+  const preview = useQuery(
+    promotePreviewQueryOptions(projectId, from, to, open),
+  )
+  const promote = usePromoteEnvironment(projectId)
+  const approve = useApproveBatch()
+  const data = preview.data
+  const needsConfirm = data?.needs_confirmation === true
+  const canRun =
+    data?.changed === true && (!needsConfirm || confirm) && !promote.isPending
+
+  function handleOpenChange(next: boolean) {
+    setOpen(next)
+    if (!next) {
+      setConfirm(false)
+      setIncludeEnv(false)
+      setResult(null)
+      promote.reset()
+      approve.reset()
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger render={<Button size="sm" />}>
+        <RocketGlassIcon className="size-5" data-icon="inline-start" />
+        {t('promoteAll.button')}
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>
+            {t('promoteAll.title', { from: fromName, to: toName })}
+          </DialogTitle>
+          <DialogDescription>{t('promoteAll.description')}</DialogDescription>
+        </DialogHeader>
+
+        {result ? (
+          <div role="status" className="space-y-2 text-sm">
+            <p>{t('promoteAll.done', { count: result.promoted })}</p>
+            {result.pending > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="warning">
+                  {t('promoteAll.pending', { count: result.pending })}
+                </Badge>
+                <span className="font-mono text-xs text-muted-foreground">
+                  {t('promoteAll.batch', { id: result.batch_id })}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={approve.isPending || approve.isSuccess}
+                  onClick={() => {
+                    approve.mutate(result.batch_id)
+                  }}
+                >
+                  {approve.isSuccess
+                    ? t('promoteAll.approved')
+                    : t('promoteAll.approve')}
+                </Button>
+              </div>
+            ) : null}
+            {approve.isError ? (
+              <p className="text-destructive">{approve.error.message}</p>
+            ) : null}
+          </div>
+        ) : preview.isError ? (
+          <p className="text-sm text-destructive">{preview.error.message}</p>
+        ) : data === undefined ? (
+          <p className="text-sm text-muted-foreground">
+            {t('promoteAll.loading')}
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {data.apps.length === 0 || !data.changed ? (
+              <p className="text-sm text-muted-foreground">
+                {t('promoteAll.nothing')}
+              </p>
+            ) : (
+              <ul className="max-h-60 space-y-1 overflow-auto text-sm">
+                {data.apps.map((a) => (
+                  <li
+                    key={`${a.source_app}-${a.target_app}`}
+                    className="flex flex-wrap items-center gap-2"
+                  >
+                    <span className="font-mono text-xs">{a.source_app}</span>
+                    <Badge variant="outline">{a.status}</Badge>
+                    <span className="truncate font-mono text-xs text-muted-foreground">
+                      {a.from_image || '(none)'} to {a.to_image || '(none)'}
+                    </span>
+                    {a.reason ? (
+                      <span className="text-xs text-muted-foreground">
+                        {a.reason}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {data.needs_approval ? (
+              <p className="text-xs text-muted-foreground">
+                {t('promoteAll.needsApproval')}
+              </p>
+            ) : null}
+            {data.env_diff.length > 0 ? (
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="promote-include-env"
+                  checked={includeEnv}
+                  onCheckedChange={(v) => {
+                    setIncludeEnv(v === true)
+                  }}
+                />
+                <Label htmlFor="promote-include-env" className="text-sm">
+                  {t('promoteAll.includeEnv', { count: data.env_diff.length })}
+                </Label>
+              </div>
+            ) : null}
+            {needsConfirm ? (
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="promote-confirm"
+                  checked={confirm}
+                  onCheckedChange={(v) => {
+                    setConfirm(v === true)
+                  }}
+                />
+                <Label htmlFor="promote-confirm" className="text-sm">
+                  {t('promoteAll.confirm', { to: toName })}
+                </Label>
+              </div>
+            ) : null}
+            {promote.isError ? (
+              <p className="text-sm text-destructive">
+                {promote.error.message}
+              </p>
+            ) : null}
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              handleOpenChange(false)
+            }}
+          >
+            {result ? t('promoteAll.close') : t('promoteAll.cancel')}
+          </Button>
+          {result ? null : (
+            <Button
+              type="button"
+              disabled={!canRun}
+              onClick={() => {
+                promote.mutate(
+                  {
+                    from,
+                    to,
+                    confirm,
+                    include_env: includeEnv,
+                    force: false,
+                  },
+                  { onSuccess: setResult },
+                )
+              }}
+            >
+              {t('promoteAll.run')}
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

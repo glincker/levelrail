@@ -1,6 +1,10 @@
 package api
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/glincker/levelrail/internal/quota"
+)
 
 // registerProjectRoutes registers the projects, organizations, environments and deploy approvals routes.
 func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
@@ -108,6 +112,14 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// environment's app set plus config into a brand-new environment,
 	// AbilityDeploy-gated like promote.go's own trigger route since it
 	// actually deploys real containers, not just database rows.
+	// Bulk promote (environment_promote.go): whole environment diff, then one request and one approval batch.
+	mux.HandleFunc("GET /api/v1/projects/{id}/environments/promote-preview", rt.requireAbility(AbilityRead, rt.handleEnvironmentPromotePreview))
+	mux.HandleFunc("POST /api/v1/projects/{id}/environments/promote", rt.requireAbility(AbilityDeploy, rt.idempotent(rt.handleEnvironmentPromote)))
+	mux.HandleFunc("POST /api/v1/deploy-approvals/batches/{batch}/approve", rt.requireAbility(AbilityDeploy, rt.handleApproveDeployApprovalBatch))
+	// Environment quota: the lowest ceiling of team, project and environment wins.
+	mux.HandleFunc("GET /api/v1/environments/{id}/quota", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleGetQuota(quota.ScopeEnvironment))))
+	mux.HandleFunc("PUT /api/v1/environments/{id}/quota", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleSetQuota(quota.ScopeEnvironment))))
+	mux.HandleFunc("DELETE /api/v1/environments/{id}/quota", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleDeleteQuota(quota.ScopeEnvironment))))
 	mux.HandleFunc("GET /api/v1/environments/{id}/clone/preview", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleEnvironmentClonePreview)))
 	mux.HandleFunc("POST /api/v1/environments/{id}/clone", rt.requireAbility(AbilityDeploy, rt.requireEnvironmentGrant(AbilityDeploy, rt.handleEnvironmentClone)))
 
