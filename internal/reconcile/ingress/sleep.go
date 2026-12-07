@@ -24,6 +24,8 @@ func WithAppWake(src SleepSource, dial, token string) Option {
 type SleepGate interface {
 	BeginPass() (falling map[string]bool, applied func())
 	StackSleep(ctx context.Context) bool
+	Waking(name string) (seq uint64, ok bool)
+	Woken(name string, seq uint64)
 }
 
 // WithSleepGate publishes wake routes before a sleeping app's containers stop.
@@ -35,6 +37,21 @@ func (c *Controller) beginSleepPass() (map[string]bool, func()) {
 		return nil, func() {}
 	}
 	return c.sleepGate.BeginPass()
+}
+
+// waking is read live, not per pass: a wake can land after services were listed.
+func (c *Controller) waking(name string) (uint64, bool) {
+	if c.sleepGate == nil || c.wakeDial == "" {
+		return 0, false
+	}
+	return c.sleepGate.Waking(name)
+}
+
+// wokenAfterApply forgets the wakes whose backend this pass published.
+func (c *Controller) wokenAfterApply(routed map[string]uint64) {
+	for name, seq := range routed {
+		c.sleepGate.Woken(name, seq)
+	}
 }
 
 // sleepingStacks names the apps asleep as one stack, so members with no sleep

@@ -27,7 +27,7 @@ import type { AppListEntry } from '../../types/appDetail'
 
 type Action = 'restart' | 'redeploy' | 'rollback'
 
-const ACTION_BTN = 'min-h-11 flex-1 gap-1.5'
+const ACTION_BTN = 'min-h-11 flex-1 gap-1.5 px-2'
 
 /** One compact status card per app for phone widths, with confirmed actions. */
 export function PhoneAppCard({ app }: { app: AppListEntry }) {
@@ -121,7 +121,7 @@ export function PhoneAppCard({ app }: { app: AppListEntry }) {
         {asleep ? null : ` · ${t(`phoneHome.health.${healthKey}`)}`}
       </p>
       {canRestart || canDeploy ? (
-        <div className="mt-2 flex gap-2">
+        <div className="mt-2 flex flex-wrap gap-2">
           {canRestart ? (
             <Button
               type="button"

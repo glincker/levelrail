@@ -892,6 +892,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	var redirectRoutes []ingress.RedirectRoute
 	var holdRoutes []ingress.HoldRoute
 	var wakeRoutes []ingress.WakeRoute
+	woken := map[string]uint64{}
 	sleeping := c.sleepingApps(ctx)
 	stacks := c.sleepingStacks(ctx, services, sleeping, falling)
 	showHoldReason := c.holdReasonGate != nil && c.holdReasonGate(ctx)
@@ -1023,6 +1024,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			continue
 		}
 
+		// Taken before dialing, so only a wake already marked can be cleared by this backend.
+		wake, waking := c.waking(svc.Name)
 		var lb *ingress.LBRoute
 		var dial string
 		var ok bool
@@ -1043,6 +1046,15 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		if !ok {
 			// No backend to bypass to: the gated hosts still get the page.
 			maintenanceRoutes = append(maintenanceRoutes, maintenancePages(gatedMaintenance, maintenanceSettings)...)
+			// A wake in progress stays on its wake route, never the hold page.
+			if _, late := c.waking(svc.Name); late {
+				c.lastDial.Delete(svc.Name)
+				for _, host := range activeHosts {
+					claimedHosts[host] = svc.Name
+				}
+				wakeRoutes = append(wakeRoutes, c.guardedWakeRoutes(ctx, svc.Name, activeHosts, authByDomain, wafByDomain, hiddenByDomain)...)
+				continue
+			}
 			if len(configuredHosts) > 0 {
 				var held []string
 				for _, host := range activeHosts {
@@ -1068,6 +1080,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			if _, balanced := lbConfigs[svc.Name]; !balanced {
 				lb = c.failoverRoute(ctx, svc, dial)
 			}
+		}
+		if waking && !svc.Suspended {
+			woken[svc.Name] = wake
 		}
 		for _, host := range activeHosts {
 			claimedHosts[host] = svc.Name
@@ -1312,6 +1327,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	}
 	ingress.PublishBackends(routesOpts.Routes, routesOpts.HoldRoutes, routesOpts.WakeRoutes)
 	routesLive()
+	c.wokenAfterApply(woken)
 	ingress.EndPass(pass)
 	for _, host := range droppedTuning {
 		c.issues.note(host, store.DomainCondTuningDropped, store.DomainConditionDegraded, "proxy tuning was rejected by the ingress and is not applied; change or clear it")

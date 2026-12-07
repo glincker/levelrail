@@ -108,6 +108,7 @@ func stackStart(ctx context.Context, sleep interface {
 	SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
 }, apps Apps, name string, slept, now time.Time) error {
 	members := stackMembers(ctx, apps, name)
+	markWaking(members...)
 	since := map[string]time.Time{}
 	var started []string
 	// A failed wake leaves nothing it started running or unmarked.

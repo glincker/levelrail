@@ -547,6 +547,8 @@ func Wake(ctx context.Context, sleep interface {
 	if err := backup.CheckNoImport(name); err != nil {
 		return false, err
 	}
+	// Before any store write, so no ingress pass sees the app neither asleep nor waking.
+	markWaking(name)
 	// Clear the sleeping mark first: the reconciler keeps a sleeping deploy copy down.
 	if err := sleep.SetAppSleeping(ctx, name, false, now); err != nil {
 		return false, err

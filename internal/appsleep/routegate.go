@@ -13,7 +13,14 @@ type RouteGate struct {
 	mu             sync.Mutex
 	begun, applied uint64
 	falling        map[string]int
+	waking         map[string]wakeMark
+	wakes          uint64
 	changed        chan struct{}
+}
+
+type wakeMark struct {
+	seq   uint64
+	until time.Time
 }
 
 // Routes is the gate shared by every sleep path and the ingress reconciler.
@@ -70,6 +77,42 @@ func (g *RouteGate) fall(names []string) (release func()) {
 		}
 	}
 }
+
+// MarkWaking keeps each app on its wake route until a backend is published or ttl passes.
+func (g *RouteGate) MarkWaking(ttl time.Duration, names ...string) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.waking == nil {
+		g.waking = map[string]wakeMark{}
+	}
+	g.wakes++
+	for _, n := range names {
+		g.waking[n] = wakeMark{seq: g.wakes, until: time.Now().Add(ttl)}
+	}
+}
+
+// Waking reports whether name was woken and has no published backend yet; seq names that wake.
+func (g *RouteGate) Waking(name string) (seq uint64, ok bool) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	m, ok := g.waking[name]
+	if ok && time.Now().After(m.until) {
+		delete(g.waking, name)
+		return 0, false
+	}
+	return m.seq, ok
+}
+
+// Woken drops the mark of wake seq once its backend is live; a newer wake keeps its own.
+func (g *RouteGate) Woken(name string, seq uint64) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.waking[name].seq == seq {
+		delete(g.waking, name)
+	}
+}
+
+func markWaking(names ...string) { Routes.MarkWaking(ConfigFromEnv(nil).HoldMax, names...) }
 
 // publish nudges and waits for a pass that began after this call to apply.
 // With no ingress running there is no route to wait for.
