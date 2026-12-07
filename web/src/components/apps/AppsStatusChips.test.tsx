@@ -2,8 +2,15 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AppsStatusChips, ViewToggle } from './AppsStatusChips'
+import '../../i18n'
 
-const COUNTS = { running: 5, deploying: 1, failing: 2, stopped: 0 }
+const COUNTS = {
+  running: 5,
+  deploying: 1,
+  failing: 2,
+  stopped: 0,
+  asleep: 0,
+}
 
 describe('AppsStatusChips', () => {
   it('shows a count per status and marks the active chip', () => {
@@ -20,6 +27,23 @@ describe('AppsStatusChips', () => {
     )
     expect(
       screen.getByRole('button', { name: /0\s*Stopped/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('offers the asleep filter only when something is asleep', async () => {
+    const { rerender } = render(
+      <AppsStatusChips counts={COUNTS} active={null} onChange={vi.fn()} />,
+    )
+    expect(screen.queryByRole('button', { name: /Asleep/ })).toBeNull()
+    rerender(
+      <AppsStatusChips
+        counts={{ ...COUNTS, asleep: 3 }}
+        active={null}
+        onChange={vi.fn()}
+      />,
+    )
+    expect(
+      await screen.findByRole('button', { name: /3\s*Asleep/ }),
     ).toBeInTheDocument()
   })
 

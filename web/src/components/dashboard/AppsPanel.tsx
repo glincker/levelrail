@@ -8,11 +8,11 @@ import {
   SearchGlassIcon,
 } from '@thesvg/ui-react'
 import { SkeletonList } from '@/components/kit'
-import { TONE } from '@/components/kit/tone'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import type { AppListEntry } from '../../types/appDetail'
-import { VARIANT_TONE, sortApps } from '../../lib/dashboardApps'
+import { sortApps } from '../../lib/dashboardApps'
+import { AppStatusText } from '../apps/AsleepStatus'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 import { appPanelQueryOptions } from '../../queries/appPages'
 import { AppLogo } from '../apps/AppMetaChips'
@@ -39,7 +39,6 @@ function imageTag(image: string): string {
 }
 
 function AppTile({ app, list }: { app: AppListEntry; list: boolean }) {
-  const tone = VARIANT_TONE[app.status.variant]
   const domain = app.domains?.[0]
   return (
     <li
@@ -61,18 +60,7 @@ function AppTile({ app, list }: { app: AppListEntry; list: boolean }) {
           {domain ?? imageTag(app.image)}
         </span>
       </span>
-      <span
-        className={cn(
-          'inline-flex shrink-0 items-center gap-1.5 text-xs font-medium',
-          TONE[tone].text,
-        )}
-      >
-        <span
-          aria-hidden="true"
-          className={cn('size-2 rounded-full', TONE[tone].solid)}
-        />
-        {app.status.label}
-      </span>
+      <AppStatusText app={app} />
     </li>
   )
 }

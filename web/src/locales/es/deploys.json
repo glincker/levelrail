@@ -347,7 +347,6 @@
     "sleepNow": "Suspender ahora",
     "sleepNowHelp": "Detiene la aplicación ahora en lugar de esperar al tiempo de inactividad. La siguiente solicitud la inicia.",
     "fleetEmptyShort": "Nada se suspende todavía",
-    "fleetReclaimedLabel": "memoria sin uso",
     "fleetBrowseApps": "Elegir aplicaciones",
     "fleetAllAwake": "Todas las aplicaciones con suspensión activada están despiertas ahora.",
     "fleetMore": "y {{count}} más suspendidas",

@@ -55,7 +55,13 @@ describe('status buckets', () => {
       deploying: 1,
       failing: 1,
       stopped: 1,
+      asleep: 0,
     })
+  })
+
+  it('keeps a sleeping app out of stopped and deploying', () => {
+    expect(statusBucket(app('s', 'muted', 'Asleep'))).toBe('asleep')
+    expect(parseStatusSearch('asleep')).toBe('asleep')
   })
 
   it('filters by bucket and by query together', () => {

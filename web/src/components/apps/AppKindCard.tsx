@@ -10,6 +10,7 @@ import { RelativeTime } from '@/components/kit'
 import { TONE } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import type { BackendKind } from '../../lib/appKind'
+import { isAsleepStatus } from '../../lib/appStatus'
 import { logoIdForImage } from '../../lib/imageLogo'
 import type { AppListEntry, AppListSummary } from '../../types/appDetail'
 import { formatBytes } from '../migrationHubFormat'
@@ -102,6 +103,8 @@ function Readiness({
 }: Readonly<{ app: AppListEntry; failing: boolean }>) {
   const { t } = useTranslation('appRows')
   const ready = app.summary?.ready
+  // A sleeping app has no running replica on purpose; the card's status line says so.
+  if (isAsleepStatus(app.status)) return null
   const key = failing || ready === 'false' ? 'false' : (ready ?? 'unknown')
   return (
     <span className={cn('font-medium', readyTone(ready, failing))}>

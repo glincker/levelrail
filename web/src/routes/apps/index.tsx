@@ -154,6 +154,7 @@ function AppListPage() {
             deploying: summary.deploying ?? 0,
             failing: summary.failing ?? 0,
             stopped: summary.stopped ?? 0,
+            asleep: summary.asleep ?? 0,
           },
     [summary],
   )

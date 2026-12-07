@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { AppRowActions } from './AppRowActions'
 import { Checkbox } from '@/components/ui/checkbox'
 import type { AppListEntry, AppStatusSummary } from '../types/appDetail'
-import { STATUS_DOT_COLOR, STATUS_TEXT_COLOR } from '../lib/appStatus'
+import {
+  STATUS_DOT_COLOR,
+  STATUS_TEXT_COLOR,
+  isAsleepStatus,
+} from '../lib/appStatus'
+import { AsleepStatus } from './apps/AsleepStatus'
 import { TONE } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import { statusBucket } from '../lib/appsListView'
@@ -62,7 +67,7 @@ export function AppRow({
         </Link>
         <AppDescription text={app.description} />
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <StatusLabel status={app.status} />
+          <StatusLabel status={app.status} since={app.sleep?.since} />
           <FailureReason status={app.status} name={app.name} />
           <AppMetaChips app={app} />
           <ManagedByStackTag stack={app.managed_by_stack} />
@@ -98,7 +103,11 @@ export function StatusDot({ status }: { status: AppStatusSummary }) {
     <span
       className={cn(
         'relative size-2 shrink-0 rounded-full',
-        deploying ? TONE.warning.solid : STATUS_DOT_COLOR[status.variant],
+        deploying
+          ? TONE.warning.solid
+          : isAsleepStatus(status)
+            ? TONE.info.solid
+            : STATUS_DOT_COLOR[status.variant],
       )}
       role="img"
       aria-label={status.label}
@@ -117,8 +126,15 @@ export function StatusDot({ status }: { status: AppStatusSummary }) {
   )
 }
 
-export function StatusLabel({ status }: { status: AppStatusSummary }) {
+export function StatusLabel({
+  status,
+  since,
+}: {
+  status: AppStatusSummary
+  since?: string
+}) {
   const deploying = statusBucket({ status }) === 'deploying'
+  if (isAsleepStatus(status)) return <AsleepStatus since={since} />
   return (
     <span
       className="inline-flex items-center gap-1.5 text-xs"

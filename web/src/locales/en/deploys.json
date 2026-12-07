@@ -347,7 +347,6 @@
     "sleepNow": "Sleep now",
     "sleepNowHelp": "Stop the app now instead of waiting for the idle time. The next request starts it.",
     "fleetEmptyShort": "Nothing sleeps yet",
-    "fleetReclaimedLabel": "memory not in use",
     "fleetBrowseApps": "Choose apps",
     "fleetAllAwake": "Every app with sleep on is awake right now.",
     "fleetMore": "and {{count}} more asleep",

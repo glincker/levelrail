@@ -83,7 +83,7 @@ export function SleepFleetCard() {
   return (
     <Card id="sleeping-apps-card" className="overflow-hidden">
       <CardContent className="space-y-4 p-5">
-        <div className="flex items-start justify-between gap-4">
+        <div>
           <div className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <MoonGlassIcon className="size-6" aria-hidden="true" />
@@ -102,16 +102,6 @@ export function SleepFleetCard() {
               </p>
             </div>
           </div>
-          {data.reclaimed_bytes > 0 ? (
-            <div className="text-right">
-              <p className="text-2xl font-semibold tabular-nums text-foreground">
-                {formatSize(data.reclaimed_bytes)}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {t('appSleep.fleetReclaimedLabel')}
-              </p>
-            </div>
-          ) : null}
         </div>
 
         {data.enabled > 0 ? (

@@ -82,7 +82,7 @@ export function AppsTable({
                   {app.name}
                 </Link>
               )}
-              <StatusLabel status={app.status} />
+              <StatusLabel status={app.status} since={app.sleep?.since} />
             </span>
             <span className="flex min-w-0 items-center gap-x-2 overflow-hidden">
               <FailureReason

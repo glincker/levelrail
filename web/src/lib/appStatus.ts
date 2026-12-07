@@ -4,6 +4,13 @@ import type { ReconcileCondition } from '../types/deploy'
 import type { AppStatusSummary } from '../types/appDetail'
 import { TONE } from '@/components/kit/tone'
 
+// Wire label for a sleeping app, matching the API's list status.
+export const ASLEEP_LABEL = 'Asleep'
+
+export function isAsleepStatus(status: { label: string }): boolean {
+  return status.label === ASLEEP_LABEL
+}
+
 // Shared between routes/apps/$name.tsx (page header) and
 // AppScopedSidebar.tsx (sidebar app-info block): both render the same
 // one-line status rollup from the same conditions array, so the logic
@@ -16,7 +23,7 @@ export function summarizeAppStatus(
   variant: VariantProps<typeof badgeVariants>['variant']
 } {
   if (asleep) {
-    return { label: 'Asleep', variant: 'muted' }
+    return { label: ASLEEP_LABEL, variant: 'muted' }
   }
   if (conditions.length === 0) {
     return { label: 'No status yet', variant: 'muted' }

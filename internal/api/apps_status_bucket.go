@@ -11,11 +11,39 @@ const (
 	appBucketDeploying = "deploying"
 	appBucketFailing   = "failing"
 	appBucketStopped   = "stopped"
+	appBucketAsleep    = "asleep"
 )
+
+// withSleepStatus names a sleeping app Asleep, so it never reads as stopped by hand; a failure still wins.
+func withSleepStatus(sum appStatusSummary, sleeping bool) appStatusSummary {
+	if !sleeping || sum.Variant == "destructive" {
+		return sum
+	}
+	return appStatusSummary{Label: asleepStatusLabel, Variant: "muted"}
+}
+
+func (rt *Router) sleepingApps(ctx context.Context) (map[string]bool, error) {
+	out := map[string]bool{}
+	if rt.appSleep == nil {
+		return out, nil
+	}
+	rows, err := rt.appSleep.ListAppSleep(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, a := range rows {
+		if a.Sleeping {
+			out[a.ServiceName] = true
+		}
+	}
+	return out, nil
+}
 
 // appStatusBucket mirrors the web list's statusBucket so server filters and client chips agree.
 func appStatusBucket(sum appStatusSummary) string {
 	switch {
+	case sum.Label == asleepStatusLabel:
+		return appBucketAsleep
 	case sum.Variant == "success":
 		return appBucketRunning
 	case sum.Variant == "destructive":
@@ -36,13 +64,17 @@ func (rt *Router) appStatusBuckets(ctx context.Context, svcs []store.DesiredServ
 	if err != nil {
 		return nil, err
 	}
+	sleeping, err := rt.sleepingApps(ctx)
+	if err != nil {
+		return nil, err
+	}
 	out := make(map[string]string, len(svcs))
 	for _, s := range svcs {
 		conditions := conds[applicationControllerName(s.Name)]
 		if cond := rt.crossNodeIngressAppCondition(ctx, s); cond != nil {
 			conditions = append(conditions, *cond)
 		}
-		out[s.Name] = appStatusBucket(summarizeAppConditions(conditions))
+		out[s.Name] = appStatusBucket(withSleepStatus(summarizeAppConditions(conditions), sleeping[s.Name]))
 	}
 	return out, nil
 }

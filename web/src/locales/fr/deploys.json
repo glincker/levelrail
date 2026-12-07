@@ -349,7 +349,6 @@
     "sleepNow": "Mettre en veille maintenant",
     "sleepNowHelp": "Arrête l'app maintenant au lieu d'attendre la durée d'inactivité. La prochaine requête la démarre.",
     "fleetEmptyShort": "Rien n'est encore en veille",
-    "fleetReclaimedLabel": "de mémoire non utilisée",
     "fleetBrowseApps": "Choisir des apps",
     "fleetAllAwake": "Chaque app avec la veille activée est active en ce moment.",
     "fleetMore": "et {{count}} autres en veille",
