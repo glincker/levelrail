@@ -121,6 +121,13 @@ type JobRerunRequest struct {
 // RerunJobRun calls POST .../jobs/{id}/runs/{run}/rerun and returns the new one-off job.
 func (c *Client) RerunJobRun(ctx context.Context, app, id, runID string, req JobRerunRequest) (map[string]any, error) {
 	var out map[string]any
-	err := c.do(ctx, http.MethodPost, jobPath(app, id)+"/runs/"+PathEscape(runID)+"/rerun", req, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(app)+"/jobs/"+PathEscape(id)+"/runs/"+PathEscape(runID)+"/rerun", req, &out)
+	return out, err
+}
+
+// RerunScheduledTaskRun calls POST .../scheduled-tasks/{id}/runs/{run}/rerun and returns the new one-off job.
+func (c *Client) RerunScheduledTaskRun(ctx context.Context, app, id, runID string, req JobRerunRequest) (map[string]any, error) {
+	var out map[string]any
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(app)+"/scheduled-tasks/"+PathEscape(id)+"/runs/"+PathEscape(runID)+"/rerun", req, &out)
 	return out, err
 }

@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net/url"
 	"strings"
 	"time"
 
@@ -85,7 +84,7 @@ func pendingKeys(job cloudRow) []string {
 func waitAdoptJob(ctx context.Context, c *apiclient.Client, id string) (cloudRow, error) {
 	for {
 		var job cloudRow
-		if err := c.PoolRequest(ctx, "GET", "/adoptions/"+url.PathEscape(id), nil, &job); err != nil {
+		if err := c.GetAdoption(ctx, id, &job); err != nil {
 			return nil, err
 		}
 		if s, _ := job["state"].(string); s != "queued" && s != "running" {
@@ -123,7 +122,7 @@ func runProviderAdopt(prog string, args []string, stdout, stderr io.Writer, look
 		if len(pos) == 0 {
 			return nil, nil, newValidationError("an account ID is required")
 		}
-		acct := url.PathEscape(pos[0])
+		acct := pos[0]
 		single, perMachine, err := splitHostKeys(o.hostKey)
 		if err != nil {
 			return nil, nil, err
@@ -133,7 +132,7 @@ func runProviderAdopt(prog string, args []string, stdout, stderr io.Writer, look
 		switch {
 		case len(pos) == 2 && !o.all && o.ids == "":
 			body["name"], body["host_key"] = o.name, single
-			err = c.CloudRequest(ctx, "POST", "/"+acct+"/machines/"+url.PathEscape(pos[1])+"/adopt", body, &job)
+			err = c.AdoptProviderMachine(ctx, acct, pos[1], body, &job)
 		case len(pos) == 1 && (o.all || o.ids != ""):
 			ids := splitCSV(o.ids)
 			if o.all {
@@ -145,7 +144,7 @@ func runProviderAdopt(prog string, args []string, stdout, stderr io.Writer, look
 			if perMachine != nil {
 				body["host_keys"] = perMachine
 			}
-			err = c.CloudRequest(ctx, "POST", "/"+acct+"/machines/adopt", body, &job)
+			err = c.AdoptProviderMachines(ctx, acct, body, &job)
 		default:
 			return nil, nil, newValidationError("give ACCOUNT MACHINE, or ACCOUNT with --all or --ids")
 		}
@@ -172,7 +171,7 @@ func runProviderAdopt(prog string, args []string, stdout, stderr io.Writer, look
 // runningUnadopted lists the machines --all would take.
 func runningUnadopted(ctx context.Context, c *apiclient.Client, acct string) ([]string, error) {
 	var list providerMachinesList
-	if err := c.CloudRequest(ctx, "GET", "/"+acct+"/machines", nil, &list); err != nil {
+	if err := c.ListProviderMachines(ctx, acct, false, &list); err != nil {
 		return nil, err
 	}
 	var ids []string
@@ -197,7 +196,7 @@ func runningUnadopted(ctx context.Context, c *apiclient.Client, acct string) ([]
 func runProviderSSHKey(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	return cloudCall(prog, "providers ssh-key", args, stdout, stderr, lookupEnv, nil, func(c *apiclient.Client, _ []string, _ outputFlags) (any, func(), error) {
 		var out cloudRow
-		err := c.PoolRequest(context.Background(), "GET", "/ssh-key", nil, &out)
+		err := c.GetAdoptSSHKey(context.Background(), &out)
 		return out, func() {
 			_, _ = fmt.Fprintln(stdout, out["public_key"])
 			_, _ = fmt.Fprintln(stdout, "fingerprint: "+fmt.Sprint(out["fingerprint"]))
@@ -215,22 +214,18 @@ func runProviderAdoptions(prog string, args []string, stdout, stderr io.Writer, 
 		ctx := context.Background()
 		if cancel != "" {
 			var job cloudRow
-			err := c.PoolRequest(ctx, "POST", "/adoptions/"+url.PathEscape(cancel)+"/cancel", cloudRow{}, &job)
+			err := c.CancelAdoption(ctx, cancel, &job)
 			return job, func() { _, _ = fmt.Fprintf(stdout, "%s: %v\n", cancel, job["state"]) }, err
 		}
 		if len(pos) == 1 {
 			var job cloudRow
-			err := c.PoolRequest(ctx, "GET", "/adoptions/"+url.PathEscape(pos[0]), nil, &job)
+			err := c.GetAdoption(ctx, pos[0], &job)
 			return job, func() {
 				printCloudTable(stdout, []string{"MACHINE", "STATE", "NODE", "ERROR", "NEXT STEP"}, adoptItemRows(job), "machine_id", "state", "node", "error", "next")
 			}, err
 		}
-		path := "/adoptions"
-		if account != "" {
-			path += "?account=" + url.QueryEscape(account)
-		}
 		var rows []cloudRow
-		err := c.PoolRequest(ctx, "GET", path, nil, &rows)
+		err := c.ListAdoptions(ctx, account, &rows)
 		return rows, func() {
 			printCloudTable(stdout, []string{"JOB", "ACCOUNT", "STATE", "CREATED"}, rows, "id", "account_id", "state", "created_at")
 		}, err

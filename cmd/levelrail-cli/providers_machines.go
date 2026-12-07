@@ -17,6 +17,11 @@ type providerMachinesList struct {
 	Cached    bool       `json:"cached"`
 }
 
+var (
+	machineColumns = []string{"ID", "NAME", "REGION", "STATE", "SIZE", "IPV4", "IPV6", "OS", "NODE"}
+	machineKeys    = []string{"id", "name", "region", "state", "size", "ipv4", "ipv6", "os", "node_cell"}
+)
+
 // machineNodeCell names the node behind a machine, or flags an ambiguous address match.
 func machineNodeCell(m cloudRow) string {
 	// ref: 8d7177e615f2
@@ -37,23 +42,26 @@ func runProviderMachines(prog string, args []string, stdout, stderr io.Writer, l
 		fs.BoolVar(&refresh, "refresh", false, "ask the provider again instead of using the cached listing")
 	}
 	return cloudCall(prog, "providers machines", args, stdout, stderr, lookupEnv, setup, func(c *apiclient.Client, pos []string, _ outputFlags) (any, func(), error) {
-		if len(pos) != 1 {
-			return nil, nil, newValidationError("an account ID is required")
+		if len(pos) == 2 {
+			var m cloudRow
+			err := c.GetProviderMachine(context.Background(), pos[0], pos[1], &m)
+			return m, func() {
+				m["node_cell"] = machineNodeCell(m)
+				printCloudTable(stdout, machineColumns, []cloudRow{m}, machineKeys...)
+			}, err
 		}
-		path := "/" + url.PathEscape(pos[0]) + "/machines"
-		if refresh {
-			path += "?refresh=1"
+		if len(pos) != 1 {
+			return nil, nil, newValidationError("usage: providers machines ACCOUNT [MACHINE]")
 		}
 		var out providerMachinesList
-		err := c.CloudRequest(context.Background(), "GET", path, nil, &out)
+		err := c.ListProviderMachines(context.Background(), pos[0], refresh, &out)
 		return out, func() {
 			rows := make([]cloudRow, 0, len(out.Machines))
 			for _, m := range out.Machines {
 				m["node_cell"] = machineNodeCell(m)
 				rows = append(rows, m)
 			}
-			printCloudTable(stdout, []string{"ID", "NAME", "REGION", "STATE", "SIZE", "IPV4", "IPV6", "OS", "NODE"}, rows,
-				"id", "name", "region", "state", "size", "ipv4", "ipv6", "os", "node_cell")
+			printCloudTable(stdout, machineColumns, rows, machineKeys...)
 		}, err
 	})
 }
@@ -95,16 +103,15 @@ func runProviderFirewall(prog string, args []string, stdout, stderr io.Writer, l
 		if len(pos) != 2 {
 			return nil, nil, newValidationError("usage: providers firewall ACCOUNT MACHINE [--sync --firewall ID]")
 		}
-		path := "/" + url.PathEscape(pos[0]) + "/machines/" + url.PathEscape(pos[1]) + "/firewall"
 		var out cloudRow
 		var err error
 		if sync {
 			if firewallID == "" {
 				return nil, nil, newValidationError("--sync needs --firewall with the ID of the firewall attached to the machine")
 			}
-			err = c.CloudRequest(context.Background(), "POST", path+"/sync", cloudRow{"firewall_id": firewallID}, &out)
+			err = c.SyncProviderFirewall(context.Background(), pos[0], pos[1], cloudRow{"firewall_id": firewallID}, &out)
 		} else {
-			err = c.CloudRequest(context.Background(), "GET", path, nil, &out)
+			err = c.GetProviderFirewall(context.Background(), pos[0], pos[1], &out)
 		}
 		return out, func() {
 			id, _ := out["firewall_id"].(string)

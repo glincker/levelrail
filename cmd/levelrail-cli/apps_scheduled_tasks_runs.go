@@ -49,8 +49,14 @@ func runAppsScheduledTasksRuns(prog string, args []string, stdout, stderr io.Wri
 	})
 }
 
+type rerunCall func(c *Client, ctx context.Context, app, id, runID string, req apiclient.JobRerunRequest) (map[string]any, error)
+
 func runAppsScheduledTasksRerun(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps scheduled-tasks rerun", "print the started job as JSON to stdout and nothing else", stderr)
+	return runRunRerun(prog, "apps scheduled-tasks rerun", (*Client).RerunScheduledTaskRun, args, stdout, stderr, lookupEnv)
+}
+
+func runRunRerun(prog, label string, call rerunCall, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the started job as JSON to stdout and nothing else", stderr)
 	cmdFlag := fs.String("command", "", "replace the command for this run (split on spaces; or put argv after --)")
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -60,7 +66,7 @@ func runAppsScheduledTasksRerun(prog string, args []string, stdout, stderr io.Wr
 	}
 	rest := fs.Args()
 	if len(rest) < 3 {
-		_, _ = fmt.Fprintf(stderr, "%s: apps scheduled-tasks rerun requires an app name, a task id and a run id\n", prog)
+		_, _ = fmt.Fprintf(stderr, "%s: %s requires an app name, a job id and a run id\n", prog, label)
 		return exitUsage
 	}
 	leading, command := rest[:3], rest[3:]
@@ -73,7 +79,7 @@ func runAppsScheduledTasksRerun(prog string, args []string, stdout, stderr io.Wr
 		return exitValidation
 	}
 	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
-	started, err := client.RerunJobRun(context.Background(), leading[0], leading[1], leading[2], apiclient.JobRerunRequest{Command: command})
+	started, err := call(client, context.Background(), leading[0], leading[1], leading[2], apiclient.JobRerunRequest{Command: command})
 	if err != nil {
 		return reportError(stdout, stderr, *jsonOutP, fmt.Errorf("rerun %q: %w", leading[2], err))
 	}

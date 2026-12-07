@@ -22,6 +22,8 @@ func runNodesSSHProvisions(prog string, args []string, stdout, stderr io.Writer,
 		return runNodesSSHProvisionsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "show":
 		return runNodesSSHProvisionsShow(prog, args[1:], stdout, stderr, lookupEnv)
+	case "host-key":
+		return runSSHHostKey(prog, provisionHostKeyTarget, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown nodes ssh-provisions subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, nodesSSHProvisionsUsage(prog))
@@ -33,6 +35,7 @@ func nodesSSHProvisionsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s nodes ssh-provisions list [flags]        list every SSH node provision, last known status
   %[1]s nodes ssh-provisions show <id> [flags]   show one provision, including its install log, refreshed live against the node registry
+  %[1]s nodes ssh-provisions host-key [accept] <id> [--fingerprint SHA256:...]   show or accept the pinned ssh host key of a provision
 
 Run "%[1]s nodes ssh-provisions <subcommand> -h" for a subcommand's own flags.
 `, prog)

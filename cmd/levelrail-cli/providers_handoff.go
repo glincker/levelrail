@@ -6,7 +6,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net/url"
 	"os"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -123,7 +122,7 @@ func runProviderClaim(prog string, args []string, stdout, stderr io.Writer, look
 			body["record"] = json.RawMessage(data)
 		}
 		var out cloudRow
-		err = c.ProfileRequest(ctx, "POST", "/"+url.PathEscape(id)+"/claim", body, &out)
+		err = c.ClaimConnectionProfile(ctx, id, body, &out)
 		return out, func() {
 			_, _ = fmt.Fprintf(stdout, "claim: %v\n", out["status"])
 			if res, ok := out["result"].(map[string]any); ok && out["status"] == "pending_host_key" {

@@ -182,6 +182,78 @@ names, statuses and operator-written announcements are ever published;
 targets (app names, hostnames, check URLs) stay private.
 ```
 
+## levelrail-cli status-page subscriber
+
+Subcommands: export, list, rm
+
+```
+Usage:
+  levelrail-cli status-page get
+  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+                        [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  levelrail-cli status-page preview
+  levelrail-cli status-page uptime-report [--month YYYY-MM]
+  levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page components list
+  levelrail-cli status-page components add --kind app|domain|check --target T --name PUBLIC_NAME
+  levelrail-cli status-page components set <id> [--group GROUP_ID_OR_NAME] [--description TEXT] [--name PUBLIC_NAME]
+  levelrail-cli status-page components delete <id>
+  levelrail-cli status-page subscribers list|export
+  levelrail-cli status-page subscribers rm <id>
+  levelrail-cli status-page group add --name NAME
+  levelrail-cli status-page group list
+  levelrail-cli status-page group rename <id> --name NAME
+  levelrail-cli status-page group move <id> --position N
+  levelrail-cli status-page group delete <id>
+  levelrail-cli status-page incidents list
+  levelrail-cli status-page incidents create --title T [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents update <id> --status S --body TEXT
+  levelrail-cli status-page incidents delete <id>
+  levelrail-cli status-page webhooks list
+  levelrail-cli status-page webhooks add --url HTTPS_URL [--label NAME] [--event TYPE]...
+  levelrail-cli status-page webhooks rotate|pause|resume|delete|test <id>
+
+The public page is off until "set --enable". Only the public component
+names, statuses and operator-written announcements are ever published;
+targets (app names, hostnames, check URLs) stay private.
+```
+
+## levelrail-cli status-page subscribers
+
+Subcommands: export, list, rm
+
+```
+Usage:
+  levelrail-cli status-page get
+  levelrail-cli status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+                        [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  levelrail-cli status-page preview
+  levelrail-cli status-page uptime-report [--month YYYY-MM]
+  levelrail-cli status-page badge <component> [--window 30d|90d] [--format md|html]
+  levelrail-cli status-page components list
+  levelrail-cli status-page components add --kind app|domain|check --target T --name PUBLIC_NAME
+  levelrail-cli status-page components set <id> [--group GROUP_ID_OR_NAME] [--description TEXT] [--name PUBLIC_NAME]
+  levelrail-cli status-page components delete <id>
+  levelrail-cli status-page subscribers list|export
+  levelrail-cli status-page subscribers rm <id>
+  levelrail-cli status-page group add --name NAME
+  levelrail-cli status-page group list
+  levelrail-cli status-page group rename <id> --name NAME
+  levelrail-cli status-page group move <id> --position N
+  levelrail-cli status-page group delete <id>
+  levelrail-cli status-page incidents list
+  levelrail-cli status-page incidents create --title T [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  levelrail-cli status-page incidents update <id> --status S --body TEXT
+  levelrail-cli status-page incidents delete <id>
+  levelrail-cli status-page webhooks list
+  levelrail-cli status-page webhooks add --url HTTPS_URL [--label NAME] [--event TYPE]...
+  levelrail-cli status-page webhooks rotate|pause|resume|delete|test <id>
+
+The public page is off until "set --enable". Only the public component
+names, statuses and operator-written announcements are ever published;
+targets (app names, hostnames, check URLs) stay private.
+```
+
 ## levelrail-cli status-page webhook
 
 Subcommands: add, delete, list, pause, resume, rotate, test

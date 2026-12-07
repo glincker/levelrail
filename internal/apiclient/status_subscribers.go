@@ -35,3 +35,8 @@ func (c *Client) ListStatusSubscribers(ctx context.Context) (StatusSubscribers, 
 func (c *Client) DeleteStatusSubscriber(ctx context.Context, id string) error {
 	return c.del(ctx, statusSubscribersPath+"/"+PathEscape(id))
 }
+
+// ExportStatusSubscribersCSV calls GET /api/v1/status-page/subscribers/export.
+func (c *Client) ExportStatusSubscribersCSV(ctx context.Context) ([]byte, error) {
+	return c.downloadRaw(ctx, "/api/v1/status-page/subscribers/export")
+}

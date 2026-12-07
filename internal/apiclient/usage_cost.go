@@ -143,7 +143,8 @@ type CostMonthly struct {
 
 // GetCostMonthly calls GET /api/v1/costs/monthly.
 func (c *Client) GetCostMonthly(ctx context.Context, month string) (CostMonthly, error) {
-	return getJSON[CostMonthly](ctx, c, "/api/v1/costs/monthly"+monthQuery(month, false))
+	path := "/api/v1/costs/monthly"
+	return getJSON[CostMonthly](ctx, c, path+monthQuery(month, false))
 }
 
 // DownloadCostMonthlyCSV calls GET /api/v1/costs/monthly?format=csv.

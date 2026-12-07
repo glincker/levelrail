@@ -8,8 +8,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net/url"
 	"os"
+	"strconv"
 	"strings"
 
 	"golang.org/x/term"
@@ -25,6 +25,7 @@ func providersProfilesUsage(prog string) string {
   %[1]s providers profiles list [--json]
   %[1]s providers profiles show NAME|ID
   %[1]s providers profiles create NAME --host H [--port N] [--user U] [--host-key SHA256:...] [--provider ssh|hostinger|oracle|aws] [--account ID] [--machine ID] [--credential NAME] [--label k=v]
+  %[1]s providers profiles update NAME|ID [--name N] [--host H] [--port N] [--user U] [--host-key SHA256:...] [--provider P] [--account ID] [--machine ID] [--credential NAME] [--label k=v]
   %[1]s providers profiles rm NAME|ID
   %[1]s providers profiles export [--out FILE] [--names a,b]       signed bundle, no secrets
   %[1]s providers profiles export --sealed --out FILE              passphrase bundle that also carries named credentials (passphrase and password typed at prompts)
@@ -40,7 +41,7 @@ A bundle never holds a secret value. Passphrases are never flags or environment 
 // profileRef resolves a name or id to an id through the list.
 func profileRef(ctx context.Context, c *apiclient.Client, ref string) (string, error) {
 	var rows []cloudRow
-	if err := c.ProfileRequest(ctx, "GET", "", nil, &rows); err != nil {
+	if err := c.ListConnectionProfiles(ctx, &rows); err != nil {
 		return "", err
 	}
 	for _, r := range rows {
@@ -61,14 +62,14 @@ func runProviderProfiles(prog string, args []string, stdout, stderr io.Writer, l
 	ctx := context.Background()
 	cols := []string{"NAME", "PROVIDER", "HOST", "PORT", "CREDENTIAL", "HELD BY"}
 	keys := []string{"name", "provider", "host", "port", "credentialName", "heldBy"}
-	switch verb {
+	switch args[0] {
 	case "help", "-h", "--help":
 		_, _ = fmt.Fprint(stdout, providersProfilesUsage(prog))
 		return exitOK
 	case "list":
 		return cloudCall(prog, "providers profiles list", rest, stdout, stderr, lookupEnv, nil, func(c *apiclient.Client, _ []string, _ outputFlags) (any, func(), error) {
 			var rows []cloudRow
-			err := c.ProfileRequest(ctx, "GET", "", nil, &rows)
+			err := c.ListConnectionProfiles(ctx, &rows)
 			return rows, func() { printCloudTable(stdout, cols, rows, keys...) }, err
 		})
 	case "show":
@@ -81,7 +82,7 @@ func runProviderProfiles(prog string, args []string, stdout, stderr io.Writer, l
 				return nil, nil, err
 			}
 			var out cloudRow
-			err = c.ProfileRequest(ctx, "GET", "/"+url.PathEscape(id), nil, &out)
+			err = c.GetConnectionProfile(ctx, id, &out)
 			return out, func() { printCloudTable(stdout, cols, []cloudRow{out}, keys...) }, err
 		})
 	case "create":
@@ -95,12 +96,14 @@ func runProviderProfiles(prog string, args []string, stdout, stderr io.Writer, l
 			if err != nil {
 				return nil, nil, err
 			}
-			if err := c.ProfileRequest(ctx, "DELETE", "/"+url.PathEscape(id), nil, nil); err != nil {
+			if err := c.DeleteConnectionProfile(ctx, id); err != nil {
 				return nil, nil, err
 			}
 			_, _ = fmt.Fprintf(stdout, "%s: removed\n", pos[0])
 			return nil, nil, nil
 		})
+	case "update":
+		return runProfileUpdate(prog, rest, stdout, stderr, lookupEnv, cols, keys)
 	case "export":
 		return runProfileExport(prog, rest, stdout, stderr, lookupEnv)
 	case "import":
@@ -116,7 +119,7 @@ func runProviderProfiles(prog string, args []string, stdout, stderr io.Writer, l
 				return nil, nil, newValidationError("usage: providers profiles trust KEY-ID --public-key BASE64")
 			}
 			var out cloudRow
-			err := c.ProfileRequest(ctx, "POST", "/trusted-instances", cloudRow{"keyId": pos[0], "publicKey": pub, "label": label}, &out)
+			err := c.AddTrustedInstance(ctx, cloudRow{"keyId": pos[0], "publicKey": pub, "label": label}, &out)
 			return out, func() {
 				printCloudTable(stdout, []string{"KEY ID", "FINGERPRINT", "LABEL"}, []cloudRow{out}, "keyId", "fingerprint", "label")
 			}, err
@@ -126,7 +129,7 @@ func runProviderProfiles(prog string, args []string, stdout, stderr io.Writer, l
 			if len(pos) != 1 {
 				return nil, nil, newValidationError("a key ID is required")
 			}
-			if err := c.ProfileRequest(ctx, "DELETE", "/trusted-instances/"+url.PathEscape(pos[0]), nil, nil); err != nil {
+			if err := c.RemoveTrustedInstance(ctx, pos[0]); err != nil {
 				return nil, nil, err
 			}
 			_, _ = fmt.Fprintf(stdout, "%s: no longer trusted\n", pos[0])
@@ -138,7 +141,7 @@ func runProviderProfiles(prog string, args []string, stdout, stderr io.Writer, l
 				Self    cloudRow   `json:"self"`
 				Trusted []cloudRow `json:"trusted"`
 			}
-			err := c.ProfileRequest(ctx, "GET", "/trusted-instances", nil, &out)
+			err := c.ListTrustedInstances(ctx, &out)
 			return out, func() {
 				rows := out.Trusted
 				if out.Self != nil {
@@ -189,7 +192,73 @@ func runProfileCreate(prog string, args []string, stdout, stderr io.Writer, look
 			body["port"] = port
 		}
 		var out cloudRow
-		err := c.ProfileRequest(context.Background(), "POST", "", body, &out)
+		err := c.CreateConnectionProfile(context.Background(), body, &out)
+		return out, func() { printCloudTable(stdout, cols, []cloudRow{out}, keys...) }, err
+	})
+}
+
+func runProfileUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), cols, keys []string) int {
+	fields := []struct{ flag, key, help string }{
+		{"name", "name", "new profile name"},
+		{"host", "host", "host name or address"},
+		{"user", "user", "SSH account name"},
+		{"host-key", "hostKeyFingerprint", "pinned host key fingerprint (asks for your password)"},
+		{"provider", "provider", "ssh, hostinger, oracle or aws"},
+		{"account", "accountId", "provider account ID"},
+		{"machine", "machineId", "machine ID at the provider"},
+		{"credential", "credentialName", "name of the stored credential, never a value"},
+	}
+	body := cloudRow{}
+	var labels profileLabelFlag
+	setup := func(fs *flag.FlagSet) {
+		for _, f := range fields {
+			key := f.key
+			fs.Func(f.flag, f.help, func(v string) error { body[key] = v; return nil })
+		}
+		fs.Func("port", "SSH port", func(v string) error {
+			n, err := strconv.Atoi(v)
+			body["port"] = n
+			return err
+		})
+		fs.Var(&labels, "label", "k=v label, repeatable; replaces all labels")
+	}
+	return cloudCall(prog, "providers profiles update", args, stdout, stderr, lookupEnv, setup, func(c *apiclient.Client, pos []string, _ outputFlags) (any, func(), error) {
+		if len(pos) != 1 {
+			return nil, nil, newValidationError("a profile name or ID is required")
+		}
+		if len(labels) > 0 {
+			lm := map[string]string{}
+			for _, l := range labels {
+				k, v, ok := strings.Cut(l, "=")
+				if !ok || k == "" {
+					return nil, nil, newValidationError("a label must look like key=value")
+				}
+				lm[k] = v
+			}
+			body["labels"] = lm
+		}
+		if len(body) == 0 {
+			return nil, nil, newValidationError("give at least one field to change")
+		}
+		ctx := context.Background()
+		id, err := profileRef(ctx, c, pos[0])
+		if err != nil {
+			return nil, nil, err
+		}
+		send := func(p *apiclient.StepUpProof) (cloudRow, error) {
+			if p != nil {
+				body["step_up"] = p
+			}
+			var out cloudRow
+			err := c.UpdateConnectionProfile(ctx, id, body, &out)
+			return out, err
+		}
+		var out cloudRow
+		if _, hostKeyChange := body["hostKeyFingerprint"]; hostKeyChange {
+			out, err = withStepUp(stderr, send)
+		} else {
+			out, err = send(nil)
+		}
 		return out, func() { printCloudTable(stdout, cols, []cloudRow{out}, keys...) }, err
 	})
 }
@@ -236,7 +305,7 @@ func runProfileExport(prog string, args []string, stdout, stderr io.Writer, look
 				if names != "" {
 					req["names"] = strings.Split(names, ",")
 				}
-				err := c.ProfileRequest(ctx, "POST", "/export/sealed", req, &out)
+				err := c.ExportSealedConnectionProfiles(ctx, req, &out)
 				return out, err
 			}
 			out, err := withStepUp(stderr, body)
@@ -247,11 +316,7 @@ func runProfileExport(prog string, args []string, stdout, stderr io.Writer, look
 			data = []byte(s)
 		} else {
 			var raw json.RawMessage
-			path := "/export"
-			if names != "" {
-				path += "?names=" + url.QueryEscape(names)
-			}
-			if err := c.ProfileRequest(ctx, "GET", path, nil, &raw); err != nil {
+			if err := c.ExportConnectionProfiles(ctx, names, &raw); err != nil {
 				return nil, nil, err
 			}
 			data = raw
@@ -300,7 +365,7 @@ func runProfileImport(prog string, args []string, stdout, stderr io.Writer, look
 			req["bundle"] = json.RawMessage(data)
 		}
 		var out cloudRow
-		err = c.ProfileRequest(context.Background(), "POST", "/import", req, &out)
+		err = c.ImportConnectionProfiles(context.Background(), req, &out)
 		return out, func() {
 			sig, _ := out["signature"].(map[string]any)
 			_, _ = fmt.Fprintf(stdout, "signature: %v (key %v, fingerprint %v)\n", sig["status"], sig["keyId"], sig["fingerprint"])
