@@ -24,6 +24,7 @@ import {
   useDomainTLSCert,
   useSetDomainTLSCert,
 } from '../queries/domainTlsCert'
+import { formatDate } from '@/lib/formatDate'
 
 // BYO certificate for one saved domain, used by the embedded ingress instead
 // of automatic issuance. State shows in the summary; the PEM form opens on Edit.
@@ -117,7 +118,7 @@ export function DomainTLSCertControl({
       summary={
         uploaded && cert?.expires_at
           ? t('proxySetup.byo.expires', {
-              date: new Date(cert.expires_at).toLocaleDateString(),
+              date: formatDate(new Date(cert.expires_at)),
             })
           : null
       }

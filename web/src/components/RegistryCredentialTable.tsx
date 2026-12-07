@@ -19,10 +19,7 @@ import type {
   RegistryCredential,
   RegistryCredentialExpiryStatus,
 } from '../types/registryCredential'
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString()
-}
+import { formatDate, formatDateTime } from '@/lib/formatDate'
 
 // Mirrors settings/general.tsx's certStatusMeta for the same three-state
 // signal (alerting.CertExpiryStatus), reused server-side for this
@@ -45,7 +42,7 @@ function ExpiryCell({ credential }: { credential: RegistryCredential }) {
       </span>
     )
   }
-  const date = new Date(credential.expires_at).toLocaleDateString()
+  const date = formatDate(credential.expires_at)
   return (
     <div className="flex flex-col gap-1">
       <Badge
@@ -181,7 +178,7 @@ export function RegistryCredentialTable({
       priority: 3,
       cell: (cred) => (
         <span className="text-muted-foreground">
-          {formatDate(cred.created_at)}
+          {formatDateTime(cred.created_at)}
         </span>
       ),
     },

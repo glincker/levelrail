@@ -41,13 +41,14 @@ import {
   useRevokeOtherSessions,
   useRevokeSession,
 } from '../../queries/securityCenter'
+import { formatDateTime } from '@/lib/formatDate'
 
 const SELF = ''
 
 type SessionRow = SecuritySessions['sessions'][number]
 
 function when(iso: string): string {
-  return iso ? new Date(iso).toLocaleString() : ''
+  return iso ? formatDateTime(new Date(iso)) : ''
 }
 
 function AccountPicker({

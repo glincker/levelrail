@@ -56,3 +56,17 @@ export interface PruneResult {
   revoked: number
   expired: number
 }
+
+export interface SweepItem {
+  id: string
+  name: string
+  created_at: string
+  last_used_at?: string
+}
+
+export interface SweepResult {
+  dry_run: boolean
+  count: number
+  revoked: number
+  items: SweepItem[]
+}

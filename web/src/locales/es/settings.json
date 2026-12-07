@@ -648,6 +648,18 @@
       "email": "Email"
     }
   },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
+  },
   "securityPage": {
     "account": {
       "description": "La autenticación en dos pasos, las passkeys, tu contraseña y las sesiones activas están en la página de tu Cuenta.",
@@ -1001,6 +1013,12 @@
         "idle": "Inactiva",
         "live": "Activa ahora",
         "recent": "Activa en la última hora"
+      },
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
       }
     },
     "title": "Cuenta",
@@ -2862,6 +2880,7 @@
       "connected": "Conectado",
       "destination": "Destino",
       "disabled": "Desactivado",
+      "failing": "Fallando ({{streak}})",
       "enabled": "Activado",
       "label": "Canales de notificación",
       "name": "Nombre",

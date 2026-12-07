@@ -22,6 +22,7 @@ func loadAnchorSigner(ctx context.Context, logger *slog.Logger, mgr *secrets.Man
 		return nil
 	}
 	rt.SetAnchorKey(sg.Info())
+	rt.SetDeployReceiptSigner(sg)
 	return sg
 }
 

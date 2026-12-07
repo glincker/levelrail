@@ -12,6 +12,7 @@ import { usePipelineRuns } from '../queries/pipelines'
 import { formatDuration } from '../lib/pipelineStatus'
 import { PipelineReportLink } from './PipelineReportLink'
 import { PipelineStatusBadge } from './PipelineStatusBadge'
+import { formatDateTime } from '@/lib/formatDate'
 
 export function PipelineRunsTable({
   appName,
@@ -71,7 +72,7 @@ export function PipelineRunsTable({
         priority: 3,
         cell: (r) => (
           <span className="text-xs text-muted-foreground">
-            {new Date(r.created_at).toLocaleString()}
+            {formatDateTime(new Date(r.created_at))}
           </span>
         ),
       },

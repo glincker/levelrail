@@ -1,4 +1,5 @@
 import { SUPPORTED_LANGUAGES } from './supported'
+import { PSEUDO_LOCALE } from './pseudo'
 
 // Browser tags that name a supported language under another code. Commonwealth English maps to en-GB. Regional Portuguese
 // maps to the Brazilian files and any Simplified Chinese tag to zh-CN.
@@ -19,6 +20,8 @@ const ALIASES: Record<string, string> = {
 export function normalizeDetectedLanguage(raw: string): string {
   const tag = raw.replace('_', '-')
   const lower = tag.toLowerCase()
+  if (import.meta.env.DEV && lower === PSEUDO_LOCALE.toLowerCase())
+    return PSEUDO_LOCALE
   const exact = SUPPORTED_LANGUAGES.find((c) => c.toLowerCase() === lower)
   if (exact) return exact
   const alias = ALIASES[lower]

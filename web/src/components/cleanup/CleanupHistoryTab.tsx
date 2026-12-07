@@ -29,6 +29,7 @@ import { formatSize } from '../../lib/format'
 import { groupRunsByDay, runsExportUrl } from '../../lib/cleanup'
 import { useCleanupOverview, useCleanupRuns } from '../../queries/cleanup'
 import type { CleanupRun, CleanupRunFilters } from '../../types/cleanup'
+import { formatTime } from '@/lib/formatDate'
 
 const NO_FILTERS: CleanupRunFilters = {
   target: '',
@@ -229,7 +230,7 @@ function RunTimeline({ runs }: { runs: CleanupRun[] }) {
                   {run.error ? run.error : outcome(run)}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {new Date(run.started_at).toLocaleTimeString()}
+                  {formatTime(new Date(run.started_at))}
                   {' · '}
                   {t('history.meta', {
                     trigger: t(`history.trigger.${run.trigger}`),

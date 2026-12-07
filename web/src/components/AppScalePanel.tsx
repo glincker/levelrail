@@ -17,6 +17,7 @@ import {
 import { useAppMetricsRow } from '../queries/appsMetrics'
 import { formatBytes, formatSize } from '../lib/format'
 import type { AppDetail } from '../types/appDetail'
+import { formatTime } from '@/lib/formatDate'
 
 const STATES: readonly UpstreamState[] = [
   'healthy',
@@ -112,7 +113,7 @@ export function AppScalePanel({ app }: { app: AppDetail }) {
               {policy.evaluated_at
                 ? t('lastDecision', {
                     reason: policy.condition.message || policy.condition.reason,
-                    at: new Date(policy.evaluated_at).toLocaleTimeString(),
+                    at: formatTime(new Date(policy.evaluated_at)),
                   })
                 : t('noDecision')}
             </p>

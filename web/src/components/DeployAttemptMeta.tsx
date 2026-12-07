@@ -5,6 +5,7 @@ import { DEPLOY_ATTEMPT_SOURCE_LABEL } from '../lib/deployAttemptPresentation'
 import { deployCopyOf } from '../lib/deployCopy'
 import { RelativeTime } from './kit'
 import { RolloutChip } from './DeployDigestChips'
+import { formatDateTime } from '@/lib/formatDate'
 
 function durationSuffix(attempt: DeployAttempt): string {
   // A promote or rollback copies a finished build, so it has no duration of its own.
@@ -37,7 +38,7 @@ export function DeployAttemptMeta({ attempt }: { attempt: DeployAttempt }) {
         <span>{DEPLOY_ATTEMPT_SOURCE_LABEL[attempt.source]}</span>
       ) : null}
       {attempt.author ? <span>{attempt.author}</span> : null}
-      <span title={new Date(attempt.started_at).toLocaleString()}>
+      <span title={formatDateTime(new Date(attempt.started_at))}>
         <RelativeTime at={attempt.started_at} live />
         {durationSuffix(attempt)}
       </span>

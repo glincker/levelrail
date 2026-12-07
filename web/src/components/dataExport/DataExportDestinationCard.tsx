@@ -32,6 +32,7 @@ import type {
   UpdateDataExportDestinationRequest,
 } from '../../types/dataExport'
 import { TestFixPanel } from './TestFixPanel'
+import { formatDateTime } from '@/lib/formatDate'
 
 const KIND_KEYS = {
   logs_http: 'kinds.logs_http',
@@ -141,7 +142,7 @@ export function DataExportDestinationCard({
 
   const mark = KIND_MARKS[destination.kind]
   const sent = s.last_success_at
-    ? new Date(s.last_success_at).toLocaleString()
+    ? formatDateTime(new Date(s.last_success_at))
     : t('card.never')
 
   return (

@@ -1,5 +1,6 @@
 import type { BackendModule, ReadCallback } from 'i18next'
 import { fetchAddonNamespace } from './addons'
+import { PSEUDO_LOCALE, pseudoResource } from './pseudo'
 
 type Loader = () => Promise<{
   load: (namespace: string) => Promise<{ default: object }>
@@ -21,6 +22,12 @@ const loaders: Record<string, Loader> = {
 export const LOADER_LANGUAGES = Object.keys(loaders)
 
 function importNamespace(language: string, namespace: string) {
+  // Generated from en at runtime, dev builds only.
+  if (import.meta.env.DEV && language === PSEUDO_LOCALE) {
+    return loaders.en!()
+      .then((m) => m.load(namespace))
+      .then((mod) => ({ default: pseudoResource(mod.default) as object }))
+  }
   const loader = loaders[language]
   // No bundled loader: try an installed add-on pack (never for en, so first paint is unaffected).
   if (!loader) return fetchAddonNamespace(language, namespace)

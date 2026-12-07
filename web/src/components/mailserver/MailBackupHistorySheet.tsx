@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/sheet'
 import { formatBytes } from '@/lib/modelPreflight'
 import type { MailBackupList } from '../../queries/mailBackup'
+import { formatDateTime } from '@/lib/formatDate'
 
 interface Props {
   open: boolean
@@ -67,7 +68,7 @@ export function MailBackupHistorySheet({
                     <p className="flex flex-wrap items-center gap-2">
                       <span className="font-mono">{b.id}</span>
                       <span className="text-muted-foreground">
-                        {new Date(b.created_at).toLocaleString()}
+                        {formatDateTime(new Date(b.created_at))}
                       </span>
                       {b.verified ? (
                         <Badge variant="success">{t('backup.verified')}</Badge>

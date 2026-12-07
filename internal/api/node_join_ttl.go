@@ -56,6 +56,16 @@ func init() {
 
 // joinTokenTTLFor reads the live lifetime; long is the cloud provision token.
 func (rt *Router) joinTokenTTLFor(ctx context.Context, long bool) time.Duration {
+	ttl := rt.configuredJoinTokenTTL(ctx, long)
+	if long {
+		// The provision token must outlive the provision timeout, and no operator handles it.
+		return ttl
+	}
+	// Tokens already issued keep their own expiry; only new ones are capped.
+	return min(ttl, rt.pairingMaxTTL(ctx))
+}
+
+func (rt *Router) configuredJoinTokenTTL(ctx context.Context, long bool) time.Duration {
 	if rt.runtimeSettings == nil {
 		if long {
 			return nodeProvisionJoinTokenTTL

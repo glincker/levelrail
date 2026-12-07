@@ -22,6 +22,7 @@ import {
   useMcpClients,
   type McpClient,
 } from '../../queries/mcpOauth'
+import { formatDate } from '@/lib/formatDate'
 
 const MCP_FEATURE = 'mcp-http'
 
@@ -171,7 +172,7 @@ function ClientsBody() {
                   {c.redirect_uris.join(', ')}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {c.id} · {new Date(c.created_at).toLocaleDateString()}
+                  {c.id} · {formatDate(new Date(c.created_at))}
                 </p>
               </div>
               <Button

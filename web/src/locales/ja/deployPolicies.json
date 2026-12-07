@@ -72,6 +72,10 @@
     "require_image_signature": {
       "title": "署名済みイメージを必須にする",
       "hint": "ダイジェストで固定され、信頼できる署名者が署名したイメージだけがデプロイされます。"
+    },
+    "require_provenance_commit_match": {
+      "title": "Require provenance to match the commit",
+      "hint": "Git built images whose attestation names another commit are blocked. Images without provenance pass."
     }
   },
   "save": "ポリシーを保存",

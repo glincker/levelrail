@@ -17,6 +17,7 @@ import {
   useClearAppExpiry,
   useSetAppExpiry,
 } from '../queries/appExpiry'
+import { formatDateTime } from '@/lib/formatDate'
 
 // datetime-local carries no zone, so the browser's local time is sent as UTC.
 function toRFC3339(local: string): string {
@@ -76,9 +77,9 @@ export function AppExpiryCard({ appName }: { appName: string }) {
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm">
               {t(`state.${data.state}`, {
-                at: new Date(data.expiry.expires_at).toLocaleString(),
+                at: formatDateTime(new Date(data.expiry.expires_at)),
                 after: data.delete_after
-                  ? new Date(data.delete_after).toLocaleString()
+                  ? formatDateTime(new Date(data.delete_after))
                   : '',
               })}
             </p>

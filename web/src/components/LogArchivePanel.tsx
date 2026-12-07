@@ -24,6 +24,7 @@ import {
 import { LogArchiveDumpAndRuns } from './LogArchiveDumpAndRuns'
 import { LogArchiveObjects } from './LogArchiveObjects'
 import type { LogArchivePolicy, StorageDestination } from '../types/storage'
+import { formatDateTime } from '@/lib/formatDate'
 
 const INTERVALS = ['15m', '30m', '1h', '6h', '12h', '24h']
 
@@ -165,7 +166,7 @@ function PolicyForm({
       ) : policy?.last_success_at ? (
         <p className="text-sm text-muted-foreground">
           Last successful archive:{' '}
-          {new Date(policy.last_success_at).toLocaleString()}
+          {formatDateTime(new Date(policy.last_success_at))}
         </p>
       ) : null}
       {save.isError ? (

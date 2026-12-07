@@ -1,0 +1,103 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { costMonthlyUrl, useCostMonthly } from '../../queries/costMonthly'
+import { formatMoney } from '../../lib/usageFormat'
+
+function lastFullMonth(): string {
+  const d = new Date()
+  d.setUTCDate(1)
+  d.setUTCMonth(d.getUTCMonth() - 1)
+  return d.toISOString().slice(0, 7)
+}
+
+export function CostMonthlyTable() {
+  const { t } = useTranslation('costs')
+  const [month, setMonth] = useState(lastFullMonth)
+  const { data, isPending, isError } = useCostMonthly(month)
+
+  return (
+    <Card>
+      <CardContent className="space-y-3 pt-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-sm font-medium">{t('monthly.title')}</h2>
+          <input
+            type="month"
+            value={month}
+            max={new Date().toISOString().slice(0, 7)}
+            onChange={(e) => e.target.value && setMonth(e.target.value)}
+            aria-label={t('monthly.month')}
+            className="rounded-md border border-input bg-background px-2 py-1 text-sm"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            render={<a href={costMonthlyUrl(month, true)} download />}
+          >
+            {t('monthly.csv')}
+          </Button>
+        </div>
+        {isPending ? null : isError || !data ? (
+          <p className="text-sm text-destructive" role="alert">
+            {t('monthly.error')}
+          </p>
+        ) : data.projects.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t('monthly.empty')}</p>
+        ) : (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-muted-foreground">
+                <th className="py-1 font-medium">{t('monthly.project')}</th>
+                <th className="py-1 font-medium">{t('monthly.resource')}</th>
+                <th className="py-1 text-right font-medium">
+                  {t('monthly.cost')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.projects.map((p) => (
+                <ProjectRows
+                  key={p.project_id}
+                  p={p}
+                  currency={data.currency}
+                />
+              ))}
+            </tbody>
+          </table>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+function ProjectRows({
+  p,
+  currency,
+}: {
+  p: import('../../queries/costMonthly').CostMonthlyProject
+  currency: string
+}) {
+  return (
+    <>
+      <tr className="border-t border-border font-medium">
+        <td className="py-1">{p.project}</td>
+        <td />
+        <td className="py-1 text-right tabular-nums">
+          {formatMoney(p.total, currency)}
+        </td>
+      </tr>
+      {p.apps.map((a) => (
+        <tr key={`${a.kind}:${a.name}`} className="text-muted-foreground">
+          <td />
+          <td className="py-0.5">{a.name}</td>
+          <td className="py-0.5 text-right tabular-nums">
+            {formatMoney(a.total, currency)}
+          </td>
+        </tr>
+      ))}
+    </>
+  )
+}
+
+// ref: c53e906f512f

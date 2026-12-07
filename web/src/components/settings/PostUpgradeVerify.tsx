@@ -9,6 +9,7 @@ import {
   type DoctorCheck,
   type SmokeStatus,
 } from '../../queries/releases'
+import { formatTime } from '@/lib/formatDate'
 
 const TONE: Record<DoctorCheck['status'], Tone> = {
   ok: 'success',
@@ -141,7 +142,7 @@ export function PostUpgradeVerify() {
           </ul>
           <p className="text-xs text-muted-foreground">
             {t('verify.checkedAt', {
-              time: new Date(dataUpdatedAt).toLocaleTimeString(),
+              time: formatTime(new Date(dataUpdatedAt)),
             })}
           </p>
         </div>

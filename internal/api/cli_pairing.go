@@ -150,7 +150,7 @@ func (rt *Router) handleCreateCLIPairing(w http.ResponseWriter, r *http.Request)
 			rt.internalError(w, "api: cli pairing: generate id failed", err)
 			return
 		}
-		rec := store.MobilePairingCode{ID: id, Lookup: cliPairingLookup(code), CodeHash: hashPairingCode(code), OwnerUserID: userID, CreatedAt: now, ExpiresAt: now.Add(cliPairingTTL())}
+		rec := store.MobilePairingCode{ID: id, Lookup: cliPairingLookup(code), CodeHash: hashPairingCode(code), OwnerUserID: userID, CreatedAt: now, ExpiresAt: now.Add(min(cliPairingTTL(), rt.pairingMaxTTL(ctx)))}
 		if err := ps.CreateMobilePairingCode(ctx, rec); err != nil {
 			// A colliding public prefix is the only expected failure; draw again.
 			rt.logger.Debug("api: cli pairing: save code failed, retrying", slog.String("code_id", id))

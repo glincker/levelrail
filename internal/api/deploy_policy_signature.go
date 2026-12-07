@@ -30,6 +30,7 @@ type imageTrustState struct {
 	rootAt   time.Time
 	// verifyFn replaces the registry check; tests set it.
 	verifyFn func(ctx context.Context, image string, signers []policy.Signer) policy.SignatureVerdict
+	prov     provenanceState
 }
 
 // signatureRuleOn reports whether the effective policy asks for a signature check.

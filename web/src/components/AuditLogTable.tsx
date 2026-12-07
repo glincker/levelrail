@@ -6,6 +6,7 @@ import { Badge } from './ui/badge'
 import { ResponsiveTable, type ResponsiveColumn } from './ui/responsive-table'
 import { CLIENT_KIND_LABELS, type AuditLogEntry } from '../queries/auditLog'
 import { auditFriendlyLabel } from '../lib/auditLabels'
+import { formatDateTime } from '@/lib/formatDate'
 
 // domainApp resolves a domain tag to its owning app, for a link to that
 // app's own domains page (domains/certificates.tsx and
@@ -41,7 +42,7 @@ function DomainTag({
 export const AUDIT_VIRTUALIZE_OVER = 50
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 function StatusBadge({ status }: { status: number }) {

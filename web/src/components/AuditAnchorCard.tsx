@@ -10,6 +10,7 @@ import {
   auditAnchorKeyQueryOptions,
   auditAnchorStatusQueryOptions,
 } from '../queries/auditLog'
+import { formatDateTime } from '@/lib/formatDate'
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
@@ -45,7 +46,7 @@ export function AuditAnchorCard() {
             <Badge variant="success">{t('anchor.exporting')}</Badge>
             <span className="text-muted-foreground">
               {data.last_exported_at
-                ? `${t('anchor.lastExported', { seq: data.last_exported_seq })} ${t('anchor.at', { time: new Date(data.last_exported_at).toLocaleString() })}`
+                ? `${t('anchor.lastExported', { seq: data.last_exported_seq })} ${t('anchor.at', { time: formatDateTime(new Date(data.last_exported_at)) })}`
                 : t('anchor.never')}
             </span>
             <Stat label={t('anchor.exported')} value={data.exported} />
@@ -82,7 +83,7 @@ export function AuditAnchorCard() {
           <AlertDescription>
             {data.last_error}
             {data.last_error_at
-              ? ` ${t('anchor.at', { time: new Date(data.last_error_at).toLocaleString() })}`
+              ? ` ${t('anchor.at', { time: formatDateTime(new Date(data.last_error_at)) })}`
               : ''}
           </AlertDescription>
         </Alert>

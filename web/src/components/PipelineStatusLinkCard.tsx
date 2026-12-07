@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { TerminalCopyButton } from '@/components/ui/terminal-block'
 import { toast } from '@/components/ui/toast'
 import { requestJson } from '../queries/pipelines'
+import { formatDateTime } from '@/lib/formatDate'
 
 interface StatusLink {
   path: string
@@ -107,7 +108,7 @@ export function PipelineStatusLinkCard({
           <TerminalCopyButton text={href} />
           <p className="w-full text-xs text-muted-foreground">
             {t('statusLink.expires', {
-              when: new Date(link.expires_at).toLocaleString(),
+              when: formatDateTime(new Date(link.expires_at)),
             })}
           </p>
         </div>

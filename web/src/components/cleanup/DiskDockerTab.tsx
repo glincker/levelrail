@@ -24,6 +24,7 @@ import {
   type JanitorReport,
   type JanitorStatus,
 } from '../../queries/janitor'
+import { formatDate, formatDateTime } from '@/lib/formatDate'
 
 function modeKey(s: JanitorStatus): 'off' | 'preview' | 'removing' {
   if (!s.policy.enabled) return 'off'
@@ -99,7 +100,7 @@ function StatusCard({ status }: { status: JanitorStatus }) {
         <p className="text-sm text-muted-foreground">
           {last
             ? t('status.lastPass', {
-                when: new Date(last.started_at).toLocaleString(),
+                when: formatDateTime(new Date(last.started_at)),
                 trigger: t(`status.trigger.${last.trigger}`),
                 size: formatSize(last.reclaimed_bytes),
               })
@@ -154,7 +155,7 @@ function QuarantineCard({ status }: { status: JanitorStatus }) {
                 </span>
                 <span className="ml-auto text-muted-foreground">
                   {t('quarantine.until', {
-                    date: new Date(q.deletable_at).toLocaleDateString(),
+                    date: formatDate(new Date(q.deletable_at)),
                   })}
                 </span>
                 <Badge variant={q.ready ? 'warning' : 'muted'}>
@@ -192,7 +193,7 @@ function HistoryCard({ runs }: { runs: JanitorReport[] }) {
               >
                 <span className="text-foreground">
                   {t('history.row', {
-                    when: new Date(r.started_at).toLocaleString(),
+                    when: formatDateTime(new Date(r.started_at)),
                     trigger: t(`status.trigger.${r.trigger}`),
                   })}
                 </span>

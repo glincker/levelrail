@@ -25,6 +25,7 @@ const (
 	errCodeDatabaseBusy        = "database_busy"
 	errCodeRegistryUnreachable = "registry_unreachable"
 	errCodeInternal            = "internal_error"
+	errCodeOverloaded          = "overloaded"
 	errCodeEnvKeyInvalid       = "env_key_invalid"
 	errCodeInvalidServiceName  = "invalid_service_name"
 	errCodeNameUnavailable     = "name_unavailable"

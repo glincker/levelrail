@@ -29,6 +29,8 @@ func runTokens(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runTokensRevoke(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "rotate":
 		return runTokensRotate(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
+	case "sweep":
+		return runTokensSweep(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "unused":
 		return runTokensUnused(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "networks":
@@ -55,6 +57,7 @@ func tokensUsage(prog string) string {
   %[1]s tokens prune [--older-than 30d] [--dry-run] [--yes]     delete old revoked and expired tokens (root API token)
   %[1]s tokens rotate <id|name> [flags]                  replace a token, old one works for a grace period
   %[1]s tokens unused [flags]                                     list tokens idle past tokens.unused_alert_days
+  %[1]s tokens sweep --unused-days N [--apply]                    revoke tokens idle for N days, previews first (needs a sign-in)
   %[1]s tokens networks <id> show|set|clear [--yes]              show or change the networks a token may be used from
   %[1]s tokens scrape [--rotate]                                  create the Prometheus scrape token, print a scrape config
   %[1]s tokens cleanup [--older-than-days N]                   remove old revoked tokens (root API token)

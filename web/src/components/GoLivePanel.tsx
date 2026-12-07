@@ -18,6 +18,7 @@ import {
   type GoLiveResult,
   type GoLiveStep,
 } from '../queries/goLive'
+import { formatDate } from '@/lib/formatDate'
 
 function StepIcon({ state }: { state: GoLiveStep['state'] }) {
   const cls = 'mt-0.5 size-4 shrink-0'
@@ -83,9 +84,7 @@ function useStepText() {
     if (step.id === 'certificate' && step.state === 'done' && step.issuer) {
       return t('goLive.text.certDone', {
         issuer: step.issuer,
-        date: step.not_after
-          ? new Date(step.not_after).toLocaleDateString()
-          : '',
+        date: step.not_after ? formatDate(new Date(step.not_after)) : '',
       })
     }
     if (step.state === 'skipped' && step.detail) {

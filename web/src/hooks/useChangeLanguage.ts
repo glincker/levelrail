@@ -8,6 +8,7 @@ import {
   useSavePreferences,
 } from '../queries/accountSelf'
 import { SUPPORTED_LANGUAGES } from '../i18n/supported'
+import { PSEUDO_LOCALE } from '../i18n/pseudo'
 import {
   forgetAddonLanguage,
   rememberAddonLanguage,
@@ -44,6 +45,8 @@ export function useChangeLanguage(): ChangeLanguage {
 
   const save = async (code: string) => {
     if (!isSupportedLanguage(i18n, code)) return
+    // The dev pseudo locale is never saved to an account.
+    if (code === PSEUDO_LOCALE) return
     if (SUPPORTED_LANGUAGES.includes(code)) forgetAddonLanguage()
     else rememberAddonLanguage(code)
     const current = qc.getQueryData<Preferences>(accountSelfKeys.preferences)

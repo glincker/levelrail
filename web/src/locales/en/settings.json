@@ -987,6 +987,18 @@
       "banner": "Deploys run on push. Pull request previews and commit statuses are not available for Azure DevOps."
     }
   },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
+  },
   "securityPage": {
     "session": {
       "title": "Current session",
@@ -1585,6 +1597,7 @@
       "connected": "Connected",
       "enabled": "Enabled",
       "disabled": "Disabled",
+      "failing": "Failing ({{streak}})",
       "test": "Test",
       "sending": "Sending...",
       "testOk": "Test notification sent.",
@@ -2018,7 +2031,13 @@
       "deviceRemoving": "Removing...",
       "deviceRemoveLabel": "Remove trusted device {{device}}",
       "deviceConfirmTitle": "Remove trusted device {{device}}?",
-      "deviceConsequence": "That device must be approved again the next time it signs in."
+      "deviceConsequence": "That device must be approved again the next time it signs in.",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      }
     },
     "providers": {
       "title": "Linked sign-in providers",

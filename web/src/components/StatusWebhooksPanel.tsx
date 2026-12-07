@@ -25,6 +25,7 @@ import {
   fieldDescriptorsQueryOptions,
 } from '../queries/fieldDescriptors'
 import { DescriptorFields } from './DescriptorFields'
+import { formatDateTime } from '@/lib/formatDate'
 
 function SecretBanner({
   secret,
@@ -80,7 +81,7 @@ function DeliveryLog({ id }: { id: string }) {
         {data.map((d) => (
           <tr key={d.id}>
             <td className="py-1 pr-2">
-              {new Date(d.created_at).toLocaleString()}
+              {formatDateTime(new Date(d.created_at))}
             </td>
             <td className="py-1 pr-2">{d.event_type}</td>
             <td className="py-1 pr-2">

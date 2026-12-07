@@ -15,6 +15,7 @@ import {
   useClearAppRestartSchedule,
   useSetAppRestartSchedule,
 } from '../queries/appRestartSchedule'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Periodic restart to cap slow memory leaks; the server enforces the floor.
 export function AppRestartScheduleCard({ appName }: { appName: string }) {
@@ -64,7 +65,7 @@ export function AppRestartScheduleCard({ appName }: { appName: string }) {
               {t('current', {
                 schedule: sched.schedule,
                 zone: sched.timezone,
-                next: new Date(sched.next_run_at).toLocaleString(),
+                next: formatDateTime(new Date(sched.next_run_at)),
               })}
             </p>
             <Button
@@ -83,7 +84,7 @@ export function AppRestartScheduleCard({ appName }: { appName: string }) {
           <p className="text-sm text-muted-foreground">
             {t(`last.${sched.last_status}`, {
               at: sched.last_run_at
-                ? new Date(sched.last_run_at).toLocaleString()
+                ? formatDateTime(new Date(sched.last_run_at))
                 : '',
               reason: sched.last_reason ?? '',
             })}

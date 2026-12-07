@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from '@/components/ui/toast'
 import { useRotateGitSourceWebhookSecret } from '../queries/gitSources'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Confirm-dialog for POST /api/v1/apps/{name}/git-source/rotate-webhook-secret,
 // mirroring RotateMeshKeyDialog's shape (open state reset on close,
@@ -76,7 +77,7 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
                 Copy this now and update the secret on the repository&apos;s
                 webhook settings. It will not be shown again.
                 {graceUntil
-                  ? ` ${t('connected.rotateGrace', { time: new Date(graceUntil).toLocaleString() })}`
+                  ? ` ${t('connected.rotateGrace', { time: formatDateTime(new Date(graceUntil)) })}`
                   : ` ${t('connected.rotateNoGrace')}`}
               </DialogDescription>
             </DialogHeader>

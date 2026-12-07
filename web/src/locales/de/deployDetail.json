@@ -502,5 +502,11 @@
     "shownOnce": "Shown once. Copy it now.",
     "row": "Expires {{expires}}, {{views}} views",
     "revoke": "Revoke"
+  },
+  "provenance": {
+    "line": "Built by {{builder}} from commit {{commit}}",
+    "lineNoBuilder": "Built from commit {{commit}}",
+    "mismatch": "The attested commit {{attested}} differs from the deployed commit {{deployed}}.",
+    "unsigned": "Read from the image attestation, not verified."
   }
 }

@@ -10,6 +10,7 @@ import { GitAccessValidate } from './GitAccessValidate'
 import { GitBuildSettings } from './GitBuildSettings'
 import { GitSourceCopyField } from './GitSourceCopyField'
 import { RotateWebhookSecretDialog } from './RotateWebhookSecretDialog'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Lazy: the reliability panel only shows for connected sources, so keep it out of the source route chunk.
 const GitSourceReliability = lazy(() =>
@@ -111,7 +112,7 @@ export function GitSourceConnectedView({
       {source.webhook_secret_grace_until ? (
         <p className="text-xs text-muted-foreground">
           {t('connected.graceUntil', {
-            time: new Date(source.webhook_secret_grace_until).toLocaleString(),
+            time: formatDateTime(new Date(source.webhook_secret_grace_until)),
           })}
         </p>
       ) : null}

@@ -13,6 +13,7 @@ import {
   type DeliveryMetric,
   type DeliveryWindow,
 } from '../../queries/deliveryMetrics'
+import { formatDate } from '@/lib/formatDate'
 
 export interface DeliveryMetricsCardProps {
   window: DeliveryWindow
@@ -120,7 +121,7 @@ export function DeliveryMetricsCard({
       {data?.truncated ? (
         <p className="text-xs text-muted-foreground">
           {t('delivery.truncated', {
-            date: new Date(data.covered_since).toLocaleDateString(),
+            date: formatDate(new Date(data.covered_since)),
           })}
         </p>
       ) : null}

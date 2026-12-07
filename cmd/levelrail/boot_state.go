@@ -74,6 +74,7 @@ type bootState struct {
 	pushSender          alerting.PushSender
 	pushVAPIDPublicKey  string
 	deployDispatcher    *alerting.DeployDispatcher
+	actionLinks         *alerting.ActionLinks
 	backupRunner        *backup.Runner
 	backupVerifyRunner  *backup.VerifyRunner
 	scheduledTaskRunner *scheduledtask.Runner

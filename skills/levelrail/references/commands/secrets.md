@@ -12,6 +12,7 @@ Usage:
   levelrail-cli secrets rotate-master-key --new-key-file PATH [flags]
   levelrail-cli secrets binding-status [flags]
   levelrail-cli secrets rebind [flags]
+  levelrail-cli secrets ages <app> | stale [flags]
   levelrail-cli secrets scan [<app> | --path DIR] [flags]
   levelrail-cli secrets connection list|create|update|delete|test [flags]
   levelrail-cli secrets key-status | rotate-dek <app>|--all | key-policy [flags]

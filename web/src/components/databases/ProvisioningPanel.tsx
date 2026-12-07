@@ -34,6 +34,7 @@ import {
   connectionFor,
   type ProvisionConnection,
 } from '../../lib/provisionConnection'
+import { formatTime } from '@/lib/formatDate'
 
 const isDone = (s: ProvisionStep) =>
   s.status === 'done' || s.status === 'skipped'
@@ -299,7 +300,7 @@ export function ProvisioningView({
             const isActive = s.status === 'started'
             const isFailed = s.status === 'failed'
             const pending = s.status === 'pending'
-            const stamp = s.at ? new Date(s.at).toLocaleTimeString() : ''
+            const stamp = s.at ? formatTime(new Date(s.at)) : ''
             return (
               <li
                 key={s.step}
@@ -552,7 +553,7 @@ export function ProvisioningView({
             <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto font-mono text-xs break-words text-muted-foreground">
               {attempt.events.map((e, i) => (
                 <li key={i}>
-                  {new Date(e.at).toLocaleTimeString()} {e.step} {e.status}
+                  {formatTime(new Date(e.at))} {e.step} {e.status}
                   {e.detail ? `: ${e.detail}` : ''}
                 </li>
               ))}

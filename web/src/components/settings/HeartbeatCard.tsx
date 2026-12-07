@@ -20,6 +20,7 @@ import {
   useUpdateHeartbeat,
   type HeartbeatStatus,
 } from '../../queries/heartbeat'
+import { formatDateTime } from '@/lib/formatDate'
 
 function resultVariant(r: HeartbeatStatus['last_result']) {
   if (r === 'ok') return 'success' as const
@@ -199,7 +200,7 @@ export function HeartbeatCard() {
                 dateTime={data.last_ping_at}
                 className="text-muted-foreground"
               >
-                {new Date(data.last_ping_at).toLocaleString()}
+                {formatDateTime(new Date(data.last_ping_at))}
               </time>
             ) : null}
             {data.last_error ? (

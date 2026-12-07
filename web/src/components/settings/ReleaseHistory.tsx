@@ -13,6 +13,7 @@ import {
   type SchemaVerdict,
 } from '../../queries/releases'
 import { RollbackPlanDialog } from './RollbackPlanDialog'
+import { formatDate } from '@/lib/formatDate'
 
 const VERDICT_TONE: Record<SchemaVerdict, Tone> = {
   binary_only: 'success',
@@ -36,7 +37,7 @@ function ReleaseRow({
 }) {
   const { t } = useTranslation('updates')
   const published = release.published_at
-    ? new Date(release.published_at).toLocaleDateString()
+    ? formatDate(new Date(release.published_at))
     : null
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-3">

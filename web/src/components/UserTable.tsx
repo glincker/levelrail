@@ -32,6 +32,7 @@ import { isFeatureVisible } from '../lib/experimental'
 import { useAuthUsername } from '../hooks/useAuthUsername'
 import { ABILITY_BADGE_VARIANT } from '../types/token'
 import type { UserResource } from '../queries/users'
+import { formatDateTime } from '@/lib/formatDate'
 
 type UserDialog = 'role' | 'abilities' | 'password' | 'twofactor' | 'remove'
 
@@ -97,7 +98,7 @@ function UserRow({ user, isSelf }: { user: UserResource; isSelf: boolean }) {
     user.display_name,
     methods.length > 0 ? methods.join(', ') : t('usersPage.table.noMethod'),
     user.last_login_at
-      ? new Date(user.last_login_at).toLocaleString()
+      ? formatDateTime(new Date(user.last_login_at))
       : t('usersPage.table.never'),
   ]
     .filter(Boolean)

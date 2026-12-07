@@ -515,6 +515,16 @@
       "title": "Aún no hay certificados",
       "body": "Los certificados se emiten solos cuando añades un dominio a una app.",
       "action": "Añadir un dominio"
+    },
+    "domains": {
+      "title": "No domains yet",
+      "body": "Point a domain at an app and a certificate is issued for it automatically.",
+      "action": "Add a domain"
+    },
+    "storage": {
+      "title": "Nothing stored yet",
+      "body": "Images, volumes and caches show up here once an app deploys on this node.",
+      "action": "Deploy an app"
     }
   }
 }

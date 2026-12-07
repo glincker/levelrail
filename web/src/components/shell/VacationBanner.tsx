@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { InfoGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useVacationFreeze } from '../../queries/vacationFreeze'
+import { formatDate } from '@/lib/formatDate'
 
 // Shown on every page while the vacation freeze holds deploys and jobs.
 export function VacationBanner() {
@@ -20,7 +21,7 @@ export function VacationBanner() {
       <span className="min-w-0 flex-1 break-words">
         {t('active', {
           count: data.days_left,
-          until: new Date(data.until).toLocaleDateString(),
+          until: formatDate(new Date(data.until)),
         })}
       </span>
       <Button

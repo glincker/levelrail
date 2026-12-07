@@ -11,6 +11,7 @@ import { useAlertHistory } from '../queries/alertNoise'
 import type { AlertHistoryEntry } from '../types/alertNoise'
 import { RecentChanges } from './RecentChanges'
 import { SilenceRuleMenu } from './SilenceRuleMenu'
+import { formatDateTime } from '@/lib/formatDate'
 
 const ROW_CAP = 5
 
@@ -43,7 +44,7 @@ function AlertRow({ entry }: { entry: AlertHistoryEntry }) {
             </p>
             <p className="text-xs text-muted-foreground">
               {entry.app ?? 'platform'} &middot;{' '}
-              {new Date(entry.at).toLocaleString()}
+              {formatDateTime(new Date(entry.at))}
             </p>
           </div>
         </div>

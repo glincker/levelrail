@@ -37,6 +37,7 @@ import {
 import { StepUpDialog } from '../env/StepUpDialog'
 import { AppKeyList } from './AppKeyList'
 import { KeyDrillPanel } from './KeyDrillPanel'
+import { formatDateTime } from '@/lib/formatDate'
 
 const STEP_UP_SCOPE = {
   action: 'manage',
@@ -178,7 +179,7 @@ function LastRun({
       {' · '}
       {run.finished_at
         ? t('lastRun.finished', {
-            date: new Date(run.finished_at).toLocaleString(),
+            date: formatDateTime(new Date(run.finished_at)),
           })
         : t('lastRun.interrupted')}
     </div>

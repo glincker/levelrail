@@ -17,6 +17,7 @@ import { MailNextStep } from './MailNextStep'
 import { nextStepOf } from './mailSetup'
 import { MailPortsCard } from './MailPortsCard'
 import type { MailTab } from './mailTabs'
+import { formatDate } from '@/lib/formatDate'
 
 const MailCertCard = lazy(() =>
   import('./MailCertCard').then((m) => ({ default: m.MailCertCard })),
@@ -107,7 +108,7 @@ export function MailOverview({
             >
               {last
                 ? t('ov.chips.backup', {
-                    when: new Date(last.created_at).toLocaleDateString(),
+                    when: formatDate(new Date(last.created_at)),
                   })
                 : t('ov.chips.backupNone')}
             </button>

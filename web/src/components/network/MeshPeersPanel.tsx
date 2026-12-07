@@ -11,6 +11,7 @@ import { RotateMeshKeyDialog } from '../RotateMeshKeyDialog'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { formatDateTime } from '@/lib/formatDate'
 
 // One row's worth of columns, actions in their own trailing column (not
 // folded into the health cell like NodeMeshCard's own PeerRow): this
@@ -24,7 +25,7 @@ function formatHandshake(iso?: string): string {
   if (!iso) {
     return 'Never'
   }
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 function PeerActionsRow({

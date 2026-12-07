@@ -33,6 +33,8 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/auth/trusted-devices/{id}", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.writeBudget(rt.handleRevokeTrustedDevice)))
 	mux.HandleFunc("POST /api/v1/auth/cli-pairing", rt.requireAuth(rt.writeBudget(rt.handleCreateCLIPairing)))
 	mux.HandleFunc("POST /api/v1/auth/cli-pairing/redeem", rt.handleRedeemCLIPairing)
+	mux.HandleFunc("GET /api/v1/pairings", rt.requireAbility(AbilityRoot, rt.handleListPairings))
+	mux.HandleFunc("DELETE /api/v1/pairings/{kind}/{id}", rt.requireAbility(AbilityRoot, rt.writeBudget(rt.handleRevokePairing)))
 	mux.HandleFunc("GET /api/v1/settings/auth/code-login", rt.requireAbility(AbilityRead, rt.handleGetCodeLoginSettings))
 	mux.HandleFunc("PUT /api/v1/settings/auth/code-login", rt.requireAbility(AbilityRoot, rt.handlePutCodeLoginSettings))
 
@@ -198,6 +200,8 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/tokens/unused", rt.sessionOrRootToken(rt.handleUnusedTokens))
 	// Bulk revoke is session only like the single revoke; prune deletes rows so it is AbilityRoot.
 	mux.HandleFunc("POST /api/v1/tokens/bulk-revoke", rt.requireAuth(rt.handleBulkRevokeTokens))
+	// Session only and root: revokes idle tokens, so a bearer token can never call it.
+	mux.HandleFunc("POST /api/v1/tokens/sweep", rt.requireAuth(rt.handleSweepTokens))
 	mux.HandleFunc("POST /api/v1/tokens/prune", rt.requireAbility(AbilityRoot, rt.handlePruneTokens))
 	// Removing revoked tokens is irreversible bookkeeping on the token set, so AbilityRoot.
 	mux.HandleFunc("POST /api/v1/auth/tokens/cleanup", rt.requireAbility(AbilityRoot, rt.handleCleanupTokens))

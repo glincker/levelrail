@@ -14,6 +14,7 @@ const (
 	KeyMetricsRetention   = "telemetry.metrics_retention"
 	KeyLogsRetention      = "telemetry.logs_retention"
 	KeyLogBudgetMB        = "telemetry.log_budget_mb"
+	KeyLogBudgetWarnPct   = "telemetry.log_budget_warn_pct"
 	KeyMonitorRawRetained = "monitors.raw_retention"
 
 	KeyRetentionBatchRows   = "telemetry.retention_batch_rows"
@@ -82,6 +83,12 @@ func init() {
 		Env: "APP_LOG_BUDGET_MB", Apply: ApplyLive, CheckValue: logBudgetCheck,
 		Title:       "Default log budget per app",
 		Description: "Stored log size in MiB each app may use before the sweep trims its oldest lines; the default is 1024, 0 means unlimited, otherwise 16 to 10485760. A per-app budget overrides it.",
+	})
+	Register(Definition{
+		Key: KeyLogBudgetWarnPct, Category: CategoryObservability, Kind: KindInt, Default: "90",
+		Env: "APP_LOG_BUDGET_WARN_PCT", Apply: ApplyLive, CheckValue: intRangeCheck(50, 99),
+		Title:       "Log budget warning",
+		Description: "Share of an app's log budget, in percent (50 to 99), at which an attention item warns before the sweep starts trimming its oldest lines.",
 	})
 	Register(Definition{
 		Key: KeyMonitorRawRetained, Category: CategoryObservability, Kind: KindDuration, Default: "48h",

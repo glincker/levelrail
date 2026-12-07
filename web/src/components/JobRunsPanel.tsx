@@ -37,6 +37,7 @@ import {
 import type { JobRun, ScheduledTaskRunStatus } from '../types/scheduledTasks'
 import { JobStatusBadge } from './JobStatusBadge'
 import { activeClient } from '../lib/cliCommand'
+import { formatDateTime } from '@/lib/formatDate'
 
 const STATUSES: ScheduledTaskRunStatus[] = [
   'running',
@@ -165,7 +166,7 @@ function DurationTrend({ runs }: { runs: JobRun[] }) {
               height={h}
               className={BAR_CLASS[r.status] ?? 'fill-muted-foreground'}
             >
-              <title>{`${new Date(r.started_at).toLocaleString()}: ${formatDuration(r.duration_ms)}`}</title>
+              <title>{`${formatDateTime(new Date(r.started_at))}: ${formatDuration(r.duration_ms)}`}</title>
             </rect>
           )
         })}
@@ -197,7 +198,7 @@ function RunLogsDialog({ appName, run }: { appName: string; run: JobRun }) {
           <DialogTitle>{t('history.logsTitle')}</DialogTitle>
           <DialogDescription>
             {run.job_name || run.task_id} {'· '}
-            {new Date(run.started_at).toLocaleString()}
+            {formatDateTime(new Date(run.started_at))}
             {' · '}
             {t('history.logsRedacted')}
           </DialogDescription>
@@ -273,7 +274,7 @@ export function JobRunsPanel({ appName }: { appName: string }) {
       priority: 2,
       cell: (run) => (
         <span className="text-xs text-muted-foreground">
-          {new Date(run.started_at).toLocaleString()}
+          {formatDateTime(new Date(run.started_at))}
         </span>
       ),
     },

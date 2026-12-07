@@ -35,6 +35,7 @@ import {
   useSaveMaintenanceWindow,
 } from '../queries/alertNoise'
 import type { MaintenanceScope, MaintenanceWindow } from '../types/alertNoise'
+import { formatDateTime } from '@/lib/formatDate'
 
 const SCOPES: MaintenanceScope[] = ['all', 'app', 'node']
 
@@ -305,7 +306,7 @@ const windowColumns: ResponsiveColumn<MaintenanceWindow>[] = [
     priority: 2,
     cell: (w) => (
       <span className="text-muted-foreground">
-        {w.next_start ? new Date(w.next_start).toLocaleString() : '-'}
+        {w.next_start ? formatDateTime(new Date(w.next_start)) : '-'}
       </span>
     ),
   },

@@ -7,6 +7,7 @@ import {
   useSiteSubmissions,
   type SiteSubmission,
 } from '../../queries/pagesSubmissions'
+import { formatDateTime } from '@/lib/formatDate'
 
 const PREVIEW_CHARS = 80
 
@@ -95,7 +96,7 @@ export default function SiteFormsCard({ name }: Readonly<{ name: string }>) {
                 className="shrink-0 text-xs text-muted-foreground tabular-nums"
                 dateTime={s.created_at}
               >
-                {new Date(s.created_at).toLocaleString()}
+                {formatDateTime(new Date(s.created_at))}
               </time>
               <Button
                 size="sm"

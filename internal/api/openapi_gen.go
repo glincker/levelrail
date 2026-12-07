@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2667 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2675 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1156,6 +1156,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/apps/{name}/vault-env/{key}", Ability: "AbilityWrite", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleSetAppVaultEnv", Description: "One Vault-sourced env var declaration at a time (apps_vault_env.go): same AbilityWrite tier and \"config write, not a deploy trigger\" reasoning as PUT/DELETE .../database just above."},
 	{Method: "GET", Path: "/api/v1/certificates", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleListCertificates", Description: "Certificates (TLS renewal visibility): this project treats \"a cert renewal fails silently at 3am\" as its central risk to catch before it bites a real user, and until now nothing in the API surfaced certificate state at all. Read-only, so AbilityRead like handleSystemStatus/handleGetNodeHealth, not AbilityRoot: seeing whether a domain's certificate is about to expire is ordinary operator visibility, not a fleet-admin mutation the way the node routes above are."},
 	{Method: "GET", Path: "/api/v1/certificates/budget", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetCertBudget", Description: ""},
+	{Method: "GET", Path: "/api/v1/certificates/ct-watch", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetCTWatch", Description: "Reports the Certificate Transparency watch state and unknown certificates for the domains the caller can see."},
+	{Method: "POST", Path: "/api/v1/certificates/ct-watch/run", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleRunCTWatch", Description: "Runs the Certificate Transparency check now and returns the new state; it needs the watch enabled."},
 	{Method: "DELETE", Path: "/api/v1/settings/cloudflare-dns", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleDisconnectCloudflareDNS", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/cloudflare-dns", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetCloudflareDNSSettings", Description: ""},
 	{Method: "PUT", Path: "/api/v1/settings/cloudflare-dns", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleUpdateCloudflareDNSSettings", Description: ""},
@@ -1275,6 +1277,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/.well-known/oauth-authorization-server", Ability: "Public", Group: "Other", Handler: "handleMCPAuthServerMetadata", Description: ""},
 	{Method: "GET", Path: "/.well-known/oauth-protected-resource", Ability: "Public", Group: "Other", Handler: "handleMCPProtectedResource", Description: ""},
 	{Method: "GET", Path: "/.well-known/oauth-protected-resource/mcp", Ability: "Public", Group: "Other", Handler: "handleMCPProtectedResource", Description: ""},
+	{Method: "GET", Path: "/api/v1/access/effective", Ability: "AbilityRead", Group: "Other", Handler: "handleEffectiveAccess", Description: "Shows what one user or token can do per project and app, and why."},
 	{Method: "DELETE", Path: "/api/v1/account/avatar", Ability: "Public", Group: "Other", Handler: "handleDeleteMyAvatar", Description: ""},
 	{Method: "GET", Path: "/api/v1/account/avatar", Ability: "Public", Group: "Other", Handler: "handleGetMyAvatar", Description: ""},
 	{Method: "PUT", Path: "/api/v1/account/avatar", Ability: "Public", Group: "Other", Handler: "handlePutMyAvatar", Description: ""},
@@ -1565,6 +1568,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/costs/budgets/{id}/dry-run", Ability: "AbilityRead", Group: "Other", Handler: "handleCostBudgetDryRun", Description: ""},
 	{Method: "GET", Path: "/api/v1/costs/capped-apps", Ability: "AbilityRead", Group: "Other", Handler: "handleListSpendCapPaused", Description: ""},
 	{Method: "GET", Path: "/api/v1/costs/explore", Ability: "AbilityRead", Group: "Other", Handler: "handleCostExplore", Description: ""},
+	{Method: "GET", Path: "/api/v1/costs/monthly", Ability: "AbilityRead", Group: "Other", Handler: "handleCostMonthly", Description: "Returns the cost per project and app for one calendar month, as JSON or CSV."},
 	{Method: "GET", Path: "/api/v1/dashboards", Ability: "AbilityRead", Group: "Other", Handler: "handleListDashboards", Description: ""},
 	{Method: "POST", Path: "/api/v1/dashboards", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateDashboard", Description: ""},
 	{Method: "POST", Path: "/api/v1/dashboards/import", Ability: "AbilityWrite", Group: "Other", Handler: "handleImportDashboard", Description: ""},
@@ -2046,6 +2050,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/package-registries/{id}/test", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleTestPackageRegistry", Description: ""},
 	{Method: "GET", Path: "/api/v1/pages/presets", Ability: "AbilityRead", Group: "Other", Handler: "handleListPagesPresets", Description: ""},
 	{Method: "GET", Path: "/api/v1/pages/{site}/deploys/{deployId}/logs", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handlePagesDeployLogs", Description: ""},
+	{Method: "GET", Path: "/api/v1/pairings", Ability: "AbilityRoot", Group: "Other", Handler: "handleListPairings", Description: "Lists pending CLI, mobile and node codes without their secrets."},
+	{Method: "DELETE", Path: "/api/v1/pairings/{kind}/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleRevokePairing", Description: "Closes one pending code so it can no longer be redeemed."},
 	{Method: "GET", Path: "/api/v1/pipeline-runs", Ability: "AbilityRead", Group: "Other", Handler: "handleListAllPipelineRuns", Description: ""},
 	{Method: "POST", Path: "/api/v1/pipelines/filters", Ability: "AbilityRead", Group: "Other", Handler: "handlePipelineFilters", Description: ""},
 	{Method: "GET", Path: "/api/v1/pipelines/oidc", Ability: "AbilityRead", Group: "Other", Handler: "handleGetPipelineOIDCInfo", Description: ""},
@@ -2142,6 +2148,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/search/suggest", Ability: "AbilityRead", Group: "Other", Handler: "handleSearchSuggest", Description: ""},
 	{Method: "POST", Path: "/api/v1/search/usage", Ability: "AbilityWrite", Group: "Other", Handler: "handleSearchUsage", Description: ""},
 	{Method: "GET", Path: "/api/v1/secret-rotation", Ability: "AbilityRoot", Group: "Other", Handler: "handleListAllSecretRotation", Description: ""},
+	{Method: "GET", Path: "/api/v1/secrets/stale", Ability: "AbilityRoot", Group: "Other", Handler: "handleStaleSecrets", Description: "GET stale secrets across apps and shared scopes: names and set times, never values, AbilityRoot."},
 	{Method: "OPTIONS", Path: "/api/v1/sentry/api/{project}/envelope/", Ability: "Public", Group: "Other", Handler: "handleSentryPreflight", Description: "Answers the browser SDK's CORS preflight."},
 	{Method: "POST", Path: "/api/v1/sentry/api/{project}/envelope/", Ability: "Public", Group: "Other", Handler: "handleSentryEnvelope", Description: ""},
 	{Method: "OPTIONS", Path: "/api/v1/sentry/api/{project}/store/", Ability: "Public", Group: "Other", Handler: "handleSentryPreflight", Description: "Answers the browser SDK's CORS preflight."},
@@ -2289,6 +2296,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/templates/sources/{name}/templates/{id}/approve", Ability: "AbilityRoot", Group: "Other", Handler: "handleApproveTemplateSourceEntry", Description: ""},
 	{Method: "POST", Path: "/api/v1/tokens/bulk-revoke", Ability: "Session", Group: "Other", Handler: "handleBulkRevokeTokens", Description: "Bulk revoke is session only like the single revoke; prune deletes rows so it is AbilityRoot."},
 	{Method: "POST", Path: "/api/v1/tokens/prune", Ability: "AbilityRoot", Group: "Other", Handler: "handlePruneTokens", Description: ""},
+	{Method: "POST", Path: "/api/v1/tokens/sweep", Ability: "Session", Group: "Other", Handler: "handleSweepTokens", Description: "Session only and root: revokes idle tokens, so a bearer token can never call it."},
 	{Method: "GET", Path: "/api/v1/tokens/unused", Ability: "Session", Group: "Other", Handler: "handleUnusedTokens", Description: "Read-only list of idle tokens, same audience as the token list."},
 	{Method: "GET", Path: "/api/v1/topology", Ability: "AbilityRead", Group: "Other", Handler: "handleGetTopology", Description: "Install wide topology graph, limited to resources the caller can read. format=json, mermaid or dot."},
 	{Method: "GET", Path: "/api/v1/traffic/summary", Ability: "AbilityRead", Group: "Other", Handler: "handleTrafficSummary", Description: "Counts for the sidebar attention badge and the domains health strip, from stored state and the last known DNS checks only."},

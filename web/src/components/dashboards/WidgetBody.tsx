@@ -50,6 +50,7 @@ import { TopAppsWidget } from './widgets/TopAppsWidget'
 import type { DashboardWidget } from '@/types/dashboards'
 import type { MetricName } from '@/types/metrics'
 import type { NodeMetricName } from '@/types/nodeMetrics'
+import { formatDateTime, formatTime } from '@/lib/formatDate'
 
 const LOG_LINES = 50
 const TIMELINE_ROWS = 8
@@ -182,7 +183,7 @@ function LogWidget({
           className="whitespace-pre-wrap break-all"
         >
           <span className="text-muted-foreground">
-            {new Date(l.timestamp).toLocaleTimeString()}{' '}
+            {formatTime(new Date(l.timestamp))}{' '}
           </span>
           {l.message}
         </li>
@@ -207,7 +208,7 @@ function DeployWidget({ app }: { app: string }) {
         <li key={r.id} className="flex items-baseline justify-between gap-3">
           <span className="truncate">{r.title}</span>
           <span className="shrink-0 text-xs text-muted-foreground">
-            {r.status} {new Date(r.at).toLocaleString()}
+            {r.status} {formatDateTime(new Date(r.at))}
           </span>
         </li>
       ))}

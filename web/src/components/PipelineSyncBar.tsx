@@ -10,6 +10,7 @@ import {
 } from '../queries/pipelines'
 import type { PipelineSyncOutcome } from '../types/pipelines'
 import type { BadgeVariant } from '../lib/pipelineStatus'
+import { formatDateTime } from '@/lib/formatDate'
 
 const OUTCOME_VARIANT: Record<PipelineSyncOutcome, BadgeVariant> = {
   created: 'success',
@@ -51,7 +52,7 @@ export function PipelineSyncBar({ appName }: { appName: string }) {
             <span>Not synced yet</span>
           )}
           {status.last_synced_at ? (
-            <span>{new Date(status.last_synced_at).toLocaleString()}</span>
+            <span>{formatDateTime(new Date(status.last_synced_at))}</span>
           ) : null}
         </div>
         <div className="flex items-center gap-2 text-xs text-foreground">

@@ -39,5 +39,21 @@
     "retry": "Reintentar",
     "showing": "Mostrando {{shown}} de {{total}}",
     "more": "Mostrar mas"
+  },
+  "ctWatch": {
+    "title": "Certificate Transparency watch",
+    "on": "On",
+    "off": "Off",
+    "offHelp": "Off. Turning it on sends your managed domain names to a public search service.",
+    "lastRun": "Last run {{when}}, {{n}} domains checked",
+    "neverRun": "Waiting for the first run",
+    "lastError": "Last error: {{error}}",
+    "run": "Check now",
+    "running": "Checking",
+    "settings": "Settings",
+    "none": "No certificates found that this server did not issue.",
+    "unknown": "Not issued here",
+    "detail": "{{issuer}}, serial {{serial}}, from {{date}}",
+    "loadError": "Could not load the watch."
   }
 }

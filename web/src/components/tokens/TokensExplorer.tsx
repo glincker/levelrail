@@ -23,6 +23,7 @@ import { FlatTokenList, TokenGroupSection, type ListShared } from './TokenLists'
 import { TokensBulkBar } from './TokensBulkBar'
 import { TokensToolbar, type StatusFilter } from './TokensToolbar'
 import { PruneTokensDialog } from './PruneTokensDialog'
+import { SweepTokensDialog } from './SweepTokensDialog'
 import type {
   ServedToken,
   TokenFilter,
@@ -212,7 +213,10 @@ export function TokensExplorer({ status, onStatus }: TokensExplorerProps) {
             t('summary', { count: grouped ? (groups?.total ?? 0) : flatTotal })
           )}
         </span>
-        <PruneTokensDialog disabled={!isRoot} />
+        <div className="flex items-center gap-2">
+          <SweepTokensDialog disabled={!isRoot} />
+          <PruneTokensDialog disabled={!isRoot} />
+        </div>
       </div>
 
       {empty ? (

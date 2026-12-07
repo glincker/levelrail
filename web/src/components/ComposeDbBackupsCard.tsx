@@ -50,6 +50,7 @@ import type {
 } from '../types/composeDbBackups'
 import { ComposeDbRestoreDialog } from './ComposeDbRestoreDialog'
 import { CronScheduleFields } from './CronScheduleFields'
+import { formatDateTime } from '@/lib/formatDate'
 
 function toFieldValues(svc: ComposeDbService): ScheduleFormValues {
   return {
@@ -112,7 +113,7 @@ function RunsList({ app, service }: { app: string; service: string }) {
               dateTime={run.started_at}
               className="text-muted-foreground tabular-nums"
             >
-              {new Date(run.started_at).toLocaleString()}
+              {formatDateTime(new Date(run.started_at))}
             </time>
             {run.error ? (
               <span className="min-w-0 break-words text-destructive">

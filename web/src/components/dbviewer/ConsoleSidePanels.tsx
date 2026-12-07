@@ -9,6 +9,7 @@ import {
   useQueryHistory,
   useSavedQueries,
 } from '../../queries/databaseViewer'
+import { formatDateTime } from '@/lib/formatDate'
 
 const PREVIEW_CHARS = 140
 
@@ -79,7 +80,7 @@ export function HistoryPanel({
                 {preview(h.sql)}
               </span>
               <span className="text-xs text-muted-foreground">
-                {new Date(h.created_at).toLocaleString()} |{' '}
+                {formatDateTime(new Date(h.created_at))} |{' '}
                 {t('viewer.console.elapsed', { ms: h.duration_ms })}
                 {h.ok ? '' : ` | ${t('viewer.console.history.failed')}`}
               </span>

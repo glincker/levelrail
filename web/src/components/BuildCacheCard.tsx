@@ -38,6 +38,7 @@ import type {
   BuildCacheSetting,
   StorageDestination,
 } from '../types/storage'
+import { formatDateTime } from '@/lib/formatDate'
 
 const MODE_LABEL_KEYS = {
   max: 'buildCache.modeMax',
@@ -82,7 +83,7 @@ function CacheUsage({ appName }: { appName: string }) {
           })}
           {stats.data.last_modified
             ? t('buildCache.lastExport', {
-                when: new Date(stats.data.last_modified).toLocaleString(),
+                when: formatDateTime(new Date(stats.data.last_modified)),
               })
             : ''}
         </p>
@@ -451,7 +452,7 @@ export function BuildCacheCard({ appName }: { appName: string }) {
         ) : own?.last_build_at ? (
           <p className="text-sm text-muted-foreground">
             {t('buildCache.lastBuild', {
-              when: new Date(own.last_build_at).toLocaleString(),
+              when: formatDateTime(new Date(own.last_build_at)),
             })}
           </p>
         ) : null}

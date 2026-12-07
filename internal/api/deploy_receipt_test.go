@@ -36,7 +36,7 @@ func TestDeployReceipt_NamesRequesterAndApprover(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if got.SchemaVersion != 1 || got.Signed || got.Commit.SHA != "abcdef1234567" {
+	if got.SchemaVersion != deployreceipt.SchemaVersion || got.Signed || got.Commit.SHA != "abcdef1234567" {
 		t.Fatalf("receipt = %+v", got)
 	}
 	if got.Approval == nil || got.Approval.Approver == nil || got.Approval.Approver.Name != "Bo" || got.Approval.Requester.Name != "Ana" || got.Approval.MatchedBy != deployreceipt.MatchedImageAndTime {

@@ -123,6 +123,7 @@ export const GROUP_ORDER = [
   'Recent',
   'App actions',
   'Domain actions',
+  'Page actions',
   'Navigate',
   'Settings',
   'Apps',

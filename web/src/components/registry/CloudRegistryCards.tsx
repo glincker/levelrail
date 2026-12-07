@@ -15,6 +15,7 @@ import type {
   RegistryCredential,
   RegistryPreset,
 } from '../../types/registryCredential'
+import { formatDateTime } from '@/lib/formatDate'
 
 interface PresetSpec {
   preset: RegistryPreset
@@ -50,7 +51,7 @@ const PRESETS: PresetSpec[] = [
 
 function formatTime(value?: string): string | null {
   if (!value) return null
-  return new Date(value).toLocaleString()
+  return formatDateTime(new Date(value))
 }
 
 function ConnectedRow({ credential }: { credential: RegistryCredential }) {

@@ -10,6 +10,7 @@ import {
   useRestoreRestorePoint,
   type RestorePoint,
 } from '../../queries/restorePoints'
+import { formatDateTime } from '@/lib/formatDate'
 
 const BYTES_PER_MIB = 1024 * 1024
 
@@ -25,7 +26,7 @@ function RestorePointRow({
     <li className="flex flex-wrap items-center gap-2 rounded-md border border-border px-3 py-2 text-sm">
       <span className="font-mono text-xs">{point.version}</span>
       <span className="text-xs text-muted-foreground">
-        {new Date(point.created_at).toLocaleString()}
+        {formatDateTime(new Date(point.created_at))}
       </span>
       <span className="text-xs text-muted-foreground">
         {t('restorePoints.size', {
@@ -93,7 +94,7 @@ export function RestorePoints() {
               ? 'restorePoints.confirmWithData'
               : 'restorePoints.confirmBinaryOnly',
             {
-              time: new Date(target.created_at).toLocaleString(),
+              time: formatDateTime(new Date(target.created_at)),
             },
           )}
           confirmLabel={t('restorePoints.restore')}

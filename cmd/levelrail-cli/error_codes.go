@@ -68,6 +68,7 @@ var apiCodeText = map[string]struct{ why, fix string }{
 	"image_too_large":                      {"The image is larger than the upload limit or too detailed once re-encoded.", "Use a smaller image, or a root user can raise the limit in runtime settings."},
 	"image_dimensions_too_large":           {"The image is wider or taller than the allowed number of pixels.", "Resize the image to fit the limit shown in the error, then upload it again."},
 	"image_invalid":                        {"The image is empty, damaged or could not be decoded.", "Export the image again from an editor and upload the new file."},
+	"overloaded":                           {"The server is running its limit of heavy read requests and the wait queue timed out.", "Wait for the Retry-After seconds and retry, or a root user can raise api.expensive_max_inflight."},
 	"image_import_busy":                    {"Two image imports from a URL are already running for this account.", "Wait a few seconds for one to finish, then retry."},
 	"image_url_invalid":                    {"The image address is not a plain https URL with the default port and no user name or password.", "Use an https link to the image file, without credentials."},
 	"image_url_blocked":                    {"The image address points at a private, loopback or otherwise internal address, which the server refuses to contact.", "Use a link to an image on a public host, or upload the file instead."},

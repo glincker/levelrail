@@ -312,6 +312,15 @@ func (d *DeployDispatcher) SendNotice(ctx context.Context, c NotificationChannel
 	if c.ProjectID != "" && PushAudienceFrom(ctx).AppName == "" {
 		return ErrNoticeSkipped
 	}
+	return d.sendSystemNotice(ctx, c, text)
+}
+
+// SendSystemNotice skips the audience check for notices about the channels themselves; the caller must only pick channels of the failing channel's own project.
+func (d *DeployDispatcher) SendSystemNotice(ctx context.Context, c NotificationChannel, text string) error {
+	return d.sendSystemNotice(ctx, c, text)
+}
+
+func (d *DeployDispatcher) sendSystemNotice(ctx context.Context, c NotificationChannel, text string) error {
 	revealed, err := d.db.RevealNotificationChannel(ctx, c)
 	if err != nil {
 		return err

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -303,6 +304,19 @@ func (s *bootState) loadSecretsAndNotifiers() {
 	}
 
 	deployDispatcher := alerting.NewDeployDispatcher(alertingDB, notifyClient, alerting.TemplatedSender{Sender: emailSender, Render: alertMailRenderer(db, *b)}, pushSender, logger).WithLogSources(telemetryDB, telemetryDB).WithOutcomeTracker(alerting.NewDeployOutcomeTracker()).WithEventFilter(pages.NewNotifyStore(alertingDB))
+	failSettings := runtimesettings.New(db, nil)
+	alerting.NewChannelWatch(alertingDB, deployDispatcher, func(ctx context.Context) int {
+		return failSettings.Int(ctx, runtimesettings.KeyAlertsChannelFailStreak)
+	}, logger).Attach(alertingDB)
+	actionLinks := alerting.NewActionLinks(secretsManager.DeriveKey("alert-action-links"), actionLinkBaseURL(),
+		func(ctx context.Context) bool {
+			return failSettings.Bool(ctx, runtimesettings.KeyAlertsActionLinksEnabled)
+		},
+		func(ctx context.Context) time.Duration {
+			return failSettings.Duration(ctx, runtimesettings.KeyAlertsActionLinkTTL)
+		})
+	deployDispatcher.WithActionLinks(actionLinks)
+	s.actionLinks = actionLinks
 	s.secretsManager = secretsManager
 	s.masterKeyFilePath = masterKeyFilePath
 	s.emailSender = emailSender

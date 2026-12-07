@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { CloneProjectDialog } from './projects/CloneProjectDialog'
 import { DeleteProjectDialog } from './DeleteProjectDialog'
 import type { ProjectResource } from '../types/projectDetail'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Shared column grid between the sticky header (routes/projects/index.tsx)
 // and every row below, mirroring NODE_LIST_GRID's own shape: unlike
@@ -22,7 +23,7 @@ export const PROJECT_LIST_GRID =
   'grid grid-cols-[2rem_minmax(0,1.5fr)_minmax(0,1fr)_auto] items-center gap-3'
 
 function formatProjectDate(iso: string): string {
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 export function ProjectRow({

@@ -77,6 +77,7 @@ One or more checks failed. See above.
 | | `container_runtime`, `docker_privilege`, `docker_guard`, `container_hardening` | Engine kind, privileges, API guard, hardening |
 | | `network_pool` | Docker network address pool usage, with an auto fix for orphans |
 | | `docker_orphans` | Unreferenced images, build cache, anonymous volumes, orphan networks (`APP_DOCTOR_ORPHAN_WARN_BYTES`) |
+| | `backup_retention` | Scheduled database backups with no count or age rule while `backup.default_retention_hours` is 0, so every copy is kept forever. Warns only; setting a default affects future prunes and deletes nothing now |
 | | `container_log_rotation` | Running containers whose json-file log has no size limit, read with one inspect per container up to `APP_DOCTOR_LOG_ROTATION_MAX_INSPECT` (50) |
 | | `docker_live_restore` | Warns when Docker `live-restore` is off on Linux, so a daemon restart would stop every container; skipped on Podman, swarm mode and non-Linux hosts |
 | | `fd_headroom` | Warns when the control plane uses more than `doctor.fd_warn_pct` (default 70) percent of its open file limit, or when the Docker daemon limit looks low for the container count; shows the goroutine count and the systemd `LimitNOFILE` drop-in fix. Linux only, unknown elsewhere |

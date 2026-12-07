@@ -29,6 +29,7 @@ import {
 import { formatBytes, formatNanoCpus } from '../../lib/format'
 import { formatMonthlySaving } from './recommendationFormat'
 import type { AdvisorFinding } from '../../types/resourceAdvisor'
+import { formatDate } from '@/lib/formatDate'
 
 function useFindingTitle(f: AdvisorFinding): string {
   const { t } = useTranslation('resourceAdvisor')
@@ -171,7 +172,7 @@ export function FindingCard({ finding: f }: { finding: AdvisorFinding }) {
         {f.impact.exhaustion_at ? (
           <Badge variant="warning">
             {t('finding.exhaustion', {
-              date: new Date(f.impact.exhaustion_at).toLocaleDateString(),
+              date: formatDate(new Date(f.impact.exhaustion_at)),
             })}
           </Badge>
         ) : null}
@@ -181,7 +182,7 @@ export function FindingCard({ finding: f }: { finding: AdvisorFinding }) {
         {f.state === 'snoozed' && f.snoozed_until ? (
           <Badge variant="muted">
             {t('finding.snoozedUntil', {
-              date: new Date(f.snoozed_until).toLocaleDateString(),
+              date: formatDate(new Date(f.snoozed_until)),
             })}
           </Badge>
         ) : null}

@@ -27,6 +27,7 @@ import {
   useImportCheck,
 } from '../../queries/databasesData'
 import { ApiErrorAlert } from '../ApiErrorAlert'
+import { formatDateTime } from '@/lib/formatDate'
 
 export function DatabaseDataActionsCard({ database }: { database: string }) {
   const { t } = useTranslation('databases')
@@ -77,7 +78,7 @@ export function DatabaseDataActionsCard({ database }: { database: string }) {
                 ? t('dataActions.needsReadSensitive')
                 : latest
                   ? t('dataActions.download.source', {
-                      when: new Date(latest.started_at).toLocaleString(),
+                      when: formatDateTime(new Date(latest.started_at)),
                     })
                   : t('dataActions.download.none')}
             </span>

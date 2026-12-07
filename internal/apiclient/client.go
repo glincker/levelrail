@@ -2265,6 +2265,29 @@ func (c *Client) ListSecrets(ctx context.Context, name string) ([]SecretKeyResou
 	return out, err
 }
 
+// StaleSecretResource is one secret older than the rotation warning age.
+type StaleSecretResource struct {
+	Scope     string `json:"scope"`
+	Owner     string `json:"owner"`
+	Key       string `json:"key"`
+	UpdatedAt string `json:"updated_at"`
+	AgeDays   int    `json:"age_days"`
+}
+
+// StaleSecretsResponse is the response of GET /api/v1/secrets/stale.
+type StaleSecretsResponse struct {
+	MaxAgeDays int                   `json:"max_age_days"`
+	Total      int                   `json:"total"`
+	Items      []StaleSecretResource `json:"items"`
+}
+
+// StaleSecrets calls GET /api/v1/secrets/stale: names and set times only.
+func (c *Client) StaleSecrets(ctx context.Context) (StaleSecretsResponse, error) {
+	var out StaleSecretsResponse
+	err := c.do(ctx, http.MethodGet, "/api/v1/secrets/stale", nil, &out)
+	return out, err
+}
+
 // EnvFixResource is how an env finding can be fixed: type is auto or manual.
 type EnvFixResource struct {
 	Type   string `json:"type"`

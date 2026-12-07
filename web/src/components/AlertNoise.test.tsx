@@ -1,10 +1,11 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AlertHistoryTable } from './AlertHistoryTable'
 import { AlertSilencesPanel } from './AlertSilencesPanel'
 import { SilenceRuleMenu } from './SilenceRuleMenu'
 import { StatusComponentsPanel } from './StatusComponentsPanel'
+import { UNDO_TOAST_MS } from '@/components/ui/toast'
 import { renderWithQueryI18n as renderWithClient } from '@/test/renderWithQuery'
 
 function urlOf(input: RequestInfo | URL): string {
@@ -76,7 +77,13 @@ describe('alert noise UI', () => {
     await screen.findByText('app: web')
     expect(screen.getByText('migration')).toBeInTheDocument()
 
+    vi.useFakeTimers({ shouldAdvanceTime: true })
     await user.click(screen.getByRole('button', { name: /end now/i }))
+    // Ending a silence waits out the undo window before the API call.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(UNDO_TOAST_MS + 1)
+    })
+    vi.useRealTimers()
     await waitFor(() => {
       expect(
         fetchMock.mock.calls.some(

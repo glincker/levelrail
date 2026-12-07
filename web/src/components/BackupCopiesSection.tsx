@@ -25,6 +25,7 @@ import {
 } from '../queries/backupCopies'
 import type { BackupCopy, BackupCopyStatus } from '../types/backupCopy'
 import type { BackupTarget } from '../types/backupTarget'
+import { formatDateTime } from '@/lib/formatDate'
 
 const STATUS_VARIANT: Record<
   BackupCopyStatus,
@@ -121,7 +122,7 @@ export function BackupCopiesSection({ targets }: { targets: BackupTarget[] }) {
       priority: 3,
       cell: (row) => (
         <span className="text-muted-foreground">
-          {new Date(row.backup_finished_at).toLocaleString()}
+          {formatDateTime(new Date(row.backup_finished_at))}
         </span>
       ),
     },

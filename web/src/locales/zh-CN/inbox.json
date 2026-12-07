@@ -176,7 +176,9 @@
     "more": "更多告警设置",
     "silences": "静默",
     "maintenance": "维护",
-    "back": "返回告警"
+    "back": "返回告警",
+    "retry": "Retry",
+    "loading": "Loading alerts"
   },
   "ack": {
     "title": "确认告警",

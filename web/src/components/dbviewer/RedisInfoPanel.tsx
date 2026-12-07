@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useRedisInfo, useRedisSlowlog } from '../../queries/databaseViewer'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Allow listed INFO sections and a slowlog table. Slowlog arguments are
 // never sent by the server, only the command name and sizes.
@@ -75,7 +76,7 @@ export function RedisInfoPanel({ databaseName }: { databaseName: string }) {
                   <tr key={e.id}>
                     <td className="px-2 py-1">{e.id}</td>
                     <td className="px-2 py-1">
-                      {new Date(e.time * 1000).toLocaleString()}
+                      {formatDateTime(new Date(e.time * 1000))}
                     </td>
                     <td className="px-2 py-1">{e.durationUs}</td>
                     <td className="px-2 py-1">{e.command}</td>

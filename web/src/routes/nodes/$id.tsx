@@ -47,6 +47,7 @@ import { InfoTip } from '../../components/kit/InfoTip'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { Skeleton } from '@/components/ui/skeleton'
+import { formatDateTime } from '@/lib/formatDate'
 
 const NodeResourcesTab = lazy(
   () => import('../../components/nodes/NodeResourcesTab'),
@@ -77,7 +78,7 @@ export const Route = createFileRoute('/nodes/$id')({
 })
 
 function formatNodeDate(iso: string | undefined, never: string): string {
-  return iso ? new Date(iso).toLocaleString() : never
+  return iso ? formatDateTime(new Date(iso)) : never
 }
 
 function NodeDetailPage() {

@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { usePipelineTriggers } from '../queries/pipelines'
 import type { PipelineTriggerDecision } from '../types/pipelines'
 import type { BadgeVariant } from '../lib/pipelineStatus'
+import { formatDateTime } from '@/lib/formatDate'
 
 const DECISION_VARIANT: Record<
   PipelineTriggerDecision['decision'],
@@ -50,7 +51,7 @@ export function PipelineTriggerLog({ appName }: { appName: string }) {
               dateTime={t.created_at}
               className="text-xs tabular-nums text-muted-foreground"
             >
-              {new Date(t.created_at).toLocaleString()}
+              {formatDateTime(new Date(t.created_at))}
             </time>
           </li>
         ))}

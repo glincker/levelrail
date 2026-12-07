@@ -50,6 +50,7 @@
   "selectRow": "Select {{name}}",
   "selectAllPage": "Select all {{count}} loaded tokens",
   "never": "Never",
+  "lastIp": "Last seen from {{ip}}",
   "noExpiry": "No expiry",
   "loadMore": "Load more",
   "loaded": "Showing {{loaded}} of {{total}}",
@@ -122,5 +123,20 @@
     "failed": "Could not clean up: {{message}}",
     "done": "Deleted {{count}} tokens",
     "rootOnly": "Only a root session can clean up tokens."
+  },
+  "sweep": {
+    "trigger": "Clean up unused",
+    "title": "Revoke unused tokens",
+    "description": "Revokes live tokens that have not been used for the chosen number of days. A token never used counts from its creation. Your current session and platform tokens are never touched.",
+    "days": "Unused for (days)",
+    "checking": "Counting...",
+    "preview": "{{count}} tokens would be revoked",
+    "nothing": "No unused tokens",
+    "neverUsed": "never used",
+    "lastUsed": "last used {{when}}",
+    "confirm": "Revoke {{count}} tokens",
+    "pending": "Revoking...",
+    "failed": "Could not clean up: {{message}}",
+    "rootOnly": "Only a root session can revoke unused tokens."
   }
 }

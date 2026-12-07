@@ -8,6 +8,8 @@ const WORD_PREFIX = 700
 const SUBSTRING = 450
 const SUBSEQUENCE = 200
 const TYPO = 120
+// scoreToken adds at most this much tie-break to a tier base.
+const SUBSEQUENCE_TIE = 41
 // Typo tolerance only applies to queries at least this long, shorter ones would match everything.
 const TYPO_MIN_LENGTH = 4
 const KEYWORD_EXACT = 420
@@ -68,6 +70,26 @@ export function scoreToken(token: string, text: string): number | null {
     return TYPO + tie
   }
   return null
+}
+
+/**
+ * Strict score for resolving a typed name to one resource: prefix, word, substring
+ * and one-typo matches count, loose subsequence matches do not.
+ */
+export function scoreResolve(token: string, text: string): number | null {
+  const score = scoreToken(token, text)
+  if (score === null) {
+    // Domains and ids are one token to the user but several words to the scorer.
+    const q = token.toLowerCase()
+    const t = text.toLowerCase()
+    return q.length >= TYPO_MIN_LENGTH &&
+      (withinOneEdit(q, t) || withinOneEdit(q, t.slice(0, q.length)))
+      ? TYPO
+      : null
+  }
+  return score >= SUBSEQUENCE && score < SUBSEQUENCE + SUBSEQUENCE_TIE
+    ? null
+    : score
 }
 
 /** Scores a token against keyword text (whole-word matches beat partials). */

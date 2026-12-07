@@ -143,6 +143,9 @@ type SessionActivity struct {
 	LastSeenAt time.Time
 	Method     string
 	Seen       bool
+	// UserAgent and IP are what the session was created from, for coarse binding checks only.
+	UserAgent string
+	IP        string
 }
 
 // GetSessionActivity reads the library creation time and the tracked last
@@ -154,8 +157,8 @@ func (db *DB) GetSessionActivity(ctx context.Context, sessionID string) (Session
 		seen    sql.NullInt64
 		method  sql.NullString
 	)
-	err := db.QueryRowContext(ctx, `SELECT s.created_at, a.last_seen_at, a.method FROM theauth_sessions s
-		LEFT JOIN session_activity a ON a.session_id = s.id WHERE s.id = ?`, sessionID).Scan(&created, &seen, &method)
+	err := db.QueryRowContext(ctx, `SELECT s.created_at, a.last_seen_at, a.method, s.user_agent, s.ip FROM theauth_sessions s
+		LEFT JOIN session_activity a ON a.session_id = s.id WHERE s.id = ?`, sessionID).Scan(&created, &seen, &method, &a.UserAgent, &a.IP)
 	if err != nil {
 		return SessionActivity{}, fmt.Errorf("store: session activity %q: %w", sessionID, err)
 	}

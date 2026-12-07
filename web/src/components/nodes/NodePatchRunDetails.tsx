@@ -3,6 +3,7 @@ import { Badge, type badgeVariants } from '@/components/ui/badge'
 import { CodeBlock } from '@/components/ui/code-block'
 import type { VariantProps } from 'class-variance-authority'
 import type { PatchRun, PatchRunStatus } from '../../queries/nodePatch'
+import { formatDateTime } from '@/lib/formatDate'
 
 const STATUS_VARIANT: Record<
   PatchRunStatus,
@@ -31,11 +32,11 @@ export function PatchRunDetails({ run }: { run: PatchRun }) {
     <div className="space-y-2 text-xs text-muted-foreground">
       <p>
         {t('run.started', {
-          time: new Date(run.started_at).toLocaleString(),
+          time: formatDateTime(new Date(run.started_at)),
         })}
         {run.finished_at
           ? ` · ${t('run.finished', {
-              time: new Date(run.finished_at).toLocaleString(),
+              time: formatDateTime(new Date(run.finished_at)),
             })}`
           : ''}
         {done ? ` · ${t('run.exitCode', { code: run.exit_code })}` : ''}

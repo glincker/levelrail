@@ -18,6 +18,7 @@ import { StatusBadge } from '@/components/ui/status-badge'
 import { cn } from '@/lib/utils'
 import { RelativeTime } from '../kit/RelativeTime'
 import { RevokeTokenDialog } from '../RevokeTokenDialog'
+import { ViewAccessAction } from '../access/ViewAccessAction'
 import { EditTokenNetworksDialog } from './EditTokenNetworksDialog'
 import { isPlatformToken, TOKEN_ABILITY_BADGE_VARIANT } from '../../types/token'
 import type { ServedToken } from '../../types/tokenList'
@@ -124,7 +125,10 @@ export const TokenRowItem = memo(function TokenRowItem({
       <span className="text-muted-foreground">
         <RelativeTime at={token.created_at} />
       </span>
-      <span className="text-muted-foreground">
+      <span
+        className="text-muted-foreground"
+        title={token.last_ip ? t('lastIp', { ip: token.last_ip }) : undefined}
+      >
         {token.last_used_at ? (
           <RelativeTime at={token.last_used_at} />
         ) : (
@@ -145,6 +149,7 @@ export const TokenRowItem = memo(function TokenRowItem({
         />
         {revoked ? null : (
           <>
+            <ViewAccessAction kind="token" id={token.id} name={token.name} />
             <Button
               variant="outline"
               size="sm"

@@ -21,6 +21,7 @@ import { ApiError } from '../../lib/apiError'
 import { useRotateToken } from '../../queries/tokens'
 import type { RotateTokenResponse, TokenResource } from '../../types/token'
 import { cliCommand } from '../../lib/cliCommand'
+import { formatDateTime } from '@/lib/formatDate'
 
 // The secret lives only in this state: the mutation result is dropped at
 // once and unmounting on close discards it.
@@ -108,7 +109,7 @@ export function RotateTokenDialog({
             <p className="text-sm text-muted-foreground" aria-live="polite">
               {validUntil
                 ? t('rotate.oldUntil', {
-                    time: new Date(validUntil).toLocaleString(),
+                    time: formatDateTime(new Date(validUntil)),
                   })
                 : t('rotate.oldRevoked')}
             </p>

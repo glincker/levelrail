@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useControlPlaneBackupStatus } from '../queries/controlPlaneBackups'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Plain-language view of the local backup rotation: how many copies are kept,
 // whether there is room for the next one, and when the next clean up happens.
@@ -12,7 +13,7 @@ export function ControlPlaneRotationStatus() {
   const nextRun =
     st.schedule_off || !st.next_run_at
       ? t('cpBackupStatus.off')
-      : new Date(st.next_run_at).toLocaleString()
+      : formatDateTime(new Date(st.next_run_at))
   const pending = st.prune_pending ?? 0
   return (
     <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">

@@ -2535,6 +2535,11 @@ levelrail-cli certs budget [flags]
 ```
 Shows the certificates the public CA issued for this server in the last 7 days, against the warning level in the runtime setting `certificates.weekly_issue_warn`. It exits 0 either way and only informs. See [Runtime settings](/runtime-settings).
 
+```
+levelrail-cli certs ct [--run] [flags]
+```
+Shows the Certificate Transparency watch: whether it is on (`ct_watch.enabled`, off by default because managed domain names are sent to the public search), the last run, and live certificates for your domains that this server did not issue. `--run` checks now and needs the root ability.
+
 ## Custom dashboards
 
 ```

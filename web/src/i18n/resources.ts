@@ -119,6 +119,7 @@ import type previewDomain from '../locales/en/previewDomain.json'
 import type backups from '../locales/en/backups.json'
 import type backupPins from '../locales/en/backupPins.json'
 import type alertEscalation from '../locales/en/alertEscalation.json'
+import type actionConfirm from '../locales/en/actionConfirm.json'
 import type alertRunbook from '../locales/en/alertRunbook.json'
 import type alertRegression from '../locales/en/alertRegression.json'
 import type autoscaleSchedule from '../locales/en/autoscaleSchedule.json'
@@ -321,6 +322,7 @@ declare module 'i18next' {
       previewDomain: typeof previewDomain
       backupPins: typeof backupPins
       alertEscalation: typeof alertEscalation
+      actionConfirm: typeof actionConfirm
       alertRunbook: typeof alertRunbook
       alertRegression: typeof alertRegression
       autoscaleSchedule: typeof autoscaleSchedule

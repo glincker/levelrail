@@ -105,6 +105,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "oom_killed", Source: "deploy", Why: "The container was killed for exceeding its memory limit.", Fix: "Raise the app's memory limit or reduce its memory use, then redeploy."},
 	{Code: "org_accent_invalid", Source: "api", Why: "", Fix: ""},
 	{Code: "org_banner_invalid", Source: "api", Why: "", Fix: ""},
+	{Code: "overloaded", Source: "api", Why: "", Fix: ""},
 	{Code: "ownership_conflict", Source: "plan and apply", Why: "Another stack or a manual change already owns the resource.", Fix: ""},
 	{Code: "permission_denied", Source: "plan and apply", Why: "The token may not read or write the resource.", Fix: ""},
 	{Code: "plan_hash_version", Source: "plan and apply", Why: "The saved plan was made with a plan format this server no longer accepts.", Fix: ""},

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
+import { DeployProvenanceLine } from '../../../../../components/deployDetail/DeployProvenanceLine'
 import { useDeployDetailT } from '../../../../../components/deployDetail/useDeployDetailT'
 import { useLogStream } from '../../../../../hooks/useLogStream'
 import { useDeployStepStream } from '../../../../../hooks/useDeployStepStream'
@@ -303,6 +304,7 @@ function DeployLogsPage() {
           goToSection('logs')
         }}
       />
+      <DeployProvenanceLine appName={name} deployId={deployId} />
       <StreamDropBanner
         transport={transport}
         connectionState={connectionState}

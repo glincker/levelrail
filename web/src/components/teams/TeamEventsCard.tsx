@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { teamEventsQueryOptions } from '../../queries/teams'
+import { formatDateTime } from '@/lib/formatDate'
 
 export function TeamEventsCard({ teamId }: { teamId: string }) {
   const { t } = useTranslation('teams')
@@ -19,7 +20,7 @@ export function TeamEventsCard({ teamId }: { teamId: string }) {
             {events.map((e) => (
               <li key={e.id} className="flex flex-wrap gap-x-2">
                 <time className="text-muted-foreground" dateTime={e.created_at}>
-                  {new Date(e.created_at).toLocaleString()}
+                  {formatDateTime(new Date(e.created_at))}
                 </time>
                 <span className="font-medium">{e.actor_name}</span>
                 <code className="text-xs">{e.action}</code>

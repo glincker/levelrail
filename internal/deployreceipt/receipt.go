@@ -1,109 +1,60 @@
 // Package deployreceipt assembles a one-document record of a deploy from
-// data the control plane already holds. It is unsigned and is not an attestation.
+// data the control plane already holds. It is signed only when the install has a key.
 package deployreceipt
 
 import (
+	"crypto/ed25519"
 	"fmt"
 	"strings"
 	"time"
 	"unicode"
 
+	"github.com/glincker/levelrail/internal/receiptsig"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/supplychain"
 )
 
-// Approval match kinds.
+// Aliases keep the document and signed body in receiptsig so the CLI avoids heavy imports.
 const (
-	MatchedHeldAttempt  = "held_attempt"
-	MatchedImageAndTime = "image_and_time"
+	MatchedHeldAttempt  = receiptsig.MatchedHeldAttempt
+	MatchedImageAndTime = receiptsig.MatchedImageAndTime
+	SchemaVersion       = receiptsig.SchemaVersion
+	NotRecorded         = receiptsig.NotRecorded
+	Domain              = receiptsig.Domain
 )
 
-// SchemaVersion is bumped when a field changes meaning or is removed.
-const SchemaVersion = 1
+// Person is the receipt actor or approver.
+type Person = receiptsig.Person
 
-// NotRecorded marks a field the control plane has no data for.
-const NotRecorded = "not recorded"
+// Commit is the source commit a receipt records.
+type Commit = receiptsig.Commit
 
-// Person names who did something; only what the audit log already shows.
-type Person struct {
-	Kind string `json:"kind,omitempty"`
-	ID   string `json:"id,omitempty"`
-	Name string `json:"name,omitempty"`
-	At   string `json:"at,omitempty"`
-}
+// Image is the deployed image a receipt records.
+type Image = receiptsig.Image
 
-// Commit is the source identity of the build.
-type Commit struct {
-	SHA     string `json:"sha,omitempty"`
-	Branch  string `json:"branch,omitempty"`
-	Author  string `json:"author,omitempty"`
-	Message string `json:"message,omitempty"`
-}
+// SBOM is the bill of materials reference a receipt records.
+type SBOM = receiptsig.SBOM
 
-// Image is the content identity that ran.
-type Image struct {
-	Tag          string `json:"tag"`
-	Digest       string `json:"digest"`
-	DigestSource string `json:"digest_source"`
-}
+// Provenance is the attested builder and source commit, unsigned display data.
+type Provenance = receiptsig.Provenance
 
-// SBOM summarizes the recorded bill of materials.
-type SBOM struct {
-	Recorded     bool           `json:"recorded"`
-	Note         string         `json:"note,omitempty"`
-	Format       string         `json:"format,omitempty"`
-	PackageCount int            `json:"package_count,omitempty"`
-	Provenance   bool           `json:"provenance,omitempty"`
-	GeneratedAt  string         `json:"generated_at,omitempty"`
-	ScanStatus   string         `json:"scan_status,omitempty"`
-	Scanner      string         `json:"scanner,omitempty"`
-	Findings     map[string]int `json:"findings,omitempty"`
-}
+// GateStep is one deploy gate result in a receipt.
+type GateStep = receiptsig.GateStep
 
-// GateStep is one pre or post cutover check, in order.
-type GateStep struct {
-	At      string `json:"at"`
-	Phase   string `json:"phase"`
-	Status  string `json:"status"`
-	Reason  string `json:"reason,omitempty"`
-	Message string `json:"message,omitempty"`
-}
+// Approval is the approval a receipt records.
+type Approval = receiptsig.Approval
 
-// Approval is the approval that released the deploy, when one was needed.
-type Approval struct {
-	ID             string  `json:"id"`
-	Action         string  `json:"action"`
-	Status         string  `json:"status"`
-	Requester      Person  `json:"requester"`
-	Approver       *Person `json:"approver,omitempty"`
-	FreezeOverride string  `json:"freeze_override,omitempty"`
-	// MatchedBy is "held_attempt" for an exact link or "image_and_time" for a heuristic match.
-	MatchedBy string `json:"matched_by"`
-}
+// Receipt is one deploy receipt.
+type Receipt = receiptsig.Receipt
 
-// Receipt is the document served at the receipt endpoint.
-type Receipt struct {
-	SchemaVersion int        `json:"schema_version"`
-	GeneratedAt   string     `json:"generated_at"`
-	Signed        bool       `json:"signed"`
-	DeployID      string     `json:"deploy_id"`
-	App           string     `json:"app"`
-	Source        string     `json:"source"`
-	Status        string     `json:"status"`
-	Verdict       string     `json:"verdict,omitempty"`
-	StartedAt     string     `json:"started_at"`
-	FinishedAt    string     `json:"finished_at,omitempty"`
-	Requester     *Person    `json:"requester,omitempty"`
-	Approval      *Approval  `json:"approval,omitempty"`
-	Commit        Commit     `json:"commit"`
-	Image         Image      `json:"image"`
-	SBOM          SBOM       `json:"sbom"`
-	Gate          []GateStep `json:"gate_timeline"`
-	RerunOf       string     `json:"rerun_of,omitempty"`
-	// Incomplete is true when a lookup failed, so absent sections mean unknown.
-	Incomplete   bool     `json:"incomplete,omitempty"`
-	LookupErrors []string `json:"lookup_errors,omitempty"`
-}
+// ErrBadField is returned for a field that cannot be signed.
+var ErrBadField = receiptsig.ErrBadField
+
+// SignedBody is the canonical bytes that are signed, documented in docs/deploy-receipts.md.
+func SignedBody(r Receipt) ([]byte, error) { return receiptsig.SignedBody(r) }
+
+// Verify checks a receipt against a published public key without any server.
+func Verify(pub ed25519.PublicKey, r Receipt) error { return receiptsig.Verify(pub, r) }
 
 // Inputs are the already-loaded records a receipt is derived from.
 type Inputs struct {
@@ -113,6 +64,8 @@ type Inputs struct {
 	Approval  *store.DeployApproval
 	SBOM      *supplychain.Record
 	Gate      []store.DeployGateEvent
+	// Provenance is the attested build identity, nil when none was found.
+	Provenance *Provenance
 	// ApprovalMatchedBy says how Approval was linked to the attempt.
 	ApprovalMatchedBy string
 	LookupErrors      []string
@@ -155,6 +108,7 @@ func Assemble(in Inputs) Receipt {
 		r.Approval.MatchedBy = in.ApprovalMatchedBy
 	}
 	r.SBOM = sbomOf(in.SBOM)
+	r.Provenance = in.Provenance
 	if len(in.LookupErrors) > 0 {
 		r.Incomplete, r.LookupErrors = true, in.LookupErrors
 	}
@@ -194,7 +148,11 @@ func sbomOf(rec *supplychain.Record) SBOM {
 func Markdown(r Receipt) string {
 	r = sanitized(r)
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Deploy receipt %s\n\nUnsigned record derived from control plane data. Not an attestation.\n\n", r.DeployID)
+	if r.Signed {
+		fmt.Fprintf(&b, "# Deploy receipt %s\n\nSigned with key %s. Verify the JSON receipt, this view is not signed.\n\n", r.DeployID, r.KeyID)
+	} else {
+		fmt.Fprintf(&b, "# Deploy receipt %s\n\nUnsigned record derived from control plane data. Not an attestation.\n\n", r.DeployID)
+	}
 	fmt.Fprintf(&b, "- App: %s\n- Source: %s\n- Status: %s\n- Started: %s\n", r.App, r.Source, r.Status, r.StartedAt)
 	if r.FinishedAt != "" {
 		fmt.Fprintf(&b, "- Finished: %s\n", r.FinishedAt)
@@ -225,6 +183,9 @@ func Markdown(r Receipt) string {
 	}
 	if r.Incomplete {
 		fmt.Fprintf(&b, "- Incomplete: %s (unknown, not absent)\n", strings.Join(r.LookupErrors, ", "))
+	}
+	if p := r.Provenance; p != nil {
+		fmt.Fprintf(&b, "\n## Provenance (unsigned display)\n\n- Builder: %s\n- Source: %s\n- Commit: %s\n", orNone(p.Builder), orNone(p.SourceURI), orNone(p.Commit))
 	}
 	b.WriteString("\n## SBOM\n\n")
 	if r.SBOM.Recorded {
@@ -284,8 +245,14 @@ func clean(s string) string {
 func sanitized(r Receipt) Receipt {
 	r.Commit = Commit{SHA: clean(r.Commit.SHA), Branch: clean(r.Commit.Branch), Author: clean(r.Commit.Author), Message: clean(r.Commit.Message)}
 	r.Image = Image{Tag: clean(r.Image.Tag), Digest: clean(r.Image.Digest), DigestSource: clean(r.Image.DigestSource)}
+	r.KeyID = clean(r.KeyID)
 	r.DeployID, r.App, r.Source, r.Status, r.Verdict, r.RerunOf = clean(r.DeployID), clean(r.App), clean(r.Source), clean(r.Status), clean(r.Verdict), clean(r.RerunOf)
 	r.SBOM.Format, r.SBOM.ScanStatus = clean(r.SBOM.Format), clean(r.SBOM.ScanStatus)
+	if r.Provenance != nil {
+		p := *r.Provenance
+		p.Builder, p.SourceURI, p.Commit = clean(p.Builder), clean(p.SourceURI), clean(p.Commit)
+		r.Provenance = &p
+	}
 	if r.Requester != nil {
 		p := cleanPerson(*r.Requester)
 		r.Requester = &p
@@ -324,4 +291,23 @@ func hasErr(errs []string, prefix string) bool {
 		}
 	}
 	return false
+}
+
+// Signer is the installation key; auditanchor.Signer satisfies it.
+type Signer interface {
+	SignDomain(domain string, body []byte) (keyID, installID, sig string, err error)
+}
+
+// Sign returns the receipt with its signature block filled in.
+func Sign(s Signer, r Receipt) (Receipt, error) {
+	body, err := SignedBody(r)
+	if err != nil {
+		return r, err
+	}
+	keyID, installID, sig, err := s.SignDomain(Domain, body)
+	if err != nil {
+		return r, err
+	}
+	r.Signed, r.KeyID, r.InstallID, r.Sig = true, keyID, installID, sig
+	return r, nil
 }

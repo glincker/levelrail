@@ -30,6 +30,7 @@ import { chartPalette } from '../lib/chartPalette'
 import type { ResolvedTimeRange } from '../lib/timeRange'
 import { Skeleton } from './ui/skeleton'
 import { ChartMarkerDot } from './ChartMarkerDot'
+import { formatDateTime } from '@/lib/formatDate'
 
 // The presentational half of a metric line chart, shared by the app, node
 // and database dashboards. Colors are CSS variables (lib/chartPalette.ts).
@@ -54,7 +55,7 @@ function ChartTooltip({
   return (
     <div className="rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md tabular-nums">
       <p className="mb-1 font-medium">
-        {new Date(Number(label)).toLocaleString()}
+        {formatDateTime(new Date(Number(label)))}
       </p>
       {payload.map((p) => (
         <p key={String(p.dataKey)} className="flex justify-between gap-4">

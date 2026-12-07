@@ -57,6 +57,7 @@ type rootDeps struct {
 	deployRecorder      *deploylog.Recorder
 	logBroadcaster      *telemetry.LogBroadcaster
 	deployDispatcher    *alerting.DeployDispatcher
+	actionLinks         *alerting.ActionLinks
 	backupRunner        *backup.Runner
 	backupVerifyRunner  *backup.VerifyRunner
 	agentRegistry       *agent.Registry
@@ -120,6 +121,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithAccessSource(api.EdgeAccess{Stats: ingressdriver.DefaultRequestStats(), Log: ingressdriver.DefaultAccessLog()}),
 		api.WithRequestSummaryWindow(requestSummaryWindow()),
 		api.WithAlertRules(alertingDB),
+		api.WithActionLinks(d.actionLinks),
 		api.WithAlertNoise(alertingDB),
 		api.WithAlertDefaults(alertingDB),
 		api.WithInbox(alertingDB),

@@ -29,6 +29,7 @@ import {
   useSilences,
 } from '../queries/alertNoise'
 import type { Severity, Silence, SilenceMatchers } from '../types/alertNoise'
+import { formatDateTime } from '@/lib/formatDate'
 
 const SEVERITIES: Severity[] = ['info', 'warning', 'critical']
 const GO_DURATION = /^(\d+(\.\d+)?(ns|us|µs|ms|s|m|h))+$/
@@ -302,7 +303,7 @@ export function AlertSilencesPanel() {
         header: tm('silence.colUntil'),
         cell: (s) => (
           <span className="text-muted-foreground">
-            {new Date(s.ends_at).toLocaleString()}
+            {formatDateTime(new Date(s.ends_at))}
           </span>
         ),
       },

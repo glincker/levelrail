@@ -43,6 +43,7 @@ import {
   type MetricsSearch,
 } from '../lib/observabilitySearch'
 import type { ResolvedTimeRange, TimeRangeKey } from '../lib/timeRange'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Per-app metrics dashboard over GET /api/v1/apps/{name}/metrics and
 // /requests. The URL search params (range, compare, selected time) define
@@ -278,7 +279,7 @@ export function MetricsDashboard({
         t('markers.deploy', {
           status: t(`deployStatus.${a.status}`),
           image: a.image,
-          time: new Date(at).toLocaleString(),
+          time: formatDateTime(new Date(at)),
         }),
       ),
     [deployAttempts, range, t],
@@ -290,7 +291,7 @@ export function MetricsDashboard({
         ...buildRestartMarkers(restartBuckets, (count, at) =>
           t('markers.restart', {
             count,
-            time: new Date(at).toLocaleString(),
+            time: formatDateTime(new Date(at)),
           }),
         ),
       ].sort((a, b) => a.t - b.t),

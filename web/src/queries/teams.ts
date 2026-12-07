@@ -51,6 +51,7 @@ export interface CreateTeamInviteInput {
   email: string
   role: TeamRole
   expires_in_hours?: number
+  project_ids?: string[]
 }
 
 export const teamKeys = {

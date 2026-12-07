@@ -28,10 +28,12 @@ import {
   type PaletteItem,
 } from '../components/commandPaletteData'
 import type { PaletteEntry } from '../components/paletteList'
+import type { ResourceRef } from '../lib/paletteResources'
 import { hitToItem, kindIcon } from '../components/paletteHitItems'
 import { buildPaletteSuggestions } from '../components/shell/paletteSuggestions'
 import { useExperimentalFeatures } from './useExperimental'
 import { usePaletteAppActions } from './usePaletteAppActions'
+import { useCachedResourceItems } from '../components/resourcePaletteItems'
 import type { usePaletteSearch } from './usePaletteSearch'
 
 const STATIC_SEARCH_GROUPS = new Set([
@@ -39,6 +41,7 @@ const STATIC_SEARCH_GROUPS = new Set([
   'Navigate',
   'Settings',
   'Domain actions',
+  'Page actions',
   'Languages',
 ])
 const CREATE_INTENT = /^(?:new|create|add)\b/i
@@ -106,6 +109,17 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
     (opts: { to: string; search?: Record<string, string> }) =>
       void navigate(opts),
     [navigate],
+  )
+
+  const jumpTo = React.useCallback(
+    (ref: ResourceRef) =>
+      void navigate({ to: ref.to, params: ref.params, search: ref.search }),
+    [navigate],
+  )
+  const jumpItems = useCachedResourceItems(
+    ps.text.trim(),
+    jumpTo,
+    input.open && ps.chips.length === 0,
   )
 
   return React.useMemo<PaletteEntry[]>(() => {
@@ -341,6 +355,13 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
       })
     }
 
+    const hitTitles = new Set(hits.map((h) => h.title.toLowerCase()))
+    push(
+      'jump',
+      t('groups.Jump'),
+      jumpItems.filter((i) => !hitTitles.has(i.label.toLowerCase())),
+    )
+
     if (failed) {
       pushStatic(clientItems(false))
       push('Templates', groupLabel('Templates'), templateItems)
@@ -427,5 +448,6 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
     expand,
     looseNavigate,
     restartApp,
+    jumpItems,
   ])
 }

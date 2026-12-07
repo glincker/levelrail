@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
@@ -12,25 +11,25 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/edsig"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 // The signed bytes (format v1) are documented in docs/audit-log.md; key_id is
 // unsigned and only selects the public key. Anchors without ed_sig stay valid.
 const (
-	messageDomain = "levelrail-audit-anchor-v1"
+	messageDomain = edsig.AnchorDomain
 
-	keySeedName   = "signing-key"
-	keyInstallID  = "install-id"
-	keyIDHexChars = 16
+	keySeedName  = "signing-key"
+	keyInstallID = "install-id"
 )
 
 // Errors a verifier can branch on.
 var (
-	ErrUnsigned     = errors.New("auditanchor: anchor carries no signature")
-	ErrKeyMismatch  = errors.New("auditanchor: anchor was signed by another key")
-	ErrBadSignature = errors.New("auditanchor: signature does not verify")
-	ErrBadField     = errors.New("auditanchor: anchor field cannot be signed")
+	ErrUnsigned     = edsig.ErrUnsigned
+	ErrKeyMismatch  = edsig.ErrKeyMismatch
+	ErrBadSignature = edsig.ErrBadSignature
+	ErrBadField     = edsig.ErrBadField
 	// ErrKeyNotFound is what a KeyStore returns for a value it has never stored.
 	ErrKeyNotFound = errors.New("auditanchor: key value not found")
 )
@@ -135,27 +134,14 @@ func loadOrCreateInstallID(ctx context.Context, ks KeyStore) (string, error) {
 	return stored, nil
 }
 
-// validInstallID accepts exactly 32 lowercase hex characters.
-func validInstallID(id string) bool {
-	if len(id) != 32 {
-		return false
-	}
-	for _, c := range id {
-		if (c < '0' || c > '9') && (c < 'a' || c > 'f') {
-			return false
-		}
-	}
-	return true
-}
+// validInstallID is kept as a local name for the shared check.
+func validInstallID(id string) bool { return edsig.ValidInstallID(id) }
 
 // KeyIDOf is the short stable id of a public key.
-func KeyIDOf(pub ed25519.PublicKey) string { return FingerprintOf(pub)[:keyIDHexChars] }
+func KeyIDOf(pub ed25519.PublicKey) string { return edsig.KeyIDOf(pub) }
 
 // FingerprintOf is the full SHA-256 of the public key, hex encoded.
-func FingerprintOf(pub ed25519.PublicKey) string {
-	sum := sha256.Sum256(pub)
-	return hex.EncodeToString(sum[:])
-}
+func FingerprintOf(pub ed25519.PublicKey) string { return edsig.FingerprintOf(pub) }
 
 // Info returns the public half for the API, CLI and dashboard.
 func (s *Signer) Info() KeyInfo {
@@ -222,4 +208,24 @@ func record(s *Signer, a store.AuditAnchor) (Signed, error) {
 		return Signed{AuditAnchor: a}, nil
 	}
 	return s.Sign(a)
+}
+
+// DomainMessage builds the domain separated signed bytes; see edsig.
+func DomainMessage(domain, installID string, body []byte) ([]byte, error) {
+	return edsig.DomainMessage(domain, installID, body)
+}
+
+// SignDomain signs body under its own domain so one installation key can serve
+// several document kinds without a signature crossing from one to another.
+func (s *Signer) SignDomain(domain string, body []byte) (keyID, installID, sig string, err error) {
+	msg, err := DomainMessage(domain, s.installID, body)
+	if err != nil {
+		return "", "", "", err
+	}
+	return KeyIDOf(s.pub), s.installID, base64.StdEncoding.EncodeToString(ed25519.Sign(s.priv, msg)), nil
+}
+
+// VerifyDomain checks a SignDomain signature against a published public key.
+func VerifyDomain(pub ed25519.PublicKey, domain, keyID, installID string, body []byte, sig string) error {
+	return edsig.VerifyDomain(pub, domain, keyID, installID, body, sig)
 }

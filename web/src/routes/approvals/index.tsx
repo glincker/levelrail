@@ -32,6 +32,7 @@ import {
 import type { DeployApprovalResource } from '../../types/deployApproval'
 import { ApiError } from '../../lib/apiError'
 import { canDecideApproval } from '../../lib/deployApprovalStatus'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Cross-app operational queue for the two-person approval gate on a
 // deploy/promote into a protected environment (internal/api/
@@ -59,7 +60,7 @@ const STATUS_FILTER_VALUES = [
 ] as const
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 const COLUMNS: ResponsiveColumn<DeployApprovalResource>[] = [

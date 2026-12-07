@@ -2418,6 +2418,7 @@ type NotificationChannelResource struct {
 	// CLI login expired unapproved.
 	NotifyDeviceLoginExpired bool   `json:"notify_device_login_expired"`
 	MessageTemplate          string `json:"message_template"`
+	FailingStreak            int    `json:"failing_streak"`
 	CreatedAt                string `json:"created_at"`
 	UpdatedAt                string `json:"updated_at"`
 }
@@ -4449,6 +4450,16 @@ type DeployAttemptResource struct {
 	// Phase is the stored attempt status when GetDeploy reports a derived
 	// Status (building, rolling_out, failed).
 	Phase string `json:"phase,omitempty"`
+	// Provenance is the attested builder and source commit, unsigned display data.
+	Provenance *DeployProvenance `json:"provenance,omitempty"`
+}
+
+// DeployProvenance mirrors internal/api's deployProvenanceResource.
+type DeployProvenance struct {
+	Builder   string `json:"builder,omitempty"`
+	SourceURI string `json:"source_uri,omitempty"`
+	Commit    string `json:"commit,omitempty"`
+	Match     *bool  `json:"match,omitempty"`
 }
 
 // DeployRetry mirrors internal/api's retryResource.

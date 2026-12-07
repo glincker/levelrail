@@ -76,8 +76,15 @@ type notificationChannelResource struct {
 	ProjectID string `json:"project_id"`
 	// MessageTemplate is the custom message text with {{app}} style variables, empty for the default.
 	MessageTemplate string `json:"message_template"`
-	CreatedAt       string `json:"created_at"`
-	UpdatedAt       string `json:"updated_at"`
+	// FailingStreak is the run of failed deliveries at the newest end of the history, 0 when the last send worked.
+	FailingStreak int    `json:"failing_streak"`
+	CreatedAt     string `json:"created_at"`
+	UpdatedAt     string `json:"updated_at"`
+}
+
+// channelStreakReader is the optional delivery-store surface that counts a failing run.
+type channelStreakReader interface {
+	ChannelFailStreak(ctx context.Context, channelID string, limit int) (int, string, error)
 }
 
 func toNotificationChannelResource(c alerting.NotificationChannel) notificationChannelResource {
@@ -256,7 +263,13 @@ func (rt *Router) handleListNotificationChannels(w http.ResponseWriter, r *http.
 	}
 	out := make([]notificationChannelResource, 0, len(channels))
 	for _, c := range channels {
-		out = append(out, rt.notificationChannelResourceFor(r, c))
+		res := rt.notificationChannelResourceFor(r, c)
+		if sr, ok := rt.notificationDeliveries.(channelStreakReader); ok {
+			if n, _, err := sr.ChannelFailStreak(r.Context(), c.ID, alerting.MaxChannelFailStreak); err == nil {
+				res.FailingStreak = n
+			}
+		}
+		out = append(out, res)
 	}
 	writeJSON(w, http.StatusOK, out)
 }

@@ -11,6 +11,7 @@ import type { SelfUpgradeLogLine } from '../../../queries/selfUpgrade'
 import type { PhaseView, StepView } from '../../../lib/upgradePhases'
 import { formatElapsed } from '../../../lib/upgradeTime'
 import { scaleClass } from './progressScale'
+import { formatTime } from '@/lib/formatDate'
 
 function StepIcon({
   state,
@@ -136,7 +137,7 @@ export function UpgradePhaseDetail({
             <span className="sr-only">{t(`pipeline.state.${s.state}`)}</span>
             {s.startedAt ? (
               <span className="text-xs text-muted-foreground">
-                {new Date(s.startedAt).toLocaleTimeString()}
+                {formatTime(new Date(s.startedAt))}
               </span>
             ) : null}
             {s.state === 'running' && s.startedAt ? (

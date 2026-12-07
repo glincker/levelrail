@@ -25,6 +25,7 @@ import {
   type TeamResource,
   type TeamRole,
 } from '../../queries/teams'
+import { ViewAccessAction } from '../access/ViewAccessAction'
 import { UserAvatar } from '../UserAvatar'
 import { TeamRoleBadge } from './TeamRoleBadge'
 
@@ -155,9 +156,11 @@ export function TeamMembersCard({
             const editable = isEditable(m)
             const canTransfer =
               team.role === 'owner' && m.email !== me && !team.default
-            if (!canTransfer && !editable) return null
             return (
               <span className="flex items-center gap-1">
+                {canManage ? (
+                  <ViewAccessAction kind="user" id={m.user_id} name={m.email} />
+                ) : null}
                 {canTransfer ? (
                   <Button
                     type="button"

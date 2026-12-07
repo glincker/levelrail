@@ -36,6 +36,7 @@ import {
   type MobileDevice,
   type MobilePairingCode,
 } from '../../queries/mobileDevices'
+import { formatDateTime } from '@/lib/formatDate'
 
 export const Route = createFileRoute('/settings/mobile-devices')({
   beforeLoad: ({ context: { queryClient }, location }) =>
@@ -78,7 +79,7 @@ function CopyRow({ value, label }: { value: string; label: string }) {
 }
 
 function formatTime(value?: string): string {
-  return value ? new Date(value).toLocaleString() : ''
+  return value ? formatDateTime(new Date(value)) : ''
 }
 
 function MobileDevicesPage() {

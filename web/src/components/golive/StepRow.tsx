@@ -22,6 +22,7 @@ import type {
   StepStatus,
 } from '../../queries/goLiveChecklist'
 import { STATUS_TONE } from './liveState'
+import { formatTime } from '@/lib/formatDate'
 
 export function StatusIcon({ status }: { status: StepStatus }) {
   const cls = `mt-0.5 size-5 shrink-0 ${STATUS_TONE[status]}`
@@ -247,7 +248,7 @@ export function StepRow({
         {step.next_check_at ? (
           <p className="text-xs text-muted-foreground">
             {t('nextCheck', {
-              time: new Date(step.next_check_at).toLocaleTimeString(),
+              time: formatTime(new Date(step.next_check_at)),
             })}
           </p>
         ) : null}

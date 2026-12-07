@@ -18,6 +18,7 @@ import {
   type StuckCause,
   type StuckKind,
 } from '../queries/stuck'
+import { formatDateTime } from '@/lib/formatDate'
 
 function formatDuration(seconds: number): string {
   if (seconds < 90) return `${Math.max(seconds, 0)}s`
@@ -100,7 +101,7 @@ export function StuckPanel({
                     key={`${c.type}-${c.since}`}
                     className="font-mono text-xs text-muted-foreground"
                   >
-                    {new Date(c.since).toLocaleString()} {c.type}={c.status} (
+                    {formatDateTime(new Date(c.since))} {c.type}={c.status} (
                     {c.reason})
                   </li>
                 ))}

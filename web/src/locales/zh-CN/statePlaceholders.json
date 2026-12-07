@@ -515,6 +515,16 @@
       "title": "暂无证书",
       "body": "当你为应用添加域名时,证书会自动签发。",
       "action": "添加域名"
+    },
+    "domains": {
+      "title": "No domains yet",
+      "body": "Point a domain at an app and a certificate is issued for it automatically.",
+      "action": "Add a domain"
+    },
+    "storage": {
+      "title": "Nothing stored yet",
+      "body": "Images, volumes and caches show up here once an app deploys on this node.",
+      "action": "Deploy an app"
     }
   }
 }

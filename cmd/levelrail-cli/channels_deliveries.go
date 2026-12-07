@@ -10,6 +10,8 @@ import (
 func runChannelsDeliveries(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "channels deliveries", "print deliveries as a JSON array to stdout and nothing else", stderr)
 	var limit int
+	var failing bool
+	fs.BoolVar(&failing, "failing", false, "show only failed deliveries")
 	fs.IntVar(&limit, "limit", 0, "max rows to return (default: the server's own default)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, channelsDeliveriesUsage(prog)) }
 
@@ -28,6 +30,16 @@ func runChannelsDeliveries(prog string, args []string, stdout, stderr io.Writer,
 	deliveries, err := client.ListNotificationDeliveries(context.Background(), id, limit)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list notification deliveries for channel %q: %w", id, err))
+	}
+
+	if failing {
+		kept := deliveries[:0]
+		for _, d := range deliveries {
+			if !d.Success {
+				kept = append(kept, d)
+			}
+		}
+		deliveries = kept
 	}
 
 	if err := renderResult(stdout, of.Format, of.Query, deliveries, func() { printNotificationDeliveriesTable(stdout, deliveries) }); err != nil {
@@ -63,6 +75,7 @@ and test sends), newest first.
 
 Flags:
   --limit int             max rows to return (default: the server's own default)
+  --failing               show only failed deliveries
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

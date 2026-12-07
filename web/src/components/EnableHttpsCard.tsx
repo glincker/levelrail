@@ -26,6 +26,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
+import { formatDate } from '@/lib/formatDate'
 
 const HTTPS_SCHEME = 'https:'
 
@@ -160,9 +161,7 @@ function StatusBody({
     )
   }
   if (status.state === 'issued') {
-    const date = status.not_after
-      ? new Date(status.not_after).toLocaleDateString()
-      : ''
+    const date = status.not_after ? formatDate(new Date(status.not_after)) : ''
     return (
       <div className="space-y-3">
         <p className="flex items-center gap-2 text-sm font-medium">

@@ -37,6 +37,7 @@ import {
   type CertificateStatus,
 } from './certificates'
 import type { NodeResource } from '../types/nodeDetail'
+import { formatDate, formatDateTime } from '@/lib/formatDate'
 
 export type ActivitySeverity = 'critical' | 'warning'
 
@@ -76,7 +77,7 @@ function nodeEvents(nodes: NodeResource[]): ActivityEvent[] {
         severity: 'critical',
         title: `${node.name} is offline`,
         detail: node.last_seen_at
-          ? `Last seen ${new Date(node.last_seen_at).toLocaleString()}`
+          ? `Last seen ${formatDateTime(new Date(node.last_seen_at))}`
           : 'Never connected',
         href: `/nodes/${node.id}`,
       })
@@ -99,7 +100,7 @@ function certificateEvents(certs: CertificateStatus[]): ActivityEvent[] {
   const events: ActivityEvent[] = []
   for (const cert of certs) {
     if (cert.expiry_class !== 'incident') continue
-    const notAfter = new Date(cert.not_after).toLocaleDateString()
+    const notAfter = formatDate(new Date(cert.not_after))
     if (cert.status === 'expired') {
       events.push({
         id: `cert-expired-${cert.domain}`,

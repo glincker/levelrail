@@ -22,6 +22,7 @@ import {
   splitCidrs,
   type BuildHook,
 } from '../queries/buildHooks'
+import { formatDateTime } from '@/lib/formatDate'
 
 /** BuildHooksCard manages an app's secret incoming build URLs; a URL is visible only right after create or rotate. */
 export function BuildHooksCard({ appName }: { appName: string }) {
@@ -163,9 +164,9 @@ export function BuildHooksCard({ appName }: { appName: string }) {
                   <p className="text-xs text-muted-foreground" role="status">
                     {hook.last_triggered_at
                       ? t('buildHooks.lastTriggered', {
-                          when: new Date(
-                            hook.last_triggered_at,
-                          ).toLocaleString(),
+                          when: formatDateTime(
+                            new Date(hook.last_triggered_at),
+                          ),
                           result: hook.last_result ?? '',
                           count: hook.trigger_count,
                         })
@@ -179,7 +180,7 @@ export function BuildHooksCard({ appName }: { appName: string }) {
                       : t('buildHooks.allowAny')}
                     {hook.last_used_at
                       ? ` ${t('buildHooks.lastUsed', {
-                          when: new Date(hook.last_used_at).toLocaleString(),
+                          when: formatDateTime(new Date(hook.last_used_at)),
                         })}`
                       : ''}
                   </p>

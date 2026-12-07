@@ -8,6 +8,7 @@ import {
   useCancelScheduledDeploy,
   useScheduledDeploys,
 } from '../../queries/scheduledDeploys'
+import { formatDateTime } from '@/lib/formatDate'
 
 const VARIANT: Record<string, 'success' | 'warning' | 'destructive' | 'muted'> =
   {
@@ -59,7 +60,7 @@ export function ScheduledDeploysList({ appName }: { appName: string }) {
               </p>
               <p className="text-xs text-muted-foreground">
                 {t('schedule.list.runsAt', {
-                  when: new Date(d.run_at).toLocaleString(),
+                  when: formatDateTime(new Date(d.run_at)),
                 })}
                 {d.reason ? `, ${d.reason}` : ''}
               </p>

@@ -9,3 +9,9 @@ idle_rss_mb 238
 idle_goroutines 143
 idle_loops 47
 idle_cpu_pct 1
+# Control plane read p95 in ms at 300 seeded apps (levelrail-stress). Provisional until
+# measured on the 2 vCPU reference host; conservative on purpose.
+cp_apps_list_p95_ms 250
+cp_app_overview_p95_ms 100
+cp_deploy_history_p95_ms 150
+cp_system_status_p95_ms 150

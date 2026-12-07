@@ -10,6 +10,7 @@ import {
   useUpdateStorageBucket,
 } from '../../queries/storageBuckets'
 import type { StorageBucket } from '../../types/storageBuckets'
+import { formatDateTime } from '@/lib/formatDate'
 
 const BYTES_PER_MB = 1024 * 1024
 
@@ -137,7 +138,7 @@ export function BucketSettings({
         {bucket.last_swept_at ? (
           <span className="text-xs text-muted-foreground">
             {t('settings.lastSwept', {
-              when: new Date(bucket.last_swept_at).toLocaleString(),
+              when: formatDateTime(new Date(bucket.last_swept_at)),
             })}
           </span>
         ) : null}

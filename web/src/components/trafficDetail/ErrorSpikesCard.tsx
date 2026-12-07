@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { TrafficErrorSpike } from '../../types/trafficDetail'
 import { formatPercent } from './format'
+import { formatDateTime } from '@/lib/formatDate'
 
 /** ErrorSpikesCard lists 5xx spikes in the window and the deploy that preceded each. */
 export function ErrorSpikesCard({
@@ -36,7 +37,7 @@ export function ErrorSpikesCard({
                       rate: formatPercent(s.peak_error_rate_5xx),
                     })}
                     <span className="ml-2 text-xs font-normal text-muted-foreground">
-                      {new Date(s.start).toLocaleString()}
+                      {formatDateTime(new Date(s.start))}
                     </span>
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -52,7 +53,7 @@ export function ErrorSpikesCard({
                     {t('spikes.afterDeploy', {
                       image: s.deploy_image ?? s.deploy_id,
                       time: s.deploy_at
-                        ? new Date(s.deploy_at).toLocaleString()
+                        ? formatDateTime(new Date(s.deploy_at))
                         : '',
                     })}
                   </Badge>

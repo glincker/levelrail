@@ -334,6 +334,18 @@
     "description": "アカウント、チーム、プラットフォームの設定。",
     "jumpTo": "領域へ移動"
   },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
+  },
   "securityPage": {
     "session": {
       "title": "現在のセッション",
@@ -602,7 +614,13 @@
       "emptyBody": "ブラウザからサインインすると、セッションがここに表示されます。",
       "deviceRemoving": "削除しています...",
       "deviceRemoveLabel": "信頼済みデバイス {{device}} を削除",
-      "deviceConfirmTitle": "信頼済みデバイス {{device}} を削除しますか?"
+      "deviceConfirmTitle": "信頼済みデバイス {{device}} を削除しますか?",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      }
     },
     "providers": {
       "title": "連携済みのサインインプロバイダー",
@@ -1256,5 +1274,10 @@
   },
   "alertHistoryLabel": "Alert history",
   "alertHistoryFilterOutcome": "Filter by outcome",
-  "alertHistoryFilterEvent": "Filter by event"
+  "alertHistoryFilterEvent": "Filter by event",
+  "channelsPage": {
+    "table": {
+      "failing": "失敗 ({{streak}})"
+    }
+  }
 }

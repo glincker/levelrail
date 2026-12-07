@@ -18,6 +18,7 @@ import type { CertificateStatus } from '../queries/certificates'
 import type { CertificateCenterRow } from '../lib/certificateCenter'
 import { DomainTLSCertControl } from './DomainTLSCertControl'
 import { RenewCertificateButton } from './RenewCertificateButton'
+import { formatDateTime } from '@/lib/formatDate'
 
 const ocspVariant = {
   good: 'success',
@@ -32,7 +33,7 @@ function OcspBadge({ cert }: { cert: CertificateStatus }) {
   const { t } = useTranslation('https')
   const s = cert.ocsp_status
   if (!s || s === 'no_responder') return null
-  const when = (iso?: string) => (iso ? new Date(iso).toLocaleString() : '-')
+  const when = (iso?: string) => (iso ? formatDateTime(new Date(iso)) : '-')
   const opts = {
     checked: when(cert.ocsp_fetched_at),
     next: when(cert.ocsp_next_update),

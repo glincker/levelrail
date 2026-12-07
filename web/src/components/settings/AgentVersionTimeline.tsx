@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRightGlassIcon } from '@thesvg/ui-react'
 import { formatRelative } from '@/components/kit/formatRelative'
 import type { AgentVersionChange } from '../../queries/upgradeHistory'
+import { formatDateTime } from '@/lib/formatDate'
 
 export function AgentVersionTimeline({
   changes,
@@ -40,7 +41,7 @@ export function AgentVersionTimeline({
             <span className="font-mono">{c.to_version}</span>
             <time
               dateTime={c.observed_at}
-              title={new Date(c.observed_at).toLocaleString()}
+              title={formatDateTime(new Date(c.observed_at))}
               className="text-muted-foreground"
             >
               {formatRelative(c.observed_at)}

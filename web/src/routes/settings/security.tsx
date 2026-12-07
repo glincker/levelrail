@@ -9,6 +9,7 @@ import { passkeysQueryOptions } from '../../queries/passkeys'
 import { CheckFix } from '../../components/fixit/FixAction'
 import { AuthEngineCard } from '../../components/AuthEngineCard'
 import { DockerGuardCard } from '../../components/DockerGuardCard'
+import { PendingPairingsCard } from '../../components/settings/PendingPairingsCard'
 import { SignInSecurityCards } from '../../components/SignInSecurityCards'
 import {
   Card,
@@ -107,6 +108,8 @@ function SecuritySettingsPage() {
         </Card>
 
         <SignInSecurityCards />
+
+        <PendingPairingsCard />
 
         <AuthEngineCard />
 

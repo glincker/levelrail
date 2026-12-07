@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { Switch } from '@/components/ui/switch'
 import { useEdgeAccess } from '../../queries/edgeAccess'
+import { formatTime } from '@/lib/formatDate'
 
 /** EdgeAccessPanel lists recent edge requests with their request and trace ids. */
 export function EdgeAccessPanel({ app }: { app: string }) {
@@ -103,7 +104,7 @@ export function EdgeAccessPanel({ app }: { app: string }) {
                       {r.path}
                     </span>
                     <span className="block truncate font-mono text-xs text-muted-foreground">
-                      {new Date(r.time).toLocaleTimeString()} {r.request_id}
+                      {formatTime(new Date(r.time))} {r.request_id}
                       {r.trace_id ? ` ${r.trace_id}` : ''}
                     </span>
                   </span>

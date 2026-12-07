@@ -22,6 +22,7 @@ import {
 } from '../queries/signIn'
 import { useIsRoot } from '../hooks/useIsRoot'
 import { SignInRequestsList } from './attention/SignInRequestsList'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Settings > Security: waiting sign-ins, trusted browsers and the
 // auth.code_login setting.
@@ -91,7 +92,7 @@ function TrustedDevicesCard() {
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {t('devices.lastUsed', {
-                      time: new Date(d.last_used_at).toLocaleString(),
+                      time: formatDateTime(new Date(d.last_used_at)),
                       ip: d.ip,
                     })}
                   </p>

@@ -13,6 +13,8 @@ import { AckAlertPrompt } from '../components/inbox/AckAlertPrompt'
 import { PageHeader } from '@/components/shell/PageHeader'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { ApiErrorAlert } from '@/components/ApiErrorAlert'
+import { SkeletonTile } from '@/components/kit/Skeleton'
 import { useAlertsPageState } from './alertsPageState'
 
 type SidePanel = 'defaults' | 'routing' | 'silences' | 'maintenance'
@@ -27,7 +29,7 @@ export const Route = createFileRoute('/alerts')({
 function AlertsPage() {
   const { t } = useTranslation('inbox')
   const { t: tr } = useTranslation('alertRouting')
-  const { state, unread } = useAlertsPageState()
+  const { state, unread, error, retry } = useAlertsPageState()
   const [panel, setPanel] = useState<SidePanel | null>(null)
   return (
     <div className="space-y-6">
@@ -41,6 +43,23 @@ function AlertsPage() {
         />
       </div>
       <AckAlertPrompt />
+      {state === 'loading' && (
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label={t('alertsPage.loading')}
+        >
+          <SkeletonTile className="h-40" />
+        </div>
+      )}
+      {state === 'error' && (
+        <div className="space-y-2">
+          <ApiErrorAlert error={error} />
+          <Button type="button" size="sm" variant="outline" onClick={retry}>
+            {t('alertsPage.retry')}
+          </Button>
+        </div>
+      )}
       {state === 'empty' && (
         <div className="space-y-4">
           <EmptyState

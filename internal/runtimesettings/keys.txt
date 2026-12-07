@@ -49,8 +49,11 @@ agent.sign_in_poll_interval_seconds
 agent.sign_in_start_per_ip_per_hour
 alerting.self_heartbeat_interval
 alerting.self_heartbeat_url
+alerts.action_link_ttl
+alerts.action_links_enabled
 alerts.advisory_min_severity
 alerts.advisory_notify
+alerts.channel_fail_streak
 alerts.cpu_container_minutes
 alerts.cpu_container_percent
 alerts.cpu_cooldown_minutes
@@ -92,7 +95,10 @@ alerts.renotify_interval
 api.apps_metrics_max
 api.conditional_get
 api.conditional_get_max_bytes
+api.expensive_max_inflight
+api.expensive_queue
 api.expensive_read_ttl
+api.expensive_wait_ms
 api.max_body_bytes
 api.max_header_bytes
 api.rate_limit_failed_auth_rpm
@@ -390,6 +396,11 @@ cp_dr.drill_target_minutes
 credential_expiry.reminder_interval
 credential_expiry.reminder_windows_days
 credential_expiry.rotation_grace
+ct_watch.enabled
+ct_watch.interval
+ct_watch.max_domains
+ct_watch.max_response_kb
+ct_watch.source_url
 cutover.verify_cert_fail_days
 cutover.verify_cert_warn_days
 cutover.verify_hsts_min_age
@@ -853,6 +864,7 @@ pages.preview_max_per_site
 pages.proxy_max_body_mb
 pages.proxy_response_timeout
 pages.serving_wait
+pairing.max_ttl
 perf.slow_statement_ms
 perf.slow_statement_ring
 perf.statement_timing
@@ -1050,6 +1062,7 @@ security.webhook_replay_protection
 security.webhook_replay_window
 security.webhook_require_signed_commits
 security.webhook_secret_grace
+sessions.binding
 setup.https_issuing_window_minutes
 shell.live_bundle_concurrency
 sharing.deploy_logs_enabled
@@ -1131,6 +1144,7 @@ system.diagnostics_bundle_max_mb
 system.processes_max_rows
 tags.max_per_app
 tags.max_per_resource
+teams.invite_ttl
 telemetry.access_log_retention
 telemetry.access_log_size
 telemetry.access_search_max_concurrent
@@ -1146,6 +1160,7 @@ telemetry.disk_budget_floor_mb
 telemetry.disk_budget_mb
 telemetry.disk_budget_warn_days
 telemetry.log_budget_mb
+telemetry.log_budget_warn_pct
 telemetry.logs_retention
 telemetry.metrics_retention
 telemetry.retention_batch_pause

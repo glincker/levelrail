@@ -314,6 +314,7 @@ func (s *bootState) startAlerting() {
 	runCostBudgets(ctx, apiRouter)
 	runAutoscaler(ctx, apiRouter, autoscale.IntervalFromEnv(autoscale.OSEnv))
 	alertingEngine.SetChanges(withLogSignatures(changes.New(db, db, db, logger), alertingFederator), alertDashboardLink())
+	alertingEngine.SetActionLinks(s.actionLinks)
 	noiseControl := alerting.NewNoiseControl(alertNoiseConfig(logger, apiRouter.RuntimeSettings()), alertingDB, db, logger)
 	if runner := wireAnalysisHook(noiseControl, db, alertingFederator, alertingDB, logger); runner != nil {
 		apiRouter.SetAnalysisRunner(runner)
@@ -601,6 +602,13 @@ func (s *bootState) startSchedulers() {
 	go func() {
 		if err := apiRouter.RunDNSWatcher(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("dns watcher stopped", slog.String("error", err.Error()))
+		}
+	}()
+
+	// Certificate Transparency look-ups for managed domains; idle until ct_watch.enabled is on.
+	go func() {
+		if err := apiRouter.RunCTWatch(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("ct watch stopped", slog.String("error", err.Error()))
 		}
 	}()
 

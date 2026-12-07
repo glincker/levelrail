@@ -155,3 +155,6 @@ func csvSafe(s string) string {
 	}
 	return s
 }
+
+// CSVSafe is csvSafe for callers outside the package.
+func CSVSafe(s string) string { return csvSafe(s) }

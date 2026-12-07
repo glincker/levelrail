@@ -23,6 +23,7 @@ import {
   useFixEnvFinding,
   type EnvFinding,
 } from '../../queries/envHealth'
+import { formatDateTime } from '@/lib/formatDate'
 
 type Translate = TFunction<'envEditor'>
 
@@ -174,7 +175,7 @@ export function EnvHealthCard({ appName }: { appName: string }) {
                     {c.actor !== ''
                       ? t('health.byActor', { actor: c.actor })
                       : null}{' '}
-                    {new Date(c.at).toLocaleString()}
+                    {formatDateTime(new Date(c.at))}
                   </span>
                 </li>
               ))}

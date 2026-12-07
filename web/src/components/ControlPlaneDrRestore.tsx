@@ -11,6 +11,7 @@ import {
   useControlPlaneRestorePlan,
   type ControlPlaneRestoreStep,
 } from '../queries/controlPlaneDr'
+import { formatDateTime } from '@/lib/formatDate'
 
 function StepIcon({ state }: { state: ControlPlaneRestoreStep['state'] }) {
   if (state === 'done') {
@@ -63,7 +64,7 @@ export function ControlPlaneDrRestore({ configured }: { configured: boolean }) {
         <p className="text-sm">
           {t('controlPlaneDrRestore.newest', {
             key: data.backup.key,
-            when: new Date(data.backup.created_at).toLocaleString(),
+            when: formatDateTime(new Date(data.backup.created_at)),
           })}
         </p>
       )}

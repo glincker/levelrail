@@ -21,6 +21,7 @@ import type {
   MeshPairStatus,
 } from '../../types/nodeMoves'
 import { VirtualRows } from '../nodes/VirtualRows'
+import { formatDateTime, formatTime } from '@/lib/formatDate'
 
 const PAIR_VARIANT: Record<
   MeshPairStatus,
@@ -110,7 +111,7 @@ function Matrix({
 
   function link(from: string, to: string, view: MeshLinkView) {
     const handshake = view.last_handshake
-      ? new Date(view.last_handshake).toLocaleString()
+      ? formatDateTime(new Date(view.last_handshake))
       : t('connectivity.never')
     return (
       <p className="text-xs text-muted-foreground">
@@ -169,7 +170,7 @@ function Matrix({
       />
       <p className="text-xs text-muted-foreground">
         {t('connectivity.checkedAt', {
-          time: new Date(data.checked_at).toLocaleTimeString(),
+          time: formatTime(new Date(data.checked_at)),
         })}
       </p>
     </>

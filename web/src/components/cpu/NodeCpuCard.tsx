@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { formatTime } from '@/lib/formatDate'
 
 const TOP_APPS = 5
 
@@ -62,7 +63,7 @@ export function NodeCpuCard({ nodeId }: Readonly<{ nodeId: string }>) {
           {fleet.dataUpdatedAt > 0 ? (
             <span>
               {t('cpu.fetchedAt', {
-                time: new Date(fleet.dataUpdatedAt).toLocaleTimeString(),
+                time: formatTime(new Date(fleet.dataUpdatedAt)),
               })}
             </span>
           ) : null}
