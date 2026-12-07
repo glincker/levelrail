@@ -22,7 +22,7 @@ func RenderMessageTemplate(tpl string, vars map[string]string) string {
 }
 
 func alertTemplateVars(ev Event) map[string]string {
-	app := strings.TrimPrefix(ev.Rule.ResourceID, "service:")
+	app := strings.TrimPrefix(ev.Rule.target(), "service:")
 	status := "firing"
 	if ev.Resolved {
 		status = "resolved"
@@ -36,7 +36,7 @@ func alertTemplateVars(ev Event) map[string]string {
 		url = ev.ChangesLink
 	}
 	return map[string]string{
-		"app": app, "status": status, "rule": ev.Rule.Name, "resource": ev.Rule.ResourceID,
+		"app": app, "status": status, "rule": ev.Rule.Name, "resource": ev.Rule.target(),
 		"value": value, "url": url, "author": "", "commit": "", "image": "", "error": "",
 	}
 }

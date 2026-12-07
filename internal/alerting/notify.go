@@ -714,9 +714,9 @@ func summaryBody(ev Event) string {
 	case ev.Headline != "":
 		b.WriteString(ev.Headline)
 	case ev.Resolved:
-		fmt.Fprintf(&b, "[RESOLVED] %s (%s) on %s", ev.Rule.Name, ev.Rule.Kind, ev.Rule.ResourceID)
+		fmt.Fprintf(&b, "[RESOLVED] %s (%s) on %s", ev.Rule.Name, ev.Rule.Kind, ev.Rule.target())
 	default:
-		fmt.Fprintf(&b, "[FIRING] %s (%s) on %s", ev.Rule.Name, ev.Rule.Kind, ev.Rule.ResourceID)
+		fmt.Fprintf(&b, "[FIRING] %s (%s) on %s", ev.Rule.Name, ev.Rule.Kind, ev.Rule.target())
 	}
 	if ev.Headline == "" && ev.Rule.LastValue != nil {
 		fmt.Fprintf(&b, ", value=%v", *ev.Rule.LastValue)
@@ -759,7 +759,11 @@ func summaryBody(ev Event) string {
 		fmt.Fprintf(&b, "\nDomains:\n- %s", strings.Join(ev.DomainHealthNotices, "\n- "))
 	}
 	if ev.BackupMissingNotice != "" {
-		fmt.Fprintf(&b, "\nBackup: %s", ev.BackupMissingNotice)
+		label := "Backup"
+		if ev.Rule.Subject != "" {
+			label = "App"
+		}
+		fmt.Fprintf(&b, "\n%s: %s", label, ev.BackupMissingNotice)
 	}
 	if ev.VersionSkewNotice != "" {
 		fmt.Fprintf(&b, "\nVersion: %s", ev.VersionSkewNotice)

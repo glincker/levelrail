@@ -61,6 +61,7 @@ func EvaluateCrashloopAll(tracker *RestartTracker, r Rule, threshold int, now ti
 	next.LastValue = &v
 	notice := ""
 	if count >= r.RestartCountThreshold {
+		next.Subject = strings.TrimPrefix(worst, "service:")
 		notice = fmt.Sprintf("%s restarted %d times in %s", strings.TrimPrefix(worst, "service:"), count, r.RestartWindow)
 	}
 	return advanceState(next, r, count >= r.RestartCountThreshold, 0, now), notice

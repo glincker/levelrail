@@ -140,6 +140,8 @@ type Rule struct {
 	Name       string
 	Kind       Kind
 	ResourceID string
+	// Subject is the app a platform-wide rule is firing for right now; never stored.
+	Subject string
 
 	// Threshold-kind fields.
 	Metric      string

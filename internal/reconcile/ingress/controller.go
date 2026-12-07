@@ -365,6 +365,7 @@ type Controller struct {
 
 	lbSource      LoadBalancerSource // nil disables load balancing
 	sleepSource   SleepSource        // nil disables wake routes for sleeping apps
+	sleepGate     SleepGate
 	wakeDial      string
 	wakeToken     string
 	canarySource  CanarySource // nil disables canary traffic splitting
@@ -797,6 +798,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	defer c.listing.Store(nil)
 	c.attempts.Store(&attemptMemo{byService: map[string][]store.DeployAttempt{}})
 	defer c.attempts.Store(nil)
+	falling, routesLive := c.beginSleepPass()
 	services, err := c.store.ListDesiredServices(ctx)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list desired services: %w", err)
@@ -891,6 +893,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	var holdRoutes []ingress.HoldRoute
 	var wakeRoutes []ingress.WakeRoute
 	sleeping := c.sleepingApps(ctx)
+	stacks := c.sleepingStacks(ctx, services, sleeping, falling)
 	showHoldReason := c.holdReasonGate != nil && c.holdReasonGate(ctx)
 	claimedHosts := make(map[string]string, len(services)+len(staticSites)) // host -> owning service/static site, this pass only
 	if err := c.reservePlatformHosts(ctx, claimedHosts, settings, registrySettings, statusPageSettings); err != nil {
@@ -1009,7 +1012,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			continue
 		}
 
-		if sleeping[svc.Name] && svc.Suspended {
+		if (sleeping[svc.Name] || stacks[svc.AppID]) && (svc.Suspended || falling[svc.Name]) {
 			maintenanceRoutes = append(maintenanceRoutes, maintenancePages(gatedMaintenance, maintenanceSettings)...)
 			if len(activeHosts) > 0 {
 				for _, host := range activeHosts {
@@ -1307,6 +1310,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return notReady("ApplyFailed", err), fmt.Errorf("ingress: apply config: %w", err)
 	}
+	routesLive()
 	ingress.EndPass(pass)
 	for _, host := range droppedTuning {
 		c.issues.note(host, store.DomainCondTuningDropped, store.DomainConditionDegraded, "proxy tuning was rejected by the ingress and is not applied; change or clear it")

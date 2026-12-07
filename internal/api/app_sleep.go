@@ -306,6 +306,8 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := r.Header.Get(ingress.WakeAppHeader)
+	appsleep.AwaitFallen(name)
+	name = appsleep.WakeTarget(r.Context(), rt.appSleep, rt.apps, name)
 	if rt.retainedWakeBlocked(r.Context(), name) {
 		http.NotFound(w, r)
 		return

@@ -162,6 +162,7 @@ func (s *bootState) startAlerting() {
 	// WithRecorder also persists restarts as a container_restart_count sample for the metrics dashboard.
 	restartTracker := alerting.NewRestartTracker().WithRecorder(telemetryDB, logger)
 	s.crashBackoff(logger).SetIdleObserver(restartTracker.Forget)
+	apiRouter.SetRestartCounter(restartTracker)
 	go func() {
 		if err := restartTracker.Run(ctx, resilientEventSource{client, logger}, db, restartTrackerResyncInterval, logger); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("alerting restart tracker stopped", slog.String("error", err.Error()))
@@ -491,6 +492,9 @@ func (s *bootState) startSchedulers() {
 	}
 	appsleep.SetStackSource(func(c context.Context) bool {
 		return apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeySleepStack)
+	})
+	appsleep.SetRouteWaitSource(func(c context.Context) time.Duration {
+		return apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyAppSleepRouteWait)
 	})
 	apiRouter.SetSleepRuntime(portWake, appSleepScheduler)
 	go func() {
