@@ -4627,6 +4627,8 @@
     "note": "Estimate only, not a bill. Declared limits against reference rates, and a first fit capacity check."
   },
   "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event"
 }

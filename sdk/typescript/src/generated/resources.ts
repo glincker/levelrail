@@ -1599,6 +1599,8 @@ export function createResources(op: Bind) {
       queryNodeMetrics: op("handleQueryNodeMetrics"),
       /** Rejoin Node Mesh Requires `root`. POST /api/v1/nodes/{id}/mesh/rejoin */
       rejoinNodeMesh: op("handleRejoinNodeMesh"),
+      /** Hands a node to another instance: it cordons and drains the node, revokes its certificate, clears the provi... Requires `root`. POST /api/v1/nodes/{id}/release */
+      releaseNode: op("handleReleaseNode"),
       /** Renew Node Cert Requires `root`. POST /api/v1/nodes/{id}/cert/renew */
       renewNodeCert: op("handleRenewNodeCert"),
       /** Resolve Node Failure Requires `root`. POST /api/v1/nodes/{id}/failure/resolve */

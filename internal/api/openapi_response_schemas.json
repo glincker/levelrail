@@ -1997,6 +1997,16 @@
         "provider": {
           "type": "string"
         },
+        "provider_missing_since": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "provider_state": {
+          "type": "string"
+        },
+        "provider_warning": {
+          "type": "string"
+        },
         "region": {
           "type": "string"
         },

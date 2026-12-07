@@ -1,0 +1,59 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import type { ConnectionProfile } from '../../types/connectionProfiles'
+import { ConnectionProfilesSection } from './ConnectionProfilesSection'
+
+const profiles: ConnectionProfile[] = [
+  {
+    id: 'p1',
+    name: 'edge-1',
+    host: '203.0.113.9',
+    port: 22,
+    labels: {},
+    provider: 'hostinger',
+    credentialName: 'hostinger-main',
+    credentialStatus: 'missing',
+    heldBy: 'this',
+  },
+]
+const idle = {
+  mutate: vi.fn(),
+  reset: vi.fn(),
+  isPending: false,
+  isError: false,
+}
+
+vi.mock('../../hooks/useCloudAccountActions', () => ({
+  useCloudAccountActions: () => ({ create: true, view: true }),
+}))
+vi.mock('../../queries/nodes', () => ({
+  useNodeListOptional: () => ({ data: [] }),
+}))
+vi.mock('../../queries/connectionProfiles', () => ({
+  useConnectionProfiles: () => ({
+    isPending: false,
+    isError: false,
+    data: profiles,
+  }),
+  useTrustedInstances: () => ({ data: { trusted: [] } }),
+  useCreateConnectionProfile: () => idle,
+  useDeleteConnectionProfile: () => idle,
+  useExportConnectionProfiles: () => idle,
+  useImportConnectionProfiles: () => idle,
+  useRemoveTrustedInstance: () => idle,
+  useSealedExport: () => idle,
+}))
+
+describe('ConnectionProfilesSection', () => {
+  it('shows the holder and a missing credential, and opens the import dialog', async () => {
+    render(<ConnectionProfilesSection />)
+    expect(screen.getByText('edge-1')).toBeInTheDocument()
+    expect(screen.getByText('profiles.heldThis')).toBeInTheDocument()
+    expect(screen.getByText('profiles.credentialMissing')).toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'profiles.import' }),
+    )
+    expect(screen.getByLabelText('profiles.importLabel')).toBeInTheDocument()
+  })
+})

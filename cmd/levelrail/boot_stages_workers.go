@@ -668,6 +668,9 @@ func (s *bootState) startSchedulers() {
 		}
 	}()
 
+	// Lists provider accounts on a timer so machine state and node links stay current; idle when the interval is 0.
+	apiRouter.StartProviderPoolRefresh(ctx)
+
 	// Token expiry reminders and revocation of rotated tokens after their grace.
 	apiRouter.StartTokenExpiryReminders(ctx)
 

@@ -205,8 +205,8 @@ export function AlertHistoryTable({ app }: { app?: string }) {
       ) : entries.length === 0 ? (
         <EmptyState
           icon={<RestoreGlassIcon className="size-6" />}
-          title="No alert history yet"
-          description="Every firing, resolution and suppressed notification is recorded here."
+          title={t('alertHistoryEmptyTitle')}
+          description={t('alertHistoryEmptyDescription')}
         />
       ) : (
         <div

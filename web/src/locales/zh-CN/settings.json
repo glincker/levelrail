@@ -4574,6 +4574,8 @@
     "note": "仅为估算，并非账单。基于声明的限制、参考价格和简单的容量检查。"
   },
   "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event"
 }

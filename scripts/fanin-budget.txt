@@ -18,6 +18,8 @@ internal/chaos 191
 internal/cloudflareips 24
 internal/compose 73
 internal/configtranslate 29
+# connprofile 22: internal/iac validates ConnectionProfile documents with the same rules as the API.
+internal/connprofile 22
 internal/costbudget 191
 internal/dbparams 46
 internal/dbprovision 46
@@ -61,7 +63,8 @@ internal/reconcile 191
 internal/reconcile/database 45
 internal/rolloutpolicy 201
 internal/runtimesettings 83
-internal/runtimesettings/registrymirror 90
+# registrymirror 91: internal/providerpool lists machines through internal/provision drivers.
+internal/runtimesettings/registrymirror 91
 internal/secretmask 195
 internal/secrets 32
 internal/secretsource 24

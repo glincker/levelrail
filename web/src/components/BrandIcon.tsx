@@ -103,6 +103,7 @@ export type BrandIconName =
   | 'aws'
   | 'digitalocean'
   | 'hetzner'
+  | 'hostinger'
   | 'linode'
   | 'akamai'
   | 'azure'
@@ -287,6 +288,7 @@ const LOADERS: Record<
   aws: () => import('@thesvg/react/aws'),
   digitalocean: () => import('@thesvg/react/digitalocean'),
   hetzner: () => import('@thesvg/react/hetzner'),
+  hostinger: () => import('@thesvg/react/hostinger'),
   linode: () => import('@thesvg/react/linode'),
   akamai: () => import('@thesvg/react/akamai'),
   azure: () => import('@thesvg/react/microsoft-azure'),

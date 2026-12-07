@@ -35,6 +35,8 @@ func (rt *Router) registerCloudAccountRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PATCH /api/v1/cloud-accounts/{id}/grants/{gid}", rt.requireCloudAccess(db, "share", cloudAccountFromPath, rt.handleUpdateCloudGrant))
 	mux.HandleFunc("DELETE /api/v1/cloud-accounts/{id}/grants/{gid}", rt.requireCloudAccess(db, "share", cloudAccountFromPath, rt.handleDeleteCloudGrant))
 	rt.registerCloudInstanceRoutes(mux)
+	rt.registerProviderPoolRoutes(mux)
+	rt.registerConnectionProfileRoutes(mux)
 	rt.registerCloudSpendRoutes(mux)
 	rt.registerCloudAWSServiceRoutes(mux)
 	rt.registerCloudRDSRoutes(mux)

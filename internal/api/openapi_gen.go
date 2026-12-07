@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2675 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2698 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1260,6 +1260,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/nodes/{id}/patch/runs", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleListNodePatchRuns", Description: ""},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/reenroll-token", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleCreateNodeReenrollToken", Description: "Agent certificate lifecycle (node_cert.go, ADR 021)."},
 	{Method: "PUT", Path: "/api/v1/nodes/{id}/region", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSetNodeRegion", Description: ""},
+	{Method: "POST", Path: "/api/v1/nodes/{id}/release", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleReleaseNode", Description: "Hands a node to another instance: it cordons and drains the node, revokes its certificate, clears the provider link and returns a signed record the receiving instance claims."},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/resources", Ability: "AbilityRead", Group: "Nodes", Handler: "handleListNodeResources", Description: "Read, not root: rows are filtered by the caller's app and database policies; org tenants get 403."},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/revoke-cert", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleRevokeNodeCert", Description: ""},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/security", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeTrust", Description: "Trust panel (node_trust.go): what was verified and when."},
@@ -1513,6 +1514,12 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/cloud-accounts/{id}/instances/{iid}/events", Ability: "Public", Group: "Other", Handler: "handleCloudInstanceEvents", Description: "Lists provider side events inside the runtime window."},
 	{Method: "POST", Path: "/api/v1/cloud-accounts/{id}/instances/{iid}/resize", Ability: "Public", Group: "Other", Handler: "handleCloudInstanceResize", Description: ""},
 	{Method: "PUT", Path: "/api/v1/cloud-accounts/{id}/instances/{iid}/tags", Ability: "Public", Group: "Other", Handler: "handleCloudInstanceTags", Description: ""},
+	{Method: "GET", Path: "/api/v1/cloud-accounts/{id}/machines", Ability: "Public", Group: "Other", Handler: "handleListProviderMachines", Description: "Lists the machines of a provider account and which node each backs; ?refresh=1 asks the provider again within the minimum gap."},
+	{Method: "POST", Path: "/api/v1/cloud-accounts/{id}/machines/adopt", Ability: "Public", Group: "Other", Handler: "handleAdoptProviderMachines", Description: "Queues several machines of one account as a single job."},
+	{Method: "GET", Path: "/api/v1/cloud-accounts/{id}/machines/{mid}", Ability: "Public", Group: "Other", Handler: "handleGetProviderMachine", Description: "Returns one machine of a provider account with its node match."},
+	{Method: "POST", Path: "/api/v1/cloud-accounts/{id}/machines/{mid}/adopt", Ability: "Public", Group: "Other", Handler: "handleAdoptProviderMachine", Description: "Queues the adoption of one machine; the answer is the job to poll."},
+	{Method: "GET", Path: "/api/v1/cloud-accounts/{id}/machines/{mid}/firewall", Ability: "Public", Group: "Other", Handler: "handleGetProviderFirewall", Description: "Shows the firewall attached to a machine, the rules this install owns there and the rules a node needs."},
+	{Method: "POST", Path: "/api/v1/cloud-accounts/{id}/machines/{mid}/firewall/sync", Ability: "Public", Group: "Other", Handler: "handleSyncProviderFirewall", Description: "Makes the rules this install created on an existing firewall match what the node needs."},
 	{Method: "POST", Path: "/api/v1/cloud-accounts/{id}/probe", Ability: "AbilityRoot", Group: "Other", Handler: "handleProbeCloudAccount", Description: ""},
 	{Method: "GET", Path: "/api/v1/cloud-accounts/{id}/regions", Ability: "Public", Group: "Other", Handler: "handleCloudAccountRegions", Description: ""},
 	{Method: "GET", Path: "/api/v1/cloud-accounts/{id}/spend", Ability: "Public", Group: "Other", Handler: "handleGetCloudSpend", Description: ""},
@@ -1552,6 +1559,18 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/compliance/evidence-packs/{id}/verify", Ability: "AbilityRoot", Group: "Other", Handler: "handleVerifyEvidencePack", Description: ""},
 	{Method: "GET", Path: "/api/v1/compose", Ability: "AbilityRead", Group: "Other", Handler: "handleListComposeStacks", Description: ""},
 	{Method: "POST", Path: "/api/v1/compose/preview", Ability: "AbilityDeploy", Group: "Other", Handler: "handlePreviewCompose", Description: "Parse only, nothing saved; deploy tier so the endpoint is not a free YAML parser for read-only tokens."},
+	{Method: "GET", Path: "/api/v1/connection-profiles", Ability: "AbilityRead", Group: "Other", Handler: "handleListConnectionProfiles", Description: "Lists connection profiles with their credential status and which instance holds each node."},
+	{Method: "POST", Path: "/api/v1/connection-profiles", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateConnectionProfile", Description: "Creates a connection profile; any secret shaped field is refused."},
+	{Method: "GET", Path: "/api/v1/connection-profiles/export", Ability: "AbilityRoot", Group: "Other", Handler: "handleExportConnectionProfiles", Description: "Returns the profiles as a signed bundle with no secret values; ?names= narrows it."},
+	{Method: "POST", Path: "/api/v1/connection-profiles/export/sealed", Ability: "AbilityRoot", Group: "Other", Handler: "handleExportSealedConnectionProfiles", Description: "Returns a passphrase encrypted bundle that also carries the named credentials; needs a fresh step-up."},
+	{Method: "POST", Path: "/api/v1/connection-profiles/import", Ability: "AbilityRoot", Group: "Other", Handler: "handleImportConnectionProfiles", Description: "Verifies a bundle signature against trusted instances and creates or updates profiles."},
+	{Method: "GET", Path: "/api/v1/connection-profiles/trusted-instances", Ability: "AbilityRoot", Group: "Other", Handler: "handleListTrustedInstances", Description: "Lists the instance keys whose bundles this install accepts, plus its own key."},
+	{Method: "POST", Path: "/api/v1/connection-profiles/trusted-instances", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddTrustedInstance", Description: "Pins another instance public key as trusted."},
+	{Method: "DELETE", Path: "/api/v1/connection-profiles/trusted-instances/{key_id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteTrustedInstance", Description: "Stops trusting an instance key."},
+	{Method: "DELETE", Path: "/api/v1/connection-profiles/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteConnectionProfile", Description: "Removes a connection profile."},
+	{Method: "GET", Path: "/api/v1/connection-profiles/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetConnectionProfile", Description: "Returns one connection profile."},
+	{Method: "PATCH", Path: "/api/v1/connection-profiles/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handlePatchConnectionProfile", Description: "Changes the fields sent on a connection profile."},
+	{Method: "POST", Path: "/api/v1/connection-profiles/{id}/claim", Ability: "AbilityRoot", Group: "Other", Handler: "handleClaimProfile", Description: "Takes over a released node: it checks the record, then runs the adoption flow for the machine."},
 	{Method: "GET", Path: "/api/v1/connections", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleListConnections", Description: ""},
 	{Method: "GET", Path: "/api/v1/connections/catalog", Ability: "AbilityRead", Group: "Other", Handler: "handleConnectionCatalog", Description: ""},
 	{Method: "GET", Path: "/api/v1/connections/{ref}", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleGetConnection", Description: ""},
@@ -2096,6 +2115,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/private-networks/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleUpdatePrivateNetwork", Description: ""},
 	{Method: "GET", Path: "/api/v1/project-templates", Ability: "AbilityRead", Group: "Other", Handler: "handleListProjectTemplates", Description: ""},
 	{Method: "POST", Path: "/api/v1/project-templates/{id}/render", Ability: "AbilityRead", Group: "Other", Handler: "handleRenderProjectTemplate", Description: "A POST that only validates parameters and renders text, so AbilityRead."},
+	{Method: "GET", Path: "/api/v1/provider-pool/adoptions", Ability: "AbilityRoot", Group: "Other", Handler: "handleListAdoptions", Description: "Lists adoption jobs, newest first; ?account= narrows it."},
+	{Method: "GET", Path: "/api/v1/provider-pool/adoptions/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetAdoption", Description: "Returns one adoption job."},
+	{Method: "POST", Path: "/api/v1/provider-pool/adoptions/{id}/cancel", Ability: "AbilityRoot", Group: "Other", Handler: "handleCancelAdoption", Description: "Stops a job: waiting machines are skipped and the running one is aborted."},
+	{Method: "GET", Path: "/api/v1/provider-pool/ssh-key", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetAdoptSSHKey", Description: "Adoption: a cloud account grant (build) or root, and the handlers also refuse agent and AI tokens."},
 	{Method: "GET", Path: "/api/v1/recently-deleted", Ability: "AbilityRead", Group: "Other", Handler: "handleListRecentlyDeleted", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/recently-deleted/{kind}/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handlePurgeRecentlyDeleted", Description: ""},
 	{Method: "POST", Path: "/api/v1/recently-deleted/{kind}/{name}/restore", Ability: "AbilityWrite", Group: "Other", Handler: "handleRestoreRecentlyDeleted", Description: ""},

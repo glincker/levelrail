@@ -4670,6 +4670,8 @@
     "note": "Apenas uma estimativa, não uma fatura. Limites declarados com preços de referência e uma checagem simples de capacidade."
   },
   "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event"
 }

@@ -105,6 +105,10 @@ type nodeResource struct {
 	Taints          []placement.Taint `json:"taints,omitempty"`
 	// SSHHostKey is set only while a changed ssh host key waits for an explicit accept.
 	SSHHostKey *nodeSSHHostKeyResource `json:"ssh_host_key,omitempty"`
+	// ProviderState and ProviderWarning come from the provider machine link; the warning is a code (missing, destroying, destroyed, suspended).
+	ProviderState        string     `json:"provider_state,omitempty"`
+	ProviderWarning      string     `json:"provider_warning,omitempty"`
+	ProviderMissingSince *time.Time `json:"provider_missing_since,omitempty"`
 }
 
 // nodeAlertStatusResource is alerting.NodeAlertStatus's wire shape: each
@@ -286,9 +290,11 @@ func (rt *Router) handleListNodes(w http.ResponseWriter, r *http.Request) {
 	if hs, ok := rt.sshHostKeys(); ok && rt.callerIsRoot(r) {
 		pendingKeys, _ = hs.ListSSHHostKeyPending(r.Context())
 	}
+	providerLinks := rt.providerLinksByNode(r.Context())
 	out := make([]nodeResource, 0, len(nodes))
 	for _, n := range nodes {
 		res := toNodeResource(n)
+		applyProviderLink(&res, providerLinks)
 		res.BuildTrust = tiers[n.ID]
 		res.Failure = failures[n.ID]
 		res.IsLocal = n.ID == rt.localNodeID
@@ -334,6 +340,7 @@ func (rt *Router) handleGetNode(w http.ResponseWriter, r *http.Request) {
 	}
 
 	res := toNodeResource(*n)
+	applyProviderLink(&res, rt.providerLinksByNode(r.Context()))
 	res.BuildTrust = rt.nodeBuildTrusts(r.Context())[n.ID]
 	rt.fillNodeWorkloads(r.Context(), &res)
 	res.IsLocal = n.ID == rt.localNodeID

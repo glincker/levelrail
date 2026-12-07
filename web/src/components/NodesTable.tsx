@@ -12,6 +12,7 @@ import {
 import { StatusPill } from '@/components/kit/StatusPill'
 import type { Tone } from '@/components/kit/tone'
 import { Badge } from '@/components/ui/badge'
+import { ProviderWarningChip } from './nodes/ProviderWarningChip'
 import {
   ROW_LINK_OVERLAY,
   ResponsiveTable,
@@ -84,6 +85,7 @@ export function NodesTable({
               {node.schedulable ? null : (
                 <Badge variant="warning">{t('status.cordoned')}</Badge>
               )}
+              <ProviderWarningChip node={node} />
               {node.accepts_app_workloads ? null : (
                 <Badge variant="outline">{t('row.buildOnly')}</Badge>
               )}
