@@ -531,6 +531,9 @@ func (s *bootState) startReconciler() {
 		lbRegistry:                   lbRegistry,
 		proxySyncer:                  proxySyncer,
 		previewNotifier:              previewManager,
+		stableSleepRoutes: func(c context.Context) bool {
+			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyIngressStableSleepRoutes)
+		},
 		dns01AllHosts: func(c context.Context) bool {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyIngressDNS01AllHosts)
 		},

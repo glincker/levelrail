@@ -108,6 +108,8 @@ type dynamicSourceDeps struct {
 	proxySyncer *proxyroutes.Syncer
 	// dns01AllHosts reads the live DNS-01-for-every-host setting.
 	dns01AllHosts func(context.Context) bool
+	// stableSleepRoutes reads the live stable sleep routes setting.
+	stableSleepRoutes func(context.Context) bool
 	// previewWildcard reads the live previews.domain and whether its wildcard record is confirmed.
 	previewWildcard func(context.Context) ingressreconcile.PreviewWildcardState
 	// fallbackCerts reads the live ingress.fallback_certs mode.
@@ -229,7 +231,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		}
 		ingressOpts = append(ingressOpts, ingressreconcile.WithAppWake(deps.db, dashboardDialAddr(httpAddr()), appWakeToken()), ingressreconcile.WithSleepGate(appsleep.Routes))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithCanaries(deps.db), ingressreconcile.WithCanaryDials(canary.DefaultDials()))
-		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithStableSleepRoutes(deps.stableSleepRoutes), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
 		controllers = append(controllers, ingressreconcile.New(deps.db, deps.runtime, deps.driver, ingressOpts...))
 		if deps.proxySyncer != nil {
 			controllers = append(controllers, proxyroutesreconcile.New(deps.proxySyncer))

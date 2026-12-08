@@ -121,6 +121,16 @@ func (l Local) RemoveVolume(ctx context.Context, name string) error {
 	return remover.RemoveVolume(ctx, name)
 }
 
+// RemoveWithVolumes forwards docker.AnonVolumeRemover, which embedding would hide.
+// An unsupporting runtime does a plain Remove, so its volumes are kept.
+func (l Local) RemoveWithVolumes(ctx context.Context, id string, force bool) error {
+	remover, ok := l.Runtime.(docker.AnonVolumeRemover)
+	if !ok {
+		return l.Remove(ctx, id, force)
+	}
+	return remover.RemoveWithVolumes(ctx, id, force)
+}
+
 // ErrNodeNotRegistered is Registry.Get's failure mode for an unknown
 // node ID.
 var ErrNodeNotRegistered = errors.New("agent: node not registered in this transport registry")

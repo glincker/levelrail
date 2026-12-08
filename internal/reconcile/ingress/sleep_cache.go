@@ -23,8 +23,13 @@ type asleepAccess struct {
 // route has, so an anonymous request is refused before it can wake the app. A
 // host whose password cannot be resolved is left unrouted: fail closed.
 func (c *Controller) guardedWakeRoutes(ctx context.Context, app string, hosts []string, auth map[string]store.DomainBasicAuth, waf map[string]store.DomainWAF, hidden map[string]bool) []ingress.WakeRoute {
+	return c.wakeRoutesFrom(app, c.routesForService(ctx, hosts, c.wakeDial, auth, waf, nil, hidden))
+}
+
+// wakeRoutesFrom reuses already resolved guards, so one pass cannot resolve a secret twice and differ.
+func (c *Controller) wakeRoutesFrom(app string, routes []ingress.ProxyRoute) []ingress.WakeRoute {
 	var out []ingress.WakeRoute
-	for _, pr := range c.routesForService(ctx, hosts, c.wakeDial, auth, waf, nil, hidden) {
+	for _, pr := range routes {
 		r := c.wakeRoute(app, pr.Hosts)
 		r.BasicAuth, r.WAF, r.Hidden = pr.BasicAuth, pr.WAF, pr.Hidden
 		out = append(out, r)

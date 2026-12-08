@@ -35,6 +35,8 @@ type WakeRoute struct {
 	Abuse     *AbusePolicy
 	// FrontPolicy is the host's shield, redirect, geo and header rules when CachePolicy is unset.
 	FrontPolicy *RoutePolicy
+	// Stable makes this the wake chain of the app's switch route (stable_route.go).
+	Stable bool
 }
 
 // RewriteHandler is Caddy's "rewrite" handler: it replaces the request URI

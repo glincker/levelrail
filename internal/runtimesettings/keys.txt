@@ -719,6 +719,7 @@ ingress.issue_for_wildcard_dns_hosts
 ingress.max_body_bytes
 ingress.max_requests_per_ip
 ingress.proxy_cert_wait
+ingress.stable_sleep_routes
 ingress.tls_cipher_profile
 ingress.tls_min_version
 ingress.trusted_proxy_preset
