@@ -2249,7 +2249,7 @@
    "aliases": [],
    "name": "AppFlowy",
    "slogan": "A self-hosted, open-source workspace for notes and collaborative knowledge, an alternative to Notion.",
-   "description": "A self-hosted, open-source workspace for notes and collaborative knowledge, an alternative to Notion. Runs 6 containers (admin_frontend, appflowy_cloud, gotrue, minio, postgres, redis), with admin_frontend listening on port 3000; data is kept in named volumes.",
+   "description": "A self-hosted, open-source workspace for notes and collaborative knowledge, an alternative to Notion. Runs 6 containers (admin-frontend, appflowy-cloud, gotrue, minio, postgres, redis), with admin_frontend listening on port 3000; data is kept in named volumes.",
    "first_run": [],
    "category": "Productivity",
    "status": "active",
@@ -2267,7 +2267,7 @@
    },
    "images": [
     {
-     "service": "admin_frontend",
+     "service": "admin-frontend",
      "image": "appflowyinc/admin_frontend",
      "tag": "0.9.149",
      "source_class": "community",
@@ -2281,7 +2281,7 @@
      "non_root": false
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "image": "appflowyinc/appflowy_cloud",
      "tag": "0.9.149",
      "source_class": "community",
@@ -2364,7 +2364,7 @@
    },
    "services": [
     {
-     "name": "admin_frontend",
+     "name": "admin-frontend",
      "image": "appflowyinc/admin_frontend:0.9.149",
      "ports": [
       3000
@@ -2372,7 +2372,7 @@
      "volumes": []
     },
     {
-     "name": "appflowy_cloud",
+     "name": "appflowy-cloud",
      "image": "appflowyinc/appflowy_cloud:0.9.149",
      "ports": [],
      "volumes": []
@@ -2410,82 +2410,82 @@
    ],
    "env": [
     {
-     "service": "admin_frontend",
+     "service": "admin-frontend",
      "name": "APPFLOWY_BASE_URL",
      "kind": "preset"
     },
     {
-     "service": "admin_frontend",
+     "service": "admin-frontend",
      "name": "APPFLOWY_GOTRUE_BASE_URL",
      "kind": "preset"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_ACCESS_CONTROL",
      "kind": "preset"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_BASE_URL",
      "kind": "preset"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_DATABASE_URL",
      "kind": "generated"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_ENVIRONMENT",
      "kind": "preset"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_GOTRUE_BASE_URL",
      "kind": "preset"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_GOTRUE_JWT_SECRET",
      "kind": "generated"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_REDIS_URI",
      "kind": "preset"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_S3_ACCESS_KEY",
      "kind": "preset"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_S3_BUCKET",
      "kind": "preset"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_S3_CREATE_BUCKET",
      "kind": "preset"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_S3_MINIO_URL",
      "kind": "preset"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_S3_SECRET_KEY",
      "kind": "generated"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "APPFLOWY_S3_USE_MINIO",
      "kind": "preset"
     },
     {
-     "service": "appflowy_cloud",
+     "service": "appflowy-cloud",
      "name": "RUST_LOG",
      "kind": "preset"
     },
@@ -2582,7 +2582,7 @@
       "code": "published_ports",
       "severity": "info",
       "services": [
-       "admin_frontend"
+       "admin-frontend"
       ],
       "detail": "3000:3000",
       "message": "Publishes ports directly on the host"
@@ -2591,7 +2591,7 @@
       "code": "generated_secrets",
       "severity": "info",
       "services": [
-       "appflowy_cloud",
+       "appflowy-cloud",
        "gotrue",
        "minio",
        "postgres"
@@ -2603,7 +2603,7 @@
       "code": "no_healthcheck",
       "severity": "info",
       "services": [
-       "admin_frontend"
+       "admin-frontend"
       ],
       "message": "No health check, so a deploy is judged by the process starting"
      },
@@ -27094,7 +27094,7 @@
    "aliases": [],
    "name": "Gramps Web",
    "slogan": "An online genealogy system for researching and sharing family trees.",
-   "description": "An online genealogy system for researching and sharing family trees. Runs 2 containers (grampsweb, grampsweb_redis), with grampsweb listening on port 5000; data is kept in named volumes.",
+   "description": "An online genealogy system for researching and sharing family trees. Runs 2 containers (grampsweb, grampsweb-redis), with grampsweb listening on port 5000; data is kept in named volumes.",
    "first_run": [],
    "category": "Productivity",
    "status": "active",
@@ -27133,7 +27133,7 @@
      "non_root": false
     },
     {
-     "service": "grampsweb_redis",
+     "service": "grampsweb-redis",
      "image": "redis",
      "tag": "7-alpine",
      "source_class": "official",
@@ -27177,7 +27177,7 @@
      ]
     },
     {
-     "name": "grampsweb_redis",
+     "name": "grampsweb-redis",
      "image": "redis:7-alpine",
      "ports": [],
      "volumes": []
@@ -58712,7 +58712,7 @@
    },
    "images": [
     {
-     "service": "open_notebook",
+     "service": "open-notebook",
      "image": "lfnovo/open_notebook",
      "tag": "1.15.0",
      "source_class": "upstream",
@@ -58767,7 +58767,7 @@
    },
    "services": [
     {
-     "name": "open_notebook",
+     "name": "open-notebook",
      "image": "lfnovo/open_notebook:1.15.0",
      "ports": [
       8502,
@@ -58788,42 +58788,42 @@
    ],
    "env": [
     {
-     "service": "open_notebook",
+     "service": "open-notebook",
      "name": "API_URL",
      "kind": "preset"
     },
     {
-     "service": "open_notebook",
+     "service": "open-notebook",
      "name": "OPEN_NOTEBOOK_ENCRYPTION_KEY",
      "kind": "generated"
     },
     {
-     "service": "open_notebook",
+     "service": "open-notebook",
      "name": "OPEN_NOTEBOOK_PASSWORD",
      "kind": "generated"
     },
     {
-     "service": "open_notebook",
+     "service": "open-notebook",
      "name": "SURREAL_DATABASE",
      "kind": "preset"
     },
     {
-     "service": "open_notebook",
+     "service": "open-notebook",
      "name": "SURREAL_NAMESPACE",
      "kind": "preset"
     },
     {
-     "service": "open_notebook",
+     "service": "open-notebook",
      "name": "SURREAL_PASSWORD",
      "kind": "generated"
     },
     {
-     "service": "open_notebook",
+     "service": "open-notebook",
      "name": "SURREAL_URL",
      "kind": "preset"
     },
     {
-     "service": "open_notebook",
+     "service": "open-notebook",
      "name": "SURREAL_USER",
      "kind": "preset"
     },
@@ -58845,7 +58845,7 @@
       "code": "generated_secrets",
       "severity": "info",
       "services": [
-       "open_notebook",
+       "open-notebook",
        "surrealdb"
       ],
       "detail": "OPEN_NOTEBOOK_ENCRYPTION_KEY, OPEN_NOTEBOOK_PASSWORD, SURREAL_PASSWORD, SURREAL_PASS",
@@ -58855,7 +58855,7 @@
       "code": "persistent_data",
       "severity": "info",
       "services": [
-       "open_notebook",
+       "open-notebook",
        "surrealdb"
       ],
       "detail": "notebook_data, surreal_data",

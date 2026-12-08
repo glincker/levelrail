@@ -67,11 +67,11 @@ manifest:
           path: ""
           mode: ""
     domains:
-        - service: open_notebook
+        - service: open-notebook
           port: 8502
           description: Public address of the Open Notebook UI.
     healthcheck:
-        service: open_notebook
+        service: open-notebook
         port: 5055
         path: /health
         expect: 0

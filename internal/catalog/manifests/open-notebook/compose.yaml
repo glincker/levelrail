@@ -14,7 +14,7 @@ services:
       timeout: 5s
       retries: 10
       start_period: 5s
-  open_notebook:
+  open-notebook:
     image: lfnovo/open_notebook:1.15.0
     ports: ["8502", "5055"]
     environment:

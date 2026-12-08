@@ -29,7 +29,7 @@ Goal: move beta features to stable. Reliability and evidence first.
 
 Goal: fewer steps between a first deploy and a repeatable setup.
 
-- Schema-driven config scaffold: generate starter `app.yaml` and stack files from the embedded JSON Schema, so field names and types come from one source. Status: planned, builds on `stack init` and the [app spec reference](/app-spec-reference).
+- Schema-driven config scaffold: generate starter `app.yaml` and stack files from the embedded JSON Schema, so field names and types come from one source. Status: shipped for `app.yaml` (`levelrail-cli apps init` and `init --commented` read the schema, see the [app spec reference](/app-spec-reference)). Still open: the bundled `stack init` starters are static files.
 - Template coverage: deploy more of the templates in e2e tests. Status: open.
 - Load and failover numbers: publish the first results from `levelrail-cli bench run`. Status: harness exists, no published results, see [benchmarks](/benchmarks).
 

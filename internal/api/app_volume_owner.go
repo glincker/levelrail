@@ -61,7 +61,8 @@ func (rt *Router) appVolumeReuseVerdict(ctx context.Context, app string, volumes
 		return errCodeAppVolumeUnknown, "could not read the owner of this app's volumes, retry"
 	}
 	for _, v := range volumes {
-		if v.Name == "" {
+		// A shared volume is claimed and checked by the compose service that owns it, not by its readers.
+		if v.Name == "" || (v.Owner != "" && v.Owner != app) {
 			continue
 		}
 		owner, err := os.GetAppVolumeInstance(ctx, v.Name)

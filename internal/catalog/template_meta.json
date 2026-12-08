@@ -55,7 +55,7 @@
   "description": "A private chat workspace over your documents, with built-in RAG and support for local or hosted models. Runs as a single container from the anythingllm image, listening on port 3001; data is kept in named volumes."
  },
  "appflowy": {
-  "description": "A self-hosted, open-source workspace for notes and collaborative knowledge, an alternative to Notion. Runs 6 containers (admin_frontend, appflowy_cloud, gotrue, minio, postgres, redis), with admin_frontend listening on port 3000; data is kept in named volumes."
+  "description": "A self-hosted, open-source workspace for notes and collaborative knowledge, an alternative to Notion. Runs 6 containers (admin-frontend, appflowy-cloud, gotrue, minio, postgres, redis), with admin_frontend listening on port 3000; data is kept in named volumes."
  },
  "apprise-api": {
   "source_repo": "https://github.com/caronc/apprise-api",
@@ -648,7 +648,7 @@
   "license": "AGPL-3.0-or-later",
   "license_class": "network-copyleft",
   "license_url": "https://github.com/gramps-project/gramps-web/blob/main/LICENSE",
-  "description": "An online genealogy system for researching and sharing family trees. Runs 2 containers (grampsweb, grampsweb_redis), with grampsweb listening on port 5000; data is kept in named volumes."
+  "description": "An online genealogy system for researching and sharing family trees. Runs 2 containers (grampsweb, grampsweb-redis), with grampsweb listening on port 5000; data is kept in named volumes."
  },
  "grimmory": {
   "source_repo": "https://github.com/grimmory-tools/grimmory",

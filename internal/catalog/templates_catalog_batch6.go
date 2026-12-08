@@ -489,12 +489,12 @@ func catalogBatch6Templates() []Template {
     environment:
       GRAMPSWEB_TREE: Gramps Web
       GRAMPSWEB_SECRET_KEY: $SERVICE_PASSWORD_64_SECRET
-      GRAMPSWEB_CELERY_CONFIG__broker_url: redis://grampsweb_redis:6379/0
-      GRAMPSWEB_CELERY_CONFIG__result_backend: redis://grampsweb_redis:6379/0
-      GRAMPSWEB_RATELIMIT_STORAGE_URI: redis://grampsweb_redis:6379/1
+      GRAMPSWEB_CELERY_CONFIG__broker_url: redis://grampsweb-redis:6379/0
+      GRAMPSWEB_CELERY_CONFIG__result_backend: redis://grampsweb-redis:6379/0
+      GRAMPSWEB_RATELIMIT_STORAGE_URI: redis://grampsweb-redis:6379/1
       GUNICORN_NUM_WORKERS: "2"
     depends_on:
-      - grampsweb_redis
+      - grampsweb-redis
     volumes:
       - gramps_users:/app/users
       - gramps_index:/app/indexdir
@@ -510,7 +510,7 @@ func catalogBatch6Templates() []Template {
       timeout: 10s
       retries: 5
       start_period: 30s
-  grampsweb_redis:
+  grampsweb-redis:
     image: redis:7-alpine
     healthcheck:
       test: ["CMD-SHELL", "redis-cli ping | grep PONG"]

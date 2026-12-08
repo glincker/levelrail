@@ -16,7 +16,7 @@ Recommended memory: about 1024 MiB.
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
 | `grampsweb` | `ghcr.io/gramps-project/grampsweb:25.9.0` | 5000 | `gramps_users -&#62; /app/users`<br />`gramps_index -&#62; /app/indexdir`<br />`gramps_thumb_cache -&#62; /app/thumbnail_cache`<br />`gramps_cache -&#62; /app/cache`<br />`gramps_secret -&#62; /app/secret`<br />`gramps_db -&#62; /root/.gramps/grampsdb`<br />`gramps_media -&#62; /app/media`<br />`gramps_tmp -&#62; /tmp` |
-| `grampsweb_redis` | `redis:7-alpine` | none | none |
+| `grampsweb-redis` | `redis:7-alpine` | none | none |
 
 ## Environment variables
 
