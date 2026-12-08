@@ -89,7 +89,7 @@ function stripFrontmatter(text: string): string {
 // a safe constant bump: even 1800 pushed virtual:docs-manifest's chunk
 // from 581KB to 709KB, over check-bundle-size.js's 600KB budget. Needs a
 // separate search-only chunk, not a bigger cap here.
-const BODY_EXCERPT_MAX_CHARS = 1180
+const BODY_EXCERPT_MAX_CHARS = 1150
 
 function cleanMarkdownLine(line: string): string {
   return line
