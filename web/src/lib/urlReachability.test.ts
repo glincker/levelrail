@@ -82,4 +82,15 @@ describe('urlReachability asleep', () => {
     )
     expect(reach.state).toBe('asleep')
   })
+
+  it('never shares a private address just because the app sleeps', () => {
+    const url = 'http://a.localhost:1'
+    const reach = urlReachability(
+      { asleep: true },
+      { running: false },
+      { url, ready: false },
+    )
+    expect(reach.state).toBe('local_only')
+    expect(shareableUrl(url, reach, { running: false })).toBeNull()
+  })
 })

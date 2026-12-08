@@ -313,12 +313,14 @@
     "cert": {
       "daysLeft": "Resttage: {{n}}",
       "state": {
+        "upstream": "Vorgelagert",
         "off": "HTTPS aus",
         "pending": "Ausstehend",
         "issued": "Ausgestellt",
         "failed": "Fehlgeschlagen"
       },
       "hint": {
+        "upstream": "Ein Proxy vor diesem Server stellt HTTPS bereit.",
         "off": "Öffentliche Zertifikate sind für diesen Server deaktiviert.",
         "pending": "Wird automatisch ausgestellt, sobald DNS hierher zeigt. Aktualisiert sich selbst.",
         "issued": "Besucher erhalten ein gültiges HTTPS-Zertifikat. Es verlängert sich automatisch.",

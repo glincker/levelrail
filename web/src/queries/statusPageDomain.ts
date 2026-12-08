@@ -34,7 +34,7 @@ export interface StatusDomainDns {
 }
 
 export interface StatusDomainCert {
-  state: 'off' | 'pending' | 'issued' | 'failed'
+  state: 'off' | 'upstream' | 'pending' | 'issued' | 'failed'
   issuer?: string
   not_after?: string
   days_left?: number

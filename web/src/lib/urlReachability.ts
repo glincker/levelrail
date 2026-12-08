@@ -77,18 +77,20 @@ export function urlReachability(
   status: ReachabilityStatus,
 ): UrlReachability {
   if (!status.url) return { state: 'unknown', reason: 'no_url' }
-  // The next request wakes a sleeping app, so its address still works.
-  if (app.asleep) return { state: 'asleep', reason: 'asleep' }
-  if (app.suspended) return { state: 'down', reason: 'stopped' }
-  if (!network) return { state: 'unknown', reason: 'no_data' }
-  if (!network.running) return { state: 'down', reason: 'not_running' }
-  if (!status.ready) return { state: 'down', reason: 'not_ready' }
+  // The next request wakes a sleeping app, so being stopped does not count.
+  if (!app.asleep) {
+    if (app.suspended) return { state: 'down', reason: 'stopped' }
+    if (!network) return { state: 'unknown', reason: 'no_data' }
+    if (!network.running) return { state: 'down', reason: 'not_running' }
+    if (!status.ready) return { state: 'down', reason: 'not_ready' }
+  }
   if (isPrivateUrl(status.url)) {
     return { state: 'local_only', reason: 'local_host' }
   }
   if (status.liveState === 'waiting_dns') {
     return { state: 'waiting_dns', reason: 'waiting_dns' }
   }
+  if (app.asleep) return { state: 'asleep', reason: 'asleep' }
   return { state: 'reachable', reason: 'ok' }
 }
 

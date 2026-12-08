@@ -47,7 +47,12 @@ export function RestartFix({
       onFix={async () => {
         const current = attempts ?? (await refetch()).data ?? []
         setBefore(new Set(current.map((a) => a.id)))
-        await onRestart()
+        try {
+          await onRestart()
+        } catch (err) {
+          setBefore(null)
+          throw err
+        }
       }}
     />
   )

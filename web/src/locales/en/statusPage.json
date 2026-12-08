@@ -313,12 +313,14 @@
     "cert": {
       "daysLeft": "Days left: {{n}}",
       "state": {
+        "upstream": "Handled upstream",
         "off": "HTTPS off",
         "pending": "Pending",
         "issued": "Issued",
         "failed": "Failed"
       },
       "hint": {
+        "upstream": "A proxy in front of this server provides HTTPS.",
         "off": "Public certificates are off for this server.",
         "pending": "Issued automatically once DNS points here. This updates by itself.",
         "issued": "Visitors get a valid HTTPS certificate. It renews automatically.",

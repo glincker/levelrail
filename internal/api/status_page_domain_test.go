@@ -67,4 +67,16 @@ func TestStatusPageDomain_CheckDNSAndRenew(t *testing.T) {
 	if rec := apiDo(t, rt, cookie, http.MethodPost, "/api/v1/status-page/domain/cert/renew", ""); rec.Code != http.StatusAccepted {
 		t.Errorf("renew = %d, body = %s", rec.Code, rec.Body.String())
 	}
+
+	in, err := db.GetIngressSettings(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	in.TLSTerminatedUpstream = true
+	if err := db.UpdateIngressSettings(t.Context(), in); err != nil {
+		t.Fatal(err)
+	}
+	if got := get(); got.TLS.State != statusCertUpstream || !got.Ready {
+		t.Errorf("upstream tls = %+v ready = %v", got.TLS, got.Ready)
+	}
 }

@@ -313,12 +313,14 @@
     "cert": {
       "daysLeft": "Dias restantes: {{n}}",
       "state": {
+        "upstream": "Tratado pelo proxy",
         "off": "HTTPS desligado",
         "pending": "Pendente",
         "issued": "Emitido",
         "failed": "Falhou"
       },
       "hint": {
+        "upstream": "Um proxy à frente deste servidor fornece HTTPS.",
         "off": "Certificados públicos estão desligados neste servidor.",
         "pending": "Emitido automaticamente quando o DNS apontar para cá. Atualiza sozinho.",
         "issued": "Visitantes recebem um certificado HTTPS válido, renovado automaticamente.",

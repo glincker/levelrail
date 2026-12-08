@@ -37,7 +37,7 @@ type StatusPageDomainDNS struct {
 	Message         string             `json:"message,omitempty"`
 }
 
-// StatusPageDomainCert is the certificate state: off, pending, issued or failed.
+// StatusPageDomainCert is the certificate state: off, upstream, pending, issued or failed.
 type StatusPageDomainCert struct {
 	State       string                    `json:"state"`
 	Issuer      string                    `json:"issuer,omitempty"`

@@ -119,7 +119,7 @@ func (rt *Router) statusMailBase(ctx context.Context) string {
 	if err != nil || !s.Enabled || host == "" || rt.isDashboardHost(ctx, host) || !rt.hostServesHTTPS(ctx, host) {
 		return fallback
 	}
-	return "https://" + host
+	return rt.publicHTTPSURL(ctx, host)
 }
 
 func (rt *Router) hostServesHTTPS(ctx context.Context, host string) bool {

@@ -313,12 +313,14 @@
     "cert": {
       "daysLeft": "剩余天数：{{n}}",
       "state": {
+        "upstream": "由上游处理",
         "off": "HTTPS 已关闭",
         "pending": "签发中",
         "issued": "已签发",
         "failed": "失败"
       },
       "hint": {
+        "upstream": "此服务器前面的代理提供 HTTPS。",
         "off": "本服务器未启用公共证书。",
         "pending": "DNS 指向本服务器后自动签发，状态会自动更新。",
         "issued": "访客将获得有效的 HTTPS 证书，并会自动续期。",

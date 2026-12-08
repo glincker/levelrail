@@ -178,6 +178,7 @@ function DnsStep({ dns, isRoot }: { dns: StatusDomainDns; isRoot: boolean }) {
 
 const CERT_TONE: Record<StatusDomainCert['state'], Tone> = {
   off: 'neutral',
+  upstream: 'success',
   pending: 'info',
   issued: 'success',
   failed: 'danger',

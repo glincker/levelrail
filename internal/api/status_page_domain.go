@@ -68,8 +68,10 @@ type statusDomainWildcardCert struct {
 	Note string `json:"note"`
 }
 
+const statusCertUpstream = "upstream"
+
 type statusDomainTLS struct {
-	// State is off, pending, issued or failed.
+	// State is off, upstream, pending, issued or failed.
 	State       string     `json:"state"`
 	Issuer      string     `json:"issuer,omitempty"`
 	NotAfter    *time.Time `json:"not_after,omitempty"`
@@ -304,7 +306,11 @@ func (rt *Router) handleGetStatusPageDomain(w http.ResponseWriter, r *http.Reque
 	if out.Route.State != statusRouteOK {
 		out.HTTP = &statusDomainHTTPRes{State: statusHTTPSkipped, Message: out.Route.Message}
 	}
-	out.Ready = out.HTTP.State == statusHTTPOK && out.TLS.State == certFlowIssued
+	// A proxy in front holds the certificate, so no local one is expected.
+	if settings.TLSTerminatedUpstream && out.TLS.State == certFlowOff {
+		out.TLS.State = statusCertUpstream
+	}
+	out.Ready = out.HTTP.State == statusHTTPOK && (out.TLS.State == certFlowIssued || out.TLS.State == statusCertUpstream)
 	writeJSON(w, http.StatusOK, out)
 }
 

@@ -26,6 +26,17 @@ func TestStatusMailLinksUseTheLiveStatusHost(t *testing.T) {
 	if got := rt.statusMailBase(ctx); got != "https://shop.example.dev" {
 		t.Fatalf("base = %q", got)
 	}
+	in, err := db.GetIngressSettings(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in.PublicHTTPSPort = 8443
+	if err := db.UpdateIngressSettings(ctx, in); err != nil {
+		t.Fatal(err)
+	}
+	if got := rt.statusMailBase(ctx); got != "https://shop.example.dev:8443" {
+		t.Fatalf("base with public port = %q", got)
+	}
 	h := rt.StatusHostHandler(http.NotFoundHandler())
 	req := httptest.NewRequest(http.MethodGet, rt.unsubscribeURLAt("", "a@example.com"), nil)
 	req.Host = "shop.example.dev"
