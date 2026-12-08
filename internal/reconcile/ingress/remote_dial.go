@@ -6,6 +6,8 @@ import (
 	"log/slog"
 	"net"
 	"strconv"
+	"sync"
+	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/meshpath"
@@ -26,6 +28,7 @@ func WithMeshPaths(r meshpath.Resolver) Option {
 // "no ready backend yet", the same silent skip as a local mid-deploy.
 func (c *Controller) dialForRemoteService(ctx context.Context, svc store.DesiredService, targetReady bool) (dial, why string, ok bool) {
 	if c.meshPaths == nil {
+		c.remoteDials.forget(svc.Name)
 		if d, used := c.agentTunnelDial(ctx, svc, targetReady); used {
 			return d, "", d != ""
 		}
@@ -38,6 +41,7 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 		return c.lastRemoteDial(svc)
 	}
 	if !path.Usable {
+		c.remoteDials.forget(svc.Name)
 		if d, used := c.agentTunnelDial(ctx, svc, targetReady); used {
 			return d, "", d != ""
 		}
@@ -61,6 +65,7 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 	} else if primary, ok := primaryOf(state, svc.Port); ok {
 		d, reason := meshDial(primary, path.Address)
 		if reason != "" {
+			c.remoteDials.forget(svc.Name)
 			return "", reason, false
 		}
 		if targetReady {
@@ -79,28 +84,73 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 		}
 	}
 	// The node answered and nothing runs, so an old address may now be another app's.
+	c.remoteDials.forget(svc.Name)
 	return "", "", false
 }
 
-// remoteDialKey keeps remote backends apart from local ones and per node, so
-// an app that moved never inherits the address it had on its old node.
-func remoteDialKey(svc store.DesiredService) string {
-	return "remote\x00" + svc.NodeID + "\x00" + svc.Name
+// RemoteDials holds each remote app's last backend; share one across passes,
+// because a Controller is rebuilt on every pass.
+type RemoteDials struct {
+	m      sync.Map
+	maxAge func() time.Duration
+}
+
+// NewRemoteDials returns an empty RemoteDials; maxAge limits how long an
+// address is reused, and nil means no limit.
+func NewRemoteDials(maxAge func() time.Duration) *RemoteDials { return &RemoteDials{maxAge: maxAge} }
+
+// remoteDial records which container an address belonged to, so a redeploy,
+// restart or port change never reuses it.
+type remoteDial struct {
+	node, target, addr string
+	port               int
+	at                 time.Time
+}
+
+func containerTarget(svc store.DesiredService) string {
+	return application.ContainerName(svc.Name, application.NameImage(svc), svc.RestartNonce)
+}
+
+// WithRemoteDials keeps remote backends in d instead of this Controller alone.
+func WithRemoteDials(d *RemoteDials) Option {
+	return func(c *Controller) { c.remoteDials = d }
+}
+
+func (d *RemoteDials) forget(name string) { d.m.Delete(name) }
+
+// keep drops deleted, suspended and local apps, whose old port may be reused.
+func (d *RemoteDials) keep(services []store.DesiredService) {
+	nodes := make(map[string]string, len(services))
+	for _, svc := range services {
+		if !svc.Suspended {
+			nodes[svc.Name] = svc.NodeID
+		}
+	}
+	d.m.Range(func(k, v any) bool {
+		name, _ := k.(string)
+		if got, ok := v.(remoteDial); !ok || nodes[name] != got.node {
+			d.m.Delete(k)
+		}
+		return true
+	})
 }
 
 func (c *Controller) rememberRemoteDial(svc store.DesiredService, dial string) string {
-	c.lastDial.Store(remoteDialKey(svc), dial)
+	c.remoteDials.m.Store(svc.Name, remoteDial{node: svc.NodeID, target: containerTarget(svc), port: svc.Port, addr: dial, at: time.Now()})
 	return dial
 }
 
-// lastRemoteDial keeps a route serving while its node is slow to answer, as
-// dialForService does for local apps; a removed app has no desired row, so
-// its entry is never read again.
+// lastRemoteDial keeps a route serving while its node is slow to answer.
 func (c *Controller) lastRemoteDial(svc store.DesiredService) (dial, why string, ok bool) {
-	if v, found := c.lastDial.Load(remoteDialKey(svc)); found {
-		return v.(string), "", true //nolint:errcheck,forcetypeassert // only strings are stored
+	v, _ := c.remoteDials.m.Load(svc.Name)
+	got, found := v.(remoteDial)
+	if !found || got.node != svc.NodeID || got.target != containerTarget(svc) || got.port != svc.Port {
+		return "", "", false
 	}
-	return "", "", false
+	if age := c.remoteDials.maxAge; age != nil && time.Since(got.at) > age() {
+		return "", "", false
+	}
+	return got.addr, "", true
 }
 
 // meshDial returns host:port on the node's mesh address, or a reason when

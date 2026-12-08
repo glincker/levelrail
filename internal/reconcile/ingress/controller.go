@@ -229,6 +229,8 @@ type Controller struct {
 
 	// lastDial keeps each service's last resolved backend so a Docker API outage keeps routes instead of dropping them.
 	lastDial sync.Map
+	// remoteDials outlives this Controller when WithRemoteDials is set.
+	remoteDials *RemoteDials
 
 	// listing shares one local container listing across a single Reconcile.
 	listing atomic.Pointer[containerListing]
@@ -775,6 +777,7 @@ func New(svcStore ServiceStore, runtime docker.Runtime, driver Applier, opts ...
 		httpListenAddr: defaultHTTPListenAddr,
 		adminListen:    defaultAdminListen,
 		lbRegistry:     loadbalancer.NewRegistry(),
+		remoteDials:    NewRemoteDials(nil),
 	}
 	for _, opt := range opts {
 		opt(c)
@@ -920,6 +923,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		return notReady("StoreError", err), fmt.Errorf("ingress: apply spend caps: %w", err)
 	}
 	derived, primaryHosts := splitDerivedServices(services, envDomainSets)
+	c.remoteDials.keep(services)
 	for _, svc := range services {
 		if store.IsCanaryService(svc.Name) {
 			continue
@@ -1044,7 +1048,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 
 		if (sleeping[svc.Name] || sleepRows.stacked[svc.Name]) && (svc.Suspended || falling[svc.Name]) {
 			// A stopped app frees its port, so never wake it onto the old remote address.
-			c.lastDial.Delete(remoteDialKey(svc))
+			c.remoteDials.forget(svc.Name)
 			maintenanceRoutes = append(maintenanceRoutes, maintenancePages(gatedMaintenance, maintenanceSettings)...)
 			if len(activeHosts) > 0 {
 				for _, host := range activeHosts {
@@ -1072,6 +1076,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			}
 		} else if !c.isLocalNode(svc.NodeID) {
 			var why string
+			if sleeping[svc.Name] || sleepRows.stacked[svc.Name] {
+				c.remoteDials.forget(svc.Name)
+			}
 			if dial, why, ok = c.dialForRemoteService(ctx, svc, readyByService[svc.Name]); !ok && why != "" {
 				remoteBlocks = append(remoteBlocks, remoteBlock{Service: svc.Name, NodeID: svc.NodeID, Hosts: activeHosts, Why: why})
 			}
@@ -1084,7 +1091,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			// A wake in progress stays on its wake route, never the hold page, also after a restart lost the mark.
 			if _, _, late := c.waking(svc.Name); late || (sleepRows.recent[svc.Name] && !svc.Suspended) {
 				c.lastDial.Delete(svc.Name)
-				c.lastDial.Delete(remoteDialKey(svc))
+				c.remoteDials.forget(svc.Name)
 				for _, host := range activeHosts {
 					claimedHosts[host] = svc.Name
 				}

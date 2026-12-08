@@ -113,6 +113,8 @@ type dynamicSourceDeps struct {
 	dns01AllHosts func(context.Context) bool
 	// stableSleepRoutes reads the live stable sleep routes setting.
 	stableSleepRoutes func(context.Context) bool
+	// staleRouteMaxAge reads the live limit on reusing a slow node's address.
+	staleRouteMaxAge func() time.Duration
 	// previewWildcard reads the live previews.domain and whether its wildcard record is confirmed.
 	previewWildcard func(context.Context) ingressreconcile.PreviewWildcardState
 	// fallbackCerts reads the live ingress.fallback_certs mode.
@@ -139,6 +141,7 @@ type dynamicSourceDeps struct {
 }
 
 func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
+	remoteDials := ingressreconcile.NewRemoteDials(deps.staleRouteMaxAge)
 	return func(ctx context.Context) ([]reconcile.Controller, error) {
 		services, err := deps.db.ListDesiredServices(ctx)
 		if err != nil {
@@ -226,7 +229,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 			ingressOpts = append(ingressOpts, ingressreconcile.WithDomainTLSCertSecrets(deps.secretsManager))
 		}
 		// Unconditional: the dial target is a fixed loopback address, not a secret.
-		ingressOpts = append(ingressOpts, ingressreconcile.WithRegistryDial(registryDialAddr()))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithRegistryDial(registryDialAddr()), ingressreconcile.WithRemoteDials(remoteDials))
 		ingressOpts = append(ingressOpts,
 			ingressreconcile.WithImplicitLoadBalancing(implicitLoadBalancing(deps.logger)),
 			ingressreconcile.WithNodeUpstreams(lbNodeUpstreams{db: deps.db, local: deps.runtime, registry: deps.agentRegistry, localNodeID: localNodeIDOf(deps)}),

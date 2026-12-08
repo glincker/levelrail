@@ -27,6 +27,7 @@ const (
 	KeyAgentCallTimeout        = "nodes.agent_call_timeout"
 	KeyAgentSlowRetry          = "nodes.agent_slow_retry"
 	KeyAgentSlowTripAfter      = "nodes.agent_slow_trip_after"
+	KeyStaleRouteMaxAge        = "nodes.stale_route_max_age"
 	agentBufferItemsCeiling    = 100000
 	agentBufferBytesCeiling    = 256 << 20
 	agentUpdateFailuresCeiling = 20
@@ -154,5 +155,11 @@ func init() {
 		Env: "APP_AGENT_SLOW_TRIP_AFTER", Apply: ApplyLive, CheckValue: intRangeCheck(1, 100),
 		Title:       "Slow node after timeouts",
 		Description: "Lookup timeouts in a row before a node is marked slow, from 1 to 100. Timeouts while an image pull or build runs on the node are not counted.",
+	})
+	Register(Definition{
+		Key: KeyStaleRouteMaxAge, Category: CategoryObservability, Kind: KindDuration, Default: "10m",
+		Env: "APP_STALE_ROUTE_MAX_AGE", Apply: ApplyLive, CheckValue: durationRangeCheck(0, 24*time.Hour),
+		Title:       "Slow node route reuse limit",
+		Description: "While a remote node does not answer, how long its apps keep the last known route, from 0s to 24h. 0s turns reuse off.",
 	})
 }

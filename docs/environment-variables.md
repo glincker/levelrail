@@ -1065,6 +1065,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODE_DRAIN_STALL_SECONDS` | [`nodes.drain_stall_seconds`](/runtime-settings#observability) | `600` |
 | `APP_NODES_PATCH_OUTPUT_TAIL_LINES` | [`nodes.patch_output_tail_lines`](/runtime-settings#observability) | `200` |
 | `APP_NODES_PATCH_POLL_INTERVAL` | [`nodes.patch_poll_interval`](/runtime-settings#observability) | `2s` |
+| `APP_STALE_ROUTE_MAX_AGE` | [`nodes.stale_route_max_age`](/runtime-settings#observability) | `10m` |
 | `APP_DOCTOR_TEMP_WARN_CELSIUS` | [`observability.hardware_temp_warn_celsius`](/runtime-settings#observability) | `85` |
 | `APP_METRICS_SCRAPE_ENABLED` | [`observability.metrics_scrape_enabled`](/runtime-settings#observability) | `true` |
 | `APP_SERVICE_MAP_MAX_SPANS` | [`observability.service_map_max_spans`](/runtime-settings#observability) | `50000` |

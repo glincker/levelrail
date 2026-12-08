@@ -532,6 +532,9 @@ func (s *bootState) startReconciler() {
 		lbRegistry:                   lbRegistry,
 		proxySyncer:                  proxySyncer,
 		previewNotifier:              previewManager,
+		staleRouteMaxAge: func() time.Duration {
+			return s.apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyStaleRouteMaxAge)
+		},
 		stableSleepRoutes: func(c context.Context) bool {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyIngressStableSleepRoutes)
 		},
