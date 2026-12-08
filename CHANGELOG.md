@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.6.2](https://github.com/glincker/levelrail/compare/v1.6.1...v1.6.2) (2026-12-08)
+
+
+### Features
+
+* 1.6.2, faster sleep and wake, Cloudflare tunnel and migration ([#1947](https://github.com/glincker/levelrail/issues/1947)) ([4e7d16d](https://github.com/glincker/levelrail/commit/4e7d16d8094ca77782f712de0ba761ef5138aec1))
+* **nodes:** connect a Hostinger account, list its machines and add them as nodes over SSH with the host key confirmed ([4e7d16d](https://github.com/glincker/levelrail/commit/4e7d16d8094ca77782f712de0ba761ef5138aec1))
+* **security:** short lived single use pairing codes with a revoke list, unused token cleanup after a dry run ([4e7d16d](https://github.com/glincker/levelrail/commit/4e7d16d8094ca77782f712de0ba761ef5138aec1))
+* **sleep:** asleep badge, filter and home card with measured savings ([4e7d16d](https://github.com/glincker/levelrail/commit/4e7d16d8094ca77782f712de0ba761ef5138aec1))
+* **sleep:** measured memory and CPU savings with a suggestion on the app overview ([4e7d16d](https://github.com/glincker/levelrail/commit/4e7d16d8094ca77782f712de0ba761ef5138aec1))
+* **status:** own subdomain with DNS, certificate checks and renewal, rebuilt settings and public page ([4e7d16d](https://github.com/glincker/levelrail/commit/4e7d16d8094ca77782f712de0ba761ef5138aec1))
+* **trust:** trusted image signer list with a test check, offline audit export verification, masked preview seeds ([4e7d16d](https://github.com/glincker/levelrail/commit/4e7d16d8094ca77782f712de0ba761ef5138aec1))
+* **ui:** one health verdict on every badge, in place fixes, charts with deploy markers ([4e7d16d](https://github.com/glincker/levelrail/commit/4e7d16d8094ca77782f712de0ba761ef5138aec1))
+* **ui:** sign-in only offers what will work, with clearer recovery and approval ([4e7d16d](https://github.com/glincker/levelrail/commit/4e7d16d8094ca77782f712de0ba761ef5138aec1))
+* **ux:** shortcut sheet on ?, copy a list view as a link or CLI command, CSV export, column chooser, slow load hint ([4e7d16d](https://github.com/glincker/levelrail/commit/4e7d16d8094ca77782f712de0ba761ef5138aec1))
+
+
+### Bug Fixes
+
+* **ui:** restart totals, uptime load errors, failed deploys behind a serving release, restart button ([4e7d16d](https://github.com/glincker/levelrail/commit/4e7d16d8094ca77782f712de0ba761ef5138aec1))
+
+
+### Documentation
+
+* fix the getting started page so the docs site deploys ([#1945](https://github.com/glincker/levelrail/issues/1945)) ([cab66f5](https://github.com/glincker/levelrail/commit/cab66f5de6b4182a6bd71305aa066bd9df5cff17))
+* make the main guides easy to scan and add what is new ([#1944](https://github.com/glincker/levelrail/issues/1944)) ([cd5b2d9](https://github.com/glincker/levelrail/commit/cd5b2d986b716037b12e3727ad3cae24cfacc90f))
+* rebuild migration guides around what users do, add AI agent path ([#1940](https://github.com/glincker/levelrail/issues/1940)) ([8e462da](https://github.com/glincker/levelrail/commit/8e462dad9be7b0dbc9c6d5cb71137235cd6479e7))
+
 ## [1.6.1](https://github.com/glincker/levelrail/compare/v1.6.0...v1.6.1) (2026-12-07)
 
 
