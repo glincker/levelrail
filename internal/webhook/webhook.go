@@ -64,6 +64,8 @@ const (
 	HeaderGitHubDelivery    = "X-GitHub-Delivery"
 	HeaderGitLabEventUUID   = "X-Gitlab-Event-Uuid"
 	HeaderGiteaDelivery     = "X-Gitea-Delivery"
+	HeaderGogsDelivery      = "X-Gogs-Delivery"
+	HeaderIdempotencyKey    = "Idempotency-Key"
 	HeaderBitbucketRequest  = "X-Request-Uuid"
 )
 

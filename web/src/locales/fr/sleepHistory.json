@@ -17,12 +17,8 @@
     "asleep7d": "En veille, 7 jours",
     "asleep30d": "En veille, 30 jours",
     "wakes7d": "Réveils, 7 jours",
-    "avgLatency": "Réveil moyen",
-    "p95Latency": "5 % de réveils les plus lents",
     "lastSlept": "Dernière mise en veille",
     "lastWoke": "Dernier réveil",
-    "memorySaved": "Mémoire économisée, 30 jours",
-    "memorySavedValue": "{{value}} Gio-heures",
     "none": "Aucun pour l'instant"
   },
   "events": {
@@ -43,7 +39,8 @@
       "schedule": "Planification",
       "deploy": "Deploy",
       "api": "API",
-      "port": "Trafic sur un port publié"
+      "port": "Trafic sur un port publié",
+      "stack": "Avec sa stack"
     },
     "columns": {
       "when": "Quand",
@@ -67,5 +64,76 @@
   "badge": {
     "title": "En veille, se réveille à la prochaine requête",
     "asleepFor": "En veille depuis {{duration}}"
+  },
+  "savings": {
+    "saved7d": "Économisé, 7 jours",
+    "saved30d": "Économisé, 30 jours",
+    "asleepSince": "En veille depuis",
+    "awakeSince": "Active depuis",
+    "measuredUse": "{{size}} de mémoire utilisés, mesurés juste avant la dernière mise en veille",
+    "memory": "{{value}} Gio-heures de mémoire",
+    "cpu": "{{value}} cœur-heures de CPU",
+    "line": "{{saved}} (en veille {{asleep}})",
+    "unknown": "Inconnu (en veille {{asleep}}, aucune mesure avant la veille)",
+    "partial": "Mesuré sur {{measured}} de cette durée."
+  },
+  "overview": {
+    "title": "Veille en cas d'inactivité"
+  },
+  "suggestion": {
+    "detail": "Aucune requête depuis {{period}} pour {{size}} de mémoire occupée. L'application s'arrêterait après {{minutes}} minutes calmes et redémarrerait à la requête suivante.",
+    "period": {
+      "day_one": "{{count}} jour",
+      "day_other": "{{count}} jours",
+      "hour_one": "{{count}} heure",
+      "hour_other": "{{count}} heures",
+      "minute_one": "{{count}} minute",
+      "minute_other": "{{count}} minutes"
+    }
+  },
+  "page": {
+    "on": "Activée",
+    "off": "Désactivée",
+    "heroLabel": "État de la veille",
+    "state": {
+      "asleep": "En veille",
+      "awake": "Éveillée",
+      "off": "La veille est désactivée",
+      "blocked": "Veille impossible pour l'instant"
+    },
+    "asleepBody": "N'utilise ni mémoire ni CPU. La prochaine requête la démarre.",
+    "awakeBody": "S'arrête après {{minutes}} minutes calmes et redémarre à la prochaine requête.",
+    "offBody": "Arrêtez cette app quand personne ne l'utilise. La prochaine requête la redémarre.",
+    "blockedBody": "À corriger d'abord : {{titles}}",
+    "settings": "Réglages",
+    "settingsHint": "Délai d'inactivité, mise en attente des requêtes, réveil par port et chemins ignorés.",
+    "cta": {
+      "error": "Impossible de modifier la veille",
+      "wakeHint": "Démarre l'app maintenant sans attendre une requête.",
+      "nowHint": "Arrête l'app maintenant. La prochaine requête la démarre.",
+      "turnOn": "Activer à {{minutes}} min",
+      "turnOnHint": "L'app s'arrête après {{minutes}} minutes sans requête. Vous pouvez modifier ou désactiver cela à tout moment."
+    },
+    "tiles": {
+      "unknown": "Inconnu",
+      "memoryUnit": "Gio-heures",
+      "asleepFor": "en veille {{duration}}",
+      "savedInfo": "Mémoire mesurée juste avant la veille, multipliée par la durée de veille. Rien n'est estimé.",
+      "share": "En veille, 7 derniers jours",
+      "shareLabel": "En veille {{percent}}% des 7 derniers jours",
+      "shareInfo": "Part des 7 derniers jours pendant laquelle l'app était arrêtée.",
+      "wake": "Réveil typique",
+      "wakeInfo": "Durée médiane jusqu'à disponibilité sur les réveils récents.",
+      "p95": "5% les plus lents : {{value}}",
+      "samples_one": "Médiane du dernier réveil mesuré ({{count}})",
+      "samples_many": "Médiane des {{count}} derniers réveils mesurés",
+      "samples_other": "Médiane des {{count}} derniers réveils mesurés"
+    },
+    "idleHelp": "Durée sans requête avant l'arrêt de l'app",
+    "activity": "Ce qui la maintient éveillée",
+    "sheetHelp": "Délai d'inactivité, mise en attente des requêtes, réveil par port et chemins qui ne comptent pas comme trafic.",
+    "static": "Un site statique n'a pas de conteneur, il n'y a donc rien à mettre en veille.",
+    "open": "Ouvrir l'onglet Veille",
+    "pointer": "Arrêtez cette app quand personne ne l'utilise, dans l'onglet Veille."
   }
 }

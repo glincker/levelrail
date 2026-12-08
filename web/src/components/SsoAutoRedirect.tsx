@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { loginOptionsQueryOptions } from '../queries/signIn'
 import { getStoredUsername } from '../lib/authStore'
+import { withReturnPath } from '../lib/connectionState'
 import { Alert, AlertDescription } from './ui/alert'
 import { Button } from './ui/button'
 import { PROVIDER_NAMES } from '../lib/oauthProviders'
@@ -46,7 +47,11 @@ export function SsoAutoRedirect({
     const timer = window.setTimeout(() => {
       started.current = true
       markAttempt()
-      navigate(`/api/v1/auth/oauth/${encodeURIComponent(provider)}/start`)
+      navigate(
+        withReturnPath(
+          `/api/v1/auth/oauth/${encodeURIComponent(provider)}/start`,
+        ),
+      )
     }, SSO_REDIRECT_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [active, provider, navigate])

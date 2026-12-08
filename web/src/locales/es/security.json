@@ -30,7 +30,8 @@
     "critical": "Crítica",
     "high": "Alta",
     "medium": "Media",
-    "low": "Baja"
+    "low": "Baja",
+    "info": "Info"
   },
   "status": {
     "pass": "Correcto",
@@ -255,6 +256,11 @@
       "pass": "Todos los dominios tienen un certificado público",
       "why": "Los navegadores muestran advertencias en estos dominios, lo que acostumbra a la gente a ignorarlas."
     },
+    "tls_min_version_low": {
+      "title": "La versión mínima de TLS es inferior a 1.2",
+      "pass": "La versión mínima de TLS es 1.2 o superior",
+      "why": "Las versiones anteriores a TLS 1.2 tienen debilidades conocidas y casi ningún cliente las necesita ya."
+    },
     "hsts_off": {
       "title": "HSTS está desactivado aunque hay certificados reales",
       "pass": "HSTS está activado o aún no hace falta",
@@ -349,6 +355,26 @@
       "title": "Las actualizaciones automáticas de seguridad están desactivadas",
       "pass": "Las actualizaciones automáticas de seguridad están activas",
       "why": "Los fallos conocidos siguen abiertos hasta que alguien parchea a mano."
+    },
+    "tls_min_version_low": {
+      "title": "Minimum TLS version is below 1.2",
+      "pass": "The minimum TLS version is 1.2 or newer",
+      "why": "TLS 1.0 and 1.1 have known weaknesses and should not be offered to visitors."
+    },
+    "token_max_ttl_high": {
+      "title": "Short-lived token cap is unset or above 30 days",
+      "pass": "Short-lived tokens are capped at 30 days or less",
+      "why": "A long cap lets a token minted with a ttl stay valid for weeks. A short cap keeps leaked tokens useless quickly."
+    },
+    "tls_cipher_compatible": {
+      "title": "Compatible cipher profile is on",
+      "pass": "The modern cipher profile is in use",
+      "why": "The compatible profile adds older CBC suites for legacy clients. Switch back to modern when none of your visitors need them."
+    },
+    "unsigned_images_allowed": {
+      "title": "Unsigned images are allowed",
+      "pass": "Deploys require a signed image",
+      "why": "Any image can be deployed without proof of who built it. Require a trusted signature in the deploy policies."
     }
   },
   "actions": {

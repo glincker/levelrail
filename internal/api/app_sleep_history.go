@@ -86,6 +86,11 @@ func wakeRequestEvent(r *http.Request, name string, slept, now time.Time) store.
 // finishWake stamps the wake's latency once the app is healthy, or records a
 // wake_failed row when it never became ready within the hold timeout.
 func (rt *Router) finishWake(ctx context.Context, name string, id int64, start time.Time, hold time.Duration, ready bool, reason string) {
+	rt.settleWake(ctx, name, id, start, hold, ready, reason, false)
+}
+
+// settleWake is finishWake; late means the extra watch after a hold timeout already ran.
+func (rt *Router) settleWake(ctx context.Context, name string, id int64, start time.Time, hold time.Duration, ready bool, reason string, late bool) {
 	s := rt.sleepEvents()
 	if s == nil || id == 0 {
 		return
@@ -96,7 +101,40 @@ func (rt *Router) finishWake(ctx context.Context, name string, id int64, start t
 		}
 		return
 	}
-	rt.recordSleepEvent(ctx, store.SleepEvent{ServiceName: name, Kind: store.SleepEventWakeFailed, At: time.Now(), Reason: reason, Detail: "app was not healthy within " + hold.String(), Actor: "system"})
+	// A hold that ran out is not a failed wake by itself: keep watching up to the cap.
+	cfg := appsleep.ConfigFromEnv(nil)
+	if left := cfg.HoldMax - time.Since(start); !late && left > 0 {
+		go func() {
+			ctx := context.WithoutCancel(ctx)
+			_, ready := rt.holdUntilReady(ctx, name, "", start, left, cfg.WakeProbeInterval)
+			rt.settleWake(ctx, name, id, start, hold, ready, reason, true)
+		}()
+		return
+	}
+	detail := "app was not healthy within " + hold.String()
+	// The reconciler may already have recorded this wake's real cause.
+	if r, ok := s.(interface {
+		RecordWakeFailure(ctx context.Context, name, detail string, since time.Time) (bool, error)
+	}); ok {
+		if _, err := r.RecordWakeFailure(ctx, name, detail, start); err != nil {
+			rt.logger.Warn("api: record wake failure failed", slog.String("app", name), slog.String("error", err.Error()))
+		}
+		return
+	}
+	rt.recordSleepEvent(ctx, store.SleepEvent{ServiceName: name, Kind: store.SleepEventWakeFailed, At: time.Now(), Reason: reason, Detail: detail, Actor: "system"})
+}
+
+// holdWithStableWindow adds the app's deploy stability window to hold, capped
+// at HoldMax: a changed release is not Ready until it has stayed up that long.
+func (rt *Router) holdWithStableWindow(ctx context.Context, name string, cfg appsleep.Config, hold time.Duration) time.Duration {
+	eff := rt.deployGateDefaults
+	if rt.deployGate != nil {
+		_, eff, _ = rt.effectiveSafety(ctx, name)
+	}
+	if eff.StableWindow <= 0 {
+		return hold
+	}
+	return min(hold+eff.StableWindow, max(cfg.HoldMax, hold))
 }
 
 // watchWake measures a wake's latency in the background for callers that
@@ -106,10 +144,12 @@ func (rt *Router) watchWake(name string, id int64, start time.Time, reason strin
 		return
 	}
 	cfg := appsleep.ConfigFromEnv(nil)
-	hold := cfg.HoldTimeout(rt.wakeTiming(context.Background(), name).ReadyP95Ms)
+	hold := rt.holdWithStableWindow(context.Background(), name, cfg, cfg.HoldTimeout(rt.wakeTiming(context.Background(), name).ReadyP95Ms))
 	go func() {
 		ctx := context.Background()
-		rt.finishWake(ctx, name, id, start, hold, rt.holdUntilReady(ctx, name, start, hold, cfg.WakeProbeInterval), reason)
+		phases, ready := rt.holdUntilReady(ctx, name, "", start, hold, cfg.WakeProbeInterval)
+		rt.recordWakePhases(ctx, id, phases)
+		rt.finishWake(ctx, name, id, start, hold, ready, reason)
 	}()
 }
 
@@ -125,19 +165,25 @@ type sleepEventResource struct {
 	DurationSeconds *int64    `json:"duration_seconds,omitempty"`
 	WakeLatencyMs   *int64    `json:"wake_latency_ms,omitempty"`
 	Actor           string    `json:"actor"`
+	MemoryBytes     *int64    `json:"memory_bytes,omitempty"`
+	CPUPercent      *float64  `json:"cpu_percent,omitempty"`
+	AppReadyMs      *int64    `json:"app_ready_ms,omitempty"`
+	RouteMs         *int64    `json:"route_ms,omitempty"`
 }
 
 type sleepStatsResource struct {
-	CurrentlyAsleepSince *time.Time `json:"currently_asleep_since,omitempty"`
-	AsleepSeconds7d      int64      `json:"asleep_seconds_7d"`
-	AsleepSeconds30d     int64      `json:"asleep_seconds_30d"`
-	WakeCount7d          int        `json:"wake_count_7d"`
-	AvgWakeLatencyMs     *int64     `json:"avg_wake_latency_ms,omitempty"`
-	P95WakeLatencyMs     *int64     `json:"p95_wake_latency_ms,omitempty"`
-	LastSleptAt          *time.Time `json:"last_slept_at,omitempty"`
-	LastWokeAt           *time.Time `json:"last_woke_at,omitempty"`
-	LastWakeReason       string     `json:"last_wake_reason,omitempty"`
-	// MemoryGiBHoursSaved30d is the memory limit times asleep hours; absent without a limit.
+	CurrentlyAsleepSince *time.Time           `json:"currently_asleep_since,omitempty"`
+	AsleepSeconds7d      int64                `json:"asleep_seconds_7d"`
+	AsleepSeconds30d     int64                `json:"asleep_seconds_30d"`
+	WakeCount7d          int                  `json:"wake_count_7d"`
+	AvgWakeLatencyMs     *int64               `json:"avg_wake_latency_ms,omitempty"`
+	P95WakeLatencyMs     *int64               `json:"p95_wake_latency_ms,omitempty"`
+	LastSleptAt          *time.Time           `json:"last_slept_at,omitempty"`
+	LastWokeAt           *time.Time           `json:"last_woke_at,omitempty"`
+	LastWakeReason       string               `json:"last_wake_reason,omitempty"`
+	Savings7d            sleepSavingsResource `json:"savings_7d"`
+	Savings30d           sleepSavingsResource `json:"savings_30d"`
+	// MemoryGiBHoursSaved30d is deprecated: it mirrors savings_30d.memory_gib_hours for older clients.
 	MemoryGiBHoursSaved30d *float64 `json:"memory_gib_hours_saved_30d,omitempty"`
 }
 
@@ -151,22 +197,21 @@ type sleepHistoryResource struct {
 	IdleLimits sleepIdleLimits    `json:"idle_limits"`
 }
 
-func toSleepStatsResource(st store.SleepStats, memLimit int64) sleepStatsResource {
+func toSleepStatsResource(st store.SleepStats) sleepStatsResource {
 	out := sleepStatsResource{
 		CurrentlyAsleepSince: st.CurrentlyAsleepSince, AsleepSeconds7d: st.AsleepSeconds7d, AsleepSeconds30d: st.AsleepSeconds30d,
 		WakeCount7d: st.WakeCount7d, AvgWakeLatencyMs: st.AvgWakeLatencyMs, P95WakeLatencyMs: st.P95WakeLatencyMs,
 		LastSleptAt: st.LastSleptAt, LastWokeAt: st.LastWokeAt, LastWakeReason: st.LastWakeReason,
+		Savings7d: toSleepSavingsResource(st.Savings7d), Savings30d: toSleepSavingsResource(st.Savings30d),
 	}
-	if memLimit > 0 {
-		v := float64(memLimit) / bytesPerGiB * float64(st.AsleepSeconds30d) / 3600
-		out.MemoryGiBHoursSaved30d = &v
-	}
+	out.MemoryGiBHoursSaved30d = out.Savings30d.MemoryGiBHours
 	return out
 }
 
 func toSleepEventResource(e store.SleepEvent) sleepEventResource {
 	return sleepEventResource{ID: e.ID, Kind: e.Kind, At: e.At.UTC(), Reason: e.Reason, IdleMinutes: e.IdleMinutes, TriggerPath: e.TriggerPath,
-		TriggerSource: e.TriggerSource, Detail: e.Detail, DurationSeconds: e.DurationSeconds, WakeLatencyMs: e.WakeLatencyMs, Actor: e.Actor}
+		TriggerSource: e.TriggerSource, Detail: e.Detail, DurationSeconds: e.DurationSeconds, WakeLatencyMs: e.WakeLatencyMs, Actor: e.Actor,
+		MemoryBytes: e.MemoryBytes, CPUPercent: e.CPUPercent, AppReadyMs: e.AppReadyMs, RouteMs: e.RouteMs}
 }
 
 // parseSleepSince reads "7d", "36h" or an RFC3339 time; empty means no bound.
@@ -229,11 +274,7 @@ func (rt *Router) handleAppSleepHistory(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: sleep history: setting", err, slog.String("name", name))
 		return
 	}
-	var memLimit int64
-	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && svc.Resources != nil {
-		memLimit = svc.Resources.MemoryBytes
-	}
-	out := sleepHistoryResource{Enabled: setting.IdleMinutes > 0, Sleeping: setting.Sleeping, Events: make([]sleepEventResource, 0, len(events)), Stats: toSleepStatsResource(stats, memLimit), WakeTiming: toWakeTimingResource(rt.wakeTiming(r.Context(), name)), IdleLimits: currentIdleLimits()}
+	out := sleepHistoryResource{Enabled: setting.IdleMinutes > 0, Sleeping: setting.Sleeping, Events: make([]sleepEventResource, 0, len(events)), Stats: toSleepStatsResource(stats), WakeTiming: toWakeTimingResource(rt.wakeTiming(r.Context(), name)), IdleLimits: currentIdleLimits()}
 	for _, e := range events {
 		out.Events = append(out.Events, toSleepEventResource(e))
 	}
@@ -306,10 +347,7 @@ func (rt *Router) handleSleepOverview(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		saver := sleepSaver{Name: a.ServiceName, AsleepSeconds7d: st.AsleepSeconds7d, WakeCount7d: st.WakeCount7d}
-		if lim := limits[a.ServiceName]; lim > 0 {
-			v := float64(lim) / bytesPerGiB * float64(st.AsleepSeconds7d) / 3600
-			saver.GiBHoursSaved7d = &v
-		}
+		saver.GiBHoursSaved7d = toSleepSavingsResource(st.Savings7d).MemoryGiBHours
 		out.TopSavers = append(out.TopSavers, saver)
 	}
 	sort.Slice(out.Sleeping, func(i, j int) bool { return out.Sleeping[i].Since.Before(*out.Sleeping[j].Since) })

@@ -129,3 +129,10 @@
   height: 900
   wait: 4000
   javascript: "__CHROME_JS__; new Promise((done) => { const m = [...document.querySelectorAll('button')].find(e => (e.textContent || '').trim() === 'Manage'); if (m) m.click(); setTimeout(() => { const i = [...document.querySelectorAll('[role=menuitem]')].find(e => /import yaml/i.test(e.textContent || '')); if (i) i.click(); setTimeout(done, 1200); }, 800); })"
+
+- output: __OUT_DIR__/status-page-settings.png
+  url: __BASE_URL__/settings/status-page
+  width: 1440
+  height: 900
+  wait: 3500
+  javascript: "__CHROME_JS__"

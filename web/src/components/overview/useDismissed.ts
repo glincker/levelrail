@@ -1,24 +1,26 @@
 import { useState } from 'react'
 
-const key = (app: string) => `overview.dismissed.${app}`
+const sessionKey = (app: string) => `overview.dismissed.${app}`
 
-function read(app: string): Set<string> {
+function read(key: string): string[] {
   try {
-    const raw = sessionStorage.getItem(key(app))
-    return new Set(raw ? (JSON.parse(raw) as string[]) : [])
+    const raw = sessionStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as string[]) : []
   } catch {
-    return new Set()
+    return []
   }
 }
 
-/** Suggestion ids the user dismissed, remembered for this browser session. */
+/** Suggestion ids the user dismissed for this session. */
 export function useDismissed(app: string) {
-  const [dismissed, setDismissed] = useState(() => read(app))
+  const [dismissed, setDismissed] = useState(
+    () => new Set(read(sessionKey(app))),
+  )
   const dismiss = (id: string) => {
     const next = new Set(dismissed).add(id)
     setDismissed(next)
     try {
-      sessionStorage.setItem(key(app), JSON.stringify([...next]))
+      sessionStorage.setItem(sessionKey(app), JSON.stringify([...next]))
     } catch {
       // storage unavailable: dismissal lasts for this render tree only
     }

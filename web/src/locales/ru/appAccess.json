@@ -62,7 +62,8 @@
     "down": "Не отвечает",
     "unchecked": "Не проверено",
     "checking": "Проверка",
-    "stopped": "Не запущено"
+    "stopped": "Не запущено",
+    "asleep": "Спит"
   },
   "security": {
     "secure": "Защищено",

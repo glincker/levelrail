@@ -82,7 +82,10 @@
         "resources": "Ressources",
         "health": "Contrôle de santé"
       }
-    }
+    },
+    "lostLabel": "What is lost",
+    "lost": "{{database}}: writes since the snapshot are not restored (unknown, about {{minutes}} minutes of writes). The original database is kept.",
+    "typeToConfirm": "Type {{name}} to confirm"
   },
   "autoRollbackSloBurn": {
     "title": "Rollback automatique en cas de consommation du SLO",
@@ -342,15 +345,14 @@
     "badgeAsleep": "En veille",
     "fleetTitle": "Apps en veille",
     "fleetSummary": "{{sleeping}} apps en veille sur {{enabled}}",
-    "fleetEmpty": "Aucune app ne se met encore en veille en cas d'inactivité. Activez-la depuis l'onglet Deploys d'une app pour libérer sa mémoire quand personne ne la visite.",
+    "fleetEmpty": "Aucune app ne se met encore en veille en cas d'inactivité. Activez-la depuis l'onglet Veille d'une app pour libérer sa mémoire quand personne ne la visite.",
     "sleepNow": "Mettre en veille maintenant",
     "sleepNowHelp": "Arrête l'app maintenant au lieu d'attendre la durée d'inactivité. La prochaine requête la démarre.",
     "fleetEmptyShort": "Rien n'est encore en veille",
-    "fleetReclaimedLabel": "de mémoire non utilisée",
     "fleetBrowseApps": "Choisir des apps",
     "fleetAllAwake": "Chaque app avec la veille activée est active en ce moment.",
     "fleetMore": "et {{count}} autres en veille",
-    "fleetNoLimits": "Ces apps n'ont pas de limite de mémoire, donc la mémoire qu'elles libèrent ne peut pas être estimée. Définissez une limite sur chaque app pour la voir ici.",
+    "fleetNoLimits": "Aucune utilisation n'a été mesurée avant la veille de ces applications, la mémoire libérée est donc inconnue.",
     "status": {
       "ready": "Prête à être activée",
       "blocked": "Bloquée",
@@ -371,7 +373,6 @@
       "last": "Le dernier réveil a pris {{last}}.",
       "overBudget": "Un réveil peut dépasser les {{budget}} d'attente du proxy : les visiteurs verront d'abord une page de réveil."
     },
-    "frees": "Libère environ {{size}} en veille",
     "checklistLabel": "Éligibilité à la veille",
     "blockedPrefix": "Bloque la veille : ",
     "warnPrefix": "Avertissement : ",

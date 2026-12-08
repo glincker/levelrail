@@ -212,12 +212,14 @@ func (rt *Router) handleSetDomainAuthGate(w http.ResponseWriter, r *http.Request
 		if !rt.saveExternalAuthGate(w, r, row) {
 			return
 		}
+		rt.applyAccessChange(r.Context(), domain)
 		rt.writeDomainAuthGate(w, r, domain)
 		return
 	}
 	if !rt.saveBuiltinAuthGate(w, r, domain, req) {
 		return
 	}
+	rt.applyAccessChange(r.Context(), domain)
 	rt.writeDomainAuthGate(w, r, domain)
 }
 
@@ -299,5 +301,6 @@ func (rt *Router) handleClearDomainAuthGate(w http.ResponseWriter, r *http.Reque
 		rt.internalError(w, "api: clear domain auth gate failed", err, slog.String("domain", domain))
 		return
 	}
+	rt.applyAccessChange(r.Context(), domain)
 	writeJSON(w, http.StatusOK, toDomainAuthGateResource(domain, store.DomainAuthGate{}, false))
 }

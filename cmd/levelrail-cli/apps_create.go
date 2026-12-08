@@ -1050,7 +1050,7 @@ func reportError(stdout, stderr io.Writer, jsonOut bool, err error) int {
 	}
 	if isAPI {
 		if apiErr.Fix != "" {
-			_, _ = fmt.Fprintf(stderr, "fix: %s\n", apiErr.Fix)
+			_, _ = fmt.Fprintf(stderr, "next: %s\n", apiErr.Fix)
 		} else if hint := publishedPortHint(apiErr.Code); hint != "" {
 			_, _ = fmt.Fprintf(stderr, "hint: %s\n", hint)
 		}

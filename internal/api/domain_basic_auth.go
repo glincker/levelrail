@@ -199,6 +199,7 @@ func (rt *Router) handleSetDomainBasicAuth(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	rt.applyAccessChange(r.Context(), domain)
 	auth, found, err := rt.domainBasicAuth.GetDomainBasicAuth(r.Context(), domain)
 	if err != nil {
 		rt.internalError(w, "api: get domain basic auth failed", err, slog.String("domain", domain))
@@ -231,5 +232,6 @@ func (rt *Router) handleClearDomainBasicAuth(w http.ResponseWriter, r *http.Requ
 		rt.internalError(w, "api: clear domain basic auth failed", err, slog.String("domain", domain))
 		return
 	}
+	rt.applyAccessChange(r.Context(), domain)
 	writeJSON(w, http.StatusOK, domainBasicAuthResource{Domain: domain})
 }

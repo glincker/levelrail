@@ -11,6 +11,7 @@ import {
 import type { ComponentType } from 'react'
 import { sortTimeline } from '../lib/timeline'
 import type { TimelineEvent, TimelineKind } from '../types/investigate'
+import { formatDateTime } from '@/lib/formatDate'
 
 type IconType = ComponentType<{
   className?: string
@@ -85,7 +86,7 @@ export function WhatChangedTimeline({
                 dateTime={e.at}
                 className="text-xs text-muted-foreground tabular-nums"
               >
-                {new Date(e.at).toLocaleString()}
+                {formatDateTime(new Date(e.at))}
               </time>
             </div>
           </li>

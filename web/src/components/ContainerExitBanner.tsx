@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { CircleStopGlassIcon } from '@thesvg/ui-react'
+import { formatDateTime } from '@/lib/formatDate'
 export interface ContainerExitBannerProps {
   exitCode?: number
   oomKilled?: boolean
@@ -34,7 +35,7 @@ export function ContainerExitBanner({
   showHint = false,
 }: ContainerExitBannerProps) {
   const { t } = useTranslation('observability')
-  const time = finishedAt ? new Date(finishedAt).toLocaleString() : ''
+  const time = finishedAt ? formatDateTime(new Date(finishedAt)) : ''
   return (
     <div
       role="status"

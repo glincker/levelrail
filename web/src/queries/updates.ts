@@ -89,6 +89,8 @@ export interface UpdatePreflight {
   checks: UpgradeCheck[]
   blocked: boolean
   waiting?: boolean
+  blockers?: { code: string; name: string; message: string; command: string }[]
+  verdict?: 'go' | 'no_go'
   release_published_at?: string
   upgrade_command: string
   rollback_command: string

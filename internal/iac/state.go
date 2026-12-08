@@ -41,6 +41,7 @@ type State struct {
 	nodes             map[string]*liveNode
 	nodeDupes         map[string]bool
 	nodeNames         map[string]string
+	profiles          map[string]wireProfile
 	// settings maps a declared key to its live value; nil means the key is unknown.
 	settings   map[string]*liveSetting
 	apps       map[string]*liveApp
@@ -83,7 +84,7 @@ func envKey(project, name string) string { return project + "/" + name }
 func newState() *State {
 	return &State{
 		projects: map[string]wireProject{}, projectsByID: map[string]wireProject{}, envs: map[string]wireEnvironment{}, envsByID: map[string]wireEnvironment{},
-		tags: map[string]wireTag{}, credentials: map[string]bool{}, databases: map[string]wireDatabase{}, backupTargets: map[string]wireBackupTarget{}, backupTargetNames: map[string]string{}, nodes: map[string]*liveNode{}, nodeDupes: map[string]bool{}, nodeNames: map[string]string{}, settings: map[string]*liveSetting{}, apps: map[string]*liveApp{}, lbs: map[string]wireLB{}, domains: map[string]*liveDomain{},
+		tags: map[string]wireTag{}, credentials: map[string]bool{}, databases: map[string]wireDatabase{}, backupTargets: map[string]wireBackupTarget{}, backupTargetNames: map[string]string{}, nodes: map[string]*liveNode{}, nodeDupes: map[string]bool{}, nodeNames: map[string]string{}, profiles: map[string]wireProfile{}, settings: map[string]*liveSetting{}, apps: map[string]*liveApp{}, lbs: map[string]wireLB{}, domains: map[string]*liveDomain{},
 		pipelines: map[string]map[string]wirePipeline{}, alerts: map[string]map[string]wireAlert{}, channels: map[string]string{},
 		projectEnv: map[string]map[string]string{}, envEnv: map[string]map[string]string{}, managed: map[string]bool{}, protected: map[string]bool{}, compose: map[string]*liveCompose{}, denied: map[string]error{}, envsLoaded: map[string]bool{},
 	}
@@ -228,6 +229,9 @@ func (l loader) base(ctx context.Context, res []*Resource) error {
 		return err
 	}
 	if err := l.nodes(ctx, res); err != nil {
+		return err
+	}
+	if err := l.connectionProfiles(ctx, res); err != nil {
 		return err
 	}
 	if err := l.settings(ctx, res); err != nil {

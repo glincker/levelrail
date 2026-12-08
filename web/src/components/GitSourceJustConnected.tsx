@@ -1,3 +1,4 @@
+import { absoluteUrl } from '@/lib/utils'
 import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
 import { CheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -40,7 +41,7 @@ export function GitSourceJustConnected({
           <GitSourceCopyField
             id="git-source-webhook-url"
             label={t('justConnected.webhookUrl')}
-            value={`${window.location.origin}${resource.webhook_url}`}
+            value={absoluteUrl(resource.webhook_url)}
           />
           {resource.webhook_secret ? (
             <GitSourceCopyField

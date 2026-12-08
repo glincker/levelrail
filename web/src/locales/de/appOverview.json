@@ -84,15 +84,14 @@
   "summary": {
     "lastChange": "Letzte Änderung:",
     "by": "von {{actor}}",
-    "unknownActor": "von unbekannt",
     "fix": {
       "node": "Server prüfen",
       "deployLog": "Fehlgeschlagenes Deployment ansehen",
       "health": "Fehlgeschlagene Prüfung ansehen"
     },
     "label": "App-Zusammenfassung",
-    "noMessage": "Keine Commit-Nachricht",
-    "none": "Noch nicht deployt"
+    "none": "Noch nicht deployt",
+    "redeploy": "Erneutes Deployment"
   },
   "state": {
     "succeeded": "Erfolgreich",
@@ -196,13 +195,15 @@
       "down": "Die App ist gestoppt oder nicht bereit, deshalb antwortet diese Adresse noch nicht.",
       "waiting_dns": "Warten auf DNS: Die Domain zeigt noch nicht hierher.",
       "local_only": "Diese Adresse funktioniert nur auf diesem Computer.",
-      "unknown": "Die App-Adresse konnte noch nicht geprüft werden."
+      "unknown": "Die App-Adresse konnte noch nicht geprüft werden.",
+      "asleep": "Die App schläft. Die nächste Anfrage startet sie."
     },
     "chip": {
       "down": "Nicht bereit",
       "waiting_dns": "Wartet auf DNS",
       "local_only": "Nur dieser Computer",
-      "unknown": "Ungeprüft"
+      "unknown": "Ungeprüft",
+      "asleep": "Schläft"
     },
     "qr": {
       "open": "QR-Code anzeigen",

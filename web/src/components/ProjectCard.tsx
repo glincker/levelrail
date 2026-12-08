@@ -16,11 +16,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { InlineEdit } from '@/components/ui/inline-edit'
 import { RESOURCE_CARD_LINK, ResourceCard } from '@/components/ui/resource-card'
 import { useAbilities } from '@/hooks/useAbilities'
 import { formatRelativeTime } from '@/lib/relativeTime'
 import { DeleteProjectDialog } from './DeleteProjectDialog'
 import { CloneProjectDialog } from './projects/CloneProjectDialog'
+import { useRenameProject } from '../queries/projects'
 import type { ProjectResource } from '../types/projectDetail'
 
 export function ProjectCard({
@@ -37,6 +39,7 @@ export function ProjectCard({
   const [dialog, setDialog] = useState<'clone' | 'delete' | null>(null)
   const PinIcon = pinned ? PinGlassIcon : PinGlassOutlineIcon
   const canWrite = can('write')
+  const rename = useRenameProject()
   return (
     <>
       <ResourceCard
@@ -44,13 +47,32 @@ export function ProjectCard({
         fallbackName={project.name}
         logo={<FolderGlassIcon aria-hidden="true" />}
         title={
-          <Link
-            to="/projects/$id"
-            params={{ id: project.id }}
-            className={RESOURCE_CARD_LINK}
-          >
-            {project.name}
-          </Link>
+          canWrite ? (
+            <span className="flex min-w-0 items-center">
+              <InlineEdit
+                value={project.name}
+                label={t('projectsPage.card.rename', { name: project.name })}
+                className="relative z-10 font-medium"
+                onSave={async (name) => {
+                  await rename.mutateAsync({ id: project.id, name })
+                }}
+              />
+              <Link
+                to="/projects/$id"
+                params={{ id: project.id }}
+                className={RESOURCE_CARD_LINK}
+                aria-label={project.name}
+              />
+            </span>
+          ) : (
+            <Link
+              to="/projects/$id"
+              params={{ id: project.id }}
+              className={RESOURCE_CARD_LINK}
+            >
+              {project.name}
+            </Link>
+          )
         }
         badges={
           pinned ? (

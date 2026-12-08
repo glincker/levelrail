@@ -86,6 +86,7 @@ function renderCard(attempts: DeployAttempt[]) {
     <QueryClientProvider client={new QueryClient()}>
       <I18nextProvider i18n={testI18n}>
         <DeployFailureSummaryCard
+          onViewLogs={() => undefined}
           appName="web"
           attempt={failed}
           attempts={attempts}

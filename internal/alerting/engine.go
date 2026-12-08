@@ -162,6 +162,7 @@ type Engine struct {
 
 	changes     ChangeSource
 	changesLink func(app string) string
+	actionLinks *ActionLinks
 
 	slo         SLOPolicy
 	sloThrottle *domainHealthThrottle
@@ -1043,7 +1044,7 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 
 	ev := Event{Rule: r, Resolved: resolved}
 	if (r.Kind == KindCrashloop || r.Kind == KindOOMKilled) && !resolved {
-		ev.LogLines = e.fetchRecentLogLines(ctx, r.ResourceID)
+		ev.LogLines = e.fetchRecentLogLines(ctx, r.target())
 	}
 	if (r.Kind == KindCertExpiry || r.Kind == KindCertExpiring || r.Kind == KindCertRenewalStalled || r.Kind == KindParkedDomainCertExpiry) && !resolved {
 		ev.CertNotices = certNotices
@@ -1104,7 +1105,7 @@ func (e *Engine) attachChanges(ctx context.Context, ev *Event) {
 	if e.changes == nil {
 		return
 	}
-	app, ok := strings.CutPrefix(ev.Rule.ResourceID, "service:")
+	app, ok := strings.CutPrefix(ev.Rule.target(), "service:")
 	if !ok || app == "" {
 		return
 	}
@@ -1114,7 +1115,11 @@ func (e *Engine) attachChanges(ctx context.Context, ev *Event) {
 		ev.ChangesLink = e.changesLink(app)
 		ev.LogsLink, ev.DeployLink = alertLinks(ev.ChangesLink, res)
 	}
+	ev.muteApp, ev.muteRuleID = app, ev.Rule.ID
 }
+
+// SetActionLinks turns on the signed Mute 1 hour line in firing app alerts.
+func (e *Engine) SetActionLinks(l *ActionLinks) { e.actionLinks = l }
 
 // sendEvent delivers ev and records each channel delivery. The returned error covers only the rule's
 // own delivery or planning, so a routed channel never blocks the rule's history or resolved notice.
@@ -1182,6 +1187,10 @@ func (e *Engine) deliverTo(ctx context.Context, ev Event) error {
 			if tpl := ts.ChannelMessageTemplate(ctx, r.ChannelID); tpl != "" {
 				ev.CustomText = RenderMessageTemplate(tpl, alertTemplateVars(ev))
 			}
+		}
+		// Minted per channel so each message carries its own single-use link, and only chat kinds get one.
+		if ev.muteApp != "" && IsChatKind(r.NotifyKind) {
+			ev.MuteLine = e.actionLinks.MuteLine(ctx, ev.muteApp, ev.muteRuleID)
 		}
 		sendErr = e.newNotifier(r).Notify(ctx, ev)
 	}

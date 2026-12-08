@@ -1,0 +1,309 @@
+{
+  "row": {
+    "hint": "Ouvrir pour modifier ce réglage.",
+    "hintWithValue": "Ouvrir pour modifier ce réglage. Actuel : {{value}}.",
+    "recommended": "Recommandé",
+    "loading": "Chargement de la valeur"
+  },
+  "tabs": {
+    "label": "Façons de modifier ce réglage",
+    "dashboard": "Tableau de bord",
+    "cli": "CLI",
+    "agent": "Agent"
+  },
+  "cli": {
+    "missing": "Pas encore de commande CLI.",
+    "change": "Modifier",
+    "view": "Vérifier"
+  },
+  "agent": {
+    "label": "Consigne pour un agent",
+    "change": "Dans {{product}}, pour l'application {{app}}, modifiez le réglage \"{{setting}}\". Exécutez : `{{change}}`. Confirmez ensuite avec `{{view}}` et indiquez la nouvelle valeur.",
+    "read": "Dans {{product}}, pour l'application {{app}}, vérifiez le réglage \"{{setting}}\". Exécutez `{{view}}` et indiquez la valeur.",
+    "changePage": "Dans {{product}}, modifiez le réglage « {{setting}} » de la page de statut. Exécutez : `{{change}}`. Confirmez avec `{{view}}` et indiquez la nouvelle valeur.",
+    "readPage": "Dans {{product}}, vérifiez le réglage « {{setting}} » de la page de statut. Exécutez `{{view}}` et indiquez la valeur."
+  },
+  "fix": {
+    "willDo": "Effet : {{effect}}",
+    "checking": "Vérification de la correction",
+    "failed": "La correction n'a pas été appliquée."
+  },
+  "search": {
+    "deployLabel": "Rechercher dans les réglages de déploiement",
+    "placeholder": "{{label}} (touche /)",
+    "count_one": "{{count}} réglage trouvé",
+    "count_many": "{{count}} réglages trouvés",
+    "count_other": "{{count}} réglages trouvés",
+    "empty": "Aucun réglage ne correspond. Chercher partout avec",
+    "results": "Réglages correspondants"
+  },
+  "palette": {
+    "open": "{{setting}} : ouvrir le réglage"
+  },
+  "titles": {
+    "buildHooks": "Hooks de build",
+    "buildCache": "Cache de build",
+    "buildRunner": "Exécuteur de build",
+    "port": "Port",
+    "strategy": "Stratégie de déploiement",
+    "rolloutPolicy": "Politique de rollout",
+    "hooks": "Hooks de cycle de vie",
+    "safety": "Sécurité du déploiement",
+    "watch": "Surveillance après déploiement",
+    "autoRollback": "Retour arrière automatique",
+    "predeploySnapshot": "Instantané avant déploiement",
+    "sloBurn": "Retour arrière sur budget SLO",
+    "canary": "Canary",
+    "freeze": "Gel des déploiements",
+    "supplyChain": "Analyse des vulnérabilités",
+    "secretScan": "Analyse des secrets",
+    "imageRetention": "Rétention des images",
+    "appExpiry": "Expiration de l'application",
+    "restartSchedule": "Redémarrage planifié",
+    "scheduled": "Déploiements planifiés",
+    "cancelSuperseded": "Annuler les déploiements dépassés",
+    "preview": "Aperçus de déploiement",
+    "imageAutoUpdate": "Mise à jour auto de l'image",
+    "badge": "Badge d'état",
+    "githubActions": "GitHub Actions",
+    "ciDeploy": "Confiance de déploiement CI",
+    "ciTemplates": "Fichiers de pipeline CI",
+    "healthProbe": "Sonde de santé",
+    "sleep": "Veille en cas d'inactivité"
+  },
+  "chips": {
+    "on": "Activé",
+    "off": "Désactivé",
+    "none": "Aucun",
+    "never": "Jamais",
+    "idle": "Inactif",
+    "default": "Par défaut",
+    "custom": "Personnalisé",
+    "auto": "Auto",
+    "unavailable": "Indisponible",
+    "notify": "Notifier seulement",
+    "autoRollback": "Retour arrière auto",
+    "dryRun": "Simulation",
+    "pause": "Attendre une personne",
+    "required": "Obligatoire",
+    "warn": "Avertir",
+    "block": "Bloquer",
+    "notSet": "Non défini",
+    "controlPlane": "Plan de contrôle",
+    "nodePinned": "Nœud fixé",
+    "port": "Port {{port}}",
+    "stable": "Stable {{window}}",
+    "frozen": "Gelé maintenant",
+    "canary": "Canary {{weight}} %",
+    "scanOn": "Analyse active, {{gate}}",
+    "gateOff": "sans blocage",
+    "gateWarn": "avertit",
+    "gateCritical": "bloque les critiques",
+    "gateHigh": "bloque les élevées",
+    "serverOff": "Coupé côté serveur",
+    "keep": "Garder {{count}}",
+    "kept": "Conservée",
+    "expires": "Expire le {{date}}",
+    "expired": "Arrêtée",
+    "metadata": "Métadonnées",
+    "screenshot": "Capture",
+    "rolling": "Progressif",
+    "recreate": "Recréer",
+    "blueGreen": "Bleu-vert",
+    "replicas": "{{strategy}} x{{count}}",
+    "hooks_one": "{{count}} hook",
+    "hooks_other": "{{count}} hooks",
+    "hooks_many": "{{count}} hooks",
+    "windows_one": "{{count}} fenêtre",
+    "windows_other": "{{count}} fenêtres",
+    "windows_many": "{{count}} fenêtres",
+    "trusts_one": "{{count}} relation de confiance",
+    "trusts_other": "{{count}} relations de confiance",
+    "trusts_many": "{{count}} relations de confiance"
+  },
+  "posture": {
+    "title": "Posture de sécurité",
+    "score": "{{on}} protections recommandées sur {{total}} actives",
+    "allOn": "Toutes les protections recommandées sont actives.",
+    "loading": "Vérification des protections",
+    "turnOnSafety": "Activer la fenêtre de stabilité",
+    "turnOnWatch": "Activer la surveillance",
+    "turnOnAutoRollback": "Activer le retour arrière auto",
+    "turnOnSnapshot": "Activer l’instantané",
+    "setPort": "Définir le port",
+    "effectSafety": "utiliser la fenêtre de stabilité par défaut de la plateforme",
+    "effectWatch": "régler la surveillance sur {{mode}}",
+    "effectAutoRollback": "activer le retour arrière automatique",
+    "effectSnapshot": "activer l’instantané avant déploiement",
+    "openName": "Ouvrir {{name}} : {{state}}"
+  },
+  "pipeline": {
+    "label": "Pipeline de déploiement",
+    "onOf": "{{on}} sur {{total}} actifs",
+    "showAll": "Afficher toutes les étapes"
+  },
+  "healthPage": {
+    "state": {
+      "asleep": "En veille",
+      "stopped": "Arrêtée",
+      "failing": "En échec",
+      "degraded": "Dégradée",
+      "healthy": "En bonne santé",
+      "nodeOffline": "Nœud hors ligne",
+      "notDeployed": "Non déployée",
+      "reconciling": "Réconciliation",
+      "noStatus": "Pas encore de statut"
+    },
+    "verdict": {
+      "label": "Verdict de santé",
+      "since": "depuis {{time}}",
+      "tip": "Le pire entre la version en cours, ses sondes, les redémarrages et le dernier déploiement.",
+      "asleepHint": "En veille volontairement. La prochaine requête la réveille.",
+      "healthyHint": "Rien ne demande votre attention.",
+      "cli": "Depuis le terminal",
+      "sinceUnknown": "début non enregistré"
+    },
+    "fact": {
+      "probeCode": "{{target}} renvoie {{code}}",
+      "probeError": "{{target}} échoue : {{error}}",
+      "crashloop": "Boucle de plantage",
+      "restarts_one": "{{count}} redémarrage depuis le lancement du conteneur",
+      "restarts_many": "{{count}} redémarrages depuis le lancement du conteneur",
+      "restarts_other": "{{count}} redémarrages depuis le lancement du conteneur",
+      "restartsDay_one": "{{count}} redémarrage en 24 h",
+      "restartsDay_many": "{{count}} redémarrages en 24 h",
+      "restartsDay_other": "{{count}} redémarrages en 24 h",
+      "afterDeploy": "A commencé après le déploiement {{id}}",
+      "deployFailed": "Le dernier déploiement a échoué",
+      "lastDeploy": "Dernier déploiement {{time}}",
+      "advice_one": "{{count}} point à améliorer",
+      "advice_many": "{{count}} points à améliorer",
+      "advice_other": "{{count}} points à améliorer",
+      "log": "Dernière erreur : {{line}}"
+    },
+    "action": {
+      "wake": "Réveiller",
+      "wakeEffect": "redémarrer le conteneur maintenant",
+      "start": "Démarrer l’application",
+      "startEffect": "démarrer l’application arrêtée",
+      "rollback": "Revenir à {{id}}",
+      "rollbackEffect": "redéployer l’image {{image}}",
+      "rollbackTitle": "Revenir en arrière sur {{app}} ?",
+      "preset": "Utiliser {{path}}",
+      "presetEffect": "définir la sonde de disponibilité sur {{path}} et enregistrer",
+      "logs": "Ouvrir les journaux",
+      "restart": "Redémarrer",
+      "restartEffect": "recréer le conteneur avec la même image",
+      "editProbe": "Modifier la sonde",
+      "detect": "Détecter une sonde",
+      "detecting": "Détection...",
+      "detectNone": "Aucun chemin de sonde courant n’a répondu.",
+      "raiseMemory": "Augmenter la mémoire",
+      "stopRetrying": "Arrêter les tentatives",
+      "stopRetryingEffect": "arrêter l’application pour qu’elle ne redémarre plus",
+      "deployLog": "Ouvrir le journal de déploiement",
+      "openNode": "Ouvrir le nœud",
+      "open": "Ouvrir",
+      "noPermission": "Votre rôle ne permet pas de redémarrer ou déployer cette application."
+    },
+    "problems": {
+      "title": "Problèmes",
+      "probe": "Sonde en échec",
+      "crash": "Le conteneur redémarre sans cesse",
+      "restarted": "Le conteneur a redémarré",
+      "oom": "Mémoire épuisée (code {{code}})",
+      "exit": "Arrêté avec le code {{code}}",
+      "retry": "Prochaine tentative dans {{seconds}} s",
+      "deploy": "Le dernier déploiement a échoué",
+      "log": "Erreur dans les journaux",
+      "condition": "Pas prête"
+    },
+    "charts": {
+      "title": "Dernières 24 heures",
+      "cpu": "CPU",
+      "memory": "Mémoire",
+      "restarts": "Redémarrages",
+      "limit": "limite {{value}}",
+      "typical": "Plage habituelle",
+      "deploy": "Déploiement",
+      "asleep": "En veille",
+      "tip": "Les pointillés marquent les déploiements. La bande va du minimum au maximum des 24 heures précédentes.",
+      "empty": "Aucune mesure sur les dernières 24 heures.",
+      "noRestarts": "Aucun redémarrage sur les dernières 24 heures.",
+      "failed": "Impossible de charger les métriques.",
+      "summary": "{{metric}} sur 24 heures, actuellement {{value}}"
+    },
+    "probes": {
+      "title": "Sondes",
+      "readiness": "Sonde de disponibilité",
+      "liveness": "Sonde de vivacité",
+      "startup": "Sonde de démarrage",
+      "readinessDesc": "Retient le trafic tant que l’application ne répond pas",
+      "livenessDesc": "Redémarre un conteneur bloqué",
+      "startupDesc": "Laisse du temps à un démarrage lent avant la vivacité",
+      "off": "Désactivée",
+      "tcp": "TCP",
+      "exec": "Commande",
+      "noReadiness": "Aucune sonde de disponibilité. Le trafic arrive avant que l’application soit prête.",
+      "sheetTitle": "Sondes de santé"
+    },
+    "uptime": {
+      "title": "Disponibilité",
+      "month": "Mois",
+      "detail": "{{failed}} vérifications sur {{probes}} en échec, {{days}} jours de données",
+      "noData": "Aucune vérification ce mois-ci.",
+      "cta": "Pas encore sur la page de statut, donc pas de chiffre de disponibilité.",
+      "add": "Ajouter à la page de statut",
+      "failed": "Impossible de charger le rapport de disponibilité.",
+      "retry": "Réessayer"
+    }
+  },
+  "spPage": "Page de statut",
+  "sp": {
+    "publish": {
+      "title": "Publication et titre",
+      "desc": "Activer la page et la nommer",
+      "help": "Seuls les noms et statuts choisis sont publiés."
+    },
+    "branding": {
+      "title": "Image de marque",
+      "desc": "Logo, couleur, présentation et pied de page",
+      "help": "L’aperçu se met à jour pendant la saisie."
+    },
+    "domain": {
+      "title": "Domaine et SSL",
+      "desc": "Votre sous-domaine avec DNS et HTTPS",
+      "help": "Servez la page sur votre sous-domaine. Chaque étape indique ce qui reste."
+    },
+    "components": {
+      "title": "Composants",
+      "desc": "Apps, domaines et contrôles, en groupes",
+      "help": "Les cibles restent privées ; seuls les noms publics apparaissent."
+    },
+    "incidents": {
+      "title": "Incidents et maintenance",
+      "desc": "Annoncer pannes et travaux prévus",
+      "help": "Les mises à jour paraissent sur la page, les flux, webhooks et e-mails."
+    },
+    "subscribers": {
+      "title": "Abonnés par e-mail",
+      "desc": "Qui reçoit les e-mails d’incident",
+      "help": "Les adresses sont sensibles et exigent le droit correspondant."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "desc": "Événements signés pour vos systèmes",
+      "help": "Chaque requête est signée et vérifiable."
+    },
+    "links": {
+      "title": "Liens et badge",
+      "desc": "Page, flux et badge à copier",
+      "help": "Intégrez le badge dans un README ou votre site."
+    },
+    "uptime": {
+      "title": "Rapport de disponibilité",
+      "desc": "Disponibilité par mois",
+      "help": "Calculé à partir des sondes de la page."
+    }
+  }
+}

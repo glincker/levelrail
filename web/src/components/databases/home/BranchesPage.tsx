@@ -31,6 +31,7 @@ import {
   type BranchAction,
   type BranchResource,
 } from '../../../queries/databaseBranches'
+import { formatDateTime } from '@/lib/formatDate'
 
 const MODES = ['full', 'schema', 'anonymized'] as const
 const EXPIRIES = ['1d', '7d', '30d', 'never'] as const
@@ -358,7 +359,7 @@ export function BranchesPage({ name }: Readonly<{ name: string }>) {
               <span className="text-xs text-muted-foreground">
                 {b.expires_at
                   ? t('expires', {
-                      date: new Date(b.expires_at).toLocaleString(),
+                      date: formatDateTime(new Date(b.expires_at)),
                     })
                   : t('expiry.never')}
                 {b.size_bytes > 0 ? ` · ${formatBytes(b.size_bytes)}` : ''}

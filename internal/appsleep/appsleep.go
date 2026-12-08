@@ -82,6 +82,8 @@ type Scheduler struct {
 	PortWake   PortWaker
 	PortSync   PortSyncer
 	Cfg        Config
+	// UsageWindow is how far back use is averaged before a sleep; nil uses DefaultUsageWindow.
+	UsageWindow func(context.Context) time.Duration
 	// ObservedFrom starts the observation window; zero means the first tick.
 	ObservedFrom time.Time
 
@@ -202,6 +204,10 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 	led := map[string]bool{}
 	var errs []error
 	for _, a := range settings {
+		// Checked before the read: a falling app is marked asleep but not yet stopped.
+		if Routes.Falling(a.ServiceName) {
+			continue
+		}
 		svc, err := s.Apps.GetDesiredService(ctx, a.ServiceName)
 		if errors.Is(err, store.ErrServiceNotFound) {
 			continue
@@ -249,6 +255,13 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			s.Logger.Debug("appsleep: app cannot sleep", slog.String("app", a.ServiceName), slog.String("reason", bl[0].Code))
 			continue
 		}
+		// A stack sleeps as one; otherwise a service stays up while anything that calls it is up.
+		if len(stacks[a.ServiceName]) < 2 && fleet != nil {
+			if up := fleet.AwakeDependents(a.ServiceName); len(up) > 0 {
+				s.holdBy(a.ServiceName, up[0]+": depends on this service")
+				continue
+			}
+		}
 		since := a.Since
 		var sig Signals
 		var held string
@@ -278,7 +291,7 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			}
 			continue
 		}
-		if err := s.sleep(ctx, a.ServiceName, a.IdleMinutes, now); err != nil {
+		if err := s.sleep(ctx, svc, a.IdleMinutes, now); err != nil {
 			errs = append(errs, fmt.Errorf("app %q: %w", a.ServiceName, err))
 		}
 	}
@@ -426,28 +439,76 @@ func (s *Scheduler) networkActivity(ctx context.Context, settings []store.AppSle
 	return out
 }
 
-func (s *Scheduler) sleep(ctx context.Context, name string, idleMinutes int, now time.Time) error {
-	if err := Sleep(ctx, s.Sleep, s.Apps, s.Nudger, name, now); err != nil {
+func (s *Scheduler) sleep(ctx context.Context, svc *store.DesiredService, idleMinutes int, now time.Time) error {
+	name := svc.Name
+	base := store.SleepEvent{At: now, Reason: store.SleepReasonIdleTimeout, IdleMinutes: idleMinutes, Actor: "system"}
+	measure := func(ctx context.Context, m *store.DesiredService) Usage {
+		return s.measure(ctx, m.Name, m.Replicas, now)
+	}
+	if err := SleepRecorded(ctx, s.Sleep, s.Apps, s.Nudger, s.Events, s.Logger, name, base, measure); err != nil {
 		return err
 	}
-	Record(ctx, s.Events, s.Logger, store.SleepEvent{ServiceName: name, Kind: store.SleepEventSlept, At: now, Reason: store.SleepReasonIdleTimeout, IdleMinutes: idleMinutes, Actor: "system"})
 	s.Logger.Info("appsleep: app idle, stopped", slog.String("app", name))
 	return nil
 }
 
 // Sleep stops name now and marks it asleep, rolling the flag back if the stop fails.
+// The wake route goes live before any container is stopped.
 func Sleep(ctx context.Context, sleep interface {
 	SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
 }, apps Apps, nudger Nudger, name string, now time.Time) error {
-	if err := sleep.SetAppSleeping(ctx, name, true, now); err != nil {
-		return err
-	}
-	stop := func() error { return apps.UpdateServiceSuspended(ctx, name, true) }
+	targets := []string{name}
 	if StackEnabled(ctx) {
-		stop = func() error { return stackStop(ctx, sleep, apps, name, now) }
+		targets = stackMembers(ctx, apps, name)
+	}
+	// A request that arrives while falling waits here in Wake, then starts the app again.
+	defer lockWakes(targets)()
+	defer Routes.fall(targets)()
+	// A caller that goes away must not leave the app half asleep.
+	ctx = context.WithoutCancel(ctx)
+	// Only what is running now is stopped and recorded: a hand stop or a spend cap stays as it was.
+	var stopped []string
+	if len(targets) > 1 {
+		for _, m := range targets {
+			if svc, err := apps.GetDesiredService(ctx, m); m == name || (err == nil && !svc.Suspended) {
+				stopped = append(stopped, m)
+			}
+		}
+	}
+	marked := []string{name}
+	for _, m := range stopped {
+		if _, ok := hasSleepRow(ctx, sleep, m); ok && m != name {
+			marked = append(marked, m)
+		}
+	}
+	unmark := func() {
+		for _, m := range marked {
+			if svc, err := apps.GetDesiredService(ctx, m); m == name || (err == nil && !svc.Suspended) {
+				_ = sleep.SetAppSleeping(ctx, m, false, now)
+			}
+		}
+	}
+	// Recorded before the mark, so every reader of a sleeping row sees what it stopped.
+	if rec, ok := sleep.(stackRecorder); ok {
+		for _, m := range marked {
+			if err := rec.SetAppSleepStack(ctx, m, stopped); err != nil {
+				return err
+			}
+		}
+	}
+	for _, m := range marked {
+		if err := sleep.SetAppSleeping(ctx, m, true, now); err != nil {
+			unmark()
+			return err
+		}
+	}
+	publishWakeRoutes(ctx, nudger, name)
+	stop := func() error { return apps.UpdateServiceSuspended(ctx, name, true) }
+	if len(stopped) > 1 {
+		stop = func() error { return stackStop(ctx, apps, stopped) }
 	}
 	if err := stop(); err != nil {
-		_ = sleep.SetAppSleeping(ctx, name, false, now)
+		unmark()
 		return fmt.Errorf("stop idle app: %w", err)
 	}
 	if nudger != nil {
@@ -503,16 +564,37 @@ func Wake(ctx context.Context, sleep interface {
 	if err := backup.CheckNoImport(name); err != nil {
 		return false, err
 	}
+	// Before any store write, so no ingress pass sees the app neither asleep nor waking.
+	markWaking(name)
 	// Clear the sleeping mark first: the reconciler keeps a sleeping deploy copy down.
 	if err := sleep.SetAppSleeping(ctx, name, false, now); err != nil {
 		return false, err
 	}
-	start := func() error { return apps.UpdateServiceSuspended(ctx, name, false) }
-	if StackEnabled(ctx) {
-		start = func() error { return stackStart(ctx, sleep, apps, name, now) }
+	start := func() error {
+		deps, err := wakeDependencies(ctx, sleep, apps, name, now)
+		if err == nil {
+			err = apps.UpdateServiceSuspended(ctx, name, false)
+		}
+		if err != nil {
+			restoreDependencies(ctx, sleep, apps, deps)
+			return err
+		}
+		for _, d := range deps {
+			recordCompanionWake(ctx, sleep, d.name, d.since, now)
+		}
+		return nil
+	}
+	// What the sleep recorded decides, not today's stack setting, so no member is left stopped.
+	if members := recordedStack(ctx, sleep, apps, name, a); len(members) > 1 {
+		start = func() error { return stackStart(ctx, sleep, apps, name, members, a.Since, now) }
 	}
 	if err := start(); err != nil {
-		if rerr := sleep.SetAppSleeping(ctx, name, true, now); rerr != nil {
+		at := now
+		// An unrecorded stack is recognised by members sharing one sleep time.
+		if a.StackUnrecorded {
+			at = a.Since
+		}
+		if rerr := sleep.SetAppSleeping(ctx, name, true, at); rerr != nil {
 			slog.Warn("appsleep: wake rollback failed", slog.String("app", name), slog.String("error", rerr.Error()))
 		}
 		return false, fmt.Errorf("start sleeping app: %w", err)

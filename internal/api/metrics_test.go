@@ -154,3 +154,33 @@ func TestHandleQueryMetrics_InvalidTimeRange(t *testing.T) {
 		})
 	}
 }
+
+func TestHandleQueryMetrics_Markers(t *testing.T) {
+	rt, db, _ := newTestRouterWithTelemetry(t)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "img:1", Port: 3000}); err != nil {
+		t.Fatalf("seed app: %v", err)
+	}
+	now := time.Now().UTC().Truncate(time.Second)
+	for i, at := range []time.Time{now.Add(-3 * time.Hour), now.Add(-10 * time.Minute)} {
+		id, err := store.NewDeployAttemptID()
+		if err != nil {
+			t.Fatalf("id: %v", err)
+		}
+		a := store.DeployAttempt{ID: id, ServiceName: "web", Image: "img:1", CommitSHA: "abcdef1234567", Source: store.DeployAttemptSourceManual, Status: store.DeployAttemptStatusSucceeded, StartedAt: at, Sequence: int64(i + 1)}
+		if err := db.SaveDeployAttempt(ctx, a); err != nil {
+			t.Fatalf("seed attempt: %v", err)
+		}
+	}
+	rec := httptest.NewRecorder()
+	url := "/api/v1/apps/web/metrics?metric=cpu_percent&from=" + now.Add(-time.Hour).Format(time.RFC3339) + "&to=" + now.Format(time.RFC3339)
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, url, ""))
+	var got metricsResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("status = %d err = %v body = %s", rec.Code, err, rec.Body.String())
+	}
+	if len(got.Markers) != 1 || got.Markers[0].Kind != "deploy" || got.Markers[0].Commit != "abcdef1" {
+		t.Errorf("markers = %+v, want one deploy marker inside the window", got.Markers)
+	}
+}

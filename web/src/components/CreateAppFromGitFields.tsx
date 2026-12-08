@@ -1,5 +1,6 @@
 // build: b34c59f110b7
 
+import { absoluteUrl } from '@/lib/utils'
 import { useEffect, useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
@@ -497,7 +498,9 @@ export function CreateAppFromGitFields({
       !connectSourceMutation.data.autoRegistered &&
       connectSourceMutation.data.resource.webhook_secret ? (
         <GitSourceWebhookBanner
-          webhookUrl={`${window.location.origin}${connectSourceMutation.data.resource.webhook_url}`}
+          webhookUrl={absoluteUrl(
+            connectSourceMutation.data.resource.webhook_url,
+          )}
           webhookSecret={connectSourceMutation.data.resource.webhook_secret}
           webhookError={connectSourceMutation.data.webhookError}
         />

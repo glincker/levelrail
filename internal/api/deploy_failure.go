@@ -207,6 +207,7 @@ func (rt *Router) handleGetDeploy(w http.ResponseWriter, r *http.Request) {
 			res.Exit = toDeployExitResource(e)
 		}
 	}
+	res.Provenance = rt.deployProvenance(ctx, a)
 	writeJSON(w, http.StatusOK, res)
 }
 

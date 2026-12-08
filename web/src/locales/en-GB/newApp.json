@@ -22,5 +22,10 @@
   },
   "deployPage": {
     "reviewRepo": "Analyse and review"
+  },
+  "fields": {
+    "nameTaken": "{{name}} is already taken. Pick another name.",
+    "portRange": "Enter a port from 1 to 65535.",
+    "createMissing": "Add {{missing}}"
   }
 }

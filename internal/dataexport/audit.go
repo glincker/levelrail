@@ -40,6 +40,9 @@ type AuditRecord struct {
 	ChainPrev   string `json:"chain_prev,omitempty"`
 	ChainHash   string `json:"chain_hash,omitempty"`
 	ChainAlg    string `json:"chain_alg,omitempty"`
+	// Detail and ChainExact are set only by NewChainAuditRecord.
+	Detail     string `json:"detail,omitempty"`
+	ChainExact bool   `json:"chain_exact,omitempty"`
 }
 
 // NewAuditRecord converts a stored row, masking token-shaped strings, URL
@@ -52,6 +55,20 @@ func NewAuditRecord(e store.AuditEntry) AuditRecord {
 		Status: e.StatusCode, RemoteAddr: e.RemoteAddr, ClientKind: e.ClientKind,
 		AgentName: red(e.AgentName), AgentClient: red(e.AgentClient), Action: e.Action,
 		OnBehalfOf: red(e.OnBehalfOf), ChainSeq: e.ChainSeq, ChainPrev: e.ChainPrev, ChainHash: e.ChainHash, ChainAlg: e.ChainAlg,
+	}
+}
+
+// NewChainAuditRecord keeps every hashed field exactly as stored, including
+// the lifecycle detail, so an offline verifier can recompute the row hash.
+// Only a root caller may request it: values are not re-masked here.
+func NewChainAuditRecord(e store.AuditEntry) AuditRecord {
+	return AuditRecord{
+		ID: e.ID, Time: e.CreatedAt, ActorType: e.ActorType, ActorID: e.ActorID,
+		ActorName: e.ActorName, Ability: e.Ability, Method: e.Method, Path: e.Path,
+		Status: e.StatusCode, RemoteAddr: e.RemoteAddr, ClientKind: e.ClientKind,
+		AgentName: e.AgentName, AgentClient: e.AgentClient, Action: e.Action,
+		OnBehalfOf: e.OnBehalfOf, ChainSeq: e.ChainSeq, ChainPrev: e.ChainPrev, ChainHash: e.ChainHash, ChainAlg: e.ChainAlg,
+		Detail: e.Detail, ChainExact: true,
 	}
 }
 

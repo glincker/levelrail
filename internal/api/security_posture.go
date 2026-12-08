@@ -16,6 +16,8 @@ import (
 	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/exposure"
 	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/policy"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 	"github.com/glincker/levelrail/kit/semver"
@@ -146,6 +148,7 @@ func (rt *Router) collectPosture(ctx context.Context, now time.Time) postureInpu
 	}
 	anchored := auditanchor.ConfigFromEnv(os.LookupEnv).Enabled()
 	in.AuditAnchor = &anchored
+	rt.collectPostureSignedImages(ctx, &in)
 	in.Strict = envBoolDefault(envPostureStrict, false)
 	if rt.apps != nil {
 		if svcs, err := rt.apps.ListDesiredServices(ctx); err != nil || len(svcs) > 0 {
@@ -154,6 +157,11 @@ func (rt *Router) collectPosture(ctx context.Context, now time.Time) postureInpu
 	}
 	rt.collectPostureSecrets(ctx, &in, now)
 	rt.collectPostureTLS(ctx, &in, now)
+	if rt.runtimeSettings != nil {
+		in.TokenMaxTTL = rt.runtimeSettings.Duration(ctx, runtimesettings.KeyTokensMaxTTL)
+		in.TLSMinVersion = rt.runtimeSettings.String(ctx, runtimesettings.KeyIngressTLSMinVersion)
+		in.TLSCompatible = rt.runtimeSettings.String(ctx, runtimesettings.KeyIngressTLSCipherProfile) == "compatible"
+	}
 	rt.collectPostureShield(ctx, &in)
 	rt.collectPostureSAML(ctx, &in)
 	rt.collectPostureOffsite(ctx, &in)
@@ -478,4 +486,26 @@ func (rt *Router) collectPostureMicrosoft(ctx context.Context, in *postureInput)
 		return
 	}
 	in.MicrosoftNoTenant = s.Enabled && s.TenantID == ""
+}
+
+// collectPostureSignedImages reports whether any deploy policy asks for signed images.
+func (rt *Router) collectPostureSignedImages(ctx context.Context, in *postureInput) {
+	db := rt.deployPolicyDB()
+	if db == nil {
+		return
+	}
+	list, err := db.ListDeployPolicies(ctx)
+	if err != nil {
+		return
+	}
+	required := false
+	for _, p := range list {
+		if p.Scope != policy.ScopeOrg {
+			continue
+		}
+		if r, ok := p.Rules[policy.RuleRequireSignature]; ok && r.Mode == policy.ModeEnforce {
+			required = true
+		}
+	}
+	in.SignedImagesRequired = &required
 }

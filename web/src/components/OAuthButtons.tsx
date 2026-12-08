@@ -6,6 +6,7 @@ import { publicOAuthProvidersQueryOptions } from '../queries/oauth'
 import { devModeQueryOptions } from '../queries/devMode'
 import { usePublicSAMLProviders } from '../queries/sso'
 import { isFeatureVisible } from '../lib/experimental'
+import { withReturnPath } from '../lib/connectionState'
 import { PROVIDER_NAMES, brandKeyFor } from '../lib/oauthProviders'
 import { BrandTile } from './BrandLogoBadge'
 import { Button } from './ui/button'
@@ -14,11 +15,13 @@ import { SSOEmailRoute } from './SSOEmailRoute'
 // Real top-level navigation (<a href>, not a fetch): the browser must
 // leave the SPA to reach the provider's own consent screen.
 function startOAuthURL(provider: string): string {
-  return `/api/v1/auth/oauth/${encodeURIComponent(provider)}/start`
+  return withReturnPath(
+    `/api/v1/auth/oauth/${encodeURIComponent(provider)}/start`,
+  )
 }
 
 function startSAMLURL(id: string): string {
-  return `/api/v1/auth/saml/${encodeURIComponent(id)}/login`
+  return withReturnPath(`/api/v1/auth/saml/${encodeURIComponent(id)}/login`)
 }
 
 // Only rendered for enabled providers; a failed query just means no

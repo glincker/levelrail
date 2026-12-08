@@ -23,26 +23,27 @@ type Kind string
 
 // Resource kinds, in dependency order.
 const (
-	KindProject       Kind = "Project"
-	KindEnvironment   Kind = "Environment"
-	KindTag           Kind = "Tag"
-	KindCloudAccount  Kind = "CloudAccount"
-	KindCloudNetwork  Kind = "CloudNetwork"
-	KindCloudInstance Kind = "CloudInstance"
-	KindCloudBucket   Kind = "CloudBucket"
-	KindNode          Kind = "Node"
-	KindSetting       Kind = "Setting"
-	KindDatabase      Kind = "Database"
-	KindApp           Kind = "App"
-	KindDomain        Kind = "Domain"
-	KindLoadBalancer  Kind = "LoadBalancer"
-	KindPipeline      Kind = "Pipeline"
-	KindAlertRule     Kind = "AlertRule"
-	KindCronJob       Kind = "CronJob"
+	KindProject           Kind = "Project"
+	KindEnvironment       Kind = "Environment"
+	KindTag               Kind = "Tag"
+	KindCloudAccount      Kind = "CloudAccount"
+	KindCloudNetwork      Kind = "CloudNetwork"
+	KindCloudInstance     Kind = "CloudInstance"
+	KindCloudBucket       Kind = "CloudBucket"
+	KindNode              Kind = "Node"
+	KindConnectionProfile Kind = "ConnectionProfile"
+	KindSetting           Kind = "Setting"
+	KindDatabase          Kind = "Database"
+	KindApp               Kind = "App"
+	KindDomain            Kind = "Domain"
+	KindLoadBalancer      Kind = "LoadBalancer"
+	KindPipeline          Kind = "Pipeline"
+	KindAlertRule         Kind = "AlertRule"
+	KindCronJob           Kind = "CronJob"
 )
 
 // Kinds lists every kind in the order changes are applied.
-var Kinds = []Kind{KindProject, KindEnvironment, KindTag, KindCloudAccount, KindCloudNetwork, KindCloudInstance, KindCloudBucket, KindNode, KindSetting, KindDatabase, KindApp, KindDomain, KindLoadBalancer, KindPipeline, KindAlertRule, KindCronJob}
+var Kinds = []Kind{KindProject, KindEnvironment, KindTag, KindCloudAccount, KindCloudNetwork, KindCloudInstance, KindCloudBucket, KindNode, KindConnectionProfile, KindSetting, KindDatabase, KindApp, KindDomain, KindLoadBalancer, KindPipeline, KindAlertRule, KindCronJob}
 
 func kindRank(k Kind) int {
 	for i, c := range Kinds {

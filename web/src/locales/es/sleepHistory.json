@@ -17,12 +17,8 @@
     "asleep7d": "Suspendida, 7 días",
     "asleep30d": "Suspendida, 30 días",
     "wakes7d": "Despertares, 7 días",
-    "avgLatency": "Despertar medio",
-    "p95Latency": "El 5 % de despertares más lentos",
     "lastSlept": "Última suspensión",
     "lastWoke": "Último despertar",
-    "memorySaved": "Memoria ahorrada, 30 días",
-    "memorySavedValue": "{{value}} GiB-hora",
     "none": "Ninguno aún"
   },
   "events": {
@@ -43,7 +39,8 @@
       "schedule": "Programación",
       "deploy": "Despliegue",
       "api": "API",
-      "port": "Tráfico en un puerto publicado"
+      "port": "Tráfico en un puerto publicado",
+      "stack": "Junto con su stack"
     },
     "columns": {
       "when": "Cuándo",
@@ -67,5 +64,76 @@
   "badge": {
     "title": "Suspendida, despierta con la próxima petición",
     "asleepFor": "Suspendida {{duration}}"
+  },
+  "savings": {
+    "saved7d": "Ahorrado, 7 días",
+    "saved30d": "Ahorrado, 30 días",
+    "asleepSince": "Dormida desde",
+    "awakeSince": "Despierta desde",
+    "measuredUse": "Usaba {{size}} de memoria, medido justo antes de la última suspensión",
+    "memory": "{{value}} GiB-hora de memoria",
+    "cpu": "{{value}} núcleo-hora de CPU",
+    "line": "{{saved}} (dormida {{asleep}})",
+    "unknown": "Desconocido (dormida {{asleep}}, sin muestra de uso previa)",
+    "partial": "Medido durante {{measured}} de ese tiempo."
+  },
+  "overview": {
+    "title": "Suspender sin actividad"
+  },
+  "suggestion": {
+    "detail": "Sin solicitudes en {{period}} y ocupando {{size}} de memoria. Se detendría tras {{minutes}} minutos sin uso y volvería a arrancar con la siguiente solicitud.",
+    "period": {
+      "day_one": "{{count}} día",
+      "day_other": "{{count}} días",
+      "hour_one": "{{count}} hora",
+      "hour_other": "{{count}} horas",
+      "minute_one": "{{count}} minuto",
+      "minute_other": "{{count}} minutos"
+    }
+  },
+  "page": {
+    "on": "Activado",
+    "off": "Desactivado",
+    "heroLabel": "Estado de suspensión",
+    "state": {
+      "asleep": "Suspendida",
+      "awake": "Activa",
+      "off": "La suspensión está desactivada",
+      "blocked": "Aún no puede suspenderse"
+    },
+    "asleepBody": "No usa memoria ni CPU. La próxima solicitud la arranca.",
+    "awakeBody": "Se detiene tras {{minutes}} minutos sin actividad y vuelve a arrancar con la próxima solicitud.",
+    "offBody": "Detén esta aplicación mientras nadie la usa. La próxima solicitud la arranca de nuevo.",
+    "blockedBody": "Corrige esto primero: {{titles}}",
+    "settings": "Ajustes",
+    "settingsHint": "Tiempo de inactividad, retención de solicitudes, despertar por puerto y rutas ignoradas.",
+    "cta": {
+      "error": "No se pudo cambiar la suspensión",
+      "wakeHint": "Arranca la aplicación ahora sin esperar una solicitud.",
+      "nowHint": "Detiene la aplicación ahora. La próxima solicitud la arranca.",
+      "turnOn": "Activar a los {{minutes}} min",
+      "turnOnHint": "La aplicación se detiene tras {{minutes}} minutos sin solicitudes. Puedes cambiarlo o desactivarlo cuando quieras."
+    },
+    "tiles": {
+      "unknown": "Desconocido",
+      "memoryUnit": "GiB-hora",
+      "asleepFor": "suspendida {{duration}}",
+      "savedInfo": "Memoria medida justo antes de suspender, por el tiempo suspendida. Nada es estimado.",
+      "share": "Suspendida, últimos 7 días",
+      "shareLabel": "Suspendida el {{percent}}% de los últimos 7 días",
+      "shareInfo": "Parte de los últimos 7 días en que la aplicación estuvo detenida.",
+      "wake": "Despertar típico",
+      "wakeInfo": "Mediana hasta estar lista en los despertares recientes.",
+      "p95": "5% más lento: {{value}}",
+      "samples_one": "Mediana del último {{count}} despertar medido",
+      "samples_many": "Mediana de los últimos {{count}} despertares medidos",
+      "samples_other": "Mediana de los últimos {{count}} despertares medidos"
+    },
+    "idleHelp": "Cuánto tiempo sin solicitudes antes de que la aplicación se detenga",
+    "activity": "Qué la mantiene activa",
+    "sheetHelp": "Tiempo de inactividad, retención de solicitudes, despertar por puerto y rutas que no cuentan como tráfico.",
+    "static": "Un sitio estático no tiene contenedor, así que no hay nada que suspender.",
+    "open": "Abrir la pestaña Suspensión",
+    "pointer": "Detén esta aplicación mientras nadie la usa, en la pestaña Suspensión."
   }
 }

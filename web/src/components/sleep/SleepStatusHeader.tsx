@@ -7,6 +7,8 @@ import {
   SunGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
+import { RelativeTime } from '../kit/RelativeTime'
+import { savingsText } from '../../lib/sleepSavings'
 import { formatBytes } from '../../lib/format'
 import {
   formatWakeMs,
@@ -60,7 +62,9 @@ export function SleepStatusHeader({
 }) {
   const { t } = useTranslation('deploys')
   const wake = wakeEstimate(sleep.wake_timing)
-  const freed = sleep.estimated_memory_freed_bytes
+  const { t: th } = useTranslation('sleepHistory')
+  const used = sleep.measured_memory_bytes
+  const since = sleep.sleeping ? sleep.since : sleep.awake_since
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -96,11 +100,29 @@ export function SleepStatusHeader({
                 p95: formatWakeMs(wake.p95Ms),
               })}
       </p>
-      {freed !== null && freed > 0 ? (
+      {since ? (
         <p className="text-sm text-foreground">
-          {t('appSleep.frees', { size: formatBytes(freed) })}
+          {th(sleep.sleeping ? 'savings.asleepSince' : 'savings.awakeSince')}{' '}
+          <RelativeTime at={since} />
         </p>
       ) : null}
+      {used !== null && used !== undefined ? (
+        <p className="text-sm text-foreground">
+          {th('savings.measuredUse', { size: formatBytes(used) })}
+        </p>
+      ) : null}
+      {(
+        [
+          ['savings.saved7d', sleep.savings_7d],
+          ['savings.saved30d', sleep.savings_30d],
+        ] as const
+      ).map(([key, s]) =>
+        s && s.asleep_seconds > 0 ? (
+          <p key={key} className="text-sm text-foreground">
+            {th(key)}: {savingsText(th, s)}
+          </p>
+        ) : null,
+      )}
     </div>
   )
 }

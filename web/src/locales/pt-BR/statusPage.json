@@ -40,7 +40,8 @@
     "publicNamePlaceholder": "Site",
     "remove": "Remover",
     "removeLabel": "Remover {{name}}",
-    "target": "Alvo (privado)"
+    "target": "Alvo (privado)",
+    "addRunning": "Adicionar todos os apps em execução ({{n}})"
   },
   "groups": {
     "add": "Adicionar grupo",
@@ -104,31 +105,26 @@
     "badge": "Selo de status",
     "badgeFor": "Selo para",
     "badgeOverall": "Status geral",
+    "badgeWindow": "Badge shows",
     "copied": "Copiado",
     "copy": "Copiar {{what}}",
     "history": "Histórico",
+    "html": "HTML snippet",
     "markdown": "Snippet Markdown",
     "page": "Página",
-    "title": "Links públicos"
+    "title": "Links públicos",
+    "window30": "30 day uptime",
+    "window90": "90 day uptime",
+    "windowStatus": "Current status",
+    "afterPublish": "Links, selos e feeds funcionam após publicar a página."
   },
   "page": {
     "description": "Uma página pública somente leitura com o status dos componentes, barras de disponibilidade de 90 dias, incidentes e comunicados de manutenção. Ela expõe apenas os nomes públicos e os status que você escolher.",
-    "tabComponents": "Componentes",
-    "tabIncidents": "Incidentes e manutenção",
-    "tabSettings": "Configurações",
-    "tabWebhooks": "Webhooks",
     "title": "Página de status"
   },
   "settings": {
-    "customDomain": "Domínio personalizado",
     "description": "Descrição",
-    "domainHint": "Opcional. É roteado assim que o registro DNS aponta para cá, com um certificado TLS emitido automaticamente; nesse host apenas a página de status é servida.",
-    "domainPlaceholder": "status.example.com",
     "noData": "sem dados",
-    "off": "A página está desativada. Nada é publicado até você ativá-la.",
-    "openPublic": "Abrir a página pública",
-    "previewEmpty": "Nenhum componente ainda. Adicione alguns na aba Componentes.",
-    "previewTitle": "O que o público vê",
     "publish": "Publicar a página de status",
     "save": "Salvar",
     "saved": "Página de status salva.",
@@ -143,6 +139,18 @@
     "operational": "operacional",
     "outage": "indisponível",
     "unknown": "desconhecido"
+  },
+  "subscribers": {
+    "title": "Email subscribers",
+    "intro": "Visitors can subscribe on the public page and get a mail when an incident opens or resolves. Each mail has a one click unsubscribe link.",
+    "count": "{{confirmed}} confirmed, {{pending}} pending",
+    "off": "Subscriptions are off. Turn on status_page.email_subscriptions under Settings, Security and runtime.",
+    "noMail": "Subscriptions are on but no mail provider is configured, so the public form stays hidden.",
+    "export": "Export CSV",
+    "empty": "No subscribers yet.",
+    "remove": "Remove {{email}}",
+    "pending": "Pending",
+    "confirmed": "Confirmed"
   },
   "webhooks": {
     "active": "Ativo",
@@ -187,5 +195,171 @@
         "help": "Deixe tudo desmarcado para receber todos os eventos."
       }
     }
+  },
+  "unavailable": "A página de status não está configurada neste plano de controle.",
+  "search": "Buscar configurações da página de status",
+  "groupTitle": {
+    "page": "Página",
+    "domain": "Domínio",
+    "content": "Conteúdo",
+    "audience": "Público"
+  },
+  "hero": {
+    "label": "Estado da página",
+    "live": "No ar no endereço do plano de controle",
+    "liveAt": "No ar em {{where}}",
+    "off": "Nada é público ainda.",
+    "domainPending": "{{host}}: {{state}}",
+    "fixDomain": "Concluir o domínio",
+    "open": "Abrir página",
+    "publish": "Publicar página",
+    "unpublish": "Despublicar",
+    "unpublishTitle": "Despublicar a página de status?",
+    "unpublishWarn": "Visitantes, selos e feeds param até você publicar de novo.",
+    "setup": "Configuração: {{done}} de {{total}}",
+    "stepDone": "{{step}}: concluído",
+    "stepTodo": "{{step}}: pendente"
+  },
+  "value": {
+    "published": "Publicada",
+    "off": "Desligada",
+    "custom": "Personalizada",
+    "default": "Padrão",
+    "noAccess": "Sem acesso",
+    "subscribers": "Confirmados: {{n}}",
+    "components": "Listados: {{n}}, grupos: {{groups}}",
+    "open": "Abertos: {{n}}",
+    "webhooks": "Destinos: {{n}}",
+    "ready": "Prontos",
+    "afterPublish": "Após publicar"
+  },
+  "verdict": {
+    "unset": "Sem domínio próprio",
+    "off": "Aguardando publicação",
+    "conflict": "Nome já em uso",
+    "dns": "DNS pendente",
+    "propagating": "DNS propagando",
+    "certPending": "Certificado pendente",
+    "certFailed": "Falha no certificado",
+    "unreachable": "Ainda inacessível",
+    "live": "Acessível por HTTPS"
+  },
+  "perm": {
+    "write": "Requer permissão de escrita.",
+    "root": "Requer um administrador (root).",
+    "domainRoot": "Alterar o domínio próprio requer root."
+  },
+  "domain": {
+    "host": "Subdomínio da página de status",
+    "hostHint": "Neste nome só a página de status é servida, com certificado HTTPS próprio.",
+    "save": "Salvar domínio",
+    "use": "Usar {{host}}",
+    "remove": "Remover domínio",
+    "change": "Alterar o domínio",
+    "fix400": "Correção: informe só o nome, como status.example.com, sem https:// nem caminho.",
+    "fix409": "Correção: escolha um nome que nenhum app, registro ou o painel use.",
+    "confirmRisk": "Usar este host mesmo assim",
+    "riskHint": "Correção: escolha um nome que você nunca usa para abrir o painel, ou confirme para continuar.",
+    "recheck": "Verificar de novo",
+    "checking": "Verificando...",
+    "step": {
+      "route": "Roteamento",
+      "dns": "DNS",
+      "cert": "Certificado (SSL)",
+      "http": "Acessibilidade"
+    },
+    "route": {
+      "unset": "Não definido",
+      "off": "Página desligada",
+      "ok": "Roteado",
+      "conflict": "Conflito"
+    },
+    "routeOffHint": "O nome é roteado quando a página é publicada.",
+    "dns": {
+      "connected": "Aponta para cá",
+      "propagating": "Propagando",
+      "resolves_elsewhere": "Aponta para outro lugar",
+      "not_resolving": "Registro ausente",
+      "unconfigured": "Endereço do servidor desconhecido"
+    },
+    "dnsHint": {
+      "connected": "O nome resolve para este servidor. Nada a fazer.",
+      "propagating": "Alguns resolvedores já veem o registro. Atualiza sozinho.",
+      "resolves_elsewhere": "Altere o registro no seu provedor DNS para o valor abaixo.",
+      "not_resolving": "Adicione este registro no seu provedor DNS.",
+      "unconfigured": "Defina o endereço público do servidor para verificar o registro."
+    },
+    "resolvesTo": "Resolve para {{value}}",
+    "wildcardDns": "Coberto pelo registro curinga {{name}}: nenhum registro extra é necessário.",
+    "setAddress": "Definir endereço do servidor",
+    "addRecord": "Registro DNS a adicionar",
+    "record": {
+      "type": "Tipo",
+      "name": "Nome",
+      "value": "Valor",
+      "ttl": "TTL (segundos)"
+    },
+    "noProvider": "Nenhum provedor DNS conectado gerencia esta zona.",
+    "connectProvider": "Conectar um provedor",
+    "dnsPreview": "Adicionar registro com {{provider}}",
+    "dnsPreviewTitle": "Prévia: nada foi alterado ainda",
+    "dnsResultTitle": "Resultado DNS",
+    "dnsRemoves": "Remove: {{record}}",
+    "dnsShowReplace": "Ver o que a substituição muda",
+    "dnsConfirm": "Gravar este registro",
+    "dnsReplace": "Substituir registro",
+    "dnsReplaceTitle": "Substituir o registro DNS existente?",
+    "dnsReplaceWarn": "O que usa o registro antigo deixará de resolver para ele.",
+    "cert": {
+      "daysLeft": "Dias restantes: {{n}}",
+      "state": {
+        "upstream": "Tratado pelo proxy",
+        "off": "HTTPS desligado",
+        "pending": "Pendente",
+        "issued": "Emitido",
+        "failed": "Falhou"
+      },
+      "hint": {
+        "upstream": "Um proxy à frente deste servidor fornece HTTPS.",
+        "off": "Certificados públicos estão desligados neste servidor.",
+        "pending": "Emitido automaticamente quando o DNS apontar para cá. Atualiza sozinho.",
+        "issued": "Visitantes recebem um certificado HTTPS válido, renovado automaticamente.",
+        "failed": "A última tentativa falhou. Corrija a causa e tente de novo."
+      },
+      "wait": "Próxima tentativa segura: {{when}}.",
+      "validUntil": "Válido até {{when}}, emitido por {{issuer}}.",
+      "unknownIssuer": "um emissor desconhecido",
+      "uploaded": "Este nome usa um certificado enviado por você.",
+      "turnOn": "Ativar HTTPS",
+      "retry": "Tentar certificado de novo",
+      "retryEffect": "solicitar agora um novo certificado para este nome",
+      "renew": "Renovar agora",
+      "renewTitle": "Forçar um novo certificado?",
+      "renewWarn": "O atual é descartado e pedido de novo. As autoridades limitam isso.",
+      "requested": "Renovação solicitada."
+    },
+    "http": {
+      "ok": "Respondendo",
+      "failed": "Sem resposta",
+      "skipped": "Ainda não verificado"
+    },
+    "retryAt": "Tente novamente após {{when}}."
+  },
+  "preview": {
+    "title": "Prévia ao vivo",
+    "open": "Ver prévia",
+    "theme": "Tema da prévia",
+    "light": "Claro",
+    "dark": "Escuro",
+    "width": "Largura da prévia",
+    "phone": "Celular",
+    "desktop": "Desktop",
+    "loading": "Carregando...",
+    "empty": "Os componentes adicionados aparecem aqui.",
+    "credit": "Crédito no rodapé visível"
+  },
+  "uptime": {
+    "month": "Mês do relatório",
+    "empty": "Sem dados de disponibilidade neste mês."
   }
 }

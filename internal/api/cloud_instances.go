@@ -184,6 +184,14 @@ func (rt *Router) cloudInstanceManager(w http.ResponseWriter, r *http.Request, a
 		}
 		return provision.NewAWSInstances(creds, rt.brand.ShortName, provision.AWSInstanceSettings{AllowedRegions: allowedRegions(a)}), true
 	}
+	if a.Provider == providerHostinger {
+		im, err := rt.poolManager(r.Context(), a)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "no usable credential is stored for this account")
+			return nil, false
+		}
+		return im, true
+	}
 	p, ok, status, msg := rt.resolveNodeProvisionerForAccount(r.Context(), a.Provider, a.ID)
 	if !ok {
 		writeError(w, status, msg)
@@ -324,6 +332,8 @@ func (rt *Router) auditInstance(r *http.Request, action string, a store.CloudAcc
 
 type cloudInstanceActionBody struct {
 	Action string `json:"action"`
+	// Confirm must equal the node name when a stop or restart hits a machine that backs a node.
+	Confirm string `json:"confirm,omitempty"`
 }
 
 func (rt *Router) handleCloudInstanceAction(w http.ResponseWriter, r *http.Request) {
@@ -333,12 +343,20 @@ func (rt *Router) handleCloudInstanceAction(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	kind := provision.InstanceActionKind(body.Action)
-	a, im, d, ok := rt.loadWritableInstance(w, r, "")
+	a, im, d, ok := rt.loadInstance(w, r)
 	if !ok {
+		return
+	}
+	// Hostinger has no ownership tags, so a connected pool account may power its own machines.
+	if d.ReadOnly || (!d.Managed && a.Provider != providerHostinger) {
+		writeError(w, http.StatusForbidden, "the instance is not managed here and is read only")
 		return
 	}
 	if !provision.InstanceCapabilities(im).SupportsAction(kind) {
 		writeError(w, http.StatusBadRequest, "this provider cannot do that")
+		return
+	}
+	if !rt.powerGate(w, r, a, d.ID, kind, body.Confirm) {
 		return
 	}
 	if err := im.InstanceAction(r.Context(), d.ID, kind); err != nil {
@@ -346,6 +364,9 @@ func (rt *Router) handleCloudInstanceAction(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	rt.auditInstance(r, "cloud.instance."+body.Action, a, d.ID, map[string]any{"region": d.Region})
+	if inv := rt.providerPool(); inv != nil {
+		inv.Forget(a.ID)
+	}
 	writeJSON(w, http.StatusAccepted, map[string]string{"status": "accepted", "action": body.Action})
 }
 

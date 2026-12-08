@@ -4,6 +4,11 @@ import { z } from 'zod'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useRegister } from '../queries/auth'
 import { useBrand } from '../hooks/useBrand'
+import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { loginOptionsQueryOptions } from '../queries/signIn'
+import { recoveryCommand } from '../lib/cliCommand'
+import { CopyLine } from './LockedOutDialog'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import {
@@ -44,6 +49,8 @@ export function RegisterForm({
 }) {
   const registerAdmin = useRegister()
   const brand = useBrand()
+  const { t } = useTranslation('signIn')
+  const localVM = useQuery(loginOptionsQueryOptions()).data?.local_vm === true
   const { register, handleSubmit, formState } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -82,14 +89,12 @@ export function RegisterForm({
           {formState.errors.setupToken ? (
             <FieldError errors={[formState.errors.setupToken]} />
           ) : (
-            <FieldDescription>
-              Printed at the end of the install. Run{' '}
-              <code className="font-mono">
-                sudo {brand.BinaryName} setup-token
-              </code>{' '}
-              on the server, with APP_DATA_DIR set to its data directory, to see
-              it again.
-            </FieldDescription>
+            <>
+              <FieldDescription>{t('setup.tokenHint')}</FieldDescription>
+              <CopyLine
+                value={recoveryCommand(brand, 'setup-token', localVM)}
+              />
+            </>
           )}
         </Field>
         <Field data-invalid={formState.errors.username ? true : undefined}>

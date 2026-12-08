@@ -171,5 +171,15 @@
     "saving": "Monthly saving",
     "savingValue": "Save {{amount}} a month",
     "idle": "Idle"
+  },
+  "monthly": {
+    "title": "Monthly by project",
+    "month": "Month",
+    "csv": "Download CSV",
+    "project": "Project",
+    "resource": "App or database",
+    "cost": "Cost",
+    "empty": "No costs recorded for this month.",
+    "error": "Could not load the monthly report."
   }
 }

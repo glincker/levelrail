@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
@@ -29,11 +29,14 @@ void testI18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
-function renderWait(expiresAt: string, matchNumber = 47) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(() => new Promise<Response>(() => undefined)),
-  )
+const pending = () => new Promise<Response>(() => undefined)
+
+function renderWait(
+  expiresAt: string,
+  matchNumber = 47,
+  fetchMock: (url: string) => Promise<Response> = pending,
+) {
+  vi.stubGlobal('fetch', vi.fn(fetchMock))
   const client = new QueryClient()
   return render(
     <I18nextProvider i18n={testI18n}>
@@ -80,11 +83,58 @@ describe('NewDeviceApprovalWait', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('announces expiry with next-step copy once the time has passed', () => {
+  it('shows one complete host command', () => {
+    renderWait(new Date(Date.now() + 60_000).toISOString())
+    expect(
+      screen.getByText(
+        'sudo /usr/local/bin/testplatform approve-signin la_1 --match 47',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('offers a calm restart once the time has passed', () => {
     renderWait(new Date(Date.now() - 1000).toISOString())
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Go back and sign in again',
-    )
+    expect(
+      screen.getByText('This sign-in request expired.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Start again' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByTestId('approval-match')).not.toBeInTheDocument()
+  })
+
+  it('keeps waiting through a blip and then signs in', async () => {
+    vi.useFakeTimers()
+    let calls = 0
+    renderWait(new Date(Date.now() + 120_000).toISOString(), 47, (url) => {
+      if (!url.endsWith('/poll')) return pending()
+      calls += 1
+      if (calls === 1) return Promise.reject(new TypeError('offline'))
+      if (calls === 2) {
+        return Promise.resolve(
+          new Response('{}', {
+            status: 429,
+            headers: { 'Retry-After': '20' },
+          }),
+        )
+      }
+      return Promise.resolve(
+        Response.json({ status: 'approved', username: 'ada' }),
+      )
+    })
+    const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+    await advance(3000)
+    expect(screen.getByText(signInEn.approval.reconnecting)).toBeInTheDocument()
+    expect(screen.queryByText(signInEn.approval.expired)).toBeNull()
+    await advance(3000)
+    expect(calls).toBe(2)
+    await advance(19_000)
+    expect(calls).toBe(2)
+    await advance(1000)
+    expect(calls).toBe(3)
+    expect(screen.queryByText(signInEn.approval.expired)).toBeNull()
+    expect(screen.queryByText(signInEn.approval.reconnecting)).toBeNull()
+    vi.useRealTimers()
   })
 })

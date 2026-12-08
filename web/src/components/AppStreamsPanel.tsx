@@ -29,9 +29,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
+import { formatDateTime } from '@/lib/formatDate'
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 // AppStreamsPanel is this first slice's whole UI: a table plus an

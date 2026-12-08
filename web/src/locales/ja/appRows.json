@@ -107,5 +107,8 @@
     "count_other": "{{count}} 個のアプリ",
     "select": "グループを選択",
     "deselect": "グループの選択を解除"
+  },
+  "status": {
+    "asleep": "スリープ中"
   }
 }

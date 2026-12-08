@@ -18,7 +18,7 @@ A migration of live apps is four steps, and the source keeps serving traffic thr
 
 You can run it three ways, all backed by the same two API routes:
 
-- Dashboard: Settings, then Import from another platform.
+- Dashboard: Migrate (in Settings or the command palette).
 - CLI: `levelrail-cli import platform coolify|dokploy|caprover --url URL`.
 - API: `POST /api/v1/imports/platform/discover` and `/apply` (ability `write:sensitive`, source token in the request body only).
 
@@ -286,7 +286,7 @@ levelrail-cli migrate db-copy main --host db.old-server.example.com --user app -
 levelrail-cli migrate db-status
 ```
 
-The same step is in the dashboard, under Settings, Import from another platform, "Copy database data".
+The same step is in the dashboard, under Migrate, "Databases only", "Copy database data".
 
 How it works and what it guarantees:
 
@@ -339,7 +339,7 @@ Limits, stated plainly:
 ## Migrating a whole database server (Migration hub)
 
 When the source is a database server with many databases, use the Migration
-hub under Settings, Import from another platform. It is one guided run:
+hub under Migrate, "Databases only". It is one guided run:
 Connect, Inventory, Preflight, Copy, Verify, Cutover. The plan is stored on
 the control plane, so you can leave and come back.
 
@@ -503,7 +503,7 @@ Because nothing on the source changed, no source-side rollback is needed. Keep D
 
 ## Guided app import {#guided-app-import}
 
-The migration wizard under Settings, Import from another platform, walks each application of a Coolify, Dokploy or CapRover source through plan, stage, verify, volumes and cutover. It moves apps, not databases. The CLI mirrors it:
+The migration wizard under Migrate walks each application of a Coolify, Dokploy or CapRover source through plan, stage, verify, volumes and cutover. It moves apps, not databases. The CLI mirrors it:
 
 ```
 levelrail-cli import apps --from coolify --url https://coolify.example.com --token-stdin --plan

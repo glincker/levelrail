@@ -28,6 +28,7 @@ export function useListKeyboard<T extends HTMLElement>(): {
   closeHint: () => void
 } {
   const [container, setContainer] = useState<T | null>(null)
+  // ? now opens the global shortcuts sheet; hintOpen stays for existing callers.
   const [hintOpen, setHintOpen] = useState(false)
 
   useEffect(() => {
@@ -82,9 +83,6 @@ export function useListKeyboard<T extends HTMLElement>(): {
           e.preventDefault()
           input.focus()
         }
-      } else if (e.key === '?') {
-        e.preventDefault()
-        setHintOpen((open) => !open)
       } else if (e.key === 'Escape') {
         setHintOpen(false)
       }

@@ -17,12 +17,8 @@
     "asleep7d": "Asleep, 7 days",
     "asleep30d": "Asleep, 30 days",
     "wakes7d": "Wakes, 7 days",
-    "avgLatency": "Average wake",
-    "p95Latency": "Slowest 5% of wakes",
     "lastSlept": "Last slept",
     "lastWoke": "Last woke",
-    "memorySaved": "Memory saved, 30 days",
-    "memorySavedValue": "{{value}} GiB-hours",
     "none": "None yet"
   },
   "events": {
@@ -43,7 +39,8 @@
       "schedule": "Schedule",
       "deploy": "Deploy",
       "api": "API",
-      "port": "Traffic on a published port"
+      "port": "Traffic on a published port",
+      "stack": "With its stack"
     },
     "columns": {
       "when": "When",
@@ -67,5 +64,75 @@
   "badge": {
     "title": "Asleep, wakes on the next request",
     "asleepFor": "Asleep {{duration}}"
+  },
+  "savings": {
+    "saved7d": "Saved, 7 days",
+    "saved30d": "Saved, 30 days",
+    "asleepSince": "Asleep since",
+    "awakeSince": "Awake since",
+    "measuredUse": "Used {{size}} of memory, measured just before the last sleep",
+    "memory": "{{value}} GiB-hours of memory",
+    "cpu": "{{value}} CPU core-hours",
+    "line": "{{saved}} (asleep {{asleep}})",
+    "unknown": "Unknown (asleep {{asleep}}, no usage sample before sleep)",
+    "partial": "Measured for {{measured}} of that."
+  },
+  "overview": {
+    "title": "Sleep when idle"
+  },
+  "suggestion": {
+    "detail": "No requests for {{period}} while holding {{size}} of memory. It would stop after {{minutes}} quiet minutes and start again on the next request.",
+    "period": {
+      "day_one": "{{count}} day",
+      "day_other": "{{count}} days",
+      "hour_one": "{{count}} hour",
+      "hour_other": "{{count}} hours",
+      "minute_one": "{{count}} minute",
+      "minute_other": "{{count}} minutes"
+    }
+  },
+  "page": {
+    "on": "On",
+    "off": "Off",
+    "heroLabel": "Sleep status",
+    "state": {
+      "asleep": "Asleep",
+      "awake": "Awake",
+      "off": "Sleep is off",
+      "blocked": "Cannot sleep yet"
+    },
+    "asleepBody": "Using no memory or CPU. The next request starts it.",
+    "awakeBody": "Stops after {{minutes}} quiet minutes and starts again on the next request.",
+    "offBody": "Stop this app while nobody uses it. The next request starts it again.",
+    "blockedBody": "Fix this first: {{titles}}",
+    "settings": "Settings",
+    "settingsHint": "Idle time, request holding, port wake and ignored paths.",
+    "cta": {
+      "error": "Could not change sleep",
+      "wakeHint": "Starts the app now instead of waiting for a request.",
+      "nowHint": "Stops the app now. The next request starts it.",
+      "turnOn": "Turn on at {{minutes}} min",
+      "turnOnHint": "The app stops after {{minutes}} minutes with no requests. You can change or turn this off any time."
+    },
+    "tiles": {
+      "unknown": "Unknown",
+      "memoryUnit": "GiB-hours",
+      "asleepFor": "asleep {{duration}}",
+      "savedInfo": "Memory measured just before sleep, times the time asleep. Nothing is estimated.",
+      "share": "Asleep, last 7 days",
+      "shareLabel": "Asleep {{percent}}% of the last 7 days",
+      "shareInfo": "Share of the last 7 days this app was stopped.",
+      "wake": "Typical wake",
+      "wakeInfo": "Median time to ready across recent wakes.",
+      "p95": "Slowest 5%: {{value}}",
+      "samples_one": "Median of the last {{count}} timed wake",
+      "samples_other": "Median of the last {{count}} timed wakes"
+    },
+    "idleHelp": "How long without requests before the app stops",
+    "activity": "What keeps it awake",
+    "sheetHelp": "Idle time, request holding, port wake and paths that do not count as traffic.",
+    "static": "A static site has no container, so there is nothing to put to sleep.",
+    "open": "Open Sleep tab",
+    "pointer": "Stop this app while nobody uses it, on the Sleep tab."
   }
 }

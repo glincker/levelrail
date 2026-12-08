@@ -94,6 +94,9 @@ func (ca *CA) CertPEM() []byte {
 	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: ca.certDER})
 }
 
+// NotAfter is when the CA certificate expires.
+func (ca *CA) NotAfter() time.Time { return ca.cert.NotAfter }
+
 // Fingerprint returns the hex SHA-256 of the CA certificate's DER, the
 // value an agent pins at enrollment (APP_CA_FINGERPRINT).
 func (ca *CA) Fingerprint() string {

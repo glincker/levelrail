@@ -22,6 +22,7 @@ import {
   useRotateKVToken,
   type KVKey,
 } from '../../queries/functionKv'
+import { formatDateTime } from '@/lib/formatDate'
 
 interface Draft {
   key: string
@@ -235,7 +236,7 @@ export function FunctionKVTab({ name }: Readonly<{ name: string }>) {
                 <TableCell>{t('kv.bytes', { count: k.size })}</TableCell>
                 <TableCell>
                   {k.expires_at
-                    ? new Date(k.expires_at).toLocaleString()
+                    ? formatDateTime(new Date(k.expires_at))
                     : t('kv.never')}
                 </TableCell>
                 <TableCell className="space-x-2 text-right">

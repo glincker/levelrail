@@ -7,11 +7,7 @@ import {
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { toastMutationError } from '../lib/mutationErrorToast'
-import {
-  useBeginPasskeyLogin,
-  useDiscoverablePasskeyLogin,
-  useFinishPasskeyLogin,
-} from './passkeys'
+import { useDiscoverablePasskeyLogin } from './passkeys'
 
 const toastAdd = vi.hoisted(() => vi.fn())
 
@@ -40,18 +36,11 @@ describe('passkey sign-in mutations', () => {
       'fetch',
       vi.fn().mockResolvedValue(new Response('{}', { status: 500 })),
     )
-    const w = wrapper()
-    const begin = renderHook(() => useBeginPasskeyLogin(), { wrapper: w })
-    const finish = renderHook(() => useFinishPasskeyLogin(), { wrapper: w })
     const disc = renderHook(() => useDiscoverablePasskeyLogin(), {
-      wrapper: w,
+      wrapper: wrapper(),
     })
-    begin.result.current.mutate('dev')
-    finish.result.current.mutate({} as never)
     disc.result.current.mutate({ conditional: true })
     await waitFor(() => {
-      expect(begin.result.current.isError).toBe(true)
-      expect(finish.result.current.isError).toBe(true)
       expect(disc.result.current.isError).toBe(true)
     })
     expect(toastAdd).not.toHaveBeenCalled()

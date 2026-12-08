@@ -20,6 +20,7 @@ var consoleExecJobRoutes = []string{
 	"PUT /api/v1/apps/{name}/jobs/{id}",
 	"POST /api/v1/apps/{name}/jobs/{id}/run",
 	"POST /api/v1/apps/{name}/jobs/{id}/enable",
+	"POST /api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun",
 	"POST /api/v1/apps/{name}/scheduled-tasks",
 	"PUT /api/v1/apps/{name}/scheduled-tasks/{id}",
 	"POST /api/v1/apps/{name}/scheduled-tasks/{id}/run",

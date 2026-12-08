@@ -10,7 +10,10 @@ package main
 import (
 	"flag"
 	"fmt"
+	"go/ast"
 	"go/format"
+	"go/parser"
+	"go/token"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -76,7 +79,98 @@ func parseRoutes(dir string) ([]route, error) {
 			out = append(out, r)
 		}
 	}
+	docs := handlerDocs(dir)
+	for i := range out {
+		if out[i].description == "" {
+			out[i].description = docs[out[i].handler]
+		}
+	}
 	return out, nil
+}
+
+var regRouteForm = regexp.MustCompile(`^(?:handles |serves )?(?:[A-Z]+ )?/\S*`)
+
+// handlerDocs maps each handler func name to the first sentence of its doc
+// comment, leaving out comments that only restate the route.
+func handlerDocs(dir string) map[string]string {
+	out := map[string]string{}
+	fset := token.NewFileSet()
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return out
+	}
+	for _, e := range entries {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".go") || strings.HasSuffix(e.Name(), "_test.go") {
+			continue
+		}
+		f, perr := parser.ParseFile(fset, filepath.Join(dir, e.Name()), nil, parser.ParseComments)
+		if perr != nil {
+			continue
+		}
+		for _, d := range f.Decls {
+			fd, ok := d.(*ast.FuncDecl)
+			if !ok || fd.Doc == nil || !strings.HasPrefix(fd.Name.Name, "handle") {
+				continue
+			}
+			if t := docSentence(fd.Name.Name, fd.Doc.Text()); t != "" {
+				out[fd.Name.Name] = t
+			}
+		}
+	}
+	return out
+}
+
+func docSentence(name, doc string) string {
+	t := strings.Join(strings.Fields(doc), " ")
+	if i := strings.Index(t, ". "); i >= 0 {
+		t = t[:i+1]
+	}
+	t = strings.TrimSpace(strings.TrimPrefix(t, name))
+	if t == "" || regRouteForm.MatchString(t) || strings.ContainsAny(t, "\u2013\u2014") {
+		return ""
+	}
+	return strings.ToUpper(t[:1]) + t[1:]
+}
+
+// checkUndescribed enforces the ratchet: a route without a description must
+// be listed in the file, and listed routes that gained one are reported.
+// A missing file is created from the current gaps.
+func checkUndescribed(path string, routes []route, check bool) bool {
+	var gaps []string
+	for _, r := range routes {
+		if r.description == "" {
+			gaps = append(gaps, r.key())
+		}
+	}
+	sort.Strings(gaps)
+	b, err := os.ReadFile(path) //nolint:gosec // developer tool
+	if err != nil {
+		if !check {
+			_ = os.WriteFile(path, []byte(strings.Join(gaps, "\n")+"\n"), 0o644) //nolint:gosec // ratchet list
+		}
+		return true
+	}
+	listed := map[string]bool{}
+	for _, l := range strings.Split(string(b), "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			listed[l] = true
+		}
+	}
+	ok := true
+	gapSet := map[string]bool{}
+	for _, g := range gaps {
+		gapSet[g] = true
+		if !listed[g] {
+			fmt.Fprintf(os.Stderr, "route without description, add a handler doc comment: %s\n", g)
+			ok = false
+		}
+	}
+	for l := range listed {
+		if !gapSet[l] {
+			fmt.Fprintf(os.Stderr, "can be removed from %s: %s\n", path, l)
+		}
+	}
+	return ok
 }
 
 // precedingComment collects the contiguous run of // comment lines
@@ -348,12 +442,17 @@ func main() {
 	apiDir := flag.String("api", "internal/api", "directory holding routes*.go")
 	openAPIPath := flag.String("openapi", "internal/api/openapi_gen.go", "generated route metadata file to update")
 	specPath := flag.String("spec", "docs/public/openapi.json", "OpenAPI 3.1 document to update")
+	undescribedPath := flag.String("undescribed", "scripts/gen-api-reference/undescribed.txt", "ratchet list of routes allowed to lack a description")
 	brandPath := flag.String("brand", "brand.yaml", "brand file read for the spec title and contact")
 	flag.Parse()
 
 	routes, err := parseRoutes(*apiDir)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+	if !checkUndescribed(*undescribedPath, routes, *check) {
 		os.Exit(1)
 	}
 

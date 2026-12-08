@@ -10,11 +10,10 @@ import {
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
-import { TONE } from '@/components/kit/tone'
-import { cn } from '@/lib/utils'
 import { useAbilities } from '../../hooks/useAbilities'
 import { useRedeployApp } from '../../hooks/useRedeployApp'
-import { VARIANT_TONE } from '../../lib/dashboardApps'
+import { isAsleepStatus } from '../../lib/appStatus'
+import { AppStatusText } from '../apps/AsleepStatus'
 import { EMPTY_FILTERS } from '../../lib/deploymentFilters'
 import { canRollbackTo } from '../../lib/deploymentPresentation'
 import { formatRelativeTime } from '../../lib/relativeTime'
@@ -28,7 +27,7 @@ import type { AppListEntry } from '../../types/appDetail'
 
 type Action = 'restart' | 'redeploy' | 'rollback'
 
-const ACTION_BTN = 'min-h-11 flex-1 gap-1.5'
+const ACTION_BTN = 'min-h-11 flex-1 gap-1.5 px-2'
 
 /** One compact status card per app for phone widths, with confirmed actions. */
 export function PhoneAppCard({ app }: { app: AppListEntry }) {
@@ -55,7 +54,7 @@ export function PhoneAppCard({ app }: { app: AppListEntry }) {
     enabled: asking === 'rollback',
   })
 
-  const tone = TONE[VARIANT_TONE[app.status.variant]]
+  const asleep = isAsleepStatus(app.status)
   const deployedAt = app.summary?.last_deploy_at
   const ready = app.summary?.ready
   const canRestart = can('write') || can('deploy')
@@ -113,28 +112,16 @@ export function PhoneAppCard({ app }: { app: AppListEntry }) {
         >
           {app.name}
         </Link>
-        <span
-          className={cn(
-            'inline-flex min-h-11 shrink-0 items-center gap-1.5 text-xs font-medium',
-            tone.text,
-          )}
-        >
-          <span
-            aria-hidden="true"
-            className={cn('size-2 rounded-full', tone.solid)}
-          />
-          {app.status.label}
-        </span>
+        <AppStatusText app={app} className="min-h-11" />
       </div>
       <p className="text-xs text-muted-foreground">
         {deployedAt
           ? t('phoneHome.lastDeploy', { when: formatRelativeTime(deployedAt) })
           : t('phoneHome.neverDeployed')}
-        {' · '}
-        {t(`phoneHome.health.${healthKey}`)}
+        {asleep ? null : ` · ${t(`phoneHome.health.${healthKey}`)}`}
       </p>
       {canRestart || canDeploy ? (
-        <div className="mt-2 flex gap-2">
+        <div className="mt-2 flex flex-wrap gap-2">
           {canRestart ? (
             <Button
               type="button"

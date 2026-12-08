@@ -6,9 +6,11 @@ import (
 	"html/template"
 	"net/url"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"sync"
+	"time"
 
 	"github.com/glincker/levelrail/internal/brand"
 )
@@ -34,6 +36,7 @@ type pageData struct {
 	HistoryPath string
 	CreditName  string
 	CreditURL   string
+	Since       string
 }
 
 type groupHTML struct {
@@ -138,10 +141,22 @@ p.about{white-space:pre-line;margin:0 0 20px}
 details.group{margin-bottom:12px}
 details.group>summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;font-weight:600;padding:8px 4px}
 details.group>.card{margin-left:8px}
-.bars{display:flex;gap:2px;margin:10px 0 4px;height:28px}
-.bar{flex:1;min-width:2px;border-radius:2px;background:var(--none)}
+.bars{display:flex;gap:2px;margin:10px 0 4px;height:28px;position:relative}
+.bar{flex:1;min-width:0;border-radius:2px;background:var(--none)}
+@media (max-width:480px){.bars{gap:1px}.bar{border-radius:1px}}
 .bar.operational{background:var(--ok)}.bar.degraded{background:var(--warn)}.bar.outage{background:var(--bad)}
 .bar.lv1{opacity:.4}.bar.lv2{opacity:.6}.bar.lv3{opacity:.8}
+.bar:focus{opacity:1;outline:2px solid var(--accent)}
+.bar:focus::after{content:attr(data-day);position:absolute;left:0;top:calc(100% + 4px);z-index:1;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.8rem;white-space:nowrap}
+details.days{font-size:.85rem;margin-top:6px}
+details.days summary{cursor:pointer;color:var(--muted);padding:6px 0}
+details.days ul{margin:4px 0;padding-left:18px}
+p.since{color:var(--muted);font-size:.85rem;margin:6px 0 0}
+form.subscribe{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:14px 16px;margin-top:32px}
+form.subscribe label{display:block;font-weight:600;margin-bottom:6px}
+form.subscribe .fields{display:flex;gap:8px;flex-wrap:wrap}
+form.subscribe input[type=email]{flex:1;min-width:200px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+form.subscribe button{font:inherit;font-weight:600;padding:8px 16px;border:1px solid var(--accent);border-radius:6px;background:transparent;color:var(--fg);cursor:pointer}
 .legend{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem}
 .meta{color:var(--muted);font-size:.85rem}
 .update{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
@@ -172,8 +187,9 @@ footer{margin-top:40px;color:var(--muted);font-size:.85rem}
 {{define "component"}}<section class="card" aria-label="{{.Name}}">
 <div class="row"><span class="name">{{.Name}}</span><span class="badge {{.Status}}">{{label .Status}}</span></div>
 {{if .Description}}<div class="meta">{{.Description}}</div>{{end}}
-<div class="bars" role="img" aria-label="{{.Name}} uptime over the last 90 days: {{pct .Uptime90}}">{{range .Days}}<span class="bar {{.Status}}{{if .Level}} lv{{.Level}}{{end}}" title="{{day .}}"></span>{{end}}</div>
+<div class="bars" role="img" aria-label="{{.Name}} uptime over the last 90 days: {{pct .Uptime90}}">{{range .Days}}<span class="bar {{.Status}}{{if .Level}} lv{{.Level}}{{end}}" tabindex="-1" title="{{day .}}" data-day="{{day .}}"></span>{{end}}</div>
 <div class="legend"><span>90 days ago</span><span>{{pct .Uptime90}} uptime</span><span>Today</span></div>
+{{with problemDays .Days}}<details class="days"><summary>Days with problems ({{len .}})</summary><ul>{{range .}}<li>{{day .}}</li>{{end}}</ul></details>{{end}}
 </section>{{end}}
 `
 
@@ -181,6 +197,7 @@ const pageMain = `{{define "page"}}{{template "top" .}}
 {{if .View.Description}}<p class="lead">{{.View.Description}}</p>{{end}}
 {{if .View.About}}<p class="about">{{.View.About}}</p>{{end}}
 <div class="banner {{.View.Status}}" role="status">{{.View.StatusText}}</div>
+{{if .Since}}<p class="since">{{.Since}}</p>{{end}}
 
 {{if .Maintenance}}<h2>Maintenance</h2>
 {{range .Maintenance}}{{template "incident" .}}{{end}}{{end}}
@@ -213,6 +230,7 @@ var pageTemplate = template.Must(template.New("page").Funcs(pageFuncs).Funcs(tem
 	"incidentHref": func(id string) string { return IncidentDir + url.PathEscape(id) },
 	"inc":          func(n int) int { return n + 1 },
 	"dec":          func(n int) int { return n - 1 },
+	"problemDays":  problemDays,
 }).Parse(pageHead + pageMain))
 
 func execPage(name string, d pageData) ([]byte, error) {
@@ -228,6 +246,7 @@ func RenderHTML(v View) ([]byte, error) {
 	d := newPageData(v, v.Title)
 	d.Incidents, d.Maintenance = toHTML(v.Incidents, IncidentKind), toHTML(v.Maintenance, MaintenanceKind)
 	d.Ungrouped, d.Groups = groupComponents(v.Components)
+	d.Since = sinceLine(v)
 	return execPage("page", d)
 }
 
@@ -292,6 +311,44 @@ func RenderIncident(v View, id string) (body []byte, ok bool, err error) {
 	d.Incident = found
 	body, err = execPage("incidentpage", d)
 	return body, true, err
+}
+
+// sinceLine dates the oldest open announcement and its newest update.
+func sinceLine(v View) string {
+	var since, updated time.Time
+	for _, i := range append(slices.Clone(v.Incidents), v.Maintenance...) {
+		if i.ResolvedAt != nil || (i.Status != StatusInvestigating && i.Status != StatusIdentified &&
+			i.Status != StatusMonitoring && i.Status != StatusInProgress) {
+			continue
+		}
+		if since.IsZero() || i.StartsAt.Before(since) {
+			since = i.StartsAt
+		}
+		for _, u := range i.Updates {
+			if u.At.After(updated) {
+				updated = u.At
+			}
+		}
+	}
+	const layout = "2006-01-02 15:04 UTC"
+	if since.IsZero() {
+		return "Last checked " + v.GeneratedAt.UTC().Format(layout)
+	}
+	line := "Since " + since.UTC().Format(layout)
+	if !updated.IsZero() {
+		line += ", last update " + updated.UTC().Format(layout)
+	}
+	return line
+}
+
+func problemDays(days []DayView) []DayView {
+	var out []DayView
+	for _, d := range days {
+		if d.Status == Degraded || d.Status == Outage {
+			out = append(out, d)
+		}
+	}
+	return out
 }
 
 func toHTML(in []IncidentView, kind string) []incidentHTML {

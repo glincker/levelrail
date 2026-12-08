@@ -2,14 +2,16 @@ import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
   CircleMinusGlassIcon,
-  CloudCheckGlassIcon,
   type UiIcon,
 } from '@thesvg/ui-react'
 import type { VariantProps } from 'class-variance-authority'
-import type { CloudflareTunnelSettings } from '../queries/cloudflareTunnel'
+import { useTranslation } from 'react-i18next'
 import {
+  tunnelState,
   useDisconnectCloudflareTunnel,
   useUpdateCloudflareTunnelSettings,
+  type CloudflareTunnelSettings,
+  type TunnelState,
 } from '../queries/cloudflareTunnel'
 import type { badgeVariants } from '@/components/ui/badge'
 import { StatusBadge } from '@/components/ui/status-badge'
@@ -20,8 +22,16 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { BrandIcon } from './BrandIcon'
+import { TunnelLogs } from './cloudflareTunnel/TunnelLogs'
+import {
+  TunnelBlockedNotice,
+  TunnelFirewallHelp,
+  TunnelSetupSteps,
+} from './cloudflareTunnel/TunnelHelp'
 import {
   SettingsEnabledRow,
   SettingsFormActions,
@@ -29,39 +39,32 @@ import {
   useTokenToggleForm,
 } from './SettingsCard'
 
-const STATUS_VARIANT: Record<
-  CloudflareTunnelSettings['status'],
+const STATE_VARIANT: Record<
+  TunnelState,
   VariantProps<typeof badgeVariants>['variant']
 > = {
   connected: 'success',
+  connecting: 'muted',
+  degraded: 'warning',
   error: 'destructive',
-  disconnected: 'muted',
+  off: 'muted',
 }
 
-const STATUS_LABEL: Record<CloudflareTunnelSettings['status'], string> = {
-  connected: 'Connected',
-  error: 'Error',
-  disconnected: 'Disconnected',
-}
-
-const STATUS_ICON: Record<CloudflareTunnelSettings['status'], UiIcon> = {
+const STATE_ICON: Record<TunnelState, UiIcon> = {
   connected: CircleCheckGlassIcon,
+  connecting: CircleMinusGlassIcon,
+  degraded: CircleAlertGlassIcon,
   error: CircleAlertGlassIcon,
-  disconnected: CircleMinusGlassIcon,
+  off: CircleMinusGlassIcon,
 }
 
-// Instance-level Cloudflare Tunnel connection: GET/PUT/DELETE
-// /api/v1/settings/cloudflare-tunnel. One tunnel per control plane (not
-// per-app), matching store.CloudflareTunnelSettings' own single-row
-// shape. The token is paste-once and write-only: this component never
-// receives it back from the server, only HasToken (see
-// queries/cloudflareTunnel.ts), the same pattern EmailSettingsCard
-// already uses for smtp_password/ses_secret_access_key.
+// One tunnel per control plane. The token is write-only: only has_token comes back.
 export function CloudflareTunnelCard({
   settings,
-}: {
+}: Readonly<{
   settings: CloudflareTunnelSettings
-}) {
+}>) {
+  const { t } = useTranslation('cloudflareTunnel')
   const updateSettings = useUpdateCloudflareTunnelSettings()
   const disconnect = useDisconnectCloudflareTunnel()
   const {
@@ -77,44 +80,44 @@ export function CloudflareTunnelCard({
     settings,
     updateMutation: updateSettings,
     disconnectMutation: disconnect,
-    requiredTokenMessage:
-      'A tunnel token is required to enable Cloudflare Tunnel.',
-    saveSuccessTitle: 'Cloudflare Tunnel settings saved.',
-    disconnectSuccessTitle: 'Cloudflare Tunnel disconnected.',
+    requiredTokenMessage: t('form.tokenRequired'),
+    saveSuccessTitle: t('toast.saved'),
+    disconnectSuccessTitle: t('toast.disconnected'),
+    enableOnFirstToken: true,
   })
+  const state = tunnelState(settings)
+
+  function errorText(error: { status: number; message: string }) {
+    return error.status === 501 ? t('form.masterKey') : error.message
+  }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <CloudCheckGlassIcon className="size-5" />
-          Cloudflare Tunnel
-          <StatusBadge
-            variant={STATUS_VARIANT[settings.status]}
-            label={STATUS_LABEL[settings.status]}
-            icon={STATUS_ICON[settings.status]}
-          />
+        <CardTitle className="flex flex-wrap items-center gap-2">
+          <BrandIcon name="cloudflare" className="size-5" />
+          {t('title')}
+          <span role="status">
+            <StatusBadge
+              variant={STATE_VARIANT[state]}
+              label={t(`state.${state}`)}
+              icon={STATE_ICON[state]}
+            />
+          </span>
         </CardTitle>
-        <CardDescription>
-          Expose this control plane through a Cloudflare Tunnel instead of
-          opening an inbound port. Paste the tunnel token generated in your own
-          Cloudflare Zero Trust dashboard; hostname routing stays configured on
-          Cloudflare&apos;s side.
-        </CardDescription>
+        <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <SettingsEnabledRow
-            description="Runs the cloudflared container connected to your tunnel."
-            checked={enabled}
-            onCheckedChange={setEnabled}
-            disabled={pending}
-            ariaLabel="Cloudflare Tunnel enabled"
-          />
+      <CardContent className="space-y-5">
+        {state === 'degraded' ? (
+          <TunnelBlockedNotice settings={settings} />
+        ) : null}
 
+        <TunnelSetupSteps defaultOpen={!settings.has_token} />
+
+        <form onSubmit={handleSubmit} className="space-y-4">
           <Field>
             <FieldLabel htmlFor="cloudflare-tunnel-token">
-              Tunnel token
+              {t('form.tokenLabel')}
             </FieldLabel>
             <Input
               id="cloudflare-tunnel-token"
@@ -126,38 +129,73 @@ export function CloudflareTunnelCard({
               }}
               disabled={pending}
               placeholder={
-                settings.has_token ? '••••••••••••' : 'Paste your tunnel token'
+                settings.has_token ? '••••••••••••' : t('form.tokenPlaceholder')
               }
             />
             <FieldDescription>
               {settings.has_token
-                ? 'A token is already configured. Leave blank to keep it.'
-                : 'No token set yet.'}
+                ? t('form.tokenStored')
+                : t('form.tokenMissing')}
             </FieldDescription>
           </Field>
 
+          <SettingsEnabledRow
+            label={t('form.enabled')}
+            description={t('form.enabledHint')}
+            checked={enabled}
+            onCheckedChange={setEnabled}
+            disabled={pending}
+            ariaLabel={t('form.enabledAria')}
+          />
+
           <SettingsFormAlerts
             alerts={[
-              settings.status === 'error' && settings.message
+              state === 'error' && settings.message
                 ? { key: 'status', message: settings.message }
                 : null,
               formError ? { key: 'form', message: formError } : null,
               updateSettings.isError
-                ? { key: 'update', message: updateSettings.error.message }
+                ? { key: 'update', message: errorText(updateSettings.error) }
                 : null,
             ]}
           />
 
-          <SettingsFormActions
-            pending={pending}
-            savePending={updateSettings.isPending}
-            showSecondary={settings.enabled || settings.has_token}
-            secondaryPending={disconnect.isPending}
-            secondaryLabel="Disconnect"
-            secondaryPendingLabel="Disconnecting..."
-            onSecondaryClick={handleDisconnect}
+          <ConfirmAction
+            title={t('disconnect.title')}
+            consequences={[
+              t('disconnect.stops'),
+              t('disconnect.token'),
+              t('disconnect.cloudflare'),
+            ]}
+            confirmLabel={t('disconnect.confirm')}
+            pendingLabel={t('disconnect.pending')}
+            pending={disconnect.isPending}
+            error={disconnect.isError ? errorText(disconnect.error) : null}
+            onOpenChange={() => {
+              disconnect.reset()
+            }}
+            onConfirm={handleDisconnect}
+            trigger={(openDialog) => (
+              <SettingsFormActions
+                pending={pending}
+                savePending={updateSettings.isPending}
+                saveLabel={t('form.save')}
+                savingLabel={t('form.saving')}
+                showSecondary={settings.enabled || settings.has_token}
+                secondaryPending={disconnect.isPending}
+                secondaryLabel={t('disconnect.confirm')}
+                secondaryPendingLabel={t('disconnect.pending')}
+                onSecondaryClick={openDialog}
+              />
+            )}
           />
         </form>
+
+        <TunnelFirewallHelp
+          network={settings.network}
+          defaultOpen={state === 'error'}
+        />
+        {settings.has_token ? <TunnelLogs /> : null}
       </CardContent>
     </Card>
   )

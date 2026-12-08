@@ -17,6 +17,7 @@ import { formatSize } from '../../../lib/format'
 import type { ExplorerErrorInfo } from '../../../lib/explorerError'
 import type { DataCopyInfo } from '../../../queries/databaseDataCopy'
 import type { DbEvidence } from '../../../types/databaseViewer'
+import { formatDateTime } from '@/lib/formatDate'
 
 const COPY_STATUS_TONE: Record<string, string> = {
   verified: 'text-tone-success',
@@ -197,7 +198,8 @@ function CopyBlock({ copy }: { copy: DataCopyInfo }) {
       ) : null}
       <p className="text-xs text-muted-foreground">
         <Link
-          to="/settings/import-platform"
+          to="/migrate"
+          search={{ from: 'databases' }}
           className="text-primary hover:underline"
         >
           {t('viewer.states.openMigrationHub')}
@@ -289,7 +291,7 @@ export function ExplorerEmpty({
         <dt className="text-muted-foreground">
           {t('viewer.states.evidence.checked')}
         </dt>
-        <dd>{checkedAt ? new Date(checkedAt).toLocaleString() : '-'}</dd>
+        <dd>{checkedAt ? formatDateTime(new Date(checkedAt)) : '-'}</dd>
       </dl>
       {!sizeKnown ? (
         <p className="text-xs text-muted-foreground">

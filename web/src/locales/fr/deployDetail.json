@@ -83,7 +83,8 @@
     "retryNow": "Réessayer maintenant",
     "polling": "Flux en direct indisponible. Actualisation toutes les 3 s.",
     "closed": "Deploy terminé. Flux en direct fermé.",
-    "connecting": "Connexion"
+    "connecting": "Connexion",
+    "logComplete": "Journal de build terminé. En attente que l’application soit saine."
   },
   "build": {
     "source": "Source",
@@ -93,8 +94,6 @@
     "builder": "Builder",
     "framework": "Framework détecté",
     "image": "Image",
-    "steps": "Étapes du build ({{count}})",
-    "traceSteps": "Trace du pipeline ({{count}})",
     "download": "Télécharger",
     "builderValue": {
       "dockerfile": "Dockerfile",
@@ -138,6 +137,7 @@
       "deploy_summary": "Résultat du deploy"
     },
     "group": {
+      "build": "Build",
       "compose": "Compose",
       "image": "Image",
       "prepare": "Préparation",
@@ -402,19 +402,13 @@
   "sections": {
     "summary": "Résumé",
     "waterfall": "Cascade",
-    "rollout": "Déploiement",
-    "logs": "Journaux",
-    "compare": "Comparer",
-    "navLabel": "Sections de l'exécution"
+    "rollout": "Déploiement"
   },
   "run": {
     "progressLabel": "Progression par étape",
     "elapsed": "Écoulé {{time}}",
-    "stageCount": "{{count}} étapes",
     "stageFilter": "Étape",
     "allStages": "Toutes les étapes",
-    "compareBody": "Comparez cette exécution à la dernière réussie, étape par étape.",
-    "compareCta": "Comparer avec l'exécution précédente",
     "titleRunning": "Build en cours :",
     "titleFailed": "Échec :",
     "doneToast": "L'exécution est terminée.",
@@ -439,29 +433,6 @@
     "redeployFailed": "Redéploiement impossible.",
     "rollbackStarted": "Retour arrière lancé.",
     "rollbackFailed": "Retour arrière impossible."
-  },
-  "noStages": {
-    "prebuilt": "Aucune étape de build : ce déploiement a utilisé une image préconstruite.",
-    "label": "Phases de ce déploiement",
-    "pullWarning": "Résolution du digest échouée, déployé avec l'image non résolue",
-    "step": {
-      "build": "Build",
-      "publish": "Publier",
-      "live": "En ligne",
-      "pull": "Récupérer l'image",
-      "create": "Créer le conteneur",
-      "readiness": "Disponibilité",
-      "rollout": "Déploiement"
-    },
-    "status": {
-      "pending": "En attente",
-      "running": "En cours",
-      "done": "Terminé",
-      "failed": "Échec",
-      "skipped": "Ignoré",
-      "unknown": "En attente",
-      "warning": "Avertissement"
-    }
   },
   "repair": {
     "title": "Réparation assistée",
@@ -493,6 +464,73 @@
       "still_failing": "toujours en échec",
       "blocked": "bloqué",
       "unverified": "non vérifié"
+    }
+  },
+  "share": {
+    "button": "Share link",
+    "hint": "Creates a read-only link to this deploy log that opens without an account. Secrets are masked.",
+    "ttl": "Link lifetime",
+    "create": "Create link",
+    "link": "Share link",
+    "copy": "Copy link",
+    "copyFailed": "Could not copy the link",
+    "shownOnce": "Shown once. Copy it now.",
+    "row": "Expires {{expires}}, {{views}} views",
+    "revoke": "Revoke"
+  },
+  "provenance": {
+    "line": "Built by {{builder}} from commit {{commit}}",
+    "lineNoBuilder": "Built from commit {{commit}}",
+    "mismatch": "The attested commit {{attested}} differs from the deployed commit {{deployed}}.",
+    "unsigned": "Read from the image attestation, not verified."
+  },
+  "deployRail": {
+    "stages": "Étapes du déploiement",
+    "raw": "Journal complet",
+    "steps": "Opérations",
+    "stageLog": "Journal de l'étape",
+    "noLines": "Aucune ligne de journal.",
+    "emptyFinished": "Ce déploiement n'a enregistré aucune ligne.",
+    "emptyWaiting": "En attente de la première ligne.",
+    "notStarted": "Pas encore commencé.",
+    "notReached": "Le déploiement s'est arrêté avant cette étape.",
+    "allDeploys": "Tous les déploiements",
+    "open": "Ouvrir",
+    "compare": "Comparer",
+    "copyId": "Copier l'ID",
+    "rollbackPrevious": "Revenir en arrière",
+    "rollbackPreviousWhy": "Servir de nouveau {{image}}.",
+    "reason": "Motif : {{reason}}",
+    "status": {
+      "done": "Terminé",
+      "running": "En cours",
+      "failed": "Échec",
+      "warning": "Avertissement",
+      "skipped": "Ignoré",
+      "pending": "Pas commencé",
+      "canceled": "Annulé"
+    },
+    "result": {
+      "live": "En ligne",
+      "liveIn": "En ligne en {{time}}",
+      "published": "Publié",
+      "publishedIn": "Publié en {{time}}",
+      "deployed": "Déployé",
+      "deployedIn": "Déployé en {{time}}",
+      "built": "Build terminé",
+      "failed": "Échec",
+      "failedAt": "Échec à l'étape {{stage}}",
+      "deploying": "Déploiement...",
+      "canceled": "Annulé",
+      "superseded": "Remplacé",
+      "queued": "En file",
+      "held": "Retenu",
+      "approval": "En attente d'approbation"
+    },
+    "skip": {
+      "cached": "déjà sur ce serveur",
+      "noCredential": "image publique, sans connexion",
+      "other": "inutile"
     }
   }
 }

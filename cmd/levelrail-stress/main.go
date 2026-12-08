@@ -24,6 +24,8 @@ type options struct {
 	repoRoot string
 	duration time.Duration
 	keep     bool
+	apps     int
+	budget   string
 }
 
 func main() { os.Exit(realMain(os.Args[1:], os.Stdout, os.Stderr)) }
@@ -38,6 +40,8 @@ func realMain(args []string, stdout, stderr io.Writer) int {
 	fs.StringVar(&o.repoRoot, "repo", ".", "repo root used to build the control plane")
 	fs.DurationVar(&o.duration, "duration", 0, "override the profile duration")
 	fs.BoolVar(&o.keep, "keep", false, "keep the scratch dir")
+	fs.IntVar(&o.apps, "apps", 300, "apps to seed (overrides the profile)")
+	fs.StringVar(&o.budget, "budget", "scripts/perf-budget.txt", "perf budget file for the control plane read probes (empty to skip)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -45,6 +49,9 @@ func realMain(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		_, _ = fmt.Fprintln(stderr, "levelrail-stress:", err)
 		return 2
+	}
+	if o.apps > 0 {
+		prof.Apps = o.apps
 	}
 	if o.duration > 0 {
 		prof.Duration = o.duration

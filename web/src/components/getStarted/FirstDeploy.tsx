@@ -211,7 +211,7 @@ export function FirstDeploy({
           )}
           <p className="flex flex-wrap items-center gap-x-4 text-xs text-muted-foreground sm:gap-y-1">
             <Link
-              to="/settings/import-platform"
+              to="/migrate"
               className="inline-flex min-h-11 items-center gap-1 text-foreground underline-offset-2 sm:min-h-0 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
             >
               {t('first.more.import')}

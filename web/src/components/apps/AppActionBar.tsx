@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
+  CodeGlassIcon,
   CopyGlassIcon,
   EllipsisGlassIcon,
   KeyGlassIcon,
@@ -12,10 +13,12 @@ import {
   RocketGlassIcon,
   RotateCwGlassIcon,
   TrashGlassIcon,
+  UploadGlassIcon,
 } from '@thesvg/ui-react'
 import { ActionMenu } from '@/components/kit'
 import { AppAccessDetailsDialog } from '../templates/AppAccessDetails'
 import { hasTemplateAccess } from '../templates/templateAccess'
+import { toast } from '@/components/ui/toast'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useIsStaticSite } from '../../queries/staticSites'
 import { CloneAppDialog } from '../CloneAppDialog'
@@ -34,6 +37,9 @@ import { useAppAsleep, useAppSleepActions } from '../../queries/appSleep'
 import { useGitSource } from '../../queries/gitSources'
 import { DeployLinkDialog } from '../newapp/DeployLinkDialog'
 import { CopyAsCommand } from '../CopyAsCommand'
+import { useIacExportDialog } from '../useIacExportDialog'
+import { IacImportPreview } from '../IacImportPreview'
+import { usePublishLockMenuItem } from '../usePublishLockMenuItem'
 
 // One primary action, Restart beside it, everything else behind the overflow
 // menu so Delete never carries the same visual weight as Deploy.
@@ -59,6 +65,10 @@ export function AppActionBar({
   const { t: tn } = useTranslation('newApp')
   const { t: tm } = useTranslation('maintenance')
   const inMaintenance = useAppInMaintenance(app.name)
+  const { t: ts } = useTranslation('settings')
+  const publishLockItem = usePublishLockMenuItem(app.name)
+  const exportDialog = useIacExportDialog('app', app.name)
+  const [importOpen, setImportOpen] = useState(false)
   const deployButton = (
     <Button
       size="sm"
@@ -81,6 +91,21 @@ export function AppActionBar({
       ) : (
         deployButton
       )}
+      {asleep && !isStatic ? (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={wake.isPending}
+          onClick={() => {
+            wake.mutate(undefined, {
+              onError: (e) => toast.add({ title: e.message, type: 'error' }),
+            })
+          }}
+        >
+          <PlayGlassIcon size="1.4em" aria-hidden="true" />
+          {t('appActions.wake', { defaultValue: 'Wake now' })}
+        </Button>
+      ) : null}
       {isStatic ? (
         <Link
           to="/pages/$name"
@@ -147,27 +172,23 @@ export function AppActionBar({
             disabled: actions.redeploying,
             onSelect: actions.redeploy,
           },
-          ...(isStatic
+          ...(isStatic || asleep
             ? []
             : [
                 {
                   id: 'toggle',
-                  label: asleep
-                    ? t('appActions.wake', { defaultValue: 'Wake now' })
-                    : app.suspended
-                      ? t('appActions.start', { defaultValue: 'Start' })
-                      : actions.stopping
-                        ? t('appPower.stopping')
-                        : t('appActions.stop', { defaultValue: 'Stop' }),
+                  label: app.suspended
+                    ? t('appActions.start', { defaultValue: 'Start' })
+                    : actions.stopping
+                      ? t('appPower.stopping')
+                      : t('appActions.stop', { defaultValue: 'Stop' }),
                   icon: app.suspended ? (
                     <PlayGlassIcon size="1.4em" />
                   ) : (
                     <PauseGlassIcon size="1.4em" />
                   ),
-                  disabled: asleep ? wake.isPending : actions.togglingRunning,
-                  onSelect: asleep
-                    ? () => wake.mutate()
-                    : actions.toggleRunning,
+                  disabled: actions.togglingRunning,
+                  onSelect: actions.toggleRunning,
                 },
               ]),
           {
@@ -210,6 +231,21 @@ export function AppActionBar({
                 },
               ]
             : []),
+          ...(publishLockItem ? [publishLockItem] : []),
+          {
+            id: 'export-code',
+            label: ts('iacExport.button'),
+            icon: <CodeGlassIcon size="1.4em" />,
+            onSelect: exportDialog.open,
+          },
+          {
+            id: 'import-yaml',
+            label: ts('iacImport.button'),
+            icon: <UploadGlassIcon size="1.4em" />,
+            onSelect: () => {
+              setImportOpen(true)
+            },
+          },
           {
             id: 'delete',
             label: t('appActions.delete', { defaultValue: 'Delete...' }),
@@ -220,6 +256,11 @@ export function AppActionBar({
             },
           },
         ]}
+      />
+      {exportDialog.element}
+      <IacImportPreview
+        name={app.name}
+        control={{ open: importOpen, onOpenChange: setImportOpen }}
       />
       <PromoteAppDialog
         appName={app.name}

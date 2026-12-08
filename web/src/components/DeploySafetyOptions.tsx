@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useDeployFreezeOptional } from '../queries/deployFreeze'
 import type { DeploySafetyValues } from '../lib/imageDigest'
+import { formatDateTime } from '@/lib/formatDate'
 
 // DeploySafetyOptions holds a manual deploy's "pull fresh" choice and, only
 // while the app is frozen, the required override reason.
@@ -46,7 +47,7 @@ export function DeploySafetyOptions({
           <AlertTitle>
             {until
               ? t('freezeBanner.titleUntil', {
-                  when: new Date(until).toLocaleString(),
+                  when: formatDateTime(new Date(until)),
                 })
               : t('freezeBanner.title')}
           </AlertTitle>

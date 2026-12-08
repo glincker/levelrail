@@ -18,6 +18,7 @@ import type { AppUrls } from '../../queries/appUrls'
 import { SecurityChip } from './ReachParts'
 import { useCopyAddress } from './useCopyAddress'
 import { deriveReach, type ReachAddress } from './reachModel'
+import { formatDateTime } from '@/lib/formatDate'
 
 /** The live address of a static site: custom domain first, then the automatic one. */
 function pickStaticAddress(urls: AppUrls): ReachAddress | null {
@@ -49,7 +50,7 @@ export function StaticReach({
   const primaryHost = addr ? hostOf(addr.display) : ''
   const extra = (detail.data?.domains ?? []).filter((d) => d !== primaryHost)
   const updated = detail.data?.updated_at
-    ? new Date(detail.data.updated_at).toLocaleString()
+    ? formatDateTime(new Date(detail.data.updated_at))
     : null
 
   if (detail.isPending) {

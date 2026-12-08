@@ -235,7 +235,7 @@ func (rt *Router) saveDomainPolicy(w http.ResponseWriter, r *http.Request, domai
 		rt.internalError(w, "api: set domain policy failed", err, slog.String("domain", domain), slog.String("kind", kind))
 		return
 	}
-	rt.nudgeReconciler()
+	rt.applyAccessChange(r.Context(), domain)
 	row, found, err := rt.domainPolicy.store.GetDomainTrafficPolicy(r.Context(), domain, kind)
 	if err != nil {
 		rt.internalError(w, "api: get domain policy failed", err, slog.String("domain", domain))
@@ -254,7 +254,7 @@ func (rt *Router) handleDeleteDomainPolicy(kind string) http.HandlerFunc {
 			rt.internalError(w, "api: delete domain policy failed", err, slog.String("domain", domain), slog.String("kind", kind))
 			return
 		}
-		rt.nudgeReconciler()
+		rt.applyAccessChange(r.Context(), domain)
 		writeJSON(w, http.StatusOK, toDomainPolicyResource(domain, kind, store.DomainTrafficPolicy{}, false))
 	}
 }

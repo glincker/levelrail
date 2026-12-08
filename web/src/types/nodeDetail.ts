@@ -50,6 +50,10 @@ export interface NodeResource {
   // routing or access-control input. Set via PUT /api/v1/nodes/{id}/region.
   region?: string
   provider?: string
+  // Set when this node is backed by a provider pool machine.
+  provider_state?: string
+  provider_warning?: string
+  provider_missing_since?: string
   zone?: string
   created_at: string
   // AlertStatus is only present on GET /api/v1/nodes/{id} (the single-

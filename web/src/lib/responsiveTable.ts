@@ -14,6 +14,18 @@ export function priorityClass(priority: ColumnPriority | undefined): string {
   return PRIORITY_CLASS[priority ?? 1]
 }
 
+const FORCE_SHOW = 'table-cell'
+
+// A user choice beats the width default: true forces the column on, false off.
+export function columnClass(
+  priority: ColumnPriority | undefined,
+  choice: boolean | undefined,
+): string {
+  if (choice === true) return FORCE_SHOW
+  if (choice === false) return 'hidden'
+  return priorityClass(priority)
+}
+
 export function shouldVirtualize(
   count: number,
   threshold: number = DEFAULT_VIRTUALIZE_OVER,

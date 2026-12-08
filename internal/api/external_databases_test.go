@@ -206,6 +206,10 @@ func TestExternalDatabase_AddressPolicy(t *testing.T) {
 			t.Errorf("host %q = %d, want 400", host, rec.Code)
 		}
 	}
+	reserved := viewerDo(t, rt, cookie, http.MethodPost, "/api/v1/external-databases", `{"name":"edge","engine":"postgres","host":"pg","network":"acme-cloudflared-edge"}`)
+	if reserved.Code != http.StatusBadRequest || !strings.Contains(reserved.Body.String(), "reserved for the tunnel connector") {
+		t.Errorf("reserved network = %d %s", reserved.Code, reserved.Body.String())
+	}
 	t.Setenv("APP_EXTERNAL_DB_ALLOW_LINK_LOCAL", "true")
 	rec := viewerDo(t, rt, cookie, http.MethodPost, "/api/v1/external-databases", `{"name":"meta","engine":"postgres","host":"169.254.169.254"}`)
 	if rec.Code != http.StatusCreated {

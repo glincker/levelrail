@@ -117,6 +117,7 @@ func (rt *Router) handleSetDomainWAF(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	rt.applyAccessChange(r.Context(), domain)
 	row, _, err := rt.domainWAF.GetDomainWAF(r.Context(), domain)
 	if err != nil {
 		rt.internalError(w, "api: get domain waf failed", err, slog.String("domain", domain))
@@ -140,5 +141,6 @@ func (rt *Router) handleClearDomainWAF(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: clear domain waf failed", err, slog.String("domain", domain))
 		return
 	}
+	rt.applyAccessChange(r.Context(), domain)
 	writeJSON(w, http.StatusOK, toDomainWAFResource(domain, store.DomainWAF{}))
 }

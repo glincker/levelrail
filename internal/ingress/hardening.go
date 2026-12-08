@@ -69,6 +69,39 @@ type Hardening struct {
 	// UnmatchedMode and UnmatchedRedirectURL pick the catch-all answer; empty keeps the diagnostic page.
 	UnmatchedMode        string
 	UnmatchedRedirectURL string
+	// TLSMinVersion ("1.2" or "1.3") and TLSCipherProfile ("modern" or "compatible"); empty TLSMinVersion leaves Caddy's own policy.
+	TLSMinVersion    string
+	TLSCipherProfile string
+}
+
+// TLS cipher profiles; modern keeps Caddy's defaults.
+const (
+	TLSProfileModern     = "modern"
+	TLSProfileCompatible = "compatible"
+)
+
+// compatibleCipherSuites is Caddy's default TLS 1.2 list plus the wider ECDHE CBC suites some older clients need.
+var compatibleCipherSuites = []string{
+	"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+	"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+	"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256", "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+	"TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+	"TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+}
+
+// tlsPolicies builds the catch-all policy; anything below 1.2 is raised to 1.2.
+func (h Hardening) tlsPolicies() []TLSConnectionPolicy {
+	if h.TLSMinVersion == "" {
+		return nil
+	}
+	p := TLSConnectionPolicy{ProtocolMin: "tls1.2"}
+	if h.TLSMinVersion == "1.3" {
+		p.ProtocolMin = "tls1.3"
+	}
+	if h.TLSCipherProfile == TLSProfileCompatible && p.ProtocolMin == "tls1.2" {
+		p.CipherSuites = compatibleCipherSuites
+	}
+	return []TLSConnectionPolicy{p}
 }
 
 // DefaultHardening returns defaults that are safe for general web apps: no

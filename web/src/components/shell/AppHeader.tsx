@@ -34,6 +34,11 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
 
   return (
     <>
+      <div
+        aria-hidden="true"
+        data-main-sentinel=""
+        className="pointer-events-none absolute top-0 left-0 h-px w-px"
+      />
       <header
         aria-label={t('shell.topBar')}
         data-scrolled={scrolled}
@@ -42,13 +47,13 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
         <div
           aria-hidden="true"
           data-slot="bar-surface"
-          className="absolute inset-0 origin-top border-b border-border bg-background transition-transform duration-150 group-data-[scrolled=true]/bar:@4xl:scale-y-90 motion-reduce:transition-none"
+          className="absolute inset-0 origin-top border-b border-border bg-background transition-transform duration-150 group-data-[scrolled=true]/bar:@5xl:scale-y-90 motion-reduce:transition-none"
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 shadow-header transition-opacity duration-150 not-group-data-[scrolled=true]/bar:opacity-0 motion-reduce:transition-none"
         />
-        <div className="relative flex min-h-14 look-glass:min-h-(--glinr-bar-h) flex-wrap items-center gap-x-1 gap-y-2 px-3 py-2 @max-md:flex-nowrap @xl:gap-x-2 @xl:px-4 @5xl:flex-nowrap @5xl:py-0 @4xl:transition-transform @4xl:duration-150 motion-reduce:transition-none group-data-[scrolled=true]/bar:@4xl:-translate-y-1">
+        <div className="relative flex min-h-14 look-glass:min-h-(--glinr-bar-h) flex-wrap items-center gap-x-1 gap-y-2 px-3 py-2 @max-md:flex-nowrap @xl:gap-x-2 @xl:px-4 @5xl:flex-nowrap @5xl:py-0 @5xl:transition-transform @5xl:duration-150 motion-reduce:transition-none group-data-[scrolled=true]/bar:@5xl:-translate-y-1">
           <SidebarTrigger
             className="-ml-1 @max-md:size-10"
             aria-label={t('shell.toggleSidebar')}

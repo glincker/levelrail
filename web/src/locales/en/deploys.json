@@ -82,7 +82,10 @@
         "resources": "Resources",
         "health": "Health check"
       }
-    }
+    },
+    "lostLabel": "What is lost",
+    "lost": "{{database}}: writes since the snapshot are not restored (unknown, about {{minutes}} minutes of writes). The original database is kept.",
+    "typeToConfirm": "Type {{name}} to confirm"
   },
   "autoRollbackSloBurn": {
     "title": "Auto-rollback on SLO burn",
@@ -340,15 +343,14 @@
     "badgeAsleep": "Asleep",
     "fleetTitle": "Sleeping apps",
     "fleetSummary": "{{sleeping}} of {{enabled}} apps asleep",
-    "fleetEmpty": "No app sleeps when idle yet. Turn it on from an app's Deploys tab to free its memory while nobody visits.",
+    "fleetEmpty": "No app sleeps when idle yet. Turn it on from an app's Sleep tab to free its memory while nobody visits.",
     "sleepNow": "Sleep now",
     "sleepNowHelp": "Stop the app now instead of waiting for the idle time. The next request starts it.",
     "fleetEmptyShort": "Nothing sleeps yet",
-    "fleetReclaimedLabel": "memory not in use",
     "fleetBrowseApps": "Choose apps",
     "fleetAllAwake": "Every app with sleep on is awake right now.",
     "fleetMore": "and {{count}} more asleep",
-    "fleetNoLimits": "These apps have no memory limit, so the memory they free can't be estimated. Set a limit on each app to see it here.",
+    "fleetNoLimits": "No usage was measured before these apps went to sleep, so the memory they free is unknown.",
     "status": {
       "ready": "Ready to turn on",
       "blocked": "Blocked",
@@ -369,7 +371,6 @@
       "last": "Last wake took {{last}}.",
       "overBudget": "Wakes can take longer than the {{budget}} the proxy waits, so visitors may see a waking page first."
     },
-    "frees": "Frees about {{size}} while asleep",
     "checklistLabel": "Sleep eligibility",
     "blockedPrefix": "Blocks sleep: ",
     "warnPrefix": "Warning: ",

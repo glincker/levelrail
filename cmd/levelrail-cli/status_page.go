@@ -4,7 +4,10 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"html"
 	"io"
+	"net/url"
+	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -14,21 +17,25 @@ import (
 // runStatusPage dispatches "status-page <verb>": the operator side of the
 // opt-in public status page.
 func runStatusPage(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	top := map[string]apiCmd{"get": statusGetCommand(), "set": statusSetCommand(), "preview": statusPreviewCommand(), "uptime-report": statusUptimeReportCommand()}
+	top := map[string]apiCmd{"get": statusGetCommand(), "set": statusSetCommand(), "preview": statusPreviewCommand(), "uptime-report": statusUptimeReportCommand(), "badge": statusBadgeCommand()}
 	compSubs := map[string]apiCmd{"list": statusComponentsListCommand(), "add": statusComponentAddCommand(), "set": statusComponentSetCommand(),
 		"delete": statusDeleteCommand("component", func(ctx context.Context, c *Client, id string) error { return c.DeleteStatusComponent(ctx, id) })}
 	if len(args) > 0 {
 		switch args[0] {
-		case "get", "set", "preview", "uptime-report":
+		case "get", "set", "preview", "uptime-report", "badge":
 			return dispatchSub(prog, "status-page", statusPageUsage, top, args, stdout, stderr, lookupEnv)
 		case "components", "component":
 			return dispatchSub(prog, "status-page components", statusPageUsage, compSubs, args[1:], stdout, stderr, lookupEnv)
+		case "domain":
+			return dispatchSub(prog, "status-page domain", statusPageUsage, statusDomainSubs(), args[1:], stdout, stderr, lookupEnv)
 		case "group", "groups":
 			subs := map[string]apiCmd{"add": statusGroupAddCommand(), "list": statusGroupListCommand(), "rename": statusGroupRenameCommand(),
 				"move": statusGroupMoveCommand(), "delete": statusDeleteCommand("group", func(ctx context.Context, c *Client, id string) error { return c.DeleteStatusGroup(ctx, id) })}
 			return dispatchSub(prog, "status-page group", statusPageUsage, subs, args[1:], stdout, stderr, lookupEnv)
 		case "webhooks", "webhook":
 			return dispatchSub(prog, "status-page webhooks", statusPageUsage, statusWebhookSubs(), args[1:], stdout, stderr, lookupEnv)
+		case "subscribers", "subscriber":
+			return dispatchSub(prog, "status-page subscribers", statusPageUsage, statusSubscriberSubs(), args[1:], stdout, stderr, lookupEnv)
 		case "incidents":
 			subs := map[string]apiCmd{"list": statusIncidentsListCommand(), "create": statusIncidentCreateCommand(), "update": statusIncidentUpdateCommand(),
 				"delete": statusDeleteCommand("incident", func(ctx context.Context, c *Client, id string) error { return c.DeleteStatusIncident(ctx, id) })}
@@ -41,14 +48,20 @@ func runStatusPage(prog string, args []string, stdout, stderr io.Writer, lookupE
 func statusPageUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s status-page get
-  %[1]s status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST] [--accent #RRGGBB] [--logo-url URL]
+  %[1]s status-page set [--enable|--disable] [--title T] [--description D] [--domain HOST [--confirm-dashboard-risk]] [--accent #RRGGBB] [--logo-url URL]
                         [--about TEXT] [--website URL] [--noindex[=false]] [--powered-by[=false]]
+  %[1]s status-page domain check [--refresh]
+  %[1]s status-page domain dns [--confirm] [--replace]
+  %[1]s status-page domain renew [--reason TEXT]
   %[1]s status-page preview
   %[1]s status-page uptime-report [--month YYYY-MM]
+  %[1]s status-page badge <component> [--window 30d|90d] [--format md|html]
   %[1]s status-page components list
   %[1]s status-page components add --kind app|domain|check --target T --name PUBLIC_NAME
   %[1]s status-page components set <id> [--group GROUP_ID_OR_NAME] [--description TEXT] [--name PUBLIC_NAME]
   %[1]s status-page components delete <id>
+  %[1]s status-page subscribers list|export
+  %[1]s status-page subscribers rm <id>
   %[1]s status-page group add --name NAME
   %[1]s status-page group list
   %[1]s status-page group rename <id> --name NAME
@@ -110,6 +123,7 @@ func statusSetCommand() apiCmd {
 		accent, logo        string
 		about, website      string
 		noindex, powered    bool
+		confirmRisk         bool
 		fsRef               *flag.FlagSet
 	)
 	return apiCmd{label: "status-page set", usage: statusPageUsage,
@@ -126,6 +140,7 @@ func statusSetCommand() apiCmd {
 			fs.BoolVar(&noindex, "noindex", false, "ask search engines not to index the page")
 			fs.BoolVar(&powered, "powered-by", true, "show the powered by credit in the footer")
 			fs.StringVar(&domain, "domain", "", "serve the page on this hostname (the ingress must route it to the control plane)")
+			fs.BoolVar(&confirmRisk, "confirm-dashboard-risk", false, "use --domain even though a tunnel or proxy may serve the dashboard under it")
 		},
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			if enable && disable {
@@ -157,6 +172,7 @@ func statusSetCommand() apiCmd {
 					cur.PoweredBy = powered
 				}
 			})
+			cur.ConfirmDashboardRisk = confirmRisk
 			if enable {
 				cur.Enabled = true
 			}
@@ -444,4 +460,55 @@ func findStatusGroup(ctx context.Context, c *Client, id string) (apiclient.Statu
 		}
 	}
 	return apiclient.StatusGroup{}, newValidationError("no group %q", id)
+}
+
+func statusBadgeCommand() apiCmd {
+	var window, format string
+	return apiCmd{label: "status-page badge", usage: statusPageUsage, args: 1,
+		setup: func(fs *flag.FlagSet) {
+			fs.StringVar(&window, "window", "30d", "uptime window: 30d or 90d")
+			fs.StringVar(&format, "format", "md", "snippet format: md or html")
+		},
+		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+			if window != "30d" && window != "90d" {
+				return nil, nil, newValidationError("--window must be 30d or 90d")
+			}
+			if format != "md" && format != "html" {
+				return nil, nil, newValidationError("--format must be md or html")
+			}
+			settings, err := c.GetStatusPage(ctx)
+			if err != nil {
+				return nil, nil, err
+			}
+			list, err := c.ListStatusComponents(ctx)
+			if err != nil {
+				return nil, nil, err
+			}
+			var comp *apiclient.StatusComponent
+			for i := range list {
+				if list[i].ID == pos[0] || list[i].DisplayName == pos[0] {
+					comp = &list[i]
+					break
+				}
+			}
+			if comp == nil {
+				return nil, nil, newValidationError("no status page component %s", pos[0])
+			}
+			prefix := strings.TrimRight(c.BaseURL(), "/") + "/public"
+			pageURL := prefix + "/status"
+			if settings.PublicPath != "" {
+				pageURL = strings.TrimRight(c.BaseURL(), "/") + settings.PublicPath
+			}
+			if settings.CustomDomain != "" {
+				prefix = "https://" + settings.CustomDomain
+				pageURL = prefix + "/"
+			}
+			badge := prefix + "/status/badge.svg?component=" + url.QueryEscape(comp.ID) + "&window=" + window
+			alt := comp.DisplayName + " " + window + " uptime"
+			snippet := "[![" + alt + "](" + badge + ")](" + pageURL + ")"
+			if format == "html" {
+				snippet = `<a href="` + html.EscapeString(pageURL) + `"><img src="` + html.EscapeString(badge) + `" alt="` + html.EscapeString(alt) + `"></a>`
+			}
+			return map[string]string{"snippet": snippet, "badge_url": badge}, func(w io.Writer) { _, _ = fmt.Fprintln(w, snippet) }, nil
+		}}
 }

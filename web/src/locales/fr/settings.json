@@ -229,8 +229,8 @@
         "description": "Utilisez votre propre clé d'API LLM pour l'assistant de chat de la plateforme."
       },
       "import-platform": {
-        "title": "Importer depuis une autre plateforme",
-        "description": "Reprenez vos apps depuis Coolify, Dokploy ou CapRover."
+        "title": "Migrer",
+        "description": "Reprenez vos apps et bases de données depuis une autre plateforme."
       },
       "general": {
         "title": "Général",
@@ -333,6 +333,18 @@
     "title": "Paramètres",
     "description": "Configuration du compte, de l'équipe et de la plateforme.",
     "jumpTo": "Aller à un domaine"
+  },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
   },
   "securityPage": {
     "session": {
@@ -614,7 +626,13 @@
       "emptyBody": "Les sessions apparaissent ici après une connexion depuis un navigateur.",
       "deviceRemoving": "Retrait...",
       "deviceRemoveLabel": "Retirer l'appareil de confiance {{device}}",
-      "deviceConfirmTitle": "Retirer l'appareil de confiance {{device}} ?"
+      "deviceConfirmTitle": "Retirer l'appareil de confiance {{device}} ?",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      }
     },
     "providers": {
       "title": "Fournisseurs de connexion liés",
@@ -1266,6 +1284,16 @@
       "title": "De nouvelles autorisations sont à approuver",
       "body": "Les check runs de pipeline exigent l’écriture sur checks et les commentaires de pull request sur pull requests. Pour une App enregistrée auparavant, ajoutez-les dans GitHub puis acceptez-les sur chaque installation.",
       "docs": "Comment accepter"
+    }
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event",
+  "channelsPage": {
+    "table": {
+      "failing": "En échec ({{streak}})"
     }
   }
 }

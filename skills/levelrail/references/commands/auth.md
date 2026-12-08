@@ -11,6 +11,7 @@ Usage:
   levelrail-cli auth login [flags]           authenticate and persist a new API token
   levelrail-cli auth rotate [flags]          replace the current token and update the saved profile
   levelrail-cli auth whoami [flags]          show who the current token authenticates as
+  levelrail-cli auth access --user ID|--token ID  show what another user or token can reach, per project and app
   levelrail-cli auth status [flags]          show the server this profile is pinned to and check it
   levelrail-cli auth trust-server [flags]    pin the server at the profile's URL (after confirming its fingerprint)
   levelrail-cli auth 2fa <verb>             manage this account's own two-factor authentication

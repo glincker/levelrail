@@ -451,6 +451,9 @@ func observedPorts(ports []container.Port) []PortBinding {
 
 // Create implements Runtime.
 func (c *Client) Create(ctx context.Context, spec ContainerSpec) (string, error) {
+	if err := refuseReservedNetwork(spec); err != nil {
+		return "", err
+	}
 	if err := c.ensureImagePlatform(ctx, spec.Image, spec.RegistryAuth, spec.ForcePull, spec.OnPull, spec.Platform); err != nil {
 		return "", err
 	}
@@ -685,6 +688,10 @@ func (c *Client) connectNetwork(ctx context.Context, name, containerID string, s
 	inspect, err := c.cli.NetworkInspect(ctx, name, dockernetwork.InspectOptions{})
 	if err != nil {
 		return fmt.Errorf("docker: inspect network %q before connect: %w", name, err)
+	}
+	// The inspected name also catches a caller that passed the network ID.
+	if IsReservedNetwork(name) || IsReservedNetwork(inspect.Name) {
+		return fmt.Errorf("docker: connect %q to network %q: %w", containerID, name, ErrReservedNetwork)
 	}
 	if alreadyConnected(inspect.Containers, containerID) {
 		return nil

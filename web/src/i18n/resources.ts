@@ -84,6 +84,7 @@ import type glossary from '../locales/en/glossary.json'
 import type dnsSetup from '../locales/en/dnsSetup.json'
 import type dnsProviders from '../locales/en/dnsProviders.json'
 import type ddns from '../locales/en/ddns.json'
+import type cloudflareTunnel from '../locales/en/cloudflareTunnel.json'
 import type dns01 from '../locales/en/dns01.json'
 import type ingressProtection from '../locales/en/ingressProtection.json'
 import type platformSettings from '../locales/en/platformSettings.json'
@@ -119,12 +120,14 @@ import type previewDomain from '../locales/en/previewDomain.json'
 import type backups from '../locales/en/backups.json'
 import type backupPins from '../locales/en/backupPins.json'
 import type alertEscalation from '../locales/en/alertEscalation.json'
+import type actionConfirm from '../locales/en/actionConfirm.json'
 import type alertRunbook from '../locales/en/alertRunbook.json'
 import type alertRegression from '../locales/en/alertRegression.json'
 import type autoscaleSchedule from '../locales/en/autoscaleSchedule.json'
 import type appBulkResources from '../locales/en/appBulkResources.json'
 import type appBulkScale from '../locales/en/appBulkScale.json'
 import type sleepHistory from '../locales/en/sleepHistory.json'
+import type settingsKit from '../locales/en/settingsKit.json'
 import type sleepSchedules from '../locales/en/sleepSchedules.json'
 import type sleepBulk from '../locales/en/sleepBulk.json'
 import type forms from '../locales/en/forms.json'
@@ -290,6 +293,7 @@ declare module 'i18next' {
       dnsProviders: typeof dnsProviders
       platformSettings: typeof platformSettings
       ddns: typeof ddns
+      cloudflareTunnel: typeof cloudflareTunnel
       dns01: typeof dns01
       ingressProtection: typeof ingressProtection
       databaseAccess: typeof databaseAccess
@@ -321,12 +325,14 @@ declare module 'i18next' {
       previewDomain: typeof previewDomain
       backupPins: typeof backupPins
       alertEscalation: typeof alertEscalation
+      actionConfirm: typeof actionConfirm
       alertRunbook: typeof alertRunbook
       alertRegression: typeof alertRegression
       autoscaleSchedule: typeof autoscaleSchedule
       appBulkResources: typeof appBulkResources
       appBulkScale: typeof appBulkScale
       sleepHistory: typeof sleepHistory
+      settingsKit: typeof settingsKit
       sleepSchedules: typeof sleepSchedules
       sleepBulk: typeof sleepBulk
       forms: typeof forms

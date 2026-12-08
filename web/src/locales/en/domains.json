@@ -1105,7 +1105,15 @@
     "showPassed": "Show {{count}} other checks",
     "hidePassed": "Hide other checks",
     "notFound": "This domain is not attached to an app yet. Add it to an app first, then diagnose it.",
-    "failed": "Could not run the diagnosis: {{message}}"
+    "failed": "Could not run the diagnosis: {{message}}",
+    "tls": {
+      "button": "Check TLS versions",
+      "running": "Checking TLS...",
+      "accepted": "accepted",
+      "refused": "refused",
+      "chain": "Served: {{subject}}, issued by {{issuer}}, expires {{date}}",
+      "failed": "TLS check failed: {{message}}"
+    }
   },
   "appLimits": {
     "title": "Request size cap",
@@ -1881,5 +1889,13 @@
       }
     },
     "notApplied": "The ingress rejected this tuning, so the domain runs on the defaults. Pick another preset or reset it."
+  },
+  "tlsPolicy": {
+    "label": "Edge TLS policy",
+    "min": "TLS {{version}} or newer",
+    "profile": {
+      "modern": "Modern ciphers",
+      "compatible": "Compatible ciphers"
+    }
   }
 }

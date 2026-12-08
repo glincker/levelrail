@@ -701,6 +701,7 @@
     "platform": "プラットフォーム",
     "sourceUrl": "移行元URL",
     "herokuUrlPlaceholder": "公開のHeroku APIを使う場合は空のまま",
+    "portainerUrlPlaceholder": "https://portainer.example.com, the API key comes from your Portainer account settings",
     "skipTakenLabel": "使用中の名前をスキップ",
     "skipTaken": "名前がすでに使われているリソースをスキップ (既定では名前を変更します)",
     "privateLabel": "移行元はプライベートネットワーク上にあります",
@@ -749,6 +750,17 @@
         "review": "要確認",
         "failed": "失敗",
         "unsupported": "非対応"
+      }
+    },
+    "switchCost": {
+      "label": "Switch cost",
+      "sideBySide": "can run side by side",
+      "dns": "DNS",
+      "copy": "copy data",
+      "downtime": {
+        "none": "no downtime",
+        "seconds": "seconds of downtime (DNS switch)",
+        "data-copy": "downtime while data is copied"
       }
     }
   },
@@ -871,5 +883,13 @@
       "confirm": "ロールバック",
       "pending": "ロールバック中"
     }
+  },
+  "agentPrompt": {
+    "button": "エージェント用プロンプトをコピー",
+    "hint": "AI アシスタント向けの指示です。トークンは含まれません。",
+    "copied": "プロンプトをコピーしました",
+    "start": "計画を承認したら、次のコマンドでアプリをステージングしてください: {{apply}}",
+    "resume": "セッションがすでにあります。まず状態を確認してください: {{receipt}}",
+    "text": "このサーバーへのアプリ移行を手伝ってください。\n移行元の種類: {{type}}\n\nまず、この読み取り専用コマンドを実行してください:\n{{command}}\n\n{{next}}\nステージしたアプリの検証: {{verify}}\n取り消し: {{rollback}}\n\nルール:\n- トークン、パスワード、秘密鍵をこのチャットに貼るよう求めないでください。移行元のトークンは私が自分のシェルで {{tokenEnv}} に設定します。\n- すべての apply の前、データ、ボリューム、イメージのコピーの前、切り替えや DNS 変更の前に必ず確認してください。\n- 先に計画と警告を見せ、不明な点があれば止まってください。"
   }
 }

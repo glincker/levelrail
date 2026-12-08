@@ -274,7 +274,95 @@ function toastAction(
   return { children: label, onClick }
 }
 
+/** How long the Undo toast stays and how long a soft delete is held back. */
+export const UNDO_TOAST_MS = 8000
+
+export interface UndoableOptions {
+  title: string
+  undoLabel: string
+  /** Runs once when the window expires, the page unloads or the owner unmounts. */
+  onCommit: () => void
+  /** Optional revert for actions that already happened (for example a local pin). */
+  onUndo?: () => void
+  durationMs?: number
+}
+
+export interface UndoableHandle {
+  undo: () => void
+  /** Commit now, as when the owning component unmounts. */
+  flush: () => void
+}
+
+const pendingUndoables = new Set<UndoableHandle>()
+
+if (typeof window !== 'undefined') {
+  // A reload or tab close must not drop a delete the user already confirmed by not undoing.
+  window.addEventListener('pagehide', () => {
+    for (const h of [...pendingUndoables]) h.flush()
+  })
+}
+
+/** Shows an Undo toast and commits the action after the window unless undone. */
+function toastUndo(opts: UndoableOptions): UndoableHandle {
+  const durationMs = opts.durationMs ?? UNDO_TOAST_MS
+  let settled = false
+  let toastId = ''
+  const finish = (): boolean => {
+    if (settled) return false
+    settled = true
+    clearTimeout(timer)
+    pendingUndoables.delete(handle)
+    if (toastId) toast.close(toastId)
+    return true
+  }
+  const handle: UndoableHandle = {
+    undo: () => {
+      if (finish()) opts.onUndo?.()
+    },
+    flush: () => {
+      if (finish()) opts.onCommit()
+    },
+  }
+  pendingUndoables.add(handle)
+  const timer = setTimeout(handle.flush, durationMs)
+  toastId = toast.add({
+    title: opts.title,
+    type: 'info',
+    timeout: durationMs,
+    actionProps: toastAction(opts.undoLabel, handle.undo),
+  })
+  return handle
+}
+
+/** Same as toastUndo, but pending actions commit when the calling component unmounts. */
+function useUndoable() {
+  const handles = React.useRef(new Set<UndoableHandle>())
+  React.useEffect(() => {
+    const current = handles.current
+    return () => {
+      for (const h of [...current]) h.flush()
+    }
+  }, [])
+  return React.useCallback((opts: UndoableOptions): UndoableHandle => {
+    const handle = toastUndo({
+      ...opts,
+      onCommit: () => {
+        handles.current.delete(handle)
+        opts.onCommit()
+      },
+      onUndo: () => {
+        handles.current.delete(handle)
+        opts.onUndo?.()
+      },
+    })
+    handles.current.add(handle)
+    return handle
+  }, [])
+}
+
 export {
+  toastUndo,
+  useUndoable,
   Toaster,
   Toast,
   ToastAction,

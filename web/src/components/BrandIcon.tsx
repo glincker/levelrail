@@ -12,6 +12,12 @@ import {
 // don't.
 export type BrandIconName =
   | 'docker'
+  | 'coolify'
+  | 'dokploy'
+  | 'caprover'
+  | 'dokku'
+  | 'heroku'
+  | 'portainer'
   | 'postgres'
   | 'redis'
   | 'mysql'
@@ -103,6 +109,7 @@ export type BrandIconName =
   | 'aws'
   | 'digitalocean'
   | 'hetzner'
+  | 'hostinger'
   | 'linode'
   | 'akamai'
   | 'azure'
@@ -196,6 +203,12 @@ const LOADERS: Record<
   () => Promise<{ default: LogoComponent }>
 > = {
   docker: () => import('@thesvg/react/docker'),
+  coolify: () => import('@thesvg/react/coolify'),
+  dokploy: () => import('@thesvg/react/dokploy'),
+  caprover: () => import('@thesvg/react/caprover'),
+  dokku: () => import('@thesvg/react/dokku'),
+  heroku: () => import('@thesvg/react/heroku'),
+  portainer: () => import('@thesvg/react/portainer'),
   postgres: () => import('@thesvg/react/postgresql'),
   redis: () => import('@thesvg/react/redis'),
   mysql: () => import('@thesvg/react/mysql'),
@@ -287,6 +300,7 @@ const LOADERS: Record<
   aws: () => import('@thesvg/react/aws'),
   digitalocean: () => import('@thesvg/react/digitalocean'),
   hetzner: () => import('@thesvg/react/hetzner'),
+  hostinger: () => import('@thesvg/react/hostinger'),
   linode: () => import('@thesvg/react/linode'),
   akamai: () => import('@thesvg/react/akamai'),
   azure: () => import('@thesvg/react/microsoft-azure'),

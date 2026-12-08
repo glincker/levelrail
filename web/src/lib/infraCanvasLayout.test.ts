@@ -77,3 +77,16 @@ describe('infra canvas layout', () => {
     expect(healthOf(base)).toBe('idle')
   })
 })
+
+describe('healthOf asleep', () => {
+  it('does not report a sleeping app as idle or failed', () => {
+    expect(
+      healthOf({
+        id: 'app:a',
+        kind: 'app',
+        label: 'a',
+        status: { label: 'Asleep', variant: 'muted' },
+      }),
+    ).toBe('asleep')
+  })
+})

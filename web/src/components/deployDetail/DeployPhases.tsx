@@ -62,12 +62,15 @@ export function DeployPhases({
   lastEventAt,
   streamHealthy = false,
   latestLine = null,
+  hideSteps = false,
 }: {
   deployId: string
   running: boolean
   lastEventAt: number | null
   streamHealthy?: boolean
   latestLine?: string | null
+  /** The stage rail already lists the steps, so only the estimate remains. */
+  hideSteps?: boolean
 }) {
   const { t } = useDeployDetailT()
   const queryClient = useQueryClient()
@@ -107,31 +110,33 @@ export function DeployPhases({
 
   return (
     <section aria-label={t('deployPhases.label')} className="space-y-2">
-      <ol className="flex flex-wrap items-center gap-2">
-        {data.phases.map((p) => {
-          const time = timeLabel(p)
-          return (
-            <li
-              key={p.phase}
-              aria-current={p.status === 'running' ? 'step' : undefined}
-              className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs"
-            >
-              <StatusIcon status={p.status} />
-              <span className="font-medium">
-                {t(`deployPhases.phase.${p.phase}`)}
-              </span>
-              <span className="sr-only">
-                {t(`deployPhases.status.${p.status}`)}
-              </span>
-              {time ? (
-                <span className="text-muted-foreground tabular-nums">
-                  {time}
+      {hideSteps ? null : (
+        <ol className="flex flex-wrap items-center gap-2">
+          {data.phases.map((p) => {
+            const time = timeLabel(p)
+            return (
+              <li
+                key={p.phase}
+                aria-current={p.status === 'running' ? 'step' : undefined}
+                className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs"
+              >
+                <StatusIcon status={p.status} />
+                <span className="font-medium">
+                  {t(`deployPhases.phase.${p.phase}`)}
                 </span>
-              ) : null}
-            </li>
-          )
-        })}
-      </ol>
+                <span className="sr-only">
+                  {t(`deployPhases.status.${p.status}`)}
+                </span>
+                {time ? (
+                  <span className="text-muted-foreground tabular-nums">
+                    {time}
+                  </span>
+                ) : null}
+              </li>
+            )
+          })}
+        </ol>
+      )}
       {running && data.eta_ms !== null && data.typical_total_ms !== null ? (
         <p className="text-xs text-muted-foreground">
           {data.eta_ms > 0

@@ -139,3 +139,26 @@ func TestRequireSignatureRule(t *testing.T) {
 		t.Errorf("validate: %v", err)
 	}
 }
+
+func TestProvenanceLookupFailureFailsClosed(t *testing.T) {
+	set := Set{RuleProvenanceCommit: {Mode: ModeEnforce}}
+	img := "r/a@sha256:" + strings.Repeat("ab", 32)
+	vs := Evaluate(set, Subject{Image: img, Provenance: &ProvenanceVerdict{Applicable: true, LookupFailed: true, Deployed: "abc"}})
+	if len(vs) != 1 || vs[0].Code != CodeProvenanceLookupFailed || !vs[0].Blocks() {
+		t.Fatalf("violations = %+v", vs)
+	}
+	if vs := Evaluate(set, Subject{Image: img, Provenance: &ProvenanceVerdict{Applicable: true, Deployed: "abc"}}); len(vs) != 0 {
+		t.Errorf("no attestation must pass: %+v", vs)
+	}
+	req := Set{RuleProvenanceCommit: {Mode: ModeRequire}}
+	vs = Evaluate(req, Subject{Image: img, Provenance: &ProvenanceVerdict{Applicable: true, Deployed: "abc"}})
+	if len(vs) != 1 || vs[0].Code != CodeProvenanceMissing || !vs[0].Blocks() {
+		t.Fatalf("require without attestation = %+v", vs)
+	}
+	if err := Validate(req); err != nil {
+		t.Errorf("require on provenance: %v", err)
+	}
+	if err := Validate(Set{RuleRequireSignature: {Mode: ModeRequire}}); err == nil {
+		t.Error("require must be rejected on other rules")
+	}
+}

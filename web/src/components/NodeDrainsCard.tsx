@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useNodeDrains } from '../queries/nodeMoves'
 import { DrainStatusBadge, NodeDrainProgress } from './nodes/NodeDrainProgress'
 import { useNodeNames } from './nodes/useNodeNames'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Recent drains of one node, live while any of them is running.
 export function NodeDrainsCard({ nodeId }: { nodeId: string }) {
@@ -65,7 +66,7 @@ export function NodeDrainsCard({ nodeId }: { nodeId: string }) {
                   <div className="text-sm">
                     <p className="font-medium text-foreground">
                       {t('drains.startedAt', {
-                        time: new Date(drain.started_at).toLocaleString(),
+                        time: formatDateTime(new Date(drain.started_at)),
                       })}
                     </p>
                     <p className="text-xs text-muted-foreground">

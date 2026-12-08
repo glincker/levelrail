@@ -135,7 +135,7 @@ func (rt *Router) handleSetDomainMaintenance(w http.ResponseWriter, r *http.Requ
 			rt.internalError(w, "api: set domain maintenance failed", err, slog.String("domain", domain))
 			return
 		}
-		rt.nudgeReconciler()
+		rt.applyAccessChange(r.Context(), domain)
 		writeJSON(w, http.StatusOK, domainMaintenanceResource{Domain: domain, Enabled: true})
 		return
 	}
@@ -144,6 +144,7 @@ func (rt *Router) handleSetDomainMaintenance(w http.ResponseWriter, r *http.Requ
 		rt.writeMaintenanceFailure(w, fail)
 		return
 	}
+	rt.applyAccessChange(r.Context(), domain)
 	res := toDomainMaintenanceResource(rows[0])
 	rt.decorateMaintenance(r.Context(), &res, time.Now())
 	writeJSON(w, http.StatusOK, res)
@@ -176,5 +177,6 @@ func (rt *Router) handleClearDomainMaintenance(w http.ResponseWriter, r *http.Re
 		rt.internalError(w, "api: clear domain maintenance failed", err, slog.String("domain", domain))
 		return
 	}
+	rt.applyAccessChange(r.Context(), domain)
 	writeJSON(w, http.StatusOK, domainMaintenanceResource{Domain: domain, Enabled: false})
 }

@@ -22,11 +22,12 @@ import type {
 } from '../../types/dockerHubAccount'
 import { BrandIcon } from '../BrandIcon'
 import { clientName } from '../../lib/cliCommand'
+import { formatDateTime } from '@/lib/formatDate'
 
 const SECONDS_PER_HOUR = 3600
 
 function formatTime(value?: string | null): string {
-  return value ? new Date(value).toLocaleString() : '-'
+  return value ? formatDateTime(new Date(value)) : '-'
 }
 
 type TokenState = 'valid' | 'invalid' | 'expired' | 'unknown'

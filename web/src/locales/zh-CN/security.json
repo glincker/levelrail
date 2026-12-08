@@ -30,7 +30,8 @@
     "critical": "严重",
     "high": "高",
     "medium": "中",
-    "low": "低"
+    "low": "低",
+    "info": "Info"
   },
   "status": {
     "pass": "通过",
@@ -255,6 +256,11 @@
       "pass": "每个域名都有公共证书",
       "why": "浏览器会对这些域名发出警告,这会训练人们忽略警告直接点击通过。"
     },
+    "tls_min_version_low": {
+      "title": "最低 TLS 版本低于 1.2",
+      "pass": "最低 TLS 版本为 1.2 或更高",
+      "why": "低于 TLS 1.2 的版本存在已知弱点,几乎没有客户端仍然需要它们。"
+    },
     "hsts_off": {
       "title": "已有真实证书但 HSTS 处于关闭状态",
       "pass": "HSTS 已开启或暂时不需要",
@@ -349,6 +355,26 @@
       "title": "自动安全更新已关闭",
       "pass": "自动安全更新已开启",
       "why": "在有人手动修补之前，已知漏洞一直存在。"
+    },
+    "tls_min_version_low": {
+      "title": "Minimum TLS version is below 1.2",
+      "pass": "The minimum TLS version is 1.2 or newer",
+      "why": "TLS 1.0 and 1.1 have known weaknesses and should not be offered to visitors."
+    },
+    "token_max_ttl_high": {
+      "title": "Short-lived token cap is unset or above 30 days",
+      "pass": "Short-lived tokens are capped at 30 days or less",
+      "why": "A long cap lets a token minted with a ttl stay valid for weeks. A short cap keeps leaked tokens useless quickly."
+    },
+    "tls_cipher_compatible": {
+      "title": "Compatible cipher profile is on",
+      "pass": "The modern cipher profile is in use",
+      "why": "The compatible profile adds older CBC suites for legacy clients. Switch back to modern when none of your visitors need them."
+    },
+    "unsigned_images_allowed": {
+      "title": "Unsigned images are allowed",
+      "pass": "Deploys require a signed image",
+      "why": "Any image can be deployed without proof of who built it. Require a trusted signature in the deploy policies."
     }
   },
   "actions": {

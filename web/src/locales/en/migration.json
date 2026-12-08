@@ -701,6 +701,7 @@
     "platform": "Platform",
     "sourceUrl": "Source URL",
     "herokuUrlPlaceholder": "Leave empty for the public Heroku API",
+    "portainerUrlPlaceholder": "https://portainer.example.com, the API key comes from your Portainer account settings",
     "skipTakenLabel": "Skip names already in use",
     "skipTaken": "Skip resources whose name is already taken (default renames them)",
     "privateLabel": "Source is on a private network",
@@ -751,6 +752,17 @@
         "review": "Review",
         "failed": "Failed",
         "unsupported": "Not supported"
+      }
+    },
+    "switchCost": {
+      "label": "Switch cost",
+      "sideBySide": "can run side by side",
+      "dns": "DNS",
+      "copy": "copy data",
+      "downtime": {
+        "none": "no downtime",
+        "seconds": "seconds of downtime (DNS switch)",
+        "data-copy": "downtime while data is copied"
       }
     }
   },
@@ -873,5 +885,13 @@
       "confirm": "Roll back",
       "pending": "Rolling back"
     }
+  },
+  "agentPrompt": {
+    "button": "Copy agent prompt",
+    "hint": "A brief for your AI assistant. It never contains a token.",
+    "copied": "Prompt copied",
+    "start": "After I approve the plan, stage the apps with: {{apply}}",
+    "resume": "A session already exists. Check where it stands first: {{receipt}}",
+    "text": "Help me migrate apps to this server.\nSource type: {{type}}\n\nStart with this read-only command:\n{{command}}\n\n{{next}}\nVerify staged apps with: {{verify}}\nUndo with: {{rollback}}\n\nRules:\n- Never ask me to paste a token, password or private key into this chat. I set the source token myself in {{tokenEnv}} in my own shell.\n- Ask me before every apply, before every data, volume or image copy, and before any cutover or DNS change.\n- Show me the plan and its warnings first, and stop if anything is unclear."
   }
 }

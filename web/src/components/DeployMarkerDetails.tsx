@@ -10,6 +10,7 @@ import {
 } from './ui/dialog'
 import { buttonVariants } from './ui/button'
 import { formatAttemptDuration } from '../lib/observabilityFormat'
+import { formatDateTime } from '@/lib/formatDate'
 
 function Row({ label, children }: { label: string; children: string }) {
   return (
@@ -54,7 +55,7 @@ export function DeployMarkerDetails({
                 })}
               </DialogTitle>
               <DialogDescription>
-                {new Date(attempt.started_at).toLocaleString()}
+                {formatDateTime(new Date(attempt.started_at))}
               </DialogDescription>
             </DialogHeader>
             <dl className="divide-y divide-border">

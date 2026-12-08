@@ -14,6 +14,7 @@ import { FixTarget } from './FixTarget'
 import { DomainCutoverCard } from '../domains/DomainCutoverCard'
 import { DomainRollbackStrip } from '../domains/DomainRollbackStrip'
 import { PreviewPanel, Section } from './PolicyShared'
+import { formatDate } from '@/lib/formatDate'
 
 const SECTIONS = ['redirects', 'geo', 'headers', 'cache', 'forwarders'] as const
 
@@ -63,7 +64,7 @@ export function OverviewTab({
             <p className="text-xs text-muted-foreground">
               {t('overview.certDetail', {
                 issuer: cert.issuer ?? cert.source,
-                until: new Date(cert.not_after).toLocaleDateString(),
+                until: formatDate(new Date(cert.not_after)),
               })}
             </p>
           </div>

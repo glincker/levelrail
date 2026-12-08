@@ -30,8 +30,10 @@ const (
 	AppEventSuspend        = "suspend"
 	AppEventResume         = "resume"
 	// AppEventSlept and AppEventWoke mark sleep-when-idle stopping and starting an app.
-	AppEventSlept          = "slept"
-	AppEventWoke           = "woke"
+	AppEventSlept = "slept"
+	AppEventWoke  = "woke"
+	// AppEventWakeFailed marks the first failed wake since the app last woke healthy.
+	AppEventWakeFailed     = "wake_failed"
 	AppEventFreezeOverride = "freeze_override"
 	// AppEventPublishLock, AppEventPublishUnlock and AppEventPublishHeld mark the publish lock being taken, lifted and a held build going live.
 	AppEventPublishLock   = "publish_lock"

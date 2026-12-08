@@ -82,7 +82,10 @@
         "resources": "Recursos",
         "health": "Comprobación de salud"
       }
-    }
+    },
+    "lostLabel": "What is lost",
+    "lost": "{{database}}: writes since the snapshot are not restored (unknown, about {{minutes}} minutes of writes). The original database is kept.",
+    "typeToConfirm": "Type {{name}} to confirm"
   },
   "autoRollbackSloBurn": {
     "title": "Reversión automática por consumo de SLO",
@@ -340,15 +343,14 @@
     "badgeAsleep": "Suspendida",
     "fleetTitle": "Aplicaciones suspendidas",
     "fleetSummary": "{{sleeping}} de {{enabled}} aplicaciones suspendidas",
-    "fleetEmpty": "Ninguna aplicación se suspende por inactividad todavía. Actívalo desde la pestaña Despliegues de una aplicación para liberar su memoria mientras nadie la visita.",
+    "fleetEmpty": "Ninguna aplicación se suspende por inactividad todavía. Actívalo desde la pestaña Suspensión de una aplicación para liberar su memoria mientras nadie la visita.",
     "sleepNow": "Suspender ahora",
     "sleepNowHelp": "Detiene la aplicación ahora en lugar de esperar al tiempo de inactividad. La siguiente solicitud la inicia.",
     "fleetEmptyShort": "Nada se suspende todavía",
-    "fleetReclaimedLabel": "memoria sin uso",
     "fleetBrowseApps": "Elegir aplicaciones",
     "fleetAllAwake": "Todas las aplicaciones con suspensión activada están despiertas ahora.",
     "fleetMore": "y {{count}} más suspendidas",
-    "fleetNoLimits": "Estas aplicaciones no tienen límite de memoria, así que no se puede estimar la memoria que liberan. Define un límite en cada aplicación para verlo aquí.",
+    "fleetNoLimits": "No se midió el uso antes de suspender estas apps, así que se desconoce la memoria liberada.",
     "status": {
       "ready": "Lista para activar",
       "blocked": "Bloqueada",
@@ -369,7 +371,6 @@
       "last": "El último despertar tardó {{last}}.",
       "overBudget": "Despertar puede tardar más de los {{budget}} que espera el proxy, así que los visitantes pueden ver primero una página de espera."
     },
-    "frees": "Libera unos {{size}} mientras está suspendida",
     "checklistLabel": "Requisitos para suspender",
     "blockedPrefix": "Impide la suspensión: ",
     "warnPrefix": "Advertencia: ",

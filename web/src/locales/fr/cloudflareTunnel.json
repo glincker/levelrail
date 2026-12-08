@@ -1,0 +1,65 @@
+{
+  "title": "Cloudflare Tunnel",
+  "pageDescription": "Exposez ce plan de contrôle sur internet sans ouvrir de port entrant.",
+  "description": "Un connecteur sur ce serveur se connecte en sortie à votre compte Cloudflare. Le nom d'hôte associé à chaque service se règle dans Cloudflare.",
+  "state": {
+    "connected": "Connecté",
+    "connecting": "Connexion",
+    "error": "Erreur",
+    "off": "Désactivé",
+    "degraded": "Dégradé"
+  },
+  "steps": {
+    "title": "Étapes de configuration",
+    "create": "Dans Cloudflare, ouvrez Networking > Tunnels et créez un tunnel.",
+    "openCloudflare": "Ouvrir Cloudflare",
+    "copy": "Copiez le jeton du tunnel (le jeton seul, pas toute la commande d'installation).",
+    "paste": "Collez-le ci-dessous et enregistrez.",
+    "route": "Dans le tunnel, ouvrez Routes > Add route > Published application et utilisez l'une de ces URL de service :",
+    "appsLabel": "Applications",
+    "dashboardLabel": "Tableau de bord",
+    "originNote": "Pour l'URL https, indiquez votre domaine dans Origin Server Name. L'URL du tableau de bord ne fonctionne pas s'il écoute seulement sur 127.0.0.1 ; passez alors par l'URL des applications."
+  },
+  "form": {
+    "tokenLabel": "Jeton du tunnel",
+    "tokenPlaceholder": "Collez le jeton du tunnel",
+    "tokenStored": "Un jeton est enregistré. Laissez vide pour le conserver.",
+    "tokenMissing": "Aucun jeton enregistré.",
+    "tokenRequired": "Un jeton est requis pour activer Cloudflare Tunnel.",
+    "enabled": "Activé",
+    "enabledHint": "Exécute le connecteur de votre tunnel.",
+    "enabledAria": "Cloudflare Tunnel activé",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "masterKey": "Cloudflare Tunnel exige une clé maître sur ce plan de contrôle."
+  },
+  "toast": {
+    "saved": "Réglages de Cloudflare Tunnel enregistrés.",
+    "disconnected": "Cloudflare Tunnel déconnecté."
+  },
+  "disconnect": {
+    "title": "Déconnecter Cloudflare Tunnel ?",
+    "stops": "Les noms d'hôte de ce tunnel n'atteignent plus ce serveur.",
+    "token": "Le jeton enregistré est supprimé ; il faudra le coller à nouveau pour vous reconnecter.",
+    "cloudflare": "Le tunnel et ses enregistrements DNS restent dans Cloudflare tant que vous ne les supprimez pas.",
+    "confirm": "Déconnecter",
+    "pending": "Déconnexion..."
+  },
+  "firewall": {
+    "title": "Connecté mais les visiteurs voient une erreur 502 ?",
+    "body": "Un pare-feu de l'hôte comme ufw peut empêcher le réseau du connecteur d'atteindre ce serveur, et les journaux du connecteur affichent alors un délai de connexion dépassé. Autorisez les ports utilisés par vos routes :"
+  },
+  "logs": {
+    "show": "Afficher les journaux du connecteur",
+    "hide": "Masquer les journaux du connecteur",
+    "refresh": "Actualiser",
+    "loading": "Chargement...",
+    "label": "Journaux du connecteur",
+    "empty": "Aucune sortie pour le moment.",
+    "unavailable": "Aucun connecteur ne tourne, il n'y a donc pas de journaux."
+  },
+  "blocked": {
+    "title": "Les visiteurs ne peuvent pas atteindre ce serveur",
+    "body": "Cloudflare est connecté, mais un pare-feu sur cet hôte bloque le réseau du connecteur {{network}} (sous-réseau {{subnet}}). Exécutez ceci sur le serveur ou ajoutez la même règle à votre pare-feu. Rien n'est exécuté à votre place, et cet avis disparaît à la prochaine vérification."
+  }
+}

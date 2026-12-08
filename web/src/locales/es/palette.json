@@ -31,7 +31,9 @@
     "related": "Relacionados",
     "Languages": "Idiomas",
     "Create": "Crear",
-    "Ask": "No lo encuentras"
+    "Ask": "No lo encuentras",
+    "Page actions": "Page actions",
+    "Jump": "Jump to"
   },
   "kind": {
     "app": "Apps",
@@ -308,5 +310,35 @@
     "moved": "Movida a {{x}}, {{y}}"
   },
   "switchOrg": "Switch organization",
-  "switchOrgKeywords": "org organization team tenant scope change"
+  "switchOrgKeywords": "org organization team tenant scope change",
+  "shortcutsSheet": {
+    "openCli": "Open CLI setup",
+    "palette": "Open the command palette",
+    "quickNav": "Open quick navigation",
+    "search": "Focus the search field on this page",
+    "close": "Close a dialog, or leave the search field",
+    "show": "Show this sheet",
+    "moveRows": "Move through list rows",
+    "selectRow": "Select the focused row",
+    "openRow": "Open the focused row",
+    "groups": {
+      "global": "Everywhere",
+      "goTo": "Go to a page",
+      "lists": "Lists",
+      "deployments": "Deployments page"
+    }
+  },
+  "pageActions": {
+    "restart": "Restart {{name}}",
+    "redeploy": "Redeploy {{name}}",
+    "addDomain": "Add a domain to {{name}}",
+    "backupNow": "Back up {{name}} now",
+    "openConsole": "Open the console of {{name}}",
+    "cordon": "Cordon {{name}}",
+    "uncordon": "Uncordon {{name}}",
+    "checkTls": "Check TLS for {{name}}",
+    "reissueCert": "Re-issue the certificate for {{name}}",
+    "cordoned": "Cordoned \"{{name}}\".",
+    "uncordoned": "Uncordoned \"{{name}}\"."
+  }
 }

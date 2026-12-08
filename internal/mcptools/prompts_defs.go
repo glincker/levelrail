@@ -30,7 +30,9 @@ var (
 	}
 
 	migrateRead = []string{
-		"get_migration_plan", "plan_import", "get_app_import_plan", "list_apps", "list_databases", "check_domain_dns",
+		"list_app_import_sessions", "get_app_import_plan", "get_app_import_exit_report", "get_migration_job_status",
+		"get_migration_verify_report", "get_app_import_cutover_plan", "list_app_import_cutover_runs",
+		"get_migration_plan", "list_database_data_copies", "plan_import", "list_apps", "list_databases", "check_domain_dns",
 	}
 
 	firstRunRead = []string{"whoami", "get_onboarding_status", "get_system_doctor", "list_apps"}
@@ -196,13 +198,14 @@ func migratePrompt() promptSpec {
 			src := orDefault(a["source"], "coolify")
 			task := fmt.Sprintf("Guide a migration of apps and databases from %s into this control plane. The importer never writes to or stops the source.", src)
 			steps := []string{
+				"If a tool below is not listed and enable_toolset is, enable the migrate, imports and databases toolsets.",
 				"Call list_apps and list_databases to see what already exists here, so names do not collide.",
-				"Call get_migration_plan and get_app_import_plan for any existing import session to see state, blockers and receipts.",
-				fmt.Sprintf("Have the operator run the plan step, which reads the source and changes nothing: `%s import platform %s --url <source url> --dry-run` (or `import apps --from %s --plan`). Source credentials are entered by the operator, never pasted into chat.", cliName, src, src),
+				"Call list_app_import_sessions, then get_app_import_plan for any session, to see state, blockers and receipts.",
+				fmt.Sprintf("Have the operator run the plan step, which reads the source and changes nothing: `%s import apps --from %s --url <source url> --plan`. Source credentials are entered by the operator (APP_IMPORT_SOURCE_TOKEN or --token-stdin), never pasted into chat.", cliName, src),
 				"Review the plan together: what maps cleanly, what needs a decision (secrets, volumes, databases), and what is unsupported.",
-				fmt.Sprintf("Apply is the operator's command: `%s import apps --session ID --apply --only <app>`. Start with one low risk app, then `--verify` and `--receipt`.", cliName),
-				"For databases and volumes use the migrate commands (db-copy, volumes) and verify row counts or file counts before cutover.",
-				fmt.Sprintf("Before cutover call check_domain_dns. Cutover is `%s import cutover plan`, then `run --dry-run`, then `run --confirm <app>`. `cutover rollback` reverses it.", cliName),
+				fmt.Sprintf("Ask before applying. Apply is the operator's command: `%s import apps --from %s --url <source url> --apply --only <app>`. Start with one low risk app, then `%s import apps --session ID --verify` and `--receipt`; `--rollback` removes what was staged.", cliName, src, cliName),
+				"Ask before any data copy. For databases and volumes use the migrate commands (db-copy, volumes) and verify row counts or file counts before cutover.",
+				fmt.Sprintf("Before cutover call check_domain_dns and ask the operator. Cutover is `%s import cutover plan`, then `run --dry-run`, then `run --confirm <app>`. `cutover rollback` reverses it.", cliName),
 			}
 			return promptBody(task, ok, migrateRead, nil, steps,
 				"End with the next single command the operator should run and what success looks like.")

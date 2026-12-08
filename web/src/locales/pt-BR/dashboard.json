@@ -259,7 +259,8 @@
     "resources": "Recursos",
     "advisor": "Consultor de recursos",
     "alerts": "Alertas recentes",
-    "usage": "Detalhes de uso"
+    "usage": "Detalhes de uso",
+    "sleep": "Suspensão por inatividade"
   },
   "customize": {
     "edit": "Personalizar",
@@ -485,5 +486,18 @@
   },
   "staleData": {
     "showing": "Não foi possível atualizar. Exibindo dados de {{time}}."
+  },
+  "sleepCard": {
+    "title": "Suspensão por inatividade",
+    "asleep_one": "{{sleeping}} de {{count}} suspensos",
+    "asleep_other": "{{sleeping}} de {{count}} suspensos",
+    "freed": "{{size}} de memória liberada agora",
+    "partial": "(medido em {{measured}} de {{total}})",
+    "week": "{{duration}} de tempo de apps suspensos, últimos 7 dias",
+    "view": "Ver apps suspensos",
+    "suggestions_one": "{{count}} app ocioso para revisar",
+    "suggestions_other": "{{count}} apps ociosos para revisar",
+    "asleep_many": "{{sleeping}} de {{count}} suspensos",
+    "suggestions_many": "{{count}} apps ociosos para revisar"
   }
 }

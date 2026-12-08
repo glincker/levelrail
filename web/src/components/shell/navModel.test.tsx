@@ -90,6 +90,7 @@ const FOLDED_PATHS = [
 ]
 
 const EXPECTED_APP = [
+  'sleep',
   'overview',
   'deploys',
   'delivery',

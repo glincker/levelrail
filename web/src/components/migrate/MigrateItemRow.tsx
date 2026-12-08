@@ -151,7 +151,7 @@ function FixControl({
         <Button
           size="sm"
           variant="outline"
-          render={<Link to="/settings/import-platform" />}
+          render={<Link to="/migrate" search={{ from: 'databases' }} />}
           nativeButton={false}
         >
           {t('fix.copyData')}

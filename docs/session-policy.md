@@ -41,6 +41,25 @@ Saving is refused when the new policy would block the admin saving it: your own 
 
 Behind a reverse proxy, the address comes from `X-Forwarded-For` only when the TCP peer is loopback or listed in `APP_INGRESS_TRUSTED_PROXIES`. Otherwise the peer address is used and forwarded headers are ignored, so a client cannot spoof its way into an allowlist.
 
+## Session binding
+
+At sign-in a session remembers a coarse fingerprint: the browser family (with its major version for display) and the network prefix, IPv4 /24 or IPv6 /48. Addresses follow the same trusted-proxy rules as the rest of the API. The runtime setting `sessions.binding` decides what a change does:
+
+| Value | Effect |
+| --- | --- |
+| `off` (default) | Nothing is compared. Mobile networks and roaming laptops keep working |
+| `warn` | One security event per change, and a "Changed network" badge with the reason in **Sessions and devices** |
+| `require` | The session is ended and the request answers 401 `session_rebind_required`: sign in again |
+
+A browser update or a new address inside the same /24 or /48 is not a change. Only the browser family and the network prefix are compared and shown, never the full address or user agent. Keep `off` unless people sign in from fixed places; `require` suits admins on a fixed network.
+
+```bash
+levelrail-cli settings runtime set sessions.binding warn
+levelrail-cli security sessions list
+```
+
+The last change per session is kept in memory, so it resets when the control plane restarts.
+
 ## Recovering from a lockout
 
 If an allowlist or MFA requirement locks everyone out, remove every session policy from the host. This opens the data directory directly, so it works without network access to the API, and it is written to the audit log:

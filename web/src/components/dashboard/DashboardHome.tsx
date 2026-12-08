@@ -37,6 +37,8 @@ import { DashboardViews } from './DashboardViews'
 import { ScopeIndicator } from './ScopeIndicator'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 
+const SleepSummaryCard = lazy(() => import('./SleepSummaryCard'))
+
 const FirstDeploy = lazy(() =>
   import('../getStarted/FirstDeploy').then((m) => ({
     default: m.FirstDeploy,
@@ -157,6 +159,11 @@ function StartView({
       ) : (
         <SectionPending shape="tiles" />
       ),
+    sleep: (
+      <Suspense fallback={null}>
+        <SleepSummaryCard />
+      </Suspense>
+    ),
     resources: <ResourcesSection />,
     advisor: <ResourceAdvisorTile />,
     alerts: (
@@ -201,7 +208,7 @@ function StartView({
             <div
               key={id}
               className={cn(
-                'min-w-0 space-y-2',
+                'min-w-0 space-y-2 empty:hidden',
                 !HALF_WIDTH.includes(id) && '@4xl:col-span-2',
                 layout.hidden.includes(id) && 'opacity-40',
               )}

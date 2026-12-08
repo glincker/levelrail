@@ -56,6 +56,13 @@ func (b *pushTestBuilder) Deploy(_ context.Context, req deploy.Request, progress
 	return "web:" + req.CommitSHA, nil
 }
 
+// pushedHello reads under the lock: Deploy writes files from the server goroutine.
+func (b *pushTestBuilder) pushedHello() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.files["hello.txt"]
+}
+
 func (b *pushTestBuilder) callCount() int {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -189,7 +196,7 @@ func TestGitPush_DeploysPushedCommit(t *testing.T) {
 	if err := pushTo(repo, e.remoteURL("web"), token, "refs/heads/main:refs/heads/main"); err != nil {
 		t.Fatalf("first push: %v", err)
 	}
-	if e.b.callCount() != 1 || e.b.files["hello.txt"] != "one" {
+	if e.b.callCount() != 1 || e.b.pushedHello() != "one" {
 		t.Fatalf("builder saw calls=%d files=%v", e.b.callCount(), e.b.files)
 	}
 	attempts, err := e.db.ListDeployAttempts(context.Background(), "web")
@@ -207,7 +214,7 @@ func TestGitPush_DeploysPushedCommit(t *testing.T) {
 	if err := pushTo(repo, e.remoteURL("web"), token, "refs/heads/main:refs/heads/main"); err != nil {
 		t.Fatalf("second push: %v", err)
 	}
-	if e.b.callCount() != 2 || e.b.files["hello.txt"] != "two" {
+	if e.b.callCount() != 2 || e.b.pushedHello() != "two" {
 		t.Fatalf("second deploy: calls=%d files=%v", e.b.callCount(), e.b.files)
 	}
 	if got := advertisedRefs(t, e, token); !strings.Contains(got, second.String()) {

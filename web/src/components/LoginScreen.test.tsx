@@ -127,7 +127,9 @@ describe('LoginScreen', () => {
     expect(screen.getByLabelText('Setup token')).toHaveValue(
       'tok-from-installer',
     )
-    expect(screen.getByText(/sudo testbin setup-token/)).toBeInTheDocument()
+    expect(
+      screen.getByText('sudo /usr/local/bin/testbin setup-token'),
+    ).toBeInTheDocument()
   })
 
   it('tells a locked-out user how to recover from the server', async () => {
@@ -139,12 +141,16 @@ describe('LoginScreen', () => {
     renderScreen()
     expect(await findTitle('Sign in')).toBeInTheDocument()
     expect(screen.queryByText(/recover-admin/)).toBeNull()
+    // The setup answer swaps the tabs out and remounts the sign-in step.
+    await waitFor(() => {
+      expect(screen.queryByRole('tab')).toBeNull()
+    })
     await userEvent.click(
       screen.getByRole('button', { name: /Locked out\?|lockedOut\.link/ }),
     )
     expect(
       await screen.findByText(
-        'sudo testbin recover-admin --username <your username>',
+        'sudo /usr/local/bin/testbin recover-admin --username YOUR_USERNAME',
       ),
     ).toBeInTheDocument()
     const link = screen.getByRole('link', {
@@ -171,11 +177,19 @@ describe('LoginScreen', () => {
     )
     renderScreen()
     await findTitle('Sign in')
+    // The setup answer swaps the tabs out and remounts the sign-in step.
+    await waitFor(() => {
+      expect(screen.queryByRole('tab')).toBeNull()
+    })
     await userEvent.click(
       screen.getByRole('button', { name: /Locked out\?|lockedOut\.link/ }),
     )
     expect(await screen.findByText('testbin-cli vm shell')).toBeInTheDocument()
-    expect(screen.queryByText(/^sudo testbin recover-admin/)).toBeNull()
+    expect(
+      screen.getByText(
+        'sudo APP_DATA_DIR=/var/lib/testbin/data /usr/local/bin/testbin recover-admin --username YOUR_USERNAME',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('shows a quiet attribution footer with safe external links', async () => {

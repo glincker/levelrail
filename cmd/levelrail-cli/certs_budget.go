@@ -7,8 +7,11 @@ import (
 )
 
 func runCerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && args[0] == "ct" {
+		return runCertsCT(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	if len(args) == 0 || args[0] != "budget" {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s certs budget [flags]\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s certs budget [flags]\n  %s certs ct [--run] [flags]\n", prog, prog)
 		return exitUsage
 	}
 	label := "certs budget"

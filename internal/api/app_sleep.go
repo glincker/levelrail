@@ -58,7 +58,17 @@ type appSleepResource struct {
 	WakeBudgetMs int64 `json:"wake_budget_ms"`
 	// IdleLimits are the allowed and default idle minutes on this server.
 	IdleLimits sleepIdleLimits `json:"idle_limits"`
-	// EstimatedMemoryFreedBytes is the app's memory limit, null when it has none.
+	// AwakeSince is the last wake, or when sleep was turned on; absent while asleep or off.
+	AwakeSince *time.Time `json:"awake_since,omitempty"`
+	// MeasuredMemoryBytes is the use averaged before the last sleep, null when unknown.
+	MeasuredMemoryBytes *int64 `json:"measured_memory_bytes"`
+	// MeasuredCPUPercent is the CPU averaged before the last sleep, 100 per core, null when unknown.
+	MeasuredCPUPercent *float64             `json:"measured_cpu_percent"`
+	Savings7d          sleepSavingsResource `json:"savings_7d"`
+	Savings30d         sleepSavingsResource `json:"savings_30d"`
+	// Suggestion is set only on ?include=suggestion for an idle app that can sleep.
+	Suggestion *sleepSuggestionResource `json:"suggestion,omitempty"`
+	// EstimatedMemoryFreedBytes is deprecated: it mirrors measured_memory_bytes for older clients.
 	EstimatedMemoryFreedBytes *int64 `json:"estimated_memory_freed_bytes"`
 }
 
@@ -106,7 +116,12 @@ func (rt *Router) handleGetAppSleep(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: get app sleep: load fleet", err, slog.String("name", name))
 		return
 	}
-	writeJSON(w, http.StatusOK, rt.sleepResource(r.Context(), fleet, svc, a, time.Now()))
+	now := time.Now()
+	res := rt.sleepResource(r.Context(), fleet, svc, a, now)
+	if r.URL.Query().Get("include") == "suggestion" {
+		res.Suggestion = rt.sleepSuggestion(r.Context(), svc, res, now)
+	}
+	writeJSON(w, http.StatusOK, res)
 }
 
 // handleSetAppSleep enables sleeping after idle_minutes without requests, or
@@ -144,7 +159,9 @@ func (rt *Router) handleSetAppSleep(w http.ResponseWriter, r *http.Request) {
 	prev, _ := rt.appSleep.GetAppSleep(r.Context(), name)
 	actor := rt.eventActor(r)
 	if req.IdleMinutes == 0 {
-		woke, err := appsleep.Wake(r.Context(), rt.appSleep, rt.apps, rt.reconcileNudger, name, time.Now())
+		// One timestamp: companion wake events are matched to this app's by exact time.
+		start := time.Now()
+		woke, err := appsleep.Wake(r.Context(), rt.appSleep, rt.apps, rt.reconcileNudger, name, start)
 		if isImportBusy(err) {
 			writeImportBusy(w)
 			return
@@ -154,7 +171,7 @@ func (rt *Router) handleSetAppSleep(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if woke {
-			rt.recordSleepEvent(r.Context(), appsleep.WokeEvent(name, store.SleepReasonManual, actor, prev.Since, time.Now()))
+			rt.recordSleepEvent(r.Context(), appsleep.WokeEvent(name, store.SleepReasonManual, actor, prev.Since, start))
 		}
 	}
 	if err := rt.appSleep.SetAppSleepIdle(r.Context(), name, req.IdleMinutes, time.Now()); err != nil {
@@ -255,6 +272,10 @@ func (rt *Router) handleWakeApp(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		rt.recordSleepEvent(r.Context(), store.SleepEvent{ServiceName: name, Kind: store.SleepEventWakeFailed, At: start, Reason: store.SleepReasonManual, Detail: err.Error(), Actor: rt.eventActor(r)})
+		if errors.Is(err, appsleep.ErrCapped) {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 		rt.internalError(w, "api: wake app", err, slog.String("name", name))
 		return
 	}
@@ -286,7 +307,9 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	name := r.Header.Get(ingress.WakeAppHeader)
+	routed := r.Header.Get(ingress.WakeAppHeader)
+	appsleep.AwaitFallen(routed)
+	name := appsleep.WakeTarget(r.Context(), rt.appSleep, rt.apps, routed)
 	if rt.retainedWakeBlocked(r.Context(), name) {
 		http.NotFound(w, r)
 		return
@@ -304,10 +327,11 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set(ingress.WakeHeldHeader, "1")
-	setting, _ := rt.appSleep.GetAppSleep(r.Context(), name)
+	// A stack member with no row of its own holds by the row whose sleep stopped it.
+	setting := appsleep.HoldSettings(r.Context(), rt.appSleep, rt.apps, name)
 	timing := rt.wakeTiming(r.Context(), name)
 	cfg := appsleep.ConfigFromEnv(nil)
-	hold := cfg.HoldTimeout(timing.ReadyP95Ms)
+	hold := rt.holdWithStableWindow(r.Context(), name, cfg, cfg.HoldTimeout(timing.ReadyP95Ms))
 	if secs := rt.tunableInt(r.Context(), runtimesettings.KeyAppSleepWakeWaitSeconds, "APP_SLEEP_WAKE_WAIT_SECONDS", 0); secs > 0 {
 		hold = time.Duration(secs) * time.Second
 	}
@@ -361,7 +385,10 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 	}
 	holding := setting.HoldRequests && err == nil && remaining > 0 && (setting.Sleeping || start.Sub(setting.Since) < hold)
 	if holding {
-		ready := rt.holdUntilReady(r.Context(), name, wakeStart, remaining, cfg.WakeProbeInterval)
+		// The wake route must outlive this hold, or its later requests fall to the 503 page.
+		appsleep.Routes.HoldUntil(routed, wakeStart.Add(hold))
+		phases, ready := rt.holdUntilReady(r.Context(), name, r.Host, wakeStart, remaining, cfg.WakeProbeInterval)
+		rt.recordWakePhases(r.Context(), eventID, phases)
 		rt.finishWake(r.Context(), name, eventID, wakeStart, hold, ready, store.SleepReasonRequest)
 		if ready {
 			rt.markWakeReleased(r.Context(), eventID, wakeStart)
@@ -380,34 +407,99 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 // variable so tests can shorten it.
 var wakeIngressSettle = 200 * time.Millisecond
 
-// holdUntilReady waits up to timeout for a Ready=True condition on the app
-// recorded after since (a Ready from before it slept does not count), then for
-// an ingress reconcile pass recorded after that, so the route already points
-// at the new container, then a brief settle. It checks every poll, the short
-// wake interval, and returns on the first ready signal. false means it timed out.
-func (rt *Router) holdUntilReady(ctx context.Context, name string, since time.Time, timeout, poll time.Duration) bool {
+// readyPassReader is the reconcile engine's view of a controller's latest pass.
+type readyPassReader interface {
+	ReadyPassAfter(name string, since time.Time) (time.Time, bool)
+}
+
+// holdUntilReady waits up to timeout for the app to be Ready in a pass that
+// began after since, then for an ingress pass after that, then for host's
+// backend to answer, then a brief settle. false means it timed out.
+func (rt *Router) holdUntilReady(ctx context.Context, name, host string, since time.Time, timeout, poll time.Duration) (wakePhases, bool) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	ticker := time.NewTicker(poll)
 	defer ticker.Stop()
 	var readyAt time.Time
+	var mark uint64
+	var phases wakePhases
 	for {
 		if readyAt.IsZero() {
-			readyAt = rt.readyConditionAfter(ctx, applicationControllerName(name), since)
-		} else if !rt.readyConditionAfter(ctx, wakeIngressController, readyAt).IsZero() {
+			if readyAt = rt.appReadyAfter(ctx, name, since); !readyAt.IsZero() {
+				ms := max(readyAt.Sub(since).Milliseconds(), 0)
+				phases.appReadyMs = &ms
+				mark = ingress.PassMark()
+				rt.nudgeReconciler()
+			}
+		} else if routed := rt.routedAfter(ctx, readyAt, mark); !routed.IsZero() && rt.backendServing(ctx, host) {
+			ms := max(routed.Sub(readyAt).Milliseconds(), 0)
+			phases.routeMs = &ms
 			select {
 			case <-time.After(wakeIngressSettle):
-				return true
+				return phases, true
 			case <-ctx.Done():
-				return false
+				return phases, false
 			}
 		}
 		select {
 		case <-ticker.C:
 		case <-ctx.Done():
-			return false
+			return phases, false
 		}
 	}
+}
+
+// appReadyAfter asks the engine first: a Ready verdict equal to the one before
+// the sleep is never rewritten, so the stored condition alone can miss it.
+func (rt *Router) appReadyAfter(ctx context.Context, name string, since time.Time) time.Time {
+	if v, ok := rt.reconcileNudger.(readyPassReader); ok {
+		if at, ok := v.ReadyPassAfter(applicationControllerName(name), since); ok {
+			return at
+		}
+	}
+	return rt.readyConditionAfter(ctx, applicationControllerName(name), since)
+}
+
+// routedAfter is when an ingress pass begun after readiness was applied, or the zero time.
+func (rt *Router) routedAfter(ctx context.Context, readyAt time.Time, mark uint64) time.Time {
+	if mark > 0 && ingress.AppliedAfter(mark) {
+		return time.Now()
+	}
+	return rt.readyConditionAfter(ctx, wakeIngressController, readyAt)
+}
+
+// backendServing reports whether host's live route reaches a backend that
+// answers HTTP. A host the ingress does not route plainly is not gated.
+func (rt *Router) backendServing(ctx context.Context, host string) bool {
+	if host == "" {
+		return true
+	}
+	dial, known := ingress.BackendFor(host)
+	if !known {
+		return true
+	}
+	if dial == "" {
+		return false
+	}
+	return wakeBackendProbe(ctx, dial, host)
+}
+
+// wakeBackendProbe sends one HEAD to dial, bounded by the hold: any HTTP answer
+// means the app listens. A port proxy accepts and then closes when nothing listens behind it.
+var wakeBackendProbe = func(ctx context.Context, dial, host string) bool {
+	req, err := http.NewRequestWithContext(ctx, http.MethodHead, "http://"+dial+"/", nil)
+	if err != nil {
+		return false
+	}
+	req.Host = host
+	c := &http.Client{Transport: &http.Transport{DisableKeepAlives: true},
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := c.Do(req)
+	if err != nil {
+		return false
+	}
+	_ = resp.Body.Close()
+	return true
 }
 
 // wakeIngressController is the ingress reconciler's condition name.
@@ -476,10 +568,14 @@ func (rt *Router) handleSleepAppNow(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "the app is already stopped")
 		return
 	}
-	if err := appsleep.Sleep(r.Context(), rt.appSleep, rt.apps, rt.reconcileNudger, name, time.Now()); err != nil {
+	now := time.Now()
+	base := store.SleepEvent{At: now, Reason: store.SleepReasonManual, Actor: rt.eventActor(r)}
+	measure := func(ctx context.Context, m *store.DesiredService) appsleep.Usage {
+		return rt.measureSleepUsage(ctx, m.Name, m.Replicas, now)
+	}
+	if err := appsleep.SleepRecorded(r.Context(), rt.appSleep, rt.apps, rt.reconcileNudger, rt.sleepEvents(), rt.logger, name, base, measure); err != nil {
 		rt.internalError(w, "api: sleep app now", err, slog.String("name", name))
 		return
 	}
-	rt.recordSleepEvent(r.Context(), store.SleepEvent{ServiceName: name, Kind: store.SleepEventSlept, At: time.Now(), Reason: store.SleepReasonManual, IdleMinutes: a.IdleMinutes, Actor: rt.eventActor(r)})
 	rt.writeSleepResource(w, r, svc)
 }

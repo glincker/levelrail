@@ -17,6 +17,7 @@ import { TONE, type Tone } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import { useAppEdge, type EdgeHealth } from '../../queries/appEdge'
 import { CdnSetupDialog } from './CdnSetupDialog'
+import { formatDateTime } from '@/lib/formatDate'
 
 const HEALTH_TONE: Record<EdgeHealth, Tone> = {
   direct: 'neutral',
@@ -161,7 +162,7 @@ export function AppEdgeCard({ appName }: { appName: string }) {
               <ChevronRightGlassIcon className="size-3.5" aria-hidden="true" />
               {lastPurge.ok
                 ? t('edge.lastPurge', {
-                    when: new Date(lastPurge.at).toLocaleString(),
+                    when: formatDateTime(new Date(lastPurge.at)),
                     scope: lastPurge.scope,
                   })
                 : t('edge.purgeFailed', { error: lastPurge.error ?? '' })}

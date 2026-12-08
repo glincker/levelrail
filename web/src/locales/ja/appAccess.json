@@ -62,7 +62,8 @@
     "down": "応答なし",
     "unchecked": "未チェック",
     "checking": "チェック中",
-    "stopped": "実行されていません"
+    "stopped": "実行されていません",
+    "asleep": "スリープ中"
   },
   "security": {
     "secure": "安全",

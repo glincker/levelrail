@@ -31,6 +31,7 @@ import {
   type DiagnoseRecord,
   type DiagnoseState,
 } from '../../queries/domainDiagnose'
+import { useDomainTlsCheck } from '../../queries/domainTlsCheck'
 import { BrandIcon } from '../BrandIcon'
 
 const STATE_ICON: Record<DiagnoseState, { icon: UiIcon; className: string }> = {
@@ -309,6 +310,55 @@ function PropagationLine({
   )
 }
 
+/** TlsVersionsRow runs the TLS version probe on demand and lists what the host accepts. */
+function TlsVersionsRow({ domain }: { domain: string }) {
+  const { t } = useTranslation('domains')
+  const check = useDomainTlsCheck()
+  const data = check.data
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-xs">
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={check.isPending}
+        onClick={() => {
+          check.mutate(domain)
+        }}
+      >
+        {check.isPending ? t('diagnose.tls.running') : t('diagnose.tls.button')}
+      </Button>
+      {check.error ? (
+        <span className="text-destructive">
+          {t('diagnose.tls.failed', { message: check.error.message })}
+        </span>
+      ) : null}
+      {data?.note ? (
+        <span className="text-muted-foreground">{data.note}</span>
+      ) : null}
+      {data?.versions.map((v) => (
+        <Badge
+          key={v.version}
+          variant={v.accepted ? 'success' : 'outline'}
+          title={v.cipher ?? v.error}
+        >
+          {v.version}:{' '}
+          {v.accepted ? t('diagnose.tls.accepted') : t('diagnose.tls.refused')}
+        </Badge>
+      ))}
+      {data?.chain?.[0] ? (
+        <span className="text-muted-foreground">
+          {t('diagnose.tls.chain', {
+            subject: data.chain[0].subject,
+            issuer: data.chain[0].issuer,
+            date: data.chain[0].not_after.slice(0, 10),
+          })}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
 /** DomainDiagnosePanel runs the domain diagnosis, shows each check as it arrives, and gives every problem its fix and a Re-check. */
 export function DomainDiagnosePanel({ domain }: { domain: string }) {
   const { t } = useTranslation('domains')
@@ -361,6 +411,7 @@ export function DomainDiagnosePanel({ domain }: { domain: string }) {
           {t('diagnose.recheck')}
         </Button>
       </div>
+      <TlsVersionsRow domain={domain} />
       {report?.go_live ? <GoLiveLink href={report.go_live} /> : null}
 
       {report?.propagation ? (

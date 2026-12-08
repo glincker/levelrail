@@ -1,7 +1,8 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CommonI18n } from '../../test/commonI18n'
 import { DelayedFallback } from './delayed-fallback'
+import { renderWithQuery } from '../../test/renderWithQuery'
 
 describe('DelayedFallback', () => {
   beforeEach(() => {
@@ -12,7 +13,7 @@ describe('DelayedFallback', () => {
   })
 
   it('renders nothing at first, then the page skeleton after the delay', () => {
-    render(
+    renderWithQuery(
       <CommonI18n>
         <DelayedFallback />
       </CommonI18n>,
@@ -25,7 +26,7 @@ describe('DelayedFallback', () => {
   })
 
   it('never shows the skeleton if it unmounts before the delay', () => {
-    const { unmount } = render(
+    const { unmount } = renderWithQuery(
       <CommonI18n>
         <DelayedFallback />
       </CommonI18n>,

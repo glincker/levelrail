@@ -30,8 +30,8 @@ func runImportPlatform(prog string, args []string, stdin io.Reader, stdout, stde
 		return exitOK
 	}
 	platform := args[0]
-	if platform != "coolify" && platform != "dokploy" && platform != "caprover" && platform != "heroku" && platform != "vercel" && platform != "render" {
-		_, _ = fmt.Fprintf(stderr, "%s: unknown platform %q, want coolify, dokploy, caprover, heroku, vercel or render (for a fly.toml or netlify.toml use: %s import fly|netlify FILE)\n", prog, platform, prog)
+	if platform != "coolify" && platform != "dokploy" && platform != "caprover" && platform != "heroku" && platform != "vercel" && platform != "render" && platform != "portainer" {
+		_, _ = fmt.Fprintf(stderr, "%s: unknown platform %q, want coolify, dokploy, caprover, heroku, vercel, render or portainer (for a fly.toml or netlify.toml use: %s import fly|netlify FILE)\n", prog, platform, prog)
 		return exitUsage
 	}
 	var f importPlatformFlags
@@ -205,7 +205,7 @@ func printPlatformImportReport(w io.Writer, rep apiclient.PlatformImportReport, 
 	}
 	_ = tw.Flush()
 	for _, it := range rep.Items {
-		if len(it.Reasons) == 0 && len(it.Manual) == 0 {
+		if len(it.Reasons) == 0 && len(it.Manual) == 0 && it.Cutover == nil {
 			continue
 		}
 		_, _ = fmt.Fprintf(w, "\n%s %q (%s)\n", it.Kind, it.SourceName, it.Status)
@@ -215,15 +215,41 @@ func printPlatformImportReport(w io.Writer, rep apiclient.PlatformImportReport, 
 		for _, m := range it.Manual {
 			_, _ = fmt.Fprintf(w, "  next: %s\n", m)
 		}
+		printImportCutover(w, it.Cutover)
 	}
 	for _, n := range rep.Notes {
 		_, _ = fmt.Fprintf(w, "\nNote: %s\n", n)
 	}
 }
 
+func printImportCutover(w io.Writer, c *apiclient.PlatformImportCutover) {
+	if c == nil {
+		return
+	}
+	_, _ = fmt.Fprintf(w, "  switch: downtime %s, side by side: %t\n", c.Downtime, c.SideBySide)
+	for _, d := range c.DNS {
+		cur := d.Current
+		if cur == "" {
+			cur = "unknown"
+		}
+		_, _ = fmt.Fprintf(w, "  dns: %s from %s to %s\n", d.Domain, cur, d.New)
+	}
+	for _, v := range c.DataToCopy {
+		if v.SizeBytes > 0 {
+			_, _ = fmt.Fprintf(w, "  copy: %s (%d bytes)\n", v.Name, v.SizeBytes)
+		} else {
+			_, _ = fmt.Fprintf(w, "  copy: %s\n", v.Name)
+		}
+	}
+}
+
 func importPlatformUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s import platform coolify|dokploy|caprover|heroku|vercel|render --url URL [flags]
+
+To move apps from Coolify, Dokploy or CapRover, prefer "%[1]s import apps": it
+stages them stopped, verifies them and can roll back. This command creates
+resources directly.
 
 Reads apps, databases and settings from another platform (read-only) and
 creates them here. Use --dry-run first. Databases and volumes are created

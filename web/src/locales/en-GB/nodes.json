@@ -32,5 +32,44 @@
       "offline": "offline",
       "cordoned": "cordoned"
     }
+  },
+  "hostKey": {
+    "title": "The SSH host key of this node changed",
+    "body": "The server presented a different key than the one pinned. Connections stay blocked. Check the new fingerprint on the machine before you accept it.",
+    "pinned": "Pinned",
+    "offered": "Offered",
+    "accept": "Accept new key",
+    "accepted": "New host key pinned",
+    "stepUp": "Confirm it's you to trust a changed SSH host key."
+  },
+  "certs": {
+    "title": "Certificates",
+    "name": "Name",
+    "state": "State",
+    "daysLeft": "Days left",
+    "renewal": "Renewal",
+    "ca": "Agent CA",
+    "renewExpiring": "Renew expiring ({{n}})",
+    "previewIntro": "Dry run: {{n}} node(s) would be asked to renew. Nothing has changed yet.",
+    "applied": "{{n}} renewal(s) requested.",
+    "apply": "Request renewals",
+    "close": "Close",
+    "action": {
+      "would_renew": "would renew",
+      "requested": "requested",
+      "skipped": "skipped"
+    },
+    "renewalState": {
+      "ok": "ok",
+      "due": "due",
+      "failing": "failing"
+    }
+  },
+  "providerWarning": {
+    "missing": "Missing at provider",
+    "destroying": "Being destroyed",
+    "destroyed": "Destroyed at provider",
+    "suspended": "Suspended",
+    "since": "Not seen since {{when}}"
   }
 }

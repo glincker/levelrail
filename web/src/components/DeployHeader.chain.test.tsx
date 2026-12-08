@@ -42,7 +42,13 @@ const attempt: DeployAttempt = {
 function renderHeader(a: DeployAttempt) {
   renderWithQuery(
     <DeployDetailI18n>
-      <DeployHeader appName="web" attempt={a} isLive={false} />
+      <DeployHeader
+        appName="web"
+        attempt={a}
+        outcome="failed"
+        failedStage="readiness"
+        isLive={false}
+      />
     </DeployDetailI18n>,
   )
 }
@@ -82,11 +88,12 @@ describe('DeployHeader actions', () => {
   })
 })
 
-describe('DeployHeader title', () => {
-  it('shows the full image name and tag, matching the deploy list', () => {
+describe('DeployHeader result', () => {
+  it('leads with where it failed and names the image below', () => {
     renderHeader({ ...attempt, image: 'docker.io/library/nginx:alpine' })
     expect(
-      screen.getByRole('heading', { level: 1, name: 'nginx:alpine' }),
+      screen.getByRole('heading', { level: 1, name: 'Failed at Readiness' }),
     ).toBeTruthy()
+    expect(screen.getByText('nginx:alpine')).toBeTruthy()
   })
 })

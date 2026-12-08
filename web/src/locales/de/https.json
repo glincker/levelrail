@@ -108,7 +108,17 @@
     "proxyUnknown": "Von Ihrem Proxy verwaltet. Noch nicht gesehen: Prüfen Sie die Route auf der Proxy-Seite.",
     "proxyLink": "Die Proxy-Seite öffnen",
     "getTrusted": "Ein vertrauenswürdiges Zertifikat abrufen",
-    "useOwn": "Mein eigenes Zertifikat verwenden"
+    "useOwn": "Mein eigenes Zertifikat verwenden",
+    "ocspGood": "OCSP: good",
+    "ocspRevoked": "OCSP: revoked",
+    "ocspStale": "OCSP: stale",
+    "ocspUnknown": "OCSP: unknown",
+    "ocspNoStaple": "OCSP: no staple",
+    "ocspGoodHint": "The CA confirmed this certificate is valid. Checked {{checked}}, next update {{next}}.",
+    "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
+    "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
+    "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
+    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet."
   },
   "domainCert": {
     "action": "Ein echtes Zertifikat abrufen",

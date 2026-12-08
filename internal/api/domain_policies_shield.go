@@ -83,7 +83,7 @@ func (rt *Router) storeShield(w http.ResponseWriter, r *http.Request, domain str
 		rt.internalError(w, "api: set shield failed", err, slog.String("domain", domain))
 		return
 	}
-	rt.nudgeReconciler()
+	rt.applyAccessChange(r.Context(), domain)
 	row, found, err := rt.domainPolicy.store.GetDomainTrafficPolicy(r.Context(), domain, trafficpolicy.KindShield)
 	if err != nil {
 		rt.internalError(w, "api: get shield failed", err, slog.String("domain", domain))
@@ -148,7 +148,7 @@ func (rt *Router) handleStopUnderAttack(w http.ResponseWriter, r *http.Request) 
 			rt.internalError(w, "api: delete shield failed", err, slog.String("domain", domain))
 			return
 		}
-		rt.nudgeReconciler()
+		rt.applyAccessChange(r.Context(), domain)
 		writeJSON(w, http.StatusOK, toDomainPolicyResource(domain, trafficpolicy.KindShield, store.DomainTrafficPolicy{}, false))
 		return
 	}

@@ -101,7 +101,7 @@ describe('FirstDeploy', () => {
     renderIt()
     expect(
       screen.getByRole('link', { name: /Import it/ }).getAttribute('href'),
-    ).toBe('/settings/import-platform')
+    ).toBe('/migrate')
     expect(
       screen.getByRole('link', { name: /Connect GitHub/ }).getAttribute('href'),
     ).toBe('/settings/github-app')

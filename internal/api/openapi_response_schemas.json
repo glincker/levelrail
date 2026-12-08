@@ -1,0 +1,2561 @@
+{
+  "components": {
+    "AcmeFailureResource": {
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "renewal": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "error",
+        "renewal",
+        "at",
+        "reason",
+        "action"
+      ],
+      "type": "object"
+    },
+    "Affinity": {
+      "properties": {
+        "apart": {
+          "items": {
+            "$ref": "#/components/schemas/WorkloadTerm"
+          },
+          "type": "array"
+        },
+        "node_preferred": {
+          "items": {
+            "$ref": "#/components/schemas/WeightedNodeTerm"
+          },
+          "type": "array"
+        },
+        "node_required": {
+          "items": {
+            "$ref": "#/components/schemas/LabelTerm"
+          },
+          "type": "array"
+        },
+        "together": {
+          "items": {
+            "$ref": "#/components/schemas/WorkloadTerm"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "AppBindMountResource": {
+      "properties": {
+        "container_path": {
+          "type": "string"
+        },
+        "host_path": {
+          "type": "string"
+        },
+        "read_only": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "host_path",
+        "container_path"
+      ],
+      "type": "object"
+    },
+    "AppDatabaseEnvRef": {
+      "properties": {
+        "database": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "database",
+        "field"
+      ],
+      "type": "object"
+    },
+    "AppDatabaseResource": {
+      "properties": {
+        "app_name": {
+          "type": "string"
+        },
+        "database_name": {
+          "type": "string"
+        },
+        "env_var": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "database_name",
+        "env_var",
+        "field"
+      ],
+      "type": "object"
+    },
+    "AppListResource": {
+      "properties": {
+        "affinity": {
+          "$ref": "#/components/schemas/Affinity"
+        },
+        "app_id": {
+          "type": "string"
+        },
+        "app_kind": {
+          "type": "string"
+        },
+        "auto_domain": {
+          "type": "string"
+        },
+        "auto_placed": {
+          "type": "boolean"
+        },
+        "bind_address": {
+          "type": "string"
+        },
+        "bind_mounts": {
+          "items": {
+            "$ref": "#/components/schemas/AppBindMountResource"
+          },
+          "type": "array"
+        },
+        "command": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "database_attachment": {
+          "$ref": "#/components/schemas/AppDatabaseResource"
+        },
+        "database_env": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AppDatabaseEnvRef"
+          },
+          "type": "object"
+        },
+        "depends_on": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "description": {
+          "type": "string"
+        },
+        "dns": {
+          "$ref": "#/components/schemas/DomainDNSResult"
+        },
+        "dns_names": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "domains": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "egress": {
+          "$ref": "#/components/schemas/ServiceEgressPolicy"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "env_dirty": {
+          "type": "boolean"
+        },
+        "env_meta": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/Meta"
+          },
+          "type": "object"
+        },
+        "env_version": {
+          "type": "integer"
+        },
+        "environment_id": {
+          "type": "string"
+        },
+        "environment_name": {
+          "type": "string"
+        },
+        "health": {
+          "$ref": "#/components/schemas/ServiceHealth"
+        },
+        "hooks": {
+          "$ref": "#/components/schemas/ServiceHooks"
+        },
+        "host_port": {
+          "type": "integer"
+        },
+        "image": {
+          "type": "string"
+        },
+        "image_digest": {
+          "type": "string"
+        },
+        "is_trial": {
+          "type": "boolean"
+        },
+        "kind_source": {
+          "type": "string"
+        },
+        "labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "log_drain": {
+          "$ref": "#/components/schemas/LogDrain"
+        },
+        "managed_by_stack": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "next_cache": {
+          "type": "string"
+        },
+        "next_image_cache": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "node_is_local": {
+          "type": "boolean"
+        },
+        "node_name": {
+          "type": "string"
+        },
+        "node_offline": {
+          "type": "boolean"
+        },
+        "port": {
+          "type": "integer"
+        },
+        "preview": {
+          "$ref": "#/components/schemas/PreviewCardResource"
+        },
+        "preview_env_overrides": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "published_ports": {
+          "items": {
+            "$ref": "#/components/schemas/PublishedPort"
+          },
+          "type": "array"
+        },
+        "pull_policy": {
+          "type": "string"
+        },
+        "registry_credential": {
+          "type": "string"
+        },
+        "replica_nodes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "replicas": {
+          "type": "integer"
+        },
+        "require_ref_warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "resources": {
+          "$ref": "#/components/schemas/ServiceResources"
+        },
+        "resources_applied_live": {
+          "type": "boolean"
+        },
+        "secret_env": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "secrets": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "secrets_write_only": {
+          "type": "boolean"
+        },
+        "sleep": {
+          "$ref": "#/components/schemas/AppListSleep"
+        },
+        "status": {
+          "$ref": "#/components/schemas/AppStatusSummary"
+        },
+        "storage_target_id": {
+          "type": "string"
+        },
+        "strategy": {
+          "type": "string"
+        },
+        "summary": {
+          "$ref": "#/components/schemas/AppListSummary"
+        },
+        "suspended": {
+          "type": "boolean"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target": {
+          "$ref": "#/components/schemas/AppTarget"
+        },
+        "template_id": {
+          "type": "string"
+        },
+        "tolerations": {
+          "items": {
+            "$ref": "#/components/schemas/Toleration"
+          },
+          "type": "array"
+        },
+        "vault_env": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AppVaultEnvRef"
+          },
+          "type": "object"
+        },
+        "volumes": {
+          "items": {
+            "$ref": "#/components/schemas/AppVolumeResource"
+          },
+          "type": "array"
+        },
+        "workload": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "image",
+        "port",
+        "bind_address",
+        "strategy",
+        "replicas",
+        "suspended",
+        "env_dirty",
+        "status"
+      ],
+      "type": "object"
+    },
+    "AppListSleep": {
+      "properties": {
+        "idle_minutes": {
+          "type": "integer"
+        },
+        "since": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "sleeping": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "idle_minutes",
+        "sleeping"
+      ],
+      "type": "object"
+    },
+    "AppListSummary": {
+      "properties": {
+        "db_size_bytes": {
+          "type": "integer"
+        },
+        "jobs": {
+          "type": "integer"
+        },
+        "last_deploy_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "last_run_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "last_run_status": {
+          "type": "string"
+        },
+        "next_run_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "ready": {
+          "type": "string"
+        },
+        "replicas": {
+          "type": "integer"
+        },
+        "restarts": {
+          "type": "integer"
+        },
+        "restarts_increasing": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "AppStatusSummary": {
+      "properties": {
+        "hint": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "variant"
+      ],
+      "type": "object"
+    },
+    "AppTarget": {
+      "properties": {
+        "cluster": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "cluster"
+      ],
+      "type": "object"
+    },
+    "AppVaultEnvRef": {
+      "properties": {
+        "conn": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "key"
+      ],
+      "type": "object"
+    },
+    "AppVolumeResource": {
+      "properties": {
+        "container_path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "container_path"
+      ],
+      "type": "object"
+    },
+    "AppWithRequests": {
+      "properties": {
+        "affinity": {
+          "$ref": "#/components/schemas/Affinity"
+        },
+        "app_id": {
+          "type": "string"
+        },
+        "app_kind": {
+          "type": "string"
+        },
+        "auto_domain": {
+          "type": "string"
+        },
+        "auto_placed": {
+          "type": "boolean"
+        },
+        "bind_address": {
+          "type": "string"
+        },
+        "bind_mounts": {
+          "items": {
+            "$ref": "#/components/schemas/AppBindMountResource"
+          },
+          "type": "array"
+        },
+        "command": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "database_attachment": {
+          "$ref": "#/components/schemas/AppDatabaseResource"
+        },
+        "database_env": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AppDatabaseEnvRef"
+          },
+          "type": "object"
+        },
+        "depends_on": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dns": {
+          "$ref": "#/components/schemas/DomainDNSResult"
+        },
+        "dns_names": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "domains": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "egress": {
+          "$ref": "#/components/schemas/ServiceEgressPolicy"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "env_dirty": {
+          "type": "boolean"
+        },
+        "env_meta": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/Meta"
+          },
+          "type": "object"
+        },
+        "env_version": {
+          "type": "integer"
+        },
+        "environment_id": {
+          "type": "string"
+        },
+        "fallback_url": {
+          "type": "string"
+        },
+        "health": {
+          "$ref": "#/components/schemas/ServiceHealth"
+        },
+        "hooks": {
+          "$ref": "#/components/schemas/ServiceHooks"
+        },
+        "host_port": {
+          "type": "integer"
+        },
+        "image": {
+          "type": "string"
+        },
+        "image_digest": {
+          "type": "string"
+        },
+        "is_trial": {
+          "type": "boolean"
+        },
+        "kind_source": {
+          "type": "string"
+        },
+        "labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "log_drain": {
+          "$ref": "#/components/schemas/LogDrain"
+        },
+        "managed_by_stack": {
+          "type": "string"
+        },
+        "memory_from_template": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "next_cache": {
+          "type": "string"
+        },
+        "next_image_cache": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "node_is_local": {
+          "type": "boolean"
+        },
+        "node_name": {
+          "type": "string"
+        },
+        "node_offline": {
+          "type": "boolean"
+        },
+        "pending_image": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer"
+        },
+        "preview_env_overrides": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "previous_release_held_until": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "published_ports": {
+          "items": {
+            "$ref": "#/components/schemas/PublishedPort"
+          },
+          "type": "array"
+        },
+        "pull_policy": {
+          "type": "string"
+        },
+        "registry_credential": {
+          "type": "string"
+        },
+        "replica_nodes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "replicas": {
+          "type": "integer"
+        },
+        "requests": {
+          "$ref": "#/components/schemas/RequestSummary"
+        },
+        "require_ref_warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "resources": {
+          "$ref": "#/components/schemas/ServiceResources"
+        },
+        "resources_applied_live": {
+          "type": "boolean"
+        },
+        "secret_env": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "secrets": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "secrets_write_only": {
+          "type": "boolean"
+        },
+        "storage_target_id": {
+          "type": "string"
+        },
+        "strategy": {
+          "type": "string"
+        },
+        "strategy_reason": {
+          "type": "string"
+        },
+        "suspended": {
+          "type": "boolean"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target": {
+          "$ref": "#/components/schemas/AppTarget"
+        },
+        "template_id": {
+          "type": "string"
+        },
+        "tolerations": {
+          "items": {
+            "$ref": "#/components/schemas/Toleration"
+          },
+          "type": "array"
+        },
+        "vault_env": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AppVaultEnvRef"
+          },
+          "type": "object"
+        },
+        "volumes": {
+          "items": {
+            "$ref": "#/components/schemas/AppVolumeResource"
+          },
+          "type": "array"
+        },
+        "workload": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "image",
+        "port",
+        "bind_address",
+        "strategy",
+        "replicas",
+        "suspended",
+        "env_dirty"
+      ],
+      "type": "object"
+    },
+    "CardMeta": {
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "theme_color": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Condition": {
+      "properties": {
+        "LastTransitionTime": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "Message": {
+          "type": "string"
+        },
+        "Reason": {
+          "type": "string"
+        },
+        "Status": {
+          "type": "string"
+        },
+        "Type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "Type",
+        "Status",
+        "Reason",
+        "Message",
+        "LastTransitionTime"
+      ],
+      "type": "object"
+    },
+    "Counts": {
+      "properties": {
+        "critical": {
+          "type": "integer"
+        },
+        "high": {
+          "type": "integer"
+        },
+        "low": {
+          "type": "integer"
+        },
+        "medium": {
+          "type": "integer"
+        },
+        "unknown": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "unknown"
+      ],
+      "type": "object"
+    },
+    "DatabaseListResource": {
+      "properties": {
+        "auth": {
+          "type": "string"
+        },
+        "auto_placed": {
+          "type": "boolean"
+        },
+        "backup_retain": {
+          "type": "integer"
+        },
+        "backup_retain_days": {
+          "type": "integer"
+        },
+        "backup_schedule": {
+          "type": "string"
+        },
+        "backup_skip_reason": {
+          "type": "string"
+        },
+        "backup_skipped_at": {
+          "type": "string"
+        },
+        "backup_target_id": {
+          "type": "string"
+        },
+        "confirm_volume": {
+          "type": "string"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "existing_volume": {
+          "type": "string"
+        },
+        "external": {
+          "$ref": "#/components/schemas/ExternalDatabaseResource"
+        },
+        "managed_by_stack": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "node_is_local": {
+          "type": "boolean"
+        },
+        "node_name": {
+          "type": "string"
+        },
+        "pooler_enabled": {
+          "type": "boolean"
+        },
+        "pooler_max_client_conn": {
+          "type": "integer"
+        },
+        "pooler_pool_size": {
+          "type": "integer"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "provision_reason": {
+          "type": "string"
+        },
+        "provision_state": {
+          "type": "string"
+        },
+        "public_bind_address": {
+          "type": "string"
+        },
+        "public_port": {
+          "type": "integer"
+        },
+        "publicly_accessible": {
+          "type": "boolean"
+        },
+        "resources": {
+          "$ref": "#/components/schemas/ServiceResources"
+        },
+        "resources_applied_live": {
+          "type": "boolean"
+        },
+        "sleeping": {
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/components/schemas/AppStatusSummary"
+        },
+        "suspended": {
+          "type": "boolean"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tls": {
+          "type": "string"
+        },
+        "tls_enabled": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": "string"
+        },
+        "version_resolution": {
+          "$ref": "#/components/schemas/VersionResolution"
+        }
+      },
+      "required": [
+        "name",
+        "engine",
+        "version",
+        "status"
+      ],
+      "type": "object"
+    },
+    "DeployExitResource": {
+      "properties": {
+        "captured_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "container": {
+          "type": "string"
+        },
+        "deploy_id": {
+          "type": "string"
+        },
+        "exit_code": {
+          "type": "integer"
+        },
+        "finished_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/components/schemas/FailureContextLine"
+          },
+          "type": "array"
+        },
+        "message": {
+          "type": "string"
+        },
+        "oom_killed": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "container",
+        "exit_code",
+        "reason",
+        "message",
+        "captured_at",
+        "lines"
+      ],
+      "type": "object"
+    },
+    "DeployProvenanceResource": {
+      "properties": {
+        "builder": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "match": {
+          "type": "boolean"
+        },
+        "source_uri": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "DnsRecordResource": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "ttl_seconds": {
+          "type": "integer"
+        },
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "value",
+        "ttl_seconds"
+      ],
+      "type": "object"
+    },
+    "DockerDiskUsageResource": {
+      "properties": {
+        "build_cache_reclaimable_bytes": {
+          "type": "integer"
+        },
+        "build_cache_total_bytes": {
+          "type": "integer"
+        },
+        "containers_reclaimable_bytes": {
+          "type": "integer"
+        },
+        "containers_total_bytes": {
+          "type": "integer"
+        },
+        "images_reclaimable_bytes": {
+          "type": "integer"
+        },
+        "images_total_bytes": {
+          "type": "integer"
+        },
+        "volumes_reclaimable_bytes": {
+          "type": "integer"
+        },
+        "volumes_total_bytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "images_total_bytes",
+        "images_reclaimable_bytes",
+        "containers_total_bytes",
+        "containers_reclaimable_bytes",
+        "volumes_total_bytes",
+        "volumes_reclaimable_bytes",
+        "build_cache_total_bytes",
+        "build_cache_reclaimable_bytes"
+      ],
+      "type": "object"
+    },
+    "DomainCondition": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain",
+        "code",
+        "severity",
+        "message"
+      ],
+      "type": "object"
+    },
+    "DomainDNSResult": {
+      "properties": {
+        "dns": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "planned": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "proxied": {
+          "type": "boolean"
+        },
+        "record": {
+          "$ref": "#/components/schemas/DnsRecordResource"
+        },
+        "replaced": {
+          "items": {
+            "$ref": "#/components/schemas/DnsRecordResource"
+          },
+          "type": "array"
+        },
+        "zone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain",
+        "dns"
+      ],
+      "type": "object"
+    },
+    "DomainEnforcement": {
+      "properties": {
+        "auth_gate": {
+          "type": "boolean"
+        },
+        "basic_auth": {
+          "type": "boolean"
+        },
+        "error_pages": {
+          "type": "boolean"
+        },
+        "maintenance": {
+          "type": "boolean"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "redirect": {
+          "type": "boolean"
+        },
+        "waf": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mode",
+        "maintenance",
+        "basic_auth",
+        "auth_gate",
+        "waf",
+        "redirect",
+        "error_pages"
+      ],
+      "type": "object"
+    },
+    "DomainResource": {
+      "properties": {
+        "acme_failure": {
+          "$ref": "#/components/schemas/AcmeFailureResource"
+        },
+        "automatic": {
+          "type": "boolean"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "enforcement": {
+          "$ref": "#/components/schemas/DomainEnforcement"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "environment_id": {
+          "type": "string"
+        },
+        "fallback": {
+          "type": "boolean"
+        },
+        "has_basic_auth": {
+          "type": "boolean"
+        },
+        "has_redirect": {
+          "type": "boolean"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/components/schemas/DomainCondition"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "maintenance_enabled": {
+          "type": "boolean"
+        },
+        "managed_by_stack": {
+          "type": "string"
+        },
+        "proxy_certificate": {
+          "$ref": "#/components/schemas/ServedCertificateResource"
+        },
+        "reachable_reason": {
+          "type": "string"
+        },
+        "reachable_url": {
+          "type": "string"
+        },
+        "service_name": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "tls_days_left": {
+          "type": "integer"
+        },
+        "tls_owner": {
+          "type": "string"
+        },
+        "waf_enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "domain",
+        "service_name",
+        "waf_enabled",
+        "has_redirect",
+        "maintenance_enabled",
+        "has_basic_auth",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "ExternalDatabaseHealth": {
+      "properties": {
+        "checked_at": {
+          "type": "string"
+        },
+        "latency_ms": {
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "latency_ms"
+      ],
+      "type": "object"
+    },
+    "ExternalDatabaseResource": {
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "database": {
+          "type": "string"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "external": {
+          "type": "boolean"
+        },
+        "has_password": {
+          "type": "boolean"
+        },
+        "health": {
+          "$ref": "#/components/schemas/ExternalDatabaseHealth"
+        },
+        "host": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "network": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "source_container": {
+          "type": "string"
+        },
+        "tls_mode": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "engine",
+        "host",
+        "port",
+        "tls_mode",
+        "has_password",
+        "external"
+      ],
+      "type": "object"
+    },
+    "FailedDeployResource": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "blocked_by": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "cache_warning": {
+          "type": "string"
+        },
+        "canceled_by": {
+          "type": "string"
+        },
+        "chain_position": {
+          "type": "integer"
+        },
+        "commit_message": {
+          "type": "string"
+        },
+        "commit_sha": {
+          "type": "string"
+        },
+        "deploy_url": {
+          "type": "string"
+        },
+        "detected_framework": {
+          "type": "string"
+        },
+        "digest_reason": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "exit": {
+          "$ref": "#/components/schemas/DeployExitResource"
+        },
+        "failure": {
+          "$ref": "#/components/schemas/Failure"
+        },
+        "finished_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "image_digest": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "last_good_image": {
+          "type": "string"
+        },
+        "live": {
+          "type": "boolean"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "outcome_reason": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "string"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "preview_image_url": {
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/components/schemas/DeployProvenanceResource"
+        },
+        "publish_state": {
+          "type": "string"
+        },
+        "queue_position": {
+          "type": "integer"
+        },
+        "queued_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "rerun_of": {
+          "type": "string"
+        },
+        "retry": {
+          "$ref": "#/components/schemas/RetryResource"
+        },
+        "rollout_crash_loop_restarts": {
+          "type": "integer"
+        },
+        "rollout_state": {
+          "type": "string"
+        },
+        "running_image_id": {
+          "type": "string"
+        },
+        "sbom_packages": {
+          "type": "integer"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "service_name": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "superseded_by": {
+          "type": "string"
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "vuln_counts": {
+          "$ref": "#/components/schemas/Counts"
+        },
+        "wait_reason": {
+          "type": "string"
+        },
+        "waiting": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "service_name",
+        "image",
+        "status",
+        "started_at",
+        "pinned"
+      ],
+      "type": "object"
+    },
+    "Failure": {
+      "properties": {
+        "also_matched": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "app": {
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "cause": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "deploy_id": {
+          "type": "string"
+        },
+        "docs_url": {
+          "type": "string"
+        },
+        "failing_step": {
+          "type": "string"
+        },
+        "fixes": {
+          "items": {
+            "$ref": "#/components/schemas/Fix"
+          },
+          "type": "array"
+        },
+        "log_excerpt": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "suggested_fix": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "cause",
+        "suggested_fix",
+        "docs_url",
+        "retryable",
+        "deploy_id",
+        "app",
+        "at"
+      ],
+      "type": "object"
+    },
+    "FailureContextLine": {
+      "properties": {
+        "level": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "stream": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "timestamp",
+        "stream",
+        "message"
+      ],
+      "type": "object"
+    },
+    "Fix": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "match": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "kind",
+        "hint",
+        "match"
+      ],
+      "type": "object"
+    },
+    "LabelTerm": {
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "op": {
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "op"
+      ],
+      "type": "object"
+    },
+    "LogDrain": {
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "header_name": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "target",
+        "enabled"
+      ],
+      "type": "object"
+    },
+    "Meta": {
+      "properties": {
+        "override": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "sensitive": {
+          "type": "boolean"
+        },
+        "set": {
+          "type": "boolean"
+        },
+        "value_redacted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sensitive",
+        "set",
+        "value_redacted"
+      ],
+      "type": "object"
+    },
+    "NodeAgentResource": {
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "control_plane_version": {
+          "type": "string"
+        },
+        "min_version": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "outdated": {
+          "type": "boolean"
+        },
+        "reported_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "runtime_kind": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "outdated",
+        "control_plane_version"
+      ],
+      "type": "object"
+    },
+    "NodeAlertStatusResource": {
+      "properties": {
+        "node_disk_space": {
+          "type": "string"
+        },
+        "node_resource_usage": {
+          "type": "string"
+        },
+        "patch_status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patch_status",
+        "node_disk_space",
+        "node_resource_usage"
+      ],
+      "type": "object"
+    },
+    "NodeCertRenewal": {
+      "properties": {
+        "consecutive_failures": {
+          "type": "integer"
+        },
+        "failed_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "last_error": {
+          "type": "string"
+        },
+        "next_retry_at": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "last_error",
+        "consecutive_failures"
+      ],
+      "type": "object"
+    },
+    "NodeCertResource": {
+      "properties": {
+        "critical_days": {
+          "type": "integer"
+        },
+        "days_remaining": {
+          "type": "integer"
+        },
+        "generation": {
+          "type": "integer"
+        },
+        "key_origin": {
+          "type": "string"
+        },
+        "not_after": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "previous_valid_until": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "renewal": {
+          "$ref": "#/components/schemas/NodeCertRenewal"
+        },
+        "renewed_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "revoked_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "warning_days": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "state",
+        "generation",
+        "key_origin",
+        "warning_days",
+        "critical_days"
+      ],
+      "type": "object"
+    },
+    "NodeFailureSummary": {
+      "properties": {
+        "mode": {
+          "type": "string"
+        },
+        "moved": {
+          "type": "integer"
+        },
+        "needs_decision": {
+          "type": "integer"
+        },
+        "phase": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "unreachable_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "phase",
+        "needs_decision",
+        "moved"
+      ],
+      "type": "object"
+    },
+    "NodeGPUResource": {
+      "properties": {
+        "driver_version": {
+          "type": "string"
+        },
+        "free_gpus": {
+          "type": "integer"
+        },
+        "gpu_count": {
+          "type": "integer"
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "reservations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reserved_gpus": {
+          "type": "integer"
+        },
+        "runtime_installed": {
+          "type": "boolean"
+        },
+        "total_vram_mib": {
+          "type": "integer"
+        },
+        "used_vram_mib": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "present",
+        "runtime_installed",
+        "gpu_count",
+        "reserved_gpus",
+        "free_gpus",
+        "total_vram_mib",
+        "used_vram_mib",
+        "reservations"
+      ],
+      "type": "object"
+    },
+    "NodeResource": {
+      "properties": {
+        "accepts_app_workloads": {
+          "type": "boolean"
+        },
+        "accepts_build_workloads": {
+          "type": "boolean"
+        },
+        "address": {
+          "type": "string"
+        },
+        "agent": {
+          "$ref": "#/components/schemas/NodeAgentResource"
+        },
+        "alert_status": {
+          "$ref": "#/components/schemas/NodeAlertStatusResource"
+        },
+        "build_trust": {
+          "type": "string"
+        },
+        "cert": {
+          "$ref": "#/components/schemas/NodeCertResource"
+        },
+        "cert_fingerprint": {
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "failure": {
+          "$ref": "#/components/schemas/NodeFailureSummary"
+        },
+        "gpu": {
+          "$ref": "#/components/schemas/NodeGPUResource"
+        },
+        "id": {
+          "type": "string"
+        },
+        "is_local": {
+          "type": "boolean"
+        },
+        "joined_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "last_seen_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "offline_since": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "placed_apps": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "placed_databases": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "provider_missing_since": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "provider_state": {
+          "type": "string"
+        },
+        "provider_warning": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "resource_count": {
+          "type": "integer"
+        },
+        "schedulable": {
+          "type": "boolean"
+        },
+        "ssh_host_key": {
+          "$ref": "#/components/schemas/NodeSSHHostKeyResource"
+        },
+        "status": {
+          "type": "string"
+        },
+        "status_reason": {
+          "type": "string"
+        },
+        "taints": {
+          "items": {
+            "$ref": "#/components/schemas/Taint"
+          },
+          "type": "array"
+        },
+        "zone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "status",
+        "schedulable",
+        "accepts_app_workloads",
+        "accepts_build_workloads",
+        "created_at",
+        "is_local"
+      ],
+      "type": "object"
+    },
+    "NodeSSHHostKeyResource": {
+      "properties": {
+        "mismatch": {
+          "type": "boolean"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "pending": {
+          "type": "string"
+        },
+        "pending_seen_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "pending_type": {
+          "type": "string"
+        },
+        "pinned": {
+          "type": "string"
+        },
+        "provision_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pinned",
+        "mismatch"
+      ],
+      "type": "object"
+    },
+    "PreviewCardResource": {
+      "properties": {
+        "card": {
+          "$ref": "#/components/schemas/CardMeta"
+        },
+        "image_url": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "PublishedPort": {
+      "properties": {
+        "bind": {
+          "type": "string"
+        },
+        "container_port": {
+          "type": "integer"
+        },
+        "host_port": {
+          "type": "integer"
+        },
+        "protocol": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "container_port",
+        "host_port",
+        "protocol"
+      ],
+      "type": "object"
+    },
+    "RequestSummary": {
+      "properties": {
+        "error_rate_4xx": {
+          "type": "number"
+        },
+        "error_rate_5xx": {
+          "type": "number"
+        },
+        "has_traffic": {
+          "type": "boolean"
+        },
+        "p95_ms": {
+          "type": "number"
+        },
+        "rate_per_sec": {
+          "type": "number"
+        },
+        "requests": {
+          "type": "number"
+        },
+        "upstream_errors": {
+          "type": "number"
+        },
+        "window_seconds": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "window_seconds",
+        "has_traffic",
+        "requests",
+        "rate_per_sec",
+        "error_rate_4xx",
+        "error_rate_5xx",
+        "p95_ms",
+        "upstream_errors"
+      ],
+      "type": "object"
+    },
+    "RetryResource": {
+      "properties": {
+        "attempt": {
+          "type": "integer"
+        },
+        "code": {
+          "type": "string"
+        },
+        "max": {
+          "type": "integer"
+        },
+        "next_at": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attempt",
+        "max",
+        "code"
+      ],
+      "type": "object"
+    },
+    "ServedCertificateResource": {
+      "properties": {
+        "issuer": {
+          "type": "string"
+        },
+        "not_after": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "not_after",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ServiceEgressAllow": {
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer"
+        },
+        "port_end": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "host",
+        "port"
+      ],
+      "type": "object"
+    },
+    "ServiceEgressPolicy": {
+      "properties": {
+        "allow": {
+          "items": {
+            "$ref": "#/components/schemas/ServiceEgressAllow"
+          },
+          "type": "array"
+        },
+        "mode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "type": "object"
+    },
+    "ServiceGPU": {
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "device_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ServiceHealth": {
+      "properties": {
+        "depends_on_completed": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "liveness": {
+          "$ref": "#/components/schemas/ServiceProbe"
+        },
+        "readiness": {
+          "$ref": "#/components/schemas/ServiceProbe"
+        },
+        "ready_timeout": {
+          "type": "integer"
+        },
+        "restart": {
+          "type": "string"
+        },
+        "startup": {
+          "$ref": "#/components/schemas/ServiceProbe"
+        }
+      },
+      "type": "object"
+    },
+    "ServiceHooks": {
+      "properties": {
+        "post_deploy": {
+          "type": "string"
+        },
+        "pre_deploy": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ServiceProbe": {
+      "properties": {
+        "exec": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "expected_status": {
+          "type": "string"
+        },
+        "failures": {
+          "type": "integer"
+        },
+        "follow_redirects": {
+          "type": "boolean"
+        },
+        "host": {
+          "type": "string"
+        },
+        "interval": {
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "boolean"
+        },
+        "scheme": {
+          "type": "string"
+        },
+        "tcp": {
+          "type": "boolean"
+        },
+        "timeout": {
+          "type": "integer"
+        },
+        "tls_skip_verify": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "ServiceResources": {
+      "properties": {
+        "cpuset_cpus": {
+          "type": "string"
+        },
+        "gpu": {
+          "$ref": "#/components/schemas/ServiceGPU"
+        },
+        "io_read_bps": {
+          "type": "integer"
+        },
+        "io_write_bps": {
+          "type": "integer"
+        },
+        "memory_bytes": {
+          "type": "integer"
+        },
+        "nano_cpus": {
+          "type": "integer"
+        },
+        "net_mbit": {
+          "type": "integer"
+        },
+        "read_only_rootfs": {
+          "type": "boolean"
+        },
+        "request_memory_bytes": {
+          "type": "integer"
+        },
+        "request_nano_cpus": {
+          "type": "integer"
+        },
+        "shm_size_bytes": {
+          "type": "integer"
+        },
+        "swap_memory_bytes": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SystemStatusResponse": {
+      "properties": {
+        "alerts_configured": {
+          "type": "boolean"
+        },
+        "data_dir_free_bytes": {
+          "type": "integer"
+        },
+        "data_dir_total_bytes": {
+          "type": "integer"
+        },
+        "docker_connected": {
+          "type": "boolean"
+        },
+        "docker_disk_usage": {
+          "$ref": "#/components/schemas/DockerDiskUsageResource"
+        },
+        "docker_error": {
+          "type": "string"
+        },
+        "engine_kind": {
+          "type": "string"
+        },
+        "secrets_configured": {
+          "type": "boolean"
+        },
+        "telemetry_configured": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "secrets_configured",
+        "telemetry_configured",
+        "alerts_configured",
+        "docker_connected"
+      ],
+      "type": "object"
+    },
+    "Taint": {
+      "properties": {
+        "effect": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "effect"
+      ],
+      "type": "object"
+    },
+    "Toleration": {
+      "properties": {
+        "effect": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "VersionResolution": {
+      "properties": {
+        "requested": {
+          "type": "string"
+        },
+        "resolved_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "skipped_newer_major": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested",
+        "version",
+        "source",
+        "resolved_at"
+      ],
+      "type": "object"
+    },
+    "WeightedNodeTerm": {
+      "properties": {
+        "term": {
+          "$ref": "#/components/schemas/LabelTerm"
+        },
+        "weight": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "weight",
+        "term"
+      ],
+      "type": "object"
+    },
+    "WorkloadTerm": {
+      "properties": {
+        "match": {
+          "items": {
+            "$ref": "#/components/schemas/LabelTerm"
+          },
+          "type": "array"
+        },
+        "topology": {
+          "type": "string"
+        },
+        "weight": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "match"
+      ],
+      "type": "object"
+    }
+  },
+  "responses": {
+    "GET /api/v1/apps": {
+      "items": {
+        "$ref": "#/components/schemas/AppListResource"
+      },
+      "type": "array"
+    },
+    "GET /api/v1/apps/{name}": {
+      "$ref": "#/components/schemas/AppWithRequests"
+    },
+    "GET /api/v1/apps/{name}/deploys": {
+      "items": {
+        "$ref": "#/components/schemas/Condition"
+      },
+      "type": "array"
+    },
+    "GET /api/v1/databases": {
+      "items": {
+        "$ref": "#/components/schemas/DatabaseListResource"
+      },
+      "type": "array"
+    },
+    "GET /api/v1/databases/{name}": {
+      "$ref": "#/components/schemas/DatabaseListResource"
+    },
+    "GET /api/v1/deploys/failed": {
+      "items": {
+        "$ref": "#/components/schemas/FailedDeployResource"
+      },
+      "type": "array"
+    },
+    "GET /api/v1/domains": {
+      "items": {
+        "$ref": "#/components/schemas/DomainResource"
+      },
+      "type": "array"
+    },
+    "GET /api/v1/nodes": {
+      "items": {
+        "$ref": "#/components/schemas/NodeResource"
+      },
+      "type": "array"
+    },
+    "GET /api/v1/nodes/{id}": {
+      "$ref": "#/components/schemas/NodeResource"
+    },
+    "GET /api/v1/system/status": {
+      "$ref": "#/components/schemas/SystemStatusResponse"
+    }
+  }
+}

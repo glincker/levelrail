@@ -21,12 +21,16 @@ type WakeTiming struct {
 	ReleasedLastMs *int64
 	ReleasedP50Ms  *int64
 	ReleasedP95Ms  *int64
+	AppReadyP50Ms  *int64
+	RouteP50Ms     *int64
 }
 
 // WakeSample is one timed wake.
 type WakeSample struct {
 	ReadyMs    int64
 	ReleasedMs *int64
+	AppReadyMs *int64
+	RouteMs    *int64
 }
 
 // ComputeWakeTiming derives the summary from samples, newest first.
@@ -40,8 +44,14 @@ func ComputeWakeTiming(samples []WakeSample) WakeTiming {
 	}
 	t.Samples = len(samples)
 	ready := make([]int64, 0, len(samples))
-	var released []int64
+	var released, appReady, route []int64
 	for _, s := range samples {
+		if s.AppReadyMs != nil {
+			appReady = append(appReady, *s.AppReadyMs)
+		}
+		if s.RouteMs != nil {
+			route = append(route, *s.RouteMs)
+		}
 		ready = append(ready, s.ReadyMs)
 		if s.ReleasedMs != nil {
 			released = append(released, *s.ReleasedMs)
@@ -52,6 +62,8 @@ func ComputeWakeTiming(samples []WakeSample) WakeTiming {
 	t.ReadyP50Ms, t.ReadyP95Ms = percentiles(ready)
 	t.ReleasedLastMs = samples[0].ReleasedMs
 	t.ReleasedP50Ms, t.ReleasedP95Ms = percentiles(released)
+	t.AppReadyP50Ms, _ = percentiles(appReady)
+	t.RouteP50Ms, _ = percentiles(route)
 	return t
 }
 
@@ -74,9 +86,17 @@ func (db *DB) SetSleepEventReleased(ctx context.Context, id, releasedMs int64) e
 	return nil
 }
 
+// SetSleepEventPhases records how long each part of a wake took.
+func (db *DB) SetSleepEventPhases(ctx context.Context, id int64, appReadyMs, routeMs *int64) error {
+	if _, err := db.ExecContext(ctx, `UPDATE sleep_events SET app_ready_ms = ?, route_ms = ? WHERE id = ?`, appReadyMs, routeMs, id); err != nil {
+		return fmt.Errorf("store: set sleep event phases: %w", err)
+	}
+	return nil
+}
+
 // GetWakeTiming summarises name's most recent timed wakes.
 func (db *DB) GetWakeTiming(ctx context.Context, name string) (WakeTiming, error) {
-	rows, err := db.QueryContext(ctx, `SELECT wake_latency_ms, wake_released_ms FROM sleep_events
+	rows, err := db.QueryContext(ctx, `SELECT wake_latency_ms, wake_released_ms, app_ready_ms, route_ms FROM sleep_events
 		WHERE service_name = ? AND resource_kind = 'app' AND kind = ? AND wake_latency_ms IS NOT NULL ORDER BY at DESC, id DESC LIMIT ?`,
 		name, SleepEventWoke, WakeTimingSamples)
 	if err != nil {
@@ -86,7 +106,7 @@ func (db *DB) GetWakeTiming(ctx context.Context, name string) (WakeTiming, error
 	var samples []WakeSample
 	for rows.Next() {
 		var s WakeSample
-		if err := rows.Scan(&s.ReadyMs, &s.ReleasedMs); err != nil {
+		if err := rows.Scan(&s.ReadyMs, &s.ReleasedMs, &s.AppReadyMs, &s.RouteMs); err != nil {
 			return WakeTiming{}, fmt.Errorf("store: scan wake timing: %w", err)
 		}
 		samples = append(samples, s)

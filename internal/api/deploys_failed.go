@@ -16,6 +16,8 @@ type failedDeployResource struct {
 	LastGoodImage string `json:"last_good_image,omitempty"`
 }
 
+// handleListFailedDeploys lists failed deploys across all apps.
+//
 // handleListFailedDeploys handles GET /api/v1/deploys/failed?since=24h:
 // apps whose latest deploy attempt failed inside the window, one per app.
 // Paged by limit/offset (default 100), X-Total-Count carries the full count.

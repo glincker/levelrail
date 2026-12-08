@@ -229,8 +229,8 @@
         "description": "Eigenen LLM-API-Schlüssel für den Chat-Assistenten der Plattform verwenden."
       },
       "import-platform": {
-        "title": "Von einer anderen Plattform importieren",
-        "description": "Apps aus Coolify, Dokploy oder CapRover übernehmen."
+        "title": "Migrieren",
+        "description": "Apps und Datenbanken von einer anderen Plattform übernehmen."
       },
       "general": {
         "title": "Allgemein",
@@ -333,6 +333,18 @@
     "title": "Einstellungen",
     "description": "Konto-, Team- und Plattformkonfiguration.",
     "jumpTo": "Zu einem Bereich springen"
+  },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
   },
   "securityPage": {
     "session": {
@@ -604,7 +616,13 @@
       "emptyBody": "Sitzungen erscheinen hier, nachdem Sie sich über einen Browser angemeldet haben.",
       "deviceRemoving": "Wird entfernt...",
       "deviceRemoveLabel": "Vertrauenswürdiges Gerät {{device}} entfernen",
-      "deviceConfirmTitle": "Vertrauenswürdiges Gerät {{device}} entfernen?"
+      "deviceConfirmTitle": "Vertrauenswürdiges Gerät {{device}} entfernen?",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      }
     },
     "providers": {
       "title": "Verknüpfte Anmeldeanbieter",
@@ -1255,6 +1273,16 @@
       "title": "Neue Berechtigungen müssen bestätigt werden",
       "body": "Pipeline-Check-Runs benötigen Schreibzugriff auf checks, Pull-Request-Kommentare auf pull requests. Bei einer früher registrierten App in GitHub hinzufügen und für jede Installation akzeptieren.",
       "docs": "So akzeptieren"
+    }
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event",
+  "channelsPage": {
+    "table": {
+      "failing": "Fehlgeschlagen ({{streak}})"
     }
   }
 }

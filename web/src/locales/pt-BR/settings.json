@@ -231,6 +231,10 @@
       "days_one": "{{count}} dia",
       "days_many": "{{count}} dias",
       "days_other": "{{count}} dias",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
       "agent": "Nome do agent (opcional)",
       "agentPlaceholder": "ex.: Claude Code",
       "agentTooLong": "No máximo 64 caracteres",
@@ -649,8 +653,8 @@
         "description": "Traga sua própria chave de API de LLM para o assistente de chat da plataforma."
       },
       "import-platform": {
-        "title": "Importar de outra plataforma",
-        "description": "Traga apps do Coolify, Dokploy ou CapRover."
+        "title": "Migrar",
+        "description": "Traga apps e bancos de dados de outra plataforma."
       },
       "general": {
         "title": "Geral",
@@ -991,6 +995,18 @@
       "description": "Conecte uma organização do Azure DevOps com um token de acesso pessoal para navegar por repositórios e fazer deploys acionados por push. Os repositórios aparecem como PROJECT/repo.",
       "banner": "Os deploys rodam no push. Previews de pull request e status de commit não estão disponíveis para o Azure DevOps."
     }
+  },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
   },
   "securityPage": {
     "session": {
@@ -1593,6 +1609,7 @@
       "connected": "Conectado",
       "enabled": "Ativado",
       "disabled": "Desativado",
+      "failing": "Falhando ({{streak}})",
       "test": "Testar",
       "sending": "Enviando...",
       "testOk": "Notificação de teste enviada.",
@@ -2046,7 +2063,13 @@
       "deviceRemoving": "Removendo...",
       "deviceRemoveLabel": "Remover dispositivo confiável {{device}}",
       "deviceConfirmTitle": "Remover dispositivo confiável {{device}}?",
-      "deviceConsequence": "Esse dispositivo precisará ser aprovado novamente no próximo login."
+      "deviceConsequence": "Esse dispositivo precisará ser aprovado novamente no próximo login.",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      }
     },
     "providers": {
       "title": "Provedores de login vinculados",
@@ -2198,11 +2221,6 @@
     "routeCount_many": "{{count}} rotas",
     "routeCount_other": "{{count}} rotas",
     "noMatch": "Nenhuma rota corresponde a \"{{filter}}\"."
-  },
-  "importPlatformPage": {
-    "title": "Importar de outra plataforma",
-    "description": "Traga apps e bancos de dados do Coolify, Dokploy ou CapRover. Bancos de dados e volumes começam vazios, e rodar de novo pula o que já foi importado.",
-    "checklistLink": "Abrir a checklist de migração"
   },
   "builtInRegistryPage": {
     "title": "Registry de containers",
@@ -4645,5 +4663,10 @@
     "fromTo": "De {{before}} para {{after}}",
     "unsized": "Sem tamanho (sem limites de CPU e memória): {{names}}",
     "note": "Apenas uma estimativa, não uma fatura. Limites declarados com preços de referência e uma checagem simples de capacidade."
-  }
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event"
 }

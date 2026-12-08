@@ -9524,8 +9524,10 @@ type CleanupRequest struct {
 	DryRun         bool                   `protobuf:"varint,1,opt,name=dry_run,json=dryRun,proto3" json:"dry_run,omitempty"`
 	KeepContainers []string               `protobuf:"bytes,2,rep,name=keep_containers,json=keepContainers,proto3" json:"keep_containers,omitempty"`
 	// fence_token is the control plane's placement token for fence_target; 0 means not fenced (older control plane).
-	FenceToken    uint64 `protobuf:"varint,3,opt,name=fence_token,json=fenceToken,proto3" json:"fence_token,omitempty"`
-	FenceTarget   string `protobuf:"bytes,4,opt,name=fence_target,json=fenceTarget,proto3" json:"fence_target,omitempty"`
+	FenceToken  uint64 `protobuf:"varint,3,opt,name=fence_token,json=fenceToken,proto3" json:"fence_token,omitempty"`
+	FenceTarget string `protobuf:"bytes,4,opt,name=fence_target,json=fenceTarget,proto3" json:"fence_target,omitempty"`
+	// keep_images are image refs of stopped apps the node must not remove.
+	KeepImages    []string `protobuf:"bytes,5,rep,name=keep_images,json=keepImages,proto3" json:"keep_images,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -9586,6 +9588,13 @@ func (x *CleanupRequest) GetFenceTarget() string {
 		return x.FenceTarget
 	}
 	return ""
+}
+
+func (x *CleanupRequest) GetKeepImages() []string {
+	if x != nil {
+		return x.KeepImages
+	}
+	return nil
 }
 
 type CleanupItem struct {
@@ -10771,13 +10780,15 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x05peers\x18\x02 \x03(\v2\".levelrail.agent.v1.MeshPeerStatusR\x05peers\"c\n" +
 	"\x15RotateMeshKeyResponse\x12$\n" +
 	"\x0eold_public_key\x18\x01 \x01(\tR\foldPublicKey\x12$\n" +
-	"\x0enew_public_key\x18\x02 \x01(\tR\fnewPublicKey\"\x96\x01\n" +
+	"\x0enew_public_key\x18\x02 \x01(\tR\fnewPublicKey\"\xb7\x01\n" +
 	"\x0eCleanupRequest\x12\x17\n" +
 	"\adry_run\x18\x01 \x01(\bR\x06dryRun\x12'\n" +
 	"\x0fkeep_containers\x18\x02 \x03(\tR\x0ekeepContainers\x12\x1f\n" +
 	"\vfence_token\x18\x03 \x01(\x04R\n" +
 	"fenceToken\x12!\n" +
-	"\ffence_target\x18\x04 \x01(\tR\vfenceTarget\"p\n" +
+	"\ffence_target\x18\x04 \x01(\tR\vfenceTarget\x12\x1f\n" +
+	"\vkeep_images\x18\x05 \x03(\tR\n" +
+	"keepImages\"p\n" +
 	"\vCleanupItem\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06detail\x18\x02 \x01(\tR\x06detail\x12\x1d\n" +

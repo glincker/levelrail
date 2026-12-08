@@ -58,6 +58,8 @@ type DrillScheduler struct {
 	TimeoutFn func() time.Duration
 	// RetentionFn returns days of drill history to keep; non-positive keeps all.
 	RetentionFn func() int
+	// TrendKeepFn returns how many results to keep per database; non-positive keeps all.
+	TrendKeepFn func() int
 	// StaleAfter is the age a running backup must reach before the sweep
 	// finalizes it.
 	StaleAfter time.Duration
@@ -144,7 +146,10 @@ func (s *DrillScheduler) Tick(ctx context.Context) error {
 	if err := s.pruneDrills(ctx); err != nil {
 		errs = append(errs, err)
 	}
-	if s.interval() > 0 && s.Runner != nil {
+	if err := s.trimTrend(ctx); err != nil {
+		errs = append(errs, err)
+	}
+	if s.Runner != nil {
 		if err := s.drillDue(ctx); err != nil {
 			errs = append(errs, err)
 		}
@@ -224,6 +229,17 @@ func (s *DrillScheduler) drillDue(ctx context.Context) error {
 		if !s.drillApplicable(ctx, h) {
 			continue
 		}
+		every := s.interval()
+		if k.kind == store.BackupResourceKindDatabase {
+			var ierr error
+			if every, ierr = s.databaseInterval(ctx, k.a); ierr != nil {
+				errs = append(errs, ierr)
+				continue
+			}
+		}
+		if every <= 0 {
+			continue
+		}
 		var drills []store.BackupDrill
 		var lerr error
 		if k.kind == store.BackupResourceKindVolume {
@@ -236,7 +252,7 @@ func (s *DrillScheduler) drillDue(ctx context.Context) error {
 			continue
 		}
 		if len(drills) > 0 {
-			if at, perr := time.Parse(time.RFC3339, drills[0].StartedAt); perr == nil && s.now().Sub(at) < s.interval() {
+			if at, perr := time.Parse(time.RFC3339, drills[0].StartedAt); perr == nil && s.now().Sub(at) < every {
 				continue
 			}
 		}

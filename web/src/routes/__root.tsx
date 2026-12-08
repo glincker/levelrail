@@ -28,6 +28,7 @@ import { BottomTabBar } from '../components/shell/BottomTabBar'
 import { AppHeader } from '../components/shell/AppHeader'
 import { ShellBanner } from '../components/shell/ShellBanner'
 import { MAIN_CONTENT_ID, SkipLink } from '../components/shell/SkipLink'
+import { RouteAnnouncer } from '../components/shell/RouteAnnouncer'
 import { useResetMainScroll } from '../components/shell/useResetMainScroll'
 import { SidebarInset, SidebarProvider } from '../components/ui/sidebar'
 import { Toaster } from '../components/ui/toast'
@@ -36,6 +37,11 @@ import { Toaster } from '../components/ui/toast'
 // Conditional banners render nothing until data says otherwise, so they stay off the first load.
 const ShellBanners = React.lazy(
   () => import('../components/shell/ShellBanners'),
+)
+const ShortcutsSheet = React.lazy(() =>
+  import('../components/shell/ShortcutsSheet').then((m) => ({
+    default: m.ShortcutsSheet,
+  })),
 )
 const StageOverlay = React.lazy(() =>
   import('../components/StageOverlay').then((m) => ({
@@ -204,7 +210,16 @@ function AppShell() {
     setStageOverlayMounted(true)
     setStageOverlayOpen(true)
   }, [])
-  useShortcuts({ onOpenStageOverlay: openStageOverlay })
+  const [shortcutsOpen, setShortcutsOpen] = React.useState(false)
+  const [shortcutsMounted, setShortcutsMounted] = React.useState(false)
+  const openShortcuts = React.useCallback(() => {
+    setShortcutsMounted(true)
+    setShortcutsOpen(true)
+  }, [])
+  useShortcuts({
+    onOpenStageOverlay: openStageOverlay,
+    onShowShortcuts: openShortcuts,
+  })
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const hash = useRouterState({ select: (s) => s.location.hash })
   useResetMainScroll(pathname, hash)
@@ -218,13 +233,22 @@ function AppShell() {
       <PreferencesApplier />
       <AppearanceSyncApplier />
       <SkipLink />
+      <RouteAnnouncer pathname={pathname} paused={commandPaletteOpen} />
       <AppSidebar />
       {paletteMounted && (
         <React.Suspense fallback={null}>
           <CommandPalette
             open={commandPaletteOpen}
             onOpenChange={setCommandPaletteOpen}
-            onShowShortcuts={openStageOverlay}
+            onShowShortcuts={openShortcuts}
+          />
+        </React.Suspense>
+      )}
+      {shortcutsMounted && (
+        <React.Suspense fallback={null}>
+          <ShortcutsSheet
+            open={shortcutsOpen}
+            onOpenChange={setShortcutsOpen}
           />
         </React.Suspense>
       )}
@@ -249,11 +273,6 @@ function AppShell() {
           tabIndex={-1}
           className="relative mr-[var(--dock-push-r,0px)] mb-[var(--dock-push-b,0px)] flex-1 overflow-y-auto px-4 pt-4 pb-24 outline-none [view-transition-name:page-content] md:px-(--glinr-page-pad-x) md:pt-6 md:pb-18"
         >
-          <div
-            aria-hidden="true"
-            data-main-sentinel=""
-            className="pointer-events-none absolute inset-x-0 top-0 h-2"
-          />
           <div className="mx-auto w-full min-w-0 max-w-(--glinr-content-max) has-[[data-page-width=full]]:max-w-none has-[[data-page-width=wide]]:max-w-(--glinr-content-max-wide)">
             <div className="mb-4 empty:hidden"></div>
             <div className="mb-4 border-b border-border empty:hidden">

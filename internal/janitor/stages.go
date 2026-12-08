@@ -66,7 +66,15 @@ func (e *Engine) images(ctx context.Context, p Policy, dry, pressure bool) Stage
 	if !pressure {
 		return skipped(StageImages, noPressure)
 	}
-	if dry || len(p.KeepImages) > 0 {
+	var protected []string
+	if e.ProtectedImages != nil {
+		var err error
+		// An unreadable list fails the stage rather than risk removing a needed image.
+		if protected, err = e.ProtectedImages(ctx); err != nil {
+			return failed(StageImages, err)
+		}
+	}
+	if dry || len(p.KeepImages) > 0 || len(protected) > 0 {
 		recs, err := e.Docker.ListAllImages(ctx)
 		if err != nil {
 			return failed(StageImages, err)
@@ -74,14 +82,18 @@ func (e *Engine) images(ctx context.Context, p Policy, dry, pressure bool) Stage
 		res := StageResult{Stage: StageImages, Status: StatusRan, Items: []Item{}}
 		rm, canRemove := e.Docker.(imageRemover)
 		if !dry && !canRemove {
-			return skipped(StageImages, "keep list needs per image removal, which this runtime lacks")
+			return skipped(StageImages, "keeping images needs per image removal, which this runtime lacks")
 		}
 		for _, r := range recs {
-			if len(r.Tags) != 0 || r.Containers != 0 {
+			if len(r.Tags) != 0 || r.Containers > 0 {
 				continue
 			}
 			if p.imageKept(r.Tags, r.RepoDigests, r.ID) {
 				res.Items = append(res.Items, Item{Name: shortID(r.ID), Detail: "matches keep_images", SizeBytes: r.SizeBytes, Action: ActionKept})
+				continue
+			}
+			if r.MatchesRef(protected) {
+				res.Items = append(res.Items, Item{Name: shortID(r.ID), Detail: "image of a stopped or sleeping app", SizeBytes: r.SizeBytes, Action: ActionKept})
 				continue
 			}
 			if dry {

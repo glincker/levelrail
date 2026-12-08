@@ -82,7 +82,15 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 func writeError(w http.ResponseWriter, status int, msg string) {
 	if status == http.StatusInternalServerError && msg == "internal error" {
 		m := "Something went wrong on the server."
-		writeJSON(w, status, typedError{Error: m, Code: errCodeInternal, Message: m, RequestID: w.Header().Get(requestIDHeader)})
+		writeJSON(w, status, typedError{Error: m, Code: errCodeInternal, Message: m, Fix: fixForCode(errCodeInternal), RequestID: w.Header().Get(requestIDHeader)})
+		return
+	}
+	if g, ok := messageGuides[msg]; ok {
+		code := g.code
+		if code == "" {
+			code = errorCodeForStatus(status)
+		}
+		writeJSON(w, status, typedError{Error: msg, Code: code, Message: msg, Fix: g.fix(), RequestID: w.Header().Get(requestIDHeader)})
 		return
 	}
 	writeJSON(w, status, apiError{Error: msg, Code: errorCodeForStatus(status), RequestID: w.Header().Get(requestIDHeader)})
@@ -108,7 +116,7 @@ func (rt *Router) internalError(w http.ResponseWriter, context string, err error
 	}
 	rt.logger.Error(context, attrs...)
 	msg := "Something went wrong on the server."
-	writeJSON(w, http.StatusInternalServerError, typedError{Error: msg, Code: errCodeInternal, Message: msg, RequestID: reqID})
+	writeJSON(w, http.StatusInternalServerError, typedError{Error: msg, Code: errCodeInternal, Message: msg, Fix: fixForCode(errCodeInternal), RequestID: reqID})
 }
 
 // encodeJSON writes v, and when the output holds a null it re-encodes a

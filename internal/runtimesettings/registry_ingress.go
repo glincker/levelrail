@@ -23,6 +23,9 @@ const (
 	KeyVisitorSessionTimeout = "telemetry.visitor_session_timeout"
 	// KeyVisitorBotPatterns lets an operator add User-Agent substrings that count as bots.
 	KeyVisitorBotPatterns = "telemetry.visitor_bot_patterns"
+	// KeyIngressTLSMinVersion and KeyIngressTLSCipherProfile set the TLS floor and cipher list of the ingress.
+	KeyIngressTLSMinVersion    = "ingress.tls_min_version"
+	KeyIngressTLSCipherProfile = "ingress.tls_cipher_profile"
 	// FallbackCertsEager and FallbackCertsLazy are the accepted ingress.fallback_certs values.
 	FallbackCertsEager         = "eager"
 	FallbackCertsLazy          = "lazy"
@@ -45,6 +48,18 @@ const (
 )
 
 func init() {
+	Register(Definition{
+		Key: KeyIngressTLSMinVersion, Category: CategoryNetworking, Kind: KindString, Default: "1.2",
+		Env: "APP_INGRESS_TLS_MIN_VERSION", Apply: ApplyLive, AllowedStrings: []string{"1.2", "1.3"},
+		Title:       "Ingress minimum TLS version",
+		Description: "Lowest TLS version the ingress accepts, 1.2 or 1.3; TLS 1.0 and 1.1 are never allowed. 1.3 turns away older clients. A saved change re-renders the ingress config at once, with no restart.",
+	})
+	Register(Definition{
+		Key: KeyIngressTLSCipherProfile, Category: CategoryNetworking, Kind: KindString, Default: "modern",
+		Env: "APP_INGRESS_TLS_CIPHER_PROFILE", Apply: ApplyLive, AllowedStrings: []string{"modern", "compatible"},
+		Title:       "Ingress cipher profile",
+		Description: "modern keeps the built-in TLS 1.2 suites (ECDHE with AES-GCM or ChaCha20). compatible adds the wider ECDHE CBC suites for old clients and has no effect with a TLS 1.3 minimum. A saved change re-renders the ingress config at once, with no restart.",
+	})
 	registerLimit(Definition{
 		Key: KeyIngressMaxBodyBytes, Category: CategoryNetworking, Default: strconv.Itoa(ingressBodyDefault), Env: "APP_INGRESS_MAX_BODY_BYTES", Apply: ApplyLive, Risk: RiskWeakensSecurity, HigherIsWeaker: true,
 		Title:       "Ingress request body limit",

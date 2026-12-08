@@ -26,24 +26,41 @@ type RetentionItem struct {
 	At time.Time
 }
 
-// ExpiredByPolicy returns the IDs of items no bucket of p wants to keep. The
-// newest item is always kept so a policy can never empty a history. Buckets
-// count only periods that actually hold a backup, so a gap in backups does
-// not shrink what is kept.
-func ExpiredByPolicy(items []RetentionItem, p RetentionPolicy) []string {
-	if !p.Active() || len(items) == 0 {
-		return nil
-	}
+// RetentionDecision says what one prune would do with one backup. Reasons is
+// empty exactly when the backup would be deleted.
+type RetentionDecision struct {
+	ID      string
+	At      time.Time
+	Reasons []string
+}
+
+// Keep reasons reported by PlanRetention.
+const (
+	ReasonNewest  = "newest"
+	ReasonDaily   = "daily"
+	ReasonWeekly  = "weekly"
+	ReasonMonthly = "monthly"
+)
+
+// PlanRetention decides, newest first, what a prune under p keeps and why. A
+// zero policy keeps everything with no reason. ExpiredByPolicy is its delete list.
+func PlanRetention(items []RetentionItem, p RetentionPolicy) []RetentionDecision {
 	sorted := append([]RetentionItem(nil), items...)
 	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].At.After(sorted[j].At) })
-
-	keep := map[string]bool{sorted[0].ID: true}
-	bucket := func(limit int, key func(time.Time) string) {
+	out := make([]RetentionDecision, len(sorted))
+	for i, it := range sorted {
+		out[i] = RetentionDecision{ID: it.ID, At: it.At}
+	}
+	if !p.Active() || len(sorted) == 0 {
+		return out
+	}
+	out[0].Reasons = append(out[0].Reasons, ReasonNewest)
+	bucket := func(limit int, reason string, key func(time.Time) string) {
 		if limit <= 0 {
 			return
 		}
 		seen := map[string]bool{}
-		for _, it := range sorted {
+		for i, it := range sorted {
 			k := key(it.At.UTC())
 			if seen[k] {
 				continue
@@ -52,20 +69,30 @@ func ExpiredByPolicy(items []RetentionItem, p RetentionPolicy) []string {
 				return
 			}
 			seen[k] = true
-			keep[it.ID] = true
+			out[i].Reasons = append(out[i].Reasons, reason)
 		}
 	}
-	bucket(p.Daily, func(t time.Time) string { return t.Format("2006-01-02") })
-	bucket(p.Weekly, func(t time.Time) string {
+	bucket(p.Daily, ReasonDaily, func(t time.Time) string { return t.Format("2006-01-02") })
+	bucket(p.Weekly, ReasonWeekly, func(t time.Time) string {
 		y, w := t.ISOWeek()
 		return fmt.Sprintf("%d-W%02d", y, w)
 	})
-	bucket(p.Monthly, func(t time.Time) string { return t.Format("2006-01") })
+	bucket(p.Monthly, ReasonMonthly, func(t time.Time) string { return t.Format("2006-01") })
+	return out
+}
 
+// ExpiredByPolicy returns the IDs of items no bucket of p wants to keep. The
+// newest item is always kept so a policy can never empty a history. Buckets
+// count only periods that actually hold a backup, so a gap in backups does
+// not shrink what is kept.
+func ExpiredByPolicy(items []RetentionItem, p RetentionPolicy) []string {
+	if !p.Active() || len(items) == 0 {
+		return nil
+	}
 	var expired []string
-	for _, it := range sorted {
-		if !keep[it.ID] {
-			expired = append(expired, it.ID)
+	for _, d := range PlanRetention(items, p) {
+		if len(d.Reasons) == 0 {
+			expired = append(expired, d.ID)
 		}
 	}
 	return expired

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/dnsinspect"
+	"github.com/glincker/levelrail/internal/probemark"
 	"github.com/miekg/dns"
 )
 
@@ -319,7 +320,7 @@ func (NetHTTP) Get(ctx context.Context, addr, scheme, host, path string) (HTTPRe
 		DisableKeepAlives: true,
 	}
 	defer tr.CloseIdleConnections()
-	client := &http.Client{Transport: tr, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	client := &http.Client{Transport: probemark.Transport(tr), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, scheme+"://"+host+path, nil)
 	if err != nil {
 		return HTTPResult{}, fmt.Errorf("build request: %w", err)

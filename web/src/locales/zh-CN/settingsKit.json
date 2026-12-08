@@ -1,0 +1,298 @@
+{
+  "row": {
+    "hint": "打开以修改此设置。",
+    "hintWithValue": "打开以修改此设置。当前：{{value}}",
+    "recommended": "推荐",
+    "loading": "正在加载值"
+  },
+  "tabs": {
+    "label": "修改此设置的方式",
+    "dashboard": "控制台",
+    "cli": "CLI",
+    "agent": "智能代理"
+  },
+  "cli": {
+    "missing": "暂无 CLI 命令。",
+    "change": "修改",
+    "view": "检查"
+  },
+  "agent": {
+    "label": "给智能代理的提示",
+    "change": "在 {{product}} 中，修改应用 {{app}} 的“{{setting}}”设置。运行：`{{change}}`。然后用 `{{view}}` 确认并报告新值。",
+    "read": "在 {{product}} 中，检查应用 {{app}} 的“{{setting}}”设置。运行 `{{view}}` 并报告值。",
+    "changePage": "在 {{product}} 中修改状态页的“{{setting}}”设置。运行：`{{change}}`。然后用 `{{view}}` 确认并报告新值。",
+    "readPage": "在 {{product}} 中检查状态页的“{{setting}}”设置。运行 `{{view}}` 并报告该值。"
+  },
+  "fix": {
+    "willDo": "将执行：{{effect}}",
+    "checking": "正在检查修复",
+    "failed": "修复未生效。"
+  },
+  "search": {
+    "deployLabel": "搜索部署设置",
+    "placeholder": "{{label}}（按 /）",
+    "count_other": "找到 {{count}} 项设置",
+    "empty": "没有匹配的设置。全局搜索请按",
+    "results": "匹配的设置"
+  },
+  "palette": {
+    "open": "{{setting}}：打开设置"
+  },
+  "titles": {
+    "buildHooks": "构建钩子",
+    "buildCache": "构建缓存",
+    "buildRunner": "构建执行器",
+    "port": "端口",
+    "strategy": "部署策略",
+    "rolloutPolicy": "发布策略",
+    "hooks": "生命周期钩子",
+    "safety": "部署安全",
+    "watch": "部署后观察",
+    "autoRollback": "自动回滚",
+    "predeploySnapshot": "部署前快照",
+    "sloBurn": "SLO 消耗回滚",
+    "canary": "金丝雀发布",
+    "freeze": "部署冻结",
+    "supplyChain": "漏洞扫描",
+    "secretScan": "密钥扫描",
+    "imageRetention": "镜像保留",
+    "appExpiry": "应用到期",
+    "restartSchedule": "定时重启",
+    "scheduled": "定时部署",
+    "cancelSuperseded": "取消过时的部署",
+    "preview": "部署预览",
+    "imageAutoUpdate": "镜像自动更新",
+    "badge": "状态徽章",
+    "githubActions": "GitHub Actions",
+    "ciDeploy": "CI 部署信任",
+    "ciTemplates": "CI 流水线文件",
+    "healthProbe": "健康探针",
+    "sleep": "空闲时休眠"
+  },
+  "chips": {
+    "on": "开启",
+    "off": "关闭",
+    "none": "无",
+    "never": "永不",
+    "idle": "空闲",
+    "default": "默认",
+    "custom": "自定义",
+    "auto": "自动",
+    "unavailable": "不可用",
+    "notify": "仅通知",
+    "autoRollback": "自动回滚",
+    "dryRun": "演练",
+    "pause": "等待人工",
+    "required": "必需",
+    "warn": "警告",
+    "block": "阻止",
+    "notSet": "未设置",
+    "controlPlane": "控制平面",
+    "nodePinned": "固定节点",
+    "port": "端口 {{port}}",
+    "stable": "稳定 {{window}}",
+    "frozen": "当前已冻结",
+    "canary": "金丝雀 {{weight}}%",
+    "scanOn": "扫描开启，{{gate}}",
+    "gateOff": "不拦截",
+    "gateWarn": "仅警告",
+    "gateCritical": "拦截严重漏洞",
+    "gateHigh": "拦截高危漏洞",
+    "serverOff": "服务器已关闭",
+    "keep": "保留 {{count}} 个",
+    "kept": "已保留",
+    "expires": "{{date}} 到期",
+    "expired": "已停止",
+    "metadata": "元数据",
+    "screenshot": "截图",
+    "rolling": "滚动",
+    "recreate": "重建",
+    "blueGreen": "蓝绿",
+    "replicas": "{{strategy}} x{{count}}",
+    "hooks_other": "{{count}} 个钩子",
+    "windows_other": "{{count}} 个时间窗",
+    "trusts_other": "{{count}} 条信任"
+  },
+  "posture": {
+    "title": "安全防护状态",
+    "score": "推荐项已开启 {{on}}/{{total}}",
+    "allOn": "所有推荐的防护措施均已开启。",
+    "loading": "正在检查防护措施",
+    "turnOnSafety": "开启稳定观察期",
+    "turnOnWatch": "开启监视",
+    "turnOnAutoRollback": "开启自动回滚",
+    "turnOnSnapshot": "开启快照",
+    "setPort": "设置端口",
+    "effectSafety": "使用平台默认的稳定观察期",
+    "effectWatch": "将监视模式设为 {{mode}}",
+    "effectAutoRollback": "开启自动回滚",
+    "effectSnapshot": "将部署前快照设为开启",
+    "openName": "打开 {{name}}：{{state}}"
+  },
+  "pipeline": {
+    "label": "部署流水线",
+    "onOf": "已开启 {{on}}/{{total}}",
+    "showAll": "显示全部阶段"
+  },
+  "healthPage": {
+    "state": {
+      "asleep": "休眠中",
+      "stopped": "已停止",
+      "failing": "故障",
+      "degraded": "降级",
+      "healthy": "健康",
+      "nodeOffline": "节点离线",
+      "notDeployed": "未部署",
+      "reconciling": "协调中",
+      "noStatus": "暂无状态"
+    },
+    "verdict": {
+      "label": "健康结论",
+      "since": "自 {{time}} 起",
+      "tip": "取运行版本、探针、重启和最近一次部署中最差的状态。",
+      "asleepHint": "按设置休眠，下一个请求会唤醒它。",
+      "healthyHint": "没有需要处理的事项。",
+      "cli": "在终端执行",
+      "sinceUnknown": "未记录开始时间"
+    },
+    "fact": {
+      "probeCode": "{{target}} 返回 {{code}}",
+      "probeError": "{{target}} 失败：{{error}}",
+      "crashloop": "崩溃循环",
+      "restarts_one": "容器启动以来重启 {{count}} 次",
+      "restarts_other": "容器启动以来重启 {{count}} 次",
+      "restartsDay_one": "24 小时内重启 {{count}} 次",
+      "restartsDay_other": "24 小时内重启 {{count}} 次",
+      "afterDeploy": "在部署 {{id}} 之后开始",
+      "deployFailed": "最近一次部署失败",
+      "lastDeploy": "最近部署 {{time}}",
+      "advice_one": "{{count}} 项可改进",
+      "advice_other": "{{count}} 项可改进",
+      "log": "最近的错误：{{line}}"
+    },
+    "action": {
+      "wake": "立即唤醒",
+      "wakeEffect": "立即重新启动容器",
+      "start": "启动应用",
+      "startEffect": "启动已停止的应用",
+      "rollback": "回滚到 {{id}}",
+      "rollbackEffect": "重新部署镜像 {{image}}",
+      "rollbackTitle": "回滚 {{app}}？",
+      "preset": "使用 {{path}}",
+      "presetEffect": "将就绪探针设为 {{path}} 并保存",
+      "logs": "打开日志",
+      "restart": "立即重启",
+      "restartEffect": "用同一镜像重建容器",
+      "editProbe": "编辑探针",
+      "detect": "检测探针",
+      "detecting": "检测中...",
+      "detectNone": "常见探针路径均无响应。",
+      "raiseMemory": "提高内存",
+      "stopRetrying": "停止重试",
+      "stopRetryingEffect": "停止应用，不再自动重启",
+      "deployLog": "打开部署日志",
+      "openNode": "打开节点",
+      "open": "打开",
+      "noPermission": "你的角色无法重启或部署该应用。"
+    },
+    "problems": {
+      "title": "问题",
+      "probe": "探针失败",
+      "crash": "容器不断重启",
+      "restarted": "容器发生过重启",
+      "oom": "内存耗尽（退出码 {{code}}）",
+      "exit": "以退出码 {{code}} 退出",
+      "retry": "{{seconds}} 秒后重试",
+      "deploy": "最近一次部署失败",
+      "log": "日志中有错误",
+      "condition": "未就绪"
+    },
+    "charts": {
+      "title": "过去 24 小时",
+      "cpu": "CPU",
+      "memory": "内存",
+      "restarts": "重启次数",
+      "limit": "上限 {{value}}",
+      "typical": "常见范围",
+      "deploy": "部署",
+      "asleep": "休眠",
+      "tip": "虚线表示部署。阴影带为之前 24 小时的最小值到最大值。",
+      "empty": "过去 24 小时没有数据。",
+      "noRestarts": "过去 24 小时没有重启。",
+      "failed": "无法加载指标。",
+      "summary": "{{metric}} 24 小时走势，当前 {{value}}"
+    },
+    "probes": {
+      "title": "探针",
+      "readiness": "就绪探针",
+      "liveness": "存活探针",
+      "startup": "启动探针",
+      "readinessDesc": "应用响应前不转发流量",
+      "livenessDesc": "重启卡死的容器",
+      "startupDesc": "为慢启动留出时间再做存活检查",
+      "off": "关闭",
+      "tcp": "TCP",
+      "exec": "命令",
+      "noReadiness": "没有就绪探针，应用未就绪就会收到流量。",
+      "sheetTitle": "健康探针"
+    },
+    "uptime": {
+      "title": "可用率",
+      "month": "月份",
+      "detail": "{{probes}} 次检查失败 {{failed}} 次，有数据 {{days}} 天",
+      "noData": "本月没有检查记录。",
+      "cta": "尚未加入状态页，因此没有可用率。",
+      "add": "添加到状态页",
+      "failed": "无法加载可用性报告。",
+      "retry": "重试"
+    }
+  },
+  "spPage": "状态页",
+  "sp": {
+    "publish": {
+      "title": "发布与标题",
+      "desc": "开启公开页面并命名",
+      "help": "只会公开您选择的名称和状态。"
+    },
+    "branding": {
+      "title": "品牌外观",
+      "desc": "徽标、强调色、简介和页脚",
+      "help": "预览会随输入实时更新。"
+    },
+    "domain": {
+      "title": "域名与 SSL",
+      "desc": "自有子域名及 DNS、HTTPS",
+      "help": "在您自有的子域名上提供状态页，每一步都会显示待办事项。"
+    },
+    "components": {
+      "title": "组件",
+      "desc": "展示的应用、域名和检查及分组",
+      "help": "目标保持私密，仅显示公开名称。"
+    },
+    "incidents": {
+      "title": "故障与维护",
+      "desc": "发布故障与计划维护公告",
+      "help": "更新会出现在页面、订阅源、Webhook 和订阅邮件中。"
+    },
+    "subscribers": {
+      "title": "邮件订阅者",
+      "desc": "谁会收到故障邮件",
+      "help": "邮箱地址属于敏感信息，需要相应权限。"
+    },
+    "webhooks": {
+      "title": "Webhook",
+      "desc": "向您的系统发送签名事件",
+      "help": "每个请求都经过签名，便于接收方校验。"
+    },
+    "links": {
+      "title": "链接与徽章",
+      "desc": "可复制的页面、订阅源和徽章代码",
+      "help": "可将徽章嵌入 README 或网站。"
+    },
+    "uptime": {
+      "title": "可用性报告",
+      "desc": "按月统计可用性",
+      "help": "根据状态页探测结果计算。"
+    }
+  }
+}

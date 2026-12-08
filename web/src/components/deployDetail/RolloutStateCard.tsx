@@ -105,6 +105,7 @@ export function RolloutStateCard({ appName }: { appName: string }) {
       <Link
         to="/apps/$name/deploy-settings"
         params={{ name: appName }}
+        search={{ panel: 'rolloutPolicy' }}
         className="ml-auto text-xs text-foreground underline-offset-2 hover:underline"
       >
         {t('rolloutState.settings')}

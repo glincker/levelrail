@@ -10,6 +10,7 @@ import {
   type SignInApprovalRequest,
   type SignInCodeRequest,
 } from '../../queries/signIn'
+import { formatDateTime } from '@/lib/formatDate'
 
 export function SignInRequestsList({
   codes,
@@ -77,7 +78,7 @@ function RequestContext({
         {t('requests.context', {
           ip,
           agent,
-          time: new Date(at).toLocaleString(),
+          time: formatDateTime(new Date(at)),
         })}
       </p>
       <p className="text-xs text-muted-foreground">{t('requests.warning')}</p>

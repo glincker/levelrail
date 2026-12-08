@@ -30,7 +30,13 @@ export interface SuggestionDescriptor {
   tone: Tone
   title: string
   detail?: string
-  action: { kind: SuggestionActionKind; label: string }
+  action: {
+    kind: SuggestionActionKind
+    label: string
+    value?: number
+    /** Set when the card offers an explicit decline next to the action. */
+    dismissLabel?: string
+  }
 }
 
 export interface SuggestionInput {

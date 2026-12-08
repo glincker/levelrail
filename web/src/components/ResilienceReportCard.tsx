@@ -16,6 +16,7 @@ import { useBrand } from '../hooks/useBrand'
 import { cliCommand } from '../lib/cliCommand'
 import { useResilienceReport } from '../queries/resilience'
 import type { ChaosResult } from '../queries/resilience'
+import { formatDateTime } from '@/lib/formatDate'
 
 const STATUS_VARIANT = {
   passed: 'success',
@@ -54,7 +55,7 @@ function ResultRow({ result }: { result: ChaosResult }) {
         <div className="flex gap-1">
           <dt>{t('metrics.ranAt')}</dt>
           <dd className="text-foreground">
-            {new Date(result.ran_at).toLocaleString()}
+            {formatDateTime(new Date(result.ran_at))}
           </dd>
         </div>
       </dl>

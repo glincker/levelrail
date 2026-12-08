@@ -124,6 +124,16 @@ export interface DeployAttempt {
   failure?: DeployFailure
   /** Single-deploy endpoint only: how the release container stopped. */
   exit?: ContainerExit
+  /** Single-deploy endpoint only: attested builder and source commit, unsigned. */
+  provenance?: DeployProvenance
+}
+
+export interface DeployProvenance {
+  builder?: string
+  source_uri?: string
+  commit?: string
+  /** Set only when both the attested and the deployed commit are known. */
+  match?: boolean
 }
 
 export interface DeployAttemptRetry {

@@ -57,12 +57,16 @@ func TestWriteErrorGeneric500KeepsTypedCode(t *testing.T) {
 	rec := httptest.NewRecorder()
 	rec.Header().Set(requestIDHeader, "req_x")
 	writeError(rec, http.StatusInternalServerError, "internal error")
-	var got map[string]string
+	var got struct {
+		Code      string    `json:"code"`
+		RequestID string    `json:"request_id"`
+		Fix       *errorFix `json:"fix"`
+	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if got["code"] != errCodeInternal || got["request_id"] != "req_x" {
-		t.Fatalf("body = %v", got)
+	if got.Code != errCodeInternal || got.RequestID != "req_x" || got.Fix == nil || got.Fix.ID != "support.request_id" {
+		t.Fatalf("body = %s", rec.Body.String())
 	}
 }
 

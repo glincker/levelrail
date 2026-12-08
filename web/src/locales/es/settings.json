@@ -248,8 +248,8 @@
         "description": "Usa tu propia clave de API de un LLM para el chat asistente de la plataforma."
       },
       "import-platform": {
-        "title": "Importar desde otra plataforma",
-        "description": "Trae aplicaciones desde Coolify, Dokploy o CapRover."
+        "title": "Migrar",
+        "description": "Trae apps y bases de datos desde otra plataforma."
       },
       "general": {
         "title": "General",
@@ -648,6 +648,18 @@
       "email": "Email"
     }
   },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
+  },
   "securityPage": {
     "account": {
       "description": "La autenticación en dos pasos, las passkeys, tu contraseña y las sesiones activas están en la página de tu Cuenta.",
@@ -708,6 +720,10 @@
       "agentTooLong": "Máximo 64 caracteres",
       "days_one": "{{count}} día",
       "days_other": "{{count}} días",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
       "description": "Una credencial con alcance limitado y revocable para la CLI, CI o una integración MCP.",
       "expiration": "Expiración",
       "name": "Nombre",
@@ -997,6 +1013,12 @@
         "idle": "Inactiva",
         "live": "Activa ahora",
         "recent": "Activa en la última hora"
+      },
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
       }
     },
     "title": "Cuenta",
@@ -2858,6 +2880,7 @@
       "connected": "Conectado",
       "destination": "Destino",
       "disabled": "Desactivado",
+      "failing": "Fallando ({{streak}})",
       "enabled": "Activado",
       "label": "Canales de notificación",
       "name": "Nombre",
@@ -3732,11 +3755,6 @@
     "toastCreatedAttached": "Política \"{{name}}\" creada y adjuntada.",
     "trigger": "Añadir desde plantilla"
   },
-  "importPlatformPage": {
-    "checklistLink": "Abrir la lista de verificación de migración",
-    "description": "Traiga apps y bases de datos desde Coolify, Dokploy o CapRover. Las bases de datos y los volúmenes empiezan vacíos, y volver a ejecutar omite lo que ya se importó.",
-    "title": "Importar desde otra plataforma"
-  },
   "mobileDevices": {
     "codeLabel": "Código",
     "colCreated": "Vinculado",
@@ -4599,5 +4617,10 @@
     "fromTo": "De {{before}} a {{after}}",
     "unsized": "Sin tamaño (sin límites de CPU y memoria): {{names}}",
     "note": "Solo una estimación, no una factura. Límites declarados con tarifas de referencia y una comprobación simple de capacidad."
-  }
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event"
 }

@@ -1,6 +1,7 @@
 // Scheduled upgrades, the automatic upgrade policy and the preflight fix
 // actions behind Settings > Updates (internal/api/updates_schedule.go).
 
+import { isKnownNonRoot } from '../lib/rootAccess'
 import { inlineErrorMeta, type InlineErrorOptions } from '@/lib/inlineError'
 import {
   queryOptions,
@@ -157,7 +158,8 @@ export function scheduleQueryOptions() {
 export function policyQueryOptions() {
   return queryOptions({
     queryKey: scheduleKeys.policy(),
-    queryFn: async (): Promise<UpgradePolicy> => {
+    queryFn: async (): Promise<UpgradePolicy | null> => {
+      if (await isKnownNonRoot()) return null
       const res = await fetch('/api/v1/updates/auto')
       if (!res.ok) throw await failure(res, 'fetch automatic upgrade policy')
       return (await res.json()) as UpgradePolicy

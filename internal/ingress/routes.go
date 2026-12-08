@@ -501,6 +501,8 @@ type RoutesOptions struct {
 	RequestStats bool
 	// Firewall puts the instance firewall handler in front of every host route.
 	Firewall bool
+	// TunnelClient restores visitor addresses from the tunnel connector.
+	TunnelClient bool
 	// Hardening, if non-nil, applies server limits, failover defaults and the
 	// friendly 503 page. Nil keeps the legacy bare config.
 	Hardening *Hardening
@@ -767,16 +769,21 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		if len(r.Hosts) == 0 || r.Dial == "" {
 			return nil, fmt.Errorf("ingress: build routes config: wake route %d needs hosts and a dial", i)
 		}
-		routes = append(routes, Route{
-			Match:  []Matcher{{Host: r.Hosts}},
-			Handle: r.handlers(),
-		})
+		handle, err := r.handlers()
+		if err != nil {
+			return nil, fmt.Errorf("ingress: build routes config: wake route %d: %w", i, err)
+		}
+		routes = append(routes, Route{Match: []Matcher{{Host: r.Hosts}}, Handle: handle})
 		allHosts = append(allHosts, r.Hosts...)
 	}
 
 	routes = exactHostsFirst(routes)
 	if opts.Firewall {
 		routes = append([]Route{{Handle: []any{NewFirewallHandler()}}}, routes...)
+	}
+	// First, so every later handler sees the visitor's address.
+	if opts.TunnelClient {
+		routes = append([]Route{{Handle: []any{TunnelClientHandler{Handler: "levelrail_tunnel_client"}}}}, routes...)
 	}
 	if opts.Hardening != nil {
 		routes = append(routes, diagnosticCatchAll(opts.Hardening))
@@ -861,6 +868,9 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 				port = 80
 			}
 			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = certRedirectServer(":"+strconv.Itoa(port), &AutoHTTPSConfig{DisableRedir: true}, true, tlsHosts, listenPort(opts.ListenAddr), opts.Hardening)
+		}
+		if opts.Hardening != nil {
+			server.TLSConnectionPolicies = opts.Hardening.tlsPolicies()
 		}
 		subjects := allHosts
 		if opts.ACMEEnabled {

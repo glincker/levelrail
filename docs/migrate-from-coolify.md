@@ -47,7 +47,7 @@ Do not stop or change anything on Coolify.
 </Tab>
 <Tab title="Dashboard">
 
-1. Open **Settings**, then **Import from another platform**. In the migration wizard pick Coolify, enter the URL and token, press **Test connection**, then **Read inventory**.
+1. Open **Migrate** (in Settings or the command palette) and choose your source. In the migration wizard pick Coolify, enter the URL and token, press **Test connection**, then **Read inventory**.
 2. **Inventory** and **Preflight**: select apps and read each verdict. Create and copy databases first (CLI step 2).
 3. **Stage**: press **Stage apps**. Apps appear stopped and unrouted.
 4. **Move images** has nothing to do for a Coolify API import. In **Build and verify**, press **Verify all**.

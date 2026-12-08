@@ -154,7 +154,7 @@ func wantSAMLError(t *testing.T, rec *httptest.ResponseRecorder, code string) {
 
 func wantSAMLSession(t *testing.T, h *samlHarness, rec *httptest.ResponseRecorder) {
 	t.Helper()
-	if rec.Code != http.StatusFound || rec.Header().Get("Location") != samlCompleteRedirect {
+	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "/oauth/complete" {
 		t.Fatalf("acs: %d %s", rec.Code, rec.Header().Get("Location"))
 	}
 	sess := sessionFrom(rec)
@@ -317,7 +317,7 @@ func TestSAMLNeverLinksRootByEmail(t *testing.T) {
 	h := newSAMLHarness(t, map[string]any{"jit_provisioning": false})
 	u := storeUserWithAbilitiesForTest(t, h.db, "owner@example.com", []string{AbilityRoot})
 	id, flow := h.start()
-	wantSAMLError(t, h.post(flow, h.respond(id, "nid-owner", "owner@example.com")), samlErrRootLink)
+	wantSAMLError(t, h.post(flow, h.respond(id, "nid-owner", "owner@example.com")), samlErrNotProvisioned)
 	lib, err := h.rt.authEngine.SAMLIdentityUser(context.Background(), h.libID(), "nid-owner")
 	if err != nil || lib != "" {
 		t.Fatalf("identity for %s was linked: %q %v", u.ID, lib, err)

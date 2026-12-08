@@ -3,10 +3,8 @@ import { render, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { Route as StatusRoute } from './status-page'
 import { Route as ChannelsRoute } from './notification-channels'
 import { Route as RegistryRoute } from './registry-credentials'
-import statusEn from '../../locales/en/statusPage.json'
 import settingsEn from '../../locales/en/settings.json'
 import { registryCredentialListQueryOptions } from '../../queries/registryCredentials'
 import { notificationChannelListQueryOptions } from '../../queries/notificationChannels'
@@ -22,12 +20,6 @@ vi.mock('@/components/shell/PageTemplate', () => ({
   PageTemplate: ({ children }: { children?: React.ReactNode }) => (
     <div>{children}</div>
   ),
-}))
-vi.mock('../../components/StatusPageSettingsPanel', () => ({
-  StatusPageSettingsPanel: () => <p>enable-card</p>,
-}))
-vi.mock('../../components/StatusComponentsPanel', () => ({
-  StatusComponentsPanel: () => <p>components-panel</p>,
 }))
 vi.mock('../../hooks/useBrand', () => ({ useBrand: () => ({ DocsURL: '' }) }))
 vi.mock('../../hooks/useTokenExpiryPolicy', () => ({
@@ -77,9 +69,9 @@ vi.mock('../../components/registry/PackageRegistriesCard', () => ({
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
-  ns: ['statusPage', 'settings'],
+  ns: ['settings'],
   defaultNS: 'settings',
-  resources: { en: { statusPage: statusEn, settings: settingsEn } },
+  resources: { en: { settings: settingsEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -108,36 +100,8 @@ function renderRoute(
   )
 }
 
-function mockStatus(enabled: boolean, components: unknown[]) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn((url: string) =>
-      json(url.includes('/components') ? components : { enabled }),
-    ),
-  )
-}
-
 afterEach(() => {
   vi.unstubAllGlobals()
-})
-
-describe('status page settings', () => {
-  it('shows only the enable card when off', async () => {
-    mockStatus(false, [])
-    renderRoute(StatusRoute)
-    expect(await screen.findByText('enable-card')).toBeTruthy()
-    expect(screen.queryByRole('tablist')).toBeNull()
-  })
-  it('shows two tabs when on without components', async () => {
-    mockStatus(true, [])
-    renderRoute(StatusRoute)
-    expect(await screen.findAllByRole('tab')).toHaveLength(2)
-  })
-  it('shows four tabs when on with components', async () => {
-    mockStatus(true, [{ id: 'c1' }])
-    renderRoute(StatusRoute)
-    expect(await screen.findAllByRole('tab')).toHaveLength(4)
-  })
 })
 
 describe('notification channels page', () => {

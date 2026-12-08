@@ -12,6 +12,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-backup-targets': 'backup s3 bucket storage restore destination',
   'settings-storage': 's3 bucket object storage volume disk',
   'nav-domains': 'domain dns ssl tls cert certificate https hostname url',
+  'settings-certificates': 'certificate cert tls ssl expiry renew issue domain',
   'nav-dns': 'dns domain nameserver record zone cname',
   'nav-firewall': 'firewall ports security network ingress rules',
   'nav-private-networks': 'network vpc subnet wireguard mesh private',
@@ -34,7 +35,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-heartbeat': 'heartbeat dead man ping uptime monitor notify',
   'settings-deploy-policies': 'ci gate deploy policy checks required status',
   'settings-cloudflare-tunnel':
-    'tunnel cloudflare cloudflared expose hostname no ports',
+    'tunnel cloudflare cloudflared expose hostname no ports token zero trust connector logs nat cgnat firewall ufw 502',
   'nav-deploy-timeline': 'deploy deploys history releases timeline events',
   'nav-hub': 'hub deploys pipelines runs build nodes cache overview',
   'nav-approvals': 'approve review gate deploy approvals',
@@ -108,7 +109,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-github-app': 'github git repo repository app',
   'settings-agents':
     'agent ai identity identities mcp token claude codex cursor suspend revoke production connect',
-  'settings-status-page': 'status uptime public page incident',
+  'settings-status-page':
+    'status uptime public page incident subdomain domain dns ssl certificate subscribers badge branding',
   'settings-updates': 'update upgrade version release',
   'settings-announcements':
     'announcement notice news security advisory newsletter feed banner',
@@ -148,7 +150,11 @@ export const SYNONYM_GROUPS: readonly SynonymGroup[] = [
   },
   {
     terms: ['domain', 'dns', 'ssl', 'tls', 'cert', 'certificate'],
-    keys: ['nav-domains', 'nav-dns', 'nav-firewall'],
+    keys: ['nav-domains', 'settings-certificates', 'nav-dns', 'nav-firewall'],
+  },
+  {
+    terms: ['node', 'server', 'host', 'vps', 'cordon', 'drain'],
+    keys: ['action-nodes'],
   },
   {
     terms: ['https', 'ingress', 'platform'],

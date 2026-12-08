@@ -30,14 +30,14 @@
   {
     "Step": "attempt 5",
     "Status": 429,
-    "Body": "{\"code\":\"rate_limited\",\"error\":\"too many failed attempts, try again later\",\"request_id\":\"\\u003cvolatile\\u003e\"}",
+    "Body": "{\"code\":\"rate_limited\",\"error\":\"too many failed attempts, try again later\",\"fix\":{\"id\":\"request.wait\",\"label\":\"Wait a few minutes before trying again.\"},\"message\":\"too many failed attempts, try again later\",\"request_id\":\"\\u003cvolatile\\u003e\"}",
     "Cookies": null,
     "Retry": true
   },
   {
     "Step": "attempt 6",
     "Status": 429,
-    "Body": "{\"code\":\"rate_limited\",\"error\":\"too many failed attempts, try again later\",\"request_id\":\"\\u003cvolatile\\u003e\"}",
+    "Body": "{\"code\":\"rate_limited\",\"error\":\"too many failed attempts, try again later\",\"fix\":{\"id\":\"request.wait\",\"label\":\"Wait a few minutes before trying again.\"},\"message\":\"too many failed attempts, try again later\",\"request_id\":\"\\u003cvolatile\\u003e\"}",
     "Cookies": null,
     "Retry": true
   }

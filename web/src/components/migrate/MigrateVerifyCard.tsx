@@ -20,6 +20,7 @@ import {
   type VerifyVerdict,
 } from '../../queries/migrateVerify'
 import type { MigratePlatform } from '../../queries/migrateWizard'
+import { formatDateTime } from '@/lib/formatDate'
 
 const PLATFORMS: { id: MigratePlatform; label: string }[] = [
   { id: 'coolify', label: 'Coolify' },
@@ -249,7 +250,7 @@ export function MigrateVerifyCard() {
             )}
             <span className="text-xs text-muted-foreground">
               {t('parity.ranAt', {
-                when: new Date(report.generated_at).toLocaleString(),
+                when: formatDateTime(new Date(report.generated_at)),
               })}
             </span>
           </>

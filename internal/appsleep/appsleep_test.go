@@ -26,6 +26,10 @@ func (f *fakeSleep) SetAppSleeping(_ context.Context, n string, s bool, now time
 	f.rows[n].Sleeping, f.rows[n].Since = s, now
 	return nil
 }
+func (f *fakeSleep) SetAppSleepStack(_ context.Context, n string, members []string) error {
+	f.rows[n].StackMembers = members
+	return nil
+}
 func (f *fakeSleep) GetAppSleep(_ context.Context, n string) (store.AppSleep, error) {
 	if r, ok := f.rows[n]; ok {
 		return *r, nil

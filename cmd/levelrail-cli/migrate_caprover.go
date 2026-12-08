@@ -73,6 +73,9 @@ func migrateCaproverUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s migrate caprover --url URL --token TOKEN [flags]
 
+Recommended: "%[1]s import apps --from caprover" stages and verifies apps and can roll
+them back. This command stays for writing app.yaml files and direct creation.
+
 One-way migration from a live CapRover instance to Levelrail. Default
 mode writes app.yaml files plus a migration report; --apply creates apps
 directly on a target Levelrail instance instead of writing files.

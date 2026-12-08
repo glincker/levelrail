@@ -1,0 +1,133 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  useBulkRenewNodeCerts,
+  useNodeCertFleet,
+  type NodeCertBulkRenew,
+} from '../../queries/nodeCertFleet'
+
+const STATE_VARIANT: Record<
+  string,
+  'success' | 'warning' | 'destructive' | 'muted'
+> = {
+  ok: 'success',
+  expiring: 'warning',
+  critical: 'destructive',
+  expired: 'destructive',
+  revoked: 'destructive',
+  unknown: 'muted',
+}
+
+// Hidden for a fleet with no remote nodes and no CA row to show.
+export function NodeCertificatesCard() {
+  const { t } = useTranslation('nodes')
+  const { data } = useNodeCertFleet()
+  const renew = useBulkRenewNodeCerts()
+  const [preview, setPreview] = useState<NodeCertBulkRenew | null>(null)
+  if (!data || data.certificates.length === 0) return null
+
+  const due = data.certificates.filter(
+    (c) =>
+      c.kind === 'node' &&
+      c.renewal_state !== 'ok' &&
+      c.state !== 'expired' &&
+      c.state !== 'revoked',
+  ).length
+  const planned = preview?.items.filter((i) => i.action === 'would_renew') ?? []
+
+  return (
+    <Card id="node-certificates">
+      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
+        <CardTitle>{t('certs.title')}</CardTitle>
+        {due > 0 && !preview && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={renew.isPending}
+            onClick={() => renew.mutate(true, { onSuccess: setPreview })}
+          >
+            {t('certs.renewExpiring', { n: due })}
+          </Button>
+        )}
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        {preview && (
+          <div className="space-y-2 rounded-md border p-3">
+            <p>
+              {preview.dry_run
+                ? t('certs.previewIntro', { n: planned.length })
+                : t('certs.applied', { n: preview.requested })}
+            </p>
+            <ul className="list-disc pl-5 text-muted-foreground">
+              {preview.items.map((i) => (
+                <li key={i.node_id}>
+                  {i.name}: {t(`certs.action.${i.action}`)}
+                  {i.reason ? ` (${i.reason})` : ''}
+                </li>
+              ))}
+            </ul>
+            <div className="flex gap-2">
+              {preview.dry_run && planned.length > 0 && (
+                <Button
+                  size="sm"
+                  disabled={renew.isPending}
+                  onClick={() => renew.mutate(false, { onSuccess: setPreview })}
+                >
+                  {t('certs.apply')}
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setPreview(null)}
+              >
+                {t('certs.close')}
+              </Button>
+            </div>
+          </div>
+        )}
+        <Table aria-label={t('certs.title')}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('certs.name')}</TableHead>
+              <TableHead>{t('certs.state')}</TableHead>
+              <TableHead>{t('certs.daysLeft')}</TableHead>
+              <TableHead>{t('certs.renewal')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.certificates.map((c) => (
+              <TableRow key={`${c.kind}:${c.node_id ?? 'ca'}`}>
+                <TableCell>
+                  {c.kind === 'ca' ? t('certs.ca') : c.name}
+                </TableCell>
+                <TableCell>
+                  <Badge variant={STATE_VARIANT[c.state] ?? 'muted'}>
+                    {c.state}
+                  </Badge>
+                </TableCell>
+                <TableCell>{c.days_remaining ?? '-'}</TableCell>
+                <TableCell>
+                  {t(`certs.renewalState.${c.renewal_state}`)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  )
+}
+
+// ref: a746be8f2d50

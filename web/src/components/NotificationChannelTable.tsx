@@ -19,9 +19,10 @@ import {
 } from './notificationChannelKind'
 import { useTestExistingNotificationChannel } from '../queries/notificationChannels'
 import type { NotificationChannel } from '../types/notificationChannel'
+import { formatDateTime } from '@/lib/formatDate'
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 // Same "mask the destination, never print a webhook URL in full" choice
@@ -133,12 +134,22 @@ export function NotificationChannelTable({
     {
       id: 'status',
       header: t('channelsPage.table.status'),
-      cell: (channel) =>
-        channel.enabled ? (
+      cell: (channel) => {
+        if (channel.enabled && (channel.failing_streak ?? 0) > 0) {
+          return (
+            <Badge variant="destructive">
+              {t('channelsPage.table.failing', {
+                streak: channel.failing_streak,
+              })}
+            </Badge>
+          )
+        }
+        return channel.enabled ? (
           <Badge variant="success">{t('channelsPage.table.enabled')}</Badge>
         ) : (
           <Badge variant="muted">{t('channelsPage.table.disabled')}</Badge>
-        ),
+        )
+      },
     },
     {
       id: 'connected',

@@ -18,6 +18,12 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	// Restore test: newest backup into a throwaway container, result kept in the drill history.
 	mux.HandleFunc("POST /api/v1/databases/{name}/restore-test", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleStartDatabaseRestoreTest))
 	mux.HandleFunc("GET /api/v1/databases/{name}/restore-test", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetDatabaseRestoreTest))
+	// Restore drill cadence of one database.
+	mux.HandleFunc("GET /api/v1/databases/{name}/drill-schedule", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetDatabaseDrillSchedule))
+	// Set the unattended restore drill cadence of one database.
+	mux.HandleFunc("PUT /api/v1/databases/{name}/drill-schedule", rt.requireAbilityForResource(AbilityWrite, databaseResourceFromPath, rt.handleSetDatabaseDrillSchedule))
+	// Kept restore drill results of one database, newest first.
+	mux.HandleFunc("GET /api/v1/databases/{name}/drills", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListDatabaseDrills))
 	// Restore preview: read-only size, age, target and overwrite scope of one restore.
 	mux.HandleFunc("GET /api/v1/databases/{name}/restore-preview", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleDatabaseRestorePreview))
 
@@ -126,9 +132,11 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/backups/drill", rt.requireAbility(AbilityWriteSensitive, rt.handleBackupDrillLatest))
 	mux.HandleFunc("POST /api/v1/backups/drills", rt.requireAbility(AbilityWriteSensitive, rt.handleStartBackupDrill))
 	mux.HandleFunc("POST /api/v1/backups/protection/refresh", rt.requireAbility(AbilityWriteSensitive, rt.handleRefreshBackupProtection))
+	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/growth-check", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleVolumeGrowCheck))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/size-history", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleVolumeSizeHistory))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backup-policy", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetVolumeBackupPolicy))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/volumes/{volume}/backup-policy", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetVolumeBackupPolicy))
+	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleRetentionPreview))
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/restore-to", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleVolumeRestoreTo))
 	mux.HandleFunc("POST /api/v1/apps/{name}/restore-to-node", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleAppRestoreToNode))
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/backups", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleTriggerVolumeBackup))

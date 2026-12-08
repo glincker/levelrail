@@ -22,13 +22,14 @@ import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
-import { toast } from '@/components/ui/toast'
+import { toast, useUndoable } from '@/components/ui/toast'
 import {
   useCreateSilence,
   useExpireSilence,
   useSilences,
 } from '../queries/alertNoise'
 import type { Severity, Silence, SilenceMatchers } from '../types/alertNoise'
+import { formatDateTime } from '@/lib/formatDate'
 
 const SEVERITIES: Severity[] = ['info', 'warning', 'critical']
 const GO_DURATION = /^(\d+(\.\d+)?(ns|us|µs|ms|s|m|h))+$/
@@ -220,8 +221,11 @@ function CreateSilenceDialog() {
 }
 
 function EndSilenceButton({ silence }: { silence: Silence }) {
+  const { t } = useTranslation('common')
   const { t: tm } = useTranslation('maintenance')
   const expire = useExpireSilence()
+  const undoable = useUndoable()
+  const [ending, setEnding] = useState(false)
   if (silence.status === 'expired') return null
   if (silence.source === 'maintenance') {
     return (
@@ -237,12 +241,15 @@ function EndSilenceButton({ silence }: { silence: Silence }) {
       type="button"
       variant="outline"
       size="sm"
-      disabled={expire.isPending}
+      disabled={expire.isPending || ending}
       onClick={() => {
-        expire.mutate(silence.id, {
-          onSuccess: () => {
-            toast.add({ title: tm('silence.ended'), type: 'success' })
-          },
+        setEnding(true)
+        undoable({
+          title: tm('silence.ended'),
+          undoLabel: t('undo.action'),
+          onCommit: () =>
+            expire.mutate(silence.id, { onSettled: () => setEnding(false) }),
+          onUndo: () => setEnding(false),
         })
       }}
     >
@@ -296,7 +303,7 @@ export function AlertSilencesPanel() {
         header: tm('silence.colUntil'),
         cell: (s) => (
           <span className="text-muted-foreground">
-            {new Date(s.ends_at).toLocaleString()}
+            {formatDateTime(new Date(s.ends_at))}
           </span>
         ),
       },

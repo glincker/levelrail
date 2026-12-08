@@ -57,6 +57,8 @@ const (
 	logOrderRelevance = "relevance"
 )
 
+// handleQueryLogs returns an app's log lines, filtered by time and text.
+//
 // handleQueryLogs handles GET /api/v1/apps/{name}/logs; see
 // queryResourceLogs for the shared implementation.
 func (rt *Router) handleQueryLogs(w http.ResponseWriter, r *http.Request) {

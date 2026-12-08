@@ -31,6 +31,11 @@ type AppSource interface {
 	AppStatus(ctx context.Context, name string) (string, error)
 }
 
+// SleepSource tells whether a check host belongs to an app asleep by design.
+type SleepSource interface {
+	SleepingHost(ctx context.Context, host string) (asleep, wakeFailed bool)
+}
+
 // DomainSource is the existing DNS domain check.
 type DomainSource interface {
 	CheckDomainStatus(ctx context.Context, domain string) (string, error)
@@ -68,6 +73,7 @@ type Service struct {
 	now      func() time.Time
 	windows  WindowSource
 	monitors MonitorSource
+	sleep    SleepSource
 
 	mu        sync.Mutex
 	current   map[string]string
@@ -256,10 +262,21 @@ func normalize(st string) string {
 	}
 }
 
+// SetSleep keeps HTTP checks from waking apps that sleep by design.
+func (s *Service) SetSleep(src SleepSource) { s.sleep = src }
+
 func (s *Service) httpCheck(ctx context.Context, target string) string {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if err != nil {
 		return Unknown
+	}
+	// A probe would wake the app and a sleeping app is not down, so it is not sent.
+	if s.sleep != nil {
+		if asleep, failed := s.sleep.SleepingHost(ctx, req.URL.Hostname()); failed {
+			return Outage
+		} else if asleep {
+			return Operational
+		}
 	}
 	resp, err := s.client.Do(req)
 	if err != nil {

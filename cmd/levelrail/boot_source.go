@@ -227,7 +227,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		if experimental.Enabled(experimental.LoadBalancer) {
 			ingressOpts = append(ingressOpts, ingressreconcile.WithLoadBalancers(deps.db, deps.lbRegistry))
 		}
-		ingressOpts = append(ingressOpts, ingressreconcile.WithAppWake(deps.db, dashboardDialAddr(httpAddr()), appWakeToken()))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithAppWake(deps.db, dashboardDialAddr(httpAddr()), appWakeToken()), ingressreconcile.WithSleepGate(appsleep.Routes))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithCanaries(deps.db), ingressreconcile.WithCanaryDials(canary.DefaultDials()))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
 		controllers = append(controllers, ingressreconcile.New(deps.db, deps.runtime, deps.driver, ingressOpts...))
@@ -274,10 +274,10 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		if deps.secretsManager != nil {
 			tunnelTokens = deps.secretsManager
 		}
-		// Always registered; the live switch decides each pass, so Settings needs no restart.
 		controllers = append(controllers, cloudflaretunnel.New(deps.db, tunnelTokens, deps.runtime,
 			cloudflaretunnel.WithContainerPrefix(deps.networkPrefix),
-			cloudflaretunnel.WithEnabled(func() bool { return experimental.Enabled(experimental.CloudflareTunnel) })))
+			cloudflaretunnel.WithInstanceID(deps.instanceID),
+			cloudflaretunnel.WithOriginPorts(tunnelOriginPorts(ingressHTTPSAddr(), httpAddr())...)))
 
 		// The registry credential is generated when an operator enables the registry, so this only resolves an existing one.
 		var registryCreds registryreconcile.CredentialResolver

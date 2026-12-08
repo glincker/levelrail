@@ -28,6 +28,7 @@ import {
 } from '../queries/pipelineExtras'
 import type { Pipeline, PipelineWebhook } from '../types/pipelines'
 import { PipelineWebhookDeliveries } from './PipelineWebhookDeliveries'
+import { formatDateTime } from '@/lib/formatDate'
 
 interface Minted {
   url: string
@@ -196,7 +197,7 @@ function WebhookBody({
           <p className="text-xs text-muted-foreground">
             {t('webhook.lastUsed', {
               when: hook.last_used_at
-                ? new Date(hook.last_used_at).toLocaleString()
+                ? formatDateTime(new Date(hook.last_used_at))
                 : t('webhook.never'),
             })}
           </p>

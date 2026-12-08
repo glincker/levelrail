@@ -1,17 +1,28 @@
 package runtimesettings
 
+import "time"
+
 // Limits for requests held while a sleeping app wakes.
 const (
 	KeyAppSleepMaxWaiters      = "appsleep.max_waiters"
 	KeyAppSleepWakeWaitSeconds = "appsleep.wake_wait_seconds" //nolint:gosec // setting key, not a credential
 	KeySleepStack              = "sleep.stack"
-	KeySleepSchedulesEnabled   = "sleep.schedules.enabled"
-	KeySleepSchedulesGrace     = "sleep.schedules.grace_minutes"
-	KeySleepBulkMaxTargets     = "sleep.bulk.max_targets"
-	KeySleepBulkReadyWait      = "sleep.bulk.ready_wait_seconds"
+	// KeyAppSleepUsageWindowMinutes is how far back use is averaged before a sleep.
+	KeyAppSleepUsageWindowMinutes = "appsleep.usage_window_minutes"
+	KeySleepSchedulesEnabled      = "sleep.schedules.enabled"
+	KeySleepSchedulesGrace        = "sleep.schedules.grace_minutes"
+	KeySleepBulkMaxTargets        = "sleep.bulk.max_targets"
+	KeySleepBulkReadyWait         = "sleep.bulk.ready_wait_seconds"
+	KeyAppSleepRouteWait          = "appsleep.route_wait"
 )
 
 func init() {
+	Register(Definition{
+		Key: KeyAppSleepRouteWait, Category: CategoryDeploys, Kind: KindDuration, Default: "10s",
+		Env: "APP_SLEEP_ROUTE_WAIT", Apply: ApplyLive, CheckValue: durationRangeCheck(0, 2*time.Minute),
+		Title:       "Wait for the wake route before a sleep",
+		Description: "Longest a sleep waits for the ingress to serve the wake route before it stops the app anyway. 0s does not wait.",
+	})
 	Register(Definition{
 		Key: KeySleepSchedulesEnabled, Category: CategoryDeploys, Kind: KindBool, Default: "true",
 		Env: "APP_SLEEP_SCHEDULES", Apply: ApplyLive,
@@ -37,6 +48,12 @@ func init() {
 		Description: "Seconds a bulk wake waits for woken databases to be ready before it skips the apps that use them.",
 	})
 	Register(Definition{
+		Key: KeyAppSleepUsageWindowMinutes, Category: CategoryDeploys, Kind: KindInt, Default: "5",
+		Env: "APP_SLEEP_USAGE_WINDOW_MINUTES", Apply: ApplyLive, CheckValue: intRangeCheck(1, 60),
+		Title:       "Usage measured before a sleep",
+		Description: "Minutes of memory and CPU samples averaged just before an app sleeps. Savings are this measured use times the time asleep.",
+	})
+	Register(Definition{
 		Key: KeyAppSleepMaxWaiters, Category: CategoryDeploys, Kind: KindInt, Default: "200",
 		Env: "APP_SLEEP_MAX_WAITERS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 100000),
 		Title:       "Requests held per waking app",
@@ -49,9 +66,9 @@ func init() {
 		Description: "Seconds a held request waits for the app before it gets 503 with Retry-After. 0 uses the window learned from the app's own wake history.",
 	})
 	Register(Definition{
-		Key: KeySleepStack, Category: CategoryDeploys, Kind: KindBool, Default: "false",
+		Key: KeySleepStack, Category: CategoryDeploys, Kind: KindBool, Default: "true",
 		Env: "APP_SLEEP_STACK", Apply: ApplyLive,
 		Title:       "Sleep multi-service apps as one stack",
-		Description: "Off by default. On, the services of one multi-service app sleep and wake as a unit, with one idle clock. Only apps with sleep enabled are affected. Applies on the next sleep check.",
+		Description: "On, the services of one multi-service app sleep and wake as a unit, with one idle clock. Only apps with sleep enabled are affected. Installs that already used sleep before upgrading start with it off. Applies on the next sleep check.",
 	})
 }

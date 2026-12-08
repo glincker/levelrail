@@ -106,7 +106,12 @@
     "save": "Salvar política",
     "saved": "Política de backup salva",
     "failed": "Não foi possível salvar a política de backup",
-    "loadFailed": "Não foi possível carregar a política de backup: {{error}}"
+    "loadFailed": "Não foi possível carregar a política de backup: {{error}}",
+    "preview": {
+      "summary": "{{count}} backups would be deleted, {{size}} freed",
+      "delete": "would be deleted",
+      "keep": "kept: {{why}}"
+    }
   },
   "drills": {
     "title": "Testes de restauração",
@@ -444,6 +449,17 @@
       "schedule": "agendamento"
     }
   },
+  "volumeGrow": {
+    "title": "Grow volume",
+    "size": "Requested size",
+    "placeholder": "20G",
+    "check": "Check free disk",
+    "fits": "Fits on this node",
+    "noFit": "Does not fit",
+    "used": "Used {{value}}",
+    "free": "Node free {{value}}",
+    "growth": "Needs {{value}}"
+  },
   "volumeFiles": {
     "title": "Arquivos",
     "volume": "Volume",
@@ -749,6 +765,20 @@
         "failed": "Falhou",
         "pending_approval": "Aguardando aprovação"
       }
+    }
+  },
+  "drillSchedule": {
+    "label": "Restore drill",
+    "none": "No drill yet",
+    "passed": "Last drill passed",
+    "failed": "Last drill failed",
+    "running": "Drill running",
+    "trend": "Recent restore drills, oldest first",
+    "saveFailed": "Could not save the drill schedule.",
+    "choice": {
+      "default": "Global interval",
+      "off": "Off",
+      "every": "Every {{every}}"
     }
   }
 }

@@ -24,6 +24,7 @@ export interface AppsSummary {
   failing: number
   deploying: number
   stopped: number
+  asleep?: number
   attention: number
   by_environment: Record<string, number>
 }

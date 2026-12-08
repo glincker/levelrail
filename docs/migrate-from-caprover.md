@@ -47,7 +47,7 @@ Do not stop or change anything on the old platform.
 </Tab>
 <Tab title="Dashboard">
 
-1. Open **Settings**, then **Import from another platform**. In the migration wizard pick CapRover, enter the URL and password, press **Test connection**, then **Read inventory**.
+1. Open **Migrate** (in Settings or the command palette) and choose your source. In the migration wizard pick CapRover, enter the URL and password, press **Test connection**, then **Read inventory**.
 2. **Inventory** and **Preflight**: select apps and read each verdict. Create and copy databases first (see the CLI tab).
 3. **Stage**: press **Stage apps**. Apps appear stopped and unrouted.
 4. **Build and verify**: press **Verify all**.

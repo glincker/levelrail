@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
@@ -100,13 +100,16 @@ afterEach(() => {
 })
 
 describe('RollbackWithDataDialog', () => {
-  it('lists the snapshot, warns about the swap and enables the action', async () => {
+  it('lists the snapshot, warns about the swap and enables the action once the name is typed', async () => {
     renderDialog([snap()])
     expect(await screen.findByText('orders-db')).toBeInTheDocument()
     expect(screen.getByText(/restored into a new database/)).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Roll back with data' }),
-    ).toBeEnabled()
+    const action = screen.getByRole('button', { name: 'Roll back with data' })
+    expect(action).toBeDisabled()
+    fireEvent.change(await screen.findByRole('textbox'), {
+      target: { value: 'web' },
+    })
+    expect(action).toBeEnabled()
   })
 
   it('disables with a reason when no snapshot exists for the deploy', async () => {

@@ -247,6 +247,15 @@ func TestAppSleepNow(t *testing.T) {
 	if a, _ := db.GetAppSleep(ctx, "web"); !a.Sleeping {
 		t.Error("sleeping flag not set")
 	}
+	events, err := db.ListSleepEvents(ctx, "web", time.Time{}, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range events {
+		if e.Kind == store.SleepEventSlept && (e.Reason != store.SleepReasonManual || e.IdleMinutes != 0) {
+			t.Errorf("manual sleep recorded as %q after %d min idle", e.Reason, e.IdleMinutes)
+		}
+	}
 	if got := now(); got != http.StatusConflict {
 		t.Errorf("second sleep now = %d, want 409", got)
 	}

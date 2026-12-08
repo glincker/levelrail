@@ -198,6 +198,13 @@ func (rt *Router) handleSetRuntimeSetting(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, "invalid JSON body")
 		return
 	}
+	if key == runtimesettings.KeyPolicyImageSigners {
+		rt.signerMu.Lock()
+		defer rt.signerMu.Unlock()
+		if rt.refuseLastSignerWrite(w, r, req.Value) {
+			return
+		}
+	}
 	before, err := rt.runtimeSettings.Get(r.Context(), key)
 	if err != nil {
 		rt.writeSettingError(w, "api: set runtime setting", err)
@@ -234,6 +241,13 @@ func (rt *Router) handleResetRuntimeSetting(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	key := r.PathValue("key")
+	if key == runtimesettings.KeyPolicyImageSigners {
+		rt.signerMu.Lock()
+		defer rt.signerMu.Unlock()
+		if rt.refuseLastSignerWrite(w, r, nil) {
+			return
+		}
+	}
 	before, err := rt.runtimeSettings.Get(r.Context(), key)
 	if err != nil {
 		rt.writeSettingError(w, "api: reset runtime setting", err)

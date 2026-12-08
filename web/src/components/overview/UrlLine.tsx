@@ -13,6 +13,7 @@ import type { UrlReachability, UrlState } from '../../lib/urlReachability'
 import { AppQrButton } from '../apps/AppQrButton'
 
 const CHIP_VARIANT = {
+  asleep: 'muted',
   down: 'warning',
   waiting_dns: 'info',
   local_only: 'muted',
@@ -33,7 +34,7 @@ export function UrlLine({
   const { copied, copy } = useCopyToClipboard()
   const { t } = useTranslation('appOverview')
   const live =
-    !reach || reach.state === 'reachable' || reach.state === 'local_only'
+    !reach || !['down', 'waiting_dns', 'unknown'].includes(reach.state)
   const reason =
     reach && reach.state !== 'reachable'
       ? t(`status.reason.${reach.state}`)

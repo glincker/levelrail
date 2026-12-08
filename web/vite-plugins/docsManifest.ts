@@ -53,7 +53,9 @@ function filePathToRoutePath(relFile: string): string {
 // not this in-app viewer, so it's excluded the same way .vitepress/
 // itself already is. docs/i18n/ holds translated READMEs and their sync
 // notes: they are not pages of the hosted docs site (not in docs.json).
-const EXCLUDED_TOP_LEVEL_DIRS = new Set(['changelog', 'i18n'])
+// docs/how-to/ is hosted-site MDX (tabs, steps) that repeats the reference pages.
+// Must match the glob exclusions in src/lib/docsContent.ts.
+const EXCLUDED_TOP_LEVEL_DIRS = new Set(['changelog', 'how-to', 'i18n'])
 
 function listMarkdownFiles(dir: string, base = ''): string[] {
   const out: string[] = []

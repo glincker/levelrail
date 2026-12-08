@@ -6,6 +6,7 @@ import { toast } from '@/components/ui/toast'
 import { useApp, useUpdateApp } from '../../queries/apps'
 import { useResourceRecommendation } from '../../queries/resourceRecommendation'
 import { formatBytes } from '../../lib/format'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Shown on the app overview after an out-of-memory kill, with a one-click raise
 // to the advisor's suggested limit.
@@ -18,7 +19,7 @@ export function OomHintCard({ appName }: { appName: string }) {
   const mem = data.memory
   const suggested = mem.suggested_limit
   const canRaise = mem.action === 'raise' && suggested > mem.current_limit
-  const date = new Date(data.oom_detected_at).toLocaleString()
+  const date = formatDateTime(new Date(data.oom_detected_at))
   const limit = formatBytes(mem.current_limit)
   return (
     <Alert variant="destructive">

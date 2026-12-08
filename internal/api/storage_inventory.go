@@ -56,6 +56,8 @@ func (rt *Router) storageOwners(ctx context.Context) (storageinv.Owners, error) 
 	return o, nil
 }
 
+// handleStorageInventory lists what is using disk space on the server.
+//
 // handleStorageInventory handles GET /api/v1/system/storage/inventory: every
 // volume and stopped container on a node with owner app and database flags.
 // Read only, same AbilityRead tier as the orphan listings.

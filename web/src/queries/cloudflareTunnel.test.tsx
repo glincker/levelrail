@@ -2,7 +2,11 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useCloudflareTunnelStatus } from './cloudflareTunnel'
+import {
+  tunnelPollInterval,
+  tunnelState,
+  useCloudflareTunnelStatus,
+} from './cloudflareTunnel'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -33,5 +37,25 @@ describe('useCloudflareTunnelStatus', () => {
     vi.stubGlobal('fetch', fetchMock)
     renderHook(() => useCloudflareTunnelStatus(true), { wrapper })
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+  })
+})
+
+describe('tunnel state and polling', () => {
+  it('maps the wire status to what the operator sees', () => {
+    expect(tunnelState({ enabled: false, status: 'connected' })).toBe('off')
+    expect(tunnelState({ enabled: true, status: 'disconnected' })).toBe(
+      'connecting',
+    )
+    expect(tunnelState({ enabled: true, status: 'error' })).toBe('error')
+  })
+
+  it('polls faster while connecting and not at all when off', () => {
+    const base = { has_token: true, enabled: true } as const
+    const fast = tunnelPollInterval({ ...base, status: 'connecting' })
+    const slow = tunnelPollInterval({ ...base, status: 'connected' })
+    expect(Number(fast)).toBeLessThan(Number(slow))
+    expect(
+      tunnelPollInterval({ ...base, enabled: false, status: 'disconnected' }),
+    ).toBe(false)
   })
 })

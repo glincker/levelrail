@@ -1,3 +1,4 @@
+import { absoluteUrl } from '@/lib/utils'
 import { Suspense, lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LoaderGlassIcon } from '@thesvg/ui-react'
@@ -10,6 +11,7 @@ import { GitAccessValidate } from './GitAccessValidate'
 import { GitBuildSettings } from './GitBuildSettings'
 import { GitSourceCopyField } from './GitSourceCopyField'
 import { RotateWebhookSecretDialog } from './RotateWebhookSecretDialog'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Lazy: the reliability panel only shows for connected sources, so keep it out of the source route chunk.
 const GitSourceReliability = lazy(() =>
@@ -104,9 +106,17 @@ export function GitSourceConnectedView({
       <GitSourceCopyField
         id="git-source-webhook-url-connected"
         label={t('connected.webhookUrl')}
-        value={`${window.location.origin}${source.webhook_url}`}
+        value={absoluteUrl(source.webhook_url)}
         description={t('connected.webhookNote')}
       />
+
+      {source.webhook_secret_grace_until ? (
+        <p className="text-xs text-muted-foreground">
+          {t('connected.graceUntil', {
+            time: formatDateTime(new Date(source.webhook_secret_grace_until)),
+          })}
+        </p>
+      ) : null}
 
       <div className="flex gap-2">
         <Button type="button" size="sm" variant="outline" onClick={onEdit}>

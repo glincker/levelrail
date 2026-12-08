@@ -217,57 +217,20 @@ func (l *authLibMFA) beginLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, msgInvalidBody)
 		return
 	}
-	req.Username = strings.TrimSpace(req.Username)
-	if req.Discoverable && req.Username == "" {
-		l.beginDiscoverableLogin(w, r)
-		return
-	}
-	if req.Username == "" {
+	if !req.Discoverable && strings.TrimSpace(req.Username) == "" {
 		writeError(w, http.StatusBadRequest, "username is required")
 		return
 	}
-	key := loginLimiterKey(r, req.Username)
-	if allowed, retryAfter := rt.passkeyLogin.allow(key); !allowed {
-		w.Header().Set("Retry-After", fmt.Sprintf("%.0f", retryAfter.Seconds()))
-		writeError(w, http.StatusTooManyRequests, "too many attempts, try again later")
-		return
-	}
-	user, err := rt.auth.GetUserByEmail(r.Context(), req.Username)
-	if err != nil {
-		if !errors.Is(err, store.ErrUserNotFound) {
-			rt.internalError(w, "api: passkey login begin: load user failed", err)
-			return
-		}
-		rt.passkeyLogin.recordFailure(key)
-		writeError(w, http.StatusUnauthorized, "no passkey available for this account")
-		return
-	}
-	existing, err := l.mfa.PasskeyList(r.Context(), user.ID)
-	if err != nil && !errors.Is(err, authengine.ErrNotMapped) {
-		l.fail(w, "api: passkey login begin: list credentials failed", user.ID, err)
-		return
-	}
-	if len(existing) == 0 {
-		rt.passkeyLogin.recordFailure(key)
-		writeError(w, http.StatusUnauthorized, "no passkey available for this account")
-		return
-	}
-	options, challenge, err := l.mfa.PasskeyBeginLogin(r.Context())
-	if err != nil {
-		l.fail(w, "api: passkey login begin: library begin failed", user.ID, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, passkeyLoginBeginResponse{SessionID: challenge, Options: options})
+	// The account is never looked up here, so every name gets the same answer.
+	l.beginDiscoverableLogin(w, r)
 }
 
 // beginDiscoverableLogin issues a challenge without naming an account; the authenticator
 // picks the credential, so nothing here depends on which users exist.
 func (l *authLibMFA) beginDiscoverableLogin(w http.ResponseWriter, r *http.Request) {
 	rt := l.rt
-	key := clientIP(r) + "|passkey-discover"
-	if allowed, retryAfter := rt.passkeyLogin.allow(key); !allowed {
-		w.Header().Set("Retry-After", fmt.Sprintf("%.0f", retryAfter.Seconds()))
-		writeError(w, http.StatusTooManyRequests, "too many attempts, try again later")
+	// Every call spends from the budget: a start has no failure to count.
+	if !rt.allowTokenRedeem(w, r, "passkey-discover") {
 		return
 	}
 	options, challenge, err := l.mfa.PasskeyBeginLogin(r.Context())

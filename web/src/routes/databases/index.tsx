@@ -21,6 +21,7 @@ import {
 } from '../../components/DatabasesPage'
 import { DatabaseCards } from '../../components/DatabaseCards'
 import { DatabasesTable } from '../../components/DatabasesTable'
+import { CopyListView } from '../../components/CopyListView'
 import {
   DatabasesFilterBar,
   DatabasesStatusStrip,
@@ -258,6 +259,17 @@ function DatabaseListPage() {
             engines={engines}
             tags={tags}
             onChange={setFilters}
+          />
+          <CopyListView
+            resource="databases"
+            partial={
+              filters.q !== '' ||
+              filters.status !== null ||
+              filters.location !== null ||
+              filters.engines.length > 0 ||
+              filters.tags.length > 0 ||
+              labelSelector !== ''
+            }
           />
           <LabelFilterInput
             value={labelSelector}

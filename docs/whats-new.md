@@ -1,11 +1,22 @@
 ---
 title: "What's new in Levelrail"
 sidebarTitle: "What's new"
-description: "The most useful features from Levelrail 1.6.0 and 1.6.1, each with a short guide: pipelines, recovery, alerts, deploy safety and AI agent sign-in."
+description: "The most useful features from Levelrail 1.6.0 to 1.6.2, each with a short guide: pipelines, recovery, alerts, deploy safety and AI agent sign-in."
 "og:url": "https://docs.levelrail.com/whats-new"
 ---
 
-The features from 1.6.1 and 1.6.0 that are worth trying, grouped by what you want to do. Every line links to the how-to. The full list is in the [changelog](/changelog).
+The features from 1.6.2, 1.6.1 and 1.6.0 that are worth trying, grouped by what you want to do. Every line links to the how-to. The full list is in the [changelog](/changelog).
+
+## New in 1.6.2
+
+<CardGroup cols={2}>
+  <Card title="Sleep when idle" href="/sleep-when-idle">
+    See what is asleep, how fast it wakes and what it saves, and get alerted if a wake fails.
+  </Card>
+  <Card title="Cloudflare Tunnel" href="/cloudflare-tunnel">
+    Publish with no open inbound port: paste a tunnel token, then watch status and logs.
+  </Card>
+</CardGroup>
 
 ## New in 1.6.1
 

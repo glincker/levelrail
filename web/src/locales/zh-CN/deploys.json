@@ -82,7 +82,10 @@
         "resources": "资源",
         "health": "健康检查"
       }
-    }
+    },
+    "lostLabel": "What is lost",
+    "lost": "{{database}}: writes since the snapshot are not restored (unknown, about {{minutes}} minutes of writes). The original database is kept.",
+    "typeToConfirm": "Type {{name}} to confirm"
   },
   "autoRollbackSloBurn": {
     "title": "SLO 消耗时自动回滚",
@@ -338,15 +341,14 @@
     "badgeAsleep": "休眠中",
     "fleetTitle": "休眠的应用",
     "fleetSummary": "{{enabled}} 个应用中有 {{sleeping}} 个休眠",
-    "fleetEmpty": "暂无应用在空闲时休眠。可在应用的部署标签页中开启,以便在无人访问时释放内存。",
+    "fleetEmpty": "暂无应用在空闲时休眠。可在应用的休眠标签页中开启,以便在无人访问时释放内存。",
     "sleepNow": "立即休眠",
     "sleepNowHelp": "立即停止应用,而不是等待空闲时间。下一个请求会启动它。",
     "fleetEmptyShort": "暂无休眠的应用",
-    "fleetReclaimedLabel": "未使用的内存",
     "fleetBrowseApps": "选择应用",
     "fleetAllAwake": "所有开启了休眠的应用目前都处于唤醒状态。",
     "fleetMore": "另有 {{count}} 个处于休眠",
-    "fleetNoLimits": "这些应用没有内存限制,因此无法估算它们释放的内存。请为每个应用设置限制,即可在此查看。",
+    "fleetNoLimits": "这些应用休眠前没有测量用量，因此释放的内存未知。",
     "status": {
       "ready": "可以开启",
       "blocked": "已阻止",
@@ -367,7 +369,6 @@
       "last": "上次唤醒耗时 {{last}}。",
       "overBudget": "唤醒可能超过代理等待的 {{budget}},访问者可能先看到等待页面。"
     },
-    "frees": "休眠时可释放约 {{size}}",
     "checklistLabel": "休眠资格",
     "blockedPrefix": "阻止休眠:",
     "warnPrefix": "警告:",

@@ -10,6 +10,7 @@ import {
 } from '../queries/webhookDeliveries'
 import type { WebhookDelivery } from '../types/webhookDelivery'
 import type { AppDetail } from '../types/appDetail'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Recent inbound webhook deliveries (internal/api/webhook_deliveries.go):
 // what a git provider actually sent to this app's webhook URL, whether
@@ -78,7 +79,7 @@ function DeliveryRow({
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">
-            {new Date(delivery.received_at).toLocaleString()}
+            {formatDateTime(new Date(delivery.received_at))}
           </span>
           <Button
             type="button"

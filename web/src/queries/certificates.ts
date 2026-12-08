@@ -66,6 +66,13 @@ export interface CertificateStatus {
   days_left?: number
   last_renewal?: CertRenewal
   next_retry_at?: string
+  // ocsp_* is the read-only revocation state from the stored staple;
+  // no_responder is neutral (the CA publishes none).
+  ocsp_status?:
+    'good' | 'revoked' | 'unknown' | 'no_staple' | 'stale' | 'no_responder'
+  ocsp_this_update?: string
+  ocsp_next_update?: string
+  ocsp_fetched_at?: string
 }
 
 export async function fetchCertificates(): Promise<CertificateStatus[]> {

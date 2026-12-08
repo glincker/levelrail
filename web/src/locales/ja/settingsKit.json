@@ -1,0 +1,298 @@
+{
+  "row": {
+    "hint": "開いてこの設定を変更します。",
+    "hintWithValue": "開いてこの設定を変更します。現在: {{value}}",
+    "recommended": "推奨",
+    "loading": "値を読み込み中"
+  },
+  "tabs": {
+    "label": "この設定の変更方法",
+    "dashboard": "ダッシュボード",
+    "cli": "CLI",
+    "agent": "エージェント"
+  },
+  "cli": {
+    "missing": "CLI コマンドはまだありません。",
+    "change": "変更",
+    "view": "確認"
+  },
+  "agent": {
+    "label": "エージェント向けの指示",
+    "change": "{{product}} のアプリ {{app}} で「{{setting}}」の設定を変更してください。実行: `{{change}}`。その後 `{{view}}` で確認し、新しい値を報告してください。",
+    "read": "{{product}} のアプリ {{app}} で「{{setting}}」の設定を確認してください。`{{view}}` を実行して値を報告してください。",
+    "changePage": "{{product}} でステータスページの「{{setting}}」設定を変更してください。`{{change}}` を実行し、`{{view}}` で確認して新しい値を報告してください。",
+    "readPage": "{{product}} でステータスページの「{{setting}}」設定を確認してください。`{{view}}` を実行して値を報告してください。"
+  },
+  "fix": {
+    "willDo": "実行内容: {{effect}}",
+    "checking": "修正を確認中",
+    "failed": "修正を適用できませんでした。"
+  },
+  "search": {
+    "deployLabel": "デプロイ設定を検索",
+    "placeholder": "{{label}}（/ キー）",
+    "count_other": "{{count}} 件の設定",
+    "empty": "一致する設定はありません。全体を検索:",
+    "results": "一致する設定"
+  },
+  "palette": {
+    "open": "{{setting}}: 設定を開く"
+  },
+  "titles": {
+    "buildHooks": "ビルドフック",
+    "buildCache": "ビルドキャッシュ",
+    "buildRunner": "ビルドランナー",
+    "port": "ポート",
+    "strategy": "デプロイ戦略",
+    "rolloutPolicy": "ロールアウトポリシー",
+    "hooks": "ライフサイクルフック",
+    "safety": "デプロイの安全設定",
+    "watch": "デプロイ後の監視",
+    "autoRollback": "自動ロールバック",
+    "predeploySnapshot": "デプロイ前スナップショット",
+    "sloBurn": "SLO バーンでのロールバック",
+    "canary": "カナリア",
+    "freeze": "デプロイ凍結",
+    "supplyChain": "脆弱性スキャン",
+    "secretScan": "シークレットスキャン",
+    "imageRetention": "イメージの保持",
+    "appExpiry": "アプリの有効期限",
+    "restartSchedule": "再起動スケジュール",
+    "scheduled": "予約デプロイ",
+    "cancelSuperseded": "古いデプロイの取り消し",
+    "preview": "デプロイプレビュー",
+    "imageAutoUpdate": "イメージの自動更新",
+    "badge": "ステータスバッジ",
+    "githubActions": "GitHub Actions",
+    "ciDeploy": "CI デプロイの信頼設定",
+    "ciTemplates": "CI パイプラインファイル",
+    "healthProbe": "ヘルスプローブ",
+    "sleep": "アイドル時にスリープ"
+  },
+  "chips": {
+    "on": "オン",
+    "off": "オフ",
+    "none": "なし",
+    "never": "なし",
+    "idle": "待機中",
+    "default": "既定",
+    "custom": "カスタム",
+    "auto": "自動",
+    "unavailable": "利用不可",
+    "notify": "通知のみ",
+    "autoRollback": "自動ロールバック",
+    "dryRun": "ドライラン",
+    "pause": "担当者を待つ",
+    "required": "必須",
+    "warn": "警告",
+    "block": "ブロック",
+    "notSet": "未設定",
+    "controlPlane": "コントロールプレーン",
+    "nodePinned": "ノード固定",
+    "port": "ポート {{port}}",
+    "stable": "安定 {{window}}",
+    "frozen": "現在凍結中",
+    "canary": "カナリア {{weight}}%",
+    "scanOn": "スキャン有効、{{gate}}",
+    "gateOff": "ゲートなし",
+    "gateWarn": "警告",
+    "gateCritical": "重大をブロック",
+    "gateHigh": "高以上をブロック",
+    "serverOff": "サーバーで無効",
+    "keep": "{{count}} 件保持",
+    "kept": "保持",
+    "expires": "{{date}} に期限切れ",
+    "expired": "停止済み",
+    "metadata": "メタデータ",
+    "screenshot": "スクリーンショット",
+    "rolling": "ローリング",
+    "recreate": "再作成",
+    "blueGreen": "ブルーグリーン",
+    "replicas": "{{strategy}} x{{count}}",
+    "hooks_other": "フック {{count}} 件",
+    "windows_other": "期間 {{count}} 件",
+    "trusts_other": "信頼設定 {{count}} 件"
+  },
+  "posture": {
+    "title": "安全対策の状態",
+    "score": "推奨 {{total}} 件中 {{on}} 件が有効",
+    "allOn": "推奨の安全対策はすべて有効です。",
+    "loading": "安全対策を確認中",
+    "turnOnSafety": "安定確認期間を有効化",
+    "turnOnWatch": "監視を有効化",
+    "turnOnAutoRollback": "自動ロールバックを有効化",
+    "turnOnSnapshot": "スナップショットを有効化",
+    "setPort": "ポートを設定",
+    "effectSafety": "プラットフォーム既定の安定確認期間を使う",
+    "effectWatch": "監視モードを {{mode}} にする",
+    "effectAutoRollback": "自動ロールバックを有効にする",
+    "effectSnapshot": "デプロイ前スナップショットをオンにする",
+    "openName": "{{name}} を開く: {{state}}"
+  },
+  "pipeline": {
+    "label": "デプロイパイプライン",
+    "onOf": "{{total}} 件中 {{on}} 件オン",
+    "showAll": "すべての段階を表示"
+  },
+  "healthPage": {
+    "state": {
+      "asleep": "スリープ中",
+      "stopped": "停止中",
+      "failing": "異常",
+      "degraded": "低下",
+      "healthy": "正常",
+      "nodeOffline": "ノードがオフライン",
+      "notDeployed": "未デプロイ",
+      "reconciling": "調整中",
+      "noStatus": "状態なし"
+    },
+    "verdict": {
+      "label": "ヘルス判定",
+      "since": "{{time}} から",
+      "tip": "稼働中のリリース、プローブ、再起動、直近のデプロイのうち最も悪い状態です。",
+      "asleepHint": "意図的にスリープ中です。次のリクエストで起動します。",
+      "healthyHint": "対応が必要な項目はありません。",
+      "cli": "ターミナルから",
+      "sinceUnknown": "開始時刻の記録なし"
+    },
+    "fact": {
+      "probeCode": "{{target}} が {{code}} を返します",
+      "probeError": "{{target}} が失敗: {{error}}",
+      "crashloop": "クラッシュループ",
+      "restarts_one": "コンテナ起動後の再起動 {{count}} 回",
+      "restarts_other": "コンテナ起動後の再起動 {{count}} 回",
+      "restartsDay_one": "過去 24 時間に再起動 {{count}} 回",
+      "restartsDay_other": "過去 24 時間に再起動 {{count}} 回",
+      "afterDeploy": "デプロイ {{id}} の後に発生",
+      "deployFailed": "直近のデプロイが失敗",
+      "lastDeploy": "直近のデプロイ {{time}}",
+      "advice_one": "改善できる項目 {{count}} 件",
+      "advice_other": "改善できる項目 {{count}} 件",
+      "log": "直近のエラー: {{line}}"
+    },
+    "action": {
+      "wake": "今すぐ起動",
+      "wakeEffect": "コンテナを今すぐ起動します",
+      "start": "アプリを起動",
+      "startEffect": "停止中のアプリを起動します",
+      "rollback": "{{id}} にロールバック",
+      "rollbackEffect": "イメージ {{image}} を再デプロイします",
+      "rollbackTitle": "{{app}} をロールバックしますか?",
+      "preset": "{{path}} を使う",
+      "presetEffect": "readiness プローブを {{path}} にして保存します",
+      "logs": "ログを開く",
+      "restart": "今すぐ再起動",
+      "restartEffect": "同じイメージでコンテナを作り直します",
+      "editProbe": "プローブを編集",
+      "detect": "プローブを検出",
+      "detecting": "検出中...",
+      "detectNone": "一般的なプローブパスは応答しませんでした。",
+      "raiseMemory": "メモリを増やす",
+      "stopRetrying": "再試行を停止",
+      "stopRetryingEffect": "アプリを停止して再起動を止めます",
+      "deployLog": "デプロイログを開く",
+      "openNode": "ノードを開く",
+      "open": "開く",
+      "noPermission": "このロールではアプリの再起動やデプロイはできません。"
+    },
+    "problems": {
+      "title": "問題",
+      "probe": "プローブ失敗",
+      "crash": "コンテナが再起動を繰り返しています",
+      "restarted": "コンテナが再起動しました",
+      "oom": "メモリ不足 (終了コード {{code}})",
+      "exit": "終了コード {{code}} で終了",
+      "retry": "{{seconds}} 秒後に再試行",
+      "deploy": "直近のデプロイが失敗",
+      "log": "ログにエラー",
+      "condition": "準備できていません"
+    },
+    "charts": {
+      "title": "過去 24 時間",
+      "cpu": "CPU",
+      "memory": "メモリ",
+      "restarts": "再起動",
+      "limit": "上限 {{value}}",
+      "typical": "通常の範囲",
+      "deploy": "デプロイ",
+      "asleep": "スリープ",
+      "tip": "破線はデプロイです。帯はその前の 24 時間の最小値から最大値です。",
+      "empty": "過去 24 時間のサンプルはありません。",
+      "noRestarts": "過去 24 時間の再起動はありません。",
+      "failed": "メトリクスを読み込めませんでした。",
+      "summary": "{{metric}} の 24 時間推移、現在 {{value}}"
+    },
+    "probes": {
+      "title": "プローブ",
+      "readiness": "Readiness プローブ",
+      "liveness": "Liveness プローブ",
+      "startup": "Startup プローブ",
+      "readinessDesc": "応答するまでトラフィックを送りません",
+      "livenessDesc": "固まったコンテナを再起動します",
+      "startupDesc": "起動が遅い場合に liveness を待たせます",
+      "off": "オフ",
+      "tcp": "TCP",
+      "exec": "コマンド",
+      "noReadiness": "Readiness プローブがありません。準備前にトラフィックが送られます。",
+      "sheetTitle": "ヘルスプローブ"
+    },
+    "uptime": {
+      "title": "稼働率",
+      "month": "月",
+      "detail": "{{probes}} 回中 {{failed}} 回失敗、データあり {{days}} 日",
+      "noData": "この月の記録はありません。",
+      "cta": "ステータスページ未登録のため稼働率はありません。",
+      "add": "ステータスページに追加",
+      "failed": "稼働率レポートを読み込めませんでした。",
+      "retry": "再試行"
+    }
+  },
+  "spPage": "ステータスページ",
+  "sp": {
+    "publish": {
+      "title": "公開とタイトル",
+      "desc": "公開ページを有効にして名前を付ける",
+      "help": "公開されるのは選んだ名前と状態だけです。"
+    },
+    "branding": {
+      "title": "ブランディング",
+      "desc": "ロゴ、アクセントカラー、説明、フッター",
+      "help": "入力に合わせてプレビューが更新されます。"
+    },
+    "domain": {
+      "title": "ドメインと SSL",
+      "desc": "DNS と HTTPS を備えた独自サブドメイン",
+      "help": "所有するサブドメインで配信します。各ステップに残りの作業が表示されます。"
+    },
+    "components": {
+      "title": "コンポーネント",
+      "desc": "表示するアプリ、ドメイン、チェックとグループ",
+      "help": "対象は非公開で、公開名のみ表示されます。"
+    },
+    "incidents": {
+      "title": "インシデントとメンテナンス",
+      "desc": "障害と作業予定を告知",
+      "help": "更新はページ、フィード、Webhook、購読メールに反映されます。"
+    },
+    "subscribers": {
+      "title": "メール購読者",
+      "desc": "インシデントメールの受信者",
+      "help": "メールアドレスは機密情報で、権限が必要です。"
+    },
+    "webhooks": {
+      "title": "Webhook",
+      "desc": "自社システム向けの署名付きイベント",
+      "help": "各リクエストは署名され、受信側で検証できます。"
+    },
+    "links": {
+      "title": "リンクとバッジ",
+      "desc": "ページ、フィード、バッジのコピー用コード",
+      "help": "バッジを README やサイトに埋め込めます。"
+    },
+    "uptime": {
+      "title": "稼働率レポート",
+      "desc": "月ごとの稼働率",
+      "help": "ステータスページの監視結果から算出します。"
+    }
+  }
+}

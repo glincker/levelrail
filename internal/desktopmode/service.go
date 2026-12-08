@@ -145,7 +145,8 @@ func (s *Service) exchange(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ttl := s.cfg.TTL(ctx)
-	token, err := s.cfg.Sessions.IssueSessionTTL(ctx, admin, r.UserAgent(), r.RemoteAddr, ttl)
+	// No address is stored: the loopback peer would bind the session to a network the app never leaves.
+	token, err := s.cfg.Sessions.IssueSessionTTL(ctx, admin, r.UserAgent(), "", ttl)
 	if err != nil {
 		s.cfg.Logger.Error("desktop mode: issue session failed", slog.String("error", err.Error()))
 		http.Error(w, "session unavailable", http.StatusInternalServerError)

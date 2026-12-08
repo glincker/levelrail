@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploysafety"
+	"github.com/glincker/levelrail/internal/docker"
 )
 
 const reasonCrashLoopBackOff = deploysafety.ReasonCrashLoopBackOff
@@ -48,6 +49,36 @@ type RestartBackoff struct {
 	// dockerWindow is how far back Docker's own restarts count toward the breaker.
 	dockerWindow time.Duration
 	docker       map[string]*dockerTrack
+	idled        func(container string)
+}
+
+// SetIdleObserver is told of every container removed on purpose by sleep or suspend,
+// so restart counters do not read its next start as a crash.
+func (b *RestartBackoff) SetIdleObserver(fn func(container string)) {
+	if b == nil {
+		return
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.idled = fn
+}
+
+func (b *RestartBackoff) noteIdled(cs []docker.ContainerState) {
+	if b == nil {
+		return
+	}
+	b.mu.Lock()
+	fn := b.idled
+	for _, c := range cs {
+		delete(b.docker, c.Name)
+	}
+	b.mu.Unlock()
+	if fn == nil {
+		return
+	}
+	for _, c := range cs {
+		fn(c.Name)
+	}
 }
 
 // dockerTrack follows one container's Docker RestartCount between passes.

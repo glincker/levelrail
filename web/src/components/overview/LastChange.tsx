@@ -20,10 +20,7 @@ export function LastChange({
 }>) {
   const { t } = useTranslation('appOverview')
   const timeline = useDeployTimeline(latest?.id ?? '')
-  const actor =
-    timeline.data?.trigger.actor ??
-    latest?.author ??
-    (timeline.isLoading ? undefined : t('summary.unknownActor'))
+  const actor = timeline.data?.trigger.actor ?? latest?.author
   const buttonClass = buttonVariants({ size: 'sm' })
   return (
     <div className="flex min-w-0 flex-1 basis-64 flex-wrap items-center justify-end gap-x-3 gap-y-1">
@@ -33,7 +30,7 @@ export function LastChange({
             <span className="font-medium text-foreground">
               {t('summary.lastChange')}
             </span>{' '}
-            {latest.commit_message?.split('\n')[0] ?? t('summary.noMessage')}
+            {latest.commit_message?.split('\n')[0] ?? t('summary.redeploy')}
             {actor ? ` ${t('summary.by', { actor })}` : null}{' '}
             <RelativeTime at={latest.finished_at ?? latest.started_at} live />
           </>

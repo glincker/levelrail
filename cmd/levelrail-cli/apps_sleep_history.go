@@ -75,7 +75,8 @@ func sleepEventDetail(e apiclient.SleepEvent) string {
 	if e.TriggerSource != "" {
 		parts = append(parts, "from "+e.TriggerSource)
 	}
-	if e.IdleMinutes > 0 {
+	// Rows from before manual sleeps dropped the idle time still carry it.
+	if e.IdleMinutes > 0 && e.Reason != "manual" {
 		parts = append(parts, fmt.Sprintf("after %d min idle", e.IdleMinutes))
 	}
 	if e.Detail != "" {
@@ -98,7 +99,65 @@ func printSleepStatusStats(out io.Writer, s apiclient.SleepStats) {
 	if s.LastWokeAt != nil {
 		_, _ = fmt.Fprintf(out, "woke:    %s (%s)\n", humanAgo(*s.LastWokeAt, now), dashIfEmpty(s.LastWakeReason))
 	}
-	_, _ = fmt.Fprintf(out, "asleep:  %s in the last 7 days, %d wakes\n", (time.Duration(s.AsleepSeconds7d) * time.Second).String(), s.WakeCount7d)
+	_, _ = fmt.Fprintf(out, "wakes:   %d in the last 7 days\n", s.WakeCount7d)
+}
+
+func printSleepState(out io.Writer, r appSleepResource, now time.Time) {
+	switch {
+	case r.Sleeping && r.Since != nil:
+		_, _ = fmt.Fprintf(out, "state:   asleep since %s (%s)\n", r.Since.Local().Format(time.RFC3339), humanAgo(*r.Since, now))
+	case !r.Sleeping && r.AwakeSince != nil:
+		_, _ = fmt.Fprintf(out, "state:   awake since %s (%s)\n", r.AwakeSince.Local().Format(time.RFC3339), humanAgo(*r.AwakeSince, now))
+	}
+}
+
+func printSleepSavings(out io.Writer, r appSleepResource) {
+	for _, w := range []struct {
+		label string
+		s     apiclient.SleepSavings
+	}{{"7 days", r.Savings7d}, {"30 days", r.Savings30d}} {
+		if w.s.AsleepSeconds == 0 {
+			continue
+		}
+		_, _ = fmt.Fprintf(out, "%-8s asleep %s, saved %s\n", w.label+":", (time.Duration(w.s.AsleepSeconds) * time.Second).String(), savingsText(w.s))
+	}
+}
+
+func savingsText(s apiclient.SleepSavings) string {
+	if s.MemoryGiBHours == nil {
+		return "unknown (no usage sample before sleep)"
+	}
+	text := fmt.Sprintf("%.2f GiB-hours of memory", *s.MemoryGiBHours)
+	if s.CPUCoreHours != nil {
+		text += fmt.Sprintf(" and %.2f CPU core-hours", *s.CPUCoreHours)
+	}
+	if s.MeasuredSeconds < s.AsleepSeconds {
+		text += fmt.Sprintf(" (measured for %s of it)", (time.Duration(s.MeasuredSeconds) * time.Second).String())
+	}
+	return text
+}
+
+func printSleepSuggestion(out io.Writer, app string, s *apiclient.SleepSuggestion) {
+	if s == nil {
+		return
+	}
+	_, _ = fmt.Fprintf(out, "suggestion: no requests for %s while holding %d MiB; turn on with: %s apps sleep enable %s --after %dm\n",
+		quietPeriod(s.WindowSeconds), s.MemoryBytes>>20, cliProg, app, s.IdleMinutes)
+}
+
+// quietPeriod names a window in its largest whole unit.
+func quietPeriod(seconds int64) string {
+	n, unit := seconds/60, "minute"
+	switch {
+	case seconds >= 86400:
+		n, unit = seconds/86400, "day"
+	case seconds >= 3600:
+		n, unit = seconds/3600, "hour"
+	}
+	if n != 1 {
+		unit += "s"
+	}
+	return fmt.Sprintf("%d %s", n, unit)
 }
 
 func humanAgo(t, now time.Time) string {

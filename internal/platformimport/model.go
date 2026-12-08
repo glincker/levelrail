@@ -16,8 +16,10 @@ const (
 	Heroku   Platform = "heroku"
 	Vercel   Platform = "vercel"
 	Render   Platform = "render"
-	Compose  Platform = "compose"
-	Dokku    Platform = "dokku"
+	// Portainer is read through its stacks API.
+	Portainer Platform = "portainer"
+	Compose   Platform = "compose"
+	Dokku     Platform = "dokku"
 	// Docker is a docker inspect snapshot of one host, no platform API.
 	Docker Platform = "docker"
 	// DockerSSH reads one host's Docker socket through an SSH login, no platform API.

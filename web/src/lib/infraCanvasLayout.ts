@@ -1,3 +1,4 @@
+import { isAsleepStatus } from './appStatus'
 import type {
   ProjectTopologyEdge,
   ProjectTopologyGraph,
@@ -24,7 +25,8 @@ export interface Viewport {
 }
 
 export type CanvasPositions = Record<string, Point>
-export type CanvasHealth = 'healthy' | 'deploying' | 'failed' | 'idle'
+export type CanvasHealth =
+  'healthy' | 'deploying' | 'failed' | 'idle' | 'asleep'
 
 export const NODE_WIDTH = 188
 export const NODE_HEIGHT = 56
@@ -150,6 +152,7 @@ export function nodeIntersects(p: Point, rect: Rect): boolean {
 export function healthOf(node: ProjectTopologyNode): CanvasHealth {
   const s = node.status
   if (!s) return 'idle'
+  if (isAsleepStatus(s)) return 'asleep'
   if (s.variant === 'success') return 'healthy'
   if (s.variant === 'destructive') return 'failed'
   return s.label === 'Reconciling' ? 'deploying' : 'idle'

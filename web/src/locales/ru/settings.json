@@ -238,6 +238,10 @@
       "days_few": "{{count}} дня",
       "days_many": "{{count}} дней",
       "days_other": "{{count}} дня",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
       "agent": "Имя агента (необязательно)",
       "agentPlaceholder": "например, Claude Code",
       "agentTooLong": "Не более 64 символов",
@@ -255,7 +259,11 @@
       "allowChanges": "Разрешить изменения",
       "readOnlyNote": "Только чтение: токен может просматривать приложения, деплои и логи, но ничего не может менять.",
       "allowChangesOn": "Этот токен может менять конфигурацию. Выберите ниже, что именно.",
-      "allowChangesWarning": "Токеном, который может вносить изменения, может злоупотребить любой, у кого он есть, включая ИИ-ассистента, обманутого текстом в логах или значениях окружения. Выдавайте только то, что нужно интеграции."
+      "allowChangesWarning": "Токеном, который может вносить изменения, может злоупотребить любой, у кого он есть, включая ИИ-ассистента, обманутого текстом в логах или значениях окружения. Выдавайте только то, что нужно интеграции.",
+      "minutes_few": "{{count}} minutes",
+      "minutes_many": "{{count}} minutes",
+      "hours_few": "{{count}} hours",
+      "hours_many": "{{count}} hours"
     },
     "devFixtureBadge": "Тестовые данные, только локально",
     "devFixtureRootWarning": "Полный доступ с общеизвестным секретом. Никогда не открывайте этот сервер в сеть.",
@@ -657,8 +665,8 @@
         "description": "Используйте свой ключ API LLM для чат-ассистента платформы."
       },
       "import-platform": {
-        "title": "Импорт с другой платформы",
-        "description": "Перенесите приложения из Coolify, Dokploy или CapRover."
+        "title": "Миграция",
+        "description": "Перенесите приложения и базы данных с другой платформы."
       },
       "general": {
         "title": "Общие",
@@ -1002,6 +1010,18 @@
       "description": "Подключите организацию Azure DevOps по персональному токену доступа для просмотра репозиториев и деплоев по push. Репозитории отображаются как PROJECT/repo.",
       "banner": "Деплои запускаются по push. Превью для pull request и статусы коммитов для Azure DevOps недоступны."
     }
+  },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
   },
   "securityPage": {
     "session": {
@@ -1611,6 +1631,7 @@
       "connected": "Подключён",
       "enabled": "Включён",
       "disabled": "Отключён",
+      "failing": "Сбои ({{streak}})",
       "test": "Тест",
       "sending": "Отправка...",
       "testOk": "Тестовое уведомление отправлено.",
@@ -2086,7 +2107,13 @@
       "deviceRemoving": "Удаление...",
       "deviceRemoveLabel": "Удалить доверенное устройство {{device}}",
       "deviceConfirmTitle": "Удалить доверенное устройство {{device}}?",
-      "deviceConsequence": "Это устройство придётся подтвердить снова при следующем входе."
+      "deviceConsequence": "Это устройство придётся подтвердить снова при следующем входе.",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      }
     },
     "providers": {
       "title": "Привязанные провайдеры входа",
@@ -2240,11 +2267,6 @@
     "routeCount_many": "{{count}} маршрутов",
     "routeCount_other": "{{count}} маршрута",
     "noMatch": "Нет маршрутов по запросу «{{filter}}»."
-  },
-  "importPlatformPage": {
-    "title": "Импорт с другой платформы",
-    "description": "Перенесите приложения и базы данных из Coolify, Dokploy или CapRover. Базы данных и тома начинают пустыми, а повторный запуск пропускает уже импортированное.",
-    "checklistLink": "Открыть чек-лист миграции"
   },
   "builtInRegistryPage": {
     "title": "Реестр контейнеров",
@@ -4711,5 +4733,10 @@
     "fromTo": "С {{before}} до {{after}}",
     "unsized": "Без размера (нет лимитов CPU и памяти): {{names}}",
     "note": "Это оценка, а не счёт. Заявленные лимиты по справочным ценам и простая проверка ёмкости."
-  }
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event"
 }

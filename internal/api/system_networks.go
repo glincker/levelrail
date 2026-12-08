@@ -95,6 +95,7 @@ func (rt *Router) networkInventory(ctx context.Context) (docker.NetworkAdmin, []
 	return admin, views, pool, nil
 }
 
+// handleGetSystemNetworks lists the networks this server uses and what is attached to them.
 func (rt *Router) handleGetSystemNetworks(w http.ResponseWriter, r *http.Request) {
 	_, views, pool, err := rt.networkInventory(r.Context())
 	if err != nil {

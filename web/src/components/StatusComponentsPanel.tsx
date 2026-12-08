@@ -19,6 +19,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { STATUS_LIMITS } from '../lib/statusPageHelpers'
 import { StatusGroupsManager } from './StatusGroupsManager'
+import { AddRunningApps } from './statusSettings/AddRunningApps'
 import {
   useCreateStatusComponent,
   useDeleteStatusComponent,
@@ -234,6 +235,7 @@ export function StatusComponentsPanel() {
   return (
     <div className="space-y-4">
       <StatusGroupsManager />
+      <AddRunningApps />
       <AddComponentForm />
       {isLoading ? (
         <TableSkeleton columnCount={4} rowCount={3} />

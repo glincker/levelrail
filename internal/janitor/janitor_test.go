@@ -422,3 +422,24 @@ func TestAutoReclaimStagesNeverTouchVolumesAndStandDownWhenBusy(t *testing.T) {
 		t.Fatalf("err = %v, want ErrBusy while another pass holds the engine", err)
 	}
 }
+
+func TestStoppedAppImagesSurviveCleanup(t *testing.T) {
+	fs := &fakeStore{quarantine: map[string]store.JanitorQuarantine{}}
+	kd := &keepDocker{fakeDocker: &fakeDocker{}, recs: []docker.ImageRecord{
+		{ID: "sha256:aaaaaaaaaaaaaaaa", SizeBytes: 10, RepoDigests: []string{"registry.example/app@sha256:1"}},
+		{ID: "sha256:dddddddddddddddd", SizeBytes: 30},
+	}}
+	now := time.Now()
+	var removed []string
+	e := newEngine(fs, kd.fakeDocker, 5, nil, &now, &removed)
+	e.Docker = kd
+	e.ProtectedImages = func(context.Context) ([]string, error) {
+		return []string{"docker.example/app:2@sha256:1"}, nil
+	}
+	if _, err := e.Run(context.Background(), Options{Trigger: TriggerManual, Stages: []Stage{StageImages}}); err != nil {
+		t.Fatal(err)
+	}
+	if len(kd.removed) != 1 || kd.removed[0] != "sha256:dddddddddddddddd" || kd.imagesPruned != 0 {
+		t.Fatalf("removed = %v pruned = %d, want only the unprotected image", kd.removed, kd.imagesPruned)
+	}
+}

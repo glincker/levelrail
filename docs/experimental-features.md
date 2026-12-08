@@ -22,7 +22,6 @@ The value is a comma separated list of feature keys. Unknown keys are logged at 
 | `global-environments` | Global environments, environment kinds and switcher |
 | `load-balancer` | Load balancer across an app's replicas |
 | `iac` | Platform as code: `apply`, `diff`, `export` |
-| `cloudflare-tunnel` | Cloudflare Tunnel |
 | `git-push` | Deploy an app with `git push` to a remote on your own server, per-app token ([Git push deploy](/git-push-deploy)), beta |
 | `saml-scim` | SAML single sign-on and SCIM provisioning on the sign-in library ([SAML](/sso-saml), [SCIM](/scim)), beta, not yet verified against a live identity provider |
 | `plugins` | [Plugins](/plugins): signed, operator-approved plugins in locked-down containers, starting with notification channels |
@@ -37,7 +36,7 @@ The value is a comma separated list of feature keys. Unknown keys are logged at 
 | `mcp-http` | [Remote MCP](/mcp) (experimental): a read-only MCP endpoint at `POST /mcp` for bearer token clients |
 | `mail` | [Mail DNS](/mail-dns) (experimental): plan, apply and check the SPF, DKIM, DMARC, MX and related records for email |
 
-Every feature has a switch in Settings, Beta features, and the choice is saved at once. `ai-chat`, `resource-advisor`, `cli-console`, `mobile-api`, `git-push`, `saml-scim`, `canvas`, `cloudflare-tunnel`, `traffic-analytics`, `macos-agent` and `dynamodb` apply live. The rest are wired at server start: the card shows "Restart to apply" with a Restart now button (root, supervised installs), and `levelrail-cli settings beta-features set <feature> on --restart` does the same from the CLI. A feature listed in `APP_EXPERIMENTAL` shows as "Enabled by server setting" and stays on regardless of Settings. Turning a feature off never deletes its data.
+Every feature has a switch in Settings, Beta features, and the choice is saved at once. `ai-chat`, `resource-advisor`, `cli-console`, `mobile-api`, `git-push`, `saml-scim`, `canvas`, `traffic-analytics`, `macos-agent` and `dynamodb` apply live. The rest are wired at server start: the card shows "Restart to apply" with a Restart now button (root, supervised installs), and `levelrail-cli settings beta-features set <feature> on --restart` does the same from the CLI. A feature listed in `APP_EXPERIMENTAL` shows as "Enabled by server setting" and stays on regardless of Settings. Turning a feature off never deletes its data.
 
 Prefer config over the UI? Each card has "Use the CLI or server config instead", which shows the CLI command and the systemd and Docker lines to copy.
 
@@ -62,7 +61,6 @@ Proposed, not in force. A flag leaves this list when its row is met and the evid
 | `plugins` | experimental | Stays experimental: needs a signing and approval review and a sandbox escape review |
 | `mail` | experimental | Stays experimental: needs a run against real DNS providers and a real mail receiver |
 | `mcp-http` | experimental | Stays experimental: read only. OAuth for remote clients exists (see [Remote MCP](/mcp#oauth-for-remote-clients)) but is itself experimental. Needs a real client run and an authz review |
-| `cloudflare-tunnel` | experimental | Stays experimental: reconciler unit tests only and it needs a real account |
 | `access-roles` | experimental | No criteria stated. Proposed: an e2e where a custom role is denied a real action, and an authz review |
 | `global-environments` | experimental | No criteria stated. Proposed: an e2e of the switcher with isolation between environments, and a migration check on an existing install |
 | `ai-control` | experimental | No criteria stated. Proposed: an e2e where admin mode blocks and allows a real agent action, and an authz review |
@@ -73,7 +71,9 @@ Proposed, not in force. A flag leaves this list when its row is met and the evid
 - CLI: the commands are hidden from `--help` and from shell completion, and exit with a usage error naming `APP_EXPERIMENTAL`. The CLI reads its own environment, not the control plane's: set the variable in the shell you run the CLI from, and regenerate any installed completion script after changing it.
 - MCP: the tools are not registered. The MCP server is a separate process and reads its own environment: set the variable there, not only on the control plane.
 - Dashboard: navigation entries, [command palette](/command-palette) entries, `g` shortcuts and in-page pointers are hidden, pages redirect home on direct visits. The dashboard follows the control plane's setting.
-- Reconcilers: the model, [load balancer](/load-balancing) routing and Cloudflare Tunnel controllers do not start.
+- Reconcilers: the model and [load balancer](/load-balancing) routing controllers do not start.
 - Data: nothing is deleted. Turning a feature back on restores it as it was.
+
+[Cloudflare Tunnel](/cloudflare-tunnel) no longer has a switch here. `cloudflare-tunnel` in `APP_EXPERIMENTAL` is ignored.
 
 Set the variable on the control plane with `sudo systemctl edit levelrail` (`[Service]`, then `Environment=APP_EXPERIMENTAL=...`) and restart.

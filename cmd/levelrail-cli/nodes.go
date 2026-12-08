@@ -85,10 +85,14 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesRejoinMesh(prog, rest, stdout, stderr, lookupEnv)
 	case "reenroll-token":
 		return runNodesReenrollToken(prog, rest, stdout, stderr, lookupEnv)
+	case "host-key":
+		return runNodesHostKey(prog, rest, stdout, stderr, lookupEnv)
 	case "revoke-cert":
 		return runNodesRevokeCert(prog, rest, stdout, stderr, lookupEnv)
 	case "security":
 		return runNodesSecurity(prog, rest, stdout, stderr, lookupEnv)
+	case "certs":
+		return runNodesCerts(prog, rest, stdout, stderr, lookupEnv)
 	case "cert":
 		return runNodesCert(prog, rest, stdout, stderr, lookupEnv)
 	case "providers":
@@ -206,6 +210,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes mesh [flags]                                           show this control plane's live WireGuard mesh state and peers
   %[1]s nodes rotate-key <id> [flags]                                rotate a node's WireGuard key (local or remote)
   %[1]s nodes rejoin-mesh <id> [flags]                               force an immediate mesh resync for a peer that looks stuck
+  %[1]s nodes host-key [accept] <node> [flags]                          show the pinned ssh host key and any changed key, or accept it with step-up
   %[1]s nodes reenroll-token <id> [flags]                            mint a one-time token to re-issue a node's agent certificate, shown once
   %[1]s nodes revoke-cert <id> [flags]                               revoke a node's agent certificate and disconnect it
   %[1]s nodes security <id> [--rejected] [flags]                     show how a node's agent is verified: fingerprints, renewal, recent security events

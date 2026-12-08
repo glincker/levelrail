@@ -55,6 +55,9 @@
       "seed": "Seed: eine Kopie des neuesten Backups einer benannten Datenbank",
       "seedName": "Seed-Datenbank",
       "seedHint": "Leer verwendet die der App zugeordnete Datenbank.",
+      "seedMask": "Require masked data",
+      "seedMaskHint": "Seed from a masked copy using the database's masking rules. Refused if it has none.",
+      "seedUnmaskedWarning": "Seeds real rows, add a mask profile.",
       "sharedWarning": "Jede Vorschau, auch nicht geprüfte Branches, kann Produktionsdaten lesen und ändern."
     },
     "exposure": {

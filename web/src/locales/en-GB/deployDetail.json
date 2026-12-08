@@ -41,5 +41,25 @@
       "blocked": "blocked",
       "unverified": "not verified"
     }
+  },
+  "share": {
+    "button": "Share link",
+    "hint": "Creates a read-only link to this deploy log that opens without an account. Secrets are masked.",
+    "ttl": "Link lifetime",
+    "create": "Create link",
+    "link": "Share link",
+    "copy": "Copy link",
+    "copyFailed": "Could not copy the link",
+    "shownOnce": "Shown once. Copy it now.",
+    "row": "Expires {{expires}}, {{views}} views",
+    "revoke": "Revoke"
+  },
+  "deployRail": {
+    "status": {
+      "canceled": "Cancelled"
+    },
+    "result": {
+      "canceled": "Cancelled"
+    }
   }
 }

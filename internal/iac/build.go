@@ -243,6 +243,8 @@ func buildOne(d *Document, opts Options, s *issueSink) *Resource {
 		}
 	case KindNode:
 		r.Fields = buildNode(d, s)
+	case KindConnectionProfile:
+		r.Fields = buildConnectionProfile(d, s)
 	case KindSetting:
 		r.Fields = buildSetting(d, s)
 	case KindDatabase:

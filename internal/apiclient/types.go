@@ -732,6 +732,16 @@ type CloudflareTunnelResource struct {
 	HasToken bool   `json:"has_token"`
 	Status   string `json:"status"`
 	Message  string `json:"message,omitempty"`
+	Network  string `json:"network,omitempty"`
+	// Subnet and Commands are set only while status is "degraded".
+	Subnet   string   `json:"subnet,omitempty"`
+	Commands []string `json:"commands,omitempty"`
+}
+
+// CloudflareTunnelLogsResource is GET /api/v1/settings/cloudflare-tunnel/logs.
+type CloudflareTunnelLogsResource struct {
+	Available bool   `json:"available"`
+	Logs      string `json:"logs"`
 }
 
 // UpdateCloudflareTunnelRequest mirrors internal/api's
@@ -2177,9 +2187,11 @@ type GitSourceResource struct {
 	// WebhookRegistration is the outcome of registering the webhook on the provider.
 	WebhookRegistration *GitWebhookRegistrationResource `json:"webhook_registration,omitempty"`
 	// Poll is the missed-webhook poller's view of the source.
-	Poll           *GitPollStatusResource `json:"poll,omitempty"`
-	WebhookSecret  string                 `json:"webhook_secret,omitempty"`
-	PreviewEnabled bool                   `json:"preview_enabled"`
+	Poll          *GitPollStatusResource `json:"poll,omitempty"`
+	WebhookSecret string                 `json:"webhook_secret,omitempty"`
+	// WebhookSecretGraceUntil is when the previous secret stops verifying, RFC 3339, empty outside a grace window.
+	WebhookSecretGraceUntil string `json:"webhook_secret_grace_until,omitempty"`
+	PreviewEnabled          bool   `json:"preview_enabled"`
 	// PostPRComments mirrors store.GitSource.PostPRComments: the opt-in
 	// toggle for a preview deploy's GitHub PR comment/commit status, set
 	// via SetPreviewPostPRComments (preview-settings, same route as
@@ -2416,6 +2428,7 @@ type NotificationChannelResource struct {
 	// CLI login expired unapproved.
 	NotifyDeviceLoginExpired bool   `json:"notify_device_login_expired"`
 	MessageTemplate          string `json:"message_template"`
+	FailingStreak            int    `json:"failing_streak"`
 	CreatedAt                string `json:"created_at"`
 	UpdatedAt                string `json:"updated_at"`
 }
@@ -3568,6 +3581,18 @@ type NodeResource struct {
 	PlacedDatabases []string          `json:"placed_databases,omitempty"`
 	Labels          map[string]string `json:"labels,omitempty"`
 	Taints          []NodeTaint       `json:"taints,omitempty"`
+	// SSHHostKey is set while a changed ssh host key waits for an explicit accept.
+	SSHHostKey *NodeSSHHostKey `json:"ssh_host_key,omitempty"`
+}
+
+// NodeSSHHostKey is the pinned and pending ssh host key of a node.
+type NodeSSHHostKey struct {
+	NodeID        string     `json:"node_id,omitempty"`
+	Pinned        string     `json:"pinned"`
+	Pending       string     `json:"pending,omitempty"`
+	PendingType   string     `json:"pending_type,omitempty"`
+	PendingSeenAt *time.Time `json:"pending_seen_at,omitempty"`
+	Mismatch      bool       `json:"mismatch"`
 }
 
 // NodeAlertStatusResource mirrors internal/api's nodeAlertStatusResource
@@ -4168,8 +4193,18 @@ type MetricPointResource struct {
 // AppMetricsResource mirrors internal/api's metricsResponse
 // (internal/api/metrics.go).
 type AppMetricsResource struct {
-	Metric string                `json:"metric"`
-	Points []MetricPointResource `json:"points"`
+	Metric  string                 `json:"metric"`
+	Points  []MetricPointResource  `json:"points"`
+	Markers []MetricMarkerResource `json:"markers,omitempty"`
+}
+
+// MetricMarkerResource is one deploy, rollback or config change in a metrics window.
+type MetricMarkerResource struct {
+	At       time.Time `json:"at"`
+	Kind     string    `json:"kind"`
+	DeployID string    `json:"deploy_id"`
+	Commit   string    `json:"commit,omitempty"`
+	Actor    string    `json:"actor,omitempty"`
 }
 
 // AppResourceUsageResource mirrors internal/api's
@@ -4347,6 +4382,15 @@ type AuditAnchorStatus struct {
 	Queued          int    `json:"queued"`
 }
 
+// AuditAnchorKey mirrors auditanchor.KeyInfo: the public half only.
+type AuditAnchorKey struct {
+	Algorithm   string `json:"algorithm"`
+	KeyID       string `json:"key_id"`
+	PublicKey   string `json:"public_key"`
+	Fingerprint string `json:"fingerprint"`
+	InstallID   string `json:"install_id"`
+}
+
 // AuditAnchorReport mirrors store.AuditAnchorReport.
 type AuditAnchorReport struct {
 	OK         bool                `json:"ok"`
@@ -4416,6 +4460,16 @@ type DeployAttemptResource struct {
 	// Phase is the stored attempt status when GetDeploy reports a derived
 	// Status (building, rolling_out, failed).
 	Phase string `json:"phase,omitempty"`
+	// Provenance is the attested builder and source commit, unsigned display data.
+	Provenance *DeployProvenance `json:"provenance,omitempty"`
+}
+
+// DeployProvenance mirrors internal/api's deployProvenanceResource.
+type DeployProvenance struct {
+	Builder   string `json:"builder,omitempty"`
+	SourceURI string `json:"source_uri,omitempty"`
+	Commit    string `json:"commit,omitempty"`
+	Match     *bool  `json:"match,omitempty"`
 }
 
 // DeployRetry mirrors internal/api's retryResource.
@@ -4560,6 +4614,11 @@ type CertificateResource struct {
 	// LastRenewal is the last issue or renewal attempt.
 	LastRenewal *CertRenewal `json:"last_renewal,omitempty"`
 	NextRetryAt *time.Time   `json:"next_retry_at,omitempty"`
+	// OCSPStatus is good, revoked, unknown, no_staple, stale or no_responder.
+	OCSPStatus     string     `json:"ocsp_status,omitempty"`
+	OCSPThisUpdate *time.Time `json:"ocsp_this_update,omitempty"`
+	OCSPNextUpdate *time.Time `json:"ocsp_next_update,omitempty"`
+	OCSPFetchedAt  *time.Time `json:"ocsp_fetched_at,omitempty"`
 }
 
 // RenewCertificateResource mirrors internal/api's

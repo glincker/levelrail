@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   FingerprintPatternGlassIcon,
   TriangleAlertGlassIcon,
@@ -6,10 +6,7 @@ import {
 import {
   canOfferPasskeySignIn,
   isConditionalPasskeyAvailable,
-  useBeginPasskeyLogin,
   useDiscoverablePasskeyLogin,
-  useFinishPasskeyLogin,
-  type PasskeyLoginChallenge,
 } from '../queries/passkeys'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -28,10 +25,10 @@ import {
 import { classifyPasskeyError } from '../lib/passkeyErrors'
 import { NewDeviceApprovalWait } from './NewDeviceApprovalWait'
 import { ResumedApprovalWait } from './ResumedApprovalWait'
+import { SignInOtherWays } from './SignInOtherWays'
 
 type Step =
   | { kind: 'username' }
-  | { kind: 'passkey'; challenge: PasskeyLoginChallenge }
   | { kind: 'password' }
   | { kind: 'code' }
   | {
@@ -42,15 +39,14 @@ type Step =
     }
   | { kind: 'resume'; id: string }
 
-// Progressive sign-in: a username first, then whichever method that
-// account actually has, instead of a password field and a passkey
-// button both shown up front. beginPasskeyLogin doubles as the
-// detection call (see queries/passkeys.ts), no separate endpoint.
+// A username first, then the password. Passkeys come from autofill and the
+// passkey button, so a typed name is never sent to look them up.
 export function SignInFlow({
   username,
   onUsernameChange,
   resumeApprovalId,
   initialApproval,
+  providers,
 }: {
   username: string
   onUsernameChange: (value: string) => void
@@ -58,6 +54,8 @@ export function SignInFlow({
   resumeApprovalId?: string
   // An approval hold handed in by a sign-in started outside this flow.
   initialApproval?: ApprovalRequiredResponse
+  // Provider buttons, shown with the entry steps only.
+  providers?: ReactNode
 }) {
   const [step, setStep] = useState<Step>(
     initialApproval
@@ -71,26 +69,27 @@ export function SignInFlow({
         ? { kind: 'resume', id: resumeApprovalId }
         : { kind: 'username' },
   )
-  const begin = useBeginPasskeyLogin()
   const discoverable = useDiscoverablePasskeyLogin()
   const conditionalAbort = useRef<AbortController | null>(null)
-  const finish = useFinishPasskeyLogin()
   const { t } = useTranslation('signIn')
   const { t: tp } = useTranslation('passkeys')
   const options = useQuery(loginOptionsQueryOptions())
   const offerPasskeys = canOfferPasskeySignIn(options.data?.passkeys)
-  const codeLink = options.data?.code_login ? (
-    <Button
-      type="button"
-      variant="link"
-      className="w-full text-xs text-muted-foreground"
-      onClick={() => {
-        setStep({ kind: 'code' })
-      }}
-    >
-      {t('code.useCode')}
-    </Button>
-  ) : null
+  const otherWays = (
+    <>
+      {providers}
+      <SignInOtherWays
+        username={username}
+        onUseCode={
+          options.data?.code_login
+            ? () => {
+                setStep({ kind: 'code' })
+              }
+            : undefined
+        }
+      />
+    </>
+  )
 
   function handleDiscoverableResult(
     result: AuthUser | ApprovalRequiredResponse,
@@ -160,6 +159,7 @@ export function SignInFlow({
       <CodeLoginForm
         username={username}
         onUsernameChange={onUsernameChange}
+        noEmail={options.data?.email_configured === false}
         onBack={() => {
           setStep({ kind: 'username' })
         }}
@@ -168,150 +168,87 @@ export function SignInFlow({
   }
 
   function handleContinue() {
-    const trimmed = username.trim()
-    if (trimmed === '') {
-      return
-    }
-    if (!offerPasskeys) {
+    if (username.trim() !== '') {
       setStep({ kind: 'password' })
-      return
     }
-    begin.mutate(trimmed, {
-      onSuccess: (challenge) => {
-        setStep({ kind: 'passkey', challenge })
-      },
-      // Any failure of the passkey check (no passkey, passkeys not configured
-      // on this server, a network error) falls back to the password: a
-      // passkey must never be the only way in.
-      onError: () => {
-        setStep({ kind: 'password' })
-      },
-    })
   }
 
   function backToUsername() {
     setStep({ kind: 'username' })
   }
 
-  if (step.kind === 'username') {
-    return (
-      <form
-        className="space-y-4"
-        onSubmit={(e) => {
-          // Native submit: browsers skip it while an IME composition is active.
-          e.preventDefault()
-          handleContinue()
-        }}
-      >
-        <Field>
-          <FieldLabel htmlFor="login-username">Username</FieldLabel>
-          <Input
-            id="login-username"
-            name="username"
-            autoComplete={offerPasskeys ? 'username webauthn' : 'username'}
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            value={username}
-            onChange={(e) => {
-              onUsernameChange(e.target.value)
-            }}
-          />
-        </Field>
-        <Button
-          type="submit"
-          className="w-full disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
-          disabled={begin.isPending || username.trim() === ''}
-        >
-          {begin.isPending ? 'Checking...' : 'Continue'}
-        </Button>
-        {offerPasskeys ? (
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            disabled={
-              discoverable.isPending && !discoverable.variables?.conditional
-            }
-            onClick={handlePasskeyButton}
-          >
-            <FingerprintPatternGlassIcon size="1.4em" />
-            {t('passkey.discoverable')}
-          </Button>
-        ) : null}
-        {discoverable.isError && !discoverable.variables?.conditional ? (
-          <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertDescription>
-              {tp(`errors.${classifyPasskeyError(discoverable.error)}`)}
-            </AlertDescription>
-          </Alert>
-        ) : null}
-        {codeLink}
-      </form>
-    )
-  }
-
-  if (step.kind === 'passkey') {
-    const challenge = step.challenge
-    return (
-      <div className="space-y-3">
-        {finish.isError ? (
-          <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertDescription>
-              {tp(`errors.${classifyPasskeyError(finish.error)}`)}
-            </AlertDescription>
-          </Alert>
-        ) : null}
+  const discoverableError =
+    discoverable.isError && !discoverable.variables?.conditional
+      ? classifyPasskeyError(discoverable.error)
+      : null
+  const passkeyOption = (
+    <>
+      {offerPasskeys && !isDismissed(discoverableError) ? (
         <Button
           type="button"
+          variant="outline"
           className="w-full"
-          disabled={finish.isPending}
-          onClick={() => {
-            finish.mutate(challenge, {
-              onSuccess: (result) => {
-                if (isApprovalRequired(result)) {
-                  setStep({
-                    kind: 'approval',
-                    id: result.approval_id,
-                    expiresAt: result.approval_expires_at,
-                    match: result.approval_match,
-                  })
-                }
-              },
-            })
-          }}
+          disabled={
+            discoverable.isPending && !discoverable.variables?.conditional
+          }
+          onClick={handlePasskeyButton}
         >
           <FingerprintPatternGlassIcon size="1.4em" />
-          {finish.isPending
-            ? 'Waiting for passkey...'
-            : `Sign in as ${username.trim()}`}
+          {t('passkey.discoverable')}
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          className="w-full"
-          onClick={() => {
-            setStep({ kind: 'password' })
+      ) : null}
+      {isDismissed(discoverableError) ? (
+        <PasskeyDismissed
+          kind={discoverableError}
+          onRetry={handlePasskeyButton}
+        />
+      ) : discoverableError ? (
+        <Alert variant="destructive">
+          <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
+          <AlertDescription>
+            {tp(`errors.${discoverableError}`)}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+    </>
+  )
+
+  if (step.kind === 'username') {
+    return (
+      <div className="space-y-3">
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            // Native submit: browsers skip it while an IME composition is active.
+            e.preventDefault()
+            handleContinue()
           }}
         >
-          Use your password instead
-        </Button>
-        <Button
-          type="button"
-          variant="link"
-          className="w-full text-xs text-muted-foreground"
-          onClick={backToUsername}
-        >
-          Not you?
-        </Button>
+          <Field>
+            <FieldLabel htmlFor="login-username">Username</FieldLabel>
+            <Input
+              id="login-username"
+              name="username"
+              autoComplete={offerPasskeys ? 'username webauthn' : 'username'}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={username}
+              onChange={(e) => {
+                onUsernameChange(e.target.value)
+              }}
+            />
+          </Field>
+          <Button
+            type="submit"
+            className="w-full disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+            disabled={username.trim() === ''}
+          >
+            Continue
+          </Button>
+          {passkeyOption}
+        </form>
+        {otherWays}
       </div>
     )
   }
@@ -337,7 +274,7 @@ export function SignInFlow({
           })
         }}
       />
-      {codeLink}
+      {passkeyOption}
       <Button
         type="button"
         variant="link"
@@ -345,6 +282,35 @@ export function SignInFlow({
         onClick={backToUsername}
       >
         Not you?
+      </Button>
+      {otherWays}
+    </div>
+  )
+}
+
+type DismissedKind = 'cancelled' | 'timeout'
+
+function isDismissed(kind: string | null): kind is DismissedKind {
+  return kind === 'cancelled' || kind === 'timeout'
+}
+
+// A closed or timed out prompt is a choice, not a failure.
+function PasskeyDismissed({
+  kind,
+  onRetry,
+}: {
+  kind: DismissedKind
+  onRetry: () => void
+}) {
+  const { t } = useTranslation('signIn')
+  return (
+    <div
+      role="status"
+      className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2"
+    >
+      <p className="text-sm text-muted-foreground">{t(`passkey.${kind}`)}</p>
+      <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+        {t('passkey.retry')}
       </Button>
     </div>
   )

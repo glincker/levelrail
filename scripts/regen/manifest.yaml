@@ -8,8 +8,16 @@ entries:
     kind: generator
     run: ["go:./scripts/gen-api-reference"]
     check_run: ["go:./scripts/gen-api-reference", "--check"]
-    inputs: ["internal/api/routes*.go", "brand.yaml", "scripts/gen-api-reference/**"]
+    inputs: ["internal/api/routes*.go", "brand.yaml", "scripts/gen-api-reference/**", "internal/api/openapi_response_schemas.json"]
     outputs: ["docs/api-reference.md", "internal/api/openapi_gen.go", "docs/public/openapi.json"]
+    deterministic: content
+
+  - id: api-response-schemas
+    kind: generator
+    run: ["go", "test", "./internal/api", "-run", "OpenAPIResponseSchemasFile", "-update-response-schemas"]
+    check_run: ["go", "test", "./internal/api", "-run", "OpenAPIResponseSchemasFile"]
+    inputs: ["internal/api/openapi_types.go", "internal/openapischema/**"]
+    outputs: ["internal/api/openapi_response_schemas.json"]
     deterministic: content
 
   - id: go-sdk
@@ -129,6 +137,14 @@ entries:
     outputs: ["internal/clitree/dispatched_gen.go"]
     deterministic: content
     note: verb set only; the nesting in internal/clitree/tree.go stays hand-written, TestCommandTree_MatchesDispatchSwitches compares both
+
+  - id: cli-api-parity
+    kind: generator
+    run: ["go:./scripts/gen-cli-api-parity"]
+    check_run: ["go:./scripts/gen-cli-api-parity", "--check"]
+    inputs: ["cmd/levelrail-cli/*.go", "internal/apiclient/*.go", "internal/api/openapi_gen.go", "scripts/gen-cli-api-parity/**"]
+    outputs: ["docs/cli-api-parity.md"]
+    deterministic: content
 
   - id: errorcodes
     kind: generator

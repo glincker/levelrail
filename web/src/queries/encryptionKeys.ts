@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { EnvApiError } from './envProtection'
+import { useApiMutation } from './useApiMutation'
 
 export const ENCRYPTION_KEYS_STEP_UP_APP = 'encryption-keys'
 
@@ -161,5 +162,72 @@ export function useUpdateKeyPolicy() {
     },
     onSuccess: (status) =>
       queryClient.setQueryData(encryptionKeyKeys.status, status),
+  })
+}
+
+// Matches internal/secrets DrillReport: names and counts, never values.
+export interface KeyDrillReport {
+  active_fingerprint: string
+  total: number
+  ok: number
+  failed: number
+  namespaces: { namespace: string; total: number; ok: number; failed: number }[]
+  failed_names: string[]
+  candidate?: {
+    fingerprint: string
+    same_as_active: boolean
+    namespaces: number
+    unwrapped: number
+    rewrap_ok: number
+  }
+}
+
+// Matches internal/secrets EscrowReport.
+export interface KeyEscrowReport {
+  path: string
+  exists: boolean
+  readable: boolean
+  fingerprint?: string
+  active_fingerprint: string
+  match: boolean
+  problem?: string
+}
+
+// Both calls throw EnvApiError so useStepUpGate can catch step_up_required.
+export async function runKeyDrill(
+  candidateKeyFile: string,
+): Promise<KeyDrillReport> {
+  const res = await fetch('/api/v1/system/encryption-keys/drill', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(
+      candidateKeyFile ? { candidate_key_file: candidateKeyFile } : {},
+    ),
+  })
+  if (!res.ok) await failure(res, `key drill failed: ${res.status}`)
+  return (await res.json()) as KeyDrillReport
+}
+
+export async function checkKeyBackup(path: string): Promise<KeyEscrowReport> {
+  const res = await fetch('/api/v1/system/encryption-keys/escrow-check', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(path ? { path } : {}),
+  })
+  if (!res.ok) await failure(res, `backup check failed: ${res.status}`)
+  return (await res.json()) as KeyEscrowReport
+}
+
+export function useKeyDrill() {
+  return useApiMutation<KeyDrillReport, string>({
+    fn: runKeyDrill,
+    invalidate: [],
+  })
+}
+
+export function useKeyBackupCheck() {
+  return useApiMutation<KeyEscrowReport, string>({
+    fn: checkKeyBackup,
+    invalidate: [],
   })
 }

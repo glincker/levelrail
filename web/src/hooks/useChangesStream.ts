@@ -7,6 +7,7 @@ import {
   type ChangeTopic,
 } from '../queries/changeTopics'
 import { startIdlePause } from '../lib/idlePause'
+import { applyPingSlowMs } from '../lib/slowLoadHint'
 import { checkSessionGone } from '../lib/authBoot'
 import { setChangeStreamHealthy, setStreamPolicy } from '../lib/pollTier'
 
@@ -137,6 +138,7 @@ export function useChangesStream(enabled: boolean): void {
       }
       es.addEventListener('ping', (m: MessageEvent<string>) => {
         const ping = parsePing(m.data)
+        applyPingSlowMs(m.data)
         heartbeatMs = ping.heartbeatMs ?? heartbeatMs
         idleMs = ping.idleMs ?? idleMs
         setStreamPolicy({

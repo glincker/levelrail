@@ -50,6 +50,7 @@ var kindInfos = map[string]kindInfo{
 	"doctor":                    {"Check failed: %s", "Open Status and read the check", linkStatus, false},
 	"update":                    {"A new version is available", "Review the release and update", linkUpdates, false},
 	KindNodeFailure:             {"Node %s has failed", "Open the node and decide what happens to its apps", linkNodes, false},
+	KindNodeHostKey:             {"SSH host key of %s changed", "Verify the new fingerprint on the machine, then accept it", linkNodes, false},
 	KindNodeReenroll:            {"Node %s needs to be re-enrolled", "Open the node and use Re-enroll", linkNodes, false},
 	KindDeviceLogin:             {"CLI login from %s is waiting", "Compare the code and approve or deny it", linkCLI, false},
 	KindDeviceLoginResolved:     {"CLI login from %s", "Run the CLI login again if you still need it", linkCLI, false},
@@ -62,6 +63,7 @@ var kindInfos = map[string]kindInfo{
 	KindGitTokenExpiring:        {"A git access token expires soon", "Rotate the token or paste a new one before it expires", linkGitConns, false},
 	KindDataCopy:                {"Data copy into %s needs attention", "Open the database and retry the copy", linkDBs, true},
 	KindBackupOverdue:           {"Backup of %s is overdue", "Open the database and run a backup", linkDBs, true},
+	KindRestoreDrillFailed:      {"Restore drill of %s failed", "Open the database, read the drill error and run the drill again", linkDBs, true},
 	KindInvites:                 {"Invitations are waiting", "Open Users and resend or revoke them", linkUsers, false},
 	KindLoginCode:               {"Sign-in code requested from %s", "Show the code only if you asked for it", linkSecurity, false},
 	KindLoginApproval:           {"New browser sign-in from %s is waiting", "Approve it only if it is you, otherwise deny it", linkSecurity, false},
@@ -86,6 +88,7 @@ var kindInfos = map[string]kindInfo{
 	KindAdvisoryMatch:           {"%s match a known advisory", "Open the advisories tab, then refresh each app onto a fixed image", linkCenter + "?tab=advisories", false},
 	KindFirewallAttackSuggested: {"Blocked traffic is spiking", "Open the firewall and turn on attack mode if this is an attack", linkFirewall, false},
 	KindUncleanRestart:          {"Control plane restarted after an unclean stop", "Open Doctor, read the Control plane protection row and the host memory rows", linkStatus, false},
+	KindLogBudgetNear:           {"Logs of %s are close to their budget", "Raise the app log budget or reduce what it logs, the oldest lines are trimmed at the limit", linkApps, true},
 	KindAccessReviewOverdue:     {"Access review %s is overdue", "Open the compliance tab and finish the review", linkCenter + "?tab=compliance", false},
 }
 

@@ -2,10 +2,15 @@ import { useState } from 'react'
 import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { CopyGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import {
+  CheckGlassIcon,
+  CopyGlassIcon,
+  TriangleAlertGlassIcon,
+} from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ApiError, isDemoFinalError } from '../lib/apiError'
+import { errorReport } from '../lib/errorReport'
 import { useErrorText } from '../lib/errorText'
 import { useApplyFix } from '../queries/fixit'
 import { dockerIntegrationKeys } from '../queries/dockerIntegration'
@@ -25,6 +30,7 @@ export function ApiErrorAlert({
   const qc = useQueryClient()
   const apply = useApplyFix()
   const [copied, setCopied] = useState(false)
+  const [detailsCopied, setDetailsCopied] = useState(false)
   const api = error instanceof ApiError ? error : undefined
   const { message, action, raw } = useErrorText()(error)
 
@@ -44,6 +50,15 @@ export function ApiErrorAlert({
       .writeText(id)
       .then(() => {
         setCopied(true)
+      })
+      .catch(() => undefined)
+  }
+
+  function copyDetails() {
+    void navigator.clipboard
+      .writeText(errorReport(error, t('routeError.detailsHeader')))
+      .then(() => {
+        setDetailsCopied(true)
       })
       .catch(() => undefined)
   }
@@ -101,6 +116,14 @@ export function ApiErrorAlert({
                 : t('apiError.requestId', { id: api.requestId })}
             </Button>
           ) : null}
+          <Button type="button" size="sm" variant="ghost" onClick={copyDetails}>
+            {detailsCopied ? (
+              <CheckGlassIcon size="1.4em" aria-hidden="true" />
+            ) : (
+              <CopyGlassIcon size="1.4em" aria-hidden="true" />
+            )}
+            {detailsCopied ? t('routeError.copied') : t('routeError.copy')}
+          </Button>
         </div>
         {apply.isError ? <p>{t('apiError.fixFailed')}</p> : null}
       </AlertDescription>

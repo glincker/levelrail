@@ -13,7 +13,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Levelrail documentation](/index): Levelrail is an open source, self-hosted deployment platform in one Go binary: git deploys, templates, databases, TLS, backups, observability and MCP.
 - [What is Levelrail](/what-is-levelrail): Levelrail is a self-hosted control plane that runs apps, databases, domains, TLS, backups and logs on your own servers or cloud accounts, with CLI, API and MCP.
 - [All features](/features): Every Levelrail feature by area, with a docs link and a stable, beta or experimental label for each.
-- [What's new in Levelrail](/whats-new): The most useful features from Levelrail 1.6.0 and 1.6.1, each with a short guide: pipelines, recovery, alerts, deploy safety and AI agent sign-in.
+- [What's new in Levelrail](/whats-new): The most useful features from Levelrail 1.6.0 to 1.6.2, each with a short guide: pipelines, recovery, alerts, deploy safety and AI agent sign-in.
+- [Sleep when idle](/sleep-when-idle): Idle apps stop and use no memory or CPU, then wake on the next request. Turn it on per app from the dashboard, CLI or an AI agent.
+- [Cloudflare Tunnel](/cloudflare-tunnel): Publish apps and the dashboard through your Cloudflare account with no open inbound port. Paste a tunnel token and Levelrail runs the connector.
 - [Frequently asked questions](/faq): Short answers to the most common questions about Levelrail, a self-hosted deployment platform, with a docs link and a stable, beta or experimental label where one applies.
 - [First 15 minutes](/first-15-minutes): A short checklist for a new server: install Levelrail, open the setup link, turn on HTTPS, deploy an app, take a first backup and run the doctor check.
 - [What you need before you start](/what-you-need): A plain-language checklist for installing Levelrail: a Linux server, a few ports, and optionally a domain. No Kubernetes, no prior DevOps experience.
@@ -89,6 +91,22 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 
 ## How-to guides
 
+### How-to
+
+- [How-to guides](/how-to/index): Step-by-step guides with screenshots for common Levelrail tasks: deploy, domains, secrets, logs, backups, rollbacks, alerts and more.
+- [How to deploy a Docker app with Levelrail](/how-to/deploy-a-docker-app): Deploy any Docker image to your own server with Levelrail. Set the image and port, wait for the health check, then open the running app.
+- [How to deploy from Git with Levelrail](/how-to/deploy-from-git): Connect a Git repository and branch to a Levelrail app so every push deploys. Works with GitHub, GitLab, Bitbucket, Gitea or a repository URL.
+- [How to add a domain with HTTPS to Levelrail](/how-to/add-a-domain-with-https): Point your own domain at a Levelrail server, add it to an app and get a free HTTPS certificate. Includes the DNS record and check commands.
+- [How to set environment variables and secrets in Levelrail](/how-to/set-environment-variables-and-secrets): Set plain environment variables and encrypted secrets for a Levelrail app, apply the change and restart. Dashboard steps and CLI commands included.
+- [How to view and search app logs in Levelrail](/how-to/view-logs): Open an app's logs in Levelrail, search them by text or time window, and follow a live tail from the dashboard or with the CLI.
+- [How to back up a database in Levelrail](/how-to/back-up-a-database): Take a backup of a Levelrail database to your S3-compatible backup target, verify it, and check the history. Dashboard and CLI steps.
+- [How to roll back a deploy in Levelrail](/how-to/roll-back-a-deploy): Put an earlier working release of a Levelrail app live again. Roll back from the deploy history in the dashboard or with one CLI command.
+- [How to set up alerts in Levelrail](/how-to/set-up-alerts): Connect a notification channel, send a test message and create an alert rule for an app in Levelrail. Dashboard and CLI steps with examples.
+- [How to publish a status page with Levelrail](/how-to/publish-a-status-page): Turn on a public Levelrail status page, choose the components it shows and post incidents to visitors. Dashboard and CLI steps with examples.
+- [How to add another server (node) to Levelrail](/how-to/add-another-server): Enroll a second server as a Levelrail node so it can run apps. Mint a join token, run the installer on the server and confirm it shows online.
+- [How to install a one-click template in Levelrail](/how-to/install-a-one-click-template): Install a service such as Postgres or an app starter from the Levelrail template catalog in one step, then find its generated credentials.
+- [How to let an app sleep when idle in Levelrail](/how-to/let-an-app-sleep-when-idle): Turn on sleep when idle for a Levelrail app so it stops after a quiet period and uses no memory or CPU, then wakes on the next request.
+
 ### Essentials
 
 - [Doctor and import from the command line](/doctor-and-import): Run server checks, apply safe fixes, explain a failing check, and plan or create apps from a repository, image, config folder or monorepo with levelrail-cli.
@@ -133,7 +151,6 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Jobs](/jobs): Run a command once, to completion, with N completions, a parallelism cap, retries with exponential backoff and a final Succeeded or Failed status.
 - [Image auto-update](/image-auto-update): Redeploy an image-based app automatically when its tag points at a new digest, with the same freeze and protection gates as a manual deploy.
 - [Build hooks](/build-hooks): Secret URLs that build and deploy an app when POSTed to, for headless CMS publishes and cron triggers.
-- [Sleep when idle](/sleep-when-idle): Stop an app that has had no requests for a set time so it uses no memory or CPU, then wake it on the next request. Off by default and set per app.
 - [Functions](/functions): Deploy a ten line Node, Python or Go handler as a function that sleeps when idle and answers the first request after a cold start, on your own server.
 - [Canary deploys](/canary-deploys): Send a share of an app's traffic to a new image in stages, promote it, or let the control plane roll it back when errors or latency rise.
 - [Split testing](/split-testing): Send a share of an app's visitors to a branch deploy or a retained release, sticky per visitor, then promote the winner.
@@ -479,7 +496,6 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Run behind an existing proxy](/behind-an-existing-proxy): Run Levelrail behind the proxy that already owns ports 80 and 443, with managed routes for Traefik (including Coolify) and Nginx.
 - [Run behind Cloudflare](/behind-cloudflare): Run Levelrail behind the Cloudflare proxy: SSL mode, certificates, websockets, upload limits, real client IPs, cache purge, and what the proxy does not hide.
 - [Cloudflare in front checklist](/cloudflare-in-front): The order to set up Cloudflare's proxy in front of a Levelrail server: SSL mode, client addresses, the per-app proxy, cache purge, and what a rollback does not change.
-- [Cloudflare Tunnel](/cloudflare-tunnel): Expose the control plane through a Cloudflare Tunnel with no open inbound port. Experimental: how to enable it, set the token, check status and remove it.
 - [Shared hosts](/shared-hosts): What Levelrail touches and does not touch on a server that already runs other containers or a control panel.
 - [Security advisories](/security-advisories): Every security issue Levelrail has found and fixed, with a stable ID, severity, affected versions, the fix, and how we disclose.
 - [Advisory feed](/advisory-feed): Match the images your apps run against a local, optionally signed advisory feed.

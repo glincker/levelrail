@@ -20,6 +20,10 @@
     "unavailable": "Las comprobaciones previas no están disponibles por ahora.",
     "checksLabel": "Comprobaciones previas a la actualización",
     "blocked": "Actualización bloqueada: corrige primero las comprobaciones fallidas.",
+    "blockersLabel": "Blockers, in the order to clear them",
+    "verdictGo": "Go: ready to upgrade.",
+    "verdictNoGo_one": "No go: {{count}} blocker to clear first.",
+    "verdictNoGo_other": "No go: {{count}} blockers to clear first.",
     "upgradeCommand": "Ejecuta esto en el servidor (nunca se ejecuta automáticamente)",
     "rollbackCommand": "Para hacer rollback de la base de datos tras una mala actualización",
     "status": {
@@ -833,12 +837,6 @@
     "loading": "Cargando notas de la versión...",
     "none": "Estás en la última versión, o no se pudieron obtener las notas.",
     "breaking": "Cambios incompatibles"
-  },
-  "uptimeReport": {
-    "title": "Disponibilidad mensual",
-    "month": "Mes",
-    "loading": "Cargando disponibilidad...",
-    "none": "Sin datos de disponibilidad este mes. Añade la app a la página de estado para empezar a registrar."
   },
   "smoke": {
     "title": "Comprobación rápida tras la actualización",

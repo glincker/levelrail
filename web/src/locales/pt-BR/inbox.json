@@ -204,7 +204,9 @@
     "more": "Mais ajustes de alertas",
     "silences": "Silêncios",
     "maintenance": "Manutenção",
-    "back": "Voltar aos alertas"
+    "back": "Voltar aos alertas",
+    "retry": "Retry",
+    "loading": "Loading alerts"
   },
   "ack": {
     "title": "Reconhecer alerta",

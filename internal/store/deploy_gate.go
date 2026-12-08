@@ -260,8 +260,8 @@ func (db *DB) MarkRolloutFailureReason(ctx context.Context, serviceName, image, 
 			SELECT id FROM deploy_attempts
 			WHERE service_name = ? AND image = ? AND status IN (?, ?)
 			ORDER BY started_at DESC LIMIT 1
-		)
-	`, reason, serviceName, image, DeployAttemptStatusSucceeded, DeployAttemptStatusFailed)
+		) AND rollout_state NOT IN (?, ?)
+	`, reason, serviceName, image, DeployAttemptStatusSucceeded, DeployAttemptStatusFailed, RolloutStateServing, RolloutStateSuperseded)
 	if err != nil {
 		return fmt.Errorf("store: mark rollout failure reason for %q: %w", serviceName, err)
 	}

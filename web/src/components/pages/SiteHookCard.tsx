@@ -8,6 +8,7 @@ import {
   useRevokeSiteHook,
   useSiteHook,
 } from '../../queries/pagesHook'
+import { formatDate } from '@/lib/formatDate'
 
 /** Secret redeploy URL of a git-connected site. The URL is held in state only, never refetched. */
 export default function SiteHookCard({ name }: Readonly<{ name: string }>) {
@@ -106,7 +107,7 @@ export default function SiteHookCard({ name }: Readonly<{ name: string }>) {
       {enabled && !shown && q.data?.created_at ? (
         <p className="text-xs text-muted-foreground">
           {t('hook.since', {
-            date: new Date(q.data.created_at).toLocaleDateString(),
+            date: formatDate(new Date(q.data.created_at)),
           })}
         </p>
       ) : null}

@@ -29,6 +29,7 @@ import { SpendMeter } from './spend/SpendMeter'
 import { InfoTip } from '@/components/kit'
 import { BudgetForm } from './budget/BudgetForm'
 import { BudgetHistory } from './budget/BudgetHistory'
+import { formatDate, formatTime } from '@/lib/formatDate'
 
 const REASONS = [
   'WithinBudget',
@@ -186,7 +187,7 @@ export function AppBudgetCard({ appName }: { appName: string }) {
             </Badge>
             <span className="text-xs text-muted-foreground">
               {t('status.resets', {
-                date: new Date(cap.resets_at).toLocaleDateString(),
+                date: formatDate(new Date(cap.resets_at)),
               })}
             </span>
           </div>
@@ -248,9 +249,7 @@ export function AppBudgetCard({ appName }: { appName: string }) {
                 <LockGlassIcon size="1.4em" aria-hidden="true" />
                 {cap.guard.override
                   ? t('guard.overridden', {
-                      time: new Date(
-                        cap.guard.override.expires_at,
-                      ).toLocaleTimeString(),
+                      time: formatTime(new Date(cap.guard.override.expires_at)),
                       reason: cap.guard.override.reason,
                     })
                   : t('guard.blocked')}

@@ -30,7 +30,8 @@
     "critical": "Критично",
     "high": "Высокая",
     "medium": "Средняя",
-    "low": "Низкая"
+    "low": "Низкая",
+    "info": "Info"
   },
   "status": {
     "pass": "Пройдено",
@@ -255,6 +256,11 @@
       "pass": "У каждого домена есть публичный сертификат",
       "why": "Браузеры предупреждают об этих доменах, и люди привыкают игнорировать предупреждения."
     },
+    "tls_min_version_low": {
+      "title": "Минимальная версия TLS ниже 1.2",
+      "pass": "Минимальная версия TLS не ниже 1.2",
+      "why": "У версий ниже TLS 1.2 есть известные уязвимости, и они уже почти не нужны клиентам."
+    },
     "hsts_off": {
       "title": "HSTS отключен при наличии настоящих сертификатов",
       "pass": "HSTS включен или пока не нужен",
@@ -349,6 +355,26 @@
       "title": "Автоматические обновления безопасности выключены",
       "pass": "Автоматические обновления безопасности включены",
       "why": "Известные уязвимости остаются открытыми до ручного исправления."
+    },
+    "tls_min_version_low": {
+      "title": "Minimum TLS version is below 1.2",
+      "pass": "The minimum TLS version is 1.2 or newer",
+      "why": "TLS 1.0 and 1.1 have known weaknesses and should not be offered to visitors."
+    },
+    "token_max_ttl_high": {
+      "title": "Short-lived token cap is unset or above 30 days",
+      "pass": "Short-lived tokens are capped at 30 days or less",
+      "why": "A long cap lets a token minted with a ttl stay valid for weeks. A short cap keeps leaked tokens useless quickly."
+    },
+    "tls_cipher_compatible": {
+      "title": "Compatible cipher profile is on",
+      "pass": "The modern cipher profile is in use",
+      "why": "The compatible profile adds older CBC suites for legacy clients. Switch back to modern when none of your visitors need them."
+    },
+    "unsigned_images_allowed": {
+      "title": "Unsigned images are allowed",
+      "pass": "Deploys require a signed image",
+      "why": "Any image can be deployed without proof of who built it. Require a trusted signature in the deploy policies."
     }
   },
   "actions": {

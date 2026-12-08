@@ -11,6 +11,7 @@ import {
 import { useRotateGitConnection } from '../../../queries/gitConnections'
 import { useRuntimeSettings } from '../../../queries/runtimeSettings'
 import type { GitProviderConnection } from '../../../types/gitConnections'
+import { formatDate } from '@/lib/formatDate'
 
 const LIFETIME_KEY = 'git.rotate_lifetime_days'
 const FALLBACK_LIFETIME_DAYS = 90
@@ -91,7 +92,7 @@ export function RotateGitTokenDialog({
                 title: t('rotate.toast.done'),
                 description: res.expires_at
                   ? t('rotate.toast.expires', {
-                      date: new Date(res.expires_at).toLocaleDateString(),
+                      date: formatDate(new Date(res.expires_at)),
                     })
                   : t('rotate.toast.noExpiry'),
                 type: 'success',

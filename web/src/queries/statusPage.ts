@@ -17,6 +17,7 @@ export interface StatusPageSettings {
   noindex?: boolean
   powered_by?: boolean
   public_path?: string
+  confirm_dashboard_risk?: boolean
 }
 
 export interface StatusGroup {
@@ -60,11 +61,20 @@ export interface StatusIncident {
   updates?: StatusUpdate[]
 }
 
+export interface StatusPreviewComponent {
+  name: string
+  status: string
+  uptime_90d: number | null
+  days?: { date: string; status: string }[]
+}
+
 export interface StatusPreview {
   title: string
   status: string
   status_text: string
-  components: { name: string; status: string; uptime_90d: number | null }[]
+  components: StatusPreviewComponent[]
+  incidents?: { id: string; title: string; status: string }[]
+  maintenance?: { id: string; title: string; status: string }[]
 }
 
 export const INCIDENT_STATUSES: Record<IncidentKind, string[]> = {
@@ -343,6 +353,42 @@ export function useDeleteStatusWebhook() {
     request<void>(
       `/webhooks/${encodeURIComponent(id)}`,
       'delete webhook',
+      send('DELETE'),
+    ),
+  )
+}
+
+export interface StatusSubscriber {
+  id: string
+  email: string
+  status: 'pending' | 'confirmed'
+  created_at: string
+  confirmed_at?: string
+}
+
+export interface StatusSubscribers {
+  enabled: boolean
+  mail_ready: boolean
+  confirmed: number
+  pending: number
+  subscribers: StatusSubscriber[]
+}
+
+export const STATUS_SUBSCRIBERS_EXPORT_URL = `${base}/subscribers/export`
+
+export function useStatusSubscribers() {
+  return useQuery({
+    queryKey: [...statusPageKeys.all, 'subscribers'] as const,
+    queryFn: () =>
+      request<StatusSubscribers>('/subscribers', 'list subscribers'),
+  })
+}
+
+export function useDeleteStatusSubscriber() {
+  return useStatusMutation((id: string) =>
+    request<void>(
+      `/subscribers/${encodeURIComponent(id)}`,
+      'remove subscriber',
       send('DELETE'),
     ),
   )

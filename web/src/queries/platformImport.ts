@@ -7,7 +7,7 @@ import { useMutation } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export type ImportPlatform =
-  'coolify' | 'dokploy' | 'caprover' | 'heroku' | 'vercel'
+  'coolify' | 'dokploy' | 'caprover' | 'heroku' | 'vercel' | 'portainer'
 
 export type ImportItemStatus =
   | 'mapped'
@@ -96,6 +96,13 @@ export interface ImportUndoItem {
   reason?: string
 }
 
+export interface ImportCutover {
+  downtime: 'none' | 'seconds' | 'data-copy'
+  side_by_side: boolean
+  dns?: { domain: string; current?: string; new?: string }[]
+  data_to_copy?: { name: string; size_bytes?: number }[]
+}
+
 export interface PlatformImportItem {
   kind: string
   source_id: string
@@ -104,6 +111,7 @@ export interface PlatformImportItem {
   status: ImportItemStatus
   reasons?: string[]
   manual?: string[]
+  cutover?: ImportCutover
 }
 
 export interface PlatformImportReport {

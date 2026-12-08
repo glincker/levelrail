@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { SlowLoadHint } from './slow-load-hint'
 import { SkeletonLine, SkeletonTile } from '@/components/kit/Skeleton'
 
 // The one pending shape (heading, tiles, panel), shared with the dashboard so nothing jumps.
@@ -21,8 +22,11 @@ export function PageBody() {
 export function PageSpinner() {
   const { t } = useTranslation('common')
   return (
-    <div role="status" aria-busy="true" aria-label={t('pageLoading.label')}>
-      <PageBody />
+    <div className="space-y-4">
+      <div role="status" aria-busy="true" aria-label={t('pageLoading.label')}>
+        <PageBody />
+      </div>
+      <SlowLoadHint />
     </div>
   )
 }

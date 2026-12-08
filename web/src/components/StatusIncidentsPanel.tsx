@@ -28,6 +28,7 @@ import {
   type IncidentKind,
   type StatusIncident,
 } from '../queries/statusPage'
+import { formatDateTime } from '@/lib/formatDate'
 
 const IMPACTS: IncidentImpact[] = ['none', 'minor', 'major', 'critical']
 
@@ -243,9 +244,7 @@ function IncidentCard({ incident }: { incident: StatusIncident }) {
                 defaultValue: u.status.replace('_', ' '),
               })}
             </span>
-            {u.created_at
-              ? ` (${new Date(u.created_at).toLocaleString()})`
-              : ''}
+            {u.created_at ? ` (${formatDateTime(new Date(u.created_at))})` : ''}
             : {u.body}
           </li>
         ))}

@@ -32,20 +32,42 @@ import { InfoTip } from './kit'
 import { CreateFlowShell } from './CreateFlowKit'
 import { TOKEN_STEPS } from './tokenCreateSteps'
 import { useCreateToken } from '../queries/tokens'
+import { useRuntimeSettings } from '../queries/runtimeSettings'
 import { TOKEN_NETWORKS_MAX, parseNetworkInput } from '../lib/networkList'
 import { useIsRoot } from '../hooks/useIsRoot'
 import { SECRETS_REVEAL, SIGN_IN_APPROVE } from '../types/token'
 import type { CreateTokenResponse, TokenAbility } from '../types/token'
 
-// 'never' sends no_expiry (root only); the server applies 90 days when nothing is named.
+// 'never' sends no_expiry (root only); a ttl option sends a short lifetime the server caps at tokens.max_ttl.
 const EXPIRATION_OPTIONS = [
+  { value: '15m', days: undefined, ttl: '15m', minutes: 15 },
+  { value: '1h', days: undefined, ttl: '1h', minutes: 60 },
+  { value: '8h', days: undefined, ttl: '8h', minutes: 480 },
   { value: 'never', days: undefined },
   { value: '1', days: 1 },
   { value: '7', days: 7 },
   { value: '30', days: 30 },
   { value: '90', days: 90 },
   { value: '365', days: 365 },
-] as const satisfies { value: string; days: number | undefined }[]
+] as const satisfies {
+  value: string
+  days: number | undefined
+  ttl?: string
+  minutes?: number
+}[]
+
+const MAX_TTL_KEY = 'tokens.max_ttl'
+
+// Reads a Go duration such as "24h" or "1h30m" into minutes; unreadable values mean no limit.
+function durationMinutes(value: string): number {
+  const parts = [...value.matchAll(/(\d+(?:\.\d+)?)(h|m|s)/g)]
+  if (parts.length === 0) return Number.POSITIVE_INFINITY
+  const unit = { h: 60, m: 1, s: 1 / 60 }
+  return parts.reduce(
+    (sum, p) => sum + Number(p[1]) * unit[p[2] as keyof typeof unit],
+    0,
+  )
+}
 
 function createTokenSchema(
   t: TFunction<'settings'>,
@@ -54,7 +76,17 @@ function createTokenSchema(
   return z
     .object({
       name: z.string().trim().min(1, t('tokens.create.nameRequired')),
-      expiration: z.enum(['never', '1', '7', '30', '90', '365']),
+      expiration: z.enum([
+        '15m',
+        '1h',
+        '8h',
+        'never',
+        '1',
+        '7',
+        '30',
+        '90',
+        '365',
+      ]),
       agentName: z.string().trim().max(64, t('tokens.create.agentTooLong')),
       networks: z.string().superRefine((value, ctx) => {
         const parsed = parseNetworkInput(value)
@@ -116,6 +148,20 @@ function createTokenSchema(
 // The server caps signin:approve tokens at 30 days by default.
 const SIGN_IN_APPROVE_EXPIRATIONS = ['1', '7', '30'] as const
 
+function expirationLabel(
+  option: (typeof EXPIRATION_OPTIONS)[number],
+  t: TFunction<'settings'>,
+): string {
+  if ('minutes' in option) {
+    return option.minutes >= 60
+      ? t('tokens.create.hours', { count: option.minutes / 60 })
+      : t('tokens.create.minutes', { count: option.minutes })
+  }
+  return option.days === undefined
+    ? t('tokens.create.never')
+    : t('tokens.create.days', { count: option.days })
+}
+
 type CreateTokenFormValues = z.infer<ReturnType<typeof createTokenSchema>>
 
 export function CreateTokenDialog() {
@@ -125,6 +171,12 @@ export function CreateTokenDialog() {
   const [created, setCreated] = useState<CreateTokenResponse | null>(null)
   const createToken = useCreateToken()
   const isRoot = useIsRoot()
+  const maxTtl = useRuntimeSettings([MAX_TTL_KEY])
+  const capSetting = maxTtl.data?.settings?.find((s) => s.key === MAX_TTL_KEY)
+  const capMinutes =
+    typeof capSetting?.value === 'string'
+      ? durationMinutes(capSetting.value)
+      : Number.POSITIVE_INFINITY
   const schema = useMemo(() => createTokenSchema(t, tn), [t, tn])
   const {
     control,
@@ -152,9 +204,11 @@ export function CreateTokenDialog() {
   const allowChanges = watch('allowChanges')
 
   const onSubmit = handleSubmit((values) => {
-    const days = EXPIRATION_OPTIONS.find(
+    const chosen = EXPIRATION_OPTIONS.find(
       (option) => option.value === values.expiration,
-    )?.days
+    )
+    const days = chosen?.days
+    const ttl = chosen && 'ttl' in chosen ? chosen.ttl : undefined
     const allowedNetworks = parseNetworkInput(values.networks).entries
     const abilities: TokenAbility[] = [
       ...values.abilities,
@@ -165,7 +219,11 @@ export function CreateTokenDialog() {
       {
         name: values.name.trim(),
         abilities,
-        ...(days ? { expires_in_days: days } : { no_expiry: true }),
+        ...(ttl
+          ? { ttl }
+          : days
+            ? { expires_in_days: days }
+            : { no_expiry: true }),
         ...(values.agentName.trim()
           ? { agent: { name: values.agentName.trim() } }
           : {}),
@@ -240,13 +298,13 @@ export function CreateTokenDialog() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {EXPIRATION_OPTIONS.filter(
-                        (option) => isRoot || option.days !== undefined,
+                      {EXPIRATION_OPTIONS.filter((option) =>
+                        'minutes' in option
+                          ? option.minutes <= capMinutes
+                          : isRoot || option.days !== undefined,
                       ).map((option) => (
                         <SelectItem key={option.value} value={option.value}>
-                          {option.days === undefined
-                            ? t('tokens.create.never')
-                            : t('tokens.create.days', { count: option.days })}
+                          {expirationLabel(option, t)}
                         </SelectItem>
                       ))}
                     </SelectContent>

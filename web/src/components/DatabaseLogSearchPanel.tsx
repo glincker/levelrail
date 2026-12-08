@@ -12,6 +12,7 @@ import {
   type TimeRangeKey,
 } from '../lib/timeRange'
 import { TimeRangeControls } from './TimeRangeControls'
+import { formatTime } from '@/lib/formatDate'
 
 // Historical log search over GET /api/v1/databases/{name}/logs
 // (internal/api/database_logs.go): the database-kind counterpart to
@@ -171,7 +172,7 @@ export function DatabaseLogSearchPanel({
                       className="flex items-baseline gap-2 truncate px-3"
                     >
                       <span className="shrink-0 text-neutral-500">
-                        {new Date(entry.timestamp).toLocaleTimeString()}
+                        {formatTime(new Date(entry.timestamp))}
                       </span>
                       <span
                         className={`shrink-0 rounded px-1 text-[0.65rem] uppercase ${

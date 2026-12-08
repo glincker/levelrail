@@ -5,7 +5,9 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -78,7 +80,7 @@ func runMembers(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 func teamInvitesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s teams invites list <team>
-  %[1]s teams invites create <team> --role ROLE [--email ADDR] [--expires-in-hours N]
+  %[1]s teams invites create <team> --role ROLE [--email ADDR] [--expires-in-hours N] [--project P1,P2] [--expires 72h]
         no --email makes a single use link anyone holding it can redeem
   %[1]s teams invites revoke <team> <invite-id>
   %[1]s teams invites accept <token>               join with the signed in profile's account
@@ -105,13 +107,29 @@ func runTeamInvites(prog string, args []string, stdout, stderr io.Writer, lookup
 		return c.finish(stdout, stderr, invites, err, func() { printTeamInvites(stdout, invites) })
 	case "create":
 		var req apiclient.CreateTeamInviteRequest
-		c, code, ok := parseTeamsCmd(prog, "teams invites create", "teams invites create <team> --role ROLE [--email ADDR]", 1, rest, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		var projects, expires string
+		c, code, ok := parseTeamsCmd(prog, "teams invites create", "teams invites create <team> --role ROLE [--email ADDR] [--project P1,P2] [--expires 72h]", 1, rest, stderr, lookupEnv, func(fs *flag.FlagSet) {
+			fs.StringVar(&projects, "project", "", "landing project only, the role applies to the whole team (comma separated ids, first one first)")
+			fs.StringVar(&expires, "expires", "", "shorter expiry such as 72h (rounded up to whole hours)")
 			fs.StringVar(&req.Role, "role", "developer", "admin, developer or viewer")
 			fs.StringVar(&req.Email, "email", "", "bind the invite to this email")
 			fs.IntVar(&req.ExpiresInHours, "expires-in-hours", 0, "shorter expiry than the instance default")
 		})
 		if !ok {
 			return code
+		}
+		for _, p := range strings.Split(projects, ",") {
+			if p = strings.TrimSpace(p); p != "" {
+				req.ProjectIDs = append(req.ProjectIDs, p)
+			}
+		}
+		if expires != "" {
+			d, derr := time.ParseDuration(expires)
+			if derr != nil || d <= 0 {
+				_, _ = fmt.Fprintf(stderr, "%s: --expires must be a duration such as 72h\n", prog)
+				return exitUsage
+			}
+			req.ExpiresInHours = int((d + time.Hour - 1) / time.Hour)
 		}
 		inv, err := c.client.CreateTeamInvite(context.Background(), c.args[0], req)
 		return c.finish(stdout, stderr, inv, err, func() {

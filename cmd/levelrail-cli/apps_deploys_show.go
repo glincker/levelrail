@@ -94,6 +94,9 @@ func printDeployAttemptDetail(w io.Writer, a deployAttemptResource) {
 	if a.CommitSHA != "" {
 		_, _ = fmt.Fprintf(w, "commit:   %s\n", a.CommitSHA)
 	}
+	if p := a.Provenance; p != nil {
+		_, _ = fmt.Fprintf(w, "built by: %s\nsource:   %s\n", orDash(p.Builder), provenanceSource(p))
+	}
 	_, _ = fmt.Fprintf(w, "started:  %s\n", a.StartedAt.Format(time.RFC3339))
 	if a.FinishedAt != nil {
 		_, _ = fmt.Fprintf(w, "finished: %s\n", a.FinishedAt.Format(time.RFC3339))
@@ -148,4 +151,16 @@ Flags:
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+}
+
+// provenanceSource is the attested source and commit, flagged when the commit differs from the deployed one.
+func provenanceSource(p *apiclient.DeployProvenance) string {
+	out := orDash(p.SourceURI)
+	if p.Commit != "" {
+		out += " @ " + p.Commit
+	}
+	if p.Match != nil && !*p.Match {
+		out += " (differs from the deployed commit)"
+	}
+	return out
 }

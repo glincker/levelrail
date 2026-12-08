@@ -2,30 +2,23 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeftGlassIcon } from '@thesvg/ui-react'
 import { NAV_ROW_CLASS } from './CollapsibleSection'
 import { SidebarMenuButton, useSidebar } from '@/components/ui/sidebar'
-import { Sparkline, StatusPill, type Tone } from '@/components/kit'
+import { Sparkline, StatusPill } from '@/components/kit'
 import { useQuery } from '@tanstack/react-query'
 import { ApiError } from '../../lib/apiError'
 import { appDetailQueryOptions } from '../../queries/apps'
-import { useDeployStatus } from '../../queries/deploys'
+import { useIsStaticSite } from '../../queries/staticSites'
 import { useRequestRateSpark } from './useRequestRateSpark'
-import { summarizeAppStatus } from '../../lib/appStatus'
-import { useAppAsleep, usePrewakeSleepingApp } from '../../queries/appSleep'
-
-function toneFor(variant: string | null | undefined): Tone {
-  if (variant === 'destructive') return 'danger'
-  if (variant === 'success') return 'success'
-  if (variant === 'warning') return 'warning'
-  return 'neutral'
-}
+import { useTranslation } from 'react-i18next'
+import { useHealthVerdict } from '../health/useHealthVerdict'
+import { VERDICT_TONE } from '../health/verdictStyle'
 
 export function AppNavHeader({ name }: { name: string }) {
   // A missing app is the route's own errorComponent to show; any other error still throws.
   const { data: app, error } = useQuery(appDetailQueryOptions(name))
   if (error && !(error instanceof ApiError && error.status === 404)) throw error
-  const { data: conditions } = useDeployStatus(name)
-  usePrewakeSleepingApp(name)
+  const { t } = useTranslation('settingsKit')
   const { state } = useSidebar()
-  const status = summarizeAppStatus(conditions, useAppAsleep(name))
+  const { verdict } = useHealthVerdict(name, !useIsStaticSite(name))
   const spark = useRequestRateSpark(name)
   const rail = state === 'collapsed'
 
@@ -46,9 +39,9 @@ export function AppNavHeader({ name }: { name: string }) {
               {app?.name ?? name}
             </span>
             <StatusPill
-              tone={toneFor(status.variant)}
-              label={status.label}
-              live={status.label === 'Reconciling'}
+              tone={VERDICT_TONE[verdict.state]}
+              label={t(`healthPage.state.${verdict.label}`)}
+              live={verdict.label === 'reconciling'}
               size="sm"
             />
           </div>

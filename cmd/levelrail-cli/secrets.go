@@ -39,6 +39,14 @@ func runSecrets(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runSecretsRotateDEK(prog, args[1:], stdout, stderr, lookupEnv)
 	case "key-policy":
 		return runSecretsKeyPolicy(prog, args[1:], stdout, stderr, lookupEnv)
+	case "key-drill":
+		return runSecretsKeyDrill(prog, args[1:], stdout, stderr, lookupEnv)
+	case "key-escrow-check":
+		return runSecretsKeyEscrowCheck(prog, args[1:], stdout, stderr, lookupEnv)
+	case "ages":
+		return runSecretsAges(prog, args[1:], stdout, stderr, lookupEnv)
+	case "stale":
+		return runSecretsStale(prog, args[1:], stdout, stderr, lookupEnv)
 	case "scan":
 		return runSecretsScan(prog, args[1:], stdout, stderr, lookupEnv)
 	case "provider":
@@ -58,9 +66,11 @@ func secretsUsage(prog string) string {
   %[1]s secrets rotate-master-key --new-key-file PATH [flags]
   %[1]s secrets binding-status [flags]
   %[1]s secrets rebind [flags]
+  %[1]s secrets ages <app> | stale [flags]
   %[1]s secrets scan [<app> | --path DIR] [flags]
   %[1]s secrets connection list|create|update|delete|test [flags]
   %[1]s secrets key-status | rotate-dek <app>|--all | key-policy [flags]
+  %[1]s secrets key-drill [--candidate FILE] | key-escrow-check [--path FILE] [flags]
 
 scan looks for credentials in a directory or an app's plain env values and
 sets the deploy-time secret scan policy.

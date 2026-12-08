@@ -37,6 +37,9 @@ const KIND_ICON: Record<TimelineKind, React.ReactNode> = {
   resume: <PlayGlassIcon size="1.4em" />,
   slept: <MoonGlassIcon size="1.4em" />,
   woke: <SunGlassIcon size="1.4em" />,
+  wake_failed: (
+    <ShieldAlertGlassIcon className="text-tone-danger" size="1.4em" />
+  ),
 }
 
 const STATUS_TONE: Record<TimelineStatus, Tone> = {

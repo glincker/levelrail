@@ -34,6 +34,7 @@
     "create": "Créer et publier",
     "creating": "Traitement...",
     "cancel": "Annuler",
+    "nameHeld": "Une app supprimée récemment utilise encore ce nom. Restaurez-la ou purgez-la dans « Supprimées récemment », ou choisissez un autre nom.",
     "nameTaken": "Ce nom est déjà pris.",
     "failed": "Impossible de créer le site : {{message}}",
     "mode": "Démarrer à partir de",

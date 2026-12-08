@@ -98,7 +98,3 @@ export function findLastGoodAttempt(
         new Date(b.started_at).getTime() - new Date(a.started_at).getTime(),
     )[0]
 }
-
-export function deployStageAnchorId(key: DeployStage['key']): string {
-  return `deploy-stage-${key}`
-}

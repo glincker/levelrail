@@ -83,7 +83,8 @@
     "retryNow": "Retry now",
     "polling": "Live stream unavailable. Refreshing every 3s.",
     "closed": "Deploy finished. Live stream closed.",
-    "connecting": "Connecting"
+    "connecting": "Connecting",
+    "logComplete": "Build log complete. Waiting for the app to be healthy."
   },
   "build": {
     "source": "Source",
@@ -93,8 +94,6 @@
     "builder": "Builder",
     "framework": "Detected framework",
     "image": "Image",
-    "steps": "Build steps ({{count}})",
-    "traceSteps": "Pipeline trace ({{count}})",
     "download": "Download",
     "builderValue": {
       "dockerfile": "Dockerfile",
@@ -114,30 +113,31 @@
   },
   "trace": {
     "step": {
-      "resolve_digest": "Resolve tag to digest",
-      "registry_auth": "Registry auth check",
-      "image_pull": "Image pull",
+      "resolve_digest": "Check image version",
+      "registry_auth": "Registry sign-in",
+      "image_pull": "Download image",
       "image_pull_layer": "Layer",
-      "image_inspect": "Image inspect",
-      "config_validate": "Config validation",
-      "ensure_network": "Ensure network",
-      "ensure_volume": "Ensure volume",
+      "image_inspect": "Inspect image",
+      "config_validate": "Check settings",
+      "ensure_network": "Set up network",
+      "ensure_volume": "Set up volume",
       "container_create": "Create container",
       "container_start": "Start container",
       "docker_event": "Docker event",
       "readiness_probe": "Readiness probe",
-      "readiness_gate": "Readiness gate",
-      "stability_gate": "Stability gate",
-      "cutover": "Cutover",
-      "drain_old": "Drain old container",
-      "retain_image": "Retain image for rollback",
-      "compose_parse": "Parse compose file",
+      "readiness_gate": "First health check",
+      "stability_gate": "Stays healthy",
+      "cutover": "Send traffic to new version",
+      "drain_old": "Stop old version",
+      "retain_image": "Keep image for rollback",
+      "compose_parse": "Read compose file",
       "compose_plan": "Compose plan",
       "compose_service": "Compose service",
-      "depends_on": "Dependency order",
+      "depends_on": "Order dependencies",
       "deploy_summary": "Deploy result"
     },
     "group": {
+      "build": "Build",
       "compose": "Compose",
       "image": "Image",
       "prepare": "Prepare",
@@ -400,21 +400,15 @@
     "noStageEvents": "This builder does not report stages."
   },
   "sections": {
-    "summary": "Summary",
-    "waterfall": "Waterfall",
-    "rollout": "Roll out",
-    "logs": "Logs",
-    "compare": "Compare",
-    "navLabel": "Run sections"
+    "summary": "Source, build and supply chain",
+    "waterfall": "Build timings",
+    "rollout": "Rollout details"
   },
   "run": {
     "progressLabel": "Progress by stage",
     "elapsed": "Elapsed {{time}}",
-    "stageCount": "{{count}} stages",
     "stageFilter": "Stage",
     "allStages": "All stages",
-    "compareBody": "Compare this run with the previous successful one, stage by stage.",
-    "compareCta": "Compare with previous run",
     "titleRunning": "Building:",
     "titleFailed": "Failed:",
     "doneToast": "The run finished.",
@@ -440,29 +434,6 @@
     "redeployFailed": "Could not redeploy.",
     "rollbackStarted": "Rollback triggered.",
     "rollbackFailed": "Could not roll back."
-  },
-  "noStages": {
-    "prebuilt": "No build stages: this deploy used a prebuilt image.",
-    "label": "Phases of this deploy",
-    "pullWarning": "Digest resolve failed, deployed with the unresolved image",
-    "step": {
-      "build": "Build",
-      "publish": "Publish",
-      "live": "Live",
-      "pull": "Pull image",
-      "create": "Create container",
-      "readiness": "Readiness",
-      "rollout": "Roll out"
-    },
-    "status": {
-      "pending": "Waiting",
-      "running": "In progress",
-      "done": "Done",
-      "failed": "Failed",
-      "skipped": "Skipped",
-      "unknown": "Waiting",
-      "warning": "Warning"
-    }
   },
   "repair": {
     "title": "Fix-it repair",
@@ -494,6 +465,73 @@
       "still_failing": "still failing",
       "blocked": "blocked",
       "unverified": "not verified"
+    }
+  },
+  "share": {
+    "button": "Share link",
+    "hint": "Creates a read-only link to this deploy log that opens without an account. Secrets are masked.",
+    "ttl": "Link lifetime",
+    "create": "Create link",
+    "link": "Share link",
+    "copy": "Copy link",
+    "copyFailed": "Could not copy the link",
+    "shownOnce": "Shown once. Copy it now.",
+    "row": "Expires {{expires}}, {{views}} views",
+    "revoke": "Revoke"
+  },
+  "provenance": {
+    "line": "Built by {{builder}} from commit {{commit}}",
+    "lineNoBuilder": "Built from commit {{commit}}",
+    "mismatch": "The attested commit {{attested}} differs from the deployed commit {{deployed}}.",
+    "unsigned": "Read from the image attestation, not verified."
+  },
+  "deployRail": {
+    "stages": "Deploy stages",
+    "raw": "Raw log",
+    "steps": "Steps",
+    "stageLog": "Stage log",
+    "noLines": "No log lines.",
+    "emptyFinished": "This deploy recorded no log lines.",
+    "emptyWaiting": "Waiting for the first log line.",
+    "notStarted": "Not started yet.",
+    "notReached": "The deploy stopped before this stage.",
+    "allDeploys": "All deploys",
+    "open": "Open",
+    "compare": "Compare",
+    "copyId": "Copy ID",
+    "rollbackPrevious": "Roll back",
+    "rollbackPreviousWhy": "Serve {{image}} again.",
+    "reason": "Reason: {{reason}}",
+    "status": {
+      "done": "Done",
+      "running": "Running",
+      "failed": "Failed",
+      "warning": "Warning",
+      "skipped": "Skipped",
+      "pending": "Not started",
+      "canceled": "Canceled"
+    },
+    "result": {
+      "live": "Live",
+      "liveIn": "Live in {{time}}",
+      "published": "Published",
+      "publishedIn": "Published in {{time}}",
+      "deployed": "Deployed",
+      "deployedIn": "Deployed in {{time}}",
+      "built": "Build finished",
+      "failed": "Failed",
+      "failedAt": "Failed at {{stage}}",
+      "deploying": "Deploying...",
+      "canceled": "Canceled",
+      "superseded": "Superseded",
+      "queued": "Queued",
+      "held": "Held",
+      "approval": "Awaiting approval"
+    },
+    "skip": {
+      "cached": "already on this server",
+      "noCredential": "public image, no sign-in",
+      "other": "not needed"
     }
   }
 }

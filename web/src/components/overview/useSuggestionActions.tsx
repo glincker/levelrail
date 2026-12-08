@@ -40,7 +40,7 @@ export function useSuggestionActions(app: AppDetail, latest?: DeployAttempt) {
   const go = (to: string) => () => void navigate({ to, params: { name } })
   const onError = (e: Error) => toast.add({ title: e.message, type: 'error' })
 
-  const run: Record<SuggestionActionKind, () => void> = {
+  const run: Record<SuggestionActionKind, (value?: number) => void> = {
     open_health: go('/apps/$name/health'),
     restart: power.restart,
     apply_pending: () =>
@@ -94,8 +94,17 @@ export function toSuggestionItems(
         label: d.action.label,
         kind: 'primary' as const,
         pending: actions.pending[d.action.kind] ?? false,
-        onClick: actions.run[d.action.kind],
+        onClick: () => actions.run[d.action.kind](d.action.value),
       },
+      ...(d.action.dismissLabel
+        ? [
+            {
+              label: d.action.dismissLabel,
+              kind: 'secondary' as const,
+              onClick: () => dismiss(d.id),
+            },
+          ]
+        : []),
     ],
   }))
 }

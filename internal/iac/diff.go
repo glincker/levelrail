@@ -98,7 +98,7 @@ func hiddenPath(path string) bool {
 		return true
 	}
 	// connections, secretRef and secretEnv hold names and references, never values.
-	if strings.HasPrefix(path, "connections.") || strings.Contains(path, "secretRef") || strings.HasPrefix(path, "secretEnv[") {
+	if strings.HasPrefix(path, "connections.") || strings.Contains(path, "secretRef") || path == "credentialName" || strings.HasPrefix(path, "secretEnv[") {
 		return false
 	}
 	up := strings.ToUpper(path)

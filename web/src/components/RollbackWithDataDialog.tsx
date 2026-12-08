@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   DatabaseGlassIcon,
@@ -14,11 +15,13 @@ import {
 } from '@/components/ui/dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { RelativeTime } from './kit'
 import { RollbackImpactPanel } from './RollbackImpactPanel'
 import {
   usePredeploySnapshots,
+  useRollbackDataPreview,
   useRollbackWithData,
 } from '../queries/predeploySnapshot'
 
@@ -50,6 +53,7 @@ export function RollbackWithDataDialog({
   const { t } = useTranslation('deploys')
   const snapshots = usePredeploySnapshots(appName, open)
   const rollback = useRollbackWithData(appName)
+  const [typed, setTyped] = useState('')
 
   const forDeploy = (snapshots.data ?? []).filter(
     (p) => p.deploy_id === deployId,
@@ -57,6 +61,12 @@ export function RollbackWithDataDialog({
   const usable = usableSnapshots(forDeploy)
   // The server rolls back to the release before this deploy, so that is what the panel compares.
   const targetId = usable[0]?.prior_deploy_id
+
+  const preview = useRollbackDataPreview(
+    appName,
+    deployId,
+    open && usable.length > 0 && !protectedEnv,
+  )
 
   let blockedReason: string | null = null
   if (protectedEnv) blockedReason = t('rollbackWithData.reasonProtected')
@@ -68,7 +78,10 @@ export function RollbackWithDataDialog({
 
   function handleOpenChange(next: boolean) {
     onOpenChange(next)
-    if (!next) rollback.reset()
+    if (!next) {
+      rollback.reset()
+      setTyped('')
+    }
   }
 
   return (
@@ -113,6 +126,33 @@ export function RollbackWithDataDialog({
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
           <AlertDescription>{t('rollbackWithData.warning')}</AlertDescription>
         </Alert>
+        {preview.data?.preview?.length ? (
+          <ul
+            aria-label={t('rollbackWithData.lostLabel')}
+            className="space-y-1 text-sm text-muted-foreground"
+          >
+            {preview.data.preview.map((p) => (
+              <li key={p.database}>
+                {t('rollbackWithData.lost', {
+                  database: p.database,
+                  minutes: p.minutes_since_snapshot,
+                })}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {blockedReason === null ? (
+          <label className="flex flex-col gap-1 text-sm">
+            <span>
+              {t('rollbackWithData.typeToConfirm', { name: appName })}
+            </span>
+            <Input
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              autoComplete="off"
+            />
+          </label>
+        ) : null}
         {blockedReason ? (
           <p role="status" className="text-sm text-muted-foreground">
             {blockedReason}
@@ -138,17 +178,22 @@ export function RollbackWithDataDialog({
           <Button
             type="button"
             variant="destructive"
-            disabled={blockedReason !== null || rollback.isPending}
+            disabled={
+              blockedReason !== null || rollback.isPending || typed !== appName
+            }
             onClick={() => {
-              rollback.mutate(deployId, {
-                onSuccess: () => {
-                  handleOpenChange(false)
-                  toast.add({
-                    title: t('rollbackWithData.started'),
-                    type: 'success',
-                  })
+              rollback.mutate(
+                { deployId, confirm: typed },
+                {
+                  onSuccess: () => {
+                    handleOpenChange(false)
+                    toast.add({
+                      title: t('rollbackWithData.started'),
+                      type: 'success',
+                    })
+                  },
                 },
-              })
+              )
             }}
           >
             <RotateCcwGlassIcon className="size-5" aria-hidden="true" />

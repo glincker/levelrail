@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/probemark"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -169,6 +170,10 @@ func (rt *Router) probeHTTP(ctx context.Context, t *probeTarget, dialAddr, conne
 			return dial(c, network, dialAddr)
 		}},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	// Only probes through the ingress are marked: a direct one would hand the app the secret.
+	if t.Kind != "container" && t.Kind != "direct" {
+		client.Transport = probemark.Transport(client.Transport)
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, t.URL, nil)
 	if err != nil {

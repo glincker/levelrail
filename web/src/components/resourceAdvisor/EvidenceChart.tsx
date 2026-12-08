@@ -11,6 +11,7 @@ import {
 import { chartPalette, chartTooltipStyle } from '../../lib/chartPalette'
 import { formatBytes, formatNanoCpus } from '../../lib/format'
 import type { AdvisorEvidence } from '../../types/resourceAdvisor'
+import { formatDateTime } from '@/lib/formatDate'
 
 function formatValue(unit: AdvisorEvidence['unit'], v: number): string {
   if (unit === 'nano_cpus') return formatNanoCpus(v)
@@ -67,7 +68,7 @@ export function EvidenceChart({
               formatValue(unit, Number(v)),
               t('finding.usage'),
             ]}
-            labelFormatter={(l) => new Date(Number(l)).toLocaleString()}
+            labelFormatter={(l) => formatDateTime(new Date(Number(l)))}
           />
           <Area
             type="monotone"

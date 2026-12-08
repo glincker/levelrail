@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -83,8 +84,11 @@ const badgeLabelMax = 32
 // RenderBadge renders a flat two-part SVG badge. Both texts are escaped
 // and only fixed colours are used, so no input reaches the markup raw.
 func RenderBadge(label, state string) []byte {
+	return renderBadgeParts(label, strings.ToLower(statusLabel(state)), state)
+}
+
+func renderBadgeParts(label, msg, state string) []byte {
 	label = truncateRunes(sanitizeBadgeText(label), badgeLabelMax)
-	msg := strings.ToLower(statusLabel(state))
 	color, ok := badgeColors[state]
 	if !ok {
 		color = badgeColors[Unknown]
@@ -99,6 +103,36 @@ func RenderBadge(label, state string) []byte {
 	fmt.Fprintf(&b, `<g fill="#fff" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">`)
 	fmt.Fprintf(&b, `<text x="%d" y="14">%s</text><text x="%d" y="14">%s</text></g></svg>`, lw/2, el, lw+mw/2, em)
 	return []byte(b.String())
+}
+
+// RenderUptimeBadge renders a badge whose message is an uptime percentage,
+// coloured by the component's current state; nil pct reads "no data".
+func RenderUptimeBadge(label, state string, pct *float64) []byte {
+	msg := "no data"
+	if pct != nil {
+		msg = strconv.FormatFloat(*pct, 'f', -1, 64) + "%"
+	}
+	return renderBadgeParts(label, msg, state)
+}
+
+// UptimeOver averages the daily uptime of the last n bars that have data.
+func UptimeOver(days []DayView, n int) *float64 {
+	if n < len(days) {
+		days = days[len(days)-n:]
+	}
+	var sum float64
+	var count int
+	for _, d := range days {
+		if d.Uptime != nil {
+			sum += *d.Uptime
+			count++
+		}
+	}
+	if count == 0 {
+		return nil
+	}
+	pct := roundPct(sum / float64(count) / 100)
+	return &pct
 }
 
 func textWidth(s string) int { return utf8.RuneCountInString(s)*7 + 12 }

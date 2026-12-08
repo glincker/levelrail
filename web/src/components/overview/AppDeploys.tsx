@@ -145,7 +145,7 @@ export function AppDeploys({
                     ) : null}
                     {a.commit_message?.split('\n')[0] ?? (
                       <span className="text-muted-foreground">
-                        {a.source ?? t('summary.noMessage')}
+                        {a.source ?? t('summary.redeploy')}
                       </span>
                     )}
                   </span>

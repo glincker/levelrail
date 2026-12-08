@@ -27,6 +27,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { StickySaveBar } from '@/components/ui/sticky-save-bar'
 import { toast } from '@/components/ui/toast'
 
 // Read-only, server-generated: the real address this build serves,
@@ -129,7 +130,7 @@ export function ObservabilitySettingsCard({
   settings: ObservabilitySettings
 }) {
   const updateSettings = useUpdateObservabilitySettings()
-  const { register, handleSubmit, formState } =
+  const { register, handleSubmit, formState, reset } =
     useForm<ObservabilitySettingsFormValues>({
       resolver: zodResolver(observabilitySettingsSchema),
       values: { externalDashboardUrl: settings.external_dashboard_url },
@@ -189,11 +190,16 @@ export function ObservabilitySettingsCard({
             </FieldDescription>
           </Field>
 
-          <div className="flex items-center gap-2">
-            <Button type="submit" size="sm" disabled={updateSettings.isPending}>
-              {updateSettings.isPending ? 'Saving...' : 'Save'}
-            </Button>
-          </div>
+          <StickySaveBar
+            dirtyCount={Object.keys(formState.dirtyFields).length}
+            saving={updateSettings.isPending}
+            onSave={() => {
+              void onSubmit()
+            }}
+            onDiscard={() => {
+              reset()
+            }}
+          />
           {updateSettings.isError ? (
             <Alert variant="destructive">
               <AlertDescription>

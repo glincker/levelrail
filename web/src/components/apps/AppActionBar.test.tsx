@@ -44,6 +44,18 @@ vi.mock('../../queries/gitSources', () => ({
 vi.mock('../newapp/DeployLinkDialog', () => ({
   DeployLinkDialog: ({ repo }: { repo: string }) => <p>link for {repo}</p>,
 }))
+vi.mock('../usePublishLockMenuItem', () => ({
+  usePublishLockMenuItem: () => ({
+    id: 'publish-lock',
+    label: 'Lock publishing',
+    onSelect: vi.fn(),
+  }),
+}))
+const openExport = vi.fn()
+vi.mock('../useIacExportDialog', () => ({
+  useIacExportDialog: () => ({ open: openExport, element: null }),
+}))
+vi.mock('../IacImportPreview', () => ({ IacImportPreview: () => null }))
 vi.mock('../PromoteAppDialog', () => ({ PromoteAppDialog: () => null }))
 vi.mock('../CloneAppDialog', () => ({ CloneAppDialog: () => null }))
 vi.mock('../DeleteAppDialog', () => ({ DeleteAppDialog: () => null }))
@@ -69,6 +81,16 @@ describe('AppActionBar', () => {
     expect(onDeploy).toHaveBeenCalledWith('existing-image')
   })
 
+  it('moves publish lock, export and import into the overflow menu', async () => {
+    render(<AppActionBar app={app} onDeploy={vi.fn()} />)
+    expect(screen.queryByText('Lock publishing')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    expect(await screen.findByText('Lock publishing')).toBeInTheDocument()
+    expect(screen.getByText('iacImport.button')).toBeInTheDocument()
+    await userEvent.click(screen.getByText('iacExport.button'))
+    expect(openExport).toHaveBeenCalled()
+  })
+
   it('keeps Stop, Clone and Delete inside the overflow menu', async () => {
     render(<AppActionBar app={app} onDeploy={vi.fn()} />)
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
@@ -80,8 +102,8 @@ describe('AppActionBar', () => {
   it('offers Wake now instead of Start or Stop for a sleeping app', async () => {
     sleepState.asleep = true
     render(<AppActionBar app={app} onDeploy={vi.fn()} />)
-    await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
-    await userEvent.click(await screen.findByText('Wake now'))
+    expect(wakeMutate).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Wake now' }))
     expect(wakeMutate).toHaveBeenCalled()
     sleepState.asleep = false
   })

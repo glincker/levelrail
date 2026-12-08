@@ -38,6 +38,7 @@ type CertInfo struct {
 	Domain    string
 	SANs      []string
 	Issuer    string
+	IssuerOrg string
 	NotBefore time.Time
 	NotAfter  time.Time
 	// Status is "healthy", "expiring_soon", or "expired"; see
@@ -47,6 +48,10 @@ type CertInfo struct {
 	Internal bool
 	// OriginCA marks a CDN origin certificate the user imported; it is never renewed automatically.
 	OriginCA bool
+	// HasOCSPResponder is true when the leaf names an OCSP responder, so a missing staple is meaningful.
+	HasOCSPResponder bool
+	// Serial is the leaf serial in lowercase hex without leading zeros.
+	Serial string
 }
 
 // Certificate expiry buckets reported by CertExpiryStatus.
@@ -110,11 +115,15 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 			Domain:    certDomain(cert, key),
 			SANs:      cert.DNSNames,
 			Issuer:    cert.Issuer.CommonName,
+			IssuerOrg: strings.Join(cert.Issuer.Organization, " "),
 			NotBefore: cert.NotBefore,
 			NotAfter:  cert.NotAfter,
 			Status:    CertExpiryStatus(cert.NotAfter, now, warningWindow),
 			Internal:  isInternalCert(cert, key),
 			OriginCA:  isOriginCACert(cert),
+
+			HasOCSPResponder: len(cert.OCSPServer) > 0,
+			Serial:           cert.SerialNumber.Text(16),
 		})
 	}
 

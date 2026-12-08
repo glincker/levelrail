@@ -22,6 +22,7 @@ export type TimelineKind =
   | 'resume'
   | 'slept'
   | 'woke'
+  | 'wake_failed'
 
 export type TimelineStatus =
   'succeeded' | 'failed' | 'in_progress' | 'pending' | 'info'
@@ -97,8 +98,9 @@ export async function fetchPendingChanges(
 }
 
 /** Resolves to null when the backend has no timeline endpoint yet. */
-export function useAppTimeline(appName: string) {
+export function useAppTimeline(appName: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: timelineKeys.list(appName),
     queryFn: () => fetchTimeline(appName),
     refetchInterval: TIMELINE_REFETCH_MS,

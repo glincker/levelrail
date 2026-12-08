@@ -84,15 +84,14 @@
   "summary": {
     "lastChange": "Dernier changement :",
     "by": "par {{actor}}",
-    "unknownActor": "par un auteur inconnu",
     "fix": {
       "node": "Vérifier le serveur",
       "deployLog": "Voir le déploiement échoué",
       "health": "Voir la vérification en échec"
     },
     "label": "Résumé de l'app",
-    "noMessage": "Aucun message de commit",
-    "none": "Pas encore déployée"
+    "none": "Pas encore déployée",
+    "redeploy": "Redéploiement"
   },
   "state": {
     "succeeded": "Réussi",
@@ -196,13 +195,15 @@
       "down": "L'app est arrêtée ou pas prête, cette adresse ne répondra donc pas encore.",
       "waiting_dns": "En attente du DNS : le domaine ne pointe pas encore ici.",
       "local_only": "Cette adresse ne fonctionne que sur cet ordinateur.",
-      "unknown": "L'adresse de l'app n'a pas encore pu être vérifiée."
+      "unknown": "L'adresse de l'app n'a pas encore pu être vérifiée.",
+      "asleep": "L’application est en veille. La prochaine requête la démarre."
     },
     "chip": {
       "down": "Pas prête",
       "waiting_dns": "En attente du DNS",
       "local_only": "Cet ordinateur seulement",
-      "unknown": "Non vérifiée"
+      "unknown": "Non vérifiée",
+      "asleep": "En veille"
     },
     "qr": {
       "open": "Afficher le QR code",

@@ -1,5 +1,5 @@
 import { EmptyState } from '@/components/ui/empty-state'
-import { useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   KeyGlassIcon,
@@ -36,6 +36,12 @@ import {
 } from '../../queries/encryptionKeys'
 import { StepUpDialog } from '../env/StepUpDialog'
 import { AppKeyList } from './AppKeyList'
+import { formatDateTime } from '@/lib/formatDate'
+
+// Rarely used, kept out of the General settings chunk.
+const KeyDrillPanel = lazy(() =>
+  import('./KeyDrillPanel').then((m) => ({ default: m.KeyDrillPanel })),
+)
 
 const STEP_UP_SCOPE = {
   action: 'manage',
@@ -177,7 +183,7 @@ function LastRun({
       {' · '}
       {run.finished_at
         ? t('lastRun.finished', {
-            date: new Date(run.finished_at).toLocaleString(),
+            date: formatDateTime(new Date(run.finished_at)),
           })
         : t('lastRun.interrupted')}
     </div>
@@ -355,6 +361,10 @@ export function EncryptionKeysCard() {
             <AlertDescription>{failure}</AlertDescription>
           </Alert>
         ) : null}
+
+        <Suspense fallback={null}>
+          <KeyDrillPanel />
+        </Suspense>
 
         <PolicyForm
           key={`${status.policy.max_key_age_days}:${status.policy.remind_every_days}`}

@@ -15,6 +15,7 @@ import { formatBytes, formatNanoCpus } from '../../lib/format'
 import { ApiError } from '../../lib/apiError'
 import { formatMonthlySaving } from './recommendationFormat'
 import type { DimensionRecommendation } from '../../types/resourceRecommendation'
+import { formatDateTime } from '@/lib/formatDate'
 
 const CONFIDENCE_VARIANT = {
   high: 'success',
@@ -106,7 +107,7 @@ export function LimitSuggestion(props: Props) {
           <CircleAlertGlassIcon className="text-tone-danger" size="1.4em" />
           <AlertDescription>
             {t('suggestion.oom', {
-              date: new Date(data.oom_detected_at).toLocaleString(),
+              date: formatDateTime(new Date(data.oom_detected_at)),
               excerpt: data.oom_excerpt ?? '',
             })}
           </AlertDescription>

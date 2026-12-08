@@ -136,7 +136,8 @@ var auditGaps = map[string]string{}
 // unexercised lists tools the placeholder args cannot drive to an API
 // call (client side validation, no HTTP at all).
 var unexercised = map[string]string{
-	"pages_manage": "needs a valid action enum, covered by tools_pages_test.go",
+	"set_app_sleep": "needs one of four action values; its routes are covered by the REST audit test",
+	"pages_manage":  "needs a valid action enum, covered by tools_pages_test.go",
 }
 
 func TestMCPToolRoutesAreAudited(t *testing.T) {

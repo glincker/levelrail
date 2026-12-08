@@ -1,13 +1,18 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
-import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useFinishSignIn } from '../queries/auth'
-import { pollLoginApproval } from '../queries/signIn'
-import { NewDeviceApprovalWait } from './NewDeviceApprovalWait'
+import {
+  APPROVAL_RESUME_DEADLINE_MS,
+  approvalPollDelay,
+  isTransientPollError,
+  pollLoginApproval,
+} from '../queries/signIn'
+import {
+  ApprovalEnded,
+  NewDeviceApprovalWait,
+  Reconnecting,
+} from './NewDeviceApprovalWait'
 import { TwoFactorVerifyForm } from './TwoFactorVerifyForm'
-import { Alert, AlertDescription } from './ui/alert'
-import { Button } from './ui/button'
 
 // An OAuth sign-in held for approval lands on /login?approval=<id>; the
 // first poll, bound to this browser's cookie, supplies the number to show.
@@ -20,46 +25,43 @@ export function ResumedApprovalWait({
   onBack: () => void
   onUseCode: () => void
 }) {
-  const { t } = useTranslation('signIn')
   const finish = useFinishSignIn()
+  const [gaveUp, setGaveUp] = useState(false)
   const first = useQuery({
+    enabled: !gaveUp,
     queryKey: ['auth', 'approval-resume', approvalId],
     queryFn: pollLoginApproval,
     staleTime: Number.POSITIVE_INFINITY,
-    retry: false,
+    // The server answers 401 once nothing is waiting, which ends the retries.
+    retry: (_, error) => isTransientPollError(error),
+    retryDelay: (attempt, error) => approvalPollDelay(attempt + 1, error),
   })
   const data = first.data
+  const waiting = first.isPending
+  // A timer, not a retry count, so a request that never answers also ends.
+  useEffect(() => {
+    if (!waiting) return
+    const id = window.setTimeout(() => {
+      setGaveUp(true)
+    }, APPROVAL_RESUME_DEADLINE_MS)
+    return () => {
+      window.clearTimeout(id)
+    }
+  }, [waiting])
   useEffect(() => {
     if (data?.status === 'approved' && data.username) {
       finish(data.username)
     }
   }, [data, finish])
-  if (first.isPending) {
-    return null
+  if (first.isPending && !gaveUp) {
+    return first.failureCount > 0 ? <Reconnecting /> : null
   }
   if (data?.status === 'approved' && data.mfa_required && data.mfa_token) {
     return <TwoFactorVerifyForm mfaToken={data.mfa_token} onBack={onBack} />
   }
   if (data?.status !== 'pending' || !data.expires_at) {
     return (
-      <div className="space-y-3">
-        <Alert variant="destructive">
-          <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
-          <AlertDescription>
-            {data?.status === 'denied'
-              ? t('approval.denied')
-              : t('approval.expired')}
-          </AlertDescription>
-        </Alert>
-        <Button
-          type="button"
-          variant="link"
-          className="w-full"
-          onClick={onBack}
-        >
-          {t('approval.back')}
-        </Button>
-      </div>
+      <ApprovalEnded denied={data?.status === 'denied'} onStartAgain={onBack} />
     )
   }
   return (

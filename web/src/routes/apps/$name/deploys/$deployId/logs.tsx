@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { useDeployDetailT } from '../../../../../components/deployDetail/useDeployDetailT'
 import { useLogStream } from '../../../../../hooks/useLogStream'
 import { useDeployStepStream } from '../../../../../hooks/useDeployStepStream'
 import { useNowTick } from '../../../../../hooks/useNowTick'
@@ -17,44 +16,42 @@ import { useGitSource } from '../../../../../queries/gitSources'
 import { useIsStaticSite } from '../../../../../queries/staticSites'
 import {
   computeDeployStages,
+  isPostDeployFailure,
   computeRolloutSubStages,
   settleRolloutSubStages,
 } from '../../../../../lib/deployStages'
-import { derivePullStep } from '../../../../../lib/deployTrace'
 import { deriveDeployState } from '../../../../../lib/deployState'
 import { summarizeAppStatus } from '../../../../../lib/appStatus'
+import {
+  buildDeployRail,
+  defaultRailStage,
+  imageSizeFromSteps,
+  isTraceLine,
+} from '../../../../../lib/deployRail'
+import { findLastGoodAttempt } from '../../../../../lib/deployFailureSummary'
 import { Breadcrumbs } from '../../../../../components/Breadcrumbs'
 import { LogTerminal } from '../../../../../components/LogTerminal'
 import { DeployHeader } from '../../../../../components/DeployHeader'
-import { DeployFailureSummaryCard } from '../../../../../components/DeployFailureSummaryCard'
 import { DeployExitCard } from '../../../../../components/DeployExitCard'
-import { deployStageAnchorId } from '../../../../../lib/deployFailureSummary'
 import { DeployNewErrorTypes } from '../../../../../components/DeployNewErrorTypes'
 import { DeployQuickLinks } from '../../../../../components/DeployQuickLinks'
-import { useProbeAttempts } from '../../../../../queries/probeAttempts'
-import { SupplyChainSection } from '../../../../../components/SupplyChainSection'
 import { SecretScanSection } from '../../../../../components/SecretScanSection'
+import { useProbeAttempts } from '../../../../../queries/probeAttempts'
 import { DeployExplainPanel } from '../../../../../components/deployDetail/DeployExplainPanel'
-import { DeployStatusCard } from '../../../../../components/deployDetail/DeployStatusCard'
 import { DeployLiveStatus } from '../../../../../components/deployDetail/DeployLiveStatus'
 import { StreamDropBanner } from '../../../../../components/deployDetail/StreamDropBanner'
-import { BuildTab } from '../../../../../components/deployDetail/BuildTab'
 import { DeployPhases } from '../../../../../components/deployDetail/DeployPhases'
-import { RolloutTab } from '../../../../../components/deployDetail/RolloutTab'
+import { DeployMoreSections } from '../../../../../components/deployDetail/DeployMoreSections'
 import { buildTimelineRows } from '../../../../../components/deployDetail/timelineRows'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Button } from '@/components/ui/button'
-import { Link } from '@tanstack/react-router'
-import { RunSection } from '../../../../../components/buildStages/RunSection'
-import { RunSectionNav } from '../../../../../components/buildStages/RunSectionNav'
-import {
-  NoBuildStages,
-  type NoStageStep,
-} from '../../../../../components/buildStages/NoBuildStages'
 import { RunDiagnosis } from '../../../../../components/deployDetail/RunDiagnosis'
 import { LazyRepairPanel } from '../../../../../components/deployDetail/LazyRepairPanel'
-import { StageOverview } from '../../../../../components/buildStages/StageOverview'
-import { StageLogPanel } from '../../../../../components/buildStages/StageLogPanel'
+import { useDeployDetailT } from '../../../../../components/deployDetail/useDeployDetailT'
+import { StageRail } from '../../../../../components/deployDetail/rail/StageRail'
+import {
+  RAIL_PANEL_ID,
+  type RailSelection,
+} from '../../../../../components/deployDetail/rail/railIds'
+import { StagePane } from '../../../../../components/deployDetail/rail/StagePane'
 import {
   useBuildStages,
   useRefetchOnBuildSteps,
@@ -63,16 +60,18 @@ import {
   useRunLiveFeedback,
   type RunLiveState,
 } from '../../../../../hooks/useRunLiveFeedback'
-import { goToSection } from '../../../../../lib/runSections'
-import {
-  isBuildStageName,
-  type BuildStageName,
-} from '../../../../../lib/buildStages'
+import { isLogHash, scrollBehavior } from '../../../../../lib/runSections'
+import { Skeleton } from '@/components/ui/skeleton'
 
-// Lazy so the report table stays out of the deploy detail chunk until the build tab opens.
-const BuildReportSection = lazy(() =>
-  import('../../../../../components/deployDetail/BuildReportSection').then(
-    (m) => ({ default: m.BuildReportSection }),
+// Split out: only a failed or unusual deploy needs these cards.
+const DeployFailureSummaryCard = lazy(() =>
+  import('../../../../../components/DeployFailureSummaryCard').then((m) => ({
+    default: m.DeployFailureSummaryCard,
+  })),
+)
+const DeployStatusCard = lazy(() =>
+  import('../../../../../components/deployDetail/DeployStatusCard').then(
+    (m) => ({ default: m.DeployStatusCard }),
   ),
 )
 
@@ -99,9 +98,8 @@ const STUCK_AFTER_MS =
 // Keep the stream open briefly after a terminal status so the last lines land.
 const CLOSE_GRACE_MS = 5000
 
-// The deploy detail page: one derived status card (lib/deployState.ts)
-// above Build, Roll out and Supply chain tabs. Route-level code split so the
-// dashboard shell never ships the SSE hook or the log terminal's bundle.
+// The deploy page: the result first, then a stage rail beside that stage's
+// steps and log. Route-level code split so the shell never ships the SSE hooks.
 export const Route = createFileRoute('/apps/$name/deploys/$deployId/logs')({
   loader: ({ context: { queryClient }, params: { name } }) =>
     queryClient.ensureQueryData(deployAttemptsQueryOptions(name)),
@@ -110,41 +108,13 @@ export const Route = createFileRoute('/apps/$name/deploys/$deployId/logs')({
 })
 
 function DeployLogsPage() {
-  const { t, msg } = useDeployDetailT()
+  const { t } = useDeployDetailT()
   const { name, deployId } = Route.useParams()
   const { attempts, conditions } = useDeployProgress(name)
   const attempt = attempts.find((a) => a.id === deployId)
   const attemptFinished =
     attempt !== undefined && TERMINAL_STATUSES.has(attempt.status)
 
-  // Close the stream only after a short grace so the final lines still land.
-  const [graceOver, setGraceOver] = useState(false)
-  useEffect(() => {
-    if (!attemptFinished) return
-    const id = window.setTimeout(() => {
-      setGraceOver(true)
-    }, CLOSE_GRACE_MS)
-    return () => {
-      window.clearTimeout(id)
-    }
-  }, [attemptFinished])
-  const streamClosed = attemptFinished && graceOver
-
-  const {
-    lines,
-    connectionState,
-    isPaused,
-    pause,
-    resume,
-    transport,
-    lastEventAt,
-    retryAt,
-    retry,
-    switchToPolling,
-  } = useLogStream(buildDeployLogStreamUrl(name, deployId), {
-    closed: streamClosed,
-    pollUrl: deployLogDownloadURL(name, deployId),
-  })
   const { steps } = useDeployStepStream(
     buildDeployStepStreamUrl(name, deployId),
   )
@@ -160,13 +130,46 @@ function DeployLogsPage() {
     deployId,
     attempt?.status === 'running',
   )
+  const { data: stageData } = useBuildStages(name, deployId)
+  useRefetchOnBuildSteps(name, deployId, steps)
+  // An image deploy finishes its attempt before the rollout does.
+  const rolling =
+    steps.some((s) => s.status === 'running') &&
+    !steps.some((s) => s.step === 'deploy_summary')
   const nowMs = useNowTick(
     (attempt !== undefined && !attemptFinished) ||
       attempt?.status === 'succeeded',
   )
-  const [stageFilter, setStageFilter] = useState<BuildStageName | null>(null)
-  const { data: stageData } = useBuildStages(name, deployId)
-  useRefetchOnBuildSteps(name, deployId, steps)
+
+  // Close the stream only after a short grace so the final lines still land.
+  const [graceOver, setGraceOver] = useState(false)
+  const settled = attemptFinished && !rolling
+  useEffect(() => {
+    if (!settled) return
+    const id = window.setTimeout(() => {
+      setGraceOver(true)
+    }, CLOSE_GRACE_MS)
+    return () => {
+      window.clearTimeout(id)
+    }
+  }, [settled])
+
+  const {
+    lines,
+    connectionState,
+    isPaused,
+    pause,
+    resume,
+    transport,
+    lastEventAt,
+    retryAt,
+    retry,
+    switchToPolling,
+  } = useLogStream(buildDeployLogStreamUrl(name, deployId), {
+    closed: settled && graceOver,
+    pollUrl: deployLogDownloadURL(name, deployId),
+  })
+
   const liveState: RunLiveState =
     attempt?.status === 'running' || attempt?.status === 'queued'
       ? 'running'
@@ -181,6 +184,10 @@ function DeployLogsPage() {
     doneToast: t('run.doneToast'),
     failedToast: t('run.failedToast'),
   })
+
+  const [picked, setPicked] = useState<RailSelection | null>(() =>
+    isLogHash(window.location.hash) ? 'raw' : null,
+  )
 
   if (!attempt) {
     return (
@@ -222,60 +229,68 @@ function DeployLogsPage() {
     nowMs,
     stuckAfterMs: STUCK_AFTER_MS,
   })
-
-  const subStages =
-    state.phase === 'live' ? settleRolloutSubStages(rawSubStages) : rawSubStages
-  const rolloutTabStage =
-    state.phase === 'live'
-      ? { ...stages[1], status: 'done' as const }
-      : stages[1]
   const rows = buildTimelineRows(
     stages[0],
-    subStages,
+    state.phase === 'live'
+      ? settleRolloutSubStages(rawSubStages)
+      : rawSubStages,
     state,
     attempt.finished_at,
   )
-
-  const pullStep = derivePullStep(
+  const rail = buildDeployRail({
     steps,
-    attempt.status === 'running' || attempt.status === 'queued'
-      ? 'running'
-      : attempt.status === 'failed' && subStages[0].status === 'skipped'
-        ? 'failed'
-        : 'done',
-  )
-  const pullNote =
-    pullStep.status === 'warning'
-      ? [t('noStages.pullWarning'), pullStep.detail].filter(Boolean).join(': ')
-      : undefined
+    buildStages: stageData?.stages ?? [],
+    phase: state.phase,
+    isStatic,
+    isLatestAttempt,
+    postDeploy: isPostDeployFailure(attempt),
+    hasBuildOutput: !noBuildStep && lines.some((l) => !isTraceLine(l.line)),
+    startedAt: attempt.started_at,
+    finishedAt: attempt.finished_at,
+    nowMs,
+  })
+  const selected: RailSelection = picked ?? defaultRailStage(rail) ?? 'raw'
+  const finished = attemptFinished && rail.outcome !== 'deploying'
+  const failed = rail.outcome === 'failed'
+  const lastGood = findLastGoodAttempt(attempts, attempt)
+  const services = new Set(steps.map((s) => s.service).filter(Boolean))
 
-  const noStageSteps: NoStageStep[] = isStatic
-    ? [
-        { key: 'build', status: stages[0].status },
-        { key: 'publish', status: rolloutTabStage.status },
-        {
-          key: 'live',
-          status:
-            state.phase === 'live'
-              ? 'done'
-              : state.phase === 'rollout_failed'
-                ? 'failed'
-                : 'pending',
-        },
-      ]
+  // An image deploy that failed has no failed build or rollout stage of its
+  // own, which would hide the error and its fixes.
+  const failureStages = stages.some((s) => s.status === 'failed')
+    ? stages
     : [
+        stages[0],
         {
-          key: 'pull',
-          status: pullStep.status,
-          note: pullNote,
+          ...stages[1],
+          status: 'failed' as const,
+          detail: attempt.outcome_reason ?? attempt.error,
         },
-        { key: 'create', status: rolloutTabStage.status },
-        { key: 'readiness', status: subStages[0].status },
-        { key: 'rollout', status: subStages[1].status },
       ]
+
+  const showRawLog = () => {
+    setPicked('raw')
+    const el = document.getElementById(RAIL_PANEL_ID)
+    el?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+    el?.focus({ preventScroll: true })
+  }
+
+  // The header already states a plain success or progress; the card adds only what it cannot.
+  const needsStatusCard =
+    state.phase === 'rollout_failed' ||
+    state.stuck ||
+    Boolean(state.disagreement && state.phase === 'live') ||
+    ['queued', 'held', 'approval', 'canceled', 'superseded'].includes(
+      rail.outcome,
+    )
+  const statusCard = needsStatusCard ? (
+    <Suspense fallback={<Skeleton className="h-24 w-full rounded-lg" />}>
+      <DeployStatusCard appName={name} state={state} onOpenBuild={showRawLog} />
+    </Suspense>
+  ) : null
 
   return (
-    <div className="flex h-full flex-col gap-5 overflow-y-auto">
+    <div className="flex flex-col gap-4">
       <Breadcrumbs
         projectId={app.project_id}
         environmentId={app.environment_id}
@@ -286,23 +301,44 @@ function DeployLogsPage() {
       <DeployHeader
         appName={name}
         attempt={attempt}
+        outcome={rail.outcome}
+        failedStage={rail.failedStage}
+        totalMs={rail.totalMs}
+        size={imageSizeFromSteps(steps)}
         domain={app.domains?.[0]}
         branch={attempt.source === 'webhook' ? gitSource?.branch : undefined}
         isLive={attempt.rollout_state === 'serving'}
+        previousGood={
+          lastGood && lastGood.image !== attempt.image ? lastGood : undefined
+        }
         build={buildRow}
-        displayStatus={{
-          tone: state.tone,
-          label: msg(state.label),
-          live: state.phase === 'building' || state.phase === 'rolling_out',
-        }}
       />
-      <DeployStatusCard
-        appName={name}
-        state={state}
-        onOpenBuild={() => {
-          goToSection('logs')
-        }}
-      />
+
+      {failed ? (
+        <section
+          aria-label={t('failureCard.title')}
+          className="rounded-lg border border-tone-danger-border bg-card p-4 empty:hidden"
+        >
+          <RunDiagnosis>
+            <DeployExplainPanel deployId={deployId} failed />
+            <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+              <DeployFailureSummaryCard
+                appName={name}
+                attempt={attempt}
+                attempts={attempts}
+                stages={failureStages}
+                conditions={conditions}
+                lines={lines}
+                onViewLogs={showRawLog}
+              />
+            </Suspense>
+            <LazyRepairPanel appName={name} deployId={deployId} />
+            <DeployExitCard appName={name} deployId={deployId} failed />
+          </RunDiagnosis>
+        </section>
+      ) : null}
+      {statusCard}
+
       <StreamDropBanner
         transport={transport}
         connectionState={connectionState}
@@ -311,216 +347,71 @@ function DeployLogsPage() {
         onSwitchToPolling={switchToPolling}
         downloadUrl={deployLogDownloadURL(name, deployId)}
       />
+      {rail.outcome === 'deploying' ? (
+        <DeployPhases
+          deployId={deployId}
+          running={!attemptFinished}
+          lastEventAt={lastEventAt}
+          streamHealthy={transport === 'sse' && connectionState === 'open'}
+          latestLine={lines.at(-1)?.line ?? null}
+          hideSteps={rail.stages.length > 0}
+        />
+      ) : null}
 
-      <RunSectionNav />
-
-      <div className="flex flex-col gap-3">
-        <RunSection
-          id="logs"
-          title={t('sections.logs')}
-          chip={lines.length > 0 ? lines.length.toLocaleString() : undefined}
-        >
-          <div
-            id={deployStageAnchorId('build')}
-            tabIndex={-1}
-            className="space-y-3 outline-none"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                {t('run.stageFilter')}
-                <select
-                  value={stageFilter ?? ''}
-                  onChange={(e) => {
-                    const v = e.target.value
-                    setStageFilter(isBuildStageName(v) ? v : null)
-                  }}
-                  className="rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  <option value="">{t('run.allStages')}</option>
-                  {(stageData?.stages ?? []).map((s) => (
-                    <option key={s.stage} value={s.stage}>
-                      {t(`buildStages.stage.${s.stage}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+      <div className="@container">
+        <div className="flex flex-col overflow-hidden rounded-lg border border-border bg-card @2xl:flex-row">
+          {rail.stages.length > 0 ? (
+            <StageRail
+              stages={rail.stages}
+              selected={selected}
+              onSelect={setPicked}
+            />
+          ) : null}
+          <StagePane
+            appName={name}
+            deployId={deployId}
+            attempt={attempt}
+            gitSource={gitSource}
+            rail={rail}
+            selected={selected}
+            lines={lines}
+            showService={services.size > 1}
+            noBuildStep={noBuildStep}
+            finished={finished}
+            isPaused={isPaused}
+            pause={pause}
+            resume={resume}
+            streamStatus={
               <DeployLiveStatus
                 transport={transport}
                 connectionState={connectionState}
                 lastEventAt={lastEventAt}
                 retryAt={retryAt}
                 onRetry={retry}
-              />
-            </div>
-            {stageFilter ? (
-              <StageLogPanel
-                key={stageFilter}
-                appName={name}
-                deployId={deployId}
-                stage={stageFilter}
-                finished={attemptFinished}
-              />
-            ) : (
-              <BuildTab
-                part="logs"
-                appName={name}
-                deployId={deployId}
-                attempt={attempt}
-                gitSource={gitSource}
-                lines={lines}
-                steps={steps}
-                noBuildStep={noBuildStep}
-                finished={attemptFinished}
-                isPaused={isPaused}
-                pause={pause}
-                resume={resume}
-              />
-            )}
-            {attemptFinished ? (
-              <Suspense fallback={null}>
-                <BuildReportSection appName={name} deployId={deployId} />
-              </Suspense>
-            ) : null}
-          </div>
-        </RunSection>
-
-        <SecretScanSection appName={name} deploymentId={deployId} />
-
-        <RunSection
-          id="waterfall"
-          title={t('sections.waterfall')}
-          chip={
-            stageData && stageData.stages.length > 0
-              ? t('run.stageCount', { count: stageData.stages.length })
-              : undefined
-          }
-        >
-          {stageData && stageData.stages.length === 0 ? (
-            <NoBuildStages prebuilt={noBuildStep} steps={noStageSteps} />
-          ) : (
-            <StageOverview
-              appName={name}
-              deployId={deployId}
-              selected={stageFilter}
-              onSelect={(stage) => {
-                setStageFilter(stage)
-                goToSection('logs')
-              }}
-            />
-          )}
-        </RunSection>
-
-        <RunSection
-          id="summary"
-          title={t('sections.summary')}
-          chip={attempt.commit_sha?.slice(0, 7)}
-        >
-          <RunDiagnosis>
-            <DeployExplainPanel
-              deployId={deployId}
-              failed={attempt.status === 'failed'}
-            />
-            <DeployFailureSummaryCard
-              appName={name}
-              attempt={attempt}
-              attempts={attempts}
-              stages={stages}
-              conditions={conditions}
-              lines={lines}
-            />
-            {attempt.status === 'failed' || attempt.outcome === 'failed' ? (
-              <LazyRepairPanel appName={name} deployId={deployId} />
-            ) : null}
-            <DeployExitCard
-              appName={name}
-              deployId={deployId}
-              failed={attempt.status === 'failed'}
-            />
-            <DeployNewErrorTypes
-              appName={name}
-              startedAt={attempt.started_at}
-            />
-            <DeployPhases
-              deployId={deployId}
-              running={!attemptFinished}
-              lastEventAt={lastEventAt}
-              streamHealthy={transport === 'sse' && connectionState === 'open'}
-              latestLine={lines.at(-1)?.line ?? null}
-            />
-          </RunDiagnosis>
-          <BuildTab
-            part="summary"
-            appName={name}
-            deployId={deployId}
-            attempt={attempt}
-            gitSource={gitSource}
-            lines={lines}
-            steps={steps}
-            noBuildStep={noBuildStep}
-            finished={attemptFinished}
-            isPaused={isPaused}
-            pause={pause}
-            resume={resume}
-          />
-          <SupplyChainSection
-            appName={name}
-            deploymentId={deployId}
-            sbomPackages={attempt.sbom_packages}
-          />
-        </RunSection>
-
-        <RunSection
-          id="rollout"
-          title={t('sections.rollout')}
-          chip={t(
-            rolloutTabStage.status === 'failed' ||
-              rolloutTabStage.status === 'done' ||
-              rolloutTabStage.status === 'running'
-              ? `buildStages.status.${rolloutTabStage.status}`
-              : `rollout.stageStatus.${rolloutTabStage.status}`,
-          )}
-        >
-          <div
-            id={deployStageAnchorId('rollout')}
-            tabIndex={-1}
-            className="outline-none"
-          >
-            <RolloutTab
-              appName={name}
-              deployId={deployId}
-              rows={rows}
-              state={state}
-              nowMs={nowMs}
-              conditions={conditions}
-              probeAttempts={probeAttempts}
-            />
-          </div>
-        </RunSection>
-
-        <RunSection
-          id="compare"
-          title={t('sections.compare')}
-          defaultOpen={false}
-        >
-          <p className="text-sm text-muted-foreground">
-            {t('run.compareBody')}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={
-              <Link
-                to="/apps/$name/deploys/compare"
-                params={{ name }}
-                search={{ from: attempt.id }}
+                finished={finished}
               />
             }
-          >
-            {t('run.compareCta')}
-          </Button>
-        </RunSection>
+          />
+        </div>
       </div>
+
+      <SecretScanSection appName={name} deploymentId={deployId} />
+      <DeployNewErrorTypes appName={name} startedAt={attempt.started_at} />
+      <DeployMoreSections
+        appName={name}
+        deployId={deployId}
+        attempt={attempt}
+        gitSource={gitSource}
+        lines={lines}
+        noBuildStep={noBuildStep}
+        finished={attemptFinished}
+        hasBuildStages={(stageData?.stages.length ?? 0) > 0}
+        rows={rows}
+        state={state}
+        nowMs={nowMs}
+        conditions={conditions}
+        probeAttempts={probeAttempts}
+      />
 
       <DeployQuickLinks appName={name} />
     </div>

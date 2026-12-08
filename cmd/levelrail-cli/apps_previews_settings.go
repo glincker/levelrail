@@ -78,6 +78,7 @@ func runAppsPreviewsSettings(prog string, args []string, stdout, stderr io.Write
 	idle := fs.Int("idle-sleep-minutes", 0, "sleep a preview after this many idle minutes (0 uses the platform default)")
 	dbStrategy := fs.String("database", "", "database strategy: none, shared, fresh or seed")
 	seed := fs.String("seed-database", "", "database whose latest backup seeds a preview (seed strategy)")
+	seedMask := fs.String("seed-mask", "", "require masked seed data: default uses the source database masking rules, empty turns it off")
 	gate := fs.Bool("gate", false, "require basic auth in front of every preview (set --gate-username and --gate-password)")
 	gateUser := fs.String("gate-username", "", "basic auth username for previews")
 	gatePass := fs.String("gate-password", "", "basic auth password for previews (write-only)")
@@ -123,6 +124,8 @@ func runAppsPreviewsSettings(prog string, args []string, stdout, stderr io.Write
 			req.DatabaseStrategy = dbStrategy
 		case "seed-database":
 			req.SeedDatabase = seed
+		case "seed-mask":
+			req.SeedMaskProfile = seedMask
 		case "gate":
 			req.GateBasicAuth = gate
 		case "gate-username":
@@ -181,6 +184,12 @@ func printPreviewSettings(out io.Writer, appName string, p apiclient.PreviewPoli
 	_, _ = fmt.Fprintf(tw, "memory, cpu\t%s, %g\n", p.EffectiveMemory, p.EffectiveCPU)
 	_, _ = fmt.Fprintf(tw, "idle sleep\t%d minutes\n", p.EffectiveIdleSleepMinutes)
 	_, _ = fmt.Fprintf(tw, "database strategy\t%s\n", p.DatabaseStrategy)
+	if p.SeedMaskProfile != "" {
+		_, _ = fmt.Fprintf(tw, "seed mask\t%s\n", p.SeedMaskProfile)
+	}
+	if p.SeedUnmasked {
+		_, _ = fmt.Fprintf(tw, "seed warning\tseeds real rows, add a mask profile with --seed-mask default\n")
+	}
 	if p.SeedDatabase != "" {
 		_, _ = fmt.Fprintf(tw, "seed database\t%s\n", p.SeedDatabase)
 	}
@@ -223,6 +232,7 @@ Flags:
   --idle-sleep-minutes int   sleep a preview after this many idle minutes
   --database string          database strategy: none (default), shared, fresh or seed
   --seed-database string     database whose latest backup seeds a preview
+  --seed-mask string         require masked seed data (default, or empty to turn off)
   --allow-forks              deploy fork pull requests without approval
   --fork-secrets             give fork previews the app's environment and secrets
   --gate                     require basic auth on previews (needs --gate-username and --gate-password)

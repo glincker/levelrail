@@ -7,7 +7,6 @@ export type ExperimentalFeature =
   | 'ai-models'
   | 'load-balancer'
   | 'iac'
-  | 'cloudflare-tunnel'
   | 'access-roles'
   | 'global-environments'
   | 'resource-advisor'

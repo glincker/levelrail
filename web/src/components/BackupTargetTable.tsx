@@ -28,9 +28,10 @@ import {
 } from '../queries/backupTargets'
 import type { BackupTarget } from '../types/backupTarget'
 import { labelOf } from '@/lib/labelOf'
+import { formatDateTime } from '@/lib/formatDate'
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 // Mirrors RegistryCredentialTable.tsx's own TestButton exactly: same

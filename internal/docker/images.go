@@ -3,7 +3,9 @@ package docker
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
+	"strings"
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
@@ -20,6 +22,50 @@ type ImageRecord struct {
 	Containers  int64
 	CreatedAt   time.Time
 	Labels      map[string]string
+}
+
+// MatchesRef reports whether any ref names this image by id, tag or digest.
+func (r ImageRecord) MatchesRef(refs []string) bool {
+	for _, ref := range refs {
+		if ref == "" {
+			continue
+		}
+		if ref == r.ID || slices.Contains(r.Tags, ref) || slices.Contains(r.RepoDigests, ref) {
+			return true
+		}
+		// A ref may spell the registry or carry a tag, so the digest alone decides.
+		if _, digest, ok := strings.Cut(ref, "@"); ok {
+			if digest == r.ID || slices.ContainsFunc(r.RepoDigests, func(d string) bool { return strings.HasSuffix(d, "@"+digest) }) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// PruneDanglingImagesKeeping removes dangling images one by one, skipping those
+// protected names, because the daemon prune cannot exclude an image.
+func (c *Client) PruneDanglingImagesKeeping(ctx context.Context, protected []string) (PruneImagesResult, error) {
+	if len(protected) == 0 {
+		return c.PruneDanglingImages(ctx)
+	}
+	recs, err := c.ListAllImages(ctx)
+	if err != nil {
+		return PruneImagesResult{}, err
+	}
+	var res PruneImagesResult
+	for _, r := range recs {
+		if len(r.Tags) != 0 || r.Containers > 0 || r.MatchesRef(protected) {
+			continue
+		}
+		// Non-forced, so the daemon keeps any image still in use.
+		if err := c.RemoveImage(ctx, r.ID); err != nil {
+			continue
+		}
+		res.Removed = append(res.Removed, r.ID)
+		res.ReclaimedBytes += uint64(max(r.SizeBytes, 0))
+	}
+	return res, nil
 }
 
 // ImageLayer is one history entry of an image, newest layer first.

@@ -123,6 +123,7 @@ export const GROUP_ORDER = [
   'Recent',
   'App actions',
   'Domain actions',
+  'Page actions',
   'Navigate',
   'Settings',
   'Apps',
@@ -216,9 +217,9 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
   ),
   nav(
     'action-import',
-    'Import',
+    'Migrate from another platform',
     <UploadGlassIcon size="1.4em" />,
-    '/settings/import-platform',
+    '/migrate',
     'Actions',
   ),
   {

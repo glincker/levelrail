@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  isLogHash,
   readSectionOpen,
   sectionFromHash,
   writeSectionOpen,
@@ -11,11 +12,12 @@ describe('runSections', () => {
     window.localStorage.clear()
   })
 
-  it('maps hashes and line permalinks to sections', () => {
-    expect(sectionFromHash('#logs')).toBe('logs')
+  it('maps hashes to sections and log permalinks to the raw log', () => {
     expect(sectionFromHash('#waterfall')).toBe('waterfall')
-    expect(sectionFromHash('#L120')).toBe('logs')
     expect(sectionFromHash('#nope')).toBeNull()
+    expect(isLogHash('#logs')).toBe(true)
+    expect(isLogHash('#L120')).toBe(true)
+    expect(isLogHash('#rollout')).toBe(false)
   })
 
   it('remembers open state and falls back to the default', () => {

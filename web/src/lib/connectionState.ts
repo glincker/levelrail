@@ -65,3 +65,14 @@ export function safeReturnPath(value: unknown): string | undefined {
   }
   return value
 }
+
+// Carries this page's destination through a provider round trip.
+export function withReturnPath(
+  startUrl: string,
+  search = window.location.search,
+): string {
+  const back = safeReturnPath(new URLSearchParams(search).get('redirect'))
+  if (!back || back === '/') return startUrl
+  const joiner = startUrl.includes('?') ? '&' : '?'
+  return `${startUrl}${joiner}return=${encodeURIComponent(back)}`
+}

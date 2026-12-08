@@ -40,6 +40,8 @@ Anyone with `read` gets the score and counts, plus a short checklist for their o
 | SSH accepts password logins on this server | high | the SSH daemon configuration files on the control plane host | `security host plan` |
 | SSH lets root log in with a password | high | the SSH daemon configuration files | `security host plan` |
 | Automatic security updates are off | medium | apt or dnf configuration and timers | `security host plan` |
+| Minimum TLS version is below 1.2 | high | the `ingress.tls_min_version` setting | the fix plan sets it to 1.2, or `settings runtime set ingress.tls_min_version 1.2` |
+| Short-lived token limit is unset or above 30 days | low | the `tokens.max_ttl` setting | `settings runtime set tokens.max_ttl 24h` |
 | Production environments without protection | high | environments of kind production and their protected flag | Settings > Environments |
 | API tokens (root included) that can write or deploy but have no agent name | medium | live tokens, their abilities and agent label (AI control only governs labelled tokens) | Settings > API tokens |
 | AI control is in admin mode | medium | AI control mode | Settings > AI control |

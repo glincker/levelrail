@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ApiError } from './apiError'
 import { errorReport } from './errorReport'
 
 describe('errorReport', () => {
@@ -13,5 +14,13 @@ describe('errorReport', () => {
     expect(text).toContain('message: boom')
     expect(text).toContain('version: v1')
     expect(text).not.toContain('[truncated]')
+  })
+  it('includes request id and status, never a token query', () => {
+    window.history.pushState({}, '', '/apps?token=tok-fake')
+    const err = new ApiError(500, 'bad', { code: 'x', requestId: 'req-42' })
+    const text = errorReport(err, 'Details')
+    expect(text).toContain('request_id: req-42')
+    expect(text).toContain('status: 500')
+    expect(text).not.toContain('token')
   })
 })

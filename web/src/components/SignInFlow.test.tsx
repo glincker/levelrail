@@ -13,20 +13,14 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   }
 })
 
+vi.mock('../hooks/useBrand', () => ({
+  useBrand: () => ({ BinaryName: 'testbin' }),
+}))
+
 import i18n from '@/i18n'
 import { SignInFlow } from './SignInFlow'
 import { signInKeys } from '../queries/signIn'
 import { createTestQueryClient } from '@/test/testQueryClient'
-
-function mockFetch(handler: (url: string) => Response) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn((input: RequestInfo | URL) => {
-      const url = input instanceof Request ? input.url : String(input)
-      return Promise.resolve(handler(url))
-    }),
-  )
-}
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -64,27 +58,28 @@ describe('SignInFlow', () => {
     delete window.__LEVELRAIL_DESKTOP__
   })
 
-  it('offers a passkey prompt when the account has one registered', async () => {
+  it('goes to the password on Continue without sending the name anywhere', async () => {
     // jsdom has no WebAuthn implementation; stub presence to simulate a supporting browser.
     // @ts-expect-error minimal stub, only presence is checked
     window.PublicKeyCredential = class {}
-    const user = userEvent.setup()
-    mockFetch((url) =>
-      url.includes('/passkey-login/begin')
-        ? json({
-            session_id: 'sess-1',
-            options: { publicKey: { challenge: 'abc', rpId: 'localhost' } },
-          })
-        : json({}, 404),
+    const bodies: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+        bodies.push(typeof init?.body === 'string' ? init.body : '')
+        return Promise.resolve(json({}, 404))
+      }),
     )
+    const user = userEvent.setup()
     renderFlow('alice')
     await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByLabelText('Password')).toBeInTheDocument()
+    expect(screen.getByText(/Signing in as/)).toHaveTextContent('alice')
+    expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
     expect(
-      await screen.findByRole('button', { name: 'Sign in as alice' }),
+      screen.getByRole('button', { name: 'Sign in with a passkey' }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Use your password instead' }),
-    ).toBeInTheDocument()
+    expect(bodies.join('')).not.toContain('alice')
   })
 
   it.each([
@@ -127,53 +122,6 @@ describe('SignInFlow', () => {
     await waitFor(() => {
       expect(bodies).toEqual(['{"discoverable":true}'])
     })
-  })
-
-  it('falls back to a password field when the account has no passkey', async () => {
-    // @ts-expect-error minimal stub, only presence is checked
-    window.PublicKeyCredential = class {}
-    const user = userEvent.setup()
-    mockFetch((url) =>
-      url.includes('/passkey-login/begin')
-        ? json({ error: 'no passkey available for this account' }, 401)
-        : json({}, 404),
-    )
-    renderFlow('bob')
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    await waitFor(() => {
-      expect(screen.getByLabelText('Password')).toBeInTheDocument()
-    })
-    expect(screen.getByText(/Signing in as/)).toHaveTextContent('bob')
-    expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
-  })
-
-  it.each([
-    ['passkeys are not configured on this server', 501],
-    ['the server errored', 500],
-    ['the request was rate limited', 429],
-  ])('still offers the password when %s', async (_name, status) => {
-    // @ts-expect-error minimal stub, only presence is checked
-    window.PublicKeyCredential = class {}
-    const user = userEvent.setup()
-    mockFetch((url) =>
-      url.includes('/passkey-login/begin')
-        ? json(
-            {
-              error:
-                'passkeys are not available: set the dashboard URL or the WebAuthn relying party override',
-            },
-            status,
-          )
-        : json({}, 404),
-    )
-    renderFlow('gdsks')
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    await waitFor(() => {
-      expect(screen.getByLabelText('Password')).toBeInTheDocument()
-    })
-    expect(
-      screen.queryByText(/passkeys are not available/),
-    ).not.toBeInTheDocument()
   })
 
   it('does not call the passkey endpoint when the browser has no WebAuthn support', async () => {
@@ -229,5 +177,25 @@ describe('SignInFlow', () => {
     fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Username')).toBeInTheDocument()
+  })
+
+  it('treats a dismissed passkey prompt as a note with a retry', async () => {
+    // @ts-expect-error minimal stub, only presence is checked
+    window.PublicKeyCredential = class {}
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.reject(new DOMException('timed out', 'NotAllowedError')),
+      ),
+    )
+    const user = userEvent.setup()
+    renderFlow('')
+    await user.click(
+      screen.getByRole('button', { name: 'Sign in with a passkey' }),
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Try again' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

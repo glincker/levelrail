@@ -22,9 +22,10 @@ func TestBuildSleepFleetCountsAndReclaimedMemory(t *testing.T) {
 		{ServiceName: "hidden", IdleMinutes: 30, Sleeping: true, Since: now},
 		{ServiceName: "off", IdleMinutes: 0},
 	}
-	got := buildSleepFleet(rows, svcs, func(name string) bool { return name != "hidden" })
-	if got.Enabled != 2 || got.Sleeping != 1 || got.ReclaimedBytes != mem {
-		t.Fatalf("fleet = %+v, want 2 enabled, 1 asleep, %d reclaimed", got, mem)
+	used := int64(100 << 20)
+	got := buildSleepFleet(rows, svcs, map[string]*int64{"idle": &used}, func(name string) bool { return name != "hidden" })
+	if got.Enabled != 2 || got.Sleeping != 1 || got.ReclaimedBytes != used {
+		t.Fatalf("fleet = %+v, want 2 enabled, 1 asleep, %d reclaimed", got, used)
 	}
 	if len(got.Apps) != 2 || got.Apps[0].Name != "idle" {
 		t.Errorf("apps = %+v, want the sleeping app first and hidden/disabled omitted", got.Apps)

@@ -88,7 +88,7 @@ export function NewSiteDialog({
     } catch (err) {
       setCreateError(
         err instanceof ApiError && err.status === 409
-          ? t('new.nameTaken')
+          ? t(err.code === 'app_name_held' ? 'new.nameHeld' : 'new.nameTaken')
           : t('new.failed', {
               message: err instanceof Error ? err.message : '',
             }),

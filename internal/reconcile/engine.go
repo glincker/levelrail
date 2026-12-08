@@ -95,6 +95,7 @@ type Engine struct {
 	requeue requeueState
 
 	persisted  persistLedger
+	verdicts   verdictLedger
 	fullResync time.Duration
 	now        func() time.Time
 
@@ -416,7 +417,7 @@ func (e *Engine) runOne(ctx context.Context, c Controller, keyed bool) Result {
 	// propagated as this reconcile's error.
 	// An unchanged status is rewritten only when the full resync is due: the
 	// row's updated_at then still proves the controller is being reconciled.
-	changed := true
+	changed, stored := true, true
 	if e.store != nil && len(result.Conditions) > 0 {
 		now := e.now()
 		sig, due := e.persisted.due(c.Name(), result.Conditions, now, e.fullResync)
@@ -427,6 +428,7 @@ func (e *Engine) runOne(ctx context.Context, c Controller, keyed bool) Result {
 			serr := e.store.UpsertConditions(sctx, c.Name(), result.Conditions)
 			cancel()
 			if serr != nil {
+				stored = false
 				e.logger.Error("persisting reconcile status failed",
 					slog.String("controller", c.Name()),
 					slog.String("error", serr.Error()),
@@ -436,6 +438,8 @@ func (e *Engine) runOne(ctx context.Context, c Controller, keyed bool) Result {
 			}
 		}
 	}
+	// Recorded after the write, so a reader of the stored status already sees this verdict.
+	e.verdicts.record(c.Name(), start, time.Now(), stored && err == nil && resultReady(result))
 
 	attrs := []any{
 		slog.String("controller", c.Name()),

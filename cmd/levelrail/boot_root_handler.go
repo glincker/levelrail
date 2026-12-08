@@ -57,10 +57,12 @@ type rootDeps struct {
 	deployRecorder      *deploylog.Recorder
 	logBroadcaster      *telemetry.LogBroadcaster
 	deployDispatcher    *alerting.DeployDispatcher
+	actionLinks         *alerting.ActionLinks
 	backupRunner        *backup.Runner
 	backupVerifyRunner  *backup.VerifyRunner
 	agentRegistry       *agent.Registry
 	agentCAFingerprint  string
+	agentCANotAfter     time.Time
 	emailSender         email.Sender
 	scheduledTaskRunner *scheduledtask.Runner
 	functionQueue       *functions.Queue
@@ -119,6 +121,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithAccessSource(api.EdgeAccess{Stats: ingressdriver.DefaultRequestStats(), Log: ingressdriver.DefaultAccessLog()}),
 		api.WithRequestSummaryWindow(requestSummaryWindow()),
 		api.WithAlertRules(alertingDB),
+		api.WithActionLinks(d.actionLinks),
 		api.WithAlertNoise(alertingDB),
 		api.WithAlertDefaults(alertingDB),
 		api.WithInbox(alertingDB),
@@ -167,6 +170,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithRegistryAuthTester(client),
 		api.WithDBPinger(db),
 		api.WithAgentCAFingerprint(agentCAFingerprint),
+		api.WithAgentCANotAfter(d.agentCANotAfter),
 		api.WithSecretRotationWarnAge(secretRotationWarnAge(logger)),
 		api.WithDoctorDiskWarningBytes(doctorDiskWarningBytes(logger)),
 		api.WithIngressPortOwner(ingressDriver),

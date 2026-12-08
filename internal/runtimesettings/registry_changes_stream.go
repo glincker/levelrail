@@ -12,6 +12,7 @@ const (
 	KeyChangesStreamMinGap       = "events.changes_min_gap"
 	KeyDashboardStreamFallback   = "dashboard.stream_fallback_seconds"
 	KeyDashboardIdlePause        = "dashboard.idle_pause_seconds"
+	KeyDashboardSlowLoadHint     = "dashboard.slow_load_hint_ms"
 )
 
 func init() {
@@ -55,4 +56,9 @@ func init() {
 		Title:       "Dashboard: pause polling when idle",
 		Description: "Seconds without a click, key or pointer move before a dashboard tab stops polling. It catches up on the next input. 0 keeps polling (for a wall display). Up to 86400.",
 	}, 0, 86400)
+	registerLimit(Definition{
+		Key: KeyDashboardSlowLoadHint, Category: CategoryObservability, Default: "6000", Env: "APP_DASHBOARD_SLOW_LOAD_HINT_MS", Apply: ApplyLive,
+		Title:       "Dashboard: slow load hint delay",
+		Description: "Milliseconds a page may stay loading before the dashboard shows a slow load hint with Retry and a link to system health. From 1000 to 60000.",
+	}, 1000, 60000)
 }

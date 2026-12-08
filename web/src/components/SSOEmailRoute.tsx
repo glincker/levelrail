@@ -5,6 +5,7 @@ import type { SSORoute } from '../queries/ssoOidc'
 import { emailDomain, fetchSSORoute } from '../queries/ssoOidc'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
+import { withReturnPath } from '../lib/connectionState'
 
 /**
  * SSOEmailRoute sends a typed work email to the connection that claims its
@@ -84,7 +85,9 @@ export function SSOEmailRoute() {
         <Button
           type="button"
           size="lg"
-          onClick={() => window.location.assign(route.start_url)}
+          onClick={() =>
+            window.location.assign(withReturnPath(route.start_url))
+          }
         >
           {t('foundation.signIn.ssoContinueWith', { name: route.name })}
         </Button>

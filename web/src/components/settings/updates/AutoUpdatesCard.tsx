@@ -45,6 +45,7 @@ import {
 import { cn } from '@/lib/utils'
 import { AutoUpdateHeadline } from './AutoUpdateHeadline'
 import { AutoUpdateStatus } from './AutoUpdateStatus'
+import { formatDate } from '@/lib/formatDate'
 
 const LEVELS = ['patch', 'any'] as const
 // Days a release must age before it installs on its own.
@@ -374,7 +375,7 @@ function AutoUpdatesBody({
   let sentence: string | null = null
   if (policy.paused_until) {
     sentence = t('quick.paused', {
-      date: new Date(policy.paused_until).toLocaleDateString(),
+      date: formatDate(new Date(policy.paused_until)),
     })
   } else if (!on) {
     sentence = t('quick.off')

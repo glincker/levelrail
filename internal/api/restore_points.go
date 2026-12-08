@@ -61,7 +61,7 @@ func (rt *Router) handleRestorePointList(w http.ResponseWriter, r *http.Request)
 		}
 		out = append(out, item)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"restore_points": out})
+	writeJSON(w, http.StatusOK, map[string]any{"restore_points": out, "prune": rt.restorePointPrune(r.Context())})
 }
 
 type restorePointRestoreRequest struct {

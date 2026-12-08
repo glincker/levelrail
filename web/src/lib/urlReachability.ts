@@ -1,10 +1,11 @@
 import type { LiveState } from '../queries/goLiveChecklist'
 
 export type UrlState =
-  'reachable' | 'down' | 'waiting_dns' | 'local_only' | 'unknown'
+  'reachable' | 'asleep' | 'down' | 'waiting_dns' | 'local_only' | 'unknown'
 
 export type UrlReason =
   | 'ok'
+  | 'asleep'
   | 'no_url'
   | 'no_data'
   | 'stopped'
@@ -71,21 +72,25 @@ export function isPrivateUrl(url: string): boolean {
 
 /** Whether an address can really be opened from another device, so a QR or a live link is honest. */
 export function urlReachability(
-  app: { suspended?: boolean },
+  app: { suspended?: boolean; asleep?: boolean },
   network: ReachabilityNetwork | undefined,
   status: ReachabilityStatus,
 ): UrlReachability {
   if (!status.url) return { state: 'unknown', reason: 'no_url' }
-  if (app.suspended) return { state: 'down', reason: 'stopped' }
-  if (!network) return { state: 'unknown', reason: 'no_data' }
-  if (!network.running) return { state: 'down', reason: 'not_running' }
-  if (!status.ready) return { state: 'down', reason: 'not_ready' }
+  // The next request wakes a sleeping app, so being stopped does not count.
+  if (!app.asleep) {
+    if (app.suspended) return { state: 'down', reason: 'stopped' }
+    if (!network) return { state: 'unknown', reason: 'no_data' }
+    if (!network.running) return { state: 'down', reason: 'not_running' }
+    if (!status.ready) return { state: 'down', reason: 'not_ready' }
+  }
   if (isPrivateUrl(status.url)) {
     return { state: 'local_only', reason: 'local_host' }
   }
   if (status.liveState === 'waiting_dns') {
     return { state: 'waiting_dns', reason: 'waiting_dns' }
   }
+  if (app.asleep) return { state: 'asleep', reason: 'asleep' }
   return { state: 'reachable', reason: 'ok' }
 }
 
@@ -96,7 +101,7 @@ export function shareableUrl(
   network: ReachabilityNetwork | undefined,
 ): string | null {
   if (!url) return null
-  if (reach.state === 'reachable') return url
+  if (reach.state === 'reachable' || reach.state === 'asleep') return url
   const alt = network?.fallback_url
   if (reach.state === 'local_only' && alt && !isPrivateUrl(alt)) return alt
   return null

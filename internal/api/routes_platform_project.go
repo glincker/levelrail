@@ -17,6 +17,7 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/projects", rt.requireAbility(AbilityRead, rt.handleListProjects))
 	mux.HandleFunc("POST /api/v1/projects", rt.requireAbility(AbilityWrite, rt.handleCreateProject))
 	mux.HandleFunc("GET /api/v1/projects/{id}", rt.requireAbility(AbilityRead, rt.handleGetProject))
+	mux.HandleFunc("PATCH /api/v1/projects/{id}", rt.requireAbility(AbilityWrite, rt.handleRenameProject))
 	mux.HandleFunc("DELETE /api/v1/projects/{id}", rt.requireAbility(AbilityWrite, rt.handleDeleteProject))
 	// Default environment per project (project_default_env.go): a create naming a project but no environment joins it.
 	mux.HandleFunc("PUT /api/v1/projects/{id}/default-environment", rt.requireAbility(AbilityWrite, rt.handleSetProjectDefaultEnvironment))

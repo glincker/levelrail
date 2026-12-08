@@ -101,6 +101,9 @@ func (c *Controller) safetyFor(ctx context.Context, desired *store.DesiredServic
 }
 
 func (c *Controller) recordGate(ctx context.Context, desired *store.DesiredService, container, phase, status, reason, message string) {
+	if isQuietWake(ctx) {
+		return
+	}
 	c.traceGate(ctx, desired, container, phase, status, reason, message)
 	if c.gateRecorder == nil {
 		return
@@ -113,7 +116,7 @@ func (c *Controller) recordGate(ctx context.Context, desired *store.DesiredServi
 }
 
 func (c *Controller) markGateFailure(ctx context.Context, desired *store.DesiredService, reason string) {
-	if c.gateRecorder == nil || reason == "" {
+	if c.gateRecorder == nil || reason == "" || isQuietWake(ctx) {
 		return
 	}
 	_ = c.gateRecorder.MarkRolloutFailureReason(ctx, c.serviceName, desired.Image, reason)
@@ -286,7 +289,7 @@ func (c *Controller) stabilityGateForNew(ctx context.Context, state *docker.Cont
 	if !created {
 		return c.restartSettle(ctx, state.Name)
 	}
-	return c.stabilityGate(ctx, state, desired)
+	return c.gateNewContainer(ctx, state, desired)
 }
 
 // restartSettle is a crash restart's whole gate: one live inspect after a

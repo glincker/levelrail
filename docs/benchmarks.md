@@ -332,6 +332,20 @@ Measured by `go test ./internal/api -run TestSearch_ScopedCallerP95` on 2026-10-
 
 The first run of this case measured 31 ms p50 and 50 ms p95 at 1000 apps for search, over the budget, because every authorization check re-parsed all 50 policy documents. Parsed documents are now cached by their text, which removed the cost without a per-principal visible-set cache. The ranked apps list pages over names first and loads only the page's rows.
 
+## Control plane read budget
+
+`levelrail-stress` seeds a throwaway control plane with N apps (`-apps`, default 300) and, before any load phase, samples four reads sequentially (40 requests each): apps list, app overview, deploy history and system status. Their p95 is checked against `cp_*_p95_ms` lines in `scripts/perf-budget.txt`. Those budgets are provisional until measured on the 2 vCPU reference host. CI does not run this yet; run it from the repo root:
+
+```
+go run ./cmd/levelrail-stress -profile test/stress/profiles/small.yaml -apps 300 -duration 30s
+```
+
+The rows are labelled `BUDGET ...` in the endpoint table and as `BUDGET ... p95 ms` checks. Fill one row per run:
+
+| Measured on | Apps | Apps list p95 (ms) | App overview p95 (ms) | Deploy history p95 (ms) | System status p95 (ms) |
+| --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |
+
 ## What is tested without Docker
 
 Zone-aware placement is tested against a fake fleet in `internal/placement`: replicas spread one per zone, and after losing a whole zone the replacement lands in a surviving zone. That test proves the scheduling decision, not request-level recovery, which is the unmeasured zone loss row above. The same code backs `levelrail-cli nodes failure`, a dry run of that decision on your fleet (see [Multi-node](/multi-node)).

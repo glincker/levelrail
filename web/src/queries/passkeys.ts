@@ -244,39 +244,6 @@ export interface PasskeyLoginChallenge {
   options: PublicKeyCredentialRequestOptionsJSON
 }
 
-// Thrown by beginPasskeyLogin for both an unknown username and a known
-// one with no passkey, same generic 401 handleBeginPasskeyLogin (Go)
-// returns for both, so this stays as enumeration-resistant as the
-// backend already is.
-export class NoPasskeyForAccountError extends Error {
-  constructor() {
-    super('No passkey is registered for this account.')
-    this.name = 'NoPasskeyForAccountError'
-  }
-}
-
-// beginPasskeyLogin only fetches the challenge, it never touches
-// navigator.credentials: the progressive sign-in flow (LoginScreen)
-// calls this first to decide whether to offer a passkey prompt or fall
-// back to a password field, without committing to the ceremony yet.
-export async function beginPasskeyLogin(
-  username: string,
-): Promise<PasskeyLoginChallenge> {
-  const res = await fetch('/api/v1/auth/passkey-login/begin', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username }),
-  })
-  if (res.status === 401) {
-    throw new NoPasskeyForAccountError()
-  }
-  if (!res.ok) {
-    await throwPasskeyError(res, `begin passkey login failed: ${res.status}`)
-  }
-  const body = (await res.json()) as PasskeyLoginBeginResponse
-  return { sessionId: body.session_id, options: body.options.publicKey }
-}
-
 export interface PasskeyPromptOptions {
   // Conditional UI: the browser lists saved passkeys in the username field's autofill.
   conditional?: boolean
@@ -308,7 +275,7 @@ export async function isConditionalPasskeyAvailable(): Promise<boolean> {
 
 // finishPasskeyLogin prompts the platform authenticator for an
 // already-fetched challenge and completes the sign-in.
-export async function finishPasskeyLogin(
+async function finishPasskeyLogin(
   challenge: PasskeyLoginChallenge,
   prompt: PasskeyPromptOptions = {},
 ): Promise<AuthUser | ApprovalRequiredResponse> {
@@ -340,35 +307,6 @@ export async function finishPasskeyLogin(
     )
   }
   return (await finishRes.json()) as AuthUser | ApprovalRequiredResponse
-}
-
-export function useBeginPasskeyLogin() {
-  return useMutation<PasskeyLoginChallenge, Error, string>({
-    mutationFn: beginPasskeyLogin,
-    // The sign-in screen shows this error inline; a toast would double it.
-    meta: { errorToast: false },
-  })
-}
-
-export function useFinishPasskeyLogin() {
-  const navigate = useNavigate()
-  const router = useRouter()
-  return useMutation<
-    AuthUser | ApprovalRequiredResponse,
-    Error,
-    PasskeyLoginChallenge
-  >({
-    mutationFn: (challenge) => finishPasskeyLogin(challenge),
-    meta: { errorToast: false },
-    // A new browser held for approval stays on the sign-in screen to wait.
-    onSuccess: (user) => {
-      if (isApprovalRequired(user)) {
-        return
-      }
-      setStoredUsername(user.username)
-      goAfterLogin(navigate, router)
-    },
-  })
 }
 
 export function useDiscoverablePasskeyLogin() {

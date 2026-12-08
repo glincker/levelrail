@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"time"
 )
@@ -54,4 +55,28 @@ func (db *DB) DeleteRuntimeSetting(ctx context.Context, key string) error {
 		return fmt.Errorf("store: delete runtime setting %s: %w", key, err)
 	}
 	return nil
+}
+
+// ListRuntimeSettingsReadOnly reads the saved settings straight from a database
+// file without opening the full store, for the upgrade command running beside the server.
+func ListRuntimeSettingsReadOnly(ctx context.Context, path string) ([]RuntimeSettingRow, error) {
+	sdb, err := sql.Open("sqlite", "file:"+path+"?mode=ro")
+	if err != nil {
+		return nil, fmt.Errorf("store: open %s: %w", path, err)
+	}
+	defer func() { _ = sdb.Close() }()
+	rows, err := sdb.QueryContext(ctx, `SELECT key, value FROM runtime_settings`)
+	if err != nil {
+		return nil, fmt.Errorf("store: read runtime settings: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []RuntimeSettingRow
+	for rows.Next() {
+		var r RuntimeSettingRow
+		if err := rows.Scan(&r.Key, &r.Value); err != nil {
+			return nil, fmt.Errorf("store: scan runtime setting: %w", err)
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
 }

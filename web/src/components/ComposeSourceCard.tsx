@@ -1,3 +1,4 @@
+import { absoluteUrl } from '@/lib/utils'
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -97,7 +98,7 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
         setForm(emptyComposeSourceForm())
         if (resource.webhook_secret) {
           setOnce({
-            webhookUrl: `${window.location.origin}${resource.webhook_url}`,
+            webhookUrl: absoluteUrl(resource.webhook_url),
             secret: resource.webhook_secret,
           })
         } else {
@@ -356,7 +357,7 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
               <GitSourceCopyField
                 id={`${ids}-webhook-url-connected`}
                 label={t('source.webhookUrl')}
-                value={`${window.location.origin}${source.webhook_url}`}
+                value={absoluteUrl(source.webhook_url)}
               />
             )}
             <div className="flex flex-wrap gap-2">

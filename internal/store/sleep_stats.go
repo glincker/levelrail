@@ -25,23 +25,47 @@ type SleepStats struct {
 	LastSleptAt          *time.Time
 	LastWokeAt           *time.Time
 	LastWakeReason       string
+	Savings7d            SleepSavings
+	Savings30d           SleepSavings
+	// LastMemoryBytes and LastCPUPercent are the use measured before the most recent sleep.
+	LastMemoryBytes *int64
+	LastCPUPercent  *float64
 }
 
-type sleepInterval struct{ from, to time.Time }
+// SleepSavings is measured use times real asleep time. Intervals with no
+// sample before the sleep count as asleep but never as saved.
+type SleepSavings struct {
+	AsleepSeconds   int64
+	MeasuredSeconds int64
+	// MemoryByteSeconds is nil when no asleep interval had a memory sample.
+	MemoryByteSeconds *float64
+	// CPUPercentSeconds is nil when no asleep interval had a CPU sample.
+	CPUPercentSeconds *float64
+}
+
+type sleepInterval struct {
+	from, to time.Time
+	mem      *int64
+	cpu      *float64
+}
 
 // ComputeSleepStats derives stats at now from events in the last 30 days
-// (oldest first). priorAsleep says the app was asleep when the window opened;
+// (oldest first). prior is the slept event still open when the window opened, or nil;
 // currentSince is app_sleep.Since when the app is asleep now, which covers
 // sleeps that predate the history table.
-func ComputeSleepStats(events []SleepEvent, priorAsleep bool, currentSince *time.Time, now time.Time) SleepStats {
+func ComputeSleepStats(events []SleepEvent, prior *SleepEvent, currentSince *time.Time, now time.Time) SleepStats {
 	start30 := now.Add(-sleepWindow30d)
 	var intervals []sleepInterval
 	var open *time.Time
-	if priorAsleep {
+	var st SleepStats
+	var mem *int64
+	var cpu *float64
+	if prior != nil {
 		t := start30
 		open = &t
+		mem, cpu = prior.MemoryBytes, prior.CPUPercent
+		st.LastMemoryBytes, st.LastCPUPercent = mem, cpu
 	}
-	var st SleepStats
 	var latencies []int64
 	for _, e := range events {
 		switch e.Kind {
@@ -49,12 +73,15 @@ func ComputeSleepStats(events []SleepEvent, priorAsleep bool, currentSince *time
 			if open == nil {
 				t := e.At
 				open = &t
+				mem, cpu = e.MemoryBytes, e.CPUPercent
+				st.LastMemoryBytes, st.LastCPUPercent = mem, cpu
 			}
 			t := e.At
 			st.LastSleptAt = &t
 		case SleepEventWoke:
 			if open != nil {
-				intervals = append(intervals, sleepInterval{*open, e.At})
+				intervals = append(intervals, sleepInterval{*open, e.At, mem, cpu})
+				mem, cpu = nil, nil
 				open = nil
 			}
 			t := e.At
@@ -72,12 +99,13 @@ func ComputeSleepStats(events []SleepEvent, priorAsleep bool, currentSince *time
 		open = currentSince
 	}
 	if open != nil {
-		intervals = append(intervals, sleepInterval{*open, now})
+		intervals = append(intervals, sleepInterval{*open, now, mem, cpu})
 		t := *open
 		st.CurrentlyAsleepSince = &t
 	}
-	st.AsleepSeconds7d = overlapSeconds(intervals, now.Add(-sleepWindow7d), now)
-	st.AsleepSeconds30d = overlapSeconds(intervals, start30, now)
+	st.Savings7d = sleepSavings(intervals, now.Add(-sleepWindow7d), now)
+	st.Savings30d = sleepSavings(intervals, start30, now)
+	st.AsleepSeconds7d, st.AsleepSeconds30d = st.Savings7d.AsleepSeconds, st.Savings30d.AsleepSeconds
 	if n := len(latencies); n > 0 {
 		sort.Slice(latencies, func(i, j int) bool { return latencies[i] < latencies[j] })
 		var sum int64
@@ -92,8 +120,10 @@ func ComputeSleepStats(events []SleepEvent, priorAsleep bool, currentSince *time
 	return st
 }
 
-func overlapSeconds(iv []sleepInterval, from, to time.Time) int64 {
-	var total time.Duration
+func sleepSavings(iv []sleepInterval, from, to time.Time) SleepSavings {
+	var total, measured time.Duration
+	var memSum, cpuSum float64
+	var hasMem, hasCPU bool
 	for _, i := range iv {
 		a, b := i.from, i.to
 		if a.Before(from) {
@@ -102,11 +132,29 @@ func overlapSeconds(iv []sleepInterval, from, to time.Time) int64 {
 		if b.After(to) {
 			b = to
 		}
-		if b.After(a) {
-			total += b.Sub(a)
+		if !b.After(a) {
+			continue
+		}
+		d := b.Sub(a)
+		total += d
+		if i.mem != nil {
+			hasMem = true
+			measured += d
+			memSum += float64(*i.mem) * d.Seconds()
+		}
+		if i.cpu != nil {
+			hasCPU = true
+			cpuSum += *i.cpu * d.Seconds()
 		}
 	}
-	return int64(total / time.Second)
+	out := SleepSavings{AsleepSeconds: int64(total / time.Second), MeasuredSeconds: int64(measured / time.Second)}
+	if hasMem {
+		out.MemoryByteSeconds = &memSum
+	}
+	if hasCPU {
+		out.CPUPercentSeconds = &cpuSum
+	}
+	return out
 }
 
 // GetSleepStats loads name's history and aggregates it at now.
@@ -124,9 +172,12 @@ func (db *DB) GetSleepStats(ctx context.Context, name string, now time.Time) (Sl
 	if err != nil {
 		return SleepStats{}, fmt.Errorf("store: sleep stats for %q: %w", name, err)
 	}
+	if prior != nil && prior.Kind != SleepEventSlept {
+		prior = nil
+	}
 	var since *time.Time
 	if cur.Sleeping {
 		since = &cur.Since
 	}
-	return ComputeSleepStats(events, prior != nil && prior.Kind == SleepEventSlept, since, now), nil
+	return ComputeSleepStats(events, prior, since, now), nil
 }

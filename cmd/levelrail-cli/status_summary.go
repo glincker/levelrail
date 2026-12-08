@@ -233,7 +233,6 @@ func collectStatusSummary(ctx context.Context, c *Client, cfg statusConfig) (sta
 			s.Server.Version = asciiName(apiclient.CleanServerVersion(up.CurrentVersion), 16)
 		}
 		// Best effort: an older server or a restricted token just omits the version.
-		delete(s.Errors, "version")
 		return nil
 	})
 	call("policy", func(ctx context.Context) error {

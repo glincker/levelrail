@@ -17,12 +17,8 @@
     "asleep7d": "Hibernando, 7 dias",
     "asleep30d": "Hibernando, 30 dias",
     "wakes7d": "Despertares, 7 dias",
-    "avgLatency": "Despertar médio",
-    "p95Latency": "5% de despertares mais lentos",
     "lastSlept": "Última hibernação",
     "lastWoke": "Último despertar",
-    "memorySaved": "Memória economizada, 30 dias",
-    "memorySavedValue": "{{value}} GiB-horas",
     "none": "Nenhum ainda"
   },
   "events": {
@@ -43,7 +39,8 @@
       "schedule": "Agendamento",
       "deploy": "Deploy",
       "api": "API",
-      "port": "Tráfego em uma porta publicada"
+      "port": "Tráfego em uma porta publicada",
+      "stack": "Junto com a stack"
     },
     "columns": {
       "when": "Quando",
@@ -67,5 +64,76 @@
   "badge": {
     "title": "Hibernando, desperta na próxima requisição",
     "asleepFor": "Hibernando há {{duration}}"
+  },
+  "savings": {
+    "saved7d": "Economizado, 7 dias",
+    "saved30d": "Economizado, 30 dias",
+    "asleepSince": "Dormindo desde",
+    "awakeSince": "Ativo desde",
+    "measuredUse": "Usava {{size}} de memória, medidos logo antes da última suspensão",
+    "memory": "{{value}} GiB-hora de memória",
+    "cpu": "{{value}} núcleo-hora de CPU",
+    "line": "{{saved}} (dormindo {{asleep}})",
+    "unknown": "Desconhecido (dormindo {{asleep}}, sem amostra de uso antes de suspender)",
+    "partial": "Medido em {{measured}} desse tempo."
+  },
+  "overview": {
+    "title": "Suspender quando ocioso"
+  },
+  "suggestion": {
+    "detail": "Sem requisições há {{period}}, ocupando {{size}} de memória. Ele pararia após {{minutes}} minutos sem uso e voltaria na próxima requisição.",
+    "period": {
+      "day_one": "{{count}} dia",
+      "day_other": "{{count}} dias",
+      "hour_one": "{{count}} hora",
+      "hour_other": "{{count}} horas",
+      "minute_one": "{{count}} minuto",
+      "minute_other": "{{count}} minutos"
+    }
+  },
+  "page": {
+    "on": "Ativada",
+    "off": "Desativada",
+    "heroLabel": "Estado da hibernação",
+    "state": {
+      "asleep": "Hibernando",
+      "awake": "Ativo",
+      "off": "A hibernação está desativada",
+      "blocked": "Ainda não pode hibernar"
+    },
+    "asleepBody": "Sem usar memória nem CPU. A próxima requisição inicia o app.",
+    "awakeBody": "Para após {{minutes}} minutos sem uso e inicia de novo na próxima requisição.",
+    "offBody": "Pare este app enquanto ninguém usa. A próxima requisição o inicia novamente.",
+    "blockedBody": "Corrija isto primeiro: {{titles}}",
+    "settings": "Configurações",
+    "settingsHint": "Tempo ocioso, retenção de requisições, despertar por porta e caminhos ignorados.",
+    "cta": {
+      "error": "Não foi possível alterar a hibernação",
+      "wakeHint": "Inicia o app agora, sem esperar uma requisição.",
+      "nowHint": "Para o app agora. A próxima requisição o inicia.",
+      "turnOn": "Ativar com {{minutes}} min",
+      "turnOnHint": "O app para após {{minutes}} minutos sem requisições. Você pode mudar ou desativar quando quiser."
+    },
+    "tiles": {
+      "unknown": "Desconhecido",
+      "memoryUnit": "GiB-hora",
+      "asleepFor": "hibernou {{duration}}",
+      "savedInfo": "Memória medida logo antes de hibernar, vezes o tempo hibernando. Nada é estimado.",
+      "share": "Hibernando, últimos 7 dias",
+      "shareLabel": "Hibernou {{percent}}% dos últimos 7 dias",
+      "shareInfo": "Parte dos últimos 7 dias em que o app ficou parado.",
+      "wake": "Despertar típico",
+      "wakeInfo": "Mediana até ficar pronto nos despertares recentes.",
+      "p95": "5% mais lentos: {{value}}",
+      "samples_one": "Mediana do último {{count}} despertar medido",
+      "samples_many": "Mediana dos últimos {{count}} despertares medidos",
+      "samples_other": "Mediana dos últimos {{count}} despertares medidos"
+    },
+    "idleHelp": "Quanto tempo sem requisições até o app parar",
+    "activity": "O que o mantém ativo",
+    "sheetHelp": "Tempo ocioso, retenção de requisições, despertar por porta e caminhos que não contam como tráfego.",
+    "static": "Um site estático não tem contêiner, então não há nada para hibernar.",
+    "open": "Abrir a aba Hibernação",
+    "pointer": "Pare este app enquanto ninguém usa, na aba Hibernação."
   }
 }

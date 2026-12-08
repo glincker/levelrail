@@ -9,6 +9,7 @@ import {
   type IssueSilence,
 } from '../../queries/silences'
 import { unsnoozeNow } from '../shell/snoozeStore'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Muted issues stay listed here, collapsed, with who silenced them and until
 // when. A silenced critical issue keeps its destructive tone, only softer.
@@ -58,7 +59,7 @@ export function SilencedSection({
                   {t('silence.by', { who: s.created_by })},{' '}
                   {s.until
                     ? t('silence.until', {
-                        when: new Date(s.until).toLocaleString(),
+                        when: formatDateTime(new Date(s.until)),
                       })
                     : t('silence.forever')}
                   {s.reason ? `: ${s.reason}` : ''}

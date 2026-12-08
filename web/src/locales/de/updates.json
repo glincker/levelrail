@@ -20,6 +20,10 @@
     "unavailable": "Vorabprüfungen sind derzeit nicht verfügbar.",
     "checksLabel": "Vorabprüfungen für das Upgrade",
     "blocked": "Upgrade blockiert: Beheben Sie zuerst die fehlgeschlagenen Prüfungen.",
+    "blockersLabel": "Blockers, in the order to clear them",
+    "verdictGo": "Go: ready to upgrade.",
+    "verdictNoGo_one": "No go: {{count}} blocker to clear first.",
+    "verdictNoGo_other": "No go: {{count}} blockers to clear first.",
     "upgradeCommand": "Führen Sie dies auf dem Server aus (läuft nie automatisch)",
     "rollbackCommand": "Um die Datenbank nach einem fehlerhaften Upgrade zurückzurollen",
     "status": {
@@ -833,12 +837,6 @@
     "loading": "Release-Notes werden geladen...",
     "none": "Sie nutzen die neueste Version, oder die Release-Notes konnten nicht geladen werden.",
     "breaking": "Inkompatible Änderungen"
-  },
-  "uptimeReport": {
-    "title": "Monatliche Verfügbarkeit",
-    "month": "Monat",
-    "loading": "Verfügbarkeit wird geladen...",
-    "none": "Keine Verfügbarkeitsdaten für diesen Monat. Fügen Sie die App der Statusseite hinzu, um die Aufzeichnung zu starten."
   },
   "smoke": {
     "title": "Smoke-Check nach dem Upgrade",

@@ -71,8 +71,8 @@ const cases: { name: string; steps: Step[] }[] = [
     ],
   },
   {
-    name: 'question mark does nothing (replaced by the long-press l overlay)',
-    steps: [{ input: { key: '?' }, at: 0, action: null }],
+    name: 'question mark opens the shortcuts sheet',
+    steps: [{ input: { key: '?' }, at: 0, action: { type: 'show-shortcuts' } }],
   },
   {
     name: 'slash focuses search',

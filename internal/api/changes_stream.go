@@ -128,6 +128,8 @@ type changePing struct {
 	// FallbackMS is the slow poll for covered lists; IdleMS pauses polling after that long without input, 0 never.
 	FallbackMS int64 `json:"fallback_ms"`
 	IdleMS     int64 `json:"idle_ms"`
+	// SlowMS is how long a page may load before the dashboard offers a retry.
+	SlowMS int64 `json:"slow_ms"`
 }
 
 // liveTopics names the topics whose every write reaches this caller: app named topics always do
@@ -190,6 +192,7 @@ func (rt *Router) handleChangesStream(w http.ResponseWriter, r *http.Request) {
 			LiveTopics:  filter.liveTopics(),
 			FallbackMS:  int64(set.Limit(ctx, runtimesettings.KeyDashboardStreamFallback)) * 1000,
 			IdleMS:      int64(set.Limit(ctx, runtimesettings.KeyDashboardIdlePause)) * 1000,
+			SlowMS:      int64(set.Limit(ctx, runtimesettings.KeyDashboardSlowLoadHint)),
 		})
 		return send("event: ping\ndata: " + string(data) + "\n\n")
 	}

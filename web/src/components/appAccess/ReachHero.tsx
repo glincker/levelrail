@@ -15,8 +15,10 @@ import type { ProbeTarget } from '../../queries/appExposure'
 import { ProbeNote, ScopeChip, SecurityChip } from './ReachParts'
 import { useCopyAddress } from './useCopyAddress'
 import { resolveSecurity, type ReachAddress } from './reachModel'
+import { useAppAsleep } from '../../queries/appSleep'
 
-type HeroStatus = 'live' | 'down' | 'unchecked' | 'checking' | 'stopped'
+type HeroStatus =
+  'live' | 'down' | 'unchecked' | 'checking' | 'stopped' | 'asleep'
 
 function StatusPill({ status }: { status: HeroStatus }) {
   const { t } = useTranslation('appAccess')
@@ -26,6 +28,7 @@ function StatusPill({ status }: { status: HeroStatus }) {
     unchecked: { variant: 'muted', Icon: CircleDashedGlassIcon },
     checking: { variant: 'muted', Icon: LoaderCircleGlassIcon },
     stopped: { variant: 'muted', Icon: CircleDashedGlassIcon },
+    asleep: { variant: 'muted', Icon: CircleDashedGlassIcon },
   } as const
   const { variant, Icon } = map[status]
   return (
@@ -64,15 +67,18 @@ export function ReachHero({
 }: ReachHeroProps) {
   const { t } = useTranslation('appAccess')
   const { copied, copy } = useCopyAddress()
-  const status: HeroStatus = !running
-    ? 'stopped'
-    : checking
-      ? 'checking'
-      : probe
-        ? probe.ok
-          ? 'live'
-          : 'down'
-        : 'unchecked'
+  const asleep = useAppAsleep(appName)
+  const status: HeroStatus = asleep
+    ? 'asleep'
+    : !running
+      ? 'stopped'
+      : checking
+        ? 'checking'
+        : probe
+          ? probe.ok
+            ? 'live'
+            : 'down'
+          : 'unchecked'
   return (
     <section
       aria-label={t('hero.title')}
@@ -135,7 +141,7 @@ export function ReachHero({
           </Link>
         </div>
       ) : null}
-      {!running ? (
+      {!running && !asleep ? (
         <p className="text-xs text-muted-foreground">{t('hero.stopped')}</p>
       ) : null}
     </section>

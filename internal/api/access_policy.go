@@ -121,6 +121,9 @@ func policyClientAddr(r *http.Request) netip.Addr {
 	if err != nil {
 		return netip.Addr{}
 	}
+	if ingressHopOf(r).tunnel {
+		return peer.Unmap()
+	}
 	trusted := peerTrusted
 	if requestFromIngress(r) {
 		// Only the marked hop itself is trusted; earlier hops still need peerTrusted.
@@ -212,6 +215,9 @@ func (rt *Router) checkSessionRules(w http.ResponseWriter, r *http.Request, sub 
 	if err != nil {
 		rt.logger.Error("api: session activity unavailable, refusing", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
 		writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
+		return false
+	}
+	if !rt.checkSessionBinding(w, r, sub, act) {
 		return false
 	}
 	if v := rules.SessionAge(now, act.CreatedAt, act.LastSeenAt, act.Seen); v != accesspolicy.Allowed {

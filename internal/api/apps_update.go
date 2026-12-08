@@ -20,6 +20,8 @@ type appUpdateResponse struct {
 	RebuildKeys     []string `json:"rebuild_keys,omitempty"`
 }
 
+// handleUpdateApp changes an app's settings such as image, port, resources and project.
+//
 // handleUpdateApp handles PUT /api/v1/apps/{name}. A field the body omits
 // keeps its stored value; an explicit empty value or null clears it.
 func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {

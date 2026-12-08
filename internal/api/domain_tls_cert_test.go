@@ -453,7 +453,7 @@ func TestHandleRenewDomainCertificate_ReasonAndPreviousCAError(t *testing.T) {
 	rt, db := newTestRouter(t)
 	seedAppWithDomain(t, db)
 	cookie := loginTestSession(t, rt, db)
-	const caErr = "urn:ietf:params:acme:error:rateLimited: too many certificates"
+	const caErr = "urn:ietf:params:acme:error:connection: could not reach the host"
 	ingress.DefaultACMEFailures().Record(ingress.ACMEFailure{Identifier: "app.example.com", Error: caErr, At: time.Now()})
 	t.Cleanup(func() { ingress.DefaultACMEFailures().Clear("app.example.com") })
 

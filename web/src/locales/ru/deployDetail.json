@@ -83,7 +83,8 @@
     "retryNow": "Повторить сейчас",
     "polling": "Потоковая передача недоступна. Обновление каждые 3 с.",
     "closed": "Деплой завершен. Поток закрыт.",
-    "connecting": "Подключение"
+    "connecting": "Подключение",
+    "logComplete": "Лог сборки завершён. Ожидаем, пока приложение станет исправным."
   },
   "build": {
     "source": "Источник",
@@ -93,8 +94,6 @@
     "builder": "Сборщик",
     "framework": "Определенный фреймворк",
     "image": "Образ",
-    "steps": "Шаги сборки ({{count}})",
-    "traceSteps": "Трассировка конвейера ({{count}})",
     "download": "Скачать",
     "builderValue": {
       "dockerfile": "Dockerfile",
@@ -138,6 +137,7 @@
       "deploy_summary": "Результат деплоя"
     },
     "group": {
+      "build": "Сборка",
       "compose": "Compose",
       "image": "Образ",
       "prepare": "Подготовка",
@@ -406,19 +406,13 @@
   "sections": {
     "summary": "Сводка",
     "waterfall": "Водопад",
-    "rollout": "Раскатка",
-    "logs": "Логи",
-    "compare": "Сравнение",
-    "navLabel": "Разделы запуска"
+    "rollout": "Раскатка"
   },
   "run": {
     "progressLabel": "Прогресс по этапам",
     "elapsed": "Прошло {{time}}",
-    "stageCount": "Этапов: {{count}}",
     "stageFilter": "Этап",
     "allStages": "Все этапы",
-    "compareBody": "Сравните этот запуск с предыдущим успешным по этапам.",
-    "compareCta": "Сравнить с предыдущим запуском",
     "titleRunning": "Сборка:",
     "titleFailed": "Ошибка:",
     "doneToast": "Запуск завершен.",
@@ -443,29 +437,6 @@
     "redeployFailed": "Не удалось развернуть заново.",
     "rollbackStarted": "Откат запущен.",
     "rollbackFailed": "Не удалось откатить."
-  },
-  "noStages": {
-    "prebuilt": "Этапов сборки нет: этот деплой использовал готовый образ.",
-    "label": "Фазы этого деплоя",
-    "pullWarning": "Не удалось определить дайджест, развернут неразрешенный образ",
-    "step": {
-      "build": "Сборка",
-      "publish": "Публикация",
-      "live": "Работает",
-      "pull": "Загрузка образа",
-      "create": "Создание контейнера",
-      "readiness": "Готовность",
-      "rollout": "Раскатка"
-    },
-    "status": {
-      "pending": "Ожидание",
-      "running": "Выполняется",
-      "done": "Готово",
-      "failed": "Ошибка",
-      "skipped": "Пропущено",
-      "unknown": "Ожидание",
-      "warning": "Предупреждение"
-    }
   },
   "repair": {
     "title": "Помощник по исправлению",
@@ -497,6 +468,73 @@
       "still_failing": "всё ещё сбой",
       "blocked": "заблокировано",
       "unverified": "не проверено"
+    }
+  },
+  "share": {
+    "button": "Share link",
+    "hint": "Creates a read-only link to this deploy log that opens without an account. Secrets are masked.",
+    "ttl": "Link lifetime",
+    "create": "Create link",
+    "link": "Share link",
+    "copy": "Copy link",
+    "copyFailed": "Could not copy the link",
+    "shownOnce": "Shown once. Copy it now.",
+    "row": "Expires {{expires}}, {{views}} views",
+    "revoke": "Revoke"
+  },
+  "provenance": {
+    "line": "Built by {{builder}} from commit {{commit}}",
+    "lineNoBuilder": "Built from commit {{commit}}",
+    "mismatch": "The attested commit {{attested}} differs from the deployed commit {{deployed}}.",
+    "unsigned": "Read from the image attestation, not verified."
+  },
+  "deployRail": {
+    "stages": "Этапы деплоя",
+    "raw": "Полный журнал",
+    "steps": "Шаги",
+    "stageLog": "Журнал этапа",
+    "noLines": "Нет строк журнала.",
+    "emptyFinished": "Этот деплой не записал ни одной строки.",
+    "emptyWaiting": "Ожидание первой строки журнала.",
+    "notStarted": "Ещё не начато.",
+    "notReached": "Деплой остановился до этого этапа.",
+    "allDeploys": "Все деплои",
+    "open": "Открыть",
+    "compare": "Сравнить",
+    "copyId": "Копировать ID",
+    "rollbackPrevious": "Откатить",
+    "rollbackPreviousWhy": "Снова обслуживать {{image}}.",
+    "reason": "Причина: {{reason}}",
+    "status": {
+      "done": "Готово",
+      "running": "Выполняется",
+      "failed": "Ошибка",
+      "warning": "Предупреждение",
+      "skipped": "Пропущено",
+      "pending": "Не начато",
+      "canceled": "Отменено"
+    },
+    "result": {
+      "live": "Работает",
+      "liveIn": "Работает через {{time}}",
+      "published": "Опубликовано",
+      "publishedIn": "Опубликовано за {{time}}",
+      "deployed": "Развёрнуто",
+      "deployedIn": "Развёрнуто за {{time}}",
+      "built": "Сборка завершена",
+      "failed": "Ошибка",
+      "failedAt": "Ошибка на этапе {{stage}}",
+      "deploying": "Развёртывание...",
+      "canceled": "Отменено",
+      "superseded": "Заменено",
+      "queued": "В очереди",
+      "held": "Удержано",
+      "approval": "Ожидает одобрения"
+    },
+    "skip": {
+      "cached": "уже на этом сервере",
+      "noCredential": "публичный образ, вход не нужен",
+      "other": "не требуется"
     }
   }
 }

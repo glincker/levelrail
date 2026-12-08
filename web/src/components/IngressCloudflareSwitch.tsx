@@ -6,6 +6,7 @@ import {
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Applies immediately (stored runtime setting), so it sits outside the
 // card's Save form.
@@ -60,7 +61,7 @@ export function IngressCloudflareSwitch() {
         })}{' '}
         {data.last_refresh
           ? t('cloudflare.lastRefresh', {
-              when: new Date(data.last_refresh).toLocaleString(),
+              when: formatDateTime(new Date(data.last_refresh)),
             })
           : t('cloudflare.neverRefreshed')}
         {data.last_error

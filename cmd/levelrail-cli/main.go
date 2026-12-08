@@ -204,6 +204,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runTokens(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cleanup":
 		return runCleanup(prog, args[1:], stdout, stderr, lookupEnv)
+	case "pairings":
+		return runPairings(prog, args[1:], stdout, stderr, lookupEnv)
 	case "mobile":
 		return runMobile(prog, args[1:], stdout, stderr, lookupEnv)
 	case "addons":
@@ -233,7 +235,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	case "app-volume-backups":
 		return runAppVolumeBackups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cloudflare-tunnel":
-		return runCloudflareTunnel(prog, args[1:], stdout, stderr, lookupEnv)
+		return runCloudflareTunnel(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "vault":
 		return runVault(prog, args[1:], stdout, stderr, lookupEnv)
 	case "registry":
@@ -244,6 +246,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runChannels(prog, args[1:], stdout, stderr, lookupEnv)
 	case "push-subscriptions":
 		return runPushSubscriptions(prog, args[1:], stdout, stderr, lookupEnv)
+	case "providers":
+		return runProviderAccounts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "alerts":
 		return runAlerts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status-page":
@@ -342,6 +346,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runMaintenance(prog, args[1:], stdout, stderr, lookupEnv)
 	case "policy":
 		return runPolicy(prog, args[1:], stdout, stderr, lookupEnv)
+	case "signers":
+		return runSigners(prog, args[1:], stdout, stderr, lookupEnv)
 	case "app-types":
 		return runAppTypes(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status-reasons":
@@ -374,6 +380,10 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runAuditLog(prog, args[1:], stdout, stderr, lookupEnv)
 	case "audit-verify":
 		return runAuditVerify(prog, args[1:], stdout, stderr, lookupEnv)
+	case "audit-anchor-key":
+		return runAuditAnchorKey(prog, args[1:], stdout, stderr, lookupEnv)
+	case "receipts":
+		return runReceipts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "audit-purge":
 		return runAuditPurge(prog, args[1:], stdout, stderr, lookupEnv)
 	case "diagnose":
@@ -591,6 +601,7 @@ Usage:
   %[1]s functions deploy|list|invoke|delete|settings|versions|rollback [flags]   image apps that sleep when idle and wake on the first request
   %[1]s models list|get|deploy|logs|delete|restart|rotate-key|gpus [flags]   AI models on GPU nodes
   %[1]s certs budget [flags]           certificates issued in the last 7 days against the warning level
+  %[1]s certs ct [--run] [flags]       certificates in public Certificate Transparency logs that this server did not issue
   %[1]s domains list [flags]           list every app's domains in one call
   %[1]s dns zones|records|check|health-checks ...   DNS zones, records, delegation and propagation at Cloudflare or Route53
   %[1]s preview status|enable|disable|capture|prune <app> [flags]   deploy preview screenshots (opt-in per app)
@@ -644,6 +655,7 @@ Usage:
   %[1]s export destinations list|create|test|status|enable|disable|delete, export audit   send logs, audit events and metrics to your own tools
   %[1]s otel destinations list|add|test|remove                 OTLP/HTTP metric and log export to your own collector
   %[1]s event-webhooks list|create|test|deliveries|replay|enable|disable|rotate-secret|delete   signed outbound event webhooks with a delivery log
+  %[1]s signers list|add|remove|test [flags]                      trusted image signers for the signature policy rule
   %[1]s policy list|set|check [flags]                           deploy guardrails: registries, probes, limits, mounts, labels, replicas
   %[1]s app-types list|apply|check [flags]                      admin-defined app types and spec conformance checks
   %[1]s instance show [flags]                                  Instance ID, fingerprint, Backup set ID and pin status of the server
@@ -675,6 +687,8 @@ Usage:
   %[1]s docker-guard status|set [flags]                       the Docker API allowlist proxy: off, audit, enforce
   %[1]s audit-log [flags]                                     who changed what, --format csv to export
   %[1]s audit-verify [flags]                                  check the audit log for edited, removed or cut-off entries
+  %[1]s audit-anchor-key [flags]                              print the public key that verifies signed audit anchors
+  %[1]s receipts verify <file> [--key key]                    check a signed deploy receipt offline
   %[1]s audit-purge [flags]                                 delete audit log entries past the retention window now
   %[1]s diagnose <app|database|domain|node> <name> [flags]    why isn't this running: ranked causes, evidence and next actions
   %[1]s attention [flags]                                     everything failing right now: apps, nodes, certificates, doctor checks
@@ -751,8 +765,10 @@ Usage:
   %[1]s profile list [flags]           list configured credentials profiles and their API URLs
   %[1]s tokens create|list|revoke [flags]   manage API tokens (requires a live session, see "%[1]s tokens -h")
   %[1]s mobile pair|devices [flags]   pair a phone with the mobile app and manage paired phones
+  %[1]s pairings list|revoke [flags]   list and revoke pending CLI, mobile and node pairing codes
   %[1]s plugins list|show|inspect|install|upgrade|approve|enable|disable|restart|uninstall|run|trust [flags]   signed plugins (needs the plugins experimental feature)
-  %[1]s migrate coolify --url URL --token TOKEN [flags]   migrate apps from a Coolify instance
+  %[1]s import apps --from coolify|dokploy|caprover --url URL --token-stdin --plan   move apps from another platform (start here)
+  %[1]s migrate coolify|dokploy|caprover --url URL --token TOKEN [flags]   older per-source commands, "%[1]s migrate -h" says which to use
   %[1]s import platform coolify|dokploy|caprover|heroku|vercel|render --url URL [flags]   import apps from another platform, see "%[1]s import platform -h"
   %[1]s import record PLATFORM --url URL --out DIR [flags]   write redacted response fixtures from a source platform, see "%[1]s import record -h"
   %[1]s import gap DIR [--json]   offline: compare a recording with what the importer reads, see "%[1]s import gap -h"

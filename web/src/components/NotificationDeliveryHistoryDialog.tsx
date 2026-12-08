@@ -13,9 +13,10 @@ import { Badge } from '@/components/ui/badge'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { useNotificationDeliveries } from '../queries/notificationChannels'
 import type { NotificationChannel } from '../types/notificationChannel'
+import { formatDateTime } from '@/lib/formatDate'
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 const TRIGGER_LABEL: Record<string, string> = {

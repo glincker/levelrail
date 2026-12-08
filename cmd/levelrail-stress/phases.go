@@ -285,6 +285,7 @@ func execute(ctx context.Context, prof stressprofile.Profile, o options, stderr 
 		}
 	}
 
+	runBudgetProbes(ctx, rec, client, api, apps, 40)
 	phase("steady", steady, func(pctx context.Context) {
 		var wg sync.WaitGroup
 		list(pctx, &wg, 1, 500*time.Millisecond)
@@ -320,6 +321,13 @@ func execute(ctx context.Context, prof stressprofile.Profile, o options, stderr 
 	rep.Resources, rep.Endpoints = smp.snapshot(), rec.stats()
 	rep.CPErrors = errorLines(logPath)
 	judge(rep, prof.Thresholds)
+	if o.budget != "" {
+		budgets, berr := loadBudgets(filepath.Join(o.repoRoot, o.budget))
+		if berr != nil {
+			return rep, fmt.Errorf("perf budget: %w", berr)
+		}
+		judgeBudgets(rep, budgets)
+	}
 	return rep, nil
 }
 

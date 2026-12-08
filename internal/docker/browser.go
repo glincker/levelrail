@@ -84,6 +84,9 @@ func browserHostConfig(spec BrowserSpec, port nat.Port) *container.HostConfig {
 // debug port is published. The image must already exist locally. The caller
 // must Close the Browser; the container also removes itself once stopped.
 func (c *Client) StartBrowser(ctx context.Context, spec BrowserSpec) (*Browser, error) {
+	if IsReservedNetwork(spec.Network) {
+		return nil, fmt.Errorf("docker: browser network %q: %w", spec.Network, ErrReservedNetwork)
+	}
 	port, err := nat.NewPort("tcp", fmt.Sprint(spec.DebugPort))
 	if err != nil {
 		return nil, fmt.Errorf("docker: browser debug port %d: %w", spec.DebugPort, err)

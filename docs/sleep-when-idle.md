@@ -1,30 +1,70 @@
 ---
 title: "Sleep when idle"
-description: Stop an app that has had no requests for a set time so it uses no memory or CPU, then wake it on the next request. Off by default and set per app.
+description: "Idle apps stop and use no memory or CPU, then wake on the next request. Turn it on per app from the dashboard, CLI or an AI agent."
 "og:url": "https://docs.levelrail.com/sleep-when-idle"
 ---
 
-Opt an app into stopping after it has had no requests for a set time. A
-sleeping app uses no memory or CPU. The next request to its domain starts it
-again. Off by default, per app.
+Run more apps on the same server. An app with no requests for the time you
+choose stops and uses no memory or CPU. The next request to its domain starts it
+again.
 
-<CardGroup cols={3}>
-<Card title="Use it for" icon="moon">
+## What you get
 
-Side projects and staging apps on a small server.
+- Fast wakes: about 1.2 s for a single app and about 1.7 s for a two service
+  stack, measured on a 2 vCPU host with nginx class images.
+- Measured savings: the memory and CPU each app used before it slept, times the
+  time asleep.
+- [Cached pages](#serve-cached-pages-while-asleep) answer while the app stays
+  asleep.
+- Sign-in rules apply before a wake, so a refused request does not start the app.
+- Your choice, per app: sleep is off until you turn it on, and an upgrade never
+  puts an existing app to sleep.
 
-</Card>
-<Card title="Cost of waking" icon="clock">
+## Turn it on
 
-The first visitor waits for the cold start, seconds not milliseconds.
+<Tabs>
+<Tab title="Dashboard">
 
-</Card>
-<Card title="Turn on" icon="terminal">
+1. Open the app, then **Resources**.
+2. On the **Sleep when idle** card, choose **Turn on sleep when idle**.
+3. Pick a time under **Sleep after idle for**. Start with 30 minutes.
 
-`levelrail-cli apps sleep enable <name> --after 30m`
+</Tab>
+<Tab title="CLI">
 
-</Card>
-</CardGroup>
+```bash
+levelrail-cli apps sleep enable web --after 30m
+levelrail-cli apps sleep status web
+```
+
+</Tab>
+<Tab title="AI agent">
+
+Ask your agent, for example: "Turn on sleep when idle for web after 30 minutes."
+
+It uses the MCP tools `get_app_sleep` (state, suggestion, history) and
+`set_app_sleep` (`enable`, `disable`, `now`, `wake`). The second needs the
+`deploy` ability. See [MCP](/mcp).
+
+</Tab>
+</Tabs>
+
+If sleep cannot be turned on, the card and the CLI list what blocks it and the
+fix. See [What blocks sleep](#limits).
+
+## What you see
+
+<img src="/assets/screenshots/app-sleep-light.png" alt="App Sleep tab for a sleeping app, with savings, wake time and history" className="block dark:hidden" />
+<img src="/assets/screenshots/app-sleep.png" alt="App Sleep tab for a sleeping app, with savings, wake time and history" className="hidden dark:block" />
+
+- An **Asleep** badge in the apps list.
+- On the app's **Resources** tab: the Sleep when idle card with its state, the
+  last request, when it sleeps next, how long it usually takes to wake, and
+  **Sleep now** or **Wake now**.
+- On the app's **Overview**: a Sleep history card with asleep and awake runs.
+- Under **Usage details** on the dashboard: the **Sleeping apps** card.
+
+<span id="dashboard" />
 
 ## How it works
 
@@ -40,14 +80,22 @@ The first visitor waits for the cold start, seconds not milliseconds.
   not within 5 minutes after any wake, so it cannot flap.
 - Sleeping stops the app the same way **Stop** does. Its settings, domains,
   secrets and volumes stay.
+- Before any container stops, the app's domains switch to the wake route. A
+  request that arrives while the app is falling asleep waits for the stop to
+  finish and then wakes it. If the ingress does not confirm the switch within
+  the runtime setting `appsleep.route_wait`, the app goes to sleep anyway.
 - While asleep, the app's domains answer a short "Waking up" page that retries
   on its own. The first request starts the app, so the first visitor waits for
   the cold start.
-- Expect seconds, not milliseconds. A wake starts a stopped container, so the
-  time is dominated by how long your app takes to boot (a small Go or Node app
-  is a second or two, a JVM or framework-heavy app is often over ten). Levelrail
-  measures every wake and shows the real figure per app, see
+- A wake starts a stopped container, so the time follows how long your app takes
+  to boot. Levelrail measures every wake and shows the figure per app, see
   [Wake time](#wake-time).
+- A wake of a release whose deploy fully succeeded serves as soon as readiness
+  passes. A new image, a redeploy, changed settings, variables, secrets or files,
+  or a crash right after a wake, makes the next start a normal deploy again.
+- Such a wake is not a deploy: pre-deploy and post-deploy commands do not run,
+  and no deploy record is written.
+- Opening an app in the dashboard does not wake it. Use **Wake now**.
 - Starting the app by hand clears the sleeping state. Turning sleep off wakes
   the app first.
 
@@ -55,12 +103,39 @@ For API callers that cannot retry an error page, turn on **hold requests while
 waking** (`apps sleep enable --hold`): the request waits for the start and is
 replayed. See [Functions](/functions).
 
+## Serve cached pages while asleep
+
+Turn on [response caching](/cdn-and-caching) for the domain. While the app
+sleeps, a visitor who asks for a stored page gets it at once and the app stays
+asleep. Anything else wakes the app as usual.
+
+- Only `GET` pages (and `HEAD` for them) that are still fresh, or inside the
+  rule's `stale_if_error_seconds` window. The `X-Cache` header says `HIT` or `STALE`.
+- Never pages that set cookies or are `private` or `no-store`, never requests
+  with a cookie or `Authorization`, and no rule that caches with cookies.
+- Hosts with sign in, an auth gate, WAF, a rate limit or abuse defense never
+  answer from the cache. Those checks run before the wake, so a refused request
+  does not start the app. Redirects, geo rules, shield and header rules also
+  stay in front.
+- Changing any of those drops the host's cached pages before the change is
+  confirmed.
+- The cache is held in memory. After a control plane restart the first request
+  for a page wakes the app.
+
 ## Multi-service apps (stacks)
 
-Off by default. Turn on the runtime setting `sleep.stack` (Settings, Security and runtime, Deploys card, or `levelrail-cli settings runtime set sleep.stack true`) and the services of one
-multi-service app (a compose app or `app.yaml` with several services) sleep and
-wake as one unit instead of one by one. It applies live, with no restart. Only apps that already have sleep
-enabled are affected.
+The services of one multi-service app (a compose app or `app.yaml` with several
+services) sleep and wake as one unit. Only apps that have sleep enabled are
+affected. Installs that already used sleep before upgrading keep sleeping
+service by service. Change it any time, with no restart:
+
+```
+levelrail-cli settings runtime set sleep.stack true
+levelrail-cli settings runtime set sleep.stack false
+```
+
+When services sleep one by one, a service that others depend on (`depends_on`)
+stays awake while any of them is awake, and waking one of them wakes it first.
 
 - One idle clock: a request, network traffic, an open connection or a running
   deploy on any service keeps the whole stack awake.
@@ -69,6 +144,10 @@ enabled are affected.
   visitors see the "Waking up" page until the entry service is ready.
 - A service without its own sleep setting still joins the stack and counts
   toward its idle clock.
+- History and measured savings are recorded for every service.
+- Every service with a domain answers with the wake route while the stack
+  sleeps, including one without its own sleep setting, and a request to it
+  wakes the stack.
 
 ## Wake time
 
@@ -86,6 +165,9 @@ they follow the app as it changes.
 - The API returns `wake_timing` with `samples`, `ready_last_ms`, `ready_p50_ms`,
   `ready_p95_ms` and the same three `released_*` figures, on the sleep resource,
   the history response and each app of `GET /api/v1/sleep`.
+- Each wake is also split in two: `app_ready_p50_ms` (request to the app
+  reporting ready) and `route_p50_ms` (from there to the updated route). History
+  events carry `app_ready_ms` and `route_ms`.
 
 ### Hold limit and the waking page
 
@@ -111,20 +193,17 @@ While an app wakes, its readiness is probed every
 interval, and held requests are released on the first ready signal. The normal
 interval applies again afterwards.
 
-Pausing a container instead of stopping it could wake in milliseconds, but it
-keeps the memory in use and has not been benchmarked here, so it is not offered.
-
 ## Running many apps on a small server
 
 Memory is the limit on a small VPS, and most side projects are idle most of
 the time. With sleep on, an app that nobody visits holds no memory, so the
 box only needs room for the apps in use at once, plus the platform itself.
 
-- Give each app a **memory limit** (App, Settings). The dashboard counts a
-  sleeping app's limit as memory it is not using.
+- Savings are measured, not guessed: memory and CPU are averaged over the
+  minutes before each sleep (setting `appsleep.usage_window_minutes`, default
+  5) and multiplied by the time asleep. With no sample they show as unknown.
 - Start with 30 minutes. Shorter saves more memory but makes more visitors
   wait for a cold start.
-- Turn on **hold requests while waking** for apps that other services call.
 - The dashboard's Usage details shows how many apps are asleep and how much
   memory that frees. The apps list marks each sleeping app with an Asleep
   badge.
@@ -138,6 +217,14 @@ path you add with `--ignore-path /metrics` (repeatable) or `ignore_paths` in the
 API. Requests are matched on the route as the metrics store keeps it (ids
 collapsed, three segments deep). If route counting is off
 (`APP_REQUEST_ROUTES=off`) probes cannot be told apart and every request counts.
+
+## Platform checks and crawlers
+
+Reachability, go-live and uptime checks run by this server are not counted as
+traffic and never wake an app; a sleeping app answers them `200 asleep`. On a
+route without basic auth or an auth gate, a sleeping app also answers
+`/robots.txt` and gives 404 for `/favicon.ico` without waking. A monitor that
+looks for a keyword fails while the app sleeps.
 
 ## Port wake
 
@@ -155,7 +242,9 @@ Port wake is on by default for a sleep-enabled app that pins a port. Turn it off
 with `--no-port-wake`. It applies only to apps on the control plane's own
 server, to ports 1024 and up, and over TCP.
 
-## Limits
+<span id="limits" />
+
+## What blocks sleep
 
 Sleep cannot be turned on while any blocker below applies. The API answers 409
 with the list, `apps sleep enable` prints it with the fix, and
@@ -177,8 +266,8 @@ These do not block, but they are shown as warnings because they change what
   activity and open connections only.
 - `background_work_invisible`: cron jobs and queue workers make no requests. A
   job that works offline for the whole idle time can be stopped.
-- `dependency_of_other_apps`: other apps in the same project reach this one over
-  the internal network. Turn on hold requests: `apps sleep enable <app> --hold`.
+- `dependency_of_other_apps`: other services of the same app depend on this one.
+  It stays awake while they are, unless the whole stack sleeps together.
 - `trial_deployment`, `multiple_replicas`, `stateful_image`, `last_wake_failed`.
 
 Apps with a deploy freeze or in a protected environment sleep and wake like
@@ -223,6 +312,7 @@ signal is keeping the app awake. The API carries it as `activity.held_by`, omitt
 | `APP_SLEEP_HOLD_DEFAULT` | `30s` | Hold limit for an app with no wake history |
 | `APP_SLEEP_HOLD_HEADROOM` | `1.5` | Hold limit is the app's p95 wake times this factor (at least 1) |
 | `APP_SLEEP_WAKE_PROBE_INTERVAL` | `250ms` | Readiness probe interval while an app wakes |
+| `APP_SLEEP_ROUTE_WAIT` | `10s` | Seeds `appsleep.route_wait`: the longest a sleep waits for the wake route before stopping the app anyway. Change it live with `settings runtime set` |
 | `APP_SLEEP_PORT_WAKE_TIMEOUT` | `30s` | How long a held port connection waits for the app |
 | `APP_SLEEP_PORT_WAKE_COLLECT` | `250ms` | How long the port stays open after the first connection to hold a burst |
 | `APP_SLEEP_PORT_WAKE_RETRY` | `2s` | How often a missing port wake listener is retried |
@@ -233,17 +323,27 @@ recorded as a `wake_failed` event with the reason, shown as a `last_wake_failed`
 warning, and cleared by the next successful wake. It does not retry in a loop:
 the next attempt is the next connection.
 
-## CLI
+<span id="cli" />
+
+## More CLI commands
 
 ```
 levelrail-cli apps sleep enable web --after 30m
 levelrail-cli apps sleep enable grafana --after 30m --port-wake --ignore-path /api/health
 levelrail-cli apps sleep status web
 levelrail-cli apps sleep history web --since 7d --limit 50
+levelrail-cli apps sleep suggest web --json
 levelrail-cli apps sleep list
 levelrail-cli apps sleep wake web
 levelrail-cli apps sleep disable web
 ```
+
+`apps sleep suggest` says whether an app with sleep off sat idle long enough to
+be worth sleeping, and prints the command that turns it on.
+
+MCP clients use `get_app_sleep` (state, suggestion, history) and
+`set_app_sleep` (enable, disable, sleep now, wake). The second needs the
+`deploy` ability.
 
 ## Sleep history
 
@@ -258,6 +358,7 @@ the time, a reason and who caused it (a user, a token, or `system`).
 | `request` | A request to the app's domain woke it |
 | `port` | A connection to the app's pinned host port woke it |
 | `api` | Enabled, disabled, or the app was started outside sleep when idle |
+| `stack` | Woken together with another service of the same app |
 | `schedule`, `deploy` | Reserved for scheduled and deploy-triggered wakes |
 
 A wake caused by a request also stores the request path and a coarse source:
@@ -272,23 +373,20 @@ and a LAST WOKE column.
 
 `GET /api/v1/apps/{name}/sleep/history?since=7d&limit=100` returns the events
 plus totals: asleep seconds over 7 and 30 days, wakes in 7 days, average and
-95th percentile wake latency, last slept and woke, and memory saved (GiB-hours,
-from the app's memory limit, only when it has one).
+95th percentile wake latency, last slept and woke, and `savings_7d` and
+`savings_30d`: `asleep_seconds`, `measured_seconds`, `memory_gib_hours` and
+`cpu_core_hours`, null when nothing was measured.
 `GET /api/v1/sleep/overview` lists the apps asleep now with their start time and
 the apps that slept the most in the last 7 days. Both need the `read` ability.
 
+A failed wake adds one `Wake failed` entry to the app's activity timeline and
+makes the [app unhealthy alert](/alerts) fire on your notification channels.
+Retries do not repeat either one. Both reset once the app wakes healthy; the
+alert also clears when sleep is turned off, or after 24 hours
+(`APP_SLEEP_WAKE_ALERT_WINDOW`).
+
 Slept and woke also appear in the app's activity timeline. History keeps the
 newest 500 events per app; set `APP_SLEEP_EVENTS_KEEP` to change that.
-
-## Dashboard
-
-App, Deploys: the Sleep when idle card has the switch, the idle minutes, and a
-Wake now button while the app is asleep. Sleeping apps carry an Asleep badge in
-the apps list with how long they have slept, and the dashboard's Usage details
-has a Sleeping apps card. A Sleep history card on the app's Deploys page (and its
-Overview once sleep is on) draws the last 7 days as asleep and awake runs, shows
-the totals, and lists recent events. An app asleep also shows a moon chip with
-its time asleep in the app header.
 
 ## API
 
@@ -297,7 +395,12 @@ its time asleep in the app header.
 `detail` and an optional `fix` naming the API call), `eligible`, `settings`
 (`idle_minutes`, `hold_requests`, `ignore_paths`, `port_wake`), `port_wake`,
 `activity` (last request and network activity, open connections, idle seconds,
-`will_sleep_at`), `cold_start_ms_p50` and `estimated_memory_freed_bytes`.
+`will_sleep_at`), `cold_start_ms_p50`, `awake_since`, `measured_memory_bytes`,
+`measured_cpu_percent`, `savings_7d` and `savings_30d`
+(`estimated_memory_freed_bytes` is deprecated and mirrors `measured_memory_bytes`). Add
+`?include=suggestion` to learn whether an app with sleep off sat idle for the
+whole advisor idle window (`advisor.idle_hours`). The app overview and
+`apps sleep status` show that suggestion; nothing is turned on by itself.
 `PUT` takes `idle_minutes` and optionally `hold_requests`, `ignore_paths` and
 `port_wake`, and answers 409 with `blockers` when sleep cannot be turned on. `GET /api/v1/apps/sleep/overview`
 summarises every app that has sleep on or could. `PUT` and the wake route need
@@ -311,7 +414,7 @@ the `deploy` ability, `GET` needs `read`. See the
 
 **Likely cause:** A blocker applies. The most common is a pinned host port with port wake off or unavailable. The API answers 409 and lists every blocker with its fix.
 
-**How to confirm:** `levelrail-cli apps sleep status <name>` lists the blockers and the command that fixes each. The Sleep when idle card in the app's Deploys tab shows the same list.
+**How to confirm:** `levelrail-cli apps sleep status <name>` lists the blockers and the command that fixes each. The Sleep when idle card on the app's Resources tab shows the same list.
 
 **Fix:** Run the fix it prints: `levelrail-cli apps sleep enable <name> --port-wake`, or unpin the host port and route the app through a domain.
 
@@ -340,7 +443,7 @@ the `deploy` ability, `GET` needs `read`. See the
 
 **How to confirm:** `levelrail-cli apps sleep status <name>` shows the last request, the last network activity, and the open connections. A flat zero request rate on the Metrics tab while the app is busy means the traffic is not coming through the ingress.
 
-**Fix:** Lower `APP_SLEEP_NETWORK_FLOOR_BYTES_PER_MIN` if real but light traffic is below the floor, turn on hold requests for apps other apps call, or turn sleep off (`levelrail-cli apps sleep disable <name>`).
+**Fix:** Lower `APP_SLEEP_NETWORK_FLOOR_BYTES_PER_MIN` if real but light traffic is below the floor, declare the calling service with `depends_on`, or turn sleep off (`levelrail-cli apps sleep disable <name>`).
 
 </Accordion>
 <Accordion title="The app wakes but requests still fail">

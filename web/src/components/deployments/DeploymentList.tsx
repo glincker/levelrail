@@ -36,7 +36,7 @@ export function DeploymentsSkeleton({ rows = 8 }: { rows?: number }) {
         <div
           key={i}
           data-testid="deployment-skeleton-row"
-          className="flex items-center gap-3 border-b border-border px-3 py-3.5 last:border-b-0"
+          className="flex min-w-0 items-center gap-3 border-b border-border px-3 py-3.5 last:border-b-0"
         >
           <SkeletonLine width="38%" />
           <div className="ml-auto flex items-center gap-4">

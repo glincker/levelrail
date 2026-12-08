@@ -164,6 +164,11 @@ func run() error {
 	res, err = s.CallTool(ctx, &mcp.CallToolParams{Name: "get_app_traffic", Arguments: map[string]any{"name": "no-such-app"}})
 	record("call get_app_traffic (unknown app)", err == nil && res.IsError, "clean tool error: "+outcome(res, err))
 
+	res, err = s.CallTool(ctx, &mcp.CallToolParams{Name: "get_app_sleep", Arguments: map[string]any{"name": "web"}})
+	record("call get_app_sleep", err == nil && !res.IsError, outcome(res, err))
+	_, hasSleepWrite := tools["set_app_sleep"]
+	record("set_app_sleep hidden from read-only token", !hasSleepWrite, "set_app_sleep not listed")
+
 	res, err = s.CallTool(ctx, &mcp.CallToolParams{Name: "set_app_domains", Arguments: map[string]any{"name": "no-such-app", "domains": []string{"x.example.test"}}})
 	refused := err != nil || res.IsError
 	record("denied: write call with read-only token", refused, outcome(res, err))

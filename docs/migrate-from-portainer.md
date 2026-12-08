@@ -42,7 +42,7 @@ Do not stop or change anything on the old platform.
 </Tab>
 <Tab title="Dashboard">
 
-1. Open **Settings**, then **Import from another platform**. In the migration wizard choose **Compose file** and paste the stack file.
+1. Open **Migrate** (in Settings or the command palette) and choose your source. In the migration wizard choose **Compose file** and paste the stack file.
 2. **Inventory** and **Preflight**: select apps and read each verdict.
 3. Create managed databases (CLI step 2).
 4. **Stage**: press **Stage apps**.

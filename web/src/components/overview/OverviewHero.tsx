@@ -10,6 +10,8 @@ import type { AppDetail } from '../../types/appDetail'
 import type { ReconcileCondition } from '../../types/deploy'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import { computeDeployStages } from '../../lib/deployStages'
+import { ASLEEP_LABEL } from '../../lib/appStatus'
+import { useAppAsleep } from '../../queries/appSleep'
 import { deriveHeroStatus, phaseWords } from './heroStatus'
 import { HeroActions } from './HeroActions'
 import { pickHeroPrimary } from './heroPrimary'
@@ -64,6 +66,8 @@ export function OverviewHero({
   const { t } = useTranslation('common')
   const { t: tAccess } = useTranslation('appAccess')
   const { t: tApp } = useTranslation('appOverview')
+  const { t: tRows } = useTranslation('appRows')
+  const asleep = useAppAsleep(app.name)
   const runningStage = latestAttempt
     ? computeDeployStages(latestAttempt, conditions, true).find(
         (s) => s.status === 'running',
@@ -72,6 +76,7 @@ export function OverviewHero({
   const status = deriveHeroStatus({
     conditions,
     suspended: app.suspended,
+    asleep,
     envDirty: app.env_dirty,
     deploying: runningStage !== undefined,
     deployPhase: phaseWords(runningStage?.key),
@@ -108,13 +113,19 @@ export function OverviewHero({
             </Display>
             <StatusPill
               tone={status.tone}
-              label={status.label}
+              label={
+                status.label === ASLEEP_LABEL
+                  ? tRows('status.asleep')
+                  : status.label
+              }
               live={status.live}
               title={status.title}
             />
-            <span className="max-sm:hidden">
-              <AppLiveBadge app={app.name} skipLocal={isStatic} />
-            </span>
+            {status.label === ASLEEP_LABEL ? null : (
+              <span className="max-sm:hidden">
+                <AppLiveBadge app={app.name} skipLocal={isStatic} />
+              </span>
+            )}
             {runningStage && latestAttempt ? (
               <Link
                 to="/apps/$name/deploys/$deployId/logs"

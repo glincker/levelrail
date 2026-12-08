@@ -7,6 +7,7 @@ import { formatSeconds } from '../lib/pipelineOverview'
 import { STATUS_LABEL, STATUS_VARIANT } from '../lib/pipelineStatus'
 import type { PipelineRunRow } from '../types/pipelineOverview'
 import { PipelineStatusIcon } from './PipelineStatusBadge'
+import { formatDateTime } from '@/lib/formatDate'
 
 const GRID =
   'grid grid-cols-[minmax(7rem,9rem)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_5rem] items-center gap-3 px-4'
@@ -48,7 +49,7 @@ function RunRow({ row }: { row: PipelineRunRow }) {
         {[row.ref, row.short_sha].filter(Boolean).join(' @ ')}
       </span>
       <span className="truncate text-xs text-muted-foreground">
-        {new Date(row.created_at).toLocaleString()}
+        {formatDateTime(new Date(row.created_at))}
       </span>
       <span className="text-xs tabular-nums text-muted-foreground">
         {formatSeconds(row.duration_seconds)}

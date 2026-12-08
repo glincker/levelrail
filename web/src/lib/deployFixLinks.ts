@@ -45,11 +45,14 @@ const BY_CAUSE: Record<string, DeployFixLink[]> = {
   'oom-killed': [RESOURCES],
   'disk-space': [SOURCE],
   'permission-denied': [SOURCE],
+  oom_killed: [RESOURCES],
 }
 
 // Without a matched cause, fall back to the page that owns the failing stage.
 function byStage(stage: DeployStage['key']): DeployFixLink[] {
-  return stage === 'build' ? [SOURCE] : [SETTINGS]
+  if (stage === 'build') return [SOURCE]
+  // A release that started and then died points at its environment first.
+  return stage === 'health-check' ? [ENV, SETTINGS] : [SETTINGS]
 }
 
 // Typed fix kinds from the control plane. 'rerun' needs no setting change.

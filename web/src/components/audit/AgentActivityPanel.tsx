@@ -11,6 +11,7 @@ import { fetchDeployApprovals } from '../../queries/deployApprovals'
 import { approvalIdOf, isNonHumanEntry } from '../../lib/agentActivity'
 import { auditFriendlyLabel } from '../../lib/auditLabels'
 import type { DeployApprovalResource } from '../../types/deployApproval'
+import { formatDateTime } from '@/lib/formatDate'
 
 const AGENT_ACTIVITY_LIMIT = 200
 function ApprovalCell({ approval }: { approval?: DeployApprovalResource }) {
@@ -65,7 +66,7 @@ function ActivityRow({
       </Badge>
       <ApprovalCell approval={id ? approvals.get(id) : undefined} />
       <time className="text-muted-foreground" dateTime={entry.created_at}>
-        {new Date(entry.created_at).toLocaleString()}
+        {formatDateTime(new Date(entry.created_at))}
       </time>
     </li>
   )

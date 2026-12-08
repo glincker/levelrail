@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/domaindoctor"
@@ -17,7 +18,7 @@ func diagnoseRouter(t *testing.T) (*Router, *http.Cookie) {
 	rt.publicHost = "203.0.113.7"
 	rt.detectPublicIPs = func(context.Context) []string { return nil }
 	seedRunningApp(t, db, "far.example.com")
-	called := false
+	var called atomic.Bool
 	rt.traffic.doctorProbes = &domaindoctor.Probes{
 		DNS:  doctorFakeDNS{ips: []string{"198.51.100.4"}},
 		TLS:  doctorFakeTLS{called: &called},

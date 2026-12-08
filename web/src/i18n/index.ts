@@ -6,6 +6,7 @@ import { lazyBackend } from './lazyBackend'
 import { setActiveLocale, setTranslator } from '../lib/activeLocale'
 import './resources'
 import { SUPPORTED_LANGUAGES } from './supported'
+import { PSEUDO_LOCALE } from './pseudo'
 import { normalizeDetectedLanguage } from './detect'
 import { syncDocumentLanguage } from './direction'
 
@@ -54,6 +55,7 @@ export const NAMESPACES = [
   'dnsProviders',
   'platformSettings',
   'ddns',
+  'cloudflareTunnel',
   'dns01',
   'ingressProtection',
   'exposure',
@@ -86,12 +88,14 @@ export const NAMESPACES = [
   'backups',
   'backupPins',
   'alertEscalation',
+  'actionConfirm',
   'alertRunbook',
   'alertRegression',
   'autoscaleSchedule',
   'appBulkResources',
   'appBulkScale',
   'sleepHistory',
+  'settingsKit',
   'sleepSchedules',
   'sleepBulk',
   'forms',
@@ -242,7 +246,9 @@ void i18n
   .use(initReactI18next)
   .init({
     fallbackLng: 'en',
-    supportedLngs: SUPPORTED_LANGUAGES,
+    supportedLngs: import.meta.env.DEV
+      ? [...SUPPORTED_LANGUAGES, PSEUDO_LOCALE]
+      : SUPPORTED_LANGUAGES,
     detection: { convertDetectedLanguage: normalizeDetectedLanguage },
     nonExplicitSupportedLngs: true,
     ns: ['common'],

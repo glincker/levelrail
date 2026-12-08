@@ -29,5 +29,36 @@
     "fields": {
       "solution": "Proposed behaviour"
     }
+  },
+  "copyView": {
+    "trigger": "Copy this view",
+    "link": "Copy as link",
+    "cli": "Copy as CLI command",
+    "copiedLink": "Link copied",
+    "copiedCli": "CLI command copied",
+    "partial": "Filters the CLI does not support were left out.",
+    "csv": "Download CSV",
+    "csvNone": "No table in this view to export."
+  },
+  "slowLoad": {
+    "message": "Still loading, {{what}} is slow",
+    "page": "this page",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "health": "Check system health"
+  },
+  "stickySaveBar": {
+    "label": "Unsaved changes",
+    "changed_one": "{{count}} change",
+    "changed_other": "{{count}} changes",
+    "save": "Save",
+    "saving": "Saving...",
+    "discard": "Discard"
+  },
+  "undo": {
+    "action": "Undo",
+    "tagRemoved": "Tag {{name}} removed.",
+    "envRemoved": "Variable removed.",
+    "pinRemoved": "Page unpinned."
   }
 }

@@ -1,0 +1,9 @@
+version: 1
+kind: App
+metadata:
+  name: "web"
+spec:
+  service:
+    hooks:
+      preDeploy: "COMMAND"
+      postDeploy: "COMMAND"

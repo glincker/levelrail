@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -67,7 +68,7 @@ func certFlowRouter(t *testing.T, dns domaindoctor.DNSProbe) (*Router, *store.DB
 	rt.publicHost = certFlowServerIP
 	rt.detectPublicIPs = func(context.Context) []string { return []string{certFlowServerIP} }
 	seedRunningApp(t, db, "shop.example.dev")
-	called := false
+	var called atomic.Bool
 	rt.traffic.doctorProbes = &domaindoctor.Probes{DNS: dns, TLS: doctorFakeTLS{called: &called}, HTTP: doctorFakeTLS{called: &called}}
 	t.Cleanup(func() { ingress.DefaultACMEFailures().ClearAll() })
 	return rt, db, loginTestSession(t, rt, db)

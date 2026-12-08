@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -217,7 +218,7 @@ func TestDomainDoctorEndpoint(t *testing.T) {
 	rt.publicHost = "203.0.113.7"
 	rt.detectPublicIPs = func(context.Context) []string { return nil }
 	seedRunningApp(t, db, "far.example.com")
-	tlsCalled := false
+	var tlsCalled atomic.Bool
 	rt.traffic.doctorProbes = &domaindoctor.Probes{
 		DNS:  doctorFakeDNS{ips: []string{"198.51.100.4"}},
 		TLS:  doctorFakeTLS{called: &tlsCalled},
@@ -229,7 +230,7 @@ func TestDomainDoctorEndpoint(t *testing.T) {
 	if code := trafficCall(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/domains/far.example.com/doctor", &rep); code != http.StatusOK {
 		t.Fatalf("status = %d", code)
 	}
-	if rep.Probed || tlsCalled {
+	if rep.Probed || tlsCalled.Load() {
 		t.Error("doctor connected to a domain that does not resolve to this server")
 	}
 	if rep.Status != domaindoctor.StatusProblems || rep.ProbeNote == "" {
@@ -250,15 +251,15 @@ func (doctorFakeDNS) CAA(context.Context, string) ([]domaindoctor.CAARecord, err
 	return nil, nil
 }
 
-type doctorFakeTLS struct{ called *bool }
+type doctorFakeTLS struct{ called *atomic.Bool }
 
 func (f doctorFakeTLS) Handshake(context.Context, string, string) (domaindoctor.PeerCert, error) {
-	*f.called = true
+	f.called.Store(true)
 	return domaindoctor.PeerCert{}, nil
 }
 
 func (f doctorFakeTLS) Get(context.Context, string, string, string, string) (domaindoctor.HTTPResult, error) {
-	*f.called = true
+	f.called.Store(true)
 	return domaindoctor.HTTPResult{}, nil
 }
 

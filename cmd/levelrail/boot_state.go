@@ -74,6 +74,7 @@ type bootState struct {
 	pushSender          alerting.PushSender
 	pushVAPIDPublicKey  string
 	deployDispatcher    *alerting.DeployDispatcher
+	actionLinks         *alerting.ActionLinks
 	backupRunner        *backup.Runner
 	backupVerifyRunner  *backup.VerifyRunner
 	scheduledTaskRunner *scheduledtask.Runner
@@ -102,6 +103,7 @@ type bootState struct {
 	gate                deployGate
 	alertingEngine      *alerting.Engine
 	livenessTracker     *application.LivenessTracker
+	restartBackoff      *application.RestartBackoff
 }
 
 // later registers a cleanup that runs after run's stages finish, in reverse order of registration.

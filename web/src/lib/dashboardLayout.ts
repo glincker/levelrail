@@ -1,5 +1,6 @@
 export const WIDGET_IDS = [
   'fleet',
+  'sleep',
   'attention',
   'activity',
   'apps',

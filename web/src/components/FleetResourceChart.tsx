@@ -13,6 +13,7 @@ import {
 } from '../lib/metricChart'
 import { chartSlot, chartTooltipStyle } from '../lib/chartPalette'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { formatTime } from '@/lib/formatDate'
 
 const POLL_INTERVAL_MS = 30_000
 const HISTORY_CAP = 30
@@ -178,7 +179,7 @@ function FleetSparkline({
             >
               <Tooltip
                 contentStyle={chartTooltipStyle}
-                labelFormatter={(t) => new Date(Number(t)).toLocaleTimeString()}
+                labelFormatter={(t) => formatTime(new Date(Number(t)))}
                 formatter={(value) => formatMetricValue(unit, Number(value))}
               />
               <Area

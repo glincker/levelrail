@@ -14,19 +14,18 @@ import (
 )
 
 var experimentalCommands = map[string]experimental.Feature{
-	"ai":                experimental.AIChat,
-	"models":            experimental.AIModels,
-	"lb":                experimental.LoadBalancer,
-	"apply":             experimental.IaC,
-	"diff":              experimental.IaC,
-	"export":            experimental.IaC,
-	"stack":             experimental.IaC,
-	"cloudflare-tunnel": experimental.CloudflareTunnel,
-	"roles":             experimental.AccessRoles,
-	"environments":      experimental.GlobalEnvironments,
-	"plugins":           experimental.Plugins,
-	"git":               experimental.GitPush,
-	"mail":              experimental.Mail,
+	"ai":           experimental.AIChat,
+	"models":       experimental.AIModels,
+	"lb":           experimental.LoadBalancer,
+	"apply":        experimental.IaC,
+	"diff":         experimental.IaC,
+	"export":       experimental.IaC,
+	"stack":        experimental.IaC,
+	"roles":        experimental.AccessRoles,
+	"environments": experimental.GlobalEnvironments,
+	"plugins":      experimental.Plugins,
+	"git":          experimental.GitPush,
+	"mail":         experimental.Mail,
 }
 
 // experimentalFeatureFor returns the gated feature a command line invokes.

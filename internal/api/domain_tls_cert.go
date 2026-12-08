@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -364,7 +365,11 @@ func (rt *Router) handleRenewDomainCertificate(w http.ResponseWriter, r *http.Re
 	if !ok {
 		return
 	}
+	rt.renewCertificateFor(w, r, domain)
+}
 
+// renewCertificateFor forces re-issuance for a domain the caller already authorized.
+func (rt *Router) renewCertificateFor(w http.ResponseWriter, r *http.Request, domain string) {
 	if _, found, err := rt.domainTLSCert.GetDomainTLSCert(r.Context(), domain); err != nil {
 		rt.internalError(w, "api: renew domain certificate: get domain tls cert failed", err, slog.String("domain", domain))
 		return
@@ -383,6 +388,18 @@ func (rt *Router) handleRenewDomainCertificate(w http.ResponseWriter, r *http.Re
 	req.Reason = strings.TrimSpace(req.Reason)
 	if len(req.Reason) > maxRenewReasonLen {
 		writeError(w, http.StatusBadRequest, fmt.Sprintf("reason is longer than %d characters", maxRenewReasonLen))
+		return
+	}
+
+	st, err := rt.domainCertStatus(r.Context(), domain)
+	if err != nil {
+		rt.internalError(w, "api: renew domain certificate: status check failed", err, slog.String("domain", domain))
+		return
+	}
+	if st.NextSafeAt != nil && st.NextSafeAt.After(time.Now()) {
+		rt.auditCertRenew(r, domain, http.StatusTooManyRequests)
+		w.Header().Set("Retry-After", strconv.Itoa(int(time.Until(*st.NextSafeAt).Seconds())+1))
+		writeError(w, http.StatusTooManyRequests, "the certificate authority's rate limit would be hit; try again after "+st.NextSafeAt.UTC().Format(time.RFC3339))
 		return
 	}
 
@@ -416,7 +433,30 @@ func (rt *Router) handleRenewDomainCertificate(w http.ResponseWriter, r *http.Re
 	rt.nudgeReconciler()
 	rt.logger.Info("api: domain certificate renewal requested", slog.String("domain", domain), slog.Bool("had_stored_certificate", hadCert), slog.String("reason", req.Reason))
 
+	rt.auditCertRenew(r, domain, http.StatusAccepted)
+
 	writeJSON(w, http.StatusAccepted, out)
+}
+
+const auditActionCertRenew = "domain.certificate_renew"
+
+// auditCertRenew names the domain, which the status page renew URL does not carry.
+func (rt *Router) auditCertRenew(r *http.Request, domain string, status int) {
+	a := rt.accessActor(r)
+	id, err := store.NewAuditEntryID()
+	if err != nil {
+		rt.logger.Warn("api: certificate renew audit id failed", slog.String("error", err.Error()))
+		return
+	}
+	entry := store.AuditEntry{
+		ID: id, ActorType: a.kind, ActorID: a.id, ActorName: a.name,
+		Ability: AbilityRoot, Method: r.Method, Path: auditRequestPath(r.URL.Path) + "#" + domain, StatusCode: status,
+		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
+		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), Action: auditActionCertRenew,
+	}
+	if err := rt.auditLog.SaveAuditEntry(r.Context(), entry); err != nil {
+		rt.logger.Warn("api: certificate renew audit save failed", slog.String("error", err.Error()), slog.String("domain", domain))
+	}
 }
 
 // annotateDomainIssues attaches the last ingress pass's per-domain problems.

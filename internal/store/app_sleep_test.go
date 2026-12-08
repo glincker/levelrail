@@ -147,3 +147,31 @@ func TestDeleteAppSleepIfOrphanKeepsRecreatedService(t *testing.T) {
 		t.Fatalf("sleep rows = %+v, want only the live service", rows)
 	}
 }
+
+func TestAppSleepKeepsSubSecondSinceAndStackMembers(t *testing.T) {
+	db := openTestDB(t)
+	ctx := t.Context()
+	t0 := time.Date(2026, 12, 7, 10, 0, 0, 900_000_000, time.UTC)
+	if err := db.SetAppSleepIdle(ctx, "web", 30, t0); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetAppSleeping(ctx, "web", false, t0); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetAppSleepStack(ctx, "web", []string{"web", "api"}); err != nil {
+		t.Fatal(err)
+	}
+	a, err := db.GetAppSleep(ctx, "web")
+	if err != nil || !a.Since.Equal(t0) {
+		t.Fatalf("since = %v, %v; want %v to the nanosecond", a.Since, err, t0)
+	}
+	if len(a.StackMembers) != 2 || a.StackMembers[1] != "api" {
+		t.Fatalf("stack members = %v", a.StackMembers)
+	}
+	if err := db.SetAppSleepStack(ctx, "web", nil); err != nil {
+		t.Fatal(err)
+	}
+	if a, _ := db.GetAppSleep(ctx, "web"); len(a.StackMembers) != 0 {
+		t.Fatalf("cleared stack members = %v", a.StackMembers)
+	}
+}

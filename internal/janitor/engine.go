@@ -110,6 +110,8 @@ type Deps struct {
 	DiskFree func(ctx context.Context) (free, total int64, err error)
 	// DesiredContainers lists container names the reconciler still wants, which a prune must keep.
 	DesiredContainers func(ctx context.Context) ([]string, error)
+	// ProtectedImages lists image refs of stopped apps, which must survive so a wake needs no pull.
+	ProtectedImages func(ctx context.Context) ([]string, error)
 	// OrphanVolumes lists named volumes no desired state or container references.
 	OrphanVolumes func(ctx context.Context) ([]docker.NamedVolume, error)
 	RemoveVolume  func(ctx context.Context, name string) error

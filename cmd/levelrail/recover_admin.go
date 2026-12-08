@@ -9,6 +9,9 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"slices"
+	"strconv"
+	"strings"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
@@ -22,7 +25,7 @@ const defaultRecoverAdminUsername = "admin"
 
 type recoverAdminOptions struct {
 	username, password string
-	reset2FA           bool
+	reset2FA, create   bool
 }
 
 // parseRecoverAdminArgs parses `levelrail recover-admin` flags. An empty
@@ -33,10 +36,11 @@ func parseRecoverAdminArgs(args []string) (opts recoverAdminOptions, err error) 
 	usernameFlag := fs.String("username", defaultRecoverAdminUsername, "admin username to set")
 	passwordFlag := fs.String("password", "", "admin password to set (generated if omitted)")
 	reset2FA := fs.Bool("reset-2fa", false, "also remove two-factor authentication from this account")
+	create := fs.Bool("create", false, "create a new root account when the username does not exist")
 	if err := fs.Parse(args); err != nil {
 		return recoverAdminOptions{}, err
 	}
-	return recoverAdminOptions{username: *usernameFlag, password: *passwordFlag, reset2FA: *reset2FA}, nil
+	return recoverAdminOptions{username: *usernameFlag, password: *passwordFlag, reset2FA: *reset2FA, create: *create}, nil
 }
 
 // generateRandomPassword returns a URL-safe password built from 24 random bytes.
@@ -142,6 +146,35 @@ func resetRecoveredSecondFactor(ctx context.Context, db *store.DB, username stri
 	return nil
 }
 
+// checkRecoverTarget reports whether username exists. A typo must not mint a
+// second root account, so an unknown name needs create.
+func checkRecoverTarget(ctx context.Context, db *store.DB, username string, create bool) (exists bool, err error) {
+	_, err = db.GetUserByEmail(ctx, username)
+	if err == nil {
+		return true, nil
+	}
+	if !errors.Is(err, store.ErrUserNotFound) {
+		return false, fmt.Errorf("look up existing user: %w", err)
+	}
+	if create {
+		return false, nil
+	}
+	users, err := db.ListUsers(ctx)
+	if err != nil {
+		return false, fmt.Errorf("list users: %w", err)
+	}
+	var admins []string
+	for _, u := range users {
+		if slices.Contains(u.Abilities, api.AbilityRoot) {
+			admins = append(admins, strconv.Quote(u.Email))
+		}
+	}
+	if len(admins) == 0 {
+		return false, fmt.Errorf("no account named %q and no admin account exists; add --create to create it", username)
+	}
+	return false, fmt.Errorf("no account named %q. Admin accounts: %s. Use one of these with --username, or add --create to create a new root account", username, strings.Join(admins, ", "))
+}
+
 // newRecoveredUserID mints an opaque ID matching internal/api's own
 // randomOpaqueID shape, duplicated here since that helper isn't exported.
 func newRecoveredUserID() (string, error) {
@@ -153,7 +186,7 @@ func newRecoveredUserID() (string, error) {
 }
 
 // runRecoverAdmin takes openStore as a parameter so tests can use an isolated store.
-// It cannot invalidate the running server's in-memory sessions, so restart the container to revoke them.
+// The auth library revokes the account's sessions in the shared database, so no restart is needed.
 func runRecoverAdmin(ctx context.Context, logger *slog.Logger, args []string, stdout io.Writer, openStore func(context.Context) (*store.DB, error)) error {
 	opts, err := parseRecoverAdminArgs(args)
 	if err != nil {
@@ -177,6 +210,10 @@ func runRecoverAdmin(ctx context.Context, logger *slog.Logger, args []string, st
 		_ = db.Close()
 	}()
 
+	exists, err := checkRecoverTarget(ctx, db, username, opts.create)
+	if err != nil {
+		return err
+	}
 	if err := recoverAdminUser(ctx, db, username, password); err != nil {
 		return err
 	}
@@ -206,7 +243,11 @@ func runRecoverAdmin(ctx context.Context, logger *slog.Logger, args []string, st
 	)
 
 	// stdout write failures are ignored on purpose: the recovery already succeeded and was logged.
-	_, _ = fmt.Fprintf(stdout, "admin account %q recovered.\n", username)
+	if exists {
+		_, _ = fmt.Fprintf(stdout, "reset existing account %q.\n", username)
+	} else {
+		_, _ = fmt.Fprintf(stdout, "created root account %q.\n", username)
+	}
 	if generated {
 		_, _ = fmt.Fprintf(stdout, "generated password: %s\n", password)
 	}

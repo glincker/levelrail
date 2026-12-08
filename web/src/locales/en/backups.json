@@ -106,7 +106,12 @@
     "save": "Save policy",
     "saved": "Backup policy saved",
     "failed": "Could not save the backup policy",
-    "loadFailed": "Could not load the backup policy: {{error}}"
+    "loadFailed": "Could not load the backup policy: {{error}}",
+    "preview": {
+      "summary": "{{count}} backups would be deleted, {{size}} freed",
+      "delete": "would be deleted",
+      "keep": "kept: {{why}}"
+    }
   },
   "drills": {
     "title": "Restore drills",
@@ -440,6 +445,17 @@
       "schedule": "schedule"
     }
   },
+  "volumeGrow": {
+    "title": "Grow volume",
+    "size": "Requested size",
+    "placeholder": "20G",
+    "check": "Check room to grow",
+    "fits": "Fits on this node",
+    "noFit": "Does not fit",
+    "used": "Used {{value}}",
+    "free": "Node free {{value}}",
+    "growth": "Needs {{value}}"
+  },
   "volumeFiles": {
     "title": "Files",
     "volume": "Volume",
@@ -756,5 +772,19 @@
     "unprotected_other": "{{count}} resources have no backup",
     "targetsHint": "Set targets in settings: backups.target_rpo_hours and backups.target_rto_minutes.",
     "loadFailed": "Could not load the recovery posture."
+  },
+  "drillSchedule": {
+    "label": "Restore drill",
+    "none": "No drill yet",
+    "passed": "Last drill passed",
+    "failed": "Last drill failed",
+    "running": "Drill running",
+    "trend": "Recent restore drills, oldest first",
+    "saveFailed": "Could not save the drill schedule.",
+    "choice": {
+      "default": "Global interval",
+      "off": "Off",
+      "every": "Every {{every}}"
+    }
   }
 }

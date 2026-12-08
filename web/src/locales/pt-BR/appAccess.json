@@ -62,7 +62,8 @@
     "down": "Sem resposta",
     "unchecked": "Não verificado",
     "checking": "Verificando",
-    "stopped": "Parado"
+    "stopped": "Parado",
+    "asleep": "Em suspensão"
   },
   "security": {
     "secure": "Seguro",

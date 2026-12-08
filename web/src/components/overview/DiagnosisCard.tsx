@@ -19,6 +19,7 @@ import type { DeployAttempt } from '../../types/deployAttempt'
 import { ActionButton, CauseCard } from '../StuckPanel'
 import { ContainerExitBanner } from '../ContainerExitBanner'
 import { DiagnosisFixes } from '../DiagnosisFixes'
+import { formatDateTime } from '@/lib/formatDate'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -287,7 +288,7 @@ export function DiagnosisCard({
                 key={`${c.type}-${c.since}`}
                 className="font-mono text-xs text-muted-foreground"
               >
-                {new Date(c.since).toLocaleString()} {c.type}={c.status} (
+                {formatDateTime(new Date(c.since))} {c.type}={c.status} (
                 {c.reason})
               </li>
             ))}

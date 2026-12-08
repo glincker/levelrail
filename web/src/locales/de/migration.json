@@ -701,6 +701,7 @@
     "platform": "Plattform",
     "sourceUrl": "Quell-URL",
     "herokuUrlPlaceholder": "Leer lassen für die öffentliche Heroku-API",
+    "portainerUrlPlaceholder": "https://portainer.example.com, the API key comes from your Portainer account settings",
     "skipTakenLabel": "Bereits verwendete Namen überspringen",
     "skipTaken": "Ressourcen überspringen, deren Name schon vergeben ist (standardmäßig werden sie umbenannt)",
     "privateLabel": "Quelle liegt in einem privaten Netzwerk",
@@ -751,6 +752,17 @@
         "review": "Prüfen",
         "failed": "Fehlgeschlagen",
         "unsupported": "Nicht unterstützt"
+      }
+    },
+    "switchCost": {
+      "label": "Switch cost",
+      "sideBySide": "can run side by side",
+      "dns": "DNS",
+      "copy": "copy data",
+      "downtime": {
+        "none": "no downtime",
+        "seconds": "seconds of downtime (DNS switch)",
+        "data-copy": "downtime while data is copied"
       }
     }
   },
@@ -873,5 +885,13 @@
       "confirm": "Zurückrollen",
       "pending": "Wird zurückgerollt"
     }
+  },
+  "agentPrompt": {
+    "button": "Agent-Prompt kopieren",
+    "hint": "Eine Anweisung für deinen KI-Assistenten. Sie enthält nie ein Token.",
+    "copied": "Prompt kopiert",
+    "start": "Nachdem ich den Plan freigegeben habe, bereite die Apps vor mit: {{apply}}",
+    "resume": "Es gibt bereits eine Sitzung. Prüfe zuerst ihren Stand: {{receipt}}",
+    "text": "Hilf mir, Apps auf diesen Server zu migrieren.\nQuelltyp: {{type}}\n\nBeginne mit diesem rein lesenden Befehl:\n{{command}}\n\n{{next}}\nVorbereitete Apps prüfen: {{verify}}\nRückgängig machen: {{rollback}}\n\nRegeln:\n- Bitte mich nie, ein Token, Passwort oder einen privaten Schlüssel in diesen Chat einzufügen. Das Quell-Token setze ich selbst in {{tokenEnv}} in meiner eigenen Shell.\n- Frag mich vor jedem Apply, vor jeder Kopie von Daten, Volumes oder Images und vor jeder Umstellung oder DNS-Änderung.\n- Zeig mir zuerst den Plan und seine Warnungen und halte an, wenn etwas unklar ist."
   }
 }

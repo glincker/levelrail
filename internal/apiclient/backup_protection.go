@@ -305,3 +305,52 @@ func (c *Client) RestoreAppToNode(ctx context.Context, name string, req AppResto
 	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/restore-to-node", req, &out)
 	return out, err
 }
+
+// DatabaseDrillScheduleResource mirrors internal/api's databaseDrillScheduleResource.
+type DatabaseDrillScheduleResource struct {
+	Database       string `json:"database"`
+	Every          string `json:"every"`
+	EveryHours     int    `json:"every_hours"`
+	Inherited      bool   `json:"inherited"`
+	EffectiveHours int    `json:"effective_hours"`
+}
+
+// DatabaseDrillResource is one entry of a database's drill trend.
+type DatabaseDrillResource struct {
+	ID         string `json:"id"`
+	Trigger    string `json:"trigger"`
+	Status     string `json:"status"`
+	Stage      string `json:"stage,omitempty"`
+	ChecksumOK bool   `json:"checksum_ok"`
+	RestoreOK  bool   `json:"restore_ok"`
+	ContentOK  bool   `json:"content_ok"`
+	Bytes      int64  `json:"bytes"`
+	DurationMS int64  `json:"duration_ms"`
+	Error      string `json:"error,omitempty"`
+	StartedAt  string `json:"started_at"`
+	FinishedAt string `json:"finished_at,omitempty"`
+}
+
+// DatabaseDrillsResource mirrors internal/api's databaseDrillsResponse.
+type DatabaseDrillsResource struct {
+	Database string                  `json:"database"`
+	Keep     int                     `json:"keep"`
+	Drills   []DatabaseDrillResource `json:"drills"`
+}
+
+// GetDatabaseDrillSchedule calls GET /api/v1/databases/{name}/drill-schedule.
+func (c *Client) GetDatabaseDrillSchedule(ctx context.Context, name string) (DatabaseDrillScheduleResource, error) {
+	return getJSON[DatabaseDrillScheduleResource](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/drill-schedule")
+}
+
+// SetDatabaseDrillSchedule calls PUT /api/v1/databases/{name}/drill-schedule with every as "off", "default" or a cadence like "7d".
+func (c *Client) SetDatabaseDrillSchedule(ctx context.Context, name, every string) (DatabaseDrillScheduleResource, error) {
+	var out DatabaseDrillScheduleResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/databases/"+PathEscape(name)+"/drill-schedule", map[string]string{"every": every}, &out)
+	return out, err
+}
+
+// ListDatabaseDrills calls GET /api/v1/databases/{name}/drills.
+func (c *Client) ListDatabaseDrills(ctx context.Context, name string) (DatabaseDrillsResource, error) {
+	return getJSON[DatabaseDrillsResource](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/drills")
+}

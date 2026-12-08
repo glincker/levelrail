@@ -84,15 +84,14 @@
   "summary": {
     "lastChange": "最近变更:",
     "by": "操作者:{{actor}}",
-    "unknownActor": "操作者未知",
     "fix": {
       "node": "检查服务器",
       "deployLog": "查看失败的部署",
       "health": "查看失败的检查"
     },
     "label": "应用概览",
-    "noMessage": "无提交信息",
-    "none": "尚未部署"
+    "none": "尚未部署",
+    "redeploy": "重新部署"
   },
   "state": {
     "succeeded": "成功",
@@ -195,13 +194,15 @@
       "down": "应用已停止或尚未就绪，所以此地址暂时无法响应。",
       "waiting_dns": "正在等待 DNS：该域名尚未指向这里。",
       "local_only": "此地址仅在这台电脑上可用。",
-      "unknown": "尚未能检查应用地址。"
+      "unknown": "尚未能检查应用地址。",
+      "asleep": "应用正在休眠，下一个请求会启动它。"
     },
     "chip": {
       "down": "未就绪",
       "waiting_dns": "等待 DNS",
       "local_only": "仅限这台电脑",
-      "unknown": "未检查"
+      "unknown": "未检查",
+      "asleep": "休眠中"
     },
     "qr": {
       "open": "显示二维码",

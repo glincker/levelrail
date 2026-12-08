@@ -11,7 +11,6 @@ import type { ReconcileCondition } from '../types/deploy'
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { DeployStage } from '../lib/deployStages'
 import {
-  deployStageAnchorId,
   findLastGoodAttempt,
   summarizeDeployFailure,
 } from '../lib/deployFailureSummary'
@@ -41,6 +40,7 @@ export function DeployFailureSummaryCard({
   conditions,
   lines,
   extraActions,
+  onViewLogs,
 }: {
   appName: string
   attempt: DeployAttempt
@@ -50,6 +50,8 @@ export function DeployFailureSummaryCard({
   lines: LogLine[]
   // Slot for additional recovery actions (e.g. a retry menu) next to the built-in ones.
   extraActions?: ReactNode
+  // The page owns where the log lives.
+  onViewLogs: () => void
 }) {
   const { t } = useDeployDetailT()
   const headingId = useId()
@@ -80,12 +82,6 @@ export function DeployFailureSummaryCard({
     long && !expanded
       ? `${summary.message.slice(0, MESSAGE_PREVIEW_CHARS)}...`
       : summary.message
-
-  const viewLogs = () => {
-    const el = document.getElementById(deployStageAnchorId(summary.stageKey))
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    el?.focus({ preventScroll: true })
-  }
 
   const runRebuild = (noCache: boolean) => {
     rebuild.mutate(
@@ -209,7 +205,12 @@ export function DeployFailureSummaryCard({
           deployId={attempt.id}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={viewLogs}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onViewLogs}
+          >
             <TerminalGlassIcon size="1.4em" aria-hidden="true" />
             View full logs
           </Button>

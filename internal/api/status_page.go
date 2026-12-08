@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -73,6 +74,7 @@ func WithStatusPage(db StatusPageDB, cfg statuspage.Config, perMinute int) Optio
 			svc.SetWindows(ws)
 		}
 		svc.SetMonitors(statusMonitorSource{rt})
+		svc.SetSleep(statusAppSource{rt})
 		rt.statusPage, rt.statusView, rt.statusSampler = db, svc, svc
 		rt.statusLimiter = newAPIRateLimiter(perMinute)
 		if ts, ok := any(db).(statusTemplateStore); ok {
@@ -130,6 +132,30 @@ func (s statusAppSource) AppStatus(ctx context.Context, name string) (string, er
 	return s.rt.StatusPageAppStatus(ctx, name)
 }
 
+// SleepingHost reports whether host serves an app asleep by design, and
+// whether its last wake failed, so a status check never wakes it.
+func (s statusAppSource) SleepingHost(ctx context.Context, host string) (asleep, wakeFailed bool) {
+	if s.rt.appSleep == nil || host == "" {
+		return false, false
+	}
+	rows, err := s.rt.appSleep.ListAppSleep(ctx)
+	if err != nil {
+		return false, false
+	}
+	for _, a := range rows {
+		if !a.Sleeping {
+			continue
+		}
+		for _, name := range append([]string{a.ServiceName}, a.StackMembers...) {
+			hosts := append(s.rt.appHosts(ctx, name), s.rt.DeployURLHost(ctx, name))
+			if slices.ContainsFunc(hosts, func(h string) bool { return h != "" && strings.EqualFold(h, host) }) {
+				return true, a.WakeError != ""
+			}
+		}
+	}
+	return false, false
+}
+
 func statusPageResource(*http.Request) string { return "status-page" }
 
 func (rt *Router) statusPageReady(w http.ResponseWriter) bool {
@@ -167,6 +193,8 @@ type statusSettingsRequest struct {
 	Website      *string `json:"website"`
 	NoIndex      *bool   `json:"noindex"`
 	PoweredBy    *bool   `json:"powered_by"`
+	// ConfirmDashboardRisk accepts that the host may be an unseen tunnel or proxy name.
+	ConfirmDashboardRisk bool `json:"confirm_dashboard_risk"`
 }
 
 var statusAccentRe = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
@@ -226,7 +254,8 @@ func (rt *Router) handlePutStatusPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Title, req.Description = strings.TrimSpace(req.Title), strings.TrimSpace(req.Description)
-	req.CustomDomain = strings.ToLower(strings.TrimSpace(req.CustomDomain))
+	domain, domainErr := normalizeStatusDomain(req.CustomDomain)
+	req.CustomDomain = domain
 	switch {
 	case len(req.Title) > maxStatusTitle:
 		writeError(w, http.StatusBadRequest, "title is too long")
@@ -234,13 +263,27 @@ func (rt *Router) handlePutStatusPage(w http.ResponseWriter, r *http.Request) {
 	case len(req.Description) > 500:
 		writeError(w, http.StatusBadRequest, "description is too long")
 		return
-	case req.CustomDomain != "" && !statusDomainRe.MatchString(req.CustomDomain):
-		writeError(w, http.StatusBadRequest, "custom_domain must be a plain hostname such as status.example.com")
+	case domainErr != nil:
+		writeError(w, http.StatusBadRequest, domainErr.Error())
 		return
 	}
 	next, err := rt.statusPage.GetStatusPageSettings(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: save status page settings: load failed", err)
+		return
+	}
+	// Checked on change or publish only, so an older row never blocks unrelated edits.
+	changed := req.CustomDomain != comparableHost(next.CustomDomain)
+	// The host decides what the control plane serves, so only root moves or clears it.
+	if changed && !rt.callerIsRoot(r) {
+		writeError(w, http.StatusForbidden, "changing the status page custom domain requires the root ability")
+		return
+	}
+	claiming := req.CustomDomain != "" && (changed || (req.Enabled && !next.Enabled))
+	if claiming && !rt.allowStatusDomain(w, r, req.CustomDomain) {
+		return
+	}
+	if changed && req.CustomDomain != "" && !rt.confirmStatusDomainRisk(w, r, req.CustomDomain, req.ConfirmDashboardRisk) {
 		return
 	}
 	next.Enabled, next.Title, next.Description, next.CustomDomain = req.Enabled, req.Title, req.Description, req.CustomDomain
@@ -620,6 +663,7 @@ func (rt *Router) handlePostStatusIncidentUpdate(w http.ResponseWriter, r *http.
 		return
 	}
 	now := time.Now().UTC()
+	wasResolved := isClosedStatus(inc.Status)
 	inc.Status = req.Status
 	inc.ResolvedAt = nil
 	if isClosedStatus(req.Status) {
@@ -634,7 +678,7 @@ func (rt *Router) handlePostStatusIncidentUpdate(w http.ResponseWriter, r *http.
 		return
 	}
 	rt.statusView.Invalidate()
-	rt.emitStatusIncidentEvent(r.Context(), inc.ID, false)
+	rt.emitStatusIncidentTransition(r.Context(), inc.ID, false, wasResolved)
 	writeJSON(w, http.StatusOK, toStatusIncidentResource(inc))
 }
 
@@ -669,7 +713,19 @@ func (rt *Router) StatusPageAppStatus(ctx context.Context, name string) (string,
 	if err != nil {
 		return "", err
 	}
-	summary := summarizeAppConditions(conds[applicationControllerName(name)])
+	sleeping, err := rt.sleepingApps(ctx)
+	if err != nil {
+		return "", err
+	}
+	summary := withSleepStatus(summarizeAppConditions(conds[applicationControllerName(name)]), sleeping[name])
+	// Asleep by design wakes on request, and the public page never says it sleeps.
+	if summary.Label == asleepStatusLabel {
+		// A wake that failed means a visitor cannot reach it.
+		if a, err := rt.appSleep.GetAppSleep(ctx, name); err == nil && a.WakeError != "" {
+			return statuspage.Outage, nil
+		}
+		return statuspage.Operational, nil
+	}
 	switch summary.Variant {
 	case "success":
 		return statuspage.Operational, nil

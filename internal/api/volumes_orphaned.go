@@ -56,6 +56,8 @@ func toOrphanedVolumeResource(v docker.NamedVolume) orphanedVolumeResource {
 	return res
 }
 
+// handleListOrphanedVolumes lists volumes that no app uses any more.
+//
 // handleListOrphanedVolumes handles GET
 // /api/v1/system/volumes/orphaned: every named Docker volume this
 // instance created (docker.Client.ListNamedVolumes) that current

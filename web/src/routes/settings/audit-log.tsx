@@ -38,6 +38,7 @@ import { AuditFilterBar } from '../../components/audit/AuditFilterBar'
 import { AuditVerifySheet } from '../../components/audit/AuditVerifySheet'
 import { AgentFilterChips } from '../../components/AgentFilterChips'
 import { collectAgentNames } from '../../lib/agentNames'
+import { saveCsvText } from '../../lib/csvExport'
 import { tokenListQueryOptions } from '../../queries/tokens'
 import { domainsQueryOptions } from '../../queries/domains'
 import { EmptyState } from '../../components/ui/empty-state'
@@ -123,12 +124,7 @@ function ExportAuditLogLink(props: {
     setFailed(false)
     try {
       const csv = await fetchAuditLogCsvAll(props)
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = 'audit-log.csv'
-      a.click()
-      URL.revokeObjectURL(url)
+      saveCsvText('audit-log.csv', csv)
     } catch {
       setFailed(true)
     } finally {

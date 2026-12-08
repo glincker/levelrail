@@ -17,7 +17,7 @@ if [ "$mode" != "--links-only" ] && [ -z "$cli" ]; then
 fi
 
 # Feature-gated verbs only show their flags when the feature is on.
-export APP_EXPERIMENTAL="ai-chat,ai-models,load-balancer,iac,cloudflare-tunnel,access-roles,global-environments,ai-control,resource-advisor,cli-console,mobile-api,saml-scim,plugins"
+export APP_EXPERIMENTAL="ai-chat,ai-models,load-balancer,iac,access-roles,global-environments,ai-control,resource-advisor,cli-console,mobile-api,saml-scim,plugins"
 
 python3 -I - "$mode" "$cli" <<'PY'
 import os, re, subprocess, sys, glob, tempfile

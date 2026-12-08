@@ -20,6 +20,7 @@ export const POLICY_RULE_IDS = [
   'require_image_digest',
   'require_resource_limits',
   'require_image_signature',
+  'require_provenance_commit_match',
 ] as const
 
 export type PolicyRuleId = (typeof POLICY_RULE_IDS)[number]

@@ -204,7 +204,9 @@
     "more": "Autres réglages d'alertes",
     "silences": "Silences",
     "maintenance": "Maintenance",
-    "back": "Retour aux alertes"
+    "back": "Retour aux alertes",
+    "retry": "Retry",
+    "loading": "Loading alerts"
   },
   "ack": {
     "title": "Acquitter l'alerte",

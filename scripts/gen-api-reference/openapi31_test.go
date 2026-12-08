@@ -132,3 +132,34 @@ func TestHumanizeHandler(t *testing.T) {
 		}
 	}
 }
+
+func TestGenOpenAPI31ErrorSchemaReferenced(t *testing.T) {
+	doc := decode(t, []route{{method: "GET", path: "/api/v1/apps/{name}", ability: "AbilityRead", handler: "handleGetApp"}}, nil)
+	resp := op(t, doc, "/api/v1/apps/{name}", "get")["responses"].(map[string]any)
+	for _, status := range []string{"4XX", "5XX", "401"} {
+		raw, _ := json.Marshal(resp[status])
+		if !strings.Contains(string(raw), "#/components/schemas/Error\"") {
+			t.Fatalf("%s does not reference the Error schema: %s", status, raw)
+		}
+	}
+	schemas := doc["components"].(map[string]any)["schemas"].(map[string]any)
+	props := schemas["Error"].(map[string]any)["properties"].(map[string]any)
+	for _, k := range []string{"error", "code", "message", "fix", "request_id"} {
+		if _, ok := props[k]; !ok {
+			t.Fatalf("Error schema lacks %s", k)
+		}
+	}
+}
+
+func TestGenOpenAPI31TypedAppsList(t *testing.T) {
+	routes := []route{{method: "GET", path: "/api/v1/apps", ability: "AbilityRead", handler: "handleListApps"}}
+	doc := decode(t, routes, nil)
+	resp := op(t, doc, "/api/v1/apps", "get")["responses"].(map[string]any)["200"].(map[string]any)
+	schema := resp["content"].(map[string]any)["application/json"].(map[string]any)["schema"].(map[string]any)
+	ref := schema["items"].(map[string]any)["$ref"].(string)
+	name := strings.TrimPrefix(ref, "#/components/schemas/")
+	comp := doc["components"].(map[string]any)["schemas"].(map[string]any)[name].(map[string]any)
+	if _, ok := comp["properties"].(map[string]any)["name"]; !ok {
+		t.Fatalf("component %s has no name property", name)
+	}
+}

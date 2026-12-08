@@ -1,11 +1,12 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { CommonI18n } from '../../test/commonI18n'
 import { PageSpinner } from './page-spinner'
 import { RootFallback } from './shell-skeleton'
+import { renderWithQuery } from '../../test/renderWithQuery'
 
 function renderIn(node: React.ReactNode) {
-  return render(<CommonI18n>{node}</CommonI18n>)
+  return renderWithQuery(<CommonI18n>{node}</CommonI18n>)
 }
 
 describe('loading states', () => {

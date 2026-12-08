@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { liveBadgesQueryOptions } from '../../queries/goLiveChecklist'
 import { useAppNetwork } from '../../queries/appNetwork'
 import { useStuck } from '../../queries/stuck'
+import { useAppAsleep } from '../../queries/appSleep'
 import {
   shareableUrl,
   urlReachability,
@@ -25,7 +26,8 @@ export function useUrlReachability(
   const stuck = useStuck('app', app.name).data
   const { data: badges } = useQuery(liveBadgesQueryOptions())
   const live = pickAppLiveEntry(badges, app.name)
-  const reach = urlReachability(app, network, {
+  const asleep = useAppAsleep(app.name)
+  const reach = urlReachability({ ...app, asleep }, network, {
     url,
     ready: stuck ? stuck.ready : true,
     liveState: live?.state,

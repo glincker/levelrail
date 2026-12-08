@@ -13,6 +13,7 @@ import {
   useCreateAppImportSession,
   type AppImportSource,
 } from '../queries/appImport'
+import type { WizardSource } from '../lib/migrateSources'
 
 type Mode = 'api' | 'docker' | 'compose' | 'dokku' | 'ssh'
 const API_PLATFORMS = ['coolify', 'dokploy', 'caprover'] as const
@@ -29,28 +30,36 @@ function isFileMode(m: string | undefined): m is FileMode {
   return m !== undefined && FILE_MODES.includes(m)
 }
 
+function initialMode(p: string | undefined): Mode {
+  if (p === 'docker-ssh' || p === 'ssh') return 'ssh'
+  return isFileMode(p) ? p : 'api'
+}
+
+function initialPlatform(p: string | undefined): ApiPlatform {
+  return isApiPlatform(p) ? p : 'coolify'
+}
+
 interface Props {
   // Set when re-attaching the token to an existing session.
   reconnect?: { id: string; url: string; platform: string }
+  // Set when the source was already picked, which hides the pickers here.
+  source?: WizardSource
   onCreated: (id: string) => void
 }
 
-export function AppImportConnect({ reconnect, onCreated }: Props) {
+export function AppImportConnect({ reconnect, source, onCreated }: Props) {
   const { t } = useTranslation('migration')
   const create = useCreateAppImportSession()
   const connect = useConnectAppImportSession()
   const [url, setUrl] = useState(reconnect?.url ?? '')
   const [token, setToken] = useState('')
   const [mode, setMode] = useState<Mode>(
-    reconnect?.platform === 'docker-ssh'
-      ? 'ssh'
-      : isFileMode(reconnect?.platform)
-        ? reconnect.platform
-        : 'api',
+    initialMode(reconnect?.platform ?? source),
   )
   const [platform, setPlatform] = useState<ApiPlatform>(
-    isApiPlatform(reconnect?.platform) ? reconnect.platform : 'coolify',
+    initialPlatform(reconnect?.platform ?? source),
   )
+  const picked = !!reconnect || !!source
   const [appName, setAppName] = useState('')
   const [snapshot, setSnapshot] = useState('')
   const [loopback, setLoopback] = useState(false)
@@ -98,15 +107,17 @@ export function AppImportConnect({ reconnect, onCreated }: Props) {
         <h3 className="text-base font-semibold">
           {reconnect
             ? t('appImport.connect.reconnectTitle')
-            : t('appImport.connect.title', {
-                name: t(`appImport.connect.platformName.${platform}`),
-              })}
+            : mode === 'api'
+              ? t('appImport.connect.title', {
+                  name: t(`appImport.connect.platformName.${platform}`),
+                })
+              : t(`appImport.connect.mode.${mode}`)}
         </h3>
         <p className="text-sm text-muted-foreground">
           {t('appImport.connect.description')}
         </p>
       </div>
-      {reconnect ? null : (
+      {picked ? null : (
         <div className="flex flex-wrap gap-2" role="group">
           {(['api', 'docker', 'compose', 'dokku', 'ssh'] as const).map((m) => (
             <Button
@@ -172,7 +183,7 @@ export function AppImportConnect({ reconnect, onCreated }: Props) {
         </div>
       ) : (
         <div className="space-y-3">
-          {reconnect ? null : (
+          {picked ? null : (
             <div
               className="flex flex-wrap gap-2"
               role="group"

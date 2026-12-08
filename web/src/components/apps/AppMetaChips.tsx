@@ -1,8 +1,6 @@
-import { useTranslation } from 'react-i18next'
 import {
   FlaskConicalGlassIcon,
   GlobeGlassIcon,
-  MoonGlassIcon,
   PackageGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -10,7 +8,6 @@ import { TemplateLogo } from '../TemplateLogo'
 import { logoIdForImage } from '../../lib/imageLogo'
 import { KindBadge, RestartChip } from './AppKindCard'
 import { isBackendKind } from '../../lib/appKind'
-import { AsleepFor } from '../AsleepFor'
 import type { AppListEntry } from '../../types/appDetail'
 
 export function AppLogo({ image }: { image: string }) {
@@ -33,7 +30,6 @@ export function AppMetaChips({
   app: AppListEntry
   isStatic?: boolean
 }) {
-  const { t } = useTranslation('deploys')
   const domain = app.domains?.[0]
   const extra = (app.domains?.length ?? 0) - 1
   return (
@@ -47,16 +43,6 @@ export function AppMetaChips({
             aria-hidden="true"
           />
           Trial
-        </Badge>
-      ) : null}
-      {app.sleep?.sleeping ? (
-        <Badge variant="muted" className="gap-1 px-1.5 py-0">
-          <MoonGlassIcon className="size-4.5 shrink-0" aria-hidden="true" />
-          {app.sleep.since ? (
-            <AsleepFor since={app.sleep.since} />
-          ) : (
-            t('appSleep.badgeAsleep')
-          )}
         </Badge>
       ) : null}
       {app.environment_name ? (

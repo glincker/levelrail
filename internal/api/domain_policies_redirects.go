@@ -259,7 +259,7 @@ func (rt *Router) handleGetDomainRedirects(w http.ResponseWriter, r *http.Reques
 }
 
 func (rt *Router) writeRedirectsResource(w http.ResponseWriter, r *http.Request, domain string) {
-	rt.nudgeReconciler()
+	rt.applyAccessChange(r.Context(), domain)
 	res, err := rt.buildRedirectsResource(r.Context(), r.PathValue("name"), domain)
 	if err != nil {
 		rt.internalError(w, "api: domain redirects failed", err, slog.String("domain", domain))

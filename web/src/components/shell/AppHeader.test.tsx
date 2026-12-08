@@ -112,7 +112,7 @@ describe('AppHeader', () => {
     ).toBeInTheDocument()
   })
 
-  it('keeps one row on a narrow header with 40px targets and an overflow menu', () => {
+  it('keeps one row on a narrow header with large touch targets and an overflow menu', () => {
     renderShell(<AppHeader onSearch={vi.fn()} />)
     const search = screen.getByRole('button', {
       name: 'Search or run a command',
@@ -121,8 +121,8 @@ describe('AppHeader', () => {
     const overflow = screen.getByRole('button', {
       name: 'More header controls',
     })
-    for (const control of [search, overflow])
-      expect(control).toHaveClass('@max-md:size-10')
+    expect(search).toHaveClass('@max-md:size-10')
+    expect(overflow).toHaveClass('@max-md:min-h-11', '@max-md:min-w-11')
     expect(screen.getByRole('button', { name: /Platform status/ })).toHaveClass(
       '@max-md:min-h-10',
     )

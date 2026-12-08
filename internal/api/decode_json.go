@@ -2,6 +2,8 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
+	"io"
 	"net/http"
 )
 
@@ -17,7 +19,16 @@ func decodeJSON[T any](w http.ResponseWriter, r *http.Request, limit int64, opts
 	if cfg.strict {
 		dec.DisallowUnknownFields()
 	}
-	if err := dec.Decode(&v); err != nil {
+	err := dec.Decode(&v)
+	switch {
+	case cfg.allowEmpty && errors.Is(err, io.EOF):
+		err = nil
+	case err == nil && cfg.single:
+		if _, terr := dec.Token(); !errors.Is(terr, io.EOF) {
+			err = errors.New("trailing data")
+		}
+	}
+	if err != nil {
 		msg := cfg.message
 		if msg == "" {
 			msg = "invalid request body"
@@ -30,14 +41,22 @@ func decodeJSON[T any](w http.ResponseWriter, r *http.Request, limit int64, opts
 }
 
 type decodeCfg struct {
-	strict  bool
-	message string
+	strict     bool
+	allowEmpty bool
+	single     bool
+	message    string
 }
 
 type decodeOpt func(*decodeCfg)
 
 // decodeStrict rejects unknown fields.
 func decodeStrict() decodeOpt { return func(c *decodeCfg) { c.strict = true } }
+
+// decodeAllowEmpty treats an absent body as the zero value, for all-optional requests.
+func decodeAllowEmpty() decodeOpt { return func(c *decodeCfg) { c.allowEmpty = true } }
+
+// decodeSingle rejects data after the first JSON value.
+func decodeSingle() decodeOpt { return func(c *decodeCfg) { c.single = true } }
 
 // decodeMessage overrides the 400 message for sites with their own wording.
 func decodeMessage(m string) decodeOpt { return func(c *decodeCfg) { c.message = m } }

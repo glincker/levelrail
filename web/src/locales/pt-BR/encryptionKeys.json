@@ -64,7 +64,8 @@
   },
   "errors": {
     "load": "Não foi possível carregar o status das chaves de criptografia",
-    "rotate": "Falha na rotação"
+    "rotate": "Falha na rotação",
+    "drill": "Key drill failed"
   },
   "title": "Chaves de criptografia",
   "description": "Cada segredo é criptografado com uma chave de dados do seu app, e essas chaves são protegidas pela chave mestra. Rotacione-as para limitar por quanto tempo uma mesma chave fica em uso.",
@@ -94,5 +95,30 @@
     "maxAge_many": "Max age {{count}} days",
     "maxAge_one": "Max age {{count}} day",
     "maxAge_other": "Max age {{count}} days"
+  },
+  "drill": {
+    "title": "Key drill",
+    "description": "Read every secret with the current key without changing anything. Add a candidate key file (inside the data or backup directory) to test a rotation target.",
+    "candidateLabel": "Candidate key file",
+    "candidatePlaceholder": "Candidate key file (optional)",
+    "run": "Run drill",
+    "running": "Running",
+    "summary": "{{total}} secrets checked: {{ok}} ok, {{failed}} failed.",
+    "failedNames": "Failed: {{names}}",
+    "candidate": "Candidate reads {{unwrapped}} of {{total}} data keys as stored; re-wrapping works for {{rewrap}}.",
+    "candidateSame": "The candidate is the active key."
+  },
+  "escrow": {
+    "pathLabel": "Key backup file",
+    "pathPlaceholder": "Backup file (default: backup directory)",
+    "check": "Check backup",
+    "checking": "Checking",
+    "match": "Backup at {{path}} matches the active key.",
+    "problem": {
+      "not_found": "No key backup found at {{path}}.",
+      "unreadable": "The backup at {{path}} cannot be read.",
+      "not_a_master_key": "The file at {{path}} is not a master key.",
+      "fingerprint_mismatch": "The backup at {{path}} belongs to a different key."
+    }
   }
 }

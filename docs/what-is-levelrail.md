@@ -37,6 +37,12 @@ On your own servers or cloud accounts this usually means gluing together ten too
   <Card title="Preview environments" icon="/assets/icons/cloud-arrow-up.svg" href="/preview-environments">
     A copy of an app per pull request, with its own URL and automatic teardown.
   </Card>
+  <Card title="Sleep when idle" icon="/assets/icons/scales.svg" href="/sleep-when-idle">
+    Idle apps stop, use no memory or CPU, and wake on the next request.
+  </Card>
+  <Card title="Cloudflare Tunnel" icon="/assets/icons/shield-check.svg" href="/cloudflare-tunnel">
+    Publish through your Cloudflare account with no open inbound port.
+  </Card>
   <Card title="Observability" icon="/assets/icons/terminal-window.svg" href="/observability">
     Metrics, searchable logs, monitors and alerts stored on your own nodes.
   </Card>

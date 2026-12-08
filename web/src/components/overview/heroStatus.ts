@@ -1,4 +1,4 @@
-import { summarizeAppStatus } from '../../lib/appStatus'
+import { ASLEEP_LABEL, summarizeAppStatus } from '../../lib/appStatus'
 import type { ReconcileCondition } from '../../types/deploy'
 import type { DeployAttemptStatus } from '../../types/deployAttempt'
 import type { Tone } from '@/components/kit'
@@ -6,6 +6,7 @@ import type { Tone } from '@/components/kit'
 export interface HeroStatusInput {
   conditions: ReconcileCondition[]
   suspended: boolean
+  asleep?: boolean
   envDirty: boolean
   deploying: boolean
   /** Plain-words label of the running deploy stage, when deploying. */
@@ -24,6 +25,9 @@ export interface HeroStatus {
 
 /** Single source of truth for the hero pill: exactly one state wins. */
 export function deriveHeroStatus(input: HeroStatusInput): HeroStatus {
+  if (input.asleep && !input.deploying) {
+    return { tone: 'neutral', label: ASLEEP_LABEL, live: false }
+  }
   if (input.suspended) {
     return { tone: 'neutral', label: 'Stopped', live: false }
   }

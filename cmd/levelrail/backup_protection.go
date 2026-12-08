@@ -168,6 +168,9 @@ func startBackupDrills(ctx context.Context, logger *slog.Logger, db *store.DB, p
 		RetentionFn: func() int {
 			return rs.Int(context.Background(), runtimesettings.KeyBackupsDrillRetentionDays)
 		},
+		TrendKeepFn: func() int {
+			return rs.Int(context.Background(), runtimesettings.KeyBackupsDrillTrendKeep)
+		},
 		StaleAfter: backup.StaleRunningFromEnv(os.LookupEnv),
 		Logger:     logger,
 	}

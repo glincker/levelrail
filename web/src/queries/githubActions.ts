@@ -39,13 +39,15 @@ async function fetchSetting(appName: string): Promise<GitHubActionsSetting> {
   return (await res.json()) as GitHubActionsSetting
 }
 
+export function githubActionsQueryOptions(appName: string) {
+  return queryOptions({
+    queryKey: githubActionsKeys.detail(appName),
+    queryFn: () => fetchSetting(appName),
+  })
+}
+
 export function useGitHubActionsSetting(appName: string) {
-  return useSuspenseQuery(
-    queryOptions({
-      queryKey: githubActionsKeys.detail(appName),
-      queryFn: () => fetchSetting(appName),
-    }),
-  )
+  return useSuspenseQuery(githubActionsQueryOptions(appName))
 }
 
 async function putSetting(

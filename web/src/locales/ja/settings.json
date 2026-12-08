@@ -229,8 +229,8 @@
         "description": "プラットフォームのチャットアシスタント用に、独自の LLM API キーを使います。"
       },
       "import-platform": {
-        "title": "別のプラットフォームからインポート",
-        "description": "Coolify、Dokploy、CapRover からアプリを移行します。"
+        "title": "移行",
+        "description": "別のプラットフォームからアプリとデータベースを移行します。"
       },
       "general": {
         "title": "一般",
@@ -333,6 +333,18 @@
     "title": "設定",
     "description": "アカウント、チーム、プラットフォームの設定。",
     "jumpTo": "領域へ移動"
+  },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
   },
   "securityPage": {
     "session": {
@@ -602,7 +614,13 @@
       "emptyBody": "ブラウザからサインインすると、セッションがここに表示されます。",
       "deviceRemoving": "削除しています...",
       "deviceRemoveLabel": "信頼済みデバイス {{device}} を削除",
-      "deviceConfirmTitle": "信頼済みデバイス {{device}} を削除しますか?"
+      "deviceConfirmTitle": "信頼済みデバイス {{device}} を削除しますか?",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      }
     },
     "providers": {
       "title": "連携済みのサインインプロバイダー",
@@ -1252,6 +1270,16 @@
       "title": "新しい権限の承認が必要です",
       "body": "パイプラインのチェック実行には checks、プルリクエストのコメントには pull requests の書き込み権限が必要です。以前に登録した App では GitHub で追加し、各インストールで承認してください。",
       "docs": "承認方法"
+    }
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event",
+  "channelsPage": {
+    "table": {
+      "failing": "失敗 ({{streak}})"
     }
   }
 }

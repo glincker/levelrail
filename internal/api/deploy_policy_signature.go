@@ -28,12 +28,44 @@ type imageTrustState struct {
 	verdicts map[string]time.Time
 	root     root.TrustedMaterial
 	rootAt   time.Time
+	// verifyFn replaces the registry check; tests set it.
+	verifyFn func(ctx context.Context, image string, signers []policy.Signer) policy.SignatureVerdict
+	prov     provenanceState
 }
 
 // signatureRuleOn reports whether the effective policy asks for a signature check.
 func signatureRuleOn(set policy.Set) bool {
 	r, ok := set[policy.RuleRequireSignature]
 	return ok && (r.Mode == policy.ModeWarn || r.Mode == policy.ModeEnforce)
+}
+
+// trustedSignerCount returns how many signers are configured. known is false
+// when runtime settings are unavailable, so callers do not guess.
+func (rt *Router) trustedSignerCount(ctx context.Context) (n int, known bool) {
+	rs := rt.RuntimeSettings()
+	if rs == nil {
+		return 0, false
+	}
+	signers, err := policy.ParseSigners(rs.List(ctx, runtimesettings.KeyPolicyImageSigners))
+	if err != nil {
+		return 0, true
+	}
+	return len(signers), true
+}
+
+// signatureVerdictNote renders a verdict for the app event trail.
+func signatureVerdictNote(v *policy.SignatureVerdict) string {
+	if v.Status == policy.SigVerified {
+		if v.Signer == "" {
+			return "verified (" + v.Reason + ")"
+		}
+		return "verified, signer " + v.Signer
+	}
+	reason := v.Reason
+	if reason == "" {
+		reason = v.Status
+	}
+	return v.Status + ": " + reason
 }
 
 // signatureVerdict checks image against the trusted signer list. It returns
@@ -70,6 +102,10 @@ func (rt *Router) signatureVerdict(ctx context.Context, set policy.Set, image st
 	}
 	return &v
 }
+
+func durationMinutes(n int) time.Duration { return time.Duration(n) * time.Minute }
+
+func durationSeconds(n int) time.Duration { return time.Duration(n) * time.Second }
 
 func signatureCacheKey(image string, signers []string) string {
 	sorted := append([]string(nil), signers...)

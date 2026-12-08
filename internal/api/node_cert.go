@@ -36,6 +36,7 @@ type nodeCertConfig struct {
 	trust             NodeTrustControl
 	drillTimeout      time.Duration
 	drillPoll         time.Duration
+	caNotAfter        time.Time
 }
 
 // WithNodeCertThresholds sets when a node's agent certificate is reported

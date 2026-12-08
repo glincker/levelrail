@@ -34,6 +34,8 @@ func runAppsVolumes(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runAppsVolumesExport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "import":
 		return runAppsVolumesImport(prog, args[1:], stdout, stderr, lookupEnv)
+	case "growth-check":
+		return runAppsVolumesGrow(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps volumes subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, appsVolumesUsage(prog))
@@ -51,6 +53,7 @@ func appsVolumesUsage(prog string) string {
   %[1]s apps volumes rm <app> <volume> <path> [flags]                  delete one file
   %[1]s apps volumes export <app> <volume> --out FILE.tar.gz [flags]   save a whole volume as a tar.gz (also: volumes export)
   %[1]s apps volumes import <app> <volume> --in FILE.tar.gz [--force]   fill a volume of a stopped app from a tar.gz
+  %[1]s apps volumes growth-check <app> <volume> --size 20G [--dry-run]         check free disk on the node for a bigger volume
 
 NAME is the volume's logical name (lowercase letters, numbers, and
 hyphens, starting with a letter), scoped to this service; PATH is the
@@ -206,4 +209,48 @@ func printAppVolumesHuman(out io.Writer, volumes []appVolumeResource) {
 	for _, v := range volumes {
 		_, _ = fmt.Fprintf(out, "  - %s -> %s\n", v.Name, v.ContainerPath)
 	}
+}
+
+func runAppsVolumesGrow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps volumes growth-check", "print the check as JSON to stdout and nothing else", stderr)
+	var size string
+	var dryRun bool
+	fs.StringVar(&size, "size", "", "requested volume size such as 20G (required)")
+	fs.BoolVar(&dryRun, "dry-run", false, "only report the check (volumes have no size limit, so this is always the case)")
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps volumes growth-check <app> <volume> --size 20G [--dry-run] [flags]\n\nFlags:\n", prog)
+		fs.PrintDefaults()
+	}
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	rest, ok := requireArgs(fs, stderr, prog, "apps volumes growth-check", "an app and a volume", 2)
+	if !ok {
+		return exitUsage
+	}
+	if size == "" {
+		_, _ = fmt.Fprintf(stderr, "%s: apps volumes growth-check requires --size\n\n", prog)
+		fs.Usage()
+		return exitUsage
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	res, err := client.CheckVolumeGrow(context.Background(), rest[0], rest[1], size, dryRun)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("growth check for %s/%s: %w", rest[0], rest[1], err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		verdict := "yes"
+		if !res.CanGrow {
+			verdict = "no: " + res.Reason
+		}
+		_, _ = fmt.Fprintf(stdout, "can grow to %s: %s\n", size, verdict)
+		if res.UsedBytes != nil {
+			_, _ = fmt.Fprintf(stdout, "used: %d bytes\n", *res.UsedBytes)
+		}
+		if res.NodeFreeBytes != nil {
+			_, _ = fmt.Fprintf(stdout, "node free disk: %d bytes\n", *res.NodeFreeBytes)
+		}
+		_, _ = fmt.Fprintf(stdout, "%s\n%s\n", res.Note, res.TransferPointer)
+	})
 }

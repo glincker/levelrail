@@ -16,6 +16,7 @@ import {
   type TimeRangeKey,
 } from '../lib/timeRange'
 import type { LogSignature } from '../types/logExplorer'
+import { formatDateTime } from '@/lib/formatDate'
 
 const SPARK_W = 96
 const SPARK_H = 24
@@ -70,12 +71,12 @@ function SignatureRow({
             </span>
             <span>
               {t('explorer.firstSeen', {
-                time: new Date(sig.first_seen).toLocaleString(),
+                time: formatDateTime(new Date(sig.first_seen)),
               })}
             </span>
             <span>
               {t('explorer.lastSeen', {
-                time: new Date(sig.last_seen).toLocaleString(),
+                time: formatDateTime(new Date(sig.last_seen)),
               })}
             </span>
             {sig.new ? (

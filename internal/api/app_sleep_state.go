@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"sort"
 	"strings"
@@ -146,13 +147,25 @@ func (rt *Router) sleepResource(ctx context.Context, fleet *appsleep.Fleet, svc 
 		res.PortWake.Active, res.PortWake.Ports = st.Active, ports
 	}
 	res.Activity = rt.sleepActivityFor(setting, now)
-	if svc.Resources != nil && svc.Resources.MemoryBytes > 0 {
-		v := svc.Resources.MemoryBytes
-		res.EstimatedMemoryFreedBytes = &v
-	}
+	var lastWoke *time.Time
 	if s := rt.sleepEvents(); s != nil {
 		if st, err := s.GetSleepStats(ctx, setting.ServiceName, now); err == nil {
 			res.ColdStartMsP50 = st.P50WakeLatencyMs
+			res.MeasuredMemoryBytes, res.MeasuredCPUPercent = st.LastMemoryBytes, st.LastCPUPercent
+			res.EstimatedMemoryFreedBytes = st.LastMemoryBytes
+			res.Savings7d, res.Savings30d = toSleepSavingsResource(st.Savings7d), toSleepSavingsResource(st.Savings30d)
+			lastWoke = st.LastWokeAt
+		} else {
+			rt.logger.Warn("api: sleep state: stats failed", slog.String("app", setting.ServiceName), slog.String("error", err.Error()))
+		}
+	}
+	if res.Enabled && !res.Sleeping {
+		since := setting.Since
+		if lastWoke != nil {
+			since = *lastWoke
+		}
+		if !since.IsZero() {
+			res.AwakeSince = &since
 		}
 	}
 	timing := rt.wakeTiming(ctx, setting.ServiceName)
@@ -218,17 +231,20 @@ func validateIgnorePaths(in []string) ([]string, string) {
 }
 
 type sleepOverviewItem struct {
-	Name                      string     `json:"name"`
-	Enabled                   bool       `json:"enabled"`
-	Sleeping                  bool       `json:"sleeping"`
-	Eligible                  bool       `json:"eligible"`
-	IdleMinutes               int        `json:"idle_minutes"`
-	Since                     *time.Time `json:"since,omitempty"`
-	WillSleepAt               *time.Time `json:"will_sleep_at,omitempty"`
-	BlockerCodes              []string   `json:"blocker_codes"`
-	WarningCodes              []string   `json:"warning_codes"`
-	PortWakeActive            bool       `json:"port_wake_active"`
-	EstimatedMemoryFreedBytes *int64     `json:"estimated_memory_freed_bytes"`
+	Name           string     `json:"name"`
+	Enabled        bool       `json:"enabled"`
+	Sleeping       bool       `json:"sleeping"`
+	Eligible       bool       `json:"eligible"`
+	IdleMinutes    int        `json:"idle_minutes"`
+	Since          *time.Time `json:"since,omitempty"`
+	WillSleepAt    *time.Time `json:"will_sleep_at,omitempty"`
+	BlockerCodes   []string   `json:"blocker_codes"`
+	WarningCodes   []string   `json:"warning_codes"`
+	PortWakeActive bool       `json:"port_wake_active"`
+	// MeasuredMemoryBytes is the use measured before the last sleep, null when unknown.
+	MeasuredMemoryBytes *int64 `json:"measured_memory_bytes"`
+	// EstimatedMemoryFreedBytes is deprecated: it mirrors measured_memory_bytes for older clients.
+	EstimatedMemoryFreedBytes *int64 `json:"estimated_memory_freed_bytes"`
 }
 
 type sleepAppsOverview struct {
@@ -263,6 +279,10 @@ func (rt *Router) handleAppsSleepOverview(w http.ResponseWriter, r *http.Request
 	}
 	out := rt.buildAppsSleepOverview(fleet, settings, canRead, time.Now())
 	out.Apps, out.Page = pageWithInfo(w, r, out.Apps)
+	for i := range out.Apps {
+		out.Apps[i].MeasuredMemoryBytes = rt.lastMeasuredMemory(r.Context(), out.Apps[i].Name, time.Now())
+		out.Apps[i].EstimatedMemoryFreedBytes = out.Apps[i].MeasuredMemoryBytes
+	}
 	writeJSON(w, http.StatusOK, out)
 }
 
@@ -299,10 +319,6 @@ func (rt *Router) buildAppsSleepOverview(fleet *appsleep.Fleet, settings map[str
 		if item.Eligible {
 			out.Eligible++
 		}
-		if svc.Resources != nil && svc.Resources.MemoryBytes > 0 {
-			v := svc.Resources.MemoryBytes
-			item.EstimatedMemoryFreedBytes = &v
-		}
 		out.Apps = append(out.Apps, item)
 	}
 	sort.Slice(out.Apps, func(i, j int) bool {
@@ -316,6 +332,20 @@ func (rt *Router) buildAppsSleepOverview(fleet *appsleep.Fleet, settings map[str
 		return a.Name < b.Name
 	})
 	return out
+}
+
+// lastMeasuredMemory is nil when the app never slept with a sample.
+func (rt *Router) lastMeasuredMemory(ctx context.Context, name string, now time.Time) *int64 {
+	s := rt.sleepEvents()
+	if s == nil {
+		return nil
+	}
+	st, err := s.GetSleepStats(ctx, name, now)
+	if err != nil {
+		rt.logger.Warn("api: sleep stats failed", slog.String("app", name), slog.String("error", err.Error()))
+		return nil
+	}
+	return st.LastMemoryBytes
 }
 
 func itemCodes(in []appsleep.Item) []string {

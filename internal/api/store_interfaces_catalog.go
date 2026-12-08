@@ -118,6 +118,7 @@ type ProjectStore interface {
 	GetProject(ctx context.Context, id string) (store.Project, error)
 	ListProjects(ctx context.Context) ([]store.Project, error)
 	DeleteProject(ctx context.Context, id string) error
+	RenameProject(ctx context.Context, id, name string) error
 	// SetProjectEnvVars/ListProjectEnvVars back GET/PUT
 	// /api/v1/projects/{id}/env (project_env.go): shared env vars every
 	// app filed under this project inherits as its resolveEnv base

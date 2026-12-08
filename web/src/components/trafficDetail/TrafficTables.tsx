@@ -20,6 +20,7 @@ import type {
   TrafficSample,
 } from '../../types/trafficDetail'
 import { formatMs, formatPercent, formatRate } from './format'
+import { formatTime } from '@/lib/formatDate'
 
 function Section({
   title,
@@ -255,7 +256,7 @@ export function SampleList({ rows }: Readonly<{ rows: TrafficSample[] }>) {
                   {s.route}
                 </span>
                 <span className="block truncate font-mono text-xs text-muted-foreground">
-                  {new Date(s.time).toLocaleTimeString()}
+                  {formatTime(new Date(s.time))}
                   {s.upstream ? ` ${s.upstream}` : ''}
                   {s.request_id ? ` ${s.request_id}` : ''}
                 </span>

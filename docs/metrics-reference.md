@@ -129,6 +129,7 @@ The counts live in `telemetry.db` at one minute resolution, pruned with `APP_MET
 
 Every series query bounds its size instead of returning raw 15 second samples for a long range.
 
+- `GET /api/v1/apps/{name}/metrics` also returns `markers` (`at`, `kind` deploy, rollback or config, `deploy_id`, `commit`, `actor`) for changes inside the window. `levelrail-cli apps metrics` prints them as a short list. The runtime setting `metrics.max_markers` (default 50) caps them, newest kept.
 - `max_points=N` on `GET /api/v1/apps/{name}/metrics` and `/requests` widens the bucket to the smallest round step (15s up to 24h) that keeps the series within N points. The dashboard and CLI send 600. `APP_METRICS_MAX_POINTS` (default 600, at most 5000) is the largest value the server honours. A 7 day range at 15 second resolution is 40,320 raw samples and comes back as 336 points.
 - Each metric point carries `max`, the largest raw sample in its bucket, so a one minute spike survives averaging into a 30 minute bucket.
 - `compare=previous` adds `previous_points`, the equal-length window before `from`, with timestamps shifted forward so it overlays the current series. `/requests` also returns `previous_summary`.

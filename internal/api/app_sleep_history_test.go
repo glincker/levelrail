@@ -84,7 +84,7 @@ func TestSleepHistoryRecordsAndServes(t *testing.T) {
 	if w.Reason != store.SleepReasonRequest || w.TriggerPath != "/dashboard" || w.TriggerSource != "web.example.com" || w.DurationSeconds == nil {
 		t.Errorf("woke = %+v", w)
 	}
-	if out.Stats.WakeCount7d != 1 || out.Stats.LastWakeReason != store.SleepReasonRequest || out.Stats.MemoryGiBHoursSaved30d == nil {
+	if out.Stats.WakeCount7d != 1 || out.Stats.LastWakeReason != store.SleepReasonRequest || out.Stats.Savings30d.MemoryGiBHours != nil {
 		t.Errorf("stats = %+v", out.Stats)
 	}
 	tl, _ := db.ListAppEvents(ctx, "web", nil, time.Time{}, []string{store.AppEventSlept, store.AppEventWoke}, 10)

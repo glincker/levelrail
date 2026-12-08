@@ -58,6 +58,7 @@ function AppSetting({ app }: { app: string }) {
       <Link
         to="/apps/$name/deploy-settings"
         params={{ name: app }}
+        search={{ panel: 'cancelSuperseded' }}
         className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
       >
         {t('supersededPopover.openSettings')}

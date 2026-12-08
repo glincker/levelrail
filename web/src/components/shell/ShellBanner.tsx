@@ -13,7 +13,7 @@ import {
   retryNow,
   subscribeConnection,
 } from '../../lib/connectionStore'
-import { DockerDegradedBanner } from './DockerDegradedBanner'
+import { DockerDegradedBanner, FloatingBar } from './DockerDegradedBanner'
 import { useDockerDegraded } from './useDockerDegraded'
 import { LazyCleanUpDockerDialog } from '../LazyCleanUpDockerDialog'
 import { pickBanner, type PlatformIssue } from './platformIssues'
@@ -33,14 +33,11 @@ function Bar({
 }) {
   const { t } = useTranslation('common', { useSuspense: false })
   return (
-    <div
-      role="alert"
-      className="flex min-h-9 shrink-0 items-center gap-2 border-b border-destructive/20 bg-destructive/10 px-4 py-1 text-sm text-destructive"
-    >
+    <FloatingBar>
       <span aria-hidden="true" className="[&_svg]:size-5">
         {icon}
       </span>
-      <span className="min-w-0 flex-1 break-words">{children}</span>
+      <span className="min-w-0 break-words font-medium">{children}</span>
       {action}
       <Button
         type="button"
@@ -52,7 +49,7 @@ function Bar({
       >
         <XGlassIcon size="1.4em" />
       </Button>
-    </div>
+    </FloatingBar>
   )
 }
 

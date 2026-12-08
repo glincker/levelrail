@@ -213,6 +213,8 @@ type setAppEnvironmentRequest struct {
 	freezeOverride
 }
 
+// handleSetAppEnvironment moves an app into another environment such as staging or production.
+//
 // handleSetAppEnvironment handles PUT /api/v1/apps/{name}/environment.
 // environment_id "" clears the assignment. See moveToEnvironment for the
 // protection, freeze and approval rules.

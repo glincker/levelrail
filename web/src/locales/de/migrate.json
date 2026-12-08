@@ -6,7 +6,8 @@
     "cutover": "Umschaltung",
     "takeover": "Ports übernehmen",
     "agent": "Quell-Agent",
-    "adopt": "Host übernehmen"
+    "adopt": "Host übernehmen",
+    "start": "Start"
   },
   "connect": {
     "title": "Die Quelle lesen",
@@ -298,6 +299,24 @@
       "no_restart": "Er hat keine Neustartregel und startet nach einem Reboot nicht.",
       "other_platform": "{{subject}} scheint ihn zu verwalten und könnte ihn neu anlegen oder entfernen.",
       "engine_guess": "Die Datenbank-Engine ({{subject}}) wird nur aus dem Image-Namen abgeleitet."
+    }
+  },
+  "start": {
+    "title": "Woher kommst du?",
+    "description": "Wähle deine bisherige Plattform. Die Quelle wird nur gelesen, und ohne deine Zustimmung wird nichts umgestellt.",
+    "otherWays": "Weitere Wege zum Übernehmen",
+    "source": {
+      "coolify": "Coolify",
+      "dokploy": "Dokploy",
+      "caprover": "CapRover",
+      "dokku": "Dokku",
+      "heroku": "Heroku",
+      "vercel": "Vercel",
+      "portainer": "Portainer",
+      "compose": "Compose-Datei",
+      "docker": "Docker-Snapshot",
+      "ssh": "Server über SSH",
+      "databases": "Nur Datenbanken"
     }
   }
 }

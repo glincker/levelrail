@@ -701,6 +701,7 @@
     "platform": "Plateforme",
     "sourceUrl": "URL de la source",
     "herokuUrlPlaceholder": "Laissez vide pour l'API Heroku publique",
+    "portainerUrlPlaceholder": "https://portainer.example.com, the API key comes from your Portainer account settings",
     "skipTakenLabel": "Ignorer les noms déjà utilisés",
     "skipTaken": "Ignorer les ressources dont le nom est déjà pris (par défaut, elles sont renommées)",
     "privateLabel": "La source est sur un réseau privé",
@@ -753,6 +754,17 @@
         "review": "À examiner",
         "failed": "Échoué",
         "unsupported": "Non pris en charge"
+      }
+    },
+    "switchCost": {
+      "label": "Switch cost",
+      "sideBySide": "can run side by side",
+      "dns": "DNS",
+      "copy": "copy data",
+      "downtime": {
+        "none": "no downtime",
+        "seconds": "seconds of downtime (DNS switch)",
+        "data-copy": "downtime while data is copied"
       }
     }
   },
@@ -875,5 +887,13 @@
       "confirm": "Rollback",
       "pending": "Rollback en cours"
     }
+  },
+  "agentPrompt": {
+    "button": "Copier le prompt pour agent",
+    "hint": "Une consigne pour votre assistant IA. Elle ne contient jamais de jeton.",
+    "copied": "Prompt copié",
+    "start": "Une fois le plan approuvé, préparez les apps avec : {{apply}}",
+    "resume": "Une session existe déjà. Vérifiez d’abord son état : {{receipt}}",
+    "text": "Aide-moi à migrer des apps vers ce serveur.\nType de source : {{type}}\n\nCommence par cette commande en lecture seule :\n{{command}}\n\n{{next}}\nVérifier les apps préparées : {{verify}}\nAnnuler : {{rollback}}\n\nRègles :\n- Ne me demande jamais de coller un jeton, un mot de passe ou une clé privée dans cette conversation. Je définis moi-même le jeton source dans {{tokenEnv}} dans mon propre terminal.\n- Demande-moi avant chaque apply, avant chaque copie de données, de volumes ou d’images et avant toute bascule ou modification DNS.\n- Montre-moi d’abord le plan et ses avertissements, et arrête-toi si quelque chose n’est pas clair."
   }
 }

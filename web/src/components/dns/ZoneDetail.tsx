@@ -28,6 +28,7 @@ import { PropagationChecker } from './PropagationChecker'
 import { RecordDialog } from './RecordDialog'
 import { RecordsTable } from './RecordsTable'
 import { TemplateDialog } from './TemplateDialog'
+import { formatDateTime } from '@/lib/formatDate'
 
 type Modal =
   | { kind: 'none' }
@@ -129,7 +130,7 @@ export function ZoneDetail({ zoneRef }: { zoneRef: string }) {
           <CardContent className="text-sm">
             {ov.last_changed ? (
               <>
-                <p>{new Date(ov.last_changed).toLocaleString()}</p>
+                <p>{formatDateTime(new Date(ov.last_changed))}</p>
                 <p className="text-muted-foreground">
                   {ov.last_changed_by
                     ? t('zone.by', {

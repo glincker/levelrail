@@ -64,6 +64,7 @@ import { PageTemplate } from '@/components/shell/PageTemplate'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
 import { ApiErrorAlert } from '../../components/ApiErrorAlert'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Settings-level, not tied to one app: a firewall rule is host-wide, the
 // same "account/platform scope, not routes/apps/" reasoning
@@ -79,7 +80,7 @@ export const Route = createFileRoute('/settings/firewall')({
 })
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 function FirewallPage() {

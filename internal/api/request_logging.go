@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
@@ -88,7 +89,8 @@ func requestLoggingMiddlewareLive(logger *slog.Logger, thresholds requestLogThre
 					curSlow, curCritical = d, max(critical, d)
 				}
 			}
-			streaming := isStreamingResponse(rec)
+			// A held wake waits for the app to start by design, so its duration is not slowness.
+			streaming := isStreamingResponse(rec) || (rec.Header().Get(ingress.WakeHeldHeader) != "" && rec.status < http.StatusInternalServerError)
 			level := requestLogLevel(duration, requestLogThresholds{slow: curSlow, critical: curCritical}, streaming)
 			if level >= slog.LevelWarn {
 				b := timings.breakdown()
@@ -156,6 +158,9 @@ func loggablePath(raw string) string {
 	}
 	if redacted, ok := redactAgentSignInCode(path); ok {
 		return redacted
+	}
+	if strings.HasPrefix(path, deployLogShareHookPrefix) {
+		return deployLogShareHookPrefix + "redacted"
 	}
 	for _, prefix := range []string{imageUpdateHookPrefix, pipelineHookPrefix, buildHookURLPrefix, pagesHookURLPrefix} {
 		if rest, ok := strings.CutPrefix(path, prefix); ok {

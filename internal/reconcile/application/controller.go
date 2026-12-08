@@ -317,6 +317,7 @@ type Controller struct {
 	now                  func() time.Time // nil uses time.Now; tests step a fake clock
 	unconfirmedMu        sync.Mutex
 	unconfirmed          map[string]*store.AppliedConfig // created but not yet proven ready, by container name
+	createdResolved      map[string]string               // resolved env and file fingerprint of new containers, guarded by unconfirmedMu
 	pinnedPortRetry      time.Duration                   // see WithPinnedPortRetry
 	reviveWatch          time.Duration                   // see WithReviveWatch
 	handoffMu            sync.Mutex                      // parallel replica starts share handoffFailed
@@ -709,6 +710,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		return reconcile.Result{}, nil
 	}
 	if gerr == nil && now != nil && desiredChanged(started, now) {
+		// A suspend pass already removed the containers: its verdict is the truth until the next pass.
+		if started.Suspended && !now.Suspended {
+			return result, rerr
+		}
 		return reconcile.Result{}, nil
 	}
 	c.trackInspect(ctx, started, result)
@@ -755,7 +760,9 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		}
 		// The bare name also matches other services, so keep only this one's replicas and sidecars.
 		all := withNamePrefix(listed, c.serviceName+"-")
-		if err := c.removeContainers(ctx, c.filterStale(all, nil)); err != nil {
+		idled := c.filterStale(all, nil)
+		c.restartBackoff.noteIdled(idled)
+		if err := c.removeContainers(ctx, idled); err != nil {
 			return notReady("SuspendFailed", err), fmt.Errorf("application/%s: suspend: remove containers: %w", c.serviceName, err)
 		}
 		// Sleep only idles web; workers stop on an operator suspend.
@@ -1032,14 +1039,18 @@ func (c *Controller) reconcileRecreate(ctx context.Context, targets []string, de
 		return notReady("CleanupFailed", err), fmt.Errorf("application/%s: stop existing containers: %w", c.serviceName, err)
 	}
 
+	woken := 0
 	for i, target := range targets {
 		deployed, err := c.ensureReplicaRunning(ctx, target, i, desired)
 		if err != nil {
 			return notReady(deployed.reason, err), fmt.Errorf("application/%s: %w", c.serviceName, err)
 		}
+		if deployed.woke {
+			woken++
+		}
 	}
 
-	return c.finishReconcile(ctx, targets, desired, true)
+	return c.finishReconcile(ctx, targets, desired, woken < len(targets))
 }
 
 // finishReconcile records the deploy metric (if a real cutover happened
@@ -1093,6 +1104,10 @@ func (c *Controller) finishReconcile(ctx context.Context, targets []string, desi
 			Reason: "PostDeployHookFailed", Message: err.Error(),
 		}}}, fmt.Errorf("application/%s: post-deploy hook: %w", c.serviceName, err)
 	}
+	// A spread is trusted only after the commit, in FinishSpread.
+	if !c.replicaIndexes.set {
+		c.promoteRelease(ctx, desired)
+	}
 
 	// Best-effort, secondary to the deploy itself: every target is
 	// already confirmed running (and ready, and stale ones already
@@ -1120,6 +1135,7 @@ func (c *Controller) finishReconcile(ctx context.Context, targets []string, desi
 // constructs a reconcile.Result.
 type replicaOutcome struct {
 	justDeployed bool
+	woke         bool // a wake of an already released container
 	pending      bool // started but not ready yet, see WithReadinessRequeue
 	reason       string
 	imageID      string
@@ -1256,6 +1272,7 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		justDeployed = true
 		created = true
 	case !state.Running:
+		c.noteExitAfterWake(ctx, state, desired)
 		if held, restarts := c.restartBackoff.Quarantined(target); held {
 			return replicaOutcome{reason: reasonQuarantined}, errors.New(deploysafety.QuarantineMessage(target, restarts))
 		}
@@ -1263,6 +1280,7 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			return replicaOutcome{reason: reasonCrashLoopBackOff}, errors.New(deploysafety.CrashLoopMessage(target, restarts, wait))
 		}
 		c.restartBackoff.recordRestart(target, time.Now())
+		c.forgetOnRestart(ctx, desired)
 		if err := c.runInitContainers(ctx, desired); err != nil {
 			return replicaOutcome{reason: reasonInitFailed}, fmt.Errorf("restart %q: %w", target, err)
 		}
@@ -1359,6 +1377,11 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		return replicaOutcome{reason: reasonPinnedPortUnbound}, c.abortHandoff(ctx, target, released, cause)
 	}
 
+	woke := created && c.classifyCreate(ctx, state, desired)
+	if woke {
+		ctx = quietWake(ctx)
+	}
+
 	// Runs once per deploy, only against the primary replica (index 0):
 	// see this method's own "created is narrower than justDeployed"
 	// comment above for why a genuinely new container is the trigger, and
@@ -1367,7 +1390,7 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	// waitReady deliberately: an app whose readiness depends on schema a
 	// migration hasn't applied yet would otherwise never pass its own
 	// readiness probe.
-	if created && index == 0 {
+	if created && !woke && index == 0 {
 		if err := c.runPreDeployHook(ctx, state, desired); err != nil {
 			// A failing pre-deploy hook must block cutover, so this
 			// container never becomes the one a later reconcile pass (or
@@ -1408,6 +1431,10 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 // readinessVerdict finishes a candidate once its readiness wait has an
 // answer, whether the wait blocked or was spread over requeued runs.
 func (c *Controller) readinessVerdict(ctx context.Context, target string, state *docker.ContainerState, desired *store.DesiredService, created bool, released []docker.ContainerState, readyErr error) (replicaOutcome, error) {
+	woke := created && c.wokeReleased(ctx, state, desired)
+	if woke {
+		ctx = quietWake(ctx)
+	}
 	if err := readyErr; err != nil {
 		if errors.Is(err, errSuperseded) {
 			return replicaOutcome{reason: reasonSuperseded}, c.abortSuperseded(ctx, target, released)
@@ -1422,6 +1449,9 @@ func (c *Controller) readinessVerdict(ctx context.Context, target string, state 
 		c.recordRolloutFailure(ctx, desired, err)
 		c.markGateFailure(ctx, desired, reason)
 		abortErr := c.abortHandoff(ctx, target, released, err)
+		if created {
+			c.setMark(ctx, "")
+		}
 		if c.retained != nil {
 			if _, stopped, nerr := c.retained.NoteUnready(ctx, c.serviceName); nerr != nil {
 				slog.Warn("reconcile: retained deploy failure bookkeeping failed", slog.String("service", c.serviceName), slog.String("error", nerr.Error()))
@@ -1442,16 +1472,28 @@ func (c *Controller) readinessVerdict(ctx context.Context, target string, state 
 		reason := readinessReason(err, deploysafety.ReasonGateTimeout)
 		c.traceAbort(ctx, desired, target, reason, err)
 		// A steady-state crash is not a rollout: it must not fail an earlier, succeeded deploy.
-		if created {
+		// A crash right after a wake is recorded, so auto-rollback can act on it.
+		if created || c.recentlyWoken(ctx, desired) {
 			c.recordRolloutFailure(ctx, desired, err)
 			c.markGateFailure(ctx, desired, reason)
-		} else if crash := (*readinessCrashError)(nil); errors.As(err, &crash) {
+		}
+		if crash := (*readinessCrashError)(nil); !created && errors.As(err, &crash) {
 			c.captureExit(ctx, desired, target, crash.exit, crash.verdict())
+		}
+		if created {
+			c.setMark(ctx, "")
 		}
 		return replicaOutcome{reason: reason}, c.abortHandoff(ctx, target, released, err)
 	}
 	c.clearHandoffFailed(target)
-	return c.confirmedOutcome(ctx, target, state, desired, true)
+	if !woke {
+		return c.confirmedOutcome(ctx, target, state, desired, true)
+	}
+	// A wake is not a deploy: no cutover, post-deploy hook or deploy metric follows.
+	c.liveness.resetAll(c.serviceName, []string{target}, time.Now())
+	out, err := c.confirmedOutcome(ctx, target, state, desired, false)
+	out.woke = true
+	return out, err
 }
 
 // confirmedOutcome is imageOutcome plus recording target's creation-time
@@ -1628,6 +1670,7 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	if spec.Files, err = c.resolveFiles(ctx, desired, env); err != nil {
 		return fmt.Errorf("resolve files: %w", err)
 	}
+	c.holdResolved(name, c.resolvedFingerprint(env, spec.Files))
 	if c.instanceID != "" {
 		spec.Labels = mergeLabel(spec.Labels, appspec.InstanceLabelKey, c.instanceID)
 	}

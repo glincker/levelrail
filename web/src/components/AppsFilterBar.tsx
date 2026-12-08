@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { TagFilter } from './TagFilter'
+import { CopyListView } from './CopyListView'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { SEARCH_DEBOUNCE_MS } from '../lib/searchDebounce'
 import { Button } from '@/components/ui/button'
@@ -74,6 +75,19 @@ export function AppsFilterBar({
         onChange={(tags) => {
           onChange({ ...filters, tags })
         }}
+      />
+      <CopyListView
+        resource="apps"
+        environment={
+          filters.environments.length === 1
+            ? filters.environments[0]
+            : undefined
+        }
+        partial={
+          filters.query !== '' ||
+          filters.tags.length > 0 ||
+          filters.environments.length > 1
+        }
       />
       {filtersActive(filters) ? (
         <Button

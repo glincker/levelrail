@@ -11,9 +11,10 @@ import { toast } from '@/components/ui/toast'
 import { DeleteNetworkShareDialog } from './DeleteNetworkShareDialog'
 import { useTestNetworkShare } from '../queries/networkShares'
 import type { NetworkShare } from '../types/networkShare'
+import { formatDateTime } from '@/lib/formatDate'
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString()
+  return formatDateTime(new Date(iso))
 }
 
 function remoteAddress(share: NetworkShare): string {

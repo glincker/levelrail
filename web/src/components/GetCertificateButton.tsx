@@ -32,6 +32,7 @@ import type {
   DomainCertStatus,
   PreflightItem,
 } from '../queries/domainCert'
+import { formatDate, formatDateTime } from '@/lib/formatDate'
 
 const PORTS_CODE = 'ports'
 
@@ -68,10 +69,6 @@ function ItemIcon({ state }: { state: PreflightItem['state'] }) {
       aria-hidden="true"
     />
   )
-}
-
-function formatDate(iso?: string): string {
-  return iso ? new Date(iso).toLocaleDateString() : ''
 }
 
 function PreflightList({ items }: { items: PreflightItem[] }) {
@@ -175,7 +172,7 @@ function Progress({
             {status.next_safe_at ? (
               <p className="mt-1 text-xs">
                 {t('domainCert.nextSafe', {
-                  date: new Date(status.next_safe_at).toLocaleString(),
+                  date: formatDateTime(new Date(status.next_safe_at)),
                 })}
               </p>
             ) : null}
@@ -267,7 +264,7 @@ function Review({
       {data?.next_safe_at ? (
         <p className="text-xs">
           {t('domainCert.nextSafe', {
-            date: new Date(data.next_safe_at).toLocaleString(),
+            date: formatDateTime(new Date(data.next_safe_at)),
           })}
         </p>
       ) : null}

@@ -217,6 +217,10 @@
       "expiration": "过期时间",
       "never": "永不",
       "days_other": "{{count}} 天",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
       "agent": "Agent 名称（可选）",
       "agentPlaceholder": "例如 Claude Code",
       "agentTooLong": "最多 64 个字符",
@@ -633,8 +637,8 @@
         "description": "为平台聊天助手使用你自己的 LLM API 密钥。"
       },
       "import-platform": {
-        "title": "从其他平台导入",
-        "description": "从 Coolify、Dokploy 或 CapRover 迁移应用。"
+        "title": "迁移",
+        "description": "从其他平台迁入应用和数据库。"
       },
       "general": {
         "title": "常规",
@@ -973,6 +977,18 @@
       "description": "使用个人访问令牌连接 Azure DevOps 组织，用于浏览仓库和由推送驱动的部署。仓库显示为 PROJECT/repo。",
       "banner": "部署在推送时运行。Azure DevOps 不支持拉取请求预览和提交状态。"
     }
+  },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
   },
   "securityPage": {
     "session": {
@@ -1567,6 +1583,7 @@
       "connected": "已连接",
       "enabled": "已启用",
       "disabled": "已停用",
+      "failing": "失败 ({{streak}})",
       "test": "测试",
       "sending": "发送中...",
       "testOk": "测试通知已发送。",
@@ -1980,7 +1997,13 @@
       "deviceRemoving": "移除中...",
       "deviceRemoveLabel": "移除受信任的设备 {{device}}",
       "deviceConfirmTitle": "移除受信任的设备 {{device}}？",
-      "deviceConsequence": "该设备在下次登录时必须重新获得批准。"
+      "deviceConsequence": "该设备在下次登录时必须重新获得批准。",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      }
     },
     "providers": {
       "title": "已关联的登录提供商",
@@ -2128,11 +2151,6 @@
     "summary": "{{count}} 个路由，其中 {{examples}} 个带有可用示例（{{percent}}%）。没有描述的路由只是表示其注册处上方还没有文档注释，并不表示它不受支持。",
     "routeCount_other": "{{count}} 个路由",
     "noMatch": "没有路由匹配“{{filter}}”。"
-  },
-  "importPlatformPage": {
-    "title": "从其他平台导入",
-    "description": "从 Coolify、Dokploy 或 CapRover 迁移应用和数据库。数据库和卷初始为空，重新运行会跳过已导入的内容。",
-    "checklistLink": "打开迁移清单"
   },
   "builtInRegistryPage": {
     "title": "容器镜像仓库",
@@ -4549,5 +4567,10 @@
     "fromTo": "从 {{before}} 到 {{after}}",
     "unsized": "未设定规格（缺少 CPU 和内存限制）：{{names}}",
     "note": "仅为估算，并非账单。基于声明的限制、参考价格和简单的容量检查。"
-  }
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event"
 }

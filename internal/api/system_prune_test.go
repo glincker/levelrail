@@ -202,3 +202,23 @@ func TestHandleSystemPrune_KeepListProtectsDesiredContainers(t *testing.T) {
 		}
 	}
 }
+
+// A sleeping app's content ID is protected too, so a moved tag cannot get its image pruned.
+func TestStoppedAppImagesProtectsTheContentID(t *testing.T) {
+	rt, db := newTestRouterWithDockerPruner(t, &fakeDockerPruner{})
+	ctx := context.Background()
+	svc := store.DesiredService{Name: "web", Image: "levelrail/web:v1", Port: 3000, Replicas: 1, ImageID: "sha256:abc", ImageIDRef: "levelrail/web:v1"}
+	if err := db.SaveDesiredService(ctx, svc); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceSuspended(ctx, "web", true); err != nil {
+		t.Fatal(err)
+	}
+	got, err := rt.stoppedAppImages(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(got, ",") != "levelrail/web:v1,sha256:abc" {
+		t.Fatalf("protected = %v, want the tag and the content ID", got)
+	}
+}

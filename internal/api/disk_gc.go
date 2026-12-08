@@ -52,6 +52,8 @@ func planDiskGC(entries []imagelife.Entry, cache []docker.BuildCacheRecord, cach
 	return images, imageBytes, cacheRecs, cacheBytes
 }
 
+// handleDiskGC frees disk space by removing unused images, containers and build cache.
+//
 // handleDiskGC handles POST /api/v1/system/disk/gc for the control plane node.
 // Remote nodes wait for the fencing token on destructive node operations.
 func (rt *Router) handleDiskGC(w http.ResponseWriter, r *http.Request) {

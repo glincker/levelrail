@@ -23,6 +23,7 @@ type DataExportService interface {
 	Status(ctx context.Context, id string) (store.ExportStatus, error)
 	Series(ctx context.Context, allow dataexport.ResourceFilter) ([]dataexport.Series, error)
 	StreamAudit(ctx context.Context, from, to time.Time, fn func(dataexport.AuditRecord) error) error
+	StreamAuditChain(ctx context.Context, from, to time.Time, fn func(dataexport.AuditRecord) error) error
 }
 
 // SetDataExport enables the data export routes and the /metrics scrape

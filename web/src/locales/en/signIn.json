@@ -22,18 +22,18 @@
   },
   "approval": {
     "waitingTitle": "Approve this sign-in",
-    "waitingHint": "Your password was right, but this browser is new. Open a dashboard where you are already signed in, choose Approve and type this number. Or run {{cli}} there.",
+    "waitingHint": "Your password was right, but this browser is new. Approve it in a dashboard where you are already signed in and type this number.",
     "matchLabel": "Type this number when you approve",
-    "reference": "Request {{id}}",
     "denied": "The sign-in was denied from another session.",
-    "expired": "Nobody approved the sign-in in time. Go back and sign in again to get a new request.",
-    "alternative": "No other device at hand? Sign in with a code sent to your email.",
+    "expired": "This sign-in request expired.",
     "back": "Back to sign in",
     "matchAria": "Match number {{number}}",
     "countdown": "Expires in {{time}}",
-    "hostTitle": "No other signed-in device? Approve from the server",
-    "hostHint": "Run this on the machine that runs the control plane, as the user that owns its data directory. You don't need email or another session.",
-    "alternativeNoEmail": "This server has no email set up. A code only appears in a dashboard where you are already signed in. Otherwise, approve from the server above."
+    "serverTitle": "Or run on the server",
+    "serverNote": "Custom setup without the standard service? Add APP_DATA_DIR=/path/to/data after sudo.",
+    "vmNote": "Run it inside the VM: {{command}}",
+    "startAgain": "Start again",
+    "reconnecting": "Reconnecting..."
   },
   "twoFactor": {
     "codeLabel": "Authenticator code",
@@ -99,7 +99,10 @@
     "studioLabel": "GLINR Studios (opens in a new tab)"
   },
   "passkey": {
-    "discoverable": "Sign in with a passkey"
+    "discoverable": "Sign in with a passkey",
+    "cancelled": "Passkey prompt closed.",
+    "timeout": "The passkey prompt timed out.",
+    "retry": "Try again"
   },
   "approvalCard": {
     "title": "Approve this sign-in?",
@@ -311,11 +314,14 @@
     "signingIn": "Signing in..."
   },
   "otherWays": {
-    "title": "Other ways to sign in",
+    "label": "Other ways to sign in",
+    "code": "Use a code",
+    "terminal": "Use your terminal",
+    "terminalNeeds": "Works only if the CLI is already signed in to this server.",
+    "terminalOpens": "A browser tab opens, signed in.",
+    "terminalFallback": "CLI not signed in yet? Sign it in:",
     "noEmail": "Email is not set up here, so a sign-in code only reaches a dashboard that is already signed in. Otherwise use your password, your terminal or the server host.",
-    "desktop": "Sign in with this Mac",
-    "terminal": "From a terminal that is already signed in, run:",
-    "host": "Locked out? Anyone with access to the server host can recover the account, see the help link below."
+    "desktop": "Sign in with this Mac"
   },
   "link": {
     "confirmTitle": "Sign in as {{email}}?",
@@ -326,5 +332,8 @@
     "switchBody": "This browser is signed in as {{current}}. This link signs in a different account, {{email}}. Switching ends your current session.",
     "switch": "Switch account",
     "stay": "Stay signed in"
+  },
+  "setup": {
+    "tokenHint": "Printed at the end of the install. To see it again, run this on the server:"
   }
 }

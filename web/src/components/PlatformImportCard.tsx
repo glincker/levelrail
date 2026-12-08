@@ -41,6 +41,7 @@ const platforms: {
   { id: 'caprover', label: 'CapRover', tokenKey: 'tokenPassword' },
   { id: 'heroku', label: 'Heroku', tokenKey: 'tokenKey' },
   { id: 'vercel', label: 'Vercel', tokenKey: 'tokenAccess' },
+  { id: 'portainer', label: 'Portainer', tokenKey: 'tokenKey' },
 ]
 
 // Three steps: connect (source URL and credential), review (the dry-run
@@ -48,12 +49,16 @@ const platforms: {
 // The source token lives only in this component's state, is sent in the
 // request body of each step, and is cleared as soon as the import is
 // applied or the form is reset. Nothing is cached or persisted.
-export function PlatformImportCard() {
+export function PlatformImportCard({
+  initialPlatform = 'coolify',
+}: {
+  initialPlatform?: ImportPlatform
+}) {
   const { t } = useTranslation('migration')
   const errorMessage = (err: unknown): string =>
     err instanceof Error ? err.message : t('platformImport.requestFailed')
   const [step, setStep] = useState<Step>('connect')
-  const [platform, setPlatform] = useState<ImportPlatform>('coolify')
+  const [platform, setPlatform] = useState<ImportPlatform>(initialPlatform)
   const [url, setUrl] = useState('')
   const [token, setToken] = useState('')
   const [teamId, setTeamId] = useState('')
@@ -331,7 +336,9 @@ export function PlatformImportCard() {
                   ? t('platformImport.herokuUrlPlaceholder')
                   : platform === 'vercel'
                     ? t('platformImport.vercelUrlPlaceholder')
-                    : 'https://coolify.example.com'
+                    : platform === 'portainer'
+                      ? t('platformImport.portainerUrlPlaceholder')
+                      : 'https://coolify.example.com'
               }
               value={url}
               onChange={(e) => setUrl(e.target.value)}

@@ -21,6 +21,9 @@ vi.mock('../../queries/certificates', () => ({
     data: [{ domain: 'a.example.com', status: 'healthy' }],
   }),
 }))
+vi.mock('../../queries/appSleep', () => ({
+  useAppAsleep: () => false,
+}))
 vi.mock('../../queries/gitSources', () => ({
   useGitSource: () => ({ data: undefined }),
 }))

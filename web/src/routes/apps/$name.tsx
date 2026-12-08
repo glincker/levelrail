@@ -8,11 +8,9 @@ import {
   deployStatusQueryOptions,
   useDeployStatus,
 } from '../../queries/deploys'
-import { summarizeAppStatus } from '../../lib/appStatus'
-import { useAppAsleep } from '../../queries/appSleep'
+import { HealthBadge } from '../../components/health/HealthBadge'
+import { useIsStaticSite } from '../../queries/staticSites'
 import { Breadcrumbs } from '../../components/Breadcrumbs'
-import { IacExportButton } from '../../components/IacExportButton'
-import { IacImportPreview } from '../../components/IacImportPreview'
 import { AppActionBar } from '../../components/apps/AppActionBar'
 import { AppTabStrip } from '../../components/apps/AppTabStrip'
 import { AppPaletteActions } from '../../components/apps/AppPaletteActions'
@@ -24,10 +22,7 @@ import {
   type DeployTab,
 } from '../../components/overview/DeploySheet'
 import { PendingDeployApprovalBanner } from '../../components/PendingDeployApprovalBanner'
-import {
-  PublishLockBanner,
-  PublishLockToggle,
-} from '../../components/PublishLockControls'
+import { PublishLockBanner } from '../../components/PublishLockControls'
 import { SecretLeakBanner } from '../../components/env/SecretLeakBanner'
 import { AppMaintenanceBanner } from '../../components/maintenance/AppMaintenanceBanner'
 import { RollbackTargetBanner } from '../../components/RollbackTargetBanner'
@@ -35,7 +30,6 @@ import { FixReturnBanner } from '../../components/deployDetail/FixReturnBanner'
 import { TrialAppBanner } from '../../components/TrialAppBanner'
 import { AfterInstallSteps } from '../../components/AfterInstallSteps'
 import { resourceErrorComponent } from '@/components/resourceErrorComponent'
-import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { APP_SECTION_HELP } from '@/components/apps/appSectionHelp'
 import { useTranslation } from 'react-i18next'
@@ -59,6 +53,7 @@ const APP_SECTION_LABELS: Record<string, string> = {
   'deploy-settings': 'Deploy settings',
   health: 'Health',
   resources: 'Resources',
+  sleep: 'Sleep',
   volumes: 'Volumes',
   integrations: 'Integrations',
   'scheduled-tasks': 'Jobs',
@@ -95,8 +90,7 @@ function AppDetailLayout() {
   const { action } = Route.useSearch()
   const { data: app } = useApp(name)
   const { data: conditions } = useDeployStatus(name)
-  const asleep = useAppAsleep(name)
-  const status = summarizeAppStatus(conditions, asleep)
+  const isStatic = useIsStaticSite(name)
 
   // /apps/$name/deploys/$deployId/logs is a real, distinct nested route
   // (a sibling of the 8 section routes, one directory deeper). It renders
@@ -180,7 +174,7 @@ function AppDetailLayout() {
     <PageTemplate
       title={app.name}
       breadcrumb={breadcrumb}
-      status={<Badge variant={status.variant}>{status.label}</Badge>}
+      status={<HealthBadge name={app.name} detailed={!isStatic} />}
       actions={
         <>
           <AppHeaderBadges app={app} />
@@ -189,9 +183,6 @@ function AppDetailLayout() {
             className="hidden h-5 w-px bg-border lg:block"
           />
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <PublishLockToggle appName={app.name} />
-            <IacExportButton kind="app" name={app.name} />
-            <IacImportPreview name={app.name} />
             <AppActionBar app={app} onDeploy={setDeployTab} />
           </div>
         </>

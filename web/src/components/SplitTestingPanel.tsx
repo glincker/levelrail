@@ -14,6 +14,7 @@ import {
 } from '../queries/splitTesting'
 import { SplitStartForm } from './SplitStartForm'
 import { SplitVariantsTable } from './SplitVariantsTable'
+import { formatDateTime } from '@/lib/formatDate'
 
 const HOURLY_ROWS = 12
 const SECONDS_PER_HOUR = 3600
@@ -57,7 +58,7 @@ function HourlyStats({ test }: { test: SplitTest }) {
               {rows.map((r) => (
                 <tr key={r.bucket} className="border-b border-border/60">
                   <td className="py-1 pr-3 text-muted-foreground">
-                    {new Date(r.bucket).toLocaleString()}
+                    {formatDateTime(new Date(r.bucket))}
                   </td>
                   {test.variants.map((v) => (
                     <td

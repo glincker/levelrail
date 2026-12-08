@@ -1,0 +1,65 @@
+{
+  "title": "Cloudflare Tunnel",
+  "pageDescription": "Diese Control Plane ins Internet bringen, ohne einen eingehenden Port zu öffnen.",
+  "description": "Ein Connector auf diesem Server verbindet sich ausgehend mit Ihrem Cloudflare-Konto. Welcher Hostname zu welchem Dienst führt, legen Sie in Cloudflare fest.",
+  "state": {
+    "connected": "Verbunden",
+    "connecting": "Verbindet",
+    "error": "Fehler",
+    "off": "Aus",
+    "degraded": "Eingeschränkt"
+  },
+  "steps": {
+    "title": "Einrichtung",
+    "create": "Gehen Sie in Cloudflare zu Networking > Tunnels und erstellen Sie einen Tunnel.",
+    "openCloudflare": "Cloudflare öffnen",
+    "copy": "Kopieren Sie das Tunnel-Token (nur das Token, nicht den ganzen Installationsbefehl).",
+    "paste": "Fügen Sie es unten ein und speichern Sie.",
+    "route": "Öffnen Sie im Tunnel Routes > Add route > Published application und verwenden Sie eine dieser Service-URLs:",
+    "appsLabel": "Apps",
+    "dashboardLabel": "Dashboard",
+    "originNote": "Setzen Sie für die https-URL Origin Server Name auf Ihre Domain. Die Dashboard-URL funktioniert nicht, wenn das Dashboard nur auf 127.0.0.1 lauscht; leiten Sie es dann über die Apps-URL."
+  },
+  "form": {
+    "tokenLabel": "Tunnel-Token",
+    "tokenPlaceholder": "Tunnel-Token einfügen",
+    "tokenStored": "Ein Token ist gespeichert. Leer lassen, um es zu behalten.",
+    "tokenMissing": "Noch kein Token gespeichert.",
+    "tokenRequired": "Zum Aktivieren des Cloudflare Tunnels ist ein Tunnel-Token nötig.",
+    "enabled": "Aktiviert",
+    "enabledHint": "Führt den Connector für Ihren Tunnel aus.",
+    "enabledAria": "Cloudflare Tunnel aktiviert",
+    "save": "Speichern",
+    "saving": "Speichert...",
+    "masterKey": "Der Cloudflare Tunnel benötigt einen Master-Schlüssel auf dieser Control Plane."
+  },
+  "toast": {
+    "saved": "Einstellungen für den Cloudflare Tunnel gespeichert.",
+    "disconnected": "Cloudflare Tunnel getrennt."
+  },
+  "disconnect": {
+    "title": "Cloudflare Tunnel trennen?",
+    "stops": "Hostnamen über diesen Tunnel erreichen diesen Server nicht mehr.",
+    "token": "Das gespeicherte Token wird gelöscht; zum erneuten Verbinden müssen Sie es wieder einfügen.",
+    "cloudflare": "Tunnel und DNS-Einträge bleiben in Cloudflare, bis Sie sie dort löschen.",
+    "confirm": "Trennen",
+    "pending": "Trennt..."
+  },
+  "firewall": {
+    "title": "Verbunden, aber Besucher sehen 502?",
+    "body": "Eine Host-Firewall wie ufw kann verhindern, dass das Connector-Netzwerk diesen Server erreicht; die Connector-Protokolle zeigen dann eine Zeitüberschreitung beim Verbinden. Geben Sie die Ports frei, die Ihre Routen verwenden:"
+  },
+  "logs": {
+    "show": "Connector-Logs anzeigen",
+    "hide": "Connector-Logs ausblenden",
+    "refresh": "Aktualisieren",
+    "loading": "Lädt...",
+    "label": "Connector-Logs",
+    "empty": "Noch keine Log-Ausgabe.",
+    "unavailable": "Es läuft kein Connector, daher gibt es keine Logs."
+  },
+  "blocked": {
+    "title": "Besucher erreichen diesen Server nicht",
+    "body": "Cloudflare ist verbunden, aber eine Firewall auf diesem Host blockiert das Connector-Netzwerk {{network}} (Subnetz {{subnet}}). Führen Sie dies auf dem Server aus oder legen Sie dieselbe Regel in Ihrer Firewall an. Es wird nicht automatisch ausgeführt, und der Hinweis verschwindet bei der nächsten Prüfung."
+  }
+}

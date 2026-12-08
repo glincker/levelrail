@@ -22,18 +22,18 @@
   },
   "approval": {
     "waitingTitle": "Diese Anmeldung freigeben",
-    "waitingHint": "Ihr Passwort war richtig, aber dieser Browser ist neu. Öffnen Sie ein Dashboard, in dem Sie bereits angemeldet sind, wählen Sie Freigeben und geben Sie diese Zahl ein. Oder führen Sie dort {{cli}} aus.",
+    "waitingHint": "Das Passwort war richtig, aber dieser Browser ist neu. Bestätige ihn in einem bereits angemeldeten Dashboard und gib diese Zahl ein.",
     "matchLabel": "Geben Sie diese Zahl bei der Freigabe ein",
-    "reference": "Anfrage {{id}}",
     "denied": "Die Anmeldung wurde von einer anderen Sitzung abgelehnt.",
-    "expired": "Niemand hat die Anmeldung rechtzeitig freigegeben. Gehen Sie zurück und melden Sie sich erneut an, um eine neue Anfrage zu erhalten.",
-    "alternative": "Kein anderes Gerät zur Hand? Melden Sie sich mit einem Code an, der an Ihre E-Mail gesendet wird.",
+    "expired": "Diese Anmeldeanfrage ist abgelaufen.",
     "back": "Zurück zur Anmeldung",
     "matchAria": "Zahl {{number}} abgleichen",
     "countdown": "Läuft in {{time}} ab",
-    "hostTitle": "Kein anderes angemeldetes Gerät? Vom Server aus freigeben",
-    "hostHint": "Führen Sie dies auf dem Rechner aus, auf dem die Control Plane läuft, als der Benutzer, dem ihr Datenverzeichnis gehört. Sie brauchen weder E-Mail noch eine andere Sitzung.",
-    "alternativeNoEmail": "Auf diesem Server ist keine E-Mail eingerichtet. Ein Code erscheint nur in einem Dashboard, in dem Sie bereits angemeldet sind. Andernfalls geben Sie oben vom Server aus frei."
+    "serverTitle": "Oder auf dem Server ausführen",
+    "serverNote": "Eigenes Setup ohne den Standarddienst? Füge APP_DATA_DIR=/path/to/data nach sudo ein.",
+    "vmNote": "In der VM ausführen: {{command}}",
+    "startAgain": "Neu beginnen",
+    "reconnecting": "Verbindung wird wiederhergestellt..."
   },
   "twoFactor": {
     "codeLabel": "Authenticator-Code",
@@ -99,7 +99,10 @@
     "studioLabel": "GLINR Studios (öffnet in einem neuen Tab)"
   },
   "passkey": {
-    "discoverable": "Mit einem Passkey anmelden"
+    "discoverable": "Mit einem Passkey anmelden",
+    "cancelled": "Passkey-Abfrage geschlossen.",
+    "timeout": "Die Passkey-Abfrage ist abgelaufen.",
+    "retry": "Erneut versuchen"
   },
   "approvalCard": {
     "title": "Diese Anmeldung freigeben?",
@@ -311,11 +314,14 @@
     "signingIn": "Wird angemeldet..."
   },
   "otherWays": {
-    "title": "Weitere Anmeldewege",
+    "label": "Weitere Anmeldewege",
+    "code": "Code verwenden",
+    "terminal": "Terminal verwenden",
+    "terminalNeeds": "Funktioniert nur, wenn die CLI bereits an diesem Server angemeldet ist.",
+    "terminalOpens": "Ein angemeldeter Browser-Tab öffnet sich.",
+    "terminalFallback": "CLI noch nicht angemeldet? Zuerst anmelden:",
     "noEmail": "E-Mail ist hier nicht eingerichtet, daher erreicht ein Anmeldecode nur ein bereits angemeldetes Dashboard. Nutze sonst dein Passwort, dein Terminal oder den Server-Host.",
-    "desktop": "Mit diesem Mac anmelden",
-    "terminal": "Führe in einem bereits angemeldeten Terminal aus:",
-    "host": "Ausgesperrt? Wer Zugriff auf den Server hat, kann das Konto wiederherstellen, siehe Hilfelink unten."
+    "desktop": "Mit diesem Mac anmelden"
   },
   "link": {
     "confirmTitle": "Als {{email}} anmelden?",
@@ -326,5 +332,8 @@
     "switchBody": "Dieser Browser ist als {{current}} angemeldet. Dieser Link meldet ein anderes Konto an, {{email}}. Beim Wechsel wird deine aktuelle Sitzung beendet.",
     "switch": "Konto wechseln",
     "stay": "Angemeldet bleiben"
+  },
+  "setup": {
+    "tokenHint": "Wird am Ende der Installation ausgegeben. Um es erneut zu sehen, führen Sie dies auf dem Server aus:"
   }
 }

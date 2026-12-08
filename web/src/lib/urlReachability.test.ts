@@ -72,3 +72,25 @@ describe('shareableUrl', () => {
     expect(shareableUrl('https://a.io', down, net)).toBeNull()
   })
 })
+
+describe('urlReachability asleep', () => {
+  it('says asleep before stopped or not running', () => {
+    const reach = urlReachability(
+      { suspended: true, asleep: true },
+      { running: false },
+      { url: 'https://app.example.com', ready: false },
+    )
+    expect(reach.state).toBe('asleep')
+  })
+
+  it('never shares a private address just because the app sleeps', () => {
+    const url = 'http://a.localhost:1'
+    const reach = urlReachability(
+      { asleep: true },
+      { running: false },
+      { url, ready: false },
+    )
+    expect(reach.state).toBe('local_only')
+    expect(shareableUrl(url, reach, { running: false })).toBeNull()
+  })
+})

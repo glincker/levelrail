@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploytimeline"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -78,6 +80,8 @@ type metricsResponse struct {
 	Downsampled    bool          `json:"downsampled"`
 	Points         []metricPoint `json:"points"`
 	PreviousPoints []metricPoint `json:"previous_points,omitempty"`
+	// Markers are the deploys, rollbacks and config changes in the window.
+	Markers []deploytimeline.Marker `json:"markers,omitempty"`
 }
 
 // handleQueryMetrics handles GET /api/v1/apps/{name}/metrics; see
@@ -171,7 +175,32 @@ func (rt *Router) queryResourceMetrics(w http.ResponseWriter, r *http.Request, l
 		resp.PreviousPoints = toMetricPoints(shifted)
 	}
 
+	if noun == "app" {
+		resp.Markers = rt.metricMarkers(r.Context(), name, from, to)
+	}
+
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// metricMarkers is best effort: a history read failure leaves the chart without lines.
+func (rt *Router) metricMarkers(ctx context.Context, app string, from, to time.Time) []deploytimeline.Marker {
+	if rt.deployAttempts == nil {
+		return nil
+	}
+	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, app)
+	if err != nil {
+		rt.logger.Warn("api: metrics: markers unavailable", slog.String("error", err.Error()), slog.String("name", app))
+		return nil
+	}
+	return deploytimeline.Markers(attempts, from, to, rt.markerCap(ctx))
+}
+
+// markerCap bounds the lines per chart window.
+func (rt *Router) markerCap(ctx context.Context) int {
+	if rt.runtimeSettings == nil {
+		return 50
+	}
+	return rt.runtimeSettings.Int(ctx, runtimesettings.KeyMetricsMaxMarkers)
 }
 
 func toMetricPoints(agg []telemetry.AggregatedPoint) []metricPoint {

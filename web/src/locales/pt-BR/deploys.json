@@ -82,7 +82,10 @@
         "resources": "Recursos",
         "health": "Verificação de saúde"
       }
-    }
+    },
+    "lostLabel": "What is lost",
+    "lost": "{{database}}: writes since the snapshot are not restored (unknown, about {{minutes}} minutes of writes). The original database is kept.",
+    "typeToConfirm": "Type {{name}} to confirm"
   },
   "autoRollbackSloBurn": {
     "title": "Rollback automático por consumo de SLO",
@@ -342,15 +345,14 @@
     "badgeAsleep": "Hibernando",
     "fleetTitle": "Apps em hibernação",
     "fleetSummary": "{{sleeping}} de {{enabled}} apps hibernando",
-    "fleetEmpty": "Nenhum app hiberna quando inativo ainda. Ative pela aba Deploys de um app para liberar a memória dele enquanto ninguém visita.",
+    "fleetEmpty": "Nenhum app hiberna quando inativo ainda. Ative pela aba Hibernação de um app para liberar a memória dele enquanto ninguém visita.",
     "sleepNow": "Hibernar agora",
     "sleepNowHelp": "Para o app agora em vez de esperar o tempo de inatividade. A próxima requisição o inicia.",
     "fleetEmptyShort": "Nada hibernando ainda",
-    "fleetReclaimedLabel": "memória sem uso",
     "fleetBrowseApps": "Escolher apps",
     "fleetAllAwake": "Todo app com hibernação ativada está ativo agora.",
     "fleetMore": "e mais {{count}} hibernando",
-    "fleetNoLimits": "Estes apps não têm limite de memória, então a memória que eles liberam não pode ser estimada. Defina um limite em cada app para vê-la aqui.",
+    "fleetNoLimits": "O uso não foi medido antes de estes apps dormirem, então a memória liberada é desconhecida.",
     "status": {
       "ready": "Pronto para ativar",
       "blocked": "Bloqueado",
@@ -371,7 +373,6 @@
       "last": "O último despertar levou {{last}}.",
       "overBudget": "O despertar pode levar mais que os {{budget}} que o proxy espera, então os visitantes podem ver antes uma página de espera."
     },
-    "frees": "Libera cerca de {{size}} enquanto hiberna",
     "checklistLabel": "Elegibilidade para hibernação",
     "blockedPrefix": "Bloqueia a hibernação: ",
     "warnPrefix": "Aviso: ",

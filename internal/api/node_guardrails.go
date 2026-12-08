@@ -211,7 +211,7 @@ const cleanupRemoteReason = "this node's agent is too old for cleanup, upgrade t
 
 // nodeCleaner is a node transport that can free disk on its own Docker. *agent.GRPCTransport satisfies it.
 type nodeCleaner interface {
-	NodeCleanup(ctx context.Context, dryRun bool, keep []string) (nodecapacity.Result, error)
+	NodeCleanup(ctx context.Context, dryRun bool, keep, keepImages []string) (nodecapacity.Result, error)
 }
 
 // remoteCleaner resolves the agent transport for a remote node, or nil when it cannot clean.
@@ -357,8 +357,12 @@ func (rt *Router) handleNodeCleanup(w http.ResponseWriter, r *http.Request) {
 		keep, err := rt.keepContainerNames(r.Context())
 		var prev nodecapacity.Preview
 		var plan nodecapacity.BudgetPlan
+		var images []string
 		if err == nil {
-			prev, plan, err = previewNodeBudget(r.Context(), rt.remoteCleaner(id), keep, rt.nodeBudgetBytes(r.Context(), id))
+			images, err = rt.stoppedAppImages(r.Context())
+		}
+		if err == nil {
+			prev, plan, err = previewNodeBudget(r.Context(), rt.remoteCleaner(id), keep, images, rt.nodeBudgetBytes(r.Context(), id))
 		}
 		if err != nil {
 			rt.internalError(w, "api: node cleanup preview failed", err, slog.String("node_id", id))
@@ -415,10 +419,13 @@ func (rt *Router) runNodeCleanup(ctx context.Context, nodeID, trigger, actor str
 	if rt.isLocalGuardNode(nodeID) {
 		res, err = nodecapacity.Execute(ctx, rt.janitor, janitor.TriggerNodeGuardrail)
 	} else if c := rt.remoteCleaner(nodeID); c != nil {
-		var keep []string
+		var keep, images []string
 		if keep, err = rt.keepContainerNames(ctx); err == nil {
+			images, err = rt.stoppedAppImages(ctx)
+		}
+		if err == nil {
 			// Node scope: a persisted per-node counter, so an older cleanup with a staler keep list is refused.
-			res, err = c.NodeCleanup(rt.nodeCleanupFence(ctx, nodeID), false, keep)
+			res, err = c.NodeCleanup(rt.nodeCleanupFence(ctx, nodeID), false, keep, images)
 		}
 	} else {
 		err = errors.New("cleanup is not available on this node")

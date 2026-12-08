@@ -190,7 +190,9 @@
     "more": "Más ajustes de alertas",
     "silences": "Silencios",
     "maintenance": "Mantenimiento",
-    "back": "Volver a alertas"
+    "back": "Volver a alertas",
+    "retry": "Retry",
+    "loading": "Loading alerts"
   },
   "ack": {
     "title": "Confirmar alerta",

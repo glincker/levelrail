@@ -76,7 +76,7 @@ func TestTrustVerifierKeys(t *testing.T) {
 	other, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	host := signedRegistry(t, priv, false)
 	tamperedHost := signedRegistry(t, priv, true)
-	tv := &TrustVerifier{Keys: NewVerifier()}
+	tv := &TrustVerifier{Keys: newLocalVerifier()}
 	ctx := context.Background()
 	pinned := host + "/app@" + trustDigest
 	tests := []struct {
@@ -148,7 +148,7 @@ func TestTrustVerifierKeyless(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			tv := &TrustVerifier{Keys: NewVerifier(), Bundles: tt.b, Root: tt.r, SkipSCT: true}
+			tv := &TrustVerifier{Keys: newLocalVerifier(), Bundles: tt.b, Root: tt.r, SkipSCT: true}
 			got := tv.Verify(context.Background(), image, []policy.Signer{signer}, Credentials{})
 			if got.Status != tt.status || got.Reason != tt.reason {
 				t.Fatalf("verdict = %+v, want %s/%s", got, tt.status, tt.reason)
@@ -160,7 +160,7 @@ func TestTrustVerifierKeyless(t *testing.T) {
 func TestReferrerBundlesNone(t *testing.T) {
 	srv := httptest.NewServer(http.NotFoundHandler())
 	defer srv.Close()
-	v := NewVerifier()
+	v := newLocalVerifier()
 	got, err := v.ReferrerBundles(context.Background(), strings.TrimPrefix(srv.URL, "http://")+"/app@"+trustDigest, Credentials{})
 	if err != nil || len(got) != 0 {
 		t.Fatalf("got %v, %v", got, err)

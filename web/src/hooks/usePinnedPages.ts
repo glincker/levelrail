@@ -1,4 +1,6 @@
 import { useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toastUndo } from '@/components/ui/toast'
 
 const PINNED_PAGES_KEY = 'levelrail:pinned-pages'
 
@@ -8,6 +10,7 @@ interface PinnedPage {
 }
 
 export function usePinnedPages() {
+  const { t } = useTranslation('common')
   const getPinned = useCallback((): PinnedPage[] => {
     try {
       const stored = localStorage.getItem(PINNED_PAGES_KEY)
@@ -55,11 +58,18 @@ export function usePinnedPages() {
     (path: string, title: string) => {
       if (isPinned(path)) {
         unpin(path)
+        // Local-only state, so undo simply pins it again.
+        toastUndo({
+          title: t('undo.pinRemoved'),
+          undoLabel: t('undo.action'),
+          onCommit: () => undefined,
+          onUndo: () => pin(path, title),
+        })
       } else {
         pin(path, title)
       }
     },
-    [isPinned, pin, unpin],
+    [isPinned, pin, unpin, t],
   )
 
   return {

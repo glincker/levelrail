@@ -4,6 +4,7 @@ import { toast } from '@/components/ui/toast'
 import { useStopApp } from '../queries/apps'
 import { useAppStatus } from '../queries/appStatus'
 import { useAppHealthExplain } from '../queries/healthExplain'
+import { formatDateTime, formatTime } from '@/lib/formatDate'
 
 // One compact line under the health summary: the last failing check, restarts,
 // the newest error line and the suggested next step. Hidden when the app is healthy.
@@ -20,7 +21,7 @@ export function AppHealthExplainLine({ appName }: { appName: string }) {
     parts.push(
       t('healthExplain.failingCheck', {
         target: data.failing_check.target,
-        since: new Date(data.failing_check.since).toLocaleString(),
+        since: formatDateTime(new Date(data.failing_check.since)),
       }),
     )
   }
@@ -53,7 +54,7 @@ export function AppHealthExplainLine({ appName }: { appName: string }) {
             {t('healthExplain.backoff', {
               n: backoff.restarts,
               seconds: backoff.retry_in_seconds,
-              at: new Date(backoff.next_restart_at).toLocaleTimeString(),
+              at: formatTime(new Date(backoff.next_restart_at)),
             })}
           </span>
           <Button

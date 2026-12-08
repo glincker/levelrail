@@ -60,6 +60,7 @@ var envWriteExempt = map[string]string{ //nolint:gosec // function names and rea
 	"database_password_rotation.go:dbRotationSecrets.DeleteValue": "UNREVIEWED: empties a database rotation secret slot, not an app env key as far as seen",
 	"database_ref_dangling.go:Router.dangleAppDatabaseRefs":       "UNREVIEWED: marks database refs dangling when a database goes away; the dangling ref then counts as missing",
 	"environment_clone.go:Router.cloneOneApp":                     "creates a new app, no contract exists yet",
+	"git_webhook_secret_grace.go:Router.clearOldWebhookSecret":    "reviewed safe: empties only the previous webhook secret and its deadline in the git source's own secret namespace, never an app env key",
 	"platform_import.go:importApplier.CreateApp":                  "creates a new app, no contract exists yet",
 	"recently_deleted.go:Router.restoreDeletedApp":                "re-creates a deleted app whose contract was removed with it",
 	"routes_project_clone_apply.go:Router.saveClonedServiceRow":   "creates a new app, no contract exists yet",

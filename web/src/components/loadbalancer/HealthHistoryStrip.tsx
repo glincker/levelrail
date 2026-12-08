@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import type { CheckSample } from '../../queries/loadBalancerLive'
 import { BOXES, summarizeChecks } from './checkSummary'
+import { formatTime } from '@/lib/formatDate'
 
 function boxTitle(c: CheckSample, t: TFunction<'statePlaceholders'>): string {
-  const when = new Date(c.at).toLocaleTimeString()
+  const when = formatTime(new Date(c.at))
   if (c.ok)
     return c.latency_ms
       ? t('lb.history.passedIn', { when, ms: c.latency_ms })

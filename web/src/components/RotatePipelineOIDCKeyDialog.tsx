@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useRotatePipelineOIDCKey } from '../queries/pipelineOidc'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Confirm-dialog for POST /api/v1/pipelines/oidc/rotate-key, mirroring
 // RotateMeshKeyDialog's shape: the previous signing key is not removed
@@ -63,7 +64,7 @@ export function RotatePipelineOIDCKeyDialog() {
         {rotate.isSuccess ? (
           <p className="text-sm text-muted-foreground">
             New key {rotate.data.new_kid}. Previous key {rotate.data.old_kid}{' '}
-            retires at {new Date(rotate.data.retire_at).toLocaleString()}.
+            retires at {formatDateTime(new Date(rotate.data.retire_at))}.
           </p>
         ) : null}
         <DialogFooter>
@@ -85,9 +86,9 @@ export function RotatePipelineOIDCKeyDialog() {
                 onSuccess: (result) => {
                   toast.add({
                     title: 'Pipeline OIDC signing key rotated.',
-                    description: `Previous key stays published until ${new Date(
-                      result.retire_at,
-                    ).toLocaleString()}.`,
+                    description: `Previous key stays published until ${formatDateTime(
+                      new Date(result.retire_at),
+                    )}.`,
                     type: 'success',
                   })
                 },

@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatAge } from '../lib/format'
 import { useNodeEvents } from '../queries/nodes'
 import type { NodeStatus } from '../types/nodeDetail'
+import { formatDateTime } from '@/lib/formatDate'
 
 const STATUS_VARIANT: Record<NodeStatus, 'success' | 'destructive' | 'muted'> =
   {
@@ -51,7 +52,7 @@ export function NodeEventsCard({ nodeId }: { nodeId: string }) {
                 </Badge>
                 <span
                   className="text-xs text-muted-foreground"
-                  title={new Date(event.created_at).toLocaleString()}
+                  title={formatDateTime(new Date(event.created_at))}
                 >
                   {formatAge(event.created_at)}
                 </span>

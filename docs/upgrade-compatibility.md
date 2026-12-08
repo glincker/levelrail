@@ -36,3 +36,7 @@ Sources: `v0.7.0` and the latest 0.6.x (fixed oldest sources, always run), and t
 ## Bumping the baseline
 
 When a stable release ships, set `internal/store/migrations_baseline.txt` to the highest migration number in that release (`git ls-tree --name-only <tag> internal/store/migrations/ | tail -1`).
+
+## API breaking change guard
+
+`scripts/check-openapi-breaking.sh` compares `docs/public/openapi.json` with the copy at the last release tag and fails on a removed operation, a removed parameter, a parameter that became required, or a moved method. The release gate runs it. List an intentional break in `scripts/openapi-breaking-allow.txt` as `<finding> | <reason>`, using the exact finding text it prints.

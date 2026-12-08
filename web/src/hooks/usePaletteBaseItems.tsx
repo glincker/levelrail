@@ -28,8 +28,11 @@ import {
 import { useMailPaletteItems } from '../components/mailPaletteItems'
 import { useResourcePaletteItems } from '../components/resourcePaletteItems'
 import { useAppTabPaletteItems } from '../components/apps/useAppTabPaletteItems'
+import { useAppSettingPaletteItems } from '../components/apps/useAppSettingPaletteItems'
+import { useStatusSettingPaletteItems } from '../components/statusSettings/useStatusSettingPaletteItems'
 import { useSettingsPaletteEntries } from '../lib/settingsPaletteEntries'
 import { useExperimentalFeatures } from './useExperimental'
+import { usePalettePageActions } from './usePalettePageActions'
 
 const NEXT_THEME: Record<Theme, Theme> = {
   light: 'dark',
@@ -60,7 +63,10 @@ export function usePaletteBaseItems(
   })
   const resourceItems = useResourcePaletteItems()
   const appTabItems = useAppTabPaletteItems()
+  const appSettingItems = useAppSettingPaletteItems()
+  const statusSettingItems = useStatusSettingPaletteItems()
   const mailItems = useMailPaletteItems()
+  const pageActionItems = usePalettePageActions()
   const settingsEntries = useSettingsPaletteEntries()
   const { data: orgs } = useQuery(teamListQueryOptions())
   const multiOrg = (orgs?.length ?? 0) > 1
@@ -145,7 +151,15 @@ export function usePaletteBaseItems(
       icon: <TerminalGlassIcon size="1.4em" />,
       run: openCliModal,
     })
-    items.push(...traffic.base, ...resourceItems, ...appTabItems, ...mailItems)
+    items.push(
+      ...traffic.base,
+      ...resourceItems,
+      ...appTabItems,
+      ...appSettingItems,
+      ...statusSettingItems,
+      ...mailItems,
+      ...pageActionItems,
+    )
     return items
   }, [
     navigate,
@@ -154,7 +168,10 @@ export function usePaletteBaseItems(
     traffic.base,
     resourceItems,
     appTabItems,
+    appSettingItems,
+    statusSettingItems,
     mailItems,
+    pageActionItems,
     multiOrg,
     onShowShortcuts,
     pageActions,

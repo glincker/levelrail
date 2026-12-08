@@ -15,6 +15,8 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	// GET=Read/PUT=WriteSensitive split just below: a key NAME is no
 	// more sensitive than a git-source's connection config.
 	mux.HandleFunc("GET /api/v1/apps/{name}/secrets", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListSecrets))
+	// GET stale secrets across apps and shared scopes: names and set times, never values, AbilityRoot.
+	mux.HandleFunc("GET /api/v1/secrets/stale", rt.requireAbility(AbilityRoot, rt.handleStaleSecrets))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/secrets/{key}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDeleteSecret))
 	mux.HandleFunc("POST /api/v1/apps/{name}/secrets/{key}/lock", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetSecretLock))
 	mux.HandleFunc("POST /api/v1/apps/{name}/secrets/{key}/build-time", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetSecretBuildTime))

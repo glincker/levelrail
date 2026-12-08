@@ -40,7 +40,8 @@
     "publicNamePlaceholder": "ウェブサイト",
     "remove": "削除",
     "removeLabel": "{{name}}を削除",
-    "target": "対象(非公開)"
+    "target": "対象(非公開)",
+    "addRunning": "稼働中のアプリをすべて追加 ({{n}})"
   },
   "groups": {
     "add": "グループを追加",
@@ -104,31 +105,26 @@
     "badge": "ステータスバッジ",
     "badgeFor": "バッジの対象",
     "badgeOverall": "全体のステータス",
+    "badgeWindow": "Badge shows",
     "copied": "コピーしました",
     "copy": "{{what}}をコピー",
     "history": "履歴",
+    "html": "HTML snippet",
     "markdown": "Markdownスニペット",
     "page": "ページ",
-    "title": "公開リンク"
+    "title": "公開リンク",
+    "window30": "30 day uptime",
+    "window90": "90 day uptime",
+    "windowStatus": "Current status",
+    "afterPublish": "リンク、バッジ、フィードはページ公開後に利用できます。"
   },
   "page": {
     "description": "コンポーネントのステータス、90日間の稼働率バー、インシデント、メンテナンスのお知らせを表示する読み取り専用の公開ページです。あなたが選んだ公開名とステータス以外は公開されません。",
-    "tabComponents": "コンポーネント",
-    "tabIncidents": "インシデントとメンテナンス",
-    "tabSettings": "設定",
-    "tabWebhooks": "Webhook",
     "title": "ステータスページ"
   },
   "settings": {
-    "customDomain": "カスタムドメイン",
     "description": "説明",
-    "domainHint": "任意。DNSレコードがここを指すとルーティングされ、TLS証明書が自動的に発行されます。そのホストではステータスページのみが提供されます。",
-    "domainPlaceholder": "status.example.com",
     "noData": "データなし",
-    "off": "ページはオフです。オンにするまで何も公開されません。",
-    "openPublic": "公開ページを開く",
-    "previewEmpty": "コンポーネントはまだありません。コンポーネントタブで追加してください。",
-    "previewTitle": "一般ユーザーに見える内容",
     "publish": "ステータスページを公開",
     "save": "保存",
     "saved": "ステータスページを保存しました。",
@@ -143,6 +139,18 @@
     "operational": "正常稼働",
     "outage": "障害",
     "unknown": "不明"
+  },
+  "subscribers": {
+    "title": "Email subscribers",
+    "intro": "Visitors can subscribe on the public page and get a mail when an incident opens or resolves. Each mail has a one click unsubscribe link.",
+    "count": "{{confirmed}} confirmed, {{pending}} pending",
+    "off": "Subscriptions are off. Turn on status_page.email_subscriptions under Settings, Security and runtime.",
+    "noMail": "Subscriptions are on but no mail provider is configured, so the public form stays hidden.",
+    "export": "Export CSV",
+    "empty": "No subscribers yet.",
+    "remove": "Remove {{email}}",
+    "pending": "Pending",
+    "confirmed": "Confirmed"
   },
   "webhooks": {
     "active": "有効",
@@ -187,5 +195,171 @@
         "help": "すべて未選択にするとすべてのイベントを受信します。"
       }
     }
+  },
+  "unavailable": "このコントロールプレーンではステータスページが設定されていません。",
+  "search": "ステータスページの設定を検索",
+  "groupTitle": {
+    "page": "ページ",
+    "domain": "ドメイン",
+    "content": "コンテンツ",
+    "audience": "閲覧者"
+  },
+  "hero": {
+    "label": "ステータスページの状態",
+    "live": "コントロールプレーンのアドレスで公開中",
+    "liveAt": "{{where}} で公開中",
+    "off": "まだ何も公開されていません。",
+    "domainPending": "{{host}}: {{state}}",
+    "fixDomain": "ドメイン設定を完了",
+    "open": "ページを開く",
+    "publish": "ページを公開",
+    "unpublish": "非公開にする",
+    "unpublishTitle": "ステータスページを非公開にしますか？",
+    "unpublishWarn": "再公開するまで、訪問者、バッジ、フィードは利用できなくなります。",
+    "setup": "セットアップ: {{done}}/{{total}} 完了",
+    "stepDone": "{{step}}: 完了",
+    "stepTodo": "{{step}}: 未完了"
+  },
+  "value": {
+    "published": "公開中",
+    "off": "オフ",
+    "custom": "カスタム",
+    "default": "既定",
+    "noAccess": "アクセス権なし",
+    "subscribers": "確認済み: {{n}}",
+    "components": "掲載: {{n}}、グループ: {{groups}}",
+    "open": "対応中: {{n}}",
+    "webhooks": "送信先: {{n}}",
+    "ready": "利用可能",
+    "afterPublish": "公開後"
+  },
+  "verdict": {
+    "unset": "独自ドメインなし",
+    "off": "公開待ち",
+    "conflict": "ホスト名が使用中",
+    "dns": "DNS の設定が必要",
+    "propagating": "DNS 反映中",
+    "certPending": "証明書の発行待ち",
+    "certFailed": "証明書の発行に失敗",
+    "unreachable": "まだ接続できません",
+    "live": "HTTPS で接続可能"
+  },
+  "perm": {
+    "write": "書き込み権限が必要です。",
+    "root": "管理者 (root) 権限が必要です。",
+    "domainRoot": "独自ドメインの変更には root 権限が必要です。"
+  },
+  "domain": {
+    "host": "ステータスページのサブドメイン",
+    "hostHint": "このホストではステータスページのみを専用の HTTPS 証明書で配信します。",
+    "save": "ドメインを保存",
+    "use": "{{host}} を使用",
+    "remove": "ドメインを削除",
+    "change": "ドメインを変更",
+    "fix400": "対処: https:// やパスを付けず、status.example.com のようなホスト名を入力してください。",
+    "fix409": "対処: アプリ、レジストリ、ダッシュボードが使っていない名前を選んでください。",
+    "confirmRisk": "このホストをそのまま使う",
+    "riskHint": "対処: ダッシュボードを開くのに使わない名前を選ぶか、確認して続行してください。",
+    "recheck": "再確認",
+    "checking": "確認中...",
+    "step": {
+      "route": "ルーティング",
+      "dns": "DNS",
+      "cert": "証明書 (SSL)",
+      "http": "接続確認"
+    },
+    "route": {
+      "unset": "未設定",
+      "off": "ページはオフ",
+      "ok": "ルーティング済み",
+      "conflict": "競合"
+    },
+    "routeOffHint": "ページを公開するとホストがルーティングされます。",
+    "dns": {
+      "connected": "このサーバーを指しています",
+      "propagating": "反映中",
+      "resolves_elsewhere": "別の宛先を指しています",
+      "not_resolving": "レコードがありません",
+      "unconfigured": "サーバーアドレス不明"
+    },
+    "dnsHint": {
+      "connected": "名前はこのサーバーに解決されます。対応は不要です。",
+      "propagating": "一部のリゾルバーには反映済みです。自動で更新されます。",
+      "resolves_elsewhere": "DNS ホストのレコードを下の値に変更してください。",
+      "not_resolving": "DNS ホストにこのレコードを追加してください。",
+      "unconfigured": "レコードを確認できるよう、サーバーの公開アドレスを設定してください。"
+    },
+    "resolvesTo": "解決先: {{value}}",
+    "wildcardDns": "ワイルドカードレコード {{name}} でカバー済みです。追加は不要です。",
+    "setAddress": "サーバーアドレスを設定",
+    "addRecord": "追加する DNS レコード",
+    "record": {
+      "type": "タイプ",
+      "name": "名前",
+      "value": "値",
+      "ttl": "TTL (秒)"
+    },
+    "noProvider": "このゾーンを管理する接続済み DNS プロバイダーがありません。",
+    "connectProvider": "プロバイダーを接続",
+    "dnsPreview": "{{provider}} でレコードを追加",
+    "dnsPreviewTitle": "プレビュー: まだ何も変更していません",
+    "dnsResultTitle": "DNS の結果",
+    "dnsRemoves": "削除: {{record}}",
+    "dnsShowReplace": "置き換えの内容を表示",
+    "dnsConfirm": "このレコードを書き込む",
+    "dnsReplace": "レコードを置き換える",
+    "dnsReplaceTitle": "既存の DNS レコードを置き換えますか？",
+    "dnsReplaceWarn": "古いレコードを利用しているものは、その宛先に解決されなくなります。",
+    "cert": {
+      "daysLeft": "残り日数: {{n}}",
+      "state": {
+        "upstream": "上流で処理",
+        "off": "HTTPS オフ",
+        "pending": "発行待ち",
+        "issued": "発行済み",
+        "failed": "失敗"
+      },
+      "hint": {
+        "upstream": "このサーバーの手前にあるプロキシが HTTPS を提供します。",
+        "off": "このサーバーでは公開証明書がオフです。",
+        "pending": "DNS がこのサーバーを指すと自動で発行されます。表示は自動更新されます。",
+        "issued": "訪問者には有効な HTTPS 証明書が提示されます。自動更新されます。",
+        "failed": "前回の発行に失敗しました。原因を解消して再試行してください。"
+      },
+      "wait": "次に安全に再試行できる時刻: {{when}}。",
+      "validUntil": "有効期限 {{when}}、発行者 {{issuer}}。",
+      "unknownIssuer": "不明",
+      "uploaded": "このホストはアップロードした証明書を使用しています。",
+      "turnOn": "HTTPS を有効化",
+      "retry": "証明書を再発行",
+      "retryEffect": "このホストの新しい証明書を今すぐ要求します",
+      "renew": "今すぐ更新",
+      "renewTitle": "新しい証明書を強制発行しますか？",
+      "renewWarn": "現在の証明書を破棄して再要求します。認証局には回数制限があります。",
+      "requested": "更新を要求しました。"
+    },
+    "http": {
+      "ok": "配信中",
+      "failed": "応答なし",
+      "skipped": "未確認"
+    },
+    "retryAt": "{{when}} 以降に再試行してください。"
+  },
+  "preview": {
+    "title": "ライブプレビュー",
+    "open": "プレビュー",
+    "theme": "プレビューのテーマ",
+    "light": "ライト",
+    "dark": "ダーク",
+    "width": "プレビュー幅",
+    "phone": "スマホ",
+    "desktop": "デスクトップ",
+    "loading": "読み込み中...",
+    "empty": "追加したコンポーネントがここに表示されます。",
+    "credit": "フッターのクレジットを表示"
+  },
+  "uptime": {
+    "month": "対象月",
+    "empty": "この月の稼働データはありません。"
   }
 }

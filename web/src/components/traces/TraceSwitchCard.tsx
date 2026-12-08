@@ -27,6 +27,7 @@ import type {
   TraceSwitchIssue,
   TraceSwitchVar,
 } from '../../types/traces'
+import { formatDateTime } from '@/lib/formatDate'
 
 const AUTO = 'auto'
 const RUNTIMES: Record<string, string> = {
@@ -114,10 +115,10 @@ function SpanStatus({ data }: { data: TraceSwitch }) {
       <span className="text-muted-foreground">
         {data.spans.arrived && data.spans.last_span_at
           ? t('switch.lastSpan', {
-              time: new Date(data.spans.last_span_at).toLocaleString(),
+              time: formatDateTime(new Date(data.spans.last_span_at)),
             })
           : t('switch.waitingHint', {
-              time: new Date(data.spans.since).toLocaleString(),
+              time: formatDateTime(new Date(data.spans.since)),
             })}
       </span>
     </p>

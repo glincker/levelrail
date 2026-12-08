@@ -43,6 +43,7 @@ func executeCleanup(ctx context.Context, rt docker.Runtime, req *agentpb.Cleanup
 			return 0, 0, errors.New("not measured on the node")
 		},
 		DesiredContainers: func(context.Context) ([]string, error) { return keep, nil },
+		ProtectedImages:   func(context.Context) ([]string, error) { return req.GetKeepImages(), nil },
 		Now:               time.Now,
 	})
 	if req.GetDryRun() {
@@ -84,14 +85,14 @@ func classesFromPB(in []*agentpb.CleanupClass) []nodecapacity.Class {
 }
 
 // NodeCleanup previews or runs the safe capacity cleanup on this node's own Docker.
-// keep names desired containers the node must not remove. Nothing is sent to an agent without the capability.
-func (t *GRPCTransport) NodeCleanup(ctx context.Context, dryRun bool, keep []string) (nodecapacity.Result, error) {
+// keep and keepImages name what the node must not remove. Nothing is sent to an agent without the capability.
+func (t *GRPCTransport) NodeCleanup(ctx context.Context, dryRun bool, keep, keepImages []string) (nodecapacity.Result, error) {
 	if !t.caps.has(CapNodeCleanup) {
 		return nodecapacity.Result{}, ErrAgentLacksCapability
 	}
 	resp, err := t.destructive(ctx, "cleanup", func(tok uint64, tg string) *agentpb.AgentRequest {
 		return &agentpb.AgentRequest{Op: &agentpb.AgentRequest_Cleanup{
-			Cleanup: &agentpb.CleanupRequest{DryRun: dryRun, KeepContainers: keep, FenceToken: tok, FenceTarget: tg},
+			Cleanup: &agentpb.CleanupRequest{DryRun: dryRun, KeepContainers: keep, KeepImages: keepImages, FenceToken: tok, FenceTarget: tg},
 		}}
 	})
 	if err != nil {

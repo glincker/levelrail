@@ -84,15 +84,14 @@
   "summary": {
     "lastChange": "Último cambio:",
     "by": "por {{actor}}",
-    "unknownActor": "por un autor desconocido",
     "fix": {
       "node": "Revisar el servidor",
       "deployLog": "Ver despliegue fallido",
       "health": "Ver comprobación fallida"
     },
     "label": "Resumen de la app",
-    "noMessage": "Sin mensaje de commit",
-    "none": "Aún sin desplegar"
+    "none": "Aún sin desplegar",
+    "redeploy": "Nuevo despliegue"
   },
   "state": {
     "succeeded": "Correcto",
@@ -196,13 +195,15 @@
       "down": "La app está detenida o no está lista, así que esta dirección aún no responderá.",
       "waiting_dns": "Esperando al DNS: el dominio todavía no apunta aquí.",
       "local_only": "Esta dirección solo funciona en este equipo.",
-      "unknown": "Aún no se pudo comprobar la dirección de la app."
+      "unknown": "Aún no se pudo comprobar la dirección de la app.",
+      "asleep": "La app está dormida. La próxima solicitud la inicia."
     },
     "chip": {
       "down": "No está lista",
       "waiting_dns": "Esperando al DNS",
       "local_only": "Solo este equipo",
-      "unknown": "Sin comprobar"
+      "unknown": "Sin comprobar",
+      "asleep": "Dormida"
     },
     "qr": {
       "open": "Mostrar código QR",

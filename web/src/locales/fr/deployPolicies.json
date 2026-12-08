@@ -72,6 +72,10 @@
     "require_image_signature": {
       "title": "Exiger une image signée",
       "hint": "Seules les images épinglées par digest et signées par un signataire de confiance sont déployées."
+    },
+    "require_provenance_commit_match": {
+      "title": "Require provenance to match the commit",
+      "hint": "Git built images whose attestation names another commit are blocked. Images without provenance pass."
     }
   },
   "save": "Enregistrer la politique",
@@ -98,6 +102,28 @@
   },
   "signers": {
     "link": "Gérer les signataires de confiance",
-    "note": "Les signataires, le délai de contrôle et le cache sont des réglages d'exécution."
+    "note": "Les signataires, le délai de contrôle et le cache sont des réglages d'exécution.",
+    "count_one": "{{count}} trusted signer configured.",
+    "count_other": "{{count}} trusted signers configured.",
+    "noneWarning": "No trusted signer is configured, so every deploy would be refused. Add a signer first."
+  },
+  "trusted": {
+    "title": "Trusted signers",
+    "empty": "No trusted signers yet.",
+    "remove": "Remove signer",
+    "add": "Add",
+    "kind": {
+      "key": "Key",
+      "keyless": "Keyless"
+    },
+    "pemLabel": "ECDSA public key (PEM)",
+    "pemPlaceholder": "-----BEGIN PUBLIC KEY-----",
+    "issuerLabel": "OIDC issuer",
+    "issuerPlaceholder": "https://token.actions.githubusercontent.com",
+    "subjectLabel": "Exact identity",
+    "subjectPlaceholder": "https://github.com/org/repo/.github/workflows/build.yml@refs/heads/main",
+    "testLabel": "Image to test",
+    "testPlaceholder": "ghcr.io/org/app@sha256:...",
+    "test": "Test image"
   }
 }

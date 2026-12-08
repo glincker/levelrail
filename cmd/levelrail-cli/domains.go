@@ -48,6 +48,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "check-all":
 		return runDomainsCheckAll(prog, args[1:], stdout, stderr, lookupEnv)
+	case "tls-check":
+		return runDomainsTLSCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "doctor":
 		return runDomainsDoctor(prog, args[1:], stdout, stderr, lookupEnv)
 	case "www-apply":
@@ -151,6 +153,7 @@ func domainsUsage(prog string) string {
   %[1]s domains www-apply <app> <domain> [--mode both|apex_only|www_only] [--canonical apex|www] [--replace] [--yes]   write apex and www DNS records
   %[1]s domains check-all [--app <name>] [flags]  check every domain: DNS, certificate, site, next step
   %[1]s domains doctor <app> <domain> [flags]   run every domain check and print a prioritised fix list
+  %[1]s domains tls-check <domain> [flags]      handshake TLS 1.0 to 1.3 and show the chain
   %[1]s domains www-plan <app> <domain> [--mode both|apex_only|www_only] [--canonical apex|www]   preview apex and www DNS records
   %[1]s domains diagnose <domain> [flags]       why isn't my domain working: every check with the exact fix, optionally applied with --fix
   %[1]s domains cutover <domain> [flags]        test before you switch: app, certificate, DNS and downtime risk

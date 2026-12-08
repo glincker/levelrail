@@ -26,6 +26,7 @@ import {
 } from '../../queries/systemRestart'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
 import { StepUpDialog } from '../env/StepUpDialog'
+import { formatDateTime } from '@/lib/formatDate'
 
 export function IntegrityCard() {
   const { t } = useTranslation('settings')
@@ -85,7 +86,7 @@ export function IntegrityCard() {
           {data.status.checks === 0
             ? t('controlPlaneHealth.integrity.notYet')
             : t('controlPlaneHealth.integrity.last', {
-                when: new Date(data.status.checked_at).toLocaleString(),
+                when: formatDateTime(new Date(data.status.checked_at)),
                 mode: t(
                   `controlPlaneHealth.integrity.mode.${data.status.mode}`,
                 ),

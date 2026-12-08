@@ -7,12 +7,16 @@ import { ApiError } from '../../lib/apiError'
 import { summarizeAppStatus } from '../../lib/appStatus'
 import { useAppContainers } from '../../queries/appContainers'
 import { useAppStatus } from '../../queries/appStatus'
+import { useAppAsleep } from '../../queries/appSleep'
 import { AppContainerCard } from './AppContainerCard'
 
 function EmptyContainers({ name }: { name: string }) {
   const { t } = useTranslation('appContainers')
   const { data } = useAppStatus(name)
-  const status = summarizeAppStatus(data?.conditions ?? []).label
+  const asleep = useAppAsleep(name)
+  const { t: tRows } = useTranslation('appRows')
+  const summary = summarizeAppStatus(data?.conditions ?? [], asleep).label
+  const status = asleep ? tRows('status.asleep') : summary
   return (
     <EmptyState
       compact

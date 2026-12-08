@@ -296,7 +296,7 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 				return false
 			}
 			if taken {
-				writeError(w, http.StatusConflict, "an app named "+n+" already exists")
+				rt.writeNameTaken(r.Context(), w, n, "an app named "+n+" already exists")
 				return false
 			}
 			continue

@@ -211,15 +211,26 @@ func ago(t time.Time) string {
 	return time.Since(t).Round(time.Minute).String() + " ago"
 }
 
+// boundLabel shows the coarse binding and, when set, why the last request differed.
+func boundLabel(b *apiclient.SessionBinding) string {
+	switch {
+	case b == nil:
+		return "-"
+	case b.Mismatch != "":
+		return b.Browser + " " + b.Network + " (" + b.Mismatch + ")"
+	}
+	return b.Browser + " " + b.Network
+}
+
 func printSessions(w io.Writer, s apiclient.SecuritySessions) {
 	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "SESSION\tBROWSER\tNETWORK\tCREATED\tLAST SEEN\tCURRENT")
+	_, _ = fmt.Fprintln(tw, "SESSION\tBROWSER\tNETWORK\tBOUND\tCREATED\tLAST SEEN\tCURRENT")
 	for _, x := range s.Sessions {
 		cur := ""
 		if x.Current {
 			cur = "yes"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", x.ID, x.Browser, x.Network, ago(x.CreatedAt), ago(x.LastSeenAt), cur)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", x.ID, x.Browser, x.Network, boundLabel(x.Binding), ago(x.CreatedAt), ago(x.LastSeenAt), cur)
 	}
 	_ = tw.Flush()
 	if len(s.TrustedDevices) > 0 {

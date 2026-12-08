@@ -7,6 +7,7 @@ import {
   useAccessSearch,
   type AccessSearchFilters,
 } from '../../queries/accessLogSearch'
+import { formatTime } from '@/lib/formatDate'
 
 const EMPTY: AccessSearchFilters = {
   status: '',
@@ -151,7 +152,7 @@ export default function AccessLogSearchPanel({ appName }: { appName: string }) {
                   className="border-t border-border"
                 >
                   <td className="whitespace-nowrap px-3 py-1.5 tabular-nums">
-                    {new Date(r.time).toLocaleTimeString()}
+                    {formatTime(new Date(r.time))}
                   </td>
                   <td
                     className={`px-3 py-1.5 tabular-nums ${statusTone(r.status)}`}

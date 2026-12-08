@@ -1,0 +1,302 @@
+{
+  "row": {
+    "hint": "Open to change this setting.",
+    "hintWithValue": "Open to change this setting. Now: {{value}}.",
+    "recommended": "Recommended",
+    "loading": "Loading value"
+  },
+  "tabs": {
+    "label": "Ways to change this setting",
+    "dashboard": "Dashboard",
+    "cli": "CLI",
+    "agent": "Agent"
+  },
+  "cli": {
+    "missing": "No CLI command yet.",
+    "change": "Change",
+    "view": "Check"
+  },
+  "agent": {
+    "label": "Prompt for an agent",
+    "change": "In {{product}}, for app {{app}}, change the \"{{setting}}\" setting. Run: `{{change}}`. Then confirm with `{{view}}` and report the new value.",
+    "read": "In {{product}}, for app {{app}}, check the \"{{setting}}\" setting. Run: `{{view}}` and report the value.",
+    "changePage": "In {{product}}, change the \"{{setting}}\" setting of the status page. Run: `{{change}}`. Then confirm with `{{view}}` and report the new value.",
+    "readPage": "In {{product}}, check the \"{{setting}}\" setting of the status page. Run: `{{view}}` and report the value."
+  },
+  "fix": {
+    "willDo": "This will: {{effect}}",
+    "checking": "Checking the fix",
+    "failed": "The fix did not apply."
+  },
+  "search": {
+    "deployLabel": "Search deploy settings",
+    "placeholder": "{{label}} (press /)",
+    "count_one": "{{count}} setting found",
+    "count_other": "{{count}} settings found",
+    "empty": "No setting matches. Search everywhere with",
+    "results": "Matching settings"
+  },
+  "palette": {
+    "open": "{{setting}}: open setting"
+  },
+  "titles": {
+    "buildHooks": "Build hooks",
+    "buildCache": "Build cache",
+    "buildRunner": "Build runner",
+    "port": "Port",
+    "strategy": "Deploy strategy",
+    "rolloutPolicy": "Rollout policy",
+    "hooks": "Lifecycle hooks",
+    "safety": "Deploy safety",
+    "watch": "Post-deploy watch",
+    "autoRollback": "Auto rollback",
+    "predeploySnapshot": "Pre-deploy snapshot",
+    "sloBurn": "SLO burn rollback",
+    "canary": "Canary",
+    "freeze": "Deploy freeze",
+    "supplyChain": "Vulnerability scanning",
+    "secretScan": "Secret scanning",
+    "imageRetention": "Image retention",
+    "appExpiry": "App expiry",
+    "restartSchedule": "Restart schedule",
+    "scheduled": "Scheduled deploys",
+    "cancelSuperseded": "Cancel superseded deploys",
+    "preview": "Deploy previews",
+    "imageAutoUpdate": "Image auto update",
+    "badge": "Status badge",
+    "githubActions": "GitHub Actions",
+    "ciDeploy": "CI deploy trust",
+    "ciTemplates": "CI pipeline files",
+    "healthProbe": "Health probe",
+    "sleep": "Sleep when idle"
+  },
+  "chips": {
+    "on": "On",
+    "off": "Off",
+    "none": "None",
+    "never": "Never",
+    "idle": "Idle",
+    "default": "Default",
+    "custom": "Custom",
+    "auto": "Auto",
+    "unavailable": "Unavailable",
+    "notify": "Notify only",
+    "autoRollback": "Auto rollback",
+    "dryRun": "Dry run",
+    "pause": "Pause for a person",
+    "required": "Required",
+    "warn": "Warn",
+    "block": "Block",
+    "notSet": "Not set",
+    "controlPlane": "Control plane",
+    "nodePinned": "Pinned node",
+    "port": "Port {{port}}",
+    "stable": "Stable {{window}}",
+    "frozen": "Frozen now",
+    "canary": "{{weight}}% canary",
+    "scanOn": "Scan on, {{gate}}",
+    "gateOff": "no gate",
+    "gateWarn": "warns",
+    "gateCritical": "blocks critical",
+    "gateHigh": "blocks high",
+    "serverOff": "Off on server",
+    "keep": "Keep {{count}}",
+    "kept": "Kept",
+    "expires": "Expires {{date}}",
+    "expired": "Stopped",
+    "metadata": "Metadata",
+    "screenshot": "Screenshot",
+    "rolling": "Rolling",
+    "recreate": "Recreate",
+    "blueGreen": "Blue-green",
+    "replicas": "{{strategy}} x{{count}}",
+    "hooks_one": "{{count}} hook",
+    "hooks_other": "{{count}} hooks",
+    "windows_one": "{{count}} window",
+    "windows_other": "{{count}} windows",
+    "trusts_one": "{{count}} trust",
+    "trusts_other": "{{count}} trusts"
+  },
+  "posture": {
+    "title": "Safety posture",
+    "score": "{{on}} of {{total}} recommended on",
+    "allOn": "Every recommended safeguard is on.",
+    "loading": "Checking safeguards",
+    "turnOnSafety": "Turn on health window",
+    "turnOnWatch": "Turn on watch",
+    "turnOnAutoRollback": "Turn on auto rollback",
+    "turnOnSnapshot": "Turn on snapshot",
+    "setPort": "Set port",
+    "effectSafety": "use the platform default health window",
+    "effectWatch": "set watch mode to {{mode}}",
+    "effectAutoRollback": "turn auto rollback on",
+    "effectSnapshot": "set pre-deploy snapshot to On",
+    "openName": "Open {{name}}: {{state}}"
+  },
+  "pipeline": {
+    "label": "Deploy pipeline",
+    "onOf": "{{on}} of {{total}} on",
+    "showAll": "Show all stages"
+  },
+  "healthPage": {
+    "state": {
+      "asleep": "Asleep",
+      "stopped": "Stopped",
+      "failing": "Failing",
+      "degraded": "Degraded",
+      "healthy": "Healthy",
+      "nodeOffline": "Node offline",
+      "notDeployed": "Not deployed",
+      "reconciling": "Reconciling",
+      "noStatus": "No status yet"
+    },
+    "verdict": {
+      "label": "Health verdict",
+      "since": "since {{time}}",
+      "tip": "The worst of the running release, its probes, restarts and the last deploy.",
+      "asleepHint": "Asleep on purpose. The next request wakes it.",
+      "healthyHint": "Nothing needs your attention.",
+      "cli": "From the terminal",
+      "sinceUnknown": "start time not recorded"
+    },
+    "fact": {
+      "probeCode": "{{target}} returns {{code}}",
+      "probeError": "{{target}} fails: {{error}}",
+      "crashloop": "Crash loop",
+      "restarts_one": "{{count}} restart since the container started",
+      "restarts_other": "{{count}} restarts since the container started",
+      "restartsDay_one": "{{count}} restart in the last 24 h",
+      "restartsDay_other": "{{count}} restarts in the last 24 h",
+      "afterDeploy": "Started after deploy {{id}}",
+      "deployFailed": "Last deploy failed",
+      "lastDeploy": "Last deploy {{time}}",
+      "advice_one": "{{count}} check to improve",
+      "advice_other": "{{count}} checks to improve",
+      "log": "Last error: {{line}}"
+    },
+    "action": {
+      "wake": "Wake now",
+      "wakeEffect": "start the container again now",
+      "start": "Start app",
+      "startEffect": "start the stopped app",
+      "rollback": "Roll back to {{id}}",
+      "rollbackEffect": "redeploy image {{image}}",
+      "rollbackTitle": "Roll back {{app}}?",
+      "preset": "Use {{path}}",
+      "presetEffect": "set the readiness probe to {{path}} and save",
+      "logs": "Open logs",
+      "restart": "Restart now",
+      "restartEffect": "recreate the container with the same image",
+      "editProbe": "Edit probe",
+      "detect": "Detect probe",
+      "detecting": "Detecting...",
+      "detectNone": "No common probe path answered.",
+      "raiseMemory": "Raise memory",
+      "stopRetrying": "Stop retrying",
+      "stopRetryingEffect": "stop the app so it is not restarted again",
+      "deployLog": "Open deploy log",
+      "openNode": "Open node",
+      "open": "Open",
+      "noPermission": "Your role cannot restart or deploy this app."
+    },
+    "problems": {
+      "title": "Problems",
+      "probe": "Probe failing",
+      "crash": "Container keeps restarting",
+      "restarted": "Container restarted",
+      "oom": "Ran out of memory (exit {{code}})",
+      "exit": "Exited with code {{code}}",
+      "retry": "Next retry in {{seconds}} s",
+      "deploy": "Last deploy failed",
+      "log": "Error in the logs",
+      "condition": "Not ready"
+    },
+    "charts": {
+      "title": "Last 24 hours",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "restarts": "Restarts",
+      "limit": "limit {{value}}",
+      "typical": "Typical range",
+      "deploy": "Deploy",
+      "asleep": "Asleep",
+      "tip": "Dashed lines mark deploys. The shaded band is the lowest to highest value in the 24 hours before.",
+      "empty": "No samples in the last 24 hours.",
+      "noRestarts": "No restarts in the last 24 hours.",
+      "failed": "Could not load metrics.",
+      "summary": "{{metric}} over 24 hours, now {{value}}"
+    },
+    "probes": {
+      "title": "Probes",
+      "readiness": "Readiness probe",
+      "liveness": "Liveness probe",
+      "startup": "Startup probe",
+      "readinessDesc": "Holds traffic until the app answers",
+      "livenessDesc": "Restarts a hung container",
+      "startupDesc": "Gives a slow start time before liveness",
+      "off": "Off",
+      "tcp": "TCP",
+      "exec": "Command",
+      "noReadiness": "No readiness probe. Traffic is sent before the app is ready.",
+      "sheetTitle": "Health probes"
+    },
+    "uptime": {
+      "title": "Uptime",
+      "month": "Month",
+      "detail": "{{failed}} of {{probes}} checks failed, {{days}} days with data",
+      "noData": "No checks recorded for this month.",
+      "cta": "Not on the status page yet, so there is no uptime figure.",
+      "add": "Add to status page",
+      "failed": "The uptime report could not be loaded.",
+      "retry": "Try again"
+    }
+  },
+  "spPage": "Status page",
+  "sp": {
+    "publish": {
+      "title": "Publish and title",
+      "desc": "Turn the public page on and name it",
+      "help": "Only the names and statuses you choose are ever published."
+    },
+    "branding": {
+      "title": "Branding",
+      "desc": "Logo, accent colour, about and footer",
+      "help": "The preview updates as you type."
+    },
+    "domain": {
+      "title": "Domain and SSL",
+      "desc": "Your own subdomain with DNS and HTTPS",
+      "help": "Serve the status page on a subdomain you own. Each step shows what is left to do."
+    },
+    "components": {
+      "title": "Components",
+      "desc": "Apps, domains and checks shown, in groups",
+      "help": "Targets stay private; only public names are shown."
+    },
+    "incidents": {
+      "title": "Incidents and maintenance",
+      "desc": "Announce outages and planned work",
+      "help": "Updates show on the page, feeds, webhooks and subscriber mail."
+    },
+    "subscribers": {
+      "title": "Email subscribers",
+      "desc": "Who gets incident mail",
+      "help": "Addresses are sensitive and need the matching permission."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "desc": "Signed events for your own systems",
+      "help": "Each request is signed so the receiver can verify it."
+    },
+    "links": {
+      "title": "Links and badge",
+      "desc": "Page, feed and badge snippets to copy",
+      "help": "Embed the badge in a README or your site."
+    },
+    "uptime": {
+      "title": "Uptime report",
+      "desc": "Availability per month",
+      "help": "Calculated from the status page probes."
+    }
+  }
+}

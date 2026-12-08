@@ -98,13 +98,40 @@ export function usePredeploySnapshots(appName: string, enabled = true) {
   })
 }
 
+function rollbackDataUrl(appName: string, deployId: string): string {
+  return `${base(appName)}/deploys/${encodeURIComponent(deployId)}/rollback-with-data`
+}
+
+// A dry run: the server reports what a data rollback leaves behind and changes nothing.
+export function useRollbackDataPreview(
+  appName: string,
+  deployId: string,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: [...predeploySnapshotKeys.list(appName), 'preview', deployId],
+    queryFn: () =>
+      postJson<RollbackWithDataResult>(
+        rollbackDataUrl(appName, deployId),
+        { dry_run: true },
+        'preview the data rollback',
+      ),
+    enabled,
+    retry: false,
+  })
+}
+
 export function useRollbackWithData(appName: string) {
   const queryClient = useQueryClient()
-  return useMutation<RollbackWithDataResult, ApiError, string>({
-    mutationFn: (deployId) =>
+  return useMutation<
+    RollbackWithDataResult,
+    ApiError,
+    { deployId: string; confirm: string }
+  >({
+    mutationFn: ({ deployId, confirm }) =>
       postJson<RollbackWithDataResult>(
-        `${base(appName)}/deploys/${encodeURIComponent(deployId)}/rollback-with-data`,
-        {},
+        rollbackDataUrl(appName, deployId),
+        { confirm },
         'roll back with data',
       ),
     onSettled: () => {

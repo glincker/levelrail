@@ -3,6 +3,8 @@ package api
 import (
 	"context"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -13,14 +15,22 @@ import (
 func TestNameHeldByDeletedAppIsExplained(t *testing.T) {
 	rt, db := newTestRouter(t)
 	ctx := context.Background()
-	if got := rt.nameTakenMessage(ctx, "free"); got != "an app with this name already exists" {
+	answer := func(name string) string {
+		w := httptest.NewRecorder()
+		rt.writeNameTaken(ctx, w, name, "taken")
+		if w.Code != http.StatusConflict {
+			t.Fatalf("status = %d", w.Code)
+		}
+		return w.Body.String()
+	}
+	if got := answer("free"); !strings.Contains(got, `"taken"`) {
 		t.Fatalf("plain name: %q", got)
 	}
 	if err := db.AddRecentlyDeleted(ctx, store.RecentlyDeleted{Kind: store.RecentlyDeletedApp, Name: "gone", Snapshot: "{}"}); err != nil {
 		t.Fatal(err)
 	}
-	got := rt.nameTakenMessage(ctx, "gone")
-	for _, want := range []string{"was deleted", "held until", "/api/v1/recently-deleted/app/gone/restore", "another name"} {
+	got := answer("gone")
+	for _, want := range []string{errCodeAppNameHeld, "was deleted", "held until", "apps restore gone", "apps purge gone --confirm gone", "another name"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("message %q lacks %q", got, want)
 		}

@@ -17,6 +17,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/authengine"
+	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -101,6 +102,14 @@ func emergencyAPIURL(getenv func(string) string) string {
 	return "http://" + net.JoinHostPort(host, port)
 }
 
+func emergencyClientName() string {
+	b, err := loadBrand()
+	if err != nil {
+		return brand.DefaultClientCommand()
+	}
+	return b.ClientCommand()
+}
+
 // Needs the same host access as recover-admin; the secret is printed once and never stored in plaintext.
 func runEmergencyToken(ctx context.Context, logger *slog.Logger, args []string, stdout io.Writer, openStore func(context.Context) (*store.DB, error)) error {
 	username, ttl, err := parseEmergencyTokenArgs(args, os.LookupEnv)
@@ -173,7 +182,7 @@ func runEmergencyToken(ctx context.Context, logger *slog.Logger, args []string, 
 	logger.Warn("emergency token minted", slog.String("owner", owner.Email), slog.String("token_id", legacyID), slog.Time("expires_at", expires))
 
 	_, _ = fmt.Fprintf(stdout, "emergency token for %q (root), valid until %s:\n\n  %s\n\n", owner.Email, expires.Format(time.RFC3339), raw)
-	_, _ = fmt.Fprintf(stdout, "shown once. Use it with the CLI:\n  APP_API_URL=%s APP_API_TOKEN=<token> levelrail-cli <command>\n", emergencyAPIURL(os.Getenv))
+	_, _ = fmt.Fprintf(stdout, "shown once. Use it with the CLI:\n  APP_API_URL=%s APP_API_TOKEN=<token> %s <command>\n", emergencyAPIURL(os.Getenv), emergencyClientName())
 	_, _ = fmt.Fprintln(stdout, "It expires on its own; revoke it earlier under Settings, CLI Access.")
 	if revoked > 0 {
 		_, _ = fmt.Fprintf(stdout, "revoked %d older emergency tokens to stay within tokens.emergency_max_live\n", revoked)

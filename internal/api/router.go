@@ -74,6 +74,7 @@ package api
 import (
 	"context"
 	"crypto/ecdsa"
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/appsleep"
 	"github.com/glincker/levelrail/internal/archive"
 	"github.com/glincker/levelrail/internal/certflow"
@@ -108,6 +109,7 @@ import (
 	"github.com/glincker/levelrail/internal/auditanchor"
 	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/cleanup"
+	"github.com/glincker/levelrail/internal/deployreceipt"
 	"github.com/glincker/levelrail/internal/dnsinspect"
 	"github.com/glincker/levelrail/internal/dnsstatus"
 	"github.com/glincker/levelrail/internal/dnszones"
@@ -196,6 +198,7 @@ type Router struct {
 	nodeProviderCatalog    *providerCatalogCache       // always set (NewRouter constructs one unconditionally); purely in-memory, brief cache, see its own doc comment
 	providerCaps           providerCapCache            // zero value usable; in-memory permission probe cache and learned write results
 	oracleTestBase         string                      // plain HTTP fake endpoint for tests, empty in production
+	hostingerTestBase      string                      // plain HTTP fake endpoint for tests, empty in production
 	nodeProvisionerFactory NodeProvisionerFactory      // nil uses defaultNodeProvisionerFactory, overridable in this package's own tests
 	sshProvisions          SSHNodeProvisionStore       // always set, same "core Store interface" shape as nodeProvisions above
 	sshProvisioner         SSHProvisioner              // nil uses sshprovision.New(), overridable in this package's own tests
@@ -216,6 +219,7 @@ type Router struct {
 	rotation               atomic.Pointer[secretRotationState] // nil until SetSecretRotation: rotation policy endpoints answer 501
 	composeSecrets         ComposeSecretStore                  // nil is valid: a compose file needing a generated secret fails loudly instead, see handleDeployCompose
 	crashBreaker           atomic.Pointer[CrashBreaker]
+	restartCounter         atomic.Pointer[RestartCounter]
 	telemetry              TelemetryQuerier // nil is valid: metrics/logs query routes return 501, same shape as secrets above
 	traces                 TraceStore       // nil is valid: trace routes answer 501
 	logPipelines           LogPipelineStore // nil is valid: log pipeline routes answer 501
@@ -235,16 +239,18 @@ type Router struct {
 	// same "this package never reads the environment directly"
 	// convention WithSessionTTL's own doc comment establishes.
 	requestLogThresholds    requestLogThresholds
-	slowRequests            slowRequestRing     // latest requests over the slow threshold, shown on the health page
-	presence                *telemetry.Presence // nil is valid: touches are no-ops
-	alertRules              AlertRules          // nil is valid: alert rule routes return 501, same shape as secrets/telemetry above
-	lb                      lbDeps              // zero value is valid: load balancer routes return 501
-	iac                     iacDeps             // zero value is valid: lazily builds the in-process handler apply calls
-	alertNoise              AlertNoise          // nil is valid: silence, maintenance window and alert history routes return 501
-	alertDefaults           AlertDefaults       // nil is valid: default alert routes return 501
-	alertDigestPreview      AlertDigestPreview  // nil is valid: preview returns 501
-	inbox                   InboxStore          // nil is valid: notification inbox routes return 501
-	statusPage              StatusPageStore     // nil is valid: status page routes return 501 and the public page stays off
+	loadShed                loadShedder
+	slowRequests            slowRequestRing       // latest requests over the slow threshold, shown on the health page
+	presence                *telemetry.Presence   // nil is valid: touches are no-ops
+	alertRules              AlertRules            // nil is valid: alert rule routes return 501, same shape as secrets/telemetry above
+	lb                      lbDeps                // zero value is valid: load balancer routes return 501
+	iac                     iacDeps               // zero value is valid: lazily builds the in-process handler apply calls
+	actionLinks             *alerting.ActionLinks // nil leaves the action link routes answering as off
+	alertNoise              AlertNoise            // nil is valid: silence, maintenance window and alert history routes return 501
+	alertDefaults           AlertDefaults         // nil is valid: default alert routes return 501
+	alertDigestPreview      AlertDigestPreview    // nil is valid: preview returns 501
+	inbox                   InboxStore            // nil is valid: notification inbox routes return 501
+	statusPage              StatusPageStore       // nil is valid: status page routes return 501 and the public page stays off
 	statusView              StatusPageViewer
 	incidents               IncidentStore // nil is valid: /api/v1/incidents answers 501 (APP_INCIDENTS_ENABLED off)
 	incidentBodyMax         int
@@ -253,6 +259,8 @@ type Router struct {
 	statusHooksStore        statuswebhook.Store
 	statusTemplates         statusTemplateStore
 	statusLimiter           *apiRateLimiter
+	subscribeLimiterOnce    sync.Once
+	subscribeLimiterVal     *apiRateLimiter
 	heartbeatMu             sync.Mutex
 	heartbeatLimiter        *apiRateLimiter
 	statusHost              statusHostCache
@@ -320,6 +328,7 @@ type Router struct {
 	imageVerifyRequested    string
 	imageVerifier           *imagelife.Verifier
 	imageTrust              imageTrustState
+	signerMu                sync.Mutex            // serializes trusted signer edits against the signature rule check
 	dockerPruner            DockerPruner          // nil is valid: POST /system/prune returns 501, same shape as builder/secrets above
 	orphanedVolumes         OrphanedVolumeManager // nil is valid: GET/POST /system/volumes/orphaned* return 501, same shape as dockerPruner above
 	janitor                 *janitor.Engine       // nil is valid: /system/janitor* return 501, and the disk fix falls back to a plain prune
@@ -347,6 +356,7 @@ type Router struct {
 	ingressSettings         IngressSettingsStore // always set, same "core Store interface, not an optional plug-in" shape as certs above: the settings row always exists (migrations/0023's own seeded row)
 	dnsWatcher              *dnsstatus.Watcher   // built lazily from the store; nil when it cannot persist
 	dnsWatcherOnce          sync.Once
+	ctWatch                 ctWatchState
 	domains                 DomainStore                 // always set, same shape as ingressSettings above: service_domains is always queryable, empty is a valid, non-error result
 	domainBasicAuth         DomainBasicAuthStore        // always set, same "core Store interface" shape as domains above
 	domainBasicAuthSecrets  DomainBasicAuthSecrets      // nil is valid: PUT/DELETE .../domains/{domain}/auth return 501, same shape as cloudflareTunnelSecrets above
@@ -739,6 +749,8 @@ type Router struct {
 	wakeToken                    string                                                // empty disables the wake hook
 	canaries                     CanaryStore                                           // always set, in-flight canary releases
 	splitStore                   SplitTestStore                                        // nil disables split testing routes
+	receiptSigner                deployreceipt.Signer                                  // nil leaves deploy receipts unsigned
+	anchorKey                    *auditanchor.KeyInfo                                  // nil is valid: GET anchor-key then answers 404 (no master key, so no signing key)
 	anchorStatus                 func(context.Context) auditanchor.Status              // nil is valid: GET anchor-status then reports the export as off
 	scheduleScan                 schedulescan.Source                                   // nil is valid: the schedule never runs doctor check then reports unknown
 	canaryProgress               CanaryProgress                                        // nil is valid: GET canary then omits the live stage comparison
@@ -1328,5 +1340,8 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	if bs, ok := s.(BuildSettingsStore); ok {
 		rt.buildSettings = bs
 	}
+	// Set here, not in Handler: requests read these while another Handler call builds.
+	rt.devLoginToken, _ = rt.devLoginEnabled()
+	rt.slowRequests.stats.bound = rt.liveRouteStatBound
 	return rt
 }

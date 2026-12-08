@@ -361,7 +361,7 @@ levelrail-cli apps cdn get|set|resync <app-name> [flags]   (set takes --proxied 
 levelrail-cli apps abuse get|set|dry-run <app-name> [flags]
 levelrail-cli functions init|deploy|list|runtimes|invoke|delete [flags]
 levelrail-cli jobs list|get|create|update|run|history|logs|enable|disable|delete <app> [<job>] [flags]
-levelrail-cli apps sleep enable|disable|status|wake|now|history <app-name> [flags]
+levelrail-cli apps sleep enable|disable|status|wake|now|history|suggest <app-name> [flags]
 levelrail-cli apps sleep list [flags]
 levelrail-cli apps canary start|status|weight|promote|abort <app-name> [flags]   (start takes --stages, --interval, --max-error-rate, --max-p95-ratio for a staged canary)
 levelrail-cli apps build-hooks list|create|allow|rotate|revoke <app-name> [flags]   (create and allow take --allow-cidrs; allow --allow-any clears the source allowlist)
@@ -2534,6 +2534,11 @@ levelrail-cli announcements snooze <id> --for <duration>
 levelrail-cli certs budget [flags]
 ```
 Shows the certificates the public CA issued for this server in the last 7 days, against the warning level in the runtime setting `certificates.weekly_issue_warn`. It exits 0 either way and only informs. See [Runtime settings](/runtime-settings).
+
+```
+levelrail-cli certs ct [--run] [flags]
+```
+Shows the Certificate Transparency watch: whether it is on (`ct_watch.enabled`, off by default because managed domain names are sent to the public search), the last run, and live certificates for your domains that this server did not issue. `--run` checks now and needs the root ability.
 
 ## Custom dashboards
 

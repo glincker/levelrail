@@ -176,7 +176,16 @@
     "logsRedacted": "Les secrets sont masqués dans cette sortie.",
     "driverLog": "Fichier complet du journal du driver : {{path}}. Affichez-le avec :",
     "alertsHint": "Soyez notifié quand un job échoue, manque des exécutions ou s'exécute trop longtemps avec Alertes, en utilisant les types échec de job, exécution manquée ou exécution trop longue.",
-    "outputWithheld": "La sortie est masquée. Consulter la sortie d'un job nécessite un accès en lecture aux données sensibles."
+    "outputWithheld": "La sortie est masquée. Consulter la sortie d'un job nécessite un accès en lecture aux données sensibles.",
+    "searchOutput": "Search output",
+    "since": "Date range",
+    "sinceAny": "Any time",
+    "sinceLast": "Last {{age}}",
+    "rerun": "Re-run with changes",
+    "rerunTitle": "Re-run with changes",
+    "rerunHint": "Starts one new one-off run. The job itself is not changed.",
+    "rerunCommand": "Command",
+    "rerunSubmit": "Re-run"
   },
   "historyKept": {
     "label": "Historique conservé (exécutions par job)",

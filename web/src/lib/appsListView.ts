@@ -1,7 +1,9 @@
 import type { AppListEntry } from '../types/appDetail'
 import type { AppListFilters } from './appViews'
+import { isAsleepStatus } from './appStatus'
 
-export type StatusBucket = 'running' | 'deploying' | 'failing' | 'stopped'
+export type StatusBucket =
+  'running' | 'deploying' | 'failing' | 'stopped' | 'asleep'
 export type StatusFilter = StatusBucket | null
 export type ViewMode = 'table' | 'grid'
 
@@ -10,10 +12,12 @@ export const STATUS_BUCKETS: StatusBucket[] = [
   'deploying',
   'failing',
   'stopped',
+  'asleep',
 ]
 
 export function statusBucket(app: Pick<AppListEntry, 'status'>): StatusBucket {
   const { variant, label } = app.status
+  if (isAsleepStatus(app.status)) return 'asleep'
   if (variant === 'success') return 'running'
   if (variant === 'destructive') return 'failing'
   // A staged app is idle, not in flight, so it must not pulse as deploying.
@@ -30,6 +34,7 @@ export function countBuckets(
     deploying: 0,
     failing: 0,
     stopped: 0,
+    asleep: 0,
   }
   for (const app of apps) counts[statusBucket(app)] += 1
   return counts

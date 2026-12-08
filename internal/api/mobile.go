@@ -199,7 +199,7 @@ func (rt *Router) handleCreateMobilePairing(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	now := time.Now()
-	rec := store.MobilePairingCode{ID: id, Lookup: code[:mobileLookupLen], CodeHash: hashPairingCode(code), OwnerUserID: ownerID, CreatedAt: now, ExpiresAt: now.Add(mobilePairingTTL)}
+	rec := store.MobilePairingCode{ID: id, Lookup: code[:mobileLookupLen], CodeHash: hashPairingCode(code), OwnerUserID: ownerID, CreatedAt: now, ExpiresAt: now.Add(min(mobilePairingTTL, rt.pairingMaxTTL(r.Context())))}
 	if err := ms.CreateMobilePairingCode(r.Context(), rec); err != nil {
 		rt.internalError(w, "api: mobile pairing: save failed", err, slog.String("user_id", ownerID))
 		return
@@ -376,6 +376,11 @@ func (rt *Router) issueMobileToken(w http.ResponseWriter, r *http.Request, ms mo
 }
 
 func (rt *Router) recordMobileAudit(r *http.Request, action, actorType, actorID, subject string, status int) {
+	rt.recordMobileAuditAs(r, action, actorType, actorID, AbilityWrite, subject, status)
+}
+
+// recordMobileAuditAs is recordMobileAudit with an explicit ability for root-only actions.
+func (rt *Router) recordMobileAuditAs(r *http.Request, action, actorType, actorID, ability, subject string, status int) {
 	if rt.auditLog == nil {
 		return
 	}
@@ -386,7 +391,7 @@ func (rt *Router) recordMobileAudit(r *http.Request, action, actorType, actorID,
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 5*time.Second)
 	defer cancel()
 	entry := store.AuditEntry{
-		ID: id, ActorType: actorType, ActorID: actorID, Ability: AbilityWrite,
+		ID: id, ActorType: actorType, ActorID: actorID, Ability: ability,
 		Method: r.Method, Path: r.URL.Path + " (" + subject + ")", StatusCode: status,
 		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
 		ClientKind: clientKindFromUserAgent(r.UserAgent()), Action: action,

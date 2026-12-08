@@ -13,6 +13,8 @@ const (
 	KeyTokensDefaultTTLDays  = "tokens.default_ttl_days"  //nolint:gosec // setting key, not a credential
 	KeyTokensUnusedAlertDays = "tokens.unused_alert_days" //nolint:gosec // setting key, not a credential
 
+	KeyTokensMaxTTL = "tokens.max_ttl" //nolint:gosec // setting key, not a credential
+
 	KeyTokensSiteDeployMaxDays = "tokens.site_deploy_max_days" //nolint:gosec // setting key, not a credential
 
 	KeyTokensExpiryWarningDays      = "tokens.expiry_warning_days"          //nolint:gosec // setting key, not a credential
@@ -27,6 +29,11 @@ const (
 
 const tokensDaysCeiling = 3650
 
+const (
+	minTokensMaxTTL = time.Minute
+	maxTokensMaxTTL = 365 * 24 * time.Hour
+)
+
 func init() {
 	// No env seed: these are runtime settings only.
 	Register(Definition{
@@ -34,6 +41,12 @@ func init() {
 		Apply: ApplyLive, CheckValue: intRangeCheck(0, tokensDaysCeiling),
 		Title:       "Default API token lifetime",
 		Description: "Days a new API token lasts when the request names no expiry, from 1 to 3650. 0 keeps the built-in default of 90 days. An explicit expiry, or no expiry from a root caller, always wins, and the security policy ceiling still applies. Existing tokens are untouched.",
+	})
+	Register(Definition{
+		Key: KeyTokensMaxTTL, Category: CategorySecurity, Kind: KindDuration, Default: "24h",
+		Apply: ApplyLive, CheckValue: durationRangeCheck(minTokensMaxTTL, maxTokensMaxTTL),
+		Title:       "Short-lived token max lifetime",
+		Description: "Longest lifetime a token minted with a ttl (for example 15m) may have, from 1m to 8760h. A longer ttl is refused, not shortened. Tokens created with expires_in_days are not affected.",
 	})
 	Register(Definition{
 		Key: KeyTokensUnusedAlertDays, Category: CategorySecurity, Kind: KindInt, Default: "0",

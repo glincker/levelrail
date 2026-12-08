@@ -62,7 +62,8 @@
     "down": "Sin respuesta",
     "unchecked": "Sin comprobar",
     "checking": "Comprobando",
-    "stopped": "Detenida"
+    "stopped": "Detenida",
+    "asleep": "Dormida"
   },
   "security": {
     "secure": "Seguro",

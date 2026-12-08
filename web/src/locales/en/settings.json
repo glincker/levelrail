@@ -224,6 +224,10 @@
       "never": "Never",
       "days_one": "{{count}} day",
       "days_other": "{{count}} days",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
       "agent": "Agent name (optional)",
       "agentPlaceholder": "e.g. Claude Code",
       "agentTooLong": "At most 64 characters",
@@ -641,8 +645,8 @@
         "description": "Bring your own LLM API key for the platform chat assistant."
       },
       "import-platform": {
-        "title": "Import from another platform",
-        "description": "Bring apps over from Coolify, Dokploy or CapRover."
+        "title": "Migrate",
+        "description": "Bring apps and databases over from another platform."
       },
       "general": {
         "title": "General",
@@ -982,6 +986,18 @@
       "description": "Connect an Azure DevOps organization with a personal access token for repository browsing and push-driven deploys. Repositories show as PROJECT/repo.",
       "banner": "Deploys run on push. Pull request previews and commit statuses are not available for Azure DevOps."
     }
+  },
+  "pendingPairings": {
+    "title": "Pending pairings",
+    "description": "Unused CLI, mobile and node codes. Each works once and expires on its own.",
+    "kind": {
+      "cli": "CLI",
+      "mobile": "Mobile",
+      "node": "Node"
+    },
+    "expires": "expires {{when}}",
+    "revoke": "Revoke",
+    "revoked": "Pairing revoked"
   },
   "securityPage": {
     "session": {
@@ -1581,6 +1597,7 @@
       "connected": "Connected",
       "enabled": "Enabled",
       "disabled": "Disabled",
+      "failing": "Failing ({{streak}})",
       "test": "Test",
       "sending": "Sending...",
       "testOk": "Test notification sent.",
@@ -2014,7 +2031,13 @@
       "deviceRemoving": "Removing...",
       "deviceRemoveLabel": "Remove trusted device {{device}}",
       "deviceConfirmTitle": "Remove trusted device {{device}}?",
-      "deviceConsequence": "That device must be approved again the next time it signs in."
+      "deviceConsequence": "That device must be approved again the next time it signs in.",
+      "changedNetwork": "Changed network",
+      "bindingReason": {
+        "network_changed": "The network changed since this session signed in.",
+        "browser_changed": "The browser changed since this session signed in.",
+        "network_and_browser_changed": "The network and browser changed since this session signed in."
+      }
     },
     "providers": {
       "title": "Linked sign-in providers",
@@ -2164,11 +2187,6 @@
     "routeCount_one": "{{count}} route",
     "routeCount_other": "{{count}} routes",
     "noMatch": "No routes match \"{{filter}}\"."
-  },
-  "importPlatformPage": {
-    "title": "Import from another platform",
-    "description": "Bring apps and databases over from Coolify, Dokploy or CapRover. Databases and volumes start empty, and re-running skips what was already imported.",
-    "checklistLink": "Open the migration checklist"
   },
   "builtInRegistryPage": {
     "title": "Container registry",
@@ -2756,6 +2774,8 @@
     "description": "One health check for this server: Docker, disk, ports, certificates, backups, nodes and more. The CLI doctor command runs the same checks.",
     "guide": "Doctor guide",
     "rerun": "Re-run checks",
+    "download": "Download diagnostics",
+    "downloadFailed": "Could not build the diagnostics bundle: {{error}}",
     "filterLabel": "Filter checks by status",
     "filter": {
       "all": "All",
@@ -4600,5 +4620,10 @@
     "fromTo": "{{before}} to {{after}}",
     "unsized": "Not sized (no CPU and memory limits): {{names}}",
     "note": "Estimate only, not a bill. Declared limits against reference rates, and a first fit capacity check."
-  }
+  },
+  "alertHistoryLabel": "Alert history",
+  "alertHistoryEmptyTitle": "No alert history yet",
+  "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
+  "alertHistoryFilterOutcome": "Filter by outcome",
+  "alertHistoryFilterEvent": "Filter by event"
 }

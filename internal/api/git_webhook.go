@@ -93,7 +93,8 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !verifyGitPushWebhookAuth(secret, body, r.Header) {
+	verified, usedOld, graceUntil := rt.verifyWebhookWithGrace(r.Context(), name, secret, body, r.Header)
+	if !verified {
 		rt.logger.Warn("api: git push webhook: signature verification failed", slog.String("name", name), slog.String("remote_addr", r.RemoteAddr))
 		rt.saveWebhookDelivery(r.Context(), name, provider, eventType, headerFields, false, true, http.StatusUnauthorized, body, "invalid signature", "")
 		writeError(w, http.StatusUnauthorized, "invalid signature")
@@ -102,27 +103,44 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 
 	deliveryID := webhookDeliveryID(r.Header)
 	if dup := rt.duplicateWebhookDelivery(r.Context(), name, deliveryID); dup != nil {
-		rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, true, dup.StatusCode, body, "", webhookNoteDuplicate, deliveryID, "")
-		w.WriteHeader(dup.StatusCode)
-		_, _ = fmt.Fprintf(w, "%s of %s\n", webhookNoteDuplicate, dup.ID)
+		rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, true, dup.StatusCode, body, "", withOldSecretNote(webhookNoteDuplicate, usedOld), deliveryID, "")
+		// 200 so the provider stops retrying; the original outcome stays in the log.
+		w.WriteHeader(http.StatusOK)
+		_, _ = fmt.Fprintf(w, "%s ignored\n", webhookNoteDuplicate)
 		return
 	}
 
+	// The id claim stops two concurrent identical deliveries from both deploying; it is released with the body claim.
+	idKey := ""
+	if deliveryID != "" {
+		idKey = "git-delivery|" + name + "|" + deliveryID
+		if !rt.webhookBodies.claim(idKey, time.Now(), rt.webhookReplayWindow(r.Context())) {
+			rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, true, http.StatusOK, body, "", withOldSecretNote(webhookNoteDuplicate, usedOld), deliveryID, "")
+			w.WriteHeader(http.StatusOK)
+			_, _ = fmt.Fprintf(w, "%s ignored\n", webhookNoteDuplicate)
+			return
+		}
+	}
 	bodyKey := webhookBodyKey(provider+"|"+eventType, name, body)
 	if rt.webhookReplayEnabled(r.Context()) && !rt.webhookBodies.claim(bodyKey, time.Now(), rt.webhookReplayWindow(r.Context())) {
+		rt.webhookBodies.release(idKey)
 		rt.logger.Warn("api: git push webhook: replayed body ignored", slog.String("name", name), slog.String("provider", provider))
-		rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, true, http.StatusOK, body, "", webhookNoteReplayedBody, deliveryID, "")
+		rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, true, http.StatusOK, body, "", withOldSecretNote(webhookNoteReplayedBody, usedOld), deliveryID, "")
 		w.WriteHeader(http.StatusOK)
 		_, _ = fmt.Fprintf(w, "%s\n", webhookNoteReplayedBody)
 		return
 	}
 
+	if usedOld {
+		rt.noteOldSecretUsed(r.Context(), r, name, graceUntil)
+	}
 	pctx, outcome := withWebhookOutcome(r.Context())
 	pctx, gated := withCIGateMark(pctx)
 	status, message := rt.processGitPushWebhookPayload(pctx, name, *gs, body, r.Header)
 	// Only a delivery that started a deploy keeps its claim; rejected or ignored ones stay retryable.
 	if (status >= http.StatusBadRequest || outcome.AttemptID == "") && !gated.Load() {
 		rt.webhookBodies.release(bodyKey)
+		rt.webhookBodies.release(idKey)
 	}
 	deliveryErr, deliveryNote := "", ""
 	if status >= http.StatusBadRequest {
@@ -130,7 +148,7 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 	} else {
 		deliveryNote = webhookDeliveryNote(message)
 	}
-	rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, true, status, body, deliveryErr, deliveryNote, deliveryID, outcome.AttemptID)
+	rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, true, status, body, deliveryErr, withOldSecretNote(deliveryNote, usedOld), deliveryID, outcome.AttemptID)
 	if outcome.AttemptID != "" {
 		rt.kickDeployQueue(r.Context())
 	}

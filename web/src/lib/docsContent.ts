@@ -4,10 +4,13 @@
 // 560kB docs tree from blowing the per-chunk bundle budget. Keys come back
 // relative to this file ("../../../docs/getting-started.md"); normalized
 // to the same doc-relative path used everywhere else ("getting-started.md").
-const rawLoaders = import.meta.glob('../../../docs/**/*.md', {
-  query: '?raw',
-  import: 'default',
-}) as Record<string, () => Promise<string>>
+const rawLoaders = import.meta.glob(
+  ['../../../docs/**/*.md', '!../../../docs/how-to/**'],
+  {
+    query: '?raw',
+    import: 'default',
+  },
+) as Record<string, () => Promise<string>>
 
 const loadersByFile = new Map<string, () => Promise<string>>()
 for (const [key, loader] of Object.entries(rawLoaders)) {

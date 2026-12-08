@@ -116,6 +116,9 @@ func (req externalDatabaseRequest) conn() extdb.Conn {
 
 // validateExternalConn applies the address policy, including the DNS check.
 func (rt *Router) validateExternalConn(ctx context.Context, c *extdb.Conn) error {
+	if docker.IsReservedNetwork(c.Network) {
+		return fmt.Errorf("network %q: %w", c.Network, docker.ErrReservedNetwork)
+	}
 	policy := extdb.PolicyFromEnv()
 	if err := c.Validate(policy); err != nil {
 		return err

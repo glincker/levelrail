@@ -7,6 +7,7 @@
 package webpush
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -221,7 +222,8 @@ func (s *Sender) Send(ctx context.Context, title, body string, audience alerting
 		go func() {
 			defer wg.Done()
 			defer func() { <-slots }()
-			err := s.sendOne(ctx, sub, payload)
+			// The push library pads into the slice's spare capacity, so each send needs its own copy.
+			err := s.sendOne(ctx, sub, bytes.Clone(payload))
 			mu.Lock()
 			defer mu.Unlock()
 			if err != nil {

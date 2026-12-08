@@ -175,7 +175,7 @@ func TestGitPushToProtectedAppIsHeldThenBuiltFromMirror(t *testing.T) {
 	if rec := serve(rt, authedRequest(t, approver, http.MethodPost, "/api/v1/deploy-approvals/"+pending[0].ID+"/approve", "")); rec.Code != http.StatusOK {
 		t.Fatalf("approve = %d %s", rec.Code, rec.Body.String())
 	}
-	if b.callCount() != 1 || b.files["hello.txt"] != "one" {
+	if b.callCount() != 1 || b.pushedHello() != "one" {
 		t.Fatalf("after approval calls=%d files=%v, want the pushed content", b.callCount(), b.files)
 	}
 	if refs := heldRefs(t, rt, "web"); len(refs) != 0 {

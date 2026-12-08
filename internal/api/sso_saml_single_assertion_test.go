@@ -168,7 +168,7 @@ func TestSAMLLinkedRootAccountIsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	id, flow = h.start()
-	wantSAMLError(t, h.post(flow, h.respond(id, "nid-up", "up@example.com")), samlErrRootLink)
+	wantSAMLError(t, h.post(flow, h.respond(id, "nid-up", "up@example.com")), samlErrNotProvisioned)
 }
 
 func TestSAMLRefusedSignInLeavesNoIdentityRows(t *testing.T) {

@@ -55,7 +55,7 @@
     "email": "Email (optional)",
     "emailHint": "Leave empty for a single use link anyone holding it can redeem.",
     "role": "Role",
-    "expires": "Expires in hours (optional)",
+    "expires": "Expires in",
     "submit": "Create invite",
     "created": "Invite created. Copy the link now, it is not shown again.",
     "copy": "Copy link",
@@ -69,6 +69,13 @@
       "accepted": "Accepted",
       "revoked": "Revoked",
       "expired": "Expired"
+    },
+    "projects": "Projects the invite lands on",
+    "expiryDefault": "Default",
+    "expiry": {
+      "h24": "24 hours",
+      "h72": "72 hours",
+      "h168": "7 days"
     }
   },
   "events": {
@@ -159,5 +166,24 @@
     "clear": "Clear defaults",
     "saved": "Environment defaults saved",
     "cleared": "Environment defaults cleared"
+  },
+  "access": {
+    "button": "View access",
+    "action": "View access for {{name}}",
+    "title": "Access for {{name}}",
+    "hint": "What this account can do per project and app. Hover a No for the reason.",
+    "loading": "Loading access...",
+    "empty": "No projects are visible for this account.",
+    "resource": "Project and app",
+    "allowed": "{{ability}}: allowed",
+    "denied": "{{ability}}: denied",
+    "no": "No",
+    "abilities": {
+      "read": "Read",
+      "deploy": "Deploy",
+      "write": "Write",
+      "read_sensitive": "Read secrets",
+      "write_sensitive": "Write secrets"
+    }
   }
 }

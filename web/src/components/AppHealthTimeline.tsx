@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ActivityGlassIcon } from '@thesvg/ui-react'
 import { deployAttemptsQueryOptions } from '../queries/deployAttempts'
 import { useMetricSeries } from '../queries/metrics'
+import { restartTimestamps } from '../lib/restartSamples'
 import { resolveTimeRange, type TimeRangeKey } from '../lib/timeRange'
 import {
   buildHealthTimeline,
@@ -190,8 +191,8 @@ export function AppHealthTimeline({ appName }: { appName: string }) {
     () =>
       buildHealthTimeline({
         attempts: attemptsQuery.data ?? [],
-        restartTimes: (restartsQuery.data?.points ?? []).map((p) =>
-          Date.parse(p.timestamp),
+        restartTimes: restartTimestamps(restartsQuery.data?.points ?? []).map(
+          (ts) => Date.parse(ts),
         ),
         from: range.from.getTime(),
         to: range.to.getTime(),

@@ -114,6 +114,7 @@ func (rt *Router) fillInstallState(ctx context.Context, out *updatePreflightReso
 	out.DBSchema, out.LatestSchema = optInt(dbSchema), optInt(latestSchema)
 	out.MigrationsToApply = optInt(st.Migrations)
 	out.RestorePointFirst = st.State == UpdateStateUpgradeAvailable
+	out.RestorePointPrune = rt.restorePointPrune(ctx)
 	out.VerifyWindowSeconds = int(upgradeVerifyWindow().Seconds())
 	for v := range rt.retainedByVersion() {
 		if v == out.CurrentVersion {

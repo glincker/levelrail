@@ -22,6 +22,7 @@ import {
   useRemovePluginKey,
   type PluginKey,
 } from '../../queries/plugins'
+import { formatDateTime } from '@/lib/formatDate'
 
 export function TrustedKeysCard() {
   const { t } = useTranslation('plugins')
@@ -65,7 +66,7 @@ export function TrustedKeysCard() {
                   <TableCell>
                     <code className="text-xs break-all">{k.key_id}</code>
                   </TableCell>
-                  <TableCell>{new Date(k.added_at).toLocaleString()}</TableCell>
+                  <TableCell>{formatDateTime(new Date(k.added_at))}</TableCell>
                   <TableCell className="text-right">
                     <Button
                       type="button"

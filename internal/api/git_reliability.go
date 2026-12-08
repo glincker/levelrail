@@ -150,6 +150,7 @@ func (rt *Router) gitSourceResourceFor(ctx context.Context, g store.GitSource, h
 	st := rt.gitSourceWebhookStatus(ctx, name)
 	res := toGitSourceResource(g, hasToken, st.URL)
 	res.WebhookURLWarning, res.WebhookURLSource = st.Warning, st.Source
+	res.WebhookSecretGraceUntil = formatGraceUntil(rt.webhookGraceUntil(ctx, name))
 	res.Connection = rt.gitSourceConnectionState(ctx, g.ConnectionID)
 	if rt.gitRel == nil {
 		return res

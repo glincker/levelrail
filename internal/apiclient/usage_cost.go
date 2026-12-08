@@ -123,3 +123,45 @@ func (c *Client) SetUsageBudget(ctx context.Context, scope, scopeID string, mont
 func (c *Client) DeleteUsageBudget(ctx context.Context, id string) error {
 	return c.del(ctx, "/api/v1/usage/budgets/"+PathEscape(id))
 }
+
+// CostMonthly is GET /api/v1/costs/monthly.
+type CostMonthly struct {
+	Month    string  `json:"month"`
+	Currency string  `json:"currency"`
+	Total    float64 `json:"total"`
+	Projects []struct {
+		ProjectID string  `json:"project_id"`
+		Project   string  `json:"project"`
+		Total     float64 `json:"total"`
+		Apps      []struct {
+			Kind  string  `json:"kind"`
+			Name  string  `json:"name"`
+			Total float64 `json:"total"`
+		} `json:"apps"`
+	} `json:"projects"`
+}
+
+// GetCostMonthly calls GET /api/v1/costs/monthly.
+func (c *Client) GetCostMonthly(ctx context.Context, month string) (CostMonthly, error) {
+	path := "/api/v1/costs/monthly"
+	return getJSON[CostMonthly](ctx, c, path+monthQuery(month, false))
+}
+
+// DownloadCostMonthlyCSV calls GET /api/v1/costs/monthly?format=csv.
+func (c *Client) DownloadCostMonthlyCSV(ctx context.Context, month string) ([]byte, error) {
+	return c.downloadRaw(ctx, "/api/v1/costs/monthly"+monthQuery(month, true))
+}
+
+func monthQuery(month string, csv bool) string {
+	v := url.Values{}
+	if month != "" {
+		v.Set("month", month)
+	}
+	if csv {
+		v.Set("format", "csv")
+	}
+	if len(v) == 0 {
+		return ""
+	}
+	return "?" + v.Encode()
+}

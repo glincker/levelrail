@@ -1,0 +1,65 @@
+{
+  "title": "Cloudflare Tunnel",
+  "pageDescription": "无需开放入站端口即可将此控制平面公开到互联网。",
+  "description": "此服务器上的连接器会主动连接到您的 Cloudflare 账户。哪个主机名访问哪个服务在 Cloudflare 中设置。",
+  "state": {
+    "connected": "已连接",
+    "connecting": "连接中",
+    "error": "错误",
+    "off": "已关闭",
+    "degraded": "降级"
+  },
+  "steps": {
+    "title": "设置步骤",
+    "create": "在 Cloudflare 中进入 Networking > Tunnels 并创建隧道。",
+    "openCloudflare": "打开 Cloudflare",
+    "copy": "复制隧道令牌（只复制令牌，不是整条安装命令）。",
+    "paste": "粘贴到下方并保存。",
+    "route": "在隧道中打开 Routes > Add route > Published application，并使用以下服务 URL 之一：",
+    "appsLabel": "应用",
+    "dashboardLabel": "控制台",
+    "originNote": "对于 https URL，请将 Origin Server Name 设为您的域名。如果控制台仅监听 127.0.0.1，控制台 URL 无法使用，请改走应用 URL。"
+  },
+  "form": {
+    "tokenLabel": "隧道令牌",
+    "tokenPlaceholder": "粘贴隧道令牌",
+    "tokenStored": "已保存令牌。留空则保持不变。",
+    "tokenMissing": "尚未保存令牌。",
+    "tokenRequired": "启用 Cloudflare Tunnel 需要隧道令牌。",
+    "enabled": "启用",
+    "enabledHint": "运行您隧道的连接器。",
+    "enabledAria": "启用 Cloudflare Tunnel",
+    "save": "保存",
+    "saving": "保存中...",
+    "masterKey": "此控制平面需要主密钥才能使用 Cloudflare Tunnel。"
+  },
+  "toast": {
+    "saved": "Cloudflare Tunnel 设置已保存。",
+    "disconnected": "Cloudflare Tunnel 已断开。"
+  },
+  "disconnect": {
+    "title": "断开 Cloudflare Tunnel？",
+    "stops": "经此隧道的主机名将无法再访问此服务器。",
+    "token": "已保存的令牌会被删除，重新连接需要再次粘贴。",
+    "cloudflare": "隧道及其 DNS 记录会保留在 Cloudflare 中，需在那里删除。",
+    "confirm": "断开连接",
+    "pending": "正在断开..."
+  },
+  "firewall": {
+    "title": "已连接但访问者看到 502？",
+    "body": "ufw 等主机防火墙可能会阻止连接器网络访问此服务器，此时连接器日志会显示连接超时。请放行路由使用的端口："
+  },
+  "logs": {
+    "show": "查看连接器日志",
+    "hide": "隐藏连接器日志",
+    "refresh": "刷新",
+    "loading": "加载中...",
+    "label": "连接器日志",
+    "empty": "暂无日志输出。",
+    "unavailable": "没有正在运行的连接器，因此没有日志。"
+  },
+  "blocked": {
+    "title": "访问者无法访问此服务器",
+    "body": "Cloudflare 已连接，但此主机上的防火墙阻止了连接器网络 {{network}}（子网 {{subnet}}）。请在服务器上运行以下命令，或在防火墙中添加相同的规则。系统不会代为执行，下次检查后此提示会消失。"
+  }
+}

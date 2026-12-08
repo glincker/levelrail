@@ -12,7 +12,11 @@ import './lib/appearanceBoot'
 import './lib/density'
 import './lib/pageWidth'
 import './lib/pwaInstall'
-import { isUnauthorized, shouldRetryQuery } from './lib/apiError'
+import {
+  isUnauthorized,
+  retryDelayForQuery,
+  shouldRetryQuery,
+} from './lib/apiError'
 import { toastMutationError } from './lib/mutationErrorToast'
 import { clearStoredUsername, getStoredUsername } from './lib/authStore'
 import {
@@ -92,6 +96,7 @@ const queryClient = new QueryClient({
       staleTime: 10_000,
       gcTime: 5 * 60_000,
       retry: shouldRetryQuery,
+      retryDelay: retryDelayForQuery,
     },
   },
 })

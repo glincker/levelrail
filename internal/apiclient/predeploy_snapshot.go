@@ -33,6 +33,20 @@ type RollbackWithDataResult struct {
 	DeployID   string              `json:"deploy_id"`
 	RollbackTo string              `json:"rollback_to"`
 	Snapshots  []PredeploySnapshot `json:"snapshots"`
+	// KeptDatabases are the previous databases, untouched so the app can be pointed back.
+	KeptDatabases []string                  `json:"kept_databases,omitempty"`
+	DryRun        bool                      `json:"dry_run,omitempty"`
+	Preview       []RollbackDataPreviewItem `json:"preview,omitempty"`
+}
+
+// RollbackDataPreviewItem is what a data rollback leaves behind for one database.
+type RollbackDataPreviewItem struct {
+	Database             string `json:"database"`
+	SnapshotAt           string `json:"snapshot_at"`
+	SnapshotSizeBytes    int64  `json:"snapshot_size_bytes"`
+	MinutesSinceSnapshot int64  `json:"minutes_since_snapshot"`
+	WritesSince          string `json:"writes_since"`
+	NewDatabase          string `json:"new_database"`
 }
 
 // GetPredeploySnapshotSettings calls GET /api/v1/apps/{name}/predeploy-snapshot.
@@ -53,8 +67,10 @@ func (c *Client) ListPredeploySnapshots(ctx context.Context, app string) ([]Pred
 }
 
 // RollbackWithData calls POST /api/v1/apps/{name}/deploys/{deployId}/rollback-with-data.
-func (c *Client) RollbackWithData(ctx context.Context, app, deployID string) (RollbackWithDataResult, error) {
+// confirm is the typed app name; dryRun returns the preview and changes nothing.
+func (c *Client) RollbackWithData(ctx context.Context, app, deployID, confirm string, dryRun bool) (RollbackWithDataResult, error) {
 	var out RollbackWithDataResult
-	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(app)+"/deploys/"+PathEscape(deployID)+"/rollback-with-data", nil, &out)
+	body := map[string]any{"confirm": confirm, "dry_run": dryRun}
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(app)+"/deploys/"+PathEscape(deployID)+"/rollback-with-data", body, &out)
 	return out, err
 }

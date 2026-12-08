@@ -28,6 +28,7 @@ import {
 } from './chartRegistry'
 import type { MonitoringState } from './monitoringState'
 import { isInactive } from './monitoringState'
+import { formatDateTime } from '@/lib/formatDate'
 
 // Lazy chunk: recharts stays out of the first load of the database routes.
 
@@ -44,7 +45,7 @@ function Tip({
   return (
     <div className="rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground tabular-nums shadow-md">
       <p className="mb-1 font-medium">
-        {new Date(Number(label)).toLocaleString()}
+        {formatDateTime(new Date(Number(label)))}
       </p>
       {payload.map((p) => (
         <p key={String(p.dataKey)} className="flex justify-between gap-4">

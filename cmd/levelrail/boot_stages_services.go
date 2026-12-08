@@ -40,6 +40,7 @@ import (
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
+	"github.com/glincker/levelrail/internal/tunnelpeer"
 	"github.com/glincker/levelrail/internal/webhook"
 )
 
@@ -234,8 +235,8 @@ func (s *bootState) wireRouter() {
 		logger: logger, b: b, db: db, telemetryDB: telemetryDB, alertingDB: alertingDB,
 		secretsManager: secretsManager, masterKeyFilePath: masterKeyFilePath, webhookHandler: webhookHandler,
 		client: client, builder: builder, buildClient: s.buildClient, deployRecorder: deployRecorder, logBroadcaster: logBroadcaster,
-		deployDispatcher: deployDispatcher, backupRunner: backupRunner, backupVerifyRunner: backupVerifyRunner,
-		agentRegistry: agentRegistry, agentCAFingerprint: agentCA.Fingerprint(), emailSender: emailSender,
+		deployDispatcher: deployDispatcher, actionLinks: s.actionLinks, backupRunner: backupRunner, backupVerifyRunner: backupVerifyRunner,
+		agentRegistry: agentRegistry, agentCAFingerprint: agentCA.Fingerprint(), agentCANotAfter: agentCA.NotAfter(), emailSender: emailSender,
 		scheduledTaskRunner: scheduledTaskRunner, functionQueue: s.functionQueue, engine: engine, ingressDriver: ingressDriver,
 		pushVAPIDPublicKey: pushVAPIDPublicKey,
 	})
@@ -478,7 +479,7 @@ func (s *bootState) startReconciler() {
 		}
 		return ""
 	})
-	restartBackoff := newRestartBackoff(logger)
+	restartBackoff := s.crashBackoff(logger)
 	wireRestartQuarantine(ctx, restartBackoff, db, s.alertingDB, logger)
 	s.apiRouter.SetCrashBreaker(restartBackoff)
 	agentTunnels := startAgentTunnels(s.agentServer, dataDirFromEnv(), logger, s.later)
@@ -490,6 +491,8 @@ func (s *bootState) startReconciler() {
 		dockerAPI = gs
 		s.later(gs.Close)
 	}
+	// The ingress adds or drops its tunnel handler, so a switch must not wait for the resync.
+	tunnelpeer.SetOnToggle(func() { engine.NudgeController("ingress") })
 	sourceDeps := dynamicSourceDeps{
 		dockerAPI:                    dockerAPI,
 		spreadPlan:                   routerSpreadPlanner(s.apiRouter),
@@ -647,6 +650,14 @@ func cloudRunBase(engineDir string) string {
 		return ""
 	}
 	return dir
+}
+
+// crashBackoff returns the one shared restart backoff, created on first use so alerting can observe it.
+func (s *bootState) crashBackoff(logger *slog.Logger) *application.RestartBackoff {
+	if s.restartBackoff == nil {
+		s.restartBackoff = newRestartBackoff(logger)
+	}
+	return s.restartBackoff
 }
 
 // liveness returns the one shared liveness tracker, created on first use so alerting can observe it.

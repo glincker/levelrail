@@ -3,9 +3,12 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 
@@ -122,5 +125,44 @@ func TestPasskeyRegistrationPrefersResidentKey(t *testing.T) {
 	}
 	if body := rec.Body.String(); !strings.Contains(body, `"residentKey":"preferred"`) || !strings.Contains(body, `"requireResidentKey":false`) {
 		t.Fatalf("options do not ask for a preferred resident key: %s", body)
+	}
+}
+
+func TestPasskeyBeginAnswersEveryUsernameAlike(t *testing.T) {
+	h := newMFAHarness(t)
+	shape := func(username string) string {
+		t.Helper()
+		rec := doJSON(t, h.rt, http.MethodPost, signInBeginRoute, `{"username":"`+username+`"}`, nil)
+		var body struct {
+			SessionID string `json:"session_id"`
+			Options   struct {
+				PublicKey map[string]any `json:"publicKey"`
+			} `json:"options"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || body.SessionID == "" {
+			t.Fatalf("%s: %d %s", username, rec.Code, rec.Body.String())
+		}
+		keys := slices.Sorted(maps.Keys(body.Options.PublicKey))
+		return fmt.Sprintf("%d %v", rec.Code, keys)
+	}
+	unknown := shape("nobody@example.com")
+	without := shape(testAdminUsername)
+	h.registerPasskey("Laptop")
+	with := shape(testAdminUsername)
+	if unknown != without || unknown != with || !strings.HasPrefix(unknown, "200 ") || strings.Contains(unknown, "allowCredentials") {
+		t.Fatalf("unknown = %q, no passkey = %q, passkey = %q", unknown, without, with)
+	}
+}
+
+func TestPasskeyLoginBeginCountsEveryCall(t *testing.T) {
+	h := newMFAHarness(t)
+	// Set directly: the live settings source would replace an option's budget.
+	h.rt.tokenRedeemRateLimit = newAPIRateLimiter(3)
+	var last int
+	for range 4 {
+		last = doJSON(t, h.rt, http.MethodPost, signInBeginRoute, `{"discoverable":true}`, nil).Code
+	}
+	if last != http.StatusTooManyRequests {
+		t.Fatalf("fourth begin = %d, want 429", last)
 	}
 }

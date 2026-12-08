@@ -9,5 +9,6 @@ Subcommands: budget
 ```
 Usage:
   levelrail-cli certs budget [flags]
+  levelrail-cli certs ct [--run] [flags]
 ```
 

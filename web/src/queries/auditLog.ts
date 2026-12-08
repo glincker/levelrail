@@ -9,6 +9,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
+import { toCsv } from '../lib/csvExport'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
 
@@ -196,10 +197,6 @@ export function parseCsv(text: string): string[][] {
   return rows
 }
 
-function csvCell(v: string): string {
-  return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
-}
-
 const CSV_ID_COLUMN = 0
 const CSV_TIME_COLUMN = 9
 
@@ -265,7 +262,7 @@ export async function fetchAuditLogCsvAll(
     before = cursor
   }
   const all = header ? [header, ...out] : out
-  return all.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'
+  return toCsv(all)
 }
 
 export function auditLogQueryOptions(before?: string, clientKind?: string) {
@@ -409,4 +406,31 @@ export const auditAnchorStatusQueryOptions = () =>
     retry: false,
     refetchInterval: (query) =>
       query.state.error ? false : AUDIT_ANCHOR_REFETCH_MS,
+  })
+
+export interface AuditAnchorKey {
+  algorithm: string
+  key_id: string
+  public_key: string
+  fingerprint: string
+  install_id: string
+}
+
+export async function fetchAuditAnchorKey(): Promise<AuditAnchorKey> {
+  const res = await fetch('/api/v1/audit-log/anchor-key')
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `audit anchor key failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as AuditAnchorKey
+}
+
+export const auditAnchorKeyQueryOptions = () =>
+  queryOptions({
+    queryKey: [...auditLogKeys.all, 'anchor-key'] as const,
+    queryFn: fetchAuditAnchorKey,
+    retry: false,
+    staleTime: Infinity,
   })

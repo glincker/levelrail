@@ -51,3 +51,12 @@ func (db *DB) DecideInstallIsNew(ctx context.Context, hasHistory func(context.Co
 	}
 	return true, nil
 }
+
+// SleepStackKeptOff reports an install that already slept apps before stack sleep became the default.
+func (db *DB) SleepStackKeptOff(ctx context.Context) (bool, error) {
+	var off bool
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM install_traits WHERE name = 'sleep_stack' AND value = 'off')`).Scan(&off); err != nil {
+		return false, fmt.Errorf("store: read sleep stack trait: %w", err)
+	}
+	return off, nil
+}

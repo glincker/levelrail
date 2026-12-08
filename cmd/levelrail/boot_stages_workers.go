@@ -161,6 +161,8 @@ func (s *bootState) startAlerting() {
 	telemetryDB := s.telemetryDB
 	// WithRecorder also persists restarts as a container_restart_count sample for the metrics dashboard.
 	restartTracker := alerting.NewRestartTracker().WithRecorder(telemetryDB, logger)
+	s.crashBackoff(logger).SetIdleObserver(restartTracker.Forget)
+	apiRouter.SetRestartCounter(restartTracker)
 	go func() {
 		if err := restartTracker.Run(ctx, resilientEventSource{client, logger}, db, restartTrackerResyncInterval, logger); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("alerting restart tracker stopped", slog.String("error", err.Error()))
@@ -181,7 +183,7 @@ func (s *bootState) startAlerting() {
 		db, nodeCPUThreshold(logger), nodeMemoryThreshold(logger), db, apiRouter, domainHealthCheckInterval(logger),
 		db, backupMissingGracePeriod(logger), alertingNewNotifier, logger)
 	appHealth := alerting.NewAppHealthTracker()
-	alertingEngine.SetAppHealth(appHealth)
+	alertingEngine.SetAppHealth(alerting.WithFailedWakes(appHealth, db))
 	canary.SetDefaultSignals(alerting.NewCanarySignals(appHealth, alertingDB))
 	s.liveness().SetObserver(func(container, service string, unhealthy bool, failures int, at time.Time) {
 		appHealth.Record(container, service, unhealthy, failures, at)
@@ -314,6 +316,7 @@ func (s *bootState) startAlerting() {
 	runCostBudgets(ctx, apiRouter)
 	runAutoscaler(ctx, apiRouter, autoscale.IntervalFromEnv(autoscale.OSEnv))
 	alertingEngine.SetChanges(withLogSignatures(changes.New(db, db, db, logger), alertingFederator), alertDashboardLink())
+	alertingEngine.SetActionLinks(s.actionLinks)
 	noiseControl := alerting.NewNoiseControl(alertNoiseConfig(logger, apiRouter.RuntimeSettings()), alertingDB, db, logger)
 	if runner := wireAnalysisHook(noiseControl, db, alertingFederator, alertingDB, logger); runner != nil {
 		apiRouter.SetAnalysisRunner(runner)
@@ -474,9 +477,24 @@ func (s *bootState) startSchedulers() {
 	appSleepScheduler := &appsleep.Scheduler{
 		Sleep: db, Apps: db, Traffic: telemetryDB, Nudger: engine, Events: db, Logger: logger, Cfg: sleepCfg,
 		Metrics: telemetryDB, Breakdowns: telemetryDB, Conns: portWake, Ops: db, Fleet: db, PortWake: portWake, PortSync: portWake,
+		UsageWindow: func(c context.Context) time.Duration {
+			return time.Duration(apiRouter.RuntimeSettings().Limit(c, runtimesettings.KeyAppSleepUsageWindowMinutes)) * time.Minute
+		},
+	}
+	if keptOff, err := db.SleepStackKeptOff(ctx); err != nil || keptOff {
+		// A read failure also keeps per service sleep: it never stops more than before.
+		if err != nil {
+			logger.Warn("app sleep: read stack default failed", slog.String("error", err.Error()))
+		}
+		if err := apiRouter.RuntimeSettings().SetDefault(runtimesettings.KeySleepStack, "false"); err != nil {
+			logger.Warn("app sleep: keep per service default failed", slog.String("error", err.Error()))
+		}
 	}
 	appsleep.SetStackSource(func(c context.Context) bool {
 		return apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeySleepStack)
+	})
+	appsleep.SetRouteWaitSource(func(c context.Context) time.Duration {
+		return apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyAppSleepRouteWait)
 	})
 	apiRouter.SetSleepRuntime(portWake, appSleepScheduler)
 	go func() {
@@ -604,12 +622,23 @@ func (s *bootState) startSchedulers() {
 		}
 	}()
 
+	// Certificate Transparency look-ups for managed domains; idle until ct_watch.enabled is on.
+	go func() {
+		if err := apiRouter.RunCTWatch(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("ct watch stopped", slog.String("error", err.Error()))
+		}
+	}()
+
+	anchorSigner := loadAnchorSigner(ctx, logger, s.secretsManager, s.apiRouter)
 	// Publishes the signed audit chain head off the box; does nothing unless APP_AUDIT_ANCHOR_* is set.
 	if cfg := auditanchor.ConfigFromEnv(os.LookupEnv); cfg.Enabled() {
-		go auditanchor.New(cfg, db, logger).Run(ctx)
+		pub := auditanchor.New(cfg, db, logger)
+		pub.SetSigner(anchorSigner)
+		go pub.Run(ctx)
 	}
 	// Webhook export of each new checkpoint; the URL is a live runtime setting and empty means off.
 	anchorExp := auditanchor.NewExporter(auditanchor.ExportConfigFromEnv(os.LookupEnv), auditanchor.ConfigFromEnv(os.LookupEnv).Interval, db, apiRouter.RuntimeSettings(), logger)
+	anchorExp.SetSigner(anchorSigner)
 	apiRouter.SetAnchorStatus(anchorExp.Status)
 	go anchorExp.Run(ctx)
 	// Dead man's switch: pings an operator URL so an external monitor pages when the control plane goes silent. Empty URL means off.
@@ -655,6 +684,9 @@ func (s *bootState) startSchedulers() {
 			logger.Error("git credential refresh stopped", slog.String("error", err.Error()))
 		}
 	}()
+
+	// Lists provider accounts on a timer so machine state and node links stay current; idle when the interval is 0.
+	apiRouter.StartProviderPoolRefresh(ctx)
 
 	// Token expiry reminders and revocation of rotated tokens after their grace.
 	apiRouter.StartTokenExpiryReminders(ctx)

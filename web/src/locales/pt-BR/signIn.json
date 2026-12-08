@@ -22,18 +22,18 @@
   },
   "approval": {
     "waitingTitle": "Aprove este acesso",
-    "waitingHint": "Sua senha está certa, mas este navegador é novo. Abra um painel em que você já esteja conectado, escolha Aprovar e digite este número. Ou execute {{cli}} lá.",
+    "waitingHint": "A senha está certa, mas este navegador é novo. Aprove em um painel onde você já entrou e digite este número.",
     "matchLabel": "Digite este número ao aprovar",
-    "reference": "Solicitação {{id}}",
     "denied": "O acesso foi negado a partir de outra sessão.",
-    "expired": "Ninguém aprovou o acesso a tempo. Volte e entre de novo para gerar uma nova solicitação.",
-    "alternative": "Sem outro dispositivo à mão? Entre com um código enviado para o seu e-mail.",
+    "expired": "Esta solicitação de acesso expirou.",
     "back": "Voltar ao login",
     "matchAria": "Número de confirmação {{number}}",
     "countdown": "Expira em {{time}}",
-    "hostTitle": "Nenhum outro dispositivo conectado? Aprove pelo servidor",
-    "hostHint": "Execute isto na máquina que roda o plano de controle, como o usuário dono do diretório de dados dele. Você não precisa de e-mail nem de outra sessão.",
-    "alternativeNoEmail": "Este servidor não tem e-mail configurado. Um código só aparece em um painel em que você já esteja conectado. Caso contrário, aprove pelo servidor, acima."
+    "serverTitle": "Ou execute no servidor",
+    "serverNote": "Instalação própria sem o serviço padrão? Adicione APP_DATA_DIR=/path/to/data depois de sudo.",
+    "vmNote": "Execute dentro da VM: {{command}}",
+    "startAgain": "Começar de novo",
+    "reconnecting": "Reconectando..."
   },
   "twoFactor": {
     "codeLabel": "Código do autenticador",
@@ -100,7 +100,10 @@
     "studioLabel": "GLINR Studios (abre em uma nova aba)"
   },
   "passkey": {
-    "discoverable": "Entrar com uma passkey"
+    "discoverable": "Entrar com uma passkey",
+    "cancelled": "A solicitação de passkey foi fechada.",
+    "timeout": "A solicitação de passkey expirou.",
+    "retry": "Tentar novamente"
   },
   "approvalCard": {
     "title": "Aprovar este acesso?",
@@ -317,11 +320,14 @@
     "signingIn": "Entrando..."
   },
   "otherWays": {
-    "title": "Outras formas de entrar",
+    "label": "Outras formas de entrar",
+    "code": "Usar um código",
+    "terminal": "Usar seu terminal",
+    "terminalNeeds": "Só funciona se a CLI já estiver conectada a este servidor.",
+    "terminalOpens": "Uma aba do navegador abre já conectada.",
+    "terminalFallback": "A CLI ainda não está conectada? Conecte:",
     "noEmail": "O e-mail não está configurado aqui, então um código de acesso só chega a um painel já conectado. Caso contrário, use sua senha, seu terminal ou o host do servidor.",
-    "desktop": "Entrar com este Mac",
-    "terminal": "Em um terminal já conectado, execute:",
-    "host": "Sem acesso? Quem tem acesso ao servidor pode recuperar a conta, veja o link de ajuda abaixo."
+    "desktop": "Entrar com este Mac"
   },
   "link": {
     "confirmTitle": "Entrar como {{email}}?",
@@ -332,5 +338,8 @@
     "switchBody": "Este navegador está conectado como {{current}}. Este link entra em outra conta, {{email}}. Ao mudar, sua sessão atual é encerrada.",
     "switch": "Trocar de conta",
     "stay": "Continuar conectado"
+  },
+  "setup": {
+    "tokenHint": "Exibido no fim da instalação. Para ver de novo, execute isto no servidor:"
   }
 }

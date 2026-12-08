@@ -78,6 +78,7 @@ type Input struct {
 const (
 	KindNodeReenroll            = "node_reenroll"
 	KindNodeFailure             = "node_failure"
+	KindNodeHostKey             = "node_host_key"
 	KindDeviceLogin             = "device_login"
 	KindDeviceLoginResolved     = "device_login_resolved"
 	KindApproval                = "approval"
@@ -89,6 +90,7 @@ const (
 	KindGitTokenExpiring        = "git_token_expiring"        //nolint:gosec // item kind name, not a credential
 	KindDataCopy                = "data_copy"
 	KindBackupOverdue           = "backup_overdue"
+	KindRestoreDrillFailed      = "restore_drill_failed"
 	KindInvites                 = "invites"
 	KindLoginCode               = "login_code"
 	KindLoginApproval           = "login_approval"
@@ -117,6 +119,7 @@ const (
 	KindDeployRefused           = "deploy_refused"
 	KindBuildQueuePaused        = "build_queue_paused"
 	KindEnvChanged              = "env_changed"
+	KindLogBudgetNear           = "log_budget_near"
 )
 
 func deviceLoginItems(devices []apiclient.DevicePendingLogin, now time.Time) []Item {
@@ -202,6 +205,9 @@ func diskItem(s apiclient.SystemStatusResource) (Item, bool) {
 // older than the control plane's minimum version.
 func nodeAgentItems(n apiclient.NodeResource, now time.Time) []Item {
 	var items []Item
+	if k := n.SSHHostKey; k != nil && k.Mismatch {
+		items = append(items, nodeHostKeyItem(n, k))
+	}
 	reenroll := n.Cert != nil && n.Cert.KeyOrigin == keyOriginReenroll
 	if reenroll {
 		items = append(items, nodeReenrollItem(n, now))
@@ -293,6 +299,14 @@ func Build(in Input) []Item {
 		}
 		if c.Renewal == "stalled" && c.Status != "expired" {
 			items = append(items, newItem(Warning, "cert_renewal", c.Domain, "renewal looks stalled, certificate expires "+c.NotAfter.Format("2006-01-02")+acmeReason(c)))
+		}
+	}
+	for _, c := range in.Certs {
+		switch c.OCSPStatus {
+		case "revoked":
+			items = append(items, newItem(Critical, "certificate_revoked", c.Domain, "the CA reports this certificate revoked (OCSP); request a new certificate"))
+		case "stale":
+			items = append(items, newItem(Warning, "certificate_ocsp", c.Domain, "the stored OCSP staple is past its next update; Caddy should refresh it, check outbound access to the CA"))
 		}
 	}
 	for _, c := range in.Doctor.Checks {

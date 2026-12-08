@@ -55,6 +55,9 @@
       "seed": "Seed: uma cópia do último backup de um banco de dados nomeado",
       "seedName": "Banco de dados de seed",
       "seedHint": "Vazio usa o banco de dados anexado ao app.",
+      "seedMask": "Require masked data",
+      "seedMaskHint": "Seed from a masked copy using the database's masking rules. Refused if it has none.",
+      "seedUnmaskedWarning": "Seeds real rows, add a mask profile.",
       "sharedWarning": "Todo preview, inclusive de branches não revisadas, pode ler e alterar os dados de produção."
     },
     "exposure": {

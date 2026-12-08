@@ -294,6 +294,9 @@ func decodeResponse(resp *http.Response, out any) error {
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		var coded apiErrorBody
 		_ = json.Unmarshal(data, &coded)
+		if coded.RequestID == "" {
+			coded.RequestID = resp.Header.Get("X-Request-Id")
+		}
 		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues}
 	}
 	if raw, ok := out.(*rawBody); ok {
@@ -1397,6 +1400,17 @@ func (c *Client) DisconnectCloudflareTunnel(ctx context.Context) (CloudflareTunn
 	return out, err
 }
 
+// GetCloudflareTunnelLogs calls GET /api/v1/settings/cloudflare-tunnel/logs; lines 0 uses the server default.
+func (c *Client) GetCloudflareTunnelLogs(ctx context.Context, lines int) (CloudflareTunnelLogsResource, error) {
+	var out CloudflareTunnelLogsResource
+	path := "/api/v1/settings/cloudflare-tunnel/logs"
+	if lines > 0 {
+		path += "?lines=" + strconv.Itoa(lines)
+	}
+	err := c.do(ctx, http.MethodGet, path, nil, &out)
+	return out, err
+}
+
 // GetVault calls GET /api/v1/settings/vault: the external Vault
 // integration's configured state, for resolving { vault: { path, key } }
 // app.yaml env vars.
@@ -2262,6 +2276,29 @@ func (c *Client) ListSecrets(ctx context.Context, name string) ([]SecretKeyResou
 	return out, err
 }
 
+// StaleSecretResource is one secret older than the rotation warning age.
+type StaleSecretResource struct {
+	Scope     string `json:"scope"`
+	Owner     string `json:"owner"`
+	Key       string `json:"key"`
+	UpdatedAt string `json:"updated_at"`
+	AgeDays   int    `json:"age_days"`
+}
+
+// StaleSecretsResponse is the response of GET /api/v1/secrets/stale.
+type StaleSecretsResponse struct {
+	MaxAgeDays int                   `json:"max_age_days"`
+	Total      int                   `json:"total"`
+	Items      []StaleSecretResource `json:"items"`
+}
+
+// StaleSecrets calls GET /api/v1/secrets/stale: names and set times only.
+func (c *Client) StaleSecrets(ctx context.Context) (StaleSecretsResponse, error) {
+	var out StaleSecretsResponse
+	err := c.do(ctx, http.MethodGet, "/api/v1/secrets/stale", nil, &out)
+	return out, err
+}
+
 // EnvFixResource is how an env finding can be fixed: type is auto or manual.
 type EnvFixResource struct {
 	Type   string `json:"type"`
@@ -2495,10 +2532,14 @@ func (c *Client) DeleteGitSource(ctx context.Context, name string) error {
 // /api/v1/apps/{name}/git-source/rotate-webhook-secret: mints a fresh
 // webhook secret without touching repo_url/branch/build config. The
 // returned resource's WebhookSecret is populated this one time, the
-// caller's only chance to see it.
-func (c *Client) RotateGitSourceWebhookSecret(ctx context.Context, name string) (GitSourceResource, error) {
+// caller's only chance to see it. revokeOld drops any previous secret at once.
+func (c *Client) RotateGitSourceWebhookSecret(ctx context.Context, name string, revokeOld bool) (GitSourceResource, error) {
 	var out GitSourceResource
-	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/git-source/rotate-webhook-secret", nil, &out)
+	var body any
+	if revokeOld {
+		body = map[string]bool{"revoke_old": true}
+	}
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/git-source/rotate-webhook-secret", body, &out)
 	return out, err
 }
 
@@ -3278,6 +3319,13 @@ func (c *Client) ListProjects(ctx context.Context) ([]ProjectResource, error) {
 func (c *Client) GetProject(ctx context.Context, id string) (ProjectResource, error) {
 	var out ProjectResource
 	err := c.do(ctx, http.MethodGet, projectPath(id), nil, &out)
+	return out, err
+}
+
+// RenameProject calls PATCH /api/v1/projects/{id}.
+func (c *Client) RenameProject(ctx context.Context, id, name string) (ProjectResource, error) {
+	var out ProjectResource
+	err := c.do(ctx, http.MethodPatch, projectPath(id), map[string]string{"name": name}, &out)
 	return out, err
 }
 
@@ -4542,6 +4590,13 @@ func (c *Client) CheckAuditAnchors(ctx context.Context, anchors []AuditAnchor) (
 func (c *Client) AuditAnchorStatus(ctx context.Context) (AuditAnchorStatus, error) {
 	var out AuditAnchorStatus
 	err := c.do(ctx, http.MethodGet, "/api/v1/audit-log/anchor-status", nil, &out)
+	return out, err
+}
+
+// AuditAnchorKey calls GET /api/v1/audit-log/anchor-key.
+func (c *Client) AuditAnchorKey(ctx context.Context) (AuditAnchorKey, error) {
+	var out AuditAnchorKey
+	err := c.do(ctx, http.MethodGet, "/api/v1/audit-log/anchor-key", nil, &out)
 	return out, err
 }
 

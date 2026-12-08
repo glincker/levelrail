@@ -36,6 +36,8 @@ const (
 	EnvHoldHeadroom = "APP_SLEEP_HOLD_HEADROOM"
 	// EnvWakeProbeInterval is the readiness probe interval while an app wakes.
 	EnvWakeProbeInterval = "APP_SLEEP_WAKE_PROBE_INTERVAL"
+	// EnvRouteWait bounds how long a sleep waits for the wake route before stopping anyway.
+	EnvRouteWait = "APP_SLEEP_ROUTE_WAIT"
 )
 
 // Defaults for the variables above. 4096 bytes per minute sits above
@@ -55,6 +57,7 @@ const (
 	DefaultHoldDefault             = 30 * time.Second
 	DefaultHoldHeadroom            = 1.5
 	DefaultWakeProbeInterval       = 250 * time.Millisecond
+	DefaultRouteWait               = 10 * time.Second
 )
 
 // Config holds the environment-driven sleep thresholds.
@@ -73,6 +76,7 @@ type Config struct {
 	HoldDefault             time.Duration
 	HoldHeadroom            float64
 	WakeProbeInterval       time.Duration
+	RouteWait               time.Duration
 }
 
 // ConfigFromEnv reads the Env* variables, using the defaults for anything
@@ -96,6 +100,7 @@ func ConfigFromEnv(getenv func(string) string) Config {
 		HoldDefault:             envDuration(getenv, EnvHoldDefault, DefaultHoldDefault),
 		HoldHeadroom:            DefaultHoldHeadroom,
 		WakeProbeInterval:       envDuration(getenv, EnvWakeProbeInterval, DefaultWakeProbeInterval),
+		RouteWait:               envDuration(getenv, EnvRouteWait, DefaultRouteWait),
 	}
 	if f, err := strconv.ParseFloat(getenv(EnvHoldHeadroom), 64); err == nil && f >= 1 {
 		c.HoldHeadroom = f

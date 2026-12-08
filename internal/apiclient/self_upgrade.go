@@ -144,6 +144,17 @@ type RestorePoint struct {
 // RestorePoints is GET /api/v1/updates/restore-points' response.
 type RestorePoints struct {
 	RestorePoints []RestorePoint `json:"restore_points"`
+	Prune         *RestorePrune  `json:"prune,omitempty"`
+}
+
+// RestorePrune previews the next restore point prune under the live settings.
+type RestorePrune struct {
+	Keep         int      `json:"keep"`
+	MaxMB        int      `json:"max_mb"`
+	TotalBytes   int64    `json:"total_bytes"`
+	WouldRemove  []string `json:"would_remove"`
+	FreedBytes   int64    `json:"freed_bytes"`
+	DiskSharePct float64  `json:"disk_share_pct"`
 }
 
 // RestoreStarted is POST /api/v1/updates/restore-points/{id}/restore's response.

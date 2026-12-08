@@ -17,6 +17,7 @@ import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { DomainsTable } from '../../components/DomainsTable'
 import { ParkedDomainsGroup } from '../../components/domains/ParkedDomainsGroup'
 import { DomainsFirstRun } from '../../components/domains/DomainsFirstRun'
+import { DomainsEmptyState } from '../../components/empty/DomainsEmptyState'
 import { usePlatformStatus } from '../../components/platform/usePlatformStatus'
 import { DomainsStatusBar } from '../../components/domains/DomainsStatusBar'
 import { serverAddressQueryOptions } from '../../queries/serverAddress'
@@ -28,6 +29,7 @@ import { PageBanner } from '../../components/PageBanner'
 import { LazyDomainsDiagram } from '../../components/banners/LazyDiagrams'
 
 const SavedViewsMenu = lazy(() => import('../../components/SavedViewsMenu'))
+import { CopyListView } from '../../components/CopyListView'
 import { PageTemplate } from '../../components/shell/PageTemplate'
 
 // The loader primes every query the page uses, so nothing fetches in a
@@ -146,7 +148,16 @@ function DomainsPage() {
         }}
       />
 
-      {noDomains ? (
+      {noDomains && apps.length > 0 ? (
+        <DomainsEmptyState
+          total={domains.length}
+          onAdd={() => {
+            setAddOpen(true)
+          }}
+        />
+      ) : null}
+
+      {noDomains && apps.length === 0 ? (
         <DomainsFirstRun
           appCount={apps.length}
           domainCount={domains.length}
@@ -168,15 +179,18 @@ function DomainsPage() {
               query={query}
               onQueryChange={setQuery}
               toolbar={
-                <Suspense fallback={null}>
-                  <SavedViewsMenu
-                    list="domains"
-                    current={{ q: query }}
-                    onApply={(f) => {
-                      setQuery(f.q ?? '')
-                    }}
-                  />
-                </Suspense>
+                <>
+                  <CopyListView resource="domains" partial={query !== ''} />
+                  <Suspense fallback={null}>
+                    <SavedViewsMenu
+                      list="domains"
+                      current={{ q: query }}
+                      onApply={(f) => {
+                        setQuery(f.q ?? '')
+                      }}
+                    />
+                  </Suspense>
+                </>
               }
               onAdd={() => {
                 setAddOpen(true)

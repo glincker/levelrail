@@ -2,7 +2,10 @@ package appsleep
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"log/slog"
+	"slices"
 	"sort"
 	"time"
 
@@ -78,47 +81,139 @@ func hasSleepRow(ctx context.Context, sleep any, name string) (store.AppSleep, b
 	return a, err == nil && a.IdleMinutes > 0
 }
 
-// stackStop stops every member of name's stack, dependents first, and
-// marks the ones with a sleep row as sleeping.
-func stackStop(ctx context.Context, sleep any, apps Apps, name string, now time.Time) error {
-	members := stackMembers(ctx, apps, name)
-	for i := len(members) - 1; i >= 0; i-- {
-		m := members[i]
-		if _, ok := hasSleepRow(ctx, sleep, m); ok && m != name {
-			if s, ok := sleep.(interface {
-				SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
-			}); ok {
-				if err := s.SetAppSleeping(ctx, m, true, now); err != nil {
-					return err
-				}
-			}
+// recordedStack is what a sleep of name stopped. A row asleep since before
+// members were recorded is judged by what its siblings' sleep rows show.
+func recordedStack(ctx context.Context, sleep any, apps Apps, name string, a store.AppSleep) []string {
+	if !a.StackUnrecorded {
+		return a.StackMembers
+	}
+	var out []string
+	together, apart := false, false
+	for _, m := range stackMembers(ctx, apps, name) {
+		row, ok := hasSleepRow(ctx, sleep, m)
+		switch {
+		case m == name || !ok:
+			out = append(out, m)
+		case row.Sleeping && row.Since.Equal(a.Since):
+			together = true
+			out = append(out, m)
+		case row.Sleeping || row.Since.Before(a.Since):
+			apart = true
 		}
-		if err := apps.UpdateServiceSuspended(ctx, m, true); err != nil {
+	}
+	// A stack sleep marked every opted-in member at one moment, so this one slept alone.
+	if apart && !together {
+		return nil
+	}
+	return out
+}
+
+// stackRecorder is the optional store call that records what a stack sleep stopped.
+type stackRecorder interface {
+	SetAppSleepStack(ctx context.Context, serviceName string, members []string) error
+}
+
+// stackStop stops the given members, in depends_on order, dependents first.
+func stackStop(ctx context.Context, apps Apps, members []string) error {
+	for i := len(members) - 1; i >= 0; i-- {
+		if err := apps.UpdateServiceSuspended(ctx, members[i], true); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// stackStart starts every member of name's stack in depends_on order so the
+// stackStart starts the members the sleep recorded, in depends_on order so the
 // entry service comes up after what it needs. Sleeping marks clear first.
+// slept is when name went to sleep, used for members with no row of their own.
 func stackStart(ctx context.Context, sleep interface {
 	SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
-}, apps Apps, name string, now time.Time) error {
-	members := stackMembers(ctx, apps, name)
+}, apps Apps, name string, recorded []string, slept, now time.Time) error {
+	var members []string
+	for _, m := range recordedOrder(stackMembers(ctx, apps, name), recorded) {
+		if m != name {
+			err := mayWake(ctx, sleep, m)
+			// A capped sibling stays stopped and asleep; it must not hold back the others.
+			if errors.Is(err, ErrCapped) {
+				slog.Info("appsleep: stack member stays stopped by its spend cap", slog.String("app", m))
+				continue
+			}
+			if err != nil {
+				return fmt.Errorf("stack member %q cannot wake: %w", m, err)
+			}
+		}
+		members = append(members, m)
+	}
+	markWaking(members...)
+	since := map[string]time.Time{}
+	var started []string
+	// A failed wake leaves nothing it started running or unmarked.
+	fail := func(err error) error {
+		back := context.WithoutCancel(ctx)
+		for m, at := range since {
+			if rerr := sleep.SetAppSleeping(back, m, true, at); rerr != nil {
+				slog.Warn("appsleep: restore stack mark failed", slog.String("app", m), slog.String("error", rerr.Error()))
+			}
+		}
+		for i := len(started) - 1; i >= 0; i-- {
+			if rerr := apps.UpdateServiceSuspended(back, started[i], true); rerr != nil {
+				slog.Warn("appsleep: restore stack member failed", slog.String("app", started[i]), slog.String("error", rerr.Error()))
+			}
+		}
+		return err
+	}
 	for _, m := range members {
 		if a, ok := hasSleepRow(ctx, sleep, m); ok && a.Sleeping && m != name {
 			if err := sleep.SetAppSleeping(ctx, m, false, now); err != nil {
-				return err
+				return fail(err)
 			}
+			since[m] = a.Since
 		}
 	}
 	for _, m := range members {
-		if err := apps.UpdateServiceSuspended(ctx, m, false); err != nil {
-			return err
+		svc, err := apps.GetDesiredService(ctx, m)
+		if errors.Is(err, store.ErrServiceNotFound) {
+			continue
 		}
+		if err != nil {
+			return fail(fmt.Errorf("stack member %q: %w", m, err))
+		}
+		if !svc.Suspended {
+			continue
+		}
+		if err := apps.UpdateServiceSuspended(ctx, m, false); err != nil {
+			return fail(fmt.Errorf("stack member %q: %w", m, err))
+		}
+		started = append(started, m)
+	}
+	for _, m := range started {
+		if m == name {
+			continue
+		}
+		at, ok := since[m]
+		if !ok {
+			at = slept
+		}
+		recordCompanionWake(ctx, sleep, m, at, now)
 	}
 	return nil
+}
+
+// recordedOrder keeps the recorded members in the stack's current depends_on
+// order; a recorded member no longer listed goes last.
+func recordedOrder(order, recorded []string) []string {
+	out := make([]string, 0, len(recorded))
+	for _, m := range order {
+		if slices.Contains(recorded, m) {
+			out = append(out, m)
+		}
+	}
+	for _, m := range recorded {
+		if !slices.Contains(out, m) {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 // stackPlan maps each opted-in app to its stack members (only multi-service

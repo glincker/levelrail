@@ -49,8 +49,11 @@ agent.sign_in_poll_interval_seconds
 agent.sign_in_start_per_ip_per_hour
 alerting.self_heartbeat_interval
 alerting.self_heartbeat_url
+alerts.action_link_ttl
+alerts.action_links_enabled
 alerts.advisory_min_severity
 alerts.advisory_notify
+alerts.channel_fail_streak
 alerts.cpu_container_minutes
 alerts.cpu_container_percent
 alerts.cpu_cooldown_minutes
@@ -92,7 +95,10 @@ alerts.renotify_interval
 api.apps_metrics_max
 api.conditional_get
 api.conditional_get_max_bytes
+api.expensive_max_inflight
+api.expensive_queue
 api.expensive_read_ttl
+api.expensive_wait_ms
 api.max_body_bytes
 api.max_header_bytes
 api.rate_limit_failed_auth_rpm
@@ -136,6 +142,8 @@ apps_run.max_concurrent_per_app
 apps_run.max_timeout_seconds
 apps_run.memory_limit_mb
 appsleep.max_waiters
+appsleep.route_wait
+appsleep.usage_window_minutes
 appsleep.wake_wait_seconds
 assets.upload_max_bytes
 audit.anchor_webhook_secret
@@ -185,6 +193,7 @@ backups.drill_max_concurrent
 backups.drill_reserved_scheduled
 backups.drill_retention_days
 backups.drill_timeout
+backups.drill_trend_keep
 backups.readiness_max_backup_age_hours
 backups.readiness_max_copy_lag_hours
 backups.readiness_max_running_hours
@@ -389,6 +398,11 @@ cp_dr.drill_target_minutes
 credential_expiry.reminder_interval
 credential_expiry.reminder_windows_days
 credential_expiry.rotation_grace
+ct_watch.enabled
+ct_watch.interval
+ct_watch.max_domains
+ct_watch.max_response_kb
+ct_watch.source_url
 cutover.verify_cert_fail_days
 cutover.verify_cert_warn_days
 cutover.verify_hsts_min_age
@@ -396,6 +410,7 @@ cutover.verify_min_interval
 cutover.verify_slow_ttfb
 cutover.verify_timeout
 dashboard.idle_pause_seconds
+dashboard.slow_load_hint_ms
 dashboard.stream_fallback_seconds
 dashboards.cert_expiry_window_days
 dashboards.cloud_resources_concurrency
@@ -550,6 +565,7 @@ docker.log_read_idle_seconds
 docker.log_read_max_seconds
 docker.log_reader_max_age_minutes
 doctor.cert_store_min_free_mb
+doctor.fd_warn_pct
 doctor.low_memory_mb
 doctor.reachability_dialback_allow_private
 doctor.reachability_dialback_url
@@ -703,6 +719,8 @@ ingress.issue_for_wildcard_dns_hosts
 ingress.max_body_bytes
 ingress.max_requests_per_ip
 ingress.proxy_cert_wait
+ingress.tls_cipher_profile
+ingress.tls_min_version
 ingress.trusted_proxy_preset
 ingress.unmatched_mode
 ingress.unmatched_redirect_url
@@ -768,6 +786,7 @@ metrics.5m_query_max_range
 metrics.cap_target_percent
 metrics.idle_interval
 metrics.max_db_bytes
+metrics.max_markers
 metrics.presence_window
 metrics.prune_every
 metrics.raw_query_max_range
@@ -847,6 +866,7 @@ pages.preview_max_per_site
 pages.proxy_max_body_mb
 pages.proxy_response_timeout
 pages.serving_wait
+pairing.max_ttl
 perf.slow_statement_ms
 perf.slow_statement_ring
 perf.statement_timing
@@ -917,6 +937,17 @@ projects.default_environment_name
 projects.import_max_bytes
 projects.import_max_concurrent
 projects.import_max_concurrent_global
+provider_pool.adoption_history
+provider_pool.call_timeout
+provider_pool.min_refresh_gap
+provider_pool.missing_after
+provider_pool.node_release_reissue_window
+provider_pool.node_release_ttl
+provider_pool.profile_bundle_max_bytes
+provider_pool.profile_passphrase_min_length
+provider_pool.refresh_interval
+provider_pool.remove_key_after_adopt
+providers.hostinger.api_base_url
 provision.allow_unknown_price
 provision.capabilities.cache_ttl_seconds
 provision.capabilities.probe_concurrency
@@ -1008,6 +1039,7 @@ runtime.ulimit_bytes_max
 runtime.ulimit_count_max
 scheduled_tasks.history_keep
 scheduled_tasks.max_output_bytes
+secrets.drill_failed_names_max
 secrets.provider_cache_ttl_seconds
 secrets.provider_max_response_kib
 secrets.provider_max_rps
@@ -1042,7 +1074,13 @@ security.trust_loopback_forwarded_headers
 security.webhook_replay_protection
 security.webhook_replay_window
 security.webhook_require_signed_commits
+security.webhook_secret_grace
+sessions.binding
 setup.https_issuing_window_minutes
+sharing.deploy_logs_enabled
+sharing.max_ttl
+sharing.view_audit_window
+sharing.view_rate_per_minute
 shell.live_bundle_concurrency
 shell.live_max_entry_bytes
 shell.live_section_timeout
@@ -1087,6 +1125,10 @@ stacks.sync_refresh_min_seconds
 stacks.sync_sparse_watch_ms
 stacks.sync_tick_seconds
 stacks.sync_webhook_max_body_kb
+status_page.email_subscriptions
+status_page.subscribe_cooldown_minutes
+status_page.subscribe_per_hour
+status_page.subscriber_confirm_hours
 status_page.templates_max
 storage.critical_free_percent
 storage.large_unmanaged_image_mb
@@ -1111,9 +1153,11 @@ supply_chain.search_backfill_per_query
 supply_chain.search_index_keep_per_app
 supply_chain.search_index_max_entries
 supply_chain.search_max_results
+system.diagnostics_bundle_max_mb
 system.processes_max_rows
 tags.max_per_app
 tags.max_per_resource
+teams.invite_ttl
 telemetry.access_log_retention
 telemetry.access_log_size
 telemetry.access_search_max_concurrent
@@ -1129,6 +1173,7 @@ telemetry.disk_budget_floor_mb
 telemetry.disk_budget_mb
 telemetry.disk_budget_warn_days
 telemetry.log_budget_mb
+telemetry.log_budget_warn_pct
 telemetry.logs_retention
 telemetry.metrics_retention
 telemetry.retention_batch_pause
@@ -1159,6 +1204,7 @@ tokens.bulk_max
 tokens.default_ttl_days
 tokens.emergency_max_live
 tokens.expiry_warning_days
+tokens.max_ttl
 tokens.site_deploy_max_days
 tokens.system_rotation_lead_minutes
 tokens.unused_alert_days
@@ -1182,6 +1228,9 @@ updates.check_alert_after
 updates.check_backoff_max
 updates.fallback_release_base_url
 updates.offered_channels
+updates.restore_points_disk_share_pct
+updates.restore_points_keep
+updates.restore_points_max_mb
 upgrade.soak_seconds
 upgrade.verify_backup
 vault.allow_private_address

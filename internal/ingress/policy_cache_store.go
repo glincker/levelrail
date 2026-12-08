@@ -98,6 +98,8 @@ type cacheEntry struct {
 	// onError is how long past expiry the entry may stand in for a failing app.
 	onError time.Duration
 	size    int64
+	// cookieRule marks a page stored under cache_with_cookies, which may be per visitor.
+	cookieRule bool
 }
 
 func (e *cacheEntry) fresh(now time.Time) bool { return now.Before(e.expires) }

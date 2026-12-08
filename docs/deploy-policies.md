@@ -23,11 +23,14 @@ Each rule is **enforce** (blocks the deploy), **warn** (reported, never blocks) 
 | `forbid_latest_tag` | none | `policy_latest_tag_forbidden` |
 | `require_image_digest` | none | `policy_image_digest_required` |
 | `require_resource_limits` | none | `policy_resource_limits_required` |
+| `require_provenance_commit_match` | none | `policy_provenance_commit_mismatch`, `policy_provenance_lookup_failed`, `policy_provenance_missing` |
 | `require_image_signature` | none (signers are the setting `policy.image_trusted_signers`) | `policy_image_signature_required`, `policy_image_signature_unverifiable` |
 
 `forbid_latest_tag` flags an image with no tag or the `latest` tag; a digest pin passes. `require_image_digest` needs `name@sha256:digest`. `require_resource_limits` needs both a memory and a CPU limit. All three are off until you set a mode. A backup requirement is not available yet.
 
 `require_image_signature` accepts only an image pinned by digest whose signature matches a trusted signer: `key:<base64 DER ECDSA key>` (cosign key signatures) or `keyless:<issuer>|<identity>` (exact match, Sigstore bundle attached through the registry referrers API). Anything that cannot be verified is refused with a typed reason (no trusted signers, not pinned, registry unreachable, trust root unavailable, timeout). Registries are read anonymously, and locally built images carry no signature, so scope the rule to deploys of prebuilt images. Keyless checks against real cosign output are not yet proven on a live registry.
+
+`require_provenance_commit_match` is a consistency check on unsigned attestations, not proof of origin. It reads the SLSA provenance attached to the image through the registry referrers API and fails the deploy when the attested source commit differs from the commit the app was built from. It is off until you set a mode, applies only to apps built from git, and an unreadable registry fails the deploy when the rule is enforced. Set mode `require` (valid for this rule only, enforced like `enforce`) to also refuse an image with no attestation; the other modes pass with a "no provenance" note. The attestation signature is not verified. The lookup runs only during the deploy gate, through the public egress guard unless the registry is one you configured, and deploy reads and receipts show only the stored result.
 
 A ceiling treats a missing limit as exceeding it, so an app with no memory limit fails a memory ceiling.
 
@@ -64,9 +67,12 @@ levelrail-cli policy check --fail
 - `PUT /api/v1/deploy-policies/{scope}/{id}` with `{"rules": {...}}`, scope `org` (id `org`), `project` or `environment`
 - `DELETE /api/v1/deploy-policies/{scope}/{id}`
 - `POST /api/v1/deploy-policies/check`
+- `GET|POST|DELETE /api/v1/deploy-policies/signers` and `POST /api/v1/deploy-policies/signers/test`: the trusted signer list shared by every scope (CLI: `signers list|add|remove|test`). Keys must be ECDSA public keys in PEM form. Keyless identities are matched exactly, so patterns such as `.*` are refused.
 
 There is no MCP tool for policies yet: the tool list is at its token budget, so it returns once heavier tool descriptions are trimmed.
 
 ## Not covered yet
 
 Builds from git check policy at their image deploy, not before the build starts. The privileged rule applies to preflight requests that declare it, since apps have no privileged setting today.
+
+Turning `require_image_signature` on while no trusted signer is configured is refused with the code `policy_signers_required`, since every deploy would fail. Each signature check writes a `policy.signature` event on the app with the verdict (signer matched, or the reason). The security posture lists an info item, `unsigned_images_allowed`, while no scope enforces the rule; it never lowers the score. Set the rule per project with `policy set project:ID --rule require_image_signature=enforce`.

@@ -82,7 +82,7 @@ export function VerificationBadgeAction({
   onVerify: () => void
 }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <VerificationStatusBadge
         status={status}
         error={error}

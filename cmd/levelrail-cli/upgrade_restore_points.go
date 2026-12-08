@@ -83,5 +83,9 @@ func listRestorePoints(ctx context.Context, client *Client, jsonOut bool, of out
 			}
 			_, _ = fmt.Fprintf(stdout, "%s  %s  %s  %d MiB  %s\n", p.ID, p.Version, p.CreatedAt, p.SizeBytes>>20, note)
 		}
+		if pr := list.Prune; pr != nil {
+			_, _ = fmt.Fprintf(stdout, "keeping %d (max %d MiB), using %s (%.1f%% of the data disk); next prune removes %d (%s)\n",
+				pr.Keep, pr.MaxMB, humanBytes(pr.TotalBytes), pr.DiskSharePct, len(pr.WouldRemove), humanBytes(pr.FreedBytes))
+		}
 	})
 }

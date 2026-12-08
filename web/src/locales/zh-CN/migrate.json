@@ -6,7 +6,8 @@
     "cutover": "切换",
     "takeover": "接管端口",
     "agent": "源端 agent",
-    "adopt": "接管此主机"
+    "adopt": "接管此主机",
+    "start": "开始"
   },
   "connect": {
     "title": "读取来源",
@@ -298,6 +299,24 @@
       "no_restart": "没有重启策略，服务器重启后不会恢复。",
       "other_platform": "{{subject}} 似乎在管理它，可能会重新创建或删除它。",
       "engine_guess": "数据库引擎（{{subject}}）仅根据镜像名称推断。"
+    }
+  },
+  "start": {
+    "title": "你从哪里迁移?",
+    "description": "选择当前使用的平台。源端只读取,未经你同意不会执行任何切换。",
+    "otherWays": "其他迁入方式",
+    "source": {
+      "coolify": "Coolify",
+      "dokploy": "Dokploy",
+      "caprover": "CapRover",
+      "dokku": "Dokku",
+      "heroku": "Heroku",
+      "vercel": "Vercel",
+      "portainer": "Portainer",
+      "compose": "Compose 文件",
+      "docker": "Docker 快照",
+      "ssh": "通过 SSH 连接服务器",
+      "databases": "仅数据库"
     }
   }
 }

@@ -90,6 +90,8 @@ export interface PreviewPolicy {
   effective_idle_sleep_minutes: number
   database_strategy: PreviewDatabaseStrategy
   seed_database: string
+  seed_mask_profile?: string
+  seed_unmasked?: boolean
   allow_fork_secrets: boolean
   gate_basic_auth: boolean
   gate_username: string
@@ -115,6 +117,7 @@ export interface PreviewPolicyUpdate {
   idle_sleep_minutes?: number
   database_strategy?: PreviewDatabaseStrategy
   seed_database?: string
+  seed_mask_profile?: string
   allow_fork_secrets?: boolean
   gate_basic_auth?: boolean
   gate_username?: string

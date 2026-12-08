@@ -18,6 +18,8 @@ import { FailureReason } from './AppFailure'
 import { AppKindCard } from './AppKindCard'
 import { isBackendKind } from '../../lib/appKind'
 import { AppLogo } from './AppMetaChips'
+import { AsleepStatus } from './AsleepStatus'
+import { isAsleepStatus } from '../../lib/appStatus'
 import { LastDeployCell } from './AppMetricCells'
 import { useAppRowMetrics } from './useAppRowMetrics'
 
@@ -188,6 +190,8 @@ export function AppPreviewCard({
               name={app.name}
               isStatic={isStatic}
             />
+          ) : isAsleepStatus(app.status) ? (
+            <AsleepStatus since={app.sleep?.since} />
           ) : (
             <span className="truncate text-xs text-muted-foreground">
               {isStatic

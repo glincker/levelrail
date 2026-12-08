@@ -1,4 +1,7 @@
 {
+  "inlineEdit": {
+    "failed": "Rename failed"
+  },
   "deployNote": {
     "queueLabel": "Sobre a fila",
     "queueBody": "Os deploys de um app rodam um de cada vez. Este começa sozinho quando o deploy à frente dele termina ou é cancelado."
@@ -491,6 +494,7 @@
       "paletteSubtitle": "Recurso beta bloqueado. Ative-o em Recursos beta"
     },
     "skipToContent": "Pular para o conteúdo",
+    "routeAnnounced": "Opened {{title}}",
     "topBar": "Barra superior",
     "toggleSidebar": "Alternar barra lateral",
     "search": {
@@ -915,8 +919,7 @@
         "sso_not_provisioned": "Sua conta ainda não foi configurada aqui. Peça a um administrador para convidar você ou ativar a criação automática de contas.",
         "sso_no_role": "Os grupos do seu provedor de identidade não concedem acesso aqui. Peça a um administrador para mapear um dos seus grupos para uma função.",
         "sso_no_email": "Seu provedor de identidade não enviou um endereço de e-mail, então nenhuma conta pôde ser associada.",
-        "account_disabled": "Esta conta está desativada. Peça a um administrador para restaurar o acesso.",
-        "sso_root_not_linkable": "Este e-mail pertence a uma conta de administrador que não pode ser vinculada por login único. Entre com sua senha."
+        "account_disabled": "Esta conta está desativada. Peça a um administrador para restaurar o acesso."
       },
       "ssoEmail": "E-mail de trabalho",
       "ssoContinue": "Continuar com SSO",
@@ -938,6 +941,7 @@
     "table": {
       "actions": "Ações",
       "select": "Selecionar",
+      "columns": "Columns",
       "rowActions": "Ações de {{name}}"
     }
   },
@@ -1018,7 +1022,6 @@
     "title": "Volte a entrar pelo servidor",
     "description": "Estes comandos rodam na máquina que hospeda o control plane, como um usuário que consiga ler o diretório de dados dele. Nada aqui precisa de e-mail ou de outro navegador conectado.",
     "copy": "Copiar comando",
-    "footer": "Se o diretório de dados não for o padrão, defina APP_DATA_DIR antes do comando.",
     "vm": {
       "title": "Recupere o acesso a esta instância no Mac",
       "description": "Este servidor roda em uma máquina virtual gerenciada pelo app do Mac, então os comandos do host não podem ser executados direto no terminal do Mac."
@@ -1042,15 +1045,12 @@
         "title": "Obter um token root de curta duração",
         "body": "Para corrigir configurações pela CLI quando o painel não pode ser usado. Ele expira sozinho."
       },
-      "approve": {
-        "title": "Aprovar um login em espera",
-        "body": "Use o ID da requisição e o número exibido na tela de aprovação do novo navegador."
-      },
       "twofactor": {
         "title": "Perdeu o autenticador",
         "body": "Redefine a senha e remove a verificação em duas etapas dessa conta."
       }
-    }
+    },
+    "approvalNote": "Para um login aguardando aprovação, a tela de aprovação mostra o comando exato."
   },
   "pages": {
     "title": "Páginas",
@@ -1099,20 +1099,6 @@
     "rebuildNoCache": "Refazer o build sem cache"
   },
   "deploySettings": {
-    "nav": {
-      "label": "Seções das configurações de deploy"
-    },
-    "flow": {
-      "title": "Como o seu deploy funciona",
-      "build": "Build",
-      "push": "Push",
-      "rollout": "Rollout",
-      "healthCheck": "Verificação de saúde",
-      "buildHint": "Transforma seu código-fonte em uma imagem.",
-      "pushHint": "Armazena a imagem para que qualquer node possa executá-la.",
-      "rolloutHint": "Inicia novas réplicas e move o tráfego para elas.",
-      "healthCheckHint": "Confirma que a nova release está saudável antes de ela continuar no ar."
-    },
     "recommended": "Os campos deixados vazios usam o padrão da plataforma, exibido em cinza dentro do campo.",
     "groups": {
       "build": {
@@ -1149,15 +1135,18 @@
       "freeze": "Bloqueia os deploys automáticos durante as janelas que você escolher, como um feriado.",
       "scheduled": "Coloca na fila um deploy para executar em um horário posterior que você escolher.",
       "cancelSuperseded": "Cancela os deploys mais antigos na fila quando um mais novo chega.",
-      "preview": "Cria uma cópia temporária do seu app para cada pull request.",
+      "preview": "Gera uma miniatura de cada deploy, exibida no histórico.",
       "imageAutoUpdate": "Refaz o deploy automaticamente quando uma imagem mais nova para a sua tag é publicada.",
       "badge": "Mostra um selo de status de deploy ao vivo que você pode incorporar em um README.",
       "githubActions": "Permite que um workflow do GitHub Actions faça deploy deste app.",
       "ciDeploy": "Dá ao seu sistema de CI um token e um comando para fazer deploy deste app.",
       "rolloutPolicy": "Limita quantas réplicas podem exceder ou ficar indisponíveis enquanto uma release gradual é implantada.",
-      "buildRunner": "Escolhe em qual nó de build este app é compilado, ou deixa a estratégia global decidir."
-    },
-    "whatItDoes": "O que isto faz:"
+      "buildRunner": "Escolhe em qual nó de build este app é compilado, ou deixa a estratégia global decidir.",
+      "imageRetention": "Apaga imagens antigas deste app, mantendo a quantidade escolhida.",
+      "appExpiry": "Para o app na data escolhida e o apaga após um período de carência.",
+      "restartSchedule": "Reinicia o app em um agendamento cron ou por intervalo.",
+      "ciTemplates": "Entrega um arquivo de pipeline pronto para o seu CI."
+    }
   },
   "cardSkeleton": {
     "loading": "Carregando"
@@ -1229,6 +1218,7 @@
       "retry": "Tentar novamente"
     },
     "card": {
+      "rename": "Rename {{name}}",
       "actions": "Actions for {{name}}",
       "pinned": "Pinned",
       "clone": "Clone",
@@ -1728,5 +1718,36 @@
     "menuTitle": "Idioma",
     "useBrowser": "Usar o idioma do navegador",
     "addon": "complemento"
+  },
+  "copyView": {
+    "trigger": "Copy this view",
+    "link": "Copy as link",
+    "cli": "Copy as CLI command",
+    "copiedLink": "Link copied",
+    "copiedCli": "CLI command copied",
+    "partial": "Filters the CLI does not support were left out.",
+    "csv": "Download CSV",
+    "csvNone": "No table in this view to export."
+  },
+  "slowLoad": {
+    "message": "Still loading, {{what}} is slow",
+    "page": "this page",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "health": "Check system health"
+  },
+  "stickySaveBar": {
+    "label": "Unsaved changes",
+    "changed_one": "{{count}} change",
+    "changed_other": "{{count}} changes",
+    "save": "Save",
+    "saving": "Saving...",
+    "discard": "Discard"
+  },
+  "undo": {
+    "action": "Undo",
+    "tagRemoved": "Tag {{name}} removed.",
+    "envRemoved": "Variable removed.",
+    "pinRemoved": "Page unpinned."
   }
 }

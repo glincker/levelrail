@@ -24,19 +24,27 @@ type AppSleep struct {
 	// WakeError is the last failed wake, cleared by the next successful one.
 	WakeError string
 	Since     time.Time
+	// StackMembers are the services the last stack sleep stopped; empty when it slept alone.
+	StackMembers []string
+	// StackUnrecorded marks a row asleep since before stack members were recorded.
+	StackUnrecorded bool
 }
 
-const appSleepColumns = `idle_minutes, sleeping, hold_requests, since, ignore_paths, port_wake, wake_error`
+const appSleepColumns = `idle_minutes, sleeping, hold_requests, since, ignore_paths, port_wake, wake_error, stack_members`
 
 func scanAppSleep(a *AppSleep, scan func(dest ...any) error) error {
 	var sleeping, hold, portWake int
-	var since, paths string
-	if err := scan(&a.IdleMinutes, &sleeping, &hold, &since, &paths, &portWake, &a.WakeError); err != nil {
+	var since, paths, members string
+	if err := scan(&a.IdleMinutes, &sleeping, &hold, &since, &paths, &portWake, &a.WakeError, &members); err != nil {
 		return err
 	}
 	a.Sleeping, a.HoldRequests, a.PortWake = sleeping != 0, hold != 0, portWake != 0
 	if err := json.Unmarshal([]byte(paths), &a.IgnorePaths); err != nil {
 		return fmt.Errorf("ignore_paths: %w", err)
+	}
+	a.StackUnrecorded = members == "null"
+	if err := json.Unmarshal([]byte(members), &a.StackMembers); err != nil {
+		return fmt.Errorf("stack_members: %w", err)
 	}
 	t, err := time.Parse(time.RFC3339, since)
 	if err != nil {
@@ -122,13 +130,29 @@ func (db *DB) SetAppSleepHold(ctx context.Context, serviceName string, hold bool
 
 // SetAppSleeping records that serviceName went to sleep or woke, and resets the idle baseline.
 func (db *DB) SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error {
-	ts := now.UTC().Format(time.RFC3339)
+	// Sub-second, so a readiness pass begun just before a wake is not taken for one after it.
+	ts := now.UTC().Format(time.RFC3339Nano)
 	res, err := db.ExecContext(ctx, `UPDATE app_sleep SET sleeping = ?, since = ?, updated_at = ?, wake_error = CASE WHEN ? THEN wake_error ELSE '' END WHERE service_name = ?`, sleeping, ts, ts, sleeping, serviceName)
 	if err != nil {
 		return fmt.Errorf("store: set app sleeping for %q: %w", serviceName, err)
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return fmt.Errorf("store: set app sleeping for %q: no sleep setting", serviceName)
+	}
+	return nil
+}
+
+// SetAppSleepStack records which services a stack sleep of serviceName stopped; nil means it slept alone.
+func (db *DB) SetAppSleepStack(ctx context.Context, serviceName string, members []string) error {
+	if members == nil {
+		members = []string{}
+	}
+	b, err := json.Marshal(members)
+	if err != nil {
+		return fmt.Errorf("store: set app sleep stack for %q: %w", serviceName, err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE app_sleep SET stack_members = ? WHERE service_name = ?`, string(b), serviceName); err != nil {
+		return fmt.Errorf("store: set app sleep stack for %q: %w", serviceName, err)
 	}
 	return nil
 }

@@ -194,16 +194,18 @@ func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, l
 func runAppsGitSourceRotateSecret(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps git-source rotate-secret", "print the git source (including the new webhook_secret) as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source rotate-secret <name> [flags]\n\nMints a fresh webhook secret without touching repo_url, branch, or build\nconfig. The old secret stops verifying immediately; paste the new one\ninto the git provider's webhook settings before the next delivery.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source rotate-secret <name> [flags]\n\nMints a fresh webhook secret without touching repo_url, branch, or build\nconfig. The old secret keeps verifying for the grace window\n(security.webhook_secret_grace, 24h by default, 0 turns it off); paste the\nnew one into the git provider's webhook settings before it ends.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
+	var revokeOld bool
+	fs.BoolVar(&revokeOld, "revoke-old", false, "stop the previous secret verifying at once instead of keeping it for the grace window")
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source rotate-secret", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
 	}
 
-	gs, err := client.RotateGitSourceWebhookSecret(context.Background(), name)
+	gs, err := client.RotateGitSourceWebhookSecret(context.Background(), name, revokeOld)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rotate git source webhook secret for app %q: %w", name, err))
 	}
@@ -211,6 +213,9 @@ func runAppsGitSourceRotateSecret(prog string, args []string, stdout, stderr io.
 	if err := renderResult(stdout, of.Format, of.Query, gs, func() {
 		printGitSourceHuman(stdout, gs)
 		_, _ = fmt.Fprintf(stdout, "webhook_secret: %s (shown once, will not be shown again)\n", gs.WebhookSecret)
+		if gs.WebhookSecretGraceUntil != "" {
+			_, _ = fmt.Fprintf(stdout, "old secret valid until: %s\n", gs.WebhookSecretGraceUntil)
+		}
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)

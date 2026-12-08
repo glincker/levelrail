@@ -13,7 +13,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | --- | ---: | ---: |
 | account | 5 | 315 |
 | alerts | 12 | 1141 |
-| apps | 20 | 2436 |
+| apps | 22 | 2668 |
 | audit | 2 | 253 |
 | backups | 14 | 992 |
 | builds | 5 | 454 |
@@ -55,7 +55,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | teams | 2 | 88 |
 | templates | 2 | 118 |
 | webhooks | 1 | 124 |
-| **total** | **264** | **24117** |
+| **total** | **266** | **24349** |
 
 ## Default session (progressive disclosure)
 

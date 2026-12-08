@@ -27,6 +27,7 @@ import {
   type DatabasePasswordRotation,
 } from '../../queries/databasePasswordRotation'
 import { StepUpDialog } from '../env/StepUpDialog'
+import { formatDate } from '@/lib/formatDate'
 
 const STATE_VARIANT = {
   idle: 'success',
@@ -77,7 +78,7 @@ function ScheduleForm({
         {status.interval_days > 0 && status.next_due
           ? t('rotation.scheduleNext', {
               days: status.interval_days,
-              date: new Date(status.next_due).toLocaleDateString(),
+              date: formatDate(new Date(status.next_due)),
             })
           : t('rotation.scheduleOff')}
       </p>

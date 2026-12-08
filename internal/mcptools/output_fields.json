@@ -567,6 +567,10 @@
   "scheduled_for",
   "status"
  ],
+ "get_app_sleep": [
+  "history",
+  "state"
+ ],
  "get_app_status": [
   "LastTransitionTime",
   "Message",
@@ -2491,6 +2495,12 @@
   "config",
   "configured",
   "export_formats"
+ ],
+ "set_app_sleep": [
+  "blockers",
+  "enabled",
+  "idle_minutes",
+  "sleeping"
  ],
  "set_build_cache": [
   "app_name",

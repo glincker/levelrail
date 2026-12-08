@@ -34,6 +34,7 @@
     "create": "Criar e publicar",
     "creating": "Processando...",
     "cancel": "Cancelar",
+    "nameHeld": "Um app excluído recentemente ainda usa esse nome. Restaure-o ou apague-o definitivamente em Excluídos recentemente, ou escolha outro nome.",
     "nameTaken": "Esse nome já está em uso.",
     "failed": "Não foi possível criar o site: {{message}}",
     "mode": "Começar a partir de",

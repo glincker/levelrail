@@ -19,9 +19,10 @@ import {
 } from '@/components/ui/dialog'
 import { useBrand } from '../hooks/useBrand'
 import { loginOptionsQueryOptions } from '../queries/signIn'
+import { clientLongName, recoveryCommand, usernameArg } from '../lib/cliCommand'
 
 interface Route {
-  id: 'password' | 'twofactor' | 'token' | 'approve' | 'vm.app' | 'vm.terminal'
+  id: 'password' | 'twofactor' | 'token' | 'vm.app' | 'vm.terminal'
   icon: typeof KeyGlassIcon
   commands: string[]
 }
@@ -62,33 +63,27 @@ export function CopyLine({ value }: { value: string }) {
 }
 
 /** LockedOutDialog keeps the host recovery commands behind a link instead of printing them on the sign-in page. */
-export function LockedOutDialog() {
+export function LockedOutDialog({ username }: { username?: string }) {
   const { t } = useTranslation('common')
   const brand = useBrand()
-  const bin = brand.BinaryName || 'server-binary'
   const localVM = useQuery(loginOptionsQueryOptions()).data?.local_vm === true
+  const who = usernameArg(username)
+  const run = (args: string) => recoveryCommand(brand, args, localVM)
   const serverRoutes: Route[] = [
     {
       id: 'password',
       icon: KeyGlassIcon,
-      commands: [`sudo ${bin} recover-admin --username <your username>`],
+      commands: [run(`recover-admin ${who}`)],
     },
     {
       id: 'twofactor',
       icon: KeyGlassIcon,
-      commands: [
-        `sudo ${bin} recover-admin --username <your username> --reset-2fa`,
-      ],
+      commands: [run(`recover-admin ${who} --reset-2fa`)],
     },
     {
       id: 'token',
       icon: ShieldCheckGlassIcon,
-      commands: [`sudo ${bin} emergency-token --ttl 1h`],
-    },
-    {
-      id: 'approve',
-      icon: TerminalGlassIcon,
-      commands: [`sudo ${bin} approve-signin <request id> --match <number>`],
+      commands: [run('emergency-token --ttl 1h')],
     },
   ]
   // Inside the Mac app's VM the host commands only work from a guest shell.
@@ -98,8 +93,8 @@ export function LockedOutDialog() {
       id: 'vm.terminal',
       icon: TerminalGlassIcon,
       commands: [
-        `${bin}-cli vm shell`,
-        `sudo env APP_DATA_DIR=/var/lib/${bin}/data /usr/local/bin/${bin} recover-admin --username <name>`,
+        `${clientLongName(brand)} vm shell`,
+        run(`recover-admin ${who}`),
       ],
     },
   ]
@@ -111,11 +106,10 @@ export function LockedOutDialog() {
         render={
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            className="inline-flex min-h-8 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
           />
         }
       >
-        <KeyGlassIcon className="size-5.5" aria-hidden="true" />
         {t('lockedOut.link')}
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
@@ -153,7 +147,7 @@ export function LockedOutDialog() {
           ))}
         </ol>
         <p className="text-xs text-muted-foreground">
-          {localVM ? null : t('lockedOut.footer')}
+          {localVM ? null : t('lockedOut.approvalNote')}
           {brand.DocsURL ? (
             <>
               {' '}

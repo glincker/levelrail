@@ -24,7 +24,7 @@ function SleepingRow({ app }: { app: SleepFleetApp }) {
           className="size-1.5 shrink-0 rounded-full bg-primary motion-safe:animate-pulse"
         />
         <Link
-          to="/apps/$name/deploys"
+          to="/apps/$name/sleep"
           params={{ name: app.name }}
           className="truncate text-sm text-foreground hover:underline"
         >
@@ -44,9 +44,9 @@ function SleepingRow({ app }: { app: SleepFleetApp }) {
                   p95: formatWakeMs(estimate.p95Ms),
                 })}
         </span>
-        {app.memory_limit_bytes > 0 ? (
+        {app.measured_memory_bytes ? (
           <span className="text-xs tabular-nums text-muted-foreground">
-            {formatSize(app.memory_limit_bytes)}
+            {formatSize(app.measured_memory_bytes)}
           </span>
         ) : null}
         <Button
@@ -83,7 +83,7 @@ export function SleepFleetCard() {
   return (
     <Card id="sleeping-apps-card" className="overflow-hidden">
       <CardContent className="space-y-4 p-5">
-        <div className="flex items-start justify-between gap-4">
+        <div>
           <div className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <MoonGlassIcon className="size-6" aria-hidden="true" />
@@ -102,16 +102,6 @@ export function SleepFleetCard() {
               </p>
             </div>
           </div>
-          {data.reclaimed_bytes > 0 ? (
-            <div className="text-right">
-              <p className="text-2xl font-semibold tabular-nums text-foreground">
-                {formatSize(data.reclaimed_bytes)}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {t('appSleep.fleetReclaimedLabel')}
-              </p>
-            </div>
-          ) : null}
         </div>
 
         {data.enabled > 0 ? (

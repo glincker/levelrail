@@ -52,3 +52,31 @@ func (db *DB) UpdateCloudflareTunnelSettings(ctx context.Context, s CloudflareTu
 	}
 	return nil
 }
+
+// SettleCloudflareTunnelUpgrade runs once after the switch was retired. switchWasOn
+// covers the sources SQL cannot see; otherwise the stored tunnel is turned off.
+func (db *DB) SettleCloudflareTunnelUpgrade(ctx context.Context, switchWasOn bool) (parked bool, err error) {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return false, fmt.Errorf("store: settle cloudflare tunnel upgrade: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `DELETE FROM cloudflare_tunnel_upgrade`)
+	if err != nil {
+		return false, fmt.Errorf("store: settle cloudflare tunnel upgrade: %w", err)
+	}
+	pending, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: settle cloudflare tunnel upgrade: %w", err)
+	}
+	parked = pending > 0 && !switchWasOn
+	if parked {
+		if _, err := tx.ExecContext(ctx, `UPDATE cloudflare_tunnel_settings SET enabled = 0 WHERE id = 1`); err != nil {
+			return false, fmt.Errorf("store: park cloudflare tunnel: %w", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return false, fmt.Errorf("store: settle cloudflare tunnel upgrade: %w", err)
+	}
+	return parked, nil
+}

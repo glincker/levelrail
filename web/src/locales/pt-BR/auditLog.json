@@ -80,7 +80,9 @@
     "dropped": "Descartado",
     "queued": "Na fila",
     "lastError": "Último erro",
-    "lastErrorAt": "em {{time}}"
+    "lastErrorAt": "em {{time}}",
+    "signingKey": "Signing key fingerprint",
+    "keyId": "Key id {{id}}"
   },
   "verify": {
     "button": "Verificar cadeia",

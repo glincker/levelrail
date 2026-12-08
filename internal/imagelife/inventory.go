@@ -53,6 +53,8 @@ type AppState struct {
 	Name        string
 	LiveImage   string
 	LiveImageID string
+	// Sleeping marks an app stopped by sleep when idle, whose container is kept.
+	Sleeping bool
 	// Attempts is newest first.
 	Attempts []Attempt
 	Pins     []Pin
@@ -93,6 +95,8 @@ type Entry struct {
 	BlockedReason   string `json:"blocked_reason,omitempty"`
 	// repoDigests holds every registry digest, so an app naming any repo@sha256 is matched.
 	repoDigests []string
+	// asleepUse and awakeUse record which kind of app runs this image.
+	asleepUse, awakeUse bool
 }
 
 // DigestOfRecord returns the registry digest of r, or "" for a local build.
@@ -198,6 +202,8 @@ func attachApp(entries []Entry, app AppState, keepPerApp int) {
 		e := &entries[i]
 		if e.hasRef(app.LiveImage) || e.matchesDigest(docker.ImageDigestOf(app.LiveImage)) || (app.LiveImageID != "" && app.LiveImageID == e.ID) {
 			e.Apps = append(e.Apps, AppUse{App: app.Name, Role: RoleLive})
+			e.asleepUse = e.asleepUse || app.Sleeping
+			e.awakeUse = e.awakeUse || !app.Sleeping
 		}
 		for _, p := range app.Pins {
 			if (p.ImageID != "" && p.ImageID == e.ID) || e.hasRef(p.PinRef) {
@@ -242,6 +248,9 @@ func markProtection(e *Entry, minAge time.Duration, now time.Time) {
 	switch {
 	case e.Containers > 0:
 		e.Protected, e.ProtectReason = true, "used by a running container"
+		if e.heldForSleep() {
+			e.ProtectReason = heldForSleepReason
+		}
 		return
 	case hasRole(e.Apps, RoleLive):
 		e.Protected, e.ProtectReason = true, "live image of an app"
@@ -263,11 +272,17 @@ func markProtection(e *Entry, minAge time.Duration, now time.Time) {
 	}
 }
 
+const heldForSleepReason = "held for a sleeping app"
+
+func (e Entry) heldForSleep() bool { return e.asleepUse && !e.awakeUse }
+
 // RemovalBlock returns why an explicit removal of e must be refused, or ""
 // when it may go. Unlike retention it lets the user remove unmanaged and old
 // deploy images on purpose, but never one a container or a rollback needs.
 func RemovalBlock(e Entry) string {
 	switch {
+	case e.Containers > 0 && e.heldForSleep():
+		return heldForSleepReason
 	case e.Containers > 0:
 		return "used by a container"
 	case hasRole(e.Apps, RoleLive):

@@ -400,7 +400,10 @@
     "replicas": "Réplicas",
     "replicasHint": "Cuántas copias de tu aplicación se ejecutan a la vez. Déjalo en blanco para ejecutar solo una.",
     "creating": "Creando...",
-    "create": "Crear aplicación"
+    "create": "Crear aplicación",
+    "nameTaken": "{{name}} is already taken. Pick another name.",
+    "portRange": "Enter a port from 1 to 65535.",
+    "createMissing": "Add {{missing}}"
   },
   "upload": {
     "title": "Desplegar desde tu computadora",
@@ -450,6 +453,7 @@
     "errors": {
       "tooLarge": "Este sitio supera los límites de subida. Quita los archivos grandes que no necesites o pide a un administrador que aumente los límites de subida.",
       "rejected": "Se rechazó la subida.",
+      "nameHeld": "Una aplicación eliminada recientemente todavía tiene ese nombre. Restáurala o elimínala definitivamente en Eliminadas recientemente, o elige otro nombre.",
       "nameTaken": "Ya existe un sitio o una aplicación con ese nombre. Cambia el nombre de arriba e inténtalo de nuevo.",
       "network": "La subida se interrumpió. Revisa tu conexión e inténtalo de nuevo.",
       "tooManyFiles": "Esa carpeta tiene demasiados archivos para una sola subida. Comprime en zip una carpeta de salida de compilación más pequeña.",

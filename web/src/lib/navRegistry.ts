@@ -599,18 +599,6 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     settingsArea: 'general',
   },
   {
-    id: 'settings-import-platform',
-    path: '/settings/import-platform',
-    area: 'settings-general',
-    titleKey: 'settings:nav.items.import-platform.title',
-    icon: 'Download',
-    helpPath: null,
-    gated: null,
-    palette: true,
-    sidebar: false,
-    settingsArea: 'general',
-  },
-  {
     id: 'settings-data-export',
     path: '/settings/data-export',
     area: 'settings-general',
@@ -880,8 +868,8 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     area: 'settings-domains',
     titleKey: 'settings:nav.items.cloudflare-tunnel.title',
     icon: 'CloudCheck',
-    helpPath: null,
-    gated: 'cloudflare-tunnel',
+    helpPath: '/cloudflare-tunnel',
+    gated: null,
     palette: true,
     sidebar: false,
     settingsArea: 'domains',
@@ -1383,6 +1371,7 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     gated: null,
     palette: true,
     sidebar: false,
+    settingsArea: 'general',
   },
 ]
 

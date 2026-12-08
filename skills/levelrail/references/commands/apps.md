@@ -799,7 +799,7 @@ Flags:
 
 ## levelrail-cli apps deploys
 
-Subcommands: attempts, build-report, cancel, compare, failed, gate, list, logs, pin, probes, promote, receipt, release-notes, rollback-to, show, stages, status, steps, timeline, unpin, url, wait, why
+Subcommands: attempts, build-report, cancel, compare, failed, gate, list, logs, pin, probes, promote, receipt, release-notes, rollback-to, share, shares, show, stages, status, steps, timeline, unpin, unshare, url, wait, why
 
 ```
 Usage:
@@ -823,6 +823,9 @@ Usage:
   levelrail-cli apps deploys cancel <name> <deploy-id> [flags]            cancel a queued or in-progress deploy before it cuts traffic
   levelrail-cli apps deploys pin <name> <deploy-id> [flags]               keep a deploy and its image out of retention and cleanup
   levelrail-cli apps deploys unpin <name> <deploy-id> [flags]             release a pin so retention may remove it again
+  levelrail-cli apps deploys share <name> <deploy-id> [--ttl 1h]          expiring read-only link to one deploy log, secrets masked
+  levelrail-cli apps deploys shares <name>                                active share links of an app
+  levelrail-cli apps deploys unshare <name> <share-id>                    revoke a share link
   levelrail-cli apps deploys rollback-to <name> <deploy-id> [flags]       redeploy a past succeeded deploy's exact image, pinned by digest
   levelrail-cli apps deploys promote <name> <deploy-id> [flags]           alias of rollback-to: make any past succeeded deploy the live one
   levelrail-cli apps deploys rollback <name> <deploy-id> [flags]          alias of rollback-to
@@ -1441,13 +1444,14 @@ Run "levelrail-cli apps previews pr-status <enable|disable> -h" for a verb's own
 
 ## levelrail-cli apps projects
 
-Subcommands: apps, backfill-default-env, create, databases, delete, env-get, env-set, export, get, import, list, restart, show, start, stop, topology
+Subcommands: apps, backfill-default-env, create, databases, delete, env-get, env-set, export, get, import, list, rename, restart, show, start, stop, topology
 
 ```
 Usage:
   levelrail-cli apps projects create --name NAME [flags]        create a project
   levelrail-cli apps projects list [flags]                         list projects
   levelrail-cli apps projects get <id> [flags]                     show one project
+  levelrail-cli apps projects rename <id> <new-name> [flags]       rename a project
   levelrail-cli apps projects delete <id> [flags]                  delete a project
   levelrail-cli apps projects stop <id> [flags]                    stop every app and database in a project
   levelrail-cli apps projects start <id> [flags]                   start every app and database in a project
@@ -1556,7 +1560,7 @@ Common flags:
 
 ## levelrail-cli apps scheduled-tasks
 
-Subcommands: create, delete, get, list, run, update
+Subcommands: create, delete, get, list, rerun, run, runs, update
 
 ```
 Usage:
@@ -1566,6 +1570,8 @@ Usage:
   levelrail-cli apps scheduled-tasks update <app> <id> --schedule CRON [--disabled] -- <command> [args...]
   levelrail-cli apps scheduled-tasks delete <app> <id> [flags]
   levelrail-cli apps scheduled-tasks run <app> <id> [flags]
+  levelrail-cli apps scheduled-tasks runs <app> <id> [--status S] [--grep TEXT] [--since 7d] [--until T]
+  levelrail-cli apps scheduled-tasks rerun <app> <id> <run> [-- <command> [args...]]
 
 Manage an app's scheduled tasks: an arbitrary command run inside its
 currently running container on a cron schedule. <command> is a real argv
@@ -1641,14 +1647,15 @@ Roll back with the data using "levelrail-cli apps rollback <app-name> --with-dat
 
 ## levelrail-cli apps sleep
 
-Subcommands: disable, enable, history, list, now, status, wake
+Subcommands: disable, enable, history, list, now, status, suggest, wake
 
 ```
 Usage:
   levelrail-cli apps sleep enable <app-name> [--after 30m] [--hold] [--port-wake|--no-port-wake] [--ignore-path /healthz]   stop the app after it has had no requests for this long
   levelrail-cli apps sleep disable <app-name>                never sleep (wakes the app first if it is asleep)
   levelrail-cli apps sleep list                              every app with sleep on, which are asleep, and the memory freed
-  levelrail-cli apps sleep status <app-name>                 show the setting, whether it is asleep, last slept and woke, and 7 day asleep time
+  levelrail-cli apps sleep status <app-name>                 show the setting, awake or asleep since when, and measured savings over 7 and 30 days
+  levelrail-cli apps sleep suggest <app-name>                whether the app sat idle long enough to be worth sleeping, and the command to turn it on
   levelrail-cli apps sleep history <app-name> [--since 7d] [--limit N]   when the app slept and woke, and why
   levelrail-cli apps sleep now <app-name>                    put the app to sleep now instead of waiting for the idle time
   levelrail-cli apps sleep wake <app-name>                   start a sleeping app now
@@ -1829,7 +1836,7 @@ Run "levelrail-cli apps vault-env <subcommand> -h" for a subcommand's own flags.
 
 ## levelrail-cli apps volumes
 
-Subcommands: attach, cp, detach, get, ls, rm
+Subcommands: attach, cp, detach, get, growth-check, ls, rm
 
 ```
 Usage:
@@ -1841,6 +1848,7 @@ Usage:
   levelrail-cli apps volumes rm <app> <volume> <path> [flags]                  delete one file
   levelrail-cli apps volumes export <app> <volume> --out FILE.tar.gz [flags]   save a whole volume as a tar.gz (also: volumes export)
   levelrail-cli apps volumes import <app> <volume> --in FILE.tar.gz [--force]   fill a volume of a stopped app from a tar.gz
+  levelrail-cli apps volumes growth-check <app> <volume> --size 20G [--dry-run]         check free disk on the node for a bigger volume
 
 NAME is the volume's logical name (lowercase letters, numbers, and
 hyphens, starting with a letter), scoped to this service; PATH is the

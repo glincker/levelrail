@@ -58,6 +58,7 @@ type (
 	updateGoogleCloudDNSRequest      = apiclient.UpdateGoogleCloudDNSRequest
 	googleCloudDNSTestResult         = apiclient.GoogleCloudDNSTestResult
 	cloudflareTunnelResource         = apiclient.CloudflareTunnelResource
+	cloudflareTunnelLogsResource     = apiclient.CloudflareTunnelLogsResource
 	updateCloudflareTunnelRequest    = apiclient.UpdateCloudflareTunnelRequest
 	vaultSettingsResource            = apiclient.VaultSettingsResource
 	updateVaultSettingsRequest       = apiclient.UpdateVaultSettingsRequest

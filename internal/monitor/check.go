@@ -16,6 +16,8 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/kit/netguard"
+
+	"github.com/glincker/levelrail/internal/probemark"
 )
 
 // Failure classes stored in Result.Reason.
@@ -61,15 +63,16 @@ type Checker struct {
 // unless the netguard private opt-in env is set.
 func NewChecker(cfg Config) *Checker {
 	base := netguard.NewClient()
+	marked := probemark.Transport(base.Transport)
 	return &Checker{
 		cfg: cfg,
-		follow: &http.Client{Transport: base.Transport, CheckRedirect: func(_ *http.Request, via []*http.Request) error {
+		follow: &http.Client{Transport: marked, CheckRedirect: func(_ *http.Request, via []*http.Request) error {
 			if len(via) > cfg.MaxRedirects {
 				return errTooManyRedirects
 			}
 			return nil
 		}},
-		noFollow: &http.Client{Transport: base.Transport, CheckRedirect: func(*http.Request, []*http.Request) error {
+		noFollow: &http.Client{Transport: marked, CheckRedirect: func(*http.Request, []*http.Request) error {
 			return http.ErrUseLastResponse
 		}},
 		dialer: &net.Dialer{Control: guardControl},

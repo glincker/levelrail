@@ -1,0 +1,65 @@
+{
+  "title": "Cloudflare Tunnel",
+  "pageDescription": "Exponha este plano de controle à internet sem abrir uma porta de entrada.",
+  "description": "Um conector neste servidor se conecta à sua conta Cloudflare. Qual nome de host leva a qual serviço é definido na Cloudflare.",
+  "state": {
+    "connected": "Conectado",
+    "connecting": "Conectando",
+    "error": "Erro",
+    "off": "Desligado",
+    "degraded": "Degradado"
+  },
+  "steps": {
+    "title": "Passos de configuração",
+    "create": "Na Cloudflare, acesse Networking > Tunnels e crie um túnel.",
+    "openCloudflare": "Abrir a Cloudflare",
+    "copy": "Copie o token do túnel (apenas o token, não o comando de instalação inteiro).",
+    "paste": "Cole abaixo e salve.",
+    "route": "No túnel, abra Routes > Add route > Published application e use uma destas URLs de serviço:",
+    "appsLabel": "Apps",
+    "dashboardLabel": "Painel",
+    "originNote": "Para a URL https, defina Origin Server Name com seu domínio. A URL do painel não funciona se o painel escutar apenas em 127.0.0.1; nesse caso use a URL de apps."
+  },
+  "form": {
+    "tokenLabel": "Token do túnel",
+    "tokenPlaceholder": "Cole o token do túnel",
+    "tokenStored": "Há um token salvo. Deixe em branco para mantê-lo.",
+    "tokenMissing": "Nenhum token salvo ainda.",
+    "tokenRequired": "É preciso um token para ativar o Cloudflare Tunnel.",
+    "enabled": "Ativado",
+    "enabledHint": "Executa o conector do seu túnel.",
+    "enabledAria": "Cloudflare Tunnel ativado",
+    "save": "Salvar",
+    "saving": "Salvando...",
+    "masterKey": "O Cloudflare Tunnel exige uma chave mestra neste plano de controle."
+  },
+  "toast": {
+    "saved": "Configurações do Cloudflare Tunnel salvas.",
+    "disconnected": "Cloudflare Tunnel desconectado."
+  },
+  "disconnect": {
+    "title": "Desconectar o Cloudflare Tunnel?",
+    "stops": "Os nomes de host deste túnel deixam de chegar a este servidor.",
+    "token": "O token salvo é apagado; será preciso colá-lo de novo para reconectar.",
+    "cloudflare": "O túnel e seus registros DNS continuam na Cloudflare até você apagá-los lá.",
+    "confirm": "Desconectar",
+    "pending": "Desconectando..."
+  },
+  "firewall": {
+    "title": "Conectado, mas os visitantes veem 502?",
+    "body": "Um firewall do host, como o ufw, pode impedir que a rede do conector alcance este servidor, e os logs do conector então mostram tempo limite de conexão. Libere as portas que suas rotas usam:"
+  },
+  "logs": {
+    "show": "Ver logs do conector",
+    "hide": "Ocultar logs do conector",
+    "refresh": "Atualizar",
+    "loading": "Carregando...",
+    "label": "Logs do conector",
+    "empty": "Ainda não há saída de log.",
+    "unavailable": "Nenhum conector está em execução, então não há logs."
+  },
+  "blocked": {
+    "title": "Os visitantes não conseguem acessar este servidor",
+    "body": "A Cloudflare está conectada, mas um firewall neste host bloqueia a rede do conector {{network}} (sub-rede {{subnet}}). Execute isto no servidor ou adicione a mesma regra ao seu firewall. Nada é executado por você, e este aviso some na próxima verificação."
+  }
+}

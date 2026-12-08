@@ -22,6 +22,7 @@ vi.mock('@tanstack/react-router', async (orig) => ({
   Link: ({ children }: { children?: React.ReactNode }) => (
     <a href="/">{children}</a>
   ),
+  useRouter: () => ({ routesByPath: {} }),
 }))
 
 const i18n = i18next.createInstance()

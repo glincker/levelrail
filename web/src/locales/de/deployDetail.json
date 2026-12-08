@@ -83,7 +83,8 @@
     "retryNow": "Jetzt wiederholen",
     "polling": "Live-Stream nicht verfügbar. Aktualisierung alle 3 s.",
     "closed": "Deploy abgeschlossen. Live-Stream geschlossen.",
-    "connecting": "Verbindet"
+    "connecting": "Verbindet",
+    "logComplete": "Build-Log vollständig. Warten, bis die App fehlerfrei läuft."
   },
   "build": {
     "source": "Quelle",
@@ -93,8 +94,6 @@
     "builder": "Builder",
     "framework": "Erkanntes Framework",
     "image": "Image",
-    "steps": "Build-Schritte ({{count}})",
-    "traceSteps": "Pipeline-Trace ({{count}})",
     "download": "Herunterladen",
     "builderValue": {
       "dockerfile": "Dockerfile",
@@ -138,6 +137,7 @@
       "deploy_summary": "Deploy-Ergebnis"
     },
     "group": {
+      "build": "Build",
       "compose": "Compose",
       "image": "Image",
       "prepare": "Vorbereiten",
@@ -398,19 +398,13 @@
   "sections": {
     "summary": "Zusammenfassung",
     "waterfall": "Wasserfall",
-    "rollout": "Ausrollen",
-    "logs": "Logs",
-    "compare": "Vergleich",
-    "navLabel": "Abschnitte des Laufs"
+    "rollout": "Ausrollen"
   },
   "run": {
     "progressLabel": "Fortschritt nach Stufe",
     "elapsed": "Verstrichen {{time}}",
-    "stageCount": "{{count}} Stufen",
     "stageFilter": "Stufe",
     "allStages": "Alle Stufen",
-    "compareBody": "Vergleiche diesen Lauf Stufe für Stufe mit dem letzten erfolgreichen.",
-    "compareCta": "Mit vorherigem Lauf vergleichen",
     "titleRunning": "Build läuft:",
     "titleFailed": "Fehlgeschlagen:",
     "doneToast": "Der Lauf ist beendet.",
@@ -435,29 +429,6 @@
     "redeployFailed": "Erneutes Deployen fehlgeschlagen.",
     "rollbackStarted": "Zurücksetzen ausgelöst.",
     "rollbackFailed": "Zurücksetzen fehlgeschlagen."
-  },
-  "noStages": {
-    "prebuilt": "Keine Build-Stufen: Dieses Deploy nutzte ein fertiges Image.",
-    "label": "Phasen dieses Deploys",
-    "pullWarning": "Digest-Auflösung fehlgeschlagen, mit dem nicht aufgelösten Image bereitgestellt",
-    "step": {
-      "build": "Build",
-      "publish": "Veröffentlichen",
-      "live": "Live",
-      "pull": "Image laden",
-      "create": "Container erstellen",
-      "readiness": "Bereitschaft",
-      "rollout": "Ausrollen"
-    },
-    "status": {
-      "pending": "Wartet",
-      "running": "Läuft",
-      "done": "Fertig",
-      "failed": "Fehlgeschlagen",
-      "skipped": "Übersprungen",
-      "unknown": "Wartet",
-      "warning": "Warnung"
-    }
   },
   "repair": {
     "title": "Fix-it-Reparatur",
@@ -489,6 +460,73 @@
       "still_failing": "schlägt weiterhin fehl",
       "blocked": "blockiert",
       "unverified": "nicht geprüft"
+    }
+  },
+  "share": {
+    "button": "Share link",
+    "hint": "Creates a read-only link to this deploy log that opens without an account. Secrets are masked.",
+    "ttl": "Link lifetime",
+    "create": "Create link",
+    "link": "Share link",
+    "copy": "Copy link",
+    "copyFailed": "Could not copy the link",
+    "shownOnce": "Shown once. Copy it now.",
+    "row": "Expires {{expires}}, {{views}} views",
+    "revoke": "Revoke"
+  },
+  "provenance": {
+    "line": "Built by {{builder}} from commit {{commit}}",
+    "lineNoBuilder": "Built from commit {{commit}}",
+    "mismatch": "The attested commit {{attested}} differs from the deployed commit {{deployed}}.",
+    "unsigned": "Read from the image attestation, not verified."
+  },
+  "deployRail": {
+    "stages": "Deploy-Phasen",
+    "raw": "Gesamtes Log",
+    "steps": "Schritte",
+    "stageLog": "Phasen-Log",
+    "noLines": "Keine Logzeilen.",
+    "emptyFinished": "Dieser Deploy hat keine Logzeilen aufgezeichnet.",
+    "emptyWaiting": "Warten auf die erste Logzeile.",
+    "notStarted": "Noch nicht begonnen.",
+    "notReached": "Der Deploy wurde vor dieser Phase beendet.",
+    "allDeploys": "Alle Deploys",
+    "open": "Öffnen",
+    "compare": "Vergleichen",
+    "copyId": "ID kopieren",
+    "rollbackPrevious": "Zurückrollen",
+    "rollbackPreviousWhy": "{{image}} wieder ausliefern.",
+    "reason": "Grund: {{reason}}",
+    "status": {
+      "done": "Fertig",
+      "running": "Läuft",
+      "failed": "Fehlgeschlagen",
+      "warning": "Warnung",
+      "skipped": "Übersprungen",
+      "pending": "Nicht begonnen",
+      "canceled": "Abgebrochen"
+    },
+    "result": {
+      "live": "Live",
+      "liveIn": "Live nach {{time}}",
+      "published": "Veröffentlicht",
+      "publishedIn": "Veröffentlicht nach {{time}}",
+      "deployed": "Bereitgestellt",
+      "deployedIn": "Bereitgestellt nach {{time}}",
+      "built": "Build abgeschlossen",
+      "failed": "Fehlgeschlagen",
+      "failedAt": "Fehlgeschlagen bei {{stage}}",
+      "deploying": "Wird bereitgestellt...",
+      "canceled": "Abgebrochen",
+      "superseded": "Ersetzt",
+      "queued": "In Warteschlange",
+      "held": "Angehalten",
+      "approval": "Wartet auf Freigabe"
+    },
+    "skip": {
+      "cached": "bereits auf diesem Server",
+      "noCredential": "öffentliches Image, keine Anmeldung",
+      "other": "nicht nötig"
     }
   }
 }

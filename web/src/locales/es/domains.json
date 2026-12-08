@@ -1105,7 +1105,15 @@
     "showPassed": "Mostrar otras {{count}} comprobaciones",
     "hidePassed": "Ocultar otras comprobaciones",
     "notFound": "Este dominio todavía no está asociado a una aplicación. Agrégalo primero a una aplicación y luego diagnostícalo.",
-    "failed": "No se pudo ejecutar el diagnóstico: {{message}}"
+    "failed": "No se pudo ejecutar el diagnóstico: {{message}}",
+    "tls": {
+      "button": "Check TLS versions",
+      "running": "Checking TLS...",
+      "accepted": "accepted",
+      "refused": "refused",
+      "chain": "Served: {{subject}}, issued by {{issuer}}, expires {{date}}",
+      "failed": "TLS check failed: {{message}}"
+    }
   },
   "appLimits": {
     "title": "Tope de tamaño de solicitud",
@@ -1881,5 +1889,13 @@
       }
     },
     "notApplied": "El ingress rechazo este ajuste, asi que el dominio usa los valores predeterminados. Elige otro ajuste o restablecelo."
+  },
+  "tlsPolicy": {
+    "label": "Edge TLS policy",
+    "min": "TLS {{version}} or newer",
+    "profile": {
+      "modern": "Modern ciphers",
+      "compatible": "Compatible ciphers"
+    }
   }
 }

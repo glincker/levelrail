@@ -19,6 +19,7 @@ import {
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { CodeBlock } from '@/components/ui/code-block'
 import { Input } from '@/components/ui/input'
+import { formatDateTime } from '@/lib/formatDate'
 
 const hooksSchema = z.object({
   preDeploy: z.string().trim(),
@@ -171,7 +172,7 @@ function HookRunSummary({ label, run }: { label: string; run?: HookRun }) {
         <Badge variant={run.success ? 'success' : 'destructive'}>
           {run.success ? 'success' : `failed (exit ${run.exit_code})`}
         </Badge>{' '}
-        at {new Date(run.ran_at).toLocaleString()}
+        at {formatDateTime(new Date(run.ran_at))}
       </p>
       {run.output ? (
         <CodeBlock code={run.output} maxHeight="sm" wrapToggle={false} />

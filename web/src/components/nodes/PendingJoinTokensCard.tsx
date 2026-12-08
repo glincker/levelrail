@@ -13,6 +13,7 @@ import {
   usePendingJoinTokens,
   useRevokeJoinTokens,
 } from '../../queries/nodeJoinTokens'
+import { formatTime } from '@/lib/formatDate'
 
 export function PendingJoinTokensCard() {
   const { t } = useTranslation('nodes')
@@ -48,7 +49,7 @@ export function PendingJoinTokensCard() {
                 <span className="font-mono text-xs">{tok.id}</span>{' '}
                 <span className="text-muted-foreground">
                   {t('joinTokens.expires', {
-                    when: new Date(tok.expires_at).toLocaleTimeString(),
+                    when: formatTime(new Date(tok.expires_at)),
                   })}
                 </span>
               </span>

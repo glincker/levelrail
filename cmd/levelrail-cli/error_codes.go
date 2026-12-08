@@ -28,6 +28,20 @@ type errorCodeExplanation struct {
 // apiCodeText covers the codes whose registry holds only the value, so the
 // server text lives in the handlers; TestExplain_EveryRegisteredCodeHasText fails on a gap.
 var apiCodeText = map[string]struct{ why, fix string }{
+	"app_not_found":                        {"No app has that name on this server.", "Run {prog} apps list and use one of the names shown."},
+	"database_not_found":                   {"No database has that name on this server.", "Run {prog} databases list and use one of the names shown."},
+	"node_not_found":                       {"No node has that id or name.", "Run {prog} nodes list and use one of the ids shown."},
+	"app_name_held":                        {"A deleted app still holds this name.", "Restore or permanently remove the deleted app, or choose another name."},
+	"app_name_taken":                       {"An app with this name already exists.", "Choose another app name, or work on the existing app."},
+	"database_name_taken":                  {"A database with this name already exists.", "Choose another database name, or use the existing one."},
+	"deploy_in_progress":                   {"A deploy for this app is already running.", "Wait for it to finish or cancel it, then deploy again."},
+	"master_key_missing":                   {"The control plane has no master key, so features that store secrets are off.", "Set the master key on the control plane, restart it, then retry."},
+	"git_source_missing":                   {"The app has no git source connected.", "Connect a git source to the app, then retry."},
+	"registry_credential_not_found":        {"No registry credential has that name.", "Run {prog} registries list and use one of the names shown."},
+	"backup_not_found":                     {"No backup has that id, it may have been pruned.", "Run {prog} backups list and pick an id that is still listed."},
+	"port_invalid":                         {"The port is outside the range 1 to 65535.", "Use a port number from 1 to 65535."},
+	"quota_exceeded":                       {"The write would take the bucket over its quota.", "Delete objects or raise the bucket quota, then upload again."},
+	"telemetry_not_configured":             {"Telemetry storage is not set up on this control plane.", "Turn telemetry storage on in the control plane settings, then retry."},
 	"docker_unavailable":                   {"Docker is not responding on the server, so anything that needs a container cannot start.", "Check the Docker service on the server, then retry. {prog} doctor shows the server side checks."},
 	"timeout":                              {"The server gave up waiting on a step before it finished.", "Retry once, and if it repeats check the server load with {prog} doctor."},
 	"database_busy":                        {"The control plane database was busy and did not answer in time.", "Wait a few seconds and retry; a long running backup or import can hold it."},
@@ -55,6 +69,7 @@ var apiCodeText = map[string]struct{ why, fix string }{
 	"image_too_large":                      {"The image is larger than the upload limit or too detailed once re-encoded.", "Use a smaller image, or a root user can raise the limit in runtime settings."},
 	"image_dimensions_too_large":           {"The image is wider or taller than the allowed number of pixels.", "Resize the image to fit the limit shown in the error, then upload it again."},
 	"image_invalid":                        {"The image is empty, damaged or could not be decoded.", "Export the image again from an editor and upload the new file."},
+	"overloaded":                           {"The server is running its limit of heavy read requests and the wait queue timed out.", "Wait for the Retry-After seconds and retry, or a root user can raise api.expensive_max_inflight."},
 	"image_import_busy":                    {"Two image imports from a URL are already running for this account.", "Wait a few seconds for one to finish, then retry."},
 	"image_url_invalid":                    {"The image address is not a plain https URL with the default port and no user name or password.", "Use an https link to the image file, without credentials."},
 	"image_url_blocked":                    {"The image address points at a private, loopback or otherwise internal address, which the server refuses to contact.", "Use a link to an image on a public host, or upload the file instead."},

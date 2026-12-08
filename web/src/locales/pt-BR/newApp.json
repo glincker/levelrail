@@ -408,7 +408,10 @@
     "replicas": "Réplicas",
     "replicasHint": "Quantas cópias do seu app rodam ao mesmo tempo. Deixe em branco para uma.",
     "creating": "Criando...",
-    "create": "Criar app"
+    "create": "Criar app",
+    "nameTaken": "{{name}} is already taken. Pick another name.",
+    "portRange": "Enter a port from 1 to 65535.",
+    "createMissing": "Add {{missing}}"
   },
   "upload": {
     "title": "Fazer deploy a partir do seu computador",
@@ -458,6 +461,7 @@
     "errors": {
       "tooLarge": "Este site ultrapassa os limites de envio. Remova arquivos grandes de que não precisa, ou peça a um administrador para aumentar os limites.",
       "rejected": "O envio foi rejeitado.",
+      "nameHeld": "Um app excluído recentemente ainda usa esse nome. Restaure-o ou apague-o definitivamente em Excluídos recentemente, ou escolha outro nome.",
       "nameTaken": "Já existe um site ou app com esse nome. Altere o nome acima e tente novamente.",
       "network": "O envio foi interrompido. Verifique sua conexão e tente novamente.",
       "tooManyFiles": "Essa pasta tem arquivos demais para um único envio. Compacte em zip uma pasta de saída de build menor.",

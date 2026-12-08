@@ -1,0 +1,302 @@
+{
+  "row": {
+    "hint": "Öffnen, um diese Einstellung zu ändern.",
+    "hintWithValue": "Öffnen, um diese Einstellung zu ändern. Aktuell: {{value}}.",
+    "recommended": "Empfohlen",
+    "loading": "Wert wird geladen"
+  },
+  "tabs": {
+    "label": "Wege, diese Einstellung zu ändern",
+    "dashboard": "Dashboard",
+    "cli": "CLI",
+    "agent": "Agent"
+  },
+  "cli": {
+    "missing": "Noch kein CLI-Befehl.",
+    "change": "Ändern",
+    "view": "Prüfen"
+  },
+  "agent": {
+    "label": "Prompt für einen Agenten",
+    "change": "Ändere in {{product}} für die App {{app}} die Einstellung \"{{setting}}\". Führe aus: `{{change}}`. Bestätige dann mit `{{view}}` und nenne den neuen Wert.",
+    "read": "Prüfe in {{product}} für die App {{app}} die Einstellung \"{{setting}}\". Führe `{{view}}` aus und nenne den Wert.",
+    "changePage": "Ändere in {{product}} die Einstellung \"{{setting}}\" der Statusseite. Führe aus: `{{change}}`. Bestätige dann mit `{{view}}` und nenne den neuen Wert.",
+    "readPage": "Prüfe in {{product}} die Einstellung \"{{setting}}\" der Statusseite. Führe `{{view}}` aus und nenne den Wert."
+  },
+  "fix": {
+    "willDo": "Das passiert: {{effect}}",
+    "checking": "Korrektur wird geprüft",
+    "failed": "Die Korrektur wurde nicht übernommen."
+  },
+  "search": {
+    "deployLabel": "Deploy-Einstellungen durchsuchen",
+    "placeholder": "{{label}} (Taste /)",
+    "count_one": "{{count}} Einstellung gefunden",
+    "count_other": "{{count}} Einstellungen gefunden",
+    "empty": "Keine passende Einstellung. Überall suchen mit",
+    "results": "Passende Einstellungen"
+  },
+  "palette": {
+    "open": "{{setting}}: Einstellung öffnen"
+  },
+  "titles": {
+    "buildHooks": "Build-Hooks",
+    "buildCache": "Build-Cache",
+    "buildRunner": "Build-Runner",
+    "port": "Port",
+    "strategy": "Deploy-Strategie",
+    "rolloutPolicy": "Rollout-Richtlinie",
+    "hooks": "Lebenszyklus-Hooks",
+    "safety": "Deploy-Absicherung",
+    "watch": "Beobachtung nach dem Deploy",
+    "autoRollback": "Automatisches Rollback",
+    "predeploySnapshot": "Snapshot vor dem Deploy",
+    "sloBurn": "Rollback bei SLO-Verbrauch",
+    "canary": "Canary",
+    "freeze": "Deploy-Sperre",
+    "supplyChain": "Schwachstellenscan",
+    "secretScan": "Secret-Scan",
+    "imageRetention": "Image-Aufbewahrung",
+    "appExpiry": "App-Ablauf",
+    "restartSchedule": "Neustart-Zeitplan",
+    "scheduled": "Geplante Deploys",
+    "cancelSuperseded": "Überholte Deploys abbrechen",
+    "preview": "Deploy-Vorschauen",
+    "imageAutoUpdate": "Automatisches Image-Update",
+    "badge": "Status-Badge",
+    "githubActions": "GitHub Actions",
+    "ciDeploy": "CI-Deploy-Vertrauen",
+    "ciTemplates": "CI-Pipeline-Dateien",
+    "healthProbe": "Health-Probe",
+    "sleep": "Ruhezustand bei Leerlauf"
+  },
+  "chips": {
+    "on": "An",
+    "off": "Aus",
+    "none": "Keine",
+    "never": "Nie",
+    "idle": "Inaktiv",
+    "default": "Standard",
+    "custom": "Angepasst",
+    "auto": "Auto",
+    "unavailable": "Nicht verfügbar",
+    "notify": "Nur melden",
+    "autoRollback": "Auto-Rollback",
+    "dryRun": "Testlauf",
+    "pause": "Auf Person warten",
+    "required": "Pflicht",
+    "warn": "Warnen",
+    "block": "Blockieren",
+    "notSet": "Nicht gesetzt",
+    "controlPlane": "Control Plane",
+    "nodePinned": "Fester Node",
+    "port": "Port {{port}}",
+    "stable": "Stabil {{window}}",
+    "frozen": "Jetzt gesperrt",
+    "canary": "{{weight}} % Canary",
+    "scanOn": "Scan an, {{gate}}",
+    "gateOff": "ohne Sperre",
+    "gateWarn": "warnt",
+    "gateCritical": "sperrt kritische",
+    "gateHigh": "sperrt hohe",
+    "serverOff": "Am Server aus",
+    "keep": "{{count}} behalten",
+    "kept": "Behalten",
+    "expires": "Läuft ab am {{date}}",
+    "expired": "Gestoppt",
+    "metadata": "Metadaten",
+    "screenshot": "Screenshot",
+    "rolling": "Rolling",
+    "recreate": "Neu erstellen",
+    "blueGreen": "Blue-Green",
+    "replicas": "{{strategy}} x{{count}}",
+    "hooks_one": "{{count}} Hook",
+    "hooks_other": "{{count}} Hooks",
+    "windows_one": "{{count}} Zeitfenster",
+    "windows_other": "{{count}} Zeitfenster",
+    "trusts_one": "{{count}} Vertrauensregel",
+    "trusts_other": "{{count}} Vertrauensregeln"
+  },
+  "posture": {
+    "title": "Sicherheitsstand",
+    "score": "{{on}} von {{total}} empfohlenen aktiv",
+    "allOn": "Alle empfohlenen Schutzmaßnahmen sind aktiv.",
+    "loading": "Schutzmaßnahmen werden geprüft",
+    "turnOnSafety": "Stabilitätsfenster aktivieren",
+    "turnOnWatch": "Überwachung aktivieren",
+    "turnOnAutoRollback": "Auto-Rollback aktivieren",
+    "turnOnSnapshot": "Snapshot aktivieren",
+    "setPort": "Port setzen",
+    "effectSafety": "das Standard-Stabilitätsfenster der Plattform verwenden",
+    "effectWatch": "den Überwachungsmodus auf {{mode}} setzen",
+    "effectAutoRollback": "Auto-Rollback einschalten",
+    "effectSnapshot": "den Snapshot vor dem Deploy auf An setzen",
+    "openName": "{{name}} öffnen: {{state}}"
+  },
+  "pipeline": {
+    "label": "Deploy-Pipeline",
+    "onOf": "{{on}} von {{total}} aktiv",
+    "showAll": "Alle Phasen zeigen"
+  },
+  "healthPage": {
+    "state": {
+      "asleep": "Schläft",
+      "stopped": "Gestoppt",
+      "failing": "Fehlerhaft",
+      "degraded": "Beeinträchtigt",
+      "healthy": "Gesund",
+      "nodeOffline": "Knoten offline",
+      "notDeployed": "Nicht bereitgestellt",
+      "reconciling": "Wird abgeglichen",
+      "noStatus": "Noch kein Status"
+    },
+    "verdict": {
+      "label": "Zustandsurteil",
+      "since": "seit {{time}}",
+      "tip": "Das Schlechteste aus laufendem Release, Prüfungen, Neustarts und letztem Deployment.",
+      "asleepHint": "Absichtlich im Ruhezustand. Die nächste Anfrage weckt sie.",
+      "healthyHint": "Nichts braucht Ihre Aufmerksamkeit.",
+      "cli": "Im Terminal",
+      "sinceUnknown": "Beginn nicht erfasst"
+    },
+    "fact": {
+      "probeCode": "{{target}} antwortet mit {{code}}",
+      "probeError": "{{target}} schlägt fehl: {{error}}",
+      "crashloop": "Absturzschleife",
+      "restarts_one": "{{count}} Neustart seit Containerstart",
+      "restarts_other": "{{count}} Neustarts seit Containerstart",
+      "restartsDay_one": "{{count}} Neustart in 24 Std.",
+      "restartsDay_other": "{{count}} Neustarts in 24 Std.",
+      "afterDeploy": "Begann nach Deployment {{id}}",
+      "deployFailed": "Letztes Deployment fehlgeschlagen",
+      "lastDeploy": "Letztes Deployment {{time}}",
+      "advice_one": "{{count}} Prüfung zu verbessern",
+      "advice_other": "{{count}} Prüfungen zu verbessern",
+      "log": "Letzter Fehler: {{line}}"
+    },
+    "action": {
+      "wake": "Jetzt aufwecken",
+      "wakeEffect": "den Container sofort wieder starten",
+      "start": "App starten",
+      "startEffect": "die gestoppte App starten",
+      "rollback": "Zurück auf {{id}}",
+      "rollbackEffect": "Image {{image}} erneut bereitstellen",
+      "rollbackTitle": "{{app}} zurücksetzen?",
+      "preset": "{{path}} verwenden",
+      "presetEffect": "die Readiness-Prüfung auf {{path}} setzen und speichern",
+      "logs": "Logs öffnen",
+      "restart": "Jetzt neu starten",
+      "restartEffect": "den Container mit demselben Image neu erstellen",
+      "editProbe": "Prüfung bearbeiten",
+      "detect": "Prüfung erkennen",
+      "detecting": "Wird erkannt...",
+      "detectNone": "Kein üblicher Prüfpfad hat geantwortet.",
+      "raiseMemory": "Speicher erhöhen",
+      "stopRetrying": "Nicht weiter versuchen",
+      "stopRetryingEffect": "die App stoppen, damit sie nicht erneut gestartet wird",
+      "deployLog": "Deployment-Log öffnen",
+      "openNode": "Knoten öffnen",
+      "open": "Öffnen",
+      "noPermission": "Ihre Rolle darf diese App nicht neu starten oder bereitstellen."
+    },
+    "problems": {
+      "title": "Probleme",
+      "probe": "Prüfung schlägt fehl",
+      "crash": "Container startet ständig neu",
+      "restarted": "Container wurde neu gestartet",
+      "oom": "Speicher erschöpft (Exit {{code}})",
+      "exit": "Mit Code {{code}} beendet",
+      "retry": "Nächster Versuch in {{seconds}} s",
+      "deploy": "Letztes Deployment fehlgeschlagen",
+      "log": "Fehler in den Logs",
+      "condition": "Nicht bereit"
+    },
+    "charts": {
+      "title": "Letzte 24 Stunden",
+      "cpu": "CPU",
+      "memory": "Speicher",
+      "restarts": "Neustarts",
+      "limit": "Limit {{value}}",
+      "typical": "Üblicher Bereich",
+      "deploy": "Deployment",
+      "asleep": "Schlafend",
+      "tip": "Gestrichelte Linien markieren Deployments. Das Band reicht vom niedrigsten bis zum höchsten Wert der 24 Stunden davor.",
+      "empty": "Keine Messwerte in den letzten 24 Stunden.",
+      "noRestarts": "Keine Neustarts in den letzten 24 Stunden.",
+      "failed": "Metriken konnten nicht geladen werden.",
+      "summary": "{{metric}} über 24 Stunden, jetzt {{value}}"
+    },
+    "probes": {
+      "title": "Prüfungen",
+      "readiness": "Readiness-Prüfung",
+      "liveness": "Liveness-Prüfung",
+      "startup": "Startprüfung",
+      "readinessDesc": "Hält Traffic zurück, bis die App antwortet",
+      "livenessDesc": "Startet einen hängenden Container neu",
+      "startupDesc": "Gibt langsamen Starts Zeit vor der Liveness-Prüfung",
+      "off": "Aus",
+      "tcp": "TCP",
+      "exec": "Befehl",
+      "noReadiness": "Keine Readiness-Prüfung. Traffic geht los, bevor die App bereit ist.",
+      "sheetTitle": "Zustandsprüfungen"
+    },
+    "uptime": {
+      "title": "Verfügbarkeit",
+      "month": "Monat",
+      "detail": "{{failed}} von {{probes}} Prüfungen fehlgeschlagen, {{days}} Tage mit Daten",
+      "noData": "Für diesen Monat keine Prüfungen erfasst.",
+      "cta": "Noch nicht auf der Statusseite, daher keine Verfügbarkeit.",
+      "add": "Zur Statusseite hinzufügen",
+      "failed": "Der Verfügbarkeitsbericht konnte nicht geladen werden.",
+      "retry": "Erneut versuchen"
+    }
+  },
+  "spPage": "Statusseite",
+  "sp": {
+    "publish": {
+      "title": "Veröffentlichung und Titel",
+      "desc": "Seite einschalten und benennen",
+      "help": "Veröffentlicht werden nur die von dir gewählten Namen und Status."
+    },
+    "branding": {
+      "title": "Erscheinungsbild",
+      "desc": "Logo, Akzentfarbe, Info und Fußzeile",
+      "help": "Die Vorschau aktualisiert sich beim Tippen."
+    },
+    "domain": {
+      "title": "Domain und SSL",
+      "desc": "Eigene Subdomain mit DNS und HTTPS",
+      "help": "Statusseite auf eigener Subdomain ausliefern. Jeder Schritt zeigt, was noch fehlt."
+    },
+    "components": {
+      "title": "Komponenten",
+      "desc": "Angezeigte Apps, Domains und Prüfungen in Gruppen",
+      "help": "Ziele bleiben privat; gezeigt werden nur öffentliche Namen."
+    },
+    "incidents": {
+      "title": "Vorfälle und Wartung",
+      "desc": "Ausfälle und geplante Arbeiten ankündigen",
+      "help": "Meldungen erscheinen auf der Seite, in Feeds, Webhooks und E-Mails."
+    },
+    "subscribers": {
+      "title": "E-Mail-Abonnenten",
+      "desc": "Wer Vorfall-E-Mails erhält",
+      "help": "Adressen sind sensibel und erfordern die passende Berechtigung."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "desc": "Signierte Ereignisse für eigene Systeme",
+      "help": "Jede Anfrage ist signiert und prüfbar."
+    },
+    "links": {
+      "title": "Links und Badge",
+      "desc": "Seite, Feed und Badge zum Kopieren",
+      "help": "Das Badge in README oder Website einbetten."
+    },
+    "uptime": {
+      "title": "Verfügbarkeitsbericht",
+      "desc": "Verfügbarkeit pro Monat",
+      "help": "Berechnet aus den Prüfungen der Statusseite."
+    }
+  }
+}

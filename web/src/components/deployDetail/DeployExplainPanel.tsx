@@ -39,7 +39,7 @@ export function DeployExplainPanel({
         <Badge variant="destructive">
           {t(`explain.verdict.${data.verdict}`, { defaultValue: data.verdict })}
         </Badge>
-        {data.rolled_back ? (
+        {data.rolled_back && data.verdict !== 'rolled_back' ? (
           <Badge variant="warning">{t('explain.rolledBack')}</Badge>
         ) : null}
       </div>

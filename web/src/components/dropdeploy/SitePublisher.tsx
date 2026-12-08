@@ -22,6 +22,7 @@ type DropErrorKey =
   | 'drop.errors.tooLarge'
   | 'drop.errors.nameTaken'
   | 'drop.errors.rejected'
+  | 'drop.errors.nameHeld'
   | 'drop.errors.network'
   | 'drop.errors.tooManyFiles'
   | 'drop.errors.generic'
@@ -30,6 +31,7 @@ function errorKey(err: unknown): { key: DropErrorKey; detail?: string } {
   if (err instanceof ApiError) {
     if (err.status === 413)
       return { key: 'drop.errors.tooLarge', detail: err.message }
+    if (err.code === 'app_name_held') return { key: 'drop.errors.nameHeld' }
     if (err.status === 409) return { key: 'drop.errors.nameTaken' }
     if (err.status === 400)
       return { key: 'drop.errors.rejected', detail: err.message }

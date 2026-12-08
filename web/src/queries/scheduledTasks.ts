@@ -20,6 +20,7 @@ import type {
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '../lib/pollTier'
+import { useApiMutation } from './useApiMutation'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_2000_MS = 2000
@@ -29,8 +30,19 @@ export const scheduledTaskKeys = {
     [...appKeys.detail(appName), 'scheduled-tasks'] as const,
   list: (appName: string) =>
     [...scheduledTaskKeys.all(appName), 'list'] as const,
-  runs: (appName: string, taskId: string, status: string) =>
-    [...scheduledTaskKeys.all(appName), 'runs', taskId, status] as const,
+  runs: (
+    appName: string,
+    taskId: string,
+    status: string,
+    search: JobRunSearch = {},
+  ) =>
+    [
+      ...scheduledTaskKeys.all(appName),
+      'runs',
+      taskId,
+      status,
+      search,
+    ] as const,
   run: (appName: string, taskId: string, runId: string) =>
     [...scheduledTaskKeys.all(appName), 'run', taskId, runId] as const,
 }
@@ -39,10 +51,16 @@ export const scheduledTaskKeys = {
 // keeps it under the virtualization threshold.
 export const JOB_RUNS_PAGE = 50
 
+export interface JobRunSearch {
+  grep?: string
+  since?: string
+}
+
 export async function fetchJobRuns(
   appName: string,
   taskId: string,
   status: string,
+  search: JobRunSearch = {},
 ): Promise<JobRun[]> {
   const base = `/api/v1/apps/${encodeURIComponent(appName)}`
   const path = taskId
@@ -50,6 +68,8 @@ export async function fetchJobRuns(
     : `${base}/job-runs`
   const q = new URLSearchParams({ limit: String(JOB_RUNS_PAGE) })
   if (status) q.set('status', status)
+  if (search.grep) q.set('grep', search.grep)
+  if (search.since) q.set('since', search.since)
   const res = await fetch(`${path}?${q.toString()}`)
   if (!res.ok) {
     throw new ApiError(
@@ -62,10 +82,15 @@ export async function fetchJobRuns(
 
 // useJobRuns polls while the table is open so a running job settles in
 // view; taskId '' lists every job of the app.
-export function useJobRuns(appName: string, taskId: string, status: string) {
+export function useJobRuns(
+  appName: string,
+  taskId: string,
+  status: string,
+  search: JobRunSearch = {},
+) {
   return useQuery({
-    queryKey: scheduledTaskKeys.runs(appName, taskId, status),
-    queryFn: () => fetchJobRuns(appName, taskId, status),
+    queryKey: scheduledTaskKeys.runs(appName, taskId, status, search),
+    queryFn: () => fetchJobRuns(appName, taskId, status, search),
     refetchInterval: pollMs('steady'),
   })
 }
@@ -319,5 +344,37 @@ export function useRunScheduledTaskNow(appName: string) {
       })
       pollAfterRun(queryClient, appName)
     },
+  })
+}
+
+export interface RerunJobRunVars {
+  appName: string
+  taskId: string
+  runId: string
+  command?: string[]
+}
+
+// useRerunJobRun starts one new one-off run of a past run with optional
+// command change; the job definition stays as it was.
+export function useRerunJobRun() {
+  return useApiMutation<{ id: string }, RerunJobRunVars>({
+    fn: async ({ appName, taskId, runId, command }) => {
+      const res = await fetch(
+        `/api/v1/apps/${encodeURIComponent(appName)}/jobs/${encodeURIComponent(taskId)}/runs/${encodeURIComponent(runId)}/rerun`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command }),
+        },
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `rerun failed: ${res.status}`),
+        )
+      }
+      return (await res.json()) as { id: string }
+    },
+    invalidate: (vars) => [scheduledTaskKeys.all(vars.appName)],
   })
 }
