@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { LayersGlassIcon, RocketGlassIcon } from '@thesvg/ui-react'
 import { appGroupQueryOptions, useAppGroup } from '../../../queries/appGroup'
 import { AppServicesPanel } from '../../../components/AppServicesPanel'
+import { AppProcessesCard } from '../../../components/AppProcessesCard'
 import { ComposeStackPanel } from '../../../components/ComposeStackPanel'
 import { DeploySpecForm } from '../../../components/DeploySpecForm'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -39,6 +40,7 @@ function ServicesSection() {
         </Suspense>
       ) : null}
       <AppServicesPanel appName={name} />
+      <AppProcessesCard appName={name} />
       <DeploySpecForm appName={name} />
       <Suspense fallback={null}>
         <RuntimeOptionsPanel

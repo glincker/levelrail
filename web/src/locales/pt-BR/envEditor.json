@@ -225,5 +225,37 @@
     "lockedReplace": "Replace locked secret {{key}}",
     "lockedTitle": "Locked secrets need an explicit tick to be replaced or deleted.",
     "restartNeeded": "Restart needed for the running app to pick this up."
+  },
+  "revisions": {
+    "title": "Versões anteriores",
+    "version": "Versão {{rev}}",
+    "count_one": "{{count}} variável",
+    "count_many": "{{count}} variáveis",
+    "count_other": "{{count}} variáveis",
+    "restore": "Restaurar",
+    "restoreVersion": "Restaurar a versão {{rev}}",
+    "restoring": "Restaurando...",
+    "restored": "Versão {{rev}} restaurada",
+    "confirmTitle": "Restaurar a versão {{rev}}?",
+    "confirmBody": "As variáveis não secretas são substituídas por este conjunto salvo, e o app passa a usá-las. O histórico é mantido.",
+    "comparing": "Comparando...",
+    "same": "As mesmas variáveis da versão mais recente.",
+    "hidden": "Os valores alterados ficam ocultos até você confirmar que é você.",
+    "showChanged": "Mostrar nomes alterados",
+    "unreadable": "Não foi possível ler os valores salvos, então os nomes alterados não estão listados.",
+    "stepUp": "Confirme que é você para comparar os valores salvos de {{app}}.",
+    "diff": {
+      "added": "Adicionado",
+      "removed": "Removido",
+      "changed": "Alterado"
+    }
+  },
+  "previewExclude": {
+    "label": "Manter fora das prévias",
+    "exclude": "Manter fora",
+    "include": "Permitir de novo",
+    "excluded": "{{key}} fica fora das novas prévias",
+    "included": "{{key}} é copiado para as novas prévias",
+    "hint": "Vale para as prévias criadas a partir de agora. Só as alterações feitas aqui aparecem na lista."
   }
 }

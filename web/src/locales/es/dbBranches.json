@@ -92,5 +92,41 @@
       "view": "vista",
       "sequence": "secuencia"
     }
+  },
+  "masking": {
+    "title": "Reglas de enmascaramiento",
+    "description": "Columnas reescritas en ramas anonimizadas y copias de vista previa. Los datos de origen no cambian.",
+    "updated": "Versión {{version}}, guardada el {{date}}.",
+    "count_one": "{{count}} columna enmascarada",
+    "count_other": "{{count}} columnas enmascaradas",
+    "empty": "No hay columnas enmascaradas. Añada una regla para permitir ramas anonimizadas.",
+    "table": "tabla",
+    "column": "columna",
+    "value": "valor de reemplazo",
+    "schemaAria": "Esquema de la regla {{n}}",
+    "tableAria": "Tabla de la regla {{n}}",
+    "columnAria": "Columna de la regla {{n}}",
+    "transformAria": "Transformación de la regla {{n}}",
+    "valueAria": "Valor fijo de la regla {{n}}",
+    "removeAria": "Eliminar regla {{n}}",
+    "transform": {
+      "null": "Establecer en NULL",
+      "hash": "Hash",
+      "fake_email": "Correo falso",
+      "fake_name": "Nombre falso",
+      "fixed": "Valor fijo"
+    },
+    "add": "Añadir regla",
+    "remove": "Eliminar",
+    "save": "Guardar reglas",
+    "discard": "Descartar cambios",
+    "saved": "Reglas de enmascaramiento guardadas",
+    "incomplete": "Cada regla necesita una tabla y una columna.",
+    "duplicate": "Una columna solo puede tener una regla.",
+    "confirmTitle": "¿Guardar un enmascaramiento más débil?",
+    "confirmBody": "Esto elimina o cambia una regla guardada, así que las copias nuevas podrían exponer datos que antes estaban enmascarados.",
+    "loadFailed": "No se pudieron cargar las reglas de enmascaramiento: {{error}}",
+    "onBranch": "Esta es una rama. Defina las reglas de enmascaramiento en la base de datos de origen {{root}}.",
+    "unsupported": "El enmascaramiento solo está disponible para Postgres, no para {{engine}}."
   }
 }

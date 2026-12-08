@@ -225,5 +225,38 @@
     "lockedReplace": "Replace locked secret {{key}}",
     "lockedTitle": "Locked secrets need an explicit tick to be replaced or deleted.",
     "restartNeeded": "Restart needed for the running app to pick this up."
+  },
+  "revisions": {
+    "title": "Предыдущие версии",
+    "version": "Версия {{rev}}",
+    "count_one": "{{count}} переменная",
+    "count_few": "{{count}} переменные",
+    "count_many": "{{count}} переменных",
+    "count_other": "{{count}} переменной",
+    "restore": "Восстановить",
+    "restoreVersion": "Восстановить версию {{rev}}",
+    "restoring": "Восстановление...",
+    "restored": "Версия {{rev}} восстановлена",
+    "confirmTitle": "Восстановить версию {{rev}}?",
+    "confirmBody": "Открытые переменные заменяются этим сохранённым набором, и приложение начинает использовать их. История сохраняется.",
+    "comparing": "Сравнение...",
+    "same": "Те же переменные, что и в последней версии.",
+    "hidden": "Изменённые значения скрыты, пока вы не подтвердите, что это вы.",
+    "showChanged": "Показать изменённые имена",
+    "unreadable": "Не удалось прочитать сохранённые значения, поэтому изменённые имена не показаны.",
+    "stepUp": "Подтвердите, что это вы, чтобы сравнить сохранённые значения {{app}}.",
+    "diff": {
+      "added": "Добавлено",
+      "removed": "Удалено",
+      "changed": "Изменено"
+    }
+  },
+  "previewExclude": {
+    "label": "Не включать в превью",
+    "exclude": "Исключить",
+    "include": "Снова разрешить",
+    "excluded": "{{key}} не попадает в новые превью",
+    "included": "{{key}} копируется в новые превью",
+    "hint": "Действует на превью, созданные с этого момента. Показаны только изменения, внесённые здесь."
   }
 }

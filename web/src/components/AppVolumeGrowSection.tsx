@@ -1,12 +1,16 @@
 import { NativeSelect } from '@/components/ui/native-select'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useVolumeGrowCheck } from '../queries/volumeGrow'
 import type { AppVolume } from '../types/appDetail'
+
+// Lazy so the charting library stays out of the volumes route chunk.
+const AppVolumeSizeChart = lazy(() => import('./AppVolumeSizeChart'))
 
 function bytes(n: number | undefined): string {
   if (n === undefined) return '-'
@@ -112,8 +116,19 @@ export function AppVolumeGrowSection({
           </NativeSelect>
         ) : null}
       </CardHeader>
-      <CardContent>
-        <GrowForm key={current.name} appName={appName} volume={current.name} />
+      <CardContent className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+        <Suspense fallback={<Skeleton className="h-72 w-full" />}>
+          <AppVolumeSizeChart
+            key={`chart-${current.name}`}
+            appName={appName}
+            volume={current.name}
+          />
+        </Suspense>
+        <GrowForm
+          key={`grow-${current.name}`}
+          appName={appName}
+          volume={current.name}
+        />
       </CardContent>
     </Card>
   )

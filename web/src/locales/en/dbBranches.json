@@ -92,5 +92,41 @@
       "view": "view",
       "sequence": "sequence"
     }
+  },
+  "masking": {
+    "title": "Masking rules",
+    "description": "Columns rewritten in anonymized branches and preview copies. The source data is not changed.",
+    "updated": "Version {{version}}, saved {{date}}.",
+    "count_one": "{{count}} column masked",
+    "count_other": "{{count}} columns masked",
+    "empty": "No columns are masked. Add a rule to allow anonymized branches.",
+    "table": "table",
+    "column": "column",
+    "value": "replacement value",
+    "schemaAria": "Schema for rule {{n}}",
+    "tableAria": "Table for rule {{n}}",
+    "columnAria": "Column for rule {{n}}",
+    "transformAria": "Transform for rule {{n}}",
+    "valueAria": "Fixed value for rule {{n}}",
+    "removeAria": "Remove rule {{n}}",
+    "transform": {
+      "null": "Set to NULL",
+      "hash": "Hash",
+      "fake_email": "Fake email",
+      "fake_name": "Fake name",
+      "fixed": "Fixed value"
+    },
+    "add": "Add rule",
+    "remove": "Remove",
+    "save": "Save rules",
+    "discard": "Discard changes",
+    "saved": "Masking rules saved",
+    "incomplete": "Every rule needs a table and a column.",
+    "duplicate": "A column can only have one rule.",
+    "confirmTitle": "Save weaker masking?",
+    "confirmBody": "This removes or changes a saved rule, so new copies may expose data that was masked before.",
+    "loadFailed": "Could not load masking rules: {{error}}",
+    "onBranch": "This is a branch. Set masking rules on the source database {{root}}.",
+    "unsupported": "Masking is available for Postgres only, not {{engine}}."
   }
 }

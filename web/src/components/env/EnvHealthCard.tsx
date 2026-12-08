@@ -24,6 +24,7 @@ import {
   type EnvFinding,
 } from '../../queries/envHealth'
 import { formatDateTime } from '@/lib/formatDate'
+import { EnvRevisionsSection } from './EnvRevisionsSection'
 
 type Translate = TFunction<'envEditor'>
 
@@ -186,6 +187,7 @@ export function EnvHealthCard({ appName }: { appName: string }) {
             </p>
           )}
         </div>
+        <EnvRevisionsSection appName={appName} />
       </CardContent>
     </Card>
   )

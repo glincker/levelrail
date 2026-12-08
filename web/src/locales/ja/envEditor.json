@@ -225,5 +225,35 @@
     "lockedReplace": "Replace locked secret {{key}}",
     "lockedTitle": "Locked secrets need an explicit tick to be replaced or deleted.",
     "restartNeeded": "Restart needed for the running app to pick this up."
+  },
+  "revisions": {
+    "title": "以前のバージョン",
+    "version": "バージョン {{rev}}",
+    "count_other": "{{count}} 個の変数",
+    "restore": "復元",
+    "restoreVersion": "バージョン {{rev}} を復元",
+    "restoring": "復元しています...",
+    "restored": "バージョン {{rev}} を復元しました",
+    "confirmTitle": "バージョン {{rev}} を復元しますか？",
+    "confirmBody": "通常の変数はこの保存済みセットに置き換えられ、アプリに反映されます。履歴は保持されます。",
+    "comparing": "比較しています...",
+    "same": "最新バージョンと同じ変数です。",
+    "hidden": "変更された値は、本人であることを確認するまで非表示です。",
+    "showChanged": "変更された名前を表示",
+    "unreadable": "保存された値を読み取れなかったため、変更された名前は表示されません。",
+    "stepUp": "{{app}} の保存済みの値を比較するには、本人確認をしてください。",
+    "diff": {
+      "added": "追加",
+      "removed": "削除",
+      "changed": "変更"
+    }
+  },
+  "previewExclude": {
+    "label": "プレビューから除外",
+    "exclude": "除外",
+    "include": "再び許可",
+    "excluded": "{{key}} は新しいプレビューから除外されます",
+    "included": "{{key}} は新しいプレビューにコピーされます",
+    "hint": "これ以降に作成されるプレビューに適用されます。ここで行った変更のみ表示されます。"
   }
 }

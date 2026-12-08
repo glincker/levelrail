@@ -105,3 +105,24 @@ export function useClearAppPreviewEnvOverride(appName: string) {
     },
   })
 }
+
+// PUT keeps a variable out of new preview environments, DELETE puts it back.
+export function useSetPreviewEnvExclude(appName: string) {
+  return useMutation({
+    mutationFn: async (input: { key: string; exclude: boolean }) => {
+      const res = await fetch(
+        `/api/v1/apps/${encodeURIComponent(appName)}/preview-env-exclude/${encodeURIComponent(input.key)}`,
+        { method: input.exclude ? 'PUT' : 'DELETE' },
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(
+            res,
+            `set preview env exclude failed: ${res.status}`,
+          ),
+        )
+      }
+    },
+  })
+}

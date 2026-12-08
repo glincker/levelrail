@@ -12,5 +12,21 @@
   "readOnly": "Vous avez besoin de la permission de déploiement pour modifier un service",
   "actions": "Actions",
   "scaleFailed": "Impossible de mettre ce service à l'échelle.",
-  "restartFailed": "Impossible de redémarrer ce service."
+  "restartFailed": "Impossible de redémarrer ce service.",
+  "processes": {
+    "title": "Workers et release",
+    "description": "Processus en arrière-plan créés à partir de la même image. Le prochain deploy de app.yaml qui déclare processes remettra les nombres à jour.",
+    "replicas": "Réplicas pour {{name}}",
+    "stopped": "Arrêté",
+    "release": "Commande de release",
+    "retry": "Relancer la release",
+    "output": "Sortie de la release",
+    "status": {
+      "pending": "En attente",
+      "running": "En cours",
+      "succeeded": "Réussi",
+      "failed": "Échec",
+      "skipped": "Ignoré"
+    }
+  }
 }

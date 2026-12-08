@@ -432,7 +432,7 @@
     }
   },
   "volumeGrow": {
-    "title": "Grow volume",
+    "title": "容量与增长",
     "size": "Requested size",
     "placeholder": "20G",
     "check": "Check free disk",
@@ -440,7 +440,12 @@
     "noFit": "Does not fit",
     "used": "Used {{value}}",
     "free": "Node free {{value}}",
-    "growth": "Needs {{value}}"
+    "growth": "Needs {{value}}",
+    "chart": "卷容量",
+    "usedLabel": "已用",
+    "range": "时间范围",
+    "grew": "本时段内增长 {{value}}",
+    "shrank": "本时段内减少 {{value}}"
   },
   "volumeFiles": {
     "title": "文件",

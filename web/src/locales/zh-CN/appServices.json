@@ -12,5 +12,21 @@
   "readOnly": "修改服务需要部署权限",
   "actions": "操作",
   "scaleFailed": "无法扩缩此服务。",
-  "restartFailed": "无法重启此服务。"
+  "restartFailed": "无法重启此服务。",
+  "processes": {
+    "title": "工作进程和发布",
+    "description": "基于同一镜像运行的后台进程。下一次声明了 processes 的 app.yaml 部署会重新设置数量。",
+    "replicas": "{{name}} 的副本数",
+    "stopped": "已停止",
+    "release": "发布命令",
+    "retry": "重试发布",
+    "output": "发布输出",
+    "status": {
+      "pending": "等待中",
+      "running": "运行中",
+      "succeeded": "已成功",
+      "failed": "失败",
+      "skipped": "已跳过"
+    }
+  }
 }

@@ -23,6 +23,7 @@ import {
   useClearAppPreviewEnvOverride,
   useSetAppPreviewEnvOverride,
 } from '../queries/appPreviewEnv'
+import { PreviewEnvExcludeRow } from './PreviewEnvExcludeRow'
 
 const previewEnvOverrideSchema = z.object({
   key: z.string().trim().min(1, 'Key is required'),
@@ -42,9 +43,11 @@ type PreviewEnvOverrideFormValues = z.infer<typeof previewEnvOverrideSchema>
 export function PreviewEnvOverridesEditor({
   appName,
   overrides,
+  envKeys,
 }: {
   appName: string
   overrides: Record<string, string> | undefined
+  envKeys: string[]
 }) {
   const setOverride = useSetAppPreviewEnvOverride(appName)
   const clearOverride = useClearAppPreviewEnvOverride(appName)
@@ -161,6 +164,7 @@ export function PreviewEnvOverridesEditor({
             </Alert>
           ) : null}
         </form>
+        <PreviewEnvExcludeRow appName={appName} keys={envKeys} />
       </CardContent>
     </Card>
   )

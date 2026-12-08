@@ -92,5 +92,41 @@
       "view": "View",
       "sequence": "Sequenz"
     }
+  },
+  "masking": {
+    "title": "Maskierungsregeln",
+    "description": "Spalten, die in anonymisierten Branches und Vorschaukopien umgeschrieben werden. Die Quelldaten bleiben unverändert.",
+    "updated": "Version {{version}}, gespeichert am {{date}}.",
+    "count_one": "{{count}} Spalte maskiert",
+    "count_other": "{{count}} Spalten maskiert",
+    "empty": "Keine Spalten sind maskiert. Fügen Sie eine Regel hinzu, um anonymisierte Branches zu erlauben.",
+    "table": "Tabelle",
+    "column": "Spalte",
+    "value": "Ersatzwert",
+    "schemaAria": "Schema für Regel {{n}}",
+    "tableAria": "Tabelle für Regel {{n}}",
+    "columnAria": "Spalte für Regel {{n}}",
+    "transformAria": "Transformation für Regel {{n}}",
+    "valueAria": "Fester Wert für Regel {{n}}",
+    "removeAria": "Regel {{n}} entfernen",
+    "transform": {
+      "null": "Auf NULL setzen",
+      "hash": "Hash",
+      "fake_email": "Falsche E-Mail",
+      "fake_name": "Falscher Name",
+      "fixed": "Fester Wert"
+    },
+    "add": "Regel hinzufügen",
+    "remove": "Entfernen",
+    "save": "Regeln speichern",
+    "discard": "Änderungen verwerfen",
+    "saved": "Maskierungsregeln gespeichert",
+    "incomplete": "Jede Regel braucht eine Tabelle und eine Spalte.",
+    "duplicate": "Eine Spalte kann nur eine Regel haben.",
+    "confirmTitle": "Schwächere Maskierung speichern?",
+    "confirmBody": "Dadurch wird eine gespeicherte Regel entfernt oder geändert. Neue Kopien könnten daher Daten offenlegen, die zuvor maskiert waren.",
+    "loadFailed": "Maskierungsregeln konnten nicht geladen werden: {{error}}",
+    "onBranch": "Dies ist ein Branch. Legen Sie die Maskierungsregeln auf der Quelldatenbank {{root}} fest.",
+    "unsupported": "Maskierung ist nur für Postgres verfügbar, nicht für {{engine}}."
   }
 }

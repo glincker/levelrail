@@ -92,5 +92,42 @@
       "view": "vue",
       "sequence": "séquence"
     }
+  },
+  "masking": {
+    "title": "Règles de masquage",
+    "description": "Colonnes réécrites dans les branches anonymisées et les copies d'aperçu. Les données source ne sont pas modifiées.",
+    "updated": "Version {{version}}, enregistrée le {{date}}.",
+    "count_one": "{{count}} colonne masquée",
+    "count_many": "{{count}} colonnes masquées",
+    "count_other": "{{count}} colonnes masquées",
+    "empty": "Aucune colonne n'est masquée. Ajoutez une règle pour autoriser les branches anonymisées.",
+    "table": "table",
+    "column": "colonne",
+    "value": "valeur de remplacement",
+    "schemaAria": "Schéma de la règle {{n}}",
+    "tableAria": "Table de la règle {{n}}",
+    "columnAria": "Colonne de la règle {{n}}",
+    "transformAria": "Transformation de la règle {{n}}",
+    "valueAria": "Valeur fixe de la règle {{n}}",
+    "removeAria": "Supprimer la règle {{n}}",
+    "transform": {
+      "null": "Définir sur NULL",
+      "hash": "Hachage",
+      "fake_email": "E-mail fictif",
+      "fake_name": "Nom fictif",
+      "fixed": "Valeur fixe"
+    },
+    "add": "Ajouter une règle",
+    "remove": "Supprimer",
+    "save": "Enregistrer les règles",
+    "discard": "Annuler les modifications",
+    "saved": "Règles de masquage enregistrées",
+    "incomplete": "Chaque règle doit avoir une table et une colonne.",
+    "duplicate": "Une colonne ne peut avoir qu'une seule règle.",
+    "confirmTitle": "Enregistrer un masquage moins strict ?",
+    "confirmBody": "Cela supprime ou modifie une règle enregistrée. Les nouvelles copies pourraient donc exposer des données qui étaient masquées auparavant.",
+    "loadFailed": "Impossible de charger les règles de masquage : {{error}}",
+    "onBranch": "Ceci est une branche. Définissez les règles de masquage sur la base source {{root}}.",
+    "unsupported": "Le masquage est disponible uniquement pour Postgres, pas pour {{engine}}."
   }
 }

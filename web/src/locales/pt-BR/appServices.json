@@ -12,5 +12,21 @@
   "readOnly": "Você precisa da permissão de deploy para alterar um serviço",
   "actions": "Ações",
   "scaleFailed": "Não foi possível escalar este serviço.",
-  "restartFailed": "Não foi possível reiniciar este serviço."
+  "restartFailed": "Não foi possível reiniciar este serviço.",
+  "processes": {
+    "title": "Workers e release",
+    "description": "Processos em segundo plano criados a partir da mesma imagem. O próximo deploy do app.yaml que declarar processes define as quantidades novamente.",
+    "replicas": "Réplicas de {{name}}",
+    "stopped": "Parado",
+    "release": "Comando de release",
+    "retry": "Tentar o release novamente",
+    "output": "Saída do release",
+    "status": {
+      "pending": "Pendente",
+      "running": "Executando",
+      "succeeded": "Concluído",
+      "failed": "Falhou",
+      "skipped": "Ignorado"
+    }
+  }
 }

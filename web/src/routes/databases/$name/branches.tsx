@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { BranchesPage } from '../../../components/databases/home/BranchesPage'
+import { MaskingRulesCard } from '../../../components/databases/home/MaskingRulesCard'
 
 export const Route = createFileRoute('/databases/$name/branches')({
   component: BranchesSection,
@@ -7,5 +8,10 @@ export const Route = createFileRoute('/databases/$name/branches')({
 
 function BranchesSection() {
   const { name } = Route.useParams()
-  return <BranchesPage name={name} />
+  return (
+    <div className="space-y-6">
+      <BranchesPage name={name} />
+      <MaskingRulesCard name={name} />
+    </div>
+  )
 }

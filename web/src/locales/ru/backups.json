@@ -459,7 +459,7 @@
     }
   },
   "volumeGrow": {
-    "title": "Grow volume",
+    "title": "Размер и рост",
     "size": "Requested size",
     "placeholder": "20G",
     "check": "Check free disk",
@@ -467,7 +467,12 @@
     "noFit": "Does not fit",
     "used": "Used {{value}}",
     "free": "Node free {{value}}",
-    "growth": "Needs {{value}}"
+    "growth": "Needs {{value}}",
+    "chart": "Размер тома",
+    "usedLabel": "Занято",
+    "range": "Период",
+    "grew": "Прирост на {{value}} за этот период",
+    "shrank": "Уменьшение на {{value}} за этот период"
   },
   "volumeFiles": {
     "title": "Файлы",
