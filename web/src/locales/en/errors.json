@@ -59,6 +59,10 @@
     "ignore": "Ignore",
     "reopen": "Reopen",
     "updated": "Issue updated.",
-    "updateFailed": "Could not update the issue."
+    "updateFailed": "Could not update the issue.",
+    "mapped": "source map",
+    "mappedFrom": "Minified as {{position}}",
+    "noSourceMap": "Minified code with no source map for {{files}}. Upload this release's maps from your build output:",
+    "noRelease": "This event has no release. Set one in your SDK so source maps can be matched."
   }
 }

@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -19,6 +20,9 @@ func appsErrorsUsage(prog string) string {
   %[1]s apps errors resolve <app> <fingerprint> [flags]   a later event reopens it as a regression
   %[1]s apps errors ignore <app> <fingerprint> [flags]
   %[1]s apps errors reopen <app> <fingerprint> [flags]
+  %[1]s apps errors sourcemaps upload <app> <dir-or-file> --release R [flags]
+  %[1]s apps errors sourcemaps list <app> [--release R] [flags]
+  %[1]s apps errors sourcemaps delete <app> --release R [flags]
   %[1]s apps error-tracking enable <app> [flags]          create (or rotate) the app's DSN and print it
   %[1]s apps error-tracking status <app> [flags]
   %[1]s apps error-tracking disable <app> [flags]         remove the key; SDKs get 401s
@@ -37,6 +41,8 @@ func runAppsErrors(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return exitOK
 	}
 	switch args[0] {
+	case "sourcemaps":
+		return runErrorsSourceMaps(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list":
 		return runErrorsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "get":
@@ -163,6 +169,14 @@ func printErrorDetail(out io.Writer, d apiclient.ErrorIssueDetail) {
 	if len(d.Events) == 0 {
 		return
 	}
+	if ex := d.Events[0].Exceptions; len(ex) > 0 {
+		printResolvedStack(out, ex)
+		if missing := d.Events[0].MissingSourceMaps; len(missing) > 0 {
+			_, _ = fmt.Fprintf(out, "\nno source map for %s (release %q). Upload with: apps errors sourcemaps upload\n",
+				strings.Join(missing, ", "), d.Events[0].Release)
+		}
+		return
+	}
 	var ev eventView
 	_ = json.Unmarshal(d.Events[0].Event, &ev)
 	var wrapped struct {
@@ -179,6 +193,29 @@ func printErrorDetail(out io.Writer, d apiclient.ErrorIssueDetail) {
 		fr := v.Stacktrace.Frames
 		for n := len(fr) - 1; n >= 0; n-- {
 			_, _ = fmt.Fprintf(out, "  at %s (%s:%d)\n", fr[n].Function, fr[n].Filename, fr[n].Lineno)
+		}
+	}
+}
+
+// printResolvedStack prints innermost frames first, marking those read from a source map.
+func printResolvedStack(out io.Writer, exceptions []apiclient.ErrorException) {
+	for _, ex := range exceptions {
+		_, _ = fmt.Fprintf(out, "\n%s: %s\n", ex.Type, ex.Value)
+		for n := len(ex.Frames) - 1; n >= 0; n-- {
+			f := ex.Frames[n]
+			name := f.Filename
+			if name == "" {
+				name = f.AbsPath
+			}
+			at := fmt.Sprintf("%s:%d", name, f.Lineno)
+			if f.Colno > 0 {
+				at += fmt.Sprintf(":%d", f.Colno)
+			}
+			mark := ""
+			if f.SourceMapped {
+				mark = " [source map]"
+			}
+			_, _ = fmt.Fprintf(out, "  at %s (%s)%s\n", f.Function, at, mark)
 		}
 	}
 }

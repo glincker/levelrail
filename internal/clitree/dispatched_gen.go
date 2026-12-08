@@ -830,6 +830,7 @@ var DispatchedVerbs = []string{
 	"soak",
 	"soft-reboot",
 	"soft-stop",
+	"sourcemaps",
 	"sources",
 	"spam",
 	"spend",

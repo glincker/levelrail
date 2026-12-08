@@ -17,22 +17,32 @@ export interface ErrorIssue {
 
 export interface ErrorFrame {
   filename?: string
+  abs_path?: string
   module?: string
   function?: string
   lineno?: number
+  colno?: number
   in_app?: boolean
+  // Set when filename, line and column were read from an uploaded source map.
+  source_mapped?: boolean
+  generated?: {
+    filename?: string
+    function?: string
+    lineno?: number
+    colno?: number
+  }
 }
 
+// Frames are oldest first, as the SDK sends them.
 export interface ErrorException {
   type?: string
   value?: string
-  stacktrace?: { frames?: ErrorFrame[] }
+  frames: ErrorFrame[]
 }
 
 // The scrubbed Sentry event as stored; only the parts the UI reads.
 export interface ErrorEventDoc {
   message?: string | { formatted?: string; message?: string }
-  exception?: { values?: ErrorException[] } | ErrorException[]
   request?: { url?: string; method?: string }
   tags?: Record<string, string>
 }
@@ -44,6 +54,9 @@ export interface ErrorEvent {
   environment?: string
   deploy_id?: string
   event?: ErrorEventDoc
+  exceptions?: ErrorException[]
+  // Minified files of this release that have no uploaded source map.
+  missing_source_maps?: string[]
 }
 
 export interface ErrorIssueDetail {

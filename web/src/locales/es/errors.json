@@ -59,6 +59,10 @@
     "ignore": "Ignorar",
     "reopen": "Reabrir",
     "updated": "Incidencia actualizada.",
-    "updateFailed": "No se pudo actualizar la incidencia."
+    "updateFailed": "No se pudo actualizar la incidencia.",
+    "mapped": "source map",
+    "mappedFrom": "Minificado como {{position}}",
+    "noSourceMap": "Código minificado sin source map para {{files}}. Suba los mapas de esta versión desde la salida de la compilación:",
+    "noRelease": "Este evento no tiene versión. Defina una en su SDK para poder asociar los source maps."
   }
 }

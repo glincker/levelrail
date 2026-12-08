@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2703 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2706 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -540,6 +540,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/sleep/now", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSleepAppNow", Description: "Puts an app with sleep-when-idle on to sleep without waiting for the idle time."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/sleep/wake", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleWakeApp", Description: "Starts a sleeping app now."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/slo-preview", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSLOPreview", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/sourcemaps", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteSourceMaps", Description: "Removes every source map of one ?release."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/sourcemaps", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListSourceMaps", Description: "Lists the stored browser source maps, optionally for one ?release."},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/sourcemaps", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutSourceMap", Description: "Stores the body as the source map of ?file in ?release, with sourcesContent removed."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/split", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStopSplit", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/split", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetSplit", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/split", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStartSplit", Description: ""},

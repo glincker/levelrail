@@ -403,6 +403,7 @@ func appsUsage(prog string) string {
   %[1]s apps log-budget get|set|clear <name> [flags]   cap the log bytes kept for an app, oldest lines trimmed first
   %[1]s apps tracing enable|status|disable <name> [flags]   the app's OTLP ingest key and the env to set
   %[1]s apps errors list|get|resolve|ignore|reopen <name> [fingerprint] [flags]   Sentry-compatible error issues grouped per app
+  %[1]s apps errors sourcemaps upload|list|delete <name> [flags]   source maps that make browser stacks readable
   %[1]s apps error-tracking enable|status|disable <name> [flags]   the app's Sentry DSN to set as SENTRY_DSN
   %[1]s apps canary start|status|weight|promote|abort <name> [flags]   send a share of traffic to a new image before promoting it
   %[1]s apps split start|status|weights|promote|stop <name> [flags]   split testing: send a share of visitors to a branch deploy or release, sticky per visitor

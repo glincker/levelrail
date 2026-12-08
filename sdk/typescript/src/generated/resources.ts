@@ -447,6 +447,8 @@ export function createResources(op: Bind) {
       deleteSecret: op("handleDeleteSecret"),
       /** Delete Secret Rotation Requires `write:sensitive`. DELETE /api/v1/apps/{name}/secrets/{key}/rotation */
       deleteSecretRotation: op("handleDeleteSecretRotation"),
+      /** Removes every source map of one ?release. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/sourcemaps */
+      deleteSourceMaps: op("handleDeleteSourceMaps"),
       /** Delete Spend Cap Requires `deploy`. DELETE /api/v1/apps/{name}/budget */
       deleteSpendCap: op("handleDeleteSpendCap"),
       /** Is the app-volume counterpart of handleDeleteBackup, with the same behavior and ability gate. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/volumes/{volume}/backups/{historyId} */
@@ -927,6 +929,8 @@ export function createResources(op: Bind) {
       listSecretRotation: op("handleListSecretRotation"),
       /** List known secret keys (never values) and toggle a key's lock. Requires `read`. GET /api/v1/apps/{name}/secrets */
       listSecrets: op("handleListSecrets"),
+      /** Lists the stored browser source maps, optionally for one ?release. Requires `read`. GET /api/v1/apps/{name}/sourcemaps */
+      listSourceMaps: op("handleListSourceMaps"),
       /** List Traces Requires `read`. GET /api/v1/apps/{name}/traces */
       listTraces: op("handleListTraces"),
       /** Lists an app's retained uploads and the total archive disk use. Requires `read`. GET /api/v1/apps/{name}/uploads */
@@ -1035,6 +1039,8 @@ export function createResources(op: Bind) {
       putSecretScan: op("handlePutSecretScan"),
       /** Handles PUT .../runtime: the body sets the editable keys (omitted or null clears them) and If-Match must ca... Requires `write:sensitive`. PUT /api/v1/apps/{name}/services/{service}/runtime */
       putServiceRuntime: op("handlePutServiceRuntime"),
+      /** Stores the body as the source map of ?file in ?release, with sourcesContent removed. Requires `write:sensitive`. PUT /api/v1/apps/{name}/sourcemaps */
+      putSourceMap: op("handlePutSourceMap"),
       /** Put Spend Cap Requires `deploy`. PUT /api/v1/apps/{name}/budget */
       putSpendCap: op("handlePutSpendCap"),
       /** Put Supply Chain Requires `write`. PUT /api/v1/apps/{name}/supply-chain */

@@ -59,6 +59,10 @@
     "ignore": "Ignorer",
     "reopen": "Rouvrir",
     "updated": "Problème mis à jour.",
-    "updateFailed": "Impossible de mettre à jour le problème."
+    "updateFailed": "Impossible de mettre à jour le problème.",
+    "mapped": "source map",
+    "mappedFrom": "Minifié sous {{position}}",
+    "noSourceMap": "Code minifié sans source map pour {{files}}. Envoyez les maps de cette version depuis le résultat de votre build :",
+    "noRelease": "Cet événement n’a pas de version. Définissez-en une dans votre SDK pour associer les source maps."
   }
 }

@@ -617,6 +617,10 @@ env.revisions_keep
 env.value_max_bytes
 errors.dedup_hours
 errors.dedup_max
+errors.sourcemap_app_max_bytes
+errors.sourcemap_files
+errors.sourcemap_max_bytes
+errors.sourcemap_releases
 events.changes_buffer
 events.changes_heartbeat
 events.changes_max_streams_per_caller

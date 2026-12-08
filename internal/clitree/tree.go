@@ -99,7 +99,7 @@ var Tree = map[string]*Node{
 		"log-budget":              {Subs: map[string]*Node{"get": nil, "set": nil, "clear": nil, "trim": nil}},
 		"log-pipeline":            {Subs: map[string]*Node{"get": nil, "set": nil, "clear": nil, "preview": nil}},
 		"tracing":                 {Subs: map[string]*Node{"enable": nil, "status": nil, "disable": nil, "preview": nil, "on": nil, "off": nil}},
-		"errors":                  {Subs: map[string]*Node{"list": nil, "get": nil, "resolve": nil, "ignore": nil, "reopen": nil}},
+		"errors":                  {Subs: map[string]*Node{"list": nil, "get": nil, "resolve": nil, "ignore": nil, "reopen": nil, "sourcemaps": {Subs: map[string]*Node{"upload": nil, "list": nil, "delete": nil}}}},
 		"error-tracking":          {Subs: map[string]*Node{"enable": nil, "status": nil, "disable": nil}},
 		"canary":                  {Subs: map[string]*Node{"start": nil, "status": nil, "weight": nil, "promote": nil, "abort": nil}},
 		"split":                   {Subs: map[string]*Node{"start": nil, "status": nil, "weights": nil, "promote": nil, "stop": nil}},

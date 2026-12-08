@@ -955,6 +955,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ENV_CHANGE_FEED_HOURS` | [`env.change_feed.hours`](/runtime-settings#observability) | `24` |
 | `APP_ERROR_DEDUP_HOURS` | [`errors.dedup_hours`](/runtime-settings#observability) | `168` |
 | `APP_ERROR_DEDUP_MAX` | [`errors.dedup_max`](/runtime-settings#observability) | `50000` |
+| `APP_ERROR_SOURCEMAP_APP_MAX_BYTES` | [`errors.sourcemap_app_max_bytes`](/runtime-settings#observability) | `268435456` |
+| `APP_ERROR_SOURCEMAP_FILES` | [`errors.sourcemap_files`](/runtime-settings#observability) | `500` |
+| `APP_ERROR_SOURCEMAP_MAX_BYTES` | [`errors.sourcemap_max_bytes`](/runtime-settings#observability) | `20971520` |
+| `APP_ERROR_SOURCEMAP_RELEASES` | [`errors.sourcemap_releases`](/runtime-settings#observability) | `10` |
 | `APP_CHANGES_STREAM_BUFFER` | [`events.changes_buffer`](/runtime-settings#observability) | `64` |
 | `APP_CHANGES_STREAM_HEARTBEAT` | [`events.changes_heartbeat`](/runtime-settings#observability) | `20s` |
 | `APP_CHANGES_STREAM_MAX_PER_CALLER` | [`events.changes_max_streams_per_caller`](/runtime-settings#observability) | `4` |

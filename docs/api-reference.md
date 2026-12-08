@@ -892,6 +892,9 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun | AbilityRoot | handleRerunScheduledTaskRun |
 | POST | /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}/rerun | AbilityRoot | handleRerunScheduledTaskRun |
 | GET | /api/v1/apps/{name}/container-changes | AbilityRead | handleGetAppContainerChanges |
+| GET | /api/v1/apps/{name}/sourcemaps | AbilityRead | handleListSourceMaps |
+| PUT | /api/v1/apps/{name}/sourcemaps | AbilityWriteSensitive | handlePutSourceMap |
+| DELETE | /api/v1/apps/{name}/sourcemaps | AbilityWriteSensitive | handleDeleteSourceMaps |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

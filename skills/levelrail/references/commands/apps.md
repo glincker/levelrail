@@ -56,6 +56,7 @@ Usage:
   levelrail-cli apps log-budget get|set|clear <name> [flags]   cap the log bytes kept for an app, oldest lines trimmed first
   levelrail-cli apps tracing enable|status|disable <name> [flags]   the app's OTLP ingest key and the env to set
   levelrail-cli apps errors list|get|resolve|ignore|reopen <name> [fingerprint] [flags]   Sentry-compatible error issues grouped per app
+  levelrail-cli apps errors sourcemaps upload|list|delete <name> [flags]   source maps that make browser stacks readable
   levelrail-cli apps error-tracking enable|status|disable <name> [flags]   the app's Sentry DSN to set as SENTRY_DSN
   levelrail-cli apps canary start|status|weight|promote|abort <name> [flags]   send a share of traffic to a new image before promoting it
   levelrail-cli apps split start|status|weights|promote|stop <name> [flags]   split testing: send a share of visitors to a branch deploy or release, sticky per visitor
@@ -958,6 +959,9 @@ Usage:
   levelrail-cli apps errors resolve <app> <fingerprint> [flags]   a later event reopens it as a regression
   levelrail-cli apps errors ignore <app> <fingerprint> [flags]
   levelrail-cli apps errors reopen <app> <fingerprint> [flags]
+  levelrail-cli apps errors sourcemaps upload <app> <dir-or-file> --release R [flags]
+  levelrail-cli apps errors sourcemaps list <app> [--release R] [flags]
+  levelrail-cli apps errors sourcemaps delete <app> --release R [flags]
   levelrail-cli apps error-tracking enable <app> [flags]          create (or rotate) the app's DSN and print it
   levelrail-cli apps error-tracking status <app> [flags]
   levelrail-cli apps error-tracking disable <app> [flags]         remove the key; SDKs get 401s
@@ -968,7 +972,7 @@ issues tied to the deploy that produced them.
 
 ## levelrail-cli apps errors
 
-Subcommands: get, ignore, list, reopen, resolve
+Subcommands: get, ignore, list, reopen, resolve, sourcemaps
 
 ```
 Usage:
@@ -977,12 +981,40 @@ Usage:
   levelrail-cli apps errors resolve <app> <fingerprint> [flags]   a later event reopens it as a regression
   levelrail-cli apps errors ignore <app> <fingerprint> [flags]
   levelrail-cli apps errors reopen <app> <fingerprint> [flags]
+  levelrail-cli apps errors sourcemaps upload <app> <dir-or-file> --release R [flags]
+  levelrail-cli apps errors sourcemaps list <app> [--release R] [flags]
+  levelrail-cli apps errors sourcemaps delete <app> --release R [flags]
   levelrail-cli apps error-tracking enable <app> [flags]          create (or rotate) the app's DSN and print it
   levelrail-cli apps error-tracking status <app> [flags]
   levelrail-cli apps error-tracking disable <app> [flags]         remove the key; SDKs get 401s
 
 Errors arrive from any Sentry SDK pointed at the app's DSN and are grouped into
 issues tied to the deploy that produced them.
+```
+
+## levelrail-cli apps errors sourcemaps
+
+Subcommands: delete, list, upload
+
+```
+Usage:
+  levelrail-cli apps errors sourcemaps upload <app> <dir-or-file> --release R [flags]
+  levelrail-cli apps errors sourcemaps list <app> [--release R] [flags]
+  levelrail-cli apps errors sourcemaps delete <app> --release R [flags]
+
+Upload takes one .map file, or every .js map under a directory. R must equal the
+release your Sentry SDK sends. sourcesContent is removed before upload.
+
+Flags:
+  --release string   release name
+
+Common flags:
+  --token string     API token (default: the credentials file or the API token env var)
+  --api-url string   control plane base URL
+  --profile string   named credentials profile
+  --json             print the result as JSON and nothing else
+  --output string    json, ndjson, yaml, table, wide, text or name
+  --query string     JMESPath expression applied to the result
 ```
 
 ## levelrail-cli apps exec-access
