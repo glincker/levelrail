@@ -385,6 +385,12 @@ func (db *DB) UpdateServiceSuspended(ctx context.Context, name string, suspended
 	if err := db.updateServiceRow(ctx, "update suspended", name, query, suspended, name); err != nil {
 		return err
 	}
+	// Any plain stop ends a nap: only SuspendServiceForNap arms one.
+	if suspended {
+		if err := db.dropNap(ctx, name); err != nil {
+			return err
+		}
+	}
 	if !suspended {
 		// Resuming creates fresh containers, so env_dirty clears. Only a dirty row is
 		// written: naming the column bumps rev, which would make every wake a new release.

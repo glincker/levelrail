@@ -394,6 +394,7 @@ func toContainerState(s container.Summary) *ContainerState {
 		ImageID:  s.ImageID,
 		Created:  created,
 		Running:  s.State == "running",
+		Paused:   s.State == "paused",
 		Health:   healthFromStatus(s.Status),
 		Ports:    observedPorts(s.Ports),
 		Labels:   s.Labels,

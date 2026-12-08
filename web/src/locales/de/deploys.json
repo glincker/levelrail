@@ -334,11 +334,20 @@
       "updated": "Leerlaufzeit aktualisiert.",
       "errorTitle": "Einstellung für den Ruhezustand fehlgeschlagen",
       "holdUpdated": "Funktionsmodus aktualisiert.",
+      "modeUpdated": "Ruhezustand-Modus aktualisiert.",
       "portWakeUpdated": "Aufwecken über Port aktualisiert.",
-      "ignoreUpdated": "Ignorierte Pfade aktualisiert."
+      "ignoreUpdated": "Ignorierte Pfade aktualisiert.",
+      "screenUpdated": "Aufwachseite aktualisiert.",
+      "profileApplied": "Voreinstellung angewendet."
+    },
+    "mode": {
+      "title": "Ruhezustand-Modus",
+      "help": "Tief entfernt die Container und gibt ihren Speicher frei. Nickerchen pausiert sie: Das Aufwachen dauert fast keine Zeit und verbraucht keine CPU. Eine App im Nickerchen gibt ihren Speicher nur frei, wenn der Host Swap hat; ohne Swap behält sie ihn. Andere Apps, die eine App im Nickerchen über das private Netzwerk aufrufen, warten bis zu ihrem eigenen Timeout.",
+      "deep": "Tief",
+      "nap": "Nickerchen"
     },
     "holdLabel": "Anfragen beim Aufwachen zurückhalten (Funktionsmodus)",
-    "holdHelp": "Eine Anfrage, die eintrifft, während die App im Ruhezustand ist, wartet auf ihren Start und wird dann wiedergegeben, statt eine Aufwachseite zu zeigen. Verwenden Sie dies für API-Aufrufer.",
+    "holdHelp": "Eine Anfrage, die eintrifft, während die App im Ruhezustand ist, wartet auf ihren Start und wird dann wiedergegeben. Verwenden Sie dies für API-Aufrufer; es gelten auch die Funktionslimits.",
     "holdAriaLabel": "Anfragen beim Aufwachen zurückhalten",
     "badgeAsleep": "Im Ruhezustand",
     "fleetTitle": "Ruhende Apps",
@@ -408,6 +417,23 @@
       "remove": "{{path}} entfernen",
       "addLabel": "Zu ignorierender Pfad",
       "add": "Hinzufügen"
+    },
+    "screen": {
+      "title": "Aufwachseite",
+      "auto": "Auto",
+      "never": "Nie",
+      "always": "Immer",
+      "help": {
+        "auto": "Der Browser eines Besuchers wartet auf die App und lädt dann die Seite. Langsame Aufwachvorgänge zeigen stattdessen eine Aufwachseite.",
+        "never": "Seitenaufrufe warten auf die echte App. Andere Anfragen warten kurz und werden dann aufgefordert, es erneut zu versuchen.",
+        "always": "Ein Browser erhält die Aufwachseite sofort und lädt sie neu, bis die App bereit ist."
+      }
+    },
+    "profiles": {
+      "title": "Voreinstellungen",
+      "help": "Eine Produktions-App geht ins Nickerchen und zeigt nie die Aufwachseite. Eine interne App schläft tief und zeigt die Aufwachseite.",
+      "production": "Produktions-App",
+      "internal": "Interne App"
     }
   },
   "releaseNotes": {

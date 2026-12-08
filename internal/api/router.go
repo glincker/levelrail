@@ -273,6 +273,9 @@ type Router struct {
 	wakeTokenGuess          *loginLimiter       // failed wake-token guesses per client IP
 	functionLimiter         functions.Limiter   // requests held per function while it wakes
 	wakeWaiters             appsleep.WaiterGate // requests held per app while it wakes
+	wakePageWaiters         appsleep.WaiterGate // page loads held, on their own lower limit
+	wakeOtherWaiters        appsleep.WaiterGate // non page loads held with the waking screen off
+	wakeWatches             wakeWatches         // one readiness poller per waking app
 	devicePollLimit         *apiRateLimiter
 	agentSignIn             agentSignInState
 	dbRevealLimit           *apiRateLimiter
@@ -745,6 +748,7 @@ type Router struct {
 	dnsResolver                  datamigrate.Resolver                                  // nil means the real resolver
 	migrationProber              *datamigrate.Prober                                   // nil means the real network, set in tests
 	sleepPortWake                appsleep.PortWaker                                    // nil disables port wake in the sleep routes
+	napReclaimCheck              func() string                                         // nil reports nothing about nap reclaim
 	sleepActivity                SleepActivity                                         // nil falls back to the stored idle baseline
 	wakeToken                    string                                                // empty disables the wake hook
 	canaries                     CanaryStore                                           // always set, in-flight canary releases

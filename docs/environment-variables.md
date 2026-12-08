@@ -381,6 +381,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RUN_MAX_TIMEOUT_SECONDS` | [`apps_run.max_timeout_seconds`](/runtime-settings#deploys) | `3600` |
 | `APP_RUN_MEMORY_LIMIT_MB` | [`apps_run.memory_limit_mb`](/runtime-settings#deploys) | `0` |
 | `APP_SLEEP_MAX_WAITERS` | [`appsleep.max_waiters`](/runtime-settings#deploys) | `200` |
+| `APP_SLEEP_NAP_RECLAIM` | [`appsleep.nap_reclaim`](/runtime-settings#deploys) | `true` |
+| `APP_SLEEP_NAP_RECLAIM_CHUNK_MB` | [`appsleep.nap_reclaim_chunk_mb`](/runtime-settings#deploys) | `64` |
+| `APP_SLEEP_NAP_WAKE_ENV_RETRY` | [`appsleep.nap_wake_env_retry`](/runtime-settings#deploys) | `1m` |
+| `APP_SLEEP_NEVER_MAX_WAITERS` | [`appsleep.never_max_waiters`](/runtime-settings#deploys) | `20` |
+| `APP_SLEEP_PAGE_HOLD_BUDGET` | [`appsleep.page_hold_budget`](/runtime-settings#deploys) | `15s` |
+| `APP_SLEEP_PAGE_MAX_WAITERS` | [`appsleep.page_max_waiters`](/runtime-settings#deploys) | `20` |
 | `APP_SLEEP_ROUTE_WAIT` | [`appsleep.route_wait`](/runtime-settings#deploys) | `10s` |
 | `APP_SLEEP_USAGE_WINDOW_MINUTES` | [`appsleep.usage_window_minutes`](/runtime-settings#deploys) | `5` |
 | `APP_SLEEP_WAKE_WAIT_SECONDS` | [`appsleep.wake_wait_seconds`](/runtime-settings#deploys) | `0` |

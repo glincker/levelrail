@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettingPanel } from '../../hooks/useSettingPanel'
+import { wakingScreenOf } from '../../lib/sleepState'
 import { useAppSleep } from '../../queries/appSleep'
 import { SettingIndexRow } from '../settingsKit/SettingIndexRow'
 import { SettingSheet } from '../settingsKit/SettingSheet'
@@ -31,6 +32,7 @@ export function SleepPage({ appName }: Readonly<{ appName: string }>) {
       }
     : { label: tk('chips.off'), tone: 'neutral' as const }
   const hold = sleep.settings.hold_requests
+  const screen = wakingScreenOf(sleep)
 
   return (
     <div className="space-y-4">
@@ -42,6 +44,13 @@ export function SleepPage({ appName }: Readonly<{ appName: string }>) {
           title={td('appSleep.idleTitle')}
           description={t('page.idleHelp')}
           value={value}
+          onOpen={edit}
+        />
+        <SettingIndexRow
+          id="sleepWakingScreen"
+          title={td('appSleep.screen.title')}
+          description={td(`appSleep.screen.help.${screen}`)}
+          value={{ label: td(`appSleep.screen.${screen}`), tone: 'neutral' }}
           onOpen={edit}
         />
         <SettingIndexRow

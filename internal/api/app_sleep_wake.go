@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/appsleep"
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -124,6 +125,21 @@ func wakeRetryAfterSeconds(t store.WakeTiming) int {
 	}
 	s := int((*t.ReadyP50Ms/2 + 999) / 1000)
 	return min(max(s, wakeRetryMinSeconds), wakeRetryMaxSeconds)
+}
+
+// isBrowserPageLoad reports whether a person is opening a page, not a script or a form post.
+func isBrowserPageLoad(r *http.Request) bool {
+	m := r.Header.Get(ingress.WakeMethodHeader)
+	return (m == http.MethodGet || m == http.MethodHead) && looksLikeBrowserVisit(r)
+}
+
+// holdsPageLoad reports whether a browser navigation should wait for the app: the
+// owner allows it and past wakes fit budget, which does not stretch with them.
+func holdsPageLoad(r *http.Request, setting store.AppSleep, t store.WakeTiming, budget time.Duration) bool {
+	if !setting.HoldPageLoads || !isBrowserPageLoad(r) {
+		return false
+	}
+	return t.ReadyP95Ms == nil || time.Duration(*t.ReadyP95Ms)*time.Millisecond <= budget
 }
 
 // typicalWakeSeconds rounds a measured wake up to whole seconds, at least 1.

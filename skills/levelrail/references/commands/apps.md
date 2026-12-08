@@ -1651,7 +1651,7 @@ Subcommands: disable, enable, history, list, now, status, suggest, wake
 
 ```
 Usage:
-  levelrail-cli apps sleep enable <app-name> [--after 30m] [--hold] [--port-wake|--no-port-wake] [--ignore-path /healthz]   stop the app after it has had no requests for this long
+  levelrail-cli apps sleep enable <app-name> [--after 30m] [--hold] [--waking-screen auto|never|always] [--mode deep|nap] [--port-wake|--no-port-wake] [--ignore-path /healthz]   stop the app after it has had no requests for this long
   levelrail-cli apps sleep disable <app-name>                never sleep (wakes the app first if it is asleep)
   levelrail-cli apps sleep list                              every app with sleep on, which are asleep, and the memory freed
   levelrail-cli apps sleep status <app-name>                 show the setting, awake or asleep since when, and measured savings over 7 and 30 days
@@ -1660,9 +1660,15 @@ Usage:
   levelrail-cli apps sleep now <app-name>                    put the app to sleep now instead of waiting for the idle time
   levelrail-cli apps sleep wake <app-name>                   start a sleeping app now
 
-A sleeping app uses no memory or CPU. The next request to its domain starts it
-and shows a short "waking up" page that retries on its own, so the first
-visitor waits for the cold start. Off by default; --after takes 5m to 168h.
+A sleeping app uses no CPU. In deep mode (the default) its containers are
+removed, so it uses no memory either. In nap mode (--mode nap) they are paused:
+it wakes almost instantly. It keeps its memory unless the host has swap to move
+it into, and other apps calling it over the private network hang until their own
+timeout. The next request to its domain
+wakes it. By default a browser page load waits for the app and then loads, and a
+slow wake shows a "waking up" page that retries on its own. --waking-screen never
+makes every request wait for the app; always shows browsers that page at once.
+Off by default; --after takes 5m to 168h.
 ```
 
 ## levelrail-cli apps split

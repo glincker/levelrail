@@ -39,7 +39,7 @@ func runAppsSleep(prog string, args []string, stdout, stderr io.Writer, lookupEn
 
 func appsSleepUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps sleep enable <app-name> [--after 30m] [--hold] [--port-wake|--no-port-wake] [--ignore-path /healthz]   stop the app after it has had no requests for this long
+  %[1]s apps sleep enable <app-name> [--after 30m] [--hold] [--waking-screen auto|never|always] [--mode deep|nap] [--port-wake|--no-port-wake] [--ignore-path /healthz]   stop the app after it has had no requests for this long
   %[1]s apps sleep disable <app-name>                never sleep (wakes the app first if it is asleep)
   %[1]s apps sleep list                              every app with sleep on, which are asleep, and the memory freed
   %[1]s apps sleep status <app-name>                 show the setting, awake or asleep since when, and measured savings over 7 and 30 days
@@ -48,9 +48,15 @@ func appsSleepUsage(prog string) string {
   %[1]s apps sleep now <app-name>                    put the app to sleep now instead of waiting for the idle time
   %[1]s apps sleep wake <app-name>                   start a sleeping app now
 
-A sleeping app uses no memory or CPU. The next request to its domain starts it
-and shows a short "waking up" page that retries on its own, so the first
-visitor waits for the cold start. Off by default; --after takes 5m to 168h.
+A sleeping app uses no CPU. In deep mode (the default) its containers are
+removed, so it uses no memory either. In nap mode (--mode nap) they are paused:
+it wakes almost instantly. It keeps its memory unless the host has swap to move
+it into, and other apps calling it over the private network hang until their own
+timeout. The next request to its domain
+wakes it. By default a browser page load waits for the app and then loads, and a
+slow wake shows a "waking up" page that retries on its own. --waking-screen never
+makes every request wait for the app; always shows browsers that page at once.
+Off by default; --after takes 5m to 168h.
 `, prog)
 }
 
@@ -129,6 +135,10 @@ func runAppsSleepVerb(prog, verb string, args []string, stdout, stderr io.Writer
 	hold := fs.Bool("hold", false, "make a request that wakes the app wait for it and be replayed, instead of showing a waking-up page (enable)")
 	portWake := fs.Bool("port-wake", false, "hold the app's pinned host port while it sleeps and wake it on a connection (enable; on by default)")
 	noPortWake := fs.Bool("no-port-wake", false, "do not hold pinned host ports while asleep (enable)")
+	holdPages := fs.Bool("hold-pages", false, "same as --waking-screen auto, kept for scripts (enable)")
+	noHoldPages := fs.Bool("no-hold-pages", false, "same as --waking-screen always, kept for scripts (enable)")
+	screen := fs.String("waking-screen", "", "auto holds fast page loads, never makes every request wait for the app, always shows browsers the waking page (enable; auto by default)")
+	mode := fs.String("mode", "", "deep removes the containers; nap pauses them, waking almost instantly but keeping their memory (enable; deep by default)")
 	var ignore stringList
 	fs.Var(&ignore, "ignore-path", "request path that never counts as traffic, such as /healthz; repeatable (enable)")
 	fs.Usage = func() {
@@ -156,7 +166,31 @@ func runAppsSleepVerb(prog, verb string, args []string, stdout, stderr io.Writer
 			_, _ = fmt.Fprintln(stderr, "--port-wake and --no-port-wake cannot be used together")
 			return exitUsage
 		}
-		opts := apiclient.SleepEnableOptions{IgnorePaths: ignore}
+		if *holdPages && *noHoldPages {
+			_, _ = fmt.Fprintln(stderr, "--hold-pages and --no-hold-pages cannot be used together")
+			return exitUsage
+		}
+		if *mode != "" && *mode != "deep" && *mode != "nap" {
+			_, _ = fmt.Fprintln(stderr, "--mode must be deep or nap")
+			return exitUsage
+		}
+		switch *screen {
+		case "", "auto", "never", "always":
+		default:
+			_, _ = fmt.Fprintln(stderr, "--waking-screen must be auto, never or always")
+			return exitUsage
+		}
+		if (*screen == "always" && *holdPages) || (*screen != "" && *screen != "always" && *noHoldPages) {
+			_, _ = fmt.Fprintln(stderr, "--waking-screen contradicts --hold-pages or --no-hold-pages")
+			return exitUsage
+		}
+		opts := apiclient.SleepEnableOptions{IgnorePaths: ignore, Mode: *mode, WakingScreen: *screen}
+		switch {
+		case *holdPages:
+			opts.HoldPageLoads = &hold2
+		case *noHoldPages:
+			opts.HoldPageLoads = &no2
+		}
 		if *hold {
 			opts.HoldRequests = &hold2
 		}
@@ -201,7 +235,7 @@ func runAppsSleepVerb(prog, verb string, args []string, stdout, stderr io.Writer
 			}
 			return
 		}
-		_, _ = fmt.Fprintf(stdout, "sleep:   after %d minutes idle\nasleep:  %t\nhold:    %t\n", result.IdleMinutes, result.Sleeping, result.HoldRequests)
+		_, _ = fmt.Fprintf(stdout, "sleep:   after %d minutes idle\nasleep:  %t\nhold:    %t\npages:   %t\nwaking screen: %s\nmode:    %s\n", result.IdleMinutes, result.Sleeping, result.HoldRequests, result.HoldPageLoads, result.WakingScreen, result.Mode)
 		if verb == "status" || verb == "enable" {
 			printSleepEligibility(stdout, appName, result)
 		}

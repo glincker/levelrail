@@ -29,6 +29,7 @@ import (
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/napmem"
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/scheduledeploy"
@@ -497,6 +498,7 @@ func (s *bootState) startSchedulers() {
 		return apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyAppSleepRouteWait)
 	})
 	apiRouter.SetSleepRuntime(portWake, appSleepScheduler)
+	apiRouter.SetNapReclaimCheck(napmem.CgroupFS{}.Unavailable)
 	go func() {
 		if err := portWake.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("app sleep port wake stopped", slog.String("error", err.Error()))

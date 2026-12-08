@@ -503,9 +503,10 @@ func Sleep(ctx context.Context, sleep interface {
 		}
 	}
 	publishWakeRoutes(ctx, nudger, name)
-	stop := func() error { return apps.UpdateServiceSuspended(ctx, name, true) }
+	suspend := suspendFunc(ctx, sleep, apps, name)
+	stop := func() error { return suspend(name) }
 	if len(stopped) > 1 {
-		stop = func() error { return stackStop(ctx, apps, stopped) }
+		stop = func() error { return stackStop(stopped, suspend) }
 	}
 	if err := stop(); err != nil {
 		unmark()
@@ -609,3 +610,26 @@ func Wake(ctx context.Context, sleep interface {
 var ErrCapped = errors.New("app is stopped by its spend cap")
 
 func resourceID(app string) string { return "service:" + app }
+
+// naps reports whether member asks for nap by its own setting, or by lead's
+// when it has none of its own.
+func naps(ctx context.Context, sleep any, lead, member string) bool {
+	a, ok := hasSleepRow(ctx, sleep, member)
+	if !ok {
+		a, ok = hasSleepRow(ctx, sleep, lead)
+	}
+	return ok && a.Mode == store.SleepModeNap
+}
+
+// suspendFunc stops a service of lead's sleep, arming a nap when asked; the
+// reconciler decides whether the node can honour it.
+func suspendFunc(ctx context.Context, sleep any, apps Apps, lead string) func(string) error {
+	return func(name string) error {
+		if n, ok := apps.(interface {
+			SuspendServiceForNap(ctx context.Context, name string) error
+		}); ok && naps(ctx, sleep, lead, name) {
+			return n.SuspendServiceForNap(ctx, name)
+		}
+		return apps.UpdateServiceSuspended(ctx, name, true)
+	}
+}

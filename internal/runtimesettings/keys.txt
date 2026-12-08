@@ -142,6 +142,12 @@ apps_run.max_concurrent_per_app
 apps_run.max_timeout_seconds
 apps_run.memory_limit_mb
 appsleep.max_waiters
+appsleep.nap_reclaim
+appsleep.nap_reclaim_chunk_mb
+appsleep.nap_wake_env_retry
+appsleep.never_max_waiters
+appsleep.page_hold_budget
+appsleep.page_max_waiters
 appsleep.route_wait
 appsleep.usage_window_minutes
 appsleep.wake_wait_seconds

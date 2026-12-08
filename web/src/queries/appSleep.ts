@@ -12,6 +12,9 @@ import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 
+export type SleepMode = 'deep' | 'nap'
+export type WakingScreen = 'auto' | 'never' | 'always'
+
 export interface AppSleep {
   enabled: boolean
   idle_minutes: number
@@ -19,6 +22,10 @@ export interface AppSleep {
   // When the app went to sleep, set only while it is asleep.
   since?: string
   hold_requests: boolean
+  hold_page_loads: boolean
+  // Absent on older servers.
+  waking_screen?: WakingScreen
+  mode: SleepMode
   eligible: boolean
   blockers: SleepIssue[]
   warnings: SleepIssue[]
@@ -99,6 +106,9 @@ export interface SleepIssue {
 export interface SleepSettings {
   idle_minutes: number
   hold_requests: boolean
+  hold_page_loads: boolean
+  waking_screen?: WakingScreen
+  mode: SleepMode
   ignore_paths: string[]
   port_wake: boolean
 }
@@ -120,6 +130,9 @@ export interface SleepActivity {
 export interface SleepUpdate {
   idle_minutes: number
   hold_requests?: boolean
+  hold_page_loads?: boolean
+  waking_screen?: WakingScreen
+  mode?: SleepMode
   ignore_paths?: string[]
   port_wake?: boolean
 }

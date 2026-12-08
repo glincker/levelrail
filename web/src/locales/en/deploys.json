@@ -334,11 +334,20 @@
       "updated": "Idle time updated.",
       "errorTitle": "Sleep setting failed",
       "holdUpdated": "Function mode updated.",
+      "modeUpdated": "Sleep mode updated.",
       "portWakeUpdated": "Port wake updated.",
-      "ignoreUpdated": "Ignored paths updated."
+      "ignoreUpdated": "Ignored paths updated.",
+      "screenUpdated": "Waking screen updated.",
+      "profileApplied": "Preset applied."
+    },
+    "mode": {
+      "title": "Sleep mode",
+      "help": "Deep removes the containers and frees their memory. Nap pauses them: it wakes almost instantly and uses no CPU. A napping app releases its memory only if the host has swap; without swap it keeps it. Other apps calling a napping app over the private network wait until their own timeout.",
+      "deep": "Deep",
+      "nap": "Nap"
     },
     "holdLabel": "Hold requests while waking (function mode)",
-    "holdHelp": "A request that arrives while the app is asleep waits for it to start and is then replayed, instead of showing a waking-up page. Use this for API callers.",
+    "holdHelp": "A request that arrives while the app is asleep waits for it to start and is then replayed. Use this for API callers; it also applies function limits.",
     "holdAriaLabel": "Hold requests while waking",
     "badgeAsleep": "Asleep",
     "fleetTitle": "Sleeping apps",
@@ -408,6 +417,23 @@
       "remove": "Remove {{path}}",
       "addLabel": "Path to ignore",
       "add": "Add"
+    },
+    "screen": {
+      "title": "Waking screen",
+      "auto": "Auto",
+      "never": "Never",
+      "always": "Always",
+      "help": {
+        "auto": "A visitor's browser waits for the app and then loads the page. Slow wakes show a waking-up page instead.",
+        "never": "Page loads wait for the real app. Other requests wait briefly, then are asked to retry.",
+        "always": "A browser gets the waking-up page at once, and it reloads until the app is ready."
+      }
+    },
+    "profiles": {
+      "title": "Presets",
+      "help": "Production app naps and never shows the waking screen. Internal app sleeps deep and shows the waking page.",
+      "production": "Production app",
+      "internal": "Internal app"
     }
   },
   "releaseNotes": {

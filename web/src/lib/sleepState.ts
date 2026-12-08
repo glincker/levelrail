@@ -1,8 +1,34 @@
-import type { AppSleep, IdleLimits, WakeTiming } from '../queries/appSleep'
+import type {
+  AppSleep,
+  IdleLimits,
+  SleepMode,
+  WakeTiming,
+  WakingScreen,
+} from '../queries/appSleep'
 
 export type SleepUiState = 'ready' | 'blocked' | 'awake' | 'sleeping' | 'waking'
 
 export const IDLE_PRESETS = [5, 15, 30, 60] as const
+
+export const WAKING_SCREENS = ['auto', 'never', 'always'] as const
+
+/** SLEEP_PROFILES are shortcuts that only set the sleep mode and waking screen. */
+export const SLEEP_PROFILES = [
+  { id: 'production', mode: 'nap', waking_screen: 'never' },
+  { id: 'internal', mode: 'deep', waking_screen: 'always' },
+] as const satisfies readonly {
+  id: string
+  mode: SleepMode
+  waking_screen: WakingScreen
+}[]
+
+/** wakingScreenOf reads the choice, deriving it on servers that only know hold_page_loads. */
+export function wakingScreenOf(sleep: AppSleep): WakingScreen {
+  return (
+    sleep.settings.waking_screen ??
+    (sleep.settings.hold_page_loads ? 'auto' : 'always')
+  )
+}
 
 /** deriveSleepState maps an API response, plus a client-side wake in flight, to one UI state. */
 export function deriveSleepState(

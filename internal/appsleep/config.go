@@ -58,6 +58,9 @@ const (
 	DefaultHoldHeadroom            = 1.5
 	DefaultWakeProbeInterval       = 250 * time.Millisecond
 	DefaultRouteWait               = 10 * time.Second
+	// Page loads come from anonymous clients, so their wait and number stay small.
+	DefaultPageHoldBudget = 15 * time.Second
+	DefaultPageMaxWaiters = 20
 )
 
 // Config holds the environment-driven sleep thresholds.

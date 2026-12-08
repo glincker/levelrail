@@ -114,9 +114,9 @@ type stackRecorder interface {
 }
 
 // stackStop stops the given members, in depends_on order, dependents first.
-func stackStop(ctx context.Context, apps Apps, members []string) error {
+func stackStop(members []string, suspend func(string) error) error {
 	for i := len(members) - 1; i >= 0; i-- {
-		if err := apps.UpdateServiceSuspended(ctx, members[i], true); err != nil {
+		if err := suspend(members[i]); err != nil {
 			return err
 		}
 	}

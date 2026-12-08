@@ -25,6 +25,7 @@ import (
 	"github.com/glincker/levelrail/internal/janitor"
 	"github.com/glincker/levelrail/internal/loadbalancer"
 	"github.com/glincker/levelrail/internal/models"
+	"github.com/glincker/levelrail/internal/napmem"
 	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/privnet"
 	"github.com/glincker/levelrail/internal/proxyroutes"
@@ -321,6 +322,36 @@ func stopFirstDefaultOption(settings func() *runtimesettings.Service) applicatio
 	})
 }
 
+// napWakeRetryOption keeps a napped wake retrying for appsleep.nap_wake_env_retry.
+func napWakeRetryOption(deps dynamicSourceDeps) application.Option {
+	return application.WithNapEnvRetry(func(ctx context.Context) time.Duration {
+		if s := deps.settingsService(); s != nil {
+			return s.Duration(ctx, runtimesettings.KeyAppSleepNapWakeEnvRetry)
+		}
+		return 0
+	})
+}
+
+// napReclaimOption releases a napping app's memory to swap, while appsleep.nap_reclaim is on.
+func napReclaimOption(deps dynamicSourceDeps) application.Option {
+	r := &napmem.Reclaimer{
+		Host: napmem.CgroupFS{},
+		Enabled: func(ctx context.Context) bool {
+			s := deps.settingsService()
+			return s != nil && s.Bool(ctx, runtimesettings.KeyAppSleepNapReclaim)
+		},
+		ChunkBytes: func(ctx context.Context) int64 {
+			if s := deps.settingsService(); s != nil {
+				return int64(s.Int(ctx, runtimesettings.KeyAppSleepNapReclaimChunkMB)) << 20
+			}
+			return 0
+		},
+		Record: deps.db.SetNapFreedMemory,
+		Logger: deps.logger,
+	}
+	return application.WithNapReclaim(r.Release)
+}
+
 // migrationPreDeployCheck applies the live migration safety mode to a pre-deploy command. When the
 // mode cannot be read, a command with findings is refused.
 func migrationPreDeployCheck(settings func() *runtimesettings.Service) func(context.Context, string) (string, error) {
@@ -363,6 +394,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithStopGrace(application.StopGraceFromEnv(os.Getenv)),
 		removeAnonVolumesOption(deps.settingsService),
 		stopFirstDefaultOption(deps.settingsService),
+		napReclaimOption(deps), napWakeRetryOption(deps),
 		application.WithDeployRecorder(deps.telemetryDB),
 		application.WithHookRunRecorder(deps.db),
 		application.WithPreDeployCheck(migrationPreDeployCheck(deps.settingsService)),

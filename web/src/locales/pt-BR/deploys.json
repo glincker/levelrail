@@ -336,11 +336,20 @@
       "updated": "Tempo de inatividade atualizado.",
       "errorTitle": "A configuração de hibernação falhou",
       "holdUpdated": "Modo função atualizado.",
+      "modeUpdated": "Modo de hibernação atualizado.",
       "portWakeUpdated": "Despertar por porta atualizado.",
-      "ignoreUpdated": "Caminhos ignorados atualizados."
+      "ignoreUpdated": "Caminhos ignorados atualizados.",
+      "screenUpdated": "Página de despertar atualizada.",
+      "profileApplied": "Predefinição aplicada."
+    },
+    "mode": {
+      "title": "Modo de hibernação",
+      "help": "Profundo remove os contêineres e libera a memória deles. Soneca os pausa: eles despertam quase instantaneamente e não usam CPU. Um app em soneca só libera a memória se o host tiver swap; sem swap, ele a mantém. Outros apps que chamam um app em soneca pela rede privada esperam até o próprio tempo limite.",
+      "deep": "Profundo",
+      "nap": "Soneca"
     },
     "holdLabel": "Reter requisições durante o despertar (modo função)",
-    "holdHelp": "Uma requisição que chega enquanto o app hiberna espera ele iniciar e depois é reexecutada, em vez de mostrar uma página de despertar. Use isto para chamadores de API.",
+    "holdHelp": "Uma requisição que chega enquanto o app hiberna espera ele iniciar e depois é reexecutada. Use isto para chamadores de API; também se aplicam os limites de função.",
     "holdAriaLabel": "Reter requisições durante o despertar",
     "badgeAsleep": "Hibernando",
     "fleetTitle": "Apps em hibernação",
@@ -413,6 +422,23 @@
       "remove": "Remover {{path}}",
       "addLabel": "Caminho a ignorar",
       "add": "Adicionar"
+    },
+    "screen": {
+      "title": "Página de despertar",
+      "auto": "Automático",
+      "never": "Nunca",
+      "always": "Sempre",
+      "help": {
+        "auto": "O navegador do visitante espera pelo app e depois carrega a página. Despertares lentos mostram uma página de despertar.",
+        "never": "O carregamento das páginas espera pelo app real. As outras requisições esperam um pouco e depois são instruídas a tentar de novo.",
+        "always": "Um navegador recebe a página de despertar na hora, e ela é recarregada até o app estar pronto."
+      }
+    },
+    "profiles": {
+      "title": "Predefinições",
+      "help": "O app de produção faz soneca e nunca mostra a página de despertar. O app interno hiberna em profundidade e mostra a página de despertar.",
+      "production": "App de produção",
+      "internal": "App interno"
     }
   },
   "releaseNotes": {

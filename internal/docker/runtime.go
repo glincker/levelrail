@@ -80,6 +80,8 @@ type ContainerState struct {
 	ImageID string
 	// Created is when the container was created, zero when unknown.
 	Created time.Time
+	// Paused is a frozen container: it holds memory and ports but runs nothing.
+	Paused  bool
 	Running bool
 	// Health is the Docker health status (healthy, unhealthy, starting), empty without a healthcheck.
 	Health string
