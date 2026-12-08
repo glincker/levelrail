@@ -3,7 +3,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '../lib/pollTier'
-import { hubKeys } from './hub'
+import { fetchDeployAttemptsPage } from './deployAttempts'
+import { isPendingApproval, triggerDeploy } from './deploys'
+import { hubKeys, type HubRun } from './hub'
 import { useApiMutation } from './useApiMutation'
 
 export const HUB_QUEUE_TYPES = [
@@ -111,6 +113,54 @@ export function useHubQueue(f: HubQueueFilters) {
     queryKey: [...hubKeys.all, 'queue', f] as const,
     queryFn: () => fetchHubQueue(f),
     refetchInterval: pollMs('active'),
+  })
+}
+
+export function hubCancelPath(run: HubRun): string {
+  const base = `/api/v1/apps/${encodeURIComponent(run.app)}`
+  const id = encodeURIComponent(run.id)
+  return run.kind === 'deploy'
+    ? `${base}/deploys/${id}/cancel`
+    : `${base}/pipeline-runs/${id}/cancel`
+}
+
+export interface HubRetryInput {
+  run: HubRun
+  missingMessage: string
+}
+
+// A hub row carries no image, so a deploy retry reads it from the app's newest attempts.
+async function retryHubRun({
+  run,
+  missingMessage,
+}: HubRetryInput): Promise<{ pendingApproval: boolean }> {
+  if (run.kind === 'pipeline') {
+    const res = await fetch(
+      `/api/v1/apps/${encodeURIComponent(run.app)}/pipeline-runs/${encodeURIComponent(run.id)}/rerun`,
+      { method: 'POST' },
+    )
+    if (!res.ok) {
+      throw new ApiError(
+        res.status,
+        await readErrorMessage(res, `rerun failed: ${String(res.status)}`),
+      )
+    }
+    return { pendingApproval: false }
+  }
+  const { attempts } = await fetchDeployAttemptsPage(run.app)
+  const attempt = attempts.find((a) => a.id === run.id)
+  if (!attempt?.image) throw new ApiError(404, missingMessage)
+  const result = await triggerDeploy(run.app, {
+    image: attempt.image,
+    rerunOf: run.id,
+  })
+  return { pendingApproval: isPendingApproval(result) }
+}
+
+export function useRetryHubRun() {
+  return useApiMutation<{ pendingApproval: boolean }, HubRetryInput>({
+    fn: retryHubRun,
+    invalidate: [hubKeys.all],
   })
 }
 

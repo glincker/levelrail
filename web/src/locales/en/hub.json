@@ -77,7 +77,7 @@
   "views": {
     "label": "Hub view",
     "queue": "Queue",
-    "recent": "Recent",
+    "recent": "Runs",
     "runners": "Runners"
   },
   "queue": {
@@ -137,6 +137,13 @@
     },
     "jobs_one": "{{count}} pipeline job",
     "jobs_other": "{{count}} pipeline jobs",
-    "pressure": "Pressure: {{level}}"
+    "pressure": "Pressure: {{level}}",
+    "work": "Running on {{name}}"
+  },
+  "actions": {
+    "logs": "Logs",
+    "retryStarted": "Retry started for {{app}}.",
+    "retryPending": "Retry of {{app}} is waiting for approval.",
+    "retryTooOld": "This run is too old to retry here. Open the app's deploy history."
   }
 }

@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { formatDurationMs } from '../../lib/deployDuration'
 import { doneStages, isLive, runNode, statusTone } from '../../lib/hubView'
 import { HubJobActions } from './HubJobActions'
+import { HubRunActions } from './HubRunActions'
 import type { HubCacheState, HubNode, HubRun } from '../../queries/hub'
 
 const CACHE_TONE: Record<HubCacheState, string> = {
@@ -156,6 +157,7 @@ export function HubRunRow({
       <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
         {duration ? <span>{duration}</span> : null}
         {run.started_at ? <RelativeTime at={run.started_at} live /> : null}
+        <HubRunActions run={run} />
       </span>
       {jobCount > 0 ? (
         <Button

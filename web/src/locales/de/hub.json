@@ -77,7 +77,7 @@
   "views": {
     "label": "Hub-Ansicht",
     "queue": "Warteschlange",
-    "recent": "Zuletzt",
+    "recent": "Läufe",
     "runners": "Runner"
   },
   "queue": {
@@ -137,6 +137,13 @@
     },
     "jobs_one": "{{count}} Pipeline-Job",
     "jobs_other": "{{count}} Pipeline-Jobs",
-    "pressure": "Druck: {{level}}"
+    "pressure": "Druck: {{level}}",
+    "work": "Läuft auf {{name}}"
+  },
+  "actions": {
+    "logs": "Logs",
+    "retryStarted": "Wiederholung für {{app}} gestartet.",
+    "retryPending": "Die Wiederholung von {{app}} wartet auf Freigabe.",
+    "retryTooOld": "Dieser Lauf ist zu alt, um ihn hier erneut zu starten. Öffnen Sie den Deployment-Verlauf der App."
   }
 }

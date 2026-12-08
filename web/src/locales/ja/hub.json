@@ -77,7 +77,7 @@
   "views": {
     "label": "ハブの表示",
     "queue": "キュー",
-    "recent": "最近",
+    "recent": "実行",
     "runners": "ランナー"
   },
   "queue": {
@@ -136,6 +136,13 @@
       "pressure": "高負荷"
     },
     "jobs_other": "パイプラインジョブ {{count}} 件",
-    "pressure": "負荷: {{level}}"
+    "pressure": "負荷: {{level}}",
+    "work": "{{name}} で実行中"
+  },
+  "actions": {
+    "logs": "ログ",
+    "retryStarted": "{{app}} の再試行を開始しました。",
+    "retryPending": "{{app}} の再試行は承認待ちです。",
+    "retryTooOld": "この実行は古すぎるため、ここでは再試行できません。アプリのデプロイ履歴を開いてください。"
   }
 }

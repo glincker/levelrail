@@ -77,7 +77,7 @@
   "views": {
     "label": "Vue du hub",
     "queue": "File",
-    "recent": "Récent",
+    "recent": "Exécutions",
     "runners": "Exécuteurs"
   },
   "queue": {
@@ -138,6 +138,13 @@
     "jobs_one": "{{count}} tâche de pipeline",
     "jobs_other": "{{count}} tâches de pipeline",
     "jobs_many": "{{count}} tâches de pipeline",
-    "pressure": "Pression : {{level}}"
+    "pressure": "Pression : {{level}}",
+    "work": "En cours sur {{name}}"
+  },
+  "actions": {
+    "logs": "Logs",
+    "retryStarted": "Nouvelle tentative lancée pour {{app}}.",
+    "retryPending": "La nouvelle tentative de {{app}} attend une approbation.",
+    "retryTooOld": "Cette exécution est trop ancienne pour être relancée ici. Ouvrez l'historique des déploiements de l'application."
   }
 }

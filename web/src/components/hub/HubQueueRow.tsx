@@ -6,6 +6,7 @@ import { StatusPill } from '@/components/kit'
 import { formatDurationMs } from '../../lib/deployDuration'
 import { formatAbsolute } from '../../lib/dateFormat'
 import type { HubQueueItem } from '../../queries/hubQueue'
+import { HubLogsLink } from './HubLogsLink'
 
 const LINK =
   'min-w-0 truncate rounded text-sm font-medium hover:underline focus-visible:ring-2 focus-visible:ring-ring'
@@ -79,6 +80,11 @@ export function HubQueueRow({
         <span title={formatAbsolute(new Date(item.since))}>
           {formatDurationMs(item.age_seconds * 1000)}
         </span>
+        <HubLogsLink
+          app={item.app}
+          deployId={item.deploy_id}
+          runId={item.run_id}
+        />
         {item.can_cancel ? (
           <Button
             type="button"
