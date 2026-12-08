@@ -1,4 +1,11 @@
-export const SQL_ENGINES = new Set(['postgres', 'mysql', 'mariadb'])
+export const SQL_ENGINES = new Set([
+  'postgres',
+  'mysql',
+  'mariadb',
+  'clickhouse',
+])
+// The server refuses every write for these, so the UI offers none.
+export const READ_ONLY_ENGINES = new Set(['clickhouse'])
 export const KV_ENGINES = new Set(['redis', 'keydb', 'dragonfly', 'valkey'])
 export const DOCUMENT_ENGINES = new Set(['mongodb', 'documentdb'])
 export const TABLE_ENGINES = new Set(['dynamodb'])

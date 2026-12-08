@@ -79,6 +79,13 @@ func sqlCaps() Capabilities {
 	}
 }
 
+// readOnlySQLCaps drops everything that would need a writable session.
+func readOnlySQLCaps() Capabilities {
+	c := sqlCaps()
+	c.WriteQuery, c.Edit, c.Import, c.Export, c.Users = no, no, no, no, no
+	return c
+}
+
 func keyValueCaps() Capabilities {
 	return Capabilities{
 		Browse: yes, Query: no, WriteQuery: no, Edit: no, Import: no,
@@ -131,7 +138,7 @@ var capabilityRegistry = map[string]EngineCapabilities{
 	"dynamodb":    {Engine: "dynamodb", Kind: KindTable, Planned: true, Capabilities: tableCaps()},
 	"mongodb":     {Engine: "mongodb", Kind: KindDocument, Planned: true, Capabilities: documentCaps()},
 	"documentdb":  {Engine: "documentdb", Kind: KindDocument, Planned: true, Capabilities: documentCaps()},
-	"clickhouse":  {Engine: "clickhouse", Kind: KindSQL, Planned: true, Capabilities: noneCaps()},
+	"clickhouse":  {Engine: "clickhouse", Kind: KindSQL, Capabilities: readOnlySQLCaps()},
 }
 
 // CapabilitiesFor returns the registry row for an engine. Unknown engines get

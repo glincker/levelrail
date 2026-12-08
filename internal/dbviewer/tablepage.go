@@ -75,11 +75,15 @@ func quoteLiteral(s string) string { return "'" + strings.ReplaceAll(s, "'", "''
 // tableColumns returns the table's column names, or ErrNotFound.
 func (t Target) tableColumns(ctx context.Context, schema, table string) ([]string, error) {
 	var sql string
-	if t.Dialect == DialectPostgres {
+	switch t.Dialect {
+	case DialectClickHouse:
+		sql = `SELECT name FROM system.columns WHERE database = ` + quoteLiteral(schema) +
+			` AND table = ` + quoteLiteral(table) + ` ORDER BY position`
+	case DialectPostgres:
 		sql = `SELECT a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace ` +
 			`WHERE n.nspname = ` + quoteLiteral(schema) + ` AND c.relname = ` + quoteLiteral(table) +
 			` AND c.relkind IN ('r','p','v','m','f') AND a.attnum > 0 AND NOT a.attisdropped ORDER BY a.attnum`
-	} else {
+	default:
 		sql = `SELECT column_name FROM information_schema.columns WHERE table_schema = ` + quoteLiteral(schema) +
 			` AND table_name = ` + quoteLiteral(table) + ` ORDER BY ordinal_position`
 	}
@@ -182,6 +186,13 @@ func (t Target) filterClause(f Filter) (string, error) {
 	}
 	if strings.ContainsAny(f.Value, "\\\x00") {
 		return "", ErrBackslash
+	}
+	if t.Dialect == DialectClickHouse {
+		// ClickHouse has no LIKE ... ESCAPE, so contains is a substring search.
+		if f.Op == OpEquals {
+			return "toString(" + col + ") = " + quoteLiteral(f.Value), nil
+		}
+		return "positionCaseInsensitiveUTF8(toString(" + col + "), " + quoteLiteral(f.Value) + ") > 0", nil
 	}
 	text := "CAST(" + col + " AS TEXT)"
 	if t.Dialect != DialectPostgres {

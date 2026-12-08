@@ -96,6 +96,9 @@ type pgSchemaRow struct {
 
 // Schema lists every user schema with its tables, columns, and indexes.
 func (t Target) Schema(ctx context.Context) ([]SchemaNode, error) {
+	if t.Dialect == DialectClickHouse {
+		return t.clickhouseSchema(ctx, false)
+	}
 	if t.Dialect == DialectPostgres {
 		return t.postgresSchema(ctx, false)
 	}
@@ -106,6 +109,9 @@ func (t Target) Schema(ctx context.Context) ([]SchemaNode, error) {
 // sizes but no columns or indexes, so a database with thousands of tables
 // stays a small document. Per-table detail comes from TableStructure.
 func (t Target) SchemaOutline(ctx context.Context) ([]SchemaNode, error) {
+	if t.Dialect == DialectClickHouse {
+		return t.clickhouseSchema(ctx, true)
+	}
 	if t.Dialect == DialectPostgres {
 		return t.postgresSchema(ctx, true)
 	}

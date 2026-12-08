@@ -9,6 +9,7 @@ import { EngineStatsPanel } from './EngineStatsPanel'
 import {
   DOCUMENT_ENGINES,
   KV_ENGINES,
+  READ_ONLY_ENGINES,
   SQL_ENGINES,
   STATS_ENGINES,
   TABLE_ENGINES,
@@ -44,7 +45,7 @@ export function DatabaseExplorerPanel({
       </h1>
       <ExplorerStatusStrip
         databaseName={databaseName}
-        writable={SQL_ENGINES.has(engine)}
+        writable={SQL_ENGINES.has(engine) && !READ_ONLY_ENGINES.has(engine)}
       />
       {SQL_ENGINES.has(engine) ? (
         <SchemaExplorer databaseName={databaseName} />

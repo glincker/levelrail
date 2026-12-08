@@ -23,12 +23,16 @@ var (
 func (t Target) Evidence(ctx context.Context) (Evidence, error) {
 	var sql string
 	ev := Evidence{ExcludedSchemas: mysqlExcludedSchemas}
-	if t.Dialect == DialectPostgres {
+	switch t.Dialect {
+	case DialectClickHouse:
+		ev.ExcludedSchemas = []string{"system", "information_schema", "INFORMATION_SCHEMA"}
+		sql = `SELECT ifNull(sum(total_bytes), 0), (SELECT count() FROM system.databases WHERE name NOT IN ('system','information_schema','INFORMATION_SCHEMA')), count() FROM system.tables WHERE is_temporary = 0 AND ` + clickhouseSystemFilter
+	case DialectPostgres:
 		ev.ExcludedSchemas = pgExcludedSchemas
 		sql = `SELECT pg_database_size(current_database()),
  (SELECT count(*) FROM pg_namespace n WHERE ` + pgSystemFilter + `),
  (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind IN ('r','p','v','m','f') AND ` + pgSystemFilter + `)`
-	} else {
+	default:
 		sql = `SELECT COALESCE(SUM(COALESCE(data_length,0)+COALESCE(index_length,0)),0),
  (SELECT COUNT(*) FROM information_schema.schemata WHERE ` + mysqlSchemaFilter + `),
  COUNT(*) FROM information_schema.tables WHERE ` + mysqlSystemFilter

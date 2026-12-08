@@ -137,6 +137,9 @@ func Check(d Dialect, sql string, allowWrites bool) (Statement, error) {
 			return Statement{}, ErrControlChar
 		}
 	}
+	if d == DialectClickHouse {
+		return checkClickHouse(sql, allowWrites)
+	}
 	toks, err := lex(d, sql)
 	if err != nil {
 		return Statement{}, err

@@ -3,7 +3,7 @@ import { useDatabase } from '../../queries/databases'
 import { BetaBadge } from '../BetaBadge'
 import { ExplorerStatusStrip } from './ExplorerStatusStrip'
 import { SqlConsole } from './SqlConsole'
-import { SQL_ENGINES } from './engines'
+import { READ_ONLY_ENGINES, SQL_ENGINES } from './engines'
 import { UnsupportedEngine } from './UnsupportedEngine'
 
 export function DatabaseConsolePanel({
@@ -22,9 +22,16 @@ export function DatabaseConsolePanel({
         {t('viewer.console.title')}
         <BetaBadge />
       </h1>
-      <ExplorerStatusStrip databaseName={databaseName} />
+      <ExplorerStatusStrip
+        databaseName={databaseName}
+        writable={!READ_ONLY_ENGINES.has(database.engine)}
+      />
       {SQL_ENGINES.has(database.engine) ? (
-        <SqlConsole databaseName={databaseName} initialSql={initialSql} />
+        <SqlConsole
+          databaseName={databaseName}
+          initialSql={initialSql}
+          readOnly={READ_ONLY_ENGINES.has(database.engine)}
+        />
       ) : (
         <UnsupportedEngine engine={database.engine} />
       )}

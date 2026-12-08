@@ -16,6 +16,7 @@ const (
 	EnvSchemaMaxRows = "APP_DB_SCHEMA_MAX_ROWS"
 	EnvQueryMaxSQL   = "APP_DB_QUERY_MAX_SQL_BYTES"
 	EnvHistoryKeep   = "APP_DB_QUERY_HISTORY_KEEP"
+	EnvQueryMaxMem   = "APP_DB_QUERY_MAX_MEMORY_BYTES"
 )
 
 const (
@@ -26,6 +27,7 @@ const (
 	defaultSchemaMax = 5000
 	defaultHistory   = 200
 	defaultMaxSQL    = 64 << 10
+	defaultMaxMemory = 512 << 20
 )
 
 // Limits bounds one console execution.
@@ -36,6 +38,8 @@ type Limits struct {
 	MaxCellBytes int
 	SchemaRows   int
 	SQLBytes     int
+	// MaxMemoryBytes caps server memory per query (ClickHouse).
+	MaxMemoryBytes int
 }
 
 // LimitsFromEnv reads the limits, falling back to defaults for unset or
@@ -51,6 +55,8 @@ func LimitsFromEnv(lookup func(string) (string, bool)) Limits {
 		MaxCellBytes: envInt(lookup, EnvQueryMaxCell, defaultMaxCell),
 		SchemaRows:   envInt(lookup, EnvSchemaMaxRows, defaultSchemaMax),
 		SQLBytes:     envInt(lookup, EnvQueryMaxSQL, defaultMaxSQL),
+
+		MaxMemoryBytes: envInt(lookup, EnvQueryMaxMem, defaultMaxMemory),
 	}
 }
 

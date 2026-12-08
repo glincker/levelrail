@@ -45,6 +45,8 @@ func (t Target) Explain(ctx context.Context, st Statement, analyze bool) (Result
 	}
 	prefix := "EXPLAIN "
 	switch {
+	case t.Dialect == DialectClickHouse && analyze:
+		return Result{}, fmt.Errorf("%w: ClickHouse has no EXPLAIN ANALYZE", ErrNotAllowed)
 	case t.Dialect == DialectPostgres && analyze:
 		prefix = "EXPLAIN (ANALYZE, BUFFERS) "
 	case analyze:
@@ -85,6 +87,11 @@ func (t Target) run(ctx context.Context, sql, kind string, write bool) (Result, 
 			cmd = mysqlExternalCmd(t.Dialect == DialectMariaDB)
 		}
 		script = mysqlScript(sql, write, t.Limits.Timeout, t.Dialect == DialectMariaDB)
+	case DialectClickHouse:
+		if write {
+			return Result{}, errClickHouseReadOnly
+		}
+		cmd, script = clickhouseCmd(t.Limits), sql
 	default:
 		return Result{}, fmt.Errorf("dbviewer: unsupported dialect %q", t.Dialect)
 	}
@@ -101,12 +108,15 @@ func (t Target) run(ctx context.Context, sql, kind string, write bool) (Result, 
 		body   io.Reader = rc
 		warned bool
 	)
-	if t.Dialect == DialectPostgres {
+	switch t.Dialect {
+	case DialectPostgres:
 		br := bufio.NewReader(rc)
 		warned = takeWarnMarker(br, mark)
 		body = br
 		res, err = parseCSV(br, sentinel, t.Limits)
-	} else {
+	case DialectClickHouse:
+		res, err = parseJSONRows(rc, t.Limits)
+	default:
 		res, err = parseXML(rc, t.Limits)
 	}
 	if err == nil && !res.Truncated {

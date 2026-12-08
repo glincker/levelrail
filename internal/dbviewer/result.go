@@ -255,6 +255,11 @@ func dbErrorText(stderr string, exit int) string {
 	for _, line := range strings.Split(stderr, "\n") {
 		line = strings.TrimSpace(line)
 		switch {
+		case len(keep) == 0 && strings.Contains(line, "DB::Exception:"):
+			if i := strings.Index(line, "Code:"); i >= 0 {
+				line = line[i:]
+			}
+			keep = append(keep, line)
 		case strings.HasPrefix(line, "ERROR"), strings.HasPrefix(line, "psql:"), strings.HasPrefix(line, "FATAL"):
 			if i := strings.Index(line, "ERROR:"); i >= 0 {
 				line = line[i:]

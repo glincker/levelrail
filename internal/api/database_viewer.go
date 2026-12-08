@@ -37,6 +37,8 @@ func (rt *Router) viewerTarget(w http.ResponseWriter, r *http.Request, wantKV bo
 		dialect = dbviewer.DialectMySQL
 	case store.EngineMariaDB:
 		dialect = dbviewer.DialectMariaDB
+	case store.EngineClickHouse:
+		dialect = dbviewer.DialectClickHouse
 	case store.EngineRedis, store.EngineKeyDB, store.EngineDragonfly, store.EngineValkey:
 		if !wantKV {
 			writeError(w, http.StatusBadRequest, "SQL console is not supported for engine "+desired.Engine)
@@ -73,7 +75,7 @@ func (rt *Router) viewerTarget(w http.ResponseWriter, r *http.Request, wantKV bo
 func (rt *Router) databaseViewerLimits(ctx context.Context) dbviewer.Limits {
 	l := rt.runtimeSettings.DatabaseViewerLimits(ctx)
 	return dbviewer.Limits{Timeout: l.Timeout, MaxRows: l.MaxRows, MaxBytes: l.MaxBytes,
-		MaxCellBytes: l.MaxCellBytes, SchemaRows: l.SchemaRows, SQLBytes: l.SQLBytes}
+		MaxCellBytes: l.MaxCellBytes, SchemaRows: l.SchemaRows, SQLBytes: l.SQLBytes, MaxMemoryBytes: l.MaxMemoryBytes}
 }
 
 // writeViewerError maps a dbviewer failure to a response. Database error
