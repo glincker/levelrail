@@ -24,6 +24,8 @@ type setAppSleepInput struct {
 	Action       string `json:"action" jsonschema:"enable, disable, now (sleep now) or wake"`
 	IdleMinutes  int    `json:"idle_minutes,omitempty" jsonschema:"enable only; server default when unset"`
 	HoldRequests *bool  `json:"hold_requests,omitempty" jsonschema:"enable only; a waking request waits for the app"`
+	Mode         string `json:"mode,omitempty" jsonschema:"enable only; deep removes containers, nap pauses them"`
+	WakingScreen string `json:"waking_screen,omitempty" jsonschema:"enable only; auto, never or always"`
 }
 
 func registerAppSleepTools(server *mcp.Server, client *apiclient.Client) {
@@ -69,7 +71,9 @@ func applyAppSleep(ctx context.Context, client *apiclient.Client, in setAppSleep
 			}
 			minutes = cur.IdleLimits.DefaultMinutes
 		}
-		return client.EnableAppSleep(ctx, in.Name, minutes, apiclient.SleepEnableOptions{HoldRequests: in.HoldRequests})
+		return client.EnableAppSleep(ctx, in.Name, minutes, apiclient.SleepEnableOptions{
+			HoldRequests: in.HoldRequests, Mode: in.Mode, WakingScreen: in.WakingScreen,
+		})
 	case "disable":
 		return client.SetAppSleep(ctx, in.Name, 0)
 	case "now":
