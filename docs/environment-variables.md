@@ -552,6 +552,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_DATABASES_AUTO_LATEST` | [`databases.auto_latest`](/runtime-settings#deploys) | `true` |
 | `APP_DATABASES_BULK_CONCURRENCY` | [`databases.bulk_concurrency`](/runtime-settings#deploys) | `4` |
 | `APP_DATABASES_BULK_MAX_ITEMS` | [`databases.bulk_max_items`](/runtime-settings#deploys) | `200` |
+| `LEVELRAIL_DB_COPY_MAX_LAG_SECONDS` | [`databases.copy_max_lag_seconds`](/runtime-settings#deploys) | `30` |
+| `LEVELRAIL_PG_SLOT_WAL_FREE_PERCENT` | [`databases.copy_slot_free_percent`](/runtime-settings#deploys) | `50` |
+| `LEVELRAIL_PG_SLOT_MAX_WAL_MB` | [`databases.copy_slot_max_wal_mb`](/runtime-settings#deploys) | `4096` |
 | `APP_DB_CRASH_LOOP_RESTARTS` | [`databases.crash_loop_restarts`](/runtime-settings#deploys) | `3` |
 | `APP_DB_CRASH_LOOP_WINDOW_SECONDS` | [`databases.crash_loop_window_seconds`](/runtime-settings#deploys) | `60` |
 | `LEVELRAIL_DATABASES_LATEST_LOOKUP_TIMEOUT_SECONDS` | [`databases.latest_lookup_timeout_seconds`](/runtime-settings#deploys) | `8` |

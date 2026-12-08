@@ -19,12 +19,16 @@ type databaseBranchLister interface {
 }
 
 func isBranchBlock(err error) bool {
-	return errors.Is(err, store.ErrDatabaseBranchProtected) || errors.Is(err, store.ErrDatabaseBranchHasChild)
+	return errors.Is(err, store.ErrDatabaseBranchProtected) || errors.Is(err, store.ErrDatabaseBranchHasChild) ||
+		errors.Is(err, store.ErrDatabaseHasCopies)
 }
 
 func branchBlockMessage(err error) string {
 	if errors.Is(err, store.ErrDatabaseBranchProtected) {
 		return "database is a protected branch; remove its protection first"
+	}
+	if errors.Is(err, store.ErrDatabaseHasCopies) {
+		return databaseHasCopiesMessage
 	}
 	return "database has branches; delete or promote them first"
 }

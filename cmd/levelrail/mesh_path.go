@@ -5,6 +5,8 @@ import (
 
 	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/reconcile/database"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -21,12 +23,17 @@ func newMeshPathResolver(meshCfg *meshSetup, db *store.DB) *meshpath.Tracker {
 // meshDatabaseConfig wires cross-node database connections for app controllers.
 func meshDatabaseConfig(deps dynamicSourceDeps) application.MeshDatabaseConfig {
 	lo, hi := meshpath.DatabasePortRange(os.LookupEnv)
+	endpoints := newMeshPathResolver(deps.meshCfg, deps.db)
 	return application.MeshDatabaseConfig{
-		Endpoints:   newMeshPathResolver(deps.meshCfg, deps.db),
+		Endpoints:   endpoints,
 		Ports:       deps.db,
 		Zone:        deps.meshCfg.resolver.Zone(),
 		LocalNodeID: deps.meshCfg.localNodeID,
 		MinPort:     lo,
 		MaxPort:     hi,
+		Copies: database.CopyReader{
+			Store: deps.db, Endpoints: endpoints, LocalNodeID: deps.meshCfg.localNodeID, Secrets: copySecrets(deps),
+			MaxLagSeconds: databaseCopyLimit(deps, runtimesettings.KeyDatabaseCopyMaxLagSeconds),
+		},
 	}
 }

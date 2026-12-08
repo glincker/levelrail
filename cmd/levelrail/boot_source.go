@@ -163,6 +163,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		controllers := make([]reconcile.Controller, 0, len(services)+len(databases)+len(nodes)+2)
 		controllers = append(controllers, appControllersFor(ctx, deps, services)...)
 		controllers = append(controllers, databaseControllersFor(ctx, deps, databases)...)
+		controllers = append(controllers, databaseCopyControllersFor(ctx, deps, databases)...)
 		controllers = append(controllers, modelControllersFor(deps, modelRows)...)
 		for _, n := range nodes {
 			controllers = append(controllers, nodehealth.New(n.ID, deps.db, deps.heartbeatTimeout, nodehealth.WithPendingExpiry(nodePendingExpireAfter()), nodehealth.WithSlowness(nodeSlowness(deps.agentRegistry))))

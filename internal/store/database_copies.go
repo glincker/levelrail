@@ -16,8 +16,21 @@ const (
 	DatabaseCopyReplica = "replica"
 )
 
-// DatabaseCopyPending is the state of a copy nothing has built yet.
-const DatabaseCopyPending = "pending"
+// States of a replica. Only DatabaseCopyStreaming serves reads.
+const (
+	// DatabaseCopyPending is the state of a copy nothing has built yet.
+	DatabaseCopyPending       = "pending"
+	DatabaseCopySeeding       = "seeding"
+	DatabaseCopySeedingFailed = "seeding_failed"
+	DatabaseCopyStreaming     = "streaming"
+	DatabaseCopyLagging       = "lagging"
+	DatabaseCopyDisconnected  = "disconnected"
+	DatabaseCopyUnreachable   = "unreachable"
+	DatabaseCopyNeedsReseed   = "needs_reseed"
+	DatabaseCopyRemoving      = "removing"
+	// DatabaseCopyRemovingForced drops the record even if its node cannot be reached.
+	DatabaseCopyRemovingForced = "removing_forced"
+)
 
 var (
 	// ErrDatabaseCopyNotFound means the database has no copy on that node.
@@ -48,8 +61,10 @@ type DatabaseCopy struct {
 	Zone         string
 	Role         string
 	State        string
-	// LagBytes is nil while the lag is unknown.
+	// LagBytes and LagSeconds are nil while the lag is unknown.
 	LagBytes   *int64
+	LagSeconds *int64
+	Message    string
 	FenceEpoch uint64
 }
 
@@ -153,7 +168,7 @@ func (db *DB) AddDatabaseCopy(ctx context.Context, name, primaryZone, nodeID, zo
 // ListDatabaseCopies returns the writer first, then replicas by zone.
 func (db *DB) ListDatabaseCopies(ctx context.Context, name string) ([]DatabaseCopy, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT database_name, node_id, zone, role, state, lag_bytes, fence_epoch FROM database_copies
+		SELECT database_name, node_id, zone, role, state, lag_bytes, lag_seconds, message, fence_epoch FROM database_copies
 		WHERE database_name = ? ORDER BY role, zone
 	`, name)
 	if err != nil {
@@ -163,12 +178,15 @@ func (db *DB) ListDatabaseCopies(ctx context.Context, name string) ([]DatabaseCo
 	var out []DatabaseCopy
 	for rows.Next() {
 		var c DatabaseCopy
-		var lag sql.NullInt64
-		if err := rows.Scan(&c.DatabaseName, &c.NodeID, &c.Zone, &c.Role, &c.State, &lag, &c.FenceEpoch); err != nil {
+		var lag, secs sql.NullInt64
+		if err := rows.Scan(&c.DatabaseName, &c.NodeID, &c.Zone, &c.Role, &c.State, &lag, &secs, &c.Message, &c.FenceEpoch); err != nil {
 			return nil, fmt.Errorf("store: list copies of database %q: scan: %w", name, err)
 		}
 		if lag.Valid {
 			c.LagBytes = &lag.Int64
+		}
+		if secs.Valid {
+			c.LagSeconds = &secs.Int64
 		}
 		out = append(out, c)
 	}
@@ -195,6 +213,83 @@ func (db *DB) SetDatabaseCopyStatus(ctx context.Context, name, nodeID, state str
 		return ErrDatabaseCopyNotFound
 	}
 	return nil
+}
+
+// DatabaseCopyReport is one observation of a replica.
+type DatabaseCopyReport struct {
+	State      string
+	Message    string
+	LagBytes   *int64
+	LagSeconds *int64
+}
+
+// ReportDatabaseCopy records an observation. It never undoes a removal request.
+func (db *DB) ReportDatabaseCopy(ctx context.Context, name, nodeID string, r DatabaseCopyReport) error {
+	_, err := db.ExecContext(ctx, `
+		UPDATE database_copies SET state = ?, message = ?, lag_bytes = ?, lag_seconds = ?,
+			updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE database_name = ? AND node_id = ? AND role = 'replica' AND state NOT IN (?, ?)
+	`, r.State, r.Message, r.LagBytes, r.LagSeconds, name, nodeID, DatabaseCopyRemoving, DatabaseCopyRemovingForced)
+	if err != nil {
+		return fmt.Errorf("store: report copy of database %q: %w", name, err)
+	}
+	return nil
+}
+
+// RequestDatabaseCopyRemoval marks a replica for the reconciler to tear down.
+func (db *DB) RequestDatabaseCopyRemoval(ctx context.Context, name, nodeID string, force bool) error {
+	state := DatabaseCopyRemoving
+	if force {
+		state = DatabaseCopyRemovingForced
+	}
+	res, err := db.ExecContext(ctx, `
+		UPDATE database_copies SET state = ?, message = '', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE database_name = ? AND node_id = ? AND role = 'replica'
+	`, state, name, nodeID)
+	if err != nil {
+		return fmt.Errorf("store: request removal of a copy of database %q: %w", name, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("store: request removal of a copy of database %q: rows affected: %w", name, err)
+	}
+	if n == 0 {
+		return ErrDatabaseCopyNotFound
+	}
+	return nil
+}
+
+// ListReplicaDatabaseCopies returns every replica of every database.
+func (db *DB) ListReplicaDatabaseCopies(ctx context.Context) ([]DatabaseCopy, error) {
+	rows, err := db.QueryContext(ctx, `SELECT database_name FROM database_copies WHERE role = 'replica' GROUP BY database_name ORDER BY database_name`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list replica copies: %w", err)
+	}
+	var names []string
+	for rows.Next() {
+		var n string
+		if err := rows.Scan(&n); err != nil {
+			_ = rows.Close()
+			return nil, fmt.Errorf("store: list replica copies: scan: %w", err)
+		}
+		names = append(names, n)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, fmt.Errorf("store: list replica copies: %w", err)
+	}
+	var out []DatabaseCopy
+	for _, n := range names {
+		copies, err := db.ListDatabaseCopies(ctx, n)
+		if err != nil {
+			return nil, err
+		}
+		for _, c := range copies {
+			if c.Role == DatabaseCopyReplica {
+				out = append(out, c)
+			}
+		}
+	}
+	return out, nil
 }
 
 // DeleteDatabaseCopy removes a replica. A database never fenced again after its
@@ -227,6 +322,10 @@ func (db *DB) DeleteDatabaseCopy(ctx context.Context, name, nodeID string) error
 	if _, err := tx.ExecContext(ctx, `DELETE FROM database_fences WHERE database_name = ?1 AND epoch = 1
 		AND NOT EXISTS (SELECT 1 FROM database_copies WHERE database_name = ?1)`, name); err != nil {
 		return fmt.Errorf("store: delete copy of database %q: fence: %w", name, err)
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM database_mesh_ports WHERE database_name = ?1 AND for_copies = 1
+		AND NOT EXISTS (SELECT 1 FROM database_copies WHERE database_name = ?1 AND role = 'replica')`, name); err != nil {
+		return fmt.Errorf("store: delete copy of database %q: mesh port: %w", name, err)
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE desired_databases
 		SET has_writer_fence = EXISTS (SELECT 1 FROM database_fences WHERE database_name = ?1) WHERE name = ?1`, name); err != nil {

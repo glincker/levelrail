@@ -75,3 +75,34 @@ func TestDatabaseCopiesAndFence(t *testing.T) {
 		t.Fatalf("fence after delete = %+v, %v", f, err)
 	}
 }
+
+func TestDatabaseCopyMeshPortRelease(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name     string
+		appNeeds bool
+		want     int
+	}{{"only-copies", false, 0}, {"shared-with-an-app", true, 25000}} {
+		if err := db.SaveDesiredDatabase(ctx, DesiredDatabase{Name: tc.name, Engine: EnginePostgres, Version: "16"}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.AddDatabaseCopy(ctx, tc.name, "a", "node-b", "b"); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.EnsureDatabaseCopyMeshPort(ctx, tc.name, 25000, 25010); err != nil {
+			t.Fatal(err)
+		}
+		if tc.appNeeds {
+			if _, err := db.EnsureDatabaseMeshPort(ctx, tc.name, 25000, 25010); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := db.DeleteDatabaseCopy(ctx, tc.name, "node-b"); err != nil {
+			t.Fatal(err)
+		}
+		if port, err := db.GetDatabaseMeshPort(ctx, tc.name); err != nil || (port == 0) != (tc.want == 0) {
+			t.Errorf("%s: port after last copy = %d, %v", tc.name, port, err)
+		}
+	}
+}

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2713 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2716 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -924,6 +924,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/databases/{name}/branches/{branch}/promote", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handlePromoteDatabaseBranch", Description: "Detaches a ready branch from its parent so it survives the parent and expiry."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/branches/{branch}/reset", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleResetDatabaseBranch", Description: "Clones the parent's current data again."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/branches/{branch}/schema-diff", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetBranchSchemaDiff", Description: ""},
+	{Method: "GET", Path: "/api/v1/databases/{name}/copies", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleListDatabaseCopies", Description: "Read copies in other zones. Adding or removing one puts the data on another node, so it is database admin."},
+	{Method: "POST", Path: "/api/v1/databases/{name}/copies", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleAddDatabaseCopy", Description: "Adds a PostgreSQL read copy on a node in another zone."},
+	{Method: "DELETE", Path: "/api/v1/databases/{name}/copies/{node}", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleRemoveDatabaseCopy", Description: "Removes a read copy and its replication slot."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/credentials/reveal", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleRevealDatabaseCredentials", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/drill-schedule", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseDrillSchedule", Description: "Restore drill cadence of one database."},
 	{Method: "PUT", Path: "/api/v1/databases/{name}/drill-schedule", Ability: "AbilityWrite", Group: "Databases CRUD / Engines / Resources", Handler: "handleSetDatabaseDrillSchedule", Description: "Set the unattended restore drill cadence of one database."},

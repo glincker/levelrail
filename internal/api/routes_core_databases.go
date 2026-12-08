@@ -26,6 +26,10 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/databases/{name}/provision/discard", rt.requireAbilityForResource(AbilityWrite, databaseResourceFromPath, rt.handleDiscardPendingDatabase))
 	mux.HandleFunc("PUT /api/v1/databases/{name}/pending-settings", rt.requireAbilityForResource(AbilityWrite, databaseResourceFromPath, rt.handleUpdatePendingDatabase))
 	mux.HandleFunc("GET /api/v1/databases/{name}/status", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleDatabaseStatus))
+	// Read copies in other zones. Adding or removing one puts the data on another node, so it is database admin.
+	mux.HandleFunc("GET /api/v1/databases/{name}/copies", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListDatabaseCopies))
+	mux.HandleFunc("POST /api/v1/databases/{name}/copies", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionAdmin, rt.handleAddDatabaseCopy))
+	mux.HandleFunc("DELETE /api/v1/databases/{name}/copies/{node}", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionAdmin, rt.handleRemoveDatabaseCopy))
 
 	// Telemetry query, the database counterpart to
 	// GET /apps/{name}/metrics, /logs, /logs/stream above: same
