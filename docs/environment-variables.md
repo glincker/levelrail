@@ -1044,6 +1044,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODE_AGENT_AUTO_UPDATE` | [`nodes.agent_auto_update`](/runtime-settings#observability) | `false` |
 | `APP_NODE_AGENT_BUFFER_MAX_BYTES` | [`nodes.agent_buffer_max_bytes`](/runtime-settings#observability) | `4194304` |
 | `APP_NODE_AGENT_BUFFER_MAX_ITEMS` | [`nodes.agent_buffer_max_items`](/runtime-settings#observability) | `2000` |
+| `APP_AGENT_CALL_TIMEOUT` | [`nodes.agent_call_timeout`](/runtime-settings#observability) | `15m` |
+| `APP_AGENT_READ_TIMEOUT` | [`nodes.agent_read_timeout`](/runtime-settings#observability) | `20s` |
+| `APP_AGENT_SLOW_RETRY` | [`nodes.agent_slow_retry`](/runtime-settings#observability) | `30s` |
+| `APP_AGENT_SLOW_TRIP_AFTER` | [`nodes.agent_slow_trip_after`](/runtime-settings#observability) | `3` |
 | `APP_NODE_AGENT_UPDATE_CHANNEL` | [`nodes.agent_update_channel`](/runtime-settings#observability) | `stable` |
 | `APP_NODE_AGENT_UPDATE_FORCE_NODES` | [`nodes.agent_update_force_nodes`](/runtime-settings#observability) | empty |
 | `APP_NODE_AGENT_UPDATE_HEALTH_FAILURES` | [`nodes.agent_update_health_failures`](/runtime-settings#observability) | `3` |

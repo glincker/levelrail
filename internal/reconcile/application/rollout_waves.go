@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"sort"
@@ -107,8 +108,14 @@ func (c *Controller) reconcileRolling(ctx context.Context, targets []string, des
 		MaxSurge: res.MaxSurge, MaxUnavailable: res.MaxUnavailable, Release: targets[0],
 	}
 	// A release that ran out its deadline stays stopped: the old release keeps serving until a new deploy.
-	if res.ProgressDeadline > 0 && c.deadlineBlocked(prog.Release) && c.missingTargets(ctx, targets) > 0 {
-		return notReady(deploysafety.ReasonProgressDeadline, fmt.Errorf("rollout stopped at its progress deadline of %s, the previous release keeps serving; deploy again to retry", res.ProgressDeadline)), nil
+	if res.ProgressDeadline > 0 && c.deadlineBlocked(prog.Release) {
+		missing, err := c.missingTargets(ctx, targets)
+		if err != nil {
+			return c.lookupFailed(err)
+		}
+		if missing > 0 {
+			return notReady(deploysafety.ReasonProgressDeadline, fmt.Errorf("rollout stopped at its progress deadline of %s, the previous release keeps serving; deploy again to retry", res.ProgressDeadline)), nil
+		}
 	}
 	c.carryClock(&prog, now)
 	// Live running replicas never drop below this, whatever the counts say.
@@ -119,21 +126,28 @@ func (c *Controller) reconcileRolling(ctx context.Context, targets []string, des
 		wave := targets[lo:hi]
 		pre := 0
 		prog.Wave = w + 1
-		if w > 0 && c.holdBeforeWave(ctx, targets, wave, lo, &prog, now) {
+		missing, merr := c.missingTargets(ctx, wave)
+		if merr != nil {
+			return c.lookupFailed(merr)
+		}
+		if w > 0 && missing > 0 && c.holdBeforeWave(ctx, targets, lo, &prog, now) {
 			return notReady("RolloutPaused", fmt.Errorf("rollout paused before wave %d of %d", w+1, waves)), nil
 		}
 		if !prog.PausedAt.IsZero() {
 			prog.PausedFor += now.Sub(prog.PausedAt)
 			prog.PausedAt = time.Time{}
 		}
-		if res.ProgressDeadline > 0 && c.missingTargets(ctx, wave) > 0 && rolloutpolicy.DeadlineExceeded(prog.StartedAt.Add(prog.PausedFor), now, res.ProgressDeadline) {
+		if res.ProgressDeadline > 0 && missing > 0 && rolloutpolicy.DeadlineExceeded(prog.StartedAt.Add(prog.PausedFor), now, res.ProgressDeadline) {
 			derr := c.failPastDeadline(ctx, desired, res.ProgressDeadline)
 			prog.Phase, prog.Active, prog.Message, prog.Reason = rolloutpolicy.PhaseFailed, false, derr.Error(), deploysafety.ReasonProgressDeadline
 			c.noteProgress(ctx, targets, lo, &prog)
 			return notReady(deploysafety.ReasonProgressDeadline, derr), fmt.Errorf("application/%s: %w", c.serviceName, derr)
 		}
-		if w > 0 && c.missingTargets(ctx, wave) > 0 {
+		if w > 0 && missing > 0 {
 			wait, merr := c.minReadyGate(ctx, targets[lo-step:lo], &prog, now, res.MinReady)
+			if errors.Is(merr, docker.ErrNodeSlow) {
+				return nodeSlowResult(merr), nil
+			}
 			if merr != nil {
 				prog.Phase, prog.Active, prog.Message = rolloutpolicy.PhaseFailed, false, merr.Error()
 				c.noteProgress(ctx, targets, lo, &prog)
@@ -147,12 +161,19 @@ func (c *Controller) reconcileRolling(ctx context.Context, targets []string, des
 			c.retireOld(ctx, targets, desired, c.staleCount(ctx, targets)-(len(targets)-lo), floor)
 		}
 		if res.MaxUnavailable > 0 {
-			if missing := c.missingTargets(ctx, wave); missing > 0 {
+			missing, err := c.missingTargets(ctx, wave)
+			if err != nil {
+				return c.lookupFailed(err)
+			}
+			if missing > 0 {
 				pre = c.retireOld(ctx, targets, desired, min(res.MaxUnavailable, missing), floor)
 				c.noteProgress(ctx, targets, lo, &prog)
 			}
 		}
 		deployedInWave, werr := c.startWave(ctx, wave, lo, desired)
+		if werr != nil && errors.Is(werr.err, docker.ErrNodeSlow) {
+			return nodeSlowResult(werr.err), nil
+		}
 		if werr != nil {
 			prog.Phase, prog.Active, prog.Message = rolloutpolicy.PhaseFailed, false, werr.err.Error()
 			c.noteProgress(ctx, targets, lo+werr.at, &prog)
@@ -189,11 +210,19 @@ func (c *Controller) reconcileRolling(ctx context.Context, targets []string, des
 	return c.finishReconcile(ctx, targets, desired, anyDeployed)
 }
 
+// nodeSlowResult keeps the rollout in place while its node does not answer
+// lookups: a slow node is not a failed release, so nothing rolls back.
+func nodeSlowResult(err error) reconcile.Result {
+	return notReady(reasonNodeSlow, err)
+}
+
+const reasonNodeSlow = "NodeSlow"
+
 // holdBeforeWave pauses at a wave boundary the operator asked to stop at. A
 // wave whose replicas already run is not a boundary, so a pass that restarts
 // after the request walks past the finished waves first.
-func (c *Controller) holdBeforeWave(ctx context.Context, targets, wave []string, lo int, p *rolloutpolicy.Progress, now time.Time) bool {
-	if c.missingTargets(ctx, wave) == 0 || !rolloutpolicy.ShouldHold(c.serviceName, targets[0]) {
+func (c *Controller) holdBeforeWave(ctx context.Context, targets []string, lo int, p *rolloutpolicy.Progress, now time.Time) bool {
+	if !rolloutpolicy.ShouldHold(c.serviceName, targets[0]) {
 		return false
 	}
 	if p.PausedAt.IsZero() {
@@ -258,14 +287,27 @@ func (c *Controller) startWave(ctx context.Context, wave []string, lo int, desir
 
 // missingTargets counts wave targets with no container yet; names derive
 // from image plus index, so a new image makes every target missing.
-func (c *Controller) missingTargets(ctx context.Context, wave []string) int {
+func (c *Controller) missingTargets(ctx context.Context, wave []string) (int, error) {
 	n := 0
 	for _, t := range wave {
-		if st, err := c.inspectByName(ctx, t); err == nil && st == nil {
+		st, err := c.inspectByName(ctx, t)
+		if err != nil {
+			return 0, fmt.Errorf("inspect %q: %w", t, err)
+		}
+		if st == nil {
 			n++
 		}
 	}
-	return n
+	return n, nil
+}
+
+// lookupFailed waits out a lookup error: a slow node keeps the rollout in
+// place, anything else retries like any failed inspect.
+func (c *Controller) lookupFailed(err error) (reconcile.Result, error) {
+	if errors.Is(err, docker.ErrNodeSlow) {
+		return nodeSlowResult(err), nil
+	}
+	return notReady("InspectFailed", err), fmt.Errorf("application/%s: %w", c.serviceName, err)
 }
 
 // retireOld removes up to n stale containers under the same rules the

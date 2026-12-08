@@ -64,8 +64,12 @@ func (e *Engine) Stats() Stats {
 		s.LastPassAt = time.Unix(0, ns).UTC()
 	}
 	e.qmu.Lock()
-	if e.queue != nil {
-		qs := e.queue.stats(time.Now())
+	if e.queue != nil || len(e.laneQueues) > 0 {
+		var qs QueueStats
+		if e.queue != nil {
+			qs = e.queue.stats(time.Now())
+		}
+		e.laneStats(&qs, time.Now())
 		s.Queue = &qs
 	}
 	e.qmu.Unlock()

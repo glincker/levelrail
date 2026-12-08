@@ -77,6 +77,8 @@ type mux struct {
 
 	closed chan struct{}
 
+	slow slowState
+
 	// onHeartbeat runs on recvLoop for every heartbeat frame, so it must not block.
 	onHeartbeat func()
 
@@ -552,18 +554,14 @@ func (m *mux) shutdown(err error) {
 	close(m.closed)
 }
 
-// Call returns a response error as a plain error, not %w-wrapped, since nothing meaningful crosses the RPC boundary.
-func (m *mux) Call(ctx context.Context, req *agentpb.AgentRequest) (*agentpb.AgentResponse, error) {
-	id, err := randomRequestID()
-	if err != nil {
-		return nil, err
-	}
-	return m.CallWithID(ctx, id, req)
-}
-
 // CallWithID lets the caller pick the RequestId, so an exec can subscribe to its output before sending the request.
+// A response error comes back as a plain error, not %w-wrapped, since nothing meaningful crosses the RPC boundary.
 func (m *mux) CallWithID(ctx context.Context, id string, req *agentpb.AgentRequest) (*agentpb.AgentResponse, error) {
 	req.RequestId = id
+	if bulkTransfer(req) {
+		m.slow.bulk.Add(1)
+		defer m.slow.bulk.Add(-1)
+	}
 
 	ch := make(chan *agentpb.AgentResponse, 1)
 	m.mu.Lock()

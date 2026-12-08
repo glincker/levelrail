@@ -1043,6 +1043,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 
 		if (sleeping[svc.Name] || sleepRows.stacked[svc.Name]) && (svc.Suspended || falling[svc.Name]) {
+			// A stopped app frees its port, so never wake it onto the old remote address.
+			c.lastDial.Delete(remoteDialKey(svc))
 			maintenanceRoutes = append(maintenanceRoutes, maintenancePages(gatedMaintenance, maintenanceSettings)...)
 			if len(activeHosts) > 0 {
 				for _, host := range activeHosts {
@@ -1082,6 +1084,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			// A wake in progress stays on its wake route, never the hold page, also after a restart lost the mark.
 			if _, _, late := c.waking(svc.Name); late || (sleepRows.recent[svc.Name] && !svc.Suspended) {
 				c.lastDial.Delete(svc.Name)
+				c.lastDial.Delete(remoteDialKey(svc))
 				for _, host := range activeHosts {
 					claimedHosts[host] = svc.Name
 				}

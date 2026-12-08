@@ -80,6 +80,8 @@ type dynamicSourceDeps struct {
 	// the whole point: see application.WithLivenessTracker.
 	livenessTracker *application.LivenessTracker
 	imageIDs        *application.ImageIDCache
+	// snapNodes outlives each pass so a run from one pass invalidates the next pass's listings.
+	snapNodes *application.SnapshotNodes
 	// restartBackoff is shared for the same reason as livenessTracker.
 	restartBackoff *application.RestartBackoff
 	// retainedDeploys outlives the per-pass controllers so its failure counts survive them.
@@ -132,6 +134,8 @@ type dynamicSourceDeps struct {
 	dependsOnTimeout func(context.Context) time.Duration
 	// spreadPlan picks replica nodes for apps under placement.replica_spread; nil keeps every replica home.
 	spreadPlan spreadPlanner
+	// lanes runs each remote node's apps apart, so a hung node holds only its own.
+	lanes *reconcile.Lanes
 }
 
 func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
@@ -158,7 +162,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		controllers = append(controllers, databaseControllersFor(ctx, deps, databases)...)
 		controllers = append(controllers, modelControllersFor(deps, modelRows)...)
 		for _, n := range nodes {
-			controllers = append(controllers, nodehealth.New(n.ID, deps.db, deps.heartbeatTimeout, nodehealth.WithPendingExpiry(nodePendingExpireAfter())))
+			controllers = append(controllers, nodehealth.New(n.ID, deps.db, deps.heartbeatTimeout, nodehealth.WithPendingExpiry(nodePendingExpireAfter()), nodehealth.WithSlowness(nodeSlowness(deps.agentRegistry))))
 		}
 
 		ingressOpts := []ingressreconcile.Option{
@@ -550,7 +554,7 @@ func nodeRecentlyRecovered(ctx context.Context, deps dynamicSourceDeps, nodeID s
 // skipping (with a warning) any whose node isn't currently reachable.
 func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []store.DesiredService) []reconcile.Controller {
 	appOpts := appOptionsFor(deps)
-	snap := application.NewPassSnapshot(application.SnapshotMaxAgeFromEnv(os.Getenv))
+	snap := application.NewPassSnapshot(application.SnapshotMaxAgeFromEnv(os.Getenv)).ShareNodes(deps.snapNodes)
 	controllers := make([]reconcile.Controller, 0, len(services))
 	targets := map[string]*prefetchNode{}
 	cleanup := newSpreadCleanup(ctx, deps, services)
@@ -562,6 +566,9 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 	spreadInspectState().Retain(live)
 	for _, svc := range services {
 		nodeID := runtimeNodeID(deps, svc.NodeID)
+		if deps.lanes != nil {
+			deps.lanes.Set("application/"+svc.Name, nodeID)
+		}
 		svcRuntime, err := resolveNodeTransport(deps.runtime, deps.agentRegistry, nodeID)
 		spread := spreadWanted(ctx, deps, svc, cleanup)
 		if err != nil && spread && svc.NodeID != "" {
@@ -608,8 +615,14 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 			n.names = append(n.names, replicaTargets(svc)...)
 		}
 	}
+	// Only the local prefetch is waited for: remote apps run on their own
+	// lanes and fall back to direct lookups until their node's batch lands.
 	for nodeID, n := range targets {
-		snap.Prefetch(ctx, nodeID, n.rt, n.names)
+		if nodeID == "" {
+			snap.Prefetch(ctx, nodeID, n.rt, n.names)
+			continue
+		}
+		go snap.Prefetch(context.WithoutCancel(ctx), nodeID, n.rt, n.names)
 	}
 	controllers = append(controllers, application.NewDeleteFinalizer(deps.db, func(nodeID string) (docker.Runtime, error) {
 		return resolveNodeTransport(deps.runtime, deps.agentRegistry, runtimeNodeID(deps, nodeID))
@@ -854,6 +867,25 @@ func runtimeNodeID(deps dynamicSourceDeps, nodeID string) string {
 		return ""
 	}
 	return nodeID
+}
+
+// nodeSlowness reads a remote node's slow flag off its live session.
+func nodeSlowness(registry *agent.Registry) func(string) (time.Time, bool, bool) {
+	return func(nodeID string) (time.Time, bool, bool) {
+		if registry == nil {
+			return time.Time{}, false, false
+		}
+		t, err := registry.Get(nodeID)
+		if err != nil {
+			return time.Time{}, false, false
+		}
+		s, ok := t.(interface{ SlowSince() (time.Time, bool) })
+		if !ok {
+			return time.Time{}, false, false
+		}
+		since, slow := s.SlowSince()
+		return since, slow, true
+	}
 }
 
 // nodePendingExpireAfter reads APP_NODE_PENDING_EXPIRE_AFTER: how long an enrolled node may stay unconnected before it is removed. 0 disables.

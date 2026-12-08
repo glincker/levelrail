@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/appsleep"
@@ -738,6 +739,12 @@ func (s *bootState) serve() error {
 	engine.SetResyncSource(resyncFromSettings(rsCtx, rs))
 	engine.SetEventDrivenSource(func() bool { return rs.Bool(rsCtx, runtimesettings.KeyReconcileEventDriven) })
 	engine.SetStatusTimeoutSource(func() time.Duration { return rs.Duration(rsCtx, runtimesettings.KeyReconcileStatusTimeout) })
+	agent.SetCallBoundsSource(func() agent.CallBounds {
+		return agent.CallBounds{
+			Read: rs.Duration(rsCtx, runtimesettings.KeyAgentReadTimeout), Call: rs.Duration(rsCtx, runtimesettings.KeyAgentCallTimeout),
+			SlowRetry: rs.Duration(rsCtx, runtimesettings.KeyAgentSlowRetry), TripAfter: rs.Int(rsCtx, runtimesettings.KeyAgentSlowTripAfter),
+		}
+	})
 	engineErr := engine.Run(ctx, events, resyncInterval)
 
 	drainCtx, drainCancel := context.WithTimeout(context.Background(), envDurationOr(logger, shutdownDrainEnv, defaultShutdownDrain))

@@ -33,9 +33,9 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 	}
 	path, err := c.meshPaths.Path(ctx, svc.NodeID)
 	if err != nil {
-		c.logger.WarnContext(ctx, "ingress: resolving mesh path failed, skipping for this pass",
+		c.logger.WarnContext(ctx, "ingress: resolving mesh path failed, keeping the last known backend",
 			slog.String("service", svc.Name), slog.String("node", svc.NodeID), slog.String("error", err.Error()))
-		return "", "", false
+		return c.lastRemoteDial(svc)
 	}
 	if !path.Usable {
 		if d, used := c.agentTunnelDial(ctx, svc, targetReady); used {
@@ -48,35 +48,57 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 	}
 	rt, _, err := c.nodeUpstreams.UpstreamHost(ctx, svc.NodeID)
 	if err != nil {
-		c.logger.WarnContext(ctx, "ingress: resolving remote node runtime failed, skipping for this pass",
+		c.logger.WarnContext(ctx, "ingress: resolving remote node runtime failed, keeping the last known backend",
 			slog.String("service", svc.Name), slog.String("node", svc.NodeID), slog.String("error", err.Error()))
-		return "", "", false
+		return c.lastRemoteDial(svc)
 	}
 
 	target := application.ContainerName(svc.Name, application.NameImage(svc), svc.RestartNonce)
-	state, err := rt.InspectByName(ctx, target)
-	if err != nil {
-		c.logger.WarnContext(ctx, "ingress: inspecting remote service container failed, skipping for this pass",
-			slog.String("service", svc.Name), slog.String("container", target), slog.String("error", err.Error()))
+	state, inspectErr := rt.InspectByName(ctx, target)
+	if inspectErr != nil {
+		c.logger.WarnContext(ctx, "ingress: inspecting remote service container failed, keeping the last known backend",
+			slog.String("service", svc.Name), slog.String("container", target), slog.String("error", inspectErr.Error()))
 	} else if primary, ok := primaryOf(state, svc.Port); ok {
 		d, reason := meshDial(primary, path.Address)
 		if reason != "" {
 			return "", reason, false
 		}
 		if targetReady {
-			return d, "", true
+			return c.rememberRemoteDial(svc, d), "", true
 		}
 	}
 
 	containers, err := rt.ListByPrefix(ctx, svc.Name+"-")
 	if err != nil {
-		return "", "", false
+		return c.lastRemoteDial(svc)
 	}
 	if best := newestRunningPorted(containers, target, svc.Port); best != nil {
 		primary, _ := docker.PrimaryPort(best.Ports, svc.Port)
 		if d, reason := meshDial(primary, path.Address); reason == "" {
-			return d, "", true
+			return c.rememberRemoteDial(svc, d), "", true
 		}
+	}
+	// The node answered and nothing runs, so an old address may now be another app's.
+	return "", "", false
+}
+
+// remoteDialKey keeps remote backends apart from local ones and per node, so
+// an app that moved never inherits the address it had on its old node.
+func remoteDialKey(svc store.DesiredService) string {
+	return "remote\x00" + svc.NodeID + "\x00" + svc.Name
+}
+
+func (c *Controller) rememberRemoteDial(svc store.DesiredService, dial string) string {
+	c.lastDial.Store(remoteDialKey(svc), dial)
+	return dial
+}
+
+// lastRemoteDial keeps a route serving while its node is slow to answer, as
+// dialForService does for local apps; a removed app has no desired row, so
+// its entry is never read again.
+func (c *Controller) lastRemoteDial(svc store.DesiredService) (dial, why string, ok bool) {
+	if v, found := c.lastDial.Load(remoteDialKey(svc)); found {
+		return v.(string), "", true //nolint:errcheck,forcetypeassert // only strings are stored
 	}
 	return "", "", false
 }

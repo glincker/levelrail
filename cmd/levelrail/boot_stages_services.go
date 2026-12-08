@@ -521,6 +521,7 @@ func (s *bootState) startReconciler() {
 		instanceID:                   instanceID,
 		livenessTracker:              s.liveness(),
 		imageIDs:                     application.NewImageIDCache(reconcile.FullResyncFromEnv(os.Getenv)),
+		snapNodes:                    application.NewSnapshotNodes(),
 		restartBackoff:               restartBackoff,
 		retainedDeploys:              &deployurls.Guard{Store: db, Max: deployurls.MaxUnreadyFromEnv(os.Getenv)},
 		publicHost:                   publicHost(),
@@ -567,6 +568,8 @@ func (s *bootState) startReconciler() {
 		},
 	}
 	s.setupDNS01Check()
+	sourceDeps.lanes = reconcile.NewLanes()
+	engine.SetLanes(sourceDeps.lanes)
 	engine.SetSource(dynamicSource(sourceDeps))
 	engine.SetKeyed(application.IsServiceControllerName)
 	scheduledTaskRunner.Specs = newJobSpecBuilder(sourceDeps)

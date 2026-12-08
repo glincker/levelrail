@@ -111,9 +111,13 @@ func newKeyQueue(parent context.Context, workers int, timeout time.Duration, run
 }
 
 func (q *keyQueue) add(c Controller, now time.Time) {
-	name := c.Name()
 	q.mu.Lock()
 	defer q.mu.Unlock()
+	q.addLocked(c, now)
+}
+
+func (q *keyQueue) addLocked(c Controller, now time.Time) {
+	name := c.Name()
 	if q.closed {
 		return
 	}
@@ -128,15 +132,15 @@ func (q *keyQueue) add(c Controller, now time.Time) {
 }
 
 // requeue is add for a run asking to be looked at again, using the newest
-// instance for name, skipped once the name has left the live set.
+// instance for name, skipped once the name has left the live set. One lock
+// hold, so a name released to another lane in between is never re-added here.
 func (q *keyQueue) requeue(name string, now time.Time) {
 	q.mu.Lock()
+	defer q.mu.Unlock()
 	_, known := q.live[name]
 	gone := q.live != nil && !known
-	c := q.latest[name]
-	q.mu.Unlock()
-	if !gone && c != nil {
-		q.add(c, now)
+	if c := q.latest[name]; !gone && c != nil {
+		q.addLocked(c, now)
 	}
 }
 
@@ -182,7 +186,10 @@ func (q *keyQueue) next() (string, Controller, context.Context, context.CancelFu
 			c := q.pending[name].c
 			delete(q.pending, name)
 			q.order = append(q.order[:i], q.order[i+1:]...)
-			ctx, cancel := context.WithTimeout(q.base, q.timeout)
+			ctx, cancel := context.WithCancel(q.base)
+			if q.timeout > 0 {
+				ctx, cancel = context.WithTimeout(q.base, q.timeout)
+			}
 			q.inflight[name] = cancel
 			return name, c, ctx, cancel, true
 		}
@@ -245,6 +252,7 @@ type QueueStats struct {
 	Depth      int           `json:"queue_depth"`
 	InFlight   int           `json:"in_flight"`
 	OldestWait time.Duration `json:"oldest_wait_ns"`
+	Lanes      int           `json:"lanes,omitempty"`
 }
 
 func (q *keyQueue) stats(now time.Time) QueueStats {
