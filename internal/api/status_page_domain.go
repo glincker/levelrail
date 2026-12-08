@@ -2,10 +2,7 @@ package api
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -335,15 +332,6 @@ func (rt *Router) requireStatusHost(w http.ResponseWriter, r *http.Request) (sto
 	return s, true
 }
 
-func decodeStatusBody(w http.ResponseWriter, r *http.Request, v any) bool {
-	err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<12)).Decode(v)
-	if err != nil && !errors.Is(err, io.EOF) {
-		writeError(w, http.StatusBadRequest, "invalid request body")
-		return false
-	}
-	return true
-}
-
 // handleStatusPageDomainDNS handles POST /api/v1/status-page/domain/dns. The
 // name always comes from settings, never from the request.
 func (rt *Router) handleStatusPageDomainDNS(w http.ResponseWriter, r *http.Request) {
@@ -351,8 +339,8 @@ func (rt *Router) handleStatusPageDomainDNS(w http.ResponseWriter, r *http.Reque
 	if !ok {
 		return
 	}
-	var req statusDomainDNSRequest
-	if !decodeStatusBody(w, r, &req) {
+	req, ok := decodeJSON[statusDomainDNSRequest](w, r, 1<<12, decodeAllowEmpty())
+	if !ok {
 		return
 	}
 	opts := dnsOpts{Mode: dnsModePreview, Replace: req.Replace, CanWrite: rt.callerIsRoot(r)}
