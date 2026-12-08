@@ -70,9 +70,9 @@ func (rt *Router) handleForgotPassword(w http.ResponseWriter, r *http.Request) {
 
 // passwordResetURL builds the link the reset email points at: absolute
 // against the primary domain when one is set (an email client needs a
-// clickable absolute link), a bare path otherwise.
+// clickable absolute link), a bare path otherwise. The token stays in the fragment.
 func (rt *Router) passwordResetURL(ctx context.Context, token string) string {
-	return rt.emailLinkBase(ctx) + "/reset-password?token=" + token
+	return rt.emailLinkBase(ctx) + "/reset-password#token=" + token
 }
 
 type resetPasswordRequest struct {

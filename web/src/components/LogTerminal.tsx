@@ -18,6 +18,11 @@ import { useNowTick } from '../hooks/useNowTick'
 import { extendAnsiStates, newAnsiStateCache } from '../lib/ansiRender'
 import { readLogSelection } from '../lib/logSelection'
 import { LogRow, LOG_ROW_HEIGHT_PX as ROW_HEIGHT_PX } from './LogRow'
+import { LogStepHeader } from './LogStepHeader'
+import { useLogSteps } from '../hooks/useLogSteps'
+import { firstFailureLine } from '../lib/logSteps'
+import type { LineRange } from '../lib/logPermalink'
+import { toast } from './ui/toast'
 import { LogToolbar } from './LogToolbar'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 import { LOG_EMPTY_MESSAGE } from '../lib/logMessages'
@@ -54,6 +59,9 @@ export function LogTerminal({
   emptyStatePulse = true,
   isFinished = false,
   scrollTarget = null,
+  foldSteps = false,
+  lineLink,
+  linkedRange = null,
 }: {
   lines: LogLine[]
   isPaused: boolean
@@ -75,8 +83,15 @@ export function LogTerminal({
   // Ask the terminal to scroll a line (by LogLine id) to the top. A new
   // object per request, so asking for the same line twice still scrolls.
   scrollTarget?: { id: number } | null
+  /** Group build output into foldable steps and open on the first failure. */
+  foldSteps?: boolean
+  /** Builds a shareable URL; turns on line numbers. */
+  lineLink?: (range: LineRange) => string
+  /** Lines to highlight and scroll to, read from the URL on load. */
+  linkedRange?: LineRange | null
 }) {
   const { t } = useTranslation('observability')
+  const { t: tc } = useTranslation('common')
   const [isFullscreen, setIsFullscreen] = useState(false)
   // Long JSON lines wrap by default so nothing is clipped.
   const [wrap, setWrap] = useState(true)
@@ -123,9 +138,60 @@ export function LogTerminal({
   // auto-scroll-to-bottom.
   const isAutoScrollingRef = useRef(false)
 
+  const isFiltering =
+    filter.text.trim() !== '' ||
+    filter.stderrOnly ||
+    (filter.level ?? 'all') !== 'all'
+  const { groups, items, toggle, reveal } = useLogSteps({
+    enabled: foldSteps,
+    allLines,
+    shownLines: lines,
+    filterKey: isFiltering ? JSON.stringify(filter) : '',
+    finished: isFinished,
+  })
+
+  // One pending jump at a time; a new object scrolls again.
+  const [jump, setJump] = useState<{
+    id: number
+    align: 'start' | 'center'
+  } | null>(null)
+  const [range, setRange] = useState(linkedRange)
+  const [seenTarget, setSeenTarget] = useState<{ id: number } | null>(null)
+  const [autoJumped, setAutoJumped] = useState(false)
+  const jumpTo = (id: number, align: 'start' | 'center') => {
+    reveal(id)
+    setJump({ id, align })
+  }
+  // Adjusted during render so the step is open before the scroll effect runs.
+  if (
+    scrollTarget &&
+    seenTarget !== scrollTarget &&
+    allLines.some((l) => l.id === scrollTarget.id)
+  ) {
+    setSeenTarget(scrollTarget)
+    jumpTo(scrollTarget.id, 'start')
+  }
+  if (!autoJumped) {
+    const linkedId = linkedRange ? linkedRange.start - 1 : null
+    const target =
+      linkedId === null
+        ? firstFailureLine(groups)?.id
+        : allLines.find((l) => l.id === linkedId)?.id
+    if (target !== undefined) {
+      setAutoJumped(true)
+      jumpTo(target, 'center')
+    }
+  }
+  const firstId = allLines[0]?.id
+  const goneLine =
+    linkedRange && firstId !== undefined && linkedRange.start - 1 < firstId
+      ? linkedRange.start
+      : null
+
   const virtualizer = useVirtualizer({
-    count: lines.length,
+    count: items.length,
     getScrollElement: () => parentRef.current,
+    getItemKey: (index) => items[index]?.key ?? index,
     estimateSize: () => ROW_HEIGHT_PX,
     overscan: 20,
   })
@@ -139,18 +205,18 @@ export function LogTerminal({
   // implementations get wrong: scrolling up to read an earlier line
   // must not get yanked back to the bottom by the next line arriving.
   useEffect(() => {
-    if (isPaused || isFinished || lines.length === 0) {
+    if (isPaused || isFinished || items.length === 0) {
       return
     }
     isAutoScrollingRef.current = true
-    virtualizer.scrollToIndex(lines.length - 1, { align: 'end' })
+    virtualizer.scrollToIndex(items.length - 1, { align: 'end' })
     const clearGuard = window.setTimeout(() => {
       isAutoScrollingRef.current = false
     }, 0)
     return () => {
       window.clearTimeout(clearGuard)
     }
-  }, [lines.length, isPaused, isFinished, virtualizer])
+  }, [items.length, isPaused, isFinished, virtualizer])
 
   // Lines keep arriving while paused; the count at pause time lets the
   // resume pill say how many are waiting.
@@ -179,39 +245,70 @@ export function LogTerminal({
 
   // Jump requests pause follow mode first so the next live line does not
   // pull the view back to the bottom.
-  const handledScrollRef = useRef<{ id: number } | null>(null)
+  const handledJumpRef = useRef<{ id: number } | null>(null)
   useEffect(() => {
-    if (!scrollTarget || handledScrollRef.current === scrollTarget) {
+    if (!jump || handledJumpRef.current === jump) {
       return
     }
-    const idx = lines.findIndex((l) => l.id === scrollTarget.id)
+    const idx = items.findIndex(
+      (i) => i.kind === 'line' && i.line.id === jump.id,
+    )
     if (idx < 0) {
       return
     }
-    handledScrollRef.current = scrollTarget
+    handledJumpRef.current = jump
     if (!isPaused && !isFinished) {
       pauseTracked()
     }
-    virtualizer.scrollToIndex(idx, { align: 'start' })
-  }, [scrollTarget, lines, isPaused, isFinished, pauseTracked, virtualizer])
+    if (linkedRange) {
+      parentRef.current?.scrollIntoView?.({ block: 'nearest' })
+    }
+    virtualizer.scrollToIndex(idx, { align: jump.align })
+  }, [
+    jump,
+    items,
+    isPaused,
+    isFinished,
+    linkedRange,
+    pauseTracked,
+    virtualizer,
+  ])
 
   const handleResumeClick = useCallback(() => {
     resume()
-    if (lines.length > 0) {
-      virtualizer.scrollToIndex(lines.length - 1, { align: 'end' })
+    if (items.length > 0) {
+      virtualizer.scrollToIndex(items.length - 1, { align: 'end' })
     }
-  }, [resume, lines.length, virtualizer])
+  }, [resume, items.length, virtualizer])
 
   const virtualItems = virtualizer.getVirtualItems()
 
-  const handleJumpToError = useCallback(() => {
-    const idx = findFirstErrorIndex(lines)
-    if (idx < 0) {
+  const handleJumpToError = () => {
+    const target = lines[findFirstErrorIndex(lines)]
+    if (!target) {
       return
     }
     pauseTracked()
-    virtualizer.scrollToIndex(idx, { align: 'center' })
-  }, [lines, pauseTracked, virtualizer])
+    jumpTo(target.id, 'center')
+  }
+
+  const handleLineNumber = (line: number, extend: boolean) => {
+    if (!lineLink) {
+      return
+    }
+    const next =
+      extend && range
+        ? {
+            start: Math.min(range.start, line),
+            end: Math.max(range.start, line),
+          }
+        : { start: line, end: line }
+    setRange(next)
+    void navigator.clipboard.writeText(lineLink(next)).then(
+      () => toast.add({ title: tc('logs.step.linkCopied') }),
+      () => toast.add({ title: tc('logs.step.copyFailed'), type: 'error' }),
+    )
+  }
 
   const handleCopyAll = useCallback(
     () => navigator.clipboard.writeText(logLinesToText(lines)),
@@ -255,6 +352,11 @@ export function LogTerminal({
         wrap={wrap}
         onWrapChange={setWrap}
       />
+      {goneLine !== null ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {tc('logs.step.lineGone', { line: goneLine })}
+        </p>
+      ) : null}
       <div
         ref={parentRef}
         onScroll={handleScroll}
@@ -279,10 +381,30 @@ export function LogTerminal({
             }}
           >
             {virtualItems.map((virtualRow) => {
-              const logLine = lines[virtualRow.index]
-              if (!logLine) {
+              const item = items[virtualRow.index]
+              if (!item) {
                 return null
               }
+              if (item.kind === 'step') {
+                return (
+                  <LogStepHeader
+                    key={virtualRow.key}
+                    group={item.group}
+                    open={item.open}
+                    hits={item.hits}
+                    index={virtualRow.index}
+                    start={virtualRow.start}
+                    measure={virtualizer.measureElement}
+                    onToggle={() => {
+                      // Folding while following would be undone by the next line.
+                      if (!isPaused && !isFinished) pauseTracked()
+                      toggle(item.key, item.open)
+                    }}
+                  />
+                )
+              }
+              const logLine = item.line
+              const number = logLine.id + 1
               return (
                 <LogRow
                   key={virtualRow.key}
@@ -300,6 +422,12 @@ export function LogTerminal({
                   wrap={wrap}
                   now={now}
                   ansiStart={ansiStarts.get(logLine.id)}
+                  onLineNumber={lineLink ? handleLineNumber : undefined}
+                  selected={
+                    range !== null &&
+                    number >= range.start &&
+                    number <= range.end
+                  }
                 />
               )
             })}

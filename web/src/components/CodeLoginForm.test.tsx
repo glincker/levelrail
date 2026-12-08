@@ -1,9 +1,11 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
+import commonEn from '../locales/en/common.json'
 import signInEn from '../locales/en/signIn.json'
+import { NO_CODE_HINT_DELAY_MS } from '../lib/signInTimings'
 
 const navigate = vi.fn()
 vi.mock('@tanstack/react-router', async (importOriginal) => {
@@ -24,9 +26,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['signIn'],
+  ns: ['signIn', 'common'],
   defaultNS: 'signIn',
-  resources: { en: { signIn: signInEn } },
+  resources: { en: { signIn: signInEn, common: commonEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -162,5 +164,24 @@ describe('CodeLoginForm autofill attributes', () => {
     const code = screen.getByLabelText('Code')
     expect(code).toHaveAttribute('name', 'code')
     expect(code).toHaveAttribute('autocomplete', 'one-time-code')
+  })
+})
+
+describe('CodeLoginForm no-code hint', () => {
+  it('offers a next step only after the wait, the same for any username', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      stubFetch({ status: 200, body: {} })
+      renderForm()
+      fireEvent.click(screen.getByRole('button', { name: 'Send code' }))
+      expect(await screen.findByText('Generic message')).toBeInTheDocument()
+      expect(screen.queryByText(/No code\?/)).not.toBeInTheDocument()
+      act(() => {
+        vi.advanceTimersByTime(NO_CODE_HINT_DELAY_MS)
+      })
+      expect(screen.getByText(/No code\?/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

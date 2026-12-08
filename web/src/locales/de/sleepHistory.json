@@ -30,7 +30,8 @@
       "woke": "Aufgewacht",
       "enabled": "Ruhezustand bei Leerlauf eingeschaltet",
       "disabled": "Ruhezustand bei Leerlauf ausgeschaltet",
-      "wake_failed": "Aufwachen fehlgeschlagen"
+      "wake_failed": "Aufwachen fehlgeschlagen",
+      "changed": "Schlafeinstellungen geändert"
     },
     "reason": {
       "idle_timeout": "Leerlauf-Timeout",

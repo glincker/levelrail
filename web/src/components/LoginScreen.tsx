@@ -73,10 +73,9 @@ export function LoginScreen({
     chosenTab ?? (setupStatus.data?.needs_setup ? 'register' : 'sign-in')
   const brandLabel = brand.ShortName || brand.Name
   const isRegister = tab === 'register'
-  // handleRegister 409s once any account exists, so hide the tab once
-  // setup is confirmed done rather than offer a dead end.
+  // Offered only when known to be needed: while loading or failed it is a dead tab.
   const showRegisterTab =
-    Boolean(setup) || setupStatus.data?.needs_setup !== false
+    Boolean(setup) || setupStatus.data?.needs_setup === true
   const [username, setUsername] = useState(getLastUsername)
   const [restoring, setRestoring] = useState(false)
   // Both panels stay mounted once seen, so toggling never drops typed input.

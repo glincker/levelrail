@@ -11,6 +11,8 @@ import { redeemLoginCode, requestLoginCode } from '../queries/signIn'
 import { useBrand } from '../hooks/useBrand'
 import { cliCommand } from '../lib/cliCommand'
 import { LOGIN_CODE_LENGTH, normaliseLoginCode } from '../lib/loginCode'
+import { NO_CODE_HINT_DELAY_MS } from '../lib/signInTimings'
+import { LockedOutDialog } from './LockedOutDialog'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Field, FieldDescription, FieldLabel } from './ui/field'
@@ -65,6 +67,20 @@ export function CodeLoginForm({
       }
     },
   })
+
+  const [noCodeHint, setNoCodeHint] = useState(false)
+  useEffect(() => {
+    if (step !== 'enter') {
+      return
+    }
+    const id = window.setTimeout(() => {
+      setNoCodeHint(true)
+    }, NO_CODE_HINT_DELAY_MS)
+    return () => {
+      window.clearTimeout(id)
+      setNoCodeHint(false)
+    }
+  }, [step])
 
   useEffect(() => {
     if (step !== 'enter' || expiresAt === null) {
@@ -234,6 +250,12 @@ export function CodeLoginForm({
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
           <AlertDescription>{redeem.error.message}</AlertDescription>
         </Alert>
+      ) : null}
+      {noCodeHint ? (
+        <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+          <p role="status">{t('code.noCodeHint')}</p>
+          <LockedOutDialog username={username.trim()} />
+        </div>
       ) : null}
       <Button
         type="submit"

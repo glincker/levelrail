@@ -1,0 +1,11 @@
+{
+  "title": "安装后：{{name}}",
+  "dismiss": "忽略",
+  "steps": {
+    "open_admin": "打开管理页面",
+    "create_login": "首次访问时创建管理员登录账号",
+    "change_default_login": "使用默认登录账号（admin / umami）登录，然后修改密码",
+    "point_domain": "将你的域名指向此应用"
+  },
+  "domainsLink": "添加域名"
+}

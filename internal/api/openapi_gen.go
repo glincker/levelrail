@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2712 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2713 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -729,8 +729,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/iam/simulate", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleIAMSimulate", Description: ""},
 	{Method: "GET", Path: "/api/v1/iam/suggestions", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleIAMSuggestions", Description: ""},
 	{Method: "GET", Path: "/api/v1/invites", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListInvites", Description: ""},
-	{Method: "POST", Path: "/api/v1/invites", Ability: "AbilityWrite", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleCreateInvite", Description: "Team invites: create/revoke are AbilityWrite because an invite can never carry more than the caller holds, and create also needs a real user session (no token or pinned link); list is scoped to the caller's own invites; accept is public, gated by the emailed token."},
+	{Method: "POST", Path: "/api/v1/invites", Ability: "AbilityWrite", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleCreateInvite", Description: "Team invites: create/revoke are AbilityWrite because an invite can never carry more than the caller holds, and create also needs a real user session (no token or pinned link); list is scoped to the caller's own invites; accept and preview are public, gated by the token."},
 	{Method: "POST", Path: "/api/v1/invites/accept", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleAcceptInvite", Description: ""},
+	{Method: "POST", Path: "/api/v1/invites/preview", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePreviewInvite", Description: "Shows who a pending invite is for and when it expires."},
 	{Method: "DELETE", Path: "/api/v1/invites/{id}", Ability: "AbilityWrite", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeInvite", Description: ""},
 	{Method: "GET", Path: "/api/v1/roles", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListRoles", Description: "Curated role presets (roles.go): static, non-sensitive metadata, AbilityRead like the user list itself, so any signed-in caller can populate a role picker even without AbilityRoot."},
 	{Method: "POST", Path: "/api/v1/roles", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleCreateRole", Description: "Stored roles, role assignment and environment grants: root, and the handlers answer the experimental-disabled error while access-roles is off."},

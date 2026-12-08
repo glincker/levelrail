@@ -18,7 +18,8 @@
     "where": "Sie finden ihn im Banner jedes Dashboards, in dem Sie angemeldet sind, mit {{cli}} oder in Ihrer E-Mail.",
     "expiresIn": "Der Code läuft in {{time}} ab",
     "expiredHint": "Dieser Code ist abgelaufen. Senden Sie einen neuen, um fortzufahren.",
-    "wrongFormat": "Geben Sie den vollständigen Code aus Ihrem Dashboard oder Ihrer E-Mail ein. Leerzeichen und Bindestriche sind in Ordnung."
+    "wrongFormat": "Geben Sie den vollständigen Code aus Ihrem Dashboard oder Ihrer E-Mail ein. Leerzeichen und Bindestriche sind in Ordnung.",
+    "noCodeHint": "Kein Code? Bei manchen Konten sind Codes möglicherweise nicht verfügbar. Verwenden Sie Ihr Passwort, Ihr Terminal oder „Ausgesperrt?“."
   },
   "approval": {
     "waitingTitle": "Diese Anmeldung freigeben",
@@ -321,7 +322,9 @@
     "terminalOpens": "Ein angemeldeter Browser-Tab öffnet sich.",
     "terminalFallback": "CLI noch nicht angemeldet? Zuerst anmelden:",
     "noEmail": "E-Mail ist hier nicht eingerichtet, daher erreicht ein Anmeldecode nur ein bereits angemeldetes Dashboard. Nutze sonst dein Passwort, dein Terminal oder den Server-Host.",
-    "desktop": "Mit diesem Mac anmelden"
+    "desktop": "Mit diesem Mac anmelden",
+    "desktopWaiting": "Warten auf die Mac-App",
+    "desktopSilent": "Keine Antwort. Verwenden Sie Ihr Passwort."
   },
   "link": {
     "confirmTitle": "Als {{email}} anmelden?",
@@ -335,5 +338,37 @@
   },
   "setup": {
     "tokenHint": "Wird am Ende der Installation ausgegeben. Um es erneut zu sehen, führen Sie dies auf dem Server aus:"
+  },
+  "register": {
+    "token": "Setup-Token",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "confirm": "Passwort bestätigen",
+    "minLength": "Mindestens {{min}} Zeichen.",
+    "tokenRequired": "Setup-Token ist erforderlich",
+    "usernameRequired": "Benutzername ist erforderlich",
+    "passwordShort": "Das Passwort muss mindestens {{min}} Zeichen lang sein",
+    "mismatch": "Die Passwörter stimmen nicht überein",
+    "exists": "Ein Admin-Konto existiert bereits",
+    "switchToSignIn": "Zur Anmeldung wechseln",
+    "submit": "Admin-Konto erstellen",
+    "submitting": "Konto wird erstellt..."
+  },
+  "invite": {
+    "title": "Ihre Einladung annehmen",
+    "description": "Wählen Sie ein Passwort, um die Erstellung Ihres Kontos abzuschließen.",
+    "missingToken": "Diesem Link fehlt das Einladungs-Token. Bitten Sie die Person, die Sie eingeladen hat, um eine neue Einladung.",
+    "back": "Zurück zur Anmeldung",
+    "invalid": "Diese Einladung ist nicht mehr gültig. Bitten Sie die Person, die Sie eingeladen hat, um eine neue.",
+    "account": "Konto",
+    "role": "Rolle",
+    "expires": "Läuft ab",
+    "password": "Passwort",
+    "confirm": "Passwort bestätigen",
+    "minLength": "Mindestens {{min}} Zeichen.",
+    "tooShort": "Das Passwort muss mindestens {{min}} Zeichen lang sein",
+    "mismatch": "Die Passwörter stimmen nicht überein",
+    "submit": "Einladung annehmen",
+    "submitting": "Konto wird erstellt..."
   }
 }

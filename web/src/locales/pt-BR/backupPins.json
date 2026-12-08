@@ -1,0 +1,10 @@
+{
+  "pin": "Manter para sempre",
+  "unpin": "Liberar",
+  "pinHint": "Backups fixados nunca são podados nem excluídos",
+  "unpinHint": "Fixado: a retenção e a exclusão ignoram este backup",
+  "pinnedToast": "Backup fixado. A retenção nunca o removerá.",
+  "unpinnedToast": "Backup liberado. A retenção volta a se aplicar a ele.",
+  "pinFailed": "Não foi possível fixar o backup.",
+  "unpinFailed": "Não foi possível liberar o backup."
+}

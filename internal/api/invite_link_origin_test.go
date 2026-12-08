@@ -13,10 +13,10 @@ func TestHandleCreateInvite_LinkIsAbsoluteWithoutPublicURL(t *testing.T) {
 	tests := []struct {
 		name, remote, host, forwardedHost, want string
 	}{
-		{name: "request host", remote: "192.0.2.1:1234", host: "10.0.0.5:8443", want: "http://10.0.0.5:8443/accept-invite?token="},
-		{name: "forwarded host from untrusted peer is ignored", remote: "192.0.2.1:1234", host: "10.0.0.5", forwardedHost: "evil.test", want: "http://10.0.0.5/accept-invite?token="},
-		{name: "forwarded host from loopback proxy", remote: "127.0.0.1:1234", host: "127.0.0.1:18680", forwardedHost: "panel.example.com", want: "http://panel.example.com/accept-invite?token="},
-		{name: "unsafe host falls back to a path", remote: "192.0.2.1:1234", host: "evil.test@10.0.0.5", want: "/accept-invite?token="},
+		{name: "request host", remote: "192.0.2.1:1234", host: "10.0.0.5:8443", want: "http://10.0.0.5:8443/accept-invite#token="},
+		{name: "forwarded host from untrusted peer is ignored", remote: "192.0.2.1:1234", host: "10.0.0.5", forwardedHost: "evil.test", want: "http://10.0.0.5/accept-invite#token="},
+		{name: "forwarded host from loopback proxy", remote: "127.0.0.1:1234", host: "127.0.0.1:18680", forwardedHost: "panel.example.com", want: "http://panel.example.com/accept-invite#token="},
+		{name: "unsafe host falls back to a path", remote: "192.0.2.1:1234", host: "evil.test@10.0.0.5", want: "/accept-invite#token="},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

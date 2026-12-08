@@ -6,6 +6,7 @@ import { useRegister } from '../queries/auth'
 import { useBrand } from '../hooks/useBrand'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { loginOptionsQueryOptions } from '../queries/signIn'
 import { recoveryCommand } from '../lib/cliCommand'
 import { CopyLine } from './LockedOutDialog'
@@ -20,22 +21,29 @@ import {
 } from './ui/field'
 import { Alert, AlertDescription, AlertTitle } from './ui/alert'
 
-const registerSchema = z
-  .object({
-    setupToken: z.string().trim().min(1, 'Setup token is required'),
-    username: z.string().trim().min(1, 'Username is required'),
-    // Mirrors internal/api/auth.go's minPasswordLength (8) exactly: this
-    // is a client-side head start, not a substitute for the server's own
-    // check, which still runs and still wins if the two ever drift.
-    password: z.string().min(8, 'Password must be at least 8 characters'),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  })
+// Mirrors internal/api/auth.go's minPasswordLength; the server's check still wins.
+const MIN_PASSWORD_LENGTH = 8
 
-type RegisterFormValues = z.infer<typeof registerSchema>
+function registerSchema(t: TFunction<'signIn'>) {
+  return z
+    .object({
+      setupToken: z.string().trim().min(1, t('register.tokenRequired')),
+      username: z.string().trim().min(1, t('register.usernameRequired')),
+      password: z
+        .string()
+        .min(
+          MIN_PASSWORD_LENGTH,
+          t('register.passwordShort', { min: MIN_PASSWORD_LENGTH }),
+        ),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: t('register.mismatch'),
+      path: ['confirmPassword'],
+    })
+}
+
+type RegisterFormValues = z.infer<ReturnType<typeof registerSchema>>
 
 // First-run admin setup. The setup token comes from the installer's
 // summary or the control plane's setup-token subcommand; a 409 means an
@@ -52,7 +60,7 @@ export function RegisterForm({
   const { t } = useTranslation('signIn')
   const localVM = useQuery(loginOptionsQueryOptions()).data?.local_vm === true
   const { register, handleSubmit, formState } = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(registerSchema(t)),
     defaultValues: {
       setupToken: initialSetupToken,
       username: '',
@@ -77,7 +85,9 @@ export function RegisterForm({
     >
       <FieldGroup>
         <Field data-invalid={formState.errors.setupToken ? true : undefined}>
-          <FieldLabel htmlFor="register-setup-token">Setup token</FieldLabel>
+          <FieldLabel htmlFor="register-setup-token">
+            {t('register.token')}
+          </FieldLabel>
           <Input
             id="register-setup-token"
             autoComplete="off"
@@ -98,7 +108,9 @@ export function RegisterForm({
           )}
         </Field>
         <Field data-invalid={formState.errors.username ? true : undefined}>
-          <FieldLabel htmlFor="register-username">Username</FieldLabel>
+          <FieldLabel htmlFor="register-username">
+            {t('register.username')}
+          </FieldLabel>
           <Input
             id="register-username"
             autoComplete="username"
@@ -111,7 +123,9 @@ export function RegisterForm({
           <FieldError errors={[formState.errors.username]} />
         </Field>
         <Field data-invalid={formState.errors.password ? true : undefined}>
-          <FieldLabel htmlFor="register-password">Password</FieldLabel>
+          <FieldLabel htmlFor="register-password">
+            {t('register.password')}
+          </FieldLabel>
           <Input
             id="register-password"
             type="password"
@@ -122,14 +136,16 @@ export function RegisterForm({
           {formState.errors.password ? (
             <FieldError errors={[formState.errors.password]} />
           ) : (
-            <FieldDescription>At least 8 characters.</FieldDescription>
+            <FieldDescription>
+              {t('register.minLength', { min: MIN_PASSWORD_LENGTH })}
+            </FieldDescription>
           )}
         </Field>
         <Field
           data-invalid={formState.errors.confirmPassword ? true : undefined}
         >
           <FieldLabel htmlFor="register-confirm-password">
-            Confirm password
+            {t('register.confirm')}
           </FieldLabel>
           <Input
             id="register-confirm-password"
@@ -145,14 +161,14 @@ export function RegisterForm({
       {adminAlreadyExists ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
-          <AlertTitle>An admin account already exists</AlertTitle>
+          <AlertTitle>{t('register.exists')}</AlertTitle>
           <AlertDescription>
             <button
               type="button"
               onClick={onSwitchToSignIn}
               className="underline underline-offset-4"
             >
-              Switch to Sign in
+              {t('register.switchToSignIn')}
             </button>
           </AlertDescription>
         </Alert>
@@ -169,8 +185,8 @@ export function RegisterForm({
         disabled={registerAdmin.isPending}
       >
         {registerAdmin.isPending
-          ? 'Creating account...'
-          : 'Create admin account'}
+          ? t('register.submitting')
+          : t('register.submit')}
       </Button>
     </form>
   )

@@ -1,0 +1,8 @@
+{
+  "channelLabel": "Escalar para o canal",
+  "channelNone": "Sem escalonamento",
+  "afterLabel": "Se não lido após (minutos)",
+  "afterHint": "Também envia o alerta para este canal quando ninguém o lê na Caixa de entrada a tempo.",
+  "invalidAfter": "Informe um número inteiro de minutos maior que zero.",
+  "needBoth": "Escolha um canal e um atraso juntos, ou limpe os dois."
+}

@@ -115,11 +115,12 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 
 	// Team invites: create/revoke are AbilityWrite because an invite can never carry more than
 	// the caller holds, and create also needs a real user session (no token or pinned link);
-	// list is scoped to the caller's own invites; accept is public, gated by the emailed token.
+	// list is scoped to the caller's own invites; accept and preview are public, gated by the token.
 	mux.HandleFunc("POST /api/v1/invites", rt.requireAbility(AbilityWrite, rt.handleCreateInvite))
 	mux.HandleFunc("GET /api/v1/invites", rt.requireAbility(AbilityRead, rt.handleListInvites))
 	mux.HandleFunc("DELETE /api/v1/invites/{id}", rt.requireAbility(AbilityWrite, rt.handleRevokeInvite))
 	mux.HandleFunc("POST /api/v1/invites/accept", rt.handleAcceptInvite)
+	mux.HandleFunc("POST /api/v1/invites/preview", rt.handlePreviewInvite)
 
 	// IAM policies (iam.go/iam_handlers.go): resource-scoped Allow/Deny
 	// documents attached to a user or token, additive on top of the flat

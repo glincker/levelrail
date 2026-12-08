@@ -1,0 +1,51 @@
+{
+  "title": "请求检查器",
+  "loading": "正在加载捕获内容",
+  "start": "开始捕获",
+  "startAgain": "重新开始",
+  "stop": "停止",
+  "discard": "丢弃",
+  "stopHint": "结束捕获，并丢弃其中保存的全部内容",
+  "timeLeft": "剩余 {{time}}",
+  "ms": "{{value}} ms",
+  "duration": {
+    "label": "捕获时长",
+    "default": "默认时长",
+    "minutes_other": "{{count}} 分钟"
+  },
+  "state": {
+    "off": "捕获已关闭。secret 会被遮蔽，且不会写入磁盘。",
+    "waiting": "等待流量中。",
+    "capturing_other": "已捕获 {{count}} 个请求。",
+    "expired": "捕获已结束。已记录的内容仍可在短时间内查看。",
+    "dropped_other": "已丢弃 {{count}} 个较早的请求。",
+    "noPermission": "你需要此应用的 read:sensitive 权限，才能查看捕获的请求。"
+  },
+  "table": {
+    "method": "方法",
+    "path": "路径",
+    "status": "状态",
+    "duration": "耗时",
+    "time": "时间",
+    "replayed": "重放"
+  },
+  "detail": {
+    "masked": "secret 已遮蔽",
+    "loading": "正在加载请求",
+    "headers": "请求头",
+    "body": "请求体",
+    "truncated": "已截断",
+    "noBody": "没有请求体。"
+  },
+  "replay": {
+    "button": "重放",
+    "unavailable": "此请求无法重放（请求体未被完整捕获、属于升级请求，或在到达应用之前已由入口应答）。",
+    "result": "重放响应",
+    "title": "重放此请求？",
+    "real": "这会对应用重新执行一次真实请求，不带 Authorization 和 Cookie 请求头，除非重放设置允许发送。",
+    "sideEffects": "收费或发送邮件等副作用可能再次发生。",
+    "confirm": "重放请求",
+    "pending": "正在重放",
+    "omitted": "发送时未带以下登录请求头：{{headers}}"
+  }
+}

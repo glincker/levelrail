@@ -1,0 +1,3 @@
+{
+  "hint": "Se activa cuando el p50 reciente de build o despliegue de una aplicación está muy por encima de su p50 anterior, e indica la etapa que creció. Configure el porcentaje y las ventanas de tiempo en Ajustes, Seguridad y runtime (alerts.duration_regression_percent, alerts.duration_regression_recent, alerts.duration_regression_baseline). Se resuelve cuando las duraciones vuelven a la normalidad."
+}

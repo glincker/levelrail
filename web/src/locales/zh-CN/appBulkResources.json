@@ -1,0 +1,18 @@
+{
+  "action": {
+    "set-memory": "设置内存",
+    "set-cpu": "设置 CPU",
+    "set-env": "设置环境变量"
+  },
+  "value": {
+    "set-memory": "内存（512Mi 或 2Gi）",
+    "set-cpu": "CPU 核数（0.5）",
+    "set-env": "KEY=VALUE"
+  },
+  "hint": {
+    "set-memory": "为所有选中的应用设置内存上限。提高上限时会检查配额，审核页面会显示每个应用的原值和新值。",
+    "set-cpu": "为所有选中的应用设置以核数计的 CPU 上限。提高上限时会检查配额，审核页面会显示每个应用的原值和新值。",
+    "set-env": "为所有选中的应用设置一个环境变量。名称来自 secret、vault 或数据库引用的应用会被跳过。"
+  },
+  "change": "{{before}} 变为 {{after}}"
+}

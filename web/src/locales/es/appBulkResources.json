@@ -1,0 +1,18 @@
+{
+  "action": {
+    "set-memory": "Definir memoria",
+    "set-cpu": "Definir CPU",
+    "set-env": "Definir variable de entorno"
+  },
+  "value": {
+    "set-memory": "Memoria (512Mi o 2Gi)",
+    "set-cpu": "Núcleos de CPU (0.5)",
+    "set-env": "CLAVE=VALOR"
+  },
+  "hint": {
+    "set-memory": "Define el límite de memoria en cada aplicación seleccionada. Un aumento se comprueba contra la cuota, y la revisión muestra el valor anterior y el nuevo de cada aplicación.",
+    "set-cpu": "Define el límite de CPU en núcleos en cada aplicación seleccionada. Un aumento se comprueba contra la cuota, y la revisión muestra el valor anterior y el nuevo de cada aplicación.",
+    "set-env": "Define una variable de entorno en cada aplicación seleccionada. Se omiten las aplicaciones cuyo nombre viene de una referencia a un secreto, vault o base de datos."
+  },
+  "change": "{{before}} a {{after}}"
+}

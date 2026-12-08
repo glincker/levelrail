@@ -114,7 +114,7 @@ func TestAuthLibSessionsPasswordResetFlow(t *testing.T) {
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
-	const marker = "/reset-password?token="
+	const marker = "/reset-password#token="
 	_, rest, ok := strings.Cut(body, marker)
 	if !ok {
 		t.Fatalf("reset email %q has no platform reset link", body)

@@ -76,6 +76,10 @@ type spaHandler struct {
 // only the app shell that renders them.
 func (h spaHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	setDashboardSecurityHeaders(w.Header(), h.head.CSP)
+	// Emailed links open these; older ones still carry the token in the query.
+	if p := strings.TrimSuffix(r.URL.Path, "/"); p == "/accept-invite" || p == "/reset-password" {
+		w.Header().Set("Referrer-Policy", "no-referrer")
+	}
 	if r.URL.Path == manifestPath {
 		serveManifest(w, h.brand)
 		return

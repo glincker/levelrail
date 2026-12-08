@@ -1023,5 +1023,46 @@
       "not_restored_yet": "尚未恢复",
       "window_too_short": "时间范围过短"
     }
+  },
+  "whatChanged": {
+    "title": "变更内容",
+    "packages": "软件包",
+    "packagesSummary": "新增 {{added}}，移除 {{removed}}，变更 {{changed}}",
+    "packagesCut": "列表已被截断，因此数量只是最低值。",
+    "noPackageChanges": "没有软件包变更。",
+    "imageSize": "镜像大小",
+    "imageSizeValue": "{{from}} 变为 {{to}}（{{delta}}）",
+    "migrations": "迁移",
+    "nothing": "此视图能看到的范围内，没有其他变更。"
+  },
+  "retry": {
+    "line": "自动重试第 {{attempt}} 次，共 {{max}} 次",
+    "reason": "原因：{{reason}}",
+    "in": "将在 {{when}} 重试",
+    "cancel": "取消重试"
+  },
+  "drift": {
+    "check": "检查配置漂移",
+    "badge_other": "已漂移：{{count}} 处变更",
+    "none": "无配置漂移",
+    "failed": "无法检查配置漂移"
+  },
+  "promoteAll": {
+    "button": "全部提升",
+    "title": "将 {{from}} 提升到 {{to}}",
+    "description": "将源环境中每个应用的镜像部署到目标环境中对应的应用。",
+    "loading": "正在加载预览",
+    "nothing": "没有需要提升的内容，目标环境已经一致。",
+    "needsApproval": "目标环境受保护，因此每个应用都需要等待审批。",
+    "includeEnv": "同时复制 {{count}} 个不同的环境变量键",
+    "confirm": "我确认提升到 {{to}}",
+    "run": "提升",
+    "cancel": "取消",
+    "close": "关闭",
+    "done_other": "已提升 {{count}} 个应用。",
+    "pending_other": "{{count}} 个等待审批",
+    "batch": "批次 {{id}}",
+    "approve": "批准批次",
+    "approved": "批次已批准"
   }
 }

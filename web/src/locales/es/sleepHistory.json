@@ -30,7 +30,8 @@
       "woke": "Despertó",
       "enabled": "Suspender al estar inactiva activado",
       "disabled": "Suspender al estar inactiva desactivado",
-      "wake_failed": "Falló el despertar"
+      "wake_failed": "Falló el despertar",
+      "changed": "Se cambiaron los ajustes de suspensión"
     },
     "reason": {
       "idle_timeout": "Tiempo de inactividad",

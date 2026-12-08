@@ -1,0 +1,23 @@
+{
+  "title": "Mínimos programados",
+  "help": "Suba el mínimo de réplicas durante una franja horaria, por ejemplo los días laborables de 08:00 a 20:00. Fuera de todas las franjas vuelve a aplicarse el mínimo base.",
+  "add": "Añadir franja",
+  "remove": "Quitar franja {{n}}",
+  "window": "Franja {{n}}",
+  "days": "Días",
+  "start": "Desde",
+  "end": "Hasta",
+  "timezone": "Zona horaria",
+  "timezoneHelp": "Un nombre como Europe/Berlin. Si está vacío, se usa UTC.",
+  "min": "Mínimo durante la franja",
+  "day": {
+    "mon": "Lun",
+    "tue": "Mar",
+    "wed": "Mié",
+    "thu": "Jue",
+    "fri": "Vie",
+    "sat": "Sáb",
+    "sun": "Dom"
+  },
+  "error": "Revise las franjas: use horas como 08:00, un inicio y un fin distintos, una zona horaria conocida y un mínimo no mayor que el máximo."
+}

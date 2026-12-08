@@ -1,0 +1,32 @@
+{
+  "kindLabel": "类型",
+  "beta": "Beta",
+  "betaHint": "Beta 类型：结构仍可能变化。",
+  "formLabel": "{{kind}} 文档表单",
+  "advanced": "高级（{{count}}）",
+  "required": "必填",
+  "defaultHint": "默认值：{{value}}",
+  "listHint": "每行一项",
+  "listPlaceholder": "每行一项",
+  "keyPlaceholder": "名称",
+  "valuePlaceholder": "值",
+  "secretRefPlaceholder": "Secret 名称",
+  "secretRefHint": "仅填写引用名称，此处不接受原始 secret 值。",
+  "secretToggle": "为 {{key}} 使用 secret 引用",
+  "secretToggleNew": "使用 secret 引用",
+  "addRow": "添加 {{label}} 条目",
+  "removeRow": "删除条目 {{key}}",
+  "removeRowNew": "删除条目",
+  "unsupported": "{{count}} 个字段只能在 YAML 中编辑，将保持不变。",
+  "parseError": "此 YAML 无法以表单显示（第 {{line}} 行）。请在编辑器中修正，或选择一个类型重新开始。",
+  "unknownKind": "类型 {{kind}} 没有对应的表单。请选择一个类型重新开始。",
+  "issues": {
+    "required": "必填。",
+    "pattern": "与预期格式不符。",
+    "min": "不能小于 {{param}}。",
+    "max": "不能大于 {{param}}。",
+    "minLength": "至少需要 {{param}} 个字符。",
+    "integer": "请输入整数。",
+    "secretLiteral": "{{param}} 看起来像 secret，请改用 secret 引用。"
+  }
+}

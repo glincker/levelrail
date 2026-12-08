@@ -231,6 +231,9 @@ type loginResponse struct {
 	ApprovalExpiresAt *time.Time `json:"approval_expires_at,omitempty"`
 	// ApprovalMatch is the number the approving session must pick.
 	ApprovalMatch int `json:"approval_match,omitempty"`
+	// PasskeyOffer lets the client enrol a passkey without asking: only while
+	// a passkey sign-in would still pass the new-device gate.
+	PasskeyOffer bool `json:"passkey_offer,omitempty"`
 }
 
 // handleLogin verifies an email/password against the users table and,

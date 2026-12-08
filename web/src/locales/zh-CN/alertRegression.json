@@ -1,0 +1,3 @@
+{
+  "hint": "当应用最近一次构建或部署的 p50 明显高于其自身早期的 p50 时触发，并指出耗时增长的阶段。在设置、安全与运行时中设置百分比和统计窗口（alerts.duration_regression_percent、alerts.duration_regression_recent、alerts.duration_regression_baseline）。耗时恢复正常后自动解决。"
+}

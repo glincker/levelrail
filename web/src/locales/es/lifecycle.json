@@ -1,0 +1,36 @@
+{
+  "recentlyDeleted": {
+    "title": "Eliminados recientemente",
+    "description": "Las aplicaciones y bases de datos eliminadas pueden recuperarse hasta que termine el plazo para deshacer. Los valores secretos vuelven con una restauración; el origen del despliegue, el token de despliegue, el log drain y las integraciones no.",
+    "kind": {
+      "app": "Aplicación",
+      "database": "Base de datos"
+    },
+    "expires": "Restaurable hasta {{date}}",
+    "restore": "Restaurar",
+    "restoring": "Restaurando",
+    "restored": "Se ha restaurado {{name}}",
+    "restoreFailed": "No se pudo restaurar {{name}}: {{message}}",
+    "purge": "Purgar",
+    "purging": "Purgando",
+    "purged": "Se ha purgado {{name}}",
+    "purgeTitle": "¿Purgar {{name}} ahora?",
+    "purgeBody": "Esto termina el plazo para deshacer. La configuración guardada, los valores secretos retenidos y el historial conservado se borran y el nombre queda libre. Después no se puede restaurar.",
+    "withBackup": "Última copia conservada",
+    "tableLabel": "Aplicaciones y bases de datos eliminadas recientemente",
+    "columns": {
+      "name": "Nombre",
+      "deleted": "Fecha de eliminación",
+      "until": "Restaurable hasta"
+    }
+  },
+  "oom": {
+    "title": "Detenida por quedarse sin memoria",
+    "body": "El contenedor alcanzó su límite de memoria de {{limit}} el {{date}}. Sus horas de mayor uso llegaron a {{peak}}.",
+    "bodyNoPeak": "El contenedor alcanzó su límite de memoria de {{limit}} el {{date}}.",
+    "raise": "Subir el límite a {{value}}",
+    "raising": "Subiendo",
+    "raised": "Límite de memoria subido a {{value}}",
+    "raiseFailed": "No se pudo subir el límite: {{message}}"
+  }
+}

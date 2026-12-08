@@ -381,7 +381,8 @@
     "cache": {
       "hit": "缓存命中",
       "miss": "缓存未命中",
-      "partial": "缓存 {{cached}}/{{total}}"
+      "partial": "缓存 {{cached}}/{{total}}",
+      "unknown": "缓存状态未知"
     },
     "logTitle": "{{stage}}日志",
     "logLabel": "{{stage}}日志输出",
@@ -389,7 +390,10 @@
     "logError": "阶段日志流已断开,将自动重连。",
     "followOn": "跟随中",
     "followOff": "跟随",
-    "copy": "复制"
+    "copy": "复制",
+    "driver": "Builder：{{driver}}",
+    "singleLabel": "构建结果",
+    "noStageEvents": "此 builder 不报告阶段信息。"
   },
   "sections": {
     "summary": "摘要",
@@ -424,7 +428,8 @@
     "redeployStarted": "已开始重新部署。",
     "redeployFailed": "无法重新部署。",
     "rollbackStarted": "已触发回滚。",
-    "rollbackFailed": "无法回滚。"
+    "rollbackFailed": "无法回滚。",
+    "retryWhy": "重新构建分支上的最新提交，而不是失败的那次提交。"
   },
   "repair": {
     "title": "修复助手",

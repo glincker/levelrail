@@ -87,6 +87,7 @@ func isPreAuthPath(path, enginePrefix string) bool {
 	switch {
 	case strings.HasPrefix(path, "/api/v1/auth/"),
 		strings.HasPrefix(path, "/api/v1/invites/accept"),
+		strings.HasPrefix(path, "/api/v1/invites/preview"),
 		strings.HasPrefix(path, "/api/v1/team-invites/accept"):
 		return true
 	}

@@ -1,0 +1,12 @@
+{
+  "trigger": "编辑",
+  "title": "编辑日志规则",
+  "description": "更改阈值、统计窗口或冷却时间。规则会保留其 ID 和触发状态。",
+  "count": "触发所需的匹配次数",
+  "perMinute": "触发所需的每分钟日志行数",
+  "windowMinutes": "统计窗口（分钟）",
+  "cooldownMinutes": "冷却时间（分钟）",
+  "save": "保存更改",
+  "saving": "正在保存...",
+  "updated": "日志规则“{{name}}”已更新。"
+}

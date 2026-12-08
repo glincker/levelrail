@@ -1,0 +1,50 @@
+{
+  "title": "按类别统计的存储占用",
+  "description": "控制平面数据库中每类历史记录各占用多少空间。清理某一类会删除超出其保留窗口的记录。",
+  "empty": "暂无各类别的大小。此版本无法读取表大小。",
+  "parts": {
+    "deploys": "部署探测和代码托管平台状态",
+    "events": "应用事件和计划任务历史",
+    "audit": "审计日志",
+    "metrics": "指标和访问日志"
+  },
+  "prune": "清理",
+  "pruning": "正在清理",
+  "pruned": "已从 {{part}} 清理 {{rows}} 行。",
+  "prunedMetrics": "已压缩指标数据库。",
+  "pruneFailed": "清理失败。",
+  "cli": "CLI：system db-space",
+  "telemetry": {
+    "title": "遥测磁盘预算",
+    "description": "一个上限同时适用于指标、日志、链路追踪、错误和请求数据。",
+    "loading": "正在测量",
+    "used": "已用 {{used}}，预算 {{budget}}",
+    "usedNoBudget": "已用 {{used}}，未设置总预算",
+    "overTrimming": "超出预算。下一次清理会删除最旧的数据。",
+    "overWarn": "超出预算。在强制执行开启之前，不会删除任何内容。",
+    "fullIn_other": "按当前速率，约 {{count}} 天后写满。",
+    "perDay": "（每天 +{{size}}）",
+    "sources": {
+      "metrics": "指标",
+      "logs": "应用日志",
+      "traces": "链路追踪",
+      "errors": "错误",
+      "requests": "请求数据",
+      "deployLogs": "部署日志（永不清理）",
+      "other": "其他"
+    },
+    "budgetLabel": "预算（MiB，-1 为自动，0 为关闭）",
+    "save": "保存",
+    "enforce": "强制执行预算",
+    "confirmTitle": "强制执行遥测预算？",
+    "confirmBody": "超出预算时，最旧的遥测数据会被删除。此操作无法撤销。请先预览。",
+    "confirm": "强制执行",
+    "preview": "预览",
+    "trimNow": "立即清理",
+    "trimmed": "已从 {{before}} 清理至 {{after}}。",
+    "nothing": "在预算之内：不会清理任何内容。",
+    "cut": "{{source}}：{{size}}，{{rows}} 条最旧记录",
+    "unmet": "因为每个来源都保留最小量，所以仍会保留 {{size}}。",
+    "cli": "CLI：settings telemetry storage"
+  }
+}

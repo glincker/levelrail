@@ -1,0 +1,11 @@
+{
+  "title": "此次构建内存不足",
+  "peak": "构建峰值为 {{peak}} MiB，上限为 {{limit}} MiB。",
+  "capOnly": "构建已达到 {{limit}} MiB 的上限。",
+  "setCap": "将此应用的构建内存设置为 {{value}} MiB",
+  "setCapHint": "仅对此应用的下一次构建生效。",
+  "routeHint": "{{value}} MiB 超出了此主机可为构建提供的内存。请改在内存更大的节点上运行构建。",
+  "routeToNode": "选择构建节点",
+  "saved": "构建内存已设置为 {{value}} MiB。请重新部署以生效。",
+  "rootOnly": "只有管理员可以更改构建限制。"
+}

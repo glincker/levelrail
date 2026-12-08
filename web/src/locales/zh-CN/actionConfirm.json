@@ -1,0 +1,25 @@
+{
+  "title": "确认操作",
+  "description": "此链接来自通知。确认之前不会执行任何操作。",
+  "loading": "正在检查链接",
+  "invalid": "此链接无效。",
+  "expired": "此链接已过期，请打开应用后再操作。",
+  "used": "此链接已被使用。",
+  "off": "此安装实例已关闭操作链接。",
+  "rollback": {
+    "heading": "回滚 {{app}}",
+    "summary": "在失败的部署 {{deploy}} 之后，为 {{app}} 重新部署之前的 release {{image}}。",
+    "noTarget": "没有可以回滚到的更早 release。",
+    "confirm": "回滚",
+    "done": "回滚已开始。"
+  },
+  "mute": {
+    "heading": "静音 {{app}} 的告警",
+    "summary": "将 {{app}} 上的告警规则 {{rule}} 静音 1 小时。",
+    "reason": "通过通知链接静音",
+    "confirm": "静音 1 小时",
+    "done": "告警已静音 1 小时。"
+  },
+  "cancel": "改为打开应用",
+  "failed": "操作失败：{{message}}"
+}

@@ -1,0 +1,54 @@
+{
+  "title": "Inspetor de requisições",
+  "loading": "Carregando a captura",
+  "start": "Iniciar captura",
+  "startAgain": "Iniciar de novo",
+  "stop": "Parar",
+  "discard": "Descartar",
+  "stopHint": "Encerra a captura e descarta tudo o que ela contém",
+  "timeLeft": "{{time}} restantes",
+  "ms": "{{value}} ms",
+  "duration": {
+    "label": "Duração da captura",
+    "default": "Tempo padrão",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos"
+  },
+  "state": {
+    "off": "A captura está desligada. Os segredos são mascarados e nada é gravado em disco.",
+    "waiting": "Aguardando tráfego.",
+    "capturing_one": "{{count}} requisição capturada.",
+    "capturing_other": "{{count}} requisições capturadas.",
+    "expired": "A captura terminou. O que ela registrou fica legível por um curto período.",
+    "dropped_one": "{{count}} requisição mais antiga descartada.",
+    "dropped_other": "{{count}} requisições mais antigas descartadas.",
+    "noPermission": "Você precisa da permissão read:sensitive neste app para ver as requisições capturadas."
+  },
+  "table": {
+    "method": "Método",
+    "path": "Caminho",
+    "status": "Status",
+    "duration": "Duração",
+    "time": "Hora",
+    "replayed": "reproduzida"
+  },
+  "detail": {
+    "masked": "segredos mascarados",
+    "loading": "Carregando requisição",
+    "headers": "Cabeçalhos",
+    "body": "Corpo",
+    "truncated": "truncado",
+    "noBody": "Sem corpo."
+  },
+  "replay": {
+    "button": "Reproduzir",
+    "unavailable": "Esta requisição não pode ser reproduzida (corpo não capturado por inteiro, uma requisição de upgrade, ou o ingress respondeu antes do app).",
+    "result": "Resposta da reprodução",
+    "title": "Reproduzir esta requisição?",
+    "real": "Isto executa de novo uma requisição real contra o app, sem os cabeçalhos Authorization e Cookie, a menos que a configuração de reprodução os permita.",
+    "sideEffects": "Efeitos colaterais, como cobranças ou e-mails, podem acontecer de novo.",
+    "confirm": "Reproduzir requisição",
+    "pending": "Reproduzindo",
+    "omitted": "Enviada sem estes cabeçalhos de login: {{headers}}"
+  }
+}

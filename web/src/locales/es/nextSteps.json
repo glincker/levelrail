@@ -1,0 +1,11 @@
+{
+  "title": "Después de instalar: {{name}}",
+  "dismiss": "Descartar",
+  "steps": {
+    "open_admin": "Abra la página de administración",
+    "create_login": "Cree su acceso de administrador en la primera visita",
+    "change_default_login": "Inicie sesión con el acceso predeterminado (admin / umami) y luego cambie la contraseña",
+    "point_domain": "Apunte su dominio a esta aplicación"
+  },
+  "domainsLink": "Añadir un dominio"
+}

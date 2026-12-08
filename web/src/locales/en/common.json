@@ -139,7 +139,22 @@
     "copied": "Copied",
     "lineCopied": "Line copied",
     "expandJson": "Expand JSON",
-    "collapseJson": "Collapse JSON"
+    "collapseJson": "Collapse JSON",
+    "step": {
+      "matches_one": "{{count}} match",
+      "matches_other": "{{count}} matches",
+      "status": {
+        "running": "Running",
+        "done": "Done",
+        "cached": "Cached",
+        "failed": "Failed",
+        "canceled": "Canceled"
+      },
+      "copyLineLink": "Copy link to line {{line}}",
+      "linkCopied": "Link copied",
+      "copyFailed": "Could not copy the link",
+      "lineGone": "Line {{line}} is older than the lines kept on this page. Download the log to read it."
+    }
   },
   "sessionLink": {
     "signingIn": "Signing you in...",

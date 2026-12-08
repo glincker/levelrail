@@ -1034,5 +1034,49 @@
       "not_restored_yet": "Aún sin recuperar",
       "window_too_short": "Periodo demasiado corto"
     }
+  },
+  "whatChanged": {
+    "title": "Qué cambió",
+    "packages": "Paquetes",
+    "packagesSummary": "{{added}} añadidos, {{removed}} quitados, {{changed}} modificados",
+    "packagesCut": "Las listas están truncadas, así que los recuentos son un mínimo.",
+    "noPackageChanges": "Sin cambios de paquetes.",
+    "imageSize": "Tamaño de la imagen",
+    "imageSizeValue": "de {{from}} a {{to}} ({{delta}})",
+    "migrations": "Migraciones",
+    "nothing": "Nada más cambió que esta vista pueda mostrar."
+  },
+  "retry": {
+    "line": "Reintento automático {{attempt}} de {{max}}",
+    "reason": "tras {{reason}}",
+    "in": "reintentando {{when}}",
+    "cancel": "Cancelar reintento"
+  },
+  "drift": {
+    "check": "Comprobar desviación",
+    "badge_one": "Con desviación: {{count}} cambio",
+    "badge_other": "Con desviación: {{count}} cambios",
+    "none": "Sin desviación",
+    "failed": "No se pudo comprobar la desviación"
+  },
+  "promoteAll": {
+    "button": "Promover todo",
+    "title": "Promover de {{from}} a {{to}}",
+    "description": "Despliega las imágenes de cada aplicación del entorno de origen en su equivalente del destino.",
+    "loading": "Cargando vista previa",
+    "nothing": "Nada que promover, el destino ya coincide.",
+    "needsApproval": "El destino está protegido, así que cada aplicación espera aprobación.",
+    "includeEnv": "Copiar también {{count}} claves de variables de entorno distintas",
+    "confirm": "Confirmo la promoción a {{to}}",
+    "run": "Promover",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "done_one": "{{count}} aplicación promovida.",
+    "done_other": "{{count}} aplicaciones promovidas.",
+    "pending_one": "{{count}} pendiente de aprobación",
+    "pending_other": "{{count}} pendientes de aprobación",
+    "batch": "Lote {{id}}",
+    "approve": "Aprobar lote",
+    "approved": "Lote aprobado"
   }
 }

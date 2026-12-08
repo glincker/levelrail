@@ -1,0 +1,5 @@
+{
+  "title": "Solicitudes lentas por encima de {{ms}} ms",
+  "none": "Ninguna solicitud ha superado el umbral de lentitud desde el último inicio.",
+  "hint": "Cambie el umbral en Ajustes, Seguridad y runtime (api.slow_request_threshold). Se aplica a la siguiente solicitud."
+}

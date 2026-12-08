@@ -389,7 +389,8 @@
     "cache": {
       "hit": "Cache acertado",
       "miss": "Cache perdido",
-      "partial": "Cache {{cached}} de {{total}}"
+      "partial": "Cache {{cached}} de {{total}}",
+      "unknown": "Cache desconhecido"
     },
     "logTitle": "Log de {{stage}}",
     "logLabel": "Saída do log de {{stage}}",
@@ -397,7 +398,10 @@
     "logError": "O fluxo de log da etapa caiu. Ele reconecta sozinho.",
     "followOn": "Acompanhando",
     "followOff": "Acompanhar",
-    "copy": "Copiar"
+    "copy": "Copiar",
+    "driver": "Builder: {{driver}}",
+    "singleLabel": "Resultado do build",
+    "noStageEvents": "Este builder não informa etapas."
   },
   "sections": {
     "summary": "Resumo",
@@ -432,7 +436,8 @@
     "redeployStarted": "Reimplantação iniciada.",
     "redeployFailed": "Não foi possível reimplantar.",
     "rollbackStarted": "Reversão iniciada.",
-    "rollbackFailed": "Não foi possível reverter."
+    "rollbackFailed": "Não foi possível reverter.",
+    "retryWhy": "Refaz o build do commit mais recente da branch, não do commit que falhou."
   },
   "repair": {
     "title": "Reparo assistido",

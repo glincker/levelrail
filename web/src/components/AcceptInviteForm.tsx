@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import { useAcceptInvite } from '../queries/invites'
+import { useAcceptInvite, useInvitePreview } from '../queries/invites'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import {
@@ -18,37 +19,51 @@ import { Alert, AlertDescription } from './ui/alert'
 // head start ResetPasswordForm gives.
 const MIN_PASSWORD_LENGTH = 8
 
-const acceptInviteSchema = z
-  .object({
-    password: z
-      .string()
-      .min(
-        MIN_PASSWORD_LENGTH,
-        `Password must be at least ${MIN_PASSWORD_LENGTH} characters`,
-      ),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  })
+function acceptInviteSchema(tooShort: string, mismatch: string) {
+  return z
+    .object({
+      password: z.string().min(MIN_PASSWORD_LENGTH, tooShort),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: mismatch,
+      path: ['confirmPassword'],
+    })
+}
 
-type AcceptInviteValues = z.infer<typeof acceptInviteSchema>
+type AcceptInviteValues = z.infer<ReturnType<typeof acceptInviteSchema>>
 
-// token comes from the invite link's query string (routes/accept-invite.tsx),
+// token comes from the invite link (routes/accept-invite.tsx),
 // never typed by hand. On success the caller is signed straight in
 // (useAcceptInvite navigates to "/"), matching RegisterForm's own
 // self-service account creation flow.
 export function AcceptInviteForm({ token }: { token: string }) {
+  const { t, i18n } = useTranslation('signIn')
   const acceptInvite = useAcceptInvite()
+  const preview = useInvitePreview(token)
   const { register, handleSubmit, formState } = useForm<AcceptInviteValues>({
-    resolver: zodResolver(acceptInviteSchema),
+    resolver: zodResolver(
+      acceptInviteSchema(
+        t('invite.tooShort', { min: MIN_PASSWORD_LENGTH }),
+        t('invite.mismatch'),
+      ),
+    ),
     defaultValues: { password: '', confirmPassword: '' },
   })
 
   const onSubmit = handleSubmit((values) => {
     acceptInvite.mutate({ token, password: values.password })
   })
+
+  // Only a definite "not usable" hides the form: accept still decides on any other failure.
+  if (preview.error?.status === 404) {
+    return (
+      <Alert variant="destructive">
+        <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
+        <AlertDescription>{t('invite.invalid')}</AlertDescription>
+      </Alert>
+    )
+  }
 
   return (
     <form
@@ -57,9 +72,34 @@ export function AcceptInviteForm({ token }: { token: string }) {
       }}
       className="space-y-4"
     >
+      {preview.data ? (
+        <dl className="space-y-1 rounded-lg border border-border/60 p-3 text-sm">
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted-foreground">{t('invite.account')}</dt>
+            <dd className="min-w-0 break-all">{preview.data.email}</dd>
+          </div>
+          {preview.data.role ? (
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted-foreground">{t('invite.role')}</dt>
+              <dd>{preview.data.role}</dd>
+            </div>
+          ) : null}
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted-foreground">{t('invite.expires')}</dt>
+            <dd>
+              {new Date(preview.data.expires_at).toLocaleString(i18n.language, {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })}
+            </dd>
+          </div>
+        </dl>
+      ) : null}
       <FieldGroup>
         <Field data-invalid={formState.errors.password ? true : undefined}>
-          <FieldLabel htmlFor="invite-password">Password</FieldLabel>
+          <FieldLabel htmlFor="invite-password">
+            {t('invite.password')}
+          </FieldLabel>
           <Input
             id="invite-password"
             type="password"
@@ -71,7 +111,7 @@ export function AcceptInviteForm({ token }: { token: string }) {
             <FieldError errors={[formState.errors.password]} />
           ) : (
             <FieldDescription>
-              At least {MIN_PASSWORD_LENGTH} characters.
+              {t('invite.minLength', { min: MIN_PASSWORD_LENGTH })}
             </FieldDescription>
           )}
         </Field>
@@ -79,7 +119,7 @@ export function AcceptInviteForm({ token }: { token: string }) {
           data-invalid={formState.errors.confirmPassword ? true : undefined}
         >
           <FieldLabel htmlFor="invite-confirm-password">
-            Confirm password
+            {t('invite.confirm')}
           </FieldLabel>
           <Input
             id="invite-confirm-password"
@@ -104,7 +144,7 @@ export function AcceptInviteForm({ token }: { token: string }) {
         className="w-full"
         disabled={acceptInvite.isPending}
       >
-        {acceptInvite.isPending ? 'Creating account...' : 'Accept invite'}
+        {acceptInvite.isPending ? t('invite.submitting') : t('invite.submit')}
       </Button>
     </form>
   )

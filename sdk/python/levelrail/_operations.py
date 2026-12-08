@@ -1921,6 +1921,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handlePreviewEmailBranding": Operation("POST", "/api/v1/settings/email/branding/preview", True, False),
     "handlePreviewFix": Operation("POST", "/api/v1/fixes/{id}/preview", True, False),
     "handlePreviewImageRetention": Operation("POST", "/api/v1/apps/{name}/image-retention/preview", True, False),
+    "handlePreviewInvite": Operation("POST", "/api/v1/invites/preview", True, False),
     "handlePreviewLogPipeline": Operation("POST", "/api/v1/apps/{name}/log-pipeline/preview", True, False),
     "handlePreviewMailAudience": Operation("POST", "/api/v1/mail/audience/preview", True, False),
     "handlePreviewMailTemplate": Operation("POST", "/api/v1/mail/templates/{key}/preview", True, False),

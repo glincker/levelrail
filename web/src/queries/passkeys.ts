@@ -118,11 +118,15 @@ interface PasskeyRegistrationBeginResponse {
 export async function registerPasskey(
   label: string,
   onPhase?: (phase: RegisterPhase) => void,
+  mediation?: 'conditional',
 ): Promise<PasskeyResource> {
   assertPasskeySupport()
-  const beginRes = await fetch('/api/v1/auth/passkeys/register/begin', {
-    method: 'POST',
-  })
+  const beginRes = await fetch(
+    `/api/v1/auth/passkeys/register/begin${mediation ? `?mediation=${mediation}` : ''}`,
+    {
+      method: 'POST',
+    },
+  )
   if (!beginRes.ok) {
     await throwPasskeyError(
       beginRes,
@@ -135,7 +139,11 @@ export async function registerPasskey(
     begin.options.publicKey,
   )
   onPhase?.('prompt')
-  const credential = await navigator.credentials.create({ publicKey: options })
+  const request: CredentialCreationOptions & { mediation?: 'conditional' } = {
+    publicKey: options,
+    ...(mediation ? { mediation } : {}),
+  }
+  const credential = await navigator.credentials.create(request)
   if (!(credential instanceof PublicKeyCredential)) {
     throw new PasskeyUnsupportedError('The browser did not return a passkey.')
   }
@@ -156,6 +164,29 @@ export async function registerPasskey(
     )
   }
   return (await finishRes.json()) as PasskeyResource
+}
+
+async function canCreateConditionally(): Promise<boolean> {
+  if (!isPasskeySupported() || window.__LEVELRAIL_DESKTOP__ === true) {
+    return false
+  }
+  const source = PublicKeyCredential as {
+    getClientCapabilities?: () => Promise<Record<string, boolean | undefined>>
+  }
+  const capabilities =
+    await source.getClientCapabilities?.call(PublicKeyCredential)
+  return capabilities?.conditionalCreate === true
+}
+
+// Offered right after a password sign-in: the browser upgrades quietly or not at all.
+export async function conditionalCreatePasskey(): Promise<void> {
+  try {
+    if (await canCreateConditionally()) {
+      await registerPasskey('', undefined, 'conditional')
+    }
+  } catch {
+    // Declined, already enrolled or unsupported: the sign-in already succeeded.
+  }
 }
 
 export interface RegisterPasskeyInput {

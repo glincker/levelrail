@@ -34,9 +34,9 @@ export function sectionFromHash(hash: string): RunSectionId | null {
   return isRunSectionId(value) ? value : null
 }
 
-// #logs and a line permalink such as #L120 open the raw log.
+// #logs and a line permalink such as #L120 or #L120-L130 open the raw log.
 export function isLogHash(hash: string): boolean {
-  return /^#(logs|L\d+)$/.test(hash)
+  return /^#(logs|L\d+(-L?\d+)?)$/.test(hash)
 }
 
 export function sectionDomId(id: RunSectionId): string {

@@ -147319,7 +147319,7 @@
         "x-required-ability": "read"
       },
       "post": {
-        "description": "Team invites: create/revoke are AbilityWrite because an invite can never carry more than the caller holds, and create also needs a real user session (no token or pinned link); list is scoped to the caller's own invites; accept is public, gated by the emailed token.\n\nRequires the `write` ability.",
+        "description": "Team invites: create/revoke are AbilityWrite because an invite can never carry more than the caller holds, and create also needs a real user session (no token or pinned link); list is scoped to the caller's own invites; accept and preview are public, gated by the token.\n\nRequires the `write` ability.",
         "operationId": "handleCreateInvite",
         "requestBody": {
           "content": {
@@ -147399,7 +147399,7 @@
             ]
           }
         ],
-        "summary": "Team invites: create/revoke are AbilityWrite because an invite can never carry more than the caller holds, and create also needs a real user session (no token or pinned link); list is scoped to the caller's own invites; accept is public, gated by the emailed token.",
+        "summary": "Team invites: create/revoke are AbilityWrite because an invite can never carry more than the caller holds, and create also needs a real user session (no token or pinned link); list is scoped to the caller's own invites; accept and preview are public, gated by the token.",
         "tags": [
           "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth"
         ],
@@ -147463,6 +147463,68 @@
         },
         "security": [],
         "summary": "Accept Invite",
+        "tags": [
+          "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth"
+        ]
+      }
+    },
+    "/api/v1/invites/preview": {
+      "post": {
+        "description": "Shows who a pending invite is for and when it expires.\n\nNo authentication required.",
+        "operationId": "handlePreviewInvite",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Shows who a pending invite is for and when it expires.",
         "tags": [
           "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth"
         ]

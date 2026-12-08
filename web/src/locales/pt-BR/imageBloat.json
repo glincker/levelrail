@@ -1,0 +1,6 @@
+{
+  "badge": "Image cresceu {{percent}}%",
+  "detail": "A image está {{percent}}% maior que o build anterior ({{previous}} antes).",
+  "layer": "Maior crescimento: {{layer}} (+{{size}})",
+  "tuneHint": "Altere o limite com build.image_bloat_percent em Configurações > Segurança e runtime."
+}

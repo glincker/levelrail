@@ -30,7 +30,8 @@
       "woke": "Réveil",
       "enabled": "Veille en cas d'inactivité activée",
       "disabled": "Veille en cas d'inactivité désactivée",
-      "wake_failed": "Échec du réveil"
+      "wake_failed": "Échec du réveil",
+      "changed": "Paramètres de sommeil modifiés"
     },
     "reason": {
       "idle_timeout": "Délai d'inactivité",

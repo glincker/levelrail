@@ -1,0 +1,83 @@
+{
+  "tip": {
+    "label": "更多信息",
+    "learnMore": "了解更多",
+    "about": "关于{{label}}"
+  },
+  "resources": {
+    "summary": "资源概览",
+    "replicas": "副本",
+    "limits": "上限",
+    "labels": "标签",
+    "tips": {
+      "scale": "副本分担流量。增加副本会提升容量，并在容器重启时保持服务，但成本按比例增加。",
+      "limits": "对每个容器的 CPU 和内存设置硬上限。容器达到内存上限时会被重启。",
+      "autoscale": "当 CPU 或内存持续高于或低于你设置的目标值时，增加或减少副本。",
+      "sleep": "经过一段安静时间后停止应用，并在下一次请求时唤醒，因此闲置应用不产生费用。",
+      "budget": "每月支出上限。达到上限时执行的操作（警告或停止）由你决定。",
+      "labels": "自由格式的键值标签。用于对应用分组、过滤列表和追踪成本。"
+    }
+  },
+  "static": {
+    "disk": "磁盘",
+    "files": "文件",
+    "updated": "更新时间",
+    "published": "已上线",
+    "unpublished": "未发布",
+    "loadFailed": "无法加载站点。",
+    "noContainer": "没有容器，因此不涉及 CPU 或内存。这里主要关注存储和流量。",
+    "score": "站点检查",
+    "failing_other": "{{count}} 项检查未通过",
+    "warning_other": "{{count}} 个警告",
+    "allPassing": "所有检查均通过"
+  },
+  "health": {
+    "summary": "健康概览",
+    "score": "生产就绪度",
+    "scoreTip": "每个领域一行：部署、告警、域名和 TLS、secret 与备份。未通过的项目会排在最前面。",
+    "readiness": "就绪探测",
+    "liveness": "存活探测",
+    "probeOn": "开启",
+    "probeOff": "关闭",
+    "probes": "探测",
+    "probesTip": "就绪探测决定部署何时切换流量。存活探测会重启挂起的容器。启动探测会在慢启动完成前暂停存活探测。每种探测都是容器内的 HTTP 请求、TCP 连接或命令执行。",
+    "categories": "检查项",
+    "pass": "通过",
+    "warn": "警告",
+    "fail": "失败",
+    "unavailable": "暂无健康数据",
+    "setUp": "设置探测",
+    "reference": "健康检查参考",
+    "morePresets": "更多路径",
+    "fewerPresets": "更少路径"
+  },
+  "quick": {
+    "label": "应用状态快捷方式",
+    "health": "健康",
+    "healthScore": "健康 {{score}}",
+    "healthPass": "健康正常",
+    "failing_other": "{{count}} 项检查未通过",
+    "warning_other": "{{count}} 个警告",
+    "resources": "资源",
+    "cpu": "CPU {{value}}%",
+    "disk": "磁盘 {{size}}",
+    "domains": "域名",
+    "domainCount_other": "{{count}} 个域名",
+    "noDomains": "添加域名",
+    "deploys": "部署",
+    "deployLatest": "部署 {{status}}",
+    "noDeploys": "暂无部署",
+    "deployStatus": {
+      "running": "运行中",
+      "succeeded": "已成功",
+      "failed": "已失败",
+      "held": "已暂停",
+      "awaiting_approval": "等待审批",
+      "superseded": "已被替代",
+      "queued": "排队中",
+      "canceled": "已取消",
+      "refused": "已拒绝",
+      "pending": "待处理"
+    }
+  }
+}

@@ -146,7 +146,8 @@
     "readOnly": "只有团队管理员和所有者可以更改这些限制。",
     "live": "当前使用: 已预留 {{reserved}} 中的 {{live}} ({{total}} 个应用中有 {{sampled}} 个在上报)",
     "liveOfReserved": "占预留的 {{percent}}%",
-    "liveLabel": "{{resource}} 当前使用量"
+    "liveLabel": "{{resource}} 当前使用量",
+    "environmentHint": "对此环境下的所有内容设置限制，同时叠加项目和团队的限制。以最低的上限为准。"
   },
   "errors": {
     "generic": "请求失败：{{message}}"
@@ -169,5 +170,19 @@
       "read_sensitive": "Read secrets",
       "write_sensitive": "Write secrets"
     }
+  },
+  "envDefaults": {
+    "title": "新应用的默认值",
+    "hint": "在此创建且未设置自身资源的应用会继承这些限制和请求值。应用自身的值始终优先，且仍受最低配额上限约束。0 表示没有默认值。",
+    "fields": {
+      "memory_mb": "内存上限（MB）",
+      "cpu": "CPU 上限（核）",
+      "request_memory_mb": "内存请求（MB）",
+      "request_cpu": "CPU 请求（核）"
+    },
+    "save": "保存默认值",
+    "clear": "清除默认值",
+    "saved": "环境默认值已保存",
+    "cleared": "环境默认值已清除"
   }
 }

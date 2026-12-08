@@ -1,0 +1,12 @@
+{
+  "trigger": "Editar",
+  "title": "Editar regla de log",
+  "description": "Cambie el umbral, la ventana o el enfriamiento. La regla conserva su id y su estado de disparo.",
+  "count": "Número de coincidencias que dispara",
+  "perMinute": "Líneas por minuto que disparan",
+  "windowMinutes": "Ventana (minutos)",
+  "cooldownMinutes": "Enfriamiento (minutos)",
+  "save": "Guardar cambios",
+  "saving": "Guardando...",
+  "updated": "Regla de log \"{{name}}\" actualizada."
+}

@@ -1,0 +1,43 @@
+{
+  "title": "查找有问题的 release",
+  "find": "比较 release",
+  "again": "重新比较",
+  "comparing": "正在比较 release",
+  "strip": "release，从旧到新",
+  "firstBad": "首个有问题的",
+  "live": "运行中",
+  "details": "release {{release}} 的详情",
+  "notes_other": "{{count}} 条备注",
+  "status": {
+    "found": "某个 release 明显变差",
+    "recovered": "曾经变差，之后的某个 release 看起来又恢复正常",
+    "none_worse": "没有明显变差的 release",
+    "not_enough_data": "数据不足，无法判断"
+  },
+  "verdict": {
+    "good": "正常",
+    "worse": "变差",
+    "not_enough_data": "数据不足"
+  },
+  "signal": {
+    "restarts": "重启次数",
+    "errorGroups": "新增错误分组",
+    "errorRate": "5xx 比率",
+    "p95": "p95 延迟",
+    "failedDeploys": "失败的部署",
+    "perHour": "每小时 {{value}}",
+    "ms": "{{value}} ms",
+    "noData": "无数据",
+    "crashLoop": "崩溃循环",
+    "oom": "内存不足"
+  },
+  "rollback": {
+    "button": "回滚到 {{target}}",
+    "title": "回滚此 release？",
+    "consequence": "release {{target}} 会通过同样的就绪检查重新部署。",
+    "confirm": "回滚",
+    "pending": "正在回滚",
+    "started": "回滚已开始。",
+    "awaiting": "回滚正在等待审批。"
+  }
+}

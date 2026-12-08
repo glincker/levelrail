@@ -1,0 +1,51 @@
+{
+  "title": "Uso de armazenamento por parte",
+  "description": "Quanto do banco de dados do control plane cada tipo de histórico ocupa. Pode uma parte para excluir linhas mais antigas que a janela de retenção dela.",
+  "empty": "Ainda não há tamanhos por parte. Esta build não consegue ler o tamanho das tabelas.",
+  "parts": {
+    "deploys": "Verificações de deploy e status do forge",
+    "events": "Eventos de apps e histórico de agendamentos",
+    "audit": "Log de auditoria",
+    "metrics": "Métricas e log de acesso"
+  },
+  "prune": "Podar",
+  "pruning": "Podando",
+  "pruned": "{{rows}} linhas podadas de {{part}}.",
+  "prunedMetrics": "Banco de dados de métricas compactado.",
+  "pruneFailed": "Falha na poda.",
+  "cli": "CLI: system db-space",
+  "telemetry": {
+    "title": "Orçamento de disco da telemetria",
+    "description": "Um único limite para métricas, logs, traces, erros e dados de requisição.",
+    "loading": "Medindo",
+    "used": "{{used}} de {{budget}}",
+    "usedNoBudget": "{{used}} usados, sem orçamento total",
+    "overTrimming": "Acima do orçamento. A próxima varredura apara os dados mais antigos.",
+    "overWarn": "Acima do orçamento. Nada é excluído até a aplicação estar ativa.",
+    "fullIn_one": "Cheio em cerca de {{count}} dia no ritmo atual.",
+    "fullIn_other": "Cheio em cerca de {{count}} dias no ritmo atual.",
+    "perDay": "(+{{size}} por dia)",
+    "sources": {
+      "metrics": "Métricas",
+      "logs": "Logs de apps",
+      "traces": "Traces",
+      "errors": "Erros",
+      "requests": "Dados de requisição",
+      "deployLogs": "Logs de deploy (nunca aparados)",
+      "other": "Outros"
+    },
+    "budgetLabel": "Orçamento em MiB (-1 automático, 0 desligado)",
+    "save": "Salvar",
+    "enforce": "Aplicar orçamento",
+    "confirmTitle": "Aplicar o orçamento de telemetria?",
+    "confirmBody": "Quando acima do orçamento, a telemetria mais antiga é excluída. Isto não pode ser desfeito. Visualize antes.",
+    "confirm": "Aplicar",
+    "preview": "Visualizar",
+    "trimNow": "Aparar agora",
+    "trimmed": "Aparado de {{before}} para {{after}}.",
+    "nothing": "Dentro do orçamento: nada seria aparado.",
+    "cut": "{{source}}: {{size}}, {{rows}} linhas mais antigas",
+    "unmet": "{{size}} permanece porque cada fonte mantém um mínimo.",
+    "cli": "CLI: settings telemetry storage"
+  }
+}

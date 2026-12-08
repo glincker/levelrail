@@ -145,7 +145,8 @@ func (rt *Router) handleLibLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.finishLibSession(w, r, *user, token)
-	writeJSON(w, http.StatusOK, loginResponse{Email: user.Email, DisplayName: user.DisplayName})
+	offer := rt.newDeviceApproval && rt.approvalRequiredFor(r.Context(), user.ID, signInMethodPasskey)
+	writeJSON(w, http.StatusOK, loginResponse{Email: user.Email, DisplayName: user.DisplayName, PasskeyOffer: offer})
 }
 
 func (rt *Router) finishLibSession(w http.ResponseWriter, r *http.Request, user store.User, token string) {

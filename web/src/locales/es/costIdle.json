@@ -1,0 +1,9 @@
+{
+  "title": "Aplicaciones inactivas",
+  "description": "Aplicaciones que no recibieron solicitudes durante la ventana del asesor. Suspenderlas libera su memoria, y el ahorro usa sus tarifas de referencia.",
+  "total": "Unos {{amount}} al mes si todas estuvieran suspendidas",
+  "saving": "{{amount}} al mes",
+  "memory": "{{memory}} retenidos",
+  "review": "Revisar recomendaciones",
+  "error": "No se pudieron cargar las aplicaciones inactivas: {{message}}"
+}

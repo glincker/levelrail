@@ -2889,7 +2889,9 @@
         "title": "Outras verificações",
         "description": "Verificações adicionais reportadas por este control plane."
       }
-    }
+    },
+    "download": "Baixar diagnósticos",
+    "downloadFailed": "Não foi possível montar o pacote de diagnósticos: {{error}}"
   },
   "firewallRules": {
     "liveStatus": "Status do firewall ao vivo",
@@ -3771,7 +3773,8 @@
       "no_backup": "Nenhum backup bem-sucedido encontrado",
       "backup_too_old": "O backup mais recente é mais antigo que o limite de idade",
       "engine_keeps_no_data": "Não guarda dados em disco"
-    }
+    },
+    "estimate": "Tempo estimado da restauração de cerca de {{time}}, com base em simulações de restauração anteriores."
   },
   "iacExport": {
     "title": "Exportar",

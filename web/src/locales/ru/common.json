@@ -139,7 +139,24 @@
     "copied": "Скопировано",
     "lineCopied": "Строка скопирована",
     "expandJson": "Развернуть JSON",
-    "collapseJson": "Свернуть JSON"
+    "collapseJson": "Свернуть JSON",
+    "step": {
+      "matches_many": "{{count}} совпадений",
+      "matches_few": "{{count}} совпадения",
+      "matches_one": "{{count}} совпадение",
+      "matches_other": "{{count}} совпадения",
+      "status": {
+        "running": "Выполняется",
+        "done": "Готово",
+        "cached": "Из кэша",
+        "failed": "Ошибка",
+        "canceled": "Отменено"
+      },
+      "copyLineLink": "Копировать ссылку на строку {{line}}",
+      "linkCopied": "Ссылка скопирована",
+      "copyFailed": "Не удалось скопировать ссылку",
+      "lineGone": "Строка {{line}} старше строк, которые хранятся на этой странице. Скачайте лог, чтобы её прочитать."
+    }
   },
   "sessionLink": {
     "signingIn": "Выполняется вход...",

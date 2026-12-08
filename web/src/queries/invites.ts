@@ -5,6 +5,7 @@
 import {
   queryOptions,
   useMutation,
+  useQuery,
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
@@ -125,6 +126,39 @@ export function useRevokeInvite() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: inviteKeys.list() })
     },
+  })
+}
+
+export interface InvitePreview {
+  email: string
+  role?: string
+  expires_at: string
+}
+
+// POST /api/v1/invites/preview: public, the token goes in the body so no log sees it.
+export async function previewInvite(token: string): Promise<InvitePreview> {
+  const res = await fetch('/api/v1/invites/preview', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token }),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `preview invite failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as InvitePreview
+}
+
+export function useInvitePreview(token: string) {
+  return useQuery<InvitePreview, ApiError>({
+    queryKey: [...inviteKeys.all, 'preview', token],
+    queryFn: () => previewInvite(token),
+    retry: false,
+    staleTime: Infinity,
+    gcTime: 0,
+    meta: { errorToast: false },
   })
 }
 

@@ -1913,6 +1913,7 @@ var Operations = map[string]Operation{
 	"handlePreviewEmailBranding":               {Method: "POST", Path: "/api/v1/settings/email/branding/preview", HasBody: true, Stream: false},
 	"handlePreviewFix":                         {Method: "POST", Path: "/api/v1/fixes/{id}/preview", HasBody: true, Stream: false},
 	"handlePreviewImageRetention":              {Method: "POST", Path: "/api/v1/apps/{name}/image-retention/preview", HasBody: true, Stream: false},
+	"handlePreviewInvite":                      {Method: "POST", Path: "/api/v1/invites/preview", HasBody: true, Stream: false},
 	"handlePreviewLogPipeline":                 {Method: "POST", Path: "/api/v1/apps/{name}/log-pipeline/preview", HasBody: true, Stream: false},
 	"handlePreviewMailAudience":                {Method: "POST", Path: "/api/v1/mail/audience/preview", HasBody: true, Stream: false},
 	"handlePreviewMailTemplate":                {Method: "POST", Path: "/api/v1/mail/templates/{key}/preview", HasBody: true, Stream: false},

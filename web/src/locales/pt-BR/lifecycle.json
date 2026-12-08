@@ -1,0 +1,36 @@
+{
+  "recentlyDeleted": {
+    "title": "Excluídos recentemente",
+    "description": "Apps e bancos de dados excluídos podem ser restaurados até o fim da janela de desfazer. Os valores de segredo voltam com a restauração; a origem do deploy, o token de deploy, o dreno de logs e as integrações não voltam.",
+    "kind": {
+      "app": "App",
+      "database": "Banco de dados"
+    },
+    "expires": "Restaurável até {{date}}",
+    "restore": "Restaurar",
+    "restoring": "Restaurando",
+    "restored": "{{name}} restaurado",
+    "restoreFailed": "Não foi possível restaurar {{name}}: {{message}}",
+    "purge": "Apagar definitivamente",
+    "purging": "Apagando definitivamente",
+    "purged": "{{name}} apagado definitivamente",
+    "purgeTitle": "Apagar {{name}} definitivamente agora?",
+    "purgeBody": "Isto encerra a janela de desfazer. A configuração salva, os valores de segredo guardados e o histórico mantido são apagados e o nome fica livre de novo. Não pode ser restaurado depois.",
+    "withBackup": "Último backup mantido",
+    "tableLabel": "Apps e bancos de dados excluídos recentemente",
+    "columns": {
+      "name": "Nome",
+      "deleted": "Excluído",
+      "until": "Restaurável até"
+    }
+  },
+  "oom": {
+    "title": "Encerrado por falta de memória",
+    "body": "O container atingiu o limite de memória de {{limit}} em {{date}}. Nas horas de maior uso, ele chegou a {{peak}}.",
+    "bodyNoPeak": "O container atingiu o limite de memória de {{limit}} em {{date}}.",
+    "raise": "Aumentar o limite para {{value}}",
+    "raising": "Aumentando",
+    "raised": "Limite de memória aumentado para {{value}}",
+    "raiseFailed": "Não foi possível aumentar o limite: {{message}}"
+  }
+}

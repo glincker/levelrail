@@ -18,7 +18,8 @@
     "where": "Trouvez-le dans la bannière de n'importe quel tableau de bord où vous êtes connecté, avec {{cli}}, ou dans votre e-mail.",
     "expiresIn": "Le code expire dans {{time}}",
     "expiredHint": "Ce code a expiré. Envoyez-en un nouveau pour continuer.",
-    "wrongFormat": "Saisissez le code complet de votre tableau de bord ou de votre e-mail. Les espaces et les tirets sont acceptés."
+    "wrongFormat": "Saisissez le code complet de votre tableau de bord ou de votre e-mail. Les espaces et les tirets sont acceptés.",
+    "noCodeHint": "Pas de code ? Les codes peuvent être désactivés pour certains comptes. Utilisez votre mot de passe, votre terminal ou « Compte verrouillé ? »."
   },
   "approval": {
     "waitingTitle": "Approuver cette connexion",
@@ -327,7 +328,9 @@
     "terminalOpens": "Un onglet du navigateur s'ouvre, déjà connecté.",
     "terminalFallback": "La CLI n'est pas encore connectée ? Connectez-la :",
     "noEmail": "L'e-mail n'est pas configuré ici : un code de connexion n'arrive que sur un tableau de bord déjà connecté. Sinon, utilisez votre mot de passe, votre terminal ou l'hôte du serveur.",
-    "desktop": "Se connecter avec ce Mac"
+    "desktop": "Se connecter avec ce Mac",
+    "desktopWaiting": "En attente de l'app Mac",
+    "desktopSilent": "Aucune réponse. Utilisez votre mot de passe."
   },
   "link": {
     "confirmTitle": "Se connecter en tant que {{email}} ?",
@@ -341,5 +344,37 @@
   },
   "setup": {
     "tokenHint": "Affiché à la fin de l'installation. Pour le revoir, exécutez ceci sur le serveur :"
+  },
+  "register": {
+    "token": "Jeton de configuration",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "confirm": "Confirmer le mot de passe",
+    "minLength": "Au moins {{min}} caractères.",
+    "tokenRequired": "Le jeton de configuration est requis",
+    "usernameRequired": "Le nom d'utilisateur est requis",
+    "passwordShort": "Le mot de passe doit comporter au moins {{min}} caractères",
+    "mismatch": "Les mots de passe ne correspondent pas",
+    "exists": "Un compte administrateur existe déjà",
+    "switchToSignIn": "Passer à la connexion",
+    "submit": "Créer le compte administrateur",
+    "submitting": "Création du compte..."
+  },
+  "invite": {
+    "title": "Acceptez votre invitation",
+    "description": "Choisissez un mot de passe pour finaliser la création de votre compte.",
+    "missingToken": "Ce lien ne contient pas le jeton d'invitation. Demandez à la personne qui vous a invité de vous en envoyer une nouvelle.",
+    "back": "Retour à la connexion",
+    "invalid": "Cette invitation n'est plus valide. Demandez à la personne qui vous a invité de vous en envoyer une nouvelle.",
+    "account": "Compte",
+    "role": "Rôle",
+    "expires": "Expire",
+    "password": "Mot de passe",
+    "confirm": "Confirmer le mot de passe",
+    "minLength": "Au moins {{min}} caractères.",
+    "tooShort": "Le mot de passe doit comporter au moins {{min}} caractères",
+    "mismatch": "Les mots de passe ne correspondent pas",
+    "submit": "Accepter l'invitation",
+    "submitting": "Création du compte..."
   }
 }

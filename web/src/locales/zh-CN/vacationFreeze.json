@@ -1,0 +1,14 @@
+{
+  "title": "假期冻结",
+  "description": "一个开关，在指定天数内暂停自动部署、计划任务和被暂停的部署重放，到期后自动解除。",
+  "switchLabel": "暂停部署和计划任务",
+  "days": "天数",
+  "reason": "原因（可选）",
+  "reasonPlaceholder": "外出至周一",
+  "daysInvalid": "请输入整数天数。",
+  "on": "假期冻结已开启。",
+  "off": "假期冻结已解除。",
+  "rootOnly": "只有实例管理员可以更改假期冻结。",
+  "active_other": "假期冻结开启至 {{until}}（剩余 {{count}} 天）",
+  "details": "详情"
+}

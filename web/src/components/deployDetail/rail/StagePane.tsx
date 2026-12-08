@@ -25,6 +25,7 @@ import { DeployLogShare } from '../DeployLogShare'
 import { useDeployDetailT } from '../useDeployDetailT'
 import { RAIL_PANEL_ID, railTabId, type RailSelection } from './railIds'
 import { StepLines } from './StepLines'
+import { deployLogLineURL, parseLineHash } from '../../../lib/logPermalink'
 
 export interface StagePaneProps {
   appName: string
@@ -146,8 +147,13 @@ function Terminal({
   lines,
   height,
   empty,
+  linkable = false,
   ...props
-}: StagePaneProps & { height: string; empty: string }) {
+}: StagePaneProps & { height: string; empty: string; linkable?: boolean }) {
+  // Only the whole log holds every line number a link can point at.
+  const [linkedRange] = useState(() =>
+    linkable ? parseLineHash(window.location.hash) : null,
+  )
   return (
     <LogTerminal
       lines={lines}
@@ -158,6 +164,11 @@ function Terminal({
       isFinished={props.finished}
       emptyStateMessage={empty}
       emptyStatePulse={!props.finished}
+      foldSteps
+      lineLink={(range) =>
+        deployLogLineURL(props.appName, props.deployId, range)
+      }
+      linkedRange={linkedRange}
     />
   )
 }
@@ -240,6 +251,7 @@ export function StagePane(props: StagePaneProps) {
         <Terminal
           {...props}
           key="raw"
+          linkable
           height={heightFor(lines.length)}
           empty={t('deployRail.noLines')}
         />

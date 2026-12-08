@@ -1,0 +1,50 @@
+{
+  "learnMore": "Saber más",
+  "terms": {
+    "ingress": {
+      "label": "Ingress",
+      "body": "La puerta de entrada: el proxy que recibe el tráfico web y lo envía a la aplicación correcta."
+    },
+    "replica": {
+      "label": "Réplicas",
+      "body": "Copias idénticas de su aplicación que se ejecutan en paralelo para repartir el tráfico y sobrevivir a un reinicio."
+    },
+    "volume": {
+      "label": "Volumen",
+      "body": "Almacenamiento que sobrevive al contenedor, así que los archivos y los datos se conservan tras un nuevo despliegue."
+    },
+    "cert": {
+      "label": "Certificado",
+      "body": "El archivo que demuestra que el dominio es suyo y permite a los navegadores usar HTTPS. Se renueva automáticamente."
+    },
+    "aRecord": {
+      "label": "DNS",
+      "body": "Los registros DNS, como un registro A, apuntan el nombre de su dominio a la dirección IP de este servidor."
+    },
+    "reconciler": {
+      "label": "Reconciliador",
+      "body": "El bucle en segundo plano que compara lo que usted pidió con lo que se ejecuta y corrige cualquier diferencia."
+    },
+    "agent": {
+      "label": "Agente",
+      "body": "El pequeño programa de cada nodo que ejecuta contenedores para el plano de control y le informa de su estado."
+    },
+    "node": {
+      "label": "Nodo",
+      "body": "Un servidor que ejecuta sus aplicaciones. El plano de control puede gestionar uno o varios nodos."
+    },
+    "environment": {
+      "label": "Entorno",
+      "body": "Un conjunto con nombre de aplicaciones y ajustes, como producción o staging, separado de los demás."
+    },
+    "deployment": {
+      "label": "Despliegue",
+      "body": "Un despliegue de una nueva versión de su aplicación: build, arranque, comprobación de salud y después cambio del tráfico."
+    },
+    "rollback": {
+      "label": "Rollback",
+      "body": "Volver a un despliegue anterior cuando el nuevo se comporta mal."
+    }
+  },
+  "seeInGlossary": "Ver en el glosario"
+}

@@ -105,7 +105,22 @@
     "copied": "Copiado",
     "lineCopied": "Línea copiada",
     "expandJson": "Expandir JSON",
-    "collapseJson": "Contraer JSON"
+    "collapseJson": "Contraer JSON",
+    "step": {
+      "matches_one": "{{count}} coincidencia",
+      "matches_other": "{{count}} coincidencias",
+      "status": {
+        "running": "En ejecución",
+        "done": "Listo",
+        "cached": "En caché",
+        "failed": "Fallido",
+        "canceled": "Cancelado"
+      },
+      "copyLineLink": "Copiar enlace a la línea {{line}}",
+      "linkCopied": "Enlace copiado",
+      "copyFailed": "No se pudo copiar el enlace",
+      "lineGone": "La línea {{line}} es más antigua que las líneas que se conservan en esta página. Descargue el registro para leerla."
+    }
   },
   "sessionLink": {
     "signingIn": "Iniciando tu sesión...",

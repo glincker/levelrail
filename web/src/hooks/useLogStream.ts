@@ -330,10 +330,11 @@ export function useLogStream(
         const next = text
           .split('\n')
           .filter((l) => l.length > 0)
-          .slice(-MAX_BUFFERED_LINES)
+          // Ids stay absolute so line links survive the window cap.
           .map((line, id) => ({ id, line, stream: 'stdout' as const }))
+          .slice(-MAX_BUFFERED_LINES)
         linesRef.current = next
-        nextIdRef.current = next.length
+        nextIdRef.current = (next.at(-1)?.id ?? -1) + 1
         setLines(next)
         setLastEventAt(Date.now())
       } catch {

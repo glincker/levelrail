@@ -1,0 +1,8 @@
+{
+  "label": "Runbook",
+  "fieldLabel": "Link ou nota do runbook",
+  "fieldPlaceholder": "https://wiki.example.com/runbooks/high-cpu",
+  "fieldHint": "Exibido na notificação e no item da Caixa de entrada para que quem atende saiba o que fazer.",
+  "tooLong": "O runbook pode ter no máximo {{max}} caracteres.",
+  "open": "Abrir runbook"
+}

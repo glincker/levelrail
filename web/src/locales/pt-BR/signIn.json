@@ -18,7 +18,8 @@
     "where": "Encontre-o no banner de qualquer painel em que você já esteja conectado, com {{cli}}, ou no seu e-mail.",
     "expiresIn": "O código expira em {{time}}",
     "expiredHint": "Este código expirou. Envie um novo para continuar.",
-    "wrongFormat": "Digite o código completo do seu painel ou e-mail. Espaços e hifens não atrapalham."
+    "wrongFormat": "Digite o código completo do seu painel ou e-mail. Espaços e hifens não atrapalham.",
+    "noCodeHint": "Sem código? Os códigos podem estar desativados em algumas contas. Use sua senha, seu terminal ou \"Ficou sem acesso?\""
   },
   "approval": {
     "waitingTitle": "Aprove este acesso",
@@ -327,7 +328,9 @@
     "terminalOpens": "Uma aba do navegador abre já conectada.",
     "terminalFallback": "A CLI ainda não está conectada? Conecte:",
     "noEmail": "O e-mail não está configurado aqui, então um código de acesso só chega a um painel já conectado. Caso contrário, use sua senha, seu terminal ou o host do servidor.",
-    "desktop": "Entrar com este Mac"
+    "desktop": "Entrar com este Mac",
+    "desktopWaiting": "Aguardando o app para Mac",
+    "desktopSilent": "Sem resposta. Use sua senha."
   },
   "link": {
     "confirmTitle": "Entrar como {{email}}?",
@@ -341,5 +344,37 @@
   },
   "setup": {
     "tokenHint": "Exibido no fim da instalação. Para ver de novo, execute isto no servidor:"
+  },
+  "register": {
+    "token": "Token de configuração",
+    "username": "Nome de usuário",
+    "password": "Senha",
+    "confirm": "Confirmar senha",
+    "minLength": "Pelo menos {{min}} caracteres.",
+    "tokenRequired": "O token de configuração é obrigatório",
+    "usernameRequired": "O nome de usuário é obrigatório",
+    "passwordShort": "A senha deve ter pelo menos {{min}} caracteres",
+    "mismatch": "As senhas não coincidem",
+    "exists": "Já existe uma conta de administrador",
+    "switchToSignIn": "Mudar para Entrar",
+    "submit": "Criar conta de administrador",
+    "submitting": "Criando conta..."
+  },
+  "invite": {
+    "title": "Aceitar seu convite",
+    "description": "Escolha uma senha para concluir a criação da sua conta.",
+    "missingToken": "Este link está sem o token do convite. Peça a quem convidou você para enviar um novo.",
+    "back": "Voltar para o login",
+    "invalid": "Este convite não é mais válido. Peça a quem convidou você para enviar um novo.",
+    "account": "Conta",
+    "role": "Função",
+    "expires": "Expira",
+    "password": "Senha",
+    "confirm": "Confirmar senha",
+    "minLength": "Pelo menos {{min}} caracteres.",
+    "tooShort": "A senha deve ter pelo menos {{min}} caracteres",
+    "mismatch": "As senhas não coincidem",
+    "submit": "Aceitar convite",
+    "submitting": "Criando conta..."
   }
 }

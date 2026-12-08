@@ -1,0 +1,9 @@
+{
+  "title": "Adicionar à tela inicial",
+  "install": "Instale o painel como app para acessar com um toque pelo seu celular.",
+  "installButton": "Adicionar à tela inicial",
+  "iosSteps": "No Safari, toque no botão Compartilhar e depois escolha Adicionar à Tela de Início.",
+  "pushTitle": "Ativar notificações",
+  "pushHint": "Receba avisos de deploy e de alertas neste celular, mesmo com o painel fechado.",
+  "dismiss": "Agora não"
+}

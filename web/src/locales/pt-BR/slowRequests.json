@@ -1,0 +1,5 @@
+{
+  "title": "Requisições lentas acima de {{ms}} ms",
+  "none": "Nenhuma requisição ultrapassou o limite de lentidão desde o último início.",
+  "hint": "Altere o limite em Configurações, Segurança e runtime (api.slow_request_threshold). Ele vale para a próxima requisição."
+}

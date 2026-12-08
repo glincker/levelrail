@@ -1,0 +1,9 @@
+{
+  "routesTitle": "最繁忙的 API 路由",
+  "statementsTitle": "耗时最多的数据库语句",
+  "noRoutes": "自上次启动或重置以来，尚未处理任何 API 请求。",
+  "noStatements": "自上次启动或重置以来，尚未对任何语句计时。",
+  "routeRow": "{{count}} 次调用，{{errors}} 个错误，平均 {{avg}} ms，最长 {{max}} ms，总计 {{total}} ms",
+  "statementRow": "{{count}} 次执行，平均 {{avg}} ms，最长 {{max}} ms，总计 {{total}} ms",
+  "hint": "按启动后的总耗时排序。清空慢日志即可重新计数。"
+}

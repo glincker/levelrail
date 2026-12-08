@@ -1040,5 +1040,49 @@
       "not_restored_yet": "Ainda não recuperado",
       "window_too_short": "Período curto demais"
     }
+  },
+  "whatChanged": {
+    "title": "O que mudou",
+    "packages": "Pacotes",
+    "packagesSummary": "{{added}} adicionados, {{removed}} removidos, {{changed}} alterados",
+    "packagesCut": "As listas estão truncadas, então os totais são um mínimo.",
+    "noPackageChanges": "Nenhuma mudança de pacotes.",
+    "imageSize": "Tamanho da image",
+    "imageSizeValue": "de {{from}} para {{to}} ({{delta}})",
+    "migrations": "Migrações",
+    "nothing": "Nada mais mudou que esta visão consiga ver."
+  },
+  "retry": {
+    "line": "Nova tentativa automática {{attempt}} de {{max}}",
+    "reason": "após {{reason}}",
+    "in": "tentando {{when}}",
+    "cancel": "Cancelar nova tentativa"
+  },
+  "drift": {
+    "check": "Verificar desvio",
+    "badge_one": "Com desvio: {{count}} alteração",
+    "badge_other": "Com desvio: {{count}} alterações",
+    "none": "Sem desvio",
+    "failed": "Não foi possível verificar o desvio"
+  },
+  "promoteAll": {
+    "button": "Promover todos",
+    "title": "Promover de {{from}} para {{to}}",
+    "description": "Faz o deploy das images de todos os apps do ambiente de origem no equivalente do ambiente de destino.",
+    "loading": "Carregando prévia",
+    "nothing": "Nada para promover, o destino já está igual.",
+    "needsApproval": "O destino é protegido, então cada app aguarda aprovação.",
+    "includeEnv": "Copiar também {{count}} chaves de variável de ambiente diferentes",
+    "confirm": "Confirmo a promoção para {{to}}",
+    "run": "Promover",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "done_one": "{{count}} app promovido.",
+    "done_other": "{{count}} apps promovidos.",
+    "pending_one": "{{count}} aguardando aprovação",
+    "pending_other": "{{count}} aguardando aprovação",
+    "batch": "Lote {{id}}",
+    "approve": "Aprovar lote",
+    "approved": "Lote aprovado"
   }
 }

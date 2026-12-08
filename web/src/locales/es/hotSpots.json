@@ -1,0 +1,9 @@
+{
+  "routesTitle": "Rutas de API más activas",
+  "statementsTitle": "Sentencias de base de datos más costosas",
+  "noRoutes": "Ninguna solicitud de API se ha atendido desde el último inicio o reinicio de contadores.",
+  "noStatements": "Ninguna sentencia se ha medido desde el último inicio o reinicio de contadores.",
+  "routeRow": "{{count}} llamadas, {{errors}} errores, media {{avg}} ms, máx. {{max}} ms, total {{total}} ms",
+  "statementRow": "{{count}} ejecuciones, media {{avg}} ms, máx. {{max}} ms, total {{total}} ms",
+  "hint": "Ordenado por tiempo total desde el inicio. Borre el log de lentitud para reiniciar los contadores."
+}

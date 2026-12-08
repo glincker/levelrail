@@ -780,5 +780,20 @@
       "off": "Off",
       "every": "Every {{every}}"
     }
+  },
+  "posture": {
+    "title": "Postura de recuperação",
+    "description": "O que um desastre custaria hoje, medido a partir dos seus backups e testes de restauração.",
+    "rpo": "Dados em risco (RPO)",
+    "rto": "Tempo de restauração (RTO)",
+    "rpoHint": "Idade do backup mais recente mais antigo entre os seus recursos.",
+    "rtoHint": "Maior teste de restauração medido.",
+    "notMeasured": "Ainda não medido",
+    "overTarget_one": "{{count}} recurso está acima da meta",
+    "overTarget_other": "{{count}} recursos estão acima da meta",
+    "unprotected_one": "{{count}} recurso não tem backup",
+    "unprotected_other": "{{count}} recursos não têm backup",
+    "targetsHint": "Defina as metas nas configurações: backups.target_rpo_hours e backups.target_rto_minutes.",
+    "loadFailed": "Não foi possível carregar a postura de recuperação."
   }
 }
