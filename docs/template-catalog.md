@@ -25,7 +25,7 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (646 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (647 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
@@ -43,7 +43,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (646 en
 | [IoT](#iot) | 3 |
 | [Media](#media) | 60 |
 | [Monitoring](#monitoring) | 55 |
-| [Productivity](#productivity) | 96 |
+| [Productivity](#productivity) | 97 |
 | [Security](#security) | 29 |
 | [Starter Kits](#starter-kits) | 7 |
 | [Storage](#storage) | 23 |
@@ -662,6 +662,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Miniflux](https://miniflux.app/docs/) | A minimalist, fast RSS/Atom feed reader with no bloat and a keyboard-driven UI. | `miniflux` |  |
 | [Monica](https://github.com/monicahq/monica/blob/main/docs/installation/docker.md) | A personal CRM that remembers the people in your life, with notes, reminders, activities and relationships. | `monica` |  |
 | [Obsidian LiveSync (CouchDB)](https://github.com/vrtmrz/obsidian-livesync/blob/main/docs/setup_own_server.md) | A self-hosted CouchDB backend for the Obsidian LiveSync plugin, syncing your notes across devices. | `obsidian-livesync` |  |
+| [openGym](https://github.com/DuarteSantos8/openGym/blob/main/docs/SELF_HOSTING.md) | A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin. | `opengym` |  |
 | [OpenProject](https://www.openproject.org/docs/installation-and-operations/) | Project management with work packages, Gantt charts and boards. | `openproject` |  |
 | [osTicket](https://docs.osticket.com/en/latest/) | A widely used open-source support ticket system for teams handling customer requests. | `osticket` |  |
 | [Outline](https://docs.getoutline.com) | A fast, structured team wiki and knowledge base with real-time collaborative editing. | `outline` |  |

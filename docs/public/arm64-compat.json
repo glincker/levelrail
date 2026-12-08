@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-20T08:25:50Z",
+  "generated_at": "2026-12-08T22:31:59Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 646,
-    "images": 693,
-    "arm64_yes": 395,
+    "templates": 647,
+    "images": 695,
+    "arm64_yes": 396,
     "arm64_no": 15,
     "arm64_unknown": 236,
-    "image_arm64_yes": 436,
+    "image_arm64_yes": 438,
     "image_arm64_no": 15,
     "image_arm64_unknown": 242
   },
@@ -6160,7 +6160,7 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "manifest",
+          "source": "cache",
           "checked_at": "2026-11-20T08:25:50Z"
         }
       ]
@@ -9001,7 +9001,7 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "manifest",
+          "source": "cache",
           "checked_at": "2026-11-11T22:14:40Z"
         }
       ]
@@ -9039,6 +9039,35 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-11-02T03:14:45Z"
+        }
+      ]
+    },
+    {
+      "id": "opengym",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "ghcr.io/duartesantos8/opengym-api:1.4.6",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-08T22:31:59Z"
+        },
+        {
+          "ref": "ghcr.io/duartesantos8/opengym-web:1.4.6",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-08T22:31:59Z"
         }
       ]
     },
@@ -13539,7 +13568,7 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "manifest",
+          "source": "cache",
           "checked_at": "2026-11-11T22:14:40Z"
         }
       ]

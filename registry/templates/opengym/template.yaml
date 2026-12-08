@@ -1,0 +1,64 @@
+id: opengym
+name: openGym
+slogan: A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin.
+description: A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin.
+category: Productivity
+documentation_url: https://github.com/DuarteSantos8/openGym/blob/main/docs/SELF_HOSTING.md
+recommended_memory_bytes: 268435456
+requires_gpu: false
+platforms:
+    - linux/amd64
+    - linux/arm64
+manifest:
+    id: opengym
+    name: openGym
+    description: A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin.
+    icon: heartbeat
+    category: Productivity
+    documentation_url: https://github.com/DuarteSantos8/openGym/blob/main/docs/SELF_HOSTING.md
+    source_repo: https://github.com/DuarteSantos8/openGym
+    license: AGPL-3.0-or-later
+    license_class: network-copyleft
+    license_url: https://github.com/DuarteSantos8/openGym/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the app over HTTPS and create your profile before you share the address. The first profile becomes the admin.
+        - Passkeys are bound to the hostname you entered, so change the setting and the domain together.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: OPENGYM_HOSTNAME
+          label: Public hostname
+          description: The hostname people open, without https, for example gym.example.com. Use the same name as the web domain.
+          default: ""
+          generate: ""
+          length: 0
+          required: true
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: web
+          port: 80
+          description: Public address of openGym. Must match the public hostname setting.
+    healthcheck:
+        service: web
+        port: 80
+        path: /api/health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

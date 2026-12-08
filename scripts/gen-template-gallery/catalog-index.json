@@ -59474,6 +59474,198 @@
    }
   },
   {
+   "id": "opengym",
+   "aliases": [],
+   "name": "openGym",
+   "slogan": "A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin.",
+   "description": "A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin.",
+   "first_run": [
+    "Open the app over HTTPS and create your profile before you share the address. The first profile becomes the admin.",
+    "Passkeys are bound to the hostname you entered, so change the setting and the domain together."
+   ],
+   "category": "Productivity",
+   "status": "active",
+   "source_repo": "https://github.com/DuarteSantos8/openGym",
+   "documentation_url": "https://github.com/DuarteSantos8/openGym/blob/main/docs/SELF_HOSTING.md",
+   "license": {
+    "spdx": "AGPL-3.0-or-later",
+    "class": "network-copyleft",
+    "url": "https://github.com/DuarteSantos8/openGym/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "published",
+    "arm64": "published"
+   },
+   "images": [
+    {
+     "service": "api",
+     "image": "ghcr.io/duartesantos8/opengym-api",
+     "tag": "1.4.6",
+     "source_class": "upstream",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "web",
+     "image": "ghcr.io/duartesantos8/opengym-web",
+     "tag": "1.4.6",
+     "source_class": "upstream",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": true,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "OPENGYM_HOSTNAME",
+      "label": "Public hostname",
+      "required": true,
+      "default_kind": "none"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "api",
+     "image": "ghcr.io/duartesantos8/opengym-api:1.4.6",
+     "ports": [],
+     "volumes": [
+      "opengym_data -> /data"
+     ]
+    },
+    {
+     "name": "web",
+     "image": "ghcr.io/duartesantos8/opengym-web:1.4.6",
+     "ports": [
+      80
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "api",
+     "name": "DATA_DIR",
+     "kind": "preset"
+    },
+    {
+     "service": "api",
+     "name": "FIRST_USER_ADMIN",
+     "kind": "preset"
+    },
+    {
+     "service": "api",
+     "name": "ORIGIN",
+     "kind": "required"
+    },
+    {
+     "service": "api",
+     "name": "PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "api",
+     "name": "RP_ID",
+     "kind": "required"
+    },
+    {
+     "service": "api",
+     "name": "RP_NAME",
+     "kind": "preset"
+    },
+    {
+     "service": "api",
+     "name": "TRUST_PROXY",
+     "kind": "preset"
+    },
+    {
+     "service": "web",
+     "name": "BACKEND",
+     "kind": "preset"
+    },
+    {
+     "service": "web",
+     "name": "PORT",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "required_secrets",
+      "severity": "info",
+      "services": [
+       "api"
+      ],
+      "detail": "ORIGIN, RP_ID",
+      "message": "You must provide one or more secrets before it can deploy"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "api"
+      ],
+      "detail": "opengym_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "openhab",
    "aliases": [],
    "name": "openHAB",

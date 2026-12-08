@@ -589,6 +589,7 @@ export const MISSING_TEMPLATE_LOGOS: readonly string[] = [
   'ombi',
   'once-campfire',
   'opengist',
+  'opengym',
   'openresty',
   'orientdb',
   'otel-lgtm',

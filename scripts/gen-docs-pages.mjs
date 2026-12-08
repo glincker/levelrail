@@ -12,6 +12,12 @@ const fragment = (id) => {
   return fs.existsSync(f) ? `${fs.readFileSync(f, 'utf8').trim()}\n\n` : ''
 }
 const q = (s) => JSON.stringify(String(s))
+// scripts/docs-fragments/<template id>.deploy.md replaces the generic deploy steps,
+// for templates that ask for settings in a form instead of a Compose edit.
+const deployOverride = (id) => {
+  const f = `scripts/docs-fragments/${id}.deploy.md`
+  return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : ''
+}
 
 const shotDir = 'docs/assets/screenshots'
 const shot = (file, title) =>
@@ -92,16 +98,16 @@ ${env}
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
 
-${reqSection}${t.needs_config ? '\n<Warning>This template needs configuration before it can deploy. Open it in the dashboard, set each variable marked "You must provide" in the Compose body, then deploy.</Warning>\n' : ''}
+${reqSection}${t.needs_config && !deployOverride(t.id) ? '\n<Warning>This template needs configuration before it can deploy. Open it in the dashboard, set each variable marked "You must provide" in the Compose body, then deploy.</Warning>\n' : ''}
 ${fragment(t.id)}## Deploy ${esc(t.name)} with Levelrail
 
-In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select ${esc(t.name)}. Review the Compose body and deploy.
+${deployOverride(t.id) || `In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select ${esc(t.name)}. Review the Compose body and deploy.
 
 With the CLI:
 
 \`\`\`bash
 ${cmd}
-\`\`\`
+\`\`\``}
 
 See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
 ${related.length ? `\n## More ${esc(t.category)} templates\n\n${related.map((r) => `- [${esc(r.name)}](/self-host/${r.id})`).join('\n')}\n` : ''}

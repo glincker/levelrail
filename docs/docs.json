@@ -1329,6 +1329,7 @@
               "self-host/miniflux",
               "self-host/monica",
               "self-host/obsidian-livesync",
+              "self-host/opengym",
               "self-host/openproject",
               "self-host/osticket",
               "self-host/outline",
