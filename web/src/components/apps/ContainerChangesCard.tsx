@@ -13,6 +13,7 @@ import { SectionCard } from '@/components/ui/section-card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApiErrorAlert } from '../ApiErrorAlert'
 import { ApiError, isDemoFinalError } from '../../lib/apiError'
+import { formatTime } from '../../lib/formatDate'
 import { appDetailQueryOptions } from '../../queries/apps'
 import { useContainerChanges } from '../../queries/containerChanges'
 import type { AppDetail } from '../../types/appDetail'
@@ -190,7 +191,7 @@ export function ContainerChangesCard({
   /** Live replica ids, to spot a result that outlived its containers. */
   containerIds: string[]
 }) {
-  const { t, i18n } = useTranslation('appContainers')
+  const { t } = useTranslation('appContainers')
   const { data, error, isFetching, refetch, dataUpdatedAt } =
     useContainerChanges(name)
   const checked = data !== undefined || error !== null
@@ -219,7 +220,7 @@ export function ContainerChangesCard({
         ))}
         <p className="text-xs text-muted-foreground">
           {t('changes.checkedAt', {
-            time: new Date(dataUpdatedAt).toLocaleTimeString(i18n.language),
+            time: formatTime(dataUpdatedAt),
           })}
         </p>
       </div>

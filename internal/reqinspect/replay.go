@@ -63,11 +63,21 @@ func (r *Record) replayRefusal() error {
 // Replaying reports whether any replay is in flight, so the request path can skip the check.
 func (s *Store) Replaying() bool { return s.replaying.Load() > 0 }
 
+// hopMark lets a split-test hop carry an already checked replay; apps never see it.
+var hopMark = rand.Text()
+
+// HopMark returns the marker for an internal hop of a checked replay.
+func HopMark() string { return hopMark }
+
 // ReplayAllowed is false when a replay reached another app's route, for example after a domain moved.
 // A marker this process did not issue is dropped, so a client cannot pass itself off as a replay.
 func (s *Store) ReplayAllowed(r *http.Request, owner string) bool {
 	nonce := r.Header.Get(ReplayHeader)
 	if nonce == "" {
+		return true
+	}
+	if nonce == hopMark {
+		r.Header.Set(ReplayHeader, "1")
 		return true
 	}
 	s.mu.Lock()

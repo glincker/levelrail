@@ -28,8 +28,8 @@ type liveRelease struct {
 }
 
 // liveReleases turns attempts (newest first) into live windows, oldest first.
-// A restart of the same build extends its window; a stop closes it.
-func liveReleases(attempts []store.DeployAttempt, now time.Time) []liveRelease {
+// A restart of the same build extends its window; a stop closes it. watchFailed marks releases that served.
+func liveReleases(attempts []store.DeployAttempt, now time.Time, watchFailed map[string]bool) []liveRelease {
 	// ref: fcdcd5d685a3
 	var out []liveRelease
 	open := false
@@ -40,8 +40,9 @@ func liveReleases(attempts []store.DeployAttempt, now time.Time) []liveRelease {
 		}
 	}
 	for _, a := range slices.Backward(attempts) {
-		if a.Status != store.DeployAttemptStatusSucceeded ||
-			a.RolloutState == store.RolloutStateFailed || a.RolloutState == store.RolloutStateMismatch {
+		served := a.Status == store.DeployAttemptStatusSucceeded &&
+			a.RolloutState != store.RolloutStateFailed && a.RolloutState != store.RolloutStateMismatch
+		if !served && !watchFailed[a.ID] {
 			continue
 		}
 		at := a.StartedAt
@@ -195,12 +196,39 @@ func (rt *Router) attemptSignals(ctx context.Context, app string, ids []string, 
 	return nil
 }
 
+// watchFailed returns the failed attempts that tripped the post-deploy watch, so they did take traffic.
+func (rt *Router) watchFailed(ctx context.Context, attempts []store.DeployAttempt) (map[string]bool, error) {
+	out := map[string]bool{}
+	if rt.deployGate == nil {
+		return out, nil
+	}
+	for _, a := range attempts {
+		if a.Status != store.DeployAttemptStatusFailed {
+			continue
+		}
+		events, err := rt.deployGate.ListGateEvents(ctx, a.ID)
+		if err != nil {
+			return nil, err
+		}
+		for _, e := range events {
+			if e.Phase == deploysafety.PhaseWatch && e.Status == deploysafety.StatusFailed {
+				out[a.ID] = true
+			}
+		}
+	}
+	return out, nil
+}
+
 func (rt *Router) findBadRelease(ctx context.Context, app string, now time.Time) (badrelease.Report, error) {
 	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, app)
 	if err != nil {
 		return badrelease.Report{}, err
 	}
-	live := liveReleases(attempts, now)
+	tripped, err := rt.watchFailed(ctx, attempts)
+	if err != nil {
+		return badrelease.Report{}, err
+	}
+	live := liveReleases(attempts, now, tripped)
 	if n := rt.runtimeSettings.Int(ctx, runtimesettings.KeyBadReleaseCount); n > 0 && len(live) > n {
 		live = live[len(live)-n:]
 	}

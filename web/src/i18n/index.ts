@@ -252,7 +252,6 @@ void i18n
       ? [...SUPPORTED_LANGUAGES, PSEUDO_LOCALE]
       : SUPPORTED_LANGUAGES,
     detection: { convertDetectedLanguage: normalizeDetectedLanguage },
-    nonExplicitSupportedLngs: true,
     ns: ['common'],
     defaultNS: 'common',
     interpolation: {

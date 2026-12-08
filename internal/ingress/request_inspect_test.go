@@ -84,7 +84,10 @@ func TestCaptureOwnerComesFromTheServingConfig(t *testing.T) {
 func TestSplitVariantHopDropsTheReplayID(t *testing.T) {
 	t.Parallel()
 	got := make(chan string, 1)
-	srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { got <- r.Header.Get(reqinspect.ReplayHeader) }))
+	srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		reqinspect.Default().ReplayAllowed(r, "variant")
+		got <- r.Header.Get(reqinspect.ReplayHeader)
+	}))
 	t.Cleanup(srv.Close)
 	r := httptest.NewRequest(http.MethodGet, "/", nil)
 	r.Header.Set(reqinspect.ReplayHeader, "0123456789abcdef")

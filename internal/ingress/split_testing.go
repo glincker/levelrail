@@ -233,9 +233,9 @@ func proxyToVariant(w http.ResponseWriter, r *http.Request, host, localAddr stri
 			pr.Out.Host = host
 			pr.SetXForwarded()
 			pr.Out.Header.Set(splitHopHeader, "1")
-			// The first hop already checked the replay's owner; keep the mark, drop the one-time id.
+			// The first hop already checked the replay's owner, so swap the one-time id for the hop mark.
 			if pr.Out.Header.Get(reqinspect.ReplayHeader) != "" {
-				pr.Out.Header.Set(reqinspect.ReplayHeader, "1")
+				pr.Out.Header.Set(reqinspect.ReplayHeader, reqinspect.HopMark())
 			}
 		},
 		Transport: variantTransport(host),

@@ -24,12 +24,23 @@ func TestLiveReleases(t *testing.T) {
 		at("c", "v3", store.DeployAttemptSourceManual, failed, 3),
 		at("b", "v2", store.DeployAttemptSourceManual, ok, 2),
 		at("a", "v1", store.DeployAttemptSourceManual, ok, 0),
-	}, base.Add(10*time.Hour))
+	}, base.Add(10*time.Hour), nil)
 	if len(got) != 2 || got[0].release.DeployID != "a" || got[1].release.DeployID != "b" {
 		t.Fatalf("releases = %+v", got)
 	}
 	if got[1].release.Live || !got[1].release.To.Equal(base.Add(5*time.Hour)) || len(got[1].attempts) != 2 {
 		t.Errorf("second window = %+v attempts %v", got[1].release, got[1].attempts)
+	}
+}
+
+func TestLiveReleasesKeepsAWatchFailedRelease(t *testing.T) {
+	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	got := liveReleases([]store.DeployAttempt{
+		{ID: "b", Image: "v2", Status: store.DeployAttemptStatusFailed, RolloutState: store.RolloutStateFailed, StartedAt: base.Add(time.Hour)},
+		{ID: "a", Image: "v1", Status: store.DeployAttemptStatusSucceeded, StartedAt: base},
+	}, base.Add(2*time.Hour), map[string]bool{"b": true})
+	if len(got) != 2 || got[1].release.DeployID != "b" || !got[1].release.Live {
+		t.Fatalf("releases = %+v", got)
 	}
 }
 
