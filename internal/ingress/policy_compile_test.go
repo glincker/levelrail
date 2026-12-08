@@ -115,7 +115,7 @@ func TestPolicyCompile_Order(t *testing.T) {
 		{"nil policy unchanged", ProxyRoute{Hosts: []string{"a.test"}, BackendDial: "x:1"}, false, "reverse_proxy"},
 		{"empty policy unchanged", ProxyRoute{Hosts: []string{"a.test"}, BackendDial: "x:1", Policy: &RoutePolicy{}}, false, "reverse_proxy"},
 		{"full chain", ProxyRoute{Hosts: []string{"a.test"}, BackendDial: "x:1", WAF: &WAFConfig{RateLimitRPS: 5}, BasicAuth: &BasicAuthAccount{Username: "u", Password: "p"}, Policy: goldenPolicy()}, true,
-			"request_stats levelrail_redirects levelrail_geo headers headers subroute headers headers headers subroute headers rate_limit authentication levelrail_cache subroute reverse_proxy"},
+			"request_stats levelrail_redirects levelrail_geo headers headers subroute headers headers headers subroute headers rate_limit authentication levelrail_reached_app levelrail_cache subroute reverse_proxy"},
 		{"geo skipped when no source", ProxyRoute{Hosts: []string{"a.test"}, BackendDial: "x:1", Policy: &RoutePolicy{Policy: trafficpolicy.Policy{Geo: &trafficpolicy.Geo{Mode: "deny", Countries: []string{"RU"}}}}}, false, "reverse_proxy"},
 	}
 	for _, tt := range tests {

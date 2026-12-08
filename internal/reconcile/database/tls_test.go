@@ -97,7 +97,7 @@ func TestSupportsTLS(t *testing.T) {
 		{engine: "mysql", want: false},
 		{engine: "mariadb", want: false},
 		{engine: "mongodb", want: false},
-		{engine: "clickhouse", want: false},
+		{engine: "clickhouse", want: true},
 		{engine: "keydb", want: true},
 		{engine: "dragonfly", want: false},
 		{engine: "unknown-engine", want: false},

@@ -18,7 +18,7 @@ import (
 // then starts the controller and the optional registry tag refresh.
 // Backups need the master key; without it every run fails at its backup step.
 func startDatabaseUpgrades(ctx context.Context, logger *slog.Logger, db *store.DB, secretsManager *secrets.Manager,
-	client *docker.Client, nudge func(), backupRunner *backup.Runner, verifyRunner *backup.VerifyRunner,
+	client *docker.Client, storage backup.Downloader, nudge func(), backupRunner *backup.Runner, verifyRunner *backup.VerifyRunner,
 	alertingDB *alerting.DB, dispatcher *alerting.DeployDispatcher, isLocal func(nodeID string) bool, apiRouter *api.Router) {
 	catalog, err := dbupgrade.LoadCatalog()
 	if err != nil {
@@ -37,7 +37,7 @@ func startDatabaseUpgrades(ctx context.Context, logger *slog.Logger, db *store.D
 	}
 	if secretsManager != nil {
 		rt.Restorer = &backup.RestoreRunner{
-			Store: db, Secrets: secretsManager, Downloader: backup.S3Downloader{}, Restorer: &backup.ContainerRestorer{Runtime: client},
+			Store: db, Secrets: secretsManager, Downloader: storage, Restorer: &backup.ContainerRestorer{Runtime: client},
 			Identities: backupIdentities(backupRunner),
 		}
 	}

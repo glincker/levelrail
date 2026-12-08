@@ -110,6 +110,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CONNECTION_BINDING_RULE_VALUE_MAX_LEN` | [`connections.binding_rule_value_max_len`](/runtime-settings#security) | `512` |
 | `APP_CONNECTION_BINDING_RULES_MAX_BYTES` | [`connections.binding_rules_max_bytes`](/runtime-settings#security) | `4096` |
 | `APP_CONNECTION_EXPIRY_WARN` | [`connections.expiry_warn`](/runtime-settings#security) | `336h` |
+| `APP_CONTAINER_CHANGES_CODE_ROOTS` | [`containers.changes_code_roots`](/runtime-settings#security) | `/app,/code,/opt,/srv,/usr/src/app,/usr/share/nginx/html,/var/www` |
 | `APP_CONTAINER_CHANGES_MAX_ENTRIES` | [`containers.changes_max_entries`](/runtime-settings#security) | `500` |
 | `APP_CONTAINER_CHANGES_MAX_RAW_CHANGES` | [`containers.changes_max_raw_changes`](/runtime-settings#security) | `20000` |
 | `APP_CONTAINER_CHANGES_MAX_STAT_CALLS` | [`containers.changes_max_stat_calls`](/runtime-settings#security) | `200` |
@@ -1085,6 +1086,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_REQUEST_INSPECTOR_MAX_DURATION` | [`request_inspector.max_duration`](/runtime-settings#observability) | `1h` |
 | `APP_REQUEST_INSPECTOR_MAX_REQUESTS` | [`request_inspector.max_requests`](/runtime-settings#observability) | `100` |
 | `APP_REQUEST_INSPECTOR_MAX_TOTAL_BYTES` | [`request_inspector.max_total_bytes`](/runtime-settings#observability) | `33554432` |
+| `APP_REQUEST_INSPECTOR_REPLAY_CREDENTIALS` | [`request_inspector.replay_credentials`](/runtime-settings#observability) | `false` |
 | `APP_REQUEST_INSPECTOR_REPLAY_MAX_BYTES` | [`request_inspector.replay_max_bytes`](/runtime-settings#observability) | `65536` |
 | `APP_REQUEST_INSPECTOR_REPLAY_TIMEOUT` | [`request_inspector.replay_timeout`](/runtime-settings#observability) | `30s` |
 | `APP_REQUEST_INSPECTOR_RETENTION` | [`request_inspector.retention`](/runtime-settings#observability) | `15m` |

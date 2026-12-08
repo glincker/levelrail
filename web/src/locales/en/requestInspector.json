@@ -42,12 +42,13 @@
   },
   "replay": {
     "button": "Replay",
-    "unavailable": "This request cannot be replayed (body not captured whole, or an upgrade request).",
+    "unavailable": "This request cannot be replayed (body not captured whole, an upgrade request, or the ingress answered it before the app).",
     "result": "Replay response",
     "title": "Replay this request?",
-    "real": "This re-runs a real request against the app, with its original values and credentials.",
+    "real": "This re-runs a real request against the app, without its Authorization and Cookie headers unless the replay setting allows them.",
     "sideEffects": "Side effects such as charges or emails can happen again.",
     "confirm": "Replay request",
-    "pending": "Replaying"
+    "pending": "Replaying",
+    "omitted": "Sent without these sign-in headers: {{headers}}"
   }
 }

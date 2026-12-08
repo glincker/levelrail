@@ -30,7 +30,8 @@
       "woke": "Woke up",
       "enabled": "Sleep when idle turned on",
       "disabled": "Sleep when idle turned off",
-      "wake_failed": "Wake failed"
+      "wake_failed": "Wake failed",
+      "changed": "Sleep settings changed"
     },
     "reason": {
       "idle_timeout": "Idle timeout",

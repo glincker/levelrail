@@ -86,7 +86,14 @@ func (r *ContainerRestorer) waitEngineReady(ctx context.Context, engine, contain
 }
 
 // Restore implements Restorer.
-func (r *ContainerRestorer) Restore(ctx context.Context, engine, containerName string, dump io.Reader) error {
+func (r *ContainerRestorer) Restore(ctx context.Context, engine, containerName string, in io.Reader) (retErr error) {
+	// The exec only sees its stdin end, so a failed read has to fail the restore here.
+	dump := &guardedReader{src: in}
+	defer func() {
+		if retErr == nil && dump.err != nil {
+			retErr = fmt.Errorf("backup: restore %s container %q: dump stream failed: %w", engine, containerName, dump.err)
+		}
+	}()
 	ctx, release, lockErr := LockRestore(ctx, containerName)
 	if lockErr != nil {
 		return lockErr
@@ -134,6 +141,13 @@ func (r *ContainerRestorer) Restore(ctx context.Context, engine, containerName s
 		return fmt.Errorf("backup: restore %s container %q: %w", engine, containerName, err)
 	}
 
+	if engine == store.EnginePostgres {
+		// COMMIT is only sent after a clean end of the dump, so a cut off stream rolls back.
+		dump.prelude, dump.suffix = postgresRestoreBegin, "\nCOMMIT;\n"
+		if ctx.Value(restoreSourceKey{}) != nil {
+			dump.prelude += postgresReplaceExtras
+		}
+	}
 	rc, err := r.Runtime.ExecWithInput(ctx, containerName, cmd, dump)
 	if err != nil {
 		return fmt.Errorf("backup: restore %s container %q: %w", engine, containerName, err)
@@ -189,6 +203,9 @@ func (r *ContainerRestorer) restoreRedisLike(ctx context.Context, containerName 
 		_, err := io.Copy(io.Discard, rc)
 		return err
 	}()
+	if g, ok := dump.(*guardedReader); ok && writeErr == nil {
+		writeErr = g.err // never restart the server onto a cut off snapshot
+	}
 	if writeErr != nil {
 		return fmt.Errorf("backup: restore %s container %q: write dump.rdb: %w", cliBin, containerName, writeErr)
 	}
@@ -227,13 +244,28 @@ func (r *ContainerRestorer) drainExec(ctx context.Context, containerName string,
 	return err
 }
 
-// postgresRestoreCmd drops and recreates the public schema, then replays the
-// plain-SQL dump, all in one psql transaction with ON_ERROR_STOP: a failing
-// statement rolls everything back and exits non-zero, so a damaged dump
-// leaves the existing data untouched instead of reporting a half-restore as
-// success. It assumes every object pg_dump captured lives in the public
-// schema, true for every database this controller creates.
-var postgresRestoreCmd = []string{"sh", "-c", `{ echo "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"; cat; } | psql --no-password -v ON_ERROR_STOP=1 --single-transaction -U "$POSTGRES_USER" "$POSTGRES_USER"`}
+// postgresRestoreCmd replays the stdin script and stops at the first failing statement, so
+// the transaction postgresRestoreBegin opens is rolled back and existing data stays.
+var postgresRestoreCmd = []string{"sh", "-c", `exec psql --no-password -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" "$POSTGRES_USER"`}
+
+const postgresRestoreBegin = "BEGIN;\nDROP SCHEMA public CASCADE;\nCREATE SCHEMA public;\n"
+
+// postgresReplaceExtras removes what a full backup recreates outside public: other user
+// schemas and large objects. Not for imports, which must keep what they did not bring.
+const postgresReplaceExtras = `SELECT pg_catalog.lo_unlink(oid) FROM pg_catalog.pg_largeobject_metadata;
+DO $lr_reset$
+DECLARE s name;
+BEGIN
+  FOR s IN
+    SELECT n.nspname FROM pg_catalog.pg_namespace n
+    WHERE n.nspname NOT IN ('information_schema', 'public') AND n.nspname !~ '^pg_'
+      AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d WHERE d.classid = 'pg_catalog.pg_namespace'::regclass AND d.objid = n.oid AND d.deptype = 'e')
+  LOOP
+    EXECUTE pg_catalog.format('DROP SCHEMA IF EXISTS %I CASCADE', s);
+  END LOOP;
+END
+$lr_reset$;
+`
 
 // shBacktick is an escaped backtick for use inside a double-quoted sh
 // string: SQL identifiers are quoted so database names with hyphens work.

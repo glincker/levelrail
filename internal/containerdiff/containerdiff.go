@@ -65,6 +65,8 @@ type Limits struct {
 	MaxEntries int
 	MaxStats   int
 	MaxChanges int
+	// CodeRoots are checked for added code when the image sets no working directory.
+	CodeRoots []string
 }
 
 // Report is the classification of one container's changes. Noise entries that
@@ -102,7 +104,7 @@ type item struct {
 // what only metadata shows: executables, symlinks and replaced files.
 func Analyze(ctx context.Context, changes []Change, layout Layout, stat StatFunc, lim Limits) Report {
 	// ref: 0d0c70c06b2e
-	items := build(changes, layout)
+	items := build(changes, layout, lim.CodeRoots)
 	rep := Report{Total: len(items), Entries: []Entry{}}
 	if lim.MaxChanges > 0 && len(items) > lim.MaxChanges {
 		items = capItems(items, lim.MaxChanges)
@@ -261,7 +263,12 @@ func capItems(items []item, limit int) []item {
 }
 
 // build drops the parent directory rows Docker adds for every changed file.
-func build(changes []Change, layout Layout) []item {
+func build(changes []Change, layout Layout, fallback []string) []item {
+	codeRoots := []string{layout.WorkingDir}
+	noWorkdir := path.Clean(layout.WorkingDir) == "/" || path.Clean(layout.WorkingDir) == "."
+	if noWorkdir {
+		codeRoots = fallback
+	}
 	parents := map[string]bool{}
 	for _, c := range changes {
 		for dir := path.Dir(path.Clean(c.Path)); dir != "/" && dir != "." && !parents[dir]; dir = path.Dir(dir) {
@@ -277,7 +284,8 @@ func build(changes []Change, layout Layout) []item {
 		it := item{Entry: Entry{Path: p, Kind: c.Kind}, mounted: under(p, layout.Mounts)}
 		it.noise = it.mounted || under(p, noiseDirs)
 		if !it.noise {
-			it.Reasons = pathReasons(p, c.Kind, layout.WorkingDir)
+			inCode := under(p, codeRoots) || (noWorkdir && path.Dir(p) == "/")
+			it.Reasons = pathReasons(p, c.Kind, inCode)
 		}
 		items = append(items, it)
 	}
@@ -289,7 +297,7 @@ func addedBytecode(p, kind string) bool {
 	return kind == KindAdded && strings.Contains(p, "/__pycache__/") && strings.HasSuffix(p, ".pyc")
 }
 
-func pathReasons(p, kind, workingDir string) []Reason {
+func pathReasons(p, kind string, inCode bool) []Reason {
 	var out []Reason
 	if under(p, binaryDirs) {
 		out = append(out, ReasonSystemBinary)
@@ -303,7 +311,7 @@ func pathReasons(p, kind, workingDir string) []Reason {
 	if under(p, jobDirs) {
 		out = append(out, ReasonScheduledJob)
 	}
-	if kind == KindAdded && under(p, []string{workingDir}) && slices.Contains(codeExts, strings.ToLower(path.Ext(p))) && !addedBytecode(p, kind) {
+	if kind == KindAdded && inCode && slices.Contains(codeExts, strings.ToLower(path.Ext(p))) && !addedBytecode(p, kind) {
 		out = append(out, ReasonAddedCode)
 	}
 	return out

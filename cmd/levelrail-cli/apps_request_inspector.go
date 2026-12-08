@@ -35,8 +35,9 @@ func appsRequestInspectorUsage(prog string) string {
   %[1]s apps requests replay <app> <id> [flags]         send one request to the app again
 
 Captures are off until started, held in memory only and lost on a control plane
-restart. Secret looking values are masked in every view; replay sends the
-original values to the same hostname of the same app.
+restart. Secret looking values are masked in every view. Replay goes to the same
+hostname of the same app without the visitor's Authorization and Cookie headers,
+unless the request_inspector.replay_credentials setting is on.
 %[2]s`, prog, commonFlagsHelp)
 }
 
@@ -74,6 +75,9 @@ func runAppsRequestInspector(prog, verb string, args []string, stdout, stderr io
 		}
 		return c.render(res, func() {
 			_, _ = fmt.Fprintf(stdout, "status: %d  took: %.0fms\n", res.Status, res.DurationMs)
+			if len(res.OmittedHeaders) > 0 {
+				_, _ = fmt.Fprintf(stdout, "left out of the replay: %s\n", safeTerminalText(strings.Join(res.OmittedHeaders, ", ")))
+			}
 			printHeadersAndBody(stdout, res.Headers, res.Body, res.BodyNote)
 		})
 	}

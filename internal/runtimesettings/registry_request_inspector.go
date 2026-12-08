@@ -4,14 +4,15 @@ import "time"
 
 // Request inspector limits, see docs/request-inspector.md.
 const (
-	KeyRequestInspectorDefaultDuration = "request_inspector.default_duration"
-	KeyRequestInspectorMaxDuration     = "request_inspector.max_duration"
-	KeyRequestInspectorMaxRequests     = "request_inspector.max_requests"
-	KeyRequestInspectorMaxBodyBytes    = "request_inspector.max_body_bytes"
-	KeyRequestInspectorMaxTotalBytes   = "request_inspector.max_total_bytes"
-	KeyRequestInspectorReplayTimeout   = "request_inspector.replay_timeout"
-	KeyRequestInspectorReplayMaxBytes  = "request_inspector.replay_max_bytes"
-	KeyRequestInspectorRetention       = "request_inspector.retention"
+	KeyRequestInspectorDefaultDuration   = "request_inspector.default_duration"
+	KeyRequestInspectorMaxDuration       = "request_inspector.max_duration"
+	KeyRequestInspectorMaxRequests       = "request_inspector.max_requests"
+	KeyRequestInspectorMaxBodyBytes      = "request_inspector.max_body_bytes"
+	KeyRequestInspectorMaxTotalBytes     = "request_inspector.max_total_bytes"
+	KeyRequestInspectorReplayTimeout     = "request_inspector.replay_timeout"
+	KeyRequestInspectorReplayMaxBytes    = "request_inspector.replay_max_bytes"
+	KeyRequestInspectorRetention         = "request_inspector.retention"
+	KeyRequestInspectorReplayCredentials = "request_inspector.replay_credentials"
 )
 
 func init() {
@@ -45,4 +46,10 @@ func init() {
 		d.Category, d.Apply = CategoryObservability, ApplyLive
 		Register(d)
 	}
+	Register(Definition{
+		Key: KeyRequestInspectorReplayCredentials, Category: CategoryObservability, Kind: KindBool, Default: "false",
+		Env: "APP_REQUEST_INSPECTOR_REPLAY_CREDENTIALS", Apply: ApplyLive, Risk: RiskWeakensSecurity, TrueIsWeaker: true,
+		Title:       "Replay with the visitor's sign-in headers",
+		Description: "When on, replaying a captured request resends its Authorization and Cookie headers, so the app acts as that visitor. Off by default. Proxy-Authorization is never resent.",
+	})
 }

@@ -28,10 +28,14 @@ var searchAPIHeader = map[string]string{
 	store.EngineTypesense: "X-TYPESENSE-API-KEY",
 }
 
+// tlsProbe succeeds inside a container that has server certificates mounted.
+const tlsProbe = `[ -f ` + database.ServerCertPath + ` ]`
+
 // searchHTTPCmd builds an in-container HTTP request. The key is expanded
 // from the container env by a shell builtin, so it never appears in argv.
 // Meilisearch's Alpine image ships curl; the Qdrant and Typesense images
-// ship bash but no HTTP client, so those use bash's /dev/tcp.
+// ship bash but no HTTP client, so those use bash's /dev/tcp, or openssl
+// when the container serves TLS.
 func searchHTTPCmd(engine, method, path, body string) ([]string, error) {
 	l, ok := database.SearchEngineLayout(engine)
 	if !ok {
@@ -39,11 +43,19 @@ func searchHTTPCmd(engine, method, path, body string) ([]string, error) {
 	}
 	port := strconv.Itoa(l.Port)
 	if engine == store.EngineMeilisearch {
-		script := `printf 'header = "Authorization: Bearer %s"\n' "$` + l.KeyEnv + `" | exec curl -sS --http1.0 -i -K - -X "$0" "http://127.0.0.1:` + port + `$1"`
+		// -k: loopback call to its own self-signed certificate. Meilisearch answers
+		// a body-less HTTP/1.0 POST over TLS with 400, so TLS uses HTTP/1.1.
+		script := tlsProbe + ` && s=https k=-k v=--http1.1 || s=http k= v=--http1.0
+printf 'header = "Authorization: Bearer %s"\n' "$` + l.KeyEnv + `" | exec curl -sS $k $v -i -K - -X "$0" "$s://127.0.0.1:` + port + `$1"`
 		return []string{"sh", "-c", script, method, path}, nil
 	}
-	script := `exec 3<>/dev/tcp/127.0.0.1/` + port + ` || exit 7
-printf '%s %s HTTP/1.0\r\nHost: 127.0.0.1\r\n` + searchAPIHeader[engine] + `: %s\r\nContent-Type: application/json\r\nContent-Length: %s\r\n\r\n%s' "$0" "$1" "$` + l.KeyEnv + `" "${#2}" "$2" >&3
+	request := `printf '%s %s HTTP/1.0\r\nHost: 127.0.0.1\r\n` + searchAPIHeader[engine] + `: %s\r\nContent-Type: application/json\r\nContent-Length: %s\r\n\r\n%s' "$0" "$1" "$` + l.KeyEnv + `" "${#2}" "$2"`
+	script := `if ` + tlsProbe + `; then
+` + request + ` | openssl s_client -quiet -connect 127.0.0.1:` + port + ` 2>/dev/null
+exit 0
+fi
+exec 3<>/dev/tcp/127.0.0.1/` + port + ` || exit 7
+` + request + ` >&3
 exec cat <&3`
 	return []string{"bash", "-c", script, method, path, body}, nil
 }

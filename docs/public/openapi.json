@@ -58130,7 +58130,7 @@
     },
     "/api/v1/apps/{name}/request-capture/requests/{id}/replay": {
       "post": {
-        "description": "Resend one captured request, with its original values, to the hostname of this app that received it. No target can be given and redirects are not followed. 409 when the request cannot be replayed.\n\nRequires the `write:sensitive` ability.",
+        "description": "Resend one captured request, as captured but without sign-in headers by default, to the hostname of this app that received it. No target can be given and redirects are not followed. 409 when the request cannot be replayed.\n\nRequires the `write:sensitive` ability.",
         "operationId": "handleReplayCapturedRequest",
         "parameters": [
           {
@@ -58228,7 +58228,7 @@
             ]
           }
         ],
-        "summary": "Resend one captured request, with its original values, to the hostname of this app that received it.",
+        "summary": "Resend one captured request, as captured but without sign-in headers by default, to the hostname of this app that received it.",
         "tags": [
           "Apps CRUD / Lifecycle / Deploy"
         ],

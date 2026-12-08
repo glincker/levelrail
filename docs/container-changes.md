@@ -23,7 +23,7 @@ The API is `GET /api/v1/apps/{name}/container-changes` and needs the same `read`
 | `setuid` | A new or modified file with the setuid or setgid bit, including in temporary directories |
 | `symlink` | A new link pointing into a temporary, binary or library directory |
 | `modified_file` | A file that came with the image was changed, which covers the app's own code |
-| `added_code` | A new script or code file under the container's working directory |
+| `added_code` | A new script or code file under the container's working directory. When the image sets none, under the directories of `containers.changes_code_roots` or directly in `/` |
 | `system_binary` | A change under `/bin`, `/sbin`, `/usr/bin`, `/usr/sbin` or `/usr/local` equivalents |
 | `system_library` | A change under `/lib`, `/usr/lib`, `/usr/local/lib` or the dynamic loader configuration. Newly added Python `__pycache__` files are not flagged |
 | `credential_file` | A change to `/etc/passwd`, `/etc/shadow`, `/etc/group`, sudo, PAM or SSH configuration, or any `.ssh` directory |
@@ -59,5 +59,6 @@ Apps on remote nodes are not supported yet. These [runtime settings](/runtime-se
 | `containers.changes_max_stat_calls` | 200 files checked for the executable bit per container | `APP_CONTAINER_CHANGES_MAX_STAT_CALLS` |
 | `containers.changes_timeout_seconds` | 30 seconds per request | `APP_CONTAINER_CHANGES_TIMEOUT_SECONDS` |
 | `containers.changes_max_raw_changes` | 20000 changed paths examined per container | `APP_CONTAINER_CHANGES_MAX_RAW_CHANGES` |
+| `containers.changes_code_roots` | `/app`, `/code`, `/opt`, `/srv`, `/usr/src/app`, `/usr/share/nginx/html`, `/var/www` | `APP_CONTAINER_CHANGES_CODE_ROOTS` |
 
 Flagged files are listed first. A diff over the examined limit is marked `truncated`. Concurrent requests for the same container share one run.

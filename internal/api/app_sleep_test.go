@@ -36,6 +36,21 @@ func TestAppSleepSettingAndWake(t *testing.T) {
 	if rec := sleepPut(t, rt.handleSetAppSleep, `{"idle_minutes":30}`); rec.Code != http.StatusOK {
 		t.Fatalf("enable = %d %s", rec.Code, rec.Body)
 	}
+	for range 2 {
+		if rec := sleepPut(t, rt.handleSetAppSleep, `{"idle_minutes":30,"waking_screen":"never"}`); rec.Code != http.StatusOK {
+			t.Fatalf("waking screen = %d %s", rec.Code, rec.Body)
+		}
+	}
+	history, err := db.ListSleepEvents(ctx, "web", time.Time{}, 10)
+	changed := 0
+	for _, e := range history {
+		if e.Kind == store.SleepEventChanged && e.Detail == "waking screen: never" {
+			changed++
+		}
+	}
+	if err != nil || changed != 1 {
+		t.Fatalf("history = %+v, %v, want one change row", history, err)
+	}
 
 	if err := db.UpdateServiceSuspended(ctx, "web", true); err != nil {
 		t.Fatal(err)

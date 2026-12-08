@@ -83,17 +83,16 @@ func backupIdentities(r *backup.Runner) []age.Identity {
 
 // newBackupProtection builds the health, drill and restore-to service shared
 // by the API and the drill scheduler.
-func newBackupProtection(db *store.DB, secretsManager *secrets.Manager, client *docker.Client, runner *backup.Runner, logger *slog.Logger) *backup.Protection {
+func newBackupProtection(db *store.DB, secretsManager *secrets.Manager, client *docker.Client, storage backup.Routed, runner *backup.Runner, logger *slog.Logger) *backup.Protection {
 	var sealer *backup.Sealer
 	if runner != nil && runner.Volume != nil {
 		sealer = runner.Volume.Sealer
 	}
-	downloader := backup.S3Downloader{}
 	drills := &backup.DrillRunner{
 		Store:      db,
 		Secrets:    secretsManager,
-		Downloader: downloader,
-		Prober:     backup.S3Prober{},
+		Downloader: storage,
+		Prober:     storage,
 		Restorer:   &backup.ContainerVolumeRestorer{Runtime: client},
 		Archiver:   &backup.ContainerVolumeArchiver{Runtime: client},
 		Volumes:    client,
@@ -133,7 +132,7 @@ func newBackupProtection(db *store.DB, secretsManager *secrets.Manager, client *
 		Drills:          drills,
 		Prober:          backup.S3ProtectionProber{},
 		Secrets:         secretsManager,
-		Downloader:      downloader,
+		Downloader:      storage,
 		RestoreStore:    db,
 		Sealer:          sealer,
 		DrillInterval:   backup.DrillIntervalFromEnv(os.LookupEnv),
@@ -159,8 +158,8 @@ func startBackupDrills(ctx context.Context, logger *slog.Logger, db *store.DB, p
 		Store:      db,
 		Secrets:    prot.Secrets,
 		Runner:     prot.Drills,
-		Prober:     backup.S3Prober{},
-		Downloader: backup.S3Downloader{},
+		Prober:     prot.Drills.Prober,
+		Downloader: prot.Downloader,
 		Protection: prot.Prober,
 		Interval:   prot.DrillInterval,
 		IntervalFn: prot.DrillIntervalFn,

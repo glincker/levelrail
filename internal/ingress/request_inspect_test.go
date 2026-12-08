@@ -96,3 +96,43 @@ func TestSplitVariantHopDropsTheReplayID(t *testing.T) {
 		t.Fatalf("variant saw %q", v)
 	}
 }
+
+// Not parallel: it uses the process-wide capture store.
+func TestUpgradeIsStoredAtTheSwitchAndRejectionsAreMarked(t *testing.T) {
+	inspect := reqinspect.Default()
+	t.Cleanup(func() { inspect.Stop("upgraded") })
+	if _, err := inspect.Start(context.Background(), "upgraded", time.Minute); err != nil {
+		t.Fatal(err)
+	}
+	serve := func(upgrade bool, next caddyhttp.HandlerFunc) {
+		t.Helper()
+		r := httptest.NewRequest(http.MethodGet, "/ws", nil)
+		r = r.WithContext(context.WithValue(r.Context(), caddyhttp.VarsCtxKey, map[string]any{}))
+		if upgrade {
+			r.Header.Set("Connection", "Upgrade")
+			r.Header.Set("Upgrade", "websocket")
+		}
+		m := requestStatsModule{Key: "up.example.com", App: "upgraded", Gated: true}
+		if err := m.ServeHTTP(httptest.NewRecorder(), r, next); err != nil {
+			t.Fatal(err)
+		}
+	}
+	serve(true, func(w http.ResponseWriter, r *http.Request) error {
+		return reachedAppModule{}.ServeHTTP(w, r, caddyhttp.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) error {
+			w.WriteHeader(http.StatusSwitchingProtocols)
+			got := inspect.Records(context.Background(), "upgraded")
+			if len(got) != 1 || got[0].Status != http.StatusSwitchingProtocols || got[0].Rejected {
+				t.Errorf("records while the connection is open = %+v", got)
+			}
+			return nil
+		}))
+	})
+	serve(false, func(w http.ResponseWriter, _ *http.Request) error {
+		w.WriteHeader(http.StatusUnauthorized)
+		return nil
+	})
+	got := inspect.Records(context.Background(), "upgraded")
+	if len(got) != 2 || !got[0].Rejected || got[0].Summary().Replayable {
+		t.Fatalf("records = %+v", got)
+	}
+}

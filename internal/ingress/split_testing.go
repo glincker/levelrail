@@ -203,6 +203,8 @@ func (splitTestingModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next
 	if host == "" {
 		return next.ServeHTTP(w, r)
 	}
+	// The variant's own route applies its checks, so this hop counts as delivered.
+	caddyhttp.SetVar(r.Context(), reachedAppVar, true)
 	proxyToVariant(w, r, host, local.String())
 	return nil
 }

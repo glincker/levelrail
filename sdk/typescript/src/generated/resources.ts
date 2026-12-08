@@ -1071,7 +1071,7 @@ export function createResources(op: Bind) {
       registerGitSourceWebhook: op("handleRegisterGitSourceWebhook"),
       /** Force re-issuance of domain's automatic certificate (domain_tls_cert.go's handleRenewDomainCertificate): de... Requires `root`. POST /api/v1/apps/{name}/domains/{domain}/cert/renew */
       renewDomainCertificate: op("handleRenewDomainCertificate"),
-      /** Resend one captured request, with its original values, to the hostname of this app that received it. Requires `write:sensitive`. POST /api/v1/apps/{name}/request-capture/requests/{id}/replay */
+      /** Resend one captured request, as captured but without sign-in headers by default, to the hostname of this ap... Requires `write:sensitive`. POST /api/v1/apps/{name}/request-capture/requests/{id}/replay */
       replayCapturedRequest: op("handleReplayCapturedRequest"),
       /** Handles POST .../webhook/deliveries/{did}/replay. Requires `deploy`. POST /api/v1/apps/{name}/pipelines/{pname}/webhook/deliveries/{did}/replay */
       replayPipelineWebhookDelivery: op("handleReplayPipelineWebhookDelivery"),

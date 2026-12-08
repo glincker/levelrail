@@ -40,6 +40,8 @@ func wireRequestInspectorSettings(svc *runtimesettings.Service) {
 			ReplayTimeout:   svc.Duration(ctx, runtimesettings.KeyRequestInspectorReplayTimeout),
 			ReplayMaxBytes:  int64(svc.Int(ctx, runtimesettings.KeyRequestInspectorReplayMaxBytes)),
 			Retention:       svc.Duration(ctx, runtimesettings.KeyRequestInspectorRetention),
+
+			ReplayCredentials: svc.Bool(ctx, runtimesettings.KeyRequestInspectorReplayCredentials),
 		}
 	})
 }
@@ -155,7 +157,7 @@ func (rt *Router) handleReplayCapturedRequest(w http.ResponseWriter, r *http.Req
 	switch {
 	case errors.Is(err, reqinspect.ErrNotFound):
 		writeError(w, http.StatusNotFound, err.Error())
-	case errors.Is(err, reqinspect.ErrTruncated), errors.Is(err, reqinspect.ErrUpgrade), errors.Is(err, reqinspect.ErrTarget):
+	case errors.Is(err, reqinspect.ErrTruncated), errors.Is(err, reqinspect.ErrUpgrade), errors.Is(err, reqinspect.ErrRejected), errors.Is(err, reqinspect.ErrTarget):
 		writeError(w, http.StatusConflict, err.Error())
 	case err != nil:
 		writeError(w, http.StatusBadGateway, err.Error())

@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -922,6 +923,11 @@ func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
 	if g := opts.Hardening.connGuard(); g != nil {
 		handle = append([]any{g}, handle...)
 	}
+	if opts.RequestStats {
+		// Lets the request inspector tell apart what the checks in front turned away.
+		reached := any(ReachedAppHandler{Handler: "levelrail_reached_app"})
+		handle = slices.Insert(handle, len(handle)-1, reached)
+	}
 	// Traffic controls, backend side: cache and path forwarders sit
 	// right before the reverse proxy, behind auth and WAF.
 	streamDelay := opts.Hardening.streamCloseDelay()
@@ -992,7 +998,9 @@ func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
 		handle = r.Maintenance.wrap(handle)
 	}
 	if opts.RequestStats {
-		handle = append([]any{opts.requestStatsHandler(r.Hosts[0])}, handle...)
+		stats := opts.requestStatsHandler(r.Hosts[0])
+		stats.Gated = true
+		handle = append([]any{stats}, handle...)
 	}
 	return handle, nil
 }

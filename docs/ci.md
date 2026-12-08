@@ -527,6 +527,10 @@ weekly sweep.
 Estimated cost is about 55 job minutes on a busy daily run and 300 to 350 on
 the Sunday sweep, about 650 a week, down from about 1,450.
 
+Any run with new commits also gets the `restore-proof` lane: Postgres, MySQL and
+MariaDB are backed up and restored through local disk and MinIO
+(`test/e2e/restore_proof_test.go`, image override `LEVELRAIL_E2E_MINIO_IMAGE`).
+
 How it reports without turning `main` red:
 
 - Every test step has `continue-on-error` and writes `status-<lane>` as an

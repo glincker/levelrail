@@ -43,6 +43,7 @@ export interface ReplayResult extends CapturedMessage {
   status: number
   duration_ms: number
   body_truncated: boolean
+  omitted_headers?: string[]
 }
 
 // ref: 09030ad28bc6

@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"testing/iotest"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -25,10 +26,10 @@ func TestContainerRestorer_Restore_Postgres(t *testing.T) {
 	if rt.gotInputContainer != "db-mydb" {
 		t.Errorf("container = %q, want %q", rt.gotInputContainer, "db-mydb")
 	}
-	if rt.gotStdin != dump {
-		t.Errorf("stdin = %q, want %q", rt.gotStdin, dump)
+	if want := postgresRestoreBegin + dump + "\nCOMMIT;\n"; rt.gotStdin != want {
+		t.Errorf("stdin = %q, want %q", rt.gotStdin, want)
 	}
-	wantCmd := []string{"sh", "-c", `{ echo "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"; cat; } | psql --no-password -v ON_ERROR_STOP=1 --single-transaction -U "$POSTGRES_USER" "$POSTGRES_USER"`}
+	wantCmd := []string{"sh", "-c", `exec psql --no-password -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" "$POSTGRES_USER"`}
 	if !reflect.DeepEqual(rt.gotInputCmd, wantCmd) {
 		t.Errorf("cmd = %v, want %v", rt.gotInputCmd, wantCmd)
 	}
@@ -434,5 +435,36 @@ func TestContainerRestorer_GivesUpWhenServerNeverComesUp(t *testing.T) {
 	}
 	if rt.execWithInputCalls != 0 {
 		t.Fatal("restore ran against a server that was not ready")
+	}
+}
+
+// swallowingRuntime behaves like the Docker client: a failed stdin read just ends the input.
+type swallowingRuntime struct{ *fakeExecRuntime }
+
+func (s swallowingRuntime) ExecWithInput(_ context.Context, _ string, _ []string, stdin io.Reader) (io.ReadCloser, error) {
+	s.callOrder = append(s.callOrder, "ExecWithInput")
+	b, _ := io.ReadAll(stdin)
+	s.gotStdin = string(b)
+	return io.NopCloser(strings.NewReader("")), nil
+}
+
+func TestContainerRestorer_Restore_CutOffDumpFails(t *testing.T) {
+	broken := errors.New("connection reset")
+	for _, engine := range []string{store.EnginePostgres, store.EngineMySQL, store.EngineMariaDB, store.EngineRedis} {
+		t.Run(engine, func(t *testing.T) {
+			rt := swallowingRuntime{&fakeExecRuntime{inspectState: &docker.ContainerState{ID: "c1"}}}
+			r := &ContainerRestorer{Runtime: rt, ReadyTimeout: time.Millisecond, ReadyInterval: time.Millisecond}
+			dump := io.MultiReader(strings.NewReader("INSERT INTO t VALUES (1);\n"), iotest.ErrReader(broken))
+
+			if err := r.Restore(context.Background(), engine, "db-x", dump); !errors.Is(err, broken) {
+				t.Fatalf("Restore() error = %v, want the read error", err)
+			}
+			if strings.Contains(rt.gotStdin, "COMMIT") {
+				t.Errorf("cut off dump was committed: %q", rt.gotStdin)
+			}
+			if rt.gotStartID != "" {
+				t.Error("server was restarted onto a cut off snapshot")
+			}
+		})
 	}
 }

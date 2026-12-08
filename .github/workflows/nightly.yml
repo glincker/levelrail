@@ -246,6 +246,56 @@ jobs:
           retention-days: 7
           overwrite: true
 
+  # Backs up and restores Postgres, MySQL and MariaDB through local disk and
+  # MinIO, one engine at a time. A skipped test counts as a failure.
+  restore-proof:
+    name: Database restore proof
+    needs: check-activity
+    if: needs.check-activity.outputs.has-commits == 'true'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    continue-on-error: true
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+
+      - name: Enable containerd image store for BuildKit's docker exporter
+        run: |
+          sudo mkdir -p /etc/docker
+          echo '{"features":{"containerd-snapshotter":true}}' | sudo tee /etc/docker/daemon.json
+          sudo systemctl restart docker
+
+      - name: Back up and restore every engine
+        id: run
+        continue-on-error: true
+        timeout-minutes: 40
+        run: |
+          set -o pipefail
+          go test -run '^TestRestoreProof_Live_' -count=1 -p 1 -v -timeout=35m ./test/e2e/ | tee restore-proof.log
+          ! grep -q -- '--- SKIP' restore-proof.log
+
+      - name: Record result
+        if: always()
+        env:
+          OUTCOME: ${{ steps.run.outcome }}
+        run: |
+          mkdir -p status
+          echo "restore-proof $OUTCOME" > status/restore-proof.txt
+
+      - name: Upload result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: status-restore-proof
+          path: status/
+          retention-days: 7
+          overwrite: true
+
   # Repeats the packages with a flake history, shuffled, with no reruns, so
   # an intermittent failure shows up here before it shows up on a PR.
   # Non-blocking: its job is to file issues, not to go red.
@@ -440,7 +490,7 @@ jobs:
   # run leaves the nightly-green marker the next daily scope diffs against.
   summary:
     name: Nightly summary
-    needs: [check-activity, full-test, kit-full, vuln-scan, install-sh, flake-sweep, quarantined, flake-report]
+    needs: [check-activity, full-test, kit-full, vuln-scan, restore-proof, install-sh, flake-sweep, quarantined, flake-report]
     if: always() && needs.check-activity.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -475,7 +525,7 @@ jobs:
             [ -n "$lane" ] && expected+=("full-$lane")
           done < <(echo "$MATRIX" | jq -r '.[].lane')
           [ "$KIT" = true ] && expected+=(kit)
-          [ "$HAS_COMMITS" = true ] && expected+=(vuln)
+          [ "$HAS_COMMITS" = true ] && expected+=(vuln restore-proof)
           [ "$INSTALL" = true ] && expected+=(install-0 install-1)
           failed=0
           {

@@ -23,6 +23,8 @@ const ReplayHeader = "X-Request-Replay"
 var (
 	// ErrTruncated means the body was not captured whole, so a replay would differ.
 	ErrTruncated = errors.New("the body of this request was not captured whole, it cannot be replayed")
+	// ErrRejected means the ingress turned the request away before the app.
+	ErrRejected = errors.New("the ingress answered this request itself and it never reached the app, it cannot be replayed")
 	// ErrUpgrade means the request switched protocols.
 	ErrUpgrade = errors.New("upgrade requests such as websockets cannot be replayed")
 	// ErrTarget means the original hostname can no longer be reached as this app.
@@ -37,7 +39,12 @@ type ReplayResult struct {
 	Body       string              `json:"body,omitempty"`
 	BodyNote   string              `json:"body_note,omitempty"`
 	Truncated  bool                `json:"body_truncated"`
+	// OmittedHeaders names the sign-in headers of the original left out of this replay.
+	OmittedHeaders []string `json:"omitted_headers,omitempty"`
 }
+
+// replayWithheld is only resent when the replay credentials setting is on.
+var replayWithheld = []string{"Authorization", "Cookie"}
 
 var replayDropped = []string{
 	"Connection", "Keep-Alive", "Proxy-Connection", "Proxy-Authorization", "Transfer-Encoding", "Upgrade", "Te", "Trailer",
@@ -52,6 +59,8 @@ func (r *Record) replayRefusal() error {
 	switch {
 	case r.Upgrade:
 		return ErrUpgrade
+	case r.Rejected:
+		return ErrRejected
 	case r.Truncated:
 		return ErrTruncated
 	case r.local == "":
@@ -133,6 +142,18 @@ func (s *Store) Replay(ctx context.Context, app, id string, ownerOf func(host st
 	for _, name := range slices.Concat(replayDropped, clientIPHeaders) {
 		req.Header.Del(name)
 	}
+	var omitted []string
+	if !lim.ReplayCredentials {
+		for _, name := range replayWithheld {
+			if req.Header.Get(name) != "" {
+				omitted = append(omitted, name)
+			}
+			req.Header.Del(name)
+		}
+	}
+	if rec.Header.Get("Proxy-Authorization") != "" {
+		omitted = append(omitted, "Proxy-Authorization")
+	}
 	if req.Header.Get("User-Agent") == "" {
 		req.Header.Set("User-Agent", "")
 	}
@@ -152,7 +173,7 @@ func (s *Store) Replay(ctx context.Context, app, id string, ownerOf func(host st
 	}
 	defer func() { _ = resp.Body.Close() }()
 	body, readErr := io.ReadAll(io.LimitReader(resp.Body, lim.ReplayMaxBytes+1))
-	out := ReplayResult{Status: resp.StatusCode, DurationMs: float64(time.Since(start)) / float64(time.Millisecond), Headers: maskHeaders(resp.Header)}
+	out := ReplayResult{Status: resp.StatusCode, DurationMs: float64(time.Since(start)) / float64(time.Millisecond), Headers: maskHeaders(resp.Header), OmittedHeaders: omitted}
 	if int64(len(body)) > lim.ReplayMaxBytes {
 		body, out.Truncated = body[:lim.ReplayMaxBytes], true
 	}

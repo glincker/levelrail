@@ -110,19 +110,19 @@ const (
 	TLSKeyEnvKey  = "tls_key"
 )
 
-// SupportsTLS reports whether engine's managed database gets TLS
-// enabled by this controller (see WithTLS). Scoped to Postgres and
-// Redis for now: both expose an "encrypt without verifying" mode
-// entirely within a standard connection URI (sslmode=require, rediss://)
-// that mainstream client libraries already honor with zero app-side
-// code changes, the "no user action required" bar this feature is held
-// to. The other engines this package reconciles (MySQL, MariaDB,
-// MongoDB, ClickHouse, KeyDB, Dragonfly) don't share that property yet:
-// MongoDB's own tlsAllowInvalidCertificates URI option is a plausible
-// future candidate, Dragonfly refuses TLS without a password here, and MySQL/MariaDB have no
-// driver-agnostic URI knob for "encrypt but don't verify" at all.
+// SupportsTLS reports whether enabling TLS changes engine's injected
+// connection values (scheme, port or query). Self-signed certificates, so
+// clients either skip verification or trust the "tls_ca" field.
+// MySQL, MariaDB and MongoDB are server side only, see ServerTLSEngine.
+// Dragonfly refuses TLS without a password here; Memcached's host:port
+// connection value cannot tell a client to use TLS.
 func SupportsTLS(engine string) bool {
-	return engine == store.EnginePostgres || engine == store.EngineRedis || engine == store.EngineValkey || engine == store.EngineKeyDB
+	switch engine {
+	case store.EnginePostgres, store.EngineRedis, store.EngineValkey, store.EngineKeyDB,
+		store.EngineClickHouse, store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
+		return true
+	}
+	return false
 }
 
 // ServerTLSEngine reports whether the server side of engine can terminate TLS here. Unlike SupportsTLS, MySQL and MariaDB clients opt in themselves, so no URL changes.
@@ -142,6 +142,10 @@ func TLSContainerPort(engine string) (int, bool) {
 		return postgresContainerPort, true
 	case store.EngineRedis, store.EngineValkey, store.EngineKeyDB:
 		return redisTLSContainerPort, true
+	case store.EngineClickHouse:
+		return clickhouseTLSContainerPort, true
+	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
+		return searchLayouts[engine].Port, true
 	default:
 		return 0, false
 	}

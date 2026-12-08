@@ -10,7 +10,8 @@
     "handle": [
       {
         "handler": "request_stats",
-        "key": "app.example.com"
+        "key": "app.example.com",
+        "gated": true
       },
       {
         "handler": "levelrail_redirects",
@@ -208,6 +209,9 @@
             }
           }
         }
+      },
+      {
+        "handler": "levelrail_reached_app"
       },
       {
         "handler": "levelrail_cache",

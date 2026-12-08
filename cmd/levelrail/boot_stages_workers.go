@@ -409,7 +409,7 @@ func (s *bootState) startSchedulers() {
 		}, logger)
 		apiRouter.SetWALShipStatus(walShip)
 		startWhenWork(ctx, logger, "backups", hasScheduledBackups(db), func() {
-			startBackupDrills(ctx, logger, db, newBackupProtection(db, secretsManager, client, backupRunner, logger), alertingEngine)
+			startBackupDrills(ctx, logger, db, newBackupProtection(db, secretsManager, client, routedStorage(agentRegistry), backupRunner, logger), alertingEngine)
 			startBackupCopies(ctx, logger, db, secretsManager, routedStorage(agentRegistry))
 			go func() {
 				if err := scheduler.Run(ctx, backupSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
@@ -543,7 +543,7 @@ func (s *bootState) startSchedulers() {
 
 	startSecretRotation(ctx, logger, db, apiRouter, secretsManager != nil)
 
-	startDatabaseUpgrades(ctx, logger, db, secretsManager, client, engine.Nudge, backupRunner, backupVerifyRunner, alertingDB, deployDispatcher,
+	startDatabaseUpgrades(ctx, logger, db, secretsManager, client, routedStorage(agentRegistry), engine.Nudge, backupRunner, backupVerifyRunner, alertingDB, deployDispatcher,
 		func(nodeID string) bool { return nodeID == "" || (meshCfg != nil && nodeID == meshCfg.localNodeID) }, apiRouter)
 
 	go func() {

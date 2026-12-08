@@ -180,12 +180,24 @@ func TestReplayOnlyReachesTheCapturingListener(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res.Status != http.StatusFound || hits != 1 || gotHost != "web.example.com" || gotAuth != "Bearer original" || gotBody != "payload" {
+	if res.Status != http.StatusFound || hits != 1 || gotHost != "web.example.com" || gotAuth != "" || strings.Join(res.OmittedHeaders, ",") != "Authorization" || gotBody != "payload" {
 		t.Fatalf("replay = %+v host=%q hits=%d", res, gotHost, hits)
 	}
 	if strings.Contains(res.Body+strings.Join(res.Headers["Set-Cookie"], ""), "topsecret") {
 		t.Fatalf("response leaked: %+v", res)
 	}
+	lim := DefaultLimits()
+	lim.ReplayCredentials = true
+	s.limits = func(context.Context) Limits { return lim }
+	res, err = s.Replay(context.Background(), "web", id, func(h string) string { return owner[h] })
+	if err != nil || gotAuth != "Bearer original" || len(res.OmittedHeaders) != 0 {
+		t.Fatalf("opted in replay = %+v auth=%q err=%v", res, gotAuth, err)
+	}
+	s.Records(context.Background(), "web")[0].Rejected = true
+	if _, err := s.Replay(context.Background(), "web", id, func(h string) string { return owner[h] }); !errors.Is(err, ErrRejected) {
+		t.Fatalf("rejected record = %v", err)
+	}
+	s.Records(context.Background(), "web")[0].Rejected = false
 	owner["web.example.com"] = "other"
 	if _, err := s.Replay(context.Background(), "web", id, func(h string) string { return owner[h] }); !errors.Is(err, ErrTarget) {
 		t.Fatalf("moved host = %v", err)

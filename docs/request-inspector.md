@@ -28,7 +28,7 @@ For an app with several services, name one service (`<app>-<service>`).
 
 Method, host, path, query, headers, the request body up to a size limit, the response status and the duration. The body is copied while the app reads it, so streaming and large uploads pass through unchanged. A body that is over the limit, or that the app did not read to the end, is marked truncated.
 
-A websocket or other upgrade is listed without its data, when the connection closes. A long response is listed when it ends.
+A websocket or other upgrade is listed without its data, as soon as the connection switches protocols. A long response is listed when it ends.
 
 Requests are recorded before the app's sign-in and rate checks, so rejected requests appear too. Requests turned away by the instance [firewall](firewall), the platform's own health probes and traffic that does not pass this control plane's ingress are not recorded.
 
@@ -42,13 +42,15 @@ Masking works on names and known patterns. A secret under an ordinary name, or i
 
 ## Replay
 
-Replay sends the request again with its original values, including credentials, to the same hostname on the same ingress listener. You cannot choose a target and redirects are not followed. The response is returned with the same masking and a size limit.
+Replay sends the request again to the same hostname on the same ingress listener. You cannot choose a target and redirects are not followed. The response is returned with the same masking and a size limit.
+
+The visitor's `Authorization` and `Cookie` headers are left out, so an app that needs them answers as to a signed-out visitor. The result names what was left out. To resend them, turn on the `request_inspector.replay_credentials` setting, which asks for confirmation. `Proxy-Authorization` is never resent. Secrets elsewhere in the request (query, body, other headers) are sent as captured.
 
 The app receives an `X-Request-Replay` header. The request arrives from the control plane's own address, and client address headers (`X-Forwarded-For`, `X-Real-Ip`, `Cf-Connecting-Ip`, `True-Client-Ip`, `X-Client-Ip` and the ones in `APP_INGRESS_CLIENT_IP_HEADERS`) are removed.
 
 A replay does not pass the geo or address rules the original client faced. A request that those rules blocked can reach the app when replayed, so look at the captured status before replaying.
 
-A replay is refused when the body is truncated, for upgrade requests, and when the hostname no longer belongs to the app. Replaying can repeat side effects such as charges or emails.
+A replay is refused when the body is truncated, for upgrade requests, when the ingress answered the request itself (a sign-in, rate, firewall, redirect or maintenance rule), and when the hostname no longer belongs to the app. Replaying can repeat side effects such as charges or emails.
 
 ## Access
 
@@ -57,7 +59,7 @@ A replay is refused when the body is truncated, for upgrade requests, and when t
 | List and show | `read:sensitive` |
 | Start, stop, replay | `write:sensitive` |
 
-Start, stop and replay are written to the [audit log](audit-log).
+Start, stop and replay are written to the [audit log](audit-log). A replay carries the action `request_capture.replay`.
 
 ## Limits
 
@@ -73,3 +75,4 @@ These are runtime settings and apply without a restart.
 | `request_inspector.retention` | 15m |
 | `request_inspector.replay_timeout` | 30s |
 | `request_inspector.replay_max_bytes` | 65536 |
+| `request_inspector.replay_credentials` | false |

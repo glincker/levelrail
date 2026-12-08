@@ -92,6 +92,13 @@ function DetailBody({
               {t('ms', { value: Math.round(result.duration_ms) })}
             </span>
           </div>
+          {result.omitted_headers?.length ? (
+            <p className="text-sm text-muted-foreground">
+              {t('replay.omitted', {
+                headers: result.omitted_headers.join(', '),
+              })}
+            </p>
+          ) : null}
           <CapturedMessageView
             message={result}
             truncated={result.body_truncated}

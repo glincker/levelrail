@@ -6,6 +6,7 @@ const (
 	KeyContainerChangesMaxStats   = "containers.changes_max_stat_calls"
 	KeyContainerChangesTimeout    = "containers.changes_timeout_seconds"
 	KeyContainerChangesMaxRaw     = "containers.changes_max_raw_changes"
+	KeyContainerChangesCodeRoots  = "containers.changes_code_roots"
 )
 
 func init() {
@@ -30,4 +31,10 @@ func init() {
 		Title:       "Container changes: examined changes",
 		Description: "Most changed paths examined per container, from 100 to 200000. A larger diff is reported as truncated and incomplete.",
 	}, 100, 200000)
+	Register(Definition{
+		Key: KeyContainerChangesCodeRoots, Category: CategorySecurity, Kind: KindStringList, Env: "APP_CONTAINER_CHANGES_CODE_ROOTS", Apply: ApplyLive,
+		Default: "/app,/code,/opt,/srv,/usr/src/app,/usr/share/nginx/html,/var/www", CheckItem: absRootCheck,
+		Title:       "Container changes: code directories",
+		Description: "When an image sets no working directory, code files added under these directories, or directly in /, are flagged.",
+	})
 }

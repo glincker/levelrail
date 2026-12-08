@@ -145,3 +145,16 @@ func TestAnalyzeStartupRewriteIsListedNotFlagged(t *testing.T) {
 		t.Fatalf("entries = %+v", rep.Entries)
 	}
 }
+
+func TestAnalyzeAddedCodeWithoutWorkingDir(t *testing.T) {
+	changes := []Change{add("/var/www/shell.php"), add("/drop.sh"), add("/home/u/a.py")}
+	stats := statOf(map[string]FileStat{"/var/www/shell.php": file(0o644), "/drop.sh": file(0o644), "/home/u/a.py": file(0o644)})
+	lim := roomy
+	lim.CodeRoots = []string{"/var/www"}
+	for _, dir := range []string{"", "/"} {
+		check(t, Analyze(context.Background(), changes, Layout{WorkingDir: dir}, stats, lim), map[string][]Reason{
+			"/var/www/shell.php": {ReasonAddedCode}, "/drop.sh": {ReasonAddedCode},
+		})
+	}
+	check(t, Analyze(context.Background(), changes, Layout{WorkingDir: "/app"}, stats, lim), map[string][]Reason{})
+}

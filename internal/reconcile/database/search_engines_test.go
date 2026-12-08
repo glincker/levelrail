@@ -320,7 +320,7 @@ func TestSearchEngineAddressing(t *testing.T) {
 		if k, ok := PasswordSecretKey(tc.engine); !ok || k != tc.key {
 			t.Errorf("PasswordSecretKey(%s) = %q, %v", tc.engine, k, ok)
 		}
-		if SupportsField(tc.engine, "username") || SupportsField(tc.engine, "database") || !SupportsField(tc.engine, "password") || SupportsTLS(tc.engine) {
+		if SupportsField(tc.engine, "username") || SupportsField(tc.engine, "database") || !SupportsField(tc.engine, "password") || !SupportsTLS(tc.engine) {
 			t.Errorf("field support for %s is wrong", tc.engine)
 		}
 	}

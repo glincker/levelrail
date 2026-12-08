@@ -773,6 +773,10 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		} else if creds != nil {
 			opts = append(opts, database.WithMongoDBCredentials(creds))
 		}
+		// DocumentDB's gateway manages its own certificate.
+		if desired.Engine == store.EngineMongoDB {
+			opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
+		}
 	case store.EngineMariaDB:
 		creds, err := mariadbCredentialsFor(ctx, deps.secretsManager, desired.Name)
 		if err != nil {
@@ -790,6 +794,7 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		} else if creds != nil {
 			opts = append(opts, database.WithClickHouseCredentials(creds))
 		}
+		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
 	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
 		creds, err := apiKeyCredentialsFor(ctx, deps.secretsManager, desired.Name, desired.Engine)
 		if err != nil {
@@ -798,6 +803,7 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		} else if creds != nil {
 			opts = append(opts, database.WithAPIKeyCredentials(creds))
 		}
+		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
 	}
 	return opts
 }

@@ -65,9 +65,9 @@ func TestSpoolImportBody_OverCapAndCutOffNeverYieldASpool(t *testing.T) {
 // importFakeRuntime answers the emptiness probe and records the restore stream.
 type importFakeRuntime struct {
 	*fakeExecAppRuntime
-	probe     string
-	restores  int
-	restoredN int
+	probe    string
+	restores int
+	restored string
 }
 
 func (f *importFakeRuntime) Exec(context.Context, string, []string) (io.ReadCloser, error) {
@@ -76,9 +76,14 @@ func (f *importFakeRuntime) Exec(context.Context, string, []string) (io.ReadClos
 
 func (f *importFakeRuntime) ExecWithInput(_ context.Context, _ string, _ []string, in io.Reader) (io.ReadCloser, error) {
 	f.restores++
-	n, _ := io.Copy(io.Discard, in)
-	f.restoredN = int(n)
+	b, _ := io.ReadAll(in)
+	f.restored = string(b)
 	return io.NopCloser(strings.NewReader("")), nil
+}
+
+// replacedWith reports whether the restore stream carries dump and leaves other schemas alone.
+func (f *importFakeRuntime) replacedWith(dump string) bool {
+	return strings.Contains(f.restored, dump) && !strings.Contains(f.restored, "lo_unlink")
 }
 
 func newImportFixture(t *testing.T, probe string) (*Router, *store.DB, *importFakeRuntime, string) {
@@ -113,8 +118,8 @@ func TestDatabaseImport_NonEmptyNeedsForceAndAudits(t *testing.T) {
 		t.Fatalf("force without confirm = %d restores=%d, want 400 and no restore", rec.Code, fake.restores)
 	}
 	rec := incTokenPost(rt, tok, path+"?force=true&confirm=main", canary)
-	if rec.Code != http.StatusOK || fake.restores != 1 || fake.restoredN != len(canary) {
-		t.Fatalf("force = %d restores=%d bytes=%d body=%s", rec.Code, fake.restores, fake.restoredN, rec.Body.String())
+	if rec.Code != http.StatusOK || fake.restores != 1 || !fake.replacedWith(canary) {
+		t.Fatalf("force = %d restores=%d stream=%q body=%s", rec.Code, fake.restores, fake.restored, rec.Body.String())
 	}
 	var res databaseImportResource
 	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || !res.Replaced || res.Bytes != int64(len(canary)) {

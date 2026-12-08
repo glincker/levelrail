@@ -57,6 +57,8 @@ type ReplayedResponse struct {
 	Body       string              `json:"body,omitempty"`
 	BodyNote   string              `json:"body_note,omitempty"`
 	Truncated  bool                `json:"body_truncated"`
+	// OmittedHeaders names the original sign-in headers the replay left out.
+	OmittedHeaders []string `json:"omitted_headers,omitempty"`
 }
 
 func requestCapturePath(app string) string {

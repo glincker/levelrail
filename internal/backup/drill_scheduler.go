@@ -337,7 +337,7 @@ func (s *DrillScheduler) sweepInterrupted(ctx context.Context) error {
 
 func (s *DrillScheduler) settle(ctx context.Context, h store.BackupHistory) error {
 	finished := s.now().UTC().Format(time.RFC3339)
-	dest, err := resolveTargetDestination(ctx, s.Store, s.Secrets, h.TargetID)
+	dest, err := resolveCopyDestination(ctx, s.Store, s.Secrets, h.TargetID)
 	if err != nil {
 		return s.Store.FinishBackupHistory(ctx, h.ID, store.BackupStatusFailed, 0, "", "interrupted: backup target is not reachable to settle it: "+err.Error(), finished)
 	}

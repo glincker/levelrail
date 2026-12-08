@@ -237,6 +237,9 @@ func (rt *Router) handleSetAppSleep(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if req.IdleMinutes > 0 && prev.IdleMinutes == req.IdleMinutes {
+		rt.recordSleepChange(r.Context(), name, prev, actor)
+	}
 	rt.syncPortWake(r.Context())
 	rt.writeSleepResource(w, r, svc)
 }
@@ -673,4 +676,24 @@ func (rt *Router) handleSleepAppNow(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.writeSleepResource(w, r, svc)
+}
+
+// recordSleepChange adds a history row when the sleep mode or waking screen differs from prev.
+func (rt *Router) recordSleepChange(ctx context.Context, name string, prev store.AppSleep, actor string) {
+	cur, err := rt.appSleep.GetAppSleep(ctx, name)
+	if err != nil {
+		rt.logger.Warn("api: read app sleep after change", slog.String("name", name), slog.String("error", err.Error()))
+		return
+	}
+	var parts []string
+	if cur.Mode != prev.Mode {
+		parts = append(parts, "mode: "+cur.Mode)
+	}
+	if cur.WakingScreen != prev.WakingScreen {
+		parts = append(parts, "waking screen: "+cur.WakingScreen)
+	}
+	if len(parts) == 0 {
+		return
+	}
+	rt.recordSleepEvent(ctx, store.SleepEvent{ServiceName: name, Kind: store.SleepEventChanged, At: time.Now(), Reason: store.SleepReasonAPI, IdleMinutes: cur.IdleMinutes, Actor: actor, Detail: strings.Join(parts, ", ")})
 }

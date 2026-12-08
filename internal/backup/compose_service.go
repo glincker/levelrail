@@ -47,14 +47,14 @@ var composePostgresDumpCmd = []string{"sh", "-c",
 // Without a named database the whole server is dumped.
 var composeMySQLDumpCmd = []string{"sh", "-c",
 	`export MYSQL_PWD="${MYSQL_ROOT_PASSWORD:-$MARIADB_ROOT_PASSWORD}"; ` +
-		`if [ -n "$MYSQL_DATABASE" ]; then exec mysqldump -uroot --databases "$MYSQL_DATABASE"; fi; ` +
-		`exec mysqldump -uroot --all-databases`}
+		`if [ -n "$MYSQL_DATABASE" ]; then exec mysqldump -uroot --routines --events --databases "$MYSQL_DATABASE"; fi; ` +
+		`exec mysqldump -uroot --routines --events --all-databases`}
 
 var composeMariaDBDumpCmd = []string{"sh", "-c",
 	`export MYSQL_PWD="${MARIADB_ROOT_PASSWORD:-$MYSQL_ROOT_PASSWORD}"; ` +
 		`D="${MARIADB_DATABASE:-$MYSQL_DATABASE}"; ` +
-		`if [ -n "$D" ]; then exec mariadb-dump -uroot --databases "$D"; fi; ` +
-		`exec mariadb-dump -uroot --all-databases`}
+		`if [ -n "$D" ]; then exec mariadb-dump -uroot --routines --events --databases "$D"; fi; ` +
+		`exec mariadb-dump -uroot --routines --events --all-databases`}
 
 // ComposeDumpCmd returns the in-container dump command for a compose
 // database service, or an error for an engine not supported here.

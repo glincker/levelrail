@@ -27,6 +27,8 @@ type Limits struct {
 	ReplayTimeout   time.Duration
 	ReplayMaxBytes  int64
 	Retention       time.Duration
+	// ReplayCredentials resends the visitor's Authorization and Cookie headers.
+	ReplayCredentials bool
 }
 
 // DefaultLimits matches the defaults of the request_inspector runtime settings.
@@ -82,6 +84,8 @@ type Record struct {
 	Replayed  bool
 	Status    int
 	Duration  time.Duration
+	// Rejected means the ingress answered itself and the app never saw the request.
+	Rejected bool
 
 	routeKey string
 	local    string
@@ -438,6 +442,13 @@ func isUpgrade(r *http.Request) bool {
 		return true
 	}
 	return r.Header.Get("Upgrade") != "" && strings.Contains(strings.ToLower(strings.Join(r.Header.Values("Connection"), ",")), "upgrade")
+}
+
+// MarkRejected records that the request never reached the app.
+func (c *Capture) MarkRejected() {
+	if c != nil && !c.done {
+		c.record.Rejected = true
+	}
 }
 
 // Finish stores the record with the response outcome, unless the capture was stopped meanwhile.

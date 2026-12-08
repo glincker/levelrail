@@ -67,6 +67,7 @@ func (rt *Router) handleGetAppContainerChanges(w http.ResponseWriter, r *http.Re
 		MaxEntries: settings.Limit(r.Context(), runtimesettings.KeyContainerChangesMaxEntries),
 		MaxStats:   settings.Limit(r.Context(), runtimesettings.KeyContainerChangesMaxStats),
 		MaxChanges: settings.Limit(r.Context(), runtimesettings.KeyContainerChangesMaxRaw),
+		CodeRoots:  settings.List(r.Context(), runtimesettings.KeyContainerChangesCodeRoots),
 	}
 	deadline := time.Now().Add(timeout)
 	ctx, cancel := context.WithDeadline(r.Context(), deadline)

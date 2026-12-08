@@ -216,7 +216,7 @@ func (c *Controller) reconcileSearchEngine(ctx context.Context, desired *store.D
 	}
 	l := searchLayouts[desired.Engine]
 	env := searchEngineEnv(desired.Engine, c.apiKeyCreds.Key)
-	return c.reconcileEngine(ctx, desired, env, nil, l.VolumePath, l.Port, nil, searchEngineSpec(desired.Engine))
+	return c.reconcileEngine(ctx, desired, env, nil, l.VolumePath, l.Port, c.tls, searchEngineSpec(desired.Engine), searchTLSSpec(desired.Engine, c.tls))
 }
 
 // ScratchSearchSpec configures a disposable restore target for engine (a

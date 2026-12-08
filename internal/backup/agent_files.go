@@ -200,6 +200,23 @@ func (r Routed) List(ctx context.Context, dest Destination, prefix string) ([]Re
 	return objs, nil
 }
 
+// Head implements ObjectProber for every destination kind, so drills are not limited to S3.
+func (r Routed) Head(ctx context.Context, dest Destination, key string) (ObjectInfo, error) {
+	if !dest.IsLocal() && !dest.IsWebDAV() && !dest.IsSFTP() && !dest.IsAgent() {
+		return S3Prober{}.Head(ctx, dest, key)
+	}
+	objs, err := r.List(ctx, dest, key)
+	if err != nil {
+		return ObjectInfo{}, fmt.Errorf("backup: head %q: %w", key, err)
+	}
+	for _, o := range objs {
+		if o.Key == key {
+			return ObjectInfo{Exists: true, Size: o.Size}, nil
+		}
+	}
+	return ObjectInfo{}, nil
+}
+
 // Test implements Tester with a write, read back and delete of a tiny object.
 func (r Routed) Test(ctx context.Context, dest Destination) error {
 	if dest.IsLocal() {

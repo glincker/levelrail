@@ -15,7 +15,7 @@ func (rt *Router) registerRequestInspectorRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/request-capture", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleStopRequestCapture))
 	// One captured request with masked headers, query and body.
 	mux.HandleFunc("GET /api/v1/apps/{name}/request-capture/requests/{id}", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleGetCapturedRequest))
-	// Resend one captured request, with its original values, to the hostname of this app that received it.
+	// Resend one captured request, as captured but without sign-in headers by default, to the hostname of this app that received it.
 	// No target can be given and redirects are not followed. 409 when the request cannot be replayed.
 	mux.HandleFunc("POST /api/v1/apps/{name}/request-capture/requests/{id}/replay", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleReplayCapturedRequest))
 }
