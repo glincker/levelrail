@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -97,9 +98,9 @@ export function AppVolumeGrowSection({
       <CardHeader>
         <CardTitle>{t('volumeGrow.title')}</CardTitle>
         {list.length > 1 ? (
-          <select
+          <NativeSelect
             aria-label={t('volumeFiles.volume')}
-            className="w-fit rounded-md border bg-background px-2 py-1 text-sm"
+            className="w-fit"
             value={current.name}
             onChange={(e) => setPicked(e.target.value)}
           >
@@ -108,7 +109,7 @@ export function AppVolumeGrowSection({
                 {v.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         ) : null}
       </CardHeader>
       <CardContent>

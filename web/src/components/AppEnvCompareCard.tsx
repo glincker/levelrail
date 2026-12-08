@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeftRightGlassIcon } from '@thesvg/ui-react'
@@ -47,8 +48,7 @@ export function AppEnvCompareCard({ app }: { app: AppDetail }) {
       <CardContent className="space-y-3">
         <label className="flex items-center gap-2 text-xs text-muted-foreground">
           {t('envCompare.pick')}
-          <select
-            className="rounded-md border border-input bg-background px-2 py-1.5 text-sm text-foreground"
+          <NativeSelect
             value={other}
             onChange={(e) => setOther(e.target.value)}
           >
@@ -61,7 +61,7 @@ export function AppEnvCompareCard({ app }: { app: AppDetail }) {
                   {a.name}
                 </option>
               ))}
-          </select>
+          </NativeSelect>
         </label>
         {diff.data ? (
           <div role="status">

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -47,18 +48,17 @@ export function PipelineInsightsCard({
           {t('insights.title')}
         </h2>
         {pipelines.length > 1 ? (
-          <select
+          <NativeSelect
             aria-label={t('insights.pipeline')}
             value={name}
             onChange={(e) => setPicked(e.target.value)}
-            className="h-8 rounded-md border border-input bg-background px-2 text-sm"
           >
             {pipelines.map((p) => (
               <option key={p.id} value={p.name}>
                 {p.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         ) : null}
       </div>
       <div className="mt-3 space-y-4">

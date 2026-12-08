@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -79,8 +80,8 @@ function CreateDialog({
             setName(e.target.value)
           }}
         />
-        <select
-          className="h-9 w-full rounded-md border border-border bg-background px-2 text-sm"
+        <NativeSelect
+          className="w-full"
           value={engine}
           aria-label={t('services.rds.engine')}
           onChange={(e) => {
@@ -92,7 +93,7 @@ function CreateDialog({
               {e}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         <Input
           value={cls}
           aria-label={t('services.rds.class')}

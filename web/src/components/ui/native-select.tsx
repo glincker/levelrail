@@ -7,7 +7,7 @@ function NativeSelect({ className, ...props }: React.ComponentProps<'select'>) {
     <select
       data-slot="native-select"
       className={cn(
-        'h-(--glinr-control-h) rounded-(--glinr-radius-control) border border-input bg-background px-2 text-sm text-foreground [color-scheme:light] focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 dark:bg-input/30 dark:[color-scheme:dark] [&_option]:bg-popover [&_option]:text-popover-foreground',
+        'h-(--glinr-control-h) rounded-(--glinr-radius-control) border border-input bg-(--glinr-surface-raised) pr-2.5 pl-3 text-sm text-foreground shadow-[var(--glinr-elev-1)] transition-colors hover:bg-accent [color-scheme:light] focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 dark:[color-scheme:dark] [&_option]:bg-popover [&_option]:text-popover-foreground',
         className,
       )}
       {...props}

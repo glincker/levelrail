@@ -61,7 +61,7 @@ func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, ne
 	}
 	start := time.Now()
 	inspect := reqinspect.Default()
-	if inspect.Replaying() && !inspect.ReplayAllowed(r, m.App) {
+	if !inspect.ReplayAllowed(r, m.App) {
 		return caddyhttp.Error(http.StatusMisdirectedRequest, errReplayMisdirected)
 	}
 	// Snapshot before correlation ids are added, so the record is what the client sent.

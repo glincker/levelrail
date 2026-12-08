@@ -94,6 +94,8 @@ Status updates on the reconcile pass, so it can lag by one interval.
 
 The container runs on its own network, `Levelrail-cloudflared-edge` (`<Brand>-cloudflared-edge`, the product name with its capital letter, as network names are case sensitive), and has `host.docker.internal` mapped to the host gateway. No other container can be attached to that network through Levelrail, and traffic between containers on it is off. A tunnel created by an earlier release is recreated on it once. Point the public hostname at the ingress through that name, for example `https://host.docker.internal:443` with the origin server name set to your domain. Use your ingress port if you changed it.
 
+To publish an app under a second hostname, one the app does not list as a domain, set both **HTTP Host Header** and **Origin Server Name** in the route's additional settings to a domain the app already serves with a certificate. Leave certificate verification on.
+
 A service that listens on `127.0.0.1` only (the dashboard does by default when `APP_DASHBOARD_URL` is `https`) is not reachable from the connector. Route through the ingress, or set `APP_CLOUDFLARED_NETWORK=host` on the control plane and use `http://localhost:PORT`. Host networking lets the connector reach every loopback service on the machine, and an enforcing Docker guard also needs `APP_DOCKER_GUARD_ALLOW_HOST_NETWORK=true`.
 
 ## Upgrading from an earlier release

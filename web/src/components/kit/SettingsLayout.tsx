@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import {
   useCallback,
   useEffect,
@@ -122,17 +123,17 @@ export function SectionNav({
       <div className="xl:hidden">
         <label className="flex items-center gap-2 text-xs text-muted-foreground">
           <span>{jump}</span>
-          <select
+          <NativeSelect
             value={active}
             onChange={onSelect}
-            className="h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-w-0 flex-1"
           >
             {items.map((it) => (
               <option key={it.id} value={it.id}>
                 {it.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
       </div>
       <nav

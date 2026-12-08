@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -47,18 +48,17 @@ export default function RuntimeOptionsPanel({
       {services.length > 1 && (
         <div className="flex items-center gap-2">
           <Label htmlFor={selectId}>{t('service')}</Label>
-          <select
+          <NativeSelect
             id={selectId}
             value={service}
             onChange={(e) => setPicked(e.target.value)}
-            className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
           >
             {services.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       )}
       <RuntimeOptionsCard key={service} appName={appName} service={service} />
@@ -333,18 +333,17 @@ function RuntimeOptionsForm({
               <Label htmlFor={`${base}-volume_overlap`}>
                 {t('overlap.label')}
               </Label>
-              <select
+              <NativeSelect
                 id={`${base}-volume_overlap`}
                 value={overlap}
                 onChange={(e) => setOverlap(e.target.value as OverlapChoice)}
                 disabled={!writable || save.isPending}
                 aria-describedby={`${base}-volume_overlap-msg`}
-                className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
               >
                 <option value="default">{t('overlap.default')}</option>
                 <option value="stop">{t('overlap.stop')}</option>
                 <option value="keep">{t('overlap.keep')}</option>
-              </select>
+              </NativeSelect>
               {typeof stopFirstDefault === 'boolean' && (
                 <span className="text-xs text-muted-foreground">
                   {t('overlap.instanceDefault', {

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DatabaseGlassIcon, LockGlassIcon } from '@thesvg/ui-react'
@@ -10,7 +11,6 @@ import {
 } from '@/components/ui/collapsible'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { cn } from '@/lib/utils'
 import { useDatabaseNameFree } from '../../../hooks/useDatabaseNameFree'
 import { editsFromAnalysis, type DatabaseEdit } from '../../../lib/newApp'
 import { useBackupTargetsOptional } from '../../../queries/backupTargets'
@@ -252,12 +252,10 @@ export function DatabaseSection({
                   {t('importDatabase.existingNone')}
                 </FieldDescription>
               ) : (
-                <select
+                <NativeSelect
                   id="repo-db-existing"
                   value={existingName}
-                  className={cn(
-                    'h-9 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm',
-                  )}
+                  className="w-full min-w-0"
                   onChange={(e) => {
                     setExistingName(e.target.value)
                   }}
@@ -268,7 +266,7 @@ export function DatabaseSection({
                       {d.name} ({d.engine})
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               )}
             </Field>
           ) : null}

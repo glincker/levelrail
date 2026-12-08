@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SearchGlassIcon, XGlassIcon } from '@thesvg/ui-react'
@@ -218,8 +219,7 @@ export function ImagesSection({
                   </div>
                   <label className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
                     {t('filters.sort')}
-                    <select
-                      className="h-8 rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    <NativeSelect
                       value={sort}
                       onChange={(e) => {
                         setSort(e.target.value === 'age' ? 'age' : 'size')
@@ -227,7 +227,7 @@ export function ImagesSection({
                     >
                       <option value="size">{t('filters.sortSize')}</option>
                       <option value="age">{t('filters.sortAge')}</option>
-                    </select>
+                    </NativeSelect>
                   </label>
                 </div>
                 {visible.length === 0 ? (

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -178,9 +179,9 @@ export function AppVolumeFilesSection({
       <CardHeader>
         <CardTitle>{t('volumeFiles.title')}</CardTitle>
         {list.length > 1 ? (
-          <select
+          <NativeSelect
             aria-label={t('volumeFiles.volume')}
-            className="w-fit rounded-md border bg-background px-2 py-1 text-sm"
+            className="w-fit"
             value={current.name}
             onChange={(e) => setPicked(e.target.value)}
           >
@@ -189,7 +190,7 @@ export function AppVolumeFilesSection({
                 {v.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         ) : null}
       </CardHeader>
       <CardContent>

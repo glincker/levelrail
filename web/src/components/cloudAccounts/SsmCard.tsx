@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -40,9 +41,9 @@ function RunPanel({
       >
         <label className="text-xs text-muted-foreground">
           {t('services.ssm.instance')}
-          <select
+          <NativeSelect
             value={instance}
-            className="mt-1 block h-8 rounded-md border border-input bg-background px-2 font-mono text-xs"
+            className="mt-1 block h-8 font-mono text-xs"
             onChange={(e) => {
               setInstance(e.target.value)
             }}
@@ -52,7 +53,7 @@ function RunPanel({
                 {i}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         <label className="min-w-40 flex-1 text-xs text-muted-foreground">
           {t('services.ssm.command')}

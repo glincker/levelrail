@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -15,9 +16,6 @@ import type {
 const SCOPES: CostBudgetScope[] = ['project', 'tag', 'app']
 const ACTIONS: CostBudgetAction[] = ['none', 'throttle', 'pause']
 const DEFAULT_THRESHOLDS = '50, 80, 100'
-const SELECT_CLASS =
-  'h-9 w-full rounded-md border border-input bg-background px-2 text-sm'
-
 function parseThresholds(raw: string): number[] | null {
   const parts = raw
     .split(',')
@@ -104,21 +102,21 @@ export function AddCostBudget() {
         </div>
         <div className="space-y-1">
           <Label htmlFor={ids.scope}>{t('budgets.scope')}</Label>
-          <select
+          <NativeSelect
             id={ids.scope}
             value={scope}
             onChange={(e) => {
               setScope(e.target.value as CostBudgetScope)
               setValue('')
             }}
-            className={SELECT_CLASS}
+            className="w-full"
           >
             {SCOPES.map((s) => (
               <option key={s} value={s}>
                 {t(`budgets.scopes.${s}`)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div className="space-y-1">
           <Label htmlFor={ids.value}>{t(`budgets.target.${scope}`)}</Label>
@@ -129,11 +127,11 @@ export function AddCostBudget() {
               onChange={(e) => setValue(e.target.value)}
             />
           ) : (
-            <select
+            <NativeSelect
               id={ids.value}
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              className={SELECT_CLASS}
+              className="w-full"
             >
               <option value="" />
               {scope === 'project'
@@ -147,7 +145,7 @@ export function AddCostBudget() {
                       {a.name}
                     </option>
                   ))}
-            </select>
+            </NativeSelect>
           )}
         </div>
       </div>
@@ -174,18 +172,18 @@ export function AddCostBudget() {
         </div>
         <div className="space-y-1">
           <Label htmlFor={ids.action}>{t('budgets.action')}</Label>
-          <select
+          <NativeSelect
             id={ids.action}
             value={action}
             onChange={(e) => setAction(e.target.value as CostBudgetAction)}
-            className={SELECT_CLASS}
+            className="w-full"
           >
             {ACTIONS.map((a) => (
               <option key={a} value={a}>
                 {t(`budgets.actions.${a}`)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       </div>
       <p className="text-xs text-muted-foreground">{t('budgets.actionHint')}</p>

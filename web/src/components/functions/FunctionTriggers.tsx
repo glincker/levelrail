@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -213,8 +214,7 @@ export function FunctionTriggers({
             <h2 id="triggers-title" className="text-base font-semibold">
               {t('triggers.title')}
             </h2>
-            <select
-              className="rounded-md border bg-background px-2 py-1 text-sm"
+            <NativeSelect
               aria-label={t('triggers.pick')}
               value={name}
               onChange={(e) => {
@@ -226,7 +226,7 @@ export function FunctionTriggers({
                   {fn.name}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <WebhookCard key={name} name={name} />
         </section>

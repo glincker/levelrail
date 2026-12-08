@@ -282,3 +282,16 @@ func TestRetentionBudgetAndLockFreePath(t *testing.T) {
 		t.Fatalf("kept after retention: %d sessions, %d bytes", len(s.sessions), s.total)
 	}
 }
+
+func TestReplayMarkerFromAClientIsDropped(t *testing.T) {
+	t.Parallel()
+	s := &Store{}
+	r := httptest.NewRequest(http.MethodGet, "http://app.example.com/", nil)
+	r.Header.Set(ReplayHeader, "forged")
+	if !s.ReplayAllowed(r, "web") {
+		t.Fatal("a forged marker must not block the request")
+	}
+	if got := r.Header.Get(ReplayHeader); got != "" {
+		t.Fatalf("forged marker forwarded: %q", got)
+	}
+}

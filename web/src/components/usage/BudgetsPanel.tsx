@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TrashGlassIcon } from '@thesvg/ui-react'
@@ -114,11 +115,11 @@ function AddBudget() {
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="space-y-1">
           <Label htmlFor={targetId}>{t('budgets.target')}</Label>
-          <select
+          <NativeSelect
             id={targetId}
             value={target}
             onChange={(e) => setTarget(e.target.value)}
-            className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+            className="w-full"
           >
             <option value="" />
             {options.map((o) => (
@@ -126,7 +127,7 @@ function AddBudget() {
                 {o.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div className="space-y-1">
           <Label htmlFor={monthlyId}>{t('budgets.monthly')}</Label>

@@ -63,7 +63,8 @@ func (r *Record) replayRefusal() error {
 // Replaying reports whether any replay is in flight, so the request path can skip the check.
 func (s *Store) Replaying() bool { return s.replaying.Load() > 0 }
 
-// ReplayAllowed is false when a replay reached a route owned by another app, for example after a domain moved.
+// ReplayAllowed is false when a replay reached another app's route, for example after a domain moved.
+// A marker this process did not issue is dropped, so a client cannot pass itself off as a replay.
 func (s *Store) ReplayAllowed(r *http.Request, owner string) bool {
 	nonce := r.Header.Get(ReplayHeader)
 	if nonce == "" {
@@ -72,7 +73,11 @@ func (s *Store) ReplayAllowed(r *http.Request, owner string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	app, pending := s.replays[nonce]
-	return !pending || app == owner
+	if !pending {
+		r.Header.Del(ReplayHeader)
+		return true
+	}
+	return app == owner
 }
 
 // Replay resends a captured request through the ingress listener that first received it.

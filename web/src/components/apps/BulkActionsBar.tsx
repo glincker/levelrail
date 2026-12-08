@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import '@/styles/material.css'
 import { useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -369,11 +370,11 @@ export function BulkActionsBar({
             disabled={!canAct}
             onApplied={onClear}
           />
-          <select
+          <NativeSelect
             aria-label={t('bulkBar.more')}
             value={more}
             disabled={!canAct}
-            className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+
             onChange={(e) => {
               setMore(e.target.value as BulkAction | '')
               setValue('')
@@ -387,7 +388,7 @@ export function BulkActionsBar({
                   : t(`bulkBar.action.${m.value}`)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
           {moreSpec?.needsValue ? (
             <Input
               value={value}

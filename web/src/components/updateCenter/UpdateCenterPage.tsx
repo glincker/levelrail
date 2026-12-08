@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon, RestoreGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -22,9 +23,6 @@ interface Props {
   onSearchChange: (next: UpdateCenterSearch) => void
 }
 
-const SELECT_CLASS =
-  'h-9 min-w-0 rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-
 function Filters({
   data,
   search,
@@ -37,8 +35,8 @@ function Filters({
     <div className="flex flex-wrap items-end gap-3">
       <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted-foreground sm:flex-none">
         {t('filter.class')}
-        <select
-          className={SELECT_CLASS}
+        <NativeSelect
+          className="min-w-0"
           value={search.class ?? ''}
           onChange={(e) => {
             onSearchChange(
@@ -54,12 +52,12 @@ function Filters({
               {`${t(`class.${id}`)} (${String(pendingOf(id))})`}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </label>
       <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted-foreground sm:flex-none">
         {t('filter.risk')}
-        <select
-          className={SELECT_CLASS}
+        <NativeSelect
+          className="min-w-0"
           value={search.risk ?? ''}
           onChange={(e) => {
             onSearchChange(
@@ -73,7 +71,7 @@ function Filters({
               {t(`risk.${id}`)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </label>
       <p role="status" className="text-sm sm:ml-auto">
         <span className="font-medium">

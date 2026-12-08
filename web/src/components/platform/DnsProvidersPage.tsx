@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -158,9 +159,9 @@ export function DnsProvidersPage() {
           <h2 id="dnsp-zones" className="text-sm font-medium">
             {t('zones.heading')}
           </h2>
-          <select
+          <NativeSelect
             aria-label={t('zones.filter')}
-            className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+
             value={filter}
             onChange={(e) => setFilter(e.target.value as 'all' | ProviderId)}
           >
@@ -170,7 +171,7 @@ export function DnsProvidersPage() {
                 {t(`providers.${id}`)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         {zonesQuery.error && forbidden(zonesQuery.error) ? (
           <div role="status" className="space-y-0.5 text-sm">

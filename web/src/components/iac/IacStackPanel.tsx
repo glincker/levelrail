@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -50,21 +51,20 @@ export function IacStackPanel() {
         <label htmlFor={selectId} className="sr-only">
           {t('iacStudio.stack.pick')}
         </label>
-        <select
+        <NativeSelect
           id={selectId}
           value={name}
           onChange={(e) => {
             setPicked(e.target.value)
             setRevision(null)
           }}
-          className="h-8 rounded-md border bg-background px-2 text-sm"
         >
           {list.map((s) => (
             <option key={s.name} value={s.name}>
               {s.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         <DriftBadge drift={stack?.drift} />
         {stack?.drift?.status === 'drifted' && stack.latest_revision > 0 ? (
           <Button

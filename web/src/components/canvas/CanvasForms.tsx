@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -20,9 +21,6 @@ import {
   type DraftEngine,
   type NameError,
 } from '../../lib/canvasDraft'
-
-const SELECT_CLASS =
-  'h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring dark:bg-input/30'
 
 function FieldError({ id, message }: { id: string; message: string | null }) {
   if (!message) return null
@@ -192,9 +190,9 @@ export function AddDatabaseDialog({
             <FieldLabel htmlFor={`${uid}-engine`}>
               {t('databaseForm.engine')}
             </FieldLabel>
-            <select
+            <NativeSelect
               id={`${uid}-engine`}
-              className={SELECT_CLASS}
+              className="w-full"
               value={engine}
               onChange={(e) => setEngine(e.target.value as DraftEngine)}
             >
@@ -203,7 +201,7 @@ export function AddDatabaseDialog({
                   {en}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </Field>
           <Field>
             <FieldLabel htmlFor={`${uid}-version`}>
@@ -259,9 +257,9 @@ export function ConnectForm({
     <form onSubmit={submit} noValidate className="space-y-3">
       <Field>
         <FieldLabel htmlFor={`${uid}-app`}>{t('connect.app')}</FieldLabel>
-        <select
+        <NativeSelect
           id={`${uid}-app`}
-          className={SELECT_CLASS}
+          className="w-full"
           value={app}
           onChange={(e) => setApp(e.target.value)}
         >
@@ -271,13 +269,13 @@ export function ConnectForm({
               {a}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </Field>
       <Field>
         <FieldLabel htmlFor={`${uid}-db`}>{t('connect.database')}</FieldLabel>
-        <select
+        <NativeSelect
           id={`${uid}-db`}
-          className={SELECT_CLASS}
+          className="w-full"
           value={database}
           onChange={(e) => setDatabase(e.target.value)}
         >
@@ -287,7 +285,7 @@ export function ConnectForm({
               {d}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </Field>
       <Field>
         <FieldLabel htmlFor={`${uid}-env`}>{t('connect.envVar')}</FieldLabel>

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HardDriveUploadGlassIcon } from '@thesvg/ui-react'
@@ -16,7 +17,7 @@ import {
   type MailStorageStep,
 } from '../../queries/mailBackup'
 import { useInvalidateMail } from '../../queries/mailMailboxes'
-import { FIELD_CLASS, PanelCard, Reason } from './mailPanelUi'
+import { PanelCard, Reason } from './mailPanelUi'
 
 /** Destination form, prefilled from the server. The secret is never prefilled. */
 export function MailStoragePanel({ app }: { app: string }) {
@@ -117,9 +118,9 @@ function StorageForm({ data }: { data: MailStorage }) {
             <Label htmlFor="mail-storage-kind" className="text-xs">
               {t('storage.kind')}
             </Label>
-            <select
+            <NativeSelect
               id="mail-storage-kind"
-              className={FIELD_CLASS}
+
               value={kind}
               onChange={(e) =>
                 setKind(e.target.value === 's3' ? 's3' : 'local')
@@ -127,7 +128,7 @@ function StorageForm({ data }: { data: MailStorage }) {
             >
               <option value="local">{t('storage.local')}</option>
               <option value="s3">{t('storage.s3')}</option>
-            </select>
+            </NativeSelect>
           </div>
           {kind === 'local' ? (
             <p className="pb-1.5 text-xs text-muted-foreground">

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -48,9 +49,9 @@ export function ProtectPlanDialog({ onClose }: { onClose: () => void }) {
             <Label htmlFor="protect-target">
               {t('readiness.protect.target')}
             </Label>
-            <select
+            <NativeSelect
               id="protect-target"
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full"
               value={targetId || (report?.target?.id ?? '')}
               onChange={(e) => {
                 setTargetId(e.target.value)
@@ -62,7 +63,7 @@ export function ProtectPlanDialog({ onClose }: { onClose: () => void }) {
                   {target.name}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
         ) : null}
         {error ? (

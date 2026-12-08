@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
@@ -65,13 +66,12 @@ export function DeploymentLogsSheet({
             {pods.length > 1 ? (
               <div className="flex flex-col gap-1">
                 <Label htmlFor="k8s-log-pod">{t('logs.pod')}</Label>
-                <select
+                <NativeSelect
                   id="k8s-log-pod"
                   value={pod}
                   onChange={(e) => {
                     setPod(e.target.value)
                   }}
-                  className="h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <option value="">{t('logs.anyPod')}</option>
                   {pods.map((p) => (
@@ -79,7 +79,7 @@ export function DeploymentLogsSheet({
                       {p.name}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
             ) : null}
             <div className="ml-auto flex gap-2">

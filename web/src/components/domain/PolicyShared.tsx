@@ -7,12 +7,10 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { NativeSelect as ThemedSelect } from '@/components/ui/native-select'
 import { cn } from '@/lib/utils'
 import { diffFields } from './usePolicyDraft'
 import type { PreviewStep } from '../../queries/domainPolicyTypes'
-
-export const selectClass =
-  'h-8 rounded-md border border-input bg-background px-2 text-sm focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
 
 export function NativeSelect({
   id,
@@ -35,9 +33,8 @@ export function NativeSelect({
       className={cn('flex flex-col gap-1 text-xs', className)}
     >
       <span className="text-muted-foreground">{label}</span>
-      <select
+      <ThemedSelect
         id={id}
-        className={selectClass}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >
@@ -46,7 +43,7 @@ export function NativeSelect({
             {o.label}
           </option>
         ))}
-      </select>
+      </ThemedSelect>
     </label>
   )
 }

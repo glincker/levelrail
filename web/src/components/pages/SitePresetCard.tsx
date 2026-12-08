@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -31,9 +32,9 @@ export default function SitePresetCard({ name }: Readonly<{ name: string }>) {
           {t('preset.title')}
         </h2>
         {presets.isSuccess && choice.isSuccess ? (
-          <select
+          <NativeSelect
             aria-labelledby="pages-preset-title"
-            className="h-8 rounded-md border border-border bg-background px-2 text-sm"
+
             value={current}
             disabled={set.isPending}
             onChange={(e) => set.mutate(e.target.value)}
@@ -44,7 +45,7 @@ export default function SitePresetCard({ name }: Readonly<{ name: string }>) {
                 {p.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         ) : null}
       </div>
       {presets.isPending || choice.isPending ? (
