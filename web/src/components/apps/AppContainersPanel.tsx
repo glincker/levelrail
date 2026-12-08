@@ -9,6 +9,7 @@ import { useAppContainers } from '../../queries/appContainers'
 import { useAppStatus } from '../../queries/appStatus'
 import { useAppAsleep } from '../../queries/appSleep'
 import { AppContainerCard } from './AppContainerCard'
+import { ContainerChangesCard } from './ContainerChangesCard'
 
 function EmptyContainers({ name }: { name: string }) {
   const { t } = useTranslation('appContainers')
@@ -59,6 +60,7 @@ export function AppContainersPanel({ name }: { name: string }) {
       {data.map((c) => (
         <AppContainerCard key={c.name} c={c} now={dataUpdatedAt} />
       ))}
+      <ContainerChangesCard name={name} containerIds={data.map((c) => c.id)} />
     </div>
   )
 }

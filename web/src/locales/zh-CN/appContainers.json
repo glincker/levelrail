@@ -42,5 +42,45 @@
   "readOnly": "只读",
   "limitsValue": "{{cpu}} CPU，{{memory}}",
   "noLimit": "无限制",
-  "usage": "{{used}} / {{limit}}"
+  "usage": "{{used}} / {{limit}}",
+  "changes": {
+    "title": "已更改的文件",
+    "description": "将运行中的容器与其镜像进行比较。仅比较路径,不读取内容。",
+    "check": "检查已更改的文件",
+    "again": "重新检查",
+    "checking": "正在与镜像比较文件",
+    "checkedAt": "检查时间 {{time}}",
+    "noRunning": "没有可比较的运行中容器。",
+    "remote": "暂不支持远程节点上的应用。",
+    "replaced": "本次检查后容器已被替换,请重新检查。",
+    "investigate": "请先调查:重启会删除这些容器及其痕迹。它不会清理卷,也不会堵住入侵途径。",
+    "incompleteTitle": "未完全检查",
+    "incompleteBody": "部分差异未被检查,请勿视为一切正常。",
+    "nothingTitle": "没有标记项",
+    "nothingBody": "不检查内存、卷、已还原的文件和主机,因此不能排除入侵。",
+    "restart": "重启以替换容器",
+    "truncated": "列表已截断",
+    "flagged_other": "{{count}} 项已标记的更改",
+    "total_other": "{{count}} 个路径已更改",
+    "noise_other": "{{count}} 项常规更改(名称已隐藏)",
+    "unchecked_other": "{{count}} 项未检查",
+    "omitted_other": "{{count}} 项未列出",
+    "other_other": "{{count}} 项其他更改",
+    "kind": {
+      "added": "新增",
+      "modified": "修改",
+      "deleted": "删除"
+    },
+    "reason": {
+      "executable": "可执行",
+      "setuid": "以提升的权限运行",
+      "symlink": "链接指向高风险位置",
+      "modified_file": "镜像文件被修改",
+      "added_code": "新的代码文件",
+      "system_binary": "系统程序",
+      "system_library": "系统库",
+      "credential_file": "账户或 SSH 访问",
+      "scheduled_job": "计划任务"
+    }
+  }
 }

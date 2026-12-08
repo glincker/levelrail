@@ -44,5 +44,51 @@
   "readOnly": "solo lectura",
   "limitsValue": "{{cpu}} CPU, {{memory}}",
   "noLimit": "Sin límite",
-  "usage": "{{used}} de {{limit}}"
+  "usage": "{{used}} de {{limit}}",
+  "changes": {
+    "title": "Archivos modificados",
+    "description": "Compara los contenedores en ejecución con su imagen. Solo rutas, nunca contenidos.",
+    "check": "Buscar archivos modificados",
+    "again": "Volver a comprobar",
+    "checking": "Comparando archivos con la imagen",
+    "checkedAt": "Comprobado a las {{time}}",
+    "noRunning": "No hay ningún contenedor en ejecución que comparar.",
+    "remote": "Todavía no se admite para apps en nodos remotos.",
+    "replaced": "Los contenedores se reemplazaron después de esta comprobación. Vuelve a comprobar.",
+    "investigate": "Investiga primero: un reinicio elimina estos contenedores y sus pruebas. No limpia los volúmenes ni cierra la vía de entrada.",
+    "incompleteTitle": "Comprobación incompleta",
+    "incompleteBody": "Parte de las diferencias no se examinó. No lo interpretes como que todo está bien.",
+    "nothingTitle": "Nada marcado",
+    "nothingBody": "No se comprueban la memoria, los volúmenes, los archivos restaurados ni el host, así que esto no descarta una intrusión.",
+    "restart": "Reiniciar para reemplazar contenedores",
+    "truncated": "Lista truncada",
+    "flagged_one": "{{count}} cambio marcado",
+    "flagged_other": "{{count}} cambios marcados",
+    "total_one": "{{count}} ruta modificada",
+    "total_other": "{{count}} rutas modificadas",
+    "noise_one": "{{count}} rutinario, nombre oculto",
+    "noise_other": "{{count}} rutinarios, nombres ocultos",
+    "unchecked_one": "{{count}} sin comprobar",
+    "unchecked_other": "{{count}} sin comprobar",
+    "omitted_one": "{{count}} sin listar",
+    "omitted_other": "{{count}} sin listar",
+    "other_one": "{{count}} otro cambio",
+    "other_other": "{{count}} otros cambios",
+    "kind": {
+      "added": "Añadido",
+      "modified": "Modificado",
+      "deleted": "Eliminado"
+    },
+    "reason": {
+      "executable": "Ejecutable",
+      "setuid": "Se ejecuta con privilegios elevados",
+      "symlink": "Enlace a un lugar de riesgo",
+      "modified_file": "Archivo de la imagen cambiado",
+      "added_code": "Nuevo archivo de código",
+      "system_binary": "Programa del sistema",
+      "system_library": "Biblioteca del sistema",
+      "credential_file": "Cuentas o acceso SSH",
+      "scheduled_job": "Tarea programada"
+    }
+  }
 }

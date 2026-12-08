@@ -44,5 +44,51 @@
   "readOnly": "ro",
   "limitsValue": "{{cpu}} CPU, {{memory}}",
   "noLimit": "Kein Limit",
-  "usage": "{{used}} von {{limit}}"
+  "usage": "{{used}} von {{limit}}",
+  "changes": {
+    "title": "Geänderte Dateien",
+    "description": "Vergleicht laufende Container mit ihrem Image. Nur Pfade, nie Inhalte.",
+    "check": "Auf geänderte Dateien prüfen",
+    "again": "Erneut prüfen",
+    "checking": "Dateien werden mit dem Image verglichen",
+    "checkedAt": "Geprüft um {{time}}",
+    "noRunning": "Kein laufender Container zum Vergleichen.",
+    "remote": "Für Apps auf entfernten Knoten noch nicht unterstützt.",
+    "replaced": "Die Container wurden seit dieser Prüfung ersetzt. Bitte erneut prüfen.",
+    "investigate": "Zuerst untersuchen: Ein Neustart entfernt diese Container und ihre Spuren. Er bereinigt keine Volumes und schließt den Zugangsweg nicht.",
+    "incompleteTitle": "Nicht vollständig geprüft",
+    "incompleteBody": "Ein Teil der Unterschiede wurde nicht untersucht. Das ist keine Entwarnung.",
+    "nothingTitle": "Nichts markiert",
+    "nothingBody": "Arbeitsspeicher, Volumes, wiederhergestellte Dateien und der Host werden nicht geprüft. Ein Einbruch ist damit nicht ausgeschlossen.",
+    "restart": "Neu starten und Container ersetzen",
+    "truncated": "Liste gekürzt",
+    "flagged_one": "{{count}} markierte Änderung",
+    "flagged_other": "{{count}} markierte Änderungen",
+    "total_one": "{{count}} geänderter Pfad",
+    "total_other": "{{count}} geänderte Pfade",
+    "noise_one": "{{count}} Routineänderung, Name verborgen",
+    "noise_other": "{{count}} Routineänderungen, Namen verborgen",
+    "unchecked_one": "{{count}} nicht geprüft",
+    "unchecked_other": "{{count}} nicht geprüft",
+    "omitted_one": "{{count}} nicht aufgeführt",
+    "omitted_other": "{{count}} nicht aufgeführt",
+    "other_one": "{{count}} weitere Änderung",
+    "other_other": "{{count}} weitere Änderungen",
+    "kind": {
+      "added": "Hinzugefügt",
+      "modified": "Geändert",
+      "deleted": "Gelöscht"
+    },
+    "reason": {
+      "executable": "Ausführbar",
+      "setuid": "Läuft mit erhöhten Rechten",
+      "symlink": "Verknüpfung zu riskantem Ziel",
+      "modified_file": "Image-Datei geändert",
+      "added_code": "Neue Codedatei",
+      "system_binary": "Systemprogramm",
+      "system_library": "Systembibliothek",
+      "credential_file": "Konten oder SSH-Zugang",
+      "scheduled_job": "Geplanter Auftrag"
+    }
+  }
 }

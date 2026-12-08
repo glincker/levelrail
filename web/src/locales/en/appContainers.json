@@ -44,5 +44,51 @@
   "readOnly": "ro",
   "limitsValue": "{{cpu}} CPU, {{memory}}",
   "noLimit": "No limit",
-  "usage": "{{used}} of {{limit}}"
+  "usage": "{{used}} of {{limit}}",
+  "changes": {
+    "title": "Changed files",
+    "description": "Compares running containers with their image. Paths only, never contents.",
+    "check": "Check for changed files",
+    "again": "Check again",
+    "checking": "Comparing files with the image",
+    "checkedAt": "Checked at {{time}}",
+    "noRunning": "No running container to compare.",
+    "remote": "Not supported for apps on remote nodes yet.",
+    "replaced": "Containers were replaced since this check. Check again.",
+    "investigate": "Investigate first: a restart removes these containers and their evidence. It does not clean volumes or close the way in.",
+    "incompleteTitle": "Not fully checked",
+    "incompleteBody": "Part of the differences was not examined. Do not read this as an all clear.",
+    "nothingTitle": "Nothing flagged",
+    "nothingBody": "Memory, volumes, restored files and the host are not checked, so this does not rule out a break-in.",
+    "restart": "Restart to replace containers",
+    "truncated": "List truncated",
+    "flagged_one": "{{count}} flagged change",
+    "flagged_other": "{{count}} flagged changes",
+    "total_one": "{{count}} changed path",
+    "total_other": "{{count}} changed paths",
+    "noise_one": "{{count}} routine, name hidden",
+    "noise_other": "{{count}} routine, names hidden",
+    "unchecked_one": "{{count}} not checked",
+    "unchecked_other": "{{count}} not checked",
+    "omitted_one": "{{count}} not listed",
+    "omitted_other": "{{count}} not listed",
+    "other_one": "{{count}} other change",
+    "other_other": "{{count}} other changes",
+    "kind": {
+      "added": "Added",
+      "modified": "Modified",
+      "deleted": "Deleted"
+    },
+    "reason": {
+      "executable": "Can be run",
+      "setuid": "Runs with elevated rights",
+      "symlink": "Link to a risky place",
+      "modified_file": "Image file changed",
+      "added_code": "New code file",
+      "system_binary": "System program",
+      "system_library": "System library",
+      "credential_file": "Accounts or SSH access",
+      "scheduled_job": "Scheduled job"
+    }
+  }
 }

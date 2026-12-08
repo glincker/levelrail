@@ -42,5 +42,45 @@
   "readOnly": "ro",
   "limitsValue": "CPU {{cpu}}、{{memory}}",
   "noLimit": "制限なし",
-  "usage": "{{limit}}中{{used}}"
+  "usage": "{{limit}}中{{used}}",
+  "changes": {
+    "title": "変更されたファイル",
+    "description": "実行中のコンテナをイメージと比較します。パスのみで、内容は読みません。",
+    "check": "変更されたファイルを確認",
+    "again": "再確認",
+    "checking": "ファイルをイメージと比較しています",
+    "checkedAt": "{{time}} に確認",
+    "noRunning": "比較できる実行中のコンテナがありません。",
+    "remote": "リモートノード上のアプリにはまだ対応していません。",
+    "replaced": "この確認の後にコンテナが置き換えられました。再確認してください。",
+    "investigate": "まず調査してください。再起動するとこれらのコンテナと痕跡は削除されます。ボリュームは掃除されず、侵入経路も塞がれません。",
+    "incompleteTitle": "一部未確認",
+    "incompleteBody": "差分の一部は調べていません。問題がないとは判断しないでください。",
+    "nothingTitle": "フラグはありません",
+    "nothingBody": "メモリ、ボリューム、元に戻されたファイル、ホストは確認しないため、侵入がないとは言えません。",
+    "restart": "再起動してコンテナを置き換える",
+    "truncated": "一覧は省略されています",
+    "flagged_other": "フラグ付きの変更 {{count}} 件",
+    "total_other": "変更されたパス {{count}} 件",
+    "noise_other": "通常の変更 {{count}} 件(名前は非表示)",
+    "unchecked_other": "未確認 {{count}} 件",
+    "omitted_other": "一覧外 {{count}} 件",
+    "other_other": "その他の変更 {{count}} 件",
+    "kind": {
+      "added": "追加",
+      "modified": "変更",
+      "deleted": "削除"
+    },
+    "reason": {
+      "executable": "実行可能",
+      "setuid": "昇格した権限で実行",
+      "symlink": "危険な場所へのリンク",
+      "modified_file": "イメージのファイルを変更",
+      "added_code": "新しいコードファイル",
+      "system_binary": "システムプログラム",
+      "system_library": "システムライブラリ",
+      "credential_file": "アカウントまたはSSHアクセス",
+      "scheduled_job": "定期実行ジョブ"
+    }
+  }
 }
