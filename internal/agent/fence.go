@@ -12,6 +12,7 @@ import (
 	"sync"
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
+	"github.com/glincker/levelrail/internal/docker"
 )
 
 // CapFenceToken means the agent understands fence_token on destructive requests and refuses stale ones.
@@ -79,6 +80,13 @@ func WithFenceHooks(h FenceHooks) Option {
 
 // fenceStamp picks the token and target to put on a destructive request, or refuses it for an old agent.
 func (t *GRPCTransport) fenceStamp(ctx context.Context) (uint64, string, error) {
+	// A database start fence is sent whatever agent.fence_required says, or not started at all.
+	if target, token, ok := docker.StartFenceFrom(ctx); ok {
+		if !t.caps.has(CapFenceToken) {
+			return 0, "", ErrFenceUnsupported
+		}
+		return token, target, nil
+	}
 	if !t.caps.has(CapFenceToken) {
 		if t.fence.Required != nil && t.fence.Required(ctx) {
 			return 0, "", ErrFenceUnsupported
@@ -242,3 +250,6 @@ var processFence = NewFenceBook()
 func WithFenceState(path string) SessionOption {
 	return func(*sessionConfig) { processFence.SetPath(path) }
 }
+
+// CanFenceStart reports whether this node's agent can refuse a stale database start.
+func (t *GRPCTransport) CanFenceStart() bool { return t.caps.has(CapFenceToken) }

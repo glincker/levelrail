@@ -21,7 +21,9 @@ import (
 // foreign keys on, migrated to the latest version before Open returns.
 type DB struct {
 	*sql.DB
-	m *dbMetrics
+	// fenceLocks holds one mutex per database name; see LockDatabaseFence.
+	fenceLocks sync.Map
+	m          *dbMetrics
 	// ro is the read-only pool for dashboard-style SELECTs; nil means reads
 	// share the single writer connection (in-memory databases, pool disabled).
 	ro *sql.DB

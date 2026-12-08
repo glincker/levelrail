@@ -49,6 +49,9 @@ func (r *ContainerRestorer) searchRestoreTimeout() (time.Duration, time.Duration
 // back and reports the restore as failed.
 func (r *ContainerRestorer) restoreSearch(ctx context.Context, engine, containerName string, dump io.Reader) error {
 	l, _ := database.SearchEngineLayout(engine)
+	if err := r.checkStartAllowed(ctx, containerName); err != nil {
+		return fmt.Errorf("backup: restore %s container %q: %w", engine, containerName, err)
+	}
 	if err := r.waitSearchHealthy(ctx, engine, containerName); err != nil {
 		return fmt.Errorf("backup: restore %s container %q: %w", engine, containerName, err)
 	}
@@ -91,12 +94,17 @@ func (r *ContainerRestorer) restartContainer(ctx context.Context, containerName 
 	if state == nil {
 		return errors.New("container not found")
 	}
+	startCtx, unlock, err := database.LockContainerStart(ctx, r.Fences, r.Runtime, containerName)
+	if err != nil {
+		return err
+	}
+	defer unlock()
 	if state.Running {
 		if err := r.Runtime.Stop(ctx, state.ID, redisStopTimeout); err != nil {
 			return fmt.Errorf("stop: %w", err)
 		}
 	}
-	if err := r.Runtime.Start(ctx, state.ID); err != nil {
+	if err := r.Runtime.Start(startCtx, state.ID); err != nil {
 		return fmt.Errorf("start: %w", err)
 	}
 	return nil
@@ -163,7 +171,12 @@ func (r *ContainerRestorer) ensureRunning(ctx context.Context, containerName str
 		return errors.New("container not found")
 	}
 	if !state.Running {
-		if err := r.Runtime.Start(ctx, state.ID); err != nil {
+		startCtx, unlock, err := database.LockContainerStart(ctx, r.Fences, r.Runtime, containerName)
+		if err != nil {
+			return err
+		}
+		defer unlock()
+		if err := r.Runtime.Start(startCtx, state.ID); err != nil {
 			return fmt.Errorf("start: %w", err)
 		}
 	}

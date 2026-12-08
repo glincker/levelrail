@@ -259,7 +259,7 @@ func (rt *Router) handleDatabaseImport(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	err = (&backup.ContainerRestorer{Runtime: runtime}).Restore(ctx, db.Engine, databaseContainerName(name), spool.f)
+	err = (&backup.ContainerRestorer{Runtime: runtime, Fences: rt.databases}).Restore(ctx, db.Engine, databaseContainerName(name), spool.f)
 	if err != nil {
 		if errors.Is(err, context.DeadlineExceeded) {
 			fail(http.StatusGatewayTimeout, "the import ran past the time limit")
