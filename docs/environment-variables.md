@@ -110,6 +110,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CONNECTION_BINDING_RULE_VALUE_MAX_LEN` | [`connections.binding_rule_value_max_len`](/runtime-settings#security) | `512` |
 | `APP_CONNECTION_BINDING_RULES_MAX_BYTES` | [`connections.binding_rules_max_bytes`](/runtime-settings#security) | `4096` |
 | `APP_CONNECTION_EXPIRY_WARN` | [`connections.expiry_warn`](/runtime-settings#security) | `336h` |
+| `APP_CONTAINER_CHANGES_MAX_ENTRIES` | [`containers.changes_max_entries`](/runtime-settings#security) | `500` |
+| `APP_CONTAINER_CHANGES_MAX_RAW_CHANGES` | [`containers.changes_max_raw_changes`](/runtime-settings#security) | `20000` |
+| `APP_CONTAINER_CHANGES_MAX_STAT_CALLS` | [`containers.changes_max_stat_calls`](/runtime-settings#security) | `200` |
+| `APP_CONTAINER_CHANGES_TIMEOUT_SECONDS` | [`containers.changes_timeout_seconds`](/runtime-settings#security) | `30` |
 | `APP_CREDENTIAL_REMINDER_INTERVAL` | [`credential_expiry.reminder_interval`](/runtime-settings#security) | `6h` |
 | `APP_CREDENTIAL_REMINDER_WINDOWS_DAYS` | [`credential_expiry.reminder_windows_days`](/runtime-settings#security) | `14:7:1` |
 | `APP_CREDENTIAL_ROTATION_GRACE` | [`credential_expiry.rotation_grace`](/runtime-settings#security) | `24h` |

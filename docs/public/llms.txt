@@ -191,6 +191,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Threat model](https://docs.levelrail.com/threat-model): trust boundaries, assets, attackers, and today's mitigations and known gaps.
 - [Security advisories](https://docs.levelrail.com/security-advisories): every fixed security issue with a stable ID, severity, affected versions and the fix.
 - [Docker access and the API guard](https://docs.levelrail.com/docker-access): every Docker Engine API call Levelrail makes, and the guard that refuses privileged containers and host mounts.
+- [Container changes](https://docs.levelrail.com/container-changes): which files changed inside a running app container since it started from its image, with suspicious ones flagged.
 - [White-labeling](https://docs.levelrail.com/white-labeling): how the brand layer names the dashboard, agent, prefixes and update repository, and what a fork must change.
 - [Comparison](https://docs.levelrail.com/comparison): how Levelrail differs from Coolify, Dokploy, CapRover, Dokku, and Kamal.
 - [Coolify alternative](https://levelrail.com/coolify-alternative): why and how to move from Coolify, with a read-only importer.

@@ -202,6 +202,7 @@ var DispatchedVerbs = []string{
 	"connections",
 	"connectivity",
 	"console",
+	"container-changes",
 	"containers",
 	"context",
 	"contexts",

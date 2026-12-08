@@ -87,7 +87,8 @@ This is the allowlist. Paths are shown without the version prefix; `*` is one pa
 | `POST /containers/*/start`, `stop`, `kill`, `wait`, `DELETE /containers/*` | reconciler, helpers | Lifecycle |
 | `POST /containers/*/update` | resource changes without recreate | Body validated |
 | `GET /containers/*/logs`, `GET /containers/*/stats` | log store, live tail, metrics | Long-lived streams |
-| `GET`, `HEAD`, `PUT /containers/*/archive` | volume ownership check, one-shot file injection | Copy files in or out of a container |
+| `GET`, `HEAD`, `PUT /containers/*/archive` | volume ownership check, one-shot file injection, container changes (`HEAD` only) | Copy files in or out of a container, or read one file's metadata |
+| `GET /containers/*/changes` | container changes | List paths that differ from the image |
 | `POST /containers/*/exec`, `POST /exec/*/start`, `POST /exec/*/resize`, `GET /exec/*/json` | terminal, database tools, backups | Exec create body validated; start is an HTTP upgrade (hijacked stream) |
 | `GET /images/json`, `GET /images/**/json`, `DELETE /images/**`, `POST /images/**/tag`, `POST /images/prune` | rollback pinning, garbage collection | Image bookkeeping |
 | `POST /images/create` | pull | Pull only, `fromSrc` denied |

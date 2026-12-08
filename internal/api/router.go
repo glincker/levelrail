@@ -156,6 +156,7 @@ import (
 	"github.com/glincker/levelrail/kit/dockerhub"
 	"github.com/glincker/levelrail/kit/firewall"
 	"github.com/glincker/levelrail/kit/upgrade"
+	"golang.org/x/sync/singleflight"
 )
 
 // Router wires every internal/api handler onto one http.Handler.
@@ -915,6 +916,7 @@ type Router struct {
 	addonsState                  addonsHolder             // lazily built add-on store, rebuilt when its limits change
 	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
 	pipelineProg                 pipelineProgress
+	containerChanges             singleflight.Group // one diff per container at a time
 	settle                       settleGate
 	changes                      changeBus            // topic nudges for GET /api/v1/events/changes; the zero value is ready
 	webhookDeliveries            WebhookDeliveryStore // always set, same "core Store interface" shape as deployAttempts above

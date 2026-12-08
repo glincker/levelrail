@@ -391,6 +391,7 @@
               "auth-engine",
               "host-firewall",
               "exposure-audit",
+              "container-changes",
               "security-center",
               "compliance-evidence",
               "emergency-access",

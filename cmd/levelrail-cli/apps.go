@@ -329,6 +329,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsKafka(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "health":
 		return runAppsHealth(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "container-changes":
+		return runAppsContainerChanges(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "containers":
 		return runAppsContainers(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "health-score":
@@ -508,6 +510,7 @@ func appsUsage(prog string) string {
   %[1]s apps kafka <name> [flags]         topics and consumer group lag of a Kafka cluster app
   %[1]s apps health <verb> [flags]        get/set/clear an app's readiness and liveness probes
   %[1]s apps containers <name> [flags]    per replica container: state, image, ports, usage
+  %[1]s apps container-changes <name> [flags]  files changed inside the running containers, suspicious ones flagged
   %[1]s apps health-score <name> [flags]  pass/warn/fail readiness verdict: deploy, security, resilience, observability
   %[1]s apps vitals <name> [flags]        p75 web vitals (LCP, INP, CLS, TTFB, FCP) overall and per route
   %[1]s apps volumes <verb> [flags]       get/attach/detach a named Docker volume outside a redeploy

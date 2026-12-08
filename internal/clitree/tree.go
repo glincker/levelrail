@@ -208,6 +208,7 @@ var Tree = map[string]*Node{
 		"build-settings":     {Subs: map[string]*Node{"show": nil, "set": nil}},
 		"health":             {Subs: map[string]*Node{"get": nil, "set": nil, "clear": nil, "explain": nil, "discover": nil}},
 		"containers":         nil,
+		"container-changes":  nil,
 		"health-score":       nil,
 		"vitals":             nil,
 		"volumes":            {Subs: map[string]*Node{"get": nil, "attach": nil, "detach": nil, "ls": nil, "cp": nil, "rm": nil, "growth-check": nil}},

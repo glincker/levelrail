@@ -218,6 +218,7 @@ export const operations = {
   handleListAppConnections: ["GET","/api/v1/apps/{name}/connections",0,0],
   handleCreateAppConnection: ["POST","/api/v1/apps/{name}/connections",1,0],
   handleDeleteAppConnection: ["DELETE","/api/v1/apps/{name}/connections/{env_var}",0,0],
+  handleGetAppContainerChanges: ["GET","/api/v1/apps/{name}/container-changes",0,0],
   handleListAppContainers: ["GET","/api/v1/apps/{name}/containers",0,0],
   handleListAppContexts: ["GET","/api/v1/apps/{name}/contexts",0,0],
   handleSetAppContext: ["PUT","/api/v1/apps/{name}/contexts",1,0],

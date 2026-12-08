@@ -84,6 +84,7 @@ var allowlist = []endpoint{
 	{http.MethodDelete, "/containers/*", bodyNone},
 	{http.MethodGet, "/containers/*/logs", bodyNone},
 	{http.MethodGet, "/containers/*/stats", bodyNone},
+	{http.MethodGet, "/containers/*/changes", bodyNone},
 	{http.MethodGet, "/containers/*/archive", bodyNone},
 	{http.MethodHead, "/containers/*/archive", bodyNone},
 	{http.MethodPut, "/containers/*/archive", bodyNone},

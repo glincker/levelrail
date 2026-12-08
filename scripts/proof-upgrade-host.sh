@@ -79,7 +79,7 @@ cli() { HOME="$DIR/home" "$DIR/cli" "$@"; }
 restore() {
 	set +e
 	[ -n "$probe_pid" ] && kill "$probe_pid" 2>/dev/null
-	rm -rf "$DIR/home" "$DIR/auth.json" "$DIR/cookies" "$DIR/token"
+	rm -rf "$DIR/home" "$DIR/auth.json" "$DIR/cookies" "$DIR/token" "$DIR/curl.cfg"
 	[ "$moved" = 1 ] || return 0
 	log "restoring the original instance"
 	systemctl stop $units
@@ -227,6 +227,17 @@ if "$bin" --version >/dev/null && cli settings runtime get ingress.stable_sleep_
 	[ "$reconnects" -eq 0 ] && pass "stable routes: connection survived a sleep and wake" || fail "stable routes: client reconnected $reconnects time(s)"
 	wait_until "$WAIT" serves "$sleeper" && pass "stable routes: up-sleep answers" || fail "stable routes: up-sleep does not answer (code $(code_of "$sleeper"))"
 fi
+
+# Tamper check against a real engine: a dropped binary, a symlink to it and an edited system file.
+target="$(containers_of up-plain | awk '{print $1}')"
+docker exec "$target" sh -c 'cp /bin/busybox /tmp/dropped && chmod 755 /tmp/dropped && ln -s /tmp/dropped /usr/local/bin/planted-link && echo x >>/etc/passwd'
+# The API, not the CLI: the CLI here is the old release's. The token stays out of the process list.
+(umask 077; printf 'header = "Authorization: Bearer %s"\n' "$(cat token)" >curl.cfg)
+curl -fsS -K curl.cfg "$api/api/v1/apps/up-plain/container-changes" >changes.json || fail "container-changes request failed"
+rm -f curl.cfg
+for path in /tmp/dropped /usr/local/bin/planted-link /etc/passwd; do
+	grep -q "\"$path\"" changes.json && pass "container-changes reports $path" || fail "container-changes missed $path"
+done
 
 errors="$(journalctl -u levelrail --since "$since" --no-pager | grep -cE 'panic:|level=ERROR' || true)"
 log "journal since upgrade: $errors error or panic lines"

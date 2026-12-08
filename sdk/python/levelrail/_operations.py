@@ -937,6 +937,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetAppBuildSettings": Operation("GET", "/api/v1/apps/{name}/build-settings", False, False),
     "handleGetAppCDN": Operation("GET", "/api/v1/apps/{name}/cdn", False, False),
     "handleGetAppCache": Operation("GET", "/api/v1/apps/{name}/cache", False, False),
+    "handleGetAppContainerChanges": Operation("GET", "/api/v1/apps/{name}/container-changes", False, False),
     "handleGetAppDNSProvider": Operation("GET", "/api/v1/apps/{name}/dns-provider", False, False),
     "handleGetAppDeployFreeze": Operation("GET", "/api/v1/apps/{name}/deploy-freeze", False, False),
     "handleGetAppEdge": Operation("GET", "/api/v1/apps/{name}/edge", False, False),

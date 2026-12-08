@@ -929,6 +929,7 @@ var Operations = map[string]Operation{
 	"handleGetAppBuildSettings":                {Method: "GET", Path: "/api/v1/apps/{name}/build-settings", HasBody: false, Stream: false},
 	"handleGetAppCDN":                          {Method: "GET", Path: "/api/v1/apps/{name}/cdn", HasBody: false, Stream: false},
 	"handleGetAppCache":                        {Method: "GET", Path: "/api/v1/apps/{name}/cache", HasBody: false, Stream: false},
+	"handleGetAppContainerChanges":             {Method: "GET", Path: "/api/v1/apps/{name}/container-changes", HasBody: false, Stream: false},
 	"handleGetAppDNSProvider":                  {Method: "GET", Path: "/api/v1/apps/{name}/dns-provider", HasBody: false, Stream: false},
 	"handleGetAppDeployFreeze":                 {Method: "GET", Path: "/api/v1/apps/{name}/deploy-freeze", HasBody: false, Stream: false},
 	"handleGetAppEdge":                         {Method: "GET", Path: "/api/v1/apps/{name}/edge", HasBody: false, Stream: false},
