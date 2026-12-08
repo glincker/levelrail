@@ -264,7 +264,7 @@ func init() {
 		Key: KeyIngressStableSleepRoutes, Category: CategoryNetworking, Kind: KindBool, Default: "false",
 		Env: "APP_INGRESS_STABLE_SLEEP_ROUTES", Apply: ApplyLive,
 		Title:       "Keep connections open on sleep and wake",
-		Description: "Route apps that sleep when idle through a live switch, so a sleep or wake no longer reloads the ingress and drops idle keep-alive connections. Apps with a load balancer, canary, failover or version skew routing still reload.",
+		Description: "Route apps that sleep when idle through a live switch, so a sleep or wake no longer reloads the ingress and drops idle keep-alive connections. Apps with a load balancer, canary, failover or version skew routing still reload. Saving the change reloads the ingress once.",
 	})
 	Register(Definition{
 		Key: KeyIngressCARetryBase, Category: CategoryNetworking, Kind: KindDuration, Default: "1m",
