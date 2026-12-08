@@ -1,3 +1,4 @@
+import { BadReleaseCard } from '../../../../components/apps/BadReleaseCard'
 import { BuildQueueBanner } from '../../../../components/buildQueue/BuildQueueBanner'
 import { useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
@@ -71,6 +72,7 @@ function DeploysSection() {
           setTab('existing-image')
         }}
       />
+      <BadReleaseCard key={name} name={name} />
       <ScheduledDeploysList appName={name} />
       <BuildTrendCard appName={name} />
       <BuildLimitsCard appName={name} />

@@ -56,6 +56,7 @@ func (rt *Router) attachRuntimeSettings(s Store) {
 	wireNextSkewSettings(svc)
 	wireDiagnosticSettings(svc)
 	abuse.SetLiveLimits(svc.AbuseLimits)
+	wireRequestInspectorSettings(svc)
 	ingress.SetLiveAuthGateTimeout(svc.AuthGateTimeout)
 	ingress.SetLiveProxyLimits(func() (int64, time.Duration) { return svc.PagesProxyLimits(context.Background()) })
 	ingress.SetLiveImageResize(func() ingress.ImageResizeConfig {

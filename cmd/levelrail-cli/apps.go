@@ -197,6 +197,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsRequests(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "resource-usage":
 		return runAppsResourceUsage(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "find-bad-release":
+		return runAppsFindBadRelease(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "overview":
 		return runAppsOverview(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "run":
@@ -450,7 +452,9 @@ func appsUsage(prog string) string {
   %[1]s apps logs <name> [flags]     search an app's stored log entries, or --follow to stream live
   %[1]s apps metrics <name> --metric NAME [flags]   query an app's metric time series
   %[1]s apps requests <name> [flags]                show request rate, errors and latency from the ingress
+  %[1]s apps requests start|stop|list|show|replay <name>   capture, inspect and replay single requests
   %[1]s apps resource-usage [flags]   rank every app by latest CPU/memory/network usage
+  %[1]s apps find-bad-release <name> [flags]     name the release where the app first got worse
   %[1]s apps overview [name ...] [flags]   CPU, memory, traffic and errors for every app in one request
   %[1]s apps exec <name> --<cmd> [args...]   run a command in the app's container, exits with its real exit code
   %[1]s apps run <name> [--service S] -- <cmd> [args...]   run a command once in a fresh container, exits with its exit code

@@ -337,7 +337,7 @@ func (rt *Router) revokeAgentTokenRows(ctx context.Context, agentID string) erro
 	return nil
 }
 
-// handleListAgents handles GET /api/v1/agents.
+// handleListAgents lists registered agents: your own, or all of them for an admin.
 func (rt *Router) handleListAgents(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	callerID, _ := rt.currentSessionUserID(r)

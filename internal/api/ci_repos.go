@@ -54,7 +54,7 @@ type ciRepoResource struct {
 	Branch  string `json:"branch,omitempty"`
 }
 
-// handleListCIRepos handles GET /api/v1/ci/repos.
+// handleListCIRepos lists the CI repositories linked to apps you can read.
 func (rt *Router) handleListCIRepos(w http.ResponseWriter, r *http.Request) {
 	st, ok := rt.ciRepoStore(w)
 	if !ok {

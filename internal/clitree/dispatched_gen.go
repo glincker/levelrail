@@ -351,6 +351,7 @@ var DispatchedVerbs = []string{
 	"fields",
 	"files",
 	"find",
+	"find-bad-release",
 	"findings",
 	"finish",
 	"firewall",

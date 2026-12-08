@@ -380,7 +380,7 @@ func (rt *Router) resumeRepair(w http.ResponseWriter, r *http.Request, st repair
 	writeJSON(w, http.StatusOK, s)
 }
 
-// handleListRepairs handles GET /api/v1/apps/{name}/repairs.
+// handleListRepairs lists the repair proposals recorded for one app.
 func (rt *Router) handleListRepairs(w http.ResponseWriter, r *http.Request) {
 	st, ok := rt.repairs(w)
 	if !ok {

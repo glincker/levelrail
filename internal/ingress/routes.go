@@ -502,6 +502,8 @@ type RoutesOptions struct {
 	// RequestStats, if true, wraps every proxy and static route in the
 	// request_stats handler (per-app request rate, errors, latency).
 	RequestStats bool
+	// HostApps maps a routed host to the app that owns it, for request capture.
+	HostApps map[string]string
 	// Firewall puts the instance firewall handler in front of every host route.
 	Firewall bool
 	// TunnelClient restores visitor addresses from the tunnel connector.
@@ -635,7 +637,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			staticHandle = append([]any{NewSplitTestingHandler()}, staticHandle...)
 		}
 		if opts.RequestStats {
-			staticHandle = append([]any{NewRequestStatsHandler(r.Hosts[0])}, staticHandle...)
+			staticHandle = append([]any{opts.requestStatsHandler(r.Hosts[0])}, staticHandle...)
 		}
 		if r.BasicAuth != nil {
 			staticHandle = append([]any{NewBasicAuthHandler(r.BasicAuth.Username, r.BasicAuth.Password)}, staticHandle...)
@@ -876,6 +878,12 @@ func hostMatcherSafe(h string) bool {
 	})
 }
 
+func (o *RoutesOptions) requestStatsHandler(host string) RequestStatsHandler {
+	h := NewRequestStatsHandler(host)
+	h.App = o.HostApps[host]
+	return h
+}
+
 // proxyHandle builds a proxy route's handler chain, from the front policy
 // down to the reverse proxy; the caller adds the route's own matchers.
 func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
@@ -984,7 +992,7 @@ func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
 		handle = r.Maintenance.wrap(handle)
 	}
 	if opts.RequestStats {
-		handle = append([]any{NewRequestStatsHandler(r.Hosts[0])}, handle...)
+		handle = append([]any{opts.requestStatsHandler(r.Hosts[0])}, handle...)
 	}
 	return handle, nil
 }

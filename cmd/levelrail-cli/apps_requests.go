@@ -16,6 +16,9 @@ import (
 // "apps metrics <name> --requests"): GET /api/v1/apps/{name}/requests, the
 // ingress request rate, 4xx/5xx error rates and latency percentiles.
 func runAppsRequests(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if isRequestInspectorCall(args) {
+		return runAppsRequestInspector(prog, args[0], args[1:], stdout, stderr, lookupEnv)
+	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps requests", "print the request series as JSON to stdout and nothing else", stderr)
 	var since, from, to, step string
 	fs.StringVar(&since, "since", "", "how far back to query, e.g. \"1h\", \"30m\" (default: 1h; mutually exclusive with --from)")
@@ -74,6 +77,7 @@ func appsRequestsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps requests <name> [flags]
   %[1]s apps metrics <name> --requests [flags]
+  %[1]s apps requests start|stop|list|show|replay <name>   inspect and replay single requests
 
 Shows an app's request rate, 4xx/5xx error rates and latency percentiles as
 measured at the ingress, with no app changes.

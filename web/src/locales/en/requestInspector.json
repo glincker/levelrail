@@ -1,0 +1,53 @@
+{
+  "title": "Request inspector",
+  "loading": "Loading capture",
+  "start": "Start capture",
+  "startAgain": "Start again",
+  "stop": "Stop",
+  "discard": "Discard",
+  "stopHint": "Ends the capture and discards everything it holds",
+  "timeLeft": "{{time}} left",
+  "ms": "{{value}} ms",
+  "duration": {
+    "label": "Capture duration",
+    "default": "Default time",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes"
+  },
+  "state": {
+    "off": "Capture is off. Secrets are masked and nothing is written to disk.",
+    "waiting": "Waiting for traffic.",
+    "capturing_one": "{{count}} request captured.",
+    "capturing_other": "{{count}} requests captured.",
+    "expired": "Capture ended. What it recorded stays readable for a short time.",
+    "dropped_one": "{{count}} older request dropped.",
+    "dropped_other": "{{count}} older requests dropped.",
+    "noPermission": "You need the read:sensitive ability on this app to see captured requests."
+  },
+  "table": {
+    "method": "Method",
+    "path": "Path",
+    "status": "Status",
+    "duration": "Duration",
+    "time": "Time",
+    "replayed": "replay"
+  },
+  "detail": {
+    "masked": "secrets masked",
+    "loading": "Loading request",
+    "headers": "Headers",
+    "body": "Body",
+    "truncated": "truncated",
+    "noBody": "No body."
+  },
+  "replay": {
+    "button": "Replay",
+    "unavailable": "This request cannot be replayed (body not captured whole, or an upgrade request).",
+    "result": "Replay response",
+    "title": "Replay this request?",
+    "real": "This re-runs a real request against the app, with its original values and credentials.",
+    "sideEffects": "Side effects such as charges or emails can happen again.",
+    "confirm": "Replay request",
+    "pending": "Replaying"
+  }
+}

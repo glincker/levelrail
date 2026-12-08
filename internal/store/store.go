@@ -29,6 +29,8 @@ type DB struct {
 	attemptObs atomic.Pointer[AttemptObserver]
 	// changeObs tells the dashboard change stream which row family was written.
 	changeObs atomic.Pointer[ChangeNotifier]
+	// deletedHook drops in-memory state tied to a deleted app's name.
+	deletedHook atomic.Pointer[func(name string)]
 	// resourceBoot makes the resource version jump happen once per open handle.
 	resourceBoot sync.Once
 	// touches batches advisory last-seen writes; nil writes through.

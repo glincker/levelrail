@@ -4313,7 +4313,7 @@
     },
     "/api/v1/agents": {
       "get": {
-        "description": "ref: cbf9073b9370\n\nRequires a signed-in dashboard session.",
+        "description": "Lists registered agents: your own, or all of them for an admin.\n\nRequires a signed-in dashboard session.",
         "operationId": "handleListAgents",
         "responses": {
           "200": {
@@ -4370,7 +4370,7 @@
             "sessionAuth": []
           }
         ],
-        "summary": "ref: cbf9073b9370",
+        "summary": "Lists registered agents: your own, or all of them for an admin.",
         "tags": [
           "Other"
         ],
@@ -13105,6 +13105,94 @@
           }
         ],
         "summary": "Autoscale History",
+        "tags": [
+          "Apps CRUD / Lifecycle / Deploy"
+        ],
+        "x-required-ability": "read"
+      }
+    },
+    "/api/v1/apps/{name}/bad-release": {
+      "get": {
+        "description": "Compare the signals of the app's recent releases and name the first one that got clearly worse. Read-only; a correlation, not proof.\n\nRequires the `read` ability.",
+        "operationId": "handleFindBadRelease",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "read"
+            ]
+          }
+        ],
+        "summary": "Compare the signals of the app's recent releases and name the first one that got clearly worse.",
         "tags": [
           "Apps CRUD / Lifecycle / Deploy"
         ],
@@ -57180,7 +57268,7 @@
     },
     "/api/v1/apps/{name}/repairs": {
       "get": {
-        "description": "ref: eae0a9803f2d\n\nRequires the `read` ability.",
+        "description": "Lists the repair proposals recorded for one app.\n\nRequires the `read` ability.",
         "operationId": "handleListRepairs",
         "parameters": [
           {
@@ -57259,7 +57347,7 @@
             ]
           }
         ],
-        "summary": "ref: eae0a9803f2d",
+        "summary": "Lists the repair proposals recorded for one app.",
         "tags": [
           "Apps CRUD / Lifecycle / Deploy"
         ],
@@ -57671,6 +57759,480 @@
           "Apps CRUD / Lifecycle / Deploy"
         ],
         "x-required-ability": "deploy"
+      }
+    },
+    "/api/v1/apps/{name}/request-capture": {
+      "delete": {
+        "description": "Stop the capture and discard everything it holds.\n\nRequires the `write:sensitive` ability.",
+        "operationId": "handleStopRequestCapture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "write:sensitive"
+            ]
+          }
+        ],
+        "summary": "Stop the capture and discard everything it holds.",
+        "tags": [
+          "Apps CRUD / Lifecycle / Deploy"
+        ],
+        "x-required-ability": "write:sensitive"
+      },
+      "get": {
+        "description": "Capture status and the captured requests, newest first, with secret values masked.\n\nRequires the `read:sensitive` ability.",
+        "operationId": "handleListRequestCapture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "read:sensitive"
+            ]
+          }
+        ],
+        "summary": "Capture status and the captured requests, newest first, with secret values masked.",
+        "tags": [
+          "Apps CRUD / Lifecycle / Deploy"
+        ],
+        "x-required-ability": "read:sensitive"
+      },
+      "post": {
+        "description": "Start a time limited, memory only capture of the requests hitting this app. Body: {\"duration_seconds\":900}, optional.\n\nRequires the `write:sensitive` ability.",
+        "operationId": "handleStartRequestCapture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "write:sensitive"
+            ]
+          }
+        ],
+        "summary": "Start a time limited, memory only capture of the requests hitting this app.",
+        "tags": [
+          "Apps CRUD / Lifecycle / Deploy"
+        ],
+        "x-required-ability": "write:sensitive"
+      }
+    },
+    "/api/v1/apps/{name}/request-capture/requests/{id}": {
+      "get": {
+        "description": "One captured request with masked headers, query and body.\n\nRequires the `read:sensitive` ability.",
+        "operationId": "handleGetCapturedRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "read:sensitive"
+            ]
+          }
+        ],
+        "summary": "One captured request with masked headers, query and body.",
+        "tags": [
+          "Apps CRUD / Lifecycle / Deploy"
+        ],
+        "x-required-ability": "read:sensitive"
+      }
+    },
+    "/api/v1/apps/{name}/request-capture/requests/{id}/replay": {
+      "post": {
+        "description": "Resend one captured request, with its original values, to the hostname of this app that received it. No target can be given and redirects are not followed. 409 when the request cannot be replayed.\n\nRequires the `write:sensitive` ability.",
+        "operationId": "handleReplayCapturedRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "write:sensitive"
+            ]
+          }
+        ],
+        "summary": "Resend one captured request, with its original values, to the hostname of this app that received it.",
+        "tags": [
+          "Apps CRUD / Lifecycle / Deploy"
+        ],
+        "x-required-ability": "write:sensitive"
       }
     },
     "/api/v1/apps/{name}/requests": {
@@ -87716,7 +88278,7 @@
     },
     "/api/v1/ci/repos": {
       "get": {
-        "description": "ref: f914f63faee3\n\nRequires the `read` ability.",
+        "description": "Lists the CI repositories linked to apps you can read.\n\nRequires the `read` ability.",
         "operationId": "handleListCIRepos",
         "responses": {
           "200": {
@@ -87785,7 +88347,7 @@
             ]
           }
         ],
-        "summary": "ref: f914f63faee3",
+        "summary": "Lists the CI repositories linked to apps you can read.",
         "tags": [
           "IaC Stacks"
         ],
@@ -102730,7 +103292,7 @@
     },
     "/api/v1/database-migrations/lint": {
       "post": {
-        "description": "ref: dcd073911f81\n\nRequires the `read` ability.",
+        "description": "Checks migration SQL for risky statements.\n\nRequires the `read` ability.",
         "operationId": "handleLintMigration",
         "requestBody": {
           "content": {
@@ -102810,7 +103372,7 @@
             ]
           }
         ],
-        "summary": "ref: dcd073911f81",
+        "summary": "Checks migration SQL for risky statements.",
         "tags": [
           "Other"
         ],
@@ -117067,7 +117629,7 @@
     },
     "/api/v1/delivery-metrics": {
       "get": {
-        "description": "ref: 587a7acb0a63\n\nRequires the `read` ability.",
+        "description": "Reports delivery metrics over the apps you can read, narrowed by ?project and ?environment.\n\nRequires the `read` ability.",
         "operationId": "handleDeliveryMetrics",
         "responses": {
           "200": {
@@ -117136,7 +117698,7 @@
             ]
           }
         ],
-        "summary": "ref: 587a7acb0a63",
+        "summary": "Reports delivery metrics over the apps you can read, narrowed by ?project and ?environment.",
         "tags": [
           "Other"
         ],
@@ -155740,7 +156302,7 @@
     },
     "/api/v1/migration/adopt/discovery": {
       "get": {
-        "description": "ref: c1ab608243f6\n\nRequires the `root` ability.",
+        "description": "Lists containers on this host that could be adopted.\n\nRequires the `root` ability.",
         "operationId": "handleAdoptDiscovery",
         "responses": {
           "200": {
@@ -155809,7 +156371,7 @@
             ]
           }
         ],
-        "summary": "ref: c1ab608243f6",
+        "summary": "Lists containers on this host that could be adopted.",
         "tags": [
           "Other"
         ],

@@ -519,6 +519,8 @@ export function createResources(op: Bind) {
       extendPreviewEnvironment: op("handleExtendPreviewEnvironment"),
       /** Returns the last lines of the failing container, or the deploy's build log, so the cause shows without open... Requires `read`. GET /api/v1/apps/{name}/failure-context */
       failureContext: op("handleFailureContext"),
+      /** Compare the signals of the app's recent releases and name the first one that got clearly worse. Requires `read`. GET /api/v1/apps/{name}/bad-release */
+      findBadRelease: op("handleFindBadRelease"),
       /** Fix Env Requires `write`. POST /api/v1/apps/{name}/env/check/fix */
       fixEnv: op("handleFixEnv"),
       /** Resource-scoped (iam.go): a policy can Deny or narrowly Allow write/delete on one specific app by name, e.g. Requires `read`. GET /api/v1/apps/{name} */
@@ -613,6 +615,8 @@ export function createResources(op: Bind) {
       getCanary: op("handleGetCanary"),
       /** Get Cancel Superseded Requires `read`. GET /api/v1/apps/{name}/cancel-superseded */
       getCancelSuperseded: op("handleGetCancelSuperseded"),
+      /** One captured request with masked headers, query and body. Requires `read:sensitive`. GET /api/v1/apps/{name}/request-capture/requests/{id} */
+      getCapturedRequest: op("handleGetCapturedRequest"),
       /** Get Commit Signing Requires `read`. GET /api/v1/apps/{name}/commit-signing */
       getCommitSigning: op("handleGetCommitSigning"),
       /** Get Compose Revision Requires `read`. GET /api/v1/apps/{name}/compose/revisions/{revision} */
@@ -905,8 +909,10 @@ export function createResources(op: Bind) {
       listPreviewEnvironments: op("handleListPreviewEnvironments"),
       /** List Previews Requires `read`. GET /api/v1/apps/{name}/preview/history */
       listPreviews: op("handleListPreviews"),
-      /** ref: eae0a9803f2d Requires `read`. GET /api/v1/apps/{name}/repairs */
+      /** Lists the repair proposals recorded for one app. Requires `read`. GET /api/v1/apps/{name}/repairs */
       listRepairs: op("handleListRepairs"),
+      /** Capture status and the captured requests, newest first, with secret values masked. Requires `read:sensitive`. GET /api/v1/apps/{name}/request-capture */
+      listRequestCapture: op("handleListRequestCapture"),
       /** Lists the releases an app can be rolled back to. Requires `read`. GET /api/v1/apps/{name}/rollback-targets */
       listRollbackTargets: op("handleListRollbackTargets"),
       /** List Scan Exceptions Requires `read`. GET /api/v1/apps/{name}/supply-chain/exceptions */
@@ -1065,6 +1071,8 @@ export function createResources(op: Bind) {
       registerGitSourceWebhook: op("handleRegisterGitSourceWebhook"),
       /** Force re-issuance of domain's automatic certificate (domain_tls_cert.go's handleRenewDomainCertificate): de... Requires `root`. POST /api/v1/apps/{name}/domains/{domain}/cert/renew */
       renewDomainCertificate: op("handleRenewDomainCertificate"),
+      /** Resend one captured request, with its original values, to the hostname of this app that received it. Requires `write:sensitive`. POST /api/v1/apps/{name}/request-capture/requests/{id}/replay */
+      replayCapturedRequest: op("handleReplayCapturedRequest"),
       /** Handles POST .../webhook/deliveries/{did}/replay. Requires `deploy`. POST /api/v1/apps/{name}/pipelines/{pname}/webhook/deliveries/{did}/replay */
       replayPipelineWebhookDelivery: op("handleReplayPipelineWebhookDelivery"),
       /** Replay Webhook Delivery Requires `deploy`. POST /api/v1/apps/{name}/webhook-deliveries/{id}/replay */
@@ -1359,6 +1367,8 @@ export function createResources(op: Bind) {
       startMove: op("handleStartMove"),
       /** Start Pipeline Run Requires `deploy`. POST /api/v1/apps/{name}/pipelines/{pname}/runs */
       startPipelineRun: op("handleStartPipelineRun"),
+      /** Start a time limited, memory only capture of the requests hitting this app. Requires `write:sensitive`. POST /api/v1/apps/{name}/request-capture */
+      startRequestCapture: op("handleStartRequestCapture"),
       /** Start Split Requires `deploy`. POST /api/v1/apps/{name}/split */
       startSplit: op("handleStartSplit"),
       /** Handles POST .../shield/under-attack: tightens the domain's limits for a bounded time. Requires `deploy`. POST /api/v1/apps/{name}/domains/{domain}/shield/under-attack */
@@ -1369,6 +1379,8 @@ export function createResources(op: Bind) {
       stopAppPostapiv1appsnamestop: op("StopAppPostapiv1appsnamestop"),
       /** Stop App Watch Requires `deploy`. POST /api/v1/apps/{name}/watch/stop */
       stopAppWatch: op("handleStopAppWatch"),
+      /** Stop the capture and discard everything it holds. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/request-capture */
+      stopRequestCapture: op("handleStopRequestCapture"),
       /** Stop Split Requires `deploy`. DELETE /api/v1/apps/{name}/split */
       stopSplit: op("handleStopSplit"),
       /** Handles DELETE .../shield/under-attack. Requires `deploy`. DELETE /api/v1/apps/{name}/domains/{domain}/shield/under-attack */

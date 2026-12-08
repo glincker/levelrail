@@ -14,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/abuse"
 	"github.com/glincker/levelrail/internal/probemark"
+	"github.com/glincker/levelrail/internal/reqinspect"
 	"github.com/glincker/levelrail/internal/telemetry"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
@@ -21,6 +22,8 @@ import (
 func init() {
 	caddy.RegisterModule(requestStatsModule{})
 }
+
+var errReplayMisdirected = errors.New("replayed request reached another app's route")
 
 // RequestStatsHandler is the wire shape of the request_stats handler
 // (http.handlers.request_stats): it times the rest of the route and records
@@ -30,6 +33,8 @@ func init() {
 type RequestStatsHandler struct {
 	Handler string `json:"handler"`
 	Key     string `json:"key"`
+	// App owns this route in the config that serves it; empty for platform routes.
+	App string `json:"app,omitempty"`
 }
 
 // NewRequestStatsHandler builds the handler recording under key.
@@ -39,6 +44,7 @@ func NewRequestStatsHandler(key string) RequestStatsHandler {
 
 type requestStatsModule struct {
 	Key string `json:"key,omitempty"`
+	App string `json:"app,omitempty"`
 }
 
 func (requestStatsModule) CaddyModule() caddy.ModuleInfo {
@@ -54,6 +60,16 @@ func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, ne
 		return next.ServeHTTP(w, r)
 	}
 	start := time.Now()
+	inspect := reqinspect.Default()
+	if inspect.Replaying() && !inspect.ReplayAllowed(r, m.App) {
+		return caddyhttp.Error(http.StatusMisdirectedRequest, errReplayMisdirected)
+	}
+	// Snapshot before correlation ids are added, so the record is what the client sent.
+	var capture *reqinspect.Capture
+	if inspect.Armed(start) {
+		capture = inspect.Begin(m.App, m.Key, r, start)
+		defer capture.Release()
+	}
 	requestID, traceID := ensureCorrelationHeaders(r)
 	w.Header().Set(headerRequestID, requestID)
 	rec := &statusRecorder{ResponseWriterWrapper: &caddyhttp.ResponseWriterWrapper{ResponseWriter: w}}
@@ -80,6 +96,7 @@ func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, ne
 		in = 0
 	}
 	elapsed := time.Since(start)
+	capture.Finish(status, elapsed)
 	DefaultRequestStats().ObserveRequest(m.Key, RequestObservation{
 		Method: r.Method, Path: r.URL.Path, Status: status, Duration: elapsed, BytesIn: in, BytesOut: rec.bytes,
 		UpstreamErr: upstreamErr, Upstream: upstreamHostport(r), RequestID: requestID, At: start,

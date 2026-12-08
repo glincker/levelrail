@@ -1356,6 +1356,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		DNS01Hosts:           c.perHostDNS01(ctx, claimedHosts),
 		TLSCertificates:      tlsCertOverrides,
 		RequestStats:         c.requestStats,
+		HostApps:             appHostOwners(claimedHosts),
 		Firewall:             c.firewall,
 		TunnelClient:         tunnelpeer.Enabled(),
 		Streams:              streamRoutes,

@@ -191,6 +191,11 @@ func HardeningFromEnv(getenv func(string) string) (Hardening, error) {
 	return h, nil
 }
 
+// ClientIPHeadersFromEnv returns the operator's client address header list.
+func ClientIPHeadersFromEnv(getenv func(string) string) []string {
+	return splitList(getenv(EnvClientIPHeaders))
+}
+
 func splitList(raw string) []string {
 	var out []string
 	for _, part := range strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == ' ' || r == ';' }) {

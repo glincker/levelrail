@@ -167,6 +167,8 @@ export const NAMESPACES = [
   'dbMonitoring',
   'appFiles',
   'appContainers',
+  'requestInspector',
+  'badRelease',
   'maintenance',
   'appBuildCache',
   'buildPerformance',

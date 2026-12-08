@@ -234,10 +234,37 @@ docker exec "$target" sh -c 'cp /bin/busybox /tmp/dropped && chmod 755 /tmp/drop
 # The API, not the CLI: the CLI here is the old release's. The token stays out of the process list.
 (umask 077; printf 'header = "Authorization: Bearer %s"\n' "$(cat token)" >curl.cfg)
 curl -fsS -K curl.cfg "$api/api/v1/apps/up-plain/container-changes" >changes.json || fail "container-changes request failed"
-rm -f curl.cfg
 for path in /tmp/dropped /usr/local/bin/planted-link /etc/passwd; do
 	grep -q "\"$path\"" changes.json && pass "container-changes reports $path" || fail "container-changes missed $path"
 done
+
+# Request inspector through the real ingress: capture, masking, replay, then discard.
+capture="$api/api/v1/apps/up-plain/request-capture"
+marker="marker$(date +%s%N)"
+curl -fsS -K curl.cfg -X POST "$capture" >/dev/null || fail "request capture did not start"
+curl -sk -o /dev/null --resolve "$plain:443:127.0.0.1" -H "X-Api-Key: $marker-header" \
+	--data "password=$marker-body&note=kept" "https://$plain/inspect-me?token=$marker-query"
+upgrade_code="$(curl -sk -o /dev/null -w '%{http_code}' --http1.1 --max-time 10 --resolve "$plain:443:127.0.0.1" \
+	-H 'Connection: Upgrade' -H 'Upgrade: websocket' "https://$plain/")"
+[ "$upgrade_code" != 000 ] && [ "$upgrade_code" -lt 500 ] && pass "upgrade request passes while capturing ($upgrade_code)" || fail "upgrade request while capturing: $upgrade_code"
+curl -fsS -K curl.cfg "$capture" >capture.json || fail "request capture list failed"
+rid="$(grep -o '"id":"[^"]*","at":"[^"]*","method":"POST"' capture.json | head -1 | cut -d'"' -f4)"
+if [ -n "$rid" ]; then
+	pass "captured the POST through the ingress"
+	curl -fsS -K curl.cfg "$capture/requests/$rid" >captured.json || fail "captured request show failed"
+	cat capture.json captured.json | grep -qE "$marker-(header|body|query)" && fail "a secret value is not masked" || pass "header, body and query secrets are masked"
+	grep -q 'kept' captured.json && pass "ordinary body fields stay readable" || fail "captured body is missing"
+	curl -sS -K curl.cfg -X POST "$capture/requests/$rid/replay" >replay.json || fail "replay request failed"
+	grep -q '"status":404' replay.json && grep -q 'nginx' replay.json && pass "replay reached the app" || { fail "replay did not reach the app"; head -c 300 replay.json; }
+else
+	fail "the POST was not captured"
+	head -c 300 capture.json
+fi
+curl -fsS -K curl.cfg -X DELETE "$capture" >/dev/null || fail "request capture did not stop"
+curl -fsS -K curl.cfg "$api/api/v1/apps/up-plain/bad-release" >badrelease.json || fail "bad-release request failed"
+grep -q '"releases"' badrelease.json && pass "release finder answers: $(head -c 200 badrelease.json)" || fail "release finder returned no releases field"
+rm -f curl.cfg capture.json captured.json
+serves "$plain" && pass "app serves after the capture" || fail "app does not serve after the capture"
 
 errors="$(journalctl -u levelrail --since "$since" --no-pager | grep -cE 'panic:|level=ERROR' || true)"
 log "journal since upgrade: $errors error or panic lines"

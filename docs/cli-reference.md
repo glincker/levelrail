@@ -453,6 +453,11 @@ levelrail-cli apps import-bundle <file|-> [--name NAME] [--dry-run] [--deploy] [
 levelrail-cli apps logs <name> [flags]
 levelrail-cli apps metrics <name> --metric NAME [flags]
 levelrail-cli apps requests <name> [flags]
+levelrail-cli apps requests start <app> [--for 15m] [flags]
+levelrail-cli apps requests stop <app> [flags]
+levelrail-cli apps requests list <app> [flags]
+levelrail-cli apps requests show <app> <id> [flags]
+levelrail-cli apps requests replay <app> <id> [flags]
 levelrail-cli apps resource-usage [flags]
 levelrail-cli apps resource-recommendation <name> [flags]
 levelrail-cli apps cost <name> [flags]
@@ -476,6 +481,7 @@ levelrail-cli apps scheduled-tasks delete <app> <id> [flags]
 - `apps tunnel <app> [--service s] [--port p] [--local-port n]` listens on 127.0.0.1 and relays to a private container port, see [app tunnel](/app-tunnel).
 - `apps logs` searches an app's stored log entries (`--since 10m`, `--tail N` or `-n N`, `--service S`), or streams live with `--follow`. On a terminal with no search flag it follows live by default; `--no-follow` and piped or `--json` output give stored entries. For a capped excerpt see `logs query` under [Logs](#logs).
 - `apps requests` shows request rate, errors and latency from the ingress; `apps resource-usage` ranks every app by latest CPU, memory, network and disk usage. The table columns are NAME, CPU, MEMORY, NET RX, NET TX, DISK R and DISK W; DISK R and DISK W are the app's disk read and write rates, and a column shows `-` when no sample exists yet.
+- `apps requests start|stop|list|show|replay` captures the requests hitting one app for a limited time and replays one of them, see [request inspector](/request-inspector). With only an app name, `apps requests` shows the traffic series.
 - `releases list APP` shows the app's release snapshots, newest first, with image digest, creation time, source reason and the current release marked. The list stays empty unless `APP_RELEASE_BINDINGS` is `shadow` or `on`; `--json` prints the raw response.
 - `apps resource-recommendation` suggests memory and CPU limits from historical usage; `apps cost` estimates what the app's CPU and memory would cost under reference providers (not a real bill).
 - `costs explore|budgets list|create|set|delete` is the cost explorer with forecast and top movers, and named budgets with alert thresholds and an optional pause or throttle at 100 percent, see [cost explorer](/cost-explorer).

@@ -15,6 +15,7 @@ import (
 	"github.com/caddyserver/caddy/v2"
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 
+	"github.com/glincker/levelrail/internal/reqinspect"
 	"github.com/glincker/levelrail/internal/splittest"
 )
 
@@ -232,6 +233,10 @@ func proxyToVariant(w http.ResponseWriter, r *http.Request, host, localAddr stri
 			pr.Out.Host = host
 			pr.SetXForwarded()
 			pr.Out.Header.Set(splitHopHeader, "1")
+			// The first hop already checked the replay's owner; keep the mark, drop the one-time id.
+			if pr.Out.Header.Get(reqinspect.ReplayHeader) != "" {
+				pr.Out.Header.Set(reqinspect.ReplayHeader, "1")
+			}
 		},
 		Transport: variantTransport(host),
 		ErrorHandler: func(rw http.ResponseWriter, _ *http.Request, _ error) {
