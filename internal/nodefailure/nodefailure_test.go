@@ -218,3 +218,13 @@ func TestFailingDeciderFreezesNode(t *testing.T) {
 		t.Fatal("a failing planner must not classify or move anything")
 	}
 }
+
+func TestClassifyFollowsPlanOrder(t *testing.T) {
+	c := &Controller{plan: func(_ context.Context, _ string, _ []Resource) ([]Step, error) {
+		return []Step{{Kind: "app", Name: "b", Class: store.NodeFailureClassReschedule}, {Kind: "app", Name: "a", Class: store.NodeFailureClassDecision}}, nil
+	}}
+	got, err := c.classify(context.Background(), "n", []Resource{{Kind: "app", Name: "a"}, {Kind: "app", Name: "b"}})
+	if err != nil || len(got) != 2 || got[0].Name != "b" || got[1].Name != "a" {
+		t.Fatalf("got %+v err %v", got, err)
+	}
+}

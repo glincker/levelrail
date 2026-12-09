@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -19,6 +20,9 @@ type Resource struct {
 	Kind    string
 	Name    string
 	Volumes []string
+	// Priority ranks the workload for evacuation, higher first. Needs is what it asks for.
+	Priority int
+	Needs    placement.Resources
 }
 
 // Config holds the control plane defaults a per-node policy overrides.
@@ -287,13 +291,21 @@ func (c *Controller) classify(ctx context.Context, nodeID string, rs []Resource)
 		}
 		by[s.Kind+"/"+s.Name] = s
 	}
-	out := make([]store.NodeFailureAction, 0, len(rs))
 	for _, r := range rs {
-		s, ok := by[r.Kind+"/"+r.Name]
-		if !ok {
+		if _, ok := by[r.Kind+"/"+r.Name]; !ok {
 			return nil, fmt.Errorf("plan evacuation of %s: no step for %s %s", nodeID, r.Kind, r.Name)
 		}
-		out = append(out, store.NodeFailureAction{Kind: r.Kind, Name: r.Name, Class: s.Class, Status: store.NodeFailureActionPending, Reason: s.Reason})
+	}
+	// The plan's order is the decider's priority order, so actions follow it, not the input order.
+	out := make([]store.NodeFailureAction, 0, len(rs))
+	seen := make(map[string]bool, len(rs))
+	for _, s := range steps {
+		key := s.Kind + "/" + s.Name
+		if seen[key] || !hasResource(rs, s.Kind, s.Name) {
+			continue
+		}
+		seen[key] = true
+		out = append(out, store.NodeFailureAction{Kind: s.Kind, Name: s.Name, Class: s.Class, Status: store.NodeFailureActionPending, Reason: s.Reason})
 	}
 	return out, nil
 }
@@ -309,4 +321,13 @@ func (c *Controller) facts(n store.Node, mode string, grace time.Duration, st *s
 		}
 	}
 	return f
+}
+
+func hasResource(rs []Resource, kind, name string) bool {
+	for _, r := range rs {
+		if r.Kind == kind && r.Name == name {
+			return true
+		}
+	}
+	return false
 }

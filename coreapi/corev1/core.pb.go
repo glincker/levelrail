@@ -11,12 +11,11 @@
 package corev1
 
 import (
+	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
-
-	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
-	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
 const (
@@ -2067,10 +2066,13 @@ func (x *NodeVerdict) GetReason() string {
 }
 
 type EvacResource struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Volumes       []string               `protobuf:"bytes,3,rep,name=volumes,proto3" json:"volumes,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Kind    string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Name    string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Volumes []string               `protobuf:"bytes,3,rep,name=volumes,proto3" json:"volumes,omitempty"`
+	// Added in protocol 1.1; absent from a 1.0 sender.
+	Priority      int32           `protobuf:"varint,4,opt,name=priority,proto3" json:"priority,omitempty"`
+	Needs         *PlaceResources `protobuf:"bytes,5,opt,name=needs,proto3" json:"needs,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2126,10 +2128,27 @@ func (x *EvacResource) GetVolumes() []string {
 	return nil
 }
 
+func (x *EvacResource) GetPriority() int32 {
+	if x != nil {
+		return x.Priority
+	}
+	return 0
+}
+
+func (x *EvacResource) GetNeeds() *PlaceResources {
+	if x != nil {
+		return x.Needs
+	}
+	return nil
+}
+
 type EvacRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	NodeId        string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
-	Resources     []*EvacResource        `protobuf:"bytes,2,rep,name=resources,proto3" json:"resources,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	NodeId    string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	Resources []*EvacResource        `protobuf:"bytes,2,rep,name=resources,proto3" json:"resources,omitempty"`
+	// Added in protocol 1.1: healthy nodes with their free capacity, and the operator policy.
+	Targets       []*Candidate `protobuf:"bytes,3,rep,name=targets,proto3" json:"targets,omitempty"`
+	Policy        *PlacePolicy `protobuf:"bytes,4,opt,name=policy,proto3" json:"policy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2174,6 +2193,20 @@ func (x *EvacRequest) GetNodeId() string {
 func (x *EvacRequest) GetResources() []*EvacResource {
 	if x != nil {
 		return x.Resources
+	}
+	return nil
+}
+
+func (x *EvacRequest) GetTargets() []*Candidate {
+	if x != nil {
+		return x.Targets
+	}
+	return nil
+}
+
+func (x *EvacRequest) GetPolicy() *PlacePolicy {
+	if x != nil {
+		return x.Policy
 	}
 	return nil
 }
@@ -4309,14 +4342,18 @@ const file_proto_core_v1_core_proto_rawDesc = "" +
 	"\x05phase\x18\x01 \x01(\tR\x05phase\x12\x10\n" +
 	"\x03act\x18\x02 \x01(\bR\x03act\x12\x14\n" +
 	"\x05clear\x18\x03 \x01(\bR\x05clear\x12\x16\n" +
-	"\x06reason\x18\x04 \x01(\tR\x06reason\"P\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\"\xa5\x01\n" +
 	"\fEvacResource\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
-	"\avolumes\x18\x03 \x03(\tR\avolumes\"e\n" +
+	"\avolumes\x18\x03 \x03(\tR\avolumes\x12\x1a\n" +
+	"\bpriority\x18\x04 \x01(\x05R\bpriority\x127\n" +
+	"\x05needs\x18\x05 \x01(\v2!.levelrail.core.v1.PlaceResourcesR\x05needs\"\xd5\x01\n" +
 	"\vEvacRequest\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12=\n" +
-	"\tresources\x18\x02 \x03(\v2\x1f.levelrail.core.v1.EvacResourceR\tresources\"`\n" +
+	"\tresources\x18\x02 \x03(\v2\x1f.levelrail.core.v1.EvacResourceR\tresources\x126\n" +
+	"\atargets\x18\x03 \x03(\v2\x1c.levelrail.core.v1.CandidateR\atargets\x126\n" +
+	"\x06policy\x18\x04 \x01(\v2\x1e.levelrail.core.v1.PlacePolicyR\x06policy\"`\n" +
 	"\bEvacStep\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
@@ -4616,79 +4653,82 @@ var file_proto_core_v1_core_proto_depIdxs = []int32{
 	17, // 16: levelrail.core.v1.Diagnosis.signals:type_name -> levelrail.core.v1.DiagSignal
 	20, // 17: levelrail.core.v1.Diagnosis.cause_list:type_name -> levelrail.core.v1.DiagCause
 	59, // 18: levelrail.core.v1.EnrollFacts.labels:type_name -> levelrail.core.v1.EnrollFacts.LabelsEntry
-	30, // 19: levelrail.core.v1.EvacRequest.resources:type_name -> levelrail.core.v1.EvacResource
-	32, // 20: levelrail.core.v1.EvacPlan.steps:type_name -> levelrail.core.v1.EvacStep
-	52, // 21: levelrail.core.v1.DrainItem.place:type_name -> levelrail.core.v1.PlaceRequest
-	55, // 22: levelrail.core.v1.DrainStep.pick:type_name -> levelrail.core.v1.Pick
-	52, // 23: levelrail.core.v1.TargetRequest.place:type_name -> levelrail.core.v1.PlaceRequest
-	55, // 24: levelrail.core.v1.Target.pick:type_name -> levelrail.core.v1.Pick
-	60, // 25: levelrail.core.v1.Candidate.labels:type_name -> levelrail.core.v1.Candidate.LabelsEntry
-	43, // 26: levelrail.core.v1.Candidate.capacity:type_name -> levelrail.core.v1.PlaceCapacity
-	44, // 27: levelrail.core.v1.Candidate.requested:type_name -> levelrail.core.v1.PlaceResources
-	46, // 28: levelrail.core.v1.Candidate.taints:type_name -> levelrail.core.v1.PlaceTaint
-	41, // 29: levelrail.core.v1.Candidate.workloads:type_name -> levelrail.core.v1.LabelSet
-	61, // 30: levelrail.core.v1.LabelSet.labels:type_name -> levelrail.core.v1.LabelSet.LabelsEntry
-	42, // 31: levelrail.core.v1.PlaceCapacity.cpu_milli:type_name -> levelrail.core.v1.PlaceAmount
-	42, // 32: levelrail.core.v1.PlaceCapacity.memory_bytes:type_name -> levelrail.core.v1.PlaceAmount
-	42, // 33: levelrail.core.v1.PlaceCapacity.disk_total_bytes:type_name -> levelrail.core.v1.PlaceAmount
-	42, // 34: levelrail.core.v1.PlaceCapacity.disk_free_bytes:type_name -> levelrail.core.v1.PlaceAmount
-	48, // 35: levelrail.core.v1.PlaceWeightedTerm.term:type_name -> levelrail.core.v1.PlaceTerm
-	48, // 36: levelrail.core.v1.PlaceWorkloadTerm.match:type_name -> levelrail.core.v1.PlaceTerm
-	48, // 37: levelrail.core.v1.PlaceAffinity.node_required:type_name -> levelrail.core.v1.PlaceTerm
-	49, // 38: levelrail.core.v1.PlaceAffinity.node_preferred:type_name -> levelrail.core.v1.PlaceWeightedTerm
-	50, // 39: levelrail.core.v1.PlaceAffinity.together:type_name -> levelrail.core.v1.PlaceWorkloadTerm
-	50, // 40: levelrail.core.v1.PlaceAffinity.apart:type_name -> levelrail.core.v1.PlaceWorkloadTerm
-	40, // 41: levelrail.core.v1.PlaceRequest.candidates:type_name -> levelrail.core.v1.Candidate
-	62, // 42: levelrail.core.v1.PlaceRequest.selector:type_name -> levelrail.core.v1.PlaceRequest.SelectorEntry
-	44, // 43: levelrail.core.v1.PlaceRequest.needs:type_name -> levelrail.core.v1.PlaceResources
-	45, // 44: levelrail.core.v1.PlaceRequest.policy:type_name -> levelrail.core.v1.PlacePolicy
-	47, // 45: levelrail.core.v1.PlaceRequest.tolerations:type_name -> levelrail.core.v1.PlaceToleration
-	51, // 46: levelrail.core.v1.PlaceRequest.affinity:type_name -> levelrail.core.v1.PlaceAffinity
-	42, // 47: levelrail.core.v1.PlaceDimension.allocatable:type_name -> levelrail.core.v1.PlaceAmount
-	42, // 48: levelrail.core.v1.PlaceDimension.free:type_name -> levelrail.core.v1.PlaceAmount
-	53, // 49: levelrail.core.v1.Evaluation.dimensions:type_name -> levelrail.core.v1.PlaceDimension
-	54, // 50: levelrail.core.v1.Pick.considered:type_name -> levelrail.core.v1.Evaluation
-	54, // 51: levelrail.core.v1.PlaceResult.evaluations:type_name -> levelrail.core.v1.Evaluation
-	52, // 52: levelrail.core.v1.SimRequest.place:type_name -> levelrail.core.v1.PlaceRequest
-	56, // 53: levelrail.core.v1.SimResult.result:type_name -> levelrail.core.v1.PlaceResult
-	55, // 54: levelrail.core.v1.SimResult.picks:type_name -> levelrail.core.v1.Pick
-	0,  // 55: levelrail.core.v1.CoreService.Hello:input_type -> levelrail.core.v1.HelloRequest
-	10, // 56: levelrail.core.v1.DiagnosisService.Diagnose:input_type -> levelrail.core.v1.DiagnoseInput
-	11, // 57: levelrail.core.v1.DiagnosisService.DiagnoseMany:input_type -> levelrail.core.v1.DiagnoseManyRequest
-	52, // 58: levelrail.core.v1.PlacementService.Rank:input_type -> levelrail.core.v1.PlaceRequest
-	52, // 59: levelrail.core.v1.PlacementService.Spread:input_type -> levelrail.core.v1.PlaceRequest
-	52, // 60: levelrail.core.v1.PlacementService.Check:input_type -> levelrail.core.v1.PlaceRequest
-	57, // 61: levelrail.core.v1.PlacementService.Simulate:input_type -> levelrail.core.v1.SimRequest
-	28, // 62: levelrail.core.v1.FailoverService.JudgeNode:input_type -> levelrail.core.v1.NodeFacts
-	31, // 63: levelrail.core.v1.FailoverService.PlanEvacuation:input_type -> levelrail.core.v1.EvacRequest
-	3,  // 64: levelrail.core.v1.FailoverService.PlanDrain:input_type -> levelrail.core.v1.DrainRequest
-	5,  // 65: levelrail.core.v1.FailoverService.PlanScaleIn:input_type -> levelrail.core.v1.ScaleInRequest
-	36, // 66: levelrail.core.v1.FailoverService.PickTarget:input_type -> levelrail.core.v1.TargetRequest
-	7,  // 67: levelrail.core.v1.MeshService.PlanPaths:input_type -> levelrail.core.v1.MeshSnapshot
-	22, // 68: levelrail.core.v1.MobileService.DecidePairing:input_type -> levelrail.core.v1.PairRequest
-	24, // 69: levelrail.core.v1.MobileService.DecideSession:input_type -> levelrail.core.v1.SessionFacts
-	26, // 70: levelrail.core.v1.TrustService.Decide:input_type -> levelrail.core.v1.EnrollFacts
-	1,  // 71: levelrail.core.v1.CoreService.Hello:output_type -> levelrail.core.v1.HelloResponse
-	21, // 72: levelrail.core.v1.DiagnosisService.Diagnose:output_type -> levelrail.core.v1.Diagnosis
-	12, // 73: levelrail.core.v1.DiagnosisService.DiagnoseMany:output_type -> levelrail.core.v1.DiagnoseManyResponse
-	56, // 74: levelrail.core.v1.PlacementService.Rank:output_type -> levelrail.core.v1.PlaceResult
-	55, // 75: levelrail.core.v1.PlacementService.Spread:output_type -> levelrail.core.v1.Pick
-	54, // 76: levelrail.core.v1.PlacementService.Check:output_type -> levelrail.core.v1.Evaluation
-	58, // 77: levelrail.core.v1.PlacementService.Simulate:output_type -> levelrail.core.v1.SimResult
-	29, // 78: levelrail.core.v1.FailoverService.JudgeNode:output_type -> levelrail.core.v1.NodeVerdict
-	33, // 79: levelrail.core.v1.FailoverService.PlanEvacuation:output_type -> levelrail.core.v1.EvacPlan
-	4,  // 80: levelrail.core.v1.FailoverService.PlanDrain:output_type -> levelrail.core.v1.DrainPlan
-	6,  // 81: levelrail.core.v1.FailoverService.PlanScaleIn:output_type -> levelrail.core.v1.ScaleInPlan
-	37, // 82: levelrail.core.v1.FailoverService.PickTarget:output_type -> levelrail.core.v1.Target
-	9,  // 83: levelrail.core.v1.MeshService.PlanPaths:output_type -> levelrail.core.v1.MeshPlan
-	23, // 84: levelrail.core.v1.MobileService.DecidePairing:output_type -> levelrail.core.v1.PairDecision
-	25, // 85: levelrail.core.v1.MobileService.DecideSession:output_type -> levelrail.core.v1.SessionDecision
-	27, // 86: levelrail.core.v1.TrustService.Decide:output_type -> levelrail.core.v1.TrustVerdict
-	71, // [71:87] is the sub-list for method output_type
-	55, // [55:71] is the sub-list for method input_type
-	55, // [55:55] is the sub-list for extension type_name
-	55, // [55:55] is the sub-list for extension extendee
-	0,  // [0:55] is the sub-list for field type_name
+	44, // 19: levelrail.core.v1.EvacResource.needs:type_name -> levelrail.core.v1.PlaceResources
+	30, // 20: levelrail.core.v1.EvacRequest.resources:type_name -> levelrail.core.v1.EvacResource
+	40, // 21: levelrail.core.v1.EvacRequest.targets:type_name -> levelrail.core.v1.Candidate
+	45, // 22: levelrail.core.v1.EvacRequest.policy:type_name -> levelrail.core.v1.PlacePolicy
+	32, // 23: levelrail.core.v1.EvacPlan.steps:type_name -> levelrail.core.v1.EvacStep
+	52, // 24: levelrail.core.v1.DrainItem.place:type_name -> levelrail.core.v1.PlaceRequest
+	55, // 25: levelrail.core.v1.DrainStep.pick:type_name -> levelrail.core.v1.Pick
+	52, // 26: levelrail.core.v1.TargetRequest.place:type_name -> levelrail.core.v1.PlaceRequest
+	55, // 27: levelrail.core.v1.Target.pick:type_name -> levelrail.core.v1.Pick
+	60, // 28: levelrail.core.v1.Candidate.labels:type_name -> levelrail.core.v1.Candidate.LabelsEntry
+	43, // 29: levelrail.core.v1.Candidate.capacity:type_name -> levelrail.core.v1.PlaceCapacity
+	44, // 30: levelrail.core.v1.Candidate.requested:type_name -> levelrail.core.v1.PlaceResources
+	46, // 31: levelrail.core.v1.Candidate.taints:type_name -> levelrail.core.v1.PlaceTaint
+	41, // 32: levelrail.core.v1.Candidate.workloads:type_name -> levelrail.core.v1.LabelSet
+	61, // 33: levelrail.core.v1.LabelSet.labels:type_name -> levelrail.core.v1.LabelSet.LabelsEntry
+	42, // 34: levelrail.core.v1.PlaceCapacity.cpu_milli:type_name -> levelrail.core.v1.PlaceAmount
+	42, // 35: levelrail.core.v1.PlaceCapacity.memory_bytes:type_name -> levelrail.core.v1.PlaceAmount
+	42, // 36: levelrail.core.v1.PlaceCapacity.disk_total_bytes:type_name -> levelrail.core.v1.PlaceAmount
+	42, // 37: levelrail.core.v1.PlaceCapacity.disk_free_bytes:type_name -> levelrail.core.v1.PlaceAmount
+	48, // 38: levelrail.core.v1.PlaceWeightedTerm.term:type_name -> levelrail.core.v1.PlaceTerm
+	48, // 39: levelrail.core.v1.PlaceWorkloadTerm.match:type_name -> levelrail.core.v1.PlaceTerm
+	48, // 40: levelrail.core.v1.PlaceAffinity.node_required:type_name -> levelrail.core.v1.PlaceTerm
+	49, // 41: levelrail.core.v1.PlaceAffinity.node_preferred:type_name -> levelrail.core.v1.PlaceWeightedTerm
+	50, // 42: levelrail.core.v1.PlaceAffinity.together:type_name -> levelrail.core.v1.PlaceWorkloadTerm
+	50, // 43: levelrail.core.v1.PlaceAffinity.apart:type_name -> levelrail.core.v1.PlaceWorkloadTerm
+	40, // 44: levelrail.core.v1.PlaceRequest.candidates:type_name -> levelrail.core.v1.Candidate
+	62, // 45: levelrail.core.v1.PlaceRequest.selector:type_name -> levelrail.core.v1.PlaceRequest.SelectorEntry
+	44, // 46: levelrail.core.v1.PlaceRequest.needs:type_name -> levelrail.core.v1.PlaceResources
+	45, // 47: levelrail.core.v1.PlaceRequest.policy:type_name -> levelrail.core.v1.PlacePolicy
+	47, // 48: levelrail.core.v1.PlaceRequest.tolerations:type_name -> levelrail.core.v1.PlaceToleration
+	51, // 49: levelrail.core.v1.PlaceRequest.affinity:type_name -> levelrail.core.v1.PlaceAffinity
+	42, // 50: levelrail.core.v1.PlaceDimension.allocatable:type_name -> levelrail.core.v1.PlaceAmount
+	42, // 51: levelrail.core.v1.PlaceDimension.free:type_name -> levelrail.core.v1.PlaceAmount
+	53, // 52: levelrail.core.v1.Evaluation.dimensions:type_name -> levelrail.core.v1.PlaceDimension
+	54, // 53: levelrail.core.v1.Pick.considered:type_name -> levelrail.core.v1.Evaluation
+	54, // 54: levelrail.core.v1.PlaceResult.evaluations:type_name -> levelrail.core.v1.Evaluation
+	52, // 55: levelrail.core.v1.SimRequest.place:type_name -> levelrail.core.v1.PlaceRequest
+	56, // 56: levelrail.core.v1.SimResult.result:type_name -> levelrail.core.v1.PlaceResult
+	55, // 57: levelrail.core.v1.SimResult.picks:type_name -> levelrail.core.v1.Pick
+	0,  // 58: levelrail.core.v1.CoreService.Hello:input_type -> levelrail.core.v1.HelloRequest
+	10, // 59: levelrail.core.v1.DiagnosisService.Diagnose:input_type -> levelrail.core.v1.DiagnoseInput
+	11, // 60: levelrail.core.v1.DiagnosisService.DiagnoseMany:input_type -> levelrail.core.v1.DiagnoseManyRequest
+	52, // 61: levelrail.core.v1.PlacementService.Rank:input_type -> levelrail.core.v1.PlaceRequest
+	52, // 62: levelrail.core.v1.PlacementService.Spread:input_type -> levelrail.core.v1.PlaceRequest
+	52, // 63: levelrail.core.v1.PlacementService.Check:input_type -> levelrail.core.v1.PlaceRequest
+	57, // 64: levelrail.core.v1.PlacementService.Simulate:input_type -> levelrail.core.v1.SimRequest
+	28, // 65: levelrail.core.v1.FailoverService.JudgeNode:input_type -> levelrail.core.v1.NodeFacts
+	31, // 66: levelrail.core.v1.FailoverService.PlanEvacuation:input_type -> levelrail.core.v1.EvacRequest
+	3,  // 67: levelrail.core.v1.FailoverService.PlanDrain:input_type -> levelrail.core.v1.DrainRequest
+	5,  // 68: levelrail.core.v1.FailoverService.PlanScaleIn:input_type -> levelrail.core.v1.ScaleInRequest
+	36, // 69: levelrail.core.v1.FailoverService.PickTarget:input_type -> levelrail.core.v1.TargetRequest
+	7,  // 70: levelrail.core.v1.MeshService.PlanPaths:input_type -> levelrail.core.v1.MeshSnapshot
+	22, // 71: levelrail.core.v1.MobileService.DecidePairing:input_type -> levelrail.core.v1.PairRequest
+	24, // 72: levelrail.core.v1.MobileService.DecideSession:input_type -> levelrail.core.v1.SessionFacts
+	26, // 73: levelrail.core.v1.TrustService.Decide:input_type -> levelrail.core.v1.EnrollFacts
+	1,  // 74: levelrail.core.v1.CoreService.Hello:output_type -> levelrail.core.v1.HelloResponse
+	21, // 75: levelrail.core.v1.DiagnosisService.Diagnose:output_type -> levelrail.core.v1.Diagnosis
+	12, // 76: levelrail.core.v1.DiagnosisService.DiagnoseMany:output_type -> levelrail.core.v1.DiagnoseManyResponse
+	56, // 77: levelrail.core.v1.PlacementService.Rank:output_type -> levelrail.core.v1.PlaceResult
+	55, // 78: levelrail.core.v1.PlacementService.Spread:output_type -> levelrail.core.v1.Pick
+	54, // 79: levelrail.core.v1.PlacementService.Check:output_type -> levelrail.core.v1.Evaluation
+	58, // 80: levelrail.core.v1.PlacementService.Simulate:output_type -> levelrail.core.v1.SimResult
+	29, // 81: levelrail.core.v1.FailoverService.JudgeNode:output_type -> levelrail.core.v1.NodeVerdict
+	33, // 82: levelrail.core.v1.FailoverService.PlanEvacuation:output_type -> levelrail.core.v1.EvacPlan
+	4,  // 83: levelrail.core.v1.FailoverService.PlanDrain:output_type -> levelrail.core.v1.DrainPlan
+	6,  // 84: levelrail.core.v1.FailoverService.PlanScaleIn:output_type -> levelrail.core.v1.ScaleInPlan
+	37, // 85: levelrail.core.v1.FailoverService.PickTarget:output_type -> levelrail.core.v1.Target
+	9,  // 86: levelrail.core.v1.MeshService.PlanPaths:output_type -> levelrail.core.v1.MeshPlan
+	23, // 87: levelrail.core.v1.MobileService.DecidePairing:output_type -> levelrail.core.v1.PairDecision
+	25, // 88: levelrail.core.v1.MobileService.DecideSession:output_type -> levelrail.core.v1.SessionDecision
+	27, // 89: levelrail.core.v1.TrustService.Decide:output_type -> levelrail.core.v1.TrustVerdict
+	74, // [74:90] is the sub-list for method output_type
+	58, // [58:74] is the sub-list for method input_type
+	58, // [58:58] is the sub-list for extension type_name
+	58, // [58:58] is the sub-list for extension extendee
+	0,  // [0:58] is the sub-list for field type_name
 }
 
 func init() { file_proto_core_v1_core_proto_init() }

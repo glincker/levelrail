@@ -30,12 +30,21 @@ type EvacResource struct {
 	Kind    string
 	Name    string
 	Volumes []string
+	// Priority is the operator's rank for this workload, higher first; zero when unset.
+	// Needs is what it asks for. Both are absent from a protocol 1.0 sender.
+	Priority int
+	Needs    PlaceResources
 }
 
-// EvacRequest asks what a node failure means for each resource on it.
+// EvacRequest asks what a node failure means for each resource on it. Targets are the healthy
+// nodes with their reported capacity and what is already requested on them, so a decider can
+// check room; Policy is the operator's overcommit policy. Both are empty from a 1.0 sender, and
+// an empty Targets means no capacity check.
 type EvacRequest struct {
 	NodeID    string
 	Resources []EvacResource
+	Targets   []Candidate
+	Policy    PlacePolicy
 }
 
 // EvacStep classifies one resource. Targets are chosen and checked by the server, never here.
@@ -46,7 +55,8 @@ type EvacStep struct {
 	Reason string
 }
 
-// EvacPlan has one step per requested resource.
+// EvacPlan has one step per requested resource. The step order is the order the server works
+// through them.
 type EvacPlan struct{ Steps []EvacStep }
 
 // DrainItem is one resource a drain must place.

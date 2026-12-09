@@ -7,6 +7,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	api "github.com/glincker/levelrail/coreapi"
+	"github.com/glincker/levelrail/coreapi/corev1"
 )
 
 func sampleRequest() api.PlaceRequest {
@@ -82,5 +83,53 @@ func TestFailoverAndTrustRoundTrip(t *testing.T) {
 	s := api.ScaleInRequest{IdleThresholdMin: 30, Facts: []api.ScaleInNode{{ID: "n", IdleMin: 9, MonthlyPrice: 4.5}}}
 	if got := FromScaleInRequest(ToScaleInRequest(s)); !reflect.DeepEqual(got, s) {
 		t.Fatalf("scale-in mismatch: %+v", got)
+	}
+}
+
+func TestEvacRequestRoundTripWithContract11Fields(t *testing.T) {
+	in := api.EvacRequest{
+		NodeID: "n1",
+		Resources: []api.EvacResource{
+			{Kind: "app", Name: "web", Priority: 7, Needs: api.PlaceResources{CPUMilli: 250, MemoryBytes: 1 << 28}},
+			{Kind: "app", Name: "job", Volumes: []string{"v"}},
+		},
+		Targets: sampleRequest().Candidates,
+		Policy:  api.PlacePolicy{MemoryOvercommitPercent: 120},
+	}
+	raw, err := proto.Marshal(ToEvacRequest(in))
+	if err != nil {
+		t.Fatal(err)
+	}
+	back := ToEvacRequest(api.EvacRequest{})
+	if err := proto.Unmarshal(raw, back); err != nil {
+		t.Fatal(err)
+	}
+	if out := FromEvacRequest(back); !reflect.DeepEqual(in, out) {
+		t.Fatalf("round trip changed the request:\n in %+v\nout %+v", in, out)
+	}
+}
+
+// A 1.0 engine never sets the new fields: they read back as absent, not as an error.
+func TestEvacRequestFromProtocol10SenderHasNoNewFields(t *testing.T) {
+	old := &corev1.EvacRequest{NodeId: "n1", Resources: []*corev1.EvacResource{{Kind: "app", Name: "web"}}}
+	raw, err := proto.Marshal(old)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var p corev1.EvacRequest
+	if err := proto.Unmarshal(raw, &p); err != nil {
+		t.Fatal(err)
+	}
+	got := FromEvacRequest(&p)
+	if len(got.Targets) != 0 || got.Policy != (api.PlacePolicy{}) || got.Resources[0].Priority != 0 || got.Resources[0].Needs != (api.PlaceResources{}) {
+		t.Fatalf("new fields should be absent: %+v", got)
+	}
+}
+
+func TestDrainPlanOrderAndReasonsRoundTrip(t *testing.T) {
+	in := api.DrainPlan{Order: []string{"app/a", "app/b"}, Reasons: []string{"placed on n2", "no node has room"},
+		Steps: []api.DrainStep{{Kind: "app", Name: "a", Target: "n2"}, {Kind: "app", Name: "b", Blocked: true}}}
+	if out := FromDrainPlan(ToDrainPlan(in)); !reflect.DeepEqual(in, out) {
+		t.Fatalf("got %+v", out)
 	}
 }

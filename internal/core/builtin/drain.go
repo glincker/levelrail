@@ -12,6 +12,7 @@ import (
 )
 
 // PlanDrain spreads each item on its own candidates; the server accounts for load between calls.
+// Order names each item as kind/name in the order handled, with a matching reason.
 func (engine) PlanDrain(_ context.Context, r api.DrainRequest) (api.DrainPlan, error) {
 	// ref: dd5d3bc163b4
 	out := api.DrainPlan{Steps: make([]api.DrainStep, 0, len(r.Items))}
@@ -29,6 +30,12 @@ func (engine) PlanDrain(_ context.Context, r api.DrainRequest) (api.DrainPlan, e
 		}
 		st.Pick = adapt.PickFromDecision(d, st.Reason)
 		out.Steps = append(out.Steps, st)
+		out.Order = append(out.Order, it.Kind+"/"+it.Name)
+		if st.Blocked {
+			out.Reasons = append(out.Reasons, st.Reason)
+		} else {
+			out.Reasons = append(out.Reasons, "placed on "+st.Target)
+		}
 	}
 	return out, nil
 }

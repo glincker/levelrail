@@ -18,9 +18,11 @@ import (
 	"github.com/glincker/levelrail/internal/core/builtin"
 )
 
-// ProtocolMajor is the wire major this server speaks; MinProtocolMinor is the oldest minor it accepts.
+// ProtocolMajor and ProtocolMinor are the wire version this server speaks; MinProtocolMinor is the
+// oldest minor it accepts, so a 1.0 engine keeps working and the 1.1 fields read as absent.
 const (
-	ProtocolMajor    = 1
+	ProtocolMajor    = api.ProtocolMajor
+	ProtocolMinor    = api.ProtocolMinor
 	MinProtocolMinor = 0
 )
 
