@@ -86,7 +86,7 @@ fi
 # Go checks run only for staged Go files, on their packages only. The full
 # build (every dependent) runs once per push in pre-push, and CI lints the
 # whole tree, so a commit pays for what it touched, not for the repo.
-go_pkg_dirs=$(git diff --cached --name-only --diff-filter=ACMR -- '*.go' ':!tools/*' ':!kit/*' ':!integrations/terraform-provider/*' | xargs -n1 dirname 2>/dev/null | sort -u | while read -r d; do [ -d "$d" ] && echo "./$d"; done)
+go_pkg_dirs=$(git diff --cached --name-only --diff-filter=ACMR -- '*.go' ':!tools/*' ':!kit/*' ':!coreapi/*' ':!integrations/terraform-provider/*' | xargs -n1 dirname 2>/dev/null | sort -u | while read -r d; do [ -d "$d" ] && echo "./$d"; done)
 go_mod_staged=$(git diff --cached --name-only -- go.mod go.sum)
 
 # golangci-lint (with tests) already compiles and vets the same packages, so
