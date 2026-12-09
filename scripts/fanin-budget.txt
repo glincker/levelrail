@@ -111,3 +111,5 @@ coreapi/corev1 29
 internal/core/wire 28
 internal/core/builtin 28
 internal/core 27
+coreapi 31
+coreapi/wire 28
