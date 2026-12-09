@@ -11,8 +11,10 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/api"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -74,7 +76,7 @@ func listenPort(addr string) string {
 // and the subcommand that prints it do.
 func ensureSetupToken(ctx context.Context, logger *slog.Logger, db *store.DB) {
 	recordListenAddr(logger, dataDirFromEnv(), httpAddr())
-	token, _, err := api.EnsureSetupToken(ctx, db, dataDirFromEnv())
+	token, _, err := api.EnsureSetupTokenTTL(ctx, db, dataDirFromEnv(), setupTokenTTL(ctx, db))
 	if err != nil {
 		logger.Error("setup token not available: first-admin registration is closed", slog.String("error", err.Error()))
 		return
@@ -87,9 +89,14 @@ func ensureSetupToken(ctx context.Context, logger *slog.Logger, db *store.DB) {
 	)
 }
 
+// setupTokenTTL reads the live lifetime from runtime settings; the store is the resolver's backing.
+func setupTokenTTL(ctx context.Context, db *store.DB) time.Duration {
+	return runtimesettings.New(db, nil).SetupTokenTTL(ctx)
+}
+
 // runSetupToken is the setup-token subcommand: it prints the current
 // first-admin setup token, creating one if the file is missing.
-func runSetupToken(ctx context.Context, stdout io.Writer, plain bool, openStore func(context.Context) (*store.DB, error)) error {
+func runSetupToken(ctx context.Context, stdout io.Writer, plain, rotate bool, openStore func(context.Context) (*store.DB, error)) error {
 	dbPath := filepath.Join(dataDirFromEnv(), storeFilename)
 	if _, err := os.Stat(dbPath); err != nil {
 		return fmt.Errorf("no control plane database at %s; set APP_DATA_DIR to the control plane's data directory (tried %s; the installer uses %s): %w", dbPath, dataDirFromEnv(), installedDataDir, err)
@@ -102,7 +109,12 @@ func runSetupToken(ctx context.Context, stdout io.Writer, plain bool, openStore 
 		_ = db.Close()
 	}()
 
-	token, _, err := api.EnsureSetupToken(ctx, db, dataDirFromEnv())
+	var token string
+	if rotate {
+		token, err = api.RotateSetupToken(ctx, db, dataDirFromEnv())
+	} else {
+		token, _, err = api.EnsureSetupTokenTTL(ctx, db, dataDirFromEnv(), setupTokenTTL(ctx, db))
+	}
 	if err != nil {
 		return err
 	}
@@ -143,4 +155,24 @@ func allowInsecureLogin(logger *slog.Logger) bool {
 		return false
 	}
 	return v
+}
+
+func hasArg(flag string) bool {
+	for _, a := range os.Args[2:] {
+		if a == flag {
+			return true
+		}
+	}
+	return false
+}
+
+// warnLeftoverAdminPassword flags a password still sitting in the environment once the admin exists.
+func warnLeftoverAdminPassword(ctx context.Context, logger *slog.Logger, db *store.DB) {
+	if os.Getenv("APP_ADMIN_PASSWORD") == "" {
+		return
+	}
+	if n, err := db.CountUsers(ctx); err != nil || n == 0 {
+		return
+	}
+	logger.Warn("APP_ADMIN_PASSWORD is still set in the environment although the admin account exists: remove it from the unit or env file, it is no longer used")
 }

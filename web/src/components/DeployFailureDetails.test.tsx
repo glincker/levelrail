@@ -35,6 +35,16 @@ describe('DeployFailureDetails', () => {
     expect(screen.getByRole('button', { name: /copy/i })).toBeInTheDocument()
   })
 
+  it('shows the plain cause and one fix', () => {
+    render(
+      <AllI18n>
+        <DeployFailureDetails failure={failure} />
+      </AllI18n>,
+    )
+    expect(screen.getByText('The image build failed.')).toBeInTheDocument()
+    expect(screen.getByText(/Add a build script\./)).toBeInTheDocument()
+  })
+
   it('renders nothing when failure data is absent', () => {
     const { container } = render(
       <AllI18n>

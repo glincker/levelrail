@@ -44,5 +44,5 @@ func printRolloutHold(w io.Writer, name, verb string, p apiclient.RolloutProgres
 // runRolloutAbort rolls the app back to its previous deploy. The pause hold is
 // tied to the release being rolled out, so the rollback is never held by it.
 func runRolloutAbort(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	return runApps(prog, append([]string{"rollback"}, args...), stdout, stderr, lookupEnv)
+	return runAPICmd(prog, rolloutAbortCommand(), args, stdout, stderr, lookupEnv)
 }

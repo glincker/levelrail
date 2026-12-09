@@ -2,7 +2,7 @@
 
 # CLI and API parity
 
-433 of 2724 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
+412 of 2724 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
 
 The count is matched by path literals in the CLI sources, so it can over-report routes the CLI builds dynamically. A ratchet test fails when the count grows.
 
@@ -10,23 +10,23 @@ The count is matched by path literals in the CLI sources, so it can over-report 
 
 | Method | Path | Ability |
 | --- | --- | --- |
-| GET | `/api/v1/apps/git-sources` | AbilityRead |
-| GET | `/api/v1/apps/sleep/overview` | AbilityRead |
 | GET | `/api/v1/apps/{name}/badge.svg` | Public |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |
-| GET | `/api/v1/apps/{name}/access/search` | AbilityRead |
 | GET | `/api/v1/apps/{name}/go-live/stream` | AbilityRead |
 | GET | `/api/v1/apps/{name}/logs/download` | AbilityRead |
 | POST | `/api/v1/apps/{name}/loadbalancer/import` | AbilityWrite |
-| POST | `/api/v1/apps/{name}/rollout/abort` | AbilityDeploy |
 | POST | `/api/v1/apps/{name}/vitals/rotate-key` | AbilityDeploy |
-| GET | `/api/v1/apps/{name}/domains/{domain}/cache` | AbilityRead |
-| GET | `/api/v1/apps/{name}/domains/{domain}/forwarders` | AbilityRead |
-| GET | `/api/v1/apps/{name}/domains/{domain}/geo` | AbilityRead |
-| GET | `/api/v1/apps/{name}/domains/{domain}/headers` | AbilityRead |
-| GET | `/api/v1/apps/{name}/domains/{domain}/shield` | AbilityRead |
-| DELETE | `/api/v1/apps/{name}/domains/{domain}/cache` | AbilityDeploy |
-| PUT | `/api/v1/apps/{name}/domains/{domain}/cache` | AbilityDeploy |
-| DELETE | `/api/v1/apps/{name}/domains/{domain}/forwarders` | AbilityDeploy |
-| PUT | `/api/v1/apps/{name}/domains/{domain}/forwarders` | AbilityDeploy |
-| DELETE | `/api/v1/apps/{name}/domains/{domain}/geo` | AbilityDeploy |
+| DELETE | `/api/v1/apps/{name}/pipeline-runs/{id}/status-link` | AbilityDeploy |
+| POST | `/api/v1/apps/{name}/pipeline-runs/{id}/status-link` | AbilityDeploy |
+| GET | `/api/v1/apps/{name}/compose/services/{service}/logs` | AbilityRead |
+| POST | `/api/v1/apps/{name}/compose/services/{service}/restart` | AbilityDeploy |
+| POST | `/api/v1/apps/{name}/compose/services/{service}/start` | AbilityDeploy |
+| POST | `/api/v1/apps/{name}/compose/services/{service}/stop` | AbilityDeploy |
+| DELETE | `/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin` | AbilityWriteSensitive |
+| PUT | `/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin` | AbilityWriteSensitive |
+| GET | `/api/v1/databases/{name}/branch-capabilities` | AbilityReadSensitive |
+| GET | `/api/v1/databases/{name}/key` | AbilityReadSensitive |
+| GET | `/api/v1/databases/{name}/keys` | AbilityReadSensitive |
+| GET | `/api/v1/databases/{name}/restore-preview` | AbilityRead |
+| PUT | `/api/v1/databases/{name}/pending-settings` | AbilityWrite |
+| GET | `/api/v1/databases/{name}/provision/stream` | AbilityRead |

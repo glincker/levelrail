@@ -61,8 +61,8 @@ func rolloutUsage(prog string) string {
                                        newest release (thresholds are the app's deploy-safety settings)
   %[1]s rollout pause <app>              hold a rolling deploy before its next wave
   %[1]s rollout resume <app>             let a paused rolling deploy continue
-  %[1]s rollout abort <app> [flags]      roll the app back to its previous deploy (same as apps
-                                       rollback), which also releases a paused rollout
+  %[1]s rollout abort <app> [flags]      roll the app back to its previous deploy
+                                       and release a paused rollout
   %[1]s rollout history <app> [flags]    list deploy attempts, newest first (same as apps deploys list)
   %[1]s rollout undo <app> [flags]       roll back to the previous deploy (same as apps rollback)
   %[1]s rollout restart <app> [flags]    restart the app (same as apps restart)
