@@ -1,0 +1,49 @@
+id: scrutiny
+name: Scrutiny
+slogan: Hard drive health dashboard with S.M.A.R.T. history, failure thresholds from real world drive data and an InfluxDB store, in one all-in-one container. Levelrail does not pass host disks or the raw I/O capability to containers, so this install shows the dashboard with no drives attached. Use the collector on the host to feed it real disks.
+description: Hard drive health dashboard with S.M.A.R.T. history, failure thresholds from real world drive data and an InfluxDB store, in one all-in-one container. Levelrail does not pass host disks or the raw I/O capability to containers, so this install shows the dashboard with no drives attached. Use the collector on the host to feed it real disks.
+category: Monitoring
+documentation_url: https://github.com/AnalogJ/scrutiny/blob/master/docs/INSTALL_HUB_SPOKE.md
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: scrutiny
+    name: Scrutiny
+    description: Hard drive health dashboard with S.M.A.R.T. history, failure thresholds from real world drive data and an InfluxDB store, in one all-in-one container. Levelrail does not pass host disks or the raw I/O capability to containers, so this install shows the dashboard with no drives attached. Use the collector on the host to feed it real disks.
+    icon: hard-drives
+    category: Monitoring
+    documentation_url: https://github.com/AnalogJ/scrutiny/blob/master/docs/INSTALL_HUB_SPOKE.md
+    source_repo: https://github.com/AnalogJ/scrutiny
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/AnalogJ/scrutiny/blob/master/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the dashboard. It starts empty because the container cannot see host disks here.
+        - To see real drives, run the Scrutiny collector on the host and point it at this address with the API endpoint setting.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env: []
+    domains:
+        - service: scrutiny
+          port: 8080
+          description: Public address of the Scrutiny dashboard and API. Keep it private, it has no login.
+    healthcheck:
+        service: scrutiny
+        port: 8080
+        path: /api/health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

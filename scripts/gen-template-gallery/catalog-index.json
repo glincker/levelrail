@@ -76258,6 +76258,109 @@
    }
   },
   {
+   "id": "scrutiny",
+   "aliases": [],
+   "name": "Scrutiny",
+   "slogan": "Hard drive health dashboard with S.M.A.R.T. history, failure thresholds from real world drive data and an InfluxDB store, in one all-in-one container. Levelrail does not pass host disks or the raw I/O capability to containers, so this install shows the dashboard with no drives attached. Use the collector on the host to feed it real disks.",
+   "description": "Hard drive health dashboard with S.M.A.R.T. history, failure thresholds from real world drive data and an InfluxDB store, in one all-in-one container. Levelrail does not pass host disks or the raw I/O capability to containers, so this install shows the dashboard with no drives attached. Use the collector on the host to feed it real disks.",
+   "first_run": [
+    "Open the dashboard. It starts empty because the container cannot see host disks here.",
+    "To see real drives, run the Scrutiny collector on the host and point it at this address with the API endpoint setting."
+   ],
+   "category": "Monitoring",
+   "status": "active",
+   "source_repo": "https://github.com/AnalogJ/scrutiny",
+   "documentation_url": "https://github.com/AnalogJ/scrutiny/blob/master/docs/INSTALL_HUB_SPOKE.md",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/AnalogJ/scrutiny/blob/master/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "scrutiny",
+     "image": "ghcr.io/analogj/scrutiny",
+     "tag": "v0.10.0-omnibus",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "scrutiny",
+     "image": "ghcr.io/analogj/scrutiny:v0.10.0-omnibus",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "config -> /opt/scrutiny/config",
+      "influxdb -> /opt/scrutiny/influxdb"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "scrutiny"
+      ],
+      "detail": "config, influxdb",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "scylladb",
    "aliases": [],
    "name": "ScyllaDB",
