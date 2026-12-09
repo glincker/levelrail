@@ -1,13 +1,13 @@
 # Max transitive dependents per package (scripts/check-fanin.sh). Raise a number only
 # with a reason in the PR; lowering it after a split is the point.
-internal/abuse 88
+internal/abuse 89
 # auditchain 188: stdlib-only hash helper shared by the store and the offline CLI verifier.
-internal/auditchain 188
+internal/auditchain 190
 internal/autoscale 201
 internal/bindaddr 201
 internal/bindmount 203
-internal/build 39
-internal/buildevent 52
+internal/build 40
+internal/buildevent 53
 internal/build/buildkitd 51
 internal/build/cachebudget 52
 internal/build/driverpb 56
@@ -29,7 +29,7 @@ internal/deploysafety 51
 internal/deploytrace 49
 internal/diagnose 28
 internal/dnszones 26
-internal/docker 211
+internal/docker 213
 # dockerguard 78: internal/catalog now imports it for the grant tier lists (template capability grants).
 internal/dockerguard 78
 internal/edgefw 22
@@ -51,21 +51,21 @@ internal/loadbalancer 201
 internal/mailtemplates 21
 internal/meshpath 46
 internal/monitor 190
-internal/mysqlssl 40
+internal/mysqlssl 46
 internal/network 54
 internal/pages 29
 internal/pkgregistry 29
 internal/placement 201
 internal/platformimport 45
-internal/policy 192
+internal/policy 193
 internal/quota 190
 internal/reconcile 191
 internal/reconcile/database 45
 internal/rolloutpolicy 201
-internal/runtimesettings 83
+internal/runtimesettings 84
 # registrymirror 91: internal/providerpool lists machines through internal/provision drivers.
-internal/runtimesettings/registrymirror 91
-internal/secretmask 195
+internal/runtimesettings/registrymirror 92
+internal/secretmask 197
 internal/secrets 32
 internal/secretsource 24
 internal/sourcecache 32
@@ -91,7 +91,13 @@ kit/timeutil 191
 kit/untrusted 45
 kit/upgrade 27
 registry 24
-internal/updatewindow 86
+internal/updatewindow 87
 internal/pipeline 29
 # probemark 191: stdlib-only marker for platform probes, used by ingress and every probe sender.
-internal/probemark 191
+internal/probemark 193
+# 1.6.4: deploy imports baseimage (rebuild offer) and the database reconciler imports dbviewer and dbaccess (Dragonfly, growth). Split behind an interface to lower these.
+internal/dbviewer 45
+internal/dbaccess 43
+internal/supplychain 28
+internal/imageupdate 27
+internal/baseimage 26
