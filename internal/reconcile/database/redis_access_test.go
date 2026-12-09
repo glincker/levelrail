@@ -72,7 +72,7 @@ func TestRedisFamilyConventionalEnv(t *testing.T) {
 		{store.EngineRedis, "tls_port", "REDIS_TLS_PORT"},
 		{store.EngineRedis, "ca", "REDIS_CA"},
 		{store.EngineValkey, "host", "VALKEY_HOST"},
-		{store.EngineDragonfly, "password", ""},
+		{store.EngineDragonfly, "password", "REDIS_PASSWORD"},
 	}
 	for _, tc := range tests {
 		if got := ConventionalEnvVar(tc.engine, tc.field); got != tc.want {

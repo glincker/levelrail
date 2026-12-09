@@ -283,6 +283,7 @@
     "failedToast": "TLS要件を変更できませんでした",
     "serverTitle": "暗号化された接続",
     "serverHint": "データベースサーバーでTLSのオンとオフを切り替えます。オフにすると証明書が削除され、変更を反映するためデータベースが再起動します。",
+    "dragonflyPassword": "Dragonflyはパスワードなしの TLS を受け付けないため、TLS をオンにするとパスワードが作成されます。接続文字列は rediss:// になり、パスワードが含まれます。それまでは何も変わりません。",
     "switchedToast": "TLS設定を保存しました。データベースが再起動します",
     "switchFailedToast": "TLSを変更できませんでした",
     "status": "サーバーのTLS: {{state}}",

@@ -762,7 +762,7 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		}
 		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
 		opts = append(opts, database.WithSlowQueryThreshold(deps.databaseSlowQueryThresholdMs))
-	case store.EngineRedis, store.EngineValkey, store.EngineKeyDB:
+	case store.EngineRedis, store.EngineValkey, store.EngineKeyDB, store.EngineDragonfly:
 		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
 		creds, err := redisCredentialsFor(ctx, deps.secretsManager, desired.Name)
 		if err != nil {

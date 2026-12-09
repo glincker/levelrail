@@ -2311,8 +2311,11 @@ func TestDragonflyAndKeyDBTLSCommandShape(t *testing.T) {
 	if cmd, p := redisCommandAndPort(nil, keydbServerBin); cmd != nil || p != redisContainerPort {
 		t.Errorf("keydb plain = %v %d, want nil %d", cmd, p, redisContainerPort)
 	}
-	if ServerTLSEngine(store.EngineDragonfly) {
-		t.Error("dragonfly must stay out of the TLS engines")
+	if !ServerTLSEngine(store.EngineDragonfly) {
+		t.Error("dragonfly must be a TLS engine")
+	}
+	if p, ok := TLSContainerPort(store.EngineDragonfly); !ok || p != redisContainerPort {
+		t.Errorf("dragonfly tls port = %d %v, want %d", p, ok, redisContainerPort)
 	}
 }
 

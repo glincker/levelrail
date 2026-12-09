@@ -255,5 +255,14 @@ func (rt *Router) copyDatabaseTLSMode(ctx context.Context, source, clone string)
 	}
 	if err := modes.SetDatabaseTLSMode(ctx, clone, mode); err != nil {
 		rt.logger.Warn("api: clone restore: copy tls mode failed", slog.String("new_database", clone), slog.String("error", err.Error()))
+		return
+	}
+	// Passwords are never copied, but Dragonfly will not start with TLS and no password, so the clone gets its own.
+	if mode != store.DatabaseTLSModeOff && rt.secrets != nil {
+		if d, err := rt.databases.GetDesiredDatabase(ctx, clone); err == nil && d.Engine == store.EngineDragonfly {
+			if _, err := rt.storeDragonflyPassword(ctx, clone); err != nil {
+				rt.logger.Warn("api: clone restore: store clone password failed", slog.String("new_database", clone), slog.String("error", err.Error()))
+			}
+		}
 	}
 }

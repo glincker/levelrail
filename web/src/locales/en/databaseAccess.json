@@ -287,6 +287,7 @@
     "failedToast": "Could not change the TLS requirement",
     "serverTitle": "Encrypted connections",
     "serverHint": "Turns TLS on or off on the database server. Turning it off removes the certificate, and the database restarts to apply the change.",
+    "dragonflyPassword": "Dragonfly refuses TLS without a password, so turning TLS on creates one. Connection strings then use rediss:// and include it. Until then nothing changes.",
     "switchedToast": "TLS setting saved, the database will restart",
     "switchFailedToast": "Could not change TLS",
     "status": "Server TLS: {{state}}",

@@ -570,7 +570,10 @@ func (c *Controller) reconcileOnce(ctx context.Context) (reconcile.Result, error
 		// dragonflyCommand pins dbfilename so restoreRedisLike's
 		// /data/dump.rdb write actually gets loaded on restart; Dragonfly's
 		// own default (dump-{timestamp}) never matches that path.
-		return c.reconcileEngine(ctx, desired, nil, dragonflyCommand(os.Getenv(EnvDragonflyProactorThreads), c.tls), redisDataPath, redisContainerPort, c.tls)
+		if c.tls != nil && c.redisPassword() == "" {
+			return notReady("TLSNeedsPassword", errors.New("dragonfly refuses TLS without a password")), nil
+		}
+		return c.reconcileEngine(ctx, desired, nil, dragonflyCommand(os.Getenv(EnvDragonflyProactorThreads), c.tls), redisDataPath, redisContainerPort, c.tls, dragonflyAccess(c.redisPassword()))
 
 	case store.EngineClickHouse:
 		if c.clickhouseCreds == nil {
@@ -1227,8 +1230,8 @@ func dragonflyCommand(threads string, tls *TLSMaterial) []string {
 	return append(cmd, dragonflyTLSFlags(tls)...)
 }
 
-// dragonflyTLSFlags serves TLS on the normal port. Dragonfly 1.27 refuses to
-// start with TLS and no password, so the toggle stays closed for it.
+// dragonflyTLSFlags serves TLS on the normal port. Dragonfly refuses to start
+// with TLS and no password, so the password reaches it through DFLY_requirepass (see dragonflyAccess).
 func dragonflyTLSFlags(tls *TLSMaterial) []string {
 	if tls == nil {
 		return nil
