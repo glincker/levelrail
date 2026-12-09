@@ -1,8 +1,6 @@
 # ADR 047: Warm standby control plane with a manual promote drill
 
-Status: Proposed
-
-Date: 2026-10-25
+Status: Accepted (2026-12-08). Proposed 2026-10-25; the open points are decided in "Decisions on acceptance" below, which wins where it differs from the earlier sections.
 
 Builds on ADR 037 (snapshot replica) and ADR 039 (WAL shipping chosen,
 `internal/walship` prototype). Does not supersede either.
@@ -18,9 +16,9 @@ is however long a human takes to do it from scratch.
 
 The next bounded step is a second machine that is already provisioned and
 already holds recent state, plus one command that turns it into the primary.
-This ADR scopes that for v0.8.6 as a drill only: no automatic failover.
+This ADR scopes that for the first standby release as a drill only: no automatic failover.
 
-What the code does today (verified on this branch):
+What the code did when proposed (2026-10-25):
 
 - `internal/walship` ships WAL frames to a `Sink` (only `DirSink` exists),
   restores a consistent prefix, and is imported by nothing outside its own
@@ -46,9 +44,36 @@ What the code does today (verified on this branch):
 - The mesh hub endpoint also comes from `APP_AGENT_ADVERTISE_HOST` and must
   be an IP for WireGuard (`cmd/levelrail/mesh.go` warns on a hostname).
 
+Code check on acceptance (2026-12-08, `release/v1.6.3`):
+
+- `internal/walship` is still imported by nothing outside its own package
+  and no setting starts it. It has gained `ObjectSink`
+  (`internal/walship/sink_object.go`): one age encrypted object per replica
+  object, `Put` needs only recipients, `Get` needs identities. So the
+  encrypted object sink part of slice 1 exists; the wiring does not.
+- The listener certificate is issued for exactly one host:
+  `agent.NewServerCredentials(agentCA, []string{advertiseHostFromStore(ctx, db)}, ...)`
+  in `cmd/levelrail/boot_stages_core.go`. `advertiseHostFromStore`
+  (`cmd/levelrail/advertise_host.go`) prefers the fix-it setting
+  `agent_advertise_host` stored in `levelrail.db` over
+  `APP_AGENT_ADVERTISE_HOST`. That setting rides the WAL stream, so a
+  promoted standby inherits the primary's saved advertise host. The mesh hub
+  sync (`cmd/levelrail/mesh.go`) reads the same value.
+- The agent still dials one `APP_CONTROL_PLANE_ADDR` with a fresh
+  `grpc.NewClient` per session (`internal/agent/client.go`), and certificate
+  renewal dials the same address (`internal/agent/renew.go`).
+- The escrow bundle (`internal/cpbackup/escrow.go`,
+  `levelrail-cli control-plane-backups escrow`) is age encrypted to the
+  configured recipients and carries the master key, the agent CA files, the
+  app data backup key and the install id. `escrow open --extract DIR` writes
+  them as 0600 files. This is the existing, tested path for key material to
+  reach a new machine.
+- There is no `standby` command, no epoch, no fence and no session epoch
+  field anywhere in `cmd/` or `internal/`.
+
 ## Decision
 
-Ship a warm standby with a manual `levelrail standby promote` in v0.8.6. The
+Ship a warm standby with a manual `levelrail standby promote` in the first standby release. The
 standby is a second control plane machine in a passive mode: it does not
 serve the API, the agent listener or ingress, and it does not reconcile. It
 follows the primary's WAL stream and keeps the static key material an
@@ -65,7 +90,7 @@ covered").
 | Agent CA cert and key | Operator copies once (escrow bundle carries both) | Static |
 | Control plane listener cert | Not copied. Reissued by the agent CA at promote for the standby's advertise host | Fresh at promote |
 | Caddy ACME account and certificates | Ride in `levelrail.db` if they are stored there (ADR 005 says cert storage is in the database); slice 1 must verify this and list any file under the data dir that is not | As fresh as the WAL stream, or re-issued by ACME after promote |
-| `alerting.db` | Not shipped in v0.8.6. Operator copies it by hand, as the backup docs already say | Manual |
+| `alerting.db` | Not shipped in the first standby release. Operator copies it by hand, as the backup docs already say | Manual |
 | Telemetry database | Not shipped. Metrics and logs are node-local anyway (ADR 008) | Lost for the control plane's own node |
 | Age backup identity | Not on the standby. It does not need to decrypt anything: the stream is to a sink both machines can reach and segments are encrypted to a key the standby holds (see Security) | n/a |
 
@@ -86,8 +111,7 @@ standby cannot accidentally make it a second primary.
 2. Pull and apply every remaining segment from the sink. Report the newest
    applied commit time. This is the RPO evidence.
 3. Write the fence record to the sink (below). Refuse to continue if the
-   write fails, unless `--no-fence` is passed, which is printed in red and
-   recorded in the audit log.
+   write fails. There is no override.
 4. `PRAGMA integrity_check`, schema version check, install id check: the
    existing restore checks from `internal/cpbackup`.
 5. Atomically install the database as `levelrail.db`, keeping any old file
@@ -104,7 +128,7 @@ standby cannot accidentally make it a second primary.
 ### Fencing rule (split brain)
 
 Without a witness there is no way to stop a primary that is up but
-partitioned. The v0.8.6 rule is cooperative fencing through the sink, which
+partitioned. The first rule is cooperative fencing through the sink, which
 both machines already must reach:
 
 - Promote writes `fence.json` to the sink: new epoch, promoted install
@@ -234,6 +258,89 @@ There is no address list, so the decision is:
 - Promote is a local command on the standby, never an API call, like
   restore.
 
+## Decisions on acceptance (2026-12-08)
+
+Each open point takes the safest option. These win over the text above.
+
+### 1. How the master key and agent CA reach the standby
+
+- Only through the escrow bundle, opened on the standby by the operator:
+  `levelrail-cli control-plane-backups escrow open <bundle> --identity <file> --extract <standby data dir>`.
+  Never through the WAL sink, the API, the agent channel or a new network
+  transfer. The bundle is already age encrypted, already carries the install
+  id and is already covered by tests and the recovery runbook.
+- `levelrail standby init` refuses to finish unless all of these hold: the
+  bundle's install id equals the install id in the first restored
+  generation; the master key unwraps a canary secret from the restored
+  database; the agent CA certificate's fingerprint equals the fingerprint the
+  primary hands to enrolling agents; the key files are mode 0600 and owned by
+  the service user.
+- A standby without the CA files refuses promote and refuses to start in
+  normal mode. It never generates a CA.
+- The WAL stream uses its own age identity, generated on the standby by
+  `standby init`. Only its public recipient is set on the primary. It is not
+  the backup identity and not in the escrow bundle, so revoking a standby
+  never touches backups.
+- After a master key rotation the operator makes a new escrow bundle and runs
+  `standby init --refresh-keys`. The status canary check (failure table)
+  stays and is also a doctor check on the primary.
+
+### 2. How agents find the new address
+
+- One stable DNS name, as decided above. No address list.
+- New rule from the code check: because `agent_advertise_host` is stored in
+  the database and replicated, `standby init` and `standby promote` refuse
+  when the effective advertise host is an IP literal. Otherwise the new
+  primary would issue its listener certificate for the old primary's IP and
+  every agent would fail hostname verification.
+- Slice 2 splits the setting: the listener certificate gets the DNS name plus
+  `APP_AGENT_CERT_HOSTS` extra SANs, the mesh hub endpoint gets
+  `APP_MESH_HUB_ENDPOINT` (an IP). The hub endpoint is per machine and is
+  never read from the replicated setting on a standby.
+- The doctor warning for agents pinned by IP stays and runs on the primary
+  before `standby init` is allowed, so the operator sees the list of nodes a
+  promote would strand.
+
+### 3. Fencing the old primary
+
+All four guards, none optional by default:
+
+1. Operator assertion: `--expect-primary-down` is required.
+2. Freshness check (answers old question 4): promote refuses while the
+   newest segment from the old primary is younger than
+   `APP_CONTROL_PLANE_FENCE_GRACE`. `--force-recent` overrides it, prints a
+   warning and is written to the audit log with the segment age.
+3. Signed fence object in the sink, signed with the agent CA key and checked
+   by the primary's shipper every `APP_CONTROL_PLANE_FENCE_CHECK_INTERVAL`.
+   Added: the control plane also reads the fence at boot, before it opens the
+   API, the agent listener or the reconciler, and stays read only when the
+   fence epoch is higher than its own. A restarted old primary therefore
+   cannot serve even once. If the sink is unreachable at boot and the
+   database has a sink configured, boot waits up to the grace period, then
+   starts with a loud alert (same trade as the running case).
+4. Agent epoch guard (answers old question 3): the control plane epoch rides
+   in a gRPC response header on the session stream, not a new proto field.
+   The session is already mutually authenticated by TLS, so the header is as
+   trustworthy as a field, and it avoids a transport change serialized with
+   other proto work. The agent stores the highest epoch next to its identity
+   file and refuses lower ones. An agent older than this release ignores the
+   header; the doctor lists agents below the epoch guard version.
+
+`--no-fence` is removed from the design. If the sink cannot take the fence
+write, promote stops; the operator fixes sink access first.
+
+### 4. Sink location (old question 2)
+
+Same destination type as off-box backups, separate prefix, separate age key,
+and where the provider allows it a separate credential scoped to that prefix
+without delete rights on backup objects.
+
+### Still open
+
+Old question 1 (is all Caddy ACME state in `levelrail.db`) is answered by
+slice 1 reading the ingress storage code, before slice 3 starts. Until then
+the drill treats any certificate re-issue after promote as a finding.
+
 ## Testing plan
 
 1. Unit and package tests: promote refuses without CA files, without the
@@ -253,18 +360,38 @@ There is no address list, so the decision is:
 
 ## Slices
 
-| Slice | Model | Files | Env |
-| --- | --- | --- | --- |
-| 1. Encrypted object-store sink and wiring of `walship` behind a setting; ACME storage inventory | Sonnet | `internal/walship/*`, `cmd/levelrail/walship_wiring.go` (new) | `APP_CONTROL_PLANE_WAL_SHIP_INTERVAL` (off by default), `APP_CONTROL_PLANE_WAL_CHECKPOINT_BYTES` |
-| 2. Split listener SANs from mesh endpoint | Sonnet | `cmd/levelrail/boot_agent.go`, `cmd/levelrail/mesh.go` | `APP_AGENT_CERT_HOSTS`, `APP_MESH_HUB_ENDPOINT` |
-| 3. `standby init`, `standby status`, `standby promote`, marker file, epoch | Opus design, Sonnet build | `cmd/levelrail/standby*.go` (new), `internal/cpstandby/` (new), one migration in `internal/store/migrations` | `APP_CONTROL_PLANE_STANDBY_IDENTITY_FILE`, `APP_CONTROL_PLANE_STANDBY_MAX_LAG` |
-| 4. Fence check on the primary and agent epoch guard | Opus | `internal/cpstandby/fence.go`, `internal/agent/client.go`, `proto/` session field | `APP_CONTROL_PLANE_FENCE_CHECK_INTERVAL`, `APP_CONTROL_PLANE_FENCE_GRACE` |
-| 5. Doctor checks (agent address is an IP, standby lag, master key canary), dashboard card, CLI status | Sonnet | `internal/cphealth/`, `web/src/...` standby card, i18n | none new |
-| 6. Two-container drill, then droplet drill, results file, docs | Haiku runs, Sonnet writes docs | `test/e2e/standby_*`, `scripts/qa/`, `docs/disaster-recovery.md`, `docs/resilience.md`, `docs/benchmark-results/` | none new |
+Rough sizes are changed lines including tests. Thresholds are env seeded
+defaults that the runtime settings API can change live.
 
-Slices 3 and 4 touch the session protocol and secrets handling and must not
-run as parallel agents. Slice 4 changes `proto/`, which is serialized with
-any other transport work.
+| Slice | Files | Size | Env |
+| --- | --- | --- | --- |
+| 1. Wire `walship` with the existing `ObjectSink` behind a setting, off by default; ACME storage inventory written into this ADR | `internal/walship/*`, `cmd/levelrail/walship_wiring.go` (new) | ~400 | `APP_CONTROL_PLANE_WAL_SHIP_INTERVAL` (off by default), `APP_CONTROL_PLANE_WAL_CHECKPOINT_BYTES` |
+| 2. Split listener SANs from the mesh hub endpoint; refuse an IP advertise host for standby | `cmd/levelrail/boot_stages_core.go`, `cmd/levelrail/advertise_host.go`, `cmd/levelrail/boot_agent.go`, `cmd/levelrail/mesh.go`, `internal/agent/pki.go` | ~300 | `APP_AGENT_CERT_HOSTS`, `APP_MESH_HUB_ENDPOINT` |
+| 3. `standby init`, `status`, `promote`, marker file, epoch, escrow based key checks | `cmd/levelrail/standby*.go` (new), `internal/cpstandby/` (new), one migration in `internal/store/migrations` | ~900 | `APP_CONTROL_PLANE_STANDBY_IDENTITY_FILE`, `APP_CONTROL_PLANE_STANDBY_MAX_LAG` |
+| 4. Fence: signed object, boot time check, running check, read only mode; agent epoch header and guard | `internal/cpstandby/fence.go`, `cmd/levelrail/boot_stages_core.go`, `internal/agent/client.go`, the session server handler in `internal/agent` | ~700 | `APP_CONTROL_PLANE_FENCE_CHECK_INTERVAL` (default 10s), `APP_CONTROL_PLANE_FENCE_GRACE` (default 2m) |
+| 5. Doctor checks (agents pinned by IP, standby lag, master key canary, agents below the epoch guard), dashboard card, CLI status | `internal/cphealth/`, `web/src/...` standby card, i18n | ~500 | none new |
+| 6. Two container drill, then multi host drill, results file, docs | `test/e2e/standby_*`, `scripts/qa/`, `docs/disaster-recovery.md`, `docs/resilience.md`, `docs/benchmark-results/` | ~400 | none new |
+
+Slices 3 and 4 touch secrets handling and the session path and run one after
+the other, never as parallel agents. Slices 2 and 4 both touch
+`cmd/levelrail/boot_stages_core.go` and are sequenced.
+
+### What needs real multi host proof
+
+Local tests and two containers cannot prove these; each needs the multi host
+drill (two control plane machines, one worker, a real bucket, a real DNS
+record with 60s TTL):
+
+- RPO and RTO numbers, including agent reconnect time bounded by real DNS
+  caching on the worker.
+- Fence under a real partition: firewall the old primary from the sink only,
+  promote, confirm the old primary goes read only within the check interval
+  once the sink is reachable again, and that a worker which met the new
+  primary refuses the old one.
+- Restarting the old primary after promote: it must stay read only from boot.
+- Mesh: the new primary publishes its own hub endpoint and workers rebuild
+  WireGuard peers without a manual step.
+- ACME: whether any public certificate is re-issued after promote.
 
 ## Options rejected
 
@@ -310,13 +437,8 @@ any other transport work.
 
 ## Open questions
 
-1. Is Caddy's ACME storage fully in `levelrail.db`, or does any of it live
-   on disk under the data directory? Slice 1 answers it.
-2. Is the sink the same bucket as off-box backups (simpler) or a separate
-   one (blast radius)? Proposed: same destination type, separate prefix,
-   separate encryption key.
-3. Does the agent epoch guard need a proto change, or can it ride in an
-   existing session metadata header?
-4. Should promote require the old primary's final segment to be older than
-   `APP_CONTROL_PLANE_FENCE_GRACE` as an automatic sanity check on
-   `--expect-primary-down`?
+1. Is Caddy's ACME storage fully in `levelrail.db`? Slice 1 answers it
+   before slice 3 starts.
+2. Owner: the CA key now sits on two machines and a compromised standby
+   still costs a full re-enroll. Acceptable for the first release, or should
+   standby wait for CA rotation without re-enrollment?
