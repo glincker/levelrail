@@ -1061,7 +1061,6 @@
             "pages": [
               "self-host/actual-budget",
               "self-host/actualbudget",
-              "self-host/akaunting",
               "self-host/budge",
               "self-host/dolibarr",
               "self-host/ezbookkeeping",
@@ -1342,7 +1341,6 @@
               "self-host/microbin",
               "self-host/miniflux",
               "self-host/monica",
-              "self-host/notediscovery",
               "self-host/obsidian-livesync",
               "self-host/opengym",
               "self-host/openproject",

@@ -264,11 +264,7 @@ func (rt *Router) findBadRelease(ctx context.Context, app string, now time.Time)
 			}
 			r.Signals.NewErrorGroups = badrelease.NewCount(n, r.To.Sub(r.From))
 		}
-		for _, a := range attempts {
-			if a.Status == store.DeployAttemptStatusFailed && !a.StartedAt.Before(r.From) && a.StartedAt.Before(r.To) {
-				r.Signals.FailedDeploys++
-			}
-		}
+		r.Signals.FailedDeploys = failedDeploysIn(attempts, tripped, r)
 		if err := rt.attemptSignals(ctx, app, l.attempts, &r.Signals); err != nil {
 			return badrelease.Report{}, err
 		}
@@ -306,4 +302,23 @@ func (rt *Router) handleFindBadRelease(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, rep)
+}
+
+// failedDeploysIn counts the failed attempts that belong to one release window.
+// A watch-tripped attempt went live as its own release, so it counts there, not against the release it replaced.
+func failedDeploysIn(attempts []store.DeployAttempt, tripped map[string]bool, r badrelease.Release) int {
+	n := 0
+	for _, a := range attempts {
+		if a.Status != store.DeployAttemptStatusFailed {
+			continue
+		}
+		if tripped[a.ID] {
+			if a.ID == r.DeployID {
+				n++
+			}
+		} else if !a.StartedAt.Before(r.From) && a.StartedAt.Before(r.To) {
+			n++
+		}
+	}
+	return n
 }

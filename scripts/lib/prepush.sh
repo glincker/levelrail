@@ -75,3 +75,40 @@ prepush_needs_bundle() { # reads stdin
 	done
 	return 1
 }
+
+# "ready" when an open, non-draft, same-repo PR to main exists for the branch and
+# has no conflict, so its CI run really starts. Any gh error prints nothing.
+_prepush_pr_state() { # <branch>
+	command -v gh >/dev/null 2>&1 || return 0
+	gh pr list --head "$1" --base main --state open --json isDraft,isCrossRepository,mergeable \
+		--jq '[.[] | select((.isCrossRepository | not) and (.isDraft | not) and .mergeable != "CONFLICTING")] | if length == 1 then "ready" else empty end' 2>/dev/null || true
+}
+
+# True only when CI tests every pushed ref: origin, a branch other than main,
+# with a ready PR. Anything unknown is false, so the local tests run.
+prepush_ci_covers() { # <remote name>; reads pre-push stdin lines
+	local remote="$1" _lref lsha rref _rsha seen=0
+	[ "$remote" = origin ] || return 1
+	while read -r _lref lsha rref _rsha; do
+		[ -n "$rref" ] || continue
+		case "$lsha" in *[!0]*) ;; *) continue ;; esac
+		case "$rref" in
+		refs/heads/main | refs/heads/master) return 1 ;;
+		refs/heads/*) ;;
+		*) return 1 ;;
+		esac
+		[ "$(_prepush_pr_state "${rref#refs/heads/}" </dev/null)" = ready ] || return 1
+		seen=1
+	done
+	[ "$seen" -eq 1 ]
+}
+
+# True when the directory belongs to a module other than the root one.
+prepush_nested_module() { # <dir>
+	local d="$1"
+	while [ -n "$d" ] && [ "$d" != . ] && [ "$d" != / ]; do
+		[ -f "$d/go.mod" ] && return 0
+		d="$(dirname "$d")"
+	done
+	return 1
+}

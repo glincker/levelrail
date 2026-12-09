@@ -41,8 +41,13 @@
     "zoomOut": "Verkleinern",
     "fit": "An Ansicht anpassen",
     "resetLayout": "Layout zurücksetzen",
+    "infra": "Infra",
     "zoomLevel": "Zoom {{percent}} Prozent",
     "hidden": "{{count}} Ressourcen liegen außerhalb des Bildes und werden erst gezeichnet, wenn Sie dorthin verschieben."
+  },
+  "tray": {
+    "label": "Von {{name}} eingehängte Volumes",
+    "more": "+{{count}} weitere"
   },
   "panel": {
     "label": "Details zu {{name}}",
@@ -50,6 +55,7 @@
     "connections": "Verbindungen",
     "noConnections": "Mit dieser Ressource ist noch nichts verbunden.",
     "actions": "Schnellaktionen",
+    "manage": "Skalieren und neu starten",
     "overview": "Übersicht öffnen",
     "logs": "Logs anzeigen",
     "deploys": "Deployments und Rollback",

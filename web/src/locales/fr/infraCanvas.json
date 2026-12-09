@@ -41,8 +41,13 @@
     "zoomOut": "Zoom arrière",
     "fit": "Ajuster à la vue",
     "resetLayout": "Réinitialiser la disposition",
+    "infra": "Infra",
     "zoomLevel": "Zoom {{percent}} pour cent",
     "hidden": "{{count}} ressources sont hors écran et ne sont pas dessinées tant que vous ne vous en approchez pas."
+  },
+  "tray": {
+    "label": "Volumes montés par {{name}}",
+    "more": "+{{count}} de plus"
   },
   "panel": {
     "label": "Détails de {{name}}",
@@ -50,6 +55,7 @@
     "connections": "Connexions",
     "noConnections": "Rien n'est encore relié à cette ressource.",
     "actions": "Actions rapides",
+    "manage": "Mettre à l'échelle et redémarrer",
     "overview": "Ouvrir la vue d'ensemble",
     "logs": "Voir les logs",
     "deploys": "Déploiements et rollback",

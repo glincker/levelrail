@@ -28,6 +28,18 @@ check "test-only" no "$(printf 'web/src/a.test.tsx\nweb/src/x/__tests__/b.ts\n' 
 check "locale" yes "$(printf 'web/src/locales/en/common.json\n' | prepush_needs_bundle && echo yes || echo no)"
 check "source plus test" yes "$(printf 'web/src/a.test.ts\nweb/src/b.tsx\n' | prepush_needs_bundle && echo yes || echo no)"
 
+_prepush_pr_state() { case "$1" in release/ready) echo ready ;; esac; }
+covers() { prepush_ci_covers "$1" && echo yes || echo no; }
+check "covers ready" yes "$(refs refs/heads/release/ready | covers origin)"
+check "covers no pr" no "$(refs refs/heads/release/other | covers origin)"
+check "covers other remote" no "$(refs refs/heads/release/ready | covers fork)"
+check "covers main" no "$(refs refs/heads/main | covers origin)"
+check "covers tag" no "$(refs refs/tags/v1 | covers origin)"
+check "covers mixed" no "$( { refs refs/heads/release/ready; refs refs/heads/release/other; } | covers origin)"
+check "covers empty" no "$(printf '' | covers origin)"
+check "nested module" yes "$(prepush_nested_module coreapi/wire && echo yes || echo no)"
+check "root module" no "$(prepush_nested_module internal/core && echo yes || echo no)"
+
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 export LEVELRAIL_VERIFIED_DIR="$tmp/v"

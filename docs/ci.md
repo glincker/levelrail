@@ -604,6 +604,15 @@ comparison should use the fastest of several runs, not the median.
   within `LEVELRAIL_VERIFIED_TTL_HOURS` (default 24) prints `already verified`
   and exits 0. `LEVELRAIL_PUSH_FORCE_FULL=1` bypasses it. `scripts/prepush_test.sh`
   tests the helpers.
+- When every pushed branch has an open, non-draft, conflict-free PR to `main`,
+  pre-push leaves the Go tests and the bundle build to CI and keeps the guards,
+  `go build` and `tsc -b`. Such a run is not remembered and never arms
+  auto-merge. `LEVELRAIL_PUSH_CI_SKIP=off` runs everything; any `gh` error does too.
+- A push that changes `web/` without `web/node_modules` fails at once with a hint.
+- `Release dry run` builds the frontend only when `scripts/release/web-build.sh`
+  or its workflow changed (or on dispatch); CI's Web job covers the rest.
+- `Template PR` skips its `release/**` push run when the open PR's run admits
+  the same templates one by one.
 - Pre-push starts `tsc -b` beside the Go build and tests, then runs the
   `vite build` bundle check after. The build is skipped when the diff under
   `web/src` only touches test files (`*.test.ts`, `*.test.tsx`, `__tests__`);

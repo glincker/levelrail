@@ -114,7 +114,9 @@
   "failureDetails": {
     "classLabel": "Класс ошибки",
     "failedAt": "Ошибка на шаге {{step}}",
-    "excerpt": "Фрагмент ошибки"
+    "excerpt": "Фрагмент ошибки",
+    "fixLabel": "Исправление",
+    "docs": "Читать руководство"
   },
   "failureAlsoMatched": "Также совпало: {{codes}}",
   "workspace": {

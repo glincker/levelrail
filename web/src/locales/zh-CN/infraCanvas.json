@@ -41,8 +41,13 @@
     "zoomOut": "缩小",
     "fit": "适应视图",
     "resetLayout": "重置布局",
+    "infra": "基础设施",
     "zoomLevel": "缩放 {{percent}}%",
     "hidden": "有 {{count}} 个资源在屏幕之外，平移到它们之前不会绘制。"
+  },
+  "tray": {
+    "label": "{{name}} 挂载的卷",
+    "more": "另外 {{count}} 个"
   },
   "panel": {
     "label": "{{name}} 的详情",
@@ -50,6 +55,7 @@
     "connections": "连接",
     "noConnections": "此资源尚未连接任何内容。",
     "actions": "快捷操作",
+    "manage": "扩缩容并重启",
     "overview": "打开概览",
     "logs": "查看日志",
     "deploys": "部署与回滚",

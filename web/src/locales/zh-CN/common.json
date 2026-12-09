@@ -864,7 +864,7 @@
       "title": "重置此本地实例？",
       "description": "所有应用、数据库记录、密钥和设置都会被删除，实例将从头开始。",
       "consequence1": "已创建的容器会继续运行，直到你将其移除。",
-      "consequence2": "会生成新的管理员密码，并打印在运行 dev 命令的终端中。",
+      "consequence2": "运行 dev 命令的终端中会打印新的设置链接。",
       "confirm": "重置实例",
       "resetting": "重置中...",
       "cancel": "取消"
@@ -1742,5 +1742,29 @@
     "tagRemoved": "Tag {{name}} removed.",
     "envRemoved": "Variable removed.",
     "pinRemoved": "Page unpinned."
+  },
+  "decisionEngine": {
+    "label": "决策引擎",
+    "version": "v{{version}}",
+    "protocol": "协议版本 {{version}}",
+    "state": {
+      "builtin": "内置",
+      "starting": "外部引擎启动中",
+      "active": "外部引擎运行中",
+      "frozen": "已暂停",
+      "incompatible": "不支持该版本，正在使用内置引擎",
+      "verification_failed": "验证失败，正在使用内置引擎"
+    },
+    "usage": {
+      "label": "自启动以来的决策引擎使用情况",
+      "engine": "外部引擎处理 {{count}} 次",
+      "fellBack": "内置引擎处理 {{count}} 次",
+      "refused": "已拒绝 {{count}} 次",
+      "last": "最近 {{time}}"
+    },
+    "frozen": {
+      "title": "决策已暂停，引擎正在重启",
+      "body": "现有放置保持不变。在外部引擎恢复之前，不会迁出任何节点，也不会进行新的远程放置。"
+    }
   }
 }

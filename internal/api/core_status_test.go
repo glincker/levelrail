@@ -53,6 +53,10 @@ func TestCoreStatusJSONUsage(t *testing.T) {
 			State: core.StateReady, ProtocolMinor: 1, Services: []string{"placement"},
 			Usage: map[string]core.ServiceUsage{"placement": {ServedByEngine: 3, FellBack: 1, Refused: 2, LastDecisionAt: at}},
 		}, `"services":[{"name":"placement","served_by_engine":3,"fell_back":1,"refused":2,"last_decision_at":"2026-12-09T10:00:00Z"}]`},
+		{"verification_failed keeps counters", core.Status{
+			State: core.StateUnverified, Services: []string{"placement"},
+			Usage: map[string]core.ServiceUsage{"placement": {FellBack: 5}},
+		}, `"services":[{"name":"placement","served_by_engine":0,"fell_back":5,"refused":0}]`},
 	}
 	for _, c := range cases {
 		res := coreStatusResource{Engine: engineBuiltin, Services: []coreServiceResource{}}

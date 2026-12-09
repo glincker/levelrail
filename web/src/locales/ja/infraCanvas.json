@@ -41,8 +41,13 @@
     "zoomOut": "縮小",
     "fit": "全体を表示",
     "resetLayout": "レイアウトをリセット",
+    "infra": "インフラ",
     "zoomLevel": "ズーム {{percent}}パーセント",
     "hidden": "{{count}}件のリソースが画面外にあります。移動するまで描画されません。"
+  },
+  "tray": {
+    "label": "{{name}} がマウントしているボリューム",
+    "more": "+{{count}} 件"
   },
   "panel": {
     "label": "{{name}}の詳細",
@@ -50,6 +55,7 @@
     "connections": "接続",
     "noConnections": "このリソースにはまだ何も接続されていません。",
     "actions": "クイック操作",
+    "manage": "スケール変更と再起動",
     "overview": "概要を開く",
     "logs": "ログを見る",
     "deploys": "デプロイとロールバック",

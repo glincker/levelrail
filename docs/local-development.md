@@ -6,7 +6,7 @@ description: Start a private Levelrail instance on macOS or Linux with one comma
 "og:url": "https://docs.levelrail.com/local-development"
 ---
 
-`levelrail-cli dev` runs a complete control plane on your own machine, bound to `127.0.0.1`, with its own data directory. Nothing on it is reachable from the network, and it needs no domain, no DNS and no setup token.
+`levelrail-cli dev` runs a complete control plane on your own machine, bound to `127.0.0.1`, with its own data directory. Nothing on it is reachable from the network, and it needs no domain and no DNS.
 
 ## Start it
 
@@ -16,7 +16,7 @@ You need Docker running (Docker Desktop on macOS, or the Docker daemon on Linux)
 levelrail-cli dev
 ```
 
-The command checks that Docker answers, checks which ports are free (see [Ports](/desktop-runtime#ports)), starts the control plane, waits until it is healthy, prints the dashboard address and a generated admin sign-in, and opens the dashboard in your browser. The password is printed once and kept in `local-admin.json` inside the data directory (mode `0600`). Press Ctrl-C to stop; the control plane shuts down cleanly.
+The command checks that Docker answers, checks which ports are free (see [Ports](/desktop-runtime#ports)), starts the control plane, waits until it is healthy, prints the dashboard address and a one-time setup link, and opens that link in your browser so you create your own admin account. Once the account exists the link is gone. An instance created by an earlier release keeps its generated admin in `local-admin.json` inside the data directory (mode `0600`). Press Ctrl-C to stop; the control plane shuts down cleanly.
 
 | Flag | What it does |
 | --- | --- |
@@ -58,7 +58,7 @@ Docker Desktop runs containers in a virtual machine, so a container's own addres
 
 ## Reset
 
-The dashboard shows a banner on every page of a local instance with the data directory and a **Reset** button. Reset deletes the instance's data and relaunches it with a new admin password, printed in the terminal that runs `dev`. Reset needs that terminal: an instance started some other way shows the banner without the button.
+The dashboard shows a banner on every page of a local instance with the data directory and a **Reset** button. Reset deletes the instance's data and relaunches it with a new setup link, printed in the terminal that runs `dev`. Reset needs that terminal: an instance started some other way shows the banner without the button.
 
 Stopping or resetting does not remove containers that apps already started. Remove them with `docker rm -f` when you are done.
 
@@ -68,7 +68,7 @@ On Apple silicon Macs, an experimental private Linux VM can run Levelrail instea
 
 ## What it is not
 
-Local mode is for developing and trying things out. It is not a way to host anything for other people: it refuses to bind a non-loopback address, serves plain HTTP, and keeps its admin password in a file in your home directory. For a real server, see [Installing](/installing).
+Local mode is for developing and trying things out. It is not a way to host anything for other people: it refuses to bind a non-loopback address, serves plain HTTP, and keeps its data in a folder in your home directory. For a real server, see [Installing](/installing).
 
 <Note>
 Checked on macOS (Apple silicon) with Docker Desktop. The same code path runs on Linux, where unprivileged users always get the 8081 and 8443 ingress ports.

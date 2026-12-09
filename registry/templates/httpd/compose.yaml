@@ -1,6 +1,6 @@
 services:
     httpd:
-        image: httpd:2.4.66-alpine
+        image: httpd:2.4.71-alpine
         ports: ["80"]
         volumes:
             - htdocs:/usr/local/apache2/htdocs

@@ -871,6 +871,12 @@ jobs:
         working-directory: web
         run: npm run check-bundle-size
 
+      # The release build also packs dist for embedding (scripts/release/web-build.sh).
+      - name: Pack embedded assets
+        if: env.WEB == 'full'
+        working-directory: web
+        run: node scripts/pack-embed.mjs dist
+
       - name: UI tells ratchet
         run: sh scripts/check-ui-tells.sh
 

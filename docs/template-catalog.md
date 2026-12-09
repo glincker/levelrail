@@ -25,7 +25,7 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (666 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (664 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
@@ -37,13 +37,13 @@ Generated from `internal/catalog.Templates` plus registry-only templates (666 en
 | [Dashboard](#dashboard) | 9 |
 | [Database Tools](#database-tools) | 51 |
 | [Developer Tools](#developer-tools) | 92 |
-| [Finance](#finance) | 15 |
+| [Finance](#finance) | 14 |
 | [Games](#games) | 5 |
 | [Infrastructure](#infrastructure) | 37 |
 | [IoT](#iot) | 3 |
 | [Media](#media) | 61 |
 | [Monitoring](#monitoring) | 56 |
-| [Productivity](#productivity) | 103 |
+| [Productivity](#productivity) | 102 |
 | [Security](#security) | 29 |
 | [Starter Kits](#starter-kits) | 7 |
 | [Storage](#storage) | 24 |
@@ -408,9 +408,8 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 
 | Template | Slogan | ID | Notes |
 | --- | --- | --- | --- |
-| [Actual Budget](https://actualbudget.org/docs/install/docker/) | A local-first, envelope-style budgeting app with optional multi-device sync. | `actual-budget` |  |
 | [Actual Budget](https://actualbudget.org/docs/install/docker) | A local-first personal finance and budgeting app with multi-device sync you fully own. | `actualbudget` |  |
-| [Akaunting](https://akaunting.com/docs) | Free accounting software for small businesses with invoices, expenses, bank accounts and reports. Source available under BUSL-1.1, free for production use up to 2 users, 1 company and 1000 invoices. The admin account is created on first start from the values below. | `akaunting` |  |
+| [Actual Budget](https://actualbudget.org/docs/install/docker/) | A local-first, envelope-style budgeting app with optional multi-device sync. | `actual-budget` |  |
 | [Budge](https://github.com/linuxserver/budge) | A self-hosted envelope budgeting app for personal finance. | `budge` |  |
 | [Dolibarr](https://wiki.dolibarr.org) | An open-source ERP and CRM for small businesses: invoicing, contacts, stock, and accounting in one app. | `dolibarr` |  |
 | [ezBookkeeping](https://ezbookkeeping.mayswind.net/) | A personal finance app for tracking income, expenses and accounts. | `ezbookkeeping` |  |
@@ -671,7 +670,6 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [MicroBin](https://microbin.eu) | A tiny self-hosted pastebin and file sharing server with expiring links. | `microbin` |  |
 | [Miniflux](https://miniflux.app/docs/) | A minimalist, fast RSS/Atom feed reader with no bloat and a keyboard-driven UI. | `miniflux` |  |
 | [Monica](https://github.com/monicahq/monica/blob/main/docs/installation/docker.md) | A personal CRM that remembers the people in your life, with notes, reminders, activities and relationships. | `monica` |  |
-| [NoteDiscovery](https://github.com/gamosoft/NoteDiscovery#readme) | A markdown note app with an Obsidian-like feel, wiki links, graph view, themes and plugins. Notes are plain files in a named volume. Sign-in uses the password you set at install. | `notediscovery` |  |
 | [Obsidian LiveSync (CouchDB)](https://github.com/vrtmrz/obsidian-livesync/blob/main/docs/setup_own_server.md) | A self-hosted CouchDB backend for the Obsidian LiveSync plugin, syncing your notes across devices. | `obsidian-livesync` |  |
 | [openGym](https://github.com/DuarteSantos8/openGym/blob/main/docs/SELF_HOSTING.md) | A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin. | `opengym` |  |
 | [OpenProject](https://www.openproject.org/docs/installation-and-operations/) | Project management with work packages, Gantt charts and boards. | `openproject` |  |

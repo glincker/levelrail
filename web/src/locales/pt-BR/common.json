@@ -881,7 +881,7 @@
       "title": "Redefinir esta instância local?",
       "description": "Todos os apps, registros de bancos de dados, segredos e configurações são excluídos e a instância começa do zero.",
       "consequence1": "Os containers já criados continuam rodando até você removê-los.",
-      "consequence2": "Uma nova senha de admin é gerada e impressa no terminal que executa o comando dev.",
+      "consequence2": "Um novo link de configuração é impresso no terminal que executa o comando dev.",
       "confirm": "Redefinir instância",
       "resetting": "Redefinindo...",
       "cancel": "Cancelar"
@@ -1765,5 +1765,29 @@
     "tagRemoved": "Tag {{name}} removed.",
     "envRemoved": "Variable removed.",
     "pinRemoved": "Page unpinned."
+  },
+  "decisionEngine": {
+    "label": "Motor de decisões",
+    "version": "v{{version}}",
+    "protocol": "Versão do protocolo {{version}}",
+    "state": {
+      "builtin": "Integrado",
+      "starting": "Motor externo iniciando",
+      "active": "Motor externo ativo",
+      "frozen": "Pausado",
+      "incompatible": "Versão não suportada, usando o integrado",
+      "verification_failed": "Falha na verificação, usando o integrado"
+    },
+    "usage": {
+      "label": "Uso do motor de decisões desde o início",
+      "engine": "{{count}} pelo motor",
+      "fellBack": "{{count}} pelo integrado",
+      "refused": "{{count}} recusadas",
+      "last": "última {{time}}"
+    },
+    "frozen": {
+      "title": "Decisões pausadas, motor reiniciando",
+      "body": "As alocações existentes permanecem como estão. Nenhum node é esvaziado e nenhuma nova alocação remota é feita até que o motor externo volte."
+    }
   }
 }

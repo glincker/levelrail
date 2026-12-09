@@ -122,6 +122,9 @@
     "health": {
       "label": "Chemin du health check"
     },
+    "start": {
+      "label": "Commande de démarrage"
+    },
     "databases": {
       "title": "Bases de données dont elle semble avoir besoin",
       "attach": "Créer et rattacher {{engine}} {{version}}",

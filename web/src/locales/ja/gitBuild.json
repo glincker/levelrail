@@ -114,7 +114,9 @@
   "failureDetails": {
     "classLabel": "失敗の分類",
     "failedAt": "{{step}} で失敗しました",
-    "excerpt": "エラーの抜粋"
+    "excerpt": "エラーの抜粋",
+    "fixLabel": "修正方法",
+    "docs": "ガイドを読む"
   },
   "failureAlsoMatched": "他にも一致: {{codes}}",
   "workspace": {

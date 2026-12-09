@@ -1,5 +1,5 @@
 {
-  "scanned_at": "2026-12-09T09:01:52Z",
+  "scanned_at": "2026-12-09T22:29:51Z",
   "images": [
     {
       "image": "1dev/server",
@@ -1213,15 +1213,6 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
-      "image": "ghcr.io/gamosoft/notediscovery",
-      "tag": "0.36.2",
-      "platforms": [
-        "linux/amd64",
-        "linux/arm64"
-      ],
-      "checked_at": "2026-12-09T08:13:34Z"
-    },
-    {
       "image": "ghcr.io/gchq/cyberchef",
       "tag": "10.19.4",
       "platforms": [
@@ -2121,7 +2112,7 @@
     },
     {
       "image": "httpd",
-      "tag": "2.4.66-alpine",
+      "tag": "2.4.71-alpine",
       "platforms": [
         "linux/386",
         "linux/amd64",
@@ -2131,7 +2122,7 @@
         "linux/riscv64",
         "linux/s390x"
       ],
-      "checked_at": "2026-12-09T09:01:52Z"
+      "checked_at": "2026-12-09T22:29:51Z"
     },
     {
       "image": "hyperdx/hyperdx-all-in-one",
@@ -4609,14 +4600,14 @@
     },
     {
       "image": "zookeeper",
-      "tag": "3.9.4",
+      "tag": "3.9.7",
       "platforms": [
         "linux/amd64",
         "linux/arm64",
         "linux/ppc64le",
         "linux/s390x"
       ],
-      "checked_at": "2026-12-09T09:01:52Z"
+      "checked_at": "2026-12-09T22:29:51Z"
     }
   ],
   "templates": {
@@ -5769,10 +5760,6 @@
       "linux/arm64"
     ],
     "nodebb": [
-      "linux/amd64",
-      "linux/arm64"
-    ],
-    "notediscovery": [
       "linux/amd64",
       "linux/arm64"
     ],

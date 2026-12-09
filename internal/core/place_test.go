@@ -2,6 +2,7 @@ package core_test
 
 import (
 	"context"
+	"reflect"
 	"testing"
 
 	api "github.com/glincker/levelrail/coreapi"
@@ -61,5 +62,27 @@ func TestSpreadAndCheckMatchScheduler(t *testing.T) {
 	core.Set(fakecore.New())
 	if _, err := core.Spread(context.Background(), cands[2:], req); err == nil {
 		t.Fatal("fake spread picked an ineligible node")
+	}
+}
+
+func TestSimulateMatchesScheduler(t *testing.T) {
+	t.Cleanup(core.Reset)
+	cands := []placement.Candidate{
+		{ID: "a", Name: "a", Schedulable: true, Online: true, Labels: map[string]string{"zone": "x"}},
+		{ID: "b", Name: "b", Schedulable: true, Online: true, Labels: map[string]string{"zone": "y"}},
+		{ID: "c", Name: "c", Schedulable: false, Online: true},
+	}
+	req := placement.Request{Policy: placement.DefaultPolicy()}
+	for _, count := range []int{1, 4} {
+		got := core.Simulate(context.Background(), cands, req, count)
+		want := placement.Simulate(cands, req, count)
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("count %d: got %+v want %+v", count, got, want)
+		}
+	}
+	dead := func(c placement.Candidate) bool { return c.ID == "a" }
+	work := []placement.Workload{{Name: "w", NodeID: "a"}}
+	if got, want := core.FailNodes(context.Background(), cands, work, dead), placement.FailNodes(cands, work, dead); !reflect.DeepEqual(got, want) {
+		t.Fatalf("fail: got %+v want %+v", got, want)
 	}
 }

@@ -317,6 +317,7 @@ var DispatchedVerbs = []string{
 	"enable",
 	"encryption",
 	"endpoint",
+	"engine",
 	"engine-stats",
 	"enqueue",
 	"env",

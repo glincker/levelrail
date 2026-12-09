@@ -46,6 +46,11 @@ Use `npx tsc -b`, not `--noEmit`: the root web tsconfig lists no files, so `--no
 - Code under `internal/reconcile` is level-triggered and idempotent. Every reconciler needs a test for the half-succeeded case.
 - A feature is not done until it is reachable from the dashboard and the CLI as well as the API.
 
+## Decision logic
+
+- New decision logic goes behind the decider seam in `internal/core`. Execution, storage and secrets stay in the server.
+- Built-in deciders stay basic. Trust decisions fail closed.
+
 ## Docs, generated files, and screenshots
 
 - Every page under `docs/` needs a `description` in its frontmatter. Do not use em dashes, and keep counts and tool numbers generated, not typed.

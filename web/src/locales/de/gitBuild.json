@@ -114,7 +114,9 @@
   "failureDetails": {
     "classLabel": "Fehlerklasse",
     "failedAt": "Fehlgeschlagen bei {{step}}",
-    "excerpt": "Fehlerauszug"
+    "excerpt": "Fehlerauszug",
+    "fixLabel": "Lösung",
+    "docs": "Lesen Sie die Anleitung"
   },
   "failureAlsoMatched": "Ebenfalls zugeordnet: {{codes}}",
   "workspace": {

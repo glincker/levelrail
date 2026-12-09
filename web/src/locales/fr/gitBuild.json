@@ -114,7 +114,9 @@
   "failureDetails": {
     "classLabel": "Classe d'échec",
     "failedAt": "Échec à l'étape {{step}}",
-    "excerpt": "Extrait de l'erreur"
+    "excerpt": "Extrait de l'erreur",
+    "fixLabel": "Correctif",
+    "docs": "Lire le guide"
   },
   "failureAlsoMatched": "Correspond aussi à : {{codes}}",
   "workspace": {

@@ -154,7 +154,7 @@ func TestPortPrefsEnvAndSavedPorts(t *testing.T) {
 func TestWipe(t *testing.T) {
 	t.Run("removes contents of a local instance dir", func(t *testing.T) {
 		dir := t.TempDir()
-		if _, _, err := LoadOrCreateAdmin(dir, bytes.NewReader(make([]byte, 64))); err != nil {
+		if err := MarkInstance(dir); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile(filepath.Join(dir, "x.db"), []byte("x"), 0o600); err != nil {
@@ -189,19 +189,25 @@ func TestWipe(t *testing.T) {
 	})
 }
 
-func TestLoadOrCreateAdmin(t *testing.T) {
+func TestLegacyAdminAndSetupLink(t *testing.T) {
 	dir := t.TempDir()
-	a, created, err := LoadOrCreateAdmin(dir, bytes.NewReader(bytes.Repeat([]byte{7}, 32)))
-	if err != nil || !created || a.Username == "" || len(a.Password) < 20 {
-		t.Fatalf("first call = %+v, %v, %v", a, created, err)
+	if _, ok, err := LoadAdmin(dir); ok || err != nil {
+		t.Fatalf("fresh dir LoadAdmin = %v, %v", ok, err)
 	}
-	info, err := os.Stat(AdminFilePath(dir))
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatalf("admin file mode = %v, err %v, want 0600", info.Mode().Perm(), err)
+	if got := SetupLink(dir, "http://localhost:8080"); got != "" {
+		t.Fatalf("SetupLink without a token = %q", got)
 	}
-	b, created, err := LoadOrCreateAdmin(dir, nil)
-	if err != nil || created || b != a {
-		t.Fatalf("second call = %+v, %v, %v; want the stored admin", b, created, err)
+	if err := os.WriteFile(AdminFilePath(dir), []byte(`{"username":"admin","password":"pw"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if a, ok, err := LoadAdmin(dir); !ok || err != nil || a.Password != "pw" {
+		t.Fatalf("LoadAdmin = %+v, %v, %v", a, ok, err)
+	}
+	if err := os.WriteFile(SetupTokenPath(dir), []byte("tok\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := SetupLink(dir, "http://localhost:8080"), "http://localhost:8080/login#setup=tok"; got != want {
+		t.Fatalf("SetupLink = %q, want %q", got, want)
 	}
 }
 
