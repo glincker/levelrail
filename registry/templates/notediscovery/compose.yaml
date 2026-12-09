@@ -1,0 +1,16 @@
+services:
+    notediscovery:
+        image: ghcr.io/gamosoft/notediscovery:0.36.2
+        ports: ["8000"]
+        environment:
+            AUTHENTICATION_ENABLED: "true"
+            AUTHENTICATION_PASSWORD: ${SERVICE_PASSWORD_32_NOTES_PASSWORD}
+            AUTHENTICATION_SECRET_KEY: ${SERVICE_HEX_64_NOTES_SECRET_KEY}
+        volumes:
+            - data:/app/data
+        healthcheck:
+            test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+            interval: 20s
+            timeout: 5s
+            retries: 10
+            start_period: 15s

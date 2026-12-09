@@ -1,0 +1,20 @@
+services:
+    tuwunel:
+        image: ghcr.io/matrix-construct/tuwunel:v2.1.0
+        ports: ["8008"]
+        environment:
+            TUWUNEL_SERVER_NAME: ${SERVICE_PROMPT_SERVER_NAME}
+            TUWUNEL_DATABASE_PATH: /var/lib/tuwunel
+            TUWUNEL_ADDRESS: 0.0.0.0
+            TUWUNEL_PORT: "8008"
+            TUWUNEL_ALLOW_REGISTRATION: "true"
+            TUWUNEL_REGISTRATION_TOKEN: ${SERVICE_PASSWORD_32_REGISTRATION_TOKEN}
+            TUWUNEL_ALLOW_FEDERATION: "true"
+        volumes:
+            - data:/var/lib/tuwunel
+        healthcheck:
+            test: ["CMD", "tuwunel", "--health-check"]
+            interval: 30s
+            timeout: 15s
+            retries: 5
+            start_period: 20s

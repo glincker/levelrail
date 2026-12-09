@@ -1,0 +1,36 @@
+id: tuwunel
+name: Tuwunel
+description: "A fast Matrix homeserver written in Rust, the successor to Conduit and conduwuit. Uses an embedded RocksDB store in a named volume. Registration needs the token you set at install."
+icon: chat
+category: Communication
+documentation_url: https://matrix-construct.github.io/tuwunel
+source_repo: https://github.com/matrix-construct/tuwunel
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/matrix-construct/tuwunel/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_run:
+  - The server name cannot change after the first start. Create your account in a Matrix client with the registration token from the install form.
+env:
+  - key: SERVER_NAME
+    label: Server name
+    description: "The domain that appears in user ids, for example example.com. Fixed after the first start."
+    required: true
+  - key: REGISTRATION_TOKEN
+    label: Registration token
+    description: Token a new user must enter to create an account.
+    generate: password
+    length: 32
+    secret: true
+domains:
+  - service: tuwunel
+    port: 8008
+    description: Matrix client and federation address.
+healthcheck:
+  service: tuwunel
+  port: 8008
+  path: /_matrix/client/versions

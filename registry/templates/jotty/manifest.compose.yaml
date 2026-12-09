@@ -1,0 +1,17 @@
+services:
+  jotty:
+    image: ghcr.io/fccview/jotty:1.30.0
+    ports: ["3000"]
+    user: "0:0"
+    environment:
+      NODE_ENV: production
+    volumes:
+      - data:/app/data
+      - config:/app/config
+      - cache:/app/.next/cache
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

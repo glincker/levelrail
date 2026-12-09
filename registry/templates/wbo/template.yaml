@@ -1,0 +1,51 @@
+id: wbo
+name: WBO Whiteboard
+slogan: A collaborative online whiteboard where many people draw at once on shared boards, with no account needed. Boards are saved as files in a named volume.
+description: A collaborative online whiteboard where many people draw at once on shared boards, with no account needed. Boards are saved as files in a named volume.
+category: Productivity
+documentation_url: https://github.com/lovasoa/whitebophir#readme
+recommended_memory_bytes: 134217728
+requires_gpu: false
+platforms:
+    - linux/amd64
+    - linux/arm64
+manifest:
+    id: wbo
+    name: WBO Whiteboard
+    description: A collaborative online whiteboard where many people draw at once on shared boards, with no account needed. Boards are saved as files in a named volume.
+    icon: share
+    category: Productivity
+    documentation_url: https://github.com/lovasoa/whitebophir#readme
+    source_repo: https://github.com/lovasoa/whitebophir
+    license: AGPL-3.0-or-later
+    license_class: network-copyleft
+    license_url: https://github.com/lovasoa/whitebophir/blob/master/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the app and share the address of a board with the people who should draw on it.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 134217728
+    env: []
+    domains:
+        - service: wbo
+          port: 80
+          description: Public address of WBO.
+    healthcheck:
+        service: wbo
+        port: 80
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

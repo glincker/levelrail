@@ -1,0 +1,51 @@
+id: jotty
+name: Jotty
+slogan: A lightweight self-hosted checklist and notes app with shared lists, categories, an API and optional single sign-on. Data lives as files in named volumes. The first account created becomes the admin.
+description: A lightweight self-hosted checklist and notes app with shared lists, categories, an API and optional single sign-on. Data lives as files in named volumes. The first account created becomes the admin.
+category: Productivity
+documentation_url: https://github.com/fccview/jotty/blob/main/howto/DOCKER.md
+recommended_memory_bytes: 268435456
+requires_gpu: false
+platforms:
+    - linux/amd64
+    - linux/arm64
+manifest:
+    id: jotty
+    name: Jotty
+    description: A lightweight self-hosted checklist and notes app with shared lists, categories, an API and optional single sign-on. Data lives as files in named volumes. The first account created becomes the admin.
+    icon: file-text
+    category: Productivity
+    documentation_url: https://github.com/fccview/jotty/blob/main/howto/DOCKER.md
+    source_repo: https://github.com/fccview/jotty
+    license: AGPL-3.0-only
+    license_class: network-copyleft
+    license_url: https://github.com/fccview/jotty/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the app and create the first account before you share the address. It becomes the admin.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env: []
+    domains:
+        - service: jotty
+          port: 3000
+          description: Public address of Jotty.
+    healthcheck:
+        service: jotty
+        port: 3000
+        path: /api/health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

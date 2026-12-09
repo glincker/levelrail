@@ -145,7 +145,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 647 templates.
+Last scan: 2026-12-09T08:13:34Z. **462 yes, 15 amd64 only, 181 not checked** of 658 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -285,6 +285,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `factorio` | yes | linux/amd64, linux/arm64 |
 | `falkordb` | not checked | - |
 | `fastapi-postgres-starter` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
+| `feishin` | yes | linux/amd64, linux/arm64 |
 | `fenrus` | not checked | - |
 | `ferretdb` | not checked | - |
 | `fider` | yes | linux/amd64, linux/arm64 |
@@ -381,6 +382,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `joomla` | yes | linux/amd64, linux/arm64, linux/ppc64le, linux/s390x |
 | `joplin` | yes | linux/amd64, linux/arm64 |
 | `joplin-server` | yes | linux/amd64, linux/arm64 |
+| `jotty` | yes | linux/amd64, linux/arm64 |
 | `jupyter-gpu` | amd64 only | linux/amd64 |
 | `jupyter-notebook` | yes | linux/amd64, linux/arm64 |
 | `jupyter-notebook-python` | yes | linux/amd64, linux/arm64 |
@@ -522,6 +524,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `node-postgres-starter` | yes | linux/amd64, linux/arm, linux/arm64, linux/s390x |
 | `node-red` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `nodebb` | yes | linux/amd64, linux/arm64 |
+| `notediscovery` | yes | linux/amd64, linux/arm64 |
 | `notifiarr` | not checked | - |
 | `novu` | not checked | - |
 | `nsq` | not checked | - |
@@ -551,6 +554,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `opengist` | yes | linux/amd64, linux/arm64 |
 | `opengym` | yes | linux/amd64, linux/arm64 |
 | `openhab` | not checked | - |
+| `openlist` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/ppc64le, linux/riscv64 |
 | `openobserve` | yes | linux/amd64, linux/arm64 |
 | `openproject` | yes | linux/amd64, linux/arm64 |
 | `openresty` | not checked | - |
@@ -607,6 +611,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `postgres-pgweb` | not checked | - |
 | `postgrest` | yes | linux/amd64, linux/arm64 |
 | `postiz` | yes | linux/amd64, linux/arm64 |
+| `poznote` | yes | linux/amd64, linux/arm64 |
 | `prefect` | yes | linux/amd64, linux/arm64 |
 | `privatebin` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
 | `profilarr` | yes | linux/amd64, linux/arm64 |
@@ -699,11 +704,13 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `stirling-pdf` | yes | linux/amd64, linux/arm64 |
 | `strapi` | yes | linux/amd64, linux/arm64 |
 | `stump` | not checked | - |
+| `super-productivity` | yes | linux/amd64, linux/arm64 |
 | `superset` | yes | linux/amd64, linux/arm64 |
 | `supertokens` | yes | linux/amd64, linux/arm64 |
 | `sure` | yes | linux/amd64, linux/arm64 |
 | `surrealdb` | not checked | - |
 | `svix` | not checked | - |
+| `swagger-editor` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
 | `swagger-ui` | not checked | - |
 | `syncthing` | yes | linux/amd64, linux/arm64 |
 | `syncthing-discovery` | not checked | - |
@@ -727,6 +734,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `tidb` | not checked | - |
 | `tika` | not checked | - |
 | `timescaledb` | not checked | - |
+| `timetagger` | yes | linux/amd64, linux/arm64 |
 | `tinyauth` | yes | linux/amd64, linux/arm64 |
 | `tolgee` | yes | linux/amd64, linux/arm64 |
 | `traccar` | yes | linux/amd64, linux/arm64 |
@@ -739,6 +747,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `ttyd` | not checked | - |
 | `tubesync` | not checked | - |
 | `tududi` | yes | linux/amd64, linux/arm64 |
+| `tuwunel` | yes | linux/amd64, linux/arm64 |
 | `tvheadend` | yes | linux/amd64, linux/arm64 |
 | `twenty` | yes | linux/amd64, linux/arm64 |
 | `typesense` | yes | linux/amd64, linux/arm64 |
@@ -769,9 +778,11 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `wallabag` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `wallabag-postgres` | not checked | - |
 | `wallos` | yes | linux/amd64, linux/arm, linux/arm64 |
+| `wbo` | yes | linux/amd64, linux/arm64 |
 | `weaviate` | yes | linux/amd64, linux/arm64 |
 | `web-check` | yes | linux/amd64, linux/arm64 |
 | `webdav` | not checked | - |
+| `webhook-tester` | yes | linux/amd64, linux/arm64 |
 | `weblate` | yes | linux/amd64, linux/arm64 |
 | `webtop` | not checked | - |
 | `wekan` | yes | linux/amd64, linux/arm64 |

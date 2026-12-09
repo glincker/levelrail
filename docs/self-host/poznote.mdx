@@ -1,0 +1,69 @@
+---
+title: "Self-host Poznote with Docker"
+sidebarTitle: "Poznote"
+description: "A self-hosted note taking app with a rich editor, markdown, folders, tags, attachments and an API. Runs PHP with SQLite in one container and signs in with the username and password you set at install."
+"og:url": "https://docs.levelrail.com/self-host/poznote"
+---
+
+A self-hosted note taking app with a rich editor, markdown, folders, tags, attachments and an API. Runs PHP with SQLite in one container and signs in with the username and password you set at install.
+
+This page describes the Levelrail template for Poznote (Productivity). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/timothepoznanski/poznote#readme.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `poznote` | `ghcr.io/timothepoznanski/poznote:7.1.0` | 80 | `data -&#62; /var/www/html/data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `poznote` | `POZNOTE_PASSWORD` | Generated at deploy |
+| `poznote` | `POZNOTE_USERNAME` | Preset in the template |
+| `poznote` | `SQLITE_DATABASE` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`poznote`): POZNOTE_PASSWORD.
+- Stores data in named volumes (`poznote`): data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Poznote with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Poznote. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy poznote --name my-poznote
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Productivity templates
+
+- [AFFiNE](/self-host/affine)
+- [AppFlowy](/self-host/appflowy)
+- [ArchiveBox](/self-host/archivebox)
+- [Baby Buddy](/self-host/babybuddy)
+- [Baikal](/self-host/baikal)
+
+All templates are listed in the [self-host gallery](/self-host).

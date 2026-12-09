@@ -1,0 +1,25 @@
+id: swagger-editor
+name: Swagger Editor
+description: "A browser editor for designing OpenAPI and AsyncAPI definitions with live validation and a rendered preview. Stateless, so documents stay in the browser."
+icon: file-text
+category: Developer Tools
+documentation_url: https://github.com/swagger-api/swagger-editor#readme
+source_repo: https://github.com/swagger-api/swagger-editor
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/swagger-api/swagger-editor/blob/master/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 67108864
+first_run:
+  - Open the app and paste or write an OpenAPI document.
+domains:
+  - service: swagger-editor
+    port: 80
+    description: Public address of Swagger Editor.
+healthcheck:
+  service: swagger-editor
+  port: 80
+  path: /

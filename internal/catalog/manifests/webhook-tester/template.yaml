@@ -1,0 +1,25 @@
+id: webhook-tester
+name: Webhook Tester
+description: "A tool that gives you a unique URL to receive and inspect HTTP webhooks and requests in real time, with custom responses. Keeps requests in memory, so nothing persists across restarts."
+icon: plug
+category: Developer Tools
+documentation_url: https://github.com/tarampampam/webhook-tester#readme
+source_repo: https://github.com/tarampampam/webhook-tester
+license: MIT
+license_class: permissive
+license_url: https://github.com/tarampampam/webhook-tester/blob/master/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 134217728
+first_run:
+  - "Open the app, copy the generated URL and send requests to it."
+domains:
+  - service: webhook-tester
+    port: 8080
+    description: Public address of Webhook Tester.
+healthcheck:
+  service: webhook-tester
+  port: 8080
+  path: /healthz

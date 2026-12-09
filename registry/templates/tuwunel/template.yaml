@@ -1,0 +1,75 @@
+id: tuwunel
+name: Tuwunel
+slogan: A fast Matrix homeserver written in Rust, the successor to Conduit and conduwuit. Uses an embedded RocksDB store in a named volume. Registration needs the token you set at install.
+description: A fast Matrix homeserver written in Rust, the successor to Conduit and conduwuit. Uses an embedded RocksDB store in a named volume. Registration needs the token you set at install.
+category: Communication
+documentation_url: https://matrix-construct.github.io/tuwunel
+recommended_memory_bytes: 268435456
+requires_gpu: false
+platforms:
+    - linux/amd64
+    - linux/arm64
+manifest:
+    id: tuwunel
+    name: Tuwunel
+    description: A fast Matrix homeserver written in Rust, the successor to Conduit and conduwuit. Uses an embedded RocksDB store in a named volume. Registration needs the token you set at install.
+    icon: chat
+    category: Communication
+    documentation_url: https://matrix-construct.github.io/tuwunel
+    source_repo: https://github.com/matrix-construct/tuwunel
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/matrix-construct/tuwunel/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - The server name cannot change after the first start. Create your account in a Matrix client with the registration token from the install form.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: SERVER_NAME
+          label: Server name
+          description: The domain that appears in user ids, for example example.com. Fixed after the first start.
+          default: ""
+          generate: ""
+          length: 0
+          required: true
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: REGISTRATION_TOKEN
+          label: Registration token
+          description: Token a new user must enter to create an account.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: tuwunel
+          port: 8008
+          description: Matrix client and federation address.
+    healthcheck:
+        service: tuwunel
+        port: 8008
+        path: /_matrix/client/versions
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

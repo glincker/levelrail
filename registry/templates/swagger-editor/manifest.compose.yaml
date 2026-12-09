@@ -1,0 +1,10 @@
+services:
+  swagger-editor:
+    image: swaggerapi/swagger-editor:v5.11.3
+    ports: ["80"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s

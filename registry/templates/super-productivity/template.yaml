@@ -1,0 +1,51 @@
+id: super-productivity
+name: Super Productivity
+slogan: A to-do list and time tracker with timeboxing, project and task tracking, Jira and GitHub integration and a built-in pomodoro timer. The web app is static and keeps data in the browser, with optional sync.
+description: A to-do list and time tracker with timeboxing, project and task tracking, Jira and GitHub integration and a built-in pomodoro timer. The web app is static and keeps data in the browser, with optional sync.
+category: Productivity
+documentation_url: https://github.com/johannesjo/super-productivity/wiki
+recommended_memory_bytes: 67108864
+requires_gpu: false
+platforms:
+    - linux/amd64
+    - linux/arm64
+manifest:
+    id: super-productivity
+    name: Super Productivity
+    description: A to-do list and time tracker with timeboxing, project and task tracking, Jira and GitHub integration and a built-in pomodoro timer. The web app is static and keeps data in the browser, with optional sync.
+    icon: clock
+    category: Productivity
+    documentation_url: https://github.com/johannesjo/super-productivity/wiki
+    source_repo: https://github.com/johannesjo/super-productivity
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/johannesjo/super-productivity/blob/master/LICENSE.md
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the app. Data stays in your browser unless you set up a sync provider.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 67108864
+    env: []
+    domains:
+        - service: super-productivity
+          port: 80
+          description: Public address of Super Productivity.
+    healthcheck:
+        service: super-productivity
+        port: 80
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

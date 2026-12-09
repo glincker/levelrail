@@ -1,0 +1,16 @@
+services:
+  openlist:
+    image: openlistteam/openlist:v4.2.10
+    ports: ["5244"]
+    user: "0:0"
+    environment:
+      UMASK: "022"
+      TZ: ${TZ}
+    volumes:
+      - data:/opt/openlist/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5244/ping || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
