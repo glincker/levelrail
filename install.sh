@@ -1235,6 +1235,37 @@ check_schema_compat() {
 	fatal "cannot move to ${VERSION}: your database is at schema ${have} and ${VERSION} supports schema ${want}, so it would refuse to start. Nothing was changed. Safe next step: stay on the installed release, or restore a backup taken on the older schema with 'sudo ${BIN_PATH} rollback --to ${VERSION} --restore-backup NAME' (see 'sudo ${BIN_PATH} rollback --help')."
 }
 
+# install_engine fetches the optional decision engine from npm, best effort:
+# any failure prints a neutral note and the install continues without it.
+install_engine() {
+	ev="${LEVELRAIL_ENGINE_VERSION:-}"
+	if [ -z "$ev" ]; then
+		ev="$(curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 20 \
+			"https://raw.githubusercontent.com/${REPO}/${VERSION}/release/engine-version.txt" 2>/dev/null | tr -d '[:space:]')" || ev=""
+	fi
+	case "$ev" in
+	[0-9]*.[0-9]*.[0-9]*) ;;
+	*) return 0 ;;
+	esac
+	if ! command -v npm >/dev/null 2>&1; then
+		log "Optional decision engine skipped (npm not found). The built-in engine is used."
+		return 0
+	fi
+	npm_arch="$GOARCH"
+	[ "$GOARCH" = "amd64" ] && npm_arch="x64"
+	eng_tmp="$(mktemp -d)"
+	if (cd "$eng_tmp" && npm pack "@levelrail/core-linux-${npm_arch}@${ev}" --silent >/dev/null 2>&1) &&
+		tar -xzf "$eng_tmp"/*.tgz -C "$eng_tmp" package/bin/levelrail-core package/bin/levelrail-core.sig 2>/dev/null &&
+		[ -s "$eng_tmp/package/bin/levelrail-core" ] && [ -s "$eng_tmp/package/bin/levelrail-core.sig" ] &&
+		install -m 0755 "$eng_tmp/package/bin/levelrail-core" "${INSTALL_DIR}/levelrail-core" &&
+		install -m 0644 "$eng_tmp/package/bin/levelrail-core.sig" "${INSTALL_DIR}/levelrail-core.sig"; then
+		log "Optional decision engine ${ev} installed."
+	else
+		log "Optional decision engine could not be fetched. Continuing without it."
+	fi
+	rm -rf "$eng_tmp"
+}
+
 install_binary() {
 	tmp_dir="$(mktemp -d)"
 	trap 'rm -rf "$tmp_dir"' EXIT
@@ -1247,6 +1278,7 @@ install_binary() {
 		previous="$tmp_dir/previous"
 	fi
 	install -m 0755 "$tmp_dir/$BINARY_NAME" "$BIN_PATH"
+	install_engine
 	retain_releases "$previous"
 }
 

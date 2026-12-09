@@ -176,11 +176,8 @@ jobs:
           CGO_ENABLED: 0
         run: go build -tags embedweb -ldflags "-X github.com/glincker/levelrail/internal/version.Version=${{ env.RELEASE_TAG }}" -o "levelrail-linux-${{ matrix.goarch }}" ./cmd/levelrail
 
-      # No-op unless the pinned engine version, token and source repo are all set.
+      # No-op while release/engine-version.txt is empty; a pinned version that fails to fetch fails the build.
       - name: Fetch optional decision engine
-        env:
-          LEVELRAIL_CORE_FETCH_TOKEN: ${{ secrets.LEVELRAIL_CORE_FETCH_TOKEN }}
-          LEVELRAIL_CORE_FETCH_REPO: ${{ vars.LEVELRAIL_CORE_FETCH_REPO }}
         run: scripts/fetch-engine.sh --os linux --arch "${{ matrix.goarch }}" --dest .
 
       - name: Write release manifest
@@ -836,9 +833,6 @@ jobs:
             sed -i 's|^RUN npm run build|ENV NODE_OPTIONS=--max-old-space-size=8192\nRUN npm run build|' deploy/docker/Dockerfile.levelrail
 
       - name: Fetch optional decision engine
-        env:
-          LEVELRAIL_CORE_FETCH_TOKEN: ${{ secrets.LEVELRAIL_CORE_FETCH_TOKEN }}
-          LEVELRAIL_CORE_FETCH_REPO: ${{ vars.LEVELRAIL_CORE_FETCH_REPO }}
         run: |
           if [ -x scripts/fetch-engine.sh ]; then
             scripts/fetch-engine.sh --os linux --arch "${{ matrix.artifact }}" --dest deploy/docker/engine --plain-names
