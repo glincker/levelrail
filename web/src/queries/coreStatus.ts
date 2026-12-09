@@ -9,6 +9,14 @@ export type EngineState =
   | 'incompatible'
   | 'verification_failed'
 
+export interface CoreServiceUsage {
+  name: string
+  served_by_engine: number
+  fell_back: number
+  refused: number
+  last_decision_at?: string
+}
+
 export interface CoreStatus {
   mode: string
   engine: EngineState
@@ -16,6 +24,8 @@ export interface CoreStatus {
   protocol_version: number
   last_error?: string
   multi_node: boolean
+  protocol_minor?: number
+  services?: CoreServiceUsage[]
 }
 
 const CORE_STATUS_POLL_MS = 30_000

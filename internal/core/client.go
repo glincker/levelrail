@@ -42,6 +42,7 @@ type Client struct {
 	timeout   time.Duration
 	up        atomic.Bool
 	offered   map[string]bool
+	stats     usage
 	fb        api.Deciders
 	placement corev1.PlacementServiceClient
 	failover  corev1.FailoverServiceClient
@@ -114,190 +115,234 @@ func invoke[T any](ctx context.Context, c *Client, fn func(context.Context) (T, 
 // Rank asks the engine to order candidates.
 func (c *Client) Rank(ctx context.Context, r api.PlaceRequest) (api.PlaceResult, error) {
 	if !c.has("placement") {
+		c.stats.note("placement", OutcomeFellBack)
 		return c.fb.Placement.Rank(ctx, r)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.PlaceResult, error) {
 		return c.placement.Rank(ctx, wire.ToPlaceRequest(r))
 	})
 	if errors.Is(err, errUnimplemented) {
+		c.stats.note("placement", OutcomeFellBack)
 		return c.fb.Placement.Rank(ctx, r)
 	}
 	if err != nil {
+		c.stats.note("placement", OutcomeRefused)
 		return api.PlaceResult{}, err
 	}
+	c.stats.note("placement", OutcomeEngine)
 	return wire.FromPlaceResult(p), nil
 }
 
 // Spread asks the engine to pick one node.
 func (c *Client) Spread(ctx context.Context, r api.PlaceRequest) (api.Pick, error) {
 	if !c.has("placement") {
+		c.stats.note("placement", OutcomeFellBack)
 		return c.fb.Placement.Spread(ctx, r)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.Pick, error) {
 		return c.placement.Spread(ctx, wire.ToPlaceRequest(r))
 	})
 	if errors.Is(err, errUnimplemented) {
+		c.stats.note("placement", OutcomeFellBack)
 		return c.fb.Placement.Spread(ctx, r)
 	}
 	if err != nil {
+		c.stats.note("placement", OutcomeRefused)
 		return api.Pick{}, err
 	}
+	c.stats.note("placement", OutcomeEngine)
 	return wire.FromPick(p), nil
 }
 
 // Check asks the engine to judge the single candidate.
 func (c *Client) Check(ctx context.Context, r api.PlaceRequest) (api.Evaluation, error) {
 	if !c.has("placement") {
+		c.stats.note("placement", OutcomeFellBack)
 		return c.fb.Placement.Check(ctx, r)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.Evaluation, error) {
 		return c.placement.Check(ctx, wire.ToPlaceRequest(r))
 	})
 	if errors.Is(err, errUnimplemented) {
+		c.stats.note("placement", OutcomeFellBack)
 		return c.fb.Placement.Check(ctx, r)
 	}
 	if err != nil {
+		c.stats.note("placement", OutcomeRefused)
 		return api.Evaluation{}, err
 	}
+	c.stats.note("placement", OutcomeEngine)
 	return wire.FromEvaluation(p), nil
 }
 
 // Simulate asks the engine for a what-if placement.
 func (c *Client) Simulate(ctx context.Context, r api.SimRequest) (api.SimResult, error) {
 	if !c.has("placement") {
+		c.stats.note("placement", OutcomeFellBack)
 		return c.fb.Placement.Simulate(ctx, r)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.SimResult, error) {
 		return c.placement.Simulate(ctx, wire.ToSimRequest(r))
 	})
 	if errors.Is(err, errUnimplemented) {
+		c.stats.note("placement", OutcomeFellBack)
 		return c.fb.Placement.Simulate(ctx, r)
 	}
 	if err != nil {
+		c.stats.note("placement", OutcomeRefused)
 		return api.SimResult{}, err
 	}
+	c.stats.note("placement", OutcomeEngine)
 	return wire.FromSimResult(p), nil
 }
 
 // JudgeNode freezes on failure: the prior phase is kept and nothing is acted on.
 func (c *Client) JudgeNode(ctx context.Context, f api.NodeFacts) (api.NodeVerdict, error) {
 	if !c.has("failover") {
+		c.stats.note("failover", OutcomeFellBack)
 		return c.fb.Failover.JudgeNode(ctx, f)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.NodeVerdict, error) {
 		return c.failover.JudgeNode(ctx, wire.ToNodeFacts(f))
 	})
 	if errors.Is(err, errUnimplemented) {
+		c.stats.note("failover", OutcomeFellBack)
 		return c.fb.Failover.JudgeNode(ctx, f)
 	}
 	if err != nil {
+		c.stats.note("failover", OutcomeRefused)
 		return api.NodeVerdict{Phase: f.Phase}, nil
 	}
+	c.stats.note("failover", OutcomeEngine)
 	return wire.FromNodeVerdict(p), nil
 }
 
 // PlanEvacuation returns ErrPaused while the engine is lost so no resource is moved.
 func (c *Client) PlanEvacuation(ctx context.Context, r api.EvacRequest) (api.EvacPlan, error) {
 	if !c.has("failover") {
+		c.stats.note("failover", OutcomeFellBack)
 		return c.fb.Failover.PlanEvacuation(ctx, r)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.EvacPlan, error) {
 		return c.failover.PlanEvacuation(ctx, wire.ToEvacRequest(r))
 	})
 	if errors.Is(err, errUnimplemented) {
+		c.stats.note("failover", OutcomeFellBack)
 		return c.fb.Failover.PlanEvacuation(ctx, r)
 	}
 	if err != nil {
+		c.stats.note("failover", OutcomeRefused)
 		return api.EvacPlan{}, err
 	}
+	c.stats.note("failover", OutcomeEngine)
 	return wire.FromEvacPlan(p), nil
 }
 
 // PlanDrain returns ErrPaused while the engine is lost so the drain retries later.
 func (c *Client) PlanDrain(ctx context.Context, r api.DrainRequest) (api.DrainPlan, error) {
 	if !c.has("failover") {
+		c.stats.note("failover", OutcomeFellBack)
 		return c.fb.Failover.PlanDrain(ctx, r)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.DrainPlan, error) {
 		return c.failover.PlanDrain(ctx, wire.ToDrainRequest(r))
 	})
 	if errors.Is(err, errUnimplemented) {
+		c.stats.note("failover", OutcomeFellBack)
 		return c.fb.Failover.PlanDrain(ctx, r)
 	}
 	if err != nil {
+		c.stats.note("failover", OutcomeRefused)
 		return api.DrainPlan{}, err
 	}
+	c.stats.note("failover", OutcomeEngine)
 	return wire.FromDrainPlan(p), nil
 }
 
 // PlanScaleIn freezes on failure: no node is offered for removal.
 func (c *Client) PlanScaleIn(ctx context.Context, r api.ScaleInRequest) (api.ScaleInPlan, error) {
 	if !c.has("failover") {
+		c.stats.note("failover", OutcomeFellBack)
 		return c.fb.Failover.PlanScaleIn(ctx, r)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.ScaleInPlan, error) {
 		return c.failover.PlanScaleIn(ctx, wire.ToScaleInRequest(r))
 	})
 	if errors.Is(err, errUnimplemented) {
+		c.stats.note("failover", OutcomeFellBack)
 		return c.fb.Failover.PlanScaleIn(ctx, r)
 	}
 	if err != nil {
+		c.stats.note("failover", OutcomeRefused)
 		return api.ScaleInPlan{}, nil
 	}
+	c.stats.note("failover", OutcomeEngine)
 	return wire.FromScaleInPlan(p), nil
 }
 
 // PickTarget returns ErrPaused while the engine is lost so nothing is placed.
 func (c *Client) PickTarget(ctx context.Context, r api.TargetRequest) (api.Target, error) {
 	if !c.has("failover") {
+		c.stats.note("failover", OutcomeFellBack)
 		return c.fb.Failover.PickTarget(ctx, r)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.Target, error) {
 		return c.failover.PickTarget(ctx, wire.ToTargetRequest(r))
 	})
 	if errors.Is(err, errUnimplemented) {
+		c.stats.note("failover", OutcomeFellBack)
 		return c.fb.Failover.PickTarget(ctx, r)
 	}
 	if err != nil {
+		c.stats.note("failover", OutcomeRefused)
 		return api.Target{}, err
 	}
+	c.stats.note("failover", OutcomeEngine)
 	return wire.FromTarget(p), nil
 }
 
 // PlanPaths freezes on failure: no path changes.
 func (c *Client) PlanPaths(ctx context.Context, s api.MeshSnapshot) (api.MeshPlan, error) {
 	if !c.has("mesh") {
+		c.stats.note("mesh", OutcomeFellBack)
 		return c.fb.Mesh.PlanPaths(ctx, s)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.MeshPlan, error) {
 		return c.mesh.PlanPaths(ctx, wire.ToMeshSnapshot(s))
 	})
 	if errors.Is(err, errUnimplemented) {
+		c.stats.note("mesh", OutcomeFellBack)
 		return c.fb.Mesh.PlanPaths(ctx, s)
 	}
 	if err != nil {
+		c.stats.note("mesh", OutcomeRefused)
 		return api.MeshPlan{}, nil
 	}
+	c.stats.note("mesh", OutcomeEngine)
 	return wire.FromMeshPlan(p), nil
 }
 
 // Diagnose falls back to the built-in diagnosis when the engine does not answer.
 func (c *Client) Diagnose(ctx context.Context, in api.DiagnoseInput) (api.Diagnosis, error) {
 	if !c.has("diagnosis") {
+		c.stats.note("diagnosis", OutcomeFellBack)
 		return c.fb.Diagnosis.Diagnose(ctx, in)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.Diagnosis, error) {
 		return c.diagnosis.Diagnose(ctx, wire.ToDiagnoseInput(in))
 	})
 	if err != nil {
+		c.stats.note("diagnosis", OutcomeFellBack)
 		return c.fb.Diagnosis.Diagnose(ctx, in)
 	}
+	c.stats.note("diagnosis", OutcomeEngine)
 	return wire.FromDiagnosis(p), nil
 }
 
 // DiagnoseMany answers every input in one call, with the same fallback as Diagnose.
 func (c *Client) DiagnoseMany(ctx context.Context, in []api.DiagnoseInput) ([]api.Diagnosis, error) {
 	if !c.has("diagnosis") {
+		c.stats.note("diagnosis", OutcomeFellBack)
 		return c.fb.Diagnosis.DiagnoseMany(ctx, in)
 	}
 	req := &corev1.DiagnoseManyRequest{Inputs: make([]*corev1.DiagnoseInput, len(in))}
@@ -308,40 +353,48 @@ func (c *Client) DiagnoseMany(ctx context.Context, in []api.DiagnoseInput) ([]ap
 		return c.diagnosis.DiagnoseMany(ctx, req)
 	})
 	if err != nil || len(p.GetDiagnoses()) != len(in) {
+		c.stats.note("diagnosis", OutcomeFellBack)
 		return c.fb.Diagnosis.DiagnoseMany(ctx, in)
 	}
 	out := make([]api.Diagnosis, len(in))
 	for i, d := range p.GetDiagnoses() {
 		out[i] = wire.FromDiagnosis(d)
 	}
+	c.stats.note("diagnosis", OutcomeEngine)
 	return out, nil
 }
 
 // DecidePairing fails closed: no pairing is allowed without an answer.
 func (c *Client) DecidePairing(ctx context.Context, r api.PairRequest) (api.PairDecision, error) {
 	if !c.has("mobile") {
+		c.stats.note("mobile", OutcomeFellBack)
 		return c.fb.Mobile.DecidePairing(ctx, r)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.PairDecision, error) {
 		return c.mobile.DecidePairing(ctx, wire.ToPairRequest(r))
 	})
 	if err != nil {
+		c.stats.note("mobile", OutcomeRefused)
 		return api.PairDecision{Reason: "decision engine unavailable"}, nil
 	}
+	c.stats.note("mobile", OutcomeEngine)
 	return wire.FromPairDecision(p), nil
 }
 
 // DecideSession fails closed: no refresh, and the session is flagged for review.
 func (c *Client) DecideSession(ctx context.Context, r api.SessionFacts) (api.SessionDecision, error) {
 	if !c.has("mobile") {
+		c.stats.note("mobile", OutcomeFellBack)
 		return c.fb.Mobile.DecideSession(ctx, r)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.SessionDecision, error) {
 		return c.mobile.DecideSession(ctx, wire.ToSessionFacts(r))
 	})
 	if err != nil {
+		c.stats.note("mobile", OutcomeRefused)
 		return api.SessionDecision{Review: true, Reason: "decision engine unavailable"}, nil
 	}
+	c.stats.note("mobile", OutcomeEngine)
 	return wire.FromSessionDecision(p), nil
 }
 
@@ -349,13 +402,16 @@ func (c *Client) DecideSession(ctx context.Context, r api.SessionFacts) (api.Ses
 // for nodes that are already enrolled.
 func (c *Client) Decide(ctx context.Context, f api.EnrollFacts) (api.TrustVerdict, error) {
 	if !c.has("trust") {
+		c.stats.note("trust", OutcomeFellBack)
 		return c.fb.Trust.Decide(ctx, f)
 	}
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.TrustVerdict, error) {
 		return c.trust.Decide(ctx, wire.ToEnrollFacts(f))
 	})
 	if err != nil {
+		c.stats.note("trust", OutcomeRefused)
 		return api.TrustVerdict{Outcome: api.TrustReject, Reason: "decision engine unavailable"}, nil
 	}
+	c.stats.note("trust", OutcomeEngine)
 	return wire.FromTrustVerdict(p), nil
 }

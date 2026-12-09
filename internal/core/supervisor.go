@@ -46,7 +46,12 @@ func NewSupervisor(cfg Config, dataDir string, logger *slog.Logger) *Supervisor 
 func (s *Supervisor) Status() Status {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.status
+	out := s.status
+	if s.current != nil && out.State == StateReady {
+		out.Services = s.current.OfferedServices()
+		out.Usage = s.current.Usage()
+	}
+	return out
 }
 
 func (s *Supervisor) set(st State, ver string, restarts int) {
@@ -191,6 +196,7 @@ func (s *Supervisor) runOnce(ctx context.Context, restarts int) error {
 		s.current.SetUp(false)
 	}
 	s.current = client
+	s.status.ProtocolMinor = hello.GetProtocolMinor()
 	s.mu.Unlock()
 	Set(client.Deciders())
 	s.set(StateReady, hello.GetEngineVersion(), restarts)

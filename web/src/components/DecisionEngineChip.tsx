@@ -24,6 +24,7 @@ export function DecisionEngineChip() {
       ? CircleCheckGlassIcon
       : CircleAlertGlassIcon
   const label = t(`decisionEngine.state.${data.engine}`)
+  const services = data.services ?? []
   const version = data.engine_version
     ? t('decisionEngine.version', { version: data.engine_version })
     : ''
@@ -31,7 +32,9 @@ export function DecisionEngineChip() {
     <>
       <span
         className="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs"
-        title={t('decisionEngine.protocol', { version: data.protocol_version })}
+        title={t('decisionEngine.protocol', {
+          version: `${data.protocol_version}.${data.protocol_minor ?? 0}`,
+        })}
       >
         <Icon className={TONE[data.engine]} size="1.2em" />
         <span className="font-medium">{t('decisionEngine.label')}</span>
@@ -40,6 +43,39 @@ export function DecisionEngineChip() {
           <span className="text-muted-foreground">{version}</span>
         ) : null}
       </span>
+      {services.length > 0 ? (
+        <ul
+          className="mt-2 flex flex-col gap-1 text-xs text-muted-foreground"
+          aria-label={t('decisionEngine.usage.label')}
+        >
+          {services.map((svc) => (
+            <li
+              key={svc.name}
+              className="flex flex-wrap items-center gap-x-3 gap-y-0.5"
+            >
+              <span className="font-medium text-foreground">{svc.name}</span>
+              <span>
+                {t('decisionEngine.usage.engine', {
+                  count: svc.served_by_engine,
+                })}
+              </span>
+              <span>
+                {t('decisionEngine.usage.fellBack', { count: svc.fell_back })}
+              </span>
+              <span>
+                {t('decisionEngine.usage.refused', { count: svc.refused })}
+              </span>
+              {svc.last_decision_at ? (
+                <time dateTime={svc.last_decision_at}>
+                  {t('decisionEngine.usage.last', {
+                    time: new Date(svc.last_decision_at).toLocaleTimeString(),
+                  })}
+                </time>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {data.engine === 'frozen' && data.multi_node ? (
         <Alert className="mt-2">
           <CircleAlertGlassIcon className="text-tone-warning" size="1.4em" />

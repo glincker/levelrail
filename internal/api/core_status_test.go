@@ -1,7 +1,10 @@
 package api
 
 import (
+	"encoding/json"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/core"
 )
@@ -35,5 +38,31 @@ func TestApplyCoreStatusOffMode(t *testing.T) {
 	applyCoreStatus(&res, core.ModeOff, core.Status{State: core.StateDisabled})
 	if res.Mode != "off" || res.Engine != engineBuiltin || res.EngineVersion != "" {
 		t.Errorf("got %+v", res)
+	}
+}
+
+func TestCoreStatusJSONUsage(t *testing.T) {
+	at := time.Date(2026, 12, 9, 10, 0, 0, 0, time.UTC)
+	cases := []struct {
+		name string
+		st   core.Status
+		want string
+	}{
+		{"builtin has empty list", core.Status{State: core.StateAbsent}, `"services":[]`},
+		{"ready lists counters", core.Status{
+			State: core.StateReady, ProtocolMinor: 1, Services: []string{"placement"},
+			Usage: map[string]core.ServiceUsage{"placement": {ServedByEngine: 3, FellBack: 1, Refused: 2, LastDecisionAt: at}},
+		}, `"services":[{"name":"placement","served_by_engine":3,"fell_back":1,"refused":2,"last_decision_at":"2026-12-09T10:00:00Z"}]`},
+	}
+	for _, c := range cases {
+		res := coreStatusResource{Engine: engineBuiltin, Services: []coreServiceResource{}}
+		applyCoreStatus(&res, core.ModeAuto, c.st)
+		b, err := json.Marshal(res)
+		if err != nil || !strings.Contains(string(b), c.want) {
+			t.Errorf("%s: %s %v", c.name, b, err)
+		}
+		if c.st.State == core.StateReady && res.ProtocolMinor != 1 {
+			t.Errorf("%s: protocol minor %d", c.name, res.ProtocolMinor)
+		}
 	}
 }
