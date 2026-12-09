@@ -325,6 +325,12 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsUntag(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "files":
 		return runAppsFiles(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "alert-history":
+		return runAppsAlertHistory(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "buckets":
+		return runAppsBuckets(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "badge":
+		return runAppsBadge(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "egress":
 		return runAppsEgress(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "kafka":
@@ -511,6 +517,7 @@ func appsUsage(prog string) string {
   %[1]s apps tag <name> <tag> [flags]     attach a tag (by name) to an app, creating it first if new
   %[1]s apps untag <name> <tag> [flags]   detach a tag (by name) from an app
   %[1]s apps files <ls|set|rm> <name> [flags]   manage an app's inline config files
+  %[1]s apps alert-history|buckets|badge <name> [flags]   read the app's alert history, bound buckets or badge settings
   %[1]s apps egress <verb> [flags]        get/set/clear an app's outbound network allowlist
   %[1]s apps kafka <name> [flags]         topics and consumer group lag of a Kafka cluster app
   %[1]s apps health <verb> [flags]        get/set/clear an app's readiness and liveness probes
