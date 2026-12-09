@@ -125,6 +125,7 @@ type Analysis struct {
 	Build         Build                `json:"build"`
 	Port          Port                 `json:"port"`
 	Health        Text                 `json:"health"`
+	Start         Text                 `json:"start"`
 	Memory        Memory               `json:"memory"`
 	Domain        Text                 `json:"domain"`
 	Env           []EnvKey             `json:"env"`
