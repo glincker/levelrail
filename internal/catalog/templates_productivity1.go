@@ -11,10 +11,10 @@ func productivity1Templates() []Template {
 			RecommendedMemoryBytes: 268435456, // 256Mi
 			Compose: `services:
   vikunja:
-    image: vikunja/vikunja:0.24.1
+    image: vikunja/vikunja:2.8.0
     ports: ["3456:3456"]
     environment:
-      VIKUNJA_SERVICE_JWTSECRET: $SERVICE_HEX_64_JWTSECRET
+      VIKUNJA_SERVICE_SECRET: $SERVICE_HEX_64_JWTSECRET
       VIKUNJA_SERVICE_PUBLICURL: ${SERVICE_URL_VIKUNJA:-http://localhost:3456}
       # Vikunja's image runs as a fixed non-root uid with no chown step
       # of its own, so sqlite's default db path on a fresh named volume
@@ -25,9 +25,6 @@ func productivity1Templates() []Template {
       VIKUNJA_DATABASE_PASSWORD: $SERVICE_PASSWORD_DB
       VIKUNJA_DATABASE_DATABASE: vikunja
     volumes:
-      # Persists across restarts, but attachment uploads still fail with
-      # "permission denied" (verified live): same fixed-uid problem as
-      # above, and this platform has no per-service user override yet.
       - vikunja_data:/app/vikunja/files
     depends_on:
       db:
@@ -139,6 +136,7 @@ func productivity1Templates() []Template {
     environment:
       DATABASE_URL: postgres://miniflux:$SERVICE_PASSWORD_DB@db:5432/miniflux?sslmode=disable
       RUN_MIGRATIONS: "1"
+      CREATE_ADMIN: "1"
       ADMIN_USERNAME: $SERVICE_USER_ADMIN
       ADMIN_PASSWORD: $SERVICE_PASSWORD_ADMIN
     depends_on:

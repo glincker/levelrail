@@ -27,6 +27,7 @@ Recommended memory: about 1024 MiB.
 | `db` | `POSTGRES_USER` | Preset in the template |
 | `litellm` | `DATABASE_URL` | Generated at deploy |
 | `litellm` | `LITELLM_MASTER_KEY` | Generated at deploy |
+| `litellm` | `LITELLM_SALT_KEY` | Generated at deploy |
 | `litellm` | `STORE_MODEL_IN_DB` | Preset in the template |
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
@@ -38,7 +39,7 @@ Level: **Standard**.
 What this template needs:
 
 - Publishes ports directly on the host (`litellm`): 4000:4000.
-- Passwords and keys are generated at deploy time (`db`, `litellm`): DATABASE_URL, LITELLM_MASTER_KEY, POSTGRES_PASSWORD.
+- Passwords and keys are generated at deploy time (`db`, `litellm`): DATABASE_URL, LITELLM_MASTER_KEY, LITELLM_SALT_KEY, POSTGRES_PASSWORD.
 - Stores data in named volumes (`db`): litellm_db_data.
 
 What Levelrail adds around it:

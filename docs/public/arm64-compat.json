@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-08T22:31:59Z",
+  "generated_at": "2026-12-09T02:25:47Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
     "templates": 647,
-    "images": 695,
+    "images": 696,
     "arm64_yes": 396,
     "arm64_no": 15,
     "arm64_unknown": 236,
-    "image_arm64_yes": 438,
+    "image_arm64_yes": 439,
     "image_arm64_no": 15,
     "image_arm64_unknown": 242
   },
@@ -105,8 +105,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -121,8 +121,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -247,8 +247,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -451,8 +451,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -613,8 +613,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -629,8 +629,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -714,8 +714,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -768,8 +768,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -784,8 +784,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -1109,8 +1109,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -1120,15 +1120,15 @@
       "arm64": "yes",
       "images": [
         {
-          "ref": "bugsink/bugsink:latest",
+          "ref": "bugsink/bugsink:2.7.3",
           "platforms": [
             "linux/amd64",
             "linux/arm64"
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:53:56Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         },
         {
           "ref": "mysql:8.4",
@@ -1138,8 +1138,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -1222,8 +1222,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -1347,8 +1347,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -1461,8 +1461,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -1477,8 +1477,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -1721,8 +1721,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -1737,8 +1737,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -2044,8 +2044,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -2118,15 +2118,15 @@
       "arm64": "yes",
       "images": [
         {
-          "ref": "databasus/databasus:v3.16.2",
+          "ref": "databasus/databasus:v3.78.0",
           "platforms": [
             "linux/amd64",
             "linux/arm64"
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -2233,8 +2233,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -2249,8 +2249,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -2366,8 +2366,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7.2-alpine",
@@ -2393,15 +2393,15 @@
       "arm64": "yes",
       "images": [
         {
-          "ref": "documenso/documenso:v1.12.10",
+          "ref": "documenso/documenso:v2.22.0",
           "platforms": [
             "linux/amd64",
             "linux/arm64"
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         },
         {
           "ref": "postgres:17",
@@ -2416,8 +2416,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -2450,8 +2450,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -2612,8 +2612,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -2687,8 +2687,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -3017,8 +3017,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "python:3.12-alpine",
@@ -3224,8 +3224,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -3384,8 +3384,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "qdrant/qdrant:v1.19.1",
@@ -3411,8 +3411,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -3494,8 +3494,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -3539,8 +3539,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -3666,8 +3666,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -3701,8 +3701,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -3717,8 +3717,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -3796,8 +3796,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -3899,15 +3899,15 @@
       "arm64": "yes",
       "images": [
         {
-          "ref": "glitchtip/glitchtip:6.0",
+          "ref": "glitchtip/glitchtip:7.0.1",
           "platforms": [
             "linux/amd64",
             "linux/arm64"
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         },
         {
           "ref": "postgres:16-alpine",
@@ -3922,8 +3922,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -3938,8 +3938,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -3967,8 +3967,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -4183,8 +4183,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -4218,8 +4218,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -4325,8 +4325,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -4341,8 +4341,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -4421,8 +4421,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -4474,8 +4474,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -4497,8 +4497,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "quay.io/hedgedoc/hedgedoc:1.9.9",
@@ -4586,8 +4586,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -4943,8 +4943,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -4959,8 +4959,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -5011,8 +5011,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -5027,8 +5027,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -5228,8 +5228,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -5601,8 +5601,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -5631,8 +5631,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -5672,8 +5672,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "quay.io/keycloak/keycloak:26.1",
@@ -5872,8 +5872,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -5888,8 +5888,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -5940,8 +5940,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -6007,8 +6007,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -6023,8 +6023,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -6085,8 +6085,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -6101,8 +6101,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -6309,8 +6309,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -6425,8 +6425,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -6460,8 +6460,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -6494,8 +6494,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -6619,8 +6619,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "svhd/logto:1.43.0",
@@ -7042,8 +7042,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -7089,8 +7089,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -7186,8 +7186,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -7365,8 +7365,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -7514,8 +7514,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -7807,15 +7807,15 @@
       "arm64": "yes",
       "images": [
         {
-          "ref": "n8nio/n8n:1.62.1",
+          "ref": "n8nio/n8n:3.5.4",
           "platforms": [
             "linux/amd64",
             "linux/arm64"
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -7859,8 +7859,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "qdrant/qdrant:v1.12.4",
@@ -7918,8 +7918,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -8041,8 +8041,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -8094,8 +8094,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -8110,8 +8110,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -8197,8 +8197,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -8415,8 +8415,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -8468,8 +8468,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -8540,8 +8540,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -8682,8 +8682,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -8921,8 +8921,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -9355,8 +9355,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -9371,8 +9371,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -9457,8 +9457,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -9632,8 +9632,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -10167,8 +10167,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -10226,8 +10226,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -10292,8 +10292,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7.4-alpine",
@@ -10319,15 +10319,15 @@
       "arm64": "yes",
       "images": [
         {
-          "ref": "ghcr.io/pocket-id/pocket-id:v1.13",
+          "ref": "ghcr.io/pocket-id/pocket-id:v2.19.3",
           "platforms": [
             "linux/amd64",
             "linux/arm64"
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -10443,8 +10443,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "postgrest/postgrest:v16.6",
@@ -10500,8 +10500,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -10523,8 +10523,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "prefecthq/prefect:3-latest",
@@ -10848,8 +10848,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -10910,8 +10910,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -11006,8 +11006,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -11119,8 +11119,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redmine:6-alpine",
@@ -11388,8 +11388,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -11504,8 +11504,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         },
         {
           "ref": "searxng/searxng:2026.9.23-3cd69d30e",
@@ -11921,8 +11921,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "sonarqube:community",
@@ -12037,8 +12037,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -12107,8 +12107,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -12338,8 +12338,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -12393,8 +12393,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "registry.supertokens.io/supertokens/supertokens-postgresql:latest",
@@ -12438,8 +12438,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "valkey/valkey:8-alpine",
@@ -12576,8 +12576,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "vabene1111/recipes:2.6.15",
@@ -12768,8 +12768,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "temporalio/auto-setup:1.29.7",
@@ -12936,8 +12936,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -13019,8 +13019,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "tolgee/tolgee:v3.224.7",
@@ -13053,8 +13053,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "traccar/traccar:6.6",
@@ -13224,8 +13224,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -13261,8 +13261,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -13277,8 +13277,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         },
         {
           "ref": "twentycrm/twenty:v1.15",
@@ -13354,8 +13354,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -13377,8 +13377,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "unleashorg/unleash-server:7.4.0",
@@ -13407,8 +13407,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "unleashorg/unleash-server:latest",
@@ -13489,7 +13489,7 @@
       "arm64": "yes",
       "images": [
         {
-          "ref": "louislam/uptime-kuma:1.23.13",
+          "ref": "louislam/uptime-kuma:2.5.13",
           "platforms": [
             "linux/amd64",
             "linux/arm",
@@ -13497,8 +13497,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -13709,21 +13709,20 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
-          "ref": "vikunja/vikunja:0.24.1",
+          "ref": "vikunja/vikunja:2.8.0",
           "platforms": [
-            "linux/386",
             "linux/amd64",
             "linux/arm",
             "linux/arm64"
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -13816,8 +13815,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -13948,8 +13947,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "redis:7-alpine",
@@ -13964,8 +13963,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         },
         {
           "ref": "weblate/weblate:5.15",
@@ -14091,8 +14090,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -14102,15 +14101,15 @@
       "arm64": "yes",
       "images": [
         {
-          "ref": "ghcr.io/windmill-labs/windmill:1.365.0",
+          "ref": "ghcr.io/windmill-labs/windmill:1.904.1",
           "platforms": [
             "linux/amd64",
             "linux/arm64"
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "postgres:16-alpine",
@@ -14125,8 +14124,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },
@@ -14215,8 +14214,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         },
         {
           "ref": "wordpress:6.6-apache",
@@ -14267,8 +14266,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -14329,8 +14328,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-10-31T23:54:42Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:22:57Z"
         }
       ]
     },
@@ -14418,8 +14417,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         },
         {
           "ref": "zabbix/zabbix-server-pgsql:alpine-7.4-latest",
@@ -14494,8 +14493,8 @@
           ],
           "amd64": "yes",
           "arm64": "yes",
-          "source": "cache",
-          "checked_at": "2026-11-02T03:14:45Z"
+          "source": "manifest",
+          "checked_at": "2026-12-09T02:25:47Z"
         }
       ]
     },

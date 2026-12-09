@@ -76,19 +76,34 @@ func communicationTemplates() []Template {
 		{
 			ID:                     "ntfy",
 			Name:                   "ntfy",
-			Slogan:                 "A simple pub-sub push notification service you can send alerts to from any script or app.",
+			Slogan:                 "A simple pub-sub push notification service you can send alerts to from any script or app. Sign in as admin with the generated password.",
 			Category:               "Communication",
 			DocumentationURL:       "https://docs.ntfy.sh",
 			RecommendedMemoryBytes: 134217728, // 128Mi
-			// The image's entrypoint is ntfy with no default CMD: without
-			// serve it prints help and exits 0.
+			// Closed by default: only the generated admin user can read or publish.
 			Compose: `services:
   ntfy:
     image: binwiederhier/ntfy:v2.11.0
-    command: ["serve"]
+    # The auth database only exists once the server runs, so the admin is added after start.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        ntfy serve &
+        pid=$$!
+        trap 'kill $$pid' TERM INT
+        until wget -q -O /dev/null http://127.0.0.1:80/v1/health; do sleep 1; done
+        NTFY_PASSWORD="$$NTFY_ADMIN_PASSWORD" ntfy user add --role=admin --ignore-exists admin
+        wait $$pid
     environment:
       NTFY_LISTEN_HTTP: ":80"
       NTFY_BEHIND_PROXY: "true"
+      NTFY_BASE_URL: ${SERVICE_URL_NTFY:-http://localhost}
+      NTFY_CACHE_FILE: /var/cache/ntfy/cache.db
+      NTFY_AUTH_FILE: /etc/ntfy/user.db
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+      NTFY_ENABLE_LOGIN: "true"
+      NTFY_ADMIN_PASSWORD: $SERVICE_PASSWORD_NTFYADMIN
     ports: ["80:80"]
     volumes:
       - ntfy_cache:/var/cache/ntfy

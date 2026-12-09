@@ -279,7 +279,7 @@ func selfhosted2Templates() []Template {
 			RecommendedMemoryBytes: 2147483648,
 			Compose: `services:
   windmill:
-    image: ghcr.io/windmill-labs/windmill:1.365.0
+    image: ghcr.io/windmill-labs/windmill:1.904.1
     ports: ["8000:8000"]
     environment:
       MODE: standalone

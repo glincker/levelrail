@@ -599,7 +599,7 @@
   "license": "MIT",
   "license_class": "permissive",
   "license_url": "https://github.com/burke-software/GlitchTip/blob/master/LICENSE",
-  "description": "A lightweight, self-hosted error tracking service compatible with the Sentry SDK. Runs 3 containers (db, glitchtip, redis), with glitchtip listening on port 8080; data is kept in named volumes."
+  "description": "A lightweight, self-hosted error tracking service compatible with the Sentry SDK. Runs 3 containers (db, glitchtip, redis), with glitchtip listening on port 8000; data is kept in named volumes."
  },
  "glpi": {
   "source_repo": "https://github.com/glpi-project/glpi",

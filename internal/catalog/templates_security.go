@@ -109,10 +109,11 @@ func securityTemplates() []Template {
 			RecommendedMemoryBytes: 134217728, // 128Mi
 			Compose: `services:
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v1.13
+    image: ghcr.io/pocket-id/pocket-id:v2.19.3
     ports: ["1411:1411"]
     environment:
       APP_URL: ${SERVICE_URL_POCKETID:-http://localhost:1411}
+      ENCRYPTION_KEY: $SERVICE_HEX_32_ENCRYPTIONKEY
       TRUST_PROXY: "true"
     volumes:
       - pocket_id_data:/app/data

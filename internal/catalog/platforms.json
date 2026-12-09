@@ -1,5 +1,5 @@
 {
-  "scanned_at": "2026-12-08T22:31:59Z",
+  "scanned_at": "2026-12-09T02:25:47Z",
   "images": [
     {
       "image": "1dev/server",
@@ -299,12 +299,12 @@
     },
     {
       "image": "bugsink/bugsink",
-      "tag": "latest",
+      "tag": "2.7.3",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:53:56Z"
+      "checked_at": "2026-12-09T02:22:57Z"
     },
     {
       "image": "bytebase/bytebase",
@@ -550,12 +550,12 @@
     },
     {
       "image": "databasus/databasus",
-      "tag": "v3.16.2",
+      "tag": "v3.78.0",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-09T02:22:57Z"
     },
     {
       "image": "dbeaver/cloudbeaver",
@@ -633,12 +633,12 @@
     },
     {
       "image": "documenso/documenso",
-      "tag": "v1.12.10",
+      "tag": "v2.22.0",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-09T02:22:57Z"
     },
     {
       "image": "docuseal/docuseal",
@@ -1576,12 +1576,12 @@
     },
     {
       "image": "ghcr.io/pocket-id/pocket-id",
-      "tag": "v1.13",
+      "tag": "v2.19.3",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-09T02:22:57Z"
     },
     {
       "image": "ghcr.io/remsky/kokoro-fastapi-cpu",
@@ -1743,12 +1743,12 @@
     },
     {
       "image": "ghcr.io/windmill-labs/windmill",
-      "tag": "1.365.0",
+      "tag": "1.904.1",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-09T02:25:47Z"
     },
     {
       "image": "ghcr.io/wizarrrr/wizarr",
@@ -1828,12 +1828,12 @@
     },
     {
       "image": "glitchtip/glitchtip",
-      "tag": "6.0",
+      "tag": "7.0.1",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-09T02:22:57Z"
     },
     {
       "image": "glpi/glpi",
@@ -2403,7 +2403,7 @@
     },
     {
       "image": "louislam/uptime-kuma",
-      "tag": "1.23.13",
+      "tag": "2",
       "platforms": [
         "linux/amd64",
         "linux/arm",
@@ -2413,13 +2413,13 @@
     },
     {
       "image": "louislam/uptime-kuma",
-      "tag": "2",
+      "tag": "2.5.13",
       "platforms": [
         "linux/amd64",
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-09T02:22:57Z"
     },
     {
       "image": "lowcoderorg/lowcoder-ce",
@@ -3019,7 +3019,7 @@
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-09T02:22:57Z"
     },
     {
       "image": "n8nio/n8n",
@@ -3038,6 +3038,15 @@
         "linux/arm64"
       ],
       "checked_at": "2026-10-31T23:54:42Z"
+    },
+    {
+      "image": "n8nio/n8n",
+      "tag": "3.5.4",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T02:22:57Z"
     },
     {
       "image": "nats",
@@ -3473,7 +3482,7 @@
         "linux/riscv64",
         "linux/s390x"
       ],
-      "checked_at": "2026-11-02T03:14:45Z"
+      "checked_at": "2026-12-09T02:25:47Z"
     },
     {
       "image": "postgres",
@@ -3487,7 +3496,7 @@
         "linux/riscv64",
         "linux/s390x"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-09T02:22:57Z"
     },
     {
       "image": "postgres",
@@ -3728,7 +3737,7 @@
         "linux/riscv64",
         "linux/s390x"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-09T02:22:57Z"
     },
     {
       "image": "redis",
@@ -4306,14 +4315,13 @@
     },
     {
       "image": "vikunja/vikunja",
-      "tag": "0.24.1",
+      "tag": "2.8.0",
       "platforms": [
-        "linux/386",
         "linux/amd64",
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-09T02:22:57Z"
     },
     {
       "image": "vllm/vllm-openai",
@@ -6237,7 +6245,6 @@
       "linux/ppc64le"
     ],
     "vikunja": [
-      "linux/386",
       "linux/amd64",
       "linux/arm",
       "linux/arm64"

@@ -122,8 +122,8 @@ func TestTemplate_Vikunja_ProductionDefaults(t *testing.T) {
 		t.Fatal(`no "vikunja" service in the vikunja template`)
 	}
 
-	if got, want := svc.Environment["VIKUNJA_SERVICE_JWTSECRET"], "$SERVICE_HEX_64_JWTSECRET"; got != want {
-		t.Errorf("VIKUNJA_SERVICE_JWTSECRET = %q, want %q (a generated per-instance secret, not a static value)", got, want)
+	if got, want := svc.Environment["VIKUNJA_SERVICE_SECRET"], "$SERVICE_HEX_64_JWTSECRET"; got != want {
+		t.Errorf("VIKUNJA_SERVICE_SECRET = %q, want %q (a generated per-instance secret, not a static value)", got, want)
 	}
 	if got, want := svc.Environment["VIKUNJA_SERVICE_PUBLICURL"], "${SERVICE_URL_VIKUNJA:-http://localhost:3456}"; got != want {
 		t.Errorf("VIKUNJA_SERVICE_PUBLICURL = %q, want %q", got, want)
