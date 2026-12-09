@@ -112,6 +112,8 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 	}
 
 	clone := cloneDesiredService(*source, req.NewName, deriveCloneDomains(source.Domains, cloneDomains))
+	// A duplicate is a standalone app: a volume a sibling owns becomes its own empty copy.
+	clone.Volumes = cloneServiceVolumes(*source, req.NewName, map[string]string{})
 	if other, err := rt.cloneVolumeConflict(r.Context(), clone); err != nil {
 		rt.internalError(w, "api: clone app: check volume owners failed", err, slog.String("new_name", req.NewName))
 		return
