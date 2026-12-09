@@ -307,6 +307,9 @@ type FixProposal struct {
 type PairRequest struct {
 	DeviceName string
 	Abilities  []string
+	// Platform and TTLSecs are the caller's ceiling; a decider may only narrow them.
+	Platform string
+	TTLSecs  int64
 }
 
 // PairDecision is part of the decider contract.
@@ -338,6 +341,7 @@ type EnrollFacts struct {
 	Kind        string // "node" or "builder"
 	Fingerprint string
 	Labels      map[string]string
+	NodeName    string
 }
 
 // TrustVerdict is part of the decider contract.

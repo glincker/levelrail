@@ -3,6 +3,7 @@ package community
 
 import (
 	"context"
+	"slices"
 
 	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/core/api"
@@ -81,18 +82,22 @@ func (engine) ProposeFixes(context.Context, api.DiagnoseInput) ([]api.FixProposa
 	return nil, nil
 }
 
-func (engine) DecidePairing(context.Context, api.PairRequest) (api.PairDecision, error) {
-	return api.PairDecision{Reason: "mobile pairing " + ReasonUnavailable}, nil
+// DecidePairing keeps the open profile: the requested abilities and lifetime stand when read access is held.
+func (engine) DecidePairing(_ context.Context, r api.PairRequest) (api.PairDecision, error) {
+	if !slices.Contains(r.Abilities, "read") {
+		return api.PairDecision{Reason: "read access is required"}, nil
+	}
+	return api.PairDecision{Allowed: true, Abilities: r.Abilities, TTLSecs: r.TTLSecs}, nil
 }
 
 func (engine) DecideSession(context.Context, api.SessionFacts) (api.SessionDecision, error) {
 	return api.SessionDecision{Reason: "mobile sessions " + ReasonUnavailable}, nil
 }
 
-// Decide rejects node agents; builder agents stay open in community mode.
+// Decide accepts node and builder agents that hold a valid join token, as the open server always has.
 func (engine) Decide(_ context.Context, f api.EnrollFacts) (api.TrustVerdict, error) {
-	if f.Kind == "builder" {
-		return api.TrustVerdict{Outcome: api.TrustAccept, Reason: "builder agents are open"}, nil
+	if f.Kind != "node" && f.Kind != "builder" {
+		return api.TrustVerdict{Outcome: api.TrustReject, Reason: "unknown agent kind"}, nil
 	}
-	return api.TrustVerdict{Outcome: api.TrustReject, Reason: "adding servers " + ReasonUnavailable}, nil
+	return api.TrustVerdict{Outcome: api.TrustAccept, Reason: "join token verified"}, nil
 }
