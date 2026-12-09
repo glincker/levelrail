@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/placement"
 )
 
@@ -49,10 +50,12 @@ func (rt *Router) autoPlaceNode(ctx context.Context, preferLocalIngress bool, ne
 	if preferLocalIngress {
 		req.Prefer = rt.localNodeID
 	}
-	d, err := placement.Spread(cands, req)
+	d, err := core.Spread(ctx, cands, req)
 	switch {
 	case err == nil:
 		return d.NodeID, &d, nil
+	case errors.Is(err, core.ErrPaused):
+		return "", nil, err
 	case d.CapacityBlocked():
 		return "", &d, err
 	}

@@ -42,5 +42,10 @@ func (e engine) Check(ctx context.Context, r api.PlaceRequest) (api.Evaluation, 
 
 func (e engine) Simulate(ctx context.Context, r api.SimRequest) (api.SimResult, error) {
 	res, err := e.Rank(ctx, r.Place)
-	return api.SimResult{Result: res}, err
+	out := api.SimResult{Result: res}
+	for range max(r.Count, 0) {
+		pick, _ := e.Spread(ctx, r.Place)
+		out.Picks = append(out.Picks, pick)
+	}
+	return out, err
 }

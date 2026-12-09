@@ -28,8 +28,18 @@ func (engine) PlanEvacuation(_ context.Context, r api.EvacRequest) (api.EvacPlan
 	return api.EvacPlan{Steps: steps}, nil
 }
 
-func (engine) PlanDrain(_ context.Context, r api.DrainRequest) (api.DrainPlan, error) {
-	return api.DrainPlan{Order: append([]string(nil), r.Resources...)}, nil
+func (e engine) PlanDrain(ctx context.Context, r api.DrainRequest) (api.DrainPlan, error) {
+	out := api.DrainPlan{Order: append([]string(nil), r.Resources...)}
+	for _, it := range r.Items {
+		pick, _ := e.Spread(ctx, it.Place)
+		out.Steps = append(out.Steps, api.DrainStep{Kind: it.Kind, Name: it.Name, Target: pick.NodeID, Blocked: pick.NodeID == "", Reason: pick.Refusal, Pick: pick})
+	}
+	return out, nil
+}
+
+func (e engine) PickTarget(ctx context.Context, r api.TargetRequest) (api.Target, error) {
+	pick, _ := e.Spread(ctx, r.Place)
+	return api.Target{NodeID: pick.NodeID, Blocked: pick.NodeID == "", Reason: pick.Refusal, Pick: pick}, nil
 }
 
 func (engine) PlanScaleIn(context.Context, api.ScaleInRequest) (api.ScaleInPlan, error) {

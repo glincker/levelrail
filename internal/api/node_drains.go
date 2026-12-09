@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/nodeinsight"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -81,7 +82,7 @@ func (rt *Router) handleStartDrain(w http.ResponseWriter, r *http.Request) {
 		for _, c := range cands {
 			if c.ID == target {
 				found = true
-				if err := placement.Check(c, placement.Request{}); err != nil {
+				if err := core.Check(r.Context(), c, placement.Request{}); err != nil {
 					writeError(w, http.StatusBadRequest, "target_node_id: "+err.Error())
 					return
 				}

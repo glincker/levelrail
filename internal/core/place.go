@@ -2,12 +2,16 @@ package core
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/core/api"
 	"github.com/glincker/levelrail/internal/placement"
 )
+
+// ErrPaused marks a decision the active decider could not make. Callers freeze and retry later.
+var ErrPaused = errors.New(ReasonPaused)
 
 // ReasonPaused marks nodes left undecided when the active decider fails.
 const ReasonPaused = "placement decisions are paused"
@@ -40,10 +44,16 @@ func Evaluate(ctx context.Context, cands []placement.Candidate, req placement.Re
 // an eligible candidate, refuses the placement so nothing lands on an unchecked node.
 func Spread(ctx context.Context, cands []placement.Candidate, req placement.Request) (placement.Decision, error) {
 	pick, err := Get().Placement.Spread(ctx, adapt.PlaceRequest(cands, req))
-	paused := fmt.Errorf("%w: %s", placement.ErrNoEligibleNode, ReasonPaused)
+	paused := fmt.Errorf("%w: %w", placement.ErrNoEligibleNode, ErrPaused)
 	if err != nil {
 		return placement.Decision{}, paused
 	}
+	return decide(pick, req)
+}
+
+// decide turns a decider pick into a decision and rejects a pick that is not an eligible candidate.
+func decide(pick api.Pick, req placement.Request) (placement.Decision, error) {
+	paused := fmt.Errorf("%w: %w", placement.ErrNoEligibleNode, ErrPaused)
 	d := placement.Decision{NodeID: pick.NodeID, Why: pick.Why, Needs: req.Needs, Policy: req.Policy.Resolved(), Warnings: pick.Warnings,
 		Considered: make([]placement.Evaluation, 0, len(pick.Considered))}
 	for _, e := range pick.Considered {
@@ -68,7 +78,7 @@ func Spread(ctx context.Context, cands []placement.Candidate, req placement.Requ
 func Check(ctx context.Context, c placement.Candidate, req placement.Request) error {
 	ev, err := Get().Placement.Check(ctx, adapt.PlaceRequest([]placement.Candidate{c}, req))
 	if err != nil {
-		return fmt.Errorf("%w: %s", placement.ErrNoEligibleNode, ReasonPaused)
+		return fmt.Errorf("%w: %w", placement.ErrNoEligibleNode, ErrPaused)
 	}
 	if ev.Eligible {
 		return nil

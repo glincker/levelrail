@@ -48,3 +48,61 @@ type EvacStep struct {
 
 // EvacPlan has one step per requested resource.
 type EvacPlan struct{ Steps []EvacStep }
+
+// DrainItem is one resource a drain must place.
+type DrainItem struct {
+	Kind  string
+	Name  string
+	Place PlaceRequest
+}
+
+// DrainStep is the answer for one drain item. Target is empty when Blocked.
+type DrainStep struct {
+	Kind    string
+	Name    string
+	Target  string
+	Blocked bool
+	Reason  string
+	Pick    Pick
+}
+
+// TargetRequest asks for one resource's destination. DatabaseNodes lists the nodes of the
+// databases the resource uses, already excluding the node it leaves.
+type TargetRequest struct {
+	Kind          string
+	Name          string
+	From          string
+	Place         PlaceRequest
+	DatabaseNodes []string
+}
+
+// Target is the typed answer to a TargetRequest. Followed is true when the node was chosen to sit
+// next to a database; Pick carries the evaluations of a spread choice.
+type Target struct {
+	NodeID   string
+	Followed bool
+	Blocked  bool
+	Reason   string
+	Pick     Pick
+}
+
+// ScaleInNode is one node as a scale-in decider sees it. Busy nodes run workloads.
+type ScaleInNode struct {
+	ID           string
+	Name         string
+	Pools        []string
+	IdleMin      int
+	Busy         bool
+	Provisioned  bool
+	ControlPlane bool
+	HoldsVolumes bool
+	AutoscaleOn  bool
+	MonthlyPrice float64
+}
+
+// ScaleInCandidate names one node a scale-in may report.
+type ScaleInCandidate struct {
+	NodeID string
+	Pool   string
+	Reason string
+}

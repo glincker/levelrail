@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/nodescale"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -97,7 +98,7 @@ func scaleInPoolMatches(sel, labels map[string]string) bool {
 
 func (rt *Router) nodeScaleWorker() *nodescale.Worker {
 	rt.scaleInOnce.Do(func() {
-		rt.scaleIn = nodescale.New(scaleInSource{rt}, scaleInSettings{rt}, nodeScaleInTick, rt.recordScaleInEvent)
+		rt.scaleIn = nodescale.New(scaleInSource{rt}, scaleInSettings{rt}, nodeScaleInTick, rt.recordScaleInEvent).WithSelector(core.ScaleInSelector)
 	})
 	return rt.scaleIn
 }

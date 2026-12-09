@@ -43,5 +43,31 @@ func (engine) Check(_ context.Context, r api.PlaceRequest) (api.Evaluation, erro
 
 func (e engine) Simulate(ctx context.Context, r api.SimRequest) (api.SimResult, error) {
 	res, err := e.Rank(ctx, r.Place)
-	return api.SimResult{Result: res}, err
+	if err != nil || r.Count <= 1 {
+		return api.SimResult{Result: res}, err
+	}
+	// Each replica adds its load to the node it lands on, so later replicas see the earlier ones.
+	cands, req := adapt.PlaceRequestToDomain(r.Place)
+	out := api.SimResult{Result: res}
+	for range r.Count {
+		d, err := placement.Spread(cands, req)
+		if err != nil && !errors.Is(err, placement.ErrNoEligibleNode) {
+			return api.SimResult{}, err
+		}
+		refusal := ""
+		if err != nil {
+			refusal = strings.TrimPrefix(err.Error(), placement.ErrNoEligibleNode.Error()+": ")
+		}
+		out.Picks = append(out.Picks, adapt.PickFromDecision(d, refusal))
+		if d.NodeID == "" {
+			continue
+		}
+		for i := range cands {
+			if cands[i].ID == d.NodeID {
+				cands[i].Load++
+				cands[i].Requested = cands[i].Requested.Add(req.Needs)
+			}
+		}
+	}
+	return out, nil
 }

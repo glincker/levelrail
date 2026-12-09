@@ -130,10 +130,18 @@ type Pick struct {
 type PlaceResult struct{ Evaluations []Evaluation }
 
 // SimRequest is part of the decider contract.
-type SimRequest struct{ Place PlaceRequest }
+type SimRequest struct {
+	Place PlaceRequest
+	// Count asks for that many replicas placed one after another; zero or one is a plain ranking.
+	Count int
+}
 
 // SimResult is part of the decider contract.
-type SimResult struct{ Result PlaceResult }
+type SimResult struct {
+	Result PlaceResult
+	// Picks has one entry per requested replica when Count is above one.
+	Picks []Pick
+}
 
 // Placement is part of the decider contract.
 type Placement interface {

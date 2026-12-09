@@ -22,23 +22,31 @@ type NodeSnapshot struct {
 type DrainRequest struct {
 	NodeID    string
 	Resources []string
+	// Items carries one placement request per resource; the server accounts for load between calls.
+	Items []DrainItem
 }
 
 // DrainPlan is part of the decider contract.
 type DrainPlan struct {
 	Order   []string
 	Reasons []string
+	// Steps has one entry per requested item. Targets are checked by the server before it moves anything.
+	Steps []DrainStep
 }
 
 // ScaleInRequest is part of the decider contract.
 type ScaleInRequest struct {
-	Nodes []NodeSnapshot
+	Nodes            []NodeSnapshot
+	IdleThresholdMin int
+	Facts            []ScaleInNode
 }
 
 // ScaleInPlan is part of the decider contract.
 type ScaleInPlan struct {
 	RemoveNodeIDs []string
 	Reasons       []string
+	// Candidates are nodes the server may report as removable; it re-checks each one.
+	Candidates []ScaleInCandidate
 }
 
 // MeshSnapshot is part of the decider contract.
@@ -196,6 +204,8 @@ type Failover interface {
 	PlanEvacuation(ctx context.Context, r EvacRequest) (EvacPlan, error)
 	PlanDrain(ctx context.Context, r DrainRequest) (DrainPlan, error)
 	PlanScaleIn(ctx context.Context, r ScaleInRequest) (ScaleInPlan, error)
+	// PickTarget chooses where one resource goes when no target was named.
+	PickTarget(ctx context.Context, r TargetRequest) (Target, error)
 }
 
 // Mesh is part of the decider contract.
