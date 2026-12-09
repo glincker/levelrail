@@ -16,16 +16,14 @@ func New() api.Deciders {
 	return api.Deciders{Placement: e, Failover: e, Mesh: e, Diagnosis: e, Mobile: e, Trust: e, Source: api.SourceExternal}
 }
 
-func (engine) JudgeNode(_ context.Context, s api.NodeSnapshot) (api.NodeVerdict, error) {
-	return api.NodeVerdict{NextState: "ok", Healthy: s.Healthy}, nil
+func (engine) JudgeNode(_ context.Context, f api.NodeFacts) (api.NodeVerdict, error) {
+	return api.NodeVerdict{Phase: f.Phase}, nil
 }
 
 func (engine) PlanEvacuation(_ context.Context, r api.EvacRequest) (api.EvacPlan, error) {
 	var steps []api.EvacStep
-	for _, id := range r.Node.Resources {
-		if len(r.Candidates) > 0 {
-			steps = append(steps, api.EvacStep{ResourceID: id, TargetNode: r.Candidates[0].NodeID, Fence: true})
-		}
+	for _, x := range r.Resources {
+		steps = append(steps, api.EvacStep{Kind: x.Kind, Name: x.Name, Class: "decision", Reason: "fake"})
 	}
 	return api.EvacPlan{Steps: steps}, nil
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/core/api"
 	"github.com/glincker/levelrail/internal/diagnose"
+	"github.com/glincker/levelrail/internal/nodefailure"
 )
 
 type engine struct{}
@@ -19,13 +20,13 @@ func New() api.Deciders {
 	return api.Deciders{Placement: e, Failover: e, Mesh: e, Diagnosis: e, Mobile: e, Trust: e, Source: api.SourceBuiltin}
 }
 
-// The failover, drain and scale-in methods stay inert: the server runs its own rules for them directly.
-func (engine) JudgeNode(_ context.Context, s api.NodeSnapshot) (api.NodeVerdict, error) {
-	return api.NodeVerdict{NextState: s.PriorState, Healthy: s.Healthy}, nil
+// Node judging and evacuation use the server's own rules; drain and scale-in stay inert until routed.
+func (engine) JudgeNode(_ context.Context, f api.NodeFacts) (api.NodeVerdict, error) {
+	return adapt.VerdictToAPI(nodefailure.Judge(adapt.FactsToDomain(f))), nil
 }
 
-func (engine) PlanEvacuation(context.Context, api.EvacRequest) (api.EvacPlan, error) {
-	return api.EvacPlan{}, nil
+func (engine) PlanEvacuation(_ context.Context, r api.EvacRequest) (api.EvacPlan, error) {
+	return adapt.EvacPlanToAPI(nodefailure.ClassifyAll(adapt.EvacRequestToDomain(r))), nil
 }
 
 func (engine) PlanDrain(context.Context, api.DrainRequest) (api.DrainPlan, error) {

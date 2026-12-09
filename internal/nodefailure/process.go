@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -31,24 +32,33 @@ func (c *Controller) process(ctx context.Context, n store.Node) error {
 		if st == nil {
 			return nil
 		}
-		return c.healthy(ctx, n, st)
+		return c.healthy(ctx, n, st, mode, grace)
+	}
+	// A failing judge freezes the node: nothing is created, moved or cleared until it answers.
+	v, err := c.judge(ctx, c.facts(n, mode, grace, st))
+	if err != nil {
+		return fmt.Errorf("judge %s: %w", n.ID, err)
+	}
+	if !ValidPhase(v.Phase) || v.Phase == store.NodeFailurePhaseRecovering {
+		return fmt.Errorf("judge %s: unusable phase %q", n.ID, v.Phase)
+	}
+	if v.Phase == "" {
+		return nil
 	}
 	if st == nil {
-		if mode == store.NodeFailureModeOff {
-			return nil
-		}
 		since := c.now()
 		if n.LastSeenAt != nil {
 			since = *n.LastSeenAt
 		}
-		st = &store.NodeFailureState{NodeID: n.ID, Phase: store.NodeFailurePhaseUnreachable, UnreachableAt: since,
-			Reason: fmt.Sprintf("no heartbeat for over %s", grace)}
+		st = &store.NodeFailureState{NodeID: n.ID, Phase: v.Phase, UnreachableAt: since, Reason: v.Reason}
 		c.exec.Audit(ctx, auditUnreachable, fmt.Sprintf("node %s mode=%s", n.ID, mode))
 	} else if st.Phase == store.NodeFailurePhaseRecovering {
-		st.Phase, st.RecoveringAt = store.NodeFailurePhaseUnreachable, nil
+		st.Phase, st.RecoveringAt = v.Phase, nil
 		c.exec.Audit(ctx, auditUnreachable, fmt.Sprintf("node %s dropped again while recovering", n.ID))
+	} else {
+		st.Phase = v.Phase
 	}
-	return c.advance(ctx, n, st, mode == store.NodeFailureModeAuto || st.Phase == store.NodeFailurePhaseLost)
+	return c.advance(ctx, n, st, v.Act)
 }
 
 // advance merges what still runs on the node into the action list and, when act is set, moves stateless apps.
@@ -57,7 +67,9 @@ func (c *Controller) advance(ctx context.Context, n store.Node, st *store.NodeFa
 	if err != nil {
 		return fmt.Errorf("list resources on %s: %w", n.ID, err)
 	}
-	c.merge(st, resources)
+	if err := c.merge(ctx, n.ID, st, resources); err != nil {
+		return err
+	}
 	if act {
 		c.cordon(ctx, n, st)
 		for i := range st.Actions {
@@ -71,7 +83,7 @@ func (c *Controller) advance(ctx context.Context, n store.Node, st *store.NodeFa
 	return c.store.SaveNodeFailureState(ctx, *st)
 }
 
-func (c *Controller) merge(st *store.NodeFailureState, resources []Resource) {
+func (c *Controller) merge(ctx context.Context, nodeID string, st *store.NodeFailureState, resources []Resource) error {
 	on := map[string]bool{}
 	for _, r := range resources {
 		on[r.Kind+"/"+r.Name] = true
@@ -88,13 +100,18 @@ func (c *Controller) merge(st *store.NodeFailureState, resources []Resource) {
 	for _, a := range st.Actions {
 		have[a.Kind+"/"+a.Name] = true
 	}
+	var fresh []Resource
 	for _, r := range resources {
-		if have[r.Kind+"/"+r.Name] {
-			continue
+		if !have[r.Kind+"/"+r.Name] {
+			fresh = append(fresh, r)
 		}
-		class, reason := Classify(r)
-		st.Actions = append(st.Actions, store.NodeFailureAction{Kind: r.Kind, Name: r.Name, Class: class, Status: store.NodeFailureActionPending, Reason: reason})
 	}
+	added, err := c.classify(ctx, nodeID, fresh)
+	if err != nil {
+		return err
+	}
+	st.Actions = append(st.Actions, added...)
+	return nil
 }
 
 func (c *Controller) cordon(ctx context.Context, n store.Node, st *store.NodeFailureState) {
@@ -143,7 +160,7 @@ func (c *Controller) reschedule(ctx context.Context, nodeID string, st *store.No
 }
 
 // healthy fences stale copies right away, then clears the state after the recovery hold.
-func (c *Controller) healthy(ctx context.Context, n store.Node, st *store.NodeFailureState) error {
+func (c *Controller) healthy(ctx context.Context, n store.Node, st *store.NodeFailureState, mode string, grace time.Duration) error {
 	allFenced := true
 	for i := range st.Actions {
 		a := &st.Actions[i]
@@ -163,12 +180,25 @@ func (c *Controller) healthy(ctx context.Context, n store.Node, st *store.NodeFa
 		a.Status, a.Reason = store.NodeFailureActionFenced, "stale copy stopped on the returned node"
 		c.exec.Audit(ctx, auditFence, fmt.Sprintf("%s %s stopped on %s", a.Kind, a.Name, n.ID))
 	}
+	f := c.facts(n, mode, grace, st)
+	f.AllFenced = allFenced
+	v, err := c.judge(ctx, f)
+	if err == nil && v.Phase != store.NodeFailurePhaseRecovering {
+		err = fmt.Errorf("unusable phase %q", v.Phase)
+	}
+	if err != nil {
+		// Fencing already ran, so keep its result; the phase and the clear wait for a usable verdict.
+		if serr := c.store.SaveNodeFailureState(ctx, *st); serr != nil {
+			return serr
+		}
+		return fmt.Errorf("judge %s: %w", n.ID, err)
+	}
 	now := c.now()
 	if st.Phase != store.NodeFailurePhaseRecovering {
 		st.Phase, st.RecoveringAt = store.NodeFailurePhaseRecovering, &now
 		c.exec.Audit(ctx, auditRecovering, "node "+n.ID)
 	}
-	if allFenced && now.Sub(*st.RecoveringAt) >= c.cfg.RecoveryHold {
+	if v.Clear {
 		return c.clear(ctx, n, st)
 	}
 	return c.store.SaveNodeFailureState(ctx, *st)

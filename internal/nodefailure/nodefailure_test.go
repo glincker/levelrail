@@ -200,3 +200,21 @@ func TestFenceUsesTokenBumpedByPlace(t *testing.T) {
 		t.Fatalf("fence must carry a token above the pre-move one, got %d", fe.fenceTok["web"])
 	}
 }
+
+func TestFailingDeciderFreezesNode(t *testing.T) {
+	seen := time.Unix(1000, 0)
+	c, fs, fe, now := setup(seen)
+	*now = seen.Add(2 * time.Minute)
+	boom := errors.New("down")
+	c.judge = func(context.Context, Facts) (Verdict, error) { return Verdict{}, boom }
+	c.Tick(context.Background())
+	if fs.state["n1"] != nil || fe.placed["web"] != "n1" {
+		t.Fatal("a failing judge must leave the node untouched")
+	}
+	c.judge = func(_ context.Context, f Facts) (Verdict, error) { return Judge(f), nil }
+	c.plan = func(context.Context, string, []Resource) ([]Step, error) { return nil, boom }
+	c.Tick(context.Background())
+	if fs.state["n1"] != nil && len(fs.state["n1"].Actions) != 0 || fe.placed["web"] != "n1" {
+		t.Fatal("a failing planner must not classify or move anything")
+	}
+}

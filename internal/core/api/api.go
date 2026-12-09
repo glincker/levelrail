@@ -18,34 +18,6 @@ type NodeSnapshot struct {
 	Resources  []string
 }
 
-// NodeVerdict is part of the decider contract.
-type NodeVerdict struct {
-	NextState string
-	Healthy   bool
-	Actions   []string
-	Reasons   []string
-}
-
-// EvacRequest is part of the decider contract.
-type EvacRequest struct {
-	Node       NodeSnapshot
-	Candidates []Candidate
-}
-
-// EvacStep is part of the decider contract.
-type EvacStep struct {
-	ResourceID string
-	TargetNode string
-	Hold       bool
-	Fence      bool
-}
-
-// EvacPlan is part of the decider contract.
-type EvacPlan struct {
-	Steps   []EvacStep
-	Reasons []string
-}
-
 // DrainRequest is part of the decider contract.
 type DrainRequest struct {
 	NodeID    string
@@ -220,7 +192,7 @@ const (
 
 // Failover is part of the decider contract.
 type Failover interface {
-	JudgeNode(ctx context.Context, s NodeSnapshot) (NodeVerdict, error)
+	JudgeNode(ctx context.Context, f NodeFacts) (NodeVerdict, error)
 	PlanEvacuation(ctx context.Context, r EvacRequest) (EvacPlan, error)
 	PlanDrain(ctx context.Context, r DrainRequest) (DrainPlan, error)
 	PlanScaleIn(ctx context.Context, r ScaleInRequest) (ScaleInPlan, error)
