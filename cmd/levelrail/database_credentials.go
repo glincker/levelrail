@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
+	"github.com/glincker/levelrail/internal/dbviewer"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/secrets"
 )
@@ -166,6 +168,41 @@ func clickhouseCredentialsFor(ctx context.Context, mgr *secrets.Manager, dbName 
 	}
 
 	return &database.ClickHouseCredentials{Username: dbName, Password: password}, nil
+}
+
+// clickhouseExplorerPasswordFor generates the read-only explorer login once. Empty without a master key.
+func clickhouseExplorerPasswordFor(ctx context.Context, mgr *secrets.Manager, dbName string) (string, error) {
+	if mgr == nil {
+		return "", nil
+	}
+	exists, err := mgr.Exists(ctx, dbName, database.ClickHouseExplorerPasswordEnvKey)
+	if err != nil {
+		return "", fmt.Errorf("check clickhouse explorer password for %q: %w", dbName, err)
+	}
+	if !exists {
+		password, err := generateRandomPassword()
+		if err != nil {
+			return "", fmt.Errorf("generate clickhouse explorer password for %q: %w", dbName, err)
+		}
+		if err := mgr.SetValue(ctx, dbName, database.ClickHouseExplorerPasswordEnvKey, password); err != nil {
+			return "", fmt.Errorf("store clickhouse explorer password for %q: %w", dbName, err)
+		}
+	}
+	password, err := mgr.Resolve(ctx, dbName, database.ClickHouseExplorerPasswordEnvKey)
+	if err != nil {
+		return "", fmt.Errorf("resolve clickhouse explorer password for %q: %w", dbName, err)
+	}
+	return password, nil
+}
+
+// clickhouseExplorerSettings reads the live console limits and recheck interval; a nil service serves env then defaults.
+func clickhouseExplorerSettings(deps dynamicSourceDeps) func(context.Context) (dbviewer.Limits, time.Duration) {
+	return func(ctx context.Context) (dbviewer.Limits, time.Duration) {
+		svc := deps.settingsService()
+		l := svc.DatabaseViewerLimits(ctx)
+		return dbviewer.Limits{Timeout: l.Timeout, MaxRows: l.MaxRows, MaxBytes: l.MaxBytes, MaxMemoryBytes: l.MaxMemoryBytes},
+			svc.ClickHouseExplorerCheckEvery(ctx)
+	}
 }
 
 // apiKeyCredentialsFor mirrors postgresCredentialsFor for the search

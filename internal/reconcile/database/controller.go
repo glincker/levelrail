@@ -14,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/bindaddr"
 	"github.com/glincker/levelrail/internal/dbprovision"
+	"github.com/glincker/levelrail/internal/dbviewer"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
@@ -224,16 +225,19 @@ type Controller struct {
 	mongoCreds      *MongoDBCredentials
 	mariadbCreds    *MariaDBCredentials
 	clickhouseCreds *ClickHouseCredentials
-	apiKeyCreds     *APIKeyCredentials
-	tls             *TLSMaterial
-	tlsDisabled     bool
-	tlsOptional     bool
-	redisBlocked    bool
-	redisCreds      *RedisCredentials
-	meshDNSFn       func() []string // live pick, wins over meshDNSAddr, see WithMeshDNSFunc
-	meshDNSAddr     string          // empty is valid: no mesh DNS server is running, or it hasn't resolved a container-reachable address, see WithMeshDNSAddr
-	meshEndpoints   meshEndpointResolver
-	meshPorts       MeshPortLookup
+	// clickhouseExplorerPassword is empty until the read-only login can be kept.
+	clickhouseExplorerPassword string
+	clickhouseExplorerSettings func(context.Context) (dbviewer.Limits, time.Duration)
+	apiKeyCreds                *APIKeyCredentials
+	tls                        *TLSMaterial
+	tlsDisabled                bool
+	tlsOptional                bool
+	redisBlocked               bool
+	redisCreds                 *RedisCredentials
+	meshDNSFn                  func() []string // live pick, wins over meshDNSAddr, see WithMeshDNSFunc
+	meshDNSAddr                string          // empty is valid: no mesh DNS server is running, or it hasn't resolved a container-reachable address, see WithMeshDNSAddr
+	meshEndpoints              meshEndpointResolver
+	meshPorts                  MeshPortLookup
 	// slowQueryThresholdMs is 0 (the default) whenever WithSlowQueryThreshold
 	// isn't set, meaning "use defaultSlowQueryThresholdMs"; see
 	// effectiveSlowQueryThresholdMs.
@@ -579,7 +583,11 @@ func (c *Controller) reconcileOnce(ctx context.Context) (reconcile.Result, error
 			"CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT": "1",
 		}
 		command, containerPort := clickhouseServer(c.tls)
-		return c.reconcileEngine(ctx, desired, env, command, clickhouseDataPath, containerPort, c.tls)
+		res, err := c.reconcileEngine(ctx, desired, env, command, clickhouseDataPath, containerPort, c.tls)
+		if err == nil {
+			c.ensureClickHouseExplorer(ctx, res)
+		}
+		return res, err
 
 	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
 		return c.reconcileSearchEngine(ctx, desired)

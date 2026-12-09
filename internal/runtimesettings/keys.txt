@@ -466,6 +466,7 @@ databases.audit_text_max_bytes
 databases.auto_latest
 databases.bulk_concurrency
 databases.bulk_max_items
+databases.clickhouse_explorer_check_seconds
 databases.crash_loop_restarts
 databases.crash_loop_window_seconds
 databases.documentdb_upgrade_backup_max_age_hours
@@ -845,7 +846,6 @@ nodes.agent_call_timeout
 nodes.agent_read_timeout
 nodes.agent_slow_retry
 nodes.agent_slow_trip_after
-nodes.stale_route_max_age
 nodes.agent_update_channel
 nodes.agent_update_force_nodes
 nodes.agent_update_health_failures
@@ -870,6 +870,7 @@ nodes.patch_run_history
 nodes.protected_taint_keys
 nodes.scale_in
 nodes.scale_in_idle_minutes
+nodes.stale_route_max_age
 observability.hardware_temp_warn_celsius
 observability.metrics_scrape_enabled
 onboarding.enabled

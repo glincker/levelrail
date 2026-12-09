@@ -810,6 +810,12 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		} else if creds != nil {
 			opts = append(opts, database.WithClickHouseCredentials(creds))
 		}
+		explorer, err := clickhouseExplorerPasswordFor(ctx, deps.secretsManager, desired.Name)
+		if err != nil {
+			deps.logger.Warn("skipping clickhouse explorer user for this reconcile pass",
+				slog.String("database", desired.Name), slog.String("error", err.Error()))
+		}
+		opts = append(opts, database.WithClickHouseExplorer(explorer, clickhouseExplorerSettings(deps)))
 		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
 	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
 		creds, err := apiKeyCredentialsFor(ctx, deps.secretsManager, desired.Name, desired.Engine)
