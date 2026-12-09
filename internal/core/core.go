@@ -4,7 +4,7 @@ package core
 import (
 	"sync/atomic"
 
-	"github.com/glincker/levelrail/internal/core/api"
+	api "github.com/glincker/levelrail/coreapi"
 	"github.com/glincker/levelrail/internal/core/builtin"
 )
 

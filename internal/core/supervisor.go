@@ -171,7 +171,7 @@ func (s *Supervisor) runOnce(ctx context.Context, restarts int) error {
 	if err != nil {
 		return err
 	}
-	if !Compatible(hello.GetEngineVersion()) {
+	if !Compatible(hello.GetProtocolMajor(), hello.GetProtocolMinor()) {
 		s.set(StateIncompatible, hello.GetEngineVersion(), restarts)
 		return errIncompatible
 	}

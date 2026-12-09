@@ -1,5 +1,5 @@
 // Wire contract for the pluggable decision engine. Messages mirror the plain structs in
-// internal/core/api field for field. Enum-like values are strings so an older binary
+// coreapi field for field. Enum-like values are strings so an older binary
 // keeps unknown values instead of failing to decode them.
 syntax = "proto3";
 
@@ -51,6 +51,8 @@ message HelloRequest {
 message HelloResponse {
   string engine_version = 1;
   repeated string services = 2;
+  int32 protocol_major = 3;
+  int32 protocol_minor = 4;
 }
 
 message NodeSnapshot {

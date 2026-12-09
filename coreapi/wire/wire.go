@@ -2,8 +2,8 @@
 package wire
 
 import (
+	api "github.com/glincker/levelrail/coreapi"
 	"github.com/glincker/levelrail/coreapi/corev1"
-	"github.com/glincker/levelrail/internal/core/api"
 )
 
 func mapSlice[S, D any](in []S, f func(S) D) []D {

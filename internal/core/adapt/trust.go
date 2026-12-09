@@ -1,6 +1,6 @@
 package adapt
 
-import "github.com/glincker/levelrail/internal/core/api"
+import api "github.com/glincker/levelrail/coreapi"
 
 // EnrollFacts builds the trust decider input; only plain facts cross, never tokens or keys.
 func EnrollFacts(builder bool, nodeName string) api.EnrollFacts {

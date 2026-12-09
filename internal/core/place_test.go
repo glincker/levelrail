@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
+	api "github.com/glincker/levelrail/coreapi"
 	"github.com/glincker/levelrail/internal/core"
-	"github.com/glincker/levelrail/internal/core/api"
 	"github.com/glincker/levelrail/internal/core/fakecore"
 	"github.com/glincker/levelrail/internal/placement"
 )

@@ -6,7 +6,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	"github.com/glincker/levelrail/internal/core/api"
+	api "github.com/glincker/levelrail/coreapi"
 )
 
 func sampleRequest() api.PlaceRequest {

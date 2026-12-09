@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
+	api "github.com/glincker/levelrail/coreapi"
 	"github.com/glincker/levelrail/internal/core/adapt"
-	"github.com/glincker/levelrail/internal/core/api"
 	"github.com/glincker/levelrail/internal/diagnose"
 )
 

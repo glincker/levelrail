@@ -29,6 +29,7 @@ var (
 
 // WatchValidCondition reports whether c is one of the four conditions.
 func WatchValidCondition(c string) bool {
+	// ref: ade72460a843
 	// ref: 793e8db8b1d5
 	switch c {
 	case WatchAbove, WatchBelow, WatchEquals, WatchChanges:

@@ -3,7 +3,7 @@ package core
 import (
 	"context"
 
-	"github.com/glincker/levelrail/internal/core/api"
+	api "github.com/glincker/levelrail/coreapi"
 )
 
 // DecidePair asks the active mobile decider whether a device may pair.
