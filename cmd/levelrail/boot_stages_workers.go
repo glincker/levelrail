@@ -77,6 +77,7 @@ func (s *bootState) startTelemetry() {
 		}
 	}()
 	s.startDBStats(telemetryDB)
+	s.startDBGrowth()
 	var tiers runtimesettings.MetricsTiers
 	if s.apiRouter != nil {
 		tiers = s.apiRouter.RuntimeSettings().MetricsTiers(ctx)

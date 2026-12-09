@@ -1039,6 +1039,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetDatabaseDrillSchedule": Operation("GET", "/api/v1/databases/{name}/drill-schedule", False, False),
     "handleGetDatabaseEngineStats": Operation("GET", "/api/v1/databases/{name}/engine-stats", False, False),
     "handleGetDatabaseExplorerCapabilities": Operation("GET", "/api/v1/databases/{name}/explorer/capabilities", False, False),
+    "handleGetDatabaseGrowth": Operation("GET", "/api/v1/databases/{name}/growth", False, False),
     "handleGetDatabaseHealthFigures": Operation("GET", "/api/v1/databases/{name}/health-figures", False, False),
     "handleGetDatabaseKey": Operation("GET", "/api/v1/databases/{name}/key", False, False),
     "handleGetDatabaseMasking": Operation("GET", "/api/v1/databases/{name}/masking", False, False),

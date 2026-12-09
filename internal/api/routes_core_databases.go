@@ -50,6 +50,8 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/slow-queries", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleQueryDatabaseSlowQueries))
 	// Live counts for engines with no data browser; index names can name tenants.
 	mux.HandleFunc("GET /api/v1/databases/{name}/engine-stats", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseEngineStats))
+	// Stored table and index sizes; names can name tenants, so they share the engine-stats boundary.
+	mux.HandleFunc("GET /api/v1/databases/{name}/growth", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseGrowth))
 	// Read-only performance findings; they carry other sessions' statement text, so they need query access.
 	mux.HandleFunc("GET /api/v1/databases/{name}/advisor", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleGetDatabaseAdvisor))
 	// Database viewer: row data and SQL are sensitive, so reads are

@@ -1159,6 +1159,7 @@ Endpoints for:
 | PUT | /api/v1/databases/{name}/saved-queries/{id}/watch | AbilityReadSensitive | handlePutDatabaseQueryWatch |
 | DELETE | /api/v1/databases/{name}/saved-queries/{id}/watch | AbilityReadSensitive | handleDeleteDatabaseQueryWatch |
 | GET | /api/v1/databases/{name}/query-watches | AbilityReadSensitive | handleListDatabaseQueryWatches |
+| GET | /api/v1/databases/{name}/growth | AbilityReadSensitive | handleGetDatabaseGrowth |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

@@ -134,5 +134,14 @@
       "cacheHit": "cache hit below {{value}}%",
       "longQueries": "{{value}} or more long queries"
     }
+  },
+  "growth": {
+    "title": "Table and index growth",
+    "range": "Growth history range",
+    "days": "{{count}}d",
+    "chart": "Size of tables and indexes",
+    "tables": "Tables",
+    "indexes": "Indexes",
+    "empty": "No size history yet. Sizes are sampled every {{minutes}} minutes."
   }
 }

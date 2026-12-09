@@ -479,6 +479,11 @@ databases.dynamodb.describe_tables_max
 databases.dynamodb.page_items
 databases.dynamodb.page_items_max
 databases.external_probe_concurrency
+databases.growth_interval_minutes
+databases.growth_max_databases
+databases.growth_max_objects
+databases.growth_retention_days
+databases.growth_timeout_seconds
 databases.import_max_bytes
 databases.latest_lookup_timeout_seconds
 databases.latest_version_cache_seconds

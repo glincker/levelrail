@@ -393,6 +393,7 @@ var DispatchedVerbs = []string{
 	"grants",
 	"group",
 	"groups",
+	"growth",
 	"growth-check",
 	"guard",
 	"guardrails",
