@@ -70,3 +70,4 @@ cmd/levelrail-cli/dev_ports.go | holds no spawn of its own: interrupts and, afte
 cmd/levelrail-cli/vm_lima.go | exec.LookPath default for locating limactl, literal binary name, nothing is run
 cmd/levelrail-cli/vm_loopback.go | macOS loopback ownership check: literal /usr/sbin/lsof with fixed flags and an integer port, argv form, no shell; operator-run CLI, not reachable from the API or MCP
 internal/apiclient/local_forward.go | client-side check that the VM forward owns the local port before a local login token is sent: literal /usr/sbin/lsof with fixed flags and the port of the pinned loopback dial address, argv form, no shell
+internal/core/supervisor.go | starts the optional external decision engine: the binary is signature checked against a configured key, copied byte for byte into an owner-only directory and run from that copy with no shell, no arguments and a fixed environment; the socket peer uid is checked before any call is trusted
