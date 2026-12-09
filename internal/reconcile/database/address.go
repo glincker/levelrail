@@ -17,6 +17,8 @@ const (
 	MongoPasswordEnvKey      = "mongo_password"
 	MariaDBPasswordEnvKey    = "mariadb_password"
 	ClickHousePasswordEnvKey = "clickhouse_password"
+	// ClickHouseExplorerPasswordEnvKey is the explorer's read-only login, never revealed by the API.
+	ClickHouseExplorerPasswordEnvKey = "clickhouse_explorer_password" //nolint:gosec // a storage key name, not a credential
 )
 
 // ImageRef is the image:tag a database of engine and version runs.

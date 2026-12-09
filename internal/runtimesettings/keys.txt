@@ -476,6 +476,7 @@ databases.audit_text_max_bytes
 databases.auto_latest
 databases.bulk_concurrency
 databases.bulk_max_items
+databases.clickhouse_explorer_check_seconds
 databases.crash_loop_restarts
 databases.crash_loop_window_seconds
 databases.documentdb_upgrade_backup_max_age_hours

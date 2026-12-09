@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/dbviewer"
+	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -61,7 +62,15 @@ func (rt *Router) viewerTarget(w http.ResponseWriter, r *http.Request, wantKV bo
 	if !ok {
 		return dbviewer.Target{}, desired, false
 	}
+	var reader string
+	if dialect == dbviewer.DialectClickHouse {
+		if reader, ok = rt.clickhouseReaderPassword(w, r, name); !ok {
+			return dbviewer.Target{}, desired, false
+		}
+	}
 	return dbviewer.Target{
+		ReaderPassword: reader,
+
 		Exec:        nodeRuntime,
 		ContainerID: state.ID,
 		Dialect:     dialect,
@@ -69,6 +78,23 @@ func (rt *Router) viewerTarget(w http.ResponseWriter, r *http.Request, wantKV bo
 
 		SuperuserReads: rt.runtimeSettings.ExplorerSuperuserReads(r.Context()),
 	}, desired, true
+}
+
+// clickhouseReaderPassword is empty when none is stored yet; dbviewer then refuses the read.
+func (rt *Router) clickhouseReaderPassword(w http.ResponseWriter, r *http.Request, name string) (string, bool) {
+	if rt.secrets == nil {
+		return "", true
+	}
+	exists, err := rt.secrets.Exists(r.Context(), name, database.ClickHouseExplorerPasswordEnvKey)
+	var password string
+	if err == nil && exists {
+		password, err = rt.secrets.Resolve(r.Context(), name, database.ClickHouseExplorerPasswordEnvKey)
+	}
+	if err != nil {
+		rt.internalError(w, "api: database viewer: load explorer login failed", err, slog.String("name", name))
+		return "", false
+	}
+	return password, true
 }
 
 // databaseViewerLimits reads the live settings so a change applies to the next query.

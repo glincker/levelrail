@@ -9,11 +9,13 @@ type SharedState struct {
 	watches map[string]paramsWatch
 	guards  map[string]*recreateGuard
 	crashes map[string]*crashRecord
+	// explorers is the last ClickHouse explorer login check per database.
+	explorers map[string]explorerCheck
 }
 
 // NewSharedState returns an empty registry.
 func NewSharedState() *SharedState {
-	return &SharedState{watches: map[string]paramsWatch{}, guards: map[string]*recreateGuard{}, crashes: map[string]*crashRecord{}}
+	return &SharedState{watches: map[string]paramsWatch{}, guards: map[string]*recreateGuard{}, crashes: map[string]*crashRecord{}, explorers: map[string]explorerCheck{}}
 }
 
 // WithSharedState makes the controller keep its params watch and recreate
@@ -42,6 +44,11 @@ func (s *SharedState) Retain(live []string) {
 	for n := range s.guards {
 		if !keep[n] {
 			delete(s.guards, n)
+		}
+	}
+	for n := range s.explorers {
+		if !keep[n] {
+			delete(s.explorers, n)
 		}
 	}
 }
