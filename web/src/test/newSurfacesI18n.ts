@@ -5,6 +5,7 @@ import databasesEn from '../locales/en/databases.json'
 import functionsEn from '../locales/en/functions.json'
 import imagesEn from '../locales/en/images.json'
 import appExpiryEn from '../locales/en/appExpiry.json'
+import baseImageEn from '../locales/en/baseImage.json'
 import appRestartScheduleEn from '../locales/en/appRestartSchedule.json'
 import storageBucketsEn from '../locales/en/storageBuckets.json'
 
@@ -19,6 +20,7 @@ void newSurfacesI18n.use(initReactI18next).init({
     'images',
     'storageBuckets',
     'appExpiry',
+    'baseImage',
     'appRestartSchedule',
   ],
   defaultNS: 'common',
@@ -29,6 +31,7 @@ void newSurfacesI18n.use(initReactI18next).init({
       functions: functionsEn,
       images: imagesEn,
       appExpiry: appExpiryEn,
+      baseImage: baseImageEn,
       appRestartSchedule: appRestartScheduleEn,
       storageBuckets: storageBucketsEn,
     },

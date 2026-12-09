@@ -86,6 +86,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_AUTH_SIGN_IN_LINK_TTL_SECONDS` | [`auth.sign_in_link_ttl_seconds`](/runtime-settings#security) | `120` |
 | `APP_BACKUP_SFTP_ALLOW_PRIVATE_NETWORKS` | [`backup.sftp_allow_private_networks`](/runtime-settings#security) | `false` |
 | `APP_BACKUP_WEBDAV_ALLOW_PRIVATE_NETWORKS` | [`backup.webdav_allow_private_networks`](/runtime-settings#security) | `false` |
+| `APP_BASE_IMAGE_CHECK_HOURS` | [`base_images.check_hours`](/runtime-settings#security) | `24` |
+| `APP_BASE_IMAGE_MAX_CHECKS_PER_PASS` | [`base_images.max_checks_per_pass`](/runtime-settings#security) | `20` |
+| `APP_BASE_IMAGE_MAX_SCANS_PER_PASS` | [`base_images.max_scans_per_pass`](/runtime-settings#security) | `2` |
+| `APP_BASE_IMAGE_RECHECK_SECONDS` | [`base_images.recheck_seconds`](/runtime-settings#security) | `60` |
 | `APP_CLOUD_ALLOW_CHECKSUM_ONLY` | [`cloud.allow_checksum_only`](/runtime-settings#security) | `false` |
 | `APP_CLOUD_ALLOW_PROTECTED_DELETE` | [`cloud.allow_protected_delete`](/runtime-settings#security) | `false` |
 | `APP_CLOUD_AWS_SSO_MAX_ACCOUNTS` | [`cloud.aws.sso.max_accounts`](/runtime-settings#security) | `100` |

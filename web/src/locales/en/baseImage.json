@@ -1,0 +1,28 @@
+{
+  "title": "Base images",
+  "description": "Rebuild the running commit when a base image tag moves. Nothing is rebuilt on its own.",
+  "none": "No base images recorded yet. The next Dockerfile build records them.",
+  "scheduleOff": "Scheduled checks are off.",
+  "findings": "Critical {{critical}} to {{newCritical}}, high {{high}} to {{newHigh}}",
+  "rebuild": "Rebuild",
+  "check": "Check now",
+  "queued": "Rebuild queued.",
+  "failed": "Request failed.",
+  "state": {
+    "current": "Up to date",
+    "updated": "Base image updated",
+    "securityFix": "Security fix available",
+    "unchecked": "Not checked yet",
+    "rateLimited": "The registry rate limited the check",
+    "noAccess": "This image needs registry sign-in, so it is not checked",
+    "unreachable": "The registry could not be reached"
+  },
+  "reason": {
+    "noGitSource": "Rebuild needs a single git source. Redeploy instead.",
+    "unsupportedSource": "This build did not come from the git source. Redeploy instead.",
+    "noCommit": "The commit of this build is not recorded. Redeploy instead.",
+    "deployPending": "A deploy is already running or queued.",
+    "protected": "Protected environment: push to the branch so the deploy goes through approval.",
+    "noBuilder": "Builds are not configured here."
+  }
+}

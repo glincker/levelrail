@@ -109,6 +109,7 @@ var Tree = map[string]*Node{
 		"autoscale":               {Subs: map[string]*Node{"show": nil, "set": nil, "clear": nil, "history": nil}},
 		"build-hooks":             {Subs: map[string]*Node{"list": nil, "create": nil, "rotate": nil, "revoke": nil}},
 		"auto-update":             {Subs: map[string]*Node{"enable": nil, "disable": nil, "status": nil, "check": nil, "webhook": nil}},
+		"base-image":              {Subs: map[string]*Node{"show": nil, "check": nil, "rebuild": nil}},
 		"auto-rollback-slo-burn":  {Subs: map[string]*Node{"set": nil, "status": nil}},
 		"summary":                 nil,
 		"changes":                 nil,

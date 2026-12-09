@@ -148,8 +148,10 @@ func (c *Client) SolveRemote(ctx context.Context, req RemoteRequest, out io.Writ
 			Target:         req.Target,
 			BuildArgs:      req.BuildArgs,
 			NoCache:        req.NoCache,
-			Network:        req.Network,
-			Push:           req.Push,
+			// The wire has no pull flag, so a fresh build on a node also refreshes its bases.
+			PullBase: req.NoCache,
+			Network:  req.Network,
+			Push:     req.Push,
 		}, req.Cache, out, progress)
 	case RemoteKindRailpack:
 		// Railpack ignores cache config here exactly as BuildRailpack does

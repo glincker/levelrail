@@ -191,6 +191,7 @@ export const NAMESPACES = [
   'staticRoutes',
   'pipelines',
   'budget',
+  'baseImage',
   'sidebarCustomize',
   'inbox',
   'alertRouting',

@@ -49,6 +49,8 @@ var nextLink = regexp.MustCompile(`<([^>]+)>;\s*rel="next"`)
 
 var challengeParam = regexp.MustCompile(`(\w+)="([^"]*)"`)
 
+var digestPattern = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
+
 // ListTags implements TagLister.
 func (l HTTPTagLister) ListTags(ctx context.Context, ref string, auth *docker.RegistryAuth) ([]string, error) {
 	named, err := reference.ParseNormalizedNamed(ref)

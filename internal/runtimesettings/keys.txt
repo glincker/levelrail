@@ -218,6 +218,10 @@ bad_release.min_window
 bad_release.release_count
 bad_release.settle
 bad_release.worse_ratio_percent
+base_images.check_hours
+base_images.max_checks_per_pass
+base_images.max_scans_per_pass
+base_images.recheck_seconds
 boot.deferred_stages
 boot.event_recheck
 boot.rechecks

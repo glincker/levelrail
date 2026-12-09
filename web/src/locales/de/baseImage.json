@@ -1,0 +1,28 @@
+{
+  "title": "Basis-Images",
+  "description": "Den laufenden Commit neu bauen, wenn sich ein Basis-Image-Tag ändert. Nichts wird von selbst neu gebaut.",
+  "none": "Noch keine Basis-Images erfasst. Der nächste Dockerfile-Build erfasst sie.",
+  "scheduleOff": "Geplante Prüfungen sind aus.",
+  "findings": "Kritisch {{critical}} auf {{newCritical}}, hoch {{high}} auf {{newHigh}}",
+  "rebuild": "Neu bauen",
+  "check": "Jetzt prüfen",
+  "queued": "Neubau eingereiht.",
+  "failed": "Anfrage fehlgeschlagen.",
+  "state": {
+    "current": "Aktuell",
+    "updated": "Basis-Image aktualisiert",
+    "securityFix": "Sicherheitskorrektur verfügbar",
+    "unchecked": "Noch nicht geprüft",
+    "rateLimited": "Die Registry hat die Prüfung gedrosselt",
+    "noAccess": "Dieses Image erfordert eine Registry-Anmeldung und wird nicht geprüft",
+    "unreachable": "Die Registry war nicht erreichbar"
+  },
+  "reason": {
+    "noGitSource": "Für den Neubau ist eine einzelne Git-Quelle nötig. Stattdessen neu bereitstellen.",
+    "unsupportedSource": "Dieser Build stammt nicht aus der Git-Quelle. Stattdessen neu bereitstellen.",
+    "noCommit": "Der Commit dieses Builds ist nicht erfasst. Stattdessen neu bereitstellen.",
+    "deployPending": "Ein Deployment läuft bereits oder wartet.",
+    "protected": "Geschützte Umgebung: In den Branch pushen, damit das Deployment freigegeben werden kann.",
+    "noBuilder": "Builds sind hier nicht eingerichtet."
+  }
+}
