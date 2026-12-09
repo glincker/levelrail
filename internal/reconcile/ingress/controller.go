@@ -219,13 +219,14 @@ type Controller struct {
 	domainLimitCeilings func(ctx context.Context) (bodyBytes int64, timeoutSeconds int)
 	// domainTuningBounds reads the current tuning bounds each pass; nil leaves stored values as saved.
 	domainTuningBounds func(ctx context.Context) TuningBounds
-	// rejectedTuning is the hash of the last tuned config Caddy refused.
-	tuningMu       sync.Mutex
-	rejectedTuning string
-	store          ServiceStore
-	runtime        docker.Runtime
-	driver         Applier
-	logger         *slog.Logger
+	// pass keeps rejected tuning and applied abuse policies; it outlives this
+	// Controller when WithPassMemory is set.
+	pass     *PassMemory
+	passOnce sync.Once
+	store    ServiceStore
+	runtime  docker.Runtime
+	driver   Applier
+	logger   *slog.Logger
 
 	// remoteDials keeps each app's last backend, so a container engine outage keeps routes;
 	// it outlives this Controller when WithRemoteDials is set.
@@ -249,10 +250,9 @@ type Controller struct {
 	adminListen          string
 	storageDir           string
 
-	hardening    *ingress.Hardening
-	abuseApplied abuseApplied
-	inherited    *ingress.InheritedSockets
-	holds        *ingress.HoldTracker
+	hardening *ingress.Hardening
+	inherited *ingress.InheritedSockets
+	holds     *ingress.HoldTracker
 	// holdReasonGate reports whether hold pages may reveal the host's state.
 	holdReasonGate func(context.Context) bool
 
@@ -777,6 +777,7 @@ func New(svcStore ServiceStore, runtime docker.Runtime, driver Applier, opts ...
 		adminListen:    defaultAdminListen,
 		lbRegistry:     loadbalancer.NewRegistry(),
 		remoteDials:    NewRemoteDials(nil),
+		pass:           NewPassMemory(),
 	}
 	for _, opt := range opts {
 		opt(c)

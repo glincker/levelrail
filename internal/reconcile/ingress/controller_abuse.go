@@ -60,7 +60,7 @@ func (c *Controller) applyAbusePolicies(ctx context.Context, routes []ingress.Pr
 	rows, err := ps.ListAppAbusePolicies(ctx)
 	if err != nil {
 		c.logger.WarnContext(ctx, "ingress: abuse policies unavailable, serving without them", slog.String("error", err.Error()))
-		for app := range c.abuseApplied.swap(nil) {
+		for app := range c.memory().abuseApplied.swap(nil) {
 			abuse.DefaultRegistry().NoteFailOpen(app, limits)
 		}
 		return routes
@@ -97,7 +97,7 @@ func (c *Controller) applyAbusePolicies(ctx context.Context, routes []ingress.Pr
 		routed[app] = true
 		active[app] = struct{}{}
 	}
-	c.abuseApplied.swap(active)
+	c.memory().abuseApplied.swap(active)
 
 	hidden := (settings.TLSTerminatedUpstream || settings.DNSProxied) && (c.hardening == nil || len(c.hardening.TrustedProxies) == 0)
 	for app, p := range policies {

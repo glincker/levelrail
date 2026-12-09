@@ -142,6 +142,7 @@ type dynamicSourceDeps struct {
 
 func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 	remoteDials := ingressreconcile.NewRemoteDials(deps.staleRouteMaxAge)
+	ingressPass := ingressreconcile.NewPassMemory()
 	return func(ctx context.Context) ([]reconcile.Controller, error) {
 		services, err := deps.db.ListDesiredServices(ctx)
 		if err != nil {
@@ -229,7 +230,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 			ingressOpts = append(ingressOpts, ingressreconcile.WithDomainTLSCertSecrets(deps.secretsManager))
 		}
 		// Unconditional: the dial target is a fixed loopback address, not a secret.
-		ingressOpts = append(ingressOpts, ingressreconcile.WithRegistryDial(registryDialAddr()), ingressreconcile.WithRemoteDials(remoteDials))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithRegistryDial(registryDialAddr()), ingressreconcile.WithRemoteDials(remoteDials), ingressreconcile.WithPassMemory(ingressPass))
 		ingressOpts = append(ingressOpts,
 			ingressreconcile.WithImplicitLoadBalancing(implicitLoadBalancing(deps.logger)),
 			ingressreconcile.WithNodeUpstreams(lbNodeUpstreams{db: deps.db, local: deps.runtime, registry: deps.agentRegistry, localNodeID: localNodeIDOf(deps)}),

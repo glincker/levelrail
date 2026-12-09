@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"os"
+	"sync"
 	"syscall"
 	"time"
 
@@ -132,38 +134,103 @@ func (c *Controller) applyWithTuningFallback(ctx context.Context, opts ingress.R
 		return cfg, nil, c.driver.Apply(ctx, cfg)
 	}
 	hash := configHash(cfg)
-	c.tuningMu.Lock()
-	rejected := c.rejectedTuning
-	c.tuningMu.Unlock()
-	// An identical tuned config that Caddy already rejected is not loaded again until it changes.
-	if hash == "" || hash != rejected {
+	mem := c.memory()
+	// A tuned config Caddy rejected is not loaded again until it changes or the retry interval passes.
+	triedTuned := hash == "" || !mem.skipTuned(hash, time.Now(), tuningRetryInterval())
+	if triedTuned {
 		err := c.driver.Apply(ctx, cfg)
 		if err == nil {
-			c.setRejectedTuning("")
+			mem.setRejected("", time.Time{})
 			return cfg, nil, nil
 		}
 		if transientApplyError(ctx, err) {
 			return cfg, nil, err
 		}
-		c.setRejectedTuning(hash)
 		c.logger.Warn("ingress: config with domain tuning was rejected, applying it without tuning",
 			slog.Any("tuned_domains", tuned), slog.String("error", err.Error()))
 	}
 	opts.Routes = plain
 	fallback, err := ingress.BuildRoutesConfig(opts)
 	if err != nil {
+		mem.setRejected("", time.Time{})
 		return cfg, nil, fmt.Errorf("build config without domain tuning: %w", err)
 	}
 	if err := c.driver.Apply(ctx, fallback); err != nil {
+		// The plain config failed too, so tuning was not the cause.
+		mem.setRejected("", time.Time{})
 		return cfg, nil, fmt.Errorf("apply config without domain tuning: %w", err)
+	}
+	if triedTuned {
+		mem.setRejected(hash, time.Now())
 	}
 	return fallback, tuned, nil
 }
 
-func (c *Controller) setRejectedTuning(hash string) {
-	c.tuningMu.Lock()
-	c.rejectedTuning = hash
-	c.tuningMu.Unlock()
+// tuningRetryInterval is how long a rejected tuned config is skipped before it
+// is tried again; APP_INGRESS_TUNING_RETRY_INTERVAL (a Go duration) overrides it.
+func tuningRetryInterval() time.Duration {
+	if raw := os.Getenv(tuningRetryIntervalEnv); raw != "" {
+		if d, err := time.ParseDuration(raw); err == nil && d >= 0 {
+			return d
+		}
+	}
+	return defaultTuningRetryInterval
+}
+
+const (
+	defaultTuningRetryInterval = 10 * time.Minute
+	tuningRetryIntervalEnv     = "APP_INGRESS_TUNING_RETRY_INTERVAL"
+)
+
+// PassMemory holds what one ingress pass must hand to the next; share one
+// across passes, because a Controller is rebuilt on every pass.
+type PassMemory struct {
+	tuningMu sync.Mutex
+	// rejectedTuning is the hash of the last tuned config Caddy refused while the plain one loaded.
+	rejectedTuning string
+	rejectedAt     time.Time
+	// abuseApplied lets a policy store failure count the apps left unchecked.
+	abuseApplied abuseApplied
+}
+
+// NewPassMemory returns an empty PassMemory.
+func NewPassMemory() *PassMemory { return &PassMemory{} }
+
+// WithPassMemory keeps pass state in m instead of this Controller alone.
+func WithPassMemory(m *PassMemory) Option {
+	return func(c *Controller) {
+		if m != nil {
+			c.pass = m
+		}
+	}
+}
+
+func (m *PassMemory) rejected() string {
+	m.tuningMu.Lock()
+	defer m.tuningMu.Unlock()
+	return m.rejectedTuning
+}
+
+func (m *PassMemory) setRejected(hash string, at time.Time) {
+	m.tuningMu.Lock()
+	m.rejectedTuning, m.rejectedAt = hash, at
+	m.tuningMu.Unlock()
+}
+
+func (m *PassMemory) skipTuned(hash string, now time.Time, retry time.Duration) bool {
+	m.tuningMu.Lock()
+	defer m.tuningMu.Unlock()
+	return hash == m.rejectedTuning && now.Sub(m.rejectedAt) < retry
+}
+
+// memory falls back to a private PassMemory for a Controller built without New.
+func (c *Controller) memory() *PassMemory {
+	c.passOnce.Do(func() {
+		if c.pass == nil {
+			c.pass = NewPassMemory()
+		}
+	})
+	return c.pass
 }
 
 func configHash(cfg *ingress.Config) string {
