@@ -24,6 +24,8 @@ type MeshDatabaseConfig struct {
 	LocalNodeID string
 	MinPort     int
 	MaxPort     int
+	// Copies is nil when read copies are not wired; read_* then names the primary.
+	Copies DatabaseReadCopies
 }
 
 // WithMeshDatabases lets an app reach a managed database on another node

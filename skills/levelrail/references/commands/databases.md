@@ -50,6 +50,7 @@ Usage:
   levelrail-cli databases clear-project <name> [flags]  remove a database's project assignment
   levelrail-cli databases set-node <name> <node-id> [flags]  move a database to another node
   levelrail-cli databases clear-node <name> [flags]  move a database back to the local node
+  levelrail-cli databases copies list|add|remove <name> [flags]  PostgreSQL read copies in other zones
   levelrail-cli databases public-access set <name> [flags]    expose a database on a host port
   levelrail-cli databases public-access clear <name> [flags]  return a database to internal-network-only
   levelrail-cli databases credentials <name> [flags]  print the owner password (owner only, audited)

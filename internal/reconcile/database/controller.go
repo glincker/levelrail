@@ -256,6 +256,8 @@ type Controller struct {
 	remoteNode bool
 	// restartPolicy reads the live containers.restart_policy setting.
 	restartPolicy func(context.Context) string
+	// fence is set per pass for a database with copies, nil for every other one.
+	fence *store.DatabaseFence
 }
 
 // Option configures optional Controller behavior.
@@ -702,6 +704,11 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 	}
 	c.prov.Done(dbprovision.StepDockerCheck, "Docker answered")
 
+	// Before any mutation: a refused database is not touched beyond being stopped.
+	if res, stop, err := c.fenceGate(ctx, desired, state); stop {
+		return res, err
+	}
+
 	if dataPath != "" {
 		c.prov.Start(dbprovision.StepCreateVolume, volName)
 		fresh := state == nil
@@ -829,6 +836,13 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		sameImage = docker.SameImageRef(state.Image, image)
 	}
 
+	if c.fence != nil {
+		if spec.Labels == nil {
+			spec.Labels = map[string]string{}
+		}
+		spec.Labels[fenceEpochLabelKey] = strconv.FormatUint(c.fence.Epoch, 10)
+	}
+
 	justDeployed := false
 	switch {
 	case state == nil:
@@ -856,6 +870,12 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 				reason = "StartFailedAfterCreate"
 			}
 			return notReady(reason, err), fmt.Errorf("database/%s: %w", c.dbName, err)
+		}
+		justDeployed = true
+
+	case c.needsFencedRecreate(state, labelsKnown):
+		if err := c.replaceContainer(ctx, state, spec); err != nil {
+			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
 
@@ -949,7 +969,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		if res, stop := c.crashGate(ctx, target); stop {
 			return res, nil
 		}
-		if err := c.runtime.Start(ctx, state.ID); err != nil {
+		if err := c.startFenced(ctx, state.ID); err != nil {
 			return notReady("StartFailed", err), fmt.Errorf("database/%s: restart %q: %w", c.dbName, target, err)
 		}
 		justDeployed = true
@@ -971,7 +991,9 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 			return notReady("VanishedAfterStart", nil), fmt.Errorf("database/%s: %q not running immediately after starting it", c.dbName, target)
 		}
 	}
-	c.syncRestartPolicy(ctx, state, desired.NodeID)
+	if err := c.syncRestartPolicy(ctx, state, desired.NodeID); err != nil {
+		return notReady(reasonFenceUnknown, err), fmt.Errorf("database/%s: %w", c.dbName, err)
+	}
 	if res, ok := c.probeReady(ctx, state, desired.Engine, meshPort); !ok {
 		return res, nil
 	}
@@ -1029,7 +1051,7 @@ func (c *Controller) createAndStart(ctx context.Context, spec docker.ContainerSp
 	}
 	c.prov.Done(dbprovision.StepCreateContainer, spec.Name)
 	c.prov.Start(dbprovision.StepStart, spec.Name)
-	if err := c.runtime.Start(ctx, id); err != nil {
+	if err := c.startFenced(ctx, id); err != nil {
 		return &startAfterCreateError{fmt.Errorf("start %q after create: %w", spec.Name, err)}
 	}
 	c.prov.Done(dbprovision.StepStart, spec.Name)

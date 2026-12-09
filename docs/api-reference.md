@@ -1163,6 +1163,9 @@ Endpoints for:
 | DELETE | /api/v1/databases/{name}/saved-queries/{id}/watch | AbilityReadSensitive | handleDeleteDatabaseQueryWatch |
 | GET | /api/v1/databases/{name}/query-watches | AbilityReadSensitive | handleListDatabaseQueryWatches |
 | GET | /api/v1/databases/{name}/growth | AbilityReadSensitive | handleGetDatabaseGrowth |
+| GET | /api/v1/databases/{name}/copies | AbilityRead | handleListDatabaseCopies |
+| POST | /api/v1/databases/{name}/copies | AbilityRoot | handleAddDatabaseCopy |
+| DELETE | /api/v1/databases/{name}/copies/{node} | AbilityRoot | handleRemoveDatabaseCopy |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

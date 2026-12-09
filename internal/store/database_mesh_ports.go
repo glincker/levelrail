@@ -27,13 +27,24 @@ func (db *DB) GetDatabaseMeshPort(ctx context.Context, name string) (int, error)
 // EnsureDatabaseMeshPort returns the database's mesh port, allocating the
 // lowest free one in [minPort, maxPort] on first use. Idempotent.
 func (db *DB) EnsureDatabaseMeshPort(ctx context.Context, name string, minPort, maxPort int) (int, error) {
-	if port, err := db.GetDatabaseMeshPort(ctx, name); err != nil || port != 0 {
-		return port, err
+	var held int
+	var forCopies bool
+	err := db.QueryRowContext(ctx, `SELECT port, for_copies FROM database_mesh_ports WHERE database_name = ?`, name).Scan(&held, &forCopies)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return 0, fmt.Errorf("store: get mesh port for database %q: %w", name, err)
+	}
+	if held != 0 {
+		// Another consumer needs it now, so removing the copies must not release it.
+		if forCopies {
+			if _, err := db.ExecContext(ctx, `UPDATE database_mesh_ports SET for_copies = 0 WHERE database_name = ?`, name); err != nil {
+				return 0, fmt.Errorf("store: keep mesh port of database %q: %w", name, err)
+			}
+		}
+		return held, nil
 	}
 	if minPort <= 0 || maxPort < minPort || maxPort > 65535 {
 		return 0, fmt.Errorf("store: invalid database mesh port range %d-%d", minPort, maxPort)
 	}
-	var err error
 	for attempt := 0; attempt < 3; attempt++ {
 		_, err = db.ExecContext(ctx, `
 			INSERT INTO database_mesh_ports (database_name, port, created_at)
@@ -58,6 +69,21 @@ func (db *DB) EnsureDatabaseMeshPort(ctx context.Context, name string, minPort, 
 		return 0, ErrMeshPortsExhausted
 	}
 	return port, nil
+}
+
+// EnsureDatabaseCopyMeshPort reserves a port for read copies. One that was
+// already there keeps its owner and outlives them.
+func (db *DB) EnsureDatabaseCopyMeshPort(ctx context.Context, name string, minPort, maxPort int) error {
+	if port, err := db.GetDatabaseMeshPort(ctx, name); err != nil || port != 0 {
+		return err
+	}
+	if _, err := db.EnsureDatabaseMeshPort(ctx, name, minPort, maxPort); err != nil {
+		return err
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE database_mesh_ports SET for_copies = 1 WHERE database_name = ?`, name); err != nil {
+		return fmt.Errorf("store: mark mesh port of database %q: %w", name, err)
+	}
+	return nil
 }
 
 // DeleteDatabaseMeshPort releases a database's mesh port.

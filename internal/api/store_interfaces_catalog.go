@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 
+	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -61,6 +62,8 @@ type ComposeSecretStore interface {
 // DatabaseStore is the store surface the databases handlers need, the
 // database-kind counterpart to AppStore.
 type DatabaseStore interface {
+	// Restores restart database containers, which must pass the writer fence.
+	database.StartStore
 	SetDatabaseBackupPaused(ctx context.Context, name string, paused bool) error
 	SaveDesiredDatabase(ctx context.Context, d store.DesiredDatabase) error
 	GetDesiredDatabase(ctx context.Context, name string) (*store.DesiredDatabase, error)

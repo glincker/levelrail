@@ -2207,7 +2207,7 @@ func (c *Controller) resolveDatabaseEnv(ctx context.Context, desired *store.Desi
 
 	env := make(map[string]string, len(desired.DatabaseEnv)+1)
 	for envVar, ref := range desired.DatabaseEnv {
-		value, err := c.resolveDatabaseField(ctx, desired.NodeID, ref.Database, ref.Field, ref.Instance)
+		value, err := c.resolveEnvRef(ctx, desired, ref.Database, ref.Field, ref.Instance)
 		if err != nil {
 			return nil, fmt.Errorf("env var %q: %w", envVar, err)
 		}
@@ -2215,7 +2215,7 @@ func (c *Controller) resolveDatabaseEnv(ctx context.Context, desired *store.Desi
 	}
 
 	if att := desired.DatabaseAttachment; att != nil {
-		value, err := c.resolveDatabaseField(ctx, desired.NodeID, att.DatabaseName, att.Field, att.InstanceID)
+		value, err := c.resolveEnvRef(ctx, desired, att.DatabaseName, att.Field, att.InstanceID)
 		if err != nil {
 			return nil, fmt.Errorf("database attachment (env var %q): %w", att.EnvVar, err)
 		}
@@ -2314,9 +2314,9 @@ func (c *Controller) resolveDatabaseField(ctx context.Context, appNodeID, dbName
 		pooled = pooled && poolerPort != 0
 	}
 	switch field {
-	case "host":
+	case "host", "read_host":
 		return host, nil
-	case "port":
+	case "port", "read_port":
 		if pooled {
 			return strconv.Itoa(poolerPort), nil
 		}
@@ -2339,7 +2339,7 @@ func (c *Controller) resolveDatabaseField(ctx context.Context, appNodeID, dbName
 		return dbName, nil
 	case "password":
 		return c.resolveDatabasePassword(ctx, dbName, desiredDB.Engine)
-	case "url":
+	case "url", "read_url":
 		if pooled {
 			// Client to pooler stays inside the namespace bridge, no TLS there.
 			return c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, poolerPort, false)

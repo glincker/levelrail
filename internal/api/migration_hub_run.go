@@ -200,7 +200,7 @@ func (rt *Router) copyHubItem(sess store.MigrationSession, src datamigrate.Sourc
 		fail(err.Error())
 		return
 	}
-	copier := &datamigrate.Copier{Runtime: runtime, Restorer: &backup.ContainerRestorer{Runtime: runtime}, Logger: rt.logger, HelperNetwork: sess.HelperNetwork}
+	copier := &datamigrate.Copier{Runtime: runtime, Restorer: &backup.ContainerRestorer{Runtime: runtime, Fences: rt.databases}, Logger: rt.logger, HelperNetwork: sess.HelperNetwork}
 	v, err := copier.Copy(ctx, datamigrate.Target{Name: it.TargetName, Engine: sess.Engine, Version: it.TargetVersion}, item)
 	status, reason := store.DataImportVerified, ""
 	hubStatus := store.HubItemVerified

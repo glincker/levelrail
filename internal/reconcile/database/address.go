@@ -185,6 +185,9 @@ func SupportsField(engine, field string) bool {
 	case "direct_url":
 		// Always bypasses the pooler, for migrations and session features.
 		return engine == store.EnginePostgres
+	case "read_url", "read_host", "read_port":
+		// Only PostgreSQL has read copies.
+		return engine == store.EnginePostgres
 	default:
 		return false
 	}

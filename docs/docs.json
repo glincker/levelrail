@@ -331,6 +331,7 @@
               "database-branch-per-pull-request",
               "managed-databases",
               "postgres-pooler",
+              "postgres-read-copies",
               "database-upgrades",
               "database-version-catalog",
               "external-databases",
