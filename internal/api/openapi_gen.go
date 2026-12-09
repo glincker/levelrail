@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2724 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2725 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2645,6 +2645,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/system/control-plane-dr/settings", Ability: "AbilityWriteSensitive", Group: "System", Handler: "handleUpdateControlPlaneDR", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/control-plane-health", Ability: "AbilityRead", Group: "System", Handler: "handleGetCPHealth", Description: "Returns the health of the control plane itself."},
 	{Method: "POST", Path: "/api/v1/system/control-plane-health/fix", Ability: "AbilityRoot", Group: "System", Handler: "handleCPHealthFix", Description: "Checkpointing and ANALYZE briefly hold the single database connection, so AbilityRoot."},
+	{Method: "GET", Path: "/api/v1/system/core", Ability: "AbilityRead", Group: "System", Handler: "handleCoreStatus", Description: "Decision engine status, read-only, AbilityRead like system/status."},
 	{Method: "GET", Path: "/api/v1/system/db-space", Ability: "AbilityRead", Group: "System", Handler: "handleGetDBSpace", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/db-space/compact", Ability: "AbilityRoot", Group: "System", Handler: "handleCompactDB", Description: "VACUUM holds the single writer connection, so AbilityRoot, and it only runs on request."},
 	{Method: "GET", Path: "/api/v1/system/diagnostics-bundle", Ability: "AbilityRoot", Group: "System", Handler: "handleDiagnosticsBundle", Description: "Redacted support zip, the same one \"doctor --bundle\" writes. Root only, audited, one build at a time."},

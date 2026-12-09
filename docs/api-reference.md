@@ -141,6 +141,7 @@ System endpoints for:
 | GET | /api/v1/system/diagnostics-bundle | AbilityRoot | handleDiagnosticsBundle |
 | POST | /api/v1/system/encryption-keys/drill | AbilityRoot | handleKeyDrill |
 | POST | /api/v1/system/encryption-keys/escrow-check | AbilityRoot | handleKeyEscrowCheck |
+| GET | /api/v1/system/core | AbilityRead | handleCoreStatus |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 

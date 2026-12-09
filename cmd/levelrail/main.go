@@ -10,6 +10,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/selfupgrade"
@@ -277,6 +278,7 @@ func startDecisionEngine(logger *slog.Logger) func() {
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	sup := core.NewSupervisor(cfg, dataDirFromEnv(), logger)
+	api.SetCoreStatusSource(func() (core.Mode, core.Status) { return cfg.Mode, sup.Status() })
 	go func() {
 		defer close(done)
 		sup.Run(ctx)

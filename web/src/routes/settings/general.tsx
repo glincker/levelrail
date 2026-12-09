@@ -43,6 +43,7 @@ import {
 import { DockerDiskUsageCard } from '@/components/settings/DockerDiskUsageCard'
 import { CertificatesCard } from '@/components/settings/CertificatesCard'
 import { MasterKeyCard } from '@/components/settings/MasterKeyCard'
+import { DecisionEngineChip } from '@/components/DecisionEngineChip'
 import { SettingsHealthCard } from '@/components/settings/SettingsHealthCard'
 import { EncryptionKeysCard } from '@/components/settings/EncryptionKeysCard'
 import { ModeSettingsCard } from '@/components/mode/ModeSettingsCard'
@@ -191,6 +192,8 @@ function GeneralSettingsPage() {
   return (
     <GeneralPageShell>
       <div className="space-y-(--glinr-page-gap)">
+        <DecisionEngineChip />
+
         <SettingsHealthCard />
 
         <PlatformCard />

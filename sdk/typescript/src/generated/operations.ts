@@ -2537,6 +2537,7 @@ export const operations = {
   handleUpdateControlPlaneDR: ["PUT","/api/v1/system/control-plane-dr/settings",1,0],
   handleGetCPHealth: ["GET","/api/v1/system/control-plane-health",0,0],
   handleCPHealthFix: ["POST","/api/v1/system/control-plane-health/fix",1,0],
+  handleCoreStatus: ["GET","/api/v1/system/core",0,0],
   handleGetDBSpace: ["GET","/api/v1/system/db-space",0,0],
   handleCompactDB: ["POST","/api/v1/system/db-space/compact",1,0],
   handleDiagnosticsBundle: ["GET","/api/v1/system/diagnostics-bundle",0,0],
