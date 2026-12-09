@@ -866,6 +866,7 @@ type Router struct {
 	jobsMaxPerApp                int                                                        // 0 means defaultJobsMaxPerApp
 	scheduledTaskRunner          ScheduledTaskRunner                                        // nil is valid: POST .../scheduled-tasks/{id}/run returns 501, same shape as backupRunner above
 	preview                      PreviewService                                             // nil is valid: preview routes return 501 (SetPreview)
+	baseImages                   BaseImageService                                           // nil is valid: base image routes return 501 (SetBaseImages)
 	supplyChain                  SupplyChainService                                         // nil is valid: supply chain routes return 501 (SetSupplyChain)
 	secretScan                   SecretScanService                                          // nil is valid: secret scan routes return 501 (SetSecretScan)
 	pipelineStore                PipelineStore                                              // nil is valid: pipeline routes return 501 (WithPipelines)

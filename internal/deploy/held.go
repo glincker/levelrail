@@ -60,6 +60,8 @@ type HeldRequest struct {
 	CapGrants         map[string][]string `json:"cap_grants,omitempty"`
 	DropUngrantedCaps bool                `json:"drop_ungranted_caps,omitempty"`
 	AllowBindMounts   bool                `json:"allow_bind_mounts,omitempty"`
+	// ForceFresh builds without cache and pulls the base images again.
+	ForceFresh bool `json:"force_fresh,omitempty"`
 	// Retry is set on an automatic retry; it survives the attempt starting, so history can show it.
 	Retry *RetryInfo `json:"retry,omitempty"`
 }

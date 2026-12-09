@@ -903,6 +903,9 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/sourcemaps | AbilityWriteSensitive | handlePutSourceMap |
 | DELETE | /api/v1/apps/{name}/sourcemaps | AbilityWriteSensitive | handleDeleteSourceMaps |
 | GET | /api/v1/apps/{name}/preview-env-exclude | AbilityRead | handleListAppPreviewEnvExcludes |
+| GET | /api/v1/apps/{name}/base-image | AbilityRead | handleGetBaseImage |
+| POST | /api/v1/apps/{name}/base-image/check | AbilityDeploy | handleCheckBaseImage |
+| POST | /api/v1/apps/{name}/base-image/rebuild | AbilityDeploy | handleRebuildBaseImage |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

@@ -402,6 +402,7 @@ func (s *bootState) startMesh() error {
 	previewManager := newPreviewManager(ctx, logger, db, client, agentDataDir, b.ShortName, previewLocalNodeID)
 	apiRouter.SetPreview(previewManager)
 	apiRouter.SetSupplyChain(supplyChainSvc)
+	startBaseImageChecks(ctx, logger, db, supplyChainSvc, apiRouter)
 	apiRouter.SetSecretScan(newSecretScanService(db, logger))
 
 	orphanReaper := newOrphanReaper(db, client, agentRegistry, previewLocalNodeID, instanceID, logger)

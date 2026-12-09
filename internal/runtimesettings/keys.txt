@@ -218,6 +218,10 @@ bad_release.min_window
 bad_release.release_count
 bad_release.settle
 bad_release.worse_ratio_percent
+base_images.check_hours
+base_images.max_checks_per_pass
+base_images.max_scans_per_pass
+base_images.recheck_seconds
 boot.deferred_stages
 boot.event_recheck
 boot.rechecks
@@ -845,7 +849,6 @@ nodes.agent_call_timeout
 nodes.agent_read_timeout
 nodes.agent_slow_retry
 nodes.agent_slow_trip_after
-nodes.stale_route_max_age
 nodes.agent_update_channel
 nodes.agent_update_force_nodes
 nodes.agent_update_health_failures
@@ -870,6 +873,7 @@ nodes.patch_run_history
 nodes.protected_taint_keys
 nodes.scale_in
 nodes.scale_in_idle_minutes
+nodes.stale_route_max_age
 observability.hardware_temp_warn_celsius
 observability.metrics_scrape_enabled
 onboarding.enabled

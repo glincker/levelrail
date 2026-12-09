@@ -1,0 +1,28 @@
+{
+  "title": "基础镜像",
+  "description": "当基础镜像标签变化时，重新构建正在运行的提交。不会自动重建。",
+  "none": "尚未记录基础镜像。下一次 Dockerfile 构建会记录。",
+  "scheduleOff": "定时检查已关闭。",
+  "findings": "严重 {{critical}} 变为 {{newCritical}}，高危 {{high}} 变为 {{newHigh}}",
+  "rebuild": "重新构建",
+  "check": "立即检查",
+  "queued": "重建已排队。",
+  "failed": "请求失败。",
+  "state": {
+    "current": "已是最新",
+    "updated": "基础镜像已更新",
+    "securityFix": "有可用的安全修复",
+    "unchecked": "尚未检查",
+    "rateLimited": "镜像仓库限制了检查频率",
+    "noAccess": "该镜像需要登录镜像仓库，因此不做检查",
+    "unreachable": "无法连接镜像仓库"
+  },
+  "reason": {
+    "noGitSource": "重建需要单一 git 来源。请重新部署。",
+    "unsupportedSource": "此构建并非来自该 git 来源。请重新部署。",
+    "noCommit": "未记录此构建的提交。请重新部署。",
+    "deployPending": "已有部署正在运行或排队。",
+    "protected": "受保护环境：请推送到分支，让部署经过审批。",
+    "noBuilder": "此处未配置构建。"
+  }
+}
