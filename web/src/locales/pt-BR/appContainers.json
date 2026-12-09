@@ -98,5 +98,28 @@
       "credential_file": "Contas ou acesso SSH",
       "scheduled_job": "Tarefa agendada"
     }
+  },
+  "helpers": {
+    "title": "Etapas de inicialização e sidecars",
+    "note": "O estado do contêiner não está disponível no nó deste app.",
+    "kind": {
+      "init": "etapa de inicialização",
+      "sidecar": "sidecar"
+    },
+    "state": {
+      "running": "em execução",
+      "exited": "encerrado",
+      "succeeded": "concluído",
+      "failed": "falhou",
+      "not_run": "não executado",
+      "missing": "sem contêiner",
+      "unknown": "desconhecido"
+    },
+    "exit": "saída {{code}}",
+    "oom": "sem memória",
+    "restarts": "{{total}} reinicializações",
+    "logs": "Logs",
+    "loading": "Carregando logs",
+    "empty": "Nenhuma saída de log mantida para este contêiner."
   }
 }

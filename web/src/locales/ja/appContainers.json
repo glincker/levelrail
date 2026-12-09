@@ -82,5 +82,28 @@
       "credential_file": "アカウントまたはSSHアクセス",
       "scheduled_job": "定期実行ジョブ"
     }
+  },
+  "helpers": {
+    "title": "初期化ステップとサイドカー",
+    "note": "このアプリのノードからコンテナの状態を取得できません。",
+    "kind": {
+      "init": "初期化ステップ",
+      "sidecar": "サイドカー"
+    },
+    "state": {
+      "running": "実行中",
+      "exited": "終了",
+      "succeeded": "成功",
+      "failed": "失敗",
+      "not_run": "未実行",
+      "missing": "コンテナなし",
+      "unknown": "不明"
+    },
+    "exit": "終了コード {{code}}",
+    "oom": "メモリ不足",
+    "restarts": "再起動 {{total}} 回",
+    "logs": "ログ",
+    "loading": "ログを読み込み中",
+    "empty": "このコンテナのログ出力は保存されていません。"
   }
 }

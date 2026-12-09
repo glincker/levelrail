@@ -90,8 +90,11 @@ type AppTarget struct {
 // and JSON tags match exactly, so a response decodes cleanly and a
 // request encodes into exactly what the server expects.
 type AppResource struct {
-	Name  string `json:"name"`
-	Image string `json:"image"`
+	// Helpers and HelpersNote are filled by GetApp only.
+	Helpers     []AppHelper `json:"helpers,omitempty"`
+	HelpersNote string      `json:"helpers_note,omitempty"`
+	Name        string      `json:"name"`
+	Image       string      `json:"image"`
 	// Target is set when the app runs on a connected Kubernetes cluster instead of a local container.
 	Target *AppTarget `json:"target,omitempty"`
 	// RegistryCredential names a stored registry credential, set on create, replaced or cleared on update.

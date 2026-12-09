@@ -1,3 +1,4 @@
+import type { AppHelper } from './appHelpers'
 // Wire type for the app resource, GET/PUT /api/v1/apps/{name} and GET
 // /api/v1/apps (internal/api/apps.go's appResource). Field names mirror
 // the JSON wire shape directly (snake_case for ServiceResources,
@@ -101,6 +102,9 @@ export interface AppTarget {
 }
 
 export interface AppDetail {
+  // Live init step and sidecar state, on the single-app read only.
+  helpers?: AppHelper[]
+  helpers_note?: string
   name: string
   target?: AppTarget
   // Response-only classification, see AppKind.

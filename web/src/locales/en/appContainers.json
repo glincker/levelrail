@@ -90,5 +90,28 @@
       "credential_file": "Accounts or SSH access",
       "scheduled_job": "Scheduled job"
     }
+  },
+  "helpers": {
+    "title": "Init steps and sidecars",
+    "note": "Container state is not available from this app's node.",
+    "kind": {
+      "init": "init step",
+      "sidecar": "sidecar"
+    },
+    "state": {
+      "running": "running",
+      "exited": "exited",
+      "succeeded": "succeeded",
+      "failed": "failed",
+      "not_run": "not run",
+      "missing": "no container",
+      "unknown": "unknown"
+    },
+    "exit": "exit {{code}}",
+    "oom": "out of memory",
+    "restarts": "{{total}} restarts",
+    "logs": "Logs",
+    "loading": "Loading logs",
+    "empty": "No log output kept for this container."
   }
 }

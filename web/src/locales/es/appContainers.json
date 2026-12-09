@@ -90,5 +90,28 @@
       "credential_file": "Cuentas o acceso SSH",
       "scheduled_job": "Tarea programada"
     }
+  },
+  "helpers": {
+    "title": "Pasos de inicio y sidecars",
+    "note": "El estado del contenedor no está disponible en el nodo de esta app.",
+    "kind": {
+      "init": "paso de inicio",
+      "sidecar": "sidecar"
+    },
+    "state": {
+      "running": "en ejecución",
+      "exited": "detenido",
+      "succeeded": "correcto",
+      "failed": "fallido",
+      "not_run": "no ejecutado",
+      "missing": "sin contenedor",
+      "unknown": "desconocido"
+    },
+    "exit": "salida {{code}}",
+    "oom": "sin memoria",
+    "restarts": "{{total}} reinicios",
+    "logs": "Registros",
+    "loading": "Cargando registros",
+    "empty": "No se conserva salida de registro de este contenedor."
   }
 }

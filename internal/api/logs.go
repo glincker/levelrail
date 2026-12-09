@@ -62,6 +62,10 @@ const (
 // handleQueryLogs handles GET /api/v1/apps/{name}/logs; see
 // queryResourceLogs for the shared implementation.
 func (rt *Router) handleQueryLogs(w http.ResponseWriter, r *http.Request) {
+	if q := r.URL.Query(); q.Has(helperKindInit) || q.Has(helperKindSidecar) {
+		rt.handleHelperLogs(w, r)
+		return
+	}
 	rt.queryResourceLogs(w, r, rt.lookupAppResource, "query logs", "app")
 }
 

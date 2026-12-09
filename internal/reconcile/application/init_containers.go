@@ -51,7 +51,7 @@ func (c *Controller) runInitContainers(ctx context.Context, desired *store.Desir
 func (c *Controller) runInitContainer(ctx context.Context, desired *store.DesiredService, name string, command []string, env map[string]string, timeout time.Duration) error {
 	runCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	cname := c.serviceName + processSep + "init-" + name
+	cname := InitContainerName(c.serviceName, name)
 	old, err := c.runtime.InspectByName(runCtx, cname)
 	if err != nil {
 		return fmt.Errorf("inspect old container: %w", err)

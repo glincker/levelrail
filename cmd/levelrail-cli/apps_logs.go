@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"golang.org/x/term"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // stdoutIsTerminal is a variable so tests can stand in for a terminal.
@@ -32,6 +34,10 @@ func tailEntries(entries []logEntryResource, tail int) []logEntryResource {
 func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps logs", "print entries as a JSON array to stdout and nothing else", stderr)
 	var since, from, to, until, outFile, query, service string
+	var helper apiclient.HelperLogQuery
+	fs.StringVar(&helper.Init, "init", "", "read the log of this init step instead of the app")
+	fs.StringVar(&helper.Sidecar, "sidecar", "", "read the log of this sidecar instead of the app")
+	fs.IntVar(&helper.Replica, "replica", 0, "which replica a sidecar log is read from, starting at 0")
 	var tail int
 	var follow, noFollow, collapse bool
 	fs.StringVar(&service, "service", "", "only this service of a multi-service app (reads <app>-<service>)")
@@ -66,9 +72,14 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 	name := serviceAppName(appArg, service)
 
+	helperLog := helper.Init != "" || helper.Sidecar != ""
+	if helperLog && (helper.Init != "" && helper.Sidecar != "" || follow || since != "" || from != "" || to != "" || collapse) {
+		return reportError(stdout, stderr, jsonOut, newValidationError("pass one of --init or --sidecar, without --follow, --since, --from, --to or --collapse"))
+	}
+
 	// A terminal with no search flags wants the live tail; pipes and --json keep the stored-entries output.
 	searching := since != "" || from != "" || to != "" || until != "" || outFile != "" || query != "" || tail != 0 || collapse || of.Query != ""
-	if !follow && !noFollow && !searching && !jsonOut && of.Format != outputJSON && stdoutIsTerminal(stdout) {
+	if !follow && !noFollow && !helperLog && !searching && !jsonOut && of.Format != outputJSON && stdoutIsTerminal(stdout) {
 		follow = true
 	}
 	if follow && noFollow {
@@ -94,12 +105,18 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	entries, err := client.QueryLogsCollapsed(context.Background(), name, fromTime, toTime, query, collapse)
+	var entries []logEntryResource
+	if helperLog {
+		helper.Text, helper.Tail = query, tail
+		entries, err = client.QueryHelperLogs(context.Background(), name, helper)
+	} else {
+		entries, err = client.QueryLogsCollapsed(context.Background(), name, fromTime, toTime, query, collapse)
+	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("query logs for app %q: %w", name, err))
 	}
 	entries = tailEntries(entries, tail)
-	if len(entries) == 0 && !jsonOut {
+	if len(entries) == 0 && !jsonOut && !helperLog {
 		hintBuildingDeploy(client, prog, name, stderr)
 	}
 
@@ -163,6 +180,9 @@ Flags:
   --q string                  full-text search phrase (default: every line in range)
   --tail, -n int         only show the last N entries (client-side)
   --service string       only this service of a multi-service app
+  --init string          log of one init step (names: apps get)
+  --sidecar string       log of one sidecar (names: apps get)
+  --replica int          replica a sidecar log is read from (default 0)
   --collapse               fold runs of identical lines into one entry with a count and time span
   --no-follow            stored entries even on a terminal
   --follow, -f              stream new log lines live until Ctrl+C, instead of a historical search

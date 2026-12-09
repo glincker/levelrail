@@ -27,6 +27,29 @@ func runAppsGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 
 	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
 		printAppHuman(stdout, app)
+		printAppHelpers(stdout, app)
 		printAppNotes(stdout, notes.Description, notes.Notes)
 	})
+}
+
+func printAppHelpers(w io.Writer, app appResource) {
+	if len(app.Helpers) > 0 {
+		_, _ = fmt.Fprintln(w, "Init steps and sidecars:")
+	}
+	for _, h := range app.Helpers {
+		line := fmt.Sprintf("  %-7s %s (replica %d): %s", h.Kind, h.Name, h.Replica, h.State)
+		if h.ExitCode != nil {
+			line += fmt.Sprintf(", exit %d", *h.ExitCode)
+		}
+		if h.OOMKilled {
+			line += ", out of memory"
+		}
+		if h.RestartCount > 0 {
+			line += fmt.Sprintf(", %d restarts", h.RestartCount)
+		}
+		_, _ = fmt.Fprintln(w, line)
+	}
+	if app.HelpersNote != "" {
+		_, _ = fmt.Fprintln(w, "  "+app.HelpersNote)
+	}
 }

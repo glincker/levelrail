@@ -90,5 +90,28 @@
       "credential_file": "Konten oder SSH-Zugang",
       "scheduled_job": "Geplanter Auftrag"
     }
+  },
+  "helpers": {
+    "title": "Init-Schritte und Sidecars",
+    "note": "Der Containerstatus ist auf dem Knoten dieser App nicht verfügbar.",
+    "kind": {
+      "init": "Init-Schritt",
+      "sidecar": "Sidecar"
+    },
+    "state": {
+      "running": "läuft",
+      "exited": "beendet",
+      "succeeded": "erfolgreich",
+      "failed": "fehlgeschlagen",
+      "not_run": "nicht ausgeführt",
+      "missing": "kein Container",
+      "unknown": "unbekannt"
+    },
+    "exit": "Exit {{code}}",
+    "oom": "nicht genug Speicher",
+    "restarts": "{{total}} Neustarts",
+    "logs": "Logs",
+    "loading": "Logs werden geladen",
+    "empty": "Für diesen Container ist keine Logausgabe gespeichert."
   }
 }

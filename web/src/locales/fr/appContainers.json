@@ -98,5 +98,28 @@
       "credential_file": "Comptes ou accès SSH",
       "scheduled_job": "Tâche planifiée"
     }
+  },
+  "helpers": {
+    "title": "Étapes d'initialisation et sidecars",
+    "note": "L'état du conteneur n'est pas disponible sur le nœud de cette application.",
+    "kind": {
+      "init": "étape d'initialisation",
+      "sidecar": "sidecar"
+    },
+    "state": {
+      "running": "en cours",
+      "exited": "arrêté",
+      "succeeded": "réussi",
+      "failed": "échec",
+      "not_run": "non exécuté",
+      "missing": "aucun conteneur",
+      "unknown": "inconnu"
+    },
+    "exit": "code {{code}}",
+    "oom": "mémoire insuffisante",
+    "restarts": "{{total}} redémarrages",
+    "logs": "Journaux",
+    "loading": "Chargement des journaux",
+    "empty": "Aucune sortie de journal conservée pour ce conteneur."
   }
 }

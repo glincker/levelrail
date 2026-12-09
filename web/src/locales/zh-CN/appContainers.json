@@ -82,5 +82,28 @@
       "credential_file": "账户或 SSH 访问",
       "scheduled_job": "计划任务"
     }
+  },
+  "helpers": {
+    "title": "初始化步骤和边车容器",
+    "note": "无法从该应用所在节点获取容器状态。",
+    "kind": {
+      "init": "初始化步骤",
+      "sidecar": "边车"
+    },
+    "state": {
+      "running": "运行中",
+      "exited": "已退出",
+      "succeeded": "成功",
+      "failed": "失败",
+      "not_run": "未运行",
+      "missing": "无容器",
+      "unknown": "未知"
+    },
+    "exit": "退出码 {{code}}",
+    "oom": "内存不足",
+    "restarts": "重启 {{total}} 次",
+    "logs": "日志",
+    "loading": "正在加载日志",
+    "empty": "未保留此容器的日志输出。"
   }
 }
