@@ -17,6 +17,8 @@ export function DeployFailureDetails({ failure }: { failure?: DeployFailure }) {
   const excerptId = useId()
 
   if (!failure?.code && !failure?.log_excerpt) return null
+  // One fix only: a typed build-log hint is more specific than the class-level advice.
+  const fix = failure.fixes?.[0]?.hint || failure.suggested_fix
 
   return (
     <div className="mt-1.5 space-y-1.5">
@@ -33,6 +35,30 @@ export function DeployFailureDetails({ failure }: { failure?: DeployFailure }) {
           </span>
         ) : null}
       </p>
+      {failure.cause ? (
+        <p className="text-sm text-foreground">{failure.cause}</p>
+      ) : null}
+      {fix ? (
+        <p className="text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">
+            {t('failureDetails.fixLabel')}:{' '}
+          </span>
+          {fix}
+          {failure.docs_url ? (
+            <>
+              {' '}
+              <a
+                href={failure.docs_url}
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-foreground"
+              >
+                {t('failureDetails.docs')}
+              </a>
+            </>
+          ) : null}
+        </p>
+      ) : null}
       {failure.log_excerpt ? (
         <div>
           <button

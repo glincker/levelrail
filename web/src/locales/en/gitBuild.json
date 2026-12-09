@@ -114,7 +114,9 @@
   "failureDetails": {
     "classLabel": "Failure class",
     "failedAt": "Failed at {{step}}",
-    "excerpt": "Error excerpt"
+    "excerpt": "Error excerpt",
+    "fixLabel": "Fix",
+    "docs": "Read the guide"
   },
   "failureAlsoMatched": "Also matched: {{codes}}",
   "workspace": {
