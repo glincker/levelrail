@@ -225,6 +225,44 @@
       ]
     },
     {
+      "id": "app-request-capture",
+      "route": "/apps/storefront-web/requests",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-request-capture.png",
+      "globs": [
+        "web/src/routes/apps/$name/requests.tsx",
+        "web/src/components/apps/Request*.tsx",
+        "scripts/screenshots/stub_shots.py"
+      ]
+    },
+    {
+      "id": "app-env-versions",
+      "route": "/apps/storefront-web/environment",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-env-versions.png",
+      "globs": [
+        "web/src/routes/apps/$name/environment.tsx",
+        "web/src/components/env/EnvHealthCard.tsx",
+        "web/src/components/env/EnvRevisionsSection.tsx",
+        "scripts/screenshots/stub_shots.py"
+      ]
+    },
+    {
+      "id": "database-branches",
+      "route": "/databases/pg-main/branches",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/database-branches.png",
+      "globs": [
+        "web/src/routes/databases/$name/branches.tsx",
+        "web/src/components/databases/home/BranchesPage.tsx",
+        "web/src/components/databases/home/MaskingRulesCard.tsx",
+        "scripts/screenshots/stub_shots.py"
+      ]
+    },
+    {
       "id": "app-processes",
       "route": "/apps/checkout-worker/services",
       "viewport": "1440x900",

@@ -103,11 +103,21 @@ scripts/screenshots/refresh.sh --files web/src/components/NodesTable.tsx --dry-r
 
 A run starts one demo control plane per scenario and one browser session per theme through `capture-demo.sh` with `ONLY=<ids>`, and replaces the PNGs (dark and `-light`) in place. `--preview DIR` also writes `before/`, `after/` (resized, stripped, size capped by `PREVIEW_WIDTH` and `PREVIEW_MAX_KB`) and `preview.md`, a table with one row per id to paste into a PR description. Demo data only. The disk guard stays: the script refuses below 7 percent free, and writes only to `docs/assets/screenshots`, the hash sidecar and the preview dir. Add the globs for a new screen to the manifest when you add it to `shots-demo.yml`.
 
+### Before a release
+
+```sh
+scripts/screenshots/refresh.sh --check                      # base: merge base with origin/main
+scripts/screenshots/refresh.sh --check origin/release/x     # explicit base
+```
+
+It is `--changed --dry-run` with an exit code: 1 when a screen's sources changed since its last capture (the ids are printed), 0 otherwise. Recapture with `refresh.sh --ids <ids>` and commit the images with `manifest.hashes.json`. A screen with no stored hash counts as stale once its sources change. There is no CI job for this.
+
 ## Files
 
 - `scripts/screenshots/shots.yml`: the `shot-scraper multi` config, one entry per PNG.
 - `scripts/screenshots/login_state.py`: logs into a running control plane through the real login form and saves the session as a Playwright storage state file, reused across every shot.
 - `scripts/screenshots/capture.sh`: orchestrates the whole pipeline.
+- `scripts/screenshots/stub_shots.py`: demo views whose sensitive responses are stubbed in the browser, run by `capture-demo.sh`.
 - `scripts/screenshots/leak_check.py`: scans the shot pages for real identifiers and error pages before capture.
 
 ## Screens that need more than one node
@@ -129,4 +139,4 @@ If you lose access to the admin account on a cluster you own, `sudo APP_DATA_DIR
 
 ## Shot list
 
-`scripts/screenshots/shots-demo.yml` shoots full pages at 1440x900 so side panels and wide grids show. New names: `new-app-wizard` (/apps/new) and `settings-hub` (/settings). Rejected in the demo: databases and the engine picker (empty), backups, the Add node dialog (writes are blocked). Per feature: `app-requests`, `app-processes`, `app-environment`, `app-volumes`, `accept-invite`, `reset-password`. Views that need the `read:sensitive` ability (request capture, variable versions, database branches and masking rules) cannot be shot in the demo.
+`scripts/screenshots/shots-demo.yml` shoots full pages at 1440x900 so side panels and wide grids show. New names: `new-app-wizard` (/apps/new) and `settings-hub` (/settings). Rejected in the demo: databases and the engine picker (empty), backups, the Add node dialog (writes are blocked). Per feature: `app-requests`, `app-processes`, `app-environment`, `app-volumes`, `accept-invite`, `reset-password`. `app-request-capture`, `app-env-versions` and `database-branches` show data the demo account may not read (`read:sensitive`). `stub_shots.py` answers only those GET requests inside the capture browser with fictional data, so the server and demo permissions are unchanged. Add a view there, not by widening the demo role.

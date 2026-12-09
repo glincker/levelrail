@@ -2,6 +2,7 @@ package demo
 
 import (
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
@@ -94,7 +95,8 @@ func (t *telemetrySeeder) volumeGrowth() error {
 	var out []telemetry.Sample
 	for _, at := range t.grid() {
 		days := float64(historyDays) - t.anchor.Sub(at).Hours()/24
-		used := (1.2 + 0.19*days + 0.04*float64(t.rng.intn(5))) * gib
+		// Monotonic on purpose: per-sample jitter reads as noise on the chart.
+		used := (1.2 + 0.19*days + 0.08*math.Sin(days)) * gib
 		out = append(out,
 			telemetry.Sample{ResourceID: id, Metric: alerting.MetricVolumeUsedBytes, Timestamp: at, Value: used},
 			telemetry.Sample{ResourceID: id, Metric: alerting.MetricVolumeTotalBytes, Timestamp: at, Value: 10 * gib})

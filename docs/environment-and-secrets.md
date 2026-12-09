@@ -150,6 +150,11 @@ The Environment tab shows a Variable health card. It flags empty values, plain v
 
 Every edit also records which variables were added, changed or removed, by whom and when, shown under Recent changes and by `apps env history <name>`. Values are never recorded, only names, so the history is safe to share. It keeps the newest 1000 changes per app.
 
+Earlier versions of the plain variables are listed under the history, each with a Restore button that first shows which names will change.
+
+<img src="/assets/screenshots/app-env-versions-light.png" alt="Levelrail Variable health card with earlier variable versions and their Restore buttons" className="block dark:hidden" />
+<img src="/assets/screenshots/app-env-versions.png" alt="Levelrail Variable health card with earlier variable versions and their Restore buttons" className="hidden dark:block" />
+
 ## Output masking
 
 The control plane also hides stored secret values in what it writes out. Each known value is replaced with `[redacted]` in app and container logs (when stored and when read back), deploy and build output, audit log rows, alert history and notification delivery errors, and the control plane's own logs.

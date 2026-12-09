@@ -13,6 +13,9 @@ It is not the git webhook delivery log, and `apps requests <app>` without a verb
 <img src="/assets/screenshots/app-requests-light.png" alt="Levelrail Requests tab listing the most recent requests through the edge with status, path and duration" className="block dark:hidden" />
 <img src="/assets/screenshots/app-requests.png" alt="Levelrail Requests tab listing the most recent requests through the edge with status, path and duration" className="hidden dark:block" />
 
+<img src="/assets/screenshots/app-request-capture-light.png" alt="Levelrail request capture running on an app, with recorded requests, their status and duration" className="block dark:hidden" />
+<img src="/assets/screenshots/app-request-capture.png" alt="Levelrail request capture running on an app, with recorded requests, their status and duration" className="hidden dark:block" />
+
 In the dashboard, open the app's Requests tab. The Request inspector card starts and stops a capture, lists the requests and opens each one with its masked headers and body, where you can also replay it.
 
 ```bash

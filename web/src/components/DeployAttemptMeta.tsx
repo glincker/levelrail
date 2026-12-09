@@ -10,6 +10,7 @@ import { formatDateTime } from '@/lib/formatDate'
 function durationSuffix(attempt: DeployAttempt): string {
   // A promote or rollback copies a finished build, so it has no duration of its own.
   if (deployCopyOf(attempt)) return ''
+  if (!attempt.finished_at && attempt.status !== 'running') return ''
   if (attempt.finished_at) {
     const ms =
       new Date(attempt.finished_at).getTime() -

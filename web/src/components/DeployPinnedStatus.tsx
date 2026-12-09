@@ -34,7 +34,9 @@ export function DeployPinnedStatus({
   const parts = [
     DEPLOY_ATTEMPT_STATUS_LABEL[attempt.status],
     stageLabel,
-    formatDeployDuration(attempt.started_at, attempt.finished_at),
+    attempt.finished_at || attempt.status === 'running'
+      ? formatDeployDuration(attempt.started_at, attempt.finished_at)
+      : undefined,
   ].filter((p): p is string => Boolean(p))
   return (
     <p

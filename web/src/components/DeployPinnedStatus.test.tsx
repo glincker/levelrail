@@ -45,6 +45,13 @@ describe('DeployPinnedStatus', () => {
     ).toHaveAttribute('href', '/logs/dep_1')
   })
 
+  it('does not call a queued attempt running', () => {
+    renderStatus({ ...base, status: 'queued', finished_at: undefined })
+    expect(screen.getByTestId('deploy-pinned-status')).toHaveTextContent(
+      /^Queued$/,
+    )
+  })
+
   it('has no failing log link for a successful attempt', () => {
     renderStatus({ ...base, status: 'succeeded' })
     expect(screen.queryByRole('link')).toBeNull()

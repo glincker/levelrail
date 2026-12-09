@@ -309,6 +309,9 @@ Limits of the remote copy:
 
 Masking rules replace column values in a copy before any app can connect to it. The source database is never changed.
 
+<img src="/assets/screenshots/database-branches-light.png" alt="Levelrail database Branches page with the branch tree and the masking rules editor" className="block dark:hidden" />
+<img src="/assets/screenshots/database-branches.png" alt="Levelrail database Branches page with the branch tree and the masking rules editor" className="hidden dark:block" />
+
 ```sh
 levelrail-cli databases masking set <database> --rule users.email=fake_email --rule users.phone=null
 levelrail-cli databases branch create <database> <new-name> --mode anonymized
