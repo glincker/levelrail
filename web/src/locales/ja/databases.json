@@ -568,6 +568,27 @@
         "searchPlaceholder": "保存済みと履歴を検索",
         "noMatch": "検索に一致するものはありません。",
         "openInTab": "新しいタブで開く"
+      },
+      "watch": {
+        "toggle": "監視して通知",
+        "every": "間隔",
+        "when": "最初のセルが次の条件のとき通知",
+        "threshold": "数値",
+        "save": "監視を開始",
+        "stop": "監視を停止",
+        "saved": "監視を保存しました。",
+        "condition": {
+          "above": "より大きい",
+          "below": "より小さい",
+          "equals": "等しい",
+          "changes": "前回の実行から変化した"
+        },
+        "status": {
+          "pending": "最初の実行を待っています。",
+          "ok": "正常です。最初のセルは{{value}}です。",
+          "firing": "通知中です。最初のセルは{{value}}です。",
+          "error": "測定できませんでした: {{reason}}。"
+        }
       }
     },
     "keys": {

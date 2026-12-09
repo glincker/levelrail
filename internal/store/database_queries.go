@@ -193,9 +193,14 @@ func (db *DB) ListDatabaseSavedQueries(ctx context.Context, database, principalT
 	return out, nil
 }
 
-// DeleteDatabaseSavedQuery removes one of the caller's saved queries.
+// DeleteDatabaseSavedQuery removes one of the caller's saved queries and its watch in one transaction.
 func (db *DB) DeleteDatabaseSavedQuery(ctx context.Context, database, principalType, principalID, id string) error {
-	res, err := db.ExecContext(ctx, `
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete saved query %q: begin: %w", id, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `
 		DELETE FROM database_saved_queries WHERE id = ? AND database_name = ? AND principal_type = ? AND principal_id = ?
 	`, id, database, principalType, principalID)
 	if err != nil {
@@ -203,6 +208,13 @@ func (db *DB) DeleteDatabaseSavedQuery(ctx context.Context, database, principalT
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrSavedQueryNotFound
+	}
+	// A watch without its query could never run, so it goes with it.
+	if _, err := tx.ExecContext(ctx, `DELETE FROM database_query_watches WHERE saved_query_id = ?`, id); err != nil {
+		return fmt.Errorf("store: delete watch of saved query %q: %w", id, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: delete saved query %q: commit: %w", id, err)
 	}
 	return nil
 }

@@ -266,6 +266,7 @@ func (s *bootState) startAlerting() {
 	wireVolumeUsage(ctx, alertingEngine, client, db, telemetryDB, volumeInterval, logger)
 	alertingEngine.SetEmailDelivery(db)
 	alertingEngine.SetCleanup(apiRouter)
+	alertingEngine.SetQueryWatches(apiRouter)
 	alertingEngine.SetDatabaseHealth(apiRouter)
 	alertingEngine.SetDatabaseAlerts(apiRouter, apiRouter.DatabaseAlertPolicy)
 	if src := s.deployDispatcher.Outcomes(); src != nil {

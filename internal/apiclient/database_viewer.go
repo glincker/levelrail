@@ -240,3 +240,35 @@ func (c *Client) GetRedisSlowlog(ctx context.Context, name string) (RedisSlowlog
 func (c *Client) GetRedisClients(ctx context.Context, name string) (RedisClients, error) {
 	return getJSON[RedisClients](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/redis/clients")
 }
+
+// DatabaseQueryWatch is one row of GET /databases/{name}/query-watches.
+type DatabaseQueryWatch struct {
+	SavedQueryID   string   `json:"saved_query_id"`
+	SavedQueryName string   `json:"saved_query_name"`
+	Interval       string   `json:"interval"`
+	Condition      string   `json:"condition"`
+	Threshold      float64  `json:"threshold"`
+	Enabled        bool     `json:"enabled"`
+	State          string   `json:"state"`
+	LastValue      *float64 `json:"last_value,omitempty"`
+	LastError      string   `json:"last_error,omitempty"`
+	LastRunAt      string   `json:"last_run_at,omitempty"`
+}
+
+// ListDatabaseQueryWatches calls GET /api/v1/databases/{name}/query-watches.
+func (c *Client) ListDatabaseQueryWatches(ctx context.Context, name string) ([]DatabaseQueryWatch, error) {
+	return getJSON[[]DatabaseQueryWatch](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/query-watches")
+}
+
+// PutDatabaseQueryWatch calls PUT /api/v1/databases/{name}/saved-queries/{id}/watch.
+func (c *Client) PutDatabaseQueryWatch(ctx context.Context, name, id, interval, condition string, threshold float64) (DatabaseQueryWatch, error) {
+	var out DatabaseQueryWatch
+	body := map[string]any{"interval": interval, "condition": condition, "threshold": threshold}
+	err := c.do(ctx, http.MethodPut, "/api/v1/databases/"+PathEscape(name)+"/saved-queries/"+PathEscape(id)+"/watch", body, &out)
+	return out, err
+}
+
+// DeleteDatabaseQueryWatch calls DELETE /api/v1/databases/{name}/saved-queries/{id}/watch.
+func (c *Client) DeleteDatabaseQueryWatch(ctx context.Context, name, id string) error {
+	return c.del(ctx, "/api/v1/databases/"+PathEscape(name)+"/saved-queries/"+PathEscape(id)+"/watch")
+}

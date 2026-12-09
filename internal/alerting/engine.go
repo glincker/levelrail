@@ -150,6 +150,7 @@ type Engine struct {
 
 	emailDelivery EmailDeliverySource
 	cleanup       CleanupSource
+	queryWatches  QueryWatchSource
 
 	// volumes and volumeThreshold back kind=volume_usage rules; the threshold is read per tick so a runtime setting change applies live.
 	volumes         VolumeSource
@@ -310,6 +311,9 @@ func (e *Engine) SetVersionSkew(settings VersionSkewSettingsSource, fetchers upg
 
 // SetEmailDelivery enables kind=email_delivery_failing rules.
 func (e *Engine) SetEmailDelivery(src EmailDeliverySource) { e.emailDelivery = src }
+
+// SetQueryWatches enables kind=query_watch rules.
+func (e *Engine) SetQueryWatches(src QueryWatchSource) { e.queryWatches = src }
 
 // SetCleanup enables kind=cleanup_failing rules.
 func (e *Engine) SetCleanup(src CleanupSource) { e.cleanup = src }
@@ -887,6 +891,15 @@ func (e *Engine) Tick(ctx context.Context) error {
 				continue
 			}
 			next, backupMissingNoticeText, err = EvaluateEmailDeliveryFailing(ctx, e.emailDelivery, r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
+		case KindQueryWatch:
+			if e.queryWatches == nil {
+				continue
+			}
+			next, backupMissingNoticeText, err = EvaluateQueryWatch(ctx, e.queryWatches, r, now)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue

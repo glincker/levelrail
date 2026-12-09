@@ -448,6 +448,12 @@ database_viewer.max_sql_bytes
 database_viewer.query_timeout
 database_viewer.queue_wait_ms
 database_viewer.schema_max_rows
+database_viewer.watch_max_per_database
+database_viewer.watch_max_rows
+database_viewer.watch_max_runs_per_pass
+database_viewer.watch_min_interval
+database_viewer.watch_pass_budget
+database_viewer.watch_timeout
 databases.advisor_cache_hit_min_ratio
 databases.advisor_cache_seconds
 databases.advisor_dead_tuple_ratio
@@ -845,7 +851,6 @@ nodes.agent_call_timeout
 nodes.agent_read_timeout
 nodes.agent_slow_retry
 nodes.agent_slow_trip_after
-nodes.stale_route_max_age
 nodes.agent_update_channel
 nodes.agent_update_force_nodes
 nodes.agent_update_health_failures
@@ -870,6 +875,7 @@ nodes.patch_run_history
 nodes.protected_taint_keys
 nodes.scale_in
 nodes.scale_in_idle_minutes
+nodes.stale_route_max_age
 observability.hardware_temp_warn_celsius
 observability.metrics_scrape_enabled
 onboarding.enabled

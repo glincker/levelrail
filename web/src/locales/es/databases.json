@@ -572,6 +572,27 @@
         "searchPlaceholder": "Buscar en guardadas e historial",
         "noMatch": "Nada coincide con tu búsqueda.",
         "openInTab": "Abrir en una pestaña nueva"
+      },
+      "watch": {
+        "toggle": "Vigilar y avisar",
+        "every": "Cada",
+        "when": "Avisar cuando la primera celda sea",
+        "threshold": "Número",
+        "save": "Empezar a vigilar",
+        "stop": "Dejar de vigilar",
+        "saved": "Vigilancia guardada.",
+        "condition": {
+          "above": "mayor que",
+          "below": "menor que",
+          "equals": "igual a",
+          "changes": "distinto de la última ejecución"
+        },
+        "status": {
+          "pending": "Esperando la primera ejecución.",
+          "ok": "Todo bien. La primera celda es {{value}}.",
+          "firing": "Alerta. La primera celda es {{value}}.",
+          "error": "No se pudo medir: {{reason}}."
+        }
       }
     },
     "keys": {

@@ -30,6 +30,7 @@ func databasesSavedQueriesUsage(prog string) string {
   %[1]s databases saved-queries list <database> [--width N] [flags]
   %[1]s databases saved-queries add <database> --name N (--sql "..." | --sql-file F) [flags]
   %[1]s databases saved-queries delete <database> <id> --yes [flags]
+  %[1]s databases saved-queries watch|unwatch|watches <database> ...   alert on the first cell of a query
 
 Saved queries belong to the calling user. A statement may be at most 64 KiB.
 `, prog)
@@ -121,6 +122,12 @@ func runDatabasesSavedQueries(prog string, args []string, stdout, stderr io.Writ
 		return runSavedQueriesAdd(prog, rest, stdout, stderr, lookupEnv)
 	case "delete":
 		return runSavedQueriesDelete(prog, rest, stdout, stderr, lookupEnv)
+	case "watch":
+		return runSavedQueriesWatch(prog, rest, stdout, stderr, lookupEnv)
+	case "unwatch":
+		return runSavedQueriesUnwatch(prog, rest, stdout, stderr, lookupEnv)
+	case "watches":
+		return runSavedQueriesWatches(prog, rest, stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown databases saved-queries subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, databasesSavedQueriesUsage(prog))

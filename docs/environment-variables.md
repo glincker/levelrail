@@ -918,6 +918,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DB_QUERY_TIMEOUT` | [`database_viewer.query_timeout`](/runtime-settings#observability) | `15s` |
 | `APP_DB_VIEWER_QUEUE_WAIT_MS` | [`database_viewer.queue_wait_ms`](/runtime-settings#observability) | `2000` |
 | `APP_DB_SCHEMA_MAX_ROWS` | [`database_viewer.schema_max_rows`](/runtime-settings#observability) | `5000` |
+| `APP_DB_WATCH_MAX_PER_DATABASE` | [`database_viewer.watch_max_per_database`](/runtime-settings#observability) | `10` |
+| `APP_DB_WATCH_MAX_ROWS` | [`database_viewer.watch_max_rows`](/runtime-settings#observability) | `1` |
+| `APP_DB_WATCH_MAX_RUNS_PER_PASS` | [`database_viewer.watch_max_runs_per_pass`](/runtime-settings#observability) | `5` |
+| `APP_DB_WATCH_MIN_INTERVAL` | [`database_viewer.watch_min_interval`](/runtime-settings#observability) | `1m` |
+| `APP_DB_WATCH_PASS_BUDGET` | [`database_viewer.watch_pass_budget`](/runtime-settings#observability) | `30s` |
+| `APP_DB_WATCH_TIMEOUT` | [`database_viewer.watch_timeout`](/runtime-settings#observability) | `10s` |
 | `APP_DYNAMODB_DESCRIBE_TABLES_MAX` | [`databases.dynamodb.describe_tables_max`](/runtime-settings#observability) | `25` |
 | `APP_DYNAMODB_PAGE_ITEMS` | [`databases.dynamodb.page_items`](/runtime-settings#observability) | `50` |
 | `APP_DYNAMODB_PAGE_ITEMS_MAX` | [`databases.dynamodb.page_items_max`](/runtime-settings#observability) | `500` |

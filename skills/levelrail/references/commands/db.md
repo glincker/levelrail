@@ -293,13 +293,14 @@ usage: levelrail-cli databases redis info|slowlog|clients <name> [--json]
 
 ## levelrail-cli db saved-queries
 
-Subcommands: add, delete, list
+Subcommands: add, delete, list, unwatch, watch, watches
 
 ```
 Usage:
   levelrail-cli databases saved-queries list <database> [--width N] [flags]
   levelrail-cli databases saved-queries add <database> --name N (--sql "..." | --sql-file F) [flags]
   levelrail-cli databases saved-queries delete <database> <id> --yes [flags]
+  levelrail-cli databases saved-queries watch|unwatch|watches <database> ...   alert on the first cell of a query
 
 Saved queries belong to the calling user. A statement may be at most 64 KiB.
 ```

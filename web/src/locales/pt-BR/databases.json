@@ -576,6 +576,27 @@
         "searchPlaceholder": "Buscar nas salvas e no histórico",
         "noMatch": "Nada corresponde à sua busca.",
         "openInTab": "Abrir em uma nova aba"
+      },
+      "watch": {
+        "toggle": "Monitorar e alertar",
+        "every": "A cada",
+        "when": "Alertar quando a primeira célula for",
+        "threshold": "Número",
+        "save": "Começar a monitorar",
+        "stop": "Parar de monitorar",
+        "saved": "Monitoramento salvo.",
+        "condition": {
+          "above": "maior que",
+          "below": "menor que",
+          "equals": "igual a",
+          "changes": "diferente da última execução"
+        },
+        "status": {
+          "pending": "Aguardando a primeira execução.",
+          "ok": "Tudo certo. A primeira célula é {{value}}.",
+          "firing": "Alerta. A primeira célula é {{value}}.",
+          "error": "Não foi possível medir: {{reason}}."
+        }
       }
     },
     "keys": {

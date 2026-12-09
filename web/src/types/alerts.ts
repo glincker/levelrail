@@ -56,6 +56,7 @@ export type AlertRuleKind =
   | 'budget_threshold'
   | 'email_delivery_failing'
   | 'cleanup_failing'
+  | 'query_watch'
   | 'deploy_failed'
   | 'monitor_down'
   | 'monitor_unknown'

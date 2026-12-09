@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2714 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2717 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -994,6 +994,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/databases/{name}/query", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseQuery", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/databases/{name}/query-history", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleClearDatabaseQueryHistory", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/query-history", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleListDatabaseQueryHistory", Description: ""},
+	{Method: "GET", Path: "/api/v1/databases/{name}/query-watches", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleListDatabaseQueryWatches", Description: "Lists your watched saved queries of a database with their state, never the statement. Administrators see all."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/query/write", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseQueryWrite", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/redis/clients", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetRedisClients", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/redis/info", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetRedisInfo", Description: ""},
@@ -1005,6 +1006,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/databases/{name}/saved-queries", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleListDatabaseSavedQueries", Description: ""},
 	{Method: "POST", Path: "/api/v1/databases/{name}/saved-queries", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleSaveDatabaseQuery", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/databases/{name}/saved-queries/{id}", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleDeleteDatabaseSavedQuery", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/databases/{name}/saved-queries/{id}/watch", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleDeleteDatabaseQueryWatch", Description: "Stops watching a saved query and clears its alert state. Only the watch owner or an administrator may."},
+	{Method: "PUT", Path: "/api/v1/databases/{name}/saved-queries/{id}/watch", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handlePutDatabaseQueryWatch", Description: "Watches one of your saved queries on an interval and alerts when its first cell meets a condition."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/schema", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseSchema", Description: "Database viewer: row data and SQL are sensitive, so reads are AbilityReadSensitive; the write console is AbilityRoot (admin only)."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/sleep", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseSleep", Description: "Sleep and wake (database_sleep.go): sleeping stops the database, so it matches stop; wake stays on Deploy."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/sleep/now", Ability: "AbilityWriteSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleSleepDatabaseNow", Description: ""},

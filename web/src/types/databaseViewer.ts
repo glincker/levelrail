@@ -135,6 +135,21 @@ export interface DbSavedQuery {
   created_at: string
 }
 
+export type QueryWatchCondition = 'above' | 'below' | 'equals' | 'changes'
+
+export interface DbQueryWatch {
+  saved_query_id: string
+  saved_query_name: string
+  interval: string
+  condition: QueryWatchCondition
+  threshold: number
+  enabled: boolean
+  state: 'pending' | 'ok' | 'firing' | 'error'
+  last_value?: number
+  last_error?: string
+  last_run_at?: string
+}
+
 export interface RedisKey {
   key: string
   type: string
