@@ -42,6 +42,7 @@ export const NAMESPACES = [
   'stackSync',
   'statusPage',
   'migration',
+  'migrationSafety',
   'migrate',
   'domains',
   'attention',

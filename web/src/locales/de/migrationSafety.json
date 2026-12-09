@@ -1,0 +1,29 @@
+{
+  "title": "Migrationssicherheit",
+  "mode": "Beim Deployment: {{mode}}",
+  "modes": {
+    "off": "Aus",
+    "warn": "Warnen",
+    "block": "Blockieren"
+  },
+  "modeHelp": {
+    "off": "Pre-Deploy-Befehle werden nicht geprüft.",
+    "warn": "Riskante Migrationen werden beim Deployment vermerkt, es läuft trotzdem.",
+    "block": "Deployments mit riskanten Migrationen werden abgelehnt."
+  },
+  "change": "Modus ändern",
+  "sql": "Zu prüfendes Migrations-SQL",
+  "sqlHint": "Das SQL wird nur geprüft, nie ausgeführt oder gespeichert.",
+  "dialect": "Dialekt",
+  "check": "SQL prüfen",
+  "checking": "Wird geprüft...",
+  "clean": "Keine riskanten Anweisungen gefunden.",
+  "truncated": "Weitere Befunde werden nicht angezeigt.",
+  "severity": {
+    "critical": "Kritisch",
+    "warn": "Warnung"
+  },
+  "line": "Zeile {{line}}",
+  "safer": "Sicherer: {{safer}}",
+  "blockedTitle": "Die Migrationssicherheit hat dieses Deployment gestoppt"
+}

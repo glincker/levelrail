@@ -29,6 +29,7 @@ import {
   type StatusIncident,
 } from '../queries/statusPage'
 import { formatDateTime } from '@/lib/formatDate'
+import { StatusTemplateBar } from './StatusTemplateBar'
 
 const IMPACTS: IncidentImpact[] = ['none', 'minor', 'major', 'critical']
 
@@ -41,6 +42,7 @@ function CreateIncidentForm() {
   const [starts, setStarts] = useState('')
   const [ends, setEnds] = useState('')
   const [picked, setPicked] = useState<string[]>([])
+  const [status, setStatus] = useState('')
   const { data: components } = useStatusComponents()
   const create = useCreateStatusIncident()
 
@@ -50,6 +52,7 @@ function CreateIncidentForm() {
     setStarts('')
     setEnds('')
     setPicked([])
+    setStatus('')
   }
 
   return (
@@ -61,7 +64,7 @@ function CreateIncidentForm() {
           {
             kind,
             title: title.trim(),
-            status: '',
+            status: kind === 'incident' ? status : '',
             impact: kind === 'maintenance' ? 'none' : impact,
             component_ids: picked,
             body: body.trim() || undefined,
@@ -77,6 +80,17 @@ function CreateIncidentForm() {
         )
       }}
     >
+      {kind === 'incident' ? (
+        <StatusTemplateBar
+          draft={{ title, status, impact, body }}
+          onApply={(tpl) => {
+            setTitle(tpl.title)
+            setStatus(tpl.status)
+            setImpact(tpl.impact)
+            setBody(tpl.body)
+          }}
+        />
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field>
           <FieldLabel htmlFor="si-kind">{t('incidents.type')}</FieldLabel>

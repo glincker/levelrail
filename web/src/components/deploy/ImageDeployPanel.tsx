@@ -28,6 +28,7 @@ import {
 import { PendingChangesCard } from './PendingChangesCard'
 import { ProtectedDeployNotice } from './ProtectedDeployNotice'
 import { useDeployActions } from './useDeployActions'
+import { MigrationBlockedNotice } from './MigrationBlockedNotice'
 
 const MAX_TAG_SUGGESTIONS = 6
 
@@ -197,6 +198,8 @@ export function ImageDeployPanel({
           onAcknowledgedChange={setAck}
         />
       ) : null}
+
+      <MigrationBlockedNotice error={actions.imageError} />
 
       <Button
         type="submit"

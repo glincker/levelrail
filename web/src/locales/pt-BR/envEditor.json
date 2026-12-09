@@ -253,9 +253,10 @@
   "previewExclude": {
     "label": "Manter fora das prévias",
     "exclude": "Manter fora",
-    "include": "Permitir de novo",
     "excluded": "{{key}} fica fora das novas prévias",
     "included": "{{key}} é copiado para as novas prévias",
-    "hint": "Vale para as prévias criadas a partir de agora. Só as alterações feitas aqui aparecem na lista."
+    "hint": "Vale para prévias criadas a partir de agora. Remova um nome para copiá-lo novamente.",
+    "current": "Excluídas agora:",
+    "none": "Todas as variáveis são copiadas para novas prévias."
   }
 }

@@ -5,9 +5,11 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { RemovableChip } from '@/components/ui/removable-chip'
 import { toast } from '@/components/ui/toast'
-import { useSetPreviewEnvExclude } from '../queries/appPreviewEnv'
+import {
+  usePreviewEnvExcludes,
+  useSetPreviewEnvExclude,
+} from '../queries/appPreviewEnv'
 
-// No endpoint lists the excluded keys, so only changes made here are shown as state.
 export function PreviewEnvExcludeRow({
   appName,
   keys,
@@ -18,21 +20,18 @@ export function PreviewEnvExcludeRow({
   const { t } = useTranslation('envEditor', { keyPrefix: 'previewExclude' })
   const mutation = useSetPreviewEnvExclude(appName)
   const [selected, setSelected] = useState('')
-  const [keptOut, setKeptOut] = useState<string[]>([])
+  const excludes = usePreviewEnvExcludes(appName)
+  const keptOut = excludes.data ?? []
   const sorted = [...keys].sort()
   const key = sorted.includes(selected) ? selected : (sorted[0] ?? '')
 
-  if (key === '') return null
+  if (key === '' && keptOut.length === 0) return null
 
   const apply = (target: string, exclude: boolean) => {
     mutation.mutate(
       { key: target, exclude },
       {
         onSuccess: () => {
-          setKeptOut((prev) => {
-            const rest = prev.filter((k) => k !== target)
-            return exclude ? [...rest, target] : rest
-          })
           toast.add({
             title: t(exclude ? 'excluded' : 'included', { key: target }),
             type: 'success',
@@ -62,24 +61,23 @@ export function PreviewEnvExcludeRow({
           type="button"
           size="sm"
           writeAction
-          disabled={mutation.isPending}
+          disabled={mutation.isPending || key === '' || keptOut.includes(key)}
           onClick={() => apply(key, true)}
         >
           {t('exclude')}
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          writeAction
-          disabled={mutation.isPending}
-          onClick={() => apply(key, false)}
-        >
-          {t('include')}
-        </Button>
       </div>
+      {excludes.isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {excludes.error.message}
+        </p>
+      ) : null}
+      {excludes.isSuccess && keptOut.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('none')}</p>
+      ) : null}
       {keptOut.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium">{t('current')}</span>
           {keptOut.map((k) => (
             <RemovableChip key={k} label={k} onRemove={() => apply(k, false)} />
           ))}

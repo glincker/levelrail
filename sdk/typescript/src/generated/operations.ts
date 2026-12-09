@@ -554,6 +554,7 @@ export const operations = {
   handlePreflightApp: ["POST","/api/v1/apps/{name}/preflight",1,0],
   handleGetPreview: ["GET","/api/v1/apps/{name}/preview",0,0],
   handlePutPreview: ["PUT","/api/v1/apps/{name}/preview",1,0],
+  handleListAppPreviewEnvExcludes: ["GET","/api/v1/apps/{name}/preview-env-exclude",0,0],
   SetAppPreviewEnvExcludePutapiv1appsnamepreviewenvexcludekey: ["PUT","/api/v1/apps/{name}/preview-env-exclude/{key}",1,0],
   handleSetAppPreviewEnvExclude: ["DELETE","/api/v1/apps/{name}/preview-env-exclude/{key}",0,0],
   handleSetAppPreviewEnvOverride: ["PUT","/api/v1/apps/{name}/preview-env/{key}",1,0],

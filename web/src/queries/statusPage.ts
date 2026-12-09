@@ -91,6 +91,7 @@ export const statusPageKeys = {
   groups: () => [...statusPageKeys.all, 'groups'] as const,
   incidents: () => [...statusPageKeys.all, 'incidents'] as const,
   preview: () => [...statusPageKeys.all, 'preview'] as const,
+  templates: () => [...statusPageKeys.all, 'templates'] as const,
 }
 
 async function request<T>(
@@ -195,6 +196,45 @@ export function useDeleteStatusComponent() {
 export function useCreateStatusIncident() {
   return useStatusMutation((i: StatusIncident) =>
     request<StatusIncident>('/incidents', 'create incident', send('POST', i)),
+  )
+}
+
+export interface StatusIncidentTemplate {
+  id?: string
+  name: string
+  title: string
+  status: string
+  impact: IncidentImpact
+  body: string
+}
+
+const templates = '/incident-templates'
+
+export function useStatusTemplates() {
+  return useQuery({
+    queryKey: statusPageKeys.templates(),
+    queryFn: () =>
+      request<StatusIncidentTemplate[]>(templates, 'list incident templates'),
+  })
+}
+
+export function useSaveStatusTemplate() {
+  return useStatusMutation(({ id, ...body }: StatusIncidentTemplate) =>
+    request<StatusIncidentTemplate>(
+      id ? `${templates}/${encodeURIComponent(id)}` : templates,
+      'save incident template',
+      send(id ? 'PUT' : 'POST', body),
+    ),
+  )
+}
+
+export function useDeleteStatusTemplate() {
+  return useStatusMutation((id: string) =>
+    request<void>(
+      `${templates}/${encodeURIComponent(id)}`,
+      'delete incident template',
+      send('DELETE'),
+    ),
   )
 }
 

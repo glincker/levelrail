@@ -1402,10 +1402,11 @@ shows it again, including in the pull request comment.
 
 ## levelrail-cli apps preview-env
 
-Subcommands: clear, exclude, include, set
+Subcommands: clear, exclude, include, list, set
 
 ```
 Usage:
+  levelrail-cli apps preview-env list <name> [flags]                       list the env vars kept out of preview environments
   levelrail-cli apps preview-env set <name> <key> --value VALUE [flags]   declare (or replace) a preview-specific env var override
   levelrail-cli apps preview-env clear <name> <key> [flags]                remove a preview-specific env var override
   levelrail-cli apps preview-env exclude <name> <key> [flags]              keep an env var out of preview environments

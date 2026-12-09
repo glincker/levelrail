@@ -16,6 +16,8 @@ func runAppsPreviewEnv(prog string, args []string, stdout, stderr io.Writer, loo
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, appsPreviewEnvUsage(prog))
 		return exitOK
+	case "list":
+		return runAPICmd(prog, appsPreviewEnvListCommand(), args[1:], stdout, stderr, lookupEnv)
 	case "set":
 		return runAppsPreviewEnvSet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "clear":
@@ -33,6 +35,7 @@ func runAppsPreviewEnv(prog string, args []string, stdout, stderr io.Writer, loo
 
 func appsPreviewEnvUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
+  %[1]s apps preview-env list <name> [flags]                       list the env vars kept out of preview environments
   %[1]s apps preview-env set <name> <key> --value VALUE [flags]   declare (or replace) a preview-specific env var override
   %[1]s apps preview-env clear <name> <key> [flags]                remove a preview-specific env var override
   %[1]s apps preview-env exclude <name> <key> [flags]              keep an env var out of preview environments
@@ -46,6 +49,22 @@ afterward.
 
 Run "%[1]s apps preview-env <subcommand> -h" for a subcommand's own flags.
 `, prog)
+}
+
+func appsPreviewEnvListCommand() apiCmd {
+	return apiCmd{label: "apps preview-env list", usage: appsPreviewEnvUsage, args: 1,
+		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+			res, err := c.ListAppPreviewEnvExcludes(ctx, pos[0])
+			return res, func(w io.Writer) {
+				if len(res.Keys) == 0 {
+					_, _ = fmt.Fprintf(w, "no env vars are kept out of previews for app %q\n", pos[0])
+					return
+				}
+				for _, k := range res.Keys {
+					_, _ = fmt.Fprintln(w, k)
+				}
+			}, err
+		}}
 }
 
 func runAppsPreviewEnvSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

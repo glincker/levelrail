@@ -1,0 +1,29 @@
+{
+  "title": "Seguridad de migraciones",
+  "mode": "Al desplegar: {{mode}}",
+  "modes": {
+    "off": "Desactivado",
+    "warn": "Avisar",
+    "block": "Bloquear"
+  },
+  "modeHelp": {
+    "off": "Los comandos previos al despliegue no se revisan.",
+    "warn": "Las migraciones arriesgadas se anotan en el despliegue, que continúa.",
+    "block": "Se rechazan los despliegues con migraciones arriesgadas."
+  },
+  "change": "Cambiar modo",
+  "sql": "SQL de migración a revisar",
+  "sqlHint": "El SQL solo se revisa. Nunca se ejecuta ni se guarda.",
+  "dialect": "Dialecto",
+  "check": "Revisar SQL",
+  "checking": "Revisando...",
+  "clean": "No se encontraron sentencias arriesgadas.",
+  "truncated": "Hay más hallazgos que no se muestran.",
+  "severity": {
+    "critical": "Crítico",
+    "warn": "Aviso"
+  },
+  "line": "línea {{line}}",
+  "safer": "Más seguro: {{safer}}",
+  "blockedTitle": "La seguridad de migraciones detuvo este despliegue"
+}

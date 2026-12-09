@@ -252,9 +252,10 @@
   "previewExclude": {
     "label": "Excluir de las vistas previas",
     "exclude": "Excluir",
-    "include": "Permitir de nuevo",
     "excluded": "{{key}} queda fuera de las nuevas vistas previas",
     "included": "{{key}} se copia en las nuevas vistas previas",
-    "hint": "Se aplica a las vistas previas creadas desde ahora. Solo se muestran los cambios hechos aquí."
+    "hint": "Se aplica a las vistas previas creadas desde ahora. Quita un nombre para volver a copiarlo.",
+    "current": "Excluidas ahora:",
+    "none": "Todas las variables se copian a las vistas previas nuevas."
   }
 }

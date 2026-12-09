@@ -6,7 +6,7 @@
 // "no separate list endpoint" shape queries/appVaultEnv.ts's own doc
 // comment already establishes for vault_env.
 
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { AppDetail } from '../types/appDetail'
@@ -106,9 +106,36 @@ export function useClearAppPreviewEnvOverride(appName: string) {
   })
 }
 
+const excludeKey = (appName: string) =>
+  ['preview-env-excludes', appName] as const
+
+export function usePreviewEnvExcludes(appName: string) {
+  return useQuery({
+    queryKey: excludeKey(appName),
+    queryFn: async () => {
+      const res = await fetch(
+        `/api/v1/apps/${encodeURIComponent(appName)}/preview-env-exclude`,
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(
+            res,
+            `list preview env excludes failed: ${res.status}`,
+          ),
+        )
+      }
+      return ((await res.json()) as { keys: string[] }).keys
+    },
+  })
+}
+
 // PUT keeps a variable out of new preview environments, DELETE puts it back.
 export function useSetPreviewEnvExclude(appName: string) {
+  const queryClient = useQueryClient()
   return useMutation({
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: excludeKey(appName) }),
     mutationFn: async (input: { key: string; exclude: boolean }) => {
       const res = await fetch(
         `/api/v1/apps/${encodeURIComponent(appName)}/preview-env-exclude/${encodeURIComponent(input.key)}`,

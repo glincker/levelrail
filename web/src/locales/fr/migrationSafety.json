@@ -1,0 +1,29 @@
+{
+  "title": "Sécurité des migrations",
+  "mode": "Au déploiement : {{mode}}",
+  "modes": {
+    "off": "Désactivé",
+    "warn": "Avertir",
+    "block": "Bloquer"
+  },
+  "modeHelp": {
+    "off": "Les commandes de pré-déploiement ne sont pas vérifiées.",
+    "warn": "Les migrations risquées sont signalées sur le déploiement, qui continue.",
+    "block": "Les déploiements avec des migrations risquées sont refusés."
+  },
+  "change": "Changer de mode",
+  "sql": "SQL de migration à vérifier",
+  "sqlHint": "Le SQL est seulement vérifié. Il n'est jamais exécuté ni enregistré.",
+  "dialect": "Dialecte",
+  "check": "Vérifier le SQL",
+  "checking": "Vérification...",
+  "clean": "Aucune instruction risquée trouvée.",
+  "truncated": "D'autres résultats ne sont pas affichés.",
+  "severity": {
+    "critical": "Critique",
+    "warn": "Avertissement"
+  },
+  "line": "ligne {{line}}",
+  "safer": "Plus sûr : {{safer}}",
+  "blockedTitle": "La sécurité des migrations a arrêté ce déploiement"
+}

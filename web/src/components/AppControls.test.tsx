@@ -123,21 +123,25 @@ describe('app controls', () => {
     })
   })
 
-  it('keeps a variable out of previews and allows it again', async () => {
-    respond({})
+  it('lists the excluded variables, keeps one out and allows one again', async () => {
+    respond({
+      'GET /api/v1/apps/web/preview-env-exclude': { keys: ['API'] },
+    })
     renderUi(<PreviewEnvExcludeRow appName="web" keys={['TOKEN', 'API']} />)
+    const allow = await screen.findByRole('button', { name: /remove.*API/i })
     await userEvent.selectOptions(
       screen.getByLabelText('Keep out of previews'),
       'TOKEN',
     )
     await userEvent.click(screen.getByRole('button', { name: 'Keep out' }))
-    const url = '/api/v1/apps/web/preview-env-exclude/TOKEN'
-    await userEvent.click(
-      await screen.findByRole('button', { name: /remove.*TOKEN/i }),
-    )
+    await userEvent.click(allow)
     await waitFor(() => {
-      expect(sent('PUT', url)).toBeDefined()
-      expect(sent('DELETE', url)).toBeDefined()
+      expect(
+        sent('PUT', '/api/v1/apps/web/preview-env-exclude/TOKEN'),
+      ).toBeDefined()
+      expect(
+        sent('DELETE', '/api/v1/apps/web/preview-env-exclude/API'),
+      ).toBeDefined()
     })
   })
 })

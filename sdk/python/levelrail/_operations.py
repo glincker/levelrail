@@ -1443,6 +1443,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleListAppImportCutoverRuns": Operation("GET", "/api/v1/migration/apps/sessions/{id}/items/{item}/cutover/runs", False, False),
     "handleListAppImportSessions": Operation("GET", "/api/v1/migration/apps/sessions", False, False),
     "handleListAppIntegrations": Operation("GET", "/api/v1/apps/{name}/integrations", False, False),
+    "handleListAppPreviewEnvExcludes": Operation("GET", "/api/v1/apps/{name}/preview-env-exclude", False, False),
     "handleListAppReleases": Operation("GET", "/api/v1/apps/{name}/releases", False, False),
     "handleListAppScheduleHistory": Operation("GET", "/api/v1/apps/{name}/schedule/history", False, False),
     "handleListAppStreams": Operation("GET", "/api/v1/apps/{name}/streams", False, False),

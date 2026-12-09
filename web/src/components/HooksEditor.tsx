@@ -20,6 +20,7 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { CodeBlock } from '@/components/ui/code-block'
 import { Input } from '@/components/ui/input'
 import { formatDateTime } from '@/lib/formatDate'
+import { MigrationSafetyPanel } from './MigrationSafetyPanel'
 
 const hooksSchema = z.object({
   preDeploy: z.string().trim(),
@@ -152,6 +153,7 @@ export function HooksEditor({ app }: { app: AppDetail }) {
             </Alert>
           ) : null}
         </form>
+        <MigrationSafetyPanel />
       </CardContent>
     </Card>
   )

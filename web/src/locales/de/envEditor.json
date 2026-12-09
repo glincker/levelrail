@@ -252,9 +252,10 @@
   "previewExclude": {
     "label": "Von Vorschauen ausschließen",
     "exclude": "Ausschließen",
-    "include": "Wieder erlauben",
     "excluded": "{{key}} bleibt aus neuen Vorschauen heraus",
     "included": "{{key}} wird in neue Vorschauen kopiert",
-    "hint": "Gilt für Vorschauen, die ab jetzt erstellt werden. Es werden nur hier vorgenommene Änderungen aufgelistet."
+    "hint": "Gilt für ab jetzt erstellte Vorschauen. Entfernen Sie einen Namen, um ihn wieder zu kopieren.",
+    "current": "Derzeit ausgeschlossen:",
+    "none": "Jede Variable wird in neue Vorschauen kopiert."
   }
 }

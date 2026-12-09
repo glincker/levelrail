@@ -548,6 +548,7 @@ levelrail-cli apps secrets lock <name> <key> --locked=true|false [flags]
 levelrail-cli apps secrets scan <name> [--deployment ID] [flags]
 levelrail-cli apps vault-env set <name> <key> --path PATH --key FIELD [flags]
 levelrail-cli apps vault-env clear <name> <key> [flags]
+levelrail-cli apps preview-env list <name> [flags]
 levelrail-cli apps preview-env set <name> <key> --value VALUE [flags]
 levelrail-cli apps preview-env clear <name> <key> [flags]
 levelrail-cli apps branch-env list <name> [flags]
@@ -1286,15 +1287,20 @@ levelrail-cli status-page group rename <id> --name NAME
 levelrail-cli status-page group move <id> --position N
 levelrail-cli status-page group delete <id>
 levelrail-cli status-page incidents list
-levelrail-cli status-page incidents create --title T [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+levelrail-cli status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
 levelrail-cli status-page incidents update <id> --status S --body TEXT
 levelrail-cli status-page incidents delete <id>
+levelrail-cli status-page templates list
+levelrail-cli status-page templates create --name N --title T [--status S] [--impact I] [--body TEXT]
+levelrail-cli status-page templates update <id|name> [--name N] [--title T] [--status S] [--impact I] [--body TEXT]
+levelrail-cli status-page templates delete <id|name>
 ```
 
 - `--enable` and `--disable` are mutually exclusive. `--domain` serves the page on a hostname that the ingress must route to the control plane.
 - Branding: `--accent` takes `#RRGGBB`, `--logo-url` an https URL (its origin is the only image source the page allows), `--about` plain text. `--noindex` adds a robots noindex tag (off by default); `--powered-by=false` hides the footer credit. Pass an empty value to clear a text field.
 - `components set --group` takes a group ID or its exact name; an empty value ungroups. `component` is an alias of `components`. Deleting a group ungroups its components.
 - `incidents create`: `--kind` defaults to `incident`, `--impact` to `none`. A `maintenance` kind requires `--starts` and `--ends` (RFC 3339). `--body` is markdown-lite.
+- `templates` saves reusable incident posts. `incidents create --template` fills the title, status, impact and body from one; flags override them.
 - `incidents update --status` takes `investigating`, `identified`, `monitoring` or `resolved` for an incident, and `scheduled`, `in_progress` or `completed` for maintenance.
 
 ```

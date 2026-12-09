@@ -252,9 +252,10 @@
   "previewExclude": {
     "label": "Keep out of previews",
     "exclude": "Keep out",
-    "include": "Allow again",
     "excluded": "{{key}} stays out of new previews",
     "included": "{{key}} is copied to new previews",
-    "hint": "Applies to previews created from now on. Only changes made here are listed."
+    "hint": "Applies to previews created from now on. Remove a name to copy it again.",
+    "current": "Kept out now:",
+    "none": "Every variable is copied to new previews."
   }
 }

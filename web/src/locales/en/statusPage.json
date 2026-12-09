@@ -361,5 +361,19 @@
   "uptime": {
     "month": "Report month",
     "empty": "No uptime data for this month."
+  },
+  "templates": {
+    "label": "Template",
+    "none": "No template",
+    "name": "Template name",
+    "saveAs": "Save as template",
+    "update": "Update template",
+    "delete": "Delete template",
+    "saved": "Template saved.",
+    "deleted": "Template deleted.",
+    "deleteTitle": "Delete template {{name}}?",
+    "deleteWarn": "Published announcements stay unchanged.",
+    "status": "Opens with status: {{status}}",
+    "empty": "Fill in the form, name it, then save it to reuse later."
   }
 }

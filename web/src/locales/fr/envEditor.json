@@ -253,9 +253,10 @@
   "previewExclude": {
     "label": "Exclure des aperçus",
     "exclude": "Exclure",
-    "include": "Autoriser à nouveau",
     "excluded": "{{key}} reste exclu des nouveaux aperçus",
     "included": "{{key}} est copié dans les nouveaux aperçus",
-    "hint": "S'applique aux aperçus créés à partir de maintenant. Seules les modifications faites ici sont listées."
+    "hint": "S'applique aux aperçus créés à partir de maintenant. Retirez un nom pour le copier à nouveau.",
+    "current": "Exclues actuellement :",
+    "none": "Chaque variable est copiée dans les nouveaux aperçus."
   }
 }

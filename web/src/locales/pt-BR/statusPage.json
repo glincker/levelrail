@@ -361,5 +361,19 @@
   "uptime": {
     "month": "Mês do relatório",
     "empty": "Sem dados de disponibilidade neste mês."
+  },
+  "templates": {
+    "label": "Modelo",
+    "none": "Sem modelo",
+    "name": "Nome do modelo",
+    "saveAs": "Salvar como modelo",
+    "update": "Atualizar modelo",
+    "delete": "Excluir modelo",
+    "saved": "Modelo salvo.",
+    "deleted": "Modelo excluído.",
+    "deleteTitle": "Excluir o modelo {{name}}?",
+    "deleteWarn": "Os anúncios publicados não mudam.",
+    "status": "Abre com o status: {{status}}",
+    "empty": "Preencha o formulário, dê um nome e salve para reutilizar."
   }
 }

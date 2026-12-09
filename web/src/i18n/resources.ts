@@ -71,6 +71,7 @@ import type exposure from '../locales/en/exposure.json'
 import type appExposure from '../locales/en/appExposure.json'
 import type appAccess from '../locales/en/appAccess.json'
 import type migration from '../locales/en/migration.json'
+import type migrationSafety from '../locales/en/migrationSafety.json'
 import type migrate from '../locales/en/migrate.json'
 import type domains from '../locales/en/domains.json'
 import type attention from '../locales/en/attention.json'
@@ -281,6 +282,7 @@ declare module 'i18next' {
       appExposure: typeof appExposure
       appAccess: typeof appAccess
       migration: typeof migration
+      migrationSafety: typeof migrationSafety
       migrate: typeof migrate
       domains: typeof domains
       attention: typeof attention

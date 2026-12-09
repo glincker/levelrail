@@ -36,6 +36,8 @@ func runStatusPage(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return dispatchSub(prog, "status-page webhooks", statusPageUsage, statusWebhookSubs(), args[1:], stdout, stderr, lookupEnv)
 		case "subscribers", "subscriber":
 			return dispatchSub(prog, "status-page subscribers", statusPageUsage, statusSubscriberSubs(), args[1:], stdout, stderr, lookupEnv)
+		case "templates", "template":
+			return dispatchSub(prog, "status-page templates", statusPageUsage, statusTemplateSubs(), args[1:], stdout, stderr, lookupEnv)
 		case "incidents":
 			subs := map[string]apiCmd{"list": statusIncidentsListCommand(), "create": statusIncidentCreateCommand(), "update": statusIncidentUpdateCommand(),
 				"delete": statusDeleteCommand("incident", func(ctx context.Context, c *Client, id string) error { return c.DeleteStatusIncident(ctx, id) })}
@@ -68,9 +70,13 @@ func statusPageUsage(prog string) string {
   %[1]s status-page group move <id> --position N
   %[1]s status-page group delete <id>
   %[1]s status-page incidents list
-  %[1]s status-page incidents create --title T [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
+  %[1]s status-page incidents create --title T|--template ID_OR_NAME [--kind incident|maintenance] [--impact none|minor|major|critical] [--body TEXT] [--component ID]... [--starts TIME --ends TIME]
   %[1]s status-page incidents update <id> --status S --body TEXT
   %[1]s status-page incidents delete <id>
+  %[1]s status-page templates list
+  %[1]s status-page templates create --name N --title T [--status S] [--impact I] [--body TEXT]
+  %[1]s status-page templates update <id|name> [--name N] [--title T] [--status S] [--impact I] [--body TEXT]
+  %[1]s status-page templates delete <id|name>
   %[1]s status-page webhooks list
   %[1]s status-page webhooks add --url HTTPS_URL [--label NAME] [--event TYPE]...
   %[1]s status-page webhooks rotate|pause|resume|delete|test <id>
@@ -265,11 +271,14 @@ func statusIncidentsListCommand() apiCmd {
 
 func statusIncidentCreateCommand() apiCmd {
 	var (
-		kind, title, impact, body, starts, ends string
-		components                              stringList
+		kind, title, impact, body, starts, ends, template string
+		components                                        stringList
+		fsRef                                             *flag.FlagSet
 	)
 	return apiCmd{label: "status-page incidents create", usage: statusPageUsage,
 		setup: func(fs *flag.FlagSet) {
+			fsRef = fs
+			fs.StringVar(&template, "template", "", "incident template ID or name; other flags override its fields")
 			fs.StringVar(&kind, "kind", "incident", "incident or maintenance")
 			fs.StringVar(&title, "title", "", "headline (required)")
 			fs.StringVar(&impact, "impact", "none", "none, minor, major or critical (colors affected components)")
@@ -279,10 +288,15 @@ func statusIncidentCreateCommand() apiCmd {
 			fs.StringVar(&ends, "ends", "", "RFC 3339 end (maintenance requires it)")
 		},
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
-			if title == "" {
-				return nil, nil, newValidationError("--title is required")
-			}
 			inc := apiclient.StatusIncident{Kind: kind, Title: title, Impact: impact, Body: body, ComponentIDs: components}
+			if template != "" {
+				if err := applyStatusTemplate(ctx, c, template, fsRef, &inc); err != nil {
+					return nil, nil, err
+				}
+			}
+			if inc.Title == "" {
+				return nil, nil, newValidationError("--title or --template is required")
+			}
 			var err error
 			if inc.StartsAt, err = parseOptionalTime(starts); err != nil {
 				return nil, nil, newValidationError("--starts: %v", err)

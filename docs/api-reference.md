@@ -902,6 +902,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/sourcemaps | AbilityRead | handleListSourceMaps |
 | PUT | /api/v1/apps/{name}/sourcemaps | AbilityWriteSensitive | handlePutSourceMap |
 | DELETE | /api/v1/apps/{name}/sourcemaps | AbilityWriteSensitive | handleDeleteSourceMaps |
+| GET | /api/v1/apps/{name}/preview-env-exclude | AbilityRead | handleListAppPreviewEnvExcludes |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
