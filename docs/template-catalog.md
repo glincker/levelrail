@@ -25,7 +25,7 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (658 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (663 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
@@ -39,7 +39,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (658 en
 | [Developer Tools](#developer-tools) | 92 |
 | [Finance](#finance) | 14 |
 | [Games](#games) | 5 |
-| [Infrastructure](#infrastructure) | 35 |
+| [Infrastructure](#infrastructure) | 37 |
 | [IoT](#iot) | 3 |
 | [Media](#media) | 61 |
 | [Monitoring](#monitoring) | 55 |
@@ -49,8 +49,8 @@ Generated from `internal/catalog.Templates` plus registry-only templates (658 en
 | [Storage](#storage) | 24 |
 | [Backups](#backups) | 2 |
 | [Database](#database) | 1 |
-| [Databases](#databases) | 6 |
-| [Mail](#mail) | 2 |
+| [Databases](#databases) | 8 |
+| [Mail](#mail) | 3 |
 | [Networking](#networking) | 7 |
 | [Social](#social) | 1 |
 
@@ -438,6 +438,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | --- | --- | --- | --- |
 | [ActiveMQ Classic](https://activemq.apache.org/components/classic/documentation) | A message broker with JMS, AMQP and MQTT support and a web console, with a data volume. The console login is admin with the password admin, so change it right after the first sign in. | `activemq` |  |
 | [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome/wiki/Docker) | Network-wide ad and tracker blocking with a DNS server and a friendly admin dashboard. | `adguard-home` |  |
+| [Apache HTTP Server](https://hub.docker.com/_/httpd) | The classic Apache web server from the official image, serving static files from a named volume. Good for plain sites, test pages and legacy setups. | `httpd` |  |
 | [Apache Kafka](https://kafka.apache.org/documentation/) | A single broker Apache Kafka in KRaft mode (no ZooKeeper) on the official image, with a persistent volume. It is not published on the host and speaks plaintext, so reach it only from other services in this project at kafka:9092. | `kafka` |  |
 | [Apache Kafka cluster](https://kafka.apache.org/documentation/) | A three broker Apache Kafka cluster in KRaft mode (no ZooKeeper) with SASL/SCRAM-SHA-512 sign in, topics replicated three times with two in sync, and an optional TLS switch. Brokers are not published on the host, so reach them from other services in this project at kafka-1:9092, kafka-2:9092 and kafka-3:9092 as user admin with the generated password. With TLS on, trust /tls/ca.crt from the kafka_tls volume. Topics are not created automatically. | `kafka-cluster` |  |
 | [Caddy](https://caddyserver.com/docs/) | A fast web server with automatic HTTPS and a simple config file, on the official image serving its default page. Mount your own Caddyfile or site files to host real sites. | `caddy` |  |
@@ -471,6 +472,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Technitium DNS Server](https://technitium.com/dns/) | A full-featured authoritative and recursive DNS server with DNS-over-HTTPS/TLS and a web console. | `technitium-dns` |  |
 | [Traefik](https://doc.traefik.io/traefik/) | A cloud native reverse proxy and load balancer with a built-in dashboard, on the official image. The dashboard has no login, so put it behind an access rule before you give it a public address. | `traefik` |  |
 | [VerneMQ](https://docs.vernemq.com/) | A scalable MQTT broker with a status page and a data volume, with one generated admin user and anonymous access off. MQTT on 1883 stays private. | `vernemq` |  |
+| [ZooKeeper](https://zookeeper.apache.org/doc/current/) | Apache ZooKeeper, the coordination service behind many distributed systems, as a single node with data and logs in named volumes. | `zookeeper` |  |
 
 ## IoT
 
@@ -807,16 +809,19 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | Template | Slogan | ID | Notes |
 | --- | --- | --- | --- |
 | [Dgraph](https://dgraph.io/docs) | A distributed graph database with a GraphQL-native API. | `dgraph` |  |
+| [Dolt](https://docs.dolthub.com/sql-reference/server/docker) | A MySQL compatible SQL database with Git style version control: branch, merge, diff and clone tables. Runs the SQL server with data in a named volume. Connect with any MySQL client as root using the generated password. | `dolt` |  |
 | [DragonflyDB](https://www.dragonflydb.io/docs) | A multi-threaded, Redis and Memcached compatible in-memory data store. | `dragonfly` |  |
 | [GreptimeDB](https://docs.greptime.com/getting-started/installation/greptimedb-standalone/) | A time series database for metrics, logs and traces with SQL, PromQL and OpenTelemetry ingest. This runs a single standalone node with no login on the HTTP port. | `greptimedb` |  |
 | [LibreDB Studio](https://github.com/libredb/libredb-studio) | A browser based SQL and NoSQL client for PostgreSQL, MySQL, MongoDB, Redis and more, with a query editor, schema explorer and saved connections. MIT licensed. The admin password and session secret are generated for you and shown in the deployment variables. | `libredb-studio` |  |
 | [Memgraph](https://memgraph.com/docs) | An in-memory graph database that speaks Cypher over the Bolt protocol. | `memgraph` |  |
+| [ParadeDB](https://docs.paradedb.com/deploy/self-hosted/docker) | Postgres with built-in full text search (BM25) and analytics, an Elasticsearch alternative that stays inside your database. Runs one Postgres container with data in a named volume. | `paradedb` |  |
 | [Redis Stack Server](https://redis.io/docs/latest/operate/oss_and_stack) | Redis with JSON, search, time series and probabilistic modules built in. | `redis-stack` |  |
 
 ## Mail
 
 | Template | Slogan | ID | Notes |
 | --- | --- | --- | --- |
+| [Bichon](https://github.com/rustmailer/bichon#readme) | An email archiving server that syncs mailboxes over IMAP, stores messages locally with full text search and exports them. One Rust container with data in a named volume. Sign in with the account shown in the first run steps. | `bichon` |  |
 | [MailDev](https://maildev.github.io/maildev/) | A local SMTP server that catches outgoing mail and shows it in a web inbox, for testing mail from your apps. Mail sent to maildev:1025 from other services in this project appears in the web page and is never delivered. | `maildev` |  |
 | [SnappyMail](https://snappymail.eu/) | A fast, light webmail client that connects to your IMAP and SMTP servers. | `snappymail` |  |
 

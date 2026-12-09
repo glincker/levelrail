@@ -948,10 +948,12 @@
             "group": "Databases",
             "pages": [
               "self-host/dgraph",
+              "self-host/dolt",
               "self-host/dragonfly",
               "self-host/greptimedb",
               "self-host/libredb-studio",
               "self-host/memgraph",
+              "self-host/paradedb",
               "self-host/redis-stack"
             ]
           },
@@ -1086,6 +1088,7 @@
             "pages": [
               "self-host/activemq",
               "self-host/adguard-home",
+              "self-host/httpd",
               "self-host/kafka",
               "self-host/kafka-cluster",
               "self-host/caddy",
@@ -1118,7 +1121,8 @@
               "self-host/snipe-it",
               "self-host/technitium-dns",
               "self-host/traefik",
-              "self-host/vernemq"
+              "self-host/vernemq",
+              "self-host/zookeeper"
             ]
           },
           {
@@ -1132,6 +1136,7 @@
           {
             "group": "Mail",
             "pages": [
+              "self-host/bichon",
               "self-host/maildev",
               "self-host/snappymail"
             ]

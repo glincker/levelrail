@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-09T08:13:34Z",
+  "generated_at": "2026-12-09T09:01:52Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 658,
-    "images": 706,
-    "arm64_yes": 407,
+    "templates": 663,
+    "images": 711,
+    "arm64_yes": 412,
     "arm64_no": 15,
     "arm64_unknown": 236,
-    "image_arm64_yes": 449,
+    "image_arm64_yes": 454,
     "image_arm64_no": 15,
     "image_arm64_unknown": 242
   },
@@ -911,6 +911,24 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "bichon",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "rustmailer/bichon:2.4.8",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T09:01:52Z"
         }
       ]
     },
@@ -2501,6 +2519,24 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "dolt",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "dolthub/dolt-sql-server:2.8.0",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T09:01:52Z"
         }
       ]
     },
@@ -4777,6 +4813,29 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "httpd",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "httpd:2.4.66-alpine",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/riscv64",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T09:01:52Z"
         }
       ]
     },
@@ -9618,6 +9677,24 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "paradedb",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "paradedb/paradedb:v0.28.0",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T09:01:52Z"
         }
       ]
     },
@@ -14747,6 +14824,26 @@
           "amd64": "unknown",
           "arm64": "unknown",
           "source": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "zookeeper",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "zookeeper:3.9.4",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T09:01:52Z"
         }
       ]
     },

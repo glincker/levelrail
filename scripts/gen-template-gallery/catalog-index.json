@@ -5759,6 +5759,135 @@
    }
   },
   {
+   "id": "bichon",
+   "aliases": [],
+   "name": "Bichon",
+   "slogan": "An email archiving server that syncs mailboxes over IMAP, stores messages locally with full text search and exports them. One Rust container with data in a named volume. Sign in with the account shown in the first run steps.",
+   "description": "An email archiving server that syncs mailboxes over IMAP, stores messages locally with full text search and exports them. One Rust container with data in a named volume. Sign in with the account shown in the first run steps.",
+   "first_run": [
+    "Open the app, sign in with the default admin account from the project docs and change the password at once, then add a mail account."
+   ],
+   "category": "Mail",
+   "status": "active",
+   "source_repo": "https://github.com/rustmailer/bichon",
+   "documentation_url": "https://github.com/rustmailer/bichon#readme",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/rustmailer/bichon/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "published",
+    "arm64": "published"
+   },
+   "images": [
+    {
+     "service": "bichon",
+     "image": "rustmailer/bichon",
+     "tag": "2.4.8",
+     "source_class": "upstream",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "bichon",
+     "image": "rustmailer/bichon:2.4.8",
+     "ports": [
+      15630
+     ],
+     "volumes": [
+      "data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "bichon",
+     "name": "BICHON_ENCRYPT_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "bichon",
+     "name": "BICHON_ROOT_DIR",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "bichon"
+      ],
+      "detail": "BICHON_ENCRYPT_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "bichon"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "bifrost",
    "aliases": [],
    "name": "Bifrost",
@@ -16015,6 +16144,135 @@
        "dolibarr"
       ],
       "detail": "dolibarr_custom, dolibarr_db_data, dolibarr_documents",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "dolt",
+   "aliases": [],
+   "name": "Dolt",
+   "slogan": "A MySQL compatible SQL database with Git style version control: branch, merge, diff and clone tables. Runs the SQL server with data in a named volume. Connect with any MySQL client as root using the generated password.",
+   "description": "A MySQL compatible SQL database with Git style version control: branch, merge, diff and clone tables. Runs the SQL server with data in a named volume. Connect with any MySQL client as root using the generated password.",
+   "first_run": [
+    "Connect with a MySQL client on port 3306 as root with the generated password from the app secrets."
+   ],
+   "category": "Databases",
+   "status": "active",
+   "source_repo": "https://github.com/dolthub/dolt",
+   "documentation_url": "https://docs.dolthub.com/sql-reference/server/docker",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/dolthub/dolt/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "published",
+    "arm64": "published"
+   },
+   "images": [
+    {
+     "service": "dolt",
+     "image": "dolthub/dolt-sql-server",
+     "tag": "2.8.0",
+     "source_class": "upstream",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "dolt",
+     "image": "dolthub/dolt-sql-server:2.8.0",
+     "ports": [
+      3306
+     ],
+     "volumes": [
+      "data -> /var/lib/dolt"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "dolt",
+     "name": "DOLT_ROOT_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "dolt",
+     "name": "DOLT_ROOT_PASSWORD",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "dolt"
+      ],
+      "detail": "DOLT_ROOT_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "dolt"
+      ],
+      "detail": "data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -30760,6 +31018,116 @@
      {
       "code": "secret_masking",
       "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "httpd",
+   "aliases": [],
+   "name": "Apache HTTP Server",
+   "slogan": "The classic Apache web server from the official image, serving static files from a named volume. Good for plain sites, test pages and legacy setups.",
+   "description": "The classic Apache web server from the official image, serving static files from a named volume. Good for plain sites, test pages and legacy setups.",
+   "first_run": [
+    "Copy your files into the web root volume, at /usr/local/apache2/htdocs inside the container."
+   ],
+   "category": "Infrastructure",
+   "status": "active",
+   "source_repo": "https://github.com/apache/httpd",
+   "documentation_url": "https://hub.docker.com/_/httpd",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/apache/httpd/blob/trunk/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "published",
+    "arm64": "published"
+   },
+   "images": [
+    {
+     "service": "httpd",
+     "image": "httpd",
+     "tag": "2.4.66-alpine",
+     "source_class": "official",
+     "platforms": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/riscv64",
+      "linux/s390x"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 128,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "httpd",
+     "image": "httpd:2.4.66-alpine",
+     "ports": [
+      80
+     ],
+     "volumes": [
+      "htdocs -> /usr/local/apache2/htdocs"
+     ]
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "httpd"
+      ],
+      "detail": "htdocs",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "volume_backups",
@@ -63435,6 +63803,140 @@
        "redis"
       ],
       "detail": "paperless_data, paperless_media, paperless_redis_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "paradedb",
+   "aliases": [],
+   "name": "ParadeDB",
+   "slogan": "Postgres with built-in full text search (BM25) and analytics, an Elasticsearch alternative that stays inside your database. Runs one Postgres container with data in a named volume.",
+   "description": "Postgres with built-in full text search (BM25) and analytics, an Elasticsearch alternative that stays inside your database. Runs one Postgres container with data in a named volume.",
+   "first_run": [
+    "Connect with psql on port 5432 as user paradedb to database paradedb using the generated password from the app secrets, then run CREATE EXTENSION pg_search;"
+   ],
+   "category": "Databases",
+   "status": "active",
+   "source_repo": "https://github.com/paradedb/paradedb",
+   "documentation_url": "https://docs.paradedb.com/deploy/self-hosted/docker",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/paradedb/paradedb/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "published",
+    "arm64": "published"
+   },
+   "images": [
+    {
+     "service": "paradedb",
+     "image": "paradedb/paradedb",
+     "tag": "v0.28.0",
+     "source_class": "upstream",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "paradedb",
+     "image": "paradedb/paradedb:v0.28.0",
+     "ports": [
+      5432
+     ],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "paradedb",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "paradedb",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "paradedb",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "paradedb"
+      ],
+      "detail": "POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "paradedb"
+      ],
+      "detail": "pgdata",
       "message": "Stores data in named volumes"
      }
     ],
@@ -97124,6 +97626,120 @@
        "znc"
       ],
       "detail": "znc_config",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "zookeeper",
+   "aliases": [],
+   "name": "ZooKeeper",
+   "slogan": "Apache ZooKeeper, the coordination service behind many distributed systems, as a single node with data and logs in named volumes.",
+   "description": "Apache ZooKeeper, the coordination service behind many distributed systems, as a single node with data and logs in named volumes.",
+   "first_run": [
+    "Point your clients at port 2181 inside the project network."
+   ],
+   "category": "Infrastructure",
+   "status": "active",
+   "source_repo": "https://github.com/apache/zookeeper",
+   "documentation_url": "https://zookeeper.apache.org/doc/current/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/apache/zookeeper/blob/master/LICENSE.txt"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "published",
+    "arm64": "published"
+   },
+   "images": [
+    {
+     "service": "zookeeper",
+     "image": "zookeeper",
+     "tag": "3.9.4",
+     "source_class": "official",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/s390x"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "zookeeper",
+     "image": "zookeeper:3.9.4",
+     "ports": [
+      2181
+     ],
+     "volumes": [
+      "data -> /data",
+      "datalog -> /datalog"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "zookeeper",
+     "name": "ZOO_4LW_COMMANDS_WHITELIST",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "zookeeper"
+      ],
+      "detail": "data, datalog",
       "message": "Stores data in named volumes"
      }
     ],

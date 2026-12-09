@@ -1,5 +1,5 @@
 {
-  "scanned_at": "2026-12-09T08:13:34Z",
+  "scanned_at": "2026-12-09T09:01:52Z",
   "images": [
     {
       "image": "1dev/server",
@@ -657,6 +657,15 @@
         "linux/arm64"
       ],
       "checked_at": "2026-10-31T23:54:42Z"
+    },
+    {
+      "image": "dolthub/dolt-sql-server",
+      "tag": "2.8.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T09:01:52Z"
     },
     {
       "image": "downloads.unstructured.io/unstructured-io/unstructured-api",
@@ -2111,6 +2120,20 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
+      "image": "httpd",
+      "tag": "2.4.66-alpine",
+      "platforms": [
+        "linux/386",
+        "linux/amd64",
+        "linux/arm",
+        "linux/arm64",
+        "linux/ppc64le",
+        "linux/riscv64",
+        "linux/s390x"
+      ],
+      "checked_at": "2026-12-09T09:01:52Z"
+    },
+    {
       "image": "hyperdx/hyperdx-all-in-one",
       "tag": "2.43.1",
       "platforms": [
@@ -3369,6 +3392,15 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
+      "image": "paradedb/paradedb",
+      "tag": "v0.28.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T09:01:52Z"
+    },
+    {
       "image": "passbolt/passbolt",
       "tag": "5.16.0-1-ce",
       "platforms": [
@@ -4000,6 +4032,15 @@
       "checked_at": "2026-11-01T23:30:55Z"
     },
     {
+      "image": "rustmailer/bichon",
+      "tag": "2.4.8",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T09:01:52Z"
+    },
+    {
       "image": "ryshe/terraria",
       "tag": "vanilla-1.4.5.8",
       "platforms": [
@@ -4565,6 +4606,17 @@
         "linux/s390x"
       ],
       "checked_at": "2026-10-31T23:54:42Z"
+    },
+    {
+      "image": "zookeeper",
+      "tag": "3.9.4",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "linux/ppc64le",
+        "linux/s390x"
+      ],
+      "checked_at": "2026-12-09T09:01:52Z"
     }
   ],
   "templates": {
@@ -4693,6 +4745,10 @@
     "beszel": [
       "linux/amd64",
       "linux/arm",
+      "linux/arm64"
+    ],
+    "bichon": [
+      "linux/amd64",
       "linux/arm64"
     ],
     "bookstack": [
@@ -4897,6 +4953,10 @@
       "linux/arm64"
     ],
     "dolibarr": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "dolt": [
       "linux/amd64",
       "linux/arm64"
     ],
@@ -5207,6 +5267,15 @@
     "hoppscotch": [
       "linux/amd64",
       "linux/arm64"
+    ],
+    "httpd": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/riscv64",
+      "linux/s390x"
     ],
     "hyperdx": [
       "linux/amd64",
@@ -5845,6 +5914,10 @@
       "linux/arm64"
     ],
     "paperless-ngx": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "paradedb": [
       "linux/amd64",
       "linux/arm64"
     ],
@@ -6499,6 +6572,12 @@
     "zipline": [
       "linux/amd64",
       "linux/arm64"
+    ],
+    "zookeeper": [
+      "linux/amd64",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/s390x"
     ]
   }
 }

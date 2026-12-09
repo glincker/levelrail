@@ -1,0 +1,51 @@
+id: paradedb
+name: ParadeDB
+slogan: Postgres with built-in full text search (BM25) and analytics, an Elasticsearch alternative that stays inside your database. Runs one Postgres container with data in a named volume.
+description: Postgres with built-in full text search (BM25) and analytics, an Elasticsearch alternative that stays inside your database. Runs one Postgres container with data in a named volume.
+category: Databases
+documentation_url: https://docs.paradedb.com/deploy/self-hosted/docker
+recommended_memory_bytes: 536870912
+requires_gpu: false
+platforms:
+    - linux/amd64
+    - linux/arm64
+manifest:
+    id: paradedb
+    name: ParadeDB
+    description: Postgres with built-in full text search (BM25) and analytics, an Elasticsearch alternative that stays inside your database. Runs one Postgres container with data in a named volume.
+    icon: database
+    category: Databases
+    documentation_url: https://docs.paradedb.com/deploy/self-hosted/docker
+    source_repo: https://github.com/paradedb/paradedb
+    license: AGPL-3.0-only
+    license_class: network-copyleft
+    license_url: https://github.com/paradedb/paradedb/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Connect with psql on port 5432 as user paradedb to database paradedb using the generated password from the app secrets, then run CREATE EXTENSION pg_search;
+    compose_file: compose.yaml
+    recommended_memory_bytes: 536870912
+    env: []
+    domains:
+        - service: paradedb
+          port: 5432
+          description: Postgres address, for clients that connect from outside.
+    healthcheck:
+        service: paradedb
+        port: 5432
+        path: ""
+        expect: 0
+        kind: tcp
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

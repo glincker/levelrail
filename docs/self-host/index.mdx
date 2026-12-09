@@ -4,7 +4,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 "og:url": "https://docs.levelrail.com/self-host"
 ---
 
-658 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
+663 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
 
 ## AI
 
@@ -256,10 +256,12 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 ## Databases
 
 - [Dgraph](/self-host/dgraph): A distributed graph database with a GraphQL-native API.
+- [Dolt](/self-host/dolt): A MySQL compatible SQL database with Git style version control: branch, merge, diff and clone tables. Runs the SQL server with data in a named volume. Connect with any MySQL client as root using the generated password.
 - [DragonflyDB](/self-host/dragonfly): A multi-threaded, Redis and Memcached compatible in-memory data store.
 - [GreptimeDB](/self-host/greptimedb): A time series database for metrics, logs and traces with SQL, PromQL and OpenTelemetry ingest. This runs a single standalone node with no login on the HTTP port.
 - [LibreDB Studio](/self-host/libredb-studio): A browser based SQL and NoSQL client for PostgreSQL, MySQL, MongoDB, Redis and more, with a query editor, schema explorer and saved connections. MIT licensed. The admin password and session secret are generated for you and shown in the deployment variables.
 - [Memgraph](/self-host/memgraph): An in-memory graph database that speaks Cypher over the Bolt protocol.
+- [ParadeDB](/self-host/paradedb): Postgres with built-in full text search (BM25) and analytics, an Elasticsearch alternative that stays inside your database. Runs one Postgres container with data in a named volume.
 - [Redis Stack Server](/self-host/redis-stack): Redis with JSON, search, time series and probabilistic modules built in.
 
 ## Developer Tools
@@ -386,6 +388,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 
 - [ActiveMQ Classic](/self-host/activemq): A message broker with JMS, AMQP and MQTT support and a web console, with a data volume. The console login is admin with the password admin, so change it right after the first sign in.
 - [AdGuard Home](/self-host/adguard-home): Network-wide ad and tracker blocking with a DNS server and a friendly admin dashboard.
+- [Apache HTTP Server](/self-host/httpd): The classic Apache web server from the official image, serving static files from a named volume. Good for plain sites, test pages and legacy setups.
 - [Apache Kafka](/self-host/kafka): A single broker Apache Kafka in KRaft mode (no ZooKeeper) on the official image, with a persistent volume. It is not published on the host and speaks plaintext, so reach it only from other services in this project at kafka:9092.
 - [Apache Kafka cluster](/self-host/kafka-cluster): A three broker Apache Kafka cluster in KRaft mode (no ZooKeeper) with SASL/SCRAM-SHA-512 sign in, topics replicated three times with two in sync, and an optional TLS switch. Brokers are not published on the host, so reach them from other services in this project at kafka-1:9092, kafka-2:9092 and kafka-3:9092 as user admin with the generated password. With TLS on, trust /tls/ca.crt from the kafka_tls volume. Topics are not created automatically.
 - [Caddy](/self-host/caddy): A fast web server with automatic HTTPS and a simple config file, on the official image serving its default page. Mount your own Caddyfile or site files to host real sites.
@@ -419,6 +422,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Technitium DNS Server](/self-host/technitium-dns): A full-featured authoritative and recursive DNS server with DNS-over-HTTPS/TLS and a web console.
 - [Traefik](/self-host/traefik): A cloud native reverse proxy and load balancer with a built-in dashboard, on the official image. The dashboard has no login, so put it behind an access rule before you give it a public address.
 - [VerneMQ](/self-host/vernemq): A scalable MQTT broker with a status page and a data volume, with one generated admin user and anonymous access off. MQTT on 1883 stays private.
+- [ZooKeeper](/self-host/zookeeper): Apache ZooKeeper, the coordination service behind many distributed systems, as a single node with data and logs in named volumes.
 
 ## IoT
 
@@ -428,6 +432,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 
 ## Mail
 
+- [Bichon](/self-host/bichon): An email archiving server that syncs mailboxes over IMAP, stores messages locally with full text search and exports them. One Rust container with data in a named volume. Sign in with the account shown in the first run steps.
 - [MailDev](/self-host/maildev): A local SMTP server that catches outgoing mail and shows it in a web inbox, for testing mail from your apps. Mail sent to maildev:1025 from other services in this project appears in the web page and is never delivered.
 - [SnappyMail](/self-host/snappymail): A fast, light webmail client that connects to your IMAP and SMTP servers.
 
