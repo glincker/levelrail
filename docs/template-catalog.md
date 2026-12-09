@@ -25,7 +25,7 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (664 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (665 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
@@ -43,7 +43,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (664 en
 | [IoT](#iot) | 3 |
 | [Media](#media) | 61 |
 | [Monitoring](#monitoring) | 56 |
-| [Productivity](#productivity) | 102 |
+| [Productivity](#productivity) | 103 |
 | [Security](#security) | 29 |
 | [Starter Kits](#starter-kits) | 7 |
 | [Storage](#storage) | 24 |
@@ -716,6 +716,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [WBO Whiteboard](https://github.com/lovasoa/whitebophir#readme) | A collaborative online whiteboard where many people draw at once on shared boards, with no account needed. Boards are saved as files in a named volume. | `wbo` |  |
 | [Wekan](https://github.com/wekan/wekan/wiki) | An open-source Kanban board with swimlanes, checklists and webhooks, a self-hosted alternative to Trello. | `wekan` |  |
 | [Wiki.js](https://docs.requarks.io) | A modern wiki with Markdown and visual editing, page permissions and full-text search, backed by Postgres. | `wikijs` |  |
+| [XWiki](https://www.xwiki.org/xwiki/bin/view/Documentation/) | Mature open source wiki and knowledge base with structured pages, permissions and extensions, backed by PostgreSQL. A setup wizard runs on the first visit. | `xwiki` |  |
 
 ## Security
 

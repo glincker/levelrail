@@ -15,7 +15,7 @@ Recommended memory: about 2048 MiB.
 
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
-| `postgres` | `postgres:17.11-alpine` | none | `redash_pgdata -&#62; /var/lib/postgresql/data` |
+| `postgres` | `postgres:17.12-alpine` | none | `redash_pgdata -&#62; /var/lib/postgresql/data` |
 | `redash` | `redash/redash:25.8.0` | 5000 | none |
 | `redis` | `redis:7.4.5` | none | `redash_redis -&#62; /data` |
 | `scheduler` | `redash/redash:25.8.0` | none | none |

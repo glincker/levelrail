@@ -15,7 +15,7 @@ Recommended memory: about 512 MiB.
 
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
-| `db` | `postgres:17.11-alpine` | none | `pgdata -&#62; /var/lib/postgresql/data` |
+| `db` | `postgres:17.12-alpine` | none | `pgdata -&#62; /var/lib/postgresql/data` |
 | `wallabag` | `wallabag/wallabag:2.6.15` | 80 | `wallabag_images -&#62; /var/www/wallabag/web/assets/images` |
 
 ## Environment variables
@@ -25,6 +25,9 @@ Recommended memory: about 512 MiB.
 | `db` | `POSTGRES_DB` | Preset in the template |
 | `db` | `POSTGRES_PASSWORD` | Generated at deploy |
 | `db` | `POSTGRES_USER` | Preset in the template |
+| `wallabag` | `PGDATABASE` | Preset in the template |
+| `wallabag` | `POSTGRES_PASSWORD` | Generated at deploy |
+| `wallabag` | `POSTGRES_USER` | Preset in the template |
 | `wallabag` | `SYMFONY__ENV__DATABASE_CHARSET` | Preset in the template |
 | `wallabag` | `SYMFONY__ENV__DATABASE_DRIVER` | Preset in the template |
 | `wallabag` | `SYMFONY__ENV__DATABASE_HOST` | Preset in the template |
@@ -44,7 +47,7 @@ Level: **Standard**.
 
 What this template needs:
 
-- Passwords and keys are generated at deploy time (`db`, `wallabag`): POSTGRES_PASSWORD, SYMFONY__ENV__DATABASE_PASSWORD, SYMFONY__ENV__SECRET.
+- Passwords and keys are generated at deploy time (`db`, `wallabag`): POSTGRES_PASSWORD, POSTGRES_PASSWORD, SYMFONY__ENV__DATABASE_PASSWORD, SYMFONY__ENV__SECRET.
 - Stores data in named volumes (`db`, `wallabag`): pgdata, wallabag_images.
 
 What Levelrail adds around it:

@@ -11590,7 +11590,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -11622,7 +11622,7 @@
     },
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -45418,7 +45418,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -45468,7 +45468,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -48316,7 +48316,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -48350,7 +48350,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -53990,7 +53990,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -54040,7 +54040,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -69202,7 +69202,7 @@
     {
      "service": "postgres",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -69232,7 +69232,7 @@
    "services": [
     {
      "name": "postgres",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [
       5432
      ],
@@ -69345,7 +69345,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -69384,7 +69384,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -72983,7 +72983,7 @@
     {
      "service": "postgres",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -73040,7 +73040,7 @@
    "services": [
     {
      "name": "postgres",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "redash_pgdata -> /var/lib/postgresql/data"
@@ -83872,7 +83872,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -83922,7 +83922,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -92657,7 +92657,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -92697,7 +92697,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -93309,7 +93309,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -93349,7 +93349,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -93379,6 +93379,21 @@
     },
     {
      "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "wallabag",
+     "name": "PGDATABASE",
+     "kind": "preset"
+    },
+    {
+     "service": "wallabag",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "wallabag",
      "name": "POSTGRES_USER",
      "kind": "preset"
     },
@@ -93443,7 +93458,7 @@
        "db",
        "wallabag"
       ],
-      "detail": "POSTGRES_PASSWORD, SYMFONY__ENV__DATABASE_PASSWORD, SYMFONY__ENV__SECRET",
+      "detail": "POSTGRES_PASSWORD, POSTGRES_PASSWORD, SYMFONY__ENV__DATABASE_PASSWORD, SYMFONY__ENV__SECRET",
       "message": "Passwords and keys are generated at deploy time"
      },
      {
@@ -96334,6 +96349,194 @@
      {
       "code": "volume_backups",
       "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "xwiki",
+   "aliases": [],
+   "name": "XWiki",
+   "slogan": "Mature open source wiki and knowledge base with structured pages, permissions and extensions, backed by PostgreSQL. A setup wizard runs on the first visit.",
+   "description": "Mature open source wiki and knowledge base with structured pages, permissions and extensions, backed by PostgreSQL. A setup wizard runs on the first visit.",
+   "first_run": [
+    "Open the app and follow the setup wizard right away. The first visitor creates the admin account.",
+    "In the wizard, install the Standard flavor. It is downloaded from the XWiki repository and takes a few minutes."
+   ],
+   "category": "Productivity",
+   "status": "active",
+   "source_repo": "https://github.com/xwiki/xwiki-platform",
+   "documentation_url": "https://www.xwiki.org/xwiki/bin/view/Documentation/",
+   "license": {
+    "spdx": "LGPL-2.1-or-later",
+    "class": "copyleft",
+    "url": "https://github.com/xwiki/xwiki-platform/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "xwiki",
+     "image": "xwiki",
+     "tag": "18.4.9-postgres-tomcat",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "postgres",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "postgres -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "xwiki",
+     "image": "xwiki:18.4.9-postgres-tomcat",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /usr/local/xwiki"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_INITDB_ARGS",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "xwiki",
+     "name": "DB_DATABASE",
+     "kind": "preset"
+    },
+    {
+     "service": "xwiki",
+     "name": "DB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "xwiki",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "xwiki",
+     "name": "DB_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "xwiki",
+     "name": "JAVA_OPTS",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "postgres",
+       "xwiki"
+      ],
+      "detail": "DB_PASSWORD, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "postgres",
+       "xwiki"
+      ],
+      "detail": "data, postgres",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
      },
      {
       "code": "rollback",

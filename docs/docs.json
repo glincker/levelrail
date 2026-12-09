@@ -1386,7 +1386,8 @@
               "self-host/wallabag-postgres",
               "self-host/wbo",
               "self-host/wekan",
-              "self-host/wikijs"
+              "self-host/wikijs",
+              "self-host/xwiki"
             ]
           },
           {

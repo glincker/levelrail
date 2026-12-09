@@ -51,7 +51,7 @@ services:
             redis:
                 condition: service_healthy
     postgres:
-        image: postgres:17.11-alpine
+        image: postgres:17.12-alpine
         environment:
             POSTGRES_USER: redash
             POSTGRES_PASSWORD: $SERVICE_PASSWORD_REDASHDB

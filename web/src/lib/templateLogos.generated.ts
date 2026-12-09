@@ -504,6 +504,7 @@ export const TEMPLATE_LOGO_LOADERS: Record<
   wiremock: () => import('@thesvg/react/wiremock'),
   woodpecker: () => import('@thesvg/react/woodpecker'),
   wordpress: () => import('@thesvg/react/wordpress'),
+  xwiki: () => import('@thesvg/react/xwiki'),
   yamtrack: () => import('@thesvg/react/yamtrack'),
   yourls: () => import('@thesvg/react/yourls'),
   zabbix: () => import('@thesvg/react/zabbix'),

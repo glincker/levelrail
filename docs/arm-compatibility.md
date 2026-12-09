@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-466 listed, 15 amd64 only, 183 unknown, of 664 templates.
+466 listed, 15 amd64 only, 184 unknown, of 665 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -679,6 +679,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `worker-redis-queue-starter` | listed | not tested |
 | `wyoming-openwakeword` | unknown | not tested |
 | `wyoming-piper` | unknown | not tested |
+| `xwiki` | unknown | not tested |
 | `yamtrack` | listed | not tested |
 | `yopass` | listed | not tested |
 | `yourls` | listed | not tested |

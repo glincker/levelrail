@@ -13,6 +13,10 @@ services:
       SYMFONY__ENV__DOMAIN_NAME: ${SERVICE_URL_WALLABAG:-http://localhost}
       SYMFONY__ENV__SECRET: ${SECRET}
       SYMFONY__ENV__FOSUSER_REGISTRATION: "false"
+      # The image installs the schema only with these set; PGDATABASE because psql would else open the missing app database.
+      POSTGRES_USER: wallabag
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      PGDATABASE: postgres
     volumes:
       - wallabag_images:/var/www/wallabag/web/assets/images
     depends_on:
@@ -25,15 +29,15 @@ services:
       retries: 10
       start_period: 90s
   db:
-    image: postgres:17.11-alpine
+    image: postgres:17.12-alpine
     environment:
       POSTGRES_USER: wallabag
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: wallabag
+      POSTGRES_DB: postgres
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U wallabag -d wallabag"]
+      test: ["CMD-SHELL", "pg_isready -U wallabag -d postgres"]
       interval: 5s
       timeout: 5s
       retries: 10
