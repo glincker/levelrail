@@ -26,7 +26,7 @@ The control plane idles at 223 MB of RAM on a 1 vCPU Ampere A1 VM, measured 2026
     An MCP server with the same permissions as the API, plus an off switch in AI control.
   </Card>
   <Card title="Templates" icon="/assets/icons/cloud-arrow-up.svg" href="/template-catalog">
-    570+ one-click templates for databases, tools and AI stacks.
+    640+ one-click templates for databases, tools and AI stacks.
   </Card>
   <Card title="Observability" icon="/assets/icons/tree-structure.svg" href="/observability">
     Metrics, logs, monitors and alerts stored on your own nodes.
@@ -57,7 +57,7 @@ The control plane idles at 223 MB of RAM on a 1 vCPU Ampere A1 VM, measured 2026
 ## What is in the product
 
 - **Ship with git push.** Dockerfile, Compose and Railpack builds, previews, rollback. See [Deploying apps](/deploying-apps).
-- **Templates.** 570+ templates in the catalog (574 catalog entries: 565 active, 9 deprecated). See [Template catalog](/template-catalog).
+- **Templates.** 640+ templates in the catalog. See [Template catalog](/template-catalog).
 - **Sleep when idle.** Idle apps use no memory or CPU and wake on request. See [Sleep when idle](/sleep-when-idle).
 - **Cloudflare Tunnel.** No open inbound port. See [Cloudflare Tunnel](/cloudflare-tunnel).
 - **Automatic HTTPS and edge.** Ingress, firewall, rate limits. See [Domains and ingress](/domains-and-ingress) and [Firewall](/firewall).

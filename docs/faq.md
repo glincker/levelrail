@@ -33,7 +33,7 @@ Levelrail deploys a copy of the app with its own URL when a pull request opens, 
 
 ## How many templates are in the catalog?
 
-570+ templates in the catalog. Exact split as of 1.4.0: 574 catalog entries (565 active, 9 deprecated), in 22 categories. 346 have a recorded pass on a real engine, and 228 are marked preview, which means installable with no recorded pass yet. Templates are labeled beta. See [Template catalog](/template-catalog).
+640+ templates in the catalog. Exact split as of 1.4.0: 574 catalog entries (565 active, 9 deprecated), in 22 categories. 346 have a recorded pass on a real engine, and 228 are marked preview, which means installable with no recorded pass yet. Templates are labeled beta. See [Template catalog](/template-catalog).
 
 ## How do I add a server as a node?
 
