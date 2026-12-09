@@ -47,6 +47,7 @@ type bootState struct {
 	pending             pendingStages
 	deferredQueue       []bootStage
 	restartRequested    atomic.Bool
+	spreadNodes         *application.SpreadNodeState
 	ledger              *safemode.Ledger
 	bootPolicy          safemode.Policy
 	integrity           *integrity.Service

@@ -146,3 +146,14 @@ Spread keeps one wrapper and one status, which is what the dashboard, CLI and st
 3. Blue-green and canary under spread. Settled in slice 4: blue-green (the default strategy) already runs per node on each sub's replica indexes and is kept. Canary runs as a hidden `--canary` clone app with its own weight routing, so `spreadWanted` keeps a clone on the plain single-node controller (unless it already has a spread to unwind).
 4. Which second node is used for the proof, and does the owner approve its cost?
 5. Is the 168 hour max age right, or should a cleanup row live until the node is removed?
+
+## As built: a node that stops answering
+
+A pass waits `placement.replica_spread_node_wait` (default 2m) on one node, then goes on. The call is left running rather than cancelled, and no second call is made to that node for the same app until it returns.
+
+- The app is not ready (reason `NodeStuck`, message names the node), so nothing is committed and the old release keeps serving behind the cutover gate.
+- Recreate and fixed host port apps stay one node at a time: a stuck node holds the later ones.
+- With a pre-deploy hook, a stuck primary node holds every other node.
+- A stuck cleanup is never reported done: the cleanup row stays and a ready app reports `NodeCleanupStuck`.
+- A call left running is cancelled when the app is deleted, stopped or changed. Delete and moves cancel it, wait, and stay pending while it has not returned.
+- Not proven on real hosts.

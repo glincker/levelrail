@@ -845,7 +845,6 @@ nodes.agent_call_timeout
 nodes.agent_read_timeout
 nodes.agent_slow_retry
 nodes.agent_slow_trip_after
-nodes.stale_route_max_age
 nodes.agent_update_channel
 nodes.agent_update_force_nodes
 nodes.agent_update_health_failures
@@ -870,6 +869,7 @@ nodes.patch_run_history
 nodes.protected_taint_keys
 nodes.scale_in
 nodes.scale_in_idle_minutes
+nodes.stale_route_max_age
 observability.hardware_temp_warn_celsius
 observability.metrics_scrape_enabled
 onboarding.enabled
@@ -936,6 +936,7 @@ pipelines.test_reports.max_cases
 pipelines.test_reports.max_failures
 pipelines.test_reports.max_files
 placement.affinity_max_terms
+placement.replica_spread_node_wait
 policy.image_signature_cache_minutes
 policy.image_signature_timeout_seconds
 policy.image_trusted_signers

@@ -15,15 +15,23 @@ const (
 	KeyDeployReceiptApprovalWindow = "deploy.receipt_approval_window"
 	// KeyDeployProcfileDefaultPort is the port a Procfile web process gets, since a Procfile cannot declare one.
 	KeyDeployProcfileDefaultPort = "deploy.procfile_default_port"
-	minDeployDrainTimeout        = time.Second
-	maxDeployDrainTimeout        = 10 * time.Minute
-	maxDeployPreviousReleaseHold = time.Hour
-	minDeployStableWindow        = time.Second
-	maxDeployStableWindow        = 10 * time.Minute
-	maxDeployWatchWindow         = 24 * time.Hour
+	// KeyPlacementReplicaSpreadNodeWait is how long a spread pass waits on one node.
+	KeyPlacementReplicaSpreadNodeWait = "placement.replica_spread_node_wait"
+	minDeployDrainTimeout             = time.Second
+	maxDeployDrainTimeout             = 10 * time.Minute
+	maxDeployPreviousReleaseHold      = time.Hour
+	minDeployStableWindow             = time.Second
+	maxDeployStableWindow             = 10 * time.Minute
+	maxDeployWatchWindow              = 24 * time.Hour
 )
 
 func init() {
+	Register(Definition{
+		Key: KeyPlacementReplicaSpreadNodeWait, Category: CategoryDeploys, Kind: KindDuration, Default: "2m",
+		Env: "APP_PLACEMENT_REPLICA_SPREAD_NODE_WAIT", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Second, time.Hour),
+		Title:       "Spread node wait",
+		Description: "How long a pass over a spread app waits on one node before going on to the others, from 1s to 1h. The call keeps running, no second call is started for that node until it returns, and the app status names the node. Apps on the recreate strategy or a fixed host port still go one node at a time and hold the later ones. Read on every reconcile pass.",
+	})
 	Register(Definition{
 		Key: KeyDeployProcfileDefaultPort, Category: CategoryDeploys, Kind: KindInt, Default: "8080",
 		Env: "APP_DEPLOY_PROCFILE_DEFAULT_PORT", Apply: ApplyLive, CheckValue: intRangeCheck(1, 65535),
