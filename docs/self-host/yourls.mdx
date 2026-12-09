@@ -56,19 +56,23 @@ What Levelrail adds around it:
 - Exposure report shows what is reachable from outside.
 - Host firewall rules managed for published ports.
 
-<Warning>This template needs configuration before it can deploy. Open it in the dashboard, set each variable marked "You must provide" in the Compose body, then deploy.</Warning>
-
 ## Deploy YOURLS with Levelrail
 
-In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select YOURLS. Review the Compose body and deploy.
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select YOURLS. You do not edit the Compose body. Fill in the form:
+
+1. **Admin password**: the password for the admin login.
+2. To use your own domain, turn on **Use my own domain** and enter it under **Domain for yourls (port 8080)**. Otherwise you get an automatic address.
+3. Select **Deploy**.
 
 With the CLI:
 
 ```bash
-levelrail-cli templates get yourls --output json | jq -r .compose > yourls.compose.yaml
-# edit yourls.compose.yaml to set the variables you must provide
-levelrail-cli apps deploy-compose my-yourls --file yourls.compose.yaml
+levelrail-cli templates install yourls --name my-yourls \
+  --env YOURLS_PASS='your-password' \
+  --domain yourls=go.example.com
 ```
+
+The database passwords are generated for you. The admin username is `admin`; change it under **Optional settings** (`YOURLS_USER`).
 
 See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
 

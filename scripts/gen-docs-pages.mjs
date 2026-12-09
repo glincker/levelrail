@@ -13,10 +13,23 @@ const fragment = (id) => {
 }
 const q = (s) => JSON.stringify(String(s))
 // scripts/docs-fragments/<template id>.deploy.md replaces the generic deploy steps,
-// for templates that ask for settings in a form instead of a Compose edit.
+// to give examples and notes the catalog index does not carry.
 const deployOverride = (id) => {
   const f = `scripts/docs-fragments/${id}.deploy.md`
   return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : ''
+}
+
+// Templates with an install manifest take values in a form or --env, never by editing Compose.
+const takesForm = (t) => t.needs_config && t.install?.kind === 'install'
+const formDeploy = (t) => {
+  const required = t.install.fields.filter((f) => f.required)
+  return `In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select ${esc(t.name)}. You do not edit the Compose body. Fill in ${required.map((f) => `**${esc(f.label)}**`).join(', ')}, then select **Deploy**.
+
+With the CLI:
+
+\`\`\`bash
+levelrail-cli templates install ${t.id} --name my-${t.id}${required.map((f) => ` \\\n  --env ${f.key}='your-value'`).join('')}
+\`\`\``
 }
 
 const shotDir = 'docs/assets/screenshots'
@@ -98,16 +111,16 @@ ${env}
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
 
-${reqSection}${t.needs_config && !deployOverride(t.id) ? '\n<Warning>This template needs configuration before it can deploy. Open it in the dashboard, set each variable marked "You must provide" in the Compose body, then deploy.</Warning>\n' : ''}
+${reqSection}${t.needs_config && !takesForm(t) && !deployOverride(t.id) ? '\n<Warning>This template needs configuration before it can deploy. Open it in the dashboard, set each variable marked "You must provide" in the Compose body, then deploy.</Warning>\n' : ''}
 ${fragment(t.id)}## Deploy ${esc(t.name)} with Levelrail
 
-${deployOverride(t.id) || `In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select ${esc(t.name)}. Review the Compose body and deploy.
+${deployOverride(t.id) || (takesForm(t) ? formDeploy(t) : `In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select ${esc(t.name)}. Review the Compose body and deploy.
 
 With the CLI:
 
 \`\`\`bash
 ${cmd}
-\`\`\``}
+\`\`\``)}
 
 See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
 ${related.length ? `\n## More ${esc(t.category)} templates\n\n${related.map((r) => `- [${esc(r.name)}](/self-host/${r.id})`).join('\n')}\n` : ''}
