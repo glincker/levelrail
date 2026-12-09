@@ -1138,6 +1138,7 @@ security.webhook_require_signed_commits
 security.webhook_secret_grace
 sessions.binding
 setup.https_issuing_window_minutes
+setup.token_ttl
 sharing.deploy_logs_enabled
 sharing.max_ttl
 sharing.view_audit_window

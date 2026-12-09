@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/store"
@@ -23,7 +24,7 @@ func TestRunSetupToken(t *testing.T) {
 		return store.Open(context.Background(), filepath.Join(dataDir, "levelrail.db"))
 	}
 
-	if err := runSetupToken(context.Background(), &bytes.Buffer{}, false, openFresh); err == nil {
+	if err := runSetupToken(context.Background(), &bytes.Buffer{}, false, false, openFresh); err == nil {
 		t.Fatal("runSetupToken() with no database = nil, want an error pointing at APP_DATA_DIR")
 	}
 	initDB, err := openFresh(context.Background())
@@ -33,7 +34,7 @@ func TestRunSetupToken(t *testing.T) {
 	_ = initDB.Close()
 
 	var first bytes.Buffer
-	if err := runSetupToken(context.Background(), &first, false, openFresh); err != nil {
+	if err := runSetupToken(context.Background(), &first, false, false, openFresh); err != nil {
 		t.Fatalf("runSetupToken() error = %v", err)
 	}
 	token, err := api.ReadSetupToken(dataDir)
@@ -46,7 +47,7 @@ func TestRunSetupToken(t *testing.T) {
 	}
 
 	var second bytes.Buffer
-	if err := runSetupToken(context.Background(), &second, false, openFresh); err != nil {
+	if err := runSetupToken(context.Background(), &second, false, false, openFresh); err != nil {
 		t.Fatal(err)
 	}
 	if second.String() != first.String() {
@@ -61,7 +62,7 @@ func TestRunSetupToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = adminDB.Close()
-	if err := runSetupToken(context.Background(), &bytes.Buffer{}, false, openFresh); !errors.Is(err, errAdminExists) {
+	if err := runSetupToken(context.Background(), &bytes.Buffer{}, false, false, openFresh); !errors.Is(err, errAdminExists) {
 		t.Errorf("runSetupToken() with an admin = %v, want errAdminExists", err)
 	}
 	if _, err := os.Stat(api.SetupTokenPath(dataDir)); !errors.Is(err, os.ErrNotExist) {
@@ -109,11 +110,45 @@ func TestRunSetupTokenPlain(t *testing.T) {
 	}
 	_ = db.Close()
 	var out bytes.Buffer
-	if err := runSetupToken(context.Background(), &out, true, open); err != nil {
+	if err := runSetupToken(context.Background(), &out, true, false, open); err != nil {
 		t.Fatal(err)
 	}
 	token, _ := api.ReadSetupToken(dataDir)
 	if out.String() != token+"\n" {
 		t.Errorf("plain output = %q, want only the token", out.String())
+	}
+}
+
+func TestSetupTokenExpiresAndRotates(t *testing.T) {
+	dataDir := t.TempDir()
+	t.Setenv("APP_DATA_DIR", dataDir)
+	db, err := store.Open(context.Background(), filepath.Join(dataDir, "levelrail.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+
+	first, _, err := api.EnsureSetupTokenTTL(context.Background(), db, dataDir, time.Hour)
+	if err != nil || first == "" {
+		t.Fatalf("first token = %q, %v", first, err)
+	}
+	same, created, err := api.EnsureSetupTokenTTL(context.Background(), db, dataDir, time.Hour)
+	if err != nil || created || same != first {
+		t.Fatalf("fresh token should be kept: %q created=%v err=%v", same, created, err)
+	}
+	old := time.Now().Add(-2 * time.Hour)
+	if err := os.Chtimes(api.SetupTokenPath(dataDir), old, old); err != nil {
+		t.Fatal(err)
+	}
+	if !api.SetupTokenExpired(dataDir, time.Hour, time.Now()) {
+		t.Fatal("token older than the ttl should be expired")
+	}
+	next, created, err := api.EnsureSetupTokenTTL(context.Background(), db, dataDir, time.Hour)
+	if err != nil || !created || next == first {
+		t.Fatalf("expired token should be replaced: %q created=%v err=%v", next, created, err)
+	}
+	rotated, err := api.RotateSetupToken(context.Background(), db, dataDir)
+	if err != nil || rotated == "" || rotated == next {
+		t.Fatalf("rotate = %q, %v", rotated, err)
 	}
 }

@@ -79,6 +79,10 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsBuildHooks(prog, args[1:], stdout, stderr, lookupEnv)
 	case "auto-update":
 		return runAppsAutoUpdate(prog, args[1:], stdout, stderr, lookupEnv)
+	case "git-sources":
+		return runAPICmd(prog, appsGitSourcesCommand(), args[1:], stdout, stderr, lookupEnv)
+	case "access-search":
+		return runAPICmd(prog, appsAccessSearchCommand(), args[1:], stdout, stderr, lookupEnv)
 	case "sleep":
 		return runAppsSleep(prog, args[1:], stdout, stderr, lookupEnv)
 	case "urls":
@@ -418,6 +422,8 @@ func appsUsage(prog string) string {
   %[1]s apps canary start|status|weight|promote|abort <name> [flags]   send a share of traffic to a new image before promoting it
   %[1]s apps split start|status|weights|promote|stop <name> [flags]   split testing: send a share of visitors to a branch deploy or release, sticky per visitor
   %[1]s apps build-hooks list|create|allow|rotate|revoke <name> [flags]   secret URLs that build and deploy the app when POSTed to
+  %[1]s apps git-sources                                              every app deployed from git, with repo and branch
+  %[1]s apps access-search <name> [flags]                             search one app's recent request log
   %[1]s apps auto-update enable|disable|status|check <name> [flags]   redeploy automatically when the image tag moves to a new digest
   %[1]s apps upgrade-plan <name> [flags]   show what a template upgrade would change (read-only)
   %[1]s apps upgrade <name> --yes [flags]   apply a template upgrade, watch it and roll back on failure

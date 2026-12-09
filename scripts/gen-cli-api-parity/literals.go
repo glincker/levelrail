@@ -31,6 +31,8 @@ type source struct {
 
 type resolver struct {
 	client *source
+	// shared holds constants of packages the client builds paths from, looked up by name.
+	shared *source
 	// methods are looked up by name alone, since there is no type information.
 	methods map[string][]*ast.FuncDecl
 	owner   map[*ast.FuncDecl]*source
@@ -59,8 +61,12 @@ func cliPathLiterals(dir string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	shared, err := parseSource(filepath.Join(dir, "../../internal/trafficpolicy"))
+	if err != nil {
+		return nil, err
+	}
 	r := &resolver{
-		client: client, methods: map[string][]*ast.FuncDecl{}, owner: map[*ast.FuncDecl]*source{},
+		shared: shared, client: client, methods: map[string][]*ast.FuncDecl{}, owner: map[*ast.FuncDecl]*source{},
 		called: map[*ast.FuncDecl]bool{}, done: map[string]int{}, paths: map[string]bool{},
 	}
 	for _, src := range []*source{cli, client} {
@@ -407,6 +413,12 @@ func (r *resolver) eval(e ast.Expr, sc *scope) []string {
 		}
 		if c := sc.src.consts[x.Name]; c != nil && sc.depth <= maxDepth {
 			return r.eval(c, &scope{src: sc.src, depth: sc.depth + 1})
+		}
+	case *ast.SelectorExpr:
+		if _, isPkg := x.X.(*ast.Ident); isPkg && r.shared != nil && sc.depth <= maxDepth {
+			if c := r.shared.consts[x.Sel.Name]; c != nil {
+				return r.eval(c, &scope{src: r.shared, depth: sc.depth + 1})
+			}
 		}
 	case *ast.CallExpr:
 		if isSprintf(x) && len(x.Args) > 0 {

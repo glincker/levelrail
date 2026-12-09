@@ -140,6 +140,7 @@ func (s *bootState) bootIdentity() error {
 	}
 
 	ensureSetupToken(ctx, logger, db)
+	warnLeftoverAdminPassword(ctx, logger, db)
 
 	// A missing dev-fixtures file is fine: it is an opt-in layer on dev mode.
 	if err := api.MaybeSeedDevFixturesFromFile(ctx, db, logger, devFixturesFile()); err != nil {
