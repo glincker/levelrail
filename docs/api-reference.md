@@ -892,7 +892,7 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/deploy-log-shares/{shareId} | AbilityWriteSensitive | handleRevokeDeployLogShare |
 | POST | /api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun | AbilityRoot | handleRerunScheduledTaskRun |
 | POST | /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}/rerun | AbilityRoot | handleRerunScheduledTaskRun |
-| GET | /api/v1/apps/{name}/container-changes | AbilityRead | handleGetAppContainerChanges |
+| GET | /api/v1/apps/{name}/container-changes | AbilityReadSensitive | handleGetAppContainerChanges |
 | GET | /api/v1/apps/{name}/request-capture | AbilityReadSensitive | handleListRequestCapture |
 | POST | /api/v1/apps/{name}/request-capture | AbilityWriteSensitive | handleStartRequestCapture |
 | DELETE | /api/v1/apps/{name}/request-capture | AbilityWriteSensitive | handleStopRequestCapture |

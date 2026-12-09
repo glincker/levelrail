@@ -13,7 +13,7 @@ levelrail-cli apps container-changes my-app
 levelrail-cli apps container-changes my-app --json
 ```
 
-The API is `GET /api/v1/apps/{name}/container-changes` and needs the same `read` access as the app's container list. Only paths and the kind of change (added, modified, deleted) are reported. File contents are never read.
+The API is `GET /api/v1/apps/{name}/container-changes` and needs `read:sensitive` access, the same as the volume file browser, since file names written at runtime can carry user data or session ids. Only paths and the kind of change (added, modified, deleted) are reported. File contents are never read.
 
 ## What is flagged
 

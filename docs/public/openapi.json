@@ -22173,7 +22173,7 @@
     },
     "/api/v1/apps/{name}/container-changes": {
       "get": {
-        "description": "Paths only, so the same read tier as the container list.\n\nRequires the `read` ability.",
+        "description": "Runtime file names (uploads, session files) can carry user data, so the same tier as the volume file browser.\n\nRequires the `read:sensitive` ability.",
         "operationId": "handleGetAppContainerChanges",
         "parameters": [
           {
@@ -22248,15 +22248,15 @@
         "security": [
           {
             "bearerAuth": [
-              "read"
+              "read:sensitive"
             ]
           }
         ],
-        "summary": "Paths only, so the same read tier as the container list.",
+        "summary": "Runtime file names (uploads, session files) can carry user data, so the same tier as the volume file browser.",
         "tags": [
           "Apps CRUD / Lifecycle / Deploy"
         ],
-        "x-required-ability": "read"
+        "x-required-ability": "read:sensitive"
       }
     },
     "/api/v1/apps/{name}/containers": {

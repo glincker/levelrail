@@ -78,6 +78,10 @@ function check() {
   )
 }
 
+vi.mock('@/hooks/useAbilities', () => ({
+  useAbilities: () => ({ can: () => true }),
+}))
+
 describe('ContainerChangesCard', () => {
   it('does not call the API until asked, and never says clean', async () => {
     const fetchMock = stubApi(result())

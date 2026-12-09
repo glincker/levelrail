@@ -541,7 +541,7 @@ export function createResources(op: Bind) {
       getAppCDN: op("handleGetAppCDN"),
       /** App-level cache view, purge across the app's domains, purge history and the one-click static assets preset;... Requires `read`. GET /api/v1/apps/{name}/cache */
       getAppCache: op("handleGetAppCache"),
-      /** Paths only, so the same read tier as the container list. Requires `read`. GET /api/v1/apps/{name}/container-changes */
+      /** Runtime file names (uploads, session files) can carry user data, so the same tier as the volume file browser. Requires `read:sensitive`. GET /api/v1/apps/{name}/container-changes */
       getAppContainerChanges: op("handleGetAppContainerChanges"),
       /** Get App DNS Provider Requires `read`. GET /api/v1/apps/{name}/dns-provider */
       getAppDNSProvider: op("handleGetAppDNSProvider"),

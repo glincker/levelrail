@@ -17,7 +17,7 @@ const (
 	SleepEventEnabled    = "enabled"
 	SleepEventDisabled   = "disabled"
 	SleepEventWakeFailed = "wake_failed"
-	// SleepEventChanged marks a mode or waking screen change while sleep stays on.
+	// SleepEventChanged marks a settings change while sleep stays on; Detail names each one.
 	SleepEventChanged = "changed"
 
 	SleepReasonIdleTimeout = "idle_timeout"

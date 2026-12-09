@@ -87,8 +87,8 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	// secrets, backups, health checks, alerting). See
 	// app_health_score.go's own doc comment.
 	mux.HandleFunc("GET /api/v1/apps/{name}/containers", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppContainers))
-	// Paths only, so the same read tier as the container list.
-	mux.HandleFunc("GET /api/v1/apps/{name}/container-changes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppContainerChanges))
+	// Runtime file names (uploads, session files) can carry user data, so the same tier as the volume file browser.
+	mux.HandleFunc("GET /api/v1/apps/{name}/container-changes", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleGetAppContainerChanges))
 	mux.HandleFunc("GET /api/v1/apps/{name}/kafka", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetKafkaView))
 	mux.HandleFunc("GET /api/v1/apps/{name}/health-score", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppHealthScore))
 	mux.HandleFunc("GET /api/v1/apps/{name}/health-explain", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppHealthExplain))

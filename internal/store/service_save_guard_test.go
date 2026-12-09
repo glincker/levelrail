@@ -18,6 +18,7 @@ var uncheckedSaveCalls = map[string]struct {
 }{
 	"internal/demo/seed_apps.go":                 {1, "seeds new demo rows"},
 	"internal/demo/seed_pages.go":                {1, "seeds new demo rows"},
+	"internal/demo/seed_surfaces.go":             {1, "demo seeding is the only writer"},
 	"internal/deploy/order.go":                   {2, "save funcs handed to saveRebasedFromSpec"},
 	"internal/deploy/rollback.go":                {2, "save funcs handed to SaveRebased"},
 	"internal/api/apps_create.go":                {1, "creates a new row"},

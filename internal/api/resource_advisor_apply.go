@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
@@ -134,6 +135,13 @@ func (rt *Router) applyAdvisorToApp(r *http.Request, f resourceadvisor.Finding, 
 	if f.Action.Type == resourceadvisor.ActionEnableSleep {
 		if err := rt.appSleep.SetAppSleepIdle(ctx, f.Resource.Name, resp.After.SleepIdleMinutes, time.Now()); err != nil {
 			return err
+		}
+		e := store.SleepEvent{ServiceName: f.Resource.Name, Kind: store.SleepEventEnabled, At: time.Now(), Reason: store.SleepReasonAPI, IdleMinutes: resp.After.SleepIdleMinutes, Actor: rt.eventActor(r)}
+		if resp.Before.SleepIdleMinutes > 0 {
+			e.Kind, e.Detail = store.SleepEventChanged, fmt.Sprintf("idle minutes: %d", resp.After.SleepIdleMinutes)
+		}
+		if resp.Before.SleepIdleMinutes != resp.After.SleepIdleMinutes {
+			rt.recordSleepEvent(ctx, e)
 		}
 		resp.Applied = true
 		return nil

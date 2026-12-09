@@ -24,6 +24,7 @@ import type {
   ContainerChangesStatus,
 } from '../../types/containerChanges'
 import { useAppPower } from './useAppPower'
+import { useAbilities } from '@/hooks/useAbilities'
 
 // File names come from inside the container: show control and bidi characters
 // as escapes so a crafted name cannot disguise itself.
@@ -194,6 +195,7 @@ export function ContainerChangesCard({
   const { t } = useTranslation('appContainers')
   const { data, error, isFetching, refetch, dataUpdatedAt } =
     useContainerChanges(name)
+  const { can } = useAbilities()
   const checked = data !== undefined || error !== null
   const replaced = data?.containers.some((c) => !containerIds.includes(c.id))
 
@@ -236,7 +238,7 @@ export function ContainerChangesCard({
           type="button"
           size="sm"
           variant="outline"
-          disabled={isFetching}
+          disabled={isFetching || !can('read:sensitive')}
           onClick={() => {
             void refetch()
           }}

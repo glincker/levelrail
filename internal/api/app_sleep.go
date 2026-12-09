@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -199,7 +200,7 @@ func (rt *Router) handleSetAppSleep(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
-	case req.IdleMinutes > 0 && prev.IdleMinutes != req.IdleMinutes:
+	case req.IdleMinutes > 0 && prev.IdleMinutes == 0:
 		rt.recordSleepEvent(r.Context(), store.SleepEvent{ServiceName: name, Kind: store.SleepEventEnabled, At: time.Now(), Reason: store.SleepReasonAPI, IdleMinutes: req.IdleMinutes, Actor: actor})
 	case req.IdleMinutes == 0 && prev.IdleMinutes > 0:
 		rt.recordSleepEvent(r.Context(), store.SleepEvent{ServiceName: name, Kind: store.SleepEventDisabled, At: time.Now(), Reason: store.SleepReasonAPI, Actor: actor})
@@ -237,7 +238,7 @@ func (rt *Router) handleSetAppSleep(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if req.IdleMinutes > 0 && prev.IdleMinutes == req.IdleMinutes {
+	if req.IdleMinutes > 0 && prev.IdleMinutes > 0 {
 		rt.recordSleepChange(r.Context(), name, prev, actor)
 	}
 	rt.syncPortWake(r.Context())
@@ -678,22 +679,54 @@ func (rt *Router) handleSleepAppNow(w http.ResponseWriter, r *http.Request) {
 	rt.writeSleepResource(w, r, svc)
 }
 
-// recordSleepChange adds a history row when the sleep mode or waking screen differs from prev.
+// recordSleepChange adds a history row naming each setting that differs from
+// prev while sleep stays on; turning sleep on or off has its own rows.
 func (rt *Router) recordSleepChange(ctx context.Context, name string, prev store.AppSleep, actor string) {
 	cur, err := rt.appSleep.GetAppSleep(ctx, name)
 	if err != nil {
 		rt.logger.Warn("api: read app sleep after change", slog.String("name", name), slog.String("error", err.Error()))
 		return
 	}
+	parts := sleepSettingChanges(prev, cur)
+	if len(parts) == 0 {
+		return
+	}
+	rt.recordSleepEvent(ctx, store.SleepEvent{ServiceName: name, Kind: store.SleepEventChanged, At: time.Now(), Reason: store.SleepReasonAPI, IdleMinutes: cur.IdleMinutes, Actor: actor, Detail: strings.Join(parts, ", ")})
+}
+
+// sleepSettingChanges lists "setting: new value" for each sleep setting that differs.
+func sleepSettingChanges(prev, cur store.AppSleep) []string {
 	var parts []string
+	if cur.IdleMinutes != prev.IdleMinutes {
+		parts = append(parts, fmt.Sprintf("idle minutes: %d", cur.IdleMinutes))
+	}
 	if cur.Mode != prev.Mode {
 		parts = append(parts, "mode: "+cur.Mode)
 	}
 	if cur.WakingScreen != prev.WakingScreen {
 		parts = append(parts, "waking screen: "+cur.WakingScreen)
+	} else if cur.HoldPageLoads != prev.HoldPageLoads {
+		// The waking screen implies the page hold, so only a standalone flip is named.
+		parts = append(parts, "hold page loads: "+onOff(cur.HoldPageLoads))
 	}
-	if len(parts) == 0 {
-		return
+	if cur.HoldRequests != prev.HoldRequests {
+		parts = append(parts, "hold requests: "+onOff(cur.HoldRequests))
 	}
-	rt.recordSleepEvent(ctx, store.SleepEvent{ServiceName: name, Kind: store.SleepEventChanged, At: time.Now(), Reason: store.SleepReasonAPI, IdleMinutes: cur.IdleMinutes, Actor: actor, Detail: strings.Join(parts, ", ")})
+	if !slices.Equal(cur.IgnorePaths, prev.IgnorePaths) {
+		parts = append(parts, "ignored paths: "+ignorePathsLabel(cur.IgnorePaths))
+	}
+	if cur.PortWake != prev.PortWake {
+		parts = append(parts, "port wake: "+onOff(cur.PortWake))
+	}
+	return parts
+}
+
+func ignorePathsLabel(paths []string) string {
+	if paths == nil {
+		return "default"
+	}
+	if len(paths) == 0 {
+		return "none"
+	}
+	return strings.Join(paths, " ")
 }
