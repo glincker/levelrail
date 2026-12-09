@@ -227,9 +227,8 @@ type Controller struct {
 	driver         Applier
 	logger         *slog.Logger
 
-	// lastDial keeps each service's last resolved backend so a Docker API outage keeps routes instead of dropping them.
-	lastDial sync.Map
-	// remoteDials outlives this Controller when WithRemoteDials is set.
+	// remoteDials keeps each app's last backend, so a container engine outage keeps routes;
+	// it outlives this Controller when WithRemoteDials is set.
 	remoteDials *RemoteDials
 
 	// listing shares one local container listing across a single Reconcile.
@@ -1047,8 +1046,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 
 		if (sleeping[svc.Name] || sleepRows.stacked[svc.Name]) && (svc.Suspended || falling[svc.Name]) {
-			// A stopped app frees its port, so never wake it onto the old remote address.
+			// A stopped app frees its port, so never wake it onto the old address.
 			c.remoteDials.forget(svc.Name)
+			c.remoteDials.forgetLocal(svc.Name)
 			maintenanceRoutes = append(maintenanceRoutes, maintenancePages(gatedMaintenance, maintenanceSettings)...)
 			if len(activeHosts) > 0 {
 				for _, host := range activeHosts {
@@ -1083,6 +1083,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 				remoteBlocks = append(remoteBlocks, remoteBlock{Service: svc.Name, NodeID: svc.NodeID, Hosts: activeHosts, Why: why})
 			}
 		} else {
+			if sleeping[svc.Name] || sleepRows.stacked[svc.Name] {
+				c.remoteDials.forgetLocal(svc.Name)
+			}
 			dial, ok = c.dialForService(ctx, svc, readyByService[svc.Name] && c.readyForNewestAttempt(ctx, svc.Name, readyAt[svc.Name]))
 		}
 		if !ok {
@@ -1090,7 +1093,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			maintenanceRoutes = append(maintenanceRoutes, maintenancePages(gatedMaintenance, maintenanceSettings)...)
 			// A wake in progress stays on its wake route, never the hold page, also after a restart lost the mark.
 			if _, _, late := c.waking(svc.Name); late || (sleepRows.recent[svc.Name] && !svc.Suspended) {
-				c.lastDial.Delete(svc.Name)
+				c.remoteDials.forgetLocal(svc.Name)
 				c.remoteDials.forget(svc.Name)
 				for _, host := range activeHosts {
 					claimedHosts[host] = svc.Name
@@ -1635,26 +1638,31 @@ func (c *Controller) resolveRoute53DNSProvider(ctx context.Context) ingress.DNS0
 func (c *Controller) dialForService(ctx context.Context, svc store.DesiredService, targetReady bool) (string, bool) {
 	target := application.ContainerName(svc.Name, application.NameImage(svc), svc.RestartNonce)
 
-	state, err := c.inspectLocal(ctx, target)
-	if err != nil {
+	state, inspectErr := c.inspectLocal(ctx, target)
+	if inspectErr != nil {
 		c.logger.WarnContext(ctx, "ingress: inspecting service container failed, keeping the last known backend",
-			slog.String("service", svc.Name), slog.String("container", target), slog.String("error", err.Error()))
-		if dial, ok := c.lastDial.Load(svc.Name); ok {
-			return dial.(string), true //nolint:errcheck,forcetypeassert // only strings are stored
+			slog.String("service", svc.Name), slog.String("container", target), slog.String("error", inspectErr.Error()))
+		if dial, ok := c.lastLocalDial(svc); ok {
+			return dial, true
 		}
 	} else if dial, ok := dialAddr(state, svc.Port); ok && (targetReady || c.passedReadiness(ctx, svc.Name, state)) {
-		c.lastDial.Store(svc.Name, dial)
-		return dial, true
+		return c.rememberLocalDial(svc, dial), true
 	} else if dial, ok := hostNetworkDial(svc, state, c.hostNetworkOn(ctx)); ok && (targetReady || c.passedReadiness(ctx, svc.Name, state)) {
-		c.lastDial.Store(svc.Name, dial)
-		return dial, true
+		return c.rememberLocalDial(svc, dial), true
 	}
 
-	if dial, ok := c.dialPreviousRelease(ctx, svc.Name, svc.Port, target, warmingImageID(svc, state)); ok {
-		c.lastDial.Store(svc.Name, dial)
-		return dial, true
+	prev, err := c.previousReleasesPreferring(ctx, svc.Name, target, warmingImageID(svc, state))
+	// Only an unanswered or still running target may keep its saved port; a stopped one freed it.
+	if err != nil && (inspectErr != nil || (state != nil && state.Running)) {
+		return c.lastLocalDial(svc)
 	}
-
+	if err == nil && len(prev) > 0 {
+		if dial, ok := dialAddr(&prev[0], svc.Port); ok {
+			return c.rememberLocalDial(svc, dial), true
+		}
+	}
+	// The engine answered and nothing serves, so the old port may now be another app's.
+	c.remoteDials.forgetLocal(svc.Name)
 	c.logger.DebugContext(ctx, "ingress: no ready backend for service, skipping",
 		slog.String("service", svc.Name), slog.String("container", target))
 	return "", false
@@ -1788,22 +1796,6 @@ func hostNetworkDial(svc store.DesiredService, state *docker.ContainerState, set
 		return "", false
 	}
 	return "127.0.0.1:" + strconv.Itoa(svc.Port), true
-}
-
-// dialPreviousRelease finds another running, ported container for
-// serviceName besides exclude, to keep serving while exclude isn't ready.
-func (c *Controller) dialPreviousRelease(ctx context.Context, serviceName string, port int, exclude, preferImageID string) (string, bool) {
-	prev, err := c.previousReleasesPreferring(ctx, serviceName, exclude, preferImageID)
-	if err != nil {
-		if dial, ok := c.lastDial.Load(serviceName); ok {
-			return dial.(string), true //nolint:errcheck,forcetypeassert // only strings are stored
-		}
-		return "", false
-	}
-	if len(prev) == 0 {
-		return "", false
-	}
-	return dialAddr(&prev[0], port)
 }
 
 // previousReleases returns serviceName's running, ported containers other

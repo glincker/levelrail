@@ -88,10 +88,11 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 	return "", "", false
 }
 
-// RemoteDials holds each remote app's last backend; share one across passes,
-// because a Controller is rebuilt on every pass.
+// RemoteDials holds each app's last backend, remote and local apart; share one
+// across passes, because a Controller is rebuilt on every pass.
 type RemoteDials struct {
 	m      sync.Map
+	local  sync.Map
 	maxAge func() time.Duration
 }
 
@@ -118,7 +119,9 @@ func WithRemoteDials(d *RemoteDials) Option {
 
 func (d *RemoteDials) forget(name string) { d.m.Delete(name) }
 
-// keep drops deleted, suspended and local apps, whose old port may be reused.
+func (d *RemoteDials) forgetLocal(name string) { d.local.Delete(name) }
+
+// keep drops deleted, suspended and moved apps, whose old port may be reused.
 func (d *RemoteDials) keep(services []store.DesiredService) {
 	nodes := make(map[string]string, len(services))
 	for _, svc := range services {
@@ -126,13 +129,17 @@ func (d *RemoteDials) keep(services []store.DesiredService) {
 			nodes[svc.Name] = svc.NodeID
 		}
 	}
-	d.m.Range(func(k, v any) bool {
-		name, _ := k.(string)
-		if got, ok := v.(remoteDial); !ok || nodes[name] != got.node {
-			d.m.Delete(k)
-		}
-		return true
-	})
+	for _, m := range []*sync.Map{&d.m, &d.local} {
+		m.Range(func(k, v any) bool {
+			name, _ := k.(string)
+			// A local app's node is empty, so a missing name must not read as a match.
+			node, listed := nodes[name]
+			if got, ok := v.(remoteDial); !ok || !listed || node != got.node {
+				m.Delete(k)
+			}
+			return true
+		})
+	}
 }
 
 func (c *Controller) rememberRemoteDial(svc store.DesiredService, dial string) string {
@@ -142,15 +149,31 @@ func (c *Controller) rememberRemoteDial(svc store.DesiredService, dial string) s
 
 // lastRemoteDial keeps a route serving while its node is slow to answer.
 func (c *Controller) lastRemoteDial(svc store.DesiredService) (dial, why string, ok bool) {
-	v, _ := c.remoteDials.m.Load(svc.Name)
+	dial, ok = c.remoteDials.saved(&c.remoteDials.m, svc)
+	return dial, "", ok
+}
+
+func (c *Controller) rememberLocalDial(svc store.DesiredService, dial string) string {
+	c.remoteDials.local.Store(svc.Name, remoteDial{node: svc.NodeID, target: containerTarget(svc), port: svc.Port, addr: dial, at: time.Now()})
+	return dial
+}
+
+// lastLocalDial keeps a local route serving while the container engine is slow to answer.
+func (c *Controller) lastLocalDial(svc store.DesiredService) (string, bool) {
+	return c.remoteDials.saved(&c.remoteDials.local, svc)
+}
+
+// saved returns svc's address only while it still belongs to the same container, node and port.
+func (d *RemoteDials) saved(m *sync.Map, svc store.DesiredService) (string, bool) {
+	v, _ := m.Load(svc.Name)
 	got, found := v.(remoteDial)
 	if !found || got.node != svc.NodeID || got.target != containerTarget(svc) || got.port != svc.Port {
-		return "", "", false
+		return "", false
 	}
-	if age := c.remoteDials.maxAge; age != nil && time.Since(got.at) > age() {
-		return "", "", false
+	if age := d.maxAge; age != nil && time.Since(got.at) > age() {
+		return "", false
 	}
-	return got.addr, "", true
+	return got.addr, true
 }
 
 // meshDial returns host:port on the node's mesh address, or a reason when

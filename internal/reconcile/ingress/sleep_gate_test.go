@@ -130,7 +130,7 @@ func TestController_Sleep_OldContainerMidWakeKeepsTheWakeMark(t *testing.T) {
 	rt.mu.Lock()
 	delete(rt.containers, replicaName(svc, 0))
 	rt.mu.Unlock()
-	c.lastDial.Delete(svc.Name)
+	c.remoteDials.forgetLocal(svc.Name)
 	if _, err := c.Reconcile(context.Background()); err != nil {
 		t.Fatal(err)
 	}
