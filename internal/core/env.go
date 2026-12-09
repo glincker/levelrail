@@ -87,14 +87,15 @@ type State string
 
 // Supervisor states.
 const (
-	StateDisabled     State = "disabled"
-	StateAbsent       State = "absent"
-	StateStarting     State = "starting"
-	StateReady        State = "ready"
-	StateRestarting   State = "restarting"
-	StateUnverified   State = "unverified"
-	StateIncompatible State = "incompatible"
-	StateUnsupported  State = "unsupported"
+	StateDisabled           State = "disabled"
+	StateAbsent             State = "absent"
+	StateStarting           State = "starting"
+	StateReady              State = "ready"
+	StateRestarting         State = "restarting"
+	StateUnverified         State = "unverified"
+	StateVerificationFailed State = "verification_failed"
+	StateIncompatible       State = "incompatible"
+	StateUnsupported        State = "unsupported"
 )
 
 // Status is a snapshot of the supervisor; it never carries paths or keys.

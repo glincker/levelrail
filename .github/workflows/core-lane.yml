@@ -1,0 +1,38 @@
+name: core-lane
+
+# Fast lane for the decision engine contract: the nested coreapi module and
+# the core packages. Path filtered so unrelated pull requests skip it.
+on:
+  pull_request:
+    paths:
+      - 'coreapi/**'
+      - 'proto/**'
+      - 'internal/core/**'
+      - '.github/workflows/core-lane.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-lane-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            coreapi/go.sum
+      - name: coreapi module
+        working-directory: coreapi
+        run: go build ./... && go vet ./... && go test ./...
+      - name: core packages
+        run: go test -short ./internal/core/...

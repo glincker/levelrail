@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"google.golang.org/grpc"
@@ -30,6 +31,7 @@ type Supervisor struct {
 	mu      sync.Mutex
 	status  Status
 	current *Client
+	peerBad atomic.Bool
 }
 
 // NewSupervisor prepares a supervisor; dataDir holds the private engine directory.
@@ -95,6 +97,9 @@ func (s *Supervisor) logFailure(err error) {
 	case errors.Is(err, ErrBadSignature), errors.Is(err, ErrNoSignature), errors.Is(err, ErrNoKey), errors.Is(err, ErrWritable), errors.Is(err, ErrUnreadable):
 		s.set(StateUnverified, "", s.Status().Restarts+1)
 		s.logger.Error("decision engine failed verification; not started", slog.String("reason", err.Error()))
+	case errors.Is(err, errPeerMismatch):
+		s.set(StateVerificationFailed, "", s.Status().Restarts+1)
+		s.logger.Error("decision engine socket peer check failed; connection refused")
 	case errors.Is(err, errIncompatible):
 		s.set(StateIncompatible, s.Status().EngineVersion, s.Status().Restarts+1)
 		s.logger.Warn("decision engine version not supported", slog.String("version", s.Status().EngineVersion))
@@ -110,6 +115,7 @@ func (s *Supervisor) runOnce(ctx context.Context, restarts int) error {
 	if err != nil {
 		return err
 	}
+	s.peerBad.Store(false)
 	s.set(StateStarting, "", restarts)
 	if err := os.MkdirAll(s.dir, 0o700); err != nil {
 		return err
@@ -143,7 +149,16 @@ func (s *Supervisor) runOnce(ctx context.Context, restarts int) error {
 	conn, err := grpc.NewClient("passthrough:///engine",
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) {
-			return (&net.Dialer{}).DialContext(ctx, "unix", sock)
+			c, err := (&net.Dialer{}).DialContext(ctx, "unix", sock)
+			if err != nil {
+				return nil, err
+			}
+			if err := checkPeer(c, uint32(os.Geteuid())); err != nil { //nolint:gosec // uid fits uint32
+				s.peerBad.Store(true)
+				_ = c.Close()
+				return nil, err
+			}
+			return c, nil
 		}),
 		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(s.cfg.MaxMsgBytes), grpc.MaxCallSendMsgSize(s.cfg.MaxMsgBytes)),
 	)
@@ -184,6 +199,9 @@ func (s *Supervisor) awaitHello(ctx context.Context, conn *grpc.ClientConn, exit
 	for {
 		if resp, err := s.hello(ctx, cc); err == nil {
 			return resp, nil
+		}
+		if s.peerBad.Load() {
+			return nil, errPeerMismatch
 		}
 		if time.Now().After(deadline) {
 			return nil, errors.New("engine did not answer in time")
