@@ -36,6 +36,8 @@ jobs:
         with:
           node-version: '22'
       - name: Build web and binaries (no tests)
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
         run: |
           (cd web && npm ci --ignore-scripts && npm run build)
           go build -buildvcs=false -o levelrail ./cmd/levelrail

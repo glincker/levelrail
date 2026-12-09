@@ -688,6 +688,24 @@ jobs:
           cache-prefix: go-lint
           save: ${{ env.CI_SAVE_CACHE == 'true' }}
 
+      # The action's own cache keys one entry per 7 days and never overwrites it, so
+      # a partial save froze an empty cache. Day-keyed here and saved only after a full pass.
+      - name: golangci-lint cache key
+        id: lintkey
+        if: env.LINT != 'none'
+        run: |
+          echo "prefix=golangci-root-${{ runner.os }}-${{ hashFiles('go.mod', '.golangci.yml') }}-" >> "$GITHUB_OUTPUT"
+          echo "day=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
+      - name: golangci-lint cache restore
+        id: lintcache
+        if: env.LINT != 'none'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/golangci-lint
+          key: ${{ steps.lintkey.outputs.prefix }}${{ steps.lintkey.outputs.day }}
+          restore-keys: ${{ steps.lintkey.outputs.prefix }}
+
       # changed: only the packages holding a changed .go file, and only
       # issues on lines this diff touched. all: go.mod, .golangci.yml or
       # the pipeline changed, or a push to main.
@@ -697,7 +715,16 @@ jobs:
         with:
           version: v2.15
           args: ${{ env.LINT == 'changed' && format('--new-from-rev={0} {1}', needs.changes.outputs.base, needs.changes.outputs.lint_dirs) || '' }}
-          skip-save-cache: ${{ env.CI_SAVE_CACHE != 'true' }}
+          skip-cache: true
+
+      - name: golangci-lint cache save
+        if: >-
+          success() && env.LINT == 'all' && env.CI_SAVE_CACHE == 'true'
+          && steps.lintcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/golangci-lint
+          key: ${{ steps.lintcache.outputs.cache-primary-key }}
 
   # kit/ is its own module, so none of the root package lists reach it.
   # Root packages that import a changed kit package are re-tested through
