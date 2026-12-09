@@ -10,6 +10,7 @@ import {
   ServerGlassIcon,
   SplitGlassIcon,
 } from '@thesvg/ui-react'
+import { BrandIcon, type BrandIconName } from '@/components/BrandIcon'
 import { cn } from '@/lib/utils'
 import { TONE } from '@/components/kit/tone'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
@@ -43,6 +44,14 @@ const HEALTH_DOT: Record<CanvasHealth, string> = {
   asleep: '',
 }
 
+const HEALTH_TEXT: Record<CanvasHealth, string> = {
+  healthy: 'text-green-600 dark:text-green-400',
+  deploying: 'text-amber-600 dark:text-amber-400',
+  failed: 'text-destructive',
+  idle: 'text-muted-foreground',
+  asleep: 'text-muted-foreground',
+}
+
 const NUDGE = 16
 const NUDGE_FAST = 64
 const DRAG_THRESHOLD = 3
@@ -51,6 +60,7 @@ interface Props {
   node: ProjectTopologyNode
   position: Point
   health: CanvasHealth
+  brand?: BrandIconName | null
   scale: number
   selected: boolean
   onSelect: (id: string) => void
@@ -62,6 +72,7 @@ function InfraCanvasNodeBase({
   node,
   position,
   health,
+  brand,
   scale,
   selected,
   onSelect,
@@ -77,6 +88,8 @@ function InfraCanvasNodeBase({
     moved: boolean
   } | null>(null)
   const Icon = KIND_ICON[node.kind]
+  const hasStatus =
+    node.kind === 'app' || node.kind === 'database' || node.draft
   const healthLabel = node.draft ? t('status.draft') : t(`status.${health}`)
 
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
@@ -153,19 +166,30 @@ function InfraCanvasNodeBase({
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         selected ? 'border-ring' : 'border-border hover:border-ring',
         node.draft && 'border-dashed',
+        health === 'failed' &&
+          !node.draft &&
+          'border-destructive ring-1 ring-destructive/40',
         KIND_CLASS[node.kind],
       )}
     >
-      <Icon
-        className="size-5 shrink-0 text-muted-foreground"
-        aria-hidden="true"
-      />
+      {brand ? (
+        <BrandIcon name={brand} className="size-5 shrink-0" />
+      ) : (
+        <Icon
+          className="size-5 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
+      )}
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium text-foreground">
           {node.label}
         </span>
         <span className="block truncate text-xs text-muted-foreground">
-          {t(`kind.${node.kind}`)}
+          {hasStatus ? (
+            <span className={HEALTH_TEXT[health]}>{healthLabel}</span>
+          ) : (
+            t(`kind.${node.kind}`)
+          )}
         </span>
       </span>
       {health === 'asleep' ? (

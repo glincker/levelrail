@@ -1,4 +1,6 @@
 import { isAsleepStatus } from './appStatus'
+import { engineBrand } from './engineBrand'
+import type { BrandIconName } from '@/components/BrandIcon'
 import type {
   ProjectTopologyEdge,
   ProjectTopologyGraph,
@@ -198,4 +200,15 @@ export function parseSavedPositions(raw: string | null): CanvasPositions {
 
 export function positionsStorageKey(projectId: string): string {
   return `infra-canvas:${projectId}`
+}
+
+// Only databases carry a known engine (from the database list); apps and
+// other kinds have no brand data on the wire, so they keep the kind glyph.
+export function brandOfNode(
+  node: ProjectTopologyNode,
+  engineByName: ReadonlyMap<string, string>,
+): BrandIconName | null {
+  if (node.kind !== 'database') return null
+  const engine = engineByName.get(node.label)
+  return engine ? engineBrand(engine) : null
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  brandOfNode,
   defaultPositions,
   fitViewport,
   healthOf,
@@ -88,5 +89,25 @@ describe('healthOf asleep', () => {
         status: { label: 'Asleep', variant: 'muted' },
       }),
     ).toBe('asleep')
+  })
+})
+
+describe('brandOfNode', () => {
+  const engines = new Map([['main', 'postgresql']])
+  it('maps a database to its engine brand', () => {
+    expect(
+      brandOfNode(
+        { id: 'database:main', kind: 'database', label: 'main' },
+        engines,
+      ),
+    ).toBe('postgres')
+  })
+  it('returns null for unknown databases and other kinds', () => {
+    expect(
+      brandOfNode({ id: 'database:x', kind: 'database', label: 'x' }, engines),
+    ).toBeNull()
+    expect(
+      brandOfNode({ id: 'app:main', kind: 'app', label: 'main' }, engines),
+    ).toBeNull()
   })
 })

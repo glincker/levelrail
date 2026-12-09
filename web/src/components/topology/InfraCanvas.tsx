@@ -8,8 +8,13 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { ProjectTopologyGraph } from '../../types/projectTopology'
+import { useDatabases } from '@/queries/databases'
 import { useInfraCanvas } from '../../hooks/useInfraCanvas'
-import { healthOf, nodeIntersects } from '../../lib/infraCanvasLayout'
+import {
+  brandOfNode,
+  healthOf,
+  nodeIntersects,
+} from '../../lib/infraCanvasLayout'
 import { InfraCanvasEdges } from './InfraCanvasEdges'
 import { InfraCanvasNode } from './InfraCanvasNode'
 import { InfraCanvasPanel } from './InfraCanvasPanel'
@@ -30,6 +35,11 @@ export function InfraCanvas({
   const c = useInfraCanvas(projectId, graph, containerRef)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const pan = useRef<{ x: number; y: number } | null>(null)
+  const databases = useDatabases()
+  const engineByName = useMemo(
+    () => new Map((databases.data ?? []).map((d) => [d.name, d.engine])),
+    [databases.data],
+  )
 
   const nodesById = useMemo(
     () => new Map(graph.nodes.map((n) => [n.id, n])),
@@ -111,6 +121,7 @@ export function InfraCanvas({
                 node={n}
                 position={pos}
                 health={healthOf(n)}
+                brand={brandOfNode(n, engineByName)}
                 scale={c.view.scale}
                 selected={n.id === selectedId}
                 onSelect={setSelectedId}
