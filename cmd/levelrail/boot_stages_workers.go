@@ -757,6 +757,9 @@ func (s *bootState) serve() error {
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), httpShutdownTimeout)
 	defer cancel()
+	if s.spreadNodes != nil && !s.spreadNodes.Close(shutdownCtx) {
+		logger.Warn("shutdown limit reached with spread node calls still running")
+	}
 	// Gates record their skip rows through the database, which closes after run returns.
 	if !s.apiRouter.ShutdownCIGates(shutdownCtx) {
 		logger.Warn("shutdown limit reached with CI gates still ending")

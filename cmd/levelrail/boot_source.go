@@ -136,6 +136,8 @@ type dynamicSourceDeps struct {
 	dependsOnTimeout func(context.Context) time.Duration
 	// spreadPlan picks replica nodes for apps under placement.replica_spread; nil keeps every replica home.
 	spreadPlan spreadPlanner
+	// spreadNodes outlives each pass so a hung node never gets a second call for the same app.
+	spreadNodes *application.SpreadNodeState
 	// lanes runs each remote node's apps apart, so a hung node holds only its own.
 	lanes *reconcile.Lanes
 }
@@ -569,6 +571,9 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 	}
 	spreadHookState().Retain(live)
 	spreadInspectState().Retain(live)
+	if deps.spreadNodes != nil {
+		deps.spreadNodes.Observe(services)
+	}
 	for _, svc := range services {
 		nodeID := runtimeNodeID(deps, svc.NodeID)
 		if deps.lanes != nil {
@@ -631,7 +636,7 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 	}
 	controllers = append(controllers, application.NewDeleteFinalizer(deps.db, func(nodeID string) (docker.Runtime, error) {
 		return resolveNodeTransport(deps.runtime, deps.agentRegistry, runtimeNodeID(deps, nodeID))
-	}, deps.logger, application.WithNetworkPrefix(deps.networkPrefix), application.WithInstanceID(deps.instanceID), removeAnonVolumesOption(deps.settingsService)))
+	}, deps.logger, application.WithNetworkPrefix(deps.networkPrefix), application.WithInstanceID(deps.instanceID), application.WithSpreadNodes(deps.spreadNodes), removeAnonVolumesOption(deps.settingsService)))
 	return controllers
 }
 

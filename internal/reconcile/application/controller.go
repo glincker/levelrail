@@ -283,6 +283,7 @@ type Controller struct {
 	wakeProbeInterval      time.Duration
 	liveness               *LivenessTracker                                          // per-container liveness failure counts, in memory only, see LivenessTracker
 	fenceCtx               func(ctx context.Context, service string) context.Context // nil means unfenced
+	spreadNodes            *SpreadNodeState                                          // set only on teardown controllers
 	instanceID             string                                                    // empty means no instance-ownership check, see WithInstanceID
 	// egressReadyBudget/egressReadyPollInterval override
 	// defaultEgressReadyBudget/defaultEgressReadyPollInterval (egress.go);
@@ -937,6 +938,13 @@ func isReady(r reconcile.Result) bool {
 // Reconcile treats ErrServiceNotFound as "not deployed yet," not "stop
 // everything," so a deleted service is never reconciled again otherwise.
 func (c *Controller) Teardown(ctx context.Context) error {
+	if c.spreadNodes != nil {
+		release, err := c.spreadNodes.Hold(ctx, c.serviceName)
+		if err != nil {
+			return err
+		}
+		defer release()
+	}
 	ctx = c.fenced(ctx)
 	if c.dockerAPI != nil {
 		c.dockerAPI.Revoke(c.serviceName)

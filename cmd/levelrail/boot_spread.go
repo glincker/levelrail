@@ -292,6 +292,13 @@ func spreadDepsFor(ctx context.Context, deps dynamicSourceDeps, svc store.Desire
 		Hooks:       spreadHookState(),
 		Cutover:     spreadCutoverState(),
 		Inspect:     spreadInspectState(),
+		Nodes:       deps.spreadNodes,
+		NodeWait: func(ctx context.Context) time.Duration {
+			if s := deps.settingsService(); s != nil {
+				return s.Duration(ctx, runtimesettings.KeyPlacementReplicaSpreadNodeWait)
+			}
+			return 0
+		},
 		InspectFailThreshold: func(ctx context.Context) int {
 			if s := deps.settingsService(); s != nil {
 				return s.Int(ctx, runtimesettings.KeyReconcileInspectFailThreshold)

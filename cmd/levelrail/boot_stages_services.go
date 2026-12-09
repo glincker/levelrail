@@ -351,7 +351,8 @@ func (s *bootState) startMesh() error {
 		meshEndpoints.Attach(meshCfg.coordinator, meshCfg.localNodeID)
 		wireMeshWake(meshCfg, s.engine.Nudge, agentRegistry, meshEndpoints)
 	}
-	apiRouter.SetAppTeardownOptions(application.WithNetworkPrefix(b.ShortName), application.WithInstanceID(instanceID), removeAnonVolumesOption(func() *runtimesettings.Service { return apiRouter.RuntimeSettings() }))
+	s.spreadNodes = application.NewSpreadNodeState(s.ctx)
+	apiRouter.SetAppTeardownOptions(application.WithNetworkPrefix(b.ShortName), application.WithInstanceID(instanceID), application.WithSpreadNodes(s.spreadNodes), removeAnonVolumesOption(func() *runtimesettings.Service { return apiRouter.RuntimeSettings() }))
 	apiRouter.SetPrivateNetworks(privateNetworkConfig(db, client, b.ShortName, instanceID))
 	if meshCfg != nil {
 		s.later(func() { meshCfg.close() })
@@ -573,6 +574,7 @@ func (s *bootState) startReconciler() {
 	}
 	s.setupDNS01Check()
 	sourceDeps.lanes = reconcile.NewLanes()
+	sourceDeps.spreadNodes = s.spreadNodes
 	engine.SetLanes(sourceDeps.lanes)
 	engine.SetSource(dynamicSource(sourceDeps))
 	engine.SetKeyed(application.IsServiceControllerName)
