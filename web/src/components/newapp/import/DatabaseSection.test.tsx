@@ -187,6 +187,7 @@ describe('failure handling', () => {
           name: 'shop',
           port: 3000,
           healthPath: '/',
+          startCommand: '',
           memoryMb: 512,
           buildType: 'railpack',
           dockerfilePath: '',

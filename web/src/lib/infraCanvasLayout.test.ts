@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   brandOfNode,
+  buildCanvasView,
   defaultPositions,
   fitViewport,
   healthOf,
@@ -109,5 +110,34 @@ describe('brandOfNode', () => {
     expect(
       brandOfNode({ id: 'app:main', kind: 'app', label: 'main' }, engines),
     ).toBeNull()
+  })
+})
+
+describe('buildCanvasView', () => {
+  const g: ProjectTopologyGraph = {
+    nodes: [
+      { id: 'app:web', kind: 'app', label: 'web' },
+      { id: 'volume:data', kind: 'volume', label: 'data' },
+      { id: 'volume:spare', kind: 'volume', label: 'spare' },
+      { id: 'load_balancer:lb', kind: 'load_balancer', label: 'lb' },
+    ],
+    edges: [
+      { from: 'app:web', to: 'volume:data', kind: 'volume_attachment' },
+      { from: 'load_balancer:lb', to: 'app:web', kind: 'load_balances' },
+    ],
+  }
+
+  it('folds mounted volumes into trays and hides infra by default', () => {
+    const v = buildCanvasView(g, false)
+    expect(v.graph.nodes.map((n) => n.id)).toEqual(['app:web', 'volume:spare'])
+    expect(v.graph.edges).toEqual([])
+    expect(v.trays.get('app:web')?.map((n) => n.label)).toEqual(['data'])
+    expect(v.infraHidden).toBe(1)
+  })
+  it('keeps load balancers when infra is shown', () => {
+    const v = buildCanvasView(g, true)
+    expect(v.graph.nodes).toHaveLength(3)
+    expect(v.graph.edges).toHaveLength(1)
+    expect(v.infraHidden).toBe(0)
   })
 })

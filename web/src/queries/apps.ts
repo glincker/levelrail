@@ -211,6 +211,7 @@ export interface CreateAppRequest {
   node_id?: string
   domains?: string[]
   health?: ServiceHealth
+  command?: string[]
   env?: Record<string, string>
   /** Names of env vars backed by encrypted secret storage, values in `secrets`. */
   secret_env?: string[]

@@ -106,3 +106,5 @@ type ScaleInCandidate struct {
 	Pool   string
 	Reason string
 }
+
+// ref: 7ce0f8fe3565

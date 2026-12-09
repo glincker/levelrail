@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   MinimizeGlassIcon,
   RotateCcwGlassIcon,
+  ServerGlassIcon,
   SearchGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -12,6 +13,7 @@ import { useDatabases } from '@/queries/databases'
 import { useInfraCanvas } from '../../hooks/useInfraCanvas'
 import {
   brandOfNode,
+  buildCanvasView,
   healthOf,
   nodeIntersects,
 } from '../../lib/infraCanvasLayout'
@@ -25,13 +27,19 @@ const TopologyExportMenu = lazy(() => import('./TopologyExportMenu'))
 
 export function InfraCanvas({
   projectId,
-  graph,
+  graph: fullGraph,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
 }) {
   const { t } = useTranslation('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
+  const [showInfra, setShowInfra] = useState(false)
+  const canvasView = useMemo(
+    () => buildCanvasView(fullGraph, showInfra),
+    [fullGraph, showInfra],
+  )
+  const graph = canvasView.graph
   const c = useInfraCanvas(projectId, graph, containerRef)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const pan = useRef<{ x: number; y: number } | null>(null)
@@ -42,8 +50,8 @@ export function InfraCanvas({
   )
 
   const nodesById = useMemo(
-    () => new Map(graph.nodes.map((n) => [n.id, n])),
-    [graph.nodes],
+    () => new Map(fullGraph.nodes.map((n) => [n.id, n])),
+    [fullGraph.nodes],
   )
   const visibleNodes = useMemo(
     () =>
@@ -123,7 +131,9 @@ export function InfraCanvas({
                 health={healthOf(n)}
                 brand={brandOfNode(n, engineByName)}
                 scale={c.view.scale}
+                tray={canvasView.trays.get(n.id)}
                 selected={n.id === selectedId}
+                selectedTrayId={selectedId}
                 onSelect={setSelectedId}
                 onMove={c.moveNode}
                 onMoveEnd={c.persist}
@@ -170,6 +180,19 @@ export function InfraCanvas({
         >
           <RotateCcwGlassIcon className="size-5" aria-hidden="true" />
         </Button>
+        {fullGraph.nodes.some(
+          (n) => n.kind === 'load_balancer' || n.kind === 'node',
+        ) ? (
+          <Button
+            variant={showInfra ? 'secondary' : 'ghost'}
+            size="sm"
+            aria-pressed={showInfra}
+            onClick={() => setShowInfra((v) => !v)}
+          >
+            <ServerGlassIcon className="size-4" aria-hidden="true" />
+            {t('toolbar.infra')}
+          </Button>
+        ) : null}
         <Suspense fallback={null}>
           <TopologyExportMenu projectId={projectId} />
         </Suspense>
@@ -189,7 +212,7 @@ export function InfraCanvas({
           node={selected}
           health={healthOf(selected)}
           nodes={nodesById}
-          edges={graph.edges}
+          edges={fullGraph.edges}
           onClose={() => setSelectedId(null)}
           onSelect={setSelectedId}
         />

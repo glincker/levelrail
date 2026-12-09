@@ -3,7 +3,7 @@ package core
 import (
 	"context"
 
-	"github.com/glincker/levelrail/internal/core/api"
+	api "github.com/glincker/levelrail/coreapi"
 )
 
 // DecideEnroll asks the active trust decider about an agent enrollment.

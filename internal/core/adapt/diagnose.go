@@ -2,7 +2,7 @@
 package adapt
 
 import (
-	"github.com/glincker/levelrail/internal/core/api"
+	api "github.com/glincker/levelrail/coreapi"
 	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/lognorm"
 )

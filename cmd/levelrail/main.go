@@ -272,7 +272,16 @@ func main() {
 // startDecisionEngine runs the optional external engine supervisor; with no engine configured it does nothing.
 func startDecisionEngine(logger *slog.Logger) func() {
 	cfg := core.LoadConfig(os.Getenv)
-	if cfg.Mode == core.ModeOff || cfg.Path == "" {
+	if cfg.Mode == core.ModeAuto && cfg.Path == "" {
+		if exe, err := os.Executable(); err == nil {
+			cfg.Path = core.BundledPath(exe)
+		}
+	}
+	if cfg.Mode == core.ModeOff {
+		api.SetCoreStatusSource(func() (core.Mode, core.Status) { return core.ModeOff, core.Status{State: core.StateDisabled} })
+		return func() { api.SetCoreStatusSource(nil) }
+	}
+	if cfg.Path == "" {
 		return func() {}
 	}
 	ctx, cancel := context.WithCancel(context.Background())

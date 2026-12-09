@@ -14,22 +14,24 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
 
 	"google.golang.org/grpc"
 
+	api "github.com/glincker/levelrail/coreapi"
 	"github.com/glincker/levelrail/coreapi/corev1"
+	"github.com/glincker/levelrail/coreapi/wire"
 	"github.com/glincker/levelrail/internal/core"
-	"github.com/glincker/levelrail/internal/core/api"
 	"github.com/glincker/levelrail/internal/core/fakecore"
-	"github.com/glincker/levelrail/internal/core/wire"
 )
 
 const (
 	envFake    = "LR_TEST_FAKE_ENGINE"
 	envVersion = "LR_TEST_ENGINE_VERSION"
+	envProto   = "LR_TEST_ENGINE_PROTOCOL"
 	envCrash   = "LR_TEST_ENGINE_CRASH_MARKER"
 	envSlow    = "LR_TEST_ENGINE_SLOW"
 )
@@ -52,6 +54,7 @@ type fakeServer struct {
 	corev1.UnimplementedMobileServiceServer
 	corev1.UnimplementedTrustServiceServer
 	version string
+	major   int32
 	slow    bool
 	d       api.Deciders
 	crash   func()
@@ -61,7 +64,7 @@ func (f *fakeServer) Hello(context.Context, *corev1.HelloRequest) (*corev1.Hello
 	if f.crash != nil {
 		f.crash()
 	}
-	return &corev1.HelloResponse{EngineVersion: f.version, Services: []string{"placement", "failover", "mesh", "diagnosis", "mobile", "trust"}}, nil
+	return &corev1.HelloResponse{EngineVersion: f.version, ProtocolMajor: f.major, ProtocolMinor: 0, Services: []string{"placement", "failover", "mesh", "diagnosis", "mobile", "trust"}}, nil
 }
 
 func (f *fakeServer) Diagnose(ctx context.Context, in *corev1.DiagnoseInput) (*corev1.Diagnosis, error) {
@@ -100,6 +103,13 @@ func (f *fakeServer) JudgeNode(ctx context.Context, in *corev1.NodeFacts) (*core
 	return wire.ToNodeVerdict(v), err
 }
 
+func protoMajor() int32 {
+	if v, err := strconv.Atoi(os.Getenv(envProto)); err == nil {
+		return int32(v) //nolint:gosec // small test value
+	}
+	return 1
+}
+
 // serveEngine runs the fake engine; with a crash marker the first run exits shortly after start.
 func serveEngine(sock, version, crashMarker string, slow bool) {
 	lis, err := net.Listen("unix", sock)
@@ -107,7 +117,7 @@ func serveEngine(sock, version, crashMarker string, slow bool) {
 		os.Exit(2)
 	}
 	srv := grpc.NewServer()
-	fs := &fakeServer{version: version, slow: slow, d: fakecore.New()}
+	fs := &fakeServer{version: version, major: protoMajor(), slow: slow, d: fakecore.New()}
 	corev1.RegisterCoreServiceServer(srv, fs)
 	corev1.RegisterDiagnosisServiceServer(srv, fs)
 	corev1.RegisterPlacementServiceServer(srv, fs)
@@ -244,7 +254,7 @@ func TestSupervisorRefusesMissingSignature(t *testing.T) {
 func TestSupervisorVersionMismatch(t *testing.T) {
 	key := newKey(t)
 	cfg := testConfig(signedEngine(t, key), key)
-	cfg.ChildEnv = append(cfg.ChildEnv, envVersion+"=2.0.0")
+	cfg.ChildEnv = append(cfg.ChildEnv, envProto+"=2")
 	sup := startSupervisor(t, cfg)
 	waitState(t, sup, core.StateIncompatible)
 	if core.Get().Source != api.SourceBuiltin {

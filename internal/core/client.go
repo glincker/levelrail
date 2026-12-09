@@ -2,33 +2,37 @@ package core
 
 import (
 	"context"
+	"errors"
 	"fmt"
-	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	api "github.com/glincker/levelrail/coreapi"
 	"github.com/glincker/levelrail/coreapi/corev1"
-	"github.com/glincker/levelrail/internal/core/api"
+	"github.com/glincker/levelrail/coreapi/wire"
 	"github.com/glincker/levelrail/internal/core/builtin"
-	"github.com/glincker/levelrail/internal/core/wire"
 )
 
-// ProtocolMajor is the wire major this server speaks; the engine reports it as the first
-// component of its version.
-const ProtocolMajor = 1
+// ProtocolMajor is the wire major this server speaks; MinProtocolMinor is the oldest minor it accepts.
+const (
+	ProtocolMajor    = 1
+	MinProtocolMinor = 0
+)
 
-// Compatible reports whether an engine version speaks the supported protocol major.
-func Compatible(engineVersion string) bool {
+// Compatible reports whether the engine's explicit protocol fields are supported. A zero major
+// means the engine did not state one and is rejected.
+func Compatible(major, minor int32) bool {
 	// ref: a109d2a98f2a
-	v := strings.TrimPrefix(strings.TrimSpace(engineVersion), "v")
-	major, _, _ := strings.Cut(v, ".")
-	n, err := strconv.Atoi(major)
-	return err == nil && n == ProtocolMajor
+	return major == ProtocolMajor && minor >= MinProtocolMinor
 }
+
+// errUnimplemented marks a method the engine does not implement so the caller can use built-in.
+var errUnimplemented = errors.New("engine method not implemented")
 
 // Client implements the decider interfaces over gRPC. Once the engine is lost it freezes
 // failover decisions, falls back to built-in diagnosis and fails closed for trust and mobile.
@@ -45,7 +49,7 @@ type Client struct {
 	trust     corev1.TrustServiceClient
 }
 
-// NewClient wraps a connected engine. services is the Hello service list; empty means all.
+// NewClient wraps a connected engine. services is the Hello service list; empty grants nothing.
 func NewClient(cc grpc.ClientConnInterface, services []string, callTimeout time.Duration) *Client {
 	c := &Client{
 		timeout:   callTimeout,
@@ -86,7 +90,7 @@ func (c *Client) SetUp(up bool) { c.up.Store(up) }
 func (c *Client) Up() bool { return c.up.Load() }
 
 // has says whether the engine offers a service; a method it lacks uses the built-in decider.
-func (c *Client) has(svc string) bool { return len(c.offered) == 0 || c.offered[svc] }
+func (c *Client) has(svc string) bool { return c.offered[svc] }
 
 func invoke[T any](ctx context.Context, c *Client, fn func(context.Context) (T, error)) (T, error) {
 	var zero T
@@ -97,6 +101,9 @@ func invoke[T any](ctx context.Context, c *Client, fn func(context.Context) (T, 
 	defer cancel()
 	v, err := fn(ctx)
 	if err != nil {
+		if status.Code(err) == codes.Unimplemented {
+			return zero, errUnimplemented
+		}
 		return zero, fmt.Errorf("%w: %s", ErrPaused, status.Code(err))
 	}
 	return v, nil
@@ -110,6 +117,9 @@ func (c *Client) Rank(ctx context.Context, r api.PlaceRequest) (api.PlaceResult,
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.PlaceResult, error) {
 		return c.placement.Rank(ctx, wire.ToPlaceRequest(r))
 	})
+	if errors.Is(err, errUnimplemented) {
+		return c.fb.Placement.Rank(ctx, r)
+	}
 	if err != nil {
 		return api.PlaceResult{}, err
 	}
@@ -124,6 +134,9 @@ func (c *Client) Spread(ctx context.Context, r api.PlaceRequest) (api.Pick, erro
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.Pick, error) {
 		return c.placement.Spread(ctx, wire.ToPlaceRequest(r))
 	})
+	if errors.Is(err, errUnimplemented) {
+		return c.fb.Placement.Spread(ctx, r)
+	}
 	if err != nil {
 		return api.Pick{}, err
 	}
@@ -138,6 +151,9 @@ func (c *Client) Check(ctx context.Context, r api.PlaceRequest) (api.Evaluation,
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.Evaluation, error) {
 		return c.placement.Check(ctx, wire.ToPlaceRequest(r))
 	})
+	if errors.Is(err, errUnimplemented) {
+		return c.fb.Placement.Check(ctx, r)
+	}
 	if err != nil {
 		return api.Evaluation{}, err
 	}
@@ -152,6 +168,9 @@ func (c *Client) Simulate(ctx context.Context, r api.SimRequest) (api.SimResult,
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.SimResult, error) {
 		return c.placement.Simulate(ctx, wire.ToSimRequest(r))
 	})
+	if errors.Is(err, errUnimplemented) {
+		return c.fb.Placement.Simulate(ctx, r)
+	}
 	if err != nil {
 		return api.SimResult{}, err
 	}
@@ -166,6 +185,9 @@ func (c *Client) JudgeNode(ctx context.Context, f api.NodeFacts) (api.NodeVerdic
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.NodeVerdict, error) {
 		return c.failover.JudgeNode(ctx, wire.ToNodeFacts(f))
 	})
+	if errors.Is(err, errUnimplemented) {
+		return c.fb.Failover.JudgeNode(ctx, f)
+	}
 	if err != nil {
 		return api.NodeVerdict{Phase: f.Phase}, nil
 	}
@@ -180,6 +202,9 @@ func (c *Client) PlanEvacuation(ctx context.Context, r api.EvacRequest) (api.Eva
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.EvacPlan, error) {
 		return c.failover.PlanEvacuation(ctx, wire.ToEvacRequest(r))
 	})
+	if errors.Is(err, errUnimplemented) {
+		return c.fb.Failover.PlanEvacuation(ctx, r)
+	}
 	if err != nil {
 		return api.EvacPlan{}, err
 	}
@@ -194,6 +219,9 @@ func (c *Client) PlanDrain(ctx context.Context, r api.DrainRequest) (api.DrainPl
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.DrainPlan, error) {
 		return c.failover.PlanDrain(ctx, wire.ToDrainRequest(r))
 	})
+	if errors.Is(err, errUnimplemented) {
+		return c.fb.Failover.PlanDrain(ctx, r)
+	}
 	if err != nil {
 		return api.DrainPlan{}, err
 	}
@@ -208,6 +236,9 @@ func (c *Client) PlanScaleIn(ctx context.Context, r api.ScaleInRequest) (api.Sca
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.ScaleInPlan, error) {
 		return c.failover.PlanScaleIn(ctx, wire.ToScaleInRequest(r))
 	})
+	if errors.Is(err, errUnimplemented) {
+		return c.fb.Failover.PlanScaleIn(ctx, r)
+	}
 	if err != nil {
 		return api.ScaleInPlan{}, nil
 	}
@@ -222,6 +253,9 @@ func (c *Client) PickTarget(ctx context.Context, r api.TargetRequest) (api.Targe
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.Target, error) {
 		return c.failover.PickTarget(ctx, wire.ToTargetRequest(r))
 	})
+	if errors.Is(err, errUnimplemented) {
+		return c.fb.Failover.PickTarget(ctx, r)
+	}
 	if err != nil {
 		return api.Target{}, err
 	}
@@ -236,6 +270,9 @@ func (c *Client) PlanPaths(ctx context.Context, s api.MeshSnapshot) (api.MeshPla
 	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.MeshPlan, error) {
 		return c.mesh.PlanPaths(ctx, wire.ToMeshSnapshot(s))
 	})
+	if errors.Is(err, errUnimplemented) {
+		return c.fb.Mesh.PlanPaths(ctx, s)
+	}
 	if err != nil {
 		return api.MeshPlan{}, nil
 	}

@@ -212,3 +212,57 @@ export function brandOfNode(
   const engine = engineByName.get(node.label)
   return engine ? engineBrand(engine) : null
 }
+
+const INFRA_KINDS: ReadonlySet<ProjectTopologyNodeKind> = new Set([
+  'load_balancer',
+  'node',
+])
+
+export interface CanvasView {
+  graph: ProjectTopologyGraph
+  trays: ReadonlyMap<string, ProjectTopologyNode[]>
+  infraHidden: number
+}
+
+// Mounted volumes become trays under their app instead of nodes plus
+// edges; load balancers and nodes stay out of the way unless asked for.
+export function buildCanvasView(
+  full: ProjectTopologyGraph,
+  showInfra: boolean,
+): CanvasView {
+  const byId = new Map(full.nodes.map((n) => [n.id, n]))
+  const trays = new Map<string, ProjectTopologyNode[]>()
+  const trayed = new Set<string>()
+  for (const e of full.edges) {
+    if (e.kind !== 'volume_attachment') continue
+    const app = byId.get(e.from)
+    const vol = byId.get(e.to)
+    if (app?.kind !== 'app' || vol?.kind !== 'volume') continue
+    const list = trays.get(app.id) ?? []
+    if (!list.some((v) => v.id === vol.id)) list.push(vol)
+    trays.set(app.id, list)
+    trayed.add(vol.id)
+  }
+  const dropped = new Set(trayed)
+  let infraHidden = 0
+  if (!showInfra) {
+    for (const n of full.nodes) {
+      if (INFRA_KINDS.has(n.kind)) {
+        dropped.add(n.id)
+        infraHidden += 1
+      }
+    }
+  }
+  if (dropped.size === 0) return { graph: full, trays, infraHidden }
+  return {
+    graph: {
+      ...full,
+      nodes: full.nodes.filter((n) => !dropped.has(n.id)),
+      edges: full.edges.filter(
+        (e) => !dropped.has(e.from) && !dropped.has(e.to),
+      ),
+    },
+    trays,
+    infraHidden,
+  }
+}

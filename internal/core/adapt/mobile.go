@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/glincker/levelrail/internal/core/api"
+	api "github.com/glincker/levelrail/coreapi"
 )
 
 // PairRequest builds the pairing decider input from what the server already verified.

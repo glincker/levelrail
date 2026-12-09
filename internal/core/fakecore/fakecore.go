@@ -4,7 +4,7 @@ package fakecore
 import (
 	"context"
 
-	"github.com/glincker/levelrail/internal/core/api"
+	api "github.com/glincker/levelrail/coreapi"
 )
 
 type engine struct{}
