@@ -29,3 +29,11 @@ func TestApplyCoreStatus(t *testing.T) {
 		}
 	}
 }
+
+func TestApplyCoreStatusOffMode(t *testing.T) {
+	res := coreStatusResource{Mode: string(core.ModeAuto), Engine: engineBuiltin}
+	applyCoreStatus(&res, core.ModeOff, core.Status{State: core.StateDisabled})
+	if res.Mode != "off" || res.Engine != engineBuiltin || res.EngineVersion != "" {
+		t.Errorf("got %+v", res)
+	}
+}

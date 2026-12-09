@@ -126,15 +126,20 @@ func (s *Supervisor) runOnce(ctx context.Context, restarts int) error {
 	}
 	// Run a private copy of exactly the bytes that were verified.
 	bin := filepath.Join(s.dir, "engine")
-	sock := filepath.Join(s.dir, "engine.sock")
+	sock, cleanup, err := socketPath(s.dir)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
 	_ = os.Remove(bin)
-	_ = os.Remove(sock)
 	//nolint:gosec // the engine copy must be executable
 	if err := os.WriteFile(bin, data, 0o700); err != nil { //nolint:gosec // local path chosen by the operator or test
 		return err
 	}
 	cmd := exec.CommandContext(ctx, bin) //nolint:gosec // runs the verified private copy
 	cmd.Env = append([]string{EnvSocket + "=" + sock}, s.cfg.ChildEnv...)
+	tail := &tailBuffer{max: 300}
+	cmd.Stderr = tail
 	if err := cmd.Start(); err != nil {
 		return err
 	}
@@ -169,6 +174,9 @@ func (s *Supervisor) runOnce(ctx context.Context, restarts int) error {
 
 	hello, err := s.awaitHello(ctx, conn, exited)
 	if err != nil {
+		if out := tail.String(); out != "" {
+			s.logger.Warn("decision engine output before exit", slog.String("output", out))
+		}
 		return err
 	}
 	if !Compatible(hello.GetProtocolMajor(), hello.GetProtocolMinor()) {
