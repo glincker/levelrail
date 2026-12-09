@@ -266,7 +266,7 @@ export function AppVolumesEditor({
             void onSubmit(e)
           }}
         >
-          <FieldGroup>
+          <FieldGroup className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start">
             <Field>
               <FieldLabel htmlFor="new-volume-name">Volume name</FieldLabel>
               <Input
@@ -300,12 +300,15 @@ export function AppVolumesEditor({
                 }
               />
             </Field>
-          </FieldGroup>
-          <div className="mt-3">
-            <Button type="submit" size="sm" disabled={setVolumes.isPending}>
+            <Button
+              type="submit"
+              size="sm"
+              className="justify-self-start sm:mt-7"
+              disabled={setVolumes.isPending}
+            >
               {setVolumes.isPending ? 'Attaching...' : 'Attach volume'}
             </Button>
-          </div>
+          </FieldGroup>
           {setVolumes.isError ? (
             <Alert variant="destructive" className="mt-3">
               <AlertDescription>{setVolumes.error.message}</AlertDescription>

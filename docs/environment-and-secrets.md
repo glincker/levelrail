@@ -107,6 +107,9 @@ An app owner can also make one app's secrets write-only from **Protection** on t
 
 ## The editor
 
+<img src="/assets/screenshots/app-environment-light.png" alt="Levelrail Environment tab with preview and branch overrides and the keep out of previews control" className="block dark:hidden" />
+<img src="/assets/screenshots/app-environment.png" alt="Levelrail Environment tab with preview and branch overrides and the keep out of previews control" className="hidden dark:block" />
+
 - **Table**: Key, Value, Type (Plain, Secret, Vault) and Scope (own value, or inherited from the organization, project or environment, with an **Override** action).
 - **Add variable** suggests Secret when the name looks sensitive.
 - **Convert to secret** moves an existing plain value into encrypted storage on the server. The value never passes through the browser. The running app keeps the old variable until you restart or redeploy.

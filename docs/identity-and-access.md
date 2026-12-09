@@ -124,6 +124,14 @@ levelrail-cli audit-log --format csv --output-file audit-export.csv
 </Step>
 </Steps>
 
+The invite link and the password reset link each open a page that asks only for a password.
+
+<img src="/assets/screenshots/accept-invite-light.png" alt="Levelrail accept invite page asking for a new password" className="block dark:hidden" />
+<img src="/assets/screenshots/accept-invite.png" alt="Levelrail accept invite page asking for a new password" className="hidden dark:block" />
+
+<img src="/assets/screenshots/reset-password-light.png" alt="Levelrail reset password page asking for a new password" className="block dark:hidden" />
+<img src="/assets/screenshots/reset-password.png" alt="Levelrail reset password page asking for a new password" className="hidden dark:block" />
+
 ## Why two permission models instead of one
 
 Flat roles are easy to reason about but cannot express "this CI token may deploy exactly one app and nothing else." A full policy engine can, but is overkill for "give the contractor read-only." Levelrail keeps both, layered:

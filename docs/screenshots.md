@@ -129,4 +129,4 @@ If you lose access to the admin account on a cluster you own, `sudo APP_DATA_DIR
 
 ## Shot list
 
-`scripts/screenshots/shots-demo.yml` shoots full pages at 1440x900 so side panels and wide grids show. New names: `new-app-wizard` (/apps/new) and `settings-hub` (/settings). Rejected in the demo: databases and the engine picker (empty), backups, the Add node dialog (writes are blocked).
+`scripts/screenshots/shots-demo.yml` shoots full pages at 1440x900 so side panels and wide grids show. New names: `new-app-wizard` (/apps/new) and `settings-hub` (/settings). Rejected in the demo: databases and the engine picker (empty), backups, the Add node dialog (writes are blocked). Per feature: `app-requests`, `app-processes`, `app-environment`, `app-volumes`, `accept-invite`, `reset-password`. Views that need the `read:sensitive` ability (request capture, variable versions, database branches and masking rules) cannot be shot in the demo.

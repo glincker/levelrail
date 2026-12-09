@@ -217,7 +217,7 @@ Usage:
   levelrail-cli databases network deny <database> --source CIDR [flags]          remove an allowed source
   levelrail-cli databases network make-private <database> --confirm [flags]      stop publishing the port and drop its rules
   levelrail-cli databases network scope <database> --scope S [flags]             platform, project or environment (--dry-run first)
-  levelrail-cli databases network tls <database> --require|--optional|--enable|--disable [flags]  require TLS, or switch it for MySQL, MariaDB, Redis
+  levelrail-cli databases network tls <database> --require|--optional|--enable|--disable [flags]  require TLS, or switch it for engines other than Postgres
 
 Run "levelrail-cli databases network <subcommand> -h" for a subcommand's own flags.
 ```

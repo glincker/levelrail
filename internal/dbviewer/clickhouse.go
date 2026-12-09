@@ -18,8 +18,8 @@ var errClickHouseReadOnly = fmt.Errorf("%w: the ClickHouse explorer is read only
 
 // clickhouseCmd leaves the login to the client, which reads CLICKHOUSE_USER and
 // CLICKHOUSE_PASSWORD from the container, so no secret is ever an argument.
-// readonly=1 is the enforcement: no writes, no temporary tables (so no url,
-// file or remote table functions) and no setting changes from the statement.
+// readonly=1 blocks writes and url, file or remote table functions. Some
+// versions still accept a SETTINGS clause, so the guard refuses it as well.
 func clickhouseCmd(lim Limits) []string {
 	// ref: e48cd3ff2c52
 	seconds := max(1, int(math.Ceil(lim.Timeout.Seconds())))

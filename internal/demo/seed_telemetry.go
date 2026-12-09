@@ -30,7 +30,7 @@ const (
 func SeedTelemetry(ctx context.Context, db *store.DB, tdb *telemetry.DB, opts Options) error {
 	opts.Anchor = opts.Anchor.UTC()
 	t := &telemetrySeeder{ctx: ctx, db: db, tdb: tdb, anchor: opts.Anchor, story: storyFor(opts.Anchor, opts.calm()), rng: newRNG(opts.Seed ^ 0x7e1e)}
-	for _, step := range []func() error{t.metrics, t.nodeMetrics, t.markers, t.logs, t.deployLogs} {
+	for _, step := range []func() error{t.metrics, t.nodeMetrics, t.markers, t.logs, t.deployLogs, t.volumeGrowth} {
 		if err := step(); err != nil {
 			return err
 		}

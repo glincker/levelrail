@@ -31,7 +31,7 @@ export function EdgeAccessPanel({ app }: { app: string }) {
         <CardHeader className="gap-3">
           <CardTitle>{t('title')}</CardTitle>
           <div className="flex flex-wrap items-end gap-4">
-            <label className="space-y-1 text-xs text-muted-foreground">
+            <label className="flex flex-col gap-1 text-xs text-muted-foreground">
               {t('filters.minMs')}
               <Input
                 type="number"
@@ -43,7 +43,7 @@ export function EdgeAccessPanel({ app }: { app: string }) {
                 }}
               />
             </label>
-            <label className="space-y-1 text-xs text-muted-foreground">
+            <label className="flex flex-col gap-1 text-xs text-muted-foreground">
               {t('filters.path')}
               <Input
                 value={path}

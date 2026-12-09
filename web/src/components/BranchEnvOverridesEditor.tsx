@@ -137,7 +137,7 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
             void onSubmit(e)
           }}
         >
-          <FieldGroup>
+          <FieldGroup className="grid gap-3 sm:grid-cols-3 sm:items-start">
             <Field>
               <FieldLabel htmlFor="branch-env-pattern">
                 Branch or pattern
@@ -192,7 +192,7 @@ export function BranchEnvOverridesEditor({ appName }: { appName: string }) {
                 }
               />
             </Field>
-            <Field orientation="horizontal">
+            <Field orientation="horizontal" className="sm:col-span-3">
               <Checkbox
                 id="branch-env-secret"
                 checked={secret}

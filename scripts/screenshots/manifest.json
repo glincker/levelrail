@@ -211,6 +211,77 @@
         "web/src/components/dashboard/ImportBoardDialog.tsx",
         "web/src/components/dashboard/DashboardViews.tsx"
       ]
+    },
+    {
+      "id": "app-requests",
+      "route": "/apps/storefront-web/requests",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-requests.png",
+      "globs": [
+        "web/src/routes/apps/$name/requests.tsx",
+        "web/src/components/apps/Request*.tsx",
+        "web/src/components/edgeAccess/**"
+      ]
+    },
+    {
+      "id": "app-processes",
+      "route": "/apps/checkout-worker/services",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-processes.png",
+      "globs": [
+        "web/src/routes/apps/$name/services.tsx",
+        "web/src/components/AppProcessesCard.tsx"
+      ]
+    },
+    {
+      "id": "app-environment",
+      "route": "/apps/storefront-web/environment",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-environment.png",
+      "globs": [
+        "web/src/routes/apps/$name/environment.tsx",
+        "web/src/components/env/**",
+        "web/src/components/*EnvOverridesEditor.tsx",
+        "web/src/components/PreviewEnvExcludeRow.tsx"
+      ]
+    },
+    {
+      "id": "app-volumes",
+      "route": "/apps/n8n/volumes",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-volumes.png",
+      "globs": [
+        "web/src/routes/apps/$name/volumes.tsx",
+        "web/src/components/AppVolume*.tsx"
+      ]
+    },
+    {
+      "id": "accept-invite",
+      "route": "/accept-invite?token=demo-invite-token",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/accept-invite.png",
+      "globs": [
+        "web/src/routes/accept-invite.tsx",
+        "web/src/components/AcceptInviteForm.tsx",
+        "web/src/lib/linkToken.ts"
+      ]
+    },
+    {
+      "id": "reset-password",
+      "route": "/reset-password?token=demo-reset-token",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/reset-password.png",
+      "globs": [
+        "web/src/routes/reset-password.tsx",
+        "web/src/components/ResetPasswordForm.tsx",
+        "web/src/lib/linkToken.ts"
+      ]
     }
   ]
 }

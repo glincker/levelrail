@@ -55,7 +55,7 @@ export function AppProcessesCard({ appName }: { appName: string }) {
               >
                 <div className="min-w-0 flex-1">
                   <p className="font-mono text-sm font-medium">{p.name}</p>
-                  <p className="truncate font-mono text-xs text-muted-foreground">
+                  <p className="font-mono text-xs break-words text-muted-foreground">
                     {p.command?.join(' ')}
                   </p>
                 </div>
@@ -85,7 +85,7 @@ export function AppProcessesCard({ appName }: { appName: string }) {
               <Badge variant={RELEASE_VARIANT[release.status]} role="status">
                 {t(`status.${release.status}`)}
               </Badge>
-              <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
+              <span className="min-w-0 flex-1 basis-40 font-mono text-xs break-words text-muted-foreground">
                 {release.command.join(' ')}
               </span>
               {release.status === 'failed' ? (

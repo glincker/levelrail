@@ -19,7 +19,7 @@ func databasesNetworkUsage(prog string) string {
   %[1]s databases network deny <database> --source CIDR [flags]          remove an allowed source
   %[1]s databases network make-private <database> --confirm [flags]      stop publishing the port and drop its rules
   %[1]s databases network scope <database> --scope S [flags]             platform, project or environment (--dry-run first)
-  %[1]s databases network tls <database> --require|--optional|--enable|--disable [flags]  require TLS, or switch it for MySQL, MariaDB, Redis
+  %[1]s databases network tls <database> --require|--optional|--enable|--disable [flags]  require TLS, or switch it for engines other than Postgres
 
 Run "%[1]s databases network <subcommand> -h" for a subcommand's own flags.
 `, prog)
@@ -234,8 +234,8 @@ func runDatabasesNetworkTLS(prog string, args []string, stdout, stderr io.Writer
 	c, code, ok := parseDBAccess(prog, "databases network tls", "databases network tls <database> --require|--optional|--enable|--disable [flags]", args, 1, "a database name", stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.BoolVar(&require, "require", false, "refuse connections that do not use TLS")
 		fs.BoolVar(&optional, "optional", false, "accept connections with or without TLS")
-		fs.BoolVar(&enable, "enable", false, "turn server TLS on (MySQL, MariaDB, Redis)")
-		fs.BoolVar(&disable, "disable", false, "turn server TLS off (MySQL, MariaDB, Redis)")
+		fs.BoolVar(&enable, "enable", false, "turn server TLS on (engines other than Postgres, except Dragonfly and Memcached)")
+		fs.BoolVar(&disable, "disable", false, "turn server TLS off (engines other than Postgres, except Dragonfly and Memcached)")
 		fs.BoolVar(&allowPlain, "allow-plain", false, "Redis, Valkey, KeyDB: serve TLS next to the plain private port")
 	})
 	if !ok {

@@ -117,7 +117,7 @@ export function PreviewEnvOverridesEditor({
             void onSubmit(e)
           }}
         >
-          <FieldGroup>
+          <FieldGroup className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start">
             <Field>
               <FieldLabel htmlFor="preview-env-key">Env var</FieldLabel>
               <Input
@@ -152,12 +152,15 @@ export function PreviewEnvOverridesEditor({
                 }
               />
             </Field>
-          </FieldGroup>
-          <div className="mt-3">
-            <Button type="submit" size="sm" disabled={setOverride.isPending}>
+            <Button
+              type="submit"
+              size="sm"
+              className="justify-self-start sm:mt-7"
+              disabled={setOverride.isPending}
+            >
               {setOverride.isPending ? 'Saving...' : 'Save'}
             </Button>
-          </div>
+          </FieldGroup>
           {setOverride.isError ? (
             <Alert variant="destructive" className="mt-3">
               <AlertDescription>{setOverride.error.message}</AlertDescription>

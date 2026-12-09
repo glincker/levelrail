@@ -8,6 +8,9 @@ Fix a config file or pull a log out of an app's named volume without logging in 
 
 ## Dashboard
 
+<img src="/assets/screenshots/app-volumes-light.png" alt="Levelrail Volumes tab with the size and growth chart for a named volume" className="block dark:hidden" />
+<img src="/assets/screenshots/app-volumes.png" alt="Levelrail Volumes tab with the size and growth chart for a named volume" className="hidden dark:block" />
+
 Open the app, then the Volumes tab. The Files card lists the volume, lets you open folders, download a file, upload a file into the current folder and delete a file (the delete button asks for a second click).
 
 ## CLI
