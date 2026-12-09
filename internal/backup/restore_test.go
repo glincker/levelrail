@@ -297,7 +297,7 @@ func TestContainerRestorer_Restore_Dragonfly(t *testing.T) {
 	if rt.gotStdin != dump {
 		t.Errorf("stdin = %q, want %q", rt.gotStdin, dump)
 	}
-	wantDisableSaveCmd := []string{"redis-cli", "CONFIG", "SET", "dbfilename", ""}
+	wantDisableSaveCmd := dragonflyDisableAutoSaveCmd
 	if !reflect.DeepEqual(rt.gotCmd, wantDisableSaveCmd) {
 		t.Errorf("Exec cmd = %v, want %v", rt.gotCmd, wantDisableSaveCmd)
 	}

@@ -31,8 +31,10 @@ func connectionsScript(engine string) (string, bool) {
 			`u=$($RC INFO clients | tr -d '\r' | awk -F: '/^connected_clients/{print $2}'); ` +
 			`m=$($RC CONFIG GET maxclients | tail -1 | tr -d '\r'); echo "$u $m"`, true
 	case store.EngineDragonfly:
-		// No client binary in the image, so read INFO and CONFIG over bash /dev/tcp.
-		return dragonflyConnectionsScript, true
+		// A password or TLS needs redis-cli (REDISCLI_AUTH carries the password); plain uses bash /dev/tcp.
+		return `if [ -n "$REDISCLI_AUTH" ] || [ -f /certs/tls.crt ]; then RC="redis-cli"; [ -f /certs/tls.crt ] && RC="redis-cli --tls --cacert /certs/tls.crt"; ` +
+			`u=$($RC INFO clients | tr -d '\r' | awk -F: '/^connected_clients/{print $2}'); m=$($RC CONFIG GET maxclients | tail -1 | tr -d '\r'); echo "$u $m"; else ` +
+			dragonflyConnectionsScript + `; fi`, true
 	}
 	return "", false
 }

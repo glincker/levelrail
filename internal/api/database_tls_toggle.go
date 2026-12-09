@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"sync"
 
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/reconcile/database"
@@ -68,7 +69,7 @@ func (rt *Router) handleSetDatabaseTLSEnabled(w http.ResponseWriter, r *http.Req
 		return
 	}
 	if !store.DatabaseTLSToggleable(d.Engine) {
-		writeError(w, http.StatusBadRequest, "TLS can be switched for MySQL, MariaDB, MongoDB, Redis, Valkey, KeyDB, ClickHouse, Meilisearch, Qdrant and Typesense databases only")
+		writeError(w, http.StatusBadRequest, "TLS can be switched for MySQL, MariaDB, MongoDB, Redis, Valkey, KeyDB, Dragonfly, ClickHouse, Meilisearch, Qdrant and Typesense databases only")
 		return
 	}
 	if req.Mode != "" && req.Mode != store.DatabaseTLSModeOptional {
@@ -76,7 +77,7 @@ func (rt *Router) handleSetDatabaseTLSEnabled(w http.ResponseWriter, r *http.Req
 		return
 	}
 	if req.Mode == store.DatabaseTLSModeOptional {
-		if !database.SupportsRedisPassword(d.Engine) {
+		if !database.SupportsRedisPassword(d.Engine) || d.Engine == store.EngineDragonfly {
 			writeError(w, http.StatusBadRequest, "optional TLS is available for Redis, Valkey and KeyDB databases only")
 			return
 		}
@@ -87,6 +88,13 @@ func (rt *Router) handleSetDatabaseTLSEnabled(w http.ResponseWriter, r *http.Req
 		mode = store.DatabaseTLSModeOn
 		if req.Mode == store.DatabaseTLSModeOptional {
 			mode = store.DatabaseTLSModeOptional
+		}
+	}
+	newPassword := false
+	if req.Enabled && d.Engine == store.EngineDragonfly {
+		var ok bool
+		if newPassword, ok = rt.ensureDragonflyPassword(w, r, d.Name); !ok {
+			return
 		}
 	}
 	if !req.Enabled {
@@ -106,11 +114,19 @@ func (rt *Router) handleSetDatabaseTLSEnabled(w http.ResponseWriter, r *http.Req
 		if errors.Is(err, context.Canceled) {
 			return
 		}
+		if newPassword {
+			// The password was only created for this switch, so a failed save must not leave it behind.
+			if del, ok := rt.secrets.(databaseTLSValueDeleter); ok {
+				_ = del.DeleteValue(r.Context(), d.Name, database.RedisPasswordEnvKey)
+			}
+		}
 		rt.internalError(w, "api: database tls: save mode failed", err, slog.String("name", d.Name))
 		return
 	}
 	rt.auditDatabaseAccess(r, dbaccess.ActionTLSToggle, d.Name, mode, http.StatusOK)
 	rt.logger.Info("api: database tls switched", slog.String("database", d.Name), slog.String("mode", mode))
+	// The url scheme and password resolve when an app's container is created, so linked apps need a restart.
+	rt.flagPoolerLinkedApps(r.Context(), d.Name)
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusOK, databaseTLSToggleResponse{Database: d.Name, Mode: mode, Enabled: req.Enabled})
 }
@@ -133,4 +149,41 @@ func (rt *Router) enableTLSAtCreate(ctx context.Context, name, engine string) {
 	if err := modes.SetDatabaseTLSMode(ctx, name, store.DatabaseTLSModeOn); err != nil {
 		rt.logger.Warn("api: create database: enable tls failed", slog.String("name", name), slog.String("error", err.Error()))
 	}
+}
+
+// dragonflyPasswordMu makes check-then-store atomic within the control plane, so two
+// switches racing cannot store two passwords and leave the server on the loser's.
+var dragonflyPasswordMu sync.Mutex
+
+// ensureDragonflyPassword stores a generated password before TLS turns on, because
+// Dragonfly refuses TLS without one. An existing password is kept; created reports a new one.
+func (rt *Router) ensureDragonflyPassword(w http.ResponseWriter, r *http.Request, name string) (created, ok bool) {
+	if rt.secrets == nil {
+		writeError(w, http.StatusNotImplemented, "this control plane has no master key configured, so the password TLS needs cannot be stored")
+		return false, false
+	}
+	created, err := rt.storeDragonflyPassword(r.Context(), name)
+	if err != nil {
+		rt.internalError(w, "api: database tls: password failed", err, slog.String("name", name))
+		return false, false
+	}
+	return created, true
+}
+
+// storeDragonflyPassword keeps an existing password and otherwise stores a new one.
+func (rt *Router) storeDragonflyPassword(ctx context.Context, name string) (bool, error) {
+	dragonflyPasswordMu.Lock()
+	defer dragonflyPasswordMu.Unlock()
+	exists, err := rt.secrets.Exists(ctx, name, database.RedisPasswordEnvKey)
+	if err != nil || exists {
+		return false, err
+	}
+	password, err := newCachePassword()
+	if err != nil {
+		return false, err
+	}
+	if err := rt.secrets.SetValueGuarded(ctx, name, database.RedisPasswordEnvKey, password, false); err != nil {
+		return false, err
+	}
+	return true, nil
 }

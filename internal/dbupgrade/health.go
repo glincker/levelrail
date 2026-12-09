@@ -15,7 +15,8 @@ const redisTLS = `RTLS=""; if [ -f /certs/tls.crt ]; then RTLS="--tls --insecure
 	`RCLI=$(command -v redis-cli || command -v keydb-cli) || { echo "no redis-compatible client in image"; exit 1; }; `
 
 // dragonflyHealthScript speaks RESP over bash /dev/tcp because the image ships
-// no client binary. Dragonfly runs plaintext here (no TLS), so this port is enough.
+// no client binary. A plaintext Dragonfly without a password needs nothing more; with TLS
+// or a password the redis-cli script below runs instead.
 const dragonflyHealthScript = `exec 3<>/dev/tcp/127.0.0.1/6379 || exit 1
 printf 'PING\r\nINFO\r\nQUIT\r\n' >&3
 out=$(cat <&3 | tr -d '\r')
@@ -24,6 +25,17 @@ role=$(printf '%s\n' "$out" | sed -n 's/^role://p' | sed -n 1p)
 [ "$role" = "master" ] || { echo "role is $role"; exit 1; }
 v=$(printf '%s\n' "$out" | sed -n 's/^dragonfly_version:df-//p')
 [ -n "$v" ] || v=$(printf '%s\n' "$out" | sed -n 's/^redis_version://p')
+[ -n "$v" ] || { echo "no version in INFO"; exit 1; }
+echo "$v"`
+
+// dragonflyTLSHealthScript uses the image's redis-cli over TLS; the password comes from REDISCLI_AUTH.
+const dragonflyTLSHealthScript = `RTLS=""; [ -f /certs/tls.crt ] && RTLS="--tls --cacert /certs/tls.crt"
+info=$(redis-cli $RTLS INFO | tr -d '\r') || exit 1
+[ "$(redis-cli $RTLS PING | tr -d '\r')" = "PONG" ] || { echo "PING failed"; exit 1; }
+role=$(printf '%s\n' "$info" | sed -n 's/^role://p' | sed -n 1p)
+[ "$role" = "master" ] || { echo "role is $role"; exit 1; }
+v=$(printf '%s\n' "$info" | sed -n 's/^dragonfly_version:df-//p')
+[ -n "$v" ] || v=$(printf '%s\n' "$info" | sed -n 's/^redis_version://p')
 [ -n "$v" ] || { echo "no version in INFO"; exit 1; }
 echo "$v"`
 
@@ -48,7 +60,8 @@ printf '%s\n' "$out" | sed -n 1p`
 	case store.EngineDocumentDB:
 		return database.DocumentDBPingCommand("documentdb"), nil
 	case store.EngineDragonfly:
-		return []string{"bash", "-c", dragonflyHealthScript}, nil
+		// REDISCLI_AUTH is set only on a password-protected container, which is also the TLS one.
+		return []string{"bash", "-c", `if [ -n "$REDISCLI_AUTH" ] || [ -f /certs/tls.crt ]; then ` + dragonflyTLSHealthScript + `; else ` + dragonflyHealthScript + `; fi`}, nil
 	case store.EngineRedis, store.EngineKeyDB, store.EngineValkey:
 		script = redisTLS + `info=$("$RCLI" $RTLS INFO | tr -d '\r') || exit 1
 [ "$("$RCLI" $RTLS PING | tr -d '\r')" = "PONG" ] || { echo "PING failed"; exit 1; }

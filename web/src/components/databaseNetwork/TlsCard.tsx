@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { LockGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -5,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
+import { EngineMark } from '@/components/EngineMark'
+import { databaseDetailQueryOptions } from '../../queries/databases'
 import type { DatabaseNetwork } from '../../types/databaseAccess'
 import {
   useDatabaseNetwork,
@@ -25,6 +28,8 @@ export function TlsCard({
   const switchTls = useSetTlsEnabled(databaseName)
   const recheck = useDatabaseNetwork(databaseName)
   const { tls } = network
+  const detail = useQuery(databaseDetailQueryOptions(databaseName))
+  const needsPassword = detail.data?.engine === 'dragonfly' && !tls.enabled
   const always = tls.supported === false && tls.required
   const disabledReason = always
     ? t('tls.redis')
@@ -87,6 +92,12 @@ export function TlsCard({
             <p className="text-xs text-muted-foreground">
               {t('tls.serverHint')}
             </p>
+            {needsPassword ? (
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <EngineMark engine="dragonfly" className="size-4" />
+                {t('tls.dragonflyPassword')}
+              </p>
+            ) : null}
           </div>
         ) : null}
         <label className="flex items-center gap-3 text-sm">

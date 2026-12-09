@@ -24,7 +24,7 @@ func validateCacheAccess(engine, tls, auth string) error {
 	if tls == "" && auth == "" {
 		return nil
 	}
-	if !database.SupportsRedisPassword(engine) {
+	if !database.SupportsRedisPassword(engine) || engine == store.EngineDragonfly {
 		return fmt.Errorf("tls and auth options apply to redis, valkey and keydb databases only")
 	}
 	switch tls {

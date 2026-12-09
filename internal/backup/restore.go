@@ -183,7 +183,7 @@ var (
 
 // dragonflyDisableAutoSaveCmd suppresses Dragonfly's shutdown snapshot,
 // which is gated by dbfilename rather than a Redis-style save point.
-var dragonflyDisableAutoSaveCmd = []string{redisCLIBin, "CONFIG", "SET", "dbfilename", ""}
+var dragonflyDisableAutoSaveCmd = []string{"sh", "-c", dragonflyTLSProbe + ` exec redis-cli $RTLS CONFIG SET dbfilename ""`}
 
 // restoreRedisLike loads an RDB snapshot the only way Redis-protocol
 // engines actually support one: write it to /data/dump.rdb while the

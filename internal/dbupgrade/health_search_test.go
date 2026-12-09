@@ -44,7 +44,7 @@ func TestHealthCommand_DragonflyNeedsNoCLI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cmd[0] != "bash" || !strings.Contains(cmd[2], "/dev/tcp/127.0.0.1/6379") || strings.Contains(cmd[2], "-cli") {
+	if cmd[0] != "bash" || !strings.Contains(cmd[2], "/dev/tcp/127.0.0.1/6379") || !strings.Contains(cmd[2], "REDISCLI_AUTH") {
 		t.Fatalf("health command = %q", cmd)
 	}
 }

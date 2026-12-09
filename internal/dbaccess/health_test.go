@@ -66,9 +66,9 @@ func TestConnectionsScriptKeyDBUsesItsClient(t *testing.T) {
 	}
 }
 
-func TestHealthConnectionsScriptDragonflyNeedsNoCLI(t *testing.T) {
+func TestHealthConnectionsScriptDragonflyPlainNeedsNoCLI(t *testing.T) {
 	got, ok := connectionsScript(store.EngineDragonfly)
-	if !ok || !strings.Contains(got, "/dev/tcp/127.0.0.1/6379") || strings.Contains(got, "-cli") {
+	if !ok || !strings.Contains(got, "/dev/tcp/127.0.0.1/6379") || !strings.Contains(got, "REDISCLI_AUTH") {
 		t.Fatalf("dragonfly script = %q ok=%v", got, ok)
 	}
 }
