@@ -1156,6 +1156,7 @@ Endpoints for:
 | GET | /api/v1/databases/{name}/drill-schedule | AbilityRead | handleGetDatabaseDrillSchedule |
 | PUT | /api/v1/databases/{name}/drill-schedule | AbilityWrite | handleSetDatabaseDrillSchedule |
 | GET | /api/v1/databases/{name}/drills | AbilityRead | handleListDatabaseDrills |
+| GET | /api/v1/databases/{name}/growth | AbilityReadSensitive | handleGetDatabaseGrowth |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 
