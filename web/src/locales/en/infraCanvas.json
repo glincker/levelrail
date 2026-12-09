@@ -41,8 +41,13 @@
     "zoomOut": "Zoom out",
     "fit": "Fit to view",
     "resetLayout": "Reset layout",
+    "infra": "Infra",
     "zoomLevel": "Zoom {{percent}} percent",
     "hidden": "{{count}} resources are offscreen and not drawn until you pan to them."
+  },
+  "tray": {
+    "label": "Volumes mounted by {{name}}",
+    "more": "+{{count}} more"
   },
   "panel": {
     "label": "Details for {{name}}",
