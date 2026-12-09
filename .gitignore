@@ -68,3 +68,4 @@ test/sso-lab/certs/
 
 # Local planning output from agent skills, never published
 /docs/superpowers/
+deploy/docker/engine/levelrail-core*

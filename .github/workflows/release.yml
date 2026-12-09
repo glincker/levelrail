@@ -176,6 +176,10 @@ jobs:
           CGO_ENABLED: 0
         run: go build -tags embedweb -ldflags "-X github.com/glincker/levelrail/internal/version.Version=${{ env.RELEASE_TAG }}" -o "levelrail-linux-${{ matrix.goarch }}" ./cmd/levelrail
 
+      # No-op while release/engine-version.txt is empty; a pinned version that fails to fetch fails the build.
+      - name: Fetch optional decision engine
+        run: scripts/fetch-engine.sh --os linux --arch "${{ matrix.goarch }}" --dest .
+
       - name: Write release manifest
         if: matrix.goarch == 'amd64'
         run: ./levelrail-linux-amd64 version --json > release-manifest.json
@@ -187,6 +191,8 @@ jobs:
           path: |
             levelrail-linux-${{ matrix.goarch }}
             release-manifest.json
+            levelrail-core_linux_${{ matrix.goarch }}
+            levelrail-core_linux_${{ matrix.goarch }}.sig
           if-no-files-found: ignore
           retention-days: 1
 
@@ -825,6 +831,12 @@ jobs:
         run: |
           grep -q '^ENV NODE_OPTIONS=' deploy/docker/Dockerfile.levelrail || \
             sed -i 's|^RUN npm run build|ENV NODE_OPTIONS=--max-old-space-size=8192\nRUN npm run build|' deploy/docker/Dockerfile.levelrail
+
+      - name: Fetch optional decision engine
+        run: |
+          if [ -x scripts/fetch-engine.sh ]; then
+            scripts/fetch-engine.sh --os linux --arch "${{ matrix.artifact }}" --dest deploy/docker/engine --plain-names
+          fi
 
       # Labels come from a script so the same text is testable offline.
       - name: Image labels

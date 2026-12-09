@@ -221,10 +221,10 @@ function InfraCanvasNodeBase({
             width: NODE_WIDTH,
             transform: `translate3d(${position.x}px, ${position.y + NODE_HEIGHT + 4}px, 0)`,
           }}
-          className="pointer-events-none absolute left-0 top-0 flex flex-wrap gap-1"
+          className="pointer-events-none absolute left-0 top-0 flex flex-nowrap gap-1 overflow-hidden"
         >
           {tray.slice(0, TRAY_MAX).map((v) => (
-            <li key={v.id} className="max-w-full">
+            <li key={v.id} className="min-w-0 max-w-full">
               <button
                 type="button"
                 aria-label={`${t('kind.volume')} ${v.label}`}
