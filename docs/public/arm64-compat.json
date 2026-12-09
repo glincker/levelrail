@@ -2,14 +2,14 @@
   "generated_at": "2026-12-09T09:01:52Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 664,
-    "images": 712,
+    "templates": 666,
+    "images": 715,
     "arm64_yes": 412,
     "arm64_no": 15,
-    "arm64_unknown": 237,
+    "arm64_unknown": 239,
     "image_arm64_yes": 454,
     "image_arm64_no": 15,
-    "image_arm64_unknown": 243
+    "image_arm64_unknown": 246
   },
   "templates": [
     {
@@ -273,6 +273,27 @@
       "images": [
         {
           "ref": "linuxserver/airsonic-advanced:11.1.4",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "akaunting",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "akaunting/akaunting:3.3.2",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "mariadb:11.8.3",
           "platforms": [],
           "amd64": "unknown",
           "arm64": "unknown",
@@ -9191,6 +9212,20 @@
       "images": [
         {
           "ref": "openhab/openhab:5.2.4",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "openhands",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "ghcr.io/openhands/agent-canvas:1.51.0",
           "platforms": [],
           "amd64": "unknown",
           "arm64": "unknown",

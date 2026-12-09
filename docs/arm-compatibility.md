@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-467 listed, 15 amd64 only, 182 unknown, of 664 templates.
+467 listed, 15 amd64 only, 184 unknown, of 666 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -37,6 +37,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `affine` | listed | not tested |
 | `agentgateway` | unknown | not tested |
 | `airsonic-advanced` | listed | not tested |
+| `akaunting` | unknown | not tested |
 | `alertmanager` | listed | pass |
 | `ampache` | unknown | not tested |
 | `answer` | listed | not tested |
@@ -434,6 +435,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `opengist` | listed | not tested |
 | `opengym` | listed | not tested |
 | `openhab` | unknown | not tested |
+| `openhands` | unknown | not tested |
 | `openlist` | listed | not tested |
 | `openobserve` | listed | not tested |
 | `openproject` | listed | not tested |

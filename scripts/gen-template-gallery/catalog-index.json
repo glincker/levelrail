@@ -1568,6 +1568,263 @@
    }
   },
   {
+   "id": "akaunting",
+   "aliases": [],
+   "name": "Akaunting",
+   "slogan": "Free accounting software for small businesses with invoices, expenses, bank accounts and reports. Source available under BUSL-1.1, free for production use up to 2 users, 1 company and 1000 invoices. The admin account is created on first start from the values below.",
+   "description": "Free accounting software for small businesses with invoices, expenses, bank accounts and reports. Source available under BUSL-1.1, free for production use up to 2 users, 1 company and 1000 invoices. The admin account is created on first start from the values below.",
+   "first_run": [
+    "Sign in with the admin email and password shown in the access details."
+   ],
+   "category": "Finance",
+   "status": "active",
+   "source_repo": "https://github.com/akaunting/akaunting",
+   "documentation_url": "https://akaunting.com/docs",
+   "license": {
+    "spdx": "BUSL-1.1",
+    "class": "source-available",
+    "url": "https://github.com/akaunting/akaunting/blob/master/LICENSE.txt"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "akaunting",
+     "image": "akaunting/akaunting",
+     "tag": "3.3.2",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "mariadb",
+     "image": "mariadb",
+     "tag": "11.8.3",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "COMPANY_NAME",
+      "label": "Company name",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "ADMIN_EMAIL",
+      "label": "Admin email",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "LOCALE",
+      "label": "Locale",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "DB_ROOT_PASSWORD",
+      "label": "Database root password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "akaunting",
+     "image": "akaunting/akaunting:3.3.2",
+     "ports": [
+      80
+     ],
+     "volumes": [
+      "app -> /var/www/html"
+     ]
+    },
+    {
+     "name": "mariadb",
+     "image": "mariadb:11.8.3",
+     "ports": [],
+     "volumes": [
+      "mariadb -> /var/lib/mysql"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "akaunting",
+     "name": "ADMIN_EMAIL",
+     "kind": "preset"
+    },
+    {
+     "service": "akaunting",
+     "name": "ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "akaunting",
+     "name": "AKAUNTING_SETUP",
+     "kind": "preset"
+    },
+    {
+     "service": "akaunting",
+     "name": "APP_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "akaunting",
+     "name": "COMPANY_EMAIL",
+     "kind": "preset"
+    },
+    {
+     "service": "akaunting",
+     "name": "COMPANY_NAME",
+     "kind": "preset"
+    },
+    {
+     "service": "akaunting",
+     "name": "DB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "akaunting",
+     "name": "DB_NAME",
+     "kind": "preset"
+    },
+    {
+     "service": "akaunting",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "akaunting",
+     "name": "DB_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "akaunting",
+     "name": "DB_PREFIX",
+     "kind": "preset"
+    },
+    {
+     "service": "akaunting",
+     "name": "DB_USERNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "akaunting",
+     "name": "LOCALE",
+     "kind": "preset"
+    },
+    {
+     "service": "mariadb",
+     "name": "MARIADB_DATABASE",
+     "kind": "preset"
+    },
+    {
+     "service": "mariadb",
+     "name": "MARIADB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "mariadb",
+     "name": "MARIADB_ROOT_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "mariadb",
+     "name": "MARIADB_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "akaunting",
+       "mariadb"
+      ],
+      "detail": "ADMIN_PASSWORD, DB_PASSWORD, MARIADB_PASSWORD, MARIADB_ROOT_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "akaunting",
+       "mariadb"
+      ],
+      "detail": "app, mariadb",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "alertmanager",
    "aliases": [],
    "name": "Alertmanager",
@@ -60472,6 +60729,134 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "openhands",
+   "aliases": [],
+   "name": "OpenHands",
+   "slogan": "The OpenHands agent canvas, a web workspace for running AI software agents on your own server, with an editor and browser tool in one container. MIT licensed. Bring your own model provider key, set in the app after sign in.",
+   "description": "The OpenHands agent canvas, a web workspace for running AI software agents on your own server, with an editor and browser tool in one container. MIT licensed. Bring your own model provider key, set in the app after sign in.",
+   "first_run": [
+    "Open the app at /canvas and enter the access key shown in the access details when asked.",
+    "Add your model provider and API key in the settings of the app."
+   ],
+   "category": "AI",
+   "status": "active",
+   "source_repo": "https://github.com/OpenHands/agent-canvas",
+   "documentation_url": "https://docs.openhands.dev/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/OpenHands/agent-canvas/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "openhands",
+     "image": "ghcr.io/openhands/agent-canvas",
+     "tag": "1.51.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "LOCAL_BACKEND_API_KEY",
+      "label": "Access key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "openhands",
+     "image": "ghcr.io/openhands/agent-canvas:1.51.0",
+     "ports": [
+      8000
+     ],
+     "volumes": [
+      "data -> /home/openhands/.openhands"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "openhands",
+     "name": "LOCAL_BACKEND_API_KEY",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "openhands"
+      ],
+      "detail": "LOCAL_BACKEND_API_KEY",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "openhands"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "volume_backups",

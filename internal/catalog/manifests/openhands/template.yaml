@@ -1,0 +1,32 @@
+id: openhands
+name: OpenHands
+description: The OpenHands agent canvas, a web workspace for running AI software agents on your own server, with an editor and browser tool in one container. MIT licensed. Bring your own model provider key, set in the app after sign in.
+icon: robot
+category: AI
+documentation_url: https://docs.openhands.dev/
+source_repo: https://github.com/OpenHands/agent-canvas
+license: MIT
+license_class: permissive
+license_url: https://github.com/OpenHands/agent-canvas/blob/main/LICENSE
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 2147483648
+first_run:
+  - Open the app at /canvas and enter the access key shown in the access details when asked.
+  - Add your model provider and API key in the settings of the app.
+env:
+  - key: LOCAL_BACKEND_API_KEY
+    label: Access key
+    description: Key the web app asks for before it opens. Changing it signs everyone out.
+    generate: password
+    length: 40
+    secret: true
+domains:
+  - service: openhands
+    port: 8000
+    description: Public address of OpenHands, served under /canvas.
+healthcheck:
+  service: openhands
+  port: 8000
+  path: /canvas/
