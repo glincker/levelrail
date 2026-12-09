@@ -17,9 +17,11 @@ const (
 	// EnvSupervised tells the control plane a parent will relaunch it after a reset exit.
 	EnvSupervised = "APP_RESTART_SUPERVISED"
 
-	resetMarkerName = ".reset-requested"
-	adminFileName   = "local-admin.json"
-	stateFileName   = "local-state.json"
+	resetMarkerName    = ".reset-requested"
+	adminFileName      = "local-admin.json"
+	instanceMarkerName = "local-instance"
+	setupTokenName     = "setup-token"
+	stateFileName      = "local-state.json"
 )
 
 // Enabled reports whether getenv says this process is a local instance.
@@ -36,6 +38,20 @@ func ResetMarkerPath(dataDir string) string { return filepath.Join(dataDir, rese
 
 // AdminFilePath is where the generated admin credential is kept, mode 0600.
 func AdminFilePath(dataDir string) string { return filepath.Join(dataDir, adminFileName) }
+
+// markerPath marks a data dir as created by a local instance, so reset may wipe it.
+func markerPath(dataDir string) string { return filepath.Join(dataDir, instanceMarkerName) }
+
+// SetupTokenPath is the control plane's one-time first-admin token inside dataDir.
+func SetupTokenPath(dataDir string) string { return filepath.Join(dataDir, setupTokenName) }
+
+// MarkInstance records that dataDir belongs to a local instance.
+func MarkInstance(dataDir string) error {
+	if err := os.WriteFile(markerPath(dataDir), []byte("local\n"), 0o600); err != nil {
+		return fmt.Errorf("localmode: write instance marker: %w", err)
+	}
+	return nil
+}
 
 // StateFilePath is where the running supervisor records its pid and URLs.
 func StateFilePath(dataDir string) string { return filepath.Join(dataDir, stateFileName) }
@@ -66,7 +82,9 @@ func Wipe(dataDir string) error {
 	if err != nil {
 		return fmt.Errorf("localmode: read data dir: %w", err)
 	}
-	if _, err := os.Stat(AdminFilePath(dataDir)); err != nil && !onlyPortChoice(entries) {
+	_, markErr := os.Stat(markerPath(dataDir))
+	_, adminErr := os.Stat(AdminFilePath(dataDir))
+	if markErr != nil && adminErr != nil && !onlyPortChoice(entries) {
 		return fmt.Errorf("localmode: %q was not created by a local instance, refusing to wipe it", dataDir)
 	}
 	for _, e := range entries {

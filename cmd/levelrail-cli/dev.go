@@ -179,6 +179,9 @@ func devChildEnv(base []string, c devEnvConfig) []string {
 			out = append(out, kv)
 		}
 	}
+	if c.Admin.Password != "" {
+		out = append(out, "APP_ADMIN_USERNAME="+c.Admin.Username, "APP_ADMIN_PASSWORD="+c.Admin.Password)
+	}
 	loop := func(port int) string { return "127.0.0.1:" + strconv.Itoa(port) }
 	return append(out,
 		localmode.EnvEnabled+"=1",
@@ -191,8 +194,6 @@ func devChildEnv(base []string, c devEnvConfig) []string {
 		"APP_INGRESS_HTTP_REDIRECT=false",
 		"APP_PUBLIC_HOST=localhost",
 		"APP_ALLOW_INSECURE_LOGIN=true",
-		"APP_ADMIN_USERNAME="+c.Admin.Username,
-		"APP_ADMIN_PASSWORD="+c.Admin.Password,
 		"APP_CONTAINER_RUNTIME_SOCKET=unix://"+c.DockerSock,
 	)
 }
@@ -283,7 +284,11 @@ func (s *devSupervisor) run(ctx context.Context) int {
 	first := true
 	localmode.ClearPortExchange(s.opts.dataDir)
 	for {
-		admin, created, err := localmode.LoadOrCreateAdmin(s.opts.dataDir, nil)
+		// Only instances that already have a generated admin keep it; new ones use the setup link.
+		admin, _, err := localmode.LoadAdmin(s.opts.dataDir)
+		if err == nil {
+			err = localmode.MarkInstance(s.opts.dataDir)
+		}
 		if err != nil {
 			_, _ = fmt.Fprintf(s.stderr, "%s dev: %v\n", s.prog, err)
 			return exitValidation
@@ -292,7 +297,7 @@ func (s *devSupervisor) run(ctx context.Context) int {
 			_, _ = fmt.Fprintf(s.stderr, "%s dev: %v\n", s.prog, err)
 			return exitValidation
 		}
-		code, restart := s.runOnce(ctx, admin, created, first)
+		code, restart := s.runOnce(ctx, admin, first)
 		first = false
 		if !restart {
 			s.finishSwitch(false, "the instance stopped before the change finished")
@@ -315,7 +320,7 @@ func (s *devSupervisor) run(ctx context.Context) int {
 }
 
 // runOnce runs one control plane process; restart is true when it exited asking to be relaunched.
-func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, created, first bool) (code int, restart bool) {
+func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, first bool) (code int, restart bool) {
 	logPath := filepath.Join(s.opts.dataDir, devLogFileName)
 	logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600) //nolint:gosec // path is under the operator's own data dir
 	if err != nil {
@@ -353,11 +358,16 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, crea
 	}
 	switched := s.change != nil
 	s.finishSwitch(true, "")
-	if first || created || switched {
-		printDevSummary(s.stdout, s.prog, st, admin, created, logPath)
+	setupURL := localmode.SetupLink(s.opts.dataDir, url)
+	if first || switched || setupURL != "" {
+		printDevSummary(s.stdout, s.prog, st, admin, setupURL, logPath)
 	}
 	if first && !s.opts.noOpen {
-		if err := openBrowser(context.WithoutCancel(ctx), url+"/login"); err != nil {
+		target := url + "/login"
+		if setupURL != "" {
+			target = setupURL
+		}
+		if err := openBrowser(context.WithoutCancel(ctx), target); err != nil {
 			_, _ = fmt.Fprintf(s.stdout, "open %s in your browser (could not launch one: %v)\n", url, err)
 		}
 	}
@@ -400,15 +410,23 @@ func (s *devSupervisor) waitForExit(ctx context.Context, cmd *exec.Cmd, exited <
 	}
 }
 
-func printDevSummary(w io.Writer, prog string, st localmode.State, a localmode.Admin, created bool, logPath string) {
+func printDevSummary(w io.Writer, prog string, st localmode.State, a localmode.Admin, setupURL, logPath string) {
 	_, _ = fmt.Fprintf(w, "\nLocal instance is running.\n  dashboard:  %s\n  data dir:   %s\n  apps:       %s (plain http on loopback)\n  log:        %s\n",
 		st.Dashboard, st.DataDir, localmode.AppURL("<app>.localhost", st.HTTPPort), logPath)
-	if created {
-		_, _ = fmt.Fprintf(w, "  sign in:    %s / %s   (shown once, kept in %s)\n", a.Username, a.Password, localmode.AdminFilePath(st.DataDir))
-	} else {
-		_, _ = fmt.Fprintf(w, "  sign in:    %s, password in %s\n", a.Username, localmode.AdminFilePath(st.DataDir))
-	}
+	_, _ = fmt.Fprintf(w, "  %s\n", devSignInLine(st.DataDir, a, setupURL))
 	_, _ = fmt.Fprintf(w, "\nPress Ctrl-C to stop, or run \"%s dev stop\" from another terminal.\n", prog)
+}
+
+// devSignInLine says how to get in: the setup link, the old generated admin, or the account already made.
+func devSignInLine(dataDir string, a localmode.Admin, setupURL string) string {
+	switch {
+	case a.Password != "":
+		return fmt.Sprintf("sign in:    %s, password in %s", a.Username, localmode.AdminFilePath(dataDir))
+	case setupURL != "":
+		return "set up:     " + setupURL + "  (create your admin account)"
+	default:
+		return "sign in:    with the account you created"
+	}
 }
 
 func waitDevReady(ctx context.Context, base string, exited <-chan struct{}) error {
@@ -466,6 +484,7 @@ type devStatusResult struct {
 	AppsPort  int    `json:"apps_http_port,omitempty"`
 	DataDir   string `json:"data_dir"`
 	AdminFile string `json:"admin_file,omitempty"`
+	SetupURL  string `json:"setup_url,omitempty"`
 }
 
 func devStatus(prog string, o devOptions, stdout, stderr io.Writer) int {
@@ -475,8 +494,18 @@ func devStatus(prog string, o devOptions, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "%s dev status: %v\n", prog, err)
 		return exitNetwork
 	}
+	var admin localmode.Admin
 	if ok && processAlive(st.PID) {
-		res = devStatusResult{Running: true, PID: st.PID, Dashboard: st.Dashboard, AppsPort: st.HTTPPort, DataDir: st.DataDir, AdminFile: localmode.AdminFilePath(st.DataDir)}
+		res = devStatusResult{Running: true, PID: st.PID, Dashboard: st.Dashboard, AppsPort: st.HTTPPort, DataDir: st.DataDir}
+		var has bool
+		if admin, has, err = localmode.LoadAdmin(st.DataDir); err != nil {
+			_, _ = fmt.Fprintf(stderr, "%s dev status: %v\n", prog, err)
+			return exitNetwork
+		}
+		if has {
+			res.AdminFile = localmode.AdminFilePath(st.DataDir)
+		}
+		res.SetupURL = localmode.SetupLink(st.DataDir, st.Dashboard)
 	}
 	if o.jsonOut {
 		enc := json.NewEncoder(stdout)
@@ -491,8 +520,8 @@ func devStatus(prog string, o devOptions, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stdout, "not running (data dir %s)\nstart it with: %s dev\n", res.DataDir, prog)
 		return exitOK
 	}
-	_, _ = fmt.Fprintf(stdout, "running (pid %d)\n  dashboard: %s\n  apps:      %s\n  data dir:  %s\n  sign in:   password in %s\n",
-		res.PID, res.Dashboard, localmode.AppURL("<app>.localhost", res.AppsPort), res.DataDir, res.AdminFile)
+	_, _ = fmt.Fprintf(stdout, "running (pid %d)\n  dashboard: %s\n  apps:      %s\n  data dir:  %s\n  %s\n",
+		res.PID, res.Dashboard, localmode.AppURL("<app>.localhost", res.AppsPort), res.DataDir, devSignInLine(res.DataDir, admin, res.SetupURL))
 	return exitOK
 }
 

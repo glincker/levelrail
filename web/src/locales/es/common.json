@@ -1398,7 +1398,7 @@
       "cancel": "Cancelar",
       "confirm": "Restablecer instancia",
       "consequence1": "Los contenedores ya creados siguen en ejecución hasta que los quites.",
-      "consequence2": "Se genera una nueva contraseña de administrador y se imprime en la terminal donde se ejecuta el comando de desarrollo.",
+      "consequence2": "Se imprime un nuevo enlace de configuración en la terminal donde se ejecuta el comando de desarrollo.",
       "description": "Se eliminan todas las aplicaciones, registros de bases de datos, secretos y ajustes, y la instancia empieza de cero.",
       "resetting": "Restableciendo...",
       "title": "¿Restablecer esta instancia local?"

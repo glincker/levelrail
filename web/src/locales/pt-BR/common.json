@@ -881,7 +881,7 @@
       "title": "Redefinir esta instância local?",
       "description": "Todos os apps, registros de bancos de dados, segredos e configurações são excluídos e a instância começa do zero.",
       "consequence1": "Os containers já criados continuam rodando até você removê-los.",
-      "consequence2": "Uma nova senha de admin é gerada e impressa no terminal que executa o comando dev.",
+      "consequence2": "Um novo link de configuração é impresso no terminal que executa o comando dev.",
       "confirm": "Redefinir instância",
       "resetting": "Redefinindo...",
       "cancel": "Cancelar"
