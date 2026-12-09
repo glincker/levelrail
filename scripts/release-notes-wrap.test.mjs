@@ -1,7 +1,7 @@
 // Run: node --test scripts/release-notes-wrap.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { wrap, config, extractTheme, humans, stripBlocks, dedupeBody } from './release-notes-wrap.mjs'
+import { wrap, config, extractTheme, cleanTheme, humans, stripBlocks, dedupeBody } from './release-notes-wrap.mjs'
 
 const EM = String.fromCharCode(8212)
 const DASHES = new RegExp(`[${String.fromCharCode(8211)}${EM}]`)
@@ -29,8 +29,8 @@ test('header has logo, title, badges, links', () => {
 })
 
 test('image block lists real references', () => {
-  assert.match(out, /docker pull ghcr\.io\/glincker\/levelrail:v1\.4\.0/)
-  assert.match(out, /docker pull ghcr\.io\/glincker\/levelrail-agent:v1\.4\.0/)
+  assert.match(out, /docker pull ghcr\.io\/glincker\/levelrail:1\.4\.0/)
+  assert.match(out, /docker pull ghcr\.io\/glincker\/levelrail-agent:1\.4\.0/)
   assert.match(out, /curl -fsSL https:\/\/github\.com\/glincker\/levelrail\/releases\/latest\/download\/install\.sh/)
 })
 
@@ -45,6 +45,15 @@ test('body kept and avatars skip bots and duplicates', () => {
 test('no dash characters, idempotent re-wrap', () => {
   assert.ok(!DASHES.test(out))
   assert.equal(wrap({ version: '1.4.0', prev: 'v1.3.2', body: out, contributors: people }, config()), out)
+})
+
+test('theme drops feat, product and version', () => {
+  assert.equal(cleanTheme('1.6.2, sleep tiers'), 'sleep tiers')
+  assert.equal(cleanTheme('feat: Levelrail v1.6.1, a faster dashboard'), 'a faster dashboard')
+  assert.equal(cleanTheme('Levelrail 1.6.2: 1.6.2, tunnels'), 'tunnels')
+  assert.equal(cleanTheme('deploy: one-click rollback'), 'deploy: one-click rollback')
+  const titled = wrap({ version: '1.6.2', prev: '', body: '### Features\n\n* feat: 1.6.2, tunnels', contributors: [] }, config())
+  assert.match(titled, /<h2>Levelrail 1\.6\.2: tunnels<\/h2>/)
 })
 
 test('helpers', () => {

@@ -430,17 +430,10 @@ func (l *logAccumulator) String() string {
 	return out
 }
 
-// sshProvisionAgentImage mirrors provision.CloudInitParams.agentImage's
-// own fallback logic (internal/provision/cloudinit.go): that package is
-// cloud-VM creation, a different feature internal/sshprovision must not
-// import from (see that package's doc comment), so this small piece of
-// version-to-tag logic is duplicated here rather than shared.
+// sshProvisionAgentImage is the agent image matching this build. It does not
+// reuse internal/provision, which SSH provisioning must not depend on.
 func sshProvisionAgentImage(agentName string) string {
-	tag := version.Version
-	if tag == "" || tag == "dev" {
-		tag = "edge"
-	}
-	return "ghcr.io/glincker/" + agentName + ":" + tag
+	return "ghcr.io/glincker/" + agentName + ":" + version.ImageTag(version.Version)
 }
 
 // handleListSSHNodeProvisions handles GET /api/v1/nodes/ssh-provisions:

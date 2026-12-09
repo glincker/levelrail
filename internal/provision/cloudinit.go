@@ -57,13 +57,8 @@ func (p CloudInitParams) agentImage() string {
 	if p.AgentImage != "" {
 		return p.AgentImage
 	}
-	tag := p.AgentVersion
-	// "" (never set) and "dev" (internal/version.Version's own default for
-	// an unreleased build) both mean "not a tagged release": the release
-	// pipeline never publishes an image tagged "dev", only "edge" for a
-	// main-branch build and a version tag for a real release, so either
-	// case must fall back to "edge" or the agent's image pull 404s and
-	// the node never enrolls.
+	// Same rule as version.ImageTag, repeated to keep this package's dependencies small.
+	tag := strings.TrimPrefix(p.AgentVersion, "v")
 	if tag == "" || tag == "dev" {
 		tag = "edge"
 	}

@@ -29,7 +29,7 @@ func setupPlugins(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *
 	cfg.UID, cfg.GID = os.Getuid(), os.Getgid()
 	if cfg.EgressImage == "" && strings.HasPrefix(version.Version, "v") {
 		// A release build can run its own sidecar; a dev build must name an image.
-		cfg.EgressImage = "ghcr.io/glincker/levelrail:" + version.Version
+		cfg.EgressImage = "ghcr.io/glincker/levelrail:" + version.ImageTag(version.Version)
 	}
 	mgr := plugin.NewManager(plugin.NewSQLStore(db), client, api.PluginAuditor{DB: db}, cfg, logger)
 	go mgr.Run(ctx)

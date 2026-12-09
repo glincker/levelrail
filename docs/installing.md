@@ -270,15 +270,15 @@ Images (both `linux/amd64` and `linux/arm64`, multi-arch):
 - `ghcr.io/glincker/levelrail` and `docker.io/levelrail/levelrail` (control plane)
 - `ghcr.io/glincker/levelrail-agent` and `docker.io/levelrail/levelrail-agent` (node agent)
 
-GitHub Container Registry always has every tag. Docker Hub carries the same digest under the tags without a `v` once the maintainers enable the mirror, so check the release notes if a Docker Hub pull is missing.
+Both registries carry the same digest and the same tags once the maintainers enable the Docker Hub mirror, so check the release notes if a Docker Hub pull is missing.
 
-| Tag | Built from | Stability |
-| --- | --- | --- |
-| `:latest`, `:X`, `:X.Y`, `:X.Y.Z`, plus `:vX.Y.Z` on GitHub Container Registry | a non-prerelease tag (`v1.2.3`) | stable release |
-| `:vX.Y.Z-rc.1` (exact, without the `v` on Docker Hub), `:beta` (moving) | a prerelease tag (`v1.2.3-beta.1`, `-rc.1`, etc.) | prerelease |
-| `:edge` | manual dispatch of the Release workflow against `main` | unreleased, use for testing only |
+| Release | Image tags, the same on every registry |
+| --- | --- |
+| Stable (git tag `vX.Y.Z`) | `X.Y.Z` and `latest` |
+| Prerelease (git tag `vX.Y.Z-rc.N`) | `X.Y.Z-rc.N` and `beta` |
+| Manual build of `main` | `edge` |
 
-`:latest`, `:X` and `:X.Y` only move on a stable tag; `:beta` moves on every prerelease tag. `:edge` moves only when someone manually triggers a build against `main`, not on every push. Pin an exact `:X.Y.Z` tag for anything you care about staying still. The short `:vX` and `:vX.Y` tags stopped moving after 1.6.0, so switch to `:X` or `:X.Y`.
+Image tags carry no `v`; git and GitHub release tags keep it. Releases up to 1.6.2 also have older tag forms, which stay published. `:X` and `:X.Y` stay at 1.6.2 and no longer move, so pin `:X.Y.Z` or use `:latest`.
 
 <Tip>
 `install.sh` remains the recommended path for a real single-node deployment since it also provisions Docker and a systemd unit. The Docker image is for operators who want Levelrail to fit into an existing container-only setup.

@@ -11,7 +11,7 @@ file="$tmp/Dockerfile"
 # shellcheck disable=SC2016 # the placeholder is literal Dockerfile text
 printf 'ARG LEVELRAIL_VERSION=v1.5.9\nFROM x:${LEVELRAIL_VERSION}\n' >"$file"
 [ "$("$version" bump v1.5.10 "$file")" = bumped ] || fail "newer tag must bump"
-[ "$("$version" current "$file")" = v1.5.10 ] || fail "bumped value"
+[ "$("$version" current "$file")" = 1.5.10 ] || fail "bumped value"
 grep -q '^FROM x:' "$file" || fail "other lines must survive"
 [ "$("$version" bump v1.5.10 "$file")" = current ] || fail "same tag is a no-op"
 [ "$("$version" bump v1.5.9 "$file")" = current ] || fail "older tag must not downgrade"
@@ -52,7 +52,7 @@ run v1.1.0
 [ "$(remote_ref chore/demo-version-bump)" = "$first" ] || fail "rerun must not update the branch"
 run v1.2.0
 run v1.1.5
-git -C "$tmp/remote.git" show chore/demo-version-bump:deploy/demo/Dockerfile | grep -qx 'ARG LEVELRAIL_VERSION=v1.2.0' || fail "pending bump must hold the newest tag"
+git -C "$tmp/remote.git" show chore/demo-version-bump:deploy/demo/Dockerfile | grep -qx 'ARG LEVELRAIL_VERSION=1.2.0' || fail "pending bump must hold the newest tag"
 [ "$(grep -c '^create$' "$GH_LOG")" = 1 ] || fail "exactly one pull request is created"
 [ "$(grep -c '^edit$' "$GH_LOG")" = 1 ] || fail "newer release updates the pull request"
 [ "$(remote_ref trunk)" = "$base" ] || fail "base branch must not move"

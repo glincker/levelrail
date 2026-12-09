@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing GHCR tag of ghcr.io/glincker/levelrail to mirror (for example v1.4.0)
+        description: Existing GHCR tag of ghcr.io/glincker/levelrail to mirror (for example 1.7.0; releases before 1.6.3 also accept v1.6.2)
         required: true
         type: string
 
@@ -56,7 +56,13 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Confirm the GHCR tag exists
-        run: docker buildx imagetools inspect "ghcr.io/glincker/levelrail:$TAG"
+        run: |
+          set -euo pipefail
+          # Releases from 1.6.3 on have no v tag, so a v input falls back to the bare version.
+          if ! docker buildx imagetools inspect "ghcr.io/glincker/levelrail:$TAG"; then
+            docker buildx imagetools inspect "ghcr.io/glincker/levelrail:${TAG#v}"
+            echo "SRC_TAG=${TAG#v}" >> "$GITHUB_ENV"
+          fi
 
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
@@ -72,7 +78,7 @@ jobs:
       - name: Mirror image to Docker Hub
         run: |
           set -euo pipefail
-          src="ghcr.io/glincker/levelrail:$TAG"
+          src="ghcr.io/glincker/levelrail:${SRC_TAG:-$TAG}"
           hub_tag="${TAG#v}"
           docker buildx imagetools create -t "docker.io/$NAMESPACE/levelrail:$hub_tag" "$src"
           digest="sha256:$(docker buildx imagetools inspect "$src" --raw | sha256sum | cut -d' ' -f1)"

@@ -8,13 +8,14 @@ set -euo pipefail
 default_file=deploy/demo/Dockerfile
 image="${DEMO_IMAGE:-ghcr.io/glincker/levelrail}"
 
-stable() { [[ "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; }
+# The pin is an image tag (no v); a v form is accepted for git tags and older pins.
+stable() { [[ "$1" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; }
 
 current() {
 	local v
 	v="$(sed -n 's/^ARG LEVELRAIL_VERSION=//p' "$1")"
 	stable "$v" || { echo "demo-version: no single stable LEVELRAIL_VERSION in $1" >&2; return 1; }
-	echo "$v"
+	echo "${v#v}"
 }
 
 # Never moves backwards, so a backfill of an old tag leaves the demo alone.
@@ -24,6 +25,7 @@ bump() {
 		echo skipped
 		return 0
 	fi
+	tag="${tag#v}"
 	old="$(current "$file")"
 	if [ "$(printf '%s\n%s\n' "$old" "$tag" | sort -V | tail -n 1)" = "$old" ]; then
 		echo current
@@ -38,7 +40,7 @@ bump() {
 
 # Anonymous on purpose: the demo build pulls the image without credentials.
 published() {
-	local ref="$image:$1" tries="${DEMO_IMAGE_RETRIES:-6}" wait="${DEMO_IMAGE_RETRY_SECONDS:-10}" i
+	local ref="$image:${1#v}" tries="${DEMO_IMAGE_RETRIES:-6}" wait="${DEMO_IMAGE_RETRY_SECONDS:-10}" i
 	for ((i = 1; i <= tries; i++)); do
 		if docker buildx imagetools inspect "$ref" >/dev/null; then
 			echo "published: $ref"
