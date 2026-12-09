@@ -78,19 +78,40 @@ func EvaluateErrorRateAll(ctx context.Context, source MetricsSource, apps []stri
 	var worstApp string
 	var worst float64
 	var firstErr error
-	for _, app := range apps {
-		points, err := telemetry.QueryRequests(ctx, source, app, now.Add(-window), now, window+time.Second)
-		if err != nil && len(points) == 0 {
-			if firstErr == nil {
-				firstErr = err
-			}
-			continue
+	consider := func(app string, requests, rate float64) {
+		if requests < th.MinRequests {
+			return
 		}
-		if len(points) == 0 || points[0].Requests < th.MinRequests {
-			continue
-		}
-		if pct := points[0].ErrorRate5xx * 100; pct > worst {
+		if pct := rate * 100; pct > worst {
 			worst, worstApp = pct, app
+		}
+	}
+	// One grouped read replaces a query per app; a source without it, or a failed batch, uses the per-app path.
+	batched := false
+	if bq, ok := source.(telemetry.ManyMetricsQuerier); ok && len(apps) > 0 {
+		if shares, err := telemetry.QueryErrorShareBatch(ctx, bq, apps, now.Add(-window), now, window+time.Second); err == nil || len(shares) > 0 {
+			batched = true
+			firstErr = err
+			for _, app := range apps {
+				if sh, has := shares[app]; has {
+					consider(app, sh.Requests, sh.ErrorRate5xx)
+				}
+			}
+		}
+	}
+	if !batched {
+		for _, app := range apps {
+			points, err := telemetry.QueryRequests(ctx, source, app, now.Add(-window), now, window+time.Second)
+			if err != nil && len(points) == 0 {
+				if firstErr == nil {
+					firstErr = err
+				}
+				continue
+			}
+			if len(points) == 0 {
+				continue
+			}
+			consider(app, points[0].Requests, points[0].ErrorRate5xx)
 		}
 	}
 	v := worst
