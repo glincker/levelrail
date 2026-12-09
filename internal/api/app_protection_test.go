@@ -72,3 +72,16 @@ func TestProtectEnvSettingsRefuses(t *testing.T) {
 		t.Fatalf("got %d, want 423", w.Code)
 	}
 }
+
+func TestProtectedAppRefusesSingleRestartAndStop(t *testing.T) {
+	rt := &Router{apps: &fakeProtectApps{p: &store.AppProtection{Reason: "demo week"}}}
+	for name, h := range map[string]http.HandlerFunc{"restart": rt.handleRestartApp, "stop": rt.handleStopApp} {
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/apps/web/"+name, nil)
+		r.SetPathValue("name", "web")
+		h(w, r)
+		if w.Code != http.StatusLocked {
+			t.Fatalf("%s: got %d %s, want 423", name, w.Code, w.Body.String())
+		}
+	}
+}

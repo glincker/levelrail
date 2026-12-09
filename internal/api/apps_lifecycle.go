@@ -27,6 +27,9 @@ func (rt *Router) handleRestartApp(w http.ResponseWriter, r *http.Request) {
 	if rt.refuseStaticSiteAction(w, r, name, "restart") {
 		return
 	}
+	if rt.refuseIfProtected(w, r, name) {
+		return
+	}
 
 	// A stopped app has no container to recreate, so the nonce bump would
 	// be accepted and then do nothing.
@@ -94,6 +97,9 @@ func (rt *Router) restartService(ctx context.Context, name string) error {
 func (rt *Router) handleStopApp(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	if rt.refuseStaticSiteAction(w, r, name, "stop") {
+		return
+	}
+	if rt.refuseIfProtected(w, r, name) {
 		return
 	}
 
