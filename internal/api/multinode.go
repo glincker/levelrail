@@ -103,6 +103,27 @@ func (rt *Router) selectorFor(ctx context.Context, kind, name string) (placement
 	return rt.poolSelector(ctx, kind, name, placement.Selector(sel))
 }
 
+// placementInput gathers the candidates and the scheduling request for one resource. sized adds its
+// resource needs and the operator policy; a plain check judges eligibility only.
+func (rt *Router) placementInput(ctx context.Context, kind, name, exclude string, sized bool) ([]placement.Candidate, placement.Request, error) {
+	cands, err := rt.placementCandidates(ctx)
+	if err != nil {
+		return nil, placement.Request{}, err
+	}
+	sel, err := rt.selectorFor(ctx, kind, name)
+	if err != nil {
+		return nil, placement.Request{}, err
+	}
+	req := placement.Request{Selector: sel, Exclude: exclude}
+	if sized {
+		if req.Needs, err = rt.resourceNeeds(ctx, kind, name); err != nil {
+			return nil, placement.Request{}, err
+		}
+		req.Policy = rt.currentPlacementPolicy(ctx)
+	}
+	return rt.ruledRequest(ctx, kind, name, cands, req)
+}
+
 // checkPlacement validates an explicit target for kind/name: it must be a
 // known, schedulable, online node whose labels satisfy the selector. ""
 // (the local node without mesh) is always allowed.
@@ -110,15 +131,7 @@ func (rt *Router) checkPlacement(ctx context.Context, kind, name, nodeID string)
 	if nodeID == "" {
 		return nil
 	}
-	cands, err := rt.placementCandidates(ctx)
-	if err != nil {
-		return err
-	}
-	sel, err := rt.selectorFor(ctx, kind, name)
-	if err != nil {
-		return err
-	}
-	cands, req, err := rt.ruledRequest(ctx, kind, name, cands, placement.Request{Selector: sel})
+	cands, req, err := rt.placementInput(ctx, kind, name, "", false)
 	if err != nil {
 		return err
 	}
@@ -142,19 +155,7 @@ func (rt *Router) spreadTarget(ctx context.Context, kind, name, exclude, trigger
 
 // spreadDecision is spreadTarget without recording, for previews.
 func (rt *Router) spreadDecision(ctx context.Context, kind, name, exclude string) (placement.Decision, error) {
-	cands, err := rt.placementCandidates(ctx)
-	if err != nil {
-		return placement.Decision{}, err
-	}
-	sel, err := rt.selectorFor(ctx, kind, name)
-	if err != nil {
-		return placement.Decision{}, err
-	}
-	needs, err := rt.resourceNeeds(ctx, kind, name)
-	if err != nil {
-		return placement.Decision{}, err
-	}
-	cands, req, err := rt.ruledRequest(ctx, kind, name, cands, placement.Request{Selector: sel, Exclude: exclude, Needs: needs, Policy: rt.currentPlacementPolicy(ctx)})
+	cands, req, err := rt.placementInput(ctx, kind, name, exclude, true)
 	if err != nil {
 		return placement.Decision{}, err
 	}
@@ -320,14 +321,11 @@ func (rt *Router) placementView(ctx context.Context, kind, name string) (placeme
 	if err != nil {
 		return placementResource{}, err
 	}
-	sel, err := rt.selectorFor(ctx, kind, name)
+	cands, req, err := rt.placementInput(ctx, kind, name, "", true)
 	if err != nil {
 		return placementResource{}, err
 	}
-	cands, err := rt.placementCandidates(ctx)
-	if err != nil {
-		return placementResource{}, err
-	}
+	sel := req.Selector
 	out := placementResource{Kind: kind, Name: name, NodeID: nodeID, NodeSelector: sel, Eligible: []string{}, Rejected: []placement.Rejection{}, DomainWarnings: []placement.DomainRisk{}}
 	if out.NodeSelector == nil {
 		out.NodeSelector = map[string]string{}
@@ -339,14 +337,6 @@ func (rt *Router) placementView(ctx context.Context, kind, name string) (placeme
 	out.Tolerations, out.Affinity = rules.Tolerations, rules.Affinity
 	if out.Tolerations == nil {
 		out.Tolerations = []placement.Toleration{}
-	}
-	needs, err := rt.resourceNeeds(ctx, kind, name)
-	if err != nil {
-		return placementResource{}, err
-	}
-	cands, req, err := rt.ruledRequest(ctx, kind, name, cands, placement.Request{Selector: sel, Needs: needs, Policy: rt.currentPlacementPolicy(ctx)})
-	if err != nil {
-		return placementResource{}, err
 	}
 	out.Warnings = selectorViolationWarnings(sel, cands, nodeID)
 	verdicts := core.Evaluate(ctx, cands, req)
