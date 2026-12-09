@@ -35,6 +35,7 @@ require (
 	github.com/docker/docker v28.5.2+incompatible
 	github.com/docker/go-connections v0.8.2
 	github.com/gliderlabs/ssh v0.3.8
+	github.com/glincker/levelrail/coreapi v0.0.0
 	github.com/glincker/levelrail/kit v0.0.0
 	github.com/glincker/theauth-go/storage/sqlite v0.3.1-0.20261206045824-ff48aeecd226
 	github.com/glincker/theauth-go/v2 v2.14.1
@@ -402,5 +403,7 @@ require (
 	mvdan.cc/sh/v3 v3.14.1 // indirect
 	rsc.io/binaryregexp v0.2.0 // indirect
 )
+
+replace github.com/glincker/levelrail/coreapi => ./coreapi
 
 replace github.com/glincker/levelrail/kit => ./kit

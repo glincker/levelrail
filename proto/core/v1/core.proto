@@ -1,0 +1,467 @@
+// Wire contract for the pluggable decision engine. Messages mirror the plain structs in
+// internal/core/api field for field. Enum-like values are strings so an older binary
+// keeps unknown values instead of failing to decode them.
+syntax = "proto3";
+
+package levelrail.core.v1;
+
+option go_package = "github.com/glincker/levelrail/coreapi/corev1;corev1";
+
+service CoreService {
+  rpc Hello(HelloRequest) returns (HelloResponse);
+}
+
+service DiagnosisService {
+  rpc Diagnose(DiagnoseInput) returns (Diagnosis);
+  rpc DiagnoseMany(DiagnoseManyRequest) returns (DiagnoseManyResponse);
+}
+
+service PlacementService {
+  rpc Rank(PlaceRequest) returns (PlaceResult);
+  rpc Spread(PlaceRequest) returns (Pick);
+  rpc Check(PlaceRequest) returns (Evaluation);
+  rpc Simulate(SimRequest) returns (SimResult);
+}
+
+service FailoverService {
+  rpc JudgeNode(NodeFacts) returns (NodeVerdict);
+  rpc PlanEvacuation(EvacRequest) returns (EvacPlan);
+  rpc PlanDrain(DrainRequest) returns (DrainPlan);
+  rpc PlanScaleIn(ScaleInRequest) returns (ScaleInPlan);
+  rpc PickTarget(TargetRequest) returns (Target);
+}
+
+service MeshService {
+  rpc PlanPaths(MeshSnapshot) returns (MeshPlan);
+}
+
+service MobileService {
+  rpc DecidePairing(PairRequest) returns (PairDecision);
+  rpc DecideSession(SessionFacts) returns (SessionDecision);
+}
+
+service TrustService {
+  rpc Decide(EnrollFacts) returns (TrustVerdict);
+}
+
+message HelloRequest {
+  string client_version = 1;
+}
+
+message HelloResponse {
+  string engine_version = 1;
+  repeated string services = 2;
+}
+
+message NodeSnapshot {
+  string node_id = 1;
+  bool healthy = 2;
+  string prior_state = 3;
+  repeated string resources = 4;
+}
+
+message DrainRequest {
+  string node_id = 1;
+  repeated string resources = 2;
+  repeated DrainItem items = 3;
+}
+
+message DrainPlan {
+  repeated string order = 1;
+  repeated string reasons = 2;
+  repeated DrainStep steps = 3;
+}
+
+message ScaleInRequest {
+  repeated NodeSnapshot nodes = 1;
+  int64 idle_threshold_min = 2;
+  repeated ScaleInNode facts = 3;
+}
+
+message ScaleInPlan {
+  repeated string remove_node_ids = 1;
+  repeated string reasons = 2;
+  repeated ScaleInCandidate candidates = 3;
+}
+
+message MeshSnapshot {
+  repeated NodeSnapshot nodes = 1;
+}
+
+message MeshPath {
+  string from = 1;
+  string to = 2;
+  string via = 3;
+}
+
+message MeshPlan {
+  repeated MeshPath paths = 1;
+}
+
+message DiagnoseInput {
+  string resource_id = 1;
+  repeated string log_tail = 2;
+  DiagAttempt attempt = 3;
+  repeated DiagCondition conditions = 4;
+  DiagCrashloop crashloop = 5;
+  DiagFacts observed = 6;
+}
+
+message DiagnoseManyRequest {
+  repeated DiagnoseInput inputs = 1;
+}
+
+message DiagnoseManyResponse {
+  repeated Diagnosis diagnoses = 1;
+}
+
+message DiagAttempt {
+  string status = 1;
+  string error = 2;
+}
+
+message DiagCondition {
+  string type = 1;
+  string status = 2;
+  string reason = 3;
+  string message = 4;
+}
+
+message DiagCrashloop {
+  bool firing = 1;
+  int64 restart_count = 2;
+  int64 restart_count_threshold = 3;
+  string restart_window = 4;
+}
+
+message DiagFacts {
+  int64 port = 1;
+  string health_path = 2;
+  int64 memory_bytes = 3;
+  double oom_factor = 4;
+  bool has_exit = 5;
+  int64 exit_code = 6;
+  bool oom_killed = 7;
+  string node_arch = 8;
+  repeated int64 listening_ports = 9;
+  repeated int64 exposed_ports = 10;
+  repeated string env_keys = 11;
+  bool build_failed = 12;
+  string build_type = 13;
+  string build_path = 14;
+  repeated string dockerfile_candidates = 15;
+}
+
+message DiagSignal {
+  string source = 1;
+  string excerpt = 2;
+}
+
+message DiagChange {
+  string field = 1;
+  string from = 2;
+  string to = 3;
+  bool needs_input = 4;
+}
+
+message DiagFix {
+  int64 n = 1;
+  string label = 2;
+  string kind = 3;
+  repeated DiagChange changes = 4;
+  string hint = 5;
+  bool redeploy = 6;
+}
+
+message DiagCause {
+  string code = 1;
+  string title = 2;
+  string explanation = 3;
+  string confidence = 4;
+  repeated DiagSignal evidence = 5;
+  repeated DiagFix fixes = 6;
+}
+
+message Diagnosis {
+  repeated string causes = 1;
+  string explanation = 2;
+  string suggestion = 3;
+  string confidence = 4;
+  repeated DiagSignal signals = 5;
+  repeated DiagCause cause_list = 6;
+}
+
+message PairRequest {
+  string device_name = 1;
+  repeated string abilities = 2;
+  string platform = 3;
+  int64 ttl_secs = 4;
+}
+
+message PairDecision {
+  bool allowed = 1;
+  repeated string abilities = 2;
+  int64 ttl_secs = 3;
+  bool step_up = 4;
+  string reason = 5;
+}
+
+message SessionFacts {
+  string device_id = 1;
+  int64 age_secs = 2;
+  repeated string anomalies = 3;
+}
+
+message SessionDecision {
+  bool refresh = 1;
+  bool revoke = 2;
+  bool review = 3;
+  string reason = 4;
+}
+
+message EnrollFacts {
+  string kind = 1;
+  string fingerprint = 2;
+  map<string, string> labels = 3;
+  string node_name = 4;
+}
+
+message TrustVerdict {
+  string outcome = 1;
+  string reason = 2;
+}
+
+message NodeFacts {
+  string node_id = 1;
+  string os = 2;
+  int64 silent_nanos = 3;
+  bool seen = 4;
+  string mode = 5;
+  int64 grace_nanos = 6;
+  string phase = 7;
+  bool has_state = 8;
+  int64 recovering_nanos = 9;
+  int64 recovery_hold_nanos = 10;
+  bool all_fenced = 11;
+}
+
+message NodeVerdict {
+  string phase = 1;
+  bool act = 2;
+  bool clear = 3;
+  string reason = 4;
+}
+
+message EvacResource {
+  string kind = 1;
+  string name = 2;
+  repeated string volumes = 3;
+}
+
+message EvacRequest {
+  string node_id = 1;
+  repeated EvacResource resources = 2;
+}
+
+message EvacStep {
+  string kind = 1;
+  string name = 2;
+  string class = 3;
+  string reason = 4;
+}
+
+message EvacPlan {
+  repeated EvacStep steps = 1;
+}
+
+message DrainItem {
+  string kind = 1;
+  string name = 2;
+  PlaceRequest place = 3;
+}
+
+message DrainStep {
+  string kind = 1;
+  string name = 2;
+  string target = 3;
+  bool blocked = 4;
+  string reason = 5;
+  Pick pick = 6;
+}
+
+message TargetRequest {
+  string kind = 1;
+  string name = 2;
+  string from = 3;
+  PlaceRequest place = 4;
+  repeated string database_nodes = 5;
+}
+
+message Target {
+  string node_id = 1;
+  bool followed = 2;
+  bool blocked = 3;
+  string reason = 4;
+  Pick pick = 5;
+}
+
+message ScaleInNode {
+  string id = 1;
+  string name = 2;
+  repeated string pools = 3;
+  int64 idle_min = 4;
+  bool busy = 5;
+  bool provisioned = 6;
+  bool control_plane = 7;
+  bool holds_volumes = 8;
+  bool autoscale_on = 9;
+  double monthly_price = 10;
+}
+
+message ScaleInCandidate {
+  string node_id = 1;
+  string pool = 2;
+  string reason = 3;
+}
+
+message Candidate {
+  string node_id = 1;
+  string name = 2;
+  map<string, string> labels = 3;
+  bool schedulable = 4;
+  bool online = 5;
+  bool relay_only = 6;
+  int64 load = 7;
+  PlaceCapacity capacity = 8;
+  PlaceResources requested = 9;
+  repeated PlaceTaint taints = 10;
+  repeated LabelSet workloads = 11;
+}
+
+message LabelSet {
+  map<string, string> labels = 1;
+}
+
+message PlaceAmount {
+  int64 value = 1;
+  bool known = 2;
+}
+
+message PlaceCapacity {
+  PlaceAmount cpu_milli = 1;
+  PlaceAmount memory_bytes = 2;
+  PlaceAmount disk_total_bytes = 3;
+  PlaceAmount disk_free_bytes = 4;
+}
+
+message PlaceResources {
+  int64 cpu_milli = 1;
+  int64 memory_bytes = 2;
+  int64 disk_bytes = 3;
+}
+
+message PlacePolicy {
+  int64 cpu_overcommit_percent = 1;
+  int64 memory_overcommit_percent = 2;
+  int64 min_free_disk_percent = 3;
+  bool reject_unknown = 4;
+  string score_mode = 5;
+}
+
+message PlaceTaint {
+  string key = 1;
+  string value = 2;
+  string effect = 3;
+}
+
+message PlaceToleration {
+  string key = 1;
+  string operator = 2;
+  string value = 3;
+  string effect = 4;
+}
+
+message PlaceTerm {
+  string key = 1;
+  string op = 2;
+  repeated string values = 3;
+}
+
+message PlaceWeightedTerm {
+  int64 weight = 1;
+  PlaceTerm term = 2;
+}
+
+message PlaceWorkloadTerm {
+  repeated PlaceTerm match = 1;
+  string topology = 2;
+  int64 weight = 3;
+}
+
+message PlaceAffinity {
+  repeated PlaceTerm node_required = 1;
+  repeated PlaceWeightedTerm node_preferred = 2;
+  repeated PlaceWorkloadTerm together = 3;
+  repeated PlaceWorkloadTerm apart = 4;
+}
+
+message PlaceRequest {
+  repeated Candidate candidates = 1;
+  map<string, string> selector = 2;
+  string exclude = 3;
+  string prefer = 4;
+  PlaceResources needs = 5;
+  PlacePolicy policy = 6;
+  repeated string peers = 7;
+  repeated PlaceToleration tolerations = 8;
+  PlaceAffinity affinity = 9;
+}
+
+message PlaceDimension {
+  string name = 1;
+  PlaceAmount allocatable = 2;
+  int64 requested = 3;
+  int64 need = 4;
+  PlaceAmount free = 5;
+  int64 shortfall = 6;
+}
+
+message Evaluation {
+  string node_id = 1;
+  string name = 2;
+  string zone = 3;
+  string region = 4;
+  string provider = 5;
+  bool eligible = 6;
+  string reason = 7;
+  bool capacity_blocked = 8;
+  bool unverified = 9;
+  bool headroom_known = 10;
+  int64 headroom_permille = 11;
+  int64 load = 12;
+  repeated PlaceDimension dimensions = 13;
+  int64 soft_taints = 14;
+  int64 affinity_score = 15;
+}
+
+message Pick {
+  string node_id = 1;
+  string why = 2;
+  string refusal = 3;
+  repeated string warnings = 4;
+  repeated Evaluation considered = 5;
+}
+
+message PlaceResult {
+  repeated Evaluation evaluations = 1;
+}
+
+message SimRequest {
+  PlaceRequest place = 1;
+  int64 count = 2;
+}
+
+message SimResult {
+  PlaceResult result = 1;
+  repeated Pick picks = 2;
+}

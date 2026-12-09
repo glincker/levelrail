@@ -21,7 +21,7 @@ func TestAssembleBuildRows_QueueOrderAndPositions(t *testing.T) {
 		{ID: "q1", ServiceName: "api", Status: store.DeployAttemptStatusQueued, StartedAt: base, QueuedAt: ptrTime(base.Add(time.Minute))},
 		{ID: "done-new", ServiceName: "api", Status: store.DeployAttemptStatusFailed, StartedAt: base.Add(-time.Hour)},
 	}
-	rows := assembleBuildRows(attempts, nil, bloatPolicy{})
+	rows := assembleBuildRows(context.Background(), attempts, nil, bloatPolicy{})
 	var got []string
 	for _, r := range rows {
 		got = append(got, r.ID)
@@ -52,7 +52,7 @@ func TestAssembleBuildRows_JoinsRunStatsAndImageDelta(t *testing.T) {
 		{App: "web", Tag: "web:aaa", StartedAt: base.Add(time.Second), DurationMS: 9000, Status: "success", CachedSteps: 0, TotalSteps: 4, ImageBytes: 100},
 	}
 	byID := map[string]buildRow{}
-	for _, r := range assembleBuildRows(attempts, runs, bloatPolicy{}) {
+	for _, r := range assembleBuildRows(context.Background(), attempts, runs, bloatPolicy{}) {
 		byID[r.ID] = r
 	}
 	r2 := byID["a2"]
@@ -84,7 +84,9 @@ func TestFailureHint_NoSpaceOffersCachePrune(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			h := failureHint("web", tc.err)
+			rows := []buildRow{{App: "web", Status: store.DeployAttemptStatusFailed, Error: tc.err}}
+			attachFailureHints(context.Background(), rows)
+			h := rows[0].Hint
 			if tc.wantNil {
 				if h != nil {
 					t.Fatalf("hint = %+v, want none", h)

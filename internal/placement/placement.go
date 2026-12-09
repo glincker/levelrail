@@ -245,14 +245,19 @@ func newDecision(cands []Candidate, req Request) Decision {
 // Check validates an explicit target against req, the manual-assignment path.
 func Check(c Candidate, req Request) error {
 	if reason := Filter(c, req); reason != "" {
-		// State words read as "is cordoned"; longer reasons are full clauses.
-		verb := ": "
-		if !strings.Contains(reason, " ") {
-			verb = " is "
-		}
-		return fmt.Errorf("%w: node %s%s%s", ErrNoEligibleNode, displayName(c), verb, reason)
+		return Refusal(c, reason)
 	}
 	return nil
+}
+
+// Refusal is the error for a node that may not take a workload, whoever judged it.
+func Refusal(c Candidate, reason string) error {
+	// State words read as "is cordoned"; longer reasons are full clauses.
+	verb := ": "
+	if !strings.Contains(reason, " ") {
+		verb = " is "
+	}
+	return fmt.Errorf("%w: node %s%s%s", ErrNoEligibleNode, displayName(c), verb, reason)
 }
 
 func displayName(c Candidate) string {

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/nodemove"
 	"github.com/glincker/levelrail/internal/placement"
@@ -16,7 +17,8 @@ import (
 // WithNodeFailure enables the node failure policy controller and its routes.
 func WithNodeFailure(s nodefailure.Store, cfg nodefailure.Config) Option {
 	return func(rt *Router) {
-		rt.nodeFailure = nodefailure.New(s, &failureExecutor{rt: rt, move: &moveExecutor{rt: rt}}, cfg, rt.logger)
+		rt.nodeFailure = nodefailure.New(s, &failureExecutor{rt: rt, move: &moveExecutor{rt: rt}}, cfg, rt.logger,
+			nodefailure.WithJudge(core.JudgeNode), nodefailure.WithPlanner(core.PlanEvacuation))
 	}
 }
 

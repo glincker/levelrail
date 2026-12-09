@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/autoscale"
+	"github.com/glincker/levelrail/internal/core"
+	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/spendcap"
 	"github.com/glincker/levelrail/internal/store"
@@ -168,7 +170,10 @@ func (g autoscaleSignals) Headroom(ctx context.Context, app string, extra int) (
 		}
 		for k := extra; k >= 1; k-- {
 			req.Needs = per.Times(int64(k))
-			e := placement.Evaluate(c, req)
+			e := adapt.EvaluationToDomain(core.Evaluate(ctx, []placement.Candidate{c}, req)[c.ID])
+			if e.Reason == core.ReasonPaused {
+				return 0, nil
+			}
 			if e.Eligible || !e.Capacity {
 				return k, nil
 			}

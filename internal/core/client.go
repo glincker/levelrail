@@ -1,0 +1,322 @@
+package core
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+	"strings"
+	"sync/atomic"
+	"time"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/status"
+
+	"github.com/glincker/levelrail/coreapi/corev1"
+	"github.com/glincker/levelrail/internal/core/api"
+	"github.com/glincker/levelrail/internal/core/builtin"
+	"github.com/glincker/levelrail/internal/core/wire"
+)
+
+// ProtocolMajor is the wire major this server speaks; the engine reports it as the first
+// component of its version.
+const ProtocolMajor = 1
+
+// Compatible reports whether an engine version speaks the supported protocol major.
+func Compatible(engineVersion string) bool {
+	// ref: a109d2a98f2a
+	v := strings.TrimPrefix(strings.TrimSpace(engineVersion), "v")
+	major, _, _ := strings.Cut(v, ".")
+	n, err := strconv.Atoi(major)
+	return err == nil && n == ProtocolMajor
+}
+
+// Client implements the decider interfaces over gRPC. Once the engine is lost it freezes
+// failover decisions, falls back to built-in diagnosis and fails closed for trust and mobile.
+type Client struct {
+	timeout   time.Duration
+	up        atomic.Bool
+	offered   map[string]bool
+	fb        api.Deciders
+	placement corev1.PlacementServiceClient
+	failover  corev1.FailoverServiceClient
+	mesh      corev1.MeshServiceClient
+	diagnosis corev1.DiagnosisServiceClient
+	mobile    corev1.MobileServiceClient
+	trust     corev1.TrustServiceClient
+}
+
+// NewClient wraps a connected engine. services is the Hello service list; empty means all.
+func NewClient(cc grpc.ClientConnInterface, services []string, callTimeout time.Duration) *Client {
+	c := &Client{
+		timeout:   callTimeout,
+		offered:   map[string]bool{},
+		fb:        builtin.New(),
+		placement: corev1.NewPlacementServiceClient(cc),
+		failover:  corev1.NewFailoverServiceClient(cc),
+		mesh:      corev1.NewMeshServiceClient(cc),
+		diagnosis: corev1.NewDiagnosisServiceClient(cc),
+		mobile:    corev1.NewMobileServiceClient(cc),
+		trust:     corev1.NewTrustServiceClient(cc),
+	}
+	for _, s := range services {
+		c.offered[serviceKey(s)] = true
+	}
+	c.up.Store(true)
+	return c
+}
+
+// serviceKey reduces "levelrail.core.v1.PlacementService" or "Placement" to "placement".
+func serviceKey(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	if i := strings.LastIndex(s, "."); i >= 0 {
+		s = s[i+1:]
+	}
+	return strings.TrimSuffix(s, "service")
+}
+
+// Deciders returns the set to install with Set.
+func (c *Client) Deciders() api.Deciders {
+	return api.Deciders{Placement: c, Failover: c, Mesh: c, Diagnosis: c, Mobile: c, Trust: c, Source: api.SourceExternal}
+}
+
+// SetUp marks the engine reachable or lost.
+func (c *Client) SetUp(up bool) { c.up.Store(up) }
+
+// Up reports whether the engine is currently reachable.
+func (c *Client) Up() bool { return c.up.Load() }
+
+// has says whether the engine offers a service; a method it lacks uses the built-in decider.
+func (c *Client) has(svc string) bool { return len(c.offered) == 0 || c.offered[svc] }
+
+func invoke[T any](ctx context.Context, c *Client, fn func(context.Context) (T, error)) (T, error) {
+	var zero T
+	if !c.up.Load() {
+		return zero, ErrPaused
+	}
+	ctx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	v, err := fn(ctx)
+	if err != nil {
+		return zero, fmt.Errorf("%w: %s", ErrPaused, status.Code(err))
+	}
+	return v, nil
+}
+
+// Rank asks the engine to order candidates.
+func (c *Client) Rank(ctx context.Context, r api.PlaceRequest) (api.PlaceResult, error) {
+	if !c.has("placement") {
+		return c.fb.Placement.Rank(ctx, r)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.PlaceResult, error) {
+		return c.placement.Rank(ctx, wire.ToPlaceRequest(r))
+	})
+	if err != nil {
+		return api.PlaceResult{}, err
+	}
+	return wire.FromPlaceResult(p), nil
+}
+
+// Spread asks the engine to pick one node.
+func (c *Client) Spread(ctx context.Context, r api.PlaceRequest) (api.Pick, error) {
+	if !c.has("placement") {
+		return c.fb.Placement.Spread(ctx, r)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.Pick, error) {
+		return c.placement.Spread(ctx, wire.ToPlaceRequest(r))
+	})
+	if err != nil {
+		return api.Pick{}, err
+	}
+	return wire.FromPick(p), nil
+}
+
+// Check asks the engine to judge the single candidate.
+func (c *Client) Check(ctx context.Context, r api.PlaceRequest) (api.Evaluation, error) {
+	if !c.has("placement") {
+		return c.fb.Placement.Check(ctx, r)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.Evaluation, error) {
+		return c.placement.Check(ctx, wire.ToPlaceRequest(r))
+	})
+	if err != nil {
+		return api.Evaluation{}, err
+	}
+	return wire.FromEvaluation(p), nil
+}
+
+// Simulate asks the engine for a what-if placement.
+func (c *Client) Simulate(ctx context.Context, r api.SimRequest) (api.SimResult, error) {
+	if !c.has("placement") {
+		return c.fb.Placement.Simulate(ctx, r)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.SimResult, error) {
+		return c.placement.Simulate(ctx, wire.ToSimRequest(r))
+	})
+	if err != nil {
+		return api.SimResult{}, err
+	}
+	return wire.FromSimResult(p), nil
+}
+
+// JudgeNode freezes on failure: the prior phase is kept and nothing is acted on.
+func (c *Client) JudgeNode(ctx context.Context, f api.NodeFacts) (api.NodeVerdict, error) {
+	if !c.has("failover") {
+		return c.fb.Failover.JudgeNode(ctx, f)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.NodeVerdict, error) {
+		return c.failover.JudgeNode(ctx, wire.ToNodeFacts(f))
+	})
+	if err != nil {
+		return api.NodeVerdict{Phase: f.Phase}, nil
+	}
+	return wire.FromNodeVerdict(p), nil
+}
+
+// PlanEvacuation returns ErrPaused while the engine is lost so no resource is moved.
+func (c *Client) PlanEvacuation(ctx context.Context, r api.EvacRequest) (api.EvacPlan, error) {
+	if !c.has("failover") {
+		return c.fb.Failover.PlanEvacuation(ctx, r)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.EvacPlan, error) {
+		return c.failover.PlanEvacuation(ctx, wire.ToEvacRequest(r))
+	})
+	if err != nil {
+		return api.EvacPlan{}, err
+	}
+	return wire.FromEvacPlan(p), nil
+}
+
+// PlanDrain returns ErrPaused while the engine is lost so the drain retries later.
+func (c *Client) PlanDrain(ctx context.Context, r api.DrainRequest) (api.DrainPlan, error) {
+	if !c.has("failover") {
+		return c.fb.Failover.PlanDrain(ctx, r)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.DrainPlan, error) {
+		return c.failover.PlanDrain(ctx, wire.ToDrainRequest(r))
+	})
+	if err != nil {
+		return api.DrainPlan{}, err
+	}
+	return wire.FromDrainPlan(p), nil
+}
+
+// PlanScaleIn freezes on failure: no node is offered for removal.
+func (c *Client) PlanScaleIn(ctx context.Context, r api.ScaleInRequest) (api.ScaleInPlan, error) {
+	if !c.has("failover") {
+		return c.fb.Failover.PlanScaleIn(ctx, r)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.ScaleInPlan, error) {
+		return c.failover.PlanScaleIn(ctx, wire.ToScaleInRequest(r))
+	})
+	if err != nil {
+		return api.ScaleInPlan{}, nil
+	}
+	return wire.FromScaleInPlan(p), nil
+}
+
+// PickTarget returns ErrPaused while the engine is lost so nothing is placed.
+func (c *Client) PickTarget(ctx context.Context, r api.TargetRequest) (api.Target, error) {
+	if !c.has("failover") {
+		return c.fb.Failover.PickTarget(ctx, r)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.Target, error) {
+		return c.failover.PickTarget(ctx, wire.ToTargetRequest(r))
+	})
+	if err != nil {
+		return api.Target{}, err
+	}
+	return wire.FromTarget(p), nil
+}
+
+// PlanPaths freezes on failure: no path changes.
+func (c *Client) PlanPaths(ctx context.Context, s api.MeshSnapshot) (api.MeshPlan, error) {
+	if !c.has("mesh") {
+		return c.fb.Mesh.PlanPaths(ctx, s)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.MeshPlan, error) {
+		return c.mesh.PlanPaths(ctx, wire.ToMeshSnapshot(s))
+	})
+	if err != nil {
+		return api.MeshPlan{}, nil
+	}
+	return wire.FromMeshPlan(p), nil
+}
+
+// Diagnose falls back to the built-in diagnosis when the engine does not answer.
+func (c *Client) Diagnose(ctx context.Context, in api.DiagnoseInput) (api.Diagnosis, error) {
+	if !c.has("diagnosis") {
+		return c.fb.Diagnosis.Diagnose(ctx, in)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.Diagnosis, error) {
+		return c.diagnosis.Diagnose(ctx, wire.ToDiagnoseInput(in))
+	})
+	if err != nil {
+		return c.fb.Diagnosis.Diagnose(ctx, in)
+	}
+	return wire.FromDiagnosis(p), nil
+}
+
+// DiagnoseMany answers every input in one call, with the same fallback as Diagnose.
+func (c *Client) DiagnoseMany(ctx context.Context, in []api.DiagnoseInput) ([]api.Diagnosis, error) {
+	if !c.has("diagnosis") {
+		return c.fb.Diagnosis.DiagnoseMany(ctx, in)
+	}
+	req := &corev1.DiagnoseManyRequest{Inputs: make([]*corev1.DiagnoseInput, len(in))}
+	for i, x := range in {
+		req.Inputs[i] = wire.ToDiagnoseInput(x)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.DiagnoseManyResponse, error) {
+		return c.diagnosis.DiagnoseMany(ctx, req)
+	})
+	if err != nil || len(p.GetDiagnoses()) != len(in) {
+		return c.fb.Diagnosis.DiagnoseMany(ctx, in)
+	}
+	out := make([]api.Diagnosis, len(in))
+	for i, d := range p.GetDiagnoses() {
+		out[i] = wire.FromDiagnosis(d)
+	}
+	return out, nil
+}
+
+// DecidePairing fails closed: no pairing is allowed without an answer.
+func (c *Client) DecidePairing(ctx context.Context, r api.PairRequest) (api.PairDecision, error) {
+	if !c.has("mobile") {
+		return c.fb.Mobile.DecidePairing(ctx, r)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.PairDecision, error) {
+		return c.mobile.DecidePairing(ctx, wire.ToPairRequest(r))
+	})
+	if err != nil {
+		return api.PairDecision{Reason: "decision engine unavailable"}, nil
+	}
+	return wire.FromPairDecision(p), nil
+}
+
+// DecideSession fails closed: no refresh, and the session is flagged for review.
+func (c *Client) DecideSession(ctx context.Context, r api.SessionFacts) (api.SessionDecision, error) {
+	if !c.has("mobile") {
+		return c.fb.Mobile.DecideSession(ctx, r)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.SessionDecision, error) {
+		return c.mobile.DecideSession(ctx, wire.ToSessionFacts(r))
+	})
+	if err != nil {
+		return api.SessionDecision{Review: true, Reason: "decision engine unavailable"}, nil
+	}
+	return wire.FromSessionDecision(p), nil
+}
+
+// Decide fails closed: new enrollment is rejected without an answer. Callers must not consult it
+// for nodes that are already enrolled.
+func (c *Client) Decide(ctx context.Context, f api.EnrollFacts) (api.TrustVerdict, error) {
+	if !c.has("trust") {
+		return c.fb.Trust.Decide(ctx, f)
+	}
+	p, err := invoke(ctx, c, func(ctx context.Context) (*corev1.TrustVerdict, error) {
+		return c.trust.Decide(ctx, wire.ToEnrollFacts(f))
+	})
+	if err != nil {
+		return api.TrustVerdict{Outcome: api.TrustReject, Reason: "decision engine unavailable"}, nil
+	}
+	return wire.FromTrustVerdict(p), nil
+}

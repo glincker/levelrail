@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/email"
 	"github.com/glincker/levelrail/internal/mailtemplates"
@@ -236,7 +237,7 @@ func summaryDeployText(ev DeployOutcome) string {
 
 // deployDiagnosisLine is the one-line likely cause from internal/diagnose, empty when nothing matched.
 func deployDiagnosisLine(ev DeployOutcome) string {
-	res := diagnose.Diagnose(diagnose.Input{
+	res := core.Diagnose(context.Background(), diagnose.Input{
 		ServiceName:    ev.AppName,
 		Attempt:        &diagnose.AttemptInput{Status: "failed", Error: ev.Error},
 		RecentLogLines: ev.LogLines,

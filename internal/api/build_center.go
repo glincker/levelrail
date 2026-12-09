@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -168,12 +169,12 @@ func imageDeltas(runs []store.BuildRun) map[string]imageChange {
 	return out
 }
 
-func failureHint(app, errText string) *buildHint {
-	if errText == "" {
-		return nil
-	}
-	in := diagnose.Input{ServiceName: app, Attempt: &diagnose.AttemptInput{Status: store.DeployAttemptStatusFailed, Error: errText}, Facts: diagnose.Facts{BuildFailed: true}}
-	if causes := diagnose.Analyze(in); len(causes) > 0 {
+func failureInput(app, errText string) diagnose.Input {
+	return diagnose.Input{ServiceName: app, Attempt: &diagnose.AttemptInput{Status: store.DeployAttemptStatusFailed, Error: errText}, Facts: diagnose.Facts{BuildFailed: true}}
+}
+
+func hintFromResult(res diagnose.Result) *buildHint {
+	if causes := res.Causes; len(causes) > 0 {
 		c := causes[0]
 		h := &buildHint{Code: c.Code, Title: c.Title, Explanation: c.Explanation}
 		if len(c.Fixes) > 0 {
@@ -187,15 +188,33 @@ func failureHint(app, errText string) *buildHint {
 		}
 		return h
 	}
-	if res := diagnose.Diagnose(in); res.Confidence != diagnose.ConfidenceNone {
+	if res.Confidence != diagnose.ConfidenceNone {
 		return &buildHint{Code: "MATCHED", Title: "Known failure", Explanation: res.Explanation, Suggestion: res.Suggestion}
 	}
 	return nil
 }
 
+// attachFailureHints diagnoses every failed row in one decider call.
+func attachFailureHints(ctx context.Context, rows []buildRow) {
+	var idx []int
+	var in []diagnose.Input
+	for i, r := range rows {
+		if r.Status == store.DeployAttemptStatusFailed && r.Error != "" {
+			idx = append(idx, i)
+			in = append(in, failureInput(r.App, r.Error))
+		}
+	}
+	if len(in) == 0 {
+		return
+	}
+	for n, res := range core.DiagnoseMany(ctx, in) {
+		rows[idx[n]].Hint = hintFromResult(res)
+	}
+}
+
 // assembleBuildRows joins attempts with their build runs, in queue order:
 // queued by arrival, then running, then finished newest first.
-func assembleBuildRows(attempts []store.DeployAttempt, runs []store.BuildRun, policy bloatPolicy) []buildRow {
+func assembleBuildRows(ctx context.Context, attempts []store.DeployAttempt, runs []store.BuildRun, policy bloatPolicy) []buildRow {
 	matched := matchBuildRuns(attempts, runs)
 	deltas := imageDeltas(runs)
 	rows := make([]buildRow, 0, len(attempts))
@@ -229,11 +248,9 @@ func assembleBuildRows(attempts []store.DeployAttempt, runs []store.BuildRun, po
 				row.Error = r.Error
 			}
 		}
-		if a.Status == store.DeployAttemptStatusFailed {
-			row.Hint = failureHint(a.ServiceName, row.Error)
-		}
 		rows = append(rows, row)
 	}
+	attachFailureHints(ctx, rows)
 	sortBuildRows(rows)
 	return rows
 }
@@ -335,7 +352,7 @@ func (rt *Router) buildCenterOne(r *http.Request, id string) (row buildRow, foun
 	if err != nil {
 		return buildRow{}, false, err
 	}
-	rows := assembleBuildRows([]store.DeployAttempt{*a}, runs, rt.bloatPolicy(r.Context()))
+	rows := assembleBuildRows(r.Context(), []store.DeployAttempt{*a}, runs, rt.bloatPolicy(r.Context()))
 	rt.nameGrownLayers(r.Context(), rows)
 	return rows[0], true, nil
 }
@@ -388,7 +405,7 @@ func (rt *Router) buildCenterPage(r *http.Request, limit int, cursor string) ([]
 	if err != nil {
 		return nil, "", err
 	}
-	rows := assembleBuildRows(attempts, runs, rt.bloatPolicy(r.Context()))
+	rows := assembleBuildRows(r.Context(), attempts, runs, rt.bloatPolicy(r.Context()))
 	rt.nameGrownLayers(r.Context(), rows)
 	if visible == nil {
 		return rows, next, nil

@@ -87,6 +87,9 @@ func (p Policy) Validate() error {
 	return nil
 }
 
+// Resolved is the policy with unset fields filled from the defaults.
+func (p Policy) Resolved() Policy { return p.withDefaults() }
+
 func (p Policy) withDefaults() Policy {
 	if p.ScoreMode == "" {
 		p.ScoreMode = ScoreSpread

@@ -417,6 +417,7 @@ var Operations = map[string]Operation{
 	"handleCoolifyExitReport":                  {Method: "POST", Path: "/api/v1/migration/coolify/exit-report", HasBody: true, Stream: false},
 	"handleCopyDatabaseData":                   {Method: "POST", Path: "/api/v1/imports/platform/databases/{name}/copy", HasBody: true, Stream: false},
 	"handleCordonNode":                         {Method: "POST", Path: "/api/v1/nodes/{id}/cordon", HasBody: true, Stream: false},
+	"handleCoreStatus":                         {Method: "GET", Path: "/api/v1/system/core", HasBody: false, Stream: false},
 	"handleCostBudgetDryRun":                   {Method: "POST", Path: "/api/v1/costs/budgets/{id}/dry-run", HasBody: true, Stream: false},
 	"handleCostExplore":                        {Method: "GET", Path: "/api/v1/costs/explore", HasBody: false, Stream: false},
 	"handleCostMonthly":                        {Method: "GET", Path: "/api/v1/costs/monthly", HasBody: false, Stream: false},

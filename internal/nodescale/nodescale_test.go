@@ -63,3 +63,20 @@ func TestVolumeHolderAndBusyNodesSkipped(t *testing.T) {
 		t.Fatalf("got %v", ev)
 	}
 }
+
+func TestSelectorErrorFreezesAndBadAnswerIsRefused(t *testing.T) {
+	t0 := time.Now()
+	later := t0.Add(61 * time.Minute)
+	down := func(context.Context, Selection) ([]Choice, error) { return nil, context.DeadlineExceeded }
+	w := New(fakeSrc{threeNodes()}, fakeSettings{true, 60}, time.Minute, nil).WithSelector(down)
+	w.Tick(context.Background(), t0)
+	if ev := w.Tick(context.Background(), later); len(ev) != 0 {
+		t.Fatalf("a failing selector must report nothing, got %v", ev)
+	}
+	rogue := func(context.Context, Selection) ([]Choice, error) { return []Choice{{NodeID: "cp"}}, nil }
+	w = New(fakeSrc{threeNodes()}, fakeSettings{true, 60}, time.Minute, nil).WithSelector(rogue)
+	w.Tick(context.Background(), t0)
+	if _, err := w.Preview(context.Background(), later); err == nil {
+		t.Fatal("a control plane node must never be accepted from a selector")
+	}
+}

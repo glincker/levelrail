@@ -6,6 +6,7 @@ package nodefailure
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"strconv"
 	"time"
@@ -92,6 +93,8 @@ type Controller struct {
 	cfg    Config
 	logger *slog.Logger
 	now    func() time.Time
+	judge  JudgeFunc
+	plan   PlanFunc
 }
 
 // Option configures a Controller.
@@ -100,9 +103,17 @@ type Option func(*Controller)
 // WithClock overrides the clock for tests.
 func WithClock(now func() time.Time) Option { return func(c *Controller) { c.now = now } }
 
+// WithJudge replaces the node judge, for a pluggable decider.
+func WithJudge(j JudgeFunc) Option { return func(c *Controller) { c.judge = j } }
+
+// WithPlanner replaces the evacuation classifier, for a pluggable decider.
+func WithPlanner(p PlanFunc) Option { return func(c *Controller) { c.plan = p } }
+
 // New builds a Controller.
 func New(s Store, e Executor, cfg Config, logger *slog.Logger, opts ...Option) *Controller {
-	c := &Controller{store: s, exec: e, cfg: cfg, logger: logger, now: time.Now}
+	c := &Controller{store: s, exec: e, cfg: cfg, logger: logger, now: time.Now,
+		judge: func(_ context.Context, f Facts) (Verdict, error) { return Judge(f), nil },
+		plan:  func(_ context.Context, _ string, rs []Resource) ([]Step, error) { return ClassifyAll(rs), nil }}
 	for _, o := range opts {
 		o(c)
 	}
@@ -181,4 +192,121 @@ func silentFor(n store.Node, now time.Time) (time.Duration, bool) {
 func (c *Controller) unreachable(n store.Node, grace time.Duration) bool {
 	d, seen := silentFor(n, c.now())
 	return !seen || d > grace
+}
+
+// Facts is everything a judge needs about one node; durations are nanoseconds so no precision is lost.
+type Facts struct {
+	NodeID            string
+	OS                string
+	SilentNanos       int64
+	Seen              bool
+	Mode              string
+	GraceNanos        int64
+	Phase             string
+	HasState          bool
+	RecoveringNanos   int64
+	RecoveryHoldNanos int64
+	AllFenced         bool
+}
+
+// Verdict is a judge's typed answer. Phase is the next phase, empty when no failure state should exist.
+type Verdict struct {
+	Phase  string
+	Act    bool
+	Clear  bool
+	Reason string
+}
+
+// Step is the class a failure of the node gives one resource.
+type Step struct {
+	Kind, Name, Class, Reason string
+}
+
+// JudgeFunc is a decision point: it returns a typed verdict and the server keeps all state.
+type JudgeFunc func(ctx context.Context, f Facts) (Verdict, error)
+
+// PlanFunc classifies the resources of a failing node; the server executes the result.
+type PlanFunc func(ctx context.Context, nodeID string, rs []Resource) ([]Step, error)
+
+// ValidPhase reports whether p is a phase a verdict may name.
+func ValidPhase(p string) bool {
+	switch p {
+	case "", store.NodeFailurePhaseUnreachable, store.NodeFailurePhaseRecovering, store.NodeFailurePhaseLost:
+		return true
+	}
+	return false
+}
+
+// Judge is the built-in judgment: grace, mode and recovery hold decide the next phase.
+func Judge(f Facts) Verdict {
+	grace := time.Duration(f.GraceNanos)
+	if f.Seen && time.Duration(f.SilentNanos) <= grace {
+		if !f.HasState {
+			return Verdict{}
+		}
+		return Verdict{Phase: store.NodeFailurePhaseRecovering, Clear: f.AllFenced && f.RecoveringNanos >= f.RecoveryHoldNanos}
+	}
+	auto := f.Mode == store.NodeFailureModeAuto
+	if !f.HasState {
+		if f.Mode == store.NodeFailureModeOff {
+			return Verdict{}
+		}
+		return Verdict{Phase: store.NodeFailurePhaseUnreachable, Act: auto, Reason: fmt.Sprintf("no heartbeat for over %s", grace)}
+	}
+	phase := f.Phase
+	if phase == store.NodeFailurePhaseRecovering {
+		phase = store.NodeFailurePhaseUnreachable
+	}
+	return Verdict{Phase: phase, Act: auto || phase == store.NodeFailurePhaseLost}
+}
+
+// ClassifyAll is the built-in plan: one Classify per resource.
+func ClassifyAll(rs []Resource) []Step {
+	out := make([]Step, 0, len(rs))
+	for _, r := range rs {
+		class, reason := Classify(r)
+		out = append(out, Step{Kind: r.Kind, Name: r.Name, Class: class, Reason: reason})
+	}
+	return out
+}
+
+// classify asks the planner once for rs and returns pending actions in rs order; an
+// incomplete or unknown answer is an error so nothing is acted on.
+func (c *Controller) classify(ctx context.Context, nodeID string, rs []Resource) ([]store.NodeFailureAction, error) {
+	if len(rs) == 0 {
+		return nil, nil
+	}
+	steps, err := c.plan(ctx, nodeID, rs)
+	if err != nil {
+		return nil, fmt.Errorf("plan evacuation of %s: %w", nodeID, err)
+	}
+	by := make(map[string]Step, len(steps))
+	for _, s := range steps {
+		if s.Class != store.NodeFailureClassReschedule && s.Class != store.NodeFailureClassDecision {
+			return nil, fmt.Errorf("plan evacuation of %s: unknown class %q", nodeID, s.Class)
+		}
+		by[s.Kind+"/"+s.Name] = s
+	}
+	out := make([]store.NodeFailureAction, 0, len(rs))
+	for _, r := range rs {
+		s, ok := by[r.Kind+"/"+r.Name]
+		if !ok {
+			return nil, fmt.Errorf("plan evacuation of %s: no step for %s %s", nodeID, r.Kind, r.Name)
+		}
+		out = append(out, store.NodeFailureAction{Kind: r.Kind, Name: r.Name, Class: s.Class, Status: store.NodeFailureActionPending, Reason: s.Reason})
+	}
+	return out, nil
+}
+
+func (c *Controller) facts(n store.Node, mode string, grace time.Duration, st *store.NodeFailureState) Facts {
+	silent, seen := silentFor(n, c.now())
+	f := Facts{NodeID: n.ID, OS: n.AgentOS, SilentNanos: int64(silent), Seen: seen, Mode: mode, GraceNanos: int64(grace),
+		HasState: st != nil, RecoveryHoldNanos: int64(c.cfg.RecoveryHold)}
+	if st != nil {
+		f.Phase = st.Phase
+		if st.RecoveringAt != nil {
+			f.RecoveringNanos = int64(c.now().Sub(*st.RecoveringAt))
+		}
+	}
+	return f
 }

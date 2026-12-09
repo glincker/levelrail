@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/glincker/levelrail/internal/core"
+	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -139,7 +141,7 @@ func (rt *Router) placementDecisionView(ctx context.Context, kind, name string) 
 	if err != nil {
 		return placementDecisionResource{}, err
 	}
-	out.Preview, _ = placement.Spread(cands, req)
+	out.Preview, _ = core.Spread(ctx, cands, req)
 	if kind == store.NodeMoveKindApp && rt.multiNode != nil {
 		if ps, ok := rt.multiNode.store.(poolStore); ok {
 			out.Pool, _ = ps.GetAppPool(ctx, name)
@@ -209,8 +211,9 @@ func (rt *Router) handleNodeAllocations(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	out := nodeAllocationsResponse{Policy: rt.currentPlacementPolicy(r.Context()), Nodes: make([]nodeAllocationResource, 0, len(cands))}
+	evals := core.Evaluate(r.Context(), cands, placement.Request{Policy: out.Policy})
 	for _, c := range cands {
-		e := placement.Evaluate(c, placement.Request{Policy: rt.currentPlacementPolicy(r.Context())})
+		e := adapt.EvaluationToDomain(evals[c.ID])
 		out.Nodes = append(out.Nodes, nodeAllocationResource{
 			NodeID: c.ID, Name: c.Name, IsLocal: c.ID == rt.localNodeID, Schedulable: c.Schedulable,
 			Online: c.Online, Workloads: c.Load, Dimensions: e.Dimensions,

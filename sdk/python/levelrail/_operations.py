@@ -425,6 +425,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleCoolifyExitReport": Operation("POST", "/api/v1/migration/coolify/exit-report", True, False),
     "handleCopyDatabaseData": Operation("POST", "/api/v1/imports/platform/databases/{name}/copy", True, False),
     "handleCordonNode": Operation("POST", "/api/v1/nodes/{id}/cordon", True, False),
+    "handleCoreStatus": Operation("GET", "/api/v1/system/core", False, False),
     "handleCostBudgetDryRun": Operation("POST", "/api/v1/costs/budgets/{id}/dry-run", True, False),
     "handleCostExplore": Operation("GET", "/api/v1/costs/explore", False, False),
     "handleCostMonthly": Operation("GET", "/api/v1/costs/monthly", False, False),

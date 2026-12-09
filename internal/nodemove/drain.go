@@ -23,6 +23,10 @@ type BlockedError struct{ Reason string }
 
 func (e *BlockedError) Error() string { return e.Reason }
 
+// ErrPaused means the decider could not choose a target right now. The drain stays as it is and
+// the next tick asks again; nothing is moved and no other policy is used.
+var ErrPaused = errors.New("nodemove: target decisions are paused")
+
 // DrainPlanner supplies what a drain needs from the platform.
 type DrainPlanner interface {
 	Cordon(ctx context.Context, nodeID string) error
@@ -100,6 +104,9 @@ func (r *Runner) AdvanceDrain(ctx context.Context, id string) error {
 			d.Blocked = append(d.Blocked, store.NodeDrainBlocked{Kind: res.Kind, Name: res.Name, Reason: blocked.Reason})
 			skip[res.Kind+"/"+res.Name] = true
 			continue
+		}
+		if errors.Is(err, ErrPaused) {
+			return r.saveDrain(ctx, &d)
 		}
 		if err != nil {
 			return fmt.Errorf("nodemove: pick target for %s %s: %w", res.Kind, res.Name, err)

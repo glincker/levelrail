@@ -90,18 +90,29 @@ func (c *Controller) preview(ctx context.Context, nodeID string) ([]store.NodeFa
 	if err != nil {
 		return nil, fmt.Errorf("list resources on %s: %w", nodeID, err)
 	}
-	out := make([]store.NodeFailureAction, 0, len(resources))
-	for _, r := range resources {
-		class, reason := Classify(r)
-		a := store.NodeFailureAction{Kind: r.Kind, Name: r.Name, Class: class, Status: store.NodeFailureActionPending, Reason: reason}
-		if class == store.NodeFailureClassReschedule {
-			if target, err := c.exec.PickTarget(ctx, r, nodeID, false); err != nil {
-				a.Reason = "no healthy node can take it: " + err.Error()
-			} else {
-				a.Target = target
+	out, err := c.classify(ctx, nodeID, resources)
+	if err != nil {
+		return nil, err
+	}
+	if out == nil {
+		out = make([]store.NodeFailureAction, 0)
+	}
+	for i := range out {
+		a := &out[i]
+		if a.Class != store.NodeFailureClassReschedule {
+			continue
+		}
+		res := Resource{Kind: a.Kind, Name: a.Name}
+		for _, r := range resources {
+			if r.Kind == a.Kind && r.Name == a.Name {
+				res = r
 			}
 		}
-		out = append(out, a)
+		if target, err := c.exec.PickTarget(ctx, res, nodeID, false); err != nil {
+			a.Reason = "no healthy node can take it: " + err.Error()
+		} else {
+			a.Target = target
+		}
 	}
 	return out, nil
 }

@@ -1755,5 +1755,22 @@
     "tagRemoved": "Tag {{name}} removed.",
     "envRemoved": "Variable removed.",
     "pinRemoved": "Page unpinned."
+  },
+  "decisionEngine": {
+    "label": "Decision engine",
+    "version": "v{{version}}",
+    "protocol": "Protocol version {{version}}",
+    "state": {
+      "builtin": "Built-in",
+      "starting": "External engine starting",
+      "active": "External engine active",
+      "frozen": "Paused",
+      "incompatible": "Version not supported, using built-in",
+      "verification_failed": "Verification failed, using built-in"
+    },
+    "frozen": {
+      "title": "Decisions paused, engine restarting",
+      "body": "Existing placements stay as they are. No nodes are evacuated and no new remote placements are made until the external engine is back."
+    }
   }
 }

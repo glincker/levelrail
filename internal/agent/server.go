@@ -161,6 +161,10 @@ func (s *Server) Enroll(ctx context.Context, req *agentpb.EnrollRequest) (*agent
 		}
 	}()
 
+	if err := s.checkEnrollTrust(ctx, tok, req.GetNodeName()); err != nil {
+		return nil, err
+	}
+
 	nodeID, err := randomNodeID()
 	if err != nil {
 		s.logger.Error("agent: enroll: generate node id failed", slog.String("error", err.Error()))

@@ -15,6 +15,7 @@ type fakePlanner struct {
 	resources []Resource
 	cordoned  map[string]bool
 	blockApp  string
+	paused    bool
 	models    []store.NodeDrainBlocked
 }
 
@@ -36,6 +37,9 @@ func (p *fakePlanner) Remaining(_ context.Context, node string) ([]Resource, err
 }
 
 func (p *fakePlanner) PickTarget(_ context.Context, res Resource, _, explicit string) (string, error) {
+	if p.paused {
+		return "", ErrPaused
+	}
 	if res.Name == p.blockApp {
 		return "", &BlockedError{Reason: "needs a GPU node"}
 	}
@@ -58,6 +62,7 @@ func TestDrain(t *testing.T) {
 		wantLeft   int
 	}{
 		{name: "moves database before its app", wantStatus: store.NodeMoveStatusSucceeded},
+		{name: "paused decider leaves the drain running", setup: func(p *fakePlanner) { p.paused = true }, wantStatus: store.NodeMoveStatusRunning, wantLeft: 2},
 		{
 			name:       "blocked resource fails the drain but moves the rest",
 			setup:      func(p *fakePlanner) { p.blockApp = "web" },

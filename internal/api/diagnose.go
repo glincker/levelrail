@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/changes"
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/failure"
 	"github.com/glincker/levelrail/internal/reconcile"
@@ -103,7 +104,7 @@ func (rt *Router) handleDiagnoseApp(w http.ResponseWriter, r *http.Request) {
 	if attempt != nil {
 		attemptID = attempt.ID
 	}
-	resp := toDiagnosisResource(diagnose.Diagnose(in), attemptID)
+	resp := toDiagnosisResource(core.Diagnose(ctx, in), attemptID)
 	resp.Failure = rt.diagnoseFailure(attempt, conditions, in)
 	recent := rt.changeAggregator().Collect(ctx, name, time.Now())
 	resp.RecentChanges = &recent
