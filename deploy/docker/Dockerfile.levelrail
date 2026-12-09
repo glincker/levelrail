@@ -35,6 +35,10 @@ RUN CGO_ENABLED=0 go build -tags embedweb \
 # from), which the nonroot runtime user below couldn't write its SQLite
 # database into.
 RUN mkdir -p /data/levelrail
+# Optional decision engine staged by scripts/fetch-engine.sh; empty when not configured.
+RUN mkdir -p /engine-out && for f in levelrail-core levelrail-core.sig; do \
+      if [ -f "/src/deploy/docker/engine/$f" ]; then cp -p "/src/deploy/docker/engine/$f" /engine-out/; fi; \
+    done
 
 FROM gcr.io/distroless/static-debian12@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
 # nonroot (uid/gid 65532): /var/run/docker.sock's host-side group varies
@@ -47,6 +51,7 @@ FROM gcr.io/distroless/static-debian12@sha256:afa5c872c891853ca7fcf1f12c3edb23f7
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 WORKDIR /app
 COPY --from=build --chown=nonroot:nonroot /levelrail /app/levelrail
+COPY --from=build --chown=nonroot:nonroot /engine-out/ /app/
 # brand.yaml is read from disk at startup (internal/brand.Load) via the
 # relative path "./brand.yaml", not embedded like web/dist, so it has to
 # sit in WORKDIR, not wherever the base image's own default WorkingDir
