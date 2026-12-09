@@ -11,6 +11,7 @@ import (
 )
 
 func statusTemplateSubs() map[string]apiCmd {
+	// ref: c92b73015bf7
 	return map[string]apiCmd{
 		"list":   statusTemplatesListCommand(),
 		"create": statusTemplateCreateCommand(),

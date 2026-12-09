@@ -28,6 +28,7 @@ type statusTemplateRequest struct {
 const statusTemplatesPath = "/api/v1/status-page/incident-templates"
 
 func statusTemplateBody(t StatusIncidentTemplate) statusTemplateRequest {
+	// ref: ebf8c5652bdf
 	return statusTemplateRequest{Name: t.Name, Title: t.Title, Status: t.Status, Impact: t.Impact, Body: t.Body}
 }
 

@@ -110,7 +110,7 @@ func TestWake_ReleasedImageRunsNoDeploySteps(t *testing.T) {
 		if _, err := New("web", &fakeStore{svc: desired}, rt, opts...).Reconcile(context.Background()); err != nil {
 			t.Fatalf("Reconcile() error = %v", err)
 		}
-		return len(rt.execCalls), len(rec.events) - before
+		return hookRuns(rt), len(rec.events) - before
 	}
 
 	if execs, _ := run("img:v1", true); execs != 2 {
@@ -152,7 +152,7 @@ func TestWake_OnlyAnUnchangedReleaseIsTrusted(t *testing.T) {
 		if (err != nil) != (hookExit != 0) {
 			t.Fatalf("Reconcile() error = %v", err)
 		}
-		return len(rt.execCalls)
+		return hookRuns(rt)
 	}
 
 	run()
@@ -213,4 +213,18 @@ func TestWake_ResumeKeepsRevision(t *testing.T) {
 	if got := rev(); got == slept {
 		t.Fatalf("a redeploy kept rev %d, want it bumped", got)
 	}
+}
+
+// hookRuns counts deploy step execs only: the port mismatch watcher also execs
+// read-only socket table reads during a readiness wait whenever a probe tick lands.
+func hookRuns(rt *fakeRuntime) int {
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	n := 0
+	for _, c := range rt.execCalls {
+		if len(c.cmd) != 2 || c.cmd[0] != "cat" {
+			n++
+		}
+	}
+	return n
 }

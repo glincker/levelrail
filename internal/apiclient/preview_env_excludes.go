@@ -9,5 +9,6 @@ type AppPreviewEnvExcludes struct {
 
 // ListAppPreviewEnvExcludes calls GET /api/v1/apps/{name}/preview-env-exclude.
 func (c *Client) ListAppPreviewEnvExcludes(ctx context.Context, name string) (AppPreviewEnvExcludes, error) {
+	// ref: 225cb943f5d3
 	return getJSON[AppPreviewEnvExcludes](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/preview-env-exclude")
 }
