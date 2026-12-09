@@ -12,7 +12,6 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -62,11 +61,16 @@ func Uncovered(root string) ([]route, int, error) {
 	}
 	var gaps []route
 	for _, r := range routes {
-		if !covered(r.Path, lits) {
+		if !covered(r.Path, lits) && !covered(canonicalPath(r.Path), lits) {
 			gaps = append(gaps, r)
 		}
 	}
 	return gaps, len(routes), nil
+}
+
+// canonicalPath maps the legacy scheduled-tasks alias onto jobs, which serves the same handlers.
+func canonicalPath(path string) string {
+	return strings.Replace(path, "/apps/{name}/scheduled-tasks", "/apps/{name}/jobs", 1)
 }
 
 func loadRoutes(path string) ([]route, error) {
@@ -109,94 +113,8 @@ func loadRoutes(path string) ([]route, error) {
 	return out, nil
 }
 
-var verbRe = regexp.MustCompile(`%[sdv]`)
-
-// cliPathLiterals collects "/api/v1/..." paths from non-test sources of the CLI
-// and the API client: plain literals, printf formats and "+" chains, with
-// verbs and non-literal operands turned into "{}" wildcards.
-func cliPathLiterals(dir string) ([]string, error) {
-	var files []string
-	for _, d := range []string{dir, filepath.Join(dir, "../../internal/apiclient")} {
-		m, err := filepath.Glob(filepath.Join(d, "*.go"))
-		if err != nil {
-			return nil, err
-		}
-		files = append(files, m...)
-	}
-	seen := map[string]bool{}
-	for _, p := range files {
-		if strings.HasSuffix(p, "_test.go") {
-			continue
-		}
-		f, err := parser.ParseFile(token.NewFileSet(), p, nil, 0)
-		if err != nil {
-			return nil, err
-		}
-		inner := map[ast.Node]bool{}
-		ast.Inspect(f, func(n ast.Node) bool {
-			if inner[n] {
-				return true
-			}
-			e, ok := n.(ast.Expr)
-			if !ok {
-				return true
-			}
-			switch x := e.(type) {
-			case *ast.BasicLit:
-			case *ast.BinaryExpr:
-				if x.Op != token.ADD {
-					return true
-				}
-				markInner(x, inner)
-			default:
-				return true
-			}
-			s := flatten(e)
-			if !strings.HasPrefix(s, "/api/v1/") {
-				return true
-			}
-			if i := strings.IndexAny(s, "? #"); i >= 0 {
-				s = s[:i]
-			}
-			s = strings.ReplaceAll(verbRe.ReplaceAllString(s, "{}"), "{}{}", "{}")
-			seen[s] = true
-			return true
-		})
-	}
-	out := make([]string, 0, len(seen))
-	for s := range seen {
-		out = append(out, s)
-	}
-	sort.Strings(out)
-	return out, nil
-}
-
-func markInner(b *ast.BinaryExpr, inner map[ast.Node]bool) {
-	for _, o := range []ast.Expr{b.X, b.Y} {
-		inner[o] = true
-		if c, ok := o.(*ast.BinaryExpr); ok && c.Op == token.ADD {
-			markInner(c, inner)
-		}
-	}
-}
-
-func flatten(e ast.Expr) string {
-	switch x := e.(type) {
-	case *ast.BasicLit:
-		if x.Kind == token.STRING {
-			s, _ := strconv.Unquote(x.Value)
-			return s
-		}
-	case *ast.BinaryExpr:
-		if x.Op == token.ADD {
-			return flatten(x.X) + flatten(x.Y)
-		}
-	}
-	return "{}"
-}
-
-// covered: a literal matches segment by segment ({} on either side is a
-// wildcard); a literal ending in "/" is a prefix built up by concatenation and
+// covered: a literal matches segment by segment (only a route parameter
+// accepts anything, so an unknown CLI value never hides a fixed route); a literal ending in "/" is a prefix built up by concatenation and
 // covers routes that add one parameter segment (plus an optional fixed tail).
 func covered(routePath string, lits []string) bool {
 	rs := strings.Split(strings.Trim(routePath, "/"), "/")
@@ -218,7 +136,7 @@ func covered(routePath string, lits []string) bool {
 
 func segsMatch(a, b []string) bool {
 	for i := range a {
-		if a[i] == b[i] || strings.HasPrefix(a[i], "{") || strings.HasPrefix(b[i], "{") {
+		if a[i] == b[i] || strings.HasPrefix(a[i], "{") {
 			continue
 		}
 		return false

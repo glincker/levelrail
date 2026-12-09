@@ -28,6 +28,7 @@ const functionsUsage = `Usage:
   %[1]s functions dev <dir> [--port 8080] [--env-file .env.local]   run the handler locally in its runtime container
   %[1]s functions delete <name>
   %[1]s functions settings <name> [--timeout 45s] [--concurrency 20] [--idle 10m]   show or change runtime limits
+  %[1]s functions capture <name> [on|off]        show or change whether call inputs are stored for replay
   %[1]s functions versions <name>                 deploy history, newest first
   %[1]s functions rollback <name> [--to <deploy id>] [--pin]   return to a version, --pin also locks publishing
   %[1]s functions triggers list <name>            webhook, schedules and queue depth of a function
@@ -58,6 +59,8 @@ func runFunctions(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runFunctionsRuntimes(stdout)
 	case "settings", "versions", "rollback":
 		return runFunctionsControls(prog, args[0], args[1:], stdout, stderr, lookupEnv)
+	case "capture":
+		return runFunctionsCapture(prog, args[1:], stdout, stderr, lookupEnv)
 	case "dev":
 		return runFunctionsDev(prog, args[1:], stdout, stderr)
 	case "kv":

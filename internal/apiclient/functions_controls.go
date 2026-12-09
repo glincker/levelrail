@@ -77,3 +77,20 @@ func (c *Client) RollbackFunction(ctx context.Context, name, to string, pin bool
 	}
 	return c.do(ctx, http.MethodPost, p, map[string]bool{"confirm": true}, nil)
 }
+
+// FunctionCapture says whether a function stores call inputs for replay.
+type FunctionCapture struct {
+	Enabled bool `json:"enabled"`
+}
+
+// GetFunctionCapture calls GET /api/v1/functions/{name}/capture.
+func (c *Client) GetFunctionCapture(ctx context.Context, name string) (FunctionCapture, error) {
+	return getJSON[FunctionCapture](ctx, c, functionPath(name, "capture"))
+}
+
+// SetFunctionCapture calls PUT /api/v1/functions/{name}/capture.
+func (c *Client) SetFunctionCapture(ctx context.Context, name string, enabled bool) (FunctionCapture, error) {
+	var out FunctionCapture
+	err := c.do(ctx, http.MethodPut, functionPath(name, "capture"), FunctionCapture{Enabled: enabled}, &out)
+	return out, err
+}

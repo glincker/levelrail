@@ -28,6 +28,7 @@ func emailUsage(prog string) string {
   %[1]s email settings get|set [flags]                     delivery provider, sender, limits and security
   %[1]s email test [--to ADDRESS]                          send one real test email and show the provider response
   %[1]s email check-domain [--domain D]                    check SPF, DKIM and DMARC for the sender domain
+  %[1]s email log get <delivery-id>                                      one delivery with its error
   %[1]s email log [--status failed] [--provider P] [--kind K] [--q TEXT] [--limit N]   recent deliveries
   %[1]s email send --group G [--to ADDR] --template T [--subject S] [--body B | --body-file F] [--at TIME] [--dry-run] [--yes]
 

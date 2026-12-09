@@ -21,6 +21,7 @@ Usage:
   levelrail-cli email settings get|set [flags]                     delivery provider, sender, limits and security
   levelrail-cli email test [--to ADDRESS]                          send one real test email and show the provider response
   levelrail-cli email check-domain [--domain D]                    check SPF, DKIM and DMARC for the sender domain
+  levelrail-cli email log get <delivery-id>                                      one delivery with its error
   levelrail-cli email log [--status failed] [--provider P] [--kind K] [--q TEXT] [--limit N]   recent deliveries
   levelrail-cli email send --group G [--to ADDR] --template T [--subject S] [--body B | --body-file F] [--at TIME] [--dry-run] [--yes]
 
@@ -51,6 +52,7 @@ Usage:
   levelrail-cli email settings get|set [flags]                     delivery provider, sender, limits and security
   levelrail-cli email test [--to ADDRESS]                          send one real test email and show the provider response
   levelrail-cli email check-domain [--domain D]                    check SPF, DKIM and DMARC for the sender domain
+  levelrail-cli email log get <delivery-id>                                      one delivery with its error
   levelrail-cli email log [--status failed] [--provider P] [--kind K] [--q TEXT] [--limit N]   recent deliveries
   levelrail-cli email send --group G [--to ADDR] --template T [--subject S] [--body B | --body-file F] [--at TIME] [--dry-run] [--yes]
 
@@ -107,6 +109,7 @@ Usage:
   levelrail-cli email settings get|set [flags]                     delivery provider, sender, limits and security
   levelrail-cli email test [--to ADDRESS]                          send one real test email and show the provider response
   levelrail-cli email check-domain [--domain D]                    check SPF, DKIM and DMARC for the sender domain
+  levelrail-cli email log get <delivery-id>                                      one delivery with its error
   levelrail-cli email log [--status failed] [--provider P] [--kind K] [--q TEXT] [--limit N]   recent deliveries
   levelrail-cli email send --group G [--to ADDR] --template T [--subject S] [--body B | --body-file F] [--at TIME] [--dry-run] [--yes]
 
@@ -133,6 +136,7 @@ Usage:
   levelrail-cli email settings get|set [flags]                     delivery provider, sender, limits and security
   levelrail-cli email test [--to ADDRESS]                          send one real test email and show the provider response
   levelrail-cli email check-domain [--domain D]                    check SPF, DKIM and DMARC for the sender domain
+  levelrail-cli email log get <delivery-id>                                      one delivery with its error
   levelrail-cli email log [--status failed] [--provider P] [--kind K] [--q TEXT] [--limit N]   recent deliveries
   levelrail-cli email send --group G [--to ADDR] --template T [--subject S] [--body B | --body-file F] [--at TIME] [--dry-run] [--yes]
 

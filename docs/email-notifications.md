@@ -133,7 +133,7 @@ levelrail-cli settings email branding preview > preview.html
 
 ## Delivery log
 
-Every outbound send is recorded with its provider, outcome, provider message id and error, and can be searched and filtered at **Settings > Email > Delivery log** or with `levelrail-cli email log --status failed`. Recipients are stored hashed and shown shortened (`a***@example.com`).
+Every outbound send is recorded with its provider, outcome, provider message id and error, and can be searched and filtered at **Settings > Email > Delivery log** or with `levelrail-cli email log --status failed` (`email log get <id>` shows one delivery). Recipients are stored hashed and shown shortened (`a***@example.com`).
 
 | Variable | Default | Effect |
 | --- | --- | --- |

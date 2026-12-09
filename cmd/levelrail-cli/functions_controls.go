@@ -96,3 +96,43 @@ func functionSettings(ctx context.Context, client *Client, name string, set map[
 			s.IdleMinutes, s.Port, s.MemoryBytes, s.NanoCPUs, s.RequestTimeoutSeconds, s.EffectiveTimeoutSeconds, s.MaxConcurrency, s.EffectiveConcurrency)
 	})
 }
+
+// runFunctionsCapture shows input capture, or turns it on or off.
+func runFunctionsCapture(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	const label = "functions capture"
+	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the setting as JSON to stdout and nothing else", stderr)
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> [on|off] [flags]\n\nStored inputs are what invoke --replay repeats.\n\nFlags:\n", prog, label)
+		fs.PrintDefaults()
+	}
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	pos := fs.Args()
+	if len(pos) < 1 || len(pos) > 2 || (len(pos) == 2 && pos[1] != "on" && pos[1] != "off") {
+		_, _ = fmt.Fprintf(stderr, "%s: %s takes a function name and an optional on or off\n\n", prog, label)
+		fs.Usage()
+		return exitUsage
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	var (
+		res apiclient.FunctionCapture
+		err error
+	)
+	if len(pos) == 2 {
+		res, err = client.SetFunctionCapture(context.Background(), pos[0], pos[1] == "on")
+	} else {
+		res, err = client.GetFunctionCapture(context.Background(), pos[0])
+	}
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("input capture of function %q: %w", pos[0], err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		state := "off"
+		if res.Enabled {
+			state = "on"
+		}
+		_, _ = fmt.Fprintf(stdout, "input capture: %s\n", state)
+	})
+}

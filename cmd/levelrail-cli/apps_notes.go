@@ -96,3 +96,40 @@ func printAppNotes(out io.Writer, description, notes string) {
 		_, _ = fmt.Fprintf(out, "notes:\n  %s\n", strings.Join(lines, "\n  "))
 	}
 }
+
+// runDatabasesNotes shows a database's description and notes, or changes them when a flag is given.
+func runDatabasesNotes(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	const label = "databases notes"
+	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the notes as JSON to stdout and nothing else", stderr)
+	var desc, notesFile optionalString
+	fs.Var(&desc, "description", "set the one line description (empty clears it)")
+	fs.Var(&notesFile, "notes-file", "set the markdown notes from this file, - for stdin")
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <name> [--description TEXT] [--notes-file F|-] [flags]\n\nFlags:\n", prog, label)
+		fs.PrintDefaults()
+	}
+	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, stderr, singleArgCmd{prog, label, "database name"}, lookupEnv)
+	if !ok {
+		return exitCode
+	}
+	update, change, err := notesUpdate(desc, notesFile)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	var res apiclient.ResourceNotes
+	if change {
+		res, err = client.SetResourceNotes(context.Background(), "databases", name, update)
+	} else {
+		res, err = client.GetResourceNotes(context.Background(), "databases", name)
+	}
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("notes of database %q: %w", name, err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		if res.Description == "" && res.Notes == "" {
+			_, _ = fmt.Fprintln(stdout, "no description or notes")
+			return
+		}
+		printAppNotes(stdout, res.Description, res.Notes)
+	})
+}
