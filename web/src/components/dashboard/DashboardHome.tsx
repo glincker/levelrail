@@ -38,6 +38,7 @@ import { ScopeIndicator } from './ScopeIndicator'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 
 const SleepSummaryCard = lazy(() => import('./SleepSummaryCard'))
+const RecoveryCard = lazy(() => import('./RecoveryCard'))
 
 const FirstDeploy = lazy(() =>
   import('../getStarted/FirstDeploy').then((m) => ({
@@ -202,6 +203,9 @@ function StartView({
           </span>
         }
       />
+      <Suspense fallback={null}>
+        <RecoveryCard />
+      </Suspense>
       <div className="@container">
         <div className="grid gap-4 @4xl:grid-cols-2">
           {shown.map((id, index) => (

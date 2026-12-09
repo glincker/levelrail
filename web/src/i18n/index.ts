@@ -19,6 +19,7 @@ export const NAMESPACES = [
   'deploys',
   'settings',
   'dashboard',
+  'recovery',
   'auditLog',
   'streams',
   'networkProxy',
