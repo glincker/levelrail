@@ -1,0 +1,63 @@
+---
+title: "Self-host Apache HTTP Server with Docker"
+sidebarTitle: "Apache HTTP Server"
+description: "The classic Apache web server from the official image, serving static files from a named volume. Good for plain sites, test pages and legacy setups."
+"og:url": "https://docs.levelrail.com/self-host/httpd"
+---
+
+The classic Apache web server from the official image, serving static files from a named volume. Good for plain sites, test pages and legacy setups.
+
+This page describes the Levelrail template for Apache HTTP Server (Infrastructure). It deploys the services below as one Docker Compose app on your own server. Project site: https://hub.docker.com/_/httpd.
+
+Recommended memory: about 128 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `httpd` | `httpd:2.4.66-alpine` | 80 | `htdocs -&#62; /usr/local/apache2/htdocs` |
+
+## Environment variables
+
+This template sets no environment variables.
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`httpd`): htdocs.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Apache HTTP Server with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Apache HTTP Server. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy httpd --name my-httpd
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Infrastructure templates
+
+- [ActiveMQ Classic](/self-host/activemq)
+- [AdGuard Home](/self-host/adguard-home)
+- [Caddy](/self-host/caddy)
+- [Chisel](/self-host/chisel)
+- [Cloudflare DDNS](/self-host/cloudflare-ddns)
+
+All templates are listed in the [self-host gallery](/self-host).

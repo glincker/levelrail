@@ -32,6 +32,7 @@ var DispatchedVerbs = []string{
 	"ai-assistant",
 	"ai-control",
 	"alert-from",
+	"alert-history",
 	"alerts",
 	"alias",
 	"allocations",

@@ -1,0 +1,75 @@
+id: poznote
+name: Poznote
+slogan: A self-hosted note taking app with a rich editor, markdown, folders, tags, attachments and an API. Runs PHP with SQLite in one container and signs in with the username and password you set at install.
+description: A self-hosted note taking app with a rich editor, markdown, folders, tags, attachments and an API. Runs PHP with SQLite in one container and signs in with the username and password you set at install.
+category: Productivity
+documentation_url: https://github.com/timothepoznanski/poznote#readme
+recommended_memory_bytes: 268435456
+requires_gpu: false
+platforms:
+    - linux/amd64
+    - linux/arm64
+manifest:
+    id: poznote
+    name: Poznote
+    description: A self-hosted note taking app with a rich editor, markdown, folders, tags, attachments and an API. Runs PHP with SQLite in one container and signs in with the username and password you set at install.
+    icon: notebook
+    category: Productivity
+    documentation_url: https://github.com/timothepoznanski/poznote#readme
+    source_repo: https://github.com/timothepoznanski/poznote
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/timothepoznanski/poznote/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the app and sign in with the username and password from the install form.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: POZNOTE_USERNAME
+          label: Username
+          description: Login name for the first user.
+          default: admin
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: POZNOTE_PASSWORD
+          label: Password
+          description: Generated password for the first user.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: poznote
+          port: 80
+          description: Public address of Poznote.
+    healthcheck:
+        service: poznote
+        port: 80
+        path: /api/health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

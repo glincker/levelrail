@@ -1,0 +1,51 @@
+id: webhook-tester
+name: Webhook Tester
+slogan: A tool that gives you a unique URL to receive and inspect HTTP webhooks and requests in real time, with custom responses. Keeps requests in memory, so nothing persists across restarts.
+description: A tool that gives you a unique URL to receive and inspect HTTP webhooks and requests in real time, with custom responses. Keeps requests in memory, so nothing persists across restarts.
+category: Developer Tools
+documentation_url: https://github.com/tarampampam/webhook-tester#readme
+recommended_memory_bytes: 134217728
+requires_gpu: false
+platforms:
+    - linux/amd64
+    - linux/arm64
+manifest:
+    id: webhook-tester
+    name: Webhook Tester
+    description: A tool that gives you a unique URL to receive and inspect HTTP webhooks and requests in real time, with custom responses. Keeps requests in memory, so nothing persists across restarts.
+    icon: plug
+    category: Developer Tools
+    documentation_url: https://github.com/tarampampam/webhook-tester#readme
+    source_repo: https://github.com/tarampampam/webhook-tester
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/tarampampam/webhook-tester/blob/master/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the app, copy the generated URL and send requests to it.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 134217728
+    env: []
+    domains:
+        - service: webhook-tester
+          port: 8080
+          description: Public address of Webhook Tester.
+    healthcheck:
+        service: webhook-tester
+        port: 8080
+        path: /healthz
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

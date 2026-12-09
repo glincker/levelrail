@@ -1,0 +1,25 @@
+id: zookeeper
+name: ZooKeeper
+description: "Apache ZooKeeper, the coordination service behind many distributed systems, as a single node with data and logs in named volumes."
+icon: share
+category: Infrastructure
+documentation_url: https://zookeeper.apache.org/doc/current/
+source_repo: https://github.com/apache/zookeeper
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/apache/zookeeper/blob/master/LICENSE.txt
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Point your clients at port 2181 inside the project network.
+domains:
+  - service: zookeeper
+    port: 2181
+    description: "Client address, for clients that connect from outside."
+healthcheck:
+  service: zookeeper
+  port: 2181
+  kind: tcp

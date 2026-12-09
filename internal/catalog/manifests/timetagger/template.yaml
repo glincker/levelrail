@@ -1,0 +1,31 @@
+id: timetagger
+name: TimeTagger
+description: "A time tracker with an interactive timeline, tags, reports and a pomodoro style flow. Runs one Python container and stores records in SQLite on a named volume. Login uses a user and bcrypt hash from the install form."
+icon: clock
+category: Productivity
+documentation_url: https://timetagger.readthedocs.io
+source_repo: https://github.com/almarklein/timetagger
+license: GPL-3.0-only
+license_class: copyleft
+license_url: https://github.com/almarklein/timetagger/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 134217728
+first_run:
+  - Sign in with the user from the install form.
+env:
+  - key: TIMETAGGER_CREDENTIALS
+    label: Credentials
+    description: "Comma-separated username:bcrypt-hash pairs, for example admin:<hash>. Create a hash with any bcrypt tool."
+    required: true
+    secret: true
+domains:
+  - service: timetagger
+    port: 80
+    description: Public address of TimeTagger.
+healthcheck:
+  service: timetagger
+  port: 80
+  path: /

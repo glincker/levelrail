@@ -1,0 +1,25 @@
+id: httpd
+name: Apache HTTP Server
+description: "The classic Apache web server from the official image, serving static files from a named volume. Good for plain sites, test pages and legacy setups."
+icon: globe
+category: Infrastructure
+documentation_url: https://hub.docker.com/_/httpd
+source_repo: https://github.com/apache/httpd
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/apache/httpd/blob/trunk/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 134217728
+first_run:
+  - "Copy your files into the web root volume, at /usr/local/apache2/htdocs inside the container."
+domains:
+  - service: httpd
+    port: 80
+    description: Public address of the site.
+healthcheck:
+  service: httpd
+  port: 80
+  path: /

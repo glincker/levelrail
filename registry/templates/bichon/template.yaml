@@ -1,0 +1,51 @@
+id: bichon
+name: Bichon
+slogan: An email archiving server that syncs mailboxes over IMAP, stores messages locally with full text search and exports them. One Rust container with data in a named volume. Sign in with the account shown in the first run steps.
+description: An email archiving server that syncs mailboxes over IMAP, stores messages locally with full text search and exports them. One Rust container with data in a named volume. Sign in with the account shown in the first run steps.
+category: Mail
+documentation_url: https://github.com/rustmailer/bichon#readme
+recommended_memory_bytes: 268435456
+requires_gpu: false
+platforms:
+    - linux/amd64
+    - linux/arm64
+manifest:
+    id: bichon
+    name: Bichon
+    description: An email archiving server that syncs mailboxes over IMAP, stores messages locally with full text search and exports them. One Rust container with data in a named volume. Sign in with the account shown in the first run steps.
+    icon: envelope
+    category: Mail
+    documentation_url: https://github.com/rustmailer/bichon#readme
+    source_repo: https://github.com/rustmailer/bichon
+    license: AGPL-3.0-only
+    license_class: network-copyleft
+    license_url: https://github.com/rustmailer/bichon/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the app, sign in with the default admin account from the project docs and change the password at once, then add a mail account.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env: []
+    domains:
+        - service: bichon
+          port: 15630
+          description: Public address of Bichon.
+    healthcheck:
+        service: bichon
+        port: 15630
+        path: /api/status
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

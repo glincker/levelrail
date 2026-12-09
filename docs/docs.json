@@ -864,6 +864,7 @@
               "self-host/screego",
               "self-host/stalwart",
               "self-host/thelounge",
+              "self-host/tuwunel",
               "self-host/znc"
             ]
           },
@@ -947,10 +948,12 @@
             "group": "Databases",
             "pages": [
               "self-host/dgraph",
+              "self-host/dolt",
               "self-host/dragonfly",
               "self-host/greptimedb",
               "self-host/libredb-studio",
               "self-host/memgraph",
+              "self-host/paradedb",
               "self-host/redis-stack"
             ]
           },
@@ -1032,6 +1035,7 @@
               "self-host/sshwifty",
               "self-host/strapi",
               "self-host/svix",
+              "self-host/swagger-editor",
               "self-host/swagger-ui",
               "self-host/termix",
               "self-host/tolgee",
@@ -1043,6 +1047,7 @@
               "self-host/verdaccio",
               "self-host/wakapi",
               "self-host/web-check",
+              "self-host/webhook-tester",
               "self-host/weblate",
               "self-host/wiremock",
               "self-host/woodpecker",
@@ -1083,6 +1088,7 @@
             "pages": [
               "self-host/activemq",
               "self-host/adguard-home",
+              "self-host/httpd",
               "self-host/kafka",
               "self-host/kafka-cluster",
               "self-host/caddy",
@@ -1115,7 +1121,8 @@
               "self-host/snipe-it",
               "self-host/technitium-dns",
               "self-host/traefik",
-              "self-host/vernemq"
+              "self-host/vernemq",
+              "self-host/zookeeper"
             ]
           },
           {
@@ -1129,6 +1136,7 @@
           {
             "group": "Mail",
             "pages": [
+              "self-host/bichon",
               "self-host/maildev",
               "self-host/snappymail"
             ]
@@ -1146,6 +1154,7 @@
               "self-host/castopod",
               "self-host/cobalt",
               "self-host/emby",
+              "self-host/feishin",
               "self-host/flood",
               "self-host/gonic",
               "self-host/grimmory",
@@ -1310,6 +1319,7 @@
               "self-host/isso",
               "self-host/joplin",
               "self-host/joplin-server",
+              "self-host/jotty",
               "self-host/kanboard",
               "self-host/karakeep",
               "self-host/kimai",
@@ -1328,6 +1338,7 @@
               "self-host/microbin",
               "self-host/miniflux",
               "self-host/monica",
+              "self-host/notediscovery",
               "self-host/obsidian-livesync",
               "self-host/opengym",
               "self-host/openproject",
@@ -1340,6 +1351,7 @@
               "self-host/plane",
               "self-host/planka",
               "self-host/plik",
+              "self-host/poznote",
               "self-host/radicale",
               "self-host/rallly",
               "self-host/raneto",
@@ -1357,8 +1369,10 @@
               "self-host/snapdrop",
               "self-host/sparkyfitness",
               "self-host/stirling-pdf",
+              "self-host/super-productivity",
               "self-host/tandoor-recipes",
               "self-host/teable",
+              "self-host/timetagger",
               "self-host/traggo",
               "self-host/triliumnext",
               "self-host/trilium",
@@ -1368,6 +1382,7 @@
               "self-host/vikunja",
               "self-host/wallabag",
               "self-host/wallabag-postgres",
+              "self-host/wbo",
               "self-host/wekan",
               "self-host/wikijs"
             ]
@@ -1438,6 +1453,7 @@
               "self-host/kopia",
               "self-host/minio",
               "self-host/nextcloud-postgres",
+              "self-host/openlist",
               "self-host/owncloud",
               "self-host/ocis",
               "self-host/picoshare",

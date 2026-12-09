@@ -1,0 +1,12 @@
+services:
+  wbo:
+    image: lovasoa/wbo:v2.18.49
+    ports: ["80"]
+    volumes:
+      - boards:/opt/app/server-data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s

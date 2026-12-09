@@ -1,0 +1,16 @@
+services:
+    poznote:
+        image: ghcr.io/timothepoznanski/poznote:7.1.0
+        ports: ["80"]
+        environment:
+            POZNOTE_USERNAME: admin
+            POZNOTE_PASSWORD: ${SERVICE_PASSWORD_32_POZNOTE_PASSWORD}
+            SQLITE_DATABASE: /var/www/html/data/database/poznote.db
+        volumes:
+            - data:/var/www/html/data
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/api/health || exit 1"]
+            interval: 20s
+            timeout: 10s
+            retries: 10
+            start_period: 30s

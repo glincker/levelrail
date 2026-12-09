@@ -1,0 +1,62 @@
+---
+title: "Self-host Webhook Tester with Docker"
+sidebarTitle: "Webhook Tester"
+description: "A tool that gives you a unique URL to receive and inspect HTTP webhooks and requests in real time, with custom responses. Keeps requests in memory, so nothing persists across restarts."
+"og:url": "https://docs.levelrail.com/self-host/webhook-tester"
+---
+
+A tool that gives you a unique URL to receive and inspect HTTP webhooks and requests in real time, with custom responses. Keeps requests in memory, so nothing persists across restarts.
+
+This page describes the Levelrail template for Webhook Tester (Developer Tools). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/tarampampam/webhook-tester#readme.
+
+Recommended memory: about 128 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `webhook-tester` | `ghcr.io/tarampampam/webhook-tester:2.3.0` | 8080 | none |
+
+## Environment variables
+
+This template sets no environment variables.
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Nothing beyond a standard container: no extra privileges, host mounts or published ports.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Webhook Tester with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Webhook Tester. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy webhook-tester --name my-webhook-tester
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Developer Tools templates
+
+- [Appsmith](/self-host/appsmith)
+- [Appwrite](/self-host/appwrite)
+- [Athens](/self-host/athens)
+- [Browserless](/self-host/browserless)
+- [ByteStash](/self-host/bytestash)
+
+All templates are listed in the [self-host gallery](/self-host).

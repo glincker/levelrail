@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-08T22:31:59Z",
+  "generated_at": "2026-12-09T09:01:52Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 647,
-    "images": 695,
-    "arm64_yes": 396,
+    "templates": 663,
+    "images": 711,
+    "arm64_yes": 412,
     "arm64_no": 15,
     "arm64_unknown": 236,
-    "image_arm64_yes": 438,
+    "image_arm64_yes": 454,
     "image_arm64_no": 15,
     "image_arm64_unknown": 242
   },
@@ -911,6 +911,24 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "bichon",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "rustmailer/bichon:2.4.8",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T09:01:52Z"
         }
       ]
     },
@@ -2505,6 +2523,24 @@
       ]
     },
     {
+      "id": "dolt",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "dolthub/dolt-sql-server:2.8.0",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T09:01:52Z"
+        }
+      ]
+    },
+    {
       "id": "domoticz",
       "amd64": "unknown",
       "arm64": "unknown",
@@ -3035,6 +3071,24 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-11-01T00:10:24Z"
+        }
+      ]
+    },
+    {
+      "id": "feishin",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "ghcr.io/jeffvli/feishin:1.17.0",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T08:13:34Z"
         }
       ]
     },
@@ -4763,6 +4817,29 @@
       ]
     },
     {
+      "id": "httpd",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "httpd:2.4.66-alpine",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/riscv64",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T09:01:52Z"
+        }
+      ]
+    },
+    {
       "id": "huginn",
       "amd64": "unknown",
       "arm64": "unknown",
@@ -5355,6 +5432,24 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "jotty",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "ghcr.io/fccview/jotty:1.30.0",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T08:13:34Z"
         }
       ]
     },
@@ -8474,6 +8569,24 @@
       ]
     },
     {
+      "id": "notediscovery",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "ghcr.io/gamosoft/notediscovery:0.36.2",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T08:13:34Z"
+        }
+      ]
+    },
+    {
       "id": "notifiarr",
       "amd64": "unknown",
       "arm64": "unknown",
@@ -9086,6 +9199,29 @@
       ]
     },
     {
+      "id": "openlist",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "openlistteam/openlist:v4.2.10",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/loong64",
+            "linux/ppc64le",
+            "linux/riscv64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T08:13:34Z"
+        }
+      ]
+    },
+    {
       "id": "openobserve",
       "amd64": "yes",
       "arm64": "yes",
@@ -9541,6 +9677,24 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "paradedb",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "paradedb/paradedb:v0.28.0",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T09:01:52Z"
         }
       ]
     },
@@ -10502,6 +10656,24 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "poznote",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "ghcr.io/timothepoznanski/poznote:7.1.0",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T08:13:34Z"
         }
       ]
     },
@@ -12358,6 +12530,24 @@
       ]
     },
     {
+      "id": "super-productivity",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "johannesjo/super-productivity:v20.3.2",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T08:13:34Z"
+        }
+      ]
+    },
+    {
       "id": "superset",
       "amd64": "yes",
       "arm64": "yes",
@@ -12495,6 +12685,28 @@
           "amd64": "unknown",
           "arm64": "unknown",
           "source": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "swagger-editor",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "swaggerapi/swagger-editor:v5.11.3",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T08:13:34Z"
         }
       ]
     },
@@ -12984,6 +13196,24 @@
       ]
     },
     {
+      "id": "timetagger",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "ghcr.io/almarklein/timetagger:v26.1.3",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T08:13:34Z"
+        }
+      ]
+    },
+    {
       "id": "tinyauth",
       "amd64": "yes",
       "arm64": "yes",
@@ -13226,6 +13456,24 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-11-02T03:14:45Z"
+        }
+      ]
+    },
+    {
+      "id": "tuwunel",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "ghcr.io/matrix-construct/tuwunel:v2.1.0",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T08:13:34Z"
         }
       ]
     },
@@ -13881,6 +14129,24 @@
       ]
     },
     {
+      "id": "wbo",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "lovasoa/wbo:v2.18.49",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T08:13:34Z"
+        }
+      ]
+    },
+    {
       "id": "weaviate",
       "amd64": "yes",
       "arm64": "yes",
@@ -13927,6 +14193,24 @@
           "amd64": "unknown",
           "arm64": "unknown",
           "source": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "webhook-tester",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "ghcr.io/tarampampam/webhook-tester:2.3.0",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T08:13:34Z"
         }
       ]
     },
@@ -14540,6 +14824,26 @@
           "amd64": "unknown",
           "arm64": "unknown",
           "source": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "zookeeper",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "zookeeper:3.9.4",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-09T09:01:52Z"
         }
       ]
     },
