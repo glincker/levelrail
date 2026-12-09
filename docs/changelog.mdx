@@ -4,6 +4,50 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 "og:url": "https://docs.levelrail.com/changelog"
 ---
 
+<Update label="1.6.3" description="2026-12-09">
+**Features**
+
+* 1.6.3, nap mode, request inspector and readable browser errors (#1950)
+* add openGym template
+* browse ClickHouse data read only from the dashboard
+* **cli:** add env revision, preview, notes and single-item verbs
+* **database:** TLS for more managed engines
+* **doctor:** report failing disks, memory and overheating
+* **errors:** readable browser stack traces from source maps
+* **ingress:** keep connections open when apps sleep and wake
+* inspect app requests and find the release that broke an app
+* publish one version tag per release
+* record sleep setting changes
+* review changed container files in the dashboard
+* see init steps and sidecars and read their logs
+* see preview exclusions, migration findings and incident templates
+* see running, queued and recent deployments in one place
+* show files changed inside a running app container
+* **sleep:** choose nap mode and the wake screen from MCP
+* **sleep:** faster wakes, nap mode and a wake screen you can turn off
+* smoother sign-in, invites and password reset
+* watch a saved query and alert on it
+* **web:** fold deploy logs by step and link to any line
+* **web:** manage processes, variables and masking in the dashboard
+* **web:** preview blocked egress and list uploaded source maps
+* **web:** themed dropdowns and tabs with a visible active state
+
+
+**Bug Fixes**
+
+* apply stable sleep routes on save and add real host proof scripts
+* **backup:** prove database backups restore
+* duplicate and clone compose apps that share a volume
+* harden query watches, table browsing and restore green checks
+* keep app routes when the container engine briefly fails to answer
+* keep one slow server from stalling the others
+* keep settings and protections when updating or restarting apps
+* make catalog templates pass the deploy engine
+* remember rejected ingress settings between passes
+* safer request replay
+* **web:** show Chinese and Portuguese when selected
+</Update>
+
 <Update label="1.6.2" description="2026-12-08">
 **Features**
 

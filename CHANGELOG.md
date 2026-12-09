@@ -1,5 +1,50 @@
 # Changelog
 
+## [1.6.3](https://github.com/glincker/levelrail/compare/v1.6.2...v1.6.3) (2026-12-09)
+
+
+### Features
+
+* 1.6.3, nap mode, request inspector and readable browser errors ([#1950](https://github.com/glincker/levelrail/issues/1950)) ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* add openGym template ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* browse ClickHouse data read only from the dashboard ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **cli:** add env revision, preview, notes and single-item verbs ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **database:** TLS for more managed engines ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **doctor:** report failing disks, memory and overheating ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **errors:** readable browser stack traces from source maps ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **ingress:** keep connections open when apps sleep and wake ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* inspect app requests and find the release that broke an app ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* publish one version tag per release ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* record sleep setting changes ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* review changed container files in the dashboard ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* see init steps and sidecars and read their logs ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* see preview exclusions, migration findings and incident templates ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* see running, queued and recent deployments in one place ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* show files changed inside a running app container ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **sleep:** choose nap mode and the wake screen from MCP ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **sleep:** faster wakes, nap mode and a wake screen you can turn off ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* smoother sign-in, invites and password reset ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* watch a saved query and alert on it ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **web:** fold deploy logs by step and link to any line ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **web:** manage processes, variables and masking in the dashboard ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **web:** preview blocked egress and list uploaded source maps ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **web:** themed dropdowns and tabs with a visible active state ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+
+
+### Bug Fixes
+
+* apply stable sleep routes on save and add real host proof scripts ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **backup:** prove database backups restore ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* duplicate and clone compose apps that share a volume ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* harden query watches, table browsing and restore green checks ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* keep app routes when the container engine briefly fails to answer ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* keep one slow server from stalling the others ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* keep settings and protections when updating or restarting apps ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* make catalog templates pass the deploy engine ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* remember rejected ingress settings between passes ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* safer request replay ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+* **web:** show Chinese and Portuguese when selected ([47a80d4](https://github.com/glincker/levelrail/commit/47a80d4fb43bb0bd7c0f94d6d5581544da1167d6))
+
 ## [1.6.2](https://github.com/glincker/levelrail/compare/v1.6.1...v1.6.2) (2026-12-08)
 
 
