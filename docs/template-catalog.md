@@ -25,11 +25,11 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (663 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (666 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
-| [AI](#ai) | 51 |
+| [AI](#ai) | 52 |
 | [Analytics](#analytics) | 11 |
 | [Applications](#applications) | 45 |
 | [Automation](#automation) | 12 |
@@ -37,12 +37,12 @@ Generated from `internal/catalog.Templates` plus registry-only templates (663 en
 | [Dashboard](#dashboard) | 9 |
 | [Database Tools](#database-tools) | 51 |
 | [Developer Tools](#developer-tools) | 92 |
-| [Finance](#finance) | 14 |
+| [Finance](#finance) | 15 |
 | [Games](#games) | 5 |
 | [Infrastructure](#infrastructure) | 37 |
 | [IoT](#iot) | 3 |
 | [Media](#media) | 61 |
-| [Monitoring](#monitoring) | 55 |
+| [Monitoring](#monitoring) | 56 |
 | [Productivity](#productivity) | 103 |
 | [Security](#security) | 29 |
 | [Starter Kits](#starter-kits) | 7 |
@@ -96,6 +96,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (663 en
 | [Open Notebook](https://github.com/lfnovo/open-notebook/blob/main/docs/1-INSTALLATION/docker-compose.md) | An open source, self-hosted alternative to NotebookLM for researching with your own sources, with podcasts and chat. Add model provider keys in the app after install. | `open-notebook` |  |
 | [Open WebUI](https://docs.openwebui.com) | A self-hosted chat interface for running local large language models through Ollama. | `open-webui` |  |
 | [OpenClaw](https://docs.openclaw.ai/install) | A self-hosted personal AI agent gateway that connects chat apps and tools to the model provider you choose. Recommended container limit is 2 GiB. Measured use is 0.9 to 1.3 GiB, so a Levelrail VM needs at least 4096 MiB. The gateway trusts the ingress proxy through gateway.trustedProxies, written once to openclaw.json in the data volume. | `openclaw` |  |
+| [OpenHands](https://docs.openhands.dev/) | The OpenHands agent canvas, a web workspace for running AI software agents on your own server, with an editor and browser tool in one container. MIT licensed. Bring your own model provider key, set in the app after sign in. | `openhands` |  |
 | [Paperless-AI](https://github.com/clusterzx/paperless-ai) | Adds automatic tagging, titles and document chat to a Paperless-ngx server using your choice of AI provider. MIT licensed. A setup wizard collects the Paperless address and token. | `paperless-ai` |  |
 | [Perplexica](https://github.com/ItzCrazyKns/Perplexica) | An AI answer engine that searches the web and cites sources, with its own SearXNG bundled. | `perplexica` |  |
 | [Portkey AI Gateway](https://portkey.ai/docs/product/ai-gateway) | A fast gateway that routes one OpenAI-style API to over 200 model providers with retries and fallbacks. | `portkey-gateway` |  |
@@ -407,8 +408,9 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 
 | Template | Slogan | ID | Notes |
 | --- | --- | --- | --- |
-| [Actual Budget](https://actualbudget.org/docs/install/docker) | A local-first personal finance and budgeting app with multi-device sync you fully own. | `actualbudget` |  |
 | [Actual Budget](https://actualbudget.org/docs/install/docker/) | A local-first, envelope-style budgeting app with optional multi-device sync. | `actual-budget` |  |
+| [Actual Budget](https://actualbudget.org/docs/install/docker) | A local-first personal finance and budgeting app with multi-device sync you fully own. | `actualbudget` |  |
+| [Akaunting](https://akaunting.com/docs) | Free accounting software for small businesses with invoices, expenses, bank accounts and reports. Source available under BUSL-1.1, free for production use up to 2 users, 1 company and 1000 invoices. The admin account is created on first start from the values below. | `akaunting` |  |
 | [Budge](https://github.com/linuxserver/budge) | A self-hosted envelope budgeting app for personal finance. | `budge` |  |
 | [Dolibarr](https://wiki.dolibarr.org) | An open-source ERP and CRM for small businesses: invoicing, contacts, stock, and accounting in one app. | `dolibarr` |  |
 | [ezBookkeeping](https://ezbookkeeping.mayswind.net/) | A personal finance app for tracking income, expenses and accounts. | `ezbookkeeping` |  |
@@ -592,6 +594,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Pushgateway](https://prometheus.io/docs/practices/pushing/) | A Prometheus Pushgateway that holds metrics pushed by short-lived batch jobs so a Prometheus server can scrape them. Pushed groups are kept on a persistent volume. | `pushgateway` |  |
 | [Pyroscope](https://grafana.com/docs/pyroscope/latest/) | A continuous profiling database with a web UI and a data volume. The UI has no login, so restrict access before exposing it. Applications push profiles to port 4040. | `pyroscope` |  |
 | [Quickwit](https://quickwit.io/docs) | A cloud-native search engine for logs and traces that keeps data on cheap object storage. | `quickwit` |  |
+| [Scrutiny](https://github.com/AnalogJ/scrutiny/blob/master/docs/INSTALL_HUB_SPOKE.md) | Hard drive health dashboard with S.M.A.R.T. history, failure thresholds from real world drive data and an InfluxDB store, in one all-in-one container. Levelrail does not pass host disks or the raw I/O capability to containers, so this install shows the dashboard with no drives attached. Use the collector on the host to feed it real disks. | `scrutiny` |  |
 | [SiteWatcher](https://github.com/NikKurkov/sitewatcher/blob/main/docs/usage.en.md) | Track uptime, response times, TLS certificate expiry and domain registration expiry, and publish status pages. | `sitewatcher` |  |
 | [SmokePing](https://oss.oetiker.ch/smokeping/doc/index.en.html) | A latency and packet loss monitor that pings your targets and graphs jitter over time. GPL-2.0 licensed. Targets live in the Targets file under the config volume. There is no login, so keep it private or behind an auth proxy. | `smokeping` |  |
 | [Speedtest Tracker](https://docs.speedtest-tracker.dev) | Runs Ookla speed tests on a schedule and charts your connection's throughput, latency, and jitter over time. | `speedtest-tracker` |  |

@@ -1,0 +1,63 @@
+---
+title: "Self-host Scrutiny with Docker"
+sidebarTitle: "Scrutiny"
+description: "Hard drive health dashboard with S.M.A.R.T. history, failure thresholds from real world drive data and an InfluxDB store, in one all-in-one container. Levelrail does not pass host disks or the raw I/O capability to containers, so this install shows the dashboard with no drives attached. Use the collector on the host to feed it real disks."
+"og:url": "https://docs.levelrail.com/self-host/scrutiny"
+---
+
+Hard drive health dashboard with S.M.A.R.T. history, failure thresholds from real world drive data and an InfluxDB store, in one all-in-one container. Levelrail does not pass host disks or the raw I/O capability to containers, so this install shows the dashboard with no drives attached. Use the collector on the host to feed it real disks.
+
+This page describes the Levelrail template for Scrutiny (Monitoring). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/AnalogJ/scrutiny/blob/master/docs/INSTALL_HUB_SPOKE.md.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `scrutiny` | `ghcr.io/analogj/scrutiny:v0.10.0-omnibus` | 8080 | `config -&#62; /opt/scrutiny/config`<br />`influxdb -&#62; /opt/scrutiny/influxdb` |
+
+## Environment variables
+
+This template sets no environment variables.
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`scrutiny`): config, influxdb.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Scrutiny with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Scrutiny. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy scrutiny --name my-scrutiny
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Monitoring templates
+
+- [Alertmanager](/self-host/alertmanager)
+- [Beszel](/self-host/beszel)
+- [Blackbox Exporter](/self-host/blackbox-exporter)
+- [Bugsink](/self-host/bugsink)
+- [Changedetection.io](/self-host/changedetection)
+
+All templates are listed in the [self-host gallery](/self-host).

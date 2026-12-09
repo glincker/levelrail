@@ -6,6 +6,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/nodefailure"
+	"github.com/glincker/levelrail/internal/placement"
 )
 
 // JudgeNode asks the active failover decider for the next phase of a node. A failing decider or an
@@ -25,7 +26,13 @@ func JudgeNode(ctx context.Context, f nodefailure.Facts) (nodefailure.Verdict, e
 // PlanEvacuation asks the active failover decider to classify the resources on a failing node.
 // The server validates the steps and picks every target itself.
 func PlanEvacuation(ctx context.Context, nodeID string, rs []nodefailure.Resource) ([]nodefailure.Step, error) {
-	p, err := Get().Failover.PlanEvacuation(ctx, adapt.EvacRequestToAPI(nodeID, rs))
+	return PlanEvacuationFor(ctx, nodeID, rs, nil, placement.Policy{})
+}
+
+// PlanEvacuationFor is PlanEvacuation with the healthy nodes and their free capacity, so the
+// decider can check room. Steps come back in the order the server should work through them.
+func PlanEvacuationFor(ctx context.Context, nodeID string, rs []nodefailure.Resource, targets []placement.Candidate, pol placement.Policy) ([]nodefailure.Step, error) {
+	p, err := Get().Failover.PlanEvacuation(ctx, adapt.EvacRequestToAPI(nodeID, rs, targets, pol))
 	if err != nil {
 		return nil, err
 	}

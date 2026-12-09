@@ -26,7 +26,7 @@ func PlanDrain(ctx context.Context, kind, name string, cands []placement.Candida
 		pick := st.Pick
 		pick.NodeID = ""
 		d, _ := decide(pick, req)
-		return d, fmt.Errorf("%w: %s", placement.ErrNoEligibleNode, st.Reason)
+		return d, fmt.Errorf("%w: %s", placement.ErrNoEligibleNode, drainReason(plan, kind, name, st.Reason))
 	}
 	pick := st.Pick
 	pick.NodeID = st.Target
@@ -66,4 +66,16 @@ func ScaleInSelector(ctx context.Context, in nodescale.Selection) ([]nodescale.C
 		return nil, errors.Join(ErrPaused, err)
 	}
 	return adapt.ScaleInPlanToDomain(plan), nil
+}
+
+// drainReason is the step's reason, else the plan's per item reason (protocol 1.1); a 1.0 engine
+// sends neither list and the reason stays as given.
+func drainReason(plan api.DrainPlan, kind, name, reason string) string {
+	if reason != "" {
+		return reason
+	}
+	if i := slices.Index(plan.Order, kind+"/"+name); i >= 0 && i < len(plan.Reasons) {
+		return plan.Reasons[i]
+	}
+	return reason
 }

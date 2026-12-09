@@ -1,0 +1,61 @@
+id: openhands
+name: OpenHands
+slogan: The OpenHands agent canvas, a web workspace for running AI software agents on your own server, with an editor and browser tool in one container. MIT licensed. Bring your own model provider key, set in the app after sign in.
+description: The OpenHands agent canvas, a web workspace for running AI software agents on your own server, with an editor and browser tool in one container. MIT licensed. Bring your own model provider key, set in the app after sign in.
+category: AI
+documentation_url: https://docs.openhands.dev/
+recommended_memory_bytes: 2147483648
+requires_gpu: false
+manifest:
+    id: openhands
+    name: OpenHands
+    description: The OpenHands agent canvas, a web workspace for running AI software agents on your own server, with an editor and browser tool in one container. MIT licensed. Bring your own model provider key, set in the app after sign in.
+    icon: robot
+    category: AI
+    documentation_url: https://docs.openhands.dev/
+    source_repo: https://github.com/OpenHands/agent-canvas
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/OpenHands/agent-canvas/blob/main/LICENSE
+    hosted_use: ""
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the app at /canvas and enter the access key shown in the access details when asked.
+        - Add your model provider and API key in the settings of the app.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 2147483648
+    env:
+        - key: LOCAL_BACKEND_API_KEY
+          label: Access key
+          description: Key the web app asks for before it opens. Changing it signs everyone out.
+          default: ""
+          generate: password
+          length: 40
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: openhands
+          port: 8000
+          description: Public address of OpenHands, served under /canvas.
+    healthcheck:
+        service: openhands
+        port: 8000
+        path: /canvas/
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

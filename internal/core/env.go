@@ -104,4 +104,7 @@ type Status struct {
 	EngineVersion string
 	Restarts      int
 	Since         time.Time
+	ProtocolMinor int32
+	Services      []string
+	Usage         map[string]ServiceUsage
 }

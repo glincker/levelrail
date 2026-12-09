@@ -3,6 +3,7 @@ package core_test
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	api "github.com/glincker/levelrail/coreapi"
@@ -108,5 +109,37 @@ func TestSimulateCountPlacesReplicasInTurn(t *testing.T) {
 		{NodeID: "a", Schedulable: true, Online: true}, {NodeID: "b", Schedulable: true, Online: true}}}})
 	if err != nil || len(res.Picks) != 3 || res.Picks[0].NodeID == res.Picks[1].NodeID {
 		t.Fatalf("picks %+v err %v", res.Picks, err)
+	}
+}
+
+type reasonOnlyFailover struct{ api.Failover }
+
+// A 1.1 engine may leave the step reason empty and explain in the plan's Reasons list.
+func (reasonOnlyFailover) PlanDrain(context.Context, api.DrainRequest) (api.DrainPlan, error) {
+	return api.DrainPlan{Order: []string{"app/web"}, Reasons: []string{"no node has room"},
+		Steps: []api.DrainStep{{Kind: "app", Name: "web", Blocked: true}}}, nil
+}
+
+type bareFailover struct{ api.Failover }
+
+// A 1.0 engine sends no order or reasons.
+func (bareFailover) PlanDrain(context.Context, api.DrainRequest) (api.DrainPlan, error) {
+	return api.DrainPlan{Steps: []api.DrainStep{{Kind: "app", Name: "web", Blocked: true}}}, nil
+}
+
+func TestPlanDrainReadsPlanReasons(t *testing.T) {
+	t.Cleanup(core.Reset)
+	d := builtin.New()
+	d.Failover = reasonOnlyFailover{d.Failover}
+	core.Set(d)
+	_, err := core.PlanDrain(context.Background(), "app", "web", nodes(), placement.Request{})
+	if !errors.Is(err, placement.ErrNoEligibleNode) || !strings.Contains(err.Error(), "no node has room") {
+		t.Fatalf("got %v", err)
+	}
+	d.Failover = bareFailover{d.Failover}
+	core.Set(d)
+	_, err = core.PlanDrain(context.Background(), "app", "web", nodes(), placement.Request{})
+	if !errors.Is(err, placement.ErrNoEligibleNode) || errors.Is(err, core.ErrPaused) {
+		t.Fatalf("a 1.0 plan must still be a plain refusal: %v", err)
 	}
 }

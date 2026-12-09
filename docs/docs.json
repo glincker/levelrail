@@ -727,6 +727,7 @@
               "self-host/open-notebook",
               "self-host/open-webui",
               "self-host/openclaw",
+              "self-host/openhands",
               "self-host/paperless-ai",
               "self-host/perplexica",
               "self-host/portkey-gateway",
@@ -1060,6 +1061,7 @@
             "pages": [
               "self-host/actual-budget",
               "self-host/actualbudget",
+              "self-host/akaunting",
               "self-host/budge",
               "self-host/dolibarr",
               "self-host/ezbookkeeping",
@@ -1251,6 +1253,7 @@
               "self-host/pushgateway",
               "self-host/pyroscope",
               "self-host/quickwit",
+              "self-host/scrutiny",
               "self-host/sitewatcher",
               "self-host/smokeping",
               "self-host/speedtest-tracker",

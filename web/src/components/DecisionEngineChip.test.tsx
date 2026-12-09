@@ -48,4 +48,28 @@ describe('DecisionEngineChip', () => {
     render(<DecisionEngineChip />)
     expect(screen.getByText('decisionEngine.frozen.title')).toBeTruthy()
   })
+
+  it('lists per-service counters when the engine advertised services', () => {
+    useCoreStatus.mockReturnValue({
+      data: {
+        mode: 'auto',
+        engine: 'active',
+        protocol_version: 1,
+        protocol_minor: 1,
+        multi_node: false,
+        services: [
+          {
+            name: 'placement',
+            served_by_engine: 4,
+            fell_back: 1,
+            refused: 0,
+            last_decision_at: '2026-12-09T10:00:00Z',
+          },
+        ],
+      },
+    })
+    render(<DecisionEngineChip />)
+    expect(screen.getByText('placement')).toBeTruthy()
+    expect(screen.getByText('decisionEngine.usage.engine')).toBeTruthy()
+  })
 })

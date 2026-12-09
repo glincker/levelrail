@@ -25,10 +25,6 @@ func (engine) JudgeNode(_ context.Context, f api.NodeFacts) (api.NodeVerdict, er
 	return adapt.VerdictToAPI(nodefailure.Judge(adapt.FactsToDomain(f))), nil
 }
 
-func (engine) PlanEvacuation(_ context.Context, r api.EvacRequest) (api.EvacPlan, error) {
-	return adapt.EvacPlanToAPI(nodefailure.ClassifyAll(adapt.EvacRequestToDomain(r))), nil
-}
-
 func (engine) PlanPaths(context.Context, api.MeshSnapshot) (api.MeshPlan, error) {
 	return api.MeshPlan{}, nil
 }

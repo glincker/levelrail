@@ -3,6 +3,7 @@ package api
 import (
 	"net/http"
 	"sync/atomic"
+	"time"
 
 	"github.com/glincker/levelrail/internal/core"
 )
@@ -39,11 +40,22 @@ type coreStatusResource struct {
 	ProtocolVersion int    `json:"protocol_version"`
 	LastError       string `json:"last_error,omitempty"`
 	MultiNode       bool   `json:"multi_node"`
+	// Additive: protocol minor, advertised services and in-memory decision counters.
+	ProtocolMinor int32                 `json:"protocol_minor"`
+	Services      []coreServiceResource `json:"services"`
+}
+
+type coreServiceResource struct {
+	Name           string `json:"name"`
+	ServedByEngine uint64 `json:"served_by_engine"`
+	FellBack       uint64 `json:"fell_back"`
+	Refused        uint64 `json:"refused"`
+	LastDecisionAt string `json:"last_decision_at,omitempty"`
 }
 
 // handleCoreStatus handles GET /api/v1/system/core: which decision engine is in charge, read-only.
 func (rt *Router) handleCoreStatus(w http.ResponseWriter, r *http.Request) {
-	res := coreStatusResource{Mode: string(core.ModeAuto), Engine: engineBuiltin, ProtocolVersion: core.ProtocolMajor}
+	res := coreStatusResource{Mode: string(core.ModeAuto), Engine: engineBuiltin, ProtocolVersion: core.ProtocolMajor, ProtocolMinor: core.ProtocolMinor, Services: []coreServiceResource{}}
 	if rt.nodes != nil {
 		if ns, err := rt.nodes.ListNodes(r.Context()); err == nil {
 			res.MultiNode = len(ns) > 0
@@ -78,4 +90,21 @@ func applyCoreStatus(res *coreStatusResource, mode core.Mode, st core.Status) {
 	if st.State != core.StateDisabled && st.State != core.StateAbsent {
 		res.EngineVersion = st.EngineVersion
 	}
+	if st.State == core.StateReady {
+		res.ProtocolMinor = st.ProtocolMinor
+		res.Services = serviceResources(st)
+	}
+}
+
+func serviceResources(st core.Status) []coreServiceResource {
+	out := make([]coreServiceResource, 0, len(st.Services))
+	for _, name := range st.Services {
+		u := st.Usage[name]
+		r := coreServiceResource{Name: name, ServedByEngine: u.ServedByEngine, FellBack: u.FellBack, Refused: u.Refused}
+		if !u.LastDecisionAt.IsZero() {
+			r.LastDecisionAt = u.LastDecisionAt.Format(time.RFC3339)
+		}
+		out = append(out, r)
+	}
+	return out
 }

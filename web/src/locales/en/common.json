@@ -1768,6 +1768,13 @@
       "incompatible": "Version not supported, using built-in",
       "verification_failed": "Verification failed, using built-in"
     },
+    "usage": {
+      "label": "Decision engine usage since start",
+      "engine": "{{count}} by engine",
+      "fellBack": "{{count}} by built-in",
+      "refused": "{{count}} refused",
+      "last": "last {{time}}"
+    },
     "frozen": {
       "title": "Decisions paused, engine restarting",
       "body": "Existing placements stay as they are. No nodes are evacuated and no new remote placements are made until the external engine is back."

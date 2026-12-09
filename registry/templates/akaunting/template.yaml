@@ -1,0 +1,120 @@
+id: akaunting
+name: Akaunting
+slogan: Free accounting software for small businesses with invoices, expenses, bank accounts and reports. Source available under BUSL-1.1, free for production use up to 2 users, 1 company and 1000 invoices. The admin account is created on first start from the values below.
+description: Free accounting software for small businesses with invoices, expenses, bank accounts and reports. Source available under BUSL-1.1, free for production use up to 2 users, 1 company and 1000 invoices. The admin account is created on first start from the values below.
+category: Finance
+documentation_url: https://akaunting.com/docs
+recommended_memory_bytes: 536870912
+requires_gpu: false
+manifest:
+    id: akaunting
+    name: Akaunting
+    description: Free accounting software for small businesses with invoices, expenses, bank accounts and reports. Source available under BUSL-1.1, free for production use up to 2 users, 1 company and 1000 invoices. The admin account is created on first start from the values below.
+    icon: calculator
+    category: Finance
+    documentation_url: https://akaunting.com/docs
+    source_repo: https://github.com/akaunting/akaunting
+    license: BUSL-1.1
+    license_class: source-available
+    license_url: https://github.com/akaunting/akaunting/blob/master/LICENSE.txt
+    hosted_use: ""
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Sign in with the admin email and password shown in the access details.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 536870912
+    env:
+        - key: COMPANY_NAME
+          label: Company name
+          description: Name of the first company, created on first start.
+          default: My Company
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: ADMIN_EMAIL
+          label: Admin email
+          description: Login and contact email of the first admin.
+          default: admin@example.com
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: ADMIN_PASSWORD
+          label: Admin password
+          description: Password of the first admin.
+          default: ""
+          generate: password
+          length: 20
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: LOCALE
+          label: Locale
+          description: Language of the first company, for example en-GB or de-DE.
+          default: en-GB
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: DB_PASSWORD
+          label: Database password
+          description: Password for the bundled MariaDB database.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: DB_ROOT_PASSWORD
+          label: Database root password
+          description: Root password for the bundled MariaDB server.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: akaunting
+          port: 80
+          description: Public address of Akaunting.
+    healthcheck:
+        service: akaunting
+        port: 80
+        path: /auth/login
+        expect: 0
+        kind: tcp
+        reason: the app answers 404 to any Host other than its public address and its firewall blocks clients without a browser User-Agent, so the compose check does the real request and a TCP connect proves it is serving
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

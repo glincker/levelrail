@@ -7,6 +7,7 @@ import (
 )
 
 func mapSlice[S, D any](in []S, f func(S) D) []D {
+	// ref: 75e020d88c75
 	// ref: ce8bea0da9e9
 	if in == nil {
 		return nil
@@ -645,9 +646,11 @@ func FromNodeVerdict(p *corev1.NodeVerdict) api.NodeVerdict {
 // ToEvacResource maps the plain struct to its message.
 func ToEvacResource(x api.EvacResource) *corev1.EvacResource {
 	return &corev1.EvacResource{
-		Kind:    x.Kind,
-		Name:    x.Name,
-		Volumes: x.Volumes,
+		Kind:     x.Kind,
+		Name:     x.Name,
+		Volumes:  x.Volumes,
+		Priority: int32(x.Priority),
+		Needs:    ToPlaceResources(x.Needs),
 	}
 }
 
@@ -657,9 +660,11 @@ func FromEvacResource(p *corev1.EvacResource) api.EvacResource {
 		return api.EvacResource{}
 	}
 	return api.EvacResource{
-		Kind:    p.Kind,
-		Name:    p.Name,
-		Volumes: p.Volumes,
+		Kind:     p.Kind,
+		Name:     p.Name,
+		Volumes:  p.Volumes,
+		Priority: int(p.Priority),
+		Needs:    FromPlaceResources(p.Needs),
 	}
 }
 
@@ -668,6 +673,8 @@ func ToEvacRequest(x api.EvacRequest) *corev1.EvacRequest {
 	return &corev1.EvacRequest{
 		NodeId:    x.NodeID,
 		Resources: mapSlice(x.Resources, ToEvacResource),
+		Targets:   mapSlice(x.Targets, ToCandidate),
+		Policy:    ToPlacePolicy(x.Policy),
 	}
 }
 
@@ -679,6 +686,8 @@ func FromEvacRequest(p *corev1.EvacRequest) api.EvacRequest {
 	return api.EvacRequest{
 		NodeID:    p.NodeId,
 		Resources: mapSlice(p.Resources, FromEvacResource),
+		Targets:   mapSlice(p.Targets, FromCandidate),
+		Policy:    FromPlacePolicy(p.Policy),
 	}
 }
 
