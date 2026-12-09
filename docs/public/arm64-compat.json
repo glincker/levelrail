@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-09T09:01:52Z",
+  "generated_at": "2026-12-09T22:29:51Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 666,
-    "images": 715,
-    "arm64_yes": 412,
+    "templates": 664,
+    "images": 712,
+    "arm64_yes": 411,
     "arm64_no": 15,
-    "arm64_unknown": 239,
-    "image_arm64_yes": 454,
+    "arm64_unknown": 238,
+    "image_arm64_yes": 453,
     "image_arm64_no": 15,
-    "image_arm64_unknown": 246
+    "image_arm64_unknown": 244
   },
   "templates": [
     {
@@ -273,27 +273,6 @@
       "images": [
         {
           "ref": "linuxserver/airsonic-advanced:11.1.4",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        }
-      ]
-    },
-    {
-      "id": "akaunting",
-      "amd64": "unknown",
-      "arm64": "unknown",
-      "images": [
-        {
-          "ref": "akaunting/akaunting:3.3.2",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "mariadb:11.8.3",
           "platforms": [],
           "amd64": "unknown",
           "arm64": "unknown",
@@ -4843,7 +4822,7 @@
       "arm64": "yes",
       "images": [
         {
-          "ref": "httpd:2.4.66-alpine",
+          "ref": "httpd:2.4.71-alpine",
           "platforms": [
             "linux/386",
             "linux/amd64",
@@ -4856,7 +4835,7 @@
           "amd64": "yes",
           "arm64": "yes",
           "source": "manifest",
-          "checked_at": "2026-12-09T09:01:52Z"
+          "checked_at": "2026-12-09T22:29:51Z"
         }
       ]
     },
@@ -8586,24 +8565,6 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-11-02T03:14:45Z"
-        }
-      ]
-    },
-    {
-      "id": "notediscovery",
-      "amd64": "yes",
-      "arm64": "yes",
-      "images": [
-        {
-          "ref": "ghcr.io/gamosoft/notediscovery:0.36.2",
-          "platforms": [
-            "linux/amd64",
-            "linux/arm64"
-          ],
-          "amd64": "yes",
-          "arm64": "yes",
-          "source": "manifest",
-          "checked_at": "2026-12-09T08:13:34Z"
         }
       ]
     },
@@ -14882,7 +14843,7 @@
       "arm64": "yes",
       "images": [
         {
-          "ref": "zookeeper:3.9.4",
+          "ref": "zookeeper:3.9.7",
           "platforms": [
             "linux/amd64",
             "linux/arm64",
@@ -14892,7 +14853,7 @@
           "amd64": "yes",
           "arm64": "yes",
           "source": "manifest",
-          "checked_at": "2026-12-09T09:01:52Z"
+          "checked_at": "2026-12-09T22:29:51Z"
         }
       ]
     },

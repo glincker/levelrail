@@ -1,6 +1,6 @@
 services:
   zookeeper:
-    image: zookeeper:3.9.4
+    image: zookeeper:3.9.7
     ports: ["2181"]
     environment:
       ZOO_4LW_COMMANDS_WHITELIST: "ruok,srvr,mntr"
