@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2717 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2724 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -145,6 +145,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/badge", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetBadgeSettings", Description: "Deploy status badge opt-in (app_badge.go): same GET-is-AbilityRead, PUT-is-AbilityRoot split as exec-access just above, since enabling it hands out an unauthenticated public view of this app's deploy status. GET .../badge.svg itself is registered unauthenticated on purpose (see publicRoutes in authz_matrix_test.go); it 404s on its own when the per-app flag is off, so it never needs this file's own IAM wrapper."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/badge", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetBadgeSettings", Description: "Root-only: enabling it hands out an unauthenticated view of this app's deploy status."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/badge.svg", Ability: "Public", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePublicAppBadge", Description: "404s identically for unknown apps and disabled badges, so probers cannot tell them apart."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/base-image", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetBaseImage", Description: "Base images of the running build and whether their tags moved."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/base-image/check", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCheckBaseImage", Description: "Ask the registry for the current base image digests now."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/base-image/rebuild", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRebuildBaseImage", Description: "Queue a no-cache rebuild of the running commit on the current base images."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/bindings", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppBindings", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/bindings", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreateAppBinding", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/bindings/{id}", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteAppBinding", Description: ""},
@@ -925,6 +928,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/databases/{name}/branches/{branch}/promote", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handlePromoteDatabaseBranch", Description: "Detaches a ready branch from its parent so it survives the parent and expiry."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/branches/{branch}/reset", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleResetDatabaseBranch", Description: "Clones the parent's current data again."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/branches/{branch}/schema-diff", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetBranchSchemaDiff", Description: ""},
+	{Method: "GET", Path: "/api/v1/databases/{name}/copies", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleListDatabaseCopies", Description: "Read copies in other zones. Adding or removing one puts the data on another node, so it is database admin."},
+	{Method: "POST", Path: "/api/v1/databases/{name}/copies", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleAddDatabaseCopy", Description: "Adds a PostgreSQL read copy on a node in another zone."},
+	{Method: "DELETE", Path: "/api/v1/databases/{name}/copies/{node}", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleRemoveDatabaseCopy", Description: "Removes a read copy and its replication slot."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/credentials/reveal", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleRevealDatabaseCredentials", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/drill-schedule", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseDrillSchedule", Description: "Restore drill cadence of one database."},
 	{Method: "PUT", Path: "/api/v1/databases/{name}/drill-schedule", Ability: "AbilityWrite", Group: "Databases CRUD / Engines / Resources", Handler: "handleSetDatabaseDrillSchedule", Description: "Set the unattended restore drill cadence of one database."},
@@ -936,6 +942,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/databases/{name}/environment", Ability: "AbilityWrite", Group: "Databases CRUD / Engines / Resources", Handler: "handleSetDatabaseEnvironment", Description: ""},
 	{Method: "POST", Path: "/api/v1/databases/{name}/explain", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseExplain", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/explorer/capabilities", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseExplorerCapabilities", Description: "Static per engine capability model plus viewer limits; drives the explorer UI."},
+	{Method: "GET", Path: "/api/v1/databases/{name}/growth", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseGrowth", Description: "Stored table and index sizes; names can name tenants, so they share the engine-stats boundary."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/health-figures", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseHealthFigures", Description: "Sampled health figures are counts only, so they share the metrics read boundary."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/import", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseImportCheck", Description: "Restore as a new database (database_clone_restore.go): the non-destructive counterpart just above, AbilityWriteSensitive rather than AbilityRoot, see handleCloneRestore's own doc comment for why this endpoint doesn't need the top tier the in-place restore route does. History listing is ordinary AbilityRead, the same boundary the in-place restore history route above draws. Import (database_import.go): a dump streamed into the database; AbilityRoot like restore since it can replace live data."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/import", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseImport", Description: ""},

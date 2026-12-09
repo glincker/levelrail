@@ -288,6 +288,9 @@ func (rt *Router) snapshotBuildSettings(ctx context.Context, name string) *deplo
 // applyAppBuildSettings layers the stored (or held) settings onto a deploy request.
 // A load failure keeps the request as is so a build never stalls on it.
 func (rt *Router) applyAppBuildSettings(ctx context.Context, name string, req *deploy.Request) {
+	if fresh, _ := ctx.Value(forceFreshKey{}).(bool); fresh {
+		req.NoCache, req.PullBase = true, true
+	}
 	if held, ok := ctx.Value(heldBuildSettingsKey{}).(deploy.HeldBuildSettings); ok {
 		applyStoredBuildSettings(store.AppBuildSettings{Target: held.Target, NoCache: held.NoCache, Provider: held.Provider}, req)
 		return

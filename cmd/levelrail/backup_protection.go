@@ -98,7 +98,7 @@ func newBackupProtection(db *store.DB, secretsManager *secrets.Manager, client *
 		Volumes:    client,
 		Remover:    client,
 		Runtime:    client,
-		DBRestorer: &backup.ContainerRestorer{Runtime: client},
+		DBRestorer: &backup.ContainerRestorer{Runtime: client, Fences: db},
 		DBInfo: func(ctx context.Context, name string) (string, string, error) {
 			d, err := db.GetDesiredDatabase(ctx, name)
 			if err != nil {

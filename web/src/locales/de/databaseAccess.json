@@ -287,6 +287,7 @@
     "failedToast": "Die TLS-Pflicht konnte nicht geändert werden",
     "serverTitle": "Verschlüsselte Verbindungen",
     "serverHint": "Schaltet TLS auf dem Datenbankserver ein oder aus. Das Ausschalten entfernt das Zertifikat, und die Datenbank startet neu, um die Änderung anzuwenden.",
+    "dragonflyPassword": "Dragonfly verweigert TLS ohne Passwort, daher wird beim Einschalten von TLS eines erstellt. Verbindungs-URLs nutzen dann rediss:// und enthalten es. Bis dahin ändert sich nichts.",
     "switchedToast": "TLS-Einstellung gespeichert, die Datenbank startet neu",
     "switchFailedToast": "TLS konnte nicht geändert werden",
     "status": "Server-TLS: {{state}}",

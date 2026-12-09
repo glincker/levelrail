@@ -315,7 +315,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			Store:          db,
 			Secrets:        secretsManager,
 			Downloader:     routedStorage(agentRegistry),
-			Restorer:       &backup.ContainerRestorer{Runtime: client},
+			Restorer:       &backup.ContainerRestorer{Runtime: client, Fences: d.db},
 			VolumeRestorer: &backup.ContainerVolumeRestorer{Runtime: client},
 			Identities:     backupIdentities(backupRunner),
 		}
@@ -360,10 +360,10 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 				Store:      db,
 				Secrets:    secretsManager,
 				Downloader: routedStorage(agentRegistry),
-				Restorer:   &backup.ContainerRestorer{Runtime: client},
+				Restorer:   &backup.ContainerRestorer{Runtime: client, Fences: d.db},
 				Identities: backupIdentities(backupRunner),
 			}),
-			api.WithBranchBackends(&backup.BranchDumper{Runtime: client}, &backup.ContainerRestorer{Runtime: client}),
+			api.WithBranchBackends(&backup.BranchDumper{Runtime: client}, &backup.ContainerRestorer{Runtime: client, Fences: d.db}),
 			api.WithDatabaseMasker(dbmask.Container{Runtime: client}),
 			// Creates the volume synchronously: a bare volume has no reconciler to wait on.
 			api.WithVolumeCloneRestoreRunner(&backup.VolumeCloneRestoreRunner{

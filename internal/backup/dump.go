@@ -125,7 +125,12 @@ var keydbDumpCmd = []string{"sh", "-c", redisTLSProbe + ` exec keydb-cli $RTLS -
 // file back. Dragonfly ships redis-cli for Redis-protocol compatibility.
 // SAVE's own "OK" reply is redirected away from stdout, or it lands ahead
 // of the RDB bytes cat writes next and corrupts the magic header.
-var dragonflyDumpCmd = []string{"sh", "-c", "redis-cli SAVE RDB dump.rdb > /dev/null && exec cat /data/dump.rdb"}
+var dragonflyDumpCmd = []string{"sh", "-c", dragonflyTLSProbe + " redis-cli $RTLS SAVE RDB dump.rdb > /dev/null && exec cat /data/dump.rdb"}
+
+// dragonflyTLSProbe is redisTLSProbe for Dragonfly, which serves TLS on its one port. Its
+// redis-cli 6 has no --insecure, so the self-signed certificate is trusted as its own CA.
+// The password reaches redis-cli through REDISCLI_AUTH set on the container.
+const dragonflyTLSProbe = `RTLS=""; [ -f /certs/tls.crt ] && RTLS="--tls --cacert /certs/tls.crt";`
 
 // clickhouseDumpCmd dumps each table's DDL plus rows as INSERT
 // statements rather than native BACKUP/RESTORE, which needs a

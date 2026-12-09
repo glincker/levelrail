@@ -1031,6 +1031,11 @@ func (f *fakeDrainAppStore) UpdateServiceVolumes(context.Context, string, []stor
 
 type fakeDrainDatabaseStore struct{}
 
+func (fakeDrainDatabaseStore) GetDatabaseFence(context.Context, string) (*store.DatabaseFence, error) {
+	return nil, nil
+}
+func (fakeDrainDatabaseStore) LockDatabaseFence(string) func() { return func() {} }
+
 func (fakeDrainDatabaseStore) SaveDesiredDatabase(context.Context, store.DesiredDatabase) error {
 	return nil
 }

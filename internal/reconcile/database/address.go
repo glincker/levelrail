@@ -17,6 +17,8 @@ const (
 	MongoPasswordEnvKey      = "mongo_password"
 	MariaDBPasswordEnvKey    = "mariadb_password"
 	ClickHousePasswordEnvKey = "clickhouse_password"
+	// ClickHouseExplorerPasswordEnvKey is the explorer's read-only login, never revealed by the API.
+	ClickHouseExplorerPasswordEnvKey = "clickhouse_explorer_password" //nolint:gosec // a storage key name, not a credential
 )
 
 // ImageRef is the image:tag a database of engine and version runs.
@@ -114,11 +116,11 @@ const (
 // connection values (scheme, port or query). Self-signed certificates, so
 // clients either skip verification or trust the "tls_ca" field.
 // MySQL, MariaDB and MongoDB are server side only, see ServerTLSEngine.
-// Dragonfly refuses TLS without a password here; Memcached's host:port
-// connection value cannot tell a client to use TLS.
+// Dragonfly serves TLS on its normal port and needs a password; Memcached's
+// host:port connection value cannot tell a client to use TLS.
 func SupportsTLS(engine string) bool {
 	switch engine {
-	case store.EnginePostgres, store.EngineRedis, store.EngineValkey, store.EngineKeyDB,
+	case store.EnginePostgres, store.EngineRedis, store.EngineValkey, store.EngineKeyDB, store.EngineDragonfly,
 		store.EngineClickHouse, store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
 		return true
 	}
@@ -142,6 +144,8 @@ func TLSContainerPort(engine string) (int, bool) {
 		return postgresContainerPort, true
 	case store.EngineRedis, store.EngineValkey, store.EngineKeyDB:
 		return redisTLSContainerPort, true
+	case store.EngineDragonfly:
+		return redisContainerPort, true
 	case store.EngineClickHouse:
 		return clickhouseTLSContainerPort, true
 	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
@@ -177,9 +181,12 @@ func SupportsField(engine, field string) bool {
 		// The server certificate is self-signed, so it is its own trust anchor.
 		return SupportsTLS(engine)
 	case "tls_port":
-		return SupportsTLS(engine) && engine != store.EnginePostgres
+		return SupportsTLS(engine) && engine != store.EnginePostgres && engine != store.EngineDragonfly
 	case "direct_url":
 		// Always bypasses the pooler, for migrations and session features.
+		return engine == store.EnginePostgres
+	case "read_url", "read_host", "read_port":
+		// Only PostgreSQL has read copies.
 		return engine == store.EnginePostgres
 	default:
 		return false

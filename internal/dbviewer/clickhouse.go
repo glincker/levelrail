@@ -16,24 +16,38 @@ const DialectClickHouse Dialect = "clickhouse"
 
 var errClickHouseReadOnly = fmt.Errorf("%w: the ClickHouse explorer is read only", ErrNotAllowed)
 
-// clickhouseCmd leaves the login to the client, which reads CLICKHOUSE_USER and
-// CLICKHOUSE_PASSWORD from the container, so no secret is ever an argument.
-// readonly=1 blocks writes and url, file or remote table functions. Some
-// versions still accept a SETTINGS clause, so the guard refuses it as well.
+// errClickHouseReader is the whole fallback: reads never run as the admin.
+var errClickHouseReader = fmt.Errorf("%w: the read-only ClickHouse explorer user is not ready; it is created on the next reconcile pass of a running database and needs the secrets master key", ErrNotAllowed)
+
+// clickhouseCmd logs in as ExplorerRole, whose grants and readonly profile the
+// server enforces. Some versions reset a limit with "= DEFAULT", so the guard refuses SETTINGS.
 func clickhouseCmd(lim Limits) []string {
 	// ref: e48cd3ff2c52
-	seconds := max(1, int(math.Ceil(lim.Timeout.Seconds())))
-	flags := []string{
-		"--format=JSONCompactEachRowWithNames",
-		"--max_execution_time=" + strconv.Itoa(seconds),
-		"--timeout_overflow_mode=throw",
-		"--max_result_rows=" + strconv.Itoa(lim.MaxRows+1),
-		"--max_result_bytes=" + strconv.Itoa(lim.MaxBytes),
-		"--result_overflow_mode=break",
-		"--max_memory_usage=" + strconv.Itoa(lim.MaxMemoryBytes),
-		"--readonly=1",
+	flags := []string{"--format=JSONCompactEachRowWithNames"}
+	for _, l := range clickhouseLimits(lim) {
+		flags = append(flags, "--"+l.name+"="+l.value)
 	}
-	return []string{"sh", "-c", `exec clickhouse-client --database="${CLICKHOUSE_DB:-default}" ` + strings.Join(flags, " ")}
+	return []string{"sh", "-c", clickhouseReaderLogin + `exec clickhouse-client --user ` + ExplorerRole +
+		` --database="${CLICKHOUSE_DB:-default}" ` + strings.Join(flags, " ")}
+}
+
+type clickhouseLimit struct {
+	name, value string
+	// fixed values may not change at all; the rest are ceilings that cannot reach 0 (unlimited).
+	fixed bool
+}
+
+// clickhouseLimits is the one list behind both the query flags and the user's constraints.
+func clickhouseLimits(lim Limits) []clickhouseLimit {
+	seconds := max(1, int(math.Ceil(lim.Timeout.Seconds())))
+	return []clickhouseLimit{
+		{name: "max_execution_time", value: strconv.Itoa(seconds)},
+		{name: "timeout_overflow_mode", value: "throw", fixed: true},
+		{name: "max_result_rows", value: strconv.Itoa(lim.MaxRows + 1)},
+		{name: "max_result_bytes", value: strconv.Itoa(lim.MaxBytes)},
+		{name: "result_overflow_mode", value: "break", fixed: true},
+		{name: "max_memory_usage", value: strconv.Itoa(lim.MaxMemoryBytes)},
+	}
 }
 
 // parseJSONRows reads one JSON array per line, the first holding the names.

@@ -1,0 +1,28 @@
+{
+  "title": "Imágenes base",
+  "description": "Reconstruye el commit en ejecución cuando cambia la etiqueta de una imagen base. Nada se reconstruye solo.",
+  "none": "Aún no hay imágenes base registradas. La próxima compilación con Dockerfile las registrará.",
+  "scheduleOff": "Las comprobaciones programadas están desactivadas.",
+  "findings": "Críticas de {{critical}} a {{newCritical}}, altas de {{high}} a {{newHigh}}",
+  "rebuild": "Reconstruir",
+  "check": "Comprobar ahora",
+  "queued": "Reconstrucción en cola.",
+  "failed": "La solicitud falló.",
+  "state": {
+    "current": "Al día",
+    "updated": "Imagen base actualizada",
+    "securityFix": "Corrección de seguridad disponible",
+    "unchecked": "Sin comprobar",
+    "rateLimited": "El registro limitó la frecuencia de la comprobación",
+    "noAccess": "Esta imagen requiere iniciar sesión en el registro, por eso no se comprueba",
+    "unreachable": "No se pudo contactar con el registro"
+  },
+  "reason": {
+    "noGitSource": "Reconstruir requiere un único origen git. Vuelve a desplegar.",
+    "unsupportedSource": "Esta compilación no vino del origen git. Vuelve a desplegar.",
+    "noCommit": "El commit de esta compilación no está registrado. Vuelve a desplegar.",
+    "deployPending": "Ya hay un despliegue en curso o en cola.",
+    "protected": "Entorno protegido: haz push a la rama para que el despliegue pase por aprobación.",
+    "noBuilder": "Las compilaciones no están configuradas aquí."
+  }
+}

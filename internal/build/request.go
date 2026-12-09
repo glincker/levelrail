@@ -45,6 +45,8 @@ type Request struct {
 
 	// NoCache disables BuildKit's cache for this build.
 	NoCache bool
+	// PullBase resolves FROM tags at the registry instead of reusing a local copy.
+	PullBase bool
 
 	// Attest asks BuildKit for an SBOM and minimal provenance attestation.
 	Attest bool

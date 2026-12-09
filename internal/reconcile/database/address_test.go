@@ -108,7 +108,7 @@ func TestSupportsField(t *testing.T) {
 		{engine: store.EngineDragonfly, field: "host", want: true},
 		{engine: store.EngineDragonfly, field: "port", want: true},
 		{engine: store.EngineDragonfly, field: "username", want: false},
-		{engine: store.EngineDragonfly, field: "password", want: false},
+		{engine: store.EngineDragonfly, field: "password", want: true},
 		{engine: store.EngineDragonfly, field: "database", want: false},
 
 		{engine: "not-a-real-engine", field: "url", want: false},

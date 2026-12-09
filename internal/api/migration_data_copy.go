@@ -142,7 +142,7 @@ func (rt *Router) handleCopyDatabaseData(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	copier := &datamigrate.Copier{Runtime: runtime, Restorer: &backup.ContainerRestorer{Runtime: runtime}, Logger: rt.logger}
+	copier := &datamigrate.Copier{Runtime: runtime, Restorer: &backup.ContainerRestorer{Runtime: runtime, Fences: rt.databases}, Logger: rt.logger}
 	target := datamigrate.Target{Name: name, Engine: db.Engine, Version: db.Version}
 	go rt.runDataCopy(copier, target, src, timeout) //nolint:gosec // detached on purpose: r.Context() is cancelled when this handler returns
 

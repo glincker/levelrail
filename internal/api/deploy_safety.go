@@ -239,6 +239,9 @@ func replayContext(ctx context.Context, req deploy.HeldRequest) context.Context 
 	if req.FreezeNote != "" {
 		ctx = withFreezeOverrideNote(ctx, req.FreezeNote)
 	}
+	if req.ForceFresh {
+		ctx = context.WithValue(ctx, forceFreshKey{}, true)
+	}
 	return withHeldBuildSettings(ctx, req.BuildSettings)
 }
 

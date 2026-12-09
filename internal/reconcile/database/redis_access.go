@@ -1,6 +1,8 @@
 package database
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"strconv"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -16,8 +18,9 @@ const RedisPasswordEnvKey = "redis_password"
 const redisAccessLabelKey = "levelrail.redis-access"
 
 // SupportsRedisPassword reports whether engine takes the optional requirepass password.
+// Dragonfly gets one only when TLS is switched on, because its server refuses TLS without it.
 func SupportsRedisPassword(engine string) bool {
-	return engine == store.EngineRedis || engine == store.EngineValkey || engine == store.EngineKeyDB
+	return engine == store.EngineRedis || engine == store.EngineValkey || engine == store.EngineKeyDB || engine == store.EngineDragonfly
 }
 
 // RedisCredentials is the password a Redis-family server requires of its clients.
@@ -115,4 +118,19 @@ func redisServerArgs(tls *TLSMaterial, optional bool, password, bin string) ([]s
 
 func (c *Controller) redisAccess() func(*docker.ContainerSpec) {
 	return redisAccessCustomizer(c.tls, c.tlsOptional, c.redisPassword())
+}
+
+// dragonflyAccess hands the password to Dragonfly through DFLY_requirepass, keeping it off
+// the command line, and labels the container with a password hash so a changed one replaces it.
+func dragonflyAccess(password string) func(*docker.ContainerSpec) {
+	base := redisAccessCustomizer(nil, false, password)
+	return func(spec *docker.ContainerSpec) {
+		base(spec)
+		if password == "" {
+			return
+		}
+		sum := sha256.Sum256([]byte(password))
+		spec.Labels[redisAccessLabelKey] = "password:" + hex.EncodeToString(sum[:4])
+		spec.Env["DFLY_requirepass"] = password
+	}
 }

@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/baseimage"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/extdb"
@@ -203,6 +204,10 @@ type Request struct {
 	nextBuildID string
 	// nextImageCacheMount is set for Next.js source builds that opted into the image cache volume.
 	nextImageCacheMount string
+	// PullBase resolves the Dockerfile's FROM tags at the registry again.
+	PullBase bool
+	// baseImages is set only when this deploy ran a build.
+	baseImages *baseimage.Collector
 }
 
 // Pipeline builds a service (when its build type requires a build) and
@@ -402,7 +407,9 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		}
 		return p.finishDeploy(ctx, req, res)
 	}
-	res, err := p.builder.Build(ctx, buildReq, progress)
+	buildReq.PullBase = req.PullBase
+	req.baseImages = baseimage.NewCollector()
+	res, err := p.builder.Build(ctx, buildReq, req.baseImages.Wrap(progress))
 	cacheDone()
 	if err != nil {
 		return "", buildFailure(req.ServiceName, err)
@@ -518,6 +525,7 @@ func (p *Pipeline) finishDeploy(ctx context.Context, req Request, res *build.Res
 	}
 	if !held {
 		p.beginNextGrace(ctx, req, prevID, prevImage)
+		p.recordBaseImages(ctx, req, res.Tag)
 	}
 	p.recordDigest(ctx, req, resolution)
 	if !held {

@@ -84,7 +84,7 @@ func newMajorUpgradeRunner(db *store.DB, client *docker.Client, nudge func(), lo
 		Store:    db,
 		Runtime:  client,
 		Dumper:   &backup.ContainerDumper{Runtime: client},
-		Restorer: &backup.ContainerRestorer{Runtime: client},
+		Restorer: &backup.ContainerRestorer{Runtime: client, Fences: db},
 		Nudge:    nudge,
 		Logger:   logger,
 		Wait:     durationFromEnv("APP_MAJOR_UPGRADE_WAIT", 0, logger),
@@ -125,7 +125,7 @@ func newMySQLPITRRunner(db *store.DB, secretsManager *secrets.Manager, client *d
 		Secrets:    secretsManager,
 		Downloader: downloader,
 		Lister:     backup.S3Lister{},
-		Restorer:   &backup.ContainerRestorer{Runtime: client},
+		Restorer:   &backup.ContainerRestorer{Runtime: client, Fences: db},
 		Shipper:    &backup.BinlogShipper{Runtime: client, Uploader: backup.S3Uploader{}, Lister: backup.S3Lister{}, Logger: logger},
 		Runtime:    client,
 	}

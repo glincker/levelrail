@@ -23,6 +23,7 @@ import { ScanFailurePolicy } from './ScanFailurePolicy'
 import { SupplyChainRuntimeSettings } from './SupplyChainRuntimeSettings'
 import { SupplyChainExceptionsPanel } from './SupplyChainExceptionsPanel'
 import type { ScanGate, SupplyChainSettings } from '../types/supplyChain'
+import { AppBaseImageCard } from './AppBaseImageCard'
 
 interface GateOption {
   gate: ScanGate
@@ -124,37 +125,43 @@ function GateSelector({
 export function SupplyChainSettingsCard({ appName }: { appName: string }) {
   const settings = useSupplyChainSettings(appName)
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ShieldCheckGlassIcon className="size-5 text-muted-foreground" />
-          Supply chain
-          <InfoTip label="About vulnerability scanning">
-            Each Dockerfile build can record a software bill of materials. When
-            scanning is on, a scanner container checks it for known
-            vulnerabilities before the release goes live.
-          </InfoTip>
-        </CardTitle>
-        <CardDescription>
-          Scan the software bill of materials of each deploy for known
-          vulnerabilities, and optionally hold releases with critical ones.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {settings.isPending ? (
-          <div className="space-y-2" aria-label="Loading supply chain settings">
-            <SkeletonLine width="60%" />
-            <SkeletonLine width="40%" />
-          </div>
-        ) : settings.isError ? (
-          <p className="text-sm text-muted-foreground">
-            Supply chain visibility is not available on this control plane.
-          </p>
-        ) : (
-          <SupplyChainForm appName={appName} settings={settings.data} />
-        )}
-      </CardContent>
-    </Card>
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <ShieldCheckGlassIcon className="size-5 text-muted-foreground" />
+            Supply chain
+            <InfoTip label="About vulnerability scanning">
+              Each Dockerfile build can record a software bill of materials.
+              When scanning is on, a scanner container checks it for known
+              vulnerabilities before the release goes live.
+            </InfoTip>
+          </CardTitle>
+          <CardDescription>
+            Scan the software bill of materials of each deploy for known
+            vulnerabilities, and optionally hold releases with critical ones.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {settings.isPending ? (
+            <div
+              className="space-y-2"
+              aria-label="Loading supply chain settings"
+            >
+              <SkeletonLine width="60%" />
+              <SkeletonLine width="40%" />
+            </div>
+          ) : settings.isError ? (
+            <p className="text-sm text-muted-foreground">
+              Supply chain visibility is not available on this control plane.
+            </p>
+          ) : (
+            <SupplyChainForm appName={appName} settings={settings.data} />
+          )}
+        </CardContent>
+      </Card>
+      <AppBaseImageCard appName={appName} />
+    </div>
   )
 }
 

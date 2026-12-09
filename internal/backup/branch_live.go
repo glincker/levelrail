@@ -102,7 +102,7 @@ var countCmds = map[string]string{
 	store.EngineRedis:     redisTLSProbe + ` exec redis-cli $RTLS dbsize`,
 	store.EngineValkey:    redisTLSProbe + ` exec redis-cli $RTLS dbsize`,
 	store.EngineKeyDB:     redisTLSProbe + ` exec keydb-cli $RTLS dbsize`,
-	store.EngineDragonfly: `exec redis-cli dbsize`,
+	store.EngineDragonfly: dragonflyTLSProbe + ` exec redis-cli $RTLS dbsize`,
 }
 
 func (d *BranchDumper) execNumber(ctx context.Context, containerName, script string) (int64, error) {

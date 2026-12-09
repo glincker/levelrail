@@ -283,6 +283,7 @@
     "failedToast": "无法更改 TLS 要求",
     "serverTitle": "加密连接",
     "serverHint": "在数据库服务器上开启或关闭 TLS。关闭会移除证书,数据库会重启以应用更改。",
+    "dragonflyPassword": "Dragonfly 在没有密码时拒绝 TLS,因此开启 TLS 会创建一个密码。连接字符串随后使用 rediss:// 并包含该密码。在此之前不会有任何变化。",
     "switchedToast": "TLS 设置已保存,数据库将重启",
     "switchFailedToast": "无法更改 TLS",
     "status": "服务器 TLS:{{state}}",

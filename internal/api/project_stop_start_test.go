@@ -324,6 +324,11 @@ type fakeProjectLifecycleDatabaseStore struct {
 	updateCalls []string
 }
 
+func (f *fakeProjectLifecycleDatabaseStore) GetDatabaseFence(context.Context, string) (*store.DatabaseFence, error) {
+	return nil, nil
+}
+func (f *fakeProjectLifecycleDatabaseStore) LockDatabaseFence(string) func() { return func() {} }
+
 func (fakeProjectLifecycleDatabaseStore) SaveDesiredDatabase(context.Context, store.DesiredDatabase) error {
 	return nil
 }

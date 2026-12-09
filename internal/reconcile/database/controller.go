@@ -14,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/bindaddr"
 	"github.com/glincker/levelrail/internal/dbprovision"
+	"github.com/glincker/levelrail/internal/dbviewer"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
@@ -224,16 +225,19 @@ type Controller struct {
 	mongoCreds      *MongoDBCredentials
 	mariadbCreds    *MariaDBCredentials
 	clickhouseCreds *ClickHouseCredentials
-	apiKeyCreds     *APIKeyCredentials
-	tls             *TLSMaterial
-	tlsDisabled     bool
-	tlsOptional     bool
-	redisBlocked    bool
-	redisCreds      *RedisCredentials
-	meshDNSFn       func() []string // live pick, wins over meshDNSAddr, see WithMeshDNSFunc
-	meshDNSAddr     string          // empty is valid: no mesh DNS server is running, or it hasn't resolved a container-reachable address, see WithMeshDNSAddr
-	meshEndpoints   meshEndpointResolver
-	meshPorts       MeshPortLookup
+	// clickhouseExplorerPassword is empty until the read-only login can be kept.
+	clickhouseExplorerPassword string
+	clickhouseExplorerSettings func(context.Context) (dbviewer.Limits, time.Duration)
+	apiKeyCreds                *APIKeyCredentials
+	tls                        *TLSMaterial
+	tlsDisabled                bool
+	tlsOptional                bool
+	redisBlocked               bool
+	redisCreds                 *RedisCredentials
+	meshDNSFn                  func() []string // live pick, wins over meshDNSAddr, see WithMeshDNSFunc
+	meshDNSAddr                string          // empty is valid: no mesh DNS server is running, or it hasn't resolved a container-reachable address, see WithMeshDNSAddr
+	meshEndpoints              meshEndpointResolver
+	meshPorts                  MeshPortLookup
 	// slowQueryThresholdMs is 0 (the default) whenever WithSlowQueryThreshold
 	// isn't set, meaning "use defaultSlowQueryThresholdMs"; see
 	// effectiveSlowQueryThresholdMs.
@@ -252,6 +256,8 @@ type Controller struct {
 	remoteNode bool
 	// restartPolicy reads the live containers.restart_policy setting.
 	restartPolicy func(context.Context) string
+	// fence is set per pass for a database with copies, nil for every other one.
+	fence *store.DatabaseFence
 }
 
 // Option configures optional Controller behavior.
@@ -566,7 +572,10 @@ func (c *Controller) reconcileOnce(ctx context.Context) (reconcile.Result, error
 		// dragonflyCommand pins dbfilename so restoreRedisLike's
 		// /data/dump.rdb write actually gets loaded on restart; Dragonfly's
 		// own default (dump-{timestamp}) never matches that path.
-		return c.reconcileEngine(ctx, desired, nil, dragonflyCommand(os.Getenv(EnvDragonflyProactorThreads), c.tls), redisDataPath, redisContainerPort, c.tls)
+		if c.tls != nil && c.redisPassword() == "" {
+			return notReady("TLSNeedsPassword", errors.New("dragonfly refuses TLS without a password")), nil
+		}
+		return c.reconcileEngine(ctx, desired, nil, dragonflyCommand(os.Getenv(EnvDragonflyProactorThreads), c.tls), redisDataPath, redisContainerPort, c.tls, dragonflyAccess(c.redisPassword()))
 
 	case store.EngineClickHouse:
 		if c.clickhouseCreds == nil {
@@ -579,7 +588,11 @@ func (c *Controller) reconcileOnce(ctx context.Context) (reconcile.Result, error
 			"CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT": "1",
 		}
 		command, containerPort := clickhouseServer(c.tls)
-		return c.reconcileEngine(ctx, desired, env, command, clickhouseDataPath, containerPort, c.tls)
+		res, err := c.reconcileEngine(ctx, desired, env, command, clickhouseDataPath, containerPort, c.tls)
+		if err == nil {
+			c.ensureClickHouseExplorer(ctx, res)
+		}
+		return res, err
 
 	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
 		return c.reconcileSearchEngine(ctx, desired)
@@ -690,6 +703,11 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		return notReady("InspectFailed", err), fmt.Errorf("database/%s: inspect %q: %w", c.dbName, target, err)
 	}
 	c.prov.Done(dbprovision.StepDockerCheck, "Docker answered")
+
+	// Before any mutation: a refused database is not touched beyond being stopped.
+	if res, stop, err := c.fenceGate(ctx, desired, state); stop {
+		return res, err
+	}
 
 	if dataPath != "" {
 		c.prov.Start(dbprovision.StepCreateVolume, volName)
@@ -818,6 +836,13 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		sameImage = docker.SameImageRef(state.Image, image)
 	}
 
+	if c.fence != nil {
+		if spec.Labels == nil {
+			spec.Labels = map[string]string{}
+		}
+		spec.Labels[fenceEpochLabelKey] = strconv.FormatUint(c.fence.Epoch, 10)
+	}
+
 	justDeployed := false
 	switch {
 	case state == nil:
@@ -845,6 +870,12 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 				reason = "StartFailedAfterCreate"
 			}
 			return notReady(reason, err), fmt.Errorf("database/%s: %w", c.dbName, err)
+		}
+		justDeployed = true
+
+	case c.needsFencedRecreate(state, labelsKnown):
+		if err := c.replaceContainer(ctx, state, spec); err != nil {
+			return replaceFailure(c.dbName, err)
 		}
 		justDeployed = true
 
@@ -938,7 +969,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		if res, stop := c.crashGate(ctx, target); stop {
 			return res, nil
 		}
-		if err := c.runtime.Start(ctx, state.ID); err != nil {
+		if err := c.startFenced(ctx, state.ID); err != nil {
 			return notReady("StartFailed", err), fmt.Errorf("database/%s: restart %q: %w", c.dbName, target, err)
 		}
 		justDeployed = true
@@ -960,7 +991,9 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 			return notReady("VanishedAfterStart", nil), fmt.Errorf("database/%s: %q not running immediately after starting it", c.dbName, target)
 		}
 	}
-	c.syncRestartPolicy(ctx, state, desired.NodeID)
+	if err := c.syncRestartPolicy(ctx, state, desired.NodeID); err != nil {
+		return notReady(reasonFenceUnknown, err), fmt.Errorf("database/%s: %w", c.dbName, err)
+	}
 	if res, ok := c.probeReady(ctx, state, desired.Engine, meshPort); !ok {
 		return res, nil
 	}
@@ -1018,7 +1051,7 @@ func (c *Controller) createAndStart(ctx context.Context, spec docker.ContainerSp
 	}
 	c.prov.Done(dbprovision.StepCreateContainer, spec.Name)
 	c.prov.Start(dbprovision.StepStart, spec.Name)
-	if err := c.runtime.Start(ctx, id); err != nil {
+	if err := c.startFenced(ctx, id); err != nil {
 		return &startAfterCreateError{fmt.Errorf("start %q after create: %w", spec.Name, err)}
 	}
 	c.prov.Done(dbprovision.StepStart, spec.Name)
@@ -1219,8 +1252,8 @@ func dragonflyCommand(threads string, tls *TLSMaterial) []string {
 	return append(cmd, dragonflyTLSFlags(tls)...)
 }
 
-// dragonflyTLSFlags serves TLS on the normal port. Dragonfly 1.27 refuses to
-// start with TLS and no password, so the toggle stays closed for it.
+// dragonflyTLSFlags serves TLS on the normal port. Dragonfly refuses to start
+// with TLS and no password, so the password reaches it through DFLY_requirepass (see dragonflyAccess).
 func dragonflyTLSFlags(tls *TLSMaterial) []string {
 	if tls == nil {
 		return nil

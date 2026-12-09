@@ -57,6 +57,10 @@ type SpreadDeps struct {
 	Hooks *SpreadHookState
 	// Cutover keeps an unproven release change across the per-pass rebuild. Nil keeps it on the wrapper.
 	Cutover *SpreadCutoverState
+	// NodeWait is how long a pass waits on one node before going on without it; nil or 0 waits forever.
+	NodeWait func(ctx context.Context) time.Duration
+	// Nodes keeps the calls still running across the per-pass rebuild. Nil keeps them on the wrapper.
+	Nodes *SpreadNodeState
 }
 
 // SpreadHookState holds, per service, a post-deploy hook that deployed but still waits for a commit.
@@ -123,6 +127,7 @@ type SpreadController struct {
 	hookOwed   bool // a pass deployed but a node failed, so the hook still waits for the commit
 	cutover    bool // a release change deployed on some node and is not yet proven on all of them
 	ownInspect *inspectSlot
+	ownNodes   *SpreadNodeState
 }
 
 // NewSpreadController builds the wrapper for serviceName.
@@ -203,6 +208,22 @@ func (r *rolloutCapture) RecoverRestartRollout(context.Context, string, string) 
 	r.recovered = true
 	r.cmu.Unlock()
 	return nil
+}
+
+// merge folds one node's finished capture into the pass capture.
+func (r *rolloutCapture) merge(o *rolloutCapture) {
+	o.cmu.Lock()
+	states, failures, recovered := slices.Clone(o.states), slices.Clone(o.failures), o.recovered
+	o.cmu.Unlock()
+	n := o.count()
+	r.mu.Lock()
+	r.n += n
+	r.mu.Unlock()
+	r.cmu.Lock()
+	defer r.cmu.Unlock()
+	r.states = append(r.states, states...)
+	r.failures = append(r.failures, failures...)
+	r.recovered = r.recovered || recovered
 }
 
 // SpreadInspectState keeps the inspect failure count of each spread service across wrapper rebuilds.
@@ -336,7 +357,16 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 			}
 		}
 	}
-	s.remember(groups, stale)
+	// Read once, before any cleanup row is written: a node busy now is left alone for the whole pass.
+	busy := s.nodeState().busy(s.name)
+	wait := s.nodeWait(ctx)
+	remembered := slices.Clone(stale)
+	for node := range busy {
+		if !slices.Contains(plan, node) && !slices.Contains(remembered, node) {
+			remembered = append(remembered, node)
+		}
+	}
+	s.remember(groups, remembered)
 	if s.deps.Begin != nil {
 		s.deps.Begin(plan)
 	}
@@ -360,22 +390,48 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 	var results []nodeResult
 	var subs []SpreadSub
 	var errs []error
+	var stuck []string
+	// Without the cutover gate a node drops its old replicas by itself, so nodes stay strictly in turn.
+	ordered := svc.Strategy == strategyRecreate || svc.HostPort != nil
+	hold := ordered && slices.ContainsFunc(groups, func(g spreadGroup) bool { return busy[g.node] })
 	for _, g := range groups {
+		// Later nodes must not start a release before the primary ran its pre-deploy hook.
+		blocks := ordered || (slices.Contains(g.indexes, 0) && svc.Hooks != nil && svc.Hooks.PreDeploy != "")
+		if busy[g.node] {
+			stuck = append(stuck, g.node)
+			hold = hold || blocks
+			continue
+		}
+		if hold {
+			continue
+		}
 		indexes := g.indexes
 		if len(groups) == 1 && len(indexes) == len(plan) {
 			indexes = nil
 		}
-		sub := s.deps.Build(g.node, indexes, capture)
-		subs = append(subs, sub)
+		own := &rolloutCapture{}
+		sub := s.deps.Build(g.node, indexes, own)
 		if k, ok := sub.(replicaKeeper); ok {
 			if keep := keptIndexes(committed, g); len(keep) > 0 {
 				k.KeepReplicas(keep)
 			}
 		}
-		res, rerr := sub.Reconcile(ctx)
+		var res reconcile.Result
+		var rerr error
+		slow, perr := s.onNode(ctx, wait, g.node, func(c context.Context) error {
+			res, rerr = sub.Reconcile(c)
+			return nil
+		}, func(c context.Context) { s.keepLate(c, sub, own) })
+		if slow {
+			stuck = append(stuck, g.node)
+			hold = hold || blocks
+			continue
+		}
+		capture.merge(own)
+		subs = append(subs, sub)
 		results = append(results, nodeResult{node: g.node, res: res})
-		if rerr != nil {
-			errs = append(errs, rerr)
+		if err := errors.Join(rerr, perr); err != nil {
+			errs = append(errs, err)
 		}
 	}
 	for _, sub := range subs {
@@ -384,6 +440,13 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 		}
 	}
 	agg := aggregateSpread(results)
+	if len(stuck) > 0 {
+		agg = markStuck(agg, stuck, wait, len(errs) > 0)
+		requeueSoon(&agg, wait)
+		if capture.count() > 0 {
+			s.nodeState().setDeployed(s.name, true)
+		}
+	}
 	s.recordRollout(ctx, svc, capture, agg)
 	armed := s.cutoverArmed()
 	if capture.count() > 0 && !armed && s.armsCutover(ctx, subs) {
@@ -393,12 +456,18 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 	if !isReady(agg) {
 		// A failed node must not leave the proven ones serving the new release next to the old one.
 		if armed && len(errs) > 0 {
-			errs = append(errs, s.abortCutover(ctx, subs, results)...)
-			s.setCutover(false)
+			aborted, slow := s.abortCutover(ctx, wait, subs, results)
+			errs = append(errs, aborted...)
+			// An abort a node did not answer stays armed, so a later pass runs it again.
+			if len(slow) == 0 {
+				s.setCutover(false)
+				s.nodeState().setDeployed(s.name, false)
+			}
 		}
 		return agg, errors.Join(errs...)
 	}
-	if armed || capture.count() > 0 {
+	deployed := capture.count() > 0 || s.nodeState().hasDeployed(s.name)
+	if armed || deployed {
 		for _, sub := range subs {
 			if g, ok := sub.(cutoverHolder); ok {
 				g.MarkCutover()
@@ -423,12 +492,17 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 	}
 	// Read only after the commit: a failed commit above must keep the hook owed for the next pass.
 	owed := s.setHookOwed(false)
-	for _, sub := range subs {
+	var uncleaned []string
+	for i, sub := range subs {
 		if d, ok := sub.(hookDeferrer); ok && owed {
 			d.OweHook()
 		}
 		if f, ok := sub.(spreadFinisher); ok {
-			if ferr := f.FinishSpread(ctx); ferr != nil {
+			slow, ferr := s.onNode(ctx, wait, results[i].node, f.FinishSpread, nil)
+			if slow {
+				uncleaned = append(uncleaned, results[i].node)
+			}
+			if ferr != nil {
 				errs = append(errs, ferr)
 			}
 		}
@@ -438,12 +512,31 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 			s.deps.Untrack(g.node)
 		}
 	}
+	// A stuck cleanup keeps its row: the row is dropped only when the node call succeeds.
 	for _, node := range stale {
-		if _, cerr := s.deps.Build(node, []int{}, capture).Reconcile(ctx); cerr != nil {
-			errs = append(errs, cerr)
+		if busy[node] {
+			continue
+		}
+		sub := s.deps.Build(node, []int{}, &rolloutCapture{})
+		var cerr error
+		slow, perr := s.onNode(ctx, wait, node, func(c context.Context) error {
+			_, cerr = sub.Reconcile(c)
+			return nil
+		}, nil)
+		if slow {
+			continue
+		}
+		if err := errors.Join(cerr, perr); err != nil {
+			errs = append(errs, err)
 		}
 	}
-	if capture.count() > 0 && s.deps.Recorder != nil {
+	for node := range s.nodeState().busy(s.name) {
+		if !slices.Contains(uncleaned, node) {
+			uncleaned = append(uncleaned, node)
+		}
+	}
+	s.nodeState().setDeployed(s.name, false)
+	if deployed && s.deps.Recorder != nil {
 		if rerr := s.deps.Recorder.RecordDeploy(ctx, s.name, time.Now()); rerr != nil {
 			errs = append(errs, fmt.Errorf("record deploy metric: %w", rerr))
 		}
@@ -453,7 +546,25 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 			agg.RequeueAfter = wait
 		}
 	}
+	if len(uncleaned) > 0 {
+		agg = markCleanupStuck(agg, uncleaned, wait)
+		requeueSoon(&agg, wait)
+	}
 	return agg, errors.Join(errs...)
+}
+
+// keepLate saves what a call that outlived its pass owes: the deploy record, the hook and the cutover.
+func (s *SpreadController) keepLate(ctx context.Context, sub SpreadSub, own *rolloutCapture) {
+	if d, ok := sub.(hookDeferrer); ok && d.HookPending() {
+		s.setHookOwed(true)
+	}
+	if own.count() == 0 {
+		return
+	}
+	s.nodeState().setDeployed(s.name, true)
+	if g, ok := sub.(cutoverHolder); ok && g.CutoverPending(ctx) {
+		s.setCutover(true)
+	}
 }
 
 // Teardown removes the service from every node it was last seen on.
@@ -503,19 +614,23 @@ func (s *SpreadController) armsCutover(ctx context.Context, subs []SpreadSub) bo
 	return false
 }
 
-// abortCutover removes the new replicas on nodes that were ready, so the old release alone keeps serving.
-func (s *SpreadController) abortCutover(ctx context.Context, subs []SpreadSub, results []nodeResult) []error {
-	var errs []error
+// abortCutover removes the new replicas on nodes that were ready, so the old release alone keeps
+// serving. slow lists the nodes that did not answer.
+func (s *SpreadController) abortCutover(ctx context.Context, wait time.Duration, subs []SpreadSub, results []nodeResult) (errs []error, slow []string) {
 	for i, sub := range subs {
 		g, ok := sub.(cutoverHolder)
 		if !ok || !isReady(results[i].res) {
 			continue
 		}
-		if err := g.AbortCutover(ctx); err != nil {
+		stuck, err := s.onNode(ctx, wait, results[i].node, g.AbortCutover, nil)
+		if stuck {
+			slow = append(slow, results[i].node)
+		}
+		if err != nil {
 			errs = append(errs, fmt.Errorf("application/%s: abort cutover on %s: %w", s.name, nodeLabel(results[i].node), err))
 		}
 	}
-	return errs
+	return errs, slow
 }
 
 // setHookOwed stores v and returns the previous value.

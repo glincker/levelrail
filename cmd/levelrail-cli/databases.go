@@ -59,6 +59,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesResourceRecommendation(prog, rest, stdout, stderr, lookupEnv)
 	case "health":
 		return runDatabasesHealth(prog, rest, stdout, stderr, lookupEnv)
+	case "growth":
+		return runDatabasesGrowth(prog, rest, stdout, stderr, lookupEnv)
 	case "metrics":
 		return runDatabasesMetrics(prog, rest, stdout, stderr, lookupEnv)
 	case "logs":
@@ -87,6 +89,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesClearNode(prog, rest, stdout, stderr, lookupEnv)
 	case "public-access":
 		return runDatabasesPublicAccess(prog, rest, stdout, stderr, lookupEnv)
+	case "copies":
+		return runDatabasesCopies(prog, rest, stdout, stderr, lookupEnv)
 	case "pooler":
 		return runDatabasesPooler(prog, rest, stdout, stderr, lookupEnv)
 	case "params":
@@ -202,6 +206,7 @@ func databasesUsage(prog string) string {
   %[1]s databases resource-recommendation <name> [flags]  suggest memory/CPU limits from historical usage
   %[1]s databases metrics <name> --metric NAME [flags]  query a database's metric time series
   %[1]s databases health <name> [flags]   latest connections, cache hit ratio and long running queries
+  %[1]s databases growth <name> [--days N] [flags]  table and index size history of a Postgres or MySQL database
   %[1]s databases logs <name> [flags]     search a database's stored log entries
   %[1]s databases slow-queries <name> [flags]  list a Postgres/MySQL database's slow query log
   %[1]s databases schema <name> [--columns] [flags]  browse schemas, tables, columns, indexes
@@ -211,6 +216,7 @@ func databasesUsage(prog string) string {
   %[1]s databases clear-project <name> [flags]  remove a database's project assignment
   %[1]s databases set-node <name> <node-id> [flags]  move a database to another node
   %[1]s databases clear-node <name> [flags]  move a database back to the local node
+  %[1]s databases copies list|add|remove <name> [flags]  PostgreSQL read copies in other zones
   %[1]s databases public-access set <name> [flags]    expose a database on a host port
   %[1]s databases public-access clear <name> [flags]  return a database to internal-network-only
   %[1]s databases credentials <name> [flags]  print the owner password (owner only, audited)

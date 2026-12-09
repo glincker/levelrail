@@ -40,7 +40,8 @@ type RedisValue struct {
 }
 
 // redisCmdScript mirrors the dump path's TLS probe so a TLS-only Redis works.
-const redisCmdScript = `RTLS=""; [ -f /certs/tls.crt ] && RTLS="--tls --insecure -p 6380"; BIN=$(command -v redis-cli || command -v keydb-cli); exec "$BIN" $RTLS "$@"`
+// Dragonfly serves TLS on its one port and its redis-cli 6 lacks --insecure; the password rides in REDISCLI_AUTH.
+const redisCmdScript = `RTLS=""; if [ -f /certs/tls.crt ]; then if command -v dragonfly >/dev/null 2>&1; then RTLS="--tls --cacert /certs/tls.crt"; else RTLS="--tls --insecure -p 6380"; fi; fi; BIN=$(command -v redis-cli || command -v keydb-cli); exec "$BIN" $RTLS "$@"`
 
 func redisArgs(args ...string) []string {
 	return append([]string{"sh", "-c", redisCmdScript, "sh"}, args...)

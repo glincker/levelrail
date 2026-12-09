@@ -64,9 +64,11 @@ func IsRedisFamily(engine string) bool {
 // reconciles a managed database container against. No credentials field:
 // see the comment in migrations/0003_desired_databases.sql for why.
 type DesiredDatabase struct {
-	Name    string
-	Engine  string
-	Version string
+	// HasWriterFence is read only here: only the database copy methods change it.
+	HasWriterFence bool
+	Name           string
+	Engine         string
+	Version        string
 	// InstanceID and CreatedAt identify this incarnation of the name, so a
 	// later database reusing the name cannot restore this one's backups.
 	// Set once on insert and never changed by SaveDesiredDatabase.
@@ -294,11 +296,12 @@ func (d DesiredDatabase) OwnsBackup(instanceID, startedAt string) bool {
 }
 
 // UpdateDatabaseNode is DesiredDatabase's counterpart to
-// UpdateServiceNode.
+// UpdateServiceNode. A database with copies only moves by promotion.
 func (db *DB) UpdateDatabaseNode(ctx context.Context, name, nodeID string) error {
 	res, err := db.ExecContext(ctx, `
-		UPDATE desired_databases SET node_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
-	`, nodeID, name)
+		UPDATE desired_databases SET node_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE name = ? AND (has_writer_fence = 0 OR COALESCE(node_id, '') = ?)
+	`, nodeID, name, nodeID)
 	if err != nil {
 		return fmt.Errorf("store: update node for database %q: %w", name, err)
 	}
@@ -307,7 +310,10 @@ func (db *DB) UpdateDatabaseNode(ctx context.Context, name, nodeID string) error
 		return fmt.Errorf("store: update node for database %q: rows affected: %w", name, err)
 	}
 	if n == 0 {
-		return ErrDatabaseNotFound
+		if _, err := db.GetDesiredDatabase(ctx, name); err != nil {
+			return err
+		}
+		return ErrDatabaseHasCopies
 	}
 	return nil
 }
@@ -433,6 +439,7 @@ func (db *DB) GetDesiredDatabase(ctx context.Context, name string) (*DesiredData
 // gap DeleteDesiredService's own doc comment documents, applied to a
 // database instead of a service.
 func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
+	// One transaction, so a crash cannot leave copies or a fence behind for the next database of this name.
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: delete desired database %q: begin: %w", name, err)
@@ -452,18 +459,23 @@ func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
 		return fmt.Errorf("store: delete desired database %q: rows affected: %w", name, err)
 	}
 	if n == 0 {
+		// Release the single writer connection before the follow up read.
 		_ = tx.Rollback()
 		if err := db.CheckDatabaseDeletable(ctx, name); err != nil {
 			return err
 		}
 		return ErrDatabaseNotFound
 	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM database_provision_events WHERE database_name = ?`, name); err != nil {
-		return fmt.Errorf("store: delete provision events for database %q: %w", name, err)
-	}
-	// A new database reusing the name must not inherit watches that run its saved queries.
-	if _, err := tx.ExecContext(ctx, `DELETE FROM database_query_watches WHERE database_name = ?`, name); err != nil {
-		return fmt.Errorf("store: delete query watches for database %q: %w", name, err)
+	// Copies, fences and query watches must not outlive the name: a new database reusing it would inherit them.
+	for _, q := range []string{
+		`DELETE FROM database_provision_events WHERE database_name = ?`,
+		`DELETE FROM database_copies WHERE database_name = ?`,
+		`DELETE FROM database_fences WHERE database_name = ?`,
+		`DELETE FROM database_query_watches WHERE database_name = ?`,
+	} {
+		if _, err := tx.ExecContext(ctx, q, name); err != nil {
+			return fmt.Errorf("store: delete desired database %q: cleanup: %w", name, err)
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete desired database %q: commit: %w", name, err)
@@ -809,7 +821,7 @@ func (db *DB) ListScheduledDatabases(ctx context.Context) ([]DesiredDatabase, er
 // ListDesiredDatabasesByNode, ListDesiredDatabasesByProject,
 // ListScheduledDatabases), the database-kind counterpart to
 // desiredServiceColumns in service.go.
-const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason"
+const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason, has_writer_fence"
 
 // scanDesiredDatabase reads the column shape desiredDatabaseColumns
 // selects, via either row.Scan or rows.Scan (same signature), so the
@@ -828,7 +840,7 @@ func scanDesiredDatabase(scan func(dest ...any) error) (*DesiredDatabase, error)
 		pitrEnabled               bool
 		engineParamsJSON          string
 	)
-	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason); err != nil {
+	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason, &d.HasWriterFence); err != nil {
 		return nil, err
 	}
 	d.Suspended = suspended

@@ -31,7 +31,9 @@ type boundEnvEntry struct {
 	Masked     bool   `json:"masked"`
 }
 
-func isSecretDatabaseField(field string) bool { return field == "password" || field == "url" }
+func isSecretDatabaseField(field string) bool {
+	return field == "password" || field == "url" || field == "read_url"
+}
 
 func isSecretBucketSuffix(suffix string) bool {
 	return suffix == "ACCESS_KEY_ID" || suffix == "SECRET_ACCESS_KEY"
