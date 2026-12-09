@@ -7,7 +7,7 @@ import (
 	"github.com/glincker/levelrail/internal/diagnose"
 )
 
-func TestDiagnoseCommunityMatchesRules(t *testing.T) {
+func TestDiagnoseBuiltinMatchesRules(t *testing.T) {
 	Reset()
 	in := diagnose.Input{
 		ServiceName:    "web",

@@ -1,11 +1,11 @@
-// Package core is the seam where pluggable deciders are registered; community defaults apply until one is set.
+// Package core is the seam where pluggable deciders are registered; built-in defaults apply until one is set.
 package core
 
 import (
 	"sync/atomic"
 
 	"github.com/glincker/levelrail/internal/core/api"
-	"github.com/glincker/levelrail/internal/core/community"
+	"github.com/glincker/levelrail/internal/core/builtin"
 )
 
 var current atomic.Pointer[api.Deciders]
@@ -16,12 +16,12 @@ func Get() api.Deciders {
 	if d := current.Load(); d != nil {
 		return *d
 	}
-	return community.New()
+	return builtin.New()
 }
 
-// Set installs deciders; missing members fall back to the community one so callers never nil-check.
+// Set installs deciders; missing members fall back to the built-in one so callers never nil-check.
 func Set(d api.Deciders) {
-	c := community.New()
+	c := builtin.New()
 	if d.Placement == nil {
 		d.Placement = c.Placement
 	}
@@ -41,10 +41,10 @@ func Set(d api.Deciders) {
 		d.Trust = c.Trust
 	}
 	if d.Source == "" {
-		d.Source = api.SourceCommunity
+		d.Source = api.SourceBuiltin
 	}
 	current.Store(&d)
 }
 
-// Reset restores community defaults.
+// Reset restores built-in defaults.
 func Reset() { current.Store(nil) }

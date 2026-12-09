@@ -4,17 +4,21 @@ package adapt
 import (
 	"github.com/glincker/levelrail/internal/core/api"
 	"github.com/glincker/levelrail/internal/diagnose"
+	"github.com/glincker/levelrail/internal/lognorm"
 )
 
 // DiagnoseInput converts a diagnosis input to the contract form.
 func DiagnoseInput(in diagnose.Input) api.DiagnoseInput {
 	// ref: 857ab371bf58
-	out := api.DiagnoseInput{ResourceID: in.ServiceName, LogTail: in.RecentLogLines, Observed: factsToAPI(in.Facts)}
+	out := api.DiagnoseInput{ResourceID: in.ServiceName, Observed: factsToAPI(in.Facts)}
+	for _, l := range in.RecentLogLines {
+		out.LogTail = append(out.LogTail, lognorm.Scrub(l))
+	}
 	if in.Attempt != nil {
-		out.Attempt = &api.DiagAttempt{Status: in.Attempt.Status, Error: in.Attempt.Error}
+		out.Attempt = &api.DiagAttempt{Status: in.Attempt.Status, Error: lognorm.Scrub(in.Attempt.Error)}
 	}
 	for _, c := range in.Conditions {
-		out.Conditions = append(out.Conditions, api.DiagCondition{Type: c.Type, Status: c.Status, Reason: c.Reason, Message: c.Message})
+		out.Conditions = append(out.Conditions, api.DiagCondition{Type: c.Type, Status: c.Status, Reason: c.Reason, Message: lognorm.Scrub(c.Message)})
 	}
 	if c := in.Crashloop; c != nil {
 		out.Crashloop = &api.DiagCrashloop{Firing: c.Firing, RestartCount: c.RestartCount, RestartCountThreshold: c.RestartCountThreshold, RestartWindow: c.RestartWindow}

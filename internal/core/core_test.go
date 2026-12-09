@@ -14,13 +14,13 @@ func TestCoreRegistryDefaultsAndFake(t *testing.T) {
 	t.Cleanup(core.Reset)
 	ctx := context.Background()
 	d := core.Get()
-	if d.Source != api.SourceCommunity {
+	if d.Source != api.SourceBuiltin {
 		t.Fatalf("source %q", d.Source)
 	}
-	req := api.PlaceRequest{NeedMB: 10, Candidates: []api.Candidate{{NodeID: "a", Local: true}, {NodeID: "b", FreeMB: 99}}}
+	req := api.PlaceRequest{Candidates: []api.Candidate{{NodeID: "a", Schedulable: true, Online: true}, {NodeID: "b", Online: true}}}
 	res, _ := d.Placement.Rank(ctx, req)
 	if !res.Evaluations[0].Eligible || res.Evaluations[1].Eligible {
-		t.Fatalf("community placement %+v", res)
+		t.Fatalf("builtin placement %+v", res)
 	}
 	if v, _ := d.Trust.Decide(ctx, api.EnrollFacts{Kind: "node"}); v.Outcome != api.TrustAccept {
 		t.Fatalf("node trust %+v", v)
@@ -31,10 +31,10 @@ func TestCoreRegistryDefaultsAndFake(t *testing.T) {
 	core.Set(api.Deciders{Placement: fakecore.New().Placement})
 	d = core.Get()
 	res, _ = d.Placement.Rank(ctx, req)
-	if res.Evaluations[0].NodeID != "b" || !res.Evaluations[0].Eligible {
+	if res.Evaluations[0].NodeID != "a" || !res.Evaluations[0].Eligible || res.Evaluations[1].Eligible {
 		t.Fatalf("fake placement %+v", res)
 	}
-	if d.Trust == nil || d.Source != api.SourceCommunity {
+	if d.Trust == nil || d.Source != api.SourceBuiltin {
 		t.Fatalf("fallback members %+v", d.Source)
 	}
 }

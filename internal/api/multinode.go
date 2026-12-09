@@ -124,7 +124,7 @@ func (rt *Router) checkPlacement(ctx context.Context, kind, name, nodeID string)
 	}
 	for _, c := range cands {
 		if c.ID == nodeID {
-			return placement.Check(c, req)
+			return core.Check(ctx, c, req)
 		}
 	}
 	return fmt.Errorf("%w: node %s is not registered", placement.ErrNoEligibleNode, nodeID)
@@ -158,7 +158,7 @@ func (rt *Router) spreadDecision(ctx context.Context, kind, name, exclude string
 	if err != nil {
 		return placement.Decision{}, err
 	}
-	return placement.Spread(cands, req)
+	return core.Spread(ctx, cands, req)
 }
 
 type labelsBody struct {

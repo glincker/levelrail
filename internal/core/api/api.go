@@ -6,18 +6,15 @@ import "context"
 
 // Source values name who supplied the deciders.
 const (
-	SourceCommunity = "community"
-	SourceOfficial  = "official"
+	SourceBuiltin  = "builtin"
+	SourceExternal = "external"
 )
 
 // Candidate is part of the decider contract.
 type Candidate struct {
-	NodeID string
-	Local  bool
-	Labels map[string]string
-	FreeMB int64
-	// Detail fields are set when the caller supplies full scheduling facts.
+	NodeID      string
 	Name        string
+	Labels      map[string]string
 	Schedulable bool
 	Online      bool
 	RelayOnly   bool
@@ -25,8 +22,11 @@ type Candidate struct {
 	Capacity    PlaceCapacity
 	Requested   PlaceResources
 	Taints      []PlaceTaint
-	Workloads   []map[string]string
+	Workloads   []LabelSet
 }
+
+// LabelSet is the labels of one workload already on a node.
+type LabelSet struct{ Labels map[string]string }
 
 // PlaceAmount is a measured quantity; Known is false when never reported.
 type PlaceAmount struct {
@@ -83,8 +83,9 @@ type PlaceAffinity struct {
 	Apart         []PlaceWorkloadTerm
 }
 
-// PlaceDetail carries the full scheduling request next to the simple fields.
-type PlaceDetail struct {
+// PlaceRequest is part of the decider contract: the candidates plus the full scheduling request.
+type PlaceRequest struct {
+	Candidates  []Candidate
 	Selector    map[string]string
 	Exclude     string
 	Prefer      string
@@ -95,24 +96,42 @@ type PlaceDetail struct {
 	Affinity    PlaceAffinity
 }
 
-// PlaceRequest is part of the decider contract.
-type PlaceRequest struct {
-	ResourceID string
-	NeedMB     int64
-	Candidates []Candidate
-	// Detail is optional; when set the decider applies full scheduling rules.
-	Detail *PlaceDetail
+// PlaceDimension is one resource's fit on a node; unknown values carry Known false.
+type PlaceDimension struct {
+	Name        string
+	Allocatable PlaceAmount
+	Requested   int64
+	Need        int64
+	Free        PlaceAmount
+	Shortfall   int64
 }
 
-// Evaluation is part of the decider contract.
+// Evaluation is part of the decider contract: how one node fared for one request.
 type Evaluation struct {
-	NodeID   string
-	Eligible bool
-	Score    float64
-	Reasons  []string
-	// Reason and CapacityBlocked explain a rejection under full scheduling rules.
-	Reason          string
-	CapacityBlocked bool
+	NodeID           string
+	Name             string
+	Zone             string
+	Region           string
+	Provider         string
+	Eligible         bool
+	Reason           string
+	CapacityBlocked  bool
+	Unverified       bool
+	HeadroomKnown    bool
+	HeadroomPermille int
+	Load             int
+	Dimensions       []PlaceDimension
+	SoftTaints       int
+	AffinityScore    int
+}
+
+// Pick is the outcome of a spread decision. An empty NodeID means no node was eligible and Refusal says why.
+type Pick struct {
+	NodeID     string
+	Why        string
+	Refusal    string
+	Warnings   []string
+	Considered []Evaluation
 }
 
 // PlaceResult is part of the decider contract.
@@ -183,19 +202,6 @@ type ScaleInPlan struct {
 	Reasons       []string
 }
 
-// CapacityRequest is part of the decider contract.
-type CapacityRequest struct {
-	NodeID     string
-	UsedPct    float64
-	Thresholds map[string]float64
-}
-
-// CapacityVerdict is part of the decider contract.
-type CapacityVerdict struct {
-	Band    string
-	Reasons []string
-}
-
 // MeshSnapshot is part of the decider contract.
 type MeshSnapshot struct{ Nodes []NodeSnapshot }
 
@@ -208,10 +214,8 @@ type MeshPlan struct{ Paths []MeshPath }
 // DiagnoseInput is part of the decider contract.
 type DiagnoseInput struct {
 	ResourceID string
-	ErrorCode  string
+	// LogTail and every message below are masked before they cross the boundary.
 	LogTail    []string
-	Facts      map[string]string
-	// Structured signals; secrets are masked before they cross the boundary.
 	Attempt    *DiagAttempt
 	Conditions []DiagCondition
 	Crashloop  *DiagCrashloop
@@ -284,23 +288,13 @@ type DiagCause struct {
 
 // Diagnosis is part of the decider contract.
 type Diagnosis struct {
-	Code    string
-	Summary string
-	Causes  []string
-	Basic   bool
+	Causes []string
 	// Detail carries the structured result for callers that render it.
 	Explanation string
 	Suggestion  string
 	Confidence  string
 	Signals     []DiagSignal
 	CauseList   []DiagCause
-}
-
-// FixProposal is part of the decider contract.
-type FixProposal struct {
-	ID      string
-	Title   string
-	Command string
 }
 
 // PairRequest is part of the decider contract.
@@ -360,6 +354,9 @@ const (
 // Placement is part of the decider contract.
 type Placement interface {
 	Rank(ctx context.Context, r PlaceRequest) (PlaceResult, error)
+	// Spread picks one node; Check judges the single candidate in r.
+	Spread(ctx context.Context, r PlaceRequest) (Pick, error)
+	Check(ctx context.Context, r PlaceRequest) (Evaluation, error)
 	Simulate(ctx context.Context, r SimRequest) (SimResult, error)
 }
 
@@ -369,7 +366,6 @@ type Failover interface {
 	PlanEvacuation(ctx context.Context, r EvacRequest) (EvacPlan, error)
 	PlanDrain(ctx context.Context, r DrainRequest) (DrainPlan, error)
 	PlanScaleIn(ctx context.Context, r ScaleInRequest) (ScaleInPlan, error)
-	JudgeCapacity(ctx context.Context, r CapacityRequest) (CapacityVerdict, error)
 }
 
 // Mesh is part of the decider contract.
@@ -380,7 +376,8 @@ type Mesh interface {
 // DiagnosisEngine is part of the decider contract.
 type DiagnosisEngine interface {
 	Diagnose(ctx context.Context, in DiagnoseInput) (Diagnosis, error)
-	ProposeFixes(ctx context.Context, in DiagnoseInput) ([]FixProposal, error)
+	// DiagnoseMany answers every input in order, so list views make one call.
+	DiagnoseMany(ctx context.Context, in []DiagnoseInput) ([]Diagnosis, error)
 }
 
 // Mobile is part of the decider contract.

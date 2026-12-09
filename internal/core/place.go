@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/core/api"
@@ -26,5 +27,51 @@ func Evaluate(ctx context.Context, cands []placement.Candidate, req placement.Re
 	for _, e := range res.Evaluations {
 		out[e.NodeID] = e
 	}
+	// A node the decider skipped is undecided, so it must not read as eligible or as an empty rejection.
+	for _, c := range cands {
+		if _, ok := out[c.ID]; !ok {
+			out[c.ID] = api.Evaluation{NodeID: c.ID, Reason: ReasonPaused}
+		}
+	}
 	return out
+}
+
+// Spread asks the active placement decider for one node. A failing decider, or a pick that is not
+// an eligible candidate, refuses the placement so nothing lands on an unchecked node.
+func Spread(ctx context.Context, cands []placement.Candidate, req placement.Request) (placement.Decision, error) {
+	pick, err := Get().Placement.Spread(ctx, adapt.PlaceRequest(cands, req))
+	paused := fmt.Errorf("%w: %s", placement.ErrNoEligibleNode, ReasonPaused)
+	if err != nil {
+		return placement.Decision{}, paused
+	}
+	d := placement.Decision{NodeID: pick.NodeID, Why: pick.Why, Needs: req.Needs, Policy: req.Policy.Resolved(), Warnings: pick.Warnings,
+		Considered: make([]placement.Evaluation, 0, len(pick.Considered))}
+	for _, e := range pick.Considered {
+		pe := adapt.EvaluationToDomain(e)
+		d.Considered = append(d.Considered, pe)
+		if !pe.Eligible {
+			d.Rejected = append(d.Rejected, placement.Rejection{NodeID: pe.NodeID, Reason: pe.Reason})
+		}
+	}
+	if pick.NodeID == "" {
+		return d, fmt.Errorf("%w: %s", placement.ErrNoEligibleNode, pick.Refusal)
+	}
+	for _, e := range d.Considered {
+		if e.NodeID == pick.NodeID && e.Eligible {
+			return d, nil
+		}
+	}
+	return placement.Decision{}, paused
+}
+
+// Check asks the active placement decider whether one explicit target may take req.
+func Check(ctx context.Context, c placement.Candidate, req placement.Request) error {
+	ev, err := Get().Placement.Check(ctx, adapt.PlaceRequest([]placement.Candidate{c}, req))
+	if err != nil {
+		return fmt.Errorf("%w: %s", placement.ErrNoEligibleNode, ReasonPaused)
+	}
+	if ev.Eligible {
+		return nil
+	}
+	return placement.Refusal(c, ev.Reason)
 }

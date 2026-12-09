@@ -1,9 +1,11 @@
-// Package community holds the open default deciders: single server behaviour with honest reasons.
-package community
+// Package builtin holds the default deciders: the server's own scheduling and diagnosis rules.
+package builtin
 
 import (
 	"context"
+	"errors"
 	"slices"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/core/api"
@@ -11,37 +13,43 @@ import (
 	"github.com/glincker/levelrail/internal/placement"
 )
 
-// ReasonUnavailable is appended to reasons for features the community deciders skip.
-const ReasonUnavailable = "needs the official core"
-
 type engine struct{}
 
-// New returns the default deciders used when no engine is plugged in.
+// New returns the default deciders used when no other set is installed.
 func New() api.Deciders {
 	// ref: b7021bd4a6e8
 	e := engine{}
-	return api.Deciders{Placement: e, Failover: e, Mesh: e, Diagnosis: e, Mobile: e, Trust: e, Source: api.SourceCommunity}
+	return api.Deciders{Placement: e, Failover: e, Mesh: e, Diagnosis: e, Mobile: e, Trust: e, Source: api.SourceBuiltin}
 }
 
 func (engine) Rank(_ context.Context, r api.PlaceRequest) (api.PlaceResult, error) {
-	if r.Detail != nil {
-		// Full scheduling facts keep the built-in scheduler rules.
-		cands, req := adapt.PlaceRequestToDomain(r)
-		out := make([]api.Evaluation, 0, len(cands))
-		for _, c := range cands {
-			out = append(out, adapt.EvaluationFromDomain(placement.Evaluate(c, req)))
-		}
-		return api.PlaceResult{Evaluations: out}, nil
-	}
-	out := make([]api.Evaluation, 0, len(r.Candidates))
-	for _, c := range r.Candidates {
-		ev := api.Evaluation{NodeID: c.NodeID, Eligible: c.Local}
-		if !c.Local {
-			ev.Reasons = []string{"remote placement " + ReasonUnavailable}
-		}
-		out = append(out, ev)
+	cands, req := adapt.PlaceRequestToDomain(r)
+	out := make([]api.Evaluation, 0, len(cands))
+	for _, c := range cands {
+		out = append(out, adapt.EvaluationFromDomain(placement.Evaluate(c, req)))
 	}
 	return api.PlaceResult{Evaluations: out}, nil
+}
+
+func (engine) Spread(_ context.Context, r api.PlaceRequest) (api.Pick, error) {
+	cands, req := adapt.PlaceRequestToDomain(r)
+	d, err := placement.Spread(cands, req)
+	if err != nil {
+		if !errors.Is(err, placement.ErrNoEligibleNode) {
+			return api.Pick{}, err
+		}
+		return adapt.PickFromDecision(d, strings.TrimPrefix(err.Error(), placement.ErrNoEligibleNode.Error()+": ")), nil
+	}
+	return adapt.PickFromDecision(d, ""), nil
+}
+
+func (engine) Check(_ context.Context, r api.PlaceRequest) (api.Evaluation, error) {
+	cands, req := adapt.PlaceRequestToDomain(r)
+	if len(cands) != 1 {
+		return api.Evaluation{}, errors.New("check takes exactly one candidate")
+	}
+	reason := placement.Filter(cands[0], req)
+	return api.Evaluation{NodeID: cands[0].ID, Eligible: reason == "", Reason: reason}, nil
 }
 
 func (e engine) Simulate(ctx context.Context, r api.SimRequest) (api.SimResult, error) {
@@ -49,24 +57,21 @@ func (e engine) Simulate(ctx context.Context, r api.SimRequest) (api.SimResult, 
 	return api.SimResult{Result: res}, err
 }
 
+// The failover, drain and scale-in methods stay inert: the server runs its own rules for them directly.
 func (engine) JudgeNode(_ context.Context, s api.NodeSnapshot) (api.NodeVerdict, error) {
 	return api.NodeVerdict{NextState: s.PriorState, Healthy: s.Healthy}, nil
 }
 
 func (engine) PlanEvacuation(context.Context, api.EvacRequest) (api.EvacPlan, error) {
-	return api.EvacPlan{Reasons: []string{"automatic failover " + ReasonUnavailable}}, nil
+	return api.EvacPlan{}, nil
 }
 
 func (engine) PlanDrain(context.Context, api.DrainRequest) (api.DrainPlan, error) {
-	return api.DrainPlan{Reasons: []string{"drain planning " + ReasonUnavailable}}, nil
+	return api.DrainPlan{}, nil
 }
 
 func (engine) PlanScaleIn(context.Context, api.ScaleInRequest) (api.ScaleInPlan, error) {
-	return api.ScaleInPlan{Reasons: []string{"scale in " + ReasonUnavailable}}, nil
-}
-
-func (engine) JudgeCapacity(_ context.Context, _ api.CapacityRequest) (api.CapacityVerdict, error) {
-	return api.CapacityVerdict{Band: "unknown"}, nil
+	return api.ScaleInPlan{}, nil
 }
 
 func (engine) PlanPaths(context.Context, api.MeshSnapshot) (api.MeshPlan, error) {
@@ -78,8 +83,16 @@ func (engine) Diagnose(_ context.Context, in api.DiagnoseInput) (api.Diagnosis, 
 	return adapt.DiagnosisFromResult(diagnose.Diagnose(adapt.DiagnoseInputToDomain(in))), nil
 }
 
-func (engine) ProposeFixes(context.Context, api.DiagnoseInput) ([]api.FixProposal, error) {
-	return nil, nil
+func (e engine) DiagnoseMany(ctx context.Context, in []api.DiagnoseInput) ([]api.Diagnosis, error) {
+	out := make([]api.Diagnosis, 0, len(in))
+	for _, x := range in {
+		d, err := e.Diagnose(ctx, x)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	return out, nil
 }
 
 // DecidePairing keeps the open profile: the requested abilities and lifetime stand when read access is held.
@@ -91,7 +104,7 @@ func (engine) DecidePairing(_ context.Context, r api.PairRequest) (api.PairDecis
 }
 
 func (engine) DecideSession(context.Context, api.SessionFacts) (api.SessionDecision, error) {
-	return api.SessionDecision{Reason: "mobile sessions " + ReasonUnavailable}, nil
+	return api.SessionDecision{}, nil
 }
 
 // Decide accepts node and builder agents that hold a valid join token, as the open server always has.

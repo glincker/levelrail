@@ -1,11 +1,14 @@
-// Package fakecore is a deterministic stand-in engine for tests: it ranks by free space and accepts everything.
+// Package fakecore is a deterministic stand-in engine for tests: it ranks by load and honours eligibility.
 package fakecore
 
 import (
 	"context"
+	"errors"
 	"sort"
 
+	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/core/api"
+	"github.com/glincker/levelrail/internal/placement"
 )
 
 type engine struct{}
@@ -14,16 +17,36 @@ type engine struct{}
 func New() api.Deciders {
 	// ref: a01a388bf5a2
 	e := engine{}
-	return api.Deciders{Placement: e, Failover: e, Mesh: e, Diagnosis: e, Mobile: e, Trust: e, Source: api.SourceOfficial}
+	return api.Deciders{Placement: e, Failover: e, Mesh: e, Diagnosis: e, Mobile: e, Trust: e, Source: api.SourceExternal}
 }
 
 func (engine) Rank(_ context.Context, r api.PlaceRequest) (api.PlaceResult, error) {
-	out := make([]api.Evaluation, 0, len(r.Candidates))
-	for _, c := range r.Candidates {
-		out = append(out, api.Evaluation{NodeID: c.NodeID, Eligible: c.FreeMB >= r.NeedMB, Score: float64(c.FreeMB), Reasons: []string{"fake"}})
+	cands, req := adapt.PlaceRequestToDomain(r)
+	out := make([]api.Evaluation, 0, len(cands))
+	for _, c := range cands {
+		reason := placement.Filter(c, req)
+		out = append(out, api.Evaluation{NodeID: c.ID, Name: c.Name, Eligible: reason == "", Reason: reason, Load: c.Load})
 	}
-	sort.SliceStable(out, func(i, j int) bool { return out[i].Score > out[j].Score })
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Load < out[j].Load })
 	return api.PlaceResult{Evaluations: out}, nil
+}
+
+func (e engine) Spread(ctx context.Context, r api.PlaceRequest) (api.Pick, error) {
+	res, _ := e.Rank(ctx, r)
+	for _, ev := range res.Evaluations {
+		if ev.Eligible {
+			return api.Pick{NodeID: ev.NodeID, Why: "fake", Considered: res.Evaluations}, nil
+		}
+	}
+	return api.Pick{Refusal: "fake: no eligible node", Considered: res.Evaluations}, nil
+}
+
+func (e engine) Check(ctx context.Context, r api.PlaceRequest) (api.Evaluation, error) {
+	res, _ := e.Rank(ctx, r)
+	if len(res.Evaluations) != 1 {
+		return api.Evaluation{}, errors.New("check takes exactly one candidate")
+	}
+	return res.Evaluations[0], nil
 }
 
 func (e engine) Simulate(ctx context.Context, r api.SimRequest) (api.SimResult, error) {
@@ -53,20 +76,21 @@ func (engine) PlanScaleIn(context.Context, api.ScaleInRequest) (api.ScaleInPlan,
 	return api.ScaleInPlan{}, nil
 }
 
-func (engine) JudgeCapacity(_ context.Context, _ api.CapacityRequest) (api.CapacityVerdict, error) {
-	return api.CapacityVerdict{Band: "ok"}, nil
-}
-
 func (engine) PlanPaths(context.Context, api.MeshSnapshot) (api.MeshPlan, error) {
 	return api.MeshPlan{}, nil
 }
 
-func (engine) Diagnose(_ context.Context, in api.DiagnoseInput) (api.Diagnosis, error) {
-	return api.Diagnosis{Code: in.ErrorCode, Summary: "fake diagnosis", Causes: []string{"fake cause"}}, nil
+func (engine) Diagnose(context.Context, api.DiagnoseInput) (api.Diagnosis, error) {
+	return api.Diagnosis{Causes: []string{"fake cause"}, Explanation: "fake diagnosis"}, nil
 }
 
-func (engine) ProposeFixes(context.Context, api.DiagnoseInput) ([]api.FixProposal, error) {
-	return []api.FixProposal{{ID: "fake", Title: "fake fix"}}, nil
+func (e engine) DiagnoseMany(ctx context.Context, in []api.DiagnoseInput) ([]api.Diagnosis, error) {
+	out := make([]api.Diagnosis, 0, len(in))
+	for _, x := range in {
+		d, _ := e.Diagnose(ctx, x)
+		out = append(out, d)
+	}
+	return out, nil
 }
 
 func (engine) DecidePairing(_ context.Context, r api.PairRequest) (api.PairDecision, error) {
