@@ -2,6 +2,7 @@ package api
 
 import (
 	"net/http"
+	"sort"
 	"sync/atomic"
 	"time"
 
@@ -92,13 +93,22 @@ func applyCoreStatus(res *coreStatusResource, mode core.Mode, st core.Status) {
 	}
 	if st.State == core.StateReady {
 		res.ProtocolMinor = st.ProtocolMinor
-		res.Services = serviceResources(st)
 	}
+	// Counters stay visible after a failed check so fell_back is never hidden.
+	res.Services = serviceResources(st, st.State == core.StateReady)
 }
 
-func serviceResources(st core.Status) []coreServiceResource {
-	out := make([]coreServiceResource, 0, len(st.Services))
-	for _, name := range st.Services {
+func serviceResources(st core.Status, advertised bool) []coreServiceResource {
+	out := make([]coreServiceResource, 0, len(st.Usage))
+	names := st.Services
+	if !advertised {
+		names = names[:0:0]
+		for n := range st.Usage {
+			names = append(names, n)
+		}
+		sort.Strings(names)
+	}
+	for _, name := range names {
 		u := st.Usage[name]
 		r := coreServiceResource{Name: name, ServedByEngine: u.ServedByEngine, FellBack: u.FellBack, Refused: u.Refused}
 		if !u.LastDecisionAt.IsZero() {
