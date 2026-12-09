@@ -10,6 +10,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/selfupgrade"
 )
@@ -249,7 +250,10 @@ func main() {
 		return
 	}
 
-	if err := run(logger); err != nil {
+	stopEngine := startDecisionEngine(logger)
+	err := run(logger)
+	stopEngine()
+	if err != nil {
 		var refusal *downgradeRefusal
 		if errors.As(err, &refusal) {
 			fmt.Fprint(os.Stderr, refusal.msg)
@@ -261,5 +265,25 @@ func main() {
 		}
 		logger.Error("exited with error", slog.String("error", err.Error()))
 		os.Exit(1)
+	}
+}
+
+// startDecisionEngine runs the optional external engine supervisor; with no engine configured it does nothing.
+func startDecisionEngine(logger *slog.Logger) func() {
+	cfg := core.LoadConfig(os.Getenv)
+	if cfg.Mode == core.ModeOff || cfg.Path == "" {
+		return func() {}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	sup := core.NewSupervisor(cfg, dataDirFromEnv(), logger)
+	go func() {
+		defer close(done)
+		sup.Run(ctx)
+	}()
+	return func() {
+		cancel()
+		<-done
+		core.Reset()
 	}
 }
