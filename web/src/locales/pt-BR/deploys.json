@@ -583,7 +583,7 @@
   "rolloutPolicy": {
     "title": "Orçamento da atualização gradual",
     "infoLabel": "Sobre o orçamento da atualização gradual",
-    "infoBody": "Os valores são uma contagem ou um percentual, como 1 ou 25%. Deixe um campo vazio para usar o padrão do servidor.",
+    "infoBody": "Os campos de réplicas aceitam uma quantidade ou porcentagem, como 1 ou 25%. Os campos de tempo aceitam uma duração, como 30s ou 10m. Deixe vazio para usar o padrão do servidor.",
     "hint": "Quantas réplicas podem ser adicionadas ou ficar indisponíveis enquanto uma nova release é implantada. O mesmo bloco de rollout no app.yaml.",
     "max_surge": "Surge máximo",
     "max_unavailable": "Máximo indisponível",
@@ -599,8 +599,14 @@
     "error": {
       "format": "Use um número inteiro ou um percentual, como 1 ou 25%.",
       "percent": "Um percentual deve estar entre 0% e 100%.",
-      "bothZero": "O surge máximo e o máximo indisponível não podem ser ambos 0, ou o rollout nunca poderia avançar."
-    }
+      "bothZero": "O surge máximo e o máximo indisponível não podem ser ambos 0, ou o rollout nunca poderia avançar.",
+      "duration": "Use uma duração, como 30s ou 10m."
+    },
+    "progress_deadline": "Prazo de progresso",
+    "min_ready": "Tempo mínimo pronto",
+    "drain_delay": "Atraso de drenagem",
+    "durationPlaceholder": "ex.: 30s ou 10m",
+    "durationFormat": "Uma duração (30s, 10m)"
   },
   "page": {
     "title": "Deploys",

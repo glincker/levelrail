@@ -57,7 +57,8 @@
       "not_found": "Nicht gefunden",
       "skipped": "Übersprungen",
       "error": "Fehlgeschlagen"
-    }
+    },
+    "force": "Auch Apps einbeziehen, die unter ihre Mindestanzahl verfügbarer Replikate fallen würden (geschützte Apps bleiben ausgenommen)"
   },
   "description": "Beschreibung: {{text}}",
   "card": {

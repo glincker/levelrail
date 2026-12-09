@@ -44,7 +44,7 @@ func TestClient_AppLifecycleActions(t *testing.T) {
 		},
 		{
 			name:       "StopProject",
-			call:       func(c *Client) error { _, err := c.StopProject(context.Background(), "proj_1"); return err },
+			call:       func(c *Client) error { _, err := c.StopProject(context.Background(), "proj_1", false); return err },
 			wantMethod: http.MethodPost,
 			wantPath:   "/api/v1/projects/proj_1/stop",
 		},

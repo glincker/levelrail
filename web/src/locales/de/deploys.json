@@ -577,7 +577,7 @@
   "rolloutPolicy": {
     "title": "Budget für Rolling-Updates",
     "infoLabel": "Zum Budget für Rolling-Updates",
-    "infoBody": "Werte sind eine Anzahl oder ein Prozentsatz, etwa 1 oder 25%. Lassen Sie ein Feld leer, um den Serverstandard zu verwenden.",
+    "infoBody": "Replikatfelder erwarten eine Anzahl oder einen Prozentwert, etwa 1 oder 25%. Zeitfelder erwarten eine Dauer, etwa 30s oder 10m. Ein leeres Feld nutzt den Serverstandard.",
     "hint": "Wie viele Replikate hinzukommen oder nicht verfügbar sein dürfen, während ein neues Release ausgerollt wird. Derselbe Block wie rollout in app.yaml.",
     "max_surge": "Max. Überhang",
     "max_unavailable": "Max. nicht verfügbar",
@@ -593,8 +593,14 @@
     "error": {
       "format": "Verwenden Sie eine ganze Zahl oder einen Prozentsatz, etwa 1 oder 25%.",
       "percent": "Ein Prozentsatz muss zwischen 0% und 100% liegen.",
-      "bothZero": "Max. Überhang und max. nicht verfügbar dürfen nicht beide 0 sein, sonst könnte das Rollout nie vorankommen."
-    }
+      "bothZero": "Max. Überhang und max. nicht verfügbar dürfen nicht beide 0 sein, sonst könnte das Rollout nie vorankommen.",
+      "duration": "Geben Sie eine Dauer an, etwa 30s oder 10m."
+    },
+    "progress_deadline": "Fortschrittsfrist",
+    "min_ready": "Mindestzeit bereit",
+    "drain_delay": "Drain-Verzögerung",
+    "durationPlaceholder": "z. B. 30s oder 10m",
+    "durationFormat": "Eine Dauer (30s, 10m)"
   },
   "page": {
     "title": "Deployments",

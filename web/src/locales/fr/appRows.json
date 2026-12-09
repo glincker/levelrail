@@ -57,7 +57,8 @@
       "not_found": "Introuvable",
       "skipped": "Ignoré",
       "error": "Échec"
-    }
+    },
+    "force": "Agir aussi sur les applications qui passeraient sous leur minimum de réplicas disponibles (les applications protégées restent ignorées)"
   },
   "description": "Description : {{text}}",
   "card": {

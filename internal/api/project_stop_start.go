@@ -1,10 +1,12 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -20,6 +22,9 @@ type projectLifecycleResult struct {
 	SucceededDatabases []string `json:"succeeded_databases"`
 	FailedApps         []string `json:"failed_apps,omitempty"`
 	FailedDatabases    []string `json:"failed_databases,omitempty"`
+	// SkippedApps lists apps a stop left running on purpose, with why.
+	SkippedApps      []projectSkippedApp `json:"skipped_apps,omitempty"`
+	SkippedDatabases []projectSkippedApp `json:"skipped_databases,omitempty"`
 }
 
 // projectLifecycleDenial is one resource that blocked a project stop or start.
@@ -92,7 +97,8 @@ func projectLifecycleRefusalMessage(denied []projectLifecycleDenial, databases i
 // every app and database filed under the project, the project-scoped
 // counterpart to handleStopApp/the future per-database stop route. Like
 // those, this only sets Suspended; the application and database
-// reconcilers are what actually stop containers, on their next pass.
+// reconcilers are what actually stop containers, on their next pass. See
+// restartGuard for the apps it skips.
 func (rt *Router) handleStopProject(w http.ResponseWriter, r *http.Request) {
 	rt.handleProjectLifecycle(w, r, true)
 }
@@ -142,12 +148,25 @@ func (rt *Router) handleProjectLifecycle(w http.ResponseWriter, r *http.Request,
 		SucceededApps:      []string{},
 		SucceededDatabases: []string{},
 	}
+	var leftRunning []store.DesiredService
 	for _, app := range apps {
 		if !suspended && rt.volumeTransfers.importing(app.Name) {
 			result.FailedApps = append(result.FailedApps, app.Name)
 			continue
 		}
 		if suspended {
+			reason, err := rt.restartGuard(r, app, disruptionStop)
+			if err != nil {
+				rt.logger.Error("api: project lifecycle: protection check failed", slog.String("error", err.Error()), slog.String("project_id", id), slog.String("app", app.Name))
+				result.FailedApps = append(result.FailedApps, app.Name)
+				leftRunning = append(leftRunning, app)
+				continue
+			}
+			if reason != "" {
+				result.SkippedApps = append(result.SkippedApps, projectSkippedApp{Name: app.Name, Reason: reason})
+				leftRunning = append(leftRunning, app)
+				continue
+			}
 			if err := rt.endSleepOnHandStop(r.Context(), app.Name); err != nil {
 				rt.internalError(w, "api: stop project: clear sleep", err, slog.String("name", app.Name))
 				return
@@ -157,11 +176,18 @@ func (rt *Router) handleProjectLifecycle(w http.ResponseWriter, r *http.Request,
 			rt.logger.Error("api: project lifecycle: update app suspended failed",
 				slog.String("error", err.Error()), slog.String("project_id", id), slog.String("app", app.Name))
 			result.FailedApps = append(result.FailedApps, app.Name)
+			leftRunning = append(leftRunning, app)
 			continue
 		}
 		result.SucceededApps = append(result.SucceededApps, app.Name)
 	}
 	for _, db := range databases {
+		if suspended {
+			if reason := rt.databaseStopGuard(r.Context(), db.Name, leftRunning); reason != "" {
+				result.SkippedDatabases = append(result.SkippedDatabases, projectSkippedApp{Name: db.Name, Reason: reason})
+				continue
+			}
+		}
 		if err := rt.setDatabaseSuspended(r.Context(), db.Name, suspended); err != nil {
 			rt.logger.Error("api: project lifecycle: update database suspended failed",
 				slog.String("error", err.Error()), slog.String("project_id", id), slog.String("database", db.Name))
@@ -173,4 +199,28 @@ func (rt *Router) handleProjectLifecycle(w http.ResponseWriter, r *http.Request,
 
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusOK, result)
+}
+
+// databaseStopGuard says why a database must stay up for the apps left running.
+// It refuses whenever their use of it cannot be ruled out.
+func (rt *Router) databaseStopGuard(ctx context.Context, name string, leftRunning []store.DesiredService) string {
+	if len(leftRunning) == 0 {
+		return ""
+	}
+	const unchecked = "could not check which apps use it, and some apps were left running"
+	svc, ok := rt.sleepBulkService(sleepActor{})
+	if !ok {
+		return unchecked
+	}
+	linked, unknown, err := svc.LinksAmong(ctx, name, leftRunning)
+	switch {
+	case err != nil:
+		rt.logger.Error("api: stop project: database dependency check failed", slog.String("error", err.Error()), slog.String("database", name))
+		return unchecked
+	case len(linked) > 0:
+		return "used by apps left running: " + strings.Join(linked, ", ")
+	case len(unknown) > 0:
+		return "could not confirm that apps left running do not use it: " + strings.Join(unknown, ", ")
+	}
+	return ""
 }

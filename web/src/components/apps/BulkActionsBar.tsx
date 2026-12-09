@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import {
   postBulk,
@@ -145,6 +146,8 @@ function BulkDialog({
   const [error, setError] = useState<string | null>(null)
   const [typed, setTyped] = useState('')
   const [running, setRunning] = useState(false)
+  const [force, setForce] = useState(false)
+  const forceable = action === 'restart' || action === 'stop'
 
   useEffect(() => {
     let live = true
@@ -154,6 +157,7 @@ function BulkDialog({
       value: value || undefined,
       ...scaleFields,
       dry_run: true,
+      force,
     })
       .then((res) => {
         if (live) setPlan(res)
@@ -164,7 +168,7 @@ function BulkDialog({
     return () => {
       live = false
     }
-  }, [action, names, value, scaleFields])
+  }, [action, names, value, scaleFields, force])
 
   const targets = (plan?.results ?? [])
     .filter((r) => r.status === 'would_apply')
@@ -185,6 +189,7 @@ function BulkDialog({
         ...scaleFields,
         confirm_count: targets.length,
         confirm_names: action === 'delete' ? targets : undefined,
+        force,
       })
       setApplied(res)
       void queryClient.invalidateQueries({ queryKey: appKeys.all })
@@ -271,6 +276,20 @@ function BulkDialog({
             {t('bulkBar.checking')}
           </p>
         )}
+        {forceable && !applied ? (
+          <label className="flex items-start gap-2 text-sm">
+            <Checkbox
+              checked={force}
+              disabled={running}
+              onCheckedChange={(next) => {
+                setPlan(null)
+                setTyped('')
+                setForce(next)
+              }}
+            />
+            {t('bulkBar.force')}
+          </label>
+        ) : null}
         {error ? (
           <p role="alert" className="text-sm text-destructive">
             {error}

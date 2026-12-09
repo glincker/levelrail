@@ -577,7 +577,7 @@
   "rolloutPolicy": {
     "title": "Presupuesto de actualización progresiva",
     "infoLabel": "Acerca del presupuesto de actualización progresiva",
-    "infoBody": "Los valores son un número o un porcentaje, como 1 o 25%. Deja un campo vacío para usar el valor del servidor.",
+    "infoBody": "Los campos de réplicas admiten una cantidad o un porcentaje, como 1 o 25%. Los campos de tiempo admiten una duración, como 30s o 10m. Deja un campo vacío para usar el valor del servidor.",
     "hint": "Cuántas réplicas pueden añadirse o no estar disponibles mientras se despliega una versión nueva. Mismo bloque que rollout en app.yaml.",
     "max_surge": "Máx. extra",
     "max_unavailable": "Máx. no disponibles",
@@ -593,8 +593,14 @@
     "error": {
       "format": "Usa un número entero o un porcentaje, como 1 o 25%.",
       "percent": "El porcentaje debe estar entre 0% y 100%.",
-      "bothZero": "Surge máximo e indisponibles máximos no pueden ser 0 a la vez, el despliegue nunca avanzaría."
-    }
+      "bothZero": "Surge máximo e indisponibles máximos no pueden ser 0 a la vez, el despliegue nunca avanzaría.",
+      "duration": "Usa una duración, como 30s o 10m."
+    },
+    "progress_deadline": "Plazo de progreso",
+    "min_ready": "Tiempo mínimo listo",
+    "drain_delay": "Retraso de drenaje",
+    "durationPlaceholder": "p. ej. 30s o 10m",
+    "durationFormat": "Una duración (30s, 10m)"
   },
   "page": {
     "title": "Despliegues",

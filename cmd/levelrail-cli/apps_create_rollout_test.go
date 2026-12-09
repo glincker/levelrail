@@ -12,7 +12,7 @@ import (
 
 func TestRun_AppsCreateFileSavesRollout(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "app.yaml")
-	yaml := "version: 1\nservices:\n  web:\n    build:\n      type: image\n      image: web:v1\n    port: 8080\n    replicas: 3\n    strategy: rolling\n    rollout:\n      max_surge: \"1\"\n      min_available: \"2\"\n"
+	yaml := "version: 1\nservices:\n  web:\n    build:\n      type: image\n      image: web:v1\n    port: 8080\n    replicas: 3\n    strategy: rolling\n    rollout:\n      max_surge: \"1\"\n      min_available: \"2\"\n      progress_deadline: 10m\n      min_ready: 30s\n      drain_delay: 5s\n"
 	if err := os.WriteFile(file, []byte(yaml), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -35,5 +35,8 @@ func TestRun_AppsCreateFileSavesRollout(t *testing.T) {
 	}
 	if gotPath == "" || gotBody["max_surge"] != "1" || gotBody["min_available"] != "2" {
 		t.Errorf("rollout PUT path=%q body=%v, want max_surge 1 and min_available 2", gotPath, gotBody)
+	}
+	if gotBody["progress_deadline"] != "10m" || gotBody["min_ready"] != "30s" || gotBody["drain_delay"] != "5s" {
+		t.Errorf("rollout PUT body=%v, want progress_deadline, min_ready and drain_delay", gotBody)
 	}
 }

@@ -571,7 +571,7 @@
   "rolloutPolicy": {
     "title": "滚动更新预算",
     "infoLabel": "关于滚动更新预算",
-    "infoBody": "值为数量或百分比,例如 1 或 25%。字段留空则使用服务器默认值。",
+    "infoBody": "副本字段填写数量或百分比，例如 1 或 25%。时间字段填写时长，例如 30s 或 10m。留空则使用服务器默认值。",
     "hint": "新版本发布期间可以增加或不可用的副本数。与 app.yaml 中的 rollout 块相同。",
     "max_surge": "最大超出",
     "max_unavailable": "最大不可用",
@@ -587,8 +587,14 @@
     "error": {
       "format": "请使用整数或百分比,例如 1 或 25%。",
       "percent": "百分比必须在 0% 到 100% 之间。",
-      "bothZero": "最大超出和最大不可用不能同时为 0,否则发布将永远无法推进。"
-    }
+      "bothZero": "最大超出和最大不可用不能同时为 0,否则发布将永远无法推进。",
+      "duration": "请输入时长，例如 30s 或 10m。"
+    },
+    "progress_deadline": "进度期限",
+    "min_ready": "最短就绪时间",
+    "drain_delay": "排空延迟",
+    "durationPlaceholder": "例如 30s 或 10m",
+    "durationFormat": "时长（30s、10m）"
   },
   "page": {
     "title": "部署",

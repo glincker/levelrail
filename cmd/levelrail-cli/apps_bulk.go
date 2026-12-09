@@ -15,7 +15,7 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps bulk", "print the per-app results as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsBulkUsage(prog)) }
 	var tag, env, project, names string
-	var dryRun, yes, haltOnFail bool
+	var dryRun, yes, haltOnFail, force bool
 	var batch, pause, replicas, minReplicas, maxReplicas int
 	fs.StringVar(&tag, "tag", "", "select every app carrying this tag")
 	fs.StringVar(&env, "env", "", "select every app in this environment (name or ID)")
@@ -28,6 +28,7 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs.IntVar(&replicas, "replicas", 0, "scale: set this many replicas on apps without autoscale")
 	fs.IntVar(&minReplicas, "min", 0, "scale: set the autoscale minimum (use with --max) on autoscaled apps")
 	fs.IntVar(&maxReplicas, "max", 0, "scale: set the autoscale maximum (use with --min) on autoscaled apps")
+	fs.BoolVar(&force, "force", false, "restart and stop: also act on apps their min_available budget would skip")
 	fs.BoolVar(&yes, "yes", false, "skip the confirmation prompt")
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -39,7 +40,7 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		_, _ = fmt.Fprintf(stderr, "%s: apps bulk requires an action and, for add-tag, remove-tag, set-environment, move-to-project, set-memory, set-cpu and set-env, a value\n\n%s", prog, appsBulkUsage(prog))
 		return exitUsage
 	}
-	req := apiclient.BulkAppsRequest{Action: rest[0], Tag: tag, Environment: env, Project: project, DryRun: dryRun, BatchSize: batch, PauseSeconds: pause, HaltOnFail: haltOnFail}
+	req := apiclient.BulkAppsRequest{Action: rest[0], Tag: tag, Environment: env, Project: project, DryRun: dryRun, BatchSize: batch, PauseSeconds: pause, HaltOnFail: haltOnFail, Force: force}
 	if len(rest) == 2 {
 		req.Value = rest[1]
 	}
@@ -66,6 +67,7 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 
+	var skipped []apiclient.BulkAppResult
 	if !dryRun {
 		preview := req
 		preview.DryRun = true
@@ -75,12 +77,18 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		}
 		var targets []string
 		for _, r := range plan.Results {
-			if r.Status == "would_apply" {
+			switch r.Status {
+			case "would_apply":
 				targets = append(targets, r.Name)
+			case "skipped":
+				skipped = append(skipped, r)
 			}
 		}
 		if len(targets) == 0 {
-			_, _ = fmt.Fprintln(stderr, "no apps to act on (all denied or missing)")
+			_, _ = fmt.Fprintln(stderr, "no apps to act on (all skipped, denied or missing)")
+			for _, r := range skipped {
+				_, _ = fmt.Fprintf(stderr, "%s skipped: %s\n", r.Name, r.Message)
+			}
 			return exitOK
 		}
 		if !yes {
@@ -100,6 +108,14 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	resp, err := client.BulkApps(ctx, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("bulk %s: %w", req.Action, err))
+	}
+	// The apply call only names the targets, so carry the preview's skips over.
+	for _, r := range skipped {
+		resp.Results = append(resp.Results, r)
+		if resp.Counts == nil {
+			resp.Counts = map[string]int{}
+		}
+		resp.Counts[r.Status]++
 	}
 	code := writeScheduledTaskResult(stdout, stderr, of, resp, func() {
 		for _, r := range resp.Results {
@@ -122,7 +138,7 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 func appsBulkUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps bulk <action> [value] (--tag T | --env E | --project P | --names a,b) [--dry-run] [--yes]
-      [--batch N] [--pause SECONDS] [--halt-on-fail]
+      [--batch N] [--pause SECONDS] [--halt-on-fail] [--force]
 
 Actions: redeploy, restart, stop, start, add-tag <tag>, remove-tag <tag>,
 set-environment <env>, move-to-project <project-id>, delete,
@@ -135,13 +151,15 @@ Each app is authorized separately; denied apps are listed, not hidden, and
 do not fail the rest. Without --yes the targets are shown and confirmed
 first. restart, stop, redeploy and rollback of more than 10 apps (setting bulk.confirm_above)
 are also confirmed by count server side. delete always lists the exact apps it removes. redeploy skips apps in
-protected environments (deploy those individually).
+protected environments (deploy those individually). restart and stop skip
+protected apps and apps their min_available budget would break, with the reason.
 
 Flags:
   --tag, --env, --project, --names   select target apps
   --replicas N, --min N, --max M                scale targets
   --dry-run                                     show what would happen, change nothing
   --yes                                         skip the confirmation prompt
+  --force                                       restart and stop past min_available (never protection)
   --token, --api-url, --profile, --json, --output, --query   as for other commands
 `, prog)
 }

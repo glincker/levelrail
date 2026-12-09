@@ -178,9 +178,11 @@ export function deleteProject(args: CascadeDeleteArgs): Promise<void> {
 async function projectLifecycleAction(
   id: string,
   action: 'stop' | 'start',
+  force?: boolean,
 ): Promise<ProjectLifecycleResult> {
+  const query = force ? '?force=true' : ''
   const res = await fetch(
-    `/api/v1/projects/${encodeURIComponent(id)}/${action}`,
+    `/api/v1/projects/${encodeURIComponent(id)}/${action}${query}`,
     { method: 'POST' },
   )
   if (!res.ok) {
@@ -192,11 +194,21 @@ async function projectLifecycleAction(
   return (await res.json()) as ProjectLifecycleResult
 }
 
-export function stopProject(id: string): Promise<ProjectLifecycleResult> {
-  return projectLifecycleAction(id, 'stop')
+interface ProjectLifecycleVars {
+  id: string
+  force?: boolean
 }
 
-export function startProject(id: string): Promise<ProjectLifecycleResult> {
+export function stopProject({
+  id,
+  force,
+}: ProjectLifecycleVars): Promise<ProjectLifecycleResult> {
+  return projectLifecycleAction(id, 'stop', force)
+}
+
+export function startProject({
+  id,
+}: ProjectLifecycleVars): Promise<ProjectLifecycleResult> {
   return projectLifecycleAction(id, 'start')
 }
 
@@ -204,7 +216,7 @@ function useProjectLifecycleMutation(mutationFn: typeof stopProject) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onSuccess: (_data, id) => {
+    onSuccess: (_data, { id }) => {
       void queryClient.invalidateQueries({ queryKey: projectKeys.detail(id) })
       void queryClient.invalidateQueries({ queryKey: appKeys.list() })
       void queryClient.invalidateQueries({ queryKey: databaseKeys.list() })
@@ -224,11 +236,16 @@ export function useStartProject() {
 // every app filed under this project to have its running container
 // recreated with no image change, the project-scoped counterpart of
 // restartApp (queries/apps.ts). No request body.
-export async function restartProject(
-  id: string,
-): Promise<ProjectRestartResponse> {
+export async function restartProject({
+  id,
+  force,
+}: {
+  id: string
+  force?: boolean
+}): Promise<ProjectRestartResponse> {
+  const query = force ? '?force=true' : ''
   const res = await fetch(
-    `/api/v1/projects/${encodeURIComponent(id)}/restart`,
+    `/api/v1/projects/${encodeURIComponent(id)}/restart${query}`,
     {
       method: 'POST',
     },

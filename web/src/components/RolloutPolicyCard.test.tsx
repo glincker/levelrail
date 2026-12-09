@@ -51,6 +51,49 @@ describe('RolloutPolicyCard', () => {
       ),
     )
   })
+  it('keeps the timing fields when saving another field', async () => {
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
+      Promise.resolve(
+        init?.method === 'PUT'
+          ? json({})
+          : json({
+              app: 'web',
+              strategy: 'rolling',
+              replicas: 3,
+              policy: {
+                max_surge: '1',
+                progress_deadline: '10m',
+                min_ready: '30s',
+                drain_delay: '5s',
+              },
+              progress: null,
+            }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RolloutPolicyCard appName="web" />
+      </QueryClientProvider>,
+    )
+    const surge = await waitFor(() => {
+      const el = document.getElementById('rollout-max_surge')
+      if (!el) throw new Error('not rendered')
+      return el
+    })
+    await userEvent.clear(surge)
+    await userEvent.type(surge, '2')
+    await userEvent.click(screen.getByRole('button', { name: /save/i }))
+    await waitFor(() => {
+      const put = fetchMock.mock.calls.find(([, i]) => i?.method === 'PUT')
+      expect(JSON.parse(put?.[1]?.body as string)).toEqual({
+        max_surge: '2',
+        progress_deadline: '10m',
+        min_ready: '30s',
+        drain_delay: '5s',
+      })
+    })
+  })
   it('does not carry one app draft into another app', async () => {
     const fetchMock = vi.fn((url: string) =>
       Promise.resolve(

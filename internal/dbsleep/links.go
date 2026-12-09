@@ -191,3 +191,19 @@ func (s *Service) Dependents(ctx context.Context, name string) ([]string, error)
 	}
 	return links, nil
 }
+
+// LinksAmong splits apps, running or not, into those that reach the database and those
+// that cannot be shown not to.
+func (s *Service) LinksAmong(ctx context.Context, name string, apps []store.DesiredService) (linkedApps, unknownApps []string, err error) {
+	all := *s
+	all.Assume = nil
+	apps = slices.Clone(apps)
+	for i := range apps {
+		apps[i].Suspended = false
+	}
+	linkedApps, unknownApps, err = all.runningLinks(ctx, name, apps)
+	if err != nil {
+		return nil, nil, fmt.Errorf("dbsleep: links of %q: %w", name, err)
+	}
+	return linkedApps, unknownApps, nil
+}

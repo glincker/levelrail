@@ -577,7 +577,7 @@
   "rolloutPolicy": {
     "title": "Rolling update budget",
     "infoLabel": "About the rolling update budget",
-    "infoBody": "Values are a count or a percentage, such as 1 or 25%. Leave a field empty to use the server default.",
+    "infoBody": "Replica fields take a count or a percentage, such as 1 or 25%. Timing fields take a duration, such as 30s or 10m. Leave a field empty to use the server default.",
     "hint": "How many replicas may be added or unavailable while a new release rolls out. Same block as rollout in app.yaml.",
     "max_surge": "Max surge",
     "max_unavailable": "Max unavailable",
@@ -593,8 +593,14 @@
     "error": {
       "format": "Use a whole number or a percent, such as 1 or 25%.",
       "percent": "A percent must be between 0% and 100%.",
-      "bothZero": "Max surge and max unavailable can't both be 0, or the rollout could never progress."
-    }
+      "bothZero": "Max surge and max unavailable can't both be 0, or the rollout could never progress.",
+      "duration": "Use a duration, such as 30s or 10m."
+    },
+    "progress_deadline": "Progress deadline",
+    "min_ready": "Min ready",
+    "drain_delay": "Drain delay",
+    "durationPlaceholder": "e.g. 30s or 10m",
+    "durationFormat": "A duration (30s, 10m)"
   },
   "page": {
     "title": "Deployments",

@@ -583,7 +583,7 @@
   "rolloutPolicy": {
     "title": "Budget de mise à jour progressive",
     "infoLabel": "À propos du budget de mise à jour progressive",
-    "infoBody": "Les valeurs sont un nombre ou un pourcentage, comme 1 ou 25 %. Laissez un champ vide pour utiliser la valeur par défaut du serveur.",
+    "infoBody": "Les champs de réplicas acceptent un nombre ou un pourcentage, par exemple 1 ou 25%. Les champs de temps acceptent une durée, par exemple 30s ou 10m. Laissez un champ vide pour utiliser la valeur du serveur.",
     "hint": "Combien de réplicas peuvent être ajoutés ou indisponibles pendant le déploiement d'une nouvelle version. Même bloc que rollout dans app.yaml.",
     "max_surge": "Surcharge max",
     "max_unavailable": "Indisponibles max",
@@ -599,8 +599,14 @@
     "error": {
       "format": "Utilisez un nombre entier ou un pourcentage, comme 1 ou 25 %.",
       "percent": "Un pourcentage doit être compris entre 0 % et 100 %.",
-      "bothZero": "La surcharge max et les indisponibles max ne peuvent pas être tous deux à 0, sinon le déploiement ne pourrait jamais progresser."
-    }
+      "bothZero": "La surcharge max et les indisponibles max ne peuvent pas être tous deux à 0, sinon le déploiement ne pourrait jamais progresser.",
+      "duration": "Saisissez une durée, par exemple 30s ou 10m."
+    },
+    "progress_deadline": "Délai de progression",
+    "min_ready": "Durée prête minimale",
+    "drain_delay": "Délai de drainage",
+    "durationPlaceholder": "p. ex. 30s ou 10m",
+    "durationFormat": "Une durée (30s, 10m)"
   },
   "page": {
     "title": "Deploys",

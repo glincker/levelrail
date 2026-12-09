@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -49,12 +50,17 @@ function Summary({ result }: { result: BulkResponse }) {
           {attention.slice(0, MAX_LISTED).map((r) => (
             <li
               key={r.name}
-              className="flex items-center justify-between gap-2"
+              className="flex flex-wrap items-center justify-between gap-x-2"
             >
               <span className="truncate">{r.name}</span>
               <Badge variant={badgeTone(r.status)}>
                 {t(`status.${r.status}`)}
               </Badge>
+              {r.message ? (
+                <span className="w-full text-xs text-muted-foreground">
+                  {r.message}
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -82,6 +88,7 @@ export function BulkAppActionDialog({
   const [previewed, setPreviewed] = useState<BulkResponse | null>(null)
   const [done, setDone] = useState<BulkResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [force, setForce] = useState(false)
 
   const wouldRun = previewed?.counts.would_apply ?? 0
   const canApply = wouldRun > 0 && !done
@@ -91,6 +98,7 @@ export function BulkAppActionDialog({
       setPreviewed(null)
       setDone(null)
       setError(null)
+      setForce(false)
     }
     onOpenChange(next)
   }
@@ -103,6 +111,7 @@ export function BulkAppActionDialog({
         names,
         dry_run: dryRun,
         confirm_count: names.length,
+        force,
       },
       {
         onSuccess: (res) => {
@@ -138,6 +147,19 @@ export function BulkAppActionDialog({
         </DialogHeader>
         {done ? <Summary result={done} /> : null}
         {!done && previewed ? <Summary result={previewed} /> : null}
+        {action === 'restart' && !done ? (
+          <label className="flex items-start gap-2 text-sm">
+            <Checkbox
+              checked={force}
+              disabled={mutation.isPending}
+              onCheckedChange={(next) => {
+                setPreviewed(null)
+                setForce(next)
+              }}
+            />
+            {t('appAction.force')}
+          </label>
+        ) : null}
         {error ? (
           <Alert variant="destructive">
             <AlertDescription>{error}</AlertDescription>

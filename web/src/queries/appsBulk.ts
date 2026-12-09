@@ -32,6 +32,8 @@ export interface BulkRequest {
   nano_cpus?: number
   env_key?: string
   env_value?: string
+  /** restart and stop: go past min_available budgets, sent as ?force=true. */
+  force?: boolean
 }
 
 export interface BulkAppResult {
@@ -50,10 +52,11 @@ export interface BulkResponse {
 }
 
 export async function postBulk(req: BulkRequest): Promise<BulkResponse> {
-  const res = await fetch('/api/v1/apps/bulk', {
+  const { force, ...body } = req
+  const res = await fetch(`/api/v1/apps/bulk${force ? '?force=true' : ''}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
+    body: JSON.stringify(body),
   })
   if (!res.ok) {
     throw new ApiError(

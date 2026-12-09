@@ -57,7 +57,8 @@
       "not_found": "Não encontrado",
       "skipped": "Ignorado",
       "error": "Falhou"
-    }
+    },
+    "force": "Incluir também apps que ficariam abaixo do mínimo de réplicas disponíveis (apps protegidos continuam ignorados)"
   },
   "description": "Descrição: {{text}}",
   "card": {

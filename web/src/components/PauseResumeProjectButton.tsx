@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PauseGlassIcon, PlayGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useStartProject, useStopProject } from '../queries/projects'
+import type { ProjectLifecycleResult } from '../types/projectDetail'
+import { SkippedAppsDialog } from './RestartProjectButton'
 
 // One project's pause/resume actions: stop or start every app and
 // database filed under it in one call (POST /api/v1/projects/{id}/stop
@@ -23,6 +26,38 @@ export function PauseResumeProjectButton({
   const { t } = useTranslation('projectClone')
   const stopProject = useStopProject()
   const startProject = useStartProject()
+  const { t: tr } = useTranslation('resources')
+  const [skipped, setSkipped] = useState<
+    (NonNullable<ProjectLifecycleResult['skipped_apps']>[number] & {
+      database?: boolean
+    })[]
+  >([])
+  const [forced, setForced] = useState(false)
+
+  function stop(force: boolean) {
+    stopProject.mutate(
+      { id, force },
+      {
+        onSuccess: (result) => {
+          setForced(force)
+          setSkipped([
+            ...(result.skipped_apps ?? []),
+            ...(result.skipped_databases ?? []).map((d) => ({
+              ...d,
+              database: true,
+            })),
+          ])
+          toast.add({
+            title: `Stopping "${name}": ${result.succeeded_apps.length} app(s), ${result.succeeded_databases.length} database(s).`,
+            type: 'success',
+          })
+        },
+        onError: (error) => {
+          toast.add({ title: error.message, type: 'error' })
+        },
+      },
+    )
+  }
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -30,19 +65,7 @@ export function PauseResumeProjectButton({
         variant="outline"
         size="sm"
         disabled={stopProject.isPending}
-        onClick={() => {
-          stopProject.mutate(id, {
-            onSuccess: (result) => {
-              toast.add({
-                title: `Stopping "${name}": ${result.succeeded_apps.length} app(s), ${result.succeeded_databases.length} database(s).`,
-                type: 'success',
-              })
-            },
-            onError: (error) => {
-              toast.add({ title: error.message, type: 'error' })
-            },
-          })
-        }}
+        onClick={() => stop(false)}
       >
         <PauseGlassIcon className="size-5" aria-hidden="true" />
         {stopProject.isPending ? 'Stopping...' : 'Stop project'}
@@ -52,22 +75,34 @@ export function PauseResumeProjectButton({
         size="sm"
         disabled={startProject.isPending}
         onClick={() => {
-          startProject.mutate(id, {
-            onSuccess: (result) => {
-              toast.add({
-                title: `Starting "${name}": ${result.succeeded_apps.length} app(s), ${result.succeeded_databases.length} database(s).`,
-                type: 'success',
-              })
+          startProject.mutate(
+            { id },
+            {
+              onSuccess: (result) => {
+                toast.add({
+                  title: `Starting "${name}": ${result.succeeded_apps.length} app(s), ${result.succeeded_databases.length} database(s).`,
+                  type: 'success',
+                })
+              },
+              onError: (error) => {
+                toast.add({ title: error.message, type: 'error' })
+              },
             },
-            onError: (error) => {
-              toast.add({ title: error.message, type: 'error' })
-            },
-          })
+          )
         }}
       >
         <PlayGlassIcon className="size-5" aria-hidden="true" />
         {startProject.isPending ? 'Starting...' : 'Start project'}
       </Button>
+      <SkippedAppsDialog
+        skipped={skipped}
+        title={tr('projectRestart.stopSkippedTitle')}
+        description={tr('projectRestart.stopSkippedDescription')}
+        forceLabel={tr('projectRestart.stopForce')}
+        pending={stopProject.isPending}
+        onForce={forced ? undefined : () => stop(true)}
+        onClose={() => setSkipped([])}
+      />
       <p className="basis-full text-xs text-muted-foreground">
         {t('lifecycleDatabaseHint')}
       </p>

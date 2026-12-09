@@ -76,7 +76,8 @@
     "summaryDone": "Done: {{done}} started, {{skipped}} skipped, {{blocked}} blocked.",
     "failed": "The action could not be previewed or applied.",
     "restartToast": "Restarting {{count}} apps",
-    "redeployToast": "Redeploying {{count}} apps"
+    "redeployToast": "Redeploying {{count}} apps",
+    "force": "Also act on apps that would drop below their minimum available replicas (protected apps stay skipped)"
   },
   "status": {
     "ok": "Changed",
@@ -217,5 +218,19 @@
         "error": "Error"
       }
     }
+  },
+  "projectRestart": {
+    "button": "Restart all",
+    "pending": "Restarting...",
+    "none": "No apps to restart in this project.",
+    "started": "Apps restarting: {{restarted}}",
+    "failed": "Apps restarting: {{restarted}}. Failed: {{names}}",
+    "skippedTitle": "Some apps were skipped",
+    "skippedDescription": "These apps were left running. Restarting anyway overrides availability budgets, never app protection.",
+    "force": "Restart anyway",
+    "stopSkippedDescription": "These were left running. Stopping anyway overrides availability budgets, never app protection.",
+    "stopForce": "Stop anyway",
+    "stopSkippedTitle": "Some resources were left running",
+    "skippedDatabase": "Database {{name}}"
   }
 }

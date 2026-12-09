@@ -75,7 +75,8 @@
     "summaryDone": "完成：{{done}} 个已开始，{{skipped}} 个已跳过，{{blocked}} 个被阻止。",
     "failed": "无法预览或应用此操作。",
     "restartToast": "正在重启 {{count}} 个应用",
-    "redeployToast": "正在重新部署 {{count}} 个应用"
+    "redeployToast": "正在重新部署 {{count}} 个应用",
+    "force": "同时处理会低于最小可用副本数的应用（受保护的应用仍会跳过）"
   },
   "status": {
     "ok": "已更改",
@@ -215,5 +216,19 @@
         "error": "错误"
       }
     }
+  },
+  "projectRestart": {
+    "button": "全部重启",
+    "pending": "正在重启...",
+    "none": "此项目没有可重启的应用。",
+    "started": "正在重启的应用：{{restarted}}",
+    "failed": "正在重启的应用：{{restarted}}。失败：{{names}}",
+    "skippedTitle": "部分应用已跳过",
+    "skippedDescription": "这些应用仍在运行。强制重启会忽略可用性预算，但不会忽略应用保护。",
+    "force": "仍然重启",
+    "stopSkippedDescription": "以下资源仍在运行。强制停止会忽略可用性预算，但不会忽略应用保护。",
+    "stopForce": "仍然停止",
+    "stopSkippedTitle": "部分资源仍在运行",
+    "skippedDatabase": "数据库 {{name}}"
   }
 }

@@ -351,6 +351,21 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 		}
 		return bulkAppResult{Name: name, Status: status, Message: msg, Before: before, After: after}
 	}
+	// Checked before the dry run so a preview shows the same skips as the real run.
+	if req.Action == bulkActionRestart || req.Action == bulkActionStop {
+		action := disruptionRestart
+		if req.Action == bulkActionStop {
+			action = disruptionStop
+		}
+		reason, err := rt.restartGuard(r, *svc, action)
+		if err != nil {
+			rt.logger.Error("api: bulk apps: protection check failed", slog.String("error", err.Error()), slog.String("name", name))
+			return bulkAppResult{Name: name, Status: bulkStatusError, Message: "protection check failed"}
+		}
+		if reason != "" {
+			return bulkAppResult{Name: name, Status: bulkStatusSkipped, Message: reason}
+		}
+	}
 	if req.DryRun {
 		return bulkAppResult{Name: name, Status: bulkStatusWouldRun, Message: req.Action}
 	}
@@ -380,13 +395,6 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 		}
 		contractDone()
 	case bulkActionRestart:
-		if prot, ok := rt.apps.(appProtectionStore); ok {
-			if p, err := prot.GetAppProtection(ctx, svc.Name); err != nil {
-				return fail("protection check", err)
-			} else if p != nil {
-				return bulkStatusSkipped, "app is protected: " + p.Reason
-			}
-		}
 		if err := rt.apps.RestartService(ctx, svc.Name); err != nil {
 			return fail("restart", err)
 		}

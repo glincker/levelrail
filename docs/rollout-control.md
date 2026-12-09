@@ -138,6 +138,25 @@ the app up first, wait for its replicas to be ready, or lower
 `rollout.min_available` in app.yaml. To go ahead anyway, call the API
 with `?force=true`.
 
+Restarting or stopping a whole project (`apps projects restart`,
+`apps projects stop`) or several apps at once (`apps bulk restart`,
+`apps bulk stop`) skips any app over its budget and says why. `--force` overrides the budget. A
+protected app is always skipped, so remove its protection first.
+
+A project stop also keeps up any database used by an app it left running, through an
+attachment, a connection variable or a value that names it. When that cannot be ruled
+out for such an app (for example it reads external secrets), the database stays up.
+
+## Changing the policy of a running app
+
+```bash
+lrail rollout set web --progress-deadline 10m --min-ready 30s --drain-delay 5s
+lrail rollout set web --min-available ""   # back to the server default
+```
+
+Flags you leave out keep their saved value. The same six fields are in the
+dashboard's rolling update budget card.
+
 ## Watching a rollout
 
 ```bash

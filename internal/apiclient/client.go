@@ -3346,10 +3346,14 @@ func (c *Client) DeleteProjectCascade(ctx context.Context, id string) (CascadeDe
 // RestartProject calls POST /api/v1/projects/{id}/restart: force every
 // app filed under this project to have its running container recreated
 // with no image change (internal/api/project_restart.go's own
-// handleRestartProject). No request body.
-func (c *Client) RestartProject(ctx context.Context, id string) (ProjectRestartResponse, error) {
+// handleRestartProject). No request body; force overrides disruption budgets.
+func (c *Client) RestartProject(ctx context.Context, id string, force bool) (ProjectRestartResponse, error) {
 	var out ProjectRestartResponse
-	err := c.do(ctx, http.MethodPost, projectPath(id)+"/restart", nil, &out)
+	path := projectPath(id) + "/restart"
+	if force {
+		path += "?force=true"
+	}
+	err := c.do(ctx, http.MethodPost, path, nil, &out)
 	return out, err
 }
 
@@ -3370,10 +3374,14 @@ func (c *Client) SetProjectEnv(ctx context.Context, id string, vars map[string]s
 
 // StopProject calls POST /api/v1/projects/{id}/stop: suspends every app
 // and database filed under the project, mirroring StopApp's own single-
-// resource shape at the project scope.
-func (c *Client) StopProject(ctx context.Context, id string) (ProjectLifecycleResult, error) {
+// resource shape at the project scope. force goes past min_available.
+func (c *Client) StopProject(ctx context.Context, id string, force bool) (ProjectLifecycleResult, error) {
 	var out ProjectLifecycleResult
-	err := c.do(ctx, http.MethodPost, projectPath(id)+"/stop", nil, &out)
+	path := projectPath(id) + "/stop"
+	if force {
+		path += "?force=true"
+	}
+	err := c.do(ctx, http.MethodPost, path, nil, &out)
 	return out, err
 }
 

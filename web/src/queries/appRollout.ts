@@ -12,6 +12,9 @@ export interface RolloutPolicy {
   max_surge?: string
   max_unavailable?: string
   min_available?: string
+  progress_deadline?: string
+  min_ready?: string
+  drain_delay?: string
 }
 
 export interface RolloutResolved {

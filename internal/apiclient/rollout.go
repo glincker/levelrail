@@ -31,9 +31,12 @@ type RolloutResource struct {
 	Strategy string `json:"strategy"`
 	Replicas int    `json:"replicas"`
 	Policy   struct {
-		MaxSurge       string `json:"max_surge,omitempty"`
-		MaxUnavailable string `json:"max_unavailable,omitempty"`
-		MinAvailable   string `json:"min_available,omitempty"`
+		MaxSurge         string `json:"max_surge,omitempty"`
+		MaxUnavailable   string `json:"max_unavailable,omitempty"`
+		MinAvailable     string `json:"min_available,omitempty"`
+		ProgressDeadline string `json:"progress_deadline,omitempty"`
+		MinReady         string `json:"min_ready,omitempty"`
+		DrainDelay       string `json:"drain_delay,omitempty"`
 	} `json:"policy"`
 	Resolved struct {
 		MaxSurge       int `json:"max_surge"`
@@ -43,11 +46,15 @@ type RolloutResource struct {
 	Progress *RolloutProgress `json:"progress"`
 }
 
-// PutRolloutRequest is the PUT /api/v1/apps/{name}/rollout body.
+// PutRolloutRequest is the PUT /api/v1/apps/{name}/rollout body. Timing fields
+// are always sent, so an empty one clears the saved value.
 type PutRolloutRequest struct {
-	MaxSurge       string `json:"max_surge,omitempty"`
-	MaxUnavailable string `json:"max_unavailable,omitempty"`
-	MinAvailable   string `json:"min_available,omitempty"`
+	MaxSurge         string `json:"max_surge,omitempty"`
+	MaxUnavailable   string `json:"max_unavailable,omitempty"`
+	MinAvailable     string `json:"min_available,omitempty"`
+	ProgressDeadline string `json:"progress_deadline"`
+	MinReady         string `json:"min_ready"`
+	DrainDelay       string `json:"drain_delay"`
 }
 
 // PutRollout calls PUT /api/v1/apps/{name}/rollout.
