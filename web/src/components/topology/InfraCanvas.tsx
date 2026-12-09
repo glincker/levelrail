@@ -5,7 +5,8 @@ import {
   MinimizeGlassIcon,
   RotateCcwGlassIcon,
   ServerGlassIcon,
-  SearchGlassIcon,
+  MinusGlassIcon,
+  PlusGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { ProjectTopologyGraph } from '../../types/projectTopology'
@@ -146,27 +147,30 @@ export function InfraCanvas({
       <div
         role="toolbar"
         aria-label={t('toolbar.label')}
-        className="absolute bottom-3 left-3 flex items-center gap-1 rounded-lg border border-border bg-card p-1"
+        className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1"
       >
         <Button
           variant="ghost"
           size="icon"
+          className="max-sm:size-11"
           onClick={() => c.zoomBy(1.2)}
           aria-label={t('toolbar.zoomIn')}
         >
-          <SearchGlassIcon className="size-5" aria-hidden="true" />
+          <PlusGlassIcon className="size-5" aria-hidden="true" />
         </Button>
         <Button
           variant="ghost"
           size="icon"
+          className="max-sm:size-11"
           onClick={() => c.zoomBy(1 / 1.2)}
           aria-label={t('toolbar.zoomOut')}
         >
-          <SearchGlassIcon className="size-5" aria-hidden="true" />
+          <MinusGlassIcon className="size-5" aria-hidden="true" />
         </Button>
         <Button
           variant="ghost"
           size="icon"
+          className="max-sm:size-11"
           onClick={c.fit}
           aria-label={t('toolbar.fit')}
         >
@@ -175,6 +179,7 @@ export function InfraCanvas({
         <Button
           variant="ghost"
           size="icon"
+          className="max-sm:size-11"
           onClick={c.resetLayout}
           aria-label={t('toolbar.resetLayout')}
         >
@@ -186,6 +191,7 @@ export function InfraCanvas({
           <Button
             variant={showInfra ? 'secondary' : 'ghost'}
             size="sm"
+            className="max-sm:h-11"
             aria-pressed={showInfra}
             onClick={() => setShowInfra((v) => !v)}
           >
@@ -196,7 +202,10 @@ export function InfraCanvas({
         <Suspense fallback={null}>
           <TopologyExportMenu projectId={projectId} />
         </Suspense>
-        <span className="px-2 text-xs text-muted-foreground" aria-live="polite">
+        <span
+          className="whitespace-nowrap px-2 text-xs text-muted-foreground"
+          aria-live="polite"
+        >
           {t('toolbar.zoomLevel', { percent: Math.round(c.view.scale * 100) })}
         </span>
       </div>

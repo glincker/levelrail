@@ -36,7 +36,7 @@ export const MIN_SCALE = 0.15
 export const MAX_SCALE = 2.5
 
 const COLUMN_GAP = 96
-const ROW_GAP = 28
+const ROW_GAP = 44
 const ROWS_PER_COLUMN = 12
 const COLUMN_ORDER: ProjectTopologyNodeKind[] = [
   'domain',
