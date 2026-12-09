@@ -46,5 +46,80 @@
   "readOnly": "ro",
   "limitsValue": "{{cpu}} CPU, {{memory}}",
   "noLimit": "Sem limite",
-  "usage": "{{used}} de {{limit}}"
+  "usage": "{{used}} de {{limit}}",
+  "changes": {
+    "title": "Arquivos alterados",
+    "description": "Compara os containers em execução com a imagem. Apenas caminhos, nunca o conteúdo.",
+    "check": "Procurar arquivos alterados",
+    "again": "Verificar novamente",
+    "checking": "Comparando arquivos com a imagem",
+    "checkedAt": "Verificado às {{time}}",
+    "noRunning": "Nenhum container em execução para comparar.",
+    "remote": "Ainda sem suporte para apps em nós remotos.",
+    "replaced": "Os containers foram substituídos depois desta verificação. Verifique novamente.",
+    "investigate": "Investigue primeiro: reiniciar remove estes containers e as evidências. Isso não limpa volumes nem fecha o caminho de entrada.",
+    "incompleteTitle": "Verificação incompleta",
+    "incompleteBody": "Parte das diferenças não foi examinada. Não entenda isso como tudo certo.",
+    "nothingTitle": "Nada sinalizado",
+    "nothingBody": "Memória, volumes, arquivos restaurados e o host não são verificados, então isso não descarta uma invasão.",
+    "restart": "Reiniciar para substituir containers",
+    "truncated": "Lista truncada",
+    "flagged_one": "{{count}} alteração sinalizada",
+    "flagged_many": "{{count}} alterações sinalizadas",
+    "flagged_other": "{{count}} alterações sinalizadas",
+    "total_one": "{{count}} caminho alterado",
+    "total_many": "{{count}} caminhos alterados",
+    "total_other": "{{count}} caminhos alterados",
+    "noise_one": "{{count}} de rotina, nome oculto",
+    "noise_many": "{{count}} de rotina, nomes ocultos",
+    "noise_other": "{{count}} de rotina, nomes ocultos",
+    "unchecked_one": "{{count}} não verificado",
+    "unchecked_many": "{{count}} não verificados",
+    "unchecked_other": "{{count}} não verificados",
+    "omitted_one": "{{count}} não listado",
+    "omitted_many": "{{count}} não listados",
+    "omitted_other": "{{count}} não listados",
+    "other_one": "{{count}} outra alteração",
+    "other_many": "{{count}} outras alterações",
+    "other_other": "{{count}} outras alterações",
+    "kind": {
+      "added": "Adicionado",
+      "modified": "Modificado",
+      "deleted": "Excluído"
+    },
+    "reason": {
+      "executable": "Executável",
+      "setuid": "Roda com privilégios elevados",
+      "symlink": "Link para local de risco",
+      "modified_file": "Arquivo da imagem alterado",
+      "added_code": "Novo arquivo de código",
+      "system_binary": "Programa do sistema",
+      "system_library": "Biblioteca do sistema",
+      "credential_file": "Contas ou acesso SSH",
+      "scheduled_job": "Tarefa agendada"
+    }
+  },
+  "helpers": {
+    "title": "Etapas de inicialização e sidecars",
+    "note": "O estado do contêiner não está disponível no nó deste app.",
+    "kind": {
+      "init": "etapa de inicialização",
+      "sidecar": "sidecar"
+    },
+    "state": {
+      "running": "em execução",
+      "exited": "encerrado",
+      "succeeded": "concluído",
+      "failed": "falhou",
+      "not_run": "não executado",
+      "missing": "sem contêiner",
+      "unknown": "desconhecido"
+    },
+    "exit": "saída {{code}}",
+    "oom": "sem memória",
+    "restarts": "{{total}} reinicializações",
+    "logs": "Logs",
+    "loading": "Carregando logs",
+    "empty": "Nenhuma saída de log mantida para este contêiner."
+  }
 }

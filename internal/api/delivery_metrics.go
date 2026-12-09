@@ -68,8 +68,7 @@ func parseDeliveryWindow(raw string, maxWindow time.Duration) (time.Duration, er
 	return d, nil
 }
 
-// handleDeliveryMetrics handles GET /api/v1/delivery-metrics, over the apps
-// the caller can read, narrowed by ?project and ?environment. AbilityRead.
+// handleDeliveryMetrics reports delivery metrics over the apps you can read, narrowed by ?project and ?environment.
 func (rt *Router) handleDeliveryMetrics(w http.ResponseWriter, r *http.Request) {
 	fs, ok := rt.apps.(appFilterStore)
 	if !ok {

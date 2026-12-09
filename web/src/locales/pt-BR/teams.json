@@ -148,7 +148,8 @@
     "readOnly": "Somente administradores e proprietários da equipe podem alterar estes limites.",
     "live": "Em uso agora: {{live}} de {{reserved}} reservados ({{sampled}} de {{total}} apps informando)",
     "liveOfReserved": "{{percent}}% do reservado",
-    "liveLabel": "{{resource}} em uso agora"
+    "liveLabel": "{{resource}} em uso agora",
+    "environmentHint": "Limites para tudo o que está neste ambiente, além dos limites do projeto e da equipe. Vale o teto mais baixo."
   },
   "errors": {
     "generic": "A requisição falhou: {{message}}"
@@ -171,5 +172,19 @@
       "read_sensitive": "Read secrets",
       "write_sensitive": "Write secrets"
     }
+  },
+  "envDefaults": {
+    "title": "Padrões para novos apps",
+    "hint": "Os apps criados aqui sem recursos próprios herdam estes limites e requisições. Os valores do app sempre prevalecem, e o teto de cota mais baixo continua valendo. 0 significa sem padrão.",
+    "fields": {
+      "memory_mb": "Limite de memória (MB)",
+      "cpu": "Limite de CPU (núcleos)",
+      "request_memory_mb": "Requisição de memória (MB)",
+      "request_cpu": "Requisição de CPU (núcleos)"
+    },
+    "save": "Salvar padrões",
+    "clear": "Limpar padrões",
+    "saved": "Padrões do ambiente salvos",
+    "cleared": "Padrões do ambiente limpos"
   }
 }

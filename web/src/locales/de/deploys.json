@@ -334,11 +334,20 @@
       "updated": "Leerlaufzeit aktualisiert.",
       "errorTitle": "Einstellung für den Ruhezustand fehlgeschlagen",
       "holdUpdated": "Funktionsmodus aktualisiert.",
+      "modeUpdated": "Ruhezustand-Modus aktualisiert.",
       "portWakeUpdated": "Aufwecken über Port aktualisiert.",
-      "ignoreUpdated": "Ignorierte Pfade aktualisiert."
+      "ignoreUpdated": "Ignorierte Pfade aktualisiert.",
+      "screenUpdated": "Aufwachseite aktualisiert.",
+      "profileApplied": "Voreinstellung angewendet."
+    },
+    "mode": {
+      "title": "Ruhezustand-Modus",
+      "help": "Tief entfernt die Container und gibt ihren Speicher frei. Nickerchen pausiert sie: Das Aufwachen dauert fast keine Zeit und verbraucht keine CPU. Eine App im Nickerchen gibt ihren Speicher nur frei, wenn der Host Swap hat; ohne Swap behält sie ihn. Andere Apps, die eine App im Nickerchen über das private Netzwerk aufrufen, warten bis zu ihrem eigenen Timeout.",
+      "deep": "Tief",
+      "nap": "Nickerchen"
     },
     "holdLabel": "Anfragen beim Aufwachen zurückhalten (Funktionsmodus)",
-    "holdHelp": "Eine Anfrage, die eintrifft, während die App im Ruhezustand ist, wartet auf ihren Start und wird dann wiedergegeben, statt eine Aufwachseite zu zeigen. Verwenden Sie dies für API-Aufrufer.",
+    "holdHelp": "Eine Anfrage, die eintrifft, während die App im Ruhezustand ist, wartet auf ihren Start und wird dann wiedergegeben. Verwenden Sie dies für API-Aufrufer; es gelten auch die Funktionslimits.",
     "holdAriaLabel": "Anfragen beim Aufwachen zurückhalten",
     "badgeAsleep": "Im Ruhezustand",
     "fleetTitle": "Ruhende Apps",
@@ -408,6 +417,23 @@
       "remove": "{{path}} entfernen",
       "addLabel": "Zu ignorierender Pfad",
       "add": "Hinzufügen"
+    },
+    "screen": {
+      "title": "Aufwachseite",
+      "auto": "Auto",
+      "never": "Nie",
+      "always": "Immer",
+      "help": {
+        "auto": "Der Browser eines Besuchers wartet auf die App und lädt dann die Seite. Langsame Aufwachvorgänge zeigen stattdessen eine Aufwachseite.",
+        "never": "Seitenaufrufe warten auf die echte App. Andere Anfragen warten kurz und werden dann aufgefordert, es erneut zu versuchen.",
+        "always": "Ein Browser erhält die Aufwachseite sofort und lädt sie neu, bis die App bereit ist."
+      }
+    },
+    "profiles": {
+      "title": "Voreinstellungen",
+      "help": "Eine Produktions-App geht ins Nickerchen und zeigt nie die Aufwachseite. Eine interne App schläft tief und zeigt die Aufwachseite.",
+      "production": "Produktions-App",
+      "internal": "Interne App"
     }
   },
   "releaseNotes": {
@@ -551,7 +577,7 @@
   "rolloutPolicy": {
     "title": "Budget für Rolling-Updates",
     "infoLabel": "Zum Budget für Rolling-Updates",
-    "infoBody": "Werte sind eine Anzahl oder ein Prozentsatz, etwa 1 oder 25%. Lassen Sie ein Feld leer, um den Serverstandard zu verwenden.",
+    "infoBody": "Replikatfelder erwarten eine Anzahl oder einen Prozentwert, etwa 1 oder 25%. Zeitfelder erwarten eine Dauer, etwa 30s oder 10m. Ein leeres Feld nutzt den Serverstandard.",
     "hint": "Wie viele Replikate hinzukommen oder nicht verfügbar sein dürfen, während ein neues Release ausgerollt wird. Derselbe Block wie rollout in app.yaml.",
     "max_surge": "Max. Überhang",
     "max_unavailable": "Max. nicht verfügbar",
@@ -567,8 +593,14 @@
     "error": {
       "format": "Verwenden Sie eine ganze Zahl oder einen Prozentsatz, etwa 1 oder 25%.",
       "percent": "Ein Prozentsatz muss zwischen 0% und 100% liegen.",
-      "bothZero": "Max. Überhang und max. nicht verfügbar dürfen nicht beide 0 sein, sonst könnte das Rollout nie vorankommen."
-    }
+      "bothZero": "Max. Überhang und max. nicht verfügbar dürfen nicht beide 0 sein, sonst könnte das Rollout nie vorankommen.",
+      "duration": "Geben Sie eine Dauer an, etwa 30s oder 10m."
+    },
+    "progress_deadline": "Fortschrittsfrist",
+    "min_ready": "Mindestzeit bereit",
+    "drain_delay": "Drain-Verzögerung",
+    "durationPlaceholder": "z. B. 30s oder 10m",
+    "durationFormat": "Eine Dauer (30s, 10m)"
   },
   "page": {
     "title": "Deployments",

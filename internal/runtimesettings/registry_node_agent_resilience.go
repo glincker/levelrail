@@ -1,6 +1,10 @@
 package runtimesettings
 
-import "github.com/glincker/levelrail/internal/updatewindow"
+import (
+	"time"
+
+	"github.com/glincker/levelrail/internal/updatewindow"
+)
 
 // Agent offline buffer and self-update health limits.
 const (
@@ -19,6 +23,11 @@ const (
 	KeyAgentUpdateRollout      = "nodes.agent_update_rollout"
 	KeyNodeDrainStallSeconds   = "nodes.drain_stall_seconds"
 	KeyAgentFenceRequired      = "agent.fence_required"
+	KeyAgentReadTimeout        = "nodes.agent_read_timeout"
+	KeyAgentCallTimeout        = "nodes.agent_call_timeout"
+	KeyAgentSlowRetry          = "nodes.agent_slow_retry"
+	KeyAgentSlowTripAfter      = "nodes.agent_slow_trip_after"
+	KeyStaleRouteMaxAge        = "nodes.stale_route_max_age"
 	agentBufferItemsCeiling    = 100000
 	agentBufferBytesCeiling    = 256 << 20
 	agentUpdateFailuresCeiling = 20
@@ -122,5 +131,35 @@ func init() {
 		Env: "APP_NODE_DRAIN_STALL_SECONDS", Apply: ApplyLive, CheckValue: intRangeCheck(30, 86400),
 		Title:       "Node drain stall seconds",
 		Description: "Seconds a running node drain may go without progress before it is shown as stalled, from 30 to 86400.",
+	})
+	Register(Definition{
+		Key: KeyAgentReadTimeout, Category: CategoryObservability, Kind: KindDuration, Default: "20s",
+		Env: "APP_AGENT_READ_TIMEOUT", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Second, 10*time.Minute),
+		Title:       "Node lookup timeout",
+		Description: "How long one container lookup on a remote node may take, from 1s to 10m. A node that misses it several times in a row is marked slow, so its apps wait without holding up other nodes.",
+	})
+	Register(Definition{
+		Key: KeyAgentCallTimeout, Category: CategoryObservability, Kind: KindDuration, Default: "15m",
+		Env: "APP_AGENT_CALL_TIMEOUT", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),
+		Title:       "Node call timeout",
+		Description: "Longest wait for any other call to a remote node that has no deadline of its own, from 1m to 24h.",
+	})
+	Register(Definition{
+		Key: KeyAgentSlowRetry, Category: CategoryObservability, Kind: KindDuration, Default: "30s",
+		Env: "APP_AGENT_SLOW_RETRY", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Second, time.Hour),
+		Title:       "Slow node retry interval",
+		Description: "While a node is marked slow, how often one lookup is let through to check whether it answers again, from 1s to 1h. Other lookups fail at once until it does.",
+	})
+	Register(Definition{
+		Key: KeyAgentSlowTripAfter, Category: CategoryObservability, Kind: KindInt, Default: "3",
+		Env: "APP_AGENT_SLOW_TRIP_AFTER", Apply: ApplyLive, CheckValue: intRangeCheck(1, 100),
+		Title:       "Slow node after timeouts",
+		Description: "Lookup timeouts in a row before a node is marked slow, from 1 to 100. Timeouts while an image pull or build runs on the node are not counted.",
+	})
+	Register(Definition{
+		Key: KeyStaleRouteMaxAge, Category: CategoryObservability, Kind: KindDuration, Default: "10m",
+		Env: "APP_STALE_ROUTE_MAX_AGE", Apply: ApplyLive, CheckValue: durationRangeCheck(0, 24*time.Hour),
+		Title:       "Slow node route reuse limit",
+		Description: "While a remote node does not answer, how long its apps keep the last known route, from 0s to 24h. 0s turns reuse off.",
 	})
 }

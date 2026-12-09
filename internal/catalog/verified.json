@@ -570,9 +570,9 @@
     ]
   },
   "open-notebook": {
-    "tag": "1.15.0",
+    "tag": "1.16.0",
     "images": [
-      "lfnovo/open_notebook:1.15.0",
+      "lfnovo/open_notebook:1.16.0",
       "surrealdb/surrealdb:v2.6.5"
     ],
     "arches": [

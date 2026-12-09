@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon, XGlassIcon } from '@thesvg/ui-react'
@@ -12,8 +13,6 @@ import {
 } from '../lib/logFilters'
 import type { LogContainer } from '../types/logs'
 
-const SELECT_CLASS =
-  'h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground'
 const LEVELS = ['', 'debug', 'info', 'warn', 'error'] as const
 
 // Container, stream, minimum level and structured JSON field filters.
@@ -57,8 +56,8 @@ export function LogFilterBar({
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
           {t('logs.container')}
-          <select
-            className={SELECT_CLASS}
+          <NativeSelect
+            className="h-8 text-xs"
             value={container ?? ''}
             onChange={(e) => {
               onContainer(e.target.value || undefined)
@@ -70,12 +69,12 @@ export function LogFilterBar({
                 {c.id.slice(0, 12)} ({c.count})
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
           {t('logs.stream')}
-          <select
-            className={SELECT_CLASS}
+          <NativeSelect
+            className="h-8 text-xs"
             value={stream ?? ''}
             onChange={(e) => {
               const v = e.target.value
@@ -85,12 +84,12 @@ export function LogFilterBar({
             <option value="">{t('logs.anyStream')}</option>
             <option value="stdout">stdout</option>
             <option value="stderr">stderr</option>
-          </select>
+          </NativeSelect>
         </label>
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
           {t('logs.minLevel')}
-          <select
-            className={SELECT_CLASS}
+          <NativeSelect
+            className="h-8 text-xs"
             value={level ?? ''}
             onChange={(e) => {
               onLevel(e.target.value || undefined)
@@ -101,7 +100,7 @@ export function LogFilterBar({
                 {l === '' ? t('logs.anyLevel') : l}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -117,8 +116,8 @@ export function LogFilterBar({
           aria-label={t('logs.fieldKey')}
           className="h-8 w-32 font-mono text-xs"
         />
-        <select
-          className={SELECT_CLASS}
+        <NativeSelect
+          className="h-8 text-xs"
           value={op}
           aria-label={t('logs.fieldOp')}
           onChange={(e) => {
@@ -130,7 +129,7 @@ export function LogFilterBar({
               {o}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         <Input
           value={value}
           onChange={(e) => {

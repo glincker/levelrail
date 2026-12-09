@@ -5,7 +5,38 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
+	"github.com/glincker/levelrail/internal/docker"
 )
+
+func TestLocal_ForwardsRemoveWithVolumes(t *testing.T) {
+	rt := &volumeExecRuntime{execRuntime: newExecRuntime()}
+	reg := NewRegistry()
+	reg.SetLocal("self", NewLocal(rt))
+	resolved, err := reg.Resolve("self")
+	if err != nil {
+		t.Fatal(err)
+	}
+	remover, ok := resolved.(docker.AnonVolumeRemover)
+	if !ok {
+		t.Fatal("the local node transport hides RemoveWithVolumes")
+	}
+	if err := remover.RemoveWithVolumes(context.Background(), "c1", true); err != nil {
+		t.Fatal(err)
+	}
+	if rt.withVolumesID != "c1" || rt.removeID != "" {
+		t.Errorf("withVolumesID = %q, removeID = %q, want volume removal only", rt.withVolumesID, rt.removeID)
+	}
+}
+
+func TestLocal_RemoveWithVolumesWithoutSupportKeepsThem(t *testing.T) {
+	rt := newExecRuntime()
+	if err := NewLocal(rt).RemoveWithVolumes(context.Background(), "c1", true); err != nil {
+		t.Fatal(err)
+	}
+	if rt.removeID != "c1" {
+		t.Errorf("removeID = %q, want plain Remove fallback", rt.removeID)
+	}
+}
 
 type volumeExecRuntime struct {
 	*execRuntime

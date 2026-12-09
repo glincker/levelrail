@@ -1,0 +1,3 @@
+{
+  "hint": "Dispara enquanto o p50 do build ou deploy recente de um app está bem acima do p50 anterior dele, e informa a etapa que cresceu. Defina o percentual e as janelas de execução em Configurações, Segurança e runtime (alerts.duration_regression_percent, alerts.duration_regression_recent, alerts.duration_regression_baseline). Resolve quando as durações voltam ao normal."
+}

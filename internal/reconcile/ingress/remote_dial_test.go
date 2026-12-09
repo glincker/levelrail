@@ -121,3 +121,39 @@ func TestController_RemoteService_NotReadyStaysQuiet(t *testing.T) {
 		t.Fatalf("no container yet is a mid-deploy skip, got %+v", cond)
 	}
 }
+
+// slowListRuntime fails listings while slow, like a node whose reads time out.
+type slowListRuntime struct {
+	*fakeRuntime
+	slow bool
+}
+
+func (s *slowListRuntime) ListByPrefix(ctx context.Context, prefix string) ([]docker.ContainerState, error) {
+	if s.slow {
+		return nil, docker.ErrNodeSlow
+	}
+	return s.fakeRuntime.ListByPrefix(ctx, prefix)
+}
+
+func TestController_RemoteService_SlowNodeKeepsLastRoute(t *testing.T) {
+	svc := remoteSvc()
+	name := application.ContainerName(svc.Name, svc.Image, "")
+	remote := &slowListRuntime{fakeRuntime: newFakeRuntime()}
+	remote.containers[name] = &docker.ContainerState{Name: name, Running: true, Ports: []docker.PortBinding{{ContainerPort: 80, HostPort: 32768, HostIP: "10.181.0.2"}}}
+	applier := &fakeApplier{}
+	c := New(&fakeStore{services: []store.DesiredService{svc}}, newFakeRuntime(), applier,
+		WithLogger(slog.New(slog.DiscardHandler)), WithLocalNodeID("node-1"),
+		WithNodeUpstreams(fakeNodes{rt: remote, host: "10.181.0.2"}),
+		WithMeshPaths(&fakePaths{path: meshpath.Path{Usable: true, Address: "10.181.0.2"}}))
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	remote.slow = true
+	remote.inspectErr[name] = docker.ErrNodeSlow
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if rp := proxyHandler(t, applier); rp.Upstreams[0].Dial != "10.181.0.2:32768" {
+		t.Fatalf("dial = %q, want the last known backend while the node is slow", rp.Upstreams[0].Dial)
+	}
+}

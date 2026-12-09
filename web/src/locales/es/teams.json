@@ -147,7 +147,8 @@
     "readOnly": "Solo los administradores y propietarios del equipo pueden cambiar estos límites.",
     "live": "En uso ahora: {{live}} de {{reserved}} reservados ({{sampled}} de {{total}} aplicaciones informan)",
     "liveOfReserved": "{{percent}} % de lo reservado",
-    "liveLabel": "{{resource}} en uso ahora"
+    "liveLabel": "{{resource}} en uso ahora",
+    "environmentHint": "Límites para todo lo que está en este entorno, además de los límites del proyecto y del equipo. Se aplica el techo más bajo."
   },
   "errors": {
     "generic": "Algo salió mal: {{message}}"
@@ -170,5 +171,19 @@
       "read_sensitive": "Read secrets",
       "write_sensitive": "Write secrets"
     }
+  },
+  "envDefaults": {
+    "title": "Valores predeterminados para aplicaciones nuevas",
+    "hint": "Las aplicaciones creadas aquí sin recursos propios heredan estos límites y solicitudes. Los valores de la aplicación siempre prevalecen y el techo de cuota más bajo sigue aplicándose. 0 significa sin valor predeterminado.",
+    "fields": {
+      "memory_mb": "Límite de memoria (MB)",
+      "cpu": "Límite de CPU (núcleos)",
+      "request_memory_mb": "Solicitud de memoria (MB)",
+      "request_cpu": "Solicitud de CPU (núcleos)"
+    },
+    "save": "Guardar valores",
+    "clear": "Borrar valores",
+    "saved": "Valores del entorno guardados",
+    "cleared": "Valores del entorno borrados"
   }
 }

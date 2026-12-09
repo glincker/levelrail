@@ -1,0 +1,6 @@
+{
+  "badge": "La imagen creció {{percent}}%",
+  "detail": "La imagen es un {{percent}}% más grande que la build anterior ({{previous}} antes).",
+  "layer": "Mayor crecimiento: {{layer}} (+{{size}})",
+  "tuneHint": "Cambie el umbral con build.image_bloat_percent en Ajustes > Seguridad y runtime."
+}

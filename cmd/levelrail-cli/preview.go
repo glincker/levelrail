@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
+	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/kit/diskspace"
@@ -20,6 +22,10 @@ func runPreview(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, previewUsage(prog))
 		return exitOK
+	case "history":
+		return runPreviewHistory(prog, args[1:], stdout, stderr, lookupEnv)
+	case "image":
+		return runPreviewImage(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status", "enable", "disable", "capture", "prune":
 		return runPreviewVerb(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -35,6 +41,8 @@ func previewUsage(prog string) string {
   %[1]s preview enable <app> [--mode metadata|screenshot] [--path /] [--wait-ms N] [flags]
                                                                 turn deploy previews on (default mode: screenshot)
   %[1]s preview disable <app> [flags]                           turn deploy previews off
+  %[1]s preview history <app> [flags]                           list each deployment's preview outcome
+  %[1]s preview image <app> <deployment-id> --file F [flags]    save a deployment's preview image (--file - for stdout)
 
 Modes: metadata reads the page's title and og:image with one small request (no browser, costs
 about nothing); screenshot runs a browser container for about 10 s per deploy and pulls a
@@ -132,4 +140,66 @@ func printPreviewHuman(out io.Writer, s apiclient.PreviewStatus) {
 		}
 		_, _ = fmt.Fprintf(out, "latest:     %s\n", line)
 	}
+}
+
+func runPreviewHistory(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	const label = "preview history"
+	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the previews as JSON to stdout and nothing else", stderr)
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <app> [flags]\n\nFlags:\n", prog, label)
+		fs.PrintDefaults()
+	}
+	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, stderr, singleArgCmd{prog, label, "app name"}, lookupEnv)
+	if !ok {
+		return exitCode
+	}
+	list, err := client.ListPreviews(context.Background(), name)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list previews of app %q: %w", name, err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, list, func() {
+		if len(list) == 0 {
+			_, _ = fmt.Fprintln(stdout, "no previews")
+			return
+		}
+		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		_, _ = fmt.Fprintln(tw, "DEPLOYMENT\tCAPTURED\tSTATUS\tSIZE\tREASON")
+		for _, r := range list {
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", safeTerminalText(r.DeploymentID), r.CapturedAt.Local().Format("2006-01-02 15:04:05"), safeTerminalText(r.Status), diskspace.HumanBytes(r.Bytes), safeTerminalText(r.Reason))
+		}
+		_ = tw.Flush()
+	})
+}
+
+func runPreviewImage(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	const label = "preview image"
+	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the saved file and size as JSON", stderr)
+	file := fs.String("file", "", "where to write the JPEG image, - for stdout (required)")
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <app> <deployment-id> --file F [flags]\n\nFlags:\n", prog, label)
+		fs.PrintDefaults()
+	}
+	client, app, deployID, jsonOut, of, exitCode, ok := parseTwoArgClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, stderr, twoArgCmd{prog, label, "an app name and a deployment id"}, lookupEnv)
+	if !ok {
+		return exitCode
+	}
+	if *file == "" {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--file is required, use - for stdout"))
+	}
+	data, err := client.DownloadPreviewImage(context.Background(), app, deployID)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("download preview of app %q: %w", app, err))
+	}
+	if *file == "-" {
+		if _, err := stdout.Write(data); err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("write image: %w", err))
+		}
+		return exitOK
+	}
+	if err := os.WriteFile(*file, data, 0o600); err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("write image: %w", err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, map[string]any{"file": *file, "bytes": len(data)}, func() {
+		_, _ = fmt.Fprintf(stdout, "saved %s to %s\n", diskspace.HumanBytes(int64(len(data))), *file)
+	})
 }

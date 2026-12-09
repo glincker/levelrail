@@ -332,11 +332,20 @@
       "updated": "空闲时间已更新。",
       "errorTitle": "休眠设置失败",
       "holdUpdated": "函数模式已更新。",
+      "modeUpdated": "休眠模式已更新。",
       "portWakeUpdated": "端口唤醒已更新。",
-      "ignoreUpdated": "忽略的路径已更新。"
+      "ignoreUpdated": "忽略的路径已更新。",
+      "screenUpdated": "唤醒页面已更新。",
+      "profileApplied": "预设已应用。"
+    },
+    "mode": {
+      "title": "休眠模式",
+      "help": "深度休眠会删除容器并释放其内存。小睡会暂停容器：唤醒几乎瞬时完成，且不占用 CPU。小睡中的应用仅在主机有交换空间（swap）时才释放内存；没有交换空间则保留内存。其他通过私有网络调用小睡中应用的应用，会等待到各自的超时。",
+      "deep": "深度",
+      "nap": "小睡"
     },
     "holdLabel": "唤醒期间暂存请求(函数模式)",
-    "holdHelp": "应用休眠时到达的请求会等待其启动,然后被重放,而不是显示唤醒页面。适用于 API 调用方。",
+    "holdHelp": "应用休眠时到达的请求会等待其启动，然后被重放。适用于 API 调用方，同时也适用函数限制。",
     "holdAriaLabel": "唤醒期间暂存请求",
     "badgeAsleep": "休眠中",
     "fleetTitle": "休眠的应用",
@@ -403,6 +412,23 @@
       "remove": "移除 {{path}}",
       "addLabel": "要忽略的路径",
       "add": "添加"
+    },
+    "screen": {
+      "title": "唤醒页面",
+      "auto": "自动",
+      "never": "从不",
+      "always": "始终",
+      "help": {
+        "auto": "访问者的浏览器会等待应用启动后再加载页面。唤醒较慢时则改为显示唤醒页面。",
+        "never": "页面加载会等待真实应用。其他请求会短暂等待，然后被要求重试。",
+        "always": "浏览器会立即显示唤醒页面，并在应用就绪前不断刷新。"
+      }
+    },
+    "profiles": {
+      "title": "预设",
+      "help": "生产应用使用小睡，且从不显示唤醒页面。内部应用使用深度休眠，并显示唤醒页面。",
+      "production": "生产应用",
+      "internal": "内部应用"
     }
   },
   "releaseNotes": {
@@ -545,7 +571,7 @@
   "rolloutPolicy": {
     "title": "滚动更新预算",
     "infoLabel": "关于滚动更新预算",
-    "infoBody": "值为数量或百分比,例如 1 或 25%。字段留空则使用服务器默认值。",
+    "infoBody": "副本字段填写数量或百分比，例如 1 或 25%。时间字段填写时长，例如 30s 或 10m。留空则使用服务器默认值。",
     "hint": "新版本发布期间可以增加或不可用的副本数。与 app.yaml 中的 rollout 块相同。",
     "max_surge": "最大超出",
     "max_unavailable": "最大不可用",
@@ -561,8 +587,14 @@
     "error": {
       "format": "请使用整数或百分比,例如 1 或 25%。",
       "percent": "百分比必须在 0% 到 100% 之间。",
-      "bothZero": "最大超出和最大不可用不能同时为 0,否则发布将永远无法推进。"
-    }
+      "bothZero": "最大超出和最大不可用不能同时为 0,否则发布将永远无法推进。",
+      "duration": "请输入时长，例如 30s 或 10m。"
+    },
+    "progress_deadline": "进度期限",
+    "min_ready": "最短就绪时间",
+    "drain_delay": "排空延迟",
+    "durationPlaceholder": "例如 30s 或 10m",
+    "durationFormat": "时长（30s、10m）"
   },
   "page": {
     "title": "部署",
@@ -997,5 +1029,46 @@
       "not_restored_yet": "尚未恢复",
       "window_too_short": "时间范围过短"
     }
+  },
+  "whatChanged": {
+    "title": "变更内容",
+    "packages": "软件包",
+    "packagesSummary": "新增 {{added}}，移除 {{removed}}，变更 {{changed}}",
+    "packagesCut": "列表已被截断，因此数量只是最低值。",
+    "noPackageChanges": "没有软件包变更。",
+    "imageSize": "镜像大小",
+    "imageSizeValue": "{{from}} 变为 {{to}}（{{delta}}）",
+    "migrations": "迁移",
+    "nothing": "此视图能看到的范围内，没有其他变更。"
+  },
+  "retry": {
+    "line": "自动重试第 {{attempt}} 次，共 {{max}} 次",
+    "reason": "原因：{{reason}}",
+    "in": "将在 {{when}} 重试",
+    "cancel": "取消重试"
+  },
+  "drift": {
+    "check": "检查配置漂移",
+    "badge_other": "已漂移：{{count}} 处变更",
+    "none": "无配置漂移",
+    "failed": "无法检查配置漂移"
+  },
+  "promoteAll": {
+    "button": "全部提升",
+    "title": "将 {{from}} 提升到 {{to}}",
+    "description": "将源环境中每个应用的镜像部署到目标环境中对应的应用。",
+    "loading": "正在加载预览",
+    "nothing": "没有需要提升的内容，目标环境已经一致。",
+    "needsApproval": "目标环境受保护，因此每个应用都需要等待审批。",
+    "includeEnv": "同时复制 {{count}} 个不同的环境变量键",
+    "confirm": "我确认提升到 {{to}}",
+    "run": "提升",
+    "cancel": "取消",
+    "close": "关闭",
+    "done_other": "已提升 {{count}} 个应用。",
+    "pending_other": "{{count}} 个等待审批",
+    "batch": "批次 {{id}}",
+    "approve": "批准批次",
+    "approved": "批次已批准"
   }
 }

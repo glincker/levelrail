@@ -1,0 +1,83 @@
+/* Themed dropdown on the real <select>. Browsers without base-select keep the
+   native list, so keyboard, forms and screen readers behave the same everywhere. */
+@supports (appearance: base-select) {
+  select[data-slot='native-select']:not([multiple], [size]) {
+    appearance: base-select;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 0;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &::picker(select) {
+      appearance: base-select;
+      min-width: anchor-size(width);
+      max-height: min(20rem, 60dvh);
+      margin-block: 0.25rem;
+      padding: 0.25rem;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: calc(var(--glinr-radius-control) + 0.25rem);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow: var(--elev-2);
+    }
+
+    &::picker-icon {
+      content: '';
+      width: 0.4rem;
+      height: 0.4rem;
+      flex: none;
+      margin-inline-start: auto;
+      border: solid var(--muted-foreground);
+      border-width: 0 1.5px 1.5px 0;
+      translate: 0 -0.1rem;
+      rotate: 45deg;
+    }
+
+    &:open::picker-icon {
+      translate: 0 0.1rem;
+      rotate: 225deg;
+    }
+
+    & option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 2rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--glinr-radius-control);
+      background: transparent;
+      outline: none;
+      cursor: pointer;
+    }
+
+    & option:hover,
+    & option:focus-visible {
+      background: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    & option:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    & option::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+    }
+
+    & optgroup {
+      color: var(--muted-foreground);
+      font-size: 0.75rem;
+    }
+
+    & optgroup option {
+      color: var(--popover-foreground);
+      font-size: 0.875rem;
+    }
+  }
+}

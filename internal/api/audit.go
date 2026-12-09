@@ -86,6 +86,11 @@ func auditWorthy(required string) bool {
 // AuditActionSensitiveRead marks a GET that returned value-bearing env or secret metadata.
 const AuditActionSensitiveRead = "sensitive_read"
 
+// AuditActionRequestReplay marks a captured request sent to an app again.
+const AuditActionRequestReplay = "request_capture.replay"
+
+var requestReplayPath = regexp.MustCompile(`^/api/v1/apps/[^/]+/request-capture/requests/[^/]+/replay$`)
+
 var sensitiveReadPath = regexp.MustCompile(`^/api/v1/(apps|organizations|environments)/[^/]+(/previews/[^/]+)?/(env(/(bound|secrets|all))?|secrets|branch-env)$`)
 
 // Log, export and Loki reads gate at plain Read but can carry secrets or PII.
@@ -170,6 +175,9 @@ func (rt *Router) recordAudit(ctx context.Context, r *http.Request, required, ac
 	}
 	if required == AbilityRead && rt.sensitiveReadAudited(r) {
 		entry.Action = AuditActionSensitiveRead
+	}
+	if r.Method == http.MethodPost && requestReplayPath.MatchString(r.URL.Path) {
+		entry.Action = AuditActionRequestReplay
 	}
 	if tool := mcpToolTag(r); tool != "" && actorType == "token" {
 		// The tag is advisory detail only; a read it alone caused is an mcp.tool_call row.

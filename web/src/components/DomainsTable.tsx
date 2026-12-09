@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { loadTableSort, saveTableSort } from '@/lib/tablePrefs'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueries } from '@tanstack/react-query'
@@ -355,21 +356,21 @@ export function DomainsTable({
           </div>
           <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
             {t('page.sort.label')}
-            <select
+            <NativeSelect
               value={sortKey}
               onChange={(e) => {
                 const next = e.target.value as SortKey
                 setSortKey(next)
                 saveTableSort('domains', next)
               }}
-              className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="h-8 text-xs"
             >
               {SORTS.map((k) => (
                 <option key={k} value={k}>
                   {t(`page.sort.${k}`)}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
           <span className="text-xs text-muted-foreground">
             {t('page.count', { count: visible.length })}

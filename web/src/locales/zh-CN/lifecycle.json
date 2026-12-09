@@ -1,0 +1,36 @@
+{
+  "recentlyDeleted": {
+    "title": "最近删除",
+    "description": "已删除的应用和数据库可在撤销窗口结束前恢复。恢复时会一并还原 secret 值；部署来源、部署令牌、日志转发和集成则不会还原。",
+    "kind": {
+      "app": "应用",
+      "database": "数据库"
+    },
+    "expires": "可恢复至 {{date}}",
+    "restore": "恢复",
+    "restoring": "正在恢复",
+    "restored": "{{name}} 已恢复",
+    "restoreFailed": "无法恢复 {{name}}：{{message}}",
+    "purge": "永久删除",
+    "purging": "正在永久删除",
+    "purged": "{{name}} 已永久删除",
+    "purgeTitle": "现在永久删除 {{name}}？",
+    "purgeBody": "这会结束撤销窗口。已保存的配置、暂存的 secret 值和保留的历史记录都会被清除，名称随即可以重新使用。之后无法恢复。",
+    "withBackup": "保留最近一次备份",
+    "tableLabel": "最近删除的应用和数据库",
+    "columns": {
+      "name": "名称",
+      "deleted": "删除时间",
+      "until": "可恢复至"
+    }
+  },
+  "oom": {
+    "title": "因内存耗尽被终止",
+    "body": "容器在 {{date}} 达到其 {{limit}} 内存上限。其最繁忙时段的用量为 {{peak}}。",
+    "bodyNoPeak": "容器在 {{date}} 达到其 {{limit}} 内存上限。",
+    "raise": "将上限提高到 {{value}}",
+    "raising": "正在提高",
+    "raised": "内存上限已提高到 {{value}}",
+    "raiseFailed": "无法提高上限：{{message}}"
+  }
+}

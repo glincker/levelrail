@@ -1,0 +1,15 @@
+{
+  "action": {
+    "scale": "Escalar",
+    "rollback": "Hacer rollback"
+  },
+  "value": {
+    "scale": "Réplicas (3) o mín-máx (2-6)"
+  },
+  "hint": {
+    "scale": "Un número simple define las réplicas en las aplicaciones sin autoescalado. Un rango define el mínimo y el máximo del autoescalado. Se omiten las aplicaciones del otro tipo."
+  },
+  "warning": {
+    "rollback": "Esto vuelve a desplegar la versión anterior a la actual en {{count}} aplicaciones. Se omiten las aplicaciones sin versión anterior, y las aplicaciones de un entorno protegido esperan aprobación."
+  }
+}

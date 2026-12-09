@@ -35,6 +35,7 @@ func (k kvFlag) Set(v string) error {
 func pipelinesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s pipelines list <app> [flags]                       list an app's pipelines
+  %[1]s pipelines get <app> <name> [flags]                 show one pipeline and its definition
   %[1]s pipelines validate <file> [--json]                 validate a pipeline file locally (no API call)
   %[1]s pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)
   %[1]s pipelines import github|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]   convert GitHub Actions workflows or a declarative Jenkinsfile locally (no API call)
@@ -76,6 +77,8 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return exitOK
 	case "list":
 		return runPipelinesList(prog, rest, stdout, stderr, lookupEnv)
+	case "get":
+		return runPipelinesGet(prog, rest, stdout, stderr, lookupEnv)
 	case "validate":
 		return runPipelinesValidate(prog, rest, stdout, stderr)
 	case "run-local":
@@ -354,6 +357,27 @@ func runPipelinesDelete(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete pipeline %q: %w", pos[1], err))
 	}
 	return c.write(of, map[string]string{"deleted": pos[1]}, func() { _, _ = fmt.Fprintf(stdout, "pipeline %q deleted\n", pos[1]) })
+}
+
+func runPipelinesGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	c := newPipelineCmd(prog, "pipelines get", "print the pipeline as JSON", stdout, stderr)
+	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)
+	if !ok {
+		return code
+	}
+	p, err := client.GetPipeline(context.Background(), pos[0], pos[1])
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get pipeline %q: %w", pos[1], err))
+	}
+	return c.write(of, p, func() {
+		_, _ = fmt.Fprintf(stdout, "name:     %s\nenabled:  %t\nsource:   %s\njobs:     %d\n", safeTerminalText(p.Name), p.Enabled, safeTerminalText(p.Source), p.Jobs)
+		if p.YAML != "" {
+			_, _ = fmt.Fprintln(stdout)
+			for _, line := range strings.Split(strings.TrimRight(p.YAML, "\n"), "\n") {
+				_, _ = fmt.Fprintln(stdout, safeTerminalText(line))
+			}
+		}
+	})
 }
 
 func runPipelinesRun(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

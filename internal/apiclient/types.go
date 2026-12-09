@@ -90,8 +90,11 @@ type AppTarget struct {
 // and JSON tags match exactly, so a response decodes cleanly and a
 // request encodes into exactly what the server expects.
 type AppResource struct {
-	Name  string `json:"name"`
-	Image string `json:"image"`
+	// Helpers and HelpersNote are filled by GetApp only.
+	Helpers     []AppHelper `json:"helpers,omitempty"`
+	HelpersNote string      `json:"helpers_note,omitempty"`
+	Name        string      `json:"name"`
+	Image       string      `json:"image"`
 	// Target is set when the app runs on a connected Kubernetes cluster instead of a local container.
 	Target *AppTarget `json:"target,omitempty"`
 	// RegistryCredential names a stored registry credential, set on create, replaced or cleared on update.
@@ -3134,6 +3137,10 @@ type ProjectLifecycleResult struct {
 	SucceededDatabases []string `json:"succeeded_databases"`
 	FailedApps         []string `json:"failed_apps,omitempty"`
 	FailedDatabases    []string `json:"failed_databases,omitempty"`
+	// SkippedApps lists apps a stop left running, with why.
+	SkippedApps []ProjectSkippedApp `json:"skipped_apps,omitempty"`
+	// SkippedDatabases lists databases a stop left up for apps still running.
+	SkippedDatabases []ProjectSkippedApp `json:"skipped_databases,omitempty"`
 }
 
 // CreateProjectRequest mirrors internal/api's createProjectRequest.
@@ -3142,12 +3149,19 @@ type CreateProjectRequest struct {
 }
 
 // ProjectRestartResponse mirrors internal/api's projectRestartResponse
-// (internal/api/project_restart.go): which apps a bulk restart succeeded
-// or failed on.
+// (internal/api/project_restart.go): which apps a bulk restart succeeded,
+// failed or was skipped on.
 type ProjectRestartResponse struct {
-	RestartedCount int      `json:"restarted_count"`
-	Apps           []string `json:"apps"`
-	Failed         []string `json:"failed,omitempty"`
+	RestartedCount int                 `json:"restarted_count"`
+	Apps           []string            `json:"apps"`
+	Failed         []string            `json:"failed,omitempty"`
+	Skipped        []ProjectSkippedApp `json:"skipped,omitempty"`
+}
+
+// ProjectSkippedApp is an app a project restart left alone, and why.
+type ProjectSkippedApp struct {
+	Name   string `json:"name"`
+	Reason string `json:"reason"`
 }
 
 // SetAppProjectRequest mirrors internal/api's setAppProjectRequest. An
@@ -4715,12 +4729,12 @@ type EmailSettingsResource struct {
 
 // IngressSettingsResource mirrors internal/api's ingressSettingsResource
 // (internal/api/ingress_settings.go): the shape of both GET and PUT
-// /api/v1/settings/ingress.
+// /api/v1/settings/ingress. Writable fields have no omitempty so an empty value clears them.
 type IngressSettingsResource struct {
-	PrimaryDomain    string `json:"primary_domain,omitempty"`
+	PrimaryDomain    string `json:"primary_domain"`
 	ACMEEnabled      bool   `json:"acme_enabled"`
-	ACMEEmail        string `json:"acme_email,omitempty"`
-	ACMEDirectoryURL string `json:"acme_directory_url,omitempty"`
+	ACMEEmail        string `json:"acme_email"`
+	ACMEDirectoryURL string `json:"acme_directory_url"`
 	HSTSEnabled      bool   `json:"hsts_enabled"`
 	// FallbackDomainsEnabled toggles the automatic <app>.<dashed-ip>.sslip.io hostnames.
 	FallbackDomainsEnabled bool `json:"fallback_domains_enabled"`
@@ -4728,18 +4742,18 @@ type IngressSettingsResource struct {
 	PublicHost       string `json:"public_host,omitempty"`
 	PublicHostSource string `json:"public_host_source,omitempty"`
 	// PublicHTTPSPort is the port clients use behind a proxy; 0 means the ingress listen port.
-	PublicHTTPSPort int `json:"public_https_port,omitempty"`
+	PublicHTTPSPort int `json:"public_https_port"`
 	// TLSTerminatedUpstream: a proxy owns TLS, ACME is never attempted here.
-	TLSTerminatedUpstream bool `json:"tls_terminated_upstream,omitempty"`
+	TLSTerminatedUpstream bool `json:"tls_terminated_upstream"`
 	// ACMESkippedUpstream and TrustedProxiesMissing are read-only.
 	ACMESkippedUpstream   bool `json:"acme_skipped_upstream,omitempty"`
 	TrustedProxiesMissing bool `json:"trusted_proxies_missing,omitempty"`
 	// AppsBaseDomain gives new apps without a domain <app>.<base> and creates
 	// the DNS record; the DNS fields tune the records Levelrail creates.
-	AppsBaseDomain string `json:"apps_base_domain,omitempty"`
-	DNSCNAMETarget string `json:"dns_cname_target,omitempty"`
-	DNSTTLSeconds  int    `json:"dns_ttl_seconds,omitempty"`
-	DNSProxied     bool   `json:"dns_proxied,omitempty"`
+	AppsBaseDomain string `json:"apps_base_domain"`
+	DNSCNAMETarget string `json:"dns_cname_target"`
+	DNSTTLSeconds  int    `json:"dns_ttl_seconds"`
+	DNSProxied     bool   `json:"dns_proxied"`
 }
 
 // HTTPSStatusResource mirrors internal/api's httpsStatusResource (GET/POST

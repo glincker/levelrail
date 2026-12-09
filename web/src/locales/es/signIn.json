@@ -18,7 +18,8 @@
     "where": "Lo encuentras en el banner de cualquier panel donde hayas iniciado sesión, con {{cli}}, o en tu correo.",
     "expiresIn": "El código vence en {{time}}",
     "expiredHint": "Este código venció. Envía un código nuevo para continuar.",
-    "wrongFormat": "Ingresa el código completo de tu panel o correo. Los espacios y guiones no importan."
+    "wrongFormat": "Ingresa el código completo de tu panel o correo. Los espacios y guiones no importan.",
+    "noCodeHint": "¿No llega el código? Puede estar desactivado para algunas cuentas. Usa tu contraseña, tu terminal o \"¿Sin acceso?\""
   },
   "approval": {
     "waitingTitle": "Aprueba este inicio de sesión",
@@ -321,7 +322,9 @@
     "terminalOpens": "Se abre una pestaña del navegador con la sesión iniciada.",
     "terminalFallback": "¿La CLI aún no ha iniciado sesión? Iníciala:",
     "noEmail": "El correo no está configurado aquí, así que un código de acceso solo llega a un panel con la sesión ya iniciada. Si no, usa tu contraseña, tu terminal o el host del servidor.",
-    "desktop": "Iniciar sesión con este Mac"
+    "desktop": "Iniciar sesión con este Mac",
+    "desktopWaiting": "Esperando a la app de Mac",
+    "desktopSilent": "Sin respuesta. Usa tu contraseña."
   },
   "link": {
     "confirmTitle": "¿Iniciar sesión como {{email}}?",
@@ -335,5 +338,37 @@
   },
   "setup": {
     "tokenHint": "Se muestra al final de la instalación. Para verlo de nuevo, ejecute esto en el servidor:"
+  },
+  "register": {
+    "token": "Token de configuración",
+    "username": "Nombre de usuario",
+    "password": "Contraseña",
+    "confirm": "Confirmar contraseña",
+    "minLength": "Al menos {{min}} caracteres.",
+    "tokenRequired": "El token de configuración es obligatorio",
+    "usernameRequired": "El nombre de usuario es obligatorio",
+    "passwordShort": "La contraseña debe tener al menos {{min}} caracteres",
+    "mismatch": "Las contraseñas no coinciden",
+    "exists": "Ya existe una cuenta de administrador",
+    "switchToSignIn": "Cambiar a Iniciar sesión",
+    "submit": "Crear cuenta de administrador",
+    "submitting": "Creando cuenta..."
+  },
+  "invite": {
+    "title": "Aceptar tu invitación",
+    "description": "Elige una contraseña para terminar de crear tu cuenta.",
+    "missingToken": "A este enlace le falta el token de invitación. Pide a quien te invitó que envíe uno nuevo.",
+    "back": "Volver a iniciar sesión",
+    "invalid": "Esta invitación ya no es válida. Pide a quien te invitó que envíe una nueva.",
+    "account": "Cuenta",
+    "role": "Rol",
+    "expires": "Caduca",
+    "password": "Contraseña",
+    "confirm": "Confirmar contraseña",
+    "minLength": "Al menos {{min}} caracteres.",
+    "tooShort": "La contraseña debe tener al menos {{min}} caracteres",
+    "mismatch": "Las contraseñas no coinciden",
+    "submit": "Aceptar invitación",
+    "submitting": "Creando cuenta..."
   }
 }

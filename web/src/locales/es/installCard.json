@@ -1,0 +1,9 @@
+{
+  "title": "Añadir a la pantalla de inicio",
+  "install": "Instale el panel como aplicación para acceder con un toque desde su teléfono.",
+  "installButton": "Añadir a la pantalla de inicio",
+  "iosSteps": "En Safari, toque el botón Compartir y luego elija Añadir a pantalla de inicio.",
+  "pushTitle": "Activar notificaciones",
+  "pushHint": "Reciba avisos de despliegue y alertas en este teléfono, incluso con el panel cerrado.",
+  "dismiss": "Ahora no"
+}

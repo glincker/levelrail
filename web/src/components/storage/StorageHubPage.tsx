@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -110,8 +111,7 @@ export function StorageHubPage({
     nodes && nodes.length > 0 ? (
       <label className="flex items-center gap-2 text-sm text-muted-foreground">
         {t('node.label')}
-        <select
-          className="h-8 rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        <NativeSelect
           value={node}
           onChange={(e) => {
             setNode(e.target.value)
@@ -123,7 +123,7 @@ export function StorageHubPage({
               {n.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </label>
     ) : null
 

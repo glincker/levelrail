@@ -28,15 +28,13 @@ Both registries carry the same multi-arch image (`linux/amd64`, `linux/arm64`) w
 
 ## Tags
 
-| Tag | Meaning |
+| Release | Image tags, the same on every registry |
 | --- | --- |
-| `latest` | newest stable release |
-| `X.Y.Z` | an exact stable release, never moves |
-| `X.Y` | newest patch of a minor line |
-| `X` | newest release of a major line |
-| `X.Y.Z-rc.1` | an exact prerelease |
-| `beta` | newest prerelease |
-| `edge` | unreleased build from the main branch, for testing only |
+| Stable (git tag `vX.Y.Z`) | `X.Y.Z` and `latest` |
+| Prerelease (git tag `vX.Y.Z-rc.N`) | `X.Y.Z-rc.N` and `beta` |
+| Manual build of `main` | `edge` |
+
+Image tags carry no `v`; git and GitHub release tags keep it. Releases up to 1.6.2 also have older tag forms, which stay published. `:X` and `:X.Y` stay at 1.6.2 and no longer move, so pin `:X.Y.Z` or use `:latest`.
 
 Keep the agent on the same version as the control plane.
 

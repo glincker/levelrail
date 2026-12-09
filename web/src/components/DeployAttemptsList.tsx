@@ -212,12 +212,14 @@ export function DeployAttemptsList({
       </CardHeader>
       <CardContent>
         {protectedEnv?.protected ? (
-          <ProtectedEnvironmentNotice
-            id="deploy-attempts-ack-protected"
-            environmentName={protectedEnv.name}
-            acknowledged={ackProtected}
-            onAcknowledgedChange={setAckProtected}
-          />
+          <div className="mb-4">
+            <ProtectedEnvironmentNotice
+              id="deploy-attempts-ack-protected"
+              environmentName={protectedEnv.name}
+              acknowledged={ackProtected}
+              onAcknowledgedChange={setAckProtected}
+            />
+          </div>
         ) : null}
         {latestAttempt ? (
           <section aria-label={t('deployHistory.latest')} className="mb-4">

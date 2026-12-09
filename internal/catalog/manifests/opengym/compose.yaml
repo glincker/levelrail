@@ -1,0 +1,34 @@
+services:
+  web:
+    image: ghcr.io/duartesantos8/opengym-web:1.4.6
+    ports: ["80"]
+    environment:
+      BACKEND: api
+      PORT: "3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+  api:
+    image: ghcr.io/duartesantos8/opengym-api:1.4.6
+    environment:
+      PORT: "3000"
+      DATA_DIR: /data
+      RP_ID: ${OPENGYM_HOSTNAME}
+      ORIGIN: https://${OPENGYM_HOSTNAME}
+      RP_NAME: openGym
+      FIRST_USER_ADMIN: "1"
+      TRUST_PROXY: "1"
+    volumes:
+      - opengym_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s

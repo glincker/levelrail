@@ -45,6 +45,43 @@ export const appEgressKeys = {
     [...appKeys.detail(appName), 'egress-policy'] as const,
   report: (appName: string) =>
     [...appKeys.detail(appName), 'egress-report'] as const,
+  log: (appName: string) => [...appKeys.detail(appName), 'egress-log'] as const,
+}
+
+// Mirrors internal/store's EgressDryRunRecord and the egress-log response.
+export interface EgressLogRecord {
+  app: string
+  qname: string
+  reason?: string
+  seen_at: string
+}
+
+export interface EgressLog {
+  app: string
+  retention_hours: number
+  message?: string
+  records: EgressLogRecord[]
+}
+
+export function useAppEgressLog(appName: string) {
+  return useQuery({
+    queryKey: appEgressKeys.log(appName),
+    queryFn: async (): Promise<EgressLog> => {
+      const res = await fetch(
+        `/api/v1/apps/${encodeURIComponent(appName)}/egress-log`,
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(
+            res,
+            `fetch egress log failed: ${String(res.status)}`,
+          ),
+        )
+      }
+      return (await res.json()) as EgressLog
+    },
+  })
 }
 
 function egressPolicyPath(appName: string): string {

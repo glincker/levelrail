@@ -1,12 +1,10 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { PlusGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { newTaintRow, TAINT_EFFECTS, type TaintRow } from '../../lib/taintRows'
 import type { TaintEffect, TolerationOperator } from '../../types/nodeMoves'
-
-const SELECT_CLASS =
-  'rounded-md border border-input bg-background px-2 py-1.5 text-xs text-foreground'
 
 // Horizontal key / value / effect rows shared by node taints and app
 // tolerations; tolerations add an operator select.
@@ -41,8 +39,7 @@ export function TaintRowsEditor({
             className="w-40 font-mono text-xs"
           />
           {withOperator ? (
-            <select
-              className={SELECT_CLASS}
+            <NativeSelect
               aria-label={t('taints.operator')}
               disabled={disabled}
               value={row.operator}
@@ -54,7 +51,7 @@ export function TaintRowsEditor({
             >
               <option value="Equal">{t('taints.operatorEqual')}</option>
               <option value="Exists">{t('taints.operatorExists')}</option>
-            </select>
+            </NativeSelect>
           ) : (
             <span className="text-muted-foreground" aria-hidden="true">
               =
@@ -68,8 +65,7 @@ export function TaintRowsEditor({
             onChange={(e) => update(row.id, { value: e.target.value })}
             className="w-40 font-mono text-xs"
           />
-          <select
-            className={SELECT_CLASS}
+          <NativeSelect
             aria-label={t('taints.effect')}
             disabled={disabled}
             value={row.effect}
@@ -82,7 +78,7 @@ export function TaintRowsEditor({
                 {effect}
               </option>
             ))}
-          </select>
+          </NativeSelect>
           <Button
             type="button"
             variant="ghost"

@@ -75,7 +75,8 @@
     "summaryDone": "完了: {{done}}件を開始し、{{skipped}}件をスキップし、{{blocked}}件はブロックされました。",
     "failed": "操作をプレビューまたは適用できませんでした。",
     "restartToast": "{{count}}件のアプリを再起動しています",
-    "redeployToast": "{{count}}件のアプリを再デプロイしています"
+    "redeployToast": "{{count}}件のアプリを再デプロイしています",
+    "force": "利用可能なレプリカの下限を下回るアプリも対象にする (保護されたアプリは引き続きスキップ)"
   },
   "status": {
     "ok": "変更済み",
@@ -215,5 +216,19 @@
         "error": "エラー"
       }
     }
+  },
+  "projectRestart": {
+    "button": "すべて再起動",
+    "pending": "再起動中...",
+    "none": "このプロジェクトには再起動するアプリがありません。",
+    "started": "再起動中のアプリ: {{restarted}}",
+    "failed": "再起動中のアプリ: {{restarted}}。失敗: {{names}}",
+    "skippedTitle": "一部のアプリをスキップしました",
+    "skippedDescription": "これらのアプリは稼働を続けています。強制再起動は可用性の下限を無視しますが、アプリの保護は無視しません。",
+    "force": "強制的に再起動",
+    "stopSkippedDescription": "以下は稼働を続けています。強制停止は可用性の下限を無視しますが、アプリの保護は無視しません。",
+    "stopForce": "強制的に停止",
+    "stopSkippedTitle": "一部のリソースは稼働を続けています",
+    "skippedDatabase": "データベース {{name}}"
   }
 }

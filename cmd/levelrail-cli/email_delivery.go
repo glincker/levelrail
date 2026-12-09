@@ -96,6 +96,9 @@ func runEmailCheckDomain(prog string, args []string, stdout, stderr io.Writer, l
 }
 
 func runEmailLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && args[0] == "get" {
+		return runEmailLogGet(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "email log", "print the deliveries as JSON to stdout and nothing else", stderr)
 	var q apiclient.EmailDeliveryQuery
 	fs.StringVar(&q.Status, "status", "", "only deliveries with this status: sent, failed or bounced")
@@ -135,5 +138,32 @@ func runEmailLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", d.CreatedAt.Local().Format("2006-01-02 15:04:05"), d.Status, d.Provider, d.To, d.Kind, detail)
 		}
 		_ = tw.Flush()
+	})
+}
+
+func runEmailLogGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	const label = "email log get"
+	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the delivery as JSON to stdout and nothing else", stderr)
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <delivery-id> [flags]\n\nFlags:\n", prog, label)
+		fs.PrintDefaults()
+	}
+	client, id, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, stderr, singleArgCmd{prog, label, "delivery id"}, lookupEnv)
+	if !ok {
+		return exitCode
+	}
+	d, err := client.GetEmailDelivery(context.Background(), id)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get email delivery %q: %w", id, err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, d, func() {
+		_, _ = fmt.Fprintf(stdout, "id:        %s\ntime:      %s\nstatus:    %s\nprovider:  %s\nto:        %s\nkind:      %s\nattempts:  %d\n",
+			safeTerminalText(d.ID), d.CreatedAt.Local().Format("2006-01-02 15:04:05"), safeTerminalText(d.Status), safeTerminalText(d.Provider), safeTerminalText(d.To), safeTerminalText(d.Kind), d.Attempts)
+		if d.MessageID != "" {
+			_, _ = fmt.Fprintf(stdout, "message:   %s\n", safeTerminalText(d.MessageID))
+		}
+		if d.Error != "" {
+			_, _ = fmt.Fprintf(stdout, "error:     %s %s\n", safeTerminalText(d.ErrorKind), safeTerminalText(d.Error))
+		}
 	})
 }

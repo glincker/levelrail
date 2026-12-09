@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -60,9 +61,9 @@ export function ZoneRecords({
           aria-label={t('records.search')}
           onChange={(e) => setInput(e.target.value)}
         />
-        <select
+        <NativeSelect
           aria-label={t('records.type')}
-          className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+
           value={type}
           onChange={(e) => setType(e.target.value)}
         >
@@ -72,7 +73,7 @@ export function ZoneRecords({
               {rt}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         {pages.length > 0 ? (
           <span className="text-xs text-muted-foreground">
             {t('records.count', { shown: rows.length, matched })}

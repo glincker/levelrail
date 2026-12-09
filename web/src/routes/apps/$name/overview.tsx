@@ -10,6 +10,7 @@ import { OverviewPage } from '../../../components/overview/OverviewPage'
 import { SleepOverviewRow } from '../../../components/sleep/SleepOverviewRow'
 import { AppEdgeCard } from '../../../components/apps/AppEdgeCard'
 import { ManagedByStackPanel } from '../../../components/apps/ManagedByStackPanel'
+import { AppHelpersCard } from '../../../components/apps/AppHelpersCard'
 import { OomHintCard } from '../../../components/apps/OomHintCard'
 import { LaunchSuccessCard } from '../../../components/apps/LaunchSuccessCard'
 import { PendingChangesNotice } from '../../../components/apps/PendingChangesNotice'
@@ -71,6 +72,7 @@ function OverviewSection() {
       <TemplateUpgradeBadge appName={name} />
       <AppDriftBadge appName={name} />
       <OomHintCard appName={name} />
+      <AppHelpersCard appName={name} />
       <LaunchSuccessCard app={app} attempts={attempts} />
       <SleepOverviewRow appName={name} />
       <OverviewPage app={app} conditions={conditions} attempts={attempts} />

@@ -594,7 +594,7 @@ func TestClient_RestartProject(t *testing.T) {
 	defer srv.Close()
 
 	client := NewClient(srv.URL, "test-token")
-	got, err := client.RestartProject(context.Background(), "proj_1")
+	got, err := client.RestartProject(context.Background(), "proj_1", false)
 	if err != nil {
 		t.Fatalf("RestartProject() error = %v", err)
 	}

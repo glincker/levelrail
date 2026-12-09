@@ -12,5 +12,21 @@
   "readOnly": "Zum Ändern eines Dienstes benötigen Sie die Deploy-Berechtigung",
   "actions": "Aktionen",
   "scaleFailed": "Dieser Dienst konnte nicht skaliert werden.",
-  "restartFailed": "Dieser Dienst konnte nicht neu gestartet werden."
+  "restartFailed": "Dieser Dienst konnte nicht neu gestartet werden.",
+  "processes": {
+    "title": "Worker und Release",
+    "description": "Hintergrundprozesse aus demselben Image. Das nächste app.yaml-Deploy, das processes deklariert, setzt die Anzahl erneut.",
+    "replicas": "Replikate für {{name}}",
+    "stopped": "Gestoppt",
+    "release": "Release-Befehl",
+    "retry": "Release erneut versuchen",
+    "output": "Release-Ausgabe",
+    "status": {
+      "pending": "Ausstehend",
+      "running": "Läuft",
+      "succeeded": "Erfolgreich",
+      "failed": "Fehlgeschlagen",
+      "skipped": "Übersprungen"
+    }
+  }
 }

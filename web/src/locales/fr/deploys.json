@@ -336,11 +336,20 @@
       "updated": "Durée d'inactivité mise à jour.",
       "errorTitle": "Échec du réglage de la veille",
       "holdUpdated": "Mode fonction mis à jour.",
+      "modeUpdated": "Mode veille mis à jour.",
       "portWakeUpdated": "Réveil par port mis à jour.",
-      "ignoreUpdated": "Chemins ignorés mis à jour."
+      "ignoreUpdated": "Chemins ignorés mis à jour.",
+      "screenUpdated": "Page de réveil mise à jour.",
+      "profileApplied": "Préréglage appliqué."
+    },
+    "mode": {
+      "title": "Mode veille",
+      "help": "Profond supprime les conteneurs et libère leur mémoire. Sieste les met en pause : le réveil est presque instantané et n'utilise aucun CPU. Une app en sieste ne libère sa mémoire que si l'hôte dispose d'un swap, sinon elle la conserve. Les autres apps qui appellent une app en sieste sur le réseau privé attendent jusqu'à leur propre délai d'expiration.",
+      "deep": "Profond",
+      "nap": "Sieste"
     },
     "holdLabel": "Retenir les requêtes pendant le réveil (mode fonction)",
-    "holdHelp": "Une requête qui arrive pendant que l'app est en veille attend son démarrage puis est rejouée, au lieu d'afficher une page de réveil. Utilisez ceci pour les appelants d'API.",
+    "holdHelp": "Une requête qui arrive pendant que l'app est en veille attend son démarrage puis est rejouée. Utilisez ceci pour les appelants d'API, cela applique aussi les limites de fonction.",
     "holdAriaLabel": "Retenir les requêtes pendant le réveil",
     "badgeAsleep": "En veille",
     "fleetTitle": "Apps en veille",
@@ -413,6 +422,23 @@
       "remove": "Retirer {{path}}",
       "addLabel": "Chemin à ignorer",
       "add": "Ajouter"
+    },
+    "screen": {
+      "title": "Page de réveil",
+      "auto": "Auto",
+      "never": "Jamais",
+      "always": "Toujours",
+      "help": {
+        "auto": "Le navigateur d'un visiteur attend l'app puis charge la page. Les réveils lents affichent à la place une page de réveil.",
+        "never": "Le chargement des pages attend la vraie app. Les autres requêtes attendent brièvement, puis on leur demande de réessayer.",
+        "always": "Un navigateur reçoit tout de suite la page de réveil et la recharge jusqu'à ce que l'app soit prête."
+      }
+    },
+    "profiles": {
+      "title": "Préréglages",
+      "help": "L'app de production fait la sieste et n'affiche jamais la page de réveil. L'app interne dort en profondeur et affiche la page de réveil.",
+      "production": "App de production",
+      "internal": "App interne"
     }
   },
   "releaseNotes": {
@@ -557,7 +583,7 @@
   "rolloutPolicy": {
     "title": "Budget de mise à jour progressive",
     "infoLabel": "À propos du budget de mise à jour progressive",
-    "infoBody": "Les valeurs sont un nombre ou un pourcentage, comme 1 ou 25 %. Laissez un champ vide pour utiliser la valeur par défaut du serveur.",
+    "infoBody": "Les champs de réplicas acceptent un nombre ou un pourcentage, par exemple 1 ou 25%. Les champs de temps acceptent une durée, par exemple 30s ou 10m. Laissez un champ vide pour utiliser la valeur du serveur.",
     "hint": "Combien de réplicas peuvent être ajoutés ou indisponibles pendant le déploiement d'une nouvelle version. Même bloc que rollout dans app.yaml.",
     "max_surge": "Surcharge max",
     "max_unavailable": "Indisponibles max",
@@ -573,8 +599,14 @@
     "error": {
       "format": "Utilisez un nombre entier ou un pourcentage, comme 1 ou 25 %.",
       "percent": "Un pourcentage doit être compris entre 0 % et 100 %.",
-      "bothZero": "La surcharge max et les indisponibles max ne peuvent pas être tous deux à 0, sinon le déploiement ne pourrait jamais progresser."
-    }
+      "bothZero": "La surcharge max et les indisponibles max ne peuvent pas être tous deux à 0, sinon le déploiement ne pourrait jamais progresser.",
+      "duration": "Saisissez une durée, par exemple 30s ou 10m."
+    },
+    "progress_deadline": "Délai de progression",
+    "min_ready": "Durée prête minimale",
+    "drain_delay": "Délai de drainage",
+    "durationPlaceholder": "p. ex. 30s ou 10m",
+    "durationFormat": "Une durée (30s, 10m)"
   },
   "page": {
     "title": "Deploys",

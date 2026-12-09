@@ -58,8 +58,31 @@ type rolloutPolicyWriter interface {
 	DeleteRolloutPolicy(ctx context.Context, serviceName string) error
 }
 
+// rolloutPolicyUpdate shadows the timing fields so an omitted one keeps its saved value.
+type rolloutPolicyUpdate struct {
+	rolloutpolicy.Policy
+	ProgressDeadline *string `json:"progress_deadline,omitempty"`
+	MinReady         *string `json:"min_ready,omitempty"`
+	DrainDelay       *string `json:"drain_delay,omitempty"`
+}
+
+func (u rolloutPolicyUpdate) merge(prev rolloutpolicy.Policy) rolloutpolicy.Policy {
+	out := u.Policy
+	out.ProgressDeadline, out.MinReady, out.DrainDelay = prev.ProgressDeadline, prev.MinReady, prev.DrainDelay
+	if u.ProgressDeadline != nil {
+		out.ProgressDeadline = *u.ProgressDeadline
+	}
+	if u.MinReady != nil {
+		out.MinReady = *u.MinReady
+	}
+	if u.DrainDelay != nil {
+		out.DrainDelay = *u.DrainDelay
+	}
+	return out
+}
+
 // handlePutRollout handles PUT /api/v1/apps/{name}/rollout: it replaces the
-// saved policy, the same block a spec deploy saves.
+// saved replica budget; omitted timing fields stay as saved.
 func (rt *Router) handlePutRollout(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	w2, ok := rt.apps.(rolloutPolicyWriter)
@@ -67,10 +90,16 @@ func (rt *Router) handlePutRollout(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "rollout policies are not available")
 		return
 	}
-	var req rolloutpolicy.Policy
-	if !decodeReq(w, r, &req) {
+	var upd rolloutPolicyUpdate
+	if !decodeReq(w, r, &upd) {
 		return
 	}
+	prev, err := rt.rolloutPolicy(r.Context(), name)
+	if err != nil {
+		rt.internalError(w, "api: set rollout policy: load failed", err, slog.String("name", name))
+		return
+	}
+	req := upd.merge(prev)
 	if err := (&spec.Rollout{MaxSurge: req.MaxSurge, MaxUnavailable: req.MaxUnavailable, MinAvailable: req.MinAvailable, ProgressDeadline: req.ProgressDeadline, MinReady: req.MinReady, DrainDelay: req.DrainDelay}).Validate(name); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -78,7 +107,7 @@ func (rt *Router) handlePutRollout(w http.ResponseWriter, r *http.Request) {
 	if !rt.appExists(w, r, name) {
 		return
 	}
-	err := w2.SetRolloutPolicy(r.Context(), store.RolloutPolicy{ServiceName: name, MaxSurge: req.MaxSurge, MaxUnavailable: req.MaxUnavailable, MinAvailable: req.MinAvailable, ProgressDeadline: req.ProgressDeadline, MinReady: req.MinReady, DrainDelay: req.DrainDelay})
+	err = w2.SetRolloutPolicy(r.Context(), store.RolloutPolicy{ServiceName: name, MaxSurge: req.MaxSurge, MaxUnavailable: req.MaxUnavailable, MinAvailable: req.MinAvailable, ProgressDeadline: req.ProgressDeadline, MinReady: req.MinReady, DrainDelay: req.DrainDelay})
 	if err != nil {
 		rt.internalError(w, "api: set rollout policy failed", err, slog.String("name", name))
 		return

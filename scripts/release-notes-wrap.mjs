@@ -84,6 +84,15 @@ export function dedupeBody(body) {
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
 
+// The title already names product and version, so a theme must not repeat them.
+export function cleanTheme(theme, product = 'Levelrail') {
+  const name = product.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const lead = new RegExp(`^(?:feat(?:\\([^)]*\\))?!?:|${name}\\b|v?\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.]+)?(?![\\w.]))[\\s,:;|-]*`, 'i')
+  let t = theme.trim()
+  while (lead.test(t)) t = t.replace(lead, '')
+  return t
+}
+
 // First feature bullet becomes the one-line theme when none is given.
 export function extractTheme(body) {
   let inSection = false
@@ -124,7 +133,7 @@ export function wrap({ version, prev, body, contributors }, cfg = config()) {
   const raw = `https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}`
   const docs = (p) => `${cfg.docsUrl}/${p}`
   const clean = dedupeBody(stripBlocks(body))
-  const theme = noDash(cfg.theme) || extractTheme(clean)
+  const theme = cleanTheme(noDash(cfg.theme) || extractTheme(clean), cfg.product)
   const title = theme ? `${cfg.product} ${v}: ${theme}` : `${cfg.product} ${v}`
   const hub = `${cfg.hubNamespace}/${cfg.images[0]}`
   const badge = (alt, img, href) => `<a href="${href}"><img src="${img}" alt="${alt}"></a>`
@@ -150,7 +159,7 @@ export function wrap({ version, prev, body, contributors }, cfg = config()) {
     `<a href="${web}/discussions">Discussions</a>`,
   ].filter(Boolean).join(' &middot; ')
 
-  const primary = cfg.primaryTag || tag
+  const primary = cfg.primaryTag || v
   const tags = (cfg.imageTags || primary).split(/\s+/).filter(Boolean)
   const pulls = []
   for (const img of cfg.images) {

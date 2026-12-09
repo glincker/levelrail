@@ -29,6 +29,8 @@ func runRollout(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runRolloutAbort(prog, args[1:], stdout, stderr, lookupEnv)
 	case "waves":
 		return runRolloutWaves(prog, args[1:], stdout, stderr, lookupEnv)
+	case "set":
+		return runRolloutSet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "state":
 		return runRolloutState(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status":
@@ -51,6 +53,10 @@ func rolloutUsage(prog string) string {
                                        latest deploy to converge (same as apps wait)
   %[1]s rollout waves <app> [--json]     show the rollout policy and the last rolling deploy's
                                        wave, updated, ready, unavailable and surge counts
+  %[1]s rollout set <app> [flags]        change the rollout policy; flags you leave out keep their value
+                                       and an empty value goes back to the server default:
+                                       --max-surge, --max-unavailable, --min-available,
+                                       --progress-deadline, --min-ready, --drain-delay
   %[1]s rollout state <app> [--json]     show the health gate, traffic flip and hold countdown of the
                                        newest release (thresholds are the app's deploy-safety settings)
   %[1]s rollout pause <app>              hold a rolling deploy before its next wave

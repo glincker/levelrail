@@ -2,7 +2,10 @@
 // via -ldflags at release build time (see .github/workflows/release.yml).
 package version
 
-import "runtime/debug"
+import (
+	"runtime/debug"
+	"strings"
+)
 
 // Version is the running build's version string, e.g. "v1.2.3" for a
 // tagged release. Defaults to "dev" for local and CI builds that don't
@@ -14,6 +17,15 @@ func init() {
 	if info, ok := debug.ReadBuildInfo(); ok {
 		Version = resolve(Version, info.Main.Version)
 	}
+}
+
+// ImageTag is the published image tag for a build version: the release without
+// its v, or "edge" for an unreleased build, which has no tag of its own.
+func ImageTag(v string) string {
+	if v == "" || v == "dev" {
+		return "edge"
+	}
+	return strings.TrimPrefix(v, "v")
 }
 
 // resolve keeps an ldflags-injected version and only falls back to the

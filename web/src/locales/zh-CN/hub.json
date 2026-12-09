@@ -77,7 +77,7 @@
   "views": {
     "label": "中心视图",
     "queue": "队列",
-    "recent": "最近",
+    "recent": "运行",
     "runners": "执行器"
   },
   "queue": {
@@ -136,6 +136,13 @@
       "pressure": "压力较大"
     },
     "jobs_other": "{{count}} 个流水线任务",
-    "pressure": "压力：{{level}}"
+    "pressure": "压力：{{level}}",
+    "work": "正在 {{name}} 上运行"
+  },
+  "actions": {
+    "logs": "日志",
+    "retryStarted": "已开始重试 {{app}}。",
+    "retryPending": "{{app}} 的重试正在等待批准。",
+    "retryTooOld": "此运行时间太久，无法在此重试。请打开应用的部署历史。"
   }
 }

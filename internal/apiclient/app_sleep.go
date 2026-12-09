@@ -16,13 +16,19 @@ type AppSleepResource struct {
 	// Since is when the app went to sleep, set only while it is asleep.
 	Since *time.Time `json:"since,omitempty"`
 	// HoldRequests is function mode: a request that wakes the app waits for it.
-	HoldRequests bool          `json:"hold_requests"`
-	Blockers     []SleepItem   `json:"blockers"`
-	Warnings     []SleepItem   `json:"warnings"`
-	Eligible     bool          `json:"eligible"`
-	Settings     SleepSettings `json:"settings"`
-	PortWake     SleepPortWake `json:"port_wake"`
-	Activity     SleepActivity `json:"activity"`
+	HoldRequests bool `json:"hold_requests"`
+	// HoldPageLoads makes a browser page load wait for the app.
+	HoldPageLoads bool `json:"hold_page_loads"`
+	// WakingScreen is auto, never or always.
+	WakingScreen string `json:"waking_screen"`
+	// Mode is deep (containers removed) or nap (paused, keeping their memory).
+	Mode     string        `json:"mode"`
+	Blockers []SleepItem   `json:"blockers"`
+	Warnings []SleepItem   `json:"warnings"`
+	Eligible bool          `json:"eligible"`
+	Settings SleepSettings `json:"settings"`
+	PortWake SleepPortWake `json:"port_wake"`
+	Activity SleepActivity `json:"activity"`
 	// ColdStartMsP50 is nil when the app has no recorded wakes.
 	ColdStartMsP50 *int64 `json:"cold_start_ms_p50"`
 	// Deprecated: use MeasuredMemoryBytes.
@@ -83,10 +89,13 @@ type SleepItem struct {
 
 // SleepSettings are the stored sleep options.
 type SleepSettings struct {
-	IdleMinutes  int      `json:"idle_minutes"`
-	HoldRequests bool     `json:"hold_requests"`
-	IgnorePaths  []string `json:"ignore_paths"`
-	PortWake     bool     `json:"port_wake"`
+	IdleMinutes   int      `json:"idle_minutes"`
+	HoldRequests  bool     `json:"hold_requests"`
+	HoldPageLoads bool     `json:"hold_page_loads"`
+	WakingScreen  string   `json:"waking_screen"`
+	Mode          string   `json:"mode"`
+	IgnorePaths   []string `json:"ignore_paths"`
+	PortWake      bool     `json:"port_wake"`
 }
 
 // SleepPortWake is the live port wake state.
@@ -108,9 +117,12 @@ type SleepActivity struct {
 
 // SleepEnableOptions are the optional settings sent with an enable.
 type SleepEnableOptions struct {
-	HoldRequests *bool    `json:"hold_requests,omitempty"`
-	IgnorePaths  []string `json:"ignore_paths,omitempty"`
-	PortWake     *bool    `json:"port_wake,omitempty"`
+	HoldRequests  *bool    `json:"hold_requests,omitempty"`
+	HoldPageLoads *bool    `json:"hold_page_loads,omitempty"`
+	WakingScreen  string   `json:"waking_screen,omitempty"`
+	Mode          string   `json:"mode,omitempty"`
+	IgnorePaths   []string `json:"ignore_paths,omitempty"`
+	PortWake      *bool    `json:"port_wake,omitempty"`
 }
 
 func sleepPath(appName string) string { return "/api/v1/apps/" + PathEscape(appName) + "/sleep" }

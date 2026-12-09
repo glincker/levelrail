@@ -9,9 +9,11 @@ import {
   useClearQueryHistory,
   useDeleteSavedQuery,
   useQueryHistory,
+  useQueryWatches,
   useSavedQueries,
 } from '../../queries/databaseViewer'
 import { formatDateTime } from '@/lib/formatDate'
+import { QueryWatchControl } from './QueryWatchControl'
 
 const PREVIEW_CHARS = 100
 
@@ -35,6 +37,7 @@ export function ConsoleSidebar({
   const [query, setQuery] = useState('')
   const saved = useSavedQueries(databaseName)
   const history = useQueryHistory(databaseName)
+  const watches = useQueryWatches(databaseName)
   const remove = useDeleteSavedQuery(databaseName)
   const clear = useClearQueryHistory(databaseName)
   const needle = query.trim().toLowerCase()
@@ -75,7 +78,7 @@ export function ConsoleSidebar({
         ) : (
           <ul className="max-h-56 divide-y divide-border/60 overflow-auto rounded-lg border border-border">
             {savedRows.map((q) => (
-              <li key={q.id} className="flex items-center pr-1">
+              <li key={q.id} className="flex flex-wrap items-center pr-1">
                 <button
                   type="button"
                   className="min-w-0 flex-1 px-2 py-1.5 text-left hover:bg-muted"
@@ -104,6 +107,13 @@ export function ConsoleSidebar({
                 >
                   <TrashGlassIcon className="size-5" aria-hidden="true" />
                 </Button>
+                <QueryWatchControl
+                  databaseName={databaseName}
+                  savedQueryId={q.id}
+                  watch={(watches.data ?? []).find(
+                    (w) => w.saved_query_id === q.id,
+                  )}
+                />
               </li>
             ))}
           </ul>

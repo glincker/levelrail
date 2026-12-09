@@ -19,10 +19,12 @@ export interface MetricsSearch {
   at?: string
 }
 
-export type LogsTab = 'live' | 'search' | 'errors' | 'archive' | 'requests'
+export type LogsTab =
+  'live' | 'search' | 'errors' | 'archive' | 'requests' | 'helpers'
 
 export interface LogsSearch {
   tab?: LogsTab
+  helper?: string
   q?: string
   level?: string
   container?: string
@@ -41,6 +43,7 @@ const LOG_TABS = new Set<string>([
   'errors',
   'archive',
   'requests',
+  'helpers',
 ])
 
 function isoOrUndefined(value: unknown): string | undefined {
@@ -89,6 +92,10 @@ export function parseLogsSearch(raw: Record<string, unknown>): LogsSearch {
   const q = stringOrUndefined(raw.q)
   if (q) {
     out.q = q
+  }
+  const helper = stringOrUndefined(raw.helper)
+  if (helper) {
+    out.helper = helper
   }
   const level = stringOrUndefined(raw.level)
   if (level) {

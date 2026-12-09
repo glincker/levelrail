@@ -19,7 +19,7 @@ func TestRenderCloudInitRegistryMirror(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out, "m.daocloud.io/ghcr.io/glincker/levelrail-agent:v1.2.3") {
+	if !strings.Contains(out, "m.daocloud.io/ghcr.io/glincker/levelrail-agent:1.2.3") {
 		t.Errorf("mirrored image missing:\n%s", out)
 	}
 	p.AgentImage = "ghcr.io/x/y@sha256:abc"

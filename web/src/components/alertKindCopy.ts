@@ -98,6 +98,11 @@ export const ALERT_KIND_COPY = {
     description: 'alertKinds.cleanup_failing.description',
     action: 'alertKinds.cleanup_failing.action',
   },
+  query_watch: {
+    label: 'alertKinds.query_watch.label',
+    description: 'alertKinds.query_watch.description',
+    action: 'alertKinds.query_watch.action',
+  },
 } as const
 
 export type AlertKindCopyKind = keyof typeof ALERT_KIND_COPY

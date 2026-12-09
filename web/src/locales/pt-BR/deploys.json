@@ -336,11 +336,20 @@
       "updated": "Tempo de inatividade atualizado.",
       "errorTitle": "A configuração de hibernação falhou",
       "holdUpdated": "Modo função atualizado.",
+      "modeUpdated": "Modo de hibernação atualizado.",
       "portWakeUpdated": "Despertar por porta atualizado.",
-      "ignoreUpdated": "Caminhos ignorados atualizados."
+      "ignoreUpdated": "Caminhos ignorados atualizados.",
+      "screenUpdated": "Página de despertar atualizada.",
+      "profileApplied": "Predefinição aplicada."
+    },
+    "mode": {
+      "title": "Modo de hibernação",
+      "help": "Profundo remove os contêineres e libera a memória deles. Soneca os pausa: eles despertam quase instantaneamente e não usam CPU. Um app em soneca só libera a memória se o host tiver swap; sem swap, ele a mantém. Outros apps que chamam um app em soneca pela rede privada esperam até o próprio tempo limite.",
+      "deep": "Profundo",
+      "nap": "Soneca"
     },
     "holdLabel": "Reter requisições durante o despertar (modo função)",
-    "holdHelp": "Uma requisição que chega enquanto o app hiberna espera ele iniciar e depois é reexecutada, em vez de mostrar uma página de despertar. Use isto para chamadores de API.",
+    "holdHelp": "Uma requisição que chega enquanto o app hiberna espera ele iniciar e depois é reexecutada. Use isto para chamadores de API; também se aplicam os limites de função.",
     "holdAriaLabel": "Reter requisições durante o despertar",
     "badgeAsleep": "Hibernando",
     "fleetTitle": "Apps em hibernação",
@@ -413,6 +422,23 @@
       "remove": "Remover {{path}}",
       "addLabel": "Caminho a ignorar",
       "add": "Adicionar"
+    },
+    "screen": {
+      "title": "Página de despertar",
+      "auto": "Automático",
+      "never": "Nunca",
+      "always": "Sempre",
+      "help": {
+        "auto": "O navegador do visitante espera pelo app e depois carrega a página. Despertares lentos mostram uma página de despertar.",
+        "never": "O carregamento das páginas espera pelo app real. As outras requisições esperam um pouco e depois são instruídas a tentar de novo.",
+        "always": "Um navegador recebe a página de despertar na hora, e ela é recarregada até o app estar pronto."
+      }
+    },
+    "profiles": {
+      "title": "Predefinições",
+      "help": "O app de produção faz soneca e nunca mostra a página de despertar. O app interno hiberna em profundidade e mostra a página de despertar.",
+      "production": "App de produção",
+      "internal": "App interno"
     }
   },
   "releaseNotes": {
@@ -557,7 +583,7 @@
   "rolloutPolicy": {
     "title": "Orçamento da atualização gradual",
     "infoLabel": "Sobre o orçamento da atualização gradual",
-    "infoBody": "Os valores são uma contagem ou um percentual, como 1 ou 25%. Deixe um campo vazio para usar o padrão do servidor.",
+    "infoBody": "Os campos de réplicas aceitam uma quantidade ou porcentagem, como 1 ou 25%. Os campos de tempo aceitam uma duração, como 30s ou 10m. Deixe vazio para usar o padrão do servidor.",
     "hint": "Quantas réplicas podem ser adicionadas ou ficar indisponíveis enquanto uma nova release é implantada. O mesmo bloco de rollout no app.yaml.",
     "max_surge": "Surge máximo",
     "max_unavailable": "Máximo indisponível",
@@ -573,8 +599,14 @@
     "error": {
       "format": "Use um número inteiro ou um percentual, como 1 ou 25%.",
       "percent": "Um percentual deve estar entre 0% e 100%.",
-      "bothZero": "O surge máximo e o máximo indisponível não podem ser ambos 0, ou o rollout nunca poderia avançar."
-    }
+      "bothZero": "O surge máximo e o máximo indisponível não podem ser ambos 0, ou o rollout nunca poderia avançar.",
+      "duration": "Use uma duração, como 30s ou 10m."
+    },
+    "progress_deadline": "Prazo de progresso",
+    "min_ready": "Tempo mínimo pronto",
+    "drain_delay": "Atraso de drenagem",
+    "durationPlaceholder": "ex.: 30s ou 10m",
+    "durationFormat": "Uma duração (30s, 10m)"
   },
   "page": {
     "title": "Deploys",
@@ -1014,5 +1046,49 @@
       "not_restored_yet": "Ainda não recuperado",
       "window_too_short": "Período curto demais"
     }
+  },
+  "whatChanged": {
+    "title": "O que mudou",
+    "packages": "Pacotes",
+    "packagesSummary": "{{added}} adicionados, {{removed}} removidos, {{changed}} alterados",
+    "packagesCut": "As listas estão truncadas, então os totais são um mínimo.",
+    "noPackageChanges": "Nenhuma mudança de pacotes.",
+    "imageSize": "Tamanho da image",
+    "imageSizeValue": "de {{from}} para {{to}} ({{delta}})",
+    "migrations": "Migrações",
+    "nothing": "Nada mais mudou que esta visão consiga ver."
+  },
+  "retry": {
+    "line": "Nova tentativa automática {{attempt}} de {{max}}",
+    "reason": "após {{reason}}",
+    "in": "tentando {{when}}",
+    "cancel": "Cancelar nova tentativa"
+  },
+  "drift": {
+    "check": "Verificar desvio",
+    "badge_one": "Com desvio: {{count}} alteração",
+    "badge_other": "Com desvio: {{count}} alterações",
+    "none": "Sem desvio",
+    "failed": "Não foi possível verificar o desvio"
+  },
+  "promoteAll": {
+    "button": "Promover todos",
+    "title": "Promover de {{from}} para {{to}}",
+    "description": "Faz o deploy das images de todos os apps do ambiente de origem no equivalente do ambiente de destino.",
+    "loading": "Carregando prévia",
+    "nothing": "Nada para promover, o destino já está igual.",
+    "needsApproval": "O destino é protegido, então cada app aguarda aprovação.",
+    "includeEnv": "Copiar também {{count}} chaves de variável de ambiente diferentes",
+    "confirm": "Confirmo a promoção para {{to}}",
+    "run": "Promover",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "done_one": "{{count}} app promovido.",
+    "done_other": "{{count}} apps promovidos.",
+    "pending_one": "{{count}} aguardando aprovação",
+    "pending_other": "{{count}} aguardando aprovação",
+    "batch": "Lote {{id}}",
+    "approve": "Aprovar lote",
+    "approved": "Lote aprovado"
   }
 }

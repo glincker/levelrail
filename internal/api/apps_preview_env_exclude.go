@@ -38,6 +38,34 @@ func (rt *Router) handleSetAppPreviewEnvExclude(exclude bool) http.HandlerFunc {
 	}
 }
 
+type previewEnvExcludesResource struct {
+	Keys []string `json:"keys"`
+}
+
+// handleListAppPreviewEnvExcludes lists the env var names app keeps out of previews, never values.
+func (rt *Router) handleListAppPreviewEnvExcludes(w http.ResponseWriter, r *http.Request) {
+	name := r.PathValue("name")
+	st, ok := rt.apps.(previewExcludeStore)
+	if !ok {
+		writeError(w, http.StatusNotImplemented, "preview env exclusions are not available on this control plane")
+		return
+	}
+	_, err := rt.apps.GetDesiredService(r.Context(), name)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		writeError(w, http.StatusNotFound, "app not found")
+		return
+	}
+	var keys []string
+	if err == nil {
+		keys, err = st.ListPreviewEnvExcludes(r.Context(), name)
+	}
+	if err != nil {
+		rt.internalError(w, "api: list preview env excludes failed", err, slog.String("name", name))
+		return
+	}
+	writeJSON(w, http.StatusOK, previewEnvExcludesResource{Keys: append([]string{}, keys...)})
+}
+
 // previewEnvExcludes lists the keys name keeps out of previews; empty when unsupported.
 func (rt *Router) previewEnvExcludes(ctx context.Context, name string) []string {
 	st, ok := rt.apps.(previewExcludeStore)

@@ -25,6 +25,7 @@ import (
 	"github.com/glincker/levelrail/internal/janitor"
 	"github.com/glincker/levelrail/internal/loadbalancer"
 	"github.com/glincker/levelrail/internal/models"
+	"github.com/glincker/levelrail/internal/napmem"
 	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/privnet"
 	"github.com/glincker/levelrail/internal/proxyroutes"
@@ -79,6 +80,8 @@ type dynamicSourceDeps struct {
 	// the whole point: see application.WithLivenessTracker.
 	livenessTracker *application.LivenessTracker
 	imageIDs        *application.ImageIDCache
+	// snapNodes outlives each pass so a run from one pass invalidates the next pass's listings.
+	snapNodes *application.SnapshotNodes
 	// restartBackoff is shared for the same reason as livenessTracker.
 	restartBackoff *application.RestartBackoff
 	// retainedDeploys outlives the per-pass controllers so its failure counts survive them.
@@ -108,6 +111,10 @@ type dynamicSourceDeps struct {
 	proxySyncer *proxyroutes.Syncer
 	// dns01AllHosts reads the live DNS-01-for-every-host setting.
 	dns01AllHosts func(context.Context) bool
+	// stableSleepRoutes reads the live stable sleep routes setting.
+	stableSleepRoutes func(context.Context) bool
+	// staleRouteMaxAge reads the live limit on reusing a slow node's address.
+	staleRouteMaxAge func() time.Duration
 	// previewWildcard reads the live previews.domain and whether its wildcard record is confirmed.
 	previewWildcard func(context.Context) ingressreconcile.PreviewWildcardState
 	// fallbackCerts reads the live ingress.fallback_certs mode.
@@ -129,9 +136,13 @@ type dynamicSourceDeps struct {
 	dependsOnTimeout func(context.Context) time.Duration
 	// spreadPlan picks replica nodes for apps under placement.replica_spread; nil keeps every replica home.
 	spreadPlan spreadPlanner
+	// lanes runs each remote node's apps apart, so a hung node holds only its own.
+	lanes *reconcile.Lanes
 }
 
 func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
+	remoteDials := ingressreconcile.NewRemoteDials(deps.staleRouteMaxAge)
+	ingressPass := ingressreconcile.NewPassMemory()
 	return func(ctx context.Context) ([]reconcile.Controller, error) {
 		services, err := deps.db.ListDesiredServices(ctx)
 		if err != nil {
@@ -155,7 +166,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		controllers = append(controllers, databaseControllersFor(ctx, deps, databases)...)
 		controllers = append(controllers, modelControllersFor(deps, modelRows)...)
 		for _, n := range nodes {
-			controllers = append(controllers, nodehealth.New(n.ID, deps.db, deps.heartbeatTimeout, nodehealth.WithPendingExpiry(nodePendingExpireAfter())))
+			controllers = append(controllers, nodehealth.New(n.ID, deps.db, deps.heartbeatTimeout, nodehealth.WithPendingExpiry(nodePendingExpireAfter()), nodehealth.WithSlowness(nodeSlowness(deps.agentRegistry))))
 		}
 
 		ingressOpts := []ingressreconcile.Option{
@@ -219,7 +230,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 			ingressOpts = append(ingressOpts, ingressreconcile.WithDomainTLSCertSecrets(deps.secretsManager))
 		}
 		// Unconditional: the dial target is a fixed loopback address, not a secret.
-		ingressOpts = append(ingressOpts, ingressreconcile.WithRegistryDial(registryDialAddr()))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithRegistryDial(registryDialAddr()), ingressreconcile.WithRemoteDials(remoteDials), ingressreconcile.WithPassMemory(ingressPass))
 		ingressOpts = append(ingressOpts,
 			ingressreconcile.WithImplicitLoadBalancing(implicitLoadBalancing(deps.logger)),
 			ingressreconcile.WithNodeUpstreams(lbNodeUpstreams{db: deps.db, local: deps.runtime, registry: deps.agentRegistry, localNodeID: localNodeIDOf(deps)}),
@@ -229,7 +240,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		}
 		ingressOpts = append(ingressOpts, ingressreconcile.WithAppWake(deps.db, dashboardDialAddr(httpAddr()), appWakeToken()), ingressreconcile.WithSleepGate(appsleep.Routes))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithCanaries(deps.db), ingressreconcile.WithCanaryDials(canary.DefaultDials()))
-		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithStableSleepRoutes(deps.stableSleepRoutes), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
 		controllers = append(controllers, ingressreconcile.New(deps.db, deps.runtime, deps.driver, ingressOpts...))
 		if deps.proxySyncer != nil {
 			controllers = append(controllers, proxyroutesreconcile.New(deps.proxySyncer))
@@ -319,6 +330,36 @@ func stopFirstDefaultOption(settings func() *runtimesettings.Service) applicatio
 	})
 }
 
+// napWakeRetryOption keeps a napped wake retrying for appsleep.nap_wake_env_retry.
+func napWakeRetryOption(deps dynamicSourceDeps) application.Option {
+	return application.WithNapEnvRetry(func(ctx context.Context) time.Duration {
+		if s := deps.settingsService(); s != nil {
+			return s.Duration(ctx, runtimesettings.KeyAppSleepNapWakeEnvRetry)
+		}
+		return 0
+	})
+}
+
+// napReclaimOption releases a napping app's memory to swap, while appsleep.nap_reclaim is on.
+func napReclaimOption(deps dynamicSourceDeps) application.Option {
+	r := &napmem.Reclaimer{
+		Host: napmem.CgroupFS{},
+		Enabled: func(ctx context.Context) bool {
+			s := deps.settingsService()
+			return s != nil && s.Bool(ctx, runtimesettings.KeyAppSleepNapReclaim)
+		},
+		ChunkBytes: func(ctx context.Context) int64 {
+			if s := deps.settingsService(); s != nil {
+				return int64(s.Int(ctx, runtimesettings.KeyAppSleepNapReclaimChunkMB)) << 20
+			}
+			return 0
+		},
+		Record: deps.db.SetNapFreedMemory,
+		Logger: deps.logger,
+	}
+	return application.WithNapReclaim(r.Release)
+}
+
 // migrationPreDeployCheck applies the live migration safety mode to a pre-deploy command. When the
 // mode cannot be read, a command with findings is refused.
 func migrationPreDeployCheck(settings func() *runtimesettings.Service) func(context.Context, string) (string, error) {
@@ -361,6 +402,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithStopGrace(application.StopGraceFromEnv(os.Getenv)),
 		removeAnonVolumesOption(deps.settingsService),
 		stopFirstDefaultOption(deps.settingsService),
+		napReclaimOption(deps), napWakeRetryOption(deps),
 		application.WithDeployRecorder(deps.telemetryDB),
 		application.WithHookRunRecorder(deps.db),
 		application.WithPreDeployCheck(migrationPreDeployCheck(deps.settingsService)),
@@ -516,7 +558,7 @@ func nodeRecentlyRecovered(ctx context.Context, deps dynamicSourceDeps, nodeID s
 // skipping (with a warning) any whose node isn't currently reachable.
 func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []store.DesiredService) []reconcile.Controller {
 	appOpts := appOptionsFor(deps)
-	snap := application.NewPassSnapshot(application.SnapshotMaxAgeFromEnv(os.Getenv))
+	snap := application.NewPassSnapshot(application.SnapshotMaxAgeFromEnv(os.Getenv)).ShareNodes(deps.snapNodes)
 	controllers := make([]reconcile.Controller, 0, len(services))
 	targets := map[string]*prefetchNode{}
 	cleanup := newSpreadCleanup(ctx, deps, services)
@@ -528,6 +570,9 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 	spreadInspectState().Retain(live)
 	for _, svc := range services {
 		nodeID := runtimeNodeID(deps, svc.NodeID)
+		if deps.lanes != nil {
+			deps.lanes.Set("application/"+svc.Name, nodeID)
+		}
 		svcRuntime, err := resolveNodeTransport(deps.runtime, deps.agentRegistry, nodeID)
 		spread := spreadWanted(ctx, deps, svc, cleanup)
 		if err != nil && spread && svc.NodeID != "" {
@@ -574,8 +619,14 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 			n.names = append(n.names, replicaTargets(svc)...)
 		}
 	}
+	// Only the local prefetch is waited for: remote apps run on their own
+	// lanes and fall back to direct lookups until their node's batch lands.
 	for nodeID, n := range targets {
-		snap.Prefetch(ctx, nodeID, n.rt, n.names)
+		if nodeID == "" {
+			snap.Prefetch(ctx, nodeID, n.rt, n.names)
+			continue
+		}
+		go snap.Prefetch(context.WithoutCancel(ctx), nodeID, n.rt, n.names)
 	}
 	controllers = append(controllers, application.NewDeleteFinalizer(deps.db, func(nodeID string) (docker.Runtime, error) {
 		return resolveNodeTransport(deps.runtime, deps.agentRegistry, runtimeNodeID(deps, nodeID))
@@ -739,6 +790,10 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		} else if creds != nil {
 			opts = append(opts, database.WithMongoDBCredentials(creds))
 		}
+		// DocumentDB's gateway manages its own certificate.
+		if desired.Engine == store.EngineMongoDB {
+			opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
+		}
 	case store.EngineMariaDB:
 		creds, err := mariadbCredentialsFor(ctx, deps.secretsManager, desired.Name)
 		if err != nil {
@@ -756,6 +811,7 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		} else if creds != nil {
 			opts = append(opts, database.WithClickHouseCredentials(creds))
 		}
+		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
 	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
 		creds, err := apiKeyCredentialsFor(ctx, deps.secretsManager, desired.Name, desired.Engine)
 		if err != nil {
@@ -764,6 +820,7 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		} else if creds != nil {
 			opts = append(opts, database.WithAPIKeyCredentials(creds))
 		}
+		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
 	}
 	return opts
 }
@@ -814,6 +871,25 @@ func runtimeNodeID(deps dynamicSourceDeps, nodeID string) string {
 		return ""
 	}
 	return nodeID
+}
+
+// nodeSlowness reads a remote node's slow flag off its live session.
+func nodeSlowness(registry *agent.Registry) func(string) (time.Time, bool, bool) {
+	return func(nodeID string) (time.Time, bool, bool) {
+		if registry == nil {
+			return time.Time{}, false, false
+		}
+		t, err := registry.Get(nodeID)
+		if err != nil {
+			return time.Time{}, false, false
+		}
+		s, ok := t.(interface{ SlowSince() (time.Time, bool) })
+		if !ok {
+			return time.Time{}, false, false
+		}
+		since, slow := s.SlowSince()
+		return since, slow, true
+	}
 }
 
 // nodePendingExpireAfter reads APP_NODE_PENDING_EXPIRE_AFTER: how long an enrolled node may stay unconnected before it is removed. 0 disables.

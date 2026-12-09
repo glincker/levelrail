@@ -1,0 +1,70 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { AppEgressLogPreview } from './AppEgressLogPreview'
+import { createTestQueryClient } from '@/test/testQueryClient'
+import { AllI18n } from '@/test/allI18n'
+
+function mockApi(names: unknown[], records: unknown[]) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify(
+            url.endsWith('/egress-log')
+              ? { app: 'web', retention_hours: 24, records }
+              : { app: 'web', names },
+          ),
+        ),
+      ),
+    ),
+  )
+}
+
+function renderPreview() {
+  render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <AppEgressLogPreview appName="web" />
+    </QueryClientProvider>,
+    { wrapper: AllI18n },
+  )
+}
+
+const record = (qname: string) => ({
+  app: 'web',
+  qname,
+  seen_at: '2026-01-01T00:00:00Z',
+})
+
+describe('AppEgressLogPreview', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('lists blocked lookups first and can show all, skipping mesh names', async () => {
+    mockApi(
+      [
+        { name: 'bad.example', would_deny: true },
+        { name: 'ok.example', would_deny: false },
+      ],
+      [record('bad.example.'), record('ok.example.'), record('db.internal.')],
+    )
+    renderPreview()
+    expect(await screen.findByText('bad.example')).toBeInTheDocument()
+    expect(screen.queryByText('ok.example')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Blocked only' }))
+    expect(screen.getByText('ok.example')).toBeInTheDocument()
+    expect(screen.queryByText('db.internal')).not.toBeInTheDocument()
+  })
+
+  it('offers one action when nothing is saved', async () => {
+    mockApi([], [])
+    renderPreview()
+    expect(await screen.findByText('No lookups saved yet')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Check again' }),
+    ).toBeInTheDocument()
+  })
+})

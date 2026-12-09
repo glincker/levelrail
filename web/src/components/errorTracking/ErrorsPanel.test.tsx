@@ -9,6 +9,9 @@ import errorsEn from '../../locales/en/errors.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@/components/ui/toast', () => ({ toast: { add: vi.fn() } }))
+vi.mock('@/hooks/useBrand', () => ({
+  useBrand: () => ({ BinaryName: 'testbrand', ShortName: 'testbrand' }),
+}))
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({

@@ -1,0 +1,20 @@
+{
+  "cacheMiss": {
+    "title": "Por qué falló la caché",
+    "body": "El primer paso que falló en la etapa {{stage}} fue {{step}}. {{cause}}",
+    "cause": {
+      "base_changed": "Cambió la imagen base, así que cada paso posterior se volvió a construir. Fije el digest de la imagen base para controlar cuándo ocurre eso.",
+      "arg_changed": "Cambió un argumento de build. Los pasos que lo leen no pueden reutilizar la caché.",
+      "source_changed": "Cambiaron los archivos copiados a la imagen. Copie primero solo lo que necesita una instalación y luego el resto.",
+      "copy_before_install": "Un COPY anterior cambió antes de ejecutar la instalación. Copie solo el lockfile y el manifiesto antes del paso de instalación.",
+      "earlier_step_changed": "Cambió un paso anterior, lo que invalida todos los pasos posteriores.",
+      "step_changed": "Cambió el propio paso o sus entradas."
+    }
+  },
+  "logSearch": {
+    "allTime": "Buscar en todo el tiempo",
+    "allTimeActive": "Buscando en todo el tiempo",
+    "backToHour": "Volver a la última hora",
+    "hint": "Se muestra la última hora para una primera búsqueda rápida."
+  }
+}

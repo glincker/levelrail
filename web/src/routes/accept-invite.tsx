@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { ArrowLeftGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { brandQueryOptions } from '../queries/brand'
 import { useBrand } from '../hooks/useBrand'
@@ -12,9 +13,11 @@ import {
 } from '../components/ui/card'
 import { Alert, AlertDescription } from '../components/ui/alert'
 import { AcceptInviteForm } from '../components/AcceptInviteForm'
+import { useLinkToken } from '../lib/linkToken'
 
 interface AcceptInviteSearch {
-  token: string
+  // Only links sent before the fragment form carry this.
+  token?: string
 }
 
 // A plain function, not a zod schema: same reasoning
@@ -24,7 +27,7 @@ function validateAcceptInviteSearch(
   search: Record<string, unknown>,
 ): AcceptInviteSearch {
   const { token } = search
-  return { token: typeof token === 'string' ? token : '' }
+  return typeof token === 'string' ? { token } : {}
 }
 
 // Public, unauthenticated: reached from the link in a team-invite email
@@ -37,7 +40,8 @@ export const Route = createFileRoute('/accept-invite')({
 })
 
 function AcceptInvitePage() {
-  const { token } = Route.useSearch()
+  const token = useLinkToken(Route.useSearch().token)
+  const { t } = useTranslation('signIn')
   const brand = useBrand()
   const brandLabel = brand.ShortName || brand.Name
 
@@ -56,10 +60,8 @@ function AcceptInvitePage() {
       </div>
       <Card className="w-full max-w-sm shadow-sm">
         <CardHeader>
-          <CardTitle>Accept your invite</CardTitle>
-          <CardDescription>
-            Choose a password to finish creating your account.
-          </CardDescription>
+          <CardTitle>{t('invite.title')}</CardTitle>
+          <CardDescription>{t('invite.description')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {token ? (
@@ -70,10 +72,7 @@ function AcceptInvitePage() {
                 className="text-tone-warning"
                 size="1.7em"
               />
-              <AlertDescription>
-                This link is missing its invite token. Ask whoever invited you
-                to send a new one.
-              </AlertDescription>
+              <AlertDescription>{t('invite.missingToken')}</AlertDescription>
             </Alert>
           )}
           <Link
@@ -81,7 +80,7 @@ function AcceptInvitePage() {
             className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             <ArrowLeftGlassIcon className="size-5" />
-            Back to sign in
+            {t('invite.back')}
           </Link>
         </CardContent>
       </Card>

@@ -433,8 +433,13 @@ func (db *DB) GetDesiredDatabase(ctx context.Context, name string) (*DesiredData
 // gap DeleteDesiredService's own doc comment documents, applied to a
 // database instead of a service.
 func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete desired database %q: begin: %w", name, err)
+	}
+	defer func() { _ = tx.Rollback() }()
 	// The branch guards live in the DELETE itself so no child can appear between a check and the delete.
-	res, err := db.ExecContext(ctx, `
+	res, err := tx.ExecContext(ctx, `
 		DELETE FROM desired_databases WHERE name = ?
 		  AND NOT EXISTS (SELECT 1 FROM database_branches WHERE parent_name = ? AND `+branchLiveFilter+`)
 		  AND NOT EXISTS (SELECT 1 FROM database_branches WHERE database_name = ? AND protected = 1)
@@ -447,13 +452,21 @@ func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
 		return fmt.Errorf("store: delete desired database %q: rows affected: %w", name, err)
 	}
 	if n == 0 {
+		_ = tx.Rollback()
 		if err := db.CheckDatabaseDeletable(ctx, name); err != nil {
 			return err
 		}
 		return ErrDatabaseNotFound
 	}
-	if _, err := db.ExecContext(ctx, `DELETE FROM database_provision_events WHERE database_name = ?`, name); err != nil {
+	if _, err := tx.ExecContext(ctx, `DELETE FROM database_provision_events WHERE database_name = ?`, name); err != nil {
 		return fmt.Errorf("store: delete provision events for database %q: %w", name, err)
+	}
+	// A new database reusing the name must not inherit watches that run its saved queries.
+	if _, err := tx.ExecContext(ctx, `DELETE FROM database_query_watches WHERE database_name = ?`, name); err != nil {
+		return fmt.Errorf("store: delete query watches for database %q: %w", name, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: delete desired database %q: commit: %w", name, err)
 	}
 	return nil
 }

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SearchGlassIcon } from '@thesvg/ui-react'
@@ -110,8 +111,8 @@ export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
         </label>
         <label className="space-y-1 text-xs text-muted-foreground">
           <span>{t('viewer.keys.typeFilter')}</span>
-          <select
-            className="block h-9 rounded-md border border-border bg-background px-2 text-sm"
+          <NativeSelect
+            className="block"
             value={typeFilter}
             onChange={(e) => {
               setTypeFilter(e.target.value)
@@ -123,7 +124,7 @@ export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
                 {ty}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         <Button type="submit" size="sm">
           <SearchGlassIcon className="size-5" aria-hidden="true" />

@@ -127,7 +127,7 @@ A deploy that carries a `budget:` block saves it. A deploy without the block lea
 ## Limits
 
 - A project cap alerts and can block deploys, throttle or pause its apps. Team budgets remain alert-only.
-- There is no automatic stop or scale to zero. The pause preview shows what that would do; a real pause needs its own design review.
+- Containers are stopped only when `spend.pause_stops_apps` is on. It is off by default, and without it `pause` only serves the maintenance response.
 - Egress is the HTTP response bytes ingress served for the app. Traffic that does not pass through ingress (database ports, direct TCP) is not counted.
 - Usage is checked every two minutes from cached telemetry, so a sharp spike can pass the limit before enforcement lands.
 - Static sites and databases have no cap.

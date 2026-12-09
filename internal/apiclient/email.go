@@ -113,3 +113,8 @@ func (c *Client) ListEmailDeliveries(ctx context.Context, q EmailDeliveryQuery) 
 	}
 	return getJSON[EmailDeliveryList](ctx, c, path)
 }
+
+// GetEmailDelivery calls GET /api/v1/settings/email/deliveries/{id}.
+func (c *Client) GetEmailDelivery(ctx context.Context, id string) (EmailDelivery, error) {
+	return getJSON[EmailDelivery](ctx, c, "/api/v1/settings/email/deliveries/"+PathEscape(id))
+}

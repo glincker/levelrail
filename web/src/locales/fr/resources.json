@@ -77,7 +77,8 @@
     "summaryDone": "Terminé : {{done}} démarrées, {{skipped}} ignorées, {{blocked}} bloquées.",
     "failed": "L'action n'a pas pu être prévisualisée ou appliquée.",
     "restartToast": "Redémarrage de {{count}} apps",
-    "redeployToast": "Redéploiement de {{count}} apps"
+    "redeployToast": "Redéploiement de {{count}} apps",
+    "force": "Agir aussi sur les applications qui passeraient sous leur minimum de réplicas disponibles (les applications protégées restent ignorées)"
   },
   "status": {
     "ok": "Modifiée",
@@ -219,5 +220,19 @@
         "error": "Erreur"
       }
     }
+  },
+  "projectRestart": {
+    "button": "Tout redémarrer",
+    "pending": "Redémarrage...",
+    "none": "Aucune application à redémarrer dans ce projet.",
+    "started": "Applications en redémarrage : {{restarted}}",
+    "failed": "Applications en redémarrage : {{restarted}}. En échec : {{names}}",
+    "skippedTitle": "Certaines applications ont été ignorées",
+    "skippedDescription": "Ces applications continuent de tourner. Forcer le redémarrage ignore les budgets de disponibilité, jamais la protection des applications.",
+    "force": "Redémarrer quand même",
+    "stopSkippedDescription": "Elles continuent de tourner. Forcer l'arrêt ignore les budgets de disponibilité, jamais la protection des applications.",
+    "stopForce": "Arrêter quand même",
+    "stopSkippedTitle": "Certaines ressources continuent de tourner",
+    "skippedDatabase": "Base de données {{name}}"
   }
 }

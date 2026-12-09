@@ -59,6 +59,19 @@
     "ignore": "忽略",
     "reopen": "重新打开",
     "updated": "问题已更新。",
-    "updateFailed": "无法更新问题。"
+    "updateFailed": "无法更新问题。",
+    "mapped": "源码映射",
+    "mappedFrom": "压缩后位置：{{position}}",
+    "noSourceMap": "{{files}} 是压缩代码，但没有源码映射。请从构建产物中上传此版本的映射文件：",
+    "noRelease": "此事件没有版本号。请在 SDK 中设置版本号，以便匹配源码映射。"
+  },
+  "sourceMaps": {
+    "title": "Source map",
+    "missing": "版本 {{release}} 没有 map",
+    "loadError": "无法加载 source map：{{message}}",
+    "emptyTitle": "尚未上传 source map",
+    "emptyBody": "在项目目录中运行，版本号需与 SDK 上报的一致。",
+    "files_one": "{{count}} 个文件",
+    "files_other": "{{count}} 个文件"
   }
 }

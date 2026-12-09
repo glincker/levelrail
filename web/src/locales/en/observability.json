@@ -290,6 +290,11 @@
       "label": "Database has long running queries",
       "description": "Fires while statements keep running longer than the long query threshold.",
       "action": "Open the active queries view and cancel or tune them."
+    },
+    "query_watch": {
+      "label": "Watched query condition",
+      "description": "Fires while a watched saved query meets its condition on the first cell of its first row.",
+      "action": "Open the database console, check the watched query and its current number, then fix the data or change the watch."
     }
   },
   "budgetThreshold": {

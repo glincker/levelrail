@@ -450,7 +450,7 @@
     }
   },
   "volumeGrow": {
-    "title": "Grow volume",
+    "title": "Taille et croissance",
     "size": "Requested size",
     "placeholder": "20G",
     "check": "Check free disk",
@@ -458,7 +458,12 @@
     "noFit": "Does not fit",
     "used": "Used {{value}}",
     "free": "Node free {{value}}",
-    "growth": "Needs {{value}}"
+    "growth": "Needs {{value}}",
+    "chart": "Taille du volume",
+    "usedLabel": "Utilisé",
+    "range": "Plage horaire",
+    "grew": "En hausse de {{value}} sur cette période",
+    "shrank": "En baisse de {{value}} sur cette période"
   },
   "volumeFiles": {
     "title": "Fichiers",

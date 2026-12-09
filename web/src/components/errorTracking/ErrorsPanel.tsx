@@ -20,6 +20,7 @@ import type { ErrorFilters } from '../../queries/errorTracking'
 import type { ErrorStatus } from '../../types/errorTracking'
 import { ErrorIssueDetail } from './ErrorIssueDetail'
 import { ErrorTrackingSetupCard } from './ErrorTrackingSetupCard'
+import { SourceMapList } from './SourceMapList'
 import { formatDateTime } from '@/lib/formatDate'
 
 const STATUSES = ['all', 'open', 'resolved', 'ignored'] as const
@@ -200,6 +201,12 @@ export function ErrorsPanel({ app }: { app: string }) {
             ) : null}
           </CardContent>
         </Card>
+      )}
+      {panel === 'off' ? null : (
+        <SourceMapList
+          app={app}
+          latestRelease={list.data?.find((i) => i.last_release)?.last_release}
+        />
       )}
     </div>
   )

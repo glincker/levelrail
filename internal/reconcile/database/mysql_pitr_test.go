@@ -139,7 +139,7 @@ func TestMongoCommand_TLSOnlyWithMaterial(t *testing.T) {
 }
 
 func TestTLSTarArchive_IncludesCombinedPEMOwnedByServerUser(t *testing.T) {
-	buf, err := tlsTarArchive(&TLSMaterial{CertPEM: []byte("CERT"), KeyPEM: []byte("KEY")})
+	buf, err := tlsTarArchive(&TLSMaterial{CertPEM: []byte("CERT"), KeyPEM: []byte("KEY")}, dbTLSUID)
 	if err != nil {
 		t.Fatalf("tlsTarArchive() error = %v", err)
 	}

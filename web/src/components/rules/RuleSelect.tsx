@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -17,12 +18,9 @@ export function RuleSelect({
   placeholder?: string
 }) {
   return (
-    <select
+    <NativeSelect
       {...props}
-      className={cn(
-        'h-8 min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-sm text-foreground transition-colors outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive dark:bg-input/30',
-        className,
-      )}
+      className={cn('min-w-0 aria-invalid:border-destructive', className)}
     >
       {placeholder !== undefined ? (
         <option value="" disabled>
@@ -34,6 +32,6 @@ export function RuleSelect({
           {o.label}
         </option>
       ))}
-    </select>
+    </NativeSelect>
   )
 }

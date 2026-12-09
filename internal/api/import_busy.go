@@ -18,7 +18,8 @@ func writeImportBusy(w http.ResponseWriter) {
 
 func isImportBusy(err error) bool { return errors.Is(err, backup.ErrImportInProgress) }
 
-// cloneVolumeConflict names another app that already holds one of d's volume names.
+// cloneVolumeConflict names another app that already holds one of d's volume names;
+// only members of d's own App row may share one.
 func (rt *Router) cloneVolumeConflict(ctx context.Context, d store.DesiredService) (string, error) {
 	if len(d.Volumes) == 0 {
 		return "", nil
@@ -28,7 +29,7 @@ func (rt *Router) cloneVolumeConflict(ctx context.Context, d store.DesiredServic
 		return "", err
 	}
 	for _, v := range d.Volumes {
-		if other, clash := store.ServiceVolumeOwnerConflict(all, d.Name, v.Name); clash {
+		if other, clash := store.ServiceVolumeOwnerConflictInApp(all, d.Name, d.AppID, v.Name); clash {
 			return other, nil
 		}
 	}

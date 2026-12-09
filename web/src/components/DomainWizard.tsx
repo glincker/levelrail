@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -126,13 +127,13 @@ export function DomainWizard({ app }: { app: AppDetail }) {
             <FieldLabel htmlFor="wizard-env">
               {t('wizard.domain.environmentLabel')}
             </FieldLabel>
-            <select
+            <NativeSelect
               id="wizard-env"
               value={environment}
               onChange={(e) => {
                 draft.update({ environment: e.target.value })
               }}
-              className="h-8 w-full rounded-md border border-input bg-background px-2 text-sm"
+              className="w-full"
             >
               <option value="">{t('wizard.domain.environmentDefault')}</option>
               {envDomains.data.environments.map((env) => (
@@ -140,7 +141,7 @@ export function DomainWizard({ app }: { app: AppDetail }) {
                   {env.name}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </Field>
         ) : null}
         {pair && presetPair ? (

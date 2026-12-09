@@ -176,6 +176,8 @@ function RootLayout() {
   )
 }
 
+const TOKEN_LINK_PATHS = ['/accept-invite', '/reset-password']
+
 // The sidebar shell only applies once a session exists: /login itself
 // renders full-bleed with no nav chrome (there is nothing to navigate to
 // yet, and the login screen's own centered-card layout, LoginForm.tsx,
@@ -224,7 +226,8 @@ function AppShell() {
   const hash = useRouterState({ select: (s) => s.location.hash })
   useResetMainScroll(pathname, hash)
 
-  if (!username) {
+  // Emailed token links keep the bare sign-in layout even with a live session.
+  if (!username || TOKEN_LINK_PATHS.includes(pathname)) {
     return <Outlet />
   }
 

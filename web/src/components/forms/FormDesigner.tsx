@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -21,9 +22,6 @@ import {
   type FormFieldType,
   type FormSchema,
 } from '../../lib/formSnippet'
-
-const NATIVE_SELECT =
-  'h-8 w-full rounded-lg border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring'
 
 function FieldRow({
   f,
@@ -65,9 +63,9 @@ function FieldRow({
         </div>
         <div className="space-y-1">
           <Label htmlFor={`${id}-type`}>{t('designer.type')}</Label>
-          <select
+          <NativeSelect
             id={`${id}-type`}
-            className={NATIVE_SELECT}
+            className="w-full"
             value={f.type}
             onChange={(e) =>
               onChange({ type: e.target.value as FormFieldType })
@@ -78,7 +76,7 @@ function FieldRow({
                 {t(`designer.types.${ty}`)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       </div>
       {textual && (
@@ -216,11 +214,11 @@ function Preview({
                 <Textarea rows={3} placeholder={f.placeholder} />
               )}
               {f.type === 'select' && (
-                <select className={NATIVE_SELECT}>
+                <NativeSelect className="w-full">
                   {(f.options ?? []).filter(Boolean).map((o) => (
                     <option key={o}>{o}</option>
                   ))}
-                </select>
+                </NativeSelect>
               )}
               {f.type !== 'textarea' &&
                 f.type !== 'select' &&

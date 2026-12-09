@@ -77,7 +77,7 @@
   "views": {
     "label": "Vista del hub",
     "queue": "Cola",
-    "recent": "Recientes",
+    "recent": "Ejecuciones",
     "runners": "Ejecutores"
   },
   "queue": {
@@ -138,6 +138,13 @@
     "jobs_one": "{{count}} trabajo de pipeline",
     "jobs_other": "{{count}} trabajos de pipeline",
     "jobs_many": "{{count}} trabajos de pipeline",
-    "pressure": "Presión: {{level}}"
+    "pressure": "Presión: {{level}}",
+    "work": "Ejecutándose en {{name}}"
+  },
+  "actions": {
+    "logs": "Registros",
+    "retryStarted": "Se inició el reintento de {{app}}.",
+    "retryPending": "El reintento de {{app}} está esperando aprobación.",
+    "retryTooOld": "Esta ejecución es demasiado antigua para reintentarla aquí. Abre el historial de despliegues de la app."
   }
 }

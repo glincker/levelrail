@@ -2187,7 +2187,9 @@
     "survivesCrash": "Qué sobrevive a una caída del plano de control",
     "title": "Doctor",
     "warnTitle_one": "{{count}} comprobación necesita revisión",
-    "warnTitle_other": "{{count}} comprobaciones necesitan revisión"
+    "warnTitle_other": "{{count}} comprobaciones necesitan revisión",
+    "download": "Descargar diagnóstico",
+    "downloadFailed": "No se pudo generar el paquete de diagnóstico: {{error}}"
   },
   "emailProviders": {
     "add": {
@@ -3989,7 +3991,8 @@
       "succeeded": "Completada"
     },
     "summary": "{{restorable}} para restaurar, {{succeeded}} hechos, {{failed}} fallidos, {{blocked}} bloqueados, {{skipped}} omitidos. Ventana de pérdida de datos: {{window}}.",
-    "title": "Informe de recuperación"
+    "title": "Informe de recuperación",
+    "estimate": "Tiempo de restauración previsto de unos {{time}}, según simulacros de restauración anteriores."
   },
   "setupNext": {
     "alerts": {

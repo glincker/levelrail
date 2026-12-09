@@ -361,5 +361,19 @@
   "uptime": {
     "month": "Berichtsmonat",
     "empty": "Keine Verfügbarkeitsdaten für diesen Monat."
+  },
+  "templates": {
+    "label": "Vorlage",
+    "none": "Keine Vorlage",
+    "name": "Name der Vorlage",
+    "saveAs": "Als Vorlage speichern",
+    "update": "Vorlage aktualisieren",
+    "delete": "Vorlage löschen",
+    "saved": "Vorlage gespeichert.",
+    "deleted": "Vorlage gelöscht.",
+    "deleteTitle": "Vorlage {{name}} löschen?",
+    "deleteWarn": "Veröffentlichte Meldungen bleiben unverändert.",
+    "status": "Startstatus: {{status}}",
+    "empty": "Formular ausfüllen, benennen und zur Wiederverwendung speichern."
   }
 }

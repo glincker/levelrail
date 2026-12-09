@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
@@ -53,13 +54,13 @@ function CompareControl({
       <label htmlFor="deploy-events-compare" className="text-sm font-medium">
         {t('compare.label')}
       </label>
-      <select
+      <NativeSelect
         id="deploy-events-compare"
         value={other}
         onChange={(e) => {
           onCompare(e.target.value)
         }}
-        className="h-9 max-w-full rounded-lg border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+        className="max-w-full"
       >
         <option value="">{t('compare.none')}</option>
         {choices.map((a) => (
@@ -67,7 +68,7 @@ function CompareControl({
             {`${a.id} (${a.status})`}
           </option>
         ))}
-      </select>
+      </NativeSelect>
       <p className="text-xs text-muted-foreground">{t('compare.hint')}</p>
     </div>
   )

@@ -10,7 +10,7 @@ set -uo pipefail
 tag="${1:?usage: image-notes.sh <tag> [--dry-run]}"
 dry_run="${2:-}"
 repo="${GITHUB_REPOSITORY:-glincker/levelrail}"
-primary="${IMAGE_PRIMARY_TAG:-$tag}"
+primary="${IMAGE_PRIMARY_TAG:-${tag#v}}"
 ns="${DOCKERHUB_NAMESPACE:-levelrail}"
 start='<!-- images:start -->'
 end='<!-- images:end -->'

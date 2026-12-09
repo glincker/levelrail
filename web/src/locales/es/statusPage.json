@@ -361,5 +361,19 @@
   "uptime": {
     "month": "Mes del informe",
     "empty": "Sin datos de disponibilidad este mes."
+  },
+  "templates": {
+    "label": "Plantilla",
+    "none": "Sin plantilla",
+    "name": "Nombre de la plantilla",
+    "saveAs": "Guardar como plantilla",
+    "update": "Actualizar plantilla",
+    "delete": "Eliminar plantilla",
+    "saved": "Plantilla guardada.",
+    "deleted": "Plantilla eliminada.",
+    "deleteTitle": "¿Eliminar la plantilla {{name}}?",
+    "deleteWarn": "Los anuncios publicados no cambian.",
+    "status": "Se abre con el estado: {{status}}",
+    "empty": "Rellena el formulario, ponle nombre y guárdalo para reutilizarlo."
   }
 }

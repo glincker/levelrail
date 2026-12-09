@@ -1,0 +1,15 @@
+{
+  "title": "Qué hace esta restauración",
+  "loading": "Comprobando la copia...",
+  "loadFailed": "No se pudo previsualizar esta restauración: {{error}}",
+  "size": "Tamaño de la copia",
+  "age": "Realizada",
+  "estimate": "Tiempo de restauración previsto",
+  "target": "Almacenada en",
+  "encrypted": "Cifrada con la clave de la instancia",
+  "overwrites": "Sobrescribe",
+  "safety": "Plan de respaldo si esto es un error",
+  "safetyNamed": "{{id}}, realizada {{age}}",
+  "safetyNone": "Ninguno. Es la única copia correcta, así que nada puede deshacer esta restauración.",
+  "busy": "Ya se está ejecutando una importación o restauración en esta base de datos. Espere a que termine."
+}

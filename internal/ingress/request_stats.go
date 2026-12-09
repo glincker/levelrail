@@ -1,8 +1,10 @@
 package ingress
 
 import (
+	"bufio"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"sort"
 	"sync"
@@ -14,13 +16,17 @@ import (
 
 	"github.com/glincker/levelrail/internal/abuse"
 	"github.com/glincker/levelrail/internal/probemark"
+	"github.com/glincker/levelrail/internal/reqinspect"
 	"github.com/glincker/levelrail/internal/telemetry"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
 func init() {
 	caddy.RegisterModule(requestStatsModule{})
+	caddy.RegisterModule(reachedAppModule{})
 }
+
+var errReplayMisdirected = errors.New("replayed request reached another app's route")
 
 // RequestStatsHandler is the wire shape of the request_stats handler
 // (http.handlers.request_stats): it times the rest of the route and records
@@ -30,6 +36,9 @@ func init() {
 type RequestStatsHandler struct {
 	Handler string `json:"handler"`
 	Key     string `json:"key"`
+	// App owns this route in the config that serves it; empty for platform routes.
+	App   string `json:"app,omitempty"`
+	Gated bool   `json:"gated,omitempty"`
 }
 
 // NewRequestStatsHandler builds the handler recording under key.
@@ -39,6 +48,9 @@ func NewRequestStatsHandler(key string) RequestStatsHandler {
 
 type requestStatsModule struct {
 	Key string `json:"key,omitempty"`
+	App string `json:"app,omitempty"`
+	// Gated means the route marks requests that got past its ingress checks.
+	Gated bool `json:"gated,omitempty"`
 }
 
 func (requestStatsModule) CaddyModule() caddy.ModuleInfo {
@@ -54,9 +66,34 @@ func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, ne
 		return next.ServeHTTP(w, r)
 	}
 	start := time.Now()
+	inspect := reqinspect.Default()
+	if !inspect.ReplayAllowed(r, m.App) {
+		return caddyhttp.Error(http.StatusMisdirectedRequest, errReplayMisdirected)
+	}
+	// Snapshot before correlation ids are added, so the record is what the client sent.
+	var capture *reqinspect.Capture
+	if inspect.Armed(start) {
+		capture = inspect.Begin(m.App, m.Key, r, start)
+		defer capture.Release()
+	}
 	requestID, traceID := ensureCorrelationHeaders(r)
 	w.Header().Set(headerRequestID, requestID)
 	rec := &statusRecorder{ResponseWriterWrapper: &caddyhttp.ResponseWriterWrapper{ResponseWriter: w}}
+	finishCapture := func(status int, d time.Duration) {
+		if m.Gated && caddyhttp.GetVar(r.Context(), reachedAppVar) == nil {
+			capture.MarkRejected()
+		}
+		capture.Finish(status, d)
+	}
+	if capture != nil {
+		// A websocket can stay open for hours, so its memory is given back at the switch.
+		connect := r.Method == http.MethodConnect
+		rec.onUpgrade = func(code int) {
+			if code == http.StatusSwitchingProtocols || (connect && code == http.StatusOK) {
+				finishCapture(code, time.Since(start))
+			}
+		}
+	}
 	err := next.ServeHTTP(rec, r)
 
 	status := rec.status
@@ -80,6 +117,7 @@ func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, ne
 		in = 0
 	}
 	elapsed := time.Since(start)
+	finishCapture(status, elapsed)
 	DefaultRequestStats().ObserveRequest(m.Key, RequestObservation{
 		Method: r.Method, Path: r.URL.Path, Status: status, Duration: elapsed, BytesIn: in, BytesOut: rec.bytes,
 		UpstreamErr: upstreamErr, Upstream: upstreamHostport(r), RequestID: requestID, At: start,
@@ -117,6 +155,8 @@ type statusRecorder struct {
 	cold   bool
 	// contentType is the response Content-Type at the final header write, for the classifier.
 	contentType string
+	// onUpgrade, when set, runs as the response status goes out or the connection is taken over.
+	onUpgrade func(code int)
 }
 
 func (s *statusRecorder) WriteHeader(code int) {
@@ -129,6 +169,24 @@ func (s *statusRecorder) WriteHeader(code int) {
 		s.contentType = s.Header().Get("Content-Type")
 	}
 	s.ResponseWriterWrapper.WriteHeader(code)
+	if s.onUpgrade != nil {
+		s.onUpgrade(code)
+	}
+}
+
+// Hijack catches proxies that take the connection without writing a 101 through the writer.
+func (s *statusRecorder) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	conn, brw, err := http.NewResponseController(s.ResponseWriterWrapper.ResponseWriter).Hijack()
+	if err != nil {
+		return nil, nil, err //nolint:wrapcheck // callers match http.ErrNotSupported
+	}
+	if s.status == 0 {
+		s.status = http.StatusSwitchingProtocols
+	}
+	if s.onUpgrade != nil {
+		s.onUpgrade(s.status)
+	}
+	return conn, brw, nil
 }
 
 func (s *statusRecorder) Write(p []byte) (int, error) {
@@ -428,4 +486,22 @@ func (s *RequestStats) DrainByApp() map[string]telemetry.RequestWindow {
 		out[app] = merged
 	}
 	return out
+}
+
+const reachedAppVar = "levelrail_reached_app"
+
+// ReachedAppHandler sits behind a route's ingress checks, just ahead of the app.
+type ReachedAppHandler struct {
+	Handler string `json:"handler"`
+}
+
+type reachedAppModule struct{}
+
+func (reachedAppModule) CaddyModule() caddy.ModuleInfo {
+	return caddy.ModuleInfo{ID: "http.handlers.levelrail_reached_app", New: func() caddy.Module { return new(reachedAppModule) }}
+}
+
+func (reachedAppModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhttp.Handler) error {
+	caddyhttp.SetVar(r.Context(), reachedAppVar, true)
+	return next.ServeHTTP(w, r)
 }

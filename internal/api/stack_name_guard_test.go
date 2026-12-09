@@ -91,7 +91,7 @@ func TestAppNameFree_UnderLock(t *testing.T) {
 	if err := rt.appNameFree(ctx, "free-name"); err != nil {
 		t.Fatalf("free name: err = %v", err)
 	}
-	if _, err := rt.cloneOneApp(ctx, store.DesiredService{Name: "src", Image: "nginx:1", Port: 80}, "shop", "", nil, false); !errors.Is(err, errAppNameTaken) {
+	if _, err := rt.cloneOneApp(ctx, store.DesiredService{Name: "src", Image: "nginx:1", Port: 80}, "shop", clonedStack{}, "", nil, false); !errors.Is(err, errAppNameTaken) {
 		t.Fatalf("environment clone onto a stack name: err = %v, want taken", err)
 	}
 	if err := rt.saveClonedService(ctx, store.DesiredService{Name: "shop", Image: "nginx:1", Port: 80}); !errors.Is(err, errAppNameTaken) {

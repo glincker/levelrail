@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/appsleep"
@@ -29,6 +30,7 @@ import (
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/napmem"
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/scheduledeploy"
@@ -264,6 +266,7 @@ func (s *bootState) startAlerting() {
 	wireVolumeUsage(ctx, alertingEngine, client, db, telemetryDB, volumeInterval, logger)
 	alertingEngine.SetEmailDelivery(db)
 	alertingEngine.SetCleanup(apiRouter)
+	alertingEngine.SetQueryWatches(apiRouter)
 	alertingEngine.SetDatabaseHealth(apiRouter)
 	alertingEngine.SetDatabaseAlerts(apiRouter, apiRouter.DatabaseAlertPolicy)
 	if src := s.deployDispatcher.Outcomes(); src != nil {
@@ -408,7 +411,7 @@ func (s *bootState) startSchedulers() {
 		}, logger)
 		apiRouter.SetWALShipStatus(walShip)
 		startWhenWork(ctx, logger, "backups", hasScheduledBackups(db), func() {
-			startBackupDrills(ctx, logger, db, newBackupProtection(db, secretsManager, client, backupRunner, logger), alertingEngine)
+			startBackupDrills(ctx, logger, db, newBackupProtection(db, secretsManager, client, routedStorage(agentRegistry), backupRunner, logger), alertingEngine)
 			startBackupCopies(ctx, logger, db, secretsManager, routedStorage(agentRegistry))
 			go func() {
 				if err := scheduler.Run(ctx, backupSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
@@ -497,6 +500,7 @@ func (s *bootState) startSchedulers() {
 		return apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyAppSleepRouteWait)
 	})
 	apiRouter.SetSleepRuntime(portWake, appSleepScheduler)
+	apiRouter.SetNapReclaimCheck(napmem.CgroupFS{}.Unavailable)
 	go func() {
 		if err := portWake.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("app sleep port wake stopped", slog.String("error", err.Error()))
@@ -541,7 +545,7 @@ func (s *bootState) startSchedulers() {
 
 	startSecretRotation(ctx, logger, db, apiRouter, secretsManager != nil)
 
-	startDatabaseUpgrades(ctx, logger, db, secretsManager, client, engine.Nudge, backupRunner, backupVerifyRunner, alertingDB, deployDispatcher,
+	startDatabaseUpgrades(ctx, logger, db, secretsManager, client, routedStorage(agentRegistry), engine.Nudge, backupRunner, backupVerifyRunner, alertingDB, deployDispatcher,
 		func(nodeID string) bool { return nodeID == "" || (meshCfg != nil && nodeID == meshCfg.localNodeID) }, apiRouter)
 
 	go func() {
@@ -736,6 +740,12 @@ func (s *bootState) serve() error {
 	engine.SetResyncSource(resyncFromSettings(rsCtx, rs))
 	engine.SetEventDrivenSource(func() bool { return rs.Bool(rsCtx, runtimesettings.KeyReconcileEventDriven) })
 	engine.SetStatusTimeoutSource(func() time.Duration { return rs.Duration(rsCtx, runtimesettings.KeyReconcileStatusTimeout) })
+	agent.SetCallBoundsSource(func() agent.CallBounds {
+		return agent.CallBounds{
+			Read: rs.Duration(rsCtx, runtimesettings.KeyAgentReadTimeout), Call: rs.Duration(rsCtx, runtimesettings.KeyAgentCallTimeout),
+			SlowRetry: rs.Duration(rsCtx, runtimesettings.KeyAgentSlowRetry), TripAfter: rs.Int(rsCtx, runtimesettings.KeyAgentSlowTripAfter),
+		}
+	})
 	engineErr := engine.Run(ctx, events, resyncInterval)
 
 	drainCtx, drainCancel := context.WithTimeout(context.Background(), envDurationOr(logger, shutdownDrainEnv, defaultShutdownDrain))

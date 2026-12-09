@@ -18,6 +18,7 @@ import {
 } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { useNavigate, useRouter } from '@tanstack/react-router'
+import { conditionalCreatePasskey } from './passkeys'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { isServerReturnPath, safeReturnPath } from '../lib/connectionState'
 import { setupTokenFromHash } from '../lib/setupTokenHash'
@@ -26,6 +27,8 @@ import { clearSessionCache } from './shell'
 
 export interface AuthUser {
   username: string
+  // Set only when a passkey sign-in would also need new-device approval.
+  passkey_offer?: boolean
 }
 
 // The other shape internal/api/auth.go's loginResponse can take: a
@@ -299,6 +302,7 @@ export function useLogin() {
         return
       }
       setStoredUsername(result.username)
+      if (result.passkey_offer) void conditionalCreatePasskey()
       goAfterLogin(navigate, router)
     },
   })

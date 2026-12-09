@@ -24,7 +24,7 @@ func TestRenderCloudInit(t *testing.T) {
 		"APP_JOIN_TOKEN=njt-secret",
 		"APP_CA_FINGERPRINT=abc123",
 		"APP_NODE_NAME=web-1",
-		"ghcr.io/glincker/acme-agent:v1.2.3",
+		"ghcr.io/glincker/acme-agent:1.2.3",
 		"acme-agent.service",
 		"chown root:root /var/lib/acme-agent-data",
 		"chmod 700 /var/lib/acme-agent-data",

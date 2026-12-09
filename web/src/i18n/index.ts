@@ -42,6 +42,7 @@ export const NAMESPACES = [
   'stackSync',
   'statusPage',
   'migration',
+  'migrationSafety',
   'migrate',
   'domains',
   'attention',
@@ -167,6 +168,8 @@ export const NAMESPACES = [
   'dbMonitoring',
   'appFiles',
   'appContainers',
+  'requestInspector',
+  'badRelease',
   'maintenance',
   'appBuildCache',
   'buildPerformance',
@@ -250,7 +253,6 @@ void i18n
       ? [...SUPPORTED_LANGUAGES, PSEUDO_LOCALE]
       : SUPPORTED_LANGUAGES,
     detection: { convertDetectedLanguage: normalizeDetectedLanguage },
-    nonExplicitSupportedLngs: true,
     ns: ['common'],
     defaultNS: 'common',
     interpolation: {

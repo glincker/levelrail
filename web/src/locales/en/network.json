@@ -133,6 +133,33 @@
       "add": "Add to allowlist",
       "addLabel": "Add {{host}} to the allowlist",
       "truncated": "{{hidden}} more names not shown."
+    },
+    "log": {
+      "toggle": "Preview blocked lookups",
+      "blockedCount": "Would be denied: {{total}}",
+      "allowedCount": "Allowed: {{total}}",
+      "blockedOnly": "Blocked only",
+      "showAll": "Show all lookups",
+      "checkAgain": "Check again",
+      "chartLabel": "Allowed and blocked lookups over time",
+      "columns": {
+        "time": "Time"
+      },
+      "window": "Newest saved lookups, kept {{hours}} h.",
+      "empty": {
+        "off": {
+          "title": "Dry run log is off",
+          "body": "Set dns.query_log_retention_hours above 0 to save lookups."
+        },
+        "none": {
+          "title": "No lookups saved yet",
+          "body": "Lookups appear after the app resolves outbound names."
+        },
+        "clear": {
+          "title": "Nothing would be blocked",
+          "body": "Every saved lookup is on the allowlist."
+        }
+      }
     }
   },
   "serviceMap": {

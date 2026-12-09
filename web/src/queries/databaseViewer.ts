@@ -18,7 +18,9 @@ import type {
   DbPageParams,
   DbQueryHistoryEntry,
   DbQueryResponse,
+  DbQueryWatch,
   DbSavedQuery,
+  QueryWatchCondition,
   DbStatementAuditList,
   DbSchemaResponse,
   DbStructure,
@@ -48,6 +50,8 @@ export const databaseViewerKeys = {
   history: (name: string) =>
     [...databaseViewerKeys.all(name), 'history'] as const,
   saved: (name: string) => [...databaseViewerKeys.all(name), 'saved'] as const,
+  watches: (name: string) =>
+    [...databaseViewerKeys.all(name), 'watches'] as const,
   audit: (name: string, limit: number) =>
     [...databaseViewerKeys.all(name), 'audit', limit] as const,
 }
@@ -249,6 +253,57 @@ export function useDeleteSavedQuery(name: string) {
         'delete saved query',
       ),
     invalidate: () => [databaseViewerKeys.saved(name)],
+  })
+}
+
+export function useQueryWatches(name: string) {
+  return useQuery({
+    queryKey: databaseViewerKeys.watches(name),
+    queryFn: () =>
+      request<DbQueryWatch[]>(
+        `${base(name)}/query-watches`,
+        undefined,
+        'query watches',
+      ),
+    refetchInterval: 60_000,
+  })
+}
+
+export function useWatchQuery(name: string) {
+  return useInvalidatingMutation({
+    meta: { errorToast: false },
+    mutationFn: (input: {
+      id: string
+      interval: string
+      condition: QueryWatchCondition
+      threshold: number
+    }) =>
+      request<DbQueryWatch>(
+        `${base(name)}/saved-queries/${encodeURIComponent(input.id)}/watch`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            interval: input.interval,
+            condition: input.condition,
+            threshold: input.threshold,
+          }),
+        },
+        'watch query',
+      ),
+    invalidate: () => [databaseViewerKeys.watches(name)],
+  })
+}
+
+export function useUnwatchQuery(name: string) {
+  return useInvalidatingMutation({
+    mutationFn: (id: string) =>
+      request<void>(
+        `${base(name)}/saved-queries/${encodeURIComponent(id)}/watch`,
+        { method: 'DELETE' },
+        'stop watching query',
+      ),
+    invalidate: () => [databaseViewerKeys.watches(name)],
   })
 }
 

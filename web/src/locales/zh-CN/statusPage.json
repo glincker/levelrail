@@ -361,5 +361,19 @@
   "uptime": {
     "month": "报告月份",
     "empty": "本月没有可用性数据。"
+  },
+  "templates": {
+    "label": "模板",
+    "none": "不使用模板",
+    "name": "模板名称",
+    "saveAs": "另存为模板",
+    "update": "更新模板",
+    "delete": "删除模板",
+    "saved": "模板已保存。",
+    "deleted": "模板已删除。",
+    "deleteTitle": "删除模板 {{name}}？",
+    "deleteWarn": "已发布的公告保持不变。",
+    "status": "初始状态：{{status}}",
+    "empty": "填写表单并命名后保存，以便日后复用。"
   }
 }

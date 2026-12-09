@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import {
   ArchiveGlassIcon,
   GlobeGlassIcon,
+  LayersGlassIcon,
   BugGlassIcon,
   SearchGlassIcon,
   TerminalGlassIcon,
@@ -15,6 +16,8 @@ import { logsTabState } from '../../../lib/appTabState'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useAppHelpers } from '../../../queries/appHelpers'
+import { HelperLogsPanel } from '../../../components/apps/HelperLogsPanel'
 import { LogSearchPanel } from '../../../components/LogSearchPanel'
 import { LiveLogViewer } from '../../../components/LiveLogViewer'
 import { LogArchivePanel } from '../../../components/LogArchivePanel'
@@ -76,6 +79,9 @@ function LogsSection() {
   const [alertDefaults, setAlertDefaults] = useState<LogAlertDefaults | null>(
     null,
   )
+
+  const { t: tc } = useTranslation('appContainers')
+  const helpers = useAppHelpers(name).data?.helpers ?? []
 
   const openSavedQuery = (spec: LogQuerySpec) => {
     const secs = rangeSeconds(spec.range)
@@ -157,6 +163,12 @@ function LogsSection() {
             <GlobeGlassIcon className="size-5" aria-hidden="true" />
             {t('accessSearch.tab')}
           </TabsTrigger>
+          {helpers.length > 0 ? (
+            <TabsTrigger value="helpers" className="gap-1.5">
+              <LayersGlassIcon className="size-5" aria-hidden="true" />
+              {tc('helpers.title')}
+            </TabsTrigger>
+          ) : null}
         </TabsList>
         {tab !== 'search' ? (
           <SavedLogQueriesMenu
@@ -219,6 +231,21 @@ function LogsSection() {
           <Suspense fallback={null}>
             <AccessLogSearchPanel appName={name} />
           </Suspense>
+        ) : null}
+      </TabsContent>
+      <TabsContent value="helpers" className="flex-1">
+        {tab === 'helpers' ? (
+          <HelperLogsPanel
+            appName={name}
+            helpers={helpers}
+            selected={search.helper}
+            onSelect={(helper) => {
+              void navigate({
+                search: { tab: 'helpers', helper },
+                replace: true,
+              })
+            }}
+          />
         ) : null}
       </TabsContent>
       {alertDefaults ? (

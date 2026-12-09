@@ -57,7 +57,8 @@
       "not_found": "未找到",
       "skipped": "已跳过",
       "error": "失败"
-    }
+    },
+    "force": "同时处理会低于最小可用副本数的应用（受保护的应用仍会跳过）"
   },
   "description": "描述：{{text}}",
   "card": {

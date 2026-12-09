@@ -1,5 +1,5 @@
 {
-  "scanned_at": "2026-11-20T08:25:50Z",
+  "scanned_at": "2026-12-08T22:31:59Z",
   "images": [
     {
       "image": "1dev/server",
@@ -1128,6 +1128,24 @@
         "linux/arm64"
       ],
       "checked_at": "2026-11-01T04:09:06Z"
+    },
+    {
+      "image": "ghcr.io/duartesantos8/opengym-api",
+      "tag": "1.4.6",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-08T22:31:59Z"
+    },
+    {
+      "image": "ghcr.io/duartesantos8/opengym-web",
+      "tag": "1.4.6",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-08T22:31:59Z"
     },
     {
       "image": "ghcr.io/flaresolverr/flaresolverr",
@@ -2301,7 +2319,7 @@
     },
     {
       "image": "lfnovo/open_notebook",
-      "tag": "1.15.0",
+      "tag": "1.16.0",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
@@ -5648,6 +5666,10 @@
       "linux/arm64"
     ],
     "opengist": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "opengym": [
       "linux/amd64",
       "linux/arm64"
     ],

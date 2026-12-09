@@ -1,0 +1,15 @@
+{
+  "action": {
+    "scale": "Escalar",
+    "rollback": "Fazer rollback"
+  },
+  "value": {
+    "scale": "Réplicas (3) ou mín-máx (2-6)"
+  },
+  "hint": {
+    "scale": "Um número simples define as réplicas em apps sem autoescalonamento. Um intervalo define o mínimo e o máximo do autoescalonamento. Apps do outro tipo são ignorados."
+  },
+  "warning": {
+    "rollback": "Isto faz o redeploy da release anterior à atual em {{count}} apps. Apps sem release anterior são ignorados, e apps em um ambiente protegido aguardam aprovação."
+  }
+}

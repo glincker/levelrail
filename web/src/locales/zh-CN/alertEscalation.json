@@ -1,0 +1,8 @@
+{
+  "channelLabel": "升级到渠道",
+  "channelNone": "不升级",
+  "afterLabel": "未读超时时间（分钟）",
+  "afterHint": "如果告警在规定时间内没有被收件箱中的人阅读，也会发送到此渠道。",
+  "invalidAfter": "请输入大于零的整数分钟数。",
+  "needBoth": "请同时选择渠道和延迟时间，或同时清空。"
+}

@@ -30,6 +30,8 @@ export function LogRow({
   wrap = true,
   now,
   ansiStart = DEFAULT_ANSI_STYLE,
+  onLineNumber,
+  selected = false,
 }: {
   logLine: LogLine
   index: number
@@ -45,6 +47,10 @@ export function LogRow({
   now?: number
   /** Colour carried over from earlier lines in the stream (ANSI state persists until reset). */
   ansiStart?: AnsiStyle
+  /** Shows a line number that copies a link to the line. */
+  onLineNumber?: (line: number, extend: boolean) => void
+  /** Part of the linked line range. */
+  selected?: boolean
 }) {
   const { t } = useTranslation('common')
   const pieces = useMemo(
@@ -107,12 +113,28 @@ export function LogRow({
       }}
     >
       <div
+        data-selected={selected || undefined}
         className={`flex min-h-5 ${wrap ? 'w-full' : 'w-max min-w-full'} items-start gap-2 border-l-2 pr-3 pl-1 ${
-          isError
-            ? 'border-glinr-code-log-error-border bg-glinr-code-log-error-bg text-glinr-code-log-error'
-            : 'border-transparent text-glinr-code-fg hover:bg-glinr-code-line-highlight'
+          selected
+            ? `border-primary bg-glinr-code-match ${isError ? 'text-glinr-code-log-error' : 'text-glinr-code-fg'}`
+            : isError
+              ? 'border-glinr-code-log-error-border bg-glinr-code-log-error-bg text-glinr-code-log-error'
+              : 'border-transparent text-glinr-code-fg hover:bg-glinr-code-line-highlight'
         }`}
       >
+        {onLineNumber ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              onLineNumber(logLine.id + 1, e.shiftKey)
+            }}
+            aria-label={t('logs.step.copyLineLink', { line: logLine.id + 1 })}
+            aria-pressed={selected}
+            className="w-10 shrink-0 rounded text-right text-glinr-code-muted tabular-nums select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none hover:text-glinr-code-fg hover:underline"
+          >
+            {logLine.id + 1}
+          </button>
+        ) : null}
         <span className="flex w-5 shrink-0 items-center justify-center select-none">
           {expandable ? (
             <button

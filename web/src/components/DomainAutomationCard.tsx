@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -208,9 +209,9 @@ function DnsWriter({ current }: Readonly<{ current: string }>) {
       <Label htmlFor="automation-dns-writer">
         {t('automation.dnsWriter.label')}
       </Label>
-      <select
+      <NativeSelect
         id="automation-dns-writer"
-        className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+        className="w-full"
         value={current}
         disabled={choose.isPending}
         onChange={(e) => {
@@ -235,7 +236,7 @@ function DnsWriter({ current }: Readonly<{ current: string }>) {
             {t('automation.dnsWriter.plugin', { name: p.name })}
           </option>
         ))}
-      </select>
+      </NativeSelect>
       <p className="text-xs text-muted-foreground">
         {t('automation.dnsWriter.help')}{' '}
         <Link to="/settings/plugins" className="underline">
@@ -314,9 +315,9 @@ export function DomainAutomationCard() {
           <Label htmlFor="automation-www-policy">
             {t('automation.www.label')}
           </Label>
-          <select
+          <NativeSelect
             id="automation-www-policy"
-            className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+            className="w-full"
             value={policy.www_policy}
             disabled={update.isPending}
             onChange={(e) => {
@@ -331,7 +332,7 @@ export function DomainAutomationCard() {
                 {t(`automation.www.${p}`)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
           <p className="text-xs text-muted-foreground">
             {t('automation.www.help')}
           </p>

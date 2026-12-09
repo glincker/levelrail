@@ -225,5 +225,36 @@
     "lockedReplace": "Replace locked secret {{key}}",
     "lockedTitle": "Locked secrets need an explicit tick to be replaced or deleted.",
     "restartNeeded": "Restart needed for the running app to pick this up."
+  },
+  "revisions": {
+    "title": "历史版本",
+    "version": "版本 {{rev}}",
+    "count_other": "{{count}} 个变量",
+    "restore": "恢复",
+    "restoreVersion": "恢复版本 {{rev}}",
+    "restoring": "正在恢复...",
+    "restored": "已恢复版本 {{rev}}",
+    "confirmTitle": "恢复版本 {{rev}}？",
+    "confirmBody": "普通变量会被替换为此保存的版本，应用会自动获取。历史记录会保留。",
+    "comparing": "正在比较...",
+    "same": "与最新版本的变量相同。",
+    "hidden": "在你确认是本人之前，已更改的值会隐藏。",
+    "showChanged": "显示已更改的名称",
+    "unreadable": "无法读取已保存的值，因此不列出已更改的名称。",
+    "stepUp": "确认是你本人后，才能比较 {{app}} 的已保存值。",
+    "diff": {
+      "added": "已添加",
+      "removed": "已删除",
+      "changed": "已更改"
+    }
+  },
+  "previewExclude": {
+    "label": "不加入预览",
+    "exclude": "排除",
+    "excluded": "{{key}} 不会加入新的预览",
+    "included": "{{key}} 会复制到新的预览",
+    "hint": "适用于此后创建的预览环境。移除某个名称即可重新复制。",
+    "current": "当前已排除：",
+    "none": "所有变量都会复制到新的预览环境。"
   }
 }

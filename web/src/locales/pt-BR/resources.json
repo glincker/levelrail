@@ -77,7 +77,8 @@
     "summaryDone": "Concluído: {{done}} iniciados, {{skipped}} ignorados, {{blocked}} bloqueados.",
     "failed": "Não foi possível pré-visualizar nem aplicar a ação.",
     "restartToast": "Reiniciando {{count}} apps",
-    "redeployToast": "Refazendo deploy de {{count}} apps"
+    "redeployToast": "Refazendo deploy de {{count}} apps",
+    "force": "Incluir também apps que ficariam abaixo do mínimo de réplicas disponíveis (apps protegidos continuam ignorados)"
   },
   "status": {
     "ok": "Alterado",
@@ -219,5 +220,19 @@
         "error": "Erro"
       }
     }
+  },
+  "projectRestart": {
+    "button": "Reiniciar todos",
+    "pending": "Reiniciando...",
+    "none": "Não há apps para reiniciar neste projeto.",
+    "started": "Apps reiniciando: {{restarted}}",
+    "failed": "Apps reiniciando: {{restarted}}. Com falha: {{names}}",
+    "skippedTitle": "Alguns apps foram ignorados",
+    "skippedDescription": "Esses apps continuam em execução. Reiniciar mesmo assim ignora os limites de disponibilidade, nunca a proteção do app.",
+    "force": "Reiniciar mesmo assim",
+    "stopSkippedDescription": "Eles continuam em execução. Parar mesmo assim ignora os limites de disponibilidade, nunca a proteção do app.",
+    "stopForce": "Parar mesmo assim",
+    "stopSkippedTitle": "Alguns recursos continuam em execução",
+    "skippedDatabase": "Banco de dados {{name}}"
   }
 }

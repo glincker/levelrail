@@ -117,6 +117,11 @@
       "label": "La base de datos tiene consultas largas",
       "description": "Se activa mientras haya sentencias que superen el umbral de duración.",
       "action": "Abra las consultas activas y cancélelas u optimícelas."
+    },
+    "query_watch": {
+      "label": "Condición de consulta vigilada",
+      "description": "Se activa mientras una consulta guardada vigilada cumple su condición en la primera celda de su primera fila.",
+      "action": "Abra la consola de la base de datos, revise la consulta vigilada y su número actual, y luego corrija los datos o cambie la vigilancia."
     }
   },
   "budgetThreshold": {

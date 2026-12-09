@@ -105,6 +105,8 @@ type Engine struct {
 	keyed               func(name string) bool
 	qmu                 sync.Mutex
 	queue               *keyQueue
+	lanes               *Lanes
+	laneQueues          map[string]*keyQueue
 
 	eventDriven       atomic.Bool
 	eventDrivenSource func() bool
@@ -191,23 +193,27 @@ func (e *Engine) reconcileKeyed(ctx context.Context, c Controller) {
 // requeueKey re-adds name with the controller the latest pass built, so a
 // timer never revives an instance bound to state that has since changed.
 func (e *Engine) requeueKey(name string) {
-	e.qmu.Lock()
-	q := e.queue
-	e.qmu.Unlock()
-	if q != nil {
+	// Only the queue that last took name still holds its controller.
+	for _, q := range e.queues() {
 		q.requeue(name, e.now())
 	}
 }
 
-// stopQueue drains the pool for at most drain and waits for its workers.
+// stopQueue drains every queue for at most drain and waits for their workers.
 func (e *Engine) stopQueue(drain time.Duration) {
+	qs := e.queues()
 	e.qmu.Lock()
-	q := e.queue
-	e.queue = nil
+	e.queue, e.laneQueues = nil, nil
 	e.qmu.Unlock()
-	if q != nil {
-		q.close(drain)
+	var wg sync.WaitGroup
+	for _, q := range qs {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			q.close(drain)
+		}()
 	}
+	wg.Wait()
 }
 
 // SetFullResync overrides how long an unchanged status skips its database write. Call it before Run.
@@ -340,18 +346,16 @@ func (e *Engine) ReconcileAll(ctx context.Context) {
 		if e.idleSkippable(c, dirty, eventDriven) {
 			continue
 		}
-		if e.concurrent(c.Name()) {
-			e.keyQueueFor(ctx).add(c, e.now())
+		if q := e.queueFor(ctx, c.Name()); q != nil {
+			q.add(c, e.now())
 			continue
 		}
 		e.reconcileOne(ctx, c)
 	}
-	e.qmu.Lock()
-	q := e.queue
-	e.qmu.Unlock()
-	if q != nil {
+	for _, q := range e.queues() {
 		q.retain(live)
 	}
+	e.retainLanes(live)
 	e.persisted.forget(live)
 	e.forgetIdle(live)
 	e.lag.forget(live)

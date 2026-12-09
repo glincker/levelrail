@@ -290,6 +290,11 @@
       "label": "O banco tem consultas longas",
       "description": "Dispara enquanto instruções rodarem além do limite de duração.",
       "action": "Abra as consultas ativas e cancele ou ajuste."
+    },
+    "query_watch": {
+      "label": "Condição de consulta monitorada",
+      "description": "Dispara enquanto uma consulta salva monitorada atender à condição na primeira célula da primeira linha.",
+      "action": "Abra o console do banco de dados, confira a consulta monitorada e o número atual, e depois corrija os dados ou altere o monitoramento."
     }
   },
   "budgetThreshold": {

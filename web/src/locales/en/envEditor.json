@@ -225,5 +225,37 @@
     "lockedReplace": "Replace locked secret {{key}}",
     "lockedTitle": "Locked secrets need an explicit tick to be replaced or deleted.",
     "restartNeeded": "Restart needed for the running app to pick this up."
+  },
+  "revisions": {
+    "title": "Earlier versions",
+    "version": "Version {{rev}}",
+    "count_one": "{{count}} variable",
+    "count_other": "{{count}} variables",
+    "restore": "Restore",
+    "restoreVersion": "Restore version {{rev}}",
+    "restoring": "Restoring...",
+    "restored": "Restored version {{rev}}",
+    "confirmTitle": "Restore version {{rev}}?",
+    "confirmBody": "The plain variables are replaced with this saved set and the app picks them up. History is kept.",
+    "comparing": "Comparing...",
+    "same": "Same variables as the latest version.",
+    "hidden": "Changed values are hidden until you confirm it is you.",
+    "showChanged": "Show changed names",
+    "unreadable": "Saved values could not be read, so changed names are not listed.",
+    "stepUp": "Confirm it is you to compare saved values of {{app}}.",
+    "diff": {
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed"
+    }
+  },
+  "previewExclude": {
+    "label": "Keep out of previews",
+    "exclude": "Keep out",
+    "excluded": "{{key}} stays out of new previews",
+    "included": "{{key}} is copied to new previews",
+    "hint": "Applies to previews created from now on. Remove a name to copy it again.",
+    "current": "Kept out now:",
+    "none": "Every variable is copied to new previews."
   }
 }

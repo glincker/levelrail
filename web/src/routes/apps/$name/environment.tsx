@@ -73,6 +73,7 @@ function EnvironmentSection() {
           <PreviewEnvOverridesEditor
             appName={app.name}
             overrides={app.preview_env_overrides}
+            envKeys={Object.keys(app.env ?? {})}
           />
           <BranchEnvOverridesEditor appName={app.name} />
           <AppEnvCompareCard app={app} />

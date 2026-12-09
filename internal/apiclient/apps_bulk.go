@@ -28,6 +28,8 @@ type BulkAppsRequest struct {
 	NanoCPUs     *int64   `json:"nano_cpus,omitempty"`
 	EnvKey       string   `json:"env_key,omitempty"`
 	EnvValue     *string  `json:"env_value,omitempty"`
+	// Force overrides disruption budgets for restart and stop, sent as ?force=true.
+	Force bool `json:"-"`
 }
 
 // BulkAppResult is one app's outcome in a bulk response.
@@ -50,7 +52,11 @@ type BulkAppsResponse struct {
 // BulkApps calls POST /api/v1/apps/bulk.
 func (c *Client) BulkApps(ctx context.Context, req BulkAppsRequest) (BulkAppsResponse, error) {
 	var out BulkAppsResponse
-	err := c.do(ctx, http.MethodPost, "/api/v1/apps/bulk", req, &out)
+	path := "/api/v1/apps/bulk"
+	if req.Force {
+		path += "?force=true"
+	}
+	err := c.do(ctx, http.MethodPost, path, req, &out)
 	return out, err
 }
 

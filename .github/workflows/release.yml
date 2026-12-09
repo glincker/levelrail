@@ -752,8 +752,8 @@ jobs:
           sparse-checkout: scripts/release
 
       # Shared by both merge-image-* jobs: dispatching against main gets
-      # :edge, a prerelease tag gets :vX.Y.Z-pre and :beta, a stable tag gets
-      # vX.Y.Z, X.Y.Z, X.Y, X and :latest. Docker Hub drops the v form.
+      # :edge, a prerelease tag gets :X.Y.Z-pre and :beta, a stable tag gets
+      # :X.Y.Z and :latest. Image tags never carry the git tag's v.
       - name: Resolve
         id: resolve
         env:
@@ -764,10 +764,9 @@ jobs:
           elif [ "$IS_MAIN_PUSH" = "true" ]; then
             tags="edge"
           elif [[ "$RELEASE_TAG" == *-* ]]; then
-            tags="$RELEASE_TAG beta"
+            tags="${RELEASE_TAG#v} beta"
           else
-            major_minor="$(echo "$RELEASE_TAG" | sed -E 's/^(v[0-9]+\.[0-9]+)\.[0-9]+$/\1/')"
-            tags="$RELEASE_TAG latest $major_minor"
+            tags="${RELEASE_TAG#v} latest"
           fi
           hub_tags="$tags"
           if [ -f scripts/release/image-tags.sh ]; then

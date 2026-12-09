@@ -446,7 +446,7 @@
     }
   },
   "volumeGrow": {
-    "title": "Grow volume",
+    "title": "Size and growth",
     "size": "Requested size",
     "placeholder": "20G",
     "check": "Check room to grow",
@@ -454,7 +454,12 @@
     "noFit": "Does not fit",
     "used": "Used {{value}}",
     "free": "Node free {{value}}",
-    "growth": "Needs {{value}}"
+    "growth": "Needs {{value}}",
+    "chart": "Volume size",
+    "usedLabel": "Used",
+    "range": "Time range",
+    "grew": "Up {{value}} in this window",
+    "shrank": "Down {{value}} in this window"
   },
   "volumeFiles": {
     "title": "Files",

@@ -1,0 +1,18 @@
+{
+  "action": {
+    "set-memory": "Definir memória",
+    "set-cpu": "Definir CPU",
+    "set-env": "Definir variável de ambiente"
+  },
+  "value": {
+    "set-memory": "Memória (512Mi ou 2Gi)",
+    "set-cpu": "Núcleos de CPU (0.5)",
+    "set-env": "CHAVE=VALOR"
+  },
+  "hint": {
+    "set-memory": "Define o limite de memória em todos os apps selecionados. Um aumento é verificado contra a cota, e a revisão mostra o valor antigo e o novo de cada app.",
+    "set-cpu": "Define o limite de CPU em núcleos em todos os apps selecionados. Um aumento é verificado contra a cota, e a revisão mostra o valor antigo e o novo de cada app.",
+    "set-env": "Define uma variável de ambiente em todos os apps selecionados. Apps em que o nome vem de uma referência a secret, vault ou banco de dados são ignorados."
+  },
+  "change": "{{before}} para {{after}}"
+}

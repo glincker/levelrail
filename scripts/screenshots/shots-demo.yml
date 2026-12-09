@@ -136,3 +136,45 @@
   height: 900
   wait: 3500
   javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/app-requests.png
+  url: __BASE_URL__/apps/storefront-web/requests
+  width: 1440
+  height: 900
+  wait: 3500
+  javascript: "__CHROME_JS__; new Promise((done) => { let n = 0; const tick = () => { const h = [...document.querySelectorAll('h2,h3,[data-slot=card-title]')].find(e => /^requests$/i.test((e.textContent || '').trim())); if (h) { setTimeout(() => { h.scrollIntoView({block: 'start', behavior: 'instant'}); window.scrollBy(0, -90); setTimeout(done, 800); }, 1200); } else if (n++ < 40) { setTimeout(tick, 250); } else { done(); } }; tick(); })"
+
+- output: __OUT_DIR__/app-processes.png
+  url: __BASE_URL__/apps/checkout-worker/services
+  width: 1440
+  height: 900
+  wait: 3500
+  javascript: "__CHROME_JS__; new Promise((done) => { let n = 0; const tick = () => { const h = [...document.querySelectorAll('h2,h3,[data-slot=card-title]')].find(e => /^processes/i.test((e.textContent || '').trim())); if (h) { h.scrollIntoView({block: 'start', behavior: 'instant'}); window.scrollBy(0, -90); setTimeout(done, 800); } else if (n++ < 40) { setTimeout(tick, 250); } else { done(); } }; tick(); })"
+
+- output: __OUT_DIR__/app-environment.png
+  url: __BASE_URL__/apps/storefront-web/environment
+  width: 1440
+  height: 900
+  wait: 3500
+  javascript: "__CHROME_JS__; new Promise((done) => { let n = 0; const tick = () => { const b = [...document.querySelectorAll('button')].find(e => /^preview, branch/i.test((e.textContent || '').trim())); if (b) { b.click(); setTimeout(() => { b.scrollIntoView({block: 'start', behavior: 'instant'}); window.scrollBy(0, -90); setTimeout(done, 800); }, 1200); } else if (n++ < 40) { setTimeout(tick, 250); } else { done(); } }; tick(); })"
+
+- output: __OUT_DIR__/app-volumes.png
+  url: __BASE_URL__/apps/n8n/volumes
+  width: 1440
+  height: 900
+  wait: 3500
+  javascript: "__CHROME_JS__; new Promise((done) => { let n = 0; const tick = () => { const h = [...document.querySelectorAll('h2,h3,[data-slot=card-title]')].find(e => /^Size and growth/i.test((e.textContent || '').trim())); if (h) { setTimeout(() => { document.querySelector('main').style.paddingBottom = '900px'; h.scrollIntoView({block: 'start', behavior: 'instant'}); window.scrollBy(0, -90); setTimeout(done, 800); }, 1200); } else if (n++ < 40) { setTimeout(tick, 250); } else { done(); } }; tick(); })"
+
+- output: __OUT_DIR__/accept-invite.png
+  url: __BASE_URL__/accept-invite?token=demo-invite-token
+  width: 1440
+  height: 900
+  wait: 3500
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/reset-password.png
+  url: __BASE_URL__/reset-password?token=demo-reset-token
+  width: 1440
+  height: 900
+  wait: 3500
+  javascript: "__CHROME_JS__"

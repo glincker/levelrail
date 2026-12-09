@@ -6,6 +6,8 @@ import (
 	"log/slog"
 	"net"
 	"strconv"
+	"sync"
+	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/meshpath"
@@ -26,6 +28,7 @@ func WithMeshPaths(r meshpath.Resolver) Option {
 // "no ready backend yet", the same silent skip as a local mid-deploy.
 func (c *Controller) dialForRemoteService(ctx context.Context, svc store.DesiredService, targetReady bool) (dial, why string, ok bool) {
 	if c.meshPaths == nil {
+		c.remoteDials.forget(svc.Name)
 		if d, used := c.agentTunnelDial(ctx, svc, targetReady); used {
 			return d, "", d != ""
 		}
@@ -33,11 +36,12 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 	}
 	path, err := c.meshPaths.Path(ctx, svc.NodeID)
 	if err != nil {
-		c.logger.WarnContext(ctx, "ingress: resolving mesh path failed, skipping for this pass",
+		c.logger.WarnContext(ctx, "ingress: resolving mesh path failed, keeping the last known backend",
 			slog.String("service", svc.Name), slog.String("node", svc.NodeID), slog.String("error", err.Error()))
-		return "", "", false
+		return c.lastRemoteDial(svc)
 	}
 	if !path.Usable {
+		c.remoteDials.forget(svc.Name)
 		if d, used := c.agentTunnelDial(ctx, svc, targetReady); used {
 			return d, "", d != ""
 		}
@@ -48,37 +52,128 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 	}
 	rt, _, err := c.nodeUpstreams.UpstreamHost(ctx, svc.NodeID)
 	if err != nil {
-		c.logger.WarnContext(ctx, "ingress: resolving remote node runtime failed, skipping for this pass",
+		c.logger.WarnContext(ctx, "ingress: resolving remote node runtime failed, keeping the last known backend",
 			slog.String("service", svc.Name), slog.String("node", svc.NodeID), slog.String("error", err.Error()))
-		return "", "", false
+		return c.lastRemoteDial(svc)
 	}
 
 	target := application.ContainerName(svc.Name, application.NameImage(svc), svc.RestartNonce)
-	state, err := rt.InspectByName(ctx, target)
-	if err != nil {
-		c.logger.WarnContext(ctx, "ingress: inspecting remote service container failed, skipping for this pass",
-			slog.String("service", svc.Name), slog.String("container", target), slog.String("error", err.Error()))
+	state, inspectErr := rt.InspectByName(ctx, target)
+	if inspectErr != nil {
+		c.logger.WarnContext(ctx, "ingress: inspecting remote service container failed, keeping the last known backend",
+			slog.String("service", svc.Name), slog.String("container", target), slog.String("error", inspectErr.Error()))
 	} else if primary, ok := primaryOf(state, svc.Port); ok {
 		d, reason := meshDial(primary, path.Address)
 		if reason != "" {
+			c.remoteDials.forget(svc.Name)
 			return "", reason, false
 		}
 		if targetReady {
-			return d, "", true
+			return c.rememberRemoteDial(svc, d), "", true
 		}
 	}
 
 	containers, err := rt.ListByPrefix(ctx, svc.Name+"-")
 	if err != nil {
-		return "", "", false
+		return c.lastRemoteDial(svc)
 	}
 	if best := newestRunningPorted(containers, target, svc.Port); best != nil {
 		primary, _ := docker.PrimaryPort(best.Ports, svc.Port)
 		if d, reason := meshDial(primary, path.Address); reason == "" {
-			return d, "", true
+			return c.rememberRemoteDial(svc, d), "", true
 		}
 	}
+	// The node answered and nothing runs, so an old address may now be another app's.
+	c.remoteDials.forget(svc.Name)
 	return "", "", false
+}
+
+// RemoteDials holds each app's last backend, remote and local apart; share one
+// across passes, because a Controller is rebuilt on every pass.
+type RemoteDials struct {
+	m      sync.Map
+	local  sync.Map
+	maxAge func() time.Duration
+}
+
+// NewRemoteDials returns an empty RemoteDials; maxAge limits how long an
+// address is reused, and nil means no limit.
+func NewRemoteDials(maxAge func() time.Duration) *RemoteDials { return &RemoteDials{maxAge: maxAge} }
+
+// remoteDial records which container an address belonged to, so a redeploy,
+// restart or port change never reuses it.
+type remoteDial struct {
+	node, target, addr string
+	port               int
+	at                 time.Time
+}
+
+func containerTarget(svc store.DesiredService) string {
+	return application.ContainerName(svc.Name, application.NameImage(svc), svc.RestartNonce)
+}
+
+// WithRemoteDials keeps remote backends in d instead of this Controller alone.
+func WithRemoteDials(d *RemoteDials) Option {
+	return func(c *Controller) { c.remoteDials = d }
+}
+
+func (d *RemoteDials) forget(name string) { d.m.Delete(name) }
+
+func (d *RemoteDials) forgetLocal(name string) { d.local.Delete(name) }
+
+// keep drops deleted, suspended and moved apps, whose old port may be reused.
+func (d *RemoteDials) keep(services []store.DesiredService) {
+	nodes := make(map[string]string, len(services))
+	for _, svc := range services {
+		if !svc.Suspended {
+			nodes[svc.Name] = svc.NodeID
+		}
+	}
+	for _, m := range []*sync.Map{&d.m, &d.local} {
+		m.Range(func(k, v any) bool {
+			name, _ := k.(string)
+			// A local app's node is empty, so a missing name must not read as a match.
+			node, listed := nodes[name]
+			if got, ok := v.(remoteDial); !ok || !listed || node != got.node {
+				m.Delete(k)
+			}
+			return true
+		})
+	}
+}
+
+func (c *Controller) rememberRemoteDial(svc store.DesiredService, dial string) string {
+	c.remoteDials.m.Store(svc.Name, remoteDial{node: svc.NodeID, target: containerTarget(svc), port: svc.Port, addr: dial, at: time.Now()})
+	return dial
+}
+
+// lastRemoteDial keeps a route serving while its node is slow to answer.
+func (c *Controller) lastRemoteDial(svc store.DesiredService) (dial, why string, ok bool) {
+	dial, ok = c.remoteDials.saved(&c.remoteDials.m, svc)
+	return dial, "", ok
+}
+
+func (c *Controller) rememberLocalDial(svc store.DesiredService, dial string) string {
+	c.remoteDials.local.Store(svc.Name, remoteDial{node: svc.NodeID, target: containerTarget(svc), port: svc.Port, addr: dial, at: time.Now()})
+	return dial
+}
+
+// lastLocalDial keeps a local route serving while the container engine is slow to answer.
+func (c *Controller) lastLocalDial(svc store.DesiredService) (string, bool) {
+	return c.remoteDials.saved(&c.remoteDials.local, svc)
+}
+
+// saved returns svc's address only while it still belongs to the same container, node and port.
+func (d *RemoteDials) saved(m *sync.Map, svc store.DesiredService) (string, bool) {
+	v, _ := m.Load(svc.Name)
+	got, found := v.(remoteDial)
+	if !found || got.node != svc.NodeID || got.target != containerTarget(svc) || got.port != svc.Port {
+		return "", false
+	}
+	if age := d.maxAge; age != nil && time.Since(got.at) > age() {
+		return "", false
+	}
+	return got.addr, true
 }
 
 // meshDial returns host:port on the node's mesh address, or a reason when

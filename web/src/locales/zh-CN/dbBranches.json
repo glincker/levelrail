@@ -92,5 +92,40 @@
       "view": "视图",
       "sequence": "序列"
     }
+  },
+  "masking": {
+    "title": "脱敏规则",
+    "description": "在匿名分支和预览副本中改写的列。源数据不会改变。",
+    "updated": "版本 {{version}}，保存于 {{date}}。",
+    "count_other": "已脱敏 {{count}} 列",
+    "empty": "没有脱敏的列。添加规则以允许匿名分支。",
+    "table": "表",
+    "column": "列",
+    "value": "替换值",
+    "schemaAria": "规则 {{n}} 的架构",
+    "tableAria": "规则 {{n}} 的表",
+    "columnAria": "规则 {{n}} 的列",
+    "transformAria": "规则 {{n}} 的转换方式",
+    "valueAria": "规则 {{n}} 的固定值",
+    "removeAria": "删除规则 {{n}}",
+    "transform": {
+      "null": "设为 NULL",
+      "hash": "哈希",
+      "fake_email": "虚假邮箱",
+      "fake_name": "虚假姓名",
+      "fixed": "固定值"
+    },
+    "add": "添加规则",
+    "remove": "删除",
+    "save": "保存规则",
+    "discard": "放弃更改",
+    "saved": "脱敏规则已保存",
+    "incomplete": "每条规则都需要指定表和列。",
+    "duplicate": "一列只能有一条规则。",
+    "confirmTitle": "保存较弱的脱敏设置？",
+    "confirmBody": "此操作会删除或更改已保存的规则，因此新副本可能会暴露之前已脱敏的数据。",
+    "loadFailed": "无法加载脱敏规则：{{error}}",
+    "onBranch": "这是一个分支。请在源数据库 {{root}} 上设置脱敏规则。",
+    "unsupported": "仅 Postgres 支持脱敏，{{engine}} 不支持。"
   }
 }

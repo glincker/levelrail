@@ -18,7 +18,8 @@
     "where": "Find it in the banner of any dashboard you are signed in to, with {{cli}}, or in your email.",
     "expiresIn": "Code expires in {{time}}",
     "expiredHint": "This code has expired. Send a new one to continue.",
-    "wrongFormat": "Enter the full code from your dashboard or email. Spaces and hyphens are fine."
+    "wrongFormat": "Enter the full code from your dashboard or email. Spaces and hyphens are fine.",
+    "noCodeHint": "No code? Codes can be off for some accounts. Use your password, your terminal, or Locked out?"
   },
   "approval": {
     "waitingTitle": "Approve this sign-in",
@@ -321,7 +322,9 @@
     "terminalOpens": "A browser tab opens, signed in.",
     "terminalFallback": "CLI not signed in yet? Sign it in:",
     "noEmail": "Email is not set up here, so a sign-in code only reaches a dashboard that is already signed in. Otherwise use your password, your terminal or the server host.",
-    "desktop": "Sign in with this Mac"
+    "desktop": "Sign in with this Mac",
+    "desktopWaiting": "Waiting for the Mac app",
+    "desktopSilent": "No answer. Use your password."
   },
   "link": {
     "confirmTitle": "Sign in as {{email}}?",
@@ -335,5 +338,37 @@
   },
   "setup": {
     "tokenHint": "Printed at the end of the install. To see it again, run this on the server:"
+  },
+  "register": {
+    "token": "Setup token",
+    "username": "Username",
+    "password": "Password",
+    "confirm": "Confirm password",
+    "minLength": "At least {{min}} characters.",
+    "tokenRequired": "Setup token is required",
+    "usernameRequired": "Username is required",
+    "passwordShort": "Password must be at least {{min}} characters",
+    "mismatch": "Passwords do not match",
+    "exists": "An admin account already exists",
+    "switchToSignIn": "Switch to Sign in",
+    "submit": "Create admin account",
+    "submitting": "Creating account..."
+  },
+  "invite": {
+    "title": "Accept your invite",
+    "description": "Choose a password to finish creating your account.",
+    "missingToken": "This link is missing its invite token. Ask whoever invited you to send a new one.",
+    "back": "Back to sign in",
+    "invalid": "This invite is no longer valid. Ask whoever invited you to send a new one.",
+    "account": "Account",
+    "role": "Role",
+    "expires": "Expires",
+    "password": "Password",
+    "confirm": "Confirm password",
+    "minLength": "At least {{min}} characters.",
+    "tooShort": "Password must be at least {{min}} characters",
+    "mismatch": "Passwords do not match",
+    "submit": "Accept invite",
+    "submitting": "Creating account..."
   }
 }

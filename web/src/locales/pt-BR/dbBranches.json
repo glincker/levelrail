@@ -92,5 +92,42 @@
       "view": "view",
       "sequence": "sequência"
     }
+  },
+  "masking": {
+    "title": "Regras de mascaramento",
+    "description": "Colunas reescritas em branches anonimizados e cópias de prévia. Os dados de origem não são alterados.",
+    "updated": "Versão {{version}}, salvo em {{date}}.",
+    "count_one": "{{count}} coluna mascarada",
+    "count_many": "{{count}} colunas mascaradas",
+    "count_other": "{{count}} colunas mascaradas",
+    "empty": "Nenhuma coluna está mascarada. Adicione uma regra para permitir branches anonimizados.",
+    "table": "tabela",
+    "column": "coluna",
+    "value": "valor de substituição",
+    "schemaAria": "Schema da regra {{n}}",
+    "tableAria": "Tabela da regra {{n}}",
+    "columnAria": "Coluna da regra {{n}}",
+    "transformAria": "Transformação da regra {{n}}",
+    "valueAria": "Valor fixo da regra {{n}}",
+    "removeAria": "Remover regra {{n}}",
+    "transform": {
+      "null": "Definir como NULL",
+      "hash": "Hash",
+      "fake_email": "E-mail falso",
+      "fake_name": "Nome falso",
+      "fixed": "Valor fixo"
+    },
+    "add": "Adicionar regra",
+    "remove": "Remover",
+    "save": "Salvar regras",
+    "discard": "Descartar alterações",
+    "saved": "Regras de mascaramento salvas",
+    "incomplete": "Cada regra precisa de uma tabela e uma coluna.",
+    "duplicate": "Uma coluna só pode ter uma regra.",
+    "confirmTitle": "Salvar um mascaramento mais fraco?",
+    "confirmBody": "Isso remove ou altera uma regra salva, então novas cópias podem expor dados que estavam mascarados antes.",
+    "loadFailed": "Não foi possível carregar as regras de mascaramento: {{error}}",
+    "onBranch": "Este é um branch. Defina as regras de mascaramento no banco de origem {{root}}.",
+    "unsupported": "O mascaramento está disponível apenas para Postgres, não para {{engine}}."
   }
 }

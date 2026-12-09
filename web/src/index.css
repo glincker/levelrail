@@ -9,6 +9,7 @@
 @import './styles/glinr-utilities.css';
 @import './styles/look.css';
 @import './styles/scrollbar.css';
+@import './styles/select.css';
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant look-glass (html:not([data-look='restrained']) &);
@@ -1038,8 +1039,11 @@ body {
   --org-base: oklch(0.95 var(--org-chroma) var(--org-hue));
   --org-ink: oklch(0.55 0.08 var(--org-hue) / 0.2);
   background-color: var(--org-base);
-  background-image:
-    radial-gradient(circle, var(--org-ink) 1.5px, transparent 1.6px);
+  background-image: radial-gradient(
+    circle,
+    var(--org-ink) 1.5px,
+    transparent 1.6px
+  );
   background-size: 14px 14px;
 }
 .dark [data-org-banner] {
@@ -1052,60 +1056,100 @@ body {
 [data-org-banner='aurora'] {
   --org-hue: 175;
   --org-chroma: 0.03;
-  background-image: radial-gradient(circle at 10px 0, transparent 6px, var(--org-ink) 6px 7px, transparent 7px);
+  background-image: radial-gradient(
+    circle at 10px 0,
+    transparent 6px,
+    var(--org-ink) 6px 7px,
+    transparent 7px
+  );
   background-size: 20px 10px;
 }
 [data-org-banner='dusk'] {
   --org-hue: 295;
   --org-chroma: 0.03;
-  background-image: repeating-linear-gradient(45deg, var(--org-ink) 0 1px, transparent 1px 10px);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--org-ink) 0 1px,
+    transparent 1px 10px
+  );
   background-size: auto;
 }
 [data-org-banner='grid'] {
   --org-hue: 250;
   --org-chroma: 0.03;
-  background-image: linear-gradient(var(--org-ink) 1px, transparent 1px), linear-gradient(90deg, var(--org-ink) 1px, transparent 1px);
+  background-image:
+    linear-gradient(var(--org-ink) 1px, transparent 1px),
+    linear-gradient(90deg, var(--org-ink) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 [data-org-banner='topo'] {
   --org-hue: 135;
   --org-chroma: 0.03;
-  background-image: repeating-radial-gradient(circle at 30% 130%, transparent 0 12px, var(--org-ink) 12px 13px);
+  background-image: repeating-radial-gradient(
+    circle at 30% 130%,
+    transparent 0 12px,
+    var(--org-ink) 12px 13px
+  );
   background-size: auto;
 }
 [data-org-banner='mesh'] {
   --org-hue: 215;
   --org-chroma: 0.03;
-  background-image: conic-gradient(var(--org-ink) 25%, transparent 0 50%, var(--org-ink) 0 75%, transparent 0);
+  background-image: conic-gradient(
+    var(--org-ink) 25%,
+    transparent 0 50%,
+    var(--org-ink) 0 75%,
+    transparent 0
+  );
   background-size: 14px 14px;
 }
 [data-org-banner='sunrise'] {
   --org-hue: 60;
   --org-chroma: 0.03;
-  background-image: repeating-linear-gradient(0deg, var(--org-ink) 0 2px, transparent 2px 6px);
+  background-image: repeating-linear-gradient(
+    0deg,
+    var(--org-ink) 0 2px,
+    transparent 2px 6px
+  );
   background-size: auto;
 }
 [data-org-banner='slate'] {
   --org-hue: 260;
   --org-chroma: 0.01;
-  background-image: repeating-linear-gradient(45deg, var(--org-ink) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, var(--org-ink) 0 1px, transparent 1px 9px);
+  background-image:
+    repeating-linear-gradient(45deg, var(--org-ink) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, var(--org-ink) 0 1px, transparent 1px 9px);
   background-size: auto;
 }
 [data-org-banner='forest'] {
   --org-hue: 155;
   --org-chroma: 0.03;
-  background-image: radial-gradient(circle, transparent 5px, var(--org-ink) 5px 6px, transparent 6px);
+  background-image: radial-gradient(
+    circle,
+    transparent 5px,
+    var(--org-ink) 5px 6px,
+    transparent 6px
+  );
   background-size: 20px 20px;
 }
 [data-org-banner='ocean'] {
   --org-hue: 230;
   --org-chroma: 0.03;
-  background-image: radial-gradient(circle at 16px 0, transparent 11px, var(--org-ink) 11px 12.5px, transparent 12.5px);
+  background-image: radial-gradient(
+    circle at 16px 0,
+    transparent 11px,
+    var(--org-ink) 11px 12.5px,
+    transparent 12.5px
+  );
   background-size: 32px 16px;
 }
 [data-org-banner='ember'] {
   --org-hue: 35;
   --org-chroma: 0.03;
-  background-image: repeating-linear-gradient(-45deg, var(--org-ink) 0 2px, transparent 2px 8px);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--org-ink) 0 2px,
+    transparent 2px 8px
+  );
   background-size: auto;
 }

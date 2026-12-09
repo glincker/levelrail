@@ -31,7 +31,7 @@ func (a *abuseFakeStore) SetAppAbuseCondition(_ context.Context, app, _, reason,
 	return nil
 }
 
-func abuseFixture(rows []store.AppAbusePolicy, settings store.IngressSettings) (*Controller, *fakeApplier, *abuseFakeStore) {
+func abuseFixture(rows []store.AppAbusePolicy, settings store.IngressSettings, opts ...Option) (*Controller, *fakeApplier, *abuseFakeStore) {
 	web := store.DesiredService{Name: "abuse-web", Image: "img:v1", Port: 80, Domains: []string{"a.example.com", "b.example.com"}}
 	api := store.DesiredService{Name: "abuse-api", Image: "api:v1", Port: 80, Domains: []string{"api.example.com"}}
 	rt := newFakeRuntime()
@@ -39,7 +39,7 @@ func abuseFixture(rows []store.AppAbusePolicy, settings store.IngressSettings) (
 	rt.seedRunning(application.ContainerName(api.Name, api.Image, ""), 34002)
 	st := &abuseFakeStore{fakeStore: &fakeStore{services: []store.DesiredService{web, api}, settings: settings}, rows: rows}
 	applier := &fakeApplier{}
-	return New(st, rt, applier, WithLogger(slog.New(slog.DiscardHandler))), applier, st
+	return New(st, rt, applier, append([]Option{WithLogger(slog.New(slog.DiscardHandler))}, opts...)...), applier, st
 }
 
 func TestController_AbusePoliciesAttachPerApp(t *testing.T) {
@@ -116,5 +116,24 @@ func TestController_AbuseInvalidSpecFailsOpenForThatAppOnly(t *testing.T) {
 	}
 	if st.conds["abuse-web"] != AbuseReasonInvalidPolicy {
 		t.Fatalf("conditions = %v", st.conds)
+	}
+}
+
+// Each pass builds a new Controller, so the count must survive through PassMemory.
+func TestController_AbuseStoreFailureCountedAcrossControllers(t *testing.T) {
+	rows := []store.AppAbusePolicy{{App: "abuse-web", Spec: []byte(`{"mode":"enforce","rps":5}`)}}
+	mem := NewPassMemory()
+	first, _, _ := abuseFixture(rows, store.IngressSettings{}, WithPassMemory(mem))
+	if _, err := first.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	abuse.DefaultRegistry().DrainAll()
+	second, _, st := abuseFixture(rows, store.IngressSettings{}, WithPassMemory(mem))
+	st.err = errors.New("database is locked")
+	if _, err := second.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := abuse.DefaultRegistry().DrainAll()["abuse-web"].FailOpen; got != 1 {
+		t.Fatalf("FailOpen = %d on a fresh Controller, want 1", got)
 	}
 }

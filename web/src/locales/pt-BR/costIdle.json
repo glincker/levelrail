@@ -1,0 +1,9 @@
+{
+  "title": "Apps ociosos",
+  "description": "Apps que não receberam requisições na janela do consultor. Hibernar apps libera a memória deles, e a economia usa as suas taxas de referência.",
+  "total": "Cerca de {{amount}} por mês se todos estivessem hibernados",
+  "saving": "{{amount}} por mês",
+  "memory": "{{memory}} alocados",
+  "review": "Revisar recomendações",
+  "error": "Não foi possível carregar os apps ociosos: {{message}}"
+}

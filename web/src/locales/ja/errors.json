@@ -59,6 +59,19 @@
     "ignore": "無視",
     "reopen": "再オープン",
     "updated": "イシューを更新しました。",
-    "updateFailed": "イシューを更新できませんでした。"
+    "updateFailed": "イシューを更新できませんでした。",
+    "mapped": "ソースマップ",
+    "mappedFrom": "圧縮後の位置: {{position}}",
+    "noSourceMap": "{{files}} は圧縮されたコードですが、ソースマップがありません。ビルド出力からこのリリースのマップをアップロードしてください:",
+    "noRelease": "このイベントにはリリースがありません。ソースマップを対応付けるには SDK で設定してください。"
+  },
+  "sourceMaps": {
+    "title": "ソースマップ",
+    "missing": "リリース {{release}} のマップがありません",
+    "loadError": "ソースマップを読み込めませんでした: {{message}}",
+    "emptyTitle": "ソースマップは未アップロードです",
+    "emptyBody": "SDK が報告するリリースを指定して、プロジェクトで実行してください。",
+    "files_one": "{{count}} ファイル",
+    "files_other": "{{count}} ファイル"
   }
 }

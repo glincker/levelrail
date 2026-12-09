@@ -71,6 +71,7 @@ import type exposure from '../locales/en/exposure.json'
 import type appExposure from '../locales/en/appExposure.json'
 import type appAccess from '../locales/en/appAccess.json'
 import type migration from '../locales/en/migration.json'
+import type migrationSafety from '../locales/en/migrationSafety.json'
 import type migrate from '../locales/en/migrate.json'
 import type domains from '../locales/en/domains.json'
 import type attention from '../locales/en/attention.json'
@@ -220,6 +221,8 @@ import type dbExplorerErrors from '../locales/en/dbExplorerErrors.json'
 import type dbMonitoring from '../locales/en/dbMonitoring.json'
 import type appFiles from '../locales/en/appFiles.json'
 import type appContainers from '../locales/en/appContainers.json'
+import type requestInspector from '../locales/en/requestInspector.json'
+import type badRelease from '../locales/en/badRelease.json'
 import type sso from '../locales/en/sso.json'
 import type cdn from '../locales/en/cdn.json'
 
@@ -279,6 +282,7 @@ declare module 'i18next' {
       appExposure: typeof appExposure
       appAccess: typeof appAccess
       migration: typeof migration
+      migrationSafety: typeof migrationSafety
       migrate: typeof migrate
       domains: typeof domains
       attention: typeof attention
@@ -414,6 +418,8 @@ declare module 'i18next' {
       dbMonitoring: typeof dbMonitoring
       appFiles: typeof appFiles
       appContainers: typeof appContainers
+      requestInspector: typeof requestInspector
+      badRelease: typeof badRelease
       maintenance: typeof maintenance
       appBuildCache: typeof appBuildCache
       buildPerformance: typeof buildPerformance

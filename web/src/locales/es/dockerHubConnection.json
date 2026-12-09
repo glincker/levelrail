@@ -1,0 +1,65 @@
+{
+  "title": "Conexión con Docker Hub",
+  "description": "Estado del token, límites de pulls y acceso a repositorios privados de sus credenciales de Docker Hub.",
+  "status": {
+    "label": "Estado del token",
+    "checking": "Comprobando el token...",
+    "valid": "Válido",
+    "invalid": "Rechazado",
+    "expired": "Caducado",
+    "unknown": "Desconocido",
+    "checkedAt": "Comprobado {{when}}",
+    "scopes": "Permisos: {{scopes}}",
+    "noScopes": "No se informaron permisos",
+    "kind": "Token de tipo {{kind}}",
+    "privateRepos": "Repositorios privados visibles",
+    "expiresOn": "Caduca {{when}}",
+    "loadFailed": "No se pudo leer el estado de la conexión: {{message}}"
+  },
+  "limits": {
+    "label": "Límite de pulls",
+    "remaining": "Quedan {{remaining}} de {{limit}} pulls",
+    "window": "por ventana de {{hours}} h",
+    "sourceAccount": "Contado por cuenta",
+    "sourceIp": "Contado por dirección IP",
+    "anonymous": "Anónimo",
+    "authenticated": "Autenticado",
+    "unknown": "Docker Hub no informó ningún límite de pulls.",
+    "low": "Bajo: queda menos del {{percent}}% del límite",
+    "meter": "Pulls restantes",
+    "refresh": "Actualizar",
+    "refreshing": "Actualizando...",
+    "refreshFailed": "No se pudo actualizar el límite de pulls: {{message}}",
+    "unavailable": "No se pudo leer el límite de pulls."
+  },
+  "actions": {
+    "test": "Probar conexión",
+    "testing": "Probando...",
+    "retest": "Volver a probar",
+    "replaceToken": "Reemplazar token",
+    "testOk": "{{name}}: Docker Hub aceptó el token.",
+    "testRejected": "{{name}}: Docker Hub rechazó el token.",
+    "testFailed": "{{name}}: la prueba falló.",
+    "tokenLabel": "Nuevo token de acceso",
+    "tokenHelp": "Cree un token de acceso de solo lectura en la configuración de su cuenta de Docker Hub.",
+    "save": "Guardar token",
+    "saving": "Guardando...",
+    "cancel": "Cancelar",
+    "replaced": "{{name}}: token reemplazado."
+  },
+  "cli": {
+    "summary": "Solucionar desde la CLI",
+    "hint": "Ejecute este comando para comprobar la conexión desde una terminal."
+  },
+  "tags": {
+    "filterLabel": "Filtrar etiquetas",
+    "filterPlaceholder": "Escriba para filtrar",
+    "empty": "Ninguna etiqueta coincide.",
+    "loading": "Cargando etiquetas...",
+    "loadFailed": "No se pudieron cargar las etiquetas: {{message}}",
+    "retry": "Reintentar",
+    "showing": "Mostrando de {{from}} a {{to}} de {{total}}",
+    "listLabel": "Etiquetas de {{repository}}",
+    "pick": "Usar la etiqueta {{tag}}"
+  }
+}

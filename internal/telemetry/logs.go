@@ -11,6 +11,8 @@ import (
 	"sync"
 	"time"
 
+	cerrdefs "github.com/containerd/errdefs"
+
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/secretmask"
 )
@@ -459,7 +461,7 @@ func (lc *LogCollector) StreamOne(ctx context.Context, target LogTarget) error {
 				continue
 			}
 			if err != nil {
-				lc.logger.Error("telemetry: log stream error",
+				lc.logger.Log(ctx, streamErrorLevel(err), "telemetry: log stream error",
 					slog.String("resource_id", target.ResourceID), slog.String("error", err.Error()))
 			}
 		case line, ok := <-lines:
@@ -493,6 +495,15 @@ func (lc *LogCollector) StreamOne(ctx context.Context, target LogTarget) error {
 			leakCfg = lc.leaks.settings(ctx)
 		}
 	}
+}
+
+// streamErrorLevel keeps a container that sleep or a redeploy just removed out of the error log.
+func streamErrorLevel(err error) slog.Level {
+	// A remote node sends only the message text, so match that too.
+	if cerrdefs.IsNotFound(err) || strings.Contains(err.Error(), "No such container") {
+		return slog.LevelDebug
+	}
+	return slog.LevelError
 }
 
 // toLogEntry converts one demultiplexed docker.LogLine into the LogEntry

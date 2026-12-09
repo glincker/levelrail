@@ -225,5 +225,37 @@
     "lockedReplace": "Replace locked secret {{key}}",
     "lockedTitle": "Locked secrets need an explicit tick to be replaced or deleted.",
     "restartNeeded": "Restart needed for the running app to pick this up."
+  },
+  "revisions": {
+    "title": "Versiones anteriores",
+    "version": "Versión {{rev}}",
+    "count_one": "{{count}} variable",
+    "count_other": "{{count}} variables",
+    "restore": "Restaurar",
+    "restoreVersion": "Restaurar la versión {{rev}}",
+    "restoring": "Restaurando...",
+    "restored": "Versión {{rev}} restaurada",
+    "confirmTitle": "¿Restaurar la versión {{rev}}?",
+    "confirmBody": "Las variables no secretas se reemplazan por este conjunto guardado y la aplicación las toma. Se conserva el historial.",
+    "comparing": "Comparando...",
+    "same": "Las mismas variables que la última versión.",
+    "hidden": "Los valores cambiados están ocultos hasta que confirme que es usted.",
+    "showChanged": "Mostrar nombres cambiados",
+    "unreadable": "No se pudieron leer los valores guardados, así que no se muestran los nombres cambiados.",
+    "stepUp": "Confirme que es usted para comparar los valores guardados de {{app}}.",
+    "diff": {
+      "added": "Añadido",
+      "removed": "Eliminado",
+      "changed": "Cambiado"
+    }
+  },
+  "previewExclude": {
+    "label": "Excluir de las vistas previas",
+    "exclude": "Excluir",
+    "excluded": "{{key}} queda fuera de las nuevas vistas previas",
+    "included": "{{key}} se copia en las nuevas vistas previas",
+    "hint": "Se aplica a las vistas previas creadas desde ahora. Quita un nombre para volver a copiarlo.",
+    "current": "Excluidas ahora:",
+    "none": "Todas las variables se copian a las vistas previas nuevas."
   }
 }

@@ -57,7 +57,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-  appflowy_cloud:
+  appflowy-cloud:
     image: appflowyinc/appflowy_cloud:0.9.149
     depends_on:
       gotrue:
@@ -84,13 +84,13 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
-  admin_frontend:
+  admin-frontend:
     image: appflowyinc/admin_frontend:0.9.149
     ports: ["3000:3000"]
     depends_on:
       gotrue:
         condition: service_healthy
-      appflowy_cloud:
+      appflowy-cloud:
         condition: service_started
     environment:
       APPFLOWY_GOTRUE_BASE_URL: http://gotrue:9999

@@ -30,7 +30,8 @@
       "woke": "已唤醒",
       "enabled": "已开启空闲休眠",
       "disabled": "已关闭空闲休眠",
-      "wake_failed": "唤醒失败"
+      "wake_failed": "唤醒失败",
+      "changed": "休眠设置已更改"
     },
     "reason": {
       "idle_timeout": "空闲超时",

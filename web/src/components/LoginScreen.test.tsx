@@ -120,6 +120,18 @@ describe('LoginScreen', () => {
     expect(screen.getAllByLabelText('Username')).toHaveLength(1)
   })
 
+  it('shows no setup tab when the setup status cannot be read', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 500 }))),
+    )
+    renderScreen()
+    await findTitle('Sign in')
+    expect(
+      screen.queryByRole('tab', { name: 'Set up admin account' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('opens the setup form with the token pre-filled from the installer link', async () => {
     mockFetch(false)
     renderScreen('tok-from-installer')

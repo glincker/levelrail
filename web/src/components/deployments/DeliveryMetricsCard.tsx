@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useTranslation } from 'react-i18next'
 import {
   ActivityGlassIcon,
@@ -79,8 +80,7 @@ export function DeliveryMetricsCard({
         <h2 className="text-sm font-medium">{t('delivery.title')}</h2>
         <label className="flex items-center gap-2 text-xs">
           {t('delivery.window')}
-          <select
-            className="rounded-md border bg-background px-2 py-1"
+          <NativeSelect
             value={window}
             onChange={(e) => {
               const next = DELIVERY_WINDOWS.find((w) => w === e.target.value)
@@ -92,7 +92,7 @@ export function DeliveryMetricsCard({
                 {t(`delivery.windows.${w}`)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
       </div>
       {isError ? (

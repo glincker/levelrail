@@ -63,7 +63,15 @@ cosign verify ghcr.io/glincker/levelrail:beta \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-Use `ghcr.io/glincker/levelrail-agent` for the node agent. The Docker Hub mirror (`docker.io/levelrail/levelrail`) carries the same digest, so the same signature verifies there too. Tags are listed in [Installing](/installing#option-2-docker). Pin an exact `:vX.Y.Z` tag for anything that must not move, because `:latest` and `:beta` change.
+Use `ghcr.io/glincker/levelrail-agent` for the node agent. The Docker Hub mirror (`docker.io/levelrail/levelrail`) carries the same digest, so the same signature verifies there too. Tags are listed in [Installing](/installing#option-2-docker). Pin an exact `:X.Y.Z` tag for anything that must not move, because `:latest` and `:beta` change.
+
+| Release | Image tags, the same on every registry |
+| --- | --- |
+| Stable (git tag `vX.Y.Z`) | `X.Y.Z` and `latest` |
+| Prerelease (git tag `vX.Y.Z-rc.N`) | `X.Y.Z-rc.N` and `beta` |
+| Manual build of `main` | `edge` |
+
+Image tags carry no `v`; git and GitHub release tags keep it. Releases up to 1.6.2 also have older tag forms, which stay published. `:X` and `:X.Y` stay at 1.6.2 and no longer move, so pin `:X.Y.Z` or use `:latest`.
 
 ## Read the SBOM and provenance
 

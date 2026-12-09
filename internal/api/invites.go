@@ -197,10 +197,10 @@ func (rt *Router) sendInviteEmail(ctx context.Context, email, link string) {
 }
 
 // inviteURL builds the link an invite's email points at and its create
-// response returns, the same "absolute against the primary domain when
+// response returns. The token rides in the fragment so no log or Referer sees it; the same "absolute against the primary domain when
 // set, bare path otherwise" shape passwordResetURL uses.
 func (rt *Router) inviteURL(ctx context.Context, token string) string {
-	return rt.emailLinkBase(ctx) + "/accept-invite?token=" + token
+	return rt.emailLinkBase(ctx) + "/accept-invite#token=" + token
 }
 
 // emailLinkBase is the absolute origin an emailed link must start with: the
@@ -314,6 +314,61 @@ func (rt *Router) handleRevokeInvite(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+type previewInviteRequest struct {
+	Token string `json:"token"`
+}
+
+// invitePreviewResponse is all a link holder learns before choosing a password.
+type invitePreviewResponse struct {
+	Email     string    `json:"email"`
+	Role      string    `json:"role,omitempty"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// handlePreviewInvite shows who a pending invite is for and when it expires.
+// Public and read only; the token travels in the body so no access log records it.
+func (rt *Router) handlePreviewInvite(w http.ResponseWriter, r *http.Request) {
+	if !rt.allowTokenRedeem(w, r, "invite-accept") {
+		return
+	}
+	if rt.refuseInsecureLogin(w, r) {
+		return
+	}
+	var req previewInviteRequest
+	if !decodeReq(w, r, &req) {
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	inv, err := rt.usableInvite(r.Context(), req.Token)
+	if errors.Is(err, errInvalidOrExpiredInvite) {
+		writeError(w, http.StatusNotFound, err.Error())
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: preview invite: load invite failed", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, invitePreviewResponse{Email: inv.Email, Role: inv.Role, ExpiresAt: inv.ExpiresAt})
+}
+
+// usableInvite resolves a token to a pending invite; every dead state is the same error.
+func (rt *Router) usableInvite(ctx context.Context, token string) (*store.Invite, error) {
+	if token == "" {
+		return nil, errInvalidOrExpiredInvite
+	}
+	inv, err := rt.invites.GetInviteByHash(ctx, hashToken(token))
+	if errors.Is(err, store.ErrInviteNotFound) {
+		return nil, errInvalidOrExpiredInvite
+	}
+	if err != nil {
+		return nil, err
+	}
+	if inv.AcceptedAt != nil || inv.RevokedAt != nil || time.Now().After(inv.ExpiresAt) {
+		return nil, errInvalidOrExpiredInvite
+	}
+	return inv, nil
+}
+
 type acceptInviteRequest struct {
 	Token    string `json:"token"`
 	Password string `json:"password"`
@@ -355,17 +410,13 @@ func (rt *Router) handleAcceptInvite(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	inv, err := rt.invites.GetInviteByHash(r.Context(), hashToken(req.Token))
-	if errors.Is(err, store.ErrInviteNotFound) {
-		writeError(w, http.StatusBadRequest, errInvalidOrExpiredInvite.Error())
+	inv, err := rt.usableInvite(r.Context(), req.Token)
+	if errors.Is(err, errInvalidOrExpiredInvite) {
+		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	if err != nil {
 		rt.internalError(w, "api: accept invite: load invite failed", err)
-		return
-	}
-	if inv.AcceptedAt != nil || inv.RevokedAt != nil || time.Now().After(inv.ExpiresAt) {
-		writeError(w, http.StatusBadRequest, errInvalidOrExpiredInvite.Error())
 		return
 	}
 

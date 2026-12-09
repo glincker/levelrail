@@ -3,6 +3,8 @@ package application
 import (
 	"context"
 	"fmt"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -388,5 +390,144 @@ func TestStopContainer_UsesConfiguredGrace(t *testing.T) {
 				t.Errorf("Stop timeout = %v, want %v", rt.got, tt.want)
 			}
 		})
+	}
+}
+
+// hungListRuntime blocks every listing until release closes.
+type hungListRuntime struct {
+	*fakeRuntime
+	release chan struct{}
+	lists   atomic.Int32
+}
+
+func (r *hungListRuntime) ListByPrefix(ctx context.Context, prefix string) ([]docker.ContainerState, error) {
+	r.lists.Add(1)
+	<-r.release
+	return r.fakeRuntime.ListByPrefix(ctx, prefix)
+}
+
+func TestPassSnapshot_HungNodeListingSparesOtherNodesAndIsShared(t *testing.T) {
+	hung := &hungListRuntime{fakeRuntime: newFakeRuntime(0), release: make(chan struct{})}
+	fast := newFakeRuntime(0)
+	fast.seed("web-1", true)
+	snap := NewPassSnapshot(time.Minute)
+	ctx := context.Background()
+
+	var wg sync.WaitGroup
+	for range 5 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, _ = snap.ListByPrefix(ctx, "hung", hung, "web-")
+		}()
+	}
+	done := make(chan struct{})
+	go func() {
+		if got, _ := snap.ListByPrefix(ctx, "fast", fast, "web-"); len(got) != 1 {
+			t.Errorf("fast node lists %d, want 1", len(got))
+		}
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("a hung node's listing blocked another node")
+	}
+	close(hung.release)
+	wg.Wait()
+	if n := hung.lists.Load(); n != 1 {
+		t.Fatalf("hung node listed %d times, want one shared fetch", n)
+	}
+}
+
+// A listing that started before a container change must not be cached as fresh.
+func TestPassSnapshot_ListingRacingInvalidateIsNotCached(t *testing.T) {
+	rt := &hungListRuntime{fakeRuntime: newFakeRuntime(0), release: make(chan struct{})}
+	snap := NewPassSnapshot(time.Minute)
+	ctx := context.Background()
+	got := make(chan struct{})
+	go func() { _, _ = snap.ListByPrefix(ctx, "n", rt, "web-"); close(got) }()
+	for rt.lists.Load() == 0 {
+		time.Sleep(time.Millisecond)
+	}
+	snap.Invalidate("n")
+	rt.seed("web-1", true)
+	close(rt.release)
+	<-got
+	if out, _ := snap.ListByPrefix(ctx, "n", rt, "web-"); len(out) != 1 {
+		t.Fatalf("listing after invalidate = %d, want 1 from a fresh fetch", len(out))
+	}
+}
+
+// A run from an earlier pass that changes a node must invalidate the next pass's snapshot too.
+func TestPassSnapshot_ChangeThroughAnotherPassInvalidates(t *testing.T) {
+	rt := &batchRuntime{fakeRuntime: newFakeRuntime(0)}
+	rt.seed("web-a", true)
+	shared := NewSnapshotNodes()
+	older := NewPassSnapshot(time.Minute).ShareNodes(shared)
+	newer := NewPassSnapshot(time.Minute).ShareNodes(shared)
+	ctx := context.Background()
+	if got, _ := newer.ListByPrefix(ctx, "n", rt, "web-"); len(got) != 1 {
+		t.Fatalf("first listing = %d, want 1", len(got))
+	}
+	newer.Prefetch(ctx, "n", rt, []string{"web-a"})
+
+	older.Invalidate("n")
+	rt.seed("web-b", true)
+
+	if got, _ := newer.ListByPrefix(ctx, "n", rt, "web-"); len(got) != 2 {
+		t.Fatalf("listing after another pass changed the node = %d, want 2 from a fresh fetch", len(got))
+	}
+	if _, _ = newer.Inspect(ctx, "n", rt, "web-a"); rt.inspectCalls != 1 {
+		t.Fatalf("inspect after another pass changed the node reached the runtime %d times, want 1", rt.inspectCalls)
+	}
+}
+
+// ctxListRuntime blocks listings until release closes or the caller gives up.
+type ctxListRuntime struct {
+	*fakeRuntime
+	release chan struct{}
+	lists   atomic.Int32
+}
+
+func (r *ctxListRuntime) ListByPrefix(ctx context.Context, prefix string) ([]docker.ContainerState, error) {
+	r.lists.Add(1)
+	select {
+	case <-r.release:
+		return r.fakeRuntime.ListByPrefix(ctx, prefix)
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+// A follower must not inherit the leader's expired deadline as its own failure.
+func TestPassSnapshot_FollowerRetriesAfterLeaderContextError(t *testing.T) {
+	rt := &ctxListRuntime{fakeRuntime: newFakeRuntime(0), release: make(chan struct{})}
+	rt.seed("web-1", true)
+	snap := NewPassSnapshot(time.Minute)
+	leaderCtx, cancel := context.WithCancel(context.Background())
+	leaderDone := make(chan struct{})
+	go func() { _, _ = snap.ListByPrefix(leaderCtx, "n", rt, "web-"); close(leaderDone) }()
+	for rt.lists.Load() == 0 {
+		time.Sleep(time.Millisecond)
+	}
+	type result struct {
+		n   int
+		err error
+	}
+	follower := make(chan result, 1)
+	go func() {
+		got, err := snap.ListByPrefix(context.Background(), "n", rt, "web-")
+		follower <- result{len(got), err}
+	}()
+	time.Sleep(20 * time.Millisecond)
+	cancel()
+	<-leaderDone
+	for rt.lists.Load() < 2 {
+		time.Sleep(time.Millisecond)
+	}
+	close(rt.release)
+	if r := <-follower; r.err != nil || r.n != 1 {
+		t.Fatalf("follower = %d, %v, want 1 container from its own retry", r.n, r.err)
 	}
 }

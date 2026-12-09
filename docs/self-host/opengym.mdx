@@ -1,0 +1,82 @@
+---
+title: "Self-host openGym with Docker"
+sidebarTitle: "openGym"
+description: "A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin."
+"og:url": "https://docs.levelrail.com/self-host/opengym"
+---
+
+A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin.
+
+This page describes the Levelrail template for openGym (Productivity). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/DuarteSantos8/openGym/blob/main/docs/SELF_HOSTING.md.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `api` | `ghcr.io/duartesantos8/opengym-api:1.4.6` | none | `opengym_data -&#62; /data` |
+| `web` | `ghcr.io/duartesantos8/opengym-web:1.4.6` | 80 | none |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `api` | `DATA_DIR` | Preset in the template |
+| `api` | `FIRST_USER_ADMIN` | Preset in the template |
+| `api` | `ORIGIN` | You must provide |
+| `api` | `PORT` | Preset in the template |
+| `api` | `RP_ID` | You must provide |
+| `api` | `RP_NAME` | Preset in the template |
+| `api` | `TRUST_PROXY` | Preset in the template |
+| `web` | `BACKEND` | Preset in the template |
+| `web` | `PORT` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- You must provide one or more secrets before it can deploy (`api`): ORIGIN, RP_ID.
+- Stores data in named volumes (`api`): opengym_data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy openGym with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select openGym. You do not edit the Compose body. Fill in the form:
+
+1. **Public hostname**: the name people will open, without `https://`, for example `gym.example.com`. It becomes `RP_ID`, and `ORIGIN` is `https://` plus the same name.
+2. Turn on **Use my own domain** and enter the same name under **Domain for web (port 80)**. Passkey sign-in only works when the two match.
+3. Select **Deploy**.
+
+With the CLI:
+
+```bash
+levelrail-cli templates install opengym --name my-opengym \
+  --env OPENGYM_HOSTNAME=gym.example.com \
+  --domain web=gym.example.com
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Productivity templates
+
+- [AFFiNE](/self-host/affine)
+- [AppFlowy](/self-host/appflowy)
+- [ArchiveBox](/self-host/archivebox)
+- [Baby Buddy](/self-host/babybuddy)
+- [Baikal](/self-host/baikal)
+
+All templates are listed in the [self-host gallery](/self-host).

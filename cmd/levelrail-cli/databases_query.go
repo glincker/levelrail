@@ -24,7 +24,7 @@ func runDatabasesQuery(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.StringVar(&file, "file", "", "read the statement from a file, or - for stdin")
 	fs.BoolVar(&write, "write", false, "allow a write statement (admin only, needs --confirm)")
 	fs.StringVar(&confirm, "confirm", "", "the database name, required with --write")
-	fs.BoolVar(&explain, "explain", false, "show the plan instead of running the statement (Postgres, MySQL, MariaDB)")
+	fs.BoolVar(&explain, "explain", false, "show the plan instead of running the statement (Postgres, MySQL, MariaDB, ClickHouse)")
 	fs.BoolVar(&analyze, "analyze", false, "with --explain, execute the statement to get real timings")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, databasesQueryUsage(prog)) }
 
@@ -128,7 +128,7 @@ func runDatabasesSchema(prog string, args []string, stdout, stderr io.Writer, lo
 	var columns bool
 	fs.BoolVar(&columns, "columns", false, "also list each table's columns and indexes")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases schema <name> [--columns] [flags]\n\nLists a Postgres, MySQL, or MariaDB database's schemas and tables with\nrow estimates and sizes. Reads need the read:sensitive ability.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases schema <name> [--columns] [flags]\n\nLists a Postgres, MySQL, MariaDB, or ClickHouse (read only) database's schemas and tables with\nrow estimates and sizes. Reads need the read:sensitive ability.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -185,7 +185,7 @@ func databasesQueryUsage(prog string) string {
   %[1]s databases query <name> --sql "select ..." [flags]
   %[1]s databases query <name> --file query.sql [flags]
 
-Runs one statement against a Postgres, MySQL, or MariaDB database through
+Runs one statement against a Postgres, MySQL, MariaDB, or ClickHouse (read only) database through
 the control plane. Read-only by default: the server runs it in a read-only
 transaction with a statement timeout and row limit, and rejects
 multi-statement input. Needs the read:sensitive ability.

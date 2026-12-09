@@ -2,10 +2,12 @@ package application
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploysafety"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/rolloutpolicy"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -149,5 +151,72 @@ func TestRollout_MinReadyRequeuesInsteadOfSleeping(t *testing.T) {
 	}
 	if rt.count() != 2 {
 		t.Fatalf("containers = %d, want the second wave once min ready passed", rt.count())
+	}
+}
+
+// slowInspectRuntime is a node whose lookups time out while the rest of it works.
+type slowInspectRuntime struct{ *fakeRuntime }
+
+func (s slowInspectRuntime) InspectByName(context.Context, string) (*docker.ContainerState, error) {
+	return nil, fmt.Errorf("inspect: %w", docker.ErrNodeSlow)
+}
+
+func TestRollout_SlowNodeNeverFailsTheRollout(t *testing.T) {
+	t.Setenv(rolloutpolicy.EnvMaxSurge, "1")
+	t.Setenv(rolloutpolicy.EnvProgressDeadline, "1m")
+	rt := newFakeRuntime(0)
+	rt.seed(replicaContainerName("slownodesvc", "img:v1", "", 0), true)
+	desired := &store.DesiredService{Name: "slownodesvc", Image: "img:v2", Port: 80, Strategy: "rolling", Replicas: 2}
+	c := New("slownodesvc", &fakeStore{svc: desired}, slowInspectRuntime{rt})
+	res, err := c.Reconcile(context.Background())
+	if err != nil {
+		t.Fatalf("Reconcile() error = %v, want a wait, not a failure", err)
+	}
+	if len(res.Conditions) == 0 || res.Conditions[0].Reason != reasonNodeSlow {
+		t.Fatalf("conditions = %+v, want %s", res.Conditions, reasonNodeSlow)
+	}
+	if p, ok := rolloutpolicy.Lookup("slownodesvc"); ok && p.Phase == rolloutpolicy.PhaseFailed {
+		t.Fatalf("progress = %+v, want not failed", p)
+	}
+}
+
+// onceSlowRuntime times out the next lookup of one name, then answers again.
+type onceSlowRuntime struct {
+	*fakeRuntime
+	name string
+	slow bool
+}
+
+func (s *onceSlowRuntime) InspectByName(ctx context.Context, name string) (*docker.ContainerState, error) {
+	if s.slow && name == s.name {
+		s.slow = false
+		return nil, fmt.Errorf("inspect: %w", docker.ErrNodeSlow)
+	}
+	return s.fakeRuntime.InspectByName(ctx, name)
+}
+
+// A slow lookup at the wave boundary must wait as NodeSlow, never count as
+// "nothing missing" and walk past the min ready gate.
+func TestRollout_SlowLookupNeverSkipsMinReadyGate(t *testing.T) {
+	t.Setenv(rolloutpolicy.EnvMaxSurge, "1")
+	t.Setenv(rolloutpolicy.EnvMinReady, "1h")
+	rt := &onceSlowRuntime{fakeRuntime: newFakeRuntime(0), name: replicaContainerName("gatesvc", "img:v1", "", 1)}
+	desired := &store.DesiredService{Name: "gatesvc", Image: "img:v1", Port: 80, Strategy: "rolling", Replicas: 2}
+	c := New("gatesvc", &fakeStore{svc: desired}, rt)
+	now := time.Now()
+	c.now = func() time.Time { return now }
+	if _, err := c.Reconcile(context.Background()); err != nil || rt.count() != 1 {
+		t.Fatalf("first pass: err=%v containers=%d, want one wave", err, rt.count())
+	}
+	rt.slow = true
+	res, err := c.Reconcile(context.Background())
+	if err != nil {
+		t.Fatalf("Reconcile() error = %v, want a wait", err)
+	}
+	if len(res.Conditions) == 0 || res.Conditions[0].Reason != reasonNodeSlow {
+		t.Fatalf("conditions = %+v, want %s", res.Conditions, reasonNodeSlow)
+	}
+	if rt.count() != 1 {
+		t.Fatalf("containers = %d, want the second wave held by the min ready gate", rt.count())
 	}
 }

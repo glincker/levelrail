@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useCallback, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -13,7 +14,7 @@ import {
 import type { TeamResource } from '../../queries/teams'
 import { useMailStatus } from '../../queries/mailStatus'
 import { StepUpDialog } from '../env/StepUpDialog'
-import { FIELD_CLASS, Reason } from './mailPanelUi'
+import { Reason } from './mailPanelUi'
 
 interface Props {
   domains: MailDomain[]
@@ -68,9 +69,9 @@ export function MailDomainClaim({ domains, teams, isRoot }: Props) {
           <Label htmlFor="claim-team" className="text-xs">
             {t('domains.team')}
           </Label>
-          <select
+          <NativeSelect
             id="claim-team"
-            className={FIELD_CLASS}
+
             value={teamId}
             onChange={(e) => setTeam(e.target.value)}
           >
@@ -79,7 +80,7 @@ export function MailDomainClaim({ domains, teams, isRoot }: Props) {
                 {x.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <Reason why={isRoot ? undefined : t('mailboxes.needsRoot')}>
           <Button

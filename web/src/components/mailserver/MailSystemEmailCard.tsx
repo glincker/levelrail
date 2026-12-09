@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -21,7 +22,7 @@ import {
   type SystemEmailStep,
 } from '../../queries/mailSystemEmail'
 import { StepUpDialog } from '../env/StepUpDialog'
-import { FIELD_CLASS, Reason } from './mailPanelUi'
+import { Reason } from './mailPanelUi'
 
 /** One row: a switch to send platform emails from noreply@domain, with options behind Settings. */
 export function MailSystemEmailCard({ domains }: { domains: MailDomain[] }) {
@@ -139,9 +140,9 @@ export function MailSystemEmailCard({ domains }: { domains: MailDomain[] }) {
                 <label htmlFor="sys-domain" className="text-muted-foreground">
                   {t('systemEmail.domain')}
                 </label>
-                <select
+                <NativeSelect
                   id="sys-domain"
-                  className={`${FIELD_CLASS} min-w-56`}
+                  className="min-w-56"
                   value={chosen}
                   onChange={(e) => setDomain(e.target.value)}
                 >
@@ -150,7 +151,7 @@ export function MailSystemEmailCard({ domains }: { domains: MailDomain[] }) {
                       {t('systemEmail.fromOption', { domain: d.domain })}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <label className="flex items-start gap-2">
                 <input

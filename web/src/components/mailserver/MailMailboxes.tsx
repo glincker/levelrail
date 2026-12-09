@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useCallback, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -43,7 +44,6 @@ import { StepUpDialog } from '../env/StepUpDialog'
 import { MailMailboxSheet } from './MailMailboxSheet'
 import { MailSecretReveal } from './MailSecretReveal'
 import { avatarInitials, avatarTone } from './mailAvatar'
-import { FIELD_CLASS } from './mailPanelUi'
 
 type Filter = 'all' | 'active' | 'suspended'
 
@@ -213,9 +213,9 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
             placeholder={t('mbx.add.hint')}
           />
           {choices.length > 1 ? (
-            <select
+            <NativeSelect
               aria-label={t('mbx.add.domainLabel')}
-              className={`${FIELD_CLASS} min-w-40`}
+              className="min-w-40"
               value={chosen}
               onChange={(e) => setDomain(e.target.value)}
             >
@@ -224,7 +224,7 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
                   @{d}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           ) : (
             <Badge
               variant="muted"
@@ -236,9 +236,9 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
             </Badge>
           )}
           {manyUsers ? (
-            <select
+            <NativeSelect
               aria-label={t('mbx.add.user')}
-              className={`${FIELD_CLASS} w-40`}
+              className="w-40"
               value={linked}
               onChange={(e) => setLinked(e.target.value)}
             >
@@ -248,7 +248,7 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
                   {u.email}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           ) : null}
           <span className="ml-auto flex items-center gap-1" title={writeWhy}>
             <Button
@@ -314,16 +314,16 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
                 onChange={(e) => setQ(e.target.value)}
               />
             </div>
-            <select
+            <NativeSelect
               aria-label={t('mbx.filter')}
-              className={FIELD_CLASS}
+
               value={filter}
               onChange={(e) => setFilter(e.target.value as Filter)}
             >
               <option value="all">{t('mbx.all')}</option>
               <option value="active">{t('mbx.active')}</option>
               <option value="suspended">{t('mbx.suspended')}</option>
-            </select>
+            </NativeSelect>
           </div>
           {shown.length === 0 ? (
             <p className="py-4 text-center text-sm text-muted-foreground">

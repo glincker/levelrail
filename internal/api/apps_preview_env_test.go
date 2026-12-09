@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -13,6 +14,7 @@ func TestAppPreviewEnvRoutes_RequireAuth(t *testing.T) {
 
 	assertRoutesRequireAuth(t, rt, []routeCase{
 		{http.MethodPut, "/api/v1/apps/web/preview-env/API_KEY"},
+		{http.MethodGet, "/api/v1/apps/web/preview-env-exclude"},
 		{http.MethodDelete, "/api/v1/apps/web/preview-env/API_KEY"},
 	})
 }
@@ -88,5 +90,30 @@ func TestHandleClearAppPreviewEnvOverride_AppNotFound(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, "/api/v1/apps/missing/preview-env/API_KEY", ""))
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusNotFound, rec.Body.String())
+	}
+}
+
+func TestHandleListAppPreviewEnvExcludes(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+
+	do := func(method, path string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, method, path, ""))
+		return rec
+	}
+	const base = "/api/v1/apps/web/preview-env-exclude"
+	if rec := do(http.MethodGet, base); rec.Code != http.StatusOK || strings.TrimSpace(rec.Body.String()) != `{"keys":[]}` {
+		t.Fatalf("empty list = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := do(http.MethodPut, base+"/API_KEY"); rec.Code != http.StatusOK {
+		t.Fatalf("exclude = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := do(http.MethodGet, base); strings.TrimSpace(rec.Body.String()) != `{"keys":["API_KEY"]}` {
+		t.Fatalf("list = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := do(http.MethodGet, "/api/v1/apps/missing/preview-env-exclude"); rec.Code != http.StatusNotFound {
+		t.Fatalf("missing app = %d, want 404", rec.Code)
 	}
 }

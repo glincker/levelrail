@@ -85,7 +85,7 @@ func (rt *Router) migrationLintLimit(ctx context.Context, key string) int {
 	return rt.runtimeSettings.Limit(ctx, key)
 }
 
-// handleLintMigration handles POST /api/v1/database-migrations/lint. The SQL is never executed or stored.
+// handleLintMigration checks migration SQL for risky statements. The SQL is never executed or stored.
 func (rt *Router) handleLintMigration(w http.ResponseWriter, r *http.Request) {
 	release, ok := migrationLintSlots.acquire(rt.lintCallerKey(r), rt.migrationLintLimit(r.Context(), runtimesettings.KeyMigrationLintConcurrency))
 	if !ok {

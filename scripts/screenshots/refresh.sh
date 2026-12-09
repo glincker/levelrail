@@ -10,6 +10,7 @@
 #   refresh.sh --changed [BASE] [--dry-run] [--preview DIR] [--force]
 #   refresh.sh --ids a,b [--dry-run] [--preview DIR]
 #   refresh.sh --files f1,f2 --dry-run        (pretend these files changed)
+#   refresh.sh --check [BASE]                 (exit 1 when a screenshot is stale)
 #
 # Env: PREVIEW_WIDTH (default 800), PREVIEW_MAX_KB (default 180), MIN_FREE_PERCENT
 # (default 7, mirrors the demo control plane disk guard; never lowered here).
@@ -24,17 +25,18 @@ SEL() { python3 "$SCRIPT_DIR/refresh_select.py" "$MANIFEST" "$HASHES" "$@"; }
 log() { echo "[refresh.sh] $*"; }
 die() { log "ERROR: $*"; exit 1; }
 
-MODE="" BASE="" IDS="" FILES="" PREVIEW="" DRY=0 FORCE=0
+MODE="" BASE="" IDS="" FILES="" PREVIEW="" DRY=0 FORCE=0 CHECK=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --list) MODE=list ;;
     --changed) MODE=changed; if [ $# -gt 1 ] && [[ "$2" != --* ]]; then BASE="$2"; shift; fi ;;
+    --check) MODE=changed; DRY=1; CHECK=1; if [ $# -gt 1 ] && [[ "$2" != --* ]]; then BASE="$2"; shift; fi ;;
     --ids) MODE=ids; IDS="${2:-}"; shift ;;
     --files) FILES="${2:-}"; MODE="${MODE:-changed}"; shift ;;
     --preview) PREVIEW="${2:-}"; shift ;;
     --dry-run) DRY=1 ;;
     --force) FORCE=1 ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
     *) die "unknown argument: $1" ;;
   esac
   shift
@@ -69,7 +71,7 @@ else
 fi
 [ ${#SELECTED[@]} -gt 0 ] || { log "no screens affected"; exit 0; }
 ONLY_LIST="$(IFS=,; echo "${SELECTED[*]}")"
-if [ "$DRY" = 1 ]; then log "dry run: would capture $ONLY_LIST"; exit 0; fi
+if [ "$DRY" = 1 ]; then log "dry run: would capture $ONLY_LIST"; exit "$CHECK"; fi
 
 # --- disk guard (same floor as the demo control plane) -------------------------
 FREE="$(df -Pk "$REPO_ROOT" | awk 'NR==2 {gsub("%","",$5); print 100-$5}')"

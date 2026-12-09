@@ -13,6 +13,7 @@ import { parseBuildCacheStats } from '../../lib/buildCacheStats'
 import { analyzeBuildLog, type BuildStep } from '../../lib/buildLogPhases'
 import { BuildPhaseChips, type PhaseFilter } from './BuildPhaseChips'
 import { BuildStepList } from './BuildStepList'
+import { deployLogLineURL } from '../../lib/logPermalink'
 import { useDeployDetailT } from './useDeployDetailT'
 
 function heightFor(count: number): string {
@@ -173,6 +174,8 @@ export function BuildTab({
             resume={resume}
             heightClassName={heightFor(lines.length)}
             isFinished={finished}
+            foldSteps
+            lineLink={(range) => deployLogLineURL(appName, deployId, range)}
           />
         </>
       ) : (

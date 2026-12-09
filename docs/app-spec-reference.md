@@ -361,6 +361,9 @@ Defaults for a staged canary release (`levelrail-cli apps canary start --stages 
 
 ### `processes` (web, worker, release)
 
+<img src="/assets/screenshots/app-processes-light.png" alt="Levelrail Services tab with the Workers and release card showing process counts and the release command" className="block dark:hidden" />
+<img src="/assets/screenshots/app-processes.png" alt="Levelrail Services tab with the Workers and release card showing process counts and the release command" className="hidden dark:block" />
+
 One build, several processes. Every process runs the service's image with the same env, secrets and volumes, and they deploy and roll back together.
 
 ```yaml

@@ -80,6 +80,24 @@ export function isPostDeployFailure(attempt: DeployAttempt): boolean {
   )
 }
 
+// A queued, held or abandoned attempt never built or rolled out anything, so
+// its stages must not read as running or failed.
+function unstartedStatus(attempt: DeployAttempt): DeployStageStatus | null {
+  switch (attempt.status) {
+    case 'queued':
+    case 'held':
+    case 'awaiting_approval':
+    case 'pending':
+      return 'pending'
+    case 'superseded':
+    case 'canceled':
+    case 'refused':
+      return 'skipped'
+    default:
+      return null
+  }
+}
+
 // Fixed-length tuple, not DeployStage[]: always exactly Build then Roll
 // out, so callers indexing stages[0] don't need an unnecessary
 // possibly-undefined check.
@@ -100,6 +118,13 @@ export function computeDeployStages(
         status: 'failed',
         detail: attempt.error,
       },
+    ]
+  }
+  const unstarted = unstartedStatus(attempt)
+  if (unstarted) {
+    return [
+      { key: 'build', label: 'Build', status: unstarted },
+      { key: 'rollout', label: 'Roll out', status: unstarted },
     ]
   }
   return [
@@ -367,6 +392,10 @@ export function computeRolloutSubStages(
       'skipped',
       'The build failed before a roll out could start.',
     )
+  }
+  const unstarted = unstartedStatus(attempt)
+  if (unstarted) {
+    return rolloutSubStageShells(unstarted)
   }
   if (attempt.status === 'running') {
     return rolloutSubStageShells('pending')

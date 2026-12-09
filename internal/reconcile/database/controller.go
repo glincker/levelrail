@@ -301,8 +301,8 @@ func WithClickHouseCredentials(creds *ClickHouseCredentials) Option {
 // WithTLS supplies the self-signed certificate/key an engine that
 // SupportsTLS should terminate TLS with, generated once and persisted
 // the same way credentials already are (cmd/levelrail's tlsMaterialFor).
-// Only read by the Postgres and Redis cases in Reconcile; every other
-// engine ignores it. Nil (the default) reconciles exactly as before this
+// Read only for engines ServerTLSEngine reports; every other engine
+// ignores it. Nil (the default) reconciles exactly as before this
 // option existed: plaintext, same as every database created before this
 // feature.
 func WithTLS(material *TLSMaterial) Option {
@@ -578,7 +578,8 @@ func (c *Controller) reconcileOnce(ctx context.Context) (reconcile.Result, error
 			"CLICKHOUSE_PASSWORD":                  c.clickhouseCreds.Password,
 			"CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT": "1",
 		}
-		return c.reconcileEngine(ctx, desired, env, nil, clickhouseDataPath, clickhouseContainerPort, nil)
+		command, containerPort := clickhouseServer(c.tls)
+		return c.reconcileEngine(ctx, desired, env, command, clickhouseDataPath, containerPort, c.tls)
 
 	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
 		return c.reconcileSearchEngine(ctx, desired)
@@ -832,7 +833,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 			if err := docker.EnsureVolumeFor(ctx, c.runtime, certsVolumeName(c.dbName), c.volumeOwner(certsVolumeName(c.dbName))); err != nil {
 				return notReady("VolumeFailed", err), fmt.Errorf("database/%s: ensure certs volume: %w", c.dbName, err)
 			}
-			if err := c.provisionCerts(ctx, c.dbName, tlsMaterial); err != nil {
+			if err := c.provisionCerts(ctx, c.dbName, desired.Engine, tlsMaterial); err != nil {
 				return notReady("TLSProvisionFailed", err), fmt.Errorf("database/%s: %w", c.dbName, err)
 			}
 		}
@@ -858,7 +859,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		justDeployed = true
 
 	case labelsKnown && tlsMaterial != nil && state.Labels[tlsCertLabelKey] != tlsCertLabelValue:
-		if err := c.provisionCerts(ctx, c.dbName, tlsMaterial); err != nil {
+		if err := c.provisionCerts(ctx, c.dbName, desired.Engine, tlsMaterial); err != nil {
 			return notReady("TLSProvisionFailed", err), fmt.Errorf("database/%s: %w", c.dbName, err)
 		}
 		if err := c.replaceContainer(ctx, state, spec); err != nil {
@@ -898,7 +899,9 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		}
 		justDeployed = true
 
-	case labelsKnown && spec.Labels[engineConfigLabelKey] != "" && state.Labels[engineConfigLabelKey] != spec.Labels[engineConfigLabelKey]:
+	case labelsKnown && spec.Labels[engineConfigLabelKey] != "" && state.Labels[engineConfigLabelKey] != spec.Labels[engineConfigLabelKey] &&
+		// Unreadable TLS material must not read as a config change and downgrade.
+		(tlsMaterial != nil || c.tlsDisabled || state.Labels[tlsCertLabelKey] != tlsCertLabelValue):
 		// Start command or env layout changed (boot script, memory flag):
 		// neither can be applied to a running container in place.
 		if err := c.replaceContainer(ctx, state, spec); err != nil {

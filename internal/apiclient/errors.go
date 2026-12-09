@@ -30,6 +30,9 @@ type ErrorEvent struct {
 	Environment string          `json:"environment,omitempty"`
 	DeployID    string          `json:"deploy_id,omitempty"`
 	Event       json.RawMessage `json:"event,omitempty"`
+	// Exceptions are the stack traces, mapped to original sources where a source map matches.
+	Exceptions        []ErrorException `json:"exceptions,omitempty"`
+	MissingSourceMaps []string         `json:"missing_source_maps,omitempty"`
 }
 
 // ErrorIssueDetail mirrors internal/api's errorIssueResource.

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { DEPLOYMENT_STATUSES } from '../../types/deployment'
@@ -22,9 +23,6 @@ interface Props {
   onChange: (next: Filters) => void
 }
 
-const SELECT_CLASS =
-  'h-9 min-w-0 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-
 function FilterSelect({
   label,
   allLabel,
@@ -41,8 +39,8 @@ function FilterSelect({
   return (
     <label className="flex flex-col gap-1 text-xs text-muted-foreground">
       {label}
-      <select
-        className={SELECT_CLASS}
+      <NativeSelect
+        className="min-w-0"
         value={value}
         onChange={(e) => {
           onChange(e.target.value)
@@ -54,7 +52,7 @@ function FilterSelect({
             {o.name}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </label>
   )
 }

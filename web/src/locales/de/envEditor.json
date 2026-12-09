@@ -225,5 +225,37 @@
     "lockedReplace": "Replace locked secret {{key}}",
     "lockedTitle": "Locked secrets need an explicit tick to be replaced or deleted.",
     "restartNeeded": "Restart needed for the running app to pick this up."
+  },
+  "revisions": {
+    "title": "Frühere Versionen",
+    "version": "Version {{rev}}",
+    "count_one": "{{count}} Variable",
+    "count_other": "{{count}} Variablen",
+    "restore": "Wiederherstellen",
+    "restoreVersion": "Version {{rev}} wiederherstellen",
+    "restoring": "Wird wiederhergestellt...",
+    "restored": "Version {{rev}} wiederhergestellt",
+    "confirmTitle": "Version {{rev}} wiederherstellen?",
+    "confirmBody": "Die einfachen Variablen werden durch diesen gespeicherten Stand ersetzt, und die App übernimmt sie. Der Verlauf bleibt erhalten.",
+    "comparing": "Wird verglichen...",
+    "same": "Dieselben Variablen wie in der neuesten Version.",
+    "hidden": "Geänderte Werte sind verborgen, bis Sie bestätigen, dass Sie es sind.",
+    "showChanged": "Geänderte Namen anzeigen",
+    "unreadable": "Gespeicherte Werte konnten nicht gelesen werden, daher werden geänderte Namen nicht aufgelistet.",
+    "stepUp": "Bestätigen Sie, dass Sie es sind, um die gespeicherten Werte von {{app}} zu vergleichen.",
+    "diff": {
+      "added": "Hinzugefügt",
+      "removed": "Entfernt",
+      "changed": "Geändert"
+    }
+  },
+  "previewExclude": {
+    "label": "Von Vorschauen ausschließen",
+    "exclude": "Ausschließen",
+    "excluded": "{{key}} bleibt aus neuen Vorschauen heraus",
+    "included": "{{key}} wird in neue Vorschauen kopiert",
+    "hint": "Gilt für ab jetzt erstellte Vorschauen. Entfernen Sie einen Namen, um ihn wieder zu kopieren.",
+    "current": "Derzeit ausgeschlossen:",
+    "none": "Jede Variable wird in neue Vorschauen kopiert."
   }
 }

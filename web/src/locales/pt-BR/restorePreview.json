@@ -1,0 +1,15 @@
+{
+  "title": "O que esta restauração faz",
+  "loading": "Verificando o backup...",
+  "loadFailed": "Não foi possível pré-visualizar esta restauração: {{error}}",
+  "size": "Tamanho do backup",
+  "age": "Criado",
+  "estimate": "Tempo estimado da restauração",
+  "target": "Armazenado em",
+  "encrypted": "Protegido com a chave da instância",
+  "overwrites": "Sobrescreve",
+  "safety": "Alternativa caso isto esteja errado",
+  "safetyNamed": "{{id}}, criado há {{age}}",
+  "safetyNone": "Nenhuma. Este é o único backup concluído, então nada pode desfazer esta restauração.",
+  "busy": "Uma importação ou restauração já está em execução neste banco de dados. Aguarde ela terminar."
+}

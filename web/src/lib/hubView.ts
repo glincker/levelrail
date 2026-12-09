@@ -34,6 +34,35 @@ export function runNode(run: HubRun): { id: string; why?: string } | null {
   return null
 }
 
+const CANCELABLE = new Set([
+  'queued',
+  'pending',
+  'running',
+  'building',
+  'in_progress',
+  'held',
+  'awaiting_approval',
+  'waiting_approval',
+])
+const RETRYABLE = new Set(['failed', 'error', 'cancelled', 'canceled'])
+
+export interface HubRunControls {
+  cancel: boolean
+  retry: boolean
+}
+
+/** Which whole-run actions a status allows; the server still has the last word. */
+export function hubRunControls(status: string): HubRunControls {
+  return { cancel: CANCELABLE.has(status), retry: RETRYABLE.has(status) }
+}
+
+export function runnerTone(status: string): Tone {
+  if (status === 'ready') return 'success'
+  if (status === 'busy') return 'info'
+  if (status === 'offline') return 'danger'
+  return 'warning'
+}
+
 export const HUB_KINDS = ['deploy', 'pipeline']
 
 export type HubStatusBucket =

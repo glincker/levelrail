@@ -1,0 +1,29 @@
+{
+  "title": "迁移安全",
+  "mode": "部署时：{{mode}}",
+  "modes": {
+    "off": "关闭",
+    "warn": "警告",
+    "block": "阻止"
+  },
+  "modeHelp": {
+    "off": "不检查部署前命令。",
+    "warn": "有风险的迁移会记录在部署中，部署仍会执行。",
+    "block": "拒绝包含风险迁移的部署。"
+  },
+  "change": "更改模式",
+  "sql": "要检查的迁移 SQL",
+  "sqlHint": "仅检查 SQL，绝不执行或存储。",
+  "dialect": "方言",
+  "check": "检查 SQL",
+  "checking": "检查中...",
+  "clean": "未发现有风险的语句。",
+  "truncated": "还有未显示的发现项。",
+  "severity": {
+    "critical": "严重",
+    "warn": "警告"
+  },
+  "line": "第 {{line}} 行",
+  "safer": "更安全的做法：{{safer}}",
+  "blockedTitle": "迁移安全检查阻止了本次部署"
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Uso de almacenamiento por parte",
+  "description": "Cuánto ocupa cada tipo de historial de la base de datos del plano de control. Pode una parte para borrar las filas más antiguas que su ventana de retención.",
+  "empty": "Todavía no hay tamaños por parte. Esta versión no puede leer el tamaño de las tablas.",
+  "parts": {
+    "deploys": "Sondas de despliegue y estados de forja",
+    "events": "Eventos de aplicaciones e historial de programaciones",
+    "audit": "Log de auditoría",
+    "metrics": "Métricas y log de acceso"
+  },
+  "prune": "Podar",
+  "pruning": "Podando",
+  "pruned": "Se podaron {{rows}} filas de {{part}}.",
+  "prunedMetrics": "Se compactó la base de datos de métricas.",
+  "pruneFailed": "La poda falló.",
+  "cli": "CLI: system db-space",
+  "telemetry": {
+    "title": "Presupuesto de disco para telemetría",
+    "description": "Un único límite para métricas, logs, trazas, errores y datos de solicitudes.",
+    "loading": "Midiendo",
+    "used": "{{used}} de {{budget}}",
+    "usedNoBudget": "{{used}} usados, sin presupuesto total",
+    "overTrimming": "Por encima del presupuesto. La siguiente limpieza recorta los datos más antiguos.",
+    "overWarn": "Por encima del presupuesto. No se borra nada hasta activar la aplicación del límite.",
+    "fullIn_one": "Se llena en unos {{count}} día al ritmo actual.",
+    "fullIn_other": "Se llena en unos {{count}} días al ritmo actual.",
+    "perDay": "(+{{size}} al día)",
+    "sources": {
+      "metrics": "Métricas",
+      "logs": "Logs de aplicaciones",
+      "traces": "Trazas",
+      "errors": "Errores",
+      "requests": "Datos de solicitudes",
+      "deployLogs": "Logs de despliegue (nunca se recortan)",
+      "other": "Otros"
+    },
+    "budgetLabel": "Presupuesto en MiB (-1 automático, 0 desactivado)",
+    "save": "Guardar",
+    "enforce": "Aplicar presupuesto",
+    "confirmTitle": "¿Aplicar el presupuesto de telemetría?",
+    "confirmBody": "Al superar el presupuesto, se borra la telemetría más antigua. Esto no se puede deshacer. Revise antes la vista previa.",
+    "confirm": "Aplicar",
+    "preview": "Vista previa",
+    "trimNow": "Recortar ahora",
+    "trimmed": "Recortado de {{before}} a {{after}}.",
+    "nothing": "Dentro del presupuesto: no se recortaría nada.",
+    "cut": "{{source}}: {{size}}, {{rows}} filas más antiguas",
+    "unmet": "{{size}} se mantiene porque cada fuente conserva un mínimo.",
+    "cli": "CLI: settings telemetry storage"
+  }
+}

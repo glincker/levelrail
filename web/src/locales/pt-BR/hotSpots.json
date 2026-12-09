@@ -1,0 +1,9 @@
+{
+  "routesTitle": "Rotas de API mais movimentadas",
+  "statementsTitle": "Instruções de banco de dados mais custosas",
+  "noRoutes": "Nenhuma requisição de API foi atendida desde o último início ou reset.",
+  "noStatements": "Nenhuma instrução foi cronometrada desde o último início ou reset.",
+  "routeRow": "{{count}} chamadas, {{errors}} erros, média {{avg}} ms, máx. {{max}} ms, total {{total}} ms",
+  "statementRow": "{{count}} execuções, média {{avg}} ms, máx. {{max}} ms, total {{total}} ms",
+  "hint": "Ordenado pelo tempo total desde o início. Limpe o log de lentidão para reiniciar as contagens."
+}

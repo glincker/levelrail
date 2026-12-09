@@ -63,29 +63,30 @@ const (
 
 // Registered setting keys.
 const (
-	KeyWebhookReplayProtection = "security.webhook_replay_protection"
-	KeyWebhookReplayWindow     = "security.webhook_replay_window"
-	KeyWebhookSecretGrace      = "security.webhook_secret_grace"
-	KeyAuditSensitiveReads     = "security.audit_sensitive_reads"
-	KeyBindBlockCredentialDirs = "security.bind_block_credential_dirs"
-	KeyBindAllowedRoots        = "security.bind_allowed_roots"
-	KeyTrustLoopbackForwarded  = "security.trust_loopback_forwarded_headers"
-	KeyIngressDNS01AllHosts    = "ingress.dns01_all_hosts"
-	KeyIngressCARetryBase      = "ingress.ca_switch_retry_base"
-	KeyIngressCARetryMax       = "ingress.ca_switch_retry_max"
-	KeyMetricsScrapeEnabled    = "observability.metrics_scrape_enabled"
-	KeyHeartbeatJobAttempts    = "heartbeat.job_max_attempts"
-	KeyHeartbeatJobBackoffBase = "heartbeat.job_backoff_base"
-	KeyHeartbeatJobBackoffMax  = "heartbeat.job_backoff_max"
-	KeyHeartbeatJobQueue       = "heartbeat.job_queue"
-	KeyContainersRestartPolicy = "containers.restart_policy"
-	KeyGameStatusTimeout       = "games.status_timeout"
-	KeyGameStatusCache         = "games.status_cache"
-	KeyRevokedTokenDays        = "retention.revoked_token_days" //nolint:gosec // setting key, not a credential
-	KeyExpiredTokenDays        = "retention.expired_token_days" //nolint:gosec // setting key, not a credential
-	KeyDesktopSessionTTL       = "desktop.session_ttl"
-	KeyDomainsDNSWaitBudget    = "domains.dns_wait_budget"
-	KeyDatabasesPoolerDefault  = "databases.pooler_default"
+	KeyWebhookReplayProtection  = "security.webhook_replay_protection"
+	KeyWebhookReplayWindow      = "security.webhook_replay_window"
+	KeyWebhookSecretGrace       = "security.webhook_secret_grace"
+	KeyAuditSensitiveReads      = "security.audit_sensitive_reads"
+	KeyBindBlockCredentialDirs  = "security.bind_block_credential_dirs"
+	KeyBindAllowedRoots         = "security.bind_allowed_roots"
+	KeyTrustLoopbackForwarded   = "security.trust_loopback_forwarded_headers"
+	KeyIngressDNS01AllHosts     = "ingress.dns01_all_hosts"
+	KeyIngressStableSleepRoutes = "ingress.stable_sleep_routes"
+	KeyIngressCARetryBase       = "ingress.ca_switch_retry_base"
+	KeyIngressCARetryMax        = "ingress.ca_switch_retry_max"
+	KeyMetricsScrapeEnabled     = "observability.metrics_scrape_enabled"
+	KeyHeartbeatJobAttempts     = "heartbeat.job_max_attempts"
+	KeyHeartbeatJobBackoffBase  = "heartbeat.job_backoff_base"
+	KeyHeartbeatJobBackoffMax   = "heartbeat.job_backoff_max"
+	KeyHeartbeatJobQueue        = "heartbeat.job_queue"
+	KeyContainersRestartPolicy  = "containers.restart_policy"
+	KeyGameStatusTimeout        = "games.status_timeout"
+	KeyGameStatusCache          = "games.status_cache"
+	KeyRevokedTokenDays         = "retention.revoked_token_days" //nolint:gosec // setting key, not a credential
+	KeyExpiredTokenDays         = "retention.expired_token_days" //nolint:gosec // setting key, not a credential
+	KeyDesktopSessionTTL        = "desktop.session_ttl"
+	KeyDomainsDNSWaitBudget     = "domains.dns_wait_budget"
+	KeyDatabasesPoolerDefault   = "databases.pooler_default"
 )
 
 // Definition describes one setting. Default and values are in string form
@@ -258,6 +259,12 @@ func init() {
 		Env: "APP_INGRESS_DNS01_ALL_HOSTS", Apply: ApplyLive,
 		Title:       "DNS-01 for every host",
 		Description: "Issue certificates for single hosts over DNS-01 as well as wildcards, so servers with port 80 closed can still get one. Needs a connected DNS provider; not yet verified against a real CA.",
+	})
+	Register(Definition{
+		Key: KeyIngressStableSleepRoutes, Category: CategoryNetworking, Kind: KindBool, Default: "false",
+		Env: "APP_INGRESS_STABLE_SLEEP_ROUTES", Apply: ApplyLive,
+		Title:       "Keep connections open on sleep and wake",
+		Description: "Route apps that sleep when idle through a live switch, so a sleep or wake no longer reloads the ingress and drops idle keep-alive connections. Apps with a load balancer, canary, failover or version skew routing still reload. Saving the change reloads the ingress once.",
 	})
 	Register(Definition{
 		Key: KeyIngressCARetryBase, Category: CategoryNetworking, Kind: KindDuration, Default: "1m",

@@ -219,16 +219,18 @@ type Controller struct {
 	domainLimitCeilings func(ctx context.Context) (bodyBytes int64, timeoutSeconds int)
 	// domainTuningBounds reads the current tuning bounds each pass; nil leaves stored values as saved.
 	domainTuningBounds func(ctx context.Context) TuningBounds
-	// rejectedTuning is the hash of the last tuned config Caddy refused.
-	tuningMu       sync.Mutex
-	rejectedTuning string
-	store          ServiceStore
-	runtime        docker.Runtime
-	driver         Applier
-	logger         *slog.Logger
+	// pass keeps rejected tuning and applied abuse policies; it outlives this
+	// Controller when WithPassMemory is set.
+	pass     *PassMemory
+	passOnce sync.Once
+	store    ServiceStore
+	runtime  docker.Runtime
+	driver   Applier
+	logger   *slog.Logger
 
-	// lastDial keeps each service's last resolved backend so a Docker API outage keeps routes instead of dropping them.
-	lastDial sync.Map
+	// remoteDials keeps each app's last backend, so a container engine outage keeps routes;
+	// it outlives this Controller when WithRemoteDials is set.
+	remoteDials *RemoteDials
 
 	// listing shares one local container listing across a single Reconcile.
 	listing atomic.Pointer[containerListing]
@@ -248,10 +250,9 @@ type Controller struct {
 	adminListen          string
 	storageDir           string
 
-	hardening    *ingress.Hardening
-	abuseApplied abuseApplied
-	inherited    *ingress.InheritedSockets
-	holds        *ingress.HoldTracker
+	hardening *ingress.Hardening
+	inherited *ingress.InheritedSockets
+	holds     *ingress.HoldTracker
 	// holdReasonGate reports whether hold pages may reveal the host's state.
 	holdReasonGate func(context.Context) bool
 
@@ -314,6 +315,8 @@ type Controller struct {
 	dnsTokens CloudflareDNSTokenResolver
 	// dns01AllHosts is read every pass so the stored setting applies without a restart; nil means off.
 	dns01AllHosts func(context.Context) bool
+	// stableSleepRoutes is read every pass; nil means off.
+	stableSleepRoutes func(context.Context) bool
 	// previewWildcard is read every pass so previews.domain changes apply without a restart; nil means off.
 	previewWildcard func(context.Context) PreviewWildcardState
 	// fallbackCerts returns the ingress.fallback_certs mode; nil means eager.
@@ -621,6 +624,11 @@ func WithDNS01AllHosts(fn func(context.Context) bool) Option {
 	return func(c *Controller) { c.dns01AllHosts = fn }
 }
 
+// WithStableSleepRoutes supplies the live switch that keeps a sleeping app's routes in the config.
+func WithStableSleepRoutes(fn func(context.Context) bool) Option {
+	return func(c *Controller) { c.stableSleepRoutes = fn }
+}
+
 // PreviewWildcardState is the live preview domain and whether its wildcard DNS record is confirmed.
 type PreviewWildcardState struct {
 	Domain    string
@@ -768,6 +776,8 @@ func New(svcStore ServiceStore, runtime docker.Runtime, driver Applier, opts ...
 		httpListenAddr: defaultHTTPListenAddr,
 		adminListen:    defaultAdminListen,
 		lbRegistry:     loadbalancer.NewRegistry(),
+		remoteDials:    NewRemoteDials(nil),
+		pass:           NewPassMemory(),
 	}
 	for _, opt := range opts {
 		opt(c)
@@ -895,6 +905,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	var wakeRoutes []ingress.WakeRoute
 	woken := map[string]uint64{}
 	sleepRows := c.sleepingApps(ctx, now, services)
+	stableOn := c.stableSleepRoutes != nil && c.stableSleepRoutes(ctx)
+	stableStates := map[string]ingress.StableState{}
 	sleeping := sleepRows.asleep
 	showHoldReason := c.holdReasonGate != nil && c.holdReasonGate(ctx)
 	claimedHosts := make(map[string]string, len(services)+len(staticSites)) // host -> owning service/static site, this pass only
@@ -911,6 +923,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		return notReady("StoreError", err), fmt.Errorf("ingress: apply spend caps: %w", err)
 	}
 	derived, primaryHosts := splitDerivedServices(services, envDomainSets)
+	c.remoteDials.keep(services)
 	for _, svc := range services {
 		if store.IsCanaryService(svc.Name) {
 			continue
@@ -1014,11 +1027,37 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			continue
 		}
 
+		_, balancedApp := lbConfigs[svc.Name]
+		stable := stableOn && sleepRows.enabled[svc.Name] && !balancedApp && len(gatedMaintenance) == 0 && len(activeHosts) > 0 &&
+			(canaries[svc.Name].release.ServiceName == "" || canaries[svc.Name].release.Weight <= 0)
+		// A stable app keeps both chains in its config, so sleep and wake only change the live map.
+		stableBoth := func(dial string, asleep bool) {
+			stableStates[svc.Name] = ingress.StableState{Asleep: asleep, Dial: dial}
+			svcRoutes := c.routesForService(ctx, activeHosts, dial, authByDomain, wafByDomain, errorPagesByDomain, hiddenByDomain)
+			for i := range svcRoutes {
+				svcRoutes[i].Stable = svc.Name
+				svcRoutes[i].MaxBodyBytes = bodyLimits[svc.Name]
+			}
+			routes = append(routes, svcRoutes...)
+			wr := c.wakeRoutesFrom(svc.Name, svcRoutes)
+			for i := range wr {
+				wr[i].Stable = true
+			}
+			wakeRoutes = append(wakeRoutes, wr...)
+		}
+
 		if (sleeping[svc.Name] || sleepRows.stacked[svc.Name]) && (svc.Suspended || falling[svc.Name]) {
+			// A stopped app frees its port, so never wake it onto the old address.
+			c.remoteDials.forget(svc.Name)
+			c.remoteDials.forgetLocal(svc.Name)
 			maintenanceRoutes = append(maintenanceRoutes, maintenancePages(gatedMaintenance, maintenanceSettings)...)
 			if len(activeHosts) > 0 {
 				for _, host := range activeHosts {
 					claimedHosts[host] = svc.Name
+				}
+				if stable {
+					stableBoth("", true)
+					continue
 				}
 				wakeRoutes = append(wakeRoutes, c.guardedWakeRoutes(ctx, svc.Name, activeHosts, authByDomain, wafByDomain, hiddenByDomain)...)
 			}
@@ -1038,10 +1077,16 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			}
 		} else if !c.isLocalNode(svc.NodeID) {
 			var why string
+			if sleeping[svc.Name] || sleepRows.stacked[svc.Name] {
+				c.remoteDials.forget(svc.Name)
+			}
 			if dial, why, ok = c.dialForRemoteService(ctx, svc, readyByService[svc.Name]); !ok && why != "" {
 				remoteBlocks = append(remoteBlocks, remoteBlock{Service: svc.Name, NodeID: svc.NodeID, Hosts: activeHosts, Why: why})
 			}
 		} else {
+			if sleeping[svc.Name] || sleepRows.stacked[svc.Name] {
+				c.remoteDials.forgetLocal(svc.Name)
+			}
 			dial, ok = c.dialForService(ctx, svc, readyByService[svc.Name] && c.readyForNewestAttempt(ctx, svc.Name, readyAt[svc.Name]))
 		}
 		if !ok {
@@ -1049,9 +1094,14 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			maintenanceRoutes = append(maintenanceRoutes, maintenancePages(gatedMaintenance, maintenanceSettings)...)
 			// A wake in progress stays on its wake route, never the hold page, also after a restart lost the mark.
 			if _, _, late := c.waking(svc.Name); late || (sleepRows.recent[svc.Name] && !svc.Suspended) {
-				c.lastDial.Delete(svc.Name)
+				c.remoteDials.forgetLocal(svc.Name)
+				c.remoteDials.forget(svc.Name)
 				for _, host := range activeHosts {
 					claimedHosts[host] = svc.Name
+				}
+				if stable {
+					stableBoth("", false)
+					continue
 				}
 				wakeRoutes = append(wakeRoutes, c.guardedWakeRoutes(ctx, svc.Name, activeHosts, authByDomain, wafByDomain, hiddenByDomain)...)
 				continue
@@ -1089,13 +1139,17 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			claimedHosts[host] = svc.Name
 			c.holds.Routed(host, now)
 		}
+		skew := c.nextSkewFor(ctx, svc, dial, now)
+		if stable && lb == nil && len(skew) == 0 {
+			stableBoth(dial, false)
+			continue
+		}
 		svcRoutes := c.routesForService(ctx, activeHosts, dial, authByDomain, wafByDomain, errorPagesByDomain, hiddenByDomain)
 		gatedRoutes, fallback := c.gatedMaintenanceRoutes(ctx, svc, gatedMaintenance, dial, maintenanceSettings, domainFeatures{
 			auth: authByDomain, waf: wafByDomain, errorPages: errorPagesByDomain, hidden: hiddenByDomain,
 		})
 		maintenanceRoutes = append(maintenanceRoutes, maintenancePages(fallback, maintenanceSettings)...)
 		svcRoutes = append(svcRoutes, gatedRoutes...)
-		skew := c.nextSkewFor(ctx, svc, dial, now)
 		for i := range svcRoutes {
 			svcRoutes[i].NextSkew = skew
 			svcRoutes[i].LB = lb
@@ -1316,6 +1370,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		DNS01Hosts:           c.perHostDNS01(ctx, claimedHosts),
 		TLSCertificates:      tlsCertOverrides,
 		RequestStats:         c.requestStats,
+		HostApps:             appHostOwners(claimedHosts),
 		Firewall:             c.firewall,
 		TunnelClient:         tunnelpeer.Enabled(),
 		Streams:              streamRoutes,
@@ -1326,10 +1381,13 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	}
 
 	c.publishRequestHostOwners(claimedHosts)
+	// Merged before the apply so new switch routes find their state; exact after it.
+	ingress.MergeStableBackends(stableStates)
 	cfg, droppedTuning, err := c.applyWithTuningFallback(ctx, routesOpts, cfg)
 	if err != nil {
 		return notReady("ApplyFailed", err), fmt.Errorf("ingress: apply config: %w", err)
 	}
+	ingress.PublishStableBackends(stableStates)
 	ingress.PublishBackends(routesOpts.Routes, routesOpts.HoldRoutes, routesOpts.WakeRoutes)
 	routesLive()
 	c.wokenAfterApply(woken)
@@ -1581,26 +1639,31 @@ func (c *Controller) resolveRoute53DNSProvider(ctx context.Context) ingress.DNS0
 func (c *Controller) dialForService(ctx context.Context, svc store.DesiredService, targetReady bool) (string, bool) {
 	target := application.ContainerName(svc.Name, application.NameImage(svc), svc.RestartNonce)
 
-	state, err := c.inspectLocal(ctx, target)
-	if err != nil {
+	state, inspectErr := c.inspectLocal(ctx, target)
+	if inspectErr != nil {
 		c.logger.WarnContext(ctx, "ingress: inspecting service container failed, keeping the last known backend",
-			slog.String("service", svc.Name), slog.String("container", target), slog.String("error", err.Error()))
-		if dial, ok := c.lastDial.Load(svc.Name); ok {
-			return dial.(string), true //nolint:errcheck,forcetypeassert // only strings are stored
+			slog.String("service", svc.Name), slog.String("container", target), slog.String("error", inspectErr.Error()))
+		if dial, ok := c.lastLocalDial(svc); ok {
+			return dial, true
 		}
 	} else if dial, ok := dialAddr(state, svc.Port); ok && (targetReady || c.passedReadiness(ctx, svc.Name, state)) {
-		c.lastDial.Store(svc.Name, dial)
-		return dial, true
+		return c.rememberLocalDial(svc, dial), true
 	} else if dial, ok := hostNetworkDial(svc, state, c.hostNetworkOn(ctx)); ok && (targetReady || c.passedReadiness(ctx, svc.Name, state)) {
-		c.lastDial.Store(svc.Name, dial)
-		return dial, true
+		return c.rememberLocalDial(svc, dial), true
 	}
 
-	if dial, ok := c.dialPreviousRelease(ctx, svc.Name, svc.Port, target, warmingImageID(svc, state)); ok {
-		c.lastDial.Store(svc.Name, dial)
-		return dial, true
+	prev, err := c.previousReleasesPreferring(ctx, svc.Name, target, warmingImageID(svc, state))
+	// Only an unanswered or still running target may keep its saved port; a stopped one freed it.
+	if err != nil && (inspectErr != nil || (state != nil && state.Running)) {
+		return c.lastLocalDial(svc)
 	}
-
+	if err == nil && len(prev) > 0 {
+		if dial, ok := dialAddr(&prev[0], svc.Port); ok {
+			return c.rememberLocalDial(svc, dial), true
+		}
+	}
+	// The engine answered and nothing serves, so the old port may now be another app's.
+	c.remoteDials.forgetLocal(svc.Name)
 	c.logger.DebugContext(ctx, "ingress: no ready backend for service, skipping",
 		slog.String("service", svc.Name), slog.String("container", target))
 	return "", false
@@ -1734,22 +1797,6 @@ func hostNetworkDial(svc store.DesiredService, state *docker.ContainerState, set
 		return "", false
 	}
 	return "127.0.0.1:" + strconv.Itoa(svc.Port), true
-}
-
-// dialPreviousRelease finds another running, ported container for
-// serviceName besides exclude, to keep serving while exclude isn't ready.
-func (c *Controller) dialPreviousRelease(ctx context.Context, serviceName string, port int, exclude, preferImageID string) (string, bool) {
-	prev, err := c.previousReleasesPreferring(ctx, serviceName, exclude, preferImageID)
-	if err != nil {
-		if dial, ok := c.lastDial.Load(serviceName); ok {
-			return dial.(string), true //nolint:errcheck,forcetypeassert // only strings are stored
-		}
-		return "", false
-	}
-	if len(prev) == 0 {
-		return "", false
-	}
-	return dialAddr(&prev[0], port)
 }
 
 // previousReleases returns serviceName's running, ported containers other

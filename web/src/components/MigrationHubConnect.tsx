@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -61,7 +62,7 @@ export function MigrationHubConnect({
       {locals.data && locals.data.length > 0 ? (
         <div className="space-y-1.5">
           <Label htmlFor="hub-container">{t('hub.connect.local')}</Label>
-          <select
+          <NativeSelect
             id="hub-container"
             value={container}
             onChange={(e) => {
@@ -71,7 +72,7 @@ export function MigrationHubConnect({
               )
               if (picked) setEngine(picked.engine)
             }}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            className="w-full"
           >
             <option value="">{t('hub.connect.localNone')}</option>
             {locals.data.map((l) => (
@@ -88,7 +89,7 @@ export function MigrationHubConnect({
                   : `${l.container} (${l.engine})`}
               </option>
             ))}
-          </select>
+          </NativeSelect>
           <p className="text-xs text-muted-foreground">
             {t('hub.connect.localHelp')}
           </p>
@@ -97,19 +98,19 @@ export function MigrationHubConnect({
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="hub-engine">{t('hub.connect.engine')}</Label>
-          <select
+          <NativeSelect
             id="hub-engine"
             disabled={isLocal}
             value={engine}
             onChange={(e) => setEngine(e.target.value)}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            className="w-full"
           >
             {ENGINES.map((e) => (
               <option key={e} value={e}>
                 {e}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="hub-host">{t('hub.connect.host')}</Label>

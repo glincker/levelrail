@@ -33,6 +33,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesImportHosted(prog, rest, os.Stdin, stdout, stderr, lookupEnv)
 	case "probe":
 		return runDatabasesProbe(prog, rest, stdout, stderr, lookupEnv)
+	case "notes":
+		return runDatabasesNotes(prog, rest, stdout, stderr, lookupEnv)
 	case "list":
 		return runDatabasesList(prog, rest, stdout, stderr, lookupEnv)
 	case "get":
@@ -169,6 +171,7 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 func databasesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s databases create [flags]     create a managed database
+  %[1]s databases notes <name> [--description TEXT] [--notes-file F|-] [flags]  show or change a database's description and notes
   %[1]s databases create --interactive  guided, step-by-step creation
   %[1]s databases connect --name N --engine E --host H [flags]  connect an existing database where it is, no data moved (--password-stdin, --test)
   %[1]s databases connect --url-stdin | --url CONNECTION_STRING [--name N] [--save-anyway] [--test]  connect a hosted database (Neon, RDS, Supabase, Atlas, ...) from its connection string; tested before it is saved

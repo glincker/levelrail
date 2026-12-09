@@ -1,0 +1,12 @@
+{
+  "trigger": "Editar",
+  "title": "Editar regra de log",
+  "description": "Altere o limite, a janela ou o intervalo de espera. A regra mantém o seu id e o estado de disparo.",
+  "count": "Contagem de correspondências que dispara",
+  "perMinute": "Linhas por minuto que disparam",
+  "windowMinutes": "Janela (minutos)",
+  "cooldownMinutes": "Intervalo de espera (minutos)",
+  "save": "Salvar alterações",
+  "saving": "Salvando...",
+  "updated": "Regra de log \"{{name}}\" atualizada."
+}

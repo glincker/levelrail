@@ -319,3 +319,24 @@ describe('computeDeployStages crash loop rollout', () => {
     expect(rollout(baseAttempt, [loop(2)]).status).toBe('failed')
   })
 })
+
+describe('attempts that never started', () => {
+  it.each([
+    { status: 'queued', want: 'pending' },
+    { status: 'held', want: 'pending' },
+    { status: 'canceled', want: 'skipped' },
+    { status: 'superseded', want: 'skipped' },
+  ] as const)('reports $status stages as $want', ({ status, want }) => {
+    const attempt: DeployAttempt = {
+      ...baseAttempt,
+      source: 'webhook',
+      status,
+      finished_at: undefined,
+    }
+    const all = [
+      ...computeDeployStages(attempt, [], true),
+      ...computeRolloutSubStages(attempt, [], true),
+    ]
+    expect(all.map((s) => s.status)).toEqual(Array(5).fill(want))
+  })
+})

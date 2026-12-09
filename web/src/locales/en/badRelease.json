@@ -1,0 +1,44 @@
+{
+  "title": "Find the bad release",
+  "find": "Compare releases",
+  "again": "Compare again",
+  "comparing": "Comparing releases",
+  "strip": "Releases, oldest first",
+  "firstBad": "First bad",
+  "live": "live",
+  "details": "Details of release {{release}}",
+  "notes_one": "{{count}} note",
+  "notes_other": "{{count}} notes",
+  "status": {
+    "found": "A release made it clearly worse",
+    "recovered": "It got worse, and a later release looks good again",
+    "none_worse": "No release is clearly worse",
+    "not_enough_data": "Not enough data to tell"
+  },
+  "verdict": {
+    "good": "Good",
+    "worse": "Worse",
+    "not_enough_data": "Not enough data"
+  },
+  "signal": {
+    "restarts": "Restarts",
+    "errorGroups": "New error groups",
+    "errorRate": "5xx rate",
+    "p95": "p95 latency",
+    "failedDeploys": "Failed deploys",
+    "perHour": "{{value}} per hour",
+    "ms": "{{value}} ms",
+    "noData": "no data",
+    "crashLoop": "crash loop",
+    "oom": "out of memory"
+  },
+  "rollback": {
+    "button": "Roll back to {{target}}",
+    "title": "Roll back this release?",
+    "consequence": "Release {{target}} is redeployed through the same readiness gate.",
+    "confirm": "Roll back",
+    "pending": "Rolling back",
+    "started": "Rollback started.",
+    "awaiting": "Rollback is waiting for approval."
+  }
+}

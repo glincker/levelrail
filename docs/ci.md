@@ -347,6 +347,16 @@ The install-to-rollback journey is covered by `scripts/test-first-hour.sh`. How 
 
 ## Releases
 
+| Release | Image tags, the same on every registry |
+| --- | --- |
+| Stable (git tag `vX.Y.Z`) | `X.Y.Z` and `latest` |
+| Prerelease (git tag `vX.Y.Z-rc.N`) | `X.Y.Z-rc.N` and `beta` |
+| Manual build of `main` | `edge` |
+
+Image tags carry no `v`; git and GitHub release tags keep it. Releases up to 1.6.2 also have older tag forms, which stay published. `:X` and `:X.Y` stay at 1.6.2 and no longer move, so pin `:X.Y.Z` or use `:latest`.
+
+Title a release pull request `feat: <short theme>`, without a version or the product name: the release title adds both.
+
 Versioning, the release gate, the release dry run, change detection for optional channels, and publishing to Homebrew, npm, Docker Hub, winget, Scoop, AUR and Nix are described in [Release process](/release-process).
 
 ## Caching
@@ -526,6 +536,10 @@ weekly sweep.
 
 Estimated cost is about 55 job minutes on a busy daily run and 300 to 350 on
 the Sunday sweep, about 650 a week, down from about 1,450.
+
+Any run with new commits also gets the `restore-proof` lane: Postgres, MySQL and
+MariaDB are backed up and restored through local disk and MinIO
+(`test/e2e/restore_proof_test.go`, image override `LEVELRAIL_E2E_MINIO_IMAGE`).
 
 How it reports without turning `main` red:
 

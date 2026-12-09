@@ -54,9 +54,10 @@ func TestAppLockPutRequiresReason(t *testing.T) {
 
 func TestProtectBulkRestartSkipsProtected(t *testing.T) {
 	rt := &Router{apps: &fakeProtectApps{p: &store.AppProtection{Reason: "demo week"}}}
-	status, msg := rt.runBulkAction(context.Background(), nil, bulkAppsRequest{Action: bulkActionRestart}, store.DesiredService{Name: "web"})
-	if status != bulkStatusSkipped || !strings.Contains(msg, "demo week") {
-		t.Fatalf("got %s %q, want skipped with reason", status, msg)
+	r := httptest.NewRequest(http.MethodPost, "/api/v1/apps/bulk?force=true", nil)
+	reason, err := rt.restartGuard(r, store.DesiredService{Name: "web"}, disruptionRestart)
+	if err != nil || !strings.Contains(reason, "demo week") {
+		t.Fatalf("got %q %v, want skipped with reason", reason, err)
 	}
 }
 

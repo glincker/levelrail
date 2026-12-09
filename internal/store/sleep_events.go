@@ -17,6 +17,8 @@ const (
 	SleepEventEnabled    = "enabled"
 	SleepEventDisabled   = "disabled"
 	SleepEventWakeFailed = "wake_failed"
+	// SleepEventChanged marks a settings change while sleep stays on; Detail names each one.
+	SleepEventChanged = "changed"
 
 	SleepReasonIdleTimeout = "idle_timeout"
 	SleepReasonManual      = "manual"
@@ -58,6 +60,7 @@ type SleepEvent struct {
 	WakeLatencyMs   *int64
 	Actor           string
 	// MemoryBytes and CPUPercent are the app's measured use before a sleep (slept rows), nil when unsampled.
+	// For a nap MemoryBytes is what the reclaim freed, nil when nothing was.
 	MemoryBytes *int64
 	CPUPercent  *float64
 	// AppReadyMs and RouteMs are the timed parts of a wake (woke rows).
@@ -139,6 +142,20 @@ func (db *DB) SetSleepEventLatency(ctx context.Context, id int64, latencyMs int6
 		return fmt.Errorf("store: set sleep event latency: %w", err)
 	}
 	return nil
+}
+
+// SetNapFreedMemory records what a nap's reclaim freed on name's open slept
+// event, only when that sleep began by napAt, so a later nap is never written.
+func (db *DB) SetNapFreedMemory(ctx context.Context, name string, napAt time.Time, freed int64) (bool, error) {
+	res, err := db.ExecContext(ctx, `
+		UPDATE sleep_events SET memory_bytes = ? WHERE kind = ? AND memory_bytes IS NULL AND id = (
+			SELECT id FROM sleep_events WHERE service_name = ? AND resource_kind = ? AND kind IN (?, ?) ORDER BY at DESC, id DESC LIMIT 1) AND at <= ?
+	`, freed, SleepEventSlept, name, SleepResourceApp, SleepEventSlept, SleepEventWoke, napAt.UTC().Format(appEventTimeFormat))
+	if err != nil {
+		return false, fmt.Errorf("store: set nap freed memory for %q: %w", name, err)
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
 }
 
 // ListSleepEvents returns name's events newest first, at or after since when

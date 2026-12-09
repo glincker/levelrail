@@ -1,0 +1,25 @@
+{
+  "title": "Confirmar acción",
+  "description": "Este enlace viene de una notificación. No ocurre nada hasta que lo confirme.",
+  "loading": "Comprobando el enlace",
+  "invalid": "Este enlace no es válido.",
+  "expired": "Este enlace ha caducado. Abra la aplicación para realizar la acción.",
+  "used": "Este enlace ya se ha usado.",
+  "off": "Los enlaces de acción están desactivados en esta instalación.",
+  "rollback": {
+    "heading": "Hacer rollback de {{app}}",
+    "summary": "Vuelva a desplegar la versión anterior {{image}} de {{app}} tras el despliegue fallido {{deploy}}.",
+    "noTarget": "No hay una versión anterior a la que hacer rollback.",
+    "confirm": "Hacer rollback",
+    "done": "Rollback iniciado."
+  },
+  "mute": {
+    "heading": "Silenciar una alerta de {{app}}",
+    "summary": "Silenciar la regla de alerta {{rule}} en {{app}} durante 1 hora.",
+    "reason": "Silenciada desde un enlace de notificación",
+    "confirm": "Silenciar durante 1 hora",
+    "done": "Alerta silenciada durante 1 hora."
+  },
+  "cancel": "Abrir la aplicación en su lugar",
+  "failed": "La acción falló: {{message}}"
+}

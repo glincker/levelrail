@@ -107,6 +107,9 @@ An app owner can also make one app's secrets write-only from **Protection** on t
 
 ## The editor
 
+<img src="/assets/screenshots/app-environment-light.png" alt="Levelrail Environment tab with preview and branch overrides and the keep out of previews control" className="block dark:hidden" />
+<img src="/assets/screenshots/app-environment.png" alt="Levelrail Environment tab with preview and branch overrides and the keep out of previews control" className="hidden dark:block" />
+
 - **Table**: Key, Value, Type (Plain, Secret, Vault) and Scope (own value, or inherited from the organization, project or environment, with an **Override** action).
 - **Add variable** suggests Secret when the name looks sensitive.
 - **Convert to secret** moves an existing plain value into encrypted storage on the server. The value never passes through the browser. The running app keeps the old variable until you restart or redeploy.
@@ -146,6 +149,11 @@ Before new or changed plain values are saved, the editor's **Review changes** st
 The Environment tab shows a Variable health card. It flags empty values, plain values hidden by a secret or database binding of the same name, names that differ only by case, required secrets with no value, and bindings to databases that no longer exist. Problems that can be fixed safely have a Fix button; the rest say what to do. From the CLI: `apps env check <name>` (add `--fix` to apply the safe fixes).
 
 Every edit also records which variables were added, changed or removed, by whom and when, shown under Recent changes and by `apps env history <name>`. Values are never recorded, only names, so the history is safe to share. It keeps the newest 1000 changes per app.
+
+Earlier versions of the plain variables are listed under the history, each with a Restore button that first shows which names will change.
+
+<img src="/assets/screenshots/app-env-versions-light.png" alt="Levelrail Variable health card with earlier variable versions and their Restore buttons" className="block dark:hidden" />
+<img src="/assets/screenshots/app-env-versions.png" alt="Levelrail Variable health card with earlier variable versions and their Restore buttons" className="hidden dark:block" />
 
 ## Output masking
 

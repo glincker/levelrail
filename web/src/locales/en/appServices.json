@@ -12,5 +12,21 @@
   "readOnly": "You need the deploy ability to change a service",
   "actions": "Actions",
   "scaleFailed": "Could not scale this service.",
-  "restartFailed": "Could not restart this service."
+  "restartFailed": "Could not restart this service.",
+  "processes": {
+    "title": "Workers and release",
+    "description": "Background processes built from the same image. The next app.yaml deploy that declares processes sets the counts again.",
+    "replicas": "Replicas for {{name}}",
+    "stopped": "Stopped",
+    "release": "Release command",
+    "retry": "Retry release",
+    "output": "Release output",
+    "status": {
+      "pending": "Pending",
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    }
+  }
 }

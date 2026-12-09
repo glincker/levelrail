@@ -1,0 +1,20 @@
+{
+  "cacheMiss": {
+    "title": "缓存未命中的原因",
+    "body": "在 {{stage}} 阶段，第一个未命中缓存的步骤是 {{step}}。{{cause}}",
+    "cause": {
+      "base_changed": "基础镜像发生了变化，因此之后的每个步骤都重新构建。固定基础镜像的 digest，可以控制何时发生这种变化。",
+      "arg_changed": "构建参数发生了变化。读取该参数的步骤无法复用缓存。",
+      "source_changed": "复制进镜像的文件发生了变化。应先只复制安装依赖所需的文件，再复制其余内容。",
+      "copy_before_install": "安装步骤运行前，较早的 COPY 发生了变化。应在安装步骤之前只复制 lockfile 和 manifest。",
+      "earlier_step_changed": "较早的步骤发生了变化，这会使之后的每个步骤失效。",
+      "step_changed": "该步骤本身或其输入发生了变化。"
+    }
+  },
+  "logSearch": {
+    "allTime": "搜索全部时间",
+    "allTimeActive": "正在搜索全部时间",
+    "backToHour": "返回最近一小时",
+    "hint": "为了快速完成首次搜索，当前显示最近一小时的日志。"
+  }
+}

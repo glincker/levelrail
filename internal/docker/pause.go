@@ -21,3 +21,8 @@ func (c *Client) UnpauseContainer(ctx context.Context, id string) error {
 	}
 	return nil
 }
+
+// CanPause reports whether this runtime may nap containers; Podman is left to deep sleep.
+func (c *Client) CanPause(ctx context.Context) bool {
+	return !c.isPodman(ctx)
+}

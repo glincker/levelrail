@@ -47,6 +47,38 @@ defer sentry.Flush(2 * time.Second)
 
 Any other Sentry SDK works the same way. Browser SDKs are supported (the receiver answers CORS preflights).
 
+## Source maps for browser errors
+
+A minified browser stack names files like `app.4f2a.js` and columns in the thousands. Upload the build's source maps and the issue detail shows the original file, line, column and function instead.
+
+1. Give the SDK a `release` that changes with each build, and generate source maps in your bundler.
+2. Upload the maps from the build output, under the same release:
+
+```bash
+levelrail-cli apps errors sourcemaps upload web ./dist --release "$GIT_SHA"
+levelrail-cli apps errors sourcemaps list web
+levelrail-cli apps errors sourcemaps delete web --release "$GIT_SHA"
+```
+
+A directory uploads every `*.map` under it (CSS maps are skipped). `app.4f2a.js.map` is stored as the map of `app.4f2a.js`. A frame matches when the event's release is the same and the file name of the frame URL is the same, whatever its path or query string. Two maps with the same file name in one upload are refused.
+
+Frames are resolved when you read an issue (dashboard, `apps errors get`, or the API), so maps uploaded after an error arrived still apply. Ingest and grouping are unchanged: issues are grouped by the frames the SDK sent. A mapped frame is marked **source map** and keeps its minified position. The function name comes from the map's names at the calling position, so it can be missing or approximate. When minified frames have no map, the issue shows the upload command to run.
+
+- `sourcesContent` is removed before a map is sent and again before it is stored. Your source code is not kept.
+- Index maps (with `sections`) are not supported.
+- Uploading and deleting need the same permission as resolving an issue; listing needs read access.
+- Maps are removed when the app is deleted for good (after the undo window, when there is one).
+- One request decodes at most four times the maximum map size; frames past that stay as received.
+
+These limits are [runtime settings](./runtime-settings.md) and apply without a restart. The variable only sets the default:
+
+| Setting | Default | Variable |
+| --- | --- | --- |
+| `errors.sourcemap_max_bytes`, largest map | 20 MiB | `APP_ERROR_SOURCEMAP_MAX_BYTES` |
+| `errors.sourcemap_releases`, releases kept per app (oldest upload goes first) | 10 | `APP_ERROR_SOURCEMAP_RELEASES` |
+| `errors.sourcemap_app_max_bytes`, space per app (oldest releases go first) | 256 MiB | `APP_ERROR_SOURCEMAP_APP_MAX_BYTES` |
+| `errors.sourcemap_files`, maps per release | 500 | `APP_ERROR_SOURCEMAP_FILES` |
+
 ## How errors are grouped
 
 An event joins an issue by fingerprint, in this order:
@@ -64,6 +96,7 @@ levelrail-cli apps errors list web --status open --since 24h
 levelrail-cli apps errors get web <fingerprint>
 levelrail-cli apps errors resolve web <fingerprint>
 levelrail-cli apps errors ignore web <fingerprint>
+levelrail-cli apps errors sourcemaps list web
 ```
 
 ## Retention and limits

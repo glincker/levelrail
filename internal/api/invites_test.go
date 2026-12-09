@@ -573,7 +573,7 @@ func TestHandleCreateInvite_LinkIsAbsoluteWithDashboardURL(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
 		t.Fatalf("unmarshal: %v, body = %s", err, rec.Body.String())
 	}
-	if !strings.HasPrefix(resp.Link, "https://deploy.example.com/accept-invite?token=") {
+	if !strings.HasPrefix(resp.Link, "https://deploy.example.com/accept-invite#token=") {
 		t.Errorf("Link = %q, want an absolute link on the dashboard URL, never the request Host", resp.Link)
 	}
 }

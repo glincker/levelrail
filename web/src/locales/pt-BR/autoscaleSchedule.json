@@ -1,0 +1,23 @@
+{
+  "title": "Mínimos programados",
+  "help": "Aumente o mínimo de réplicas durante uma janela de horário, por exemplo em dias úteis das 08:00 às 20:00. Fora de todas as janelas, volta a valer o mínimo base.",
+  "add": "Adicionar janela",
+  "remove": "Remover janela {{n}}",
+  "window": "Janela {{n}}",
+  "days": "Dias",
+  "start": "De",
+  "end": "Até",
+  "timezone": "Fuso horário",
+  "timezoneHelp": "Um nome como Europe/Berlin. Vazio significa UTC.",
+  "min": "Mínimo durante a janela",
+  "day": {
+    "mon": "Seg",
+    "tue": "Ter",
+    "wed": "Qua",
+    "thu": "Qui",
+    "fri": "Sex",
+    "sat": "Sáb",
+    "sun": "Dom"
+  },
+  "error": "Verifique as janelas do agendamento: use horários como 08:00, um início e um fim diferentes, um fuso horário conhecido e um mínimo não maior que o máximo."
+}

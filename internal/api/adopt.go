@@ -22,7 +22,7 @@ func adoptEnvSecret(name, value string) bool {
 	return envsensitive.Name(name) || envsensitive.Value(name, value)
 }
 
-// handleAdoptDiscovery handles GET /api/v1/migration/adopt/discovery. It only inspects.
+// handleAdoptDiscovery lists containers on this host that could be adopted. It only inspects.
 func (rt *Router) handleAdoptDiscovery(w http.ResponseWriter, r *http.Request) {
 	if _, restricted := rt.restrictedAgent(r); restricted || rt.callerIsAgent(r) {
 		writeError(w, http.StatusForbidden, msgAgentNoHostRead)

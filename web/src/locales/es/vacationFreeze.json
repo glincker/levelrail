@@ -1,0 +1,15 @@
+{
+  "title": "Congelación por vacaciones",
+  "description": "Un interruptor que detiene los despliegues automáticos, los trabajos programados y la reproducción de despliegues retenidos durante un número de días, y luego se levanta solo.",
+  "switchLabel": "Pausar despliegues y trabajos programados",
+  "days": "Días",
+  "reason": "Motivo (opcional)",
+  "reasonPlaceholder": "Fuera hasta el lunes",
+  "daysInvalid": "Introduzca un número entero de días.",
+  "on": "La congelación por vacaciones está activada.",
+  "off": "La congelación por vacaciones se ha levantado.",
+  "rootOnly": "Solo los administradores de la instancia pueden cambiar la congelación por vacaciones.",
+  "active_one": "Congelación por vacaciones activa hasta {{until}} (queda 1 día)",
+  "active_other": "Congelación por vacaciones activa hasta {{until}} (quedan {{count}} días)",
+  "details": "Detalles"
+}

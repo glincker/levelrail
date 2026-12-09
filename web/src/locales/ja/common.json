@@ -139,7 +139,21 @@
     "copied": "コピーしました",
     "lineCopied": "行をコピーしました",
     "expandJson": "JSON を展開",
-    "collapseJson": "JSON を折りたたむ"
+    "collapseJson": "JSON を折りたたむ",
+    "step": {
+      "matches_other": "{{count}} 件一致",
+      "status": {
+        "running": "実行中",
+        "done": "完了",
+        "cached": "キャッシュ済み",
+        "failed": "失敗",
+        "canceled": "キャンセル済み"
+      },
+      "copyLineLink": "{{line}} 行目へのリンクをコピー",
+      "linkCopied": "リンクをコピーしました",
+      "copyFailed": "リンクをコピーできませんでした",
+      "lineGone": "{{line}} 行目は、このページに保持されている行より古いです。ログをダウンロードしてご確認ください。"
+    }
   },
   "sessionLink": {
     "signingIn": "サインインしています...",

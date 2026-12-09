@@ -57,7 +57,8 @@
       "not_found": "Not found",
       "skipped": "Skipped",
       "error": "Failed"
-    }
+    },
+    "force": "Also act on apps that would drop below their minimum available replicas (protected apps stay skipped)"
   },
   "description": "Description: {{text}}",
   "card": {

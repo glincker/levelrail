@@ -1,12 +1,12 @@
 ---
 title: "Sleep when idle"
-description: "Idle apps stop and use no memory or CPU, then wake on the next request. Turn it on per app from the dashboard, CLI or an AI agent."
+description: "Idle apps stop using CPU and, by default, memory, then wake on the next request. Turn it on per app from the dashboard, CLI or an AI agent."
 "og:url": "https://docs.levelrail.com/sleep-when-idle"
 ---
 
 Run more apps on the same server. An app with no requests for the time you
-choose stops and uses no memory or CPU. The next request to its domain starts it
-again.
+choose stops and, in the default [deep mode](#deep-and-nap), uses no memory or
+CPU. The next request to its domain starts it again.
 
 ## What you get
 
@@ -84,12 +84,13 @@ fix. See [What blocks sleep](#limits).
   request that arrives while the app is falling asleep waits for the stop to
   finish and then wakes it. If the ingress does not confirm the switch within
   the runtime setting `appsleep.route_wait`, the app goes to sleep anyway.
-- While asleep, the app's domains answer a short "Waking up" page that retries
-  on its own. The first request starts the app, so the first visitor waits for
-  the cold start.
-- A wake starts a stopped container, so the time follows how long your app takes
-  to boot. Levelrail measures every wake and shows the figure per app, see
-  [Wake time](#wake-time).
+- While asleep, the first request to a domain starts the app, so the first
+  visitor waits for the cold start. A browser page load waits and then loads,
+  see [Page loads while waking](#page-loads-while-waking).
+- In deep mode, sleeping removes the app's containers, and a wake creates new
+  ones from the same release. The time follows how long your app takes to boot, and anything
+  written inside a container outside a volume is gone. Levelrail measures every
+  wake and shows the figure per app, see [Wake time](#wake-time).
 - A wake of a release whose deploy fully succeeded serves as soon as readiness
   passes. A new image, a redeploy, changed settings, variables, secrets or files,
   or a crash right after a wake, makes the next start a normal deploy again.
@@ -99,9 +100,133 @@ fix. See [What blocks sleep](#limits).
 - Starting the app by hand clears the sleeping state. Turning sleep off wakes
   the app first.
 
-For API callers that cannot retry an error page, turn on **hold requests while
-waking** (`apps sleep enable --hold`): the request waits for the start and is
-replayed. See [Functions](/functions).
+## Deep and nap
+
+Each app picks how it sleeps. The default is deep.
+
+| Mode | What sleeping does | Wake | While asleep |
+| --- | --- | --- | --- |
+| Deep | Removes the containers; a wake creates new ones | As long as your app takes to boot | No memory, no CPU |
+| Nap | Pauses the containers; a wake resumes them | Almost instantly | No CPU; keeps its memory unless the host has swap |
+
+Change it on the app's Sleep tab (**Sleep mode**), with
+`levelrail-cli apps sleep enable web --after 30m --mode nap`, or with
+`mode: "nap"` in the API. Switching back to deep ends a nap at once, which frees
+the memory while the app stays asleep.
+
+Other apps that call a napping app over the private network do not get a quick
+connection error: the call hangs until the caller's own timeout. Use deep sleep,
+or set short timeouts, where that matters.
+
+A nap keeps processes, open files and anything written inside the container.
+Connections the app held open (to a database, say) may have timed out by the
+time it resumes, so it must reconnect on its own.
+
+### Releasing memory while napping
+
+After the pause, the app's memory is moved to swap, so a napping app holds little
+RAM. **This needs swap on the host.** Levelrail never creates or changes swap.
+
+It happens only when all of these are true, otherwise the nap works as before and
+keeps its memory:
+
+- the app runs on the control plane's own Linux server
+- the server has active swap and cgroup v2
+- Levelrail may write to the container's cgroup (`memory.reclaim`)
+
+The installed service keeps cgroups read-only (`ProtectControlGroups=yes`), so
+naps keep their memory until you allow it. This loosens that protection:
+
+```bash
+sudo mkdir -p /etc/systemd/system/levelrail.service.d
+printf '[Service]\nProtectControlGroups=no\n' | sudo tee /etc/systemd/system/levelrail.service.d/nap-reclaim.conf
+sudo systemctl daemon-reload && sudo systemctl restart levelrail
+```
+
+When the host cannot do it, the Sleep tab and `apps sleep status` show a
+warning that says why. Memory is released in steps
+(`appsleep.nap_reclaim_chunk_mb`, 64 by default), and a wake stops the release.
+
+Waking stays quick because memory comes back from swap as the app touches it, so
+the first heavy request after a nap can be slower. Savings count only the memory
+measured as freed (before minus after); with nothing measured a nap shows as
+unknown. Turn it off for the instance with the
+[runtime setting](/runtime-settings#deploys) `appsleep.nap_reclaim`; it applies
+to the next nap.
+
+Nap is only used where it is safe. These sleep deep even with nap chosen:
+
+- apps on a remote server, or on a server running Podman
+- apps spread across several servers
+- apps with a pinned or published host port or a TCP stream (a paused container
+  would keep the port, so [port wake](#port-wake) could not listen)
+- apps with sidecars or an egress policy, and run to completion apps
+- apps with variable changes still waiting for a restart
+
+A nap ends and the containers are replaced when the image, settings, variables,
+secrets or files change, when you **Stop** or delete the app, when a spend cap
+stops it, or when the server or Docker restarts under it. The next wake is then
+an ordinary deep wake. Background workers are stopped in both modes.
+
+In a stack, each service uses its own mode. A service without sleep settings of
+its own follows the service that went to sleep. A service that cannot nap sleeps
+deep on its own.
+
+## Page loads while waking
+
+Each app chooses whether a visitor ever sees the waking page (**Waking screen**
+on the Sleep tab). It applies to the next request, with no restart.
+
+| Waking screen | While the app wakes |
+| --- | --- |
+| Auto (default) | A browser page load waits if past wakes were fast enough, otherwise it gets the waking page |
+| Never | A browser page load waits for the real app; other requests wait briefly. A failed or timed out wake shows the waking page or an error |
+| Always | A browser page load gets the waking page at once |
+
+A held request waits for the app, then the client is redirected (`307`) to the
+same address, which keeps the method and body. Callers must follow redirects.
+
+In **Auto**:
+
+- Only browser page loads wait: `GET` or `HEAD` navigations. Scripts, `fetch`
+  calls, bots and form posts are answered at once, unless function mode is on.
+- A page load waits when the app's past wakes (p95) fit the page hold budget, 15
+  seconds by default, and never longer. An app with no wake history yet is held
+  up to the same budget.
+- A slower app, a wake that runs past the budget, or more than 20 page loads
+  waiting for one app gets the "Waking up" page that retries on its own.
+- Change both limits for the instance with the
+  [runtime settings](/runtime-settings#deploys) `appsleep.page_hold_budget` and
+  `appsleep.page_max_waiters`.
+
+In **Never**:
+
+- A browser page load waits up to the app's
+  [hold limit](#hold-limit-and-the-waking-page), with up to
+  `appsleep.max_waiters` (200 by default) waiting at once per app.
+- Anything else (scripts, bots, form posts) waits at most the page hold budget,
+  with up to `appsleep.never_max_waiters` (20 by default) at once per app. For
+  callers that need the full hold limit, turn on function mode.
+- A request past either limit still wakes the app and gets a 503 with
+  `Retry-After`.
+- A visitor who leaves while waiting changes nothing: the app keeps starting.
+
+Sign-in, WAF and rate limit checks always run first, and
+[cached pages](#serve-cached-pages-while-asleep) still answer without a wake.
+
+```bash
+levelrail-cli apps sleep enable web --after 30m --waking-screen never
+```
+
+In the API send `waking_screen`: `auto`, `never` or `always`. The older
+`hold_page_loads` field still works: `false` means `always`.
+
+The Sleep tab also has two presets that set the sleep mode and the waking screen
+together: **Production app** (nap, never) and **Internal app** (deep, always).
+
+**Function mode** (`apps sleep enable --hold`) is for API callers: requests wait
+and the app gets function limits. See [Functions](/functions). With the waking
+screen on Always, browser page loads still get the waking page.
 
 ## Serve cached pages while asleep
 
@@ -176,7 +301,7 @@ time: p95 times a headroom factor, never below the floor and never above the cap
 With no history the default hold applies. A request that arrives while a wake is
 already running is held for what is left of the same window, not turned away.
 
-When the hold limit passes (or hold is off), the visitor gets the waking page
+When the hold limit passes (or holding does not apply), the visitor gets the waking page
 instead of a bare 502 or 504:
 
 - Browsers (`Accept: text/html`) get a 503 page titled "Waking up" with the
@@ -196,7 +321,7 @@ interval applies again afterwards.
 ## Running many apps on a small server
 
 Memory is the limit on a small VPS, and most side projects are idle most of
-the time. With sleep on, an app that nobody visits holds no memory, so the
+the time. With deep sleep, an app that nobody visits holds no memory, so the
 box only needs room for the apps in use at once, plus the platform itself.
 
 - Savings are measured, not guessed: memory and CPU are averaged over the
@@ -329,6 +454,7 @@ the next attempt is the next connection.
 
 ```
 levelrail-cli apps sleep enable web --after 30m
+levelrail-cli apps sleep enable web --after 30m --mode nap
 levelrail-cli apps sleep enable grafana --after 30m --port-wake --ignore-path /api/health
 levelrail-cli apps sleep status web
 levelrail-cli apps sleep history web --since 7d --limit 50
@@ -393,7 +519,7 @@ newest 500 events per app; set `APP_SLEEP_EVENTS_KEEP` to change that.
 `GET` and `PUT /api/v1/apps/{name}/sleep` and `POST /api/v1/apps/{name}/sleep/wake`.
 `GET` returns the setting plus `wake_timing`, `idle_limits` (the allowed and default idle minutes on this server), `blockers`, `warnings` (each with a `code`, `title`,
 `detail` and an optional `fix` naming the API call), `eligible`, `settings`
-(`idle_minutes`, `hold_requests`, `ignore_paths`, `port_wake`), `port_wake`,
+(`idle_minutes`, `hold_requests`, `hold_page_loads`, `waking_screen`, `mode`, `ignore_paths`, `port_wake`), `port_wake`,
 `activity` (last request and network activity, open connections, idle seconds,
 `will_sleep_at`), `cold_start_ms_p50`, `awake_since`, `measured_memory_bytes`,
 `measured_cpu_percent`, `savings_7d` and `savings_30d`
@@ -401,8 +527,8 @@ newest 500 events per app; set `APP_SLEEP_EVENTS_KEEP` to change that.
 `?include=suggestion` to learn whether an app with sleep off sat idle for the
 whole advisor idle window (`advisor.idle_hours`). The app overview and
 `apps sleep status` show that suggestion; nothing is turned on by itself.
-`PUT` takes `idle_minutes` and optionally `hold_requests`, `ignore_paths` and
-`port_wake`, and answers 409 with `blockers` when sleep cannot be turned on. `GET /api/v1/apps/sleep/overview`
+`PUT` takes `idle_minutes` and optionally `hold_requests`, `waking_screen`, `hold_page_loads`,
+`mode` (`deep` or `nap`), `ignore_paths` and `port_wake`, and answers 409 with `blockers` when sleep cannot be turned on. `GET /api/v1/apps/sleep/overview`
 summarises every app that has sleep on or could. `PUT` and the wake route need
 the `deploy` ability, `GET` needs `read`. See the
 [API reference](/api-reference).
@@ -430,11 +556,20 @@ the `deploy` ability, `GET` needs `read`. See the
 </Accordion>
 <Accordion title="A request to a sleeping app returns 503">
 
-**Likely cause:** This is the waking response, by design. The first request starts the app and the page retries on its own. Scripts and API clients get a plain or JSON 503 with a `Retry-After` header and must retry themselves.
+**Likely cause:** This is the waking response, by design. A browser page load normally waits instead; it sees this only when the wake is slower than the hold limit or the waking screen is on Always. Scripts and API clients get a plain or JSON 503 with a `Retry-After` header and must retry themselves.
 
 **How to confirm:** `levelrail-cli apps sleep status <name>` reports the app as asleep before the request, and shows how long its wakes usually take.
 
-**Fix:** For callers that cannot retry, turn on hold mode: `levelrail-cli apps sleep enable <name> --after 30m --hold`. The request then waits for the app (up to its adaptive hold limit) and gets one `307` redirect back to the same URL once it is ready, so the client must follow redirects (`curl -L`, and most HTTP libraries do for GET).
+**Fix:** Set the waking screen to Never, or for callers that cannot retry turn on function mode: `levelrail-cli apps sleep enable <name> --after 30m --hold`. The request then waits for the app (up to its adaptive hold limit) and gets one `307` redirect back to the same URL once it is ready, so the client must follow redirects (`curl -L`, and most HTTP libraries do for GET).
+
+</Accordion>
+<Accordion title="Nap is on but the app still frees its memory and cold starts">
+
+**Likely cause:** The app is one that [sleeps deep anyway](#deep-and-nap), or its nap ended because something changed or the server restarted.
+
+**How to confirm:** The control plane log has a line "nap fell back to deep sleep" with the reason.
+
+**Fix:** Remove what blocks the nap, or leave the app on deep sleep. The next sleep tries to nap again.
 
 </Accordion>
 <Accordion title="The app sleeps while people are using it">

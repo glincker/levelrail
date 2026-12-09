@@ -1,0 +1,54 @@
+{
+  "title": "Inspector de solicitudes",
+  "loading": "Cargando captura",
+  "start": "Iniciar captura",
+  "startAgain": "Iniciar de nuevo",
+  "stop": "Detener",
+  "discard": "Descartar",
+  "stopHint": "Termina la captura y descarta todo lo que contiene",
+  "timeLeft": "Quedan {{time}}",
+  "ms": "{{value}} ms",
+  "duration": {
+    "label": "Duración de la captura",
+    "default": "Tiempo predeterminado",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos"
+  },
+  "state": {
+    "off": "La captura está desactivada. Los secretos se enmascaran y no se escribe nada en disco.",
+    "waiting": "Esperando tráfico.",
+    "capturing_one": "{{count}} solicitud capturada.",
+    "capturing_other": "{{count}} solicitudes capturadas.",
+    "expired": "La captura terminó. Lo que registró se puede leer durante un tiempo breve.",
+    "dropped_one": "Se descartó {{count}} solicitud anterior.",
+    "dropped_other": "Se descartaron {{count}} solicitudes anteriores.",
+    "noPermission": "Necesita el permiso read:sensitive en esta aplicación para ver las solicitudes capturadas."
+  },
+  "table": {
+    "method": "Método",
+    "path": "Ruta",
+    "status": "Estado",
+    "duration": "Duración",
+    "time": "Hora",
+    "replayed": "repetición"
+  },
+  "detail": {
+    "masked": "secretos enmascarados",
+    "loading": "Cargando solicitud",
+    "headers": "Cabeceras",
+    "body": "Cuerpo",
+    "truncated": "truncado",
+    "noBody": "Sin cuerpo."
+  },
+  "replay": {
+    "button": "Repetir",
+    "unavailable": "Esta solicitud no se puede repetir (el cuerpo no se capturó completo, es una solicitud de actualización o el ingress la respondió antes que la aplicación).",
+    "result": "Respuesta de la repetición",
+    "title": "¿Repetir esta solicitud?",
+    "real": "Esto vuelve a ejecutar una solicitud real contra la aplicación, sin sus encabezados Authorization y Cookie salvo que el ajuste de repetición los permita.",
+    "sideEffects": "Efectos secundarios, como cargos o correos, pueden volver a ocurrir.",
+    "confirm": "Repetir solicitud",
+    "pending": "Repitiendo",
+    "omitted": "Enviada sin estos encabezados de inicio de sesión: {{headers}}"
+  }
+}

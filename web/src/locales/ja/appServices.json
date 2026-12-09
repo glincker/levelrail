@@ -12,5 +12,21 @@
   "readOnly": "サービスを変更するにはデプロイ権限が必要です",
   "actions": "操作",
   "scaleFailed": "このサービスをスケールできませんでした。",
-  "restartFailed": "このサービスを再起動できませんでした。"
+  "restartFailed": "このサービスを再起動できませんでした。",
+  "processes": {
+    "title": "ワーカーとリリース",
+    "description": "同じイメージから作られたバックグラウンドプロセスです。processes を宣言する次の app.yaml のデプロイで、数が再設定されます。",
+    "replicas": "{{name}} のレプリカ数",
+    "stopped": "停止中",
+    "release": "リリースコマンド",
+    "retry": "リリースを再試行",
+    "output": "リリースの出力",
+    "status": {
+      "pending": "待機中",
+      "running": "実行中",
+      "succeeded": "成功",
+      "failed": "失敗",
+      "skipped": "スキップ"
+    }
+  }
 }

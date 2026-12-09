@@ -267,16 +267,19 @@ type Controller struct {
 	databases              DatabaseAttachmentStore // nil is valid: a service with no DatabaseEnv/DatabaseAttachment never needs one, see WithDatabaseAttachments
 	vaultSettings          VaultSettingsStore      // nil is valid: a service with no VaultEnv never needs one, see WithVaultSettings
 	legacyVaultPrefixes    func(context.Context) []string
-	secretSources          func() SecretSources                                      // late bound: the connection service is built after the controllers' options
-	lostImages             func() LostImageHandler                                   // late bound like secretSources; nil keeps the plain pull path
-	vaultResolver          VaultResolver                                             // nil is valid: a service with no VaultEnv never needs one, see WithVaultResolver
-	hookRuns               HookRunRecorder                                           // nil is valid: a hook run's outcome just isn't persisted, see WithHookRunRecorder
-	traceStore             TraceStore                                                // nil is valid: no deploy trace is written, see WithTraceStore
-	probeAttempts          ProbeAttemptRecorder                                      // nil is valid: individual probe attempts just aren't persisted, see WithProbeAttemptRecorder
-	preDeployCheck         func(ctx context.Context, command string) (string, error) // nil runs every hook unchecked
-	initTimeout            func(ctx context.Context) time.Duration                   // nil uses hookTimeout
-	hookTimeout            time.Duration                                             // defaults to defaultHookTimeout, see WithHookTimeout
-	wakeWindow             WakeWindowReader                                          // nil is valid: no short probe interval after a wake, see WithWakeProbe
+	secretSources          func() SecretSources                                         // late bound: the connection service is built after the controllers' options
+	lostImages             func() LostImageHandler                                      // late bound like secretSources; nil keeps the plain pull path
+	vaultResolver          VaultResolver                                                // nil is valid: a service with no VaultEnv never needs one, see WithVaultResolver
+	hookRuns               HookRunRecorder                                              // nil is valid: a hook run's outcome just isn't persisted, see WithHookRunRecorder
+	napStore               NapStore                                                     // nil is valid: suspended apps are always removed
+	napReclaim             func(ctx context.Context, app string, containerIDs []string) // nil keeps a nap's memory resident
+	napEnvRetry            func(ctx context.Context) time.Duration                      // nil uses defaultNapEnvRetry
+	traceStore             TraceStore                                                   // nil is valid: no deploy trace is written, see WithTraceStore
+	probeAttempts          ProbeAttemptRecorder                                         // nil is valid: individual probe attempts just aren't persisted, see WithProbeAttemptRecorder
+	preDeployCheck         func(ctx context.Context, command string) (string, error)    // nil runs every hook unchecked
+	initTimeout            func(ctx context.Context) time.Duration                      // nil uses hookTimeout
+	hookTimeout            time.Duration                                                // defaults to defaultHookTimeout, see WithHookTimeout
+	wakeWindow             WakeWindowReader                                             // nil is valid: no short probe interval after a wake, see WithWakeProbe
 	wakeProbeInterval      time.Duration
 	liveness               *LivenessTracker                                          // per-container liveness failure counts, in memory only, see LivenessTracker
 	fenceCtx               func(ctx context.Context, service string) context.Context // nil means unfenced
@@ -661,6 +664,9 @@ func New(serviceName string, svcStore ServiceStore, runtime docker.Runtime, opts
 	if ts, ok := svcStore.(TraceStore); ok {
 		ctrl.traceStore = ts
 	}
+	if ns, ok := svcStore.(NapStore); ok {
+		ctrl.napStore = ns
+	}
 	for _, opt := range opts {
 		opt(ctrl)
 	}
@@ -746,6 +752,12 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	desired = c.withPolicyCaps(ctx, c.withIncarnation(ctx, desired))
 	c.sidecarsOn = len(desired.Sidecars) > 0
 
+	if !desired.Suspended {
+		if err := c.endNap(ctx, desired); err != nil {
+			return notReady("WakeFailed", err), fmt.Errorf("application/%s: end nap: %w", c.serviceName, err)
+		}
+	}
+
 	// Suspended is an operator-requested stop (DesiredService.Suspended's
 	// own doc comment): converge to zero containers and return early,
 	// same containers-only teardown removeStale already performs after a
@@ -762,8 +774,24 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		all := withNamePrefix(listed, c.serviceName+"-")
 		idled := c.filterStale(all, nil)
 		c.restartBackoff.noteIdled(idled)
+		var napping []string
+		var dropped string
+		if desired.Suspended {
+			napping, dropped, err = c.holdNap(ctx, desired, idled, len(c.filterEgressSidecars(all)))
+			if err != nil {
+				return notReady("SuspendFailed", err), fmt.Errorf("application/%s: nap: %w", c.serviceName, err)
+			}
+			if napping != nil {
+				idled = c.filterStale(all, napping)
+			}
+		}
 		if err := c.removeContainers(ctx, idled); err != nil {
 			return notReady("SuspendFailed", err), fmt.Errorf("application/%s: suspend: remove containers: %w", c.serviceName, err)
+		}
+		if dropped != "" {
+			if err := c.swapNap(ctx, dropped, ""); err != nil {
+				return notReady("SuspendFailed", err), fmt.Errorf("application/%s: end nap: %w", c.serviceName, err)
+			}
 		}
 		// Sleep only idles web; workers stop on an operator suspend.
 		if desired.Suspended {
@@ -2414,7 +2442,11 @@ func (c *Controller) resolveDatabaseURL(ctx context.Context, dbName, engine, hos
 	}
 	if store.IsSearchEngine(engine) {
 		// The API key travels in its own variable (field "password"), not the URL.
-		return fmt.Sprintf("http://%s:%d", host, port), nil
+		scheme := "http"
+		if tlsEnabled {
+			scheme = "https"
+		}
+		return fmt.Sprintf("%s://%s:%d", scheme, host, port), nil
 	}
 	password, err := c.resolveDatabasePassword(ctx, dbName, engine)
 	if err != nil {
@@ -2431,6 +2463,8 @@ func (c *Controller) resolveDatabaseURL(ctx context.Context, dbName, engine, hos
 	} else if engine == store.EngineMongoDB {
 		// The root user lives in admin, so the database in the path cannot be the auth source.
 		u.RawQuery = "authSource=admin"
+	} else if tlsEnabled && engine == store.EngineClickHouse {
+		u.RawQuery = "secure=true"
 	} else if tlsEnabled {
 		q := url.Values{}
 		q.Set("sslmode", "require")
@@ -3112,6 +3146,7 @@ func mergeLabel(labels map[string]string, key, value string) map[string]string {
 func (c *Controller) removeContainers(ctx context.Context, cs []docker.ContainerState) error {
 	var firstErr error
 	for _, container := range cs {
+		c.thawForStop(ctx, container)
 		if err := c.stopContainer(ctx, container.ID); err != nil && firstErr == nil {
 			firstErr = fmt.Errorf("stop stale container %s: %w", container.Name, err)
 		}

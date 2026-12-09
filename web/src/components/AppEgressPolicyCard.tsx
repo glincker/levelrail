@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  ChevronDownGlassIcon,
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
   CircleQuestionMarkGlassIcon,
@@ -42,6 +43,7 @@ import {
   formatEgressPorts,
   parseEgressPorts,
 } from '../lib/egressRules'
+import { AppEgressLogPreview } from './AppEgressLogPreview'
 
 // original keeps fields this form does not edit, so saving never drops them.
 type RuleRow = { host: string; ports: string; original?: EgressAllowRule }
@@ -118,6 +120,7 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
   const [editing, setEditing] = useState(false)
   const [rows, setRows] = useState<RuleRow[]>([{ host: '', ports: '' }])
   const [confirmClearOpen, setConfirmClearOpen] = useState(false)
+  const [logOpen, setLogOpen] = useState(false)
   // Stored rules the open form already accounts for.
   const [seen, setSeen] = useState<ReadonlySet<string>>(new Set())
   const stored = policyQuery.data?.allow
@@ -352,6 +355,25 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
           <p className="text-sm text-muted-foreground">
             {egressCondition.Message}
           </p>
+        ) : null}
+
+        {!editing && configured ? (
+          <div className="space-y-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              aria-expanded={logOpen}
+              onClick={() => setLogOpen((open) => !open)}
+            >
+              <ChevronDownGlassIcon
+                aria-hidden="true"
+                className={logOpen ? 'size-4' : 'size-4 -rotate-90'}
+              />
+              {t('egress.log.toggle')}
+            </Button>
+            {logOpen ? <AppEgressLogPreview appName={appName} /> : null}
+          </div>
         ) : null}
 
         {editing ? (

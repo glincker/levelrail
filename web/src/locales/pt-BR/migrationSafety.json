@@ -1,0 +1,29 @@
+{
+  "title": "Segurança de migrações",
+  "mode": "No deploy: {{mode}}",
+  "modes": {
+    "off": "Desligado",
+    "warn": "Avisar",
+    "block": "Bloquear"
+  },
+  "modeHelp": {
+    "off": "Os comandos de pré-deploy não são verificados.",
+    "warn": "Migrações arriscadas são anotadas no deploy, que continua.",
+    "block": "Deploys com migrações arriscadas são recusados."
+  },
+  "change": "Alterar modo",
+  "sql": "SQL de migração para verificar",
+  "sqlHint": "O SQL é apenas verificado. Nunca é executado nem armazenado.",
+  "dialect": "Dialeto",
+  "check": "Verificar SQL",
+  "checking": "Verificando...",
+  "clean": "Nenhuma instrução arriscada encontrada.",
+  "truncated": "Há mais achados não exibidos.",
+  "severity": {
+    "critical": "Crítico",
+    "warn": "Aviso"
+  },
+  "line": "linha {{line}}",
+  "safer": "Mais seguro: {{safer}}",
+  "blockedTitle": "A segurança de migrações interrompeu este deploy"
+}

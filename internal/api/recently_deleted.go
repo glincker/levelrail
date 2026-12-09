@@ -304,6 +304,7 @@ func (rt *Router) handlePurgeRecentlyDeleted(w http.ResponseWriter, r *http.Requ
 			return
 		}
 	}
+	rt.dropDeletedAppSourceMaps(r.Context(), name, e.DeletedAt)
 	failed := rt.removeExpiredAppDNS(r.Context(), []store.RecentlyDeleted{e})
 	if len(failed) > 0 {
 		rt.logger.Warn("api: purge: dns removal failed", slog.String("name", name), slog.Any("domains", failed))
@@ -518,6 +519,9 @@ func (rt *Router) SweepRecentlyDeleted(ctx context.Context, now time.Time) (int,
 	n, err := st.PurgeRecentlyDeleted(ctx, cutoff)
 	if err == nil {
 		rt.removeExpiredAppDNS(ctx, expired)
+		for _, e := range expired {
+			rt.dropDeletedAppSourceMaps(ctx, e.Name, e.DeletedAt)
+		}
 	}
 	return n, err
 }

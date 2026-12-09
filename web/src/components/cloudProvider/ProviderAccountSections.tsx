@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
@@ -65,19 +66,19 @@ function AccountSwitcher({
   return (
     <label className="ms-auto flex items-center gap-1.5 text-xs text-muted-foreground">
       {t('accountSection.switch')}
-      <select
+      <NativeSelect
         value={account?.id ?? ''}
         onChange={(e) => {
           select(e.target.value)
         }}
-        className="h-7 rounded-md border border-border bg-background px-1.5 text-xs text-foreground"
+        className="h-7 text-xs"
       >
         {accounts.map((a) => (
           <option key={a.id} value={a.id}>
             {a.label}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </label>
   )
 }

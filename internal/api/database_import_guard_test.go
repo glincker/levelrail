@@ -101,7 +101,7 @@ func TestDatabaseImport_SealedExportRoundTripAndKeyMismatch(t *testing.T) {
 		t.Fatalf("foreign export = %d restores=%d body=%s, want 400 key mismatch and no restore", rec.Code, fake.restores, rec.Body.String())
 	}
 	rec = incTokenPost(rt, tok, "/api/v1/databases/main/import", seal(own))
-	if rec.Code != http.StatusOK || fake.restores != 1 || fake.restoredN != len(dump) {
-		t.Fatalf("own export = %d restores=%d bytes=%d body=%s, want 200 with the plain dump restored", rec.Code, fake.restores, fake.restoredN, rec.Body.String())
+	if rec.Code != http.StatusOK || fake.restores != 1 || !fake.replacedWith(dump) {
+		t.Fatalf("own export = %d restores=%d stream=%q body=%s, want 200 with the plain dump restored", rec.Code, fake.restores, fake.restored, rec.Body.String())
 	}
 }

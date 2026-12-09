@@ -63,6 +63,11 @@ vi.mock('../../../components/SavedLogQueriesMenu', () => ({
 vi.mock('../../../components/logBudgets/AppLogBudgetField', () => ({
   AppLogBudgetField: () => null,
 }))
+vi.mock('../../../queries/appHelpers', () => ({
+  useAppHelpers: () => ({ data: undefined }),
+  helperKey: () => '',
+}))
+
 vi.mock('../../../queries/apps', () => ({
   useApp: () => ({ data: state.app }),
 }))

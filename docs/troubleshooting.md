@@ -228,6 +228,12 @@ The `external_reachability_80`/`external_reachability_443` checks dial this host
 
 The `ram`/`cpu` checks warn when this host is below the recommended minimums (`APP_DOCTOR_MIN_RAM_BYTES`/`APP_DOCTOR_MIN_CPU_COUNT`, defaults 768 MiB and 1 core, so the documented 1 GB, 1 vCPU starting server passes). This is a heads-up, not a hard requirement: a single small app can run fine below it. If you're seeing real slowness or OOM kills, add RAM/CPU or reduce the number of apps and concurrent builds on this box.
 
+### Hardware health
+
+The `hardware_health` check reads what the Linux kernel reports about the control plane host. It fails when a disk filesystem has been forced read only, a software RAID array is degraded, or memory has uncorrected errors. It warns on corrected memory errors and when a sensor reaches the "Hardware temperature warning" setting (`observability.hardware_temp_warn_celsius`, default 85 C).
+
+Back up first, then read `dmesg` for the failing device and ask your provider to check or replace it. Virtual servers often expose no sensors, memory counters or RAID, so only the read-only filesystem test applies there. Other nodes are not checked.
+
 ### Disk write latency is high
 
 The `disk_io_latency` check writes and fsyncs a 1MiB file to the data directory and warns when that took longer than `APP_DOCTOR_DISK_IO_WARN_MS` (default 200ms). Free space (`disk_space`) says nothing about this: a disk can have plenty of room left and still write slowly enough to make every deploy, log write, and SQLite commit feel stuck. Check for a saturated disk with `iostat`/`iotop`, a network volume under load, or a nearly-full disk whose remaining space is fragmented.

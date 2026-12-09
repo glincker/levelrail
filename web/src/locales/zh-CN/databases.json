@@ -568,6 +568,27 @@
         "searchPlaceholder": "搜索已保存和历史",
         "noMatch": "没有匹配的内容。",
         "openInTab": "在新标签页中打开"
+      },
+      "watch": {
+        "toggle": "监控并告警",
+        "every": "每",
+        "when": "当第一个单元格",
+        "threshold": "数值",
+        "save": "开始监控",
+        "stop": "停止监控",
+        "saved": "监控已保存。",
+        "condition": {
+          "above": "大于",
+          "below": "小于",
+          "equals": "等于",
+          "changes": "与上次运行不同"
+        },
+        "status": {
+          "pending": "等待首次运行。",
+          "ok": "正常。第一个单元格为{{value}}。",
+          "firing": "告警中。第一个单元格为{{value}}。",
+          "error": "无法测量：{{reason}}。"
+        }
       }
     },
     "keys": {

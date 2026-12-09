@@ -36,11 +36,10 @@ if "$here/gen-aur-nix.sh" "$tag" /dev/null "$work/none2" >/dev/null 2>&1; then f
 
 echo "== image tags"
 eq() { [ "$1" = "$2" ] || fail "tags: got '$1' want '$2'"; }
-eq "$("$here/image-tags.sh" v1.4.0 false)" "v1.4.0 1.4.0 1.4 1 latest"
-eq "$("$here/image-tags.sh" v1.4.0 false hub)" "1.4.0 1.4 1 latest"
+eq "$("$here/image-tags.sh" v1.4.0 false)" "1.4.0 latest"
+eq "$("$here/image-tags.sh" v1.4.0 false hub)" "1.4.0 latest"
+eq "$("$here/image-tags.sh" v1.4.0-rc.1 false)" "1.4.0-rc.1 beta"
 eq "$("$here/image-tags.sh" v1.4.0-rc.1 false hub)" "1.4.0-rc.1 beta"
-eq "$("$here/image-tags.sh" main true hub)" "edge"
-eq "$("$here/image-tags.sh" v1.4.0-rc.1 false)" "v1.4.0-rc.1 beta"
 eq "$("$here/image-tags.sh" main true)" "edge"
 if "$here/image-tags.sh" nonsense false >/dev/null 2>&1; then fail "bad tag should fail"; fi
 
@@ -52,11 +51,12 @@ grep -qx 'org.opencontainers.image.licenses=Apache-2.0' <<<"$lab" || fail "label
 
 echo "== image notes"
 printf 'Notes\n' >"$work/body.md"
-n1="$(IMAGE_NOTES_BODY_FILE="$work/body.md" IMAGE_PRIMARY_TAG=v1.4.0 CP_MIRRORED=true "$here/image-notes.sh" v1.4.0 --dry-run)"
+n1="$(IMAGE_NOTES_BODY_FILE="$work/body.md" IMAGE_PRIMARY_TAG=1.4.0 CP_MIRRORED=true "$here/image-notes.sh" v1.4.0 --dry-run)"
 grep -q 'docker.io/levelrail/levelrail:1.4.0' <<<"$n1" || fail "notes mirror line"
+grep -q 'ghcr.io/glincker/levelrail:1.4.0' <<<"$n1" || fail "notes ghcr line"
 if grep -q 'docker.io/levelrail/levelrail-agent' <<<"$n1"; then fail "agent not mirrored"; fi
 printf '%s\n' "$n1" >"$work/body2.md"
-n2="$(IMAGE_NOTES_BODY_FILE="$work/body2.md" IMAGE_PRIMARY_TAG=v1.4.0 "$here/image-notes.sh" v1.4.0 --dry-run)"
+n2="$(IMAGE_NOTES_BODY_FILE="$work/body2.md" IMAGE_PRIMARY_TAG=1.4.0 "$here/image-notes.sh" v1.4.0 --dry-run)"
 [ "$(grep -c 'images:start' <<<"$n2")" = 1 ] || fail "notes block not idempotent"
 if grep -q 'docker.io' <<<"$n2"; then fail "stale mirror block kept"; fi
 

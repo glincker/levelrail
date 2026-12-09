@@ -32,7 +32,7 @@ if [ -n "$open" ] && [ -n "$remote" ]; then
 fi
 
 title="chore: roll the demo to $tag"
-body="Bumps LEVELRAIL_VERSION in $file to $tag. The release image was verified as published. Merging deploys the demo."
+body="Bumps LEVELRAIL_VERSION in $file to ${tag#v}. The release image was verified as published. Merging deploys the demo."
 
 git checkout --quiet -B "$branch"
 git -c user.name="levelrail-release[bot]" -c user.email="levelrail-release[bot]@users.noreply.github.com" \

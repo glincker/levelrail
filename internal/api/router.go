@@ -156,6 +156,7 @@ import (
 	"github.com/glincker/levelrail/kit/dockerhub"
 	"github.com/glincker/levelrail/kit/firewall"
 	"github.com/glincker/levelrail/kit/upgrade"
+	"golang.org/x/sync/singleflight"
 )
 
 // Router wires every internal/api handler onto one http.Handler.
@@ -273,6 +274,9 @@ type Router struct {
 	wakeTokenGuess          *loginLimiter       // failed wake-token guesses per client IP
 	functionLimiter         functions.Limiter   // requests held per function while it wakes
 	wakeWaiters             appsleep.WaiterGate // requests held per app while it wakes
+	wakePageWaiters         appsleep.WaiterGate // page loads held, on their own lower limit
+	wakeOtherWaiters        appsleep.WaiterGate // non page loads held with the waking screen off
+	wakeWatches             wakeWatches         // one readiness poller per waking app
 	devicePollLimit         *apiRateLimiter
 	agentSignIn             agentSignInState
 	dbRevealLimit           *apiRateLimiter
@@ -745,6 +749,7 @@ type Router struct {
 	dnsResolver                  datamigrate.Resolver                                  // nil means the real resolver
 	migrationProber              *datamigrate.Prober                                   // nil means the real network, set in tests
 	sleepPortWake                appsleep.PortWaker                                    // nil disables port wake in the sleep routes
+	napReclaimCheck              func() string                                         // nil reports nothing about nap reclaim
 	sleepActivity                SleepActivity                                         // nil falls back to the stored idle baseline
 	wakeToken                    string                                                // empty disables the wake hook
 	canaries                     CanaryStore                                           // always set, in-flight canary releases
@@ -911,6 +916,7 @@ type Router struct {
 	addonsState                  addonsHolder             // lazily built add-on store, rebuilt when its limits change
 	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
 	pipelineProg                 pipelineProgress
+	containerChanges             singleflight.Group // one diff per container at a time
 	settle                       settleGate
 	changes                      changeBus            // topic nudges for GET /api/v1/events/changes; the zero value is ready
 	webhookDeliveries            WebhookDeliveryStore // always set, same "core Store interface" shape as deployAttempts above

@@ -12,9 +12,11 @@ import {
 } from '../components/ui/card'
 import { Alert, AlertDescription } from '../components/ui/alert'
 import { ResetPasswordForm } from '../components/ResetPasswordForm'
+import { useLinkToken } from '../lib/linkToken'
 
 interface ResetPasswordSearch {
-  token: string
+  // Only links sent before the fragment form carry this.
+  token?: string
 }
 
 // A plain function, not a zod schema: `validateSearch` runs as part of
@@ -27,7 +29,7 @@ function validateResetPasswordSearch(
   search: Record<string, unknown>,
 ): ResetPasswordSearch {
   const { token } = search
-  return { token: typeof token === 'string' ? token : '' }
+  return typeof token === 'string' ? { token } : {}
 }
 
 // Public, unauthenticated: reached from the link in a password-reset
@@ -40,7 +42,7 @@ export const Route = createFileRoute('/reset-password')({
 })
 
 function ResetPasswordPage() {
-  const { token } = Route.useSearch()
+  const token = useLinkToken(Route.useSearch().token)
   const brand = useBrand()
   const brandLabel = brand.ShortName || brand.Name
 

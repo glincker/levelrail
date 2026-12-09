@@ -2,7 +2,7 @@
 
 # CLI and API parity
 
-907 of 2702 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
+437 of 2717 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
 
 The count is matched by path literals in the CLI sources, so it can over-report routes the CLI builds dynamically. A ratchet test fails when the count grows.
 
@@ -10,23 +10,23 @@ The count is matched by path literals in the CLI sources, so it can over-report 
 
 | Method | Path | Ability |
 | --- | --- | --- |
+| GET | `/api/v1/apps/git-sources` | AbilityRead |
+| GET | `/api/v1/apps/sleep/overview` | AbilityRead |
+| GET | `/api/v1/apps/{name}/alert-history` | AbilityRead |
+| GET | `/api/v1/apps/{name}/badge` | AbilityRead |
+| GET | `/api/v1/apps/{name}/badge.svg` | Public |
+| GET | `/api/v1/apps/{name}/buckets` | AbilityRead |
+| GET | `/api/v1/apps/{name}/bundle` | AbilityRead |
+| PUT | `/api/v1/apps/{name}/badge` | AbilityRoot |
 | GET | `/api/v1/apps/{name}/access/search` | AbilityRead |
-| GET | `/api/v1/apps/{name}/autoscale/history` | AbilityRead |
-| GET | `/api/v1/apps/{name}/budget/history` | AbilityRead |
-| GET | `/api/v1/apps/{name}/cache/purges` | AbilityRead |
-| GET | `/api/v1/apps/{name}/env/revisions` | AbilityReadSensitive |
-| GET | `/api/v1/apps/{name}/flags/{id}` | AbilityRead |
 | GET | `/api/v1/apps/{name}/go-live/stream` | AbilityRead |
-| GET | `/api/v1/apps/{name}/jobs/{id}` | AbilityRead |
 | GET | `/api/v1/apps/{name}/logs/download` | AbilityRead |
-| GET | `/api/v1/apps/{name}/moves/{id}` | AbilityRead |
-| GET | `/api/v1/apps/{name}/pipeline-runs/{id}` | AbilityRead |
-| GET | `/api/v1/apps/{name}/pipelines/{pname}` | AbilityRead |
-| GET | `/api/v1/apps/{name}/placement/decision` | AbilityRead |
-| GET | `/api/v1/apps/{name}/preview/history` | AbilityRead |
-| GET | `/api/v1/apps/{name}/repairs/{id}` | AbilityRead |
-| GET | `/api/v1/apps/{name}/scheduled-tasks/{id}` | AbilityRead |
-| GET | `/api/v1/apps/{name}/sleep/history` | AbilityRead |
-| GET | `/api/v1/apps/{name}/supply-chain/exceptions` | AbilityRead |
-| GET | `/api/v1/apps/{name}/tracing/switch` | AbilityRead |
-| POST | `/api/v1/apps/{name}/abuse/dry-run` | AbilityReadSensitive |
+| POST | `/api/v1/apps/{name}/loadbalancer/import` | AbilityWrite |
+| POST | `/api/v1/apps/{name}/rollout/abort` | AbilityDeploy |
+| POST | `/api/v1/apps/{name}/vitals/rotate-key` | AbilityDeploy |
+| GET | `/api/v1/apps/{name}/domains/{domain}/cache` | AbilityRead |
+| GET | `/api/v1/apps/{name}/domains/{domain}/forwarders` | AbilityRead |
+| GET | `/api/v1/apps/{name}/domains/{domain}/geo` | AbilityRead |
+| GET | `/api/v1/apps/{name}/domains/{domain}/headers` | AbilityRead |
+| GET | `/api/v1/apps/{name}/domains/{domain}/shield` | AbilityRead |
+| DELETE | `/api/v1/apps/{name}/domains/{domain}/cache` | AbilityDeploy |

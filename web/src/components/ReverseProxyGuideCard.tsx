@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { CodeBlock } from '@/components/ui/code-block'
 import { useTranslation } from 'react-i18next'
@@ -51,9 +52,9 @@ export function ReverseProxyGuideCard() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="rp-proxy">{t('reverseProxy.proxy')}</Label>
-            <select
+            <NativeSelect
               id="rp-proxy"
-              className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+
               value={proxy}
               onChange={(e) => setProxy(e.target.value)}
             >
@@ -63,7 +64,7 @@ export function ReverseProxyGuideCard() {
                   {p}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
         </div>
         <div className="flex gap-2">

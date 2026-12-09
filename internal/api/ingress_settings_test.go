@@ -345,7 +345,7 @@ func TestHandleUpdateIngressSettings_CanDisableAndClear(t *testing.T) {
 	}
 
 	disableRec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(disableRec, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/ingress", `{}`))
+	rt.Handler().ServeHTTP(disableRec, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/ingress", `{"primary_domain":"","acme_enabled":false,"acme_email":""}`))
 	if disableRec.Code != http.StatusOK {
 		t.Fatalf("disable status = %d, body = %s", disableRec.Code, disableRec.Body.String())
 	}
@@ -356,6 +356,29 @@ func TestHandleUpdateIngressSettings_CanDisableAndClear(t *testing.T) {
 	}
 	if got != (ingressSettingsResource{FallbackDomainsEnabled: true}) {
 		t.Errorf("after disable = %+v, want zero value", got)
+	}
+}
+
+func TestHandleUpdateIngressSettings_PartialKeepsOmitted(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	full := `{"acme_enabled":true,"acme_email":"ops@glincker.com","acme_directory_url":"https://acme.example.test/dir","primary_domain":"dashboard.glincker.com","hsts_enabled":true}`
+	if rec := serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/ingress", full)); rec.Code != http.StatusOK {
+		t.Fatalf("full status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	for _, body := range []string{`{}`, `{"dns_proxied":true}`, `{"hsts_enabled":true}`} {
+		rec := serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/ingress", body))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: status = %d, body = %s", body, rec.Code, rec.Body.String())
+		}
+		got, err := db.GetIngressSettings(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !got.ACMEEnabled || !got.HSTSEnabled || got.ACMEEmail != "ops@glincker.com" ||
+			got.PrimaryDomain != "dashboard.glincker.com" || got.ACMEDirectoryURL != "https://acme.example.test/dir" {
+			t.Fatalf("%s: settings = %+v, want omitted fields kept", body, got)
+		}
 	}
 }
 

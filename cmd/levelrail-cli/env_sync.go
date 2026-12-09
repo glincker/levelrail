@@ -26,6 +26,8 @@ func runEnv(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 		return runEnvUnset(prog, args[1:], stdout, stderr, lookupEnv)
 	case "apply":
 		return runEnvApply(prog, args[1:], stdout, stderr, lookupEnv)
+	case "revisions":
+		return runEnvRevisions(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore":
 		return runEnvRestore(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pull":
@@ -50,6 +52,8 @@ func envUsage(prog string) string {
   %[1]s env set <app> KEY=VALUE... [--apply] [flags]                    set plain env vars on an app
   %[1]s env unset <app> KEY... [--apply] [flags]                        remove plain env vars from an app
   %[1]s env apply <app> [-f plan.json] [--set K=V ...] [--expected-version N] [--dry-run]   one atomic change
+  %[1]s env revisions <app> [--limit N] [flags]                         list saved env revisions, names only
+  %[1]s env revisions diff <app> <from> <to> [flags]                    names added, removed or changed between two revisions
   %[1]s env restore <app> <revision> --confirm <app> [flags]            restore an earlier env revision as a new one
   %[1]s env pull <app> [--file .env] [--masked] [flags]                 write an app's env vars to a local .env file
   %[1]s env push <app> [--file .env] [--dry-run] [--keep-existing] [flags]   merge a local .env file into an app's env vars

@@ -369,6 +369,7 @@ Endpoints for:
 | POST | /api/v1/auth/session-links/preview | Public | handlePreviewSessionLink |
 | GET | /api/v1/security/host-hardening | AbilityRoot | handleHostHardening |
 | GET | /api/v1/security/encryption | AbilityRoot | handleSecurityEncryption |
+| POST | /api/v1/invites/preview | Public | handlePreviewInvite |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -891,6 +892,17 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/deploy-log-shares/{shareId} | AbilityWriteSensitive | handleRevokeDeployLogShare |
 | POST | /api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun | AbilityRoot | handleRerunScheduledTaskRun |
 | POST | /api/v1/apps/{name}/scheduled-tasks/{id}/runs/{run}/rerun | AbilityRoot | handleRerunScheduledTaskRun |
+| GET | /api/v1/apps/{name}/container-changes | AbilityReadSensitive | handleGetAppContainerChanges |
+| GET | /api/v1/apps/{name}/request-capture | AbilityReadSensitive | handleListRequestCapture |
+| POST | /api/v1/apps/{name}/request-capture | AbilityWriteSensitive | handleStartRequestCapture |
+| DELETE | /api/v1/apps/{name}/request-capture | AbilityWriteSensitive | handleStopRequestCapture |
+| GET | /api/v1/apps/{name}/request-capture/requests/{id} | AbilityReadSensitive | handleGetCapturedRequest |
+| POST | /api/v1/apps/{name}/request-capture/requests/{id}/replay | AbilityWriteSensitive | handleReplayCapturedRequest |
+| GET | /api/v1/apps/{name}/bad-release | AbilityRead | handleFindBadRelease |
+| GET | /api/v1/apps/{name}/sourcemaps | AbilityRead | handleListSourceMaps |
+| PUT | /api/v1/apps/{name}/sourcemaps | AbilityWriteSensitive | handlePutSourceMap |
+| DELETE | /api/v1/apps/{name}/sourcemaps | AbilityWriteSensitive | handleDeleteSourceMaps |
+| GET | /api/v1/apps/{name}/preview-env-exclude | AbilityRead | handleListAppPreviewEnvExcludes |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1144,6 +1156,9 @@ Endpoints for:
 | GET | /api/v1/databases/{name}/drill-schedule | AbilityRead | handleGetDatabaseDrillSchedule |
 | PUT | /api/v1/databases/{name}/drill-schedule | AbilityWrite | handleSetDatabaseDrillSchedule |
 | GET | /api/v1/databases/{name}/drills | AbilityRead | handleListDatabaseDrills |
+| PUT | /api/v1/databases/{name}/saved-queries/{id}/watch | AbilityReadSensitive | handlePutDatabaseQueryWatch |
+| DELETE | /api/v1/databases/{name}/saved-queries/{id}/watch | AbilityReadSensitive | handleDeleteDatabaseQueryWatch |
+| GET | /api/v1/databases/{name}/query-watches | AbilityReadSensitive | handleListDatabaseQueryWatches |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

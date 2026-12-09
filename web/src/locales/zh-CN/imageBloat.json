@@ -1,0 +1,6 @@
+{
+  "badge": "镜像增长了 {{percent}}%",
+  "detail": "此镜像比上一次构建大 {{percent}}%（之前为 {{previous}}）。",
+  "layer": "增长最多的层：{{layer}}（+{{size}}）",
+  "tuneHint": "在设置 > 安全与运行时中通过 build.image_bloat_percent 更改阈值。"
+}

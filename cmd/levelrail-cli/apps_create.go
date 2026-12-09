@@ -819,7 +819,10 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 
 	if r := plan.Rollout; r != nil {
-		if rolloutErr := client.PutRollout(ctx, created.Name, apiclient.PutRolloutRequest{MaxSurge: r.MaxSurge, MaxUnavailable: r.MaxUnavailable, MinAvailable: r.MinAvailable}); rolloutErr != nil {
+		if rolloutErr := client.PutRollout(ctx, created.Name, apiclient.PutRolloutRequest{
+			MaxSurge: r.MaxSurge, MaxUnavailable: r.MaxUnavailable, MinAvailable: r.MinAvailable,
+			ProgressDeadline: r.ProgressDeadline, MinReady: r.MinReady, DrainDelay: r.DrainDelay,
+		}); rolloutErr != nil {
 			return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created but saving its rollout policy failed: %w", created.Name, rolloutErr))
 		}
 	}

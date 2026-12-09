@@ -23,6 +23,7 @@ import {
   useClearAppPreviewEnvOverride,
   useSetAppPreviewEnvOverride,
 } from '../queries/appPreviewEnv'
+import { PreviewEnvExcludeRow } from './PreviewEnvExcludeRow'
 
 const previewEnvOverrideSchema = z.object({
   key: z.string().trim().min(1, 'Key is required'),
@@ -42,9 +43,11 @@ type PreviewEnvOverrideFormValues = z.infer<typeof previewEnvOverrideSchema>
 export function PreviewEnvOverridesEditor({
   appName,
   overrides,
+  envKeys,
 }: {
   appName: string
   overrides: Record<string, string> | undefined
+  envKeys: string[]
 }) {
   const setOverride = useSetAppPreviewEnvOverride(appName)
   const clearOverride = useClearAppPreviewEnvOverride(appName)
@@ -114,7 +117,7 @@ export function PreviewEnvOverridesEditor({
             void onSubmit(e)
           }}
         >
-          <FieldGroup>
+          <FieldGroup className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start">
             <Field>
               <FieldLabel htmlFor="preview-env-key">Env var</FieldLabel>
               <Input
@@ -149,18 +152,22 @@ export function PreviewEnvOverridesEditor({
                 }
               />
             </Field>
-          </FieldGroup>
-          <div className="mt-3">
-            <Button type="submit" size="sm" disabled={setOverride.isPending}>
+            <Button
+              type="submit"
+              size="sm"
+              className="justify-self-start sm:mt-7"
+              disabled={setOverride.isPending}
+            >
               {setOverride.isPending ? 'Saving...' : 'Save'}
             </Button>
-          </div>
+          </FieldGroup>
           {setOverride.isError ? (
             <Alert variant="destructive" className="mt-3">
               <AlertDescription>{setOverride.error.message}</AlertDescription>
             </Alert>
           ) : null}
         </form>
+        <PreviewEnvExcludeRow appName={appName} keys={envKeys} />
       </CardContent>
     </Card>
   )

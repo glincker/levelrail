@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+	"text/tabwriter"
 )
 
 // runEnvRestore implements "env restore <app> <revision> --confirm <app>". History is kept: the restore is a new revision.
@@ -72,4 +73,79 @@ Flags:
   --query string     JMESPath expression to filter the result before printing
   -h, --help         show this help
 `, prog)
+}
+
+// runEnvRevisions implements "env revisions <app>" and "env revisions diff <app> <from> <to>".
+func runEnvRevisions(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && args[0] == "diff" {
+		return runEnvRevisionsDiff(prog, args[1:], stdout, stderr, lookupEnv)
+	}
+	const label = "env revisions"
+	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the revisions as JSON to stdout and nothing else", stderr)
+	limit := fs.Int("limit", 0, "how many revisions to list (default: the server's)")
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s env revisions <app> [--limit N] [flags]\n  %[1]s env revisions diff <app> <from> <to> [flags]\n\nOnly variable names are shown. Pass a revision number to env restore.\n\nFlags:\n", prog)
+		fs.PrintDefaults()
+	}
+	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, stderr, singleArgCmd{prog, label, "app name"}, lookupEnv)
+	if !ok {
+		return exitCode
+	}
+	revs, err := client.ListEnvRevisions(context.Background(), name, *limit)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list env revisions of app %q: %w", name, err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, revs, func() {
+		if len(revs) == 0 {
+			_, _ = fmt.Fprintln(stdout, "no revisions")
+			return
+		}
+		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		_, _ = fmt.Fprintln(tw, "REV\tAT\tACTOR\tVARIABLES")
+		for _, r := range revs {
+			_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%d\n", r.Rev, safeTerminalText(r.At), safeTerminalText(r.Actor), len(r.Names))
+		}
+		_ = tw.Flush()
+	})
+}
+
+func runEnvRevisionsDiff(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	const label = "env revisions diff"
+	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, label, "print the diff as JSON to stdout and nothing else", stderr)
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <app> <from> <to> [flags]\n\nFlags:\n", prog, label)
+		fs.PrintDefaults()
+	}
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	if fs.NArg() != 3 {
+		_, _ = fmt.Fprintf(stderr, "%s: %s takes an app name and two revision numbers\n\n", prog, label)
+		fs.Usage()
+		return exitUsage
+	}
+	from, errFrom := strconv.Atoi(fs.Arg(1))
+	to, errTo := strconv.Atoi(fs.Arg(2))
+	if errFrom != nil || errTo != nil || from < 1 || to < 1 {
+		return reportError(stdout, stderr, jsonOut, newValidationError("revisions must be positive numbers"))
+	}
+	name := fs.Arg(0)
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	d, err := client.DiffEnvRevisions(context.Background(), name, from, to)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("diff env revisions of app %q: %w", name, err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, d, func() {
+		printEnvNameDiff(stdout, d.Added, d.Changed, d.Removed)
+		if d.Unreadable {
+			_, _ = fmt.Fprintln(stdout, "warning: one revision snapshot is missing or unreadable, so the name comparison is partial")
+		}
+		if d.ChangedHidden {
+			_, _ = fmt.Fprintln(stdout, "changed values are not compared for API tokens")
+		}
+		if len(d.Added)+len(d.Changed)+len(d.Removed) == 0 && !d.Unreadable {
+			_, _ = fmt.Fprintln(stdout, "no differences in variable names")
+		}
+	})
 }

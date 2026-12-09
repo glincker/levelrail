@@ -1,0 +1,9 @@
+{
+  "title": "闲置应用",
+  "description": "在顾问统计窗口内没有收到请求的应用。让它们休眠可以释放内存，节省金额根据你的参考费率计算。",
+  "total": "如果全部休眠，每月约节省 {{amount}}",
+  "saving": "每月 {{amount}}",
+  "memory": "占用 {{memory}}",
+  "review": "查看建议",
+  "error": "无法加载闲置应用：{{message}}"
+}

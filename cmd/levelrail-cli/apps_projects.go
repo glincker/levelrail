@@ -299,6 +299,7 @@ Flags:
 func runAppsProjectsStop(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps projects stop", "print the result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsProjectsStopUsage(prog)) }
+	force := fs.Bool("force", false, "also stop apps their min_available budget would skip")
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -311,7 +312,7 @@ func runAppsProjectsStop(prog string, args []string, stdout, stderr io.Writer, l
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	result, err := client.StopProject(context.Background(), id)
+	result, err := client.StopProject(context.Background(), id, *force)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("stop project %q: %w", id, err))
 	}
@@ -327,12 +328,15 @@ Stops every app and database filed under the project: sets each one's
 suspended flag, the same effect "%[1]s apps stop"/"%[1]s databases stop"
 have individually, applied to the whole project at once. Never aborts on
 one failure; the result reports which resources succeeded and which
-failed.
+failed. Protected apps and apps their min_available budget would break are
+skipped with the reason. A database used by an app left running is skipped
+too, as is any database whose use by such an app cannot be ruled out.
 
 A project with databases also needs the write:sensitive ability; without it
 the request is refused with 403 and nothing changes.
 
 Flags:
+  --force                  stop past min_available (never app protection)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")
@@ -347,6 +351,7 @@ Flags:
 func runAppsProjectsRestart(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps projects restart", "print the restart result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsProjectsRestartUsage(prog)) }
+	force := fs.Bool("force", false, "also restart apps their min_available budget would skip")
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -359,7 +364,7 @@ func runAppsProjectsRestart(prog string, args []string, stdout, stderr io.Writer
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	result, err := client.RestartProject(context.Background(), id)
+	result, err := client.RestartProject(context.Background(), id, *force)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restart project %q: %w", id, err))
 	}
@@ -368,6 +373,9 @@ func runAppsProjectsRestart(prog string, args []string, stdout, stderr io.Writer
 		_, _ = fmt.Fprintf(stdout, "project %q: %d app(s) restart requested\n", id, result.RestartedCount)
 		if len(result.Failed) > 0 {
 			_, _ = fmt.Fprintf(stdout, "failed to restart: %s\n", strings.Join(result.Failed, ", "))
+		}
+		for _, s := range result.Skipped {
+			_, _ = fmt.Fprintf(stdout, "skipped %s: %s\n", s.Name, s.Reason)
 		}
 	})
 }
@@ -380,9 +388,11 @@ Forces every app filed under this project to have its running container
 recreated with no image change, the same "restart requested,
 reconcile is asynchronous" semantics "apps restart <name>" has for a
 single app. One app's restart failing does not stop the rest; the
-result lists which apps succeeded and which failed.
+result lists which apps succeeded and which failed. Protected apps and
+apps their min_available budget would break are skipped with the reason.
 
 Flags:
+  --force                  restart past min_available (never app protection)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")
@@ -447,6 +457,12 @@ func printProjectLifecycleResult(out io.Writer, id, verb string, result projectL
 	}
 	if len(result.FailedDatabases) > 0 {
 		_, _ = fmt.Fprintf(out, "failed databases: %s\n", strings.Join(result.FailedDatabases, ", "))
+	}
+	for _, s := range result.SkippedApps {
+		_, _ = fmt.Fprintf(out, "skipped %s: %s\n", s.Name, s.Reason)
+	}
+	for _, s := range result.SkippedDatabases {
+		_, _ = fmt.Fprintf(out, "skipped database %s: %s\n", s.Name, s.Reason)
 	}
 }
 

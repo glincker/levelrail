@@ -12,5 +12,21 @@
   "readOnly": "Necesitas el permiso de despliegue para cambiar un servicio",
   "actions": "Acciones",
   "scaleFailed": "No se pudo escalar este servicio.",
-  "restartFailed": "No se pudo reiniciar este servicio."
+  "restartFailed": "No se pudo reiniciar este servicio.",
+  "processes": {
+    "title": "Workers y versión",
+    "description": "Procesos en segundo plano creados a partir de la misma imagen. El próximo despliegue de app.yaml que declare processes volverá a definir las cantidades.",
+    "replicas": "Réplicas de {{name}}",
+    "stopped": "Detenido",
+    "release": "Comando de versión",
+    "retry": "Reintentar la versión",
+    "output": "Salida de la versión",
+    "status": {
+      "pending": "Pendiente",
+      "running": "En ejecución",
+      "succeeded": "Correcto",
+      "failed": "Fallido",
+      "skipped": "Omitido"
+    }
+  }
 }

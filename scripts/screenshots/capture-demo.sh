@@ -219,8 +219,20 @@ sed -e "s#__BASE_URL__#${BASE_URL}#g" -e "s#__OUT_DIR__#${OUT_DIR}#g" -e "s#__CH
 WAIT_FOR_JS="document.querySelector('main') !== null && !document.querySelector('[aria-busy=true], [data-slot=skeleton], .animate-pulse.bg-muted')"
 
 T_CAP0="$(date +%s)"
-CHUNKS="$(python3 "$SCRIPT_DIR/shard.py" "$BASE_CFG" "$SCRATCH_DIR/shots" "$SHOT_WORKERS" "$ONLY" "$WAIT_FLOOR_MS" "$WAIT_FOR_JS" "$THEMES")" \
-  || fail "could not build shot chunks (check ONLY and THEMES)"
+# stub_shots.py owns the views the demo account cannot read; the rest go to shot-scraper.
+STUB_NAMES=" $(python3 "$SCRIPT_DIR/stub_shots.py" names) "
+PAGE_ONLY=""
+for n in ${ONLY//,/ }; do
+  case "$STUB_NAMES" in
+    *" $n "*) ;;
+    *) PAGE_ONLY="${PAGE_ONLY:+$PAGE_ONLY,}$n" ;;
+  esac
+done
+CHUNKS=""
+if [ -z "$ONLY" ] || [ -n "$PAGE_ONLY" ]; then
+  CHUNKS="$(python3 "$SCRIPT_DIR/shard.py" "$BASE_CFG" "$SCRATCH_DIR/shots" "$SHOT_WORKERS" "$PAGE_ONLY" "$WAIT_FLOOR_MS" "$WAIT_FOR_JS" "$THEMES")" \
+    || fail "could not build shot chunks (check ONLY and THEMES)"
+fi
 CAPTURE_START="$(date +%s)"
 
 PIDS=()
@@ -237,7 +249,7 @@ done
 log "capturing ${#PIDS[@]} chunks in parallel (themes: $THEMES, workers per theme: $SHOT_WORKERS)"
 
 failed=0
-for idx in "${!PIDS[@]}"; do
+for ((idx = 0; idx < ${#PIDS[@]}; idx++)); do
   if ! wait "${PIDS[$idx]}"; then
     failed=1
     log "chunk ${NAMES[$idx]} failed:"
@@ -245,6 +257,8 @@ for idx in "${!PIDS[@]}"; do
   fi
 done
 [ "$failed" = "0" ] || fail "shot-scraper run failed"
+python3 "$SCRIPT_DIR/stub_shots.py" run "$BASE_URL" "$OUT_DIR" "$CHROME_JS" "$WAIT_FOR_JS" "$THEMES" "$ONLY" "$STATE_DARK" "$STATE_LIGHT" \
+  || fail "stubbed shot run failed"
 T_CAP="$(( $(date +%s) - T_CAP0 ))"
 
 # --- optimize ---------------------------------------------------------------------------

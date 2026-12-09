@@ -1,0 +1,8 @@
+{
+  "label": "运行手册",
+  "fieldLabel": "运行手册链接或备注",
+  "fieldPlaceholder": "https://wiki.example.com/runbooks/high-cpu",
+  "fieldHint": "会显示在通知和收件箱条目中，方便响应人员知道该怎么做。",
+  "tooLong": "运行手册最多 {{max}} 个字符。",
+  "open": "打开运行手册"
+}

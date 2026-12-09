@@ -243,7 +243,7 @@ func (r *DrillRunner) execute(ctx context.Context, d *store.BackupDrill, bh stor
 		d.Stage = DrillStageObject
 		return fmt.Errorf("backup has status %q: only a succeeded backup can be drilled", bh.Status)
 	}
-	dest, err := resolveTargetDestination(ctx, r.Store, r.Secrets, bh.TargetID)
+	dest, err := resolveCopyDestination(ctx, r.Store, r.Secrets, bh.TargetID)
 	if err != nil {
 		d.Stage = DrillStageObject
 		return err

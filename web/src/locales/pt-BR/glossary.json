@@ -1,0 +1,50 @@
+{
+  "learnMore": "Saiba mais",
+  "terms": {
+    "ingress": {
+      "label": "Ingress",
+      "body": "A porta de entrada: o proxy que recebe o tráfego web e o envia ao app certo."
+    },
+    "replica": {
+      "label": "Réplicas",
+      "body": "Cópias idênticas do seu app rodando lado a lado para dividir o tráfego e sobreviver a um reinício."
+    },
+    "volume": {
+      "label": "Volume",
+      "body": "Armazenamento que sobrevive ao container, então arquivos e dados continuam após um novo deploy."
+    },
+    "cert": {
+      "label": "Certificado",
+      "body": "O arquivo que comprova que o domínio é seu e permite que os navegadores usem HTTPS. Ele é renovado automaticamente."
+    },
+    "aRecord": {
+      "label": "DNS",
+      "body": "Registros DNS, como um registro A, apontam o nome do seu domínio para o endereço IP deste servidor."
+    },
+    "reconciler": {
+      "label": "Reconciliador",
+      "body": "O laço em segundo plano que compara o que você pediu com o que está rodando e corrige qualquer diferença."
+    },
+    "agent": {
+      "label": "Agent",
+      "body": "O pequeno programa em cada node que roda containers para o control plane e informa o resultado de volta."
+    },
+    "node": {
+      "label": "Node",
+      "body": "Um servidor que roda os seus apps. O control plane pode gerenciar um ou vários nodes."
+    },
+    "environment": {
+      "label": "Ambiente",
+      "body": "Um conjunto nomeado de apps e configurações, como produção ou staging, mantido separado dos demais."
+    },
+    "deployment": {
+      "label": "Deployment",
+      "body": "Uma implantação de uma nova versão do seu app: build, início, verificação de saúde e depois a troca do tráfego."
+    },
+    "rollback": {
+      "label": "Rollback",
+      "body": "Voltar para um deployment anterior quando o novo se comporta mal."
+    }
+  },
+  "seeInGlossary": "Ver no glossário"
+}

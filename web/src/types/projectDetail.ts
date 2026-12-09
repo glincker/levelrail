@@ -27,13 +27,16 @@ export interface ProjectLifecycleResult {
   succeeded_databases: string[]
   failed_apps?: string[]
   failed_databases?: string[]
+  skipped_apps?: { name: string; reason: string }[]
+  skipped_databases?: { name: string; reason: string }[]
 }
 
 // Wire type for POST /api/v1/projects/{id}/restart's response
 // (internal/api/project_restart.go's projectRestartResponse): which
-// apps a bulk restart succeeded or failed on.
+// apps a bulk restart succeeded, failed or was skipped on.
 export interface ProjectRestartResponse {
   restarted_count: number
   apps: string[]
   failed?: string[]
+  skipped?: { name: string; reason: string }[]
 }

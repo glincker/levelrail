@@ -132,6 +132,8 @@ func buildExplainTable() map[string]Explanation {
 			"Open the check details, then on the host apply the protect command as root and restart the service. Add swap or lower build concurrency. See Host protection in the docs.", "", KindManual),
 		ex("cpu", "The host processor is busy most of the time.", "Everything on the host slows down.",
 			"Open Resources to see which app uses the most, then lower its limit or move it to another node.", "", KindGuided),
+		ex("hardware_health", "The kernel reports a hardware fault, or an early sign of one, on this host.", "A failing disk, array or memory stick can lose data and take every app down.",
+			"Back up now, open the check details to see which part is affected, then ask your provider to check the hardware.", "", KindManual),
 		ex("disk_io_latency", "Writes to disk are slow.", "Every deploy and database on this host slows down, and freeing space does not help.",
 			"Press Fix on this check for the guided step. A terminal command is shown there as a second option.", "disk.io.latency", KindGuided),
 		ex("kernel_modules", "A kernel module that an installed app needs is not loaded on this host.", "The app can fail to start or lose a feature until the module is loaded.",

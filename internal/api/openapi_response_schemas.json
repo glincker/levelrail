@@ -112,6 +112,41 @@
       ],
       "type": "object"
     },
+    "AppHelperResource": {
+      "properties": {
+        "exit_code": {
+          "type": "integer"
+        },
+        "image": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oom_killed": {
+          "type": "boolean"
+        },
+        "replica": {
+          "type": "integer"
+        },
+        "restart_count": {
+          "type": "integer"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "replica",
+        "state"
+      ],
+      "type": "object"
+    },
     "AppListResource": {
       "properties": {
         "affinity": {
@@ -612,6 +647,15 @@
         },
         "health": {
           "$ref": "#/components/schemas/ServiceHealth"
+        },
+        "helpers": {
+          "items": {
+            "$ref": "#/components/schemas/AppHelperResource"
+          },
+          "type": "array"
+        },
+        "helpers_note": {
+          "type": "string"
         },
         "hooks": {
           "$ref": "#/components/schemas/ServiceHooks"

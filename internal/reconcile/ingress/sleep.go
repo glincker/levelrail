@@ -62,12 +62,14 @@ type sleepView struct {
 	asleep, stacked map[string]bool
 	// recent were woken within the wake window, so a backendless one still answers with its wake route.
 	recent map[string]bool
+	// enabled are apps with their own sleep setting.
+	enabled map[string]bool
 }
 
 // sleepingApps reads the sleep table once. Stack members come from what each
 // sleep recorded, so turning stack sleep off never strands a sleeping stack.
 func (c *Controller) sleepingApps(ctx context.Context, now time.Time, services []store.DesiredService) sleepView {
-	v := sleepView{asleep: map[string]bool{}, stacked: map[string]bool{}, recent: map[string]bool{}}
+	v := sleepView{asleep: map[string]bool{}, stacked: map[string]bool{}, recent: map[string]bool{}, enabled: map[string]bool{}}
 	if c.sleepSource == nil || c.wakeDial == "" {
 		return v
 	}
@@ -85,6 +87,7 @@ func (c *Controller) sleepingApps(ctx context.Context, now time.Time, services [
 		appOf[svc.Name] = svc.AppID
 	}
 	for _, r := range rows {
+		v.enabled[r.ServiceName] = true
 		switch {
 		case r.Sleeping:
 			v.asleep[r.ServiceName] = true

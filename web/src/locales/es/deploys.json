@@ -334,11 +334,20 @@
       "updated": "Tiempo de inactividad actualizado.",
       "errorTitle": "Falló el ajuste de suspensión",
       "holdUpdated": "Modo función actualizado.",
+      "modeUpdated": "Modo de suspensión actualizado.",
       "portWakeUpdated": "Reactivación por puerto actualizada.",
-      "ignoreUpdated": "Rutas ignoradas actualizadas."
+      "ignoreUpdated": "Rutas ignoradas actualizadas.",
+      "screenUpdated": "Pantalla de reactivación actualizada.",
+      "profileApplied": "Preajuste aplicado."
+    },
+    "mode": {
+      "title": "Modo de suspensión",
+      "help": "Profundo elimina los contenedores y libera su memoria. Siesta los pausa: se reactivan casi al instante y no usan CPU. Una aplicación en siesta solo libera su memoria si el host tiene swap; sin swap, la conserva. Otras aplicaciones que llaman a una aplicación en siesta por la red privada esperan hasta su propio tiempo de espera.",
+      "deep": "Profundo",
+      "nap": "Siesta"
     },
     "holdLabel": "Retener solicitudes mientras se reactiva (modo función)",
-    "holdHelp": "Una solicitud que llega mientras la aplicación está suspendida espera a que arranque y luego se reproduce, en lugar de mostrar una página de reactivación. Útil para llamadas de API.",
+    "holdHelp": "Una solicitud que llega mientras la aplicación está suspendida espera a que arranque y luego se reproduce. Útil para llamadas de API; también aplica los límites de función.",
     "holdAriaLabel": "Retener solicitudes mientras se reactiva",
     "badgeAsleep": "Suspendida",
     "fleetTitle": "Aplicaciones suspendidas",
@@ -408,6 +417,23 @@
       "remove": "Quitar {{path}}",
       "addLabel": "Ruta a ignorar",
       "add": "Agregar"
+    },
+    "screen": {
+      "title": "Pantalla de reactivación",
+      "auto": "Automático",
+      "never": "Nunca",
+      "always": "Siempre",
+      "help": {
+        "auto": "El navegador del visitante espera a la aplicación y luego carga la página. Los arranques lentos muestran en su lugar una página de reactivación.",
+        "never": "Las cargas de página esperan a la aplicación real. Las demás solicitudes esperan brevemente y luego se les pide que lo reintenten.",
+        "always": "El navegador recibe la página de reactivación de inmediato y se recarga hasta que la aplicación está lista."
+      }
+    },
+    "profiles": {
+      "title": "Preajustes",
+      "help": "La aplicación de producción hace siesta y nunca muestra la pantalla de reactivación. La aplicación interna se suspende en profundidad y muestra la página de reactivación.",
+      "production": "Aplicación de producción",
+      "internal": "Aplicación interna"
     }
   },
   "releaseNotes": {
@@ -551,7 +577,7 @@
   "rolloutPolicy": {
     "title": "Presupuesto de actualización progresiva",
     "infoLabel": "Acerca del presupuesto de actualización progresiva",
-    "infoBody": "Los valores son un número o un porcentaje, como 1 o 25%. Deja un campo vacío para usar el valor del servidor.",
+    "infoBody": "Los campos de réplicas admiten una cantidad o un porcentaje, como 1 o 25%. Los campos de tiempo admiten una duración, como 30s o 10m. Deja un campo vacío para usar el valor del servidor.",
     "hint": "Cuántas réplicas pueden añadirse o no estar disponibles mientras se despliega una versión nueva. Mismo bloque que rollout en app.yaml.",
     "max_surge": "Máx. extra",
     "max_unavailable": "Máx. no disponibles",
@@ -567,8 +593,14 @@
     "error": {
       "format": "Usa un número entero o un porcentaje, como 1 o 25%.",
       "percent": "El porcentaje debe estar entre 0% y 100%.",
-      "bothZero": "Surge máximo e indisponibles máximos no pueden ser 0 a la vez, el despliegue nunca avanzaría."
-    }
+      "bothZero": "Surge máximo e indisponibles máximos no pueden ser 0 a la vez, el despliegue nunca avanzaría.",
+      "duration": "Usa una duración, como 30s o 10m."
+    },
+    "progress_deadline": "Plazo de progreso",
+    "min_ready": "Tiempo mínimo listo",
+    "drain_delay": "Retraso de drenaje",
+    "durationPlaceholder": "p. ej. 30s o 10m",
+    "durationFormat": "Una duración (30s, 10m)"
   },
   "page": {
     "title": "Despliegues",
@@ -1008,5 +1040,49 @@
       "not_restored_yet": "Aún sin recuperar",
       "window_too_short": "Periodo demasiado corto"
     }
+  },
+  "whatChanged": {
+    "title": "Qué cambió",
+    "packages": "Paquetes",
+    "packagesSummary": "{{added}} añadidos, {{removed}} quitados, {{changed}} modificados",
+    "packagesCut": "Las listas están truncadas, así que los recuentos son un mínimo.",
+    "noPackageChanges": "Sin cambios de paquetes.",
+    "imageSize": "Tamaño de la imagen",
+    "imageSizeValue": "de {{from}} a {{to}} ({{delta}})",
+    "migrations": "Migraciones",
+    "nothing": "Nada más cambió que esta vista pueda mostrar."
+  },
+  "retry": {
+    "line": "Reintento automático {{attempt}} de {{max}}",
+    "reason": "tras {{reason}}",
+    "in": "reintentando {{when}}",
+    "cancel": "Cancelar reintento"
+  },
+  "drift": {
+    "check": "Comprobar desviación",
+    "badge_one": "Con desviación: {{count}} cambio",
+    "badge_other": "Con desviación: {{count}} cambios",
+    "none": "Sin desviación",
+    "failed": "No se pudo comprobar la desviación"
+  },
+  "promoteAll": {
+    "button": "Promover todo",
+    "title": "Promover de {{from}} a {{to}}",
+    "description": "Despliega las imágenes de cada aplicación del entorno de origen en su equivalente del destino.",
+    "loading": "Cargando vista previa",
+    "nothing": "Nada que promover, el destino ya coincide.",
+    "needsApproval": "El destino está protegido, así que cada aplicación espera aprobación.",
+    "includeEnv": "Copiar también {{count}} claves de variables de entorno distintas",
+    "confirm": "Confirmo la promoción a {{to}}",
+    "run": "Promover",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "done_one": "{{count}} aplicación promovida.",
+    "done_other": "{{count}} aplicaciones promovidas.",
+    "pending_one": "{{count}} pendiente de aprobación",
+    "pending_other": "{{count}} pendientes de aprobación",
+    "batch": "Lote {{id}}",
+    "approve": "Aprobar lote",
+    "approved": "Lote aprobado"
   }
 }

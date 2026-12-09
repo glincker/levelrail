@@ -1,0 +1,88 @@
+{
+  "tip": {
+    "label": "Más información",
+    "learnMore": "Saber más",
+    "about": "Acerca de {{label}}"
+  },
+  "resources": {
+    "summary": "Resumen de recursos",
+    "replicas": "Réplicas",
+    "limits": "Límites",
+    "labels": "Etiquetas",
+    "tips": {
+      "scale": "Las réplicas reparten el tráfico. Más réplicas añaden capacidad y sobreviven a un reinicio del contenedor, con un coste proporcional.",
+      "limits": "Topes fijos de CPU y memoria para cada contenedor. Un contenedor que alcanza su tope de memoria se reinicia.",
+      "autoscale": "Añade o quita réplicas cuando la CPU o la memoria se mantienen por encima o por debajo de los objetivos que configure.",
+      "sleep": "Suspende la aplicación tras un periodo de inactividad y la despierta con la siguiente solicitud, así que las aplicaciones inactivas no cuestan nada.",
+      "budget": "Un tope de gasto mensual. Lo que ocurre al llegar al tope (avisar o detener) depende de usted.",
+      "labels": "Etiquetas libres de clave y valor. Úselas para agrupar aplicaciones, filtrar listas y hacer seguimiento del coste."
+    }
+  },
+  "static": {
+    "disk": "Disco",
+    "files": "Archivos",
+    "updated": "Actualizado",
+    "published": "Publicado",
+    "unpublished": "No publicado",
+    "loadFailed": "No se pudo cargar el sitio.",
+    "noContainer": "Sin contenedor, así que no hay CPU ni memoria. Aquí importan el almacenamiento y el tráfico.",
+    "score": "Revisión del sitio",
+    "failing_one": "{{count}} comprobación fallida",
+    "failing_other": "{{count}} comprobaciones fallidas",
+    "warning_one": "{{count}} aviso",
+    "warning_other": "{{count}} avisos",
+    "allPassing": "Todas las comprobaciones se superan"
+  },
+  "health": {
+    "summary": "Resumen de salud",
+    "score": "Preparación para producción",
+    "scoreTip": "Una línea por área: despliegues, alertas, dominios y TLS, secretos y copias de seguridad. Lo que no se supera aparece primero.",
+    "readiness": "Readiness",
+    "liveness": "Liveness",
+    "probeOn": "Activa",
+    "probeOff": "Inactiva",
+    "probes": "Sondas",
+    "probesTip": "Readiness controla el cambio de un despliegue. Liveness reinicia un contenedor bloqueado. Startup mantiene liveness desactivado hasta que termine un arranque lento. Cada una es una solicitud HTTP, una conexión TCP o un comando ejecutado dentro del contenedor.",
+    "categories": "Comprobaciones",
+    "pass": "Superada",
+    "warn": "Aviso",
+    "fail": "Fallida",
+    "unavailable": "Aún no hay datos de salud",
+    "setUp": "Configurar sondas",
+    "reference": "Referencia de comprobaciones de salud",
+    "morePresets": "Más rutas",
+    "fewerPresets": "Menos rutas"
+  },
+  "quick": {
+    "label": "Accesos rápidos de estado de la aplicación",
+    "health": "Salud",
+    "healthScore": "Salud {{score}}",
+    "healthPass": "Salud correcta",
+    "failing_one": "{{count}} comprobación fallida",
+    "failing_other": "{{count}} comprobaciones fallidas",
+    "warning_one": "{{count}} aviso",
+    "warning_other": "{{count}} avisos",
+    "resources": "Recursos",
+    "cpu": "CPU {{value}}%",
+    "disk": "Disco {{size}}",
+    "domains": "Dominios",
+    "domainCount_one": "{{count}} dominio",
+    "domainCount_other": "{{count}} dominios",
+    "noDomains": "Añadir un dominio",
+    "deploys": "Despliegues",
+    "deployLatest": "Despliegue {{status}}",
+    "noDeploys": "Todavía no hay despliegues",
+    "deployStatus": {
+      "running": "en ejecución",
+      "succeeded": "correcto",
+      "failed": "fallido",
+      "held": "retenido",
+      "awaiting_approval": "pendiente de aprobación",
+      "superseded": "reemplazado",
+      "queued": "en cola",
+      "canceled": "cancelado",
+      "refused": "rechazado",
+      "pending": "pendiente"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -36,9 +37,9 @@ export function AppScrapedMetricsCard({ appName }: { appName: string }) {
             <label className="sr-only" htmlFor="scraped-metric">
               {t('appScrape.metric')}
             </label>
-            <select
+            <NativeSelect
               id="scraped-metric"
-              className="h-8 rounded-lg border border-border bg-background px-2 text-sm"
+
               value={metric}
               onChange={(e) => setMetric(e.target.value)}
             >
@@ -48,13 +49,13 @@ export function AppScrapedMetricsCard({ appName }: { appName: string }) {
                   {n}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
             <label className="sr-only" htmlFor="scraped-range">
               {t('appScrape.range')}
             </label>
-            <select
+            <NativeSelect
               id="scraped-range"
-              className="h-8 rounded-lg border border-border bg-background px-2 text-sm"
+
               value={range}
               onChange={(e) => setRange(Number(e.target.value) as RangeHours)}
             >
@@ -63,7 +64,7 @@ export function AppScrapedMetricsCard({ appName }: { appName: string }) {
                   {t('appScrape.hours', { count: h })}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
         )}
       </div>

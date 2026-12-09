@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
@@ -60,10 +61,10 @@ export function RuntimeCategoryNav({
         <label htmlFor={selectId} className="sr-only">
           {t('toolbar.jumpLabel')}
         </label>
-        <select
+        <NativeSelect
           id={selectId}
           value={active ?? ''}
-          className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-full"
           onChange={(e) => {
             const next = counts.find((c) => c.category === e.target.value)
             onSelect(next?.category)
@@ -77,7 +78,7 @@ export function RuntimeCategoryNav({
               {t(`categories.${c.category}`)} ({c.count})
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
     </>
   )

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -98,5 +99,38 @@ func TestSleepHistoryRecordsAndServes(t *testing.T) {
 	rt.handleAppSleepHistory(br, bad)
 	if br.Code != http.StatusBadRequest {
 		t.Errorf("bad since = %d", br.Code)
+	}
+}
+
+func TestSleepSettingChangesAreRecorded(t *testing.T) {
+	rt, db, _ := newSafetyRouter(t, stubResolver{digest: newDigest})
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "nginx:1", Port: 80, Domains: []string{"web.example.com"}, Resources: &store.ServiceResources{MemoryBytes: 512 << 20}}); err != nil {
+		t.Fatal(err)
+	}
+	for _, body := range []string{`{"idle_minutes":30}`, `{"idle_minutes":45,"mode":"nap","waking_screen":"always","ignore_paths":["/healthz"]}`, `{"idle_minutes":45}`} {
+		if rec := sleepPut(t, rt.handleSetAppSleep, body); rec.Code != http.StatusOK {
+			t.Fatalf("put %s = %d %s", body, rec.Code, rec.Body)
+		}
+	}
+	events, err := db.ListSleepEvents(ctx, "web", time.Time{}, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	counts := map[string]int{}
+	var detail string
+	for _, e := range events {
+		counts[e.Kind]++
+		if e.Kind == store.SleepEventChanged {
+			detail = e.Detail
+		}
+	}
+	if counts[store.SleepEventEnabled] != 1 || counts[store.SleepEventChanged] != 1 {
+		t.Fatalf("event kinds = %v", counts)
+	}
+	for _, want := range []string{"idle minutes: 45", "mode: nap", "waking screen: always", "ignored paths: /healthz"} {
+		if !strings.Contains(detail, want) {
+			t.Errorf("detail %q lacks %q", detail, want)
+		}
 	}
 }

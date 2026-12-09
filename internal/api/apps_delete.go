@@ -218,6 +218,9 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 			rt.logger.Warn("api: delete app: remove trace ingest token failed", slog.String("error", err.Error()), slog.String("name", name))
 		}
 	}
+	if soft == nil {
+		rt.dropAppSourceMaps(ctx, name)
+	}
 	if vdb, ok := rt.vitalsDB(); ok {
 		if err := rt.vitalsRuntime().dropApp(ctx, vdb, name); err != nil {
 			rt.logger.Warn("api: delete app: drop buffered vitals failed", slog.String("error", err.Error()), slog.String("name", name))

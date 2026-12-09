@@ -61,7 +61,7 @@ func certsVolumeName(dbName string) string { return "db-" + dbName + "-certs" }
 // container create (reconcileEngine's own doc comment on why): the
 // volume is stable across replacements, so nothing here ever needs to
 // run again for the same database.
-func (c *Controller) provisionCerts(ctx context.Context, dbName string, material *TLSMaterial) error {
+func (c *Controller) provisionCerts(ctx context.Context, dbName, engine string, material *TLSMaterial) error {
 	volName := certsVolumeName(dbName)
 	id, err := createCertsHelper(ctx, c.runtime, volName, []string{"sleep", "300"})
 	if err != nil {
@@ -71,7 +71,7 @@ func (c *Controller) provisionCerts(ctx context.Context, dbName string, material
 		_ = c.runtime.Remove(context.Background(), id, true)
 	}()
 
-	archive, err := tlsTarArchive(material)
+	archive, err := tlsTarArchive(material, tlsOwner(engine))
 	if err != nil {
 		return fmt.Errorf("database/%s: provision tls certs: %w", dbName, err)
 	}
@@ -120,11 +120,11 @@ func randomCertsHelperSuffix() (string, error) {
 
 // tlsTarArchive tar-encodes material's cert and key so extracting it
 // (tar -xf - -C, run as root inside the helper container) lands the key
-// file at mode 0600 owned by dbTLSUID/dbTLSGID: standard tar behavior
+// file at mode 0600 owned by owner: standard tar behavior
 // preserves a header's numeric Uid/Gid when the extracting process is
 // root, which is exactly what Postgres's own private-key permission
 // check requires (see this file's doc comment on dbTLSUID).
-func tlsTarArchive(material *TLSMaterial) (*bytes.Buffer, error) {
+func tlsTarArchive(material *TLSMaterial, owner int) (*bytes.Buffer, error) {
 	buf := &bytes.Buffer{}
 	tw := tar.NewWriter(buf)
 	entries := []struct {
@@ -141,8 +141,8 @@ func tlsTarArchive(material *TLSMaterial) (*bytes.Buffer, error) {
 			Name: e.name,
 			Mode: e.mode,
 			Size: int64(len(e.data)),
-			Uid:  dbTLSUID,
-			Gid:  dbTLSGID,
+			Uid:  owner,
+			Gid:  owner,
 		}
 		if err := tw.WriteHeader(hdr); err != nil {
 			return nil, fmt.Errorf("write tar header for %q: %w", e.name, err)

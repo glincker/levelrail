@@ -5,7 +5,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Switch } from '@/components/ui/switch'
-import { IDLE_PRESETS, isValidIdleMinutes } from '../../lib/sleepState'
+import {
+  IDLE_PRESETS,
+  isValidIdleMinutes,
+  SLEEP_PROFILES,
+  WAKING_SCREENS,
+  wakingScreenOf,
+} from '../../lib/sleepState'
 import type { AppSleep, SleepUpdate } from '../../queries/appSleep'
 
 type Patch = Partial<Omit<SleepUpdate, 'idle_minutes'>> & {
@@ -110,7 +116,7 @@ function IgnorePaths({
   )
 }
 
-/** SleepSettingsForm edits the idle time, request holding, port wake and ignored paths of an enabled app. */
+/** SleepSettingsForm edits the idle time, sleep mode, waking screen, function mode, port wake and ignored paths of an enabled app. */
 export function SleepSettingsForm({
   sleep,
   pending,
@@ -126,6 +132,7 @@ export function SleepSettingsForm({
   const customValue = Number(custom)
   const customValid = isValidIdleMinutes(customValue, sleep.idle_limits)
   const portWake = sleep.port_wake
+  const screen = wakingScreenOf(sleep)
   return (
     <div className="space-y-3">
       <div className="space-y-2">
@@ -147,7 +154,7 @@ export function SleepSettingsForm({
               onSave({ idle_minutes: m }, t('appSleep.toast.updated'))
             }}
           />
-          <label className="space-y-1 text-xs text-muted-foreground">
+          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
             {t('appSleep.minutesLabel', {
               min: sleep.idle_limits.min_minutes,
               max: sleep.idle_limits.max_minutes,
@@ -175,6 +182,69 @@ export function SleepSettingsForm({
           </Button>
         </div>
       </div>
+      <Setting
+        title={t('appSleep.profiles.title')}
+        help={t('appSleep.profiles.help')}
+      >
+        <div className="flex flex-wrap justify-end gap-2">
+          {SLEEP_PROFILES.map((p) => {
+            const active =
+              sleep.settings.mode === p.mode && screen === p.waking_screen
+            return (
+              <Button
+                key={p.id}
+                type="button"
+                size="sm"
+                variant={active ? 'secondary' : 'outline'}
+                aria-pressed={active}
+                disabled={pending}
+                onClick={() =>
+                  onSave(
+                    { mode: p.mode, waking_screen: p.waking_screen },
+                    t('appSleep.toast.profileApplied'),
+                  )
+                }
+              >
+                {t(`appSleep.profiles.${p.id}`)}
+              </Button>
+            )
+          })}
+        </div>
+      </Setting>
+      <Setting title={t('appSleep.mode.title')} help={t('appSleep.mode.help')}>
+        <SegmentedControl
+          aria-label={t('appSleep.mode.title')}
+          value={sleep.settings.mode}
+          disabled={pending}
+          options={(['deep', 'nap'] as const).map((m) => ({
+            value: m,
+            label: t(`appSleep.mode.${m}`),
+          }))}
+          onValueChange={(v) =>
+            onSave(
+              { mode: v === 'nap' ? 'nap' : 'deep' },
+              t('appSleep.toast.modeUpdated'),
+            )
+          }
+        />
+      </Setting>
+      <Setting
+        title={t('appSleep.screen.title')}
+        help={t(`appSleep.screen.help.${screen}`)}
+      >
+        <SegmentedControl
+          aria-label={t('appSleep.screen.title')}
+          value={screen}
+          disabled={pending}
+          options={WAKING_SCREENS.map((v) => ({
+            value: v,
+            label: t(`appSleep.screen.${v}`),
+          }))}
+          onValueChange={(v) =>
+            onSave({ waking_screen: v }, t('appSleep.toast.screenUpdated'))
+          }
+        />
+      </Setting>
       <Setting title={t('appSleep.holdLabel')} help={t('appSleep.holdHelp')}>
         <Switch
           checked={hold}

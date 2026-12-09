@@ -1,8 +1,9 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBrand } from '../hooks/useBrand'
 import { cliCommand } from '../lib/cliCommand'
 import { isDesktopShell, requestDesktopSignIn } from '../lib/sessionLinkHash'
+import { DESKTOP_ANSWER_WAIT_MS } from '../lib/signInTimings'
 import { CopyLine, LockedOutDialog } from './LockedOutDialog'
 import { Button } from './ui/button'
 
@@ -22,18 +23,43 @@ export function SignInOtherWays({
   const brand = useBrand()
   const panelId = useId()
   const [terminalOpen, setTerminalOpen] = useState(false)
+  const [desktop, setDesktop] = useState<'idle' | 'waiting' | 'silent'>('idle')
+  useEffect(() => {
+    if (desktop !== 'waiting') {
+      return
+    }
+    const id = window.setTimeout(() => {
+      setDesktop('silent')
+    }, DESKTOP_ANSWER_WAIT_MS)
+    return () => {
+      window.clearTimeout(id)
+    }
+  }, [desktop])
   const server = `--api-url ${window.location.origin}`
   return (
     <div className="space-y-2">
       {isDesktopShell() ? (
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full"
-          onClick={requestDesktopSignIn}
-        >
-          {t('otherWays.desktop')}
-        </Button>
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={desktop === 'waiting'}
+            onClick={() => {
+              setDesktop('waiting')
+              requestDesktopSignIn()
+            }}
+          >
+            {t('otherWays.desktop')}
+          </Button>
+          <p
+            role="status"
+            className="text-center text-xs text-muted-foreground"
+          >
+            {desktop === 'waiting' ? t('otherWays.desktopWaiting') : null}
+            {desktop === 'silent' ? t('otherWays.desktopSilent') : null}
+          </p>
+        </>
       ) : null}
       <div
         role="group"

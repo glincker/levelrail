@@ -459,7 +459,7 @@
     }
   },
   "volumeGrow": {
-    "title": "Grow volume",
+    "title": "Размер и рост",
     "size": "Requested size",
     "placeholder": "20G",
     "check": "Check free disk",
@@ -467,7 +467,12 @@
     "noFit": "Does not fit",
     "used": "Used {{value}}",
     "free": "Node free {{value}}",
-    "growth": "Needs {{value}}"
+    "growth": "Needs {{value}}",
+    "chart": "Размер тома",
+    "usedLabel": "Занято",
+    "range": "Период",
+    "grew": "Прирост на {{value}} за этот период",
+    "shrank": "Уменьшение на {{value}} за этот период"
   },
   "volumeFiles": {
     "title": "Файлы",
@@ -789,5 +794,24 @@
       "off": "Off",
       "every": "Every {{every}}"
     }
+  },
+  "posture": {
+    "title": "Состояние восстановления",
+    "description": "Во что обошлась бы авария сегодня, по вашим бэкапам и учениям по восстановлению.",
+    "rpo": "Данные под риском (RPO)",
+    "rto": "Время восстановления (RTO)",
+    "rpoHint": "Возраст самого старого из последних бэкапов по всем ресурсам.",
+    "rtoHint": "Самое долгое измеренное учение по восстановлению.",
+    "notMeasured": "Пока не измерено",
+    "overTarget_one": "{{count}} ресурс превышает целевое значение",
+    "overTarget_few": "{{count}} ресурса превышают целевое значение",
+    "overTarget_many": "{{count}} ресурсов превышают целевое значение",
+    "overTarget_other": "{{count}} ресурсов превышают целевое значение",
+    "unprotected_one": "{{count}} ресурс без бэкапа",
+    "unprotected_few": "{{count}} ресурса без бэкапа",
+    "unprotected_many": "{{count}} ресурсов без бэкапа",
+    "unprotected_other": "{{count}} ресурсов без бэкапа",
+    "targetsHint": "Задайте цели в настройках: backups.target_rpo_hours и backups.target_rto_minutes.",
+    "loadFailed": "Не удалось загрузить состояние восстановления."
   }
 }

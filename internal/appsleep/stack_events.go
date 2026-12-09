@@ -30,6 +30,10 @@ func SleepRecorded(ctx context.Context, sleep interface {
 		if err == nil && measure != nil {
 			u := measure(ctx, svc)
 			e.MemoryBytes, e.CPUPercent = u.MemoryBytes, u.CPUPercent
+			// A nap keeps memory until a reclaim measures what it freed.
+			if naps(ctx, sleep, name, m) {
+				e.MemoryBytes = nil
+			}
 		}
 		events = append(events, e)
 	}

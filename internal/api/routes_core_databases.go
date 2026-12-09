@@ -78,6 +78,12 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/saved-queries", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListDatabaseSavedQueries))
 	mux.HandleFunc("POST /api/v1/databases/{name}/saved-queries", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleSaveDatabaseQuery))
 	mux.HandleFunc("DELETE /api/v1/databases/{name}/saved-queries/{id}", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleDeleteDatabaseSavedQuery))
+	// Watches one of your saved queries on an interval and alerts when its first cell meets a condition.
+	mux.HandleFunc("PUT /api/v1/databases/{name}/saved-queries/{id}/watch", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handlePutDatabaseQueryWatch))
+	// Stops watching a saved query and clears its alert state. Only the watch owner or an administrator may.
+	mux.HandleFunc("DELETE /api/v1/databases/{name}/saved-queries/{id}/watch", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleDeleteDatabaseQueryWatch))
+	// Lists your watched saved queries of a database with their state, never the statement. Administrators see all.
+	mux.HandleFunc("GET /api/v1/databases/{name}/query-watches", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListDatabaseQueryWatches))
 
 	// Resource right-sizing, the database counterpart to
 	// GET /apps/{name}/resource-recommendation above

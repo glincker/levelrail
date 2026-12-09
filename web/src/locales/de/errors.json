@@ -59,6 +59,19 @@
     "ignore": "Ignorieren",
     "reopen": "Wieder öffnen",
     "updated": "Issue aktualisiert.",
-    "updateFailed": "Das Issue konnte nicht aktualisiert werden."
+    "updateFailed": "Das Issue konnte nicht aktualisiert werden.",
+    "mapped": "Source Map",
+    "mappedFrom": "Minifiziert als {{position}}",
+    "noSourceMap": "Minifizierter Code ohne Source Map für {{files}}. Laden Sie die Maps dieses Release aus Ihrer Build-Ausgabe hoch:",
+    "noRelease": "Dieses Ereignis hat kein Release. Legen Sie eines in Ihrem SDK fest, damit Source Maps zugeordnet werden können."
+  },
+  "sourceMaps": {
+    "title": "Source Maps",
+    "missing": "Keine Maps für Release {{release}}",
+    "loadError": "Source Maps konnten nicht geladen werden: {{message}}",
+    "emptyTitle": "Keine Source Maps hochgeladen",
+    "emptyBody": "Führen Sie dies im Projekt aus, mit dem Release, das Ihr SDK meldet.",
+    "files_one": "{{count}} Datei",
+    "files_other": "{{count}} Dateien"
   }
 }

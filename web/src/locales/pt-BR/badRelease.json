@@ -1,0 +1,44 @@
+{
+  "title": "Encontrar a release com problema",
+  "find": "Comparar releases",
+  "again": "Comparar novamente",
+  "comparing": "Comparando releases",
+  "strip": "Releases, da mais antiga para a mais recente",
+  "firstBad": "Primeira com problema",
+  "live": "no ar",
+  "details": "Detalhes da release {{release}}",
+  "notes_one": "{{count}} nota",
+  "notes_other": "{{count}} notas",
+  "status": {
+    "found": "Uma release claramente piorou",
+    "recovered": "Piorou, e uma release posterior parece boa de novo",
+    "none_worse": "Nenhuma release está claramente pior",
+    "not_enough_data": "Dados insuficientes para dizer"
+  },
+  "verdict": {
+    "good": "Boa",
+    "worse": "Pior",
+    "not_enough_data": "Dados insuficientes"
+  },
+  "signal": {
+    "restarts": "Reinícios",
+    "errorGroups": "Novos grupos de erro",
+    "errorRate": "Taxa de 5xx",
+    "p95": "Latência p95",
+    "failedDeploys": "Deploys com falha",
+    "perHour": "{{value}} por hora",
+    "ms": "{{value}} ms",
+    "noData": "sem dados",
+    "crashLoop": "loop de falhas",
+    "oom": "sem memória"
+  },
+  "rollback": {
+    "button": "Fazer rollback para {{target}}",
+    "title": "Fazer rollback desta release?",
+    "consequence": "A release {{target}} é reimplantada pelo mesmo gate de prontidão.",
+    "confirm": "Fazer rollback",
+    "pending": "Fazendo rollback",
+    "started": "Rollback iniciado.",
+    "awaiting": "O rollback aguarda aprovação."
+  }
+}

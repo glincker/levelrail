@@ -76,7 +76,8 @@
     "summaryDone": "Listo: {{done}} iniciados, {{skipped}} omitidos, {{blocked}} bloqueados.",
     "failed": "No se pudo previsualizar ni aplicar la acción.",
     "restartToast": "Reiniciando {{count}} aplicaciones",
-    "redeployToast": "Volviendo a desplegar {{count}} aplicaciones"
+    "redeployToast": "Volviendo a desplegar {{count}} aplicaciones",
+    "force": "Incluir también las apps que quedarían por debajo de su mínimo de réplicas disponibles (las protegidas se siguen omitiendo)"
   },
   "status": {
     "ok": "Cambiado",
@@ -217,5 +218,19 @@
         "error": "Error"
       }
     }
+  },
+  "projectRestart": {
+    "button": "Reiniciar todo",
+    "pending": "Reiniciando...",
+    "none": "No hay apps que reiniciar en este proyecto.",
+    "started": "Apps reiniciándose: {{restarted}}",
+    "failed": "Apps reiniciándose: {{restarted}}. Con errores: {{names}}",
+    "skippedTitle": "Se omitieron algunas apps",
+    "skippedDescription": "Estas apps siguen en marcha. Reiniciar de todos modos ignora los presupuestos de disponibilidad, nunca la protección de la app.",
+    "force": "Reiniciar de todos modos",
+    "stopSkippedDescription": "Estos siguen en marcha. Detener de todos modos ignora los presupuestos de disponibilidad, nunca la protección de la app.",
+    "stopForce": "Detener de todos modos",
+    "stopSkippedTitle": "Algunos recursos siguen en marcha",
+    "skippedDatabase": "Base de datos {{name}}"
   }
 }

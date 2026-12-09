@@ -101,6 +101,9 @@ func (t Target) TableStructure(ctx context.Context, schema, table string) (Struc
 	if t.Dialect == DialectPostgres {
 		return t.postgresStructure(ctx, schema, table)
 	}
+	if t.Dialect == DialectClickHouse {
+		return t.clickhouseStructure(ctx, schema, table)
+	}
 	return t.mysqlStructure(ctx, schema, table)
 }
 

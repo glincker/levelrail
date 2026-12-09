@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowDownGlassIcon,
@@ -36,9 +37,9 @@ export function LogRuleRow({
     <li className="grid grid-cols-1 gap-3 rounded-lg border border-border p-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-end">
       <label className="space-y-1 text-xs text-muted-foreground">
         {t('rules.kind')}
-        <select
+        <NativeSelect
           value={rule.kind}
-          className="block h-8 w-full rounded-lg border border-input bg-transparent px-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
+          className="block w-full"
           onChange={(e) => {
             onChange({ ...rule, kind: e.target.value as LogRuleKind })
           }}
@@ -48,7 +49,7 @@ export function LogRuleRow({
               {t(`kinds.${k}`)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1 text-xs text-muted-foreground">

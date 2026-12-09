@@ -290,6 +290,11 @@
       "label": "Datenbank hat lang laufende Abfragen",
       "description": "Löst aus, solange Anweisungen länger als der Schwellenwert laufen.",
       "action": "Öffnen Sie die aktiven Abfragen und brechen Sie diese ab oder optimieren Sie sie."
+    },
+    "query_watch": {
+      "label": "Bedingung für beobachtete Abfrage",
+      "description": "Wird ausgelöst, solange eine beobachtete gespeicherte Abfrage ihre Bedingung für die erste Zelle der ersten Zeile erfüllt.",
+      "action": "Öffnen Sie die Datenbankkonsole, prüfen Sie die beobachtete Abfrage und ihre aktuelle Zahl, dann korrigieren Sie die Daten oder ändern Sie die Beobachtung."
     }
   },
   "budgetThreshold": {

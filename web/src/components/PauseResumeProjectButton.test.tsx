@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PauseResumeProjectButton } from './PauseResumeProjectButton'
+import { AllI18n } from '@/test/allI18n'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 function requestUrlOf(input: RequestInfo | URL): string {
@@ -22,9 +23,11 @@ function fakeJsonResponse(body: unknown, status = 200): Response {
 function renderButton() {
   const queryClient = createTestQueryClient()
   render(
-    <QueryClientProvider client={queryClient}>
-      <PauseResumeProjectButton id="proj_1" name="demo" />
-    </QueryClientProvider>,
+    <AllI18n>
+      <QueryClientProvider client={queryClient}>
+        <PauseResumeProjectButton id="proj_1" name="demo" />
+      </QueryClientProvider>
+    </AllI18n>,
   )
 }
 
@@ -65,6 +68,30 @@ describe('PauseResumeProjectButton', () => {
     const [url, init] = fetchMock.mock.calls[0]!
     expect(requestUrlOf(url)).toBe('/api/v1/projects/proj_1/stop')
     expect((init as RequestInit).method).toBe('POST')
+  })
+
+  it('lists skipped databases next to skipped apps', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          fakeJsonResponse({
+            succeeded_apps: [],
+            succeeded_databases: [],
+            skipped_apps: [{ name: 'main', reason: 'app is protected' }],
+            skipped_databases: [{ name: 'main', reason: 'used by main' }],
+          }),
+        ),
+      ),
+    )
+    renderButton()
+
+    await user.click(screen.getByRole('button', { name: /stop project/i }))
+
+    expect(await screen.findByText('Database main')).toBeInTheDocument()
+    expect(screen.getByText('used by main')).toBeInTheDocument()
+    expect(screen.getByText('app is protected')).toBeInTheDocument()
   })
 
   it('posts to the start endpoint when "Start project" is clicked', async () => {

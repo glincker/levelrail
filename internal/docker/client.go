@@ -394,6 +394,7 @@ func toContainerState(s container.Summary) *ContainerState {
 		ImageID:  s.ImageID,
 		Created:  created,
 		Running:  s.State == "running",
+		Paused:   s.State == "paused",
 		Health:   healthFromStatus(s.Status),
 		Ports:    observedPorts(s.Ports),
 		Labels:   s.Labels,
@@ -589,6 +590,10 @@ func (c *Client) countNetworks(ctx context.Context) int {
 // ErrNetworkInUse means a network was kept because a container this
 // platform does not manage is still attached to it.
 var ErrNetworkInUse = errors.New("network has containers attached that this platform does not manage")
+
+// ErrNodeSlow marks a lookup that a remote node did not answer in time: a
+// transient state the caller retries, never a verdict on the app.
+var ErrNodeSlow = errors.New("agent: node is not answering in time")
 
 // IsNetworkInUse reports whether err is ErrNetworkInUse, also after the
 // agent transport flattened it to a string.

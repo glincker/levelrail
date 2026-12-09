@@ -16,17 +16,30 @@ import {
 import { InfoTip } from './kit'
 
 type Field = keyof RolloutPolicy
-const FIELDS: Field[] = ['max_surge', 'max_unavailable', 'min_available']
+const DURATION_FIELDS: Field[] = [
+  'progress_deadline',
+  'min_ready',
+  'drain_delay',
+]
+const FIELDS: Field[] = [
+  'max_surge',
+  'max_unavailable',
+  'min_available',
+  ...DURATION_FIELDS,
+]
 
 const MAX_PERCENT = 100
 const VALUE_PATTERN = /^\d+%?$/
+const DURATION_PATTERN = /^(0|(\d+(\.\d+)?(ns|us|ms|s|m|h))+)$/
 
-type FieldError = 'format' | 'percent' | null
+type FieldError = 'format' | 'percent' | 'duration' | null
 
-// Mirrors the server rules: a non-negative integer, or a percent from 0% to 100%.
-function checkValue(raw: string): FieldError {
+// Mirrors the server rules: a count or percent, or a non-negative duration.
+function checkValue(field: Field, raw: string): FieldError {
   const v = raw.trim()
   if (v === '') return null
+  if (DURATION_FIELDS.includes(field))
+    return DURATION_PATTERN.test(v) ? null : 'duration'
   if (!VALUE_PATTERN.test(v)) return 'format'
   if (v.endsWith('%') && Number(v.slice(0, -1)) > MAX_PERCENT) return 'percent'
   return null
@@ -47,7 +60,7 @@ function PolicyForm({
   const [draft, setDraft] = useState<RolloutPolicy>(initial)
   const [baseline, setBaseline] = useState<RolloutPolicy>(initial)
   const busy = save.isPending || reset.isPending
-  const errors = FIELDS.map((f) => checkValue(draft[f] ?? ''))
+  const errors = FIELDS.map((f) => checkValue(f, draft[f] ?? ''))
   const bothZero =
     isZeroValue(draft.max_surge ?? '') &&
     isZeroValue(draft.max_unavailable ?? '')
@@ -68,7 +81,8 @@ function PolicyForm({
     const trimmed: RolloutPolicy = {}
     for (const f of FIELDS) {
       const v = (draft[f] ?? '').trim()
-      if (v) trimmed[f] = v
+      // An empty timing field is sent so the server clears it.
+      if (v || DURATION_FIELDS.includes(f)) trimmed[f] = v
     }
     save.mutate(trimmed, {
       onSuccess: () => {
@@ -96,6 +110,7 @@ function PolicyForm({
       <div className="flex flex-wrap items-start gap-3">
         {FIELDS.map((f, i) => {
           const err = errors[i]
+          const duration = DURATION_FIELDS.includes(f)
           return (
             <div key={f} className="space-y-1">
               <Label htmlFor={`rollout-${f}`}>{t(`rolloutPolicy.${f}`)}</Label>
@@ -103,7 +118,11 @@ function PolicyForm({
                 id={`rollout-${f}`}
                 className="w-28"
                 value={draft[f] ?? ''}
-                placeholder={t('rolloutPolicy.placeholder')}
+                placeholder={t(
+                  duration
+                    ? 'rolloutPolicy.durationPlaceholder'
+                    : 'rolloutPolicy.placeholder',
+                )}
                 disabled={busy}
                 aria-invalid={err !== null}
                 aria-describedby={`rollout-${f}-msg`}
@@ -120,7 +139,11 @@ function PolicyForm({
               >
                 {err
                   ? t(`rolloutPolicy.error.${err}`)
-                  : t('rolloutPolicy.format')}
+                  : t(
+                      duration
+                        ? 'rolloutPolicy.durationFormat'
+                        : 'rolloutPolicy.format',
+                    )}
               </p>
             </div>
           )

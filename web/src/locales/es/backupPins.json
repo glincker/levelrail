@@ -1,0 +1,10 @@
+{
+  "pin": "Conservar siempre",
+  "unpin": "Liberar",
+  "pinHint": "Las copias fijadas nunca se podan ni se eliminan",
+  "unpinHint": "Fijada: la retención y la eliminación omiten esta copia",
+  "pinnedToast": "Copia fijada. La retención nunca la eliminará.",
+  "unpinnedToast": "Copia liberada. La retención vuelve a aplicarse.",
+  "pinFailed": "No se pudo fijar la copia.",
+  "unpinFailed": "No se pudo liberar la copia."
+}

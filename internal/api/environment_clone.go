@@ -134,7 +134,7 @@ func (rt *Router) handleEnvironmentClonePreview(w http.ResponseWriter, r *http.R
 		}
 		apps = append(apps, environmentCloneAppPreview{
 			SourceApp:             svc.Name,
-			SuggestedNewName:      suggestClonedAppName(svc.Name, newName),
+			SuggestedNewName:      defaultClonedAppName(svc, newName),
 			Image:                 svc.Image,
 			EnvVarCount:           len(svc.Env),
 			SecretEnvKeys:         store.SecretEnvNames(svc.SecretEnv),
@@ -302,8 +302,39 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: clone environment: resolve app names failed", err, slog.String("id", id))
 		return
 	}
+	stacks, memberConflicts, stackConflicts, err := rt.planClonedStacks(r.Context(), source, req.NewEnvironmentName, newNames, overrides)
+	if errors.Is(err, errInvalidClonedName) {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: clone environment: resolve compose app names failed", err, slog.String("id", id))
+		return
+	}
+	conflicts = append(conflicts, memberConflicts...)
 	if len(conflicts) > 0 {
 		writeError(w, http.StatusConflict, "app name conflicts: "+strings.Join(conflicts, "; ")+"; specify apps[].new_name to resolve")
+		return
+	}
+	if len(stackConflicts) > 0 {
+		writeError(w, http.StatusConflict, "compose app name conflicts: "+strings.Join(stackConflicts, "; ")+"; choose another environment name")
+		return
+	}
+	// Every new name is locked up front in one sorted pass, so two clones never wait on each other.
+	defer lockCloneNames(newNames, stacks)()
+	created, err := rt.createClonedStacks(r.Context(), stacks, env.ProjectID)
+	cloned := false
+	defer func() {
+		if !cloned {
+			rt.dropEmptyClonedStacks(context.WithoutCancel(r.Context()), created)
+		}
+	}()
+	if errors.Is(err, errAppNameTaken) {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: clone environment: create compose apps failed", err, slog.String("id", id))
 		return
 	}
 
@@ -335,7 +366,7 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 				return
 			}
 		}
-		final, err := rt.cloneOneApp(r.Context(), svc, newName, newEnvID, domains, req.CopySecretValues)
+		final, err := rt.cloneOneApp(r.Context(), svc, newName, stacks[composeAppOf(svc)], newEnvID, domains, req.CopySecretValues)
 		if err == nil {
 			err = rt.copyEnvironmentDomainSets(r.Context(), newName, extraSets)
 		}
@@ -345,7 +376,7 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 				writeError(w, http.StatusConflict, domainTaken.Error())
 				return
 			}
-			if errors.Is(err, errAppNameTaken) {
+			if errors.Is(err, errAppNameTaken) || errors.Is(err, errCloneVolumeHeld) {
 				writeError(w, http.StatusConflict, err.Error())
 				return
 			}
@@ -355,6 +386,7 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		results = append(results, environmentCloneAppResult{SourceApp: svc.Name, NewApp: newName, Image: final.Image})
 	}
 
+	cloned = true
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusCreated, environmentCloneResultResource{
 		Environment:        toEnvironmentResource(newEnv),
@@ -398,7 +430,7 @@ func (rt *Router) resolveClonedAppNames(ctx context.Context, source []store.Desi
 	var conflicts []string
 
 	for _, svc := range source {
-		newName := suggestClonedAppName(svc.Name, newEnvironmentName)
+		newName := defaultClonedAppName(svc, newEnvironmentName)
 		if o, ok := overrides[svc.Name]; ok && o.NewName != "" {
 			newName = o.NewName
 		}
@@ -483,17 +515,23 @@ func (rt *Router) cloneEnvironmentSharedEnv(ctx context.Context, sourceEnvID, ne
 // recordPlainDeployAttempt/nudgeReconciler does (nudgeReconciler itself
 // is called once by the caller after every app in the batch is done, not
 // once per app).
-func (rt *Router) cloneOneApp(ctx context.Context, source store.DesiredService, newName, newEnvID string, domains []string, copySecretValues bool) (store.DesiredService, error) {
-	// Serialized with deleteApp so a same-name delete cannot wipe the secrets copied below.
-	defer lockAppName(newName)()
+func (rt *Router) cloneOneApp(ctx context.Context, source store.DesiredService, newName string, stack clonedStack, newEnvID string, domains []string, copySecretValues bool) (store.DesiredService, error) {
+	// The caller holds lockAppName(newName), so a same-name delete cannot wipe the secrets copied below.
 	if err := rt.appNameFree(ctx, newName); err != nil {
 		return store.DesiredService{}, err
 	}
 	desired := cloneDesiredService(source, newName, domains)
+	siblings := stack.siblings
+	if siblings == nil {
+		siblings = map[string]string{}
+	}
+	desired.Volumes = cloneServiceVolumes(source, newName, siblings)
+	// Members of one new App row may share a volume; the store rule refuses any other holder.
+	desired.AppID = stack.appID
 	if other, err := rt.cloneVolumeConflict(ctx, desired); err != nil {
 		return store.DesiredService{}, fmt.Errorf("check volume owners: %w", err)
 	} else if other != "" {
-		return store.DesiredService{}, fmt.Errorf("a volume of %q is also held by app %q", newName, other)
+		return store.DesiredService{}, fmt.Errorf("%w: a volume of %q is also held by app %q", errCloneVolumeHeld, newName, other)
 	}
 
 	if st, msg := rt.checkServiceImageRepo(ctx, desired); st != 0 {
@@ -537,8 +575,10 @@ func (rt *Router) cloneOneApp(ctx context.Context, source store.DesiredService, 
 	if err := rt.apps.SetServiceExecEnabled(ctx, newName, source.ExecEnabled); err != nil {
 		return store.DesiredService{}, fmt.Errorf("set exec enabled: %w", err)
 	}
-	if _, err := rt.ensureAppLinked(ctx, newName, newName); err != nil {
-		return store.DesiredService{}, fmt.Errorf("link app: %w", err)
+	if stack.appID == "" {
+		if _, err := rt.ensureAppLinked(ctx, newName, newName); err != nil {
+			return store.DesiredService{}, fmt.Errorf("link app: %w", err)
+		}
 	}
 
 	if copySecretValues && rt.secrets != nil {
@@ -676,7 +716,7 @@ func cloneDesiredService(source store.DesiredService, newName string, domains []
 		Egress:               egress,
 		Tolerations:          append(json.RawMessage(nil), source.Tolerations...),
 		Affinity:             append(json.RawMessage(nil), source.Affinity...),
-		Volumes:              cloneServiceVolumes(source, newName),
+		Volumes:              cloneServiceVolumes(source, newName, nil),
 		BindMounts:           append([]store.ServiceBindMount(nil), source.BindMounts...),
 		Labels:               labels,
 		Strategy:             source.Strategy,
@@ -694,28 +734,195 @@ func cloneBind(v string) string {
 }
 
 // cloneServiceVolumes rewrites source's own Docker volume names for
-// newName: ServiceVolume.Name is already resolved/prefixed
-// ("app-"+serviceName+"-"+logicalName, see store.ServiceVolumeDockerName's
-// own doc comment), so a straight copy would silently point the clone at
-// the source's own volumes instead of new, empty ones. This produces
-// fresh (empty) volume names; it never copies volume *data* -- that's
-// deliberately out of scope, matching this whole operation cloning
-// config, not state.
-func cloneServiceVolumes(source store.DesiredService, newName string) []store.ServiceVolume {
+// newName, so the clone never points at the source's volumes; it copies
+// no data. siblings maps the members cloned along with source to their
+// new names; nil keeps a volume a sibling owns as it is (a canary reads
+// the same data as the release it shadows).
+func cloneServiceVolumes(source store.DesiredService, newName string, siblings map[string]string) []store.ServiceVolume {
 	if len(source.Volumes) == 0 {
 		return nil
 	}
-	oldPrefix := "app-" + source.Name + "-"
-	newPrefix := "app-" + newName + "-"
 	out := make([]store.ServiceVolume, len(source.Volumes))
 	for i, v := range source.Volumes {
-		name := v.Name
-		if strings.HasPrefix(name, oldPrefix) {
-			name = newPrefix + strings.TrimPrefix(name, oldPrefix)
+		switch newOwner, cloned := siblings[v.Owner]; {
+		case v.Owner == "" || v.Owner == source.Name:
+			v.Name, v.Owner = renameServiceVolume(v.Name, source.Name, newName), ""
+		case siblings == nil:
+		case cloned && newOwner != "":
+			v.Name, v.Owner = renameServiceVolume(v.Name, v.Owner, newOwner), newOwner
+		default:
+			// The owner stays behind, so the copy gets its own empty volume instead of its data.
+			logical := strings.TrimPrefix(v.Name, store.ServiceVolumeName(v.Owner, ""))
+			v.Name, v.Owner = store.ServiceVolumeName(newName, logical), ""
 		}
-		out[i] = store.ServiceVolume{Name: name, ContainerPath: v.ContainerPath}
+		out[i] = v
 	}
 	return out
+}
+
+func renameServiceVolume(name, from, to string) string {
+	if logical, ok := strings.CutPrefix(name, store.ServiceVolumeName(from, "")); ok {
+		return store.ServiceVolumeName(to, logical)
+	}
+	return name
+}
+
+// errCloneVolumeHeld marks a cloned volume name another app already holds.
+var errCloneVolumeHeld = errors.New("volume already held by another app")
+
+// clonedStack is the new App row the members of one compose app join, with
+// each source member's new name.
+type clonedStack struct {
+	appID    string
+	siblings map[string]string
+}
+
+// composeAppOf is the compose app svc belongs to, or "" for a single-service app.
+func composeAppOf(svc store.DesiredService) string {
+	if svc.AppID == "" || svc.AppID == svc.Name {
+		return ""
+	}
+	return svc.AppID
+}
+
+// defaultClonedAppName keeps the stack-service naming for a compose member,
+// so the copy reads and exports as a member of the new stack.
+func defaultClonedAppName(svc store.DesiredService, newEnvironmentName string) string {
+	if stack := composeAppOf(svc); stack != "" {
+		if key, ok := strings.CutPrefix(svc.Name, stack+"-"); ok && key != "" {
+			return suggestClonedAppName(stack, newEnvironmentName) + "-" + key
+		}
+	}
+	return suggestClonedAppName(svc.Name, newEnvironmentName)
+}
+
+// planClonedStacks names one new App row per source compose app. memberConflicts
+// can be fixed with apps[].new_name, stackConflicts only with another environment name.
+func (rt *Router) planClonedStacks(ctx context.Context, source []store.DesiredService, newEnvironmentName string, newNames map[string]string, overrides map[string]environmentCloneAppInput) (stacks map[string]clonedStack, memberConflicts, stackConflicts []string, err error) {
+	stacks = map[string]clonedStack{}
+	for _, svc := range source {
+		stack := composeAppOf(svc)
+		if stack == "" {
+			continue
+		}
+		cs, ok := stacks[stack]
+		if !ok {
+			cs = clonedStack{appID: suggestClonedAppName(stack, newEnvironmentName), siblings: map[string]string{}}
+			stacks[stack] = cs
+		}
+		cs.siblings[svc.Name] = newNames[svc.Name]
+		// Aliases and depends_on resolve as "<app>-<service>", so a member keeps its service key.
+		if key, ok := strings.CutPrefix(svc.Name, stack+"-"); ok && key != "" && overrides[svc.Name].NewName != "" {
+			if want := cs.appID + "-" + key; overrides[svc.Name].NewName != want {
+				return nil, nil, nil, fmt.Errorf("%w: apps[].new_name for compose service %q must be %q, so its services still reach each other", errInvalidClonedName, svc.Name, want)
+			}
+		}
+	}
+	members := make(map[string]string, len(newNames))
+	for src, n := range newNames {
+		members[n] = src
+	}
+	keys := make([]string, 0, len(stacks))
+	for k := range stacks {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, stack := range keys {
+		name := stacks[stack].appID
+		if err := spec.ValidateServiceName(name); err != nil {
+			return nil, nil, nil, fmt.Errorf("%w: compose app %q: %s", errInvalidClonedName, stack, err.Error())
+		}
+		if src, clash := members[name]; clash {
+			memberConflicts = append(memberConflicts, fmt.Sprintf("the copy of %q would take the name %q of the copy of compose app %q", src, name, stack))
+			continue
+		}
+		taken, err := rt.clonedStackNameTaken(ctx, name)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		if taken {
+			stackConflicts = append(stackConflicts, fmt.Sprintf("an app named %q already exists (copy of compose app %q)", name, stack))
+		}
+	}
+	return stacks, memberConflicts, stackConflicts, nil
+}
+
+func (rt *Router) clonedStackNameTaken(ctx context.Context, name string) (bool, error) {
+	if _, err := rt.apps.GetDesiredService(ctx, name); err == nil {
+		return true, nil
+	} else if !errors.Is(err, store.ErrServiceNotFound) {
+		return false, err
+	}
+	if taken, err := rt.stackNameTaken(ctx, name); err != nil || taken {
+		return taken, err
+	}
+	if _, err := rt.appGroups.GetAppByName(ctx, name); err == nil {
+		return true, nil
+	} else if !errors.Is(err, store.ErrAppNotFound) {
+		return false, err
+	}
+	return false, nil
+}
+
+// lockCloneNames locks every new app and compose app name once, in sorted order.
+func lockCloneNames(newNames map[string]string, stacks map[string]clonedStack) func() {
+	names := make([]string, 0, len(newNames)+len(stacks))
+	for _, n := range newNames {
+		names = append(names, n)
+	}
+	for _, cs := range stacks {
+		names = append(names, cs.appID)
+	}
+	sort.Strings(names)
+	names = slices.Compact(names)
+	unlocks := make([]func(), 0, len(names))
+	for _, n := range names {
+		unlocks = append(unlocks, lockAppName(n))
+	}
+	return func() {
+		for i := len(unlocks) - 1; i >= 0; i-- {
+			unlocks[i]()
+		}
+	}
+}
+
+// createClonedStacks saves each new App row; the caller holds every name. It
+// returns the rows it saved, even on error, so the caller can drop them.
+func (rt *Router) createClonedStacks(ctx context.Context, stacks map[string]clonedStack, projectID string) ([]string, error) {
+	names := make([]string, 0, len(stacks))
+	for _, cs := range stacks {
+		names = append(names, cs.appID)
+	}
+	sort.Strings(names)
+	var created []string
+	now := time.Now().UTC().Format(time.RFC3339)
+	for _, name := range names {
+		taken := rt.appNameFree(ctx, name)
+		if errors.Is(taken, errAppNameTaken) {
+			return created, fmt.Errorf("%w: compose app %q; choose another environment name", errAppNameTaken, name)
+		} else if taken != nil {
+			return created, taken
+		}
+		if held, err := rt.clonedStackNameTaken(ctx, name); err != nil {
+			return created, err
+		} else if held {
+			return created, fmt.Errorf("%w: compose app %q; choose another environment name", errAppNameTaken, name)
+		}
+		if err := rt.appGroups.SaveApp(ctx, store.App{ID: name, Name: name, ProjectID: projectID, CreatedAt: now, UpdatedAt: now}); err != nil {
+			return created, fmt.Errorf("save app %q: %w", name, err)
+		}
+		created = append(created, name)
+	}
+	return created, nil
+}
+
+// dropEmptyClonedStacks removes the App rows a failed clone saved, unless a service joined one.
+func (rt *Router) dropEmptyClonedStacks(ctx context.Context, created []string) {
+	for _, id := range created {
+		if _, err := rt.appGroups.DeleteAppIfOrphaned(ctx, id); err != nil {
+			slog.Warn("api: clone environment: drop unused compose app", slog.String("app", id), slog.Any("err", err))
+		}
+	}
 }
 
 var slugInvalidChars = regexp.MustCompile(`[^a-z0-9-]+`)

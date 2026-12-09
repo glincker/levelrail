@@ -99,6 +99,7 @@ export function useDeployActions({
     deployImage,
     buildPending: triggerBuild.isPending,
     imagePending: triggerDeploy.isPending,
+    imageError: triggerDeploy.error,
     pending: triggerBuild.isPending || triggerDeploy.isPending,
   }
 }

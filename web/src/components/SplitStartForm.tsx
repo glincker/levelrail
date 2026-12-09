@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -11,9 +12,6 @@ import {
 } from '../queries/splitTesting'
 
 const DEFAULT_WEIGHT = 20
-const SELECT_CLASS =
-  'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground'
-
 type SourceKind = Exclude<SplitVariantInput['kind'], never>
 
 /** SplitStartForm picks one variant and its share; production keeps the rest. */
@@ -71,20 +69,20 @@ export function SplitStartForm({ appName }: { appName: string }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1 text-xs text-muted-foreground">
           {t('start.kind')}
-          <select
-            className={SELECT_CLASS}
+          <NativeSelect
+            className="w-full"
             value={kind}
             onChange={(e) => setKind(e.target.value as SourceKind)}
           >
             <option value="branch">{t('start.kindBranch')}</option>
             <option value="release">{t('start.kindRelease')}</option>
-          </select>
+          </NativeSelect>
         </label>
         {kind === 'branch' ? (
           <label className="space-y-1 text-xs text-muted-foreground">
             {t('start.branch')}
-            <select
-              className={SELECT_CLASS}
+            <NativeSelect
+              className="w-full"
               value={branch}
               onChange={(e) => setBranch(e.target.value)}
             >
@@ -94,7 +92,7 @@ export function SplitStartForm({ appName }: { appName: string }) {
                   {d.branch}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
             {ready.length === 0 && !branches.isPending ? (
               <span className="block text-xs text-muted-foreground">
                 {t('start.noBranches')}

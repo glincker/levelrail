@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
@@ -95,20 +96,19 @@ export function CancelSupersededPopover({
       ) : (
         <>
           {!selected && options.length > 1 && (
-            <select
+            <NativeSelect
               aria-label={t('supersededPopover.appLabel')}
               value={app}
               onChange={(e) => {
                 setPicked(e.target.value)
               }}
-              className="h-8 rounded-md border border-border bg-background px-2 text-sm"
             >
               {options.map((o) => (
                 <option key={o} value={o}>
                   {o}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           )}
           <AppSetting key={app} app={app} />
         </>

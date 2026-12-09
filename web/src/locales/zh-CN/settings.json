@@ -2805,7 +2805,9 @@
         "title": "其他检查",
         "description": "此控制平面报告的其他检查。"
       }
-    }
+    },
+    "download": "下载诊断信息",
+    "downloadFailed": "无法生成诊断包：{{error}}"
   },
   "firewallRules": {
     "liveStatus": "实时防火墙状态",
@@ -3677,7 +3679,8 @@
       "no_backup": "未找到成功的备份",
       "backup_too_old": "最新备份已超过时效限制",
       "engine_keeps_no_data": "不在磁盘上保存数据"
-    }
+    },
+    "estimate": "根据过往恢复演练，预计恢复时间约为 {{time}}。"
   },
   "iacExport": {
     "title": "导出",

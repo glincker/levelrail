@@ -106,6 +106,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("node_disk_budget", doctorGroupHost, rt.doctorCheckNodeDiskBudget),
 		one("build_cache_budget", doctorGroupHost, rt.doctorCheckBuildCacheBudget),
 		one("unit_protection", doctorGroupHost, func(ctx context.Context) doctorCheckResource { return rt.doctorCheckUnitProtection(ctx, time.Now()) }),
+		one("hardware_health", doctorGroupHost, rt.doctorCheckHardware),
 		one("cpu", doctorGroupHost, func(context.Context) doctorCheckResource { return rt.doctorCheckCPU() }),
 		one("disk_io_latency", doctorGroupHost, func(context.Context) doctorCheckResource { return rt.doctorCheckDiskIOLatency() }),
 		one("database", doctorGroupHost, rt.doctorCheckDatabase),

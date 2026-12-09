@@ -119,18 +119,23 @@ func toIngressSettingsResource(s store.IngressSettings) ingressSettingsResource 
 	}
 }
 
-// ingressSettingsUpdate is the PUT body: the resource plus a pointer shadow
-// of the toggle, so a client that omits it leaves the stored value alone.
+// ingressSettingsUpdate is the PUT body: the resource plus pointer shadows of
+// every writable field.
 type ingressSettingsUpdate struct {
 	ingressSettingsResource
-	FallbackDomainsEnabled *bool `json:"fallback_domains_enabled"`
-	// Pointer shadows: a client that omits them leaves the stored value alone.
-	PublicHTTPSPort       *int    `json:"public_https_port"`
-	TLSTerminatedUpstream *bool   `json:"tls_terminated_upstream"`
-	AppsBaseDomain        *string `json:"apps_base_domain"`
-	DNSCNAMETarget        *string `json:"dns_cname_target"`
-	DNSTTLSeconds         *int    `json:"dns_ttl_seconds"`
-	DNSProxied            *bool   `json:"dns_proxied"`
+	// A client that omits a field leaves the stored value alone.
+	PrimaryDomain          *string `json:"primary_domain"`
+	ACMEEnabled            *bool   `json:"acme_enabled"`
+	ACMEEmail              *string `json:"acme_email"`
+	ACMEDirectoryURL       *string `json:"acme_directory_url"`
+	HSTSEnabled            *bool   `json:"hsts_enabled"`
+	FallbackDomainsEnabled *bool   `json:"fallback_domains_enabled"`
+	PublicHTTPSPort        *int    `json:"public_https_port"`
+	TLSTerminatedUpstream  *bool   `json:"tls_terminated_upstream"`
+	AppsBaseDomain         *string `json:"apps_base_domain"`
+	DNSCNAMETarget         *string `json:"dns_cname_target"`
+	DNSTTLSeconds          *int    `json:"dns_ttl_seconds"`
+	DNSProxied             *bool   `json:"dns_proxied"`
 }
 
 // handleGetIngressSettings handles GET /api/v1/settings/ingress: the
@@ -227,6 +232,30 @@ func validateIngressSettingsRequest(req ingressSettingsResource) error {
 	return nil
 }
 
+// mergeIngressRequest overlays the fields present in upd on the stored row.
+func mergeIngressRequest(prev store.IngressSettings, upd ingressSettingsUpdate) ingressSettingsResource {
+	req := ingressSettingsResource{
+		PrimaryDomain: prev.PrimaryDomain, ACMEEnabled: prev.ACMEEnabled, ACMEEmail: prev.ACMEEmail,
+		ACMEDirectoryURL: prev.ACMEDirectoryURL, HSTSEnabled: prev.HSTSEnabled,
+	}
+	if upd.PrimaryDomain != nil {
+		req.PrimaryDomain = *upd.PrimaryDomain
+	}
+	if upd.ACMEEnabled != nil {
+		req.ACMEEnabled = *upd.ACMEEnabled
+	}
+	if upd.ACMEEmail != nil {
+		req.ACMEEmail = *upd.ACMEEmail
+	}
+	if upd.ACMEDirectoryURL != nil {
+		req.ACMEDirectoryURL = *upd.ACMEDirectoryURL
+	}
+	if upd.HSTSEnabled != nil {
+		req.HSTSEnabled = *upd.HSTSEnabled
+	}
+	return req
+}
+
 // handleUpdateIngressSettings handles PUT /api/v1/settings/ingress: the
 // single most blast-radius-heavy settings change this control plane
 // exposes short of node management itself, since ACMEEnabled changes
@@ -261,14 +290,22 @@ func (rt *Router) handleUpdateIngressSettings(w http.ResponseWriter, r *http.Req
 		writeZoneError(w, msg, zones)
 		return
 	}
-	req := upd.ingressSettingsResource
-	if err := validateIngressSettingsRequest(req); err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+	prev, err := rt.ingressSettings.GetIngressSettings(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: update ingress settings: get settings failed", err)
 		return
+	}
+	req := mergeIngressRequest(prev, upd)
+	// Only a change to these fields is checked, so an unrelated save never fails on stored values.
+	if upd.PrimaryDomain != nil || upd.ACMEEnabled != nil || upd.ACMEEmail != nil {
+		if err := validateIngressSettingsRequest(req); err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
 	}
 
 	primaryDomain := strings.TrimSpace(req.PrimaryDomain)
-	if primaryDomain != "" {
+	if upd.PrimaryDomain != nil && primaryDomain != "" {
 		owner, err := rt.primaryDomainOwner(r.Context(), primaryDomain)
 		if err != nil {
 			rt.internalError(w, "api: update ingress settings: check domain conflict", err)
@@ -288,10 +325,9 @@ func (rt *Router) handleUpdateIngressSettings(w http.ResponseWriter, r *http.Req
 		ACMEDirectoryURL: strings.TrimSpace(req.ACMEDirectoryURL),
 		HSTSEnabled:      req.HSTSEnabled,
 	}
-	prev, prevErr := rt.ingressSettings.GetIngressSettings(r.Context())
 	if upd.FallbackDomainsEnabled != nil {
 		settings.FallbackDomainsDisabled = !*upd.FallbackDomainsEnabled
-	} else if prevErr == nil {
+	} else {
 		settings.FallbackDomainsDisabled = prev.FallbackDomainsDisabled
 	}
 	settings.PublicHTTPSPort = prev.PublicHTTPSPort
@@ -316,9 +352,7 @@ func (rt *Router) handleUpdateIngressSettings(w http.ResponseWriter, r *http.Req
 	if upd.DNSProxied != nil {
 		settings.DNSProxied = *upd.DNSProxied
 	}
-	if prevErr == nil {
-		rt.purgeOnIssuerChange(r.Context(), prev, settings)
-	}
+	rt.purgeOnIssuerChange(r.Context(), prev, settings)
 	if upd.AppsBaseDomain != nil && settings.AppsBaseDomain != prev.AppsBaseDomain {
 		if taken, err := rt.isStatusPageHost(r.Context(), settings.AppsBaseDomain); err != nil {
 			rt.internalError(w, "api: update ingress settings: check status page host", err)

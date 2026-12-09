@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react'
 
 /** Native select styled like Input; keeps the compact forms keyboard friendly. */
-export const FIELD_CLASS =
-  'h-8 rounded-md border border-border bg-background px-2 text-sm'
-
 /** Wraps a control so a disabled state still explains itself on hover. */
 export function Reason({
   why,

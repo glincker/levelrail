@@ -11,8 +11,8 @@ the database container. Credentials never reach the browser and are never
 logged.
 
 Supported engines: Postgres, MySQL, and MariaDB (schema, table data, SQL),
-and Redis, KeyDB, and Dragonfly (read-only key browser). MongoDB and
-ClickHouse are not supported yet.
+ClickHouse (schema, table data, read-only SQL), and Redis, KeyDB, and
+Dragonfly (read-only key browser). MongoDB is not supported yet.
 
 ## Explorer
 
@@ -48,6 +48,13 @@ turn on **Allow writes**, then type the database name to confirm. Each
 statement then runs in its own committed transaction and is recorded in the
 audit log with its fingerprint (never its text or results). Write mode is off
 again whenever the page is reloaded.
+
+### ClickHouse
+
+The ClickHouse console is read-only for everyone, with no write mode. It
+accepts one `SELECT`, `SHOW`, `DESCRIBE`, or `EXPLAIN` statement with row,
+time, size, and memory limits. Comments, `SETTINGS`, `FORMAT`, the `system`
+database, and functions that reach files or other servers are rejected.
 
 ## CLI
 

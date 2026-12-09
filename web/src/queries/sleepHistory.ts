@@ -8,7 +8,7 @@ import type { IdleLimits, SleepSavings } from './appSleep'
 import { pollMs } from '@/lib/pollTier'
 
 export type SleepEventKind =
-  'slept' | 'woke' | 'enabled' | 'disabled' | 'wake_failed'
+  'slept' | 'woke' | 'enabled' | 'disabled' | 'wake_failed' | 'changed'
 
 export interface SleepEvent {
   id: number

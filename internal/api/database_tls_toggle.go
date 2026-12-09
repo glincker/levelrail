@@ -51,7 +51,7 @@ func (rt *Router) databaseTLSMode(ctx context.Context, name string) string {
 	return mode
 }
 
-// handleSetDatabaseTLSEnabled handles PUT /api/v1/databases/{name}/tls: switches server TLS for MySQL, MariaDB, MongoDB, Redis, Valkey and KeyDB.
+// handleSetDatabaseTLSEnabled handles PUT /api/v1/databases/{name}/tls: switches server TLS for the engines store.DatabaseTLSToggleable reports.
 func (rt *Router) handleSetDatabaseTLSEnabled(w http.ResponseWriter, r *http.Request) {
 	var req databaseTLSToggleRequest
 	if err := decodeJSONBody(r, &req); err != nil {
@@ -68,7 +68,7 @@ func (rt *Router) handleSetDatabaseTLSEnabled(w http.ResponseWriter, r *http.Req
 		return
 	}
 	if !store.DatabaseTLSToggleable(d.Engine) {
-		writeError(w, http.StatusBadRequest, "TLS can be switched for MySQL, MariaDB, MongoDB, Redis, Valkey and KeyDB databases only")
+		writeError(w, http.StatusBadRequest, "TLS can be switched for MySQL, MariaDB, MongoDB, Redis, Valkey, KeyDB, ClickHouse, Meilisearch, Qdrant and Typesense databases only")
 		return
 	}
 	if req.Mode != "" && req.Mode != store.DatabaseTLSModeOptional {

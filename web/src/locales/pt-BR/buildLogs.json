@@ -1,0 +1,20 @@
+{
+  "cacheMiss": {
+    "title": "Por que o cache falhou",
+    "body": "O primeiro passo a perder o cache na etapa {{stage}} foi {{step}}. {{cause}}",
+    "cause": {
+      "base_changed": "A image base mudou, então cada passo seguinte foi refeito. Fixe o digest da image base para controlar quando isso acontece.",
+      "arg_changed": "Um argumento de build mudou. Os passos que o leem não podem reutilizar o cache.",
+      "source_changed": "Os arquivos copiados para a image mudaram. Copie primeiro apenas o que a instalação precisa, e o restante depois dela.",
+      "copy_before_install": "Um COPY anterior mudou antes da instalação rodar. Copie apenas o lockfile e o manifesto antes do passo de instalação.",
+      "earlier_step_changed": "Um passo anterior mudou, o que invalida todos os passos seguintes.",
+      "step_changed": "O próprio passo ou as suas entradas mudaram."
+    }
+  },
+  "logSearch": {
+    "allTime": "Buscar em todo o período",
+    "allTimeActive": "Buscando em todo o período",
+    "backToHour": "Voltar para a última hora",
+    "hint": "Mostrando a última hora para uma primeira busca rápida."
+  }
+}

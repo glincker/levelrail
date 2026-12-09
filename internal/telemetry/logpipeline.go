@@ -160,6 +160,34 @@ func PreviewPipeline(rules []PipelineRule, lines []string) ([]PreviewLine, error
 	return out, nil
 }
 
+// FilterEntries applies rules to lines read outside the collector, joining
+// multiline records per stream first so drop and redact see what it would.
+func FilterEntries(rules []PipelineRule, entries []LogEntry) ([]LogEntry, error) {
+	p, err := compilePipeline(rules)
+	if err != nil {
+		return nil, err
+	}
+	records := make([]LogEntry, 0, len(entries))
+	open := map[string]int{}
+	for _, e := range entries {
+		i, ok := open[e.Stream]
+		if ok && p.multiline != nil && !p.multiline.MatchString(e.Message) && len(records[i].Message) < maxMultilineBytes {
+			records[i].Message += "\n" + e.Message
+			continue
+		}
+		open[e.Stream] = len(records)
+		records = append(records, e)
+	}
+	out := records[:0]
+	for _, e := range records {
+		if msg, _, keep := p.apply(e.Message); keep {
+			e.Message = msg
+			out = append(out, e)
+		}
+	}
+	return out, nil
+}
+
 // GetLogPipeline returns the rules for resourceID, nil when none are set.
 func (db *DB) GetLogPipeline(ctx context.Context, resourceID string) ([]PipelineRule, error) {
 	var raw string

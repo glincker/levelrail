@@ -4,9 +4,11 @@ import (
 	"context"
 	"crypto/x509"
 	"encoding/pem"
+	"log/slog"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/reconcile/database"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestTLSMaterialFor_NilSecretsManager_ReturnsNil(t *testing.T) {
@@ -77,5 +79,33 @@ func TestTLSMaterialFor_DifferentDatabasesGetDifferentMaterial(t *testing.T) {
 	}
 	if string(main.CertPEM) == string(analytics.CertPEM) {
 		t.Error("two different databases got the same certificate")
+	}
+}
+
+// A MongoDB TLS setting that never reaches the controller leaves the toggle with no effect.
+func TestDatabaseCredentialOpts_MongoDBTLSSetting(t *testing.T) {
+	ctx := context.Background()
+	db := openCredentialsTestDB(t)
+	for engine, want := range map[string]bool{store.EngineMongoDB: true, store.EngineDocumentDB: false} {
+		mgr := newTestSecretsManager(t)
+		desired := store.DesiredDatabase{Name: "db-" + engine, Engine: engine, Version: "7"}
+		if engine == store.EngineDocumentDB {
+			desired.Version = "pg17-1.2.0"
+		}
+		if err := db.SaveDesiredDatabase(ctx, desired); err != nil {
+			t.Fatalf("SaveDesiredDatabase(%s) error = %v", engine, err)
+		}
+		if err := db.SetDatabaseTLSMode(ctx, desired.Name, store.DatabaseTLSModeOn); err != nil {
+			t.Fatalf("SetDatabaseTLSMode(%s) error = %v", engine, err)
+		}
+		deps := dynamicSourceDeps{db: db, secretsManager: mgr, logger: slog.New(slog.DiscardHandler)}
+		databaseCredentialOpts(ctx, deps, desired)
+		got, err := mgr.Exists(ctx, desired.Name, database.TLSCertEnvKey)
+		if err != nil {
+			t.Fatalf("Exists(%s) error = %v", engine, err)
+		}
+		if got != want {
+			t.Errorf("%s: tls material generated = %v, want %v", engine, got, want)
+		}
 	}
 }

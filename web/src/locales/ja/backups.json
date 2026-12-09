@@ -432,7 +432,7 @@
     }
   },
   "volumeGrow": {
-    "title": "Grow volume",
+    "title": "サイズと増加",
     "size": "Requested size",
     "placeholder": "20G",
     "check": "Check free disk",
@@ -440,7 +440,12 @@
     "noFit": "Does not fit",
     "used": "Used {{value}}",
     "free": "Node free {{value}}",
-    "growth": "Needs {{value}}"
+    "growth": "Needs {{value}}",
+    "chart": "ボリュームサイズ",
+    "usedLabel": "使用量",
+    "range": "期間",
+    "grew": "この期間に {{value}} 増加",
+    "shrank": "この期間に {{value}} 減少"
   },
   "volumeFiles": {
     "title": "ファイル",

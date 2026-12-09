@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -25,6 +26,9 @@ type AppSleepStore interface {
 	SetAppSleepIdle(ctx context.Context, serviceName string, minutes int, now time.Time) error
 	SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
 	SetAppSleepHold(ctx context.Context, serviceName string, hold bool, now time.Time) error
+	SetAppSleepHoldPages(ctx context.Context, serviceName string, hold bool, now time.Time) error
+	SetAppSleepWakingScreen(ctx context.Context, serviceName, screen string, now time.Time) error
+	SetAppSleepMode(ctx context.Context, serviceName, mode string, now time.Time) error
 	SetAppSleepOptions(ctx context.Context, serviceName string, ignorePaths []string, portWake *bool, now time.Time) error
 	GetAppSleep(ctx context.Context, serviceName string) (store.AppSleep, error)
 	ListAppSleep(ctx context.Context) ([]store.AppSleep, error)
@@ -43,13 +47,19 @@ type appSleepResource struct {
 	// Since is when the app went to sleep, present only while it is asleep.
 	Since *time.Time `json:"since,omitempty"`
 	// HoldRequests is function mode: a request that wakes the app waits for it.
-	HoldRequests bool              `json:"hold_requests"`
-	Blockers     []sleepItem       `json:"blockers"`
-	Warnings     []sleepItem       `json:"warnings"`
-	Eligible     bool              `json:"eligible"`
-	Settings     sleepSettings     `json:"settings"`
-	PortWake     sleepPortWake     `json:"port_wake"`
-	Activity     sleepActivityView `json:"activity"`
+	HoldRequests bool `json:"hold_requests"`
+	// HoldPageLoads makes a browser page load wait for the app instead of showing the waking page.
+	HoldPageLoads bool `json:"hold_page_loads"`
+	// WakingScreen is auto, never or always; hold_page_loads is false only for always.
+	WakingScreen string `json:"waking_screen"`
+	// Mode is deep (containers removed) or nap (paused, keeping their memory).
+	Mode     string            `json:"mode"`
+	Blockers []sleepItem       `json:"blockers"`
+	Warnings []sleepItem       `json:"warnings"`
+	Eligible bool              `json:"eligible"`
+	Settings sleepSettings     `json:"settings"`
+	PortWake sleepPortWake     `json:"port_wake"`
+	Activity sleepActivityView `json:"activity"`
 	// ColdStartMsP50 is the median wake time from sleep history, null with no wakes.
 	ColdStartMsP50 *int64 `json:"cold_start_ms_p50"`
 	// WakeTiming summarises the app's recent wakes; samples is 0 with no history.
@@ -60,7 +70,7 @@ type appSleepResource struct {
 	IdleLimits sleepIdleLimits `json:"idle_limits"`
 	// AwakeSince is the last wake, or when sleep was turned on; absent while asleep or off.
 	AwakeSince *time.Time `json:"awake_since,omitempty"`
-	// MeasuredMemoryBytes is the use averaged before the last sleep, null when unknown.
+	// MeasuredMemoryBytes is the use averaged before the last sleep (for a nap, what was freed), null when unknown.
 	MeasuredMemoryBytes *int64 `json:"measured_memory_bytes"`
 	// MeasuredCPUPercent is the CPU averaged before the last sleep, 100 per core, null when unknown.
 	MeasuredCPUPercent *float64             `json:"measured_cpu_percent"`
@@ -73,10 +83,13 @@ type appSleepResource struct {
 }
 
 type appSleepRequest struct {
-	IdleMinutes  int       `json:"idle_minutes"`
-	HoldRequests *bool     `json:"hold_requests,omitempty"`
-	IgnorePaths  *[]string `json:"ignore_paths,omitempty"`
-	PortWake     *bool     `json:"port_wake,omitempty"`
+	IdleMinutes   int       `json:"idle_minutes"`
+	HoldRequests  *bool     `json:"hold_requests,omitempty"`
+	HoldPageLoads *bool     `json:"hold_page_loads,omitempty"`
+	WakingScreen  *string   `json:"waking_screen,omitempty"`
+	Mode          *string   `json:"mode,omitempty"`
+	IgnorePaths   *[]string `json:"ignore_paths,omitempty"`
+	PortWake      *bool     `json:"port_wake,omitempty"`
 }
 
 func toAppSleepResource(a store.AppSleep) appSleepResource {
@@ -85,9 +98,9 @@ func toAppSleepResource(a store.AppSleep) appSleepResource {
 		ignore = []string{}
 	}
 	res := appSleepResource{
-		Enabled: a.IdleMinutes > 0, IdleMinutes: a.IdleMinutes, Sleeping: a.Sleeping, HoldRequests: a.HoldRequests,
+		Enabled: a.IdleMinutes > 0, IdleMinutes: a.IdleMinutes, Sleeping: a.Sleeping, HoldRequests: a.HoldRequests, HoldPageLoads: a.HoldPageLoads, WakingScreen: a.WakingScreen, Mode: a.Mode,
 		Blockers: []sleepItem{}, Warnings: []sleepItem{}, PortWake: sleepPortWake{Ports: []int{}}, IdleLimits: currentIdleLimits(),
-		Settings: sleepSettings{IdleMinutes: a.IdleMinutes, HoldRequests: a.HoldRequests, IgnorePaths: ignore, PortWake: a.PortWake},
+		Settings: sleepSettings{IdleMinutes: a.IdleMinutes, HoldRequests: a.HoldRequests, HoldPageLoads: a.HoldPageLoads, WakingScreen: a.WakingScreen, Mode: a.Mode, IgnorePaths: ignore, PortWake: a.PortWake},
 	}
 	if a.Sleeping {
 		since := a.Since
@@ -137,6 +150,14 @@ func (rt *Router) handleSetAppSleep(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, fmt.Sprintf("idle_minutes must be 0 (off) or between %d and %d", lo, hi))
 		return
 	}
+	if req.Mode != nil && *req.Mode != store.SleepModeDeep && *req.Mode != store.SleepModeNap {
+		writeError(w, http.StatusBadRequest, "mode must be deep or nap")
+		return
+	}
+	if bad := validateWakingScreen(req.WakingScreen, req.HoldPageLoads); bad != "" {
+		writeError(w, http.StatusBadRequest, bad)
+		return
+	}
 	svc, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
@@ -179,7 +200,7 @@ func (rt *Router) handleSetAppSleep(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
-	case req.IdleMinutes > 0 && prev.IdleMinutes != req.IdleMinutes:
+	case req.IdleMinutes > 0 && prev.IdleMinutes == 0:
 		rt.recordSleepEvent(r.Context(), store.SleepEvent{ServiceName: name, Kind: store.SleepEventEnabled, At: time.Now(), Reason: store.SleepReasonAPI, IdleMinutes: req.IdleMinutes, Actor: actor})
 	case req.IdleMinutes == 0 && prev.IdleMinutes > 0:
 		rt.recordSleepEvent(r.Context(), store.SleepEvent{ServiceName: name, Kind: store.SleepEventDisabled, At: time.Now(), Reason: store.SleepReasonAPI, Actor: actor})
@@ -190,14 +211,54 @@ func (rt *Router) handleSetAppSleep(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if req.HoldPageLoads != nil && req.IdleMinutes > 0 {
+		if err := rt.appSleep.SetAppSleepHoldPages(r.Context(), name, *req.HoldPageLoads, time.Now()); err != nil {
+			rt.internalError(w, "api: set app sleep hold pages", err, slog.String("name", name))
+			return
+		}
+	}
+	if req.WakingScreen != nil && req.IdleMinutes > 0 {
+		if err := rt.appSleep.SetAppSleepWakingScreen(r.Context(), name, *req.WakingScreen, time.Now()); err != nil {
+			rt.internalError(w, "api: set app sleep waking screen", err, slog.String("name", name))
+			return
+		}
+	}
+	if req.Mode != nil && req.IdleMinutes > 0 {
+		if err := rt.appSleep.SetAppSleepMode(r.Context(), name, *req.Mode, time.Now()); err != nil {
+			rt.internalError(w, "api: set app sleep mode", err, slog.String("name", name))
+			return
+		}
+		if rt.reconcileNudger != nil {
+			rt.reconcileNudger.Nudge()
+		}
+	}
 	if req.IdleMinutes > 0 && (ignorePaths != nil || req.PortWake != nil) {
 		if err := rt.appSleep.SetAppSleepOptions(r.Context(), name, ignorePaths, req.PortWake, time.Now()); err != nil {
 			rt.internalError(w, "api: set app sleep options", err, slog.String("name", name))
 			return
 		}
 	}
+	if req.IdleMinutes > 0 && prev.IdleMinutes > 0 {
+		rt.recordSleepChange(r.Context(), name, prev, actor)
+	}
 	rt.syncPortWake(r.Context())
 	rt.writeSleepResource(w, r, svc)
+}
+
+// validateWakingScreen returns why the pair of waking page fields is refused, or "".
+func validateWakingScreen(screen *string, holdPages *bool) string {
+	if screen == nil {
+		return ""
+	}
+	switch *screen {
+	case store.WakingScreenAuto, store.WakingScreenNever, store.WakingScreenAlways:
+	default:
+		return "waking_screen must be auto, never or always"
+	}
+	if holdPages != nil && *holdPages == (*screen == store.WakingScreenAlways) {
+		return "hold_page_loads contradicts waking_screen; send only waking_screen"
+	}
+	return ""
 }
 
 // sleepEnableAllowed refuses with 409 and the blockers when sleep cannot be
@@ -335,7 +396,10 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 	if secs := rt.tunableInt(r.Context(), runtimesettings.KeyAppSleepWakeWaitSeconds, "APP_SLEEP_WAKE_WAIT_SECONDS", 0); secs > 0 {
 		hold = time.Duration(secs) * time.Second
 	}
-	if setting.HoldRequests {
+	// "always" shows a browser page load the waking page, whatever else would hold it.
+	immediate := setting.WakingScreen == store.WakingScreenAlways && isBrowserPageLoad(r)
+	fnHold := setting.HoldRequests && !immediate
+	if fnHold {
 		fnSettings := rt.loadFunctionSettings(r.Context(), name)
 		lim := functions.LimitsFromEnv(nil)
 		if t := lim.Timeout(fnSettings); t > 0 {
@@ -350,15 +414,41 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 		}
 		defer release()
 	}
-	if setting.HoldRequests {
+	// The route and the wake record keep the full window even when a page load waits less.
+	fullHold := hold
+	budget := rt.tunableDuration(r.Context(), runtimesettings.KeyAppSleepPageHoldBudget, "APP_SLEEP_PAGE_HOLD_BUDGET", appsleep.DefaultPageHoldBudget)
+	never := !fnHold && setting.WakingScreen == store.WakingScreenNever
+	// "never" shows a browser the real app; other callers can retry, so they wait less.
+	neverOther := never && !isBrowserPageLoad(r)
+	holdAll := fnHold || never
+	pageHold := !holdAll && !immediate && holdsPageLoad(r, setting, timing, budget)
+	if pageHold || neverOther {
+		hold = min(hold, budget)
+	}
+	wait := holdAll || pageHold
+	if wait {
+		gate := &rt.wakeWaiters
 		maxWaiters := rt.tunableInt(r.Context(), runtimesettings.KeyAppSleepMaxWaiters, "APP_SLEEP_MAX_WAITERS", 200)
-		release, ok := rt.wakeWaiters.Acquire(name, maxWaiters)
-		if !ok {
+		switch {
+		case pageHold:
+			gate = &rt.wakePageWaiters
+			maxWaiters = rt.tunableInt(r.Context(), runtimesettings.KeyAppSleepPageMaxWaiters, "APP_SLEEP_PAGE_MAX_WAITERS", appsleep.DefaultPageMaxWaiters)
+		case neverOther:
+			gate = &rt.wakeOtherWaiters
+			maxWaiters = rt.tunableInt(r.Context(), runtimesettings.KeyAppSleepNeverMaxWaiters, "APP_SLEEP_NEVER_MAX_WAITERS", appsleep.DefaultPageMaxWaiters)
+		}
+		release, ok := gate.Acquire(name, maxWaiters)
+		switch {
+		case ok:
+			defer release()
+		case fnHold:
 			w.Header().Set("Retry-After", strconv.Itoa(wakeRetryAfterSeconds(timing)))
 			writeError(w, http.StatusServiceUnavailable, "too many requests are waiting for this app to wake")
 			return
+		default:
+			// Over the cap the app still wakes, and this caller gets the waking response.
+			wait = false
 		}
-		defer release()
 	}
 	start := time.Now()
 	woke, err := appsleep.Wake(r.Context(), rt.appSleep, rt.apps, rt.reconcileNudger, name, start)
@@ -383,16 +473,19 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 		wakeStart = setting.Since
 		remaining = hold - start.Sub(setting.Since)
 	}
-	holding := setting.HoldRequests && err == nil && remaining > 0 && (setting.Sleeping || start.Sub(setting.Since) < hold)
+	holding := wait && err == nil && remaining > 0 && (setting.Sleeping || start.Sub(setting.Since) < hold)
 	if holding {
 		// The wake route must outlive this hold, or its later requests fall to the 503 page.
-		appsleep.Routes.HoldUntil(routed, wakeStart.Add(hold))
-		phases, ready := rt.holdUntilReady(r.Context(), name, r.Host, wakeStart, remaining, cfg.WakeProbeInterval)
-		rt.recordWakePhases(r.Context(), eventID, phases)
-		rt.finishWake(r.Context(), name, eventID, wakeStart, hold, ready, store.SleepReasonRequest)
+		appsleep.Routes.HoldUntil(routed, wakeStart.Add(fullHold))
+		phases, ready := rt.awaitSharedReady(r.Context(), wakeWatchKey{app: name, routed: routed}, r.Host, wakeStart, remaining, cfg.WakeProbeInterval)
+		// A client that gave up must not lose the wake's record: the app is still starting.
+		ctx := context.WithoutCancel(r.Context())
+		rt.recordWakePhases(ctx, eventID, phases)
+		rt.finishWake(ctx, name, eventID, wakeStart, fullHold, ready, store.SleepReasonRequest)
 		if ready {
-			rt.markWakeReleased(r.Context(), eventID, wakeStart)
+			rt.markWakeReleased(ctx, eventID, wakeStart)
 			if loc := wakeRedirectURL(r); loc != "" {
+				w.Header().Set("Cache-Control", "no-store")
 				http.Redirect(w, r, loc, http.StatusTemporaryRedirect)
 				return
 			}
@@ -416,6 +509,11 @@ type readyPassReader interface {
 // began after since, then for an ingress pass after that, then for host's
 // backend to answer, then a brief settle. false means it timed out.
 func (rt *Router) holdUntilReady(ctx context.Context, name, host string, since time.Time, timeout, poll time.Duration) (wakePhases, bool) {
+	return rt.pollUntilReady(ctx, name, host, since, timeout, poll, func(wakePhases) {})
+}
+
+// pollUntilReady is holdUntilReady reporting the app-ready phase as soon as it is known.
+func (rt *Router) pollUntilReady(ctx context.Context, name, host string, since time.Time, timeout, poll time.Duration, note func(wakePhases)) (wakePhases, bool) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	ticker := time.NewTicker(poll)
@@ -428,6 +526,7 @@ func (rt *Router) holdUntilReady(ctx context.Context, name, host string, since t
 			if readyAt = rt.appReadyAfter(ctx, name, since); !readyAt.IsZero() {
 				ms := max(readyAt.Sub(since).Milliseconds(), 0)
 				phases.appReadyMs = &ms
+				note(phases)
 				mark = ingress.PassMark()
 				rt.nudgeReconciler()
 			}
@@ -578,4 +677,56 @@ func (rt *Router) handleSleepAppNow(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.writeSleepResource(w, r, svc)
+}
+
+// recordSleepChange adds a history row naming each setting that differs from
+// prev while sleep stays on; turning sleep on or off has its own rows.
+func (rt *Router) recordSleepChange(ctx context.Context, name string, prev store.AppSleep, actor string) {
+	cur, err := rt.appSleep.GetAppSleep(ctx, name)
+	if err != nil {
+		rt.logger.Warn("api: read app sleep after change", slog.String("name", name), slog.String("error", err.Error()))
+		return
+	}
+	parts := sleepSettingChanges(prev, cur)
+	if len(parts) == 0 {
+		return
+	}
+	rt.recordSleepEvent(ctx, store.SleepEvent{ServiceName: name, Kind: store.SleepEventChanged, At: time.Now(), Reason: store.SleepReasonAPI, IdleMinutes: cur.IdleMinutes, Actor: actor, Detail: strings.Join(parts, ", ")})
+}
+
+// sleepSettingChanges lists "setting: new value" for each sleep setting that differs.
+func sleepSettingChanges(prev, cur store.AppSleep) []string {
+	var parts []string
+	if cur.IdleMinutes != prev.IdleMinutes {
+		parts = append(parts, fmt.Sprintf("idle minutes: %d", cur.IdleMinutes))
+	}
+	if cur.Mode != prev.Mode {
+		parts = append(parts, "mode: "+cur.Mode)
+	}
+	if cur.WakingScreen != prev.WakingScreen {
+		parts = append(parts, "waking screen: "+cur.WakingScreen)
+	} else if cur.HoldPageLoads != prev.HoldPageLoads {
+		// The waking screen implies the page hold, so only a standalone flip is named.
+		parts = append(parts, "hold page loads: "+onOff(cur.HoldPageLoads))
+	}
+	if cur.HoldRequests != prev.HoldRequests {
+		parts = append(parts, "hold requests: "+onOff(cur.HoldRequests))
+	}
+	if !slices.Equal(cur.IgnorePaths, prev.IgnorePaths) {
+		parts = append(parts, "ignored paths: "+ignorePathsLabel(cur.IgnorePaths))
+	}
+	if cur.PortWake != prev.PortWake {
+		parts = append(parts, "port wake: "+onOff(cur.PortWake))
+	}
+	return parts
+}
+
+func ignorePathsLabel(paths []string) string {
+	if paths == nil {
+		return "default"
+	}
+	if len(paths) == 0 {
+		return "none"
+	}
+	return strings.Join(paths, " ")
 }

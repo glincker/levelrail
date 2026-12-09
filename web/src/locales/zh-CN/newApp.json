@@ -278,7 +278,8 @@
     "open": "打开 {{name}} 的构建",
     "creatingAll": "正在创建应用...",
     "createSelected_other": "为每个所选的包创建一个应用（{{count}}）",
-    "envNote": "这里不会询问必填的环境变量。请在每个应用上添加，然后重新部署。"
+    "envNote": "这里不会询问必填的环境变量。请在每个应用上添加，然后重新部署。",
+    "createSelected_zero": "为每个选中的软件包创建一个应用"
   },
   "plan": {
     "title": "导入计划",

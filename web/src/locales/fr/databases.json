@@ -576,6 +576,27 @@
         "searchPlaceholder": "Rechercher dans les enregistrées et l’historique",
         "noMatch": "Aucun résultat pour votre recherche.",
         "openInTab": "Ouvrir dans un nouvel onglet"
+      },
+      "watch": {
+        "toggle": "Surveiller et alerter",
+        "every": "Toutes les",
+        "when": "Alerter quand la première cellule est",
+        "threshold": "Nombre",
+        "save": "Commencer la surveillance",
+        "stop": "Arrêter la surveillance",
+        "saved": "Surveillance enregistrée.",
+        "condition": {
+          "above": "supérieure à",
+          "below": "inférieure à",
+          "equals": "égale à",
+          "changes": "différente de la dernière exécution"
+        },
+        "status": {
+          "pending": "En attente de la première exécution.",
+          "ok": "Tout va bien. La première cellule est {{value}}.",
+          "firing": "Alerte. La première cellule est {{value}}.",
+          "error": "Mesure impossible : {{reason}}."
+        }
       }
     },
     "keys": {

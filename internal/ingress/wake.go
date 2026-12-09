@@ -10,6 +10,8 @@ const (
 	WakeTokenHeader = "X-Wake-Token" //nolint:gosec // header name, not a credential
 	WakeAppHeader   = "X-Wake-App"
 	WakeURIHeader   = "X-Wake-Uri"
+	// WakeMethodHeader carries the client's method, which the rewrite below replaces with GET.
+	WakeMethodHeader = "X-Wake-Method"
 	// WakeHeldHeader marks the hook's response so the edge record is flagged
 	// as a cold start; the edge strips it before the client sees it.
 	WakeHeldHeader = "X-Wake-Held"
@@ -35,6 +37,8 @@ type WakeRoute struct {
 	Abuse     *AbusePolicy
 	// FrontPolicy is the host's shield, redirect, geo and header rules when CachePolicy is unset.
 	FrontPolicy *RoutePolicy
+	// Stable makes this the wake chain of the app's switch route (stable_route.go).
+	Stable bool
 }
 
 // RewriteHandler is Caddy's "rewrite" handler: it replaces the request URI
@@ -51,7 +55,8 @@ func (r WakeRoute) handlers() ([]any, error) {
 		WakeTokenHeader: {r.Token},
 		WakeAppHeader:   {r.App},
 		// Caddy fills this per request; the rewrite above replaced the path.
-		WakeURIHeader: {"{http.request.orig_uri}"},
+		WakeURIHeader:    {"{http.request.orig_uri}"},
+		WakeMethodHeader: {"{http.request.orig_method}"},
 	}, Delete: []string{"Authorization", "Cookie"}}}
 	// The hook answers the waking page (503) or the 307 replay itself, so its
 	// response passes through untouched.

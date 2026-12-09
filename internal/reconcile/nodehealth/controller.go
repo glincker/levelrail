@@ -36,6 +36,7 @@ type Controller struct {
 	now     func() time.Time
 	// pendingExpiry removes a node that enrolled but never connected after this long; 0 disables it.
 	pendingExpiry time.Duration
+	slowness      func(string) (time.Time, bool, bool)
 }
 
 // pendingCleaner is the optional store surface needed to expire a never-connected node.
@@ -74,8 +75,35 @@ func New(nodeID string, st Store, timeout time.Duration, opts ...Option) *Contro
 // Name implements reconcile.Controller.
 func (c *Controller) Name() string { return "node-health/" + c.nodeID }
 
+// ResponsiveConditionType says whether a connected node answers lookups in time.
+const ResponsiveConditionType = "Responsive"
+
+// WithSlowness reports a node that heartbeats but stopped answering lookups.
+// probe returns since when, whether it is slow, and whether the node has a session at all.
+func WithSlowness(probe func(nodeID string) (since time.Time, slow, known bool)) Option {
+	return func(c *Controller) { c.slowness = probe }
+}
+
 // Reconcile implements reconcile.Controller.
 func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
+	result, err := c.reconcileHeartbeat(ctx)
+	if c.slowness == nil {
+		return result, err
+	}
+	since, slow, known := c.slowness(c.nodeID)
+	if !known {
+		return result, err
+	}
+	cond := reconcile.Condition{Type: ResponsiveConditionType, Status: reconcile.ConditionTrue, Reason: "AnsweringInTime", Message: "node answers lookups in time"}
+	if slow {
+		cond.Status, cond.Reason = reconcile.ConditionFalse, "CallsTimingOut"
+		cond.Message = "node is not answering lookups in time since " + since.UTC().Format(time.RFC3339) + ", check its load and container engine"
+	}
+	result.Conditions = append(result.Conditions, cond)
+	return result, err
+}
+
+func (c *Controller) reconcileHeartbeat(ctx context.Context) (reconcile.Result, error) {
 	node, err := c.store.GetNode(ctx, c.nodeID)
 	if errors.Is(err, store.ErrNodeNotFound) {
 		// Not a failure: this controller can be built for a node that

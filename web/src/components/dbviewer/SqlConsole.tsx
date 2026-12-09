@@ -66,9 +66,11 @@ function initTabs(arg: { database: string; initialSql: string }): TabsState {
 export function SqlConsole({
   databaseName,
   initialSql = '',
+  readOnly = false,
 }: {
   databaseName: string
   initialSql?: string
+  readOnly?: boolean
 }) {
   const { t } = useTranslation('databases')
   const [state, dispatch] = useReducer(
@@ -83,7 +85,7 @@ export function SqlConsole({
   const [schemaWanted, setSchemaWanted] = useState(false)
   const schema = useDatabaseFullSchema(databaseName, schemaWanted)
   const unlock = useWriteUnlock(databaseName)
-  const writes = unlock.unlocked
+  const writes = !readOnly && unlock.unlocked
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [destructiveOpen, setDestructiveOpen] = useState(false)
   const [typedObject, setTypedObject] = useState('')
@@ -178,14 +180,16 @@ export function SqlConsole({
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p className="text-xs text-muted-foreground">
-            {writes
+            {writes || readOnly
               ? t('viewer.console.shortcutsHint')
               : `${t('viewer.console.writeToggleHint')} ${t('viewer.console.shortcutsHint')}`}
           </p>
-          <label className="flex items-center gap-2 text-sm">
-            <Switch checked={writes} onCheckedChange={onToggleWrites} />
-            <span>{t('viewer.console.writeToggle')}</span>
-          </label>
+          {readOnly ? null : (
+            <label className="flex items-center gap-2 text-sm">
+              <Switch checked={writes} onCheckedChange={onToggleWrites} />
+              <span>{t('viewer.console.writeToggle')}</span>
+            </label>
+          )}
         </div>
 
         <div className="flex items-center gap-1 overflow-x-auto border-b border-border">
@@ -293,18 +297,20 @@ export function SqlConsole({
           >
             {t('viewer.console.explain')}
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={!canRun || writes}
-            title={t('viewer.console.explainHint')}
-            onClick={() => {
-              execute('explain', true)
-            }}
-          >
-            {t('viewer.console.explainAnalyze')}
-          </Button>
+          {readOnly ? null : (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={!canRun || writes}
+              title={t('viewer.console.explainHint')}
+              onClick={() => {
+                execute('explain', true)
+              }}
+            >
+              {t('viewer.console.explainAnalyze')}
+            </Button>
+          )}
           <Button
             type="button"
             size="sm"

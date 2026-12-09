@@ -47,19 +47,23 @@ What Levelrail adds around it:
 - Exposure report shows what is reachable from outside.
 - Host firewall rules managed for published ports.
 
-<Warning>This template needs configuration before it can deploy. Open it in the dashboard, set each variable marked "You must provide" in the Compose body, then deploy.</Warning>
-
 ## Deploy Tinyauth with Levelrail
 
-In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Tinyauth. Review the Compose body and deploy.
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Tinyauth. You do not edit the Compose body. Fill in the form:
+
+1. **Users**: comma-separated `username:bcrypt-hash` pairs. Create a hash with the `tinyauth user create` command.
+2. To use your own domain, turn on **Use my own domain** and enter it under **Domain for tinyauth (port 3000)**. Otherwise you get an automatic address.
+3. Select **Deploy**.
 
 With the CLI:
 
 ```bash
-levelrail-cli templates get tinyauth --output json | jq -r .compose > tinyauth.compose.yaml
-# edit tinyauth.compose.yaml to set the variables you must provide
-levelrail-cli apps deploy-compose my-tinyauth --file tinyauth.compose.yaml
+levelrail-cli templates install tinyauth --name my-tinyauth \
+  --env TINYAUTH_USERS='username:bcrypt-hash' \
+  --domain tinyauth=auth.example.com
 ```
+
+Keep the single quotes in the CLI command: a bcrypt hash contains `$` characters.
 
 See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
 

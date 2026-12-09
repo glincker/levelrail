@@ -76,7 +76,8 @@
     "summaryDone": "Fertig: {{done}} gestartet, {{skipped}} übersprungen, {{blocked}} blockiert.",
     "failed": "Die Aktion konnte nicht in der Vorschau angezeigt oder angewendet werden.",
     "restartToast": "{{count}} Apps werden neu gestartet",
-    "redeployToast": "{{count}} Apps werden erneut deployt"
+    "redeployToast": "{{count}} Apps werden erneut deployt",
+    "force": "Auch Apps einbeziehen, die unter ihre Mindestanzahl verfügbarer Replikate fallen würden (geschützte Apps bleiben ausgenommen)"
   },
   "status": {
     "ok": "Geändert",
@@ -217,5 +218,19 @@
         "error": "Fehler"
       }
     }
+  },
+  "projectRestart": {
+    "button": "Alle neu starten",
+    "pending": "Neustart läuft...",
+    "none": "In diesem Projekt gibt es keine Apps zum Neustarten.",
+    "started": "Apps im Neustart: {{restarted}}",
+    "failed": "Apps im Neustart: {{restarted}}. Fehlgeschlagen: {{names}}",
+    "skippedTitle": "Einige Apps wurden übersprungen",
+    "skippedDescription": "Diese Apps laufen unverändert weiter. Ein erzwungener Neustart übergeht Verfügbarkeitsbudgets, nie den App-Schutz.",
+    "force": "Trotzdem neu starten",
+    "stopSkippedDescription": "Diese laufen unverändert weiter. Ein erzwungener Stopp übergeht Verfügbarkeitsbudgets, nie den App-Schutz.",
+    "stopForce": "Trotzdem stoppen",
+    "stopSkippedTitle": "Einige Ressourcen laufen weiter",
+    "skippedDatabase": "Datenbank {{name}}"
   }
 }

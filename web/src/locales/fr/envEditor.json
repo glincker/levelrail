@@ -225,5 +225,38 @@
     "lockedReplace": "Replace locked secret {{key}}",
     "lockedTitle": "Locked secrets need an explicit tick to be replaced or deleted.",
     "restartNeeded": "Restart needed for the running app to pick this up."
+  },
+  "revisions": {
+    "title": "Versions précédentes",
+    "version": "Version {{rev}}",
+    "count_one": "{{count}} variable",
+    "count_many": "{{count}} variables",
+    "count_other": "{{count}} variables",
+    "restore": "Restaurer",
+    "restoreVersion": "Restaurer la version {{rev}}",
+    "restoring": "Restauration...",
+    "restored": "Version {{rev}} restaurée",
+    "confirmTitle": "Restaurer la version {{rev}} ?",
+    "confirmBody": "Les variables non secrètes sont remplacées par cet ensemble enregistré, et l'application les prend en compte. L'historique est conservé.",
+    "comparing": "Comparaison...",
+    "same": "Mêmes variables que la dernière version.",
+    "hidden": "Les valeurs modifiées sont masquées tant que vous ne confirmez pas que c'est vous.",
+    "showChanged": "Afficher les noms modifiés",
+    "unreadable": "Les valeurs enregistrées n'ont pas pu être lues, les noms modifiés ne sont donc pas listés.",
+    "stepUp": "Confirmez que c'est vous pour comparer les valeurs enregistrées de {{app}}.",
+    "diff": {
+      "added": "Ajouté",
+      "removed": "Supprimé",
+      "changed": "Modifié"
+    }
+  },
+  "previewExclude": {
+    "label": "Exclure des aperçus",
+    "exclude": "Exclure",
+    "excluded": "{{key}} reste exclu des nouveaux aperçus",
+    "included": "{{key}} est copié dans les nouveaux aperçus",
+    "hint": "S'applique aux aperçus créés à partir de maintenant. Retirez un nom pour le copier à nouveau.",
+    "current": "Exclues actuellement :",
+    "none": "Chaque variable est copiée dans les nouveaux aperçus."
   }
 }

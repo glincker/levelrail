@@ -572,6 +572,27 @@
         "searchPlaceholder": "Gespeicherte und Verlauf durchsuchen",
         "noMatch": "Keine Treffer für deine Suche.",
         "openInTab": "In neuem Tab öffnen"
+      },
+      "watch": {
+        "toggle": "Beobachten und benachrichtigen",
+        "every": "Alle",
+        "when": "Benachrichtigen, wenn die erste Zelle",
+        "threshold": "Zahl",
+        "save": "Beobachtung starten",
+        "stop": "Beobachtung beenden",
+        "saved": "Beobachtung gespeichert.",
+        "condition": {
+          "above": "über",
+          "below": "unter",
+          "equals": "gleich",
+          "changes": "anders als beim letzten Lauf"
+        },
+        "status": {
+          "pending": "Warten auf den ersten Lauf.",
+          "ok": "In Ordnung. Die erste Zelle ist {{value}}.",
+          "firing": "Alarm. Die erste Zelle ist {{value}}.",
+          "error": "Messung nicht möglich: {{reason}}."
+        }
       }
     },
     "keys": {

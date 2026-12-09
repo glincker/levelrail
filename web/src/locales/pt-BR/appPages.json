@@ -1,0 +1,88 @@
+{
+  "tip": {
+    "label": "Mais informações",
+    "learnMore": "Saiba mais",
+    "about": "Sobre {{label}}"
+  },
+  "resources": {
+    "summary": "Resumo de recursos",
+    "replicas": "Réplicas",
+    "limits": "Limites",
+    "labels": "Rótulos",
+    "tips": {
+      "scale": "As réplicas dividem o tráfego. Mais réplicas aumentam a capacidade e sobrevivem a um reinício de container, com custo proporcional.",
+      "limits": "Limites rígidos de CPU e memória para cada container. Um container que atinge o limite de memória é reiniciado.",
+      "autoscale": "Adiciona ou remove réplicas quando a CPU ou a memória fica acima ou abaixo das metas definidas.",
+      "sleep": "Para o app após um período sem uso e o acorda na próxima requisição, então apps ociosos não custam nada.",
+      "budget": "Um teto de gasto mensal. O que acontece ao atingir o teto (avisar ou parar) fica a seu critério.",
+      "labels": "Tags livres de chave e valor. Use-as para agrupar apps, filtrar listas e acompanhar custos."
+    }
+  },
+  "static": {
+    "disk": "Disco",
+    "files": "Arquivos",
+    "updated": "Atualizado",
+    "published": "No ar",
+    "unpublished": "Não publicado",
+    "loadFailed": "Não foi possível carregar o site.",
+    "noContainer": "Sem container, então sem CPU ou memória. Aqui o que importa são armazenamento e tráfego.",
+    "score": "Verificação do site",
+    "failing_one": "{{count}} verificação com falha",
+    "failing_other": "{{count}} verificações com falha",
+    "warning_one": "{{count}} aviso",
+    "warning_other": "{{count}} avisos",
+    "allPassing": "Todas as verificações passam"
+  },
+  "health": {
+    "summary": "Resumo de saúde",
+    "score": "Prontidão para produção",
+    "scoreTip": "Uma linha por área: deploys, alertas, domínios e TLS, secrets e backups. O que não estiver passando aparece primeiro.",
+    "readiness": "Readiness",
+    "liveness": "Liveness",
+    "probeOn": "Ligado",
+    "probeOff": "Desligado",
+    "probes": "Probes",
+    "probesTip": "Readiness controla a troca do deploy. Liveness reinicia um container travado. Startup mantém o liveness desligado até que um início lento termine. Cada um é uma requisição HTTP, uma conexão TCP ou um comando executado dentro do container.",
+    "categories": "Verificações",
+    "pass": "Passando",
+    "warn": "Aviso",
+    "fail": "Falhando",
+    "unavailable": "Ainda sem dados de saúde",
+    "setUp": "Configurar probes",
+    "reference": "Referência de verificações de saúde",
+    "morePresets": "Mais caminhos",
+    "fewerPresets": "Menos caminhos"
+  },
+  "quick": {
+    "label": "Atalhos de status do app",
+    "health": "Saúde",
+    "healthScore": "Saúde {{score}}",
+    "healthPass": "Saúde OK",
+    "failing_one": "{{count}} verificação com falha",
+    "failing_other": "{{count}} verificações com falha",
+    "warning_one": "{{count}} aviso",
+    "warning_other": "{{count}} avisos",
+    "resources": "Recursos",
+    "cpu": "CPU {{value}}%",
+    "disk": "Disco {{size}}",
+    "domains": "Domínios",
+    "domainCount_one": "{{count}} domínio",
+    "domainCount_other": "{{count}} domínios",
+    "noDomains": "Adicionar um domínio",
+    "deploys": "Deploys",
+    "deployLatest": "Deploy {{status}}",
+    "noDeploys": "Nenhum deploy ainda",
+    "deployStatus": {
+      "running": "em execução",
+      "succeeded": "concluído",
+      "failed": "falhou",
+      "held": "retido",
+      "awaiting_approval": "aguardando aprovação",
+      "superseded": "substituído",
+      "queued": "na fila",
+      "canceled": "cancelado",
+      "refused": "recusado",
+      "pending": "pendente"
+    }
+  }
+}

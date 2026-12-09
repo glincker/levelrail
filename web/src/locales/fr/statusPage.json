@@ -361,5 +361,19 @@
   "uptime": {
     "month": "Mois du rapport",
     "empty": "Aucune donnée de disponibilité ce mois-ci."
+  },
+  "templates": {
+    "label": "Modèle",
+    "none": "Aucun modèle",
+    "name": "Nom du modèle",
+    "saveAs": "Enregistrer comme modèle",
+    "update": "Mettre à jour le modèle",
+    "delete": "Supprimer le modèle",
+    "saved": "Modèle enregistré.",
+    "deleted": "Modèle supprimé.",
+    "deleteTitle": "Supprimer le modèle {{name}} ?",
+    "deleteWarn": "Les annonces publiées restent inchangées.",
+    "status": "Statut d'ouverture : {{status}}",
+    "empty": "Remplissez le formulaire, nommez-le puis enregistrez-le pour le réutiliser."
   }
 }

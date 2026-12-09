@@ -30,7 +30,8 @@
       "woke": "Acordou",
       "enabled": "Hibernar quando inativo ativado",
       "disabled": "Hibernar quando inativo desativado",
-      "wake_failed": "Falha ao acordar"
+      "wake_failed": "Falha ao acordar",
+      "changed": "Configurações de suspensão alteradas"
     },
     "reason": {
       "idle_timeout": "Timeout de inatividade",

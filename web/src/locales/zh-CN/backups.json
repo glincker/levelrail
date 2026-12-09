@@ -432,7 +432,7 @@
     }
   },
   "volumeGrow": {
-    "title": "Grow volume",
+    "title": "容量与增长",
     "size": "Requested size",
     "placeholder": "20G",
     "check": "Check free disk",
@@ -440,7 +440,12 @@
     "noFit": "Does not fit",
     "used": "Used {{value}}",
     "free": "Node free {{value}}",
-    "growth": "Needs {{value}}"
+    "growth": "Needs {{value}}",
+    "chart": "卷容量",
+    "usedLabel": "已用",
+    "range": "时间范围",
+    "grew": "本时段内增长 {{value}}",
+    "shrank": "本时段内减少 {{value}}"
   },
   "volumeFiles": {
     "title": "文件",
@@ -762,5 +767,18 @@
       "off": "Off",
       "every": "Every {{every}}"
     }
+  },
+  "posture": {
+    "title": "恢复状态",
+    "description": "根据备份和恢复演练测算，如果现在发生灾难会造成多大损失。",
+    "rpo": "面临风险的数据（RPO）",
+    "rto": "恢复时间（RTO）",
+    "rpoHint": "所有资源中最旧的最新备份的时间。",
+    "rtoHint": "已测量的最长恢复演练耗时。",
+    "notMeasured": "尚未测量",
+    "overTarget_other": "{{count}} 个资源超出目标",
+    "unprotected_other": "{{count}} 个资源没有备份",
+    "targetsHint": "在设置中配置目标：backups.target_rpo_hours 和 backups.target_rto_minutes。",
+    "loadFailed": "无法加载恢复状态。"
   }
 }

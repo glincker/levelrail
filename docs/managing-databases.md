@@ -102,13 +102,13 @@ A failed step marks every later step as skipped. Retry starts a new attempt; the
 | MySQL | `mysql` | `8` | on for new databases; older ones can be switched with `PUT /api/v1/databases/{name}/tls` |
 | MongoDB | `mongodb` | `7` | on for new databases; older ones can be switched with `PUT /api/v1/databases/{name}/tls` |
 | MariaDB | `mariadb` | `11` | on for new databases; older ones can be switched with `PUT /api/v1/databases/{name}/tls` |
-| KeyDB | `keydb` | `latest` | no |
-| Valkey | `valkey` | `8` | no |
+| KeyDB | `keydb` | `latest` | off; switch with `PUT /api/v1/databases/{name}/tls` |
+| Valkey | `valkey` | `8` | off; switch with `PUT /api/v1/databases/{name}/tls` |
 | Dragonfly | `dragonfly` | `v1.27.1` | no |
-| ClickHouse | `clickhouse` | `24.8` | no |
-| Meilisearch | `meilisearch` | `v1.55` | no |
-| Qdrant | `qdrant` | `v1.19` | no |
-| Typesense | `typesense` | `30.2` | no |
+| ClickHouse | `clickhouse` | `24.8` | off; switch with `PUT /api/v1/databases/{name}/tls` |
+| Meilisearch | `meilisearch` | `v1.55` | off; switch with `PUT /api/v1/databases/{name}/tls` |
+| Qdrant | `qdrant` | `v1.19` | off; switch with `PUT /api/v1/databases/{name}/tls` |
+| Typesense | `typesense` | `30.2` | off; switch with `PUT /api/v1/databases/{name}/tls` |
 | Memcached | `memcached` | `1.6` | no |
 
 Valkey is a Redis-protocol fork (`valkey/valkey` image, tags such as `7`, `8`, `9`). It runs exactly like Redis here: passwordless on the private network, RDB snapshots on `/data`, the same backup, restore and verify path, the key-value viewer, and the same `redis://` connection URL for apps.

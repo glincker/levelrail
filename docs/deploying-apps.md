@@ -516,7 +516,7 @@ For each app in the source environment the clone creates a new app with the same
 
 | Treatment | What |
 | --- | --- |
-| Regenerated | App names, because they are globally unique (auto-suggested from the source name and the new environment name, override with `--app-rename SOURCE=NEWNAME`). Docker volume names, so the clone never points at the source's data. Volumes start empty. |
+| Regenerated | App names, because they are globally unique (auto-suggested from the source name and the new environment name, override with `--app-rename SOURCE=NEWNAME`). Services of a compose app are named `<new app>-<service>` and cannot be renamed to anything else, so they still reach each other. Docker volume names, so the clone never points at the source's data. Volumes start empty. |
 | Dropped | Domains (one domain belongs to one service, assign with `--domain SOURCE=d1,d2`), host port pins, database attachments, git build sources (the clone deploys the source's current image), and node placement. |
 | Declared, no value | Secrets. Every secret key is declared on the clone with no value, like a new required secret. Add `--copy-secret-values` to copy real values, both per-app and shared. |
 

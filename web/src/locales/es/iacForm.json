@@ -1,0 +1,32 @@
+{
+  "kindLabel": "Tipo",
+  "beta": "Beta",
+  "betaHint": "Tipo beta: el esquema todavía puede cambiar.",
+  "formLabel": "Formulario del documento {{kind}}",
+  "advanced": "Avanzado ({{count}})",
+  "required": "obligatorio",
+  "defaultHint": "Predeterminado: {{value}}",
+  "listHint": "Uno por línea",
+  "listPlaceholder": "uno por línea",
+  "keyPlaceholder": "Nombre",
+  "valuePlaceholder": "Valor",
+  "secretRefPlaceholder": "Nombre del secreto",
+  "secretRefHint": "Solo el nombre de la referencia. Aquí nunca se aceptan valores secretos en texto plano.",
+  "secretToggle": "Usar una referencia a secreto para {{key}}",
+  "secretToggleNew": "Usar una referencia a secreto",
+  "addRow": "Añadir entrada {{label}}",
+  "removeRow": "Quitar entrada {{key}}",
+  "removeRowNew": "Quitar entrada",
+  "unsupported": "{{count}} campos solo se pueden editar en YAML y no se modifican.",
+  "parseError": "Este YAML no se puede mostrar como formulario (línea {{line}}). Corríjalo en el editor o elija un tipo para empezar de nuevo.",
+  "unknownKind": "El tipo {{kind}} no tiene formulario. Elija un tipo para empezar de nuevo.",
+  "issues": {
+    "required": "Obligatorio.",
+    "pattern": "No coincide con el formato esperado.",
+    "min": "Debe ser al menos {{param}}.",
+    "max": "Debe ser como máximo {{param}}.",
+    "minLength": "Necesita al menos {{param}} caracteres.",
+    "integer": "Introduzca un número entero.",
+    "secretLiteral": "{{param}} parece un secreto. Cámbielo a una referencia a secreto."
+  }
+}

@@ -3,17 +3,9 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useErrorIssue, useSetErrorStatus } from '../../queries/errorTracking'
-import type {
-  ErrorEventDoc,
-  ErrorException,
-  ErrorStatus,
-} from '../../types/errorTracking'
-
-function exceptionsOf(doc: ErrorEventDoc | undefined): ErrorException[] {
-  const ex = doc?.exception
-  if (!ex) return []
-  return Array.isArray(ex) ? ex : (ex.values ?? [])
-}
+import type { ErrorStatus } from '../../types/errorTracking'
+import { SourceMapHint } from './SourceMapHint'
+import { StackTrace } from './StackTrace'
 
 /** ErrorIssueDetail shows an issue's latest event stack and its actions. */
 export function ErrorIssueDetail({
@@ -42,7 +34,8 @@ export function ErrorIssueDetail({
     )
   }
   const latest = data.events[0]
-  const exceptions = exceptionsOf(latest?.event)
+  const exceptions = latest?.exceptions ?? []
+  const missingMaps = latest?.missing_source_maps ?? []
 
   function act(status: ErrorStatus) {
     setStatus.mutate(
@@ -114,35 +107,14 @@ export function ErrorIssueDetail({
       <h4 className="text-xs font-medium text-muted-foreground">
         {t('detail.stack')}
       </h4>
-      {exceptions.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('detail.noStack')}</p>
-      ) : (
-        exceptions.map((ex, i) => {
-          const frames = [...(ex.stacktrace?.frames ?? [])].reverse()
-          return (
-            <div
-              key={`${ex.type ?? 'exception'}-${String(i)}`}
-              className="space-y-1 rounded-md bg-muted px-3 py-2"
-            >
-              <p className="font-mono text-xs font-medium text-foreground">
-                {ex.type}
-                {ex.value ? `: ${ex.value}` : ''}
-              </p>
-              <ol className="space-y-0.5 font-mono text-xs text-muted-foreground">
-                {frames.map((f, n) => (
-                  <li
-                    key={`${f.filename ?? f.module ?? ''}-${f.function ?? ''}-${String(n)}`}
-                    className={f.in_app ? 'text-foreground' : undefined}
-                  >
-                    {f.function ?? '?'} ({f.filename ?? f.module ?? '?'}
-                    {f.lineno ? `:${String(f.lineno)}` : ''})
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )
-        })
-      )}
+      {missingMaps.length > 0 ? (
+        <SourceMapHint
+          app={app}
+          release={latest?.release}
+          files={missingMaps}
+        />
+      ) : null}
+      <StackTrace exceptions={exceptions} />
     </div>
   )
 }

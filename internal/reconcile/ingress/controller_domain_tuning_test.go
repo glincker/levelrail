@@ -83,6 +83,63 @@ func TestApplyWithTuningFallback_RejectDropsTuningOnce(t *testing.T) {
 	}
 }
 
+// A rejected tuned config stays skipped on the next pass's new Controller,
+// and a changed tuning config is tried again.
+func TestApplyWithTuningFallback_RejectionSurvivesNewController(t *testing.T) {
+	d := &rejectEncode{}
+	mem := NewPassMemory()
+	opts := tunedOpts()
+	cfg, _ := ingress.BuildRoutesConfig(opts)
+	first := New(nil, nil, d, WithLogger(slog.New(slog.DiscardHandler)), WithPassMemory(mem))
+	if _, dropped, err := first.applyWithTuningFallback(context.Background(), opts, cfg); err != nil || len(dropped) != 1 {
+		t.Fatalf("first pass: dropped = %v, err = %v", dropped, err)
+	}
+	second := New(nil, nil, d, WithLogger(slog.New(slog.DiscardHandler)), WithPassMemory(mem))
+	calls := d.calls
+	if _, dropped, err := second.applyWithTuningFallback(context.Background(), opts, cfg); err != nil || len(dropped) != 1 {
+		t.Fatalf("second pass: dropped = %v, err = %v", dropped, err)
+	}
+	if d.calls-calls != 1 {
+		t.Fatalf("new Controller reloaded the rejected config: %d applies, want 1", d.calls-calls)
+	}
+	changed := tunedOpts()
+	changed.Routes[0].Tuning = &ingress.DomainTuning{Compression: true, Streaming: true}
+	ccfg, _ := ingress.BuildRoutesConfig(changed)
+	calls = d.calls
+	third := New(nil, nil, d, WithLogger(slog.New(slog.DiscardHandler)), WithPassMemory(mem))
+	if _, _, err := third.applyWithTuningFallback(context.Background(), changed, ccfg); err != nil {
+		t.Fatal(err)
+	}
+	if d.calls-calls != 2 {
+		t.Fatalf("changed tuning made %d applies, want a retry plus the fallback", d.calls-calls)
+	}
+}
+
+// A failure the plain config shares (CA backoff, port in use) is not blamed on
+// tuning, and a rejected tuned config is tried again after the retry interval.
+func TestApplyWithTuningFallback_OnlyBlamesTuningWhenPlainLoads(t *testing.T) {
+	opts := tunedOpts()
+	cfg, _ := ingress.BuildRoutesConfig(opts)
+	c := &Controller{driver: failWith{errors.New("caddy: listen tcp :443: address already in use")}, logger: slog.New(slog.DiscardHandler)}
+	if _, _, err := c.applyWithTuningFallback(context.Background(), opts, cfg); err == nil {
+		t.Fatal("a failing plain config must surface")
+	}
+	if c.memory().rejected() != "" {
+		t.Fatal("tuning was remembered as rejected although the plain config failed too")
+	}
+
+	t.Setenv(tuningRetryIntervalEnv, "1ns")
+	d := &rejectEncode{}
+	c = &Controller{driver: d, logger: slog.New(slog.DiscardHandler)}
+	_, _, _ = c.applyWithTuningFallback(context.Background(), opts, cfg)
+	time.Sleep(time.Millisecond)
+	calls := d.calls
+	_, _, _ = c.applyWithTuningFallback(context.Background(), opts, cfg)
+	if d.calls-calls != 2 {
+		t.Fatalf("after the retry interval: %d applies, want the tuned retry plus the fallback", d.calls-calls)
+	}
+}
+
 type failWith struct{ err error }
 
 func (f failWith) Apply(context.Context, *ingress.Config) error { return f.err }
@@ -95,7 +152,7 @@ func TestApplyWithTuningFallback_TransientKeepsTuning(t *testing.T) {
 		"refused":  &net.OpError{Op: "dial", Err: syscall.ECONNREFUSED},
 	} {
 		c := &Controller{driver: failWith{e}, logger: slog.Default()}
-		if _, dropped, err := c.applyWithTuningFallback(context.Background(), opts, cfg); err == nil || dropped != nil || c.rejectedTuning != "" {
+		if _, dropped, err := c.applyWithTuningFallback(context.Background(), opts, cfg); err == nil || dropped != nil || c.memory().rejected() != "" {
 			t.Errorf("%s: dropped = %v, err = %v; a transient error must surface without dropping tuning", name, dropped, err)
 		}
 	}

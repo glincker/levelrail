@@ -35,6 +35,8 @@ var (
 	regHndl    = regexp.MustCompile(`(handle\w+)`)
 	regCnt     = regexp.MustCompile(`\d+ endpoints`)
 	regComment = regexp.MustCompile(`^//\s?(.*)$`)
+	// Internal diagnostic ids are not route descriptions.
+	regInternalID = regexp.MustCompile(`^ref: [0-9a-f]{12}$`)
 )
 
 // parseRoutes walks every routes*.go file (excluding tests) and returns
@@ -187,7 +189,9 @@ func precedingComment(lines []string, idx int) string {
 		if m == nil {
 			break
 		}
-		collected = append(collected, m[1])
+		if !regInternalID.MatchString(m[1]) {
+			collected = append(collected, m[1])
+		}
 	}
 	if len(collected) == 0 {
 		return ""

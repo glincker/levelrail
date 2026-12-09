@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/appsleep"
+	"github.com/glincker/levelrail/internal/napmem"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -24,6 +26,31 @@ const (
 // SleepActivity is the scheduler's latest view of each app's traffic.
 type SleepActivity interface {
 	Snapshot(name string) (appsleep.Snapshot, bool)
+}
+
+// SetNapReclaimCheck wires the host check behind the nap reclaim warning. It
+// returns a napmem reason, or "" when reclaim can work.
+func (rt *Router) SetNapReclaimCheck(check func() string) { rt.napReclaimCheck = check }
+
+// napReclaimWarning says when a nap is chosen and reclaim is on but this host cannot do it.
+func (rt *Router) napReclaimWarning(ctx context.Context, setting store.AppSleep) (sleepItem, bool) {
+	if rt.napReclaimCheck == nil || setting.Mode != store.SleepModeNap ||
+		(rt.runtimeSettings != nil && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyAppSleepNapReclaim)) {
+		return sleepItem{}, false
+	}
+	var why string
+	switch rt.napReclaimCheck() {
+	case "":
+		return sleepItem{}, false
+	case napmem.ReasonReadOnly:
+		why = "Levelrail cannot write to cgroups on this server (read-only)."
+	case napmem.ReasonNoSwap:
+		why = "This server has no swap. Levelrail never creates it."
+	default:
+		why = "This server has no cgroup v2."
+	}
+	return sleepItem{Code: "nap_reclaim_unavailable", Title: "A nap keeps its memory here",
+		Detail: why + " The nap still works, but its memory is not released."}, true
 }
 
 // SetSleepRuntime wires the live port wake manager and the scheduler's
@@ -54,10 +81,13 @@ type sleepItem struct {
 }
 
 type sleepSettings struct {
-	IdleMinutes  int      `json:"idle_minutes"`
-	HoldRequests bool     `json:"hold_requests"`
-	IgnorePaths  []string `json:"ignore_paths"`
-	PortWake     bool     `json:"port_wake"`
+	IdleMinutes   int      `json:"idle_minutes"`
+	HoldRequests  bool     `json:"hold_requests"`
+	HoldPageLoads bool     `json:"hold_page_loads"`
+	WakingScreen  string   `json:"waking_screen"`
+	Mode          string   `json:"mode"`
+	IgnorePaths   []string `json:"ignore_paths"`
+	PortWake      bool     `json:"port_wake"`
 }
 
 type sleepPortWake struct {
@@ -135,11 +165,14 @@ func (rt *Router) sleepResource(ctx context.Context, fleet *appsleep.Fleet, svc 
 	res := toAppSleepResource(setting)
 	elig := appsleep.Evaluate(fleet.Facts(svc, setting, rt.sleepPortWake))
 	res.Blockers, res.Warnings, res.Eligible = toSleepItems(elig.Blockers), toSleepItems(elig.Warnings), elig.Eligible()
+	if w, ok := rt.napReclaimWarning(ctx, setting); ok {
+		res.Warnings = append(res.Warnings, w)
+	}
 	ignore := setting.IgnorePaths
 	if ignore == nil {
 		ignore = []string{}
 	}
-	res.Settings = sleepSettings{IdleMinutes: setting.IdleMinutes, HoldRequests: setting.HoldRequests, IgnorePaths: appsleep.EffectiveIgnorePaths(svc, ignore), PortWake: setting.PortWake}
+	res.Settings = sleepSettings{IdleMinutes: setting.IdleMinutes, HoldRequests: setting.HoldRequests, HoldPageLoads: setting.HoldPageLoads, WakingScreen: setting.WakingScreen, Mode: setting.Mode, IgnorePaths: appsleep.EffectiveIgnorePaths(svc, ignore), PortWake: setting.PortWake}
 	res.PortWake = sleepPortWake{Ports: []int{}}
 	if ports := appsleep.PinnedPorts(svc); len(ports) > 0 && rt.sleepPortWake != nil {
 		res.PortWake.Supported, _ = rt.sleepPortWake.Supported(svc)

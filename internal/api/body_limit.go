@@ -18,7 +18,7 @@ func (rt *Router) bodyLimitMiddleware(next http.Handler) http.Handler {
 		enginePrefix = rt.authEngine.Prefix()
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if isGitPushUpload(r.URL.Path) || isSourceUpload(r) || isAssetObjectUpload(r) || isVolumeImport(r) || isDatabaseImport(r) {
+		if isGitPushUpload(r.URL.Path) || isSourceUpload(r) || isAssetObjectUpload(r) || isVolumeImport(r) || isDatabaseImport(r) || isSourceMapUpload(r) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -73,10 +73,21 @@ func isVolumeImport(r *http.Request) bool {
 	return len(parts) == 4 && parts[0] != "" && parts[1] == "volumes" && parts[2] != "" && parts[3] == "import"
 }
 
+// isSourceMapUpload is bounded by errors.sourcemap_max_bytes in the handler, after auth.
+func isSourceMapUpload(r *http.Request) bool {
+	rest, ok := strings.CutPrefix(r.URL.Path, "/api/v1/apps/")
+	if !ok || r.Method != http.MethodPut {
+		return false
+	}
+	app, tail, ok := strings.Cut(rest, "/")
+	return ok && app != "" && tail == "sourcemaps"
+}
+
 func isPreAuthPath(path, enginePrefix string) bool {
 	switch {
 	case strings.HasPrefix(path, "/api/v1/auth/"),
 		strings.HasPrefix(path, "/api/v1/invites/accept"),
+		strings.HasPrefix(path, "/api/v1/invites/preview"),
 		strings.HasPrefix(path, "/api/v1/team-invites/accept"):
 		return true
 	}

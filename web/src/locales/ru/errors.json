@@ -59,6 +59,21 @@
     "ignore": "Игнорировать",
     "reopen": "Открыть снова",
     "updated": "Проблема обновлена.",
-    "updateFailed": "Не удалось обновить проблему."
+    "updateFailed": "Не удалось обновить проблему.",
+    "mapped": "source map",
+    "mappedFrom": "В минифицированном коде: {{position}}",
+    "noSourceMap": "Минифицированный код без source map: {{files}}. Загрузите карты этого релиза из результатов сборки:",
+    "noRelease": "У события нет релиза. Укажите его в SDK, чтобы сопоставить source map."
+  },
+  "sourceMaps": {
+    "title": "Карты кода",
+    "missing": "Нет карт для релиза {{release}}",
+    "loadError": "Не удалось загрузить карты кода: {{message}}",
+    "emptyTitle": "Карты кода не загружены",
+    "emptyBody": "Выполните это в проекте, указав релиз, который сообщает ваш SDK.",
+    "files_one": "{{count}} файл",
+    "files_other": "{{count}} файлов",
+    "files_few": "{{count}} файла",
+    "files_many": "{{count}} файлов"
   }
 }

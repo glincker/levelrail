@@ -441,7 +441,7 @@
     }
   },
   "volumeGrow": {
-    "title": "Grow volume",
+    "title": "Tamaño y crecimiento",
     "size": "Requested size",
     "placeholder": "20G",
     "check": "Check free disk",
@@ -449,7 +449,12 @@
     "noFit": "Does not fit",
     "used": "Used {{value}}",
     "free": "Node free {{value}}",
-    "growth": "Needs {{value}}"
+    "growth": "Needs {{value}}",
+    "chart": "Tamaño del volumen",
+    "usedLabel": "Usado",
+    "range": "Intervalo de tiempo",
+    "grew": "Subió {{value}} en esta ventana",
+    "shrank": "Bajó {{value}} en esta ventana"
   },
   "volumeFiles": {
     "title": "Archivos",
@@ -771,5 +776,20 @@
       "off": "Off",
       "every": "Every {{every}}"
     }
+  },
+  "posture": {
+    "title": "Postura de recuperación",
+    "description": "Lo que costaría hoy un desastre, medido a partir de sus copias y simulacros de restauración.",
+    "rpo": "Datos en riesgo (RPO)",
+    "rto": "Tiempo de restauración (RTO)",
+    "rpoHint": "Antigüedad de la copia más reciente más antigua entre sus recursos.",
+    "rtoHint": "Simulacro de restauración más largo medido.",
+    "notMeasured": "Aún no medido",
+    "overTarget_one": "{{count}} recurso supera su objetivo",
+    "overTarget_other": "{{count}} recursos superan su objetivo",
+    "unprotected_one": "{{count}} recurso no tiene copia",
+    "unprotected_other": "{{count}} recursos no tienen copia",
+    "targetsHint": "Defina los objetivos en ajustes: backups.target_rpo_hours y backups.target_rto_minutes.",
+    "loadFailed": "No se pudo cargar la postura de recuperación."
   }
 }

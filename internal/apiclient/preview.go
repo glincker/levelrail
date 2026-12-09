@@ -87,3 +87,13 @@ func (c *Client) PrunePreview(ctx context.Context, name string, all bool) (Previ
 	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/preview/prune", map[string]bool{"all": all}, &out)
 	return out, err
 }
+
+// ListPreviews calls GET /api/v1/apps/{name}/preview/history.
+func (c *Client) ListPreviews(ctx context.Context, name string) ([]PreviewRecord, error) {
+	return getJSON[[]PreviewRecord](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/preview/history")
+}
+
+// DownloadPreviewImage calls GET /api/v1/apps/{name}/deployments/{id}/preview.
+func (c *Client) DownloadPreviewImage(ctx context.Context, name, deploymentID string) ([]byte, error) {
+	return c.downloadRaw(ctx, "/api/v1/apps/"+PathEscape(name)+"/deployments/"+PathEscape(deploymentID)+"/preview")
+}

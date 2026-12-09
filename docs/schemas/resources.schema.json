@@ -118,6 +118,7 @@
             "parked_domain_cert_expiry",
             "patch_status",
             "pooler_saturated",
+            "query_watch",
             "registry_refresh_failing",
             "restore_drill_failed",
             "scheduled_task_failure",

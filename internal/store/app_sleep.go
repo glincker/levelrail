@@ -17,6 +17,12 @@ type AppSleep struct {
 	Sleeping    bool
 	// HoldRequests makes a request that wakes the app wait for it (function mode).
 	HoldRequests bool
+	// HoldPageLoads makes a browser page load wait for the app when the wake is expected to fit.
+	HoldPageLoads bool
+	// WakingScreen is WakingScreenAuto, WakingScreenNever or WakingScreenAlways.
+	WakingScreen string
+	// Mode is SleepModeDeep or SleepModeNap.
+	Mode string
 	// IgnorePaths are request routes that never count as traffic; nil uses the defaults.
 	IgnorePaths []string
 	// PortWake lets a connection to a pinned host port wake the app.
@@ -30,15 +36,16 @@ type AppSleep struct {
 	StackUnrecorded bool
 }
 
-const appSleepColumns = `idle_minutes, sleeping, hold_requests, since, ignore_paths, port_wake, wake_error, stack_members`
+const appSleepColumns = `idle_minutes, sleeping, hold_requests, since, ignore_paths, port_wake, wake_error, stack_members, hold_page_loads, sleep_mode, waking_screen`
 
 func scanAppSleep(a *AppSleep, scan func(dest ...any) error) error {
-	var sleeping, hold, portWake int
+	var sleeping, hold, portWake, pages int
 	var since, paths, members string
-	if err := scan(&a.IdleMinutes, &sleeping, &hold, &since, &paths, &portWake, &a.WakeError, &members); err != nil {
+	if err := scan(&a.IdleMinutes, &sleeping, &hold, &since, &paths, &portWake, &a.WakeError, &members, &pages, &a.Mode, &a.WakingScreen); err != nil {
 		return err
 	}
 	a.Sleeping, a.HoldRequests, a.PortWake = sleeping != 0, hold != 0, portWake != 0
+	a.HoldPageLoads = a.WakingScreen != WakingScreenAlways
 	if err := json.Unmarshal([]byte(paths), &a.IgnorePaths); err != nil {
 		return fmt.Errorf("ignore_paths: %w", err)
 	}
@@ -128,6 +135,44 @@ func (db *DB) SetAppSleepHold(ctx context.Context, serviceName string, hold bool
 	return nil
 }
 
+// Waking screen choices: auto holds page loads when wakes are fast enough, never
+// holds every request, always shows browsers the waking page at once.
+const (
+	WakingScreenAuto   = "auto"
+	WakingScreenNever  = "never"
+	WakingScreenAlways = "always"
+)
+
+// SetAppSleepHoldPages is the older form of the waking screen: off means always,
+// on leaves always and keeps any other choice.
+func (db *DB) SetAppSleepHoldPages(ctx context.Context, serviceName string, hold bool, now time.Time) error {
+	res, err := db.ExecContext(ctx, `
+		UPDATE app_sleep SET hold_page_loads = ?, updated_at = ?,
+			waking_screen = CASE WHEN NOT ? THEN ? WHEN waking_screen = ? THEN ? ELSE waking_screen END
+		WHERE service_name = ?`,
+		hold, now.UTC().Format(time.RFC3339), hold, WakingScreenAlways, WakingScreenAlways, WakingScreenAuto, serviceName)
+	if err != nil {
+		return fmt.Errorf("store: set app sleep hold pages for %q: %w", serviceName, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return fmt.Errorf("store: set app sleep hold pages for %q: no sleep setting", serviceName)
+	}
+	return nil
+}
+
+// SetAppSleepWakingScreen picks the waking screen, keeping hold_page_loads in step.
+func (db *DB) SetAppSleepWakingScreen(ctx context.Context, serviceName, screen string, now time.Time) error {
+	res, err := db.ExecContext(ctx, `UPDATE app_sleep SET waking_screen = ?, hold_page_loads = ?, updated_at = ? WHERE service_name = ?`,
+		screen, screen != WakingScreenAlways, now.UTC().Format(time.RFC3339), serviceName)
+	if err != nil {
+		return fmt.Errorf("store: set app sleep waking screen for %q: %w", serviceName, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return fmt.Errorf("store: set app sleep waking screen for %q: no sleep setting", serviceName)
+	}
+	return nil
+}
+
 // SetAppSleeping records that serviceName went to sleep or woke, and resets the idle baseline.
 func (db *DB) SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error {
 	// Sub-second, so a readiness pass begun just before a wake is not taken for one after it.
@@ -167,7 +212,7 @@ func (db *DB) DeleteAppSleep(ctx context.Context, serviceName string) error {
 
 // GetAppSleep returns serviceName's row, or a disabled zero value when none exists.
 func (db *DB) GetAppSleep(ctx context.Context, serviceName string) (AppSleep, error) {
-	a := AppSleep{ServiceName: serviceName, PortWake: true}
+	a := AppSleep{ServiceName: serviceName, PortWake: true, HoldPageLoads: true, WakingScreen: WakingScreenAuto, Mode: SleepModeDeep}
 	err := scanAppSleep(&a, db.QueryRowContext(ctx, `SELECT `+appSleepColumns+` FROM app_sleep WHERE service_name = ?`, serviceName).Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return a, nil

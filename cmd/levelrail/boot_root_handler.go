@@ -374,7 +374,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 				Volumes:        client,
 				Identities:     backupIdentities(backupRunner),
 			}),
-			api.WithBackupProtection(newBackupProtection(db, secretsManager, client, backupRunner, logger), db),
+			api.WithBackupProtection(newBackupProtection(db, secretsManager, client, routedStorage(agentRegistry), backupRunner, logger), db),
 			// Streams the object straight back rather than into a container's stdin.
 			api.WithBackupDownloader(&backup.DownloadRunner{
 				Store:      db,

@@ -157,6 +157,11 @@ type errorEventResource struct {
 	Environment string          `json:"environment,omitempty"`
 	DeployID    string          `json:"deploy_id,omitempty"`
 	Event       json.RawMessage `json:"event,omitempty"`
+	// Exceptions are the event's stack traces, mapped to original sources where a source map matches.
+	Exceptions []errorExceptionResource `json:"exceptions,omitempty"`
+	// MissingSourceMaps names minified files of this event's release with no uploaded map.
+	MissingSourceMaps []string `json:"missing_source_maps,omitempty"`
+	platform          string
 }
 
 type errorIssueResource struct {
@@ -189,6 +194,7 @@ func (rt *Router) handleGetError(w http.ResponseWriter, r *http.Request) {
 		}
 		out.Events = append(out.Events, e)
 	}
+	rt.resolveErrorStacks(r.Context(), "service:"+name, samples, out.Events)
 	writeJSON(w, http.StatusOK, out)
 }
 

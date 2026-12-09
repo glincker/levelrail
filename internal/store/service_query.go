@@ -189,6 +189,9 @@ func collectDesiredServices(rows *sql.Rows) ([]DesiredService, error) {
 	return out, nil
 }
 
+// SetServiceDeletedHook installs a callback run once a service's delete has committed.
+func (db *DB) SetServiceDeletedHook(f func(name string)) { db.deletedHook.Store(&f) }
+
 // DeleteDesiredService removes a service's desired state and returns
 // ErrServiceNotFound if it does not exist. It does not stop running
 // containers; converging to zero is the reconciler's job.
@@ -231,6 +234,9 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete desired service %q: %w", name, err)
+	}
+	if hook := db.deletedHook.Load(); hook != nil {
+		(*hook)(name)
 	}
 	// A recreated app of the same name must not inherit the old commit order.
 	if _, err := db.ExecContext(ctx, `DELETE FROM deploy_cursors WHERE service_name = ?`, name); err != nil {

@@ -15,21 +15,21 @@ Recommended memory: about 1536 MiB.
 
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
-| `open_notebook` | `lfnovo/open_notebook:1.15.0` | 8502, 5055 | `notebook_data -&#62; /app/data` |
+| `open-notebook` | `lfnovo/open_notebook:1.16.0` | 8502, 5055 | `notebook_data -&#62; /app/data` |
 | `surrealdb` | `surrealdb/surrealdb:v2.6.5` | none | `surreal_data -&#62; /home/nonroot` |
 
 ## Environment variables
 
 | Service | Variable | Value |
 | --- | --- | --- |
-| `open_notebook` | `API_URL` | Preset in the template |
-| `open_notebook` | `OPEN_NOTEBOOK_ENCRYPTION_KEY` | Generated at deploy |
-| `open_notebook` | `OPEN_NOTEBOOK_PASSWORD` | Generated at deploy |
-| `open_notebook` | `SURREAL_DATABASE` | Preset in the template |
-| `open_notebook` | `SURREAL_NAMESPACE` | Preset in the template |
-| `open_notebook` | `SURREAL_PASSWORD` | Generated at deploy |
-| `open_notebook` | `SURREAL_URL` | Preset in the template |
-| `open_notebook` | `SURREAL_USER` | Preset in the template |
+| `open-notebook` | `API_URL` | Preset in the template |
+| `open-notebook` | `OPEN_NOTEBOOK_ENCRYPTION_KEY` | Generated at deploy |
+| `open-notebook` | `OPEN_NOTEBOOK_PASSWORD` | Generated at deploy |
+| `open-notebook` | `SURREAL_DATABASE` | Preset in the template |
+| `open-notebook` | `SURREAL_NAMESPACE` | Preset in the template |
+| `open-notebook` | `SURREAL_PASSWORD` | Generated at deploy |
+| `open-notebook` | `SURREAL_URL` | Preset in the template |
+| `open-notebook` | `SURREAL_USER` | Preset in the template |
 | `surrealdb` | `SURREAL_PASS` | Generated at deploy |
 | `surrealdb` | `SURREAL_USER` | Preset in the template |
 
@@ -41,8 +41,8 @@ Level: **Standard**.
 
 What this template needs:
 
-- Passwords and keys are generated at deploy time (`open_notebook`, `surrealdb`): OPEN_NOTEBOOK_ENCRYPTION_KEY, OPEN_NOTEBOOK_PASSWORD, SURREAL_PASSWORD, SURREAL_PASS.
-- Stores data in named volumes (`open_notebook`, `surrealdb`): notebook_data, surreal_data.
+- Passwords and keys are generated at deploy time (`open-notebook`, `surrealdb`): OPEN_NOTEBOOK_ENCRYPTION_KEY, OPEN_NOTEBOOK_PASSWORD, SURREAL_PASSWORD, SURREAL_PASS.
+- Stores data in named volumes (`open-notebook`, `surrealdb`): notebook_data, surreal_data.
 
 What Levelrail adds around it:
 
