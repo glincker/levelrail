@@ -64,5 +64,15 @@
     "mappedFrom": "Minificado como {{position}}",
     "noSourceMap": "Código minificado sem source map para {{files}}. Envie os maps desta versão a partir da saída do build:",
     "noRelease": "Este evento não tem versão. Defina uma no seu SDK para que os source maps possam ser associados."
+  },
+  "sourceMaps": {
+    "title": "Source maps",
+    "missing": "Sem mapas para a versão {{release}}",
+    "loadError": "Não foi possível carregar os source maps: {{message}}",
+    "emptyTitle": "Nenhum source map enviado",
+    "emptyBody": "Execute isto no seu projeto, com a versão que o SDK informa.",
+    "files_one": "{{count}} arquivo",
+    "files_other": "{{count}} arquivos",
+    "files_many": "{{count}} arquivos"
   }
 }

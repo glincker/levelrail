@@ -133,6 +133,33 @@
       "add": "Ajouter à la liste",
       "addLabel": "Ajouter {{host}} à la liste autorisée",
       "truncated": "{{hidden}} autres noms non affichés."
+    },
+    "log": {
+      "toggle": "Voir les requêtes bloquées",
+      "blockedCount": "Seraient refusées : {{total}}",
+      "allowedCount": "Autorisées : {{total}}",
+      "blockedOnly": "Bloquées seulement",
+      "showAll": "Afficher toutes les requêtes",
+      "checkAgain": "Vérifier à nouveau",
+      "chartLabel": "Requêtes autorisées et bloquées dans le temps",
+      "columns": {
+        "time": "Heure"
+      },
+      "window": "Dernières requêtes enregistrées, conservées {{hours}} h.",
+      "empty": {
+        "off": {
+          "title": "Le journal de simulation est désactivé",
+          "body": "Réglez dns.query_log_retention_hours au-dessus de 0 pour enregistrer les requêtes."
+        },
+        "none": {
+          "title": "Aucune requête enregistrée",
+          "body": "Elles apparaissent quand l'application résout des noms externes."
+        },
+        "clear": {
+          "title": "Rien ne serait bloqué",
+          "body": "Toutes les requêtes enregistrées sont dans la liste autorisée."
+        }
+      }
     }
   },
   "serviceMap": {

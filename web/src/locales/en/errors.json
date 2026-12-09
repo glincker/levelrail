@@ -64,5 +64,14 @@
     "mappedFrom": "Minified as {{position}}",
     "noSourceMap": "Minified code with no source map for {{files}}. Upload this release's maps from your build output:",
     "noRelease": "This event has no release. Set one in your SDK so source maps can be matched."
+  },
+  "sourceMaps": {
+    "title": "Source maps",
+    "missing": "No maps for release {{release}}",
+    "loadError": "Could not load source maps: {{message}}",
+    "emptyTitle": "No source maps uploaded",
+    "emptyBody": "Run this from your project, with the release your SDK reports.",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files"
   }
 }

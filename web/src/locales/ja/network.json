@@ -133,6 +133,33 @@
       "add": "許可リストに追加",
       "addLabel": "{{host}} を許可リストに追加",
       "truncated": "ほかに {{hidden}} 件の名前は表示していません。"
+    },
+    "log": {
+      "toggle": "ブロックされる問い合わせを確認",
+      "blockedCount": "拒否される件数: {{total}}",
+      "allowedCount": "許可: {{total}}",
+      "blockedOnly": "ブロックのみ",
+      "showAll": "すべて表示",
+      "checkAgain": "再確認",
+      "chartLabel": "許可とブロックの問い合わせの推移",
+      "columns": {
+        "time": "時刻"
+      },
+      "window": "保存された最新の問い合わせ（{{hours}} 時間保持）。",
+      "empty": {
+        "off": {
+          "title": "ドライランのログは無効です",
+          "body": "保存するには dns.query_log_retention_hours を 0 より大きくします。"
+        },
+        "none": {
+          "title": "保存された問い合わせはまだありません",
+          "body": "アプリが外部の名前を解決すると表示されます。"
+        },
+        "clear": {
+          "title": "ブロックされるものはありません",
+          "body": "保存された問い合わせはすべて許可リストにあります。"
+        }
+      }
     }
   },
   "serviceMap": {

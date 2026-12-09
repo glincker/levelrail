@@ -2,10 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { CommandBlock } from '@/components/ui/code-block'
 import { useBrand } from '@/hooks/useBrand'
 import { cliCommand } from '../../lib/cliCommand'
-import { shellQuote } from '../../lib/cliCommands'
-
-// The release comes from whoever holds the DSN, so one with control characters is never put in a command.
-const UNPRINTABLE = /\p{Cc}/u
+import { sourceMapUploadArgs, usableRelease } from '../../lib/sourceMaps'
 
 /** SourceMapHint says how to make a minified stack readable. */
 export function SourceMapHint({
@@ -19,7 +16,7 @@ export function SourceMapHint({
 }) {
   const { t } = useTranslation('errors')
   const brand = useBrand()
-  const usable = release && !UNPRINTABLE.test(release) ? release : null
+  const usable = usableRelease(release)
   return (
     <div className="space-y-1.5">
       <p className="text-xs text-muted-foreground">
@@ -30,10 +27,7 @@ export function SourceMapHint({
       {usable ? (
         <CommandBlock
           wrap
-          code={cliCommand(
-            brand,
-            `apps errors sourcemaps upload ${shellQuote(app)} ./dist --release ${shellQuote(usable)}`,
-          )}
+          code={cliCommand(brand, sourceMapUploadArgs(app, usable))}
         />
       ) : null}
     </div>

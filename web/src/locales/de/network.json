@@ -133,6 +133,33 @@
       "add": "Zur Liste hinzufügen",
       "addLabel": "{{host}} zur Zulassungsliste hinzufügen",
       "truncated": "{{hidden}} weitere Namen nicht angezeigt."
+    },
+    "log": {
+      "toggle": "Blockierte Abfragen ansehen",
+      "blockedCount": "Würden abgelehnt: {{total}}",
+      "allowedCount": "Erlaubt: {{total}}",
+      "blockedOnly": "Nur blockierte",
+      "showAll": "Alle Abfragen zeigen",
+      "checkAgain": "Erneut prüfen",
+      "chartLabel": "Erlaubte und blockierte Abfragen im Zeitverlauf",
+      "columns": {
+        "time": "Zeit"
+      },
+      "window": "Neueste gespeicherte Abfragen, {{hours}} Std. aufbewahrt.",
+      "empty": {
+        "off": {
+          "title": "Probelauf-Protokoll ist aus",
+          "body": "Setzen Sie dns.query_log_retention_hours über 0, um Abfragen zu speichern."
+        },
+        "none": {
+          "title": "Noch keine Abfragen gespeichert",
+          "body": "Abfragen erscheinen, sobald die App externe Namen auflöst."
+        },
+        "clear": {
+          "title": "Nichts würde blockiert",
+          "body": "Jede gespeicherte Abfrage steht auf der Zulassungsliste."
+        }
+      }
     }
   },
   "serviceMap": {

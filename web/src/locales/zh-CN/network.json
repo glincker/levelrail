@@ -133,6 +133,33 @@
       "add": "加入允许列表",
       "addLabel": "将 {{host}} 加入允许列表",
       "truncated": "另有 {{hidden}} 个名称未显示。"
+    },
+    "log": {
+      "toggle": "预览被拦截的查询",
+      "blockedCount": "将被拒绝：{{total}}",
+      "allowedCount": "已允许：{{total}}",
+      "blockedOnly": "仅看拦截",
+      "showAll": "显示全部查询",
+      "checkAgain": "重新检查",
+      "chartLabel": "按时间显示允许和拦截的查询",
+      "columns": {
+        "time": "时间"
+      },
+      "window": "最近保存的查询，保留 {{hours}} 小时。",
+      "empty": {
+        "off": {
+          "title": "试运行日志已关闭",
+          "body": "将 dns.query_log_retention_hours 设为大于 0 即可保存查询。"
+        },
+        "none": {
+          "title": "还没有保存的查询",
+          "body": "应用解析外部域名后会显示在这里。"
+        },
+        "clear": {
+          "title": "没有会被拦截的内容",
+          "body": "所有保存的查询都在允许列表中。"
+        }
+      }
     }
   },
   "serviceMap": {

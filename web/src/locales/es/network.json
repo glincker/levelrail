@@ -133,6 +133,33 @@
       "add": "Añadir a la lista",
       "addLabel": "Añadir {{host}} a la lista permitida",
       "truncated": "{{hidden}} nombres más no mostrados."
+    },
+    "log": {
+      "toggle": "Ver consultas bloqueadas",
+      "blockedCount": "Se denegarían: {{total}}",
+      "allowedCount": "Permitidas: {{total}}",
+      "blockedOnly": "Solo bloqueadas",
+      "showAll": "Mostrar todas",
+      "checkAgain": "Comprobar de nuevo",
+      "chartLabel": "Consultas permitidas y bloqueadas en el tiempo",
+      "columns": {
+        "time": "Hora"
+      },
+      "window": "Consultas guardadas más recientes, se conservan {{hours}} h.",
+      "empty": {
+        "off": {
+          "title": "El registro de simulación está desactivado",
+          "body": "Ponga dns.query_log_retention_hours por encima de 0 para guardar consultas."
+        },
+        "none": {
+          "title": "Aún no hay consultas guardadas",
+          "body": "Aparecen cuando la app resuelve nombres externos."
+        },
+        "clear": {
+          "title": "Nada se bloquearía",
+          "body": "Todas las consultas guardadas están en la lista de permitidos."
+        }
+      }
     }
   },
   "serviceMap": {
