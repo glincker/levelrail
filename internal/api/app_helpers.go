@@ -311,8 +311,7 @@ func (rt *Router) handleHelperLogs(w http.ResponseWriter, r *http.Request) {
 	var rules []telemetry.PipelineRule
 	if rt.logPipelines != nil {
 		if rules, err = rt.logPipelines.GetLogPipeline(r.Context(), resourceIDForApp(svc.Name)); err != nil {
-			rt.logger.Warn("api: helper logs: load log rules failed", slog.String("name", svc.Name), slog.String("error", err.Error()))
-			writeError(w, http.StatusInternalServerError, "could not load this app's log rules")
+			rt.internalError(w, "api: helper logs: load log rules failed", err, slog.String("name", svc.Name))
 			return
 		}
 	}
@@ -336,8 +335,7 @@ func (rt *Router) handleHelperLogs(w http.ResponseWriter, r *http.Request) {
 		entries = failureLogEntries(rt.helperConditions(r.Context(), svc), kind, name)
 	}
 	if entries, err = redactHelperEntries(rules, entries); err != nil {
-		rt.logger.Warn("api: helper logs: apply log rules failed", slog.String("name", svc.Name), slog.String("error", err.Error()))
-		writeError(w, http.StatusInternalServerError, "could not apply this app's log rules")
+		rt.internalError(w, "api: helper logs: apply log rules failed", err, slog.String("name", svc.Name))
 		return
 	}
 

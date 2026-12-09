@@ -15,7 +15,7 @@ services:
             retries: 10
             start_period: 5s
     open-notebook:
-        image: lfnovo/open_notebook:1.15.0
+        image: lfnovo/open_notebook:1.16.0
         ports: ["8502", "5055"]
         environment:
             API_URL: ${SERVICE_URL_OPEN_NOTEBOOK:-http://localhost:8502}

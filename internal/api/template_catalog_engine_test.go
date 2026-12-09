@@ -18,6 +18,10 @@ import (
 // Every catalog template goes through the real install or compose deploy route,
 // then the stored desired state is checked for what the container engine would choke on.
 func TestCatalogTemplates_DeployThroughEngine(t *testing.T) {
+	// The preflight reads the real host kernel; this test checks deploy output, not the runner.
+	prev := kernelModuleLoaded
+	kernelModuleLoaded = func(string) (bool, bool) { return true, true }
+	t.Cleanup(func() { kernelModuleLoaded = prev })
 	var tested int
 	for _, tpl := range catalog.Templates() {
 		variants := []bool{false}

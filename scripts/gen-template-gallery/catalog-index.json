@@ -58705,7 +58705,7 @@
     "arm64": "tested"
    },
    "verification": {
-    "tag": "1.15.0",
+    "tag": "1.16.0",
     "arches": [
      "arm64"
     ]
@@ -58714,7 +58714,7 @@
     {
      "service": "open-notebook",
      "image": "lfnovo/open_notebook",
-     "tag": "1.15.0",
+     "tag": "1.16.0",
      "source_class": "upstream",
      "platforms": [
       "linux/amd64",
@@ -58768,7 +58768,7 @@
    "services": [
     {
      "name": "open-notebook",
-     "image": "lfnovo/open_notebook:1.15.0",
+     "image": "lfnovo/open_notebook:1.16.0",
      "ports": [
       8502,
       5055

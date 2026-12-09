@@ -25,24 +25,27 @@ type QueryWatchSource interface {
 	QueryWatchBreaches(ctx context.Context, now time.Time) ([]QueryWatchBreach, error)
 }
 
-// EvaluateQueryWatch fires while at least one watch breaches and clears when none does.
-func EvaluateQueryWatch(ctx context.Context, src QueryWatchSource, r Rule, now time.Time) (Rule, string, error) {
+// EvaluateQueryWatch fires while at least one watch breaches and clears when none does. It also returns the
+// breaching watch ids so the engine can announce a watch that starts breaching while the rule already fires.
+func EvaluateQueryWatch(ctx context.Context, src QueryWatchSource, r Rule, now time.Time) (Rule, string, []string, error) {
 	// ref: f9463c429a2e
 	breaches, err := src.QueryWatchBreaches(ctx, now)
 	if err != nil {
-		return r, "", fmt.Errorf("alerting: evaluate rule %q: query watches: %w", r.ID, err)
+		return r, "", nil, fmt.Errorf("alerting: evaluate rule %q: query watches: %w", r.ID, err)
 	}
 	next := r
 	next.LastEvaluatedAt = &now
 	var notice string
+	ids := make([]string, 0, len(breaches))
 	if len(breaches) > 0 {
 		parts := make([]string, 0, len(breaches))
 		for _, b := range breaches {
+			ids = append(ids, b.WatchID)
 			parts = append(parts, fmt.Sprintf("watch %s (%s)", b.WatchID, watchCondition(b)))
 		}
 		notice = "A watched query condition holds. " + strings.Join(parts, "; ")
 	}
-	return advanceState(next, r, len(breaches) > 0, r.ForDuration, now), notice, nil
+	return advanceState(next, r, len(breaches) > 0, r.ForDuration, now), notice, ids, nil
 }
 
 func watchCondition(b QueryWatchBreach) string {

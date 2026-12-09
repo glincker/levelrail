@@ -138,13 +138,13 @@ func runEnvRevisionsDiff(prog string, args []string, stdout, stderr io.Writer, l
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, d, func() {
 		printEnvNameDiff(stdout, d.Added, d.Changed, d.Removed)
-		for _, k := range d.Unreadable {
-			_, _ = fmt.Fprintf(stdout, "? %s (unreadable)\n", safeTerminalText(k))
+		if d.Unreadable {
+			_, _ = fmt.Fprintln(stdout, "warning: one revision snapshot is missing or unreadable, so the name comparison is partial")
 		}
 		if d.ChangedHidden {
 			_, _ = fmt.Fprintln(stdout, "changed values are not compared for API tokens")
 		}
-		if len(d.Added)+len(d.Changed)+len(d.Removed)+len(d.Unreadable) == 0 {
+		if len(d.Added)+len(d.Changed)+len(d.Removed) == 0 && !d.Unreadable {
 			_, _ = fmt.Fprintln(stdout, "no differences in variable names")
 		}
 	})

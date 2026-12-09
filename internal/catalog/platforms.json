@@ -2319,7 +2319,7 @@
     },
     {
       "image": "lfnovo/open_notebook",
-      "tag": "1.15.0",
+      "tag": "1.16.0",
       "platforms": [
         "linux/amd64",
         "linux/arm64"

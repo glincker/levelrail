@@ -19,6 +19,9 @@ const (
 	QueryWatchError   = "error"
 )
 
+// ErrQueryWatchLimit is returned when a database already holds its most watches.
+var ErrQueryWatchLimit = errors.New("store: database has the most query watches it may have")
+
 // DatabaseQueryWatch schedules one saved query and holds its last verdict (migrations/3453).
 type DatabaseQueryWatch struct {
 	ID            string
@@ -30,16 +33,18 @@ type DatabaseQueryWatch struct {
 	Comparator    string
 	Threshold     float64
 	Enabled       bool
-	State         string
-	LastValue     *float64
-	PrevValue     *float64
-	LastError     string
-	LastRunAt     time.Time
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
+	// SettingsVersion counts saves of the watch settings; a run result only applies to the version it measured.
+	SettingsVersion int64
+	State           string
+	LastValue       *float64
+	PrevValue       *float64
+	LastError       string
+	LastRunAt       time.Time
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
 }
 
-const queryWatchCols = `id, database_name, saved_query_id, principal_type, principal_id, interval_seconds, comparator, threshold, enabled, state, last_value, prev_value, last_error, last_run_at, created_at, updated_at`
+const queryWatchCols = `id, database_name, saved_query_id, principal_type, principal_id, interval_seconds, comparator, threshold, enabled, settings_version, state, last_value, prev_value, last_error, last_run_at, created_at, updated_at`
 
 func scanQueryWatch(row interface{ Scan(...any) error }) (DatabaseQueryWatch, error) {
 	// ref: 434dee1698d6
@@ -47,7 +52,7 @@ func scanQueryWatch(row interface{ Scan(...any) error }) (DatabaseQueryWatch, er
 	var secs, enabled int
 	var last, prev sql.NullFloat64
 	var ran, created, updated string
-	if err := row.Scan(&w.ID, &w.DatabaseName, &w.SavedQueryID, &w.PrincipalType, &w.PrincipalID, &secs, &w.Comparator, &w.Threshold, &enabled, &w.State, &last, &prev, &w.LastError, &ran, &created, &updated); err != nil {
+	if err := row.Scan(&w.ID, &w.DatabaseName, &w.SavedQueryID, &w.PrincipalType, &w.PrincipalID, &secs, &w.Comparator, &w.Threshold, &enabled, &w.SettingsVersion, &w.State, &last, &prev, &w.LastError, &ran, &created, &updated); err != nil {
 		return DatabaseQueryWatch{}, err
 	}
 	w.Interval = time.Duration(secs) * time.Second
@@ -84,7 +89,9 @@ func (db *DB) GetDatabaseSavedQueryByID(ctx context.Context, database, id string
 }
 
 // SaveDatabaseQueryWatch creates or replaces the watch of a saved query and resets its verdict.
-func (db *DB) SaveDatabaseQueryWatch(ctx context.Context, w DatabaseQueryWatch) (DatabaseQueryWatch, error) {
+// The database check, the per database cap (maxPerDB, 0 means no cap) and the write share one transaction
+// with database deletion, so a watch cannot outlive its database or push past the cap.
+func (db *DB) SaveDatabaseQueryWatch(ctx context.Context, w DatabaseQueryWatch, maxPerDB int) (DatabaseQueryWatch, error) {
 	id, err := newQueryID("qw_")
 	if err != nil {
 		return DatabaseQueryWatch{}, err
@@ -94,15 +101,42 @@ func (db *DB) SaveDatabaseQueryWatch(ctx context.Context, w DatabaseQueryWatch) 
 	if w.Enabled {
 		enabled = 1
 	}
-	_, err = db.ExecContext(ctx, `
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return DatabaseQueryWatch{}, fmt.Errorf("store: save query watch for %q: begin: %w", w.SavedQueryID, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	// The no-op write takes the write lock first, so the checks below cannot interleave with a delete.
+	if _, err := tx.ExecContext(ctx, `UPDATE desired_databases SET name = name WHERE name = ?`, w.DatabaseName); err != nil {
+		return DatabaseQueryWatch{}, fmt.Errorf("store: save query watch for %q: lock database: %w", w.SavedQueryID, err)
+	}
+	var one int
+	if err := tx.QueryRowContext(ctx, `SELECT 1 FROM desired_databases WHERE name = ?`, w.DatabaseName).Scan(&one); errors.Is(err, sql.ErrNoRows) {
+		return DatabaseQueryWatch{}, ErrDatabaseNotFound
+	} else if err != nil {
+		return DatabaseQueryWatch{}, fmt.Errorf("store: save query watch for %q: check database: %w", w.SavedQueryID, err)
+	}
+	if maxPerDB > 0 {
+		var replacing, count int
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*), COALESCE(SUM(saved_query_id = ?), 0) FROM database_query_watches WHERE database_name = ?`, w.SavedQueryID, w.DatabaseName).Scan(&count, &replacing); err != nil {
+			return DatabaseQueryWatch{}, fmt.Errorf("store: save query watch for %q: count: %w", w.SavedQueryID, err)
+		}
+		if replacing == 0 && count >= maxPerDB {
+			return DatabaseQueryWatch{}, ErrQueryWatchLimit
+		}
+	}
+	_, err = tx.ExecContext(ctx, `
 		INSERT INTO database_query_watches (id, database_name, saved_query_id, principal_type, principal_id, interval_seconds, comparator, threshold, enabled, state, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
 		ON CONFLICT (saved_query_id) DO UPDATE SET interval_seconds = excluded.interval_seconds, comparator = excluded.comparator,
 			threshold = excluded.threshold, enabled = excluded.enabled, state = 'pending', last_value = NULL, prev_value = NULL,
-			last_error = '', last_run_at = '', updated_at = excluded.updated_at
+			last_error = '', last_run_at = '', updated_at = excluded.updated_at, settings_version = settings_version + 1
 	`, id, w.DatabaseName, w.SavedQueryID, w.PrincipalType, w.PrincipalID, int(w.Interval/time.Second), w.Comparator, w.Threshold, enabled, now, now)
 	if err != nil {
 		return DatabaseQueryWatch{}, fmt.Errorf("store: save query watch for %q: %w", w.SavedQueryID, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return DatabaseQueryWatch{}, fmt.Errorf("store: save query watch for %q: commit: %w", w.SavedQueryID, err)
 	}
 	return db.GetDatabaseQueryWatch(ctx, w.SavedQueryID)
 }
@@ -144,16 +178,18 @@ func (db *DB) ListDatabaseQueryWatches(ctx context.Context, database string) ([]
 }
 
 // RecordDatabaseQueryWatchRun stores one run's verdict and rotates the last value into prev for the changes condition.
-func (db *DB) RecordDatabaseQueryWatchRun(ctx context.Context, id, state string, value *float64, runErr string, at time.Time) error {
-	_, err := db.ExecContext(ctx, `
+// A run measured under an older settings version is dropped and reported as applied=false.
+func (db *DB) RecordDatabaseQueryWatchRun(ctx context.Context, id string, version int64, state string, value *float64, runErr string, at time.Time) (bool, error) {
+	res, err := db.ExecContext(ctx, `
 		UPDATE database_query_watches SET state = ?, prev_value = CASE WHEN ? IS NULL THEN prev_value ELSE last_value END,
 			last_value = CASE WHEN ? IS NULL THEN last_value ELSE ? END, last_error = ?, last_run_at = ?
-		WHERE id = ?
-	`, state, value, value, value, runErr, at.UTC().Format(time.RFC3339Nano), id)
+		WHERE id = ? AND settings_version = ?
+	`, state, value, value, value, runErr, at.UTC().Format(time.RFC3339Nano), id, version)
 	if err != nil {
-		return fmt.Errorf("store: record query watch run %q: %w", id, err)
+		return false, fmt.Errorf("store: record query watch run %q: %w", id, err)
 	}
-	return nil
+	n, _ := res.RowsAffected()
+	return n > 0, nil
 }
 
 // DeleteDatabaseQueryWatch removes the watch of a saved query owned by the given principal.

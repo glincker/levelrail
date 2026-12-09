@@ -407,10 +407,10 @@ func (f *fakeProjectLifecycleProjectStore) ListProjectSecretEnvKeys(context.Cont
 	return nil, nil
 }
 
-// TestHandleStopProject_PartialFailure: one app and one database out of
-// several fail to suspend. The handler must keep going, still attempt
-// every remaining resource, and report the failure per resource type
-// rather than aborting or silently reporting full success.
+// TestHandleStopProject_PartialFailure: one app out of several fails to
+// suspend. The handler must keep going through the remaining apps and report
+// the failure per resource. Databases stay up because the failed app is still
+// running and its use of them cannot be ruled out.
 func TestHandleStopProject_PartialFailure(t *testing.T) {
 	apps := &fakeProjectLifecycleAppStore{
 		services: []store.DesiredService{
@@ -420,11 +420,7 @@ func TestHandleStopProject_PartialFailure(t *testing.T) {
 		failErr:    errors.New("write conflict"),
 	}
 	databases := &fakeProjectLifecycleDatabaseStore{
-		databases: []store.DesiredDatabase{
-			{Name: "cache"}, {Name: "main"},
-		},
-		failOnName: "main",
-		failErr:    errors.New("write conflict"),
+		databases: []store.DesiredDatabase{{Name: "cache"}, {Name: "main"}},
 	}
 	projects := &fakeProjectLifecycleProjectStore{project: &store.Project{ID: "proj_1", Name: "demo"}}
 
@@ -442,14 +438,41 @@ func TestHandleStopProject_PartialFailure(t *testing.T) {
 	if len(got.FailedApps) != 1 || got.FailedApps[0] != "web" {
 		t.Fatalf("FailedApps = %v, want [web]", got.FailedApps)
 	}
+	if len(got.SucceededDatabases) != 0 || len(got.SkippedDatabases) != 2 {
+		t.Fatalf("databases = succeeded %v skipped %v, want none stopped and both skipped while an app is left running", got.SucceededDatabases, got.SkippedDatabases)
+	}
+	if len(apps.updateCalls) != 3 {
+		t.Fatalf("UpdateServiceSuspended call count = %d, want 3: every listed app must be attempted", len(apps.updateCalls))
+	}
+	if len(databases.updateCalls) != 0 {
+		t.Fatalf("UpdateDatabaseSuspended call count = %d, want 0 while an app is left running", len(databases.updateCalls))
+	}
+}
+
+// TestHandleStopProject_DatabasePartialFailure: with every app stopped, one
+// database failing must not stop the others from being attempted.
+func TestHandleStopProject_DatabasePartialFailure(t *testing.T) {
+	apps := &fakeProjectLifecycleAppStore{services: []store.DesiredService{{Name: "api"}}}
+	databases := &fakeProjectLifecycleDatabaseStore{
+		databases:  []store.DesiredDatabase{{Name: "cache"}, {Name: "main"}},
+		failOnName: "main",
+		failErr:    errors.New("write conflict"),
+	}
+	projects := &fakeProjectLifecycleProjectStore{project: &store.Project{ID: "proj_1", Name: "demo"}}
+
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	rt.apps, rt.databases, rt.projects = apps, databases, projects
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/projects/proj_1/stop", ""))
+
+	got := decodeProjectLifecycleResponse(t, rec)
 	if len(got.SucceededDatabases) != 1 || got.SucceededDatabases[0] != "cache" {
 		t.Fatalf("SucceededDatabases = %v, want [cache]", got.SucceededDatabases)
 	}
 	if len(got.FailedDatabases) != 1 || got.FailedDatabases[0] != "main" {
 		t.Fatalf("FailedDatabases = %v, want [main]", got.FailedDatabases)
-	}
-	if len(apps.updateCalls) != 3 {
-		t.Fatalf("UpdateServiceSuspended call count = %d, want 3: every listed app must be attempted", len(apps.updateCalls))
 	}
 	if len(databases.updateCalls) != 2 {
 		t.Fatalf("UpdateDatabaseSuspended call count = %d, want 2: every listed database must be attempted", len(databases.updateCalls))

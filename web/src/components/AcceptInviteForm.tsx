@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { formatDateTime } from '../lib/formatDate'
 import { useAcceptInvite, useInvitePreview } from '../queries/invites'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
@@ -38,7 +39,7 @@ type AcceptInviteValues = z.infer<ReturnType<typeof acceptInviteSchema>>
 // (useAcceptInvite navigates to "/"), matching RegisterForm's own
 // self-service account creation flow.
 export function AcceptInviteForm({ token }: { token: string }) {
-  const { t, i18n } = useTranslation('signIn')
+  const { t } = useTranslation('signIn')
   const acceptInvite = useAcceptInvite()
   const preview = useInvitePreview(token)
   const { register, handleSubmit, formState } = useForm<AcceptInviteValues>({
@@ -87,7 +88,7 @@ export function AcceptInviteForm({ token }: { token: string }) {
           <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">{t('invite.expires')}</dt>
             <dd>
-              {new Date(preview.data.expires_at).toLocaleString(i18n.language, {
+              {formatDateTime(preview.data.expires_at, {
                 dateStyle: 'medium',
                 timeStyle: 'short',
               })}

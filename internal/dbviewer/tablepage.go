@@ -116,6 +116,10 @@ func (t Target) TablePage(ctx context.Context, q PageQuery) (Page, error) {
 	if !validIdent(q.Schema) || !validIdent(q.Table) {
 		return Page{}, ErrNotFound
 	}
+	// RunTrusted skips the guard, so the system database is refused here before any lookup.
+	if t.Dialect == DialectClickHouse && strings.EqualFold(q.Schema, "system") {
+		return Page{}, fmt.Errorf("%w: system", ErrDenied)
+	}
 	cols, err := t.tableColumns(ctx, q.Schema, q.Table)
 	if err != nil {
 		return Page{}, err

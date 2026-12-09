@@ -2,8 +2,10 @@ package dbviewer
 
 import (
 	"bytes"
+	"context"
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 )
@@ -71,5 +73,15 @@ func TestTrustedLimitsNeverLowerAnExplicitCap(t *testing.T) {
 	l := Limits{MaxBytes: 1 << 20, MaxCellBytes: 4 << 20}
 	if got := trustedLimits(l); got.MaxCellBytes != 4<<20 {
 		t.Fatalf("MaxCellBytes = %d, want unchanged", got.MaxCellBytes)
+	}
+}
+
+func TestTablePageBlocksClickHouseSystemDatabase(t *testing.T) {
+	tg := Target{Dialect: DialectClickHouse}
+	for _, schema := range []string{"system", "SYSTEM"} {
+		_, err := tg.TablePage(context.Background(), PageQuery{Schema: schema, Table: "query_log"})
+		if !errors.Is(err, ErrDenied) {
+			t.Fatalf("schema %q: want ErrDenied, got %v", schema, err)
+		}
 	}
 }

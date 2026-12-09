@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -17,11 +16,10 @@ import (
 
 // QueryWatchStore is the watch half of the console store. *store.DB satisfies it.
 type QueryWatchStore interface {
-	SaveDatabaseQueryWatch(ctx context.Context, w store.DatabaseQueryWatch) (store.DatabaseQueryWatch, error)
+	SaveDatabaseQueryWatch(ctx context.Context, w store.DatabaseQueryWatch, maxPerDB int) (store.DatabaseQueryWatch, error)
 	ListDatabaseQueryWatches(ctx context.Context, database string) ([]store.DatabaseQueryWatch, error)
-	RecordDatabaseQueryWatchRun(ctx context.Context, id, state string, value *float64, runErr string, at time.Time) error
+	RecordDatabaseQueryWatchRun(ctx context.Context, id string, version int64, state string, value *float64, runErr string, at time.Time) (bool, error)
 	DeleteDatabaseQueryWatch(ctx context.Context, database, savedQueryID, principalType, principalID string) error
-	CountDatabaseQueryWatches(ctx context.Context, database string) (int, error)
 	GetDatabaseSavedQueryByID(ctx context.Context, database, id string) (store.DatabaseSavedQuery, error)
 }
 
@@ -34,6 +32,9 @@ const (
 	watchErrDenied   = "watch owner may no longer query this database"
 	watchErrDatabase = "database returned an error"
 )
+
+// watchQueryPattern is the interactive query route; a watch run holds the same production gate.
+const watchQueryPattern = "POST /api/v1/databases/{name}/query"
 
 type queryWatchRequest struct {
 	Interval  string  `json:"interval"`
@@ -123,10 +124,8 @@ func (rt *Router) handlePutDatabaseQueryWatch(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusNotImplemented, "query watches are not available on this control plane")
 		return
 	}
-	var req queryWatchRequest
-	r.Body = http.MaxBytesReader(w, r.Body, queryBodyMargin)
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[queryWatchRequest](w, r, queryBodyMargin)
+	if !ok {
 		return
 	}
 	limits := rt.runtimeSettings.QueryWatchLimits(r.Context())
@@ -173,38 +172,24 @@ func (rt *Router) handlePutDatabaseQueryWatch(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusBadRequest, "only a read only SELECT can be watched")
 		return
 	}
-	if !rt.watchSlotFree(w, r, st, name, id, limits) {
-		return
-	}
 	enabled := req.Enabled == nil || *req.Enabled
 	saved2, err := st.SaveDatabaseQueryWatch(r.Context(), store.DatabaseQueryWatch{
 		DatabaseName: name, SavedQueryID: id, PrincipalType: pt, PrincipalID: pid,
 		Interval: interval, Comparator: req.Condition, Threshold: req.Threshold, Enabled: enabled,
-	})
+	}, limits.MaxPerDB)
+	if errors.Is(err, store.ErrQueryWatchLimit) {
+		writeError(w, http.StatusConflict, "this database already has the most watches it may have")
+		return
+	}
+	if errors.Is(err, store.ErrDatabaseNotFound) {
+		writeError(w, http.StatusBadRequest, "only a database this platform runs can be watched")
+		return
+	}
 	if err != nil {
 		rt.internalError(w, "api: put query watch failed", err, slog.String("name", name))
 		return
 	}
 	writeJSON(w, http.StatusOK, watchResource(saved2, saved.Name))
-}
-
-// watchSlotFree enforces the per database cap; replacing an existing watch never adds one.
-func (rt *Router) watchSlotFree(w http.ResponseWriter, r *http.Request, st QueryWatchStore, name, id string, limits runtimesettings.QueryWatchLimits) bool {
-	existing, err := st.ListDatabaseQueryWatches(r.Context(), name)
-	if err != nil {
-		rt.internalError(w, "api: put query watch: list watches failed", err, slog.String("name", name))
-		return false
-	}
-	for _, e := range existing {
-		if e.SavedQueryID == id {
-			return true
-		}
-	}
-	if len(existing) >= limits.MaxPerDB {
-		writeError(w, http.StatusConflict, "this database already has the most watches it may have")
-		return false
-	}
-	return true
 }
 
 // handleDeleteDatabaseQueryWatch handles DELETE /api/v1/databases/{name}/saved-queries/{id}/watch.
@@ -299,8 +284,14 @@ func (rt *Router) runQueryWatch(ctx context.Context, st QueryWatchStore, w store
 			state = store.QueryWatchFiring
 		}
 	}
-	if err := st.RecordDatabaseQueryWatchRun(ctx, w.ID, state, recorded, errText, now); err != nil {
+	applied, err := st.RecordDatabaseQueryWatchRun(ctx, w.ID, w.SettingsVersion, state, recorded, errText, now)
+	if err != nil {
 		rt.logger.Warn("api: record query watch run failed", slog.String("database", w.DatabaseName), slog.String("error", err.Error()))
+		return w
+	}
+	if !applied {
+		// The settings changed while this run was measuring; its result belongs to the old settings.
+		w.State = store.QueryWatchPending
 		return w
 	}
 	w.State, w.LastError, w.LastRunAt = state, errText, now
@@ -381,7 +372,7 @@ func (rt *Router) recordWatchRun(ctx context.Context, w store.DatabaseQueryWatch
 // watchOwnerMayQuery re-resolves the watch owner on every run: a deleted, revoked or demoted principal,
 // or one the database policy now denies, can no longer reach the data through a watch.
 func (rt *Router) watchOwnerMayQuery(ctx context.Context, w store.DatabaseQueryWatch) bool {
-	abilities, ok := rt.watchOwnerAbilities(ctx, w.PrincipalType, w.PrincipalID)
+	abilities, ok := rt.watchOwnerAbilities(ctx, w)
 	if !ok || rt.policies == nil {
 		return false
 	}
@@ -391,7 +382,9 @@ func (rt *Router) watchOwnerMayQuery(ctx context.Context, w store.DatabaseQueryW
 }
 
 // watchOwnerAbilities loads the owner's current abilities; a missing, revoked or expired principal has none.
-func (rt *Router) watchOwnerAbilities(ctx context.Context, principalType, principalID string) ([]string, bool) {
+// An agent token must also hold production approval when the watched database is production, as in the query API.
+func (rt *Router) watchOwnerAbilities(ctx context.Context, w store.DatabaseQueryWatch) ([]string, bool) {
+	principalType, principalID := w.PrincipalType, w.PrincipalID
 	switch principalType {
 	case store.PrincipalTypeUser:
 		if rt.auth == nil {
@@ -415,6 +408,16 @@ func (rt *Router) watchOwnerAbilities(ctx context.Context, principalType, princi
 		}
 		if rt.agents != nil {
 			if err := rt.bindAgent(ctx, rec); err != nil {
+				return nil, false
+			}
+			var refusal string
+			var err error
+			if rt.aiControl != nil && rec.AgentName != "" {
+				refusal, err = rt.agentAccessRefusal(ctx, rec, agentRequest{
+					Ability: AbilityReadSensitive, Method: http.MethodPost, Pattern: watchQueryPattern, ResourceKind: "database", ResourceName: w.DatabaseName,
+				})
+			}
+			if err != nil || refusal != "" {
 				return nil, false
 			}
 		}

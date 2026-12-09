@@ -270,23 +270,28 @@ func (rt *Router) agentEnvironmentKind(ctx context.Context, resourceKind, name s
 	return ref.Kind, nil
 }
 
+// agentAccessRefusal returns why an agent request is refused by the AI control mode or the production gate, or "" when allowed.
+func (rt *Router) agentAccessRefusal(ctx context.Context, rec *store.APIToken, req agentRequest) (string, error) {
+	s, err := rt.aiControlSettings(ctx)
+	if err != nil {
+		return "", err
+	}
+	kindOf := func(k, n string) (string, error) { return rt.agentEnvironmentKind(ctx, k, n) }
+	allowed, reason, err := evaluateAgentAccess(s, experimental.Enabled(experimental.AIControl), req, kindOf)
+	if err != nil || !allowed {
+		return reason, err
+	}
+	return rt.agentProductionRefusal(ctx, rec, req)
+}
+
 // aiControlRejects applies the AI control mode to an agent class request, writes the rejection and audits it, and reports whether the request was stopped.
 func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *store.APIToken, required string) bool {
 	if rec.AgentName == "" || rt.aiControl == nil {
 		return false
 	}
 	ctx := r.Context()
-	s, err := rt.aiControlSettings(ctx)
-	var allowed bool
-	var reason string
-	if err == nil {
-		kindOf := func(k, n string) (string, error) { return rt.agentEnvironmentKind(ctx, k, n) }
-		allowed, reason, err = evaluateAgentAccess(s, experimental.Enabled(experimental.AIControl), newAgentRequest(r, required), kindOf)
-	}
-	if err == nil && allowed {
-		reason, err = rt.agentProductionRefusal(ctx, rec, newAgentRequest(r, required))
-		allowed = reason == ""
-	}
+	reason, err := rt.agentAccessRefusal(ctx, rec, newAgentRequest(r, required))
+	allowed := reason == ""
 	if err != nil {
 		rt.internalError(w, "api: ai control decision failed", err, slog.String("token_id", rec.ID))
 		return true

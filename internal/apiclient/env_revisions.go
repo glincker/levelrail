@@ -41,7 +41,7 @@ type EnvRevisionDiff struct {
 	Added         []string `json:"added"`
 	Removed       []string `json:"removed"`
 	Changed       []string `json:"changed"`
-	Unreadable    []string `json:"unreadable,omitempty"`
+	Unreadable    bool     `json:"unreadable,omitempty"`
 	ChangedHidden bool     `json:"changed_hidden,omitempty"`
 }
 

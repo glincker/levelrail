@@ -8932,7 +8932,7 @@
       "arm64": "yes",
       "images": [
         {
-          "ref": "lfnovo/open_notebook:1.15.0",
+          "ref": "lfnovo/open_notebook:1.16.0",
           "platforms": [
             "linux/amd64",
             "linux/arm64"

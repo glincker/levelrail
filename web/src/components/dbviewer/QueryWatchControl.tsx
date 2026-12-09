@@ -36,6 +36,20 @@ export function QueryWatchControl({
     watch?.condition ?? 'above',
   )
   const [threshold, setThreshold] = useState(String(watch?.threshold ?? 0))
+  // Saved watches load apart from the page, so the form follows the watch until the user edits it.
+  const [edited, setEdited] = useState(false)
+  const watchKey = watch
+    ? `${watch.interval}|${watch.condition}|${String(watch.threshold)}`
+    : ''
+  const [syncedKey, setSyncedKey] = useState(watchKey)
+  if (watchKey !== syncedKey) {
+    setSyncedKey(watchKey)
+    if (!edited && watch) {
+      setInterval(watch.interval)
+      setCondition(watch.condition)
+      setThreshold(String(watch.threshold))
+    }
+  }
   const save = useWatchQuery(databaseName)
   const stop = useUnwatchQuery(databaseName)
   const Icon = watch?.state === 'firing' ? BellRingGlassIcon : BellGlassIcon
@@ -69,6 +83,7 @@ export function QueryWatchControl({
               },
               {
                 onSuccess: () => {
+                  setEdited(false)
                   toast.add({
                     title: t('viewer.console.watch.saved'),
                     type: 'success',
@@ -88,6 +103,7 @@ export function QueryWatchControl({
                 className="mt-1 w-20"
                 value={interval}
                 onChange={(e) => {
+                  setEdited(true)
                   setInterval(e.target.value)
                 }}
               />
@@ -98,6 +114,7 @@ export function QueryWatchControl({
                 className="mt-1 block"
                 value={condition}
                 onChange={(e) => {
+                  setEdited(true)
                   setCondition(e.target.value as QueryWatchCondition)
                 }}
               >
@@ -113,9 +130,11 @@ export function QueryWatchControl({
                 {t('viewer.console.watch.threshold')}
                 <Input
                   type="number"
+                  step="any"
                   className="mt-1 w-24"
                   value={threshold}
                   onChange={(e) => {
+                    setEdited(true)
                     setThreshold(e.target.value)
                   }}
                 />
