@@ -4,7 +4,9 @@ package community
 import (
 	"context"
 
+	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/core/api"
+	"github.com/glincker/levelrail/internal/diagnose"
 )
 
 // ReasonUnavailable is appended to reasons for features the community deciders skip.
@@ -60,8 +62,9 @@ func (engine) PlanPaths(context.Context, api.MeshSnapshot) (api.MeshPlan, error)
 	return api.MeshPlan{}, nil
 }
 
+// Diagnose keeps the built-in rule-based diagnosis.
 func (engine) Diagnose(_ context.Context, in api.DiagnoseInput) (api.Diagnosis, error) {
-	return api.Diagnosis{Code: in.ErrorCode, Summary: "basic diagnosis", Basic: true}, nil
+	return adapt.DiagnosisFromResult(diagnose.Diagnose(adapt.DiagnoseInputToDomain(in))), nil
 }
 
 func (engine) ProposeFixes(context.Context, api.DiagnoseInput) ([]api.FixProposal, error) {

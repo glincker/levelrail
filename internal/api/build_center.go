@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -173,7 +174,8 @@ func failureHint(app, errText string) *buildHint {
 		return nil
 	}
 	in := diagnose.Input{ServiceName: app, Attempt: &diagnose.AttemptInput{Status: store.DeployAttemptStatusFailed, Error: errText}, Facts: diagnose.Facts{BuildFailed: true}}
-	if causes := diagnose.Analyze(in); len(causes) > 0 {
+	res := core.Diagnose(context.Background(), in)
+	if causes := res.Causes; len(causes) > 0 {
 		c := causes[0]
 		h := &buildHint{Code: c.Code, Title: c.Title, Explanation: c.Explanation}
 		if len(c.Fixes) > 0 {
@@ -187,7 +189,7 @@ func failureHint(app, errText string) *buildHint {
 		}
 		return h
 	}
-	if res := diagnose.Diagnose(in); res.Confidence != diagnose.ConfidenceNone {
+	if res.Confidence != diagnose.ConfidenceNone {
 		return &buildHint{Code: "MATCHED", Title: "Known failure", Explanation: res.Explanation, Suggestion: res.Suggestion}
 	}
 	return nil

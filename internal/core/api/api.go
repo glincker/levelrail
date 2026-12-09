@@ -129,6 +129,75 @@ type DiagnoseInput struct {
 	ErrorCode  string
 	LogTail    []string
 	Facts      map[string]string
+	// Structured signals; secrets are masked before they cross the boundary.
+	Attempt    *DiagAttempt
+	Conditions []DiagCondition
+	Crashloop  *DiagCrashloop
+	Observed   DiagFacts
+}
+
+// DiagAttempt is the deploy attempt signal.
+type DiagAttempt struct{ Status, Error string }
+
+// DiagCondition is one reconcile condition.
+type DiagCondition struct{ Type, Status, Reason, Message string }
+
+// DiagCrashloop is a crashloop rule's evaluation state.
+type DiagCrashloop struct {
+	Firing                bool
+	RestartCount          int
+	RestartCountThreshold int
+	RestartWindow         string
+}
+
+// DiagFacts are structured observations about the app and its container.
+type DiagFacts struct {
+	Port                 int
+	HealthPath           string
+	MemoryBytes          int64
+	OOMFactor            float64
+	HasExit              bool
+	ExitCode             int
+	OOMKilled            bool
+	NodeArch             string
+	ListeningPorts       []int
+	ExposedPorts         []int
+	EnvKeys              []string
+	BuildFailed          bool
+	BuildType            string
+	BuildPath            string
+	DockerfileCandidates []string
+}
+
+// DiagSignal is evidence tied to the text it was read from.
+type DiagSignal struct{ Source, Excerpt string }
+
+// DiagChange is one concrete setting change inside a fix.
+type DiagChange struct {
+	Field      string
+	From       string
+	To         string
+	NeedsInput bool
+}
+
+// DiagFix is one numbered remedy for a cause.
+type DiagFix struct {
+	N        int
+	Label    string
+	Kind     string
+	Changes  []DiagChange
+	Hint     string
+	Redeploy bool
+}
+
+// DiagCause is one ranked cause with evidence and fixes.
+type DiagCause struct {
+	Code        string
+	Title       string
+	Explanation string
+	Confidence  string
+	Evidence    []DiagSignal
+	Fixes       []DiagFix
 }
 
 // Diagnosis is part of the decider contract.
@@ -137,6 +206,12 @@ type Diagnosis struct {
 	Summary string
 	Causes  []string
 	Basic   bool
+	// Detail carries the structured result for callers that render it.
+	Explanation string
+	Suggestion  string
+	Confidence  string
+	Signals     []DiagSignal
+	CauseList   []DiagCause
 }
 
 // FixProposal is part of the decider contract.
