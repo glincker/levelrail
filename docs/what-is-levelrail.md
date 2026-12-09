@@ -29,7 +29,7 @@ On your own servers or cloud accounts this usually means gluing together ten too
     Dockerfile, Compose and Railpack builds. A new container takes traffic only after its readiness check passes. See also [Rollback](/rollback).
   </Card>
   <Card title="Templates" icon="/assets/icons/rocket-launch.svg" href="/template-catalog">
-    640+ catalog entries you install with one command or one click.
+    660+ catalog entries you install with one command or one click.
   </Card>
   <Card title="Databases" icon="/assets/icons/shield-check.svg" href="/managed-databases">
     13 engines with scheduled backups and restore checks.
