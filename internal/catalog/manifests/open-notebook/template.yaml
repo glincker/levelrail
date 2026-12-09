@@ -8,6 +8,8 @@ source_repo: https://github.com/lfnovo/open-notebook
 license: MIT
 license_class: permissive
 license_url: https://github.com/lfnovo/open-notebook/blob/main/LICENSE
+status: deprecated
+status_reason: The upstream image currently ships a vulnerable component. Install is paused until upstream publishes a fixed image.
 recommended_memory_bytes: 1610612736
 env:
   - key: ENCRYPTION_KEY

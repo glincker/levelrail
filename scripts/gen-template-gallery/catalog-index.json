@@ -58684,7 +58684,8 @@
    "description": "An open source, self-hosted alternative to NotebookLM for researching with your own sources, with podcasts and chat. Add model provider keys in the app after install.",
    "first_run": [],
    "category": "AI",
-   "status": "active",
+   "status": "deprecated",
+   "status_reason": "The upstream image currently ships a vulnerable component. Install is paused until upstream publishes a fixed image.",
    "source_repo": "https://github.com/lfnovo/open-notebook",
    "documentation_url": "https://github.com/lfnovo/open-notebook/blob/main/docs/1-INSTALLATION/docker-compose.md",
    "license": {

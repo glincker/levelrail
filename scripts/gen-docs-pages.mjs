@@ -95,7 +95,7 @@ description: ${q(t.slogan)}
 "og:url": "https://docs.levelrail.com/${'self-host/'+t.id}"
 ---
 
-${esc(t.slogan)}
+${(t.status === 'deprecated' || t.status === 'yanked') && t.status_reason ? `<Warning>${esc(t.status_reason)}</Warning>\n\n` : ''}${esc(t.slogan)}
 
 This page describes the Levelrail template for ${esc(t.name)} (${esc(t.category)}). It deploys the services below as one Docker Compose app on your own server.${t.documentation_url ? ` Project site: ${t.documentation_url}.` : ''}
 ${t.memory_mib ? `\nRecommended memory: about ${t.memory_mib} MiB.\n` : ''}${t.requires_gpu ? '\n<Warning>This template reserves an NVIDIA GPU, so it needs a node with a GPU and the NVIDIA container runtime.</Warning>\n' : ''}

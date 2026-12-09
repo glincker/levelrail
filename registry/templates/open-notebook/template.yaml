@@ -22,8 +22,8 @@ manifest:
     license_url: https://github.com/lfnovo/open-notebook/blob/main/LICENSE
     hosted_use: ""
     listing: null
-    status: ""
-    status_reason: ""
+    status: deprecated
+    status_reason: The upstream image currently ships a vulnerable component. Install is paused until upstream publishes a fixed image.
     replaced_by: ""
     aliases: []
     first_run: []
