@@ -133,6 +133,7 @@ export function InfraCanvas({
                 scale={c.view.scale}
                 tray={canvasView.trays.get(n.id)}
                 selected={n.id === selectedId}
+                selectedTrayId={selectedId}
                 onSelect={setSelectedId}
                 onMove={c.moveNode}
                 onMoveEnd={c.persist}

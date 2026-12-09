@@ -7,6 +7,7 @@ import type {
   ProjectTopologyEdge,
   ProjectTopologyNode,
 } from '../../types/projectTopology'
+import { InfraCanvasActions } from './InfraCanvasActions'
 import { type CanvasHealth, neighbours } from '../../lib/infraCanvasLayout'
 
 interface Props {
@@ -61,6 +62,10 @@ export function InfraCanvasPanel({
           <XGlassIcon className="size-5" aria-hidden="true" />
         </Button>
       </div>
+
+      {node.kind === 'app' && !node.draft ? (
+        <InfraCanvasActions appName={node.label} />
+      ) : null}
 
       <section aria-label={t('panel.actions')} className="flex flex-col">
         {node.kind === 'app' ? (

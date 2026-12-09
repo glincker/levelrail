@@ -55,6 +55,7 @@
     "connections": "Connections",
     "noConnections": "Nothing is connected to this resource yet.",
     "actions": "Quick actions",
+    "manage": "Scale and restart",
     "overview": "Open overview",
     "logs": "View logs",
     "deploys": "Deploys and rollback",

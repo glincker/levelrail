@@ -65,6 +65,7 @@ interface Props {
   scale: number
   tray?: ProjectTopologyNode[]
   selected: boolean
+  selectedTrayId?: string | null
   onSelect: (id: string) => void
   onMove: (id: string, to: Point) => void
   onMoveEnd: () => void
@@ -78,6 +79,7 @@ function InfraCanvasNodeBase({
   scale,
   tray,
   selected,
+  selectedTrayId,
   onSelect,
   onMove,
   onMoveEnd,
@@ -222,12 +224,24 @@ function InfraCanvasNodeBase({
           className="pointer-events-none absolute left-0 top-0 flex flex-wrap gap-1"
         >
           {tray.slice(0, TRAY_MAX).map((v) => (
-            <li
-              key={v.id}
-              className="flex max-w-full items-center gap-1 rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
-            >
-              <ServerGlassIcon className="size-3 shrink-0" aria-hidden="true" />
-              <span className="truncate">{v.label}</span>
+            <li key={v.id} className="max-w-full">
+              <button
+                type="button"
+                aria-label={`${t('kind.volume')} ${v.label}`}
+                aria-pressed={v.id === selectedTrayId}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => onSelect(v.id)}
+                className={cn(
+                  'pointer-events-auto flex max-w-full items-center gap-1 rounded-md border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  v.id === selectedTrayId ? 'border-ring' : 'border-border',
+                )}
+              >
+                <ServerGlassIcon
+                  className="size-3 shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="truncate">{v.label}</span>
+              </button>
             </li>
           ))}
           {tray.length > TRAY_MAX ? (
