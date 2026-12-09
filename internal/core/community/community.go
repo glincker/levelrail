@@ -7,6 +7,7 @@ import (
 	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/core/api"
 	"github.com/glincker/levelrail/internal/diagnose"
+	"github.com/glincker/levelrail/internal/placement"
 )
 
 // ReasonUnavailable is appended to reasons for features the community deciders skip.
@@ -22,6 +23,15 @@ func New() api.Deciders {
 }
 
 func (engine) Rank(_ context.Context, r api.PlaceRequest) (api.PlaceResult, error) {
+	if r.Detail != nil {
+		// Full scheduling facts keep the built-in scheduler rules.
+		cands, req := adapt.PlaceRequestToDomain(r)
+		out := make([]api.Evaluation, 0, len(cands))
+		for _, c := range cands {
+			out = append(out, adapt.EvaluationFromDomain(placement.Evaluate(c, req)))
+		}
+		return api.PlaceResult{Evaluations: out}, nil
+	}
 	out := make([]api.Evaluation, 0, len(r.Candidates))
 	for _, c := range r.Candidates {
 		ev := api.Evaluation{NodeID: c.NodeID, Eligible: c.Local}

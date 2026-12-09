@@ -16,6 +16,83 @@ type Candidate struct {
 	Local  bool
 	Labels map[string]string
 	FreeMB int64
+	// Detail fields are set when the caller supplies full scheduling facts.
+	Name        string
+	Schedulable bool
+	Online      bool
+	RelayOnly   bool
+	Load        int
+	Capacity    PlaceCapacity
+	Requested   PlaceResources
+	Taints      []PlaceTaint
+	Workloads   []map[string]string
+}
+
+// PlaceAmount is a measured quantity; Known is false when never reported.
+type PlaceAmount struct {
+	Value int64
+	Known bool
+}
+
+// PlaceCapacity is what a node reports about itself.
+type PlaceCapacity struct{ CPUMilli, MemoryBytes, DiskTotalBytes, DiskFreeBytes PlaceAmount }
+
+// PlaceResources is a workload's requests.
+type PlaceResources struct{ CPUMilli, MemoryBytes, DiskBytes int64 }
+
+// PlacePolicy is the operator's overcommit and headroom setting.
+type PlacePolicy struct {
+	CPUOvercommitPercent    int
+	MemoryOvercommitPercent int
+	MinFreeDiskPercent      int
+	RejectUnknown           bool
+	ScoreMode               string
+}
+
+// PlaceTaint repels workloads that do not tolerate it.
+type PlaceTaint struct{ Key, Value, Effect string }
+
+// PlaceToleration lets a workload ignore matching taints.
+type PlaceToleration struct{ Key, Operator, Value, Effect string }
+
+// PlaceTerm is one label match term.
+type PlaceTerm struct {
+	Key    string
+	Op     string
+	Values []string
+}
+
+// PlaceWeightedTerm is a node preference.
+type PlaceWeightedTerm struct {
+	Weight int
+	Term   PlaceTerm
+}
+
+// PlaceWorkloadTerm selects other workloads within a topology.
+type PlaceWorkloadTerm struct {
+	Match    []PlaceTerm
+	Topology string
+	Weight   int
+}
+
+// PlaceAffinity is a workload's optional placement rules.
+type PlaceAffinity struct {
+	NodeRequired  []PlaceTerm
+	NodePreferred []PlaceWeightedTerm
+	Together      []PlaceWorkloadTerm
+	Apart         []PlaceWorkloadTerm
+}
+
+// PlaceDetail carries the full scheduling request next to the simple fields.
+type PlaceDetail struct {
+	Selector    map[string]string
+	Exclude     string
+	Prefer      string
+	Needs       PlaceResources
+	Policy      PlacePolicy
+	Peers       []string
+	Tolerations []PlaceToleration
+	Affinity    PlaceAffinity
 }
 
 // PlaceRequest is part of the decider contract.
@@ -23,6 +100,8 @@ type PlaceRequest struct {
 	ResourceID string
 	NeedMB     int64
 	Candidates []Candidate
+	// Detail is optional; when set the decider applies full scheduling rules.
+	Detail *PlaceDetail
 }
 
 // Evaluation is part of the decider contract.
@@ -31,6 +110,9 @@ type Evaluation struct {
 	Eligible bool
 	Score    float64
 	Reasons  []string
+	// Reason and CapacityBlocked explain a rejection under full scheduling rules.
+	Reason          string
+	CapacityBlocked bool
 }
 
 // PlaceResult is part of the decider contract.

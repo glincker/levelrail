@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/network"
 	"github.com/glincker/levelrail/internal/nodemove"
 	"github.com/glincker/levelrail/internal/placement"
@@ -348,8 +349,9 @@ func (rt *Router) placementView(ctx context.Context, kind, name string) (placeme
 		return placementResource{}, err
 	}
 	out.Warnings = selectorViolationWarnings(sel, cands, nodeID)
+	verdicts := core.Evaluate(ctx, cands, req)
 	for _, c := range cands {
-		if e := placement.Evaluate(c, req); !e.Eligible {
+		if e := verdicts[c.ID]; !e.Eligible {
 			out.Rejected = append(out.Rejected, placement.Rejection{NodeID: c.ID, Reason: e.Reason})
 		} else {
 			out.Eligible = append(out.Eligible, c.ID)
