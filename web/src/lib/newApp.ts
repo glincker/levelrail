@@ -47,6 +47,8 @@ export interface NewAppEdits {
   name: string
   port: number
   healthPath: string
+  /** Suggested start command, empty keeps the image default. */
+  startCommand: string
   memoryMb: number
   buildType: GitSourceBuildType
   dockerfilePath: string
@@ -97,6 +99,7 @@ export function editsFromAnalysis(a: ImportAnalysis): NewAppEdits {
     name: a.name.value,
     port: a.port.value,
     healthPath: a.health.value,
+    startCommand: a.start?.value ?? '',
     memoryMb: Math.max(1, Math.round(a.memory.bytes / MIB)),
     buildType: asBuildType(a.build.type),
     dockerfilePath: a.build.dockerfile_path ?? '',
@@ -297,6 +300,12 @@ export interface ApplyResult {
  * Each failure names its step; nothing is rolled back. resume skips app
  * creation for a retry after the app record already exists.
  */
+// The suggestion matches the image default, so only an edited value overrides it.
+function startOverride(a: ImportAnalysis, e: NewAppEdits): boolean {
+  const v = e.startCommand.trim()
+  return v !== '' && v !== (a.start?.value ?? '')
+}
+
 export async function applyNewApp(
   a: ImportAnalysis,
   source: GitRepoSourceValue,
@@ -326,6 +335,9 @@ export async function applyNewApp(
         ...(e.domain.trim() !== '' ? { domains: [e.domain.trim()] } : {}),
         ...(e.healthPath
           ? { health: { readiness: { path: e.healthPath } } }
+          : {}),
+        ...(startOverride(a, e)
+          ? { command: ['sh', '-c', e.startCommand.trim()] }
           : {}),
         ...(Object.keys(env).length > 0 ? { env } : {}),
         ...(Object.keys(secrets).length > 0

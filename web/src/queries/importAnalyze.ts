@@ -96,6 +96,8 @@ export interface ImportAnalysis {
   build: AnalyzeBuild
   port: { value: number; evidence: string }
   health: AnalyzeText
+  /** Older servers omit it; empty value means no suggestion. */
+  start?: AnalyzeText
   memory: { bytes: number; evidence: string }
   domain: AnalyzeText
   env: AnalyzeEnvKey[]

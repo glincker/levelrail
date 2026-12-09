@@ -122,6 +122,9 @@
     "health": {
       "label": "Health check path"
     },
+    "start": {
+      "label": "Start command"
+    },
     "databases": {
       "title": "Databases it seems to need",
       "attach": "Create and attach {{engine}} {{version}}",
