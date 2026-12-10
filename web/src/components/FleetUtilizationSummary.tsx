@@ -3,6 +3,7 @@ import { useFleetResourceUsage } from '../queries/fleetResourceUsage'
 import { formatBytes } from '../lib/format'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
+import { formatCpuPercent } from '../lib/cpuAlerts'
 
 // Compact fleet-wide "how full are my servers" summary for the
 // dashboard, sitting alongside FleetResourceChart's per-app trend: that
@@ -79,7 +80,7 @@ function CPUSummary({
         <p className="mt-1 text-sm text-muted-foreground">No data yet</p>
       ) : (
         <p className="mt-1 font-mono text-lg font-semibold text-foreground">
-          {totalCpuPercent.toFixed(1)}%
+          {formatCpuPercent(totalCpuPercent)}
           <span className="ml-1.5 text-xs font-normal text-muted-foreground">
             across {nodeCount} node{nodeCount === 1 ? '' : 's'}
           </span>

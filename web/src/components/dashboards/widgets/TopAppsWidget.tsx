@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { useAppsMetrics } from '@/queries/appsMetrics'
 import type { AppMetricsSummary } from '@/types/appsMetrics'
 import { Muted, WidgetSkeleton } from './parts'
+import { formatCpuPercent } from '../../../lib/cpuAlerts'
 
 const TOP_ROWS = 5
 const SORTS = ['cpu', 'memory', 'requests'] as const
@@ -20,7 +21,7 @@ const VALUE: Record<Sort, (r: AppMetricsSummary) => number> = {
 
 function show(sort: Sort, r: AppMetricsSummary): string {
   const v = VALUE[sort](r)
-  if (sort === 'cpu') return `${v.toFixed(1)}%`
+  if (sort === 'cpu') return formatCpuPercent(v)
   if (sort === 'memory') return formatBytes(v)
   return `${v.toFixed(2)}/s`
 }

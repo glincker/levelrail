@@ -12,6 +12,7 @@ import { InfoTip } from '../kit/InfoTip'
 import type { TimeSample } from '../kit/sparkPath'
 import { HealthChart, type DeployMark } from './HealthChart'
 import { useDayRange } from './useDayRange'
+import { formatCpuPercent } from '../../lib/cpuAlerts'
 
 const MAX_POINTS = 120
 const HOUR_MS = 60 * 60 * 1000
@@ -60,7 +61,6 @@ export function HealthCharts({
     asleepFrom: asleepSince ? Date.parse(asleepSince) : undefined,
     empty: t('healthPage.charts.empty'),
   }
-  const percent = (v: number) => `${v.toFixed(v < 10 ? 1 : 0)}%`
   const lastOf = (points: MetricPoint[] | undefined) =>
     points?.[points.length - 1]?.value
   const cpuNow = lastOf(cpu.data?.points)
@@ -108,8 +108,8 @@ export function HealthCharts({
               tone="accent"
               samples={samplesOf(cpu.data?.points)}
               typical={rangeOf(cpu.data?.previous_points)}
-              format={percent}
-              headline={cpuNow === undefined ? '-' : percent(cpuNow)}
+              format={formatCpuPercent}
+              headline={formatCpuPercent(cpuNow) ?? '-'}
             />
             <HealthChart
               {...shared}

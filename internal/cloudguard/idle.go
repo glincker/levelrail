@@ -152,7 +152,7 @@ func idleInstances(ctx context.Context, c *awsx.Client, cfg IdleConfig, region s
 		}
 		if peak < cfg.CPUPercent {
 			out = append(out, Suggestion{Kind: KindEC2LowCPU, ID: list[i].id, Action: ActionStop,
-				Detail: list[i].typ + " daily CPU peak " + strconv.FormatFloat(peak, 'f', 1, 64) + "% over " + strconv.Itoa(cfg.Days) + " days"})
+				Detail: list[i].typ + " daily CPU peak " + peakText(peak) + "% over " + strconv.Itoa(cfg.Days) + " days"})
 		}
 	}
 	return out, nil
@@ -243,4 +243,13 @@ func idleALBs(ctx context.Context, c *awsx.Client, cfg IdleConfig, region string
 		}
 	}
 	return out, nil
+}
+
+// peakText keeps enough decimals that an idle peak does not read as zero.
+func peakText(peak float64) string {
+	decimals := 1
+	if peak > 0 && peak < 1 {
+		decimals = 3
+	}
+	return strconv.FormatFloat(peak, 'f', decimals, 64)
 }

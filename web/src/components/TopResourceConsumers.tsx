@@ -8,6 +8,7 @@ import { formatBytes } from '../lib/format'
 import { StopStartAppButton } from './StopStartAppButton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { formatCpuPercent } from '../lib/cpuAlerts'
 
 const ROW_CAP = 5
 
@@ -33,7 +34,7 @@ function formatValue(usage: AppResourceUsage, metric: RankMetric): string {
     case 'cpu_percent':
       return usage.cpu_percent === undefined
         ? '-'
-        : `${usage.cpu_percent.toFixed(1)}%`
+        : formatCpuPercent(usage.cpu_percent)
     case 'memory_usage_bytes':
       if (usage.memory_usage_bytes === undefined) return '-'
       if (usage.memory_limit_bytes) {

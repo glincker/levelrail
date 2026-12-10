@@ -8,6 +8,7 @@ import {
   domainFromResourceId,
 } from '@/lib/alertTrafficKinds'
 import { formatDateTime } from '@/lib/formatDate'
+import { formatCpuPercent } from '../lib/cpuAlerts'
 
 export const STATE_LABEL = {
   firing: 'Firing',
@@ -181,7 +182,7 @@ export function formatLastValue(rule: AlertRule): string {
     // Only the CPU signal is tracked here; memory has no comparable unit
     // to take a single cross-node max with, see EvaluateNodeResourceUsage's
     // own doc comment.
-    return `${rule.last_value.toFixed(1)}% CPU used (highest across nodes)`
+    return `${formatCpuPercent(rule.last_value)} CPU used (highest across nodes)`
   }
   if (rule.kind === 'scheduled_task_failure') {
     return `${rule.last_value} consecutive failures`
