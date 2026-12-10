@@ -104,6 +104,7 @@ import type signIn from '../locales/en/signIn.json'
 import type security from '../locales/en/security.json'
 import type packageSearch from '../locales/en/packageSearch.json'
 import type emergencyLock from '../locales/en/emergencyLock.json'
+import type loginLinks from '../locales/en/loginLinks.json'
 import type tokenNetworks from '../locales/en/tokenNetworks.json'
 import type traffic from '../locales/en/traffic.json'
 import type dns from '../locales/en/dns.json'
@@ -317,6 +318,7 @@ declare module 'i18next' {
       security: typeof security
       packageSearch: typeof packageSearch
       emergencyLock: typeof emergencyLock
+      loginLinks: typeof loginLinks
       tokenNetworks: typeof tokenNetworks
       traffic: typeof traffic
       dns: typeof dns

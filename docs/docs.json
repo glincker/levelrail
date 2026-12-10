@@ -409,6 +409,7 @@
               "environments",
               "promotions-and-releases",
               "identity-and-access",
+              "login-links",
               "sso-saml",
               "sso-oidc",
               "scim",

@@ -181,6 +181,7 @@ func (rt *Router) handleEmergencyLock(w http.ResponseWriter, r *http.Request) {
 // revokeAllSessionsExceptCaller ends every session but the caller's own cookie session and returns the
 // revoked and failed counts. A failure to list users counts as one failure.
 func (rt *Router) revokeAllSessionsExceptCaller(ctx context.Context, r *http.Request, actor string) (revoked, failed int) {
+	rt.revokeLoginLinks(ctx, "")
 	users, err := rt.auth.ListUsers(ctx)
 	if err != nil {
 		rt.logger.Error("api: emergency lock: list users failed", slog.String("error", err.Error()))

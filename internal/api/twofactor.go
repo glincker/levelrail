@@ -15,6 +15,7 @@ const (
 // handleVerifyTwoFactor consumes one of these successfully.
 type mfaPending struct {
 	userID    string
+	linkID    string
 	expiresAt time.Time
 }
 
@@ -41,6 +42,26 @@ func (s *mfaPendingStore) create(userID string) (string, error) {
 	return token, nil
 }
 
+// createForLink is create for a sign-in that started from a login link.
+func (s *mfaPendingStore) createForLink(userID, linkID string) (string, error) {
+	token, err := s.create(userID)
+	if err != nil {
+		return "", err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p := s.pending[token]
+	p.linkID = linkID
+	s.pending[token] = p
+	return token, nil
+}
+
+func (s *mfaPendingStore) linkID(token string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.pending[token].linkID
+}
+
 // lookup does not delete on read: a mistyped code must not burn the
 // pending token, the caller gets to keep retrying (subject to
 // rt.mfaVerify's rate limit) until it expires or a correct one lands.
@@ -62,6 +83,17 @@ func (s *mfaPendingStore) revoke(token string) {
 	s.mu.Lock()
 	delete(s.pending, token)
 	s.mu.Unlock()
+}
+
+// revokeUser drops userID's pending tokens, or all of them when userID is empty.
+func (s *mfaPendingStore) revokeUser(userID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for token, p := range s.pending {
+		if userID == "" || p.userID == userID {
+			delete(s.pending, token)
+		}
+	}
 }
 
 type twoFactorStatusResponse struct {

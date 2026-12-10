@@ -61,6 +61,8 @@ type sessionStore struct {
 	lib      *authengine.Sessions
 	// db keeps pinned sessions across a restart; nil keeps them in memory only.
 	db PinnedSessionStore
+	// onRevokeAll lets other credentials of a user end with their sessions.
+	onRevokeAll func(userID string)
 }
 
 // newSessionStore builds a sessionStore. ttl <= 0 falls back to defaultSessionTTL.
@@ -176,6 +178,9 @@ func (s *sessionStore) revokeAllExcept(userID, keepToken string) {
 
 // revokeAll ends every session of userID, library and pinned alike.
 func (s *sessionStore) revokeAll(userID string) {
+	if s.onRevokeAll != nil && userID != "" {
+		s.onRevokeAll(userID)
+	}
 	_ = s.lib.RevokeAll(context.Background(), userID)
 	if s.db != nil {
 		_ = s.db.DeletePinnedSessionsFor(context.Background(), userID)

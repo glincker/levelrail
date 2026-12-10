@@ -371,6 +371,10 @@ Endpoints for:
 | GET | /api/v1/security/host-hardening | AbilityRoot | handleHostHardening |
 | GET | /api/v1/security/encryption | AbilityRoot | handleSecurityEncryption |
 | POST | /api/v1/invites/preview | Public | handlePreviewInvite |
+| POST | /api/v1/auth/login-links | AbilityRoot | handleMintLoginLink |
+| GET | /api/v1/auth/login-links | AbilityRoot | handleListLoginLinks |
+| DELETE | /api/v1/auth/login-links/{id} | AbilityRoot | handleRevokeLoginLink |
+| POST | /api/v1/auth/login-links/redeem | Public | handleRedeemLoginLink |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |

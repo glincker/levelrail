@@ -80,6 +80,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_AUDIT_ANCHOR_WEBHOOK_URL` | [`audit.anchor_webhook_url`](/runtime-settings#security) | empty |
 | `APP_AUTH_ENGINE_RATE_LIMIT_PER_EMAIL` | [`auth.engine_rate_limit_per_email`](/runtime-settings#security) | `60` |
 | `APP_AUTH_ENGINE_RATE_LIMIT_PER_IP` | [`auth.engine_rate_limit_per_ip`](/runtime-settings#security) | `60` |
+| `APP_AUTH_LOGIN_LINK_ENABLED` | [`auth.login_link_enabled`](/runtime-settings#security) | `true` |
+| `APP_AUTH_LOGIN_LINK_TTL_SECONDS` | [`auth.login_link_ttl_seconds`](/runtime-settings#security) | `300` |
 | `APP_AUTH_ENGINE_MFA_LOCKOUT` | [`auth.mfa_lockout`](/runtime-settings#security) | `15m` |
 | `APP_AUTH_ENGINE_MFA_MAX_FAILURES` | [`auth.mfa_max_failures`](/runtime-settings#security) | `5` |
 | `APP_AUTH_SIGN_IN_LINK_PER_HOUR` | [`auth.sign_in_link_per_hour`](/runtime-settings#security) | `10` |
