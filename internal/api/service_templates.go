@@ -70,6 +70,7 @@ type serviceTemplateDetail struct {
 	Requirements           catalog.Requirements `json:"requirements"`
 	NextSteps              []catalog.NextStep   `json:"next_steps,omitempty"`
 	templateFacts
+	ManagedDatabase *templateManagedDatabase `json:"managed_database,omitempty"`
 }
 
 // handleListServiceTemplates handles GET /api/v1/service-templates: the
@@ -151,6 +152,7 @@ type templateView struct {
 	Requirements           catalog.Requirements
 	NextSteps              []catalog.NextStep
 	templateFacts
+	ManagedDatabase *templateManagedDatabase
 }
 
 // resolveTemplate looks id up in catalog.Templates() first (static, so
@@ -181,6 +183,7 @@ func (rt *Router) resolveTemplate(ctx context.Context, id string) (templateView,
 			Requirements:           catalog.ComputeRequirementsFor(tpl.Compose, tpl.Manifest),
 			NextSteps:              catalog.NextSteps(tpl.ID),
 			templateFacts:          factsFor(tpl.ID),
+			ManagedDatabase:        managedDatabaseInfo(tpl.ID),
 		}, true, nil
 	}
 

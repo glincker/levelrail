@@ -199,7 +199,8 @@
     "kind": {
       "volume": "Volume",
       "compose_database": "Export de base de données",
-      "host_directory": "Répertoire de l'hôte"
+      "host_directory": "Répertoire de l'hôte",
+      "database": "Base de données gérée"
     },
     "status": {
       "planned": "sera planifiée",

@@ -1994,6 +1994,15 @@ type ServiceTemplateDetail struct {
 	Requirements           TemplateRequirements `json:"requirements"`
 	Manifest               *TemplateManifest    `json:"manifest,omitempty"`
 	TemplateFacts
+	// ManagedDatabase is set when the template can use a managed database.
+	ManagedDatabase *TemplateManagedDatabase `json:"managed_database,omitempty"`
+}
+
+// TemplateManagedDatabase is the engine and the bundled service a managed database replaces.
+type TemplateManagedDatabase struct {
+	Engine  string `json:"engine"`
+	Version string `json:"version"`
+	Service string `json:"service"`
 }
 
 // TemplateManifest carries only the manifest fields the CLI acts on.
