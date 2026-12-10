@@ -26,9 +26,12 @@
   "unchecked": "Not checked: {{sources}}.",
   "more_one": "{{count}} more gap",
   "more_other": "{{count}} more gaps",
+  "less": "Show fewer",
+  "extra": "+{{count}} more",
   "details": "All backups",
   "action": {
     "fix": "Fix backups",
+    "addTarget": "Add backup target",
     "open": "Open",
     "offBox": "Add off-server copy",
     "key": "Confirm key",

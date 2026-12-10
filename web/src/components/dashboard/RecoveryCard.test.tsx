@@ -25,6 +25,7 @@ const state = vi.hoisted(() => {
     dr: unknown
     rehydrate: unknown
     rehydrateEnabled?: boolean
+    targets?: unknown[]
   } = {
     root: false,
     readiness: undefined,
@@ -57,6 +58,9 @@ vi.mock('../../queries/rehydrate', () => ({
     state.rehydrateEnabled = enabled
     return state.rehydrate
   },
+}))
+vi.mock('../../queries/backupTargets', () => ({
+  useBackupTargetsOptional: () => ({ data: state.targets }),
 }))
 vi.mock('../../queries/databases', () => ({
   useDatabases: () => ({ data: [{ name: 'orders', engine: 'postgres' }] }),
@@ -114,6 +118,7 @@ describe('RecoveryCard', () => {
     state.readiness = ok(readiness([]))
     state.dr = ok(dr(true))
     state.rehydrate = ok(null)
+    state.targets = [{ id: 'bt' }]
   })
 
   it('says ready only when every source is proven', async () => {
@@ -155,6 +160,32 @@ describe('RecoveryCard', () => {
     render(<RecoveryCard />)
     expect(await screen.findByText('Not set up')).toBeInTheDocument()
     expect(screen.getByText('Fix backups')).toBeInTheDocument()
+  })
+
+  it('sends a fix to backup targets when none exists', async () => {
+    state.targets = []
+    state.readiness = ok(
+      readiness([{ code: 'no_schedule', verdict: 'not_ready', text: '' }]),
+    )
+    render(<RecoveryCard />)
+    expect(await screen.findByText('Add backup target')).toHaveAttribute(
+      'href',
+      '/settings/backup-targets',
+    )
+  })
+
+  it('shares one control between gaps fixed the same way', async () => {
+    const one = readiness([
+      { code: 'no_schedule', verdict: 'not_ready', text: '' },
+    ])
+    const [first] = one.resources
+    state.readiness = ok({
+      ...one,
+      resources: ['a', 'b', 'c', 'd'].map((name) => ({ ...first, name })),
+    })
+    render(<RecoveryCard />)
+    expect(await screen.findByText('a, b, c +1 more')).toBeInTheDocument()
+    expect(screen.getAllByText('Fix backups')).toHaveLength(1)
   })
 
   it('shows the server recovery report to root only', async () => {

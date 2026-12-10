@@ -9,6 +9,7 @@ import type { AppListEntry } from '../../types/appDetail'
 import type { AppsSummary } from '../../queries/appPages'
 import { anyAppsQueryOptions } from '../../queries/appPages'
 import { useIsRoot } from '../../hooks/useIsRoot'
+import { useBackupReadiness } from '../../queries/backupReadiness'
 import { useDashboardLayout } from '../../hooks/useDashboardLayout'
 import {
   HALF_WIDTH,
@@ -91,6 +92,17 @@ function UsageDetails() {
         </Suspense>
       ) : null}
     </section>
+  )
+}
+
+// No apps yet, but databases can already hold data worth recovering.
+function FirstRunRecovery() {
+  const total = useBackupReadiness().data?.summary.total ?? 0
+  if (total === 0) return null
+  return (
+    <Suspense fallback={null}>
+      <RecoveryCard />
+    </Suspense>
   )
 }
 
@@ -273,6 +285,7 @@ export function DashboardHome({
     const firstRun = (
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-8">
+          <FirstRunRecovery />
           <Suspense fallback={null}>
             <FirstRunStripLive
               onStarted={() => {

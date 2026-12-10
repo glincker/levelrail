@@ -120,6 +120,23 @@ function nothingSetUp(readiness: BackupReadiness, dr: ControlPlaneDr) {
   )
 }
 
+export type RecoveryRow = [RecoveryGap, ...RecoveryGap[]]
+
+// Gaps fixed by the same control share one row, so no button repeats.
+export function groupGaps(gaps: RecoveryGap[]): RecoveryRow[] {
+  const rows = new Map<string, RecoveryRow>()
+  gaps.forEach((gap, i) => {
+    let key = String(i)
+    if (gap.kind === 'dr') key = 'dr'
+    else if (gap.kind === 'resource' && gap.fix !== 'open')
+      key = `${gap.fix}:${gap.reason?.code ?? ''}`
+    const row = rows.get(key)
+    if (row) row.push(gap)
+    else rows.set(key, [gap])
+  })
+  return [...rows.values()]
+}
+
 export function deriveRecovery(input: RecoveryInput) {
   const { readiness, dr, resilience, rehydrate } = input
   const unchecked = [...input.unchecked]

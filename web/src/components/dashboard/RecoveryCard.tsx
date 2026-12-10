@@ -10,21 +10,26 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { useBackupReadiness } from '../../queries/backupReadiness'
+import { useBackupTargetsOptional } from '../../queries/backupTargets'
 import { useControlPlaneDr } from '../../queries/controlPlaneDr'
 import { useDatabases } from '../../queries/databases'
 import { useRehydrateReport } from '../../queries/rehydrate'
 import { useResilienceReport } from '../../queries/resilience'
 import { userListQueryOptions } from '../../queries/users'
+import type { ReadinessResource } from '../../types/backupReadiness'
 import { ProtectPlanDialog } from '../backups/ProtectPlanDialog'
 import { FLOATING_CARD } from './cardStyle'
 import {
   deriveRecovery,
+  groupGaps,
   type RecoveryGap,
+  type RecoveryRow,
   type RecoverySource,
   type RecoveryState,
 } from './recoveryVerdict'
 
-const SHOWN_GAPS = 3
+const SHOWN_ROWS = 3
+const SHOWN_NAMES = 3
 
 const STATE_BADGE = {
   ready: 'success',
@@ -60,13 +65,23 @@ const DR_CODES = [
 
 function ResourceAction({
   gap,
+  noTarget,
   onFix,
 }: {
   gap: Extract<RecoveryGap, { kind: 'resource' }>
+  noTarget: boolean
   onFix: () => void
 }) {
   const { t } = useTranslation('recovery')
   const { resource, fix } = gap
+  // Without a target the plan dialog can create nothing, so go add one.
+  if (fix === 'fix' && noTarget) {
+    return (
+      <Link to="/settings/backup-targets" className={ACTION_CLASS}>
+        {t('action.addTarget')}
+      </Link>
+    )
+  }
   if (fix === 'fix') {
     return (
       <Button size="sm" variant="outline" className="ml-auto" onClick={onFix}>
@@ -107,31 +122,50 @@ function ResourceAction({
   )
 }
 
+function resourceName(r: ReadinessResource) {
+  return r.kind === 'volume' ? `${r.app_name ?? ''}/${r.name}` : r.name
+}
+
 function GapRow({
-  gap,
-  engine,
+  row,
+  engines,
+  noTarget,
   onFix,
 }: {
-  gap: RecoveryGap
-  engine?: string
+  row: RecoveryRow
+  engines: Map<string, string>
+  noTarget: boolean
   onFix: () => void
 }) {
   const { t } = useTranslation(['recovery', 'backups', 'resilience'])
+  const [gap] = row
+  const names: string[] = []
+  const logos = new Set<string>()
+  for (const g of row) {
+    if (g.kind !== 'resource') continue
+    names.push(resourceName(g.resource))
+    const engine =
+      g.resource.kind === 'database' ? engines.get(g.resource.name) : undefined
+    if (engine) logos.add(engine)
+  }
   let name = t('dr.label')
   let detail: string
   let action: React.ReactNode
   if (gap.kind === 'resource') {
-    const r = gap.resource
-    name = r.kind === 'volume' ? `${r.app_name ?? ''}/${r.name}` : r.name
+    name = names.slice(0, SHOWN_NAMES).join(', ')
+    if (names.length > SHOWN_NAMES)
+      name = `${name} ${t('extra', { count: names.length - SHOWN_NAMES })}`
     detail = gap.reason
       ? t(`backups:readiness.reason.${gap.reason.code}`, {
           defaultValue: gap.reason.text,
         })
       : t('backups:readiness.verdict.unknown')
-    action = <ResourceAction gap={gap} onFix={onFix} />
+    action = <ResourceAction gap={gap} noTarget={noTarget} onFix={onFix} />
   } else if (gap.kind === 'dr') {
     const code = DR_CODES.find((c) => c === gap.code)
     detail = code ? t(`dr.${code}`) : gap.text
+    if (row.length > 1)
+      detail = `${detail} ${t('extra', { count: row.length - 1 })}`
     action = (
       <Link to="/settings/control-plane-backup" className={ACTION_CLASS}>
         {t('action.setUp')}
@@ -157,7 +191,9 @@ function GapRow({
   }
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-      {engine ? <EngineMark engine={engine} className="size-5" /> : null}
+      {[...logos].map((engine) => (
+        <EngineMark key={engine} engine={engine} className="size-5" />
+      ))}
       <span className="min-w-0 truncate text-sm font-medium">{name}</span>
       <span className="min-w-0 text-xs text-muted-foreground">{detail}</span>
       {action}
@@ -176,7 +212,9 @@ export default function RecoveryCard() {
   // The server recovery report is root only.
   const rehydrate = useRehydrateReport(isRoot)
   const databases = useDatabases()
+  const targets = useBackupTargetsOptional()
   const [fixing, setFixing] = useState(false)
+  const [expanded, setExpanded] = useState(false)
 
   const pending =
     users.isPending ||
@@ -209,7 +247,11 @@ export default function RecoveryCard() {
   })
   const { state, gaps } = verdict
   const total = readiness.data?.summary.total ?? 0
-  const hidden = gaps.length - SHOWN_GAPS
+  const rows = groupGaps(gaps)
+  const hidden = rows
+    .slice(SHOWN_ROWS)
+    .reduce((count, row) => count + row.length, 0)
+  const engines = new Map(databases.data?.map((d) => [d.name, d.engine]))
 
   let summary: string
   if (state === 'ready') summary = t('summary.ready', { count: total })
@@ -238,18 +280,14 @@ export default function RecoveryCard() {
           {t('details')}
         </Link>
       </div>
-      {gaps.length > 0 ? (
+      {rows.length > 0 ? (
         <ul className="divide-y divide-border">
-          {gaps.slice(0, SHOWN_GAPS).map((gap, i) => (
+          {rows.slice(0, expanded ? rows.length : SHOWN_ROWS).map((row, i) => (
             <GapRow
               key={i}
-              gap={gap}
-              engine={
-                gap.kind === 'resource' && gap.resource.kind === 'database'
-                  ? databases.data?.find((d) => d.name === gap.resource.name)
-                      ?.engine
-                  : undefined
-              }
+              row={row}
+              engines={engines}
+              noTarget={targets.data?.length === 0}
               onFix={() => {
                 setFixing(true)
               }}
@@ -258,9 +296,16 @@ export default function RecoveryCard() {
         </ul>
       ) : null}
       {hidden > 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {t('more', { count: hidden })}
-        </p>
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-expanded={expanded}
+          onClick={() => {
+            setExpanded((v) => !v)
+          }}
+        >
+          {expanded ? t('less') : t('more', { count: hidden })}
+        </Button>
       ) : null}
       {verdict.unchecked.length > 0 ? (
         <p role="status" className="text-xs text-muted-foreground">
