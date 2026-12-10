@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/glincker/levelrail/compare/v1.7.0...v1.7.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* release 1.7.1, working server builds ([#1988](https://github.com/glincker/levelrail/issues/1988)) ([a8930cd](https://github.com/glincker/levelrail/commit/a8930cd9b734aac45c3e0ba7d1c8bd153a28ce4a))
+
 ## [1.7.0](https://github.com/glincker/levelrail/compare/v1.6.3...v1.7.0) (2026-12-10)
 
 
