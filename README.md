@@ -3,6 +3,8 @@
 <h3>Levelrail: open source self-hosted PaaS, a Vercel and Coolify alternative</h3>
 <p><strong>Your own cloud, on your own servers: ship apps, databases and AI tools with one git push.</strong><br>
 Open source PaaS with git push deploys, free HTTPS, managed databases, preview environments, instant rollbacks and 660+ one-click apps, from one lightweight Go binary that idles at 223 MB of RAM.</p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="docs/assets/readme/hero-day-night.webp" alt="Levelrail: your server, own your cloud. Websites, apps and databases on servers you own" width="880"></a></p>
+
 <p>Install the server on Linux:</p>
 
 ```sh
