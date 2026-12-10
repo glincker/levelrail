@@ -1,5 +1,5 @@
 {
-  "scanned_at": "2026-12-09T22:29:51Z",
+  "scanned_at": "2026-12-10T03:16:46Z",
   "images": [
     {
       "image": "1dev/server",
@@ -260,7 +260,7 @@
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:53:56Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "budibase.docker.scarf.sh/budibase/apps",
@@ -299,12 +299,26 @@
     },
     {
       "image": "bugsink/bugsink",
-      "tag": "latest",
+      "tag": "2.7.3",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:53:56Z"
+      "checked_at": "2026-12-10T03:16:46Z"
+    },
+    {
+      "image": "busybox",
+      "tag": "1.37",
+      "platforms": [
+        "linux/386",
+        "linux/amd64",
+        "linux/arm",
+        "linux/arm64",
+        "linux/ppc64le",
+        "linux/riscv64",
+        "linux/s390x"
+      ],
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "bytebase/bytebase",
@@ -550,12 +564,12 @@
     },
     {
       "image": "databasus/databasus",
-      "tag": "v3.16.2",
+      "tag": "v3.78.0",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "dbeaver/cloudbeaver",
@@ -633,12 +647,12 @@
     },
     {
       "image": "documenso/documenso",
-      "tag": "v1.12.10",
+      "tag": "v2.22.0",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "docuseal/docuseal",
@@ -1044,7 +1058,7 @@
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "ghcr.io/bluewave-labs/checkmate-backend-mono-multiarch",
@@ -1503,7 +1517,7 @@
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "ghcr.io/mlflow/mlflow",
@@ -1621,12 +1635,12 @@
     },
     {
       "image": "ghcr.io/pocket-id/pocket-id",
-      "tag": "v1.13",
+      "tag": "v2.19.3",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "ghcr.io/remsky/kokoro-fastapi-cpu",
@@ -1806,12 +1820,12 @@
     },
     {
       "image": "ghcr.io/windmill-labs/windmill",
-      "tag": "1.365.0",
+      "tag": "1.904.1",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "ghcr.io/wizarrrr/wizarr",
@@ -1891,12 +1905,12 @@
     },
     {
       "image": "glitchtip/glitchtip",
-      "tag": "6.0",
+      "tag": "7.0.1",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "glpi/glpi",
@@ -2081,7 +2095,7 @@
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "heyform/community-edition",
@@ -2489,7 +2503,7 @@
     },
     {
       "image": "louislam/uptime-kuma",
-      "tag": "1.23.13",
+      "tag": "2",
       "platforms": [
         "linux/amd64",
         "linux/arm",
@@ -2499,13 +2513,13 @@
     },
     {
       "image": "louislam/uptime-kuma",
-      "tag": "2",
+      "tag": "2.5.13",
       "platforms": [
         "linux/amd64",
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "lovasoa/wbo",
@@ -3114,7 +3128,7 @@
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "n8nio/n8n",
@@ -3133,6 +3147,15 @@
         "linux/arm64"
       ],
       "checked_at": "2026-10-31T23:54:42Z"
+    },
+    {
+      "image": "n8nio/n8n",
+      "tag": "3.5.4",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "nats",
@@ -3591,7 +3614,7 @@
         "linux/riscv64",
         "linux/s390x"
       ],
-      "checked_at": "2026-11-02T03:14:45Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "postgres",
@@ -3605,7 +3628,7 @@
         "linux/riscv64",
         "linux/s390x"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "postgres",
@@ -3846,7 +3869,7 @@
         "linux/riscv64",
         "linux/s390x"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "redis",
@@ -4312,7 +4335,7 @@
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "typesense/typesense",
@@ -4446,14 +4469,13 @@
     },
     {
       "image": "vikunja/vikunja",
-      "tag": "0.24.1",
+      "tag": "2.8.0",
       "platforms": [
-        "linux/386",
         "linux/amd64",
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "vllm/vllm-openai",
@@ -6450,7 +6472,6 @@
       "linux/ppc64le"
     ],
     "vikunja": [
-      "linux/386",
       "linux/amd64",
       "linux/arm",
       "linux/arm64"

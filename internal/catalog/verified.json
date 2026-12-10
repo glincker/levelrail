@@ -515,15 +515,6 @@
       "arm64"
     ]
   },
-  "n8n": {
-    "tag": "1.62.1",
-    "images": [
-      "n8nio/n8n:1.62.1"
-    ],
-    "arches": [
-      "arm64"
-    ]
-  },
   "nats": {
     "tag": "2.10-alpine",
     "images": [
@@ -656,15 +647,6 @@
       "clickhouse/clickhouse-server:24.12-alpine",
       "ghcr.io/plausible/community-edition:v3.0.1",
       "postgres:16-alpine"
-    ],
-    "arches": [
-      "arm64"
-    ]
-  },
-  "pocket-id": {
-    "tag": "v1.13",
-    "images": [
-      "ghcr.io/pocket-id/pocket-id:v1.13"
     ],
     "arches": [
       "arm64"
@@ -856,15 +838,6 @@
       "arm64"
     ]
   },
-  "uptime-kuma": {
-    "tag": "1.23.13",
-    "images": [
-      "louislam/uptime-kuma:1.23.13"
-    ],
-    "arches": [
-      "arm64"
-    ]
-  },
   "valkey": {
     "tag": "8.0-alpine",
     "images": [
@@ -887,16 +860,6 @@
     "tag": "5.31.1",
     "images": [
       "verdaccio/verdaccio:5.31.1"
-    ],
-    "arches": [
-      "arm64"
-    ]
-  },
-  "vikunja": {
-    "tag": "16-alpine",
-    "images": [
-      "postgres:16-alpine",
-      "vikunja/vikunja:0.24.1"
     ],
     "arches": [
       "arm64"

@@ -15,7 +15,7 @@ Recommended memory: about 64 MiB.
 
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
-| `gatus` | `twinproduction/gatus:v5.12.1` | 8080 | none |
+| `gatus` | `twinproduction/gatus:v5.12.1` | 8080 | `data -&#62; /data` |
 
 ## Environment variables
 
@@ -29,12 +29,13 @@ Level: **Standard**.
 
 What this template needs:
 
-- Nothing beyond a standard container: no extra privileges, host mounts or published ports.
+- No health check, so a deploy is judged by the process starting (`gatus`).
+- Stores data in named volumes (`gatus`): data.
 
 What Levelrail adds around it:
 
 - Automatic HTTPS and an ingress shield in front of every domain.
-- Deploys are gated on the health check before traffic switches.
+- Named volumes can be backed up and restored.
 - One-step rollback to the previous revision.
 - Exposure report shows what is reachable from outside.
 - Host firewall rules managed for published ports.

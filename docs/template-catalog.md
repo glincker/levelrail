@@ -224,7 +224,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Mumble Server](https://www.mumble.info/documentation/) | Low latency, high quality voice chat server for gaming and teams. | `mumble` |  |
 | [ngIRCd](https://ngircd.barton.de/documentation.php) | A lightweight IRC server for private chat networks. | `ngircd` |  |
 | [NodeBB](https://docs.nodebb.org/) | A modern forum platform with real-time discussions, SSO, and a plugin ecosystem, backed by Postgres. | `nodebb` |  |
-| [ntfy](https://docs.ntfy.sh) | A simple pub-sub push notification service you can send alerts to from any script or app. | `ntfy` |  |
+| [ntfy](https://docs.ntfy.sh) | A simple pub-sub push notification service you can send alerts to from any script or app. Sign in as admin with the generated password. | `ntfy` |  |
 | [Once Campfire](https://github.com/basecamp/once-campfire) | A simple, self-hosted group chat app from 37signals, no subscription required. | `once-campfire` |  |
 | [Plunk](https://docs.useplunk.com/self-hosting/introduction) | An email platform for transactional mail, marketing campaigns and automations that sends through your own AWS SES account. | `plunk` |  |
 | [Postiz](https://docs.postiz.com/installation/docker) | Schedules and publishes posts across social platforms from one calendar, with basic analytics. | `postiz` |  |

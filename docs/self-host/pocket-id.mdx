@@ -15,13 +15,14 @@ Recommended memory: about 128 MiB.
 
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
-| `pocket-id` | `ghcr.io/pocket-id/pocket-id:v1.13` | 1411 | `pocket_id_data -&#62; /app/data` |
+| `pocket-id` | `ghcr.io/pocket-id/pocket-id:v2.19.3` | 1411 | `pocket_id_data -&#62; /app/data` |
 
 ## Environment variables
 
 | Service | Variable | Value |
 | --- | --- | --- |
 | `pocket-id` | `APP_URL` | Preset in the template |
+| `pocket-id` | `ENCRYPTION_KEY` | Generated at deploy |
 | `pocket-id` | `TRUST_PROXY` | Preset in the template |
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
@@ -33,11 +34,13 @@ Level: **Standard**.
 What this template needs:
 
 - Publishes ports directly on the host (`pocket-id`): 1411:1411.
+- Passwords and keys are generated at deploy time (`pocket-id`): ENCRYPTION_KEY.
 - Stores data in named volumes (`pocket-id`): pocket_id_data.
 
 What Levelrail adds around it:
 
 - Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
 - Named volumes can be backed up and restored.
 - Deploys are gated on the health check before traffic switches.
 - One-step rollback to the previous revision.

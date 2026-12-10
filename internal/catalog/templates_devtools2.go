@@ -140,7 +140,7 @@ func devtools2Templates() []Template {
 			RecommendedMemoryBytes: 268435456, // 256Mi
 			Compose: `services:
   databasus:
-    image: databasus/databasus:v3.16.2
+    image: databasus/databasus:v3.78.0
     ports: ["4005:4005"]
     volumes:
       - databasus_data:/databasus-data

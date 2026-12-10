@@ -11,7 +11,7 @@ func automationTemplates() []Template {
 			RecommendedMemoryBytes: 536870912, // 512Mi
 			Compose: `services:
   n8n:
-    image: n8nio/n8n:1.62.1
+    image: n8nio/n8n:3.5.4
     ports: ["5678:5678"]
     environment:
       N8N_ENCRYPTION_KEY: $SERVICE_HEX_64_ENCRYPTIONKEY

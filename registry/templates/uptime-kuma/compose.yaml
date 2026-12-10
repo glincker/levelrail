@@ -1,6 +1,6 @@
 services:
     kuma:
-        image: louislam/uptime-kuma:1.23.13
+        image: louislam/uptime-kuma:2.5.13
         ports: ["3001"]
         volumes:
             - data:/app/data

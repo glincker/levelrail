@@ -7211,7 +7211,7 @@
     {
      "service": "web",
      "image": "bugsink/bugsink",
-     "tag": "latest",
+     "tag": "2.7.3",
      "source_class": "community",
      "platforms": [
       "linux/amd64",
@@ -7240,7 +7240,7 @@
     },
     {
      "name": "web",
-     "image": "bugsink/bugsink:latest",
+     "image": "bugsink/bugsink:2.7.3",
      "ports": [
       8000
      ],
@@ -7295,17 +7295,8 @@
     }
    ],
    "requirements": {
-    "level": "review",
+    "level": "standard",
     "findings": [
-     {
-      "code": "unpinned_image",
-      "severity": "review",
-      "services": [
-       "web"
-      ],
-      "detail": "bugsink/bugsink:latest",
-      "message": "Image is not pinned to a version tag, so a redeploy can pull different code"
-     },
      {
       "code": "published_ports",
       "severity": "info",
@@ -13743,7 +13734,7 @@
     {
      "service": "databasus",
      "image": "databasus/databasus",
-     "tag": "v3.16.2",
+     "tag": "v3.78.0",
      "source_class": "upstream",
      "platforms": [
       "linux/amd64",
@@ -13764,7 +13755,7 @@
    "services": [
     {
      "name": "databasus",
-     "image": "databasus/databasus:v3.16.2",
+     "image": "databasus/databasus:v3.78.0",
      "ports": [
       4005
      ],
@@ -15459,6 +15450,20 @@
    },
    "images": [
     {
+     "service": "certs",
+     "image": "documenso/documenso",
+     "tag": "v2.22.0",
+     "source_class": "upstream",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
      "service": "database",
      "image": "postgres",
      "tag": "17",
@@ -15480,7 +15485,7 @@
     {
      "service": "documenso",
      "image": "documenso/documenso",
-     "tag": "v1.12.10",
+     "tag": "v2.22.0",
      "source_class": "upstream",
      "platforms": [
       "linux/amd64",
@@ -15500,6 +15505,14 @@
    },
    "services": [
     {
+     "name": "certs",
+     "image": "documenso/documenso:v2.22.0",
+     "ports": [],
+     "volumes": [
+      "documenso_certs -> /certs"
+     ]
+    },
+    {
      "name": "database",
      "image": "postgres:17",
      "ports": [],
@@ -15509,14 +15522,21 @@
     },
     {
      "name": "documenso",
-     "image": "documenso/documenso:v1.12.10",
+     "image": "documenso/documenso:v2.22.0",
      "ports": [
       3000
      ],
-     "volumes": []
+     "volumes": [
+      "documenso_certs -> /certs"
+     ]
     }
    ],
    "env": [
+    {
+     "service": "certs",
+     "name": "NEXT_PRIVATE_SIGNING_PASSPHRASE",
+     "kind": "generated"
+    },
     {
      "service": "database",
      "name": "POSTGRES_DB",
@@ -15534,18 +15554,8 @@
     },
     {
      "service": "documenso",
-     "name": "CERT_VALID_DAYS",
-     "kind": "preset"
-    },
-    {
-     "service": "documenso",
      "name": "NEXTAUTH_SECRET",
      "kind": "generated"
-    },
-    {
-     "service": "documenso",
-     "name": "NEXTAUTH_URL",
-     "kind": "preset"
     },
     {
      "service": "documenso",
@@ -15569,8 +15579,8 @@
     },
     {
      "service": "documenso",
-     "name": "NEXT_PRIVATE_SIGNING_LOCAL_FILE_PASSPHRASE",
-     "kind": "generated"
+     "name": "NEXT_PRIVATE_INTERNAL_WEBAPP_URL",
+     "kind": "preset"
     },
     {
      "service": "documenso",
@@ -15579,7 +15589,47 @@
     },
     {
      "service": "documenso",
+     "name": "NEXT_PRIVATE_SIGNING_PASSPHRASE",
+     "kind": "generated"
+    },
+    {
+     "service": "documenso",
      "name": "NEXT_PRIVATE_SIGNING_TRANSPORT",
+     "kind": "preset"
+    },
+    {
+     "service": "documenso",
+     "name": "NEXT_PRIVATE_SMTP_FROM_ADDRESS",
+     "kind": "preset"
+    },
+    {
+     "service": "documenso",
+     "name": "NEXT_PRIVATE_SMTP_FROM_NAME",
+     "kind": "preset"
+    },
+    {
+     "service": "documenso",
+     "name": "NEXT_PRIVATE_SMTP_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "documenso",
+     "name": "NEXT_PRIVATE_SMTP_PASSWORD",
+     "kind": "preset"
+    },
+    {
+     "service": "documenso",
+     "name": "NEXT_PRIVATE_SMTP_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "documenso",
+     "name": "NEXT_PRIVATE_SMTP_TRANSPORT",
+     "kind": "preset"
+    },
+    {
+     "service": "documenso",
+     "name": "NEXT_PRIVATE_SMTP_USERNAME",
      "kind": "preset"
     },
     {
@@ -15604,19 +15654,31 @@
       "code": "generated_secrets",
       "severity": "info",
       "services": [
+       "certs",
        "database",
        "documenso"
       ],
-      "detail": "NEXTAUTH_SECRET, NEXT_PRIVATE_DATABASE_URL, NEXT_PRIVATE_DIRECT_DATABASE_URL, NEXT_PRIVATE_ENCRYPTION_KEY, NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY, NEXT_PRIVATE_SIGNING_LOCAL_FILE_PASSPHRASE, POSTGRES_PASSWORD",
+      "detail": "NEXTAUTH_SECRET, NEXT_PRIVATE_DATABASE_URL, NEXT_PRIVATE_DIRECT_DATABASE_URL, NEXT_PRIVATE_ENCRYPTION_KEY, NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY, NEXT_PRIVATE_SIGNING_PASSPHRASE, NEXT_PRIVATE_SIGNING_PASSPHRASE, POSTGRES_PASSWORD",
       "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "certs",
+       "documenso"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
      },
      {
       "code": "persistent_data",
       "severity": "info",
       "services": [
-       "database"
+       "certs",
+       "database",
+       "documenso"
       ],
-      "detail": "documenso_postgresql_data",
+      "detail": "documenso_certs, documenso_postgresql_data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -23939,21 +24001,41 @@
      "ports": [
       8080
      ],
-     "volumes": []
+     "volumes": [
+      "data -> /data"
+     ]
     }
    ],
    "env": [],
    "requirements": {
     "level": "standard",
-    "findings": [],
+    "findings": [
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "gatus"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "gatus"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
     "protections": [
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
-      "code": "health_gated_deploy",
-      "label": "Deploys are gated on the health check before traffic switches"
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
      },
      {
       "code": "rollback",
@@ -25531,7 +25613,7 @@
    "aliases": [],
    "name": "GlitchTip",
    "slogan": "A lightweight, self-hosted error tracking service compatible with the Sentry SDK.",
-   "description": "A lightweight, self-hosted error tracking service compatible with the Sentry SDK. Runs 3 containers (db, glitchtip, redis), with glitchtip listening on port 8080; data is kept in named volumes.",
+   "description": "A lightweight, self-hosted error tracking service compatible with the Sentry SDK. Runs 3 containers (db, glitchtip, redis), with glitchtip listening on port 8000; data is kept in named volumes.",
    "first_run": [],
    "category": "Monitoring",
    "status": "active",
@@ -25576,7 +25658,7 @@
     {
      "service": "glitchtip",
      "image": "glitchtip/glitchtip",
-     "tag": "6.0",
+     "tag": "7.0.1",
      "source_class": "community",
      "platforms": [
       "linux/amd64",
@@ -25624,11 +25706,13 @@
     },
     {
      "name": "glitchtip",
-     "image": "glitchtip/glitchtip:6.0",
+     "image": "glitchtip/glitchtip:7.0.1",
      "ports": [
-      8080
+      8000
      ],
-     "volumes": []
+     "volumes": [
+      "glitchtip_uploads -> /code/uploads"
+     ]
     },
     {
      "name": "redis",
@@ -25667,18 +25751,23 @@
     },
     {
      "service": "glitchtip",
-     "name": "GLITCHTIP_DOMAIN",
+     "name": "EMAIL_URL",
      "kind": "preset"
     },
     {
      "service": "glitchtip",
-     "name": "REDIS_URL",
+     "name": "GLITCHTIP_DOMAIN",
      "kind": "preset"
     },
     {
      "service": "glitchtip",
      "name": "SECRET_KEY",
      "kind": "generated"
+    },
+    {
+     "service": "glitchtip",
+     "name": "VALKEY_URL",
+     "kind": "preset"
     }
    ],
    "requirements": {
@@ -25690,7 +25779,7 @@
       "services": [
        "glitchtip"
       ],
-      "detail": "8080:8080",
+      "detail": "8000:8000",
       "message": "Publishes ports directly on the host"
      },
      {
@@ -25707,7 +25796,7 @@
       "code": "no_healthcheck",
       "severity": "info",
       "services": [
-       "db",
+       "glitchtip",
        "redis"
       ],
       "message": "No health check, so a deploy is judged by the process starting"
@@ -25717,9 +25806,10 @@
       "severity": "info",
       "services": [
        "db",
+       "glitchtip",
        "redis"
       ],
-      "detail": "glitchtip_db_data, glitchtip_redis_data",
+      "detail": "glitchtip_db_data, glitchtip_redis_data, glitchtip_uploads",
       "message": "Stores data in named volumes"
      }
     ],
@@ -42631,6 +42721,11 @@
     },
     {
      "service": "litellm",
+     "name": "LITELLM_SALT_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "litellm",
      "name": "STORE_MODEL_IN_DB",
      "kind": "preset"
     }
@@ -42654,7 +42749,7 @@
        "db",
        "litellm"
       ],
-      "detail": "DATABASE_URL, LITELLM_MASTER_KEY, POSTGRES_PASSWORD",
+      "detail": "DATABASE_URL, LITELLM_MASTER_KEY, LITELLM_SALT_KEY, POSTGRES_PASSWORD",
       "message": "Passwords and keys are generated at deploy time"
      },
      {
@@ -49848,6 +49943,11 @@
     },
     {
      "service": "miniflux",
+     "name": "CREATE_ADMIN",
+     "kind": "preset"
+    },
+    {
+     "service": "miniflux",
      "name": "DATABASE_URL",
      "kind": "generated"
     },
@@ -51997,24 +52097,17 @@
     "by": "maintainers"
    },
    "trust": {
-    "level": "verified",
-    "evidence_url": "https://github.com/glincker/levelrail/blob/main/docs/templates-status.md"
+    "level": "listed"
    },
    "arch": {
     "amd64": "published",
-    "arm64": "tested"
-   },
-   "verification": {
-    "tag": "1.62.1",
-    "arches": [
-     "arm64"
-    ]
+    "arm64": "published"
    },
    "images": [
     {
      "service": "n8n",
      "image": "n8nio/n8n",
-     "tag": "1.62.1",
+     "tag": "3.5.4",
      "source_class": "community",
      "platforms": [
       "linux/amd64",
@@ -52035,7 +52128,7 @@
    "services": [
     {
      "name": "n8n",
-     "image": "n8nio/n8n:1.62.1",
+     "image": "n8nio/n8n:3.5.4",
      "ports": [
       5678
      ],
@@ -56783,7 +56876,7 @@
    "id": "ntfy",
    "aliases": [],
    "name": "ntfy",
-   "slogan": "A simple pub-sub push notification service you can send alerts to from any script or app.",
+   "slogan": "A simple pub-sub push notification service you can send alerts to from any script or app. Sign in as admin with the generated password.",
    "description": "A simple pub-sub push notification service you can send alerts to from any script or app. Runs as a single container from the ntfy image, listening on port 80; data is kept in named volumes.",
    "first_run": [],
    "category": "Communication",
@@ -56852,7 +56945,37 @@
    "env": [
     {
      "service": "ntfy",
+     "name": "NTFY_ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "ntfy",
+     "name": "NTFY_AUTH_DEFAULT_ACCESS",
+     "kind": "preset"
+    },
+    {
+     "service": "ntfy",
+     "name": "NTFY_AUTH_FILE",
+     "kind": "preset"
+    },
+    {
+     "service": "ntfy",
+     "name": "NTFY_BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "ntfy",
      "name": "NTFY_BEHIND_PROXY",
+     "kind": "preset"
+    },
+    {
+     "service": "ntfy",
+     "name": "NTFY_CACHE_FILE",
+     "kind": "preset"
+    },
+    {
+     "service": "ntfy",
+     "name": "NTFY_ENABLE_LOGIN",
      "kind": "preset"
     },
     {
@@ -56874,6 +56997,15 @@
       "message": "Publishes ports directly on the host"
      },
      {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "ntfy"
+      ],
+      "detail": "NTFY_ADMIN_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
       "code": "persistent_data",
       "severity": "info",
       "services": [
@@ -56887,6 +57019,10 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "volume_backups",
@@ -68735,24 +68871,17 @@
     "by": "maintainers"
    },
    "trust": {
-    "level": "verified",
-    "evidence_url": "https://github.com/glincker/levelrail/blob/main/docs/templates-status.md"
+    "level": "listed"
    },
    "arch": {
     "amd64": "published",
-    "arm64": "tested"
-   },
-   "verification": {
-    "tag": "v1.13",
-    "arches": [
-     "arm64"
-    ]
+    "arm64": "published"
    },
    "images": [
     {
      "service": "pocket-id",
      "image": "ghcr.io/pocket-id/pocket-id",
-     "tag": "v1.13",
+     "tag": "v2.19.3",
      "source_class": "upstream",
      "platforms": [
       "linux/amd64",
@@ -68773,7 +68902,7 @@
    "services": [
     {
      "name": "pocket-id",
-     "image": "ghcr.io/pocket-id/pocket-id:v1.13",
+     "image": "ghcr.io/pocket-id/pocket-id:v2.19.3",
      "ports": [
       1411
      ],
@@ -68787,6 +68916,11 @@
      "service": "pocket-id",
      "name": "APP_URL",
      "kind": "preset"
+    },
+    {
+     "service": "pocket-id",
+     "name": "ENCRYPTION_KEY",
+     "kind": "generated"
     },
     {
      "service": "pocket-id",
@@ -68807,6 +68941,15 @@
       "message": "Publishes ports directly on the host"
      },
      {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "pocket-id"
+      ],
+      "detail": "ENCRYPTION_KEY",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
       "code": "persistent_data",
       "severity": "info",
       "services": [
@@ -68820,6 +68963,10 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "volume_backups",
@@ -90483,24 +90630,17 @@
     "by": "maintainers"
    },
    "trust": {
-    "level": "verified",
-    "evidence_url": "https://github.com/glincker/levelrail/blob/main/docs/templates-status.md"
+    "level": "listed"
    },
    "arch": {
     "amd64": "published",
-    "arm64": "tested"
-   },
-   "verification": {
-    "tag": "1.23.13",
-    "arches": [
-     "arm64"
-    ]
+    "arm64": "published"
    },
    "images": [
     {
      "service": "kuma",
      "image": "louislam/uptime-kuma",
-     "tag": "1.23.13",
+     "tag": "2.5.13",
      "source_class": "upstream",
      "platforms": [
       "linux/amd64",
@@ -90522,7 +90662,7 @@
    "services": [
     {
      "name": "kuma",
-     "image": "louislam/uptime-kuma:1.23.13",
+     "image": "louislam/uptime-kuma:2.5.13",
      "ports": [
       3001
      ],
@@ -91856,18 +91996,11 @@
     "by": "maintainers"
    },
    "trust": {
-    "level": "verified",
-    "evidence_url": "https://github.com/glincker/levelrail/blob/main/docs/templates-status.md"
+    "level": "listed"
    },
    "arch": {
     "amd64": "published",
-    "arm64": "tested"
-   },
-   "verification": {
-    "tag": "16-alpine",
-    "arches": [
-     "arm64"
-    ]
+    "arm64": "published"
    },
    "images": [
     {
@@ -91892,13 +92025,31 @@
     {
      "service": "vikunja",
      "image": "vikunja/vikunja",
-     "tag": "0.24.1",
+     "tag": "2.8.0",
      "source_class": "community",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "volume-owner",
+     "image": "busybox",
+     "tag": "1.37",
+     "source_class": "official",
      "platforms": [
       "linux/386",
       "linux/amd64",
       "linux/arm",
-      "linux/arm64"
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/riscv64",
+      "linux/s390x"
      ],
      "signed": null,
      "provenance": false,
@@ -91923,12 +92074,20 @@
     },
     {
      "name": "vikunja",
-     "image": "vikunja/vikunja:0.24.1",
+     "image": "vikunja/vikunja:2.8.0",
      "ports": [
       3456
      ],
      "volumes": [
       "vikunja_data -> /app/vikunja/files"
+     ]
+    },
+    {
+     "name": "volume-owner",
+     "image": "busybox:1.37",
+     "ports": [],
+     "volumes": [
+      "vikunja_data -> /files"
      ]
     }
    ],
@@ -91975,13 +92134,13 @@
     },
     {
      "service": "vikunja",
-     "name": "VIKUNJA_SERVICE_JWTSECRET",
-     "kind": "generated"
+     "name": "VIKUNJA_SERVICE_PUBLICURL",
+     "kind": "preset"
     },
     {
      "service": "vikunja",
-     "name": "VIKUNJA_SERVICE_PUBLICURL",
-     "kind": "preset"
+     "name": "VIKUNJA_SERVICE_SECRET",
+     "kind": "generated"
     }
    ],
    "requirements": {
@@ -92003,15 +92162,24 @@
        "db",
        "vikunja"
       ],
-      "detail": "POSTGRES_PASSWORD, VIKUNJA_DATABASE_PASSWORD, VIKUNJA_SERVICE_JWTSECRET",
+      "detail": "POSTGRES_PASSWORD, VIKUNJA_DATABASE_PASSWORD, VIKUNJA_SERVICE_SECRET",
       "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "volume-owner"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
      },
      {
       "code": "persistent_data",
       "severity": "info",
       "services": [
        "db",
-       "vikunja"
+       "vikunja",
+       "volume-owner"
       ],
       "detail": "vikunja_data, vikunja_db_data",
       "message": "Stores data in named volumes"
@@ -94804,7 +94972,7 @@
     {
      "service": "windmill",
      "image": "ghcr.io/windmill-labs/windmill",
-     "tag": "1.365.0",
+     "tag": "1.904.1",
      "source_class": "upstream",
      "platforms": [
       "linux/amd64",
@@ -94833,7 +95001,7 @@
     },
     {
      "name": "windmill",
-     "image": "ghcr.io/windmill-labs/windmill:1.365.0",
+     "image": "ghcr.io/windmill-labs/windmill:1.904.1",
      "ports": [
       8000
      ],
