@@ -36,14 +36,55 @@ Open source PaaS with git push deploys, free HTTPS, managed databases, preview e
 
 ## What is Levelrail?
 
-**Levelrail is your own self-hosting platform for apps, databases, AI tools and domains.** Point it at a server you own, then `git push` an app or pick a one-click one. It builds and deploys it, adds free HTTPS, runs the database with backups, and rolls back a bad release.
+**Levelrail is your own self-hosting platform for apps, databases, AI tools and domains.** Install it on a server you own, `git push` or pick a one-click app, and it is live with HTTPS. It is open source (Apache 2.0), ships as one Go binary on Docker or Podman, and works from a web dashboard, CLI, REST API, Terraform or MCP.
 
-- **Apps:** websites, APIs and workers from GitHub or a Docker image, with preview environments per pull request.
-- **Databases:** PostgreSQL, MySQL, Redis, MongoDB and more, with scheduled backups and restore tests.
-- **AI:** self-host Ollama, Open WebUI, LibreChat, n8n or Qdrant in one click, and let coding agents deploy through MCP.
-- **Domains and DNS:** custom domains, automatic certificates, DNS records at Cloudflare, Route 53 or Google Cloud DNS, and Cloudflare Tunnel with no open port.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>Ship apps from git</h4>
+      <p>Push to GitHub, GitLab, Bitbucket, Gitea or Forgejo, or run any Docker image or Compose stack. Health-checked releases, one-step rollback, a preview URL per pull request.</p>
+      <p><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/light.svg" alt="GitHub" title="GitHub" width="24" height="24"></picture>&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitlab/default.svg" alt="GitLab" title="GitLab" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/bitbucket/default.svg" alt="Bitbucket" title="Bitbucket" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitea/default.svg" alt="Gitea" title="Gitea" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/forgejo/default.svg" alt="Forgejo" title="Forgejo" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="24" height="24"></p>
+      <p><a href="docs/deploying-apps.md">Deploying apps</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <h4>Run databases without babysitting</h4>
+      <p>PostgreSQL, MySQL, MariaDB, Redis, MongoDB, ClickHouse and more, with scheduled backups to S3 or R2, restore drills and Postgres point-in-time recovery.</p>
+      <p><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mysql/default.svg" alt="MySQL" title="MySQL" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mariadb/default.svg" alt="MariaDB" title="MariaDB" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mongodb/default.svg" alt="MongoDB" title="MongoDB" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/clickhouse/default.svg" alt="ClickHouse" title="ClickHouse" width="24" height="24"></p>
+      <p><a href="docs/managing-databases.md">Databases and backups</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>Self-host AI, deploy with AI</h4>
+      <p>One-click Ollama, n8n and Qdrant. Claude Code, Cursor and other agents deploy and debug through 259 MCP tools, under your permission rules.</p>
+      <p><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/ollama/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/ollama/light.svg" alt="Ollama" title="Ollama" width="24" height="24"></picture>&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/n8n/default.svg" alt="n8n" title="n8n" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/qdrant/default.svg" alt="Qdrant" title="Qdrant" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/claude/default.svg" alt="Claude" title="Claude" width="24" height="24">&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="Model Context Protocol" title="Model Context Protocol" width="24" height="24"></picture></p>
+      <p><a href="docs/mcp.md">MCP server</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <h4>Domains, wildcards and HTTPS</h4>
+      <p>Custom domains with automatic certificates, including wildcards. Manage DNS at Cloudflare, Route 53 or Google Cloud DNS, or publish through Cloudflare Tunnel with no open port.</p>
+      <p><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/amazon-web-services/default.svg" alt="Amazon Route 53" title="Amazon Route 53" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/google-cloud/default.svg" alt="Google Cloud DNS" title="Google Cloud DNS" width="24" height="24"></p>
+      <p><a href="docs/domains-and-ingress.md">Domains and ingress</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>Any server, any cloud</h4>
+      <p>Start on one Linux box. Add nodes on AWS, Azure, Google Cloud, Oracle, Hetzner or DigitalOcean, join your own hardware, or deploy to a Kubernetes cluster you already run.</p>
+      <p><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/amazon-web-services/default.svg" alt="AWS" title="AWS" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/microsoft-azure/default.svg" alt="Azure" title="Azure" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/google-cloud/default.svg" alt="Google Cloud" title="Google Cloud" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/oracle/default.svg" alt="Oracle Cloud" title="Oracle Cloud" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/hetzner/default.svg" alt="Hetzner" title="Hetzner" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/digitalocean/default.svg" alt="DigitalOcean" title="DigitalOcean" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/kubernetes/default.svg" alt="Kubernetes" title="Kubernetes" width="24" height="24"></p>
+      <p><a href="docs/node-provisioning.md">Nodes and clouds</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <h4>Watch it and lock it down</h4>
+      <p>Built-in metrics, logs, uptime monitors and a status page, with alerts to Slack, Discord, Telegram and more. Passkeys, TOTP, OIDC sign-in, IAM policies and an audit log.</p>
+      <p><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/slack/default.svg" alt="Slack" title="Slack" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/discord/default.svg" alt="Discord" title="Discord" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/telegram/default.svg" alt="Telegram" title="Telegram" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentelemetry/default.svg" alt="OpenTelemetry" title="OpenTelemetry" width="24" height="24">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/okta/default.svg" alt="Okta" title="Okta" width="24" height="24"></p>
+      <p><a href="docs/observability.md">Observability</a></p>
+    </td>
+  </tr>
+</table>
 
-Under the hood: an open source (Apache 2.0) platform as a service (PaaS) in one Go binary, running Docker or Podman on Linux, controlled from a web dashboard, CLI, REST API, Terraform or MCP server.
+**Already on another platform?** Migration guides:<br>
+<a href="docs/migrate-from-coolify.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/coolify/default.svg" alt="Coolify" title="Coolify" width="18" height="18"> Coolify</a> &nbsp; <a href="docs/migrate-from-dokploy.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/dokploy/default.svg" alt="Dokploy" title="Dokploy" width="18" height="18"> Dokploy</a> &nbsp; <a href="docs/migrate-from-caprover.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/caprover/default.svg" alt="CapRover" title="CapRover" width="18" height="18"> CapRover</a> &nbsp; <a href="docs/migrate-from-dokku.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/dokku/default.svg" alt="Dokku" title="Dokku" width="18" height="18"> Dokku</a> &nbsp; <a href="docs/migrate-from-heroku.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/heroku/default.svg" alt="Heroku" title="Heroku" width="18" height="18"> Heroku</a> &nbsp; <a href="docs/migrate-from-vercel.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/vercel/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/vercel/light.svg" alt="Vercel" title="Vercel" width="18" height="18"></picture> Vercel</a> &nbsp; <a href="docs/migrate-from-netlify.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/netlify/default.svg" alt="Netlify" title="Netlify" width="18" height="18"> Netlify</a> &nbsp; <a href="docs/migrate-from-railway.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/railway/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/railway/light.svg" alt="Railway" title="Railway" width="18" height="18"></picture> Railway</a> &nbsp; <a href="docs/migrate-from-render.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/render/default.svg" alt="Render" title="Render" width="18" height="18"> Render</a> &nbsp; <a href="docs/migrate-from-portainer.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/portainer/default.svg" alt="Portainer" title="Portainer" width="18" height="18"> Portainer</a>
 
 <table>
   <tr>
@@ -60,25 +101,109 @@ Under the hood: an open source (Apache 2.0) platform as a service (PaaS) in one 
   </tr>
 </table>
 
+<p align="center"><strong><a href="#install">Install in one command</a></strong> &nbsp;|&nbsp; <a href="https://demo.levelrail.com">Try the live demo</a></p>
+
 ## Why Levelrail?
 
 Running your own apps usually means gluing together Docker, a reverse proxy, certificates, CI, backups, a database and monitoring, then keeping all of it patched. Levelrail is that glue, already assembled, on servers you own and pay a flat price for.
 
-| Built in | What it means for you |
-| --- | --- |
-| **Light control plane** | One Go binary with SQLite, idling at 223 MB, so your server's memory goes to your apps |
-| **Git push deploys** | Dockerfile, Railpack or image builds, health-checked, with rollback to the last good release |
-| **Preview environments** | Every pull request gets its own URL before you merge |
-| **Databases** | 13 engines with scheduled backups, restore tests and branches |
-| **AI ready** | 259 MCP tools so Claude Code, Cursor and other agents deploy under your permission rules |
-| **Passkeys and access control** | Passkey, TOTP, OAuth and OIDC sign-in, teams, IAM policies, deploy approvals and an audit log |
-| **CLI, API and Terraform first** | Script every deploy from your laptop or CI, not only click through a dashboard |
-| **Your cloud accounts** | Create nodes on AWS, Google Cloud, Azure, Hetzner or DigitalOcean, or bring any Linux server |
-| **Multi-server** | Agents dial out over mTLS, so a new node needs no inbound port and works behind NAT |
-| **Compose and microservices** | Run multi-service stacks with per-service replicas, placement rules and autoscaling |
-| **Observability** | Logs, metrics, uptime monitors and alerts without a separate stack |
-| **Easy to move in** | Importers and guides for Coolify, Heroku, Vercel and more: [side by side](docs/comparison.md) |
-| **One edition** | Apache 2.0, no paid tier and no per-seat price |
+| Built in | What it means for you | Works with |
+| --- | --- | --- |
+| **[Git push deploys](docs/deploying-apps.md)** | Dockerfile, Compose or Railpack builds, health-checked releases, rollback, canaries and a preview URL per pull request | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/default.svg" alt="GitHub" title="GitHub" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitlab/default.svg" alt="GitLab" title="GitLab" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/bitbucket/default.svg" alt="Bitbucket" title="Bitbucket" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitea/default.svg" alt="Gitea" title="Gitea" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
+| **[Databases and backups](docs/managing-databases.md)** | 13 engines, scheduled backups, restore drills and a database branch per pull request | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mysql/default.svg" alt="MySQL" title="MySQL" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mariadb/default.svg" alt="MariaDB" title="MariaDB" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mongodb/default.svg" alt="MongoDB" title="MongoDB" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws-amazon-simple-storage-service/default.svg" alt="Amazon S3" title="Amazon S3" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/minio/default.svg" alt="MinIO" title="MinIO" width="20" height="20"> |
+| **[660+ one-click apps](docs/template-catalog.md)** | Self-host AI, analytics, CMS, monitoring and developer tools without writing Compose files | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> |
+| **[AI ready](docs/cli-reference.md)** | 259 MCP tools, so coding agents deploy and debug under your permission rules | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/default.svg" alt="MCP" title="MCP" width="20" height="20"> |
+| **[Passkeys and access control](docs/identity-and-access.md)** | Passkeys, TOTP, OAuth and OIDC, teams, IAM policies, deploy approvals and a hash-chained audit log | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/default.svg" alt="GitHub" title="GitHub" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitlab/default.svg" alt="GitLab" title="GitLab" width="20" height="20"> |
+| **[Domains and edge](docs/domains-and-ingress.md)** | Automatic certificates including wildcards, firewall, bot lists, redirects and per-domain headers | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/letsencrypt/default.svg" alt="Let's Encrypt" title="Let's Encrypt" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="20" height="20"> |
+| **[No open ports](docs/cloudflare-tunnel.md)** | Publish through Cloudflare Tunnel by pasting a token | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="20" height="20"> |
+| **[Any cloud, many servers](docs/node-provisioning.md)** | Create nodes at 6 clouds or join any Linux host. Agents dial out over mTLS, even from behind NAT | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/hetzner/default.svg" alt="Hetzner" title="Hetzner" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/digitalocean/default.svg" alt="DigitalOcean" title="DigitalOcean" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws/default.svg" alt="AWS" title="AWS" width="20" height="20"> |
+| **[Observability](docs/observability.md)** | Metrics, log search, uptime monitors, alerts, OTLP ingest and a status page without a separate stack | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/prometheus/default.svg" alt="Prometheus" title="Prometheus" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/slack/default.svg" alt="Slack" title="Slack" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/discord/default.svg" alt="Discord" title="Discord" width="20" height="20"> |
+| **[Sleep when idle](docs/sleep-when-idle.md)** | Idle apps use no memory or CPU and wake on the next request | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
+| **[Light control plane](docs/performance.md)** | One Go binary with SQLite, idling at 223 MB, so your memory goes to your apps | CLI, HTTP API, Terraform, OpenTofu |
+| **[Easy to move in](docs/migrate-to-levelrail.md)** | Importers and guides for the platform you use today, [compared side by side](docs/comparison.md) | Coolify, Heroku, Vercel and more |
+| **One edition** | Apache 2.0, no paid tier and no per-seat price | |
+
+Maturity of each area is in [Feature status](docs/feature-status.md).
+
+<details>
+<summary>All deploy features</summary>
+
+- Git push or webhook deploys from GitHub, GitLab, Bitbucket, Gitea and Forgejo. See [Git integrations](docs/git-integrations.md) and [Git push deploy](docs/git-push-deploy.md).
+- Dockerfile, Compose and Railpack builds with a build queue. See [Build Center](docs/build-center.md).
+- Readiness-gated rollouts and one-step rollback. See [Zero-downtime deploys](docs/zero-downtime-deploys.md) and [Rollback](docs/rollback.md).
+- Canaries and split tests. See [Canary deploys](docs/canary-deploys.md) and [Split testing](docs/split-testing.md).
+- Preview environments per pull request on GitHub, GitLab and Bitbucket. See [Deploy previews](docs/deploy-previews.md).
+- Deploy approvals and deploy freezes. See [Deploy safety](docs/deploy-safety.md).
+- Functions in Node, Python or Go. See [Functions](docs/functions.md).
+</details>
+<details>
+<summary>All template details</summary>
+
+- 660+ catalog entries in 22 categories.
+- 346 entries have a recorded real-engine pass.
+- 228 entries are marked preview: installable, with no recorded pass yet.
+</details>
+<details>
+<summary>All edge features</summary>
+
+- Embedded ingress with automatic TLS through HTTP-01 and DNS-01 wildcards.
+- Per-domain headers, forwarders, geo rules, caching and redirects. See [Domain traffic controls](docs/domain-traffic-controls.md).
+- Firewall rules, IP lists, browser challenge, bot lists and attack mode. See [Firewall](docs/firewall.md).
+- Per-app rate limits and deny lists. See [Abuse defense](docs/abuse-defense.md).
+- Round-robin balancing across replicas. See [Load balancing](docs/load-balancing.md).
+- Private networks and a WireGuard mesh. See [Multi-node](docs/multi-node.md).
+</details>
+<details>
+<summary>All node and cloud features</summary>
+
+- Provision nodes at Hetzner, DigitalOcean, AWS, Azure, GCP or Oracle Cloud.
+- Join any Linux host with a single-use token over mTLS. See [Add a node anywhere](docs/add-node-anywhere.md).
+- DNS at Cloudflare and Route53, image registries on ECR, Artifact Registry and ACR. See [Cloud integrations](docs/cloud-integrations.md) for per-cloud status.
+- Works with the clusters and cloud accounts you already have: connect existing Kubernetes clusters and deploy to them, off by default. See [Kubernetes clusters](docs/kubernetes-clusters.md).
+</details>
+<details>
+<summary>All data and backup features</summary>
+
+- 13 database engines in code. 9 are live-verified. 4 (Meilisearch, Qdrant, Typesense, Memcached) are built but not yet live-verified.
+- Backups to S3-compatible, R2 or local targets. See [Backups and storage](docs/backups-and-storage.md).
+- Restore drills that prove a backup works. See [Prove your backups work](docs/prove-your-backups-work.md).
+- Point-in-time recovery for Postgres.
+</details>
+<details>
+<summary>All observability features</summary>
+
+- Built-in metrics, log search and log archive. See [Log explorer](docs/log-explorer.md) and [Log archive](docs/log-archive.md).
+- OTLP ingest. See [OTLP ingest](docs/otlp-ingest.md).
+- Public status page. See [Status page](docs/status-page.md).
+- Deploy traces and traffic export. See [Deploy trace](docs/deploy-trace.md) and [Traffic export](docs/traffic-export.md).
+- Alerts to 18 notification channel kinds. See [Alerts](docs/alerts.md).
+- HTTP, TCP, heartbeat and TLS uptime monitors. See [Monitors](docs/monitors.md).
+</details>
+<details>
+<summary>All security and access features</summary>
+
+- Passwords, passkeys and TOTP.
+- OAuth sign-in with 20 providers plus generic OIDC. See [OIDC](docs/sso-oidc.md).
+- SAML and SCIM. See [SAML and SCIM](docs/sso-saml.md).
+- IAM policies and teams. See [Teams and roles](docs/teams-and-roles.md).
+- Hash-chained audit log. See [Audit log](docs/audit-log.md).
+- Encrypted secrets. See [Environment and secrets](docs/environment-and-secrets.md).
+- Signed releases. See [Verify a release](docs/verify-a-release.md).
+</details>
+<details>
+<summary>All automation features</summary>
+
+- `levelrail-cli` and an HTTP API. See [API reference](docs/api-reference.md).
+- Terraform and OpenTofu provider. See [Terraform provider](docs/terraform-provider.md), the [Terraform registry](https://registry.terraform.io/providers/glincker/levelrail/latest) and the [OpenTofu registry](https://search.opentofu.org/provider/glincker/levelrail/latest).
+- YAML platform as code. See [Platform as code](docs/platform-as-code.md).
+- CI pipelines. See [Pipelines](docs/pipelines.md).
+- 11 per-app integrations: Sentry, PostHog, GlitchTip, OneUptime, Plausible, Datadog, Axiom, Better Stack, LogSnag, Bugsnag and New Relic. See [Alerts](docs/alerts.md).
+- Signed plugins for notification channels. See [Plugins](docs/plugins.md).
+- 259 MCP tools for coding agents. See [MCP](docs/mcp.md) and [Tool surface](docs/mcp-tool-surface.md).
+- A mail server template with mailboxes and DNS records. See [Mail template](docs/mail-template.md).
+</details>
+
+All features, with maturity labels: [docs/features.md](docs/features.md).
 
 Built for developers, startups, agencies, platform teams and homelabs: from one VPS to many servers across clouds and data centers, with the same binary, CLI and API.
 
@@ -135,6 +260,21 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 ```powershell
 # Windows
 irm https://github.com/glincker/levelrail/releases/latest/download/install-cli.ps1 | iex
+```
+
+### Infrastructure as code
+
+| | Tool | Source | Registry |
+| :-: | --- | --- | --- |
+| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" width="18" height="18"> | Terraform | `glincker/levelrail` | [Terraform registry](https://registry.terraform.io/providers/glincker/levelrail/latest) |
+| <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" width="18" height="18"> | OpenTofu | `glincker/levelrail` | [provider docs](docs/terraform-provider.md) |
+
+```hcl
+terraform {
+  required_providers {
+    levelrail = { source = "glincker/levelrail" }
+  }
+}
 ```
 
 ### Images, packages and desktop
@@ -222,104 +362,22 @@ Want a look first? [Try the live demo](https://demo.levelrail.com), a hosted rea
 | Mobile API | Enable in Settings, Beta features | [Mobile API](docs/mobile-api.md) |
 | Desktop runtime on Mac | Private Linux VM on your Mac | [Desktop runtime](docs/desktop-runtime.md) |
 
-## What you get
+## Let a coding agent ship for you
 
-Maturity follows [Feature status](docs/feature-status.md).
+Works with any MCP client. Pick yours:
 
-| Area | In one line | Works with |
-| --- | --- | --- |
-| [Deploy](docs/deploying-apps.md) | Git push from GitHub, GitLab, Bitbucket, Gitea or Forgejo, readiness-gated rollouts, one-step rollback, previews and canaries | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/default.svg" alt="GitHub" title="GitHub" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitlab/default.svg" alt="GitLab" title="GitLab" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/bitbucket/default.svg" alt="Bitbucket" title="Bitbucket" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitea/default.svg" alt="Gitea" title="Gitea" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
-| [Sleep when idle](docs/sleep-when-idle.md) | Idle apps stop, use no memory or CPU, and wake on the next request | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
-| [Cloudflare Tunnel](docs/cloudflare-tunnel.md) | Built in: paste a tunnel token and publish with no open inbound port | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="20" height="20"> |
-| [Templates](docs/template-catalog.md) | 660+ templates in the catalog, 346 with a recorded real-engine pass | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> |
-| [Edge and HTTPS](docs/domains-and-ingress.md) | Automatic certificates including wildcards, firewall, bot lists, per-domain headers and redirects | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/letsencrypt/default.svg" alt="Let's Encrypt" title="Let's Encrypt" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="20" height="20"> |
-| [Nodes and clouds](docs/node-provisioning.md) | Join any Linux host with a token, provision nodes at 6 clouds, existing Kubernetes clusters as targets | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/hetzner/default.svg" alt="Hetzner" title="Hetzner" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/digitalocean/default.svg" alt="DigitalOcean" title="DigitalOcean" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws/default.svg" alt="AWS" title="AWS" width="20" height="20"> |
-| [Databases and backups](docs/managing-databases.md) | 13 engines, backups to S3-compatible, R2 or local disk, [restore drills](docs/prove-your-backups-work.md) | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mysql/default.svg" alt="MySQL" title="MySQL" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mariadb/default.svg" alt="MariaDB" title="MariaDB" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mongodb/default.svg" alt="MongoDB" title="MongoDB" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws-amazon-simple-storage-service/default.svg" alt="Amazon S3" title="Amazon S3" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/minio/default.svg" alt="MinIO" title="MinIO" width="20" height="20"> |
-| [Observability](docs/observability.md) | Built-in metrics, log search, alerts to 18 channel kinds, OTLP ingest, status page. Grafana reads logs through a [Loki-compatible API](docs/loki-api.md) | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/prometheus/default.svg" alt="Prometheus" title="Prometheus" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/slack/default.svg" alt="Slack" title="Slack" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/discord/default.svg" alt="Discord" title="Discord" width="20" height="20"> |
-| [Security and access](docs/identity-and-access.md) | OAuth and OIDC sign-in, passkeys, TOTP, IAM policies, hash-chained audit log | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/default.svg" alt="GitHub" title="GitHub" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitlab/default.svg" alt="GitLab" title="GitLab" width="20" height="20"> |
-| [Automation](docs/cli-reference.md) | CLI, HTTP API, [Terraform and OpenTofu provider](docs/terraform-provider.md), 259 [MCP tools](docs/mcp.md) for coding agents | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/default.svg" alt="MCP" title="MCP" width="20" height="20"> |
-
-<details>
-<summary>All deploy features</summary>
-
-- Git push or webhook deploys from GitHub, GitLab, Bitbucket, Gitea and Forgejo. See [Git integrations](docs/git-integrations.md) and [Git push deploy](docs/git-push-deploy.md).
-- Dockerfile, Compose and Railpack builds with a build queue. See [Build Center](docs/build-center.md).
-- Readiness-gated rollouts and one-step rollback. See [Zero-downtime deploys](docs/zero-downtime-deploys.md) and [Rollback](docs/rollback.md).
-- Canaries and split tests. See [Canary deploys](docs/canary-deploys.md) and [Split testing](docs/split-testing.md).
-- Preview environments per pull request on GitHub, GitLab and Bitbucket. See [Deploy previews](docs/deploy-previews.md).
-- Deploy approvals and deploy freezes. See [Deploy safety](docs/deploy-safety.md).
-- Functions in Node, Python or Go. See [Functions](docs/functions.md).
-</details>
-<details>
-<summary>All template details</summary>
-
-- 660+ catalog entries in 22 categories.
-- 346 entries have a recorded real-engine pass.
-- 228 entries are marked preview: installable, with no recorded pass yet.
-</details>
-<details>
-<summary>All edge features</summary>
-
-- Embedded ingress with automatic TLS through HTTP-01 and DNS-01 wildcards.
-- Per-domain headers, forwarders, geo rules, caching and redirects. See [Domain traffic controls](docs/domain-traffic-controls.md).
-- Firewall rules, IP lists, browser challenge, bot lists and attack mode. See [Firewall](docs/firewall.md).
-- Per-app rate limits and deny lists. See [Abuse defense](docs/abuse-defense.md).
-- Round-robin balancing across replicas. See [Load balancing](docs/load-balancing.md).
-- Private networks and a WireGuard mesh. See [Multi-node](docs/multi-node.md).
-</details>
-<details>
-<summary>All node and cloud features</summary>
-
-- Provision nodes at Hetzner, DigitalOcean, AWS, Azure, GCP or Oracle Cloud.
-- Join any Linux host with a single-use token over mTLS. See [Add a node anywhere](docs/add-node-anywhere.md).
-- DNS at Cloudflare and Route53, image registries on ECR, Artifact Registry and ACR. See [Cloud integrations](docs/cloud-integrations.md) for per-cloud status.
-- Works with the clusters and cloud accounts you already have: connect existing Kubernetes clusters and deploy to them, off by default. See [Kubernetes clusters](docs/kubernetes-clusters.md).
-</details>
-<details>
-<summary>All data and backup features</summary>
-
-- 13 database engines in code. 9 are live-verified. 4 (Meilisearch, Qdrant, Typesense, Memcached) are built but not yet live-verified.
-- Backups to S3-compatible, R2 or local targets. See [Backups and storage](docs/backups-and-storage.md).
-- Restore drills that prove a backup works. See [Prove your backups work](docs/prove-your-backups-work.md).
-- Point-in-time recovery for Postgres.
-</details>
-<details>
-<summary>All observability features</summary>
-
-- Built-in metrics, log search and log archive. See [Log explorer](docs/log-explorer.md) and [Log archive](docs/log-archive.md).
-- OTLP ingest. See [OTLP ingest](docs/otlp-ingest.md).
-- Public status page. See [Status page](docs/status-page.md).
-- Deploy traces and traffic export. See [Deploy trace](docs/deploy-trace.md) and [Traffic export](docs/traffic-export.md).
-- Alerts to 18 notification channel kinds. See [Alerts](docs/alerts.md).
-- HTTP, TCP, heartbeat and TLS uptime monitors. See [Monitors](docs/monitors.md).
-</details>
-<details>
-<summary>All security and access features</summary>
-
-- Passwords, passkeys and TOTP.
-- OAuth sign-in with 20 providers plus generic OIDC. See [OIDC](docs/sso-oidc.md).
-- SAML and SCIM. See [SAML and SCIM](docs/sso-saml.md).
-- IAM policies and teams. See [Teams and roles](docs/teams-and-roles.md).
-- Hash-chained audit log. See [Audit log](docs/audit-log.md).
-- Encrypted secrets. See [Environment and secrets](docs/environment-and-secrets.md).
-- Signed releases. See [Verify a release](docs/verify-a-release.md).
-</details>
-<details>
-<summary>All automation features</summary>
-
-- `levelrail-cli` and an HTTP API. See [API reference](docs/api-reference.md).
-- Terraform and OpenTofu provider. See [Terraform provider](docs/terraform-provider.md), the [Terraform registry](https://registry.terraform.io/providers/glincker/levelrail/latest) and the [OpenTofu registry](https://search.opentofu.org/provider/glincker/levelrail/latest).
-- YAML platform as code. See [Platform as code](docs/platform-as-code.md).
-- CI pipelines. See [Pipelines](docs/pipelines.md).
-- 11 per-app integrations: Sentry, PostHog, GlitchTip, OneUptime, Plausible, Datadog, Axiom, Better Stack, LogSnag, Bugsnag and New Relic. See [Alerts](docs/alerts.md).
-- Signed plugins for notification channels. See [Plugins](docs/plugins.md).
-- 259 MCP tools for coding agents. See [MCP](docs/mcp.md) and [Tool surface](docs/mcp-tool-surface.md).
-- A mail server template with mailboxes and DNS records. See [Mail template](docs/mail-template.md).
-</details>
-
-All features, with maturity labels: [docs/features.md](docs/features.md).
-
-## Built for coding agents
+<table>
+  <tr>
+    <td align="center" width="12%"><a href="docs/mcp.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/claude/default.svg" alt="Claude Code" width="28" height="28"><br /><sub>Claude Code</sub></a></td>
+    <td align="center" width="12%"><a href="docs/mcp.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cursor/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cursor/light.svg" alt="Cursor" width="28" height="28"></picture><br /><sub>Cursor</sub></a></td>
+    <td align="center" width="12%"><a href="docs/mcp.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/codex/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/codex/light.svg" alt="Codex" width="28" height="28"></picture><br /><sub>Codex</sub></a></td>
+    <td align="center" width="12%"><a href="docs/mcp.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/google-gemini/default.svg" alt="Gemini CLI" width="28" height="28"><br /><sub>Gemini CLI</sub></a></td>
+    <td align="center" width="12%"><a href="docs/mcp.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github-copilot/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github-copilot/light.svg" alt="GitHub Copilot" width="28" height="28"></picture><br /><sub>GitHub Copilot</sub></a></td>
+    <td align="center" width="12%"><a href="docs/mcp.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/windsurf/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/windsurf/light.svg" alt="Windsurf" width="28" height="28"></picture><br /><sub>Windsurf</sub></a></td>
+    <td align="center" width="12%"><a href="docs/mcp.md"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cline/default.svg" alt="Cline" width="28" height="28"><br /><sub>Cline</sub></a></td>
+    <td align="center" width="12%"><a href="docs/mcp.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/zed/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/zed/light.svg" alt="Zed" width="28" height="28"></picture><br /><sub>Zed</sub></a></td>
+  </tr>
+</table>
 
 259 [MCP tools](docs/mcp.md), scoped to the token's abilities, confirm-gated for writes and audited. Add the skill with `npx skills add https://github.com/glincker/levelrail --skill levelrail`, then ask your agent to deploy your repo. To install with an agent, paste this into Claude Code, Cursor or any agent that can run shell commands on your server:
 
