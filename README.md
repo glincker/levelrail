@@ -31,40 +31,38 @@ Open source PaaS with git push deploys, free HTTPS, managed databases, preview e
 <!-- i18n-nav:start -->
 <sub>English &middot; <a href="docs/i18n/README.zh-Hans.md">简体中文</a> &middot; <a href="docs/i18n/README.es.md">Español</a> &middot; <a href="docs/i18n/README.pt-BR.md">Português (BR)</a> &middot; <a href="docs/i18n/README.de.md">Deutsch</a> &middot; <a href="docs/i18n/README.fr.md">Français</a> &middot; <a href="docs/i18n/README.ja.md">日本語</a> &middot; <a href="docs/i18n/README.ru.md">Русский</a></sub>
 <!-- i18n-nav:end -->
-<a href="https://demo.levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/social/github-social-1280x640.jpg"><img src="docs/assets/brand/social/github-social-1280x640-light.jpg" alt="Levelrail: a lightweight, self-hosted deployment platform. Try the live demo." width="880"></picture></a>
+<a href="https://demo.levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/social/github-social-1280x640.jpg"><img src="docs/assets/brand/social/github-social-1280x640-light.jpg" alt="Levelrail: a lightweight, self-hosted deployment platform. Try the live demo." width="640"></picture></a>
 </div>
 
 ## A quick look at the dashboard
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/carousel-dark.webp"><img src="docs/assets/readme/carousel-light.webp" alt="Levelrail dashboard tour: dashboard, live deploy logs, databases, branches, SQL console and schema map" width="880"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/carousel-dark.webp"><img src="docs/assets/readme/carousel-light.webp" alt="Levelrail dashboard tour: dashboard, live deploy logs, databases, branches, SQL console and schema map" width="680"></picture></p>
 
 <table>
   <tr>
-    <td width="50%" align="center" valign="top">
+    <td width="33%" align="center" valign="top">
       <a href="docs/assets/screenshots/apps-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/gallery-apps-list-dark.webp"><img src="docs/assets/readme/gallery-apps-list-light.webp" alt="Levelrail dashboard: All your apps on one screen" width="100%"></picture></a><br />
       <strong>All your apps on one screen</strong><br />Health, TLS, traffic and errors at a glance.
     </td>
-    <td width="50%" align="center" valign="top">
+    <td width="33%" align="center" valign="top">
       <a href="docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Levelrail dashboard: Deploy from anywhere" width="100%"></picture></a><br />
       <strong>Deploy from anywhere</strong><br />A repo, a template, an image or a folder.
     </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center" valign="top">
+    <td width="33%" align="center" valign="top">
       <a href="docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/gallery-app-metrics-dark.webp"><img src="docs/assets/readme/gallery-app-metrics-light.webp" alt="Levelrail dashboard: Live metrics, built in" width="100%"></picture></a><br />
       <strong>Live metrics, built in</strong><br />CPU, memory, network and disk, with deploys marked.
     </td>
-    <td width="50%" align="center" valign="top">
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
       <a href="docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/gallery-domains-list-dark.webp"><img src="docs/assets/readme/gallery-domains-list-light.webp" alt="Levelrail dashboard: Domains with HTTPS" width="100%"></picture></a><br />
       <strong>Domains with HTTPS</strong><br />Certificates are issued and renewed for you.
     </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center" valign="top">
+    <td width="33%" align="center" valign="top">
       <a href="docs/assets/screenshots/app-request-capture.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/gallery-app-request-capture-dark.webp"><img src="docs/assets/readme/gallery-app-request-capture-light.webp" alt="Levelrail dashboard: See every request" width="100%"></picture></a><br />
       <strong>See every request</strong><br />Inspect status, path and timing as it happens.
     </td>
-    <td width="50%" align="center" valign="top">
+    <td width="33%" align="center" valign="top">
       <a href="docs/assets/screenshots/database-sql-editor.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/gallery-database-sql-editor-dark.webp"><img src="docs/assets/readme/gallery-database-sql-editor-light.webp" alt="Levelrail dashboard: Query your database" width="100%"></picture></a><br />
       <strong>Query your database</strong><br />SQL with saved queries, right in the browser.
     </td>
@@ -173,7 +171,7 @@ For AI   https://docs.levelrail.com/llms.txt
 
 <table>
   <tr>
-    <td width="60%"><a href="docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/database-branches.png"><img src="docs/assets/screenshots/database-branches-light.png" alt="Postgres database branches with data masking rules" width="100%"></picture></a></td>
+    <td width="42%"><a href="docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/database-branches.png"><img src="docs/assets/screenshots/database-branches-light.png" alt="Postgres database branches with data masking rules" width="100%"></picture></a></td>
     <td width="40%" align="center">
       <h3>A database copy for every pull request</h3>
       <p>Branch your Postgres, mask emails and names, test on real shaped data, then throw it away.</p>
@@ -186,10 +184,10 @@ For AI   https://docs.levelrail.com/llms.txt
       <p>Every step is timed, secrets are scanned, and the last good image stays pinned for rollback.</p>
       <a href="docs/deploy-safety.md">See safe deploys</a>
     </td>
-    <td width="60%"><a href="docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/deploy-live-log.png"><img src="docs/assets/screenshots/deploy-live-log-light.png" alt="Deploy log showing an app live in 39 seconds with a rollback button" width="100%"></picture></a></td>
+    <td width="42%"><a href="docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/deploy-live-log.png"><img src="docs/assets/screenshots/deploy-live-log-light.png" alt="Deploy log showing an app live in 39 seconds with a rollback button" width="100%"></picture></a></td>
   </tr>
   <tr>
-    <td width="60%"><a href="docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/database-schema-map.png"><img src="docs/assets/screenshots/database-schema-map-light.png" alt="Visual map of database tables and their relations" width="100%"></picture></a></td>
+    <td width="42%"><a href="docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/database-schema-map.png"><img src="docs/assets/screenshots/database-schema-map-light.png" alt="Visual map of database tables and their relations" width="100%"></picture></a></td>
     <td width="40%" align="center">
       <h3>Your database, mapped and queryable</h3>
       <p>A schema map and SQL editor in the same dashboard, with no extra tool to install.</p>
