@@ -2,7 +2,7 @@
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/levelrail-lockup-dark.svg"><img src="docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail: open source self-hosted PaaS, a Vercel and Coolify alternative</h3>
 <p><strong>Your own cloud, on your own servers: ship apps, databases and AI tools with one git push.</strong><br>
-Open source PaaS with git push deploys, free HTTPS, managed databases, preview environments, instant rollbacks and 660+ one-click apps, from one lightweight Go binary.</p>
+Open source PaaS with git push deploys, free HTTPS, managed databases, preview environments, instant rollbacks and 660+ one-click apps, from one lightweight Go binary that idles at 223 MB of RAM.</p>
 <p><code>brew install levelrail</code> &middot; <a href="#install"><b>Install</b></a> &middot; <a href="https://demo.levelrail.com"><b>Try the live demo</b></a></p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub stars"></a>
