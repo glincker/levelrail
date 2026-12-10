@@ -1,5 +1,5 @@
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/levelrail-lockup-dark.svg"><img src="docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="44"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/levelrail-lockup-dark.svg"><img src="docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail: open source self-hosted PaaS, a Vercel and Coolify alternative</h3>
 <p><strong>Your own cloud, on your own servers: ship apps, databases and AI tools with one git push.</strong><br>
 Free HTTPS, managed databases, preview environments, rollbacks and 660+ one-click apps in one Go binary.</p>

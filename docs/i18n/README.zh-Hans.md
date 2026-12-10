@@ -1,4 +1,4 @@
-<!-- translated-from: README.md blob:e574a37d2c2732b4224c4a3f06fc57ec1a05fd52 lang:zh-Hans -->
+<!-- translated-from: README.md blob:48baeaaf4b63571f3d96167d750b7fb17b73c1af lang:zh-Hans -->
 <div align="center">
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="GLINR Studios 出品的 Levelrail" height="44"></picture></a></p>
 <h3>Levelrail：开源自托管 PaaS，Vercel 和 Coolify 的替代方案</h3>

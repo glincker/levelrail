@@ -1,6 +1,6 @@
-<!-- translated-from: README.md blob:e574a37d2c2732b4224c4a3f06fc57ec1a05fd52 lang:ja -->
+<!-- translated-from: README.md blob:48baeaaf4b63571f3d96167d750b7fb17b73c1af lang:ja -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="44"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail：オープンソースのセルフホスト型 PaaS、Vercel と Coolify の代替</h3>
 <p><strong>自分のサーバー上に、自分だけのクラウドを。アプリ、データベース、AI ツールを git push 一回で公開できます。</strong><br>
 無料の HTTPS、マネージドデータベース、プレビュー環境、ロールバック、660+ のワンクリックアプリを、1 つの Go 製バイナリで。</p>
