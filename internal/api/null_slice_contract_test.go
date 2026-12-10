@@ -78,6 +78,8 @@ var nullableFieldAllowlist = map[string]bool{
 	"/api/v1/me/preferences/appearance value":                true,
 	"/api/v1/me/preferences/ui-mode mode":                    true,
 	"/api/v1/migration/takeover/plan run":                    true,
+	// Null means there is nothing to suggest.
+	"/api/v1/setup/access suggestion": true,
 	// Null means no release is known yet; the dashboard types these string | null.
 	"/api/v1/updates latest_version":                    true,
 	"/api/v1/updates release_url":                       true,

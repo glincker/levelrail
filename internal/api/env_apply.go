@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"maps"
 	"net/http"
+	"slices"
 	"sort"
 
 	"github.com/glincker/levelrail/internal/secretsource"
@@ -75,6 +77,11 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 	defer lockAppName(name)()
 	svc, ok := rt.loadRevealApp(w, r, name)
 	if !ok {
+		return
+	}
+	adds := slices.Concat(slices.Collect(maps.Keys(req.Set)), slices.Collect(maps.Keys(req.SecretSet)),
+		slices.Collect(maps.Keys(req.VaultSet)), req.Convert, req.SecretDelete)
+	if rt.refuseModelOwned(w, r, name, adds...) {
 		return
 	}
 	if msg := rt.validateEnvPlanRules(r.Context(), svc, req); msg != "" {

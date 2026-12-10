@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"regexp"
 	"strings"
@@ -86,6 +87,7 @@ func (rt *Router) createAppConnection(w http.ResponseWriter, r *http.Request, na
 		return
 	}
 
+	defer lockAppName(name)()
 	svc, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
@@ -98,10 +100,20 @@ func (rt *Router) createAppConnection(w http.ResponseWriter, r *http.Request, na
 	envVar := req.EnvVar
 	if envVar == "" {
 		existing := existingServiceEnvKeys(svc)
+		owned, err := rt.modelOwnedEnv(r.Context(), name)
+		if err != nil {
+			rt.internalError(w, "api: create app connection: check model env names", err, slog.String("name", name))
+			return
+		}
+		maps.Copy(existing, owned)
 		envVar = database.ConventionalEnvVar(desiredDB.Engine, field)
 		if external || envVar == "" || existing[envVar] {
 			envVar = defaultConnectionEnvVar(req.Database, field, existing)
 		}
+	}
+
+	if rt.refuseModelOwned(w, r, name, envVar) {
+		return
 	}
 
 	if err := rt.apps.SetServiceDatabaseEnvVar(r.Context(), name, envVar, &store.DatabaseEnvRef{Database: req.Database, Field: field}); errors.Is(err, store.ErrServiceNotFound) {

@@ -52,6 +52,7 @@ var envWriteExempt = map[string]string{ //nolint:gosec // function names and rea
 	"apps_k8s_target.go:Router.createK8sTargetApp":                "creates a new cluster app, no contract exists yet; its env goes to the cluster deploy path",
 	"apps_create.go:Router.handleCreateApp":                       "creates a new app, no contract exists yet",
 	"app_import_stage.go:importApplier.finishStaging":             "reviewed safe: writes the staged row of an app being imported, which has no contract yet",
+	"apps_models.go:Router.deleteAttachedSecret":                  "removes only the key an attachment injected, which the contract does not cover",
 	"apps_connections.go:Router.createAppConnection":              "adds or repoints a database link, never removes a key",
 	"apps_vault_env.go:Router.handleSetAppVaultEnv":               "adds a reference, never removes a key; a plain home of the same key stays until it is unset",
 	"canary.go:Router.handleStartCanary":                          "reviewed safe: saves a new canary clone app, which has no contract and leaves the stable app's env alone",

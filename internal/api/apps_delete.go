@@ -171,6 +171,16 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 			return nil, err
 		}
 	}
+	// Revoked before anything changes: the rows cascade away with the app, so a failed revoke could not be repeated.
+	attached, err := rt.attachedModels(ctx, name)
+	if err != nil {
+		return nil, fmt.Errorf("delete app %q: %w", name, err)
+	}
+	for _, a := range attached {
+		if err := rt.revokeAttachedKey(context.WithoutCancel(ctx), a); err != nil {
+			return nil, fmt.Errorf("delete app %q: revoke key of model %q: %w", name, a.ModelName, err)
+		}
+	}
 	// A hard delete clears function data first, so a failure leaves the app in place rather than handing it to the next one.
 	soft, _ := ctx.Value(softDeleteKey{}).(func(context.Context) error)
 	if soft == nil {
@@ -201,7 +211,6 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 	copies := rt.retainedSiblingRows(ctx, name)
 	// Integration rows cascade with the service, so list them first.
 	integrationNS := rt.appIntegrationSecretNamespaces(ctx, name)
-	attached := rt.attachedModels(ctx, name)
 	// Erase right after the row is gone, under the name lock (held since the
 	// load): a same-name create cannot write secrets this cleanup then removes.
 	if err := rt.apps.DeleteDesiredService(ctx, name); err != nil {
@@ -214,7 +223,6 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		return nil, fmt.Errorf("delete app %q: %w", name, err)
 	}
 	for _, a := range attached {
-		_ = rt.revokeAttachedKey(context.WithoutCancel(ctx), a) // logged there; the key stays listed on the model
 		rt.deleteAttachedSecret(context.WithoutCancel(ctx), a)
 	}
 	credErr := rt.removeAppCredentials(ctx, name, integrationNS)

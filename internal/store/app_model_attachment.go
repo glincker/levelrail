@@ -65,12 +65,20 @@ func (db *DB) ListAppModelAttachments(ctx context.Context, app string) ([]AppMod
 // AddAppModelAttachment records a and marks the app's env as changed.
 func (db *DB) AddAppModelAttachment(ctx context.Context, a AppModelAttachment) error {
 	return db.changeModelAttachment(ctx, a.AppName, func(tx *sql.Tx) error {
-		res, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO app_model_attachments (app_name, model_name, env_prefix, key_id, created_at) VALUES (?, ?, ?, ?, ?)`,
-			a.AppName, a.ModelName, a.EnvPrefix, a.KeyID, formatTime(a.CreatedAt))
+		// One statement, so a model delete cannot slip between the check and the insert.
+		res, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO app_model_attachments (app_name, model_name, env_prefix, key_id, created_at) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM models WHERE name = ? AND deleting = 0)`,
+			a.AppName, a.ModelName, a.EnvPrefix, a.KeyID, formatTime(a.CreatedAt), a.ModelName)
 		if err != nil {
 			return fmt.Errorf("insert: %w", err)
 		}
 		if n, _ := res.RowsAffected(); n == 0 {
+			var live int
+			if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM models WHERE name = ? AND deleting = 0`, a.ModelName).Scan(&live); err != nil {
+				return fmt.Errorf("check model: %w", err)
+			}
+			if live == 0 {
+				return ErrModelNotFound
+			}
 			return ErrModelAttachmentExists
 		}
 		return nil

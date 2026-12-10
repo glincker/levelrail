@@ -3,9 +3,11 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"regexp"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/models"
@@ -143,6 +145,10 @@ func (rt *Router) handleAttachAppModel(w http.ResponseWriter, r *http.Request) {
 		rt.writeModelError(w, "attach model", err)
 		return
 	}
+	if view.Model.Deleting {
+		writeError(w, http.StatusConflict, "the model is being deleted")
+		return
+	}
 	if view.BaseURL == "" {
 		writeError(w, http.StatusConflict, "the model has no reachable address yet; set a public hostname or domain for it first")
 		return
@@ -173,6 +179,10 @@ func (rt *Router) handleAttachAppModel(w http.ResponseWriter, r *http.Request) {
 	if err := db.AddAppModelAttachment(r.Context(), a); err != nil {
 		_ = rt.revokeAttachedKey(cleanup, a)
 		rt.deleteAttachedSecret(cleanup, a)
+		if errors.Is(err, store.ErrModelNotFound) {
+			writeError(w, http.StatusNotFound, "model not found")
+			return
+		}
 		rt.internalError(w, "api: attach model: save", err)
 		return
 	}
@@ -258,6 +268,46 @@ func (rt *Router) appModelConflict(ctx context.Context, db appModelStore, svc *s
 	return "", nil
 }
 
+// modelOwnedEnv returns the env names the app's attached models inject.
+func (rt *Router) modelOwnedEnv(ctx context.Context, app string) (map[string]bool, error) {
+	owned := map[string]bool{}
+	db, ok := rt.apps.(appModelStore)
+	if !ok {
+		return owned, nil
+	}
+	list, err := db.ListAppModelAttachments(ctx, app)
+	if err != nil {
+		return nil, fmt.Errorf("list model attachments: %w", err)
+	}
+	for _, a := range list {
+		for _, k := range a.EnvVars() {
+			owned[k] = true
+		}
+	}
+	return owned, nil
+}
+
+func modelOwnedMessage(key string) string {
+	return "env var " + key + " belongs to an attached model; detach the model first or use another name"
+}
+
+// refuseModelOwned answers 409 when a key belongs to an attached model, and fails closed on a read error.
+func (rt *Router) refuseModelOwned(w http.ResponseWriter, r *http.Request, app string, keys ...string) bool {
+	owned, err := rt.modelOwnedEnv(r.Context(), app)
+	if err != nil {
+		rt.internalError(w, "api: check model env names", err, slog.String("name", app))
+		return true
+	}
+	slices.Sort(keys)
+	for _, k := range keys {
+		if owned[k] {
+			writeError(w, http.StatusConflict, modelOwnedMessage(k))
+			return true
+		}
+	}
+	return false
+}
+
 // revokeAttachedKey revokes the attachment's key and every key rotated from it.
 func (rt *Router) revokeAttachedKey(ctx context.Context, a store.AppModelAttachment) error {
 	if rt.models == nil {
@@ -297,14 +347,14 @@ func (rt *Router) deleteAttachedSecret(ctx context.Context, a store.AppModelAtta
 }
 
 // attachedModels lists an app's attachments ahead of a delete, which cascades the rows away.
-func (rt *Router) attachedModels(ctx context.Context, name string) []store.AppModelAttachment {
+func (rt *Router) attachedModels(ctx context.Context, name string) ([]store.AppModelAttachment, error) {
 	db, ok := rt.apps.(appModelStore)
 	if !ok {
-		return nil
+		return nil, nil
 	}
 	list, err := db.ListAppModelAttachments(ctx, name)
 	if err != nil {
-		rt.logger.Warn("api: delete app: list attached models failed", slog.String("name", name), slog.Any("error", err))
+		return nil, fmt.Errorf("list attached models: %w", err)
 	}
-	return list
+	return list, nil
 }
