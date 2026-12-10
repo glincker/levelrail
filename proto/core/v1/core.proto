@@ -374,6 +374,9 @@ message PlacePolicy {
   int64 min_free_disk_percent = 3;
   bool reject_unknown = 4;
   string score_mode = 5;
+  // Added in protocol 1.2. Absent means 1; 0 turns that spread preference off.
+  optional int64 region_spread_weight = 6;
+  optional int64 provider_spread_weight = 7;
 }
 
 message PlaceTaint {

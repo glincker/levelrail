@@ -133,3 +133,11 @@ func TestDrainPlanOrderAndReasonsRoundTrip(t *testing.T) {
 		t.Fatalf("got %+v", out)
 	}
 }
+
+func TestSpreadWeightsKeepPresence(t *testing.T) {
+	zero := 0
+	in := api.PlacePolicy{RegionSpreadWeight: &zero}
+	if out := FromPlacePolicy(ToPlacePolicy(in)); !reflect.DeepEqual(in, out) {
+		t.Fatalf("got %+v", out)
+	}
+}

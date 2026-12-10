@@ -246,10 +246,11 @@ type Deciders struct {
 // ref: 38379d7cbbbf
 
 // Decision contract protocol. Minor 1 added evacuation priority, needs and target capacity and
-// the drain order and reasons; a minor 0 engine omits them and callers treat them as absent.
+// the drain order and reasons; minor 2 added the placement spread weights. An older engine omits
+// or ignores them and callers treat them as absent.
 const (
 	ProtocolMajor = 1
-	ProtocolMinor = 1
+	ProtocolMinor = 2
 )
 
 // ref: 0b0c68ee4839

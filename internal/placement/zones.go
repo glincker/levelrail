@@ -25,6 +25,9 @@ func providerSpreadWeight() int {
 	return spreadWeight(EnvProviderSpreadWeight, defaultProviderSpreadWeight)
 }
 
+// SpreadWeights is the configured region and provider weighting, for deciders outside this package.
+func SpreadWeights() (region, provider int) { return regionSpreadWeight(), providerSpreadWeight() }
+
 func spreadWeight(name string, def int) int {
 	v, ok := os.LookupEnv(name)
 	if !ok {

@@ -27,6 +27,22 @@ func fromInt64s(in []int64) []int {
 	return mapSlice(in, func(v int64) int { return int(v) })
 }
 
+func toInt64Ptr(v *int) *int64 {
+	if v == nil {
+		return nil
+	}
+	n := int64(*v)
+	return &n
+}
+
+func fromInt64Ptr(v *int64) *int {
+	if v == nil {
+		return nil
+	}
+	n := int(*v)
+	return &n
+}
+
 // ToNodeSnapshot maps the plain struct to its message.
 func ToNodeSnapshot(x api.NodeSnapshot) *corev1.NodeSnapshot {
 	return &corev1.NodeSnapshot{
@@ -1010,6 +1026,8 @@ func ToPlacePolicy(x api.PlacePolicy) *corev1.PlacePolicy {
 		MinFreeDiskPercent:      int64(x.MinFreeDiskPercent),
 		RejectUnknown:           x.RejectUnknown,
 		ScoreMode:               x.ScoreMode,
+		RegionSpreadWeight:      toInt64Ptr(x.RegionSpreadWeight),
+		ProviderSpreadWeight:    toInt64Ptr(x.ProviderSpreadWeight),
 	}
 }
 
@@ -1024,6 +1042,8 @@ func FromPlacePolicy(p *corev1.PlacePolicy) api.PlacePolicy {
 		MinFreeDiskPercent:      int(p.MinFreeDiskPercent),
 		RejectUnknown:           p.RejectUnknown,
 		ScoreMode:               p.ScoreMode,
+		RegionSpreadWeight:      fromInt64Ptr(p.RegionSpreadWeight),
+		ProviderSpreadWeight:    fromInt64Ptr(p.ProviderSpreadWeight),
 	}
 }
 
