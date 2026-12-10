@@ -237,6 +237,8 @@ export function createResources(op: Bind) {
       appsSleepOverview: op("handleAppsSleepOverview"),
       /** Values are stored with the same envelope encryption as app secrets; an app's own literal env var still wins... Requires `write:sensitive`. POST /api/v1/apps/{name}/integrations */
       attachAppIntegration: op("handleAttachAppIntegration"),
+      /** Attaches a model to an app with its own key. Requires `write:sensitive`. POST /api/v1/apps/{name}/models */
+      attachAppModel: op("handleAttachAppModel"),
       /** Attach App Tag Requires `write`. POST /api/v1/apps/{name}/tags */
       attachAppTag: op("handleAttachAppTag"),
       /** Autoscale History Requires `read`. GET /api/v1/apps/{name}/autoscale/history */
@@ -467,6 +469,8 @@ export function createResources(op: Bind) {
       deploySpec: op("handleDeploySpec"),
       /** Detach removes the attachment and its stored field values together, so no orphaned secrets remain. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/integrations/{id} */
       detachAppIntegration: op("handleDetachAppIntegration"),
+      /** Detaches a model from an app and revokes its key. Requires `write`. DELETE /api/v1/apps/{name}/models/{model} */
+      detachAppModel: op("handleDetachAppModel"),
       /** Detach App Tag Requires `write`. DELETE /api/v1/apps/{name}/tags/{id} */
       detachAppTag: op("handleDetachAppTag"),
       /** Detect Git Source Build Requires `deploy`. POST /api/v1/apps/{name}/git-source/detect */
@@ -831,6 +835,8 @@ export function createResources(op: Bind) {
       listAppFiles: op("handleListAppFiles"),
       /** List App Integrations Requires `read`. GET /api/v1/apps/{name}/integrations */
       listAppIntegrations: op("handleListAppIntegrations"),
+      /** Lists the models attached to an app. Requires `read`. GET /api/v1/apps/{name}/models */
+      listAppModels: op("handleListAppModels"),
       /** Lists the env var names app keeps out of previews, never values. Requires `read`. GET /api/v1/apps/{name}/preview-env-exclude */
       listAppPreviewEnvExcludes: op("handleListAppPreviewEnvExcludes"),
       /** Read-only list of the app's release snapshots (app_releases.go), newest first, plus its current binding. Requires `read`. GET /api/v1/apps/{name}/releases */

@@ -914,6 +914,9 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/base-image | AbilityRead | handleGetBaseImage |
 | POST | /api/v1/apps/{name}/base-image/check | AbilityDeploy | handleCheckBaseImage |
 | POST | /api/v1/apps/{name}/base-image/rebuild | AbilityDeploy | handleRebuildBaseImage |
+| GET | /api/v1/apps/{name}/models | AbilityRead | handleListAppModels |
+| POST | /api/v1/apps/{name}/models | AbilityWriteSensitive | handleAttachAppModel |
+| DELETE | /api/v1/apps/{name}/models/{model} | AbilityWrite | handleDetachAppModel |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

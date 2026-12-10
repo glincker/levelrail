@@ -201,6 +201,7 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 	copies := rt.retainedSiblingRows(ctx, name)
 	// Integration rows cascade with the service, so list them first.
 	integrationNS := rt.appIntegrationSecretNamespaces(ctx, name)
+	attached := rt.attachedModels(ctx, name)
 	// Erase right after the row is gone, under the name lock (held since the
 	// load): a same-name create cannot write secrets this cleanup then removes.
 	if err := rt.apps.DeleteDesiredService(ctx, name); err != nil {
@@ -211,6 +212,10 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 			return nil, fmt.Errorf("delete app %q: function data was already removed, repeat the delete to finish: %w", name, err)
 		}
 		return nil, fmt.Errorf("delete app %q: %w", name, err)
+	}
+	for _, a := range attached {
+		_ = rt.revokeAttachedKey(context.WithoutCancel(ctx), a) // logged there; the key stays listed on the model
+		rt.deleteAttachedSecret(context.WithoutCancel(ctx), a)
 	}
 	credErr := rt.removeAppCredentials(ctx, name, integrationNS)
 	if soft == nil && rt.secrets != nil {

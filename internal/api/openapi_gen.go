@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2737 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2740 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -406,6 +406,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/maintenance", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleClearAppMaintenance", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/maintenance", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppMaintenance", Description: "Maintenance mode: GET is AbilityRead, matching the auth routes' own passive-visibility tier. PUT/DELETE are AbilityDeploy, not AbilityRoot: this changes an app's runtime routing behavior, the same \"app lifecycle\" tier POST .../stop and .../start already use, not a credential-bearing change like basic auth."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/maintenance", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppMaintenance", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/models", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppModels", Description: "Lists the models attached to an app."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/models", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAttachAppModel", Description: "Attaches a model to an app with its own key."},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/models/{model}", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDetachAppModel", Description: "Detaches a model from an app and revokes its key."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/move", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStartMove", Description: "Starts a verified move: stage on the target, wait for readiness, then stop the source (or for stateful resources: stop, copy volumes, start on the target), rolling back when the target never becomes ready."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/move-with-volumes", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleMoveAppWithVolumes", Description: "move-with-volumes: the same AbilityRoot tier as the plain node move above, since this both changes placement and does an in-place, full-overwrite restore of every named volume onto the destination node (the same risk class POST .../volumes/{volume}/restore already sits behind). The two GETs are AbilityRead, matching every other history listing in this file."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/moves", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppVolumeMoves", Description: ""},

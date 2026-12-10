@@ -351,5 +351,26 @@
         "body": "Mira el log del propio servidor y vuelve a comprobar cuando esté saludable."
       }
     }
+  },
+  "appCard": {
+    "title": "Modelos de IA",
+    "empty": "No hay modelos conectados. Conecte uno para que la aplicación reciba su dirección, nombre y una clave como variables de entorno.",
+    "attachLabel": "Conectar un modelo",
+    "choose": "Elija un modelo",
+    "prefixLabel": "Prefijo de las variables",
+    "attach": "Conectar",
+    "attaching": "Conectando...",
+    "attached": "Modelo conectado.",
+    "attachedDescription": "La aplicación recibirá {{vars}} en el próximo arranque del contenedor.",
+    "attachFailed": "No se pudo conectar el modelo.",
+    "hint": "Añade <PREFIX>_BASE_URL, <PREFIX>_NAME y <PREFIX>_API_KEY. La clave se guarda como secreto y nunca se muestra.",
+    "noModels": "No hay más modelos que conectar. Despliegue uno desde la página de modelos de IA.",
+    "noAccess": "No tiene acceso para conectar modelos.",
+    "detach": "Desconectar",
+    "detaching": "Desconectando...",
+    "detachTitle": "¿Desconectar este modelo?",
+    "detachDescription": "La aplicación deja de recibir las variables de {{model}} en el próximo arranque del contenedor y su clave se revoca.",
+    "detached": "Modelo desconectado.",
+    "detachFailed": "No se pudo desconectar el modelo."
   }
 }

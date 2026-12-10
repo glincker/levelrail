@@ -38,4 +38,7 @@ func (rt *Router) registerModelRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/models/{name}/endpoint/routing", rt.requireAbilityForResource(AbilityWrite, modelResourceFromPath, rt.handleSetEndpointRouting))
 	mux.HandleFunc("PUT /api/v1/models/{name}/endpoint/credential", rt.requireAbilityForResource(AbilityWriteSensitive, modelResourceFromPath, rt.handleSetEndpointCredential))
 	mux.HandleFunc("GET /api/v1/gpus", rt.requireAbility(AbilityRead, rt.handleListGPUNodes))
+	mux.HandleFunc("GET /api/v1/apps/{name}/models", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppModels))
+	mux.HandleFunc("POST /api/v1/apps/{name}/models", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleAttachAppModel))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/models/{model}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDetachAppModel))
 }

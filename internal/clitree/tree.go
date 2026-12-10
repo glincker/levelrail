@@ -199,6 +199,7 @@ var Tree = map[string]*Node{
 		"connect":            nil,
 		"disconnect":         nil,
 		"connections":        {Subs: map[string]*Node{"list": nil, "suggest": nil}},
+		"models":             {Subs: map[string]*Node{"list": nil, "attach": nil, "detach": nil}},
 		"builds":             {Subs: map[string]*Node{"trigger": nil}},
 		"moves":              {Subs: map[string]*Node{"list": nil, "get": nil}},
 		"vault-env":          {Subs: map[string]*Node{"set": nil, "clear": nil}},

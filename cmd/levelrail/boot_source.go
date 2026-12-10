@@ -422,6 +422,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 			NodeID: localNodeIDOf(deps), Endpoint: objectstorage.InternalEndpoint(deps.networkPrefix), Region: objectstore.BuiltinRegion,
 		}),
 		application.WithDatabaseAttachments(deps.db),
+		application.WithModelAttachments(deps.db, newModelHostResolver().BaseURL),
 		application.WithDatabaseScope(deps.db),
 		application.WithVaultSettings(deps.db),
 		application.WithSecretSources(currentSecretSources),

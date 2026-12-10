@@ -161,6 +161,17 @@ func (rt *Router) refAllowed(ctx context.Context, c *refCaller, ability string, 
 	case refKindNode:
 		return authorizeResource(c.abilities, c.policies, ability, resourcePrefixNode+ref.id), nil
 	case refKindModel:
+		// Models are instance owned, matching the team gate on /models/{name}.
+		if !c.teamsLoaded {
+			teams, err := rt.principalTeamScope(ctx, c.principalType, c.principalID)
+			if err != nil {
+				return false, err
+			}
+			c.teams, c.teamsLoaded = teams, true
+		}
+		if c.teams != nil && !c.teams.instance {
+			return false, nil
+		}
 		return authorizeResource(c.abilities, c.policies, ability, "model:"+ref.id), nil
 	case refKindEnvironment:
 		return rt.environmentRefAllowed(ctx, c, ability, ref.id)

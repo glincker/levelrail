@@ -351,5 +351,26 @@
         "body": "Look at the server's own log, then re-check once it is healthy."
       }
     }
+  },
+  "appCard": {
+    "title": "AI models",
+    "empty": "No models attached. Attach one to give this app its address, name and a key as env vars.",
+    "attachLabel": "Attach a model",
+    "choose": "Choose a model",
+    "prefixLabel": "Env var prefix",
+    "attach": "Attach",
+    "attaching": "Attaching...",
+    "attached": "Model attached.",
+    "attachedDescription": "The app gets {{vars}} at its next container start.",
+    "attachFailed": "Could not attach the model.",
+    "hint": "Adds <PREFIX>_BASE_URL, <PREFIX>_NAME and <PREFIX>_API_KEY. The key is stored as a secret and never shown.",
+    "noModels": "No other models to attach. Deploy one from the AI models page.",
+    "noAccess": "You do not have access to attach models.",
+    "detach": "Detach",
+    "detaching": "Detaching...",
+    "detachTitle": "Detach this model?",
+    "detachDescription": "The app stops getting the env vars for {{model}} at its next container start, and its key is revoked.",
+    "detached": "Model detached.",
+    "detachFailed": "Could not detach the model."
   }
 }
