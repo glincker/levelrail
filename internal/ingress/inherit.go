@@ -80,6 +80,23 @@ func InheritSockets(getenv func(string) string, pid int, mode string) (*Inherite
 	return out, nil
 }
 
+// SealInheritedSockets marks every passed descriptor close-on-exec. Call it before
+// starting any child, or the child holds ports 80 and 443 open.
+func SealInheritedSockets(getenv func(string) string, pid int) {
+	if getenv("LISTEN_PID") != strconv.Itoa(pid) {
+		return
+	}
+	if n, err := strconv.Atoi(getenv("LISTEN_FDS")); err == nil {
+		sealFDs(listenFdsStart, n)
+	}
+}
+
+func sealFDs(first, n int) {
+	for fd := first; fd < first+n; fd++ {
+		closeOnExec(fd)
+	}
+}
+
 // ClearListenEnv removes the sd_listen_fds variables so child processes do not
 // mistake them for their own.
 func ClearListenEnv() {

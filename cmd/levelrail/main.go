@@ -14,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/core"
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/selfupgrade"
 )
@@ -253,6 +254,8 @@ func main() {
 		return
 	}
 
+	// The engine is a child process, so it must not inherit the ingress sockets.
+	ingress.SealInheritedSockets(os.Getenv, os.Getpid())
 	stopEngine := startDecisionEngine(logger)
 	err := run(logger)
 	stopEngine()
