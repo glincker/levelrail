@@ -64,17 +64,23 @@ Under the hood: an open source (Apache 2.0) platform as a service (PaaS) in one 
 
 Running your own apps usually means gluing together Docker, a reverse proxy, certificates, CI, backups, a database and monitoring, then keeping all of it patched. Levelrail is that glue, already assembled, on servers you own and pay a flat price for.
 
-| You want to | Levelrail gives you |
+| Built in | What it means for you |
 | --- | --- |
-| Deploy a web app or API from GitHub | Build on push, free HTTPS, a URL and health-checked rollbacks |
-| Try a change before merging it | A preview environment per pull request |
-| Host a database next to the app | Databases with backups, restore tests and branches |
-| Self-host open source tools | 660+ one-click apps |
-| Move off Heroku, Vercel, Netlify or Railway | The same push-to-deploy workflow on your own server |
-| Replace Coolify, Dokku, Dokploy, CapRover or Kamal | A lighter control plane: [side by side](docs/comparison.md) |
-| Let a coding agent ship for you | An [MCP server](docs/mcp.md) with scoped access |
+| **Light control plane** | One Go binary with SQLite, idling at 223 MB, so your server's memory goes to your apps |
+| **Git push deploys** | Dockerfile, Railpack or image builds, health-checked, with rollback to the last good release |
+| **Preview environments** | Every pull request gets its own URL before you merge |
+| **Databases** | 13 engines with scheduled backups, restore tests and branches |
+| **AI ready** | 259 MCP tools so Claude Code, Cursor and other agents deploy under your permission rules |
+| **Passkeys and access control** | Passkey, TOTP, OAuth and OIDC sign-in, teams, IAM policies, deploy approvals and an audit log |
+| **CLI, API and Terraform first** | Script every deploy from your laptop or CI, not only click through a dashboard |
+| **Your cloud accounts** | Create nodes on AWS, Google Cloud, Azure, Hetzner or DigitalOcean, or bring any Linux server |
+| **Multi-server** | Agents dial out over mTLS, so a new node needs no inbound port and works behind NAT |
+| **Compose and microservices** | Run multi-service stacks with per-service replicas, placement rules and autoscaling |
+| **Observability** | Logs, metrics, uptime monitors and alerts without a separate stack |
+| **Easy to move in** | Importers and guides for Coolify, Heroku, Vercel and more: [side by side](docs/comparison.md) |
+| **One edition** | Apache 2.0, no paid tier and no per-seat price |
 
-It suits solo developers, small teams, homelabs and agencies: a small VPS or spare machine is enough to start, and you add servers later with the node agent.
+Start on a small VPS and grow to a fleet of servers with the same binary, CLI and API.
 
 ## A quick look at the dashboard
 
