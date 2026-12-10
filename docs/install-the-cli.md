@@ -101,7 +101,7 @@ See the [CLI reference](/cli-reference) for every command.
 | Method | Command |
 | --- | --- |
 | Homebrew (macOS and Linux) | `brew install levelrail` ([formula page](https://formulae.brew.sh/formula/levelrail)) |
-| Scoop and winget (Windows) | See [Install on Windows and Linux](#install-on-windows-and-linux). Use the PowerShell installer above until then. |
+| Scoop (Windows) | See [Install on Windows and Linux](#install-on-windows-and-linux) |
 | npm, yarn or pnpm | `npx levelrail-cli <command>` or `npm install --global levelrail-cli` ([details](#use-the-cli-from-npm)) |
 | Go | `go install github.com/glincker/levelrail/cmd/levelrail-cli@latest` |
 | Direct download | Pick `levelrail-cli-<os>-<arch>` (`linux`, `darwin`, or `windows`; `amd64` or `arm64`) from the [releases page](https://github.com/glincker/levelrail/releases). Windows files end in `.exe`. |
@@ -110,8 +110,6 @@ Every release asset is listed in `checksums.txt`, which is signed with cosign an
 
 ### Install on Windows and Linux
 
-These package manager installs are available from the first release that runs the package workflow, and not before. Until then, use the install scripts above.
-
 Windows with Scoop:
 
 ```powershell
@@ -119,25 +117,7 @@ scoop bucket add glincker https://github.com/glincker/scoop-bucket
 scoop install levelrail-cli
 ```
 
-Windows with winget:
-
-```powershell
-winget install Glincker.LevelrailCli
-```
-
-Debian and Ubuntu (replace `amd64` with `arm64` where needed):
-
-```bash
-sudo dpkg -i levelrail-cli-linux-amd64.deb
-```
-
-Fedora and RHEL:
-
-```bash
-sudo rpm -i levelrail-cli-linux-amd64.rpm
-```
-
-The `.deb` and `.rpm` files are attached to the release page next to `package-checksums.txt`, which lists their SHA-256 sums.
+Arch Linux and Nix build files for the CLI ship with each release, see [Every way to install](/installing#install-arch). The `.deb` and `.rpm` files on the [release page](https://github.com/glincker/levelrail/releases/latest) are for the [node agent](/installing#install-debian), not the CLI.
 
 ### Use the CLI from npm
 
