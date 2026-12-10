@@ -1,5 +1,11 @@
 # Levelrail for VS Code
 
-Lists your apps, deploys an image and tails a deploy's logs. Set `levelrail.apiUrl`,
-then run "Levelrail: Set API token". The token is kept in VS Code SecretStorage and is
-only sent to your own control plane.
+VS Code extension for [Levelrail](https://levelrail.com), an open source self-hosted PaaS: list apps, deploy an image and tail deploy logs from the editor.
+
+[Docs](https://docs.levelrail.com) &middot; [GitHub](https://github.com/glincker/levelrail) &middot; [Live demo](https://demo.levelrail.com)
+
+## Quickstart
+
+1. Set `levelrail.apiUrl` to your control plane, for example `https://levelrail.example.com`.
+2. Run "Levelrail: Set API token". The token is kept in VS Code SecretStorage and is only sent to your own control plane.
+3. Open the Levelrail view, then run "Levelrail: Deploy app" or "Levelrail: Tail deploy logs".

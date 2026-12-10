@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -73,6 +74,19 @@ func TestDeployCompose_TemplateDefaults_StrategyMemoryAndNoLowering(t *testing.T
 	}
 	if got.MemoryFromTemplate {
 		t.Error("memory_from_template = true after the operator changed the limit")
+	}
+}
+
+func TestPlanTemplateDefaults_KeepsLimitOfRemovedTemplate(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	services := []store.DesiredService{{Name: "app-db"}, {Name: "app-new"}}
+	previous := []store.DesiredService{{Name: "app-db", Resources: &store.ServiceResources{MemoryBytes: 512 << 20}}}
+	rt.planTemplateDefaults(context.Background(), "app", "removed-template", &compose.File{}, services, previous)
+	if services[0].Resources == nil || services[0].Resources.MemoryBytes != 512<<20 {
+		t.Errorf("previous limit lost: %+v", services[0].Resources)
+	}
+	if services[1].Resources != nil {
+		t.Errorf("new service got a limit: %+v", services[1].Resources)
 	}
 }
 

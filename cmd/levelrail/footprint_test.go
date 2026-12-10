@@ -2,12 +2,14 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -66,7 +68,9 @@ func TestFootprintPhase(t *testing.T) {
 	t.Setenv("APP_INGRESS_HTTPS_ADDR", "127.0.0.1:0")
 	t.Setenv("APP_AGENT_ADDR", "127.0.0.1:0")
 	runErr := make(chan error, 1)
-	go func() { runErr <- run(slog.New(slog.NewTextHandler(io.Discard, nil))) }()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	go func() { runErr <- run(ctx, stop, slog.New(slog.NewTextHandler(io.Discard, nil))) }()
 	select {
 	case err := <-runErr:
 		t.Fatalf("control plane exited during boot: %v", err)

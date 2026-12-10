@@ -82,6 +82,7 @@ def grouped(f): group_by(f) | map({key: (.[0] | f), value: total}) | from_entrie
 | {
 	generated: $now,
 	repo: $repo,
+	downloads_total: (($all | map(.total_installable) | add // 0) + ($ds[0].pull_count // 0)),
 	github: {total_all: ($all | map(.total_all) | add // 0), total_installable: ($all | map(.total_installable) | add // 0), releases: $all[:$limit]},
 	channels: {
 		dockerhub: {server_pulls: ($ds[0].pull_count // null), agent_pulls: ($da[0].pull_count // null), note: "lifetime per repository, not per version"},
@@ -105,6 +106,7 @@ def n: if . == null then "n/a" else tostring end;
 "| Release | \($p | join(" | ")) | scripts | installable | all assets |",
 "|---|\($p | map("--:|") | join(""))--:|--:|--:|",
 (.github.releases[] | . as $r | "| \(.tag) | \($p | map($r.by_platform[.] // 0 | tostring) | join(" | ")) | \(.by_kind.script // 0) | \(.total_installable) | \(.total_all) |"),
+"\nDownloads (installable files plus Docker server pulls): \(.downloads_total).",
 "\nAll releases: \(.github.total_installable) installable, \(.github.total_all) all assets.\n",
 "## Other channels\n\n| Channel | Count |\n|---|--:|",
 "| Docker Hub server pulls (lifetime) | \(.channels.dockerhub.server_pulls | n) |",

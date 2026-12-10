@@ -1,6 +1,11 @@
 # Levelrail Deploy and Report
 
-Deploys an already-built image to a Levelrail app, waits for the rollout to
+GitHub Action to deploy a Docker image to [Levelrail](https://levelrail.com), an open source self-hosted PaaS,
+with preview environments and rollback.
+
+[Docs](https://docs.levelrail.com) &middot; [GitHub](https://github.com/glincker/levelrail) &middot; [Live demo](https://demo.levelrail.com)
+
+It deploys an already-built image to a Levelrail app, waits for the rollout to
 converge, then reports back to GitHub: a deployment status (shown on the PR's
 Deployments panel) and a check run on the commit.
 

@@ -8,7 +8,9 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/glincker/levelrail/badge)](https://scorecard.dev/viewer/?uri=github.com/glincker/levelrail)
 [![GitHub stars](https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github)](https://github.com/glincker/levelrail)
 
-The Levelrail self-hosted deployment platform CLI. It is the command line client for [Levelrail](https://levelrail.com), a self-hosted PaaS: deploy, roll back and inspect apps on your own servers from your terminal.
+Levelrail CLI: deploy, roll back and inspect apps from your terminal with [Levelrail](https://levelrail.com), an open source self-hosted PaaS and Vercel and Coolify alternative for your own servers.
+
+[Docs](https://docs.levelrail.com) &middot; [GitHub](https://github.com/glincker/levelrail) &middot; [Live demo](https://demo.levelrail.com)
 
 This package installs the CLI client only. It never installs or starts the Levelrail server; to run the platform itself, follow the [install guide](https://docs.levelrail.com/installing).
 
@@ -53,6 +55,7 @@ Release binaries are also checksummed and signed; see [Installing](https://docs.
 ## Links
 
 - Website: [levelrail.com](https://levelrail.com)
+- Live demo: [demo.levelrail.com](https://demo.levelrail.com)
 - Docs: [docs.levelrail.com](https://docs.levelrail.com)
 - Source: [github.com/glincker/levelrail](https://github.com/glincker/levelrail)
 - Issues: [github.com/glincker/levelrail/issues](https://github.com/glincker/levelrail/issues)

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Opens or updates the pull request that rolls the demo to a published release.
-# Run from a checkout of the base branch. It never merges and never updates the base.
+# Run from a checkout of the base branch. Merges the pull request, since the image is already verified.
 # Usage: scripts/release/demo-bump-pr.sh <tag>   (needs GH_TOKEN and REPO)
 set -euo pipefail
 
@@ -44,3 +44,5 @@ if [ -n "$open" ]; then
 else
 	gh pr create --repo "$repo" --base "$base" --head "$branch" --title "$title" --body "$body"
 fi
+
+gh pr merge "$branch" --repo "$repo" --squash
