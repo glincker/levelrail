@@ -112,7 +112,7 @@ and the deploy appears in `levelrail-cli apps deploys list my-app` and on the da
 | `timeout` | `5m` | How long to wait for the rollout to converge. |
 | `confirm` | `false` | Required to deploy into a protected environment. |
 
-The action's `status` output is `succeeded`, `failed`, or `skipped`.
+The action's `status` output is `succeeded`, `failed`, `skipped`, or `pending-approval` (a protected environment held the deploy, so nothing changed yet).
 
 ## Not on GitHub?
 

@@ -9,7 +9,7 @@ inputs:
     description: 'Levelrail control plane base URL, e.g. https://levelrail.example.com'
     required: true
   api-token:
-    description: 'Levelrail API token with at least the deploy ability'
+    description: 'Levelrail API token with the read and deploy abilities'
     required: true
   app:
     description: 'Name of the existing Levelrail app to deploy'
@@ -36,7 +36,7 @@ inputs:
 
 outputs:
   status:
-    description: '"succeeded", "failed", or "skipped" (wait was "false")'
+    description: '"succeeded", "failed", "skipped" (wait was "false") or "pending-approval" (nothing deployed yet)'
     value: ${{ steps.deploy.outputs.status }}
 
 runs:
@@ -74,7 +74,20 @@ runs:
         if [ "${{ inputs.confirm }}" = "true" ]; then
           confirm_flag=(--confirm)
         fi
-        levelrail-cli apps deploy "${{ inputs.app }}" --image "${{ inputs.image }}" "${confirm_flag[@]}"
+        command -v jq >/dev/null 2>&1 || { echo "::error::jq is required on the runner"; exit 1; }
+        deploy_out=$(levelrail-cli apps deploy "${{ inputs.app }}" --image "${{ inputs.image }}" --json "${confirm_flag[@]}" </dev/null) || {
+          rc=$?
+          printf '%s\n' "$deploy_out"
+          exit "$rc"
+        }
+        printf '%s\n' "$deploy_out"
+
+        # A protected environment answers with an approval request: exit 0, nothing deployed.
+        if printf '%s' "$deploy_out" | jq -e '.service_name != null' >/dev/null 2>&1; then
+          echo "status=pending-approval" >> "$GITHUB_OUTPUT"
+          echo "::warning::Deploy is waiting for approval in Levelrail. Nothing has changed yet."
+          exit 0
+        fi
 
         if [ "${{ inputs.wait }}" != "true" ]; then
           echo "status=skipped" >> "$GITHUB_OUTPUT"
