@@ -89,7 +89,7 @@ var templateFleetSample = []templateFleetCase{
 	{id: "nocodb", serviceOrder: []string{"nocodb"}, readyBudget: 90 * time.Second, serviceTimeout: 4 * time.Minute},
 	{id: "qdrant", serviceOrder: []string{"qdrant"}},
 	{id: "gitea", serviceOrder: []string{"db", "gitea"}, serviceTimeout: 4 * time.Minute},
-	{id: "vikunja", serviceOrder: []string{"db", "vikunja"}, serviceTimeout: 4 * time.Minute},
+	{id: "vikunja", serviceOrder: []string{"db", "volume-owner", "vikunja"}, serviceTimeout: 4 * time.Minute},
 	{id: "miniflux", serviceOrder: []string{"db", "miniflux"}, serviceTimeout: 4 * time.Minute},
 	{id: "umami", serviceOrder: []string{"db", "umami"}, serviceTimeout: 4 * time.Minute},
 	{id: "healthchecks", serviceOrder: []string{"db", "healthchecks"}, readyBudget: 90 * time.Second, serviceTimeout: 4 * time.Minute},
@@ -105,7 +105,7 @@ var templateFleetSample = []templateFleetCase{
 	{id: "ghost", serviceOrder: []string{"db", "ghost"}, readyBudget: 120 * time.Second, serviceTimeout: 5 * time.Minute},
 	{id: "wordpress", serviceOrder: []string{"db", "wordpress"}, readyBudget: 120 * time.Second, serviceTimeout: 5 * time.Minute},
 	{id: "listmonk", serviceOrder: []string{"db", "listmonk"}, serviceTimeout: 4 * time.Minute},
-	{id: "documenso", serviceOrder: []string{"database", "documenso"}, readyBudget: 120 * time.Second, serviceTimeout: 5 * time.Minute},
+	{id: "documenso", serviceOrder: []string{"database", "certs", "documenso"}, readyBudget: 120 * time.Second, serviceTimeout: 5 * time.Minute},
 	{id: "plausible", serviceOrder: []string{"db", "clickhouse", "plausible"}, readyBudget: 120 * time.Second, serviceTimeout: 6 * time.Minute},
 	{id: "linkwarden", serviceOrder: []string{"db", "meilisearch", "linkwarden"}, readyBudget: 120 * time.Second, serviceTimeout: 6 * time.Minute},
 }
@@ -267,7 +267,13 @@ func runTemplateFleetCase(t *testing.T, client *http.Client, baseURL string, svc
 		if len(containers) == 0 {
 			t.Fatalf("template %q service %q: no container found after a Ready reconcile", tc.id, serviceName)
 		}
-		if !containers[0].Running {
+		desired, err := svcStore.GetDesiredService(context.Background(), serviceName)
+		if err != nil {
+			t.Fatalf("template %q service %q: GetDesiredService() error = %v", tc.id, serviceName, err)
+		}
+		// A run-to-completion service is Ready once it has exited.
+		oneShot := desired.Health != nil && desired.Health.Restart == "no"
+		if !oneShot && !containers[0].Running {
 			t.Fatalf("template %q service %q: container %+v is not running after a Ready reconcile", tc.id, serviceName, containers[0])
 		}
 

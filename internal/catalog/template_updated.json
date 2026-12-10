@@ -616,6 +616,8 @@
  "unpoller": "2026-11-28",
  "unstructured": "2026-11-17",
  "upsnap": "2026-11-28",
+ "uptime-kuma": "2026-12-09",
+ "uptime-kuma-mariadb": "2026-12-09",
  "valkey": "2026-11-17",
  "vault": "2026-11-17",
  "vaultwarden": "2026-11-17",

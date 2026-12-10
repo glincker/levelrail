@@ -57,6 +57,10 @@ func productivity1Templates() []Template {
       interval: 5s
       timeout: 5s
       retries: 10
+volumes:
+  vikunja_data:
+    x-levelrail-shared: true
+  vikunja_db_data:
 `,
 		},
 		{
