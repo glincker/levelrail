@@ -427,6 +427,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		}),
 		application.WithDatabaseAttachments(deps.db),
 		application.WithModelAttachments(deps.db, newModelHostResolver().BaseURL),
+		application.WithAppEmailEnv(appEmailEnv(deps)),
 		application.WithDatabaseScope(deps.db),
 		application.WithVaultSettings(deps.db),
 		application.WithSecretSources(currentSecretSources),

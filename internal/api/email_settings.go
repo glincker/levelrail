@@ -274,6 +274,11 @@ func (rt *Router) handleUpdateEmailSettings(w http.ResponseWriter, r *http.Reque
 		}
 	}
 
+	if err := rt.precheckSettingsAttached(r.Context(), req); err != nil {
+		rt.writeProviderError(w, "api: update email settings: attached app check failed", err)
+		return
+	}
+
 	key := store.EmailSettingsSecretsKey()
 	var changed []string
 	for _, f := range emailSecretFields {

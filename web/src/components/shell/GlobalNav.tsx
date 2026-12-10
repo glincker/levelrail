@@ -271,7 +271,7 @@ export function GlobalNav() {
   const counts = useNavCounts()
   const experimental = useExperimentalFeatures()
   const routeAvailable = useRouteAvailable()
-  const baseGroups = visibleGlobalGroups(routeAvailable)
+  const baseGroups = visibleGlobalGroups(routeAvailable, experimental)
   const { pins, toggle, full, max } = useNavPins()
   const prefsRaw = useNavPrefsRaw()
   const recentRaw = useNavRecentRaw()

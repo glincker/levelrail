@@ -501,6 +501,11 @@ type Router struct {
 	webhookIPRateLimit *apiRateLimiter
 	// webhookGate caps inbound webhook handlers in flight across all senders (webhook_gate.go).
 	webhookGate webhookGate
+	// emailAttachMu keeps attaching a provider apart from changing or deleting one.
+	emailAttachMu     sync.Mutex
+	appEmailTestOnce  sync.Once
+	appEmailTestLimit *apiRateLimiter
+
 	// tokenRedeemRateLimit throttles the unauthenticated token-redeeming
 	// routes (reset-password, invite accept) per client IP. nil means unthrottled.
 	tokenRedeemRateLimit *apiRateLimiter

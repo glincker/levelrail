@@ -27,6 +27,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerPipelineOverviewRoutes(mux)
 	rt.registerHubRoutes(mux)
 	rt.registerModelRoutes(mux)
+	rt.registerAppEmailRoutes(mux)
 	rt.registerDataExportRoutes(mux)
 	rt.registerObservabilityRoutes(mux)
 	rt.registerEventWebhookRoutes(mux)

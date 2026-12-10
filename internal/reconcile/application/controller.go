@@ -260,6 +260,7 @@ type Controller struct {
 	bucketBindings         BucketBindingStore   // nil is valid: bound buckets are just skipped, see WithBucketBindings
 	gateway                ObjectGateway        // built-in object storage
 	modelAttachments       ModelAttachmentStore // nil is valid: attached models are just skipped
+	appEmailEnv            AppEmailEnv          // nil is valid: no SMTP_* env is injected
 	modelBaseURL           func(store.Model) string
 	networkPrefix          string // empty falls back to defaultNetworkPrefix, see WithNetworkPrefix
 	pullTokens             func(image string) (string, bool, error)
@@ -1882,7 +1883,7 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 	hasAppIntegrations := c.appIntegrations != nil
 	hasBucketBindings := c.bucketBindings != nil
 	hasDatabaseEnv := len(desired.DatabaseEnv) > 0 || desired.DatabaseAttachment != nil
-	if len(desired.SecretEnv) == 0 && len(desired.VaultEnv) == 0 && desired.StorageTargetID == "" && !hasProjectEnv && !hasOrgEnv && !hasEnvironmentEnv && !hasAppIntegrations && !hasBucketBindings && !hasDatabaseEnv && c.modelAttachments == nil {
+	if len(desired.SecretEnv) == 0 && len(desired.VaultEnv) == 0 && desired.StorageTargetID == "" && !hasProjectEnv && !hasOrgEnv && !hasEnvironmentEnv && !hasAppIntegrations && !hasBucketBindings && !hasDatabaseEnv && c.modelAttachments == nil && c.appEmailEnv == nil {
 		return desired.Env, nil
 	}
 
@@ -1924,6 +1925,17 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 			return nil, fmt.Errorf("resolve integration env: %w", err)
 		}
 		for k, v := range integrationVars {
+			env[k] = v
+		}
+	}
+
+	// Before the app's own env, so a name the app sets itself wins.
+	if c.appEmailEnv != nil {
+		emailEnv, err := c.resolveEmailEnv(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("resolve email env: %w", err)
+		}
+		for k, v := range emailEnv {
 			env[k] = v
 		}
 	}

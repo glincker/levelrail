@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { requireExperimental } from '../../lib/experimental'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
@@ -10,6 +11,8 @@ import { TemplateList } from '../../components/mail/TemplateList'
 import { useMailTemplates } from '../../queries/mail'
 
 export const Route = createFileRoute('/settings/email-templates')({
+  beforeLoad: ({ context: { queryClient }, location }) =>
+    requireExperimental(queryClient, 'mail', location.href),
   component: EmailTemplatesPage,
 })
 

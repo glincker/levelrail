@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { requireExperimental } from '../../lib/experimental'
 import {
   PencilGlassIcon,
   PlusGlassIcon,
@@ -23,6 +24,8 @@ import {
 } from '../../queries/mail'
 
 export const Route = createFileRoute('/settings/email-audiences')({
+  beforeLoad: ({ context: { queryClient }, location }) =>
+    requireExperimental(queryClient, 'mail', location.href),
   component: EmailAudiencesPage,
 })
 

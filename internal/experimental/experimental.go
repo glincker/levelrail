@@ -41,7 +41,7 @@ const (
 	GitPush Feature = "git-push"
 	// Canvas is the beta visual editor that composes a project as a reviewable plan.
 	Canvas Feature = "canvas"
-	// Mail is the DNS helper for email: plan, apply and check the records a domain needs.
+	// Mail is the optional mail module: mail server, mail DNS and transactional email.
 	Mail Feature = "mail"
 	// MCPHTTP is the read-only remote MCP endpoint (POST /mcp) authenticated with a normal API token.
 	MCPHTTP Feature = "mcp-http"
@@ -167,5 +167,8 @@ func Reset() {
 
 // DisabledMessage is the operator-facing text for a gated surface.
 func DisabledMessage(f Feature) string {
+	if f == Mail {
+		return "the mail module is off, turn it on in Settings, Beta features, or with the CLI command settings beta-features set mail on"
+	}
 	return fmt.Sprintf("the %s feature is off by default; turn it on in Settings, Beta features (or set %s=%s on the server)", f, EnvVar, f)
 }

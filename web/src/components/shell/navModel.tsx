@@ -1,3 +1,4 @@
+import { isModuleOff } from '../../lib/experimental'
 import type * as React from 'react'
 import { NavGlassIcon, type NavIconName } from './NavGlassIcon'
 import { GO_TARGETS } from '@/lib/shortcuts'
@@ -464,14 +465,18 @@ export const GLOBAL_NAV_FOOTER: GlobalNavItem[] = [
   },
 ]
 
-// Gated items stay in place; the renderer shows them locked (see
-// isFeatureLocked) so a switched-off feature is discoverable, not hidden.
+// Gated items show locked so they stay discoverable; switched-off modules are hidden.
 export function visibleGlobalGroups(
   routeAvailable: (to: string) => boolean = () => true,
+  enabled: readonly string[] = [],
 ): GlobalNavGroup[] {
   return GLOBAL_NAV_GROUPS.map((g) => ({
     ...g,
-    items: g.items.filter((i) => !i.requiresRoute || routeAvailable(i.to)),
+    items: g.items.filter(
+      (i) =>
+        !isModuleOff(i.feature, enabled) &&
+        (!i.requiresRoute || routeAvailable(i.to)),
+    ),
   })).filter((g) => g.items.length > 0)
 }
 

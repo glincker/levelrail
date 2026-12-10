@@ -246,6 +246,7 @@ export const NAMESPACES = [
   'dbOverview',
   'previewDomain',
   'accessSetup',
+  'appEmail',
 ] as const
 
 void i18n

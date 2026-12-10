@@ -32,6 +32,10 @@ services:
               set -e
               cd /mox
               mkdir -p config data
+              # A deploy that skips the install form leaves unset settings as literal $-brace text
+              for v in MAIL_FIRST_DOMAIN MAIL_HOSTNAME MAIL_ADMIN_EMAIL MAIL_TLS_CERT_FILE MAIL_TLS_KEY_FILE MAIL_SMARTHOST_HOST MAIL_SMARTHOST_PORT MAIL_SMARTHOST_USER MAIL_SMARTHOST_PASSWORD; do
+                case "$(printenv "$v")" in '$''{'*) unset "$v" ;; esac
+              done
               [ -n "$MAIL_FIRST_DOMAIN" ] || { echo "mail template: the mail domain is not set. Install with: levelrail-cli templates install mail-mox --env MAIL_FIRST_DOMAIN=example.com (or fill in Mail domain in the dashboard install form)" >&2; exit 1; }
               : "${MAIL_HOSTNAME:=mail.$MAIL_FIRST_DOMAIN}" "${MAIL_TLS_CERT_FILE:=certs/selfsigned.pem}" "${MAIL_TLS_KEY_FILE:=certs/selfsigned.key}" "${MAIL_SMARTHOST_PORT:=587}"
               have_c=0; have_k=0; [ -f "config/$MAIL_TLS_CERT_FILE" ] && have_c=1; [ -f "config/$MAIL_TLS_KEY_FILE" ] && have_k=1

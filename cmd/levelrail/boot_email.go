@@ -7,7 +7,9 @@ import (
 	"os"
 	"time"
 
+	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/email"
+	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -30,6 +32,14 @@ func smtpConfigFromEnv() *email.SMTPConfig {
 		Password: os.Getenv("APP_SMTP_PASSWORD"),
 		From:     from,
 	}
+}
+
+// A nil manager stays a nil interface, so an attached provider fails with a clear message.
+func appEmailEnv(deps dynamicSourceDeps) application.AppEmailEnv {
+	if deps.secretsManager == nil {
+		return api.AppEmailEnv(deps.db, nil)
+	}
+	return api.AppEmailEnv(deps.db, deps.secretsManager)
 }
 
 // emailConfigLoader resolves email_settings fresh on every send,

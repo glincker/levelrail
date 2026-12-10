@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2746 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2750 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -291,6 +291,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/egress-policy", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppEgressPolicy", Description: "Outbound allowlist per app: AbilityWriteSensitive, it changes the exfiltration surface. GET has its own route since an unset policy is the common case."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/egress-policy", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppEgressPolicy", Description: "Sets an app's egress allowlist."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/egress-report", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppEgressReport", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/email", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDetachAppEmail", Description: "Removes the provider; no credential was copied to the app."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/email", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppEmail", Description: "Shows the sending provider attached to an app."},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/email", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAttachAppEmail", Description: "Attaches a sending provider so the app receives SMTP_* env vars."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/email/test", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleTestAppEmail", Description: "Sends one message over the same SMTP connection the app receives."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/env", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutAppEnv", Description: "Batch set and unset merged in one transaction; the CLI uses this instead of a full-spec PUT."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/env-diff", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleEnvDiff", Description: "Compares environment variables between two sources."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/env/apply", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleApplyEnvPlan", Description: "Plain edits need write; secret, convert and vault parts additionally check write:sensitive in the handler."},

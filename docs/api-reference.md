@@ -917,6 +917,10 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/models | AbilityRead | handleListAppModels |
 | POST | /api/v1/apps/{name}/models | AbilityWriteSensitive | handleAttachAppModel |
 | DELETE | /api/v1/apps/{name}/models/{model} | AbilityWrite | handleDetachAppModel |
+| GET | /api/v1/apps/{name}/email | AbilityRead | handleGetAppEmail |
+| PUT | /api/v1/apps/{name}/email | AbilityRoot | handleAttachAppEmail |
+| DELETE | /api/v1/apps/{name}/email | AbilityRoot | handleDetachAppEmail |
+| POST | /api/v1/apps/{name}/email/test | AbilityRoot | handleTestAppEmail |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

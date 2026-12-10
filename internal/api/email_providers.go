@@ -183,6 +183,8 @@ func (rt *Router) writeProviderError(w http.ResponseWriter, msg string, err erro
 	switch {
 	case errors.Is(err, store.ErrEmailProviderNotFound):
 		writeError(w, http.StatusNotFound, "email provider not found")
+	case errors.Is(err, errEmailProviderInUse):
+		writeError(w, http.StatusConflict, err.Error())
 	case errors.Is(err, store.ErrEmailProviderInvalid):
 		writeError(w, http.StatusConflict, strings.TrimPrefix(err.Error(), store.ErrEmailProviderInvalid.Error()+": "))
 	default:
@@ -204,25 +206,21 @@ func (rt *Router) ensureNoBackupProvider(ctx context.Context) error {
 	return nil
 }
 
-// syncPrimaryProvider keeps the primary provider row in step with a legacy settings write: the loader reads providers
-// first, so the row is the source of truth for transport and email_settings is mirrored from it.
-func (rt *Router) syncPrimaryProvider(ctx context.Context, s store.EmailSettings) error {
+func (rt *Router) primaryProvider(ctx context.Context) (*store.EmailProvider, error) {
 	rows, err := rt.emailProviders.ListEmailProviders(ctx)
 	if err != nil {
-		return err
+		return nil, fmt.Errorf("list email providers: %w", err)
 	}
-	var primary *store.EmailProvider
 	for i := range rows {
 		if rows[i].Role == store.EmailRolePrimary {
-			primary = &rows[i]
+			return &rows[i], nil
 		}
 	}
-	if s.Backend == "" {
-		if primary == nil {
-			return nil
-		}
-		return rt.emailProviders.DeleteEmailProvider(ctx, primary.ID)
-	}
+	return nil, nil
+}
+
+// primaryRowFor is the primary provider row a legacy settings write would leave behind.
+func primaryRowFor(primary *store.EmailProvider, s store.EmailSettings) store.EmailProvider {
 	next := store.EmailProvider{ID: store.EmailPrimaryProviderID, Role: store.EmailRolePrimary, Enabled: true, Name: s.Backend}
 	if primary != nil {
 		next = *primary
@@ -236,6 +234,54 @@ func (rt *Router) syncPrimaryProvider(ctx context.Context, s store.EmailSettings
 	next.TLSMode, next.TLSSkipVerify = s.TLSMode, s.TLSSkipVerify
 	next.SESSMTPPort, next.SESSMTPUsername = s.SESSMTPPort, s.SESSMTPUsername
 	next.MailgunDomain, next.MailgunRegion = s.MailgunDomain, s.MailgunRegion
+	return next
+}
+
+// precheckSettingsAttached runs the attached app guard before a settings write stores any credential.
+func (rt *Router) precheckSettingsAttached(ctx context.Context, req emailSettingsResource) error {
+	primary, err := rt.primaryProvider(ctx)
+	if err != nil || primary == nil {
+		return err
+	}
+	if req.Backend == "" {
+		return rt.refuseDroppingAttached(ctx, primary.ID)
+	}
+	next := primaryRowFor(primary, store.EmailSettings{
+		Backend: req.Backend, SMTPHost: req.SMTPHost, SMTPPort: req.SMTPPort, SMTPUsername: req.SMTPUsername, SMTPFrom: req.SMTPFrom,
+		SESRegion: req.SESRegion, SESAccessKeyID: req.SESAccessKeyID, SESFrom: req.SESFrom, ResendFrom: req.ResendFrom,
+		SESSMTPPort: req.SESSMTPPort, SESSMTPUsername: req.SESSMTPUsername, MailgunDomain: req.MailgunDomain, MailgunRegion: req.MailgunRegion,
+	})
+	incoming := map[string]string{}
+	for _, f := range emailSecretFields {
+		incoming[f.envKey] = f.value(&req)
+	}
+	return rt.refuseBreakingAttached(ctx, *primary, next, incoming)
+}
+
+// syncPrimaryProvider keeps the primary provider row in step with a legacy settings write: the loader reads providers
+// first, so the row is the source of truth for transport and email_settings is mirrored from it.
+func (rt *Router) syncPrimaryProvider(ctx context.Context, s store.EmailSettings) error {
+	primary, err := rt.primaryProvider(ctx)
+	if err != nil {
+		return err
+	}
+	rt.emailAttachMu.Lock()
+	defer rt.emailAttachMu.Unlock()
+	if s.Backend == "" {
+		if primary == nil {
+			return nil
+		}
+		if err := rt.refuseDroppingAttached(ctx, primary.ID); err != nil {
+			return err
+		}
+		return rt.emailProviders.DeleteEmailProvider(ctx, primary.ID)
+	}
+	next := primaryRowFor(primary, s)
+	if primary != nil {
+		if err := rt.refuseBreakingAttached(ctx, *primary, next, nil); err != nil {
+			return err
+		}
+	}
 	return rt.emailProviders.UpsertEmailProvider(ctx, next)
 }
 
@@ -419,6 +465,16 @@ func (rt *Router) handleUpdateEmailProvider(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	rt.emailAttachMu.Lock()
+	defer rt.emailAttachMu.Unlock()
+	view, incoming := req.secretView(), map[string]string{}
+	for _, f := range emailSecretFields {
+		incoming[f.envKey] = f.value(&view)
+	}
+	if err := rt.refuseBreakingAttached(ctx, existing, req.toStore(existing), incoming); err != nil {
+		rt.writeProviderError(w, "api: update email provider failed", err)
+		return
+	}
 	written, err := rt.writeProviderSecrets(ctx, existing.Role, id, req)
 	rt.auditEmailSecretChange(r, id, written)
 	if err != nil {
@@ -450,6 +506,12 @@ func (rt *Router) handleDeleteEmailProvider(w http.ResponseWriter, r *http.Reque
 	existing, err := rt.emailProviders.GetEmailProvider(ctx, id)
 	if err != nil {
 		rt.writeProviderError(w, "api: delete email provider: get failed", err)
+		return
+	}
+	rt.emailAttachMu.Lock()
+	defer rt.emailAttachMu.Unlock()
+	if err := rt.refuseDroppingAttached(ctx, id); err != nil {
+		rt.writeProviderError(w, "api: delete email provider failed", err)
 		return
 	}
 	if err := rt.emailProviders.DeleteEmailProvider(ctx, id); err != nil {

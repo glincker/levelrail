@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { requireExperimental } from '../../lib/experimental'
 import { MailGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -12,6 +13,8 @@ import { MailPageShell } from '../../components/mail/MailPageShell'
 import { useMailBroadcasts } from '../../queries/mail'
 
 export const Route = createFileRoute('/settings/email-messages')({
+  beforeLoad: ({ context: { queryClient }, location }) =>
+    requireExperimental(queryClient, 'mail', location.href),
   component: EmailMessagesPage,
 })
 

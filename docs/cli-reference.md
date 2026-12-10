@@ -1024,7 +1024,7 @@ levelrail-cli domains standalone remove <domain> [flags]
 
 ## Mail DNS
 
-Experimental, needs `APP_EXPERIMENTAL=mail`. See [Mail DNS](/mail-dns).
+Experimental, needs the mail module (`levelrail-cli settings beta-features set mail on`). See [Mail DNS](/mail-dns).
 
 ```
 levelrail-cli mail dns plan <domain> [--host H] [--ipv4 IP] [--ipv6 IP] [--mx-priority N] [--preset ID] [--spf-mode server|include] [--spf-include HOSTS] [--dkim-selector S] [--dkim-key-file F] [--dmarc-policy none|quarantine|reject] [--dmarc-rua ADDR] [--dmarc-pct N] [--mta-sts testing|enforce] [--tls-rpt] [--autoconfig] [--replace-existing KINDS] [--provider P] [--json]
