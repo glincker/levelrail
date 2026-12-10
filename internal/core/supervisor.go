@@ -49,7 +49,8 @@ func (s *Supervisor) Status() Status {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	out := s.status
-	if s.current != nil && out.State == StateReady {
+	// Counters stay readable during an outage, when refused decisions matter most.
+	if s.current != nil {
 		out.Services = s.current.OfferedServices()
 		out.Usage = s.current.Usage()
 	}

@@ -88,13 +88,14 @@ engine_is() { [ "$(engine_state)" = "$1" ]; }
 api_ready() { "$CLI" system engine --json; }
 engine_pids() { pgrep -f "^${DATA_DIR}/core/engine" || true; }
 
-app_node() { "$CLI" apps list | awk -v n="$1" '$1==n {print $(NF-1)}'; }
+app_node() { "$CLI" apps list --json | field "next((a.get('node_id') or 'local' for a in d if a['name']=='$1'), '')"; }
 app_healthy() { "$CLI" apps list | awk -v n="$1" '$1==n && $2=="Healthy" {f=1} END {exit !f}'; }
 app_exists() { "$CLI" apps list | awk -v n="$1" '$1==n {f=1} END {exit !f}'; }
 node_id() { "$CLI" nodes list --json | field "next((n['id'] for n in (d if isinstance(d, list) else d.get('nodes') or []) if n.get('name')=='$1'), '')"; }
 
 containers() { docker ps --no-trunc --format '{{.ID}}' | xargs -r docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}}' | grep -Ev -e "$IGNORE_CONTAINERS" | sort; }
-placements() { "$CLI" apps list | awk 'NR>1 {print $1, $(NF-1)}' | sort; }
+placements() { "$CLI" apps list --json | field '"\n".join(a["name"]+" "+(a.get("node_id") or "local") for a in d)' | sort; }
+per_node_apps() { "$CLI" api /api/v1/apps | field '" ".join(a["name"] for a in d if a.get("workload")=="per-node")'; }
 
 cmd_backup() {
 	local dir="${1:?backup needs a directory}"
@@ -163,7 +164,10 @@ cmd_restart() {
 
 cmd_node_up() {
 	[ -x "$AGENT_BIN" ] || die "agent binary missing at $AGENT_BIN"
-	local join
+	# The temporary node shares this Docker daemon, so each node would remove the other's replicas.
+	local join per_node
+	per_node="$(per_node_apps)" || die "cannot check for per-node apps"
+	[ -z "$per_node" ] || die "per-node apps present, refusing node-up on a shared Docker daemon: $per_node"
 	join="$("$CLI" nodes add --name "$NODE_NAME" --provider "$NODE_PROVIDER" --region "$NODE_REGION" \
 		--zone "$NODE_ZONE" --control-plane "$AGENT_ADDR" --json)"
 	mkdir -p "$WORK_DIR/agent"
@@ -174,6 +178,7 @@ cmd_node_up() {
 	)
 	systemd-run --unit="$AGENT_UNIT" --collect -p CPUQuota="$AGENT_CPU_QUOTA" -p EnvironmentFile="$WORK_DIR/agent.env" \
 		-E APP_CONTROL_PLANE_ADDR="$AGENT_ADDR" -E APP_NODE_NAME="$NODE_NAME" -E APP_DATA_DIR="$WORK_DIR/agent" \
+		-E APP_NODE_PROVIDER="$NODE_PROVIDER" -E APP_NODE_REGION="$NODE_REGION" -E APP_NODE_ZONE="$NODE_ZONE" \
 		-E APP_AGENT_IDENTITY_FILE="$WORK_DIR/agent/identity.json" -E APP_AGENT_STORAGE_DIR="$WORK_DIR/agent/storage" \
 		"$AGENT_BIN" >/dev/null
 	wait_for "node $NODE_NAME" node_online

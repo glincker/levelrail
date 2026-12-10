@@ -16,20 +16,25 @@ const (
 	warnPrioritiesNeedEngine = "evacuation priorities are set, but they need the decision engine"
 )
 
-func engineActiveNow() bool {
+// engineServes reports which warned features a ready engine actually decides.
+func engineServes() (placing, failover bool) {
 	// ref: 8e8b75584112
 	p := coreStatusSource.Load()
 	if p == nil {
-		return false
+		return false, false
 	}
 	_, st := (*p)()
-	return st.State == core.StateReady
+	if st.State != core.StateReady {
+		return false, false
+	}
+	return slices.Contains(st.Services, "placement"), slices.Contains(st.Services, "failover")
 }
 
-// EngineFeatureWarnings names configured features that are ignored while no engine is active.
+// EngineFeatureWarnings names configured features that are that no ready engine serves.
 // A read that fails only drops its own warning.
 func (rt *Router) EngineFeatureWarnings(ctx context.Context) []string {
-	if engineActiveNow() {
+	placing, failover := engineServes()
+	if placing && failover {
 		return nil
 	}
 	var zones, prefer, priority bool
@@ -53,13 +58,13 @@ func (rt *Router) EngineFeatureWarnings(ctx context.Context) []string {
 		}
 	}
 	var out []string
-	if zones {
+	if zones && !placing {
 		out = append(out, warnZonesNeedEngine)
 	}
-	if prefer {
+	if prefer && !placing {
 		out = append(out, warnPreferNeedEngine)
 	}
-	if priority {
+	if priority && !failover {
 		out = append(out, warnPrioritiesNeedEngine)
 	}
 	return out
