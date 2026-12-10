@@ -1,5 +1,13 @@
 # Levelrail Python SDK
 
+Python SDK for Levelrail, an open source self-hosted PaaS: deploy and manage apps on your own servers through the control plane API.
+
+[Docs](https://docs.levelrail.com) &middot; [GitHub](https://github.com/glincker/levelrail) &middot; [Live demo](https://demo.levelrail.com) &middot; [API reference](https://docs.levelrail.com/api-reference)
+
+```sh
+pip install "git+https://github.com/glincker/levelrail#subdirectory=sdk/python"
+```
+
 A small client for the Levelrail control plane API. Standard library only, Python 3.9 or newer.
 The package name `levelrail-sdk` is a placeholder and the package is not published. Licensing is pending.
 

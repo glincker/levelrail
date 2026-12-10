@@ -1,8 +1,36 @@
 # Terraform and OpenTofu provider
 
+Terraform and OpenTofu provider for [Levelrail](https://levelrail.com), an open source self-hosted PaaS: manage apps, databases and domains on your own servers as code.
+
+[Docs](https://docs.levelrail.com) &middot; [GitHub](https://github.com/glincker/levelrail) &middot; [Live demo](https://demo.levelrail.com) &middot; [Provider docs](https://docs.levelrail.com/terraform-provider) &middot; [Terraform registry](https://registry.terraform.io/providers/glincker/levelrail/latest) &middot; [OpenTofu registry](https://search.opentofu.org/provider/glincker/levelrail/latest)
+
+## Quickstart
+
+```hcl
+terraform {
+  required_providers {
+    levelrail = { source = "glincker/levelrail" }
+  }
+}
+
+provider "levelrail" {
+  url   = "https://levelrail.example.com"
+  token = var.api_token
+}
+
+variable "api_token" {
+  type      = string
+  sensitive = true
+}
+```
+
+Then run `terraform init` or `tofu init`. `url` and `token` fall back to `APP_API_URL` and `APP_API_TOKEN`.
+
+## About the code
+
 A terraform-plugin-framework provider for the control plane REST API. It is a separate Go module so it never affects the main binary.
 
-User documentation, the example, import IDs and the list of what is not covered: `docs/terraform-provider.md`.
+User documentation, the example and import IDs: [Terraform provider docs](https://docs.levelrail.com/terraform-provider).
 
 ## Layout
 

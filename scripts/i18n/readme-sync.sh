@@ -94,15 +94,18 @@ ex_fences() {
 
 # Fragment-only links depend on translated heading slugs, so they are skipped.
 # Leading ../ is stripped because translations live two levels deeper.
+# Each language has its own stat strip image with translated labels.
+strip_lang() { sed -E 's#readme-stats-[A-Za-z-]+-(light|dark)\.svg#readme-stats-\1.svg#'; }
+
 ex_urls() {
 	strip_fences | { grep -oE '\]\([^) ]+|(href|src|srcset)="[^"]*"' || true; } |
-		sed -E 's/^\]\(//; s/^[a-z]+="//; s/"$//; s#^(\.\./)+##' |
+		sed -E 's/^\]\(//; s/^[a-z]+="//; s/"$//; s#^(\.\./)+##' | strip_lang |
 		grep -v -E '^#|(^|/)i18n/README\.md$|^README\.md$' | sort || true
 }
 
 ex_imgs() {
 	strip_fences | { grep -oE '!\[[^]]*\]\([^) ]+|src="[^"]*"' || true; } |
-		sed -E 's/^!\[[^]]*\]\(//; s/^src="//; s/"$//; s#^(\.\./)+##' | sort || true
+		sed -E 's/^!\[[^]]*\]\(//; s/^src="//; s/"$//; s#^(\.\./)+##' | strip_lang | sort || true
 }
 
 cmd_validate() {
