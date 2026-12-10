@@ -27,6 +27,14 @@ func (rt *Router) nameTakenByOtherKind(ctx context.Context, name string, own sto
 			return false, err
 		}
 	}
+	// Managed and external databases share one namespace.
+	if own == store.NameKindDatabase && rt.externalDatabases != nil {
+		if _, err := rt.externalDatabases.GetExternalDatabase(ctx, name); err == nil {
+			return true, nil
+		} else if !errors.Is(err, store.ErrExternalDatabaseNotFound) {
+			return false, err
+		}
+	}
 	if own != store.NameKindStack {
 		if _, err := rt.composeMembers(ctx, name); err == nil {
 			return true, nil

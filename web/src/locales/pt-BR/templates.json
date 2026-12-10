@@ -457,5 +457,15 @@
       "kernel_module_missing": "kernel module",
       "device_missing": "host device"
     }
+  },
+  "managedDb": {
+    "title": "Banco de dados",
+    "managed": "{{engine}} {{version}} gerenciado",
+    "bundled": "Contêiner de banco de dados incluído",
+    "managedHint": "Substitui o contêiner {{service}} por um banco de dados gerenciado com backups, ajustes de TLS e atualizações próprios.",
+    "bundledHint": "O banco de dados roda dentro desta stack. Este é o padrão.",
+    "nameLabel": "Nome do banco de dados",
+    "nameHint": "Deixe vazio para usar o nome do app.",
+    "deploy": "Implantar com banco gerenciado"
   }
 }

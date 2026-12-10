@@ -94,6 +94,14 @@ func (db *DB) checkNewNameKind(ctx context.Context, name string, own NameKind) e
 	if exists {
 		return nil
 	}
+	if own == NameKindDatabase {
+		if err := db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM external_databases WHERE name = ?)`, name).Scan(&exists); err != nil {
+			return fmt.Errorf("store: check external name %q: %w", name, err)
+		}
+		if exists {
+			return fmt.Errorf("%w: %q", ErrNameTaken, name)
+		}
+	}
 	return db.refuseCrossKindName(ctx, name, own)
 }
 

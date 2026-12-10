@@ -437,5 +437,15 @@
       "kernel_module_missing": "kernel module",
       "device_missing": "host device"
     }
+  },
+  "managedDb": {
+    "title": "データベース",
+    "managed": "マネージド {{engine}} {{version}}",
+    "bundled": "同梱のデータベースコンテナ",
+    "managedHint": "{{service}} コンテナを、専用のバックアップ、TLS 設定、アップグレードを持つマネージドデータベースに置き換えます。",
+    "bundledHint": "データベースはこのスタック内で動作します。これが既定です。",
+    "nameLabel": "データベース名",
+    "nameHint": "空欄の場合はアプリ名をもとに命名します。",
+    "deploy": "マネージドデータベースでデプロイ"
   }
 }

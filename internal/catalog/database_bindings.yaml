@@ -1,0 +1,31 @@
+# Templates whose bundled database can be swapped for a Levelrail managed database.
+# service: the compose service removed. env: app service, then variable: field
+# (url, host, port, database, username, password). Add an entry only when the app
+# reads these variables and its driver works with the managed database's TLS.
+directus: {engine: postgres, version: "16", service: db, env: {directus: {DB_HOST: host, DB_PORT: port, DB_DATABASE: database, DB_USER: username, DB_PASSWORD: password}}}
+gitea: {engine: mariadb, version: "11", service: db, env: {gitea: {GITEA__database__HOST: host, GITEA__database__NAME: database, GITEA__database__USER: username, GITEA__database__PASSWD: password}}}
+gitea-postgres: {engine: postgres, version: "16", service: db, env: {gitea: {GITEA__database__HOST: host, GITEA__database__NAME: database, GITEA__database__USER: username, GITEA__database__PASSWD: password}}}
+forgejo-postgres: {engine: postgres, version: "16", service: db, env: {forgejo: {FORGEJO__database__HOST: host, FORGEJO__database__NAME: database, FORGEJO__database__USER: username, FORGEJO__database__PASSWD: password}}}
+listmonk: {engine: postgres, version: "16", service: db, env: {listmonk: {LISTMONK_db__host: host, LISTMONK_db__port: port, LISTMONK_db__database: database, LISTMONK_db__user: username, LISTMONK_db__password: password}}}
+n8n-postgres: {engine: postgres, version: "16", service: postgres, env: {n8n: {DB_POSTGRESDB_HOST: host, DB_POSTGRESDB_PORT: port, DB_POSTGRESDB_DATABASE: database, DB_POSTGRESDB_USER: username, DB_POSTGRESDB_PASSWORD: password}}}
+nextcloud-postgres: {engine: postgres, version: "17", service: db, env: {nextcloud: {POSTGRES_HOST: host, POSTGRES_DB: database, POSTGRES_USER: username, POSTGRES_PASSWORD: password}}}
+wikijs: {engine: postgres, version: "16", service: db, env: {wiki: {DB_HOST: host, DB_PORT: port, DB_NAME: database, DB_USER: username, DB_PASS: password}}}
+healthchecks: {engine: postgres, version: "16", service: db, env: {healthchecks: {DB_HOST: host, DB_NAME: database, DB_USER: username, DB_PASSWORD: password}}}
+metabase-postgres: {engine: postgres, version: "17", service: db, env: {metabase: {MB_DB_HOST: host, MB_DB_PORT: port, MB_DB_DBNAME: database, MB_DB_USER: username, MB_DB_PASS: password}}}
+redmine: {engine: postgres, version: "16", service: db, env: {redmine: {REDMINE_DB_POSTGRES: host, REDMINE_DB_PORT: port, REDMINE_DB_DATABASE: database, REDMINE_DB_USERNAME: username, REDMINE_DB_PASSWORD: password}}}
+vikunja: {engine: postgres, version: "16", service: db, env: {vikunja: {VIKUNJA_DATABASE_HOST: host, VIKUNJA_DATABASE_DATABASE: database, VIKUNJA_DATABASE_USER: username, VIKUNJA_DATABASE_PASSWORD: password}}}
+wakapi: {engine: postgres, version: "16", service: db, env: {wakapi: {WAKAPI_DB_HOST: host, WAKAPI_DB_PORT: port, WAKAPI_DB_NAME: database, WAKAPI_DB_USER: username, WAKAPI_DB_PASSWORD: password}}}
+tandoor-recipes: {engine: postgres, version: "16", service: db, env: {tandoor: {POSTGRES_HOST: host, POSTGRES_PORT: port, POSTGRES_DB: database, POSTGRES_USER: username, POSTGRES_PASSWORD: password}}}
+grafana-postgres: {engine: postgres, version: "16", service: db, env: {grafana: {GF_DATABASE_HOST: host, GF_DATABASE_NAME: database, GF_DATABASE_USER: username, GF_DATABASE_PASSWORD: password}}}
+miniflux: {engine: postgres, version: "16", service: db, env: {miniflux: {DATABASE_URL: url}}}
+mattermost: {engine: postgres, version: "16", service: db, env: {mattermost: {MM_SQLSETTINGS_DATASOURCE: url}}}
+fider: {engine: postgres, version: "16", service: database, env: {fider: {DATABASE_URL: url}}}
+umami: {engine: postgres, version: "16", service: db, env: {umami: {DATABASE_URL: url}}}
+wordpress: {engine: mysql, version: "8.4", service: db, env: {wordpress: {WORDPRESS_DB_HOST: host, WORDPRESS_DB_NAME: database, WORDPRESS_DB_USER: username, WORDPRESS_DB_PASSWORD: password}}}
+ghost: {engine: mysql, version: "8.4", service: db, env: {ghost: {database__connection__host: host, database__connection__database: database, database__connection__user: username, database__connection__password: password}}}
+bookstack: {engine: mariadb, version: "11", service: db, env: {bookstack: {DB_HOST: host, DB_DATABASE: database, DB_USERNAME: username, DB_PASSWORD: password}}}
+firefly-iii: {engine: mariadb, version: "11", service: db, env: {firefly: {DB_HOST: host, DB_DATABASE: database, DB_USERNAME: username, DB_PASSWORD: password}}}
+freshrss: {engine: mariadb, version: "11", service: db, env: {freshrss: {DB_HOST: host, DB_BASE: database, DB_USER: username, DB_PASSWORD: password}}}
+joomla: {engine: mariadb, version: "11", service: db, env: {joomla: {JOOMLA_DB_HOST: host, JOOMLA_DB_NAME: database, JOOMLA_DB_USER: username, JOOMLA_DB_PASSWORD: password}}}
+matomo: {engine: mariadb, version: "10.11", service: db, env: {matomo: {MATOMO_DATABASE_HOST: host, MATOMO_DATABASE_DBNAME: database, MATOMO_DATABASE_USERNAME: username, MATOMO_DATABASE_PASSWORD: password}}}
+yourls: {engine: mariadb, version: "11.8", service: db, env: {yourls: {YOURLS_DB_HOST: host, YOURLS_DB_NAME: database, YOURLS_DB_USER: username, YOURLS_DB_PASS: password}}}

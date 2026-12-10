@@ -16,12 +16,13 @@ import (
 // compose stack (POST /api/v1/service-templates/{id}/install).
 func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var name, project, node string
-	var allowPlatform bool
+	var allowPlatform, managedDB bool
+	var dbName string
 	env := stringMapFlag{}
 	domains := stringMapFlag{}
 	var grants stringListFlag
 	var protect templateProtectFlags
-	cmd, code, ok := parseComposeCmd(prog, "templates install", "templates install <id> [--name NAME] [--project ID] [--env KEY=VALUE]... [--domain SERVICE=HOST]... [--grant CLASS]... [--node NAME|KEY=VALUE] [--allow-platform-mismatch] [--protect] [--backup-target ID] [--dry-run]", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	cmd, code, ok := parseComposeCmd(prog, "templates install", "templates install <id> [--name NAME] [--project ID] [--env KEY=VALUE]... [--domain SERVICE=HOST]... [--grant CLASS]... [--node NAME|KEY=VALUE] [--allow-platform-mismatch] [--managed-database] [--database-name NAME] [--protect] [--backup-target ID] [--dry-run]", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&name, "name", "", "app name (default: the template id plus a short random suffix)")
 		fs.StringVar(&project, "project", "", "group the installed services under this project id")
 		fs.Var(env, "env", "template setting KEY=VALUE (repeatable; see templates get <id>)")
@@ -29,6 +30,8 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 		fs.StringVar(&node, "node", "", "install on this node (name or id), or the least loaded node matching KEY=VALUE labels")
 		fs.BoolVar(&allowPlatform, "allow-platform-mismatch", false, "install even when the template has no verified build for this host's architecture")
 		fs.Var(&grants, "grant", "acknowledge a capability class the template declares, e.g. docker_api (repeatable)")
+		fs.BoolVar(&managedDB, "managed-database", false, "use a managed database instead of the template's bundled one (see templates get <id>)")
+		fs.StringVar(&dbName, "database-name", "", "managed database name for --managed-database (default: derived from the app name)")
 		protect.register(fs)
 	})
 	if !ok {
@@ -44,7 +47,7 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 		warnTemplateNeedsDomain(stderr, prog, cmd.args[0], detail, len(domains) > 0)
 	}
 	nodeID, nodeSelector := apiclient.NodeRefFields(node)
-	req := apiclient.TemplateInstallRequest{Name: name, Env: env, Domains: domains, ProjectID: project, AllowPlatformMismatch: allowPlatform, NodeID: nodeID, NodeSelector: nodeSelector, Protect: protect.request()}
+	req := apiclient.TemplateInstallRequest{Name: name, Env: env, Domains: domains, ProjectID: project, AllowPlatformMismatch: allowPlatform, NodeID: nodeID, NodeSelector: nodeSelector, Protect: protect.request(), ManagedDatabase: managedDB, DatabaseName: dbName}
 	if protect.dryRun {
 		return runTemplatesInstallPlan(cmd, stdout, stderr, cmd.args[0], req)
 	}
@@ -56,6 +59,9 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 		_, _ = fmt.Fprintf(stdout, "%s: installed from %s, %d service(s)\n", res.AppID, cmd.args[0], len(res.Services))
 		for _, s := range res.Services {
 			_, _ = fmt.Fprintf(stdout, "  %s\t%s\n", s.Name, s.Image)
+		}
+		if res.ManagedDatabase != "" {
+			_, _ = fmt.Fprintf(stdout, "managed database: %s\n", res.ManagedDatabase)
 		}
 		switch {
 		case res.Protection != nil:

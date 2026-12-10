@@ -34,6 +34,8 @@ const (
 )
 
 type composeDeployOpts struct {
+	// databaseLinks are managed database env refs per compose service key.
+	databaseLinks map[string]map[string]store.DatabaseEnvRef
 	// nameLocked: the caller already holds composeGitLock then lockAppName for the name.
 	nameLocked bool
 	isTrial    bool

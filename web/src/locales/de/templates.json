@@ -447,5 +447,15 @@
       "kernel_module_missing": "kernel module",
       "device_missing": "host device"
     }
+  },
+  "managedDb": {
+    "title": "Datenbank",
+    "managed": "Verwaltetes {{engine}} {{version}}",
+    "bundled": "Mitgelieferter Datenbankcontainer",
+    "managedHint": "Ersetzt den Container {{service}} durch eine verwaltete Datenbank mit eigenen Backups, TLS-Einstellungen und Upgrades.",
+    "bundledHint": "Die Datenbank läuft innerhalb dieses Stacks. Das ist der Standard.",
+    "nameLabel": "Datenbankname",
+    "nameHint": "Leer lassen, um sie nach der App zu benennen.",
+    "deploy": "Mit verwalteter Datenbank bereitstellen"
   }
 }

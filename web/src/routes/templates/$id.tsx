@@ -22,6 +22,7 @@ import { TemplateServices } from '../../components/templates/TemplateServices'
 import { TemplateWhatYouGet } from '../../components/templates/TemplateWhatYouGet'
 import { TemplateDeployForm } from '../../components/templates/TemplateDeployForm'
 import { TemplateDeployButton } from '../../components/templates/TemplateDeployButton'
+import { ManagedDatabaseDeploy } from '../../components/templates/ManagedDatabaseOption'
 import { RelatedTemplates } from '../../components/templates/RelatedTemplates'
 import { TemplateDeployResult } from '../../components/templates/TemplateDeployResult'
 import { CreateProjectSelect } from '../../components/projects/CreateProjectSelect'
@@ -219,6 +220,7 @@ function TemplateDetailRoute() {
               <TemplateDeployForm
                 manifest={template.manifest}
                 capabilities={template.requirements.capabilities}
+                database={template.managed_database}
               />
             </div>
           ) : (
@@ -228,6 +230,14 @@ function TemplateDetailRoute() {
                 : t('detail.deploy.trial')}
             </p>
           )}
+          {!template.manifest &&
+          !template.requires_configuration &&
+          template.managed_database ? (
+            <ManagedDatabaseDeploy
+              templateId={template.id}
+              database={template.managed_database}
+            />
+          ) : null}
           <TemplateStackFile
             compose={template.compose}
             slug={appSlug(template.id, template.name)}

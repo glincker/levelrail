@@ -130,6 +130,14 @@ export interface TemplateInstallInput {
   allow_platform_mismatch?: boolean
   protect?: { target_id?: string }
   node_id?: string
+  managed_database?: boolean
+  database_name?: string
+}
+
+export interface TemplateManagedDatabase {
+  engine: string
+  version: string
+  service: string
 }
 
 export type TemplateProtectStatus =
@@ -142,7 +150,7 @@ export type TemplateProtectStatus =
   | 'pending_approval'
 
 export interface TemplateProtectItem {
-  kind: 'volume' | 'compose_database' | 'host_directory'
+  kind: 'volume' | 'compose_database' | 'database' | 'host_directory'
   app: string
   name: string
   status: TemplateProtectStatus

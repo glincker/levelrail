@@ -109,7 +109,7 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 		return true
 	}
 	actorType, actorID, actorName, ok := rt.currentActor(r)
-	if !ok || len(opts.interpEnv) > 0 || opts.suspended || opts.capGate != nil || opts.node != nil || opts.isTrial {
+	if !ok || len(opts.interpEnv) > 0 || opts.suspended || opts.capGate != nil || opts.node != nil || opts.isTrial || opts.databaseLinks != nil {
 		writeError(w, http.StatusConflict, "this app is in a protected environment: "+hintComposeThroughApproval)
 		return false
 	}

@@ -41,6 +41,9 @@ func runTemplatesInstallPlan(cmd composeCmd, stdout, stderr io.Writer, id string
 	}
 	return renderCompose(stdout, stderr, cmd, plan, func() {
 		_, _ = fmt.Fprintf(stdout, "dry run: nothing was installed or scheduled\n%s: %d service(s) from %s\n", plan.Name, len(plan.Services), id)
+		if plan.ManagedDatabase != "" {
+			_, _ = fmt.Fprintf(stdout, "  managed database that would be created: %s\n", plan.ManagedDatabase)
+		}
 		printTemplateProtection(stdout, plan.Protection)
 		if req.Name == "" {
 			_, _ = fmt.Fprintln(stdout, "  note: no --name given, so the permission prediction uses a generated name")

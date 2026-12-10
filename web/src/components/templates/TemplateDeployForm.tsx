@@ -22,7 +22,11 @@ import { useProjectListOptional } from '../../queries/projects'
 import { defaultCreateProject } from '../../lib/createProject'
 import { resolveSubmittedProjectId } from '../../lib/createResourcePlacement'
 import { NO_PROJECT_VALUE, ProjectSelectField } from '../PlacementFields'
-import type { TemplateEnvPrompt, TemplateManifest } from '../../types/compose'
+import type {
+  TemplateEnvPrompt,
+  TemplateManagedDatabase,
+  TemplateManifest,
+} from '../../types/compose'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -32,6 +36,7 @@ import { toast } from '@/components/ui/toast'
 import { TemplateGeneratedField } from './TemplateGeneratedField'
 import { TemplateFileField } from './TemplateFileField'
 import { TemplateGrantDialog } from './TemplateGrantDialog'
+import { ManagedDatabaseField } from './ManagedDatabaseOption'
 import { TemplateInstallBlock } from './TemplateInstallBlock'
 import { NodePicker } from '../NodePicker'
 import { ApiError } from '../../lib/apiError'
@@ -105,9 +110,11 @@ function EnvField({
 export function TemplateDeployForm({
   manifest,
   capabilities,
+  database,
 }: {
   manifest: TemplateManifest
   capabilities?: TemplateCapability[]
+  database?: TemplateManagedDatabase
 }) {
   const { t } = useTranslation('templates')
   const navigate = useNavigate()
@@ -402,6 +409,17 @@ export function TemplateDeployForm({
           ))}
         </div>
       </section>
+
+      {database ? (
+        <ManagedDatabaseField
+          database={database}
+          enabled={values.managedDatabase ?? false}
+          name={values.databaseName ?? ''}
+          onChange={(managedDatabase, databaseName) => {
+            update({ ...values, managedDatabase, databaseName })
+          }}
+        />
+      ) : null}
 
       <NodePicker
         id="template-install-node"

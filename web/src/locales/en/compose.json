@@ -198,7 +198,8 @@
     "kind": {
       "volume": "Volume",
       "compose_database": "Database dump",
-      "host_directory": "Host directory"
+      "host_directory": "Host directory",
+      "database": "Managed database"
     },
     "status": {
       "planned": "will be scheduled",

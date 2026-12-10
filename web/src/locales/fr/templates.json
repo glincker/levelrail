@@ -457,5 +457,15 @@
       "kernel_module_missing": "kernel module",
       "device_missing": "host device"
     }
+  },
+  "managedDb": {
+    "title": "Base de données",
+    "managed": "{{engine}} {{version}} géré",
+    "bundled": "Conteneur de base de données inclus",
+    "managedHint": "Remplace le conteneur {{service}} par une base de données gérée avec ses propres sauvegardes, réglages TLS et mises à niveau.",
+    "bundledHint": "La base de données tourne dans cette stack. C’est le choix par défaut.",
+    "nameLabel": "Nom de la base de données",
+    "nameHint": "Laissez vide pour reprendre le nom de l’application.",
+    "deploy": "Déployer avec une base gérée"
   }
 }

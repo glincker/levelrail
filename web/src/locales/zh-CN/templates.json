@@ -437,5 +437,15 @@
       "kernel_module_missing": "kernel module",
       "device_missing": "host device"
     }
+  },
+  "managedDb": {
+    "title": "数据库",
+    "managed": "托管 {{engine}} {{version}}",
+    "bundled": "内置数据库容器",
+    "managedHint": "用托管数据库替换 {{service}} 容器，它有独立的备份、TLS 设置和升级。",
+    "bundledHint": "数据库在此堆栈内运行。这是默认方式。",
+    "nameLabel": "数据库名称",
+    "nameHint": "留空则按应用名称命名。",
+    "deploy": "使用托管数据库部署"
   }
 }

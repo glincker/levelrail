@@ -447,5 +447,15 @@
       "kernel_module_missing": "kernel module",
       "device_missing": "host device"
     }
+  },
+  "managedDb": {
+    "title": "Database",
+    "managed": "Managed {{engine}} {{version}}",
+    "bundled": "Bundled database container",
+    "managedHint": "Replaces the {{service}} container with a managed database that has its own backups, TLS settings and upgrades.",
+    "bundledHint": "Runs the database inside this stack. This is the default.",
+    "nameLabel": "Database name",
+    "nameHint": "Leave empty to name it after the app.",
+    "deploy": "Deploy with managed database"
   }
 }

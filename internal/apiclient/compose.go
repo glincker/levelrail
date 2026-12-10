@@ -64,6 +64,8 @@ type ComposeStackDeploy struct {
 	Skipped  []string `json:"skipped_services,omitempty"`
 	// Protection reports the backups a template install with protect scheduled, item by item.
 	Protection *TemplateInstallProtection `json:"protection,omitempty"`
+	// ManagedDatabase names the managed database a template install created.
+	ManagedDatabase string `json:"managed_database,omitempty"`
 }
 
 // ComposeRollbackResult mirrors POST /api/v1/apps/{name}/compose/rollback.
@@ -124,6 +126,9 @@ type TemplateInstallRequest struct {
 	NodeSelector string `json:"node_selector,omitempty"`
 	// Protect schedules backups for the stack's volumes and databases once it is installed.
 	Protect *TemplateProtectRequest `json:"protect,omitempty"`
+	// ManagedDatabase replaces the bundled database with a managed one, named DatabaseName or after the app.
+	ManagedDatabase bool   `json:"managed_database,omitempty"`
+	DatabaseName    string `json:"database_name,omitempty"`
 }
 
 // NodeRefFields splits a --node value into the node_id or node_selector request field.
