@@ -1,5 +1,43 @@
 # Changelog
 
+## [1.7.0](https://github.com/glincker/levelrail/compare/v1.6.3...v1.7.0) (2026-12-10)
+
+
+### Features
+
+* 1.7.0 pluggable decision engine, dashboard and CLI additions, platform fixes ([#1985](https://github.com/glincker/levelrail/issues/1985)) ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* add an install section for every release channel and daily download stats ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* **backup:** restore tests replay Redis, Mongo and ClickHouse backups ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* bundle the optional decision engine in official builds ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* CLI verbs for alert history, buckets and badges, plus 16 templates ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* database TLS, read copies, growth history, rebuild offers and spread fixes ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* decision contract 1.2 sends failure domain spread weights to the decision engine ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* deliver the decision engine on every host install and upgrade ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* engine backed simulations, local dev setup link, engine pin check and fixes ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* import start suggestions, canvas volume trays and actions, engine hardening ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* more templates, decision contract 1.1, engine usage in status and app guards ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* pluggable decision engine with signed external engine support ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* recovery card, XWiki, template security fixes and faster checks ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* report disk SMART health in the hardware health check ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* setup token rotation, more CLI verbs, plain deploy failures and canvas status ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* **web:** show which settings need the decision engine ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+
+
+### Bug Fixes
+
+* build the CLI deb, rpm and apk packages when the output directory is relative ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* guard tests for read copy secrets and mesh binding, and the core proto manifest entry ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* keep engine decision counts during outages, warn on partial engines, safer host validation ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* keep the decision engine from inheriting the ingress sockets ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* no engine restart warning when a stop signal also takes down the engine ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* no false engine crash warning or Docker guard errors while shutting down ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* remove the Uptime Kuma templates while their image has a known-exploited CVE ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* repair catalog templates that failed a real install ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* share the Vikunja files volume and expect the one-shot services in the fleet test ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* take Dockerfile ports only from the image being built ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* use the Dockerfile and image ports to get a new app's port right, and fill it in the dashboard ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+* Windows CLI crash at start and bare time format in the engine chip ([a5c9256](https://github.com/glincker/levelrail/commit/a5c925645f36695919b4135d1c4f3353c3e26587))
+
 ## [1.6.3](https://github.com/glincker/levelrail/compare/v1.6.2...v1.6.3) (2026-12-09)
 
 
