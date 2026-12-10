@@ -34,7 +34,7 @@ Open source PaaS with git push deploys, free HTTPS, managed databases, preview e
 <a href="https://demo.levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/social/github-social-1280x640.jpg"><img src="docs/assets/brand/social/github-social-1280x640-light.jpg" alt="Levelrail: a lightweight, self-hosted deployment platform. Try the live demo." width="880"></picture></a>
 </div>
 
-<h2 align="center">A quick look at the dashboard</h2>
+## A quick look at the dashboard
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/carousel-dark.webp"><img src="docs/assets/readme/carousel-light.webp" alt="Levelrail dashboard tour: dashboard, live deploy logs, databases, branches, SQL console and schema map" width="880"></picture></p>
 
@@ -71,7 +71,7 @@ Open source PaaS with git push deploys, free HTTPS, managed databases, preview e
   </tr>
 </table>
 
-<h2 align="center">What is Levelrail?</h2>
+## What is Levelrail?
 
 <p align="center"><strong>Levelrail is your own self-hosting platform for apps, databases, AI tools and domains.</strong><br />
 Install it on your server, <code>git push</code> or pick a one-click app, and it is live with HTTPS. One open source Go binary (Apache 2.0), driven from the dashboard, CLI, API, Terraform or MCP.</p>
@@ -169,7 +169,7 @@ For AI   https://docs.levelrail.com/llms.txt
 
 </details>
 
-<h2 align="center">Wait, it does that too?</h2>
+## Wait, it does that too?
 
 <table>
   <tr>
@@ -307,7 +307,7 @@ On macOS use `shasum -a 256 -c -` instead of `sha256sum -c -`. `checksums.txt` i
 
 </details>
 
-<h2 align="center">Quickstart</h2>
+## Quickstart
 
 You need a Linux server (amd64 or arm64) with systemd and root. Levelrail runs apps in containers: the installer uses the Docker or Podman already on the host and installs Docker only if neither is found. Open ports 80 and 443. Install first with one of the options in [Install](#install).
 
@@ -329,11 +329,11 @@ flowchart LR
   deploy -. "fails its health check" .-> back["Rolled back"]
 ```
 
-<h2 align="center">Let a coding agent ship for you</h2>
+## Let a coding agent ship for you
 
-<p align="center">Works with any MCP client. Pick yours:</p>
+Works with any MCP client. Pick yours:
 
-<table align="center">
+<table>
   <tr>
     <td align="center" width="11%"><a href="docs/coding-agents.md#claude-code"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/claude/default.svg" alt="Claude Code" width="28" height="28"><br /><sub>Claude Code</sub></a></td>
     <td align="center" width="11%"><a href="docs/coding-agents.md#cursor"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cursor/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cursor/light.svg" alt="Cursor" width="28" height="28"></picture><br /><sub>Cursor</sub></a></td>
@@ -480,7 +480,7 @@ Built for developers, startups, agencies, platform teams and homelabs: from one 
 
 </details>
 
-<h2 align="center">Production ready, with receipts</h2>
+## Production ready, with receipts
 
 Each claim links to the page that backs it.
 
@@ -503,7 +503,7 @@ v1.x, stable and production ready. Levelrail works with the Kubernetes clusters 
 
 <p align="center"><sub>Levelrail is an actively maintained product of <a href="https://glinr.com">GLINR Studios</a>, with frequent releases. See the <a href="https://github.com/glincker/levelrail/releases">releases</a> and the <a href="CHANGELOG.md">changelog</a>.</sub></p>
 
-<h2 align="center">Questions people ask</h2>
+## Questions people ask
 
 ### Is it an alternative to Coolify, Dokku or Dokploy?
 
@@ -529,21 +529,21 @@ Yes. Paste a token into the built-in [Cloudflare Tunnel](docs/cloudflare-tunnel.
 
 It can use existing Kubernetes clusters as deploy targets and create nodes on cloud accounts you already have. [Feature status](docs/feature-status.md) shows where each feature stands.
 
-<h2 align="center">Community</h2>
+## Community
 
 [Discussions](https://github.com/glincker/levelrail/discussions) &middot; [Issues](https://github.com/glincker/levelrail/issues) &middot; [Discord](https://discord.gg/Ar5pcaZB99) &middot; [support@levelrail.com](mailto:support@levelrail.com) &middot; [Security policy](.github/SECURITY.md)
 
 If Levelrail saves you a weekend, a [star](https://github.com/glincker/levelrail) helps other self-hosters find it.
 
-<h2 align="center">Star history</h2>
+## Star history
 
 <a href="https://star-history.com/#glincker/levelrail&Date"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=glincker/levelrail&type=Date&theme=dark"><img alt="Star history chart for glincker/levelrail" src="https://api.star-history.com/svg?repos=glincker/levelrail&type=Date" width="640"></picture></a>
 
-<h2 align="center">Contributors</h2>
+## Contributors
 
 <a href="https://github.com/glincker/levelrail/graphs/contributors"><img alt="Levelrail contributors" src="https://contrib.rocks/image?repo=glincker/levelrail"></a>
 
-<h2 align="center">License</h2>
+## License
 
 Apache 2.0, see [LICENSE](LICENSE). Levelrail is built and maintained by [GLINR Studios](https://glinr.com) (Gagan Singh, aka GDS K S), who also make [theSVG](https://thesvg.org). Contributions are welcome, see [CONTRIBUTING](.github/CONTRIBUTING.md). The Levelrail name and logos are trademarks of GLINR Studios, and anything built on the code must keep the [NOTICE](NOTICE) and credit Levelrail, see [TRADEMARK.md](TRADEMARK.md).
 
