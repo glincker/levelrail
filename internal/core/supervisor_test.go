@@ -3,6 +3,7 @@
 package core_test
 
 import (
+	"bytes"
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
@@ -15,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -310,6 +312,31 @@ func TestClientTimeoutFreezesAndFallsBack(t *testing.T) {
 	got, err := core.Get().Diagnosis.Diagnose(ctx, api.DiagnoseInput{})
 	if err != nil || got.Explanation == "fake diagnosis" {
 		t.Fatalf("expected built-in diagnosis, got %+v %v", got, err)
+	}
+}
+
+func TestSupervisorQuietWhenEngineExitsDuringShutdown(t *testing.T) {
+	key := newKey(t)
+	t.Cleanup(core.Reset)
+	var logs bytes.Buffer
+	marker := filepath.Join(shortDir(t), "crashed")
+	cfg := testConfig(signedEngine(t, key), key, envCrash+"="+marker)
+	sup := core.NewSupervisor(cfg, shortDir(t), slog.New(slog.NewTextHandler(&logs, nil)))
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { sup.Run(ctx); close(done) }()
+	waitState(t, sup, core.StateReady)
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		if _, err := core.Get().Placement.Spread(ctx, api.PlaceRequest{}); err != nil {
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	cancel()
+	<-done
+	if strings.Contains(logs.String(), "stopped; restarting") {
+		t.Fatalf("shutdown reported as a crash: %s", logs.String())
 	}
 }
 

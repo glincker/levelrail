@@ -23,6 +23,8 @@ import (
 
 var errIncompatible = errors.New("engine protocol version not supported")
 
+const shutdownSettle = 500 * time.Millisecond
+
 // Supervisor verifies, starts and watches the optional external engine and installs its client.
 type Supervisor struct {
 	cfg     Config
@@ -76,6 +78,11 @@ func (s *Supervisor) Run(ctx context.Context) {
 	for ctx.Err() == nil {
 		began := time.Now()
 		err := s.runOnce(ctx, restarts)
+		// A shutdown signal can stop the engine a moment before ctx is cancelled.
+		select {
+		case <-ctx.Done():
+		case <-time.After(shutdownSettle):
+		}
 		if ctx.Err() != nil {
 			break
 		}
