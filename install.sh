@@ -199,6 +199,7 @@ PODMAN_SOCKET="${LEVELRAIL_PODMAN_SOCKET:-unix:///run/podman/podman.sock}"
 DROPIN_DIR="/etc/systemd/system/${SERVICE_NAME}.service.d"
 DROPIN_PATH="${DROPIN_DIR}/10-install.conf"
 PROXY_DOCS_URL="https://docs.levelrail.com/behind-an-existing-proxy"
+TUNNEL_DOCS_URL="https://docs.levelrail.com/cloudflare-tunnel"
 # The dashboard is plain HTTP until the operator configures a domain with TLS.
 DASHBOARD_SCHEME="http"
 HTTPS_ONLY="=https"
@@ -1824,6 +1825,38 @@ local_ips() {
 	done
 }
 
+# behind_nat sets LAN_IP when every local IPv4 is private and none is the public
+# one. A reachable probe means ports are already forwarded, so nothing is said.
+behind_nat() {
+	LAN_IP=""
+	case "$PUBLIC_IP" in "" | *[!0-9.]*) return 1 ;; esac
+	[ "$REACH_STATE" != "ok" ] || return 1
+	addrs="$(local_ips)"
+	for ip in $addrs; do
+		[ "$ip" != "$PUBLIC_IP" ] || return 1
+		case "$ip" in
+		10.* | 192.168.* | 172.1[6-9].* | 172.2[0-9].* | 172.3[01].* | 100.6[4-9].* | 100.[7-9][0-9].* | 100.1[01][0-9].* | 100.12[0-7].*) ;;
+		*) return 1 ;;
+		esac
+		[ -n "$LAN_IP" ] || LAN_IP="$ip"
+	done
+	[ -n "$LAN_IP" ] || return 1
+	# With several private addresses, the default route's source is the LAN one.
+	src="$(ip -4 route get "$PUBLIC_IP" 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' || true)"
+	if [ -n "$src" ] && printf '%s\n' "$addrs" | grep -qxF "$src"; then LAN_IP="$src"; fi
+}
+
+print_nat_hint() {
+	behind_nat || return 0
+	log "This server is behind NAT: its public address ${PUBLIC_IP} is not on any of its interfaces."
+	log "Links using ${PUBLIC_IP} will not work from outside until one of these is done:"
+	log "  - forward ports 80 and 443 on your router to ${LAN_IP} (ports ${HTTP_PORT} and ${HTTPS_PORT}), or"
+	log "  - use a tunnel, which needs no open port: ${TUNNEL_DOCS_URL}"
+	log "On a cloud VM with a mapped public IP, only the provider firewall needs the ports."
+	log "From your own network, use the private network address below."
+	log ""
+}
+
 dashboard_link() {
 	case "$1" in *:*) host="[$1]" ;; *) host="$1" ;; esac
 	if [ -n "$token" ]; then
@@ -1921,6 +1954,7 @@ print_summary() {
 	log ""
 	log "Levelrail ${VERSION} installed and running."
 	log ""
+	print_nat_hint
 	log "Open the dashboard:"
 	if [ -n "$PUBLIC_IP" ]; then
 		best="$(best_link)"
