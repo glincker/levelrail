@@ -36,9 +36,14 @@ Open source PaaS with git push deploys, free HTTPS, managed databases, preview e
 
 ## What is Levelrail?
 
-**Levelrail turns your own server into a place you can `git push` apps to.** You connect a repository (or pick a one-click app), and it builds it, puts it online with HTTPS, runs its database and rolls back a bad deploy.
+**Levelrail is your own self-hosting platform for apps, databases, AI tools and domains.** Point it at a server you own, then `git push` an app or pick a one-click one. It builds and deploys it, adds free HTTPS, runs the database with backups, and rolls back a bad release.
 
-Technically: an open source (Apache 2.0), self-hosted platform as a service (PaaS) in one Go binary, using Docker or Podman on Linux, driven from a web dashboard, CLI, HTTP API, Terraform or an MCP server.
+- **Apps:** websites, APIs and workers from GitHub or a Docker image, with preview environments per pull request.
+- **Databases:** PostgreSQL, MySQL, Redis, MongoDB and more, with scheduled backups and restore tests.
+- **AI:** self-host Ollama, Open WebUI, LibreChat, n8n or Qdrant in one click, and let coding agents deploy through MCP.
+- **Domains and DNS:** custom domains, automatic certificates, DNS records at Cloudflare, Route 53 or Google Cloud DNS, and Cloudflare Tunnel with no open port.
+
+Under the hood: an open source (Apache 2.0) platform as a service (PaaS) in one Go binary, running Docker or Podman on Linux, controlled from a web dashboard, CLI, REST API, Terraform or MCP server.
 
 <table>
   <tr>
