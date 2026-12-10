@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/importplan"
 	"time"
 
 	"github.com/go-git/go-git/v5"
@@ -407,6 +409,41 @@ func TestDetectUnchecked_ViteReact(t *testing.T) {
 	}
 	if result.PortSource == "" {
 		t.Errorf("PortSource = %q, want non-empty", result.PortSource)
+	}
+}
+
+func TestDetectUnchecked_DockerfileExpose(t *testing.T) {
+	tests := []struct {
+		name  string
+		files map[string]string
+		want  int
+	}{
+		{name: "dockerfile only", files: map[string]string{"Dockerfile": "FROM alpine\nEXPOSE 9090/tcp\n"}, want: 9090},
+		{name: "expose beats script flag", files: map[string]string{
+			"Dockerfile":   "FROM node\nEXPOSE 8081\n",
+			"package.json": `{"scripts":{"start":"node s.js --port 4000"}}`,
+		}, want: 8081},
+		{name: "no expose, no guess", files: map[string]string{"Dockerfile": "FROM alpine\n"}, want: 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fixture := t.TempDir()
+			for name, body := range tt.files {
+				if err := os.WriteFile(filepath.Join(fixture, name), []byte(body), 0o600); err != nil {
+					t.Fatalf("write %s: %v", name, err)
+				}
+			}
+			result, err := detectUnchecked(context.Background(), DetectRequest{RepoURL: localRepoFrom(t, fixture), ScanDockerfile: func(text string) ([]int, bool) {
+				ports, _ := importplan.ParseDockerfile(text)
+				return ports, importplan.ExposeUnresolved(text)
+			}})
+			if err != nil {
+				t.Fatalf("detectUnchecked() error = %v", err)
+			}
+			if result.Port != tt.want {
+				t.Errorf("Port = %d (%s), want %d", result.Port, result.PortSource, tt.want)
+			}
+		})
 	}
 }
 

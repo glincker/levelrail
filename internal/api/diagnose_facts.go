@@ -14,6 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -58,6 +59,9 @@ func (rt *Router) diagnoseFacts(ctx context.Context, svc *store.DesiredService, 
 	defer cancel()
 	container := application.ContainerName(svc.Name, application.NameImage(*svc), svc.RestartNonce)
 
+	// Names the likely port when the container's sockets cannot be read.
+	f.ExposedPorts = tcpPorts(rt.imageExposedPorts(pctx, runtime, svc.Image))
+
 	running := false
 	if ins, ok := runtime.(docker.ExitStateInspector); ok {
 		if st, ierr := ins.InspectExitState(pctx, container); ierr == nil && st != nil {
@@ -72,6 +76,18 @@ func (rt *Router) diagnoseFacts(ctx context.Context, svc *store.DesiredService, 
 		f.ListeningPorts = rt.listeningPorts(pctx, runtime, container)
 	}
 	return f
+}
+
+// tcpPorts turns image EXPOSE entries such as "8080/tcp" into port numbers.
+func tcpPorts(exposed []string) []int {
+	var out []int
+	for _, e := range exposed {
+		num, proto, _ := strings.Cut(e, "/")
+		if n, err := strconv.Atoi(num); err == nil && (proto == "" || proto == spec.PortProtocolTCP) {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 // listeningPorts reads the container's own socket tables, which needs a

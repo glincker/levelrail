@@ -25,12 +25,15 @@ export function FrameworkPresetPicker({
   detectedId,
   port,
   healthPath,
+  portFromRepo = false,
   disabled,
   onApply,
 }: {
   detectedId?: string
   port: string
   healthPath: string
+  /** A port read from the repo outranks the preset's guess. */
+  portFromRepo?: boolean
   disabled: boolean
   onApply: (preset: FrameworkPreset) => void
 }) {
@@ -169,7 +172,12 @@ export function FrameworkPresetPicker({
         </div>
       ) : null}
 
-      {active && presetDiffers(active, port, healthPath) ? (
+      {active &&
+      presetDiffers(
+        active,
+        portFromRepo ? String(active.port) : port,
+        healthPath,
+      ) ? (
         <Alert>
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
           <AlertTitle>{t('mismatchTitle')}</AlertTitle>

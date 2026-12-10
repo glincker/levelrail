@@ -16,7 +16,43 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { usePersistedFlag } from '../hooks/usePersistedFlag'
 import { HEALTH_CHECK_DEFAULT_PATH } from '../lib/healthCheckDefaults'
+import { BrandIcon, type BrandIconName } from './BrandIcon'
 import type { FormInput } from '../lib/createAppFromGit'
+
+// First word of a framework default or preset name, to its brand mark.
+const FRAMEWORK_MARKS: Partial<Record<string, BrandIconName>> = {
+  next: 'nextjs',
+  'next.js': 'nextjs',
+  nuxt: 'nuxt',
+  astro: 'astro',
+  vite: 'vite',
+  sveltekit: 'svelte',
+}
+
+// Turns the detect API's port_source into a translated line and its mark.
+function PortOrigin({ source }: { source: string }) {
+  const { t } = useTranslation('gitSource')
+  const script = /^from scripts\.(\w+) flag$/.exec(source)?.[1]
+  const framework = /^from (.+) (?:default|preset)$/.exec(source)?.[1]
+  let mark: BrandIconName | undefined
+  let text = t('network.portFrom.repo')
+  if (source === 'from Dockerfile EXPOSE') {
+    mark = 'docker'
+    text = t('network.portFrom.dockerfile')
+  } else if (script) {
+    mark = 'node'
+    text = t('network.portFrom.script', { name: script })
+  } else if (framework) {
+    mark = FRAMEWORK_MARKS[framework.split(' ')[0]?.toLowerCase() ?? '']
+    text = t('network.portFrom.framework', { name: framework })
+  }
+  return (
+    <FieldDescription className="flex items-center gap-1.5">
+      {mark ? <BrandIcon name={mark} className="size-4 shrink-0" /> : null}
+      {text}
+    </FieldDescription>
+  )
+}
 
 // Port, domain and health check sections of the create-from-git form.
 export function CreateAppFromGitNetworkFields({
@@ -25,12 +61,17 @@ export function CreateAppFromGitNetworkFields({
   setValue,
   healthCheckEnabled,
   locked,
+  portSource,
+  onPortEdit,
 }: {
   register: UseFormRegister<FormInput>
   formState: { errors: FieldErrors<FormInput> }
   setValue: UseFormSetValue<FormInput>
   healthCheckEnabled: boolean
   locked: boolean
+  /** Where a detected port came from, null when the user owns the field. */
+  portSource: string | null
+  onPortEdit: () => void
 }) {
   const { t } = useTranslation('gitSource')
   const [showMore, setShowMore] = usePersistedFlag('lr.fold.gitNetwork')
@@ -47,9 +88,15 @@ export function CreateAppFromGitNetworkFields({
             min="1"
             placeholder={t('network.portPlaceholder')}
             disabled={locked}
-            {...register('port')}
+            {...register('port', { onChange: onPortEdit })}
           />
-          <FieldHint>{t('network.portHint')}</FieldHint>
+          <div role="status">
+            {portSource === null ? (
+              <FieldHint>{t('network.portHint')}</FieldHint>
+            ) : (
+              <PortOrigin source={portSource} />
+            )}
+          </div>
           <FieldError errors={[formState.errors.port]} />
         </Field>
 

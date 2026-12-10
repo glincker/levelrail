@@ -153,6 +153,12 @@
     "port": "Port",
     "portPlaceholder": "e.g. 3000",
     "portHint": "The port your app listens on inside its container, e.g. 3000 for a typical Next.js app.",
+    "portFrom": {
+      "dockerfile": "Filled from EXPOSE in your Dockerfile",
+      "script": "Filled from the {{name}} script in package.json",
+      "framework": "Filled from the {{name}} default",
+      "repo": "Filled from your repository"
+    },
     "domain": "Domain (optional)",
     "domainDescription": "Routed once its DNS record points here. A TLS certificate is issued automatically, or add this later from the app's Domains tab.",
     "healthCheck": "Health check",

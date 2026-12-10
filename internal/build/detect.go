@@ -78,6 +78,25 @@ func detectNodePort(dir string) (int, string) {
 	return 0, ""
 }
 
+// detectDockerfilePort returns the root Dockerfile's first EXPOSE, which
+// outranks script and framework guesses; unresolved EXPOSE means no guess may be made.
+func detectDockerfilePort(dir string, scan DockerfileScanner) (port int, source string, unresolved bool) {
+	// A symlinked Dockerfile could point outside the untrusted checkout.
+	info, err := os.Lstat(filepath.Join(dir, "Dockerfile"))
+	if scan == nil || err != nil || !info.Mode().IsRegular() {
+		return 0, "", false
+	}
+	text, ok := dirReader(dir)("Dockerfile")
+	if !ok {
+		return 0, "", false
+	}
+	ports, unresolved := scan(text)
+	if len(ports) > 0 {
+		return ports[0], "from Dockerfile EXPOSE", false
+	}
+	return 0, "", unresolved
+}
+
 // extractPort finds a port number in a command string, looking for patterns
 // like --port N, --port=N, -p N, PORT=N, or -l tcp://0.0.0.0:N. Returns
 // 0 if none found or parsing fails.
@@ -170,7 +189,12 @@ type DetectRequest struct {
 	// Ref is the branch to check out. Empty means the remote's default
 	// branch (HEAD).
 	Ref string
+	// ScanDockerfile is injected so this package stays free of the importer's dependency tree.
+	ScanDockerfile DockerfileScanner
 }
+
+// DockerfileScanner returns a Dockerfile's exposed ports, and whether an EXPOSE could not be resolved.
+type DockerfileScanner func(text string) (ports []int, unresolved bool)
 
 // DetectResult is Detect's output.
 type DetectResult struct {
@@ -261,13 +285,14 @@ func detectUnchecked(ctx context.Context, req DetectRequest) (*DetectResult, err
 		return nil, fmt.Errorf("build: detect: read source dir: %w", err)
 	}
 	env := rpapp.NewEnvironment(nil)
+	exposed, exposedSource, unresolved := detectDockerfilePort(dir, req.ScanDockerfile)
 
 	result, err := core.GenerateBuildPlan(app, env, &core.GenerateBuildPlanOptions{RailpackVersion: "levelrail"})
 	if err != nil {
 		return nil, fmt.Errorf("build: detect: generate build plan: %w", err)
 	}
 	if !result.Success || len(result.DetectedProviders) == 0 {
-		return &DetectResult{}, nil
+		return &DetectResult{Port: exposed, PortSource: exposedSource}, nil
 	}
 
 	provider := result.DetectedProviders[0]
@@ -291,6 +316,9 @@ func detectUnchecked(ctx context.Context, req DetectRequest) (*DetectResult, err
 		if port == 0 && m.Preset.Port > 0 {
 			port, portSource = m.Preset.Port, "from "+m.Preset.Name+" preset"
 		}
+	}
+	if exposed > 0 || unresolved {
+		port, portSource = exposed, exposedSource
 	}
 	return &DetectResult{
 		Provider:      provider,

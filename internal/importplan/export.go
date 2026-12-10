@@ -21,6 +21,12 @@ func ParseDockerfile(text string) (ports []int, env []EnvVar) {
 	return parseDockerfile(text)
 }
 
+// ExposeUnresolved reports an EXPOSE line whose port cannot be worked out from the Dockerfile.
+func ExposeUnresolved(text string) bool {
+	_, _, unresolved := scanDockerfile(text)
+	return unresolved
+}
+
 // KeyLooksSecret reports whether an env variable name suggests a secret.
 func KeyLooksSecret(key string) bool {
 	return secretKeyRe.MatchString(key)

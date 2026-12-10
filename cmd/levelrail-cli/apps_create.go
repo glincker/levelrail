@@ -735,7 +735,7 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	applyGitBuildDefaults(&f, detected, ".", func(repo, ref string) (int, bool) {
 		det, derr := client.DetectFramework(ctx, repo, ref)
-		return det.Port, derr == nil && det.Detected && det.Port > 0
+		return det.Port, derr == nil && det.Port > 0
 	})
 
 	plan, err := planFromFlags(f, fileSpec, detected)

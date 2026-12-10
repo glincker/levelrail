@@ -261,6 +261,9 @@ func choosePort(dockerfile string, b Build, pkg string, g importplan.StackGuess)
 		if ports, _ := importplan.ParseDockerfile(dockerfile); len(ports) > 0 {
 			return Port{Value: ports[0], Evidence: fmt.Sprintf("%s has EXPOSE %d", b.DockerfilePath, ports[0])}
 		}
+		if importplan.ExposeUnresolved(dockerfile) {
+			return Port{}
+		}
 	}
 	if n, why := portFromScripts(pkg); n > 0 {
 		return Port{Value: n, Evidence: why}

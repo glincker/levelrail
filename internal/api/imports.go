@@ -78,7 +78,7 @@ func (rt *Router) importDetect(ctx context.Context, repoURL, ref string) (string
 	if err != nil || !publicRailpackHosts[strings.ToLower(u.Hostname())] || rt.detect == nil {
 		return "", nil
 	}
-	res, err := rt.detect(ctx, build.DetectRequest{RepoURL: repoURL, Ref: ref})
+	res, err := rt.detect(ctx, build.DetectRequest{RepoURL: repoURL, Ref: ref, ScanDockerfile: scanDockerfile})
 	if err != nil || res == nil {
 		return "", nil
 	}

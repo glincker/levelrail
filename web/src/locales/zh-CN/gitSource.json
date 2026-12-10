@@ -146,6 +146,12 @@
     "port": "端口",
     "portPlaceholder": "例如 3000",
     "portHint": "你的应用在其容器内监听的端口，例如典型 Next.js 应用使用 3000。",
+    "portFrom": {
+      "dockerfile": "根据 Dockerfile 中的 EXPOSE 填写",
+      "script": "根据 package.json 中的 {{name}} 脚本填写",
+      "framework": "根据 {{name}} 的默认值填写",
+      "repo": "根据你的仓库填写"
+    },
     "domain": "域名（可选）",
     "domainDescription": "其 DNS 记录指向这里后即开始路由。TLS 证书会自动签发，也可以稍后在应用的“域名”标签页中添加。",
     "healthCheck": "健康检查",

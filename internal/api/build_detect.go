@@ -7,9 +7,15 @@ import (
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/importplan"
 )
 
 // Seam so tests can swap in a fake for the real clone-and-detect call.
+func scanDockerfile(text string) ([]int, bool) {
+	ports, _ := importplan.ParseDockerfile(text)
+	return ports, importplan.ExposeUnresolved(text)
+}
+
 type detectFunc func(ctx context.Context, req build.DetectRequest) (*build.DetectResult, error)
 
 // Same repo_url and ref shape as the branches and build requests, so the wizard reuses its values.
@@ -40,7 +46,7 @@ func (rt *Router) handleDetectFramework(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	result, err := rt.detect(r.Context(), build.DetectRequest{RepoURL: req.RepoURL, Ref: req.Ref})
+	result, err := rt.detect(r.Context(), build.DetectRequest{RepoURL: req.RepoURL, Ref: req.Ref, ScanDockerfile: scanDockerfile})
 	if err != nil {
 		rt.logger.Warn("api: detect framework failed", slog.String("error", err.Error()), slog.String("repo_url", redactURLCredentials(req.RepoURL)))
 		writeJSON(w, http.StatusOK, detectFrameworkResponse{Detected: false})

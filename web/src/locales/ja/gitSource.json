@@ -146,6 +146,12 @@
     "port": "ポート",
     "portPlaceholder": "例: 3000",
     "portHint": "アプリがコンテナ内で待ち受けるポートです。一般的なNext.jsアプリなら3000です。",
+    "portFrom": {
+      "dockerfile": "Dockerfile の EXPOSE から入力しました",
+      "script": "package.json の {{name}} スクリプトから入力しました",
+      "framework": "{{name}} の既定値から入力しました",
+      "repo": "リポジトリから入力しました"
+    },
     "domain": "ドメイン(任意)",
     "domainDescription": "DNSレコードがここを指すと、ルーティングされます。TLS証明書は自動で発行されます。後からアプリのドメインタブで追加することもできます。",
     "healthCheck": "ヘルスチェック",
