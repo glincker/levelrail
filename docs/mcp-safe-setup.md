@@ -48,7 +48,7 @@ levelrail-cli settings runtime set mcp.default_token_scope read_write --confirm-
 ## Wire Claude or another client
 
 1. Create the token: `levelrail-cli tokens create --name claude-readonly --agent claude`. Copy it once, it is not shown again.
-2. Print the client config: `levelrail-mcp --print-config claude` (also `cursor`, `vscode`, `zed`). It uses `--mode read-only` and a token placeholder.
+2. Print the client config: `levelrail-mcp --print-config claude` (also `cursor`, `codex`, `gemini` and others, see [Set up your coding agent](/coding-agents)). It uses `--mode read-only` and a token placeholder.
 3. Paste the block into the client's MCP config and put the token in the `APP_API_TOKEN` env value.
 4. Ask the assistant to run `whoami` and `list_apps`. It should see read tools only. If you see a tool that changes things, the token is broader than you meant: revoke it and create a new one.
 

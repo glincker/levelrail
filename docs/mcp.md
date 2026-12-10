@@ -18,7 +18,7 @@ description: "The levelrail-mcp tool listing, token budget, read-only diagnostic
 | `--allow-write` | `APP_MCP_ALLOW_WRITE=1` | off | Exposes the confirm-gated write tools below. Ignored in `read-only` mode. |
 | `--readonly` | `APP_MCP_READONLY=1` | off | Asks the API which abilities the token holds and refuses to start if it has `write`, `write:sensitive`, `deploy` or `root`; also forces `read-only` mode. Recommended default for AI clients. |
 | `--output-schemas` | `APP_MCP_OUTPUT_SCHEMAS=1` | off | Advertise every tool's `outputSchema` in `tools/list`. |
-| `--print-config` | none | off | Print a client config block for `claude`, `cursor`, `vscode` or `zed`, then exit. See below. |
+| `--print-config` | none | off | Print a client config block for `claude`, `cursor`, `codex`, `gemini`, `copilot`, `vscode`, `windsurf`, `cline`, `zed` or `grok`, then exit. See below. |
 | `--team`, `--project` | `APP_TEAM`, `APP_PROJECT` | saved context | Narrow every request with the `X-Scope-Team` and `X-Scope-Project` headers. They only narrow what the token already sees. |
 
 ## Progressive disclosure
@@ -234,11 +234,11 @@ Logs and deploy content are sanitized and wrapped in the same untrusted data blo
 ## Printing a client config
 
 ```sh
-levelrail-mcp --print-config claude    # also cursor, vscode, zed
+levelrail-mcp --print-config claude    # also cursor, codex, gemini, copilot, vscode, windsurf, cline, zed, grok
 levelrail-mcp --print-config vscode --allow-write --team platform
 ```
 
-This prints a JSON block for the client's config file with the command, `APP_API_URL`, a token placeholder and `--mode read-only`. It never prints your real token. Add `--allow-write` or `--mode standard` only when you want the assistant to be able to act.
+This prints the block for the client's config file (TOML for `codex` and `grok`, JSON for the rest) with the command, `APP_API_URL`, a token placeholder and `--mode read-only`. It never prints your real token. Add `--allow-write` or `--mode standard` only when you want the assistant to be able to act. File locations and paste-ready prompts are in [Set up your coding agent](/coding-agents).
 
 ## Troubleshooting
 

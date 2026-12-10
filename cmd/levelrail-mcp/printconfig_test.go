@@ -27,6 +27,10 @@ func TestPrintConfigShapes(t *testing.T) {
 		{"cursor", []string{"mcpServers", "levelrail-mcp"}},
 		{"vscode", []string{"servers", "levelrail-mcp"}},
 		{"zed", []string{"context_servers", "levelrail-mcp", "command"}},
+		{"gemini", []string{"mcpServers", "levelrail-mcp"}},
+		{"copilot", []string{"mcpServers", "levelrail-mcp", "tools"}},
+		{"windsurf", []string{"mcpServers", "levelrail-mcp"}},
+		{"cline", []string{"mcpServers", "levelrail-mcp"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.client, func(t *testing.T) {
@@ -56,6 +60,26 @@ func TestPrintConfigShapes(t *testing.T) {
 				t.Errorf("write must not be on by default:\n%s", out)
 			}
 		})
+	}
+}
+
+func TestPrintConfigTOMLClients(t *testing.T) {
+	for _, client := range []string{"codex", "grok"} {
+		buf := captureConfig(t)
+		if err := runPrintConfig("levelrail-mcp", cliFlags{printConfig: client, apiURL: "http://cp.example:8080"}, noEnv); err != nil {
+			t.Fatal(err)
+		}
+		want := `[mcp_servers.levelrail-mcp]
+command = "levelrail-mcp"
+args = ["--mode","read-only"]
+
+[mcp_servers.levelrail-mcp.env]
+APP_API_TOKEN = "<your API token>"
+APP_API_URL = "http://cp.example:8080"
+`
+		if buf.String() != want {
+			t.Errorf("%s config:\n%s\nwant:\n%s", client, buf.String(), want)
+		}
 	}
 }
 
