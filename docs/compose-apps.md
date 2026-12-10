@@ -254,7 +254,7 @@ levelrail-cli templates install wikijs --name wiki --protect --backup-target <ta
 
 The dashboard's template page shows the same form: one field per setting, generated values listed but not asked for, and one optional domain per service.
 
-Five templates ship in this format today: Uptime Kuma, Wiki.js, Redmine, One-Time Secret and PairDrop. Each one is installed on real Docker by the live test suite (`TestComposeTemplates_Live`). The rest of the catalog uses the older single compose body format and still deploys the same way.
+Four templates ship in this format today: Wiki.js, Redmine, One-Time Secret and PairDrop. Each one is installed on real Docker by the live test suite (`TestComposeTemplates_Live`). The rest of the catalog uses the older single compose body format and still deploys the same way.
 
 ### Upgrading installs that now share a volume
 

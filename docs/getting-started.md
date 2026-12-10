@@ -149,7 +149,7 @@ In the dashboard, open **Get started** and choose **Browse templates** under "Fr
 From a terminal on the server:
 
 ```bash
-levelrail-cli templates deploy uptime-kuma --name my-status-page
+levelrail-cli templates deploy gatus --name my-status-page
 levelrail-cli apps status my-status-page
 ```
 

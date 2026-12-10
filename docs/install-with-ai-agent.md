@@ -66,7 +66,7 @@ Use `cursor`, `vscode` or `zed` for those clients. It prints a JSON block with a
 Writes need a wider token and mode. Create a second token with `--abilities read,deploy`, set `levelrail-cli ai-control set --mode operate`, then paste:
 
 ```text
-Using the Levelrail MCP tools, list my apps, then deploy the template uptime-kuma as my-status-page
+Using the Levelrail MCP tools, list my apps, then deploy the template gatus as my-status-page
 and report its status. Ask me before any change that is not a deploy.
 ```
 

@@ -81,7 +81,6 @@ func (tc templateFleetCase) serviceTimeoutOrDefault() time.Duration {
 // (the race above), two Starter Kits entries that do declare it, across
 // nine categories and four runtimes.
 var templateFleetSample = []templateFleetCase{
-	{id: "uptime-kuma", serviceOrder: []string{"kuma"}},
 	{id: "homepage", serviceOrder: []string{"homepage"}},
 	{id: "vaultwarden", serviceOrder: []string{"vaultwarden"}},
 	{id: "code-server", serviceOrder: []string{"code-server"}},
@@ -113,7 +112,7 @@ var templateFleetSample = []templateFleetCase{
 
 // templateFleetSmokeIDs is the PR subset: one single-service template, one
 // tiny one, and one db-backed multi-service template.
-var templateFleetSmokeIDs = map[string]bool{"uptime-kuma": true, "mailpit": true, "gitea": true}
+var templateFleetSmokeIDs = map[string]bool{"homepage": true, "mailpit": true, "gitea": true}
 
 // templateFleetParallelism is how many templates deploy at once, from
 // LEVELRAIL_FLEET_PARALLEL (default 3, 1 runs them one at a time).

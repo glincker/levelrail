@@ -1259,8 +1259,6 @@
               "self-host/tautulli",
               "self-host/telegraf",
               "self-host/unpoller",
-              "self-host/uptime-kuma",
-              "self-host/uptime-kuma-mariadb",
               "self-host/vector",
               "self-host/victorialogs",
               "self-host/victoriametrics",
@@ -1591,6 +1589,16 @@
     }
   },
   "redirects": [
+    {
+      "source": "/self-host/uptime-kuma",
+      "destination": "/self-host",
+      "permanent": false
+    },
+    {
+      "source": "/self-host/uptime-kuma-mariadb",
+      "destination": "/self-host",
+      "permanent": false
+    },
     {
       "source": "/license",
       "destination": "/license-and-notices",

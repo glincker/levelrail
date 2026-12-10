@@ -32,7 +32,7 @@ describe('FinishStep', () => {
     expect(tiles.map((a) => a.getAttribute('href'))).toEqual([
       '/apps/new?deploy=1&template=nginx',
       '/apps/new?deploy=1&template=postgres',
-      '/apps/new?deploy=1&template=uptime-kuma',
+      '/apps/new?deploy=1&template=gitea',
     ])
   })
 

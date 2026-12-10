@@ -264,7 +264,7 @@
       },
       "template": {
         "title": "Desde un template",
-        "hint": "n8n, Uptime Kuma, MinIO y más"
+        "hint": "n8n, Gitea, MinIO y más"
       },
       "compose": {
         "title": "Desde Docker Compose",

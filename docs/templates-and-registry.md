@@ -5,7 +5,7 @@ description: Deploy ready-made services from the built-in template catalog, save
 "og:url": "https://docs.levelrail.com/templates-and-registry"
 ---
 
-A template is a curated Docker Compose file for a well-known service (n8n, Uptime Kuma, a Postgres-backed app, a local LLM runtime). Deploying one fills in a Compose body for you and sends it through the same endpoint as `levelrail-cli apps deploy-compose`. There is no separate template deploy path, so a template-deployed app behaves like any other Compose app.
+A template is a curated Docker Compose file for a well-known service (n8n, Gatus, a Postgres-backed app, a local LLM runtime). Deploying one fills in a Compose body for you and sends it through the same endpoint as `levelrail-cli apps deploy-compose`. There is no separate template deploy path, so a template-deployed app behaves like any other Compose app.
 
 Some templates also come with an install manifest: a short list of settings (generated secrets, values with defaults, required values) and the services you can put behind a domain. Their template page shows an **Install** form, and `levelrail-cli templates install <id>` does the same from the CLI. See [Compose apps](/compose-apps#templates).
 
@@ -23,15 +23,15 @@ Open **Apps**, choose **New app**, then **Browse templates**. Search by name, sl
 
 ```bash
 levelrail-cli templates list
-levelrail-cli templates get uptime-kuma
-levelrail-cli templates deploy uptime-kuma --name my-status-page
+levelrail-cli templates get gatus
+levelrail-cli templates deploy gatus --name my-status-page
 ```
 
 `templates deploy` fetches the template's Compose body and makes the same call as `apps deploy-compose`. The name defaults to the template ID, so pass `--name` to deploy the same template twice. This is equivalent:
 
 ```bash
-levelrail-cli templates get uptime-kuma --output json | jq -r .compose > uptime-kuma.compose.yaml
-levelrail-cli apps deploy-compose my-status-page --file uptime-kuma.compose.yaml
+levelrail-cli templates get gatus --output json | jq -r .compose > gatus.compose.yaml
+levelrail-cli apps deploy-compose my-status-page --file gatus.compose.yaml
 ```
 
 </Tab>
@@ -39,7 +39,7 @@ levelrail-cli apps deploy-compose my-status-page --file uptime-kuma.compose.yaml
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" https://levelrail.example.com/api/v1/service-templates
-curl -X POST -H "Authorization: Bearer $TOKEN" https://levelrail.example.com/api/v1/service-templates/uptime-kuma/deploy
+curl -X POST -H "Authorization: Bearer $TOKEN" https://levelrail.example.com/api/v1/service-templates/gatus/deploy
 ```
 
 The list omits Compose bodies to stay small; `GET /api/v1/service-templates/{id}` returns one entry in full. The one-click `deploy` route refuses a template that still needs configuration (see below) with a `409`.

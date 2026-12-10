@@ -72,7 +72,7 @@
     "starter": {
       "nginx": "Static site",
       "postgres": "Database",
-      "uptime-kuma": "Popular"
+      "gitea": "Popular"
     },
     "actionsLabel": "Try one of these",
     "database": "Create a database",

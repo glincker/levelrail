@@ -49,7 +49,6 @@ minio|MinIO|storage
 n8n|n8n|automation
 plausible|Plausible Analytics|analytics
 umami|Umami|analytics
-uptime-kuma|Uptime Kuma|monitoring
 vaultwarden|Vaultwarden|security
 ROWS
 }

@@ -306,7 +306,7 @@
       },
       "template": {
         "title": "Из шаблона",
-        "hint": "n8n, Uptime Kuma, MinIO и другие"
+        "hint": "n8n, Gitea, MinIO и другие"
       },
       "compose": {
         "title": "Из Docker Compose",

@@ -29,7 +29,7 @@ import (
 var notes string
 
 var priority = []string{
-	"ghost", "wordpress", "nextcloud", "grafana", "uptime-kuma", "n8n", "plausible", "metabase",
+	"ghost", "wordpress", "nextcloud", "grafana", "n8n", "plausible", "metabase",
 	"vaultwarden", "gitea", "minio", "portainer", "nocodb", "directus", "strapi", "redis", "postgres",
 	"mysql", "mariadb", "mongodb", "adminer", "pgadmin", "umami", "penpot", "jellyfin", "immich",
 	"paperless-ngx", "bookstack", "outline", "appsmith", "meilisearch", "typesense", "sonarqube",

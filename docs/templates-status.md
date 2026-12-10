@@ -8,7 +8,7 @@ Measured by the catalog smoke script (scripts/catalog-smoke.sh): each template's
 
 Per-template Arm support is on the [Arm64 compatibility](/arm-compatibility) page.
 
-Last run: 2026-10-25, plus eight templates booted by hand on 2026-10-27 under the platform hardening flags (seconds not measured). **101 of 108 passed (94%).** Templates that need operator configuration are skipped and listed in the run output, not counted.
+Last run: 2026-10-25, plus eight templates booted by hand on 2026-10-27 under the platform hardening flags (seconds not measured). **100 of 107 passed (93%).** Templates that need operator configuration are skipped and listed in the run output, not counted.
 
 | Template | Result | Seconds | Note |
 | --- | --- | --- | --- |
@@ -113,7 +113,6 @@ Last run: 2026-10-25, plus eight templates booted by hand on 2026-10-27 under th
 | `triliumnext` | pass | 7 |  |
 | `typesense` | pass | 36 |  |
 | `umami` | pass | 43 |  |
-| `uptime-kuma` | pass | 16 |  |
 | `valkey` | pass | 7 |  |
 | `vaultwarden` | pass | 31 |  |
 | `verdaccio` | pass | 10 |  |
@@ -145,7 +144,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **466 yes, 15 amd64 only, 182 not checked** of 663 templates.
+Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 182 not checked** of 661 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -762,8 +761,6 @@ Last scan: 2026-12-10T03:16:46Z. **466 yes, 15 amd64 only, 182 not checked** of 
 | `unpoller` | not checked | - |
 | `unstructured` | yes | linux/amd64, linux/arm64 |
 | `upsnap` | not checked | - |
-| `uptime-kuma` | yes | linux/amd64, linux/arm, linux/arm64 |
-| `uptime-kuma-mariadb` | yes | linux/amd64, linux/arm64 |
 | `valkey` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le |
 | `vault` | yes | linux/386, linux/amd64, linux/arm64 |
 | `vaultwarden` | yes | linux/amd64, linux/arm, linux/arm64 |
@@ -822,7 +819,6 @@ Applies to all of them: the platform keeps the previous image pinned, so a bad u
 - **wordpress**: back up `wordpress_db_data` and `wordpress_data` (plugins, uploads, wp-config). Bump the `6.6-apache` tag one minor at a time, update plugins afterwards, and run the database upgrade prompt at `/wp-admin/upgrade.php` if shown.
 - **nextcloud**: back up `nextcloud_data`. Nextcloud only upgrades one major version at a time (29 to 30, never 29 to 31), and `occ upgrade` runs on boot. Check that your apps support the next major before moving the tag.
 - **grafana**: back up `grafana_data` (dashboards, users, SQLite database). Minor bumps are safe; read the breaking changes list before a major, and expect the database to migrate forward on first boot.
-- **uptime-kuma**: back up `data` (SQLite and uploads). The 1.23.x line is a straight tag bump. Version 2 migrates the database to a new layout that cannot be reversed, so back up and upgrade deliberately.
 - **n8n**: back up `n8n_data`, which holds the encryption key as well as the database. Losing that key makes stored credentials unreadable. Read the release notes between versions for removed nodes before moving the tag.
 - **plausible**: back up both `plausible_db_data` (Postgres) and `plausible_clickhouse_data` (events). Move the `community-edition` tag one release at a time and keep the ClickHouse version unless the release notes ask for a bump.
 - **metabase**: back up `metabase_data` (the embedded H2 application database). Metabase migrates it forward only, and older versions cannot open it again, so copy the volume before a tag change. Move to Postgres for production use.

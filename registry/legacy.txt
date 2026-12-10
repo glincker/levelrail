@@ -305,7 +305,6 @@ typesense
 umami
 unleash-postgres
 unstructured
-uptime-kuma-mariadb
 vaultwarden
 verdaccio
 vert

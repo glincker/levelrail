@@ -2502,26 +2502,6 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
-      "image": "louislam/uptime-kuma",
-      "tag": "2",
-      "platforms": [
-        "linux/amd64",
-        "linux/arm",
-        "linux/arm64"
-      ],
-      "checked_at": "2026-10-31T23:54:42Z"
-    },
-    {
-      "image": "louislam/uptime-kuma",
-      "tag": "2.5.13",
-      "platforms": [
-        "linux/amd64",
-        "linux/arm",
-        "linux/arm64"
-      ],
-      "checked_at": "2026-12-10T03:16:46Z"
-    },
-    {
       "image": "lovasoa/wbo",
       "tag": "v2.18.49",
       "platforms": [
@@ -6428,15 +6408,6 @@
       "linux/arm64"
     ],
     "unstructured": [
-      "linux/amd64",
-      "linux/arm64"
-    ],
-    "uptime-kuma": [
-      "linux/amd64",
-      "linux/arm",
-      "linux/arm64"
-    ],
-    "uptime-kuma-mariadb": [
       "linux/amd64",
       "linux/arm64"
     ],

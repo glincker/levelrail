@@ -277,43 +277,6 @@ func automationBatchTemplates() []Template {
 `,
 		},
 		{
-			ID:                     "uptime-kuma-mariadb",
-			Name:                   "Uptime Kuma (MariaDB)",
-			Slogan:                 "Uptime Kuma with a MariaDB sidecar provisioned, for the setups that opt out of its default SQLite file.",
-			Category:               "Monitoring",
-			DocumentationURL:       "https://github.com/louislam/uptime-kuma/wiki",
-			RecommendedMemoryBytes: 536870912, // 512Mi
-			Compose: `services:
-  uptime-kuma:
-    image: louislam/uptime-kuma:2
-    ports: ["3001:3001"]
-    environment:
-      TZ: Etc/UTC
-    volumes:
-      - uptime_kuma_mariadb_app_data:/app/data
-    depends_on: [mariadb]
-    healthcheck:
-      test: ["CMD", "extra/healthcheck"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-  mariadb:
-    image: mariadb:11
-    environment:
-      MYSQL_USER: $SERVICE_USER_MARIADB
-      MYSQL_PASSWORD: $SERVICE_PASSWORD_MARIADB
-      MYSQL_ROOT_PASSWORD: $SERVICE_PASSWORD_ROOT
-      MYSQL_DATABASE: uptime_kuma
-    volumes:
-      - uptime_kuma_mariadb_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
-`,
-		},
-		{
 			// Tag not independently verified against a live registry in
 			// this environment; the image repository (Amazon ECR Public) is
 			// correct and matches upstream's own self-host instructions.

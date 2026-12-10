@@ -475,8 +475,6 @@ export const TEMPLATE_LOGO_LOADERS: Record<
   umami: () => import('@thesvg/react/umami'),
   'unleash-postgres': () => import('@thesvg/react/unleash'),
   unstructured: () => import('@thesvg/react/unstructured'),
-  'uptime-kuma': () => import('@thesvg/react/uptime-kuma'),
-  'uptime-kuma-mariadb': () => import('@thesvg/react/uptime-kuma'),
   valkey: () => import('@thesvg/react/valkey'),
   vault: () => import('@thesvg/react/vault'),
   vaultwarden: () => import('@thesvg/react/vaultwarden'),

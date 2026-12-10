@@ -63,7 +63,6 @@
   "registry": "docker",
   "superset": "apache-superset",
   "triliumnext": "trilium",
-  "uptime-kuma-mariadb": "uptime-kuma",
   "grafana-alloy": "grafana",
   "node-exporter": "prometheus",
   "pushgateway": "prometheus",
