@@ -111,6 +111,11 @@ for f in "${CHANGED_FILES[@]}"; do
 		continue
 		;;
 	.github/* | adr/* | web/*) continue ;;
+	deploy/docker/Dockerfile.*)
+		# Images only build at release; cmd/levelrail holds the module COPY guard.
+		add_seed cmd/levelrail test
+		continue
+		;;
 	test/fixtures/dev-fixtures.yml) ;;
 	test/fixtures/*)
 		add_seed test/e2e test
