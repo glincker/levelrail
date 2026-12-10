@@ -4,7 +4,7 @@ package runtimesettings
 
 import (
 	"fmt"
-	"path/filepath"
+	"path"
 	"strconv"
 	"strings"
 	"sync"
@@ -173,8 +173,9 @@ func Definitions() []Definition {
 	return append([]Definition(nil), reg...)
 }
 
+// Linux server paths: filepath would reject the defaults at init in the Windows CLI.
 func absRootCheck(item string) error {
-	if !filepath.IsAbs(item) || filepath.Clean(item) == "/" {
+	if !path.IsAbs(item) || path.Clean(item) == "/" {
 		return fmt.Errorf("%q must be an absolute directory other than /", item)
 	}
 	return nil

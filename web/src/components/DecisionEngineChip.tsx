@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { formatTime } from '../lib/formatDate'
 import { useCoreStatus, type EngineState } from '../queries/coreStatus'
 
 const TONE: Record<EngineState, string> = {
@@ -68,7 +69,7 @@ export function DecisionEngineChip() {
               {svc.last_decision_at ? (
                 <time dateTime={svc.last_decision_at}>
                   {t('decisionEngine.usage.last', {
-                    time: new Date(svc.last_decision_at).toLocaleTimeString(),
+                    time: formatTime(svc.last_decision_at),
                   })}
                 </time>
               ) : null}
