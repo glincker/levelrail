@@ -1263,7 +1263,7 @@ jobs:
           fi
           scripts/release/image-notes.sh "$RELEASE_TAG"
 
-  # Runs only once the images exist, and only opens a pull request: merging it
+  # Runs only once the images exist. It opens the pull request and merges it, which
   # deploys the demo. Best effort, so it never marks a published release failed.
   demo-bump:
     name: Open the demo version bump
