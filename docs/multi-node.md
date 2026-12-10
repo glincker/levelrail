@@ -328,7 +328,7 @@ levelrail-cli nodes drains <id>
 
 | Aspect | Behavior |
 | --- | --- |
-| Order | Databases move first, then apps. An app follows its database's node when that node is eligible. |
+| Order | Databases move first, then apps. Keeping an app on its database's node needs the decision engine. |
 | With `--target` | Everything goes to the specified node. |
 | Without `--target` | Each resource goes to the least loaded eligible node. |
 | Execution | Each resource is a verified move, run one after another. |

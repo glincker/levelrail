@@ -599,7 +599,7 @@
   "license": "MIT",
   "license_class": "permissive",
   "license_url": "https://github.com/burke-software/GlitchTip/blob/master/LICENSE",
-  "description": "A lightweight, self-hosted error tracking service compatible with the Sentry SDK. Runs 3 containers (db, glitchtip, redis), with glitchtip listening on port 8080; data is kept in named volumes."
+  "description": "A lightweight, self-hosted error tracking service compatible with the Sentry SDK. Runs 3 containers (db, glitchtip, redis), with glitchtip listening on port 8000; data is kept in named volumes."
  },
  "glpi": {
   "source_repo": "https://github.com/glpi-project/glpi",
@@ -1917,13 +1917,6 @@
   "license_class": "permissive",
   "license_url": "https://github.com/Unstructured-IO/unstructured-api/blob/main/LICENSE.md",
   "description": "An API that turns PDFs, Word files, and other documents into clean data for RAG pipelines. Runs as a single container from the unstructured-api image, listening on port 8000."
- },
- "uptime-kuma-mariadb": {
-  "source_repo": "https://github.com/louislam/uptime-kuma",
-  "license": "MIT",
-  "license_class": "permissive",
-  "license_url": "https://github.com/louislam/uptime-kuma/blob/master/LICENSE",
-  "description": "Uptime Kuma with a MariaDB sidecar provisioned, for the setups that opt out of its default SQLite file. Runs 2 containers (mariadb, uptime-kuma), with uptime-kuma listening on port 3001; data is kept in named volumes."
  },
  "valkey": {
   "source_repo": "https://github.com/valkey-io/valkey",

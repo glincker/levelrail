@@ -87,3 +87,21 @@ func TestHandleFindBadRelease(t *testing.T) {
 		t.Errorf("unknown app = %d", rec.Code)
 	}
 }
+
+func TestFailedDeploysCountOnTheReleaseThatTookTraffic(t *testing.T) {
+	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	failed := store.DeployAttemptStatusFailed
+	attempts := []store.DeployAttempt{
+		{ID: "watch", Status: failed, StartedAt: base.Add(2 * time.Hour)},
+		{ID: "build", Status: failed, StartedAt: base.Add(3 * time.Hour)},
+	}
+	tripped := map[string]bool{"watch": true}
+	prev := badrelease.Release{DeployID: "a", From: base, To: base.Add(4 * time.Hour)}
+	own := badrelease.Release{DeployID: "watch", From: base.Add(2 * time.Hour), To: base.Add(5 * time.Hour)}
+	if got := failedDeploysIn(attempts, tripped, prev); got != 1 {
+		t.Errorf("previous release = %d, want 1 (only the build that never took traffic)", got)
+	}
+	if got := failedDeploysIn(attempts, tripped, own); got != 2 {
+		t.Errorf("tripped release = %d, want 2 (itself and the build in its window)", got)
+	}
+}

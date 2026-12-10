@@ -34,6 +34,7 @@ import {
   type FormOutput,
 } from '../lib/createAppFromGit'
 import { useFormDraft } from '../hooks/useFormDraft'
+import { useDetectedPort } from '../hooks/useAutoDetectFramework'
 import { healthCheckFrom } from '../lib/healthCheckDefaults'
 import { DraftRestoredNotice } from './DraftRestoredNotice'
 import type { FrameworkPreset } from '../queries/frameworks'
@@ -216,8 +217,16 @@ export function CreateAppFromGitFields({
     defaultValues: DEFAULT_VALUES,
   })
 
+  const { detectedPort, applyDetected, releasePort } = useDetectedPort({
+    getPort: () => getValues('port'),
+    setPort: (value) => {
+      setValue('port', value, { shouldValidate: value !== '' })
+    },
+  })
+
   useEffect(() => {
     if (!open) {
+      releasePort()
       reset(DEFAULT_VALUES)
       createApp.reset()
       connectSourceMutation.reset()
@@ -243,6 +252,8 @@ export function CreateAppFromGitFields({
       watch,
       reset,
       defaultValues: DEFAULT_VALUES,
+      // A detected port is re-read from the repo, never restored as typed.
+      excludeKeys: detectedPort ? ['port'] : [],
     })
   const healthCheckEnabled = watch('healthCheckEnabled')
   const applyFrameworkPreset = (preset: FrameworkPreset) => {
@@ -250,7 +261,10 @@ export function CreateAppFromGitFields({
     if (preset.build_type !== 'dockerfile') {
       setValue('buildType', preset.build_type, opts)
     }
-    if (preset.port > 0) setValue('port', String(preset.port), opts)
+    if (preset.port > 0) {
+      releasePort()
+      setValue('port', String(preset.port), opts)
+    }
     setValue('healthCheckEnabled', true, opts)
     setValue('healthCheckPath', preset.health_path, opts)
   }
@@ -426,6 +440,8 @@ export function CreateAppFromGitFields({
           disabled={buildFieldsLocked}
           pickedFromPicker={source !== null}
           onDetected={(result) => {
+            // The port is only sent on create, so it is frozen afterwards.
+            if (!createdName) applyDetected(result)
             setDetectedFramework(
               result?.detected ? result.frameworkName : undefined,
             )
@@ -443,6 +459,7 @@ export function CreateAppFromGitFields({
               : ''
           }
           healthPath={watch('healthCheckPath')}
+          portFromRepo={detectedPort !== null}
           disabled={buildFieldsLocked}
           onApply={applyFrameworkPreset}
         />
@@ -466,6 +483,8 @@ export function CreateAppFromGitFields({
         setValue={setValue}
         healthCheckEnabled={healthCheckEnabled}
         locked={locked}
+        portSource={detectedPort ? (detectedPort.source ?? '') : null}
+        onPortEdit={releasePort}
       />
 
       {/* The target is immutable once the app record exists. */}

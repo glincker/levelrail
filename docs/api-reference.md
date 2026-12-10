@@ -141,6 +141,7 @@ System endpoints for:
 | GET | /api/v1/system/diagnostics-bundle | AbilityRoot | handleDiagnosticsBundle |
 | POST | /api/v1/system/encryption-keys/drill | AbilityRoot | handleKeyDrill |
 | POST | /api/v1/system/encryption-keys/escrow-check | AbilityRoot | handleKeyEscrowCheck |
+| GET | /api/v1/system/core | AbilityRead | handleCoreStatus |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -903,6 +904,9 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/sourcemaps | AbilityWriteSensitive | handlePutSourceMap |
 | DELETE | /api/v1/apps/{name}/sourcemaps | AbilityWriteSensitive | handleDeleteSourceMaps |
 | GET | /api/v1/apps/{name}/preview-env-exclude | AbilityRead | handleListAppPreviewEnvExcludes |
+| GET | /api/v1/apps/{name}/base-image | AbilityRead | handleGetBaseImage |
+| POST | /api/v1/apps/{name}/base-image/check | AbilityDeploy | handleCheckBaseImage |
+| POST | /api/v1/apps/{name}/base-image/rebuild | AbilityDeploy | handleRebuildBaseImage |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1159,6 +1163,10 @@ Endpoints for:
 | PUT | /api/v1/databases/{name}/saved-queries/{id}/watch | AbilityReadSensitive | handlePutDatabaseQueryWatch |
 | DELETE | /api/v1/databases/{name}/saved-queries/{id}/watch | AbilityReadSensitive | handleDeleteDatabaseQueryWatch |
 | GET | /api/v1/databases/{name}/query-watches | AbilityReadSensitive | handleListDatabaseQueryWatches |
+| GET | /api/v1/databases/{name}/growth | AbilityReadSensitive | handleGetDatabaseGrowth |
+| GET | /api/v1/databases/{name}/copies | AbilityRead | handleListDatabaseCopies |
+| POST | /api/v1/databases/{name}/copies | AbilityRoot | handleAddDatabaseCopy |
+| DELETE | /api/v1/databases/{name}/copies/{node} | AbilityRoot | handleRemoveDatabaseCopy |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

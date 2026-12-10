@@ -1,0 +1,74 @@
+name: Decision engine pin
+
+# Opens a PR when a newer decision engine is published and its signature verifies. Never merges.
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: engine-pin
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Work lands on the open release branch; main is only the fallback.
+      - name: Pick the base branch
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          open="$(gh pr list --state open --limit 200 --json headRefName \
+            --jq '[.[] | select(.headRefName | startswith("chore/engine-pin-"))] | length')"
+          if [ "$open" != "0" ]; then
+            echo "::notice::an engine pin PR is already open"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base="$(git for-each-ref --format='%(refname:strip=3)' 'refs/remotes/origin/release/v*' | sort -V | tail -n1)"
+          base="${base:-$DEFAULT_BRANCH}"
+          git checkout -q -B "$base" "origin/$base"
+          echo "name=$base" >> "$GITHUB_OUTPUT"
+
+      - name: Verify and bump the pin
+        id: pin
+        if: steps.base.outputs.skip != 'true'
+        run: |
+          if [ ! -x scripts/engine-pin.sh ]; then
+            echo "::notice::scripts/engine-pin.sh is not on this branch"
+            exit 0
+          fi
+          scripts/engine-pin.sh
+
+      - name: Open the PR
+        if: steps.pin.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.pin.outputs.version }}
+          BASE: ${{ steps.base.outputs.name }}
+        run: |
+          set -euo pipefail
+          branch="chore/engine-pin-${VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b "$branch"
+          git commit -q -m "chore: pin the optional decision engine to ${VERSION}" release/engine-version.txt
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          gh pr create --base "$BASE" --head "$branch" \
+            --title "chore: pin the optional decision engine to ${VERSION}" \
+            --body "Pins the optional decision engine to ${VERSION}. The linux x64 signature verified against the key in this repo. Checks do not start on their own for this PR: close and reopen it to run them. Review and merge by hand."

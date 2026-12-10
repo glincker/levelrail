@@ -68,10 +68,9 @@ every time something new needs HTTPS and a database.
 
 ### What should I verify before relying on it?
 
-- The measured idle footprint (58 to 96 MB RSS from 0 to 500 apps,
-  [performance.md](/performance)) is from a macOS dev build on one
-  developer's machine, not a Linux release binary. Expect different numbers
-  on your actual VPS, and no containers were running in that benchmark.
+- The measured idle footprint (223 MB RSS on a 1 vCPU Ampere A1 VM,
+  measured 2026-11-18, [performance.md](/performance)) is one run on one
+  server. Your apps add their own memory on top.
 - TLS defaults to an internal, self-signed issuer. The public ACME issuer
   has one recorded live run against Let's Encrypt on a public VPS, but
   renewal and DNS-01 wildcards are not yet verified

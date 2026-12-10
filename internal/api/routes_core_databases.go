@@ -26,6 +26,10 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/databases/{name}/provision/discard", rt.requireAbilityForResource(AbilityWrite, databaseResourceFromPath, rt.handleDiscardPendingDatabase))
 	mux.HandleFunc("PUT /api/v1/databases/{name}/pending-settings", rt.requireAbilityForResource(AbilityWrite, databaseResourceFromPath, rt.handleUpdatePendingDatabase))
 	mux.HandleFunc("GET /api/v1/databases/{name}/status", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleDatabaseStatus))
+	// Read copies in other zones. Adding or removing one puts the data on another node, so it is database admin.
+	mux.HandleFunc("GET /api/v1/databases/{name}/copies", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListDatabaseCopies))
+	mux.HandleFunc("POST /api/v1/databases/{name}/copies", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionAdmin, rt.handleAddDatabaseCopy))
+	mux.HandleFunc("DELETE /api/v1/databases/{name}/copies/{node}", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionAdmin, rt.handleRemoveDatabaseCopy))
 
 	// Telemetry query, the database counterpart to
 	// GET /apps/{name}/metrics, /logs, /logs/stream above: same
@@ -50,6 +54,8 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/slow-queries", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleQueryDatabaseSlowQueries))
 	// Live counts for engines with no data browser; index names can name tenants.
 	mux.HandleFunc("GET /api/v1/databases/{name}/engine-stats", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseEngineStats))
+	// Stored table and index sizes; names can name tenants, so they share the engine-stats boundary.
+	mux.HandleFunc("GET /api/v1/databases/{name}/growth", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseGrowth))
 	// Read-only performance findings; they carry other sessions' statement text, so they need query access.
 	mux.HandleFunc("GET /api/v1/databases/{name}/advisor", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleGetDatabaseAdvisor))
 	// Database viewer: row data and SQL are sensitive, so reads are

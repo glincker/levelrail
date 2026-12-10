@@ -8,7 +8,7 @@ Measured by the catalog smoke script (scripts/catalog-smoke.sh): each template's
 
 Per-template Arm support is on the [Arm64 compatibility](/arm-compatibility) page.
 
-Last run: 2026-10-25, plus eight templates booted by hand on 2026-10-27 under the platform hardening flags (seconds not measured). **101 of 108 passed (94%).** Templates that need operator configuration are skipped and listed in the run output, not counted.
+Last run: 2026-10-25, plus eight templates booted by hand on 2026-10-27 under the platform hardening flags (seconds not measured). **100 of 107 passed (93%).** Templates that need operator configuration are skipped and listed in the run output, not counted.
 
 | Template | Result | Seconds | Note |
 | --- | --- | --- | --- |
@@ -113,7 +113,6 @@ Last run: 2026-10-25, plus eight templates booted by hand on 2026-10-27 under th
 | `triliumnext` | pass | 7 |  |
 | `typesense` | pass | 36 |  |
 | `umami` | pass | 43 |  |
-| `uptime-kuma` | pass | 16 |  |
 | `valkey` | pass | 7 |  |
 | `vaultwarden` | pass | 31 |  |
 | `verdaccio` | pass | 10 |  |
@@ -145,7 +144,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 647 templates.
+Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 182 not checked** of 661 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -185,6 +184,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `bazarr` | yes | linux/amd64, linux/arm64 |
 | `bentopdf` | yes | linux/amd64, linux/arm64 |
 | `beszel` | yes | linux/amd64, linux/arm, linux/arm64 |
+| `bichon` | yes | linux/amd64, linux/arm64 |
 | `bifrost` | not checked | - |
 | `big-agi` | not checked | - |
 | `blackbox-exporter` | not checked | - |
@@ -257,6 +257,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `docuseal` | yes | linux/amd64, linux/arm64 |
 | `dokuwiki` | yes | linux/amd64, linux/arm64 |
 | `dolibarr` | yes | linux/amd64, linux/arm64 |
+| `dolt` | yes | linux/amd64, linux/arm64 |
 | `domoticz` | not checked | - |
 | `donetick` | yes | linux/amd64, linux/arm64 |
 | `dozzle` | yes | linux/amd64, linux/arm64 |
@@ -285,6 +286,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `factorio` | yes | linux/amd64, linux/arm64 |
 | `falkordb` | not checked | - |
 | `fastapi-postgres-starter` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
+| `feishin` | yes | linux/amd64, linux/arm64 |
 | `fenrus` | not checked | - |
 | `ferretdb` | not checked | - |
 | `fider` | yes | linux/amd64, linux/arm64 |
@@ -358,6 +360,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `homer` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `hoppscotch` | yes | linux/amd64, linux/arm64 |
 | `hortusfox` | not checked | - |
+| `httpd` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
 | `huginn` | not checked | - |
 | `hyperdx` | yes | linux/amd64, linux/arm64 |
 | `ihatemoney` | not checked | - |
@@ -381,6 +384,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `joomla` | yes | linux/amd64, linux/arm64, linux/ppc64le, linux/s390x |
 | `joplin` | yes | linux/amd64, linux/arm64 |
 | `joplin-server` | yes | linux/amd64, linux/arm64 |
+| `jotty` | yes | linux/amd64, linux/arm64 |
 | `jupyter-gpu` | amd64 only | linux/amd64 |
 | `jupyter-notebook` | yes | linux/amd64, linux/arm64 |
 | `jupyter-notebook-python` | yes | linux/amd64, linux/arm64 |
@@ -551,6 +555,8 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `opengist` | yes | linux/amd64, linux/arm64 |
 | `opengym` | yes | linux/amd64, linux/arm64 |
 | `openhab` | not checked | - |
+| `openhands` | not checked | - |
+| `openlist` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/ppc64le, linux/riscv64 |
 | `openobserve` | yes | linux/amd64, linux/arm64 |
 | `openproject` | yes | linux/amd64, linux/arm64 |
 | `openresty` | not checked | - |
@@ -571,6 +577,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `palworld` | yes | linux/amd64, linux/arm64 |
 | `paperless-ai` | not checked | - |
 | `paperless-ngx` | yes | linux/amd64, linux/arm64 |
+| `paradedb` | yes | linux/amd64, linux/arm64 |
 | `parseable` | yes | linux/amd64, linux/arm64 |
 | `passbolt` | yes | linux/amd64, linux/arm64 |
 | `paymenter` | yes | linux/amd64, linux/arm64 |
@@ -604,9 +611,9 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `portainer` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, windows/amd64 |
 | `portkey-gateway` | yes | linux/amd64, linux/arm64 |
 | `postgres` | not checked | - |
-| `postgres-pgweb` | not checked | - |
 | `postgrest` | yes | linux/amd64, linux/arm64 |
 | `postiz` | yes | linux/amd64, linux/arm64 |
+| `poznote` | yes | linux/amd64, linux/arm64 |
 | `prefect` | yes | linux/amd64, linux/arm64 |
 | `privatebin` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
 | `profilarr` | yes | linux/amd64, linux/arm64 |
@@ -629,7 +636,6 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `rclone` | not checked | - |
 | `reactive-resume` | yes | linux/amd64, linux/arm64 |
 | `readeck` | yes | linux/amd64, linux/arm64 |
-| `redash` | not checked | - |
 | `redis` | not checked | - |
 | `redis-cache-starter` | yes | linux/amd64, linux/arm, linux/arm64, linux/s390x |
 | `redis-commander` | not checked | - |
@@ -652,6 +658,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `ryot` | yes | linux/amd64, linux/arm64 |
 | `sabnzbd` | yes | linux/amd64, linux/arm64 |
 | `screego` | yes | linux/amd64, linux/arm64 |
+| `scrutiny` | not checked | - |
 | `scylladb` | not checked | - |
 | `seafile` | yes | linux/amd64, linux/arm64 |
 | `searxng` | yes | linux/amd64, linux/arm, linux/arm64 |
@@ -699,11 +706,13 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `stirling-pdf` | yes | linux/amd64, linux/arm64 |
 | `strapi` | yes | linux/amd64, linux/arm64 |
 | `stump` | not checked | - |
+| `super-productivity` | yes | linux/amd64, linux/arm64 |
 | `superset` | yes | linux/amd64, linux/arm64 |
 | `supertokens` | yes | linux/amd64, linux/arm64 |
 | `sure` | yes | linux/amd64, linux/arm64 |
 | `surrealdb` | not checked | - |
 | `svix` | not checked | - |
+| `swagger-editor` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
 | `swagger-ui` | not checked | - |
 | `syncthing` | yes | linux/amd64, linux/arm64 |
 | `syncthing-discovery` | not checked | - |
@@ -727,6 +736,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `tidb` | not checked | - |
 | `tika` | not checked | - |
 | `timescaledb` | not checked | - |
+| `timetagger` | yes | linux/amd64, linux/arm64 |
 | `tinyauth` | yes | linux/amd64, linux/arm64 |
 | `tolgee` | yes | linux/amd64, linux/arm64 |
 | `traccar` | yes | linux/amd64, linux/arm64 |
@@ -739,6 +749,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `ttyd` | not checked | - |
 | `tubesync` | not checked | - |
 | `tududi` | yes | linux/amd64, linux/arm64 |
+| `tuwunel` | yes | linux/amd64, linux/arm64 |
 | `tvheadend` | yes | linux/amd64, linux/arm64 |
 | `twenty` | yes | linux/amd64, linux/arm64 |
 | `typesense` | yes | linux/amd64, linux/arm64 |
@@ -750,8 +761,6 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `unpoller` | not checked | - |
 | `unstructured` | yes | linux/amd64, linux/arm64 |
 | `upsnap` | not checked | - |
-| `uptime-kuma` | yes | linux/amd64, linux/arm, linux/arm64 |
-| `uptime-kuma-mariadb` | yes | linux/amd64, linux/arm64 |
 | `valkey` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le |
 | `vault` | yes | linux/386, linux/amd64, linux/arm64 |
 | `vaultwarden` | yes | linux/amd64, linux/arm, linux/arm64 |
@@ -761,7 +770,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `vert` | yes | linux/amd64, linux/arm64 |
 | `victorialogs` | not checked | - |
 | `victoriametrics` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le |
-| `vikunja` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
+| `vikunja` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `vllm` | yes | linux/amd64, linux/arm64 |
 | `voidauth` | not checked | - |
 | `vvveb` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
@@ -769,9 +778,11 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `wallabag` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `wallabag-postgres` | not checked | - |
 | `wallos` | yes | linux/amd64, linux/arm, linux/arm64 |
+| `wbo` | yes | linux/amd64, linux/arm64 |
 | `weaviate` | yes | linux/amd64, linux/arm64 |
 | `web-check` | yes | linux/amd64, linux/arm64 |
 | `webdav` | not checked | - |
+| `webhook-tester` | yes | linux/amd64, linux/arm64 |
 | `weblate` | yes | linux/amd64, linux/arm64 |
 | `webtop` | not checked | - |
 | `wekan` | yes | linux/amd64, linux/arm64 |
@@ -786,6 +797,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `worker-redis-queue-starter` | yes | linux/amd64, linux/arm, linux/arm64, linux/s390x |
 | `wyoming-openwakeword` | not checked | - |
 | `wyoming-piper` | not checked | - |
+| `xwiki` | not checked | - |
 | `yamtrack` | yes | linux/amd64, linux/arm64 |
 | `yopass` | yes | linux/amd64, linux/arm64 |
 | `yourls` | yes | linux/amd64, linux/arm64, linux/ppc64le, linux/s390x |
@@ -794,6 +806,7 @@ Last scan: 2026-12-08T22:31:59Z. **451 yes, 15 amd64 only, 181 not checked** of 
 | `zipline` | yes | linux/amd64, linux/arm64 |
 | `zitadel` | yes | linux/amd64, linux/arm64 |
 | `znc` | yes | linux/amd64, linux/arm64 |
+| `zookeeper` | yes | linux/amd64, linux/arm64, linux/ppc64le, linux/s390x |
 | `zot` | not checked | - |
 | `zwave-js-ui` | not checked | - |
 {/* END GENERATED ARM64 TABLE */}
@@ -806,7 +819,6 @@ Applies to all of them: the platform keeps the previous image pinned, so a bad u
 - **wordpress**: back up `wordpress_db_data` and `wordpress_data` (plugins, uploads, wp-config). Bump the `6.6-apache` tag one minor at a time, update plugins afterwards, and run the database upgrade prompt at `/wp-admin/upgrade.php` if shown.
 - **nextcloud**: back up `nextcloud_data`. Nextcloud only upgrades one major version at a time (29 to 30, never 29 to 31), and `occ upgrade` runs on boot. Check that your apps support the next major before moving the tag.
 - **grafana**: back up `grafana_data` (dashboards, users, SQLite database). Minor bumps are safe; read the breaking changes list before a major, and expect the database to migrate forward on first boot.
-- **uptime-kuma**: back up `data` (SQLite and uploads). The 1.23.x line is a straight tag bump. Version 2 migrates the database to a new layout that cannot be reversed, so back up and upgrade deliberately.
 - **n8n**: back up `n8n_data`, which holds the encryption key as well as the database. Losing that key makes stored credentials unreadable. Read the release notes between versions for removed nodes before moving the tag.
 - **plausible**: back up both `plausible_db_data` (Postgres) and `plausible_clickhouse_data` (events). Move the `community-edition` tag one release at a time and keep the ClickHouse version unless the release notes ask for a bump.
 - **metabase**: back up `metabase_data` (the embedded H2 application database). Metabase migrates it forward only, and older versions cannot open it again, so copy the volume before a tag change. Move to Postgres for production use.

@@ -24,13 +24,6 @@
   reviewed_at: "2026-11-10"
   expires: "2027-03-15"
   note: official install docs pull opensearchproject/opensearch
-- namespace: docker.io/redash
-  source_orgs: [getredash]
-  evidence: https://github.com/getredash/redash/blob/f561a53dc55eeb3f20615be951560dc78bb23f4c/docs/open-source/admin-guide/how-to-upgrade.md
-  reviewed_by: levelrail-maintainers
-  reviewed_at: "2026-11-10"
-  expires: "2027-04-05"
-  note: upgrade guide lists redash/redash release tags
 - namespace: docker.io/prom
   source_orgs: [prometheus]
   evidence: https://github.com/prometheus/prometheus/blob/997549d4479dbc52382c83679dd998cd1c8eff27/README.md

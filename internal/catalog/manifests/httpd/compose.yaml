@@ -1,0 +1,12 @@
+services:
+  httpd:
+    image: httpd:2.4.71-alpine
+    ports: ["80"]
+    volumes:
+      - htdocs:/usr/local/apache2/htdocs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s

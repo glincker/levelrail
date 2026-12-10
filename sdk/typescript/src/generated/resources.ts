@@ -259,6 +259,8 @@ export function createResources(op: Bind) {
       capturePreview: op("handleCapturePreview"),
       /** Check App Exposure Requires `read`. POST /api/v1/apps/{name}/exposure/check */
       checkAppExposure: op("handleCheckAppExposure"),
+      /** Ask the registry for the current base image digests now. Requires `deploy`. POST /api/v1/apps/{name}/base-image/check */
+      checkBaseImage: op("handleCheckBaseImage"),
       /** Domain DNS check (domain_check.go): the guidance layer on top of domain connection, so DomainEditor can sho... Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/check */
       checkDomain: op("handleCheckDomain"),
       /** Check Env Requires `read`. GET /api/v1/apps/{name}/env/check */
@@ -607,6 +609,8 @@ export function createResources(op: Bind) {
       getAutoscale: op("handleGetAutoscale"),
       /** Deploy status badge opt-in (app_badge.go): same GET-is-AbilityRead, PUT-is-AbilityRoot split as exec-access... Requires `read`. GET /api/v1/apps/{name}/badge */
       getBadgeSettings: op("handleGetBadgeSettings"),
+      /** Base images of the running build and whether their tags moved. Requires `read`. GET /api/v1/apps/{name}/base-image */
+      getBaseImage: op("handleGetBaseImage"),
       /** Get CI Templates Requires `read`. GET /api/v1/apps/{name}/ci/templates */
       getCITemplates: op("handleGetCITemplates"),
       /** Get CI Workflow Requires `read`. GET /api/v1/apps/{name}/ci/workflow */
@@ -1065,6 +1069,8 @@ export function createResources(op: Bind) {
       queryMetrics: op("handleQueryMetrics"),
       /** Query Requests Requires `read`. GET /api/v1/apps/{name}/requests */
       queryRequests: op("handleQueryRequests"),
+      /** Queue a no-cache rebuild of the running commit on the current base images. Requires `deploy`. POST /api/v1/apps/{name}/base-image/rebuild */
+      rebuildBaseImage: op("handleRebuildBaseImage"),
       /** Reclaim App Build Cache Requires `deploy`. POST /api/v1/apps/{name}/build-cache/reclaim */
       reclaimAppBuildCache: op("handleReclaimAppBuildCache"),
       /** Redeploy Compose Requires `deploy`. POST /api/v1/apps/{name}/compose/redeploy */

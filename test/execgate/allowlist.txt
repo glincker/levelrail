@@ -4,6 +4,7 @@
 # A new entry needs a reviewer to confirm no user-influenced string (app name,
 # env value, branch, git URL, domain, file name) reaches the argv, and that no
 # shell (sh -c) is involved.
+internal/hwhealth/smart_exec.go | read-only smartctl health query, literal binary name and flags, the one operand is a /dev name matched against a disk-name pattern from /sys/block, argv form, no shell
 internal/gpu/gpu.go | nvidia-smi probe, binary name and args are literals from internal/gpu
 internal/network/link.go | ifconfig and ip on the node's own TUN device, args are the mesh CIDR and device name, argv form, no shell
 internal/telemetry/hostpatch.go | read-only package manager upgrade count, literal binary names and args, argv form
@@ -70,3 +71,4 @@ cmd/levelrail-cli/dev_ports.go | holds no spawn of its own: interrupts and, afte
 cmd/levelrail-cli/vm_lima.go | exec.LookPath default for locating limactl, literal binary name, nothing is run
 cmd/levelrail-cli/vm_loopback.go | macOS loopback ownership check: literal /usr/sbin/lsof with fixed flags and an integer port, argv form, no shell; operator-run CLI, not reachable from the API or MCP
 internal/apiclient/local_forward.go | client-side check that the VM forward owns the local port before a local login token is sent: literal /usr/sbin/lsof with fixed flags and the port of the pinned loopback dial address, argv form, no shell
+internal/core/supervisor.go | starts the optional external decision engine: the binary is signature checked against a configured key, copied byte for byte into an owner-only directory and run from that copy with no shell, no arguments and a fixed environment; the socket peer uid is checked before any call is trusted

@@ -1,0 +1,63 @@
+{
+  "title": "Können Sie heute wiederherstellen?",
+  "state": {
+    "ready": "Bereit",
+    "gaps": "Lücken",
+    "not_setup": "Nicht eingerichtet",
+    "unknown": "Nicht bestätigt"
+  },
+  "summary": {
+    "ready_one": "{{count}} Datenbank oder Volume ist wiederherstellbar, und dieser Server hat eine externe Sicherung.",
+    "ready_other": "Alle {{count}} Datenbanken und Volumes sind wiederherstellbar, und dieser Server hat eine externe Sicherung.",
+    "gaps_one": "{{count}} Lücke verhindert eine saubere Wiederherstellung.",
+    "gaps_other": "{{count}} Lücken verhindern eine saubere Wiederherstellung.",
+    "not_setup": "Noch wird nichts gesichert.",
+    "empty": "Keine Datenbanken oder Volumes zum Prüfen sichtbar.",
+    "unchecked": "Einige Prüfungen ließen sich nicht bestätigen, das Ergebnis ist daher nicht sauber."
+  },
+  "loading": "Wiederherstellbarkeit wird geprüft",
+  "source": {
+    "readiness": "Sicherungsbereitschaft",
+    "dr": "Sicherung der Steuerungsebene",
+    "resilience": "Ausfallübungen",
+    "rehydrate": "Bericht zur Serverwiederherstellung",
+    "access": "Ihre Berechtigungen"
+  },
+  "unchecked": "Nicht geprüft: {{sources}}.",
+  "more_one": "{{count}} weitere Lücke",
+  "more_other": "{{count}} weitere Lücken",
+  "less": "Weniger anzeigen",
+  "extra": "+{{count}} weitere",
+  "details": "Alle Sicherungen",
+  "action": {
+    "fix": "Sicherungen einrichten",
+    "addTarget": "Sicherungsziel hinzufügen",
+    "open": "Öffnen",
+    "offBox": "Externe Kopie hinzufügen",
+    "key": "Schlüssel bestätigen",
+    "setUp": "Einrichten",
+    "review": "Prüfen"
+  },
+  "dr": {
+    "label": "Dieser Server",
+    "not_configured": "Die Steuerungsebene hat keine externe Sicherung",
+    "disabled": "Externe Sicherungen der Steuerungsebene sind deaktiviert",
+    "never_backed_up": "Noch keine externe Sicherung der Steuerungsebene",
+    "master_key_missing": "Der Hauptschlüssel fehlt, Geheimnisse sind nicht lesbar",
+    "no_destination": "Kein Speicherziel ausgewählt",
+    "no_recipients": "Kein Verschlüsselungsempfänger festgelegt",
+    "escrow_same_bucket": "Die Schlüsselhinterlegung liegt im selben Bucket wie die Sicherungen",
+    "escrow_stale": "Die Schlüsselhinterlegung enthält einen alten Hauptschlüssel",
+    "copy_behind": "Die zweite Kopie liegt zurück",
+    "backup_failed": "Die letzte Sicherung der Steuerungsebene ist fehlgeschlagen",
+    "backup_overdue": "Die Sicherung der Steuerungsebene ist überfällig",
+    "escrow_missing": "Es gibt kein Paket zur Schlüsselhinterlegung",
+    "escrow_unacknowledged": "Die Offline-Aufbewahrung der Schlüsselhinterlegung ist nicht bestätigt",
+    "no_drill": "Die Wiederherstellung der Steuerungsebene wurde nie getestet",
+    "drill_failed": "Der letzte Wiederherstellungstest der Steuerungsebene ist fehlgeschlagen",
+    "drill_partial": "Wiederherstellungstests prüfen nur Prüfsummen",
+    "drill_overdue": "Der Wiederherstellungstest der Steuerungsebene ist überfällig"
+  },
+  "resilience": "Ausfallübung fehlgeschlagen",
+  "rehydrate": "Letzte Serverwiederherstellung: {{failed}} fehlgeschlagen, {{blocked}} blockiert"
+}

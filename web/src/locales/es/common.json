@@ -1398,7 +1398,7 @@
       "cancel": "Cancelar",
       "confirm": "Restablecer instancia",
       "consequence1": "Los contenedores ya creados siguen en ejecución hasta que los quites.",
-      "consequence2": "Se genera una nueva contraseña de administrador y se imprime en la terminal donde se ejecuta el comando de desarrollo.",
+      "consequence2": "Se imprime un nuevo enlace de configuración en la terminal donde se ejecuta el comando de desarrollo.",
       "description": "Se eliminan todas las aplicaciones, registros de bases de datos, secretos y ajustes, y la instancia empieza de cero.",
       "resetting": "Restableciendo...",
       "title": "¿Restablecer esta instancia local?"
@@ -1755,5 +1755,32 @@
     "tagRemoved": "Tag {{name}} removed.",
     "envRemoved": "Variable removed.",
     "pinRemoved": "Page unpinned."
+  },
+  "decisionEngine": {
+    "label": "Motor de decisiones",
+    "version": "v{{version}}",
+    "protocol": "Versión del protocolo {{version}}",
+    "state": {
+      "builtin": "Integrado",
+      "starting": "Motor externo iniciándose",
+      "active": "Motor externo activo",
+      "frozen": "En pausa",
+      "incompatible": "Versión no compatible, usando el integrado",
+      "verification_failed": "La verificación falló, usando el integrado"
+    },
+    "usage": {
+      "label": "Uso del motor de decisiones desde el inicio",
+      "engine": "{{count}} por el motor",
+      "fellBack": "{{count}} por el integrado",
+      "refused": "{{count}} rechazadas",
+      "last": "última {{time}}"
+    },
+    "warnings": {
+      "title": "Algunos ajustes aún no tienen efecto"
+    },
+    "frozen": {
+      "title": "Decisiones en pausa, reiniciando el motor",
+      "body": "Las ubicaciones existentes se mantienen. No se evacúan nodos ni se crean nuevas ubicaciones remotas hasta que el motor externo vuelva."
+    }
   }
 }

@@ -71,7 +71,7 @@
     "starter": {
       "nginx": "Site estático",
       "postgres": "Banco de dados",
-      "uptime-kuma": "Popular"
+      "gitea": "Popular"
     },
     "starterLabel": "Inícios rápidos",
     "actionsLabel": "Experimente uma destas ações",

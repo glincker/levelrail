@@ -22,6 +22,8 @@ func runAppsSleep(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, appsSleepUsage(prog))
 		return exitOK
+	case "overview":
+		return runAPICmd(prog, appsSleepOverviewCommand(), args[1:], stdout, stderr, lookupEnv)
 	case "list":
 		return runAppsSleepList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "suggest":
@@ -42,6 +44,7 @@ func appsSleepUsage(prog string) string {
   %[1]s apps sleep enable <app-name> [--after 30m] [--hold] [--waking-screen auto|never|always] [--mode deep|nap] [--port-wake|--no-port-wake] [--ignore-path /healthz]   stop the app after it has had no requests for this long
   %[1]s apps sleep disable <app-name>                never sleep (wakes the app first if it is asleep)
   %[1]s apps sleep list                              every app with sleep on, which are asleep, and the memory freed
+  %[1]s apps sleep overview                          every app that has sleep on or could, with eligibility and blockers
   %[1]s apps sleep status <app-name>                 show the setting, awake or asleep since when, and measured savings over 7 and 30 days
   %[1]s apps sleep suggest <app-name>                whether the app sat idle long enough to be worth sleeping, and the command to turn it on
   %[1]s apps sleep history <app-name> [--since 7d] [--limit N]   when the app slept and woke, and why

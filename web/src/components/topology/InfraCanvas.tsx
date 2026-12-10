@@ -4,12 +4,20 @@ import { useTranslation } from 'react-i18next'
 import {
   MinimizeGlassIcon,
   RotateCcwGlassIcon,
-  SearchGlassIcon,
+  ServerGlassIcon,
+  MinusGlassIcon,
+  PlusGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { ProjectTopologyGraph } from '../../types/projectTopology'
+import { useDatabases } from '@/queries/databases'
 import { useInfraCanvas } from '../../hooks/useInfraCanvas'
-import { healthOf, nodeIntersects } from '../../lib/infraCanvasLayout'
+import {
+  brandOfNode,
+  buildCanvasView,
+  healthOf,
+  nodeIntersects,
+} from '../../lib/infraCanvasLayout'
 import { InfraCanvasEdges } from './InfraCanvasEdges'
 import { InfraCanvasNode } from './InfraCanvasNode'
 import { InfraCanvasPanel } from './InfraCanvasPanel'
@@ -20,20 +28,31 @@ const TopologyExportMenu = lazy(() => import('./TopologyExportMenu'))
 
 export function InfraCanvas({
   projectId,
-  graph,
+  graph: fullGraph,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
 }) {
   const { t } = useTranslation('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
+  const [showInfra, setShowInfra] = useState(false)
+  const canvasView = useMemo(
+    () => buildCanvasView(fullGraph, showInfra),
+    [fullGraph, showInfra],
+  )
+  const graph = canvasView.graph
   const c = useInfraCanvas(projectId, graph, containerRef)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const pan = useRef<{ x: number; y: number } | null>(null)
+  const databases = useDatabases()
+  const engineByName = useMemo(
+    () => new Map((databases.data ?? []).map((d) => [d.name, d.engine])),
+    [databases.data],
+  )
 
   const nodesById = useMemo(
-    () => new Map(graph.nodes.map((n) => [n.id, n])),
-    [graph.nodes],
+    () => new Map(fullGraph.nodes.map((n) => [n.id, n])),
+    [fullGraph.nodes],
   )
   const visibleNodes = useMemo(
     () =>
@@ -111,8 +130,11 @@ export function InfraCanvas({
                 node={n}
                 position={pos}
                 health={healthOf(n)}
+                brand={brandOfNode(n, engineByName)}
                 scale={c.view.scale}
+                tray={canvasView.trays.get(n.id)}
                 selected={n.id === selectedId}
+                selectedTrayId={selectedId}
                 onSelect={setSelectedId}
                 onMove={c.moveNode}
                 onMoveEnd={c.persist}
@@ -125,27 +147,30 @@ export function InfraCanvas({
       <div
         role="toolbar"
         aria-label={t('toolbar.label')}
-        className="absolute bottom-3 left-3 flex items-center gap-1 rounded-lg border border-border bg-card p-1"
+        className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1"
       >
         <Button
           variant="ghost"
           size="icon"
+          className="max-sm:size-11"
           onClick={() => c.zoomBy(1.2)}
           aria-label={t('toolbar.zoomIn')}
         >
-          <SearchGlassIcon className="size-5" aria-hidden="true" />
+          <PlusGlassIcon className="size-5" aria-hidden="true" />
         </Button>
         <Button
           variant="ghost"
           size="icon"
+          className="max-sm:size-11"
           onClick={() => c.zoomBy(1 / 1.2)}
           aria-label={t('toolbar.zoomOut')}
         >
-          <SearchGlassIcon className="size-5" aria-hidden="true" />
+          <MinusGlassIcon className="size-5" aria-hidden="true" />
         </Button>
         <Button
           variant="ghost"
           size="icon"
+          className="max-sm:size-11"
           onClick={c.fit}
           aria-label={t('toolbar.fit')}
         >
@@ -154,15 +179,33 @@ export function InfraCanvas({
         <Button
           variant="ghost"
           size="icon"
+          className="max-sm:size-11"
           onClick={c.resetLayout}
           aria-label={t('toolbar.resetLayout')}
         >
           <RotateCcwGlassIcon className="size-5" aria-hidden="true" />
         </Button>
+        {fullGraph.nodes.some(
+          (n) => n.kind === 'load_balancer' || n.kind === 'node',
+        ) ? (
+          <Button
+            variant={showInfra ? 'secondary' : 'ghost'}
+            size="sm"
+            className="max-sm:h-11"
+            aria-pressed={showInfra}
+            onClick={() => setShowInfra((v) => !v)}
+          >
+            <ServerGlassIcon className="size-4" aria-hidden="true" />
+            {t('toolbar.infra')}
+          </Button>
+        ) : null}
         <Suspense fallback={null}>
           <TopologyExportMenu projectId={projectId} />
         </Suspense>
-        <span className="px-2 text-xs text-muted-foreground" aria-live="polite">
+        <span
+          className="whitespace-nowrap px-2 text-xs text-muted-foreground"
+          aria-live="polite"
+        >
           {t('toolbar.zoomLevel', { percent: Math.round(c.view.scale * 100) })}
         </span>
       </div>
@@ -178,7 +221,7 @@ export function InfraCanvas({
           node={selected}
           health={healthOf(selected)}
           nodes={nodesById}
-          edges={graph.edges}
+          edges={fullGraph.edges}
           onClose={() => setSelectedId(null)}
           onSelect={setSelectedId}
         />

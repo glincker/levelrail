@@ -71,7 +71,7 @@
     "starter": {
       "nginx": "静态站点",
       "postgres": "数据库",
-      "uptime-kuma": "热门"
+      "gitea": "热门"
     },
     "starterLabel": "快速开始",
     "actionsLabel": "试试以下操作",

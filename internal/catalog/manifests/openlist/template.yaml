@@ -1,0 +1,30 @@
+id: openlist
+name: OpenList
+description: "A file list program that mounts many storage providers (local disks, S3, WebDAV, cloud drives) behind one web UI with sharing and WebDAV. Keeps its config and database in a named volume. The generated admin password is printed in the container log on first start."
+icon: hard-drives
+category: Storage
+documentation_url: https://doc.oplist.org
+source_repo: https://github.com/OpenListTeam/OpenList
+license: AGPL-3.0-only
+license_class: network-copyleft
+license_url: https://github.com/OpenListTeam/OpenList/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_run:
+  - "Read the app log once to find the generated admin password, then sign in as admin and change it."
+env:
+  - key: TZ
+    label: Time zone
+    description: IANA time zone for dates and logs.
+    default: Etc/UTC
+domains:
+  - service: openlist
+    port: 5244
+    description: Public address of OpenList.
+healthcheck:
+  service: openlist
+  port: 5244
+  path: /ping

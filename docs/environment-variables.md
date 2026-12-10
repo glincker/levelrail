@@ -86,6 +86,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_AUTH_SIGN_IN_LINK_TTL_SECONDS` | [`auth.sign_in_link_ttl_seconds`](/runtime-settings#security) | `120` |
 | `APP_BACKUP_SFTP_ALLOW_PRIVATE_NETWORKS` | [`backup.sftp_allow_private_networks`](/runtime-settings#security) | `false` |
 | `APP_BACKUP_WEBDAV_ALLOW_PRIVATE_NETWORKS` | [`backup.webdav_allow_private_networks`](/runtime-settings#security) | `false` |
+| `APP_BASE_IMAGE_CHECK_HOURS` | [`base_images.check_hours`](/runtime-settings#security) | `24` |
+| `APP_BASE_IMAGE_MAX_CHECKS_PER_PASS` | [`base_images.max_checks_per_pass`](/runtime-settings#security) | `20` |
+| `APP_BASE_IMAGE_MAX_SCANS_PER_PASS` | [`base_images.max_scans_per_pass`](/runtime-settings#security) | `2` |
+| `APP_BASE_IMAGE_RECHECK_SECONDS` | [`base_images.recheck_seconds`](/runtime-settings#security) | `60` |
 | `APP_CLOUD_ALLOW_CHECKSUM_ONLY` | [`cloud.allow_checksum_only`](/runtime-settings#security) | `false` |
 | `APP_CLOUD_ALLOW_PROTECTED_DELETE` | [`cloud.allow_protected_delete`](/runtime-settings#security) | `false` |
 | `APP_CLOUD_AWS_SSO_MAX_ACCOUNTS` | [`cloud.aws.sso.max_accounts`](/runtime-settings#security) | `100` |
@@ -552,6 +556,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_DATABASES_AUTO_LATEST` | [`databases.auto_latest`](/runtime-settings#deploys) | `true` |
 | `APP_DATABASES_BULK_CONCURRENCY` | [`databases.bulk_concurrency`](/runtime-settings#deploys) | `4` |
 | `APP_DATABASES_BULK_MAX_ITEMS` | [`databases.bulk_max_items`](/runtime-settings#deploys) | `200` |
+| `APP_CLICKHOUSE_EXPLORER_CHECK_SECONDS` | [`databases.clickhouse_explorer_check_seconds`](/runtime-settings#deploys) | `600` |
+| `LEVELRAIL_DB_COPY_MAX_LAG_SECONDS` | [`databases.copy_max_lag_seconds`](/runtime-settings#deploys) | `30` |
+| `LEVELRAIL_PG_SLOT_WAL_FREE_PERCENT` | [`databases.copy_slot_free_percent`](/runtime-settings#deploys) | `50` |
+| `LEVELRAIL_PG_SLOT_MAX_WAL_MB` | [`databases.copy_slot_max_wal_mb`](/runtime-settings#deploys) | `4096` |
 | `APP_DB_CRASH_LOOP_RESTARTS` | [`databases.crash_loop_restarts`](/runtime-settings#deploys) | `3` |
 | `APP_DB_CRASH_LOOP_WINDOW_SECONDS` | [`databases.crash_loop_window_seconds`](/runtime-settings#deploys) | `60` |
 | `LEVELRAIL_DATABASES_LATEST_LOOKUP_TIMEOUT_SECONDS` | [`databases.latest_lookup_timeout_seconds`](/runtime-settings#deploys) | `8` |
@@ -695,6 +703,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PLACEMENT_REPLICA_SPREAD` | [`placement.replica_spread`](/runtime-settings#deploys) | `false` |
 | `APP_PLACEMENT_REPLICA_SPREAD_CLEANUP_MAX_AGE` | [`placement.replica_spread_cleanup_max_age`](/runtime-settings#deploys) | `168h0m0s` |
 | `APP_PLACEMENT_REPLICA_SPREAD_CLEANUP_RETRY` | [`placement.replica_spread_cleanup_retry`](/runtime-settings#deploys) | `30s` |
+| `APP_PLACEMENT_REPLICA_SPREAD_NODE_WAIT` | [`placement.replica_spread_node_wait`](/runtime-settings#deploys) | `2m` |
 | `APP_PLACEMENT_SCORE_MODE` | [`placement.score_mode`](/runtime-settings#deploys) | `spread` |
 | `APP_PREVIEW_BROWSER_CPU_MILLIS` | [`preview.browser_cpu_millis`](/runtime-settings#deploys) | `1000` |
 | `APP_PREVIEW_MEMORY_MB` | [`preview.browser_memory_mb`](/runtime-settings#deploys) | `512` |
@@ -927,6 +936,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DYNAMODB_DESCRIBE_TABLES_MAX` | [`databases.dynamodb.describe_tables_max`](/runtime-settings#observability) | `25` |
 | `APP_DYNAMODB_PAGE_ITEMS` | [`databases.dynamodb.page_items`](/runtime-settings#observability) | `50` |
 | `APP_DYNAMODB_PAGE_ITEMS_MAX` | [`databases.dynamodb.page_items_max`](/runtime-settings#observability) | `500` |
+| `APP_DB_GROWTH_INTERVAL_MINUTES` | [`databases.growth_interval_minutes`](/runtime-settings#observability) | `360` |
+| `APP_DB_GROWTH_MAX_DATABASES` | [`databases.growth_max_databases`](/runtime-settings#observability) | `20` |
+| `APP_DB_GROWTH_MAX_OBJECTS` | [`databases.growth_max_objects`](/runtime-settings#observability) | `300` |
+| `APP_DB_GROWTH_RETENTION_DAYS` | [`databases.growth_retention_days`](/runtime-settings#observability) | `90` |
+| `APP_DB_GROWTH_TIMEOUT_SECONDS` | [`databases.growth_timeout_seconds`](/runtime-settings#observability) | `20` |
 | `APP_MAJOR_UPGRADE_RESTORE_POINT_MAX_AGE_HOURS` | [`databases.major_upgrade_restore_point_max_age_hours`](/runtime-settings#observability) | `24` |
 | `APP_DB_STATS_INTERVAL_SECONDS` | [`databases.stats_interval_seconds`](/runtime-settings#observability) | `120` |
 | `APP_DB_STATS_LONG_QUERY_SECONDS` | [`databases.stats_long_query_seconds`](/runtime-settings#observability) | `60` |
@@ -1073,6 +1087,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODES_PATCH_OUTPUT_TAIL_LINES` | [`nodes.patch_output_tail_lines`](/runtime-settings#observability) | `200` |
 | `APP_NODES_PATCH_POLL_INTERVAL` | [`nodes.patch_poll_interval`](/runtime-settings#observability) | `2s` |
 | `APP_STALE_ROUTE_MAX_AGE` | [`nodes.stale_route_max_age`](/runtime-settings#observability) | `10m` |
+| `APP_DOCTOR_DISK_BAD_SECTORS_WARN` | [`observability.hardware_disk_bad_sectors_warn`](/runtime-settings#observability) | `1` |
+| `APP_DOCTOR_DISK_TEMP_WARN_CELSIUS` | [`observability.hardware_disk_temp_warn_celsius`](/runtime-settings#observability) | `60` |
+| `APP_DOCTOR_NVME_MEDIA_ERRORS_WARN` | [`observability.hardware_nvme_media_errors_warn`](/runtime-settings#observability) | `1` |
+| `APP_DOCTOR_NVME_USED_WARN_PERCENT` | [`observability.hardware_nvme_used_warn_percent`](/runtime-settings#observability) | `90` |
 | `APP_DOCTOR_TEMP_WARN_CELSIUS` | [`observability.hardware_temp_warn_celsius`](/runtime-settings#observability) | `85` |
 | `APP_METRICS_SCRAPE_ENABLED` | [`observability.metrics_scrape_enabled`](/runtime-settings#observability) | `true` |
 | `APP_SERVICE_MAP_MAX_SPANS` | [`observability.service_map_max_spans`](/runtime-settings#observability) | `50000` |

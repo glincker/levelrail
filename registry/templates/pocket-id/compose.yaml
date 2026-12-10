@@ -1,14 +1,15 @@
 services:
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v1.13
+    image: ghcr.io/pocket-id/pocket-id:v2.19.3
     ports: ["1411:1411"]
     environment:
       APP_URL: ${SERVICE_URL_POCKETID:-http://localhost:1411}
+      ENCRYPTION_KEY: $SERVICE_HEX_32_ENCRYPTIONKEY
       TRUST_PROXY: "true"
     volumes:
       - pocket_id_data:/app/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:1411/healthz"]
+      test: ["CMD", "/app/pocket-id", "healthcheck"]
       interval: 10s
       timeout: 5s
       retries: 3

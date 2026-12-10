@@ -18,7 +18,7 @@ For each new app or database without an explicit `node_id`, and for each move or
 1. Drops nodes that are offline, cordoned, missing a `node_selector` label or too small for the workload's requests.
 2. Drops nodes with a `NoSchedule` or `NoExecute` taint the workload does not tolerate.
 3. Drops nodes that fail a required affinity term (`node_required`, or a `together` or `apart` term with weight `0`).
-4. Scores the rest: the score mode picks the base order, preferred affinity terms add or subtract weight, and an untolerated `PreferNoSchedule` taint ranks the node lower.
+4. Scores the rest: the score mode picks the base order, and with the decision engine active, preferred affinity terms add or subtract weight and an untolerated `PreferNoSchedule` taint ranks the node lower.
 
 An explicit `node_id` always overrides this choice.
 
@@ -35,7 +35,7 @@ levelrail-cli nodes taint <node-id> --clear
 ```
 
 - A taint is `key[=value]:Effect`. Passing taints replaces the node's whole set.
-- `NoSchedule` and `NoExecute` keep new placements off the node. `PreferNoSchedule` only ranks it lower.
+- `NoSchedule` and `NoExecute` keep new placements off the node. `PreferNoSchedule` only ranks it lower, which needs the decision engine.
 - Workloads already running on the node stay where they are. Use `levelrail-cli nodes drain <node-id>` to move them.
 - API: `GET` and `PUT /api/v1/nodes/{id}/taints` with body `{"taints":[{"key":"dedicated","value":"gpu","effect":"NoSchedule"}]}`. Root only.
 
@@ -103,7 +103,7 @@ levelrail-cli settings runtime set placement.score_mode spread
 
 - `spread` (default) picks the node that keeps the most headroom.
 - `binpack` fills the fullest node that still fits, which leaves whole nodes free.
-- Failure-domain spread is applied before the score mode. When any node carries a zone label, a new replica goes to the zone with the fewest replicas first, and `binpack` only orders the nodes inside that zone. The decision output says so ("spread across failure domains"). Remove the zone labels to get pure bin-packing.
+- Failure-domain spread needs the decision engine. Without it zone labels do not change the pick.
 - The setting is read on every placement and needs no restart. `APP_PLACEMENT_SCORE_MODE` only seeds the default. The dashboard has it under Settings, Security and runtime.
 
 ## See why a node was picked or skipped

@@ -861,7 +861,7 @@
       "title": "このローカルインスタンスをリセットしますか?",
       "description": "すべてのアプリ、データベースレコード、シークレット、設定が削除され、インスタンスは初期状態から始まります。",
       "consequence1": "すでに作成されたコンテナは、削除するまで動き続けます。",
-      "consequence2": "新しい管理者パスワードが生成され、devコマンドを実行しているターミナルに表示されます。",
+      "consequence2": "devコマンドを実行しているターミナルに、新しいセットアップリンクが表示されます。",
       "confirm": "インスタンスをリセット",
       "resetting": "リセット中...",
       "cancel": "キャンセル"
@@ -1739,5 +1739,32 @@
     "tagRemoved": "Tag {{name}} removed.",
     "envRemoved": "Variable removed.",
     "pinRemoved": "Page unpinned."
+  },
+  "decisionEngine": {
+    "label": "判定エンジン",
+    "version": "v{{version}}",
+    "protocol": "プロトコルバージョン {{version}}",
+    "state": {
+      "builtin": "内蔵",
+      "starting": "外部エンジンを起動中",
+      "active": "外部エンジン稼働中",
+      "frozen": "一時停止中",
+      "incompatible": "未対応のバージョンのため内蔵エンジンを使用中",
+      "verification_failed": "検証に失敗したため内蔵エンジンを使用中"
+    },
+    "usage": {
+      "label": "起動後の判定エンジン使用状況",
+      "engine": "エンジンによる判定 {{count}} 件",
+      "fellBack": "内蔵による判定 {{count}} 件",
+      "refused": "拒否 {{count}} 件",
+      "last": "最終 {{time}}"
+    },
+    "warnings": {
+      "title": "一部の設定はまだ反映されません"
+    },
+    "frozen": {
+      "title": "判定を一時停止中、エンジンを再起動しています",
+      "body": "既存の配置はそのまま維持されます。外部エンジンが復旧するまで、ノードの退避も新しいリモート配置も行われません。"
+    }
   }
 }

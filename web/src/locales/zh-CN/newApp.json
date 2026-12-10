@@ -122,6 +122,9 @@
     "health": {
       "label": "健康检查路径"
     },
+    "start": {
+      "label": "启动命令"
+    },
     "databases": {
       "title": "它似乎需要的数据库",
       "attach": "创建并关联 {{engine}} {{version}}",

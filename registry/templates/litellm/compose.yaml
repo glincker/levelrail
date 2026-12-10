@@ -4,8 +4,13 @@ services:
     ports: ["4000:4000"]
     environment:
       LITELLM_MASTER_KEY: sk-$SERVICE_HEX_32_MASTERKEY
+      # Encrypts stored provider keys; never change it after adding models.
+      LITELLM_SALT_KEY: sk-$SERVICE_HEX_32_SALTKEY
       DATABASE_URL: postgres://litellm:$SERVICE_PASSWORD_DB@db:5432/litellm
       STORE_MODEL_IN_DB: "True"
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:4000/health/liveliness || wget -q -O /dev/null http://127.0.0.1:4000/health/liveliness || exit 1"]
       interval: 30s

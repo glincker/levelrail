@@ -688,6 +688,24 @@ jobs:
           cache-prefix: go-lint
           save: ${{ env.CI_SAVE_CACHE == 'true' }}
 
+      # The action's own cache is never overwritten, so a partial save froze an empty one.
+      # Keyed per run so each full pass saves, else later runs relint a day-old diff.
+      - name: golangci-lint cache key
+        id: lintkey
+        if: env.LINT != 'none'
+        run: |
+          echo "prefix=golangci-root-${{ runner.os }}-${{ hashFiles('go.mod', '.golangci.yml') }}-" >> "$GITHUB_OUTPUT"
+          echo "run=${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
+      - name: golangci-lint cache restore
+        id: lintcache
+        if: env.LINT != 'none'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/golangci-lint
+          key: ${{ steps.lintkey.outputs.prefix }}${{ steps.lintkey.outputs.run }}
+          restore-keys: ${{ steps.lintkey.outputs.prefix }}
+
       # changed: only the packages holding a changed .go file, and only
       # issues on lines this diff touched. all: go.mod, .golangci.yml or
       # the pipeline changed, or a push to main.
@@ -696,8 +714,15 @@ jobs:
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           version: v2.15
-          args: ${{ env.LINT == 'changed' && format('--new-from-rev={0} {1}', needs.changes.outputs.base, needs.changes.outputs.lint_dirs) || '' }}
-          skip-save-cache: ${{ env.CI_SAVE_CACHE != 'true' }}
+          args: -v ${{ env.LINT == 'changed' && format('--new-from-rev={0} {1}', needs.changes.outputs.base, needs.changes.outputs.lint_dirs) || '' }}
+          skip-cache: true
+
+      - name: golangci-lint cache save
+        if: success() && env.LINT == 'all' && env.CI_SAVE_CACHE == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/golangci-lint
+          key: ${{ steps.lintcache.outputs.cache-primary-key }}
 
   # kit/ is its own module, so none of the root package lists reach it.
   # Root packages that import a changed kit package are re-tested through
@@ -870,6 +895,12 @@ jobs:
       - name: Bundle size budget
         working-directory: web
         run: npm run check-bundle-size
+
+      # The release build also packs dist for embedding (scripts/release/web-build.sh).
+      - name: Pack embedded assets
+        if: env.WEB == 'full'
+        working-directory: web
+        run: node scripts/pack-embed.mjs dist
 
       - name: UI tells ratchet
         run: sh scripts/check-ui-tells.sh

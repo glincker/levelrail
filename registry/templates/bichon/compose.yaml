@@ -1,0 +1,15 @@
+services:
+    bichon:
+        image: rustmailer/bichon:2.4.8
+        ports: ["15630"]
+        environment:
+            BICHON_ROOT_DIR: /data
+            BICHON_ENCRYPT_PASSWORD: $SERVICE_PASSWORD_BICHON
+        volumes:
+            - data:/data
+        healthcheck:
+            test: ["CMD-SHELL", "curl -fs --max-time 4 http://localhost:15630/api/status || exit 1"]
+            interval: 30s
+            timeout: 5s
+            retries: 10
+            start_period: 15s

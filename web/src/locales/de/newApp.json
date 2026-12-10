@@ -122,6 +122,9 @@
     "health": {
       "label": "Pfad des Health-Checks"
     },
+    "start": {
+      "label": "Startbefehl"
+    },
     "databases": {
       "title": "Datenbanken, die sie offenbar braucht",
       "attach": "{{engine}} {{version}} erstellen und anhängen",

@@ -1,11 +1,11 @@
 ---
 title: "Self-host ntfy with Docker"
 sidebarTitle: "ntfy"
-description: "A simple pub-sub push notification service you can send alerts to from any script or app."
+description: "A simple pub-sub push notification service you can send alerts to from any script or app. Sign in as admin with the generated password."
 "og:url": "https://docs.levelrail.com/self-host/ntfy"
 ---
 
-A simple pub-sub push notification service you can send alerts to from any script or app.
+A simple pub-sub push notification service you can send alerts to from any script or app. Sign in as admin with the generated password.
 
 This page describes the Levelrail template for ntfy (Communication). It deploys the services below as one Docker Compose app on your own server. Project site: https://docs.ntfy.sh.
 
@@ -21,7 +21,13 @@ Recommended memory: about 128 MiB.
 
 | Service | Variable | Value |
 | --- | --- | --- |
+| `ntfy` | `NTFY_ADMIN_PASSWORD` | Generated at deploy |
+| `ntfy` | `NTFY_AUTH_DEFAULT_ACCESS` | Preset in the template |
+| `ntfy` | `NTFY_AUTH_FILE` | Preset in the template |
+| `ntfy` | `NTFY_BASE_URL` | Preset in the template |
 | `ntfy` | `NTFY_BEHIND_PROXY` | Preset in the template |
+| `ntfy` | `NTFY_CACHE_FILE` | Preset in the template |
+| `ntfy` | `NTFY_ENABLE_LOGIN` | Preset in the template |
 | `ntfy` | `NTFY_LISTEN_HTTP` | Preset in the template |
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
@@ -33,11 +39,13 @@ Level: **Standard**.
 What this template needs:
 
 - Publishes ports directly on the host (`ntfy`): 80:80.
+- Passwords and keys are generated at deploy time (`ntfy`): NTFY_ADMIN_PASSWORD.
 - Stores data in named volumes (`ntfy`): ntfy_cache, ntfy_data.
 
 What Levelrail adds around it:
 
 - Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
 - Named volumes can be backed up and restored.
 - Deploys are gated on the health check before traffic switches.
 - One-step rollback to the previous revision.

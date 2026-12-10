@@ -133,12 +133,12 @@ func inspectRepo(ctx context.Context, repoURL, ref string, read func(string) (st
 	if text, ok, err := read("Dockerfile"); err != nil {
 		return ServicePlan{Build: BuildUnknown}, envs, err
 	} else if ok {
-		ports, denv := parseDockerfile(text)
+		ports, denv, unresolved := scanDockerfile(text)
 		svc := ServicePlan{Build: BuildDockerfile, BuildReason: "Dockerfile found at the repository root", Env: denv}
 		if len(ports) > 0 {
 			svc.Port = ports[0]
 		}
-		if g, ok := guessFramework(read); ok && svc.Port == 0 {
+		if g, ok := guessFramework(read); ok && svc.Port == 0 && !unresolved {
 			svc.Port = g.Port
 		}
 		return svc, envs, nil

@@ -19,7 +19,7 @@ services:
       retries: 10
       start_period: 20s
   db:
-    image: postgres:17.11-alpine
+    image: postgres:17.12-alpine
     environment:
       POSTGRES_USER: svix
       POSTGRES_PASSWORD: ${DB_PASSWORD}

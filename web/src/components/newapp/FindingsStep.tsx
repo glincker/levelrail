@@ -228,6 +228,22 @@ export function FindingsStep({
             }}
           />
         </Finding>
+        {analysis.start?.value ? (
+          <Finding
+            id="f-start"
+            label={t('findings.start.label')}
+            evidence={analysis.start.evidence}
+          >
+            <Input
+              id="f-start"
+              value={edits.startCommand}
+              className="font-mono text-xs"
+              onChange={(e) => {
+                set('startCommand', e.target.value)
+              }}
+            />
+          </Finding>
+        ) : null}
       </section>
 
       {analysis.databases.length > 0 ? (

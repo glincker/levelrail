@@ -2,8 +2,10 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/gpu"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/store"
@@ -92,9 +94,9 @@ func (p *drainPlacer) next(ctx context.Context, claim *gpu.Claim, ref drainRef) 
 	if err != nil {
 		return "", err
 	}
-	d, err := placement.Spread(cands, req)
+	d, err := core.PlanDrain(ctx, ref.kind, ref.name, cands, req)
 	if err != nil {
-		if d.CapacityBlocked() {
+		if errors.Is(err, core.ErrPaused) || d.CapacityBlocked() {
 			return "", err
 		}
 		return "", nil

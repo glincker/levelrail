@@ -91,7 +91,7 @@ const FIXED_OPTIONS: WizardOptionDef[] = [
     value: 'browse-templates',
     label: 'Browse templates',
     description:
-      'Pick from a curated catalog of ready-to-deploy services like n8n, Uptime Kuma, and MinIO.',
+      'Pick from a curated catalog of ready-to-deploy services like n8n, Gitea, and MinIO.',
     icon: <PackageGlassIcon className="size-8" />,
   },
 ]

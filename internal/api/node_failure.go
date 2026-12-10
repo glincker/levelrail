@@ -5,8 +5,11 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
+	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/nodemove"
 	"github.com/glincker/levelrail/internal/placement"
@@ -16,7 +19,8 @@ import (
 // WithNodeFailure enables the node failure policy controller and its routes.
 func WithNodeFailure(s nodefailure.Store, cfg nodefailure.Config) Option {
 	return func(rt *Router) {
-		rt.nodeFailure = nodefailure.New(s, &failureExecutor{rt: rt, move: &moveExecutor{rt: rt}}, cfg, rt.logger)
+		rt.nodeFailure = nodefailure.New(s, &failureExecutor{rt: rt, move: &moveExecutor{rt: rt}}, cfg, rt.logger,
+			nodefailure.WithJudge(core.JudgeNode), nodefailure.WithPlanner(rt.planEvacuation))
 	}
 }
 
@@ -43,9 +47,38 @@ func (e *failureExecutor) Resources(ctx context.Context, nodeID string) ([]nodef
 	}
 	out := make([]nodefailure.Resource, 0, len(rs))
 	for _, r := range rs {
-		out = append(out, nodefailure.Resource{Kind: r.Kind, Name: r.Name, Volumes: r.Volumes})
+		res := nodefailure.Resource{Kind: r.Kind, Name: r.Name, Volumes: r.Volumes}
+		res.Needs, _ = e.rt.resourceNeeds(ctx, r.Kind, r.Name)
+		if r.Kind == store.NodeMoveKindApp {
+			if svc, err := e.rt.apps.GetDesiredService(ctx, r.Name); err == nil {
+				res.Priority = evacPriority(svc.Labels)
+			}
+		}
+		out = append(out, res)
 	}
 	return out, nil
+}
+
+// evacPriorityLabel is the app label an operator sets to rank it in an evacuation, higher first.
+const evacPriorityLabel = "levelrail.priority"
+
+// evacPriority reads the label; a missing or malformed value is no priority.
+func evacPriority(labels map[string]string) int {
+	n, err := strconv.Atoi(strings.TrimSpace(labels[evacPriorityLabel]))
+	if err != nil {
+		return 0
+	}
+	return n
+}
+
+// planEvacuation asks the decider with the healthy nodes attached so it can check room. When the
+// nodes cannot be read the request goes without them, which only skips the capacity check.
+func (rt *Router) planEvacuation(ctx context.Context, nodeID string, rs []nodefailure.Resource) ([]nodefailure.Step, error) {
+	cands, err := rt.placementCandidates(ctx)
+	if err != nil {
+		return core.PlanEvacuation(ctx, nodeID, rs)
+	}
+	return core.PlanEvacuationFor(ctx, nodeID, rs, cands, rt.currentPlacementPolicy(ctx))
 }
 
 func (e *failureExecutor) NodeOf(ctx context.Context, kind, name string) (string, error) {

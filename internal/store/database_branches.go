@@ -323,7 +323,7 @@ func (db *DB) branchDeleteBlocker(ctx context.Context, name string) error {
 	return ErrDatabaseBranchHasChild
 }
 
-// CheckDatabaseDeletable reports ErrDatabaseBranchHasChild or ErrDatabaseBranchProtected when the database may not be deleted.
+// CheckDatabaseDeletable reports a branch refusal, or ErrDatabaseHasCopies, when the database may not be deleted.
 // Callers run it before touching containers or volumes; the delete itself guards again atomically.
 func (db *DB) CheckDatabaseDeletable(ctx context.Context, name string) error {
 	var kids, prot int
@@ -339,6 +339,14 @@ func (db *DB) CheckDatabaseDeletable(ctx context.Context, name string) error {
 	}
 	if prot == 1 {
 		return ErrDatabaseBranchProtected
+	}
+	// Deleting would orphan the copy's container and data on another node.
+	var replicas int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM database_copies WHERE database_name = ? AND role = ?`, name, DatabaseCopyReplica).Scan(&replicas); err != nil {
+		return fmt.Errorf("store: count copies of %q: %w", name, err)
+	}
+	if replicas > 0 {
+		return ErrDatabaseHasCopies
 	}
 	return nil
 }

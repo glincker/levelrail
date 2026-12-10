@@ -16,7 +16,7 @@ Recommended memory: about 512 MiB.
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
 | `mysql` | `mysql:8.4` | none | `bugsink_mysql_data -&#62; /var/lib/mysql` |
-| `web` | `bugsink/bugsink:latest` | 8000 | none |
+| `web` | `bugsink/bugsink:2.7.3` | 8000 | none |
 
 ## Environment variables
 
@@ -36,11 +36,10 @@ Passwords and keys marked as generated are created for you when the app is deplo
 
 ## Security and requirements
 
-Level: **Review before deploying**.
+Level: **Standard**.
 
 What this template needs:
 
-- Image is not pinned to a version tag, so a redeploy can pull different code (`web`): bugsink/bugsink:latest.
 - Publishes ports directly on the host (`web`): 8000:8000.
 - Passwords and keys are generated at deploy time (`mysql`, `web`): CREATE_SUPERUSER, DATABASE_URL, SECRET_KEY, MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD.
 - Stores data in named volumes (`mysql`): bugsink_mysql_data.

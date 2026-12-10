@@ -324,20 +324,21 @@ volumes:
 			Category:               "Monitoring",
 			DocumentationURL:       "https://www.bugsink.com/docs/",
 			RecommendedMemoryBytes: 536870912, // 512Mi
-			// Only published under a rolling :latest tag upstream.
 			Compose: `services:
   web:
-    image: bugsink/bugsink:latest
+    image: bugsink/bugsink:2.7.3
     ports: ["8000:8000"]
     environment:
       SECRET_KEY: $SERVICE_PASSWORD_64_SECRETKEY
-      CREATE_SUPERUSER: admin:$SERVICE_PASSWORD_BUGSINK
+      CREATE_SUPERUSER: admin@example.com:$SERVICE_PASSWORD_BUGSINKADMIN
       BASE_URL: ${SERVICE_URL_BUGSINK:-http://localhost:8000}
       DATABASE_URL: mysql://bugsink:$SERVICE_PASSWORD_BUGSINK@mysql:3306/bugsink
       BEHIND_HTTPS_PROXY: "True"
-    depends_on: [mysql]
+    depends_on:
+      mysql:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "python -c 'import requests; requests.get(\"http://127.0.0.1:8000/\").raise_for_status()'"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')"]
       interval: 5s
       timeout: 20s
       retries: 10

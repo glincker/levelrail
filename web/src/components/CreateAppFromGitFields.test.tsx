@@ -208,7 +208,14 @@ describe('CreateAppFromGitFields', () => {
   // 'reject' simulating a network failure/timeout. Defaults to "nothing
   // detected" so every test that doesn't care about detection still
   // gets a harmless, resolved response.
-  let detectResponse: { detected: boolean; framework_name?: string } | 'reject'
+  let detectResponse:
+    | {
+        detected: boolean
+        framework_name?: string
+        port?: number
+        port_source?: string
+      }
+    | 'reject'
 
   beforeEach(() => {
     buildAttempts = 0
@@ -632,6 +639,49 @@ describe('CreateAppFromGitFields', () => {
     expect(screen.queryByText(/^Detected:/)).not.toBeInTheDocument()
     expect(screen.getByLabelText('Repository URL')).not.toBeDisabled()
   })
+  it('fills an empty port from detection, drops it for a new branch, and keeps a typed one', async () => {
+    detectResponse = {
+      detected: false,
+      port: 8081,
+      port_source: 'from Dockerfile EXPOSE',
+    }
+    const user = userEvent.setup()
+    renderForm()
+
+    await screen.findByLabelText('Name')
+    const port = screen.getByLabelText('Port')
+    const branch = screen.getByLabelText(/Branch, tag, or commit/)
+    await user.type(
+      screen.getByLabelText('Repository URL'),
+      'https://github.com/example/app.git',
+    )
+    await user.type(branch, 'main')
+
+    await screen.findByText('Filled from EXPOSE in your Dockerfile')
+    expect(port).toHaveValue(8081)
+
+    detectResponse = { detected: false }
+    await user.type(branch, '2')
+    expect(port).toHaveValue(null)
+    expect(screen.queryByText(/^Filled from/)).not.toBeInTheDocument()
+
+    await user.type(port, '5000')
+    detectResponse = {
+      detected: false,
+      port: 8081,
+      port_source: 'from Dockerfile EXPOSE',
+    }
+    await user.type(branch, '3')
+    await waitFor(() => {
+      const bodies = callsTo(fetchMock, '/api/v1/build/detect', 'POST').map(
+        ({ init }) => init?.body as string,
+      )
+      expect(bodies.some((body) => body.includes('main23'))).toBe(true)
+    })
+    expect(port).toHaveValue(5000)
+    expect(screen.queryByText(/^Filled from/)).not.toBeInTheDocument()
+  })
+
   it('keeps the raw repo fields while typing, and folds them into a summary once the picker supplies the repo', async () => {
     detectResponse = { detected: false }
     const user = userEvent.setup()

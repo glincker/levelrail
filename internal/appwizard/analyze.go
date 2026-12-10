@@ -2,6 +2,7 @@ package appwizard
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/url"
 	"os"
@@ -133,6 +134,7 @@ func Analyze(ctx context.Context, src repolayout.Source, opts Options) (*Analysi
 		a.Warnings = append(a.Warnings, Warning{Code: WarnNoPort, Message: "no listening port could be detected; set the port the app listens on"})
 	}
 	a.Health = chooseHealth(dockerfile, guess)
+	a.Start = chooseStart(a.Build, pkg)
 	a.Memory = memorySuggestion(st)
 
 	a.Name = chooseName(opts, a)
@@ -259,6 +261,9 @@ func choosePort(dockerfile string, b Build, pkg string, g importplan.StackGuess)
 		if ports, _ := importplan.ParseDockerfile(dockerfile); len(ports) > 0 {
 			return Port{Value: ports[0], Evidence: fmt.Sprintf("%s has EXPOSE %d", b.DockerfilePath, ports[0])}
 		}
+		if importplan.ExposeUnresolved(dockerfile) {
+			return Port{}
+		}
 	}
 	if n, why := portFromScripts(pkg); n > 0 {
 		return Port{Value: n, Evidence: why}
@@ -270,6 +275,24 @@ func choosePort(dockerfile string, b Build, pkg string, g importplan.StackGuess)
 		return Port{Value: g.Port, Evidence: fmt.Sprintf("%s default port", g.Name)}
 	}
 	return Port{}
+}
+
+// chooseStart only suggests a command for auto-detected builds, a
+// Dockerfile already carries its own CMD.
+func chooseStart(b Build, pkg string) Text {
+	if b.Type == buildDockerfile || b.Type == buildStatic || pkg == "" {
+		return Text{}
+	}
+	var m struct {
+		Scripts map[string]string `json:"scripts"`
+	}
+	if json.Unmarshal([]byte(pkg), &m) != nil {
+		return Text{}
+	}
+	if cmd := strings.TrimSpace(m.Scripts["start"]); cmd != "" {
+		return Text{Value: "npm start", Evidence: "package.json start script runs " + cmd}
+	}
+	return Text{}
 }
 
 func chooseHealth(dockerfile string, g importplan.StackGuess) Text {

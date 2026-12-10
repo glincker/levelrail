@@ -289,6 +289,9 @@ func applyDockerfile(f *files, dockerfiles []string, g *found, d *Detection) {
 	case len(ports) > 0:
 		g.port = PortGuess{ports[0], "EXPOSE in " + best}
 		g.why("expose", best+" has EXPOSE "+strconv.Itoa(ports[0]))
+	case importplan.ExposeUnresolved(text):
+		g.port = PortGuess{}
+		d.Warnings = append(d.Warnings, Warning{Code: WarnDockerfileNoPort, Message: "the Dockerfile EXPOSE uses a variable with no default; set the port the app listens on"})
 	case g.port.Value > 0:
 		g.port.Source += " (the Dockerfile has no EXPOSE)"
 		d.Warnings = append(d.Warnings, Warning{Code: WarnDockerfileNoPort, Message: "the Dockerfile has no EXPOSE; verify the port the app listens on"})

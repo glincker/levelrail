@@ -1,0 +1,68 @@
+id: openlist
+name: OpenList
+slogan: A file list program that mounts many storage providers (local disks, S3, WebDAV, cloud drives) behind one web UI with sharing and WebDAV. Keeps its config and database in a named volume. The generated admin password is printed in the container log on first start.
+description: A file list program that mounts many storage providers (local disks, S3, WebDAV, cloud drives) behind one web UI with sharing and WebDAV. Keeps its config and database in a named volume. The generated admin password is printed in the container log on first start.
+category: Storage
+documentation_url: https://doc.oplist.org
+recommended_memory_bytes: 268435456
+requires_gpu: false
+platforms:
+    - linux/386
+    - linux/amd64
+    - linux/arm
+    - linux/arm64
+    - linux/loong64
+    - linux/ppc64le
+    - linux/riscv64
+manifest:
+    id: openlist
+    name: OpenList
+    description: A file list program that mounts many storage providers (local disks, S3, WebDAV, cloud drives) behind one web UI with sharing and WebDAV. Keeps its config and database in a named volume. The generated admin password is printed in the container log on first start.
+    icon: hard-drives
+    category: Storage
+    documentation_url: https://doc.oplist.org
+    source_repo: https://github.com/OpenListTeam/OpenList
+    license: AGPL-3.0-only
+    license_class: network-copyleft
+    license_url: https://github.com/OpenListTeam/OpenList/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Read the app log once to find the generated admin password, then sign in as admin and change it.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: TZ
+          label: Time zone
+          description: IANA time zone for dates and logs.
+          default: Etc/UTC
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: openlist
+          port: 5244
+          description: Public address of OpenList.
+    healthcheck:
+        service: openlist
+        port: 5244
+        path: /ping
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

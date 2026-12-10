@@ -15,6 +15,8 @@ nfpm="${NFPM:-nfpm}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 mkdir -p "$out_dir"
+# nfpm runs from the stage dir, so a relative out dir would not resolve there.
+out_dir="$(cd "$out_dir" && pwd)"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/pkg"

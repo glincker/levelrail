@@ -151,7 +151,7 @@ elif [ ! -d web/node_modules ]; then
 	record web FAIL "web/node_modules missing (cd web && npm ci)"
 else
 	if scripts/ensure-route-tree.sh 2>"$log_dir/routetree.log"; then
-		run_step web-tsc web npx tsc -b
+		run_step web-tsc web env NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=${LEVELRAIL_HOOK_NODE_HEAP_MB:-8192}}" npx tsc -b
 	else
 		record web-routetree FAIL "$(cat "$log_dir/routetree.log")"
 	fi

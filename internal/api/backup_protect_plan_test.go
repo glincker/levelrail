@@ -1,9 +1,12 @@
 package api
 
 import (
+	"compress/gzip"
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -32,6 +35,24 @@ func TestBackupProtectPlan_FromReadiness(t *testing.T) {
 	_ = json.Unmarshal(do(t, rt, cookie, http.MethodGet, path, "").Body.Bytes(), &plan)
 	if protectStatuses(plan.Items)["schedule:planned"] != len(plan.Items) || plan.Gaps[0].Code != protectGapNoOffBoxTarget {
 		t.Fatalf("plan with local target = %+v", plan)
+	}
+	// A browser asks for gzip, which must not reach the internal target listing.
+	req := httptest.NewRequest(http.MethodGet, path, nil)
+	req.Header.Set("Accept-Encoding", "gzip")
+	req.AddCookie(cookie)
+	zipped := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(zipped, req)
+	body := io.Reader(zipped.Body)
+	if zipped.Header().Get("Content-Encoding") == "gzip" {
+		zr, err := gzip.NewReader(zipped.Body)
+		if err != nil {
+			t.Fatalf("gzip reply: %v", err)
+		}
+		body = zr
+	}
+	plan = backupProtectReport{}
+	if err := json.NewDecoder(body).Decode(&plan); err != nil || protectStatuses(plan.Items)["schedule:planned"] != len(plan.Items) {
+		t.Fatalf("plan for a gzip client = %+v, %v", plan, err)
 	}
 	if rec := do(t, rt, cookie, http.MethodGet, path+"?schedule=nope", ""); rec.Code != http.StatusBadRequest {
 		t.Fatalf("bad schedule = %d", rec.Code)

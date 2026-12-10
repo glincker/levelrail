@@ -122,6 +122,9 @@
     "health": {
       "label": "Caminho da verificação de saúde"
     },
+    "start": {
+      "label": "Comando de inicialização"
+    },
     "databases": {
       "title": "Bancos de dados que ele parece precisar",
       "attach": "Criar e anexar {{engine}} {{version}}",

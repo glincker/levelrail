@@ -30,7 +30,7 @@ func TestTemplatesBuildOnFirstCall(t *testing.T) {
 	if &first[0] != &second[0] || len(first) != len(second) {
 		t.Fatal("later calls must return the same backing data")
 	}
-	for _, id := range []string{"bytestash", "uptime-kuma"} {
+	for _, id := range []string{"bytestash", "vaultwarden"} {
 		if _, ok := TemplateByID(id); !ok {
 			t.Errorf("known id %q missing", id)
 		}

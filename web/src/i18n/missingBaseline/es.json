@@ -1,5 +1,13 @@
 {
-  "missing": [],
+  "missing": [
+    "dbMonitoring:growth.chart",
+    "dbMonitoring:growth.days",
+    "dbMonitoring:growth.empty",
+    "dbMonitoring:growth.indexes",
+    "dbMonitoring:growth.range",
+    "dbMonitoring:growth.tables",
+    "dbMonitoring:growth.title"
+  ],
   "knownIssues": [
     "cdn:edge.pipelineLabel: lost protected term \"Git\"",
     "common:cliConsole.helpIntro: placeholders or tags differ from en",

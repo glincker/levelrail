@@ -99,7 +99,7 @@ func TestSupportsTLS(t *testing.T) {
 		{engine: "mongodb", want: false},
 		{engine: "clickhouse", want: true},
 		{engine: "keydb", want: true},
-		{engine: "dragonfly", want: false},
+		{engine: "dragonfly", want: true},
 		{engine: "unknown-engine", want: false},
 	}
 	for _, tt := range tests {

@@ -1,0 +1,16 @@
+services:
+    paradedb:
+        image: paradedb/paradedb:v0.28.0
+        ports: ["5432"]
+        environment:
+            POSTGRES_USER: paradedb
+            POSTGRES_PASSWORD: $SERVICE_PASSWORD_PARADEDB
+            POSTGRES_DB: paradedb
+        volumes:
+            - pgdata:/var/lib/postgresql
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U paradedb -d paradedb"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

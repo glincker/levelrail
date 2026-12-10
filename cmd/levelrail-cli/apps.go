@@ -79,6 +79,10 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsBuildHooks(prog, args[1:], stdout, stderr, lookupEnv)
 	case "auto-update":
 		return runAppsAutoUpdate(prog, args[1:], stdout, stderr, lookupEnv)
+	case "git-sources":
+		return runAPICmd(prog, appsGitSourcesCommand(), args[1:], stdout, stderr, lookupEnv)
+	case "access-search":
+		return runAPICmd(prog, appsAccessSearchCommand(), args[1:], stdout, stderr, lookupEnv)
 	case "sleep":
 		return runAppsSleep(prog, args[1:], stdout, stderr, lookupEnv)
 	case "urls":
@@ -215,6 +219,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsLogDrain(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "scheduled-tasks":
 		return runAppsScheduledTasks(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "base-image":
+		return runAppsBaseImage(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "sbom":
 		return runAppsSBOM(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "scan":
@@ -325,6 +331,12 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsUntag(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "files":
 		return runAppsFiles(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "alert-history":
+		return runAppsAlertHistory(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "buckets":
+		return runAppsBuckets(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "badge":
+		return runAppsBadge(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "egress":
 		return runAppsEgress(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "kafka":
@@ -410,6 +422,8 @@ func appsUsage(prog string) string {
   %[1]s apps canary start|status|weight|promote|abort <name> [flags]   send a share of traffic to a new image before promoting it
   %[1]s apps split start|status|weights|promote|stop <name> [flags]   split testing: send a share of visitors to a branch deploy or release, sticky per visitor
   %[1]s apps build-hooks list|create|allow|rotate|revoke <name> [flags]   secret URLs that build and deploy the app when POSTed to
+  %[1]s apps git-sources                                              every app deployed from git, with repo and branch
+  %[1]s apps access-search <name> [flags]                             search one app's recent request log
   %[1]s apps auto-update enable|disable|status|check <name> [flags]   redeploy automatically when the image tag moves to a new digest
   %[1]s apps upgrade-plan <name> [flags]   show what a template upgrade would change (read-only)
   %[1]s apps upgrade <name> --yes [flags]   apply a template upgrade, watch it and roll back on failure
@@ -463,6 +477,7 @@ func appsUsage(prog string) string {
   %[1]s apps exec-access enable|disable|status <name> [flags]   opt an app into (or out of) shell/exec access, on by default
   %[1]s apps log-drain get|set|clear <name> [flags]   configure an external log drain
   %[1]s apps scheduled-tasks <verb> [flags]   manage cron-scheduled commands run inside the app's container
+  %[1]s apps base-image <show|check|rebuild> <app>   rebuild when a base image changed
   %[1]s apps sbom <app> [deploy-id] [--download]   show a deploy's software bill of materials
   %[1]s apps scan <verb> <app> [flags]    enable/disable/status/run/gate/override vulnerability scanning
   %[1]s apps cache <show|clear> <name>    show or clear one app's BuildKit build cache on the builder
@@ -511,6 +526,7 @@ func appsUsage(prog string) string {
   %[1]s apps tag <name> <tag> [flags]     attach a tag (by name) to an app, creating it first if new
   %[1]s apps untag <name> <tag> [flags]   detach a tag (by name) from an app
   %[1]s apps files <ls|set|rm> <name> [flags]   manage an app's inline config files
+  %[1]s apps alert-history|buckets|badge <name> [flags]   read the app's alert history, bound buckets or badge settings
   %[1]s apps egress <verb> [flags]        get/set/clear an app's outbound network allowlist
   %[1]s apps kafka <name> [flags]         topics and consumer group lag of a Kafka cluster app
   %[1]s apps health <verb> [flags]        get/set/clear an app's readiness and liveness probes

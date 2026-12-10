@@ -42,6 +42,8 @@ type Target struct {
 	GatewayConnect string
 	// SuperuserReads is the explorer.external_superuser_reads mode; empty means warn.
 	SuperuserReads string
+	// ReaderPassword is ExplorerRole's ClickHouse password, sent on stdin only.
+	ReaderPassword string `json:"-"`
 }
 
 // ErrTimeout reports that the statement ran past the configured timeout.

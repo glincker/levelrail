@@ -33,6 +33,7 @@ import {
   restartWindowMs,
 } from './monitoringState'
 import { DatabaseAlertsCard } from './DatabaseAlertsCard'
+import { DatabaseGrowthCard } from './DatabaseGrowthCard'
 import { StatCards } from './StatCards'
 import { useMonitoringSeries } from './useMonitoringSeries'
 import type { ResolvedTimeRange } from '../../../lib/timeRange'
@@ -308,6 +309,9 @@ export function DatabaseMonitoringPage({
           syncId={`db-monitoring-${databaseName}`}
         />
       </Suspense>
+      {blocked ? null : (
+        <DatabaseGrowthCard databaseName={databaseName} engine={db.engine} />
+      )}
     </section>
   )
 }

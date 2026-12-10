@@ -122,6 +122,9 @@
     "health": {
       "label": "ヘルスチェックのパス"
     },
+    "start": {
+      "label": "起動コマンド"
+    },
     "databases": {
       "title": "必要と思われるデータベース",
       "attach": "{{engine}} {{version}}を作成して接続",

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { createFileRoute } from '@tanstack/react-router'
@@ -30,8 +30,6 @@ import { certificatesQueryOptions } from '../../queries/certificates'
 import { GeneralPageShell } from '../../components/settings/GeneralPageShell'
 import { DockerCleanupFallbackCard } from '../../components/DockerCleanupFallbackCard'
 import { DeployUrlCopiesCard } from '../../components/DeployUrlCopiesCard'
-import { OrphanedVolumesCard } from '../../components/OrphanedVolumesCard'
-import { SecretBindingCard } from '../../components/SecretBindingCard'
 import {
   SettingsCardSkeleton,
   SettingsHeaderSkeleton,
@@ -43,11 +41,28 @@ import {
 import { DockerDiskUsageCard } from '@/components/settings/DockerDiskUsageCard'
 import { CertificatesCard } from '@/components/settings/CertificatesCard'
 import { MasterKeyCard } from '@/components/settings/MasterKeyCard'
+import { DecisionEngineChip } from '@/components/DecisionEngineChip'
 import { SettingsHealthCard } from '@/components/settings/SettingsHealthCard'
-import { EncryptionKeysCard } from '@/components/settings/EncryptionKeysCard'
 import { ModeSettingsCard } from '@/components/mode/ModeSettingsCard'
 import { AppearanceLinkCard } from '@/components/settings/AppearanceLinkCard'
 import { PanelHost } from '../../components/plugins/PanelHost'
+
+// Below the fold, split out to keep this route inside its chunk budget.
+const OrphanedVolumesCard = lazy(() =>
+  import('../../components/OrphanedVolumesCard').then((m) => ({
+    default: m.OrphanedVolumesCard,
+  })),
+)
+const EncryptionKeysCard = lazy(() =>
+  import('@/components/settings/EncryptionKeysCard').then((m) => ({
+    default: m.EncryptionKeysCard,
+  })),
+)
+const SecretBindingCard = lazy(() =>
+  import('../../components/SecretBindingCard').then((m) => ({
+    default: m.SecretBindingCard,
+  })),
+)
 
 // Platform info comes from the already-warm /api/v1/brand cache via
 // useBrand() (primed by routes/__root.tsx's loader). Build version lives
@@ -191,6 +206,8 @@ function GeneralSettingsPage() {
   return (
     <GeneralPageShell>
       <div className="space-y-(--glinr-page-gap)">
+        <DecisionEngineChip />
+
         <SettingsHealthCard />
 
         <PlatformCard />
@@ -246,13 +263,19 @@ function GeneralSettingsPage() {
 
         <DeployUrlCopiesCard />
 
-        <OrphanedVolumesCard />
+        <Suspense fallback={null}>
+          <OrphanedVolumesCard />
+        </Suspense>
 
         <CertificatesCard />
 
         {status.secrets_configured ? <MasterKeyCard /> : null}
-        {status.secrets_configured ? <EncryptionKeysCard /> : null}
-        {status.secrets_configured ? <SecretBindingCard /> : null}
+        {status.secrets_configured ? (
+          <Suspense fallback={null}>
+            <EncryptionKeysCard />
+            <SecretBindingCard />
+          </Suspense>
+        ) : null}
         <PanelHost slot="settings" />
       </div>
     </GeneralPageShell>

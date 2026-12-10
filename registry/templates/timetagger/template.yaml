@@ -1,0 +1,63 @@
+id: timetagger
+name: TimeTagger
+slogan: A time tracker with an interactive timeline, tags, reports and a pomodoro style flow. Runs one Python container and stores records in SQLite on a named volume. Login uses a user and bcrypt hash from the install form.
+description: A time tracker with an interactive timeline, tags, reports and a pomodoro style flow. Runs one Python container and stores records in SQLite on a named volume. Login uses a user and bcrypt hash from the install form.
+category: Productivity
+documentation_url: https://timetagger.readthedocs.io
+recommended_memory_bytes: 134217728
+requires_gpu: false
+platforms:
+    - linux/amd64
+    - linux/arm64
+manifest:
+    id: timetagger
+    name: TimeTagger
+    description: A time tracker with an interactive timeline, tags, reports and a pomodoro style flow. Runs one Python container and stores records in SQLite on a named volume. Login uses a user and bcrypt hash from the install form.
+    icon: clock
+    category: Productivity
+    documentation_url: https://timetagger.readthedocs.io
+    source_repo: https://github.com/almarklein/timetagger
+    license: GPL-3.0-only
+    license_class: copyleft
+    license_url: https://github.com/almarklein/timetagger/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Sign in with the user from the install form.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 134217728
+    env:
+        - key: TIMETAGGER_CREDENTIALS
+          label: Credentials
+          description: Comma-separated username:bcrypt-hash pairs, for example admin:<hash>. Create a hash with any bcrypt tool.
+          default: ""
+          generate: ""
+          length: 0
+          required: true
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: timetagger
+          port: 80
+          description: Public address of TimeTagger.
+    healthcheck:
+        service: timetagger
+        port: 80
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

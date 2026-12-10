@@ -1,0 +1,25 @@
+id: feishin
+name: Feishin
+description: "A modern web client for Navidrome, Jellyfin and other music servers with a queue, lyrics, visualizer and playlists. Static web app that connects to your music server from the browser."
+icon: music-notes
+category: Media
+documentation_url: https://github.com/jeffvli/feishin#readme
+source_repo: https://github.com/jeffvli/feishin
+license: GPL-3.0-only
+license_class: copyleft
+license_url: https://github.com/jeffvli/feishin/blob/development/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 67108864
+first_run:
+  - Open the app and add your music server address on the sign-in page.
+domains:
+  - service: feishin
+    port: 9180
+    description: Public address of Feishin.
+healthcheck:
+  service: feishin
+  port: 9180
+  path: /

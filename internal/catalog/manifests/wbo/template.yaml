@@ -1,0 +1,25 @@
+id: wbo
+name: WBO Whiteboard
+description: "A collaborative online whiteboard where many people draw at once on shared boards, with no account needed. Boards are saved as files in a named volume."
+icon: share
+category: Productivity
+documentation_url: https://github.com/lovasoa/whitebophir#readme
+source_repo: https://github.com/lovasoa/whitebophir
+license: AGPL-3.0-or-later
+license_class: network-copyleft
+license_url: https://github.com/lovasoa/whitebophir/blob/master/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 134217728
+first_run:
+  - Open the app and share the address of a board with the people who should draw on it.
+domains:
+  - service: wbo
+    port: 80
+    description: Public address of WBO.
+healthcheck:
+  service: wbo
+  port: 80
+  path: /

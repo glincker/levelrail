@@ -85,8 +85,9 @@ function post(allowStale: boolean): RequestInit {
 }
 
 // A 404 means no run has happened yet, which is a normal empty state.
-export function useRehydrateReport() {
+export function useRehydrateReport(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: rehydrateKeys.report(),
     queryFn: async (): Promise<RehydrateReport | null> => {
       try {

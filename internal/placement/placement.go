@@ -177,8 +177,7 @@ func Filter(c Candidate, req Request) string {
 func Spread(cands []Candidate, req Request) (Decision, error) {
 	d := newDecision(cands, req)
 	applyZones(cands, d.Considered)
-	zs := newZoneSpread(cands, d.Considered, req.Peers)
-	ranked := rankZones(d.Considered, zs)
+	ranked := rank(d.Considered)
 	if len(ranked) == 0 {
 		return d, fmt.Errorf("%w: %s", ErrNoEligibleNode, summarize(d.Rejected))
 	}
@@ -191,7 +190,10 @@ func Spread(cands []Candidate, req Request) (Decision, error) {
 		}
 	}
 	d.NodeID = ranked[0].NodeID
-	d.Why = explainWinner(ranked, prefer, zs.active)
+	d.Why = explainWinner(ranked, prefer)
+	if hasPreferences(cands, req) {
+		d.Warnings = append(d.Warnings, WarnPreferences)
+	}
 	if ranked[0].Unverified {
 		d.Warnings = append(d.Warnings, "capacity is unknown on the chosen node, so the fit could not be verified")
 	}
@@ -245,14 +247,19 @@ func newDecision(cands []Candidate, req Request) Decision {
 // Check validates an explicit target against req, the manual-assignment path.
 func Check(c Candidate, req Request) error {
 	if reason := Filter(c, req); reason != "" {
-		// State words read as "is cordoned"; longer reasons are full clauses.
-		verb := ": "
-		if !strings.Contains(reason, " ") {
-			verb = " is "
-		}
-		return fmt.Errorf("%w: node %s%s%s", ErrNoEligibleNode, displayName(c), verb, reason)
+		return Refusal(c, reason)
 	}
 	return nil
+}
+
+// Refusal is the error for a node that may not take a workload, whoever judged it.
+func Refusal(c Candidate, reason string) error {
+	// State words read as "is cordoned"; longer reasons are full clauses.
+	verb := ": "
+	if !strings.Contains(reason, " ") {
+		verb = " is "
+	}
+	return fmt.Errorf("%w: node %s%s%s", ErrNoEligibleNode, displayName(c), verb, reason)
 }
 
 func displayName(c Candidate) string {

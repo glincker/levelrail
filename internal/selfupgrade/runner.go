@@ -205,6 +205,7 @@ func (r *runner) rollbackAndFinish(ctx context.Context, failedStep string, cause
 				return "", fmt.Errorf("restore previous binary: %w", err)
 			}
 		}
+		d.revertEngine()
 		detail := "previous binary restored"
 		if r.schemaChanged(ctx) && a.SnapshotPath != "" {
 			kept, err := d.RestoreDB(ctx, a.SnapshotPath)

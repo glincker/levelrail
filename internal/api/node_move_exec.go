@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/glincker/levelrail/internal/core"
 	"sort"
 	"strings"
 	"time"
@@ -408,11 +409,6 @@ func (e *moveExecutor) PickTarget(ctx context.Context, res nodemove.Resource, fr
 		if claim, ok := models.ServiceClaim(*svc); ok && e.rt.models != nil {
 			return e.pickGPU(ctx, fromNodeID, explicit, claim)
 		}
-		if explicit == "" {
-			if node, ok := e.followDatabase(ctx, svc, fromNodeID); ok {
-				return node, nil
-			}
-		}
 	}
 	if explicit != "" {
 		if err := e.rt.checkPlacement(ctx, res.Kind, res.Name, explicit); err != nil {
@@ -420,24 +416,46 @@ func (e *moveExecutor) PickTarget(ctx context.Context, res nodemove.Resource, fr
 		}
 		return explicit, nil
 	}
-	target, err := e.rt.spreadTarget(ctx, res.Kind, res.Name, fromNodeID, placementTriggerDrain)
+	return e.decideTarget(ctx, res, fromNodeID)
+}
+
+// decideTarget asks the decision engine seam for the destination: next to a database that fits, else
+// the spread choice. A paused decider freezes the drain step instead of picking another way.
+func (e *moveExecutor) decideTarget(ctx context.Context, res nodemove.Resource, fromNodeID string) (string, error) {
+	cands, req, err := e.rt.placementInput(ctx, res.Kind, res.Name, fromNodeID, true)
 	if err != nil {
 		return "", &nodemove.BlockedError{Reason: err.Error()}
 	}
-	return target, nil
+	var dbNodes []string
+	if res.Kind == store.NodeMoveKindApp {
+		if svc, err := e.rt.apps.GetDesiredService(ctx, res.Name); err == nil {
+			dbNodes = e.databaseNodes(ctx, svc, fromNodeID)
+		}
+	}
+	d, followed, err := core.PickTarget(ctx, res.Kind, res.Name, fromNodeID, cands, req, dbNodes)
+	if errors.Is(err, core.ErrPaused) {
+		return "", nodemove.ErrPaused
+	}
+	if err != nil {
+		return "", &nodemove.BlockedError{Reason: err.Error()}
+	}
+	if !followed {
+		e.rt.recordPlacement(ctx, res.Kind, res.Name, placementTriggerDrain, d)
+	}
+	return d.NodeID, nil
 }
 
-func (e *moveExecutor) followDatabase(ctx context.Context, svc *store.DesiredService, fromNodeID string) (string, bool) {
+// databaseNodes lists where the app's databases run, leaving out the node being drained.
+func (e *moveExecutor) databaseNodes(ctx context.Context, svc *store.DesiredService, fromNodeID string) []string {
+	var out []string
 	for _, dbName := range serviceDatabaseRefs(svc) {
 		db, err := e.rt.databases.GetDesiredDatabase(ctx, dbName)
 		if err != nil || e.sameNode(db.NodeID, fromNodeID) {
 			continue
 		}
-		if e.rt.checkPlacement(ctx, store.NodeMoveKindApp, svc.Name, db.NodeID) == nil {
-			return db.NodeID, true
-		}
+		out = append(out, db.NodeID)
 	}
-	return "", false
+	return out
 }
 
 func (e *moveExecutor) pickGPU(ctx context.Context, fromNodeID, explicit string, claim gpu.Claim) (string, error) {

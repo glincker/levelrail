@@ -22,7 +22,11 @@ A restore drill takes a stored backup and:
 | --- | --- | --- |
 | App volume | A new Docker volume named `drill-<id>` | The restored tree is read back and compared with the archive: file count, bytes, paths, modes, owners, symlink targets and content hashes. It is also compared with the manifest recorded at backup time. |
 | Postgres, MySQL, MariaDB | A throwaway container from the database's own image | The dump is replayed with the normal restore command, then tables are counted. A dump with a failing statement fails the drill. |
-| Other engines | None | Object check, checksum and the engine's dump trailer or header check. This proves the object is whole, not that it replays. |
+| Redis, Valkey, KeyDB, Dragonfly | A throwaway container from the database's own image | The snapshot is written into the server, which restarts to load it, then keys are counted. A snapshot the server cannot load fails the drill. |
+| MongoDB, ClickHouse | A throwaway container from the database's own image | The dump is replayed with the normal restore command, then collections or tables are counted. |
+| Meilisearch, Qdrant, Typesense | A throwaway container from the database's own image | The snapshot is loaded, then document or point counts are compared with the ones recorded at backup time. |
+| DocumentDB | A throwaway container from the database's own image | The dump is restored, then collection counts are compared when they were recorded. |
+| Anything else | None | Object check, checksum and a header or trailer check. This proves the object is whole, not that it replays. |
 | SQLite volume snapshot | None | Checksum and the SQLite file header. |
 
 Drills run on the control plane's own Docker daemon. A volume that lives on another node is restored for the drill from the object store, so the drill still proves the backup itself, not that node.
@@ -201,7 +205,7 @@ These ran against real Docker volumes and a real S3 compatible server (SeaweedFS
 | Pre-backup hook, post-backup hook and pause | Hooks ran inside the container, container not left paused, a failing pre-hook aborts the backup, and the post-hook always runs |
 | Postgres dump drilled into a scratch Postgres | Restores, two tables counted; a modified dump fails |
 
-Limits: drills for engines other than Postgres, MySQL and MariaDB check the object, not a replay. Object lock and versioning detection depends on the provider answering those API calls; a provider that does not shows as Open.
+Limits: SQL, Redis-family, MongoDB and ClickHouse drills count what was restored, they do not compare it with the live database. Object lock and versioning detection depends on the provider answering those API calls; a provider that does not shows as Open.
 
 ## Next steps
 

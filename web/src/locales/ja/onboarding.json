@@ -71,7 +71,7 @@
     "starter": {
       "nginx": "静的サイト",
       "postgres": "データベース",
-      "uptime-kuma": "人気"
+      "gitea": "人気"
     },
     "starterLabel": "クイックスタート",
     "actionsLabel": "次のいずれかを試す",

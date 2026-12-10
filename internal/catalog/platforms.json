@@ -1,5 +1,5 @@
 {
-  "scanned_at": "2026-12-08T22:31:59Z",
+  "scanned_at": "2026-12-10T03:16:46Z",
   "images": [
     {
       "image": "1dev/server",
@@ -260,7 +260,7 @@
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:53:56Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "budibase.docker.scarf.sh/budibase/apps",
@@ -299,12 +299,26 @@
     },
     {
       "image": "bugsink/bugsink",
-      "tag": "latest",
+      "tag": "2.7.3",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:53:56Z"
+      "checked_at": "2026-12-10T03:16:46Z"
+    },
+    {
+      "image": "busybox",
+      "tag": "1.37",
+      "platforms": [
+        "linux/386",
+        "linux/amd64",
+        "linux/arm",
+        "linux/arm64",
+        "linux/ppc64le",
+        "linux/riscv64",
+        "linux/s390x"
+      ],
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "bytebase/bytebase",
@@ -550,12 +564,12 @@
     },
     {
       "image": "databasus/databasus",
-      "tag": "v3.16.2",
+      "tag": "v3.78.0",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "dbeaver/cloudbeaver",
@@ -633,12 +647,12 @@
     },
     {
       "image": "documenso/documenso",
-      "tag": "v1.12.10",
+      "tag": "v2.22.0",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "docuseal/docuseal",
@@ -657,6 +671,15 @@
         "linux/arm64"
       ],
       "checked_at": "2026-10-31T23:54:42Z"
+    },
+    {
+      "image": "dolthub/dolt-sql-server",
+      "tag": "2.8.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T09:01:52Z"
     },
     {
       "image": "downloads.unstructured.io/unstructured-io/unstructured-api",
@@ -996,6 +1019,15 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
+      "image": "ghcr.io/almarklein/timetagger",
+      "tag": "v26.1.3",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T08:13:34Z"
+    },
+    {
       "image": "ghcr.io/autobrr/autobrr",
       "tag": "v1.87.0",
       "platforms": [
@@ -1026,7 +1058,7 @@
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "ghcr.io/bluewave-labs/checkmate-backend-mono-multiarch",
@@ -1146,6 +1178,15 @@
         "linux/arm64"
       ],
       "checked_at": "2026-12-08T22:31:59Z"
+    },
+    {
+      "image": "ghcr.io/fccview/jotty",
+      "tag": "1.30.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T08:13:34Z"
     },
     {
       "image": "ghcr.io/flaresolverr/flaresolverr",
@@ -1342,6 +1383,15 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
+      "image": "ghcr.io/jeffvli/feishin",
+      "tag": "1.17.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T08:13:34Z"
+    },
+    {
       "image": "ghcr.io/jordan-dalby/bytestash",
       "tag": "1.5.13",
       "platforms": [
@@ -1433,6 +1483,15 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
+      "image": "ghcr.io/matrix-construct/tuwunel",
+      "tag": "v2.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T08:13:34Z"
+    },
+    {
       "image": "ghcr.io/mealie-recipes/mealie",
       "tag": "v3.28.0",
       "platforms": [
@@ -1458,7 +1517,7 @@
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "ghcr.io/mlflow/mlflow",
@@ -1576,12 +1635,12 @@
     },
     {
       "image": "ghcr.io/pocket-id/pocket-id",
-      "tag": "v1.13",
+      "tag": "v2.19.3",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "ghcr.io/remsky/kokoro-fastapi-cpu",
@@ -1659,6 +1718,15 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
+      "image": "ghcr.io/tarampampam/webhook-tester",
+      "tag": "2.3.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T08:13:34Z"
+    },
+    {
       "image": "ghcr.io/teableio/teable-db-migrate",
       "tag": "latest",
       "platforms": [
@@ -1684,6 +1752,15 @@
         "linux/arm64"
       ],
       "checked_at": "2026-11-02T03:14:45Z"
+    },
+    {
+      "image": "ghcr.io/timothepoznanski/poznote",
+      "tag": "7.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T08:13:34Z"
     },
     {
       "image": "ghcr.io/tinyauthapp/tinyauth",
@@ -1743,12 +1820,12 @@
     },
     {
       "image": "ghcr.io/windmill-labs/windmill",
-      "tag": "1.365.0",
+      "tag": "1.904.1",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "ghcr.io/wizarrrr/wizarr",
@@ -1828,12 +1905,12 @@
     },
     {
       "image": "glitchtip/glitchtip",
-      "tag": "6.0",
+      "tag": "7.0.1",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "glpi/glpi",
@@ -2018,7 +2095,7 @@
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "heyform/community-edition",
@@ -2046,6 +2123,20 @@
         "linux/arm64"
       ],
       "checked_at": "2026-10-31T23:54:42Z"
+    },
+    {
+      "image": "httpd",
+      "tag": "2.4.71-alpine",
+      "platforms": [
+        "linux/386",
+        "linux/amd64",
+        "linux/arm",
+        "linux/arm64",
+        "linux/ppc64le",
+        "linux/riscv64",
+        "linux/s390x"
+      ],
+      "checked_at": "2026-12-09T22:29:51Z"
     },
     {
       "image": "hyperdx/hyperdx-all-in-one",
@@ -2171,6 +2262,15 @@
         "linux/arm64"
       ],
       "checked_at": "2026-10-31T23:54:42Z"
+    },
+    {
+      "image": "johannesjo/super-productivity",
+      "tag": "v20.3.2",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T08:13:34Z"
     },
     {
       "image": "joomla",
@@ -2402,24 +2502,13 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
-      "image": "louislam/uptime-kuma",
-      "tag": "1.23.13",
+      "image": "lovasoa/wbo",
+      "tag": "v2.18.49",
       "platforms": [
         "linux/amd64",
-        "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
-    },
-    {
-      "image": "louislam/uptime-kuma",
-      "tag": "2",
-      "platforms": [
-        "linux/amd64",
-        "linux/arm",
-        "linux/arm64"
-      ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-09T08:13:34Z"
     },
     {
       "image": "lowcoderorg/lowcoder-ce",
@@ -3019,7 +3108,7 @@
         "linux/amd64",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "n8nio/n8n",
@@ -3038,6 +3127,15 @@
         "linux/arm64"
       ],
       "checked_at": "2026-10-31T23:54:42Z"
+    },
+    {
+      "image": "n8nio/n8n",
+      "tag": "3.5.4",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "nats",
@@ -3215,6 +3313,20 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
+      "image": "openlistteam/openlist",
+      "tag": "v4.2.10",
+      "platforms": [
+        "linux/386",
+        "linux/amd64",
+        "linux/arm",
+        "linux/arm64",
+        "linux/loong64",
+        "linux/ppc64le",
+        "linux/riscv64"
+      ],
+      "checked_at": "2026-12-09T08:13:34Z"
+    },
+    {
       "image": "orangehrm/orangehrm",
       "tag": "latest",
       "platforms": [
@@ -3272,6 +3384,15 @@
         "linux/arm64"
       ],
       "checked_at": "2026-10-31T23:54:42Z"
+    },
+    {
+      "image": "paradedb/paradedb",
+      "tag": "v0.28.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T09:01:52Z"
     },
     {
       "image": "passbolt/passbolt",
@@ -3473,7 +3594,7 @@
         "linux/riscv64",
         "linux/s390x"
       ],
-      "checked_at": "2026-11-02T03:14:45Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "postgres",
@@ -3487,7 +3608,7 @@
         "linux/riscv64",
         "linux/s390x"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "postgres",
@@ -3728,7 +3849,7 @@
         "linux/riscv64",
         "linux/s390x"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "redis",
@@ -3905,6 +4026,15 @@
       "checked_at": "2026-11-01T23:30:55Z"
     },
     {
+      "image": "rustmailer/bichon",
+      "tag": "2.4.8",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "checked_at": "2026-12-09T09:01:52Z"
+    },
+    {
       "image": "ryshe/terraria",
       "tag": "vanilla-1.4.5.8",
       "platforms": [
@@ -4076,6 +4206,19 @@
       "checked_at": "2026-10-31T23:54:42Z"
     },
     {
+      "image": "swaggerapi/swagger-editor",
+      "tag": "v5.11.3",
+      "platforms": [
+        "linux/386",
+        "linux/amd64",
+        "linux/arm",
+        "linux/arm64",
+        "linux/ppc64le",
+        "linux/s390x"
+      ],
+      "checked_at": "2026-12-09T08:13:34Z"
+    },
+    {
       "image": "technitium/dns-server",
       "tag": "15.5.1",
       "platforms": [
@@ -4172,7 +4315,7 @@
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "typesense/typesense",
@@ -4306,14 +4449,13 @@
     },
     {
       "image": "vikunja/vikunja",
-      "tag": "0.24.1",
+      "tag": "2.8.0",
       "platforms": [
-        "linux/386",
         "linux/amd64",
         "linux/arm",
         "linux/arm64"
       ],
-      "checked_at": "2026-10-31T23:54:42Z"
+      "checked_at": "2026-12-10T03:16:46Z"
     },
     {
       "image": "vllm/vllm-openai",
@@ -4457,6 +4599,17 @@
         "linux/s390x"
       ],
       "checked_at": "2026-10-31T23:54:42Z"
+    },
+    {
+      "image": "zookeeper",
+      "tag": "3.9.7",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "linux/ppc64le",
+        "linux/s390x"
+      ],
+      "checked_at": "2026-12-09T22:29:51Z"
     }
   ],
   "templates": {
@@ -4585,6 +4738,10 @@
     "beszel": [
       "linux/amd64",
       "linux/arm",
+      "linux/arm64"
+    ],
+    "bichon": [
+      "linux/amd64",
       "linux/arm64"
     ],
     "bookstack": [
@@ -4792,6 +4949,10 @@
       "linux/amd64",
       "linux/arm64"
     ],
+    "dolt": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
     "drawio": [
       "linux/amd64",
       "linux/arm64"
@@ -4864,6 +5025,10 @@
       "linux/ppc64le",
       "linux/riscv64",
       "linux/s390x"
+    ],
+    "feishin": [
+      "linux/amd64",
+      "linux/arm64"
     ],
     "fider": [
       "linux/amd64",
@@ -5096,6 +5261,15 @@
       "linux/amd64",
       "linux/arm64"
     ],
+    "httpd": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/riscv64",
+      "linux/s390x"
+    ],
     "hyperdx": [
       "linux/amd64",
       "linux/arm64"
@@ -5172,6 +5346,10 @@
       "linux/arm64"
     ],
     "joplin-server": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "jotty": [
       "linux/amd64",
       "linux/arm64"
     ],
@@ -5673,6 +5851,15 @@
       "linux/amd64",
       "linux/arm64"
     ],
+    "openlist": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/loong64",
+      "linux/ppc64le",
+      "linux/riscv64"
+    ],
     "openobserve": [
       "linux/amd64",
       "linux/arm64"
@@ -5716,6 +5903,10 @@
       "linux/arm64"
     ],
     "paperless-ngx": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "paradedb": [
       "linux/amd64",
       "linux/arm64"
     ],
@@ -5815,6 +6006,10 @@
       "windows/amd64"
     ],
     "postiz": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "poznote": [
       "linux/amd64",
       "linux/arm64"
     ],
@@ -6084,6 +6279,10 @@
       "linux/amd64",
       "linux/arm64"
     ],
+    "super-productivity": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
     "superset": [
       "linux/amd64",
       "linux/arm64"
@@ -6095,6 +6294,14 @@
     "sure": [
       "linux/amd64",
       "linux/arm64"
+    ],
+    "swagger-editor": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/s390x"
     ],
     "syncthing": [
       "linux/amd64",
@@ -6146,6 +6353,10 @@
       "linux/amd64",
       "linux/arm64"
     ],
+    "timetagger": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
     "tinyauth": [
       "linux/amd64",
       "linux/arm64"
@@ -6176,6 +6387,10 @@
       "linux/arm",
       "linux/arm64"
     ],
+    "tuwunel": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
     "twenty": [
       "linux/amd64",
       "linux/arm64"
@@ -6193,15 +6408,6 @@
       "linux/arm64"
     ],
     "unstructured": [
-      "linux/amd64",
-      "linux/arm64"
-    ],
-    "uptime-kuma": [
-      "linux/amd64",
-      "linux/arm",
-      "linux/arm64"
-    ],
-    "uptime-kuma-mariadb": [
       "linux/amd64",
       "linux/arm64"
     ],
@@ -6237,7 +6443,6 @@
       "linux/ppc64le"
     ],
     "vikunja": [
-      "linux/386",
       "linux/amd64",
       "linux/arm",
       "linux/arm64"
@@ -6267,11 +6472,19 @@
       "linux/arm",
       "linux/arm64"
     ],
+    "wbo": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
     "weaviate": [
       "linux/amd64",
       "linux/arm64"
     ],
     "web-check": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "webhook-tester": [
       "linux/amd64",
       "linux/arm64"
     ],
@@ -6338,6 +6551,12 @@
     "zipline": [
       "linux/amd64",
       "linux/arm64"
+    ],
+    "zookeeper": [
+      "linux/amd64",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/s390x"
     ]
   }
 }

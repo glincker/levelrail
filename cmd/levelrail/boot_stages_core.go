@@ -88,9 +88,13 @@ func (s *bootState) openDocker() error {
 		logger.Warn("instance id not available: cross-instance Docker cleanup safety and rollback image holders are disabled", slog.String("error", err.Error()))
 	}
 
-	guard, err := bootDockerGuard(ctx, logger, db)
+	// Reconcilers still use Docker while draining, so the guard outlives the shutdown signal.
+	guard, err := bootDockerGuard(context.WithoutCancel(ctx), logger, db)
 	if err != nil {
 		return err
+	}
+	if guard.Server != nil {
+		s.later(func() { _ = guard.Server.Close() })
 	}
 	clientOpts := guardClientOptions(guard)
 	if instanceID != "" {
@@ -140,6 +144,7 @@ func (s *bootState) bootIdentity() error {
 	}
 
 	ensureSetupToken(ctx, logger, db)
+	warnLeftoverAdminPassword(ctx, logger, db)
 
 	// A missing dev-fixtures file is fine: it is an opt-in layer on dev mode.
 	if err := api.MaybeSeedDevFixturesFromFile(ctx, db, logger, devFixturesFile()); err != nil {

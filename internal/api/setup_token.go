@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // SetupTokenFilename is the file under the data dir holding the one-time first-admin token.
@@ -40,6 +41,12 @@ func ReadSetupToken(dataDir string) (string, error) {
 // creating it (mode 0600) if missing; created reports whether it is new.
 // Once any user exists the file is removed and "" is returned.
 func EnsureSetupToken(ctx context.Context, users UserCounter, dataDir string) (token string, created bool, err error) {
+	return EnsureSetupTokenTTL(ctx, users, dataDir, 0)
+}
+
+// EnsureSetupTokenTTL is EnsureSetupToken with a lifetime: a token file older
+// than ttl is replaced by a fresh one. A ttl of zero means it never expires.
+func EnsureSetupTokenTTL(ctx context.Context, users UserCounter, dataDir string, ttl time.Duration) (token string, created bool, err error) {
 	n, err := users.CountUsers(ctx)
 	if err != nil {
 		return "", false, fmt.Errorf("api: setup token: count users: %w", err)
@@ -50,6 +57,12 @@ func EnsureSetupToken(ctx context.Context, users UserCounter, dataDir string) (t
 	existing, err := ReadSetupToken(dataDir)
 	if err != nil {
 		return "", false, err
+	}
+	if existing != "" && SetupTokenExpired(dataDir, ttl, time.Now()) {
+		if err := removeSetupToken(dataDir); err != nil {
+			return "", false, err
+		}
+		existing = ""
 	}
 	if existing != "" {
 		if err := os.Chmod(SetupTokenPath(dataDir), 0o600); err != nil {
@@ -79,6 +92,31 @@ func EnsureSetupToken(ctx context.Context, users UserCounter, dataDir string) (t
 	return token, true, nil
 }
 
+// SetupTokenExpired reports whether the token file is older than ttl; the
+// file's own mtime is the issue time, so no schema is needed.
+func SetupTokenExpired(dataDir string, ttl time.Duration, now time.Time) bool {
+	if ttl <= 0 {
+		return false
+	}
+	fi, err := os.Stat(SetupTokenPath(dataDir))
+	if err != nil {
+		return false
+	}
+	// A future mtime (restored data dir, clock set back) counts as expired so it cannot extend the lifetime.
+	age := now.Sub(fi.ModTime())
+	return age > ttl || age < -time.Minute
+}
+
+// RotateSetupToken discards the current token and issues a new one while no
+// user exists; with an admin present it returns "" and removes the file.
+func RotateSetupToken(ctx context.Context, users UserCounter, dataDir string) (string, error) {
+	if err := removeSetupToken(dataDir); err != nil {
+		return "", err
+	}
+	token, _, err := EnsureSetupTokenTTL(ctx, users, dataDir, 0)
+	return token, err
+}
+
 func removeSetupToken(dataDir string) error {
 	if dataDir == "" {
 		return nil
@@ -98,6 +136,9 @@ func (rt *Router) setupTokenValid(presented string) (bool, error) {
 	want, err := ReadSetupToken(rt.dataDir)
 	if err != nil || want == "" {
 		return false, err
+	}
+	if SetupTokenExpired(rt.dataDir, rt.runtimeSettings.SetupTokenTTL(context.Background()), time.Now()) {
+		return false, nil
 	}
 	return subtle.ConstantTimeCompare([]byte(presented), []byte(want)) == 1, nil
 }

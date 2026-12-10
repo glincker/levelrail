@@ -8,7 +8,7 @@ export const FEATURED_COUNT = 8
 const FEATURED_IDS = [
   'ghost',
   'n8n',
-  'uptime-kuma',
+  'gitea',
   'grafana',
   'nextcloud',
   'vaultwarden',

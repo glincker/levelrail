@@ -1479,6 +1479,9 @@
                   "enum": [
                     "url",
                     "direct_url",
+                    "read_url",
+                    "read_host",
+                    "read_port",
                     "host",
                     "port",
                     "username",

@@ -583,8 +583,8 @@ func productivityBatchTemplates() []Template {
 			Category:               "Productivity",
 			DocumentationURL:       "https://docs.documenso.com/",
 			RecommendedMemoryBytes: 536870912, // 512Mi
-			// Documenso needs a local signing certificate; this generates a
-			// self-signed one on first boot instead of mounting a real cert.
+			// A one-off job writes a self-signed signing certificate once; the app runs
+			// as a non-root user and cannot own a fresh volume itself.
 			Compose: `services:
   database:
     image: postgres:17
@@ -599,41 +599,67 @@ func productivityBatchTemplates() []Template {
       interval: 5s
       timeout: 5s
       retries: 10
-  documenso:
-    image: documenso/documenso:v1.12.10
-    ports: ["3000:3000"]
-    depends_on:
-      database:
-        condition: service_healthy
+  certs:
+    image: documenso/documenso:v2.22.0
+    user: "0:0"
+    restart: "no"
     environment:
-      NEXTAUTH_URL: ${SERVICE_URL_DOCUMENSO:-http://localhost:3000}
-      NEXTAUTH_SECRET: $SERVICE_BASE64_AUTHSECRET
-      NEXT_PRIVATE_ENCRYPTION_KEY: $SERVICE_BASE64_ENCRYPTIONKEY
-      NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY: $SERVICE_BASE64_SECONDARYKEY
-      NEXT_PUBLIC_WEBAPP_URL: ${SERVICE_URL_DOCUMENSO:-http://localhost:3000}
-      NEXT_PRIVATE_DATABASE_URL: postgresql://documenso:$SERVICE_PASSWORD_DB@database:5432/documenso?schema=public
-      NEXT_PRIVATE_DIRECT_DATABASE_URL: postgresql://documenso:$SERVICE_PASSWORD_DB@database:5432/documenso?schema=public
-      NEXT_PRIVATE_SIGNING_TRANSPORT: local
-      NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH: /app/certs/cert.p12
-      NEXT_PRIVATE_SIGNING_LOCAL_FILE_PASSPHRASE: $SERVICE_PASSWORD_SIGNING
-      CERT_VALID_DAYS: "365"
+      NEXT_PRIVATE_SIGNING_PASSPHRASE: $SERVICE_PASSWORD_SIGNING
+    volumes:
+      - documenso_certs:/certs
     entrypoint:
       - /bin/sh
       - -c
       - |
-        mkdir -p /app/certs
-        openssl req -x509 -newkey rsa:2048 -days 365 -nodes \
-          -keyout /app/certs/private.key -out /app/certs/certificate.crt \
-          -subj "/CN=documenso"
-        openssl pkcs12 -export -out /app/certs/cert.p12 \
-          -inkey /app/certs/private.key -in /app/certs/certificate.crt \
-          -legacy -passout pass:$NEXT_PRIVATE_SIGNING_LOCAL_FILE_PASSPHRASE
-        exec ./start.sh
+        set -e
+        [ -s /certs/cert.p12 ] && exit 0
+        openssl req -x509 -newkey rsa:2048 -days 3650 -nodes -keyout /tmp/k.pem -out /tmp/c.pem -subj "/CN=documenso"
+        openssl pkcs12 -export -out /certs/cert.p12 -inkey /tmp/k.pem -in /tmp/c.pem -passout env:NEXT_PRIVATE_SIGNING_PASSPHRASE
+        chown 1001 /certs/cert.p12
+        chmod 400 /certs/cert.p12
+  documenso:
+    image: documenso/documenso:v2.22.0
+    ports: ["3000:3000"]
+    depends_on:
+      database:
+        condition: service_healthy
+      certs:
+        condition: service_completed_successfully
+    environment:
+      NEXTAUTH_SECRET: $SERVICE_BASE64_AUTHSECRET
+      NEXT_PRIVATE_ENCRYPTION_KEY: $SERVICE_BASE64_ENCRYPTIONKEY
+      NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY: $SERVICE_BASE64_SECONDARYKEY
+      NEXT_PUBLIC_WEBAPP_URL: ${SERVICE_URL_DOCUMENSO:-http://localhost:3000}
+      NEXT_PRIVATE_INTERNAL_WEBAPP_URL: http://localhost:3000
+      NEXT_PRIVATE_DATABASE_URL: postgresql://documenso:$SERVICE_PASSWORD_DB@database:5432/documenso?schema=public
+      NEXT_PRIVATE_DIRECT_DATABASE_URL: postgresql://documenso:$SERVICE_PASSWORD_DB@database:5432/documenso?schema=public
+      NEXT_PRIVATE_SIGNING_TRANSPORT: local
+      NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH: /certs/cert.p12
+      NEXT_PRIVATE_SIGNING_PASSPHRASE: $SERVICE_PASSWORD_SIGNING
+      # Replace with your mail server: sign-up and signing invites are sent by email.
+      NEXT_PRIVATE_SMTP_TRANSPORT: smtp-auth
+      NEXT_PRIVATE_SMTP_HOST: smtp.example.com
+      NEXT_PRIVATE_SMTP_PORT: "587"
+      NEXT_PRIVATE_SMTP_USERNAME: ""
+      NEXT_PRIVATE_SMTP_PASSWORD: ""
+      NEXT_PRIVATE_SMTP_FROM_NAME: Documenso
+      NEXT_PRIVATE_SMTP_FROM_ADDRESS: noreply@example.com
+    volumes:
+      - documenso_certs:/certs
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:3000/ || exit 1"]
+      test: ["NONE"]
+    x-levelrail-healthcheck:
+      kind: http
+      path: /api/health
+      port: 3000
       interval: 10s
-      timeout: 10s
+      timeout: 5s
       retries: 20
+      start_period: 60s
+volumes:
+  documenso_certs:
+    x-levelrail-shared: true
+  documenso_postgresql_data:
 `,
 		},
 		{

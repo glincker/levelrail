@@ -23,6 +23,8 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	// authenticated operator can passively view.
 	mux.HandleFunc("GET /api/v1/system/status", rt.requireAbility(AbilityRead, rt.handleSystemStatus))
 	rt.registerDiskHistoryRoutes(mux)
+	// Decision engine status, read-only, AbilityRead like system/status.
+	mux.HandleFunc("GET /api/v1/system/core", rt.requireAbility(AbilityRead, rt.handleCoreStatus))
 	// Doctor (levelrail-cli doctor): a superset preflight bundle of the
 	// same individual checks above, plus a few doctor-only ones (data
 	// dir writability, ingress port availability, SQLite reachability),

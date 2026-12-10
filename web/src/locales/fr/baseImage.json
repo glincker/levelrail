@@ -1,0 +1,28 @@
+{
+  "title": "Images de base",
+  "description": "Reconstruire le commit en service quand le tag d’une image de base change. Rien n’est reconstruit automatiquement.",
+  "none": "Aucune image de base enregistrée. La prochaine construction Dockerfile les enregistrera.",
+  "scheduleOff": "Les vérifications planifiées sont désactivées.",
+  "findings": "Critiques de {{critical}} à {{newCritical}}, élevées de {{high}} à {{newHigh}}",
+  "rebuild": "Reconstruire",
+  "check": "Vérifier maintenant",
+  "queued": "Reconstruction en file.",
+  "failed": "La requête a échoué.",
+  "state": {
+    "current": "À jour",
+    "updated": "Image de base mise à jour",
+    "securityFix": "Correctif de sécurité disponible",
+    "unchecked": "Pas encore vérifiée",
+    "rateLimited": "Le registre a limité le débit de la vérification",
+    "noAccess": "Cette image exige une connexion au registre, elle n’est donc pas vérifiée",
+    "unreachable": "Le registre est injoignable"
+  },
+  "reason": {
+    "noGitSource": "La reconstruction exige une seule source git. Redéployez.",
+    "unsupportedSource": "Cette construction ne vient pas de la source git. Redéployez.",
+    "noCommit": "Le commit de cette construction n’est pas enregistré. Redéployez.",
+    "deployPending": "Un déploiement est déjà en cours ou en file.",
+    "protected": "Environnement protégé : poussez sur la branche pour que le déploiement soit approuvé.",
+    "noBuilder": "Les constructions ne sont pas configurées ici."
+  }
+}

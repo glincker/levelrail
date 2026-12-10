@@ -210,7 +210,7 @@ func (r *SecretLeakRecorder) addSharedLeakNames(ctx context.Context, svc *store.
 func secretLeakDatabaseRefNames(svc *store.DesiredService) map[string]string {
 	out := map[string]string{}
 	add := func(db, field, envVar string) {
-		if field != "password" && field != "url" && field != "direct_url" {
+		if field != "password" && field != "url" && field != "direct_url" && field != "read_url" {
 			return
 		}
 		if have, ok := out[db]; !ok || envVar < have {

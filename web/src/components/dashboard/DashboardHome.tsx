@@ -9,6 +9,7 @@ import type { AppListEntry } from '../../types/appDetail'
 import type { AppsSummary } from '../../queries/appPages'
 import { anyAppsQueryOptions } from '../../queries/appPages'
 import { useIsRoot } from '../../hooks/useIsRoot'
+import { useBackupReadiness } from '../../queries/backupReadiness'
 import { useDashboardLayout } from '../../hooks/useDashboardLayout'
 import {
   HALF_WIDTH,
@@ -38,6 +39,7 @@ import { ScopeIndicator } from './ScopeIndicator'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 
 const SleepSummaryCard = lazy(() => import('./SleepSummaryCard'))
+const RecoveryCard = lazy(() => import('./RecoveryCard'))
 
 const FirstDeploy = lazy(() =>
   import('../getStarted/FirstDeploy').then((m) => ({
@@ -90,6 +92,17 @@ function UsageDetails() {
         </Suspense>
       ) : null}
     </section>
+  )
+}
+
+// No apps yet, but databases can already hold data worth recovering.
+function FirstRunRecovery() {
+  const total = useBackupReadiness().data?.summary.total ?? 0
+  if (total === 0) return null
+  return (
+    <Suspense fallback={null}>
+      <RecoveryCard />
+    </Suspense>
   )
 }
 
@@ -202,6 +215,9 @@ function StartView({
           </span>
         }
       />
+      <Suspense fallback={null}>
+        <RecoveryCard />
+      </Suspense>
       <div className="@container">
         <div className="grid gap-4 @4xl:grid-cols-2">
           {shown.map((id, index) => (
@@ -269,6 +285,7 @@ export function DashboardHome({
     const firstRun = (
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-8">
+          <FirstRunRecovery />
           <Suspense fallback={null}>
             <FirstRunStripLive
               onStarted={() => {

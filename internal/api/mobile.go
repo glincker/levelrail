@@ -19,6 +19,8 @@ import (
 	"unicode"
 
 	"github.com/glincker/levelrail/internal/authengine"
+	"github.com/glincker/levelrail/internal/core"
+	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -305,12 +307,18 @@ func (rt *Router) handleMobilePair(w http.ResponseWriter, r *http.Request) {
 		rt.refusePairing(w, r, rec.ID)
 		return
 	}
-	abilities, ok := rt.mobileAbilitiesFor(r.Context(), rec.OwnerUserID)
+	held, ok := rt.mobileAbilitiesFor(r.Context(), rec.OwnerUserID)
 	if !ok {
 		rt.refusePairing(w, r, rec.ID)
 		return
 	}
-	rt.issueMobileToken(w, r, ms, rec.OwnerUserID, name, req.Platform, abilities)
+	ttl := rt.mobileLifetime(r.Context())
+	abilities, ttl, ok := adapt.ApplyPairDecision(held, ttl, core.DecidePair(r.Context(), adapt.PairRequest(name, req.Platform, held, ttl)))
+	if !ok {
+		rt.refusePairing(w, r, rec.ID)
+		return
+	}
+	rt.issueMobileToken(w, r, ms, rec.OwnerUserID, name, req.Platform, abilities, ttl)
 }
 
 // mobileAbilitiesFor caps the mobile profile at what the pairing owner still holds.
@@ -332,12 +340,17 @@ func (rt *Router) mobileAbilitiesFor(ctx context.Context, ownerID string) ([]str
 	return out, slices.Contains(out, AbilityRead)
 }
 
-func (rt *Router) issueMobileToken(w http.ResponseWriter, r *http.Request, ms mobileStore, ownerID, name, platform string, abilities []string) {
-	ctx := r.Context()
+// mobileLifetime is the longest device token life the env and security policy allow.
+func (rt *Router) mobileLifetime(ctx context.Context) time.Duration {
 	ttl := mobileTokenTTL()
 	if p, _, err := rt.effectiveSecurityPolicy(ctx); err == nil && p.MaxTokenLifetimeDays > 0 {
 		ttl = min(ttl, time.Duration(p.MaxTokenLifetimeDays)*24*time.Hour)
 	}
+	return ttl
+}
+
+func (rt *Router) issueMobileToken(w http.ResponseWriter, r *http.Request, ms mobileStore, ownerID, name, platform string, abilities []string, ttl time.Duration) {
+	ctx := r.Context()
 	expires := time.Now().Add(ttl)
 	legacyID, err := randomTokenID()
 	if err != nil {

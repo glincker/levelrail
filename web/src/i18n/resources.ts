@@ -23,6 +23,7 @@ import type rules from '../locales/en/rules.json'
 import type deploys from '../locales/en/deploys.json'
 import type settings from '../locales/en/settings.json'
 import type dashboard from '../locales/en/dashboard.json'
+import type recovery from '../locales/en/recovery.json'
 import type auditLog from '../locales/en/auditLog.json'
 import type streams from '../locales/en/streams.json'
 import type networkProxy from '../locales/en/networkProxy.json'
@@ -162,6 +163,7 @@ import type archives from '../locales/en/archives.json'
 import type jobs from '../locales/en/jobs.json'
 import type pipelines from '../locales/en/pipelines.json'
 import type budget from '../locales/en/budget.json'
+import type baseImage from '../locales/en/baseImage.json'
 import type sidebarCustomize from '../locales/en/sidebarCustomize.json'
 import type inbox from '../locales/en/inbox.json'
 import type alertRouting from '../locales/en/alertRouting.json'
@@ -236,6 +238,7 @@ declare module 'i18next' {
       deploys: typeof deploys
       settings: typeof settings
       dashboard: typeof dashboard
+      recovery: typeof recovery
       auditLog: typeof auditLog
       streams: typeof streams
       networkProxy: typeof networkProxy
@@ -361,6 +364,7 @@ declare module 'i18next' {
       jobs: typeof jobs
       pipelines: typeof pipelines
       budget: typeof budget
+      baseImage: typeof baseImage
       sidebarCustomize: typeof sidebarCustomize
       inbox: typeof inbox
       alertRouting: typeof alertRouting

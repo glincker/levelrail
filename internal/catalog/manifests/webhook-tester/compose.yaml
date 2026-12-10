@@ -1,0 +1,11 @@
+services:
+  webhook-tester:
+    image: ghcr.io/tarampampam/webhook-tester:2.3.0
+    ports: ["8080"]
+    command: ["start", "--storage-driver", "memory"]
+    healthcheck:
+      test: ["CMD", "/bin/app", "start", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s

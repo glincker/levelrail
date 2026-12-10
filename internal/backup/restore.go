@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -29,6 +30,8 @@ type Restorer interface {
 // stdin stream.
 type ContainerRestorer struct {
 	Runtime docker.Runtime
+	// Fences guards restarts of database containers; every production caller sets it.
+	Fences database.StartStore
 	// ReadyTimeout/ReadyInterval override the engine readiness wait defaults.
 	ReadyTimeout  time.Duration
 	ReadyInterval time.Duration
@@ -183,13 +186,17 @@ var (
 
 // dragonflyDisableAutoSaveCmd suppresses Dragonfly's shutdown snapshot,
 // which is gated by dbfilename rather than a Redis-style save point.
-var dragonflyDisableAutoSaveCmd = []string{redisCLIBin, "CONFIG", "SET", "dbfilename", ""}
+var dragonflyDisableAutoSaveCmd = []string{"sh", "-c", dragonflyTLSProbe + ` exec redis-cli $RTLS CONFIG SET dbfilename ""`}
 
 // restoreRedisLike loads an RDB snapshot the only way Redis-protocol
 // engines actually support one: write it to /data/dump.rdb while the
 // container is still running, then stop and start the container so it
 // loads the file during its own startup sequence.
 func (r *ContainerRestorer) restoreRedisLike(ctx context.Context, containerName string, dump io.Reader, cliBin string, disableAutoSaveCmd []string) error {
+	// Refused before the dump is touched: a copy that may not start must not be stopped.
+	if err := r.checkStartAllowed(ctx, containerName); err != nil {
+		return fmt.Errorf("backup: restore %s container %q: %w", cliBin, containerName, err)
+	}
 	if err := r.drainExec(ctx, containerName, disableAutoSaveCmd); err != nil {
 		return fmt.Errorf("backup: restore %s container %q: disable auto-save: %w", cliBin, containerName, err)
 	}
@@ -218,10 +225,15 @@ func (r *ContainerRestorer) restoreRedisLike(ctx context.Context, containerName 
 		return fmt.Errorf("backup: restore %s container %q: not found", cliBin, containerName)
 	}
 
+	startCtx, unlock, err := database.LockContainerStart(ctx, r.Fences, r.Runtime, containerName)
+	if err != nil {
+		return fmt.Errorf("backup: restore %s container %q: %w", cliBin, containerName, err)
+	}
+	defer unlock()
 	if err := r.Runtime.Stop(ctx, state.ID, redisStopTimeout); err != nil {
 		return fmt.Errorf("backup: restore %s container %q: stop: %w", cliBin, containerName, err)
 	}
-	if err := r.Runtime.Start(ctx, state.ID); err != nil {
+	if err := r.Runtime.Start(startCtx, state.ID); err != nil {
 		return fmt.Errorf("backup: restore %s container %q: start: %w", cliBin, containerName, err)
 	}
 	return nil
@@ -304,3 +316,13 @@ var mongoRestoreCmd = []string{"sh", "-c", `mongosh --quiet --username "$MONGO_I
 // full-replace reasoning as mysqlRestoreCmd), then reconnects with it as
 // default so the dump's unqualified INSERT INTO statements resolve.
 var clickhouseRestoreCmd = []string{"sh", "-c", `clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --query "DROP DATABASE IF EXISTS ` + shBacktick + `$CLICKHOUSE_DB` + shBacktick + `; CREATE DATABASE ` + shBacktick + `$CLICKHOUSE_DB` + shBacktick + `" && exec clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --database "$CLICKHOUSE_DB"`}
+
+// checkStartAllowed fails early when the restart this restore needs would be refused.
+func (r *ContainerRestorer) checkStartAllowed(ctx context.Context, containerName string) error {
+	_, unlock, err := database.LockContainerStart(ctx, r.Fences, r.Runtime, containerName)
+	if err != nil {
+		return err
+	}
+	unlock()
+	return nil
+}

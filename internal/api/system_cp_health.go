@@ -64,6 +64,8 @@ type cpHealthState struct {
 	streams atomic.Int64
 	cap     int64 // test override; production reads the runtime setting
 
+	cache cpHealthCache
+
 	holdMu  sync.Mutex
 	holders map[string]int
 }
@@ -336,7 +338,7 @@ func (r *cpHealthResource) normalizeSlices() {
 
 // handleGetCPHealth returns the health of the control plane itself.
 func (rt *Router) handleGetCPHealth(w http.ResponseWriter, _ *http.Request) {
-	res, ok := rt.cpHealthSnapshot()
+	res, ok := rt.cpHealth.cache.get(cpHealthCacheTTL(), rt.cpHealthSnapshot)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "control plane health is not available")
 		return

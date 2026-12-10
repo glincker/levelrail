@@ -63,6 +63,7 @@ export function ServiceActions({
           type="button"
           variant="outline"
           size="icon-xs"
+          className="max-sm:size-11"
           aria-label={t('decrease', { name: svc.name })}
           disabled={!canDeploy || update.isPending}
           onClick={() => setNext((n) => n - 1)}
@@ -78,12 +79,13 @@ export function ServiceActions({
           value={next}
           disabled={!canDeploy || update.isPending}
           onChange={(e) => setNext(Number(e.target.value))}
-          className="h-6 w-12 rounded-md border border-input bg-transparent px-1 text-center text-xs tabular-nums"
+          className="h-6 w-12 max-sm:h-11 max-sm:w-14 rounded-md border border-input bg-transparent px-1 text-center text-xs tabular-nums"
         />
         <Button
           type="button"
           variant="outline"
           size="icon-xs"
+          className="max-sm:size-11"
           aria-label={t('increase', { name: svc.name })}
           disabled={!canDeploy || update.isPending}
           onClick={() => setNext((n) => n + 1)}
@@ -93,6 +95,7 @@ export function ServiceActions({
         <Button
           type="button"
           size="xs"
+          className="max-sm:h-11"
           disabled={!canDeploy || update.isPending || next === current}
           onClick={() => void apply()}
         >
@@ -102,6 +105,7 @@ export function ServiceActions({
           type="button"
           variant="outline"
           size="icon-xs"
+          className="max-sm:size-11"
           aria-label={t('restart', { name: svc.name })}
           title={readOnlyTitle ?? t('restart', { name: svc.name })}
           disabled={!canDeploy}

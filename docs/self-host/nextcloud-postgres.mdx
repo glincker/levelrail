@@ -15,7 +15,7 @@ Recommended memory: about 1536 MiB.
 
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
-| `db` | `postgres:17.11-alpine` | none | `pgdata -&#62; /var/lib/postgresql/data` |
+| `db` | `postgres:17.12-alpine` | none | `pgdata -&#62; /var/lib/postgresql/data` |
 | `nextcloud` | `nextcloud:33.0.10-apache` | 80 | `nextcloud_html -&#62; /var/www/html` |
 | `redis` | `redis:7.4.7-alpine` | none | `redis_data -&#62; /data` |
 

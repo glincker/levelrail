@@ -297,6 +297,7 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 			rt.logger.Warn("api: delete app: remove image auto update failed", slog.String("error", err.Error()), slog.String("name", name))
 		}
 	}
+	rt.forgetBaseImages(ctx, name)
 	rt.forgetAppImageKeep(ctx, name)
 	if existing.AppID != "" {
 		// Name lock covers the window where a same-name create has saved its row but not yet linked it.

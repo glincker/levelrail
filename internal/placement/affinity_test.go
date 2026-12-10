@@ -1,6 +1,7 @@
 package placement
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -45,12 +46,8 @@ func TestNodeAffinity(t *testing.T) {
 		t.Fatalf("required node affinity filters: %+v %v", d, err)
 	}
 	d, err = Spread([]Candidate{ssd, hdd}, Request{Affinity: Affinity{NodePreferred: []WeightedNodeTerm{{Weight: 10, Term: LabelTerm{Key: "disk", Op: OpIn, Values: []string{"ssd"}}}}}})
-	if err != nil || d.NodeID != "ssd" {
-		t.Fatalf("a preference outranks headroom: %+v %v", d, err)
-	}
-	d, err = Spread([]Candidate{hdd}, Request{Affinity: Affinity{NodePreferred: []WeightedNodeTerm{{Weight: 10, Term: LabelTerm{Key: "disk", Op: OpIn, Values: []string{"ssd"}}}}}})
-	if err != nil || d.NodeID != "hdd" {
-		t.Fatalf("a preference never filters: %+v %v", d, err)
+	if err != nil || d.NodeID != "hdd" || !slices.Contains(d.Warnings, WarnPreferences) {
+		t.Fatalf("headroom decides and the preference is reported: %+v %v", d, err)
 	}
 }
 
@@ -90,14 +87,6 @@ func TestWorkloadAffinityAndAntiAffinity(t *testing.T) {
 		t.Fatal("an unsatisfiable required affinity must leave the workload unplaced, not fall back")
 	}
 
-	d, err = Spread(cands, Request{Affinity: Affinity{Together: []WorkloadTerm{{Match: match("db"), Weight: 50}}}})
-	if err != nil || d.NodeID != "a" {
-		t.Fatalf("preferred affinity ranks the db node first: %+v %v", d, err)
-	}
-	d, err = Spread([]Candidate{c}, Request{Affinity: Affinity{Together: []WorkloadTerm{{Match: match("db"), Weight: 50}}}})
-	if err != nil || d.NodeID != "c" {
-		t.Fatalf("preferred affinity never filters: %+v %v", d, err)
-	}
 }
 
 func TestEmptyAffinityChangesNothing(t *testing.T) {

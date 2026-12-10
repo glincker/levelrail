@@ -1,19 +1,12 @@
 package localmode
 
 import (
-	"crypto/rand"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"os"
+	"strings"
 	"time"
-)
-
-const (
-	adminUsername      = "admin"
-	adminPasswordBytes = 18
 )
 
 // Admin is the generated sign-in for a local instance.
@@ -22,33 +15,29 @@ type Admin struct {
 	Password string `json:"password"`
 }
 
-// LoadOrCreateAdmin reads the stored admin or generates one; created is true only for a new credential.
-func LoadOrCreateAdmin(dataDir string, random io.Reader) (a Admin, created bool, err error) {
-	path := AdminFilePath(dataDir)
-	raw, err := os.ReadFile(path) //nolint:gosec // path is under the operator's own data dir
-	if err == nil {
-		if jerr := json.Unmarshal(raw, &a); jerr == nil && a.Password != "" {
-			return a, false, nil
-		}
-	} else if !errors.Is(err, os.ErrNotExist) {
+// LoadAdmin reads the credential older local instances generated; ok is false when there is none.
+func LoadAdmin(dataDir string) (a Admin, ok bool, err error) {
+	raw, err := os.ReadFile(AdminFilePath(dataDir)) //nolint:gosec // path is under the operator's own data dir
+	if errors.Is(err, os.ErrNotExist) {
+		return Admin{}, false, nil
+	}
+	if err != nil {
 		return Admin{}, false, fmt.Errorf("localmode: read admin file: %w", err)
 	}
-	if random == nil {
-		random = rand.Reader
-	}
-	buf := make([]byte, adminPasswordBytes)
-	if _, err := io.ReadFull(random, buf); err != nil {
-		return Admin{}, false, fmt.Errorf("localmode: generate admin password: %w", err)
-	}
-	a = Admin{Username: adminUsername, Password: base64.RawURLEncoding.EncodeToString(buf)}
-	out, err := json.Marshal(a) //nolint:gosec // the credential file is the point: operator-only, mode 0600
-	if err != nil {
-		return Admin{}, false, fmt.Errorf("localmode: encode admin: %w", err)
-	}
-	if err := os.WriteFile(path, out, 0o600); err != nil {
-		return Admin{}, false, fmt.Errorf("localmode: write admin file: %w", err)
+	if jerr := json.Unmarshal(raw, &a); jerr != nil || a.Password == "" {
+		return Admin{}, false, nil
 	}
 	return a, true, nil
+}
+
+// SetupLink is the dashboard link that creates the first admin, or "" once one exists.
+func SetupLink(dataDir, dashboard string) string {
+	raw, err := os.ReadFile(SetupTokenPath(dataDir)) //nolint:gosec // path is under the operator's own data dir
+	token := strings.TrimSpace(string(raw))
+	if err != nil || token == "" {
+		return ""
+	}
+	return dashboard + "/login#setup=" + token
 }
 
 // State is what a running supervisor records so stop and status can find it.

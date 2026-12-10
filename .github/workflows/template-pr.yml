@@ -29,6 +29,9 @@ env:
 jobs:
   changed:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       ids: ${{ steps.ids.outputs.ids }}
       any: ${{ steps.ids.outputs.any }}
@@ -40,7 +43,28 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      # A push with an open PR repeats the PR run. Skip it only when that run
+      # admits every template one by one (not bulk, not conflicted). Fails open.
+      - name: Does a PR run cover this push
+        id: pr
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          BULK_THRESHOLD: '20'
+        run: |
+          covered=false
+          if pr="$(gh pr list -R "$REPO" --head "$BRANCH" --state open --json baseRefOid,isCrossRepository,mergeable \
+              --jq 'map(select((.isCrossRepository | not) and .mergeable != "CONFLICTING")) | .[0].baseRefOid // empty')" \
+            && [ -n "$pr" ] && files="$(git diff --name-only --diff-filter=AM "$pr" HEAD -- internal/catalog/manifests)"; then
+            n="$(awk -F/ 'NF >= 4 {print $4}' <<<"$files" | sort -u | grep -c . || true)"
+            if [ "$n" -gt 0 ] && [ "$n" -le "$BULK_THRESHOLD" ]; then covered=true; fi
+          fi
+          echo "covered=$covered" >> "$GITHUB_OUTPUT"
+
       - name: Changed template ids
+        if: steps.pr.outputs.covered != 'true'
         id: ids
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -130,7 +154,7 @@ jobs:
             if hits="$(comm -12 out/kev.txt "out/cves-$name.txt")" && [ -n "$hits" ]; then
               echo "::error::$ref has known-exploited vulnerabilities: $(echo "$hits" | tr '\n' ' ')"; fail=1
             fi
-            secrets="$(jq '[.Results[]?.Secrets[]?] | length' "out/trivy-$name.json")"
+            secrets="$(bash scripts/template-secret-count.sh "$ref" "out/trivy-$name.json")"
             if [ "$secrets" -gt 0 ]; then echo "::error::$ref has $secrets secret finding(s)"; fail=1; fi
             fixable="$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL" and (.FixedVersion // "") != "")] | length' "out/trivy-$name.json")"
             if [ "$fixable" -gt 0 ]; then echo "::warning::$ref has critical findings with a fix available (not blocking)"; fi

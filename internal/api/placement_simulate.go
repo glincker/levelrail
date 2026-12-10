@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -60,7 +61,7 @@ func (rt *Router) handlePlacementSimulation(w http.ResponseWriter, r *http.Reque
 	writeJSON(w, http.StatusOK, placementSimulationResponse{
 		Request:    placementSimulationRequest{CPUMilli: int64(cpu), MemoryMiB: int64(mem), Count: count, Selector: sel.String()},
 		Nodes:      rt.nodeReservations(cands),
-		Simulation: placement.Simulate(cands, req, count),
+		Simulation: core.Simulate(r.Context(), cands, req, count),
 	})
 }
 
@@ -108,7 +109,7 @@ func (rt *Router) handleFailureSimulation(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: failure simulation: workloads failed", err)
 		return
 	}
-	out.Simulation = placement.FailNodes(cands, work, dead)
+	out.Simulation = core.FailNodes(r.Context(), cands, work, dead)
 	out.Count = len(out.Placed)
 	writeJSON(w, http.StatusOK, out)
 }

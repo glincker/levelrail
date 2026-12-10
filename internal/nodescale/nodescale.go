@@ -5,6 +5,7 @@ package nodescale
 
 import (
 	"context"
+	"fmt"
 	"sort"
 	"sync"
 	"time"
@@ -89,9 +90,41 @@ type Worker struct {
 	emit     func(Event)
 	interval time.Duration
 
+	selector Selector
+
 	mu        sync.Mutex
 	idleSince map[string]time.Time
 	emitted   map[string]bool
+}
+
+// Fact is one node with its idle time, as a selector sees it. Busy nodes run workloads.
+type Fact struct {
+	Node        Node
+	IdleMinutes int
+	Busy        bool
+}
+
+// Selection is the input of a selector: every node plus the idle threshold in minutes.
+type Selection struct {
+	IdleMinutes int
+	Facts       []Fact
+}
+
+// Choice is one node a selector reports as removable.
+type Choice struct {
+	NodeID string
+	Pool   string
+	Reason string
+}
+
+// Selector picks removable nodes. An error freezes the pass: nothing is reported and no other
+// policy takes over. It is injected because this package cannot import the decision engine seam.
+type Selector func(ctx context.Context, in Selection) ([]Choice, error)
+
+// WithSelector swaps the selection step; nil keeps the built-in rule.
+func (w *Worker) WithSelector(s Selector) *Worker {
+	w.selector = s
+	return w
 }
 
 // New builds a worker. emit may be nil. interval is the evaluation period.
@@ -174,26 +207,58 @@ func poolsOf(n Node) []string {
 	return n.Pools
 }
 
+func members(facts []Fact) map[string]int {
+	m := map[string]int{}
+	for _, f := range facts {
+		for _, p := range poolsOf(f.Node) {
+			m[p]++
+		}
+	}
+	return m
+}
+
+// removable is the guard both the built-in selection and the check of any injected answer use.
+func removable(f Fact, idleMin int, m map[string]int) bool {
+	n := f.Node
+	if f.Busy || !n.Provisioned || n.ControlPlane || n.HoldsVolumes || n.Labels[LabelAutoscale] != LabelAutoscaleOn {
+		return false
+	}
+	for _, p := range poolsOf(n) {
+		if m[p] <= 1 {
+			return false
+		}
+	}
+	return f.IdleMinutes >= idleMin
+}
+
+// Select is the built-in rule: idle, provisioned, opted in, never the last node of a pool.
+func Select(in Selection) []Choice {
+	m := members(in.Facts)
+	var out []Choice
+	for _, f := range in.Facts {
+		if removable(f, in.IdleMinutes, m) {
+			out = append(out, Choice{NodeID: f.Node.ID, Pool: poolsOf(f.Node)[0], Reason: "idle"})
+		}
+	}
+	return out
+}
+
+func builtinSelector(_ context.Context, in Selection) ([]Choice, error) { return Select(in), nil }
+
 func (w *Worker) evaluate(ctx context.Context, now time.Time) ([]Candidate, error) {
 	nodes, err := w.src.Nodes(ctx)
 	if err != nil {
 		return nil, err
 	}
 	idleMin := w.settings.IdleMinutes(ctx)
-	members := map[string]int{}
-	for _, n := range nodes {
-		for _, p := range poolsOf(n) {
-			members[p]++
-		}
-	}
 	w.mu.Lock()
-	defer w.mu.Unlock()
 	live := map[string]bool{}
-	var out []Candidate
+	facts := make([]Fact, 0, len(nodes))
 	for _, n := range nodes {
 		live[n.ID] = true
 		if n.Workloads > 0 {
 			delete(w.idleSince, n.ID)
+			facts = append(facts, Fact{Node: n, Busy: true})
 			continue
 		}
 		since, ok := w.idleSince[n.ID]
@@ -201,30 +266,47 @@ func (w *Worker) evaluate(ctx context.Context, now time.Time) ([]Candidate, erro
 			since = now
 			w.idleSince[n.ID] = since
 		}
-		if !n.Provisioned || n.ControlPlane || n.HoldsVolumes || n.Labels[LabelAutoscale] != LabelAutoscaleOn {
-			continue
-		}
-		lastInPool := false
-		for _, p := range poolsOf(n) {
-			if members[p] <= 1 {
-				lastInPool = true
-			}
-		}
-		idle := int(now.Sub(since) / time.Minute)
-		if lastInPool || idle < idleMin {
-			continue
-		}
-		c := Candidate{NodeID: n.ID, NodeName: n.Name, Pool: poolsOf(n)[0], IdleMinutes: idle}
-		if n.MonthlyPrice > 0 {
-			price := n.MonthlyPrice
-			c.MonthlyPrice = &price
-		}
-		out = append(out, c)
+		facts = append(facts, Fact{Node: n, IdleMinutes: int(now.Sub(since) / time.Minute)})
 	}
 	for id := range w.idleSince {
 		if !live[id] {
 			delete(w.idleSince, id)
 		}
+	}
+	w.mu.Unlock()
+
+	sel := w.selector
+	if sel == nil {
+		sel = builtinSelector
+	}
+	in := Selection{IdleMinutes: idleMin, Facts: facts}
+	choices, err := sel(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	// The server re-checks every answer, so a decider can only narrow what the built-in guard allows.
+	byID := make(map[string]Fact, len(facts))
+	for _, f := range facts {
+		byID[f.Node.ID] = f
+	}
+	m := members(facts)
+	seen := map[string]bool{}
+	var out []Candidate
+	for _, ch := range choices {
+		f, ok := byID[ch.NodeID]
+		if !ok || !removable(f, idleMin, m) {
+			return nil, fmt.Errorf("nodescale: selector named %q, which is not removable", ch.NodeID)
+		}
+		if seen[ch.NodeID] {
+			continue
+		}
+		seen[ch.NodeID] = true
+		c := Candidate{NodeID: f.Node.ID, NodeName: f.Node.Name, Pool: poolsOf(f.Node)[0], IdleMinutes: f.IdleMinutes}
+		if f.Node.MonthlyPrice > 0 {
+			price := f.Node.MonthlyPrice
+			c.MonthlyPrice = &price
+		}
+		out = append(out, c)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].NodeID < out[j].NodeID })
 	return out, nil

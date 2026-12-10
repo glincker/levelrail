@@ -10,11 +10,19 @@ func productivity1Templates() []Template {
 			DocumentationURL:       "https://vikunja.io/docs/",
 			RecommendedMemoryBytes: 268435456, // 256Mi
 			Compose: `services:
+  # The image runs as uid 1000 and cannot create files on a root-owned volume.
+  volume-owner:
+    image: busybox:1.37
+    user: "0:0"
+    restart: "no"
+    entrypoint: ["chown", "-R", "1000:1000", "/files"]
+    volumes:
+      - vikunja_data:/files
   vikunja:
-    image: vikunja/vikunja:0.24.1
+    image: vikunja/vikunja:2.8.0
     ports: ["3456:3456"]
     environment:
-      VIKUNJA_SERVICE_JWTSECRET: $SERVICE_HEX_64_JWTSECRET
+      VIKUNJA_SERVICE_SECRET: $SERVICE_HEX_64_JWTSECRET
       VIKUNJA_SERVICE_PUBLICURL: ${SERVICE_URL_VIKUNJA:-http://localhost:3456}
       # Vikunja's image runs as a fixed non-root uid with no chown step
       # of its own, so sqlite's default db path on a fresh named volume
@@ -25,15 +33,14 @@ func productivity1Templates() []Template {
       VIKUNJA_DATABASE_PASSWORD: $SERVICE_PASSWORD_DB
       VIKUNJA_DATABASE_DATABASE: vikunja
     volumes:
-      # Persists across restarts, but attachment uploads still fail with
-      # "permission denied" (verified live): same fixed-uid problem as
-      # above, and this platform has no per-service user override yet.
       - vikunja_data:/app/vikunja/files
     depends_on:
       db:
         condition: service_healthy
+      volume-owner:
+        condition: service_completed_successfully
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:3456/api/v1/info || exit 1"]
+      test: ["CMD", "/app/vikunja/vikunja", "healthcheck"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -50,6 +57,10 @@ func productivity1Templates() []Template {
       interval: 5s
       timeout: 5s
       retries: 10
+volumes:
+  vikunja_data:
+    x-levelrail-shared: true
+  vikunja_db_data:
 `,
 		},
 		{
@@ -139,6 +150,7 @@ func productivity1Templates() []Template {
     environment:
       DATABASE_URL: postgres://miniflux:$SERVICE_PASSWORD_DB@db:5432/miniflux?sslmode=disable
       RUN_MIGRATIONS: "1"
+      CREATE_ADMIN: "1"
       ADMIN_USERNAME: $SERVICE_USER_ADMIN
       ADMIN_PASSWORD: $SERVICE_PASSWORD_ADMIN
     depends_on:

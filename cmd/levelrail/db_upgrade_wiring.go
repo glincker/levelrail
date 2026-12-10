@@ -37,7 +37,7 @@ func startDatabaseUpgrades(ctx context.Context, logger *slog.Logger, db *store.D
 	}
 	if secretsManager != nil {
 		rt.Restorer = &backup.RestoreRunner{
-			Store: db, Secrets: secretsManager, Downloader: storage, Restorer: &backup.ContainerRestorer{Runtime: client},
+			Store: db, Secrets: secretsManager, Downloader: storage, Restorer: &backup.ContainerRestorer{Runtime: client, Fences: db},
 			Identities: backupIdentities(backupRunner),
 		}
 	}

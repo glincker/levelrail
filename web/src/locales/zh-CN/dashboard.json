@@ -243,7 +243,7 @@
       },
       "template": {
         "title": "从模板",
-        "hint": "n8n、Uptime Kuma、MinIO 等"
+        "hint": "n8n、Gitea、MinIO 等"
       },
       "compose": {
         "title": "从 Docker Compose",

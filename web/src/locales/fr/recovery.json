@@ -1,0 +1,66 @@
+{
+  "title": "Pourriez-vous restaurer aujourd'hui ?",
+  "state": {
+    "ready": "Prêt",
+    "gaps": "Lacunes",
+    "not_setup": "Non configuré",
+    "unknown": "Non confirmé"
+  },
+  "summary": {
+    "ready_one": "{{count}} base de données ou volume est restaurable, et ce serveur a une sauvegarde externe.",
+    "ready_many": "Les {{count}} bases de données et volumes sont restaurables, et ce serveur a une sauvegarde externe.",
+    "ready_other": "Les {{count}} bases de données et volumes sont restaurables, et ce serveur a une sauvegarde externe.",
+    "gaps_one": "{{count}} lacune vous sépare d'une restauration complète.",
+    "gaps_many": "{{count}} lacunes vous séparent d'une restauration complète.",
+    "gaps_other": "{{count}} lacunes vous séparent d'une restauration complète.",
+    "not_setup": "Rien n'est encore sauvegardé.",
+    "empty": "Aucune base de données ni volume visible à vérifier.",
+    "unchecked": "Certaines vérifications n'ont pas pu être confirmées, le résultat n'est donc pas concluant."
+  },
+  "loading": "Vérification de la capacité de restauration",
+  "source": {
+    "readiness": "État des sauvegardes",
+    "dr": "Sauvegarde du plan de contrôle",
+    "resilience": "Exercices de panne",
+    "rehydrate": "Rapport de reprise du serveur",
+    "access": "Vos autorisations"
+  },
+  "unchecked": "Non vérifié : {{sources}}.",
+  "more_one": "{{count}} autre lacune",
+  "more_many": "{{count}} autres lacunes",
+  "more_other": "{{count}} autres lacunes",
+  "less": "Afficher moins",
+  "extra": "+{{count}} de plus",
+  "details": "Toutes les sauvegardes",
+  "action": {
+    "fix": "Corriger les sauvegardes",
+    "addTarget": "Ajouter une cible",
+    "open": "Ouvrir",
+    "offBox": "Ajouter une copie externe",
+    "key": "Confirmer la clé",
+    "setUp": "Configurer",
+    "review": "Examiner"
+  },
+  "dr": {
+    "label": "Ce serveur",
+    "not_configured": "Le plan de contrôle n'a pas de sauvegarde externe",
+    "disabled": "Les sauvegardes externes du plan de contrôle sont désactivées",
+    "never_backed_up": "Aucune sauvegarde externe du plan de contrôle pour le moment",
+    "master_key_missing": "La clé maître est absente, les secrets sont illisibles",
+    "no_destination": "Aucune destination de stockage n'est choisie",
+    "no_recipients": "Aucun destinataire de chiffrement n'est défini",
+    "escrow_same_bucket": "Le séquestre de clé partage le bucket des sauvegardes",
+    "escrow_stale": "Le séquestre contient une ancienne clé maître",
+    "copy_behind": "La seconde copie est en retard",
+    "backup_failed": "La dernière sauvegarde du plan de contrôle a échoué",
+    "backup_overdue": "La sauvegarde du plan de contrôle est en retard",
+    "escrow_missing": "Aucun paquet de séquestre de clé n'existe",
+    "escrow_unacknowledged": "La conservation hors ligne du séquestre n'est pas confirmée",
+    "no_drill": "La restauration du plan de contrôle n'a jamais été testée",
+    "drill_failed": "Le dernier test de restauration du plan de contrôle a échoué",
+    "drill_partial": "Les tests de restauration ne vérifient que les sommes de contrôle",
+    "drill_overdue": "Le test de restauration du plan de contrôle est en retard"
+  },
+  "resilience": "Exercice de panne échoué",
+  "rehydrate": "Dernière reprise du serveur : {{failed}} en échec, {{blocked}} bloqués"
+}

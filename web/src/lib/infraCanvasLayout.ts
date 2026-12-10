@@ -1,4 +1,6 @@
 import { isAsleepStatus } from './appStatus'
+import { engineBrand } from './engineBrand'
+import type { BrandIconName } from '@/components/BrandIcon'
 import type {
   ProjectTopologyEdge,
   ProjectTopologyGraph,
@@ -34,7 +36,7 @@ export const MIN_SCALE = 0.15
 export const MAX_SCALE = 2.5
 
 const COLUMN_GAP = 96
-const ROW_GAP = 28
+const ROW_GAP = 44
 const ROWS_PER_COLUMN = 12
 const COLUMN_ORDER: ProjectTopologyNodeKind[] = [
   'domain',
@@ -198,4 +200,69 @@ export function parseSavedPositions(raw: string | null): CanvasPositions {
 
 export function positionsStorageKey(projectId: string): string {
   return `infra-canvas:${projectId}`
+}
+
+// Only databases carry a known engine (from the database list); apps and
+// other kinds have no brand data on the wire, so they keep the kind glyph.
+export function brandOfNode(
+  node: ProjectTopologyNode,
+  engineByName: ReadonlyMap<string, string>,
+): BrandIconName | null {
+  if (node.kind !== 'database') return null
+  const engine = engineByName.get(node.label)
+  return engine ? engineBrand(engine) : null
+}
+
+const INFRA_KINDS: ReadonlySet<ProjectTopologyNodeKind> = new Set([
+  'load_balancer',
+  'node',
+])
+
+export interface CanvasView {
+  graph: ProjectTopologyGraph
+  trays: ReadonlyMap<string, ProjectTopologyNode[]>
+  infraHidden: number
+}
+
+// Mounted volumes become trays under their app instead of nodes plus
+// edges; load balancers and nodes stay out of the way unless asked for.
+export function buildCanvasView(
+  full: ProjectTopologyGraph,
+  showInfra: boolean,
+): CanvasView {
+  const byId = new Map(full.nodes.map((n) => [n.id, n]))
+  const trays = new Map<string, ProjectTopologyNode[]>()
+  const trayed = new Set<string>()
+  for (const e of full.edges) {
+    if (e.kind !== 'volume_attachment') continue
+    const app = byId.get(e.from)
+    const vol = byId.get(e.to)
+    if (app?.kind !== 'app' || vol?.kind !== 'volume') continue
+    const list = trays.get(app.id) ?? []
+    if (!list.some((v) => v.id === vol.id)) list.push(vol)
+    trays.set(app.id, list)
+    trayed.add(vol.id)
+  }
+  const dropped = new Set(trayed)
+  let infraHidden = 0
+  if (!showInfra) {
+    for (const n of full.nodes) {
+      if (INFRA_KINDS.has(n.kind)) {
+        dropped.add(n.id)
+        infraHidden += 1
+      }
+    }
+  }
+  if (dropped.size === 0) return { graph: full, trays, infraHidden }
+  return {
+    graph: {
+      ...full,
+      nodes: full.nodes.filter((n) => !dropped.has(n.id)),
+      edges: full.edges.filter(
+        (e) => !dropped.has(e.from) && !dropped.has(e.to),
+      ),
+    },
+    trays,
+    infraHidden,
+  }
 }

@@ -278,6 +278,14 @@ entries:
     inputs: ["proto/build/v1/*.proto", "scripts/gen-build-driver-proto.sh"]
     outputs: ["internal/build/driverpb/*.go"]
 
+  - id: core-proto
+    kind: generator
+    run: ["bash", "scripts/gen-core-proto.sh"]
+    unchecked: true
+    needs: [protoc]
+    inputs: ["proto/core/v1/*.proto", "scripts/gen-core-proto.sh"]
+    outputs: ["coreapi/corev1/*.pb.go"]
+
   - id: plugin-proto
     kind: generator
     run: ["bash", "scripts/gen-plugin-proto.sh"]

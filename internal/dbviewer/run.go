@@ -5,10 +5,13 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/docker"
 )
 
 // timeoutMargin lets the database's own statement timeout fire before the
@@ -91,7 +94,10 @@ func (t Target) run(ctx context.Context, sql, kind string, write bool) (Result, 
 		if write {
 			return Result{}, errClickHouseReadOnly
 		}
-		cmd, script = clickhouseCmd(t.Limits), sql
+		if t.ReaderPassword == "" {
+			return Result{}, errClickHouseReader
+		}
+		cmd, script = clickhouseCmd(t.Limits), t.ReaderPassword+"\n"+sql
 	default:
 		return Result{}, fmt.Errorf("dbviewer: unsupported dialect %q", t.Dialect)
 	}
@@ -127,9 +133,30 @@ func (t Target) run(ctx context.Context, sql, kind string, write bool) (Result, 
 	}
 	res.DurationMs = time.Since(start).Milliseconds()
 	if err != nil {
-		return Result{}, wrapExecError(ctx, err)
+		return Result{}, t.readError(ctx, err)
 	}
 	return res, nil
+}
+
+// readError turns a refused reader login into a message that says why.
+func (t Target) readError(ctx context.Context, err error) error {
+	var exit *docker.ExecExitError
+	if t.Dialect == DialectClickHouse && errors.As(err, &exit) && exit.ExitCode == clickhouseOpenExit {
+		return ErrClickHouseForeignUser
+	}
+	err = wrapExecError(ctx, err)
+	var qe *QueryError
+	if t.Dialect != DialectClickHouse || !errors.As(err, &qe) {
+		return err
+	}
+	if !strings.Contains(qe.Message, ExplorerRole+": Authentication failed") {
+		return err
+	}
+	// Only the user's definition is read as the admin here, never any data.
+	if state, probeErr := probeClickHouseReader(ctx, t.Exec, t.ContainerID, t.ReaderPassword, t.Limits); probeErr == nil && state.exists && !state.ours {
+		return ErrClickHouseForeignUser
+	}
+	return errClickHouseReader
 }
 
 // SuperuserReadsWarn and SuperuserReadsRefuse are the values of the
@@ -201,8 +228,8 @@ func postgresCmd(lim Limits, write, refuse bool, mark string) []string {
 		"sh", postgresEnsureExplorerRole}
 }
 
-// ExplorerRole is the login explorer reads run as on managed Postgres: no
-// superuser, no file or program rights, read access through pg_read_all_data.
+// ExplorerRole is the login explorer reads run as on managed Postgres and
+// ClickHouse. On Postgres: no superuser, read access through pg_read_all_data.
 const ExplorerRole = "levelrail_explorer"
 
 // postgresEnsureExplorerRole is idempotent and only writes the catalog when

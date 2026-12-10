@@ -874,7 +874,7 @@
       "title": "Reset this local instance?",
       "description": "All apps, database records, secrets and settings are deleted and the instance starts fresh.",
       "consequence1": "Containers already created keep running until you remove them.",
-      "consequence2": "A new admin password is generated and printed in the terminal running the dev command.",
+      "consequence2": "A new setup link is printed in the terminal running the dev command.",
       "confirm": "Reset instance",
       "resetting": "Resetting...",
       "cancel": "Cancel"
@@ -1755,5 +1755,32 @@
     "tagRemoved": "Tag {{name}} removed.",
     "envRemoved": "Variable removed.",
     "pinRemoved": "Page unpinned."
+  },
+  "decisionEngine": {
+    "label": "Decision engine",
+    "version": "v{{version}}",
+    "protocol": "Protocol version {{version}}",
+    "state": {
+      "builtin": "Built-in",
+      "starting": "External engine starting",
+      "active": "External engine active",
+      "frozen": "Paused",
+      "incompatible": "Version not supported, using built-in",
+      "verification_failed": "Verification failed, using built-in"
+    },
+    "usage": {
+      "label": "Decision engine usage since start",
+      "engine": "{{count}} by engine",
+      "fellBack": "{{count}} by built-in",
+      "refused": "{{count}} refused",
+      "last": "last {{time}}"
+    },
+    "warnings": {
+      "title": "Some settings have no effect yet"
+    },
+    "frozen": {
+      "title": "Decisions paused, engine restarting",
+      "body": "Existing placements stay as they are. No nodes are evacuated and no new remote placements are made until the external engine is back."
+    }
   }
 }

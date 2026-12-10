@@ -114,7 +114,9 @@
   "failureDetails": {
     "classLabel": "失败类别",
     "failedAt": "失败于 {{step}}",
-    "excerpt": "错误摘录"
+    "excerpt": "错误摘录",
+    "fixLabel": "修复",
+    "docs": "阅读指南"
   },
   "failureAlsoMatched": "同时匹配:{{codes}}",
   "workspace": {

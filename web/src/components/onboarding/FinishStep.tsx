@@ -16,7 +16,7 @@ const CONNECT = [
 ] as const
 
 // Catalog ids: a static site, a database and one popular app.
-const STARTERS = ['nginx', 'postgres', 'uptime-kuma'] as const
+const STARTERS = ['nginx', 'postgres', 'gitea'] as const
 
 /** FinishStep offers real first actions, next places and starter template tiles. */
 export function FinishStep() {

@@ -8,8 +8,15 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"os/signal"
+	"path/filepath"
+	"sync/atomic"
+	"syscall"
 	"time"
 
+	"github.com/glincker/levelrail/internal/api"
+	"github.com/glincker/levelrail/internal/core"
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/selfupgrade"
 )
@@ -234,7 +241,7 @@ func main() {
 		return
 	}
 	if len(os.Args) > 1 && os.Args[1] == "setup-token" {
-		if err := runSetupToken(context.Background(), os.Stdout, len(os.Args) > 2 && os.Args[2] == "--plain", openStore); err != nil {
+		if err := runSetupToken(context.Background(), os.Stdout, hasArg("--plain"), hasArg("--rotate"), openStore); err != nil {
 			logger.Error("setup-token failed", slog.String("error", err.Error()))
 			os.Exit(1)
 		}
@@ -249,7 +256,12 @@ func main() {
 		return
 	}
 
-	if err := run(logger); err != nil {
+	// The engine is a child process, so it must not inherit the ingress sockets.
+	ingress.SealInheritedSockets(os.Getenv, os.Getpid())
+	stopEngine := startDecisionEngine(logger)
+	err := run(logger)
+	stopEngine()
+	if err != nil {
 		var refusal *downgradeRefusal
 		if errors.As(err, &refusal) {
 			fmt.Fprint(os.Stderr, refusal.msg)
@@ -261,5 +273,55 @@ func main() {
 		}
 		logger.Error("exited with error", slog.String("error", err.Error()))
 		os.Exit(1)
+	}
+}
+
+// startDecisionEngine runs the optional external engine supervisor; with no engine configured it does nothing.
+func startDecisionEngine(logger *slog.Logger) func() {
+	cfg := core.LoadConfig(os.Getenv)
+	if cfg.Mode == core.ModeOff {
+		api.SetCoreStatusSource(func() (core.Mode, core.Status) { return core.ModeOff, core.Status{State: core.StateDisabled} })
+		return func() { api.SetCoreStatusSource(nil) }
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		exe = ""
+	}
+	if exe != "" {
+		api.SetCoreDeliveryNote(func() string { return selfupgrade.EngineNote(filepath.Dir(exe)) })
+	}
+	var sup atomic.Pointer[core.Supervisor]
+	api.SetCoreStatusSource(func() (core.Mode, core.Status) {
+		if s := sup.Load(); s != nil {
+			return cfg.Mode, s.Status()
+		}
+		return cfg.Mode, core.Status{State: core.StateAbsent}
+	})
+	ctx, cancel := context.WithCancel(context.Background())
+	// The engine must outlive the signal so draining can use it; the supervisor only learns of it.
+	signalled, stopSignal := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	// Unregister at once so a second signal keeps its default behavior.
+	context.AfterFunc(signalled, stopSignal)
+	cfg.Shutdown = signalled.Done()
+	done := make(chan struct{})
+	go func(cfg core.Config) {
+		defer close(done)
+		if cfg.Path == "" && exe != "" {
+			ensureEngine(ctx, exe, logger)
+			cfg.Path = core.BundledPath(exe)
+		}
+		if cfg.Path == "" {
+			return
+		}
+		s := core.NewSupervisor(cfg, dataDirFromEnv(), logger)
+		sup.Store(s)
+		s.Run(ctx)
+	}(cfg)
+	return func() {
+		stopSignal()
+		cancel()
+		<-done
+		core.Reset()
+		api.SetCoreDeliveryNote(nil)
 	}
 }

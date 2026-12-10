@@ -220,9 +220,11 @@ Every proxied domain gets the same edge policy, on by default. All of it is tune
 | `APP_INGRESS_DIAL_TIMEOUT` | `2s` | Time allowed to connect to a container. |
 | `APP_INGRESS_PASSIVE_FAIL_DURATION` | `5s` | A replica that fails a connection is skipped for this long (pools of two or more replicas only). |
 | `APP_INGRESS_UNAVAILABLE_RETRY_AFTER` | `5` | Seconds in the `Retry-After` header of the friendly 503. |
-| `APP_INGRESS_GRACE_PERIOD` | `0` (`3s` with socket activation) | How long in-flight requests get to finish when the process stops. |
+| `APP_INGRESS_GRACE_PERIOD` | `0` (`3s` with socket activation) | How long open requests get to finish when the config is reloaded or the process stops. `0` waits without limit. With HTTP/3 on, a value above `0` also cuts open HTTP/3 streams after each reload. |
 | `APP_INGRESS_STREAM_CLOSE_DELAY` | `24h` | How long WebSockets and other upgraded connections stay open after the ingress config reloads. The config reloads whenever any app is published or its route changes, and Caddy closes upgraded connections at once unless this is set. `0` restores that. A per-domain stream close delay in tuning wins for that domain. |
 | `APP_INGRESS_HOLD_WINDOW` | `10m` | How long a previously routed domain keeps its route and certificate while its app has no ready container (see [When a backend is down](#when-a-backend-is-down)). |
+
+A config reload (a new domain, a deploy cutover) does not cut open WebSockets, server-sent events or slow responses. Idle keep-alive connections are closed and clients reconnect. A stream still ends when the container serving it stops.
 
 Request limits and the trusted proxy list can also be changed without a restart: Domains, Platform settings, "Request limits and trusted proxies" in the dashboard, `levelrail-cli settings edge get|set|fix`, or `GET`/`PUT /api/v1/settings/ingress/edge` (changing needs root). A saved value applies on the next reconcile and an environment variable above, when set, wins and shows as locked. Header size, the header read timeout and the idle timeout belong to the shared HTTP server, so they are instance wide. The request body cap can also be set per app: the Request size cap card on the app's Domains tab, `levelrail-cli ingress-limits show|set|clear APP`, or `GET`/`PUT /api/v1/apps/{name}/ingress-limits`. An app cap replaces the instance cap for that app's domains.
 

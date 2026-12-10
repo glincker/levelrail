@@ -350,7 +350,11 @@ func printAppHuman(out io.Writer, a appResource) {
 		_, _ = fmt.Fprintf(out, "node:     %s\n", a.NodeID)
 	}
 	if a.Replicas > 1 {
-		_, _ = fmt.Fprintf(out, "replicas: %d, all on the same server (extra replicas add capacity there, not protection if it goes down)\n", a.Replicas)
+		if distinctNodes(a.ReplicaNodes) > 1 {
+			_, _ = fmt.Fprintf(out, "replicas: %d, spread over %d servers (%s)\n", a.Replicas, distinctNodes(a.ReplicaNodes), replicaNodeList(a.ReplicaNodes))
+		} else {
+			_, _ = fmt.Fprintf(out, "replicas: %d, all on the same server (extra replicas add capacity there, not protection if it goes down)\n", a.Replicas)
+		}
 	}
 	if a.EnvDirty {
 		_, _ = fmt.Fprintln(out, "env:      pending restart (env vars saved since the running container was last recreated)")
@@ -1079,4 +1083,33 @@ func hasReadVerb(args []string) bool {
 		}
 	}
 	return false
+}
+
+func distinctNodes(nodes []string) int {
+	seen := map[string]bool{}
+	for _, n := range nodes {
+		seen[n] = true
+	}
+	return len(seen)
+}
+
+// replicaNodeList names each node once with its replica count, the control plane node as "local".
+func replicaNodeList(nodes []string) string {
+	count := map[string]int{}
+	var order []string
+	for _, n := range nodes {
+		if count[n] == 0 {
+			order = append(order, n)
+		}
+		count[n]++
+	}
+	parts := make([]string, 0, len(order))
+	for _, n := range order {
+		name := n
+		if name == "" {
+			name = "local"
+		}
+		parts = append(parts, fmt.Sprintf("%s x%d", name, count[n]))
+	}
+	return strings.Join(parts, ", ")
 }

@@ -1,0 +1,54 @@
+name: Download stats
+
+# Daily snapshot of public download counts, appended to the stats data branch.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: download-stats
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    name: Record a snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Check the collector against fixtures
+        run: scripts/test-download-stats.sh
+
+      - name: Collect
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATS_REPO: ${{ github.repository }}
+        run: scripts/download-stats.sh "$RUNNER_TEMP/stats"
+
+      # The push target is spelled out so this job can never write another branch.
+      - name: Append to the stats branch
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin stats >/dev/null; then
+            git fetch --depth 1 origin stats
+            git worktree add --detach "$RUNNER_TEMP/branch" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/branch"
+            git -C "$RUNNER_TEMP/branch" switch --orphan stats
+          fi
+          cd "$RUNNER_TEMP/branch"
+          jq -c 'del(.github.releases[].assets)' "$RUNNER_TEMP/stats/stats.json" >> snapshots.jsonl
+          cp "$RUNNER_TEMP/stats/stats.json" latest.json
+          cp "$RUNNER_TEMP/stats/stats.md" README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snapshots.jsonl latest.json README.md
+          git commit -m "chore: download stats $(date -u +%F)"
+          git push origin HEAD:refs/heads/stats

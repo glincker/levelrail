@@ -351,7 +351,8 @@ func (s *bootState) startMesh() error {
 		meshEndpoints.Attach(meshCfg.coordinator, meshCfg.localNodeID)
 		wireMeshWake(meshCfg, s.engine.Nudge, agentRegistry, meshEndpoints)
 	}
-	apiRouter.SetAppTeardownOptions(application.WithNetworkPrefix(b.ShortName), application.WithInstanceID(instanceID), removeAnonVolumesOption(func() *runtimesettings.Service { return apiRouter.RuntimeSettings() }))
+	s.spreadNodes = application.NewSpreadNodeState(s.ctx)
+	apiRouter.SetAppTeardownOptions(application.WithNetworkPrefix(b.ShortName), application.WithInstanceID(instanceID), application.WithSpreadNodes(s.spreadNodes), removeAnonVolumesOption(func() *runtimesettings.Service { return apiRouter.RuntimeSettings() }))
 	apiRouter.SetPrivateNetworks(privateNetworkConfig(db, client, b.ShortName, instanceID))
 	if meshCfg != nil {
 		s.later(func() { meshCfg.close() })
@@ -362,6 +363,7 @@ func (s *bootState) startMesh() error {
 	}
 	apiRouter.SetMeshPaths(newMeshPathResolver(meshCfg, db))
 	apiRouter.SetMeshPeerStatus(agent.NewGRPCSink(agentRegistry))
+	go warnEngineFeatures(ctx, logger, apiRouter)
 	go apiRouter.RunNodeMoves(ctx)
 	go apiRouter.RunNodeOnboarding(ctx)
 	go apiRouter.RunNodeFailure(ctx)
@@ -402,6 +404,7 @@ func (s *bootState) startMesh() error {
 	previewManager := newPreviewManager(ctx, logger, db, client, agentDataDir, b.ShortName, previewLocalNodeID)
 	apiRouter.SetPreview(previewManager)
 	apiRouter.SetSupplyChain(supplyChainSvc)
+	startBaseImageChecks(ctx, logger, db, supplyChainSvc, apiRouter)
 	apiRouter.SetSecretScan(newSecretScanService(db, logger))
 
 	orphanReaper := newOrphanReaper(db, client, agentRegistry, previewLocalNodeID, instanceID, logger)
@@ -572,6 +575,7 @@ func (s *bootState) startReconciler() {
 	}
 	s.setupDNS01Check()
 	sourceDeps.lanes = reconcile.NewLanes()
+	sourceDeps.spreadNodes = s.spreadNodes
 	engine.SetLanes(sourceDeps.lanes)
 	engine.SetSource(dynamicSource(sourceDeps))
 	engine.SetKeyed(application.IsServiceControllerName)

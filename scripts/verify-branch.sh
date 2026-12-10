@@ -125,7 +125,7 @@ else
 	else
 		record web-vitest SKIP "no web/src TypeScript files changed"
 	fi
-	run_step web-tsc 900 web npx tsc -b
+	run_step web-tsc 900 web env NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=${LEVELRAIL_HOOK_NODE_HEAP_MB:-8192}}" npx tsc -b
 fi
 
 for p in "${pids[@]}"; do wait "$p"; done

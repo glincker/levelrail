@@ -6,8 +6,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -243,52 +245,173 @@ func planDockerRun(in Input) (*DeploymentPlan, error) {
 	return &DeploymentPlan{Source: SourceDockerRun, SuggestedName: name, Deploy: deploy, Services: []ServicePlan{svc}, Warnings: warns}, nil
 }
 
-var (
-	exposeRe = regexp.MustCompile(`(?im)^\s*EXPOSE\s+(.+)$`)
-	envInstr = regexp.MustCompile(`(?im)^\s*ENV\s+(.+)$`)
-	argInstr = regexp.MustCompile(`(?im)^\s*ARG\s+([A-Za-z_][A-Za-z0-9_]*)(?:=(.*))?$`)
-)
+var varRefRe = regexp.MustCompile(`\$(?:\{([A-Za-z_][A-Za-z0-9_]*)(?:(:?-)([^}]*))?\}|([A-Za-z_][A-Za-z0-9_]*))`)
 
 // parseDockerfile extracts ports and ENV entries; the text is never executed.
 func parseDockerfile(text string) (ports []int, env []EnvVar) {
-	for _, m := range exposeRe.FindAllStringSubmatch(text, -1) {
-		for _, f := range strings.Fields(m[1]) {
-			f, _, _ = strings.Cut(f, "/")
-			var n int
-			if _, err := fmt.Sscanf(f, "%d", &n); err == nil && n > 0 && n < 65536 {
-				ports = append(ports, n)
-			}
-		}
-	}
-	for _, m := range envInstr.FindAllStringSubmatch(text, -1) {
-		env = append(env, parseEnvInstruction(m[1])...)
-	}
+	ports, env, _ = scanDockerfile(text)
 	return ports, env
 }
 
+// scanDockerfile resolves EXPOSE variables from ENV and ARG defaults. unresolved means EXPOSE
+// is present but yields no port, so callers must not substitute a guess.
+func scanDockerfile(text string) (ports []int, env []EnvVar, unresolved bool) {
+	args, vars, envSet := map[string]string{}, map[string]string{}, map[string]bool{}
+	// Only the final stage and the stages it builds on reach the image, so ports are tracked per stage.
+	type stage struct {
+		vars    map[string]string
+		ports   []int
+		exposed bool
+	}
+	stages := map[string]*stage{}
+	cur := &stage{vars: vars}
+	inStage := false
+	for _, line := range dockerfileLines(text) {
+		instr, rest := line, ""
+		if i := strings.IndexAny(line, " \t"); i > 0 {
+			instr, rest = line[:i], strings.TrimSpace(line[i:])
+		}
+		switch strings.ToUpper(instr) {
+		case "FROM":
+			f := strings.Fields(rest)
+			for len(f) > 0 && strings.HasPrefix(f[0], "--") {
+				f = f[1:]
+			}
+			vars, envSet, inStage = map[string]string{}, map[string]bool{}, true
+			next := &stage{vars: vars}
+			if len(f) > 0 {
+				if base := stages[strings.ToLower(f[0])]; base != nil {
+					maps.Copy(vars, base.vars)
+					next.ports, next.exposed = slices.Clone(base.ports), base.exposed
+				}
+			}
+			cur = next
+			if len(f) > 2 && strings.EqualFold(f[1], "AS") {
+				stages[strings.ToLower(f[2])] = cur
+			}
+		case "ARG":
+			toks, err := Tokenize(rest)
+			if err != nil {
+				continue
+			}
+			for _, t := range toks {
+				k, v, ok := strings.Cut(t, "=")
+				if ok {
+					v, ok = expandVars(v, vars)
+				} else {
+					v, ok = args[k]
+				}
+				if ok && !envSet[k] {
+					vars[k] = v
+					if !inStage {
+						args[k] = v
+					}
+				}
+			}
+		case "ENV":
+			entries := parseEnvInstruction(rest)
+			env = append(env, entries...)
+			next := map[string]string{}
+			for _, kv := range envPairs(rest) {
+				envSet[kv[0]] = true
+				if v, ok := expandVars(kv[1], vars); ok {
+					next[kv[0]] = v
+				} else {
+					delete(vars, kv[0])
+				}
+			}
+			maps.Copy(vars, next)
+		case "EXPOSE":
+			cur.exposed = true
+			for _, f := range strings.Fields(rest) {
+				v, ok := expandVars(f, vars)
+				if !ok {
+					continue
+				}
+				for _, p := range strings.Fields(v) {
+					p, _, _ = strings.Cut(p, "/")
+					var n int
+					if _, err := fmt.Sscanf(p, "%d", &n); err == nil && n > 0 && n < 65536 {
+						cur.ports = append(cur.ports, n)
+					}
+				}
+			}
+		}
+	}
+	return cur.ports, env, cur.exposed && len(cur.ports) == 0
+}
+
+// dockerfileLines returns instructions with continuations joined and comments dropped.
+func dockerfileLines(text string) []string {
+	var out []string
+	var cur strings.Builder
+	for _, l := range strings.Split(text, "\n") {
+		l = strings.TrimSpace(l)
+		if strings.HasPrefix(l, "#") {
+			continue
+		}
+		if head, ok := strings.CutSuffix(l, "\\"); ok {
+			cur.WriteString(head + " ")
+			continue
+		}
+		cur.WriteString(l)
+		if s := strings.TrimSpace(cur.String()); s != "" {
+			out = append(out, s)
+		}
+		cur.Reset()
+	}
+	if s := strings.TrimSpace(cur.String()); s != "" {
+		out = append(out, s)
+	}
+	return out
+}
+
+// expandVars substitutes $VAR, ${VAR}, ${VAR-d} and ${VAR:-d}; false if anything stays unknown.
+func expandVars(s string, vars map[string]string) (string, bool) {
+	ok := true
+	out := varRefRe.ReplaceAllStringFunc(s, func(ref string) string {
+		m := varRefRe.FindStringSubmatch(ref)
+		v, set := vars[m[1]+m[4]]
+		if m[2] != "" && (!set || (v == "" && m[2] == ":-")) {
+			v, set = expandVars(m[3], vars)
+		}
+		ok = ok && set
+		return v
+	})
+	return out, ok && !strings.Contains(out, "${")
+}
+
 func parseEnvInstruction(rest string) []EnvVar {
-	rest = strings.TrimSpace(rest)
-	toks, err := Tokenize(rest)
+	var out []EnvVar
+	for _, kv := range envPairs(rest) {
+		out = append(out, newEnvVar(kv[0], kv[1], "Dockerfile ENV"))
+	}
+	return out
+}
+
+// envPairs returns the raw key/value pairs of one ENV instruction, in both syntaxes.
+func envPairs(rest string) [][2]string {
+	toks, err := Tokenize(strings.TrimSpace(rest))
 	if err != nil || len(toks) == 0 {
 		return nil
 	}
-	var out []EnvVar
+	var out [][2]string
 	if strings.Contains(toks[0], "=") {
 		for _, t := range toks {
 			if k, v, ok := strings.Cut(t, "="); ok && envKeyRe.MatchString(k) {
-				out = append(out, newEnvVar(k, v, "Dockerfile ENV"))
+				out = append(out, [2]string{k, v})
 			}
 		}
 		return out
 	}
 	if envKeyRe.MatchString(toks[0]) {
-		out = append(out, newEnvVar(toks[0], strings.Join(toks[1:], " "), "Dockerfile ENV"))
+		out = append(out, [2]string{toks[0], strings.Join(toks[1:], " ")})
 	}
 	return out
 }
 
 func planDockerfile(in Input) *DeploymentPlan {
-	ports, env := parseDockerfile(in.Text)
+	ports, env, unresolved := scanDockerfile(in.Text)
 	svc := ServicePlan{Name: "app", Build: BuildDockerfile, BuildReason: "Dockerfile snippet", Env: mergeEnv(env)}
 	if len(ports) > 0 {
 		svc.Port = ports[0]
@@ -296,7 +419,11 @@ func planDockerfile(in Input) *DeploymentPlan {
 	p := &DeploymentPlan{Source: SourceDockerfile, SuggestedName: "app", Deploy: DeployNone, Services: []ServicePlan{svc}}
 	p.Warnings = append(p.Warnings, Warning{Code: "needs_repo", Message: "a Dockerfile alone has no build context; put it in a git repository and import the repository URL to deploy"})
 	if len(ports) == 0 {
-		p.Warnings = append(p.Warnings, Warning{Code: "port_unknown", Message: "the Dockerfile has no EXPOSE line"})
+		msg := "the Dockerfile has no EXPOSE line"
+		if unresolved {
+			msg = "the Dockerfile EXPOSE uses a variable with no default; set the port the app listens on"
+		}
+		p.Warnings = append(p.Warnings, Warning{Code: "port_unknown", Message: msg})
 	}
 	return p
 }

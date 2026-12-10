@@ -16,7 +16,7 @@ Recommended memory: about 2048 MiB.
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
 | `db` | `postgres:16-alpine` | none | `windmill_db_data -&#62; /var/lib/postgresql/data` |
-| `windmill` | `ghcr.io/windmill-labs/windmill:1.365.0` | 8000 | `windmill_worker_logs -&#62; /tmp/windmill/logs`<br />`windmill_worker_cache -&#62; /tmp/windmill/cache` |
+| `windmill` | `ghcr.io/windmill-labs/windmill:1.904.1` | 8000 | `windmill_worker_logs -&#62; /tmp/windmill/logs`<br />`windmill_worker_cache -&#62; /tmp/windmill/cache` |
 
 ## Environment variables
 

@@ -57,7 +57,7 @@ var fromRefEnv = map[string]any{
 		"additionalProperties": false,
 		"properties": map[string]any{
 			"database": map[string]any{"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
-			"field":    map[string]any{"enum": []any{"url", "direct_url", "host", "port", "username", "password", "database", "tls_ca"}},
+			"field":    map[string]any{"enum": []any{"url", "direct_url", "read_url", "read_host", "read_port", "host", "port", "username", "password", "database", "tls_ca"}},
 		},
 	}},
 }

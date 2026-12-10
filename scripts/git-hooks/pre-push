@@ -105,6 +105,13 @@ if [ "${LEVELRAIL_PUSH_BACKGROUND:-off}" = on ] && [ -z "${LEVELRAIL_PUSH_DETACH
 	fi
 fi
 
+# Fail before any slow work: tsc needs the web dependencies.
+if [ ! -x web/node_modules/.bin/tsc ] && git diff --name-only "$base_ref...HEAD" 2>/dev/null | grep -q '^web/'; then
+	echo "pre-push: web/ changed but web/node_modules is missing, push aborted."
+	echo "  hint: scripts/dev-bootstrap.sh (or: npm ci --ignore-scripts --prefix web)"
+	exit 1
+fi
+
 fail=0
 coverage_out="$(mktemp -t levelrail-coverage.XXXXXX)"
 push_log="$(mktemp -t levelrail-push-log.XXXXXX)"
@@ -165,6 +172,15 @@ fi
 
 push_scope="${LEVELRAIL_PUSH_SCOPE:-fast}"
 
+# A ready PR to main means CI runs the Go tests and the bundle budget on this
+# push, so the default lane does not repeat them. LEVELRAIL_PUSH_CI_SKIP=off opts out.
+ci_covers=0
+if [ "$fail" -eq 0 ] && [ "$push_scope" = fast ] && [ "$cov_on" != on ] && [ "${LEVELRAIL_PUSH_CI_SKIP:-on}" = on ] \
+	&& [ "${LEVELRAIL_PUSH_FORCE_FULL:-}" != 1 ] && printf '%s\n' "$push_refs" | prepush_ci_covers "${1:-}"; then
+	ci_covers=1
+	echo "pre-push: open ready PR, CI runs the tests and bundle budget; skipping them here (LEVELRAIL_PUSH_CI_SKIP=off runs them)"
+fi
+
 # A push with no Go-affecting change (web, docs) cannot break the Go build,
 # and go build ./... costs ~18s on a warm cache.
 if [ "$fail" -eq 0 ] && [ "$scope" != "NONE" ]; then
@@ -211,6 +227,8 @@ go_test_timeout="${LEVELRAIL_PUSH_TEST_TIMEOUT:-30m}"
 
 if [ "$fail" -eq 0 ] && [ "$scope" = "NONE" ]; then
 	echo "pre-push: go test skipped, no Go-affecting changes vs $base_ref"
+elif [ "$fail" -eq 0 ] && [ "$ci_covers" -eq 1 ]; then
+	echo "pre-push: go test left to CI"
 elif [ "$fail" -eq 0 ] && [ "$push_scope" = "fast" ]; then
 	# Fast lane (default): test only the packages this branch edited, never
 	# their dependents, and skip test/e2e. internal/api is the slowest
@@ -222,7 +240,9 @@ elif [ "$fail" -eq 0 ] && [ "$push_scope" = "fast" ]; then
 	changed_files="$(printf '%s\n' "$all_changed" | grep '\.go$' || true)"
 	fast_pkgs=""
 	for d in $(printf '%s\n' "$changed_files" | xargs -n1 dirname 2>/dev/null | sort -u); do
-		case "$d" in test/e2e* | internal/api | kit | kit/* | integrations/terraform-provider | integrations/terraform-provider/* | tools | tools/*) continue ;; esac
+		case "$d" in test/e2e* | internal/api) continue ;; esac
+		# Other modules cannot be tested from the root one.
+		prepush_nested_module "$d" && continue
 		if ls "$d"/*_test.go >/dev/null 2>&1; then
 			fast_pkgs="$fast_pkgs ./$d"
 		fi
@@ -324,7 +344,7 @@ fi
 # CI's Bundle size budget failed on pushes this hook let through. Skipped
 # silently without node_modules; LEVELRAIL_PUSH_BUNDLE=off opts out. A push
 # that only touches test files cannot change the bundle, so it skips the build.
-if [ "$fail" -eq 0 ] && [ "${LEVELRAIL_PUSH_BUNDLE:-on}" != off ] && [ -d web/node_modules ]; then
+if [ "$fail" -eq 0 ] && [ "$ci_covers" -eq 0 ] && [ "${LEVELRAIL_PUSH_BUNDLE:-on}" != off ] && [ -d web/node_modules ]; then
 	if [ "$base_known" -eq 0 ] || printf '%s\n' "$all_changed" | prepush_needs_bundle; then
 		echo "pre-push: web build + bundle size budget"
 		if ! ( cd web && slot_run vite env NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=${LEVELRAIL_HOOK_NODE_HEAP_MB:-8192}}" node_modules/.bin/vite build >/dev/null && node scripts/check-bundle-size.js ) 2>&1; then
@@ -369,6 +389,13 @@ if [ "$fail" -eq 0 ] && [ "$base_known" -eq 1 ] \
 	rm -f "$kit_cov"
 fi
 
+# coreapi/ is a nested module too.
+if [ "$fail" -eq 0 ] && [ "$ci_covers" -eq 0 ] && [ "$base_known" -eq 1 ] \
+	&& printf '%s\n' "$all_changed" | grep -q '^coreapi/'; then
+	echo "pre-push: go test -short (coreapi)"
+	go -C coreapi test -short ./... 2>&1 || fail=1
+fi
+
 # Web tests related to the changed files: vitest's related mode runs every test
 # that imports them, which catches a sibling test the change broke. A
 # name-filtered run cannot, and CI's Web job was the first to see it.
@@ -390,7 +417,7 @@ if [ "$fail" -ne 0 ]; then
 fi
 
 echo "pre-push: all checks passed"
-if [ -n "$verified_key" ] && [ "${LEVELRAIL_PUSH_PREFLIGHT:-on}" != off ]; then
+if [ -n "$verified_key" ] && [ "$ci_covers" -eq 0 ] && [ "${LEVELRAIL_PUSH_PREFLIGHT:-on}" != off ]; then
 	prepush_verified_write "$verified_key"
 fi
 
@@ -411,7 +438,8 @@ if [ "${LEVELRAIL_PUSH_PR_SIGNAL:-on}" = on ] && command -v gh >/dev/null 2>&1 &
 			fi
 			# Drafts are a WIP signal: comment only, never auto-arm merge.
 			is_draft="$(gh pr view "$pr_number" --json isDraft -q .isDraft 2>/dev/null || echo true)"
-			if [ "$is_draft" != true ]; then
+			# Never arm a merge on checks this run left to CI.
+			if [ "$is_draft" != true ] && [ "$ci_covers" -eq 0 ]; then
 				armed="$(gh pr view "$pr_number" --json autoMergeRequest -q '.autoMergeRequest.enabledAt // empty' 2>/dev/null || true)"
 				if [ -z "$armed" ]; then
 					gh pr merge "$pr_number" --auto --squash >/dev/null 2>&1 || true

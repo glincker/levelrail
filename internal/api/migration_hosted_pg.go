@@ -135,7 +135,7 @@ func (rt *Router) handleHostedRun(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: hosted import: claim failed", err, slog.String("database", name))
 		return
 	}
-	copier := &datamigrate.Copier{Runtime: runtime, Restorer: &backup.ContainerRestorer{Runtime: runtime}, Logger: rt.logger}
+	copier := &datamigrate.Copier{Runtime: runtime, Restorer: &backup.ContainerRestorer{Runtime: runtime, Fences: rt.databases}, Logger: rt.logger}
 	go rt.runHostedMove(copier, hostedPlanFor(db, req), cfg, timeout, hs) //nolint:gosec // detached on purpose: r.Context() is cancelled when this handler returns
 
 	row, found, _ := rt.dataImports.GetDatabaseDataImport(r.Context(), name)

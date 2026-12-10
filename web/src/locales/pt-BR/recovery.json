@@ -1,0 +1,66 @@
+{
+  "title": "Você conseguiria recuperar hoje?",
+  "state": {
+    "ready": "Pronto",
+    "gaps": "Lacunas",
+    "not_setup": "Não configurado",
+    "unknown": "Não confirmado"
+  },
+  "summary": {
+    "ready_one": "{{count}} banco de dados ou volume pode ser restaurado, e este servidor tem backup externo.",
+    "ready_many": "Todos os {{count}} bancos de dados e volumes podem ser restaurados, e este servidor tem backup externo.",
+    "ready_other": "Todos os {{count}} bancos de dados e volumes podem ser restaurados, e este servidor tem backup externo.",
+    "gaps_one": "{{count}} lacuna separa você de uma recuperação completa.",
+    "gaps_many": "{{count}} lacunas separam você de uma recuperação completa.",
+    "gaps_other": "{{count}} lacunas separam você de uma recuperação completa.",
+    "not_setup": "Nada tem backup ainda.",
+    "empty": "Nenhum banco de dados ou volume visível para verificar.",
+    "unchecked": "Algumas verificações não puderam ser confirmadas, então o resultado não é conclusivo."
+  },
+  "loading": "Verificando a prontidão para recuperação",
+  "source": {
+    "readiness": "Prontidão dos backups",
+    "dr": "Backup do plano de controle",
+    "resilience": "Simulações de falha",
+    "rehydrate": "Relatório de recuperação do servidor",
+    "access": "Suas permissões"
+  },
+  "unchecked": "Não verificado: {{sources}}.",
+  "more_one": "Mais {{count}} lacuna",
+  "more_many": "Mais {{count}} lacunas",
+  "more_other": "Mais {{count}} lacunas",
+  "less": "Mostrar menos",
+  "extra": "+{{count}}",
+  "details": "Todos os backups",
+  "action": {
+    "fix": "Corrigir backups",
+    "addTarget": "Adicionar destino de backup",
+    "open": "Abrir",
+    "offBox": "Adicionar cópia externa",
+    "key": "Confirmar chave",
+    "setUp": "Configurar",
+    "review": "Revisar"
+  },
+  "dr": {
+    "label": "Este servidor",
+    "not_configured": "O plano de controle não tem backup externo",
+    "disabled": "Os backups externos do plano de controle estão desativados",
+    "never_backed_up": "Ainda não há backup externo do plano de controle",
+    "master_key_missing": "A chave mestra está ausente, os segredos não podem ser lidos",
+    "no_destination": "Nenhum destino de armazenamento foi escolhido",
+    "no_recipients": "Nenhum destinatário de criptografia foi definido",
+    "escrow_same_bucket": "A custódia da chave usa o mesmo bucket dos backups",
+    "escrow_stale": "A custódia guarda uma chave mestra antiga",
+    "copy_behind": "A segunda cópia está atrasada",
+    "backup_failed": "O último backup do plano de controle falhou",
+    "backup_overdue": "O backup do plano de controle está atrasado",
+    "escrow_missing": "Não existe pacote de custódia da chave",
+    "escrow_unacknowledged": "A guarda offline da custódia da chave não foi confirmada",
+    "no_drill": "A restauração do plano de controle nunca foi testada",
+    "drill_failed": "O último teste de restauração do plano de controle falhou",
+    "drill_partial": "Os testes de restauração só conferem somas de verificação",
+    "drill_overdue": "O teste de restauração do plano de controle está atrasado"
+  },
+  "resilience": "Simulação de falha reprovada",
+  "rehydrate": "Última recuperação do servidor: {{failed}} com falha, {{blocked}} bloqueados"
+}

@@ -15,6 +15,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 export interface DetectFrameworkInput {
   repoUrl: string
   ref?: string
+  buildType?: string
 }
 
 // DetectFrameworkResult mirrors internal/api/build_detect.go's
@@ -28,6 +29,7 @@ export interface DetectFrameworkResult {
   frameworkName?: string
   frameworkId?: string
   port?: number
+  portSource?: string
   detected: boolean
 }
 
@@ -36,6 +38,7 @@ interface RawDetectFrameworkResponse {
   framework_name?: string
   framework_id?: string
   port?: number
+  port_source?: string
   detected: boolean
 }
 
@@ -48,6 +51,7 @@ export async function detectFramework(
     body: JSON.stringify({
       repo_url: input.repoUrl,
       ...(input.ref ? { ref: input.ref } : {}),
+      ...(input.buildType ? { build_type: input.buildType } : {}),
     }),
   })
   if (!res.ok) {
@@ -62,6 +66,7 @@ export async function detectFramework(
     frameworkName: body.framework_name,
     frameworkId: body.framework_id,
     port: body.port,
+    portSource: body.port_source,
     detected: body.detected,
   }
 }

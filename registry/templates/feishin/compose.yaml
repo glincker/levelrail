@@ -1,0 +1,10 @@
+services:
+    feishin:
+        image: ghcr.io/jeffvli/feishin:1.17.0
+        ports: ["9180"]
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9180/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 10s

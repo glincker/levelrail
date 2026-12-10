@@ -122,6 +122,9 @@
     "health": {
       "label": "Ruta de comprobación de salud"
     },
+    "start": {
+      "label": "Comando de inicio"
+    },
     "databases": {
       "title": "Bases de datos que parece necesitar",
       "attach": "Crear y conectar {{engine}} {{version}}",

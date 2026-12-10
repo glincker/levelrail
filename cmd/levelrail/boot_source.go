@@ -136,6 +136,8 @@ type dynamicSourceDeps struct {
 	dependsOnTimeout func(context.Context) time.Duration
 	// spreadPlan picks replica nodes for apps under placement.replica_spread; nil keeps every replica home.
 	spreadPlan spreadPlanner
+	// spreadNodes outlives each pass so a hung node never gets a second call for the same app.
+	spreadNodes *application.SpreadNodeState
 	// lanes runs each remote node's apps apart, so a hung node holds only its own.
 	lanes *reconcile.Lanes
 }
@@ -164,6 +166,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		controllers := make([]reconcile.Controller, 0, len(services)+len(databases)+len(nodes)+2)
 		controllers = append(controllers, appControllersFor(ctx, deps, services)...)
 		controllers = append(controllers, databaseControllersFor(ctx, deps, databases)...)
+		controllers = append(controllers, databaseCopyControllersFor(ctx, deps, databases)...)
 		controllers = append(controllers, modelControllersFor(deps, modelRows)...)
 		for _, n := range nodes {
 			controllers = append(controllers, nodehealth.New(n.ID, deps.db, deps.heartbeatTimeout, nodehealth.WithPendingExpiry(nodePendingExpireAfter()), nodehealth.WithSlowness(nodeSlowness(deps.agentRegistry))))
@@ -568,6 +571,9 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 	}
 	spreadHookState().Retain(live)
 	spreadInspectState().Retain(live)
+	if deps.spreadNodes != nil {
+		deps.spreadNodes.Observe(services)
+	}
 	for _, svc := range services {
 		nodeID := runtimeNodeID(deps, svc.NodeID)
 		if deps.lanes != nil {
@@ -630,7 +636,7 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 	}
 	controllers = append(controllers, application.NewDeleteFinalizer(deps.db, func(nodeID string) (docker.Runtime, error) {
 		return resolveNodeTransport(deps.runtime, deps.agentRegistry, runtimeNodeID(deps, nodeID))
-	}, deps.logger, application.WithNetworkPrefix(deps.networkPrefix), application.WithInstanceID(deps.instanceID), removeAnonVolumesOption(deps.settingsService)))
+	}, deps.logger, application.WithNetworkPrefix(deps.networkPrefix), application.WithInstanceID(deps.instanceID), application.WithSpreadNodes(deps.spreadNodes), removeAnonVolumesOption(deps.settingsService)))
 	return controllers
 }
 
@@ -762,7 +768,7 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		}
 		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
 		opts = append(opts, database.WithSlowQueryThreshold(deps.databaseSlowQueryThresholdMs))
-	case store.EngineRedis, store.EngineValkey, store.EngineKeyDB:
+	case store.EngineRedis, store.EngineValkey, store.EngineKeyDB, store.EngineDragonfly:
 		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
 		creds, err := redisCredentialsFor(ctx, deps.secretsManager, desired.Name)
 		if err != nil {
@@ -811,6 +817,12 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		} else if creds != nil {
 			opts = append(opts, database.WithClickHouseCredentials(creds))
 		}
+		explorer, err := clickhouseExplorerPasswordFor(ctx, deps.secretsManager, desired.Name)
+		if err != nil {
+			deps.logger.Warn("skipping clickhouse explorer user for this reconcile pass",
+				slog.String("database", desired.Name), slog.String("error", err.Error()))
+		}
+		opts = append(opts, database.WithClickHouseExplorer(explorer, clickhouseExplorerSettings(deps)))
 		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
 	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
 		creds, err := apiKeyCredentialsFor(ctx, deps.secretsManager, desired.Name, desired.Engine)

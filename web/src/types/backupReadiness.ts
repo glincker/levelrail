@@ -24,7 +24,11 @@ export interface ReadinessResource {
   app_name?: string
   name: string
   verdict: ReadinessVerdict
-  reasons: { code: ReadinessReasonCode; text: string }[]
+  reasons: {
+    code: ReadinessReasonCode
+    verdict?: ReadinessVerdict
+    text: string
+  }[]
   loss_window_seconds?: number
 }
 

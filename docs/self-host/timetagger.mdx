@@ -1,0 +1,71 @@
+---
+title: "Self-host TimeTagger with Docker"
+sidebarTitle: "TimeTagger"
+description: "A time tracker with an interactive timeline, tags, reports and a pomodoro style flow. Runs one Python container and stores records in SQLite on a named volume. Login uses a user and bcrypt hash from the install form."
+"og:url": "https://docs.levelrail.com/self-host/timetagger"
+---
+
+A time tracker with an interactive timeline, tags, reports and a pomodoro style flow. Runs one Python container and stores records in SQLite on a named volume. Login uses a user and bcrypt hash from the install form.
+
+This page describes the Levelrail template for TimeTagger (Productivity). It deploys the services below as one Docker Compose app on your own server. Project site: https://timetagger.readthedocs.io.
+
+Recommended memory: about 128 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `timetagger` | `ghcr.io/almarklein/timetagger:v26.1.3` | 80 | `data -&#62; /root/_timetagger` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `timetagger` | `TIMETAGGER_BIND` | Preset in the template |
+| `timetagger` | `TIMETAGGER_CREDENTIALS` | You must provide |
+| `timetagger` | `TIMETAGGER_DATADIR` | Preset in the template |
+| `timetagger` | `TIMETAGGER_LOG_LEVEL` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- You must provide one or more secrets before it can deploy (`timetagger`): TIMETAGGER_CREDENTIALS.
+- Stores data in named volumes (`timetagger`): data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy TimeTagger with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select TimeTagger. You do not edit the Compose body. Fill in **Credentials**, then select **Deploy**.
+
+With the CLI:
+
+```bash
+levelrail-cli templates install timetagger --name my-timetagger \
+  --env TIMETAGGER_CREDENTIALS='your-value'
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Productivity templates
+
+- [AFFiNE](/self-host/affine)
+- [AppFlowy](/self-host/appflowy)
+- [ArchiveBox](/self-host/archivebox)
+- [Baby Buddy](/self-host/babybuddy)
+- [Baikal](/self-host/baikal)
+
+All templates are listed in the [self-host gallery](/self-host).

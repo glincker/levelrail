@@ -1,0 +1,13 @@
+services:
+    scrutiny:
+        image: ghcr.io/analogj/scrutiny:v0.10.0-omnibus
+        ports: ["8080"]
+        volumes:
+            - config:/opt/scrutiny/config
+            - influxdb:/opt/scrutiny/influxdb
+        healthcheck:
+            test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8080/api/health || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 60s

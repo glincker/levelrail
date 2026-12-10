@@ -8,10 +8,10 @@ import (
 )
 
 // Unauthenticated reports whether a database of engine accepts clients without a password.
-// Dragonfly has no password mode; the other Redis-family engines depend on hasPassword.
+// Redis-family engines depend on hasPassword (Dragonfly has one once TLS was switched on).
 func Unauthenticated(engine string, hasPassword bool) bool {
 	switch {
-	case engine == store.EngineDragonfly, engine == store.EngineDynamoDB:
+	case engine == store.EngineDynamoDB:
 		return true
 	case SupportsRedisPassword(engine):
 		return !hasPassword

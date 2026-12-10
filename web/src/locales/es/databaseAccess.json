@@ -287,6 +287,7 @@
     "failedToast": "No se pudo cambiar el requisito de TLS",
     "serverTitle": "Conexiones cifradas",
     "serverHint": "Activa o desactiva TLS en el servidor de la base de datos. Al desactivarlo se elimina el certificado y la base de datos se reinicia para aplicar el cambio.",
+    "dragonflyPassword": "Dragonfly rechaza TLS sin contraseña, así que al activar TLS se crea una. Las cadenas de conexión pasan a usar rediss:// e incluyen la contraseña. Hasta entonces no cambia nada.",
     "switchedToast": "Ajuste de TLS guardado, la base de datos se reiniciará",
     "switchFailedToast": "No se pudo cambiar TLS",
     "status": "TLS del servidor: {{state}}",

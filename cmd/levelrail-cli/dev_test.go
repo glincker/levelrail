@@ -111,6 +111,14 @@ func TestControlPlaneBinary(t *testing.T) {
 	}
 }
 
+func TestDevChildEnvNewInstanceSeedsNoAdmin(t *testing.T) {
+	for _, kv := range devChildEnv([]string{"APP_ADMIN_PASSWORD=old"}, devEnvConfig{DataDir: "/d"}) {
+		if strings.HasPrefix(kv, "APP_ADMIN_") {
+			t.Errorf("seeded %s", strings.SplitN(kv, "=", 2)[0])
+		}
+	}
+}
+
 func TestDevChildEnv(t *testing.T) {
 	base := []string{"PATH=/bin", "APP_DEV_MODE=1", "APP_DATA_DIR=/var/lib/prod", "APP_PUBLIC_HOST=1.2.3.4", "APP_HTTP_ADDR=:80", "APP_ADMIN_PASSWORD=old"}
 	got := devChildEnv(base, devEnvConfig{

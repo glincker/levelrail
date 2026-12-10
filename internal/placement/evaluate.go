@@ -20,9 +20,8 @@ type Evaluation struct {
 	Headroom   *int        `json:"headroom_permille,omitempty"`
 	Load       int         `json:"load"`
 	Dimensions []Dimension `json:"dimensions"`
-	// SoftTaints counts untolerated PreferNoSchedule taints; fewer ranks first.
-	SoftTaints int `json:"untolerated_soft_taints,omitempty"`
-	// AffinityScore sums the weights of the preferences the node satisfies.
+	// SoftTaints and AffinityScore are set by the decision engine only.
+	SoftTaints    int `json:"untolerated_soft_taints,omitempty"`
 	AffinityScore int `json:"affinity_score,omitempty"`
 	binpack       bool
 }
@@ -33,7 +32,6 @@ type Evaluation struct {
 func Evaluate(c Candidate, req Request) Evaluation {
 	pol := req.Policy.withDefaults()
 	e := Evaluation{NodeID: c.ID, Name: c.Name, Load: c.Load, binpack: pol.ScoreMode == ScoreBinpack}
-	_, e.SoftTaints = untolerated(c.Taints, req.Tolerations)
 	e.Dimensions = []Dimension{
 		dimension(DimCPU, c.Capacity.CPUMilli, pol.CPUOvercommitPercent, c.Requested.CPUMilli, req.Needs.CPUMilli),
 		dimension(DimMemory, c.Capacity.MemoryBytes, pol.MemoryOvercommitPercent, c.Requested.MemoryBytes, req.Needs.MemoryBytes),
@@ -43,12 +41,10 @@ func Evaluate(c Candidate, req Request) Evaluation {
 		e.Reason = reason
 		return e
 	}
-	reason, score := checkAffinity(c, req.Affinity, req.aff)
-	if reason != "" {
+	if reason := checkAffinity(c, req.Affinity, req.aff); reason != "" {
 		e.Reason = reason
 		return e
 	}
-	e.AffinityScore = score
 	var short, unknown []string
 	for _, d := range e.Dimensions {
 		switch {
@@ -119,12 +115,6 @@ func betterThan(a, b Evaluation) bool {
 	if a.Unverified != b.Unverified {
 		return !a.Unverified
 	}
-	if a.SoftTaints != b.SoftTaints {
-		return a.SoftTaints < b.SoftTaints
-	}
-	if a.AffinityScore != b.AffinityScore {
-		return a.AffinityScore > b.AffinityScore
-	}
 	switch {
 	case a.Headroom != nil && b.Headroom != nil && *a.Headroom != *b.Headroom:
 		if a.binpack {
@@ -155,15 +145,13 @@ func rank(evals []Evaluation) []Evaluation {
 }
 
 // explainWinner states why w was picked among ranked.
-func explainWinner(ranked []Evaluation, prefer, zoned bool) string {
+func explainWinner(ranked []Evaluation, prefer bool) string {
 	w := ranked[0]
 	switch {
 	case prefer:
 		return "preferred node: it serves ingress locally and it fits"
 	case len(ranked) == 1:
 		return "the only node that fits"
-	case zoned && w.Zone != "":
-		return "spread across failure domains: zone " + w.Zone + " carries the fewest replicas"
 	case w.Unverified:
 		return "no node could be verified, so the least loaded one was chosen"
 	case w.Headroom != nil && w.binpack:

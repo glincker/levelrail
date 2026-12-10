@@ -1,0 +1,66 @@
+---
+title: "Self-host OpenList with Docker"
+sidebarTitle: "OpenList"
+description: "A file list program that mounts many storage providers (local disks, S3, WebDAV, cloud drives) behind one web UI with sharing and WebDAV. Keeps its config and database in a named volume. The generated admin password is printed in the container log on first start."
+"og:url": "https://docs.levelrail.com/self-host/openlist"
+---
+
+A file list program that mounts many storage providers (local disks, S3, WebDAV, cloud drives) behind one web UI with sharing and WebDAV. Keeps its config and database in a named volume. The generated admin password is printed in the container log on first start.
+
+This page describes the Levelrail template for OpenList (Storage). It deploys the services below as one Docker Compose app on your own server. Project site: https://doc.oplist.org.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `openlist` | `openlistteam/openlist:v4.2.10` | 5244 | `data -&#62; /opt/openlist/data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `openlist` | `TZ` | Preset in the template |
+| `openlist` | `UMASK` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`openlist`): data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy OpenList with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select OpenList. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy openlist --name my-openlist
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Storage templates
+
+- [Chibisafe](/self-host/chibisafe)
+- [Cloudreve](/self-host/cloudreve)
+- [copyparty](/self-host/copyparty)
+- [Dufs](/self-host/dufs)
+- [Duplicati](/self-host/duplicati)
+
+All templates are listed in the [self-host gallery](/self-host).

@@ -248,7 +248,6 @@ rabbitmq
 radarr
 rallly
 readeck
-redash
 redis-cache-starter
 redis-insight
 redisinsight
@@ -306,7 +305,6 @@ typesense
 umami
 unleash-postgres
 unstructured
-uptime-kuma-mariadb
 vaultwarden
 verdaccio
 vert

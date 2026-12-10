@@ -13,7 +13,10 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	api "github.com/glincker/levelrail/coreapi"
 	"github.com/glincker/levelrail/internal/agent/agentpb"
+	"github.com/glincker/levelrail/internal/core"
+	"github.com/glincker/levelrail/internal/core/adapt"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -160,4 +163,15 @@ func (s *Server) recordRenewalReport(ctx context.Context, nodeID string, r *agen
 	if err := s.secStore.SetNodeRenewalReport(ctx, st, s.now()); err != nil {
 		s.logger.Warn("agent: store renewal report failed", slog.String("node_id", nodeID), slog.String("error", err.Error()))
 	}
+}
+
+// checkEnrollTrust asks the decision engine whether this enrollment may proceed.
+// Only an explicit accept lets it through; keys and certificates stay with the server.
+func (s *Server) checkEnrollTrust(ctx context.Context, tok *store.NodeJoinToken, nodeName string) error {
+	v := core.DecideEnroll(ctx, adapt.EnrollFacts(tok.BuildTrust == store.BuildTrustPersonal, nodeName))
+	if v.Outcome == api.TrustAccept {
+		return nil
+	}
+	s.recordTokenRefusal(ctx, store.SecurityKindEnroll, "", status.Error(codes.PermissionDenied, "enrollment was not accepted"))
+	return status.Error(codes.PermissionDenied, "enrollment was not accepted")
 }

@@ -20,7 +20,7 @@ services:
             retries: 12
             start_period: 60s
     db:
-        image: postgres:17.11-alpine
+        image: postgres:17.12-alpine
         environment:
             POSTGRES_USER: metabase
             POSTGRES_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}

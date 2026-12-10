@@ -1,6 +1,6 @@
 id: ntfy
 name: ntfy
-slogan: A simple pub-sub push notification service you can send alerts to from any script or app.
+slogan: A simple pub-sub push notification service you can send alerts to from any script or app. Sign in as admin with the generated password.
 category: Communication
 documentation_url: https://docs.ntfy.sh
 recommended_memory_bytes: 134217728

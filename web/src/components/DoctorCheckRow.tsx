@@ -52,7 +52,7 @@ export function DoctorCheckRow({
             {check.message}
           </p>
           {check.evidence ? (
-            <p className="mt-0.5 break-words font-mono text-xs text-muted-foreground">
+            <p className="mt-0.5 whitespace-pre-line break-words font-mono text-xs text-muted-foreground">
               {check.evidence}
             </p>
           ) : null}

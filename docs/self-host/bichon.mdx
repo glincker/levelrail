@@ -1,0 +1,65 @@
+---
+title: "Self-host Bichon with Docker"
+sidebarTitle: "Bichon"
+description: "An email archiving server that syncs mailboxes over IMAP, stores messages locally with full text search and exports them. One Rust container with data in a named volume. Sign in with the account shown in the first run steps."
+"og:url": "https://docs.levelrail.com/self-host/bichon"
+---
+
+An email archiving server that syncs mailboxes over IMAP, stores messages locally with full text search and exports them. One Rust container with data in a named volume. Sign in with the account shown in the first run steps.
+
+This page describes the Levelrail template for Bichon (Mail). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/rustmailer/bichon#readme.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `bichon` | `rustmailer/bichon:2.4.8` | 15630 | `data -&#62; /data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `bichon` | `BICHON_ENCRYPT_PASSWORD` | Generated at deploy |
+| `bichon` | `BICHON_ROOT_DIR` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`bichon`): BICHON_ENCRYPT_PASSWORD.
+- Stores data in named volumes (`bichon`): data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Bichon with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Bichon. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy bichon --name my-bichon
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Mail templates
+
+- [MailDev](/self-host/maildev)
+- [SnappyMail](/self-host/snappymail)
+
+All templates are listed in the [self-host gallery](/self-host).

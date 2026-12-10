@@ -37,11 +37,19 @@ type Workload struct {
 // Simulate places count identical workloads one after another, each seeing the
 // load the previous ones added, exactly as real creations would.
 func Simulate(cands []Candidate, req Request, count int) Simulation {
+	return SimulateWith(cands, req, count, Spread)
+}
+
+// SpreadFunc picks one node; the built-in scheduler or an injected decider.
+type SpreadFunc func(cands []Candidate, req Request) (Decision, error)
+
+// SimulateWith is Simulate with the node picker injected, so a decider can drive the dry run.
+func SimulateWith(cands []Candidate, req Request, count int, spread SpreadFunc) Simulation {
 	work := cloneCandidates(cands)
 	out := Simulation{Placed: make([]Placed, 0, max(count, 0))}
 	for i := 1; i <= count; i++ {
 		p := Placed{Name: "app-" + strconv.Itoa(i)}
-		d, err := Spread(work, req)
+		d, err := spread(work, req)
 		if err != nil {
 			p.Unplaced = refusal(d, err)
 			out.Unplaced++
@@ -58,6 +66,11 @@ func Simulate(cands []Candidate, req Request, count int) Simulation {
 // workload on them is rescheduled onto survivors in a stable order (largest
 // memory first, then name) so the same fleet always gives the same answer.
 func FailNodes(cands []Candidate, workloads []Workload, dead func(Candidate) bool) Simulation {
+	return FailNodesWith(cands, workloads, dead, Spread)
+}
+
+// FailNodesWith is FailNodes with the node picker injected.
+func FailNodesWith(cands []Candidate, workloads []Workload, dead func(Candidate) bool, spread SpreadFunc) Simulation {
 	work := cloneCandidates(cands)
 	lost := map[string]bool{}
 	for i := range work {
@@ -83,7 +96,7 @@ func FailNodes(cands []Candidate, workloads []Workload, dead func(Candidate) boo
 	out := Simulation{Placed: make([]Placed, 0, len(moving))}
 	for _, w := range moving {
 		p := Placed{Name: w.Name, From: w.NodeID}
-		d, err := Spread(work, Request{Selector: w.Selector, Needs: w.Needs, Exclude: w.NodeID})
+		d, err := spread(work, Request{Selector: w.Selector, Needs: w.Needs, Exclude: w.NodeID})
 		if err != nil {
 			p.Unplaced = refusal(d, err)
 			out.Unplaced++

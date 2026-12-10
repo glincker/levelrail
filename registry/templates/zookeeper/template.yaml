@@ -1,0 +1,53 @@
+id: zookeeper
+name: ZooKeeper
+slogan: Apache ZooKeeper, the coordination service behind many distributed systems, as a single node with data and logs in named volumes.
+description: Apache ZooKeeper, the coordination service behind many distributed systems, as a single node with data and logs in named volumes.
+category: Infrastructure
+documentation_url: https://zookeeper.apache.org/doc/current/
+recommended_memory_bytes: 536870912
+requires_gpu: false
+platforms:
+    - linux/amd64
+    - linux/arm64
+    - linux/ppc64le
+    - linux/s390x
+manifest:
+    id: zookeeper
+    name: ZooKeeper
+    description: Apache ZooKeeper, the coordination service behind many distributed systems, as a single node with data and logs in named volumes.
+    icon: share
+    category: Infrastructure
+    documentation_url: https://zookeeper.apache.org/doc/current/
+    source_repo: https://github.com/apache/zookeeper
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/apache/zookeeper/blob/master/LICENSE.txt
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Point your clients at port 2181 inside the project network.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 536870912
+    env: []
+    domains:
+        - service: zookeeper
+          port: 2181
+          description: Client address, for clients that connect from outside.
+    healthcheck:
+        service: zookeeper
+        port: 2181
+        path: ""
+        expect: 0
+        kind: tcp
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

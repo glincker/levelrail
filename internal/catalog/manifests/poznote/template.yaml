@@ -1,0 +1,36 @@
+id: poznote
+name: Poznote
+description: "A self-hosted note taking app with a rich editor, markdown, folders, tags, attachments and an API. Runs PHP with SQLite in one container and signs in with the username and password you set at install."
+icon: notebook
+category: Productivity
+documentation_url: https://github.com/timothepoznanski/poznote#readme
+source_repo: https://github.com/timothepoznanski/poznote
+license: MIT
+license_class: permissive
+license_url: https://github.com/timothepoznanski/poznote/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_run:
+  - Open the app and sign in with the username and password from the install form.
+env:
+  - key: POZNOTE_USERNAME
+    label: Username
+    description: Login name for the first user.
+    default: admin
+  - key: POZNOTE_PASSWORD
+    label: Password
+    description: Generated password for the first user.
+    generate: password
+    length: 32
+    secret: true
+domains:
+  - service: poznote
+    port: 80
+    description: Public address of Poznote.
+healthcheck:
+  service: poznote
+  port: 80
+  path: /api/health
