@@ -91,7 +91,9 @@ func (c *Controller) merge(ctx context.Context, nodeID string, st *store.NodeFai
 	kept := st.Actions[:0]
 	for _, a := range st.Actions {
 		done := a.Status == store.NodeFailureActionMoved || a.Status == store.NodeFailureActionFenced
-		if done || on[a.Kind+"/"+a.Name] {
+		// A verdict nobody acted on is judged again, since room or a new node may have appeared.
+		undecided := a.Class == store.NodeFailureClassDecision && a.Status == store.NodeFailureActionPending
+		if done || (on[a.Kind+"/"+a.Name] && !undecided) {
 			kept = append(kept, a)
 		}
 	}
@@ -155,8 +157,12 @@ func (c *Controller) reschedule(ctx context.Context, nodeID string, st *store.No
 		c.exec.Audit(ctx, auditReschedule, fmt.Sprintf("%s %s from %s to %s failed: %s", a.Kind, a.Name, nodeID, target, err.Error()))
 		return
 	}
-	a.Status, a.Reason = store.NodeFailureActionMoved, "moved to "+target
-	c.exec.Audit(ctx, auditReschedule, fmt.Sprintf("%s %s from %s to %s", a.Kind, a.Name, nodeID, target))
+	label := target
+	if label == "" {
+		label = "the control plane server"
+	}
+	a.Status, a.Reason = store.NodeFailureActionMoved, "moved to "+label
+	c.exec.Audit(ctx, auditReschedule, fmt.Sprintf("%s %s from %s to %s", a.Kind, a.Name, nodeID, label))
 }
 
 // healthy fences stale copies right away, then clears the state after the recovery hold.
