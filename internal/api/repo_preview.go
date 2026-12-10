@@ -54,16 +54,17 @@ func (rt *Router) previewAnalyze(ctx context.Context, repoURL, ref, token string
 	})
 }
 
-func (rt *Router) previewToken(ctx context.Context, repoURL, accountID string) string {
-	if accountID != "" {
-		for _, p := range []string{gitProviderGitHub, gitProviderGitLab, gitProviderGitea, gitProviderForgejo, gitProviderBitbucketServer} {
-			if _, tok, err := rt.gitTokenForRepo(ctx, p, repoURL, accountID); err == nil && tok != "" {
-				return tok
-			}
-		}
+// previewToken releases a picked connection's token only to a caller who may
+// read secrets and use instance credentials, and only to that connection's host.
+func (rt *Router) previewToken(r *http.Request, repoURL, accountID string) string {
+	ctx := r.Context()
+	if accountID == "" {
+		return rt.analysisToken(ctx, repoURL)
+	}
+	if !rt.callerHasAbility(r, AbilityReadSensitive) || !gitHubAppTokenAllowed(ctx) {
 		return ""
 	}
-	return rt.analysisToken(ctx, repoURL)
+	return rt.planConnectionToken(ctx, repoURL, accountID)
 }
 
 // handlePreviewRepo handles POST /api/v1/git-sources/preview. Host failures
@@ -86,7 +87,7 @@ func (rt *Router) handlePreviewRepo(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	token := strings.TrimSpace(req.Token)
 	if token == "" {
-		token = rt.previewToken(ctx, pinnedURL, strings.TrimSpace(req.AccountID))
+		token = rt.previewToken(r, pinnedURL, strings.TrimSpace(req.AccountID))
 	}
 	res, err := rt.repoPreviewBuilder().Build(ctx, pinnedURL, strings.TrimSpace(req.Ref), token)
 	if err != nil {

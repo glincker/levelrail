@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2740 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2743 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1806,6 +1806,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/git-sources/preview", Ability: "AbilityWrite", Group: "Other", Handler: "handlePreviewRepo", Description: ""},
 	{Method: "GET", Path: "/api/v1/gitea-app/callback", Ability: "AbilityRoot", Group: "Other", Handler: "handleGitConnectCallback", Description: "Returns the handler of GET /api/v1/{provider}-app/callback."},
 	{Method: "GET", Path: "/api/v1/gitea-app/connect", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartGitConnect", Description: "Returns the handler of GET /api/v1/{provider}-app/connect: the redirect into the provider's OAuth2 authorization page for one connection."},
+	{Method: "GET", Path: "/api/v1/github-connect", Ability: "AbilityRoot", Group: "Other", Handler: "handleGitHubConnectStatus", Description: "Quick connect: device flow sign in to a shared public GitHub App, so a server needs no App key. AbilityRoot, like every other connection write."},
+	{Method: "POST", Path: "/api/v1/github-connect/poll", Ability: "AbilityRoot", Group: "Other", Handler: "handleGitHubConnectPoll", Description: "Checks a started sign in, asking GitHub at most once per interval."},
+	{Method: "POST", Path: "/api/v1/github-connect/start", Ability: "AbilityRoot", Group: "Other", Handler: "handleGitHubConnectStart", Description: "Starts a GitHub sign in and returns the code to type on GitHub."},
 	{Method: "GET", Path: "/api/v1/go-live/status", Ability: "AbilityRead", Group: "Other", Handler: "handleLiveBadges", Description: ""},
 	{Method: "GET", Path: "/api/v1/health-presets", Ability: "AbilityRead", Group: "Other", Handler: "handleGetHealthPresets", Description: ""},
 	{Method: "GET", Path: "/api/v1/heartbeat/{token}", Ability: "Public", Group: "Other", Handler: "handleHeartbeatPing", Description: "Heartbeat ping for a cron monitor, authenticated only by the secret token in the path. Answers 204 or a uniform 404."},

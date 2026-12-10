@@ -2969,6 +2969,9 @@ Routes that do not fit an existing group.
 | POST | /api/v1/storage/buckets/{id}/rotate-key | AbilityWriteSensitive | handleRotateBucketKey |
 | GET | /api/v1/preview-groups | AbilityRead | handleListPreviewGroups |
 | POST | /api/v1/preview-groups/teardown | AbilityDeploy | handleTeardownPreviewGroup |
+| GET | /api/v1/github-connect | AbilityRoot | handleGitHubConnectStatus |
+| POST | /api/v1/github-connect/start | AbilityRoot | handleGitHubConnectStart |
+| POST | /api/v1/github-connect/poll | AbilityRoot | handleGitHubConnectPoll |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

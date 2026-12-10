@@ -1327,6 +1327,22 @@
       "title": "GitHub Actions",
       "body": "Un workflow déploie à chaque push, sans secret stocké.",
       "action": "Configurer le workflow"
+    },
+    "quick": {
+      "title": "Se connecter avec GitHub",
+      "body": "Aucune App à enregistrer : saisissez un code à usage unique sur GitHub.",
+      "repos": "Choisir les dépôts",
+      "signIn": "Se connecter",
+      "code": "Votre code",
+      "enter": "Saisir le code sur GitHub",
+      "waiting": "En attente de GitHub...",
+      "expired": "Le code a expiré. Reconnectez-vous.",
+      "denied": "La connexion a été annulée sur GitHub.",
+      "connected": "Connecté",
+      "signInAgain": "Se reconnecter",
+      "disconnect": "Déconnecter",
+      "disconnectTitle": "Déconnecter {{account}} ?",
+      "disconnectEffect": "Les applications choisies depuis ce compte ne clonent plus tant qu'il n'est pas reconnecté."
     }
   }
 }

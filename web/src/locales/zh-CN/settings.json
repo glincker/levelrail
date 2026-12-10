@@ -4607,6 +4607,22 @@
       "title": "GitHub Actions",
       "body": "推送时由工作流部署,无需存储密钥。",
       "action": "设置工作流"
+    },
+    "quick": {
+      "title": "使用 GitHub 登录",
+      "body": "无需注册 App：在 GitHub 上输入一次性代码。",
+      "repos": "选择仓库",
+      "signIn": "登录",
+      "code": "你的代码",
+      "enter": "在 GitHub 上输入代码",
+      "waiting": "正在等待 GitHub...",
+      "expired": "代码已过期，请重新登录。",
+      "denied": "已在 GitHub 上取消登录。",
+      "connected": "已连接",
+      "signInAgain": "重新登录",
+      "disconnect": "断开连接",
+      "disconnectTitle": "要断开 {{account}} 吗？",
+      "disconnectEffect": "从此账户选择的应用在重新登录前将无法克隆。"
     }
   }
 }

@@ -4773,6 +4773,22 @@
       "title": "GitHub Actions",
       "body": "Workflow деплоит при каждом push без хранимых секретов.",
       "action": "Настроить workflow"
+    },
+    "quick": {
+      "title": "Войти через GitHub",
+      "body": "Регистрировать App не нужно: введите одноразовый код на GitHub.",
+      "repos": "Выбрать репозитории",
+      "signIn": "Войти",
+      "code": "Ваш код",
+      "enter": "Ввести код на GitHub",
+      "waiting": "Ожидание GitHub...",
+      "expired": "Срок кода истёк. Войдите снова.",
+      "denied": "Вход отменён на GitHub.",
+      "connected": "Подключено",
+      "signInAgain": "Войти снова",
+      "disconnect": "Отключить",
+      "disconnectTitle": "Отключить {{account}}?",
+      "disconnectEffect": "Приложения из этой учётной записи не будут клонироваться, пока вход не выполнен снова."
     }
   }
 }

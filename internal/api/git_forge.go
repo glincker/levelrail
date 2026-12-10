@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/glincker/levelrail/internal/store"
 	"log/slog"
 	"os"
 	"strconv"
@@ -85,7 +86,8 @@ type forge struct {
 // resolveForge finds the connected provider that hosts repoURL, preferring
 // the connection the source recorded. It returns
 // errNoForge when none does.
-func (rt *Router) resolveForge(ctx context.Context, repoURL, connectionID string) (*forge, error) {
+func (rt *Router) resolveForge(ctx context.Context, gs *store.GitSource) (*forge, error) {
+	repoURL, connectionID := gs.RepoURL, gs.ConnectionID
 	if repoURL == "" {
 		return nil, errNoForge
 	}
@@ -105,6 +107,9 @@ func (rt *Router) resolveForge(ctx context.Context, repoURL, connectionID string
 				}
 			}
 		}
+	}
+	if f, ok := rt.githubDeviceForge(ctx, gs); ok {
+		return f, nil
 	}
 	if c, ok := rt.gitlabAppClient.(gitlabForgeClient); ok {
 		if conn, token, err := rt.gitTokenForRepo(ctx, gitProviderGitLab, repoURL, connectionID); err == nil {
@@ -272,7 +277,7 @@ func (rt *Router) changedFilesFn(app string, q changeQuery) func(ctx context.Con
 		if err != nil {
 			return nil, fmt.Errorf("load git source: %w", err)
 		}
-		f, err := rt.resolveForge(ctx, gs.RepoURL, gs.ConnectionID)
+		f, err := rt.resolveForge(ctx, gs)
 		if err != nil {
 			return nil, err
 		}

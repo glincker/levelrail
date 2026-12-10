@@ -4657,6 +4657,22 @@
       "title": "GitHub Actions",
       "body": "Un workflow despliega en cada push, sin secretos guardados.",
       "action": "Configurar workflow"
+    },
+    "quick": {
+      "title": "Iniciar sesión con GitHub",
+      "body": "Sin registrar una App: escribe un código de un solo uso en GitHub.",
+      "repos": "Elegir repositorios",
+      "signIn": "Iniciar sesión",
+      "code": "Tu código",
+      "enter": "Introducir el código en GitHub",
+      "waiting": "Esperando a GitHub...",
+      "expired": "El código caducó. Inicia sesión de nuevo.",
+      "denied": "El inicio de sesión se canceló en GitHub.",
+      "connected": "Conectado",
+      "signInAgain": "Iniciar sesión de nuevo",
+      "disconnect": "Desconectar",
+      "disconnectTitle": "¿Desconectar {{account}}?",
+      "disconnectEffect": "Las apps elegidas desde esta cuenta dejan de clonar hasta que vuelva a iniciar sesión."
     }
   }
 }

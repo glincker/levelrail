@@ -306,9 +306,9 @@ func (rt *Router) gitConnToken(ctx context.Context, id string) (store.GitConnect
 				return rt.readGitOAuthState(ctx, rt.gitConnSecrets, conn.SecretsKey, gitConnAccessTokenKey, gitConnRefreshTokenKey, gitConnTokenExpiresKey)
 			},
 			exchange: func(ctx context.Context, refresh string) (gitOAuthTokens, error) {
-				secret, err := rt.gitConnSecrets.Resolve(ctx, conn.SecretsKey, adapter.secretKey)
+				secret, err := rt.gitClientSecret(ctx, adapter, conn)
 				if err != nil {
-					return gitOAuthTokens{}, fmt.Errorf("resolve client secret: %w", err)
+					return gitOAuthTokens{}, err
 				}
 				return adapter.refresh(ctx, conn, secret, refresh)
 			},

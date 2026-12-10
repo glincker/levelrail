@@ -360,6 +360,22 @@
       "title": "GitHub Actions",
       "body": "A workflow deploys on push, no stored secret.",
       "action": "Set up workflow"
+    },
+    "quick": {
+      "title": "Sign in with GitHub",
+      "body": "No App to register: type a one-time code on GitHub.",
+      "repos": "Choose repositories",
+      "signIn": "Sign in",
+      "code": "Your code",
+      "enter": "Enter code on GitHub",
+      "waiting": "Waiting for GitHub...",
+      "expired": "The code expired. Sign in again.",
+      "denied": "Sign in was cancelled on GitHub.",
+      "connected": "Connected",
+      "signInAgain": "Sign in again",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect {{account}}?",
+      "disconnectEffect": "Apps picked from this account stop cloning until it signs in again."
     }
   }
 }

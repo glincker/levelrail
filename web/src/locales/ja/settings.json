@@ -1313,6 +1313,22 @@
       "title": "GitHub Actions",
       "body": "プッシュでワークフローがデプロイ。保存する秘密情報は不要。",
       "action": "ワークフローを設定"
+    },
+    "quick": {
+      "title": "GitHub でサインイン",
+      "body": "App の登録は不要です。GitHub でワンタイムコードを入力します。",
+      "repos": "リポジトリを選ぶ",
+      "signIn": "サインイン",
+      "code": "あなたのコード",
+      "enter": "GitHub でコードを入力",
+      "waiting": "GitHub を待っています...",
+      "expired": "コードの期限が切れました。もう一度サインインしてください。",
+      "denied": "GitHub でサインインがキャンセルされました。",
+      "connected": "接続済み",
+      "signInAgain": "もう一度サインイン",
+      "disconnect": "接続を解除",
+      "disconnectTitle": "{{account}} の接続を解除しますか？",
+      "disconnectEffect": "このアカウントから選んだアプリは、再度サインインするまでクローンできません。"
     }
   }
 }

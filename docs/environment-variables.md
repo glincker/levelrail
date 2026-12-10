@@ -138,6 +138,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ENV_VALUE_MAX_BYTES` | [`env.value_max_bytes`](/runtime-settings#security) | `65536` |
 | `APP_FIREWALL_CONFIRM_WINDOW` | [`firewall.confirm_window`](/runtime-settings#security) | `60s` |
 | `APP_FIXIT_MAX_PER_HOUR` | [`fixit.max_per_hour`](/runtime-settings#security) | `0` |
+| `APP_GITHUB_SHARED_APP_SLUG` | [`git.github_shared_app_slug`](/runtime-settings#security) | empty |
+| `APP_GITHUB_SHARED_CLIENT_ID` | [`git.github_shared_client_id`](/runtime-settings#security) | empty |
 | `APP_GIT_LFS_HOSTS` | [`git.lfs_hosts`](/runtime-settings#security) | empty |
 | `APP_GIT_OAUTH_REFRESH_ENABLED` | [`git.oauth_refresh_enabled`](/runtime-settings#security) | `true` |
 | `APP_GIT_OAUTH_REFRESH_FAILURE_GRACE` | [`git.oauth_refresh_failure_grace`](/runtime-settings#security) | `30m` |
