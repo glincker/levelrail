@@ -5,8 +5,6 @@ import (
 	"errors"
 	"log/slog"
 	"os"
-	"os/signal"
-	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/demo"
@@ -18,7 +16,7 @@ import (
 	"github.com/glincker/levelrail/internal/version"
 )
 
-func run(logger *slog.Logger) error {
+func run(ctx context.Context, stop context.CancelFunc, logger *slog.Logger) error {
 	logger.Info("starting", slog.String("version", version.Version))
 	if demo.Enabled(os.Getenv) {
 		logger.Warn("ignoring " + demo.EnvDemoMode + ": demo mode only exists behind the demo subcommand")
@@ -31,9 +29,6 @@ func run(logger *slog.Logger) error {
 	footprint.ApplyMemoryLimit(os.Getenv, logger)
 	startPprof(logger)
 	footprint.ApplyGCPercent(os.Getenv)
-
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 
 	// A SIGKILL (for example the kernel OOM killer) skips the defer, so the next boot sees an unclean marker.
 	marker, unclean := runmarker.Begin(dataDirFromEnv(), time.Now())

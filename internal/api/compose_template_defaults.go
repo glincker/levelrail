@@ -46,7 +46,8 @@ func (rt *Router) planTemplateDefaults(ctx context.Context, appName, templateID 
 		if d.Strategy != "" {
 			d.StrategyReason = file.Services[strings.TrimPrefix(svc.Name, appName+"-")].StrategyReason
 		}
-		if recommended > 0 && (svc.Resources == nil || svc.Resources.MemoryBytes == 0) {
+		// An old limit is carried even when the catalog no longer has the template, so a rollback keeps it.
+		if templateID != "" && (svc.Resources == nil || svc.Resources.MemoryBytes == 0) {
 			old, existed := prev[svc.Name]
 			var limit int64
 			switch {
@@ -57,7 +58,7 @@ func (rt *Router) planTemplateDefaults(ctx context.Context, appName, templateID 
 						d.MemoryBytes = row.MemoryBytes
 					}
 				}
-			case !existed:
+			case !existed && recommended > 0:
 				limit = recommended * templateMemoryHeadroom
 				d.MemoryBytes = limit
 			}

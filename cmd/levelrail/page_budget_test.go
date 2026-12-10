@@ -10,6 +10,7 @@ import (
 	"net/http/cookiejar"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -220,7 +221,9 @@ func bootBudgetControlPlane(t *testing.T, fx pageBudgetFile) (string, *http.Clie
 		t.Setenv(k, v)
 	}
 	runErr := make(chan error, 1)
-	go func() { runErr <- run(slog.New(slog.NewTextHandler(io.Discard, nil))) }()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	go func() { runErr <- run(ctx, stop, slog.New(slog.NewTextHandler(io.Discard, nil))) }()
 
 	base := "http://" + addr
 	jar, err := cookiejar.New(nil)

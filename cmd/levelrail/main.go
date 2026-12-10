@@ -258,8 +258,11 @@ func main() {
 
 	// The engine is a child process, so it must not inherit the ingress sockets.
 	ingress.SealInheritedSockets(os.Getenv, os.Getpid())
-	stopEngine := startDecisionEngine(logger)
-	err := run(logger)
+	// Registered once, before the engine starts, so an early stop signal still stops the server.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	stopEngine := startDecisionEngine(ctx, logger)
+	err := run(ctx, stop, logger)
+	stop()
 	stopEngine()
 	if err != nil {
 		var refusal *downgradeRefusal
@@ -277,7 +280,7 @@ func main() {
 }
 
 // startDecisionEngine runs the optional external engine supervisor; with no engine configured it does nothing.
-func startDecisionEngine(logger *slog.Logger) func() {
+func startDecisionEngine(shutdown context.Context, logger *slog.Logger) func() {
 	cfg := core.LoadConfig(os.Getenv)
 	if cfg.Mode == core.ModeOff {
 		api.SetCoreStatusSource(func() (core.Mode, core.Status) { return core.ModeOff, core.Status{State: core.StateDisabled} })
@@ -299,10 +302,7 @@ func startDecisionEngine(logger *slog.Logger) func() {
 	})
 	ctx, cancel := context.WithCancel(context.Background())
 	// The engine must outlive the signal so draining can use it; the supervisor only learns of it.
-	signalled, stopSignal := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	// Unregister at once so a second signal keeps its default behavior.
-	context.AfterFunc(signalled, stopSignal)
-	cfg.Shutdown = signalled.Done()
+	cfg.Shutdown = shutdown.Done()
 	done := make(chan struct{})
 	go func(cfg core.Config) {
 		defer close(done)
@@ -318,7 +318,6 @@ func startDecisionEngine(logger *slog.Logger) func() {
 		s.Run(ctx)
 	}(cfg)
 	return func() {
-		stopSignal()
 		cancel()
 		<-done
 		core.Reset()
