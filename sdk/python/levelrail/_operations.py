@@ -728,6 +728,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleDenyAgentSignIn": Operation("POST", "/api/v1/agents/sign-in/requests/{user_code}/deny", True, False),
     "handleDenyDeviceAuthRequest": Operation("POST", "/api/v1/auth/device/{user_code}/deny", True, False),
     "handleDenyLoginApproval": Operation("POST", "/api/v1/auth/login-approvals/{id}/deny", True, False),
+    "handleDeployBisect": Operation("GET", "/api/v1/apps/{name}/deploys/bisect", False, False),
     "handleDeployCompose": Operation("POST", "/api/v1/apps/{name}/compose", True, False),
     "handleDeployComposeSource": Operation("POST", "/api/v1/apps/{name}/compose-source/deploy", True, False),
     "handleDeployFromCache": Operation("POST", "/api/v1/apps/{name}/deploys/from-cache", True, False),

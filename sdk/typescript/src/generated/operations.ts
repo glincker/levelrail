@@ -250,6 +250,7 @@ export const operations = {
   handleGetVulnerabilities: ["GET","/api/v1/apps/{name}/deployments/{id}/vulnerabilities",0,0],
   handleDeployHistory: ["GET","/api/v1/apps/{name}/deploys",0,0],
   handleTriggerDeploy: ["POST","/api/v1/apps/{name}/deploys",1,0],
+  handleDeployBisect: ["GET","/api/v1/apps/{name}/deploys/bisect",0,0],
   handleCompareDeploys: ["GET","/api/v1/apps/{name}/deploys/compare",0,0],
   handleDeployFromCache: ["POST","/api/v1/apps/{name}/deploys/from-cache",1,0],
   handleReleaseNotes: ["GET","/api/v1/apps/{name}/deploys/release-notes",0,0],

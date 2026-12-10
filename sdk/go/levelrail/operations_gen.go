@@ -720,6 +720,7 @@ var Operations = map[string]Operation{
 	"handleDenyAgentSignIn":                    {Method: "POST", Path: "/api/v1/agents/sign-in/requests/{user_code}/deny", HasBody: true, Stream: false},
 	"handleDenyDeviceAuthRequest":              {Method: "POST", Path: "/api/v1/auth/device/{user_code}/deny", HasBody: true, Stream: false},
 	"handleDenyLoginApproval":                  {Method: "POST", Path: "/api/v1/auth/login-approvals/{id}/deny", HasBody: true, Stream: false},
+	"handleDeployBisect":                       {Method: "GET", Path: "/api/v1/apps/{name}/deploys/bisect", HasBody: false, Stream: false},
 	"handleDeployCompose":                      {Method: "POST", Path: "/api/v1/apps/{name}/compose", HasBody: true, Stream: false},
 	"handleDeployComposeSource":                {Method: "POST", Path: "/api/v1/apps/{name}/compose-source/deploy", HasBody: true, Stream: false},
 	"handleDeployFromCache":                    {Method: "POST", Path: "/api/v1/apps/{name}/deploys/from-cache", HasBody: true, Stream: false},

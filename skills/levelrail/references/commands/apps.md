@@ -830,7 +830,7 @@ Flags:
 
 ## levelrail-cli apps deploys
 
-Subcommands: attempts, build-report, cancel, compare, failed, gate, list, logs, pin, probes, promote, receipt, release-notes, rollback-to, share, shares, show, stages, status, steps, timeline, unpin, unshare, url, wait, why
+Subcommands: attempts, bisect, build-report, cancel, compare, failed, gate, list, logs, pin, probes, promote, receipt, release-notes, rollback-to, share, shares, show, stages, status, steps, timeline, unpin, unshare, url, wait, why
 
 ```
 Usage:
@@ -839,6 +839,7 @@ Usage:
   levelrail-cli apps deploys wait <name> [deploy-id] [--timeout 10m]      block until a deploy is healthy or fails, exit 7 when it does not succeed
   levelrail-cli apps deploys explain <name> [deploy-id] [flags]          why a deploy failed, the evidence and a fix as a diff (nothing applied)
   levelrail-cli apps deploys show <name> [deploy-id] [flags]              one deploy attempt with its structured failure (newest by default)
+  levelrail-cli apps deploys bisect <name> --good ID --bad ID [flags]      suggest the next release to try to find the one that broke it
   levelrail-cli apps deploys compare <name> --from ID [--to ID] [flags]   diff two deploy attempts, or one against the current live state
   levelrail-cli apps deploys release-notes <name> --from ID [--to ID]   markdown release notes from the commits between two deploys
   levelrail-cli apps deploys receipt <name> <deploy-id> [--out file]       downloadable deploy receipt: commit, digest, approver, gate timeline

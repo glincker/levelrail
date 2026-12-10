@@ -426,6 +426,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/deploy-attempts | AbilityRead | handleListDeployAttempts |
 | GET | /api/v1/deploys/failed | AbilityRead | handleListFailedDeploys |
 | GET | /api/v1/apps/{name}/deploys/compare | AbilityRead | handleCompareDeploys |
+| GET | /api/v1/apps/{name}/deploys/bisect | AbilityRead | handleDeployBisect |
 | GET | /api/v1/apps/{name}/promote/preview | AbilityRead | handlePromotePreview |
 | POST | /api/v1/apps/{name}/promote | AbilityDeploy | handlePromoteApp |
 | GET | /api/v1/apps/{name}/deploys/{deployId}/logs | AbilityRead | handleDeployLogStream |

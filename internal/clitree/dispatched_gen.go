@@ -96,6 +96,7 @@ var DispatchedVerbs = []string{
 	"bind",
 	"binding-status",
 	"bindings",
+	"bisect",
 	"block",
 	"blueprints",
 	"bootstrap-script",

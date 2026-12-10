@@ -73,6 +73,8 @@ export function createResources(op: Bind) {
       createDeployLogShare: op("handleCreateDeployLogShare"),
       /** Delete Deploy Policy Requires `root`. DELETE /api/v1/deploy-policies/{scope}/{id} */
       deleteDeployPolicy: op("handleDeleteDeployPolicy"),
+      /** Suggests the next release to try. Requires `read`. GET /api/v1/apps/{name}/deploys/bisect */
+      deployBisect: op("handleDeployBisect"),
       /** Rebuilds the app from the local source cache without contacting the git host, so a deploy still works durin... Requires `deploy`. POST /api/v1/apps/{name}/deploys/from-cache */
       deployFromCache: op("handleDeployFromCache"),
       /** Lists an app's past deploys, newest first, with their outcome. Requires `read`. GET /api/v1/apps/{name}/deploys */

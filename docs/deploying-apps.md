@@ -258,8 +258,11 @@ levelrail-cli deployments summary
 levelrail-cli deployments watch
 levelrail-cli apps deploys list NAME
 levelrail-cli apps deploys compare NAME --from ID [--to ID]
+levelrail-cli apps deploys bisect NAME --good ID --bad ID
 levelrail-cli apps deploy NAME --image IMAGE --diff
 ```
+
+When a release broke something and you do not know which one, `apps deploys bisect` takes a deploy that worked and one that did not and names the release to try next. Roll back to it, check, then repeat with another `--good` or `--bad` (or `--skip` if it cannot be tested) until one release is left. It never deploys by itself, and the rollback keeps its usual data warning. The dashboard has the same flow under the deploy history.
 
 `apps deploy --diff` prints what the next deploy would change against the last successful one (image, ports, domains, limits, health, replicas, env keys) and exits without deploying. The same diff shows in the Deploy sheet before you confirm. Environment variable values are never shown, only which keys are added, removed or changed. The API is `GET /api/v1/apps/{name}/deploys/compare?pending=true` with an optional `image`.
 
@@ -729,6 +732,7 @@ Changing or removing an app's domain drops its route on the next ingress pass, a
 | `POST` | `/api/v1/apps/{name}/deploys` | `deploy` |
 | `GET` | `/api/v1/apps/{name}/deploys` | `read` |
 | `GET` | `/api/v1/apps/{name}/deploy-attempts` | `read` |
+| `GET` | `/api/v1/apps/{name}/deploys/bisect?good=ID&bad=ID[&skip=ID]` | `read` |
 | `GET` | `/api/v1/apps/{name}/deploys/compare?from=ID[&to=ID]` | `read` |
 | `GET` | `/api/v1/apps/{name}/deploys/{deployId}/logs` | `read` |
 | `GET` | `/api/v1/apps/{name}/deploys/{deployId}/steps` | `read` |
