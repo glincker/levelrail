@@ -98,7 +98,7 @@ func (rt *Router) fillRestoreSource(r *http.Request, targetID string, plan *cont
 	if targetID == "" || plan.Backup == nil {
 		return
 	}
-	t, err := rt.backupTargets.GetBackupTarget(r.Context(), targetID)
+	t, err := rt.userBackupTarget(r.Context(), targetID)
 	if err != nil || t.Bucket == "" {
 		return
 	}

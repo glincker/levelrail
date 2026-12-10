@@ -26,6 +26,10 @@ type Config struct {
 	MaxAttempts int
 	// HTTPClient defaults to netguard.NewClient(), which refuses internal addresses.
 	HTTPClient *http.Client
+	// PresignEndpoint signs URLs for a different, externally reachable address.
+	PresignEndpoint string
+	// NoPresign refuses presigning when nothing outside the host can reach Endpoint.
+	NoPresign bool
 }
 
 // Object is one listed key.
@@ -45,6 +49,8 @@ type ListPage struct {
 type Client struct {
 	s3     *s3.Client
 	bucket string
+	// signer builds presigned URLs; nil refuses them.
+	signer *s3.Client
 }
 
 // New builds a Client from static credentials.
@@ -81,7 +87,16 @@ func New(cfg Config) (*Client, error) {
 	if cfg.Endpoint != "" {
 		opts.BaseEndpoint = aws.String(cfg.Endpoint)
 	}
-	return &Client{s3: s3.New(opts), bucket: cfg.Bucket}, nil
+	c := &Client{s3: s3.New(opts), bucket: cfg.Bucket}
+	switch {
+	case cfg.NoPresign:
+	case cfg.PresignEndpoint != "":
+		opts.BaseEndpoint = aws.String(cfg.PresignEndpoint)
+		c.signer = s3.New(opts)
+	default:
+		c.signer = c.s3
+	}
+	return c, nil
 }
 
 // Put uploads body under key. The body must be seekable so the SDK can sign

@@ -6,13 +6,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/glincker/levelrail/internal/dbadvisor/migrationlint"
-	"github.com/glincker/levelrail/internal/deploysafety"
-	"github.com/glincker/levelrail/internal/runtimesettings"
 	"log/slog"
 	"os"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/dbadvisor/migrationlint"
+	"github.com/glincker/levelrail/internal/deploysafety"
+	"github.com/glincker/levelrail/internal/objectstore"
+	"github.com/glincker/levelrail/internal/reconcile/objectstorage"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/appsleep"
@@ -300,6 +303,8 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		}
 		controllers = append(controllers, registryreconcile.New(deps.db, registryCreds, deps.runtime, registryreconcile.WithContainerPrefix(deps.networkPrefix)))
 
+		controllers = append(controllers, newObjectStorageController(deps.db, deps.secretsManager, deps.runtime, deps.networkPrefix))
+
 		// requiredPorts matches the API's list, so the write-time refusal and this skip never disagree.
 		controllers = append(controllers, firewallreconcile.New(deps.db, firewall.New(deps.firewallRulePrefix), firewallreconcile.WithRequiredPorts(platformRequiredPorts()), firewallreconcile.WithLogger(deps.logger)))
 
@@ -413,6 +418,9 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithWakeProbe(deps.db, appsleep.ConfigFromEnv(os.Getenv).WakeProbeInterval),
 		application.WithStorageTargets(deps.db),
 		application.WithBucketBindings(deps.db),
+		application.WithObjectGateway(application.ObjectGateway{
+			NodeID: localNodeIDOf(deps), Endpoint: objectstorage.InternalEndpoint(deps.networkPrefix), Region: objectstore.BuiltinRegion,
+		}),
 		application.WithDatabaseAttachments(deps.db),
 		application.WithDatabaseScope(deps.db),
 		application.WithVaultSettings(deps.db),

@@ -367,7 +367,7 @@ var Tree = map[string]*Node{
 		"policy":     {Subs: map[string]*Node{"get": nil, "set": nil}},
 		"hsts":       {Subs: map[string]*Node{"status": nil, "enable": nil, "disable": nil}},
 		"advisories": {Subs: map[string]*Node{"list": nil, "match": nil, "refresh": nil}}}},
-	"storage": {Subs: map[string]*Node{"providers": nil, "list": nil, "add": nil, "test": nil, "delete": nil,
+	"storage": {Subs: map[string]*Node{"builtin": {Subs: map[string]*Node{"status": nil, "enable": nil, "disable": nil}}, "providers": nil, "list": nil, "add": nil, "test": nil, "delete": nil,
 		"destinations": {Subs: map[string]*Node{"ls": nil, "add": nil, "test": nil, "default": {Subs: map[string]*Node{"set": nil, "clear": nil}}}},
 		"buckets":      {Subs: map[string]*Node{"list": nil, "create": nil, "update": nil, "delete": nil, "bind": nil, "unbind": nil, "usage": nil, "ls": nil, "put": nil, "get": nil, "rm": nil, "presign": nil, "sweep": nil}}}},
 	"logs":                 {Subs: map[string]*Node{"access": nil, "usage": nil, "archive": {Subs: map[string]*Node{"set": nil, "status": nil, "remove": nil}}, "dump": nil, "ls": nil, "fetch": nil, "query": nil, "search": nil, "failure": nil, "signatures": nil, "alert-from": nil, "saved": {Subs: map[string]*Node{"list": nil, "create": nil, "run": nil, "delete": nil}}}},

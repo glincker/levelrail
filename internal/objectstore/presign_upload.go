@@ -39,7 +39,10 @@ func (c *Client) PresignUpload(ctx context.Context, req UploadRequest) (Presigne
 	if req.ContentType == "" || strings.ContainsAny(req.ContentType, "\r\n") {
 		return PresignedUpload{}, errors.New("objectstore: presign upload needs a valid content type")
 	}
-	out, err := s3.NewPresignClient(c.s3).PresignPutObject(ctx, &s3.PutObjectInput{
+	if c.signer == nil {
+		return PresignedUpload{}, ErrNoPublicEndpoint
+	}
+	out, err := s3.NewPresignClient(c.signer).PresignPutObject(ctx, &s3.PutObjectInput{
 		Bucket:        aws.String(c.bucket),
 		Key:           aws.String(req.Key),
 		ContentType:   aws.String(req.ContentType),

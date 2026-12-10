@@ -29,6 +29,11 @@ type StorageBucket struct {
 	CreatedAt     string
 	// Purpose is StorageBucketPurposeApp or StorageBucketPurposeAssets.
 	Purpose string
+	// BackendBucket is the gateway bucket name, empty for a prefix bucket on a connected destination.
+	BackendBucket string
+	State         string
+	StateReason   string
+	Purge         bool
 }
 
 // Storage bucket purposes: app buckets bind to apps, asset buckets serve files (ADR 044).
@@ -46,21 +51,25 @@ type StorageBucketBinding struct {
 
 const storageBucketCols = `id, name, target_id, prefix, public, quota_bytes, lifecycle_days, last_swept_at, created_at, purpose`
 
+const storageBucketSelectCols = storageBucketCols + `, backend_bucket, state, state_reason, purge`
+
 func isStorageBucketConflict(err error) bool {
 	return strings.Contains(err.Error(), "UNIQUE constraint failed")
 }
 
 func scanStorageBucket(sc rowScanner) (StorageBucket, error) {
 	var b StorageBucket
-	var public int
-	err := sc.Scan(&b.ID, &b.Name, &b.TargetID, &b.Prefix, &public, &b.QuotaBytes, &b.LifecycleDays, &b.LastSweptAt, &b.CreatedAt, &b.Purpose)
-	b.Public = public != 0
+	var public, purge int
+	err := sc.Scan(&b.ID, &b.Name, &b.TargetID, &b.Prefix, &public, &b.QuotaBytes, &b.LifecycleDays, &b.LastSweptAt, &b.CreatedAt, &b.Purpose,
+		&b.BackendBucket, &b.State, &b.StateReason, &purge)
+	b.Public, b.Purge = public != 0, purge != 0
 	return b, err
 }
 
 // CreateStorageBucket inserts b, stamping CreatedAt.
 func (db *DB) CreateStorageBucket(ctx context.Context, b StorageBucket) (StorageBucket, error) {
 	b.CreatedAt = time.Now().UTC().Format(time.RFC3339)
+	b.State = BucketStateReady
 	if b.Purpose == "" {
 		b.Purpose = StorageBucketPurposeApp
 	}
@@ -78,7 +87,7 @@ func (db *DB) CreateStorageBucket(ctx context.Context, b StorageBucket) (Storage
 
 // GetStorageBucket returns one bucket by id.
 func (db *DB) GetStorageBucket(ctx context.Context, id string) (StorageBucket, error) {
-	b, err := scanStorageBucket(db.QueryRowContext(ctx, `SELECT `+storageBucketCols+` FROM storage_buckets WHERE id = ?`, id))
+	b, err := scanStorageBucket(db.QueryRowContext(ctx, `SELECT `+storageBucketSelectCols+` FROM storage_buckets WHERE id = ?`, id))
 	if errors.Is(err, sql.ErrNoRows) {
 		return StorageBucket{}, ErrStorageBucketNotFound
 	}
@@ -99,7 +108,7 @@ func (db *DB) ListStorageBucketsByPurpose(ctx context.Context, purpose string) (
 }
 
 func (db *DB) listStorageBuckets(ctx context.Context, purpose string) ([]StorageBucket, error) {
-	q := `SELECT ` + storageBucketCols + ` FROM storage_buckets`
+	q := `SELECT ` + storageBucketSelectCols + ` FROM storage_buckets`
 	var args []any
 	if purpose != "" {
 		q += ` WHERE purpose = ?`
@@ -182,7 +191,7 @@ func (db *DB) UnbindStorageBucket(ctx context.Context, bucketID, appName string)
 
 // ListStorageBucketBindings returns bindings for one app, or for every app when appName is empty.
 func (db *DB) ListStorageBucketBindings(ctx context.Context, appName string) ([]StorageBucketBinding, error) {
-	q := `SELECT b.id, b.name, b.target_id, b.prefix, b.public, b.quota_bytes, b.lifecycle_days, b.last_swept_at, b.created_at, b.purpose, l.app_name, l.env_prefix
+	q := `SELECT b.id, b.name, b.target_id, b.prefix, b.public, b.quota_bytes, b.lifecycle_days, b.last_swept_at, b.created_at, b.purpose, b.backend_bucket, b.state, b.state_reason, b.purge, l.app_name, l.env_prefix
 		FROM storage_bucket_bindings l JOIN storage_buckets b ON b.id = l.bucket_id`
 	var args []any
 	if appName != "" {
@@ -197,12 +206,13 @@ func (db *DB) ListStorageBucketBindings(ctx context.Context, appName string) ([]
 	var out []StorageBucketBinding
 	for rows.Next() {
 		var l StorageBucketBinding
-		var public int
+		var public, purge int
 		b := &l.Bucket
-		if err := rows.Scan(&b.ID, &b.Name, &b.TargetID, &b.Prefix, &public, &b.QuotaBytes, &b.LifecycleDays, &b.LastSweptAt, &b.CreatedAt, &b.Purpose, &l.AppName, &l.EnvPrefix); err != nil {
+		if err := rows.Scan(&b.ID, &b.Name, &b.TargetID, &b.Prefix, &public, &b.QuotaBytes, &b.LifecycleDays, &b.LastSweptAt, &b.CreatedAt, &b.Purpose,
+			&b.BackendBucket, &b.State, &b.StateReason, &purge, &l.AppName, &l.EnvPrefix); err != nil {
 			return nil, fmt.Errorf("store: scan storage bucket binding: %w", err)
 		}
-		b.Public = public != 0
+		b.Public, b.Purge = public != 0, purge != 0
 		out = append(out, l)
 	}
 	return out, rows.Err()
