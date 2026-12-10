@@ -2,7 +2,8 @@
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/levelrail-lockup-dark.svg"><img src="docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
 <p><strong>Stable, powerful, lightweight, self-hosted: git push to production on your own server.</strong><br>
 A self-hosted deployment platform that idles at 223 MB of RAM (1 vCPU Ampere A1 VM, <a href="docs/performance.md">measured</a> 2026-11-18). One Go binary gives you 660+ one-click apps, free HTTPS, databases, previews and instant rollbacks.</p>
-<p><a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/badge/%E2%AD%90_Star_Levelrail_on_GitHub-1f2328?style=for-the-badge&logo=github" alt="Star Levelrail on GitHub" height="36"></a></p>
+<p><a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/badge/%E2%AD%90_Star_Levelrail_on_GitHub-1f2328?style=for-the-badge&logo=github" alt="Star Levelrail on GitHub" height="36"></a>
+  <a href="https://alternativeto.net/software/levelrail/about/?utm_source=badge&amp;utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" alt="Levelrail | AlternativeTo" height="36"></a></p>
 <p><code>brew install levelrail</code> &middot; <a href="#install"><b>Install</b></a> &middot; <a href="https://demo.levelrail.com"><b>Try the live demo</b></a></p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub stars"></a>
