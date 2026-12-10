@@ -77,15 +77,21 @@ func (s *Supervisor) Run(ctx context.Context) {
 	}
 	backoff, restarts := s.cfg.BackoffBase, 0
 	for ctx.Err() == nil {
+		if s.shuttingDown() {
+			// No restart, but the live client stays until ctx ends.
+			<-ctx.Done()
+			break
+		}
 		began := time.Now()
 		err := s.runOnce(ctx, restarts)
 		// A shutdown signal can stop the engine a moment before ctx is cancelled.
 		select {
 		case <-ctx.Done():
+		case <-s.cfg.Shutdown:
 		case <-time.After(shutdownSettle):
 		}
-		if ctx.Err() != nil {
-			break
+		if ctx.Err() != nil || s.shuttingDown() {
+			continue
 		}
 		s.logFailure(err)
 		if time.Since(began) > s.cfg.BackoffMax {
@@ -94,6 +100,7 @@ func (s *Supervisor) Run(ctx context.Context) {
 		restarts++
 		select {
 		case <-ctx.Done():
+		case <-s.cfg.Shutdown:
 		case <-time.After(backoff):
 		}
 		backoff = min(backoff*2, s.cfg.BackoffMax)
@@ -103,6 +110,15 @@ func (s *Supervisor) Run(ctx context.Context) {
 		s.current.SetUp(false)
 	}
 	s.mu.Unlock()
+}
+
+func (s *Supervisor) shuttingDown() bool {
+	select {
+	case <-s.cfg.Shutdown:
+		return true
+	default:
+		return false
+	}
 }
 
 func (s *Supervisor) logFailure(err error) {

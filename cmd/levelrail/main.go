@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/api"
@@ -296,6 +298,11 @@ func startDecisionEngine(logger *slog.Logger) func() {
 		return cfg.Mode, core.Status{State: core.StateAbsent}
 	})
 	ctx, cancel := context.WithCancel(context.Background())
+	// The engine must outlive the signal so draining can use it; the supervisor only learns of it.
+	signalled, stopSignal := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	// Unregister at once so a second signal keeps its default behavior.
+	context.AfterFunc(signalled, stopSignal)
+	cfg.Shutdown = signalled.Done()
 	done := make(chan struct{})
 	go func(cfg core.Config) {
 		defer close(done)
@@ -311,6 +318,7 @@ func startDecisionEngine(logger *slog.Logger) func() {
 		s.Run(ctx)
 	}(cfg)
 	return func() {
+		stopSignal()
 		cancel()
 		<-done
 		core.Reset()

@@ -45,6 +45,8 @@ type Config struct {
 	Key            *ecdsa.PublicKey
 	// ChildEnv is extra environment for the child, set by tests only.
 	ChildEnv []string
+	// Shutdown closes on the stop signal, ahead of ctx, so an engine exit is not treated as a crash.
+	Shutdown <-chan struct{}
 }
 
 // LoadConfig reads the seeds from getenv; invalid values fall back to the defaults.

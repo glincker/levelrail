@@ -340,6 +340,33 @@ func TestSupervisorQuietWhenEngineExitsDuringShutdown(t *testing.T) {
 	}
 }
 
+func TestSupervisorNoRestartAfterShutdownSignal(t *testing.T) {
+	key := newKey(t)
+	t.Cleanup(core.Reset)
+	var logs bytes.Buffer
+	marker := filepath.Join(shortDir(t), "crashed")
+	cfg := testConfig(signedEngine(t, key), key, envCrash+"="+marker)
+	signalled := make(chan struct{})
+	cfg.Shutdown = signalled
+	sup := core.NewSupervisor(cfg, shortDir(t), slog.New(slog.NewTextHandler(&logs, nil)))
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { sup.Run(ctx); close(done) }()
+	waitState(t, sup, core.StateReady)
+	close(signalled)
+	// Longer than the settle and backoff: the context is still live, as while draining.
+	select {
+	case <-done:
+		t.Fatal("supervisor returned before its context ended")
+	case <-time.After(1500 * time.Millisecond):
+	}
+	cancel()
+	<-done
+	if strings.Contains(logs.String(), "stopped; restarting") {
+		t.Fatalf("shutdown reported as a crash: %s", logs.String())
+	}
+}
+
 func TestSupervisorDoesNothingWithoutEngine(t *testing.T) {
 	sup := core.NewSupervisor(core.LoadConfig(func(string) string { return "" }), t.TempDir(), slog.New(slog.NewTextHandler(io.Discard, nil)))
 	sup.Run(context.Background())
