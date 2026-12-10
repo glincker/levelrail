@@ -47,10 +47,16 @@ Under the hood: an open source (Apache 2.0) platform as a service (PaaS) in one 
 
 <table>
   <tr>
-    <td align="center" width="25%"><strong>1</strong><br />Go binary</td>
-    <td align="center" width="25%"><strong>223 MB</strong><br /><a href="docs/performance.md">RAM at idle</a></td>
     <td align="center" width="25%"><strong>660+</strong><br />one-click apps</td>
-    <td align="center" width="25%"><strong>259</strong><br />MCP tools</td>
+    <td align="center" width="25%"><strong>13</strong><br />database engines</td>
+    <td align="center" width="25%"><strong>259</strong><br />MCP tools for AI agents</td>
+    <td align="center" width="25%"><strong>8</strong><br />dashboard languages</td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><strong>1</strong><br />Go binary to install</td>
+    <td align="center" width="25%"><strong>223 MB</strong><br /><a href="docs/performance.md">RAM at idle</a></td>
+    <td align="center" width="25%"><strong>1.2 s</strong><br /><a href="docs/sleep-when-idle.md">wake from sleep</a></td>
+    <td align="center" width="25%"><strong>$0</strong><br />per seat, Apache 2.0</td>
   </tr>
 </table>
 
