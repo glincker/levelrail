@@ -28,6 +28,7 @@ const (
 	EnvRetryAfter        = "APP_INGRESS_UNAVAILABLE_RETRY_AFTER"
 	EnvGracePeriod       = "APP_INGRESS_GRACE_PERIOD"
 	EnvStreamCloseDelay  = "APP_INGRESS_STREAM_CLOSE_DELAY"
+	EnvReloadDrain       = "APP_INGRESS_RELOAD_DRAIN"
 )
 
 // Hardening is the edge policy applied to every proxied route and to the shared
@@ -58,6 +59,9 @@ type Hardening struct {
 	// proxy handler after a config reload; Caddy closes them at once by default,
 	// and every app route reloads whenever any app changes. Zero restores that.
 	StreamCloseDelay time.Duration
+	// ReloadDrain caps how long a config load holds new connections while just
+	// accepted ones send their request. Zero loads at once and can drop them.
+	ReloadDrain time.Duration
 	// BrandName and DocsURL label the diagnostic page for unmatched hosts and
 	// backendless apps; both come from the brand layer.
 	BrandName string
@@ -120,6 +124,7 @@ func DefaultHardening() Hardening {
 		FailDuration:      5 * time.Second,
 		RetryAfterSeconds: 5,
 		StreamCloseDelay:  24 * time.Hour,
+		ReloadDrain:       time.Second,
 	}
 }
 
@@ -140,6 +145,7 @@ func HardeningFromEnv(getenv func(string) string) (Hardening, error) {
 		{EnvFailDuration, &h.FailDuration},
 		{EnvGracePeriod, &h.GracePeriod},
 		{EnvStreamCloseDelay, &h.StreamCloseDelay},
+		{EnvReloadDrain, &h.ReloadDrain},
 	}
 	for _, d := range durations {
 		raw := strings.TrimSpace(getenv(d.env))
