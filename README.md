@@ -313,7 +313,7 @@ On macOS use `shasum -a 256 -c -` instead of `sha256sum -c -`. `checksums.txt` i
 
 </details>
 
-## Quickstart
+<h2 align="center">Quickstart</h2>
 
 You need a Linux server (amd64 or arm64) with systemd and root. Levelrail runs apps in containers: the installer uses the Docker or Podman already on the host and installs Docker only if neither is found. Open ports 80 and 443. Install first with one of the options in [Install](#install).
 
@@ -329,7 +329,7 @@ If something fails, run `levelrail-cli doctor` and see [Installing](docs/install
 
 Want a look first? [Try the live demo](https://demo.levelrail.com), a hosted read-only demo of the dashboard with fictional data ([how it runs](docs/run-a-read-only-demo.md)).
 
-## Where you can use it
+<h2 align="center">Where you can use it</h2>
 
 | Surface | Start | Docs |
 | --- | --- | --- |
@@ -368,35 +368,24 @@ Then run `levelrail-cli doctor` and `levelrail-cli status` and report anything t
 Do not write any token or password to a file or into this chat.
 ```
 
-## Production ready, with receipts
-
-| Claim | Evidence |
-| --- | --- |
-| Evidence for each feature | [Feature status](docs/feature-status.md) |
-| Survives failures | [Resilience](docs/resilience.md) |
-| Measured, not promised | [Benchmarks](docs/benchmarks.md) |
-| Tested against real containers | [CI](.github/workflows/ci.yml) and [`test/e2e`](test/e2e) |
-| Signed releases | [Verify them](docs/installing.md#verifying-release-binaries) |
-
-## What sets Levelrail apart
+<h2 align="center">Production ready, with receipts</h2>
 
 Each claim links to the page that backs it.
 
-| What you get | Evidence |
+| Claim | Evidence |
 | --- | --- |
-| A control plane that idles at 223 MB of RAM (1 vCPU Ampere A1 VM, measured 2026-11-18), in one Go binary | [Performance](docs/performance.md), [Benchmarks](docs/benchmarks.md) |
-| Sleep when idle with measured savings: about 1.2 s to wake (2 vCPU host, nginx class images), cached pages answer while asleep | [Sleep when idle](docs/sleep-when-idle.md) |
-| A built-in Cloudflare Tunnel, so you can publish with no open inbound port | [Cloudflare Tunnel](docs/cloudflare-tunnel.md) |
-| `git push` to your own server over HTTPS, no provider, webhook or SSH key | [Deploy with git push](docs/git-push-deploy.md) |
-| Pinned-image rollback, readiness-gated rollouts and automatic rollback on a post-deploy watch | [Deploy safety](docs/deploy-safety.md) |
-| Backups that are verified, with restore drills into a scratch resource | [Prove your backups work](docs/prove-your-backups-work.md), [Backups and storage](docs/backups-and-storage.md) |
-| A hash-chained audit log you can verify, filter and export | [Audit log](docs/audit-log.md) |
-| A node agent that dials out to the control plane over mTLS, so managed nodes need no inbound ports | [Architecture](docs/architecture.md), [Multi-node](docs/multi-node.md) |
-| An MCP server with ability-scoped tools and confirm-gated writes, never in the reconcile path | [MCP](docs/mcp.md), [Tool surface](docs/mcp-tool-surface.md) |
+| Releases are health checked, rolled back automatically and pinned by image | [Deploy safety](docs/deploy-safety.md), [Resilience](docs/resilience.md) |
+| Backups are verified, with restore drills into a scratch resource | [Prove your backups work](docs/prove-your-backups-work.md), [Backups and storage](docs/backups-and-storage.md) |
+| Every change lands in a hash-chained audit log you can verify and export | [Audit log](docs/audit-log.md) |
+| Node agents dial out over mTLS, so managed nodes need no inbound ports | [Architecture](docs/architecture.md), [Multi-node](docs/multi-node.md) |
+| Coding agents get ability-scoped tools and confirm-gated writes | [MCP](docs/mcp.md), [Tool surface](docs/mcp-tool-surface.md) |
+| Memory and wake times are measured, not promised | [Performance](docs/performance.md), [Benchmarks](docs/benchmarks.md) |
+| Every feature states its maturity | [Feature status](docs/feature-status.md) |
+| Tested against real containers, with signed releases | [CI](.github/workflows/ci.yml), [`test/e2e`](test/e2e), [Verify a release](docs/installing.md#verifying-release-binaries) |
 
 Moving from another platform: [Migrate to Levelrail](docs/migrate-to-levelrail.md). Architecture notes: [Comparison](docs/comparison.md).
 
-## Questions people ask
+<h2 align="center">Questions people ask</h2>
 
 ### Is it an alternative to Coolify, Dokku or Dokploy?
 
@@ -422,21 +411,21 @@ Yes. Paste a token into the built-in [Cloudflare Tunnel](docs/cloudflare-tunnel.
 
 It can use existing Kubernetes clusters as deploy targets and create nodes on cloud accounts you already have. [Feature status](docs/feature-status.md) shows where each feature stands.
 
-## Community
+<h2 align="center">Community</h2>
 
 [Discussions](https://github.com/glincker/levelrail/discussions) &middot; [Issues](https://github.com/glincker/levelrail/issues) &middot; [Discord](https://discord.gg/Ar5pcaZB99) &middot; [support@levelrail.com](mailto:support@levelrail.com) &middot; [Security policy](.github/SECURITY.md)
 
 If Levelrail saves you a weekend, a [star](https://github.com/glincker/levelrail) helps other self-hosters find it.
 
-## Star history
+<h2 align="center">Star history</h2>
 
 <a href="https://star-history.com/#glincker/levelrail&Date"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=glincker/levelrail&type=Date&theme=dark"><img alt="Star history chart for glincker/levelrail" src="https://api.star-history.com/svg?repos=glincker/levelrail&type=Date" width="640"></picture></a>
 
-## Contributors
+<h2 align="center">Contributors</h2>
 
 <a href="https://github.com/glincker/levelrail/graphs/contributors"><img alt="Levelrail contributors" src="https://contrib.rocks/image?repo=glincker/levelrail"></a>
 
-## License
+<h2 align="center">License</h2>
 
 Apache 2.0, see [LICENSE](LICENSE). Levelrail is built and maintained by [GLINR Studios](https://glinr.com) (Gagan Singh, aka GDS K S), who also make [theSVG](https://thesvg.org). Contributions are welcome, see [CONTRIBUTING](.github/CONTRIBUTING.md). The Levelrail name and logos are trademarks of GLINR Studios, and anything built on the code must keep the [NOTICE](NOTICE) and credit Levelrail, see [TRADEMARK.md](TRADEMARK.md).
 
