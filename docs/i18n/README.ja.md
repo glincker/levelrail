@@ -1,19 +1,9 @@
-<!-- translated-from: README.md blob:65d2eb462c7ddd25e638306fe8540b595c837a6a lang:ja -->
+<!-- translated-from: README.md blob:5b1329301c910f01f0702b564dd243bf73da13d9 lang:ja -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="44"></picture></a></p>
 <h3>Levelrail：オープンソースのセルフホスト型 PaaS、Vercel と Coolify の代替</h3>
 <p><strong>自分のサーバー上に、自分だけのクラウドを。アプリ、データベース、AI ツールを git push 一回で公開できます。</strong><br>
-git push デプロイ、無料の HTTPS、マネージドデータベース、プレビュー環境、即時ロールバック、660+ のワンクリックアプリを備えたオープンソースの PaaS です。アイドル時の RAM 使用量が 223 MB の軽量な Go 製単一バイナリで動きます。</p>
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail：あなたのサーバー、あなた自身のクラウド。自分で所有するサーバーで Web サイト、アプリ、データベースを運用" width="880"></a></p>
-
-<p>Linux にサーバーをインストールします：</p>
-
-```sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
-  sudo sh install.sh
-```
-
-<p><a href="#インストール"><b>インストール</b></a> &middot; <a href="https://demo.levelrail.com"><b>ライブデモを試す</b></a></p>
+無料の HTTPS、マネージドデータベース、プレビュー環境、ロールバック、660+ のワンクリックアプリを、1 つの Go 製バイナリで。</p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub スター数"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fglincker%2Flevelrail%2Fstats%2Flatest.json&amp;query=%24.downloads_total&amp;label=downloads&amp;color=2f6feb" alt="総ダウンロード数"></a>
@@ -30,10 +20,19 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
   <a href="../../docs/faq.md">FAQ</a> &middot;
   <a href="../../docs/roadmap.md">ロードマップ</a> &middot;
   <a href="https://github.com/glincker/levelrail/discussions">ディスカッション</a>
-</p>
+<br>
 <!-- i18n-nav:start -->
-<p><a href="../../README.md">English</a> &middot; <a href="README.zh-Hans.md">简体中文</a> &middot; <a href="README.es.md">Español</a> &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; <a href="README.de.md">Deutsch</a> &middot; <a href="README.fr.md">Français</a> &middot; 日本語 &middot; <a href="README.ru.md">Русский</a></p>
+<sub><a href="../../README.md">English</a> &middot; <a href="README.zh-Hans.md">简体中文</a> &middot; <a href="README.es.md">Español</a> &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; <a href="README.de.md">Deutsch</a> &middot; <a href="README.fr.md">Français</a> &middot; 日本語 &middot; <a href="README.ru.md">Русский</a></sub>
 <!-- i18n-nav:end -->
+</p>
+
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail：あなたのサーバー、あなた自身のクラウド。自分で所有するサーバーで Web サイト、アプリ、データベースを運用" width="720"></a></p>
+
+<p><b>Linux にサーバーをインストール</b>、または<a href="https://demo.levelrail.com">ライブデモを試す</a>：</p>
+```sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
+  sudo sh install.sh
+```
 </div>
 
 > この翻訳は AI によって生成されており、誤りが含まれている可能性があります。修正を歓迎します：[docs/i18n/README.md](README.md) を参照してください。

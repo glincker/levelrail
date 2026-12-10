@@ -1,19 +1,9 @@
-<!-- translated-from: README.md blob:65d2eb462c7ddd25e638306fe8540b595c837a6a lang:zh-Hans -->
+<!-- translated-from: README.md blob:5b1329301c910f01f0702b564dd243bf73da13d9 lang:zh-Hans -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="GLINR Studios 出品的 Levelrail" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="GLINR Studios 出品的 Levelrail" height="44"></picture></a></p>
 <h3>Levelrail：开源自托管 PaaS，Vercel 和 Coolify 的替代方案</h3>
 <p><strong>在你自己的服务器上拥有自己的云：一次 git push 即可发布应用、数据库和 AI 工具。</strong><br>
-开源 PaaS，提供 git push 部署、免费 HTTPS、托管数据库、预览环境、即时回滚和 660+ 个一键应用，全部来自一个空闲时占用 223 MB 内存的轻量级 Go 二进制文件。</p>
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail：你的服务器，你自己的云。网站、应用和数据库都运行在你自己的服务器上" width="880"></a></p>
-
-<p>在 Linux 上安装服务器：</p>
-
-```sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
-  sudo sh install.sh
-```
-
-<p><a href="#安装"><b>安装</b></a> &middot; <a href="https://demo.levelrail.com"><b>试用在线演示</b></a></p>
+免费 HTTPS、托管数据库、预览环境、回滚，以及 660+ 个一键应用，全部在一个 Go 二进制文件中。</p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub 星标"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fglincker%2Flevelrail%2Fstats%2Flatest.json&amp;query=%24.downloads_total&amp;label=downloads&amp;color=2f6feb" alt="总下载量"></a>
@@ -30,10 +20,19 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
   <a href="../../docs/faq.md">FAQ</a> &middot;
   <a href="../../docs/roadmap.md">路线图</a> &middot;
   <a href="https://github.com/glincker/levelrail/discussions">讨论区</a>
-</p>
+<br>
 <!-- i18n-nav:start -->
-<p><a href="../../README.md">English</a> &middot; 简体中文 &middot; <a href="README.es.md">Español</a> &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; <a href="README.de.md">Deutsch</a> &middot; <a href="README.fr.md">Français</a> &middot; <a href="README.ja.md">日本語</a> &middot; <a href="README.ru.md">Русский</a></p>
+<sub><a href="../../README.md">English</a> &middot; 简体中文 &middot; <a href="README.es.md">Español</a> &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; <a href="README.de.md">Deutsch</a> &middot; <a href="README.fr.md">Français</a> &middot; <a href="README.ja.md">日本語</a> &middot; <a href="README.ru.md">Русский</a></sub>
 <!-- i18n-nav:end -->
+</p>
+
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail：你的服务器，你自己的云。网站、应用和数据库都运行在你自己的服务器上" width="720"></a></p>
+
+<p><b>在 Linux 上安装服务器</b>，或<a href="https://demo.levelrail.com">试用在线演示</a>：</p>
+```sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
+  sudo sh install.sh
+```
 </div>
 
 > 本译文由 AI 生成，可能存在错误，欢迎指正：请参阅 [docs/i18n/README.md](README.md)。

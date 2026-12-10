@@ -1,24 +1,9 @@
-<!-- translated-from: README.md blob:65d2eb462c7ddd25e638306fe8540b595c837a6a lang:es -->
+<!-- translated-from: README.md blob:5b1329301c910f01f0702b564dd243bf73da13d9 lang:es -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail de GLINR Studios" height="72"></picture></a></p>
-
-> This translation was generated with AI and may contain mistakes. Corrections are welcome: see [docs/i18n/README.md](README.md).
->
-> Esta traducción fue generada con IA y puede contener errores. Las correcciones son bienvenidas: consulta [docs/i18n/README.md](README.md).
-
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail de GLINR Studios" height="44"></picture></a></p>
 <h3>Levelrail: PaaS autoalojado de código abierto, una alternativa a Vercel y Coolify</h3>
 <p><strong>Tu propia nube, en tus propios servidores: publica apps, bases de datos y herramientas de IA con un solo git push.</strong><br>
-PaaS de código abierto con despliegues por git push, HTTPS gratuito, bases de datos gestionadas, entornos de vista previa, rollbacks instantáneos y más de 660 apps de un clic, desde un binario ligero de Go que consume en reposo 223 MB de RAM.</p>
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail: tu servidor, tu propia nube. Sitios web, aplicaciones y bases de datos en servidores que son tuyos" width="880"></a></p>
-
-<p>Instala el servidor en Linux:</p>
-
-```sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
-  sudo sh install.sh
-```
-
-<p><a href="#instalar"><b>Instalar</b></a> &middot; <a href="https://demo.levelrail.com"><b>Prueba la demo en vivo</b></a></p>
+HTTPS gratuito, bases de datos gestionadas, entornos de vista previa, rollbacks y más de 660 apps de un clic en un solo binario de Go.</p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="Estrellas en GitHub"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fglincker%2Flevelrail%2Fstats%2Flatest.json&amp;query=%24.downloads_total&amp;label=downloads&amp;color=2f6feb" alt="Descargas totales"></a>
@@ -35,11 +20,24 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
   <a href="../../docs/faq.md">FAQ</a> &middot;
   <a href="../../docs/roadmap.md">Hoja de ruta</a> &middot;
   <a href="https://github.com/glincker/levelrail/discussions">Discusiones</a>
-</p>
+<br>
 <!-- i18n-nav:start -->
-<p><a href="../../README.md">English</a> &middot; <a href="README.zh-Hans.md">简体中文</a> &middot; Español &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; <a href="README.de.md">Deutsch</a> &middot; <a href="README.fr.md">Français</a> &middot; <a href="README.ja.md">日本語</a> &middot; <a href="README.ru.md">Русский</a></p>
+<sub><a href="../../README.md">English</a> &middot; <a href="README.zh-Hans.md">简体中文</a> &middot; Español &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; <a href="README.de.md">Deutsch</a> &middot; <a href="README.fr.md">Français</a> &middot; <a href="README.ja.md">日本語</a> &middot; <a href="README.ru.md">Русский</a></sub>
 <!-- i18n-nav:end -->
+</p>
+
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail: tu servidor, tu propia nube. Sitios web, aplicaciones y bases de datos en servidores que son tuyos" width="720"></a></p>
+
+<p><b>Instala el servidor en Linux</b>, o <a href="https://demo.levelrail.com">prueba la demo en vivo</a>:</p>
+```sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
+  sudo sh install.sh
+```
 </div>
+
+> This translation was generated with AI and may contain mistakes. Corrections are welcome: see [docs/i18n/README.md](README.md).
+>
+> Esta traducción fue generada con IA y puede contener errores. Las correcciones son bienvenidas: consulta [docs/i18n/README.md](README.md).
 
 ## Un vistazo rápido al panel
 

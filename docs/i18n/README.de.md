@@ -1,22 +1,9 @@
-<!-- translated-from: README.md blob:65d2eb462c7ddd25e638306fe8540b595c837a6a lang:de -->
+<!-- translated-from: README.md blob:5b1329301c910f01f0702b564dd243bf73da13d9 lang:de -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail von GLINR Studios" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail von GLINR Studios" height="44"></picture></a></p>
 <h3>Levelrail: selbst gehostete Open-Source-PaaS, eine Alternative zu Vercel und Coolify</h3>
-
-> This translation was generated with AI and may contain mistakes. Corrections are welcome: see [docs/i18n/README.md](README.md).
-
 <p><strong>Deine eigene Cloud auf deinen eigenen Servern: Apps, Datenbanken und KI-Tools mit einem Git push ausliefern.</strong><br>
-Open-Source-PaaS mit Deployments per Git push, kostenlosem HTTPS, verwalteten Datenbanken, Preview-Umgebungen, sofortigen Rollbacks und 660+ Ein-Klick-Apps, aus einem schlanken Go-Binary, das im Leerlauf 223 MB RAM braucht.</p>
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail: dein Server, deine eigene Cloud. Websites, Apps und Datenbanken auf Servern, die dir gehören" width="880"></a></p>
-
-<p>Installiere den Server unter Linux:</p>
-
-```sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
-  sudo sh install.sh
-```
-
-<p><a href="#installation"><b>Installieren</b></a> &middot; <a href="https://demo.levelrail.com"><b>Live-Demo ausprobieren</b></a></p>
+Kostenloses HTTPS, verwaltete Datenbanken, Vorschau-Umgebungen, Rollbacks und 660+ Ein-Klick-Apps in einem Go-Binary.</p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub-Sterne"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fglincker%2Flevelrail%2Fstats%2Flatest.json&amp;query=%24.downloads_total&amp;label=downloads&amp;color=2f6feb" alt="Downloads insgesamt"></a>
@@ -33,11 +20,22 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
   <a href="../../docs/faq.md">FAQ</a> &middot;
   <a href="../../docs/roadmap.md">Roadmap</a> &middot;
   <a href="https://github.com/glincker/levelrail/discussions">Discussions</a>
-</p>
+<br>
 <!-- i18n-nav:start -->
-<p><a href="../../README.md">English</a> &middot; <a href="README.zh-Hans.md">简体中文</a> &middot; <a href="README.es.md">Español</a> &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; Deutsch &middot; <a href="README.fr.md">Français</a> &middot; <a href="README.ja.md">日本語</a> &middot; <a href="README.ru.md">Русский</a></p>
+<sub><a href="../../README.md">English</a> &middot; <a href="README.zh-Hans.md">简体中文</a> &middot; <a href="README.es.md">Español</a> &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; Deutsch &middot; <a href="README.fr.md">Français</a> &middot; <a href="README.ja.md">日本語</a> &middot; <a href="README.ru.md">Русский</a></sub>
 <!-- i18n-nav:end -->
+</p>
+
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail: dein Server, deine eigene Cloud. Websites, Apps und Datenbanken auf Servern, die dir gehören" width="720"></a></p>
+
+<p><b>Installiere den Server unter Linux</b> oder <a href="https://demo.levelrail.com">probiere die Live-Demo aus</a>:</p>
+```sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
+  sudo sh install.sh
+```
 </div>
+
+> This translation was generated with AI and may contain mistakes. Corrections are welcome: see [docs/i18n/README.md](README.md).
 
 ## Ein kurzer Blick auf das Dashboard
 

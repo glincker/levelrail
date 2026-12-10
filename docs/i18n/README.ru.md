@@ -1,21 +1,9 @@
-<!-- translated-from: README.md blob:65d2eb462c7ddd25e638306fe8540b595c837a6a lang:ru -->
+<!-- translated-from: README.md blob:5b1329301c910f01f0702b564dd243bf73da13d9 lang:ru -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail от GLINR Studios" height="72"></picture></a></p>
-
-> Этот перевод выполнен с помощью ИИ и может содержать ошибки. Исправления приветствуются: см. [docs/i18n/README.md](README.md).
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail от GLINR Studios" height="44"></picture></a></p>
 <h3>Levelrail: самохостируемая PaaS с открытым исходным кодом, альтернатива Vercel и Coolify</h3>
 <p><strong>Ваше собственное облако на ваших серверах: разворачивайте приложения, базы данных и ИИ-инструменты одним git push.</strong><br>
-PaaS с открытым исходным кодом: деплой по git push, бесплатный HTTPS, управляемые базы данных, превью-окружения, мгновенные откаты и 660+ приложений в один клик из одного лёгкого Go-бинарника, который в простое занимает 223 МБ ОЗУ.</p>
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail: ваш сервер, ваше собственное облако. Сайты, приложения и базы данных на ваших серверах" width="880"></a></p>
-
-<p>Установите сервер в Linux:</p>
-
-```sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
-  sudo sh install.sh
-```
-
-<p><a href="#установка"><b>Установка</b></a> &middot; <a href="https://demo.levelrail.com"><b>Живая демо</b></a></p>
+Бесплатный HTTPS, управляемые базы данных, превью-окружения, откаты и 660+ приложений в один клик в одном Go-бинарнике.</p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="Звезды на GitHub"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fglincker%2Flevelrail%2Fstats%2Flatest.json&amp;query=%24.downloads_total&amp;label=downloads&amp;color=2f6feb" alt="Всего загрузок"></a>
@@ -32,11 +20,22 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
   <a href="../../docs/faq.md">FAQ</a> &middot;
   <a href="../../docs/roadmap.md">Дорожная карта</a> &middot;
   <a href="https://github.com/glincker/levelrail/discussions">Обсуждения</a>
-</p>
+<br>
 <!-- i18n-nav:start -->
-<p><a href="../../README.md">English</a> &middot; <a href="README.zh-Hans.md">简体中文</a> &middot; <a href="README.es.md">Español</a> &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; <a href="README.de.md">Deutsch</a> &middot; <a href="README.fr.md">Français</a> &middot; <a href="README.ja.md">日本語</a> &middot; Русский</p>
+<sub><a href="../../README.md">English</a> &middot; <a href="README.zh-Hans.md">简体中文</a> &middot; <a href="README.es.md">Español</a> &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; <a href="README.de.md">Deutsch</a> &middot; <a href="README.fr.md">Français</a> &middot; <a href="README.ja.md">日本語</a> &middot; Русский</sub>
 <!-- i18n-nav:end -->
+</p>
+
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail: ваш сервер, ваше собственное облако. Сайты, приложения и базы данных на ваших серверах" width="720"></a></p>
+
+<p><b>Установите сервер в Linux</b> или <a href="https://demo.levelrail.com">откройте живое демо</a>:</p>
+```sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
+  sudo sh install.sh
+```
 </div>
+
+> Этот перевод выполнен с помощью ИИ и может содержать ошибки. Исправления приветствуются: см. [docs/i18n/README.md](README.md).
 
 ## Краткий обзор панели
 
