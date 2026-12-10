@@ -13,6 +13,7 @@ type CoreStatus struct {
 	MultiNode       bool          `json:"multi_node"`
 	DeliveryError   string        `json:"delivery_error,omitempty"`
 	Services        []CoreService `json:"services"`
+	Warnings        []string      `json:"warnings,omitempty"`
 }
 
 // CoreService is the per-decider usage counters.

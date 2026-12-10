@@ -58,8 +58,8 @@ func TestPlanDrainAndPickTargetMatchSpread(t *testing.T) {
 		t.Fatalf("target %+v followed %v err %v", d, followed, err)
 	}
 	d, followed, err = core.PickTarget(ctx, "app", "web", "a", nodes(), req, []string{"c"})
-	if err != nil || !followed || d.NodeID != "c" {
-		t.Fatalf("follow %+v followed %v err %v", d, followed, err)
+	if err != nil || followed || d.NodeID != want.NodeID {
+		t.Fatalf("a database node needs the decision engine: %+v followed %v err %v", d, followed, err)
 	}
 	_, _, err = core.PickTarget(ctx, "app", "web", "a", nodes(), placement.Request{Exclude: "a", Selector: placement.Selector{"x": "y"}}, nil)
 	if !errors.Is(err, placement.ErrNoEligibleNode) || errors.Is(err, core.ErrPaused) {

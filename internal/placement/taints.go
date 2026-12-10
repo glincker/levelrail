@@ -61,7 +61,7 @@ func (tol Toleration) Tolerates(t Taint) bool {
 }
 
 // untolerated splits the taints no toleration covers into those that block
-// the placement and the count that only lowers a node's rank.
+// the placement and the count of soft ones.
 func untolerated(taints []Taint, tols []Toleration) (hard []Taint, soft int) {
 	for _, t := range taints {
 		covered := false

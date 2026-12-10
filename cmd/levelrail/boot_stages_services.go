@@ -363,6 +363,7 @@ func (s *bootState) startMesh() error {
 	}
 	apiRouter.SetMeshPaths(newMeshPathResolver(meshCfg, db))
 	apiRouter.SetMeshPeerStatus(agent.NewGRPCSink(agentRegistry))
+	go warnEngineFeatures(ctx, logger, apiRouter)
 	go apiRouter.RunNodeMoves(ctx)
 	go apiRouter.RunNodeOnboarding(ctx)
 	go apiRouter.RunNodeFailure(ctx)

@@ -57,6 +57,8 @@ type coreStatusResource struct {
 	// Additive: protocol minor, advertised services and in-memory decision counters.
 	ProtocolMinor int32                 `json:"protocol_minor"`
 	Services      []coreServiceResource `json:"services"`
+	// Additive: configured features ignored while no engine is active.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 type coreServiceResource struct {
@@ -82,6 +84,7 @@ func (rt *Router) handleCoreStatus(w http.ResponseWriter, r *http.Request) {
 	if p := coreDeliveryNote.Load(); p != nil && res.Mode != string(core.ModeOff) {
 		res.DeliveryError = (*p)()
 	}
+	res.Warnings = rt.EngineFeatureWarnings(r.Context())
 	writeJSON(w, http.StatusOK, res)
 }
 

@@ -2,6 +2,7 @@ package placement
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -69,22 +70,14 @@ func TestSpreadHonorsTaints(t *testing.T) {
 	}
 }
 
-func TestPreferNoScheduleOnlyLowersRank(t *testing.T) {
+func TestPreferNoScheduleDoesNotRankWithoutTheEngine(t *testing.T) {
 	soft := capNode("soft", 0)
 	soft.Taints = []Taint{{Key: "spot", Effect: EffectPreferNoSchedule}}
 	busy := capNode("busy", 2000)
 
 	d, err := Spread([]Candidate{soft, busy}, Request{})
-	if err != nil || d.NodeID != "busy" {
-		t.Fatalf("an untolerated soft taint ranks the node last even with more headroom: %+v %v", d, err)
-	}
-	d, err = Spread([]Candidate{soft}, Request{})
-	if err != nil || d.NodeID != "soft" {
-		t.Fatalf("a soft taint must not filter the only node: %+v %v", d, err)
-	}
-	d, err = Spread([]Candidate{soft, busy}, Request{Tolerations: []Toleration{{Key: "spot", Operator: TolerationExists}}})
-	if err != nil || d.NodeID != "soft" {
-		t.Fatalf("a tolerated soft taint no longer counts: %+v %v", d, err)
+	if err != nil || d.NodeID != "soft" || !slices.Contains(d.Warnings, WarnPreferences) {
+		t.Fatalf("headroom decides and the preference is reported: %+v %v", d, err)
 	}
 }
 

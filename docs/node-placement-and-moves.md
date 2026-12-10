@@ -96,7 +96,7 @@ levelrail-cli nodes taint <id> dedicated=gpu:NoSchedule
 levelrail-cli nodes taint <id> --clear
 ```
 
-- A taint is `key`, an optional `value` and an `effect`. `NoSchedule` and `NoExecute` keep new placements off the node. `PreferNoSchedule` only ranks the node lower. Moving workloads that already run on a `NoExecute` node is done with a drain.
+- A taint is `key`, an optional `value` and an `effect`. `NoSchedule` and `NoExecute` keep new placements off the node. `PreferNoSchedule` only ranks the node lower, which needs the decision engine. Moving workloads that already run on a `NoExecute` node is done with a drain.
 - `GET` and `PUT /api/v1/nodes/{id}/taints` read and replace a node's whole taint set. Keys and values follow the label rules and at most 32 taints are allowed. Invalid input returns `400` with the reason.
 - `nodes get` lists a node's taints.
 
@@ -126,6 +126,7 @@ apart:                    # stay off nodes (or zones) running matching apps
 ```
 
 - The same fields go under a service in `app.yaml` as `tolerations` and `affinity`.
+- Preferences (`node_preferred` and weighted terms) need the decision engine. Without it they are ignored, and the dashboard status and startup log say so.
 - `together` attracts an app to nodes running matching apps; `apart` repels it. Weight `0` makes a term required.
 - Apps are matched by their labels and by `name=<app name>`.
 - At most 8 affinity terms are allowed per app; set `APP_PLACEMENT_AFFINITY_MAX_TERMS` to change it. Invalid rules return `400` with the reason.
@@ -140,9 +141,9 @@ levelrail-cli nodes labels <id> region=eu zone=a provider=hetzner
 levelrail-cli nodes zones
 ```
 
-When at least one eligible node has a `zone` label, placement spreads across zones by default: the zone holding the fewest replicas of the same workload wins, then the zone carrying the fewest workloads overall, then the usual headroom order. Drains and auto-placement use the same ranking, so draining a node prefers another zone. If no node has a zone label nothing changes. A node with no `region` label shows the free-text region set on the node, if any. `GET /api/v1/nodes/zones` returns each zone with its nodes and workload counts, and the **Failure domains** card on the nodes page shows the same view, with a button to the node page when no zone is set yet.
+With the decision engine active, placement spreads across zones, regions and providers, and drains prefer another zone. Without it, zone labels are shown but do not change which node is picked. `GET /api/v1/nodes/zones` returns each zone with its nodes and workload counts, and the **Failure domains** card on the nodes page shows the same view, with a button to the node page when no zone is set yet.
 
-For the guided add-node flow that detects these labels from cloud metadata, see [Add a node anywhere](/add-node-anywhere). Placement also spreads across providers, and an app whose replicas all share one zone gets a warning.
+For the guided add-node flow that detects these labels from cloud metadata, see [Add a node anywhere](/add-node-anywhere). An app whose replicas all share one zone gets a warning.
 
 ### Dry runs: where would it land, and what if a zone dies
 

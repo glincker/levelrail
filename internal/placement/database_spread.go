@@ -66,13 +66,12 @@ func PickDatabaseCopyNode(cands []Candidate, req Request, holders []DatabaseHold
 		d.Rejected = append(d.Rejected, Rejection{NodeID: e.NodeID, Reason: e.Reason})
 	}
 	applyZones(cands, d.Considered)
-	zs := newZoneSpread(cands, d.Considered, req.Peers)
-	ranked := rankZones(d.Considered, zs)
+	ranked := rank(d.Considered)
 	if len(ranked) == 0 {
 		return d, fmt.Errorf("%w for a database copy in another zone: %s", ErrNoEligibleNode, summarize(d.Rejected))
 	}
 	d.NodeID = ranked[0].NodeID
-	d.Why = explainWinner(ranked, false, zs.active)
+	d.Why = explainWinner(ranked, false)
 	if ranked[0].Unverified {
 		d.Warnings = append(d.Warnings, "capacity is unknown on the chosen node, so the fit could not be verified")
 	}

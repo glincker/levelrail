@@ -40,18 +40,9 @@ func (engine) PlanDrain(_ context.Context, r api.DrainRequest) (api.DrainPlan, e
 	return out, nil
 }
 
-// PickTarget keeps an app next to a database whose node still fits, otherwise it spreads.
+// PickTarget spreads; keeping an app next to its database needs the decision engine.
 func (engine) PickTarget(_ context.Context, r api.TargetRequest) (api.Target, error) {
 	cands, req := adapt.PlaceRequestToDomain(r.Place)
-	plain := req
-	plain.Needs, plain.Policy, plain.Exclude = placement.Resources{}, placement.Policy{}, ""
-	for _, id := range r.DatabaseNodes {
-		for _, c := range cands {
-			if c.ID == id && placement.Filter(c, plain) == "" {
-				return api.Target{NodeID: id, Followed: true, Reason: "next to its database"}, nil
-			}
-		}
-	}
 	d, err := placement.Spread(cands, req)
 	if err != nil {
 		if !errors.Is(err, placement.ErrNoEligibleNode) {

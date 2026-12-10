@@ -8,7 +8,7 @@ import (
 // PlaceRequest converts scheduler candidates and a request to the contract form.
 func PlaceRequest(cands []placement.Candidate, req placement.Request) api.PlaceRequest {
 	// ref: 03ac93f9029c
-	regionWeight, providerWeight := placement.SpreadWeights()
+	regionWeight, providerWeight := spreadWeight(EnvRegionSpreadWeight), spreadWeight(EnvProviderSpreadWeight)
 	out := api.PlaceRequest{Candidates: make([]api.Candidate, 0, len(cands)), Selector: req.Selector, Exclude: req.Exclude, Prefer: req.Prefer,
 		Needs: resToAPI(req.Needs), Peers: req.Peers,
 		Policy: api.PlacePolicy{CPUOvercommitPercent: req.Policy.CPUOvercommitPercent, MemoryOvercommitPercent: req.Policy.MemoryOvercommitPercent,

@@ -2,6 +2,7 @@ package placement
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -155,39 +156,41 @@ func describeTerm(t WorkloadTerm) string {
 	return strings.Join(parts, " and ") + " per " + topo
 }
 
-// checkAffinity returns why c breaks a required rule ("" when none) and the
-// summed weight of the preferences c satisfies.
-func checkAffinity(c Candidate, a Affinity, st *affinityState) (string, int) {
-	score := 0
-	for _, p := range a.NodePreferred {
-		if p.Term.Matches(c.Labels) {
-			score += p.Weight
-		}
-	}
+// checkAffinity returns why c breaks a required rule, or "". Preferences are not scored here.
+func checkAffinity(c Candidate, a Affinity, st *affinityState) string {
 	if st == nil {
-		return "", score
+		return ""
 	}
 	for i, t := range a.Together {
 		dom, ok := topologyValue(c, t.Topology)
-		in := ok && st.together[i][dom]
-		switch {
-		case t.Weight == 0 && !in:
-			return "affinity not met: no workload matching " + describeTerm(t) + " runs here", 0
-		case t.Weight > 0 && in:
-			score += t.Weight
+		if t.Weight == 0 && (!ok || !st.together[i][dom]) {
+			return "affinity not met: no workload matching " + describeTerm(t) + " runs here"
 		}
 	}
 	for i, t := range a.Apart {
 		dom, ok := topologyValue(c, t.Topology)
-		in := ok && st.apart[i][dom]
-		switch {
-		case t.Weight == 0 && in:
-			return "anti-affinity: a workload matching " + describeTerm(t) + " already runs here", 0
-		case t.Weight > 0 && !in:
-			score += t.Weight
+		if t.Weight == 0 && ok && st.apart[i][dom] {
+			return "anti-affinity: a workload matching " + describeTerm(t) + " already runs here"
 		}
 	}
-	return "", score
+	return ""
+}
+
+// WarnPreferences is added to a built-in decision whose request carries preferences.
+const WarnPreferences = "preferences need the decision engine"
+
+// Preferred reports whether the rule set holds any weighted preference.
+func (a Affinity) Preferred() bool {
+	weighted := func(t WorkloadTerm) bool { return t.Weight > 0 }
+	return len(a.NodePreferred) > 0 || slices.ContainsFunc(a.Together, weighted) || slices.ContainsFunc(a.Apart, weighted)
+}
+
+// hasPreferences covers affinity preferences and untolerated PreferNoSchedule taints.
+func hasPreferences(cands []Candidate, req Request) bool {
+	return req.Affinity.Preferred() || slices.ContainsFunc(cands, func(c Candidate) bool {
+		_, soft := untolerated(c.Taints, req.Tolerations)
+		return soft > 0
+	})
 }
 
 // ValidateAffinity checks operators, keys, weights and the number of terms.

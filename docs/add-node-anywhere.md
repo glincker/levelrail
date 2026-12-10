@@ -141,12 +141,12 @@ A node only dials out, so the agent cannot prove that other nodes can reach its 
 
 ## Failure-domain aware placement
 
-Nodes carry `provider`, `region` and `zone`. When any eligible node has one, placement spreads replicas of the same workload across them: the zone holding the fewest replicas wins, then the region, then the provider, then the zone carrying the fewest workloads, then the usual headroom order. The choice is deterministic: the same fleet and the same request always give the same answer, and offline or cordoned nodes never win for the sake of diversity.
+Nodes carry `provider`, `region` and `zone`. Spreading replicas of the same workload across them needs the decision engine. Without it the labels are shown and used by selectors and warnings, but do not change which node is picked.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `APP_PLACEMENT_REGION_SPREAD_WEIGHT` | `1` | weight of region spread; `0` turns it off |
-| `APP_PLACEMENT_PROVIDER_SPREAD_WEIGHT` | `1` | weight of provider spread; `0` turns it off |
+| `APP_PLACEMENT_REGION_SPREAD_WEIGHT` | `1` | weight of region spread in the decision engine; `0` turns it off |
+| `APP_PLACEMENT_PROVIDER_SPREAD_WEIGHT` | `1` | weight of provider spread in the decision engine; `0` turns it off |
 
 ### Warnings on apps
 
