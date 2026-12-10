@@ -1,6 +1,6 @@
 # Download stats
 
-Generated 2026-12-10T05:04:33Z. GitHub counts are lifetime per asset and include CI and verification downloads.
+Generated 2026-12-10T05:29:40Z. GitHub counts are lifetime per asset and include CI and verification downloads.
 
 ## GitHub releases (binaries and packages by platform)
 
@@ -16,8 +16,6 @@ Generated 2026-12-10T05:04:33Z. GitHub counts are lifetime per asset and include
 | v1.5.19 | 107 | 17 | 4 | 8 | 8 | 3 | 68 | 215 | 557 |
 | v1.5.18 | 49 | 11 | 2 | 5 | 11 | 3 | 52 | 133 | 438 |
 | v1.5.17 | 40 | 19 | 10 | 9 | 7 | 3 | 14 | 102 | 269 |
-
-Downloads (installable files plus Docker server pulls): 12540.
 
 All releases: 4367 installable, 13258 all assets.
 
