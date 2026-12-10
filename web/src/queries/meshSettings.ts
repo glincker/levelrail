@@ -61,7 +61,8 @@ export function useMeshSettings() {
 }
 
 interface UpdateMeshSettingsInput {
-  enabled: boolean
+  enabled?: boolean
+  agent_host?: string
   force?: boolean
 }
 

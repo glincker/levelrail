@@ -22,6 +22,7 @@ type MeshSettings struct {
 	RestartRequired bool        `json:"restart_required"`
 	RestartHint     string      `json:"restart_hint,omitempty"`
 	RemoteNodes     int         `json:"remote_nodes"`
+	AgentAddr       string      `json:"agent_addr,omitempty"`
 	Checks          []MeshCheck `json:"checks"`
 	CanEnable       bool        `json:"can_enable"`
 	StartError      string      `json:"start_error,omitempty"`
@@ -30,8 +31,9 @@ type MeshSettings struct {
 
 // UpdateMeshSettingsRequest is the PUT /api/v1/mesh/settings body.
 type UpdateMeshSettingsRequest struct {
-	Enabled bool `json:"enabled"`
-	Force   bool `json:"force,omitempty"`
+	Enabled   *bool   `json:"enabled,omitempty"`
+	AgentHost *string `json:"agent_host,omitempty"`
+	Force     bool    `json:"force,omitempty"`
 }
 
 // GetMeshSettings calls GET /api/v1/mesh/settings.

@@ -11,11 +11,12 @@ Usage:
   levelrail-cli network mesh status [flags]     show whether the mesh is on and whether this server can run it
   levelrail-cli network mesh enable [flags]     turn the WireGuard mesh on (applies after a control plane restart)
   levelrail-cli network mesh disable [flags]    turn the mesh off; --force when other nodes are enrolled
+  levelrail-cli network mesh set-address <host> [flags]  set the address agents dial (applies now; "default" clears it)
 ```
 
 ## levelrail-cli network mesh
 
-Subcommands: disable, enable, status
+Subcommands: disable, enable, set-address, status
 
 ```
 error: unknown network mesh subcommand "--help"
@@ -26,5 +27,6 @@ Usage:
   levelrail-cli network mesh status [flags]     show whether the mesh is on and whether this server can run it
   levelrail-cli network mesh enable [flags]     turn the WireGuard mesh on (applies after a control plane restart)
   levelrail-cli network mesh disable [flags]    turn the mesh off; --force when other nodes are enrolled
+  levelrail-cli network mesh set-address <host> [flags]  set the address agents dial (applies now; "default" clears it)
 ```
 
