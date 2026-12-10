@@ -7,10 +7,15 @@ import { useApiMutation } from './useApiMutation'
 const BASE = '/api/v1/auth/login-links'
 const LIST_KEY = ['auth', 'login-links'] as const
 
+export type LoginLinkRole =
+  'instance_admin' | 'owner' | 'admin' | 'developer' | 'viewer'
+
 export interface LoginLinkPreview {
   email: string
   different_account: boolean
   current_email?: string
+  expires_at: string
+  role?: LoginLinkRole
 }
 
 export interface MintedLoginLink {

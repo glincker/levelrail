@@ -1,14 +1,31 @@
 {
   "redeem": {
     "checking": "Checking your login link...",
-    "invalid": "This login link is invalid, already used or expired. Ask for a new one.",
+    "invalidTitle": "This link no longer works",
+    "invalid": "Login links work once and expire after a few minutes. This one was already used, has expired or was revoked.",
+    "newLink": "Make a new one from a terminal:",
     "back": "Back to sign in",
-    "title": "Sign in as {{email}}",
-    "body": "This one-time link signs you into this dashboard. Only continue if you made it or trust who sent it.",
-    "switchBody": "You are signed in as {{current}}. Continuing replaces that session with {{email}}. Only continue if you trust who sent the link.",
+    "confirmTitle": "Confirm sign in",
+    "switchTitle": "Switch account",
+    "body": "Only continue if you made this one-time link or trust who sent it.",
+    "switchBody": "Continuing replaces your current session. Only continue if you trust who sent the link.",
+    "signedInNow": "Signed in now",
+    "switchingTo": "Switching to",
+    "server": "Server",
+    "expiresIn": "Expires in",
+    "uses": "Uses",
+    "once": "Works once",
+    "insecure": "This page uses plain HTTP, so the link and session can be read in transit.",
     "signIn": "Sign in",
     "switch": "Switch account",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "role": {
+      "instance_admin": "Instance admin",
+      "owner": "Owner",
+      "admin": "Admin",
+      "developer": "Developer",
+      "viewer": "Viewer"
+    }
   },
   "settings": {
     "title": "Sign-in and access",
