@@ -24,7 +24,7 @@ A self-hosted deployment platform that idles at 223 MB of RAM (1 vCPU Ampere A1 
   <a href="https://docs.levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=nav">Docs</a> &middot;
   <a href="#install">Install</a> &middot;
   <a href="#quickstart">Quickstart</a> &middot;
-  <a href="#what-sets-levelrail-apart">Why Levelrail</a> &middot;
+  <a href="#why-levelrail">Why Levelrail</a> &middot;
   <a href="docs/faq.md">FAQ</a> &middot;
   <a href="docs/roadmap.md">Roadmap</a> &middot;
   <a href="https://github.com/glincker/levelrail/discussions">Discussions</a>
@@ -35,9 +35,36 @@ A self-hosted deployment platform that idles at 223 MB of RAM (1 vCPU Ampere A1 
 <a href="https://demo.levelrail.com"><img src="docs/assets/brand/social/hero-2560x1280-light.jpg" alt="Levelrail: a lightweight, self-hosted deployment platform. Try the live demo." width="880"></a>
 </div>
 
-Levelrail is an open source, self-hosted PaaS that fits in one Go binary. It is a lighter alternative to Coolify, Dokku, Dokploy, CapRover and Kamal, and it gives you the Heroku, Vercel, Netlify or Railway workflow on servers you own: push to git, get a build, HTTPS and a URL.
+## What is Levelrail?
 
-Running your own apps usually means gluing together Docker, a reverse proxy, certificates, CI, backups, a database and some monitoring, then keeping all of it patched. Levelrail is that glue, already assembled. The control plane idles at 223 MB of RAM (1 vCPU Ampere A1 VM, [measured](docs/performance.md) 2026-11-18), so a small VPS or a spare homelab machine is enough, and you can add more servers later with the node agent. It suits solo developers, small teams, homelabs and agencies, and coding agents can drive it through an MCP server.
+**Levelrail turns your own server into a place you can `git push` apps to.** You connect a repository (or pick a one-click app), and it builds it, puts it online with HTTPS, runs its database and rolls back a bad deploy.
+
+Technically: an open source (Apache 2.0), self-hosted platform as a service (PaaS) in one Go binary, using Docker or Podman on Linux, driven from a web dashboard, CLI, HTTP API, Terraform or an MCP server.
+
+<table>
+  <tr>
+    <td align="center" width="25%"><strong>1</strong><br />Go binary</td>
+    <td align="center" width="25%"><strong>223 MB</strong><br />RAM at idle (<a href="docs/performance.md">measured</a>)</td>
+    <td align="center" width="25%"><strong>660+</strong><br />one-click apps</td>
+    <td align="center" width="25%"><strong>259</strong><br />MCP tools</td>
+  </tr>
+</table>
+
+## Why Levelrail?
+
+Running your own apps usually means gluing together Docker, a reverse proxy, certificates, CI, backups, a database and monitoring, then keeping all of it patched. Levelrail is that glue, already assembled, on servers you own and pay a flat price for.
+
+| You want to | Levelrail gives you |
+| --- | --- |
+| Deploy a web app or API from GitHub | Build on push, free HTTPS, a URL and health-checked rollbacks |
+| Try a change before merging it | A preview environment per pull request |
+| Host a database next to the app | Databases with backups, restore tests and branches |
+| Self-host open source tools | 660+ one-click apps |
+| Move off Heroku, Vercel, Netlify or Railway | The same push-to-deploy workflow on your own server |
+| Replace Coolify, Dokku, Dokploy, CapRover or Kamal | A lighter control plane: [side by side](docs/comparison.md) |
+| Let a coding agent ship for you | An [MCP server](docs/mcp.md) with scoped access |
+
+It suits solo developers, small teams, homelabs and agencies: a small VPS or spare machine is enough to start, and you add servers later with the node agent.
 
 ## A quick look at the dashboard
 
@@ -316,10 +343,6 @@ Each claim links to the page that backs it.
 Moving from another platform: [Migrate to Levelrail](docs/migrate-to-levelrail.md). Architecture notes: [Comparison](docs/comparison.md).
 
 ## Questions people ask
-
-### What is Levelrail?
-
-An open source (Apache 2.0) self-hosted PaaS in one Go binary. You push to git and it builds, deploys, serves HTTPS, rolls back and runs your databases on servers you own.
 
 ### Is it an alternative to Coolify, Dokku or Dokploy?
 
