@@ -209,7 +209,7 @@ export function brandOfNode(
   engineByName: ReadonlyMap<string, string>,
 ): BrandIconName | null {
   if (node.kind !== 'database') return null
-  const engine = engineByName.get(node.label)
+  const engine = node.engine ?? engineByName.get(node.label)
   return engine ? engineBrand(engine) : null
 }
 

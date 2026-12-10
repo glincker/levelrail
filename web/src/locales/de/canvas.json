@@ -4,7 +4,7 @@
   "beta": "Beta",
   "link": "Canvas",
   "loadError": "Dieses Projekt konnte nicht für den Canvas geladen werden. Prüfen Sie Ihre Verbindung und laden Sie die Seite neu.",
-  "asideLabel": "Entwurfsänderungen",
+  "asideLabel": "Verbindungen",
   "iacOff": {
     "title": "Platform as Code ist ausgeschaltet",
     "description": "Canvas wandelt Ihren Entwurf mit der Platform-as-Code-API in einen Plan um, daher muss diese Funktion aktiv sein, bevor Sie prüfen oder anwenden können.",
@@ -12,20 +12,16 @@
   },
   "empty": {
     "title": "In diesem Projekt ist noch nichts",
-    "description": "Fügen Sie im Entwurfsbereich eine App oder Datenbank hinzu, um zu beginnen. Es wird nichts erstellt, bis Sie anwenden."
+    "description": "Füge oben eine App oder eine Datenbank hinzu, oder ziehe eine in diesen Bereich. Erst beim Anwenden wird etwas erstellt."
   },
   "draft": {
     "title": "Entwurf",
-    "none": "Noch keine Änderungen. Fügen Sie eine App oder Datenbank hinzu oder verbinden Sie zwei Dinge, die bereits vorhanden sind.",
     "count_one": "{{count}} ausstehende Änderung",
     "count_other": "{{count}} ausstehende Änderungen",
     "remove": "Aus Entwurf entfernen: {{label}}",
     "review": "Änderungen prüfen",
-    "discard": "Entwurf verwerfen"
-  },
-  "add": {
-    "app": "App hinzufügen",
-    "database": "Datenbank hinzufügen"
+    "discard": "Entwurf verwerfen",
+    "details": "Details"
   },
   "appForm": {
     "title": "App hinzufügen",
@@ -117,5 +113,21 @@
   "toast": {
     "applied": "Canvas-Änderungen angewendet.",
     "failed": "Einige Canvas-Änderungen wurden nicht angewendet."
+  },
+  "palette": {
+    "label": "Zum Entwurf hinzufügen",
+    "hint": "Auf die Fläche ziehen oder klicken. Ziehe das Plus einer App auf eine Datenbank, um beide zu verbinden.",
+    "item": {
+      "app": "App",
+      "postgres": "Postgres",
+      "redis": "Redis",
+      "mysql": "MySQL"
+    },
+    "add": {
+      "app": "App hinzufügen",
+      "postgres": "Postgres-Datenbank hinzufügen",
+      "redis": "Redis-Datenbank hinzufügen",
+      "mysql": "MySQL-Datenbank hinzufügen"
+    }
   }
 }

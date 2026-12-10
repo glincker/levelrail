@@ -4,7 +4,7 @@
   "beta": "Beta",
   "link": "Lienzo",
   "loadError": "No se pudo cargar este proyecto para el lienzo. Revisa tu conexión y recarga.",
-  "asideLabel": "Cambios en el borrador",
+  "asideLabel": "Conexiones",
   "iacOff": {
     "title": "La plataforma como código está desactivada",
     "description": "El lienzo convierte tu borrador en un plan con la API de plataforma como código, así que esa función debe estar activada antes de poder revisar o aplicar.",
@@ -12,20 +12,16 @@
   },
   "empty": {
     "title": "Aún no hay nada en este proyecto",
-    "description": "Añade una app o una base de datos desde el panel de borrador para empezar a construir. No se crea nada hasta que apliques."
+    "description": "Añade una aplicación o una base de datos con los botones de arriba, o arrastra una a esta zona. No se crea nada hasta que apliques."
   },
   "draft": {
     "title": "Borrador",
-    "none": "Aún no hay cambios. Añade una app o una base de datos, o conecta dos elementos que ya están aquí.",
     "count_one": "{{count}} cambio pendiente",
     "count_other": "{{count}} cambios pendientes",
     "remove": "Quitar del borrador: {{label}}",
     "review": "Revisar los cambios",
-    "discard": "Descartar el borrador"
-  },
-  "add": {
-    "app": "Añadir app",
-    "database": "Añadir base de datos"
+    "discard": "Descartar el borrador",
+    "details": "Detalles"
   },
   "appForm": {
     "title": "Añadir una app",
@@ -117,5 +113,21 @@
   "toast": {
     "applied": "Cambios del lienzo aplicados.",
     "failed": "Algunos cambios del lienzo no se aplicaron."
+  },
+  "palette": {
+    "label": "Añadir al borrador",
+    "hint": "Arrastra al lienzo o haz clic. Arrastra el signo más de una aplicación a una base de datos para conectarlas.",
+    "item": {
+      "app": "Aplicación",
+      "postgres": "Postgres",
+      "redis": "Redis",
+      "mysql": "MySQL"
+    },
+    "add": {
+      "app": "Añadir aplicación",
+      "postgres": "Añadir base de datos Postgres",
+      "redis": "Añadir base de datos Redis",
+      "mysql": "Añadir base de datos MySQL"
+    }
   }
 }

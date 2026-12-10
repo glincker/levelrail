@@ -1,16 +1,8 @@
 import { memo, useRef } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CpuGlassIcon,
-  DatabaseGlassIcon,
-  GlobeGlassIcon,
-  LayersGlassIcon,
-  MoonGlassIcon,
-  ServerGlassIcon,
-  SplitGlassIcon,
-} from '@thesvg/ui-react'
-import { BrandIcon, type BrandIconName } from '@/components/BrandIcon'
+import { MoonGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
+import type { BrandIconName } from '@/components/BrandIcon'
 import { cn } from '@/lib/utils'
 import { TONE } from '@/components/kit/tone'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
@@ -20,36 +12,13 @@ import {
   NODE_HEIGHT,
   NODE_WIDTH,
 } from '../../lib/infraCanvasLayout'
-
-const KIND_ICON = {
-  app: LayersGlassIcon,
-  database: DatabaseGlassIcon,
-  volume: ServerGlassIcon,
-  domain: GlobeGlassIcon,
-  load_balancer: SplitGlassIcon,
-  node: CpuGlassIcon,
-} as const
+import { HEALTH_DOT, HEALTH_TEXT } from '../../lib/infraCanvasTone'
+import { NodeGlyph } from './InfraCanvasGlyph'
 
 // Shape and icon carry the kind too, so it never relies on color alone.
 const KIND_CLASS: Partial<Record<ProjectTopologyNode['kind'], string>> = {
   load_balancer: 'border-l-4 border-l-ring',
   node: 'border-dashed bg-muted/40',
-}
-
-const HEALTH_DOT: Record<CanvasHealth, string> = {
-  healthy: 'bg-green-500 dark:bg-green-400',
-  deploying: 'bg-amber-500 motion-safe:animate-pulse',
-  failed: 'bg-destructive',
-  idle: 'bg-muted-foreground/40',
-  asleep: '',
-}
-
-const HEALTH_TEXT: Record<CanvasHealth, string> = {
-  healthy: 'text-green-600 dark:text-green-400',
-  deploying: 'text-amber-600 dark:text-amber-400',
-  failed: 'text-destructive',
-  idle: 'text-muted-foreground',
-  asleep: 'text-muted-foreground',
 }
 
 const NUDGE = 16
@@ -92,7 +61,6 @@ function InfraCanvasNodeBase({
     oy: number
     moved: boolean
   } | null>(null)
-  const Icon = KIND_ICON[node.kind]
   const hasStatus =
     node.kind === 'app' || node.kind === 'database' || node.draft
   const healthLabel = node.draft ? t('status.draft') : t(`status.${health}`)
@@ -178,14 +146,7 @@ function InfraCanvasNodeBase({
           KIND_CLASS[node.kind],
         )}
       >
-        {brand ? (
-          <BrandIcon name={brand} className="size-5 shrink-0" />
-        ) : (
-          <Icon
-            className="size-5 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-        )}
+        <NodeGlyph kind={node.kind} brand={brand} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium text-foreground">
             {node.label}

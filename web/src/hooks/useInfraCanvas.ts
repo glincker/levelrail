@@ -43,6 +43,7 @@ export function useInfraCanvas(
   projectId: string,
   graph: ProjectTopologyGraph,
   containerRef: RefObject<HTMLDivElement | null>,
+  placements?: CanvasPositions,
 ) {
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [view, setView] = useState<Viewport>({ x: 0, y: 0, scale: 1 })
@@ -51,7 +52,10 @@ export function useInfraCanvas(
   )
   const fitted = useRef(false)
 
-  const positions = useMemo(() => mergePositions(graph, saved), [graph, saved])
+  const positions = useMemo(
+    () => mergePositions(graph, { ...placements, ...saved }),
+    [graph, saved, placements],
+  )
 
   useEffect(() => {
     const el = containerRef.current

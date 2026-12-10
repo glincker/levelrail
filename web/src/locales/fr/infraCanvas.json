@@ -71,5 +71,6 @@
     "downloadAll": "Télécharger {{format}}, tous les projets",
     "copied": "Topologie copiée.",
     "failed": "Impossible d'exporter la topologie."
-  }
+  },
+  "connectHandle": "Faites glisser vers une base de données pour connecter {{name}}"
 }
