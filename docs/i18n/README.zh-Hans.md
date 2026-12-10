@@ -1,6 +1,6 @@
 <!-- translated-from: README.md blob:48baeaaf4b63571f3d96167d750b7fb17b73c1af lang:zh-Hans -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="GLINR Studios 出品的 Levelrail" height="44"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="GLINR Studios 出品的 Levelrail" height="72"></picture></a></p>
 <h3>Levelrail：开源自托管 PaaS，Vercel 和 Coolify 的替代方案</h3>
 <p><strong>在你自己的服务器上拥有自己的云：一次 git push 即可发布应用、数据库和 AI 工具。</strong><br>
 免费 HTTPS、托管数据库、预览环境、回滚，以及 660+ 个一键应用，全部在一个 Go 二进制文件中。</p>

@@ -1,6 +1,6 @@
 <!-- translated-from: README.md blob:48baeaaf4b63571f3d96167d750b7fb17b73c1af lang:ru -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail от GLINR Studios" height="44"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail от GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail: самохостируемая PaaS с открытым исходным кодом, альтернатива Vercel и Coolify</h3>
 <p><strong>Ваше собственное облако на ваших серверах: разворачивайте приложения, базы данных и ИИ-инструменты одним git push.</strong><br>
 Бесплатный HTTPS, управляемые базы данных, превью-окружения, откаты и 660+ приложений в один клик в одном Go-бинарнике.</p>
