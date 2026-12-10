@@ -31,9 +31,7 @@ type GitHubConnectPoll struct {
 // GetGitHubConnectStatus calls GET /api/v1/github-connect.
 func (c *Client) GetGitHubConnectStatus(ctx context.Context) (GitHubConnectStatus, error) {
 	// ref: d6c10b6f0013
-	var out GitHubConnectStatus
-	err := c.do(ctx, http.MethodGet, "/api/v1/github-connect", nil, &out)
-	return out, err
+	return getJSON[GitHubConnectStatus](ctx, c, "/api/v1/github-connect")
 }
 
 // StartGitHubConnect calls POST /api/v1/github-connect/start.
