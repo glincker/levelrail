@@ -77,6 +77,19 @@ export function DecisionEngineChip() {
           ))}
         </ul>
       ) : null}
+      {data.warnings?.length ? (
+        <Alert className="mt-2">
+          <CircleAlertGlassIcon className="text-tone-warning" size="1.4em" />
+          <AlertTitle>{t('decisionEngine.warnings.title')}</AlertTitle>
+          <AlertDescription>
+            <ul>
+              {data.warnings.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      ) : null}
       {data.engine === 'frozen' && data.multi_node ? (
         <Alert className="mt-2">
           <CircleAlertGlassIcon className="text-tone-warning" size="1.4em" />

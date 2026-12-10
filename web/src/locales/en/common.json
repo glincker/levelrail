@@ -1775,6 +1775,9 @@
       "refused": "{{count}} refused",
       "last": "last {{time}}"
     },
+    "warnings": {
+      "title": "Some settings have no effect yet"
+    },
     "frozen": {
       "title": "Decisions paused, engine restarting",
       "body": "Existing placements stay as they are. No nodes are evacuated and no new remote placements are made until the external engine is back."

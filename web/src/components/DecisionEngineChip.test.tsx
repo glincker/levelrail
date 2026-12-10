@@ -49,6 +49,21 @@ describe('DecisionEngineChip', () => {
     expect(screen.getByText('decisionEngine.frozen.title')).toBeTruthy()
   })
 
+  it('lists the settings that need an engine', () => {
+    useCoreStatus.mockReturnValue({
+      data: {
+        mode: 'auto',
+        engine: 'builtin',
+        protocol_version: 1,
+        multi_node: true,
+        warnings: ['zone labels are set'],
+      },
+    })
+    render(<DecisionEngineChip />)
+    expect(screen.getByText('decisionEngine.warnings.title')).toBeTruthy()
+    expect(screen.getByText('zone labels are set')).toBeTruthy()
+  })
+
   it('lists per-service counters when the engine advertised services', () => {
     useCoreStatus.mockReturnValue({
       data: {

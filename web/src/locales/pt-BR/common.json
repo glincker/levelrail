@@ -1785,6 +1785,9 @@
       "refused": "{{count}} recusadas",
       "last": "última {{time}}"
     },
+    "warnings": {
+      "title": "Algumas configurações ainda não têm efeito"
+    },
     "frozen": {
       "title": "Decisões pausadas, motor reiniciando",
       "body": "As alocações existentes permanecem como estão. Nenhum node é esvaziado e nenhuma nova alocação remota é feita até que o motor externo volte."

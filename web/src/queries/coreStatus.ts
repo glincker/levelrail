@@ -26,6 +26,7 @@ export interface CoreStatus {
   multi_node: boolean
   protocol_minor?: number
   services?: CoreServiceUsage[]
+  warnings?: string[]
 }
 
 const CORE_STATUS_POLL_MS = 30_000
