@@ -778,6 +778,7 @@ type Router struct {
 	githubApp                    GitHubAppStore                                             // always set, same "core Store interface" shape as backupTargets/certs above: the connection row/its absence is always queryable, no secrets configuration needed just to read status
 	security                     SecurityStore                                              // always set, security center policy, alerts and token hygiene
 	sec                          *securityState                                             // always set
+	prFiles                      prFilesFunc                                                // nil asks the forge; tests serve a fake list
 	repoLayoutSource             repoLayoutSourceFunc                                       // nil uses defaultRepoLayoutSource; tests serve a fake tree
 	repoPreview                  repoPreviewState                                           // lazily built repository preview builder
 	gitCommits                   *gitCommitsCache                                           // brief provider-side cache for the deploy sheet's commits list

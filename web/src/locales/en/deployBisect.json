@@ -1,0 +1,18 @@
+{
+  "open": "Find the release that broke it",
+  "close": "Close",
+  "intro": "Pick a release that worked and one that is broken. Roll back to each suggestion, check your app, and say what you saw.",
+  "good": "Last one that worked",
+  "bad": "First one seen broken",
+  "pick": "Choose a deploy",
+  "next_one": "Try this release next. {{count}} release left to check.",
+  "next_other": "Try this release next. {{count}} releases left to check.",
+  "works": "It works",
+  "broken": "It is broken",
+  "skip": "Cannot test it",
+  "restart": "Start over",
+  "culprit": "This release broke it",
+  "compare": "See what changed",
+  "suspects": "Only releases you could not test are left. One of these broke it:",
+  "failed": "Could not work out the next release"
+}

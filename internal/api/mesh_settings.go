@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 
@@ -63,7 +65,9 @@ type meshSettingsResource struct {
 }
 
 type updateMeshSettingsRequest struct {
-	Enabled bool `json:"enabled"`
+	Enabled *bool `json:"enabled,omitempty"`
+	// AgentHost is the address agents dial; empty returns to the env default.
+	AgentHost *string `json:"agent_host,omitempty"`
 	// Force allows disabling while other nodes are enrolled.
 	Force bool `json:"force"`
 }
@@ -145,6 +149,19 @@ func (rt *Router) handleUpdateMeshSettings(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	if req.Enabled == nil && req.AgentHost == nil {
+		writeError(w, http.StatusBadRequest, "set enabled, agent_host or both")
+		return
+	}
+	_, _, actor, _ := rt.currentActor(r)
+	if req.AgentHost != nil && !rt.saveAgentHost(w, r, strings.TrimSpace(*req.AgentHost), actor) {
+		return
+	}
+	if req.Enabled == nil {
+		rt.handleGetMeshSettings(w, r)
+		return
+	}
+	enabled := *req.Enabled
 	cur, err := rt.buildMeshSettings(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: update mesh settings failed", err)
@@ -154,25 +171,48 @@ func (rt *Router) handleUpdateMeshSettings(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusConflict, "mesh is pinned by "+network.EnvMeshEnabled+"; unset it to manage the mesh here")
 		return
 	}
-	if req.Enabled && !cur.CanEnable {
+	if enabled && !cur.CanEnable {
 		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{
 			"error":  "this server cannot run the mesh yet: fix the failing checks and try again",
 			"checks": cur.Checks,
 		})
 		return
 	}
-	if !req.Enabled && cur.RemoteNodes > 0 && !req.Force {
+	if !enabled && cur.RemoteNodes > 0 && !req.Force {
 		writeError(w, http.StatusConflict, "other nodes are enrolled and reach this control plane over the mesh; disabling it disconnects them. Retry with force to confirm")
 		return
 	}
-	_, _, actor, _ := rt.currentActor(r)
-	if err := rt.meshSettings.store.SetMeshSetting(r.Context(), req.Enabled, actor, time.Now()); err != nil {
+	if err := rt.meshSettings.store.SetMeshSetting(r.Context(), enabled, actor, time.Now()); err != nil {
 		if errors.Is(err, context.Canceled) {
 			return
 		}
 		rt.internalError(w, "api: save mesh setting failed", err)
 		return
 	}
-	rt.logger.Info("api: mesh setting changed", slog.Bool("enabled", req.Enabled), slog.String("actor", actor))
+	rt.logger.Info("api: mesh setting changed", slog.Bool("enabled", enabled), slog.String("actor", actor))
 	rt.handleGetMeshSettings(w, r)
+}
+
+func (rt *Router) saveAgentHost(w http.ResponseWriter, r *http.Request, host, actor string) bool {
+	if rt.fixit.store == nil {
+		writeError(w, http.StatusNotImplemented, "the agent address cannot be saved on this control plane")
+		return false
+	}
+	if host != "" && !validAgentHost(host) {
+		writeError(w, http.StatusBadRequest, "agent_host must be a hostname or IP address, without a scheme or port")
+		return false
+	}
+	if err := rt.fixit.store.SetFixitSetting(r.Context(), settingAgentAdvertiseHost, host, actor, time.Now()); err != nil {
+		rt.internalError(w, "api: save agent address failed", err)
+		return false
+	}
+	rt.fixit.override.Store(&host)
+	rt.logger.Info("api: agent address changed", slog.String("host", host), slog.String("actor", actor))
+	return true
+}
+
+var agentHostName = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$`)
+
+func validAgentHost(h string) bool {
+	return net.ParseIP(h) != nil || (len(h) <= 253 && agentHostName.MatchString(h))
 }

@@ -432,6 +432,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/deploy-attempts | AbilityRead | handleListDeployAttempts |
 | GET | /api/v1/deploys/failed | AbilityRead | handleListFailedDeploys |
 | GET | /api/v1/apps/{name}/deploys/compare | AbilityRead | handleCompareDeploys |
+| GET | /api/v1/apps/{name}/deploys/bisect | AbilityRead | handleDeployBisect |
 | GET | /api/v1/apps/{name}/promote/preview | AbilityRead | handlePromotePreview |
 | POST | /api/v1/apps/{name}/promote | AbilityDeploy | handlePromoteApp |
 | GET | /api/v1/apps/{name}/deploys/{deployId}/logs | AbilityRead | handleDeployLogStream |
@@ -2961,6 +2962,8 @@ Routes that do not fit an existing group.
 | POST | /api/v1/status-page/domain/dns | AbilityRoot | handleStatusPageDomainDNS |
 | POST | /api/v1/status-page/domain/cert/renew | AbilityRoot | handleRenewStatusPageCert |
 | POST | /api/v1/storage/buckets/{id}/rotate-key | AbilityWriteSensitive | handleRotateBucketKey |
+| GET | /api/v1/preview-groups | AbilityRead | handleListPreviewGroups |
+| POST | /api/v1/preview-groups/teardown | AbilityDeploy | handleTeardownPreviewGroup |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

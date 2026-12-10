@@ -21,6 +21,7 @@ import {
 } from '../lib/deployAttemptFilter'
 import { DeployAttemptFilterBar } from './DeployAttemptFilters'
 import { DeployAttemptRow } from './DeployAttemptRow'
+import { DeployBisectPanel } from './DeployBisectPanel'
 import { useRollbackTargets } from '../queries/deployGate'
 import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -211,6 +212,11 @@ export function DeployAttemptsList({
         ) : null}
       </CardHeader>
       <CardContent>
+        <DeployBisectPanel
+          appName={appName}
+          attempts={attempts}
+          renderRelease={(a) => rowFor(a, false)}
+        />
         {protectedEnv?.protected ? (
           <div className="mb-4">
             <ProtectedEnvironmentNotice

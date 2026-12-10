@@ -137,6 +137,10 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	// AbilityDeploy tier.
 	mux.HandleFunc("POST /api/v1/previews/sweep", rt.requireAbility(AbilityDeploy, rt.handleSweepPreviewEnvironments))
 	mux.HandleFunc("GET /api/v1/previews", rt.requireAbility(AbilityRead, rt.handleListAllPreviews))
+	// Preview groups: sibling previews of one repository and pull request (preview_groups.go).
+	mux.HandleFunc("GET /api/v1/preview-groups", rt.requireAbility(AbilityRead, rt.handleListPreviewGroups))
+	// Tears down every preview of one group; deploy access to each member is required.
+	mux.HandleFunc("POST /api/v1/preview-groups/teardown", rt.requireAbility(AbilityDeploy, rt.handleTeardownPreviewGroup))
 	mux.HandleFunc("GET /api/v1/apps/{name}/preview-policy", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPreviewPolicy))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/preview-policy", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetPreviewPolicy))
 	mux.HandleFunc("GET /api/v1/apps/{name}/previews/{number}/env", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPRPreviewEnv))

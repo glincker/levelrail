@@ -118,6 +118,10 @@ func (rt *Router) handlePullRequestWebhookEvent(ctx context.Context, appName str
 		return http.StatusOK, msg
 	}
 
+	if msg := rt.unwatchedPreviewMessage(ctx, appName, gs, ev); msg != "" {
+		return http.StatusOK, msg
+	}
+
 	if msg := rt.unchangedPreviewMessage(ctx, appName, ev); msg != "" {
 		return http.StatusOK, msg
 	}
@@ -207,7 +211,7 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	if forkSecretsApproved(ctx) {
 		policy.AllowForkSecrets = true
 	}
-	vars := previewEnvVars{PRNumber: ev.Number, Branch: ev.HeadRef, Fork: ev.IsFork(), Policy: policy}
+	vars := previewEnvVars{PRNumber: ev.Number, Branch: ev.HeadRef, Fork: ev.IsFork(), Policy: policy, Siblings: rt.siblingPreviewURLs(ctx, appName, gs, ev)}
 
 	var (
 		usedDomain     string
@@ -347,6 +351,8 @@ type previewEnvVars struct {
 	Fork bool
 	// Policy is the app's preview policy at deploy time.
 	Policy store.PreviewAppSettings
+	// Siblings are the PREVIEW_URL_<APP> values of the group's other apps.
+	Siblings map[string]string
 }
 
 // injectPreviewEnv sets PREVIEW_PR_NUMBER, PR_NUMBER and PREVIEW_BRANCH, plus
@@ -361,6 +367,11 @@ func injectPreviewEnv(env map[string]spec.EnvVar, vars previewEnvVars, previewUR
 		// Short alias for compose apps; an app that already defines PR_NUMBER keeps its own.
 		if _, taken := out["PR_NUMBER"]; !taken {
 			out["PR_NUMBER"] = spec.EnvVar{Value: strconv.Itoa(vars.PRNumber)}
+		}
+	}
+	for k, v := range vars.Siblings {
+		if _, taken := out[k]; !taken {
+			out[k] = spec.EnvVar{Value: v}
 		}
 	}
 	out["PREVIEW_BRANCH"] = spec.EnvVar{Value: vars.Branch}

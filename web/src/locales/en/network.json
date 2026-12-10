@@ -92,7 +92,10 @@
     "enableConsequence2": "Agents on other nodes connect to this control plane over the mesh.",
     "enableConsequence3": "Apps and databases get internal addresses reachable across servers.",
     "disableConsequence1": "Apps and databases on other servers lose their cross-server internal addresses.",
-    "disableConsequence2": "Everything on this server keeps working locally."
+    "disableConsequence2": "Everything on this server keeps working locally.",
+    "agentHost": "Address agents connect to",
+    "agentHostSave": "Save address",
+    "agentHostHint": "Public hostname or IP of this server, without a port. Applies right away. Leave empty to use the default."
   },
   "banner": {
     "diagram": {

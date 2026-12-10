@@ -5331,3 +5331,22 @@ type TemplateCompatItem struct {
 	Cause      string `json:"cause"`
 	Fix        string `json:"fix"`
 }
+
+// BisectRelease mirrors one release in a deploy bisect.
+type BisectRelease struct {
+	DeployID  string    `json:"deploy_id"`
+	Image     string    `json:"image"`
+	CommitSHA string    `json:"commit_sha,omitempty"`
+	StartedAt time.Time `json:"started_at"`
+}
+
+// DeployBisectResource mirrors GET /api/v1/apps/{name}/deploys/bisect's response.
+type DeployBisectResource struct {
+	LastGood  BisectRelease   `json:"last_good"`
+	FirstBad  BisectRelease   `json:"first_bad"`
+	Next      *BisectRelease  `json:"next,omitempty"`
+	Culprit   *BisectRelease  `json:"culprit,omitempty"`
+	Suspects  []BisectRelease `json:"suspects,omitempty"`
+	Remaining int             `json:"remaining"`
+	StepsLeft int             `json:"steps_left"`
+}
