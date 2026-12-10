@@ -11,6 +11,7 @@ type CoreStatus struct {
 	ProtocolMinor   int32         `json:"protocol_minor"`
 	LastError       string        `json:"last_error,omitempty"`
 	MultiNode       bool          `json:"multi_node"`
+	DeliveryError   string        `json:"delivery_error,omitempty"`
 	Services        []CoreService `json:"services"`
 }
 

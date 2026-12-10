@@ -31,6 +31,9 @@ func runSystemEngine(prog string, args []string, stdout, stderr io.Writer, looku
 		if res.LastError != "" {
 			_, _ = fmt.Fprintf(stdout, "last error: %s\n", res.LastError)
 		}
+		if res.DeliveryError != "" {
+			_, _ = fmt.Fprintf(stdout, "delivery: %s\n", res.DeliveryError)
+		}
 		for _, s := range res.Services {
 			_, _ = fmt.Fprintf(stdout, "%s: %d by engine, %d fell back, %d refused\n", s.Name, s.ServedByEngine, s.FellBack, s.Refused)
 		}

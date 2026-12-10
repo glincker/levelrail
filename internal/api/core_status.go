@@ -24,6 +24,17 @@ func SetCoreStatusSource(src CoreStatusSource) {
 	coreStatusSource.Store(&src)
 }
 
+var coreDeliveryNote atomic.Pointer[func() string]
+
+// SetCoreDeliveryNote installs the reader of the last engine delivery failure; nil clears it.
+func SetCoreDeliveryNote(note func() string) {
+	if note == nil {
+		coreDeliveryNote.Store(nil)
+		return
+	}
+	coreDeliveryNote.Store(&note)
+}
+
 // Engine states shown to operators. Frozen only applies once remote nodes exist.
 const (
 	engineBuiltin      = "builtin"
@@ -41,6 +52,8 @@ type coreStatusResource struct {
 	ProtocolVersion int    `json:"protocol_version"`
 	LastError       string `json:"last_error,omitempty"`
 	MultiNode       bool   `json:"multi_node"`
+	// Additive: why the engine for this release could not be delivered.
+	DeliveryError string `json:"delivery_error,omitempty"`
 	// Additive: protocol minor, advertised services and in-memory decision counters.
 	ProtocolMinor int32                 `json:"protocol_minor"`
 	Services      []coreServiceResource `json:"services"`
@@ -65,6 +78,9 @@ func (rt *Router) handleCoreStatus(w http.ResponseWriter, r *http.Request) {
 	if p := coreStatusSource.Load(); p != nil {
 		mode, st := (*p)()
 		applyCoreStatus(&res, mode, st)
+	}
+	if p := coreDeliveryNote.Load(); p != nil && res.Mode != string(core.ModeOff) {
+		res.DeliveryError = (*p)()
 	}
 	writeJSON(w, http.StatusOK, res)
 }
