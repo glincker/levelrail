@@ -222,7 +222,7 @@ func bootBudgetControlPlane(t *testing.T, fx pageBudgetFile) (string, *http.Clie
 	}
 	runErr := make(chan error, 1)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
+	t.Cleanup(stop)
 	go func() { runErr <- run(ctx, stop, slog.New(slog.NewTextHandler(io.Discard, nil))) }()
 
 	base := "http://" + addr
