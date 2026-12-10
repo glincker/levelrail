@@ -1284,5 +1284,38 @@
     "table": {
       "failing": "Fehlgeschlagen ({{streak}})"
     }
+  },
+  "githubConnect": {
+    "confirm": {
+      "title": "{{account}} verbinden?",
+      "body": "Verbinde nur ein Konto, das du selbst kontrollierst.",
+      "connect": "Verbinden",
+      "dismiss": "Verwerfen",
+      "connected": "{{account}} verbunden."
+    },
+    "recommended": "Empfohlen",
+    "app": {
+      "title": "Eigene GitHub App",
+      "body": "Alle Repositorys, Deployment bei jedem Push.",
+      "manual": "Manuell verbinden",
+      "add": "GitHub App hinzufügen"
+    },
+    "appLabel": "App",
+    "createApp": "Zuerst eine App anlegen",
+    "token": {
+      "title": "Zugriffstoken",
+      "body": "Ein privates Repository, mit Token.",
+      "action": "Repository hinzufügen"
+    },
+    "key": {
+      "title": "Deploy-Schlüssel",
+      "body": "Eine App, ein SSH-Schlüssel im Repository.",
+      "action": "Schlüssel einrichten"
+    },
+    "actions": {
+      "title": "GitHub Actions",
+      "body": "Ein Workflow deployt bei jedem Push, ohne gespeichertes Secret.",
+      "action": "Workflow einrichten"
+    }
   }
 }

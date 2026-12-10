@@ -5188,6 +5188,15 @@ func (c *Client) ListGitHubAppInstallations(ctx context.Context) (GitHubAppInsta
 	return out, err
 }
 
+// ConnectGitHubAppInstallation calls POST
+// /api/v1/github-app/installations: records an installation an operator confirmed.
+func (c *Client) ConnectGitHubAppInstallation(ctx context.Context, installationID int64) (GitHubAppPendingInstallationResource, error) {
+	var out GitHubAppPendingInstallationResource
+	req := map[string]int64{"installation_id": installationID}
+	err := c.do(ctx, http.MethodPost, "/api/v1/github-app/installations", req, &out)
+	return out, err
+}
+
 // DeleteGitHubAppInstallation calls DELETE
 // /api/v1/github-app/installations/{id}: disconnects one account/org.
 // Refused with a 409 (surfaced as *APIError) while a git source still
@@ -5472,4 +5481,11 @@ func (c *Client) PutCommitSigning(ctx context.Context, name string, in CommitSig
 	var out CommitSigningResource
 	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/commit-signing", in, &out)
 	return out, err
+}
+
+// GitHubAppPendingInstallationResource is an installation of the App, by GitHub's own id.
+type GitHubAppPendingInstallationResource struct {
+	InstallationID int64  `json:"installation_id"`
+	AccountLogin   string `json:"account_login"`
+	AccountType    string `json:"account_type"`
 }

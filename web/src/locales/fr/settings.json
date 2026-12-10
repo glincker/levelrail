@@ -1295,5 +1295,38 @@
     "table": {
       "failing": "En échec ({{streak}})"
     }
+  },
+  "githubConnect": {
+    "confirm": {
+      "title": "Connecter {{account}} ?",
+      "body": "Ne connectez qu'un compte que vous contrôlez.",
+      "connect": "Connecter",
+      "dismiss": "Ignorer",
+      "connected": "{{account}} connecté."
+    },
+    "recommended": "Recommandé",
+    "app": {
+      "title": "Votre propre GitHub App",
+      "body": "Tous les dépôts, déploiement à chaque push.",
+      "manual": "Connecter manuellement",
+      "add": "Ajouter la GitHub App"
+    },
+    "appLabel": "Application",
+    "createApp": "Créez d'abord une application",
+    "token": {
+      "title": "Jeton d'accès",
+      "body": "Un dépôt privé, avec un jeton.",
+      "action": "Ajouter un dépôt"
+    },
+    "key": {
+      "title": "Clé de déploiement",
+      "body": "Une application, une clé SSH sur son dépôt.",
+      "action": "Configurer la clé"
+    },
+    "actions": {
+      "title": "GitHub Actions",
+      "body": "Un workflow déploie à chaque push, sans secret stocké.",
+      "action": "Configurer le workflow"
+    }
   }
 }

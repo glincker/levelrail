@@ -384,7 +384,7 @@
     "addOrg": "添加组织",
     "addOrgHelp": "GitHub 会显示你可以安装到的账户。请选择该组织。如果你不是所有者，GitHub 会把请求发送给其所有者。",
     "privateTitle": "此 GitHub App 是私有的，因此 GitHub 只允许它用于拥有它的账户。",
-    "privateBody": "要添加组织，请打开该应用的“高级”设置，选择“设为公开（任何账户）”，然后回来点击“添加组织”。或者注册一个由该组织拥有的新应用。",
+    "privateBody": "要添加组织，请打开该应用的“高级”设置，选择“设为公开（任何账户）”，然后回到此标签页，“添加组织”就会出现。或者注册一个由该组织拥有的新应用。",
     "makePublic": "在 GitHub 上将该应用设为公开",
     "noSlug": "此连接是在 Levelrail 能够记住该应用的安装链接之前注册的。请重新连接上方的应用（或使用手动设置），以在这里启用“添加组织”。"
   },
@@ -4575,5 +4575,38 @@
   "alertHistoryEmptyTitle": "No alert history yet",
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
-  "alertHistoryFilterEvent": "Filter by event"
+  "alertHistoryFilterEvent": "Filter by event",
+  "githubConnect": {
+    "confirm": {
+      "title": "连接 {{account}}?",
+      "body": "仅连接你控制的账户。",
+      "connect": "连接",
+      "dismiss": "忽略",
+      "connected": "已连接 {{account}}。"
+    },
+    "recommended": "推荐",
+    "app": {
+      "title": "你自己的 GitHub App",
+      "body": "所有仓库,推送即部署。",
+      "manual": "手动连接",
+      "add": "添加 GitHub App"
+    },
+    "appLabel": "应用",
+    "createApp": "请先创建应用",
+    "token": {
+      "title": "访问令牌",
+      "body": "使用令牌连接一个私有仓库。",
+      "action": "添加仓库"
+    },
+    "key": {
+      "title": "部署密钥",
+      "body": "一个应用,在其仓库中添加一个 SSH 密钥。",
+      "action": "设置密钥"
+    },
+    "actions": {
+      "title": "GitHub Actions",
+      "body": "推送时由工作流部署,无需存储密钥。",
+      "action": "设置工作流"
+    }
+  }
 }

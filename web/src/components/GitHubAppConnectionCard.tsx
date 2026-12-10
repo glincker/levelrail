@@ -6,7 +6,6 @@ import {
   CircleXGlassIcon,
   ExternalLinkGlassIcon,
   PlusGlassIcon,
-  SocialGithubGlassIcon,
 } from '@thesvg/ui-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -23,6 +22,7 @@ import {
   useGitHubAppStatus,
 } from '../queries/githubApp'
 import { GitConnectionHealth } from './GitConnectionHealth'
+import { GitHubConnectMethods } from './GitHubConnectMethods'
 import { SetPrimaryDomainPrompt } from './SetPrimaryDomainPrompt'
 import { GitHubAppManifestDialog } from './GitHubAppManifestDialog'
 import { ManualConnectDialog } from './GitHubAppManualConnectDialog'
@@ -128,6 +128,13 @@ export function GitHubAppConnectionCard() {
         ) : null}
         {status.connected ? <GitHubAppInstallationsSection /> : null}
         {status.connected ? <GitConnectionHealth provider="github" /> : null}
+        {!status.connected ? (
+          <GitHubConnectMethods
+            canRegisterApp={hasPrimaryDomain}
+            onAddApp={() => setPreviewOpen(true)}
+            onConnectManually={() => setManualOpen(true)}
+          />
+        ) : null}
         <ConnectionActions>
           {status.connected ? (
             <DisconnectConnectionDialog
@@ -154,29 +161,7 @@ export function GitHubAppConnectionCard() {
                 )
               }}
             />
-          ) : (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setManualOpen(true)}
-              >
-                Connect manually
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                disabled={!hasPrimaryDomain}
-                onClick={() => {
-                  setPreviewOpen(true)
-                }}
-              >
-                <SocialGithubGlassIcon className="size-5" />
-                Add GitHub App
-              </Button>
-            </>
-          )}
+          ) : null}
         </ConnectionActions>
       </CardContent>
       <ManualConnectDialog open={manualOpen} onOpenChange={setManualOpen} />
@@ -205,7 +190,7 @@ function GitHubAppInstallationsSection() {
         <p className="text-sm font-medium text-foreground">
           Connected accounts
         </p>
-        {data?.add_org_url ? (
+        {data?.add_org_url && data.app_public !== false ? (
           <Button
             type="button"
             variant="outline"

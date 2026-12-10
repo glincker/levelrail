@@ -612,3 +612,39 @@ func extractState(t *testing.T, formHTML string) string {
 	}
 	return state
 }
+
+func TestHandleGitHubAppInstalled_NewAccountNeedsConfirm(t *testing.T) {
+	fakeSecrets := newFakeGitHubAppSecrets()
+	if err := fakeSecrets.SetValue(context.Background(), store.GitHubAppSecretsKey(), "private_key", testRSAPrivateKeyPEM(t)); err != nil {
+		t.Fatalf("seed private_key: %v", err)
+	}
+	client := &fakeGitHubAppClient{installation: githubapp.InstallationInfo{ID: 9, AppID: 42, AccountLogin: "stranger", AccountType: "user"}}
+	rt, db := newTestRouterWithGitHubApp(t, fakeSecrets, client)
+	cookie := loginTestSession(t, rt, db)
+	setPrimaryDomain(t, db)
+	if err := db.SaveGitHubAppConnection(context.Background(), store.GitHubAppConnection{AppID: 42, ClientID: "Iv1.abc", CreatedAt: "2026-08-14T00:00:00Z"}); err != nil {
+		t.Fatalf("seed connection: %v", err)
+	}
+	if err := db.UpsertGitHubAppInstallation(context.Background(), 7, "octocat", "user"); err != nil {
+		t.Fatalf("seed installation: %v", err)
+	}
+	logins := func() int {
+		got, err := db.ListGitHubAppInstallations(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(got)
+	}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/github-app/installed?installation_id=9", ""))
+	if rec.Code != http.StatusFound || !strings.Contains(rec.Header().Get("Location"), "github_app=confirm&installation_id=9") || logins() != 1 {
+		t.Fatalf("status = %d, location = %q, installations = %d", rec.Code, rec.Header().Get("Location"), logins())
+	}
+
+	rec = httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/github-app/installations", `{"installation_id":9}`))
+	if rec.Code != http.StatusOK || logins() != 2 {
+		t.Fatalf("confirm: status = %d, body = %s, installations = %d", rec.Code, rec.Body.String(), logins())
+	}
+}

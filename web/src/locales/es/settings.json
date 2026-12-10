@@ -3329,7 +3329,7 @@
     "addOrgHelp": "GitHub muestra las cuentas en las que puede instalar. Elija la organización. Si no es propietario, GitHub envía la solicitud a sus propietarios.",
     "makePublic": "Hacer pública la App en GitHub",
     "noSlug": "Esta conexión se registró antes de que Levelrail pudiera recordar el enlace de instalación de la App. Vuelva a conectar la App arriba (o use la configuración manual) para habilitar Añadir organización aquí.",
-    "privateBody": "Para añadir una organización, abra la configuración avanzada de la App, elija Hacer pública (cualquier cuenta), y después vuelva y pulse Añadir organización. O registre una nueva App que pertenezca a la organización.",
+    "privateBody": "Para añadir una organización, abra la configuración avanzada de la App, elija Hacer pública (cualquier cuenta), y vuelva a esta pestaña: aparecerá Añadir organización. O registre una nueva App que pertenezca a la organización.",
     "privateTitle": "Esta App de GitHub es privada, así que GitHub solo la permite en la cuenta que la posee."
   },
   "githubManualDialog": {
@@ -4625,5 +4625,38 @@
   "alertHistoryEmptyTitle": "No alert history yet",
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
-  "alertHistoryFilterEvent": "Filter by event"
+  "alertHistoryFilterEvent": "Filter by event",
+  "githubConnect": {
+    "confirm": {
+      "title": "¿Conectar {{account}}?",
+      "body": "Conecta solo una cuenta que controles.",
+      "connect": "Conectar",
+      "dismiss": "Descartar",
+      "connected": "{{account}} conectada."
+    },
+    "recommended": "Recomendado",
+    "app": {
+      "title": "Tu propia GitHub App",
+      "body": "Todos los repositorios, despliegue en cada push.",
+      "manual": "Conectar manualmente",
+      "add": "Añadir GitHub App"
+    },
+    "appLabel": "Aplicación",
+    "createApp": "Crea primero una aplicación",
+    "token": {
+      "title": "Token de acceso",
+      "body": "Un repositorio privado, con un token.",
+      "action": "Añadir repositorio"
+    },
+    "key": {
+      "title": "Clave de despliegue",
+      "body": "Una aplicación, una clave SSH en su repositorio.",
+      "action": "Configurar clave"
+    },
+    "actions": {
+      "title": "GitHub Actions",
+      "body": "Un workflow despliega en cada push, sin secretos guardados.",
+      "action": "Configurar workflow"
+    }
+  }
 }
