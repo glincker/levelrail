@@ -1,0 +1,2068 @@
+{
+  "generated": "2026-12-10T04:52:02Z",
+  "repo": "glincker/levelrail",
+  "github": {
+    "total_all": 13201,
+    "total_installable": 4349,
+    "releases": [
+      {
+        "tag": "v1.7.0",
+        "published": "2026-12-10T04:44:28Z",
+        "prerelease": false,
+        "total_all": 0,
+        "total_installable": 0,
+        "by_platform": {},
+        "by_kind": {
+          "language-pack": 0,
+          "metadata": 0
+        },
+        "npm_cli_last_week": null,
+        "assets": [
+          {
+            "name": "lang-de-1.7.0.addon.yaml",
+            "downloads": 0
+          },
+          {
+            "name": "lang-de-1.7.0.pack.json",
+            "downloads": 0
+          },
+          {
+            "name": "lang-de-1.7.0.pack.sha256",
+            "downloads": 0
+          },
+          {
+            "name": "lang-en-gb-1.7.0.addon.yaml",
+            "downloads": 0
+          },
+          {
+            "name": "lang-en-gb-1.7.0.pack.json",
+            "downloads": 0
+          },
+          {
+            "name": "lang-en-gb-1.7.0.pack.sha256",
+            "downloads": 0
+          },
+          {
+            "name": "lang-es-1.7.0.addon.yaml",
+            "downloads": 0
+          },
+          {
+            "name": "lang-es-1.7.0.pack.json",
+            "downloads": 0
+          },
+          {
+            "name": "lang-es-1.7.0.pack.sha256",
+            "downloads": 0
+          },
+          {
+            "name": "lang-fr-1.7.0.addon.yaml",
+            "downloads": 0
+          },
+          {
+            "name": "lang-fr-1.7.0.pack.json",
+            "downloads": 0
+          },
+          {
+            "name": "lang-fr-1.7.0.pack.sha256",
+            "downloads": 0
+          },
+          {
+            "name": "lang-ja-1.7.0.addon.yaml",
+            "downloads": 0
+          },
+          {
+            "name": "lang-ja-1.7.0.pack.json",
+            "downloads": 0
+          },
+          {
+            "name": "lang-ja-1.7.0.pack.sha256",
+            "downloads": 0
+          },
+          {
+            "name": "lang-pt-br-1.7.0.addon.yaml",
+            "downloads": 0
+          },
+          {
+            "name": "lang-pt-br-1.7.0.pack.json",
+            "downloads": 0
+          },
+          {
+            "name": "lang-pt-br-1.7.0.pack.sha256",
+            "downloads": 0
+          },
+          {
+            "name": "lang-ru-1.7.0.addon.yaml",
+            "downloads": 0
+          },
+          {
+            "name": "lang-ru-1.7.0.pack.json",
+            "downloads": 0
+          },
+          {
+            "name": "lang-ru-1.7.0.pack.sha256",
+            "downloads": 0
+          },
+          {
+            "name": "lang-zh-cn-1.7.0.addon.yaml",
+            "downloads": 0
+          },
+          {
+            "name": "lang-zh-cn-1.7.0.pack.json",
+            "downloads": 0
+          },
+          {
+            "name": "lang-zh-cn-1.7.0.pack.sha256",
+            "downloads": 0
+          }
+        ]
+      },
+      {
+        "tag": "v1.6.3",
+        "published": "2026-12-09T07:33:35Z",
+        "prerelease": false,
+        "total_all": 446,
+        "total_installable": 135,
+        "by_platform": {
+          "darwin-amd64": 4,
+          "darwin-arm64": 4,
+          "linux-amd64": 30,
+          "linux-arm64": 23,
+          "windows-amd64": 4,
+          "windows-arm64": 2
+        },
+        "by_kind": {
+          "agent": 15,
+          "cli": 36,
+          "language-pack": 35,
+          "manifest": 8,
+          "metadata": 268,
+          "script": 68,
+          "server": 16
+        },
+        "npm_cli_last_week": null,
+        "assets": [
+          {
+            "name": "checksums.txt",
+            "downloads": 90
+          },
+          {
+            "name": "checksums.txt.sigstore.json",
+            "downloads": 59
+          },
+          {
+            "name": "install-cli.ps1",
+            "downloads": 5
+          },
+          {
+            "name": "install-cli.sh",
+            "downloads": 30
+          },
+          {
+            "name": "install.sh",
+            "downloads": 33
+          },
+          {
+            "name": "lang-de-1.6.3.addon.yaml",
+            "downloads": 3
+          },
+          {
+            "name": "lang-de-1.6.3.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-de-1.6.3.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.6.3.addon.yaml",
+            "downloads": 3
+          },
+          {
+            "name": "lang-en-gb-1.6.3.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.6.3.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-es-1.6.3.addon.yaml",
+            "downloads": 3
+          },
+          {
+            "name": "lang-es-1.6.3.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-es-1.6.3.pack.sha256",
+            "downloads": 3
+          },
+          {
+            "name": "lang-fr-1.6.3.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.6.3.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.6.3.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.6.3.addon.yaml",
+            "downloads": 3
+          },
+          {
+            "name": "lang-ja-1.6.3.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ja-1.6.3.pack.sha256",
+            "downloads": 3
+          },
+          {
+            "name": "lang-pt-br-1.6.3.addon.yaml",
+            "downloads": 3
+          },
+          {
+            "name": "lang-pt-br-1.6.3.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-pt-br-1.6.3.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ru-1.6.3.addon.yaml",
+            "downloads": 3
+          },
+          {
+            "name": "lang-ru-1.6.3.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ru-1.6.3.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-zh-cn-1.6.3.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-zh-cn-1.6.3.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.6.3.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-darwin-amd64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-darwin-arm64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-amd64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.deb",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.rpm",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-agent-linux-arm64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.deb",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.rpm",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli-bin.PKGBUILD",
+            "downloads": 4
+          },
+          {
+            "name": "levelrail-cli-darwin-amd64",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-cli-darwin-arm64",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-cli-linux-amd64",
+            "downloads": 12
+          },
+          {
+            "name": "levelrail-cli-linux-arm64",
+            "downloads": 12
+          },
+          {
+            "name": "levelrail-cli-windows-amd64.exe",
+            "downloads": 4
+          },
+          {
+            "name": "levelrail-cli-windows-arm64.exe",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli.flake.nix",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-cli.scoop.json",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-linux-amd64",
+            "downloads": 11
+          },
+          {
+            "name": "levelrail-linux-arm64",
+            "downloads": 5
+          },
+          {
+            "name": "levelrail.intoto.jsonl",
+            "downloads": 0
+          },
+          {
+            "name": "release-manifest.json",
+            "downloads": 101
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.installer.yaml",
+            "downloads": 0
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.locale.en-US.yaml",
+            "downloads": 0
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.yaml",
+            "downloads": 0
+          }
+        ]
+      },
+      {
+        "tag": "v1.6.2",
+        "published": "2026-12-08T03:19:13Z",
+        "prerelease": false,
+        "total_all": 747,
+        "total_installable": 213,
+        "by_platform": {
+          "darwin-amd64": 5,
+          "darwin-arm64": 9,
+          "linux-amd64": 93,
+          "linux-arm64": 49,
+          "windows-amd64": 7,
+          "windows-arm64": 2
+        },
+        "by_kind": {
+          "agent": 69,
+          "cli": 61,
+          "language-pack": 34,
+          "manifest": 7,
+          "metadata": 493,
+          "script": 48,
+          "server": 35
+        },
+        "npm_cli_last_week": 186,
+        "assets": [
+          {
+            "name": "checksums.txt",
+            "downloads": 211
+          },
+          {
+            "name": "checksums.txt.sigstore.json",
+            "downloads": 135
+          },
+          {
+            "name": "install-cli.ps1",
+            "downloads": 3
+          },
+          {
+            "name": "install-cli.sh",
+            "downloads": 29
+          },
+          {
+            "name": "install.sh",
+            "downloads": 16
+          },
+          {
+            "name": "lang-de-1.6.2.addon.yaml",
+            "downloads": 3
+          },
+          {
+            "name": "lang-de-1.6.2.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-de-1.6.2.pack.sha256",
+            "downloads": 3
+          },
+          {
+            "name": "lang-en-gb-1.6.2.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.6.2.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.6.2.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-es-1.6.2.addon.yaml",
+            "downloads": 3
+          },
+          {
+            "name": "lang-es-1.6.2.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-es-1.6.2.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.6.2.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.6.2.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.6.2.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.6.2.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.6.2.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.6.2.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-pt-br-1.6.2.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-pt-br-1.6.2.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-pt-br-1.6.2.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ru-1.6.2.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ru-1.6.2.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ru-1.6.2.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-zh-cn-1.6.2.addon.yaml",
+            "downloads": 3
+          },
+          {
+            "name": "lang-zh-cn-1.6.2.pack.json",
+            "downloads": 3
+          },
+          {
+            "name": "lang-zh-cn-1.6.2.pack.sha256",
+            "downloads": 4
+          },
+          {
+            "name": "levelrail-agent-darwin-amd64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-darwin-arm64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-amd64",
+            "downloads": 52
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.deb",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.rpm",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64",
+            "downloads": 5
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.deb",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.rpm",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli-bin.PKGBUILD",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli-darwin-amd64",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-cli-darwin-arm64",
+            "downloads": 7
+          },
+          {
+            "name": "levelrail-cli-linux-amd64",
+            "downloads": 12
+          },
+          {
+            "name": "levelrail-cli-linux-arm64",
+            "downloads": 30
+          },
+          {
+            "name": "levelrail-cli-windows-amd64.exe",
+            "downloads": 7
+          },
+          {
+            "name": "levelrail-cli-windows-arm64.exe",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli.flake.nix",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli.scoop.json",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-linux-amd64",
+            "downloads": 25
+          },
+          {
+            "name": "levelrail-linux-arm64",
+            "downloads": 10
+          },
+          {
+            "name": "levelrail.intoto.jsonl",
+            "downloads": 1
+          },
+          {
+            "name": "release-manifest.json",
+            "downloads": 127
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.installer.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.locale.en-US.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.yaml",
+            "downloads": 1
+          }
+        ]
+      },
+      {
+        "tag": "v1.6.1",
+        "published": "2026-12-07T05:52:17Z",
+        "prerelease": false,
+        "total_all": 565,
+        "total_installable": 146,
+        "by_platform": {
+          "darwin-amd64": 5,
+          "darwin-arm64": 12,
+          "linux-amd64": 51,
+          "linux-arm64": 26,
+          "windows-amd64": 9,
+          "windows-arm64": 2
+        },
+        "by_kind": {
+          "agent": 16,
+          "cli": 63,
+          "language-pack": 33,
+          "manifest": 10,
+          "metadata": 376,
+          "script": 41,
+          "server": 26
+        },
+        "npm_cli_last_week": 207,
+        "assets": [
+          {
+            "name": "checksums.txt",
+            "downloads": 129
+          },
+          {
+            "name": "checksums.txt.sigstore.json",
+            "downloads": 96
+          },
+          {
+            "name": "install-cli.ps1",
+            "downloads": 2
+          },
+          {
+            "name": "install-cli.sh",
+            "downloads": 23
+          },
+          {
+            "name": "install.sh",
+            "downloads": 16
+          },
+          {
+            "name": "lang-de-1.6.1.addon.yaml",
+            "downloads": 3
+          },
+          {
+            "name": "lang-de-1.6.1.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-de-1.6.1.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.6.1.addon.yaml",
+            "downloads": 3
+          },
+          {
+            "name": "lang-en-gb-1.6.1.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.6.1.pack.sha256",
+            "downloads": 3
+          },
+          {
+            "name": "lang-es-1.6.1.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-es-1.6.1.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-es-1.6.1.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.6.1.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.6.1.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.6.1.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.6.1.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.6.1.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.6.1.pack.sha256",
+            "downloads": 3
+          },
+          {
+            "name": "lang-pt-br-1.6.1.addon.yaml",
+            "downloads": 3
+          },
+          {
+            "name": "lang-pt-br-1.6.1.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-pt-br-1.6.1.pack.sha256",
+            "downloads": 3
+          },
+          {
+            "name": "lang-ru-1.6.1.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ru-1.6.1.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ru-1.6.1.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-zh-cn-1.6.1.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-zh-cn-1.6.1.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.6.1.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-darwin-amd64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-darwin-arm64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-amd64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.deb",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.rpm",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.deb",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.rpm",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli-bin.PKGBUILD",
+            "downloads": 4
+          },
+          {
+            "name": "levelrail-cli-darwin-amd64",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-cli-darwin-arm64",
+            "downloads": 10
+          },
+          {
+            "name": "levelrail-cli-linux-amd64",
+            "downloads": 24
+          },
+          {
+            "name": "levelrail-cli-linux-arm64",
+            "downloads": 15
+          },
+          {
+            "name": "levelrail-cli-windows-amd64.exe",
+            "downloads": 9
+          },
+          {
+            "name": "levelrail-cli-windows-arm64.exe",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli.flake.nix",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli.scoop.json",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-linux-amd64",
+            "downloads": 21
+          },
+          {
+            "name": "levelrail-linux-arm64",
+            "downloads": 5
+          },
+          {
+            "name": "levelrail.intoto.jsonl",
+            "downloads": 1
+          },
+          {
+            "name": "release-manifest.json",
+            "downloads": 131
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.installer.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.locale.en-US.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.yaml",
+            "downloads": 1
+          }
+        ]
+      },
+      {
+        "tag": "v1.6.0",
+        "published": "2026-12-05T22:46:31Z",
+        "prerelease": false,
+        "total_all": 1058,
+        "total_installable": 306,
+        "by_platform": {
+          "darwin-amd64": 4,
+          "darwin-arm64": 7,
+          "linux-amd64": 209,
+          "linux-arm64": 30,
+          "windows-amd64": 4,
+          "windows-arm64": 3
+        },
+        "by_kind": {
+          "agent": 111,
+          "cli": 119,
+          "language-pack": 26,
+          "manifest": 6,
+          "metadata": 720,
+          "script": 49,
+          "server": 27
+        },
+        "npm_cli_last_week": 238,
+        "assets": [
+          {
+            "name": "checksums.txt",
+            "downloads": 358
+          },
+          {
+            "name": "checksums.txt.sigstore.json",
+            "downloads": 206
+          },
+          {
+            "name": "install-cli.ps1",
+            "downloads": 3
+          },
+          {
+            "name": "install-cli.sh",
+            "downloads": 19
+          },
+          {
+            "name": "install.sh",
+            "downloads": 27
+          },
+          {
+            "name": "lang-de-1.6.0.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-de-1.6.0.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-de-1.6.0.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.6.0.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.6.0.pack.json",
+            "downloads": 3
+          },
+          {
+            "name": "lang-en-gb-1.6.0.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-es-1.6.0.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-es-1.6.0.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-es-1.6.0.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.6.0.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.6.0.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-fr-1.6.0.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.6.0.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.6.0.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ja-1.6.0.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-pt-br-1.6.0.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-pt-br-1.6.0.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-pt-br-1.6.0.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ru-1.6.0.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ru-1.6.0.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ru-1.6.0.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-zh-cn-1.6.0.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-zh-cn-1.6.0.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.6.0.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-darwin-amd64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-darwin-arm64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-amd64",
+            "downloads": 97
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.deb",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.rpm",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.deb",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.rpm",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli-bin.PKGBUILD",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli-darwin-amd64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli-darwin-arm64",
+            "downloads": 5
+          },
+          {
+            "name": "levelrail-cli-linux-amd64",
+            "downloads": 87
+          },
+          {
+            "name": "levelrail-cli-linux-arm64",
+            "downloads": 18
+          },
+          {
+            "name": "levelrail-cli-windows-amd64.exe",
+            "downloads": 4
+          },
+          {
+            "name": "levelrail-cli-windows-arm64.exe",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-cli.flake.nix",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli.scoop.json",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-linux-amd64",
+            "downloads": 21
+          },
+          {
+            "name": "levelrail-linux-arm64",
+            "downloads": 6
+          },
+          {
+            "name": "levelrail.intoto.jsonl",
+            "downloads": 2
+          },
+          {
+            "name": "release-manifest.json",
+            "downloads": 138
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.installer.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.locale.en-US.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.yaml",
+            "downloads": 1
+          }
+        ]
+      },
+      {
+        "tag": "desktop/v0.1.0",
+        "published": "2026-12-05T07:59:06Z",
+        "prerelease": false,
+        "total_all": 16,
+        "total_installable": 13,
+        "by_platform": {
+          "darwin-arm64": 13
+        },
+        "by_kind": {
+          "desktop": 13,
+          "metadata": 3
+        },
+        "npm_cli_last_week": null,
+        "assets": [
+          {
+            "name": "Levelrail_0.1.0_arm64.dmg",
+            "downloads": 13
+          },
+          {
+            "name": "Levelrail_0.1.0_arm64.dmg.sha256",
+            "downloads": 3
+          }
+        ]
+      },
+      {
+        "tag": "v1.5.20",
+        "published": "2026-12-04T19:42:11Z",
+        "prerelease": false,
+        "total_all": 464,
+        "total_installable": 108,
+        "by_platform": {
+          "darwin-amd64": 3,
+          "darwin-arm64": 5,
+          "linux-amd64": 73,
+          "linux-arm64": 11,
+          "windows-amd64": 4,
+          "windows-arm64": 2
+        },
+        "by_kind": {
+          "agent": 56,
+          "cli": 22,
+          "language-pack": 16,
+          "manifest": 7,
+          "metadata": 333,
+          "script": 10,
+          "server": 20
+        },
+        "npm_cli_last_week": 222,
+        "assets": [
+          {
+            "name": "checksums.txt",
+            "downloads": 167
+          },
+          {
+            "name": "checksums.txt.sigstore.json",
+            "downloads": 86
+          },
+          {
+            "name": "install-cli.ps1",
+            "downloads": 0
+          },
+          {
+            "name": "install-cli.sh",
+            "downloads": 3
+          },
+          {
+            "name": "install.sh",
+            "downloads": 7
+          },
+          {
+            "name": "lang-de-1.5.20.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-de-1.5.20.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-de-1.5.20.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "lang-en-gb-1.5.20.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-en-gb-1.5.20.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-en-gb-1.5.20.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "lang-es-1.5.20.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-es-1.5.20.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-es-1.5.20.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "lang-fr-1.5.20.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-fr-1.5.20.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-fr-1.5.20.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ja-1.5.20.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ja-1.5.20.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ja-1.5.20.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "lang-pt-br-1.5.20.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-pt-br-1.5.20.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-pt-br-1.5.20.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ru-1.5.20.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ru-1.5.20.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ru-1.5.20.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.5.20.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.5.20.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.5.20.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-darwin-amd64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-darwin-arm64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-amd64",
+            "downloads": 49
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.deb",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.rpm",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-arm64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.deb",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.rpm",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli-bin.PKGBUILD",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli-darwin-amd64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli-darwin-arm64",
+            "downloads": 4
+          },
+          {
+            "name": "levelrail-cli-linux-amd64",
+            "downloads": 7
+          },
+          {
+            "name": "levelrail-cli-linux-arm64",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-cli-windows-amd64.exe",
+            "downloads": 4
+          },
+          {
+            "name": "levelrail-cli-windows-arm64.exe",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli.flake.nix",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli.scoop.json",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-linux-amd64",
+            "downloads": 15
+          },
+          {
+            "name": "levelrail-linux-arm64",
+            "downloads": 5
+          },
+          {
+            "name": "release-manifest.json",
+            "downloads": 72
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.installer.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.locale.en-US.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.yaml",
+            "downloads": 1
+          }
+        ]
+      },
+      {
+        "tag": "v1.5.19",
+        "published": "2026-12-03T02:05:34Z",
+        "prerelease": false,
+        "total_all": 557,
+        "total_installable": 215,
+        "by_platform": {
+          "darwin-amd64": 4,
+          "darwin-arm64": 8,
+          "linux-amd64": 107,
+          "linux-arm64": 17,
+          "windows-amd64": 8,
+          "windows-arm64": 3
+        },
+        "by_kind": {
+          "agent": 14,
+          "cli": 104,
+          "language-pack": 22,
+          "manifest": 7,
+          "metadata": 313,
+          "script": 68,
+          "server": 29
+        },
+        "npm_cli_last_week": 231,
+        "assets": [
+          {
+            "name": "checksums.txt",
+            "downloads": 148
+          },
+          {
+            "name": "checksums.txt.sigstore.json",
+            "downloads": 58
+          },
+          {
+            "name": "install-cli.ps1",
+            "downloads": 8
+          },
+          {
+            "name": "install-cli.sh",
+            "downloads": 36
+          },
+          {
+            "name": "install.sh",
+            "downloads": 24
+          },
+          {
+            "name": "lang-de-1.5.19.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-de-1.5.19.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-de-1.5.19.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.5.19.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.5.19.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-en-gb-1.5.19.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-es-1.5.19.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-es-1.5.19.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-es-1.5.19.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.5.19.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.5.19.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-fr-1.5.19.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.5.19.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.5.19.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ja-1.5.19.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-pt-br-1.5.19.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-pt-br-1.5.19.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-pt-br-1.5.19.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ru-1.5.19.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ru-1.5.19.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ru-1.5.19.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.5.19.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.5.19.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.5.19.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-darwin-amd64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-darwin-arm64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-amd64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.deb",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.rpm",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.deb",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.rpm",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli-bin.PKGBUILD",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli-darwin-amd64",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-cli-darwin-arm64",
+            "downloads": 7
+          },
+          {
+            "name": "levelrail-cli-linux-amd64",
+            "downloads": 78
+          },
+          {
+            "name": "levelrail-cli-linux-arm64",
+            "downloads": 5
+          },
+          {
+            "name": "levelrail-cli-windows-amd64.exe",
+            "downloads": 8
+          },
+          {
+            "name": "levelrail-cli-windows-arm64.exe",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-cli.flake.nix",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli.scoop.json",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-linux-amd64",
+            "downloads": 23
+          },
+          {
+            "name": "levelrail-linux-arm64",
+            "downloads": 6
+          },
+          {
+            "name": "release-manifest.json",
+            "downloads": 93
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.installer.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.locale.en-US.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.yaml",
+            "downloads": 1
+          }
+        ]
+      },
+      {
+        "tag": "v1.5.18",
+        "published": "2026-12-01T00:21:14Z",
+        "prerelease": false,
+        "total_all": 438,
+        "total_installable": 133,
+        "by_platform": {
+          "darwin-amd64": 2,
+          "darwin-arm64": 5,
+          "linux-amd64": 49,
+          "linux-arm64": 11,
+          "windows-amd64": 11,
+          "windows-arm64": 3
+        },
+        "by_kind": {
+          "agent": 12,
+          "cli": 37,
+          "language-pack": 33,
+          "manifest": 7,
+          "metadata": 265,
+          "script": 52,
+          "server": 32
+        },
+        "npm_cli_last_week": 52,
+        "assets": [
+          {
+            "name": "checksums.txt",
+            "downloads": 117
+          },
+          {
+            "name": "checksums.txt.sigstore.json",
+            "downloads": 59
+          },
+          {
+            "name": "install-cli.ps1",
+            "downloads": 3
+          },
+          {
+            "name": "install-cli.sh",
+            "downloads": 28
+          },
+          {
+            "name": "install.sh",
+            "downloads": 21
+          },
+          {
+            "name": "lang-de-1.5.18.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-de-1.5.18.pack.json",
+            "downloads": 3
+          },
+          {
+            "name": "lang-de-1.5.18.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.5.18.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.5.18.pack.json",
+            "downloads": 3
+          },
+          {
+            "name": "lang-en-gb-1.5.18.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-es-1.5.18.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-es-1.5.18.pack.json",
+            "downloads": 3
+          },
+          {
+            "name": "lang-es-1.5.18.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.5.18.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.5.18.pack.json",
+            "downloads": 3
+          },
+          {
+            "name": "lang-fr-1.5.18.pack.sha256",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.5.18.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.5.18.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.5.18.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "lang-pt-br-1.5.18.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-pt-br-1.5.18.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-pt-br-1.5.18.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ru-1.5.18.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ru-1.5.18.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ru-1.5.18.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.5.18.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.5.18.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-zh-cn-1.5.18.pack.sha256",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-darwin-amd64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-darwin-arm64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-amd64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.deb",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.rpm",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.deb",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.rpm",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-cli-bin.PKGBUILD",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli-darwin-amd64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli-darwin-arm64",
+            "downloads": 4
+          },
+          {
+            "name": "levelrail-cli-linux-amd64",
+            "downloads": 17
+          },
+          {
+            "name": "levelrail-cli-linux-arm64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli-windows-amd64.exe",
+            "downloads": 11
+          },
+          {
+            "name": "levelrail-cli-windows-arm64.exe",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-cli.flake.nix",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli.scoop.json",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-linux-amd64",
+            "downloads": 27
+          },
+          {
+            "name": "levelrail-linux-arm64",
+            "downloads": 5
+          },
+          {
+            "name": "release-manifest.json",
+            "downloads": 77
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.installer.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.locale.en-US.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.yaml",
+            "downloads": 1
+          }
+        ]
+      },
+      {
+        "tag": "v1.5.17",
+        "published": "2026-11-30T01:18:49Z",
+        "prerelease": false,
+        "total_all": 269,
+        "total_installable": 102,
+        "by_platform": {
+          "darwin-amd64": 10,
+          "darwin-arm64": 9,
+          "linux-amd64": 40,
+          "linux-arm64": 19,
+          "windows-amd64": 7,
+          "windows-arm64": 3
+        },
+        "by_kind": {
+          "agent": 16,
+          "cli": 39,
+          "language-pack": 28,
+          "manifest": 7,
+          "metadata": 132,
+          "script": 14,
+          "server": 33
+        },
+        "npm_cli_last_week": 25,
+        "assets": [
+          {
+            "name": "checksums.txt",
+            "downloads": 32
+          },
+          {
+            "name": "checksums.txt.sigstore.json",
+            "downloads": 24
+          },
+          {
+            "name": "install-cli.ps1",
+            "downloads": 0
+          },
+          {
+            "name": "install-cli.sh",
+            "downloads": 6
+          },
+          {
+            "name": "install.sh",
+            "downloads": 8
+          },
+          {
+            "name": "lang-de-1.5.17.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-de-1.5.17.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-de-1.5.17.pack.sha256",
+            "downloads": 4
+          },
+          {
+            "name": "lang-en-gb-1.5.17.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.5.17.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-en-gb-1.5.17.pack.sha256",
+            "downloads": 3
+          },
+          {
+            "name": "lang-es-1.5.17.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-es-1.5.17.pack.json",
+            "downloads": 3
+          },
+          {
+            "name": "lang-es-1.5.17.pack.sha256",
+            "downloads": 4
+          },
+          {
+            "name": "lang-fr-1.5.17.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.5.17.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-fr-1.5.17.pack.sha256",
+            "downloads": 3
+          },
+          {
+            "name": "lang-ja-1.5.17.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-ja-1.5.17.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ja-1.5.17.pack.sha256",
+            "downloads": 3
+          },
+          {
+            "name": "lang-pt-br-1.5.17.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-pt-br-1.5.17.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-pt-br-1.5.17.pack.sha256",
+            "downloads": 3
+          },
+          {
+            "name": "lang-ru-1.5.17.addon.yaml",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ru-1.5.17.pack.json",
+            "downloads": 2
+          },
+          {
+            "name": "lang-ru-1.5.17.pack.sha256",
+            "downloads": 3
+          },
+          {
+            "name": "lang-zh-cn-1.5.17.addon.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.5.17.pack.json",
+            "downloads": 1
+          },
+          {
+            "name": "lang-zh-cn-1.5.17.pack.sha256",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-agent-darwin-amd64",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-agent-darwin-arm64",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-agent-linux-amd64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.deb",
+            "downloads": 4
+          },
+          {
+            "name": "levelrail-agent-linux-amd64.rpm",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-arm64",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.deb",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-agent-linux-arm64.rpm",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli-bin.PKGBUILD",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli-darwin-amd64",
+            "downloads": 8
+          },
+          {
+            "name": "levelrail-cli-darwin-arm64",
+            "downloads": 6
+          },
+          {
+            "name": "levelrail-cli-linux-amd64",
+            "downloads": 8
+          },
+          {
+            "name": "levelrail-cli-linux-arm64",
+            "downloads": 7
+          },
+          {
+            "name": "levelrail-cli-windows-amd64.exe",
+            "downloads": 7
+          },
+          {
+            "name": "levelrail-cli-windows-arm64.exe",
+            "downloads": 3
+          },
+          {
+            "name": "levelrail-cli.flake.nix",
+            "downloads": 1
+          },
+          {
+            "name": "levelrail-cli.scoop.json",
+            "downloads": 2
+          },
+          {
+            "name": "levelrail-linux-amd64",
+            "downloads": 26
+          },
+          {
+            "name": "levelrail-linux-arm64",
+            "downloads": 7
+          },
+          {
+            "name": "release-manifest.json",
+            "downloads": 50
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.installer.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.locale.en-US.yaml",
+            "downloads": 1
+          },
+          {
+            "name": "winget-Glincker.LevelrailCli.yaml",
+            "downloads": 1
+          }
+        ]
+      }
+    ]
+  },
+  "channels": {
+    "dockerhub": {
+      "server_pulls": 8173,
+      "agent_pulls": 7349,
+      "note": "lifetime per repository, not per version"
+    },
+    "npm_last_month": {
+      "levelrail-cli": 8531,
+      "levelrail": 5503,
+      "@levelrail/cli": 5404,
+      "levelrail-mcp": 5916,
+      "note": "includes mirrors and CI"
+    },
+    "homebrew_core": {
+      "installs_30d": 88,
+      "installs_365d": 88,
+      "note": "opt-in analytics only"
+    }
+  },
+  "not_countable": {
+    "ghcr": "no public API for pull counts",
+    "homebrew_tap": "third party taps have no analytics",
+    "winget": "no public counts",
+    "scoop": "no counts of its own; its downloads appear in GitHub asset counts",
+    "aur_and_nix": "no counts of their own; their downloads appear in GitHub asset counts"
+  }
+}
