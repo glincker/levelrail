@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -455,7 +454,7 @@ func (r *DrillRunner) drillDatabase(ctx context.Context, d *store.BackupDrill, d
 			engine, version = e, v
 		}
 	}
-	scratchable := r.Runtime != nil && r.DBRestorer != nil && r.ImageFor != nil && (scratchEnv(engine, bh.DatabaseName) != nil || store.IsSearchEngine(engine) || engine == store.EngineDocumentDB)
+	scratchable := r.Runtime != nil && r.DBRestorer != nil && r.ImageFor != nil && scratchSupported(engine)
 
 	header := newHeaderCapture(headerCaptureBytes)
 	tail := &tailCapture{maxBytes: tailCaptureBytes}
@@ -488,7 +487,7 @@ func (r *DrillRunner) drillDatabase(ctx context.Context, d *store.BackupDrill, d
 	if engine == store.EngineDocumentDB {
 		ctx = r.withDrillTool(ctx, name)
 	}
-	spec := docker.ContainerSpec{Name: name, Image: r.ImageFor(engine, version), Env: scratchEnv(engine, bh.DatabaseName)}
+	spec := r.scratchSpec(name, engine, version, bh.DatabaseName)
 	if err := scratchSearchSpec(engine, &spec); err != nil {
 		return err
 	}
@@ -515,6 +514,9 @@ func (r *DrillRunner) drillDatabase(ctx context.Context, d *store.BackupDrill, d
 	}
 
 	d.Stage = DrillStageRestore
+	if err := r.waitScratchReady(ctx, engine, name); err != nil {
+		return fmt.Errorf("scratch %s server not ready: %w", engine, err)
+	}
 	rerr := r.DBRestorer.Restore(ctx, engine, name, io.TeeReader(src, io.MultiWriter(header, tail)))
 	drainErr := hs.drain()
 	if rerr != nil {
@@ -549,47 +551,12 @@ func (r *DrillRunner) drillDatabase(ctx context.Context, d *store.BackupDrill, d
 		d.Files, d.Bytes, d.ContentOK = collections, size(), verified
 		return nil
 	}
-	tables, err := r.countTables(ctx, name, engine)
+	count, err := r.countContent(ctx, name, engine)
 	if err != nil {
 		return fmt.Errorf("query restored database: %w", err)
 	}
-	d.Files, d.Bytes, d.ContentOK = tables, size(), true
+	d.Files, d.Bytes, d.ContentOK = count, size(), true
 	return nil
-}
-
-func scratchEnv(engine, dbName string) map[string]string {
-	switch engine {
-	case store.EnginePostgres:
-		return map[string]string{"POSTGRES_USER": dbName, "POSTGRES_PASSWORD": "drill", "POSTGRES_DB": dbName}
-	case store.EngineMySQL:
-		return map[string]string{"MYSQL_ROOT_PASSWORD": "drill", "MYSQL_DATABASE": dbName}
-	case store.EngineMariaDB:
-		return map[string]string{"MARIADB_ROOT_PASSWORD": "drill", "MARIADB_DATABASE": dbName}
-	}
-	return nil
-}
-
-var tableCountCmds = map[string][]string{
-	store.EnginePostgres: {"sh", "-c", `psql --no-password -U "$POSTGRES_USER" -d "$POSTGRES_USER" -tA -c "select count(*) from information_schema.tables where table_schema = 'public'"`},
-	store.EngineMySQL:    {"sh", "-c", `mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -e "select count(*) from information_schema.tables where table_schema = '$MYSQL_DATABASE'"`},
-	store.EngineMariaDB:  {"sh", "-c", `mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N -e "select count(*) from information_schema.tables where table_schema = '$MARIADB_DATABASE'"`},
-}
-
-func (r *DrillRunner) countTables(ctx context.Context, container, engine string) (int64, error) {
-	rc, err := r.Runtime.Exec(ctx, container, tableCountCmds[engine])
-	if err != nil {
-		return 0, err
-	}
-	defer func() { _ = rc.Close() }()
-	out, err := io.ReadAll(io.LimitReader(rc, 4096))
-	if err != nil {
-		return 0, err
-	}
-	n, err := strconv.ParseInt(strings.TrimSpace(lastLine(string(out))), 10, 64)
-	if err != nil {
-		return 0, fmt.Errorf("unexpected output %q", strings.TrimSpace(string(out)))
-	}
-	return n, nil
 }
 
 func lastLine(s string) string {
