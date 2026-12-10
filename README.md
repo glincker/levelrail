@@ -35,6 +35,158 @@ Levelrail is an open source, self-hosted PaaS that fits in one Go binary. It is 
 
 Running your own apps usually means gluing together Docker, a reverse proxy, certificates, CI, backups, a database and some monitoring, then keeping all of it patched. Levelrail is that glue, already assembled. The control plane idles at 223 MB of RAM (1 vCPU Ampere A1 VM, [measured](docs/performance.md) 2026-11-18), so a small VPS or a spare homelab machine is enough, and you can add more servers later with the node agent (beta). It suits solo developers, small teams, homelabs and agencies, and coding agents can drive it through an MCP server.
 
+## Install
+
+**On a Linux server (amd64 or arm64, systemd), run this as a user that can use `sudo`:**
+
+```bash
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && sudo sh install.sh
+```
+
+The installer is saved to disk before it runs, so you can read it first. It checks the host, installs the control plane binary and a systemd unit, and prints a setup link for the admin account. If Docker or Podman is already there it uses it, and it installs Docker (through `get.docker.com`) only when neither is found. Re-running it is safe. `sudo sh install.sh check` shows what it would do without changing anything.
+
+Pick a channel: <a href="#install-server">Server</a> &middot; <a href="#install-docker">Docker</a> &middot; <a href="#install-cli-sh">CLI script</a> &middot; <a href="#install-cli-windows">Windows</a> &middot; <a href="#install-homebrew">Homebrew</a> &middot; <a href="#install-npm">npm</a> &middot; <a href="#install-scoop">Scoop</a> &middot; <a href="#install-debian">deb</a> &middot; <a href="#install-fedora">rpm</a> &middot; <a href="#install-arch">Arch</a> &middot; <a href="#install-nix">Nix</a> &middot; <a href="#install-desktop">Desktop</a>
+
+<a id="install-server"></a>
+
+### <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/linux/default.svg" alt="Linux" title="Linux" width="20" height="20" /> Server on Linux
+
+```bash
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && sudo sh install.sh
+```
+
+[install.sh](https://github.com/glincker/levelrail/releases/latest/download/install.sh), [checksums.txt](https://github.com/glincker/levelrail/releases/latest/download/checksums.txt)
+
+<a id="install-docker"></a>
+
+### <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20" /> Docker images
+
+```bash
+docker pull ghcr.io/glincker/levelrail:latest
+```
+
+[GHCR](https://github.com/glincker/levelrail/pkgs/container/levelrail), [Docker Hub](https://hub.docker.com/r/levelrail/levelrail) (`levelrail/levelrail`), agent image `levelrail-agent`. Run command: [Docker](docs/docker.md)
+
+<a id="install-cli-sh"></a>
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/light.svg" alt="macOS" title="macOS" width="20" height="20"></picture> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/linux/default.svg" alt="Linux" title="Linux" width="20" height="20" /> CLI script for macOS and Linux
+
+```bash
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install-cli.sh && sh install-cli.sh
+```
+
+[install-cli.sh](https://github.com/glincker/levelrail/releases/latest/download/install-cli.sh), [levelrail-cli-darwin-arm64](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-darwin-arm64), [levelrail-cli-darwin-amd64](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-darwin-amd64), [levelrail-cli-linux-amd64](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-linux-amd64), [levelrail-cli-linux-arm64](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-linux-arm64)
+
+<a id="install-cli-windows"></a>
+
+### <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/windows/default.svg" alt="Windows" title="Windows" width="20" height="20" /> CLI script for Windows
+
+```powershell
+irm https://github.com/glincker/levelrail/releases/latest/download/install-cli.ps1 | iex
+```
+
+[install-cli.ps1](https://github.com/glincker/levelrail/releases/latest/download/install-cli.ps1), [levelrail-cli-windows-amd64.exe](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-windows-amd64.exe), [levelrail-cli-windows-arm64.exe](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-windows-arm64.exe)
+
+<a id="install-homebrew"></a>
+
+### <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/homebrew/default.svg" alt="Homebrew" title="Homebrew" width="20" height="20" /> Homebrew (CLI)
+
+```bash
+brew install levelrail
+```
+
+[homebrew-core formula](https://formulae.brew.sh/formula/levelrail). Node agent on macOS: `brew install glincker/tap/levelrail-agent` ([tap](https://github.com/glincker/homebrew-tap))
+
+<a id="install-npm"></a>
+
+### <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/npm/default.svg" alt="npm" title="npm" width="20" height="20" /> npm (CLI)
+
+```bash
+npm install --global levelrail-cli
+```
+
+[levelrail-cli](https://www.npmjs.com/package/levelrail-cli)
+
+<a id="install-scoop"></a>
+
+### <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/windows/default.svg" alt="Windows" title="Windows" width="20" height="20" /> Scoop (CLI)
+
+```powershell
+scoop bucket add glincker https://github.com/glincker/scoop-bucket; scoop install levelrail-cli
+```
+
+[bucket](https://github.com/glincker/scoop-bucket)
+
+<a id="install-debian"></a>
+
+### <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/debian/default.svg" alt="Debian" title="Debian" width="20" height="20" /> Debian and Ubuntu package (node agent)
+
+```bash
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.deb && sudo dpkg -i levelrail-agent-linux-amd64.deb
+```
+
+[levelrail-agent-linux-amd64.deb](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.deb), [levelrail-agent-linux-arm64.deb](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-arm64.deb)
+
+<a id="install-fedora"></a>
+
+### <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/fedora/default.svg" alt="Fedora" title="Fedora" width="20" height="20" /> Fedora and RHEL package (node agent)
+
+```bash
+sudo rpm -i https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.rpm
+```
+
+[levelrail-agent-linux-amd64.rpm](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.rpm), [levelrail-agent-linux-arm64.rpm](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-arm64.rpm)
+
+<a id="install-arch"></a>
+
+### <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/archlinux/default.svg" alt="Arch Linux" title="Arch Linux" width="20" height="20" /> Arch Linux PKGBUILD (CLI)
+
+```bash
+curl -fsSL -o PKGBUILD https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-bin.PKGBUILD && makepkg -si
+```
+
+[levelrail-cli-bin.PKGBUILD](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-bin.PKGBUILD)
+
+<a id="install-nix"></a>
+
+### <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/nixos/default.svg" alt="Nix" title="Nix" width="20" height="20" /> Nix flake (CLI)
+
+```bash
+mkdir levelrail-cli && cd levelrail-cli && curl -fsSL -o flake.nix https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli.flake.nix && nix --extra-experimental-features 'nix-command flakes' profile install path:.
+```
+
+[levelrail-cli.flake.nix](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli.flake.nix)
+
+<a id="install-desktop"></a>
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/light.svg" alt="macOS" title="macOS" width="20" height="20"></picture> Desktop app for Apple silicon Macs
+
+```bash
+curl -fsSLO https://github.com/glincker/levelrail/releases/download/desktop/v0.1.0/Levelrail_0.1.0_arm64.dmg && open Levelrail_0.1.0_arm64.dmg
+```
+
+[Levelrail_0.1.0_arm64.dmg](https://github.com/glincker/levelrail/releases/download/desktop/v0.1.0/Levelrail_0.1.0_arm64.dmg)
+
+Every binary, script and `checksums.txt` is on the [latest release](https://github.com/glincker/levelrail/releases/latest). To check a download first, see below.
+
+<details>
+<summary>Advanced: verify the installer against checksums.txt first</summary>
+
+Download, verify and run as three separate steps, with no pipe to a shell.
+
+```bash
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
+grep ' install.sh$' checksums.txt | sha256sum -c -
+sudo sh install.sh
+```
+
+On macOS use `shasum -a 256 -c -` instead of `sha256sum -c -`. `checksums.txt` is signed with cosign keyless (`checksums.txt.sigstore.json` sits next to it). See [Installing](docs/installing.md#verifying-release-binaries) for how to check the signature.
+
+</details>
+
+## A quick look
+
 ```mermaid
 flowchart LR
   push["git push"] --> build["Build"] --> deploy["Deploy"] --> live["Live on HTTPS"]
@@ -57,38 +209,6 @@ flowchart LR
 v1.x. Single-server is production ready, multi-node is beta. Levelrail works with the Kubernetes clusters and cloud accounts you already have, and every feature carries a stable, beta or experimental label in [Feature status](docs/feature-status.md).
 
 <p align="center"><sub>Levelrail is an actively maintained product of <a href="https://glinr.com">GLINR Studios</a>, with frequent releases. See the <a href="https://github.com/glincker/levelrail/releases">releases</a> and the <a href="CHANGELOG.md">changelog</a>.</sub></p>
-
-## Install
-
-**On a Linux server (amd64 or arm64, systemd), run this as a user that can use `sudo`:**
-
-```bash
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && sudo sh install.sh
-```
-
-The installer is saved to disk before it runs, so you can read it first. It checks the host, installs the control plane binary and a systemd unit, and prints a setup link for the admin account. If Docker or Podman is already there it uses it, and it installs Docker (through `get.docker.com`) only when neither is found. Re-running it is safe. `sudo sh install.sh check` shows what it would do without changing anything.
-
-Other ways to install. Release assets on GitHub are the primary source: every binary, `install.sh`, `install-cli.sh` and `checksums.txt` ship with each [release](https://github.com/glincker/levelrail/releases/latest).
-
-- **Homebrew (CLI):** `brew install levelrail` ([formula](https://formulae.brew.sh/formula/levelrail), homebrew-core)
-- **Docker (server):** `docker pull ghcr.io/glincker/levelrail:latest` (see [Installing](docs/installing.md) for the full run command with volumes and ports)
-- **Verified install:** check the installer against the signed `checksums.txt` before running it, see the next section.
-
-<details>
-<summary>Advanced: verify the installer against checksums.txt first</summary>
-
-Download, verify and run as three separate steps, with no pipe to a shell.
-
-```bash
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
-grep ' install.sh$' checksums.txt | sha256sum -c -
-sudo sh install.sh
-```
-
-On macOS use `shasum -a 256 -c -` instead of `sha256sum -c -`. `checksums.txt` is signed with cosign keyless (`checksums.txt.sigstore.json` sits next to it). See [Installing](docs/installing.md#verifying-release-binaries) for how to check the signature.
-
-</details>
 
 ## Quickstart
 

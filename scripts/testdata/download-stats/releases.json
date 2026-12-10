@@ -1,0 +1,14 @@
+[
+  {"tag_name":"v1.1.0","draft":false,"prerelease":false,"published_at":"2026-01-02T00:00:00Z","assets":[
+    {"name":"levelrail-linux-amd64","download_count":5},
+    {"name":"levelrail-cli-linux-arm64","download_count":3},
+    {"name":"levelrail-agent-linux-amd64.deb","download_count":3},
+    {"name":"install.sh","download_count":7},
+    {"name":"checksums.txt","download_count":9},
+    {"name":"lang-de-1.1.0.pack.json","download_count":1}
+  ]},
+  {"tag_name":"v1.0.0","draft":false,"prerelease":false,"published_at":"2026-01-01T00:00:00Z","assets":[
+    {"name":"levelrail-linux-amd64","download_count":2}
+  ]},
+  {"tag_name":"kit/v1.0.0","draft":false,"prerelease":false,"published_at":"2026-01-01T00:00:00Z","assets":[]}
+]
