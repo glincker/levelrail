@@ -39,6 +39,9 @@ type PlacePolicy struct {
 	MinFreeDiskPercent      int
 	RejectUnknown           bool
 	ScoreMode               string
+	// Failure domain spread weights, protocol 1.2. Nil means 1 and 0 turns the preference off.
+	RegionSpreadWeight   *int
+	ProviderSpreadWeight *int
 }
 
 // PlaceTaint repels workloads that do not tolerate it.

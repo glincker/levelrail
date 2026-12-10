@@ -3150,8 +3150,11 @@ type PlacePolicy struct {
 	MinFreeDiskPercent      int64                  `protobuf:"varint,3,opt,name=min_free_disk_percent,json=minFreeDiskPercent,proto3" json:"min_free_disk_percent,omitempty"`
 	RejectUnknown           bool                   `protobuf:"varint,4,opt,name=reject_unknown,json=rejectUnknown,proto3" json:"reject_unknown,omitempty"`
 	ScoreMode               string                 `protobuf:"bytes,5,opt,name=score_mode,json=scoreMode,proto3" json:"score_mode,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// Added in protocol 1.2. Absent means 1; 0 turns that spread preference off.
+	RegionSpreadWeight   *int64 `protobuf:"varint,6,opt,name=region_spread_weight,json=regionSpreadWeight,proto3,oneof" json:"region_spread_weight,omitempty"`
+	ProviderSpreadWeight *int64 `protobuf:"varint,7,opt,name=provider_spread_weight,json=providerSpreadWeight,proto3,oneof" json:"provider_spread_weight,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *PlacePolicy) Reset() {
@@ -3217,6 +3220,20 @@ func (x *PlacePolicy) GetScoreMode() string {
 		return x.ScoreMode
 	}
 	return ""
+}
+
+func (x *PlacePolicy) GetRegionSpreadWeight() int64 {
+	if x != nil && x.RegionSpreadWeight != nil {
+		return *x.RegionSpreadWeight
+	}
+	return 0
+}
+
+func (x *PlacePolicy) GetProviderSpreadWeight() int64 {
+	if x != nil && x.ProviderSpreadWeight != nil {
+		return *x.ProviderSpreadWeight
+	}
+	return 0
 }
 
 type PlaceTaint struct {
@@ -4434,14 +4451,18 @@ const file_proto_core_v1_core_proto_rawDesc = "" +
 	"\tcpu_milli\x18\x01 \x01(\x03R\bcpuMilli\x12!\n" +
 	"\fmemory_bytes\x18\x02 \x01(\x03R\vmemoryBytes\x12\x1d\n" +
 	"\n" +
-	"disk_bytes\x18\x03 \x01(\x03R\tdiskBytes\"\xf8\x01\n" +
+	"disk_bytes\x18\x03 \x01(\x03R\tdiskBytes\"\x9e\x03\n" +
 	"\vPlacePolicy\x124\n" +
 	"\x16cpu_overcommit_percent\x18\x01 \x01(\x03R\x14cpuOvercommitPercent\x12:\n" +
 	"\x19memory_overcommit_percent\x18\x02 \x01(\x03R\x17memoryOvercommitPercent\x121\n" +
 	"\x15min_free_disk_percent\x18\x03 \x01(\x03R\x12minFreeDiskPercent\x12%\n" +
 	"\x0ereject_unknown\x18\x04 \x01(\bR\rrejectUnknown\x12\x1d\n" +
 	"\n" +
-	"score_mode\x18\x05 \x01(\tR\tscoreMode\"L\n" +
+	"score_mode\x18\x05 \x01(\tR\tscoreMode\x125\n" +
+	"\x14region_spread_weight\x18\x06 \x01(\x03H\x00R\x12regionSpreadWeight\x88\x01\x01\x129\n" +
+	"\x16provider_spread_weight\x18\a \x01(\x03H\x01R\x14providerSpreadWeight\x88\x01\x01B\x17\n" +
+	"\x15_region_spread_weightB\x19\n" +
+	"\x17_provider_spread_weight\"L\n" +
 	"\n" +
 	"PlaceTaint\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -4736,6 +4757,7 @@ func file_proto_core_v1_core_proto_init() {
 	if File_proto_core_v1_core_proto != nil {
 		return
 	}
+	file_proto_core_v1_core_proto_msgTypes[45].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

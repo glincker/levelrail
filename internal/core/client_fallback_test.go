@@ -83,7 +83,7 @@ func TestCompatibleAcceptsProtocol10AndNewer(t *testing.T) {
 			t.Fatalf("minor %d should be accepted", minor)
 		}
 	}
-	if core.ProtocolMinor != 1 || core.MinProtocolMinor != 0 {
-		t.Fatalf("contract is 1.1 and must still accept 1.0, got %d and %d", core.ProtocolMinor, core.MinProtocolMinor)
+	if core.ProtocolMinor != 2 || core.MinProtocolMinor != 0 {
+		t.Fatalf("contract is 1.2 and must still accept 1.0, got %d and %d", core.ProtocolMinor, core.MinProtocolMinor)
 	}
 }
