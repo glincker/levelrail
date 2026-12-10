@@ -32,7 +32,8 @@ CLI
 chmod +x "$tmp/bin/levelrail-cli-linux-amd64"
 printf 'b' > "$tmp/bin/levelrail-cli-linux-arm64"
 
-NFPM="$tmp/nfpm" "$root/scripts/release/build-cli-packages.sh" v1.4.0-beta.1 "$tmp/bin" "$tmp/out"
+# A relative out dir, as the release workflow passes it.
+(cd "$tmp" && NFPM="$tmp/nfpm" "$root/scripts/release/build-cli-packages.sh" v1.4.0-beta.1 bin out)
 
 for f in levelrail-cli-linux-amd64.deb levelrail-cli-linux-amd64.rpm levelrail-cli-linux-amd64.apk levelrail-cli-linux-arm64.deb levelrail-cli-linux-arm64.rpm levelrail-cli-linux-arm64.apk; do
 	[ -f "$tmp/out/$f" ] || { echo "missing $f" >&2; exit 1; }
