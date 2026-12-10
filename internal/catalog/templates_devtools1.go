@@ -359,28 +359,44 @@ func devtools1Templates() []Template {
 			RecommendedMemoryBytes: 536870912, // 512Mi
 			Compose: `services:
   glitchtip:
-    image: glitchtip/glitchtip:6.0
-    ports: ["8080:8080"]
+    image: glitchtip/glitchtip:7.0.1
+    ports: ["8000:8000"]
     environment:
       SECRET_KEY: $SERVICE_HEX_64_SECRETKEY
       DATABASE_URL: postgres://glitchtip:$SERVICE_PASSWORD_DB@db:5432/glitchtip
-      REDIS_URL: redis://redis:6379
-      GLITCHTIP_DOMAIN: ${SERVICE_URL_GLITCHTIP:-http://localhost:8080}
+      VALKEY_URL: redis://redis:6379
+      GLITCHTIP_DOMAIN: ${SERVICE_URL_GLITCHTIP:-http://localhost:8000}
       DEFAULT_FROM_EMAIL: admin@example.com
+      EMAIL_URL: consolemail://
+    volumes:
+      - glitchtip_uploads:/code/uploads
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8080/_health/"]
+      test: ["NONE"]
+    x-levelrail-healthcheck:
+      kind: http
+      path: /_health/
+      port: 8000
       interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 10
       start_period: 120s
   db:
     image: postgres:16-alpine
+    command: ["postgres", "-c", "max_locks_per_transaction=512"]
     environment:
       POSTGRES_USER: glitchtip
       POSTGRES_PASSWORD: $SERVICE_PASSWORD_DB
       POSTGRES_DB: glitchtip
     volumes:
       - glitchtip_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
   redis:
     image: redis:7-alpine
     volumes:

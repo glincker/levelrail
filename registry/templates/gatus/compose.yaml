@@ -6,8 +6,15 @@ services:
             - source: gatus_config
               target: /config/config.yaml
               mode: 0444
+        volumes:
+            - data:/data
+        # The image has no shell, so the platform probes it from outside.
         healthcheck:
-            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health"]
+            test: ["NONE"]
+        x-levelrail-healthcheck:
+            kind: http
+            path: /health
+            port: 8080
             interval: 10s
             timeout: 5s
             retries: 5
@@ -16,6 +23,9 @@ configs:
         content: |
             web:
               port: 8080
+            storage:
+              type: sqlite
+              path: /data/data.db
             endpoints:
               - name: Example
                 url: https://example.org

@@ -16,7 +16,8 @@ Recommended memory: about 256 MiB.
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
 | `db` | `postgres:16-alpine` | none | `vikunja_db_data -&#62; /var/lib/postgresql/data` |
-| `vikunja` | `vikunja/vikunja:0.24.1` | 3456 | `vikunja_data -&#62; /app/vikunja/files` |
+| `vikunja` | `vikunja/vikunja:2.8.0` | 3456 | `vikunja_data -&#62; /app/vikunja/files` |
+| `volume-owner` | `busybox:1.37` | none | `vikunja_data -&#62; /files` |
 
 ## Environment variables
 
@@ -30,8 +31,8 @@ Recommended memory: about 256 MiB.
 | `vikunja` | `VIKUNJA_DATABASE_PASSWORD` | Generated at deploy |
 | `vikunja` | `VIKUNJA_DATABASE_TYPE` | Preset in the template |
 | `vikunja` | `VIKUNJA_DATABASE_USER` | Preset in the template |
-| `vikunja` | `VIKUNJA_SERVICE_JWTSECRET` | Generated at deploy |
 | `vikunja` | `VIKUNJA_SERVICE_PUBLICURL` | Preset in the template |
+| `vikunja` | `VIKUNJA_SERVICE_SECRET` | Generated at deploy |
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
 
@@ -42,8 +43,9 @@ Level: **Standard**.
 What this template needs:
 
 - Publishes ports directly on the host (`vikunja`): 3456:3456.
-- Passwords and keys are generated at deploy time (`db`, `vikunja`): POSTGRES_PASSWORD, VIKUNJA_DATABASE_PASSWORD, VIKUNJA_SERVICE_JWTSECRET.
-- Stores data in named volumes (`db`, `vikunja`): vikunja_data, vikunja_db_data.
+- Passwords and keys are generated at deploy time (`db`, `vikunja`): POSTGRES_PASSWORD, VIKUNJA_DATABASE_PASSWORD, VIKUNJA_SERVICE_SECRET.
+- No health check, so a deploy is judged by the process starting (`volume-owner`).
+- Stores data in named volumes (`db`, `vikunja`, `volume-owner`): vikunja_data, vikunja_db_data.
 
 What Levelrail adds around it:
 

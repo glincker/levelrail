@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"crypto/rand"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -16,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/catalog"
+	"github.com/glincker/levelrail/internal/compose"
 )
 
 const bytesPerGB = 1 << 30
@@ -141,21 +141,23 @@ func writeProject(dir string, t catalog.Template) error {
 	return nil
 }
 
-// magicValue mirrors what compose.ResolveMagicVars generates per kind.
+// magicValue generates exactly what a deploy would, length hint included.
 func magicValue(name string) string {
-	kind := strings.TrimPrefix(name, "SERVICE_")
-	switch {
-	case strings.HasPrefix(kind, "FQDN_"):
+	vars := compose.FindMagicVars("$" + name)
+	if len(vars) != 1 {
+		return randomHex(16)
+	}
+	switch v := vars[0]; v.Kind {
+	case "FQDN":
 		return "localhost"
-	case strings.HasPrefix(kind, "URL_"):
+	case "URL":
 		return "http://localhost"
-	case strings.HasPrefix(kind, "USER_"):
+	case "USER":
 		return "smoke" + randomHex(4)
-	case strings.HasPrefix(kind, "BASE64BYTES_"):
-		return randomBase64(32)
-	case strings.HasPrefix(kind, "BASE64_"), strings.HasPrefix(kind, "REALBASE64_"):
-		return randomBase64(32)
 	default:
+		if out, err := compose.GenerateValue(v.Kind, v.Length); err == nil {
+			return out
+		}
 		return randomHex(16)
 	}
 }
@@ -179,10 +181,4 @@ func randomHex(n int) string {
 	b := make([]byte, n)
 	_, _ = rand.Read(b)
 	return hex.EncodeToString(b)
-}
-
-func randomBase64(n int) string {
-	b := make([]byte, n)
-	_, _ = rand.Read(b)
-	return base64.StdEncoding.EncodeToString(b)
 }

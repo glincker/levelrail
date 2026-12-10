@@ -15,26 +15,34 @@ Recommended memory: about 512 MiB.
 
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
+| `certs` | `documenso/documenso:v2.22.0` | none | `documenso_certs -&#62; /certs` |
 | `database` | `postgres:17` | none | `documenso_postgresql_data -&#62; /var/lib/postgresql/data` |
-| `documenso` | `documenso/documenso:v1.12.10` | 3000 | none |
+| `documenso` | `documenso/documenso:v2.22.0` | 3000 | `documenso_certs -&#62; /certs` |
 
 ## Environment variables
 
 | Service | Variable | Value |
 | --- | --- | --- |
+| `certs` | `NEXT_PRIVATE_SIGNING_PASSPHRASE` | Generated at deploy |
 | `database` | `POSTGRES_DB` | Preset in the template |
 | `database` | `POSTGRES_PASSWORD` | Generated at deploy |
 | `database` | `POSTGRES_USER` | Preset in the template |
-| `documenso` | `CERT_VALID_DAYS` | Preset in the template |
 | `documenso` | `NEXTAUTH_SECRET` | Generated at deploy |
-| `documenso` | `NEXTAUTH_URL` | Preset in the template |
 | `documenso` | `NEXT_PRIVATE_DATABASE_URL` | Generated at deploy |
 | `documenso` | `NEXT_PRIVATE_DIRECT_DATABASE_URL` | Generated at deploy |
 | `documenso` | `NEXT_PRIVATE_ENCRYPTION_KEY` | Generated at deploy |
 | `documenso` | `NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY` | Generated at deploy |
-| `documenso` | `NEXT_PRIVATE_SIGNING_LOCAL_FILE_PASSPHRASE` | Generated at deploy |
+| `documenso` | `NEXT_PRIVATE_INTERNAL_WEBAPP_URL` | Preset in the template |
 | `documenso` | `NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH` | Preset in the template |
+| `documenso` | `NEXT_PRIVATE_SIGNING_PASSPHRASE` | Generated at deploy |
 | `documenso` | `NEXT_PRIVATE_SIGNING_TRANSPORT` | Preset in the template |
+| `documenso` | `NEXT_PRIVATE_SMTP_FROM_ADDRESS` | Preset in the template |
+| `documenso` | `NEXT_PRIVATE_SMTP_FROM_NAME` | Preset in the template |
+| `documenso` | `NEXT_PRIVATE_SMTP_HOST` | Preset in the template |
+| `documenso` | `NEXT_PRIVATE_SMTP_PASSWORD` | Preset in the template |
+| `documenso` | `NEXT_PRIVATE_SMTP_PORT` | Preset in the template |
+| `documenso` | `NEXT_PRIVATE_SMTP_TRANSPORT` | Preset in the template |
+| `documenso` | `NEXT_PRIVATE_SMTP_USERNAME` | Preset in the template |
 | `documenso` | `NEXT_PUBLIC_WEBAPP_URL` | Preset in the template |
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
@@ -46,8 +54,9 @@ Level: **Standard**.
 What this template needs:
 
 - Publishes ports directly on the host (`documenso`): 3000:3000.
-- Passwords and keys are generated at deploy time (`database`, `documenso`): NEXTAUTH_SECRET, NEXT_PRIVATE_DATABASE_URL, NEXT_PRIVATE_DIRECT_DATABASE_URL, NEXT_PRIVATE_ENCRYPTION_KEY, NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY, NEXT_PRIVATE_SIGNING_LOCAL_FILE_PASSPHRASE, POSTGRES_PASSWORD.
-- Stores data in named volumes (`database`): documenso_postgresql_data.
+- Passwords and keys are generated at deploy time (`certs`, `database`, `documenso`): NEXTAUTH_SECRET, NEXT_PRIVATE_DATABASE_URL, NEXT_PRIVATE_DIRECT_DATABASE_URL, NEXT_PRIVATE_ENCRYPTION_KEY, NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY, NEXT_PRIVATE_SIGNING_PASSPHRASE, NEXT_PRIVATE_SIGNING_PASSPHRASE, POSTGRES_PASSWORD.
+- No health check, so a deploy is judged by the process starting (`certs`, `documenso`).
+- Stores data in named volumes (`certs`, `database`, `documenso`): documenso_certs, documenso_postgresql_data.
 
 What Levelrail adds around it:
 

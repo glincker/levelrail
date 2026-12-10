@@ -65,7 +65,7 @@ func TestDollarEscape_DoubleDollarIsLegalAndUnescaped(t *testing.T) {
 			continue
 		}
 		switch tpl.ID {
-		case "novu", "argilla", "automatisch", "kafka-cluster", "spark-local", "spark-notebook":
+		case "novu", "argilla", "automatisch", "kafka-cluster", "ntfy", "spark-local", "spark-notebook":
 		default:
 			t.Errorf("template %q unexpectedly uses $$", tpl.ID)
 		}

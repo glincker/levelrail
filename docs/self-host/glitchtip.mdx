@@ -16,7 +16,7 @@ Recommended memory: about 512 MiB.
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
 | `db` | `postgres:16-alpine` | none | `glitchtip_db_data -&#62; /var/lib/postgresql/data` |
-| `glitchtip` | `glitchtip/glitchtip:6.0` | 8080 | none |
+| `glitchtip` | `glitchtip/glitchtip:7.0.1` | 8000 | `glitchtip_uploads -&#62; /code/uploads` |
 | `redis` | `redis:7-alpine` | none | `glitchtip_redis_data -&#62; /data` |
 
 ## Environment variables
@@ -28,9 +28,10 @@ Recommended memory: about 512 MiB.
 | `db` | `POSTGRES_USER` | Preset in the template |
 | `glitchtip` | `DATABASE_URL` | Generated at deploy |
 | `glitchtip` | `DEFAULT_FROM_EMAIL` | Preset in the template |
+| `glitchtip` | `EMAIL_URL` | Preset in the template |
 | `glitchtip` | `GLITCHTIP_DOMAIN` | Preset in the template |
-| `glitchtip` | `REDIS_URL` | Preset in the template |
 | `glitchtip` | `SECRET_KEY` | Generated at deploy |
+| `glitchtip` | `VALKEY_URL` | Preset in the template |
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
 
@@ -40,10 +41,10 @@ Level: **Standard**.
 
 What this template needs:
 
-- Publishes ports directly on the host (`glitchtip`): 8080:8080.
+- Publishes ports directly on the host (`glitchtip`): 8000:8000.
 - Passwords and keys are generated at deploy time (`db`, `glitchtip`): DATABASE_URL, SECRET_KEY, POSTGRES_PASSWORD.
-- No health check, so a deploy is judged by the process starting (`db`, `redis`).
-- Stores data in named volumes (`db`, `redis`): glitchtip_db_data, glitchtip_redis_data.
+- No health check, so a deploy is judged by the process starting (`glitchtip`, `redis`).
+- Stores data in named volumes (`db`, `glitchtip`, `redis`): glitchtip_db_data, glitchtip_redis_data, glitchtip_uploads.
 
 What Levelrail adds around it:
 
