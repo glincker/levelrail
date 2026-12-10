@@ -107,7 +107,7 @@ v1.x, stable and production ready. Levelrail works with the Kubernetes clusters 
 
 <p align="center"><sub>Levelrail is an actively maintained product of <a href="https://glinr.com">GLINR Studios</a>, with frequent releases. See the <a href="https://github.com/glincker/levelrail/releases">releases</a> and the <a href="CHANGELOG.md">changelog</a>.</sub></p>
 
-<h2 align="center">Why Levelrail?</h2>
+## Why Levelrail?
 
 Running your own apps usually means gluing together Docker, a reverse proxy, certificates, CI, backups, a database and monitoring, then keeping all of it patched. Levelrail is that glue, already assembled, on servers you own and pay a flat price for.
 
@@ -211,7 +211,7 @@ All features, with maturity labels: [docs/features.md](docs/features.md).
 
 Built for developers, startups, agencies, platform teams and homelabs: from one VPS to many servers across clouds and data centers, with the same binary, CLI and API.
 
-<h2 align="center">Install</h2>
+## Install
 
 ### <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/linux/default.svg" alt="Linux" width="18" height="18"> Server (Linux amd64 or arm64, systemd)
 
