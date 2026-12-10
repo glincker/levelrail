@@ -3,7 +3,6 @@
 <h1>Levelrail: open source self-hosted PaaS, a lighter Coolify, Dokku and Heroku alternative</h1>
 <p><strong>Stable, powerful, lightweight, self-hosted: git push to production on your own server.</strong><br>
 Open source PaaS with git push deploys, free HTTPS, managed databases, preview environments, instant rollbacks and 660+ one-click apps, from one lightweight Go binary.</p>
-<p><a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/badge/%E2%AD%90_Star_Levelrail_on_GitHub-1f2328?style=for-the-badge&logo=github" alt="Star Levelrail on GitHub" height="36"></a></p>
 <p><code>brew install levelrail</code> &middot; <a href="#install"><b>Install</b></a> &middot; <a href="https://demo.levelrail.com"><b>Try the live demo</b></a></p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub stars"></a>
