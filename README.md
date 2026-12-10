@@ -80,7 +80,7 @@ Running your own apps usually means gluing together Docker, a reverse proxy, cer
 | **Easy to move in** | Importers and guides for Coolify, Heroku, Vercel and more: [side by side](docs/comparison.md) |
 | **One edition** | Apache 2.0, no paid tier and no per-seat price |
 
-Start on a small VPS and grow to a fleet of servers with the same binary, CLI and API.
+Built for developers, startups, agencies, platform teams and homelabs: from one VPS to many servers across clouds and data centers, with the same binary, CLI and API.
 
 ## A quick look at the dashboard
 
@@ -370,7 +370,7 @@ For git push deploys, previews, HTTPS, rollbacks and databases on your own serve
 
 ### What does it run on?
 
-Linux (amd64 or arm64, systemd), using Docker or Podman for containers. A small VPS or a homelab box is enough for a single server.
+Linux (amd64 or arm64, systemd), using Docker or Podman for containers. It runs on anything from a single VPS to many servers across clouds and data centers.
 
 ### Can idle apps free up memory?
 
