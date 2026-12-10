@@ -25,17 +25,17 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (664 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (663 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
 | [AI](#ai) | 52 |
-| [Analytics](#analytics) | 11 |
+| [Analytics](#analytics) | 10 |
 | [Applications](#applications) | 45 |
 | [Automation](#automation) | 12 |
 | [Communication](#communication) | 32 |
 | [Dashboard](#dashboard) | 9 |
-| [Database Tools](#database-tools) | 51 |
+| [Database Tools](#database-tools) | 50 |
 | [Developer Tools](#developer-tools) | 92 |
 | [Finance](#finance) | 14 |
 | [Games](#games) | 5 |
@@ -43,7 +43,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (664 en
 | [IoT](#iot) | 3 |
 | [Media](#media) | 61 |
 | [Monitoring](#monitoring) | 56 |
-| [Productivity](#productivity) | 102 |
+| [Productivity](#productivity) | 103 |
 | [Security](#security) | 29 |
 | [Starter Kits](#starter-kits) | 7 |
 | [Storage](#storage) | 24 |
@@ -123,7 +123,6 @@ Generated from `internal/catalog.Templates` plus registry-only templates (664 en
 | [Metabase](https://www.metabase.com/docs/latest/) | Ask questions of your data and share dashboards, no SQL required. | `metabase` |  |
 | [Metabase with Postgres](https://www.metabase.com/docs/latest/installation-and-operation/configuring-application-database) | Metabase business intelligence with its own application data kept in a bundled Postgres database instead of the built in file, so dashboards and questions survive upgrades and scale past a single user. Create the admin on first open. | `metabase-postgres` |  |
 | [Plausible Analytics](https://plausible.io/docs/self-hosting) | Lightweight, privacy-friendly, cookie-free web analytics with no consent banner required. | `plausible` |  |
-| [Redash](https://redash.io/help/) | Connect data sources, write SQL and build shareable dashboards. Runs the Redash web server, a query worker and a scheduler with a bundled PostgreSQL and Redis, persistent volumes and generated secrets. Create the first admin account on first visit. | `redash` |  |
 | [Tianji](https://tianji.dev/docs/intro) | An all-in-one insight hub that combines website analytics, uptime monitoring and server status in one dashboard. | `tianji` |  |
 | [Umami](https://umami.is/docs) | Simple, privacy-focused website analytics without tracking cookies or ad-tech. | `umami` |  |
 
@@ -290,7 +289,6 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [pgvector Postgres](https://github.com/pgvector/pgvector) | PostgreSQL 17 with the pgvector extension preinstalled, for embeddings next to your relational data. | `pgvector` |  |
 | [phpMyAdmin](https://www.phpmyadmin.net/docs/) | A web-based admin tool for MySQL and MariaDB, built for ad-hoc use against any reachable database. | `phpmyadmin` |  |
 | [PostgreSQL](https://www.postgresql.org/docs/17/) | The PostgreSQL relational database server on the official Alpine image, with a persistent volume and a generated password. It is not published on the host, so reach it from other services in this project at postgres:5432. | `postgres` |  |
-| [PostgreSQL with pgweb](https://github.com/sosedoff/pgweb/wiki) | A PostgreSQL 17 server paired with the pgweb browser console, already wired together. The database is not published on the host, so other services in this project reach it at db:5432. pgweb opens straight into the database with the generated credentials, so keep its address private. | `postgres-pgweb` |  |
 | [Qdrant](https://qdrant.tech/documentation/) | A vector similarity search engine for storing, searching, and managing embeddings. | `qdrant` |  |
 | [QuestDB](https://questdb.com/docs/) | A fast time series database with SQL, a web console, the PostgreSQL wire protocol on 8812 and InfluxDB line protocol ingestion on 9009. The console and the PostgreSQL port share one generated password. Only the console is offered a domain. | `questdb` |  |
 | [Redis](https://redis.io/docs/) | The Redis in-memory data store on the BSD licensed 7.2 line, with append-only persistence and a generated password. It is not published on the host, so reach it from other services in this project at redis:6379. | `redis` |  |
@@ -716,6 +714,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [WBO Whiteboard](https://github.com/lovasoa/whitebophir#readme) | A collaborative online whiteboard where many people draw at once on shared boards, with no account needed. Boards are saved as files in a named volume. | `wbo` |  |
 | [Wekan](https://github.com/wekan/wekan/wiki) | An open-source Kanban board with swimlanes, checklists and webhooks, a self-hosted alternative to Trello. | `wekan` |  |
 | [Wiki.js](https://docs.requarks.io) | A modern wiki with Markdown and visual editing, page permissions and full-text search, backed by Postgres. | `wikijs` |  |
+| [XWiki](https://www.xwiki.org/xwiki/bin/view/Documentation/) | Mature open source wiki and knowledge base with structured pages, permissions and extensions, backed by PostgreSQL. A setup wizard runs on the first visit. | `xwiki` |  |
 
 ## Security
 

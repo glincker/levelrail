@@ -402,7 +402,6 @@ pocket-id
 pocketbase
 portainer
 postgres
-postgres-pgweb
 postiz
 prefect
 privatebin
@@ -423,7 +422,6 @@ raneto
 rclone
 reactive-resume
 readeck
-redash
 redis
 redis-cache-starter
 redis-commander

@@ -145,7 +145,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-09T22:29:51Z. **466 yes, 15 amd64 only, 183 not checked** of 664 templates.
+Last scan: 2026-12-09T22:29:51Z. **466 yes, 15 amd64 only, 182 not checked** of 663 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -612,7 +612,6 @@ Last scan: 2026-12-09T22:29:51Z. **466 yes, 15 amd64 only, 183 not checked** of 
 | `portainer` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, windows/amd64 |
 | `portkey-gateway` | yes | linux/amd64, linux/arm64 |
 | `postgres` | not checked | - |
-| `postgres-pgweb` | not checked | - |
 | `postgrest` | yes | linux/amd64, linux/arm64 |
 | `postiz` | yes | linux/amd64, linux/arm64 |
 | `poznote` | yes | linux/amd64, linux/arm64 |
@@ -638,7 +637,6 @@ Last scan: 2026-12-09T22:29:51Z. **466 yes, 15 amd64 only, 183 not checked** of 
 | `rclone` | not checked | - |
 | `reactive-resume` | yes | linux/amd64, linux/arm64 |
 | `readeck` | yes | linux/amd64, linux/arm64 |
-| `redash` | not checked | - |
 | `redis` | not checked | - |
 | `redis-cache-starter` | yes | linux/amd64, linux/arm, linux/arm64, linux/s390x |
 | `redis-commander` | not checked | - |
@@ -802,6 +800,7 @@ Last scan: 2026-12-09T22:29:51Z. **466 yes, 15 amd64 only, 183 not checked** of 
 | `worker-redis-queue-starter` | yes | linux/amd64, linux/arm, linux/arm64, linux/s390x |
 | `wyoming-openwakeword` | not checked | - |
 | `wyoming-piper` | not checked | - |
+| `xwiki` | not checked | - |
 | `yamtrack` | yes | linux/amd64, linux/arm64 |
 | `yopass` | yes | linux/amd64, linux/arm64 |
 | `yourls` | yes | linux/amd64, linux/arm64, linux/ppc64le, linux/s390x |

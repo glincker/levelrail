@@ -248,7 +248,6 @@ rabbitmq
 radarr
 rallly
 readeck
-redash
 redis-cache-starter
 redis-insight
 redisinsight

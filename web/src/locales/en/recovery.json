@@ -1,0 +1,63 @@
+{
+  "title": "Could you recover today?",
+  "state": {
+    "ready": "Ready",
+    "gaps": "Gaps",
+    "not_setup": "Not set up",
+    "unknown": "Cannot confirm"
+  },
+  "summary": {
+    "ready_one": "{{count}} database or volume can be restored, and this server has an off-site backup.",
+    "ready_other": "All {{count}} databases and volumes can be restored, and this server has an off-site backup.",
+    "gaps_one": "{{count}} gap stands between you and a clean recovery.",
+    "gaps_other": "{{count}} gaps stand between you and a clean recovery.",
+    "not_setup": "Nothing is backed up yet.",
+    "empty": "No databases or volumes are visible to check.",
+    "unchecked": "Some checks could not be confirmed, so this is not a clean result."
+  },
+  "loading": "Checking recovery readiness",
+  "source": {
+    "readiness": "Backup readiness",
+    "dr": "Control plane backup",
+    "resilience": "Failure drills",
+    "rehydrate": "Server recovery report",
+    "access": "Your permissions"
+  },
+  "unchecked": "Not checked: {{sources}}.",
+  "more_one": "{{count}} more gap",
+  "more_other": "{{count}} more gaps",
+  "less": "Show fewer",
+  "extra": "+{{count}} more",
+  "details": "All backups",
+  "action": {
+    "fix": "Fix backups",
+    "addTarget": "Add backup target",
+    "open": "Open",
+    "offBox": "Add off-server copy",
+    "key": "Confirm key",
+    "setUp": "Set up",
+    "review": "Review"
+  },
+  "dr": {
+    "label": "This server",
+    "not_configured": "The control plane has no off-site backup",
+    "disabled": "Off-site control plane backups are turned off",
+    "never_backed_up": "No off-site control plane backup yet",
+    "master_key_missing": "The master key is missing, secrets cannot be read",
+    "no_destination": "No storage destination is chosen",
+    "no_recipients": "No encryption recipient is set",
+    "escrow_same_bucket": "The key escrow shares a bucket with the backups",
+    "escrow_stale": "The key escrow holds an old master key",
+    "copy_behind": "The second copy is behind",
+    "backup_failed": "The last control plane backup failed",
+    "backup_overdue": "The control plane backup is overdue",
+    "escrow_missing": "No key escrow bundle exists",
+    "escrow_unacknowledged": "The key escrow is not confirmed as stored offline",
+    "no_drill": "The control plane restore was never tested",
+    "drill_failed": "The last control plane restore test failed",
+    "drill_partial": "Restore tests only verify checksums",
+    "drill_overdue": "The control plane restore test is overdue"
+  },
+  "resilience": "Failure drill failed",
+  "rehydrate": "Last server recovery run: {{failed}} failed, {{blocked}} blocked"
+}

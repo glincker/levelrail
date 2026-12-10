@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-466 listed, 15 amd64 only, 183 unknown, of 664 templates.
+466 listed, 15 amd64 only, 182 unknown, of 663 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -489,7 +489,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `portainer` | listed | pass |
 | `portkey-gateway` | listed | not tested |
 | `postgres` | unknown | not tested |
-| `postgres-pgweb` | unknown | not tested |
 | `postgrest` | listed | not tested |
 | `postiz` | listed | not tested |
 | `poznote` | listed | not tested |
@@ -515,7 +514,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `rclone` | unknown | not tested |
 | `reactive-resume` | listed | not tested |
 | `readeck` | listed | pass |
-| `redash` | unknown | not tested |
 | `redis` | unknown | not tested |
 | `redis-cache-starter` | listed | not tested |
 | `redis-commander` | unknown | not tested |
@@ -679,6 +677,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `worker-redis-queue-starter` | listed | not tested |
 | `wyoming-openwakeword` | unknown | not tested |
 | `wyoming-piper` | unknown | not tested |
+| `xwiki` | unknown | not tested |
 | `yamtrack` | listed | not tested |
 | `yopass` | listed | not tested |
 | `yourls` | listed | not tested |

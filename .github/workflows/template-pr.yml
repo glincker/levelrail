@@ -154,7 +154,7 @@ jobs:
             if hits="$(comm -12 out/kev.txt "out/cves-$name.txt")" && [ -n "$hits" ]; then
               echo "::error::$ref has known-exploited vulnerabilities: $(echo "$hits" | tr '\n' ' ')"; fail=1
             fi
-            secrets="$(jq '[.Results[]?.Secrets[]?] | length' "out/trivy-$name.json")"
+            secrets="$(bash scripts/template-secret-count.sh "$ref" "out/trivy-$name.json")"
             if [ "$secrets" -gt 0 ]; then echo "::error::$ref has $secrets secret finding(s)"; fail=1; fi
             fixable="$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL" and (.FixedVersion // "") != "")] | length' "out/trivy-$name.json")"
             if [ "$fixable" -gt 0 ]; then echo "::warning::$ref has critical findings with a fix available (not blocking)"; fi

@@ -1,0 +1,60 @@
+{
+  "title": "今天能恢复吗？",
+  "state": {
+    "ready": "就绪",
+    "gaps": "有缺口",
+    "not_setup": "未设置",
+    "unknown": "无法确认"
+  },
+  "summary": {
+    "ready_other": "全部 {{count}} 个数据库和卷都可以恢复，且此服务器有异地备份。",
+    "gaps_other": "还有 {{count}} 个缺口妨碍完整恢复。",
+    "not_setup": "尚未备份任何内容。",
+    "empty": "没有可检查的数据库或卷。",
+    "unchecked": "部分检查无法确认，因此结果并不完整。"
+  },
+  "loading": "正在检查恢复就绪状态",
+  "source": {
+    "readiness": "备份就绪状态",
+    "dr": "控制平面备份",
+    "resilience": "故障演练",
+    "rehydrate": "服务器恢复报告",
+    "access": "您的权限"
+  },
+  "unchecked": "未检查：{{sources}}。",
+  "more_other": "还有 {{count}} 个缺口",
+  "less": "收起",
+  "extra": "另外 {{count}} 项",
+  "details": "全部备份",
+  "action": {
+    "fix": "修复备份",
+    "addTarget": "添加备份目标",
+    "open": "打开",
+    "offBox": "添加异地副本",
+    "key": "确认密钥",
+    "setUp": "设置",
+    "review": "查看"
+  },
+  "dr": {
+    "label": "此服务器",
+    "not_configured": "控制平面没有异地备份",
+    "disabled": "控制平面异地备份已关闭",
+    "never_backed_up": "控制平面尚无异地备份",
+    "master_key_missing": "主密钥缺失，无法读取密钥数据",
+    "no_destination": "未选择存储目标",
+    "no_recipients": "未设置加密接收方",
+    "escrow_same_bucket": "密钥托管与备份位于同一存储桶",
+    "escrow_stale": "密钥托管中是旧的主密钥",
+    "copy_behind": "第二份副本落后",
+    "backup_failed": "上次控制平面备份失败",
+    "backup_overdue": "控制平面备份已逾期",
+    "escrow_missing": "没有密钥托管包",
+    "escrow_unacknowledged": "尚未确认密钥托管包已离线保存",
+    "no_drill": "控制平面恢复从未测试过",
+    "drill_failed": "上次控制平面恢复测试失败",
+    "drill_partial": "恢复测试仅校验校验和",
+    "drill_overdue": "控制平面恢复测试已逾期"
+  },
+  "resilience": "故障演练失败",
+  "rehydrate": "上次服务器恢复：{{failed}} 个失败，{{blocked}} 个受阻"
+}

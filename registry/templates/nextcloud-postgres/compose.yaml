@@ -24,7 +24,7 @@ services:
             retries: 12
             start_period: 90s
     db:
-        image: postgres:17.11-alpine
+        image: postgres:17.12-alpine
         environment:
             POSTGRES_USER: nextcloud
             POSTGRES_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}

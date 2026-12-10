@@ -11590,7 +11590,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -11622,7 +11622,7 @@
     },
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -45418,7 +45418,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -45468,7 +45468,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -48316,7 +48316,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -48350,7 +48350,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -53990,7 +53990,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -54040,7 +54040,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -69202,7 +69202,7 @@
     {
      "service": "postgres",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -69232,7 +69232,7 @@
    "services": [
     {
      "name": "postgres",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [
       5432
      ],
@@ -69275,160 +69275,6 @@
       "severity": "info",
       "services": [
        "postgres"
-      ],
-      "detail": "pgdata",
-      "message": "Stores data in named volumes"
-     }
-    ],
-    "protections": [
-     {
-      "code": "https_ingress",
-      "label": "Automatic HTTPS and an ingress shield in front of every domain"
-     },
-     {
-      "code": "secret_masking",
-      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
-     },
-     {
-      "code": "volume_backups",
-      "label": "Named volumes can be backed up and restored"
-     },
-     {
-      "code": "health_gated_deploy",
-      "label": "Deploys are gated on the health check before traffic switches"
-     },
-     {
-      "code": "rollback",
-      "label": "One-step rollback to the previous revision"
-     },
-     {
-      "code": "exposure_report",
-      "label": "Exposure report shows what is reachable from outside"
-     },
-     {
-      "code": "firewall",
-      "label": "Host firewall rules managed for published ports"
-     }
-    ]
-   }
-  },
-  {
-   "id": "postgres-pgweb",
-   "aliases": [],
-   "name": "PostgreSQL with pgweb",
-   "slogan": "A PostgreSQL 17 server paired with the pgweb browser console, already wired together. The database is not published on the host, so other services in this project reach it at db:5432. pgweb opens straight into the database with the generated credentials, so keep its address private.",
-   "description": "A PostgreSQL 17 server paired with the pgweb browser console, already wired together. The database is not published on the host, so other services in this project reach it at db:5432. pgweb opens straight into the database with the generated credentials, so keep its address private.",
-   "first_run": [
-    "Open the page, the console is already connected to the bundled database."
-   ],
-   "category": "Database Tools",
-   "status": "active",
-   "source_repo": "https://github.com/sosedoff/pgweb",
-   "documentation_url": "https://github.com/sosedoff/pgweb/wiki",
-   "license": {
-    "spdx": "MIT",
-    "class": "permissive",
-    "url": "https://github.com/sosedoff/pgweb/blob/main/LICENSE"
-   },
-   "hosted_use": "allowed",
-   "listing": {
-    "by": "community"
-   },
-   "trust": {
-    "level": "listed"
-   },
-   "arch": {
-    "amd64": "unknown",
-    "arm64": "unknown"
-   },
-   "images": [
-    {
-     "service": "db",
-     "image": "postgres",
-     "tag": "17.11-alpine",
-     "source_class": "official",
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    },
-    {
-     "service": "pgweb",
-     "image": "sosedoff/pgweb",
-     "tag": "0.17.0",
-     "source_class": "upstream",
-     "platforms": [
-      "linux/amd64",
-      "linux/arm",
-      "linux/arm64"
-     ],
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    }
-   ],
-   "memory_mib": 384,
-   "needs_config": false,
-   "install": {
-    "kind": "install",
-    "fields": [
-     {
-      "key": "POSTGRES_PASSWORD",
-      "label": "Database password",
-      "required": false,
-      "default_kind": "generated"
-     }
-    ]
-   },
-   "services": [
-    {
-     "name": "db",
-     "image": "postgres:17.11-alpine",
-     "ports": [],
-     "volumes": [
-      "pgdata -> /var/lib/postgresql/data"
-     ]
-    },
-    {
-     "name": "pgweb",
-     "image": "sosedoff/pgweb:0.17.0",
-     "ports": [
-      8081
-     ],
-     "volumes": []
-    }
-   ],
-   "env": [
-    {
-     "service": "db",
-     "name": "POSTGRES_PASSWORD",
-     "kind": "generated"
-    },
-    {
-     "service": "pgweb",
-     "name": "PGWEB_DATABASE_URL",
-     "kind": "generated"
-    }
-   ],
-   "requirements": {
-    "level": "standard",
-    "findings": [
-     {
-      "code": "generated_secrets",
-      "severity": "info",
-      "services": [
-       "db",
-       "pgweb"
-      ],
-      "detail": "PGWEB_DATABASE_URL, POSTGRES_PASSWORD",
-      "message": "Passwords and keys are generated at deploy time"
-     },
-     {
-      "code": "persistent_data",
-      "severity": "info",
-      "services": [
-       "db"
       ],
       "detail": "pgdata",
       "message": "Stores data in named volumes"
@@ -72926,300 +72772,6 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
-     },
-     {
-      "code": "volume_backups",
-      "label": "Named volumes can be backed up and restored"
-     },
-     {
-      "code": "health_gated_deploy",
-      "label": "Deploys are gated on the health check before traffic switches"
-     },
-     {
-      "code": "rollback",
-      "label": "One-step rollback to the previous revision"
-     },
-     {
-      "code": "exposure_report",
-      "label": "Exposure report shows what is reachable from outside"
-     },
-     {
-      "code": "firewall",
-      "label": "Host firewall rules managed for published ports"
-     }
-    ]
-   }
-  },
-  {
-   "id": "redash",
-   "aliases": [],
-   "name": "Redash",
-   "slogan": "Connect data sources, write SQL and build shareable dashboards. Runs the Redash web server, a query worker and a scheduler with a bundled PostgreSQL and Redis, persistent volumes and generated secrets. Create the first admin account on first visit.",
-   "description": "Connect data sources, write SQL and build shareable dashboards. Runs the Redash web server, a query worker and a scheduler with a bundled PostgreSQL and Redis, persistent volumes and generated secrets. Create the first admin account on first visit.",
-   "first_run": [
-    "Open the page and create the admin account in the setup form, then add a data source under Settings."
-   ],
-   "category": "Analytics",
-   "status": "active",
-   "source_repo": "https://github.com/getredash/redash",
-   "documentation_url": "https://redash.io/help/",
-   "license": {
-    "spdx": "BSD-2-Clause",
-    "class": "permissive",
-    "url": "https://github.com/getredash/redash/blob/master/LICENSE"
-   },
-   "hosted_use": "allowed",
-   "listing": {
-    "by": "community"
-   },
-   "trust": {
-    "level": "listed"
-   },
-   "arch": {
-    "amd64": "unknown",
-    "arm64": "unknown"
-   },
-   "images": [
-    {
-     "service": "postgres",
-     "image": "postgres",
-     "tag": "17.11-alpine",
-     "source_class": "official",
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    },
-    {
-     "service": "redash",
-     "image": "redash/redash",
-     "tag": "25.8.0",
-     "source_class": "verified_publisher",
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    },
-    {
-     "service": "redis",
-     "image": "redis",
-     "tag": "7.4.5",
-     "source_class": "official",
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    },
-    {
-     "service": "scheduler",
-     "image": "redash/redash",
-     "tag": "25.8.0",
-     "source_class": "verified_publisher",
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    },
-    {
-     "service": "worker",
-     "image": "redash/redash",
-     "tag": "25.8.0",
-     "source_class": "verified_publisher",
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    }
-   ],
-   "memory_mib": 2048,
-   "needs_config": false,
-   "install": {
-    "kind": "deploy",
-    "fields": []
-   },
-   "services": [
-    {
-     "name": "postgres",
-     "image": "postgres:17.11-alpine",
-     "ports": [],
-     "volumes": [
-      "redash_pgdata -> /var/lib/postgresql/data"
-     ]
-    },
-    {
-     "name": "redash",
-     "image": "redash/redash:25.8.0",
-     "ports": [
-      5000
-     ],
-     "volumes": []
-    },
-    {
-     "name": "redis",
-     "image": "redis:7.4.5",
-     "ports": [],
-     "volumes": [
-      "redash_redis -> /data"
-     ]
-    },
-    {
-     "name": "scheduler",
-     "image": "redash/redash:25.8.0",
-     "ports": [],
-     "volumes": []
-    },
-    {
-     "name": "worker",
-     "image": "redash/redash:25.8.0",
-     "ports": [],
-     "volumes": []
-    }
-   ],
-   "env": [
-    {
-     "service": "postgres",
-     "name": "POSTGRES_DB",
-     "kind": "preset"
-    },
-    {
-     "service": "postgres",
-     "name": "POSTGRES_PASSWORD",
-     "kind": "generated"
-    },
-    {
-     "service": "postgres",
-     "name": "POSTGRES_USER",
-     "kind": "preset"
-    },
-    {
-     "service": "redash",
-     "name": "REDASH_COOKIE_SECRET",
-     "kind": "generated"
-    },
-    {
-     "service": "redash",
-     "name": "REDASH_DATABASE_URL",
-     "kind": "generated"
-    },
-    {
-     "service": "redash",
-     "name": "REDASH_REDIS_URL",
-     "kind": "preset"
-    },
-    {
-     "service": "redash",
-     "name": "REDASH_SECRET_KEY",
-     "kind": "generated"
-    },
-    {
-     "service": "redash",
-     "name": "REDASH_WEB_WORKERS",
-     "kind": "preset"
-    },
-    {
-     "service": "scheduler",
-     "name": "QUEUES",
-     "kind": "preset"
-    },
-    {
-     "service": "scheduler",
-     "name": "REDASH_COOKIE_SECRET",
-     "kind": "generated"
-    },
-    {
-     "service": "scheduler",
-     "name": "REDASH_DATABASE_URL",
-     "kind": "generated"
-    },
-    {
-     "service": "scheduler",
-     "name": "REDASH_REDIS_URL",
-     "kind": "preset"
-    },
-    {
-     "service": "scheduler",
-     "name": "REDASH_SECRET_KEY",
-     "kind": "generated"
-    },
-    {
-     "service": "scheduler",
-     "name": "WORKERS_COUNT",
-     "kind": "preset"
-    },
-    {
-     "service": "worker",
-     "name": "QUEUES",
-     "kind": "preset"
-    },
-    {
-     "service": "worker",
-     "name": "REDASH_COOKIE_SECRET",
-     "kind": "generated"
-    },
-    {
-     "service": "worker",
-     "name": "REDASH_DATABASE_URL",
-     "kind": "generated"
-    },
-    {
-     "service": "worker",
-     "name": "REDASH_REDIS_URL",
-     "kind": "preset"
-    },
-    {
-     "service": "worker",
-     "name": "REDASH_SECRET_KEY",
-     "kind": "generated"
-    },
-    {
-     "service": "worker",
-     "name": "WORKERS_COUNT",
-     "kind": "preset"
-    }
-   ],
-   "requirements": {
-    "level": "standard",
-    "findings": [
-     {
-      "code": "generated_secrets",
-      "severity": "info",
-      "services": [
-       "postgres",
-       "redash",
-       "scheduler",
-       "worker"
-      ],
-      "detail": "POSTGRES_PASSWORD, REDASH_COOKIE_SECRET, REDASH_DATABASE_URL, REDASH_SECRET_KEY",
-      "message": "Passwords and keys are generated at deploy time"
-     },
-     {
-      "code": "no_healthcheck",
-      "severity": "info",
-      "services": [
-       "scheduler",
-       "worker"
-      ],
-      "message": "No health check, so a deploy is judged by the process starting"
-     },
-     {
-      "code": "persistent_data",
-      "severity": "info",
-      "services": [
-       "postgres",
-       "redis"
-      ],
-      "detail": "redash_pgdata, redash_redis",
-      "message": "Stores data in named volumes"
-     }
-    ],
-    "protections": [
-     {
-      "code": "https_ingress",
-      "label": "Automatic HTTPS and an ingress shield in front of every domain"
-     },
-     {
-      "code": "secret_masking",
-      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "volume_backups",
@@ -83872,7 +83424,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -83922,7 +83474,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -92657,7 +92209,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -92697,7 +92249,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -93309,7 +92861,7 @@
     {
      "service": "db",
      "image": "postgres",
-     "tag": "17.11-alpine",
+     "tag": "17.12-alpine",
      "source_class": "official",
      "signed": null,
      "provenance": false,
@@ -93349,7 +92901,7 @@
    "services": [
     {
      "name": "db",
-     "image": "postgres:17.11-alpine",
+     "image": "postgres:17.12-alpine",
      "ports": [],
      "volumes": [
       "pgdata -> /var/lib/postgresql/data"
@@ -93379,6 +92931,21 @@
     },
     {
      "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "wallabag",
+     "name": "PGDATABASE",
+     "kind": "preset"
+    },
+    {
+     "service": "wallabag",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "wallabag",
      "name": "POSTGRES_USER",
      "kind": "preset"
     },
@@ -93443,7 +93010,7 @@
        "db",
        "wallabag"
       ],
-      "detail": "POSTGRES_PASSWORD, SYMFONY__ENV__DATABASE_PASSWORD, SYMFONY__ENV__SECRET",
+      "detail": "POSTGRES_PASSWORD, POSTGRES_PASSWORD, SYMFONY__ENV__DATABASE_PASSWORD, SYMFONY__ENV__SECRET",
       "message": "Passwords and keys are generated at deploy time"
      },
      {
@@ -96334,6 +95901,194 @@
      {
       "code": "volume_backups",
       "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "xwiki",
+   "aliases": [],
+   "name": "XWiki",
+   "slogan": "Mature open source wiki and knowledge base with structured pages, permissions and extensions, backed by PostgreSQL. A setup wizard runs on the first visit.",
+   "description": "Mature open source wiki and knowledge base with structured pages, permissions and extensions, backed by PostgreSQL. A setup wizard runs on the first visit.",
+   "first_run": [
+    "Open the app and follow the setup wizard right away. The first visitor creates the admin account.",
+    "In the wizard, install the Standard flavor. It is downloaded from the XWiki repository and takes a few minutes."
+   ],
+   "category": "Productivity",
+   "status": "active",
+   "source_repo": "https://github.com/xwiki/xwiki-platform",
+   "documentation_url": "https://www.xwiki.org/xwiki/bin/view/Documentation/",
+   "license": {
+    "spdx": "LGPL-2.1-or-later",
+    "class": "copyleft",
+    "url": "https://github.com/xwiki/xwiki-platform/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "xwiki",
+     "image": "xwiki",
+     "tag": "18.4.9-postgres-tomcat",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "postgres",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "postgres -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "xwiki",
+     "image": "xwiki:18.4.9-postgres-tomcat",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /usr/local/xwiki"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_INITDB_ARGS",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "xwiki",
+     "name": "DB_DATABASE",
+     "kind": "preset"
+    },
+    {
+     "service": "xwiki",
+     "name": "DB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "xwiki",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "xwiki",
+     "name": "DB_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "xwiki",
+     "name": "JAVA_OPTS",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "postgres",
+       "xwiki"
+      ],
+      "detail": "DB_PASSWORD, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "postgres",
+       "xwiki"
+      ],
+      "detail": "data, postgres",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
      },
      {
       "code": "rollback",

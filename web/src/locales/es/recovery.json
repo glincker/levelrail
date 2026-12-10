@@ -1,0 +1,66 @@
+{
+  "title": "¿Podría recuperarse hoy?",
+  "state": {
+    "ready": "Listo",
+    "gaps": "Con huecos",
+    "not_setup": "Sin configurar",
+    "unknown": "Sin confirmar"
+  },
+  "summary": {
+    "ready_one": "{{count}} base de datos o volumen se puede restaurar y este servidor tiene una copia externa.",
+    "ready_many": "Las {{count}} bases de datos y volúmenes se pueden restaurar y este servidor tiene una copia externa.",
+    "ready_other": "Las {{count}} bases de datos y volúmenes se pueden restaurar y este servidor tiene una copia externa.",
+    "gaps_one": "{{count}} hueco le separa de una recuperación completa.",
+    "gaps_many": "{{count}} huecos le separan de una recuperación completa.",
+    "gaps_other": "{{count}} huecos le separan de una recuperación completa.",
+    "not_setup": "Todavía no hay ninguna copia de seguridad.",
+    "empty": "No hay bases de datos ni volúmenes visibles para comprobar.",
+    "unchecked": "Algunas comprobaciones no se pudieron confirmar, así que el resultado no es concluyente."
+  },
+  "loading": "Comprobando la capacidad de recuperación",
+  "source": {
+    "readiness": "Estado de las copias",
+    "dr": "Copia del plano de control",
+    "resilience": "Simulacros de fallo",
+    "rehydrate": "Informe de recuperación del servidor",
+    "access": "Sus permisos"
+  },
+  "unchecked": "Sin comprobar: {{sources}}.",
+  "more_one": "{{count}} hueco más",
+  "more_many": "{{count}} huecos más",
+  "more_other": "{{count}} huecos más",
+  "less": "Mostrar menos",
+  "extra": "+{{count}} más",
+  "details": "Todas las copias",
+  "action": {
+    "fix": "Corregir copias",
+    "addTarget": "Añadir destino de copia",
+    "open": "Abrir",
+    "offBox": "Añadir copia externa",
+    "key": "Confirmar clave",
+    "setUp": "Configurar",
+    "review": "Revisar"
+  },
+  "dr": {
+    "label": "Este servidor",
+    "not_configured": "El plano de control no tiene copia externa",
+    "disabled": "Las copias externas del plano de control están desactivadas",
+    "never_backed_up": "Aún no hay copia externa del plano de control",
+    "master_key_missing": "Falta la clave maestra, no se pueden leer los secretos",
+    "no_destination": "No se ha elegido destino de almacenamiento",
+    "no_recipients": "No hay destinatario de cifrado",
+    "escrow_same_bucket": "La clave en custodia comparte bucket con las copias",
+    "escrow_stale": "La custodia guarda una clave maestra antigua",
+    "copy_behind": "La segunda copia está atrasada",
+    "backup_failed": "La última copia del plano de control falló",
+    "backup_overdue": "La copia del plano de control está atrasada",
+    "escrow_missing": "No existe el paquete de custodia de la clave",
+    "escrow_unacknowledged": "No se ha confirmado que la custodia de la clave esté guardada sin conexión",
+    "no_drill": "La restauración del plano de control nunca se probó",
+    "drill_failed": "La última prueba de restauración del plano de control falló",
+    "drill_partial": "Las pruebas de restauración solo verifican sumas de comprobación",
+    "drill_overdue": "La prueba de restauración del plano de control está atrasada"
+  },
+  "resilience": "Simulacro de fallo fallido",
+  "rehydrate": "Última recuperación del servidor: {{failed}} fallidos, {{blocked}} bloqueados"
+}

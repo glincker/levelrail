@@ -4,7 +4,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 "og:url": "https://docs.levelrail.com/self-host"
 ---
 
-664 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
+663 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
 
 ## AI
 
@@ -71,7 +71,6 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [Metabase](/self-host/metabase): Ask questions of your data and share dashboards, no SQL required.
 - [Metabase with Postgres](/self-host/metabase-postgres): Metabase business intelligence with its own application data kept in a bundled Postgres database instead of the built in file, so dashboards and questions survive upgrades and scale past a single user. Create the admin on first open.
 - [Plausible Analytics](/self-host/plausible): Lightweight, privacy-friendly, cookie-free web analytics with no consent banner required.
-- [Redash](/self-host/redash): Connect data sources, write SQL and build shareable dashboards. Runs the Redash web server, a query worker and a scheduler with a bundled PostgreSQL and Redis, persistent volumes and generated secrets. Create the first admin account on first visit.
 - [Tianji](/self-host/tianji): An all-in-one insight hub that combines website analytics, uptime monitoring and server status in one dashboard.
 - [Umami](/self-host/umami): Simple, privacy-focused website analytics without tracking cookies or ad-tech.
 
@@ -237,7 +236,6 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [pgvector Postgres](/self-host/pgvector): PostgreSQL 17 with the pgvector extension preinstalled, for embeddings next to your relational data.
 - [phpMyAdmin](/self-host/phpmyadmin): A web-based admin tool for MySQL and MariaDB, built for ad-hoc use against any reachable database.
 - [PostgreSQL](/self-host/postgres): The PostgreSQL relational database server on the official Alpine image, with a persistent volume and a generated password. It is not published on the host, so reach it from other services in this project at postgres:5432.
-- [PostgreSQL with pgweb](/self-host/postgres-pgweb): A PostgreSQL 17 server paired with the pgweb browser console, already wired together. The database is not published on the host, so other services in this project reach it at db:5432. pgweb opens straight into the database with the generated credentials, so keep its address private.
 - [Qdrant](/self-host/qdrant): A vector similarity search engine for storing, searching, and managing embeddings.
 - [QuestDB](/self-host/questdb): A fast time series database with SQL, a web console, the PostgreSQL wire protocol on 8812 and InfluxDB line protocol ingestion on 9009. The console and the PostgreSQL port share one generated password. Only the console is offered a domain.
 - [Redis](/self-host/redis): The Redis in-memory data store on the BSD licensed 7.2 line, with append-only persistence and a generated password. It is not published on the host, so reach it from other services in this project at redis:6379.
@@ -674,6 +672,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [WBO Whiteboard](/self-host/wbo): A collaborative online whiteboard where many people draw at once on shared boards, with no account needed. Boards are saved as files in a named volume.
 - [Wekan](/self-host/wekan): An open-source Kanban board with swimlanes, checklists and webhooks, a self-hosted alternative to Trello.
 - [Wiki.js](/self-host/wikijs): A modern wiki with Markdown and visual editing, page permissions and full-text search, backed by Postgres.
+- [XWiki](/self-host/xwiki): Mature open source wiki and knowledge base with structured pages, permissions and extensions, backed by PostgreSQL. A setup wizard runs on the first visit.
 
 ## Security
 

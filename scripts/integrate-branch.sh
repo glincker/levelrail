@@ -110,7 +110,7 @@ echo "integrate: go build"
 go build ./... || { echo "integrate: go build failed, not pushing" >&2; exit 1; }
 if git diff --name-only "origin/$release...HEAD" | grep -q '^web/'; then
 	echo "integrate: tsc -b"
-	(cd web && npx tsc -b) || { echo "integrate: tsc failed, not pushing" >&2; exit 1; }
+	(cd web && env NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=${LEVELRAIL_HOOK_NODE_HEAP_MB:-8192}}" npx tsc -b) || { echo "integrate: tsc failed, not pushing" >&2; exit 1; }
 fi
 
 if [ -z "${INTEGRATE_NO_PUSH:-}" ]; then

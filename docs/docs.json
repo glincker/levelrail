@@ -754,7 +754,6 @@
               "self-host/metabase",
               "self-host/metabase-postgres",
               "self-host/plausible",
-              "self-host/redash",
               "self-host/tianji",
               "self-host/umami"
             ]
@@ -928,7 +927,6 @@
               "self-host/pgvector",
               "self-host/phpmyadmin",
               "self-host/postgres",
-              "self-host/postgres-pgweb",
               "self-host/qdrant",
               "self-host/questdb",
               "self-host/redis",
@@ -1386,7 +1384,8 @@
               "self-host/wallabag-postgres",
               "self-host/wbo",
               "self-host/wekan",
-              "self-host/wikijs"
+              "self-host/wikijs",
+              "self-host/xwiki"
             ]
           },
           {

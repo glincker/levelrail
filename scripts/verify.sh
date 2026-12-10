@@ -43,6 +43,8 @@ run_backend() {
 
 run_frontend() {
   cd "$repo_root/web"
+  # tsc -b runs out of memory at the default 4 GB heap.
+  export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=${LEVELRAIL_HOOK_NODE_HEAP_MB:-8192}}"
 
   echo "==> npx tsc -b"
   npx tsc -b

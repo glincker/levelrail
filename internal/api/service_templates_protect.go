@@ -200,6 +200,8 @@ func (rt *Router) callAsCaller(r *http.Request, method, path string, body any) (
 	}
 	req.Header = r.Header.Clone()
 	req.Header.Del("Content-Length")
+	// The reply is decoded here, so it must not come back compressed.
+	req.Header.Del("Accept-Encoding")
 	req.Header.Del("Idempotency-Key")
 	req.Header.Set("Content-Type", "application/json")
 	req.RemoteAddr, req.Host, req.TLS = r.RemoteAddr, r.Host, r.TLS
