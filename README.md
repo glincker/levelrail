@@ -119,6 +119,55 @@ Install it on your server, <code>git push</code> or pick a one-click app, and it
 
 <p align="center"><strong><a href="#install">Install in one command</a></strong> &nbsp;|&nbsp; <a href="https://demo.levelrail.com">Try the live demo</a></p>
 
+<details>
+<summary><strong>Levelrail in brief: copy and paste it, or hand it to your AI</strong></summary>
+
+```text
+Levelrail: open source, self-hosted PaaS (Apache 2.0) by GLINR Studios.
+
+In one line
+Your own cloud on your own servers: git push, and your app is live with HTTPS.
+
+The problem it solves
+Running your own apps usually means gluing together Docker, a reverse proxy,
+certificates, CI, backups, databases and monitoring. Levelrail is that glue,
+already assembled.
+
+What you get
+* Deploys from GitHub, GitLab, Bitbucket or Gitea, with previews and rollback
+* 660+ one-click apps and 13 database engines with backups and restore drills
+* Database branches with data masking, a schema map and a SQL editor
+* Domains, wildcard certificates and DNS (Cloudflare, Route 53, Google Cloud)
+* Metrics, logs, traces, alerts and a request inspector
+* Passkeys, OIDC, IAM and a hash-chained audit log
+* 259 MCP tools, so coding agents can deploy and operate it
+* Dashboard, CLI, API, Terraform and OpenTofu
+
+Numbers
+* One Go binary, 223 MB RAM at idle (measured 2026-11-18)
+* Apps wake from sleep in 1.2 s
+* No per-seat price
+
+Where it runs
+Linux amd64 or arm64 with Docker or Podman: one VPS, many servers,
+AWS, Azure, Google Cloud, Hetzner, DigitalOcean or Kubernetes.
+
+Who it is for
+Developers, startups, agencies, platform teams and homelabs.
+
+An alternative to
+Vercel, Heroku, Netlify, Railway, Render, Coolify, Dokploy, Dokku, CapRover.
+
+Links
+Site     https://levelrail.com
+Docs     https://docs.levelrail.com
+Demo     https://demo.levelrail.com
+Code     https://github.com/glincker/levelrail
+For AI   https://docs.levelrail.com/llms.txt
+```
+
+</details>
+
 <h2 align="center">Wait, it does that too?</h2>
 
 <table>
