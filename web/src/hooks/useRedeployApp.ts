@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { toast, toastAction } from '@/components/ui/toast'
+import { parseMigrationRefusal } from '@/lib/migrationFindings'
 import { isPendingApproval, useTriggerDeploy } from '../queries/deploys'
 
 /**
@@ -19,6 +20,7 @@ export function useRedeployApp(
   },
 ) {
   const { t } = useTranslation('common')
+  const { t: tSafety } = useTranslation('migrationSafety')
   const triggerDeploy = useTriggerDeploy(name)
   return {
     isPending: triggerDeploy.isPending,
@@ -41,7 +43,18 @@ export function useRedeployApp(
             })
           },
           onError: (error) => {
-            toast.add({ title: error.message, type: 'error' })
+            const refusal = parseMigrationRefusal(error.message)
+            toast.add(
+              refusal
+                ? {
+                    title: tSafety('blockedTitle'),
+                    description: refusal.findings
+                      .map((f) => `${f.object}: ${f.message} ${f.safer}`.trim())
+                      .join(' '),
+                    type: 'error',
+                  }
+                : { title: error.message, type: 'error' },
+            )
           },
         },
       )
