@@ -117,7 +117,7 @@ scoop bucket add glincker https://github.com/glincker/scoop-bucket
 scoop install levelrail-cli
 ```
 
-Arch Linux and Nix build files for the CLI ship with each release, see [Every way to install](/installing#install-arch). The `.deb` and `.rpm` files on the [release page](https://github.com/glincker/levelrail/releases/latest) are for the [node agent](/installing#install-debian), not the CLI.
+Arch Linux and Nix build files for the CLI ship with each release, see [Every way to install](/installing#install-arch). Releases from 1.7.0 also attach `.deb`, `.rpm` and `.apk` CLI packages, named `levelrail-cli-linux-<arch>`, to the [release page](https://github.com/glincker/levelrail/releases/latest). The `levelrail-agent-*` files there are the [node agent](/installing#install-debian), not the CLI.
 
 ### Use the CLI from npm
 
