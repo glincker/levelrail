@@ -16,7 +16,6 @@ import (
 
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/docker"
-	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -70,7 +69,7 @@ type CopyConfig struct {
 	Store             CopyStore
 	Runtime           docker.Runtime
 	Primary           docker.Runtime
-	Endpoints         meshpath.EndpointResolver
+	Endpoints         meshEndpointResolver
 	Secrets           CopySecrets
 	TLS               *TLSMaterial
 	SlowQueryMs       int
@@ -196,7 +195,7 @@ func (c *CopyController) converge(ctx context.Context, row *store.DatabaseCopy) 
 	if err != nil {
 		return reconcile.Result{}, fmt.Errorf("mesh path of the copy node: %w", err)
 	}
-	if !path.Usable || meshpath.ValidateBindIP(path.Address) != nil {
+	if !path.Usable || validMeshBindIP(path.Address) != nil {
 		return c.hold(ctx, row, store.DatabaseCopyUnreachable, "the copy's node has no usable mesh address: "+path.Reason)
 	}
 
@@ -290,7 +289,7 @@ func (c *CopyController) primaryReady(ctx context.Context, desired *store.Desire
 		return nil, "", fmt.Errorf("read the mesh port: %w", err)
 	}
 	for _, p := range state.Ports {
-		if port != 0 && p.HostPort == port && meshpath.ValidateBindIP(p.HostIP) == nil {
+		if port != 0 && p.HostPort == port && validMeshBindIP(p.HostIP) == nil {
 			return &copyPrimary{id: state.ID, ip: p.HostIP, port: port}, "", nil
 		}
 	}
@@ -617,7 +616,7 @@ func PostgresMajor(version string) int {
 
 // replicaSpec is the running replica: bound to the node's mesh address only.
 func (c *CopyController) replicaSpec(desired *store.DesiredDatabase, names copyNames, primary *copyPrimary, bindIP string) (docker.ContainerSpec, error) {
-	if err := meshpath.ValidateBindIP(bindIP); err != nil {
+	if err := validMeshBindIP(bindIP); err != nil {
 		return docker.ContainerSpec{}, err
 	}
 	spec := c.baseSpec(desired, names, names.container)

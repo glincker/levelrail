@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -20,7 +19,7 @@ type CopyReaderStore interface {
 // CopyReader picks the read copy an app on a given node should use.
 type CopyReader struct {
 	Store         CopyReaderStore
-	Endpoints     meshpath.EndpointResolver
+	Endpoints     meshEndpointResolver
 	LocalNodeID   string
 	MaxLagSeconds func(context.Context) int
 	Secrets       CopySecrets
@@ -90,7 +89,7 @@ func (r CopyReader) ReadEndpoint(ctx context.Context, appNodeID, dbName string) 
 			if err != nil {
 				return "", 0, false, err
 			}
-			if !path.Usable || meshpath.ValidateBindIP(path.Address) != nil {
+			if !path.Usable || validMeshBindIP(path.Address) != nil {
 				return "", 0, false, nil
 			}
 			if node != c.NodeID {

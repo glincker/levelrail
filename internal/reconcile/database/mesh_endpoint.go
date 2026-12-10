@@ -18,6 +18,9 @@ type MeshPortLookup interface {
 // dependency stays confined to this file.
 type meshEndpointResolver = meshpath.EndpointResolver
 
+// validMeshBindIP keeps every database bind check, read copies included, in this file.
+func validMeshBindIP(ip string) error { return meshpath.ValidateBindIP(ip) }
+
 // WithMeshEndpoint publishes a database that has a mesh port on its node's
 // mesh address, so apps on other nodes can reach it. Only databases with a
 // cross-node consumer ever get a port, and the bind is never a wildcard.
