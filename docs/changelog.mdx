@@ -4,6 +4,43 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 "og:url": "https://docs.levelrail.com/changelog"
 ---
 
+<Update label="1.7.0" description="2026-12-10">
+**Features**
+
+* 1.7.0 pluggable decision engine, dashboard and CLI additions, platform fixes (#1985)
+* add an install section for every release channel and daily download stats
+* **backup:** restore tests replay Redis, Mongo and ClickHouse backups
+* bundle the optional decision engine in official builds
+* CLI verbs for alert history, buckets and badges, plus 16 templates
+* database TLS, read copies, growth history, rebuild offers and spread fixes
+* decision contract 1.2 sends failure domain spread weights to the decision engine
+* deliver the decision engine on every host install and upgrade
+* engine backed simulations, local dev setup link, engine pin check and fixes
+* import start suggestions, canvas volume trays and actions, engine hardening
+* more templates, decision contract 1.1, engine usage in status and app guards
+* pluggable decision engine with signed external engine support
+* recovery card, XWiki, template security fixes and faster checks
+* report disk SMART health in the hardware health check
+* setup token rotation, more CLI verbs, plain deploy failures and canvas status
+* **web:** show which settings need the decision engine
+
+
+**Bug Fixes**
+
+* build the CLI deb, rpm and apk packages when the output directory is relative
+* guard tests for read copy secrets and mesh binding, and the core proto manifest entry
+* keep engine decision counts during outages, warn on partial engines, safer host validation
+* keep the decision engine from inheriting the ingress sockets
+* no engine restart warning when a stop signal also takes down the engine
+* no false engine crash warning or Docker guard errors while shutting down
+* remove the Uptime Kuma templates while their image has a known-exploited CVE
+* repair catalog templates that failed a real install
+* share the Vikunja files volume and expect the one-shot services in the fleet test
+* take Dockerfile ports only from the image being built
+* use the Dockerfile and image ports to get a new app's port right, and fill it in the dashboard
+* Windows CLI crash at start and bare time format in the engine chip
+</Update>
+
 <Update label="1.6.3" description="2026-12-09">
 **Features**
 
