@@ -9,6 +9,7 @@ import (
 	"maps"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -256,8 +257,15 @@ func parseDockerfile(text string) (ports []int, env []EnvVar) {
 // is present but yields no port, so callers must not substitute a guess.
 func scanDockerfile(text string) (ports []int, env []EnvVar, unresolved bool) {
 	args, vars, envSet := map[string]string{}, map[string]string{}, map[string]bool{}
-	stages := map[string]map[string]string{}
-	inStage, exposed := false, false
+	// Only the final stage and the stages it builds on reach the image, so ports are tracked per stage.
+	type stage struct {
+		vars    map[string]string
+		ports   []int
+		exposed bool
+	}
+	stages := map[string]*stage{}
+	cur := &stage{vars: vars}
+	inStage := false
 	for _, line := range dockerfileLines(text) {
 		instr, rest := line, ""
 		if i := strings.IndexAny(line, " \t"); i > 0 {
@@ -270,11 +278,16 @@ func scanDockerfile(text string) (ports []int, env []EnvVar, unresolved bool) {
 				f = f[1:]
 			}
 			vars, envSet, inStage = map[string]string{}, map[string]bool{}, true
+			next := &stage{vars: vars}
 			if len(f) > 0 {
-				maps.Copy(vars, stages[strings.ToLower(f[0])])
+				if base := stages[strings.ToLower(f[0])]; base != nil {
+					maps.Copy(vars, base.vars)
+					next.ports, next.exposed = slices.Clone(base.ports), base.exposed
+				}
 			}
+			cur = next
 			if len(f) > 2 && strings.EqualFold(f[1], "AS") {
-				stages[strings.ToLower(f[2])] = vars
+				stages[strings.ToLower(f[2])] = cur
 			}
 		case "ARG":
 			toks, err := Tokenize(rest)
@@ -309,7 +322,7 @@ func scanDockerfile(text string) (ports []int, env []EnvVar, unresolved bool) {
 			}
 			maps.Copy(vars, next)
 		case "EXPOSE":
-			exposed = true
+			cur.exposed = true
 			for _, f := range strings.Fields(rest) {
 				v, ok := expandVars(f, vars)
 				if !ok {
@@ -319,13 +332,13 @@ func scanDockerfile(text string) (ports []int, env []EnvVar, unresolved bool) {
 					p, _, _ = strings.Cut(p, "/")
 					var n int
 					if _, err := fmt.Sscanf(p, "%d", &n); err == nil && n > 0 && n < 65536 {
-						ports = append(ports, n)
+						cur.ports = append(cur.ports, n)
 					}
 				}
 			}
 		}
 	}
-	return ports, env, exposed && len(ports) == 0
+	return cur.ports, env, cur.exposed && len(cur.ports) == 0
 }
 
 // dockerfileLines returns instructions with continuations joined and comments dropped.

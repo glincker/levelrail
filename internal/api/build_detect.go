@@ -22,6 +22,8 @@ type detectFunc func(ctx context.Context, req build.DetectRequest) (*build.Detec
 type detectFrameworkRequest struct {
 	RepoURL string `json:"repo_url"`
 	Ref     string `json:"ref,omitempty"`
+	// BuildType is the build the caller selected; empty means Railpack.
+	BuildType string `json:"build_type,omitempty"`
 }
 
 // Detected is explicit, since an empty FrameworkName is also JSON's absent-value encoding.
@@ -46,7 +48,7 @@ func (rt *Router) handleDetectFramework(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	result, err := rt.detect(r.Context(), build.DetectRequest{RepoURL: req.RepoURL, Ref: req.Ref, ScanDockerfile: scanDockerfile})
+	result, err := rt.detect(r.Context(), build.DetectRequest{RepoURL: req.RepoURL, Ref: req.Ref, BuildType: req.BuildType, ScanDockerfile: scanDockerfile})
 	if err != nil {
 		rt.logger.Warn("api: detect framework failed", slog.String("error", err.Error()), slog.String("repo_url", redactURLCredentials(req.RepoURL)))
 		writeJSON(w, http.StatusOK, detectFrameworkResponse{Detected: false})

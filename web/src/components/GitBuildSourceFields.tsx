@@ -92,6 +92,7 @@ export function GitBuildSourceFields({
     enabled: buildType !== 'image',
     repoUrl,
     ref,
+    buildType,
     onDetected,
   })
 

@@ -189,6 +189,8 @@ type DetectRequest struct {
 	// Ref is the branch to check out. Empty means the remote's default
 	// branch (HEAD).
 	Ref string
+	// BuildType is the selected build. Dockerfile ports apply only when it is "dockerfile" or nothing else is detected.
+	BuildType string
 	// ScanDockerfile is injected so this package stays free of the importer's dependency tree.
 	ScanDockerfile DockerfileScanner
 }
@@ -317,7 +319,7 @@ func detectUnchecked(ctx context.Context, req DetectRequest) (*DetectResult, err
 			port, portSource = m.Preset.Port, "from "+m.Preset.Name+" preset"
 		}
 	}
-	if exposed > 0 || unresolved {
+	if req.BuildType == "dockerfile" && (exposed > 0 || unresolved) {
 		port, portSource = exposed, exposedSource
 	}
 	return &DetectResult{

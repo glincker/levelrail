@@ -15,6 +15,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 export interface DetectFrameworkInput {
   repoUrl: string
   ref?: string
+  buildType?: string
 }
 
 // DetectFrameworkResult mirrors internal/api/build_detect.go's
@@ -50,6 +51,7 @@ export async function detectFramework(
     body: JSON.stringify({
       repo_url: input.repoUrl,
       ...(input.ref ? { ref: input.ref } : {}),
+      ...(input.buildType ? { build_type: input.buildType } : {}),
     }),
   })
   if (!res.ok) {

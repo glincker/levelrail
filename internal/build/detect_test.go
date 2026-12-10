@@ -416,13 +416,18 @@ func TestDetectUnchecked_DockerfileExpose(t *testing.T) {
 	tests := []struct {
 		name  string
 		files map[string]string
+		build string
 		want  int
 	}{
 		{name: "dockerfile only", files: map[string]string{"Dockerfile": "FROM alpine\nEXPOSE 9090/tcp\n"}, want: 9090},
 		{name: "expose beats script flag", files: map[string]string{
 			"Dockerfile":   "FROM node\nEXPOSE 8081\n",
 			"package.json": `{"scripts":{"start":"node s.js --port 4000"}}`,
-		}, want: 8081},
+		}, build: "dockerfile", want: 8081},
+		{name: "railpack ignores the unused Dockerfile", files: map[string]string{
+			"Dockerfile":   "FROM node\nEXPOSE 8081\n",
+			"package.json": `{"scripts":{"start":"node s.js --port 4000"}}`,
+		}, want: 4000},
 		{name: "no expose, no guess", files: map[string]string{"Dockerfile": "FROM alpine\n"}, want: 0},
 	}
 	for _, tt := range tests {
@@ -433,7 +438,7 @@ func TestDetectUnchecked_DockerfileExpose(t *testing.T) {
 					t.Fatalf("write %s: %v", name, err)
 				}
 			}
-			result, err := detectUnchecked(context.Background(), DetectRequest{RepoURL: localRepoFrom(t, fixture), ScanDockerfile: func(text string) ([]int, bool) {
+			result, err := detectUnchecked(context.Background(), DetectRequest{RepoURL: localRepoFrom(t, fixture), BuildType: tt.build, ScanDockerfile: func(text string) ([]int, bool) {
 				ports, _ := importplan.ParseDockerfile(text)
 				return ports, importplan.ExposeUnresolved(text)
 			}})

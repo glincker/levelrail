@@ -22,12 +22,15 @@ export function useAutoDetectFramework({
   enabled,
   repoUrl,
   ref,
+  buildType,
   onDetected,
 }: {
   /** false for buildType "image": nothing to detect against. */
   enabled: boolean
   repoUrl: string
   ref: string
+  /** Selected build; Dockerfile ports only apply to a Dockerfile build. */
+  buildType?: string
   /** Called every time detection settles (success or "nothing
    *  detected"), or with null once the last checked repoUrl/ref pair
    *  no longer applies. */
@@ -45,7 +48,7 @@ export function useAutoDetectFramework({
       onDetected(null)
       return
     }
-    const key = `${repoUrl}@${ref}`
+    const key = `${repoUrl}@${ref}#${buildType ?? ''}`
     latestKeyRef.current = key
     if (detectedForRef.current === key) return
     if (detectedForRef.current !== null) {
@@ -56,7 +59,7 @@ export function useAutoDetectFramework({
     const timer = setTimeout(() => {
       detectedForRef.current = key
       detectMutation.mutate(
-        { repoUrl, ref },
+        { repoUrl, ref, buildType },
         {
           onSuccess: (result) => {
             if (latestKeyRef.current !== key) return
@@ -80,7 +83,7 @@ export function useAutoDetectFramework({
     // callbacks, so it doesn't need to be a dependency for this effect
     // to stay correct.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, repoUrl, ref])
+  }, [enabled, repoUrl, ref, buildType])
 
   return { isPending: detectMutation.isPending, result: detectMutation.data }
 }
