@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
+	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/api"
@@ -272,29 +274,43 @@ func main() {
 // startDecisionEngine runs the optional external engine supervisor; with no engine configured it does nothing.
 func startDecisionEngine(logger *slog.Logger) func() {
 	cfg := core.LoadConfig(os.Getenv)
-	if cfg.Mode == core.ModeAuto && cfg.Path == "" {
-		if exe, err := os.Executable(); err == nil {
-			cfg.Path = core.BundledPath(exe)
-		}
-	}
 	if cfg.Mode == core.ModeOff {
 		api.SetCoreStatusSource(func() (core.Mode, core.Status) { return core.ModeOff, core.Status{State: core.StateDisabled} })
 		return func() { api.SetCoreStatusSource(nil) }
 	}
-	if cfg.Path == "" {
-		return func() {}
+	exe, err := os.Executable()
+	if err != nil {
+		exe = ""
 	}
+	if exe != "" {
+		api.SetCoreDeliveryNote(func() string { return selfupgrade.EngineNote(filepath.Dir(exe)) })
+	}
+	var sup atomic.Pointer[core.Supervisor]
+	api.SetCoreStatusSource(func() (core.Mode, core.Status) {
+		if s := sup.Load(); s != nil {
+			return cfg.Mode, s.Status()
+		}
+		return cfg.Mode, core.Status{State: core.StateAbsent}
+	})
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
-	sup := core.NewSupervisor(cfg, dataDirFromEnv(), logger)
-	api.SetCoreStatusSource(func() (core.Mode, core.Status) { return cfg.Mode, sup.Status() })
-	go func() {
+	go func(cfg core.Config) {
 		defer close(done)
-		sup.Run(ctx)
-	}()
+		if cfg.Path == "" && exe != "" {
+			ensureEngine(ctx, exe, logger)
+			cfg.Path = core.BundledPath(exe)
+		}
+		if cfg.Path == "" {
+			return
+		}
+		s := core.NewSupervisor(cfg, dataDirFromEnv(), logger)
+		sup.Store(s)
+		s.Run(ctx)
+	}(cfg)
 	return func() {
 		cancel()
 		<-done
 		core.Reset()
+		api.SetCoreDeliveryNote(nil)
 	}
 }

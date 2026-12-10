@@ -1235,8 +1235,34 @@ check_schema_compat() {
 	fatal "cannot move to ${VERSION}: your database is at schema ${have} and ${VERSION} supports schema ${want}, so it would refuse to start. Nothing was changed. Safe next step: stay on the installed release, or restore a backup taken on the older schema with 'sudo ${BIN_PATH} rollback --to ${VERSION} --restore-backup NAME' (see 'sudo ${BIN_PATH} rollback --help')."
 }
 
-# install_engine fetches the optional decision engine from npm, best effort:
-# any failure prints a neutral note and the install continues without it.
+# engine_note records why the engine is missing or stale; the server reports it
+# in GET /api/v1/system/core.
+engine_note() {
+	printf '%s\n' "$1" >"${INSTALL_DIR}/levelrail-core.error" 2>/dev/null || true
+	warn "$1"
+}
+
+# engine_download puts a verified engine $1 into directory $2 from the package
+# registry: plain curl, checked against the registry's sha512 integrity.
+engine_download() {
+	arch="$GOARCH"
+	[ "$GOARCH" = "amd64" ] && arch="x64"
+	reg="${LEVELRAIL_ENGINE_REGISTRY:-https://registry.npmjs.org}"
+	meta="$(curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 60 \
+		"${reg%/}/@levelrail/core-linux-${arch}/$1" 2>/dev/null)" || return 1
+	want="$(printf '%s' "$meta" | sed -n 's/.*"integrity": *"sha512-\([A-Za-z0-9+\/=]*\)".*/\1/p' | head -n 1)"
+	url="$(printf '%s' "$meta" | sed -n 's/.*"tarball": *"\([^"]*\)".*/\1/p' | head -n 1)"
+	case "$url" in https://*) ;; *) return 1 ;; esac
+	[ -n "$want" ] || return 1
+	curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 600 -o "$2/engine.tgz" "$url" 2>/dev/null || return 1
+	got="$(openssl dgst -sha512 -binary "$2/engine.tgz" | openssl base64 -A)"
+	[ "$got" = "$want" ] || return 1
+	tar -xzf "$2/engine.tgz" -C "$2" package/bin/levelrail-core package/bin/levelrail-core.sig 2>/dev/null || return 1
+	[ -s "$2/package/bin/levelrail-core" ] && [ -s "$2/package/bin/levelrail-core.sig" ]
+}
+
+# install_engine fetches the optional decision engine pinned for this release,
+# best effort: any failure keeps what was there and the install continues.
 install_engine() {
 	ev="${LEVELRAIL_ENGINE_VERSION:-}"
 	if [ -z "$ev" ]; then
@@ -1247,23 +1273,50 @@ install_engine() {
 	[0-9]*.[0-9]*.[0-9]*) ;;
 	*) return 0 ;;
 	esac
-	if ! command -v npm >/dev/null 2>&1; then
-		log "Optional decision engine skipped (npm not found). The built-in engine is used."
+	if ! command -v openssl >/dev/null 2>&1; then
+		engine_note "Optional decision engine ${ev} skipped (openssl not found). The built-in engine is used."
 		return 0
 	fi
-	npm_arch="$GOARCH"
-	[ "$GOARCH" = "amd64" ] && npm_arch="x64"
 	eng_tmp="$(mktemp -d)"
-	if (cd "$eng_tmp" && npm pack "@levelrail/core-linux-${npm_arch}@${ev}" --silent >/dev/null 2>&1) &&
-		tar -xzf "$eng_tmp"/*.tgz -C "$eng_tmp" package/bin/levelrail-core package/bin/levelrail-core.sig 2>/dev/null &&
-		[ -s "$eng_tmp/package/bin/levelrail-core" ] && [ -s "$eng_tmp/package/bin/levelrail-core.sig" ] &&
-		install -m 0755 "$eng_tmp/package/bin/levelrail-core" "${INSTALL_DIR}/levelrail-core" &&
-		install -m 0644 "$eng_tmp/package/bin/levelrail-core.sig" "${INSTALL_DIR}/levelrail-core.sig"; then
+	if engine_download "$ev" "$eng_tmp" && swap_engine "$eng_tmp/package/bin"; then
+		printf '%s %s\n' "$VERSION" "$ev" >"${INSTALL_DIR}/levelrail-core.version"
+		rm -f "${INSTALL_DIR:?}/levelrail-core.error"
 		log "Optional decision engine ${ev} installed."
 	else
-		log "Optional decision engine could not be fetched. Continuing without it."
+		engine_note "Optional decision engine ${ev} could not be fetched. Continuing without the update."
 	fi
-	rm -rf "$eng_tmp"
+	rm -rf "${eng_tmp:?}"
+}
+
+# swap_engine keeps the current engine as .prev and renames the one in $1 over it.
+swap_engine() {
+	for f in levelrail-core levelrail-core.sig levelrail-core.version; do
+		rm -f "${INSTALL_DIR:?}/${f:?}.prev"
+		[ ! -f "${INSTALL_DIR}/${f}" ] || cp -p "${INSTALL_DIR}/${f}" "${INSTALL_DIR}/${f}.prev" || return 1
+	done
+	install -m 0755 "$1/levelrail-core" "${INSTALL_DIR}/levelrail-core.new" &&
+		install -m 0644 "$1/levelrail-core.sig" "${INSTALL_DIR}/levelrail-core.sig.new" &&
+		mv -f "${INSTALL_DIR}/levelrail-core.new" "${INSTALL_DIR}/levelrail-core" &&
+		mv -f "${INSTALL_DIR}/levelrail-core.sig.new" "${INSTALL_DIR}/levelrail-core.sig" || return 1
+	ENGINE_SWAPPED=1
+}
+
+drop_engine_backups() {
+	for f in levelrail-core levelrail-core.sig levelrail-core.version; do
+		rm -f "${INSTALL_DIR:?}/${f:?}.prev"
+	done
+}
+
+# restore_engine undoes swap_engine from the same run.
+restore_engine() {
+	[ "${ENGINE_SWAPPED:-0}" -eq 1 ] || return 0
+	for f in levelrail-core levelrail-core.sig levelrail-core.version; do
+		if [ -f "${INSTALL_DIR}/${f}.prev" ]; then
+			mv -f "${INSTALL_DIR}/${f}.prev" "${INSTALL_DIR}/${f}"
+		else
+			rm -f "${INSTALL_DIR:?}/${f:?}"
+		fi
+	done
 }
 
 install_binary() {
@@ -1585,6 +1638,7 @@ rollback_failed_upgrade() {
 	systemctl stop "$SERVICE_NAME" >/dev/null 2>&1 || true
 	rm -f "${DATA_DIR}/upgrade-context.json"
 	install -m 0755 "$previous" "$BIN_PATH"
+	restore_engine
 	systemctl start "$SERVICE_NAME" >/dev/null 2>&1 || true
 	if healthy_within; then
 		rm -f "$previous"
@@ -2231,6 +2285,7 @@ do_upgrade() {
 	install_binary
 	if [ "$SAME_BINARY" -eq 1 ] && [ -z "$SOCKET_ACTIVATION" ] && [ "$COEXIST" -eq 0 ] && [ "$SETTINGS_CHANGED" -eq 0 ] && service_active; then
 		rm -f "$pre_upgrade_bin"
+		drop_engine_backups
 		apply_protection
 		[ "$PROTECT_CHANGED" -eq 0 ] || systemctl daemon-reload
 		log "Already on ${VERSION}, nothing to do."
@@ -2261,6 +2316,7 @@ do_upgrade() {
 	log "Waiting for the control plane to come up..."
 	healthy_within || rollback_failed_upgrade "$pre_upgrade_bin"
 	rm -f "$pre_upgrade_bin"
+	drop_engine_backups
 	log "Control plane is healthy."
 	log "Upgraded to ${VERSION}."
 }
@@ -2313,6 +2369,9 @@ do_uninstall() {
 		systemctl daemon-reload
 	fi
 	rm -f "$BIN_PATH" "${BIN_PATH}.pre-upgrade" "$cli_path"
+	for f in levelrail-core levelrail-core.sig levelrail-core.version levelrail-core.error; do
+		rm -f "${INSTALL_DIR:?}/${f:?}" "${INSTALL_DIR:?}/${f:?}.prev"
+	done
 	case "$RELEASES_DIR" in
 	"" | / | /usr | /usr/local | /usr/local/bin | /var | /etc | /home | /root) fatal "refusing to delete suspicious releases dir: '$RELEASES_DIR'" ;;
 	esac

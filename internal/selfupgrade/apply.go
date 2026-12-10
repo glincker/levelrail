@@ -49,7 +49,9 @@ type Deps struct {
 	Backup    func(ctx context.Context) (BackupInfo, error)
 	// SkipBackup lets a failed Backup continue with no snapshot: the binary
 	// still rolls back, the database does not. Set only by an explicit operator flag.
-	SkipBackup  bool
+	SkipBackup bool
+	// Engine delivers the optional decision engine for the target; its failures never fail the upgrade.
+	Engine      EngineUpdater
 	MigrateTest func(ctx context.Context, binary, snapshotPath string) (int, error)
 	Stop        func(ctx context.Context) error
 	Start       func(ctx context.Context) error
@@ -230,6 +232,7 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 		return r.cleanFail(StepMigrationCheck, err)
 	}
 
+	d.stageEngine(ctx, req.TargetVersion)
 	d.audit(ctx, "self-upgrade "+a.FromVersion+" -> "+a.ToVersion+" started, backup "+backup.Name)
 	if err := r.step(StepStop, func() (string, error) { return "", d.Stop(ctx) }); err != nil {
 		_ = d.Start(context.WithoutCancel(ctx))
@@ -245,6 +248,7 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 				d.log().Warn("upgrade context marker not written", slog.String("attempt", a.ID), slog.String("error", err.Error()))
 			}
 		}
+		d.installEngine()
 		return "binary replaced", nil
 	}); err != nil {
 		return r.rollbackAndFinish(ctx, StepSwap, err)
@@ -278,6 +282,7 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 	r.save()
 	d.audit(ctx, "self-upgrade "+a.FromVersion+" -> "+a.ToVersion+" succeeded")
 	_ = os.Remove(a.PrevBinary)
+	d.commitEngine()
 	return a, nil
 }
 
@@ -301,6 +306,7 @@ func Recover(ctx context.Context, d Deps, a Attempt, healthTimeout time.Duration
 	interrupted := errors.New("host command was interrupted")
 	switch {
 	case healthy:
+		d.commitEngine()
 		a.Outcome, a.FinishedAt = OutcomeSucceeded, d.now()
 		r.save()
 		return a, nil

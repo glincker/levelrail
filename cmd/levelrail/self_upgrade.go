@@ -102,6 +102,8 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 	}
 	deps := selfUpgradeDeps(f, exe, name, dataDir, live, healthBase, journal, logger)
 	wireSafetyNet(&deps, name, dataDir, live, healthBase, logger)
+	// Recovery only reverts or commits, which needs no release repo.
+	deps.Engine = engineDelivery(filepath.Dir(exe), "")
 
 	if f.recoverRun {
 		return recoverSelfUpgrade(ctx, deps, journal, f, stdout)
@@ -163,6 +165,7 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 	}
 	deps.VerifySig = selfUpgradeSigner(f.verify, repo, dataDir, target, logger, notice).Verify
 	deps.WorkDir = filepath.Join(dataDir, selfUpgradeWorkDir)
+	deps.Engine = engineDelivery(filepath.Dir(exe), repo)
 
 	applyHostProtection(ctx, name, logger)
 	if err := retainRunning(exe, name); err != nil {
