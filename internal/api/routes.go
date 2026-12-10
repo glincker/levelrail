@@ -106,6 +106,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerSSORoutes(mux)
 	rt.registerProxyIntegrationRoutes(mux)
 	rt.registerSetupGuideRoutes(mux)
+	rt.registerAccessSetupRoutes(mux)
 	rt.registerDNSZoneRoutes(mux)
 	rt.registerMailDNSRoutes(mux)
 	rt.registerMailPortRoutes(mux)

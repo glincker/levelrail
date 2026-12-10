@@ -170,6 +170,7 @@ func (rt *Router) collectSetupGuideInput(r *http.Request) setupguide.Input {
 		in.SecurityReviewed = reviewed
 	}
 
+	rt.collectSetupGuideAccess(ctx, &in)
 	rt.collectSetupGuideSecurity(r, &in, unavailable)
 	rt.collectSetupGuideSignInRecovery(r.Context(), &in)
 	rt.collectSetupGuideSource(ctx, &in)

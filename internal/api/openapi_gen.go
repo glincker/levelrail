@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2743 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2746 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2217,6 +2217,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "OPTIONS", Path: "/api/v1/sentry/api/{project}/store/", Ability: "Public", Group: "Other", Handler: "handleSentryPreflight", Description: "Answers the browser SDK's CORS preflight."},
 	{Method: "POST", Path: "/api/v1/sentry/api/{project}/store/", Ability: "Public", Group: "Other", Handler: "handleSentryStore", Description: ""},
 	{Method: "GET", Path: "/api/v1/service-map", Ability: "AbilityRead", Group: "Other", Handler: "handleGetServiceMap", Description: "App to app calls seen in stored spans, limited to apps the caller can read."},
+	{Method: "GET", Path: "/api/v1/setup/access", Ability: "AbilityRead", Group: "Other", Handler: "handleGetAccessSetup", Description: "Returns how the server is reached, what is missing and the suggested domain settings."},
+	{Method: "PUT", Path: "/api/v1/setup/access", Ability: "AbilityRoot", Group: "Other", Handler: "handleUpdateAccessSetup", Description: "Records the chosen way to reach the server or dismisses the suggestion."},
+	{Method: "POST", Path: "/api/v1/setup/access/apply", Ability: "AbilityRoot", Group: "Other", Handler: "handleApplyAccessSetup", Description: "Saves the suggested or given domain settings after an explicit confirm."},
 	{Method: "GET", Path: "/api/v1/setup/guide", Ability: "AbilityRead", Group: "Other", Handler: "handleGetSetupGuide", Description: ""},
 	{Method: "POST", Path: "/api/v1/setup/guide/reset", Ability: "AbilityRoot", Group: "Other", Handler: "handleResetSetupGuide", Description: ""},
 	{Method: "PUT", Path: "/api/v1/setup/guide/steps/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetSetupGuideStep", Description: ""},

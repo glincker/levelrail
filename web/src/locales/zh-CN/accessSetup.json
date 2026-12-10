@@ -1,0 +1,120 @@
+{
+  "title": "如何访问此服务器",
+  "choose": "使用此方式",
+  "readOnly": "只有管理员可以更改。",
+  "records": "需要创建的 DNS 记录",
+  "mode": {
+    "ip": {
+      "name": "服务器 IP",
+      "none": "未检测到公网地址",
+      "help": "通过公网地址访问服务器。适合试用，不适合浏览器访问和登录。",
+      "check": "检查地址"
+    },
+    "domain": {
+      "name": "自有域名与 DNS",
+      "none": "尚未选择域名",
+      "help": "将 DNS 记录指向此服务器，由它签发证书。"
+    },
+    "tunnel": {
+      "name": "Cloudflare 隧道",
+      "none": "未配置",
+      "help": "无需开放端口：Cloudflare 通过此服务器上的连接器转发流量。"
+    }
+  },
+  "state": {
+    "ready": "就绪",
+    "incomplete": "需要设置",
+    "not_set_up": "未设置"
+  },
+  "inUse": {
+    "chosen": "使用中",
+    "detected": "使用中（自动检测）"
+  },
+  "checkState": {
+    "ok": "通过",
+    "missing": "未完成",
+    "warn": "警告"
+  },
+  "check": {
+    "public_ip": {
+      "label": "公网地址",
+      "missing": "未检测到公网 IP 地址。请在上方设置。"
+    },
+    "encryption": {
+      "label": "加密登录",
+      "warn": "IP 地址无法获得公共证书，因此浏览器不信任控制台。",
+      "domain": "使用域名",
+      "tunnel": "使用隧道"
+    },
+    "domain": {
+      "label": "域名",
+      "missing": "尚未选择域名。请输入此服务器应响应的域名。",
+      "save": "保存域名",
+      "placeholder": "apps.example.com"
+    },
+    "dns": {
+      "label": "DNS 记录",
+      "ok": "{{domain}} 已指向此服务器",
+      "missing": "{{domain}} 尚未指向此服务器。请创建下面的记录。",
+      "recheck": "重新检查"
+    },
+    "primary_domain": {
+      "label": "主域名",
+      "missing": "尚未设为 {{domain}}",
+      "fix": "设为主域名"
+    },
+    "dashboard_url": {
+      "label": "控制台 URL",
+      "fix": "使用此地址",
+      "open": "打开 {{host}} 进行设置"
+    },
+    "tunnel_enabled": {
+      "label": "Cloudflare 隧道",
+      "ok": "已配置",
+      "missing": "未配置。请添加连接器令牌。",
+      "fix": "设置隧道"
+    },
+    "connector": {
+      "label": "连接器",
+      "ok": "运行中",
+      "missing": "连接器尚未就绪。",
+      "fix": "查看连接器日志"
+    },
+    "public_hostname": {
+      "label": "公开主机名",
+      "warn": "尚未发现公开主机名。请在 Cloudflare 中添加一个指向 host.docker.internal 的公开主机名。",
+      "hidden": "仅管理员可见。",
+      "fix": "隧道设置"
+    }
+  },
+  "field": {
+    "dashboard_url": "控制台 URL",
+    "primary_domain": "主域名",
+    "apps_base_domain": "新应用的域名"
+  },
+  "suggestion": {
+    "title": "检测到更合适的域名设置",
+    "noted": "关于域名设置",
+    "apply": "应用",
+    "dismiss": "忽略",
+    "unset": "未设置",
+    "to": "改为"
+  },
+  "why": {
+    "signedInTunnel": "你正通过 Cloudflare 隧道在此主机名上登录控制台。",
+    "signedIn": "你正在此主机名上登录控制台。",
+    "tunnelRoute": "Cloudflare 隧道将此主机名路由到本服务器，且没有应用在使用它。",
+    "appsShare_other": "已有 {{count}} 个应用使用该域名下的主机名，新应用也会获得一个。"
+  },
+  "note": {
+    "signInFirst": "请在检测到的主机名上通过 https 打开控制台来设置控制台 URL，以便先验证登录。",
+    "passkeys": "在旧控制台地址上注册的通行密钥在新地址上无法使用。"
+  },
+  "apply": {
+    "title": "应用域名设置？",
+    "description": "现有应用保留原有主机名。",
+    "confirm": "应用",
+    "pending": "应用中...",
+    "changed": "建议内容已变化。请检查新的值后再次应用。"
+  }
+}

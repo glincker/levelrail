@@ -6,17 +6,9 @@ import {
   ChevronDownGlassIcon,
   CircleAlertGlassIcon,
   CopyGlassIcon,
-  ServerGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import {
   Collapsible,
   CollapsiblePanel,
@@ -295,40 +287,24 @@ export function ServerAddressLine() {
   )
 }
 
-export function ServerAddressCard() {
+export function ServerAddressDetails() {
   const { t } = useTranslation('domains')
   const { data, isLoading } = useServerAddress()
+  if (isLoading || !data) return <Skeleton className="h-10 w-64" />
   return (
-    <Card size="sm">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ServerGlassIcon className="size-5" aria-hidden="true" />
-          {t('serverAddress.title')}
-          {data ? (
-            <Badge variant="muted">
-              {t(`serverAddress.source.${data.source}`)}
-            </Badge>
-          ) : null}
-        </CardTitle>
-        <CardDescription>{t('serverAddress.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {isLoading || !data ? (
-          <Skeleton className="h-10 w-64" />
-        ) : (
-          <>
-            <div className="flex flex-wrap gap-x-8 gap-y-1">
-              <AddressRow label={t('serverAddress.ipv4')} value={data.ipv4} />
-              <AddressRow label={t('serverAddress.ipv6')} value={data.ipv6} />
-            </div>
-            <Notes data={data} />
-            <OverrideForm
-              key={`${data.override.ipv4 ?? ''}-${data.override.ipv6 ?? ''}`}
-              data={data}
-            />
-          </>
-        )}
-      </CardContent>
-    </Card>
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-1">
+        <AddressRow label={t('serverAddress.ipv4')} value={data.ipv4} />
+        <AddressRow label={t('serverAddress.ipv6')} value={data.ipv6} />
+        <Badge variant="muted">
+          {t(`serverAddress.source.${data.source}`)}
+        </Badge>
+      </div>
+      <Notes data={data} />
+      <OverrideForm
+        key={`${data.override.ipv4 ?? ''}-${data.override.ipv6 ?? ''}`}
+        data={data}
+      />
+    </div>
   )
 }

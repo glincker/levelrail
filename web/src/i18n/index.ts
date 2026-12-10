@@ -245,6 +245,7 @@ export const NAMESPACES = [
   'restorePreview',
   'dbOverview',
   'previewDomain',
+  'accessSetup',
 ] as const
 
 void i18n

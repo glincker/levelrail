@@ -2972,6 +2972,9 @@ Routes that do not fit an existing group.
 | GET | /api/v1/github-connect | AbilityRoot | handleGitHubConnectStatus |
 | POST | /api/v1/github-connect/start | AbilityRoot | handleGitHubConnectStart |
 | POST | /api/v1/github-connect/poll | AbilityRoot | handleGitHubConnectPoll |
+| GET | /api/v1/setup/access | AbilityRead | handleGetAccessSetup |
+| PUT | /api/v1/setup/access | AbilityRoot | handleUpdateAccessSetup |
+| POST | /api/v1/setup/access/apply | AbilityRoot | handleApplyAccessSetup |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
