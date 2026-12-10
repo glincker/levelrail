@@ -208,9 +208,6 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 Run it as a user that can use `sudo`. It is saved to disk first so you can read it, uses Docker or Podman if present (and installs Docker only when neither is), and prints a setup link for the admin account. Re-running is safe, and `sudo sh install.sh check` previews it without changing anything.
 
-<details>
-<summary><b>CLI, Terraform, OpenTofu, Docker, packages and desktop</b></summary>
-
 ### CLI (your laptop or CI)
 
 | | Channel | Command | Downloads |
@@ -230,6 +227,9 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 # Windows
 irm https://github.com/glincker/levelrail/releases/latest/download/install-cli.ps1 | iex
 ```
+
+<details>
+<summary><strong>Terraform, OpenTofu, Docker, packages and desktop</strong></summary>
 
 ### Infrastructure as code
 
