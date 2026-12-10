@@ -93,7 +93,7 @@ app_healthy() { "$CLI" apps list | awk -v n="$1" '$1==n && $2=="Healthy" {f=1} E
 app_exists() { "$CLI" apps list | awk -v n="$1" '$1==n {f=1} END {exit !f}'; }
 node_id() { "$CLI" nodes list --json | field "next((n['id'] for n in (d if isinstance(d, list) else d.get('nodes') or []) if n.get('name')=='$1'), '')"; }
 
-containers() { docker ps --no-trunc --format '{{.ID}}' | xargs -r docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}}' | grep -Ev "$IGNORE_CONTAINERS" | sort; }
+containers() { docker ps --no-trunc --format '{{.ID}}' | xargs -r docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}}' | grep -Ev -e "$IGNORE_CONTAINERS" | sort; }
 placements() { "$CLI" apps list | awk 'NR>1 {print $1, $(NF-1)}' | sort; }
 
 cmd_backup() {
