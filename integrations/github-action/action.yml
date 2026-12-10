@@ -9,7 +9,7 @@ inputs:
     description: 'Levelrail control plane base URL'
     required: true
   api-token:
-    description: 'Levelrail API token with at least the deploy ability. Leave empty with oidc: true to use the job identity instead.'
+    description: 'Levelrail API token with the read and deploy abilities. Leave empty with oidc: true to use the job identity instead.'
     required: false
     default: ''
   oidc:
@@ -69,7 +69,7 @@ inputs:
 
 outputs:
   status:
-    description: '"succeeded", "failed", "timeout" or "accepted" (wait was "false")'
+    description: '"succeeded", "failed", "timeout", "accepted" (wait was "false") or "pending-approval" (nothing deployed yet)'
     value: ${{ steps.deploy.outputs.status }}
   report-warnings:
     description: 'Number of GitHub report calls that failed. The deploy result is unaffected.'
@@ -177,17 +177,25 @@ runs:
 
         dep_id=""; check_id=""
         if [ "$report" = true ]; then
-          start_out=$(levelrail-cli apps github-actions start "$LR_APP" --sha "$LR_SHA" --environment-url "$LR_ENV_URL" 2> >(tee ${RUNNER_TEMP:-/tmp}/lr-start.err >&2)) || start_out=""
+          start_out=$(levelrail-cli apps github-actions start "$LR_APP" --sha "$LR_SHA" --environment-url "$LR_ENV_URL" 2> >(tee "${RUNNER_TEMP:-/tmp}/lr-start.err" >&2)) || start_out=""
           dep_id=$(printf '%s\n' "$start_out" | sed -n 's/^deployment_id=//p')
           check_id=$(printf '%s\n' "$start_out" | sed -n 's/^check_run_id=//p')
-          warnings=$((warnings + $(grep -c '^warning:' ${RUNNER_TEMP:-/tmp}/lr-start.err || true)))
+          warnings=$((warnings + $(grep -c '^warning:' "${RUNNER_TEMP:-/tmp}/lr-start.err" || true)))
         fi
 
+        command -v jq >/dev/null 2>&1 || { echo "::error::jq is required on the runner"; exit 1; }
         outcome=failed
+        pending=false
         confirm_flag=()
         [ "$LR_CONFIRM" = "true" ] && confirm_flag=(--confirm)
-        if levelrail-cli apps deploy "$LR_APP" --image "$LR_IMAGE" "${confirm_flag[@]}"; then
-          if [ "$LR_WAIT" != "true" ]; then
+        if deploy_out=$(levelrail-cli apps deploy "$LR_APP" --image "$LR_IMAGE" --json "${confirm_flag[@]}" </dev/null); then
+          printf '%s\n' "$deploy_out"
+          # A protected environment answers with an approval request: exit 0, nothing deployed.
+          if printf '%s' "$deploy_out" | jq -e '.service_name != null' >/dev/null 2>&1; then
+            pending=true
+            outcome=accepted
+            echo "::warning::Deploy is waiting for approval in Levelrail. Nothing has changed yet."
+          elif [ "$LR_WAIT" != "true" ]; then
             outcome=accepted
           else
             levelrail-cli apps wait "$LR_APP" --timeout "$LR_TIMEOUT"
@@ -197,6 +205,8 @@ runs:
               *) outcome=failed ;;
             esac
           fi
+        else
+          printf '%s\n' "$deploy_out"
         fi
 
         case "$outcome" in
@@ -210,11 +220,13 @@ runs:
 
         if [ "$report" = true ]; then
           levelrail-cli apps github-actions finish "$LR_APP" --sha "$LR_SHA" --environment-url "$LR_ENV_URL" \
-            --outcome "$outcome" --deployment-id "${dep_id:-0}" --check-run-id "${check_id:-0}" 2> >(tee ${RUNNER_TEMP:-/tmp}/lr-finish.err >&2) || true
-          warnings=$((warnings + $(grep -c '^warning:' ${RUNNER_TEMP:-/tmp}/lr-finish.err || true)))
+            --outcome "$outcome" --deployment-id "${dep_id:-0}" --check-run-id "${check_id:-0}" 2> >(tee "${RUNNER_TEMP:-/tmp}/lr-finish.err" >&2) || true
+          warnings=$((warnings + $(grep -c '^warning:' "${RUNNER_TEMP:-/tmp}/lr-finish.err" || true)))
         fi
 
-        echo "status=$outcome" >> "$GITHUB_OUTPUT"
+        status="$outcome"
+        [ "$pending" = true ] && status="pending-approval"
+        echo "status=$status" >> "$GITHUB_OUTPUT"
         echo "report-warnings=$warnings" >> "$GITHUB_OUTPUT"
         if [ "$warnings" -gt 0 ]; then
           echo "::warning::$warnings GitHub status report call(s) failed. The deploy result above is unaffected."

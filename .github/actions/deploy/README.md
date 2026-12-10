@@ -51,7 +51,7 @@ reviewable version rather than tracking this repo's own default branch.
 | Input | Required | Default | Description |
 | --- | --- | --- | --- |
 | `api-url` | yes | | Levelrail control plane base URL |
-| `api-token` | yes | | API token with at least the `deploy` ability |
+| `api-token` | yes | | API token with the `read` and `deploy` abilities |
 | `app` | yes | | Name of the existing Levelrail app to deploy |
 | `image` | yes | | Image reference to deploy (already pushed) |
 | `confirm` | no | `false` | Confirm deploying into a protected environment |
@@ -63,7 +63,10 @@ reviewable version rather than tracking this repo's own default branch.
 
 | Output | Description |
 | --- | --- |
-| `status` | `succeeded`, `failed`, or `skipped` (when `wait: false`) |
+| `status` | `succeeded`, `failed`, `skipped` (when `wait: false`) or `pending-approval` |
+
+`pending-approval` means a protected environment held the deploy: the job stays green, but nothing is
+deployed until someone approves it in Levelrail. Gate later steps on `status == 'succeeded'`.
 
 ## Why "wait" matters
 
@@ -82,6 +85,6 @@ surface here instead of only being visible later in the dashboard).
 - The app named by `app` must already exist (create it once via the
   dashboard, `apps create`, or a separate provisioning step; this
   action only ever redeploys an existing app's image).
-- The API token needs the `deploy` ability at minimum.
+- The API token needs the `read` and `deploy` abilities.
 - The control plane must be reachable from GitHub's own runners (a
   public IP, or a self-hosted runner with network access to it).
