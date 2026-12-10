@@ -228,3 +228,28 @@ func TestClassifyFollowsPlanOrder(t *testing.T) {
 		t.Fatalf("got %+v err %v", got, err)
 	}
 }
+
+func TestUndecidedActionIsJudgedAgain(t *testing.T) {
+	seen := time.Unix(1000, 0)
+	c, _, fe, now := setup(seen)
+	room := false
+	c.plan = func(_ context.Context, _ string, rs []Resource) ([]Step, error) {
+		steps := ClassifyAll(rs)
+		for i := range steps {
+			if !room {
+				steps[i].Class = store.NodeFailureClassDecision
+			}
+		}
+		return steps, nil
+	}
+	*now = seen.Add(2 * time.Minute)
+	c.Tick(context.Background())
+	if fe.placed["web"] != "n1" {
+		t.Fatal("nothing should move while there is no room")
+	}
+	room = true
+	c.Tick(context.Background())
+	if fe.placed["web"] != "n2" {
+		t.Fatalf("web should move once room appears, got %q", fe.placed["web"])
+	}
+}

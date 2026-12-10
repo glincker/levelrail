@@ -81,18 +81,13 @@ func (rt *Router) handleFailureSimulation(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, "pass exactly one of zone or node")
 		return
 	}
-	inv, err := rt.loadPlacementInventory(r.Context())
-	if err != nil {
-		rt.internalError(w, "api: failure simulation: load failed", err)
-		return
+	dead := func(c placement.Candidate) bool {
+		return c.ID == node || (zone != "" && placement.ZoneOf(c.Labels) == zone)
 	}
-	cands, err := rt.candidatesFrom(r.Context(), inv)
+	cands, err := rt.evacuationCandidates(r.Context(), dead)
 	if err != nil {
 		rt.internalError(w, "api: failure simulation: candidates failed", err)
 		return
-	}
-	dead := func(c placement.Candidate) bool {
-		return c.ID == node || (zone != "" && placement.ZoneOf(c.Labels) == zone)
 	}
 	out := failureSimulationResponse{Zone: zone, Node: node, Lost: []string{}}
 	for _, c := range cands {
@@ -125,6 +120,9 @@ func (rt *Router) displaceableWorkloads(r *http.Request) ([]placement.Workload, 
 		return nil, err
 	}
 	home := func(id string) string {
+		if id == "" && rt.localNodeID == "" {
+			return controlHostID
+		}
 		if id == "" {
 			return rt.localNodeID
 		}

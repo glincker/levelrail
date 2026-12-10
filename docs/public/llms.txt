@@ -110,6 +110,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Backups and storage](https://docs.levelrail.com/backups-and-storage): backup targets, registry credentials, and app volume and database backups.
 - [Network shares](https://docs.levelrail.com/network-shares): register NFS and CIFS shares and test that the host is reachable.
 - [Object storage](https://docs.levelrail.com/object-storage): connect an S3-compatible bucket for log archives and backups.
+- [Built-in object storage](https://docs.levelrail.com/builtin-object-storage): run an S3-compatible gateway on your own server and bind buckets to apps.
 - [Control plane backup](https://docs.levelrail.com/control-plane-backup): back up and restore the control plane's own database.
 - [Disaster recovery](https://docs.levelrail.com/disaster-recovery): encrypted off-box backups, master key escrow, and scheduled restore drills.
 - [Deploying from GitHub Actions](https://docs.levelrail.com/github-actions): trigger Levelrail deploys from CI.

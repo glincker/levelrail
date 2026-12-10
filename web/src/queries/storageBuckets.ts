@@ -9,6 +9,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { pollMs } from '../lib/pollTier'
 import type {
   BucketObjectsPage,
   BucketPresign,
@@ -61,7 +62,8 @@ export function useStorageBuckets(app: string) {
     queryKey: bucketKeys.list(app),
     queryFn: () =>
       requestJson<StorageBucket[]>(
-        `/api/v1/storage/buckets?app=${encodeURIComponent(app)}`,
+        // Only the per-app route returns env_keys.
+        `/api/v1/apps/${encodeURIComponent(app)}/buckets`,
         undefined,
         'fetch buckets',
       ),
@@ -79,6 +81,13 @@ export function useAllStorageBuckets() {
         'fetch buckets',
       ),
     retry: false,
+    // Pending and deleting buckets are finished by the controller.
+    refetchInterval: (query) =>
+      query.state.data?.some(
+        (b) => b.state === 'pending' || b.state === 'deleting',
+      )
+        ? pollMs('active')
+        : false,
   })
 }
 

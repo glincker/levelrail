@@ -88,8 +88,8 @@ func (rt *Router) handleGitSourceAffected(w http.ResponseWriter, r *http.Request
 		out.Packages = append(out.Packages, affectedPackage{Name: p.Name, Dir: p.Dir, Affected: hit[p.Dir]})
 	}
 	out.Dependency = graph(req.Files)
-	out.Push = pushVerdict(deployPathFilter(*gs), gs.DependencyFilter, req.Files, graph)
-	if deployPathFilter(*gs).IsZero() && !gs.DependencyFilter {
+	out.Push = sourcePushVerdict(*gs, req.Files, graph)
+	if !hasPushFilter(*gs) {
 		out.Push = repolayout.Verdict{Rebuild: true, Code: codeDeployPaths, Reason: "rebuild: no push filter is configured"}
 	}
 	out.DependencyFilter, out.ChangedFiles = gs.DependencyFilter, len(req.Files)

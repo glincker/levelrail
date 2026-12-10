@@ -23,9 +23,11 @@ import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { useStorageDestinationsOptional } from '../../queries/storage'
 import { useCreateStorageBucket } from '../../queries/storageBuckets'
+import { useObjectStorageSettings } from '../../queries/objectStorage'
 
 const BYTES_PER_MB = 1024 * 1024
 const DEFAULT_ENV_PREFIX = 'S3'
+const BUILTIN_TARGET = 'builtin'
 
 function toCount(value: string): number {
   const n = Number.parseInt(value, 10)
@@ -53,7 +55,9 @@ export function CreateBucketDialog({
   const [quotaMb, setQuotaMb] = useState('0')
   const [days, setDays] = useState('0')
   const [isPublic, setIsPublic] = useState(false)
-  const effectiveTarget = targetId || destinations[0]?.id || ''
+  const builtinOn = useObjectStorageSettings().data?.enabled === true
+  const effectiveTarget =
+    targetId || destinations[0]?.id || (builtinOn ? BUILTIN_TARGET : '')
 
   function submit() {
     create.mutate(
@@ -93,7 +97,7 @@ export function CreateBucketDialog({
           <DialogTitle>{t('create.title')}</DialogTitle>
           <DialogDescription>{t('create.description')}</DialogDescription>
         </DialogHeader>
-        {destinations.length === 0 ? (
+        {destinations.length === 0 && !builtinOn ? (
           <p className="text-sm text-muted-foreground">
             {t('create.noDestination')}{' '}
             <Link to="/settings/storage" className="underline">
@@ -126,6 +130,11 @@ export function CreateBucketDialog({
                   />
                 </SelectTrigger>
                 <SelectContent>
+                  {builtinOn ? (
+                    <SelectItem value={BUILTIN_TARGET}>
+                      {t('builtin.title')}
+                    </SelectItem>
+                  ) : null}
                   {destinations.map((d) => (
                     <SelectItem key={d.id} value={d.id}>
                       {d.name} ({d.bucket})
@@ -133,6 +142,11 @@ export function CreateBucketDialog({
                   ))}
                 </SelectContent>
               </Select>
+              {effectiveTarget === BUILTIN_TARGET ? (
+                <p className="text-sm text-muted-foreground">
+                  {t('builtin.localOnly')}
+                </p>
+              ) : null}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="bucket-env-prefix">{t('create.envPrefix')}</Label>

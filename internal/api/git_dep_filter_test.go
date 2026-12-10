@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/repolayout"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/pathfilter"
 )
@@ -35,6 +36,35 @@ func TestMonorepoPushVerdict(t *testing.T) {
 		if v.Rebuild != c.rebuild || v.Code != c.code {
 			t.Errorf("%s: verdict = %+v", c.name, v)
 		}
+	}
+}
+
+func TestMonorepoSpecWatchPaths(t *testing.T) {
+	svc := func(paths ...string) spec.Service {
+		return spec.Service{Build: spec.Build{Type: spec.BuildDockerfile, WatchPaths: paths}}
+	}
+	both := map[string]spec.Service{"web": svc("apps/web/**"), "api": svc("apps/api/**")}
+	cases := []struct {
+		name    string
+		gs      store.GitSource
+		files   []string
+		rebuild bool
+	}{
+		{"one service matches", store.GitSource{Services: both}, []string{"apps/api/a"}, true},
+		{"no service matches", store.GitSource{Services: both}, []string{"README.md"}, false},
+		{"unknown files", store.GitSource{Services: both}, nil, true},
+		{"one service unfiltered", store.GitSource{Services: map[string]spec.Service{"web": svc("apps/web/**"), "api": svc()}}, []string{"README.md"}, true},
+		{"source paths win", store.GitSource{Services: both, DeployPaths: []string{"infra/**"}}, []string{"apps/api/a"}, false},
+	}
+	for _, c := range cases {
+		v := sourcePushVerdict(c.gs, c.files, func([]string) repolayout.Verdict { return repolayout.Verdict{} })
+		if v.Rebuild != c.rebuild {
+			t.Errorf("%s: verdict = %+v", c.name, v)
+		}
+	}
+	bad := map[string]spec.Service{"web": svc("apps/[")}
+	if err := validateGitSourceServices(bad, nil); err == nil {
+		t.Error("malformed watch path glob accepted")
 	}
 }
 

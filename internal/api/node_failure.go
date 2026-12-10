@@ -5,11 +5,13 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/core"
+	"github.com/glincker/levelrail/internal/models"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/nodemove"
 	"github.com/glincker/levelrail/internal/placement"
@@ -74,11 +76,73 @@ func evacPriority(labels map[string]string) int {
 // planEvacuation asks the decider with the healthy nodes attached so it can check room. When the
 // nodes cannot be read the request goes without them, which only skips the capacity check.
 func (rt *Router) planEvacuation(ctx context.Context, nodeID string, rs []nodefailure.Resource) ([]nodefailure.Step, error) {
-	cands, err := rt.placementCandidates(ctx)
+	cands, err := rt.evacuationCandidates(ctx, func(c placement.Candidate) bool { return c.ID == nodeID })
 	if err != nil {
 		return core.PlanEvacuation(ctx, nodeID, rs)
 	}
 	return core.PlanEvacuationFor(ctx, nodeID, rs, cands, rt.currentPlacementPolicy(ctx))
+}
+
+// controlHostID names the control plane host as a candidate; without the mesh it has no node row.
+const controlHostID = "local"
+
+// evacuationCandidates is the registered nodes, plus the control plane host when none of them survives lost.
+func (rt *Router) evacuationCandidates(ctx context.Context, lost func(placement.Candidate) bool) ([]placement.Candidate, error) {
+	inv, err := rt.loadPlacementInventory(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if rt.localNodeID == "" {
+		inv.nodes = append(slices.Clone(inv.nodes), store.Node{ID: controlHostID, Name: controlHostID, Status: store.NodeStatusOnline, Schedulable: true})
+		inv.counts[controlHostID] = inv.counts[""]
+		inv.requested[controlHostID] = inv.requested[""]
+	}
+	cands, err := rt.candidatesFrom(ctx, inv)
+	if err != nil {
+		return nil, err
+	}
+	survives := func(c placement.Candidate) bool {
+		return c.ID != controlHostID && c.Online && c.Schedulable && !lost(c)
+	}
+	if slices.ContainsFunc(cands, survives) {
+		cands = slices.DeleteFunc(cands, func(c placement.Candidate) bool { return c.ID == controlHostID })
+	}
+	return cands, nil
+}
+
+// controlHostCanTake applies the resource's selector, rules and size to the control plane host alone.
+func (rt *Router) controlHostCanTake(ctx context.Context, kind, name, from string) bool {
+	if rt.localNodeID != "" || from == "" {
+		return false
+	}
+	if kind == store.NodeMoveKindApp {
+		svc, err := rt.apps.GetDesiredService(ctx, name)
+		if err != nil {
+			return false
+		}
+		if _, gpuClaim := models.ServiceClaim(*svc); gpuClaim {
+			return false
+		}
+	}
+	cands, err := rt.evacuationCandidates(ctx, func(placement.Candidate) bool { return true })
+	if err != nil {
+		return false
+	}
+	cands = slices.DeleteFunc(cands, func(c placement.Candidate) bool { return c.ID != controlHostID })
+	sel, err := rt.selectorFor(ctx, kind, name)
+	if err != nil {
+		return false
+	}
+	needs, err := rt.resourceNeeds(ctx, kind, name)
+	if err != nil {
+		return false
+	}
+	req := placement.Request{Selector: sel, Needs: needs, Policy: rt.currentPlacementPolicy(ctx)}
+	if cands, req, err = rt.ruledRequest(ctx, kind, name, cands, req); err != nil {
+		return false
+	}
+	_, err = core.Spread(ctx, cands, req)
+	return err == nil
 }
 
 func (e *failureExecutor) NodeOf(ctx context.Context, kind, name string) (string, error) {
@@ -96,7 +160,16 @@ func (e *failureExecutor) NodeOf(ctx context.Context, kind, name string) (string
 	return svc.NodeID, nil
 }
 
+// PickTarget prefers a registered node and falls back to the control plane host, which is "".
 func (e *failureExecutor) PickTarget(ctx context.Context, res nodefailure.Resource, from string, commit bool) (string, error) {
+	target, err := e.pickNode(ctx, res, from, commit)
+	if err == nil || errors.Is(err, nodemove.ErrPaused) || !e.rt.controlHostCanTake(ctx, res.Kind, res.Name, from) {
+		return target, err
+	}
+	return "", nil
+}
+
+func (e *failureExecutor) pickNode(ctx context.Context, res nodefailure.Resource, from string, commit bool) (string, error) {
 	if commit {
 		return e.move.PickTarget(ctx, nodemove.Resource{Kind: res.Kind, Name: res.Name, Volumes: res.Volumes}, from, "")
 	}

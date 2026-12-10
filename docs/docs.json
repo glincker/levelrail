@@ -343,6 +343,7 @@
               "volume-files",
               "prove-your-backups-work",
               "object-storage",
+              "builtin-object-storage",
               "network-shares",
               "log-explorer",
               "custom-dashboards",

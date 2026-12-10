@@ -86,6 +86,8 @@ type createPlan struct {
 	Volumes []spec.Volume
 	// Rollout is the spec's rollout: block, saved with a follow-up PUT since POST /apps never accepts it.
 	Rollout *spec.Rollout
+	// HasWatchPaths means the spec declares watch paths, which live on the git source.
+	HasWatchPaths bool
 }
 
 // deploySpecCreatePlan is a single-service POST /apps/{name}/deploy-spec request, used for static sites.
@@ -320,6 +322,8 @@ func planFromFileBuild(f createFlags, key string, svc spec.Service, detected det
 		},
 		Volumes: svc.Volumes,
 		Rollout: svc.Rollout,
+
+		HasWatchPaths: len(svc.Build.WatchPaths)+len(svc.Build.WatchPathsIgnore) > 0,
 	}, nil
 }
 
@@ -816,6 +820,10 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		if volErr := attachPlanVolumes(ctx, client, created.Name, plan.Volumes, stderr, f.jsonOut); volErr != nil {
 			return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created but attaching its volumes failed: %w", created.Name, volErr))
 		}
+	}
+
+	if plan.HasWatchPaths && !f.jsonOut {
+		_, _ = fmt.Fprintf(stderr, "watch paths apply to a connected git source: after connecting it, run \"%s apps git-source settings %s --from-file %s\"\n", prog, created.Name, f.file)
 	}
 
 	if r := plan.Rollout; r != nil {

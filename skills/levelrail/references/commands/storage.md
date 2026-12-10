@@ -44,7 +44,7 @@ Common flags:
 
 ## levelrail-cli storage buckets
 
-Subcommands: bind, create, delete, get, list, ls, presign, put, rm, sweep, unbind, update, usage
+Subcommands: bind, create, delete, get, list, ls, presign, put, rm, rotate-key, sweep, unbind, update, usage
 
 ```
 Usage:

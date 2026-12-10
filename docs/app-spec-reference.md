@@ -140,6 +140,8 @@ A prebuilt image needs no build block: `image: ghcr.io/your-org/web:1.0` on the 
 | `path` | string | conditional | none | Required when `type` is `compose`. Optional for `dockerfile`, `railpack` and `static` (for example, a non-default Dockerfile path). Rejected for `image`. |
 | (static deploys) | | | | A `static` deploy has no container, so it skips the readiness gate: it fetches the source, copies it to the embedded file server, records a content digest (which makes `rollback-to` work), logs the fetch and publish steps in the build log, and settles as soon as the site is published. |
 | `baseDirectory` | string | no | repo root | Subdirectory used as the build context, for a monorepo (`apps/web`). Must be relative and stay inside the repo. Rejected for `image` and `compose` (a compose file's own `context:` already scopes each service). |
+| `watchPaths` | list of globs | no | every push | A push deploys only when a changed file matches. Rejected for `image`. See [Monorepos](/monorepos). |
+| `watchPathsIgnore` | list of globs | no | none | Changes to these files alone never deploy. |
 | `image` | string | conditional | none | Full registry reference such as `ghcr.io/org/app:v1.2.3`. Required when `type` is `image`, rejected otherwise. Nothing is built; the image is deployed as is. |
 | `registryCredential` | string | no | none | Name of a registry credential saved in Levelrail, used to pull `image` from a private registry. Empty means an unauthenticated pull. |
 | `args` | map of string to string | no | none | Dockerfile build-time `ARG` values, passed through to BuildKit as `--build-arg` equivalents. Only meaningful when `type` is `dockerfile`. Values are plain text and end up in image history, so never put a secret in `args`. |

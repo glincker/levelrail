@@ -13,6 +13,7 @@ This directory is the source of truth for Levelrail's user-facing and contributo
 | [Install in one command](/installing) | Linux server to dashboard in about ten minutes |
 | [Deploy a first app](/getting-started) | From the dashboard or the CLI |
 | [Compare with Coolify and Dokploy](/comparison) | Architecture and features, side by side, with sources |
+| [All features](/features) | Every feature by area, with where to use it and a maturity label |
 | [Feature status](/feature-status) and [roadmap](/roadmap) | What is stable, beta, or planned |
 | [Security policy](https://github.com/glincker/levelrail/blob/main/.github/SECURITY.md) | Report a vulnerability privately |
 
@@ -152,6 +153,8 @@ Four main types, plus two Levelrail-specific categories:
 | --- | --- |
 | [app-spec-reference.md](/app-spec-reference) | Every `app.yaml` field, validated against `internal/spec`'s JSON Schema |
 | [feature-catalog.md](/feature-catalog) | Every dashboard page, API resource group, and CLI command group, plus known UI gaps |
+| [features.md](/features) | Every user-visible feature by area, with dashboard, CLI, API and docs links |
+| [builtin-object-storage.md](/builtin-object-storage) | Run an S3-compatible gateway on your own server and bind buckets to apps |
 | [cli-reference.md](/cli-reference) | Every `levelrail-cli` command, organized by command group, extracted from source |
 | [mcp-tool-surface.md](/mcp-tool-surface) | Estimated model context cost of the MCP tool list per toolset, and the `agent-core` profile |
 | [api-reference.md](/api-reference) | Every REST route grouped by resource, with ability and handler |

@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/repolayout"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/pathfilter"
 )
@@ -58,6 +59,44 @@ func pushVerdict(f pathfilter.Filter, useGraph bool, files []string, graph func(
 		return repolayout.Verdict{Rebuild: true, Code: codeDeployPaths, Reason: "rebuild: a changed file matches the deploy paths"}
 	}
 	return v
+}
+
+// serviceWatchFilters returns one filter per built service of a services map,
+// or nil when any of them declares no watch paths and so deploys on every push.
+func serviceWatchFilters(services map[string]spec.Service) []pathfilter.Filter {
+	var out []pathfilter.Filter
+	for _, svc := range services {
+		if svc.Build.Type == spec.BuildImage {
+			continue
+		}
+		f := pathfilter.Filter{Paths: svc.Build.WatchPaths, Ignore: svc.Build.WatchPathsIgnore}
+		if f.IsZero() {
+			return nil
+		}
+		out = append(out, f)
+	}
+	return out
+}
+
+// hasPushFilter reports whether any rule can skip a push for this source.
+func hasPushFilter(gs store.GitSource) bool {
+	return !deployPathFilter(gs).IsZero() || gs.DependencyFilter || serviceWatchFilters(gs.Services) != nil
+}
+
+// sourcePushVerdict decides one change. Deploy paths set on the source win
+// over the app spec's watch paths.
+func sourcePushVerdict(gs store.GitSource, files []string, graph func([]string) repolayout.Verdict) repolayout.Verdict {
+	f := deployPathFilter(gs)
+	watch := serviceWatchFilters(gs.Services)
+	if !f.IsZero() || watch == nil || len(files) == 0 {
+		return pushVerdict(f, gs.DependencyFilter, files, graph)
+	}
+	for _, w := range watch {
+		if w.Apply(files).Run {
+			return repolayout.Verdict{Rebuild: true, Code: codeDeployPaths, Reason: "rebuild: a changed file matches a service's watch paths"}
+		}
+	}
+	return repolayout.Verdict{Code: codeDeployPaths, Reason: "skipped: no changed path matched any service's watch paths"}
 }
 
 // appPackageDir is the workspace directory a single service source builds.
