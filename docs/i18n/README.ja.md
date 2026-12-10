@@ -1,23 +1,25 @@
-<!-- translated-from: README.md blob:2e1293aa52ce53181efd2be0ac22a46577681adf lang:ja -->
+<!-- translated-from: README.md blob:65d2eb462c7ddd25e638306fe8540b595c837a6a lang:ja -->
 <div align="center">
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail：オープンソースのセルフホスト型 PaaS、Vercel と Coolify の代替</h3>
 <p><strong>自分のサーバー上に、自分だけのクラウドを。アプリ、データベース、AI ツールを git push 一回で公開できます。</strong><br>
 git push デプロイ、無料の HTTPS、マネージドデータベース、プレビュー環境、即時ロールバック、660+ のワンクリックアプリを備えたオープンソースの PaaS です。アイドル時の RAM 使用量が 223 MB の軽量な Go 製単一バイナリで動きます。</p>
-<p><code>brew install levelrail</code> &middot; <a href="#インストール"><b>インストール</b></a> &middot; <a href="https://demo.levelrail.com"><b>ライブデモを試す</b></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail：あなたのサーバー、あなた自身のクラウド。自分で所有するサーバーで Web サイト、アプリ、データベースを運用" width="880"></a></p>
+
+<p>Linux にサーバーをインストールします：</p>
+
+```sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
+  sudo sh install.sh
+```
+
+<p><a href="#インストール"><b>インストール</b></a> &middot; <a href="https://demo.levelrail.com"><b>ライブデモを試す</b></a></p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub スター数"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fglincker%2Flevelrail%2Fstats%2Flatest.json&amp;query=%24.downloads_total&amp;label=downloads&amp;color=2f6feb" alt="総ダウンロード数"></a>
-  <a href="https://hub.docker.com/r/levelrail/levelrail"><img src="https://img.shields.io/docker/pulls/levelrail/levelrail?logo=docker&amp;logoColor=white" alt="Docker Hub のプル数"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/glincker/levelrail" alt="ライセンス：Apache 2.0"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/v/release/glincker/levelrail?include_prereleases&label=release" alt="最新リリース"></a>
-  <a href="https://formulae.brew.sh/formula/levelrail"><img src="https://img.shields.io/homebrew/v/levelrail?logo=homebrew&amp;label=homebrew" alt="Homebrew formula"></a>
   <a href="https://github.com/glincker/levelrail/actions/workflows/ci.yml"><img src="https://github.com/glincker/levelrail/actions/workflows/ci.yml/badge.svg" alt="CI の状態"></a>
-  <a href="https://www.bestpractices.dev/projects/17503"><img src="https://img.shields.io/badge/OpenSSF-Best%20Practices-4c9a2a" alt="OpenSSF Best Practices" height="20"></a>
-  <a href="https://deepwiki.com/glincker/levelrail"><img src="https://img.shields.io/badge/DeepWiki-ask%20about%20the%20code-2f6feb" alt="DeepWiki に質問"></a>
-  <a href="https://demo.levelrail.com"><img src="https://img.shields.io/badge/demo-demo.levelrail.com-2f6feb" alt="ライブデモ"></a>
-  <a href="https://www.reddit.com/r/Levelrail/"><img src="https://img.shields.io/badge/reddit-r%2FLevelrail-FF4500?logo=reddit&logoColor=white" alt="Reddit の Levelrail"></a>
-  <a href="https://glama.ai/mcp/servers/glincker/levelrail"><img src="https://img.shields.io/badge/Glama-MCP%20server-6d28d9" alt="Glama の Levelrail MCP サーバー" height="20"></a>
 </p>
 <p>
   <a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=nav">Web サイト</a> &middot;
@@ -32,7 +34,6 @@ git push デプロイ、無料の HTTPS、マネージドデータベース、�
 <!-- i18n-nav:start -->
 <p><a href="../../README.md">English</a> &middot; <a href="README.zh-Hans.md">简体中文</a> &middot; <a href="README.es.md">Español</a> &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; <a href="README.de.md">Deutsch</a> &middot; <a href="README.fr.md">Français</a> &middot; 日本語 &middot; <a href="README.ru.md">Русский</a></p>
 <!-- i18n-nav:end -->
-<a href="https://demo.levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/social/github-social-1280x640.jpg"><img src="../../docs/assets/brand/social/github-social-1280x640-light.jpg" alt="Levelrail：軽量なセルフホスト型デプロイプラットフォーム。ライブデモを試せます。" width="640"></picture></a>
 </div>
 
 > この翻訳は AI によって生成されており、誤りが含まれている可能性があります。修正を歓迎します：[docs/i18n/README.md](README.md) を参照してください。
@@ -44,10 +45,6 @@ git push デプロイ、無料の HTTPS、マネージドデータベース、�
 <table>
   <tr>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/apps-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-apps-list-dark.webp"><img src="../../docs/assets/readme/gallery-apps-list-light.webp" alt="Levelrail ダッシュボード：すべてのアプリを 1 画面に" width="100%"></picture></a><br />
-      <strong>すべてのアプリを 1 画面に</strong><br />ヘルス、TLS、トラフィック、エラーをひと目で確認。
-    </td>
-    <td width="33%" align="center" valign="top">
       <a href="../../docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="../../docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Levelrail ダッシュボード：どこからでもデプロイ" width="100%"></picture></a><br />
       <strong>どこからでもデプロイ</strong><br />リポジトリ、テンプレート、イメージ、フォルダーから。
     </td>
@@ -55,19 +52,9 @@ git push デプロイ、無料の HTTPS、マネージドデータベース、�
       <a href="../../docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-app-metrics-dark.webp"><img src="../../docs/assets/readme/gallery-app-metrics-light.webp" alt="Levelrail ダッシュボード：ライブメトリクスを標準搭載" width="100%"></picture></a><br />
       <strong>ライブメトリクスを標準搭載</strong><br />CPU、メモリ、ネットワーク、ディスクを、デプロイの印付きで表示。
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center" valign="top">
       <a href="../../docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-domains-list-dark.webp"><img src="../../docs/assets/readme/gallery-domains-list-light.webp" alt="Levelrail ダッシュボード：HTTPS 対応のドメイン" width="100%"></picture></a><br />
       <strong>HTTPS 対応のドメイン</strong><br />証明書の発行と更新は自動です。
-    </td>
-    <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/app-request-capture.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-app-request-capture-dark.webp"><img src="../../docs/assets/readme/gallery-app-request-capture-light.webp" alt="Levelrail ダッシュボード：すべてのリクエストを確認" width="100%"></picture></a><br />
-      <strong>すべてのリクエストを確認</strong><br />ステータス、パス、処理時間をリアルタイムで調査。
-    </td>
-    <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/database-sql-editor.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-database-sql-editor-dark.webp"><img src="../../docs/assets/readme/gallery-database-sql-editor-light.webp" alt="Levelrail ダッシュボード：データベースにクエリ" width="100%"></picture></a><br />
-      <strong>データベースにクエリ</strong><br />保存済みクエリが使える SQL を、ブラウザー上で。
     </td>
   </tr>
 </table>
@@ -118,8 +105,6 @@ git push デプロイ、無料の HTTPS、マネージドデータベース、�
 
 <p align="center"><strong>他のプラットフォームから移行しますか？</strong><br /><a href="../../docs/migrate-from-coolify.md">Coolify</a> · <a href="../../docs/migrate-from-vercel.md">Vercel</a> · <a href="../../docs/migrate-from-heroku.md">Heroku</a> · <a href="../../docs/migrate-from-netlify.md">Netlify</a> · <a href="../../docs/migrate-from-railway.md">Railway</a> · <a href="../../docs/migrate-from-render.md">Render</a> · <a href="../../docs/migrate-from-dokploy.md">Dokploy</a> · <a href="../../docs/migrate-from-caprover.md">CapRover</a> · <a href="../../docs/migrate-from-dokku.md">Dokku</a> · <a href="../../docs/migrate-from-portainer.md">Portainer</a></p>
 
-<p align="center"><strong><a href="#インストール">コマンド 1 つでインストール</a></strong> &nbsp;|&nbsp; <a href="https://demo.levelrail.com">ライブデモを試す</a></p>
-
 <details>
 <summary><strong>Levelrail の概要：コピーして貼り付けるか、お使いの AI に渡してください</strong></summary>
 
@@ -169,37 +154,6 @@ For AI   https://docs.levelrail.com/llms.txt
 ```
 
 </details>
-
-## そんなこともできるの？
-
-<table>
-  <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-branches.png"><img src="../../docs/assets/screenshots/database-branches-light.png" alt="データマスキングルール付きの Postgres データベースブランチ" width="100%"></picture></a></td>
-    <td width="40%" align="center">
-      <h3>プルリクエストごとにデータベースのコピーを</h3>
-      <p>Postgres をブランチし、メールアドレスや名前をマスクして、実データに近い形のデータでテストしたら、破棄できます。</p>
-      <a href="../../docs/managing-databases.md">データベースブランチを見る</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="40%" align="center">
-      <h3>push して公開を見守り、ワンクリックでロールバック</h3>
-      <p>すべてのステップの時間が計測され、シークレットはスキャンされ、最後に正常だったイメージはロールバック用に固定されます。</p>
-      <a href="../../docs/deploy-safety.md">安全なデプロイを見る</a>
-    </td>
-    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/deploy-live-log.png"><img src="../../docs/assets/screenshots/deploy-live-log-light.png" alt="アプリが 39 秒で公開されたことと、ロールバックボタンを表示するデプロイログ" width="100%"></picture></a></td>
-  </tr>
-  <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-schema-map.png"><img src="../../docs/assets/screenshots/database-schema-map-light.png" alt="データベースのテーブルとリレーションを可視化したマップ" width="100%"></picture></a></td>
-    <td width="40%" align="center">
-      <h3>データベースをマップ表示して、クエリも実行</h3>
-      <p>スキーママップと SQL エディターを同じダッシュボードに搭載。追加のツールをインストールする必要はありません。</p>
-      <a href="../../docs/managing-databases.md">データベースツールを見る</a>
-    </td>
-  </tr>
-</table>
-
-<p align="center"><strong><a href="#インストール">自分のサーバーに導入する</a></strong> &nbsp;|&nbsp; <a href="https://demo.levelrail.com">まずはライブデモを触ってみる</a></p>
 
 ## インストール
 
@@ -307,6 +261,37 @@ sudo sh install.sh
 macOS では `sha256sum -c -` の代わりに `shasum -a 256 -c -` を使います。`checksums.txt` は cosign のキーレス方式で署名されています（`checksums.txt.sigstore.json` が同じ場所にあります）。署名の確認方法は[インストール](../../docs/installing.md#verifying-release-binaries)を参照してください。
 
 </details>
+
+## そんなこともできるの？
+
+<table>
+  <tr>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-branches.png"><img src="../../docs/assets/screenshots/database-branches-light.png" alt="データマスキングルール付きの Postgres データベースブランチ" width="100%"></picture></a></td>
+    <td width="40%" align="center">
+      <h3>プルリクエストごとにデータベースのコピーを</h3>
+      <p>Postgres をブランチし、メールアドレスや名前をマスクして、実データに近い形のデータでテストしたら、破棄できます。</p>
+      <a href="../../docs/managing-databases.md">データベースブランチを見る</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="40%" align="center">
+      <h3>push して公開を見守り、ワンクリックでロールバック</h3>
+      <p>すべてのステップの時間が計測され、シークレットはスキャンされ、最後に正常だったイメージはロールバック用に固定されます。</p>
+      <a href="../../docs/deploy-safety.md">安全なデプロイを見る</a>
+    </td>
+    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/deploy-live-log.png"><img src="../../docs/assets/screenshots/deploy-live-log-light.png" alt="アプリが 39 秒で公開されたことと、ロールバックボタンを表示するデプロイログ" width="100%"></picture></a></td>
+  </tr>
+  <tr>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-schema-map.png"><img src="../../docs/assets/screenshots/database-schema-map-light.png" alt="データベースのテーブルとリレーションを可視化したマップ" width="100%"></picture></a></td>
+    <td width="40%" align="center">
+      <h3>データベースをマップ表示して、クエリも実行</h3>
+      <p>スキーママップと SQL エディターを同じダッシュボードに搭載。追加のツールをインストールする必要はありません。</p>
+      <a href="../../docs/managing-databases.md">データベースツールを見る</a>
+    </td>
+  </tr>
+</table>
+
+<p align="center"><strong><a href="#インストール">自分のサーバーにインストールする</a></strong> &nbsp;|&nbsp; <a href="https://demo.levelrail.com">まずはライブデモを触ってみる</a></p>
 
 ## クイックスタート
 
@@ -535,6 +520,15 @@ Linux（amd64 または arm64、systemd）上で動き、コンテナには Dock
 [Discussions](https://github.com/glincker/levelrail/discussions) &middot; [Issues](https://github.com/glincker/levelrail/issues) &middot; [Discord](https://discord.gg/Ar5pcaZB99) &middot; [support@levelrail.com](mailto:support@levelrail.com) &middot; [セキュリティポリシー](../../.github/SECURITY.md)
 
 Levelrail があなたの週末を節約できたなら、[スター](https://github.com/glincker/levelrail)を付けていただけると、ほかのセルフホストユーザーが見つけやすくなります。
+
+<p>
+  <a href="https://hub.docker.com/r/levelrail/levelrail"><img src="https://img.shields.io/docker/pulls/levelrail/levelrail?logo=docker&amp;logoColor=white" alt="Docker Hub のプル数"></a>
+  <a href="https://formulae.brew.sh/formula/levelrail"><img src="https://img.shields.io/homebrew/v/levelrail?logo=homebrew&amp;label=homebrew" alt="Homebrew formula"></a>
+  <a href="https://www.bestpractices.dev/projects/17503"><img src="https://img.shields.io/badge/OpenSSF-Best%20Practices-4c9a2a" alt="OpenSSF Best Practices" height="20"></a>
+  <a href="https://deepwiki.com/glincker/levelrail"><img src="https://img.shields.io/badge/DeepWiki-ask%20about%20the%20code-2f6feb" alt="DeepWiki に質問"></a>
+  <a href="https://www.reddit.com/r/Levelrail/"><img src="https://img.shields.io/badge/reddit-r%2FLevelrail-FF4500?logo=reddit&logoColor=white" alt="Reddit の Levelrail"></a>
+  <a href="https://glama.ai/mcp/servers/glincker/levelrail"><img src="https://img.shields.io/badge/Glama-MCP%20server-6d28d9" alt="Glama の Levelrail MCP サーバー" height="20"></a>
+</p>
 
 ## スター数の推移
 

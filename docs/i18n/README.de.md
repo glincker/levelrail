@@ -1,4 +1,4 @@
-<!-- translated-from: README.md blob:2e1293aa52ce53181efd2be0ac22a46577681adf lang:de -->
+<!-- translated-from: README.md blob:65d2eb462c7ddd25e638306fe8540b595c837a6a lang:de -->
 <div align="center">
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail von GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail: selbst gehostete Open-Source-PaaS, eine Alternative zu Vercel und Coolify</h3>
@@ -7,20 +7,22 @@
 
 <p><strong>Deine eigene Cloud auf deinen eigenen Servern: Apps, Datenbanken und KI-Tools mit einem Git push ausliefern.</strong><br>
 Open-Source-PaaS mit Deployments per Git push, kostenlosem HTTPS, verwalteten Datenbanken, Preview-Umgebungen, sofortigen Rollbacks und 660+ Ein-Klick-Apps, aus einem schlanken Go-Binary, das im Leerlauf 223 MB RAM braucht.</p>
-<p><code>brew install levelrail</code> &middot; <a href="#installation"><b>Installieren</b></a> &middot; <a href="https://demo.levelrail.com"><b>Live-Demo ausprobieren</b></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail: dein Server, deine eigene Cloud. Websites, Apps und Datenbanken auf Servern, die dir gehören" width="880"></a></p>
+
+<p>Installiere den Server unter Linux:</p>
+
+```sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
+  sudo sh install.sh
+```
+
+<p><a href="#installation"><b>Installieren</b></a> &middot; <a href="https://demo.levelrail.com"><b>Live-Demo ausprobieren</b></a></p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub-Sterne"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fglincker%2Flevelrail%2Fstats%2Flatest.json&amp;query=%24.downloads_total&amp;label=downloads&amp;color=2f6feb" alt="Downloads insgesamt"></a>
-  <a href="https://hub.docker.com/r/levelrail/levelrail"><img src="https://img.shields.io/docker/pulls/levelrail/levelrail?logo=docker&amp;logoColor=white" alt="Docker-Hub-Pulls"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/glincker/levelrail" alt="Lizenz: Apache 2.0"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/v/release/glincker/levelrail?include_prereleases&label=release" alt="Neuestes Release"></a>
-  <a href="https://formulae.brew.sh/formula/levelrail"><img src="https://img.shields.io/homebrew/v/levelrail?logo=homebrew&amp;label=homebrew" alt="Homebrew-Formula"></a>
   <a href="https://github.com/glincker/levelrail/actions/workflows/ci.yml"><img src="https://github.com/glincker/levelrail/actions/workflows/ci.yml/badge.svg" alt="CI-Status"></a>
-  <a href="https://www.bestpractices.dev/projects/17503"><img src="https://img.shields.io/badge/OpenSSF-Best%20Practices-4c9a2a" alt="OpenSSF Best Practices" height="20"></a>
-  <a href="https://deepwiki.com/glincker/levelrail"><img src="https://img.shields.io/badge/DeepWiki-ask%20about%20the%20code-2f6feb" alt="DeepWiki fragen"></a>
-  <a href="https://demo.levelrail.com"><img src="https://img.shields.io/badge/demo-demo.levelrail.com-2f6feb" alt="Live-Demo"></a>
-  <a href="https://www.reddit.com/r/Levelrail/"><img src="https://img.shields.io/badge/reddit-r%2FLevelrail-FF4500?logo=reddit&logoColor=white" alt="Levelrail auf Reddit"></a>
-  <a href="https://glama.ai/mcp/servers/glincker/levelrail"><img src="https://img.shields.io/badge/Glama-MCP%20server-6d28d9" alt="Levelrail-MCP-Server auf Glama" height="20"></a>
 </p>
 <p>
   <a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=nav">Website</a> &middot;
@@ -35,7 +37,6 @@ Open-Source-PaaS mit Deployments per Git push, kostenlosem HTTPS, verwalteten Da
 <!-- i18n-nav:start -->
 <p><a href="../../README.md">English</a> &middot; <a href="README.zh-Hans.md">简体中文</a> &middot; <a href="README.es.md">Español</a> &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; Deutsch &middot; <a href="README.fr.md">Français</a> &middot; <a href="README.ja.md">日本語</a> &middot; <a href="README.ru.md">Русский</a></p>
 <!-- i18n-nav:end -->
-<a href="https://demo.levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/social/github-social-1280x640.jpg"><img src="../../docs/assets/brand/social/github-social-1280x640-light.jpg" alt="Levelrail: eine schlanke, selbst gehostete Deployment-Plattform. Probiere die Live-Demo aus." width="640"></picture></a>
 </div>
 
 ## Ein kurzer Blick auf das Dashboard
@@ -45,10 +46,6 @@ Open-Source-PaaS mit Deployments per Git push, kostenlosem HTTPS, verwalteten Da
 <table>
   <tr>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/apps-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-apps-list-dark.webp"><img src="../../docs/assets/readme/gallery-apps-list-light.webp" alt="Levelrail-Dashboard: Alle deine Apps auf einem Bildschirm" width="100%"></picture></a><br />
-      <strong>Alle deine Apps auf einem Bildschirm</strong><br />Zustand, TLS, Traffic und Fehler auf einen Blick.
-    </td>
-    <td width="33%" align="center" valign="top">
       <a href="../../docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="../../docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Levelrail-Dashboard: Von überall deployen" width="100%"></picture></a><br />
       <strong>Von überall deployen</strong><br />Ein Repo, eine Vorlage, ein Image oder ein Ordner.
     </td>
@@ -56,19 +53,9 @@ Open-Source-PaaS mit Deployments per Git push, kostenlosem HTTPS, verwalteten Da
       <a href="../../docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-app-metrics-dark.webp"><img src="../../docs/assets/readme/gallery-app-metrics-light.webp" alt="Levelrail-Dashboard: Live-Metriken, direkt eingebaut" width="100%"></picture></a><br />
       <strong>Live-Metriken, direkt eingebaut</strong><br />CPU, Speicher, Netzwerk und Festplatte, mit markierten Deployments.
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center" valign="top">
       <a href="../../docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-domains-list-dark.webp"><img src="../../docs/assets/readme/gallery-domains-list-light.webp" alt="Levelrail-Dashboard: Domains mit HTTPS" width="100%"></picture></a><br />
       <strong>Domains mit HTTPS</strong><br />Zertifikate werden für dich ausgestellt und erneuert.
-    </td>
-    <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/app-request-capture.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-app-request-capture-dark.webp"><img src="../../docs/assets/readme/gallery-app-request-capture-light.webp" alt="Levelrail-Dashboard: Jeden Request sehen" width="100%"></picture></a><br />
-      <strong>Jeden Request sehen</strong><br />Status, Pfad und Timing prüfen, während es passiert.
-    </td>
-    <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/database-sql-editor.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-database-sql-editor-dark.webp"><img src="../../docs/assets/readme/gallery-database-sql-editor-light.webp" alt="Levelrail-Dashboard: Deine Datenbank abfragen" width="100%"></picture></a><br />
-      <strong>Deine Datenbank abfragen</strong><br />SQL mit gespeicherten Abfragen, direkt im Browser.
     </td>
   </tr>
 </table>
@@ -119,8 +106,6 @@ Installiere es auf deinem Server, mach einen <code>git push</code> oder wähle e
 
 <p align="center"><strong>Du wechselst von einer anderen Plattform?</strong><br /><a href="../../docs/migrate-from-coolify.md">Coolify</a> · <a href="../../docs/migrate-from-vercel.md">Vercel</a> · <a href="../../docs/migrate-from-heroku.md">Heroku</a> · <a href="../../docs/migrate-from-netlify.md">Netlify</a> · <a href="../../docs/migrate-from-railway.md">Railway</a> · <a href="../../docs/migrate-from-render.md">Render</a> · <a href="../../docs/migrate-from-dokploy.md">Dokploy</a> · <a href="../../docs/migrate-from-caprover.md">CapRover</a> · <a href="../../docs/migrate-from-dokku.md">Dokku</a> · <a href="../../docs/migrate-from-portainer.md">Portainer</a></p>
 
-<p align="center"><strong><a href="#installation">Mit einem Befehl installieren</a></strong> &nbsp;|&nbsp; <a href="https://demo.levelrail.com">Live-Demo ausprobieren</a></p>
-
 <details>
 <summary><strong>Levelrail in Kürze: kopieren und einfügen, oder deiner KI geben</strong></summary>
 
@@ -170,37 +155,6 @@ For AI   https://docs.levelrail.com/llms.txt
 ```
 
 </details>
-
-## Moment, das kann es auch?
-
-<table>
-  <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-branches.png"><img src="../../docs/assets/screenshots/database-branches-light.png" alt="Postgres-Datenbank-Branches mit Regeln zur Datenmaskierung" width="100%"></picture></a></td>
-    <td width="40%" align="center">
-      <h3>Eine Datenbankkopie für jeden Pull Request</h3>
-      <p>Erstelle einen Branch deiner Postgres-Datenbank, maskiere E-Mail-Adressen und Namen, teste mit Daten in echter Form und wirf ihn danach weg.</p>
-      <a href="../../docs/managing-databases.md">Datenbank-Branches ansehen</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="40%" align="center">
-      <h3>Pushen, live gehen sehen, mit einem Klick zurückrollen</h3>
-      <p>Jeder Schritt wird gemessen, Secrets werden gescannt, und das letzte gute Image bleibt für den Rollback fixiert.</p>
-      <a href="../../docs/deploy-safety.md">Sichere Deployments ansehen</a>
-    </td>
-    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/deploy-live-log.png"><img src="../../docs/assets/screenshots/deploy-live-log-light.png" alt="Deploy-Log einer App, die in 39 Sekunden live ist, mit Rollback-Button" width="100%"></picture></a></td>
-  </tr>
-  <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-schema-map.png"><img src="../../docs/assets/screenshots/database-schema-map-light.png" alt="Visuelle Karte der Datenbanktabellen und ihrer Beziehungen" width="100%"></picture></a></td>
-    <td width="40%" align="center">
-      <h3>Deine Datenbank, kartiert und abfragbar</h3>
-      <p>Eine Schema-Karte und ein SQL-Editor im selben Dashboard, ohne ein zusätzliches Tool zu installieren.</p>
-      <a href="../../docs/managing-databases.md">Die Datenbank-Tools ansehen</a>
-    </td>
-  </tr>
-</table>
-
-<p align="center"><strong><a href="#installation">Bring es auf deinen Server</a></strong> &nbsp;|&nbsp; <a href="https://demo.levelrail.com">Klick dich zuerst durch die Live-Demo</a></p>
 
 ## Installation
 
@@ -308,6 +262,37 @@ sudo sh install.sh
 Unter macOS verwendest du `shasum -a 256 -c -` statt `sha256sum -c -`. `checksums.txt` ist mit cosign keyless signiert (`checksums.txt.sigstore.json` liegt daneben). Wie du die Signatur prüfst, steht unter [Installation](../../docs/installing.md#verifying-release-binaries).
 
 </details>
+
+## Moment, das kann es auch?
+
+<table>
+  <tr>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-branches.png"><img src="../../docs/assets/screenshots/database-branches-light.png" alt="Postgres-Datenbank-Branches mit Regeln zur Datenmaskierung" width="100%"></picture></a></td>
+    <td width="40%" align="center">
+      <h3>Eine Datenbankkopie für jeden Pull Request</h3>
+      <p>Erstelle einen Branch deiner Postgres-Datenbank, maskiere E-Mail-Adressen und Namen, teste mit Daten in echter Form und wirf ihn danach weg.</p>
+      <a href="../../docs/managing-databases.md">Datenbank-Branches ansehen</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="40%" align="center">
+      <h3>Pushen, live gehen sehen, mit einem Klick zurückrollen</h3>
+      <p>Jeder Schritt wird gemessen, Secrets werden gescannt, und das letzte gute Image bleibt für den Rollback fixiert.</p>
+      <a href="../../docs/deploy-safety.md">Sichere Deployments ansehen</a>
+    </td>
+    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/deploy-live-log.png"><img src="../../docs/assets/screenshots/deploy-live-log-light.png" alt="Deploy-Log einer App, die in 39 Sekunden live ist, mit Rollback-Button" width="100%"></picture></a></td>
+  </tr>
+  <tr>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-schema-map.png"><img src="../../docs/assets/screenshots/database-schema-map-light.png" alt="Visuelle Karte der Datenbanktabellen und ihrer Beziehungen" width="100%"></picture></a></td>
+    <td width="40%" align="center">
+      <h3>Deine Datenbank, kartiert und abfragbar</h3>
+      <p>Eine Schema-Karte und ein SQL-Editor im selben Dashboard, ohne ein zusätzliches Tool zu installieren.</p>
+      <a href="../../docs/managing-databases.md">Die Datenbank-Tools ansehen</a>
+    </td>
+  </tr>
+</table>
+
+<p align="center"><strong><a href="#installation">Installiere es auf deinem Server</a></strong> &nbsp;|&nbsp; <a href="https://demo.levelrail.com">Klick dich zuerst durch die Live-Demo</a></p>
 
 ## Schnellstart
 
@@ -536,6 +521,15 @@ Es kann vorhandene Kubernetes-Cluster als Deploy-Ziele nutzen und Knoten in Clou
 [Discussions](https://github.com/glincker/levelrail/discussions) &middot; [Issues](https://github.com/glincker/levelrail/issues) &middot; [Discord](https://discord.gg/Ar5pcaZB99) &middot; [support@levelrail.com](mailto:support@levelrail.com) &middot; [Sicherheitsrichtlinie](../../.github/SECURITY.md)
 
 Wenn Levelrail ein Wochenende spart, hilft ein [Stern](https://github.com/glincker/levelrail) anderen Selbsthostern, es zu finden.
+
+<p>
+  <a href="https://hub.docker.com/r/levelrail/levelrail"><img src="https://img.shields.io/docker/pulls/levelrail/levelrail?logo=docker&amp;logoColor=white" alt="Docker-Hub-Pulls"></a>
+  <a href="https://formulae.brew.sh/formula/levelrail"><img src="https://img.shields.io/homebrew/v/levelrail?logo=homebrew&amp;label=homebrew" alt="Homebrew-Formula"></a>
+  <a href="https://www.bestpractices.dev/projects/17503"><img src="https://img.shields.io/badge/OpenSSF-Best%20Practices-4c9a2a" alt="OpenSSF Best Practices" height="20"></a>
+  <a href="https://deepwiki.com/glincker/levelrail"><img src="https://img.shields.io/badge/DeepWiki-ask%20about%20the%20code-2f6feb" alt="DeepWiki fragen"></a>
+  <a href="https://www.reddit.com/r/Levelrail/"><img src="https://img.shields.io/badge/reddit-r%2FLevelrail-FF4500?logo=reddit&logoColor=white" alt="Levelrail auf Reddit"></a>
+  <a href="https://glama.ai/mcp/servers/glincker/levelrail"><img src="https://img.shields.io/badge/Glama-MCP%20server-6d28d9" alt="Levelrail-MCP-Server auf Glama" height="20"></a>
+</p>
 
 ## Sterne-Verlauf
 

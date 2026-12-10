@@ -1,23 +1,25 @@
-<!-- translated-from: README.md blob:2e1293aa52ce53181efd2be0ac22a46577681adf lang:zh-Hans -->
+<!-- translated-from: README.md blob:65d2eb462c7ddd25e638306fe8540b595c837a6a lang:zh-Hans -->
 <div align="center">
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="GLINR Studios 出品的 Levelrail" height="72"></picture></a></p>
 <h3>Levelrail：开源自托管 PaaS，Vercel 和 Coolify 的替代方案</h3>
 <p><strong>在你自己的服务器上拥有自己的云：一次 git push 即可发布应用、数据库和 AI 工具。</strong><br>
 开源 PaaS，提供 git push 部署、免费 HTTPS、托管数据库、预览环境、即时回滚和 660+ 个一键应用，全部来自一个空闲时占用 223 MB 内存的轻量级 Go 二进制文件。</p>
-<p><code>brew install levelrail</code> &middot; <a href="#安装"><b>安装</b></a> &middot; <a href="https://demo.levelrail.com"><b>试用在线演示</b></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail：你的服务器，你自己的云。网站、应用和数据库都运行在你自己的服务器上" width="880"></a></p>
+
+<p>在 Linux 上安装服务器：</p>
+
+```sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && \
+  sudo sh install.sh
+```
+
+<p><a href="#安装"><b>安装</b></a> &middot; <a href="https://demo.levelrail.com"><b>试用在线演示</b></a></p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub 星标"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fglincker%2Flevelrail%2Fstats%2Flatest.json&amp;query=%24.downloads_total&amp;label=downloads&amp;color=2f6feb" alt="总下载量"></a>
-  <a href="https://hub.docker.com/r/levelrail/levelrail"><img src="https://img.shields.io/docker/pulls/levelrail/levelrail?logo=docker&amp;logoColor=white" alt="Docker Hub 拉取量"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/glincker/levelrail" alt="许可证：Apache 2.0"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/v/release/glincker/levelrail?include_prereleases&label=release" alt="最新版本"></a>
-  <a href="https://formulae.brew.sh/formula/levelrail"><img src="https://img.shields.io/homebrew/v/levelrail?logo=homebrew&amp;label=homebrew" alt="Homebrew formula"></a>
   <a href="https://github.com/glincker/levelrail/actions/workflows/ci.yml"><img src="https://github.com/glincker/levelrail/actions/workflows/ci.yml/badge.svg" alt="CI 状态"></a>
-  <a href="https://www.bestpractices.dev/projects/17503"><img src="https://img.shields.io/badge/OpenSSF-Best%20Practices-4c9a2a" alt="OpenSSF Best Practices" height="20"></a>
-  <a href="https://deepwiki.com/glincker/levelrail"><img src="https://img.shields.io/badge/DeepWiki-ask%20about%20the%20code-2f6feb" alt="向 DeepWiki 提问"></a>
-  <a href="https://demo.levelrail.com"><img src="https://img.shields.io/badge/demo-demo.levelrail.com-2f6feb" alt="在线演示"></a>
-  <a href="https://www.reddit.com/r/Levelrail/"><img src="https://img.shields.io/badge/reddit-r%2FLevelrail-FF4500?logo=reddit&logoColor=white" alt="Reddit 上的 Levelrail"></a>
-  <a href="https://glama.ai/mcp/servers/glincker/levelrail"><img src="https://img.shields.io/badge/Glama-MCP%20server-6d28d9" alt="Glama 上的 Levelrail MCP 服务器" height="20"></a>
 </p>
 <p>
   <a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=nav">官网</a> &middot;
@@ -32,7 +34,6 @@
 <!-- i18n-nav:start -->
 <p><a href="../../README.md">English</a> &middot; 简体中文 &middot; <a href="README.es.md">Español</a> &middot; <a href="README.pt-BR.md">Português (BR)</a> &middot; <a href="README.de.md">Deutsch</a> &middot; <a href="README.fr.md">Français</a> &middot; <a href="README.ja.md">日本語</a> &middot; <a href="README.ru.md">Русский</a></p>
 <!-- i18n-nav:end -->
-<a href="https://demo.levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/social/github-social-1280x640.jpg"><img src="../../docs/assets/brand/social/github-social-1280x640-light.jpg" alt="Levelrail：轻量级自托管部署平台。试用在线演示。" width="640"></picture></a>
 </div>
 
 > 本译文由 AI 生成，可能存在错误，欢迎指正：请参阅 [docs/i18n/README.md](README.md)。
@@ -44,10 +45,6 @@
 <table>
   <tr>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/apps-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-apps-list-dark.webp"><img src="../../docs/assets/readme/gallery-apps-list-light.webp" alt="Levelrail 仪表盘：所有应用尽在一屏" width="100%"></picture></a><br />
-      <strong>所有应用尽在一屏</strong><br />健康状况、TLS、流量和错误一目了然。
-    </td>
-    <td width="33%" align="center" valign="top">
       <a href="../../docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="../../docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Levelrail 仪表盘：从任何来源部署" width="100%"></picture></a><br />
       <strong>从任何来源部署</strong><br />仓库、模板、镜像或文件夹。
     </td>
@@ -55,19 +52,9 @@
       <a href="../../docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-app-metrics-dark.webp"><img src="../../docs/assets/readme/gallery-app-metrics-light.webp" alt="Levelrail 仪表盘：内置实时指标" width="100%"></picture></a><br />
       <strong>内置实时指标</strong><br />CPU、内存、网络和磁盘，并标注部署时间点。
     </td>
-  </tr>
-  <tr>
     <td width="33%" align="center" valign="top">
       <a href="../../docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-domains-list-dark.webp"><img src="../../docs/assets/readme/gallery-domains-list-light.webp" alt="Levelrail 仪表盘：带 HTTPS 的域名" width="100%"></picture></a><br />
       <strong>带 HTTPS 的域名</strong><br />证书自动为你签发和续期。
-    </td>
-    <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/app-request-capture.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-app-request-capture-dark.webp"><img src="../../docs/assets/readme/gallery-app-request-capture-light.webp" alt="Levelrail 仪表盘：查看每一个请求" width="100%"></picture></a><br />
-      <strong>查看每一个请求</strong><br />实时检查状态、路径和耗时。
-    </td>
-    <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/database-sql-editor.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-database-sql-editor-dark.webp"><img src="../../docs/assets/readme/gallery-database-sql-editor-light.webp" alt="Levelrail 仪表盘：查询你的数据库" width="100%"></picture></a><br />
-      <strong>查询你的数据库</strong><br />直接在浏览器中执行 SQL，并可保存查询。
     </td>
   </tr>
 </table>
@@ -118,8 +105,6 @@
 
 <p align="center"><strong>正在从其他平台迁移？</strong><br /><a href="../../docs/migrate-from-coolify.md">Coolify</a> · <a href="../../docs/migrate-from-vercel.md">Vercel</a> · <a href="../../docs/migrate-from-heroku.md">Heroku</a> · <a href="../../docs/migrate-from-netlify.md">Netlify</a> · <a href="../../docs/migrate-from-railway.md">Railway</a> · <a href="../../docs/migrate-from-render.md">Render</a> · <a href="../../docs/migrate-from-dokploy.md">Dokploy</a> · <a href="../../docs/migrate-from-caprover.md">CapRover</a> · <a href="../../docs/migrate-from-dokku.md">Dokku</a> · <a href="../../docs/migrate-from-portainer.md">Portainer</a></p>
 
-<p align="center"><strong><a href="#安装">一条命令完成安装</a></strong> &nbsp;|&nbsp; <a href="https://demo.levelrail.com">试用在线演示</a></p>
-
 <details>
 <summary><strong>Levelrail 简介：复制粘贴，或交给你的 AI</strong></summary>
 
@@ -169,37 +154,6 @@ For AI   https://docs.levelrail.com/llms.txt
 ```
 
 </details>
-
-## 等等，它连这个也能做？
-
-<table>
-  <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-branches.png"><img src="../../docs/assets/screenshots/database-branches-light.png" alt="带数据脱敏规则的 Postgres 数据库分支" width="100%"></picture></a></td>
-    <td width="40%" align="center">
-      <h3>每个拉取请求一份数据库副本</h3>
-      <p>为你的 Postgres 创建分支，对邮箱和姓名脱敏，用形态真实的数据做测试，用完即丢。</p>
-      <a href="../../docs/managing-databases.md">查看数据库分支</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="40%" align="center">
-      <h3>推送，看着它上线，一键回滚</h3>
-      <p>每一步都有计时，密钥会被扫描，最后一个可用镜像保持固定以便回滚。</p>
-      <a href="../../docs/deploy-safety.md">查看安全部署</a>
-    </td>
-    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/deploy-live-log.png"><img src="../../docs/assets/screenshots/deploy-live-log-light.png" alt="部署日志显示应用在 39 秒内上线，并带有回滚按钮" width="100%"></picture></a></td>
-  </tr>
-  <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-schema-map.png"><img src="../../docs/assets/screenshots/database-schema-map-light.png" alt="数据库表及其关系的可视化结构图" width="100%"></picture></a></td>
-    <td width="40%" align="center">
-      <h3>你的数据库，有图可看、可直接查询</h3>
-      <p>结构图和 SQL 编辑器就在同一个仪表盘里，无需安装额外工具。</p>
-      <a href="../../docs/managing-databases.md">查看数据库工具</a>
-    </td>
-  </tr>
-</table>
-
-<p align="center"><strong><a href="#安装">装到你的服务器上</a></strong> &nbsp;|&nbsp; <a href="https://demo.levelrail.com">先在在线演示里随便点点</a></p>
 
 ## 安装
 
@@ -307,6 +261,37 @@ sudo sh install.sh
 在 macOS 上请用 `shasum -a 256 -c -` 代替 `sha256sum -c -`。`checksums.txt` 使用 cosign keyless 签名（`checksums.txt.sigstore.json` 与它放在一起）。如何检查签名参见[安装](../../docs/installing.md#verifying-release-binaries)。
 
 </details>
+
+## 等等，它连这个也能做？
+
+<table>
+  <tr>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-branches.png"><img src="../../docs/assets/screenshots/database-branches-light.png" alt="带数据脱敏规则的 Postgres 数据库分支" width="100%"></picture></a></td>
+    <td width="40%" align="center">
+      <h3>每个拉取请求一份数据库副本</h3>
+      <p>为你的 Postgres 创建分支，对邮箱和姓名脱敏，用形态真实的数据做测试，用完即丢。</p>
+      <a href="../../docs/managing-databases.md">查看数据库分支</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="40%" align="center">
+      <h3>推送，看着它上线，一键回滚</h3>
+      <p>每一步都有计时，密钥会被扫描，最后一个可用镜像保持固定以便回滚。</p>
+      <a href="../../docs/deploy-safety.md">查看安全部署</a>
+    </td>
+    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/deploy-live-log.png"><img src="../../docs/assets/screenshots/deploy-live-log-light.png" alt="部署日志显示应用在 39 秒内上线，并带有回滚按钮" width="100%"></picture></a></td>
+  </tr>
+  <tr>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-schema-map.png"><img src="../../docs/assets/screenshots/database-schema-map-light.png" alt="数据库表及其关系的可视化结构图" width="100%"></picture></a></td>
+    <td width="40%" align="center">
+      <h3>你的数据库，有图可看、可直接查询</h3>
+      <p>结构图和 SQL 编辑器就在同一个仪表盘里，无需安装额外工具。</p>
+      <a href="../../docs/managing-databases.md">查看数据库工具</a>
+    </td>
+  </tr>
+</table>
+
+<p align="center"><strong><a href="#安装">安装到你的服务器上</a></strong> &nbsp;|&nbsp; <a href="https://demo.levelrail.com">先在在线演示里随便点点</a></p>
 
 ## 快速开始
 
@@ -535,6 +520,15 @@ Linux（amd64 或 arm64，systemd），使用 Docker 或 Podman 运行容器。�
 [讨论区](https://github.com/glincker/levelrail/discussions) &middot; [Issues](https://github.com/glincker/levelrail/issues) &middot; [Discord](https://discord.gg/Ar5pcaZB99) &middot; [support@levelrail.com](mailto:support@levelrail.com) &middot; [安全策略](../../.github/SECURITY.md)
 
 如果 Levelrail 帮你省下了一个周末，点一个[星](https://github.com/glincker/levelrail)能帮助其他自托管用户发现它。
+
+<p>
+  <a href="https://hub.docker.com/r/levelrail/levelrail"><img src="https://img.shields.io/docker/pulls/levelrail/levelrail?logo=docker&amp;logoColor=white" alt="Docker Hub 拉取量"></a>
+  <a href="https://formulae.brew.sh/formula/levelrail"><img src="https://img.shields.io/homebrew/v/levelrail?logo=homebrew&amp;label=homebrew" alt="Homebrew formula"></a>
+  <a href="https://www.bestpractices.dev/projects/17503"><img src="https://img.shields.io/badge/OpenSSF-Best%20Practices-4c9a2a" alt="OpenSSF Best Practices" height="20"></a>
+  <a href="https://deepwiki.com/glincker/levelrail"><img src="https://img.shields.io/badge/DeepWiki-ask%20about%20the%20code-2f6feb" alt="向 DeepWiki 提问"></a>
+  <a href="https://www.reddit.com/r/Levelrail/"><img src="https://img.shields.io/badge/reddit-r%2FLevelrail-FF4500?logo=reddit&logoColor=white" alt="Reddit 上的 Levelrail"></a>
+  <a href="https://glama.ai/mcp/servers/glincker/levelrail"><img src="https://img.shields.io/badge/Glama-MCP%20server-6d28d9" alt="Glama 上的 Levelrail MCP 服务器" height="20"></a>
+</p>
 
 ## 星标历史
 
