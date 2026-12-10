@@ -232,6 +232,8 @@ The `ram`/`cpu` checks warn when this host is below the recommended minimums (`A
 
 The `hardware_health` check reads what the Linux kernel reports about the control plane host. It fails when a disk filesystem has been forced read only, a software RAID array is degraded, or memory has uncorrected errors. It warns on corrected memory errors and when a sensor reaches the "Hardware temperature warning" setting (`observability.hardware_temp_warn_celsius`, default 85 C).
 
+Disk SMART data comes from `smartctl` (package `smartmontools`, version 7.0 or newer). Levelrail does not install it and does not require it: without it, without root, off Linux or on a virtual disk, the check says why disk data was not read. When it is present, each fixed SATA and NVMe disk is queried read-only (no self-test is started, a sleeping disk is not woken). A disk that fails its SMART health check fails the check. It warns on reallocated or pending sectors, NVMe media errors, NVMe endurance used and disk temperature, each with its own setting under `observability.hardware_disk_*` and `observability.hardware_nvme_*`.
+
 Back up first, then read `dmesg` for the failing device and ask your provider to check or replace it. Virtual servers often expose no sensors, memory counters or RAID, so only the read-only filesystem test applies there. Other nodes are not checked.
 
 ### Disk write latency is high

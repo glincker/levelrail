@@ -1,6 +1,6 @@
 // Package hwhealth reads the signs of failing hardware that Linux exposes to
 // an unprivileged process: degraded RAID, filesystems forced read only,
-// memory errors and temperatures.
+// memory errors, temperatures and, through smartctl, disk SMART data.
 package hwhealth
 
 import (
@@ -29,6 +29,7 @@ type Report struct {
 	CorrectedMem    int
 	HottestZone     Zone
 	TemperatureRead bool
+	SMART           SMART
 }
 
 // diskFilesystems excludes images and virtual filesystems that are read only by design.
