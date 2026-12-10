@@ -34,7 +34,7 @@ func (p pipelineStatusReporter) ReportRun(ctx context.Context, req pipeline.Repo
 	if !gs.ReportStatus {
 		return pipeline.ReportReceipt{}, pipeline.ErrNoReportTarget
 	}
-	f, err := rt.resolveForge(ctx, gs.RepoURL, gs.ConnectionID)
+	f, err := rt.resolveForge(ctx, gs)
 	if errors.Is(err, errNoForge) {
 		return pipeline.ReportReceipt{}, pipeline.ErrNoReportTarget
 	}

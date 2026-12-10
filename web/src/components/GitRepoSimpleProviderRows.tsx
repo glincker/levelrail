@@ -117,6 +117,14 @@ function ConnectedProviderRow({
   )
 }
 
+// a is an owner for the App, or a signed in account's connection id.
+function useGitHubPickerBranches(a: string, b: string, enabled: boolean) {
+  const account = a.startsWith('gc_')
+  const viaApp = useGitHubAppBranches(a, b, enabled && !account)
+  const viaAccount = useGitConnectionBranches(a, b, enabled && account)
+  return account ? viaAccount : viaApp
+}
+
 export function GitHubProviderRow(props: ProviderRowProps) {
   return (
     <ConnectedProviderRow
@@ -124,10 +132,13 @@ export function GitHubProviderRow(props: ProviderRowProps) {
       providerKey="github"
       displayName="GitHub"
       settingsPath="/settings/github-app"
-      useBranches={useGitHubAppBranches}
-      branchArgsFrom={(ref) =>
-        ref.kind === 'github' ? [ref.owner, ref.repo] : ['', '']
-      }
+      useBranches={useGitHubPickerBranches}
+      branchArgsFrom={(ref) => {
+        if (ref.kind === 'github') return [ref.owner, ref.repo]
+        return ref.kind === 'github_account'
+          ? [ref.connectionId, ref.repo]
+          : ['', '']
+      }}
     />
   )
 }

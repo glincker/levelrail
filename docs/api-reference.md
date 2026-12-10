@@ -2957,6 +2957,9 @@ Routes that do not fit an existing group.
 | GET | /api/v1/status-page/domain | AbilityRead | handleGetStatusPageDomain |
 | POST | /api/v1/status-page/domain/dns | AbilityRoot | handleStatusPageDomainDNS |
 | POST | /api/v1/status-page/domain/cert/renew | AbilityRoot | handleRenewStatusPageCert |
+| GET | /api/v1/github-connect | AbilityRoot | handleGitHubConnectStatus |
+| POST | /api/v1/github-connect/start | AbilityRoot | handleGitHubConnectStart |
+| POST | /api/v1/github-connect/poll | AbilityRoot | handleGitHubConnectPoll |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

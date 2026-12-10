@@ -65,7 +65,7 @@ func (rt *Router) handleTestGitConnection(w http.ResponseWriter, r *http.Request
 		return
 	}
 	adapter, ok := rt.gitAdapter(strings.TrimSpace(req.Provider))
-	if !ok {
+	if !ok || adapter.publicClient {
 		writeError(w, http.StatusBadRequest, errGitProviderOneOf)
 		return
 	}

@@ -95,6 +95,9 @@ export function fromGitRepoItem(
   })
   switch (provider) {
     case 'github':
+      // gc_ ids are signed in accounts, anything else is the App.
+      if (connectionId.startsWith('gc_'))
+        return viaConnection('github_account', item.full_name)
       return {
         ...base,
         providerRef: { kind: 'github', owner: item.owner, repo: item.name },

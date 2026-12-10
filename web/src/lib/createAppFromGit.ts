@@ -241,17 +241,18 @@ export async function connectGitSourceFor(
     return { resource, autoRegistered: webhookRegistered, webhookError }
   }
   if (effective?.providerRef) {
-    const resource = await connectRepoAsSource(
-      effective.providerRef.connectionId,
-      {
-        app_name: name,
-        repo: effective.providerRef.repo,
-        branch,
-        build_type: buildType,
-        build_path: buildPath,
-      },
-    )
-    return { resource, autoRegistered: true }
+    const {
+      webhook_registered: registered = true,
+      webhook_error: hookError,
+      ...resource
+    } = await connectRepoAsSource(effective.providerRef.connectionId, {
+      app_name: name,
+      repo: effective.providerRef.repo,
+      branch,
+      build_type: buildType,
+      build_path: buildPath,
+    })
+    return { resource, autoRegistered: registered, webhookError: hookError }
   }
   const resource = await setGitSource(name, {
     repo_url: repoUrl,

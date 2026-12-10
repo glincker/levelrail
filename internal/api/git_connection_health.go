@@ -54,7 +54,11 @@ func classifyGitConnErr(provider, key string, err error, now time.Time, removedO
 		return &gitConnError{Provider: provider, Key: key, Status: store.GitConnRateLimited, Detail: "the provider is rate limiting this control plane", NextCheck: rl.NextCheck, Err: err}
 	}
 	var apiErr *gitprovider.APIError
-	if !errors.As(err, &apiErr) {
+	isAPI := errors.As(err, &apiErr)
+	if errors.Is(err, errSignInRefresh) && (!isAPI || !apiErr.RateLimited) {
+		return &gitConnError{Provider: provider, Key: key, Status: store.GitConnNeedsReauthorize, Detail: "the sign in could not be refreshed, sign in again", Err: err}
+	}
+	if !isAPI {
 		return nil
 	}
 	switch {

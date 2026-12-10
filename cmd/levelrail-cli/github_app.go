@@ -31,6 +31,8 @@ func runGitHubApp(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runGitHubAppUseAsSource(prog, args[1:], stdout, stderr, lookupEnv)
 	case "register-url":
 		return runGitHubAppRegisterURL(prog, args[1:], stdout, stderr, lookupEnv)
+	case "quick":
+		return runGitHubAppQuick(prog, args[1:], stdout, stderr, lookupEnv)
 	case "installations":
 		return runGitHubAppInstallations(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -43,6 +45,7 @@ func runGitHubApp(prog string, args []string, stdout, stderr io.Writer, lookupEn
 func githubAppUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s github-app status [flags]                                         show the connection status
+  %[1]s github-app quick <status|start|poll|disconnect>                  sign in without registering an App
   %[1]s github-app disconnect [flags]                                     forget the stored connection (local only)
   %[1]s github-app repos [flags]                                          list repos every connected installation can access
   %[1]s github-app branches <owner> <repo> [flags]                        list a repo's branches

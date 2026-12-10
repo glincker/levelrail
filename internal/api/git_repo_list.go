@@ -70,7 +70,7 @@ func writeGitRateLimited(w http.ResponseWriter, provider string, rl *gitprovider
 
 func (rt *Router) gitProviderSecretsMissing(provider string) (string, bool) {
 	if provider == gitProviderGitHub {
-		return "the github app connection requires a master key to be configured on this control plane", rt.githubAppSecrets == nil
+		return "the github app connection requires a master key to be configured on this control plane", rt.githubAppSecrets == nil && rt.gitConnSecrets == nil
 	}
 	return errGitMasterKeyRequired, rt.gitConnSecrets == nil
 }
@@ -180,7 +180,7 @@ func (rt *Router) handleListGitRepos(w http.ResponseWriter, r *http.Request) {
 			}
 			continue
 		}
-		got, err := rt.loadGitRepos(r.Context(), p, refresh)
+		got, err := rt.loadListRepos(r.Context(), p, refresh)
 		if err != nil {
 			var connErr *repoListConnError
 			if provider == "" && errors.As(err, &connErr) {

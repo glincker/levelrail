@@ -61,7 +61,7 @@ func (rt *Router) beginForgeDeployment(ctx context.Context, app string, gs store
 	if !gitStatusEnabled() || !gs.ReportStatus || rt.forgeDeployments == nil || sha == "" {
 		return nil
 	}
-	f, err := rt.resolveForge(ctx, gs.RepoURL, gs.ConnectionID)
+	f, err := rt.resolveForge(ctx, &gs)
 	if err != nil {
 		return nil
 	}
@@ -157,7 +157,7 @@ func (rt *Router) deactivateForgeDeployments(ctx context.Context, app string, gs
 	if !gitStatusEnabled() || !gs.ReportStatus || rt.forgeDeployments == nil {
 		return
 	}
-	f, err := rt.resolveForge(ctx, gs.RepoURL, gs.ConnectionID)
+	f, err := rt.resolveForge(ctx, &gs)
 	if err != nil {
 		return
 	}

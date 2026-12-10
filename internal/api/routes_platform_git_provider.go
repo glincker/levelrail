@@ -54,6 +54,12 @@ func (rt *Router) registerGitProviderRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/git-connections/{id}/branches", rt.requireAbility(AbilityReadSensitive, rt.handleListGitConnectionBranches))
 	mux.HandleFunc("GET /api/v1/git-connections/{id}/access", rt.requireAbility(AbilityReadSensitive, rt.handleGetGitConnectionAccess))
 	mux.HandleFunc("POST /api/v1/git-connections/{id}/use-as-source", rt.requireAbility(AbilityWriteSensitive, rt.handleUseGitConnectionRepoAsSource))
+
+	// Quick connect: device flow sign in to a shared public GitHub App, so a
+	// server needs no App key. AbilityRoot, like every other connection write.
+	mux.HandleFunc("GET /api/v1/github-connect", rt.requireAbility(AbilityRoot, rt.handleGitHubConnectStatus))
+	mux.HandleFunc("POST /api/v1/github-connect/start", rt.requireAbility(AbilityRoot, rt.handleGitHubConnectStart))
+	mux.HandleFunc("POST /api/v1/github-connect/poll", rt.requireAbility(AbilityRoot, rt.handleGitHubConnectPoll))
 	mux.HandleFunc("GET /api/v1/gitlab-app/connect", rt.requireAbility(AbilityRoot, rt.handleStartGitConnect(gitProviderGitLab)))
 	mux.HandleFunc("GET /api/v1/gitlab-app/callback", rt.requireAbility(AbilityRoot, rt.handleGitConnectCallback(gitProviderGitLab)))
 	mux.HandleFunc("GET /api/v1/bitbucket-app/connect", rt.requireAbility(AbilityRoot, rt.handleStartGitConnect(gitProviderBitbucket)))

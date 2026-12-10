@@ -23,6 +23,7 @@ import {
 } from '../queries/githubApp'
 import { GitConnectionHealth } from './GitConnectionHealth'
 import { GitHubConnectMethods } from './GitHubConnectMethods'
+import { GitHubQuickConnect } from './GitHubQuickConnect'
 import { SetPrimaryDomainPrompt } from './SetPrimaryDomainPrompt'
 import { GitHubAppManifestDialog } from './GitHubAppManifestDialog'
 import { ManualConnectDialog } from './GitHubAppManualConnectDialog'
@@ -135,6 +136,7 @@ export function GitHubAppConnectionCard() {
             onConnectManually={() => setManualOpen(true)}
           />
         ) : null}
+        <GitHubQuickConnect />
         <ConnectionActions>
           {status.connected ? (
             <DisconnectConnectionDialog

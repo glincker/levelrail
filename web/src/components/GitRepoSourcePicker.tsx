@@ -47,6 +47,7 @@ export interface GitRepoSourceValue {
     | { kind: 'github'; owner: string; repo: string }
     | {
         kind:
+          | 'github_account'
           | 'gitlab'
           | 'bitbucket'
           | 'bitbucket_server'

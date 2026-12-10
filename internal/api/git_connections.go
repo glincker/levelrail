@@ -71,8 +71,11 @@ func (rt *Router) gitConnectionResourceFor(ctx context.Context, c store.GitConne
 		CreatedBy: c.CreatedBy, CreatedAt: c.CreatedAt, Connection: rt.gitConnHealth(ctx, c.ID),
 		AuthorizePath: "/api/v1/" + c.Provider + "-app/connect?connection_id=" + url.QueryEscape(c.ID), AuthMethod: gitAuthOAuth,
 	}
-	if c.ClientID == "" {
+	switch {
+	case c.ClientID == "":
 		res.AuthorizePath, res.AuthMethod = "", gitAuthToken
+	case c.Provider == gitProviderGitHub:
+		res.AuthorizePath = ""
 	}
 	if rt.gitConnSecrets != nil {
 		ok, err := rt.gitConnSecrets.Exists(ctx, c.SecretsKey, gitConnAccessTokenKey)
@@ -99,7 +102,7 @@ func validGitProvider(p string) bool {
 // the tier of the repository listings that connections feed.
 func (rt *Router) handleListGitConnections(w http.ResponseWriter, r *http.Request) {
 	provider := r.URL.Query().Get("provider")
-	if provider != "" && !validGitProvider(provider) {
+	if provider != "" && provider != gitProviderGitHub && !validGitProvider(provider) {
 		writeError(w, http.StatusBadRequest, errGitProviderOneOf)
 		return
 	}
@@ -163,7 +166,7 @@ func (rt *Router) handleCreateGitConnection(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	adapter, ok := rt.gitAdapter(strings.TrimSpace(req.Provider))
-	if !ok {
+	if !ok || adapter.publicClient {
 		writeError(w, http.StatusBadRequest, errGitProviderOneOf)
 		return
 	}

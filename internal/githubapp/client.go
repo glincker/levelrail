@@ -72,6 +72,8 @@ const bearerPrefix = "Bearer "
 type Client struct {
 	HTTP    *http.Client
 	BaseURL string
+	// WebURL hosts the OAuth endpoints; empty means github.com.
+	WebURL string
 }
 
 // NewClient returns a Client pointed at the real api.github.com, with a

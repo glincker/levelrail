@@ -15,7 +15,7 @@ const gitConnectionsDocsPath = "/git-integrations#reconnecting-a-provider"
 func (rt *Router) doctorCheckGitConnections(ctx context.Context) doctorCheckResource {
 	const code, name = "git_connections", "Git provider connections"
 	res := doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, DocsPath: gitConnectionsDocsPath}
-	statuses := []gitProviderResource{rt.githubProviderStatus(ctx)}
+	statuses := []gitProviderResource{rt.withDeviceAccounts(ctx, rt.githubProviderStatus(ctx))}
 	for _, p := range connectionGitProviders {
 		statuses = append(statuses, rt.gitProviderStatusFor(ctx, p))
 	}

@@ -26,7 +26,7 @@ type gitProviderResource struct {
 // Replaces three separate provider status calls. AbilityReadSensitive, since it discloses only connection state and capabilities.
 func (rt *Router) handleListGitProviders(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	out := []gitProviderResource{rt.githubProviderStatus(ctx)}
+	out := []gitProviderResource{rt.withDeviceAccounts(ctx, rt.githubProviderStatus(ctx))}
 	for _, p := range connectionGitProviders {
 		out = append(out, rt.gitProviderStatusFor(ctx, p))
 	}
@@ -52,6 +52,17 @@ func (rt *Router) githubProviderStatus(ctx context.Context) gitProviderResource 
 	res.CanListBranches = res.Connected
 	res.CanRegisterWebhook = res.Connected
 	res.CanAuthClone = res.Connected
+	return res
+}
+
+// withDeviceAccounts adds the accounts signed in with the shared App.
+func (rt *Router) withDeviceAccounts(ctx context.Context, res gitProviderResource) gitProviderResource {
+	u := rt.gitProviderStatusFor(ctx, gitProviderGitHub)
+	res.Connections += u.Connections
+	res.Authorized += u.Authorized
+	if u.Authorized > 0 {
+		res.Connected, res.CanListBranches, res.CanRegisterWebhook, res.CanAuthClone = true, true, true, true
+	}
 	return res
 }
 

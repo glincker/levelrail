@@ -226,7 +226,9 @@ export function useGitConnectionBranches(
 export function connectRepoAsSource(
   connectionId: string,
   req: UseRepoAsSourceRequest,
-): Promise<GitSourceResource> {
+): Promise<
+  GitSourceResource & { webhook_registered?: boolean; webhook_error?: string }
+> {
   return request(
     `/api/v1/git-connections/${encodeURIComponent(connectionId)}/use-as-source`,
     json('POST', req),

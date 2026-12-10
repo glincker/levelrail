@@ -4703,6 +4703,22 @@
       "title": "GitHub Actions",
       "body": "Um workflow faz deploy a cada push, sem segredo armazenado.",
       "action": "Configurar workflow"
+    },
+    "quick": {
+      "title": "Entrar com o GitHub",
+      "body": "Sem registrar um App: digite um código de uso único no GitHub.",
+      "repos": "Escolher repositórios",
+      "signIn": "Entrar",
+      "code": "Seu código",
+      "enter": "Digitar o código no GitHub",
+      "waiting": "Aguardando o GitHub...",
+      "expired": "O código expirou. Entre novamente.",
+      "denied": "O acesso foi cancelado no GitHub.",
+      "connected": "Conectado",
+      "signInAgain": "Entrar novamente",
+      "disconnect": "Desconectar",
+      "disconnectTitle": "Desconectar {{account}}?",
+      "disconnectEffect": "Os apps escolhidos desta conta param de clonar até que ela entre novamente."
     }
   }
 }

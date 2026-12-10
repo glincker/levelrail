@@ -1316,6 +1316,22 @@
       "title": "GitHub Actions",
       "body": "Ein Workflow deployt bei jedem Push, ohne gespeichertes Secret.",
       "action": "Workflow einrichten"
+    },
+    "quick": {
+      "title": "Mit GitHub anmelden",
+      "body": "Keine App registrieren: Einmalcode auf GitHub eingeben.",
+      "repos": "Repositorys wählen",
+      "signIn": "Anmelden",
+      "code": "Dein Code",
+      "enter": "Code auf GitHub eingeben",
+      "waiting": "Warte auf GitHub...",
+      "expired": "Der Code ist abgelaufen. Bitte erneut anmelden.",
+      "denied": "Die Anmeldung wurde auf GitHub abgebrochen.",
+      "connected": "Verbunden",
+      "signInAgain": "Erneut anmelden",
+      "disconnect": "Trennen",
+      "disconnectTitle": "{{account}} trennen?",
+      "disconnectEffect": "Aus diesem Konto gewählte Apps klonen erst wieder nach erneuter Anmeldung."
     }
   }
 }
