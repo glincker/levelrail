@@ -451,57 +451,34 @@ func (rt *Router) handleGitHubAppInstalled(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	privateKeyPEM, err := rt.githubAppSecrets.Resolve(ctx, store.GitHubAppSecretsKey(), "private_key")
-	if err != nil {
-		rt.internalError(w, "api: resolve github app private key for installation callback failed", err)
+	info, status, err := rt.lookupGitHubAppInstallation(ctx, conn, installationID)
+	if status == http.StatusBadRequest {
+		rt.logger.Warn("api: github app installation callback reported an installation for a different app",
+			slog.Int64("installation_id", installationID), slog.String("error", err.Error()))
+		writeError(w, status, "this installation does not belong to this control plane's github app")
 		return
 	}
-
-	appJWT, err := githubapp.SignAppJWT(conn.AppID, []byte(privateKeyPEM), time.Now())
-	if err != nil {
-		rt.internalError(w, "api: sign github app jwt for installation callback failed", err)
+	if status == http.StatusInternalServerError {
+		rt.internalError(w, "api: look up github app installation failed", err)
 		return
 	}
-
-	info, err := rt.githubAppClient.GetInstallation(ctx, conn.InstanceURL, appJWT, installationID)
-	if err != nil {
-		// A real, reachable failure mode, not just a hypothetical: an
-		// org that requires admin approval to install an App sends this
-		// same redirect for a still-pending request, and the
-		// installation doesn't exist as a real, readable installation
-		// yet. Reported as a clean 502 either way; this can't be
-		// distinguished from any other GitHub API failure here.
+	if status != 0 {
+		// Also what a request still waiting for an org owner's approval looks like.
 		rt.logger.Error("api: get github app installation failed", slog.String("error", err.Error()), slog.Int64("installation_id", installationID))
 		writeError(w, http.StatusBadGateway, "failed to look up the installation with github; it may still be pending approval")
 		return
 	}
-	if info.AppID != conn.AppID {
-		rt.logger.Warn("api: github app installation callback reported an installation for a different app",
-			slog.Int64("installation_id", installationID),
-			slog.Int64("reported_app_id", info.AppID),
-			slog.Int64("expected_app_id", conn.AppID))
-		writeError(w, http.StatusBadRequest, "this installation does not belong to this control plane's github app")
-		return
-	}
 
-	// Kept for anything still reading the legacy single-installation
-	// columns; UpsertGitHubAppInstallation below is the real multi-org
-	// record and is what repo listing and the installations UI read.
-	if err := rt.githubApp.UpdateGitHubAppInstallation(ctx, installationID, info.AccountLogin); err != nil {
-		rt.internalError(w, "api: record github app installation failed", err)
+	confirm, err := rt.githubAppInstallNeedsConfirm(ctx, conn, installationID, info.AccountLogin)
+	if err != nil {
+		rt.internalError(w, "api: check github app installation failed", err)
 		return
 	}
-	// GitHub's own API always sends "User" or "Organization" (lowercased
-	// by githubapp.GetInstallation), but github_app_installations.account_type
-	// has a NOT NULL CHECK constraint that an unexpected empty value would
-	// violate as a 500, not a client-side bug: default rather than trust
-	// an upstream API's response shape to never change.
-	accountType := info.AccountType
-	if accountType != "user" && accountType != "organization" {
-		accountType = "organization"
-	}
-	if err := rt.githubApp.UpsertGitHubAppInstallation(ctx, installationID, info.AccountLogin, accountType); err != nil {
-		rt.internalError(w, "api: upsert github app installation failed", err)
+	result := "installed"
+	if confirm {
+		result = "confirm&installation_id=" + strconv.FormatInt(installationID, 10)
+	} else if err := rt.recordGitHubAppInstallation(ctx, installationID, info); err != nil {
+		rt.internalError(w, "api: record github app installation failed", err)
 		return
 	}
 
@@ -511,8 +488,8 @@ func (rt *Router) handleGitHubAppInstalled(w http.ResponseWriter, r *http.Reques
 		// (registration itself required it to start), but this handler
 		// doesn't assume that's impossible: a plain JSON success body is
 		// a safe fallback over a redirect built from an empty base URL.
-		writeJSON(w, http.StatusOK, map[string]string{"status": "installed"})
+		writeJSON(w, http.StatusOK, map[string]string{"status": strings.SplitN(result, "&", 2)[0]})
 		return
 	}
-	http.Redirect(w, r, baseURL+"/settings/github-app?github_app=installed", http.StatusFound)
+	http.Redirect(w, r, baseURL+"/settings/github-app?github_app="+result, http.StatusFound)
 }

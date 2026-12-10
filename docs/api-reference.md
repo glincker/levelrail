@@ -1659,6 +1659,8 @@ Endpoints for:
 | GET | /api/v1/bitbucket-app/connect | AbilityRoot | handleStartGitConnect |
 | GET | /api/v1/bitbucket-app/callback | AbilityRoot | handleGitConnectCallback |
 | GET | /api/v1/github-app/installations | AbilityRoot | handleListGitHubAppInstallations |
+| POST | /api/v1/github-app/installations | AbilityRoot | handleConnectGitHubAppInstallation |
+| GET | /api/v1/github-app/installations/{id}/preview | AbilityRoot | handlePreviewGitHubAppInstallation |
 | DELETE | /api/v1/github-app/installations/{id} | AbilityRoot | handleDeleteGitHubAppInstallation |
 | POST | /api/v1/git-providers/{provider}/validate | AbilityRoot | handleValidateGitProvider |
 | POST | /api/v1/github-app/webhook | Public | handleGitHubAppWebhook |

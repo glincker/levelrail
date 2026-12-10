@@ -30,6 +30,8 @@ func (rt *Router) registerGitProviderRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/github-app/callback", rt.requireAbility(AbilityRoot, rt.handleGitHubAppCallback))
 	mux.HandleFunc("GET /api/v1/github-app/installed", rt.requireAbility(AbilityRoot, rt.handleGitHubAppInstalled))
 	mux.HandleFunc("GET /api/v1/github-app/installations", rt.requireAbility(AbilityRoot, rt.handleListGitHubAppInstallations))
+	mux.HandleFunc("GET /api/v1/github-app/installations/{id}/preview", rt.requireAbility(AbilityRoot, rt.handlePreviewGitHubAppInstallation))
+	mux.HandleFunc("POST /api/v1/github-app/installations", rt.requireAbility(AbilityRoot, rt.handleConnectGitHubAppInstallation))
 	mux.HandleFunc("DELETE /api/v1/github-app/installations/{id}", rt.requireAbility(AbilityRoot, rt.handleDeleteGitHubAppInstallation))
 	mux.HandleFunc("GET /api/v1/github-app/repos", rt.requireAbility(AbilityReadSensitive, rt.handleListGitHubAppRepos))
 	mux.HandleFunc("GET /api/v1/github-app/repos/{owner}/{repo}/branches", rt.requireAbility(AbilityReadSensitive, rt.handleListGitHubAppBranches))

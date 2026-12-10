@@ -569,7 +569,7 @@ var Tree = map[string]*Node{
 	}},
 	"git-providers": {Subs: map[string]*Node{"list": nil, "validate": nil, "repos": nil, "connections": nil, "add": nil, "test": nil, "rename": nil, "default": nil, "disconnect": nil, "branches": nil, "use-as-source": nil}},
 	"github-app": {Subs: map[string]*Node{"status": nil, "disconnect": nil, "repos": nil, "branches": nil, "use-as-source": nil, "register-url": nil, "installations": {Subs: map[string]*Node{
-		"list": nil, "add": nil, "remove": nil,
+		"list": nil, "add": nil, "confirm": nil, "remove": nil,
 	}}}},
 	"templates": {Subs: map[string]*Node{"compat": nil, "sources": {Subs: map[string]*Node{"add": nil, "ls": nil, "sync": nil, "rm": nil, "approve": nil}}, "list": nil, "get": nil, "show": nil, "deploy": nil, "install": nil, "delete": nil, "service": {Subs: map[string]*Node{"list": nil, "show": nil, "validate": nil, "install": nil, "deploy": nil}}}},
 	"compose":   {Subs: map[string]*Node{"deploy": nil, "preview": nil, "status": nil, "revisions": nil, "logs": nil, "redeploy": nil, "rollback": nil, "down": nil, "schedules": {Subs: map[string]*Node{"list": nil, "add": nil, "run": nil, "runs": nil, "pause": nil, "resume": nil, "rm": nil}}}},

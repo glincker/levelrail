@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2735 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2737 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1053,7 +1053,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/github-app", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGetGitHubAppStatus", Description: ""},
 	{Method: "GET", Path: "/api/v1/github-app/callback", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGitHubAppCallback", Description: ""},
 	{Method: "GET", Path: "/api/v1/github-app/installations", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleListGitHubAppInstallations", Description: ""},
+	{Method: "POST", Path: "/api/v1/github-app/installations", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleConnectGitHubAppInstallation", Description: "Connects an installation an operator confirmed."},
 	{Method: "DELETE", Path: "/api/v1/github-app/installations/{id}", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleDeleteGitHubAppInstallation", Description: ""},
+	{Method: "GET", Path: "/api/v1/github-app/installations/{id}/preview", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handlePreviewGitHubAppInstallation", Description: "Names the account behind an installation id."},
 	{Method: "GET", Path: "/api/v1/github-app/installed", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGitHubAppInstalled", Description: ""},
 	{Method: "PUT", Path: "/api/v1/github-app/manual", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleConnectGitHubAppManually", Description: ""},
 	{Method: "GET", Path: "/api/v1/github-app/register/preview", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGetGitHubAppManifestPreview", Description: ""},
