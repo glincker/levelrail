@@ -54,7 +54,7 @@ func serviceRequests(res *store.ServiceResources, replicas int) placement.Resour
 // report stays unknown rather than becoming zero.
 func (rt *Router) nodeCapacity(nodeID string) placement.Capacity {
 	var c placement.Capacity
-	if rt.localNodeID != "" && nodeID == rt.localNodeID {
+	if (rt.localNodeID != "" && nodeID == rt.localNodeID) || (rt.localNodeID == "" && nodeID == controlHostID) {
 		cores := rt.doctorNumCPU
 		if cores == nil {
 			cores = runtime.NumCPU

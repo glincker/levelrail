@@ -266,6 +266,20 @@ func TestDrain_StartsJobAndCordons(t *testing.T) {
 	}
 }
 
+func TestDrain_OnlyWorkerMovesToControlPlaneHost(t *testing.T) {
+	rt, db, cookie := newMultiNodeRouter(t)
+	seedMNNode(t, db, "n1", nil)
+	seedMNApp(t, db, "n1")
+	if rec := mnDo(t, rt, cookie, http.MethodPost, "/api/v1/nodes/n1/drain", ""); rec.Code != http.StatusAccepted {
+		t.Fatalf("drain = %d %s", rec.Code, rec.Body.String())
+	}
+	rt.multiNode.runner.Tick(context.Background())
+	moves, err := db.ListNodeMoves(context.Background(), store.NodeMoveFilter{})
+	if err != nil || len(moves) != 1 || moves[0].ToNodeID != "" {
+		t.Fatalf("web should move to the control plane host: %+v %v", moves, err)
+	}
+}
+
 func TestJoinToken_CommandsAndTTL(t *testing.T) {
 	rt, _, cookie := newMultiNodeRouter(t, WithNodeJoinTokenTTL(3*time.Minute))
 	rec := mnDo(t, rt, cookie, http.MethodPost, "/api/v1/nodes/join-tokens", `{"control_plane_addr":"cp.example.com:9443","node_name":"w2","mesh":true}`)

@@ -251,6 +251,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Prove your backups work](/prove-your-backups-work): Run a restore drill that restores a backup into a scratch resource and checks it, so the last verified restore is green before you need the backup.
 - [Object storage](/object-storage): Connect S3-compatible buckets for log archive, build cache, and backups.
 - [Built-in object storage](/builtin-object-storage): Run an S3-compatible object gateway on your own server, create buckets in it and hand their keys to apps as environment variables.
+- [Assets](/asset-buckets): Asset buckets serve files from an S3-compatible storage destination, private by default, with direct or CDN URLs and a CLI for upload, listing and cleanup.
 - [Network shares](/network-shares): Register and test network shares (NFS and CIFS) with the control plane.
 - [Log explorer](/log-explorer): Search logs, save queries, group errors into signatures, and create alert rules.
 - [Custom dashboards](/custom-dashboards): Build your own views of metrics, logs, deploys, alerts and cost, share them, and keep them in version control.
@@ -351,6 +352,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Web vitals](/web-vitals): Collect real user LCP, INP, CLS, TTFB and FCP for an app without a vendor SDK.
 - [Public status page](/status-page): An opt-in public status page with operator-chosen components, 90 day uptime bars, incidents, maintenance announcements and an RSS feed.
 - [Monitors](/monitors): Experimental http, tcp, heartbeat, tls, dns and ping uptime monitors with hourly rollups. Off until the monitors.enabled setting is on.
+- [Incidents and postmortems](/incidents): Internal incidents opened from monitors and alerts, with notes, a draft public update, publishing to the status page and a structured postmortem.
 - [External monitoring](/external-monitoring): Watch Levelrail from outside the server with the built-in public status page and the off-host heartbeat ping, and know which one answers which question.
 - [Scheduled maintenance](/scheduled-maintenance): Announce planned downtime ahead of time with a dashboard banner, a status page entry and a channel notice, and optionally hold automatic deploys for the window.
 - [Deploy policies](/deploy-policies): Guardrails checked before every deploy at organization, project and environment scope, with warn or enforce modes and an audited override.
@@ -475,6 +477,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [REST API Reference](/api-reference): Complete HTTP API reference for the control plane, organized by resource group.
 - [API v2: uniform resource view](/api-v2): The v2 API gives apps, nodes and databases one object shape, a resource version and list and watch, mapped from the v1 data on each request.
 - [API explorer](/api-explorer): The in-dashboard API explorer under Settings, where signed-in operators browse every control plane route and try requests against their own instance.
+- [SDKs](/sdks): Go and Python clients for the Levelrail control plane API, with scoped tokens, cursor pagination, the change stream and deploy helpers.
 - [Mobile API](/mobile-api): Pair a phone with the control plane: one-time pairing codes, scoped device tokens, revocation, and the single round trip overview endpoint.
 - [Plugins](/plugins): Run signed, operator-approved plugins in locked-down containers. The first release supports notification channels.
 - [Publishing plugins](/plugin-publishing): Sign a plugin, make a marketplace index entry and sign an index, all offline.
