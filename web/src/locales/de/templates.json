@@ -102,7 +102,9 @@
       "gpu": "GPU erforderlich",
       "details": "{{name}} ansehen",
       "database": "Benötigt Datenbank",
-      "volume": "Behält Daten"
+      "volume": "Behält Daten",
+      "save": "{{name}} merken",
+      "unsave": "{{name}} aus Gemerkten entfernen"
     },
     "empty": {
       "title": "Keine passenden Vorlagen",

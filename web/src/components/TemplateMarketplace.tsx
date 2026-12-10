@@ -10,8 +10,10 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTemplateDensity } from '../hooks/useTemplateDensity'
+import { useTemplateFavorites } from '../hooks/useTemplateFavorites'
 import {
   ALL_CATEGORIES,
+  SAVED_CATEGORY,
   STARTER_KITS_CATEGORY,
   countCategories,
   filterTemplates,
@@ -87,15 +89,31 @@ export function TemplateMarketplace({
     () => [...customAsListItems, ...(templatesQuery.data ?? [])],
     [customAsListItems, templatesQuery.data],
   )
-  const categoryCounts = useMemo(() => countCategories(templates), [templates])
+  const { saved } = useTemplateFavorites()
+  const savedTemplates = useMemo(
+    () => templates.filter((tpl) => saved.has(tpl.id)),
+    [templates, saved],
+  )
+  const categoryCounts = useMemo<[string, number][]>(() => {
+    const counts = countCategories(templates)
+    return savedTemplates.length > 0 || category === SAVED_CATEGORY
+      ? [[SAVED_CATEGORY, savedTemplates.length], ...counts]
+      : counts
+  }, [templates, savedTemplates, category])
   const visible = useMemo(
     () =>
       sortTemplates(
-        filterTemplates(templates, search, category, verifiedOnly, facets),
+        filterTemplates(
+          category === SAVED_CATEGORY ? savedTemplates : templates,
+          search,
+          category === SAVED_CATEGORY ? ALL_CATEGORIES : category,
+          verifiedOnly,
+          facets,
+        ),
         sort,
         search,
       ),
-    [templates, search, category, sort, verifiedOnly, facets],
+    [templates, savedTemplates, search, category, sort, verifiedOnly, facets],
   )
   const starterKits = useMemo(
     () => templates.filter((tpl) => tpl.category === STARTER_KITS_CATEGORY),

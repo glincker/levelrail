@@ -102,7 +102,9 @@
       "gpu": "GPU necessária",
       "details": "Ver {{name}}",
       "database": "Requer banco de dados",
-      "volume": "Mantém dados"
+      "volume": "Mantém dados",
+      "save": "Salvar {{name}}",
+      "unsave": "Remover {{name}} dos salvos"
     },
     "empty": {
       "title": "Nenhum template corresponde",

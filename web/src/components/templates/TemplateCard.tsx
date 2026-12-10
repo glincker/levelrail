@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
+  BookmarkGlassIcon,
   DatabaseGlassIcon,
   RocketGlassIcon,
   ServerGlassIcon,
@@ -9,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ResourceBanner } from '@/components/ui/resource-card'
 import { cn } from '@/lib/utils'
+import { useTemplateFavorites } from '../../hooks/useTemplateFavorites'
 import { formatBytes } from '../../lib/format'
 import { memoryTier } from '../../lib/templateCatalogView'
 import { categoryStyle } from '../../lib/templateCategoryStyle'
@@ -125,6 +127,31 @@ function Chips({ template }: { template: ServiceTemplateListItem }) {
   )
 }
 
+function SaveButton({ id, name }: { id: string; name: string }) {
+  const { t } = useTranslation('templates')
+  const { saved, toggle } = useTemplateFavorites()
+  const on = saved.has(id)
+  const label = t(on ? 'marketplace.card.unsave' : 'marketplace.card.save', {
+    name,
+  })
+  return (
+    <Button
+      type="button"
+      size="icon"
+      variant="ghost"
+      aria-pressed={on}
+      aria-label={label}
+      title={label}
+      className={cn('shrink-0', on ? 'text-primary' : 'text-foreground/40')}
+      onClick={() => {
+        toggle(id)
+      }}
+    >
+      <BookmarkGlassIcon className="size-5" aria-hidden="true" />
+    </Button>
+  )
+}
+
 const CARD_SHELL =
   'group/card relative flex rounded-xl border border-border bg-card transition-[transform,opacity,border-color] motion-safe:hover:-translate-y-0.5 hover:border-primary/50 focus-within:border-primary/50'
 
@@ -184,6 +211,7 @@ export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {
         <div className="hidden shrink-0 sm:block">
           <Chips template={template} />
         </div>
+        <SaveButton id={template.id} name={template.name} />
         {isCustom ? (
           <DeleteCustomTemplateDialog id={template.id} name={template.name} />
         ) : null}
@@ -199,6 +227,7 @@ export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {
       <ResourceBanner seed={template.category} className="h-8" />
       <div className="flex items-start gap-2 px-4">
         <div className="min-w-0 flex-1">{heading}</div>
+        <SaveButton id={template.id} name={template.name} />
         {isCustom ? (
           <DeleteCustomTemplateDialog id={template.id} name={template.name} />
         ) : null}

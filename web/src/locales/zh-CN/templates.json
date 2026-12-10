@@ -102,7 +102,9 @@
       "gpu": "需要 GPU",
       "details": "查看 {{name}}",
       "database": "需要数据库",
-      "volume": "保留数据"
+      "volume": "保留数据",
+      "save": "收藏 {{name}}",
+      "unsave": "取消收藏 {{name}}"
     },
     "empty": {
       "title": "没有匹配的模板",

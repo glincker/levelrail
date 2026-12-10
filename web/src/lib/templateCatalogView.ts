@@ -6,6 +6,31 @@ import type {
 
 export const ALL_CATEGORIES = 'All'
 export const STARTER_KITS_CATEGORY = 'Starter Kits'
+// Synthetic category for the viewer's bookmarked templates.
+export const SAVED_CATEGORY = 'Saved'
+
+// What people type for a job, mapped to the words catalog entries use for it.
+const USE_CASES: Record<string, string[]> = {
+  analytics: ['metrics', 'statistics', 'tracking'],
+  automation: ['workflow', 'automate'],
+  blog: ['publishing', 'cms', 'newsletter'],
+  chat: ['messaging', 'communication'],
+  files: ['file', 'storage', 'sync', 'drive'],
+  monitoring: ['monitor', 'uptime', 'observability'],
+  passwords: ['password', 'vault', 'secret'],
+  photos: ['photo', 'gallery'],
+  wiki: ['documentation', 'knowledge', 'notes'],
+}
+
+function matchesUseCase(
+  template: ServiceTemplateListItem,
+  query: string,
+): boolean {
+  const words = USE_CASES[query]
+  if (!words) return false
+  const text = normalizeText(`${template.category} ${template.slogan}`)
+  return words.some((word) => new RegExp(`\\b${word}`).test(text))
+}
 
 export type TemplateSort = 'relevance' | 'name' | 'memory'
 
@@ -24,6 +49,7 @@ function relevance(template: ServiceTemplateListItem, query: string): number {
   if (name.includes(query)) return 1
   if (normalizeText(template.category).includes(query)) return 2
   if (normalizeText(template.slogan).includes(query)) return 3
+  if (matchesUseCase(template, query)) return 4
   return -1
 }
 
@@ -88,7 +114,7 @@ export function sortTemplates(
   if (q === '') return out
   const rank = (t: ServiceTemplateListItem) => {
     const r = relevance(t, q)
-    return r < 0 ? 4 : r
+    return r < 0 ? 5 : r
   }
   return out.sort((a, b) => rank(a) - rank(b))
 }

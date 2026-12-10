@@ -102,7 +102,9 @@
       "gpu": "Requiere GPU",
       "details": "Ver {{name}}",
       "database": "Requiere base de datos",
-      "volume": "Guarda datos"
+      "volume": "Guarda datos",
+      "save": "Guardar {{name}}",
+      "unsave": "Quitar {{name}} de guardados"
     },
     "empty": {
       "title": "Ninguna plantilla coincide",

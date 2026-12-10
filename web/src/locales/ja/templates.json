@@ -102,7 +102,9 @@
       "gpu": "GPUが必要",
       "details": "{{name}}を見る",
       "database": "データベースが必要",
-      "volume": "データを保持"
+      "volume": "データを保持",
+      "save": "{{name}} を保存",
+      "unsave": "{{name}} を保存から削除"
     },
     "empty": {
       "title": "一致するテンプレートはありません",
