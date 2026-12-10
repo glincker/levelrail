@@ -129,9 +129,10 @@ In one line
 Your own cloud on your own servers: git push, and your app is live with HTTPS.
 
 The problem it solves
-Running your own apps usually means wiring up Docker, a proxy, certificates,
-CI, backups, databases and monitoring, then patching them all forever.
-Levelrail ships them as one install, with no per-seat or per-app bill.
+To put an app online yourself, you usually set up separate tools for builds,
+web addresses, HTTPS, databases, backups and monitoring, then keep each one
+updated. Levelrail does all of it in one install, with no charge per user
+or per app.
 
 What you get
 * Deploys from GitHub, GitLab, Bitbucket or Gitea, with previews and rollback
@@ -357,7 +358,7 @@ Do not write any token or password to a file or into this chat.
 
 ## Why Levelrail?
 
-**Stop building your own platform.** Running your own apps usually means wiring up Docker, a proxy, certificates, CI, backups, databases and monitoring, then patching them all forever. Levelrail ships them as one install: push your code and it is live, on servers you own, with no per-seat or per-app bill.
+**One install instead of many tools.** To put an app online yourself, you usually set up separate tools for building it, getting a web address and HTTPS, running the database, taking backups and watching for problems, then keep every one updated. Levelrail does all of that for you. Push your code and it is live, on your own server, with no charge per user or per app.
 
 <details>
 <summary><b>Everything built in: git deploys, databases, AI, domains, access control, clouds and more</b></summary>
