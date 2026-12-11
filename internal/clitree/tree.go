@@ -313,6 +313,7 @@ var Tree = map[string]*Node{
 	}},
 	"pitr": {Subs: map[string]*Node{
 		"enable": nil, "disable": nil, "status": nil, "restore": nil, "restores": nil,
+		"oplog":        {Subs: map[string]*Node{"enable": nil, "disable": nil, "status": nil}},
 		"base-backups": {Subs: map[string]*Node{"list": nil, "trigger": nil}},
 	}},
 	"app-volume-backups": {Subs: map[string]*Node{

@@ -5379,3 +5379,25 @@ type DeployBisectResource struct {
 	Remaining int             `json:"remaining"`
 	StepsLeft int             `json:"steps_left"`
 }
+
+// OplogGap is a span of MongoDB history that was never captured.
+type OplogGap struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// OplogCaptureResource mirrors internal/api's oplogCaptureResource.
+type OplogCaptureResource struct {
+	Engine           string           `json:"engine"`
+	Enabled          bool             `json:"enabled"`
+	EnabledAt        string           `json:"enabled_at,omitempty"`
+	TargetID         string           `json:"target_id,omitempty"`
+	RetentionDays    int              `json:"retention_days,omitempty"`
+	RestoreAvailable bool             `json:"restore_available"`
+	CapturedStart    string           `json:"captured_start,omitempty"`
+	CapturedEnd      string           `json:"captured_end,omitempty"`
+	Gaps             []OplogGap       `json:"gaps,omitempty"`
+	WindowError      string           `json:"window_error,omitempty"`
+	Shipping         *WALShipResource `json:"shipping,omitempty"`
+	Notice           string           `json:"notice,omitempty"`
+}

@@ -2405,7 +2405,7 @@ func (c *Controller) resolveDatabaseField(ctx context.Context, appNodeID, dbName
 		}
 		return c.secretResolver.Resolve(ctx, dbName, database.TLSCertEnvKey)
 	case "direct_url":
-		return c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, port, urlTLS)
+		return mongoDirectURL(desiredDB)(c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, port, urlTLS))
 	case "database":
 		return dbName, nil
 	case "username":
@@ -2415,9 +2415,9 @@ func (c *Controller) resolveDatabaseField(ctx context.Context, appNodeID, dbName
 	case "url", "read_url":
 		if pooled {
 			// Client to pooler stays inside the namespace bridge, no TLS there.
-			return c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, poolerPort, false)
+			return mongoDirectURL(desiredDB)(c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, poolerPort, false))
 		}
-		return c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, port, urlTLS)
+		return mongoDirectURL(desiredDB)(c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, port, urlTLS))
 	default:
 		return "", fmt.Errorf("unsupported database field %q", field)
 	}
@@ -2439,6 +2439,17 @@ func (c *Controller) databaseTLSEnabled(ctx context.Context, dbName, engine stri
 		return false, fmt.Errorf("check tls material for database %q: %w", dbName, err)
 	}
 	return exists, nil
+}
+
+// mongoDirectURL adds directConnection while a database runs as a replica set, so
+// clients that cannot resolve its member name still connect.
+func mongoDirectURL(db *store.DesiredDatabase) func(string, error) (string, error) {
+	return func(u string, err error) (string, error) {
+		if err != nil || db.Engine != store.EngineMongoDB || db.OplogTargetID == "" {
+			return u, err
+		}
+		return u + "&directConnection=true", nil
+	}
 }
 
 // databaseTLSOptional reports whether dbName serves TLS next to its plain port.

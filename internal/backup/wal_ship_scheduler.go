@@ -35,6 +35,8 @@ type WALShipScheduler struct {
 	Shipper WALShipping
 	// BinlogShipper handles MySQL and MariaDB databases.
 	BinlogShipper WALShipping
+	// OplogShipper handles MongoDB databases with oplog capture on.
+	OplogShipper  *OplogShipper
 	Resolve       func(ctx context.Context, targetID string) (Destination, error)
 	ContainerName func(databaseName string) string
 	// IsLocal reports whether a database's node is the one this control plane's
@@ -97,6 +99,10 @@ func (s *WALShipScheduler) Tick(ctx context.Context) {
 		if ctx.Err() != nil {
 			return
 		}
+		if d.Engine == store.EngineMongoDB {
+			s.shipOplog(ctx, d)
+			continue
+		}
 		if !d.PITREnabled || (s.IsLocal != nil && !s.IsLocal(d.NodeID)) {
 			continue
 		}
@@ -129,11 +135,16 @@ func (s *WALShipScheduler) shipOne(ctx context.Context, d store.DesiredDatabase,
 		return
 	}
 
+	s.ship(ctx, d, targetID, d.WALKeyRoot(), shipper)
+}
+
+func (s *WALShipScheduler) ship(ctx context.Context, d store.DesiredDatabase, targetID, root string, shipper WALShipping) {
+	name := d.Name
 	now := time.Now().UTC()
 	dest, err := s.Resolve(ctx, targetID)
 	var n int
 	if err == nil {
-		n, err = shipper.Ship(ctx, dest, d.WALKeyRoot(), s.ContainerName(name))
+		n, err = shipper.Ship(ctx, dest, root, s.ContainerName(name))
 	}
 	s.record(name, func(st *WALShipStatus) {
 		st.LastAttemptAt = now

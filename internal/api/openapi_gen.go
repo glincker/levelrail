@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2789 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2792 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1001,6 +1001,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/databases/{name}/node", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleSetDatabaseNode", Description: "Placement, the database counterpart to PUT /apps/{name}/node above: same AbilityRoot gating."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/notes", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "", Description: ""},
 	{Method: "PUT", Path: "/api/v1/databases/{name}/notes", Ability: "AbilityWrite", Group: "Databases CRUD / Engines / Resources", Handler: "", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/databases/{name}/oplog-capture", Ability: "AbilityWriteSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleDisableOplogCapture", Description: "Turns MongoDB oplog capture off, keeping shipped chunks."},
+	{Method: "GET", Path: "/api/v1/databases/{name}/oplog-capture", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetOplogCapture", Description: "Reports the captured oplog range and its gaps."},
+	{Method: "POST", Path: "/api/v1/databases/{name}/oplog-capture", Ability: "AbilityWriteSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleEnableOplogCapture", Description: "MongoDB oplog capture (oplog_capture.go): same tiers as the PITR toggle."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/params", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseParams", Description: ""},
 	{Method: "PUT", Path: "/api/v1/databases/{name}/params", Ability: "AbilityWrite", Group: "Databases CRUD / Engines / Resources", Handler: "handleStageDatabaseParams", Description: ""},
 	{Method: "POST", Path: "/api/v1/databases/{name}/params/apply", Ability: "AbilityWriteSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleApplyDatabaseParams", Description: ""},
