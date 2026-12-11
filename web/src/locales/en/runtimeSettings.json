@@ -281,7 +281,6 @@
     "on": "On",
     "off": "Off",
     "listLabel": "{{title}}, one entry per line",
-    "listPlaceholder": "/srv/apps",
     "save": "Save",
     "saving": "Saving",
     "reset": "Reset to default",

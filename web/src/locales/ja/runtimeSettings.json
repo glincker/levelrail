@@ -269,7 +269,6 @@
     "on": "オン",
     "off": "オフ",
     "listLabel": "{{title}}、1行につき1項目",
-    "listPlaceholder": "/srv/apps",
     "save": "保存",
     "saving": "保存中",
     "reset": "デフォルトに戻す",

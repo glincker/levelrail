@@ -264,6 +264,16 @@ export function RuntimeSettingRow({
                   setDraft(e.target.value)
                 }}
               />
+            ) : setting.kind === 'string' ? (
+              <Input
+                id={fieldId}
+                value={draft}
+                disabled={!canEdit || busy}
+                aria-label={title}
+                onChange={(e) => {
+                  setDraft(e.target.value)
+                }}
+              />
             ) : (
               <Textarea
                 id={fieldId}
@@ -271,7 +281,6 @@ export function RuntimeSettingRow({
                 value={draft}
                 disabled={!canEdit || busy}
                 aria-label={t('row.listLabel', { title })}
-                placeholder={t('row.listPlaceholder')}
                 onChange={(e) => {
                   setDraft(e.target.value)
                 }}

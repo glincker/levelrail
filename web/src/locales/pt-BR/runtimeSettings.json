@@ -269,7 +269,6 @@
     "on": "Ativado",
     "off": "Desativado",
     "listLabel": "{{title}}, uma entrada por linha",
-    "listPlaceholder": "/srv/apps",
     "save": "Salvar",
     "saving": "Salvando",
     "reset": "Restaurar padrão",

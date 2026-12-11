@@ -4,7 +4,9 @@
 package ingress
 
 import (
+	"bytes"
 	"context"
+	"encoding/pem"
 	"fmt"
 	"log/slog"
 	"net"
@@ -16,6 +18,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/canary"
 	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/docker"
@@ -2169,6 +2172,7 @@ func (c *Controller) domainTLSCertOverrides(ctx context.Context) ([]ingress.TLSC
 		return nil, err
 	}
 	if len(rows) == 0 {
+		c.publishCustomCerts(ctx, nil)
 		return nil, nil
 	}
 	if c.tlsCertSecrets == nil {
@@ -2176,6 +2180,7 @@ func (c *Controller) domainTLSCertOverrides(ctx context.Context) ([]ingress.TLSC
 			c.issues.note(row.Domain, store.DomainCondCustomCertUnresolved, store.DomainConditionDegraded,
 				"a custom certificate is uploaded but no master key is set, so automatic issuance is used instead")
 		}
+		c.publishCustomCerts(ctx, nil)
 		return nil, nil
 	}
 
@@ -2199,7 +2204,54 @@ func (c *Controller) domainTLSCertOverrides(ctx context.Context) ([]ingress.TLSC
 		}
 		overrides = append(overrides, ingress.TLSCertificateOverride{Host: row.Domain, CertPEM: certPEM, KeyPEM: keyPEM})
 	}
+	c.publishCustomCerts(ctx, overrides)
 	return overrides, nil
+}
+
+// publishCustomCerts mirrors the public chain of each served upload into cert
+// storage, so status reads report it instead of the automatic certificate.
+func (c *Controller) publishCustomCerts(ctx context.Context, overrides []ingress.TLSCertificateOverride) {
+	if c.certStore == nil {
+		return
+	}
+	warn := func(err error) {
+		c.logger.WarnContext(ctx, "ingress: publish custom certificate status failed", slog.String("error", err.Error()))
+	}
+	keep := make(map[string]bool, len(overrides))
+	for _, o := range overrides {
+		key := alerting.CustomCertStorageKey(o.Host)
+		keep[key] = true
+		chain := publicChain(o.CertPEM)
+		if v, err := c.certStore.GetCertStorageValue(ctx, key); err == nil && bytes.Equal(v.Value, chain) {
+			continue
+		}
+		if err := c.certStore.SaveCertStorageValue(ctx, key, chain); err != nil {
+			warn(err)
+		}
+	}
+	keys, err := c.certStore.ListCertStorageKeys(ctx, alerting.CustomCertStoragePrefix, true)
+	if err != nil {
+		warn(err)
+		return
+	}
+	for _, key := range keys {
+		if !keep[key] {
+			if err := c.certStore.DeleteCertStorageValue(ctx, key); err != nil {
+				warn(err)
+			}
+		}
+	}
+}
+
+// publicChain keeps only CERTIFICATE blocks, so a key pasted with the chain is never copied.
+func publicChain(certPEM string) []byte {
+	var out []byte
+	for block, rest := pem.Decode([]byte(certPEM)); block != nil; block, rest = pem.Decode(rest) {
+		if block.Type == "CERTIFICATE" {
+			out = append(out, pem.EncodeToMemory(block)...)
+		}
+	}
+	return out
 }
 
 func notReady(reason string, err error) reconcile.Result {

@@ -12,21 +12,12 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '../../components/ui/button'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../components/ui/select'
-import {
   fetchAuditLogCsvAll,
   auditLogQueryOptions,
   fetchAuditLog,
   isAuditRange,
   sinceForRange,
   type AuditRange,
-  CLIENT_KIND_LABELS,
-  CLIENT_KIND_OPTIONS,
   type AuditLogEntry,
 } from '../../queries/auditLog'
 import { TableSkeleton } from '../../components/ui/table-skeleton'
@@ -36,6 +27,7 @@ import { AuditAnchorCard } from '../../components/AuditAnchorCard'
 import { AuditLogTable } from '../../components/AuditLogTable'
 import { AuditFilterBar } from '../../components/audit/AuditFilterBar'
 import { AuditVerifySheet } from '../../components/audit/AuditVerifySheet'
+import { AuditClientChips } from '../../components/audit/AuditClientChips'
 import { AgentFilterChips } from '../../components/AgentFilterChips'
 import { collectAgentNames } from '../../lib/agentNames'
 import { saveCsvText } from '../../lib/csvExport'
@@ -44,12 +36,6 @@ import { domainsQueryOptions } from '../../queries/domains'
 import { EmptyState } from '../../components/ui/empty-state'
 import { PageHeader } from '@/components/shell/PageHeader'
 import { PageTemplate } from '@/components/shell/PageTemplate'
-
-// ALL_CLIENT_KINDS is the filter dropdown's "no filter" sentinel: Base
-// UI's Select cannot use an empty string as an item value (it reads as
-// "no selection"), the same reasoning DrainNodeDialog's own
-// LOCAL_NODE_VALUE sentinel documents.
-const ALL_CLIENT_KINDS = '__all__'
 
 const AgentActivityPanel = lazy(
   () => import('../../components/audit/AgentActivityPanel'),
@@ -160,7 +146,7 @@ function AuditLogSettingsPage() {
   const [entries, setEntries] = useState<AuditLogEntry[]>(initial)
   const [loadingMore, setLoadingMore] = useState(false)
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null)
-  const [clientKindFilter, setClientKindFilter] = useState(ALL_CLIENT_KINDS)
+  const [activeClientKind, setClientKind] = useState<string>()
   const [filterLoading, setFilterLoading] = useState(false)
   const [search, setSearch] = useState('')
   const [failedOnly, setFailedOnly] = useState(false)
@@ -217,8 +203,6 @@ function AuditLogSettingsPage() {
     })
   }, [navigate, range, activeActor, method])
 
-  const activeClientKind =
-    clientKindFilter === ALL_CLIENT_KINDS ? undefined : clientKindFilter
   const activeSearch = debouncedSearch === '' ? undefined : debouncedSearch
   const filtersActive =
     activeClientKind !== undefined ||
@@ -294,9 +278,13 @@ function AuditLogSettingsPage() {
     method,
   ])
 
+  // Scroll fires faster than state updates, so a ref blocks double requests.
+  const loadingRef = useRef(false)
+
   async function handleLoadMore() {
     const last = entries[entries.length - 1]
-    if (!last) return
+    if (!last || exhausted || filterLoading || loadingRef.current) return
+    loadingRef.current = true
     setLoadingMore(true)
     setLoadMoreError(null)
     try {
@@ -322,6 +310,7 @@ function AuditLogSettingsPage() {
         err instanceof Error ? err.message : 'failed to load more entries',
       )
     } finally {
+      loadingRef.current = false
       setLoadingMore(false)
     }
   }
@@ -334,31 +323,6 @@ function AuditLogSettingsPage() {
       width="wide"
       actions={
         <>
-          <Select
-            value={clientKindFilter}
-            onValueChange={(value) => {
-              if (value) {
-                setClientKindFilter(value)
-              }
-            }}
-          >
-            <SelectTrigger
-              aria-label={t('filters.clientLabel')}
-              className="w-36"
-            >
-              <SelectValue placeholder={t('filters.allClients')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_CLIENT_KINDS}>
-                {t('filters.allClients')}
-              </SelectItem>
-              {CLIENT_KIND_OPTIONS.map((kind) => (
-                <SelectItem key={kind} value={kind}>
-                  {CLIENT_KIND_LABELS[kind] ?? kind}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
           <AuditIntegrityBadge />
           <AuditVerifySheet />
           <PurgeAuditLogDialog />
@@ -390,6 +354,7 @@ function AuditLogSettingsPage() {
           aria-label={t('filters.searchLabel')}
           className="max-w-xs"
         />
+        <AuditClientChips value={activeClientKind} onChange={setClientKind} />
         <AuditFilterBar
           value={{ range, actor, method }}
           onChange={(next) => {
@@ -484,7 +449,13 @@ function AuditLogSettingsPage() {
           }
         />
       ) : (
-        <AuditLogTable entries={entries} domainApp={domainApp} />
+        <AuditLogTable
+          entries={entries}
+          domainApp={domainApp}
+          onEndReached={() => {
+            if (!loadMoreError) void handleLoadMore()
+          }}
+        />
       )}
 
       {loadMoreError ? (

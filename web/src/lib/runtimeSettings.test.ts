@@ -50,6 +50,11 @@ describe('runtimeSettings helpers', () => {
     expect(needsConfirm(setting({}), false)).toBe(false)
   })
 
+  it('keeps a shared short id for its owning key only', () => {
+    expect(settingItemId('cleanup.enabled')).toBe('enabled')
+    expect(settingItemId('ups.enabled')).toBe('upsEnabled')
+  })
+
   it('derives a camel-cased item id after the category prefix', () => {
     expect(settingItemId('security.build_network')).toBe('buildNetwork')
     expect(settingItemId('api.rate_limit_read_rpm')).toBe('rateLimitReadRpm')

@@ -269,7 +269,6 @@
     "on": "开",
     "off": "关",
     "listLabel": "{{title}},每行一项",
-    "listPlaceholder": "/srv/apps",
     "save": "保存",
     "saving": "正在保存",
     "reset": "恢复默认",

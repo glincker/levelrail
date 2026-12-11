@@ -269,7 +269,6 @@
     "on": "An",
     "off": "Aus",
     "listLabel": "{{title}}, ein Eintrag pro Zeile",
-    "listPlaceholder": "/srv/apps",
     "save": "Speichern",
     "saving": "Speichern",
     "reset": "Auf Standard zurücksetzen",

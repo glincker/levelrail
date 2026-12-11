@@ -8,6 +8,7 @@ import { useOwnerMarks, type OwnerMarks } from './useOwnerMarks'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { RelativeTime } from '@/components/kit'
+import { DurationBar } from '@/components/kit/DurationBar'
 import { cn } from '@/lib/utils'
 import { formatSize } from '../../lib/format'
 import { useImageInventory } from '../../queries/imageInventory'
@@ -193,6 +194,10 @@ export function StorageItemList({
     )
   }
 
+  const maxImageBytes = rows.reduce(
+    (m, r) => (r.kind === 'image' ? Math.max(m, r.bytes ?? 0) : m),
+    0,
+  )
   const loading = inventory.isPending || images.isPending
   const failed = inventory.isError || images.isError
   const colsClass = renderRowAction
@@ -324,16 +329,19 @@ export function StorageItemList({
               <ul className="divide-y">
                 {group.rows.map((row) => (
                   <li key={row.id} className={cn(grid, 'py-2')}>
-                    <span
-                      className={cn(
-                        'min-w-0 truncate text-sm',
-                        row.mono && 'font-mono text-xs',
-                      )}
-                      title={row.name}
-                    >
-                      {row.kind === 'buildCache'
-                        ? t('kindOne.buildCache')
-                        : row.name}
+                    <span className="flex min-w-0 items-center gap-2">
+                      {row.kind === 'image' && <AppLogo image={row.name} />}
+                      <span
+                        className={cn(
+                          'min-w-0 truncate text-sm',
+                          row.mono && 'font-mono text-xs',
+                        )}
+                        title={row.name}
+                      >
+                        {row.kind === 'buildCache'
+                          ? t('kindOne.buildCache')
+                          : row.name}
+                      </span>
                     </span>
                     <span className="text-sm tabular-nums">
                       {row.bytes === null ? (
@@ -342,6 +350,9 @@ export function StorageItemList({
                         </span>
                       ) : (
                         formatSize(row.bytes)
+                      )}
+                      {row.kind === 'image' && row.bytes !== null && (
+                        <DurationBar value={row.bytes} max={maxImageBytes} />
                       )}
                     </span>
                     <span className="min-w-0 text-xs text-muted-foreground">

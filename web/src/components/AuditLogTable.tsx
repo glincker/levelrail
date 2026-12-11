@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { createElement, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BotGlassIcon } from '@thesvg/ui-react'
 import { Link } from '@tanstack/react-router'
@@ -6,6 +6,7 @@ import { Badge } from './ui/badge'
 import { ResponsiveTable, type ResponsiveColumn } from './ui/responsive-table'
 import { CLIENT_KIND_LABELS, type AuditLogEntry } from '../queries/auditLog'
 import { auditFriendlyLabel } from '../lib/auditLabels'
+import { auditActionIcon, auditActorIcon } from '../lib/auditIcons'
 import { formatDateTime } from '@/lib/formatDate'
 
 // domainApp resolves a domain tag to its owning app, for a link to that
@@ -40,6 +41,8 @@ function DomainTag({
 }
 
 export const AUDIT_VIRTUALIZE_OVER = 50
+// Distance from the end of the list at which the next page is requested.
+const END_REACHED_PX = 200
 
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
@@ -58,9 +61,23 @@ function ClientKindBadge({ clientKind }: { clientKind: string }) {
   )
 }
 
+function ActorCell({ entry }: { entry: AuditLogEntry }) {
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-1.5 font-medium text-foreground">
+      {createElement(auditActorIcon(entry), {
+        className: 'size-4.5 shrink-0 text-muted-foreground',
+        'aria-hidden': true,
+      })}
+      <span className="min-w-0 break-all">{entry.actor_name}</span>
+      <Badge variant="outline">{entry.actor_type}</Badge>
+    </span>
+  )
+}
+
 function AgentCell({ entry }: { entry: AuditLogEntry }) {
+  const { t } = useTranslation('auditLog')
   if (!entry.agent_name) {
-    return <span className="text-muted-foreground">None</span>
+    return <span className="text-muted-foreground">{t('table.noAgent')}</span>
   }
   return (
     <span
@@ -90,7 +107,15 @@ function AbilityCell({
   const { t } = useTranslation('auditLog')
   const friendly = auditFriendlyLabel(entry)
   if (!friendly) {
-    return <span>{entry.ability}</span>
+    return (
+      <span className="flex min-w-0 items-center gap-1.5">
+        {createElement(auditActionIcon(entry.method), {
+          className: 'size-4.5 shrink-0 text-muted-foreground',
+          'aria-hidden': true,
+        })}
+        <span className="min-w-0 break-all">{entry.ability}</span>
+      </span>
+    )
   }
   const FriendlyIcon = friendly.icon
   return (
@@ -110,9 +135,11 @@ function AbilityCell({
 export function AuditLogTable({
   entries,
   domainApp,
+  onEndReached,
 }: {
   entries: AuditLogEntry[]
   domainApp?: DomainAppLookup
+  onEndReached?: () => void
 }) {
   const { t } = useTranslation('auditLog')
   const columns = useMemo<ResponsiveColumn<AuditLogEntry>[]>(
@@ -121,14 +148,7 @@ export function AuditLogTable({
         id: 'actor',
         primary: true,
         header: t('table.actor'),
-        cell: (e) => (
-          <span className="font-medium text-foreground">
-            {e.actor_name}
-            <Badge variant="outline" className="ml-2">
-              {e.actor_type}
-            </Badge>
-          </span>
-        ),
+        cell: (e) => <ActorCell entry={e} />,
       },
       {
         id: 'ability',
@@ -187,13 +207,23 @@ export function AuditLogTable({
     [t, domainApp],
   )
   return (
-    <ResponsiveTable
-      rows={entries}
-      columns={columns}
-      getRowId={(e) => e.id}
-      ariaLabel={t('table.label')}
-      virtualizeOver={AUDIT_VIRTUALIZE_OVER}
-      scrollHeightClass="h-[60vh]"
-    />
+    // Scroll does not bubble, so catch the table's own scroll area on capture.
+    <div
+      onScrollCapture={(e) => {
+        const el = e.target as HTMLElement
+        if (el.scrollHeight - el.scrollTop - el.clientHeight < END_REACHED_PX) {
+          onEndReached?.()
+        }
+      }}
+    >
+      <ResponsiveTable
+        rows={entries}
+        columns={columns}
+        getRowId={(e) => e.id}
+        ariaLabel={t('table.label')}
+        virtualizeOver={AUDIT_VIRTUALIZE_OVER}
+        scrollHeightClass="h-[60vh]"
+      />
+    </div>
   )
 }
