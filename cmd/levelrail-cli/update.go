@@ -192,7 +192,12 @@ func runUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	if err != nil {
 		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("update: %w", err))
 	}
-	return renderUpdate(stdout, stderr, format, *queryFlag, res, func() { printUpdateResult(stdout, res) })
+	return renderUpdate(stdout, stderr, format, *queryFlag, res, func() {
+		if res.Action != cliupdate.ActionUpToDate && res.Action != cliupdate.ActionWouldApply {
+			printUpdateLogo(prog, res.Target, stdout, lookupEnv)
+		}
+		printUpdateResult(stdout, res)
+	})
 }
 
 // runUpdateRollback restores the binary the last update kept. Package manager installs are told

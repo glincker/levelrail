@@ -2987,10 +2987,10 @@ Routes that do not fit an existing group.
 | GET | /api/v1/me/preferences/layout | Public | handleGetMeLayout |
 | PUT | /api/v1/me/preferences/layout | Public | handlePutMeLayout |
 | DELETE | /api/v1/me/preferences/layout | Public | handleDeleteMeLayout |
-| POST | /mcp | Public |  |
-| GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/network-shares/discover | AbilityRoot | handleNASDiscoverPlan |
 | POST | /api/v1/network-shares/discover | AbilityRoot | handleNASDiscover |
+| POST | /mcp | Public |  |
+| GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also

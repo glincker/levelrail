@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/clistyle"
 )
 
 func main() {
@@ -57,7 +58,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if colorDisabled(rawLookupEnv, ciMode) {
 		_ = os.Setenv(envNoColor, "1")
 	}
-	if len(args) > 0 && (args[0] == "--version" || args[0] == "-v") {
+	versionFromFlag = len(args) > 0 && (args[0] == "--version" || args[0] == "-v")
+	if versionFromFlag {
 		args = append([]string{"version"}, args[1:]...)
 	}
 	args, debug := extractDebugFlag(args)
@@ -94,6 +96,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 
 	if len(args) == 0 {
+		printLogo(stderr, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
 		_, _ = fmt.Fprint(stderr, simpleUsage(prog))
 		return exitUsage
 	}
@@ -110,6 +113,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 	switch args[0] {
 	case "-h", "--help":
+		printLogo(stdout, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
 		_, _ = fmt.Fprint(stdout, simpleUsage(prog))
 		return exitOK
 	case "help":
@@ -125,6 +129,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		} else if len(args) > 1 {
 			return runCommandSearch(prog, args[1:], stdout)
 		} else {
+			printLogo(stdout, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
 			_, _ = fmt.Fprint(stdout, simpleUsage(prog))
 		}
 		return exitOK

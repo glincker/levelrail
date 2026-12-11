@@ -7,6 +7,7 @@ import (
 	"runtime/debug"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/clistyle"
 	"github.com/glincker/levelrail/internal/cliupdate"
 	"github.com/glincker/levelrail/internal/version"
 )
@@ -15,6 +16,9 @@ const (
 	unknownBuildInfo = "unknown"
 	shortCommitLen   = 12
 )
+
+// versionFromFlag marks --version and -v, which scripts parse, so they never show the logo.
+var versionFromFlag bool
 
 type cliVersionInfo struct {
 	Version   string `json:"version"`
@@ -57,7 +61,14 @@ func runVersion(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		report.ServerMatches = &matches
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, report, func() { printVersionHuman(stdout, report) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, report, func() {
+		ctx := clistyle.CtxVersion
+		if versionFromFlag {
+			ctx = clistyle.CtxVersionFlg
+		}
+		printLogo(stdout, lookupEnv, clistyle.LogoState{Context: ctx, JSON: jsonOut})
+		printVersionHuman(stdout, report)
+	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}

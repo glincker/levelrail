@@ -115,6 +115,7 @@
 #   LEVELRAIL_HEALTH_WAIT    seconds to wait for the service (default: 60)
 #   LEVELRAIL_CONFIGURE_UFW  set to 1 to allow SSH, 80/tcp, 443/tcp, and 443/udp in
 #                            ufw and enable it if inactive. Off by default.
+#   LEVELRAIL_NO_BANNER      set to 1 to leave the logo out of the final message
 #   LEVELRAIL_DASHBOARD_PORT dashboard/API port (default: 8080). If taken and
 #                            left at its default, the installer picks the
 #                            next free port automatically; set this to pin one.
@@ -226,6 +227,44 @@ warn() { printf 'warning: %s\n' "$*" >&2; }
 fatal() {
 	printf 'error: %s\n' "$*" >&2
 	exit 1
+}
+
+# logo:begin
+# The rows must stay identical to markLines in internal/clistyle/logo.go (tested).
+logo_row1='    ▟██▙'
+logo_row2='  ▟██████▙'
+logo_row3='▟██████████▙'
+
+logo_wanted() {
+	[ -t 1 ] || return 1
+	case "${CI:-}" in '' | 0 | false) ;; *) return 1 ;; esac
+	case "${LEVELRAIL_NO_BANNER:-}" in '' | 0) return 0 ;; esac
+	return 1
+}
+
+# print_mark LABEL draws the three row mark with LABEL beside the middle row.
+print_mark() {
+	r1="$logo_row1" r2="$logo_row2" r3="$logo_row3"
+	case "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" in
+	*[Uu][Tt][Ff]8* | *[Uu][Tt][Ff]-8*) ascii=0 ;;
+	*) ascii=1 ;;
+	esac
+	[ "${TERM:-}" != "linux" ] || ascii=1
+	[ "$ascii" -eq 0 ] || { r1="    /##\\" r2="  /######\\" r3="/##########\\"; }
+	c1="" c2="" off=""
+	if [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != "dumb" ]; then
+		esc="$(printf '\033')"
+		c1="${esc}[96m" c2="${esc}[36m" off="${esc}[0m"
+	fi
+	printf '%s%s%s\n' "$c1" "$r1" "$off"
+	printf '%s%s%s     %s\n' "$c2" "$r2" "$off" "$1"
+	printf '%s%s%s\n' "$c2" "$r3" "$off"
+}
+# logo:end
+
+# headline shows the mark beside the success line, or the plain line when the mark is off.
+headline() {
+	if logo_wanted; then print_mark "$1"; else log "$1"; fi
 }
 
 usage() {
@@ -1873,9 +1912,9 @@ print_coexist_summary() {
 	login="http://127.0.0.1:${DASHBOARD_PORT}"
 	[ -z "$token" ] || login="${login}/login#setup=${token}"
 	host="${PUBLIC_IP:-<server-ip>}"
+	log ""
+	headline "Levelrail ${VERSION} installed and running next to your existing proxy."
 	cat <<EOF
-
-Levelrail ${VERSION} installed and running next to your existing proxy.
 
   Ingress:    http :${HTTP_PORT}, https :${HTTPS_PORT} (point your proxy at these)
   Dashboard:  127.0.0.1:${DASHBOARD_PORT} only, not exposed on the network
@@ -1952,7 +1991,7 @@ print_summary() {
 	fi
 
 	log ""
-	log "Levelrail ${VERSION} installed and running."
+	headline "Levelrail ${VERSION} installed and running."
 	log ""
 	print_nat_hint
 	log "Open the dashboard:"

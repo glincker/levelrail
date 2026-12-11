@@ -10,6 +10,7 @@ const (
 	CtxVersion                       // the version verb
 	CtxVersionFlg                    // --version, never shows
 	CtxUpdateDone                    // after a successful update
+	CtxHelp                          // bare or top level help
 )
 
 // LogoState is everything the decision needs. The caller reads files and env.
@@ -32,7 +33,7 @@ func ShowLogo(s LogoState) (LogoSize, bool) {
 	switch s.Context {
 	case CtxFirstRun:
 		return LogoMedium, !s.FirstRunDone
-	case CtxVersion:
+	case CtxVersion, CtxHelp:
 		return LogoCompact, true
 	case CtxUpdateDone:
 		return LogoCompact, s.CurrentVersion != "" && s.LastLogoShown != s.CurrentVersion
