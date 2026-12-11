@@ -439,6 +439,9 @@ cp_backup.interval
 cp_backup.min_free_mb
 cp_backup.retain
 cp_dr.drill_target_minutes
+cp_standby.interval
+cp_standby.stale_after
+cp_standby.target
 credential_expiry.reminder_interval
 credential_expiry.reminder_windows_days
 credential_expiry.rotation_grace

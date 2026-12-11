@@ -352,6 +352,9 @@ func (rt *Router) handleUpdateStorageDestination(w http.ResponseWriter, r *http.
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if rt.refuseStandbyTargetChange(w, r, existing.ID) {
+		return
+	}
 	if req.AccessKeyID != "" {
 		if rt.backupSecrets == nil {
 			writeError(w, http.StatusNotImplemented, "storage destinations need a master key configured on this control plane")

@@ -206,6 +206,9 @@ func (rt *Router) handleSetRuntimeSetting(w http.ResponseWriter, r *http.Request
 			return
 		}
 	}
+	if key == runtimesettings.KeyCPStandbyTarget && rt.refuseStandbyTargetValue(w, r, req.Value) {
+		return
+	}
 	before, err := rt.runtimeSettings.Get(r.Context(), key)
 	if err != nil {
 		rt.writeSettingError(w, "api: set runtime setting", err)

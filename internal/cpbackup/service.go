@@ -158,6 +158,8 @@ type Service struct {
 	MasterKeyMissing func(ctx context.Context) bool
 	// Replica is the optional continuous replica loop, nil when off.
 	Replica *Replicator
+	// Standby is the second-location copy, off until a target is chosen.
+	Standby *Standby
 
 	backupMu sync.Mutex
 	drillMu  sync.Mutex

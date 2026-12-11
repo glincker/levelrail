@@ -177,6 +177,7 @@ import type sidebarCustomize from '../locales/en/sidebarCustomize.json'
 import type inbox from '../locales/en/inbox.json'
 import type alertRouting from '../locales/en/alertRouting.json'
 import type controlPlaneReplica from '../locales/en/controlPlaneReplica.json'
+import type controlPlaneStandby from '../locales/en/controlPlaneStandby.json'
 import type autoscale from '../locales/en/autoscale.json'
 import type envEditor from '../locales/en/envEditor.json'
 import type envContract from '../locales/en/envContract.json'
@@ -390,6 +391,7 @@ declare module 'i18next' {
       inbox: typeof inbox
       alertRouting: typeof alertRouting
       controlPlaneReplica: typeof controlPlaneReplica
+      controlPlaneStandby: typeof controlPlaneStandby
       autoscale: typeof autoscale
       envEditor: typeof envEditor
       envContract: typeof envContract

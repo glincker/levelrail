@@ -871,6 +871,7 @@ var DispatchedVerbs = []string{
 	"stale",
 	"stand-down",
 	"standalone",
+	"standby",
 	"start",
 	"start-after",
 	"state",

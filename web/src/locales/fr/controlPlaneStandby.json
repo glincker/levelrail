@@ -1,0 +1,22 @@
+{
+  "title": "Copie de secours",
+  "description": "Conserve une copie chiffrée et à jour de la base de données de ce plan de contrôle sur une seconde destination de sauvegarde. La clé maîtresse n’est jamais incluse.",
+  "off": "Désactivée",
+  "not_configured": "Non configurée",
+  "pending": "En attente de la première copie",
+  "fresh": "À jour",
+  "stale": "Périmée",
+  "failed": "En échec",
+  "target": "Destination",
+  "none": "Désactivée",
+  "interval": "Intervalle (par exemple 5m)",
+  "staleAfter": "Périmée après (par exemple 30m)",
+  "save": "Enregistrer",
+  "saved": "Copie de secours enregistrée",
+  "lastSync": "Dernière confirmation à jour : {{age}}",
+  "never": "Pas encore confirmée",
+  "object": "Objet : {{key}} ({{kb}} Ko)",
+  "noTargets": "Ajoutez d’abord une destination de sauvegarde dans Paramètres, Stockage.",
+  "restoreHint": "Restaurez-la avec « restore --from s3://BUCKET/KEY --identity FILE » sur le serveur.",
+  "oldCopies": "Désactiver la copie ou changer de cible ne supprime pas les copies déjà écrites sur l’ancienne cible."
+}

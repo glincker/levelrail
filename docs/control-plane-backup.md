@@ -56,6 +56,20 @@ Snapshots are written to `<data dir>/control-plane-backups/` and named `levelrai
 
 Snapshots sit on the same disk as the database. To survive losing the machine, set up [encrypted off-box backups, key escrow and restore drills](/disaster-recovery), or download snapshots and store them elsewhere.
 
+## Standby copy
+
+A standby copy keeps a current encrypted copy of the control plane database at a second backup target. It is off until you choose a target, and needs an age recipient from the [disaster recovery](/disaster-recovery) settings.
+
+```bash
+levelrail-cli control-plane-backups standby set --target <backup-target-id> --interval 5m
+levelrail-cli control-plane-backups standby show
+levelrail-cli control-plane-backups standby set --off
+```
+
+The same card is under Settings, Control plane backup. Each copy is a consistent snapshot, encrypted before upload, written to two alternating objects under `cp-standby/` so storage does not grow. The master key and key files are never included. The status is `fresh` only after the destination was confirmed to hold the current database, and `stale` or `failed` otherwise. Restore with `levelrail restore --from s3://<bucket>/<object> --identity <file>`, using the object shown in the status. The settings are `cp_standby.target`, `cp_standby.interval` and `cp_standby.stale_after`. Built-in buckets cannot hold the copy, and only root can change or remove a target while it holds it. After a target or recipient change the status is `pending` until both objects are rewritten.
+
+Turning the standby copy off or pointing it at another target does not delete copies already written to the old target. Remove them there if you no longer want them.
+
 ## Automatic snapshots
 
 | Variable | Default | Meaning |

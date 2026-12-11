@@ -660,6 +660,9 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: update backup target: load failed", err, slog.String("id", id))
 		return
 	}
+	if rt.refuseStandbyTargetChange(w, r, id) {
+		return
+	}
 	var req updateBackupTargetRequest
 	if !decodeReq(w, r, &req) {
 		return
@@ -768,6 +771,9 @@ func (rt *Router) retireBackupTarget(w http.ResponseWriter, r *http.Request, id,
 	// A built-in bucket's hidden row goes only with its bucket.
 	if rt.isHiddenTarget(r.Context(), id) {
 		writeError(w, http.StatusNotFound, noun+" not found")
+		return
+	}
+	if rt.refuseStandbyTargetChange(w, r, id) {
 		return
 	}
 	res, err := rt.backupTargets.RetireBackupTarget(r.Context(), id)

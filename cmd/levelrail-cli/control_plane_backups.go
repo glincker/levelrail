@@ -36,6 +36,8 @@ func runControlPlaneBackups(prog string, args []string, stdout, stderr io.Writer
 		return runControlPlaneBackupsList(prog, rest, stdout, stderr, lookupEnv)
 	case "schedule", "run-now", "drill", "escrow", "keys", "restore-plan", "move":
 		return runControlPlaneDR(prog, args[0], args[1:], stdout, stderr, lookupEnv)
+	case "standby":
+		return runControlPlaneStandby(prog, args[1:], stdout, stderr, lookupEnv)
 	case "create":
 		return runControlPlaneBackupsCreate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "download":
@@ -58,6 +60,7 @@ func controlPlaneBackupsUsage(prog string) string {
   %[1]s control-plane-backups download <name> [--out FILE]    save a snapshot (default: raw bytes to stdout)
   %[1]s control-plane-backups verify <name> [flags]           check a snapshot's checksum, integrity and schema (exit 1 if not ok)
   %[1]s control-plane-backups delete <name> [flags]           delete one snapshot
+  %[1]s control-plane-backups standby show|set [flags]        keep a standby copy of the database at a second location
   %[1]s control-plane-backups list --offbox                   list encrypted off-box backups (see "control-plane-backups help-dr")
 
 Snapshots hold the control plane database only, never the master key.

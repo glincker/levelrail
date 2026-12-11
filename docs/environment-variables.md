@@ -1270,6 +1270,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CONTROL_PLANE_BACKUP_MIN_FREE_MB` | [`cp_backup.min_free_mb`](/runtime-settings#data-retention) | `512` |
 | `APP_CONTROL_PLANE_BACKUP_RETAIN` | [`cp_backup.retain`](/runtime-settings#data-retention) | `5` |
 | `APP_CONTROL_PLANE_DR_DRILL_TARGET_MINUTES` | [`cp_dr.drill_target_minutes`](/runtime-settings#data-retention) | `0` |
+| `APP_CONTROL_PLANE_STANDBY_INTERVAL` | [`cp_standby.interval`](/runtime-settings#data-retention) | `5m` |
+| `APP_CONTROL_PLANE_STANDBY_STALE_AFTER` | [`cp_standby.stale_after`](/runtime-settings#data-retention) | `30m` |
+| `APP_CONTROL_PLANE_STANDBY_TARGET` | [`cp_standby.target`](/runtime-settings#data-retention) | empty |
 | `APP_DOCUMENTDB_UPGRADE_BACKUP_MAX_AGE_HOURS` | [`databases.documentdb_upgrade_backup_max_age_hours`](/runtime-settings#data-retention) | `24` |
 | `APP_DATABASE_VOLUME_CHOWN_TIMEOUT` | [`databases.volume_chown_timeout`](/runtime-settings#data-retention) | `2m` |
 | `APP_DISK_AUTO_RECLAIM` | [`disk.auto_reclaim`](/runtime-settings#data-retention) | `false` |

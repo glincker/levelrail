@@ -205,6 +205,7 @@ export const NAMESPACES = [
   'inbox',
   'alertRouting',
   'controlPlaneReplica',
+  'controlPlaneStandby',
   'autoscale',
   'firewall',
   'rules',

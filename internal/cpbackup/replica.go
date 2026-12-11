@@ -66,6 +66,9 @@ type Replicator struct {
 	Svc      *Service
 	DBPath   string
 	Interval time.Duration
+	// TargetID and Prefix are set for the standby copy, which picks its own destination and keys.
+	TargetID string
+	Prefix   string
 
 	mu          sync.Mutex
 	status      ReplicaStatus
@@ -74,6 +77,14 @@ type Replicator struct {
 	pendingFrom time.Time
 	nextSlot    int
 	lastPlain   string
+	lastKey     string
+}
+
+// lastObject is the key and size of the newest upload.
+func (r *Replicator) lastObject() (string, int64) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.lastKey, r.status.LastSizeBytes
 }
 
 // Status returns a copy of the current state.
@@ -88,6 +99,13 @@ func (r *Replicator) Status() ReplicaStatus {
 		st.PendingSince = &t
 	}
 	return st
+}
+
+// forceNext makes the next Tick upload even though nothing changed.
+func (r *Replicator) forceNext() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.lastToken, r.shipped, r.lastPlain, r.pendingFrom = "", "", "", time.Time{}
 }
 
 // changeToken is size and mtime of the database and its WAL: cheap, and any commit moves it.
@@ -182,7 +200,11 @@ func (r *Replicator) ship(ctx context.Context) (size int64, uploaded bool, err e
 	if err != nil {
 		return 0, false, fmt.Errorf("load settings: %w", err)
 	}
-	if !cfg.Enabled || cfg.TargetID == "" || len(cfg.Recipients) == 0 {
+	target, enabled := cfg.TargetID, cfg.Enabled
+	if r.TargetID != "" {
+		target, enabled = r.TargetID, true
+	}
+	if !enabled || target == "" || len(cfg.Recipients) == 0 {
 		return 0, false, ErrNotConfigured
 	}
 	recipients, err := ParseRecipients(s.recipients(cfg))
@@ -193,7 +215,7 @@ func (r *Replicator) ship(ctx context.Context) (size int64, uploaded bool, err e
 	if err != nil {
 		return 0, false, err
 	}
-	bucket, _, err := s.Dest.Open(ctx, cfg.TargetID)
+	bucket, _, err := s.Dest.Open(ctx, target)
 	if err != nil {
 		return 0, false, fmt.Errorf("open destination: %w", err)
 	}
@@ -226,6 +248,9 @@ func (r *Replicator) ship(ctx context.Context) (size int64, uploaded bool, err e
 	slot := replicaSlots[r.nextSlot%2]
 	r.mu.Unlock()
 	key := ReplicaKey(installID, slot)
+	if r.Prefix != "" {
+		key = r.Prefix + "/" + installID + "/slot-" + slot + dataSuffix
+	}
 	m := Manifest{
 		ManifestVersion: formatFor(pl.bundleKind), InstallID: installID, InstanceID: pl.instanceID, Key: key, CreatedAt: s.now().UTC().Truncate(time.Second),
 		BinaryVersion: s.BinaryVersion, SchemaVersion: pl.schemaVersion, MigrationsApplied: pl.migrations,
@@ -240,7 +265,7 @@ func (r *Replicator) ship(ctx context.Context) (size int64, uploaded bool, err e
 	}
 	r.mu.Lock()
 	r.nextSlot++
-	r.lastPlain = plain
+	r.lastPlain, r.lastKey = plain, key
 	r.mu.Unlock()
 	return sl.Size, true, nil
 }

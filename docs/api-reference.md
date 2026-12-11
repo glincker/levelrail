@@ -145,6 +145,8 @@ System endpoints for:
 | GET | /api/v1/system/ups | AbilityRead | handleGetUPS |
 | PUT | /api/v1/system/ups/password | AbilityRoot | handleSetUPSPassword |
 | POST | /api/v1/system/ups/restore | AbilityRoot | handleRestoreUPS |
+| GET | /api/v1/system/control-plane-standby | AbilityRoot | handleGetControlPlaneStandby |
+| PUT | /api/v1/system/control-plane-standby | AbilityRoot | handleSetControlPlaneStandby |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
