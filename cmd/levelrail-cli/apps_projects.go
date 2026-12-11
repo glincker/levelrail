@@ -49,6 +49,8 @@ func runAppsProjects(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsProjectsDatabases(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore-point", "restore-points":
 		return runAppsProjectsRestorePoints(prog, args[1:], stdout, stderr, lookupEnv)
+	case "restore-schedule":
+		return runAppsProjectsRestoreSchedule(prog, args[1:], stdout, stderr, lookupEnv)
 	case "clone":
 		return runAppsProjectsClone(prog, args[1:], stdout, stderr, lookupEnv)
 	case "export":

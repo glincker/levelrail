@@ -1033,6 +1033,10 @@ projects.import_max_concurrent_global
 projects.restore_point_poll_seconds
 projects.restore_point_timeout_seconds
 projects.restore_points_max
+projects.restore_schedule_min_interval_minutes
+projects.restore_schedule_parallel
+projects.restore_schedule_tick_seconds
+projects.restore_schedules
 provider_pool.adoption_history
 provider_pool.call_timeout
 provider_pool.min_refresh_gap

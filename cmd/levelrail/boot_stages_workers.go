@@ -607,6 +607,11 @@ func (s *bootState) startSchedulers() {
 			logger.Error("network opening sweeper stopped", slog.String("error", err.Error()))
 		}
 	}()
+	go func() {
+		if err := apiRouter.RunProjectRestoreScheduler(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("restore point scheduler stopped", slog.String("error", err.Error()))
+		}
+	}()
 	apiRouter.StartPreviewSweeper(ctx, previewSweepInterval(logger))
 	go func() {
 		if err := apiRouter.RunAppRestartScheduler(ctx, api.RestartScheduleTick()); err != nil && !errors.Is(err, context.Canceled) {

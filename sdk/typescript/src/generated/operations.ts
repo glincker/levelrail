@@ -2166,6 +2166,8 @@ export const operations = {
   handleGetRestorePoint: ["GET","/api/v1/projects/{id}/restore-points/{pointId}",0,0],
   handleDeleteRestorePoint: ["DELETE","/api/v1/projects/{id}/restore-points/{pointId}",0,0],
   handleRestoreRestorePoint: ["POST","/api/v1/projects/{id}/restore-points/{pointId}/restore",1,0],
+  handleGetRestoreSchedule: ["GET","/api/v1/projects/{id}/restore-schedule",0,0],
+  handlePutRestoreSchedule: ["PUT","/api/v1/projects/{id}/restore-schedule",1,0],
   handleStartProject: ["POST","/api/v1/projects/{id}/start",1,0],
   handleStopProject: ["POST","/api/v1/projects/{id}/stop",1,0],
   handleGetProjectTopology: ["GET","/api/v1/projects/{id}/topology",0,0],

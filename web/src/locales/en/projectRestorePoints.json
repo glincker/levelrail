@@ -21,5 +21,19 @@
     "partial": "Partial",
     "failed": "Failed",
     "succeeded": "Done"
+  },
+  "schedule": {
+    "title": "Scheduled restore points",
+    "enabled": "Schedule enabled",
+    "interval": "How often",
+    "preset": {
+      "hourly": "Every hour",
+      "daily": "Every day at 03:00",
+      "weekly": "Every Sunday at 03:00"
+    },
+    "keep": "Keep",
+    "save": "Save schedule",
+    "next": "Next run {{when}}",
+    "lastFailed": "Last run failed: {{error}}"
   }
 }

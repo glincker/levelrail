@@ -1311,6 +1311,8 @@ Endpoints for:
 | GET | /api/v1/projects/{id}/restore-points/{pointId} | AbilityRead | handleGetRestorePoint |
 | POST | /api/v1/projects/{id}/restore-points/{pointId}/restore | AbilityRoot | handleRestoreRestorePoint |
 | DELETE | /api/v1/projects/{id}/restore-points/{pointId} | AbilityWriteSensitive | handleDeleteRestorePoint |
+| GET | /api/v1/projects/{id}/restore-schedule | AbilityRead | handleGetRestoreSchedule |
+| PUT | /api/v1/projects/{id}/restore-schedule | AbilityWriteSensitive | handlePutRestoreSchedule |
 
 ## Nodes
 

@@ -21,5 +21,19 @@
     "partial": "Parcial",
     "failed": "Fallido",
     "succeeded": "Hecho"
+  },
+  "schedule": {
+    "title": "Puntos de restauración programados",
+    "enabled": "Programación activa",
+    "interval": "Frecuencia",
+    "preset": {
+      "hourly": "Cada hora",
+      "daily": "Cada día a las 03:00",
+      "weekly": "Cada domingo a las 03:00"
+    },
+    "keep": "Conservar",
+    "save": "Guardar programación",
+    "next": "Próxima ejecución {{when}}",
+    "lastFailed": "La última ejecución falló: {{error}}"
   }
 }

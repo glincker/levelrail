@@ -125,6 +125,10 @@ func (rt *Router) callerAppVisibility(r *http.Request) (canRead func(string) boo
 // callerAppAccess is callerAppVisibility for any ability, so a deploy-only
 // route keeps the stack member rule without demanding read.
 func (rt *Router) callerAppAccess(r *http.Request, ability string) (canRead func(string) bool, filtered bool, err error) {
+	// The worker has no stored principal: it sees exactly the apps of its own project.
+	if sc, ok := systemCallerFrom(r.Context()); ok {
+		return func(app string) bool { return sc.apps[app] }, true, nil
+	}
 	abilities, policies, scope, err := rt.callerScope(r)
 	if err != nil {
 		return nil, false, err

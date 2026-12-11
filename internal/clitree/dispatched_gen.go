@@ -735,6 +735,7 @@ var DispatchedVerbs = []string{
 	"restore-plan",
 	"restore-point",
 	"restore-points",
+	"restore-schedule",
 	"restore-test",
 	"restores",
 	"restrict",

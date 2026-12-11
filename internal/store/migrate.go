@@ -216,6 +216,9 @@ func (db *DB) applyMigration(ctx context.Context, m migration) error {
 	if _, err := tx.ExecContext(ctx, m.sql); err != nil {
 		return fmt.Errorf("run migration sql: %w", err)
 	}
+	if err := addGuardedColumns(ctx, tx, m.version); err != nil {
+		return err
+	}
 
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO schema_migrations (version, name) VALUES (?, ?)`,

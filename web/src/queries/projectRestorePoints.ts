@@ -117,4 +117,49 @@ export function useDeleteRestorePoint(project: string) {
   })
 }
 
+export type RestoreSchedule = {
+  enabled: boolean
+  cron: string
+  keep: number
+  next_run_at?: string
+  last_run_at?: string
+  last_status?: string
+  last_error?: string
+}
+
+const scheduleUrl = (project: string) =>
+  `/api/v1/projects/${encodeURIComponent(project)}/restore-schedule`
+
+export const restoreScheduleKey = (project: string) =>
+  ['restore-schedule', project] as const
+
+export function useRestoreSchedule(project: string) {
+  return useQuery({
+    queryKey: restoreScheduleKey(project),
+    queryFn: async (): Promise<RestoreSchedule> => {
+      const res = await fetch(scheduleUrl(project))
+      if (!res.ok) return fail(res, 'load restore schedule')
+      return (await res.json()) as RestoreSchedule
+    },
+  })
+}
+
+export function useSaveRestoreSchedule(project: string) {
+  return useApiMutation<
+    void,
+    Pick<RestoreSchedule, 'enabled' | 'cron' | 'keep'>
+  >({
+    meta: { errorToast: false },
+    fn: async (body) => {
+      const res = await fetch(scheduleUrl(project), {
+        method: 'PUT',
+        headers: JSON_HEADERS,
+        body: JSON.stringify(body),
+      })
+      if (!res.ok) return fail(res, 'save restore schedule')
+    },
+    invalidate: [restoreScheduleKey(project), restorePointKeys.list(project)],
+  })
+}
+
 // ref: baa07a68dc54

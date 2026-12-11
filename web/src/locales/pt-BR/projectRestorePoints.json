@@ -21,5 +21,19 @@
     "partial": "Parcial",
     "failed": "Falhou",
     "succeeded": "Concluído"
+  },
+  "schedule": {
+    "title": "Pontos de restauração agendados",
+    "enabled": "Agendamento ativo",
+    "interval": "Frequência",
+    "preset": {
+      "hourly": "A cada hora",
+      "daily": "Todo dia às 03:00",
+      "weekly": "Todo domingo às 03:00"
+    },
+    "keep": "Manter",
+    "save": "Salvar agendamento",
+    "next": "Próxima execução {{when}}",
+    "lastFailed": "A última execução falhou: {{error}}"
   }
 }

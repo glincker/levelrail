@@ -364,8 +364,14 @@ func (rt *Router) requireAbilityForResource(required string, resourceFn func(*ht
 // passes or fails, and it still records a rejection (a 403 from the
 // ability check below) the same as it records any other status.
 func (rt *Router) requireAbilityDecided(required string, decide authzDecision, next http.HandlerFunc) http.HandlerFunc {
+	direct := next
 	next = rt.withBranchReadyGate(rt.withTeamGate(required, rt.withDomainClaimCaller(next)))
 	return func(w http.ResponseWriter, r *http.Request) {
+		// A worker's in-process principal never falls through to header based sign-in.
+		if sc, ok := systemCallerFrom(r.Context()); ok {
+			rt.serveSystemCaller(w, r, sc, required, direct)
+			return
+		}
 		if pinned, found, usable := rt.pinnedSessionFor(r); found {
 			if !usable {
 				writeError(w, http.StatusUnauthorized, "session link token revoked or expired")

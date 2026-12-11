@@ -1577,7 +1577,7 @@ Run "levelrail-cli apps previews pr-status <enable|disable> -h" for a verb's own
 
 ## levelrail-cli apps projects
 
-Subcommands: apps, backfill-default-env, create, databases, delete, env-get, env-set, export, get, import, list, rename, restart, restore-point, restore-points, show, start, stop, topology
+Subcommands: apps, backfill-default-env, create, databases, delete, env-get, env-set, export, get, import, list, rename, restart, restore-point, restore-points, restore-schedule, show, start, stop, topology
 
 ```
 Usage:
@@ -1626,6 +1626,16 @@ Subcommands: create, delete, list, restore, show
 error: unknown restore-point command "--help"
 why:   no command with that name
 next:  levelrail-cli restore-point --help
+```
+
+## levelrail-cli apps projects restore-schedule
+
+Subcommands: get, set
+
+```
+Usage:
+  levelrail-cli projects restore-schedule get <project>
+  levelrail-cli projects restore-schedule set <project> --cron EXPR --keep N [--disable]
 ```
 
 ## levelrail-cli apps recently-deleted

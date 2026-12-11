@@ -20,5 +20,19 @@
     "partial": "一部",
     "failed": "失敗",
     "succeeded": "完了"
+  },
+  "schedule": {
+    "title": "定期リストアポイント",
+    "enabled": "スケジュールを有効化",
+    "interval": "頻度",
+    "preset": {
+      "hourly": "毎時",
+      "daily": "毎日 03:00",
+      "weekly": "毎週日曜 03:00"
+    },
+    "keep": "保持数",
+    "save": "スケジュールを保存",
+    "next": "次回実行 {{when}}",
+    "lastFailed": "前回の実行に失敗しました: {{error}}"
   }
 }

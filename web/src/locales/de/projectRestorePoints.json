@@ -21,5 +21,19 @@
     "partial": "Teilweise",
     "failed": "Fehlgeschlagen",
     "succeeded": "Fertig"
+  },
+  "schedule": {
+    "title": "Geplante Wiederherstellungspunkte",
+    "enabled": "Zeitplan aktiv",
+    "interval": "Wie oft",
+    "preset": {
+      "hourly": "Jede Stunde",
+      "daily": "Täglich um 03:00",
+      "weekly": "Sonntags um 03:00"
+    },
+    "keep": "Behalten",
+    "save": "Zeitplan speichern",
+    "next": "Nächster Lauf {{when}}",
+    "lastFailed": "Letzter Lauf fehlgeschlagen: {{error}}"
   }
 }

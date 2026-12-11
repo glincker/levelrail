@@ -76,3 +76,33 @@ func (c *Client) RestoreProjectRestorePoint(ctx context.Context, id, pointID str
 func (c *Client) DeleteProjectRestorePoint(ctx context.Context, id, pointID string) error {
 	return c.do(ctx, http.MethodDelete, restorePointsPath(id)+"/"+PathEscape(pointID), nil, nil)
 }
+
+// ProjectRestoreSchedule is a project's scheduled restore point settings and last run.
+type ProjectRestoreSchedule struct {
+	Enabled    bool   `json:"enabled"`
+	Cron       string `json:"cron"`
+	Keep       int    `json:"keep"`
+	NextRunAt  string `json:"next_run_at,omitempty"`
+	LastRunAt  string `json:"last_run_at,omitempty"`
+	LastStatus string `json:"last_status,omitempty"`
+	LastError  string `json:"last_error,omitempty"`
+}
+
+// PutProjectRestoreScheduleRequest replaces a project's schedule.
+type PutProjectRestoreScheduleRequest struct {
+	Enabled bool   `json:"enabled"`
+	Cron    string `json:"cron"`
+	Keep    int    `json:"keep"`
+}
+
+// GetProjectRestoreSchedule calls GET /api/v1/projects/{id}/restore-schedule.
+func (c *Client) GetProjectRestoreSchedule(ctx context.Context, id string) (ProjectRestoreSchedule, error) {
+	return getJSON[ProjectRestoreSchedule](ctx, c, projectPath(id)+"/restore-schedule")
+}
+
+// PutProjectRestoreSchedule calls PUT /api/v1/projects/{id}/restore-schedule.
+func (c *Client) PutProjectRestoreSchedule(ctx context.Context, id string, req PutProjectRestoreScheduleRequest) (ProjectRestoreSchedule, error) {
+	var out ProjectRestoreSchedule
+	err := c.do(ctx, http.MethodPut, projectPath(id)+"/restore-schedule", req, &out)
+	return out, err
+}

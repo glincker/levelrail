@@ -20,5 +20,19 @@
     "partial": "部分",
     "failed": "失败",
     "succeeded": "完成"
+  },
+  "schedule": {
+    "title": "定时还原点",
+    "enabled": "启用计划",
+    "interval": "频率",
+    "preset": {
+      "hourly": "每小时",
+      "daily": "每天 03:00",
+      "weekly": "每周日 03:00"
+    },
+    "keep": "保留数量",
+    "save": "保存计划",
+    "next": "下次运行 {{when}}",
+    "lastFailed": "上次运行失败：{{error}}"
   }
 }

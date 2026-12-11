@@ -21,5 +21,19 @@
     "partial": "Partiel",
     "failed": "Échec",
     "succeeded": "Terminé"
+  },
+  "schedule": {
+    "title": "Points de restauration planifiés",
+    "enabled": "Planification active",
+    "interval": "Fréquence",
+    "preset": {
+      "hourly": "Toutes les heures",
+      "daily": "Chaque jour à 03:00",
+      "weekly": "Chaque dimanche à 03:00"
+    },
+    "keep": "Conserver",
+    "save": "Enregistrer la planification",
+    "next": "Prochaine exécution {{when}}",
+    "lastFailed": "La dernière exécution a échoué : {{error}}"
   }
 }

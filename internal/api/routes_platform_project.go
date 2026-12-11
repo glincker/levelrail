@@ -51,6 +51,8 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/projects/{id}/restore-points", rt.requireAbility(AbilityRead, rt.handleListRestorePoints))
 	mux.HandleFunc("GET /api/v1/projects/{id}/restore-points/{pointId}", rt.requireAbility(AbilityRead, rt.handleGetRestorePoint))
 	mux.HandleFunc("POST /api/v1/projects/{id}/restore-points/{pointId}/restore", rt.requireAbility(AbilityRoot, rt.handleRestoreRestorePoint))
+	mux.HandleFunc("GET /api/v1/projects/{id}/restore-schedule", rt.requireAbility(AbilityRead, rt.handleGetRestoreSchedule))
+	mux.HandleFunc("PUT /api/v1/projects/{id}/restore-schedule", rt.requireAbility(AbilityWriteSensitive, rt.handlePutRestoreSchedule))
 	mux.HandleFunc("DELETE /api/v1/projects/{id}/restore-points/{pointId}", rt.requireAbility(AbilityWriteSensitive, rt.handleDeleteRestorePoint))
 	mux.HandleFunc("GET /api/v1/projects/{id}/export", rt.requireAbility(AbilityReadSensitive, rt.handleExportProject))
 	// .lrx archive (project_transfer.go): write:sensitive, per-app and secret checks run in the handlers.

@@ -18,6 +18,7 @@ import {
   useRestoreRestorePoint,
   type RestorePoint,
 } from '../../queries/projectRestorePoints'
+import { RestoreScheduleRow } from './RestoreScheduleRow'
 
 function statusVariant(status: string) {
   if (status === 'ready' || status === 'succeeded') return 'success' as const
@@ -50,6 +51,7 @@ export function RestorePointsCard({
         <p className="text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>
       <CardContent className="space-y-3">
+        <RestoreScheduleRow projectId={projectId} />
         <form
           className="flex items-center gap-2"
           onSubmit={(e) => {

@@ -117,6 +117,16 @@ func (rt *Router) loadRestorePointScope(ctx context.Context, d iac.Doer, project
 	return sc, nil
 }
 
+// needsBackup is true when the point must run a volume or database backup, and so needs a target.
+func (sc restorePointScope) needsBackup() bool {
+	for _, a := range sc.apps {
+		if len(toAppVolumeResources(a)) > 0 {
+			return true
+		}
+	}
+	return len(sc.databases) > 0
+}
+
 func (sc restorePointScope) refs(projectID string) []resourceRef {
 	names := make([]string, 0, len(sc.apps))
 	for _, a := range sc.apps {
@@ -179,7 +189,7 @@ func (rt *Router) startRestorePoint(ctx context.Context, d iac.Doer, projectID, 
 	if err != nil {
 		return store.ProjectRestorePoint{}, err
 	}
-	pt := store.ProjectRestorePoint{ID: id, ProjectID: projectID, Label: label, Status: store.RestorePointRunning, CreatedBy: actor, CreatedAt: time.Now().UTC().Format(time.RFC3339), Items: []store.ProjectRestorePointItem{}}
+	pt := store.ProjectRestorePoint{ID: id, ProjectID: projectID, Label: label, Status: store.RestorePointRunning, CreatedBy: manualRestoreActor(actor), CreatedAt: time.Now().UTC().Format(time.RFC3339), Items: []store.ProjectRestorePointItem{}}
 	if err := rt.projectRestorePoints.CreateProjectRestorePoint(ctx, pt); err != nil {
 		return pt, err
 	}
@@ -220,11 +230,7 @@ func (rt *Router) captureItems(ctx context.Context, d iac.Doer, pt store.Project
 	}
 	label := "restore-point:" + pt.ID
 	var target string
-	needBackup := len(sc.databases) > 0
-	for _, a := range sc.apps {
-		needBackup = needBackup || len(toAppVolumeResources(a)) > 0
-	}
-	if needBackup {
+	if sc.needsBackup() {
 		var err error
 		if target, err = rt.pickBackupTarget(ctx, d, targetID); err != nil {
 			record(store.ProjectRestorePointItem{Kind: "database", Name: "backup-target"}, err)
@@ -367,7 +373,9 @@ func (rt *Router) runPinnedBackup(ctx context.Context, d iac.Doer, base, label, 
 // trimRestorePoints drops the oldest points past the cap and unpins what they held.
 func (rt *Router) trimRestorePoints(ctx context.Context, d iac.Doer, projectID string) {
 	keep := rt.runtimeSettings.Limit(ctx, runtimesettings.KeyProjectRestorePointsMax)
-	points, err := rt.projectRestorePoints.ListProjectRestorePoints(ctx, projectID)
+	all, err := rt.projectRestorePoints.ListProjectRestorePoints(ctx, projectID)
+	// Scheduled points have their own retention, so they never push a manual point out.
+	points := slices.DeleteFunc(slices.Clone(all), func(p store.ProjectRestorePoint) bool { return p.CreatedBy == restoreScheduleCreator })
 	if err != nil || len(points) <= keep {
 		return
 	}
@@ -572,7 +580,7 @@ func (rt *Router) restoreSteps(ctx context.Context, d iac.Doer, p store.Project,
 	if err != nil {
 		return err
 	}
-	safety := store.ProjectRestorePoint{ID: safetyID, ProjectID: p.ID, Label: "pre-restore:" + pt.ID, Status: store.RestorePointRunning, CreatedBy: actor, CreatedAt: time.Now().UTC().Format(time.RFC3339)}
+	safety := store.ProjectRestorePoint{ID: safetyID, ProjectID: p.ID, Label: "pre-restore:" + pt.ID, Status: store.RestorePointRunning, CreatedBy: manualRestoreActor(actor), CreatedAt: time.Now().UTC().Format(time.RFC3339)}
 	if err := rt.projectRestorePoints.CreateProjectRestorePoint(bg, safety); err != nil {
 		return err
 	}
@@ -674,4 +682,12 @@ func (rt *Router) initProjectRestorePoints() {
 			}
 		}
 	})
+}
+
+// manualRestoreActor keeps a user or token name from posing as the schedule worker, which retention trusts.
+func manualRestoreActor(actor string) string {
+	if actor == restoreScheduleCreator {
+		return actor + " (user)"
+	}
+	return actor
 }

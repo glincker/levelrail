@@ -178,7 +178,7 @@ var Tree = map[string]*Node{
 		}},
 		"auto-host":         nil,
 		"runtime":           {Subs: map[string]*Node{"show": nil, "set": nil}},
-		"projects":          {Subs: map[string]*Node{"create": nil, "list": nil, "get": nil, "rename": nil, "delete": nil, "stop": nil, "start": nil, "restart": nil, "env-get": nil, "env-set": nil, "topology": nil, "apps": nil, "databases": nil, "export": nil, "import": nil, "show": nil, "backfill-default-env": nil, "restore-point": {Subs: map[string]*Node{"create": nil, "list": nil, "show": nil, "restore": nil, "delete": nil}}, "restore-points": {Subs: map[string]*Node{"create": nil, "list": nil, "show": nil, "restore": nil, "delete": nil}}}},
+		"projects":          {Subs: map[string]*Node{"create": nil, "list": nil, "get": nil, "rename": nil, "delete": nil, "stop": nil, "start": nil, "restart": nil, "env-get": nil, "env-set": nil, "topology": nil, "apps": nil, "databases": nil, "export": nil, "import": nil, "show": nil, "backfill-default-env": nil, "restore-point": {Subs: map[string]*Node{"create": nil, "list": nil, "show": nil, "restore": nil, "delete": nil}}, "restore-points": {Subs: map[string]*Node{"create": nil, "list": nil, "show": nil, "restore": nil, "delete": nil}}, "restore-schedule": {Subs: map[string]*Node{"get": nil, "set": nil}}}},
 		"environments":      {Subs: map[string]*Node{"create": nil, "list": nil, "update": nil, "delete": nil, "env-get": nil, "env-set": nil, "env-diff": nil, "clone-preview": nil, "clone": nil, "set-default": nil}},
 		"set-environment":   nil,
 		"move-env":          nil,

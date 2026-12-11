@@ -12,6 +12,7 @@ import (
 var agentRefusedReads = routeSet(
 	"GET /api/v1/status-page/subscribers",
 	"GET /api/v1/status-page/subscribers/export",
+	"GET /api/v1/agents/{id}/budget",
 	"GET /api/v1/analysis/reports/{id}",
 	"GET /api/v1/apps-deploy-attempts",
 	"GET /api/v1/apps-metrics",
@@ -86,6 +87,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/projects/{id}/env/usage",
 	"GET /api/v1/projects/{id}/environments/compare",
 	"GET /api/v1/projects/{id}/export",
+	"GET /api/v1/projects/{id}/restore-schedule",
 	"GET /api/v1/projects/{id}/restore-points",
 	"GET /api/v1/projects/{id}/restore-points/{pointId}",
 	"GET /api/v1/registry-credentials/{id}/dockerhub",
