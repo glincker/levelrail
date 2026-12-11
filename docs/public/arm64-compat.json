@@ -2,14 +2,14 @@
   "generated_at": "2026-12-10T03:16:46Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 661,
-    "images": 711,
+    "templates": 662,
+    "images": 712,
     "arm64_yes": 409,
     "arm64_no": 15,
-    "arm64_unknown": 237,
+    "arm64_unknown": 238,
     "image_arm64_yes": 453,
     "image_arm64_no": 15,
-    "image_arm64_unknown": 243
+    "image_arm64_unknown": 244
   },
   "templates": [
     {
@@ -9673,6 +9673,20 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "papra",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "ghcr.io/papra-hq/papra:26.7.1-rootless",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
         }
       ]
     },

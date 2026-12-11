@@ -25,7 +25,7 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (661 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (662 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
@@ -43,7 +43,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (661 en
 | [IoT](#iot) | 3 |
 | [Media](#media) | 61 |
 | [Monitoring](#monitoring) | 54 |
-| [Productivity](#productivity) | 103 |
+| [Productivity](#productivity) | 104 |
 | [Security](#security) | 29 |
 | [Starter Kits](#starter-kits) | 7 |
 | [Storage](#storage) | 24 |
@@ -673,6 +673,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Outline](https://docs.getoutline.com) | A fast, structured team wiki and knowledge base with real-time collaborative editing. | `outline` |  |
 | [PairDrop](https://github.com/schlagmichdoch/PairDrop) | An AirDrop-style app for sending files and messages between devices on the same network, from any browser. | `pairdrop` |  |
 | [Paperless-ngx](https://docs.paperless-ngx.com) | Scan, index, and archive your paper documents into a searchable digital library. | `paperless-ngx` |  |
+| [Papra](https://docs.papra.app/self-hosting/using-docker) | A document archive that stores, tags and searches your files. Runs in one container with SQLite. Create the first account on the sign up page. | `papra` |  |
 | [Penpot](https://help.penpot.app) | An open-source design and prototyping platform, a self-hosted alternative to Figma. | `penpot` |  |
 | [Pinry](https://docs.getpinry.com/) | A tiling image board for saving and sharing pins, self hosted. | `pinry` |  |
 | [Plane](https://docs.plane.so/self-hosting/methods/docker-compose) | An open-source project management tool for tracking issues and cycles, an alternative to Linear and Jira. | `plane` |  |

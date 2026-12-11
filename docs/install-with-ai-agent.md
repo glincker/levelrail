@@ -20,7 +20,8 @@ Paste this into your agent. Replace the address.
 ```text
 SSH to root@203.0.113.10 and install Levelrail:
 curl -fsSL https://levelrail.com/install.sh | sudo sh
-Print the dashboard setup link it shows and tell me. I choose the admin password myself.
+Tell me the dashboard address it prints. The setup token is a secret, so do not read it:
+I will run `sudo APP_DATA_DIR=/var/lib/levelrail-data levelrail setup-token` myself and choose the password.
 Do not write any token or password to a file or into this chat.
 Then run `levelrail-cli doctor` on the server and report anything that fails.
 ```

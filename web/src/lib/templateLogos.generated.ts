@@ -601,6 +601,7 @@ export const MISSING_TEMPLATE_LOGOS: readonly string[] = [
   'otel-lgtm',
   'palworld',
   'paperless-ai',
+  'papra',
   'paradedb',
   'pgweb',
   'phpipam',
