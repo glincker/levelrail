@@ -46,6 +46,12 @@ func (rt *Router) notifyApprovalRequested(ctx context.Context, a store.DeployApp
 		if !c.Enabled || (!c.InteractiveApprovals && !push) || (push && pushed[c.ProjectID]) {
 			continue
 		}
+		if ok, err := rt.channelServesApproval(ctx, c.ProjectID, a); err != nil {
+			rt.logger.Error("api: resolve approval channel scope failed", slog.String("channel_id", c.ID), slog.String("approval_id", a.ID), slog.String("error", err.Error()))
+			continue
+		} else if !ok {
+			continue
+		}
 		pushed[c.ProjectID] = pushed[c.ProjectID] || push
 		if c.Kind == alerting.NotifyEmail {
 			rt.emailApprovalRequest(ctx, c, a)
@@ -59,6 +65,24 @@ func (rt *Router) notifyApprovalRequested(ctx context.Context, a store.DeployApp
 				slog.String("channel_id", c.ID), slog.String("approval_id", a.ID), slog.String("error", err.Error()))
 		}
 	}
+}
+
+// channelServesApproval reports whether a channel of projectID may see and
+// decide a. A project channel needs every owner of the target in that project.
+func (rt *Router) channelServesApproval(ctx context.Context, projectID string, a store.DeployApproval) (bool, error) {
+	if projectID == "" {
+		return true, nil
+	}
+	owners, err := rt.ownersForResource(ctx, approvalResourcePrefix(a), a.ServiceName)
+	if err != nil {
+		return false, err
+	}
+	for _, o := range owners {
+		if o.owner == nil || o.owner.ProjectID != projectID {
+			return false, nil
+		}
+	}
+	return len(owners) > 0, nil
 }
 
 // emailApprovalRequest sends the deploy_approval template to an email channel, best effort.

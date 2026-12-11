@@ -371,6 +371,10 @@ func discordUpdateMessage(content string) map[string]any {
 // the caller posts back, never an HTTP status: neither platform's
 // response reaches the original requester.
 func (rt *Router) decideChatApproval(ctx context.Context, approve bool, approvalID, channelID, deciderName string) string {
+	// Scope is checked first so another project's channel learns nothing about the approval.
+	if !rt.chatChannelMayDecide(ctx, approvalID, channelID) {
+		return "deploy approval not found"
+	}
 	a, err := rt.loadDecidableApprovalAs(ctx, approvalID, chatApprovalActorType, channelID)
 	if err != nil {
 		return err.Error()
@@ -389,4 +393,20 @@ func (rt *Router) decideChatApproval(ctx context.Context, approve bool, approval
 		return "Could not deny: " + err.Error()
 	}
 	return fmt.Sprintf("Denied by %s. %s was not deployed.", deciderName, resource.ServiceName)
+}
+
+// chatChannelMayDecide fails closed on any lookup error.
+func (rt *Router) chatChannelMayDecide(ctx context.Context, approvalID, channelID string) bool {
+	a, err := rt.deployApprovals.GetDeployApproval(ctx, approvalID)
+	if err == nil {
+		var channel *alerting.NotificationChannel
+		if channel, err = rt.notificationChannels.GetNotificationChannel(ctx, channelID); err == nil {
+			var ok bool
+			if ok, err = rt.channelServesApproval(ctx, channel.ProjectID, a); err == nil {
+				return ok
+			}
+		}
+	}
+	rt.logger.Warn("api: chat interaction: approval scope check failed", slog.String("channel_id", channelID), slog.String("error", err.Error()))
+	return false
 }
