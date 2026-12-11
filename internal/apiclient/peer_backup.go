@@ -39,9 +39,7 @@ func (c *Client) PairPeerBackupTarget(ctx context.Context, name, code string) (B
 
 // ListPeerBackupClients calls GET /api/v1/peer-backups/clients.
 func (c *Client) ListPeerBackupClients(ctx context.Context) ([]PeerBackupClient, error) {
-	var out []PeerBackupClient
-	err := c.do(ctx, http.MethodGet, peerBackupsPath+"/clients", nil, &out)
-	return out, err
+	return getJSON[[]PeerBackupClient](ctx, c, peerBackupsPath+"/clients")
 }
 
 // RevokePeerBackupClient calls DELETE /api/v1/peer-backups/clients/{id}.
