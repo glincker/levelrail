@@ -794,3 +794,41 @@ func TestLocalBackupStatus(t *testing.T) {
 		t.Fatalf("missing keep: %v", got)
 	}
 }
+
+func TestHandleCreateBackupTarget_Share(t *testing.T) {
+	t.Parallel()
+	setter := &fakeBackupSecretsSetter{}
+	rt, db := newTestRouterWithBackupSecrets(t, setter)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveNetworkShare(context.Background(), store.NetworkShare{ID: "ns_1", Name: "nas", Protocol: "nfs", Host: "nas.lan", RemotePath: "/volume1/backups"}); err != nil {
+		t.Fatalf("create share: %v", err)
+	}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/backup-targets", `{"name":"nas","provider":"share","share_id":"nas","bucket":"levelrail"}`))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var got backupTargetResource
+	if err := json.NewDecoder(rec.Body).Decode(&got); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if got.Provider != "share" || got.ShareID != "ns_1" || got.Bucket != "levelrail" || got.Endpoint != "" {
+		t.Errorf("response = %+v", got)
+	}
+	if len(setter.calls) != 0 {
+		t.Errorf("secrets stored for a share target: %d", len(setter.calls))
+	}
+
+	for _, body := range []string{
+		`{"name":"x","provider":"share","share_id":"missing"}`,
+		`{"name":"x","provider":"share","share_id":"nas","bucket":"../etc"}`,
+		`{"name":"x","provider":"custom","endpoint":"share://ns_1","region":"r","bucket":"b","access_key_id":"a","secret_access_key":"s"}`,
+	} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/backup-targets", body))
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("body %s: status = %d, want 400, got %s", body, rec.Code, rec.Body.String())
+		}
+	}
+}

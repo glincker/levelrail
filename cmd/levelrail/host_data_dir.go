@@ -14,7 +14,7 @@ const (
 
 var hostCommands = map[string]bool{
 	"setup-token": true, "recover-admin": true, "approve-signin": true, "emergency-token": true,
-	"access-policy-reset": true, "emergency-unlock": true, "restore-db": true, "wrap-master-key": true, "restore-snapshot": true, "restore": true, "enable-https": true,
+	"access-policy-reset": true, "emergency-unlock": true, "restore-db": true, "wrap-master-key": true, "restore-snapshot": true, "restore": true, "rebuild": true, "enable-https": true,
 	"self-upgrade": true, "rollback": true, "restore-point": true, "security": true,
 }
 

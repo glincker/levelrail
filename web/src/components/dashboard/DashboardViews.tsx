@@ -17,7 +17,6 @@ import { DashboardTabBar } from './DashboardTabBar'
 import { ManageMenu } from './ManageMenu'
 import { ImportBoardDialog } from './ImportBoardDialog'
 import { NewDashboardDialog } from './NewDashboardDialog'
-import { PackSuggestion } from './PackSuggestion'
 import { RenameBoardDialog } from './RenameBoardDialog'
 import { useBoardActions } from './useBoardActions'
 
@@ -32,6 +31,10 @@ const DashboardView = lazy(() =>
 )
 const MetricsView = lazy(() =>
   import('./MetricsView').then((m) => ({ default: m.MetricsView })),
+)
+// Renders nothing until there is a suggestion, so it stays off the route chunk.
+const PackSuggestion = lazy(() =>
+  import('./PackSuggestion').then((m) => ({ default: m.PackSuggestion })),
 )
 
 /** Tab bar plus the active view: Start (passed in), the built-in Metrics, or a saved board. Only the shown tab mounts, so hidden boards fetch nothing. */
@@ -168,10 +171,12 @@ export function DashboardViews({
           />
         }
       />
-      <PackSuggestion
-        busy={actions.busy}
-        onAdd={(doc) => actions.create(doc)}
-      />
+      <Suspense fallback={null}>
+        <PackSuggestion
+          busy={actions.busy}
+          onAdd={(doc) => actions.create(doc)}
+        />
+      </Suspense>
       <div
         role="tabpanel"
         id="dashboard-tabpanel"

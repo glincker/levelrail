@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2754 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2762 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -407,6 +407,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/log-pipeline", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetLogPipeline", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/log-pipeline", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetLogPipeline", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/log-pipeline/preview", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePreviewLogPipeline", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/login-gate", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppLoginGate", Description: "Handles GET .../login-gate, including inherited state."},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/login-gate", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppLoginGate", Description: "Handles PUT .../login-gate."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/maintenance", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleClearAppMaintenance", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/maintenance", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppMaintenance", Description: "Maintenance mode: GET is AbilityRead, matching the auth routes' own passive-visibility tier. PUT/DELETE are AbilityDeploy, not AbilityRoot: this changes an app's runtime routing behavior, the same \"app lifecycle\" tier POST .../stop and .../start already use, not a credential-bearing change like basic auth."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/maintenance", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppMaintenance", Description: ""},
@@ -1979,6 +1981,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/me/preferences/appearance", Ability: "Public", Group: "Other", Handler: "handleDeleteMePreferenceAppearance", Description: ""},
 	{Method: "GET", Path: "/api/v1/me/preferences/appearance", Ability: "Public", Group: "Other", Handler: "handleGetMePreferenceAppearance", Description: ""},
 	{Method: "PUT", Path: "/api/v1/me/preferences/appearance", Ability: "Public", Group: "Other", Handler: "handlePutMePreferenceAppearance", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/me/preferences/layout", Ability: "Public", Group: "Other", Handler: "handleDeleteMeLayout", Description: "Drops your saved layout so the mode's layout applies."},
+	{Method: "GET", Path: "/api/v1/me/preferences/layout", Ability: "Public", Group: "Other", Handler: "handleGetMeLayout", Description: "Returns your own saved layout, or null."},
+	{Method: "PUT", Path: "/api/v1/me/preferences/layout", Ability: "Public", Group: "Other", Handler: "handlePutMeLayout", Description: "Saves your layout; the body is the layout document."},
 	{Method: "DELETE", Path: "/api/v1/me/preferences/ui-mode", Ability: "Public", Group: "Other", Handler: "handleDeleteMeUIMode", Description: ""},
 	{Method: "GET", Path: "/api/v1/me/preferences/ui-mode", Ability: "Public", Group: "Other", Handler: "handleGetMeUIMode", Description: ""},
 	{Method: "PUT", Path: "/api/v1/me/preferences/ui-mode", Ability: "Public", Group: "Other", Handler: "handlePutMeUIMode", Description: ""},
@@ -2075,6 +2080,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/monitors/{id}/rotate-token", Ability: "AbilityWrite", Group: "Other", Handler: "handleRotateHeartbeat", Description: "Replace a heartbeat monitor's secret ping URL; the old one stops working at once and the new one is shown once."},
 	{Method: "GET", Path: "/api/v1/network-shares", Ability: "AbilityRead", Group: "Other", Handler: "handleListNetworkShares", Description: "Network shares (network_shares.go): an NFS/CIFS export mountable as a Docker local-driver volume. Same ability tiers as registry credentials just above: POST/PUT/DELETE handle a live CIFS password, test is a read-only reachability dial."},
 	{Method: "POST", Path: "/api/v1/network-shares", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleCreateNetworkShare", Description: ""},
+	{Method: "GET", Path: "/api/v1/network-shares/discover", Ability: "AbilityRoot", Group: "Other", Handler: "handleNASDiscoverPlan", Description: "Reports which private subnets a network scan would cover."},
+	{Method: "POST", Path: "/api/v1/network-shares/discover", Ability: "AbilityRoot", Group: "Other", Handler: "handleNASDiscover", Description: "Scans those subnets for NAS and Docker hosts, one scan at a time, storing nothing."},
 	{Method: "DELETE", Path: "/api/v1/network-shares/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleDeleteNetworkShare", Description: ""},
 	{Method: "GET", Path: "/api/v1/network-shares/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetNetworkShare", Description: ""},
 	{Method: "PUT", Path: "/api/v1/network-shares/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleUpdateNetworkShare", Description: ""},
@@ -2556,6 +2563,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/backup-targets/{id}/drill", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDrillBackupTarget", Description: ""},
 	{Method: "GET", Path: "/api/v1/backup-targets/{id}/encryption", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleGetBackupTargetEncryption", Description: ""},
 	{Method: "PUT", Path: "/api/v1/backup-targets/{id}/encryption", Ability: "AbilityRoot", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleSetBackupTargetEncryption", Description: ""},
+	{Method: "PUT", Path: "/api/v1/backup-targets/{id}/incremental-volumes", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleSetBackupTargetIncremental", Description: "Turns encrypted, deduplicated volume backups on or off for a target."},
 	{Method: "POST", Path: "/api/v1/backup-targets/{id}/probe", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleProbeBackupTarget", Description: ""},
 	{Method: "POST", Path: "/api/v1/backup-targets/{id}/test", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleTestBackupTarget", Description: ""},
 	{Method: "GET", Path: "/api/v1/domains", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleListDomains", Description: "Domains (centralized cross-app list, web/src/routes/domains): every service_domains row, AbilityRead like GET /api/v1/apps, no new ability tier: this is the same data DomainEditor already exposes per-app, aggregated across every app in one read-only call."},

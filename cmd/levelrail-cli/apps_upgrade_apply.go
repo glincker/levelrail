@@ -16,11 +16,12 @@ func runAppsUpgrade(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps upgrade", "print the result as JSON to stdout and nothing else", stderr)
 	yes := fs.Bool("yes", false, "apply the upgrade; without it only the plan is shown")
 	acceptCaps := fs.Bool("accept-capabilities", false, "accept the Linux capabilities the upgrade adds, as listed in the plan")
+	restoreData := fs.Bool("restore-data", false, "if the upgrade is rolled back, also restore the volumes from the snapshot taken before it (overwrites data, needs root)")
 	noWait := fs.Bool("no-wait", false, "return once the upgrade is started instead of following it")
 	interval := fs.Duration("interval", 5*time.Second, "how often to poll the upgrade while following it")
 	waitMax := fs.Duration("wait-timeout", 15*time.Minute, "stop following after this long")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps upgrade <app-name> --yes [--no-wait] [--interval D] [--wait-timeout D] [flags]\n\nApplies the current catalog template to an app deployed from one. It refuses\non blockers and when the app volumes have no fresh backup, deploys the new\nspec, watches the release and rolls back on a crash loop or failed deploy.\nWithout --yes it prints the plan and changes nothing.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps upgrade <app-name> --yes [--restore-data] [--no-wait] [--interval D] [--wait-timeout D] [flags]\n\nApplies the current catalog template to an app deployed from one. It refuses\non blockers, snapshots the app volumes first (refusing when there is no\nsnapshot or fresh backup), deploys the new\nspec, watches the release and rolls back on a crash loop or failed deploy.\nWithout --yes it prints the plan and changes nothing.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps upgrade", "app name"}, lookupEnv)
@@ -46,7 +47,7 @@ func runAppsUpgrade(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		accepted = plan.AddedCapabilities
 	}
-	run, err := client.ApplyTemplateUpgrade(ctx, name, true, accepted)
+	run, err := client.ApplyTemplateUpgrade(ctx, name, true, accepted, *restoreData)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrade app %q: %w", name, err))
 	}

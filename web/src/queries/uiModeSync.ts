@@ -1,13 +1,13 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
-import { isUiMode, type UiMode } from '../lib/uiMode'
+import { isStoredMode } from '../lib/usage/modes'
 
 // Per-user mode override: internal/api/me_ui_mode.go.
 const ENDPOINT = '/api/v1/me/preferences/ui-mode'
 
 /** available is false when the server has no store or refuses the caller; the local cache then stands alone. */
 export type ServerUiMode =
-  { available: false } | { available: true; mode: UiMode | null }
+  { available: false } | { available: true; mode: string | null }
 
 async function failure(res: Response): Promise<ApiError> {
   const body = (await res.json().catch(() => null)) as { error?: string } | null
@@ -26,11 +26,11 @@ export async function fetchServerUiMode(): Promise<ServerUiMode> {
   const body = (await res.json()) as { mode?: unknown } | null
   return {
     available: true,
-    mode: isUiMode(body?.mode) ? body.mode : null,
+    mode: isStoredMode(body?.mode) ? body.mode : null,
   }
 }
 
-export async function putServerUiMode(mode: UiMode): Promise<void> {
+export async function putServerUiMode(mode: string): Promise<void> {
   const res = await fetch(ENDPOINT, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },

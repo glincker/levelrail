@@ -25,6 +25,7 @@ import (
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/deployurls"
+	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/footprint"
@@ -32,6 +33,8 @@ import (
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/napmem"
 	"github.com/glincker/levelrail/internal/objectstore"
+	"github.com/glincker/levelrail/internal/reconcile"
+	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/scheduledeploy"
 	"github.com/glincker/levelrail/internal/scheduledtask"
@@ -186,7 +189,9 @@ func (s *bootState) startAlerting() {
 		db, nodeCPUThreshold(logger), nodeMemoryThreshold(logger), db, apiRouter, domainHealthCheckInterval(logger),
 		db, backupMissingGracePeriod(logger), alertingNewNotifier, logger)
 	appHealth := alerting.NewAppHealthTracker()
-	alertingEngine.SetAppHealth(alerting.WithFailedWakes(appHealth, db))
+	alertingEngine.SetAppHealth(alerting.WithCauses(alerting.WithFailedWakes(appHealth, db), func(c context.Context, service string) ([]reconcile.Condition, error) {
+		return db.GetConditions(c, application.ControllerName(service))
+	}, diagnose.AlertCause))
 	canary.SetDefaultSignals(alerting.NewCanarySignals(appHealth, alertingDB))
 	s.liveness().SetObserver(func(container, service string, unhealthy bool, failures int, at time.Time) {
 		appHealth.Record(container, service, unhealthy, failures, at)
@@ -392,6 +397,7 @@ func (s *bootState) startSchedulers() {
 		scheduler.Verifier = backupVerifyRunner
 		scheduler.Policies, scheduler.GFS = db, db
 		scheduler.Tombstones = db
+		attachVolumeProtection(scheduler, s.apiRouter, db, backupRunner, logger)
 		scheduler.DefaultRetentionHours = func(ctx context.Context) int {
 			return s.apiRouter.RuntimeSettings().Int(ctx, runtimesettings.KeyBackupDefaultRetentionHours)
 		}

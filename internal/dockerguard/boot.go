@@ -20,6 +20,8 @@ type BootConfig struct {
 	DataDir string
 	// ExtraProtected are further host paths no bind may cover.
 	ExtraProtected []string
+	// ManagedRepoRoot is the local backup root whose restic repositories the backup runner may bind.
+	ManagedRepoRoot func() string
 	// ResolveSymlinks is false when this process does not share the
 	// daemon's view of the host filesystem.
 	ResolveSymlinks bool
@@ -136,6 +138,10 @@ func start(ctx context.Context, cfg BootConfig, lookup func(string) (string, boo
 	policy := PolicyFromHardening(hardening, tunables, append([]string{cfg.DataDir}, cfg.ExtraProtected...)...)
 	policy.ResolveSymlinks = cfg.ResolveSymlinks
 	policy.GrantSocketDir = GrantSocketDir(cfg.DataDir)
+	if abs, err := filepath.Abs(cfg.DataDir); err == nil {
+		policy.DataDir = abs
+	}
+	policy.ManagedRepoRoot = cfg.ManagedRepoRoot
 	g := New(Config{Mode: mode, Upstream: upstream, Policy: policy, Grants: grants, Tunables: tunables, Sink: cfg.Sink, Logger: logger})
 	return Listen(ctx, g, socket)
 }

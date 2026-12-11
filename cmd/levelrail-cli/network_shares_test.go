@@ -143,3 +143,20 @@ func TestRun_NetworkSharesTest_OK(t *testing.T) {
 		t.Errorf("stdout = %q, want confirmation", stdout)
 	}
 }
+
+func TestRun_NetworkSharesDiscover(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/api/v1/network-shares/discover" {
+			t.Errorf("request = %s %s", r.Method, r.URL.Path)
+		}
+		_, _ = w.Write([]byte(`{"subnets":["192.168.1.0/24"],"hosts":[{"ip":"192.168.1.9","vendor":"synology","services":["smb","docker-api"]}]}`))
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"network-shares", "discover", "--api-url", srv.URL})
+	for _, want := range []string{"192.168.1.0/24", "synology", "smb,docker-api", "warning"} {
+		if !strings.Contains(stdout, want) {
+			t.Errorf("stdout = %q, missing %q", stdout, want)
+		}
+	}
+}

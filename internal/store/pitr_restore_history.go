@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 )
 
 // ErrPITRRestoreHistoryNotFound is returned by FinishPITRRestoreHistory
@@ -92,8 +93,16 @@ func (db *DB) FinishPITRRestoreHistory(ctx context.Context, id, status, errMsg, 
 }
 
 // ListPITRRestoreHistory returns every PITR restore attempt for
-// databaseName, newest first.
+// databaseName, newest first, leaving out an earlier database's attempts.
 func (db *DB) ListPITRRestoreHistory(ctx context.Context, databaseName string) ([]PITRRestoreHistory, error) {
+	live, err := db.liveDatabase(ctx, databaseName)
+	if err != nil {
+		return nil, fmt.Errorf("store: list pitr restore history for %q: %w", databaseName, err)
+	}
+	var since time.Time
+	if live != nil {
+		since, _ = time.Parse(time.RFC3339, live.CreatedAt)
+	}
 	rows, err := db.QueryContext(ctx, `
 		SELECT id, database_name, base_backup_history_id, target_timestamp, status, error, started_at, finished_at
 		FROM pitr_restore_history
@@ -113,7 +122,9 @@ func (db *DB) ListPITRRestoreHistory(ctx context.Context, databaseName string) (
 		if err := rows.Scan(&h.ID, &h.DatabaseName, &h.BaseBackupHistoryID, &h.TargetTimestamp, &h.Status, &h.Error, &h.StartedAt, &h.FinishedAt); err != nil {
 			return nil, fmt.Errorf("scan pitr restore history row: %w", err)
 		}
-		out = append(out, h)
+		if at, perr := time.Parse(time.RFC3339, h.StartedAt); perr != nil || !at.Before(since.Truncate(time.Second)) {
+			out = append(out, h)
+		}
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("store: iterate pitr restore history rows: %w", err)

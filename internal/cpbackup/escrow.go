@@ -26,6 +26,9 @@ var ErrEscrowSameBucket = errors.New("the escrow destination is the same bucket 
 // Bundles made before it was added do not have it.
 const BackupKeyFile = "backup-encryption.key"
 
+// ResticKeysFile holds the incremental volume backup repository passwords, one per destination.
+const ResticKeysFile = "restic-keys.json"
+
 // EscrowPayload is what an escrow bundle decrypts to.
 type EscrowPayload struct {
 	Version       int       `json:"version"`
@@ -73,6 +76,8 @@ backup key (backup-encryption.key), encrypted to the age recipients you
 configured. The database backups are useless without the master key (every
 stored secret is unreadable), without the agent CA key every node agent must be
 re-enrolled, and without the backup key no app data backup can be restored.
+restic-keys.json, when present, holds the password of each incremental volume
+backup repository (<destination path>/restic-volumes).
 
 To recover on a new machine:
   1. Decrypt this bundle with an identity that matches one of its recipients:

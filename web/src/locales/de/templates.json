@@ -111,6 +111,10 @@
       "clear": "Filter zurücksetzen",
       "catalogTitle": "Der Katalog ist leer",
       "catalogDescription": "Derzeit sind keine Vorlagen verfügbar. Sie können einen neuen Dienst von Grund auf starten."
+    },
+    "suggested": {
+      "title": "Für dich vorgeschlagen",
+      "subtitle": "Passend zu deiner Nutzung von Levelrail"
     }
   },
   "requirements": {

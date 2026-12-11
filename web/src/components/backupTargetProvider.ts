@@ -11,4 +11,5 @@ export const PROVIDER_LABEL: Record<BackupProvider, string> = {
   custom: 'S3 compatible',
   local: 'Local directory',
   sftp: 'SFTP',
+  share: 'NAS share',
 }

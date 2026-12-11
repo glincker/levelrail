@@ -640,6 +640,16 @@
           "label": "Clave de host",
           "help": "Clave del servidor fijada. Compara su huella con la del propietario del servidor."
         }
+      },
+      "share": {
+        "share_id": {
+          "label": "Recurso compartido",
+          "help": "Recurso NFS o SMB registrado donde se guardan las copias."
+        },
+        "folder": {
+          "label": "Carpeta",
+          "help": "Carpeta dentro del recurso. Vacío usa la raíz."
+        }
       }
     }
   },
@@ -792,5 +802,46 @@
     "unprotected_other": "{{count}} recursos no tienen copia",
     "targetsHint": "Defina los objetivos en ajustes: backups.target_rpo_hours y backups.target_rto_minutes.",
     "loadFailed": "No se pudo cargar la postura de recuperación."
+  },
+  "repositoryCheckFailed": "Falló la comprobación del repositorio de copias en {{name}}: {{error}}",
+  "nasTarget": {
+    "title": "Configurar el NAS",
+    "otherBrand": "Otro NAS",
+    "chooseShare": "Elige un recurso",
+    "noShares": "Aún no hay recursos compartidos registrados.",
+    "addShare": "Añadir un recurso compartido",
+    "testShare": "Probar recurso",
+    "shareOk": "El servidor responde en el puerto del recurso.",
+    "smbWarning": "Los repositorios restic son más seguros en NFS o SFTP que en SMB. Usa un usuario dedicado del NAS: su contraseña queda en las opciones del volumen de Docker.",
+    "sftpHint": "¿Sin recurso compartido? Elige SFTP y apunta al NAS.",
+    "testOk": "Se escribió un archivo de prueba en \"{{name}}\", se leyó y se eliminó.",
+    "testFailed": "Se guardó \"{{name}}\", pero la prueba falló: {{error}}",
+    "steps": {
+      "synology": {
+        "one": "Panel de control, Servicios de archivos: activa NFS, SMB o SFTP.",
+        "two": "Crea una carpeta compartida para copias y un usuario dedicado con lectura y escritura.",
+        "three": "NFS: añade en la carpeta una regla para este servidor y asigna todos los usuarios a admin."
+      },
+      "truenas": {
+        "one": "Crea un dataset para las copias.",
+        "two": "Añade un recurso NFS o SMB, o activa el servicio SSH para SFTP.",
+        "three": "NFS: permite solo este servidor y asigna todos los usuarios al propietario del dataset."
+      },
+      "unraid": {
+        "one": "Añade en Shares un recurso para las copias.",
+        "two": "Activa NFS o SMB en Settings y permite este servidor en la regla de exportación.",
+        "three": "Para SFTP, activa SSH y usa un usuario con acceso al recurso."
+      },
+      "qnap": {
+        "one": "Panel de control, Servicios de red y archivos: activa NFS, SMB o SFTP.",
+        "two": "Crea una carpeta compartida y un usuario dedicado.",
+        "three": "NFS: da a este servidor lectura y escritura en la carpeta."
+      },
+      "other": {
+        "one": "Exporta una carpeta por NFS o SMB, o activa SFTP.",
+        "two": "Da lectura y escritura a un usuario dedicado.",
+        "three": "Regístrala como recurso compartido y pruébala."
+      }
+    }
   }
 }

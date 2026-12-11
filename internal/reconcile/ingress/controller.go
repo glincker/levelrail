@@ -1160,8 +1160,13 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		routes = append(routes, svcRoutes...)
 	}
 
+	gatedApps, err := c.loginGatedApps(ctx)
+	if err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list login gated apps: %w", err)
+	}
 	standalonePlan, err := c.standaloneRoutes(ctx, services, readyByService, claimedHosts, domainFeatures{
-		auth: authByDomain, maintenance: maintenanceByDomain, redirects: redirectByDomain,
+		loginGated: gatedApps,
+		auth:       authByDomain, maintenance: maintenanceByDomain, redirects: redirectByDomain,
 		waf: wafByDomain, errorPages: errorPagesByDomain, hidden: hiddenByDomain,
 		maintenanceSettings: maintenanceSettings,
 	})
@@ -1174,11 +1179,12 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 
 	// Per-domain traffic controls (controller_policies.go), after every
 	// app route exists so forwarders can resolve other apps' dials.
-	if routes, err = c.applyTrafficPolicies(ctx, routes, claimedHosts, settings, tlsCertOverrides, sleeping); err != nil {
+	if routes, err = c.applyTrafficPolicies(ctx, routes, claimedHosts, settings, tlsCertOverrides, sleeping,
+		gatedApps, loginGatedHosts(gatedApps, services, envDomainSets, claimedHosts)); err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain traffic policies: %w", err)
 	}
 	routes = c.applyAbusePolicies(ctx, routes, claimedHosts, settings)
-	if routes, err = c.applyAuthGates(ctx, routes); err != nil {
+	if routes, err = c.applyAuthGates(ctx, routes, loginGatedHosts(gatedApps, services, envDomainSets, claimedHosts)); err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain auth gates: %w", err)
 	}
 	if routes, err = c.applyDomainLimits(ctx, routes); err != nil {
@@ -1187,13 +1193,17 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if routes, err = c.applyDomainTuning(ctx, routes); err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain tuning: %w", err)
 	}
-	if wakeRoutes, err = c.applyAuthGatesToWake(ctx, wakeRoutes); err != nil {
+	if wakeRoutes, err = c.applyAuthGatesToWake(ctx, wakeRoutes, loginGatedHosts(gatedApps, services, envDomainSets, claimedHosts)); err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain auth gates: %w", err)
 	}
 	wakeRoutes = c.applyAsleepPolicies(ctx, wakeRoutes, asleepAccess{basicAuth: authByDomain, waf: wafByDomain, hidden: hiddenByDomain}, settings, tlsCertOverrides)
 
 	var staticRoutes []ingress.StaticRoute
 	for _, site := range staticSites {
+		// A static preview of a login gated app cannot be gated: not routed.
+		if _, gated := gatedApps[site.Name]; gated {
+			continue
+		}
 		deployHost := ""
 		if !settings.FallbackDomainsDisabled {
 			deployHost, _ = fallbackResolver.Domain(site.Name)
@@ -1315,7 +1325,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	}
 	routes = append(routes, modelRoutes...)
 
-	streamRoutes, err := c.streamRoutes(ctx, services)
+	streamRoutes, err := c.streamRoutes(ctx, services, gatedApps)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list app streams: %w", err)
 	}
@@ -1708,7 +1718,7 @@ func (c *Controller) passedReadiness(ctx context.Context, serviceName string, st
 // was deleted without its streams being cleaned up) is left out of this
 // pass, not a reconcile failure, mirroring dialForService's own "skip,
 // pick it up on a later pass" shape for HTTP routes.
-func (c *Controller) streamRoutes(ctx context.Context, services []store.DesiredService) ([]ingress.StreamRoute, error) {
+func (c *Controller) streamRoutes(ctx context.Context, services []store.DesiredService, gated map[string]store.AppLoginGate) ([]ingress.StreamRoute, error) {
 	streams, err := c.store.ListAllAppStreams(ctx)
 	if err != nil {
 		return nil, err
@@ -1730,6 +1740,12 @@ func (c *Controller) streamRoutes(ctx context.Context, services []store.DesiredS
 		}
 		dial, ok := c.dialForStreamPort(ctx, svc, s.ContainerPort)
 		if !ok {
+			continue
+		}
+		// A raw stream onto the HTTP port would skip the sign-in. Port 0 means unknown, so refuse.
+		if _, isGated := gated[s.ServiceName]; isGated && (svc.Port == 0 || s.ContainerPort == svc.Port) {
+			c.logger.WarnContext(ctx, "ingress: app stream reaches a login gated app's HTTP port, not routed",
+				slog.String("stream_id", s.ID), slog.String("service", s.ServiceName))
 			continue
 		}
 		routes = append(routes, ingress.StreamRoute{

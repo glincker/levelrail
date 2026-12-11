@@ -111,6 +111,10 @@
       "clear": "清除筛选",
       "catalogTitle": "目录为空",
       "catalogDescription": "目前没有可用的模板。你可以从零开始创建新服务。"
+    },
+    "suggested": {
+      "title": "为你推荐",
+      "subtitle": "根据你使用 Levelrail 的方式"
     }
   },
   "requirements": {

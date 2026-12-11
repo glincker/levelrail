@@ -291,6 +291,8 @@ func backupTransport(t store.BackupTarget) (secure bool, code string) {
 	switch {
 	case strings.HasPrefix(e, store.LocalEndpointScheme):
 		return false, "backup_local"
+	case strings.HasPrefix(e, store.ShareEndpointScheme):
+		return false, "backup_share"
 	case strings.HasPrefix(e, store.SFTPEndpointScheme), strings.HasPrefix(e, "https://"),
 		strings.HasPrefix(e, store.WebDAVEndpointScheme+"https://"), e == "" && t.Provider == store.BackupProviderAWS:
 		return true, ""

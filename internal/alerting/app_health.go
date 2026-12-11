@@ -24,6 +24,9 @@ type UnhealthyApp struct {
 	Since     time.Time
 	// Reason replaces the probe wording when the app is unhealthy for another cause.
 	Reason string
+	// Cause and Fix come from the plain condition table, empty when unknown.
+	Cause string
+	Fix   string
 }
 
 // AppHealthSource lists containers currently failing their liveness probe.
@@ -85,11 +88,14 @@ func EvaluateAppUnhealthy(_ context.Context, src AppHealthSource, r Rule, now ti
 		if scope != "" && d.Service != scope {
 			continue
 		}
+		part := fmt.Sprintf("%s failed its health check %d times", cleanAlertText(d.Container), d.Failures)
 		if d.Reason != "" {
-			parts = append(parts, fmt.Sprintf("%s: %s", cleanAlertText(d.Container), cleanAlertText(d.Reason)))
-			continue
+			part = fmt.Sprintf("%s: %s", cleanAlertText(d.Container), cleanAlertText(d.Reason))
 		}
-		parts = append(parts, fmt.Sprintf("%s failed its health check %d times", cleanAlertText(d.Container), d.Failures))
+		if d.Cause != "" {
+			part += fmt.Sprintf(", cause: %s\nFix: %s", cleanAlertText(d.Cause), cleanAlertText(d.Fix))
+		}
+		parts = append(parts, part)
 	}
 	v := float64(len(parts))
 	next.LastValue = &v

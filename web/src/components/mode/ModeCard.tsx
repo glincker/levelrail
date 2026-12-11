@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
@@ -6,22 +6,17 @@ import { Button } from '@/components/ui/button'
 import { useApplyMode } from '@/hooks/useApplyMode'
 import { useAutoMode } from '@/hooks/useAutoMode'
 import { useIsRoot } from '@/hooks/useIsRoot'
-import { setLocalMode, subscribeLocalMode, useUiMode } from '@/hooks/useUiMode'
+import { useUiMode } from '@/hooks/useUiMode'
 import {
   UI_MODE_AUTO_STORAGE_KEY,
   UI_MODE_AUTO_UNDONE_STORAGE_KEY,
   modeCardView,
-  parseAutoApplied,
 } from '@/lib/modeDetect'
-import { UI_MODE_DISMISSED_STORAGE_KEY, readLocal } from '@/lib/uiMode'
+import { UI_MODE_DISMISSED_STORAGE_KEY } from '@/lib/uiMode'
+import { useStoredRaw, writeRaw } from '@/lib/usage/localStore'
 import { modeSuggestionQueryOptions } from '@/queries/modeSuggestion'
 import { serverUiModeQueryOptions } from '@/queries/uiModeSync'
 import { ModePicker } from './ModePicker'
-
-function useStored(key: string): string | null {
-  const read = () => readLocal(key)
-  return useSyncExternalStore(subscribeLocalMode, read, read)
-}
 
 /** ModeCard offers the detected mode, or asks root where Levelrail runs; skipping or choosing hides it. */
 export function ModeCard() {
@@ -29,13 +24,13 @@ export function ModeCard() {
   const isRoot = useIsRoot()
   const { mode, dismissed, loaded } = useUiMode()
   const server = useQuery(serverUiModeQueryOptions()).data
-  const auto = parseAutoApplied(useStored(UI_MODE_AUTO_STORAGE_KEY))
-  const undone = useStored(UI_MODE_AUTO_UNDONE_STORAGE_KEY) === '1'
-  const wanted = isRoot && loaded && !dismissed && (mode === null || !!auto)
+  const auto = useStoredRaw(UI_MODE_AUTO_STORAGE_KEY) !== null
+  const undone = useStoredRaw(UI_MODE_AUTO_UNDONE_STORAGE_KEY) === '1'
+  const wanted = isRoot && loaded && !dismissed && (mode === null || auto)
   const suggestion = useQuery(modeSuggestionQueryOptions(wanted))
   const [choosing, setChoosing] = useState(false)
   const done = () => {
-    setLocalMode(UI_MODE_DISMISSED_STORAGE_KEY, '1')
+    writeRaw(UI_MODE_DISMISSED_STORAGE_KEY, '1')
   }
   const { apply, busy } = useApplyMode(done)
   const automatic = useAutoMode()
@@ -91,7 +86,9 @@ export function ModeCard() {
       {view === 'applied' && auto ? (
         <div className="space-y-2">
           <p className="text-sm break-words text-foreground">
-            {t('mode.detected.applied', { mode: t('mode.modes.laptop.name') })}
+            {t('mode.detected.applied', {
+              mode: t('mode.modes.computer.name'),
+            })}
           </p>
           <p className="text-xs text-muted-foreground">{reason}</p>
           <div className="flex flex-wrap gap-2">
@@ -102,7 +99,7 @@ export function ModeCard() {
               size="sm"
               variant="outline"
               onClick={() => {
-                void automatic.undo(auto)
+                void automatic.undo()
               }}
             >
               {t('mode.detected.undo')}

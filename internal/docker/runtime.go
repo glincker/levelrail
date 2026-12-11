@@ -206,6 +206,8 @@ type ContainerSpec struct {
 	// (BindMount's own doc comment). Nil for every service before this
 	// field existed and for the ordinary stateless service today.
 	BindMounts []BindMount
+	// ManagedRepoBind is the backup runner's own restic repository bind, never set from an app or user spec.
+	ManagedRepoBind string
 	// DNS lists nameserver IPs Docker writes into the container's
 	// /etc/resolv.conf, ahead of whatever the daemon would otherwise
 	// configure. Empty/nil is byte-identical to today: only a caller

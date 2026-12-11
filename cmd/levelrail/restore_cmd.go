@@ -121,6 +121,24 @@ func restoreSource(ctx context.Context, from, endpoint, region string, pathStyle
 	if err != nil || u.Host == "" {
 		return nil, fmt.Errorf("invalid s3 URL %q", from)
 	}
+	client, err := openRestoreBucket(u.Host, endpoint, region, pathStyle, lookup)
+	if err != nil {
+		return nil, err
+	}
+	key := strings.TrimPrefix(u.Path, "/")
+	if key == "" || strings.HasSuffix(key, "/") {
+		if key == "" {
+			key = cpbackup.Prefix + "/"
+		}
+		if key, err = cpbackup.LatestKey(ctx, client, key); err != nil {
+			return nil, err
+		}
+	}
+	return cpbackup.NewBucketSource(client, key), nil
+}
+
+// openRestoreBucket opens an s3 bucket with credentials from the environment, for offline restores.
+func openRestoreBucket(bucket, endpoint, region string, pathStyle bool, lookup func(string) (string, bool)) (*objectstore.Client, error) {
 	get := func(k string) string { v, _ := lookup(k); return v }
 	if endpoint == "" {
 		endpoint = get("AWS_ENDPOINT_URL")
@@ -135,23 +153,14 @@ func restoreSource(ctx context.Context, from, endpoint, region string, pathStyle
 		return nil, errors.New("set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to read from s3://")
 	}
 	client, err := objectstore.New(objectstore.Config{
-		Endpoint: endpoint, Region: region, Bucket: u.Host,
+		Endpoint: endpoint, Region: region, Bucket: bucket,
 		AccessKeyID: get("AWS_ACCESS_KEY_ID"), SecretAccessKey: get("AWS_SECRET_ACCESS_KEY"),
 		PathStyle: pathStyle || endpoint != "", HTTPClient: &http.Client{Timeout: 30 * time.Minute},
 	})
 	if err != nil {
 		return nil, fmt.Errorf("open bucket: %w", err)
 	}
-	key := strings.TrimPrefix(u.Path, "/")
-	if key == "" || strings.HasSuffix(key, "/") {
-		if key == "" {
-			key = cpbackup.Prefix + "/"
-		}
-		if key, err = cpbackup.LatestKey(ctx, client, key); err != nil {
-			return nil, err
-		}
-	}
-	return cpbackup.NewBucketSource(client, key), nil
+	return client, nil
 }
 
 // inUse reports whether another process holds the database open for writing.

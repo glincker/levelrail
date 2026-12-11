@@ -593,6 +593,8 @@ export function createResources(op: Bind) {
       getAppLANOpen: op("handleGetAppLANOpen"),
       /** Get App Log Drain Requires `read`. GET /api/v1/apps/{name}/log-drain */
       getAppLogDrain: op("handleGetAppLogDrain"),
+      /** Handles GET .../login-gate, including inherited state. Requires `read`. GET /api/v1/apps/{name}/login-gate */
+      getAppLoginGate: op("handleGetAppLoginGate"),
       /** Maintenance mode: GET is AbilityRead, matching the auth routes' own passive-visibility tier. Requires `read`. GET /api/v1/apps/{name}/maintenance */
       getAppMaintenance: op("handleGetAppMaintenance"),
       /** Live traffic path (network.go): declared container port plus the current Docker-assigned host port Caddy is... Requires `read`. GET /api/v1/apps/{name}/network */
@@ -1227,6 +1229,8 @@ export function createResources(op: Bind) {
       setAppHealth: op("handleSetAppHealth"),
       /** Set App Log Drain Requires `write:sensitive`. PUT /api/v1/apps/{name}/log-drain */
       setAppLogDrain: op("handleSetAppLogDrain"),
+      /** Handles PUT .../login-gate. Requires `root`. PUT /api/v1/apps/{name}/login-gate */
+      setAppLoginGate: op("handleSetAppLoginGate"),
       /** Set App Maintenance Requires `deploy`. PUT /api/v1/apps/{name}/maintenance */
       setAppMaintenance: op("handleSetAppMaintenance"),
       /** Placement: AbilityRoot, not AbilityWrite, matching the sensitivity of the standalone node routes above: mov... Requires `root`. PUT /api/v1/apps/{name}/node */

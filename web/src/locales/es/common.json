@@ -421,7 +421,8 @@
       "infrastructure": "Flota y costes",
       "platform": "Plataforma",
       "access": "Seguridad",
-      "ai": "IA"
+      "ai": "IA",
+      "more": "Más"
     },
     "nav": {
       "update-center": "Centro de actualizaciones",

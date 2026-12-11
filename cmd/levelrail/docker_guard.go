@@ -8,6 +8,7 @@ import (
 	dockerclient "github.com/docker/docker/client"
 
 	"github.com/glincker/levelrail/internal/api"
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/store"
@@ -31,6 +32,7 @@ func bootDockerGuard(ctx context.Context, logger *slog.Logger, db *store.DB) (do
 	b, err := dockerguard.Boot(ctx, dockerguard.BootConfig{
 		DataDir:         dataDirFromEnv(),
 		ResolveSymlinks: !dockerguard.RunningInContainer(),
+		ManagedRepoRoot: backup.ResolvedLocalRoot,
 		Sink:            dockerGuardSink{db: db},
 		Logger:          logger,
 	})

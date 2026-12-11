@@ -99,6 +99,7 @@ func TestShowLogo(t *testing.T) {
 		{"first run", with(func(s *LogoState) { s.Context = CtxFirstRun }), LogoMedium, true},
 		{"first run done", with(func(s *LogoState) { s.Context = CtxFirstRun; s.FirstRunDone = true }), LogoMedium, false},
 		{"version", with(func(s *LogoState) { s.Context = CtxVersion }), LogoCompact, true},
+		{"help", with(func(s *LogoState) { s.Context = CtxHelp }), LogoCompact, true},
 		{"version flag", with(func(s *LogoState) { s.Context = CtxVersionFlg }), LogoCompact, false},
 		{"other command", with(func(s *LogoState) { s.Context = CtxOther }), LogoCompact, false},
 		{"update first time", with(func(s *LogoState) { s.Context = CtxUpdateDone; s.LastLogoShown = "1.5.0" }), LogoCompact, true},

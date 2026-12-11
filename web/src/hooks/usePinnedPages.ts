@@ -1,58 +1,48 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toastUndo } from '@/components/ui/toast'
+import { parsePages, type PinnedPage } from '@/lib/usage/layoutDoc'
+import {
+  LAYOUT_KEYS,
+  readRaw,
+  useStoredRaw,
+  writeRaw,
+} from '@/lib/usage/localStore'
 
-const PINNED_PAGES_KEY = 'levelrail:pinned-pages'
+const KEY = LAYOUT_KEYS.pages
 
-interface PinnedPage {
-  path: string
-  title: string
+function getPinned(): PinnedPage[] {
+  try {
+    return parsePages(JSON.parse(readRaw(KEY) ?? '[]'))
+  } catch {
+    return []
+  }
+}
+
+const setPinned = (pages: PinnedPage[]) => {
+  writeRaw(KEY, JSON.stringify(pages))
 }
 
 export function usePinnedPages() {
   const { t } = useTranslation('common')
-  const getPinned = useCallback((): PinnedPage[] => {
-    try {
-      const stored = localStorage.getItem(PINNED_PAGES_KEY)
-      return stored ? (JSON.parse(stored) as Array<PinnedPage>) : []
-    } catch {
-      return []
+  // Re-renders when pins change here, in another tab or from the account.
+  useStoredRaw(KEY)
+
+  const isPinned = useCallback(
+    (path: string): boolean => getPinned().some((p) => p.path === path),
+    [],
+  )
+
+  const pin = useCallback((path: string, title: string) => {
+    const pinned = getPinned()
+    if (!pinned.some((p) => p.path === path)) {
+      setPinned([...pinned, { path, title }])
     }
   }, [])
 
-  const isPinned = useCallback(
-    (path: string): boolean => {
-      return getPinned().some((p) => p.path === path)
-    },
-    [getPinned],
-  )
-
-  const pin = useCallback(
-    (path: string, title: string) => {
-      try {
-        const pinned = getPinned()
-        if (!pinned.some((p) => p.path === path)) {
-          pinned.push({ path, title })
-          localStorage.setItem(PINNED_PAGES_KEY, JSON.stringify(pinned))
-        }
-      } catch {
-        // Silently fail if localStorage is unavailable
-      }
-    },
-    [getPinned],
-  )
-
-  const unpin = useCallback(
-    (path: string) => {
-      try {
-        const pinned = getPinned().filter((p) => p.path !== path)
-        localStorage.setItem(PINNED_PAGES_KEY, JSON.stringify(pinned))
-      } catch {
-        // Silently fail if localStorage is unavailable
-      }
-    },
-    [getPinned],
-  )
+  const unpin = useCallback((path: string) => {
+    setPinned(getPinned().filter((p) => p.path !== path))
+  }, [])
 
   const toggle = useCallback(
     (path: string, title: string) => {

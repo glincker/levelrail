@@ -66,7 +66,7 @@ func runAppsDelete(prog string, args []string, stdout, stderr io.Writer, lookupE
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
-	if !jsonOut && (of.Format == "" || of.Format == "table" || of.Format == "text") {
+	if !*deleteData && !jsonOut && (of.Format == "" || of.Format == "table" || of.Format == "text") {
 		_, _ = fmt.Fprint(stderr, deleteUndoHint(prog, name, client))
 	}
 	return exitOK

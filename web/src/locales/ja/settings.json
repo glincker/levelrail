@@ -1203,7 +1203,35 @@
       "drillFailed": "「{{name}}」は復元ドリルに失敗しました。",
       "drillDeleteAllowed": "この認証情報はオブジェクトを削除できるため、鍵が漏れるとバックアップが消される恐れがあります。オブジェクトロックまたは削除を拒否するポリシーを有効にしてください。",
       "drillDeleteAllowedTitle": "「{{name}}」: この認証情報はバックアップを削除できます",
-      "drillDeleteDenied": "テスト用サンプルを削除できなかったため、この認証情報ではバックアップを削除できない可能性があります。"
+      "drillDeleteDenied": "テスト用サンプルを削除できなかったため、この認証情報ではバックアップを削除できない可能性があります。",
+      "incremental": "ボリュームバックアップ"
+    },
+    "incremental": {
+      "on": "増分",
+      "off": "完全コピー",
+      "enable": "増分を有効にする",
+      "disable": "増分を無効にする",
+      "enabled": "\"{{name}}\" へのボリュームバックアップは増分になりました。",
+      "disabled": "\"{{name}}\" へのボリュームバックアップは完全コピーになりました。",
+      "createLabel": "ボリュームの増分バックアップ (暗号化と重複排除)"
+    },
+    "rail": {
+      "label": "バックアップ先の概要",
+      "targets": "バックアップ先",
+      "count": "接続済みの宛先",
+      "providers": "プロバイダー",
+      "provider": {
+        "aws": "AWS S3",
+        "r2": "Cloudflare R2",
+        "custom": "S3 互換",
+        "local": "ローカルディレクトリ",
+        "sftp": "SFTP",
+        "share": "NAS 共有"
+      },
+      "status": "バックアップの状態",
+      "statusBody": "実行履歴、カバレッジ、復元訓練はバックアップページで確認できます。",
+      "statusLink": "バックアップを開く",
+      "docs": "ドキュメント"
     }
   },
   "localBackupStatus": {
@@ -1329,6 +1357,22 @@
       "disconnect": "接続を解除",
       "disconnectTitle": "{{account}} の接続を解除しますか？",
       "disconnectEffect": "このアカウントから選んだアプリは、再度サインインするまでクローンできません。"
+    }
+  },
+  "networkSharesPage": {
+    "discover": {
+      "betaHint": "新機能：実際の NAS ハードウェアではまだ検証していません。",
+      "title": "ネットワーク上のホストを探す",
+      "description": "サーバーのプライベートネットワークで NAS と Docker ホストを探します。実行するまで何も動きません。",
+      "scope": "{{subnets}} だけをスキャンします。",
+      "find": "NAS を探す",
+      "scanning": "スキャン中",
+      "none": "ホストが見つかりません。アドレスを手入力してください。",
+      "partial": "ネットワークの一部は確認されていません。",
+      "openDocker": "Docker API がパスワードなしで公開されています。このネットワーク上の誰でも操作できます。",
+      "sshOnly": "確認が必要な SSH ホストです。ファイル共有は見つかりません。",
+      "addShare": "共有を追加",
+      "addNode": "ノードとして追加"
     }
   }
 }

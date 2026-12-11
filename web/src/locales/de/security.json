@@ -665,6 +665,7 @@
       "backup_tls_proven": "Der Endpunkt nutzt TLS oder SSH, und ein Backup oder eine Zielprüfung war dagegen erfolgreich.",
       "backup_tls_configured": "Der Endpunkt nutzt TLS oder SSH, aber es ist kein erfolgreiches Backup und keine Zielprüfung verzeichnet.",
       "backup_plain": "Der Endpunkt nutzt unverschlüsseltes HTTP.",
+      "backup_share": "Eine NFS- oder SMB-Freigabe: Levelrail kann nicht erkennen, ob der Mount den Netzwerkverkehr verschlüsselt.",
       "backup_local": "Ein Verzeichnis auf dem Host: Es gibt keinen Netzwerktransport.",
       "backup_scheme_unknown": "Der Transport lässt sich am Endpunkt nicht erkennen.",
       "backup_sealed": "Der neueste erfolgreiche Datenbank-Dump auf diesem Ziel ist verschlüsselt. Volume-Archive und ältere Dumps sind nicht abgedeckt.",

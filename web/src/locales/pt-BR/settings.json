@@ -1738,7 +1738,8 @@
         "r2": "Cloudflare R2",
         "custom": "Compatível com S3",
         "local": "Diretório local",
-        "sftp": "SFTP"
+        "sftp": "SFTP",
+        "share": "Compartilhamento NAS"
       },
       "status": "Status dos backups",
       "statusBody": "Execuções, cobertura e simulações de restauração ficam na página de Backups.",
@@ -1778,7 +1779,8 @@
       "drillFailed": "\"{{name}}\" falhou na simulação de restauração.",
       "drillDeleteAllowed": "Essas credenciais podem excluir objetos, então uma chave vazada poderia apagar backups. Ative o bloqueio de objetos ou uma política que negue exclusão.",
       "drillDeleteAllowedTitle": "\"{{name}}\": estas credenciais podem apagar backups",
-      "drillDeleteDenied": "A amostra do teste não pôde ser excluída, então talvez estas credenciais não consigam apagar backups."
+      "drillDeleteDenied": "A amostra do teste não pôde ser excluída, então talvez estas credenciais não consigam apagar backups.",
+      "incremental": "Backups de volume"
     },
     "encryption": {
       "on": "Criptografado",
@@ -1791,6 +1793,15 @@
       "confirm": "Ativar criptografia",
       "pending": "Ativando...",
       "enabled": "Os dumps de banco de dados para \"{{name}}\" agora estão criptografados."
+    },
+    "incremental": {
+      "on": "Incremental",
+      "off": "Cópias completas",
+      "enable": "Ativar incremental",
+      "disable": "Desativar incremental",
+      "enabled": "Os backups de volume para \"{{name}}\" agora são incrementais.",
+      "disabled": "Os backups de volume para \"{{name}}\" agora são cópias completas.",
+      "createLabel": "Backups incrementais de volume (criptografados e deduplicados)"
     }
   },
   "certificatesPage": {
@@ -2440,6 +2451,20 @@
         "usernameRequired": "Compartilhamentos SMB exigem um nome de usuário.",
         "passwordRequired": "Compartilhamentos SMB exigem uma senha."
       }
+    },
+    "discover": {
+      "betaHint": "Novo: ainda não testado em um NAS real.",
+      "title": "Encontrar hosts na sua rede",
+      "description": "Procura hosts NAS e Docker na rede privada do servidor. Nada é executado até você pedir.",
+      "scope": "Verifica apenas {{subnets}}.",
+      "find": "Encontrar NAS",
+      "scanning": "Verificando",
+      "none": "Nenhum host encontrado. Digite o endereço manualmente.",
+      "partial": "Parte da rede não foi verificada.",
+      "openDocker": "A API do Docker está aberta sem senha: qualquer pessoa nesta rede pode controlá-la.",
+      "sshOnly": "Host SSH para conferir, nenhum compartilhamento visto.",
+      "addShare": "Adicionar compartilhamento",
+      "addNode": "Adicionar como nó"
     }
   },
   "organizationsPage": {

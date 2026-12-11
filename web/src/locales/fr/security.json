@@ -666,6 +666,7 @@
       "backup_tls_proven": "La cible utilise TLS ou SSH et une sauvegarde ou une vérification de la cible a réussi.",
       "backup_tls_configured": "La cible utilise TLS ou SSH, mais aucune sauvegarde ni vérification réussie n'est enregistrée.",
       "backup_plain": "La cible utilise HTTP non chiffré.",
+      "backup_share": "Un partage NFS ou SMB : Levelrail ne peut pas voir si le montage chiffre le trafic réseau.",
       "backup_local": "Un répertoire sur l'hôte : il n'y a pas de transport réseau.",
       "backup_scheme_unknown": "Le transport ne peut pas être déduit de la cible.",
       "backup_sealed": "Le dernier export de base réussi sur cette cible est chiffré. Les archives de volumes et les anciens exports ne sont pas couverts.",

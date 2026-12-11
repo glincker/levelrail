@@ -281,7 +281,30 @@ func (g AuthGate) handlers() ([]any, error) {
 	if len(copyHeaders) > 0 {
 		out = append(out, HeadersHandler{Handler: "headers", Request: &HeaderOps{Delete: withUnderscoreVariants(copyHeaders)}})
 	}
-	return append(out, proxy), nil
+	// After the subrequest, which needs the credentials the backend must not see.
+	return append(out, proxy, stripGateCookies(), stripGateToken()), nil
+}
+
+// Built-in gate credentials; internal/api sets these names.
+const (
+	gateTokenQueryParam = "_gate_token"
+	gateCookiePattern   = `(^|;)[ \t]*(?:__Host-)?gate_(?:session|state)=[^;]*`
+)
+
+func stripGateCookies() HeadersHandler {
+	return HeadersHandler{Handler: "headers", Request: &HeaderOps{Replace: map[string][]HeaderReplace{"Cookie": {
+		{SearchRegexp: gateCookiePattern, Replace: "$1"},
+		{SearchRegexp: `;(?:[ \t]*;)+`, Replace: ";"},
+		{SearchRegexp: `^[; \t]+|[; \t]+$`, Replace: ""},
+	}}}}
+}
+
+// Matched on the parameter, because a query rewrite re-encodes the whole string.
+func stripGateToken() SubrouteHandler {
+	return SubrouteHandler{Handler: "subroute", Routes: []Route{{
+		Match:  []Matcher{{Query: map[string][]string{gateTokenQueryParam: {"*"}}}},
+		Handle: []any{RewriteHandler{Handler: "rewrite", Query: &RewriteQuery{Delete: []string{gateTokenQueryParam}}}},
+	}}}
 }
 
 // withUnderscoreVariants adds the X_User spelling of each X-User name:

@@ -47,13 +47,17 @@ type Phase = 'target' | 'verify' | 'form' | 'progress'
 export function SSHEnrollFields({
   onDone,
   onBack,
+  initialHost = '',
+  initialName = '',
 }: {
   onDone: () => void
   onBack: () => void
+  initialHost?: string
+  initialName?: string
 }) {
   const { t } = useTranslation('nodes')
   const [phase, setPhase] = useState<Phase>('target')
-  const [host, setHost] = useState('')
+  const [host, setHost] = useState(initialHost)
   const [port, setPort] = useState('22')
   const [hostKeys, setHostKeys] = useState<SSHHostKey[]>([])
   const [fingerprint, setFingerprint] = useState('')
@@ -63,7 +67,7 @@ export function SSHEnrollFields({
   const [privateKey, setPrivateKey] = useState('')
   const [passphrase, setPassphrase] = useState('')
   const [password, setPassword] = useState('')
-  const [name, setName] = useState('')
+  const [name, setName] = useState(initialName)
   const [role, setRole] = useState<'general' | 'build'>('general')
   const [controlPlaneAddr, setControlPlaneAddr] = useState(
     () => `${window.location.hostname}:9443`,

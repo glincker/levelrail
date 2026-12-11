@@ -1205,7 +1205,35 @@
       "drillFailed": "\"{{name}}\" hat die Wiederherstellungsübung nicht bestanden.",
       "drillDeleteAllowed": "Diese Zugangsdaten dürfen Objekte löschen, ein geleakter Schlüssel könnte also Backups löschen. Aktiviere Object Lock oder eine Richtlinie, die Löschen verbietet.",
       "drillDeleteAllowedTitle": "\"{{name}}\": Diese Zugangsdaten können Backups löschen",
-      "drillDeleteDenied": "Das Testobjekt konnte nicht gelöscht werden, diese Zugangsdaten können Backups also möglicherweise nicht löschen."
+      "drillDeleteDenied": "Das Testobjekt konnte nicht gelöscht werden, diese Zugangsdaten können Backups also möglicherweise nicht löschen.",
+      "incremental": "Volume-Backups"
+    },
+    "incremental": {
+      "on": "Inkrementell",
+      "off": "Vollkopien",
+      "enable": "Inkrementell einschalten",
+      "disable": "Inkrementell ausschalten",
+      "enabled": "Volume-Backups nach \"{{name}}\" sind jetzt inkrementell.",
+      "disabled": "Volume-Backups nach \"{{name}}\" sind jetzt Vollkopien.",
+      "createLabel": "Inkrementelle Volume-Backups (verschlüsselt und dedupliziert)"
+    },
+    "rail": {
+      "label": "Übersicht der Backup-Ziele",
+      "targets": "Ziele",
+      "count": "Verbundene Ziele",
+      "providers": "Anbieter",
+      "provider": {
+        "aws": "AWS S3",
+        "r2": "Cloudflare R2",
+        "custom": "S3-kompatibel",
+        "local": "Lokales Verzeichnis",
+        "sftp": "SFTP",
+        "share": "NAS-Freigabe"
+      },
+      "status": "Backup-Status",
+      "statusBody": "Läufe, Abdeckung und Wiederherstellungsübungen findest du auf der Seite Backups.",
+      "statusLink": "Backups öffnen",
+      "docs": "Dokumentation"
     }
   },
   "localBackupStatus": {
@@ -1332,6 +1360,22 @@
       "disconnect": "Trennen",
       "disconnectTitle": "{{account}} trennen?",
       "disconnectEffect": "Aus diesem Konto gewählte Apps klonen erst wieder nach erneuter Anmeldung."
+    }
+  },
+  "networkSharesPage": {
+    "discover": {
+      "betaHint": "Neu: noch nicht auf echter NAS-Hardware erprobt.",
+      "title": "Hosts in deinem Netzwerk finden",
+      "description": "Sucht NAS- und Docker-Hosts im privaten Netzwerk des Servers. Es läuft nichts, bis du es startest.",
+      "scope": "Durchsucht nur {{subnets}}.",
+      "find": "NAS finden",
+      "scanning": "Suche läuft",
+      "none": "Keine Hosts gefunden. Gib die Adresse von Hand ein.",
+      "partial": "Ein Teil des Netzwerks wurde nicht geprüft.",
+      "openDocker": "Die Docker-API ist ohne Passwort offen: jeder in diesem Netzwerk kann sie steuern.",
+      "sshOnly": "SSH-Host zum Prüfen, keine Dateifreigaben gesehen.",
+      "addShare": "Freigabe hinzufügen",
+      "addNode": "Als Node hinzufügen"
     }
   }
 }

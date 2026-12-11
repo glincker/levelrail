@@ -5,6 +5,8 @@ import (
 	"net/netip"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 func TestDetect(t *testing.T) {
@@ -13,15 +15,15 @@ func TestDetect(t *testing.T) {
 		f    Facts
 		mode string
 	}{
-		{"managed vm wins", Facts{ManagedVM: true, K8sClusters: 1, PublicIPv4: true}, ModeLaptop},
-		{"local mode", Facts{LocalMode: true}, ModeLaptop},
-		{"kubernetes", Facts{K8sClusters: 1, GitSyncs: 1}, ModeTeamK8s},
-		{"git sync", Facts{GitSyncs: 2, PublicIPv4: true}, ModeIaC},
-		{"many public", Facts{Agents: 2, PublicIPv4: true}, ModeVPSMulti},
-		{"many home", Facts{Agents: 1, HomeLAN: true}, ModeHomelab},
-		{"one public", Facts{PublicIPv4: true}, ModeVPSSingle},
-		{"one cloud behind nat", Facts{CloudHost: true}, ModeVPSSingle},
-		{"one home", Facts{HomeLAN: true}, ModeHomelab},
+		{"managed vm wins", Facts{ManagedVM: true, K8sClusters: 1, PublicIPv4: true}, runtimesettings.ModeComputer},
+		{"local mode", Facts{LocalMode: true}, runtimesettings.ModeComputer},
+		{"kubernetes", Facts{K8sClusters: 1, GitSyncs: 1}, runtimesettings.ModeServer},
+		{"git sync", Facts{GitSyncs: 2, PublicIPv4: true}, runtimesettings.ModeServer},
+		{"many public", Facts{Agents: 2, PublicIPv4: true}, runtimesettings.ModeServer},
+		{"many home", Facts{Agents: 1, HomeLAN: true}, runtimesettings.ModeHome},
+		{"one public", Facts{PublicIPv4: true}, runtimesettings.ModeServer},
+		{"one cloud behind nat", Facts{CloudHost: true}, runtimesettings.ModeServer},
+		{"one home", Facts{HomeLAN: true}, runtimesettings.ModeHome},
 		{"private only is unsure", Facts{}, ""},
 		{"many private is unsure", Facts{Agents: 3}, ""},
 	} {

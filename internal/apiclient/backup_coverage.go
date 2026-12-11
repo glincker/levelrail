@@ -58,6 +58,12 @@ type BackupCoverageResponse struct {
 		Provider string `json:"provider"`
 	} `json:"targets"`
 	Defaults BackupDefaults `json:"defaults"`
+	// RepositoryProblems are incremental repositories whose latest check failed.
+	RepositoryProblems []struct {
+		TargetID  string `json:"target_id"`
+		Error     string `json:"error"`
+		CheckedAt string `json:"checked_at"`
+	} `json:"repository_problems,omitempty"`
 }
 
 // ProtectItem names one resource in a protect-all plan.

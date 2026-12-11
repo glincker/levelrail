@@ -109,7 +109,7 @@ levelrail-cli control-plane-backups list --offbox
 levelrail-cli control-plane-backups escrow --out escrow.age --ack
 ```
 
-This writes `escrow.age` (the master key and the agent CA files, encrypted to your recipients) and `escrow.age.instructions.txt`. Do not put them in the backup bucket.
+This writes `escrow.age` (the master key, the agent CA files and, if any target uses [incremental volume backups](/backups-and-storage#incremental-volume-backups), their repository passwords in `restic-keys.json`, encrypted to your recipients) and `escrow.age.instructions.txt`. Do not put them in the backup bucket.
 
 </Step>
 <Step title="Run a drill">

@@ -1,48 +1,43 @@
-import { useCallback, useState } from 'react'
+import { useMemo } from 'react'
 import {
   DEFAULT_LAYOUT,
+  arrangeCards,
   moveWidget,
   normalizeLayout,
-  toggleWidget,
+  placeWidget,
   type DashboardLayout,
   type WidgetId,
+  type WidgetPlace,
 } from '../lib/dashboardLayout'
+import { LAYOUT_KEYS, useStoredRaw, writeRaw } from '../lib/usage/localStore'
+import { useModeRanking } from './useUiMode'
 
-const STORAGE_KEY = 'dashboard.layout.v1'
-
-function load(): DashboardLayout {
+function parse(raw: string | null): DashboardLayout {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
     return normalizeLayout(raw ? JSON.parse(raw) : null)
   } catch {
     return DEFAULT_LAYOUT
   }
 }
 
-function save(layout: DashboardLayout) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(layout))
-  } catch {
-    // Storage can be blocked; the layout then lasts for this visit only.
-  }
-}
-
 export function useDashboardLayout() {
-  const [layout, setLayout] = useState(load)
-  const update = useCallback((next: DashboardLayout) => {
-    setLayout(next)
-    save(next)
-  }, [])
+  const raw = useStoredRaw(LAYOUT_KEYS.cards)
+  const ranking = useModeRanking()
+  const layout = useMemo(() => parse(raw), [raw])
+  const cards = useMemo(() => arrangeCards(layout, ranking), [layout, ranking])
+  const save = (next: DashboardLayout) => {
+    writeRaw(LAYOUT_KEYS.cards, JSON.stringify(next))
+  }
   return {
-    layout,
+    cards,
     move: (id: WidgetId, to: number) => {
-      update(moveWidget(layout, id, to))
+      save(moveWidget(layout, cards.primary, id, to))
     },
-    toggle: (id: WidgetId) => {
-      update(toggleWidget(layout, id))
+    place: (id: WidgetId, place: WidgetPlace) => {
+      save(placeWidget(layout, id, place))
     },
     reset: () => {
-      update(DEFAULT_LAYOUT)
+      writeRaw(LAYOUT_KEYS.cards, null)
     },
   }
 }

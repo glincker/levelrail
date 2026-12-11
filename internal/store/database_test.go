@@ -23,7 +23,7 @@ func TestSaveAndGetDesiredDatabase(t *testing.T) {
 		t.Fatalf("GetDesiredDatabase() error = %v", err)
 	}
 	// Identity is generated on insert; everything else must round-trip.
-	want.InstanceID, want.CreatedAt = got.InstanceID, got.CreatedAt
+	want.InstanceID, want.CreatedAt, want.WALRoot = got.InstanceID, got.CreatedAt, got.WALRoot
 	if *got != want {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
@@ -51,7 +51,7 @@ func TestSaveAndGetDesiredDatabase_MySQL(t *testing.T) {
 		t.Fatalf("GetDesiredDatabase() error = %v", err)
 	}
 	// Identity is generated on insert; everything else must round-trip.
-	want.InstanceID, want.CreatedAt = got.InstanceID, got.CreatedAt
+	want.InstanceID, want.CreatedAt, want.WALRoot = got.InstanceID, got.CreatedAt, got.WALRoot
 	if *got != want {
 		t.Errorf("got %+v, want %+v", got, want)
 	}

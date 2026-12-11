@@ -191,6 +191,7 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/backup-targets/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleDeleteBackupTarget))
 	mux.HandleFunc("GET /api/v1/backup-targets/{id}/encryption", rt.requireAbility(AbilityRead, rt.handleGetBackupTargetEncryption))
 	mux.HandleFunc("PUT /api/v1/backup-targets/{id}/encryption", rt.requireAbility(AbilityRoot, rt.handleSetBackupTargetEncryption))
+	mux.HandleFunc("PUT /api/v1/backup-targets/{id}/incremental-volumes", rt.requireAbility(AbilityWriteSensitive, rt.handleSetBackupTargetIncremental))
 	mux.HandleFunc("POST /api/v1/backup-targets/{id}/probe", rt.requireAbility(AbilityWriteSensitive, rt.handleProbeBackupTarget))
 	mux.HandleFunc("POST /api/v1/backup-targets/{id}/drill", rt.requireAbility(AbilityWriteSensitive, rt.handleDrillBackupTarget))
 	mux.HandleFunc("POST /api/v1/backup-targets/{id}/test", rt.requireAbility(AbilityWriteSensitive, rt.handleTestBackupTarget))
@@ -229,6 +230,8 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	// password, test is a read-only reachability dial.
 	mux.HandleFunc("GET /api/v1/network-shares", rt.requireAbility(AbilityRead, rt.handleListNetworkShares))
 	mux.HandleFunc("POST /api/v1/network-shares", rt.requireAbility(AbilityWriteSensitive, rt.handleCreateNetworkShare))
+	mux.HandleFunc("GET /api/v1/network-shares/discover", rt.requireAbility(AbilityRoot, rt.handleNASDiscoverPlan))
+	mux.HandleFunc("POST /api/v1/network-shares/discover", rt.requireAbility(AbilityRoot, rt.handleNASDiscover))
 	mux.HandleFunc("GET /api/v1/network-shares/{id}", rt.requireAbility(AbilityRead, rt.handleGetNetworkShare))
 	mux.HandleFunc("PUT /api/v1/network-shares/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleUpdateNetworkShare))
 	mux.HandleFunc("DELETE /api/v1/network-shares/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleDeleteNetworkShare))

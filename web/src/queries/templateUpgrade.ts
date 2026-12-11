@@ -137,9 +137,11 @@ export function useApplyTemplateUpgrade(app: string) {
     mutationFn: async ({
       acceptRisk,
       acceptCapabilities,
+      restoreData = false,
     }: {
       acceptRisk: boolean
       acceptCapabilities: ReadonlyArray<string>
+      restoreData?: boolean
     }): Promise<TemplateUpgradeRun> => {
       const res = await fetch(base(app), {
         method: 'POST',
@@ -147,6 +149,7 @@ export function useApplyTemplateUpgrade(app: string) {
         body: JSON.stringify({
           accept_risk: acceptRisk,
           accept_capabilities: acceptCapabilities,
+          ...(restoreData ? { restore_data: true } : {}),
         }),
       })
       if (!res.ok) {

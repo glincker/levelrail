@@ -3,7 +3,6 @@ package backup
 import (
 	"context"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -34,8 +33,8 @@ func (t *TargetTester) resolve(ctx context.Context, targetID string) (Destinatio
 		return Destination{}, fmt.Errorf("get backup target %q: %w", targetID, err)
 	}
 	// Agent and local targets carry no S3 keys, so skip credential resolution.
-	if strings.HasPrefix(target.Endpoint, AgentEndpointScheme) || strings.HasPrefix(target.Endpoint, LocalEndpointScheme) {
-		return Destination{Provider: target.Provider, Endpoint: target.Endpoint, Bucket: target.Bucket}, nil
+	if keyless(target.Endpoint) {
+		return Destination{TargetID: targetID, Provider: target.Provider, Endpoint: target.Endpoint, Bucket: target.Bucket}, nil
 	}
 	secretsKey := store.BackupTargetSecretsKey(targetID)
 	accessKeyID, err := t.Secrets.Resolve(ctx, secretsKey, "access_key_id")

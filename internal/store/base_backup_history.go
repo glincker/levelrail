@@ -91,11 +91,16 @@ func (db *DB) GetBaseBackupHistory(ctx context.Context, id string) (BaseBackupHi
 }
 
 // ListBaseBackupHistory returns every base backup attempt for
-// databaseName, newest first: the frontend's "which base backups exist"
+// databaseName, newest first, leaving out rows of an earlier database that
+// used the name: the frontend's "which base backups exist"
 // view and, for a caller that needs every row rather than just the two
 // boundary lookups below, the same full-history shape ListBackupHistory
 // offers for logical dumps.
 func (db *DB) ListBaseBackupHistory(ctx context.Context, databaseName string) ([]BaseBackupHistory, error) {
+	live, err := db.liveDatabase(ctx, databaseName)
+	if err != nil {
+		return nil, fmt.Errorf("store: list base backup history for %q: %w", databaseName, err)
+	}
 	rows, err := db.QueryContext(ctx, `
 		SELECT `+baseBackupHistoryColumns+`
 		FROM base_backup_history
@@ -115,7 +120,9 @@ func (db *DB) ListBaseBackupHistory(ctx context.Context, databaseName string) ([
 		if err := rows.Scan(baseBackupHistoryScanArgs(&h)...); err != nil {
 			return nil, fmt.Errorf("store: scan base backup history row: %w", err)
 		}
-		out = append(out, h)
+		if live == nil || live.OwnsBackup(h.InstanceID, h.StartedAt) {
+			out = append(out, h)
+		}
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("store: iterate base backup history rows: %w", err)
@@ -130,20 +137,16 @@ func (db *DB) ListBaseBackupHistory(ctx context.Context, databaseName string) ([
 // succeeded base backup yet (PITR just enabled, first base backup still
 // running or never triggered).
 func (db *DB) GetOldestSucceededBaseBackup(ctx context.Context, databaseName string) (h BaseBackupHistory, ok bool, err error) {
-	err = db.QueryRowContext(ctx, `
-		SELECT `+baseBackupHistoryColumns+`
-		FROM base_backup_history
-		WHERE database_name = ? AND status = ?
-		ORDER BY started_at ASC
-		LIMIT 1
-	`, databaseName, BackupStatusSucceeded).Scan(baseBackupHistoryScanArgs(&h)...)
-	if errors.Is(err, sql.ErrNoRows) {
-		return BaseBackupHistory{}, false, nil
-	}
+	all, err := db.ListBaseBackupHistory(ctx, databaseName)
 	if err != nil {
 		return BaseBackupHistory{}, false, fmt.Errorf("store: get oldest succeeded base backup for %q: %w", databaseName, err)
 	}
-	return h, true, nil
+	for i := len(all) - 1; i >= 0; i-- {
+		if all[i].Status == BackupStatusSucceeded {
+			return all[i], true, nil
+		}
+	}
+	return BaseBackupHistory{}, false, nil
 }
 
 // GetLatestBaseBackupBefore returns databaseName's most recent succeeded

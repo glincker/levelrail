@@ -2757,10 +2757,13 @@ type BackupTargetResource struct {
 	CreatedAt string `json:"created_at"`
 	// EncryptDumps is true when new database dumps are age-sealed.
 	EncryptDumps bool `json:"encrypt_dumps"`
+	// IncrementalVolumes is true when new volume backups are encrypted and deduplicated with restic.
+	IncrementalVolumes bool `json:"incremental_volumes"`
 	// LocalRoot is the control plane APP_BACKUP_LOCAL_ROOT, set for local targets only.
 	LocalRoot string `json:"local_root,omitempty"`
 	// HostKey is the pinned SSH host key of an sftp target.
 	HostKey string `json:"host_key,omitempty"`
+	ShareID string `json:"share_id,omitempty"`
 }
 
 // BackupTargetEncryptionResource mirrors internal/api's backupTargetEncryptionResource.
@@ -2776,19 +2779,21 @@ type BackupTargetEncryptionResource struct {
 // createBackupTargetRequest: AccessKeyID/SecretAccessKey are required
 // here, unlike UpdateBackupTargetRequest where they're optional.
 type CreateBackupTargetRequest struct {
-	Name            string `json:"name"`
-	Provider        string `json:"provider"`
-	Endpoint        string `json:"endpoint,omitempty"`
-	Region          string `json:"region,omitempty"`
-	Bucket          string `json:"bucket"`
-	AccessKeyID     string `json:"access_key_id"`
-	SecretAccessKey string `json:"secret_access_key"`
-	EncryptDumps    *bool  `json:"encrypt_dumps,omitempty"`
-	CABundle        string `json:"ca_bundle,omitempty"`
+	Name               string `json:"name"`
+	Provider           string `json:"provider"`
+	Endpoint           string `json:"endpoint,omitempty"`
+	Region             string `json:"region,omitempty"`
+	Bucket             string `json:"bucket"`
+	AccessKeyID        string `json:"access_key_id"`
+	SecretAccessKey    string `json:"secret_access_key"`
+	EncryptDumps       *bool  `json:"encrypt_dumps,omitempty"`
+	IncrementalVolumes bool   `json:"incremental_volumes,omitempty"`
+	CABundle           string `json:"ca_bundle,omitempty"`
 	// Write-only sftp key credentials and the pinned server key.
 	PrivateKey           string `json:"private_key,omitempty"`
 	PrivateKeyPassphrase string `json:"private_key_passphrase,omitempty"`
 	HostKey              string `json:"host_key,omitempty"`
+	ShareID              string `json:"share_id,omitempty"`
 }
 
 // UpdateBackupTargetRequest mirrors internal/api's
@@ -2808,6 +2813,7 @@ type UpdateBackupTargetRequest struct {
 	PrivateKey           string `json:"private_key,omitempty"`
 	PrivateKeyPassphrase string `json:"private_key_passphrase,omitempty"`
 	HostKey              string `json:"host_key,omitempty"`
+	ShareID              string `json:"share_id,omitempty"`
 }
 
 // SFTPHostKeyScan mirrors internal/api's sftpHostKeyResponse.
@@ -2932,6 +2938,24 @@ type UpdateRegistryCredentialRequest struct {
 	Username     string     `json:"username"`
 	Password     string     `json:"password,omitempty"`
 	ExpiresAt    *time.Time `json:"expires_at,omitempty"`
+}
+
+// NetworkDiscoverHost mirrors internal/api's nasDiscoverHost.
+type NetworkDiscoverHost struct {
+	IP       string   `json:"ip"`
+	Name     string   `json:"name,omitempty"`
+	Vendor   string   `json:"vendor,omitempty"`
+	Services []string `json:"services"`
+}
+
+// NetworkDiscoverResource mirrors internal/api's nasDiscoverResource.
+type NetworkDiscoverResource struct {
+	Subnets       []string              `json:"subnets"`
+	LimitedReason string                `json:"limited_reason,omitempty"`
+	Message       string                `json:"message,omitempty"`
+	Hosts         []NetworkDiscoverHost `json:"hosts"`
+	Truncated     bool                  `json:"truncated,omitempty"`
+	Incomplete    bool                  `json:"incomplete,omitempty"`
 }
 
 // NetworkShareResource mirrors internal/api's networkShareResource.
@@ -5224,6 +5248,10 @@ type AppStatusEntry struct {
 		// Reason and Message name the first failing condition, empty when healthy.
 		Reason  string `json:"reason,omitempty"`
 		Message string `json:"message,omitempty"`
+		// Cause, Fix and FixTarget are empty from servers that predate them.
+		Cause     string `json:"cause,omitempty"`
+		Fix       string `json:"fix,omitempty"`
+		FixTarget string `json:"fix_target,omitempty"`
 	} `json:"status"`
 }
 

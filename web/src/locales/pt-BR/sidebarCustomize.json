@@ -18,5 +18,12 @@
     "group": "Recentes",
     "app": "App",
     "database": "Banco de dados"
-  }
+  },
+  "more": "Mais",
+  "toMore": "Mover {{label}} para Mais",
+  "toSidebar": "Mostrar {{label}} na barra lateral",
+  "toMoreShort": "Para Mais",
+  "toSidebarShort": "Mostrar",
+  "movedToMore": "{{label}} foi movido para Mais",
+  "movedToSidebar": "{{label}} foi movido para a barra lateral"
 }

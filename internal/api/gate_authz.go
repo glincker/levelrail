@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -18,6 +19,7 @@ const (
 	gateReasonMatchUser       = "user_rule"
 	gateReasonMatchTeam       = "team_rule"
 	gateReasonMatchRole       = "role_rule"
+	gateReasonMatchApp        = "app_login"
 	gateReasonNotBuiltin      = "gate_not_builtin"
 	gateReasonHTTPSRequired   = "https_required"
 	gateReasonNoSession       = "no_session"
@@ -37,6 +39,16 @@ const (
 // No rules means nobody passes. A guest whose role only sees granted
 // environments also needs a grant for the app's environment.
 func (rt *Router) authorizeGateUser(ctx context.Context, domain string, user *store.User) (bool, string, error) {
+	target, err := rt.resolveGateTarget(ctx, domain)
+	if err != nil {
+		return false, "", err
+	}
+	if !target.builtin {
+		return false, gateReasonNotBuiltin, nil
+	}
+	if target.login != nil {
+		return rt.authorizeLoginGate(ctx, *target.login, user)
+	}
 	rules, err := rt.gate.ListGateRules(ctx, domain)
 	if err != nil {
 		return false, "", fmt.Errorf("api: gate rules: %w", err)
@@ -65,6 +77,62 @@ func (rt *Router) authorizeGateUser(ctx context.Context, domain string, user *st
 		}
 	}
 	return true, reason, nil
+}
+
+// gateTarget is what protects a host: a domain's own gate rules, or the
+// owning app's login gate.
+type gateTarget struct {
+	builtin bool
+	login   *store.AppLoginGate
+}
+
+// resolveGateTarget is the one answer check, login and redirect share. An
+// enabled domain row wins; otherwise the owning app's login gate applies.
+func (rt *Router) resolveGateTarget(ctx context.Context, host string) (gateTarget, error) {
+	g, found, err := rt.gate.GetDomainAuthGate(ctx, host)
+	if err != nil {
+		return gateTarget{}, fmt.Errorf("api: gate lookup: %w", err)
+	}
+	if found && g.Enabled {
+		return gateTarget{builtin: g.Provider == store.GateProviderBuiltin}, nil
+	}
+	login, ok, err := rt.gate.LoginGateForDomain(ctx, host)
+	if err != nil {
+		return gateTarget{}, fmt.Errorf("api: login gate lookup: %w", err)
+	}
+	if !ok {
+		return gateTarget{}, nil
+	}
+	return gateTarget{builtin: true, login: &login}, nil
+}
+
+// authorizeLoginGate applies the app's preset: both require that the user can
+// see the app, "admins" also requires the root ability.
+func (rt *Router) authorizeLoginGate(ctx context.Context, g store.AppLoginGate, user *store.User) (bool, string, error) {
+	switch g.Allow {
+	case store.LoginGateAllowAppViewers:
+	case store.LoginGateAllowAdmins:
+		if !slices.Contains(user.Abilities, AbilityRoot) {
+			return false, gateReasonNotAllowed, nil
+		}
+	default:
+		return false, gateReasonNotAllowed, nil
+	}
+	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, store.PrincipalTypeUser, user.ID)
+	if err != nil {
+		return false, "", fmt.Errorf("api: login gate policies: %w", err)
+	}
+	allowed, hidden, err := rt.authorizeResourceInEnvironment(ctx, store.PrincipalTypeUser, user.ID, user.Abilities, policies, AbilityRead, resourcePrefixApp+g.App)
+	if errors.Is(err, store.ErrUserNotFound) {
+		return false, gateReasonUserRemoved, nil
+	}
+	if err != nil {
+		return false, "", fmt.Errorf("api: login gate access: %w", err)
+	}
+	if !allowed || hidden {
+		return false, gateReasonNotAllowed, nil
+	}
+	return true, gateReasonMatchApp, nil
 }
 
 // matchGateRules returns the reason of the first matching rule, or "".

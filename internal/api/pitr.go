@@ -95,8 +95,12 @@ func (rt *Router) pitrRestoreModes(db *store.DesiredDatabase) []string {
 	if isMySQLFamilyEngine(db.Engine) {
 		return []string{pitrRestoreModeNewDatabase}
 	}
+	// Restores run on the control plane's Docker daemon only.
+	if !rt.isLocalNode(db.NodeID) {
+		return []string{}
+	}
 	modes := []string{pitrRestoreModeInPlace}
-	if _, ok := rt.pitrRestoreRunner.(PostgresPITRCloneRunner); ok && rt.isLocalNode(db.NodeID) {
+	if _, ok := rt.pitrRestoreRunner.(PostgresPITRCloneRunner); ok {
 		modes = append(modes, pitrRestoreModeNewDatabase)
 	}
 	return modes
@@ -491,8 +495,17 @@ func (rt *Router) handleTriggerPITRRestore(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	if rt.refuseTargetBeforeBackup(w, r, db, req.BaseBackupID, target) {
+		return
+	}
+
 	if req.RestoreAs != "" {
 		rt.handlePostgresPITRClone(w, r, db, req, target)
+		return
+	}
+
+	if !rt.isLocalNode(db.NodeID) {
+		writeError(w, http.StatusConflict, "point-in-time restore is only supported for databases on the control plane's own node, nothing was changed")
 		return
 	}
 

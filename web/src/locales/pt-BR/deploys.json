@@ -24,7 +24,7 @@
     }
   },
   "predeploySnapshot": {
-    "title": "Snapshot do banco de dados pré-deploy",
+    "title": "Snapshot de dados antes do deploy",
     "infoTipLabel": "Sobre os snapshots pré-deploy",
     "helpLabel": "Guia de snapshot pré-deploy",
     "modeAriaLabel": "Modo do snapshot",
@@ -33,8 +33,8 @@
     "unavailable": "Os snapshots pré-deploy não estão disponíveis neste control plane.",
     "modes": {
       "off": "Desativado",
-      "on": "Ativado",
-      "require": "Obrigatório"
+      "on": "Primeiro faz snapshot dos bancos de dados e volumes vinculados. Uma falha é registrada e o deploy continua.",
+      "require": "Primeiro faz snapshot dos bancos de dados e volumes vinculados. Uma falha bloqueia o deploy."
     },
     "modeHints": {
       "off": "Nenhum snapshot é feito antes de um deploy.",
@@ -265,7 +265,8 @@
     "applying": "Iniciando",
     "capabilities": "Concede capabilities extras do Linux: {{caps}}. Aplicar as aceita.",
     "confirmTitle": "Atualizar para o template atual?",
-    "confirmBody": "Risco: {{risk}}. Um backup recente do volume é obrigatório. A release é observada e sofre rollback automático se entrar em crash loop ou falhar.",
+    "restoreData": "Restaurar também os dados dos volumes se a atualização for revertida (requer root)",
+    "confirmBody": "Risco: {{risk}}. Primeiro é feito um snapshot dos volumes. A versão é monitorada e revertida automaticamente se falhar ou entrar em loop de reinício.",
     "envCount_one": "{{count}} alteração de variável de ambiente",
     "envCount_many": "{{count}} alterações de variáveis de ambiente",
     "envCount_other": "{{count}} alterações de variáveis de ambiente",

@@ -25,6 +25,7 @@ vi.mock('./ProfileStep', () => ({ ProfileStep: () => <p>profile body</p> }))
 vi.mock('./PreferencesStep', () => ({
   PreferencesStep: () => <p>preferences body</p>,
 }))
+vi.mock('./UsageStep', () => ({ default: () => <p>usage body</p> }))
 
 import { OnboardingFlow } from './OnboardingFlow'
 
@@ -96,15 +97,15 @@ describe('OnboardingFlow', () => {
     })
   })
 
-  it('starts, goes back and records the step', () => {
+  it('starts, goes back and records the step', async () => {
     current = onboarding({ state: 'in_progress' })
     render(<OnboardingFlow />, { wrapper: Wrap })
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     expect(mutate.mock.calls[0]?.[0]).toEqual({
       state: 'in_progress',
-      current_step: 'profile',
+      current_step: 'usage',
     })
-    expect(screen.getByText('profile body')).toBeTruthy()
+    expect(await screen.findByText('usage body')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     expect(mutate.mock.calls[1]?.[0]).toEqual({
       state: 'in_progress',
@@ -143,7 +144,7 @@ describe('OnboardingFlow', () => {
     screen.getByRole('button', { name: 'Start' }).focus()
     await user.keyboard('{Enter}')
     expect(document.activeElement).toBe(
-      screen.getByRole('heading', { name: 'Your profile' }),
+      screen.getByRole('heading', { name: 'How will you use Levelrail?' }),
     )
   })
 })

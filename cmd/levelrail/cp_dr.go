@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -35,7 +36,8 @@ func setupControlPlaneDR(ctx context.Context, logger *slog.Logger, db *store.DB,
 		fp, err := db.MasterKeyMissingFP(ctx)
 		return err == nil && fp != "" && fp == secretsManager.MasterFingerprint()
 	}
-	router.SetControlPlaneDR(svc, escrowMaterialReader(masterKeyFilePath, dataDir, os.Getenv))
+	resticKeys := func() ([]byte, error) { return resticRepositoryPasswords(ctx, db, secretsManager) }
+	router.SetControlPlaneDR(svc, escrowMaterialReader(masterKeyFilePath, dataDir, os.Getenv, resticKeys))
 	go svc.Run(ctx)
 	if interval := cpbackup.ReplicaInterval(os.LookupEnv); interval > 0 {
 		svc.Replica = &cpbackup.Replicator{Svc: svc, DBPath: filepath.Join(dataDir, storeFilename), Interval: interval}
@@ -59,7 +61,7 @@ func drillIdentities(logger *slog.Logger) []age.Identity {
 }
 
 // After rotating an env-sourced key, update the env value before building a new escrow bundle.
-func escrowMaterialReader(masterKeyFilePath, dataDir string, getenv func(string) string) api.EscrowMaterialReader {
+func escrowMaterialReader(masterKeyFilePath, dataDir string, getenv func(string) string, resticKeys func() ([]byte, error)) api.EscrowMaterialReader {
 	return func() (cpbackup.EscrowMaterial, error) {
 		key, err := readMasterKey(masterKeyFilePath, getenv)
 		if err != nil {
@@ -79,6 +81,16 @@ func escrowMaterialReader(masterKeyFilePath, dataDir string, getenv func(string)
 				files[cpbackup.BackupKeyFile] = string(data)
 			}
 		}
+		// The database also holds these, but a lost control plane must not strand the repositories.
+		if resticKeys != nil {
+			data, err := resticKeys()
+			if err != nil {
+				return cpbackup.EscrowMaterial{}, fmt.Errorf("read repository passwords: %w", err)
+			}
+			if len(data) > 0 {
+				files[cpbackup.ResticKeysFile] = string(data)
+			}
+		}
 		return cpbackup.EscrowMaterial{MasterKey: key, Files: files}, nil
 	}
 }
@@ -95,4 +107,33 @@ func readMasterKey(masterKeyFilePath string, getenv func(string) string) (string
 		return openMasterKeyMaterial(context.Background(), v, getenv)
 	}
 	return "", errors.New("no master key source is configured")
+}
+
+// resticRepositoryPasswords is the escrow copy of every incremental backup repository password.
+func resticRepositoryPasswords(ctx context.Context, db *store.DB, secretsManager backup.SecretsResolver) ([]byte, error) {
+	targets, err := db.ListBackupTargets(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list backup targets: %w", err)
+	}
+	type entry struct {
+		TargetID string `json:"target_id"`
+		Name     string `json:"name"`
+		Password string `json:"password"`
+	}
+	var entries []entry
+	for _, t := range targets {
+		password, err := secretsManager.Resolve(ctx, store.BackupTargetSecretsKey(t.ID), backup.ResticPasswordKey)
+		if errors.Is(err, secrets.ErrValueNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("resolve repository password of %s: %w", t.ID, err)
+		}
+		entries = append(entries, entry{TargetID: t.ID, Name: t.Name, Password: password})
+	}
+	if len(entries) == 0 {
+		return nil, nil
+	}
+	// The output only ever goes into the age encrypted escrow bundle.
+	return json.MarshalIndent(entries, "", "  ") //nolint:gosec // escrow payload carries the passwords on purpose
 }

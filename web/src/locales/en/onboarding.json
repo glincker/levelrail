@@ -19,6 +19,11 @@
       "title": "Welcome to Levelrail",
       "description": "You run apps on this server. Levelrail looks after them."
     },
+    "usage": {
+      "label": "Usage",
+      "title": "How will you use Levelrail?",
+      "description": "This only changes what comes first."
+    },
     "profile": {
       "label": "Profile",
       "title": "Your profile",
@@ -102,5 +107,8 @@
   "language": {
     "label": "Language",
     "hint": "Press Enter to continue. You can change this any time from the header or in Settings."
+  },
+  "usage": {
+    "later": "You can change this later in Settings."
   }
 }

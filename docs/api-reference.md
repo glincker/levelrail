@@ -924,6 +924,8 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/shares | AbilityRead | handleListAppShares |
 | PUT | /api/v1/apps/{name}/shares | AbilityWriteSensitive | handleSetAppShares |
 | POST | /api/v1/apps/{name}/shares/check | AbilityWriteSensitive | handleCheckAppShares |
+| GET | /api/v1/apps/{name}/login-gate | AbilityRead | handleGetAppLoginGate |
+| PUT | /api/v1/apps/{name}/login-gate | AbilityRoot | handleSetAppLoginGate |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1625,6 +1627,7 @@ Endpoints for:
 | GET | /api/v1/domains/{domain}/dns/connect/status | AbilityRoot | handleDomainConnectStatus |
 | GET | /api/v1/backup-targets/local-status | AbilityRead | handleLocalBackupStatus |
 | GET | /api/v1/domains/{domain}/tls-check | AbilityRead | handleDomainTLSCheck |
+| PUT | /api/v1/backup-targets/{id}/incremental-volumes | AbilityWriteSensitive | handleSetBackupTargetIncremental |
 
 ## Built-in Container Registry
 
@@ -2983,6 +2986,11 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/setup/access | AbilityRoot | handleUpdateAccessSetup |
 | POST | /api/v1/setup/access/apply | AbilityRoot | handleApplyAccessSetup |
 | GET | /api/v1/storage/volume-usage | AbilityRead | handleVolumeUsage |
+| GET | /api/v1/me/preferences/layout | Public | handleGetMeLayout |
+| PUT | /api/v1/me/preferences/layout | Public | handlePutMeLayout |
+| DELETE | /api/v1/me/preferences/layout | Public | handleDeleteMeLayout |
+| GET | /api/v1/network-shares/discover | AbilityRoot | handleNASDiscoverPlan |
+| POST | /api/v1/network-shares/discover | AbilityRoot | handleNASDiscover |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

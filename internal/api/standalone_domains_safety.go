@@ -236,6 +236,14 @@ func (rt *Router) assessStandalone(r *http.Request, d *store.StandaloneDomain) (
 	if err != nil {
 		return a, display, strings.TrimPrefix(err.Error(), "standalone: ")
 	}
+	refused, err := rt.standaloneSkipsLoginGate(ctx, d.Domain, t, a.Dial)
+	if err != nil {
+		rt.logger.Warn("api: standalone login gate check failed", slog.String("domain", d.Domain), slog.String("error", err.Error()))
+		return a, display, "could not check the target against login gated apps, try again"
+	}
+	if refused {
+		return a, display, "this target reaches an app with a login gate, use app:NAME and add a sign-in to this domain"
+	}
 	return a, display, ""
 }
 

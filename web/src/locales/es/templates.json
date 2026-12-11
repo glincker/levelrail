@@ -111,6 +111,10 @@
       "clear": "Borrar filtros",
       "catalogTitle": "El catálogo está vacío",
       "catalogDescription": "No hay plantillas disponibles por ahora. Puedes iniciar un servicio nuevo desde cero."
+    },
+    "suggested": {
+      "title": "Sugeridas para ti",
+      "subtitle": "Según cómo usas Levelrail"
     }
   },
   "requirements": {

@@ -1891,5 +1891,18 @@
       "modern": "Modern ciphers",
       "compatible": "Compatible ciphers"
     }
+  },
+  "loginGate": {
+    "title": "Require sign-in",
+    "description": "Visitors sign in with their account here before reaching any domain of this app.",
+    "inherited": "Inherited from the parent app.",
+    "allowLabel": "Who can sign in",
+    "allow": {
+      "app_viewers": "Anyone who can see this app",
+      "admins": "Admins only"
+    },
+    "unavailable": "Set the platform primary domain first. The sign-in page is served from it.",
+    "bypass": "This app also has ports open outside its domains. Those ports do not ask for sign-in.",
+    "badgeInherited": "Sign-in inherited from app"
   }
 }

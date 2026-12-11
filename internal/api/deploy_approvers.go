@@ -210,7 +210,7 @@ func (rt *Router) voterAllowed(ctx context.Context, a store.DeployApproval, typ,
 	if err != nil {
 		return false
 	}
-	allowed, hidden, err := rt.authorizeResourceInEnvironment(ctx, typ, id, abilities, policies, AbilityDeploy, "app:"+a.ServiceName)
+	allowed, hidden, err := rt.authorizeResourceInEnvironment(ctx, typ, id, abilities, policies, AbilityDeploy, approvalResourcePrefix(a)+a.ServiceName)
 	return err == nil && allowed && !hidden
 }
 

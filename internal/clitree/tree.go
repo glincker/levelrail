@@ -63,6 +63,7 @@ var Tree = map[string]*Node{
 		"next-image-cache":        {Subs: map[string]*Node{"set": nil}},
 		"unlock":                  nil,
 		"publish":                 nil,
+		"login-gate":              {Subs: map[string]*Node{"get": nil, "enable": nil, "disable": nil}},
 		"sbom":                    nil,
 		"scan":                    {Subs: map[string]*Node{"enable": nil, "disable": nil, "status": nil, "run": nil, "gate": nil, "override": nil, "exceptions": {Subs: map[string]*Node{"list": nil, "add": nil, "remove": nil}}}},
 		"create":                  nil,
@@ -231,7 +232,7 @@ var Tree = map[string]*Node{
 	"builds":     {Subs: map[string]*Node{"guardrails": {Subs: map[string]*Node{"show": nil}}, "list": nil, "show": nil, "logs": nil, "cancel": nil, "retry": nil, "cache": {Subs: map[string]*Node{"quota": nil}}, "prune": nil, "queue": nil, "runners": {Subs: map[string]*Node{"elastic": {Subs: map[string]*Node{"preview": nil}}}}, "runner": nil, "drivers": {Subs: map[string]*Node{"set": nil}}, "placement": {Subs: map[string]*Node{"show": nil, "set": nil}}, "record": nil, "pause": nil, "resume": nil, "drain": nil, "kill-all": nil}},
 	"dashboards": {Subs: map[string]*Node{"list": nil, "show": nil, "create": nil, "export": nil, "import": nil, "delete": nil}},
 	"resources":  {Subs: map[string]*Node{"list": nil, "tag": nil, "untag": nil, "views": {Subs: map[string]*Node{"list": nil, "save": nil, "delete": nil}}}},
-	"auth": {Subs: map[string]*Node{"login": nil, "whoami": nil, "status": nil, "trust-server": nil, "session-link": nil, "login-link": {Subs: map[string]*Node{"list": nil, "revoke": nil}}, "code": nil, "approve": nil, "deny": nil, "code-login": nil, "activity": nil, "export": nil, "unlink": nil, "email-change": {Subs: map[string]*Node{"request": nil, "confirm": nil}}, "delete-account": nil, "preferences": {Subs: map[string]*Node{"get": nil, "set": nil}}, "devices": {Subs: map[string]*Node{"revoke": nil, "trusted": {Subs: map[string]*Node{"list": nil, "revoke": nil}}}}, "sign-in-requests": {Subs: map[string]*Node{"list": nil, "reveal": nil}}, "passkeys": {Subs: map[string]*Node{"list": nil, "rename": nil, "remove": nil}}, "2fa": {Subs: map[string]*Node{
+	"auth": {Subs: map[string]*Node{"login": nil, "whoami": nil, "status": nil, "trust-server": nil, "session-link": nil, "login-link": {Subs: map[string]*Node{"list": nil, "revoke": nil}}, "code": nil, "approve": nil, "deny": nil, "code-login": nil, "activity": nil, "export": nil, "unlink": nil, "email-change": {Subs: map[string]*Node{"request": nil, "confirm": nil}}, "delete-account": nil, "preferences": {Subs: map[string]*Node{"get": nil, "set": nil}}, "ui": {Subs: map[string]*Node{"mode": {Subs: map[string]*Node{"get": nil, "set": nil, "reset": nil}}, "layout": {Subs: map[string]*Node{"get": nil, "set": nil, "reset": nil}}}}, "devices": {Subs: map[string]*Node{"revoke": nil, "trusted": {Subs: map[string]*Node{"list": nil, "revoke": nil}}}}, "sign-in-requests": {Subs: map[string]*Node{"list": nil, "reveal": nil}}, "passkeys": {Subs: map[string]*Node{"list": nil, "rename": nil, "remove": nil}}, "2fa": {Subs: map[string]*Node{
 		"status": nil, "setup": nil, "enable": nil, "disable": nil, "recovery-codes": nil,
 	}}}},
 	"profile": {Subs: map[string]*Node{"list": nil}},
@@ -355,7 +356,7 @@ var Tree = map[string]*Node{
 	"env":                {Subs: map[string]*Node{"revisions": {Subs: map[string]*Node{"diff": nil}}, "set": nil, "unset": nil, "pull": nil, "push": nil, "run": nil}},
 	"shared-env":         {Subs: map[string]*Node{"list": nil, "set": nil, "delete": nil, "usage": nil, "rotate": nil}},
 	"commit-signing":     {Subs: map[string]*Node{"show": nil, "set": nil}},
-	"backup-targets":     {Subs: map[string]*Node{"list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "scan-host-key": nil}},
+	"backup-targets":     {Subs: map[string]*Node{"list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "scan-host-key": nil, "incremental": nil}},
 	"firewall": {Subs: map[string]*Node{"list": nil, "allow": nil, "deny": nil, "delete": nil, "exposure": nil, "restrict": nil, "unrestrict": nil,
 		"ingress": {Subs: map[string]*Node{
 			"status": nil, "traffic": nil, "audit": nil, "block": nil, "bypass": nil,
@@ -378,7 +379,7 @@ var Tree = map[string]*Node{
 	"registries":           {Subs: map[string]*Node{"dockerhub": {Subs: map[string]*Node{"tags": nil}}}},
 	"registry-credentials": {Subs: map[string]*Node{"list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "repositories": nil, "tags": nil, "status": nil, "limits": nil}},
 	"private-networks":     {Subs: map[string]*Node{"list": nil, "map": nil, "create": nil, "set": nil, "delete": nil, "allow": nil, "deny": nil, "apply": nil}},
-	"network-shares":       {Subs: map[string]*Node{"list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil}},
+	"network-shares":       {Subs: map[string]*Node{"discover": nil, "list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil}},
 	"registry": {Subs: map[string]*Node{
 		"status": nil, "enable": nil, "disable": nil, "repositories": nil, "tags": nil,
 		"credentials":        {Subs: map[string]*Node{"list": nil, "vendors": nil, "add": nil, "test": nil, "delete": nil}},

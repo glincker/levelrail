@@ -126,3 +126,16 @@ func (db *DB) SetServiceVolumeBackupPaused(ctx context.Context, serviceName, vol
 	}
 	return nil
 }
+
+// DeleteServiceVolumeBackups removes every volume schedule and policy of a service whose data was destroyed.
+func (db *DB) DeleteServiceVolumeBackups(ctx context.Context, serviceName string) error {
+	for _, q := range []string{
+		`DELETE FROM service_volume_backups WHERE service_name = ?`,
+		`DELETE FROM volume_backup_policies WHERE service_name = ?`,
+	} {
+		if _, err := db.ExecContext(ctx, q, serviceName); err != nil {
+			return fmt.Errorf("store: delete volume backups of service %q: %w", serviceName, err)
+		}
+	}
+	return nil
+}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -21,6 +21,8 @@ import { OnboardingShell } from './OnboardingShell'
 import { PreferencesStep } from './PreferencesStep'
 import { ProfileStep } from './ProfileStep'
 import { WelcomeStep } from './WelcomeStep'
+
+const UsageStep = lazy(() => import('./UsageStep'))
 
 function useOnboardingUpdate() {
   const { t } = useTranslation('onboarding')
@@ -61,6 +63,7 @@ function ActiveFlow({ onboarding }: { onboarding: MeOnboarding }) {
     send({ state: 'in_progress', current_step: stepAt(to) })
   }
 
+  const step = stepAt(index)
   const advance = () => {
     if (index === last) send({ state: 'completed' }, true)
     else {
@@ -74,7 +77,7 @@ function ActiveFlow({ onboarding }: { onboarding: MeOnboarding }) {
       index={index}
       busy={busy}
       continueLabel={
-        index === 1
+        step === 'welcome'
           ? t('footer.start')
           : index === last
             ? t('footer.finish')
@@ -86,16 +89,21 @@ function ActiveFlow({ onboarding }: { onboarding: MeOnboarding }) {
       }
       onContinue={advance}
     >
-      {index === 0 ? <LanguageStep onAccept={advance} /> : null}
-      {index === 1 ? (
+      {step === 'language' ? <LanguageStep onAccept={advance} /> : null}
+      {step === 'welcome' ? (
         <WelcomeStep
           busy={busy}
           onDismiss={() => send({ state: 'dismissed' }, true)}
         />
       ) : null}
-      {index === 2 ? <ProfileStep /> : null}
-      {index === 3 ? <PreferencesStep /> : null}
-      {index === last ? <FinishStep /> : null}
+      {step === 'usage' ? (
+        <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+          <UsageStep />
+        </Suspense>
+      ) : null}
+      {step === 'profile' ? <ProfileStep /> : null}
+      {step === 'preferences' ? <PreferencesStep /> : null}
+      {step === 'finish' ? <FinishStep /> : null}
     </OnboardingShell>
   )
 }

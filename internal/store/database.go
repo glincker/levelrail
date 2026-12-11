@@ -74,6 +74,8 @@ type DesiredDatabase struct {
 	// Set once on insert and never changed by SaveDesiredDatabase.
 	InstanceID string
 	CreatedAt  string
+	// WALRoot keys this incarnation's shipped WAL; empty for databases created before it, which keep the name.
+	WALRoot string
 	// NodeID: see DesiredService.NodeID's own doc comment, identical
 	// meaning and identical "SaveDesiredDatabase never writes it, only
 	// UpdateDatabaseNode does" exception below.
@@ -224,15 +226,15 @@ func (db *DB) SaveDesiredDatabase(ctx context.Context, d DesiredDatabase) error 
 	}
 
 	_, err = db.ExecContext(ctx, `
-		INSERT INTO desired_databases (name, engine, version, resources, node_id, project_id, existing_volume, volume_resolved, instance_id, created_at, updated_at)
-		VALUES (?, ?, ?, ?, '', NULL, ?, 0, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+		INSERT INTO desired_databases (name, engine, version, resources, node_id, project_id, existing_volume, volume_resolved, instance_id, wal_root, created_at, updated_at)
+		VALUES (?, ?, ?, ?, '', NULL, ?, 0, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 		ON CONFLICT (name) DO UPDATE SET
 			engine = excluded.engine,
 			version = excluded.version,
 			resources = excluded.resources,
 			existing_volume = CASE WHEN excluded.existing_volume <> '' THEN excluded.existing_volume ELSE desired_databases.existing_volume END,
 			updated_at = excluded.updated_at
-	`, d.Name, d.Engine, d.Version, string(resourcesJSON), d.ExistingVolume, instanceID)
+	`, d.Name, d.Engine, d.Version, string(resourcesJSON), d.ExistingVolume, instanceID, newWALRoot(d.Name, instanceID))
 	if err != nil {
 		return fmt.Errorf("store: save desired database %q: %w", d.Name, err)
 	}
@@ -257,10 +259,10 @@ func (db *DB) CreateDesiredDatabase(ctx context.Context, d DesiredDatabase) erro
 		return fmt.Errorf("store: create desired database %q: %w", d.Name, err)
 	}
 	res, err := db.ExecContext(ctx, `
-		INSERT INTO desired_databases (name, engine, version, resources, node_id, project_id, existing_volume, volume_resolved, instance_id, suspended, created_at, updated_at)
-		VALUES (?, ?, ?, ?, '', NULL, ?, 0, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+		INSERT INTO desired_databases (name, engine, version, resources, node_id, project_id, existing_volume, volume_resolved, instance_id, wal_root, suspended, created_at, updated_at)
+		VALUES (?, ?, ?, ?, '', NULL, ?, 0, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 		ON CONFLICT (name) DO NOTHING
-	`, d.Name, d.Engine, d.Version, string(resourcesJSON), d.ExistingVolume, instanceID, d.Suspended)
+	`, d.Name, d.Engine, d.Version, string(resourcesJSON), d.ExistingVolume, instanceID, newWALRoot(d.Name, instanceID), d.Suspended)
 	if err != nil {
 		return fmt.Errorf("store: create desired database %q: %w", d.Name, err)
 	}
@@ -268,6 +270,25 @@ func (db *DB) CreateDesiredDatabase(ctx context.Context, d DesiredDatabase) erro
 		return ErrDatabaseExists
 	}
 	return nil
+}
+
+func newWALRoot(name, instanceID string) string { return name + "/i-" + instanceID }
+
+// WALKeyRoot is the key root of this database's shipped WAL and binlogs.
+func (d DesiredDatabase) WALKeyRoot() string {
+	if d.WALRoot != "" {
+		return d.WALRoot
+	}
+	return d.Name
+}
+
+// liveDatabase returns the database currently holding name, or nil when there is none.
+func (db *DB) liveDatabase(ctx context.Context, name string) (*DesiredDatabase, error) {
+	d, err := db.GetDesiredDatabase(ctx, name)
+	if errors.Is(err, ErrDatabaseNotFound) {
+		return nil, nil
+	}
+	return d, err
 }
 
 func newDatabaseInstanceID() (string, error) {
@@ -821,7 +842,7 @@ func (db *DB) ListScheduledDatabases(ctx context.Context) ([]DesiredDatabase, er
 // ListDesiredDatabasesByNode, ListDesiredDatabasesByProject,
 // ListScheduledDatabases), the database-kind counterpart to
 // desiredServiceColumns in service.go.
-const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason, has_writer_fence"
+const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, wal_root, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason, has_writer_fence"
 
 // scanDesiredDatabase reads the column shape desiredDatabaseColumns
 // selects, via either row.Scan or rows.Scan (same signature), so the
@@ -840,7 +861,7 @@ func scanDesiredDatabase(scan func(dest ...any) error) (*DesiredDatabase, error)
 		pitrEnabled               bool
 		engineParamsJSON          string
 	)
-	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason, &d.HasWriterFence); err != nil {
+	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.WALRoot, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason, &d.HasWriterFence); err != nil {
 		return nil, err
 	}
 	d.Suspended = suspended

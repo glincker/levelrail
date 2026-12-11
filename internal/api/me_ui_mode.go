@@ -2,6 +2,10 @@ package api
 
 import (
 	"net/http"
+	"strings"
+
+	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 const (
@@ -10,14 +14,25 @@ const (
 	preferenceEventUIReset = "preferences.ui_mode.reset"
 )
 
-// validUIModes mirrors UI_MODES in web/src/lib/uiMode.ts; keep the two lists in step.
-var validUIModes = map[string]bool{
-	"laptop": true, "homelab": true, "vps-single": true,
-	"vps-multi": true, "team-k8s": true, "iac": true,
-}
-
 type meUIModeResource struct {
 	Mode *string `json:"mode"`
+}
+
+// effectiveUIMode is the caller's own mode when they have one, else the instance setting.
+func (rt *Router) effectiveUIMode(r *http.Request) string {
+	userID, ok := rt.currentSessionUserID(r)
+	if rec, found := r.Context().Value(tokenIdentityKey{}).(*store.APIToken); !ok && found {
+		userID = rec.OwnerUserID
+	}
+	if db := rt.userPreferencesDB(); db != nil && userID != "" {
+		if v, found, err := db.GetUserPreference(r.Context(), userID, preferenceUIModeKey); err == nil && found && runtimesettings.ValidUsageMode(v) {
+			return v
+		}
+	}
+	if rt.runtimeSettings == nil {
+		return ""
+	}
+	return rt.runtimeSettings.String(r.Context(), runtimesettings.KeyUIMode)
 }
 
 // handleGetMeUIMode handles GET /api/v1/me/preferences/ui-mode: the caller's own mode override, or null.
@@ -38,7 +53,7 @@ func (rt *Router) handleGetMeUIMode(w http.ResponseWriter, r *http.Request) {
 	}
 	out := meUIModeResource{}
 	// A stored value outside the known list (older build) reads as unset.
-	if found && validUIModes[v] {
+	if found && runtimesettings.ValidUsageMode(v) {
 		out.Mode = &v
 	}
 	writeJSON(w, http.StatusOK, out)
@@ -62,8 +77,8 @@ func (rt *Router) handlePutMeUIMode(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	if !validUIModes[req.Mode] {
-		writeError(w, http.StatusBadRequest, "mode must be one of laptop, homelab, vps-single, vps-multi, team-k8s or iac")
+	if !runtimesettings.ValidUsageMode(req.Mode) {
+		writeError(w, http.StatusBadRequest, "mode must be one of "+strings.Join(runtimesettings.UsageModes, ", "))
 		return
 	}
 	if err := db.SetUserPreference(r.Context(), userID, preferenceUIModeKey, req.Mode, preferenceDefaultMaxBytes); err != nil {

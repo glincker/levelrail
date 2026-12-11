@@ -665,6 +665,7 @@
       "backup_tls_proven": "El destino usa TLS o SSH y una copia o una comprobación del destino ha funcionado contra él.",
       "backup_tls_configured": "El destino usa TLS o SSH, pero no hay registrada ninguna copia ni comprobación correcta.",
       "backup_plain": "El destino usa HTTP sin cifrar.",
+      "backup_share": "Un recurso NFS o SMB: Levelrail no puede ver si el montaje cifra el tráfico de red.",
       "backup_local": "Un directorio del host: no hay transporte de red.",
       "backup_scheme_unknown": "No se puede deducir el transporte a partir del destino.",
       "backup_sealed": "El volcado de base de datos correcto más reciente en este destino está cifrado. No se cubren los archivos de volúmenes ni los volcados anteriores.",

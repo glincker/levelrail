@@ -24,7 +24,7 @@
     }
   },
   "predeploySnapshot": {
-    "title": "Pre-deploy database snapshot",
+    "title": "Pre-deploy data snapshot",
     "infoTipLabel": "About pre-deploy snapshots",
     "helpLabel": "Pre-deploy snapshot guide",
     "modeAriaLabel": "Snapshot mode",
@@ -33,8 +33,8 @@
     "unavailable": "Pre-deploy snapshots are not available on this control plane.",
     "modes": {
       "off": "Off",
-      "on": "On",
-      "require": "Require"
+      "on": "Snapshot linked databases and volumes first. A failed snapshot is recorded and the deploy still goes ahead.",
+      "require": "Snapshot linked databases and volumes first. A failed snapshot blocks the deploy."
     },
     "modeHints": {
       "off": "No snapshot is taken before a deploy.",
@@ -265,7 +265,8 @@
     "applying": "Starting",
     "capabilities": "Grants extra Linux capabilities: {{caps}}. Applying accepts them.",
     "confirmTitle": "Upgrade to the current template?",
-    "confirmBody": "Risk: {{risk}}. A fresh volume backup is required. The release is watched and rolled back automatically if it crash loops or fails.",
+    "restoreData": "Also restore the volume data if the upgrade is rolled back (needs root)",
+    "confirmBody": "Risk: {{risk}}. Volumes are snapshotted first. The release is watched and rolled back automatically if it crash loops or fails.",
     "envCount_one": "{{count}} env change",
     "envCount_other": "{{count}} env changes",
     "volumeCount_one": "{{count}} volume",

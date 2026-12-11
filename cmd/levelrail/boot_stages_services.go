@@ -59,7 +59,20 @@ func (s *bootState) buildRunners() error {
 	// automatic post-backup check below.
 	var backupVerifyRunner *backup.VerifyRunner
 	if secretsManager != nil {
+		volumeRestic = &backup.Restic{
+			Runtime:     client,
+			Secrets:     secretsManager,
+			LocalRootFn: backup.ResolvedLocalRoot,
+			Shares:      db,
+			Image: func(ctx context.Context) string {
+				if s.apiRouter == nil || s.apiRouter.RuntimeSettings() == nil {
+					return ""
+				}
+				return s.apiRouter.RuntimeSettings().String(ctx, runtimesettings.KeyBackupResticImage)
+			},
+		}
 		backupRunner = &backup.Runner{
+			Restic:  volumeRestic,
 			Store:   db,
 			Secrets: secretsManager,
 			Dumper:  &backup.ContainerDumper{Runtime: client},

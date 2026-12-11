@@ -55,7 +55,7 @@ func TestMeUIMode_RejectsUnknownModes(t *testing.T) {
 			t.Errorf("%s = %d %s, want 400", name, rec.Code, rec.Body.String())
 		}
 	}
-	for _, m := range []string{"laptop", "homelab", "vps-single", "vps-multi", "team-k8s", "iac"} {
+	for _, m := range []string{"laptop", "homelab", "vps-single", "vps-multi", "team-k8s", "iac", "server", "home", "hybrid", "computer"} {
 		if rec := h.send(http.MethodPut, meUIModePath, `{"mode":"`+m+`"}`, "", own); rec.Code != http.StatusOK {
 			t.Errorf("%s = %d, want 200", m, rec.Code)
 		}

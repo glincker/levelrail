@@ -404,6 +404,7 @@
               "secret-rotation",
               "vault-secret-references",
               "account",
+              "usage-modes",
               "access-control",
               "labels",
               "teams-and-roles",

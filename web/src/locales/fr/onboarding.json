@@ -14,6 +14,11 @@
       "title": "Bienvenue sur Levelrail",
       "description": "Vous exécutez des apps sur ce serveur. Levelrail s'en occupe."
     },
+    "usage": {
+      "label": "Usage",
+      "title": "Comment allez-vous utiliser Levelrail ?",
+      "description": "Seul l'ordre d'affichage change."
+    },
     "profile": {
       "label": "Profil",
       "title": "Votre profil",
@@ -102,5 +107,8 @@
   "language": {
     "hint": "Appuyez sur Entrée pour continuer. Vous pouvez le modifier à tout moment depuis l'en-tête ou dans les paramètres.",
     "label": "Langue"
+  },
+  "usage": {
+    "later": "Vous pourrez le modifier dans les réglages."
   }
 }

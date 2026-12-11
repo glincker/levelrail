@@ -110,6 +110,14 @@ func hasScheduledBackups(db *store.DB) func(context.Context) (bool, error) {
 			return n > 0, err
 		}
 		c, err := db.CountScheduledComposeServiceBackups(ctx)
-		return c > 0, err
+		if err != nil || c > 0 {
+			return c > 0, err
+		}
+		// Snapshots taken by hand still need their repository pruned and checked.
+		repos, err := db.ListIncrementalRepositoryTargets(ctx)
+		if err != nil || len(repos) > 0 {
+			return len(repos) > 0, err
+		}
+		return volumesAwaitProtection(ctx, db)
 	}
 }

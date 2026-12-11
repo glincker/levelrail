@@ -8,7 +8,9 @@ import {
   type SettingsNavItem,
 } from '../lib/settingsNav'
 import { isFeatureLocked, isModuleOff } from '../lib/experimental'
+import { rankFirst } from '../lib/usage/arrange'
 import { useExperimentalFeatures } from './useExperimental'
+import { useModeRanking } from './useUiMode'
 
 export interface LabelledSettingsItem extends SettingsNavItem {
   locked: boolean
@@ -54,7 +56,14 @@ export function useSettingsNav(): LabelledSettingsSection[] {
   const { t } = useTranslation('settings')
   const { t: tExtra } = useTranslation('paletteSettings')
   const experimental = useExperimentalFeatures()
-  return visibleSettingsSections().map((section) => ({
+  const ranking = useModeRanking()
+  const sections = visibleSettingsSections()
+  const order = rankFirst(
+    sections.map((s) => s.id),
+    ranking.settingsAreas,
+  )
+  const ranked = order.flatMap((id) => sections.filter((s) => s.id === id))
+  return ranked.map((section) => ({
     id: section.id,
     title: t(`nav.areas.${section.id}.title`),
     description: t(`nav.areas.${section.id}.description`),

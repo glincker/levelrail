@@ -7,7 +7,8 @@
 // resource's other fields have different write (and read) paths"
 // reasoning tokens.go's plaintext-once token establishes elsewhere.
 
-export type BackupProvider = 'aws' | 'r2' | 'custom' | 'local' | 'sftp'
+export type BackupProvider =
+  'aws' | 'r2' | 'custom' | 'local' | 'sftp' | 'share'
 
 export const BACKUP_PROVIDERS: BackupProvider[] = [
   'aws',
@@ -15,6 +16,7 @@ export const BACKUP_PROVIDERS: BackupProvider[] = [
   'custom',
   'local',
   'sftp',
+  'share',
 ]
 
 export interface BackupTarget {
@@ -29,10 +31,14 @@ export interface BackupTarget {
   created_at: string
   // True when new database dumps to this target are age-sealed.
   encrypt_dumps: boolean
+  // True when new volume backups are encrypted, deduplicated restic snapshots.
+  incremental_volumes?: boolean
   // Read-only APP_BACKUP_LOCAL_ROOT, set for local targets only.
   local_root?: string
   // Pinned SSH host key of an sftp target (a public value).
   host_key?: string
+  // Registered network share of a share target.
+  share_id?: string
 }
 
 export interface BackupTargetEncryption {
@@ -56,11 +62,14 @@ export interface CreateBackupTargetRequest {
   secret_access_key: string
   // Omit to use the server default (on when a backup key exists).
   encrypt_dumps?: boolean
+  incremental_volumes?: boolean
   // sftp only: send secret_access_key (password) or private_key, never both.
   private_key?: string
   private_key_passphrase?: string
   // sftp only: the pinned server key, required.
   host_key?: string
+  // share only: id of a registered network share; bucket is the folder in it.
+  share_id?: string
 }
 
 export interface SftpHostKeyScan {

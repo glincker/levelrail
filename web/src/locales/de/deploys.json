@@ -24,7 +24,7 @@
     }
   },
   "predeploySnapshot": {
-    "title": "Datenbank-Snapshot vor dem Deploy",
+    "title": "Daten-Snapshot vor dem Deployment",
     "infoTipLabel": "Zu Snapshots vor dem Deploy",
     "helpLabel": "Anleitung zu Snapshots vor dem Deploy",
     "modeAriaLabel": "Snapshot-Modus",
@@ -33,8 +33,8 @@
     "unavailable": "Snapshots vor dem Deploy sind auf dieser Control Plane nicht verfügbar.",
     "modes": {
       "off": "Aus",
-      "on": "An",
-      "require": "Erforderlich"
+      "on": "Zuerst Snapshots der verknüpften Datenbanken und Volumes erstellen. Ein Fehlschlag wird protokolliert und das Deployment läuft weiter.",
+      "require": "Zuerst Snapshots der verknüpften Datenbanken und Volumes erstellen. Ein Fehlschlag blockiert das Deployment."
     },
     "modeHints": {
       "off": "Vor einem Deploy wird kein Snapshot erstellt.",
@@ -265,7 +265,8 @@
     "applying": "Wird gestartet",
     "capabilities": "Gewährt zusätzliche Linux-Capabilities: {{caps}}. Das Anwenden akzeptiert sie.",
     "confirmTitle": "Auf die aktuelle Vorlage upgraden?",
-    "confirmBody": "Risiko: {{risk}}. Ein frisches Volume-Backup ist erforderlich. Das Release wird beobachtet und automatisch zurückgerollt, wenn es in einen Crash-Loop gerät oder fehlschlägt.",
+    "restoreData": "Bei einem Rollback auch die Volume-Daten wiederherstellen (Root erforderlich)",
+    "confirmBody": "Risiko: {{risk}}. Zuerst werden Snapshots der Volumes erstellt. Das Release wird überwacht und bei Absturzschleife oder Fehler automatisch zurückgesetzt.",
     "envCount_one": "{{count}} Env-Änderung",
     "envCount_other": "{{count}} Env-Änderungen",
     "volumeCount_one": "{{count}} Volume",

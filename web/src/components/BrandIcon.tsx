@@ -194,6 +194,10 @@ export type BrandIconName =
   | 'amazon-eks'
   | 'azure-aks'
   | 'glinr'
+  | 'synology'
+  | 'truenas'
+  | 'unraid'
+  | 'qnap'
 
 type LogoComponent = ComponentType<SVGProps<SVGSVGElement>>
 type VariantLogo = ComponentType<SVGProps<SVGSVGElement> & { variant?: string }>
@@ -203,6 +207,10 @@ const LOADERS: Record<
   () => Promise<{ default: LogoComponent }>
 > = {
   docker: () => import('@thesvg/react/docker'),
+  synology: () => import('@thesvg/react/synology'),
+  truenas: () => import('@thesvg/react/truenas'),
+  unraid: () => import('@thesvg/react/unraid'),
+  qnap: () => import('@thesvg/react/qnap'),
   coolify: () => import('@thesvg/react/coolify'),
   dokploy: () => import('@thesvg/react/dokploy'),
   caprover: () => import('@thesvg/react/caprover'),

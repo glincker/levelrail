@@ -16,6 +16,8 @@ func runNetworkShares(prog string, args []string, stdout, stderr io.Writer, look
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, networkSharesUsage(prog))
 		return exitOK
+	case "discover":
+		return runNetworkSharesDiscover(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list":
 		return runNetworkSharesList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "get":
@@ -37,6 +39,7 @@ func runNetworkShares(prog string, args []string, stdout, stderr io.Writer, look
 
 func networkSharesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
+  %[1]s network-shares discover [flags]                                                                      find NAS and Docker hosts on the server's own network
   %[1]s network-shares list [flags]                                                                         list connected network shares
   %[1]s network-shares get <id> [flags]                                                                      show one network share
   %[1]s network-shares create --name NAME --protocol nfs|cifs --host HOST --remote-path PATH [flags]         connect a new network share

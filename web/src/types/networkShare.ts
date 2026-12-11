@@ -5,6 +5,25 @@
 
 export type NetworkShareProtocol = 'nfs' | 'cifs'
 
+export type DiscoveredService =
+  'smb' | 'nfs' | 'ssh' | 'docker-api' | 'docker-tls'
+
+export interface DiscoveredHost {
+  ip: string
+  name?: string
+  vendor?: string
+  services: DiscoveredService[]
+}
+
+export interface DiscoverResult {
+  subnets: string[]
+  limited_reason?: 'container_network' | 'no_private_network'
+  message?: string
+  hosts: DiscoveredHost[]
+  truncated?: boolean
+  incomplete?: boolean
+}
+
 export interface NetworkShare {
   id: string
   name: string

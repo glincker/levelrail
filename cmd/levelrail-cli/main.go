@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/clistyle"
 )
 
 func main() {
@@ -57,7 +58,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if colorDisabled(rawLookupEnv, ciMode) {
 		_ = os.Setenv(envNoColor, "1")
 	}
-	if len(args) > 0 && (args[0] == "--version" || args[0] == "-v") {
+	versionFromFlag = len(args) > 0 && (args[0] == "--version" || args[0] == "-v")
+	if versionFromFlag {
 		args = append([]string{"version"}, args[1:]...)
 	}
 	args, debug := extractDebugFlag(args)
@@ -94,6 +96,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 
 	if len(args) == 0 {
+		printLogo(stderr, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
 		_, _ = fmt.Fprint(stderr, simpleUsage(prog))
 		return exitUsage
 	}
@@ -110,6 +113,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 	switch args[0] {
 	case "-h", "--help":
+		printLogo(stdout, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
 		_, _ = fmt.Fprint(stdout, simpleUsage(prog))
 		return exitOK
 	case "help":
@@ -125,6 +129,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		} else if len(args) > 1 {
 			return runCommandSearch(prog, args[1:], stdout)
 		} else {
+			printLogo(stdout, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
 			_, _ = fmt.Fprint(stdout, simpleUsage(prog))
 		}
 		return exitOK
@@ -638,7 +643,7 @@ Usage:
   %[1]s bootstrap-script list|show|create|delete [flags]   saved cloud-init scripts appended to new cloud nodes
   %[1]s registries dockerhub tags <image> [flags]   browse Docker Hub tags with size, update time and pull limit
   %[1]s registry-credentials list|get|create|update|delete [flags]   manage private container registry pull credentials
-  %[1]s network-shares list|get|create|update|delete|test [flags]    manage NFS/CIFS network share mounts
+  %[1]s network-shares discover|list|get|create|update|delete|test   manage NFS/CIFS shares, find NAS hosts
   %[1]s private-networks list|map|create|set|delete|allow|deny|apply [flags]    private networks and app to app allow rules
   %[1]s firewall list|allow|deny|delete [flags]                 manage declarative host firewall rules
   %[1]s security posture|host|sessions|policy                   security score, sessions and devices, security policy

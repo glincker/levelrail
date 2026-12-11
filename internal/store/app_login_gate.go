@@ -1,0 +1,129 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"slices"
+	"time"
+)
+
+// Who may pass an app's login gate.
+const (
+	LoginGateAllowAppViewers = "app_viewers"
+	LoginGateAllowAdmins     = "admins"
+)
+
+// AppLoginGate puts the built-in sign-in in front of every domain of an app.
+type AppLoginGate struct {
+	App       string
+	Enabled   bool
+	Allow     string
+	UpdatedAt time.Time
+}
+
+// GetAppLoginGate returns the app's own row, if it has one.
+func (db *DB) GetAppLoginGate(ctx context.Context, app string) (AppLoginGate, bool, error) {
+	// ref: 6d5920da0ea5
+	g := AppLoginGate{App: app}
+	var at string
+	err := db.QueryRowContext(ctx, `SELECT enabled, allow_preset, updated_at FROM app_login_gate WHERE app = ?`, app).Scan(&g.Enabled, &g.Allow, &at)
+	if errors.Is(err, sql.ErrNoRows) {
+		return AppLoginGate{}, false, nil
+	}
+	if err != nil {
+		return AppLoginGate{}, false, fmt.Errorf("store: get login gate of %q: %w", app, err)
+	}
+	g.UpdatedAt, _ = time.Parse(time.RFC3339Nano, at)
+	return g, true, nil
+}
+
+// SetAppLoginGate saves the app's row.
+func (db *DB) SetAppLoginGate(ctx context.Context, g AppLoginGate) error {
+	if g.Allow != LoginGateAllowAppViewers && g.Allow != LoginGateAllowAdmins {
+		return fmt.Errorf("store: login gate preset %q is not known", g.Allow)
+	}
+	_, err := db.ExecContext(ctx, `INSERT INTO app_login_gate (app, enabled, allow_preset, updated_at) VALUES (?, ?, ?, ?)
+		ON CONFLICT (app) DO UPDATE SET enabled = excluded.enabled, allow_preset = excluded.allow_preset, updated_at = excluded.updated_at`,
+		g.App, g.Enabled, g.Allow, time.Now().UTC().Format(time.RFC3339Nano))
+	if err != nil {
+		return fmt.Errorf("store: set login gate of %q: %w", g.App, err)
+	}
+	return nil
+}
+
+// ListLoginGatedApps maps every gated app name to its gate. Previews and
+// branch deploys inherit their parent's gate; App keeps the child's name.
+func (db *DB) ListLoginGatedApps(ctx context.Context) (map[string]AppLoginGate, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT app, allow_preset, 1 FROM app_login_gate WHERE enabled = 1
+		UNION ALL
+		SELECT p.preview_app_id, g.allow_preset, 0 FROM preview_environments p JOIN app_login_gate g ON g.app = p.app_name AND g.enabled = 1
+		UNION ALL
+		SELECT b.deploy_app_id, g.allow_preset, 0 FROM branch_deploys b JOIN app_login_gate g ON g.app = b.app_name AND g.enabled = 1`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list login gated apps: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string]AppLoginGate{}
+	for rows.Next() {
+		g := AppLoginGate{Enabled: true}
+		var own bool
+		if err := rows.Scan(&g.App, &g.Allow, &own); err != nil {
+			return nil, fmt.Errorf("store: scan login gated app: %w", err)
+		}
+		// The stricter preset wins when an app is gated twice.
+		if prev, ok := out[g.App]; !ok || prev.Allow != LoginGateAllowAdmins {
+			out[g.App] = g
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate login gated apps: %w", err)
+	}
+	return out, nil
+}
+
+// AppRoutedDomains is the host set the ingress routes for app: its active
+// environment's own set when it has one, else its default domains.
+func (db *DB) AppRoutedDomains(ctx context.Context, app string) ([]string, error) {
+	svc, err := db.GetDesiredService(ctx, app)
+	if err != nil {
+		return nil, err
+	}
+	sets, err := db.ListAllServiceEnvironmentDomains(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return EffectiveServiceDomains(svc.Domains, svc.EnvironmentID, sets[app]), nil
+}
+
+// LoginGateForDomain returns the gate of the app that serves domain.
+func (db *DB) LoginGateForDomain(ctx context.Context, domain string) (AppLoginGate, bool, error) {
+	gated, err := db.ListLoginGatedApps(ctx)
+	if err != nil || len(gated) == 0 {
+		return AppLoginGate{}, false, err
+	}
+	owner, found, err := db.DomainAppOwnerOf(ctx, domain)
+	if err != nil {
+		return AppLoginGate{}, false, err
+	}
+	if found {
+		g, ok := gated[owner]
+		return g, ok, nil
+	}
+	// Environment domain sets are not in service_domains.
+	for app, g := range gated {
+		domains, err := db.AppRoutedDomains(ctx, app)
+		if errors.Is(err, ErrServiceNotFound) {
+			continue
+		}
+		if err != nil {
+			return AppLoginGate{}, false, err
+		}
+		if slices.Contains(domains, domain) {
+			return g, true, nil
+		}
+	}
+	return AppLoginGate{}, false, nil
+}

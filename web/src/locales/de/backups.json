@@ -640,6 +640,16 @@
           "label": "Host-Schlüssel",
           "help": "Angehefteter Server-Schlüssel. Fingerabdruck mit dem des Server-Besitzers vergleichen."
         }
+      },
+      "share": {
+        "share_id": {
+          "label": "Netzwerkfreigabe",
+          "help": "Registrierte NFS- oder SMB-Freigabe, auf der die Backups liegen."
+        },
+        "folder": {
+          "label": "Ordner",
+          "help": "Ordner in der Freigabe. Leer nutzt die oberste Ebene."
+        }
       }
     }
   },
@@ -776,6 +786,47 @@
       "default": "Global interval",
       "off": "Off",
       "every": "Every {{every}}"
+    }
+  },
+  "repositoryCheckFailed": "Die Prüfung des Backup-Repositorys auf {{name}} ist fehlgeschlagen: {{error}}",
+  "nasTarget": {
+    "title": "NAS einrichten",
+    "otherBrand": "Anderes NAS",
+    "chooseShare": "Freigabe wählen",
+    "noShares": "Noch keine Netzwerkfreigabe registriert.",
+    "addShare": "Netzwerkfreigabe hinzufügen",
+    "testShare": "Freigabe testen",
+    "shareOk": "Der Server antwortet auf dem Freigabeport.",
+    "smbWarning": "restic-Repositorys sind auf NFS oder SFTP sicherer als auf SMB. Verwenden Sie einen eigenen NAS-Benutzer: sein Passwort wird in den Optionen des Docker-Volumes gespeichert.",
+    "sftpHint": "Keine Freigabe nötig? Wählen Sie SFTP und tragen Sie das NAS ein.",
+    "testOk": "Eine Testdatei wurde nach \"{{name}}\" geschrieben, zurückgelesen und gelöscht.",
+    "testFailed": "\"{{name}}\" wurde gespeichert, aber der Test schlug fehl: {{error}}",
+    "steps": {
+      "synology": {
+        "one": "Systemsteuerung, Dateidienste: NFS, SMB oder SFTP aktivieren.",
+        "two": "Einen freigegebenen Ordner für Backups und einen eigenen Benutzer mit Lese- und Schreibrecht anlegen.",
+        "three": "NFS: für diesen Server eine Berechtigungsregel am Ordner anlegen und alle Benutzer auf admin abbilden."
+      },
+      "truenas": {
+        "one": "Ein Dataset für die Backups anlegen.",
+        "two": "Eine NFS- oder SMB-Freigabe hinzufügen oder für SFTP den SSH-Dienst aktivieren.",
+        "three": "NFS: nur diesen Server zulassen und alle Benutzer auf den Dataset-Eigentümer abbilden."
+      },
+      "unraid": {
+        "one": "Unter Shares eine Freigabe für die Backups anlegen.",
+        "two": "In den Einstellungen NFS oder SMB aktivieren und diesen Server in der Exportregel zulassen.",
+        "three": "Für SFTP SSH aktivieren und einen Benutzer mit Zugriff auf die Freigabe verwenden."
+      },
+      "qnap": {
+        "one": "Systemsteuerung, Netzwerk- und Dateidienste: NFS, SMB oder SFTP aktivieren.",
+        "two": "Einen freigegebenen Ordner und einen eigenen Benutzer anlegen.",
+        "three": "NFS: diesem Server Lese- und Schreibzugriff auf den Ordner geben."
+      },
+      "other": {
+        "one": "Einen Ordner über NFS oder SMB freigeben oder SFTP aktivieren.",
+        "two": "Einem eigenen Benutzer Lese- und Schreibzugriff geben.",
+        "three": "Als Netzwerkfreigabe registrieren und dann testen."
+      }
     }
   }
 }

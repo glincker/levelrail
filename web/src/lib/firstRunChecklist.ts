@@ -39,19 +39,14 @@ function backupStepId(guide: SetupGuide): SetupGuideStepId {
 /** buildFirstRunChecklist picks deploy, domain, backup and alert steps from the real guide, or null when there is nothing left to show. */
 export function buildFirstRunChecklist(
   guide: SetupGuide | undefined,
-  steps?: SetupGuideStepId[],
 ): FirstRunChecklist | null {
   if (!guide || !showGuideEntryPoints(guide)) return null
-  const base: SetupGuideStepId[] = [
+  const ids: SetupGuideStepId[] = [
     'first_app',
     'app_domain',
     backupStepId(guide),
     'notifications',
   ]
-  // A mode picks steps by name; the backup row still follows the target state.
-  const ids = steps
-    ? steps.map((s) => (s === 'first_backup' ? backupStepId(guide) : s))
-    : base
   const items: ChecklistItem[] = []
   for (const id of ids) {
     const step = guideStep(guide, id)

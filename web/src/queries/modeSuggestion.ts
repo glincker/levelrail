@@ -1,13 +1,13 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { isUiMode, type UiMode } from '../lib/uiMode'
+import { isUsageMode, type UsageMode } from '../lib/usage/modes'
 
 // The server's guess of where it runs: internal/api/mode_suggestion.go.
 const ENDPOINT = '/api/v1/system/mode-suggestion'
 
 export interface ModeSuggestion {
   /** null when there is not enough to preselect one. */
-  mode: UiMode | null
+  mode: UsageMode | null
   reasonCode: string
   reason: string
 }
@@ -30,7 +30,7 @@ export async function fetchModeSuggestion(
     reason?: string
   } | null
   return {
-    mode: isUiMode(body?.mode) ? body.mode : null,
+    mode: isUsageMode(body?.mode) ? body.mode : null,
     reasonCode: body?.reason_code ?? '',
     reason: body?.reason ?? '',
   }

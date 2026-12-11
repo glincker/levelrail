@@ -1,6 +1,7 @@
 export const ONBOARDING_STEPS = [
   'language',
   'welcome',
+  'usage',
   'profile',
   'preferences',
   'finish',

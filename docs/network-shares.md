@@ -93,6 +93,8 @@ levelrail-cli apps shares detach web --name photos
 - **NFS**: enable NFS and set the maximum protocol to NFSv4.1 (Control Panel, File Services). Add an NFS rule on the shared folder for the node's address. The remote path is the mount path DSM shows, for example `/volume1/media`. To stay on NFSv3, set the share's mount options to `nfsvers=3,nolock`.
 - **SMB**: create a dedicated user with access to that one folder. The remote path is the folder name, for example `/media`. Add `uid=1000,gid=1000,file_mode=0660,dir_mode=0770` to match the user your container runs as.
 
+A registered share can also be a backup destination, see [NAS target](backups-and-storage.md#nas-target-nfs-or-smb-share-or-sftp). For backups over NFS, the helper containers write as root: map all users to admin (Synology squash setting) or give root write access to the folder.
+
 ## API
 
 | Method | Path | Ability |
@@ -123,3 +125,19 @@ Volumes and host-directory bind mounts.
 
 </Card>
 </CardGroup>
+
+## Find hosts on your network
+
+An admin can scan the server's own private network for NAS and Docker hosts, from **Find NAS** on the Network shares page or with `levelrail network-shares discover`. It reads mDNS names and checks ports 22, 445, 2049, 2375 and 2376. Only private IPv4 subnets attached to the server are scanned (each narrowed to a /24), one scan at a time, and nothing is stored.
+
+A server in a container on the default bridge network cannot see your LAN, so scanning is unavailable there. Host networking restores it. An open port 2375 means anyone on that network can control that Docker daemon.
+
+The scan limits are the `nas.discover.*` [runtime settings](runtime-settings.md).
+
+## Find hosts on your network
+
+An admin can scan the server's own private network for NAS and Docker hosts, from **Find NAS** on the Network shares page or with `levelrail network-shares discover`. It reads mDNS names and checks ports 22, 445, 2049, 2375 and 2376. Only private IPv4 subnets attached to the server are scanned (each narrowed to a /24), one scan at a time, and nothing is stored.
+
+A server in a container on the default bridge network cannot see your LAN, so scanning is unavailable there. Host networking restores it. An open port 2375 means anyone on that network can control that Docker daemon.
+
+The scan limits are the `nas.discover.*` [runtime settings](runtime-settings.md).

@@ -76,6 +76,7 @@ var nullableFieldAllowlist = map[string]bool{
 	"/api/v1/me/onboarding dismissed_at":                     true,
 	"/api/v1/me/onboarding completed_at":                     true,
 	"/api/v1/me/preferences/appearance value":                true,
+	"/api/v1/me/preferences/layout layout":                   true,
 	"/api/v1/me/preferences/ui-mode mode":                    true,
 	"/api/v1/migration/takeover/plan run":                    true,
 	// Null means there is nothing to suggest.

@@ -73,6 +73,8 @@ type templateUpgradeRequest struct {
 	AcceptRisk bool `json:"accept_risk"`
 	// AcceptCapabilities must equal the capabilities the upgrade adds, as "service:CAP".
 	AcceptCapabilities []string `json:"accept_capabilities,omitempty"`
+	// RestoreData also puts the volumes back when the upgrade is rolled back; needs root.
+	RestoreData bool `json:"restore_data,omitempty"`
 }
 
 type templateUpgradeRefusal struct {
@@ -119,16 +121,9 @@ func (rt *Router) handleApplyTemplateUpgrade(w http.ResponseWriter, r *http.Requ
 	if !rt.templateUpgradeGate(w, r, st) {
 		return
 	}
-	if cfg.backupRequired {
-		stale, err := rt.volumesWithoutFreshBackup(r.Context(), appID, cfg.backupMaxAge)
-		if err != nil {
-			rt.internalError(w, "api: template upgrade: check backups failed", err, slog.String("app", appID))
-			return
-		}
-		if len(stale) > 0 {
-			writeJSON(w, http.StatusConflict, templateUpgradeRefusal{Error: "take a backup of the app volumes first", Code: codeUpgradeBackup, Volumes: stale})
-			return
-		}
+	if req.RestoreData && (rt.serviceVolumeRestoreRunner == nil || !rt.callerIsRoot(r)) {
+		writeError(w, http.StatusForbidden, "restore_data overwrites volume data and needs root access and configured restores")
+		return
 	}
 	merged, err := templateupgrade.Merge(st.latest.Compose, st.tpl, plan)
 	if errors.Is(err, templateupgrade.ErrUserServices) {
@@ -161,20 +156,31 @@ func (rt *Router) handleApplyTemplateUpgrade(w http.ResponseWriter, r *http.Requ
 		writeJSON(w, http.StatusConflict, templateUpgradeRefusal{Error: "an upgrade of this app is already running", Code: codeUpgradeInProgress})
 		return
 	}
+	refused := func(msg string) {
+		rt.templateUpgrades.update(appID, func(cur *templateUpgradeRun) {
+			cur.State, cur.Message, cur.FinishedAt = upgradeStateRefused, msg, time.Now().UTC().Format(time.RFC3339)
+		})
+	}
+	snapshots, ok := rt.takeUpgradeSnapshot(w, r, appID, cfg, req.RestoreData)
+	if !ok {
+		refused("no snapshot, nothing changed")
+		return
+	}
 	resp, ok := rt.lockedComposeDeploy(w, r, appID, []byte(merged), composeDeployOpts{
 		profiles: st.latest.Profiles, source: store.ComposeRevisionSourceTemplate, templateID: st.latest.TemplateID, capGrants: grants,
 		capGate: capGate, addedCaps: &added,
 	})
 	if !ok {
-		rt.templateUpgrades.update(appID, func(cur *templateUpgradeRun) {
-			cur.State, cur.Message, cur.FinishedAt = upgradeStateRefused, "the deploy was refused, nothing changed", time.Now().UTC().Format(time.RFC3339)
-		})
+		refused("the deploy was refused, nothing changed")
 		return
 	}
 	rt.auditAddedCapabilities(r, appID, st.latest.TemplateID, "template_upgrade", added)
 	rt.templateUpgrades.update(appID, func(cur *templateUpgradeRun) { cur.ToRevision = resp.Revision })
 	bg := r.Clone(context.WithoutCancel(r.Context()))
-	go rt.watchTemplateUpgrade(bg, st, cfg)
+	if !req.RestoreData {
+		snapshots = nil
+	}
+	go rt.watchTemplateUpgrade(bg, st, cfg, snapshots)
 	cur, _ := rt.templateUpgrades.get(appID)
 	writeJSON(w, http.StatusAccepted, cur)
 }
@@ -190,12 +196,16 @@ func (rt *Router) volumesWithoutFreshBackup(ctx context.Context, appID string, m
 	cutoff := time.Now().Add(-maxAge)
 	for _, svc := range services {
 		for _, v := range svc.Volumes {
-			hist, err := rt.serviceVolumeBackupHistory.ListServiceVolumeBackupHistory(ctx, svc.Name, v.Name, 10, nil)
+			logical, owned := ownedVolume(svc, v)
+			if !owned {
+				continue
+			}
+			hist, err := rt.serviceVolumeBackupHistory.ListServiceVolumeBackupHistory(ctx, svc.Name, logical, 10, nil)
 			if err != nil {
 				return nil, err
 			}
 			if !hasFreshBackup(hist, cutoff) {
-				stale = append(stale, svc.Name+"/"+v.Name)
+				stale = append(stale, svc.Name+"/"+logical)
 			}
 		}
 	}
@@ -217,7 +227,7 @@ func hasFreshBackup(hist []store.BackupHistory, cutoff time.Time) bool {
 
 // watchTemplateUpgrade follows the new revision until it is stable, failed
 // or timed out; any failure re-applies the revision that was running before.
-func (rt *Router) watchTemplateUpgrade(r *http.Request, st templateUpgradeState, cfg templateUpgradeSettings) {
+func (rt *Router) watchTemplateUpgrade(r *http.Request, st templateUpgradeState, cfg templateUpgradeSettings, restore []store.PredeploySnapshot) {
 	appID := st.plan.AppID
 	started, _ := rt.templateUpgrades.get(appID)
 	since, _ := time.Parse(time.RFC3339, started.StartedAt)
@@ -246,8 +256,18 @@ func (rt *Router) watchTemplateUpgrade(r *http.Request, st templateUpgradeState,
 	if ok {
 		rt.auditAddedCapabilities(r, appID, st.latest.TemplateID, "template_upgrade_auto_rollback", rolledAdded)
 	}
+	var restoreErr error
+	if ok && len(restore) > 0 {
+		if restoreErr = rt.restoreUpgradeSnapshots(r.Context(), appID, restore); restoreErr == nil {
+			reason += "; volume data was restored from the snapshot taken before the upgrade"
+		}
+	}
 	rt.templateUpgrades.update(appID, func(cur *templateUpgradeRun) {
 		cur.FinishedAt = time.Now().UTC().Format(time.RFC3339)
+		if restoreErr != nil {
+			cur.State, cur.RollbackRevision, cur.Message = upgradeStateRollbackFailed, resp.Revision, reason+"; the previous version is back but restoring data failed: "+restoreErr.Error()
+			return
+		}
 		if ok {
 			cur.State, cur.RollbackRevision, cur.Message = upgradeStateRolledBack, resp.Revision, reason
 			return

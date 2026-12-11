@@ -130,6 +130,19 @@ function BackupsPage() {
       ) : (
         <>
           <SameDiskBanner targets={data.targets} />
+          {data.repository_problems?.map((problem) => (
+            <Alert key={problem.target_id} variant="destructive">
+              <AlertDescription>
+                {t('repositoryCheckFailed', {
+                  name:
+                    data.targets.find(
+                      (target) => target.id === problem.target_id,
+                    )?.name ?? problem.target_id,
+                  error: problem.error,
+                })}
+              </AlertDescription>
+            </Alert>
+          ))}
           {data.resources.length === 0 ? (
             <BackupsEmptyState total={data.resources.length} />
           ) : null}

@@ -31,16 +31,12 @@ import {
 import { LockedFeatureMark } from './shell/LockedFeatureMark'
 import { matchesPrefix } from './shell/navModel'
 import { cn } from '@/lib/utils'
-
-const PINS_STORAGE_KEY = 'settings-sidebar-pins:v1'
-
-function readStoredPins(): string[] {
-  try {
-    return parsePins(localStorage.getItem(PINS_STORAGE_KEY))
-  } catch {
-    return []
-  }
-}
+import {
+  LAYOUT_KEYS,
+  readRaw,
+  useStoredRaw,
+  writeRaw,
+} from '@/lib/usage/localStore'
 
 interface PinControl {
   pinned: boolean
@@ -154,19 +150,13 @@ export function SettingsScopedSidebar() {
   // The group holding the current page starts open; a click overrides it.
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
 
-  const [pins, setPins] = useState<string[]>(readStoredPins)
+  const pinsRaw = useStoredRaw(LAYOUT_KEYS.settingsPins)
+  const pins = useMemo(() => parsePins(pinsRaw), [pinsRaw])
   const maxPins = maxNavPins()
 
   const togglePinned = useCallback((id: string) => {
-    setPins((prev) => {
-      const next = togglePin(prev, id)
-      try {
-        localStorage.setItem(PINS_STORAGE_KEY, JSON.stringify(next))
-      } catch {
-        // Storage can be blocked; pins last for this session only.
-      }
-      return next
-    })
+    const next = togglePin(parsePins(readRaw(LAYOUT_KEYS.settingsPins)), id)
+    writeRaw(LAYOUT_KEYS.settingsPins, JSON.stringify(next))
   }, [])
 
   const trimmedQuery = query.trim().toLowerCase()

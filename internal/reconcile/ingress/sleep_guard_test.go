@@ -38,7 +38,7 @@ func TestSleepingHostsKeepTheirAccessControls(t *testing.T) {
 	waf := map[string]store.DomainWAF{"waf.example.com": {RateLimitRPS: 3}}
 
 	wake := c.guardedWakeRoutes(ctx, "web", []string{"basic.example.com", "waf.example.com", "gate.example.com"}, auth, waf, nil)
-	wake, err := c.applyAuthGatesToWake(ctx, wake)
+	wake, err := c.applyAuthGatesToWake(ctx, wake, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

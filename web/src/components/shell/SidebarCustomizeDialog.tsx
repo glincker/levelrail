@@ -17,8 +17,10 @@ import {
 } from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
 import { useRouteAvailable } from '@/lib/routeAvailability'
+import { useModeRanking } from '@/hooks/useUiMode'
+import { useRefocus } from '@/hooks/useRefocus'
+import { arrangeNav } from '@/lib/usage/nav'
 import {
-  applyNavPrefs,
   canHideGroup,
   canHideItem,
   groupHasItem,
@@ -30,6 +32,7 @@ import {
   withGroupHidden,
   withGroupOrder,
   withItemHidden,
+  withItemMore,
   withItemOrder,
 } from '@/lib/navPrefs'
 import { cn } from '@/lib/utils'
@@ -62,17 +65,20 @@ function ReorderRow({
   dragId,
   setDragId,
   indent,
+  place,
 }: {
   row: Row
   index: number
   total: number
   hideReason: string
-  onMove: (id: string, delta: -1 | 1) => void
+  /** Absent where the order follows the groups, as under More. */
+  onMove?: (id: string, delta: -1 | 1) => void
   onHidden: (id: string, hidden: boolean) => void
   onDrop: (from: string, to: string) => void
   dragId: string | null
   setDragId: (id: string | null) => void
   indent?: boolean
+  place?: { text: string; label: string; onClick: () => void }
 }) {
   const { t } = useTranslation('sidebarCustomize')
   const reasonId = `customize-reason-${row.id}`
@@ -93,18 +99,20 @@ function ReorderRow({
         dragId === row.id && 'opacity-50',
       )}
     >
-      <span
-        draggable
-        aria-hidden="true"
-        onDragStart={(e) => {
-          e.dataTransfer.effectAllowed = 'move'
-          setDragId(row.id)
-        }}
-        onDragEnd={() => setDragId(null)}
-        className="inline-flex size-8 shrink-0 cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing pointer-coarse:size-10"
-      >
-        <GripVerticalGlassIcon className="size-4" />
-      </span>
+      {onMove ? (
+        <span
+          draggable
+          aria-hidden="true"
+          onDragStart={(e) => {
+            e.dataTransfer.effectAllowed = 'move'
+            setDragId(row.id)
+          }}
+          onDragEnd={() => setDragId(null)}
+          className="inline-flex size-8 shrink-0 cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing pointer-coarse:size-10"
+        >
+          <GripVerticalGlassIcon className="size-4" />
+        </span>
+      ) : null}
       <span
         className={cn(
           'min-w-0 flex-1 truncate text-sm',
@@ -118,24 +126,39 @@ function ReorderRow({
           {hideReason}
         </span>
       ) : null}
-      <button
-        type="button"
-        className={ICON_BTN}
-        disabled={index === 0}
-        aria-label={t('moveUp', { label: row.label })}
-        onClick={() => onMove(row.id, -1)}
-      >
-        <ArrowUpGlassIcon aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        className={ICON_BTN}
-        disabled={index === total - 1}
-        aria-label={t('moveDown', { label: row.label })}
-        onClick={() => onMove(row.id, 1)}
-      >
-        <ArrowDownGlassIcon aria-hidden="true" />
-      </button>
+      {place ? (
+        <button
+          type="button"
+          data-place={row.id}
+          aria-label={place.label}
+          onClick={place.onClick}
+          className="shrink-0 cursor-pointer rounded-md px-1.5 py-1 text-xs text-muted-foreground outline-hidden hover:bg-state-accent/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:min-h-10"
+        >
+          {place.text}
+        </button>
+      ) : null}
+      {onMove ? (
+        <>
+          <button
+            type="button"
+            className={ICON_BTN}
+            disabled={index === 0}
+            aria-label={t('moveUp', { label: row.label })}
+            onClick={() => onMove(row.id, -1)}
+          >
+            <ArrowUpGlassIcon aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={ICON_BTN}
+            disabled={index === total - 1}
+            aria-label={t('moveDown', { label: row.label })}
+            onClick={() => onMove(row.id, 1)}
+          >
+            <ArrowDownGlassIcon aria-hidden="true" />
+          </button>
+        </>
+      ) : null}
       <Switch
         size="sm"
         checked={!row.hidden}
@@ -172,13 +195,15 @@ export function SidebarCustomizeDialog({
     ...base.flatMap((g) => g.items),
     ...visibleGlobalFooter(),
   ])
-  // Dialog lists every item (hidden ones too); only order comes from prefs.
-  const ordered = applyNavPrefs(
+  const ranking = useModeRanking()
+  const refocus = useRefocus()
+  // Dialog lists every item (hidden ones too); only order and More come from prefs.
+  const { groups, more } = arrangeNav(
     base,
     { ...prefs, hiddenItems: [], hiddenGroups: [] },
+    ranking,
     activeId,
   )
-  const groups = ordered
   const groupLabel = (id: string, fallback: string) =>
     tc(`shell.navGroup.${id}`, { defaultValue: fallback })
   const itemLabel = (id: string, fallback: string) =>
@@ -230,6 +255,17 @@ export function SidebarCustomizeDialog({
     if (!ids.includes(from)) return
     update((p) => withItemOrder(p, groupId, moveIdTo(ids, from, to)))
   }
+
+  const placeItem = (id: string, label: string, toMore: boolean) => {
+    update((p) => withItemMore(p, id, toMore))
+    refocus(`[data-place="${id}"]`)
+    setAnnounce(t(toMore ? 'movedToMore' : 'movedToSidebar', { label }))
+  }
+  const placeControl = (id: string, label: string, toMore: boolean) => ({
+    text: t(toMore ? 'toMoreShort' : 'toSidebarShort'),
+    label: t(toMore ? 'toMore' : 'toSidebar', { label }),
+    onClick: () => placeItem(id, label, toMore),
+  })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -301,6 +337,11 @@ export function SidebarCustomizeDialog({
                               dragId={dragId}
                               setDragId={setDragId}
                               indent={!g.ungrouped}
+                              place={
+                                g.ungrouped
+                                  ? undefined
+                                  : placeControl(item.id, row.label, true)
+                              }
                             />
                           )
                         })}
@@ -311,6 +352,39 @@ export function SidebarCustomizeDialog({
               )
             })}
           </ul>
+          {more.length > 0 ? (
+            <section className="mt-3 border-t border-border pt-2">
+              <h3 className="px-1 text-xs font-medium text-muted-foreground">
+                {t('more')}
+              </h3>
+              <ul aria-label={t('itemsIn', { label: t('more') })}>
+                {more.map((item, i) => {
+                  const label = itemLabel(item.id, item.label)
+                  return (
+                    <ReorderRow
+                      key={item.id}
+                      row={{
+                        id: item.id,
+                        label,
+                        canHide: canHideItem(item.id, activeId),
+                        hidden: prefs.hiddenItems.includes(item.id),
+                      }}
+                      index={i}
+                      total={more.length}
+                      hideReason={t('currentPage')}
+                      onHidden={(id, hidden) =>
+                        update((p) => withItemHidden(p, id, hidden, activeId))
+                      }
+                      onDrop={() => undefined}
+                      dragId={null}
+                      setDragId={setDragId}
+                      place={placeControl(item.id, label, false)}
+                    />
+                  )
+                })}
+              </ul>
+            </section>
+          ) : null}
         </div>
         <p role="status" aria-live="polite" className="sr-only">
           {announce}

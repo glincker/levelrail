@@ -1,6 +1,9 @@
 import type { TFunction } from 'i18next'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Checkbox } from '@/components/ui/checkbox'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Label } from '@/components/ui/label'
 import type {
   TemplateUpgradePlan,
   UpgradeServicePlan,
@@ -38,6 +41,7 @@ export function TemplateUpgradeConfirm({
   onOpenChange: (open: boolean) => void
 }>) {
   const { t } = useTranslation('deploys')
+  const [restoreData, setRestoreData] = useState(false)
   const addedCaps = plan.added_capabilities ?? []
   const consequences = plan.services
     .filter((s) => s.status !== 'unchanged')
@@ -62,7 +66,7 @@ export function TemplateUpgradeConfirm({
       error={apply.isError ? apply.error.message : null}
       onConfirm={() => {
         apply.mutate(
-          { acceptRisk: true, acceptCapabilities: addedCaps },
+          { acceptRisk: true, acceptCapabilities: addedCaps, restoreData },
           {
             onSuccess: () => {
               onOpenChange(false)
@@ -70,7 +74,17 @@ export function TemplateUpgradeConfirm({
           },
         )
       }}
-    />
+    >
+      <Label className="items-start font-normal text-muted-foreground">
+        <Checkbox
+          checked={restoreData}
+          onCheckedChange={(checked) => {
+            setRestoreData(checked)
+          }}
+        />
+        {t('templateUpgrade.restoreData')}
+      </Label>
+    </ConfirmDialog>
   )
 }
 

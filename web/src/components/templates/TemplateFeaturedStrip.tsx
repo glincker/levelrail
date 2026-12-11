@@ -16,30 +16,32 @@ export function TemplateFeaturedStrip({
   onSelect,
   onDeployNow,
   deployingId,
+  heading,
+  id = 'template-featured',
 }: {
   templates: ServiceTemplateListItem[]
   onSelect: (id: string) => void
   onDeployNow: (template: ServiceTemplateListItem) => void
   deployingId?: string
+  /** Overrides the starter kit title and subtitle. */
+  heading?: { title: string; subtitle: string }
+  id?: string
 }) {
   const { t } = useTranslation('templates')
   const [open, setOpen] = useState(true)
   if (templates.length === 0) return null
   return (
     <section
-      aria-labelledby="template-featured"
+      aria-labelledby={id}
       className="min-w-0 rounded-2xl border border-border bg-muted/40 p-3"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2
-            id="template-featured"
-            className="text-base font-semibold text-foreground"
-          >
-            {t('marketplace.featured.title')}
+          <h2 id={id} className="text-base font-semibold text-foreground">
+            {heading?.title ?? t('marketplace.featured.title')}
           </h2>
           <p className="text-sm text-foreground/70">
-            {t('marketplace.featured.subtitle')}
+            {heading?.subtitle ?? t('marketplace.featured.subtitle')}
           </p>
         </div>
         <Button
@@ -47,7 +49,7 @@ export function TemplateFeaturedStrip({
           size="sm"
           variant="ghost"
           aria-expanded={open}
-          aria-controls="template-featured-list"
+          aria-controls={`${id}-list`}
           onClick={() => {
             setOpen((v) => !v)
           }}
@@ -63,7 +65,7 @@ export function TemplateFeaturedStrip({
         </Button>
       </div>
       <ul
-        id="template-featured-list"
+        id={`${id}-list`}
         hidden={!open}
         className="mt-3 flex snap-x gap-3 overflow-x-auto pb-1 [&[hidden]]:hidden"
       >

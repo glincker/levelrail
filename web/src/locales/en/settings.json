@@ -1722,7 +1722,8 @@
         "r2": "Cloudflare R2",
         "custom": "S3-compatible",
         "local": "Local directory",
-        "sftp": "SFTP"
+        "sftp": "SFTP",
+        "share": "NAS share"
       },
       "status": "Backup status",
       "statusBody": "Runs, coverage and restore drills live on the Backups page.",
@@ -1761,7 +1762,8 @@
       "drillFailed": "\"{{name}}\" failed the restore drill.",
       "drillDeleteAllowed": "These credentials can delete objects, so a leaked key could erase backups. Turn on object lock or a delete-denying policy.",
       "drillDeleteAllowedTitle": "\"{{name}}\": these credentials can erase backups",
-      "drillDeleteDenied": "The drill sample could not be deleted, so these credentials may not be able to erase backups."
+      "drillDeleteDenied": "The drill sample could not be deleted, so these credentials may not be able to erase backups.",
+      "incremental": "Volume backups"
     },
     "encryption": {
       "on": "Encrypted",
@@ -1774,6 +1776,15 @@
       "confirm": "Enable encryption",
       "pending": "Enabling...",
       "enabled": "Database dumps to \"{{name}}\" are now encrypted."
+    },
+    "incremental": {
+      "on": "Incremental",
+      "off": "Full copies",
+      "enable": "Turn on incremental",
+      "disable": "Turn off incremental",
+      "enabled": "Volume backups to \"{{name}}\" are now incremental.",
+      "disabled": "Volume backups to \"{{name}}\" are now full copies.",
+      "createLabel": "Incremental volume backups (encrypted and deduplicated)"
     }
   },
   "certificatesPage": {
@@ -2406,6 +2417,20 @@
         "usernameRequired": "SMB shares need a username.",
         "passwordRequired": "SMB shares need a password."
       }
+    },
+    "discover": {
+      "betaHint": "New: not yet proven on real NAS hardware.",
+      "title": "Find hosts on your network",
+      "description": "Looks for NAS and Docker hosts on the server's private network. Nothing runs until you ask.",
+      "scope": "Scans only {{subnets}}.",
+      "find": "Find NAS",
+      "scanning": "Scanning",
+      "none": "No hosts found. Enter the address by hand.",
+      "partial": "Part of the network was not checked.",
+      "openDocker": "Docker API is open without a password: anyone on this network can control it.",
+      "sshOnly": "SSH host to check, no file shares seen.",
+      "addShare": "Add share",
+      "addNode": "Add as node"
     }
   },
   "organizationsPage": {

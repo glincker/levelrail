@@ -15,6 +15,8 @@ type CreateDeclaration struct {
 	GPU       bool
 	BindPaths []string
 	CapAdd    []string
+	// ManagedRepoBind is a backup repository the guard may allow under the data dir.
+	ManagedRepoBind string
 }
 
 // CreateDeclarer receives a declaration before each container create; the
@@ -44,6 +46,7 @@ func (c *Client) declare(spec ContainerSpec) func() {
 		HostNetworkGranted: spec.HostNetworkGranted,
 		GPU:                spec.GPU != nil,
 		CapAdd:             append([]string(nil), spec.CapAdd...),
+		ManagedRepoBind:    spec.ManagedRepoBind,
 	}
 	for _, dev := range spec.GrantedDevices {
 		host, _, _ := strings.Cut(dev, ":")

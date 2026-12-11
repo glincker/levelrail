@@ -1688,6 +1688,37 @@ func (c *Client) ClearDomainWAF(ctx context.Context, name, domain string) (Domai
 	return out, err
 }
 
+// AppLoginGateResource mirrors GET/PUT /api/v1/apps/{name}/login-gate.
+type AppLoginGateResource struct {
+	App              string   `json:"app"`
+	Enabled          bool     `json:"enabled"`
+	Allow            string   `json:"allow"`
+	InheritedFrom    string   `json:"inherited_from,omitempty"`
+	Domains          []string `json:"domains"`
+	Warnings         []string `json:"warnings"`
+	BuiltinAvailable bool     `json:"builtin_available"`
+}
+
+// SetAppLoginGateRequest is the PUT body; empty Allow keeps the saved preset.
+type SetAppLoginGateRequest struct {
+	Enabled bool   `json:"enabled"`
+	Allow   string `json:"allow,omitempty"`
+}
+
+// GetAppLoginGate calls GET /api/v1/apps/{name}/login-gate.
+func (c *Client) GetAppLoginGate(ctx context.Context, name string) (AppLoginGateResource, error) {
+	var out AppLoginGateResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name)+"/login-gate", nil, &out)
+	return out, err
+}
+
+// SetAppLoginGate calls PUT /api/v1/apps/{name}/login-gate.
+func (c *Client) SetAppLoginGate(ctx context.Context, name string, req SetAppLoginGateRequest) (AppLoginGateResource, error) {
+	var out AppLoginGateResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/login-gate", req, &out)
+	return out, err
+}
+
 func domainAuthGatePath(name, domain string) string {
 	return "/api/v1/apps/" + PathEscape(name) + "/domains/" + PathEscape(domain) + "/auth-gate"
 }
@@ -2786,6 +2817,13 @@ func (c *Client) SetBackupTargetEncryption(ctx context.Context, id string, enabl
 	return out, err
 }
 
+// SetBackupTargetIncrementalVolumes calls PUT /api/v1/backup-targets/{id}/incremental-volumes.
+func (c *Client) SetBackupTargetIncrementalVolumes(ctx context.Context, id string, enabled bool) (BackupTargetResource, error) {
+	var out BackupTargetResource
+	err := c.do(ctx, http.MethodPut, backupTargetPath(id)+"/incremental-volumes", map[string]bool{"enabled": enabled}, &out)
+	return out, err
+}
+
 // TestBackupTarget calls POST /api/v1/backup-targets/{id}/test: probes
 // the target's stored credentials against its configured bucket, without
 // uploading or deleting anything.
@@ -2960,6 +2998,20 @@ func networkSharesCollectionPath() string {
 
 func networkSharePath(id string) string {
 	return networkSharesCollectionPath() + "/" + PathEscape(id)
+}
+
+// NetworkDiscoverPlan calls GET /api/v1/network-shares/discover: what a scan would cover.
+func (c *Client) NetworkDiscoverPlan(ctx context.Context) (NetworkDiscoverResource, error) {
+	var out NetworkDiscoverResource
+	err := c.do(ctx, http.MethodGet, networkSharesCollectionPath()+"/discover", nil, &out)
+	return out, err
+}
+
+// DiscoverNetworkHosts calls POST /api/v1/network-shares/discover: one scan of the server's private subnets.
+func (c *Client) DiscoverNetworkHosts(ctx context.Context) (NetworkDiscoverResource, error) {
+	var out NetworkDiscoverResource
+	err := c.do(ctx, http.MethodPost, networkSharesCollectionPath()+"/discover", nil, &out)
+	return out, err
 }
 
 // CreateNetworkShare calls POST /api/v1/network-shares.

@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTemplateDensity } from '../hooks/useTemplateDensity'
+import { useModeRanking } from '../hooks/useUiMode'
+import { rankCategories, suggestTemplates } from '../lib/usage/templates'
 import {
   ALL_CATEGORIES,
   STARTER_KITS_CATEGORY,
@@ -87,7 +89,15 @@ export function TemplateMarketplace({
     () => [...customAsListItems, ...(templatesQuery.data ?? [])],
     [customAsListItems, templatesQuery.data],
   )
-  const categoryCounts = useMemo(() => countCategories(templates), [templates])
+  const ranking = useModeRanking()
+  const categoryCounts = useMemo(
+    () => rankCategories(countCategories(templates), ranking),
+    [templates, ranking],
+  )
+  const suggested = useMemo(
+    () => suggestTemplates(templates, ranking),
+    [templates, ranking],
+  )
   const visible = useMemo(
     () =>
       sortTemplates(
@@ -162,6 +172,21 @@ export function TemplateMarketplace({
             shown={visible.length}
           />
           {toolbarExtra ? <div className="mb-3">{toolbarExtra}</div> : null}
+          {showFeatured && suggested.length > 0 ? (
+            <div className="mb-4 min-w-0">
+              <TemplateFeaturedStrip
+                id="template-suggested"
+                heading={{
+                  title: t('marketplace.suggested.title'),
+                  subtitle: t('marketplace.suggested.subtitle'),
+                }}
+                templates={suggested}
+                onSelect={onSelect}
+                onDeployNow={onDeployNow}
+                deployingId={deployingId}
+              />
+            </div>
+          ) : null}
           {showFeatured && starterKits.length > 0 ? (
             <div className="mb-4 min-w-0">
               <TemplateFeaturedStrip

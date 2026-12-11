@@ -193,11 +193,11 @@ func (rt *Router) validateGateRedirect(ctx context.Context, raw string) (string,
 	if !ok {
 		return "", "", errGateBadRedirect
 	}
-	g, found, err := rt.gate.GetDomainAuthGate(ctx, host)
+	protected, err := rt.resolveGateTarget(ctx, host)
 	if err != nil {
 		return "", "", fmt.Errorf("api: gate redirect lookup: %w", err)
 	}
-	if !found || !g.Enabled || g.Provider != store.GateProviderBuiltin {
+	if !protected.builtin {
 		return "", "", errGateBadRedirect
 	}
 	authority := host

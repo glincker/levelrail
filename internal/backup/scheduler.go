@@ -121,6 +121,10 @@ type Scheduler struct {
 	ComposeServices ScheduledComposeServiceRunner
 	// Tombstones, if set, keeps failed object deletes for retry instead of only logging them.
 	Tombstones TombstoneStore
+	// Protector, if set, schedules newly attached volumes before each tick's runs.
+	Protector *VolumeProtector
+	// Maintenance, if set, prunes and checks incremental repositories.
+	Maintenance *RepositoryMaintenance
 	// DefaultRetentionHours, if set, gives backups with no count or age rule of their own a
 	// maximum age in hours (0 keeps them). It runs right after a fresh success, so the newest backup always survives.
 	DefaultRetentionHours func(ctx context.Context) int
@@ -252,6 +256,12 @@ func (s *Scheduler) log() *slog.Logger {
 // rest" principle Tick's own doc comment traces back to
 // alerting.Engine.Tick.
 func (s *Scheduler) Tick(ctx context.Context) error {
+	var errs []error
+	if s.Protector != nil {
+		if err := s.Protector.Run(ctx); err != nil {
+			errs = append(errs, err)
+		}
+	}
 	dbs, err := s.Store.ListScheduledDatabases(ctx)
 	if err != nil {
 		return fmt.Errorf("backup: scheduler: list scheduled databases: %w", err)
@@ -259,7 +269,6 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 
 	now := s.now()
 	seen := make(map[string]struct{}, len(dbs))
-	var errs []error
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -334,6 +343,12 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 	}
 
 	s.sweepTombstones(ctx)
+
+	if s.Maintenance != nil && s.windowOpen(ctx, now) {
+		if err := s.Maintenance.Run(ctx, now); err != nil {
+			errs = append(errs, err)
+		}
+	}
 
 	return errors.Join(errs...)
 }
@@ -418,6 +433,7 @@ func (s *Scheduler) tickServiceVolumes(ctx context.Context, now time.Time) error
 		next, known := s.volumeNextRun[key]
 		if !known || next.IsZero() {
 			s.arm(s.volumeNextRun, key, key, sched, now, !known)
+			s.catchUpVolume(ctx, key, v, sched, now)
 			continue
 		}
 		if !cronexpr.Due(next, now) || !s.windowOpen(ctx, now) {
@@ -552,6 +568,10 @@ func (s *Scheduler) runScheduledVolume(ctx context.Context, v store.ServiceVolum
 
 	s.pruneGFS(ctx, v)
 
+	// A volume whose only rule is daily, weekly and monthly must not also get the default window.
+	if v.BackupRetain == 0 && v.BackupRetainDays == 0 && s.hasRetentionPolicy(ctx, v) {
+		return nil
+	}
 	if keep, olderThan, ok := s.ruleFor(ctx, v.BackupTargetID, v.BackupRetain, v.BackupRetainDays); ok {
 		pruned, pruneErr := s.Store.PruneServiceVolumeBackupHistory(ctx, v.ServiceName, v.VolumeName, keep, olderThan)
 		if pruneErr != nil {
@@ -622,30 +642,36 @@ func (s *Scheduler) deletePrunedObjects(ctx context.Context, databaseName string
 	}
 }
 
-// Run calls Tick on interval until ctx is done, matching the shape of
-// every other periodic loop in this codebase (alerting.Engine.Run,
-// telemetry.Collector.Run, and cmd/levelrail/main.go's own retention
-// sweeps all follow this identical select-on-ticker-or-ctx-Done shape).
+// Run calls Tick on interval until ctx is done.
 func (s *Scheduler) Run(ctx context.Context, interval time.Duration) error {
-	interval = ticker.Safe(interval, ticker.DefaultInterval)
-	loop := footprint.Track("backup scheduler", interval)
-	defer loop.Active()()
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
+	return footprint.Every(ctx, "backup scheduler", ticker.Safe(interval, ticker.DefaultInterval), s.log(), s.Tick)
+}
 
-	for {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-ticker.C:
-			start := time.Now()
-			err := s.Tick(ctx)
-			loop.Observe(start, err)
-			if err != nil {
-				s.log().Warn("backup: scheduler tick had errors", slog.String("error", err.Error()))
-			}
-		}
+// catchUpVolume makes a run missed while the control plane was down due on the next tick.
+// A volume never backed up has no anchor and waits for its next cron time.
+func (s *Scheduler) catchUpVolume(ctx context.Context, key string, v store.ServiceVolumeBackupConfig, sched *cronexpr.Schedule, now time.Time) {
+	h, ok := s.Store.(interface {
+		LastVolumeBackupStart(ctx context.Context, serviceName, volumeName string) (time.Time, bool, error)
+	})
+	if !ok {
+		return
 	}
+	last, ran, err := h.LastVolumeBackupStart(ctx, v.ServiceName, v.VolumeName)
+	if err != nil {
+		s.log().Warn("backup: scheduler: read last volume run failed", slog.String("service_volume", key), slog.String("error", err.Error()))
+		return
+	}
+	if due := sched.Next(last); ran && !due.IsZero() && !due.After(now) {
+		s.volumeNextRun[key] = now
+	}
+}
+
+func (s *Scheduler) hasRetentionPolicy(ctx context.Context, v store.ServiceVolumeBackupConfig) bool {
+	if s.GFS == nil || s.Policies == nil {
+		return false
+	}
+	p, err := s.Policies.GetVolumeBackupPolicy(ctx, v.ServiceName, v.VolumeName)
+	return err == nil && p.HasRetention()
 }
 
 // scheduledBackupContainerName mirrors internal/api/backups.go's own

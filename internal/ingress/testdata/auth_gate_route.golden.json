@@ -166,6 +166,53 @@
         }
       },
       {
+        "handler": "headers",
+        "request": {
+          "replace": {
+            "Cookie": [
+              {
+                "search_regexp": "(^|;)[ \\t]*(?:__Host-)?gate_(?:session|state)=[^;]*",
+                "replace": "$1"
+              },
+              {
+                "search_regexp": ";(?:[ \\t]*;)+",
+                "replace": ";"
+              },
+              {
+                "search_regexp": "^[; \\t]+|[; \\t]+$",
+                "replace": ""
+              }
+            ]
+          }
+        }
+      },
+      {
+        "handler": "subroute",
+        "routes": [
+          {
+            "match": [
+              {
+                "query": {
+                  "_gate_token": [
+                    "*"
+                  ]
+                }
+              }
+            ],
+            "handle": [
+              {
+                "handler": "rewrite",
+                "query": {
+                  "delete": [
+                    "_gate_token"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "handler": "reverse_proxy",
         "upstreams": [
           {

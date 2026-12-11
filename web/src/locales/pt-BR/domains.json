@@ -1891,5 +1891,18 @@
       "modern": "Cifras modernas",
       "compatible": "Cifras compatíveis"
     }
+  },
+  "loginGate": {
+    "title": "Exigir login",
+    "description": "Os visitantes entram com a conta daqui antes de acessar qualquer domínio deste app.",
+    "inherited": "Herdado do app principal.",
+    "allowLabel": "Quem pode entrar",
+    "allow": {
+      "app_viewers": "Qualquer pessoa que possa ver este app",
+      "admins": "Somente administradores"
+    },
+    "unavailable": "Defina primeiro o domínio principal da plataforma. A página de login é servida por ele.",
+    "bypass": "Este app também tem portas abertas fora dos domínios. Essas portas não pedem login.",
+    "badgeInherited": "Login herdado do app"
   }
 }

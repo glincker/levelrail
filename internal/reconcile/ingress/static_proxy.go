@@ -89,6 +89,11 @@ type proxyEnvironments interface {
 // environment. It runs on every pass, so rollbacks get it too, and any lookup
 // error counts as restricted.
 func (c *Controller) proxyTargetRestricted(ctx context.Context, app string, services []store.DesiredService) bool {
+	if gated, err := c.loginGatedApps(ctx); err != nil {
+		return true
+	} else if _, ok := gated[app]; ok {
+		return true
+	}
 	var f proxyguard.Facts
 	for _, svc := range services {
 		if svc.Name != app {

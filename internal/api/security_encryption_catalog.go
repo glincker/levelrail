@@ -51,6 +51,7 @@ var encryptionCatalog = map[string]encryptionText{
 	"backup_tls_configured":    {"The endpoint uses TLS or SSH, but no successful backup or target check is recorded.", encHowBackupTLS, "/backups"},
 	"backup_plain":             {"The endpoint uses plain HTTP.", encHowBackupTLS, "/backups"},
 	"backup_local":             {"A directory on the host: there is no network transport.", "", ""},
+	"backup_share":             {"An NFS or SMB share: Levelrail cannot see whether the mount encrypts network traffic.", "", ""},
 	"backup_scheme_unknown":    {"The transport cannot be told from the endpoint.", encHowBackupTLS, "/backups"},
 	"backup_sealed":            {"The newest successful database dump found on this target is encrypted. Volume archives and older dumps are not covered.", "", ""},
 	"backup_seal_unproven":     {"Encrypted dumps are on, but no recent encrypted dump is recorded on this target.", "Run a database backup to this target.", "/backups"},

@@ -63,15 +63,15 @@ func TestAuthGate_ChainOrder(t *testing.T) {
 		expect string
 	}{
 		{"off by default", ProxyRoute{Hosts: []string{"a.test"}, BackendDial: "x:1"}, "reverse_proxy"},
-		{"gate only", ProxyRoute{Hosts: []string{"a.test"}, BackendDial: "x:1", AuthGate: goldenAuthGate()}, "headers reverse_proxy reverse_proxy"},
-		{"gate without copy headers", ProxyRoute{Hosts: []string{"a.test"}, BackendDial: "x:1", AuthGate: &AuthGate{URL: "http://auth:80"}}, "reverse_proxy reverse_proxy"},
+		{"gate only", ProxyRoute{Hosts: []string{"a.test"}, BackendDial: "x:1", AuthGate: goldenAuthGate()}, "headers reverse_proxy headers subroute reverse_proxy"},
+		{"gate without copy headers", ProxyRoute{Hosts: []string{"a.test"}, BackendDial: "x:1", AuthGate: &AuthGate{URL: "http://auth:80"}}, "reverse_proxy headers subroute reverse_proxy"},
 		{"full chain", ProxyRoute{
 			Hosts: []string{"a.test"}, BackendDial: "x:1",
 			WAF:       &WAFConfig{Enabled: true, RateLimitRPS: 5},
 			BasicAuth: &BasicAuthAccount{Username: "u", Password: "p"},
 			AuthGate:  goldenAuthGate(),
 			Policy:    goldenPolicy(),
-		}, "levelrail_redirects levelrail_geo headers headers subroute headers headers headers subroute headers rate_limit waf authentication headers reverse_proxy levelrail_cache subroute reverse_proxy"},
+		}, "levelrail_redirects levelrail_geo headers headers subroute headers headers headers subroute headers rate_limit waf authentication headers reverse_proxy headers subroute levelrail_cache subroute reverse_proxy"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

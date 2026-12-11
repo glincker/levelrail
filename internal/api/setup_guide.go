@@ -147,6 +147,7 @@ func (rt *Router) collectSetupGuideInput(r *http.Request) setupguide.Input {
 		}
 	}
 
+	in.Mode = rt.effectiveUIMode(r)
 	host, _ := advertisedHost(r, rt.publicHost)
 	in.ServerAddress = host
 

@@ -42,6 +42,7 @@ func CheckObject(info ObjectInfo, h store.BackupHistory) (state, reason string) 
 	switch {
 	case !info.Exists:
 		return ObjectMissing, fmt.Sprintf("object %q is missing from the bucket", h.ObjectKey)
+	case IsResticKey(h.ObjectKey):
 	case h.SizeBytes > 0 && info.Size < h.SizeBytes:
 		return ObjectTruncated, fmt.Sprintf("object is %d bytes but %d were uploaded: it is truncated", info.Size, h.SizeBytes)
 	case h.SizeBytes > 0 && info.Size > h.SizeBytes && h.Codec == "":

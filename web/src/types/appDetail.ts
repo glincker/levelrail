@@ -379,4 +379,8 @@ export interface AppStatusSummary {
   message?: string
   // Next step for a database that crash loops.
   hint?: string
+  // Plain cause of a failing app, the fix label and the app page it opens.
+  cause?: string
+  fix?: string
+  fix_target?: string
 }

@@ -118,6 +118,52 @@ func printFirstRunLogo(prog, serverURL string, out io.Writer, lookupEnv func(str
 	}
 }
 
+const logoShownFile = "logo-shown-version"
+
+// writerIsTTY sees through the pager, which only wraps a real terminal.
+var writerIsTTY = writerTTY
+
+func writerTTY(w io.Writer) bool {
+	switch v := w.(type) {
+	case *lazyPager:
+		return true
+	case *hintWriter:
+		return writerTTY(v.dst)
+	case *os.File:
+		return isTerminal(v)
+	}
+	return false
+}
+
+// printLogo prints the compact mark above human output when the context and terminal allow it.
+func printLogo(out io.Writer, lookupEnv func(string) (string, bool), s clistyle.LogoState) bool {
+	s.CI = ciMode
+	s.IsTTY = writerIsTTY(out)
+	s.NoBanner = envSet(lookupEnv, "LEVELRAIL_NO_BANNER")
+	size, ok := clistyle.ShowLogo(s)
+	if !ok {
+		return false
+	}
+	mode := clistyle.DetectModeTTY(clistyle.Lookup(lookupEnv), true, clistyle.Options{CI: ciMode})
+	return clistyle.RenderLogo(out, size, mode, false, clistyle.UnicodeOK(clistyle.Lookup(lookupEnv))) == nil
+}
+
+// printUpdateLogo shows the mark once per installed version.
+func printUpdateLogo(prog, current string, out io.Writer, lookupEnv func(string) (string, bool)) {
+	dir, err := configDir(prog)
+	if err != nil {
+		return
+	}
+	marker := filepath.Join(dir, logoShownFile)
+	last, _ := os.ReadFile(marker) //nolint:gosec // fixed name inside the CLI config dir
+	shown := printLogo(out, lookupEnv, clistyle.LogoState{
+		Context: clistyle.CtxUpdateDone, CurrentVersion: current, LastLogoShown: strings.TrimSpace(string(last)),
+	})
+	if shown && os.MkdirAll(dir, 0o700) == nil {
+		_ = os.WriteFile(marker, []byte(current+"\n"), 0o600)
+	}
+}
+
 // bannerInfo is the technical text beside the mark: this CLI's version, the server and the
 // version it last reported (from the local cache, never a network call), and the working folder.
 func bannerInfo(prog, serverURL string) []string {

@@ -666,6 +666,7 @@
       "backup_tls_proven": "O destino usa TLS ou SSH e um backup ou uma verificação do destino já funcionou.",
       "backup_tls_configured": "O destino usa TLS ou SSH, mas não há backup nem verificação bem-sucedida registrada.",
       "backup_plain": "O destino usa HTTP sem criptografia.",
+      "backup_share": "Um compartilhamento NFS ou SMB: o Levelrail não consegue ver se a montagem criptografa o tráfego de rede.",
       "backup_local": "Um diretório no host: não há transporte de rede.",
       "backup_scheme_unknown": "Não é possível identificar o transporte pelo destino.",
       "backup_sealed": "O dump de banco bem-sucedido mais recente neste destino está criptografado. Arquivos de volumes e dumps antigos não são cobertos.",

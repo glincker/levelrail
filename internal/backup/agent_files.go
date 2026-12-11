@@ -56,6 +56,8 @@ type Routed struct {
 	LocalRoot string
 	// LocalRootFn, when set, is read per operation and wins over LocalRoot.
 	LocalRootFn func() string
+	// Restic serves snapshot keys; the other fields serve stored objects.
+	Restic *Restic
 }
 
 func (r Routed) files(d Destination) (NodeFiles, string, error) {
@@ -68,6 +70,12 @@ func (r Routed) files(d Destination) (NodeFiles, string, error) {
 
 // Upload implements Uploader.
 func (r Routed) Upload(ctx context.Context, dest Destination, key string, rd io.Reader, size int64) error {
+	if IsResticKey(key) {
+		return errors.New("backup: a snapshot cannot be written as a stored object")
+	}
+	if dest.IsShare() {
+		return r.shareUpload(ctx, dest, key, rd)
+	}
 	if dest.IsLocal() {
 		return r.localUpload(dest, key, rd)
 	}
@@ -100,6 +108,15 @@ func (r Routed) Upload(ctx context.Context, dest Destination, key string, rd io.
 
 // Download implements Downloader.
 func (r Routed) Download(ctx context.Context, dest Destination, key string) (io.ReadCloser, error) {
+	if IsResticKey(key) {
+		if r.Restic == nil {
+			return nil, errResticUnavailable
+		}
+		return r.Restic.Dump(ctx, dest, key)
+	}
+	if dest.IsShare() {
+		return r.shareDownload(ctx, dest, key)
+	}
 	if dest.IsLocal() {
 		return r.localDownload(dest, key)
 	}
@@ -133,6 +150,15 @@ func (r Routed) Download(ctx context.Context, dest Destination, key string) (io.
 
 // Delete implements Deleter.
 func (r Routed) Delete(ctx context.Context, dest Destination, key string) error {
+	if IsResticKey(key) {
+		if r.Restic == nil {
+			return errResticUnavailable
+		}
+		return r.Restic.Forget(ctx, dest, key)
+	}
+	if dest.IsShare() {
+		return r.shareDelete(ctx, dest, key)
+	}
 	if dest.IsLocal() {
 		return r.localDelete(dest, key)
 	}
@@ -165,6 +191,9 @@ func (r Routed) Delete(ctx context.Context, dest Destination, key string) error 
 
 // List implements Lister; keys come back relative to the destination directory, like S3 keys.
 func (r Routed) List(ctx context.Context, dest Destination, prefix string) ([]RemoteObject, error) {
+	if dest.IsShare() {
+		return r.shareList(ctx, dest, prefix)
+	}
 	if dest.IsLocal() {
 		return r.localList(dest, prefix)
 	}
@@ -202,7 +231,14 @@ func (r Routed) List(ctx context.Context, dest Destination, prefix string) ([]Re
 
 // Head implements ObjectProber for every destination kind, so drills are not limited to S3.
 func (r Routed) Head(ctx context.Context, dest Destination, key string) (ObjectInfo, error) {
-	if !dest.IsLocal() && !dest.IsWebDAV() && !dest.IsSFTP() && !dest.IsAgent() {
+	if IsResticKey(key) {
+		if r.Restic == nil {
+			return ObjectInfo{}, errResticUnavailable
+		}
+		ok, err := r.Restic.Exists(ctx, dest, key)
+		return ObjectInfo{Exists: ok}, err
+	}
+	if !dest.IsShare() && !dest.IsLocal() && !dest.IsWebDAV() && !dest.IsSFTP() && !dest.IsAgent() {
 		return S3Prober{}.Head(ctx, dest, key)
 	}
 	objs, err := r.List(ctx, dest, key)
@@ -219,6 +255,10 @@ func (r Routed) Head(ctx context.Context, dest Destination, key string) (ObjectI
 
 // Test implements Tester with a write, read back and delete of a tiny object.
 func (r Routed) Test(ctx context.Context, dest Destination) error {
+	if dest.IsShare() {
+		_, err := r.shareProbe(ctx, dest)
+		return err
+	}
 	if dest.IsLocal() {
 		return r.localTest(dest)
 	}
@@ -254,6 +294,9 @@ func (r Routed) Test(ctx context.Context, dest Destination) error {
 
 // Probe implements Prober for WebDAV and SFTP targets; other kinds report only latency.
 func (r Routed) Probe(ctx context.Context, dest Destination) (TestReport, error) {
+	if dest.IsShare() {
+		return r.shareProbe(ctx, dest)
+	}
 	if dest.IsWebDAV() {
 		w, err := newWebDAV(dest)
 		if err != nil {

@@ -10,4 +10,8 @@ func (rt *Router) registerMePreferencesRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/me/preferences/ui-mode", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleGetMeUIMode))
 	mux.HandleFunc("PUT /api/v1/me/preferences/ui-mode", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handlePutMeUIMode))
 	mux.HandleFunc("DELETE /api/v1/me/preferences/ui-mode", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleDeleteMeUIMode))
+
+	mux.HandleFunc("GET /api/v1/me/preferences/layout", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleGetMeLayout))
+	mux.HandleFunc("PUT /api/v1/me/preferences/layout", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handlePutMeLayout))
+	mux.HandleFunc("DELETE /api/v1/me/preferences/layout", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleDeleteMeLayout))
 }

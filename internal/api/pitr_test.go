@@ -410,3 +410,28 @@ func TestHandleEnablePITR_BaseBackupSchedule(t *testing.T) {
 		t.Fatalf("after clear = %+v, want schedule empty and enabled_at unchanged", got)
 	}
 }
+
+func TestHandleTriggerPITRRestore_RemoteNode_Refused(t *testing.T) {
+	runner := newFakePITRRestoreRunner()
+	rt, db := newTestRouterWithPITR(t, nil, runner)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredDatabase(context.Background(), store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatalf("seed database: %v", err)
+	}
+	if err := db.UpdateDatabaseNode(context.Background(), "main", "node_far"); err != nil {
+		t.Fatalf("UpdateDatabaseNode() error = %v", err)
+	}
+	if err := db.SetDatabasePITR(context.Background(), "main", true, "2026-08-14T00:00:00Z"); err != nil {
+		t.Fatalf("SetDatabasePITR() error = %v", err)
+	}
+
+	body := `{"base_backup_id":"bbh_1","target_time":"2026-08-14T03:00:00Z"}`
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/pitr-restore", body))
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusConflict, rec.Body.String())
+	}
+	if len(runner.calls) != 0 {
+		t.Fatal("RunPITRRestore called for a remote database")
+	}
+}

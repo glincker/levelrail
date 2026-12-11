@@ -41,6 +41,10 @@ type Policy struct {
 	// GrantSocketDir holds the per-grant Docker API sockets; a bind from
 	// inside it is the only bind allowed under a protected data dir.
 	GrantSocketDir string
+	// DataDir is the one protected path ManagedRepoRoot may sit under.
+	DataDir string
+	// ManagedRepoRoot returns the local backup root; nil allows no managed repository.
+	ManagedRepoRoot func() string
 }
 
 // PolicyFromHardening builds the default policy from the hardening profile
@@ -114,17 +118,30 @@ func (p Policy) sensitiveHostPath(hostPath string) bool {
 		return false
 	}
 	candidates := []string{filepath.Clean(hostPath)}
-	protected := append(append([]string(nil), bindmount.ForbiddenPaths...), p.SensitivePaths...)
+	protected := p.protectedPaths()
 	if p.ResolveSymlinks {
 		if resolved, err := filepath.EvalSymlinks(hostPath); err == nil {
 			candidates = append(candidates, resolved)
 		}
-		for _, f := range protected {
-			if resolved, err := filepath.EvalSymlinks(f); err == nil && resolved != f {
-				protected = append(protected, resolved)
-			}
+		protected = withResolved(protected)
+	}
+	return overlaps(candidates, protected)
+}
+
+func (p Policy) protectedPaths() []string {
+	return append(append([]string(nil), bindmount.ForbiddenPaths...), p.SensitivePaths...)
+}
+
+func withResolved(paths []string) []string {
+	for _, f := range paths {
+		if resolved, err := filepath.EvalSymlinks(f); err == nil && resolved != f {
+			paths = append(paths, resolved)
 		}
 	}
+	return paths
+}
+
+func overlaps(candidates, protected []string) bool {
 	for _, c := range candidates {
 		for _, f := range protected {
 			if coversOrWithin(c, f) {

@@ -1,14 +1,15 @@
 package backup
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -17,6 +18,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
+	_ "modernc.org/sqlite" // restored snapshots are opened to check them
 )
 
 // Drill stages, recorded on store.BackupDrill.Stage.
@@ -312,7 +314,7 @@ func (r *DrillRunner) checkChecksum(d *store.BackupDrill, hs *hashingStream, bh 
 	if bh.ChecksumSHA256 != "" && hs.checksum() != bh.ChecksumSHA256 {
 		return errors.New("checksum of the stored object does not match the one recorded at backup time: the object was corrupted or replaced")
 	}
-	if bh.SizeBytes != 0 && hs.n != bh.SizeBytes {
+	if bh.SizeBytes != 0 && !IsResticKey(bh.ObjectKey) && hs.n != bh.SizeBytes {
 		return fmt.Errorf("stored object is %d bytes but %d were uploaded", hs.n, bh.SizeBytes)
 	}
 	d.ChecksumOK = true
@@ -407,11 +409,13 @@ func (r *DrillRunner) drillSQLite(ctx context.Context, d *store.BackupDrill, des
 	}
 	defer func() { _ = plain.Close() }()
 
-	head := make([]byte, len(sqliteMagic))
-	if _, err := io.ReadFull(plain, head); err != nil {
-		return fmt.Errorf("read sqlite header: %w", err)
+	spool, err := os.CreateTemp("", "drill-sqlite-*.db")
+	if err != nil {
+		return fmt.Errorf("create scratch file: %w", err)
 	}
-	if _, err := io.Copy(io.Discard, plain); err != nil {
+	defer func() { _ = os.Remove(spool.Name()) }()
+	defer func() { _ = spool.Close() }()
+	if _, err := io.Copy(spool, plain); err != nil {
 		return fmt.Errorf("read sqlite snapshot: %w", err)
 	}
 	if err := hs.drain(); err != nil {
@@ -421,10 +425,27 @@ func (r *DrillRunner) drillSQLite(ctx context.Context, d *store.BackupDrill, des
 		return err
 	}
 	d.Stage = DrillStageContent
-	if !bytes.Equal(head, sqliteMagic) {
-		return errors.New("snapshot does not start with the SQLite file header")
+	if err := checkSQLiteFile(ctx, spool.Name()); err != nil {
+		return err
 	}
 	d.RestoreOK, d.ContentOK, d.Bytes = true, true, hs.n
+	return nil
+}
+
+// checkSQLiteFile opens a restored snapshot read only and asks SQLite whether it is intact.
+func checkSQLiteFile(ctx context.Context, path string) (err error) {
+	db, err := sql.Open("sqlite", "file:"+path+"?mode=ro&immutable=1")
+	if err != nil {
+		return fmt.Errorf("open restored sqlite file: %w", err)
+	}
+	defer func() { err = errors.Join(err, db.Close()) }()
+	var result string
+	if err := db.QueryRowContext(ctx, "PRAGMA integrity_check(1)").Scan(&result); err != nil {
+		return fmt.Errorf("sqlite integrity check: %w", err)
+	}
+	if result != "ok" {
+		return fmt.Errorf("sqlite integrity check: %s", result)
+	}
 	return nil
 }
 

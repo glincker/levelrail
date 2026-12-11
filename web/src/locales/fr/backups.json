@@ -649,6 +649,16 @@
           "label": "Clé d'hôte",
           "help": "Clé du serveur épinglée. Comparez son empreinte avec celle du propriétaire du serveur."
         }
+      },
+      "share": {
+        "share_id": {
+          "label": "Partage réseau",
+          "help": "Partage NFS ou SMB enregistré qui stocke les sauvegardes."
+        },
+        "folder": {
+          "label": "Dossier",
+          "help": "Dossier dans le partage. Vide utilise la racine."
+        }
       }
     }
   },
@@ -785,6 +795,47 @@
       "default": "Global interval",
       "off": "Off",
       "every": "Every {{every}}"
+    }
+  },
+  "repositoryCheckFailed": "La vérification du dépôt de sauvegarde sur {{name}} a échoué : {{error}}",
+  "nasTarget": {
+    "title": "Configurer le NAS",
+    "otherBrand": "Autre NAS",
+    "chooseShare": "Choisir un partage",
+    "noShares": "Aucun partage réseau enregistré.",
+    "addShare": "Ajouter un partage réseau",
+    "testShare": "Tester le partage",
+    "shareOk": "Le serveur répond sur le port du partage.",
+    "smbWarning": "Les dépôts restic sont plus sûrs sur NFS ou SFTP que sur SMB. Utilisez un utilisateur NAS dédié : son mot de passe est stocké dans les options du volume Docker.",
+    "sftpHint": "Pas besoin de partage ? Choisissez SFTP et indiquez le NAS.",
+    "testOk": "Un fichier de test a été écrit sur \"{{name}}\", relu puis supprimé.",
+    "testFailed": "\"{{name}}\" est enregistré, mais le test a échoué : {{error}}",
+    "steps": {
+      "synology": {
+        "one": "Panneau de configuration, Services de fichiers : activez NFS, SMB ou SFTP.",
+        "two": "Créez un dossier partagé pour les sauvegardes et un utilisateur dédié en lecture et écriture.",
+        "three": "NFS : ajoutez au dossier une règle pour ce serveur et associez tous les utilisateurs à admin."
+      },
+      "truenas": {
+        "one": "Créez un dataset pour les sauvegardes.",
+        "two": "Ajoutez un partage NFS ou SMB, ou activez le service SSH pour SFTP.",
+        "three": "NFS : autorisez uniquement ce serveur et associez tous les utilisateurs au propriétaire du dataset."
+      },
+      "unraid": {
+        "one": "Ajoutez sous Shares un partage pour les sauvegardes.",
+        "two": "Activez NFS ou SMB dans Settings et autorisez ce serveur dans la règle d'export.",
+        "three": "Pour SFTP, activez SSH et utilisez un utilisateur ayant accès au partage."
+      },
+      "qnap": {
+        "one": "Panneau de configuration, Services réseau et de fichiers : activez NFS, SMB ou SFTP.",
+        "two": "Créez un dossier partagé et un utilisateur dédié.",
+        "three": "NFS : donnez à ce serveur la lecture et l'écriture sur le dossier."
+      },
+      "other": {
+        "one": "Exportez un dossier en NFS ou SMB, ou activez SFTP.",
+        "two": "Donnez la lecture et l'écriture à un utilisateur dédié.",
+        "three": "Enregistrez-le comme partage réseau, puis testez-le."
+      }
     }
   }
 }
