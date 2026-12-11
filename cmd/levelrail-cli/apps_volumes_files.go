@@ -7,12 +7,16 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func runAppsVolumesLs(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps volumes ls", "print the listing as JSON to stdout and nothing else", stderr)
 	var limit int
 	fs.IntVar(&limit, "limit", 0, "max entries (default: the server cap)")
+	var backupID string
+	fs.StringVar(&backupID, "from-backup", "", "list the files inside this backup id instead of the live volume")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps volumes ls <app> <volume> [path] [--limit N] [flags]\n\nFlags:\n", prog)
 		fs.PrintDefaults()
@@ -32,7 +36,13 @@ func runAppsVolumesLs(prog string, args []string, stdout, stderr io.Writer, look
 		dir = rest[2]
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	res, err := client.ListVolumeFiles(context.Background(), rest[0], rest[1], dir, limit)
+	var res apiclient.VolumeFileListing
+	var err error
+	if backupID != "" {
+		res, err = client.ListBackupFiles(context.Background(), rest[0], rest[1], backupID, dir)
+	} else {
+		res, err = client.ListVolumeFiles(context.Background(), rest[0], rest[1], dir, limit)
+	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list files in %s/%s: %w", rest[0], rest[1], err))
 	}
@@ -78,6 +88,8 @@ func runAppsVolumesCp(prog string, args []string, stdout, stderr io.Writer, look
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps volumes cp", "print the transfer result as JSON to stdout and nothing else", stderr)
 	var backupID string
 	fs.StringVar(&backupID, "from-backup", "", "restore the remote path from this backup id instead of uploading a local file")
+	var overwrite bool
+	fs.BoolVar(&overwrite, "overwrite", false, "with --from-backup, replace a file that already exists")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s apps volumes cp <app> <volume> :remote/path <local|->   download\n  %[1]s apps volumes cp <app> <volume> <local|-> :remote/path   upload\n  %[1]s apps volumes cp <app> <volume> --from-backup ID :remote/path   restore one file from a backup\n\nFlags:\n", prog)
 		fs.PrintDefaults()
@@ -105,7 +117,7 @@ func runAppsVolumesCp(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintf(stderr, "%s: the restore target must be a remote path like :conf/app.ini\n", prog)
 			return exitUsage
 		}
-		res, err := client.RestoreVolumeFile(ctx, app, volume, backupID, strings.TrimPrefix(rest[2], ":"))
+		res, err := client.RestoreVolumeFile(ctx, app, volume, backupID, strings.TrimPrefix(rest[2], ":"), overwrite)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore %s from backup %s: %w", rest[2], backupID, err))
 		}

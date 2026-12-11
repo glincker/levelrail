@@ -1793,6 +1793,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleListUploads": Operation("GET", "/api/v1/apps/{name}/uploads", False, False),
     "handleListUsageBudgets": Operation("GET", "/api/v1/usage/budgets", False, False),
     "handleListUsers": Operation("GET", "/api/v1/users", False, False),
+    "handleListVolumeBackupFiles": Operation("GET", "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files", False, False),
     "handleListVolumeBackupHistory": Operation("GET", "/api/v1/apps/{name}/volumes/{volume}/backups", False, False),
     "handleListVolumeBackupVerifications": Operation("GET", "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/verifications", False, False),
     "handleListVolumeCloneRestores": Operation("GET", "/api/v1/apps/{name}/volumes/{volume}/clone-restores", False, False),

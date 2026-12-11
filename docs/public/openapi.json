@@ -72665,6 +72665,110 @@
         "x-required-ability": "read:sensitive"
       }
     },
+    "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files": {
+      "get": {
+        "description": "Browse one directory of a backup: read:sensitive like the full download, names can reveal as much as contents.\n\nRequires the `read:sensitive` ability.",
+        "operationId": "handleListVolumeBackupFiles",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "volume",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "historyId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "read:sensitive"
+            ]
+          }
+        ],
+        "summary": "Browse one directory of a backup: read:sensitive like the full download, names can reveal as much as contents.",
+        "tags": [
+          "App Volume Backups / Restore"
+        ],
+        "x-required-ability": "read:sensitive"
+      }
+    },
     "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin": {
       "delete": {
         "description": "Is the app-volume counterpart of handleUnpinBackup.\n\nRequires the `write:sensitive` ability.",
@@ -73686,7 +73790,7 @@
     },
     "/api/v1/apps/{name}/volumes/{volume}/files/restore": {
       "post": {
-        "description": "Requires the `write` ability.",
+        "description": "AbilityRoot like the full volume restore: it writes backup content into the live volume.\n\nRequires the `root` ability.",
         "operationId": "handleRestoreVolumeFile",
         "parameters": [
           {
@@ -73780,15 +73884,15 @@
         "security": [
           {
             "bearerAuth": [
-              "write"
+              "root"
             ]
           }
         ],
-        "summary": "Restore Volume File",
+        "summary": "AbilityRoot like the full volume restore: it writes backup content into the live volume.",
         "tags": [
           "App Volume Backups / Restore"
         ],
-        "x-required-ability": "write"
+        "x-required-ability": "root"
       }
     },
     "/api/v1/apps/{name}/volumes/{volume}/growth-check": {

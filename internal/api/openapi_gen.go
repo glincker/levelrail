@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2764 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2765 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -89,6 +89,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/backups", Ability: "AbilityWriteSensitive", Group: "App Volume Backups / Restore", Handler: "handleTriggerVolumeBackup", Description: "Starts a volume backup and returns once it is recorded and under way."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}", Ability: "AbilityWriteSensitive", Group: "App Volume Backups / Restore", Handler: "handleDeleteVolumeBackup", Description: "Is the app-volume counterpart of handleDeleteBackup, with the same behavior and ability gate."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/download", Ability: "AbilityReadSensitive", Group: "App Volume Backups / Restore", Handler: "handleDownloadVolumeBackup", Description: "Is handleDownloadBackup for volumes, sharing its streamer and ability tier."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files", Ability: "AbilityReadSensitive", Group: "App Volume Backups / Restore", Handler: "handleListVolumeBackupFiles", Description: "Browse one directory of a backup: read:sensitive like the full download, names can reveal as much as contents."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin", Ability: "AbilityWriteSensitive", Group: "App Volume Backups / Restore", Handler: "handleUnpinVolumeBackup", Description: "Is the app-volume counterpart of handleUnpinBackup."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin", Ability: "AbilityWriteSensitive", Group: "App Volume Backups / Restore", Handler: "handlePinVolumeBackup", Description: "Is the app-volume counterpart of handlePinBackup."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/verifications", Ability: "AbilityRead", Group: "App Volume Backups / Restore", Handler: "handleListVolumeBackupVerifications", Description: "Lists verifications for a volume backup, after checking it belongs to this volume."},
@@ -99,7 +100,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/volumes/{volume}/files/content", Ability: "AbilityWrite", Group: "App Volume Backups / Restore", Handler: "handleDeleteVolumeFile", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/files/content", Ability: "AbilityReadSensitive", Group: "App Volume Backups / Restore", Handler: "handleDownloadVolumeFile", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/volumes/{volume}/files/content", Ability: "AbilityWrite", Group: "App Volume Backups / Restore", Handler: "handlePutVolumeFile", Description: ""},
-	{Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/files/restore", Ability: "AbilityWrite", Group: "App Volume Backups / Restore", Handler: "handleRestoreVolumeFile", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/files/restore", Ability: "AbilityRoot", Group: "App Volume Backups / Restore", Handler: "handleRestoreVolumeFile", Description: "AbilityRoot like the full volume restore: it writes backup content into the live volume."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/growth-check", Ability: "AbilityRead", Group: "App Volume Backups / Restore", Handler: "handleVolumeGrowCheck", Description: "Checks whether a volume could reach a requested size given the free disk of its node, and changes nothing."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/import", Ability: "AbilityWriteSensitive", Group: "App Volume Backups / Restore", Handler: "handleImportVolume", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/restore", Ability: "AbilityRoot", Group: "App Volume Backups / Restore", Handler: "handleTriggerVolumeRestore", Description: "AbilityRoot, matching the database restore route above exactly: see handleTriggerVolumeRestore's own doc comment for why this is not a lesser risk tier just because the target is a filesystem."},

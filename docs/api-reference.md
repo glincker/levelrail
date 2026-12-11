@@ -1758,7 +1758,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/volumes/{volume}/files/content | AbilityReadSensitive | handleDownloadVolumeFile |
 | PUT | /api/v1/apps/{name}/volumes/{volume}/files/content | AbilityWrite | handlePutVolumeFile |
 | DELETE | /api/v1/apps/{name}/volumes/{volume}/files/content | AbilityWrite | handleDeleteVolumeFile |
-| POST | /api/v1/apps/{name}/volumes/{volume}/files/restore | AbilityWrite | handleRestoreVolumeFile |
+| POST | /api/v1/apps/{name}/volumes/{volume}/files/restore | AbilityRoot | handleRestoreVolumeFile |
 | GET | /api/v1/apps/{name}/volumes/{volume}/export | AbilityWriteSensitive | handleExportVolume |
 | POST | /api/v1/apps/{name}/volumes/{volume}/import | AbilityWriteSensitive | handleImportVolume |
 | POST | /api/v1/apps/{name}/volumes/{volume}/backup-schedule/pause | AbilityWriteSensitive | handlePauseVolumeBackupSchedule |
@@ -1768,6 +1768,7 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin | AbilityWriteSensitive | handleUnpinVolumeBackup |
 | POST | /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview | AbilityRead | handleRetentionPreview |
 | POST | /api/v1/apps/{name}/volumes/{volume}/growth-check | AbilityRead | handleVolumeGrowCheck |
+| GET | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files | AbilityReadSensitive | handleListVolumeBackupFiles |
 
 ## App Storage / Database Attach
 

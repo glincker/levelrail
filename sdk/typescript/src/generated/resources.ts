@@ -967,6 +967,8 @@ export function createResources(op: Bind) {
       listTraces: op("handleListTraces"),
       /** Lists an app's retained uploads and the total archive disk use. Requires `read`. GET /api/v1/apps/{name}/uploads */
       listUploads: op("handleListUploads"),
+      /** Browse one directory of a backup: read:sensitive like the full download, names can reveal as much as contents. Requires `read:sensitive`. GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files */
+      listVolumeBackupFiles: op("handleListVolumeBackupFiles"),
       /** List Volume Backup History Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/backups */
       listVolumeBackupHistory: op("handleListVolumeBackupHistory"),
       /** Lists verifications for a volume backup, after checking it belongs to this volume. Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/verifications */
@@ -1123,7 +1125,7 @@ export function createResources(op: Bind) {
       restoreComposeDBBackup: op("handleRestoreComposeDBBackup"),
       /** Restore needs the same ability as any env write. Requires `write`. POST /api/v1/apps/{name}/env/revisions/{rev}/restore */
       restoreEnvRevision: op("handleRestoreEnvRevision"),
-      /** Restore Volume File Requires `write`. POST /api/v1/apps/{name}/volumes/{volume}/files/restore */
+      /** AbilityRoot like the full volume restore: it writes backup content into the live volume. Requires `root`. POST /api/v1/apps/{name}/volumes/{volume}/files/restore */
       restoreVolumeFile: op("handleRestoreVolumeFile"),
       /** Handles PUT .../ports/{port}/restrict: replaces the helper's rules with one allow per source, then a deny f... Requires `write:sensitive`. PUT /api/v1/apps/{name}/domains/{domain}/ports/{port}/restrict */
       restrictDomainPort: op("handleRestrictDomainPort"),

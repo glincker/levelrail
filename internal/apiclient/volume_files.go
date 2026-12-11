@@ -45,15 +45,23 @@ func (c *Client) ListVolumeFiles(ctx context.Context, app, volume, dir string, l
 	return getJSON[VolumeFileListing](ctx, c, volumeFilesPath(app, volume)+"?"+q.Encode())
 }
 
+// ListBackupFiles lists one directory inside a succeeded volume backup.
+func (c *Client) ListBackupFiles(ctx context.Context, app, volume, backupID, dir string) (VolumeFileListing, error) {
+	p := "/api/v1/apps/" + url.PathEscape(app) + "/volumes/" + url.PathEscape(volume) + "/backups/" + url.PathEscape(backupID) + "/files"
+	return getJSON[VolumeFileListing](ctx, c, p+"?"+url.Values{"path": {dir}}.Encode())
+}
+
 // DeleteVolumeFile removes one file from an app volume.
 func (c *Client) DeleteVolumeFile(ctx context.Context, app, volume, p string) error {
 	return c.del(ctx, volumeFilesPath(app, volume)+"/content?"+url.Values{"path": {p}}.Encode())
 }
 
 // RestoreVolumeFile copies one file out of a succeeded backup into the live volume.
-func (c *Client) RestoreVolumeFile(ctx context.Context, app, volume, backupID, p string) (VolumeFileWrite, error) {
+// An existing file is only replaced when overwrite is set.
+func (c *Client) RestoreVolumeFile(ctx context.Context, app, volume, backupID, p string, overwrite bool) (VolumeFileWrite, error) {
 	var out VolumeFileWrite
-	err := c.do(ctx, http.MethodPost, volumeFilesPath(app, volume)+"/restore", map[string]string{"backup_id": backupID, "path": p}, &out)
+	body := map[string]any{"backup_id": backupID, "path": p, "overwrite": overwrite}
+	err := c.do(ctx, http.MethodPost, volumeFilesPath(app, volume)+"/restore", body, &out)
 	return out, err
 }
 

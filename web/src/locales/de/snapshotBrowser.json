@@ -1,0 +1,14 @@
+{
+  "browse": "Dateien durchsuchen",
+  "title": "Dateien in diesem Backup",
+  "description": "Kopiert eine Datei zurück in das laufende Volume. Das Wiederherstellen erfordert die Root-Berechtigung.",
+  "up": "Nach oben",
+  "loading": "Das Backup wird gelesen. Große Backups brauchen etwas Zeit.",
+  "empty": "Dieser Ordner ist leer.",
+  "restore": "Wiederherstellen",
+  "restoreLabel": "{{path}} wiederherstellen",
+  "truncated": "Es werden nur die ersten Einträge dieses Ordners angezeigt.",
+  "exists": "{{path}} existiert bereits im Volume.",
+  "replace": "Ersetzen",
+  "restored": "{{path}} wiederhergestellt."
+}

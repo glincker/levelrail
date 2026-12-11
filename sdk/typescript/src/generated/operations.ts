@@ -746,6 +746,7 @@ export const operations = {
   handleTriggerVolumeBackup: ["POST","/api/v1/apps/{name}/volumes/{volume}/backups",1,0],
   handleDeleteVolumeBackup: ["DELETE","/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}",0,0],
   handleDownloadVolumeBackup: ["GET","/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/download",0,0],
+  handleListVolumeBackupFiles: ["GET","/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files",0,0],
   handlePinVolumeBackup: ["PUT","/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin",1,0],
   handleUnpinVolumeBackup: ["DELETE","/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin",0,0],
   handleListVolumeBackupVerifications: ["GET","/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/verifications",0,0],

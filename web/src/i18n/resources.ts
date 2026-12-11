@@ -126,6 +126,7 @@ import type accessSetup from '../locales/en/accessSetup.json'
 import type appEmail from '../locales/en/appEmail.json'
 import type backups from '../locales/en/backups.json'
 import type backupPins from '../locales/en/backupPins.json'
+import type snapshotBrowser from '../locales/en/snapshotBrowser.json'
 import type alertEscalation from '../locales/en/alertEscalation.json'
 import type actionConfirm from '../locales/en/actionConfirm.json'
 import type alertRunbook from '../locales/en/alertRunbook.json'
@@ -343,6 +344,7 @@ declare module 'i18next' {
       accessSetup: typeof accessSetup
       appEmail: typeof appEmail
       backupPins: typeof backupPins
+      snapshotBrowser: typeof snapshotBrowser
       alertEscalation: typeof alertEscalation
       actionConfirm: typeof actionConfirm
       alertRunbook: typeof alertRunbook

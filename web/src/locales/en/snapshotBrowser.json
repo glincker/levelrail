@@ -1,0 +1,14 @@
+{
+  "browse": "Browse files",
+  "title": "Files in this backup",
+  "description": "Copy one file back into the live volume. Restoring needs the root ability.",
+  "up": "Up",
+  "loading": "Reading the backup. Large backups take a while.",
+  "empty": "This folder is empty.",
+  "restore": "Restore",
+  "restoreLabel": "Restore {{path}}",
+  "truncated": "Only the first entries of this folder are shown.",
+  "exists": "{{path}} already exists in the volume.",
+  "replace": "Replace it",
+  "restored": "Restored {{path}}."
+}

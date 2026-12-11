@@ -1,0 +1,14 @@
+{
+  "browse": "浏览文件",
+  "title": "此备份中的文件",
+  "description": "将一个文件复制回正在运行的卷。恢复需要 root 权限。",
+  "up": "上一级",
+  "loading": "正在读取备份，大型备份需要一些时间。",
+  "empty": "此文件夹为空。",
+  "restore": "恢复",
+  "restoreLabel": "恢复 {{path}}",
+  "truncated": "仅显示此文件夹的前几项。",
+  "exists": "卷中已存在 {{path}}。",
+  "replace": "替换",
+  "restored": "已恢复 {{path}}。"
+}

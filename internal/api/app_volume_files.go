@@ -2,8 +2,6 @@ package api
 
 import (
 	"archive/tar"
-	"bufio"
-	"compress/gzip"
 	"context"
 	"errors"
 	"fmt"
@@ -42,6 +40,8 @@ type volumeFileWriteResource struct {
 type volumeFileRestoreRequest struct {
 	BackupID string `json:"backup_id"`
 	Path     string `json:"path"`
+	// Overwrite must be set to replace a file that is already in the volume.
+	Overwrite bool `json:"overwrite"`
 }
 
 // volumeFileTarget resolves the app's node and the Docker volume, writing the error response on failure.
@@ -376,6 +376,17 @@ func (rt *Router) handleRestoreVolumeFile(w http.ResponseWriter, r *http.Request
 	if !rt.guardVolumePath(w, r, node, dockerVolume, rel) {
 		return
 	}
+	if !req.Overwrite {
+		exists, err := volumePathExists(r.Context(), node, dockerVolume, rel)
+		if err != nil {
+			rt.writeVolumeFileError(w, "api: restore volume file: check target failed", err, slog.String("name", name))
+			return
+		}
+		if exists {
+			writeError(w, http.StatusConflict, msgVolumeFileExists)
+			return
+		}
+	}
 	stream, err := rt.backupDownloader.Download(r.Context(), req.BackupID)
 	if err != nil {
 		rt.internalError(w, "api: restore volume file: download backup failed", err, slog.String("backup_id", req.BackupID))
@@ -415,19 +426,12 @@ func (c *countingReader) Read(p []byte) (int, error) {
 
 var errTarEntryMissing = errors.New("api: file not found in backup archive")
 
-// tarEntry returns a reader positioned on the regular file rel inside a (possibly gzipped) volume archive.
+// tarEntry returns a reader positioned on the regular file rel inside a volume archive.
 func tarEntry(r io.Reader, rel string) (io.Reader, error) {
-	br := bufio.NewReader(r)
-	if magic, err := br.Peek(2); err == nil && magic[0] == 0x1f && magic[1] == 0x8b {
-		gz, gerr := gzip.NewReader(br)
-		if gerr != nil {
-			return nil, gerr
-		}
-		r = gz
-	} else {
-		r = br
+	tr, err := volumeArchive(r)
+	if err != nil {
+		return nil, err
 	}
-	tr := tar.NewReader(r)
 	for {
 		hdr, err := tr.Next()
 		if errors.Is(err, io.EOF) {
@@ -439,7 +443,7 @@ func tarEntry(r io.Reader, rel string) (io.Reader, error) {
 		if hdr.Typeflag != tar.TypeReg {
 			continue
 		}
-		if strings.TrimPrefix(path.Clean("/"+hdr.Name), "/") == rel {
+		if archiveName(hdr.Name) == rel {
 			return tr, nil
 		}
 	}

@@ -1214,6 +1214,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_RESTIC_IMAGE` | [`backup.restic_image`](/runtime-settings#data-retention) | empty |
 | `APP_BACKUP_SIZE_ANOMALY_BASELINE` | [`backup.size_anomaly_baseline`](/runtime-settings#data-retention) | `3` |
 | `APP_BACKUP_SIZE_ANOMALY_PERCENT` | [`backup.size_anomaly_percent`](/runtime-settings#data-retention) | `25` |
+| `APP_BACKUP_BROWSE_MAX_CONCURRENT` | [`backups.browse_max_concurrent`](/runtime-settings#data-retention) | `2` |
+| `APP_BACKUP_BROWSE_TIMEOUT` | [`backups.browse_timeout`](/runtime-settings#data-retention) | `2m` |
 | `APP_COMPOSE_RESTORE_TIMEOUT` | [`backups.compose_restore_timeout`](/runtime-settings#data-retention) | `2h` |
 | `APP_DOCUMENTDB_TOOL_IMAGE` | [`backups.documentdb_tool_image`](/runtime-settings#data-retention) | `mongo:8.0.13@sha256:cf340b1e5283843c63eb12999922f20c463ae31285f746d30f05dcc21cd1d47c` |
 | `APP_BACKUP_DRILL_INTERVAL_HOURS` | [`backups.drill_interval_hours`](/runtime-settings#data-retention) | `168` |

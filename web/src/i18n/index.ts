@@ -90,6 +90,7 @@ export const NAMESPACES = [
   'deployContexts',
   'backups',
   'backupPins',
+  'snapshotBrowser',
   'alertEscalation',
   'actionConfirm',
   'alertRunbook',

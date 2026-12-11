@@ -1,0 +1,14 @@
+{
+  "browse": "Explorar archivos",
+  "title": "Archivos de este respaldo",
+  "description": "Copia un archivo de vuelta al volumen activo. Restaurar requiere la capacidad de root.",
+  "up": "Subir",
+  "loading": "Leyendo el respaldo. Los respaldos grandes tardan un poco.",
+  "empty": "Esta carpeta está vacía.",
+  "restore": "Restaurar",
+  "restoreLabel": "Restaurar {{path}}",
+  "truncated": "Solo se muestran las primeras entradas de esta carpeta.",
+  "exists": "{{path}} ya existe en el volumen.",
+  "replace": "Reemplazarlo",
+  "restored": "{{path}} restaurado."
+}

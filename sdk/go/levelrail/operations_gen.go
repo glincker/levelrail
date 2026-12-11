@@ -1785,6 +1785,7 @@ var Operations = map[string]Operation{
 	"handleListUploads":                        {Method: "GET", Path: "/api/v1/apps/{name}/uploads", HasBody: false, Stream: false},
 	"handleListUsageBudgets":                   {Method: "GET", Path: "/api/v1/usage/budgets", HasBody: false, Stream: false},
 	"handleListUsers":                          {Method: "GET", Path: "/api/v1/users", HasBody: false, Stream: false},
+	"handleListVolumeBackupFiles":              {Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files", HasBody: false, Stream: false},
 	"handleListVolumeBackupHistory":            {Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/backups", HasBody: false, Stream: false},
 	"handleListVolumeBackupVerifications":      {Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/verifications", HasBody: false, Stream: false},
 	"handleListVolumeCloneRestores":            {Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/clone-restores", HasBody: false, Stream: false},

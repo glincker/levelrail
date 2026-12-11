@@ -143,6 +143,8 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/backups", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleTriggerVolumeBackup))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backups", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListVolumeBackupHistory))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/download", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleDownloadVolumeBackup))
+	// Browse one directory of a backup: read:sensitive like the full download, names can reveal as much as contents.
+	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleListVolumeBackupFiles))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDeleteVolumeBackup))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handlePinVolumeBackup))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleUnpinVolumeBackup))
@@ -169,7 +171,8 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/files/content", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleDownloadVolumeFile))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/volumes/{volume}/files/content", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.withReadSensitive(rt.handlePutVolumeFile)))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/volumes/{volume}/files/content", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.withReadSensitive(rt.handleDeleteVolumeFile)))
-	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/files/restore", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.withReadSensitive(rt.handleRestoreVolumeFile)))
+	// AbilityRoot like the full volume restore: it writes backup content into the live volume.
+	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/files/restore", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRestoreVolumeFile))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/volumes/{volume}/backup-schedule", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleClearVolumeBackupSchedule))
 	// AbilityRoot, matching the database restore route above exactly: see
 	// handleTriggerVolumeRestore's own doc comment for why this is not a
