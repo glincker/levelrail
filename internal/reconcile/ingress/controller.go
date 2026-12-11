@@ -214,6 +214,8 @@ const (
 // container. Desired state is read fresh from ServiceStore on every
 // Reconcile, never cached.
 type Controller struct {
+	tunnelRoutes func(context.Context) []string
+
 	hostNetworkGrant func(ctx context.Context) bool
 	// domainLimitCeilings reads the current domain limit ceilings each pass; nil leaves stored values as saved.
 	domainLimitCeilings func(ctx context.Context) (bodyBytes int64, timeoutSeconds int)
@@ -1375,6 +1377,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		TunnelClient:         tunnelpeer.Enabled(),
 		Streams:              streamRoutes,
 	}
+	routesOpts.InternalTLSHosts = c.upstreamTLSHosts(ctx, settings.PrimaryDomain)
 	cfg, err := ingress.BuildRoutesConfig(routesOpts)
 	if err != nil {
 		return notReady("BuildConfigFailed", err), fmt.Errorf("ingress: build config: %w", err)
@@ -2288,4 +2291,30 @@ func (c *Controller) deployGate(ctx context.Context, site store.StaticSite, auth
 		}
 	}
 	return nil, true
+}
+
+type upstreamTLSReader interface {
+	GetFixitSetting(ctx context.Context, key string) (string, bool, error)
+}
+
+// WithTunnelRoutes reports the hostnames an enabled tunnel currently routes to this server.
+func WithTunnelRoutes(fn func(context.Context) []string) Option {
+	return func(c *Controller) { c.tunnelRoutes = fn }
+}
+
+// upstreamTLSHosts is the primary domain when applied as terminated upstream and the tunnel still routes it.
+func (c *Controller) upstreamTLSHosts(ctx context.Context, primary string) []string {
+	st, ok := c.store.(upstreamTLSReader)
+	if !ok || primary == "" || c.tunnelRoutes == nil {
+		return nil
+	}
+	host, found, err := st.GetFixitSetting(ctx, store.UpstreamTLSHostSettingKey)
+	if err != nil {
+		c.logger.WarnContext(ctx, "ingress: read upstream tls host", slog.String("error", err.Error()))
+		return nil
+	}
+	if !found || !strings.EqualFold(host, primary) || !slices.Contains(c.tunnelRoutes(ctx), strings.ToLower(primary)) {
+		return nil
+	}
+	return []string{primary}
 }

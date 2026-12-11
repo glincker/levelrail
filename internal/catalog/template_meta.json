@@ -1745,7 +1745,9 @@
   "description": "A browser interface for generating and editing images with Stable Diffusion checkpoints. Runs as a single container from the stable-diffusion-webui image, listening on port 7860; data is kept in named volumes."
  },
  "stalwart": {
-  "description": "An all-in-one SMTP, IMAP, JMAP, and WebDAV mail server in a single lightweight container. Runs as a single container from the stalwart image, listening on port 8080; data is kept in named volumes."
+  "description": "An all-in-one SMTP, IMAP, JMAP, and WebDAV mail server in a single lightweight container. Runs as a single container from the stalwart image, listening on port 8080; data is kept in named volumes.",
+  "status": "deprecated",
+  "status_reason": "only the management port is exposed, so it cannot send or receive mail"
  },
  "static-site-api-starter": {
   "description": "A static frontend and a separate API service deployed together, the split most SPAs actually run. Runs 2 containers (api, static), with api listening on port 4000."

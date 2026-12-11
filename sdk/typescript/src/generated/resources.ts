@@ -235,6 +235,8 @@ export function createResources(op: Bind) {
       approveRepair: op("handleApproveRepair"),
       /** Apps Sleep Overview Requires `read`. GET /api/v1/apps/sleep/overview */
       appsSleepOverview: op("handleAppsSleepOverview"),
+      /** Attaches a sending provider so the app receives SMTP_* env vars. Requires `root`. PUT /api/v1/apps/{name}/email */
+      attachAppEmail: op("handleAttachAppEmail"),
       /** Values are stored with the same envelope encryption as app secrets; an app's own literal env var still wins... Requires `write:sensitive`. POST /api/v1/apps/{name}/integrations */
       attachAppIntegration: op("handleAttachAppIntegration"),
       /** Attaches a model to an app with its own key. Requires `write:sensitive`. POST /api/v1/apps/{name}/models */
@@ -467,6 +469,8 @@ export function createResources(op: Bind) {
       deployComposeSource: op("handleDeployComposeSource"),
       /** Multi-service fan-out (handleDeploySpec's own doc comment, apps_multi.go): one app.yaml's services: map, bu... Requires `deploy`. POST /api/v1/apps/{name}/deploy-spec */
       deploySpec: op("handleDeploySpec"),
+      /** Removes the provider; no credential was copied to the app. Requires `root`. DELETE /api/v1/apps/{name}/email */
+      detachAppEmail: op("handleDetachAppEmail"),
       /** Detach removes the attachment and its stored field values together, so no orphaned secrets remain. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/integrations/{id} */
       detachAppIntegration: op("handleDetachAppIntegration"),
       /** Detaches a model from an app and revokes its key. Requires `write`. DELETE /api/v1/apps/{name}/models/{model} */
@@ -559,6 +563,8 @@ export function createResources(op: Bind) {
       getAppEdge: op("handleGetAppEdge"),
       /** Outbound allowlist per app: AbilityWriteSensitive, it changes the exfiltration surface. Requires `read`. GET /api/v1/apps/{name}/egress-policy */
       getAppEgressPolicy: op("handleGetAppEgressPolicy"),
+      /** Shows the sending provider attached to an app. Requires `read`. GET /api/v1/apps/{name}/email */
+      getAppEmail: op("handleGetAppEmail"),
       /** Get App Environment Domains Requires `read`. GET /api/v1/apps/{name}/environment-domains */
       getAppEnvironmentDomains: op("handleGetAppEnvironmentDomains"),
       /** Get App Expiry Requires `read`. GET /api/v1/apps/{name}/expiry */
@@ -1409,6 +1415,8 @@ export function createResources(op: Bind) {
       teardownPreviewEnvironment: op("handleTeardownPreviewEnvironment"),
       /** Test App DNS Provider Requires `write:sensitive`. POST /api/v1/apps/{name}/dns-provider/test */
       testAppDNSProvider: op("handleTestAppDNSProvider"),
+      /** Sends one message over the same SMTP connection the app receives. Requires `root`. POST /api/v1/apps/{name}/email/test */
+      testAppEmail: op("handleTestAppEmail"),
       /** Test Static Routes Requires `read`. POST /api/v1/apps/{name}/static-routes/test */
       testStaticRoutes: op("handleTestStaticRoutes"),
       /** Trigger Build Requires `deploy`. POST /api/v1/apps/{name}/builds */

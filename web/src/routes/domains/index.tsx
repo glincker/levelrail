@@ -19,7 +19,9 @@ import { ParkedDomainsGroup } from '../../components/domains/ParkedDomainsGroup'
 import { DomainsFirstRun } from '../../components/domains/DomainsFirstRun'
 import { DomainsEmptyState } from '../../components/empty/DomainsEmptyState'
 import { usePlatformStatus } from '../../components/platform/usePlatformStatus'
-import { DomainsStatusBar } from '../../components/domains/DomainsStatusBar'
+import { AccessPanel } from '../../components/domains/AccessPanel'
+import { AccessSuggestionBanner } from '../../components/domains/AccessSuggestionBanner'
+import { accessSetupQueryOptions } from '../../queries/accessSetup'
 import { serverAddressQueryOptions } from '../../queries/serverAddress'
 import { useProxyIntegration } from '../../queries/proxyIntegration'
 import { proxyCertStatus } from '../../lib/certStatus'
@@ -55,6 +57,7 @@ export const Route = createFileRoute('/domains/')({
       queryClient.ensureQueryData(appListQueryOptions()),
       queryClient.ensureQueryData(dashboardUrlQueryOptions()),
       queryClient.prefetchQuery(serverAddressQueryOptions()),
+      queryClient.prefetchQuery(accessSetupQueryOptions()),
     ]),
   component: DomainsPage,
 })
@@ -142,7 +145,8 @@ function DomainsPage() {
         />
       }
     >
-      <DomainsStatusBar
+      <AccessSuggestionBanner />
+      <AccessPanel
         onAdd={() => {
           setAddOpen(true)
         }}

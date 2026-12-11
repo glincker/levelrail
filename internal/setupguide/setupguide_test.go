@@ -72,15 +72,15 @@ func TestDeriveBlockingAndNext(t *testing.T) {
 	if g.NextStep != StepFirstApp {
 		t.Fatalf("fresh next = %q, want %q", g.NextStep, StepFirstApp)
 	}
-	if b := stateOf(t, g, StepAppDomain).BlockedBy; len(b) != 1 || b[0] != StepFirstApp {
-		t.Fatalf("app_domain blocked_by = %v, want [first_app]", b)
+	if b := stateOf(t, g, StepAppDomain).BlockedBy; len(b) != 2 || b[0] != StepFirstApp {
+		t.Fatalf("app_domain blocked_by = %v, want [first_app access]", b)
 	}
 	if b := stateOf(t, g, StepVerifiedBackup).BlockedBy; len(b) != 1 || b[0] != StepFirstBackup {
 		t.Fatalf("verified_restore blocked_by = %v, want [first_backup]", b)
 	}
 
 	g = Derive(Input{
-		SecuredAdmin: true, SecurityReviewed: true, EmailConfigured: true, DashboardURL: "https://d.example.com", Apps: 1,
+		SecuredAdmin: true, SecurityReviewed: true, EmailConfigured: true, DashboardURL: "https://d.example.com", Apps: 1, AccessReady: true,
 		Domains: []DomainTLS{{Name: "a.example.com", CertHealthy: true}}, ACMEEnabled: true,
 		BackupTargets: 1, ControlPlaneBackups: 1,
 	})
@@ -100,14 +100,14 @@ func TestDeriveReadyPercent(t *testing.T) {
 		wantComplete bool
 	}{
 		{"fresh", Input{}, 0, false},
-		{"proxy mode drops tls from the denominator", Input{BehindProxy: true, SecuredAdmin: true}, 10, false},
+		{"proxy mode drops tls from the denominator", Input{BehindProxy: true, SecuredAdmin: true}, 9, false},
 		{"all required done, optional todo", Input{
-			SecuredAdmin: true, SecurityReviewed: true, EmailConfigured: true, DashboardURL: "https://d.example.com", Apps: 1, ACMEEnabled: true,
+			SecuredAdmin: true, SecurityReviewed: true, EmailConfigured: true, DashboardURL: "https://d.example.com", Apps: 1, AccessReady: true, ACMEEnabled: true,
 			Domains:       []DomainTLS{{Name: "a.example.com", CertHealthy: true}},
 			BackupTargets: 1, ControlPlaneBackups: 1, VerifiedBackups: 1, Channels: 1, AlertRules: 1,
 		}, 100, false},
 		{"everything resolved", Input{
-			SecuredAdmin: true, SecurityReviewed: true, SignInApprover: true, DashboardURL: "https://d.example.com", Apps: 1, ACMEEnabled: true,
+			SecuredAdmin: true, SecurityReviewed: true, SignInApprover: true, DashboardURL: "https://d.example.com", Apps: 1, AccessReady: true, ACMEEnabled: true,
 			Domains:       []DomainTLS{{Name: "a.example.com", CertHealthy: true}},
 			BackupTargets: 1, ControlPlaneBackups: 1, VerifiedBackups: 1, Channels: 1, AlertRules: 1,
 			GitConnected: true, DNSProviderConnected: true, Users: 2, AutomaticUpgrades: true,
@@ -115,7 +115,7 @@ func TestDeriveReadyPercent(t *testing.T) {
 		}, 100, true},
 		{"skipped required step does not count as ready", Input{
 			SecuredAdmin: true, Overrides: map[StepID]string{StepFirstApp: OverrideSkipped},
-		}, 9, false},
+		}, 8, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

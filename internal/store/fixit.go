@@ -61,6 +61,9 @@ func (db *DB) RecordFixitAttempt(ctx context.Context, a FixitAttempt) error {
 	return nil
 }
 
+// UpstreamTLSHostSettingKey stores the primary domain whose TLS ends in front of this server.
+const UpstreamTLSHostSettingKey = "primary_domain_upstream_tls"
+
 // GetFixitSetting returns a stored setting value.
 func (db *DB) GetFixitSetting(ctx context.Context, key string) (string, bool, error) {
 	var v string

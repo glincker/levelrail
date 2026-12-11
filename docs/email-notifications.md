@@ -151,6 +151,27 @@ Stored credentials are write-only everywhere except one path: **Reveal** next to
 
 The alert rule kind `email_delivery_failing` fires while recent sends mostly fail. It is available through the alerts API and has no default rule.
 
+## Send email from your apps
+
+Add a provider once (above), then attach it to an app under **the app > Integrations > Email**, or:
+
+```sh
+levelrail-cli apps email attach <app> <provider-id> --from app@example.com
+levelrail-cli apps email test <app> --to you@example.com
+levelrail-cli apps email show <app> --json
+levelrail-cli apps email detach <app>
+```
+
+At its next container start the app gets `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `SMTP_FROM`. No mail server runs on your side. Attaching is refused if the app, or its organization, project or environment, already sets one of those names. The password is never shown. While apps use a provider it cannot be deleted, switched to a type without SMTP, or stripped of its credential.
+
+Precedence, lowest first: shared variables (organization, project, environment), the attached provider, the app's own variables and secrets. A shared `SMTP_*` variable added after attaching is replaced by the provider, and the app's Email card names it.
+
+Attaching, detaching and sending a test message need a root account, because they hand out or use an instance credential. Test messages are limited per account each hour (setting `email.app_test_per_hour`, default 10).
+
+Resend, Amazon SES, Postmark, SendGrid and any SMTP server work, including Brevo and Mailgun through their SMTP presets. The Mailgun API backend cannot be attached, because its API key does not work over SMTP.
+
+The API is `GET`, `PUT` and `DELETE /api/v1/apps/{name}/email`, and `POST /api/v1/apps/{name}/email/test`.
+
 ## Other notification channels
 
 Email is one channel among several. Slack, Discord, Telegram, PagerDuty and the rest are configured per channel at **Settings > Notification channels**. See [Observability](/alert-rules-and-channels#notification-channels).

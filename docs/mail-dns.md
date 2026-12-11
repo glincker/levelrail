@@ -5,7 +5,7 @@ description: Build, review, apply and check the DNS records a domain needs for e
 "og:url": "https://docs.levelrail.com/mail-dns"
 ---
 
-Mail DNS builds the records a domain needs for email and checks them against live DNS. It works with any mail engine: a server you run or a hosted provider. It only touches DNS, so it costs the control plane nothing beyond the DNS provider calls. It is experimental: switch it on with `APP_EXPERIMENTAL=mail` (see [Experimental features](/experimental-features)). While it is off the routes answer `404`.
+Mail DNS builds the records a domain needs for email and checks them against live DNS. It works with any mail engine: a server you run or a hosted provider. It only touches DNS, so it costs the control plane nothing beyond the DNS provider calls. It is part of the experimental mail module, off by default: switch it on in Settings, Beta features, or with `levelrail-cli settings beta-features set mail on` (see [Experimental features](/experimental-features)). While it is off the routes answer `404`.
 
 The zone must live at a connected DNS provider (see [DNS zones and records](/dns)) and its name must equal the domain.
 

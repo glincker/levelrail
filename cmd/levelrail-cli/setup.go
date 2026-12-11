@@ -28,6 +28,7 @@ var setupReasonText = map[string]string{
 	"certificates_pending":    "waiting for certificates",
 	"acme_disabled":           "automatic certificates are off",
 	"marked_done":             "marked done by an operator",
+	"access_incomplete":       "run setup access to see what is missing",
 }
 
 // runSetup implements "setup status|next|skip|undo|reset": the same Get
@@ -49,6 +50,9 @@ func runSetup(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	sub := args[0]
 	if sub == "restore-preflight" {
 		return runSetupRestorePreflight(prog, args[1:], stdout, stderr, lookupEnv)
+	}
+	if sub == "access" {
+		return runSetupAccess(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin, firstRunInteractive())
 	}
 	if sub == "admin" {
 		return runSetupAdmin(prog, args[1:], stdout, stderr, lookupEnv)
@@ -154,6 +158,7 @@ func setupNote(s apiclient.SetupGuideStep) string {
 func setupUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s setup [--api-url URL] [--profile NAME] [--device]  guided first run: sign in, pin the server, next steps
+  %[1]s setup access [status|set|apply|skip] [flags]  choose how this server is reached and apply domain defaults
   %[1]s setup status [flags]       the Get started checklist and how ready this server is for production
   %[1]s setup next [flags]         the one step to do next
   %[1]s setup skip <step> [flags]  mark a step as skipped (undo with "setup undo")

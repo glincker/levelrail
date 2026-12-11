@@ -155,6 +155,7 @@ Usage:
   levelrail-cli apps disconnect <app> <env-var> [flags]                                  remove one connection by its env var name
   levelrail-cli apps connections list|suggest <app> [flags]                              list current connections, or managed databases <app> could connect to
   levelrail-cli apps models list|attach|detach <app> [model] [flags]                     give <app> a deployed model's address, name and own key
+  levelrail-cli apps email show|attach|detach|test <app> [provider-id] [flags]           give <app> SMTP_* settings from a sending provider
   levelrail-cli apps builds trigger <name> --repo URL --ref REF [flags]   build and deploy an image from a git source
   levelrail-cli apps moves <verb> [flags]      inspect "apps set-node --with-volumes" move-with-volumes history
   levelrail-cli apps vault-env <verb> [flags]   declare/remove an env var resolved live from an external Vault instance

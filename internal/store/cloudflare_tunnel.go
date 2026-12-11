@@ -50,6 +50,11 @@ func (db *DB) UpdateCloudflareTunnelSettings(ctx context.Context, s CloudflareTu
 	if err != nil {
 		return fmt.Errorf("store: update cloudflare tunnel settings: %w", err)
 	}
+	if !s.Enabled {
+		if _, err := db.ExecContext(ctx, `DELETE FROM fixit_settings WHERE key = ?`, UpstreamTLSHostSettingKey); err != nil {
+			return fmt.Errorf("store: clear upstream tls host: %w", err)
+		}
+	}
 	return nil
 }
 

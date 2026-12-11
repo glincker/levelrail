@@ -210,6 +210,11 @@ func (db *DB) UpdateIngressSettings(ctx context.Context, s IngressSettings) erro
 	if err != nil {
 		return fmt.Errorf("store: update ingress settings: %w", err)
 	}
+	// Every path that moves the primary domain drops the upstream TLS mark left for the old one.
+	if _, err := db.ExecContext(ctx, `DELETE FROM fixit_settings WHERE key = ? AND lower(value) <> lower(?)`,
+		UpstreamTLSHostSettingKey, s.PrimaryDomain); err != nil {
+		return fmt.Errorf("store: clear upstream tls host: %w", err)
+	}
 	return nil
 }
 

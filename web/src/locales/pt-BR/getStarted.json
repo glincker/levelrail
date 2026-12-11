@@ -49,9 +49,16 @@
     "no_alert_rule": "Você tem um canal, mas nenhuma regra de alerta. Crie uma regra para que o canal seja usado.",
     "certificates_pending": "Aguardando a emissão dos certificados.",
     "acme_disabled": "Os certificados automáticos estão desativados.",
-    "marked_done": "Marcada como concluída por um operador."
+    "marked_done": "Marcada como concluída por um operador.",
+    "access_incomplete": "Algumas verificações ainda não passaram"
   },
   "steps": {
+    "access": {
+      "title": "Escolha como este servidor é acessado",
+      "what": "Escolha somente o IP do servidor, seu próprio domínio com registros DNS ou um túnel da Cloudflare e complete o que faltar.",
+      "why": "Os endereços do painel e dos novos apps dependem dessa escolha.",
+      "cta": "Configurar acesso"
+    },
     "secure_admin": {
       "title": "Proteja a conta de administrador",
       "what": "Adicione uma segunda verificação de login à conta que controla todos os deploys: um código de app autenticador (dois fatores) ou uma passkey (impressão digital, rosto ou PIN do dispositivo).",

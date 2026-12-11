@@ -217,6 +217,10 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		if deps.dashboardDial != "" {
 			ingressOpts = append(ingressOpts, ingressreconcile.WithDashboardDial(deps.dashboardDial), ingressreconcile.WithGateSecret(deps.gateSecret))
 		}
+		tunnelRoutes := &cloudflaretunnel.RouteReader{}
+		ingressOpts = append(ingressOpts, ingressreconcile.WithTunnelRoutes(func(ctx context.Context) []string {
+			return tunnelRoutes.Hostnames(ctx, deps.db, deps.runtime, deps.networkPrefix)
+		}))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithStandaloneControlPorts(standaloneSafety().ControlPorts))
 		// Cloudflare DNS-01 for wildcard domains: same nil-secretsManager
 		// hazard as the Tunnel token below, and the same "skipped
@@ -423,6 +427,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		}),
 		application.WithDatabaseAttachments(deps.db),
 		application.WithModelAttachments(deps.db, newModelHostResolver().BaseURL),
+		application.WithAppEmailEnv(appEmailEnv(deps)),
 		application.WithDatabaseScope(deps.db),
 		application.WithVaultSettings(deps.db),
 		application.WithSecretSources(currentSecretSources),

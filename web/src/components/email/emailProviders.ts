@@ -29,6 +29,7 @@ export function providerById(id: EmailBackend): EmailProviderEntry | undefined {
 export const SMTP_PRESETS = [
   { name: 'Gmail', logoId: 'gmail', host: 'smtp.gmail.com', port: 587 },
   { name: 'Brevo', logoId: 'brevo', host: 'smtp-relay.brevo.com', port: 587 },
+  { name: 'Mailgun', logoId: 'mailgun', host: 'smtp.mailgun.org', port: 587 },
   {
     name: 'Mailtrap',
     logoId: 'mailtrap',

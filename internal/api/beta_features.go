@@ -7,10 +7,12 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/profile"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // Where a feature's on state comes from.
@@ -44,6 +46,8 @@ type betaFeatureRequest struct {
 // BetaFeatureStore persists the Settings switches for beta features.
 type BetaFeatureStore interface {
 	ListBetaFeatures(ctx context.Context) (map[string]bool, error)
+	SetBetaFeature(ctx context.Context, feature string, enabled bool, actor string, now time.Time) error
+	ListDesiredServices(ctx context.Context) ([]store.DesiredService, error)
 }
 
 // LoadBetaFeatures applies stored Settings switches at startup; a feature never
@@ -53,15 +57,78 @@ func LoadBetaFeatures(ctx context.Context, s BetaFeatureStore) error {
 	if err != nil {
 		return fmt.Errorf("load beta features: %w", err)
 	}
+	if err := keepMailOn(ctx, s, stored); err != nil {
+		return fmt.Errorf("load beta features: %w", err)
+	}
 	byProfile := profile.For(profile.Active()).Features
 	for _, f := range experimental.All() {
 		on, chosen := stored[string(f)]
 		if !chosen {
-			on = slices.Contains(byProfile, f)
+			on = slices.Contains(byProfile, f) || (experimental.EnvSeedsOnly(f) && experimental.EnabledByEnv(f))
 		}
 		experimental.ApplyAtBoot(f, on)
 	}
 	return nil
+}
+
+const (
+	// mailBroadcastScanLimit matches how far back the mail queue looks.
+	mailBroadcastScanLimit = 500
+	mailUpgradeActor       = "upgrade"
+	moxImageRepo           = "r.xmox.nl/mox"
+	// mailUpgradeMarker records that the one time upgrade check has run; it is not a feature.
+	mailUpgradeMarker = "mail_upgrade_checked"
+)
+
+func isMailServer(d store.DesiredService) bool {
+	return d.TemplateID == mailTemplateID || strings.HasPrefix(d.Image, moxImageRepo+":") || strings.HasPrefix(d.Image, moxImageRepo+"@")
+}
+
+// keepMailOn leaves the mail module on for an install that already runs a mail server and never chose.
+// Once, it also repairs an off switch saved while the env forced the module on, which then had no effect.
+func keepMailOn(ctx context.Context, s BetaFeatureStore, stored map[string]bool) error {
+	key := string(experimental.Mail)
+	on, chosen := stored[key]
+	_, checked := stored[mailUpgradeMarker]
+	if !checked {
+		if err := s.SetBetaFeature(ctx, mailUpgradeMarker, true, mailUpgradeActor, time.Now()); err != nil {
+			return fmt.Errorf("record the mail upgrade check: %w", err)
+		}
+	}
+	ignoredOff := !checked && chosen && !on && experimental.EnabledByEnv(experimental.Mail)
+	if chosen && !ignoredOff {
+		return nil
+	}
+	services, err := s.ListDesiredServices(ctx)
+	if err != nil {
+		return fmt.Errorf("look for a mail server: %w", err)
+	}
+	if !slices.ContainsFunc(services, isMailServer) {
+		return nil
+	}
+	if err := s.SetBetaFeature(ctx, key, true, mailUpgradeActor, time.Now()); err != nil {
+		return fmt.Errorf("keep the mail module on: %w", err)
+	}
+	stored[key] = true
+	return nil
+}
+
+// pendingBroadcasts counts broadcasts the mail queue still has to send.
+func (rt *Router) pendingBroadcasts(ctx context.Context) (int, error) {
+	if rt.mail.db == nil {
+		return 0, nil
+	}
+	list, err := rt.mail.db.ListMailBroadcasts(ctx, mailBroadcastScanLimit)
+	if err != nil {
+		return 0, fmt.Errorf("list broadcasts: %w", err)
+	}
+	n := 0
+	for _, b := range list {
+		if b.Status == store.MailBroadcastScheduled || b.Status == store.MailBroadcastSending {
+			n++
+		}
+	}
+	return n, nil
 }
 
 func betaFeatureState(f experimental.Feature) betaFeatureResource {
@@ -106,12 +173,24 @@ func (rt *Router) handleSetBetaFeature(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "beta feature storage is not configured")
 		return
 	}
+	if f == experimental.Mail && !*req.Enabled {
+		n, err := rt.pendingBroadcasts(r.Context())
+		if err != nil {
+			rt.internalError(w, "api: set beta feature: check broadcasts", err)
+			return
+		}
+		if n > 0 {
+			writeError(w, http.StatusConflict, fmt.Sprintf("%d broadcasts are still scheduled or sending; cancel them or let them finish before turning mail off", n))
+			return
+		}
+	}
 	actor := rt.eventActor(r)
 	if err := s.SetBetaFeature(r.Context(), string(f), *req.Enabled, actor, time.Now()); err != nil {
 		rt.internalError(w, "api: set beta feature", err, slog.String("feature", string(f)))
 		return
 	}
 	experimental.SetRuntime(f, *req.Enabled)
+	rt.syncMailQueue()
 	rt.advisor.invalidate()
 	rt.logger.Info("beta feature switched", slog.String("feature", string(f)), slog.Bool("enabled", *req.Enabled), slog.String("actor", actor))
 	writeJSON(w, http.StatusOK, betaFeatureState(f))

@@ -21,6 +21,12 @@ type FixAttempt struct {
 	Actor   string `json:"actor"`
 }
 
+// FixParam is the one input a fix may ask for.
+type FixParam struct {
+	Name    string `json:"name"`
+	Default string `json:"default,omitempty"`
+}
+
 // Fix is a fix as GET /api/v1/fixes returns it.
 type Fix struct {
 	ID       string       `json:"id"`
@@ -37,6 +43,7 @@ type Fix struct {
 	Blocked  string       `json:"blocked,omitempty"`
 	Command  string       `json:"command,omitempty"`
 	Changes  []FixChange  `json:"changes"`
+	Param    *FixParam    `json:"param,omitempty"`
 	Attempts []FixAttempt `json:"attempts"`
 }
 

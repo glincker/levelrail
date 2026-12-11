@@ -1,3 +1,4 @@
+import { isModuleOff } from '../lib/experimental'
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
@@ -87,7 +88,10 @@ export function usePaletteBaseItems(
     const navEntries = navModelEntries(merged, (id, fallback) =>
       tCommon(`shell.nav.${id}`, { defaultValue: fallback }),
     )
-    const items: PaletteItem[] = [...merged, ...navEntries].map((e) =>
+    const entries = [...merged, ...navEntries].filter(
+      (e) => !isModuleOff(e.feature, experimental),
+    )
+    const items: PaletteItem[] = entries.map((e) =>
       routeEntryItem(
         e,
         experimental,

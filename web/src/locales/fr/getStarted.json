@@ -49,9 +49,16 @@
     "no_alert_rule": "Vous avez un canal mais aucune règle d'alerte. Créez une règle pour que le canal soit utilisé.",
     "certificates_pending": "En attente de l'émission des certificats.",
     "acme_disabled": "Les certificats automatiques sont désactivés.",
-    "marked_done": "Marquée comme terminée par un opérateur."
+    "marked_done": "Marquée comme terminée par un opérateur.",
+    "access_incomplete": "Certaines vérifications ne passent pas encore"
   },
   "steps": {
+    "access": {
+      "title": "Choisir comment accéder à ce serveur",
+      "what": "Choisissez l'IP du serveur seule, votre domaine avec des enregistrements DNS ou un tunnel Cloudflare, puis complétez ce qui manque.",
+      "why": "Les adresses du tableau de bord et des nouvelles applications découlent de ce choix.",
+      "cta": "Configurer l'accès"
+    },
     "secure_admin": {
       "title": "Sécuriser le compte admin",
       "what": "Ajoutez une seconde vérification de connexion au compte qui contrôle chaque déploiement : un code d'application d'authentification (deux facteurs) ou une passkey (empreinte, visage ou code PIN de l'appareil).",

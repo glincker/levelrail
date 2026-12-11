@@ -347,7 +347,7 @@ func (rt *Router) handleListFixes(w http.ResponseWriter, r *http.Request) {
 	if !rt.fixitReady(w) {
 		return
 	}
-	ctx := withRequestHost(r.Context(), r.Host)
+	ctx := rt.withAccessRequest(withRequestHost(r.Context(), r.Host), r)
 	views, err := rt.fixitEngine().List(ctx, r.URL.Query().Get("subject"), r.URL.Query().Get("all") == "1")
 	if err != nil {
 		rt.internalError(w, "api: list fixes failed", err)
@@ -360,7 +360,7 @@ func (rt *Router) handlePreviewFix(w http.ResponseWriter, r *http.Request) {
 	if !rt.fixitReady(w) {
 		return
 	}
-	v, err := rt.fixitEngine().Preview(withRequestHost(r.Context(), r.Host), r.PathValue("id"))
+	v, err := rt.fixitEngine().Preview(rt.withAccessRequest(withRequestHost(r.Context(), r.Host), r), r.PathValue("id"))
 	if errors.Is(err, fixit.ErrUnknownFix) {
 		writeError(w, http.StatusNotFound, "unknown fix")
 		return
@@ -388,7 +388,18 @@ func (rt *Router) handleApplyFix(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	actorType, actorID, actor, _ := rt.currentActor(r)
-	ctx := withFixitActor(withRequestHost(r.Context(), r.Host), actorType, actorID, actor)
+	ctx := withFixitActor(rt.withAccessRequest(withRequestHost(r.Context(), r.Host), r), actorType, actorID, actor)
+	// Checked before the engine so a stale review is refused and not recorded as a failed attempt.
+	if r.PathValue("id") == accessFixID {
+		_, s, serr := rt.accessSuggestionFor(ctx)
+		if serr == nil && len(s.Changes) > 0 {
+			serr = matchAccessSuggestion(s, req.Params[accessSuggestionParam])
+		}
+		if serr != nil {
+			rt.writeAccessError(w, "api: apply fix failed", serr)
+			return
+		}
+	}
 	res, err := rt.fixitEngine().Apply(ctx, r.PathValue("id"), actor, req.Params)
 	if errors.Is(err, fixit.ErrUnknownFix) {
 		writeError(w, http.StatusNotFound, "unknown fix")

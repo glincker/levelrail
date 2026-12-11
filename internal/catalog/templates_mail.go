@@ -19,8 +19,8 @@ func mailMoxTemplate() Template {
 	base := Template{
 		ID:     "mail-mox",
 		Name:   "Mail server (mox, experimental)",
-		Slogan: "Experimental, needs APP_EXPERIMENTAL=mail. Self-hosted mail server: SMTP, IMAP, webmail and an admin API in one small container (MIT).",
-		Description: "Experimental. Needs APP_EXPERIMENTAL=mail on the control plane: without it this template is hidden and cannot be installed.\n" +
+		Slogan: "Experimental, needs the mail module. Self-hosted mail server: SMTP, IMAP, webmail and an admin API in one small container (MIT).",
+		Description: "Experimental. Needs the mail module, which is off by default: turn it on in Settings, Beta features. While off this template is hidden and cannot be installed.\n" +
 			"Install with the MAIL_FIRST_DOMAIN setting (templates install mail-mox --env MAIL_FIRST_DOMAIN=example.com). MAIL_HOSTNAME (the FQDN other servers connect to) defaults to mail. that domain and MAIL_ADMIN_EMAIL to postmaster@ that domain.\n" +
 			"Ports 25, 465, 587 and 993 are published on the host with a private bind by default. After install, open them with the CLI command mail ports open --confirm (or Open mail ports on the Mail page): that makes only those four ports public and allows them in the host firewall, then set up DNS. Webmail and the account UI are on port 8025 (private, no admin pages). The admin API and metrics are never published; never make them public.\n" +
 			"TLS: the first start makes a self-signed certificate (valid for localhost only, made by mox itself) so the server comes up with no manual steps. Replace it before sending real mail: put your certificate and key in the config volume and set MAIL_TLS_CERT_FILE and MAIL_TLS_KEY_FILE (paths under /mox/config, for example certs/cur.pem and certs/cur.key). Existing files at those paths are never overwritten. A changed certificate needs a container restart.\n" +
@@ -117,6 +117,10 @@ services:
         set -e
         cd /mox
         mkdir -p config data
+        # A deploy that skips the install form leaves unset settings as literal $-brace text
+        for v in MAIL_FIRST_DOMAIN MAIL_HOSTNAME MAIL_ADMIN_EMAIL MAIL_TLS_CERT_FILE MAIL_TLS_KEY_FILE MAIL_SMARTHOST_HOST MAIL_SMARTHOST_PORT MAIL_SMARTHOST_USER MAIL_SMARTHOST_PASSWORD; do
+          case "$(printenv "$v")" in '$''{'*) unset "$v" ;; esac
+        done
         [ -n "$MAIL_FIRST_DOMAIN" ] || { echo "mail template: the mail domain is not set. Install with: levelrail-cli templates install mail-mox --env MAIL_FIRST_DOMAIN=example.com (or fill in Mail domain in the dashboard install form)" >&2; exit 1; }
         : "${MAIL_HOSTNAME:=mail.$MAIL_FIRST_DOMAIN}" "${MAIL_TLS_CERT_FILE:=certs/selfsigned.pem}" "${MAIL_TLS_KEY_FILE:=certs/selfsigned.key}" "${MAIL_SMARTHOST_PORT:=587}"
         have_c=0; have_k=0; [ -f "config/$MAIL_TLS_CERT_FILE" ] && have_c=1; [ -f "config/$MAIL_TLS_KEY_FILE" ] && have_k=1

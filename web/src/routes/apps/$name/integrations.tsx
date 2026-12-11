@@ -7,6 +7,7 @@ import { DatabaseAttachmentCard } from '../../../components/DatabaseAttachmentCa
 import { DatabaseConnectionsCard } from '../../../components/DatabaseConnectionsCard'
 import { AppIntegrationsCard } from '../../../components/AppIntegrationsCard'
 import { AppModelsCard } from '../../../components/AppModelsCard'
+import { AppEmailCard } from '../../../components/AppEmailCard'
 
 // Former Overview-page cards (bucket/log-sink/database attachment)
 // plus the curated third-party tool catalog (AppIntegrationsCard):
@@ -29,6 +30,7 @@ function IntegrationsSection() {
       <DatabaseAttachmentCard app={app} />
       <DatabaseConnectionsCard app={app} />
       <AppModelsCard appName={name} />
+      <AppEmailCard appName={name} />
     </div>
   )
 }
