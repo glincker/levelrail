@@ -1,0 +1,8 @@
+id: smart-home-bundle
+name: Smart home bundle
+slogan: Home Assistant, Mosquitto and Node-RED sharing one media folder.
+description: Home Assistant and Node-RED see the same folder at /media. Inside the bundle the MQTT broker is reached at the host name mosquitto on port 1883, with the generated user and password from the app environment. The broker port is not published, and USB radios are not passed through. Node-RED signs in as admin with the generated NODERED password. Home Assistant can get a public address and lets the first visitor become the owner, so create your account right away.
+category: Automation
+documentation_url: https://www.home-assistant.io/docs/
+recommended_memory_bytes: 2147483648
+requires_gpu: false

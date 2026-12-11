@@ -25,14 +25,14 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (665 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (667 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
 | [AI](#ai) | 52 |
 | [Analytics](#analytics) | 10 |
 | [Applications](#applications) | 45 |
-| [Automation](#automation) | 12 |
+| [Automation](#automation) | 13 |
 | [Communication](#communication) | 33 |
 | [Dashboard](#dashboard) | 9 |
 | [Database Tools](#database-tools) | 50 |
@@ -41,7 +41,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (665 en
 | [Games](#games) | 5 |
 | [Infrastructure](#infrastructure) | 37 |
 | [IoT](#iot) | 3 |
-| [Media](#media) | 61 |
+| [Media](#media) | 62 |
 | [Monitoring](#monitoring) | 54 |
 | [Productivity](#productivity) | 105 |
 | [Security](#security) | 29 |
@@ -190,6 +190,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (665 en
 | [n8n (Postgres)](https://docs.n8n.io/hosting/installation/server-setups/postgresql/) | n8n backed by Postgres instead of its default SQLite file, for production workflow volumes. | `n8n-postgres` |  |
 | [Node-RED](https://nodered.org/docs/getting-started/docker) | A flow-based visual editor for wiring together hardware, APIs, and online services. | `node-red` |  |
 | [Prefect](https://docs.prefect.io) | Python-native workflow orchestration with scheduling, retries, and a dashboard for every flow run. | `prefect` |  |
+| [Smart home bundle](https://www.home-assistant.io/docs/) | Home Assistant, Mosquitto and Node-RED sharing one media folder. | `smart-home-bundle` |  |
 | [Temporal](https://docs.temporal.io) | Durable workflow execution: write long-running business logic as code and let Temporal survive failures. | `temporal` |  |
 | [Windmill](https://www.windmill.dev/docs) | Turn scripts in Python, TypeScript, Go, and SQL into webhooks, workflows, and internal UIs. | `windmill` |  |
 
@@ -512,6 +513,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Lidarr](https://wiki.servarr.com/lidarr) | Watches your indexers for new albums from artists you follow and automatically grabs and organizes them. | `lidarr` |  |
 | [Lyrion Music Server](https://lyrion.org/) | The successor to Logitech Media Server, streaming your music to Squeezebox players and apps. | `lyrion` |  |
 | [Manyfold](https://manyfold.app/get-started/docker) | A self-hosted manager for 3D printing model libraries with tags, previews and sharing, backed by Postgres and Redis. Create the first admin on first open. | `manyfold` |  |
+| [Media server bundle](https://jellyfin.org/docs/) | Jellyfin, Sonarr, Radarr, Bazarr, Prowlarr, qBittorrent and Jellyseerr sharing one media folder. | `media-bundle` |  |
 | [MediaMTX](https://github.com/bluenviron/mediamtx#readme) | A ready to use media server and proxy for RTSP, WebRTC, HLS, SRT and RTMP streams. | `mediamtx` |  |
 | [Medusa](https://github.com/pymedusa/Medusa/wiki) | An automatic TV show downloader and library manager. | `medusa` |  |
 | [MeTube](https://github.com/alexta69/metube) | A tidy web front end for yt-dlp: paste a link, pick a format, and download video or audio. | `metube` |  |

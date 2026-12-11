@@ -59,6 +59,7 @@ func buildCompiled() []Template {
 		financeTemplates(),
 		media1Templates(),
 		media2Templates(),
+		bundleTemplates(),
 		communicationTemplates(),
 		databasesTemplates(),
 		iotTemplates(),

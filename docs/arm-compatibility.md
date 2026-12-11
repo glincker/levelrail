@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 186 unknown, of 665 templates.
+464 listed, 15 amd64 only, 188 unknown, of 667 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -347,6 +347,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `mazanoke` | unknown | not tested |
 | `mcp-inspector` | unknown | not tested |
 | `mealie` | listed | pass |
+| `media-bundle` | unknown | not tested |
 | `mediamtx` | listed | not tested |
 | `mediawiki` | listed | not tested |
 | `medusa` | listed | not tested |
@@ -559,6 +560,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `siyuan` | listed | not tested |
 | `slash` | listed | not tested |
 | `slskd` | unknown | not tested |
+| `smart-home-bundle` | unknown | not tested |
 | `smokeping` | listed | not tested |
 | `smtp4dev` | unknown | not tested |
 | `snapdrop` | unknown | pull_failed |

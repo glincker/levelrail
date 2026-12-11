@@ -2,9 +2,9 @@
   "generated_at": "2026-12-10T03:16:46Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 665,
+    "templates": 667,
     "images": 715,
-    "arm64_yes": 409,
+    "arm64_yes": 411,
     "arm64_no": 15,
     "arm64_unknown": 241,
     "image_arm64_yes": 453,
@@ -7285,6 +7285,106 @@
       ]
     },
     {
+      "id": "media-bundle",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "busybox:1.37",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/riscv64",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-10T03:16:46Z"
+        },
+        {
+          "ref": "fallenbagel/jellyseerr:2.7.3",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
+        },
+        {
+          "ref": "lscr.io/linuxserver/bazarr:1.5.1",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
+        },
+        {
+          "ref": "lscr.io/linuxserver/jellyfin:10.11.8",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
+        },
+        {
+          "ref": "lscr.io/linuxserver/prowlarr:2.6.5",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
+        },
+        {
+          "ref": "lscr.io/linuxserver/qbittorrent:5.0.3",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
+        },
+        {
+          "ref": "lscr.io/linuxserver/radarr:6.4.4",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
+        },
+        {
+          "ref": "lscr.io/linuxserver/sonarr:4.0.12",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
       "id": "mediamtx",
       "amd64": "unknown",
       "arm64": "unknown",
@@ -11988,6 +12088,69 @@
           "amd64": "unknown",
           "arm64": "unknown",
           "source": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "smart-home-bundle",
+      "amd64": "yes",
+      "arm64": "yes",
+      "images": [
+        {
+          "ref": "busybox:1.37",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/riscv64",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-10T03:16:46Z"
+        },
+        {
+          "ref": "eclipse-mosquitto:2.0.20",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
+        },
+        {
+          "ref": "ghcr.io/home-assistant/home-assistant:2025.10.2",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
+        },
+        {
+          "ref": "nodered/node-red:4.1.15-22",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
         }
       ]
     },

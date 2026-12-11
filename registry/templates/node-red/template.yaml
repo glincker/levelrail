@@ -1,6 +1,7 @@
 id: node-red
 name: Node-RED
 slogan: A flow-based visual editor for wiring together hardware, APIs, and online services.
+description: Sign in as admin with the generated NODERED password from the app environment.
 category: Automation
 documentation_url: https://nodered.org/docs/getting-started/docker
 recommended_memory_bytes: 268435456
