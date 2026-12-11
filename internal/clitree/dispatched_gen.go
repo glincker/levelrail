@@ -376,6 +376,7 @@ var DispatchedVerbs = []string{
 	"frameworks",
 	"free-space",
 	"freeze",
+	"from-run",
 	"functions",
 	"game-status",
 	"gameday",

@@ -33,6 +33,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsDeployCompose(prog, args[1:], stdout, stderr, lookupEnv)
 	case "detect":
 		return runAppsDetect(prog, args[1:], stdout, stderr, lookupEnv)
+	case "from-run":
+		return runAppsFromRun(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "init":
 		return runAppsInit(prog, args[1:], stdout, stderr, lookupEnv)
 	case "validate":
@@ -403,6 +405,7 @@ func appsUsage(prog string) string {
   %[1]s apps github-actions get|set|start|finish <name> [flags]   what the GitHub Actions deploy action reports back (deployment, check run)
   %[1]s apps wait <name> [flags]        poll until a deploy attempt actually converges, exit accordingly (a CI gate for "apps deploy")
   %[1]s apps deploy-compose <name> --file compose.yaml [flags]   deploy a Docker Compose file as an app
+  %[1]s apps from-run [TEXT|--file F|-] [--create [--yes]] [flags]   preview a docker run line or compose snippet as a plan, optionally create the app
   %[1]s apps init [--file app.yaml] [flags]   write a starter app.yaml from the embedded schema, offline
   %[1]s apps detect [path] [--json]            detect language, framework, build, port offline
   %[1]s apps validate --file <app.yaml|compose.yaml> [flags]   locally parse and validate a spec file, no API call

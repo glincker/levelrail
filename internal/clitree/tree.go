@@ -81,6 +81,7 @@ var Tree = map[string]*Node{
 		"wait":                    nil,
 		"deploy-compose":          nil,
 		"init":                    nil,
+		"from-run":                nil,
 		"detect":                  nil,
 		"validate":                nil,
 		"validate-spec":           nil,
