@@ -32,6 +32,7 @@ export type BrandIconName =
   | 'qdrant'
   | 'typesense'
   | 'memcached'
+  | 'nats'
   | 'dynamodb'
   | 'neon'
   | 'supabase'
@@ -231,6 +232,7 @@ const LOADERS: Record<
   qdrant: () => import('@thesvg/react/qdrant'),
   typesense: () => import('@thesvg/react/typesense'),
   memcached: () => import('@thesvg/react/memcached'),
+  nats: () => import('@thesvg/react/natsdotio'),
   dynamodb: () => import('@thesvg/react/aws-amazon-dynamodb'),
   neon: () => import('@thesvg/react/neon'),
   supabase: () => import('@thesvg/react/supabase'),

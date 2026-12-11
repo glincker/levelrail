@@ -885,7 +885,8 @@
       "meilisearch": "Tippfehlertolerante Volltextsuche mit sofortigen Ergebnissen über eine HTTP-API.",
       "qdrant": "Vektordatenbank für Embeddings, semantische Suche und RAG-Abruf.",
       "typesense": "Schnelle, tippfehlertolerante Suchmaschine mit Facetten und Geosuche.",
-      "memcached": "Einfacher In-Memory-Cache für Sitzungen und Abfrageergebnisse. Nichts wird auf der Festplatte gehalten."
+      "memcached": "Einfacher In-Memory-Cache für Sitzungen und Abfrageergebnisse. Nichts wird auf der Festplatte gehalten.",
+      "nats": "Message-Broker mit dauerhaften Streams. Passwortgeschützt."
     },
     "chips": {
       "port": "Port {{port}}",
@@ -1196,6 +1197,7 @@
       "qdrant": "Vektorsuche",
       "typesense": "Suchmaschine",
       "memcached": "In-Memory-Cache",
+      "nats": "Message-Broker",
       "documentdb": "MongoDB-kompatibel, auf Postgres"
     },
     "secretsWarning": "Es ist kein Master-Schlüssel für Secrets konfiguriert, daher wird diese Datenbank erstellt, startet aber erst, wenn einer vorhanden ist.",

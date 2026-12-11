@@ -2524,6 +2524,18 @@ func (c *Controller) resolveDatabaseURL(ctx context.Context, dbName, engine, hos
 		// Memcached clients take a host:port server list, no scheme.
 		return fmt.Sprintf("%s:%d", host, port), nil
 	}
+	if engine == store.EngineNATS {
+		password, err := c.resolveDatabasePassword(ctx, dbName, engine)
+		if err != nil {
+			return "", err
+		}
+		scheme := "nats"
+		if tlsEnabled {
+			scheme = "tls"
+		}
+		u := url.URL{Scheme: scheme, User: url.UserPassword(dbName, password), Host: fmt.Sprintf("%s:%d", host, port)}
+		return u.String(), nil
+	}
 	if store.IsSearchEngine(engine) {
 		// The API key travels in its own variable (field "password"), not the URL.
 		scheme := "http"

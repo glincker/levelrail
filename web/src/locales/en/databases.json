@@ -885,6 +885,7 @@
       "qdrant": "Vector database for embeddings, semantic search and RAG retrieval.",
       "typesense": "Fast, typo-tolerant search engine with faceting and geo search.",
       "memcached": "Plain in-memory cache for sessions and query results. Nothing is kept on disk.",
+      "nats": "Message broker with durable streams. Password protected.",
       "documentdb": "Open source document database on PostgreSQL, compatible with the MongoDB protocol."
     },
     "chips": {
@@ -1196,6 +1197,7 @@
       "qdrant": "Vector search",
       "typesense": "Search engine",
       "memcached": "In-memory cache",
+      "nats": "Message broker",
       "documentdb": "MongoDB compatible, on Postgres"
     },
     "secretsWarning": "No secrets master key is configured, so this database is created but will not start until one is.",

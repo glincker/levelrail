@@ -77,6 +77,9 @@ echo "$v"`
 		return []string{"sh", "-c", `code=$(curl -s -m 5 -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/) || exit 1
 [ "$code" = "400" ] || { echo "unexpected status $code"; exit 1; }
 echo dynamodb-local`}, nil
+	case store.EngineNATS:
+		return []string{"sh", "-c", `wget -q -T 5 -O /dev/null http://127.0.0.1:8222/healthz || exit 1
+nats-server --version | sed 's/.*v//'`}, nil
 	case store.EngineMemcached:
 		return []string{"bash", "-c", `exec 3<>/dev/tcp/127.0.0.1/11211 || exit 1
 printf 'stats\r\nquit\r\n' >&3

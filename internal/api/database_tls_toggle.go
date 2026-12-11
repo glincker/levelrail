@@ -69,7 +69,7 @@ func (rt *Router) handleSetDatabaseTLSEnabled(w http.ResponseWriter, r *http.Req
 		return
 	}
 	if !store.DatabaseTLSToggleable(d.Engine) {
-		writeError(w, http.StatusBadRequest, "TLS can be switched for MySQL, MariaDB, MongoDB, Redis, Valkey, KeyDB, Dragonfly, ClickHouse, Meilisearch, Qdrant and Typesense databases only")
+		writeError(w, http.StatusBadRequest, "TLS can be switched for MySQL, MariaDB, MongoDB, Redis, Valkey, KeyDB, Dragonfly, ClickHouse, Meilisearch, Qdrant, Typesense and NATS databases only")
 		return
 	}
 	if req.Mode != "" && req.Mode != store.DatabaseTLSModeOptional {

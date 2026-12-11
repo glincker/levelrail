@@ -848,7 +848,7 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		}
 		opts = append(opts, database.WithClickHouseExplorer(explorer, clickhouseExplorerSettings(deps)))
 		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
-	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
+	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense, store.EngineNATS:
 		creds, err := apiKeyCredentialsFor(ctx, deps.secretsManager, desired.Name, desired.Engine)
 		if err != nil {
 			deps.logger.Warn("skipping api key for this reconcile pass",

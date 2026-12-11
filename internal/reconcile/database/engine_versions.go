@@ -18,6 +18,8 @@ var pinnedVersionPatterns = map[string]*regexp.Regexp{
 	store.EngineMemcached:   regexp.MustCompile(`^1\.(\d+)(\.\d+)?$`),
 	store.EngineDocumentDB:  documentDBVersionPattern,
 	store.EngineDynamoDB:    dynamoDBVersionPattern,
+	// Alpine tags only: backup and the boot script need a shell and tar.
+	store.EngineNATS: regexp.MustCompile(`^2\.(\d+)(\.\d+)?-alpine$`),
 }
 
 // dynamoDBVersionPattern accepts the plain release tags of the 2 and 3 lines; the old 1.x line is not offered.
@@ -44,6 +46,7 @@ var exampleVersion = map[string]string{
 	store.EngineMemcached:   "1.6",
 	store.EngineDocumentDB:  "pg17-1.2.0",
 	store.EngineDynamoDB:    "3.3.2",
+	store.EngineNATS:        "2.15-alpine",
 }
 
 // releaseParts converts digit-only submatches into comparable numbers.

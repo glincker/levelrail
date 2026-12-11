@@ -81,6 +81,19 @@ func BuildConnectSnippets(t ConnectSnippetTarget, password string, reveal bool) 
 			{"node", "Node.js (mongodb)", fmt.Sprintf("const client = new MongoClient(%q);", u)},
 			{"python", "Python (pymongo)", fmt.Sprintf("client = MongoClient(%q)", u)},
 		}
+	case "nats":
+		scheme := "nats"
+		if t.TLS {
+			scheme = "tls"
+		}
+		u := snippetURL(scheme, t, pw, addr, "", nil)
+		return []ConnectSnippet{
+			{"url", "Connection URL", u},
+			{"cli", "nats", fmt.Sprintf("nats --server %s stream ls", shellQuote(u))},
+			{"go", "Go (nats.go)", fmt.Sprintf("nc, err := nats.Connect(%q)", u)},
+			{"node", "Node.js (nats)", fmt.Sprintf("const nc = await connect({ servers: %q, user: %q, pass: %q });", addr, t.User, pw)},
+			{"python", "Python (nats-py)", fmt.Sprintf("nc = await nats.connect(%q)", u)},
+		}
 	case "dynamodb":
 		// No authentication exists in the engine: the keys are dummy values the SDKs insist on.
 		ep := "http://" + addr

@@ -31,6 +31,7 @@ const (
 	EngineQdrant      = "qdrant"
 	EngineTypesense   = "typesense"
 	EngineMemcached   = "memcached"
+	EngineNATS        = "nats"
 )
 
 // EngineSupportsBackups reports whether engine keeps data a backup can
