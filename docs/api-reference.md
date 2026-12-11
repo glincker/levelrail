@@ -924,6 +924,8 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/shares | AbilityRead | handleListAppShares |
 | PUT | /api/v1/apps/{name}/shares | AbilityWriteSensitive | handleSetAppShares |
 | POST | /api/v1/apps/{name}/shares/check | AbilityWriteSensitive | handleCheckAppShares |
+| GET | /api/v1/apps/{name}/login-gate | AbilityRead | handleGetAppLoginGate |
+| PUT | /api/v1/apps/{name}/login-gate | AbilityRoot | handleSetAppLoginGate |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

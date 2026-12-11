@@ -38,6 +38,7 @@ type domainFeatures struct {
 	hidden      map[string]bool
 	// maintenanceSettings carries each maintenance host's page settings.
 	maintenanceSettings map[string]store.DomainMaintenance
+	loginGated          map[string]store.AppLoginGate
 }
 
 type standalonePlan struct {
@@ -67,6 +68,7 @@ func (c *Controller) standaloneRoutes(ctx context.Context, services []store.Desi
 	for i := range services {
 		byName[services[i].Name] = &services[i]
 	}
+	var backends *standalone.Backends
 	for _, d := range rows {
 		host := d.Domain
 		if owner, _, dup := firstDuplicateHost(standaloneRouteOwner, []string{host}, claimed); dup {
@@ -92,6 +94,24 @@ func (c *Controller) standaloneRoutes(ctx context.Context, services []store.Desi
 				slog.String("domain", host), slog.String("target", d.Target), slog.String("error", err.Error()))
 			plan.unrouted[host] = err.Error()
 			continue
+		}
+		// A pointer at a login gated app would skip its sign-in.
+		if t, err := standalone.ParseTarget(d.Target); err == nil && len(f.loginGated) > 0 {
+			if backends == nil {
+				if backends, err = c.gatedBackends(ctx, f.loginGated, byName); err != nil {
+					return plan, err
+				}
+			}
+			if reachesGatedApp(t, dial, f.loginGated, backends) {
+				gate, found, err := c.explicitAuthGate(ctx, host)
+				if err != nil {
+					return plan, err
+				}
+				if !found || !gate.Enabled {
+					plan.unrouted[host] = "target app has a login gate, add a sign-in to this domain"
+					continue
+				}
+			}
 		}
 		routes := c.routesForService(ctx, []string{host}, dial, f.auth, f.waf, f.errorPages, f.hidden)
 		if len(routes) == 0 {

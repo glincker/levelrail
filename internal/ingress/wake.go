@@ -44,9 +44,15 @@ type WakeRoute struct {
 // RewriteHandler is Caddy's "rewrite" handler: it replaces the request URI
 // and, when set, the method. The wake hook is GET-only whatever the client sent.
 type RewriteHandler struct {
-	Handler string `json:"handler"`
-	URI     string `json:"uri"`
-	Method  string `json:"method,omitempty"`
+	Handler string        `json:"handler"`
+	URI     string        `json:"uri,omitempty"`
+	Method  string        `json:"method,omitempty"`
+	Query   *RewriteQuery `json:"query,omitempty"`
+}
+
+// RewriteQuery is the part of Caddy's rewrite query operations used here.
+type RewriteQuery struct {
+	Delete []string `json:"delete,omitempty"`
 }
 
 func (r WakeRoute) handlers() ([]any, error) {

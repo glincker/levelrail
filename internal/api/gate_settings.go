@@ -114,6 +114,11 @@ type GateStore interface {
 	UserTeamRoles(ctx context.Context, userID string) (map[string]string, error)
 	UserRoleID(ctx context.Context, userID string) (string, error)
 	UserVisibility(ctx context.Context, userID string) (store.Visibility, error)
+	LoginGateForDomain(ctx context.Context, domain string) (store.AppLoginGate, bool, error)
+	GetAppLoginGate(ctx context.Context, app string) (store.AppLoginGate, bool, error)
+	SetAppLoginGate(ctx context.Context, g store.AppLoginGate) error
+	ListLoginGatedApps(ctx context.Context) (map[string]store.AppLoginGate, error)
+	AppRoutedDomains(ctx context.Context, app string) ([]string, error)
 	GetOrganization(ctx context.Context, id string) (store.Organization, error)
 	ListOrganizations(ctx context.Context) ([]store.Organization, error)
 	GetRole(ctx context.Context, id string) (store.Role, error)

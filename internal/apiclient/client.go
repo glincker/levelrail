@@ -1688,6 +1688,37 @@ func (c *Client) ClearDomainWAF(ctx context.Context, name, domain string) (Domai
 	return out, err
 }
 
+// AppLoginGateResource mirrors GET/PUT /api/v1/apps/{name}/login-gate.
+type AppLoginGateResource struct {
+	App              string   `json:"app"`
+	Enabled          bool     `json:"enabled"`
+	Allow            string   `json:"allow"`
+	InheritedFrom    string   `json:"inherited_from,omitempty"`
+	Domains          []string `json:"domains"`
+	Warnings         []string `json:"warnings"`
+	BuiltinAvailable bool     `json:"builtin_available"`
+}
+
+// SetAppLoginGateRequest is the PUT body; empty Allow keeps the saved preset.
+type SetAppLoginGateRequest struct {
+	Enabled bool   `json:"enabled"`
+	Allow   string `json:"allow,omitempty"`
+}
+
+// GetAppLoginGate calls GET /api/v1/apps/{name}/login-gate.
+func (c *Client) GetAppLoginGate(ctx context.Context, name string) (AppLoginGateResource, error) {
+	var out AppLoginGateResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name)+"/login-gate", nil, &out)
+	return out, err
+}
+
+// SetAppLoginGate calls PUT /api/v1/apps/{name}/login-gate.
+func (c *Client) SetAppLoginGate(ctx context.Context, name string, req SetAppLoginGateRequest) (AppLoginGateResource, error) {
+	var out AppLoginGateResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/login-gate", req, &out)
+	return out, err
+}
+
 func domainAuthGatePath(name, domain string) string {
 	return "/api/v1/apps/" + PathEscape(name) + "/domains/" + PathEscape(domain) + "/auth-gate"
 }

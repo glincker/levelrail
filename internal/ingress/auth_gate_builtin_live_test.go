@@ -27,7 +27,7 @@ func TestAuthGate_LiveSubrequestHeaders(t *testing.T) {
 	}))
 	defer auth.Close()
 	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = fmt.Fprintf(w, "user=%s alt=%s", r.Header.Get("X-User"), r.Header.Get("X_User")) //nolint:gosec // test upstream echoes headers
+		_, _ = fmt.Fprintf(w, "user=%s alt=%s cookie=%s query=%s", r.Header.Get("X-User"), r.Header.Get("X_User"), r.Header.Get("Cookie"), r.URL.RawQuery) //nolint:gosec // test upstream echoes headers
 	}))
 	defer app.Close()
 
@@ -53,7 +53,8 @@ func TestAuthGate_LiveSubrequestHeaders(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = d.Stop(context.Background()) })
 
-	req, _ := http.NewRequest(http.MethodGet, "http://"+addr+"/x?_gate_token=T", nil)
+	req, _ := http.NewRequest(http.MethodGet, "http://"+addr+"/x?_gate_token=T&q=1", nil)
+	req.Header.Set("Cookie", "__Host-gate_session=z; sid=1; gate_state=y")
 	req.Host = "app.test"
 	req.Header.Set(GateHeaderSecret, "spoofed")
 	req.Header.Set(GateHeaderHost, "evil.test")
@@ -65,7 +66,7 @@ func TestAuthGate_LiveSubrequestHeaders(t *testing.T) {
 	}
 	defer func() { _ = resp.Body.Close() }()
 	body, _ := io.ReadAll(resp.Body)
-	if resp.StatusCode != http.StatusOK || strings.TrimSpace(string(body)) != "user=alice@example.com alt=" {
+	if resp.StatusCode != http.StatusOK || strings.TrimSpace(string(body)) != "user=alice@example.com alt= cookie=sid=1 query=q=1" {
 		t.Errorf("gated request = %d %q", resp.StatusCode, body)
 	}
 }

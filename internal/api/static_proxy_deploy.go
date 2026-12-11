@@ -81,6 +81,15 @@ func (rt *Router) proxyTargetRestricted(ctx context.Context, app string) (bool, 
 	if _, protected, err := rt.protectedEnvironmentOf(ctx, app); err != nil || protected {
 		return protected, err
 	}
+	if rt.gate != nil {
+		gated, err := rt.gate.ListLoginGatedApps(ctx)
+		if err != nil {
+			return false, err
+		}
+		if _, ok := gated[app]; ok {
+			return true, nil
+		}
+	}
 	f, err := rt.proxyFacts(ctx, app)
 	if err != nil {
 		return false, err

@@ -178,6 +178,7 @@ type Matcher struct {
 	Vars       map[string][]string `json:"vars,omitempty"`
 	Header     map[string][]string `json:"header,omitempty"`
 	ClientIP   *ClientIPMatcher    `json:"client_ip,omitempty"`
+	Query      map[string][]string `json:"query,omitempty"`
 }
 
 // ExpressionMatcher mirrors Caddy's http.matchers.expression module: a

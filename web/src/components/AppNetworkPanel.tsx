@@ -19,6 +19,7 @@ import { useAppAsleep } from '../queries/appSleep'
 import { DomainDnsCheck } from './DomainDnsCheck'
 import { DomainBasicAuthControl } from './DomainBasicAuthControl'
 import { DomainAuthGateControl } from './DomainAuthGateControl'
+import { AppLoginGateControl } from './AppLoginGateControl'
 import { PublishedPortsField } from './PublishedPortsField'
 import { FallbackBetaNote } from './FallbackBetaNote'
 import { Badge } from '@/components/ui/badge'
@@ -154,6 +155,7 @@ export function AppNetworkPanel({ app }: { app: AppDetail }) {
             </div>
           ) : (
             <div className="mt-3 space-y-2">
+              <AppLoginGateControl appName={app.name} />
               {domains.map((domain) => (
                 <div key={domain} className="space-y-1.5">
                   <DomainDnsCheck appName={app.name} domain={domain} />

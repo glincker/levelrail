@@ -1891,5 +1891,18 @@
       "modern": "Modern ciphers",
       "compatible": "Compatible ciphers"
     }
+  },
+  "loginGate": {
+    "title": "Exigir inicio de sesión",
+    "description": "Los visitantes inician sesión con su cuenta aquí antes de llegar a cualquier dominio de esta aplicación.",
+    "inherited": "Heredado de la aplicación principal.",
+    "allowLabel": "Quién puede entrar",
+    "allow": {
+      "app_viewers": "Cualquiera que pueda ver esta aplicación",
+      "admins": "Solo administradores"
+    },
+    "unavailable": "Configura primero el dominio principal de la plataforma. La página de inicio de sesión se sirve desde él.",
+    "bypass": "Esta aplicación también tiene puertos abiertos fuera de sus dominios. Esos puertos no piden inicio de sesión.",
+    "badgeInherited": "Inicio de sesión heredado de la aplicación"
   }
 }

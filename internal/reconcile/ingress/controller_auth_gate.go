@@ -18,20 +18,104 @@ type AuthGateStore interface {
 
 // applyAuthGates attaches each enabled domain's auth gate to its route. A
 // gate that no longer validates leaves its host unrouted: fail closed.
-func (c *Controller) applyAuthGates(ctx context.Context, routes []ingress.ProxyRoute) ([]ingress.ProxyRoute, error) {
-	gs, ok := c.store.(AuthGateStore)
-	if !ok {
-		return routes, nil
-	}
-	rows, err := gs.ListDomainAuthGates(ctx)
+func (c *Controller) applyAuthGates(ctx context.Context, routes []ingress.ProxyRoute, login loginHosts) ([]ingress.ProxyRoute, error) {
+	gates, err := c.routeGates(ctx, login)
 	if err != nil {
 		return routes, err
 	}
-	gates := authGatesByDomain(ctx, c.logger, rows, os.Getenv, builtinGate{dial: c.dashboardDial, secret: c.gateSecret})
 	if len(gates) == 0 {
 		return routes, nil
 	}
 	return attachAuthGates(routes, gates), nil
+}
+
+// LoginGateStore is optional on ServiceStore: app level login gates.
+type LoginGateStore interface {
+	ListLoginGatedApps(ctx context.Context) (map[string]store.AppLoginGate, error)
+}
+
+// loginHosts is the hosts apps with a login gate claimed this pass: true gets
+// the built-in sign-in, false (a fallback host) is left unrouted.
+type loginHosts map[string]bool
+
+func (c *Controller) loginGatedApps(ctx context.Context) (map[string]store.AppLoginGate, error) {
+	ls, ok := c.store.(LoginGateStore)
+	if !ok {
+		return nil, nil
+	}
+	return ls.ListLoginGatedApps(ctx)
+}
+
+func loginGatedHosts(gated map[string]store.AppLoginGate, services []store.DesiredService, sets map[string]map[string][]string, claimed map[string]string) loginHosts {
+	if len(gated) == 0 {
+		return nil
+	}
+	configured := map[string]bool{}
+	for _, svc := range services {
+		if _, ok := gated[svc.Name]; !ok {
+			continue
+		}
+		for _, h := range routedDomains(svc, sets) {
+			configured[svc.Name+" "+h] = true
+		}
+	}
+	out := loginHosts{}
+	for host, owner := range claimed {
+		if _, ok := gated[owner]; ok {
+			out[host] = configured[owner+" "+host]
+		}
+	}
+	return out
+}
+
+func (c *Controller) routeGates(ctx context.Context, login loginHosts) (map[string]*ingress.AuthGate, error) {
+	var rows []store.DomainAuthGate
+	if gs, ok := c.store.(AuthGateStore); ok {
+		var err error
+		if rows, err = gs.ListDomainAuthGates(ctx); err != nil {
+			return nil, err
+		}
+	}
+	b := builtinGate{dial: c.dashboardDial, secret: c.gateSecret}
+	gates := authGatesByDomain(ctx, c.logger, rows, os.Getenv, b)
+	addLoginGates(ctx, c.logger, gates, login, os.Getenv, b)
+	return gates, nil
+}
+
+// addLoginGates synthesizes a built-in gate for each login gated host without
+// an enabled row of its own.
+func addLoginGates(ctx context.Context, logger *slog.Logger, gates map[string]*ingress.AuthGate, login loginHosts, getenv func(string) string, b builtinGate) {
+	var rows []store.DomainAuthGate
+	for host, configured := range login {
+		if _, explicit := gates[host]; explicit {
+			continue
+		}
+		if !configured {
+			gates[host] = nil
+			continue
+		}
+		rows = append(rows, store.DomainAuthGate{Domain: host, Enabled: true, Provider: store.GateProviderBuiltin})
+	}
+	for host, g := range authGatesByDomain(ctx, logger, rows, getenv, b) {
+		gates[host] = g
+	}
+}
+
+func (c *Controller) explicitAuthGate(ctx context.Context, host string) (store.DomainAuthGate, bool, error) {
+	gs, ok := c.store.(AuthGateStore)
+	if !ok {
+		return store.DomainAuthGate{}, false, nil
+	}
+	rows, err := gs.ListDomainAuthGates(ctx)
+	if err != nil {
+		return store.DomainAuthGate{}, false, err
+	}
+	for _, r := range rows {
+		if r.Domain == host {
+			return r, true, nil
+		}
+	}
+	return store.DomainAuthGate{}, false, nil
 }
 
 // builtinGate is where built-in provider gates send their check.

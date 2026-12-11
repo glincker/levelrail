@@ -172,10 +172,19 @@ func (rt *Router) policyContext(ctx context.Context, domain string) (trafficpoli
 // checkForwarderTargets runs the egress guard on every external URL so a
 // rule pointing at a private or metadata address is refused at save time.
 // The reconciler repeats the check each pass to catch DNS changes.
-func (rt *Router) checkForwarderTargets(ctx context.Context, fw *trafficpolicy.Forwarders) error {
+func (rt *Router) checkForwarderTargets(ctx context.Context, domain string, fw *trafficpolicy.Forwarders) error {
 	guard := trafficpolicy.EgressGuardFromEnv(rt.domainPolicy.env)
 	var fields []trafficpolicy.FieldError
 	for i, f := range fw.Rules {
+		if f.Action == trafficpolicy.ActionApp {
+			refused, err := rt.forwardSkipsLoginGate(ctx, domain, f.App)
+			if err != nil {
+				return err
+			}
+			if refused {
+				fields = append(fields, trafficpolicy.FieldError{Field: fmt.Sprintf("rules[%d].app", i), Message: fmt.Sprintf("app %q has a login gate, only its own domains can forward to it", f.App)})
+			}
+		}
 		if f.Action != trafficpolicy.ActionURL {
 			continue
 		}
@@ -226,7 +235,7 @@ func (rt *Router) saveDomainPolicy(w http.ResponseWriter, r *http.Request, domai
 		return
 	}
 	if p.Forwarders != nil {
-		if err := rt.checkForwarderTargets(r.Context(), p.Forwarders); err != nil {
+		if err := rt.checkForwarderTargets(r.Context(), domain, p.Forwarders); err != nil {
 			writePolicyError(w, err)
 			return
 		}

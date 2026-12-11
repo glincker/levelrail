@@ -1867,5 +1867,18 @@
       "modern": "Modern ciphers",
       "compatible": "Compatible ciphers"
     }
+  },
+  "loginGate": {
+    "title": "要求登录",
+    "description": "访问者需先用此处的账户登录，才能访问此应用的任何域名。",
+    "inherited": "继承自父应用。",
+    "allowLabel": "谁可以登录",
+    "allow": {
+      "app_viewers": "所有能查看此应用的人",
+      "admins": "仅管理员"
+    },
+    "unavailable": "请先设置平台主域名，登录页面由该域名提供。",
+    "bypass": "此应用在域名之外还开放了端口，这些端口不要求登录。",
+    "badgeInherited": "登录继承自应用"
   }
 }

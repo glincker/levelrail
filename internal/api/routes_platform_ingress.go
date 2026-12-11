@@ -59,6 +59,8 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/auth", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainBasicAuth))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/auth", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleSetDomainBasicAuth))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/domains/{domain}/auth", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleClearDomainBasicAuth))
+	mux.HandleFunc("GET /api/v1/apps/{name}/login-gate", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppLoginGate))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/login-gate", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleSetAppLoginGate))
 	// Auth gate: same tiers as basic auth, it decides who reaches the host.
 	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/auth-gate", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainAuthGate))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/auth-gate", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleSetDomainAuthGate))

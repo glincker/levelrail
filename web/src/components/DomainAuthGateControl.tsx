@@ -23,6 +23,7 @@ import {
   useRevokeAuthGateSessions,
   useSetDomainAuthGate,
 } from '../queries/domainAuthGate'
+import { useAppLoginGate } from '../queries/appLoginGate'
 import { type AllowDraft, AuthGateAllowEditor } from './AuthGateAllowEditor'
 import { AuthGateAccessLog } from './AuthGateAccessLog'
 import { SettingSummary } from './domains/SettingSummary'
@@ -68,6 +69,7 @@ export function DomainAuthGateControl({
   const [showLog, setShowLog] = useState(false)
   const [draft, setDraft] = useState<GateForm | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
+  const { data: loginGate } = useAppLoginGate(appName)
   const setGate = useSetDomainAuthGate(appName, domain)
   const clearGate = useClearDomainAuthGate(appName, domain)
   const revoke = useRevokeAuthGateSessions(appName, domain)
@@ -87,6 +89,7 @@ export function DomainAuthGateControl({
   const form = draft ?? formFrom(gate)
   const update = (patch: Partial<GateForm>) => setDraft({ ...form, ...patch })
   const on = gate?.enabled ?? false
+  const inherited = !on && (loginGate?.enabled ?? false)
   const builtin = form.provider === 'builtin'
   const savedBuiltin = gate?.configured && gate.provider === 'builtin'
   const builtinBlocked = builtin && !gate?.builtin_available
@@ -137,7 +140,7 @@ export function DomainAuthGateControl({
         ) : (
           <Badge variant="muted" className="shrink-0">
             <ShieldOffGlassIcon className="size-4.5" />
-            {t('authGate.badgeOff')}
+            {inherited ? t('loginGate.badgeInherited') : t('authGate.badgeOff')}
           </Badge>
         )
       }

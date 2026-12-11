@@ -496,6 +496,8 @@ export const operations = {
   handleSetLogPipeline: ["PUT","/api/v1/apps/{name}/log-pipeline",1,0],
   handleDeleteLogPipeline: ["DELETE","/api/v1/apps/{name}/log-pipeline",0,0],
   handlePreviewLogPipeline: ["POST","/api/v1/apps/{name}/log-pipeline/preview",1,0],
+  handleGetAppLoginGate: ["GET","/api/v1/apps/{name}/login-gate",0,0],
+  handleSetAppLoginGate: ["PUT","/api/v1/apps/{name}/login-gate",1,0],
   QueryLogsGetapiv1appsnamelogs: ["GET","/api/v1/apps/{name}/logs",0,0],
   handleDownloadLogs: ["GET","/api/v1/apps/{name}/logs/download",0,0],
   handleLogSignatures: ["GET","/api/v1/apps/{name}/logs/signatures",0,0],

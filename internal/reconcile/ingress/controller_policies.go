@@ -60,7 +60,7 @@ func (tc *targetCache) resolve(ctx context.Context, guard trafficpolicy.EgressGu
 // applyTrafficPolicies attaches each domain's stored traffic controls to its
 // proxy route. Rows that fail to decode are skipped with a warning rather
 // than failing the whole pass for every other domain.
-func (c *Controller) applyTrafficPolicies(ctx context.Context, routes []ingress.ProxyRoute, claimedHosts map[string]string, settings store.IngressSettings, certs []ingress.TLSCertificateOverride, sleeping map[string]bool) ([]ingress.ProxyRoute, error) {
+func (c *Controller) applyTrafficPolicies(ctx context.Context, routes []ingress.ProxyRoute, claimedHosts map[string]string, settings store.IngressSettings, certs []ingress.TLSCertificateOverride, sleeping map[string]bool, gated map[string]store.AppLoginGate, login loginHosts) ([]ingress.ProxyRoute, error) {
 	ingress.SetHTTPRedirectActive(c.httpRedirect && !settings.TLSTerminatedUpstream)
 	ps, ok := c.store.(TrafficPolicyStore)
 	if !ok {
@@ -122,8 +122,8 @@ func (c *Controller) applyTrafficPolicies(ctx context.Context, routes []ingress.
 		}
 		rp := &ingress.RoutePolicy{
 			Policy:                *p,
-			AppDials:              appDials,
-			AppWake:               appWake,
+			AppDials:              forwardDials(appDials, gated, claimedHosts[host], login[host]),
+			AppWake:               forwardDials(appWake, gated, claimedHosts[host], login[host]),
 			Targets:               map[string]trafficpolicy.ResolvedTarget{},
 			TLSTerminatedUpstream: settings.TLSTerminatedUpstream,
 			TLSReal:               settings.EffectiveACMEEnabled() || byoCert[host] || settings.TLSTerminatedUpstream,

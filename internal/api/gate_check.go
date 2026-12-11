@@ -34,12 +34,12 @@ func (rt *Router) handleGateCheck(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	g, found, err := rt.gate.GetDomainAuthGate(ctx, req.host)
+	protected, err := rt.resolveGateTarget(ctx, req.host)
 	if err != nil {
-		rt.internalError(w, "api: gate check: load gate failed", err, slog.String("domain", req.host))
+		rt.internalError(w, "api: gate check: domain lookup failed", err, slog.String("domain", req.host))
 		return
 	}
-	if !found || !g.Enabled || g.Provider != store.GateProviderBuiltin {
+	if !protected.builtin {
 		rt.gateRefuse(w, r, req, nil, gateReasonNotBuiltin)
 		return
 	}

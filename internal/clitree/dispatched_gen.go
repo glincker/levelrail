@@ -490,6 +490,7 @@ var DispatchedVerbs = []string{
 	"log-drain",
 	"log-pipeline",
 	"login",
+	"login-gate",
 	"login-link",
 	"logout",
 	"logs",

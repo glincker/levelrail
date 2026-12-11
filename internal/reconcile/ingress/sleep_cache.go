@@ -39,16 +39,14 @@ func (c *Controller) wakeRoutesFrom(app string, routes []ingress.ProxyRoute) []i
 
 // applyAuthGatesToWake puts each enabled auth gate in front of its wake route,
 // on its own route; a gate that no longer validates drops the host.
-func (c *Controller) applyAuthGatesToWake(ctx context.Context, wake []ingress.WakeRoute) ([]ingress.WakeRoute, error) {
-	gs, ok := c.store.(AuthGateStore)
-	if !ok || len(wake) == 0 {
+func (c *Controller) applyAuthGatesToWake(ctx context.Context, wake []ingress.WakeRoute, login loginHosts) ([]ingress.WakeRoute, error) {
+	if len(wake) == 0 {
 		return wake, nil
 	}
-	rows, err := gs.ListDomainAuthGates(ctx)
+	gates, err := c.routeGates(ctx, login)
 	if err != nil {
 		return wake, err
 	}
-	gates := authGatesByDomain(ctx, c.logger, rows, os.Getenv, builtinGate{dial: c.dashboardDial, secret: c.gateSecret})
 	out := make([]ingress.WakeRoute, 0, len(wake))
 	for _, r := range wake {
 		var rest []string
