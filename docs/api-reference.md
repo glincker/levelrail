@@ -3016,6 +3016,8 @@ Routes that do not fit an existing group.
 | GET | /api/v1/peer-backups/clients | AbilityRoot | handleListPeerBackupClients |
 | DELETE | /api/v1/peer-backups/clients/{id} | AbilityRoot | handleDeletePeerBackupClient |
 | POST | /api/v1/peer-backups/pair | Public | handleRedeemPeerBackupCode |
+| GET | /api/v1/migration/adopt/folders | AbilityRoot | handleAdoptFolderScan |
+| POST | /api/v1/migration/adopt/folders/apply | AbilityRoot | handleAdoptFolderApply |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

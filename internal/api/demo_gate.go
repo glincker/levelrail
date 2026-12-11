@@ -55,6 +55,7 @@ var demoReadDenylist = []string{
 	"/api/v1/firewall/host",
 	// Host inspection: other containers, SSH settings and takeover plans.
 	"/api/v1/migration/adopt/discovery",
+	"/api/v1/migration/adopt/folders",
 	"/api/v1/migration/takeover/plan",
 	"/api/v1/migration/takeover/runs",
 	"/api/v1/migration/takeover/runs/{run}",

@@ -44,16 +44,22 @@ Flags:
 
 ## levelrail-cli import adopt
 
-Subcommands: discover
+Subcommands: discover, folders, move
 
 ```
 usage: levelrail-cli import adopt discover [name] [flags]
+       levelrail-cli import adopt folders <path> [flags]
+       levelrail-cli import adopt move <path> <project> --yes [--name app] [flags]
 
 Lists containers on the control plane's Docker host that are not managed here,
 and previews what adopting them would involve. Read only: nothing is changed.
 Environment values are never returned, only names.
 
 With a name (a container or compose project) the full preview is printed.
+
+folders lists the compose projects in a folder on the server. move creates one
+of them as a stopped app and copies its volumes; the source is never changed.
+Stop the original stack first. Instance admin only.
 
 flags:
   --api-url   control plane API base URL

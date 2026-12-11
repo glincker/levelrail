@@ -369,6 +369,7 @@ var DispatchedVerbs = []string{
 	"flags",
 	"fleet",
 	"fly",
+	"folders",
 	"force-https",
 	"forms",
 	"forwarders",

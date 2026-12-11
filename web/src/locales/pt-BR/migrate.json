@@ -299,6 +299,31 @@
       "no_restart": "Não tem política de reinício e não voltará após reiniciar o servidor.",
       "other_platform": "{{subject}} parece gerenciá-lo e pode recriá-lo ou removê-lo.",
       "engine_guess": "O mecanismo de banco de dados ({{subject}}) é inferido apenas pelo nome da imagem."
+    },
+    "folders": {
+      "title": "Pastas Compose neste servidor",
+      "intro": "Indique uma pasta com projetos Compose. O aplicativo é criado parado e os volumes são copiados; os arquivos e dados originais não são alterados.",
+      "path": "Pasta no servidor",
+      "find": "Procurar projetos",
+      "empty": "Nenhum projeto Compose nessa pasta.",
+      "truncated": "A varredura atingiu o limite. Indique uma pasta mais específica.",
+      "running": "Ainda em execução, pare primeiro",
+      "copy": "Será copiado",
+      "reuse": "Usado no local",
+      "missing": "Nenhum dado encontrado",
+      "envNames": "Nomes das variáveis de ambiente ({{n}}), os valores não são exibidos",
+      "blockers": "Por que não pode ser trazido",
+      "appName": "Nome do aplicativo",
+      "reviewed": "Revisei o que não será mantido",
+      "move": "Trazer",
+      "moving": "Copiando dados",
+      "moved": "Criado como aplicativo parado. Confira e depois inicie.",
+      "open": "Abrir o aplicativo",
+      "status": {
+        "copied": "Copiado",
+        "missing": "Nenhum dado encontrado",
+        "failed": "Falha na cópia, veja o log do servidor"
+      }
     }
   },
   "start": {

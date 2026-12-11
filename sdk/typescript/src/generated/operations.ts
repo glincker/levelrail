@@ -1798,6 +1798,8 @@ export const operations = {
   handleGetMeshSettings: ["GET","/api/v1/mesh/settings",0,0],
   handleUpdateMeshSettings: ["PUT","/api/v1/mesh/settings",1,0],
   handleAdoptDiscovery: ["GET","/api/v1/migration/adopt/discovery",0,0],
+  handleAdoptFolderScan: ["GET","/api/v1/migration/adopt/folders",0,0],
+  handleAdoptFolderApply: ["POST","/api/v1/migration/adopt/folders/apply",1,0],
   handleListMigrationAgentSessions: ["GET","/api/v1/migration/agent/sessions",0,0],
   handleCreateMigrationAgentSession: ["POST","/api/v1/migration/agent/sessions",1,0],
   handleGetMigrationAgentSession: ["GET","/api/v1/migration/agent/sessions/{id}",0,0],

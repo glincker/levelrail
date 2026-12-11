@@ -299,6 +299,31 @@
       "no_restart": "没有重启策略，服务器重启后不会恢复。",
       "other_platform": "{{subject}} 似乎在管理它，可能会重新创建或删除它。",
       "engine_guess": "数据库引擎（{{subject}}）仅根据镜像名称推断。"
+    },
+    "folders": {
+      "title": "此服务器上的 Compose 文件夹",
+      "intro": "指定一个包含 Compose 项目的文件夹。应用以停止状态创建并复制其数据卷；原始文件和数据不会改动。",
+      "path": "服务器上的文件夹",
+      "find": "查找项目",
+      "empty": "该文件夹中没有 Compose 项目。",
+      "truncated": "扫描已达到上限，请指定更小的文件夹。",
+      "running": "仍在运行，请先停止",
+      "copy": "将复制",
+      "reuse": "原地使用",
+      "missing": "未找到数据",
+      "envNames": "环境变量名称（{{n}}），不显示值",
+      "blockers": "无法迁入的原因",
+      "appName": "应用名称",
+      "reviewed": "我已查看不会保留的内容",
+      "move": "迁入",
+      "moving": "正在复制数据",
+      "moved": "已创建为停止状态的应用。检查后再启动。",
+      "open": "打开应用",
+      "status": {
+        "copied": "已复制",
+        "missing": "未找到数据",
+        "failed": "复制失败，请查看服务器日志"
+      }
     }
   },
   "start": {

@@ -225,3 +225,6 @@ func parseDotenvValue(v string) (string, error) {
 	}
 	return strings.TrimSpace(v), nil
 }
+
+// ParseDotenv parses an env file body. Errors name the line, never the value.
+func ParseDotenv(body string) (map[string]string, error) { return parseDotenv(body) }
