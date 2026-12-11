@@ -57,3 +57,5 @@ export function useProblemPaletteItems(): PaletteItem[] {
     } satisfies PaletteItem
   })
 }
+
+// ref: 16c22621e498

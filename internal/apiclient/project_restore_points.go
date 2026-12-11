@@ -57,16 +57,12 @@ func (c *Client) CreateProjectRestorePoint(ctx context.Context, id string, req C
 
 // ListProjectRestorePoints calls GET /api/v1/projects/{id}/restore-points.
 func (c *Client) ListProjectRestorePoints(ctx context.Context, id string) ([]ProjectRestorePoint, error) {
-	var out []ProjectRestorePoint
-	err := c.do(ctx, http.MethodGet, restorePointsPath(id), nil, &out)
-	return out, err
+	return getJSON[[]ProjectRestorePoint](ctx, c, restorePointsPath(id))
 }
 
 // GetProjectRestorePoint calls GET /api/v1/projects/{id}/restore-points/{pointId}.
 func (c *Client) GetProjectRestorePoint(ctx context.Context, id, pointID string) (ProjectRestorePoint, error) {
-	var out ProjectRestorePoint
-	err := c.do(ctx, http.MethodGet, restorePointsPath(id)+"/"+PathEscape(pointID), nil, &out)
-	return out, err
+	return getJSON[ProjectRestorePoint](ctx, c, restorePointsPath(id)+"/"+PathEscape(pointID))
 }
 
 // RestoreProjectRestorePoint calls POST .../restore-points/{pointId}/restore.

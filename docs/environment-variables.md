@@ -367,6 +367,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PREVIEWS_DOMAIN_PRIVATE_IP` | [`previews.domain_private_ip`](/runtime-settings#networking) | `warn` |
 | `APP_PREVIEWS_DOMAIN_RESERVED_LABELS` | [`previews.domain_reserved_labels`](/runtime-settings#networking) | `www:api:mail:admin:dashboard:app:status` |
 | `APP_PREVIEWS_DOMAIN_WILDCARD_STATE_TTL` | [`previews.domain_wildcard_state_ttl`](/runtime-settings#networking) | `10m` |
+| `APP_PRIVATE_ACCESS_ENABLED` | [`privateaccess.enabled`](/runtime-settings#networking) | `false` |
+| `APP_PRIVATE_ACCESS_INTERFACE` | [`privateaccess.interface`](/runtime-settings#networking) | empty |
 | `LEVELRAIL_PROXY_UNROUTED_TO_LEVELRAIL` | [`proxy.unrouted_to_levelrail`](/runtime-settings#networking) | `false` |
 | `APP_TRUST_LOOPBACK_FORWARDED` | [`security.trust_loopback_forwarded_headers`](/runtime-settings#networking) | `true` |
 | `APP_SETUP_ISSUING_MINUTES` | [`setup.https_issuing_window_minutes`](/runtime-settings#networking) | `15` |

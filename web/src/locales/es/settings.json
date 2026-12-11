@@ -4733,5 +4733,26 @@
       "disconnectTitle": "¿Desconectar {{account}}?",
       "disconnectEffect": "Las apps elegidas desde esta cuenta dejan de clonar hasta que vuelva a iniciar sesión."
     }
+  },
+  "privateAccess": {
+    "title": "Acceso privado",
+    "description": "Accede al panel y a las apps elegidas por una dirección local de Tailscale o WireGuard y comprueba que nada público cambió. No se guardan claves ni tokens.",
+    "none": "No se encontró ninguna interfaz de Tailscale o WireGuard en este host. No se cambia nada.",
+    "address": "Dirección privada:",
+    "dashboard": "Panel:",
+    "dashboardOff": "El panel no escucha en esta dirección.",
+    "publicNow": "Accesible desde internet ahora: {{count}}",
+    "moveTitle": "Vincular estas apps solo a la dirección privada",
+    "disabled": "Mover apps está desactivado.",
+    "openSettings": "Abrir ajustes de ejecución",
+    "apply": "Vincular a la dirección privada",
+    "applied": "Apps vinculadas a la dirección privada",
+    "nothingNew": "Nada nuevo pasó a ser público.",
+    "newPublic": "Algo nuevo pasó a ser público, revisa la lista.",
+    "removed": "Ya no son públicos: {{count}}",
+    "reboundTitle": "Movidas a la dirección privada",
+    "stale": "Dirección ausente",
+    "revert": "Revertir",
+    "reverted": "Enlace anterior restaurado"
   }
 }

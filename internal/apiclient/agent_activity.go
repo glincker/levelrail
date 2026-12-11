@@ -1,9 +1,6 @@
 package apiclient
 
-import (
-	"context"
-	"net/http"
-)
+import "context"
 
 // AgentActivityEntryResource is an audit row made by a token, MCP or API client or AI agent.
 type AgentActivityEntryResource struct {
@@ -20,7 +17,5 @@ func (c *Client) ListAgentActivity(ctx context.Context, opts ListAuditLogOptions
 	if enc := auditLogQuery(opts).Encode(); enc != "" {
 		path += "?" + enc
 	}
-	var out []AgentActivityEntryResource
-	err := c.do(ctx, http.MethodGet, path, nil, &out)
-	return out, err
+	return getJSON[[]AgentActivityEntryResource](ctx, c, path)
 }

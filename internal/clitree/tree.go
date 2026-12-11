@@ -434,6 +434,7 @@ var Tree = map[string]*Node{
 	"ai-control":               {Subs: map[string]*Node{"status": nil, "set": nil, "revoke-agents": nil}},
 	"network":                  {Subs: map[string]*Node{"mesh": {Subs: map[string]*Node{"status": nil, "enable": nil, "disable": nil, "set-address": nil}}}},
 	"docker-guard":             {Subs: map[string]*Node{"status": nil, "set": nil}},
+	"private-access":           {Subs: map[string]*Node{"status": nil, "check": nil, "revert": nil}},
 	"agent-activity":           nil,
 	"audit-log":                nil,
 	"audit-purge":              nil,

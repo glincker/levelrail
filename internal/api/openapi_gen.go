@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2807 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2810 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2759,6 +2759,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/system/networks/prune", Ability: "AbilityRoot", Group: "System", Handler: "handlePruneSystemNetworks", Description: "Removes Docker networks, so AbilityRoot."},
 	{Method: "GET", Path: "/api/v1/system/orphans", Ability: "AbilityRead", Group: "System", Handler: "handleListOrphans", Description: "Orphaned named volumes: detection is a read (AbilityRead), the cleanup that actually deletes one is the same AbilityRoot, fleet-wide, no-undo tier system/prune sits behind, not AbilityWrite."},
 	{Method: "POST", Path: "/api/v1/system/orphans/reap", Ability: "AbilityRoot", Group: "System", Handler: "handleReapOrphans", Description: ""},
+	{Method: "GET", Path: "/api/v1/system/private-access", Ability: "AbilityRead", Group: "System", Handler: "handleGetPrivateAccess", Description: "Detects a local Tailscale or WireGuard link and the public exposure before and after; read only."},
+	{Method: "POST", Path: "/api/v1/system/private-access/apply", Ability: "AbilityRoot", Group: "System", Handler: "handleApplyPrivateAccess", Description: "Moves chosen apps' direct ports onto the private address, which changes who can reach them, so AbilityRoot."},
+	{Method: "POST", Path: "/api/v1/system/private-access/revert", Ability: "AbilityRoot", Group: "System", Handler: "handleRevertPrivateAccess", Description: "Puts apps back on the bind they had before an apply, so AbilityRoot like apply."},
 	{Method: "GET", Path: "/api/v1/system/processes", Ability: "AbilityRoot", Group: "System", Handler: "handleGetSystemProcesses", Description: "Process names and memory of the control plane host are admin only."},
 	{Method: "GET", Path: "/api/v1/system/proxy-integration", Ability: "AbilityRead", Group: "System", Handler: "handleGetProxyIntegration", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/proxy-integration/apply", Ability: "AbilityRoot", Group: "System", Handler: "handleApplyProxyIntegration", Description: ""},

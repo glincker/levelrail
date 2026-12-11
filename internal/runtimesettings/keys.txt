@@ -1013,6 +1013,8 @@ previews.domain_reserved_labels
 previews.domain_wildcard_state_ttl
 previews.migrate_timeout
 previews.migrate_wait
+privateaccess.enabled
+privateaccess.interface
 profile.gravatar_cache_max
 profile.gravatar_cache_ttl
 profile.gravatar_enabled

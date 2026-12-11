@@ -147,6 +147,9 @@ System endpoints for:
 | POST | /api/v1/system/ups/restore | AbilityRoot | handleRestoreUPS |
 | GET | /api/v1/system/control-plane-standby | AbilityRoot | handleGetControlPlaneStandby |
 | PUT | /api/v1/system/control-plane-standby | AbilityRoot | handleSetControlPlaneStandby |
+| GET | /api/v1/system/private-access | AbilityRead | handleGetPrivateAccess |
+| POST | /api/v1/system/private-access/apply | AbilityRoot | handleApplyPrivateAccess |
+| POST | /api/v1/system/private-access/revert | AbilityRoot | handleRevertPrivateAccess |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 

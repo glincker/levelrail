@@ -826,3 +826,22 @@ func TestOrgIsolation_ReviewFixes(t *testing.T) {
 
 	orgCases(t, "ReviewFixes", leaks, checked)
 }
+
+// TestOrgIsolation_PrivateAccessListsOnlyCallerApps: the private access page
+// names the caller's own apps and never another org's.
+func TestOrgIsolation_PrivateAccessListsOnlyCallerApps(t *testing.T) {
+	f := newOrgFixture(t)
+	for _, c := range []*http.Cookie{f.dual, f.bOwner} {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/system/private-access", nil)
+		req.AddCookie(c)
+		f.rt.Handler().ServeHTTP(rec, req)
+		body := rec.Body.String()
+		if c == f.dual && strings.Contains(body, appB) {
+			t.Fatalf("org A member sees org B app: %s", body)
+		}
+		if c == f.bOwner && strings.Contains(body, appA) {
+			t.Fatalf("org B owner sees org A app: %s", body)
+		}
+	}
+}

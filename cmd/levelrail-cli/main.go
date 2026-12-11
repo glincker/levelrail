@@ -487,6 +487,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runSystemPrune(prog, args[1:], stdout, stderr, lookupEnv)
 	case "network":
 		return runNetwork(prog, args[1:], stdout, stderr, lookupEnv)
+	case "private-access":
+		return runPrivateAccess(prog, args[1:], stdout, stderr, lookupEnv)
 	case "docker-guard":
 		return runDockerGuard(prog, args[1:], stdout, stderr, lookupEnv)
 	case "advisor":
@@ -697,6 +699,7 @@ Usage:
   %[1]s ai-control status|set|revoke-agents [flags]           what agents and AI may do: off, observe, operate, admin
   %[1]s network mesh status|enable|disable [flags]            the WireGuard mesh between nodes
   %[1]s docker-guard status|set [flags]                       the Docker API allowlist proxy: off, audit, enforce
+  %[1]s private-access status|check|revert [flags]       Tailscale or WireGuard link, app URLs on it, and what is public
   %[1]s audit-log [flags]                                     who changed what, --format csv to export
   %[1]s audit-verify [flags]                                  check the audit log for edited, removed or cut-off entries
   %[1]s audit-anchor-key [flags]                              print the public key that verifies signed audit anchors

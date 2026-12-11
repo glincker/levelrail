@@ -196,6 +196,8 @@ export type BrandIconName =
   | 'amazon-eks'
   | 'azure-aks'
   | 'glinr'
+  | 'tailscale'
+  | 'wireguard'
   | 'synology'
   | 'truenas'
   | 'unraid'
@@ -400,6 +402,8 @@ const LOADERS: Record<
     import('@thesvg/react/aws-amazon-elastic-kubernetes-service'),
   'azure-aks': () => import('@thesvg/react/azure-kubernetes-services'),
   glinr: () => import('@thesvg/react/glinr'),
+  tailscale: () => import('@thesvg/react/tailscale'),
+  wireguard: () => import('@thesvg/react/wireguard'),
 }
 
 // All names in LOADERS, for callers that enumerate the available marks (a

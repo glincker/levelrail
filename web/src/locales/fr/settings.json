@@ -1422,5 +1422,26 @@
       "addShare": "Ajouter le partage",
       "addNode": "Ajouter comme nœud"
     }
+  },
+  "privateAccess": {
+    "title": "Accès privé",
+    "description": "Accédez au tableau de bord et aux apps choisies via une adresse Tailscale ou WireGuard locale et vérifiez que rien de public n'a changé. Aucune clé ni aucun jeton n'est stocké.",
+    "none": "Aucune interface Tailscale ou WireGuard trouvée sur cet hôte. Rien n'est modifié.",
+    "address": "Adresse privée :",
+    "dashboard": "Tableau de bord :",
+    "dashboardOff": "Le tableau de bord n'écoute pas sur cette adresse.",
+    "publicNow": "Joignable depuis internet maintenant : {{count}}",
+    "moveTitle": "Lier ces apps à l'adresse privée uniquement",
+    "disabled": "Le déplacement des apps est désactivé.",
+    "openSettings": "Ouvrir les réglages d'exécution",
+    "apply": "Lier à l'adresse privée",
+    "applied": "Apps liées à l'adresse privée",
+    "nothingNew": "Rien de nouveau n'est devenu public.",
+    "newPublic": "Quelque chose de nouveau est devenu public, vérifiez la liste.",
+    "removed": "Plus publics : {{count}}",
+    "reboundTitle": "Déplacées vers l'adresse privée",
+    "stale": "Adresse absente",
+    "revert": "Annuler",
+    "reverted": "Liaison précédente rétablie"
   }
 }

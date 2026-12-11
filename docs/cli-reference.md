@@ -2583,6 +2583,14 @@ levelrail-cli docker-guard set --mode off|audit|enforce
 ```
 The control plane reaches Docker through an allowlisting proxy. In `enforce` mode a request a rule denies gets a 403 and never reaches Docker. `audit` (the default) allows everything and logs and audits would-be denials. `off` removes the proxy and takes effect after a restart. `APP_DOCKER_GUARD` on the server overrides this setting. See [Docker access](/docker-access).
 
+## Private access
+
+```
+levelrail-cli private-access status
+levelrail-cli private-access check [--baseline FINGERPRINT]
+```
+Detects a local Tailscale or WireGuard interface and shows the dashboard and app URLs on its address. `check` lists every port and route reachable from the internet with a fingerprint of that list; pass it back as `--baseline` to see whether anything new became public. Both are read only. Moving an app's direct port onto the private address is `POST /api/v1/system/private-access/apply` or the Private access card in Settings, and needs `privateaccess.enabled`. No Tailscale or WireGuard keys are stored.
+
 ## Port forward
 
 ```

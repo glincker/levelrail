@@ -4733,5 +4733,26 @@
       "disconnectTitle": "Disconnect {{account}}?",
       "disconnectEffect": "Apps picked from this account stop cloning until it signs in again."
     }
+  },
+  "privateAccess": {
+    "title": "Private access",
+    "description": "Reach the dashboard and chosen apps over a local Tailscale or WireGuard address, and see that nothing public changed. No keys or tokens are stored.",
+    "none": "No Tailscale or WireGuard interface was found on this host. Nothing is changed.",
+    "address": "Private address:",
+    "dashboard": "Dashboard:",
+    "dashboardOff": "The dashboard does not listen on this address.",
+    "publicNow": "Reachable from the internet now: {{count}}",
+    "moveTitle": "Bind these apps to the private address only",
+    "disabled": "Moving apps is off.",
+    "openSettings": "Open runtime settings",
+    "apply": "Bind to private address",
+    "applied": "Apps bound to the private address",
+    "nothingNew": "Nothing new became public.",
+    "newPublic": "Something new became public, review the list.",
+    "removed": "No longer public: {{count}}",
+    "reboundTitle": "Moved to the private address",
+    "stale": "Address gone",
+    "revert": "Revert",
+    "reverted": "Restored the previous bind"
   }
 }

@@ -4683,5 +4683,26 @@
       "disconnectTitle": "要断开 {{account}} 吗？",
       "disconnectEffect": "从此账户选择的应用在重新登录前将无法克隆。"
     }
+  },
+  "privateAccess": {
+    "title": "私有访问",
+    "description": "通过本机的 Tailscale 或 WireGuard 地址访问仪表盘和所选应用,并确认没有公开内容发生变化。不会存储任何密钥或令牌。",
+    "none": "此主机上未找到 Tailscale 或 WireGuard 接口。不会更改任何内容。",
+    "address": "私有地址:",
+    "dashboard": "仪表盘:",
+    "dashboardOff": "仪表盘未监听此地址。",
+    "publicNow": "当前可从互联网访问:{{count}}",
+    "moveTitle": "仅将这些应用绑定到私有地址",
+    "disabled": "移动应用已关闭。",
+    "openSettings": "打开运行时设置",
+    "apply": "绑定到私有地址",
+    "applied": "应用已绑定到私有地址",
+    "nothingNew": "没有新的内容变为公开。",
+    "newPublic": "有新的内容变为公开,请检查列表。",
+    "removed": "不再公开:{{count}}",
+    "reboundTitle": "已移至私有地址",
+    "stale": "地址已消失",
+    "revert": "还原",
+    "reverted": "已恢复之前的绑定"
   }
 }
