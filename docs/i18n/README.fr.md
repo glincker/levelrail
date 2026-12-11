@@ -27,7 +27,7 @@ HTTPS gratuit, bases de données managées, environnements de prévisualisation,
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail : votre serveur, votre propre cloud. Sites web, applications et bases de données sur des serveurs qui vous appartiennent" width="720"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail : votre serveur, votre propre cloud. Sites web, applications et bases de données sur des serveurs qui vous appartiennent" width="720"></picture></a></p>
 
 <p><b>Installez le serveur sous Linux</b>, ou <a href="https://demo.levelrail.com">essayez la démo en ligne</a> :</p>
 ```sh

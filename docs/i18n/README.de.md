@@ -27,7 +27,7 @@ Kostenloses HTTPS, verwaltete Datenbanken, Vorschau-Umgebungen, Rollbacks und 66
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail: dein Server, deine eigene Cloud. Websites, Apps und Datenbanken auf Servern, die dir gehören" width="720"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail: dein Server, deine eigene Cloud. Websites, Apps und Datenbanken auf Servern, die dir gehören" width="720"></picture></a></p>
 
 <p><b>Installiere den Server unter Linux</b> oder <a href="https://demo.levelrail.com">probiere die Live-Demo aus</a>:</p>
 ```sh
