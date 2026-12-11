@@ -12,6 +12,7 @@ import type palette from '../locales/en/palette.json'
 import type paletteSettings from '../locales/en/paletteSettings.json'
 import type projectExport from '../locales/en/projectExport.json'
 import type projectClone from '../locales/en/projectClone.json'
+import type projectRestorePoints from '../locales/en/projectRestorePoints.json'
 import type slowRequests from '../locales/en/slowRequests.json'
 import type hotSpots from '../locales/en/hotSpots.json'
 import type buildLogs from '../locales/en/buildLogs.json'
@@ -485,6 +486,7 @@ declare module 'i18next' {
       gitConnect: typeof gitConnect
       projectExport: typeof projectExport
       projectClone: typeof projectClone
+      projectRestorePoints: typeof projectRestorePoints
       slowRequests: typeof slowRequests
       hotSpots: typeof hotSpots
       buildLogs: typeof buildLogs

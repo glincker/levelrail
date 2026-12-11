@@ -46,6 +46,12 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// Compose export (project_export.go): AbilityReadSensitive since env is
 	// read; include_secrets is gated again on write:sensitive in the handler.
 	mux.HandleFunc("POST /api/v1/projects/{id}/clone", rt.requireAbility(AbilityWrite, rt.handleCloneProject))
+	rt.initProjectRestorePoints()
+	mux.HandleFunc("POST /api/v1/projects/{id}/restore-points", rt.requireAbility(AbilityWriteSensitive, rt.idempotent(rt.handleCreateRestorePoint)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/restore-points", rt.requireAbility(AbilityRead, rt.handleListRestorePoints))
+	mux.HandleFunc("GET /api/v1/projects/{id}/restore-points/{pointId}", rt.requireAbility(AbilityRead, rt.handleGetRestorePoint))
+	mux.HandleFunc("POST /api/v1/projects/{id}/restore-points/{pointId}/restore", rt.requireAbility(AbilityRoot, rt.handleRestoreRestorePoint))
+	mux.HandleFunc("DELETE /api/v1/projects/{id}/restore-points/{pointId}", rt.requireAbility(AbilityWriteSensitive, rt.handleDeleteRestorePoint))
 	mux.HandleFunc("GET /api/v1/projects/{id}/export", rt.requireAbility(AbilityReadSensitive, rt.handleExportProject))
 	// .lrx archive (project_transfer.go): write:sensitive, per-app and secret checks run in the handlers.
 	mux.HandleFunc("POST /api/v1/projects/{id}/export", rt.requireAbility(AbilityWriteSensitive, rt.handleExportProjectArchive))

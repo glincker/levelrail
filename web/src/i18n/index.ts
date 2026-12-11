@@ -231,6 +231,7 @@ export const NAMESPACES = [
   'gitConnect',
   'projectExport',
   'projectClone',
+  'projectRestorePoints',
   'projectHealth',
   'certBudget',
   'appRows',

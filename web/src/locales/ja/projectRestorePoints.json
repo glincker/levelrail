@@ -1,0 +1,24 @@
+{
+  "title": "リストアポイント",
+  "description": "最新のデプロイと、各アプリボリュームとデータベースのバックアップをまとめて記録し、プロジェクト全体をその時点に戻します。シークレットの値はここには保存されません。",
+  "labelPlaceholder": "ラベル(例: 移行の前)",
+  "create": "リストアポイントを作成",
+  "creating": "作成中",
+  "empty": "リストアポイントはまだありません。",
+  "restore": "復元",
+  "restoring": "復元中",
+  "delete": "リストアポイントを削除",
+  "restoreTitle": "このプロジェクトを復元しますか?",
+  "restoreDescription": "ポイント内のすべてのアプリ、データベース、ボリュームが作成時点に戻ります。",
+  "restoreStops": "復元中はプロジェクトが停止し、完了後に再び開始されます。",
+  "restoreSafety": "先に安全用のリストアポイントを作成するため、この復元自体も元に戻せます。",
+  "items_other": "{{count}} 件",
+  "restoreStatus": "復元: {{status}}",
+  "status": {
+    "running": "実行中",
+    "ready": "準備完了",
+    "partial": "一部",
+    "failed": "失敗",
+    "succeeded": "完了"
+  }
+}

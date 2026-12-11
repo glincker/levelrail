@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2797 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2802 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2534,6 +2534,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/projects/{id}/quota", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetQuota", Description: ""},
 	{Method: "PUT", Path: "/api/v1/projects/{id}/quota", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetQuota", Description: ""},
 	{Method: "POST", Path: "/api/v1/projects/{id}/restart", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleRestartProject", Description: "Bulk restart every app filed under this project (project_restart.go): AbilityDeploy, the same ability POST /api/v1/apps/{name}/restart itself uses, not AbilityWrite, since this triggers a real container recreation rather than an ordinary label edit."},
+	{Method: "GET", Path: "/api/v1/projects/{id}/restore-points", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListRestorePoints", Description: "Lists the project restore points, newest first (GET .../restore-points)."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/restore-points", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleCreateRestorePoint", Description: "Captures the latest deploy, database backups and volume backups of a project together, in the background (POST .../restore-points)."},
+	{Method: "DELETE", Path: "/api/v1/projects/{id}/restore-points/{pointId}", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleDeleteRestorePoint", Description: "Handles DELETE .../restore-points/{pointId}: it unpins, the backups stay."},
+	{Method: "GET", Path: "/api/v1/projects/{id}/restore-points/{pointId}", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetRestorePoint", Description: "Returns one restore point with its items (GET .../restore-points/{pointId})."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/restore-points/{pointId}/restore", Ability: "AbilityRoot", Group: "Projects / Organizations / Environments", Handler: "handleRestoreRestorePoint", Description: "Handles POST .../restore-points/{pointId}/restore."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/start", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleStartProject", Description: ""},
 	{Method: "POST", Path: "/api/v1/projects/{id}/stop", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleStopProject", Description: "Stop/start (handleStopProject/handleStartProject's own doc comments): same AbilityDeploy tier as the per-app POST /api/v1/apps/{name}/stop and .../start routes, the same class of lifecycle action, applied to every app and database in the project at once. The handler then applies each resource's own route checks, so databases additionally need write:sensitive."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/topology", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetProjectTopology", Description: ""},

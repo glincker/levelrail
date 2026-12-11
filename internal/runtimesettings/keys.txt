@@ -1027,6 +1027,9 @@ projects.default_environment_name
 projects.import_max_bytes
 projects.import_max_concurrent
 projects.import_max_concurrent_global
+projects.restore_point_poll_seconds
+projects.restore_point_timeout_seconds
+projects.restore_points_max
 provider_pool.adoption_history
 provider_pool.call_timeout
 provider_pool.min_refresh_gap

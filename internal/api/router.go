@@ -680,9 +680,11 @@ type Router struct {
 	dbRotationOnce               sync.Once
 	dbRotationSvc                *dbrotate.Service
 	dbAccessTTL                  dbaccess.TTLLimits
-	backupHistory                BackupHistoryStore                                                                  // always set, same "core Store interface" shape as backupTargets above: listing backup history needs no runner configuration, only triggering a new one does
-	backupRunner                 BackupRunner                                                                        // nil is valid: POST /api/v1/databases/{name}/backups returns 501, same shape as backupSecrets above
-	backupDownloader             BackupDownloader                                                                    // nil is valid: GET .../backups/{historyId}/download returns 501, same shape as backupRunner above
+	backupHistory                BackupHistoryStore // always set, same "core Store interface" shape as backupTargets above: listing backup history needs no runner configuration, only triggering a new one does
+	backupRunner                 BackupRunner       // nil is valid: POST /api/v1/databases/{name}/backups returns 501, same shape as backupSecrets above
+	backupDownloader             BackupDownloader   // nil is valid: GET .../backups/{historyId}/download returns 501, same shape as backupRunner above
+	restorePointBootOnce         sync.Once
+	projectRestorePoints         ProjectRestorePointStore                                                            // nil is valid: the restore point routes return 501
 	predeploySnapshots           PredeploySnapshotStore                                                              // nil is valid: the snapshot routes return 501 and deploys skip the snapshot step
 	backupDeleter                BackupDeleter                                                                       // nil is valid: DELETE .../backups/{historyId} returns 501, same shape as backupDownloader above
 	backupVerifications          BackupVerificationStore                                                             // always set, same "core Store interface" shape as backupHistory above: listing verification attempts needs no runner configuration, only triggering a new one does
@@ -1115,6 +1117,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	}
 	rt := &Router{
 		predeploySnapshots:          predeployStoreOf(s),
+		projectRestorePoints:        projectRestorePointStoreOf(s),
 		cloudConnRows:               cloudConnStoreOf(s),
 		k8sClusterRows:              k8sClusterStoreOf(s),
 		k8sDeploymentRows:           k8sDeploymentStoreOf(s),

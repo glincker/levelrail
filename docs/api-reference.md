@@ -1303,6 +1303,11 @@ Endpoints for:
 | PUT | /api/v1/environments/{id}/defaults | AbilityWrite | handleSetEnvironmentDefaults |
 | DELETE | /api/v1/environments/{id}/defaults | AbilityWrite | handleDeleteEnvironmentDefaults |
 | PATCH | /api/v1/projects/{id} | AbilityWrite | handleRenameProject |
+| POST | /api/v1/projects/{id}/restore-points | AbilityWriteSensitive | handleCreateRestorePoint |
+| GET | /api/v1/projects/{id}/restore-points | AbilityRead | handleListRestorePoints |
+| GET | /api/v1/projects/{id}/restore-points/{pointId} | AbilityRead | handleGetRestorePoint |
+| POST | /api/v1/projects/{id}/restore-points/{pointId}/restore | AbilityRoot | handleRestoreRestorePoint |
+| DELETE | /api/v1/projects/{id}/restore-points/{pointId} | AbilityWriteSensitive | handleDeleteRestorePoint |
 
 ## Nodes
 

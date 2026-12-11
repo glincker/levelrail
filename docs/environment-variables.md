@@ -1140,6 +1140,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PIPELINE_STEP_CACHE_MAX_BYTES` | [`pipelines.step_cache.max_bytes`](/runtime-settings#observability) | `536870912` |
 | `APP_PIPELINE_STEP_CACHE_TTL` | [`pipelines.step_cache.ttl`](/runtime-settings#observability) | `168h0m0s` |
 | `APP_PIPELINE_STREAM_POLL` | [`pipelines.stream_poll`](/runtime-settings#observability) | `500ms` |
+| `LEVELRAIL_PROJECT_RESTORE_POINT_TIMEOUT_SECONDS` | [`projects.restore_point_timeout_seconds`](/runtime-settings#observability) | `3600` |
+| `LEVELRAIL_PROJECT_RESTORE_POINTS_MAX` | [`projects.restore_points_max`](/runtime-settings#observability) | `10` |
 | `APP_RECONCILE_INSPECT_FAIL_THRESHOLD` | [`reconcile.inspect_fail_threshold`](/runtime-settings#observability) | `3` |
 | `APP_RECONCILE_LAG_WARN_SECONDS` | [`reconcile.lag_warn_seconds`](/runtime-settings#observability) | `120` |
 | `APP_RECONCILE_RESYNC_SECONDS` | [`reconcile.resync_seconds`](/runtime-settings#observability) | `30` |
