@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2732 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2735 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -260,6 +260,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/deployments/{id}/vulnerabilities", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetVulnerabilities", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeployHistory", Description: "Lists an app's past deploys, newest first, with their outcome."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/deploys", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleTriggerDeploy", Description: "Deploys."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/bisect", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeployBisect", Description: "Suggests the next release to try."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/compare", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCompareDeploys", Description: "Deploy comparison (deploy_compare.go): a before/after diff between two attempts, or one attempt against the app's current live state when ?to is omitted. ?pending=true defaults from to the last successful deploy and drops env values, the diff shown before a deploy. AbilityRead, same sensitivity as the deploy-attempts list."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/deploys/from-cache", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeployFromCache", Description: "Rebuilds the app from the local source cache without contacting the git host, so a deploy still works during a host outage."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/release-notes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleReleaseNotes", Description: "Release notes (release_notes.go): the commits between two deploys, grouped by conventional-commit type, plus a markdown rendering."},
@@ -2134,6 +2135,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/plugins/{name}/test", Ability: "AbilityRoot", Group: "Other", Handler: "handleTestPlugin", Description: ""},
 	{Method: "POST", Path: "/api/v1/plugins/{name}/upgrade", Ability: "AbilityRoot", Group: "Other", Handler: "handleUpgradePlugin", Description: ""},
 	{Method: "POST", Path: "/api/v1/preflight", Ability: "AbilityWrite", Group: "Other", Handler: "handlePreflightNew", Description: ""},
+	{Method: "GET", Path: "/api/v1/preview-groups", Ability: "AbilityRead", Group: "Other", Handler: "handleListPreviewGroups", Description: "Preview groups: sibling previews of one repository and pull request (preview_groups.go)."},
+	{Method: "POST", Path: "/api/v1/preview-groups/teardown", Ability: "AbilityDeploy", Group: "Other", Handler: "handleTeardownPreviewGroup", Description: "Tears down every preview of one group; deploy access to each member is required."},
 	{Method: "GET", Path: "/api/v1/private-networks", Ability: "AbilityRead", Group: "Other", Handler: "handleListPrivateNetworks", Description: ""},
 	{Method: "POST", Path: "/api/v1/private-networks", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreatePrivateNetwork", Description: ""},
 	{Method: "POST", Path: "/api/v1/private-networks/apply", Ability: "AbilityRoot", Group: "Other", Handler: "handleApplyPrivateNetworks", Description: ""},

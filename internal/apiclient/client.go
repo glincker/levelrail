@@ -2603,6 +2603,14 @@ func (c *Client) PendingDeployDiff(ctx context.Context, name, image string) (Dep
 	return out, err
 }
 
+// DeployBisect calls GET .../deploys/bisect: the next release to try between the good and bad marks.
+func (c *Client) DeployBisect(ctx context.Context, name string, good, bad, skip []string) (DeployBisectResource, error) {
+	q := url.Values{"good": good, "bad": bad, "skip": skip}
+	var out DeployBisectResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name)+"/deploys/bisect?"+q.Encode(), nil, &out)
+	return out, err
+}
+
 // ReleaseNotes calls GET /api/v1/apps/{name}/deploys/release-notes: the
 // commits between two deploys, grouped by conventional-commit type. to
 // empty means the newest deploy that recorded a commit.

@@ -17,6 +17,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import {
@@ -68,6 +69,54 @@ function CheckRow({ check }: { check: MeshCheck }) {
         ) : null}
       </div>
     </li>
+  )
+}
+
+function AgentAddressForm({ settings }: { settings: MeshSettings }) {
+  const { t } = useTranslation('network')
+  const update = useUpdateMeshSettings()
+  const [host, setHost] = useState(
+    () =>
+      settings.agent_addr?.replace(/:\d+$/, '').replace(/^\[|\]$/g, '') ?? '',
+  )
+  return (
+    <form
+      className="space-y-1"
+      onSubmit={(e) => {
+        e.preventDefault()
+        update.mutate(
+          { agent_host: host.trim() },
+          {
+            onSuccess: () =>
+              toast.add({ title: t('mesh.saved'), type: 'success' }),
+          },
+        )
+      }}
+    >
+      <label
+        htmlFor="mesh-agent-host"
+        className="text-sm font-medium text-foreground"
+      >
+        {t('mesh.agentHost')}
+      </label>
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          id="mesh-agent-host"
+          className="max-w-xs"
+          value={host}
+          onChange={(e) => setHost(e.target.value)}
+        />
+        <Button type="submit" variant="outline" disabled={update.isPending}>
+          {t('mesh.agentHostSave')}
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">{t('mesh.agentHostHint')}</p>
+      {update.error ? (
+        <p className="text-sm text-destructive" role="alert">
+          {update.error.message}
+        </p>
+      ) : null}
+    </form>
   )
 }
 
@@ -195,6 +244,8 @@ export function MeshSettingsBody({ settings }: { settings: MeshSettings }) {
             {t('mesh.otherNodes', { count: settings.remote_nodes })}
           </p>
         )}
+
+        <AgentAddressForm settings={settings} />
 
         <div className="flex flex-wrap items-center gap-2">
           {showEnable ? (

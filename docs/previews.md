@@ -32,6 +32,19 @@ Platform defaults come from `APP_PREVIEW_MEMORY`, `APP_PREVIEW_CPU` and `APP_PRE
 
 A preview inherits the app's plain environment, minus database connection variables (see below). Use [preview-only overrides and branch overrides](/environments) to give a preview its own values: they are applied last, so they always win.
 
+## Previews for several apps from one repository
+
+When several apps are connected to the same repository, a pull request creates a preview only for the apps it touches. An app with watch paths (deploy paths, or `build.watchPaths` in `app.yaml`) is skipped when none of the changed files match. An app with no paths, or a pull request whose files cannot be listed, is previewed as before. An app that already has a preview keeps being updated.
+
+The previews of one repository and pull request form a group. Each one gets `PREVIEW_URL_<APP>` for every other app in the group, for example `PREVIEW_URL_API` for the app `api`. A sibling that is not deployed yet gets the host it will be assigned, so the address can be wrong if that host is taken before it deploys. Static site previews do not receive these variables, and neither do hosts when no preview domain is configured.
+
+```sh
+levelrail-cli apps previews groups list
+levelrail-cli apps previews groups teardown github.com/acme/shop 42
+```
+
+The API is `GET /api/v1/preview-groups` and `POST /api/v1/preview-groups/teardown` with `{"repo": "...", "pr_number": 42}`. Teardown needs deploy access to every app in the group.
+
 ## Database strategy
 
 | Strategy | What the preview talks to |

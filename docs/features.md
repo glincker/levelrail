@@ -107,7 +107,7 @@ Guide: [Object storage](/object-storage).
 | Built-in object storage | Run an S3-compatible gateway on your own server. | beta | Settings, Storage destinations | `storage builtin enable` | `/api/v1/settings/object-storage` | [Docs](/builtin-object-storage) |
 | Persistent volumes | Attach, copy, back up and restore app volumes. | stable | App, Volumes | `apps volumes attach`, `apps volumes cp` | `/api/v1/apps` | [Docs](/volume-files) |
 | Network shares | Mount NFS or SMB shares into apps. | beta | Settings, Network shares | `network-shares create` | `/api/v1/network-shares` | [Docs](/network-shares) |
-| Assets | Store and serve files from asset buckets. | beta | Assets | `assets upload`, `assets url` | `/api/v1/assets` | [Docs](/cli-reference#assets) |
+| Assets | Store and serve files from asset buckets. | beta | Assets | `assets upload`, `assets url` | `/api/v1/assets` | [Docs](/asset-buckets) |
 | Registry and images | Keep built images in a built-in or external registry, with cleanup rules. | beta | Images, Settings, Registry | `registry enable`, `images prune` | `/api/v1/registry` | [Docs](/private-registries) |
 | Disk cleanup | Reclaim unused images, containers and build cache safely. | beta | Settings, Cleanup | `cleanup preview`, `janitor run` | `/api/v1/cleanup` | [Docs](/janitor) |
 
@@ -178,7 +178,7 @@ Guide: [Observability](/observability).
 | Notification channels | Send alerts by webhook and email (stable) or chat, paging and push services (beta). | stable | Settings, Notification channels | `channels create`, `channels test` | `/api/v1/notification-channels` | [Docs](/alert-rules-and-channels) |
 | Event webhooks | Send platform events to your own endpoint. | beta | Settings, Event webhooks | `event-webhooks create` | `/api/v1/event-webhooks` | [Docs](/event-webhooks) |
 | Status page | Publish a public page with components and incidents. | stable | Settings, Status page | `status-page set`, `status-page incidents create` | `/api/v1/status-page` | [Docs](/status-page) |
-| Incidents and postmortems | Record incidents, add notes and write postmortems. | beta | Incidents | `incidents list`, `incidents postmortem draft` | `/api/v1/incidents` | [Docs](/monitors#internal-incidents) |
+| Incidents and postmortems | Record incidents, add notes and write postmortems. | beta | Incidents | `incidents list`, `incidents postmortem draft` | `/api/v1/incidents` | [Docs](/incidents) |
 | Uptime monitors | HTTP, TCP, heartbeat, TLS, DNS and ping checks. | experimental | Alerts | `monitors create` | `/api/v1/monitors` | [Docs](/monitors) |
 | Dashboards | Build your own metric dashboards. | beta | Dashboards | `dashboards create` | `/api/v1/dashboards` | [Docs](/custom-dashboards) |
 | Attention and diagnosis | One list of what needs a person, with a likely cause for failed deploys. | beta | Dashboard | `apps diagnose`, `diagnose` | `/api/v1/attention` | [Docs](/attention-center) |
@@ -236,7 +236,7 @@ Guide: [CLI reference](/cli-reference).
 | Terminal UI | Browse apps and logs full screen in the terminal. | beta | none | `tui` | none | [Docs](/cli-tui) |
 | Web CLI console | Run CLI commands from the dashboard (never a host shell). | beta | Terminal | none | none | [Docs](/cli-console) |
 | HTTP API | Bearer token API with an OpenAPI description. | stable | Settings, API explorer | `api`, `api-resources` | `/api/v1/openapi` | [Docs](/api-reference) |
-| SDKs | Typed clients for Go, Python and TypeScript, generated from the API. | beta | none | none | none | [Docs](https://github.com/glincker/levelrail/blob/main/sdk/README.md) |
+| SDKs | Typed clients for Go, Python and TypeScript, generated from the API. | beta | none | none | none | [Docs](/sdks) |
 | Terraform and OpenTofu provider | Manage resources from Terraform or OpenTofu. | beta | none | none | none | [Docs](/terraform-provider) |
 | Platform as code | Plan, apply and export resources from YAML files. | experimental | none | `apply`, `diff` | `/api/v1/iac` | [Docs](/platform-as-code) |
 | Stacks | Apply grouped resources with history and drift checks. | experimental | Settings, Stacks | `stack plan`, `stack drift` | `/api/v1/stacks` | [Docs](/stacks) |

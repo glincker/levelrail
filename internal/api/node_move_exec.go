@@ -437,6 +437,9 @@ func (e *moveExecutor) decideTarget(ctx context.Context, res nodemove.Resource, 
 		return "", nodemove.ErrPaused
 	}
 	if err != nil {
+		if e.rt.controlHostCanTake(ctx, res.Kind, res.Name, fromNodeID) {
+			return "", nil
+		}
 		return "", &nodemove.BlockedError{Reason: err.Error()}
 	}
 	if !followed {

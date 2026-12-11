@@ -44,6 +44,7 @@ var Tree = map[string]*Node{
 	"announcements":    {Subs: map[string]*Node{"ls": nil, "read": nil, "dismiss": nil, "snooze": nil}},
 	"previews": {Subs: map[string]*Node{
 		"list": nil, "delete": nil, "teardown": nil, "extend": nil, "settings": nil, "enable": nil, "disable": nil, "sweep": nil, "limits": nil, "approve": nil,
+		"groups":    {Subs: map[string]*Node{"list": nil, "teardown": nil}},
 		"pr-status": {Subs: map[string]*Node{"enable": nil, "disable": nil}},
 	}},
 	"apps": {Subs: map[string]*Node{
@@ -138,7 +139,7 @@ var Tree = map[string]*Node{
 		"import-bundle":           nil,
 		"inspect":                 {Subs: map[string]*Node{"effective-config": nil, "pending-changes": nil, "failure-context": nil, "rollback-targets": nil, "image-status": nil}},
 		"drift":                   nil,
-		"deploys":                 {Subs: map[string]*Node{"list": nil, "attempts": nil, "show": nil, "wait": nil, "compare": nil, "release-notes": nil, "url": nil, "logs": nil, "failed": nil, "receipt": nil, "timeline": nil, "steps": nil, "stages": nil, "probes": nil, "cancel": nil, "share": nil, "shares": nil, "unshare": nil, "pin": nil, "unpin": nil, "rollback-to": nil, "promote": nil, "gate": nil, "status": nil, "build-report": nil, "why": nil}},
+		"deploys":                 {Subs: map[string]*Node{"list": nil, "attempts": nil, "show": nil, "wait": nil, "compare": nil, "bisect": nil, "release-notes": nil, "url": nil, "logs": nil, "failed": nil, "receipt": nil, "timeline": nil, "steps": nil, "stages": nil, "probes": nil, "cancel": nil, "share": nil, "shares": nil, "unshare": nil, "pin": nil, "unpin": nil, "rollback-to": nil, "promote": nil, "gate": nil, "status": nil, "build-report": nil, "why": nil}},
 		"ci":                      {Subs: map[string]*Node{"token": nil, "workflow": nil, "template": nil, "trust": {Subs: map[string]*Node{"list": nil, "add": nil, "remove": nil}}}},
 		"github-actions":          {Subs: map[string]*Node{"get": nil, "set": nil, "start": nil, "finish": nil, "workflow": nil, "token": nil, "trust": {Subs: map[string]*Node{"list": nil, "add": nil, "remove": nil}}}},
 		"build-stats":             nil,
@@ -421,7 +422,7 @@ var Tree = map[string]*Node{
 	"upgrade":                  {Subs: map[string]*Node{"schedule": {Subs: map[string]*Node{"show": nil, "cancel": nil}}, "auto": {Subs: map[string]*Node{"get": nil, "set": nil}}, "backup-now": nil, "status": nil, "retry": nil, "rollback": nil, "cancel": nil}},
 	"readiness":                nil,
 	"ai-control":               {Subs: map[string]*Node{"status": nil, "set": nil, "revoke-agents": nil}},
-	"network":                  {Subs: map[string]*Node{"mesh": {Subs: map[string]*Node{"status": nil, "enable": nil, "disable": nil}}}},
+	"network":                  {Subs: map[string]*Node{"mesh": {Subs: map[string]*Node{"status": nil, "enable": nil, "disable": nil, "set-address": nil}}}},
 	"docker-guard":             {Subs: map[string]*Node{"status": nil, "set": nil}},
 	"audit-log":                nil,
 	"audit-purge":              nil,

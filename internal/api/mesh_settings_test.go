@@ -152,3 +152,14 @@ func TestMeshSettings_ReportsAgentAddr(t *testing.T) {
 		t.Fatalf("agent_addr = %q, want the advertise address agents dial", res.AgentAddr)
 	}
 }
+
+func TestMeshSettingsAgentHost(t *testing.T) {
+	for h, want := range map[string]bool{
+		"203.0.113.7": true, "agents.example.com": true, "2001:db8::1": true,
+		"https://x.example.com": false, "x.example.com:9443": false, "-bad": false, "a b": false,
+	} {
+		if got := validAgentHost(h); got != want {
+			t.Errorf("validAgentHost(%q) = %v, want %v", h, got, want)
+		}
+	}
+}

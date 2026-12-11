@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -219,8 +218,8 @@ func (rt *Router) handleMintLoginLink(w http.ResponseWriter, r *http.Request) {
 	}
 	var req mintLoginLinkRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, msgInvalidBody)
+		var ok bool
+		if req, ok = decodeJSON[mintLoginLinkRequest](w, r, 4096, decodeMessage(msgInvalidBody)); !ok {
 			return
 		}
 	}
@@ -448,8 +447,11 @@ func (rt *Router) handleRedeemLoginLink(w http.ResponseWriter, r *http.Request) 
 	if !rt.allowTokenRedeem(w, r, "login-link-redeem") || refuseUnsafeSignInPOST(w, r) || rt.refuseInsecureLogin(w, r) {
 		return
 	}
-	var req redeemLoginLinkRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&req); err != nil || req.Token == "" {
+	req, ok := decodeJSON[redeemLoginLinkRequest](w, r, 4096, decodeMessage(msgInvalidBody))
+	if !ok {
+		return
+	}
+	if req.Token == "" {
 		writeError(w, http.StatusBadRequest, msgInvalidBody)
 		return
 	}
