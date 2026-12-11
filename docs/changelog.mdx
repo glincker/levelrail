@@ -4,6 +4,56 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 "og:url": "https://docs.levelrail.com/changelog"
 ---
 
+<Update label="1.7.2" description="2026-12-11">
+**Features**
+
+* attach a deployed model to an app with its own key
+* built-in object storage (beta)
+* built-in storage in the dashboard
+* **canvas:** drag to add and connect, change bar and mobile list
+* choose how the server is reached and apply detected domain defaults
+* clearer one-time sign-in screen
+* connect GitHub accounts and organizations safely
+* find the release that broke an app with a guided bisect
+* group PR previews across a monorepo, filtered by watch paths
+* **mail:** optional mail module and email providers for apps
+* one-time dashboard login links
+* release 1.7.2, built-in storage, app canvas and easier GitHub sign-in (#2002)
+* sign in with GitHub without registering an App
+* skip monorepo deploys by watch paths declared in app.yaml
+* template installs can use a managed database
+
+
+**Bug Fixes**
+
+* bucket readiness, mesh-off placement and asleep app status
+* change the address agents connect to without a restart
+* clone and poll private repos with the connected git account, closes #1991
+* copy the coreapi module into server image builds
+* keep app command, entrypoint and settings across redeploys
+* keep requests alive while ingress config is applied
+* move apps off a lost node onto the control plane server when no other node survives
+* place and drain apps onto the control plane server when no worker has room
+* raise the Markdown chunk budget (#2010)
+* report bucket deletion as pending until it finishes
+* run volume backups and restores on the app's node
+* safer volume restore and move, working usage alerts, mounted network shares
+* show small CPU readings instead of 0.0%
+* steady the CLI start-up budget and check image Dockerfiles on PRs, closes #1876
+* stop the deploy action reporting approval-held deploys as successful
+* tell home server users when the installer detects NAT
+* tighten model attachment cleanup and env handling
+* use the shared request decoder in GitHub handlers
+* use the shared request helper for the GitHub sign-in status
+
+
+**Documentation**
+
+* feature catalogue
+* load README images from absolute URLs so embeds render
+* SDK, assets and incident pages
+</Update>
+
 <Update label="1.7.1" description="2026-12-10">
 **Bug Fixes**
 

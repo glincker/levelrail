@@ -1,5 +1,56 @@
 # Changelog
 
+## [1.7.2](https://github.com/glincker/levelrail/compare/v1.7.1...v1.7.2) (2026-12-11)
+
+
+### Features
+
+* attach a deployed model to an app with its own key ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* built-in object storage (beta) ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* built-in storage in the dashboard ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* **canvas:** drag to add and connect, change bar and mobile list ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* choose how the server is reached and apply detected domain defaults ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* clearer one-time sign-in screen ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* connect GitHub accounts and organizations safely ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* find the release that broke an app with a guided bisect ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* group PR previews across a monorepo, filtered by watch paths ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* **mail:** optional mail module and email providers for apps ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* one-time dashboard login links ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* release 1.7.2, built-in storage, app canvas and easier GitHub sign-in ([#2002](https://github.com/glincker/levelrail/issues/2002)) ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* sign in with GitHub without registering an App ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* skip monorepo deploys by watch paths declared in app.yaml ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* template installs can use a managed database ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+
+
+### Bug Fixes
+
+* bucket readiness, mesh-off placement and asleep app status ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* change the address agents connect to without a restart ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* clone and poll private repos with the connected git account ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826)), closes [#1991](https://github.com/glincker/levelrail/issues/1991)
+* copy the coreapi module into server image builds ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* keep app command, entrypoint and settings across redeploys ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* keep requests alive while ingress config is applied ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* move apps off a lost node onto the control plane server when no other node survives ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* place and drain apps onto the control plane server when no worker has room ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* raise the Markdown chunk budget ([#2010](https://github.com/glincker/levelrail/issues/2010)) ([f3f7235](https://github.com/glincker/levelrail/commit/f3f7235990bb909afe3be21e872f12c1816f5a3b))
+* report bucket deletion as pending until it finishes ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* run volume backups and restores on the app's node ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* safer volume restore and move, working usage alerts, mounted network shares ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* show small CPU readings instead of 0.0% ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* steady the CLI start-up budget and check image Dockerfiles on PRs ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826)), closes [#1876](https://github.com/glincker/levelrail/issues/1876)
+* stop the deploy action reporting approval-held deploys as successful ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* tell home server users when the installer detects NAT ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* tighten model attachment cleanup and env handling ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* use the shared request decoder in GitHub handlers ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* use the shared request helper for the GitHub sign-in status ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+
+
+### Documentation
+
+* feature catalogue ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* load README images from absolute URLs so embeds render ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+* SDK, assets and incident pages ([72dfcf4](https://github.com/glincker/levelrail/commit/72dfcf42135a7466e0d50824ec2ee635a14f1826))
+
 ## [1.7.1](https://github.com/glincker/levelrail/compare/v1.7.0...v1.7.1) (2026-12-10)
 
 
