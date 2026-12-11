@@ -587,7 +587,8 @@
         "name": { "description": "Named Docker volume; set this or hostPath.", "type": "string", "minLength": 1 },
         "hostPath": { "description": "Host directory to bind mount; set this or name.", "type": "string", "minLength": 1 },
         "path": { "description": "Mount path inside the container.", "type": "string", "minLength": 1 },
-        "readOnly": { "description": "Mount a host bind read-only.", "type": "boolean" }
+        "readOnly": { "description": "Mount a host bind read-only.", "type": "boolean" },
+        "requireMount": { "description": "Refuse to start unless hostPath is on a mounted disk (Linux only).", "type": "boolean" }
       },
       "oneOf": [
         { "required": ["name"] },

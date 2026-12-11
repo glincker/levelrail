@@ -422,3 +422,47 @@ services:
 		t.Fatal("ToDesiredServices() error = nil, want an error for an unsupported pull_policy")
 	}
 }
+
+func TestToDesiredServices_RequireMountMarksOnlyListedBindMount(t *testing.T) {
+	f, err := Parse([]byte(`
+services:
+  web:
+    image: nginx:1.27
+    x-levelrail-require-mount: [/mnt/disk/data]
+    volumes:
+      - /mnt/disk/data:/data
+      - /srv/other:/other
+`))
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	got, _, err := ToDesiredServices("myapp", f)
+	if err != nil {
+		t.Fatalf("ToDesiredServices() error = %v", err)
+	}
+	want := []store.ServiceBindMount{
+		{HostPath: "/mnt/disk/data", ContainerPath: "/data", RequireMount: true},
+		{HostPath: "/srv/other", ContainerPath: "/other"},
+	}
+	if !reflect.DeepEqual(got[0].BindMounts, want) {
+		t.Errorf("BindMounts = %+v, want %+v", got[0].BindMounts, want)
+	}
+}
+
+func TestParse_RequireMountUnknownPathRejected(t *testing.T) {
+	f, perr := Parse([]byte(`
+services:
+  web:
+    image: nginx:1.27
+    x-levelrail-require-mount: [/nope]
+    volumes:
+      - /srv/a:/a
+`))
+	if perr != nil {
+		t.Fatalf("Parse() error = %v", perr)
+	}
+	err := f.Validate()
+	if err == nil || !strings.Contains(err.Error(), "x-levelrail-require-mount") {
+		t.Fatalf("err = %v, want x-levelrail-require-mount error", err)
+	}
+}

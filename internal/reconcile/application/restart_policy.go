@@ -21,7 +21,15 @@ func WithRestartPolicy(get func(context.Context) string) Option {
 // elsewhere with "no". Older releases keep the policy they were created with, but
 // the control plane stops them explicitly, which unless-stopped respects.
 func (c *Controller) restartPolicyFor(ctx context.Context, desired *store.DesiredService) string {
-	if c.restartPolicy == nil || desired.RunsToCompletion() {
+	if desired.RunsToCompletion() {
+		return ""
+	}
+	// After a boot without the disk Docker would bind an empty folder on the root
+	// filesystem, so the reconciler starts it once the mount check passes.
+	if HasRequireMount(desired) {
+		return "no"
+	}
+	if c.restartPolicy == nil {
 		return ""
 	}
 	// Docker would bring an ordered app back on its own, ahead of what it starts after.

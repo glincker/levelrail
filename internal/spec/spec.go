@@ -285,6 +285,9 @@ type Volume struct {
 	HostPath string `yaml:"hostPath,omitempty"`
 	Path     string `yaml:"path"`
 	ReadOnly bool   `yaml:"readOnly,omitempty"`
+	// RequireMount makes the reconciler refuse to start while HostPath is not
+	// on a mounted disk, so an unmounted drive never gets an empty folder.
+	RequireMount bool `yaml:"requireMount,omitempty"`
 }
 
 // Build input types: the app spec's build.type values, matching the

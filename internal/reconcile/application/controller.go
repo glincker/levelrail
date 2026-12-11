@@ -252,17 +252,20 @@ type Controller struct {
 	meshDNSAddr            string                       // empty is valid: no mesh DNS server is running, or it hasn't resolved a container-reachable address, see WithMeshDNSAddr
 	meshDNSFn              func(nodeID string) []string // nil falls back to meshDNSAddr, see WithMeshDNSFunc
 	meshDB                 *MeshDatabaseConfig
-	meshZone               string               // empty is valid: resolveDatabaseField falls back to the database's container name, see WithMeshZone
-	nodeGPU                NodeGPUChecker       // nil is valid: no GPU placement check, see WithNodeGPU
-	storageTargets         StorageTargetStore   // nil is valid: a service with no StorageTargetID never needs one, see WithStorageTargets
-	projectEnv             ProjectEnvStore      // nil is valid: project vars are just skipped, see WithProjectEnv
-	orgEnv                 OrganizationEnvStore // nil is valid: organization vars are just skipped, see WithOrganizationEnv
-	environmentEnv         EnvironmentEnvLister // nil is valid: environment vars are just skipped, see WithEnvironmentEnv
-	appIntegrations        AppIntegrationStore  // nil is valid: attached-integration env vars are just skipped, see WithAppIntegrations
-	bucketBindings         BucketBindingStore   // nil is valid: bound buckets are just skipped, see WithBucketBindings
-	gateway                ObjectGateway        // built-in object storage
-	modelAttachments       ModelAttachmentStore // nil is valid: attached models are just skipped
-	appEmailEnv            AppEmailEnv          // nil is valid: no SMTP_* env is injected
+	meshZone               string                      // empty is valid: resolveDatabaseField falls back to the database's container name, see WithMeshZone
+	localNodeID            string                      // empty falls back to meshDB.LocalNodeID, see WithLocalNodeID
+	mountNote              string                      // set per pass when requireMount was skipped on a remote node
+	mountCheck             func(hostPath string) error // nil falls back to bindmount.CheckMounted, see WithMountCheck
+	nodeGPU                NodeGPUChecker              // nil is valid: no GPU placement check, see WithNodeGPU
+	storageTargets         StorageTargetStore          // nil is valid: a service with no StorageTargetID never needs one, see WithStorageTargets
+	projectEnv             ProjectEnvStore             // nil is valid: project vars are just skipped, see WithProjectEnv
+	orgEnv                 OrganizationEnvStore        // nil is valid: organization vars are just skipped, see WithOrganizationEnv
+	environmentEnv         EnvironmentEnvLister        // nil is valid: environment vars are just skipped, see WithEnvironmentEnv
+	appIntegrations        AppIntegrationStore         // nil is valid: attached-integration env vars are just skipped, see WithAppIntegrations
+	bucketBindings         BucketBindingStore          // nil is valid: bound buckets are just skipped, see WithBucketBindings
+	gateway                ObjectGateway               // built-in object storage
+	modelAttachments       ModelAttachmentStore        // nil is valid: attached models are just skipped
+	appEmailEnv            AppEmailEnv                 // nil is valid: no SMTP_* env is injected
 	modelBaseURL           func(store.Model) string
 	networkPrefix          string // empty falls back to defaultNetworkPrefix, see WithNetworkPrefix
 	pullTokens             func(image string) (string, bool, error)
@@ -716,7 +719,13 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	ctx = c.fenced(ctx)
 	started, err := c.store.GetDesiredService(ctx, c.serviceName)
 	c.deviceSkips = nil
+	c.mountNote = ""
 	result, rerr := c.reconcileDesired(ctx, started, err)
+	if c.mountNote != "" {
+		result.Conditions = append(result.Conditions, reconcile.Condition{
+			Type: "BindMount", Status: reconcile.ConditionUnknown, Reason: ReasonBindMountRemoteNodeUnchecked, Message: c.mountNote,
+		})
+	}
 	if len(c.deviceSkips) > 0 {
 		result.Conditions = append(result.Conditions, reconcile.Condition{
 			Type: "DeviceAccess", Status: reconcile.ConditionFalse, Reason: "DeviceUnavailable",
@@ -855,6 +864,10 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	}
 
 	if blocked := c.gpuPlacementBlock(ctx, desired); blocked != nil {
+		return *blocked, nil
+	}
+
+	if blocked := c.mountBlock(desired); blocked != nil {
 		return *blocked, nil
 	}
 

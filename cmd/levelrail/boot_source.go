@@ -491,6 +491,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithExitRecorder(deps.db),
 		application.WithProbeLimits(probe.LimitsFromEnv(os.LookupEnv)),
 		application.WithNodeGPU(modelNodes{db: deps.db, localNodeID: localNodeIDOf(deps)}),
+		application.WithLocalNodeID(localNodeIDOf(deps)),
 		application.WithMeshPaths(newMeshPathResolver(deps.meshCfg, deps.db)),
 		application.WithMeshRetry(func(ctx context.Context) time.Duration {
 			if s := deps.settingsService(); s != nil {
