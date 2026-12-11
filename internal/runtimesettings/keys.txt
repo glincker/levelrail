@@ -774,6 +774,8 @@ ingress.cloudflare_ips_timeout
 ingress.dns01_all_hosts
 ingress.fallback_certs
 ingress.issue_for_wildcard_dns_hosts
+ingress.lan_address
+ingress.lan_domain
 ingress.max_body_bytes
 ingress.max_requests_per_ip
 ingress.proxy_cert_wait

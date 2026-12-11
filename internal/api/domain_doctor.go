@@ -81,6 +81,9 @@ func (rt *Router) domainBelongsTo(ctx context.Context, svc *store.DesiredService
 func (rt *Router) doctorFacts(ctx context.Context, svc *store.DesiredService, domain string, held map[string]bool) domaindoctor.Facts {
 	f := domaindoctor.Facts{Domain: domain, App: svc.Name, HeldBack: held[domain], ServerIPs: rt.serverPublicIPs(ctx),
 		ServerHost: rt.publicHost, CLIName: rt.cliName()}
+	if ip, err := rt.lanAddressFor(ctx, domain); err == nil && ip != "" {
+		f.ServerIPs = []string{ip}
+	}
 	if mgr, provider, zone, err := rt.dnsRecordManager(ctx, domain); err == nil && mgr != nil {
 		f.DNSProvider, f.DNSZone = provider, zone
 	}

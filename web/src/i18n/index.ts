@@ -249,6 +249,7 @@ export const NAMESPACES = [
   'restorePreview',
   'dbOverview',
   'previewDomain',
+  'lanDomain',
   'accessSetup',
   'appEmail',
 ] as const

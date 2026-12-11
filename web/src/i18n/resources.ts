@@ -122,6 +122,7 @@ import type deployContexts from '../locales/en/deployContexts.json'
 import type restorePreview from '../locales/en/restorePreview.json'
 import type dbOverview from '../locales/en/dbOverview.json'
 import type previewDomain from '../locales/en/previewDomain.json'
+import type lanDomain from '../locales/en/lanDomain.json'
 import type accessSetup from '../locales/en/accessSetup.json'
 import type appEmail from '../locales/en/appEmail.json'
 import type backups from '../locales/en/backups.json'
@@ -341,6 +342,7 @@ declare module 'i18next' {
       restorePreview: typeof restorePreview
       dbOverview: typeof dbOverview
       previewDomain: typeof previewDomain
+      lanDomain: typeof lanDomain
       accessSetup: typeof accessSetup
       appEmail: typeof appEmail
       backupPins: typeof backupPins

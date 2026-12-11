@@ -321,6 +321,8 @@ type Controller struct {
 	stableSleepRoutes func(context.Context) bool
 	// previewWildcard is read every pass so previews.domain changes apply without a restart; nil means off.
 	previewWildcard func(context.Context) PreviewWildcardState
+	// lanDomain is read every pass; nil or empty means off.
+	lanDomain func(context.Context) string
 	// fallbackCerts returns the ingress.fallback_certs mode; nil means eager.
 	fallbackCerts func(context.Context) string
 	// issueWildcardDNS reports whether a fallback host may order its certificate at creation; nil means yes.
@@ -667,6 +669,24 @@ func (c *Controller) previewWildcardFor(ctx context.Context, hasDNS bool) ingres
 		return ingress.PreviewWildcard{Domain: st.Domain, Keep: st.Keep, Hosts: st.Hosts}
 	}
 	return ingress.PreviewWildcard{}
+}
+
+// WithLANDomain supplies the live ingress.lan_domain value, resolved on each pass.
+func WithLANDomain(fn func(context.Context) string) Option {
+	return func(c *Controller) { c.lanDomain = fn }
+}
+
+// lanDomainFor returns the LAN domain, recording why no wildcard is requested when DNS-01 is not possible.
+func (c *Controller) lanDomainFor(ctx context.Context, hasDNS bool) string {
+	if c.lanDomain == nil {
+		return ""
+	}
+	domain := c.lanDomain(ctx)
+	if domain != "" && !hasDNS {
+		c.issues.note("*."+domain, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+			"DNS provider credential missing: names under the LAN domain need DNS-01 for a trusted certificate")
+	}
+	return domain
 }
 
 // WithFallbackCerts supplies the live ingress.fallback_certs mode, resolved on each pass.
@@ -1380,6 +1400,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		DNS01AllHosts:        c.dns01AllHostsOn(ctx),
 		PreviewWildcard:      c.previewWildcardFor(ctx, dnsProvider != nil),
 		DNS01Hosts:           c.perHostDNS01(ctx, claimedHosts),
+		LANDomain:            c.lanDomainFor(ctx, dnsProvider != nil),
 		TLSCertificates:      tlsCertOverrides,
 		RequestStats:         c.requestStats,
 		HostApps:             appHostOwners(claimedHosts),

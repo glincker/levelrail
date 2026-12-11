@@ -1516,6 +1516,9 @@ Endpoints for:
 | GET | /api/v1/certificates/ct-watch | AbilityRead | handleGetCTWatch |
 | POST | /api/v1/certificates/ct-watch/run | AbilityRoot | handleRunCTWatch |
 | GET | /api/v1/settings/cloudflare-tunnel/logs | AbilityRoot | handleCloudflareTunnelLogs |
+| GET | /api/v1/settings/ingress/lan | AbilityRead | handleGetLANDomain |
+| POST | /api/v1/settings/ingress/lan/setup | AbilityRoot | handleSetupLANDomain |
+| DELETE | /api/v1/settings/ingress/lan | AbilityRoot | handleDisableLANDomain |
 
 </Accordion>
 

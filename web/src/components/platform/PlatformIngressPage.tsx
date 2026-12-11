@@ -8,6 +8,7 @@ import { IngressEdgeCard } from '../IngressEdgeCard'
 import { IngressSettingsCard } from '../IngressSettingsCard'
 import { ReverseProxyGuideCard } from '../ReverseProxyGuideCard'
 import { PreviewDomainCard, PREVIEW_DOMAIN_ANCHOR } from './PreviewDomainCard'
+import { LanDomainCard, LAN_DOMAIN_ANCHOR } from './LanDomainCard'
 import { PlatformCardSection } from './PlatformCardSection'
 
 export function PlatformIngressPage() {
@@ -23,6 +24,9 @@ export function PlatformIngressPage() {
       </PlatformCardSection>
       <PlatformCardSection anchor={PREVIEW_DOMAIN_ANCHOR}>
         <PreviewDomainCard />
+      </PlatformCardSection>
+      <PlatformCardSection anchor={LAN_DOMAIN_ANCHOR}>
+        <LanDomainCard />
       </PlatformCardSection>
       <PlatformCardSection anchor={PLATFORM_ANCHORS.ddns}>
         <DdnsSettingsCard />

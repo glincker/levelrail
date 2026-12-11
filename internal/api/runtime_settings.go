@@ -249,6 +249,11 @@ func (rt *Router) handleResetRuntimeSetting(w http.ResponseWriter, r *http.Reque
 			return
 		}
 	}
+	// A reset skips the write guard, and would leave the wildcard record behind.
+	if key == runtimesettings.KeyIngressLANDomain {
+		writeJSON(w, http.StatusBadRequest, runtimeSettingError{Error: msgLANDomainManaged, Code: errCodeInvalidValue, Field: "value"})
+		return
+	}
 	before, err := rt.runtimeSettings.Get(r.Context(), key)
 	if err != nil {
 		rt.writeSettingError(w, "api: reset runtime setting", err)

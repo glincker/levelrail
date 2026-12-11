@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2765 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2768 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1243,6 +1243,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/settings/ingress/edge/trusted-proxies/apply-detected", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleApplyDetectedProxy", Description: "Is the one-click fix: it stores the trusted proxy value detection suggests for this very request, so the client never names it."},
 	{Method: "GET", Path: "/api/v1/settings/ingress/https", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetHTTPSStatus", Description: "Platform-level DNS check (ingress_settings.go): runDomainCheck against the platform's own PrimaryDomain instead of a per-app one. AbilityRoot, matching PUT /api/v1/settings/ingress just above: the result speaks directly to whether that endpoint's ACMEEnabled toggle can actually succeed."},
 	{Method: "POST", Path: "/api/v1/settings/ingress/https", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleEnableHTTPS", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/settings/ingress/lan", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleDisableLANDomain", Description: "Turns the LAN domain off and removes only the wildcard record Levelrail created."},
+	{Method: "GET", Path: "/api/v1/settings/ingress/lan", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetLANDomain", Description: "Reports the LAN domain, its address, wildcard record and certificate state."},
+	{Method: "POST", Path: "/api/v1/settings/ingress/lan/setup", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleSetupLANDomain", Description: "Previews or applies the LAN domain and its wildcard record."},
 	{Method: "DELETE", Path: "/api/v1/settings/route53-dns", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleDisconnectRoute53DNS", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/route53-dns", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetRoute53DNSSettings", Description: "Route53 DNS-01: a second, independent ACME DNS-01 provider, same tier as cloudflare-dns above."},
 	{Method: "PUT", Path: "/api/v1/settings/route53-dns", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleUpdateRoute53DNSSettings", Description: ""},
