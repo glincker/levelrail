@@ -105,7 +105,7 @@ func loadBackupMissingTarget(ctx context.Context, source BackupSource, r Rule) (
 		if cerr != nil {
 			return "", "", nil, fmt.Errorf("alerting: evaluate rule %q: load service volume backup schedule: %w", r.ID, cerr)
 		}
-		history, err = source.ListServiceVolumeBackupHistory(ctx, r.BackupServiceName, r.BackupVolumeName, backupMissingHistoryLookback, nil)
+		history, err = source.ListServiceVolumeBackupHistory(store.ScheduledBackupsOnly(ctx), r.BackupServiceName, r.BackupVolumeName, backupMissingHistoryLookback, nil)
 		if err != nil {
 			return "", "", nil, fmt.Errorf("alerting: evaluate rule %q: list service volume backup history: %w", r.ID, err)
 		}

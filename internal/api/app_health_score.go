@@ -302,7 +302,7 @@ func (rt *Router) healthScoreResilience(ctx context.Context, svc store.DesiredSe
 			continue
 		}
 
-		history, err := rt.serviceVolumeBackupHistory.ListServiceVolumeBackupHistory(ctx, svc.Name, vol.Name, 1, nil)
+		history, err := rt.serviceVolumeBackupHistory.ListServiceVolumeBackupHistory(store.ScheduledBackupsOnly(ctx), svc.Name, vol.Name, 1, nil)
 		if err != nil {
 			rt.logger.Warn("api: health score: list volume backup history failed", slog.String("app", svc.Name), slog.String("volume", vol.Name), slog.String("error", err.Error()))
 			continue

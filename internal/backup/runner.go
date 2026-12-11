@@ -199,7 +199,7 @@ func (r *Runner) runDumpAndUpload(ctx context.Context, databaseName, engine, con
 // instead of Dumper.Dump) and what identifies the row
 // (ServiceName/VolumeName/ResourceKind instead of DatabaseName).
 func (r *Runner) RunVolumeBackup(ctx context.Context, historyID, serviceName, volumeName, dockerVolumeName, targetID, sqlitePath string) error {
-	release, ok := r.locks().tryLock(serviceName, volumeName)
+	release, ok := r.locks().lock(ctx, serviceName, volumeName)
 	if !ok {
 		return r.recordVolumeBusy(ctx, historyID, serviceName, volumeName, targetID)
 	}

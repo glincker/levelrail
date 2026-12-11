@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
 )
@@ -46,6 +47,8 @@ func runAppVolumeBackupsScheduleSet(prog string, args []string, stdout, stderr i
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "app-volume-backups schedule set", "print the saved schedule as JSON to stdout and nothing else", stderr)
 	var targetID, cron, sqlitePath string
 	var retain, retainDays int
+	var continuous bool
+	fs.BoolVar(&continuous, "continuous", false, "also copy the SQLite database when it changed, so a restore loses up to N minutes of writes (needs --sqlite-path; --continuous=false turns it off)")
 	fs.StringVar(&targetID, "target", "", "backup target id to back up to (required)")
 	fs.StringVar(&cron, "cron", "", "standard 5-field cron expression: minute hour day-of-month month day-of-week (required)")
 	fs.IntVar(&retain, "retain", 0, "number of backups to keep (0: the server default, backups.schedule_retain_default)")
@@ -76,7 +79,15 @@ func runAppVolumeBackupsScheduleSet(prog string, args []string, stdout, stderr i
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	var continuousFlag *bool
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == "continuous" {
+			continuousFlag = &continuous
+		}
+	})
+
 	schedule, err := client.SetVolumeBackupSchedule(context.Background(), name, volume, setVolumeBackupScheduleRequest{
+		Continuous: continuousFlag,
 		TargetID:   targetID,
 		Schedule:   cron,
 		Retain:     retain,
@@ -91,6 +102,9 @@ func runAppVolumeBackupsScheduleSet(prog string, args []string, stdout, stderr i
 		suffix := ""
 		if schedule.SqlitePath != "" {
 			suffix = fmt.Sprintf(", sqlite path %q", schedule.SqlitePath)
+		}
+		if schedule.Continuous {
+			suffix += fmt.Sprintf(", short-interval copies on: a restore loses up to %d minutes of writes", (schedule.ContinuousIntervalSeconds+59)/60)
 		}
 		_, _ = fmt.Fprintf(stdout, "backup schedule %q set for %s/%s (target %s, retain %d, retain_days %d%s)\n", schedule.Schedule, name, volume, schedule.TargetID, schedule.Retain, schedule.RetainDays, suffix)
 	})

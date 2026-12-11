@@ -1619,6 +1619,12 @@ type VolumeBackupScheduleResource struct {
 	RetainDays  int    `json:"retain_days,omitempty"`
 	SqlitePath  string `json:"sqlite_path,omitempty"`
 	Paused      bool   `json:"paused,omitempty"`
+
+	Continuous                bool   `json:"continuous,omitempty"`
+	ContinuousIntervalSeconds int    `json:"continuous_interval_seconds,omitempty"`
+	ContinuousLastCopyAt      string `json:"continuous_last_copy_at,omitempty"`
+	ContinuousLastBytes       int64  `json:"continuous_last_bytes,omitempty"`
+	ContinuousLastError       string `json:"continuous_last_error,omitempty"`
 }
 
 // SetVolumeBackupScheduleRequest mirrors internal/api's
@@ -1629,6 +1635,7 @@ type SetVolumeBackupScheduleRequest struct {
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
 	SqlitePath string `json:"sqlite_path,omitempty"`
+	Continuous *bool  `json:"continuous,omitempty"`
 }
 
 // CloneRestoreResource mirrors internal/api's cloneRestoreResource

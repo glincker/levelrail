@@ -223,7 +223,7 @@ func volumeBackupNotice(ctx context.Context, src BackupSource, v VolumeRef, inte
 	if err != nil || cfg.BackupPaused || cfg.BackupSchedule == "" {
 		return "", err
 	}
-	history, err := src.ListServiceVolumeBackupHistory(ctx, v.App, v.Name, backupMissingHistoryLookback, nil)
+	history, err := src.ListServiceVolumeBackupHistory(store.ScheduledBackupsOnly(ctx), v.App, v.Name, backupMissingHistoryLookback, nil)
 	if err != nil || len(history) == 0 {
 		return "", err
 	}

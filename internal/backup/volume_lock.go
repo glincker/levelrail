@@ -18,13 +18,40 @@ var ErrVolumeBackupBusy = errors.New("another backup of this volume is running")
 // volumeLockSet is a per (service, volume) try-lock shared by the manual
 // trigger and the scheduler, since both call RunVolumeBackup on one Runner.
 type volumeLockSet struct {
-	mu   sync.Mutex
-	held map[string]struct{}
+	mu sync.Mutex
+	// held maps a locked volume to whether a short-interval copy holds it.
+	held map[string]bool
 }
 
 func volumeLockKey(service, volume string) string { return service + "\x00" + volume }
 
 func (l *volumeLockSet) tryLock(service, volume string) (release func(), ok bool) {
+	return l.acquire(service, volume, false)
+}
+
+const shortCopyPoll = 100 * time.Millisecond
+
+// lock is tryLock for a full backup: it waits out a short-interval copy instead of failing.
+func (l *volumeLockSet) lock(ctx context.Context, service, volume string) (release func(), ok bool) {
+	for {
+		if release, ok = l.acquire(service, volume, false); ok {
+			return release, true
+		}
+		l.mu.Lock()
+		short := l.held[volumeLockKey(service, volume)]
+		l.mu.Unlock()
+		if !short {
+			return nil, false
+		}
+		select {
+		case <-ctx.Done():
+			return nil, false
+		case <-time.After(shortCopyPoll):
+		}
+	}
+}
+
+func (l *volumeLockSet) acquire(service, volume string, short bool) (release func(), ok bool) {
 	k := volumeLockKey(service, volume)
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -32,9 +59,9 @@ func (l *volumeLockSet) tryLock(service, volume string) (release func(), ok bool
 		return nil, false
 	}
 	if l.held == nil {
-		l.held = map[string]struct{}{}
+		l.held = map[string]bool{}
 	}
-	l.held[k] = struct{}{}
+	l.held[k] = short
 	var once sync.Once
 	return func() {
 		once.Do(func() {
@@ -48,8 +75,8 @@ func (l *volumeLockSet) tryLock(service, volume string) (release func(), ok bool
 func (l *volumeLockSet) running(service, volume string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	_, busy := l.held[volumeLockKey(service, volume)]
-	return busy
+	short, busy := l.held[volumeLockKey(service, volume)]
+	return busy && !short
 }
 
 var runnerLocksMu sync.Mutex

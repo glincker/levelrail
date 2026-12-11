@@ -56,8 +56,8 @@ func (db *DB) HasPendingVolumeProtections(ctx context.Context) (bool, error) {
 // LastVolumeBackupStart is when a volume's newest backup attempt started; false if it never ran.
 func (db *DB) LastVolumeBackupStart(ctx context.Context, serviceName, volumeName string) (time.Time, bool, error) {
 	var at sql.NullString
-	err := db.QueryRowContext(ctx, `SELECT MAX(started_at) FROM backup_history WHERE resource_kind = ? AND service_name = ? AND volume_name = ?`,
-		BackupResourceKindVolume, serviceName, volumeName).Scan(&at)
+	err := db.QueryRowContext(ctx, `SELECT MAX(started_at) FROM backup_history WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND instr(object_key, ?) = 0`,
+		BackupResourceKindVolume, serviceName, volumeName, ContinuousCopyMarker).Scan(&at)
 	if err != nil {
 		return time.Time{}, false, fmt.Errorf("store: last volume backup of %q %q: %w", serviceName, volumeName, err)
 	}
