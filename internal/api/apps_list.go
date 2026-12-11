@@ -356,7 +356,7 @@ func (rt *Router) handleListApps(w http.ResponseWriter, r *http.Request) {
 		}
 		item := appListResource{
 			appResource:     resource,
-			Status:          withSleepStatus(summarizeAppConditions(conditions), sleepRows[s.Name].Sleeping),
+			Status:          withCause(withSleepStatus(summarizeAppConditions(conditions), sleepRows[s.Name].Sleeping)),
 			EnvironmentName: envNames[s.EnvironmentID],
 			ManagedByStack:  owners.of("App", "App/"+s.Name),
 			Description:     descriptions[s.Name],

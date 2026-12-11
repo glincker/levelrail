@@ -72,7 +72,9 @@ function actionsFor(
     switch (target.kind) {
       case 'app':
         return [
-          act('Restart', { kind: 'restart', app: target.name }, true),
+          item.fix
+            ? act(item.fix.label, { kind: 'path', to: item.fix.to }, true)
+            : act('Restart', { kind: 'restart', app: target.name }, true),
           act('Open logs', { kind: 'logs', app: target.name }),
         ]
       case 'deploy': {
@@ -141,7 +143,9 @@ function actionsFor(
 }
 
 function titleFor(item: AttentionItem): string {
-  return item.target.kind === 'app' ? `${item.title} is failing` : item.title
+  return item.target.kind === 'app' && !item.fix
+    ? `${item.title} is failing`
+    : item.title
 }
 
 export function attentionToSuggestions(

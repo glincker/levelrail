@@ -1,6 +1,9 @@
 package api
 
-import "github.com/glincker/levelrail/internal/reconcile"
+import (
+	"github.com/glincker/levelrail/internal/diagnose"
+	"github.com/glincker/levelrail/internal/reconcile"
+)
 
 // Mirrors web/src/lib/appStatus.ts summarizeAppStatus, so the labels and variants must be kept in sync.
 type appStatusSummary struct {
@@ -11,6 +14,38 @@ type appStatusSummary struct {
 	Message string `json:"message,omitempty"`
 	// Hint is the next step for a database that crash loops, omitted otherwise.
 	Hint string `json:"hint,omitempty"`
+	// Cause, Fix and FixTarget name the failure and the app page that fixes it, set on the app list only.
+	Cause     string `json:"cause,omitempty"`
+	Fix       string `json:"fix,omitempty"`
+	FixTarget string `json:"fix_target,omitempty"`
+}
+
+// withCause adds the plain cause and fix for a failing app.
+func withCause(s appStatusSummary) appStatusSummary {
+	if s.Variant != "destructive" {
+		return s
+	}
+	c := diagnose.ForCondition(s.Reason, s.Message)
+	s.Cause, s.Fix, s.FixTarget = c.Cause, c.FixLabel, c.FixTarget
+	return s
+}
+
+// firstFailing prefers Ready, so a side condition (they sort ahead of it) does not hide why the app is down.
+func firstFailing(conditions []reconcile.Condition) (reconcile.Condition, bool) {
+	var first reconcile.Condition
+	found := false
+	for _, c := range conditions {
+		if c.Status != reconcile.ConditionFalse {
+			continue
+		}
+		if c.Type == reconcile.ConditionTypeReady {
+			return c, true
+		}
+		if !found {
+			first, found = c, true
+		}
+	}
+	return first, found
 }
 
 // Mirrors summarizeAppStatus: any False wins, then all True means healthy, a never-built app is Not deployed, otherwise still reconciling.
@@ -23,11 +58,11 @@ func summarizeAppConditions(conditions []reconcile.Condition) appStatusSummary {
 			return appStatusSummary{Label: "Stopped", Variant: "muted"}
 		}
 	}
+	if c, ok := firstFailing(conditions); ok {
+		return appStatusSummary{Label: "Attention needed", Variant: "destructive", Reason: c.Reason, Message: c.Message}
+	}
 	allTrue := true
 	for _, c := range conditions {
-		if c.Status == reconcile.ConditionFalse {
-			return appStatusSummary{Label: "Attention needed", Variant: "destructive", Reason: c.Reason, Message: c.Message}
-		}
 		if c.Status != reconcile.ConditionTrue && !isOptionalFeatureUnconfigured(c) {
 			allTrue = false
 		}
