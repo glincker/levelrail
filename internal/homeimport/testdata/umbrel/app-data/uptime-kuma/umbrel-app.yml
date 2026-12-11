@@ -1,0 +1,11 @@
+manifestVersion: 1
+id: uptime-kuma
+category: networking
+name: Uptime Kuma
+version: "1.23.13"
+tagline: A fancy self-hosted monitoring tool
+port: 3001
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""

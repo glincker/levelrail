@@ -1,0 +1,21 @@
+name: homeassistant
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2024.8.3
+    network_mode: host
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+    environment:
+      TZ: $TZ
+    volumes:
+      - /DATA/AppData/$AppID/config:/config
+      - /mnt/disk1/ha-backups:/backups
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /run/dbus:/run/dbus:ro
+x-casaos:
+  main: homeassistant
+  title:
+    en_us: Home Assistant
+  port_map: "8123"

@@ -1,0 +1,55 @@
+name: jellyfin
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:10.9.11
+    container_name: jellyfin
+    restart: unless-stopped
+    environment:
+      - PUID=$PUID
+      - PGID=$PGID
+      - TZ=$TZ
+    ports:
+      - target: 8096
+        published: ${WEBUI_PORT:-8096}
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+      - type: bind
+        source: /DATA/Media
+        target: /media
+      - /DATA/AppData/$AppID/cache:/cache
+    devices:
+      - /dev/dri:/dev/dri
+    x-casaos:
+      envs:
+        - container: TZ
+          description:
+            en_us: Time zone
+      ports:
+        - container: "8096"
+          description:
+            en_us: WebUI port
+      volumes:
+        - container: /config
+          description:
+            en_us: Jellyfin configuration
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: jellyfin
+  author: CasaOS Team
+  category: Media
+  description:
+    en_us: The free software media system.
+  developer: Jellyfin
+  icon: https://example.invalid/jellyfin.png
+  tagline:
+    en_us: Stream your media
+  title:
+    en_us: Jellyfin
+  port_map: "8096"
+  index: /
+  scheme: http

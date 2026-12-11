@@ -1,0 +1,4 @@
+manifestVersion: 1
+id: bitcoin
+name: Bitcoin Node
+port: 8332

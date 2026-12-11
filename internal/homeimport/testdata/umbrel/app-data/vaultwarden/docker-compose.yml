@@ -1,0 +1,22 @@
+version: "3.7"
+services:
+  app_proxy:
+    environment:
+      APP_HOST: vaultwarden_server_1
+      APP_PORT: 80
+    depends_on:
+      - server
+  server:
+    image: vaultwarden/server:1.32.0
+    user: "1000:1000"
+    restart: on-failure
+    environment:
+      DOMAIN: https://${DEVICE_DOMAIN_NAME}
+      ADMIN_TOKEN: ${APP_PASSWORD}
+      SIGNUPS_ALLOWED: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+      - ${UMBREL_ROOT}/data/storage/downloads:/downloads
+    networks:
+      default:
+        ipv4_address: $APP_VAULTWARDEN_SERVER_IP

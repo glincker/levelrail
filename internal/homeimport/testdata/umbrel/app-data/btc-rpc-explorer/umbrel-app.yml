@@ -1,0 +1,6 @@
+manifestVersion: 1
+id: btc-rpc-explorer
+name: BTC RPC Explorer
+port: 3002
+dependencies:
+  - bitcoin
