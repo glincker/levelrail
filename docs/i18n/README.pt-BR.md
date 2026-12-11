@@ -27,7 +27,7 @@ HTTPS gratuito, bancos de dados gerenciados, ambientes de pré-visualização, r
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail: seu servidor, sua própria nuvem. Sites, aplicativos e bancos de dados em servidores que são seus" width="720"></picture></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="Levelrail: your server, own your cloud. levelrail.com going from night to day and back while an app deploys" width="720"></a></p>
 
 <p><b>Instale o servidor no Linux</b>, ou <a href="https://demo.levelrail.com">experimente a demo ao vivo</a>:</p>
 ```sh
@@ -516,8 +516,6 @@ Sim. Cole um token no [Cloudflare Tunnel](../../docs/cloudflare-tunnel.md) integ
 ### Funciona com Kubernetes e a nuvem?
 
 Ele pode usar clusters Kubernetes existentes como destinos de implantação e criar nós em contas de nuvem que você já tem. O [Status dos recursos](../../docs/feature-status.md) mostra a situação de cada recurso.
-
-<p align="center"><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_content=bottom"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="levelrail.com: your server, own your cloud" width="720"></a></p>
 
 ## Comunidade
 

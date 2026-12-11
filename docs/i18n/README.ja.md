@@ -27,7 +27,7 @@
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail：あなたのサーバー、あなた自身のクラウド。自分で所有するサーバーで Web サイト、アプリ、データベースを運用" width="720"></picture></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="Levelrail: your server, own your cloud. levelrail.com going from night to day and back while an app deploys" width="720"></a></p>
 
 <p><b>Linux にサーバーをインストール</b>、または<a href="https://demo.levelrail.com">ライブデモを試す</a>：</p>
 ```sh
@@ -514,8 +514,6 @@ Linux（amd64 または arm64、systemd）上で動き、コンテナには Dock
 ### Kubernetes やクラウドと連携できますか？
 
 既存の Kubernetes クラスターをデプロイ先として使い、すでにお持ちのクラウドアカウント上にノードを作成できます。各機能の状況は[機能ステータス](../../docs/feature-status.md)で確認できます。
-
-<p align="center"><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_content=bottom"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="levelrail.com: your server, own your cloud" width="720"></a></p>
 
 ## コミュニティ
 

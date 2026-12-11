@@ -27,7 +27,7 @@
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail：你的服务器，你自己的云。网站、应用和数据库都运行在你自己的服务器上" width="720"></picture></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="Levelrail: your server, own your cloud. levelrail.com going from night to day and back while an app deploys" width="720"></a></p>
 
 <p><b>在 Linux 上安装服务器</b>，或<a href="https://demo.levelrail.com">试用在线演示</a>：</p>
 ```sh
@@ -514,8 +514,6 @@ Linux（amd64 或 arm64，systemd），使用 Docker 或 Podman 运行容器。�
 ### 它能与 Kubernetes 和云配合使用吗？
 
 它可以把已有的 Kubernetes 集群用作部署目标，并在你已有的云账户上创建节点。每个功能的现状参见[功能状态](../../docs/feature-status.md)。
-
-<p align="center"><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_content=bottom"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="levelrail.com: your server, own your cloud" width="720"></a></p>
 
 ## 社区
 

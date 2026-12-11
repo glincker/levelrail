@@ -27,7 +27,7 @@ HTTPS gratuito, bases de datos gestionadas, entornos de vista previa, rollbacks 
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail: tu servidor, tu propia nube. Sitios web, aplicaciones y bases de datos en servidores que son tuyos" width="720"></picture></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="Levelrail: your server, own your cloud. levelrail.com going from night to day and back while an app deploys" width="720"></a></p>
 
 <p><b>Instala el servidor en Linux</b>, o <a href="https://demo.levelrail.com">prueba la demo en vivo</a>:</p>
 ```sh
@@ -516,8 +516,6 @@ Sí. Pega un token en el [Cloudflare Tunnel](../../docs/cloudflare-tunnel.md) in
 ### ¿Funciona con Kubernetes y la nube?
 
 Puede usar clústeres de Kubernetes existentes como destinos de despliegue y crear nodos en las cuentas de nube que ya tienes. [Estado de las funciones](../../docs/feature-status.md) muestra en qué punto está cada función.
-
-<p align="center"><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_content=bottom"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="levelrail.com: your server, own your cloud" width="720"></a></p>
 
 ## Comunidad
 

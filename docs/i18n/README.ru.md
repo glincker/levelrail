@@ -27,7 +27,7 @@
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail: ваш сервер, ваше собственное облако. Сайты, приложения и базы данных на ваших серверах" width="720"></picture></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="Levelrail: your server, own your cloud. levelrail.com going from night to day and back while an app deploys" width="720"></a></p>
 
 <p><b>Установите сервер в Linux</b> или <a href="https://demo.levelrail.com">откройте живое демо</a>:</p>
 ```sh
@@ -514,8 +514,6 @@ v1.x, стабильная и готовая к продакшену. Levelrail 
 ### Работает ли он с Kubernetes и облаками?
 
 Он может использовать существующие кластеры Kubernetes как цели деплоя и создавать узлы в уже имеющихся у вас облачных аккаунтах. [Статус функций](../../docs/feature-status.md) показывает, в каком состоянии каждая функция.
-
-<p align="center"><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_content=bottom"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="levelrail.com: your server, own your cloud" width="720"></a></p>
 
 ## Сообщество
 
