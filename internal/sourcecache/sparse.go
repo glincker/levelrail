@@ -238,7 +238,7 @@ func (c *Cache) SparseCheckout(ctx context.Context, repoURL, branch, subPath, to
 	// A minimal env keeps server settings and secrets out of the git child.
 	env := []string{"PATH=" + os.Getenv("PATH"), "HOME=" + home, "XDG_CONFIG_HOME=" + home, "GIT_TERMINAL_PROMPT=0", "GIT_ALLOW_PROTOCOL=" + sparseProtocols, "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_SYSTEM=/dev/null"}
 	if token != "" {
-		basic := base64.StdEncoding.EncodeToString([]byte("x-access-token:" + token))
+		basic := base64.StdEncoding.EncodeToString([]byte(TokenUsername(repoURL) + ":" + token))
 		env = append(env, "GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=http.extraHeader", "GIT_CONFIG_VALUE_0=Authorization: Basic "+basic)
 	}
 	pre := []string{"-c", "http.followRedirects=false"}

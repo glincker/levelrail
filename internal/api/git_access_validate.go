@@ -24,6 +24,7 @@ const (
 
 	gitAuthDeployToken = "deploy_token"
 	gitAuthGitHubApp   = "github_app"
+	gitAuthConnection  = "git_connection"
 	gitAuthNone        = "none"
 
 	gitFixBadRepoURL    = "bad_repo_url"
@@ -123,6 +124,9 @@ func (rt *Router) gitAccessCredential(ctx context.Context, name, repoURL string)
 	if t := rt.storedGitSourceToken(ctx, name, repoURL); t != "" {
 		return t, gitAuthDeployToken
 	}
+	if t := rt.connectionCloneToken(ctx, name, repoURL); t != "" {
+		return t, gitAuthConnection
+	}
 	if t := rt.tokenForRepo(ctx, name, repoURL, gitHubAppTokenAllowed(ctx)); t != "" {
 		return t, gitAuthGitHubApp
 	}
@@ -133,6 +137,8 @@ func gitCredentialDetail(kind string) string {
 	switch kind {
 	case gitAuthDeployToken:
 		return "a stored deploy token is used"
+	case gitAuthConnection:
+		return "the connected git account is used"
 	case gitAuthGitHubApp:
 		return "the connected GitHub App is used"
 	}

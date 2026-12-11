@@ -11,9 +11,13 @@ import (
 	"path"
 	"strings"
 
+	"github.com/go-git/go-git/v5/plumbing/transport"
+	githttp "github.com/go-git/go-git/v5/plumbing/transport/http"
+
 	"github.com/glincker/levelrail/internal/defparse"
 	"github.com/glincker/levelrail/internal/gitprovider"
 	"github.com/glincker/levelrail/internal/repolayout"
+	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -25,7 +29,11 @@ type repoLayoutSourceFunc func(ctx context.Context, repoURL, branch, token strin
 func defaultRepoLayoutSource(ctx context.Context, repoURL, branch, token string, hosts repolayout.Hosts) (repolayout.Source, error) {
 	src, err := repolayout.NewAPISource(gitprovider.NewGuardedClient(), repoURL, branch, token, hosts)
 	if errors.Is(err, repolayout.ErrUnsupportedHost) {
-		return repolayout.NewCloneSource(ctx, repoURL, branch, token)
+		var auth transport.AuthMethod
+		if token != "" {
+			auth = &githttp.BasicAuth{Username: sourcecache.TokenUsername(repoURL), Password: token}
+		}
+		return repolayout.NewCloneSourceAuth(ctx, repoURL, branch, auth)
 	}
 	return src, err
 }

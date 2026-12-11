@@ -1,6 +1,6 @@
 <!-- translated-from: README.md blob:48baeaaf4b63571f3d96167d750b7fb17b73c1af lang:ja -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail：オープンソースのセルフホスト型 PaaS、Vercel と Coolify の代替</h3>
 <p><strong>自分のサーバー上に、自分だけのクラウドを。アプリ、データベース、AI ツールを git push 一回で公開できます。</strong><br>
 無料の HTTPS、マネージドデータベース、プレビュー環境、ロールバック、660+ のワンクリックアプリを、1 つの Go 製バイナリで。</p>
@@ -27,7 +27,7 @@
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail：あなたのサーバー、あなた自身のクラウド。自分で所有するサーバーで Web サイト、アプリ、データベースを運用" width="720"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail：あなたのサーバー、あなた自身のクラウド。自分で所有するサーバーで Web サイト、アプリ、データベースを運用" width="720"></a></p>
 
 <p><b>Linux にサーバーをインストール</b>、または<a href="https://demo.levelrail.com">ライブデモを試す</a>：</p>
 ```sh
@@ -40,20 +40,20 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 ## ダッシュボードをひと目で
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/carousel-dark.webp"><img src="../../docs/assets/readme/carousel-light.webp" alt="Levelrail ダッシュボードのツアー：ダッシュボード、ライブデプロイログ、データベース、ブランチ、SQL コンソール、スキーママップ" width="680"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Levelrail ダッシュボードのツアー：ダッシュボード、ライブデプロイログ、データベース、ブランチ、SQL コンソール、スキーママップ" width="680"></picture></p>
 
 <table>
   <tr>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="../../docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Levelrail ダッシュボード：どこからでもデプロイ" width="100%"></picture></a><br />
+      <a href="../../docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Levelrail ダッシュボード：どこからでもデプロイ" width="100%"></picture></a><br />
       <strong>どこからでもデプロイ</strong><br />リポジトリ、テンプレート、イメージ、フォルダーから。
     </td>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-app-metrics-dark.webp"><img src="../../docs/assets/readme/gallery-app-metrics-light.webp" alt="Levelrail ダッシュボード：ライブメトリクスを標準搭載" width="100%"></picture></a><br />
+      <a href="../../docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-app-metrics-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-app-metrics-light.webp" alt="Levelrail ダッシュボード：ライブメトリクスを標準搭載" width="100%"></picture></a><br />
       <strong>ライブメトリクスを標準搭載</strong><br />CPU、メモリ、ネットワーク、ディスクを、デプロイの印付きで表示。
     </td>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-domains-list-dark.webp"><img src="../../docs/assets/readme/gallery-domains-list-light.webp" alt="Levelrail ダッシュボード：HTTPS 対応のドメイン" width="100%"></picture></a><br />
+      <a href="../../docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-domains-list-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-domains-list-light.webp" alt="Levelrail ダッシュボード：HTTPS 対応のドメイン" width="100%"></picture></a><br />
       <strong>HTTPS 対応のドメイン</strong><br />証明書の発行と更新は自動です。
     </td>
   </tr>
@@ -64,7 +64,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail は、アプリ、データベース、AI ツール、ドメインのための、あなた自身のセルフホスティングプラットフォームです。</strong><br />
 サーバーにインストールし、<code>git push</code> するかワンクリックアプリを選ぶだけで、HTTPS で公開されます。オープンソースの Go 製単一バイナリ（Apache 2.0）を、ダッシュボード、CLI、API、Terraform、MCP から操作できます。</p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme-stats-ja-dark.svg"><img src="../../docs/assets/readme-stats-ja-light.svg" alt="660+ のワンクリックアプリ、13 のデータベースエンジン、259 の MCP ツール、アイドル時 223 MB の RAM、スリープから 1.2 秒で復帰、1 ユーザーあたり $0" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-ja-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-ja-light.svg" alt="660+ のワンクリックアプリ、13 のデータベースエンジン、259 の MCP ツール、アイドル時 223 MB の RAM、スリープから 1.2 秒で復帰、1 ユーザーあたり $0" width="100%"></picture>
 
 <table>
   <tr>
@@ -266,7 +266,7 @@ macOS では `sha256sum -c -` の代わりに `shasum -a 256 -c -` を使いま�
 
 <table>
   <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-branches.png"><img src="../../docs/assets/screenshots/database-branches-light.png" alt="データマスキングルール付きの Postgres データベースブランチ" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-branches.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-branches-light.png" alt="データマスキングルール付きの Postgres データベースブランチ" width="100%"></picture></a></td>
     <td width="40%" align="center">
       <h3>プルリクエストごとにデータベースのコピーを</h3>
       <p>Postgres をブランチし、メールアドレスや名前をマスクして、実データに近い形のデータでテストしたら、破棄できます。</p>
@@ -279,10 +279,10 @@ macOS では `sha256sum -c -` の代わりに `shasum -a 256 -c -` を使いま�
       <p>すべてのステップの時間が計測され、シークレットはスキャンされ、最後に正常だったイメージはロールバック用に固定されます。</p>
       <a href="../../docs/deploy-safety.md">安全なデプロイを見る</a>
     </td>
-    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/deploy-live-log.png"><img src="../../docs/assets/screenshots/deploy-live-log-light.png" alt="アプリが 39 秒で公開されたことと、ロールバックボタンを表示するデプロイログ" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/deploy-live-log.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/deploy-live-log-light.png" alt="アプリが 39 秒で公開されたことと、ロールバックボタンを表示するデプロイログ" width="100%"></picture></a></td>
   </tr>
   <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-schema-map.png"><img src="../../docs/assets/screenshots/database-schema-map-light.png" alt="データベースのテーブルとリレーションを可視化したマップ" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-schema-map.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-schema-map-light.png" alt="データベースのテーブルとリレーションを可視化したマップ" width="100%"></picture></a></td>
     <td width="40%" align="center">
       <h3>データベースをマップ表示して、クエリも実行</h3>
       <p>スキーママップと SQL エディターを同じダッシュボードに搭載。追加のツールをインストールする必要はありません。</p>

@@ -48,12 +48,14 @@ func (rt *Router) handleListGitConnectionBranches(w http.ResponseWriter, r *http
 // the picked repository becomes the app's git source, the webhook is
 // registered through the same connection, and the source records which
 // connection it came from.
-//
-// Known gap: no deploy token is set from this path, so a private repository
-// builds only once a token is pasted into the app's git-source card.
+// Clones and branch polls then use that connection's token (connectionCloneToken).
 func (rt *Router) handleUseGitConnectionRepoAsSource(w http.ResponseWriter, r *http.Request) {
 	if rt.gitSourceSecrets == nil {
 		writeError(w, http.StatusNotImplemented, "git sources are not configured on this control plane (no master key set)")
+		return
+	}
+	if !gitHubAppTokenAllowed(r.Context()) {
+		writeError(w, http.StatusForbidden, gitConnAdminOnly)
 		return
 	}
 	req, buildType, triggerMode, ok := rt.decodeUseAsSourceRequest(w, r, "api: use git connection repo as source")
