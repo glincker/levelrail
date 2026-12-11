@@ -923,6 +923,7 @@ nodes.protected_taint_keys
 nodes.scale_in
 nodes.scale_in_idle_minutes
 nodes.stale_route_max_age
+nodes.wake_udp_port
 observability.hardware_disk_bad_sectors_warn
 observability.hardware_disk_temp_warn_celsius
 observability.hardware_nvme_media_errors_warn

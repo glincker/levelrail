@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2802 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2805 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1333,6 +1333,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/nodes/{id}/thresholds", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSetNodeThresholds", Description: ""},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/timeline", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleNodeTimeline", Description: "Health timeline, doctor checks and fleet version skew (node_insight.go)."},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/uncordon", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleUncordonNode", Description: ""},
+	{Method: "GET", Path: "/api/v1/nodes/{id}/wake", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeWake", Description: "Reports a node's wake target, its last wake and when it came up."},
+	{Method: "POST", Path: "/api/v1/nodes/{id}/wake", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleWakeNode", Description: "Sends one Wake on LAN packet from the control plane's network."},
+	{Method: "PUT", Path: "/api/v1/nodes/{id}/wake", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSetNodeWake", Description: "Saves the MAC address and LAN broadcast address used to wake a node."},
 	{Method: "PUT", Path: "/api/v1/nodes/{id}/workloads", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSetNodeWorkloads", Description: ""},
 	{Method: "GET", Path: "/.well-known/jwks.json", Ability: "Public", Group: "Other", Handler: "handleOIDCJWKS", Description: ""},
 	{Method: "GET", Path: "/.well-known/oauth-authorization-server", Ability: "Public", Group: "Other", Handler: "handleMCPAuthServerMetadata", Description: ""},

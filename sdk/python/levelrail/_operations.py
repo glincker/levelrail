@@ -1223,6 +1223,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetNodeTaints": Operation("GET", "/api/v1/nodes/{id}/taints", False, False),
     "handleGetNodeThresholds": Operation("GET", "/api/v1/nodes/{id}/thresholds", False, False),
     "handleGetNodeTrust": Operation("GET", "/api/v1/nodes/{id}/security", False, False),
+    "handleGetNodeWake": Operation("GET", "/api/v1/nodes/{id}/wake", False, False),
     "handleGetOAuthSSOPolicy": Operation("GET", "/api/v1/sso/oidc/{provider}", False, False),
     "handleGetObjectStorageSettings": Operation("GET", "/api/v1/settings/object-storage", False, False),
     "handleGetObservabilitySettings": Operation("GET", "/api/v1/settings/observability", False, False),
@@ -2500,6 +2501,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleSetNodeRegion": Operation("PUT", "/api/v1/nodes/{id}/region", True, False),
     "handleSetNodeTaints": Operation("PUT", "/api/v1/nodes/{id}/taints", True, False),
     "handleSetNodeThresholds": Operation("PUT", "/api/v1/nodes/{id}/thresholds", True, False),
+    "handleSetNodeWake": Operation("PUT", "/api/v1/nodes/{id}/wake", True, False),
     "handleSetNodeWorkloads": Operation("PUT", "/api/v1/nodes/{id}/workloads", True, False),
     "handleSetOrganizationEnv": Operation("PUT", "/api/v1/organizations/{id}/env", True, False),
     "handleSetOrganizationEnvSecret": Operation("PUT", "/api/v1/organizations/{id}/env/secrets/{key}", True, False),
@@ -2809,5 +2811,6 @@ OPERATIONS: Dict[str, Operation] = {
     "handleWakeDatabase": Operation("POST", "/api/v1/databases/{name}/sleep/wake", True, False),
     "handleWakeHook": Operation("GET", "/api/v1/hooks/wake", False, False),
     "handleWakeModel": Operation("POST", "/api/v1/models/{name}/wake", True, False),
+    "handleWakeNode": Operation("POST", "/api/v1/nodes/{id}/wake", True, False),
     "handleWhoami": Operation("GET", "/api/v1/auth/whoami", False, False),
 }

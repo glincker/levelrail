@@ -99,6 +99,7 @@ import (
 	"github.com/glincker/levelrail/internal/search"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/sourcecache"
+	"github.com/glincker/levelrail/internal/wakeonlan"
 	"log/slog"
 	"net"
 	"net/http"
@@ -684,6 +685,8 @@ type Router struct {
 	backupRunner                 BackupRunner       // nil is valid: POST /api/v1/databases/{name}/backups returns 501, same shape as backupSecrets above
 	backupDownloader             BackupDownloader   // nil is valid: GET .../backups/{historyId}/download returns 501, same shape as backupRunner above
 	restorePointBootOnce         sync.Once
+	nodeWake                     NodeWakeStore // nil is valid: the wake routes return 501
+	wakeDial                     wakeonlan.Dialer
 	projectRestorePoints         ProjectRestorePointStore                                                            // nil is valid: the restore point routes return 501
 	predeploySnapshots           PredeploySnapshotStore                                                              // nil is valid: the snapshot routes return 501 and deploys skip the snapshot step
 	backupDeleter                BackupDeleter                                                                       // nil is valid: DELETE .../backups/{historyId} returns 501, same shape as backupDownloader above
@@ -1118,6 +1121,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	rt := &Router{
 		predeploySnapshots:          predeployStoreOf(s),
 		projectRestorePoints:        projectRestorePointStoreOf(s),
+		nodeWake:                    nodeWakeStoreOf(s),
 		cloudConnRows:               cloudConnStoreOf(s),
 		k8sClusterRows:              k8sClusterStoreOf(s),
 		k8sDeploymentRows:           k8sDeploymentStoreOf(s),

@@ -1613,6 +1613,8 @@ export function createResources(op: Bind) {
       getNodeThresholds: op("handleGetNodeThresholds"),
       /** Trust panel (node_trust.go): what was verified and when. Requires `root`. GET /api/v1/nodes/{id}/security */
       getNodeTrust: op("handleGetNodeTrust"),
+      /** Reports a node's wake target, its last wake and when it came up. Requires `root`. GET /api/v1/nodes/{id}/wake */
+      getNodeWake: op("handleGetNodeWake"),
       /** Lists the agent CA (root only) and every visible node certificate with expiry and renewal state, soonest ex... Requires `root`. GET /api/v1/nodes/certificates */
       listNodeCertificates: op("handleListNodeCertificates"),
       /** List Node Cleanup Runs Requires `root`. GET /api/v1/nodes/{id}/cleanup-runs */
@@ -1701,10 +1703,14 @@ export function createResources(op: Bind) {
       setNodeTaints: op("handleSetNodeTaints"),
       /** Set Node Thresholds Requires `root`. PUT /api/v1/nodes/{id}/thresholds */
       setNodeThresholds: op("handleSetNodeThresholds"),
+      /** Saves the MAC address and LAN broadcast address used to wake a node. Requires `root`. PUT /api/v1/nodes/{id}/wake */
+      setNodeWake: op("handleSetNodeWake"),
       /** Set Node Workloads Requires `root`. PUT /api/v1/nodes/{id}/workloads */
       setNodeWorkloads: op("handleSetNodeWorkloads"),
       /** Uncordon Node Requires `root`. POST /api/v1/nodes/{id}/uncordon */
       uncordonNode: op("handleUncordonNode"),
+      /** Sends one Wake on LAN packet from the control plane's network. Requires `root`. POST /api/v1/nodes/{id}/wake */
+      wakeNode: op("handleWakeNode"),
     },
     tokens: {
       /** Bulk revoke is session only like the single revoke; prune deletes rows so it is AbilityRoot. Requires `session`. POST /api/v1/tokens/bulk-revoke */

@@ -28,6 +28,9 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	// every other node route above.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/health", rt.requireAbility(AbilityRoot, rt.handleGetNodeHealth))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/cordon", rt.requireAbility(AbilityRoot, rt.handleCordonNode))
+	mux.HandleFunc("GET /api/v1/nodes/{id}/wake", rt.requireAbility(AbilityRoot, rt.handleGetNodeWake))
+	mux.HandleFunc("PUT /api/v1/nodes/{id}/wake", rt.requireAbility(AbilityRoot, rt.handleSetNodeWake))
+	mux.HandleFunc("POST /api/v1/nodes/{id}/wake", rt.requireAbility(AbilityRoot, rt.idempotent(rt.handleWakeNode)))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/uncordon", rt.requireAbility(AbilityRoot, rt.handleUncordonNode))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/drain", rt.requireAbility(AbilityRoot, rt.handleDrainNode))
 	// Read, not root: rows are filtered by the caller's app and database policies; org tenants get 403.

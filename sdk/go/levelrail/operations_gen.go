@@ -1215,6 +1215,7 @@ var Operations = map[string]Operation{
 	"handleGetNodeTaints":                      {Method: "GET", Path: "/api/v1/nodes/{id}/taints", HasBody: false, Stream: false},
 	"handleGetNodeThresholds":                  {Method: "GET", Path: "/api/v1/nodes/{id}/thresholds", HasBody: false, Stream: false},
 	"handleGetNodeTrust":                       {Method: "GET", Path: "/api/v1/nodes/{id}/security", HasBody: false, Stream: false},
+	"handleGetNodeWake":                        {Method: "GET", Path: "/api/v1/nodes/{id}/wake", HasBody: false, Stream: false},
 	"handleGetOAuthSSOPolicy":                  {Method: "GET", Path: "/api/v1/sso/oidc/{provider}", HasBody: false, Stream: false},
 	"handleGetObjectStorageSettings":           {Method: "GET", Path: "/api/v1/settings/object-storage", HasBody: false, Stream: false},
 	"handleGetObservabilitySettings":           {Method: "GET", Path: "/api/v1/settings/observability", HasBody: false, Stream: false},
@@ -2492,6 +2493,7 @@ var Operations = map[string]Operation{
 	"handleSetNodeRegion":                      {Method: "PUT", Path: "/api/v1/nodes/{id}/region", HasBody: true, Stream: false},
 	"handleSetNodeTaints":                      {Method: "PUT", Path: "/api/v1/nodes/{id}/taints", HasBody: true, Stream: false},
 	"handleSetNodeThresholds":                  {Method: "PUT", Path: "/api/v1/nodes/{id}/thresholds", HasBody: true, Stream: false},
+	"handleSetNodeWake":                        {Method: "PUT", Path: "/api/v1/nodes/{id}/wake", HasBody: true, Stream: false},
 	"handleSetNodeWorkloads":                   {Method: "PUT", Path: "/api/v1/nodes/{id}/workloads", HasBody: true, Stream: false},
 	"handleSetOrganizationEnv":                 {Method: "PUT", Path: "/api/v1/organizations/{id}/env", HasBody: true, Stream: false},
 	"handleSetOrganizationEnvSecret":           {Method: "PUT", Path: "/api/v1/organizations/{id}/env/secrets/{key}", HasBody: true, Stream: false},
@@ -2801,5 +2803,6 @@ var Operations = map[string]Operation{
 	"handleWakeDatabase":                       {Method: "POST", Path: "/api/v1/databases/{name}/sleep/wake", HasBody: true, Stream: false},
 	"handleWakeHook":                           {Method: "GET", Path: "/api/v1/hooks/wake", HasBody: false, Stream: false},
 	"handleWakeModel":                          {Method: "POST", Path: "/api/v1/models/{name}/wake", HasBody: true, Stream: false},
+	"handleWakeNode":                           {Method: "POST", Path: "/api/v1/nodes/{id}/wake", HasBody: true, Stream: false},
 	"handleWhoami":                             {Method: "GET", Path: "/api/v1/auth/whoami", HasBody: false, Stream: false},
 }

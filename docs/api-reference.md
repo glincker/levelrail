@@ -1389,6 +1389,9 @@ Endpoints for:
 | GET | /api/v1/nodes/{id}/ssh-host-key | AbilityRoot | handleGetNodeSSHHostKey |
 | POST | /api/v1/nodes/{id}/ssh-host-key/accept | AbilityRoot | handleAcceptNodeSSHHostKey |
 | POST | /api/v1/nodes/{id}/release | AbilityRoot | handleReleaseNode |
+| GET | /api/v1/nodes/{id}/wake | AbilityRoot | handleGetNodeWake |
+| PUT | /api/v1/nodes/{id}/wake | AbilityRoot | handleSetNodeWake |
+| POST | /api/v1/nodes/{id}/wake | AbilityRoot | handleWakeNode |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 

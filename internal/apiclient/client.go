@@ -5597,3 +5597,35 @@ type GitHubAppPendingInstallationResource struct {
 	AccountLogin   string `json:"account_login"`
 	AccountType    string `json:"account_type"`
 }
+
+// NodeWakeResource is GET /api/v1/nodes/{id}/wake.
+type NodeWakeResource struct {
+	NodeID     string `json:"node_id"`
+	MAC        string `json:"mac"`
+	Broadcast  string `json:"broadcast,omitempty"`
+	LastWakeAt string `json:"last_wake_at,omitempty"`
+	CameUpAt   string `json:"came_up_at,omitempty"`
+	Configured bool   `json:"configured"`
+	Online     bool   `json:"online"`
+}
+
+// GetNodeWake calls GET /api/v1/nodes/{id}/wake.
+func (c *Client) GetNodeWake(ctx context.Context, id string) (NodeWakeResource, error) {
+	var out NodeWakeResource
+	err := c.do(ctx, http.MethodGet, nodePath(id)+"/wake", nil, &out)
+	return out, err
+}
+
+// SetNodeWake calls PUT /api/v1/nodes/{id}/wake; an empty mac removes the settings.
+func (c *Client) SetNodeWake(ctx context.Context, id, mac, broadcast string) (NodeWakeResource, error) {
+	var out NodeWakeResource
+	err := c.do(ctx, http.MethodPut, nodePath(id)+"/wake", map[string]string{"mac": mac, "broadcast": broadcast}, &out)
+	return out, err
+}
+
+// WakeNode calls POST /api/v1/nodes/{id}/wake.
+func (c *Client) WakeNode(ctx context.Context, id string) (NodeWakeResource, error) {
+	var out NodeWakeResource
+	err := c.do(ctx, http.MethodPost, nodePath(id)+"/wake", nil, &out)
+	return out, err
+}
