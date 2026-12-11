@@ -257,5 +257,11 @@
     "hint": "Gilt für ab jetzt erstellte Vorschauen. Entfernen Sie einen Namen, um ihn wieder zu kopieren.",
     "current": "Derzeit ausgeschlossen:",
     "none": "Jede Variable wird in neue Vorschauen kopiert."
+  },
+  "drop": {
+    "hint": "Ziehen Sie eine Env-Datei auf diese Karte, um ihre Variablen vor dem Speichern zu prüfen.",
+    "release": "Loslassen, um die Variablen in dieser Datei zu prüfen.",
+    "tooLarge": "Diese Datei ist zu groß für den Import.",
+    "noVariables": "In dieser Datei wurden keine Variablen gefunden."
   }
 }

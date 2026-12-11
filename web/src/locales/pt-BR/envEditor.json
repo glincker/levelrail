@@ -258,5 +258,11 @@
     "hint": "Vale para prévias criadas a partir de agora. Remova um nome para copiá-lo novamente.",
     "current": "Excluídas agora:",
     "none": "Todas as variáveis são copiadas para novas prévias."
+  },
+  "drop": {
+    "hint": "Arraste um arquivo de ambiente para este cartão para revisar suas variáveis antes de salvar.",
+    "release": "Solte para revisar as variáveis deste arquivo.",
+    "tooLarge": "Esse arquivo é grande demais para importar.",
+    "noVariables": "Nenhuma variável encontrada nesse arquivo."
   }
 }

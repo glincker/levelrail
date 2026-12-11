@@ -732,6 +732,15 @@
     "download": "下载文件",
     "staticHint": "这是静态站点,流水线会用 Levelrail CLI 发布构建后的文件夹,不会构建镜像。"
   },
+  "approvalPrompt": {
+    "title": "部署审批",
+    "checking": "正在加载请求...",
+    "loadError": "无法加载此请求。你可能没有访问权限。",
+    "decided": "此请求已处理或已过期。",
+    "body": "由 {{name}} 发起。在你选择之前不会有任何变更。",
+    "later": "稍后",
+    "close": "关闭"
+  },
   "approvalBanner": {
     "approved": "已批准:{{app}} 现在指向 {{image}}。",
     "approveError": "无法批准。",

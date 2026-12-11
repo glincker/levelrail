@@ -738,6 +738,15 @@
     "download": "Datei herunterladen",
     "staticHint": "Das ist eine statische Website, daher veröffentlicht die Pipeline deinen gebauten Ordner mit der Levelrail-CLI. Es wird kein Image gebaut."
   },
+  "approvalPrompt": {
+    "title": "Deployment-Freigabe",
+    "checking": "Anfrage wird geladen...",
+    "loadError": "Die Anfrage konnte nicht geladen werden. Möglicherweise fehlt Ihnen der Zugriff.",
+    "decided": "Über diese Anfrage wurde bereits entschieden oder sie ist abgelaufen.",
+    "body": "Angefragt von {{name}}. Erst Ihre Auswahl ändert etwas.",
+    "later": "Später",
+    "close": "Schließen"
+  },
   "approvalBanner": {
     "approved": "Genehmigt: {{app}} zielt jetzt auf {{image}}.",
     "approveError": "Genehmigung nicht möglich.",

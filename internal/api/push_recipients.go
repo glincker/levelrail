@@ -12,6 +12,7 @@ type PushRecipientStore interface {
 	GetUserByID(ctx context.Context, id string) (*store.User, error)
 	UserTeamRoles(ctx context.Context, userID string) (map[string]string, error)
 	OwnerOfApp(ctx context.Context, name string) (*store.ResourceOwner, error)
+	OwnerOfDatabase(ctx context.Context, name string) (*store.ResourceOwner, error)
 }
 
 // PushRecipients decides who receives a browser push, using the same team
@@ -34,12 +35,29 @@ func (p *PushRecipients) AllowPush(ctx context.Context, userID string, audience 
 	if audience.UserID != "" && audience.UserID != userID {
 		return false
 	}
+	if audience.ExcludeUserID != "" && audience.ExcludeUserID == userID {
+		return false
+	}
 	if audience.RootOnly && scope != nil {
 		return false
 	}
 	var owner *store.ResourceOwner
 	if audience.AppName != "" {
-		if owner, err = p.db.OwnerOfApp(ctx, audience.AppName); err != nil {
+		lookup := p.db.OwnerOfApp
+		if audience.Database {
+			lookup = p.db.OwnerOfDatabase
+		}
+		if owner, err = lookup(ctx, audience.AppName); err != nil {
+			return false
+		}
+	}
+	if audience.DeployOnly && owner == nil {
+		return false
+	}
+	// The decide gate resolves a database move by app name, so that role has to pass too.
+	if audience.DeployOnly && audience.Database {
+		gate, err := p.db.OwnerOfApp(ctx, audience.AppName)
+		if err != nil || !store.TeamRoleAtLeast(scope.roleFor(gate), store.TeamRoleAdmin) {
 			return false
 		}
 	}
@@ -53,8 +71,12 @@ func (p *PushRecipients) AllowPush(ctx context.Context, userID string, audience 
 		return false
 	}
 	role := scope.roleFor(owner)
-	if role == "" || !hasAbility(capAbilities(user.Abilities, owner.TeamID, role), AbilityRead) {
+	need := AbilityRead
+	if audience.DeployOnly {
+		need = AbilityDeploy
+	}
+	if role == "" || !hasAbility(capAbilities(user.Abilities, owner.TeamID, role), need) {
 		return false
 	}
-	return !audience.AdminOnly || scope == nil || store.TeamRoleAtLeast(role, store.TeamRoleAdmin)
+	return (!audience.AdminOnly && !audience.DeployOnly) || scope == nil || store.TeamRoleAtLeast(role, store.TeamRoleAdmin)
 }

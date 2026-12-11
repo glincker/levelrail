@@ -126,7 +126,13 @@
     },
     "method": "これらの数値の測定方法",
     "chart": {
-      "aria": "{{title}}、同時実行数ごとの1秒あたりのリクエスト数: {{summary}}"
+      "aria": "{{title}}、同時実行数ごとの1秒あたりのリクエスト数: {{summary}}",
+      "concurrency": "同時実行数",
+      "latency": "レイテンシ (ms)、{{axis}}別",
+      "latencyAria": "{{title}}、ステップごとのレイテンシ・パーセンタイル: {{summary}}",
+      "offeredRate": "想定レート (req/s)",
+      "rateAria": "{{title}}、想定レート別の毎秒リクエスト数: {{summary}}",
+      "throughput": "スループット (req/s)、{{axis}}別"
     },
     "compare": {
       "title": "比較",
@@ -152,6 +158,7 @@
       "confirm": "実行を削除"
     },
     "deleted": "実行を削除しました",
-    "deleteFailed": "実行を削除できませんでした"
+    "deleteFailed": "実行を削除できませんでした",
+    "allNumbers": "すべての数値"
   }
 }

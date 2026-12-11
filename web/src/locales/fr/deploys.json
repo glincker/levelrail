@@ -744,6 +744,15 @@
     "download": "Télécharger le fichier",
     "staticHint": "C'est un site statique : le pipeline publie votre dossier construit avec la CLI Levelrail. Aucune image n'est construite."
   },
+  "approvalPrompt": {
+    "title": "Approbation de déploiement",
+    "checking": "Chargement de la demande...",
+    "loadError": "Impossible de charger cette demande. Vous n'y avez peut-être pas accès.",
+    "decided": "Cette demande a déjà été traitée ou a expiré.",
+    "body": "Demandé par {{name}}. Rien ne change avant votre choix.",
+    "later": "Plus tard",
+    "close": "Fermer"
+  },
   "approvalBanner": {
     "approved": "Approuvé : {{app}} cible désormais {{image}}.",
     "approveError": "Impossible d'approuver.",

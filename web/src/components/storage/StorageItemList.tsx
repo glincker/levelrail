@@ -21,13 +21,13 @@ import {
   groupRows,
   largeUnmanagedBytes,
   LARGE_UNMANAGED_KEY,
-  parseFilter,
   parseView,
   type ItemGroup,
   type ItemView,
   type SortKey,
   type StorageItemRow,
 } from './itemRows'
+import { parseFilter } from './storageTabs'
 
 export interface StorageItemListProps {
   node: string

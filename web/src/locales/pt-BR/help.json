@@ -42,5 +42,11 @@
     "search": "Buscar termos",
     "searchLabel": "Buscar no glossário",
     "empty": "Nenhum termo corresponde à busca."
+  },
+  "index": {
+    "title": "Documentação",
+    "description": "Todos os guias incluídos neste painel de controle, pesquisáveis e legíveis sem conexão com a internet. Escolha uma tarefa abaixo ou pesquise acima.",
+    "more_one": "{{count}} guia a mais",
+    "more_other": "{{count}} guias a mais"
   }
 }

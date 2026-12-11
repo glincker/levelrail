@@ -257,5 +257,11 @@
     "hint": "Se aplica a las vistas previas creadas desde ahora. Quita un nombre para volver a copiarlo.",
     "current": "Excluidas ahora:",
     "none": "Todas las variables se copian a las vistas previas nuevas."
+  },
+  "drop": {
+    "hint": "Arrastra un archivo de entorno a esta tarjeta para revisar sus variables antes de guardar.",
+    "release": "Suelta el archivo para revisar las variables que contiene.",
+    "tooLarge": "Ese archivo es demasiado grande para importarlo.",
+    "noVariables": "No se encontraron variables en ese archivo."
   }
 }

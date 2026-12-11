@@ -42,5 +42,11 @@
     "search": "Rechercher des termes",
     "searchLabel": "Rechercher dans le glossaire",
     "empty": "Aucun terme ne correspond."
+  },
+  "index": {
+    "title": "Documentation",
+    "description": "Chaque guide fourni avec ce plan de contrôle, consultable et lisible sans connexion Internet. Choisissez une tâche ci-dessous ou recherchez ci-dessus.",
+    "more_one": "{{count}} guide de plus",
+    "more_other": "{{count}} guides de plus"
   }
 }

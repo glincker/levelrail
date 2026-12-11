@@ -3,6 +3,7 @@ import { useEnvironmentScope } from '../../lib/environmentScope'
 import { useState } from 'react'
 import { digestOfImage, unpinnedImage } from '../../lib/imageDigest'
 import { PinnedDigestBadge } from '../../components/PinnedDigestBadge'
+import { ApprovalPrompt } from '../../components/deploy/ApprovalPrompt'
 import { useTranslation } from 'react-i18next'
 import { GavelGlassIcon } from '@thesvg/ui-react'
 import {
@@ -208,6 +209,8 @@ function DeployApprovalsPage() {
           </SelectContent>
         </Select>
       </div>
+
+      <ApprovalPrompt />
 
       {approvals.length === 0 ? (
         status === 'pending' ? (

@@ -11,7 +11,6 @@ import {
   ingressSettingsQueryOptions,
 } from '../../queries/domains'
 import { dashboardUrlQueryOptions } from '../../queries/dashboardUrl'
-import { AddDomainsDialog } from '../../components/AddDomainsDialog'
 import { ListKeyboardHint } from '../../components/ListKeyboardHint'
 import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { DomainsTable } from '../../components/DomainsTable'
@@ -30,6 +29,11 @@ import { HelpLink } from '../../components/HelpLink'
 import { PageBanner } from '../../components/PageBanner'
 import { LazyDomainsDiagram } from '../../components/banners/LazyDiagrams'
 
+const AddDomainsDialog = lazy(() =>
+  import('../../components/AddDomainsDialog').then((m) => ({
+    default: m.AddDomainsDialog,
+  })),
+)
 const SavedViewsMenu = lazy(() => import('../../components/SavedViewsMenu'))
 import { CopyListView } from '../../components/CopyListView'
 import { PageTemplate } from '../../components/shell/PageTemplate'
@@ -68,6 +72,9 @@ function DomainsPage() {
   const { data: certificates } = useSuspenseQuery(certificatesQueryOptions())
   const { data: apps } = useSuspenseQuery(appListQueryOptions())
   const [addOpen, setAddOpen] = useState(false)
+  // Stays mounted once opened so the close animation runs.
+  const [addSeen, setAddSeen] = useState(false)
+  if (addOpen && !addSeen) setAddSeen(true)
   const {
     setContainer: setListContainer,
     hintOpen,
@@ -206,12 +213,16 @@ function DomainsPage() {
 
       <ParkedDomainsGroup />
 
-      <AddDomainsDialog
-        open={addOpen}
-        onOpenChange={setAddOpen}
-        apps={appChoices}
-        claimedBy={claimedBy}
-      />
+      {addSeen ? (
+        <Suspense fallback={null}>
+          <AddDomainsDialog
+            open={addOpen}
+            onOpenChange={setAddOpen}
+            apps={appChoices}
+            claimedBy={claimedBy}
+          />
+        </Suspense>
+      ) : null}
     </PageTemplate>
   )
 }

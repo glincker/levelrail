@@ -126,7 +126,13 @@
     },
     "method": "这些数据是如何得到的",
     "chart": {
-      "aria": "{{title}},按并发数统计的每秒请求数:{{summary}}"
+      "aria": "{{title}},按并发数统计的每秒请求数:{{summary}}",
+      "concurrency": "并发数",
+      "latency": "延迟 (ms)，按{{axis}}",
+      "latencyAria": "{{title}}，各步骤的延迟百分位：{{summary}}",
+      "offeredRate": "提供速率 (req/s)",
+      "rateAria": "{{title}}，按提供速率的每秒请求数：{{summary}}",
+      "throughput": "吞吐量 (req/s)，按{{axis}}"
     },
     "compare": {
       "title": "比较",
@@ -152,6 +158,7 @@
       "confirm": "删除运行"
     },
     "deleted": "运行已删除",
-    "deleteFailed": "无法删除运行"
+    "deleteFailed": "无法删除运行",
+    "allNumbers": "所有数字"
   }
 }

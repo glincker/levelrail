@@ -42,5 +42,11 @@
     "search": "Buscar términos",
     "searchLabel": "Buscar en el glosario",
     "empty": "Ningún término coincide con tu búsqueda."
+  },
+  "index": {
+    "title": "Documentación",
+    "description": "Cada guía incluida en este panel de control, con búsqueda y lectura sin conexión a internet. Elige una tarea abajo o busca arriba.",
+    "more_one": "{{count}} guía más",
+    "more_other": "{{count}} guías más"
   }
 }

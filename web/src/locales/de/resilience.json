@@ -129,7 +129,13 @@
     },
     "method": "Wie diese Zahlen erhoben wurden",
     "chart": {
-      "aria": "{{title}}, Anfragen pro Sekunde nach Parallelität: {{summary}}"
+      "aria": "{{title}}, Anfragen pro Sekunde nach Parallelität: {{summary}}",
+      "concurrency": "Parallelität",
+      "latency": "Latenz (ms) nach {{axis}}",
+      "latencyAria": "{{title}}, Latenz-Perzentile pro Schritt: {{summary}}",
+      "offeredRate": "angebotene Rate (Anfragen/s)",
+      "rateAria": "{{title}}, Anfragen pro Sekunde nach angebotener Rate: {{summary}}",
+      "throughput": "Durchsatz (Anfragen/s) nach {{axis}}"
     },
     "compare": {
       "title": "Vergleichen",
@@ -156,6 +162,7 @@
       "confirm": "Lauf löschen"
     },
     "deleted": "Lauf gelöscht",
-    "deleteFailed": "Der Lauf konnte nicht gelöscht werden"
+    "deleteFailed": "Der Lauf konnte nicht gelöscht werden",
+    "allNumbers": "Alle Zahlen"
   }
 }

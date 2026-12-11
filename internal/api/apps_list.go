@@ -129,12 +129,12 @@ func (rt *Router) callerAppAccess(r *http.Request, ability string) (canRead func
 	if err != nil {
 		return nil, false, err
 	}
-	canRead = rt.appAccess(r.Context(), abilities, policies, scope, ability)
+	canRead = rt.authorizeAppAccess(r.Context(), abilities, policies, scope, ability)
 	return canRead, len(policies) > 0 || scope.restricted(), nil
 }
 
-// appAccess is the per-app predicate for an already resolved principal.
-func (rt *Router) appAccess(ctx context.Context, abilities []string, policies []store.Policy, scope *resourceScope, ability string) func(string) bool {
+// authorizeAppAccess is the per-app predicate for an already resolved principal.
+func (rt *Router) authorizeAppAccess(ctx context.Context, abilities []string, policies []store.Policy, scope *resourceScope, ability string) func(string) bool {
 	canRead := func(app string) bool {
 		return scope.authorize(abilities, policies, ability, resourcePrefixApp, app)
 	}

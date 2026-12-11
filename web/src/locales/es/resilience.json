@@ -129,7 +129,13 @@
     },
     "method": "Cómo se tomaron estas cifras",
     "chart": {
-      "aria": "{{title}}, peticiones por segundo según la concurrencia: {{summary}}"
+      "aria": "{{title}}, peticiones por segundo según la concurrencia: {{summary}}",
+      "concurrency": "concurrencia",
+      "latency": "Latencia (ms) por {{axis}}",
+      "latencyAria": "{{title}}, percentiles de latencia por paso: {{summary}}",
+      "offeredRate": "tasa ofrecida (req/s)",
+      "rateAria": "{{title}}, solicitudes por segundo según la tasa ofrecida: {{summary}}",
+      "throughput": "Rendimiento (req/s) por {{axis}}"
     },
     "compare": {
       "title": "Comparar",
@@ -156,6 +162,7 @@
       "confirm": "Eliminar ejecución"
     },
     "deleted": "Ejecución eliminada",
-    "deleteFailed": "No se pudo eliminar la ejecución"
+    "deleteFailed": "No se pudo eliminar la ejecución",
+    "allNumbers": "Todos los números"
   }
 }

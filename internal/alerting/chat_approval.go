@@ -2,16 +2,21 @@ package alerting
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // Sends the interactive deploy-approval message (Approve/Deny buttons) to channels that opted in.
 
 // ApprovalRequestInfo identifies the gated change and the approval ID each button carries back on click.
 type ApprovalRequestInfo struct {
-	ApprovalID  string
-	ServiceName string
+	// RequesterUserID is the account behind the request, empty for none.
+	RequesterUserID string
+	ApprovalID      string
+	ServiceName     string
 	// Action is one of store.DeployApprovalAction* ("deploy" or
 	// "promote"), duplicated here as a plain string so this package
 	// doesn't need to import internal/store just for two constants.
@@ -150,13 +155,20 @@ var ErrInteractiveApprovalUnsupported = fmt.Errorf("alerting: send approval requ
 // SendApprovalRequest posts a deploy-approval request with Approve/Deny buttons to c.
 // Delivery history is recorded under trigger deploy-approval-requested.
 func (d *DeployDispatcher) SendApprovalRequest(ctx context.Context, c NotificationChannel, info ApprovalRequestInfo) error {
-	revealed, sendErr := d.db.RevealNotificationChannel(ctx, c)
+	var revealed NotificationChannel
+	var sendErr error
+	// Browser push has no stored target to reveal.
+	if c.Kind != NotifyWebpush {
+		revealed, sendErr = d.db.RevealNotificationChannel(ctx, c)
+	}
 	switch {
 	case sendErr != nil:
 	case c.Kind == NotifySlack:
 		sendErr = postJSON(ctx, d.client, revealed.NotifyURL, buildSlackApprovalPayload(info))
 	case c.Kind == NotifyDiscord:
 		sendErr = postJSON(ctx, d.client, revealed.NotifyURL, buildDiscordApprovalPayload(info))
+	case c.Kind == NotifyWebpush:
+		sendErr = d.sendApprovalPush(ctx, c, info)
 	default:
 		sendErr = ErrInteractiveApprovalUnsupported
 	}
@@ -166,4 +178,15 @@ func (d *DeployDispatcher) SendApprovalRequest(ctx context.Context, c Notificati
 			slog.String("channel_id", c.ID), slog.String("approval_id", info.ApprovalID), slog.String("error", sendErr.Error()))
 	}
 	return sendErr
+}
+
+// sendApprovalPush tells browsers whose user may decide the request, leaving out the requester.
+func (d *DeployDispatcher) sendApprovalPush(ctx context.Context, c NotificationChannel, info ApprovalRequestInfo) error {
+	if d.pushSender == nil {
+		return errors.New("alerting: browser push is not configured on this control plane")
+	}
+	aud := PushAudience{AppName: info.ServiceName, DeployOnly: true, ExcludeUserID: info.RequesterUserID, ProjectID: c.ProjectID,
+		Database: info.Action == store.DeployApprovalActionMoveDatabase}
+	return d.pushSender.Send(WithPushLink(ctx, approvalPushLink(info.ApprovalID)),
+		"Approval needed: "+info.ServiceName, "Open to approve or reject.", aud)
 }

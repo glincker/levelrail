@@ -1,7 +1,19 @@
-import { parseFilter, type StorageFilter } from './itemRows'
+import type { StorageFilter } from './itemRows'
 
 // Search values from before the tabs went away: image chips and the cache tab.
 const LEGACY_IMAGE_CHIPS = ['platform', 'other', 'unused', 'in_use'] as const
+
+const FILTERS: readonly StorageFilter[] = [
+  'appData',
+  'images',
+  'buildCache',
+  'containersLogs',
+  'other',
+]
+
+export function parseFilter(raw: string | undefined): StorageFilter | null {
+  return FILTERS.find((f) => f === raw) ?? null
+}
 
 export interface StorageSearchInput {
   tab?: unknown
