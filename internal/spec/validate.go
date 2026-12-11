@@ -391,6 +391,9 @@ func (svc *Service) validateVolumes(name string) error {
 			if v.ReadOnly {
 				return fmt.Errorf("spec: service %q: volume %q: readOnly is only meaningful alongside hostPath", name, v.Name)
 			}
+			if v.RequireMount {
+				return fmt.Errorf("spec: service %q: volume %q: requireMount is only meaningful alongside hostPath", name, v.Name)
+			}
 			if !nameLike.MatchString(v.Name) {
 				return fmt.Errorf("spec: service %q: volume name %q must be lowercase alphanumeric and hyphens, starting with a letter", name, v.Name)
 			}

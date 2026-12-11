@@ -171,6 +171,7 @@ Exactly one of `name` or `hostPath` must be set:
 | `hostPath` | string | conditional | none | An absolute path on the host to bind-mount. Rejected if relative or under a protected system path (see Validation below). |
 | `path` | string | yes | none | The container-side mount path. |
 | `readOnly` | boolean | no | `false` | Mounts read-only inside the container. Only meaningful with `hostPath`; rejected on a named volume. |
+| `requireMount` | boolean | no | `false` | Refuses to start the app while `hostPath` is not on a mounted disk other than the root filesystem, so an unmounted external drive never gets an empty folder. Checked on every reconcile pass (Linux only, a no-op elsewhere); an unmount later raises a not-ready alert without stopping the app. A path with a symlink in it is not followed and fails the check. The container then gets restart policy `no` and Levelrail starts it once the check passes. |
 
 `apps create --file` attaches named volumes only. A `hostPath` entry is refused before the app is created, with a message naming the alternative. For a host bind mount on a new app, use a compose file with `apps deploy-compose <name> --file`, for example `- /srv/cfg:/usr/share/nginx/html:ro` (the `:ro` suffix mounts it read-only).
 
