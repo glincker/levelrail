@@ -96,8 +96,9 @@ def compose(frames):
         for theme in THEMES:
             images = []
             for i in range(len(COPY)):
-                # Both variants frame the dark dashboard: it stands out on the light backdrop.
-                page.set_content(page_html(theme, i, frames / f"carousel-{i + 1}.png"))
+                # Opposite theme inside each backdrop, so the dashboard stands out.
+                suffix = "-light" if theme == "dark" else ""
+                page.set_content(page_html(theme, i, frames / f"carousel-{i + 1}{suffix}.png"))
                 page.evaluate("Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())])")
                 images.append(Image.open(BytesIO(page.screenshot())).convert("RGB"))
             out = OUT / f"carousel-{theme}.webp"
