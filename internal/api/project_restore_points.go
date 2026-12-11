@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -236,6 +237,10 @@ func (rt *Router) captureItems(ctx context.Context, d iac.Doer, pt store.Project
 		if err == nil {
 			_ = d.Do(ctx, http.MethodPut, "/api/v1/apps/"+url.PathEscape(a.Name)+"/deploys/"+url.PathEscape(deployID)+"/pin", nil, nil)
 		}
+		// A deploy snapshot misses env edits made without a redeploy, so the current env revision is kept too.
+		if rev, err := currentEnvRevision(ctx, d, a.Name); err != nil || rev > 0 {
+			record(store.ProjectRestorePointItem{Kind: restoreKindEnv, Name: a.Name, DeployID: strconv.Itoa(rev)}, err)
+		}
 		for _, v := range toAppVolumeResources(a) {
 			base := "/api/v1/apps/" + url.PathEscape(a.Name) + "/volumes/" + url.PathEscape(v.Name)
 			hid, err := rt.runPinnedBackup(ctx, d, base, label, target)
@@ -253,6 +258,28 @@ func (rt *Router) captureItems(ctx context.Context, d iac.Doer, pt store.Project
 		return store.RestorePointFailed, "nothing could be captured"
 	}
 	return store.RestorePointPartial, fmt.Sprintf("%d items failed", failed)
+}
+
+// restoreKindEnv items carry the env revision number in DeployID; values are never stored on the point.
+const restoreKindEnv = "env"
+
+// currentEnvRevision is 0 when the app has no revision yet. A body without the revisions key is an error, never an empty list.
+func currentEnvRevision(ctx context.Context, d iac.Doer, app string) (int, error) {
+	var raw json.RawMessage
+	if err := d.Do(ctx, http.MethodGet, "/api/v1/apps/"+url.PathEscape(app)+"/env/revisions?limit=1", nil, &raw); err != nil {
+		return 0, fmt.Errorf("read env revisions: %w", err)
+	}
+	var resp struct {
+		Revisions *[]envRevisionResource `json:"revisions"`
+	}
+	if err := json.Unmarshal(raw, &resp); err != nil || resp.Revisions == nil {
+		return 0, errors.New("read env revisions: unexpected response shape")
+	}
+	best := 0
+	for _, r := range *resp.Revisions {
+		best = max(best, r.Rev)
+	}
+	return best, nil
 }
 
 func (rt *Router) pickBackupTarget(ctx context.Context, d iac.Doer, requested string) (string, error) {
@@ -470,7 +497,7 @@ func (rt *Router) handleRestoreRestorePoint(w http.ResponseWriter, r *http.Reque
 			continue
 		}
 		switch it.Kind {
-		case "app", "volume":
+		case "app", "volume", restoreKindEnv:
 			names = append(names, it.Name)
 		case "database":
 			dbs = append(dbs, it.Name)
@@ -536,6 +563,10 @@ func (rt *Router) restoreSteps(ctx context.Context, d iac.Doer, p store.Project,
 	if err != nil {
 		return err
 	}
+	// A project stopped by an earlier failed restore has no database to back up, so bring it up first.
+	if len(sc.databases) > 0 {
+		_ = d.Do(ctx, http.MethodPost, "/api/v1/projects/"+url.PathEscape(p.ID)+"/start", nil, nil)
+	}
 	// A safety point first, so a bad restore can itself be undone.
 	safetyID, err := newRestorePointID()
 	if err != nil {
@@ -553,6 +584,36 @@ func (rt *Router) restoreSteps(ctx context.Context, d iac.Doer, p store.Project,
 	if err := d.Do(ctx, http.MethodPost, "/api/v1/projects/"+url.PathEscape(p.ID)+"/stop", nil, nil); err != nil {
 		return fmt.Errorf("stop project: %w", err)
 	}
+	done, err := rt.restoreItems(ctx, d, pt)
+	if err != nil {
+		// Restarting is the smaller safe option: a roll forward would need a second full restore on top of a half restored state.
+		return rt.recoverAfterFailedRestore(bg, d, p.ID, safety.ID, done, err)
+	}
+	if err := d.Do(ctx, http.MethodPost, "/api/v1/projects/"+url.PathEscape(p.ID)+"/start", nil, nil); err != nil {
+		return fmt.Errorf("start project: %w", err)
+	}
+	return nil
+}
+
+// recoverAfterFailedRestore restarts the stopped project and says what was and was not restored.
+func (rt *Router) recoverAfterFailedRestore(bg context.Context, d iac.Doer, projectID, safetyID string, done []string, cause error) error {
+	ctx, cancel := context.WithTimeout(bg, rt.restorePointSetting(bg, runtimesettings.KeyProjectRestorePointTimeoutSec))
+	defer cancel()
+	state := "project restarted"
+	if err := d.Do(ctx, http.MethodPost, "/api/v1/projects/"+url.PathEscape(projectID)+"/start", nil, nil); err != nil {
+		state = "project could not be restarted (" + err.Error() + ")"
+	}
+	restored := "nothing"
+	if len(done) > 0 {
+		restored = strings.Join(done, ", ")
+	}
+	return fmt.Errorf("%w; restored before the failure: %s; the rest was not restored; %s; undo with safety point %s", cause, restored, state, safetyID)
+}
+
+// restoreItems runs the steps in order and returns the labels of the ones that finished.
+func (rt *Router) restoreItems(ctx context.Context, d iac.Doer, pt store.ProjectRestorePoint) ([]string, error) {
+	bg := context.WithoutCancel(ctx)
+	var done []string
 	step := func(it store.ProjectRestorePointItem, do func() error) error {
 		it.RestoreStatus = store.RestorePointRunning
 		_ = rt.projectRestorePoints.SetProjectRestorePointItemRestore(bg, it)
@@ -563,17 +624,18 @@ func (rt *Router) restoreSteps(ctx context.Context, d iac.Doer, p store.Project,
 		}
 		_ = rt.projectRestorePoints.SetProjectRestorePointItemRestore(bg, it)
 		if err != nil {
-			return fmt.Errorf("restore %s %s: %w (project left stopped)", it.Kind, it.Name, err)
+			return fmt.Errorf("restore %s %s: %w", it.Kind, it.Name, err)
 		}
+		done = append(done, it.Kind+" "+it.Name)
 		return nil
 	}
 	body := func(id string) triggerRestoreRequest { return triggerRestoreRequest{BackupID: id} }
-	for _, kind := range []string{"database", "volume", "app"} {
+	// Env goes last so it wins over whatever env the rolled back deploy carried.
+	for _, kind := range []string{"database", "volume", "app", restoreKindEnv} {
 		for _, it := range pt.Items {
 			if it.Kind != kind || it.Status != store.RestorePointReady {
 				continue
 			}
-			it := it
 			err := step(it, func() error {
 				switch it.Kind {
 				case "database":
@@ -590,18 +652,17 @@ func (rt *Router) restoreSteps(ctx context.Context, d iac.Doer, p store.Project,
 						return err
 					}
 					return rt.waitHistory(ctx, d, base+"/restores", started.ID)
+				case restoreKindEnv:
+					return d.Do(ctx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(it.Name)+"/env/revisions/"+url.PathEscape(it.DeployID)+"/restore", envRevisionRestoreRequest{Confirm: it.Name}, nil)
 				}
 				return d.Do(ctx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(it.Name)+"/deploys/"+url.PathEscape(it.DeployID)+"/rollback", nil, nil)
 			})
 			if err != nil {
-				return err
+				return done, err
 			}
 		}
 	}
-	if err := d.Do(ctx, http.MethodPost, "/api/v1/projects/"+url.PathEscape(p.ID)+"/start", nil, nil); err != nil {
-		return fmt.Errorf("start project: %w", err)
-	}
-	return nil
+	return done, nil
 }
 
 func (rt *Router) initProjectRestorePoints() {

@@ -197,7 +197,7 @@ func orgProbe(rt *Router, paths []string, mutate func(*http.Request)) map[string
 // answers 403 (TestTeamAuthzMatrix_TenantInstanceRoutesClosed proves it).
 // A new family must be added here after its tenant stance is reviewed.
 var orgInstanceFamilies = strings.Fields(`
-addons agent-update agents ai alert-defaults alert-history alert-maintenance-windows alert-routes alert-silences alert-templates analysis app-types apply apps
+addons agent-activity agent-update agents ai alert-defaults alert-history alert-maintenance-windows alert-routes alert-silences alert-templates analysis app-types apply apps
 apps-metrics apps-summary archives assets audit-log backup-targets backups benchmarks bitbucket-app build build-cache build-guardrails builders
 build-limits builds cdn certificates changelog ci cleanup cloud cloud-accounts clusters compliance compose connections control-plane costs dashboards database-catalog
 database-engines database-migrations database-versions databases deploy-policies deploy-targets deployments deploys diagnose dns dockerhub doctor domains
