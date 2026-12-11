@@ -97,7 +97,6 @@
               "install-on-oracle-cloud",
               "local-development",
               "desktop-runtime",
-              "desktop-app",
               "getting-started",
               "zero-to-https",
               "quickstart-one-command",
@@ -1599,6 +1598,11 @@
     }
   },
   "redirects": [
+    {
+      "source": "/desktop-app",
+      "destination": "/installing#install-desktop",
+      "permanent": true
+    },
     {
       "source": "/self-host/uptime-kuma",
       "destination": "/self-host",

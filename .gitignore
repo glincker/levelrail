@@ -1,6 +1,5 @@
 # Go
 /bin/
-desktop/src-tauri/binaries/
 /.tools/
 /dist/
 *.test

@@ -89,7 +89,7 @@ The features from 1.6.2, 1.6.1 and 1.6.0 that are worth trying, grouped by what 
   <Card title="Adopt a Docker host" href="/adopt-docker-host">
     Bring containers you already run under Levelrail.
   </Card>
-  <Card title="Desktop app" href="/desktop-app">
+  <Card title="Desktop runtime on Mac" href="/desktop-runtime">
     Run and manage Levelrail in a local virtual machine.
   </Card>
 </CardGroup>
