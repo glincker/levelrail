@@ -1,0 +1,2 @@
+[Service]
+ExecStart=/usr/bin/podman run --name worker -p 9000:9000 -e QUEUE=x -v /srv/q:/q ghcr.io/example/worker:2 run --loop

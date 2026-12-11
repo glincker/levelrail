@@ -1,0 +1,22 @@
+services:
+  api:
+    image: ghcr.io/example/api:3
+    ports:
+      - "80:3000"
+    environment:
+      DB_PASSWORD: hunter2
+    secrets:
+      - db_pw
+    deploy:
+      replicas: 3
+      placement:
+        constraints: [node.role == worker]
+      resources:
+        limits:
+          memory: 512M
+          cpus: 0.5
+      update_config:
+        parallelism: 1
+secrets:
+  db_pw:
+    external: true

@@ -43,6 +43,10 @@ func stackFileUsage(prog, sub string) string {
 		what = "a netlify.toml (build command, publish and base, redirects, headers) as a static site App"
 	case "do-app":
 		what = "a .do/app.yaml spec (services, workers, jobs, databases; SECRET values never read)"
+	case "quadlet":
+		what = "a Podman Quadlet .container file, a systemd .service unit that runs podman or docker, or a directory of them (Environment values never read)"
+	case "swarm":
+		what = "a Docker Swarm stack file (replicas, limits and ports map; placement, rollout policy, secrets and configs are listed as notes)"
 	case "cloud-run":
 		what = "a Cloud Run service YAML from gcloud run services describe --format export"
 	}
@@ -88,7 +92,15 @@ func runImportStackFile(prog, sub string, args []string, stdout, stderr io.Write
 		_, _ = fmt.Fprint(stderr, stackFileUsage(prog, sub))
 		return exitUsage
 	}
-	data, err := readBoundedFile(path, int64(envInt(lookupEnv, envStackFileMaxBytes, defaultComposeBytes)))
+	limit := int64(envInt(lookupEnv, envStackFileMaxBytes, defaultComposeBytes))
+	var units []platformimport.QuadletUnit
+	var data []byte
+	var err error
+	if sub == "quadlet" {
+		units, err = readQuadletUnits(path, limit)
+	} else {
+		data, err = readBoundedFile(path, limit)
+	}
 	if err != nil {
 		return reportError(stdout, stderr, f.jsonOut, err)
 	}
@@ -97,6 +109,13 @@ func runImportStackFile(prog, sub string, args []string, stdout, stderr io.Write
 	switch sub {
 	case "portainer":
 		in, fallback, err = portainerInput(data, path)
+	case "quadlet":
+		in, err = platformimport.ParseQuadletUnits(units, "quadlet "+filepath.Base(path))
+		if len(in.Apps) > 0 {
+			fallback = in.Apps[0].Name
+		}
+	case "swarm":
+		in, err = platformimport.SwarmStackToEmit(data, "swarm stack "+filepath.Base(path))
 	case "render":
 		in, err = platformimport.RenderBlueprintToEmit(data)
 		fallback = stackNameFromDir(filepath.Dir(path))
@@ -148,6 +167,32 @@ func runImportStackFile(prog, sub string, args []string, stdout, stderr io.Write
 		return finishEmit(prog, opts, f.write, files, f.force, f.jsonOut, stdout, stderr)
 	}
 	return printComposeRef(stdout, stderr, stack, files, in.Notes, f.jsonOut)
+}
+
+// readQuadletUnits reads one unit file, or every .container and .service
+// file of a directory, each bounded by limit.
+func readQuadletUnits(path string, limit int64) ([]platformimport.QuadletUnit, error) {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", path, err)
+	}
+	paths := []string{path}
+	if fi.IsDir() {
+		paths = nil
+		for _, ext := range []string{"*.container", "*.service"} {
+			m, _ := filepath.Glob(filepath.Join(path, ext))
+			paths = append(paths, m...)
+		}
+	}
+	var units []platformimport.QuadletUnit
+	for _, p := range paths {
+		b, err := readBoundedFile(p, limit)
+		if err != nil {
+			return nil, err
+		}
+		units = append(units, platformimport.QuadletUnit{Name: filepath.Base(p), Data: b})
+	}
+	return units, nil
 }
 
 func readBoundedFile(path string, limit int64) ([]byte, error) {

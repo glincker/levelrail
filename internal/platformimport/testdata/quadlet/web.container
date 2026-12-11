@@ -1,0 +1,15 @@
+[Unit]
+Description=Web
+
+[Container]
+Image=ghcr.io/example/web:1.2
+ContainerName=web
+PublishPort=8080:3000
+Environment=API_TOKEN=abc
+Volume=/srv/web:/data:Z
+Network=host
+Exec=serve --fast
+HealthCmd=curl -f http://localhost:3000/
+
+[Install]
+WantedBy=default.target
