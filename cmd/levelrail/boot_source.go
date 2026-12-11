@@ -517,7 +517,9 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 	if deps.hostNetworkGrant != nil || deps.devicesGrant != nil {
 		appOpts = append(appOpts, application.WithHostGrants(deps.hostNetworkGrant, deps.devicesGrant))
 	}
-	appOpts = append(appOpts, application.WithDeviceGrants(deps.db, deps.meshCfg.localNodeID, dockerguard.HostDeviceFS()))
+	if deps.meshCfg != nil {
+		appOpts = append(appOpts, application.WithDeviceGrants(deps.db, deps.meshCfg.localNodeID, dockerguard.HostDeviceFS()))
+	}
 	if deps.dockerAPI != nil {
 		appOpts = append(appOpts, application.WithDockerAPI(deps.dockerAPI))
 	}

@@ -11,20 +11,18 @@ import (
 
 func runAdoptFolders(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: 11f998d9df28
-	if len(args) == 0 || args[0] == "" || args[0][0] == '-' {
-		_, _ = fmt.Fprint(stderr, importAdoptUsage(prog))
-		return exitUsage
-	}
 	fs := flag.NewFlagSet(prog+" import adopt folders", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, importAdoptUsage(prog)) }
 	apiURL := fs.String("api-url", "", "control plane API base URL")
 	profile := fs.String("profile", "", "named credentials profile for the control plane")
 	jsonOut := fs.Bool("json", false, "print JSON")
-	if err := fs.Parse(args[1:]); err != nil {
+	pos, ok := parseInterleaved(fs, args, 1)
+	if !ok || pos[0] == "" {
+		fs.Usage()
 		return exitUsage
 	}
-	scan, err := apiClientFromFlags(prog, *apiURL, "", *profile, lookupEnv).AdoptFolders(context.Background(), args[0])
+	scan, err := apiClientFromFlags(prog, *apiURL, "", *profile, lookupEnv).AdoptFolders(context.Background(), pos[0])
 	if err != nil {
 		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("adopt folders: %w", err))
 	}
@@ -79,10 +77,6 @@ func printAdoptFolderProject(w io.Writer, p apiclient.AdoptFolderProject) {
 }
 
 func runAdoptMove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	if len(args) < 2 || args[0] == "" || args[0][0] == '-' || args[1] == "" || args[1][0] == '-' {
-		_, _ = fmt.Fprint(stderr, importAdoptUsage(prog))
-		return exitUsage
-	}
 	fs := flag.NewFlagSet(prog+" import adopt move", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, importAdoptUsage(prog)) }
@@ -91,11 +85,13 @@ func runAdoptMove(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	jsonOut := fs.Bool("json", false, "print JSON")
 	name := fs.String("name", "", "app name (default: from the project)")
 	yes := fs.Bool("yes", false, "apply after reviewing the preview")
-	if err := fs.Parse(args[2:]); err != nil {
+	pos, ok := parseInterleaved(fs, args, 2)
+	if !ok || pos[0] == "" || pos[1] == "" {
+		fs.Usage()
 		return exitUsage
 	}
 	client := apiClientFromFlags(prog, *apiURL, "", *profile, lookupEnv)
-	root, project := args[0], args[1]
+	root, project := pos[0], pos[1]
 	if !*yes {
 		scan, err := client.AdoptFolders(context.Background(), root)
 		if err != nil {
