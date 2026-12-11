@@ -1909,5 +1909,24 @@
     "unavailable": "Defina primeiro o domínio principal da plataforma. A página de login é servida por ele.",
     "bypass": "Este app também tem portas abertas fora dos domínios. Essas portas não pedem login.",
     "badgeInherited": "Login herdado do app"
+  },
+  "guestLink": {
+    "title": "Links de convidado",
+    "description": "Convide alguém apenas para este app. Sem acesso ao painel.",
+    "label": "Para quem é",
+    "expires": "Expira em",
+    "duration": {
+      "1d": "1 dia",
+      "7d": "7 dias",
+      "30d": "30 dias"
+    },
+    "create": "Criar link",
+    "once": "Copie este link agora. Ele não será mostrado novamente.",
+    "copy": "Copiar",
+    "copied": "Link copiado",
+    "until": "até {{date}}",
+    "revoke": "Revogar",
+    "revokeTitle": "Revogar o link de {{label}}?",
+    "revokeConsequence": "Quem estiver usando este link é desconectado na hora."
   }
 }

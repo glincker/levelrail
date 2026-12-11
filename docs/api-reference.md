@@ -935,6 +935,9 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/devices | AbilityRead | handleListAppDevices |
 | PUT | /api/v1/apps/{name}/devices | AbilityRoot | handleGrantAppDevice |
 | DELETE | /api/v1/apps/{name}/devices | AbilityRoot | handleRevokeAppDevice |
+| GET | /api/v1/apps/{name}/guest-links | AbilityRoot | handleListGuestLinks |
+| POST | /api/v1/apps/{name}/guest-links | AbilityRoot | handleCreateGuestLink |
+| DELETE | /api/v1/apps/{name}/guest-links/{id} | AbilityRoot | handleRevokeGuestLink |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

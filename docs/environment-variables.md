@@ -194,6 +194,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BIND_ALLOWED_ROOTS` | [`security.bind_allowed_roots`](/runtime-settings#security) | empty |
 | `APP_BIND_BLOCK_CREDENTIAL_DIRS` | [`security.bind_block_credential_dirs`](/runtime-settings#security) | `true` |
 | `APP_BUILD_NETWORK` | [`security.build_network`](/runtime-settings#security) | `open` |
+| `APP_GUEST_LINK_MAX_SESSIONS_PER_LINK` | [`security.guest_link_max_sessions`](/runtime-settings#security) | `3` |
 | `APP_LOG_LEAK_ALERTS` | [`security.log_leak_alerts`](/runtime-settings#security) | `true` |
 | `APP_LOG_LEAK_FLUSH_INTERVAL` | [`security.log_leak_flush_interval`](/runtime-settings#security) | `15s` |
 | `APP_LOG_LEAK_MAX_PENDING` | [`security.log_leak_max_pending`](/runtime-settings#security) | `1000` |
@@ -1606,6 +1607,10 @@ The edge hardening limits are in [Domains and ingress](/domains-and-ingress#edge
 | `APP_INGRESS_CACHE_TOP_REASONS` | ``5`` | How many top reasons the API lists per app. Ingress. |
 | `APP_SHIELD_BOT_LIST_FILE` | computed | Path to a bot list file the traffic shield uses. Ingress. |
 | `APP_GATE_SWEEP_INTERVAL` | ``1h`` | How often the auth gate sweeper clears expired gate tokens. Ingress. |
+| `APP_GUEST_LINK_MAX_TTL` | `30d` | Longest lifetime a guest link may be given (Go duration or whole days). Control plane. |
+| `APP_GUEST_LINK_MAX_PER_APP` | `25` | Most active guest links one app can have. Control plane. |
+| `APP_GUEST_LINK_RATE_PER_IP_PER_MINUTE` | `10` | Guest link openings allowed per client address per minute. Control plane. |
+| `APP_GUEST_LINK_MAX_SESSIONS_PER_LINK` | `3` | Unexpired sessions one guest link can hold at once. Seeds the `security.guest_link_max_sessions` runtime setting. Control plane. |
 | `APP_PUBLIC_HOST` | computed | Public host name used in generated links, overriding the detected host. Control plane. |
 
 ## Dynamic DNS

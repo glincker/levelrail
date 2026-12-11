@@ -87,6 +87,7 @@ const (
 	KeyDesktopSessionTTL        = "desktop.session_ttl"
 	KeyDomainsDNSWaitBudget     = "domains.dns_wait_budget"
 	KeyDatabasesPoolerDefault   = "databases.pooler_default"
+	KeyGuestLinkMaxSessions     = "security.guest_link_max_sessions"
 )
 
 // Definition describes one setting. Default and values are in string form
@@ -291,6 +292,12 @@ func init() {
 		Env: "APP_DESKTOP_SESSION_TTL", Apply: ApplyLive,
 		Title:       "Desktop app session lifetime",
 		Description: "How long a dashboard session issued to the desktop app stays valid before it must exchange its token again.",
+	})
+	Register(Definition{
+		Key: KeyGuestLinkMaxSessions, Category: CategorySecurity, Kind: KindInt, Default: "3",
+		Env: "APP_GUEST_LINK_MAX_SESSIONS_PER_LINK", Apply: ApplyLive, CheckValue: intRangeCheck(1, 1000),
+		Title:       "Guest link: signed-in sessions per link",
+		Description: "How many unexpired sessions one guest link can hold at once. Further visits are refused until one expires.",
 	})
 	Register(Definition{
 		Key: KeyRevokedTokenDays, Category: CategoryRetention, Kind: KindInt, Default: "90", AllowedInts: TokenRetentionPresets,

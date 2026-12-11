@@ -61,6 +61,10 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/domains/{domain}/auth", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleClearDomainBasicAuth))
 	mux.HandleFunc("GET /api/v1/apps/{name}/login-gate", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppLoginGate))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/login-gate", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleSetAppLoginGate))
+	// Guest links open one signed-in app, so only whoever may change its sign-in manages them.
+	mux.HandleFunc("GET /api/v1/apps/{name}/guest-links", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleListGuestLinks))
+	mux.HandleFunc("POST /api/v1/apps/{name}/guest-links", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCreateGuestLink))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/guest-links/{id}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRevokeGuestLink))
 	// Auth gate: same tiers as basic auth, it decides who reaches the host.
 	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/auth-gate", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainAuthGate))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/auth-gate", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleSetDomainAuthGate))

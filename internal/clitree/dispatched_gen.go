@@ -405,6 +405,7 @@ var DispatchedVerbs = []string{
 	"growth-check",
 	"guard",
 	"guardrails",
+	"guest-link",
 	"headers",
 	"health",
 	"health-checks",
