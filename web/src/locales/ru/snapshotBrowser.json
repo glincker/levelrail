@@ -10,5 +10,8 @@
   "truncated": "Показаны только первые элементы этой папки.",
   "exists": "{{path}} уже есть в томе.",
   "replace": "Заменить",
-  "restored": "{{path}} восстановлен."
+  "restored": "{{path}} восстановлен.",
+  "downloadFolder": "Скачать папку",
+  "download": "Скачать",
+  "downloadLabel": "Скачать папку {{path}}"
 }

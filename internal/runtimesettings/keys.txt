@@ -220,6 +220,7 @@ backups.drill_reserved_scheduled
 backups.drill_retention_days
 backups.drill_timeout
 backups.drill_trend_keep
+backups.folder_download_max_mb
 backups.readiness_max_backup_age_hours
 backups.readiness_max_copy_lag_hours
 backups.readiness_max_running_hours

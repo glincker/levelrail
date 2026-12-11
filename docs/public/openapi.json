@@ -73492,7 +73492,7 @@
     },
     "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files": {
       "get": {
-        "description": "Browse one directory of a backup: read:sensitive like the full download, names can reveal as much as contents.\n\nRequires the `read:sensitive` ability.",
+        "description": "Browse one directory of a backup, or download it with archive=tar.gz: read:sensitive like the full download.\n\nRequires the `read:sensitive` ability.",
         "operationId": "handleListVolumeBackupFiles",
         "parameters": [
           {
@@ -73587,7 +73587,7 @@
             ]
           }
         ],
-        "summary": "Browse one directory of a backup: read:sensitive like the full download, names can reveal as much as contents.",
+        "summary": "Browse one directory of a backup, or download it with archive=tar.gz: read:sensitive like the full download.",
         "tags": [
           "App Volume Backups / Restore"
         ],

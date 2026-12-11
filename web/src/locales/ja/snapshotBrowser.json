@@ -10,5 +10,8 @@
   "truncated": "このフォルダの最初の項目のみ表示しています。",
   "exists": "{{path}} はボリューム内に既に存在します。",
   "replace": "置き換える",
-  "restored": "{{path}} をリストアしました。"
+  "restored": "{{path}} をリストアしました。",
+  "downloadFolder": "フォルダーをダウンロード",
+  "download": "ダウンロード",
+  "downloadLabel": "フォルダー {{path}} をダウンロード"
 }

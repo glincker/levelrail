@@ -5,6 +5,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -33,6 +35,29 @@ func backupTar(t *testing.T, files map[string]string) string {
 		t.Fatal(err)
 	}
 	return buf.String()
+}
+
+func untarGz(t *testing.T, rec *httptest.ResponseRecorder) map[string]string {
+	t.Helper()
+	tr, err := volumeArchive(bytes.NewReader(rec.Body.Bytes()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]string{}
+	for {
+		hdr, err := tr.Next()
+		if errors.Is(err, io.EOF) {
+			return out
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := io.ReadAll(tr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out[hdr.Name] = string(b)
+	}
 }
 
 func TestVolumeBackupFiles_BrowseAndRestoreOne(t *testing.T) {
@@ -108,6 +133,23 @@ func TestVolumeBackupFiles_BrowseAndRestoreOne(t *testing.T) {
 		t.Fatalf("overwrite = %d %q %v", rec.Code, b, err)
 	}
 
+	rec = do(t, rt, cookie, http.MethodGet, list+"?path=conf&archive=tar.gz", "")
+	if got := untarGz(t, rec); rec.Code != http.StatusOK || len(got) != 1 || got["conf/app.ini"] != "old" {
+		t.Fatalf("folder download = %d %v", rec.Code, got)
+	}
+	rec = do(t, rt, cookie, http.MethodGet, list+"?archive=tar.gz", "")
+	if got := untarGz(t, rec); len(got) != 3 || got["data/escape"] != "bad" || got["data/top.txt"] != "t" {
+		t.Fatalf("root download = %d %v", rec.Code, got)
+	}
+	for q, want := range map[string]int{"path=..&archive=tar.gz": 400, "path=nope&archive=tar.gz": 404, "archive=zip": 400} {
+		if rec = do(t, rt, cookie, http.MethodGet, list+"?"+q, ""); rec.Code != want {
+			t.Fatalf("%s = %d, want %d", q, rec.Code, want)
+		}
+	}
+	if err := writeBackupFolder(io.Discard, strings.NewReader(content), ".", "data", 2, nil, func() {}); !errors.Is(err, errFolderTooLarge) {
+		t.Fatalf("over the size limit = %v", err)
+	}
+
 	limit := int32(rt.runtimeSettings.Int(context.Background(), runtimesettings.KeyBackupBrowseMaxConcurrent)) //nolint:gosec // setting is capped at 32
 	backupBrowsing.Add(limit)
 	rec = do(t, rt, cookie, http.MethodGet, list, "")
@@ -121,6 +163,7 @@ func TestVolumeBackupFiles_BrowseAndRestoreOne(t *testing.T) {
 	for _, c := range []struct{ token, method, path, body string }{
 		{writer, http.MethodPost, restore, `{"backup_id":"bkh_1","path":"conf/app.ini","overwrite":true}`},
 		{reader, http.MethodGet, list, ""},
+		{reader, http.MethodGet, list + "?archive=tar.gz", ""},
 	} {
 		req := httptest.NewRequestWithContext(context.Background(), c.method, c.path, strings.NewReader(c.body))
 		bearer(c.token)(req)

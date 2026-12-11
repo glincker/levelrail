@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FileTextGlassIcon, FolderGlassIcon } from '@thesvg/ui-react'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -11,6 +11,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import {
+  backupFolderUrl,
   useBackupFiles,
   useRestoreBackupFile,
 } from '../../queries/volumeBackupFiles'
@@ -52,7 +53,16 @@ function BrowserBody({ appName, volumeName, backupId }: Props) {
         >
           {t('up')}
         </Button>
-        <span className="truncate font-mono">/{dir}</span>
+        <span className="min-w-0 flex-1 truncate font-mono">/{dir}</span>
+        {files.data ? (
+          <a
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            href={backupFolderUrl(appName, volumeName, backupId, dir)}
+            download
+          >
+            {t('downloadFolder')}
+          </a>
+        ) : null}
       </div>
       {files.isLoading ? (
         <p className="text-sm text-muted-foreground">{t('loading')}</p>
@@ -67,16 +77,31 @@ function BrowserBody({ appName, volumeName, backupId }: Props) {
         {(files.data?.entries ?? []).map((entry) => (
           <li key={entry.path} className="flex items-center gap-2 py-1.5">
             {entry.type === 'dir' ? (
-              <button
-                type="button"
-                className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm hover:underline"
-                onClick={() => {
-                  open(entry.path)
-                }}
-              >
-                <FolderGlassIcon className="size-5" aria-hidden="true" />
-                <span className="truncate">{entry.name}</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm hover:underline"
+                  onClick={() => {
+                    open(entry.path)
+                  }}
+                >
+                  <FolderGlassIcon className="size-5" aria-hidden="true" />
+                  <span className="truncate">{entry.name}</span>
+                </button>
+                <a
+                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  href={backupFolderUrl(
+                    appName,
+                    volumeName,
+                    backupId,
+                    entry.path,
+                  )}
+                  download
+                  aria-label={t('downloadLabel', { path: entry.path })}
+                >
+                  {t('download')}
+                </a>
+              </>
             ) : (
               <>
                 <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">

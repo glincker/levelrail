@@ -10,5 +10,8 @@
   "truncated": "Only the first entries of this folder are shown.",
   "exists": "{{path}} already exists in the volume.",
   "replace": "Replace it",
-  "restored": "Restored {{path}}."
+  "restored": "Restored {{path}}.",
+  "downloadFolder": "Download folder",
+  "download": "Download",
+  "downloadLabel": "Download folder {{path}}"
 }

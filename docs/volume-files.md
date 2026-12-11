@@ -35,6 +35,7 @@ The remote side starts with `:`. Use `-` for stdout or stdin. All commands accep
 | `DELETE /api/v1/apps/{name}/volumes/{volume}/files/content?path=` | write |
 | `POST /api/v1/apps/{name}/volumes/{volume}/files/restore` with `{"backup_id","path","overwrite"}` | root |
 | `GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files?path=` | read:sensitive |
+| `GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files?path=&archive=tar.gz` | read:sensitive |
 
 Downloads, uploads, deletes and restores write an audit entry that includes the file path. Delete removes one file, never a directory.
 
@@ -42,6 +43,7 @@ Downloads, uploads, deletes and restores write an audit entry that includes the 
 
 - An upload goes to a temp file and is renamed into place, so a failed or oversized upload never leaves a partial file. Existing mode and owner are kept so the app can still read what it owns.
 - Restoring a file reads the succeeded backup archive and writes only that one entry back. Other files are untouched. It needs the same `root` ability as a full volume restore, and refuses to replace an existing file unless `overwrite` is set (`--overwrite` on the CLI). Browse a backup with `apps volumes ls <app> <volume> [path] --from-backup ID` or the **Browse files** button on a backup row.
+- A folder in a backup downloads as a `tar.gz` from the **Browse files** dialog. Symbolic links, device files and the managed mail certificate and key are left out. The size limit is the `backups.folder_download_max_mb` runtime setting, and a download that goes over it or over `backups.browse_timeout` fails instead of ending short.
 - The app keeps running. Editing a file the app has open is your call.
 - Remote nodes need an agent that includes this operation; an older agent answers with an error.
 

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"mime"
 	"net/http"
 	"path"
 	"slices"
@@ -48,13 +49,15 @@ func (c ctxReader) Read(p []byte) (int, error) {
 }
 
 // handleListVolumeBackupFiles handles GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files: one directory of a succeeded backup.
+// With archive=tar.gz it streams that directory and everything under it instead.
 func (rt *Router) handleListVolumeBackupFiles(w http.ResponseWriter, r *http.Request) {
 	if rt.backupDownloader == nil || rt.backupHistory == nil {
 		writeError(w, http.StatusNotImplemented, "backups are not configured on this control plane (no master key set)")
 		return
 	}
 	name, vol, historyID := r.PathValue("name"), r.PathValue("volume"), r.PathValue("historyId")
-	if _, ok := rt.loadServiceVolume(w, r, name, vol, "api: list backup files: load service failed"); !ok {
+	dockerVolume, ok := rt.loadServiceVolume(w, r, name, vol, "api: list backup files: load service failed")
+	if !ok {
 		return
 	}
 	h, ok := rt.loadVolumeBackupHistory(w, r, name, vol, historyID, "api: list backup files: load backup failed")
@@ -68,6 +71,11 @@ func (rt *Router) handleListVolumeBackupFiles(w http.ResponseWriter, r *http.Req
 	dir, err := volumefiles.Clean(r.URL.Query().Get("path"))
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "path is outside the volume")
+		return
+	}
+	archive := r.URL.Query().Get("archive")
+	if archive != "" && archive != "tar.gz" {
+		writeError(w, http.StatusBadRequest, "archive must be tar.gz")
 		return
 	}
 	// A listing streams the whole archive, so both the number running and their duration are bounded.
@@ -88,6 +96,10 @@ func (rt *Router) handleListVolumeBackupFiles(w http.ResponseWriter, r *http.Req
 		return
 	}
 	defer func() { _ = stream.Close() }()
+	if archive != "" {
+		rt.streamBackupFolder(ctx, w, r, ctxReader{ctx, stream}, dir, dockerVolume)
+		return
+	}
 	entries, truncated, err := archiveDir(ctxReader{ctx, stream}, dir, volumefiles.EffectiveLimit(0))
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		writeError(w, http.StatusGatewayTimeout, msgBackupBrowseTimeout)
@@ -102,6 +114,129 @@ func (rt *Router) handleListVolumeBackupFiles(w http.ResponseWriter, r *http.Req
 		return
 	}
 	writeJSON(w, http.StatusOK, volumeFileListResource{Path: r.URL.Query().Get("path"), Entries: entries, Truncated: truncated})
+}
+
+var errFolderTooLarge = errors.New("api: backup folder is over the download limit")
+
+const msgFolderTooLarge = "that folder is larger than the download limit, raise backups.folder_download_max_mb or download a smaller folder"
+
+// streamBackupFolder writes dir as a tar.gz. A failure after the first byte aborts
+// the connection, so a partial archive never looks like a finished download.
+func (rt *Router) streamBackupFolder(ctx context.Context, w http.ResponseWriter, r *http.Request, src io.Reader, dir, dockerVolume string) {
+	name, vol := r.PathValue("name"), r.PathValue("volume")
+	skip, err := rt.volumeProtectedPaths(ctx, dockerVolume)
+	if err != nil {
+		rt.internalError(w, "api: download backup folder: protected path check failed", err, slog.String("name", name))
+		return
+	}
+	root := vol
+	if dir != "." {
+		root = path.Base(dir)
+	}
+	started := false
+	start := func() {
+		started = true
+		rt.auditVolumeFile(r, http.MethodGet, name, vol, dir, http.StatusOK)
+		w.Header().Set("Content-Type", "application/gzip")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": root + ".tar.gz"}))
+		w.WriteHeader(http.StatusOK)
+	}
+	maxBytes := int64(rt.runtimeSettings.Int(ctx, runtimesettings.KeyBackupFolderDownloadMaxMB)) << 20
+	err = writeBackupFolder(w, src, dir, root, maxBytes, skip, start)
+	if err == nil {
+		return
+	}
+	if started {
+		rt.logger.Warn("api: download backup folder: stream aborted", slog.String("error", err.Error()), slog.String("name", name))
+		panic(http.ErrAbortHandler)
+	}
+	switch {
+	case errors.Is(ctx.Err(), context.DeadlineExceeded):
+		writeError(w, http.StatusGatewayTimeout, msgBackupBrowseTimeout)
+	case errors.Is(err, errTarEntryMissing):
+		writeError(w, http.StatusNotFound, "that folder is not in this backup")
+	case errors.Is(err, errFolderTooLarge):
+		writeError(w, http.StatusRequestEntityTooLarge, msgFolderTooLarge)
+	default:
+		rt.internalError(w, "api: download backup folder: read backup failed", err, slog.String("name", name))
+	}
+}
+
+// writeBackupFolder copies the files and folders under dir into a new tar.gz rooted at root.
+// Symlinks and devices are left out, so extracting it cannot write outside root.
+func writeBackupFolder(w io.Writer, src io.Reader, dir, root string, maxBytes int64, skip func(string) bool, start func()) error {
+	tr, err := volumeArchive(src)
+	if err != nil {
+		return err
+	}
+	prefix := ""
+	if dir != "." {
+		prefix = dir + "/"
+	}
+	var gz *gzip.Writer
+	var tw *tar.Writer
+	open := func() {
+		if tw == nil {
+			start()
+			gz = gzip.NewWriter(w)
+			tw = tar.NewWriter(gz)
+		}
+	}
+	found, total := dir == ".", int64(0)
+	written := map[string]bool{}
+	for {
+		hdr, err := tr.Next()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		full := archiveName(hdr.Name)
+		rel, under := strings.CutPrefix(full, prefix)
+		if full == dir && hdr.Typeflag == tar.TypeDir {
+			rel, under = "", true
+		}
+		// A backslash is a separator on Windows, where "..\" would climb out.
+		if !under || full == "" || (strings.Contains(rel, `\`) && strings.Contains(rel, "..")) || (skip != nil && skip(full)) {
+			continue
+		}
+		out := &tar.Header{Name: path.Join(root, rel), Typeflag: hdr.Typeflag, Mode: hdr.Mode & 0o777, ModTime: hdr.ModTime}
+		switch hdr.Typeflag {
+		case tar.TypeDir:
+			out.Name += "/"
+		case tar.TypeReg:
+			if total += hdr.Size; total > maxBytes {
+				return errFolderTooLarge
+			}
+			out.Size = hdr.Size
+		case tar.TypeLink:
+			target, ok := strings.CutPrefix(archiveName(hdr.Linkname), prefix)
+			if !ok || !written[target] {
+				continue
+			}
+			out.Linkname = path.Join(root, target)
+		default:
+			continue
+		}
+		found = true
+		open()
+		if err := tw.WriteHeader(out); err != nil {
+			return err
+		}
+		if out.Size > 0 {
+			if _, err := io.CopyN(tw, tr, out.Size); err != nil {
+				return err
+			}
+		}
+		written[rel] = true
+	}
+	if !found {
+		return errTarEntryMissing
+	}
+	open()
+	return errors.Join(tw.Close(), gz.Close())
 }
 
 // volumeArchive opens a volume backup tar, gzipped or not.

@@ -979,7 +979,7 @@ export function createResources(op: Bind) {
       listTraces: op("handleListTraces"),
       /** Lists an app's retained uploads and the total archive disk use. Requires `read`. GET /api/v1/apps/{name}/uploads */
       listUploads: op("handleListUploads"),
-      /** Browse one directory of a backup: read:sensitive like the full download, names can reveal as much as contents. Requires `read:sensitive`. GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files */
+      /** Browse one directory of a backup, or download it with archive=tar.gz: read:sensitive like the full download. Requires `read:sensitive`. GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files */
       listVolumeBackupFiles: op("handleListVolumeBackupFiles"),
       /** List Volume Backup History Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/backups */
       listVolumeBackupHistory: op("handleListVolumeBackupHistory"),

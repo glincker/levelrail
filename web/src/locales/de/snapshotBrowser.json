@@ -10,5 +10,8 @@
   "truncated": "Es werden nur die ersten Einträge dieses Ordners angezeigt.",
   "exists": "{{path}} existiert bereits im Volume.",
   "replace": "Ersetzen",
-  "restored": "{{path}} wiederhergestellt."
+  "restored": "{{path}} wiederhergestellt.",
+  "downloadFolder": "Ordner herunterladen",
+  "download": "Herunterladen",
+  "downloadLabel": "Ordner {{path}} herunterladen"
 }

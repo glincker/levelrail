@@ -10,5 +10,8 @@
   "truncated": "Solo se muestran las primeras entradas de esta carpeta.",
   "exists": "{{path}} ya existe en el volumen.",
   "replace": "Reemplazarlo",
-  "restored": "{{path}} restaurado."
+  "restored": "{{path}} restaurado.",
+  "downloadFolder": "Descargar carpeta",
+  "download": "Descargar",
+  "downloadLabel": "Descargar la carpeta {{path}}"
 }

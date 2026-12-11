@@ -1,4 +1,4 @@
-// Browse one backup and copy a single file back (app_volume_backup_files.go).
+// Browse one backup, download a folder or copy a single file back (app_volume_backup_files.go).
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
@@ -6,6 +6,14 @@ import { volumeFileKeys, type VolumeFileListing } from './volumeFiles'
 
 const base = (app: string, volume: string) =>
   `/api/v1/apps/${encodeURIComponent(app)}/volumes/${encodeURIComponent(volume)}`
+
+export const backupFolderUrl = (
+  app: string,
+  volume: string,
+  backupId: string,
+  dir: string,
+) =>
+  `${base(app, volume)}/backups/${encodeURIComponent(backupId)}/files?path=${encodeURIComponent(dir)}&archive=tar.gz`
 
 export function useBackupFiles(
   app: string,

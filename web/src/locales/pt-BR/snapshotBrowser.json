@@ -10,5 +10,8 @@
   "truncated": "Só os primeiros itens desta pasta são exibidos.",
   "exists": "{{path}} já existe no volume.",
   "replace": "Substituir",
-  "restored": "{{path}} restaurado."
+  "restored": "{{path}} restaurado.",
+  "downloadFolder": "Baixar pasta",
+  "download": "Baixar",
+  "downloadLabel": "Baixar a pasta {{path}}"
 }

@@ -10,5 +10,8 @@
   "truncated": "仅显示此文件夹的前几项。",
   "exists": "卷中已存在 {{path}}。",
   "replace": "替换",
-  "restored": "已恢复 {{path}}。"
+  "restored": "已恢复 {{path}}。",
+  "downloadFolder": "下载文件夹",
+  "download": "下载",
+  "downloadLabel": "下载文件夹 {{path}}"
 }
