@@ -3,6 +3,7 @@ import { TEMPLATE_LOGO_LOADERS } from './templateLogos'
 const IMAGE_ALIASES: Record<string, string> = {
   postgres: 'postgresql',
   mongo: 'mongodb',
+  'eclipse-mosquitto': 'mosquitto',
   node: 'nodedotjs',
   httpd: 'apache',
   'php-fpm': 'php',

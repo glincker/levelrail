@@ -1,0 +1,8 @@
+id: media-bundle
+name: Media server bundle
+slogan: Jellyfin, Sonarr, Radarr, Bazarr, Prowlarr, qBittorrent and Jellyseerr sharing one media folder.
+description: Every app that handles files sees the same folder at /data. Set the download path in qBittorrent to /data/downloads, the library folders in Sonarr and Radarr to /data/tv and /data/movies, and add the same two folders in Jellyfin. qBittorrent prints a temporary admin password in its log on first start. The torrent peer port is not published. Each app can get a public address when deployed, and Jellyfin, Sonarr, Radarr, Bazarr, Prowlarr and Jellyseerr let the first visitor become the admin (Bazarr has no login until you turn it on), so open each one and set a password right away.
+category: Media
+documentation_url: https://jellyfin.org/docs/
+recommended_memory_bytes: 4294967296
+requires_gpu: false

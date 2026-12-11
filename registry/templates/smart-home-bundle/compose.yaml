@@ -1,0 +1,73 @@
+services:
+  volume-owner:
+    image: busybox:1.37
+    command: ["sh", "-c", "chown 1000:1000 /media"]
+    volumes:
+      - media:/media
+  home-assistant:
+    image: ghcr.io/home-assistant/home-assistant:2025.10.2
+    ports: ["8123:8123"]
+    depends_on:
+      volume-owner:
+        condition: service_completed_successfully
+    volumes:
+      - home_assistant_config:/config
+      - media:/media
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:8123/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    ports: ["1883:1883"]
+    environment:
+      MQTT_USER: $SERVICE_USER_MQTT
+      MQTT_PASSWORD: $SERVICE_PASSWORD_MQTT
+    command: ["sh", "-c", "mosquitto_passwd -b -c /tmp/passwd \"$MQTT_USER\" \"$MQTT_PASSWORD\" && chown mosquitto:mosquitto /tmp/passwd && printf 'listener 1883\\nallow_anonymous false\\npassword_file /tmp/passwd\\npersistence true\\npersistence_location /mosquitto/data/\\n' > /tmp/mosquitto.conf && exec mosquitto -c /tmp/mosquitto.conf"]
+    volumes:
+      - mosquitto_data:/mosquitto/data
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -h 127.0.0.1 -u \"$MQTT_USER\" -P \"$MQTT_PASSWORD\" -t healthcheck -m ping -q 0 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  nodered:
+    image: nodered/node-red:4.1.15-22
+    ports: ["1880:1880"]
+    command: ["--settings", "/etc/node-red/settings.js"]
+    environment:
+      NODE_RED_PASSWORD: $SERVICE_PASSWORD_NODERED
+    configs:
+      - source: nodered_settings
+        target: /etc/node-red/settings.js
+    depends_on:
+      volume-owner:
+        condition: service_completed_successfully
+    volumes:
+      - nodered_data:/data
+      - media:/media
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:1880/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+volumes:
+  media:
+    x-levelrail-shared: true
+  home_assistant_config:
+  mosquitto_data:
+  nodered_data:
+configs:
+  nodered_settings:
+    content: |
+      const bcrypt = require(require.resolve("bcryptjs", { paths: ["/usr/src/node-red"] }));
+      if (!process.env.NODE_RED_PASSWORD) throw new Error("NODE_RED_PASSWORD is not set");
+      module.exports = {
+        flowFile: "flows.json",
+        adminAuth: {
+          type: "credentials",
+          users: [{ username: "admin", password: bcrypt.hashSync(process.env.NODE_RED_PASSWORD, 10), permissions: "*" }],
+        },
+      };

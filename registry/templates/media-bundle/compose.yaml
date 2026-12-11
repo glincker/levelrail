@@ -1,0 +1,142 @@
+services:
+  volume-owner:
+    image: busybox:1.37
+    command: ["sh", "-c", "mkdir -p /data/downloads /data/movies /data/tv && chown 1000:1000 /data /data/downloads /data/movies /data/tv"]
+    volumes:
+      - media:/data
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:10.11.8
+    ports: ["8096:8096"]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "Etc/UTC"
+    depends_on:
+      volume-owner:
+        condition: service_completed_successfully
+    volumes:
+      - jellyfin_config:/config
+      - media:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8096/health || wget -q -O /dev/null http://127.0.0.1:8096/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:4.0.12
+    ports: ["8989:8989"]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "Etc/UTC"
+    depends_on:
+      volume-owner:
+        condition: service_completed_successfully
+    volumes:
+      - sonarr_config:/config
+      - media:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8989/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+  radarr:
+    image: lscr.io/linuxserver/radarr:6.4.4
+    ports: ["7878:7878"]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "Etc/UTC"
+    depends_on:
+      volume-owner:
+        condition: service_completed_successfully
+    volumes:
+      - radarr_config:/config
+      - media:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:7878/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:1.5.1
+    ports: ["6767:6767"]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "Etc/UTC"
+    depends_on:
+      volume-owner:
+        condition: service_completed_successfully
+    volumes:
+      - bazarr_config:/config
+      - media:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:6767/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:5.0.3
+    ports: ["8080:8080"]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "Etc/UTC"
+    depends_on:
+      volume-owner:
+        condition: service_completed_successfully
+    volumes:
+      - qbittorrent_config:/config
+      - media:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    # From outside the container the WebUI answers 401 (the localhost auth bypass only covers the in-container check), so 401 counts as serving.
+    x-levelrail-healthcheck:
+      kind: http
+      path: /
+      port: 8080
+      expect_status: "200-299,401"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:2.6.5
+    ports: ["9696:9696"]
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "Etc/UTC"
+    volumes:
+      - prowlarr_config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:9696/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+  jellyseerr:
+    image: fallenbagel/jellyseerr:2.7.3
+    ports: ["5055:5055"]
+    volumes:
+      - jellyseerr_config:/app/config
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:5055/api/v1/status || wget -q -O /dev/null http://127.0.0.1:5055/api/v1/status || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+volumes:
+  media:
+    x-levelrail-shared: true
+  jellyfin_config:
+  sonarr_config:
+  radarr_config:
+  bazarr_config:
+  qbittorrent_config:
+  prowlarr_config:
+  jellyseerr_config:

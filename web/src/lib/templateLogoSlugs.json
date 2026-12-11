@@ -99,5 +99,7 @@
   "calibre-web-automated": "calibre-web",
   "n8n-mcp": "n8n",
   "mysql-phpmyadmin": "phpmyadmin",
-  "kafka-cluster": "kafka"
+  "kafka-cluster": "kafka",
+  "media-bundle": "jellyfin",
+  "smart-home-bundle": "home-assistant"
 }

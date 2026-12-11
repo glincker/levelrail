@@ -1,0 +1,74 @@
+---
+title: "Self-host Smart home bundle with Docker"
+sidebarTitle: "Smart home bundle"
+description: "Home Assistant, Mosquitto and Node-RED sharing one media folder."
+"og:url": "https://docs.levelrail.com/self-host/smart-home-bundle"
+---
+
+Home Assistant, Mosquitto and Node-RED sharing one media folder.
+
+This page describes the Levelrail template for Smart home bundle (Automation). It deploys the services below as one Docker Compose app on your own server. Project site: https://www.home-assistant.io/docs/.
+
+Recommended memory: about 2048 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `home-assistant` | `ghcr.io/home-assistant/home-assistant:2025.10.2` | 8123 | `home_assistant_config -&#62; /config`<br />`media -&#62; /media` |
+| `mosquitto` | `eclipse-mosquitto:2.0.20` | 1883 | `mosquitto_data -&#62; /mosquitto/data` |
+| `nodered` | `nodered/node-red:4.1.15-22` | 1880 | `nodered_data -&#62; /data`<br />`media -&#62; /media` |
+| `volume-owner` | `busybox:1.37` | none | `media -&#62; /media` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `mosquitto` | `MQTT_PASSWORD` | Generated at deploy |
+| `mosquitto` | `MQTT_USER` | Generated at deploy |
+| `nodered` | `NODE_RED_PASSWORD` | Generated at deploy |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Publishes ports directly on the host (`home-assistant`, `mosquitto`, `nodered`): 1880:1880, 1883:1883, 8123:8123.
+- Passwords and keys are generated at deploy time (`mosquitto`, `nodered`): MQTT_PASSWORD, MQTT_USER, NODE_RED_PASSWORD.
+- No health check, so a deploy is judged by the process starting (`volume-owner`).
+- Stores data in named volumes (`home-assistant`, `mosquitto`, `nodered`, `volume-owner`): home_assistant_config, media, mosquitto_data, nodered_data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Smart home bundle with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Smart home bundle. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy smart-home-bundle --name my-smart-home-bundle
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Automation templates
+
+- [Activepieces](/self-host/activepieces)
+- [autobrr](/self-host/autobrr)
+- [Automatisch](/self-host/automatisch)
+- [Cronicle](/self-host/cronicle)
+- [Dagu](/self-host/dagu)
+
+All templates are listed in the [self-host gallery](/self-host).
