@@ -21,7 +21,8 @@ func runAgentActivity(prog string, args []string, stdout, stderr io.Writer, look
 	fs.StringVar(&sinceFlag, "since", "", `only entries newer than this: a duration like "24h" or "7d", or an RFC3339 timestamp`)
 	fs.StringVar(&untilFlag, "until", "", "only entries older than this: a duration ago or an RFC3339 timestamp")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s agent-activity [flags]\n\nTimeline of what tokens, MCP clients and AI agents did, newest first, with the deploy approvals they decided. Needs a root token.\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s agent-activity [flags]\n\nTimeline of what tokens, MCP clients and AI agents did, newest first, with the deploy approvals they decided. Needs a root token.\n\nFlags:\n", prog)
+		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
