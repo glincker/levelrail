@@ -514,6 +514,15 @@
       },
       "AppStatusSummary": {
         "properties": {
+          "cause": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "fix_target": {
+            "type": "string"
+          },
           "hint": {
             "type": "string"
           },

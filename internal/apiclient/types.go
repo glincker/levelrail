@@ -5224,6 +5224,10 @@ type AppStatusEntry struct {
 		// Reason and Message name the first failing condition, empty when healthy.
 		Reason  string `json:"reason,omitempty"`
 		Message string `json:"message,omitempty"`
+		// Cause, Fix and FixTarget are empty from servers that predate them.
+		Cause     string `json:"cause,omitempty"`
+		Fix       string `json:"fix,omitempty"`
+		FixTarget string `json:"fix_target,omitempty"`
 	} `json:"status"`
 }
 

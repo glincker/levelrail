@@ -238,6 +238,25 @@ func nodeAgentItems(n apiclient.NodeResource, now time.Time) []Item {
 	return items
 }
 
+// appItem names the cause and fix when the server sends them.
+func appItem(a apiclient.AppStatusEntry) Item {
+	it := newItem(Critical, "app", a.Name, a.Status.Label)
+	if a.Status.Cause == "" {
+		return it
+	}
+	it.Title = a.Name + ": " + a.Status.Cause
+	if msg := SafeErrorText(a.Status.Message); msg != "" {
+		it.Detail = msg
+	}
+	if a.Status.Fix != "" {
+		it.Action = a.Status.Fix
+	}
+	if a.Status.FixTarget != "" {
+		it.Link += "/" + a.Status.FixTarget
+	}
+	return it
+}
+
 // Build mirrors web/src/lib/attention.ts: disk pressure, failing apps,
 // recent failed deploys, offline nodes, bad certificates, and doctor
 // warnings or failures, critical first.
@@ -255,7 +274,7 @@ func Build(in Input) []Item {
 	}
 	for _, a := range in.Apps {
 		if a.Status.Variant == "destructive" {
-			items = append(items, newItem(Critical, "app", a.Name, a.Status.Label))
+			items = append(items, appItem(a))
 		}
 	}
 	now := in.Now

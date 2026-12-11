@@ -32,6 +32,8 @@ import (
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/napmem"
 	"github.com/glincker/levelrail/internal/objectstore"
+	"github.com/glincker/levelrail/internal/reconcile"
+	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/scheduledeploy"
 	"github.com/glincker/levelrail/internal/scheduledtask"
@@ -186,7 +188,9 @@ func (s *bootState) startAlerting() {
 		db, nodeCPUThreshold(logger), nodeMemoryThreshold(logger), db, apiRouter, domainHealthCheckInterval(logger),
 		db, backupMissingGracePeriod(logger), alertingNewNotifier, logger)
 	appHealth := alerting.NewAppHealthTracker()
-	alertingEngine.SetAppHealth(alerting.WithFailedWakes(appHealth, db))
+	alertingEngine.SetAppHealth(alerting.WithCauses(alerting.WithFailedWakes(appHealth, db), func(c context.Context, service string) ([]reconcile.Condition, error) {
+		return db.GetConditions(c, application.ControllerName(service))
+	}))
 	canary.SetDefaultSignals(alerting.NewCanarySignals(appHealth, alertingDB))
 	s.liveness().SetObserver(func(container, service string, unhealthy bool, failures int, at time.Time) {
 		appHealth.Record(container, service, unhealthy, failures, at)

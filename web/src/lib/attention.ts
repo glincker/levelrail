@@ -87,6 +87,8 @@ export interface AttentionItem {
   // Older silence ids that still count for this item (saved before a key change).
   legacyIds?: string[]
   copy?: AttentionCopyMeta
+  // Set when the server named the cause; the title already carries it.
+  fix?: { label: string; to: string }
 }
 
 // A data copy item: the failure in plain words, the raw error on request,
@@ -104,6 +106,16 @@ export interface AttentionCopyMeta {
 
 export function attentionClassOf(item: AttentionItem): AttentionClass {
   return item.class ?? 'incident'
+}
+
+// Condition messages can be a whole error chain, so lists show the first line.
+const MAX_DETAIL_LENGTH = 160
+
+function briefLine(message: string): string {
+  const line = message.trim().split('\n')[0] ?? ''
+  return line.length > MAX_DETAIL_LENGTH
+    ? `${line.slice(0, MAX_DETAIL_LENGTH)}...`
+    : line
 }
 
 export function buildAttentionItems({
@@ -138,15 +150,24 @@ export function buildAttentionItems({
 
   for (const app of apps) {
     if (app.status.variant === 'destructive') {
+      const { cause, fix, fix_target, message, label } = app.status
       items.push({
         id: `app:${app.name}`,
         severity: 'critical',
-        title: app.name,
+        title: cause ? `${app.name}: ${cause}` : app.name,
         detail:
-          app.status.label === 'Attention needed'
-            ? 'A health or deploy condition is failing. Open the app to see which one.'
-            : `Status: ${app.status.label}`,
+          cause && message
+            ? briefLine(message)
+            : label === 'Attention needed'
+              ? 'A health or deploy condition is failing. Open the app to see which one.'
+              : `Status: ${label}`,
         target: { kind: 'app', name: app.name },
+        fix: fix
+          ? {
+              label: fix,
+              to: `/apps/${app.name}/${fix_target ?? 'overview'}`,
+            }
+          : undefined,
       })
     }
   }

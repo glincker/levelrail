@@ -28,7 +28,8 @@ export function GeneratedAvatar({
     <svg
       viewBox="0 0 100 100"
       aria-hidden="true"
-      className="absolute inset-0 size-full"
+      // Menu buttons size every nested svg as an icon, so this one has to insist.
+      className="absolute inset-0 !size-full"
     >
       <rect width="100" height="100" fill={s.base} />
       {style === 'duotone' ? (

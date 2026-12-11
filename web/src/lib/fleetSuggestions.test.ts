@@ -45,6 +45,22 @@ describe('attentionToSuggestions', () => {
       ],
     },
     {
+      name: 'failing app with a named cause',
+      input: item({
+        id: 'app:web',
+        title: 'web: a required secret is not set',
+        target: { kind: 'app', name: 'web' },
+        fix: { label: 'Set the secret', to: '/apps/web/environment' },
+      }),
+      tone: 'danger',
+      title: 'web: a required secret is not set',
+      actions: [
+        ['Set the secret', 'path'],
+        ['Open logs', 'logs'],
+        ['Ask AI', 'ask-ai'],
+      ],
+    },
+    {
       name: 'failed deploy with a last good image',
       input: item({
         id: 'deploy:web',
