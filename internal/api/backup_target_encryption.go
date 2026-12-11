@@ -66,7 +66,7 @@ func (rt *Router) handleGetBackupTargetEncryption(w http.ResponseWriter, r *http
 		writeError(w, http.StatusNotFound, "backup target not found")
 		return
 	}
-	t, err := rt.backupTargets.GetBackupTarget(r.Context(), id)
+	t, err := rt.userBackupTarget(r.Context(), id)
 	if errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusNotFound, "backup target not found")
 		return
@@ -103,7 +103,7 @@ func (rt *Router) handleSetBackupTargetEncryption(w http.ResponseWriter, r *http
 		rt.internalError(w, "api: set backup target encryption failed", err, slog.String("id", id))
 		return
 	}
-	t, err := rt.backupTargets.GetBackupTarget(r.Context(), id)
+	t, err := rt.userBackupTarget(r.Context(), id)
 	if err != nil {
 		rt.internalError(w, "api: reload backup target after encryption change failed", err, slog.String("id", id))
 		return

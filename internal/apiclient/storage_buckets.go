@@ -29,6 +29,9 @@ type StorageBucket struct {
 	CreatedAt     string         `json:"created_at"`
 	Apps          []BucketAppRef `json:"apps"`
 	EnvKeys       []string       `json:"env_keys,omitempty"`
+	Builtin       bool           `json:"builtin,omitempty"`
+	State         string         `json:"state,omitempty"`
+	StateReason   string         `json:"state_reason,omitempty"`
 }
 
 // CreateStorageBucketRequest is the body of POST /api/v1/storage/buckets.

@@ -237,6 +237,9 @@ func (rt *Router) handleLogArchiveDump(w http.ResponseWriter, r *http.Request) {
 	if !rt.authorizeAppOrEmpty(w, r, req.AppName) {
 		return
 	}
+	if rt.rejectHiddenTargets(w, r, req.TargetID) {
+		return
+	}
 	run, err := d.Archiver.StartDump(r.Context(), objectstore.DumpRequest{TargetID: req.TargetID, AppName: req.AppName, From: from, To: to})
 	if errors.Is(err, objectstore.ErrInvalidDump) {
 		writeError(w, http.StatusBadRequest, err.Error())

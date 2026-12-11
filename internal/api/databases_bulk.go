@@ -349,7 +349,7 @@ func (rt *Router) bulkBackupBlocked(ctx context.Context, targetID string) string
 	if err := rt.diskGuard.Refuse(diskguard.OpBackup); err != nil {
 		return err.Error()
 	}
-	if _, err := rt.backupTargets.GetBackupTarget(ctx, targetID); errors.Is(err, store.ErrBackupTargetNotFound) {
+	if _, err := rt.userBackupTarget(ctx, targetID); errors.Is(err, store.ErrBackupTargetNotFound) {
 		return "backup target not found"
 	} else if err != nil {
 		rt.logger.Error("api: bulk backup: load target failed", slog.String("error", err.Error()), slog.String("target_id", targetID))

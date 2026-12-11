@@ -334,6 +334,10 @@ type Build struct {
 	// for image (nothing gets built) or compose (the compose file's own
 	// context: field already scopes each service).
 	BaseDirectory string `yaml:"baseDirectory,omitempty"`
+	// WatchPaths and WatchPathsIgnore are globs: a push touching nothing they
+	// let through skips the deploy. Both empty means every push deploys.
+	WatchPaths       []string `yaml:"watchPaths,omitempty"`
+	WatchPathsIgnore []string `yaml:"watchPathsIgnore,omitempty"`
 	// Command is the shell command that builds a static site, run in a
 	// sandboxed build container. Only meaningful for build.type: static.
 	Command string `yaml:"command,omitempty"`

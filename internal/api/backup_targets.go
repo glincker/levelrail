@@ -464,7 +464,7 @@ func (rt *Router) handleGetBackupTarget(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	t, err := rt.backupTargets.GetBackupTarget(r.Context(), id)
+	t, err := rt.userBackupTarget(r.Context(), id)
 	if errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusNotFound, "backup target not found")
 		return
@@ -571,7 +571,7 @@ func (rt *Router) handleCreateBackupTarget(w http.ResponseWriter, r *http.Reques
 func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
-	current, err := rt.backupTargets.GetBackupTarget(r.Context(), id)
+	current, err := rt.userBackupTarget(r.Context(), id)
 	if errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusNotFound, "backup target not found")
 		return
@@ -579,7 +579,6 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: update backup target: load failed", err, slog.String("id", id))
 		return
 	}
-
 	var req updateBackupTargetRequest
 	if !decodeReq(w, r, &req) {
 		return
@@ -675,6 +674,11 @@ func (rt *Router) handleDeleteBackupTarget(w http.ResponseWriter, r *http.Reques
 // retireBackupTarget answers 409 with the live references, or detaches the
 // history of deleted resources and records how many rows were detached.
 func (rt *Router) retireBackupTarget(w http.ResponseWriter, r *http.Request, id, noun string) {
+	// A built-in bucket's hidden row goes only with its bucket.
+	if rt.isHiddenTarget(r.Context(), id) {
+		writeError(w, http.StatusNotFound, noun+" not found")
+		return
+	}
 	res, err := rt.backupTargets.RetireBackupTarget(r.Context(), id)
 	var inUse *store.BackupTargetInUseError
 	switch {
@@ -785,7 +789,7 @@ func (rt *Router) handleTestBackupTarget(w http.ResponseWriter, r *http.Request)
 	}
 
 	id := r.PathValue("id")
-	if _, err := rt.backupTargets.GetBackupTarget(r.Context(), id); errors.Is(err, store.ErrBackupTargetNotFound) {
+	if _, err := rt.userBackupTarget(r.Context(), id); errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusNotFound, "backup target not found")
 		return
 	} else if err != nil {
@@ -816,7 +820,7 @@ func (rt *Router) handleProbeBackupTarget(w http.ResponseWriter, r *http.Request
 		return
 	}
 	id := r.PathValue("id")
-	if _, err := rt.backupTargets.GetBackupTarget(r.Context(), id); errors.Is(err, store.ErrBackupTargetNotFound) {
+	if _, err := rt.userBackupTarget(r.Context(), id); errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusNotFound, "backup target not found")
 		return
 	} else if err != nil {

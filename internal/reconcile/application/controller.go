@@ -258,6 +258,7 @@ type Controller struct {
 	environmentEnv         EnvironmentEnvLister // nil is valid: environment vars are just skipped, see WithEnvironmentEnv
 	appIntegrations        AppIntegrationStore  // nil is valid: attached-integration env vars are just skipped, see WithAppIntegrations
 	bucketBindings         BucketBindingStore   // nil is valid: bound buckets are just skipped, see WithBucketBindings
+	gateway                ObjectGateway        // built-in object storage
 	networkPrefix          string               // empty falls back to defaultNetworkPrefix, see WithNetworkPrefix
 	pullTokens             func(image string) (string, bool, error)
 	pullTokenActive        func() bool
@@ -1981,7 +1982,7 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 	}
 
 	if hasBucketBindings {
-		bucketEnv, err := c.resolveBucketEnv(ctx)
+		bucketEnv, err := c.resolveBucketEnv(ctx, desired.NodeID)
 		if err != nil {
 			return nil, fmt.Errorf("resolve bucket env: %w", err)
 		}

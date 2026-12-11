@@ -29,6 +29,20 @@ Each package gets a deploy filter made of:
 
 So a change under `services/api` skips the `web` service, a change under a shared package redeploys only its dependents, and a root lockfile change redeploys everything. The filter is the same doublestar `deploy_paths` list described in [Git integrations](/git-integrations); an empty diff never matches.
 
+You can also declare them in `app.yaml`:
+
+```yaml
+build:
+  type: dockerfile
+  baseDirectory: apps/web
+  watchPaths: ["apps/web/**", "packages/ui/**"]
+  watchPathsIgnore: ["**/*.md"]
+```
+
+A git source with several services deploys when any service's paths match, and always when one service declares none. Paths set on the git source win over the file. For a single app, copy the file's paths onto its git source with `levelrail-cli apps git-source settings <app> --from-file app.yaml`.
+
+A push deploys anyway when its changed files cannot be determined, after a force push, or when the last deploy failed. A skipped push is listed with its reason under the app's push decisions. Deploys found by polling are not path filtered.
+
 ## Dependency aware filtering
 
 Saved watch paths are a snapshot. With dependency filtering on, each push instead reads the workspace manifests at the pushed commit and rebuilds the app only when a changed file is in its package or in a package it depends on, directly or indirectly. It is off by default and set per app. In a `go.work` repository, a Go app also rebuilds when any other Go module changes, because a workspace import needs no `require` line:

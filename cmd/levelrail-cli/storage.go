@@ -22,6 +22,7 @@ func storageUsage(prog string) string {
   %[1]s storage delete <id>                     disconnect a destination
   %[1]s storage destinations ls|add|test|default   destination commands (add --node N for a node directory)
   %[1]s storage buckets <subcommand>            named buckets bound to apps (run "storage buckets help")
+  %[1]s storage builtin status|enable|disable   object storage run by this server
 
 Add flags:
   --provider string        aws, r2, b2, minio, wasabi, gcs, or custom (default custom)
@@ -63,6 +64,8 @@ func runStorage(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runStorageDelete(prog, rest, stdout, stderr, lookupEnv)
 	case "destinations":
 		return runStorageDestinations(prog, rest, stdout, stderr, lookupEnv)
+	case "builtin":
+		return runStorageBuiltin(prog, rest, stdout, stderr, lookupEnv)
 	case "buckets":
 		return runStorageBuckets(prog, rest, stdout, stderr, lookupEnv)
 	default:

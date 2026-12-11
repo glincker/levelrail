@@ -289,6 +289,9 @@ func (svc *Service) validateBuild(name string) error {
 	if err := svc.Build.validateBuildSecrets(name); err != nil {
 		return err
 	}
+	if svc.Build.Type == BuildImage && len(svc.Build.WatchPaths)+len(svc.Build.WatchPathsIgnore) > 0 {
+		return fmt.Errorf("spec: service %q: build.watchPaths is not meaningful for build.type: image, there is nothing to build", name)
+	}
 	if svc.Build.BaseDirectory == "" {
 		return nil
 	}

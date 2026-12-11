@@ -32,7 +32,7 @@ func (rt *Router) autoProtectPolicy(ctx context.Context) (autoProtectPlan, bool)
 	if target == "" || rt.backupTargets == nil {
 		return autoProtectPlan{}, false
 	}
-	if _, err := rt.backupTargets.GetBackupTarget(ctx, target); err != nil {
+	if _, err := rt.userBackupTarget(ctx, target); err != nil {
 		rt.logger.Warn("api: backup auto protect: target unavailable, skipping", slog.String("target_id", target), slog.String("error", err.Error()))
 		return autoProtectPlan{}, false
 	}

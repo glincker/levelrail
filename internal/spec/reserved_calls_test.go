@@ -73,6 +73,7 @@ func managerNamespaceMethods(t *testing.T) map[string]nsMethod {
 // namespaceAllowlist names the call sites whose namespace is not routed through the reserved name guard, each with why it is safe.
 // Key is "path under internal:function".
 var namespaceAllowlist = map[string]string{ //nolint:gosec // call site names, not credentials
+	"reconcile/objectstorage/controller.go:ensureKeyPair":                `namespace is "object-storage/root" or "backup-target/<id>"; the slash means no app name can take it`,
 	"api/connection_profiles.go:profileWire":                             `namespace is "connection-profile/<name>"; the slash means no app name can take it`,
 	"api/connection_profiles.go:profileSecretsFor":                       `namespace is "connection-profile/<name>"; the slash means no app name can take it`,
 	"api/connection_profiles.go:storeImportedSecrets":                    `namespace is "connection-profile/<name>"; the slash means no app name can take it`,
