@@ -157,6 +157,8 @@ audit.anchor_webhook_url
 audit.verify_interval_minutes
 auth.engine_rate_limit_per_email
 auth.engine_rate_limit_per_ip
+auth.login_link_enabled
+auth.login_link_ttl_seconds
 auth.mfa_lockout
 auth.mfa_max_failures
 auth.password_min_length

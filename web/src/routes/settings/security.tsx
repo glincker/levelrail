@@ -11,6 +11,7 @@ import { AuthEngineCard } from '../../components/AuthEngineCard'
 import { DockerGuardCard } from '../../components/DockerGuardCard'
 import { PendingPairingsCard } from '../../components/settings/PendingPairingsCard'
 import { SignInSecurityCards } from '../../components/SignInSecurityCards'
+import { SignInAccessCard } from '../../components/settings/SignInAccessCard'
 import {
   Card,
   CardContent,
@@ -106,6 +107,8 @@ function SecuritySettingsPage() {
             </Link>
           </CardContent>
         </Card>
+
+        <SignInAccessCard />
 
         <SignInSecurityCards />
 

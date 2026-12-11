@@ -198,7 +198,8 @@
     "kind": {
       "volume": "Volume",
       "compose_database": "Datenbank-Dump",
-      "host_directory": "Host-Verzeichnis"
+      "host_directory": "Host-Verzeichnis",
+      "database": "Verwaltete Datenbank"
     },
     "status": {
       "planned": "wird geplant",

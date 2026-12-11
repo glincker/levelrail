@@ -198,7 +198,8 @@
     "kind": {
       "volume": "Volumen",
       "compose_database": "Volcado de base de datos",
-      "host_directory": "Directorio del host"
+      "host_directory": "Directorio del host",
+      "database": "Base de datos gestionada"
     },
     "status": {
       "planned": "se programará",

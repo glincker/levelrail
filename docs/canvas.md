@@ -28,6 +28,20 @@ With the beta on, a project's page shows a **Canvas** button next to **Topology*
 
 New nodes are drawn with a dashed border and the label "Draft, not applied yet". Pan, zoom, drag and the keyboard controls of the topology page work the same here. Boxes outside the visible area are not drawn, so a large project stays responsive.
 
+## Drag to add and connect
+
+The palette above the canvas holds App, Postgres, Redis and MySQL. Drag one onto the canvas, or click it, to open its form with the name and engine already filled in. A dragged item lands where you drop it.
+
+To connect, drag the handle on the right edge of an app onto a database. The connection joins the draft with no variable name set, so the server picks one. To choose the name, use the **Connect an app to a database** form beside the canvas.
+
+## Pending changes
+
+A bar at the bottom of the page counts the changes in the draft. **Details** lists them and removes them one at a time, **Discard** drops them all, and **Review changes** opens the plan.
+
+## On a phone
+
+Narrow screens show a list instead of the canvas, grouped by kind. Expand a row for its status, actions and links, and remove connections there. Click a palette item to add it; dragging is a desktop gesture.
+
 ## Review and apply
 
 **Review changes** builds a plan from the draft with the same plan endpoint as **Settings, Infrastructure as code** (`POST /api/v1/apply/plan`) and shows it with the same diff view: created, changed and removed items, with field-level changes.

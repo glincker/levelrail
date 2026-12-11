@@ -51,6 +51,8 @@ type TemplateInstallPlan struct {
 	Name       string                    `json:"name"`
 	Services   []string                  `json:"services"`
 	Protection TemplateInstallProtection `json:"protection"`
+	// ManagedDatabase names the managed database an install would create.
+	ManagedDatabase string `json:"managed_database,omitempty"`
 }
 
 // PlanTemplateInstall calls POST /api/v1/service-templates/{id}/install/plan, which changes nothing.

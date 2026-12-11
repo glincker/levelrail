@@ -197,7 +197,8 @@
     "kind": {
       "volume": "ボリューム",
       "compose_database": "データベースダンプ",
-      "host_directory": "ホストディレクトリ"
+      "host_directory": "ホストディレクトリ",
+      "database": "マネージドデータベース"
     },
     "status": {
       "planned": "予約予定",

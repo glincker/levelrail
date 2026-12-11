@@ -1,49 +1,20 @@
-import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { PlusGlassIcon, XGlassIcon } from '@thesvg/ui-react'
+import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { ProjectTopologyGraph } from '../../types/projectTopology'
-import type { DraftOp } from '../../lib/canvasDraft'
 import { ConnectForm } from './CanvasForms'
 
 // Cap the connection list so a very large project never renders a long column.
 const MAX_CONNECTIONS_SHOWN = 50
 
-function opLabel(t: TFunction<'canvas'>, op: DraftOp): string {
-  switch (op.type) {
-    case 'add-app':
-      return t('ops.addApp', { name: op.name, image: op.image })
-    case 'add-database':
-      return t('ops.addDatabase', { name: op.name, engine: op.engine })
-    case 'connect':
-      return t('ops.connect', { app: op.app, database: op.database })
-    case 'disconnect':
-      return t('ops.disconnect', { app: op.app, database: op.database })
-  }
-}
-
 export function CanvasDraftPanel({
   graph,
-  ops,
-  canReview,
-  onAddApp,
-  onAddDatabase,
   onConnect,
   onDisconnect,
-  onRemoveOp,
-  onDiscard,
-  onReview,
 }: {
   graph: ProjectTopologyGraph
-  ops: readonly DraftOp[]
-  canReview: boolean
-  onAddApp: () => void
-  onAddDatabase: () => void
   onConnect: (app: string, database: string, envVar: string) => void
   onDisconnect: (app: string, database: string) => void
-  onRemoveOp: (id: string) => void
-  onDiscard: () => void
-  onReview: () => void
 }) {
   const { t } = useTranslation('canvas')
   const labelOf = new Map(graph.nodes.map((n) => [n.id, n.label]))
@@ -56,22 +27,6 @@ export function CanvasDraftPanel({
 
   return (
     <div className="space-y-5 text-sm">
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={onAddApp}>
-          <PlusGlassIcon size="1.4em" aria-hidden="true" />
-          {t('add.app')}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={onAddDatabase}
-        >
-          <PlusGlassIcon size="1.4em" aria-hidden="true" />
-          {t('add.database')}
-        </Button>
-      </div>
-
       <section aria-labelledby="canvas-connect-heading" className="space-y-2">
         <h2 id="canvas-connect-heading" className="font-medium">
           {t('connect.title')}
@@ -122,62 +77,6 @@ export function CanvasDraftPanel({
             })}
           </p>
         ) : null}
-      </section>
-
-      <section aria-labelledby="canvas-draft-heading" className="space-y-2">
-        <h2 id="canvas-draft-heading" className="font-medium">
-          {t('draft.title')}
-        </h2>
-        {ops.length === 0 ? (
-          <p className="text-xs text-muted-foreground">{t('draft.none')}</p>
-        ) : (
-          <>
-            <p className="text-xs text-muted-foreground" aria-live="polite">
-              {t('draft.count', { count: ops.length })}
-            </p>
-            <ul className="space-y-1">
-              {ops.map((op) => {
-                const label = opLabel(t, op)
-                return (
-                  <li
-                    key={op.id}
-                    className="flex items-center justify-between gap-2"
-                  >
-                    <span className="min-w-0 break-words">{label}</span>
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="ghost"
-                      aria-label={t('draft.remove', { label })}
-                      onClick={() => onRemoveOp(op.id)}
-                    >
-                      <XGlassIcon size="1.4em" aria-hidden="true" />
-                    </Button>
-                  </li>
-                )
-              })}
-            </ul>
-          </>
-        )}
-        <div className="flex flex-wrap gap-2 pt-1">
-          <Button
-            type="button"
-            size="sm"
-            disabled={!canReview}
-            onClick={onReview}
-          >
-            {t('draft.review')}
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={ops.length === 0}
-            onClick={onDiscard}
-          >
-            {t('draft.discard')}
-          </Button>
-        </div>
       </section>
 
       <section className="rounded-lg border border-border p-3">

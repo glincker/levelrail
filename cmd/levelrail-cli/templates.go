@@ -291,6 +291,9 @@ func printTemplateDetailHuman(out io.Writer, t serviceTemplateDetail) {
 		_, _ = fmt.Fprintf(out, "recommended_ram:   %s (working set; a deploy applies a higher container limit for peaks, see apps get)\n", formatRecommendedMemory(t.RecommendedMemoryBytes))
 	}
 	printTemplateFacts(out, t.TemplateFacts)
+	if m := t.ManagedDatabase; m != nil {
+		_, _ = fmt.Fprintf(out, "managed_database:  %s %s can replace the %q service (templates install --managed-database)\n", m.Engine, m.Version, m.Service)
+	}
 	_, _ = fmt.Fprintln(out, "compose:")
 	_, _ = fmt.Fprintln(out, t.Compose)
 }

@@ -14,7 +14,10 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import type { ComposeDeployResponse } from './compose'
-import type { TemplateManifest } from '../types/compose'
+import type {
+  TemplateManifest,
+  TemplateManagedDatabase,
+} from '../types/compose'
 
 export const serviceTemplateKeys = {
   all: ['service-templates'] as const,
@@ -92,6 +95,8 @@ export interface ServiceTemplateDetail extends ServiceTemplateListItem {
   requirements: TemplateRequirements
   // After-install checklist (internal/catalog/next_steps.json); absent when none is recorded.
   next_steps?: TemplateNextStep[]
+  // Set when the bundled database can be replaced by a managed one.
+  managed_database?: TemplateManagedDatabase
 }
 
 export interface TemplateNextStep {

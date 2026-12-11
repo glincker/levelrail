@@ -197,7 +197,8 @@
     "kind": {
       "volume": "数据卷",
       "compose_database": "数据库转储",
-      "host_directory": "主机目录"
+      "host_directory": "主机目录",
+      "database": "托管数据库"
     },
     "status": {
       "planned": "将安排",

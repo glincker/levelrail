@@ -88,6 +88,7 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 	"GET /api/v1/auth/oauth/{provider}/callback":     "OAuth sign-in callback, authenticated by state and code",
 	"POST /api/v1/auth/forgot-password":              "always generic response, rate limited",
 	"POST /api/v1/auth/reset-password":               "authenticated by the single-use reset token",
+	"POST /api/v1/auth/login-links/redeem":           "authenticated by the single-use login link token in the body, rate limited",
 	"POST /api/v1/auth/session-links/consume":        "authenticated by the single-use session-link token in the body, rate limited",
 	"POST /api/v1/auth/session-links/preview":        "authenticated by the single-use session-link token in the body, rate limited, read only",
 	"GET /api/v1/auth/session-links/{token}/consume": "retired form, always answers 405",

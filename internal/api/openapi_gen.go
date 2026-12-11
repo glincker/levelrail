@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2725 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2729 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -659,6 +659,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/auth/login-approvals/{id}/deny", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleDenyLoginApproval", Description: ""},
 	{Method: "POST", Path: "/api/v1/auth/login-code/redeem", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRedeemLoginCode", Description: ""},
 	{Method: "POST", Path: "/api/v1/auth/login-code/request", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRequestLoginCode", Description: ""},
+	{Method: "GET", Path: "/api/v1/auth/login-links", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListLoginLinks", Description: "Lists outstanding one-time login links; tokens are never returned."},
+	{Method: "POST", Path: "/api/v1/auth/login-links", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleMintLoginLink", Description: "Creates a one-time dashboard login link; instance admins only."},
+	{Method: "POST", Path: "/api/v1/auth/login-links/redeem", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRedeemLoginLink", Description: "Signs in with a one-time login link."},
+	{Method: "DELETE", Path: "/api/v1/auth/login-links/{id}", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeLoginLink", Description: "Revokes an unused one-time login link."},
 	{Method: "GET", Path: "/api/v1/auth/login-options", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleLoginOptions", Description: "Sign in with a code and new-device approval (login_code.go, login_approval.go). Request, redeem and poll are public and bound to a browser cookie; the rest act only on the caller's own account."},
 	{Method: "POST", Path: "/api/v1/auth/logout", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleLogout", Description: "Revokes the session named by the request's cookie, if any, and clears the cookie client-side."},
 	{Method: "GET", Path: "/api/v1/auth/my-access", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleMyAccess", Description: ""},

@@ -1,0 +1,38 @@
+import {
+  CpuGlassIcon,
+  DatabaseGlassIcon,
+  GlobeGlassIcon,
+  LayersGlassIcon,
+  ServerGlassIcon,
+  SplitGlassIcon,
+} from '@thesvg/ui-react'
+import { BrandIcon, type BrandIconName } from '@/components/BrandIcon'
+import type { ProjectTopologyNodeKind } from '../../types/projectTopology'
+
+const KIND_ICON = {
+  app: LayersGlassIcon,
+  database: DatabaseGlassIcon,
+  volume: ServerGlassIcon,
+  domain: GlobeGlassIcon,
+  load_balancer: SplitGlassIcon,
+  node: CpuGlassIcon,
+} as const
+
+export function NodeGlyph({
+  kind,
+  brand,
+}: {
+  kind: ProjectTopologyNodeKind
+  brand?: BrandIconName | null
+}) {
+  if (brand) return <BrandIcon name={brand} className="size-5 shrink-0" />
+  const Icon = KIND_ICON[kind]
+  return (
+    <Icon
+      className="size-5 shrink-0 text-muted-foreground"
+      aria-hidden="true"
+    />
+  )
+}
+
+// ref: b0db2d1f56fe
