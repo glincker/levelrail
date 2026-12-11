@@ -9,7 +9,7 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-func TestChaos_DiskFullDuringBackup_PreflightRefusesBeforeAnyWork(t *testing.T) {
+func TestChaos_DiskFullDuringBackup_PreflightRefusesBeforeAnyUpload(t *testing.T) {
 	t.Setenv(envMinDiskSpaceMB, "")
 	withFakeDiskFree(t, map[string]int64{"/data": 1 << 20})
 
@@ -21,7 +21,7 @@ func TestChaos_DiskFullDuringBackup_PreflightRefusesBeforeAnyWork(t *testing.T) 
 	if err == nil || !strings.Contains(err.Error(), "insufficient disk space") {
 		t.Fatalf("RunBackup() error = %v, want the stable insufficient disk space error", err)
 	}
-	if up.gotKey != "" || len(hs.started) != 0 {
+	if up.gotKey != "" || len(hs.finished) != 1 || hs.finished[0].status != store.BackupStatusFailed {
 		t.Errorf("work started despite a full disk: uploadKey=%q started=%d", up.gotKey, len(hs.started))
 	}
 
@@ -29,8 +29,8 @@ func TestChaos_DiskFullDuringBackup_PreflightRefusesBeforeAnyWork(t *testing.T) 
 	if err := r.RunBackup(context.Background(), "bkh_2", "mydb", "postgres", "mydb-abc123", "bkt_test"); err != nil {
 		t.Fatalf("RunBackup() after space was freed error = %v", err)
 	}
-	if len(hs.finished) != 1 || hs.finished[0].status != store.BackupStatusSucceeded {
-		t.Fatalf("finish calls = %+v, want one succeeded", hs.finished)
+	if len(hs.finished) != 2 || hs.finished[1].status != store.BackupStatusSucceeded {
+		t.Fatalf("finish calls = %+v, want one failed then one succeeded", hs.finished)
 	}
 }
 

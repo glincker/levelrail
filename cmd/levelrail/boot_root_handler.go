@@ -317,6 +317,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			Downloader:     routedStorage(agentRegistry),
 			Restorer:       &backup.ContainerRestorer{Runtime: client, Fences: d.db},
 			VolumeRestorer: &backup.ContainerVolumeRestorer{Runtime: client},
+			Nodes:          appVolumeNodes(db, client, agentRegistry),
 			Identities:     backupIdentities(backupRunner),
 		}
 		// pitrRunner's Nudge is the engine, so a PITR wipe's suspend and unsuspend are picked up immediately.
@@ -371,6 +372,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 				Secrets:        secretsManager,
 				Downloader:     routedStorage(agentRegistry),
 				VolumeRestorer: &backup.ContainerVolumeRestorer{Runtime: client},
+				Nodes:          appVolumeNodes(db, client, agentRegistry),
 				Volumes:        client,
 				Identities:     backupIdentities(backupRunner),
 			}),

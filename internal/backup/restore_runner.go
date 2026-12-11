@@ -59,6 +59,8 @@ type RestoreRunner struct {
 	// RunRestore. nil is valid, the same "optional capability" shape
 	// Runner.VolumeArchiver's own doc comment establishes.
 	VolumeRestorer VolumeRestorer
+	// Nodes finds the node holding an app's volume, as Runner.Nodes does.
+	Nodes VolumeNodeFunc
 	// Identities decrypt sealed volume backups; empty is valid for raw ones.
 	Identities []age.Identity
 	// WorkDir is RunRestore/RunVolumeRestore's disk-space preflight
@@ -86,9 +88,6 @@ func (r *RestoreRunner) RunRestore(ctx context.Context, historyID, databaseName,
 		return lockErr
 	}
 	defer release()
-	if err := checkDiskSpace(resolveWorkDir(r.WorkDir)); err != nil {
-		return err
-	}
 
 	startedAt := r.now()
 
@@ -101,7 +100,10 @@ func (r *RestoreRunner) RunRestore(ctx context.Context, historyID, databaseName,
 		return fmt.Errorf("backup: start restore history %q: %w", historyID, err)
 	}
 
-	runErr := r.runDownloadAndRestore(ctx, databaseName, backupHistoryID, engine, containerName)
+	runErr := checkDiskSpace(resolveWorkDir(r.WorkDir))
+	if runErr == nil {
+		runErr = r.runDownloadAndRestore(ctx, databaseName, backupHistoryID, engine, containerName)
+	}
 
 	var stepErr *restoreStepError
 	if engine == store.EngineDocumentDB && errors.As(runErr, &stepErr) {
@@ -222,10 +224,6 @@ func (e *restoreStepError) Unwrap() error { return e.err }
 // the full reasoning this mirrors, including the identical refusal to
 // proceed against a backup whose Status isn't store.BackupStatusSucceeded.
 func (r *RestoreRunner) RunVolumeRestore(ctx context.Context, historyID, serviceName, volumeName, dockerVolumeName, backupHistoryID string) error {
-	if err := checkDiskSpace(resolveWorkDir(r.WorkDir)); err != nil {
-		return err
-	}
-
 	startedAt := r.now()
 
 	if err := r.Store.StartRestoreHistory(ctx, store.RestoreHistory{
@@ -239,7 +237,10 @@ func (r *RestoreRunner) RunVolumeRestore(ctx context.Context, historyID, service
 		return fmt.Errorf("backup: start restore history %q: %w", historyID, err)
 	}
 
-	runErr := r.runDownloadAndRestoreVolume(ctx, dockerVolumeName, backupHistoryID)
+	runErr := checkDiskSpace(resolveWorkDir(r.WorkDir))
+	if runErr == nil {
+		runErr = r.runDownloadAndRestoreVolume(ctx, serviceName, dockerVolumeName, backupHistoryID)
+	}
 
 	status := store.BackupStatusSucceeded
 	errMsg := ""
@@ -256,8 +257,16 @@ func (r *RestoreRunner) RunVolumeRestore(ctx context.Context, historyID, service
 
 // runDownloadAndRestoreVolume is RunVolumeRestore's actual work, the
 // volume counterpart of runDownloadAndRestore.
-func (r *RestoreRunner) runDownloadAndRestoreVolume(ctx context.Context, dockerVolumeName, backupHistoryID string) error {
-	return downloadAndRestoreVolume(ctx, r.Store, r.Secrets, r.Downloader, r.VolumeRestorer, r.Identities, dockerVolumeName, backupHistoryID)
+func (r *RestoreRunner) runDownloadAndRestoreVolume(ctx context.Context, serviceName, dockerVolumeName, backupHistoryID string) error {
+	restorer := r.VolumeRestorer
+	rt, err := r.Nodes.runtime(ctx, serviceName)
+	if err != nil {
+		return err
+	}
+	if rt != nil {
+		restorer = &ContainerVolumeRestorer{Runtime: rt}
+	}
+	return downloadAndRestoreVolume(ctx, r.Store, r.Secrets, r.Downloader, restorer, r.Identities, dockerVolumeName, backupHistoryID)
 }
 
 // downloadAndRestoreVolume resolves backupHistoryID down to a live object
