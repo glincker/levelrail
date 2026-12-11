@@ -96,7 +96,7 @@ func (rt *Router) handleSetBackupCopySettings(w http.ResponseWriter, r *http.Req
 			writeError(w, http.StatusBadRequest, "target_id is required to enable backup copies")
 			return
 		}
-		if _, err := rt.backupTargets.GetBackupTarget(r.Context(), req.TargetID); errors.Is(err, store.ErrBackupTargetNotFound) {
+		if _, err := rt.userBackupTarget(r.Context(), req.TargetID); errors.Is(err, store.ErrBackupTargetNotFound) {
 			writeError(w, http.StatusNotFound, "backup target not found")
 			return
 		} else if err != nil {

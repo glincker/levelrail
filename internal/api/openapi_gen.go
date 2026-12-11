@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2729 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2732 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -813,6 +813,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/settings/heartbeat", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutHeartbeat", Description: "Takes the URLs write-only: they are stored as secrets and only their hosts are ever returned."},
 	{Method: "GET", Path: "/api/v1/settings/oauth", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListOAuthSettings", Description: ""},
 	{Method: "PUT", Path: "/api/v1/settings/oauth/{provider}", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleUpdateOAuthProviderSettings", Description: ""},
+	{Method: "GET", Path: "/api/v1/settings/object-storage", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetObjectStorageSettings", Description: "Reports whether built-in object storage is on and running."},
+	{Method: "PUT", Path: "/api/v1/settings/object-storage", Ability: "AbilityWriteSensitive", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleUpdateObjectStorageSettings", Description: "Turns built-in object storage on or off; off keeps the data."},
 	{Method: "GET", Path: "/api/v1/settings/observability", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetObservabilitySettings", Description: "Observability settings: the external Grafana/dashboard link, same precedent as email settings just above. GET is AbilityRead; PUT is AbilityRoot, matching every other instance-level config row."},
 	{Method: "PUT", Path: "/api/v1/settings/observability", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleUpdateObservabilitySettings", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/settings/previews/domain", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePreviewDomainDisable", Description: ""},
@@ -2294,6 +2296,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/storage/buckets/{id}/objects", Ability: "AbilityWrite", Group: "Other", Handler: "handleUploadBucketObject", Description: ""},
 	{Method: "GET", Path: "/api/v1/storage/buckets/{id}/objects/download", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleDownloadBucketObject", Description: ""},
 	{Method: "POST", Path: "/api/v1/storage/buckets/{id}/presign", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handlePresignBucketObject", Description: ""},
+	{Method: "POST", Path: "/api/v1/storage/buckets/{id}/rotate-key", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRotateBucketKey", Description: "Issues a new secret key for a built-in bucket and restarts the bound apps."},
 	{Method: "GET", Path: "/api/v1/storage/buckets/{id}/usage", Ability: "AbilityRead", Group: "Other", Handler: "handleBucketUsage", Description: ""},
 	{Method: "GET", Path: "/api/v1/storage/defaults", Ability: "AbilityRead", Group: "Other", Handler: "handleListStorageDefaults", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/storage/defaults/{class}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleClearStorageDefault", Description: ""},

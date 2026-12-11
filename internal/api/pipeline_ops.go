@@ -54,7 +54,7 @@ func (rt *Router) Backup(ctx context.Context, database, targetID, label string, 
 			return "", err
 		}
 	}
-	if _, err := rt.backupTargets.GetBackupTarget(ctx, targetID); err != nil {
+	if _, err := rt.userBackupTarget(ctx, targetID); err != nil {
 		return "", fmt.Errorf("load backup target %q: %w", targetID, err)
 	}
 	if err := backup.CheckWorkDirSpace(); err != nil {

@@ -374,6 +374,12 @@ func validateGitSourceServices(services map[string]spec.Service, additional map[
 	if len(additional) > 0 {
 		return errors.New("services and additional_services cannot both be set: a services map already fans out every service on push")
 	}
+	for key, svc := range services {
+		// A malformed glob matches nothing, which would silently skip every push.
+		if err := validateDeployPaths(gitDeploySettings{DeployPaths: svc.Build.WatchPaths, DeployPathsIgnore: svc.Build.WatchPathsIgnore}); err != nil {
+			return fmt.Errorf("service %q watch paths: %w", key, err)
+		}
+	}
 	return validateDeploySpecServiceTypes(services)
 }
 

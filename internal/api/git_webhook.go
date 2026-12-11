@@ -238,6 +238,10 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 	}
 	if msg := rt.skipPushForPaths(ctx, name, gs, ev.Ref, ev.Before, ev.After, ev.Forced, ev.Changed); msg != "" {
 		rt.logger.Info("api: git push webhook: push skipped by path filter", slog.String("name", name), slog.String("ref", ev.Ref))
+		// Otherwise the poller sees an unknown head and deploys what was just skipped.
+		if ev.Ref == gateRef(gs.Branch) {
+			rt.noteGitHead(ctx, name, ev.After)
+		}
 		return http.StatusOK, msg
 	}
 

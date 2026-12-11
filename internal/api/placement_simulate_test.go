@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestPlacementSimulation(t *testing.T) {
@@ -49,5 +51,22 @@ func TestFailureSimulation(t *testing.T) {
 	}
 	if rec := mnDo(t, rt, cookie, http.MethodGet, "/api/v1/nodes/failure-simulation", ""); rec.Code != http.StatusBadRequest {
 		t.Fatalf("no target: status = %d, want 400", rec.Code)
+	}
+}
+
+func TestLostOnlyWorkerFallsBackToControlPlaneHost(t *testing.T) {
+	rt, db, cookie := newMultiNodeRouter(t)
+	seedMNNode(t, db, "n1", nil)
+	seedMNApp(t, db, "n1")
+	rec := mnDo(t, rt, cookie, http.MethodGet, "/api/v1/nodes/failure-simulation?node=n1", "")
+	var got failureSimulationResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Count != 1 || got.Placed[0].NodeID != controlHostID || got.Unplaced != 0 {
+		t.Fatalf("web should move to the control plane host: %+v", got)
+	}
+	if !rt.controlHostCanTake(t.Context(), store.NodeMoveKindApp, "web", "n1") {
+		t.Fatal("control plane host should take the app")
 	}
 }

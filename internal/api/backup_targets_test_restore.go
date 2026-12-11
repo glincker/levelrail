@@ -24,7 +24,7 @@ func (rt *Router) handleDrillBackupTarget(w http.ResponseWriter, r *http.Request
 		return
 	}
 	id := r.PathValue("id")
-	if _, err := rt.backupTargets.GetBackupTarget(r.Context(), id); errors.Is(err, store.ErrBackupTargetNotFound) {
+	if _, err := rt.userBackupTarget(r.Context(), id); errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusNotFound, "backup target not found")
 		return
 	} else if err != nil {

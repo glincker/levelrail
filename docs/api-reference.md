@@ -375,6 +375,8 @@ Endpoints for:
 | GET | /api/v1/auth/login-links | AbilityRoot | handleListLoginLinks |
 | DELETE | /api/v1/auth/login-links/{id} | AbilityRoot | handleRevokeLoginLink |
 | POST | /api/v1/auth/login-links/redeem | Public | handleRedeemLoginLink |
+| GET | /api/v1/settings/object-storage | AbilityRead | handleGetObjectStorageSettings |
+| PUT | /api/v1/settings/object-storage | AbilityWriteSensitive | handleUpdateObjectStorageSettings |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -2958,6 +2960,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/status-page/domain | AbilityRead | handleGetStatusPageDomain |
 | POST | /api/v1/status-page/domain/dns | AbilityRoot | handleStatusPageDomainDNS |
 | POST | /api/v1/status-page/domain/cert/renew | AbilityRoot | handleRenewStatusPageCert |
+| POST | /api/v1/storage/buckets/{id}/rotate-key | AbilityWriteSensitive | handleRotateBucketKey |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

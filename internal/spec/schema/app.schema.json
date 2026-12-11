@@ -597,6 +597,8 @@
         "type": { "description": "Build input: dockerfile, compose, railpack, static or image.", "enum": ["dockerfile", "compose", "railpack", "static", "image"] },
         "path": { "description": "Path to the Dockerfile or compose file.", "type": "string", "minLength": 1 },
         "baseDirectory": { "description": "Subdirectory used as the build context, such as apps/web in a monorepo.", "type": "string", "minLength": 1 },
+        "watchPaths": { "description": "Globs of repository paths that redeploy this service on push. Empty deploys on every push.", "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1 } },
+        "watchPathsIgnore": { "description": "Globs of repository paths that never redeploy this service on their own.", "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1 } },
         "command": { "description": "Shell command that builds a static site.", "type": "string", "minLength": 1 },
         "publish": { "description": "Directory the static build writes to, relative to the base directory.", "type": "string", "minLength": 1 },
         "image": { "description": "Registry image reference to deploy when type is image.", "type": "string", "minLength": 1 },

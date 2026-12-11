@@ -23,6 +23,10 @@ func (rt *Router) registerStorageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/storage/defaults/{class}", rt.requireAbility(AbilityWriteSensitive, rt.handleSetStorageDefault))
 	mux.HandleFunc("DELETE /api/v1/storage/defaults/{class}", rt.requireAbility(AbilityWriteSensitive, rt.handleClearStorageDefault))
 
+	mux.HandleFunc("GET /api/v1/settings/object-storage", rt.requireAbility(AbilityRead, rt.handleGetObjectStorageSettings))
+	mux.HandleFunc("PUT /api/v1/settings/object-storage", rt.requireAbility(AbilityWriteSensitive, rt.handleUpdateObjectStorageSettings))
+	mux.HandleFunc("POST /api/v1/storage/buckets/{id}/rotate-key", rt.requireAbility(AbilityWriteSensitive, rt.handleRotateBucketKey))
+
 	mux.HandleFunc("GET /api/v1/storage/buckets", rt.requireAbility(AbilityRead, rt.handleListStorageBuckets))
 	mux.HandleFunc("POST /api/v1/storage/buckets", rt.requireAbility(AbilityWriteSensitive, rt.handleCreateStorageBucket))
 	mux.HandleFunc("GET /api/v1/storage/buckets/{id}", rt.requireAbility(AbilityRead, rt.handleGetStorageBucket))

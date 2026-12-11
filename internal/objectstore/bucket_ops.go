@@ -26,7 +26,10 @@ func ScopedKey(prefix, key string) (string, error) {
 
 // PresignGet returns a time-limited download URL for key.
 func (c *Client) PresignGet(ctx context.Context, key string, ttl time.Duration) (string, error) {
-	out, err := s3.NewPresignClient(c.s3).PresignGetObject(ctx,
+	if c.signer == nil {
+		return "", ErrNoPublicEndpoint
+	}
+	out, err := s3.NewPresignClient(c.signer).PresignGetObject(ctx,
 		&s3.GetObjectInput{Bucket: aws.String(c.bucket), Key: aws.String(key)}, s3.WithPresignExpires(ttl))
 	if err != nil {
 		return "", fmt.Errorf("objectstore: presign get %q: %w", key, err)
@@ -36,7 +39,10 @@ func (c *Client) PresignGet(ctx context.Context, key string, ttl time.Duration) 
 
 // PresignPut returns a time-limited upload URL for key.
 func (c *Client) PresignPut(ctx context.Context, key string, ttl time.Duration) (string, error) {
-	out, err := s3.NewPresignClient(c.s3).PresignPutObject(ctx,
+	if c.signer == nil {
+		return "", ErrNoPublicEndpoint
+	}
+	out, err := s3.NewPresignClient(c.signer).PresignPutObject(ctx,
 		&s3.PutObjectInput{Bucket: aws.String(c.bucket), Key: aws.String(key)}, s3.WithPresignExpires(ttl))
 	if err != nil {
 		return "", fmt.Errorf("objectstore: presign put %q: %w", key, err)

@@ -123,6 +123,7 @@ var DispatchedVerbs = []string{
 	"builder",
 	"builders",
 	"builds",
+	"builtin",
 	"bulk",
 	"bundles",
 	"bypass",

@@ -118,6 +118,9 @@ func (rt *Router) handleUpdateControlPlaneDR(w http.ResponseWriter, r *http.Requ
 	} else if cur, serr := dr.Status(r.Context()); serr == nil {
 		excludeCerts = !cur.IncludeCerts
 	}
+	if rt.rejectHiddenTargets(w, r, req.TargetID, req.EscrowTargetID, copyTarget) {
+		return
+	}
 	err := dr.UpdateConfig(r.Context(), cpbackup.ConfigUpdate{
 		Enabled: req.Enabled, TargetID: req.TargetID, Recipients: req.Recipients, Schedule: req.Schedule,
 		DrillSchedule: req.DrillSchedule, EscrowTargetID: req.EscrowTargetID, CopyTargetID: copyTarget, ExcludeCerts: excludeCerts,
