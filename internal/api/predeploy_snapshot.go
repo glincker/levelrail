@@ -309,15 +309,22 @@ func (rt *Router) deleteSnapshotBackup(ctx context.Context, historyID string) {
 // runPredeploySnapshots snapshots the app's databases when its policy asks for it. It reports
 // ok=false (after writing the response) only in require mode when a snapshot failed.
 func (rt *Router) runPredeploySnapshots(ctx context.Context, w http.ResponseWriter, svc store.DesiredService) (ids []string, ok bool) {
-	if rt.predeploySnapshots == nil || rt.backupRunner == nil {
+	if rt.predeploySnapshots == nil {
 		return nil, true
 	}
 	settings, err := rt.predeploySnapshots.GetPredeploySnapshotSettings(ctx, svc.Name)
 	if err != nil || settings.Mode == store.PredeployModeOff || settings.Mode == "" {
 		return nil, true
 	}
-	dbs := appDatabaseNames(svc)
-	if len(dbs) == 0 {
+	var dbs []string
+	if rt.backupRunner != nil {
+		dbs = appDatabaseNames(svc)
+	}
+	volumes := svc.Volumes
+	if rt.serviceVolumeBackupRunner == nil {
+		volumes = nil
+	}
+	if len(dbs) == 0 && len(volumes) == 0 {
 		return nil, true
 	}
 	targetID, tErr := rt.snapshotTargetID(ctx, settings.TargetID)
@@ -346,6 +353,15 @@ func (rt *Router) runPredeploySnapshots(ctx context.Context, w http.ResponseWrit
 			if firstErr == "" {
 				firstErr = dbName + ": " + row.Error
 			}
+		}
+	}
+	if len(volumes) > 0 {
+		rows := rt.snapshotVolumes(ctx, svc.Name, prior, targetID, tErr, []store.DesiredService{svc})
+		for _, row := range rows {
+			ids = append(ids, row.ID)
+		}
+		if msg := failedSnapshots(rows); msg != "" && firstErr == "" {
+			firstErr = msg
 		}
 	}
 	if firstErr != "" && settings.Mode == store.PredeployModeRequire {
@@ -512,7 +528,7 @@ func (rt *Router) handleRollbackWithData(w http.ResponseWriter, r *http.Request)
 	}
 	var usable []store.PredeploySnapshot
 	for _, p := range rows {
-		if p.Status == store.PredeploySnapshotSucceeded && p.BackupHistoryID != "" && p.RestoreStatus != store.PredeployRestoreRunning {
+		if p.Engine != snapshotEngineVolume && p.Status == store.PredeploySnapshotSucceeded && p.BackupHistoryID != "" && p.RestoreStatus != store.PredeployRestoreRunning {
 			usable = append(usable, p)
 		}
 	}

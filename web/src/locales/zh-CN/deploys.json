@@ -24,7 +24,7 @@
     }
   },
   "predeploySnapshot": {
-    "title": "部署前数据库快照",
+    "title": "部署前数据快照",
     "infoTipLabel": "关于部署前快照",
     "helpLabel": "部署前快照指南",
     "modeAriaLabel": "快照模式",
@@ -33,8 +33,8 @@
     "unavailable": "此控制面不支持部署前快照。",
     "modes": {
       "off": "关闭",
-      "on": "开启",
-      "require": "必需"
+      "on": "先为关联的数据库和数据卷创建快照。快照失败会记录下来，部署仍继续。",
+      "require": "先为关联的数据库和数据卷创建快照。快照失败将阻止部署。"
     },
     "modeHints": {
       "off": "部署前不会创建快照。",
@@ -265,7 +265,8 @@
     "applying": "正在启动",
     "capabilities": "授予额外的 Linux capability:{{caps}}。应用即表示接受它们。",
     "confirmTitle": "升级到当前模板?",
-    "confirmBody": "风险:{{risk}}。需要一份最新的卷备份。新版本会被观察,如果出现崩溃循环或失败则自动回滚。",
+    "restoreData": "升级回滚时同时恢复数据卷中的数据（需要 root 权限）",
+    "confirmBody": "风险：{{risk}}。升级前会先为数据卷创建快照。系统会监控新版本，若崩溃循环或失败则自动回滚。",
     "envCount_other": "{{count}} 项环境变量变更",
     "volumeCount_other": "{{count}} 个卷",
     "status": {

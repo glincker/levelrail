@@ -1899,10 +1899,11 @@ Subcommands: channel, check, disable, dismiss-notice, enable, history, status
 
 ```
 Usage:
-  levelrail-cli apps upgrade <app-name> --yes [--no-wait] [--interval D] [--wait-timeout D] [flags]
+  levelrail-cli apps upgrade <app-name> --yes [--restore-data] [--no-wait] [--interval D] [--wait-timeout D] [flags]
 
 Applies the current catalog template to an app deployed from one. It refuses
-on blockers and when the app volumes have no fresh backup, deploys the new
+on blockers, snapshots the app volumes first (refusing when there is no
+snapshot or fresh backup), deploys the new
 spec, watches the release and rolls back on a crash loop or failed deploy.
 Without --yes it prints the plan and changes nothing.
 
@@ -1923,6 +1924,8 @@ Flags:
     	named credentials profile to read (overrides APP_PROFILE, default "default")
   -query string
     	JMESPath expression to filter the result before printing (e.g. "[?status=='running'].name")
+  -restore-data
+    	if the upgrade is rolled back, also restore the volumes from the snapshot taken before it (overwrites data, needs root)
   -token string
     	API token (overrides LEVELRAIL_TOKEN or APP_API_TOKEN and the credentials file)
   -wait-timeout duration

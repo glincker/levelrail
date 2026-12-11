@@ -27,10 +27,16 @@ import {
 
 // Mirrors the server's usable-snapshot filter so the button is disabled before the 409.
 function usableSnapshots<
-  T extends { status: string; backup_id?: string; restore_status?: string },
+  T extends {
+    status: string
+    engine?: string
+    backup_id?: string
+    restore_status?: string
+  },
 >(rows: T[]): T[] {
   return rows.filter(
     (p) =>
+      p.engine !== 'volume' &&
       p.status === 'succeeded' &&
       Boolean(p.backup_id) &&
       p.restore_status !== 'running',

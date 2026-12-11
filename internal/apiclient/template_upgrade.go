@@ -73,9 +73,12 @@ type TemplateUpgradeRun struct {
 
 // ApplyTemplateUpgrade calls POST /api/v1/apps/{name}/template-upgrade.
 // acceptCapabilities must list exactly the capabilities the plan says the upgrade adds.
-func (c *Client) ApplyTemplateUpgrade(ctx context.Context, name string, acceptRisk bool, acceptCapabilities []string) (TemplateUpgradeRun, error) {
+func (c *Client) ApplyTemplateUpgrade(ctx context.Context, name string, acceptRisk bool, acceptCapabilities []string, restoreData bool) (TemplateUpgradeRun, error) {
 	var out TemplateUpgradeRun
 	body := map[string]any{"accept_risk": acceptRisk}
+	if restoreData {
+		body["restore_data"] = true
+	}
 	if len(acceptCapabilities) > 0 {
 		body["accept_capabilities"] = acceptCapabilities
 	}

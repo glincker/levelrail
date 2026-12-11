@@ -24,7 +24,7 @@
     }
   },
   "predeploySnapshot": {
-    "title": "Snapshot de base de données avant deploy",
+    "title": "Instantané des données avant déploiement",
     "infoTipLabel": "À propos des snapshots avant deploy",
     "helpLabel": "Guide des snapshots avant deploy",
     "modeAriaLabel": "Mode de snapshot",
@@ -33,8 +33,8 @@
     "unavailable": "Les snapshots avant deploy ne sont pas disponibles sur ce plan de contrôle.",
     "modes": {
       "off": "Désactivé",
-      "on": "Activé",
-      "require": "Obligatoire"
+      "on": "Créer d'abord un instantané des bases de données et volumes liés. Un échec est enregistré et le déploiement continue.",
+      "require": "Créer d'abord un instantané des bases de données et volumes liés. Un échec bloque le déploiement."
     },
     "modeHints": {
       "off": "Aucun snapshot n'est pris avant un deploy.",
@@ -265,7 +265,8 @@
     "applying": "Démarrage",
     "capabilities": "Accorde des capacités Linux supplémentaires : {{caps}}. L'application les accepte.",
     "confirmTitle": "Mettre à niveau vers le modèle actuel ?",
-    "confirmBody": "Risque : {{risk}}. Une sauvegarde récente du volume est requise. La version est surveillée et annulée automatiquement par rollback si elle entre en crash loop ou échoue.",
+    "restoreData": "Restaurer aussi les données des volumes si la mise à niveau est annulée (accès root requis)",
+    "confirmBody": "Risque : {{risk}}. Les volumes sont d'abord sauvegardés par instantané. La version est surveillée et annulée automatiquement en cas d'échec ou de redémarrages en boucle.",
     "envCount_one": "{{count}} changement d'env",
     "envCount_many": "{{count}} changements d'env",
     "envCount_other": "{{count}} changements d'env",

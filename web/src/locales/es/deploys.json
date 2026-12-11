@@ -24,7 +24,7 @@
     }
   },
   "predeploySnapshot": {
-    "title": "Snapshot de base de datos antes del despliegue",
+    "title": "Instantánea de datos antes del despliegue",
     "infoTipLabel": "Acerca de los snapshots previos al despliegue",
     "helpLabel": "Guía de snapshots previos al despliegue",
     "modeAriaLabel": "Modo de snapshot",
@@ -33,8 +33,8 @@
     "unavailable": "Los snapshots previos al despliegue no están disponibles en este plano de control.",
     "modes": {
       "off": "Desactivado",
-      "on": "Activado",
-      "require": "Obligatorio"
+      "on": "Primero se hace una instantánea de las bases de datos y volúmenes vinculados. Un fallo se registra y el despliegue continúa.",
+      "require": "Primero se hace una instantánea de las bases de datos y volúmenes vinculados. Un fallo bloquea el despliegue."
     },
     "modeHints": {
       "off": "No se toma ningún snapshot antes de un despliegue.",
@@ -265,7 +265,8 @@
     "capabilities": "Concede capacidades de Linux adicionales: {{caps}}. Al aplicar se aceptan.",
     "applying": "Iniciando",
     "confirmTitle": "¿Actualizar al template actual?",
-    "confirmBody": "Riesgo: {{risk}}. Se requiere un respaldo reciente del volumen. Se vigila el release y se revierte automáticamente si entra en crashloop o falla.",
+    "restoreData": "Restaurar también los datos de los volúmenes si se revierte la actualización (requiere root)",
+    "confirmBody": "Riesgo: {{risk}}. Primero se hace una instantánea de los volúmenes. La versión se vigila y se revierte automáticamente si falla o se reinicia en bucle.",
     "envCount_one": "{{count}} cambio de entorno",
     "envCount_other": "{{count}} cambios de entorno",
     "volumeCount_one": "{{count}} volumen",
