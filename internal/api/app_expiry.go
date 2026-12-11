@@ -729,6 +729,9 @@ func (rt *Router) deleteExpiredApp(ctx context.Context, st appExpiryStore, e sto
 		}
 		return false, err
 	}
+	if e.DeleteData && teardownErr == nil {
+		rt.dropVolumeBackups(context.WithoutCancel(ctx), e.AppName)
+	}
 	if len(volumes) > 0 && teardownErr == nil {
 		rt.purgeVolumes(context.WithoutCancel(ctx), "app/"+e.AppName, volumes)
 	}

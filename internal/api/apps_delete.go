@@ -81,7 +81,9 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: delete app failed", err, slog.String("name", name))
 		return
 	}
+	// A failed teardown keeps the volumes, so their schedules stay too.
 	if purge && teardownErr == nil {
+		rt.dropVolumeBackups(context.WithoutCancel(r.Context()), name)
 		rt.purgeVolumes(context.WithoutCancel(r.Context()), "app/"+name, volumes)
 	}
 	rt.changes.Publish(changeApps, name)
@@ -101,6 +103,19 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// dropVolumeBackups removes the schedules of an app deleted with its data: nothing could clear them afterwards.
+func (rt *Router) dropVolumeBackups(ctx context.Context, name string) {
+	st, ok := rt.serviceVolumeBackupSchedule.(interface {
+		DeleteServiceVolumeBackups(ctx context.Context, serviceName string) error
+	})
+	if !ok {
+		return
+	}
+	if err := st.DeleteServiceVolumeBackups(ctx, name); err != nil {
+		rt.logger.Warn("api: delete app: remove volume backup schedules failed", slog.String("error", err.Error()), slog.String("name", name))
+	}
 }
 
 type softDeleteKey struct{}

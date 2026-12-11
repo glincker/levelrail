@@ -97,6 +97,8 @@ type resticConfig struct {
 	files  []docker.FileMount
 	binds  []docker.BindMount
 	redact []string
+	// repoBind is the local repository bind the Docker guard must be told about.
+	repoBind string
 	// scan fills known_hosts and checks the pinned fingerprint (sftp only).
 	scan []string
 	// share is mounted at resticLocalRepo for the life of the helper.
@@ -132,6 +134,7 @@ func (s *Restic) config(ctx context.Context, d Destination) (resticConfig, error
 		}
 		c.env["RESTIC_REPOSITORY"] = resticLocalRepo
 		c.binds = []docker.BindMount{{HostPath: dir, ContainerPath: resticLocalRepo}}
+		c.repoBind = dir
 	case d.IsSFTP():
 		// ssh dials from the container, so the host rule is applied here, before it starts.
 		if err := ValidateSFTPHost(ctx, d.Endpoint); err != nil {
@@ -251,6 +254,8 @@ func (s *Restic) start(ctx context.Context, rt docker.Runtime, cfg resticConfig,
 		Command:    []string{"86400"},
 		Files:      cfg.files,
 		BindMounts: cfg.binds,
+
+		ManagedRepoBind: cfg.repoBind,
 	}
 	if volume != "" {
 		spec.Volumes = []docker.VolumeMount{{Name: volume, ContainerPath: volumeMountPath, ReadOnly: true}}

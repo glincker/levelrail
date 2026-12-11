@@ -171,7 +171,7 @@ func (p Policy) checkHostPath(hostPath string, grant docker.CreateDeclaration) [
 	if !filepath.IsAbs(hostPath) {
 		return []Violation{violation(RuleBindUndeclared, "bind source %q is not absolute", hostPath)}
 	}
-	if p.sensitiveHostPath(hostPath) {
+	if p.sensitiveHostPath(hostPath) && !p.managedRepo(hostPath, grant.ManagedRepoBind) {
 		return []Violation{violation(RuleBindSensitive, "bind source %s is a protected host path", filepath.Clean(hostPath))}
 	}
 	clean := filepath.Clean(hostPath)
