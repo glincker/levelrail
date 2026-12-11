@@ -481,7 +481,12 @@
     "truncated": "Die Liste wurde gekürzt. Öffnen Sie ein Unterverzeichnis, um den Rest zu sehen.",
     "download": "{{name}} herunterladen",
     "delete": "{{name}} löschen",
-    "confirm": "Bestätigen"
+    "confirm": "Bestätigen",
+    "edit": "{{name}} bearbeiten",
+    "editing": "Bearbeite /{{path}}",
+    "editorLabel": "Inhalt von {{path}}",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
   },
   "composeDb": {
     "title": "Datenbank-Backups",

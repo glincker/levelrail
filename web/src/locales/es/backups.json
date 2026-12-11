@@ -481,7 +481,12 @@
     "truncated": "Lista truncada. Abre un subdirectorio para ver el resto.",
     "download": "Descargar {{name}}",
     "delete": "Eliminar {{name}}",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "edit": "Editar {{name}}",
+    "editing": "Editando /{{path}}",
+    "editorLabel": "Contenido de {{path}}",
+    "save": "Guardar",
+    "cancel": "Cancelar"
   },
   "composeDb": {
     "title": "Copias de seguridad de bases de datos",

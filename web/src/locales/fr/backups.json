@@ -490,7 +490,12 @@
     "truncated": "Liste tronquée. Ouvrez un sous-répertoire pour voir le reste.",
     "download": "Télécharger {{name}}",
     "delete": "Supprimer {{name}}",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "edit": "Modifier {{name}}",
+    "editing": "Modification de /{{path}}",
+    "editorLabel": "Contenu de {{path}}",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
   },
   "composeDb": {
     "title": "Sauvegardes de bases de données",

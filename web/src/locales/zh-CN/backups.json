@@ -472,7 +472,12 @@
     "truncated": "列表已被截断。请打开子目录查看其余内容。",
     "download": "下载 {{name}}",
     "delete": "删除 {{name}}",
-    "confirm": "确认"
+    "confirm": "确认",
+    "edit": "编辑 {{name}}",
+    "editing": "正在编辑 /{{path}}",
+    "editorLabel": "{{path}} 的内容",
+    "save": "保存",
+    "cancel": "取消"
   },
   "composeDb": {
     "title": "数据库备份",

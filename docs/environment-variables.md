@@ -1212,6 +1212,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_VITALS_RATE_PER_MIN` | [`vitals.rate_limit_per_minute`](/runtime-settings#observability) | `600` |
 | `APP_VITALS_REPORT_TOP_ROUTES` | [`vitals.report_top_routes`](/runtime-settings#observability) | `50` |
 | `APP_VOLUMES_BACKUP_STALE_INTERVALS` | [`volumes.backup_stale_intervals`](/runtime-settings#observability) | `2` |
+| `APP_VOLUME_FILE_LIST_LIMIT` | [`volumes.file_list_limit`](/runtime-settings#observability) | `1000` |
+| `APP_VOLUME_FILE_MAX_UPLOAD_MB` | [`volumes.file_max_upload_mb`](/runtime-settings#observability) | `64` |
 | `APP_VOLUMES_FORECAST_WARN_DAYS` | [`volumes.forecast_warn_days`](/runtime-settings#observability) | `14` |
 | `APP_VOLUMES_GROWTH_ALERT_PER_DAY` | [`volumes.growth_alert_per_day`](/runtime-settings#observability) | empty |
 | `APP_VOLUMES_SIZE_BUDGETS` | [`volumes.size_budgets`](/runtime-settings#observability) | empty |

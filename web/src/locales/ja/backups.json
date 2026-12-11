@@ -472,7 +472,12 @@
     "truncated": "一覧が切り詰められています。残りを見るには、サブディレクトリを開いてください。",
     "download": "{{name}}をダウンロード",
     "delete": "{{name}}を削除",
-    "confirm": "確認"
+    "confirm": "確認",
+    "edit": "{{name}} を編集",
+    "editing": "/{{path}} を編集中",
+    "editorLabel": "{{path}} の内容",
+    "save": "保存",
+    "cancel": "キャンセル"
   },
   "composeDb": {
     "title": "データベースのバックアップ",

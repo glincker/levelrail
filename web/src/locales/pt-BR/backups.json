@@ -490,7 +490,12 @@
     "truncated": "Listagem truncada. Abra um subdiretório para ver o restante.",
     "download": "Baixar {{name}}",
     "delete": "Excluir {{name}}",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "edit": "Editar {{name}}",
+    "editing": "Editando /{{path}}",
+    "editorLabel": "Conteúdo de {{path}}",
+    "save": "Salvar",
+    "cancel": "Cancelar"
   },
   "composeDb": {
     "title": "Backups de banco de dados",

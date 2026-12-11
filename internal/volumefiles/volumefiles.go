@@ -59,22 +59,23 @@ func envPositive(key string, def int) int {
 	return def
 }
 
-// EffectiveMax returns the smaller positive of requested and the env cap.
+// hardMaxUploadBytes bounds a caller-requested cap so a bad request can never lift it past the setting range.
+const hardMaxUploadBytes int64 = 4096 << 20
+
+// EffectiveMax uses the server-requested cap when set (it comes from the runtime setting), else the env default.
 func EffectiveMax(requested int64) int64 {
-	env := MaxUploadBytes()
-	if requested > 0 && requested < env {
-		return requested
+	if requested > 0 {
+		return min(requested, hardMaxUploadBytes)
 	}
-	return env
+	return MaxUploadBytes()
 }
 
-// EffectiveLimit returns the smaller positive of requested and the env cap.
+// EffectiveLimit uses the server-requested listing cap when set, else the env default.
 func EffectiveLimit(requested int) int {
-	env := ListLimit()
-	if requested > 0 && requested < env {
-		return requested
+	if requested > 0 {
+		return min(requested, 10000)
 	}
-	return env
+	return ListLimit()
 }
 
 // Entry is one item in a directory listing.

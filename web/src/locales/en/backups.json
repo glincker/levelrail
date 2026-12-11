@@ -486,7 +486,12 @@
     "truncated": "Listing truncated. Open a subdirectory to see the rest.",
     "download": "Download {{name}}",
     "delete": "Delete {{name}}",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "edit": "Edit {{name}}",
+    "editing": "Editing /{{path}}",
+    "editorLabel": "Contents of {{path}}",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "composeDb": {
     "title": "Database backups",
