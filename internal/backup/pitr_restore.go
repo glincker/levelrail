@@ -40,6 +40,10 @@ type ContainerPITRRestorer struct {
 
 // Restore implements PITRRestorer.
 func (r *ContainerPITRRestorer) Restore(ctx context.Context, dataVolumeName string, baseBackup io.Reader, targetTime time.Time) error {
+	baseBackup, err := requireTar(baseBackup)
+	if err != nil {
+		return fmt.Errorf("backup: pitr restore volume %q: %w", dataVolumeName, err)
+	}
 	id, err := createVolumeHelper(ctx, r.Runtime, dataVolumeName, "pitrrestore", false)
 	if err != nil {
 		return fmt.Errorf("backup: pitr restore volume %q: %w", dataVolumeName, err)

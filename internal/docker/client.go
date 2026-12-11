@@ -954,12 +954,16 @@ func toDockerMounts(volumes []VolumeMount) []mount.Mount {
 	}
 	out := make([]mount.Mount, 0, len(volumes))
 	for _, v := range volumes {
-		out = append(out, mount.Mount{
+		m := mount.Mount{
 			Type:     mount.TypeVolume,
 			Source:   v.Name,
 			Target:   v.ContainerPath,
 			ReadOnly: v.ReadOnly,
-		})
+		}
+		if v.NoCopy {
+			m.VolumeOptions = &mount.VolumeOptions{NoCopy: true}
+		}
+		out = append(out, m)
 	}
 	return out
 }

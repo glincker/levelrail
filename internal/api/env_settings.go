@@ -158,8 +158,9 @@ func (rt *Router) handleConvertEnvToSecret(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	name, key := r.PathValue("name"), r.PathValue("key")
+	defer lockAppName(name)()
 	svc, ok := rt.loadRevealApp(w, r, name)
-	if !ok {
+	if !ok || rt.refuseModelOwned(w, r, name, key) {
 		return
 	}
 	value, exists := svc.Env[key]

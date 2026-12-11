@@ -75,6 +75,7 @@ var tenantRoutes = map[string]bool{
 	"GET /api/v1/home/bundle":            true,
 	"GET /api/v1/traffic/summary":        true,
 	"GET /api/v1/usage/summary":          true,
+	"GET /api/v1/storage/volume-usage":   true,
 	"GET /api/v1/static-sites":           true,
 	"GET /api/v1/domains":                true,
 	"GET /api/v1/domains/dns-provider":   true,

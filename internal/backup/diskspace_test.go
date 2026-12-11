@@ -96,7 +96,7 @@ func TestResolveWorkDir(t *testing.T) {
 	})
 }
 
-func TestRunner_RunBackup_InsufficientDiskSpace_NeverStartsHistory(t *testing.T) {
+func TestRunner_RunBackup_InsufficientDiskSpace_RecordsFailedRow(t *testing.T) {
 	t.Setenv(envMinDiskSpaceMB, "")
 	withFakeDiskFree(t, map[string]int64{"/data": 1 << 20})
 
@@ -113,15 +113,12 @@ func TestRunner_RunBackup_InsufficientDiskSpace_NeverStartsHistory(t *testing.T)
 	if err == nil {
 		t.Fatal("RunBackup() error = nil, want an error for insufficient disk space")
 	}
-	if len(hs.started) != 0 {
-		t.Errorf("StartBackupHistory calls = %d, want 0: a disk-space preflight failure must fail before any history bookkeeping starts", len(hs.started))
-	}
-	if len(hs.finished) != 0 {
-		t.Errorf("FinishBackupHistory calls = %d, want 0", len(hs.finished))
+	if len(hs.started) != 1 || len(hs.finished) != 1 {
+		t.Errorf("StartBackupHistory rows: started=%d finished=%d, want one failed row", len(hs.started), len(hs.finished))
 	}
 }
 
-func TestRunner_RunVolumeBackup_InsufficientDiskSpace_NeverStartsHistory(t *testing.T) {
+func TestRunner_RunVolumeBackup_InsufficientDiskSpace_RecordsFailedRow(t *testing.T) {
 	t.Setenv(envMinDiskSpaceMB, "")
 	withFakeDiskFree(t, map[string]int64{"/data": 1 << 20})
 
@@ -138,8 +135,8 @@ func TestRunner_RunVolumeBackup_InsufficientDiskSpace_NeverStartsHistory(t *test
 	if err == nil {
 		t.Fatal("RunVolumeBackup() error = nil, want an error for insufficient disk space")
 	}
-	if len(hs.started) != 0 {
-		t.Errorf("StartBackupHistory calls = %d, want 0", len(hs.started))
+	if len(hs.started) != 1 || len(hs.finished) != 1 {
+		t.Errorf("StartBackupHistory rows: started=%d finished=%d, want one failed row", len(hs.started), len(hs.finished))
 	}
 }
 
@@ -166,7 +163,7 @@ func TestRunner_RunBackup_SufficientDiskSpace_Proceeds(t *testing.T) {
 	}
 }
 
-func TestRestoreRunner_RunRestore_InsufficientDiskSpace_NeverStartsHistory(t *testing.T) {
+func TestRestoreRunner_RunRestore_InsufficientDiskSpace_RecordsFailedRow(t *testing.T) {
 	t.Setenv(envMinDiskSpaceMB, "")
 	withFakeDiskFree(t, map[string]int64{"/data": 1 << 20})
 
@@ -186,12 +183,12 @@ func TestRestoreRunner_RunRestore_InsufficientDiskSpace_NeverStartsHistory(t *te
 	if err == nil {
 		t.Fatal("RunRestore() error = nil, want an error for insufficient disk space")
 	}
-	if len(hs.started) != 0 {
-		t.Errorf("StartRestoreHistory calls = %d, want 0: a disk-space preflight failure must fail before any history bookkeeping starts", len(hs.started))
+	if len(hs.started) != 1 || len(hs.finished) != 1 {
+		t.Errorf("StartRestoreHistory rows: started=%d finished=%d, want one failed row", len(hs.started), len(hs.finished))
 	}
 }
 
-func TestRestoreRunner_RunVolumeRestore_InsufficientDiskSpace_NeverStartsHistory(t *testing.T) {
+func TestRestoreRunner_RunVolumeRestore_InsufficientDiskSpace_RecordsFailedRow(t *testing.T) {
 	t.Setenv(envMinDiskSpaceMB, "")
 	withFakeDiskFree(t, map[string]int64{"/data": 1 << 20})
 
@@ -211,7 +208,7 @@ func TestRestoreRunner_RunVolumeRestore_InsufficientDiskSpace_NeverStartsHistory
 	if err == nil {
 		t.Fatal("RunVolumeRestore() error = nil, want an error for insufficient disk space")
 	}
-	if len(hs.started) != 0 {
-		t.Errorf("StartRestoreHistory calls = %d, want 0", len(hs.started))
+	if len(hs.started) != 1 || len(hs.finished) != 1 {
+		t.Errorf("StartRestoreHistory rows: started=%d finished=%d, want one failed row", len(hs.started), len(hs.finished))
 	}
 }

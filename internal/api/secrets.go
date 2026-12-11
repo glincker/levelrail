@@ -55,6 +55,7 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 	if refuseReservedApp(w, name) {
 		return
 	}
+	defer lockAppName(name)()
 	app, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
@@ -79,7 +80,7 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 	if !rt.enforceSecretPolicy(r.Context(), w, app.EnvironmentID, []string{key}) {
 		return
 	}
-	if !rt.allowProviderRefs(w, r, req.Value) {
+	if !rt.allowProviderRefs(w, r, req.Value) || rt.refuseModelOwned(w, r, name, key) {
 		return
 	}
 
@@ -187,6 +188,9 @@ func (rt *Router) handleDeleteSecret(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		rt.internalError(w, "api: delete secret: load app failed", err, slog.String("name", name))
+		return
+	}
+	if rt.refuseModelOwned(w, r, name, key) {
 		return
 	}
 	keys, err := rt.secrets.ListKeys(r.Context(), name)

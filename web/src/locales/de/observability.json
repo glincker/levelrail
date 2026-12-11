@@ -295,6 +295,11 @@
       "label": "Bedingung für beobachtete Abfrage",
       "description": "Wird ausgelöst, solange eine beobachtete gespeicherte Abfrage ihre Bedingung für die erste Zelle der ersten Zeile erfüllt.",
       "action": "Öffnen Sie die Datenbankkonsole, prüfen Sie die beobachtete Abfrage und ihre aktuelle Zahl, dann korrigieren Sie die Daten oder ändern Sie die Beobachtung."
+    },
+    "volume_usage": {
+      "label": "App-Volume braucht Aufmerksamkeit",
+      "description": "Wird ausgelöst, wenn ein App-Volume sein Größenlimit überschreitet, bald voll ist, zu schnell wächst, nicht mehr meldet oder sein Backup überfällig ist.",
+      "action": "Schaffen Sie Platz im Volume, erhöhen Sie das Budget oder prüfen Sie Node und Backup-Zeitplan."
     }
   },
   "budgetThreshold": {

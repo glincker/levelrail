@@ -58,5 +58,16 @@
   },
   "errors": {
     "status": "Impossible de lire l'utilisation du disque pour le moment."
+  },
+  "volumeUsage": {
+    "title": "Volumes des applications",
+    "unmeasured": "Pas encore mesuré",
+    "stale": "La dernière mesure est périmée",
+    "ofBudget": "{{percent}} % du budget",
+    "ofDisk": "{{percent}} % du disque",
+    "growth": "+{{size}} par jour",
+    "full_one": "Plein dans environ {{count}} jour",
+    "full_other": "Plein dans environ {{count}} jours",
+    "full_many": "Plein dans environ {{count}} jours"
   }
 }

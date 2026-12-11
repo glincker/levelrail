@@ -72,6 +72,9 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
+	if rt.refuseModelOwned(w, r, name, addedEnvNames(req, *existing)...) {
+		return
+	}
 	if !rt.vetSecretRefs(w, r, name, existing.EnvironmentID, existing.VaultEnv, &req) {
 		return
 	}
@@ -240,6 +243,28 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	keys := buildTimeEnvChanges(existing.Env, desired.Env)
 	rt.changes.Publish(changeApps, name)
 	writeJSON(w, http.StatusOK, appUpdateResponse{appResource: req, RebuildRequired: len(keys) > 0, RebuildKeys: keys})
+}
+
+// addedEnvNames lists the env names req introduces; names the app already holds never block a save.
+func addedEnvNames(req appResource, cur store.DesiredService) []string {
+	var out []string
+	for k := range req.Env {
+		if _, ok := cur.Env[k]; !ok {
+			out = append(out, k)
+		}
+	}
+	declared := store.SecretEnvNames(cur.SecretEnv)
+	for _, k := range req.SecretEnv {
+		if !slices.Contains(declared, k) {
+			out = append(out, k)
+		}
+	}
+	for k := range req.VaultEnv {
+		if _, ok := cur.VaultEnv[k]; !ok {
+			out = append(out, k)
+		}
+	}
+	return out
 }
 
 // runtimeFieldsChanged reports whether an update alters what the container

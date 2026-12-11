@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2750 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2754 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -551,6 +551,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/secret-scan/run", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRunSecretScan", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/services/{service}/runtime", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetServiceRuntime", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/services/{service}/runtime", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutServiceRuntime", Description: "Handles PUT .../runtime: the body sets the editable keys (omitted or null clears them) and If-Match must carry the revision that was read."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/shares", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppShares", Description: "Network shares attached to an app (app_shares.go), with the last mount status."},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/shares", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppShares", Description: "Replace the app's attached shares. Sensitive: shares are instance-wide and may carry a password."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/shares/check", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCheckAppShares", Description: "Mount the app's shares on its node now and record whether each one works."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/shield/recommended", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleApplyRecommendedShield", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/sleep", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppSleep", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/sleep", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppSleep", Description: "Enables sleeping after idle_minutes without requests, or disables it with 0 (waking the app first if it is asleep)."},
@@ -2328,6 +2331,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/storage/orphans", Ability: "AbilityRead", Group: "Other", Handler: "handleListStorageOrphans", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/storage/orphans/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleReclaimStorageOrphan", Description: ""},
 	{Method: "GET", Path: "/api/v1/storage/providers", Ability: "AbilityRead", Group: "Other", Handler: "handleListStorageProviders", Description: ""},
+	{Method: "GET", Path: "/api/v1/storage/volume-usage", Ability: "AbilityRead", Group: "Other", Handler: "handleVolumeUsage", Description: "Returns size, growth and days until full of every app volume."},
 	{Method: "GET", Path: "/api/v1/supply-chain/search", Ability: "AbilityRead", Group: "Other", Handler: "handleSearchSupplyChain", Description: ""},
 	{Method: "GET", Path: "/api/v1/tags", Ability: "AbilityRead", Group: "Other", Handler: "handleListTags", Description: ""},
 	{Method: "POST", Path: "/api/v1/tags", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateTag", Description: "Tags (tags.go): arbitrary operator-defined labels for organizing and filtering apps, independent of the project/environment hierarchy. The global collection lives flat under /api/v1/tags (create/list/delete, plus filter-by-tag); attach/detach is scoped under the app it applies to, the same nesting scheduled-tasks/flags above use for their own per-app child resources."},

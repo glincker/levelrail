@@ -2,8 +2,8 @@ package main
 
 import (
 	"context"
-	"io"
-	"log/slog"
+	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -11,12 +11,6 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
-
-type fakeVolDocker struct{ vols []docker.NamedVolume }
-
-func (f fakeVolDocker) ListNamedVolumes(context.Context) ([]docker.NamedVolume, error) {
-	return f.vols, nil
-}
 
 type fakeVolSvcs struct{ svcs []store.DesiredService }
 
@@ -31,32 +25,35 @@ func (f *fakeVolWriter) WriteSamples(_ context.Context, s []telemetry.Sample) er
 	return nil
 }
 
-func TestVolumeUsageSample(t *testing.T) {
+func TestVolumeUsageSamplesEveryNode(t *testing.T) {
 	w := &fakeVolWriter{}
 	v := &volumeUsage{
-		docker: fakeVolDocker{vols: []docker.NamedVolume{{Name: "data", SizeBytes: 50}, {Name: "nosize", SizeBytes: -1}}},
+		node: func(_ context.Context, nodeID string) (volumeNode, error) {
+			switch nodeID {
+			case "n2":
+				return volumeNode{total: 200, free: 20, volumes: []docker.NamedVolume{{Name: "app-far-data", SizeBytes: 70}}}, nil
+			case "off":
+				return volumeNode{}, errors.New("not connected")
+			}
+			return volumeNode{total: 200, free: 100, volumes: []docker.NamedVolume{{Name: "app-web-data", SizeBytes: 50}, {Name: "app-web-nosize", SizeBytes: -1}}}, nil
+		},
 		services: fakeVolSvcs{svcs: []store.DesiredService{
-			{Name: "web", Volumes: []store.ServiceVolume{{Name: "data"}, {Name: "nosize"}, {Name: "gone"}}},
+			{Name: "web", Volumes: []store.ServiceVolume{{Name: "app-web-data"}, {Name: "app-web-nosize"}}},
+			{Name: "far", NodeID: "n2", Volumes: []store.ServiceVolume{{Name: "app-far-data"}}},
+			{Name: "gone", NodeID: "off", Volumes: []store.ServiceVolume{{Name: "app-gone-data"}}},
 		}},
 		writer: w,
-		total:  func() int64 { return 200 },
-		logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
 	}
-	if err := v.sample(context.Background(), time.Unix(0, 0)); err != nil {
-		t.Fatal(err)
+	err := v.sample(context.Background(), time.Unix(0, 0))
+	if err == nil || !strings.Contains(err.Error(), "off") {
+		t.Fatalf("want the unreachable node reported, got %v", err)
 	}
-	if len(w.got) != 2 {
-		t.Fatalf("want 2 samples, got %d", len(w.got))
+	got := map[string]float64{}
+	for _, s := range w.got {
+		got[s.ResourceID+" "+s.Metric] = s.Value
 	}
-	if w.got[0].ResourceID != "volume:web/data" || w.got[0].Value != 50 || w.got[1].Value != 200 {
-		t.Fatalf("unexpected samples: %+v", w.got)
-	}
-}
-
-func TestVolumeUsageSampleSkipsUnknownCapacity(t *testing.T) {
-	w := &fakeVolWriter{}
-	v := &volumeUsage{docker: fakeVolDocker{}, services: fakeVolSvcs{svcs: []store.DesiredService{{Name: "web", Volumes: []store.ServiceVolume{{Name: "data"}}}}}, writer: w, total: func() int64 { return 0 }}
-	if err := v.sample(context.Background(), time.Now()); err != nil || len(w.got) != 0 {
-		t.Fatalf("want no writes, got %v %v", err, w.got)
+	// History is keyed by the logical name the API takes.
+	if len(got) != 6 || got["volume:web/data volume_used_bytes"] != 50 || got["volume:far/data volume_used_bytes"] != 70 || got["volume:far/data volume_free_bytes"] != 20 {
+		t.Fatalf("unexpected samples: %v", got)
 	}
 }

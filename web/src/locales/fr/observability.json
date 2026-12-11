@@ -295,6 +295,11 @@
       "label": "Condition de requête surveillée",
       "description": "Se déclenche tant qu'une requête enregistrée surveillée remplit sa condition sur la première cellule de sa première ligne.",
       "action": "Ouvrez la console de la base de données, vérifiez la requête surveillée et son nombre actuel, puis corrigez les données ou modifiez la surveillance."
+    },
+    "volume_usage": {
+      "label": "Un volume d'application demande votre attention",
+      "description": "Se déclenche quand un volume dépasse sa limite de taille, va bientôt être plein, grossit trop vite, ne remonte plus de mesures ou que sa sauvegarde est en retard.",
+      "action": "Libérez de l'espace dans le volume, augmentez son budget ou vérifiez son nœud et sa planification de sauvegarde."
     }
   },
   "budgetThreshold": {

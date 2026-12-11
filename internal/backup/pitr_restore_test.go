@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io"
@@ -96,7 +97,7 @@ func TestContainerPITRRestorer_Restore_WipesExtractsAndConfigures(t *testing.T) 
 	r := &ContainerPITRRestorer{Runtime: rt}
 
 	target := time.Date(2026, 8, 14, 6, 30, 0, 0, time.UTC)
-	if err := r.Restore(context.Background(), "db-mydb-data", strings.NewReader("tar-bytes"), target); err != nil {
+	if err := r.Restore(context.Background(), "db-mydb-data", bytes.NewReader(make([]byte, 2*tarBlockBytes)), target); err != nil {
 		t.Fatalf("Restore() error = %v", err)
 	}
 
@@ -114,8 +115,8 @@ func TestContainerPITRRestorer_Restore_WipesExtractsAndConfigures(t *testing.T) 
 	}
 
 	extract := rt.execInputs[0]
-	if extract.stdin != "tar-bytes" {
-		t.Errorf("extract stdin = %q, want tar-bytes", extract.stdin)
+	if extract.stdin != string(make([]byte, 2*tarBlockBytes)) {
+		t.Errorf("extract stdin = %q, want the archive", extract.stdin)
 	}
 	joined := strings.Join(extract.cmd, " ")
 	if !strings.Contains(joined, "rm -rf") || !strings.Contains(joined, "tar -xf") {
@@ -172,7 +173,7 @@ func TestContainerPITRRestorer_Restore_ExtractFailure_StillRemovesHelper(t *test
 	rt := &recordingHelperRuntime{execInputErr: errors.New("extract failed")}
 	r := &ContainerPITRRestorer{Runtime: rt}
 
-	err := r.Restore(context.Background(), "db-mydb-data", strings.NewReader("tar-bytes"), time.Now())
+	err := r.Restore(context.Background(), "db-mydb-data", bytes.NewReader(make([]byte, 2*tarBlockBytes)), time.Now())
 	if err == nil {
 		t.Fatal("Restore() error = nil, want the extract failure")
 	}

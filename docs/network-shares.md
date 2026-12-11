@@ -1,16 +1,12 @@
 ---
 title: "Network shares"
-description: Register and test network shares (NFS and CIFS) with the control plane.
+description: Register NFS and CIFS (SMB) network shares and mount them into apps.
 "og:url": "https://docs.levelrail.com/network-shares"
 ---
 
 A network share is a saved record of an NFS export or a CIFS (SMB) share on your network, such as a NAS. You register it once, with the host, remote path and credentials, and test that the host answers. The record is stored by the control plane, and a CIFS password is stored encrypted with the master key, never returned by the API.
 
-<Warning>
-**Registration only, for now**
-
-Today a network share is a managed record plus a reachability test. Nothing in the control plane yet creates a Docker volume from a share or mounts one into an app. The translation to Docker's built-in `local` driver NFS and CIFS options exists in `internal/docker`, but no code path calls it. The dashboard page text describes attaching a share as an app volume source; treat that as the intended direction, not a shipped capability. To use a share in an app today, mount it on the node yourself and bind-mount the path with a [`hostPath` volume](/app-spec-reference).
-</Warning>
+Register the share once, then attach it to any app. Levelrail mounts it on the node the app runs on, using Docker's built-in `local` volume driver.
 
 ## Add a share
 
@@ -35,8 +31,8 @@ levelrail-cli network-shares create --name office-files --protocol cifs --host f
 | Name | `--name` | yes | Display name. Must be unique; a duplicate returns a conflict error. |
 | Protocol | `--protocol` | yes | `nfs` or `cifs`. |
 | Host | `--host` | yes | Hostname or IP of the server, for example `nas.internal`. |
-| Remote path | `--remote-path` | yes | The export or share path, for example `/exports/data`. |
-| Mount options | `--mount-options` | no | Extra mount options passed through as given. |
+| Remote path | `--remote-path` | yes | The export or share path, starting with `/`, for example `/exports/data`. |
+| Mount options | `--mount-options` | no | Extra comma separated mount options. `password` and `credentials` are rejected here. |
 | Username | `--username` | CIFS only | Required for a CIFS share. |
 | Password | `--password` | CIFS only | Required for a CIFS share. Stored encrypted. |
 
@@ -52,11 +48,50 @@ levelrail-cli network-shares update <id> --name nas-media --protocol nfs --host 
 levelrail-cli network-shares delete <id>
 ```
 
-- `test` opens a TCP connection from the control plane to the share's host on the protocol's standard port (2049 for NFS, 445 for CIFS) with a 10 second timeout. A failure returns the address it could not reach. This is a reachability check only. It does not authenticate and never reads the CIFS password, so a passing test does not prove the credentials or the export path are right.
+- `test` opens a TCP connection from the control plane to the share's host on the protocol's standard port (2049 for NFS, 445 for CIFS) with a 10 second timeout (or the `port=` mount option, if set). A failure returns the address it could not reach. This is a reachability check only. It does not authenticate and never reads the CIFS password, so a passing test does not prove the credentials or the export path are right.
 - `update` takes the full set of required fields again. Omit `--password` to keep the existing password; pass it to rotate it.
-- `delete` removes the record. The control plane's secrets store has no delete operation yet, so a deleted CIFS share's encrypted password stays in the store, unreferenced.
+- `delete` removes the record, and is refused while an app has the share attached. The control plane's secrets store has no delete operation yet, so a deleted CIFS share's encrypted password stays in the store, unreferenced.
 
 All subcommands accept the standard `--token`, `--api-url`, `--profile`, `--json`, `--output` and `--query` flags.
+
+## Mount a share into an app
+
+<Tabs>
+<Tab title="Dashboard">
+
+Open the app, then **Volumes**, and use the **Network shares** card.
+
+</Tab>
+<Tab title="CLI">
+
+```bash
+levelrail-cli apps shares attach web --name media --share nas-media --path /data/media
+levelrail-cli apps shares attach web --name photos --share nas-media --subpath photos --path /data/photos --read-only
+levelrail-cli apps shares check web
+levelrail-cli apps shares list web --json
+levelrail-cli apps shares detach web --name photos
+```
+
+</Tab>
+</Tabs>
+
+- A change applies at the app's next deploy or restart.
+- `check` mounts every attached share on the app's node now and exits non-zero if any fails.
+- Each mount shows `pending`, `ready` or `error` with the reason, for example that the NAS is not reachable from that node. A deploy fails with the same message instead of starting the app without its data.
+- A path under a database data directory needs `--force`. Databases and SQLite files are unreliable over NFS and SMB.
+- Nodes running an older agent report that it must be upgraded.
+
+### Defaults and limits
+
+- NFS mounts use `nfsvers=4` unless the share sets `vers=` or `nfsvers=`. CIFS mounts use `vers=3.0` unless it sets `vers=`.
+- Before mounting, the node dials the NAS and then starts a short lived probe container. Both are bounded by `LEVELRAIL_SHARE_PROBE_TIMEOUT_SECONDS` (default 60, the dial gets a quarter), set on the process that runs the node's containers.
+- The node needs the NFS or CIFS client tools (`nfs-common`, `cifs-utils` on Debian and Ubuntu).
+- Docker keeps a volume's mount options, so anyone with root on the node can read a CIFS password with `docker volume inspect`. Use a NAS account that only reaches that share.
+
+### Synology
+
+- **NFS**: enable NFS and set the maximum protocol to NFSv4.1 (Control Panel, File Services). Add an NFS rule on the shared folder for the node's address. The remote path is the mount path DSM shows, for example `/volume1/media`. To stay on NFSv3, set the share's mount options to `nfsvers=3,nolock`.
+- **SMB**: create a dedicated user with access to that one folder. The remote path is the folder name, for example `/media`. Add `uid=1000,gid=1000,file_mode=0660,dir_mode=0770` to match the user your container runs as.
 
 ## API
 
@@ -68,8 +103,11 @@ All subcommands accept the standard `--token`, `--api-url`, `--profile`, `--json
 | `PUT` | `/api/v1/network-shares/{id}` | Sensitive write |
 | `DELETE` | `/api/v1/network-shares/{id}` | Sensitive write |
 | `POST` | `/api/v1/network-shares/{id}/test` | Read |
+| `GET` | `/api/v1/apps/{name}/shares` | Read |
+| `PUT` | `/api/v1/apps/{name}/shares` | Sensitive write |
+| `POST` | `/api/v1/apps/{name}/shares/check` | Sensitive write |
 
-A share does not appear on the [project topology graph](/service-topology-graph), because no stored link ties a share to an app volume.
+A share does not appear on the [project topology graph](/service-topology-graph).
 
 ## Next steps
 

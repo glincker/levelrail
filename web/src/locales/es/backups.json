@@ -1,4 +1,5 @@
 {
+  "volumeRestoreNote": "La aplicación se detiene mientras se reemplazan los archivos y luego vuelve a iniciarse. Si la restauración falla, se recuperan los archivos actuales.",
   "health": {
     "title": "Salud de los respaldos",
     "description": "Cada base de datos y volumen de aplicación con respaldo, agrupados por aplicación. Un respaldo solo cuenta cuando se ha comprobado que su restauración funciona.",

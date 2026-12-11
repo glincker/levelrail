@@ -64,6 +64,7 @@ export type AlertRuleKind =
   | 'database_connections_high'
   | 'database_down'
   | 'database_crash_loop'
+  | 'volume_usage'
   | 'database_disk_growth'
   | 'database_connections_saturated'
   | 'database_cache_hit_low'

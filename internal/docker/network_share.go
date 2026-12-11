@@ -3,6 +3,7 @@ package docker
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/docker/docker/api/types/volume"
 )
@@ -38,6 +39,10 @@ func NetworkShareDriverOpts(opts NetworkShareVolumeOpts) (map[string]string, err
 	switch opts.Protocol {
 	case NetworkShareProtocolNFS:
 		o := "addr=" + opts.Host
+		// NFSv4 needs one port and no portmapper; an explicit version wins.
+		if !hasMountOption(opts.MountOptions, "vers", "nfsvers") {
+			o += ",nfsvers=4"
+		}
 		if opts.MountOptions != "" {
 			o += "," + opts.MountOptions
 		}
@@ -47,7 +52,11 @@ func NetworkShareDriverOpts(opts NetworkShareVolumeOpts) (map[string]string, err
 			"device": ":" + opts.RemotePath,
 		}, nil
 	case NetworkShareProtocolCIFS:
-		o := fmt.Sprintf("username=%s,password=%s,addr=%s", opts.Username, opts.Password, opts.Host)
+		// The cifs parser reads a doubled comma as a literal one inside a password.
+		o := fmt.Sprintf("username=%s,password=%s,addr=%s", opts.Username, strings.ReplaceAll(opts.Password, ",", ",,"), opts.Host)
+		if !hasMountOption(opts.MountOptions, "vers") {
+			o += ",vers=3.0"
+		}
 		if opts.MountOptions != "" {
 			o += "," + opts.MountOptions
 		}
@@ -59,6 +68,19 @@ func NetworkShareDriverOpts(opts NetworkShareVolumeOpts) (map[string]string, err
 	default:
 		return nil, fmt.Errorf("docker: unsupported network share protocol %q", opts.Protocol)
 	}
+}
+
+// hasMountOption reports whether a comma-separated option list sets any of keys.
+func hasMountOption(options string, keys ...string) bool {
+	for _, part := range strings.Split(options, ",") {
+		name, _, _ := strings.Cut(strings.TrimSpace(part), "=")
+		for _, key := range keys {
+			if name == key {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // EnsureNetworkVolume creates a `local`-driver Docker volume backed by an

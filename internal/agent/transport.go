@@ -40,6 +40,15 @@ func (l Local) ExecTTY(ctx context.Context, containerID string, opts docker.Exec
 	return tty.ExecTTY(ctx, containerID, opts)
 }
 
+// EnsureShareVolume implements docker.ShareVolumeEnsurer by forwarding to the wrapped runtime.
+func (l Local) EnsureShareVolume(ctx context.Context, share docker.ShareVolume) error {
+	ensurer, ok := l.Runtime.(docker.ShareVolumeEnsurer)
+	if !ok {
+		return errors.New("agent: this node's container runtime cannot mount network shares")
+	}
+	return ensurer.EnsureShareVolume(ctx, share)
+}
+
 // InspectExitState forwards to the wrapped runtime, since embedding would hide the optional ExitStateInspector.
 func (l Local) InspectExitState(ctx context.Context, name string) (*docker.ExitState, error) {
 	inspector, ok := l.Runtime.(docker.ExitStateInspector)

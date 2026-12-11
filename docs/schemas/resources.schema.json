@@ -398,6 +398,24 @@
             "static",
             "image"
           ]
+        },
+        "watchPaths": {
+          "description": "Globs of repository paths that redeploy this service on push. Empty deploys on every push.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "watchPathsIgnore": {
+          "description": "Globs of repository paths that never redeploy this service on their own.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
         }
       },
       "required": [

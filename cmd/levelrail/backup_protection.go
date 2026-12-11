@@ -73,6 +73,13 @@ func newVolumeBackupOptions(db *store.DB, local docker.Runtime, registry *agent.
 	return opts, nil
 }
 
+// appVolumeNodes finds the runtime of the node each app's volumes are on.
+func appVolumeNodes(db *store.DB, local docker.Runtime, registry *agent.Registry) backup.VolumeNodeFunc {
+	return backup.AppVolumeNodes(db, func(nodeID string) (docker.Runtime, error) {
+		return resolveNodeTransport(local, registry, nodeID)
+	})
+}
+
 // backupIdentities returns the age identities that decrypt sealed backups.
 func backupIdentities(r *backup.Runner) []age.Identity {
 	if r == nil || r.Volume == nil || r.Volume.Sealer == nil {

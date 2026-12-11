@@ -36,6 +36,8 @@ const (
 	defaultPublicBucketMaxBytes   int64 = 100 << 20
 	bucketObjectSandboxPolicy           = "sandbox; default-src 'none'"
 	storageBucketIDPrefix               = "sb_"
+	bucketSetupRetryAfterSecs           = "5"
+	bucketSettingUpMessage              = "bucket is still being set up, retry in a few seconds"
 )
 
 var (
@@ -542,6 +544,12 @@ func (rt *Router) handleUnbindAppBucket(w http.ResponseWriter, r *http.Request) 
 }
 
 func (rt *Router) bucketClient(ctx context.Context, w http.ResponseWriter, d *StorageDeps, b store.StorageBucket) (*objectstore.Client, bool) {
+	// A built-in bucket has no keys on the gateway until the controller has run.
+	if b.State == store.BucketStatePending {
+		w.Header().Set("Retry-After", bucketSetupRetryAfterSecs)
+		writeError(w, http.StatusServiceUnavailable, bucketSettingUpMessage)
+		return nil, false
+	}
 	client, _, err := d.Clients.Client(ctx, b.TargetID)
 	if err != nil {
 		rt.internalError(w, "api: bucket: resolve destination failed", err, slog.String("bucket_id", b.ID))

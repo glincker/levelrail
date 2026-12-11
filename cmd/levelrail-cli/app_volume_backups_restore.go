@@ -19,7 +19,7 @@ func resolveVolumeRestoreConfirmation(appName, volumeName, confirmFlag string, s
 		return nil
 	}
 
-	_, _ = fmt.Fprintf(stderr, "This overwrites %q's live volume contents in place. This cannot be undone short of restoring again from a different backup.\n", target)
+	_, _ = fmt.Fprintf(stderr, "This stops the app, overwrites %q's volume contents in place and starts it again. If the restore fails the previous files are put back; once it succeeds they are gone.\n", target)
 	_, _ = fmt.Fprintf(stderr, "Type %q to confirm: ", target)
 	line, err := bufio.NewReader(stdin).ReadString('\n')
 	if err != nil && line == "" {
@@ -80,8 +80,10 @@ func appVolumeBackupsRestoreUsage(prog string) string {
   %[1]s app-volume-backups restore <app> <volume> --backup ID [--confirm APP/VOLUME] [flags]
 
 Overwrites an app's named volume's live contents in place from a
-previously succeeded backup attempt. Destructive and not undoable short
-of restoring again from a different backup. Requires typing "<app>/<volume>"
+previously succeeded backup attempt. The app is stopped first and started
+again after. The current files are copied aside and put back if the restore
+fails (setting volumes.restore_skip_safety_copy turns that off); once it
+succeeds, only another backup brings them back. Requires typing "<app>/<volume>"
 exactly to confirm: pass it as --confirm, or leave --confirm off to be
 prompted for it interactively. A missing or mismatched confirmation
 refuses to call the API at all.

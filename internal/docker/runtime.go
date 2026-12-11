@@ -140,6 +140,9 @@ type VolumeMount struct {
 	// archiver started setting it explicitly true, so this is
 	// byte-identical to every mount created before this field existed.
 	ReadOnly bool
+	// NoCopy keeps Docker from copying image files into the volume and marks
+	// it as external storage Levelrail never chowns (a network share).
+	NoCopy bool
 }
 
 // BindMount attaches a real host directory to a path inside a

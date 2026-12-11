@@ -220,7 +220,7 @@ var Tree = map[string]*Node{
 		"container-changes":  nil,
 		"health-score":       nil,
 		"vitals":             nil,
-		"volumes":            {Subs: map[string]*Node{"get": nil, "attach": nil, "detach": nil, "ls": nil, "cp": nil, "rm": nil, "growth-check": nil}},
+		"volumes":            {Subs: map[string]*Node{"get": nil, "attach": nil, "detach": nil, "ls": nil, "cp": nil, "rm": nil, "growth-check": nil, "usage": nil}},
 		"integrations":       {Subs: map[string]*Node{"catalog": nil, "list": nil, "add": nil, "remove": nil}},
 	}},
 	"jobs":       {Subs: map[string]*Node{"list": nil, "get": nil, "create": nil, "update": nil, "run": nil, "history": nil, "logs": nil, "enable": nil, "disable": nil, "pause": nil, "resume": nil, "delete": nil, "next": nil, "cancel": nil, "rerun": nil}},

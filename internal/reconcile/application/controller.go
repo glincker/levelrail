@@ -235,6 +235,7 @@ type Controller struct {
 	// legacyVaultEventAt coalesces the stored legacy vault path refusal event.
 	legacyVaultEventAt atomic.Int64
 	runtime            docker.Runtime
+	shares             ShareMounter  // nil is valid: no network shares are mounted
 	snap               *PassSnapshot // nil is valid: every listing goes to the runtime, see WithPassSnapshot
 	snapNode           string
 	imageIDs           *ImageIDCache // nil is valid: every check asks the runtime, see WithImageIDCache
@@ -1679,6 +1680,14 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		}
 	}
 
+	var shareMounts []docker.VolumeMount
+	if c.shares != nil {
+		if err := traceStep(ctx, tr, deploytrace.StepEnsureVolume, deploytrace.StepEnsureVolume+".shares", "mounting network shares",
+			func() (err error) { shareMounts, err = c.ensureShares(ctx, desired); return err }, "EnsureShareFailed", "network shares mounted"); err != nil {
+			return err
+		}
+	}
+
 	if err := c.refuseRemotePublishedPorts(desired); err != nil {
 		return err
 	}
@@ -1693,6 +1702,7 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	if err != nil {
 		return fmt.Errorf("container spec: %w", err)
 	}
+	spec.Volumes = append(spec.Volumes, shareMounts...)
 	spec.RestartPolicy = c.restartPolicyFor(ctx, desired)
 	c.applyMeshBind(ctx, desired, &spec)
 	if err := c.applyDockerAPI(desired, &spec); err != nil {

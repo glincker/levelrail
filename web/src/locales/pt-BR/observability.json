@@ -295,6 +295,11 @@
       "label": "Condição de consulta monitorada",
       "description": "Dispara enquanto uma consulta salva monitorada atender à condição na primeira célula da primeira linha.",
       "action": "Abra o console do banco de dados, confira a consulta monitorada e o número atual, e depois corrija os dados ou altere o monitoramento."
+    },
+    "volume_usage": {
+      "label": "Um volume de app precisa de atenção",
+      "description": "Dispara quando um volume de app passa do limite de tamanho, está prestes a encher, cresce rápido demais, para de reportar ou o backup está atrasado.",
+      "action": "Libere espaço no volume, aumente o orçamento ou verifique o nó e o agendamento de backup."
     }
   },
   "budgetThreshold": {

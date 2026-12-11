@@ -233,6 +233,9 @@ func (e *moveExecutor) CopyVolume(ctx context.Context, fromNodeID, toNodeID, vol
 	if err != nil {
 		return fmt.Errorf("resolve target runtime: %w", err)
 	}
+	if e.rt.runtimeSettings.Bool(ctx, runtimesettings.KeyVolumesRestoreSkipSafetyCopy) {
+		ctx = backup.WithoutSafetyCopy(ctx)
+	}
 	return backup.MoveVolume(ctx, &backup.ContainerVolumeArchiver{Runtime: src}, &backup.ContainerVolumeRestorer{Runtime: dst}, volume)
 }
 

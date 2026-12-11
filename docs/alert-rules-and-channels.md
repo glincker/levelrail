@@ -29,7 +29,7 @@ Each rule tracks its own pending and firing state and notifies only on transitio
 | `parked_domain_cert_expiry` | platform-wide | a parked domain whose certificate has fewer days left than the threshold | `threshold` (days, default 14) |
 | `domain_registration_expiry` | platform-wide | a domain you serve is within the threshold of its registrar expiration (public RDAP lookup) | `threshold` (days, default 30) |
 | `backup_missing` | one database (platform-wide) or one app's own volume | last successful backup trailing its own cron schedule's expected interval by more than a grace period | `backup_resource_kind` (`database` or `volume`), `backup_database_name` or `backup_service_name`/`backup_volume_name`, `for_duration` (reused as the overdue grace period, default 6h) |
-| `volume_usage` | any volume at or above the usage threshold | used percent of the volume's capacity meets `volumes.usage_alert_percent` (default 90); fires once, stays quiet while it remains above, resolves when every volume is below | none; the threshold is the runtime setting `volumes.usage_alert_percent`, and `volumes.size_history_retention` sets how long size samples are kept |
+| `volume_usage` | every app volume on every node, one rule seeded by default | any of: used at or above `volumes.usage_alert_percent` of its budget (else of the node disk); projected full within `volumes.forecast_warn_days`; growth above `volumes.growth_alert_per_day`; no fresh sample; a scheduled volume backup older than `volumes.backup_stale_intervals` intervals. Fires once, resolves when all clear | none; the thresholds are runtime settings |
 | `cert_expiry` | platform-wide | every stored TLS certificate approaching or past expiry, or stuck mid-renewal | none required |
 | `cert_expiring` | platform-wide, or one hostname | any certificate whose expiry falls within the window | `threshold` (days, default 14), `resource_id` `domain:<name>` to watch one hostname |
 | `cert_renewal_stalled` | platform-wide | a renewal that has not moved the certificate's expiry for the stalled threshold (`APP_CERT_RENEWAL_STALLED_THRESHOLD`, default 6h), or an ACME failure that has persisted that long | none required |
@@ -64,7 +64,7 @@ Thresholds have defaults and can be overridden per control plane, not per rule.
 | Cert expiry warning window | 14 days | none |
 | Patch status | 1 pending security patch | `APP_ALERT_PATCH_STATUS_THRESHOLD` |
 | Node disk space | 90% used | `APP_ALERT_NODE_DISK_SPACE_THRESHOLD_PERCENT` |
-| Volume usage | 85% used | `APP_ALERT_VOLUME_USAGE_THRESHOLD_PERCENT` (samples every `APP_VOLUME_USAGE_SAMPLE_INTERVAL`, capacity from the filesystem at `APP_VOLUME_USAGE_TOTAL_PATH`) |
+| Volume usage | 90% of budget or node disk | settings `volumes.usage_alert_percent`, `volumes.size_budgets`, `volumes.forecast_warn_days`, `volumes.growth_alert_per_day`, `volumes.backup_stale_intervals`, `volumes.usage_sample_interval` |
 | Node CPU | 80% | `APP_ALERT_NODE_CPU_THRESHOLD_PERCENT` |
 | Node memory | 4 GiB | `APP_ALERT_NODE_MEMORY_THRESHOLD_BYTES` |
 | Domain health check interval | built-in default | `APP_ALERT_DOMAIN_HEALTH_CHECK_INTERVAL` |

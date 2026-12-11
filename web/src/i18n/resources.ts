@@ -152,6 +152,7 @@ import type mcpConsent from '../locales/en/mcpConsent.json'
 import type trafficExport from '../locales/en/trafficExport.json'
 import type maintenance from '../locales/en/maintenance.json'
 import type appBuildCache from '../locales/en/appBuildCache.json'
+import type appShares from '../locales/en/appShares.json'
 import type buildPerformance from '../locales/en/buildPerformance.json'
 import type buildMemory from '../locales/en/buildMemory.json'
 import type janitor from '../locales/en/janitor.json'
@@ -434,6 +435,7 @@ declare module 'i18next' {
       badRelease: typeof badRelease
       maintenance: typeof maintenance
       appBuildCache: typeof appBuildCache
+      appShares: typeof appShares
       buildPerformance: typeof buildPerformance
       buildMemory: typeof buildMemory
       janitor: typeof janitor

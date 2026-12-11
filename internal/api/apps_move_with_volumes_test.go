@@ -242,7 +242,9 @@ func TestHandleMoveAppWithVolumes_SameNode_NoOp(t *testing.T) {
 // source's helper container archived.
 func TestHandleMoveAppWithVolumes_WithVolumes_Success(t *testing.T) {
 	t.Parallel()
-	fake := &fakeMoveVolumeRuntime{volumeContent: "tar-bytes"}
+	// An empty tar: the restore side refuses a stream that is not an archive.
+	archive := string(make([]byte, 1024))
+	fake := &fakeMoveVolumeRuntime{volumeContent: archive}
 	rt, db := newTestRouterWithMoveRuntime(t, fake)
 	cookie := loginTestSession(t, rt, db)
 	seedServiceWithVolume(t, db)
@@ -287,7 +289,7 @@ func TestHandleMoveAppWithVolumes_WithVolumes_Success(t *testing.T) {
 		t.Error("service left Suspended after a successful move, want resumed")
 	}
 
-	if bodies := fake.gotRestoredBodies(); len(bodies) != 1 || bodies[0] != "tar-bytes" {
+	if bodies := fake.gotRestoredBodies(); len(bodies) != 1 || bodies[0] != archive {
 		t.Errorf("restored bodies = %v, want exactly one restore of the archived content", bodies)
 	}
 }
@@ -323,14 +325,17 @@ func TestHandleMoveAppWithVolumes_ArchiveFailure_RecordsPartialFailure(t *testin
 	if final.Error == "" {
 		t.Error("Error left empty on a failed move")
 	}
-	if len(final.Steps) != 2 {
-		t.Fatalf("steps = %+v, want exactly [stop_app, move_volume:...] (nothing past the failure)", final.Steps)
+	if len(final.Steps) != 3 {
+		t.Fatalf("steps = %+v, want [stop_app, move_volume:..., resume_on_source]", final.Steps)
 	}
 	if final.Steps[0].Name != "stop_app" || final.Steps[0].Status != store.BackupStatusSucceeded {
 		t.Errorf("step[0] = %+v, want stop_app succeeded", final.Steps[0])
 	}
 	if final.Steps[1].Name != "move_volume:app-web-data" || final.Steps[1].Status != store.BackupStatusFailed {
 		t.Errorf("step[1] = %+v, want move_volume:app-web-data failed", final.Steps[1])
+	}
+	if final.Steps[2].Name != "resume_on_source" || final.Steps[2].Status != store.BackupStatusSucceeded {
+		t.Errorf("step[2] = %+v, want resume_on_source succeeded", final.Steps[2])
 	}
 
 	svc, err := db.GetDesiredService(context.Background(), "web")
@@ -340,8 +345,8 @@ func TestHandleMoveAppWithVolumes_ArchiveFailure_RecordsPartialFailure(t *testin
 	if svc.NodeID != "" {
 		t.Errorf("stored NodeID = %q, want unchanged (empty): placement must not move until every volume has already copied", svc.NodeID)
 	}
-	if !svc.Suspended {
-		t.Error("service resumed after a failed move, want left stopped so an operator notices before it serves with a missing volume")
+	if svc.Suspended {
+		t.Error("service left suspended after a failed move, want it started again on its source node")
 	}
 }
 

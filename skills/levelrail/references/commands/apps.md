@@ -176,6 +176,7 @@ Usage:
   levelrail-cli apps health-score <name> [flags]  pass/warn/fail readiness verdict: deploy, security, resilience, observability
   levelrail-cli apps vitals <name> [flags]        p75 web vitals (LCP, INP, CLS, TTFB, FCP) overall and per route
   levelrail-cli apps volumes <verb> [flags]       get/attach/detach a named Docker volume outside a redeploy
+  levelrail-cli apps shares <verb> [flags]        list/attach/detach/check NFS or SMB network shares
 
 Run "levelrail-cli apps <subcommand> -h" for a subcommand's own flags.
 ```
@@ -1951,11 +1952,12 @@ Run "levelrail-cli apps vault-env <subcommand> -h" for a subcommand's own flags.
 
 ## levelrail-cli apps volumes
 
-Subcommands: attach, cp, detach, get, growth-check, ls, rm
+Subcommands: attach, cp, detach, get, growth-check, ls, rm, usage
 
 ```
 Usage:
   levelrail-cli apps volumes get <name> [flags]                                          list an app's named Docker volumes
+  levelrail-cli apps volumes usage [app] [flags]                               size, growth and days until full of app volumes
   levelrail-cli apps volumes attach <name> --name NAME --path PATH [flags]   attach a new named volume
   levelrail-cli apps volumes detach <name> --name NAME [flags]                remove an attached volume
   levelrail-cli apps volumes ls <app> <volume> [path] [flags]                  list files in a volume

@@ -1,4 +1,5 @@
 {
+  "volumeRestoreNote": "Die App wird angehalten, während Dateien ersetzt werden, und danach wieder gestartet. Schlägt die Wiederherstellung fehl, werden die aktuellen Dateien zurückgespielt.",
   "health": {
     "title": "Backup-Zustand",
     "description": "Jede gesicherte Datenbank und jedes App-Volume, nach App gruppiert. Ein Backup zählt erst, wenn eine Wiederherstellung nachweislich funktioniert hat.",
