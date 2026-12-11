@@ -98,6 +98,9 @@ type Input struct {
 	PendingInvites       int
 	AutomaticUpgrades    bool
 
+	// Mode is the stored usage mode; it reorders steps and drops the ones that cannot apply.
+	Mode string
+
 	// Unavailable lists steps whose source data could not be read.
 	Unavailable map[StepID]bool
 	// Overrides holds operator overrides keyed by step id.
@@ -310,6 +313,9 @@ func Derive(in Input) Guide {
 		if in.Unavailable[m.id] {
 			step.State, step.Reason, step.Progress = StateNotApplicable, ReasonUnavailable, nil
 		}
+		if outsideMode(in.Mode, m.id) && step.State != StateDone {
+			step.State, step.Reason, step.Progress = StateNotApplicable, "", nil
+		}
 		if step.State != StateDone && step.State != StateNotApplicable {
 			switch in.Overrides[m.id] {
 			case OverrideDone:
@@ -330,7 +336,7 @@ func Derive(in Input) Guide {
 			}
 		}
 	}
-	return summarize(steps, in)
+	return summarize(orderForMode(steps, in.Mode), in)
 }
 
 func summarize(steps []Step, in Input) Guide {

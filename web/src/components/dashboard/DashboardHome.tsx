@@ -11,11 +11,8 @@ import { anyAppsQueryOptions } from '../../queries/appPages'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { useBackupReadiness } from '../../queries/backupReadiness'
 import { useDashboardLayout } from '../../hooks/useDashboardLayout'
-import {
-  HALF_WIDTH,
-  visibleOrder,
-  type WidgetId,
-} from '../../lib/dashboardLayout'
+import { HALF_WIDTH, type WidgetId } from '../../lib/dashboardLayout'
+import { useRefocus } from '../../hooks/useRefocus'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SkeletonLine, SkeletonTile } from '@/components/kit'
@@ -142,7 +139,9 @@ function StartView({
   sample?: AppListEntry[]
 }) {
   const { t } = useTranslation('dashboard')
-  const { layout, move, toggle, reset } = useDashboardLayout()
+  const { cards, move, place, reset } = useDashboardLayout()
+  const refocus = useRefocus()
+  const [moreOpen, setMoreOpen] = useState(false)
   useEnvironmentScope()
   const [editing, setEditing] = useState(false)
 
@@ -186,7 +185,37 @@ function StartView({
     ),
     usage: <UsageDetails />,
   }
-  const shown = editing ? layout.order : visibleOrder(layout)
+  const placeCard = (id: WidgetId, to: Parameters<typeof place>[1]) => {
+    place(id, to)
+    if (to === 'more') setMoreOpen(true)
+    refocus(`[data-place="${id}"]`)
+  }
+  const grid = (ids: readonly WidgetId[], movable: boolean) => (
+    <div className="@container">
+      <div className="grid gap-4 @4xl:grid-cols-2">
+        {ids.map((id, index) => (
+          <div
+            key={id}
+            className={cn(
+              'min-w-0 space-y-2 empty:hidden',
+              !HALF_WIDTH.includes(id) && '@4xl:col-span-2',
+            )}
+          >
+            <WidgetFrame
+              id={id}
+              index={index}
+              total={ids.length}
+              editing={editing}
+              onMove={movable ? move : undefined}
+              onPlace={placeCard}
+            >
+              {widgets[id]}
+            </WidgetFrame>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 
   return (
     <div className="flex flex-col gap-(--glinr-page-gap)">
@@ -218,43 +247,46 @@ function StartView({
       <Suspense fallback={null}>
         <RecoveryCard />
       </Suspense>
-      <div className="@container">
-        <div className="grid gap-4 @4xl:grid-cols-2">
-          {shown.map((id, index) => (
-            <div
-              key={id}
+      {grid(cards.primary, true)}
+      {cards.more.length > 0 ? (
+        <section className="space-y-3">
+          <button
+            type="button"
+            aria-expanded={moreOpen}
+            onClick={() => {
+              setMoreOpen((v) => !v)
+            }}
+            className="flex items-center gap-1.5 text-sm font-semibold text-foreground pointer-coarse:min-h-10"
+          >
+            {t('customize.moreCards', { count: cards.more.length })}
+            <ChevronDownGlassIcon
+              aria-hidden="true"
               className={cn(
-                'min-w-0 space-y-2 empty:hidden',
-                !HALF_WIDTH.includes(id) && '@4xl:col-span-2',
-                layout.hidden.includes(id) && 'opacity-40',
+                'size-5 transition-transform duration-200 motion-reduce:transition-none',
+                moreOpen && 'rotate-180',
               )}
+            />
+          </button>
+          {moreOpen ? grid(cards.more, false) : null}
+        </section>
+      ) : null}
+      {editing && cards.hidden.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {cards.hidden.map((id) => (
+            <Button
+              key={id}
+              size="sm"
+              variant="outline"
+              data-place={id}
+              onClick={() => {
+                placeCard(id, 'primary')
+              }}
             >
-              <WidgetFrame
-                id={id}
-                index={index}
-                total={shown.length}
-                editing={editing}
-                onMove={move}
-                onHide={toggle}
-              >
-                {widgets[id]}
-              </WidgetFrame>
-              {editing && layout.hidden.includes(id) ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="mt-2"
-                  onClick={() => {
-                    toggle(id)
-                  }}
-                >
-                  {t('customize.show', { name: t(`widgets.${id}`) })}
-                </Button>
-              ) : null}
-            </div>
+              {t('customize.show', { name: t(`widgets.${id}`) })}
+            </Button>
           ))}
         </div>
-      </div>
+      ) : null}
       <RecommendationsLine showSetup={false} />
       <CopyRetryDialog />
     </div>

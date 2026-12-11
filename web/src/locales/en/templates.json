@@ -111,6 +111,10 @@
       "clear": "Clear filters",
       "catalogTitle": "The catalog is empty",
       "catalogDescription": "No templates are available right now. You can start a new service from scratch."
+    },
+    "suggested": {
+      "title": "Suggested for you",
+      "subtitle": "Based on how you use Levelrail"
     }
   },
   "requirements": {

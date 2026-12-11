@@ -18,5 +18,12 @@
     "group": "最近",
     "app": "アプリ",
     "database": "データベース"
-  }
+  },
+  "more": "その他",
+  "toMore": "{{label}} を「その他」に移動",
+  "toSidebar": "{{label}} をサイドバーに表示",
+  "toMoreShort": "その他へ",
+  "toSidebarShort": "表示",
+  "movedToMore": "{{label}} を「その他」に移動しました",
+  "movedToSidebar": "{{label}} をサイドバーに移動しました"
 }

@@ -11,6 +11,9 @@ export interface NavPrefs {
   hiddenGroups: string[]
   groupOrder: string[]
   itemOrder: Record<string, string[]>
+  /** Items the user brought out of More, or sent into it. */
+  primaryItems?: string[]
+  moreItems?: string[]
 }
 
 export const EMPTY_NAV_PREFS: NavPrefs = {
@@ -52,6 +55,8 @@ export function parseNavPrefs(raw: string | null): NavPrefs {
       hiddenGroups: strings(rec.hiddenGroups),
       groupOrder: strings(rec.groupOrder),
       itemOrder,
+      primaryItems: strings(rec.primaryItems),
+      moreItems: strings(rec.moreItems),
     }
   } catch {
     return EMPTY_NAV_PREFS
@@ -63,7 +68,9 @@ export function isDefaultNavPrefs(p: NavPrefs): boolean {
     p.hiddenItems.length === 0 &&
     p.hiddenGroups.length === 0 &&
     p.groupOrder.length === 0 &&
-    Object.keys(p.itemOrder).length === 0
+    Object.keys(p.itemOrder).length === 0 &&
+    !p.primaryItems?.length &&
+    !p.moreItems?.length
   )
 }
 
@@ -175,6 +182,23 @@ export function withGroupHidden(
 ): NavPrefs {
   const rest = prefs.hiddenGroups.filter((x) => x !== id)
   return { ...prefs, hiddenGroups: hidden ? [...rest, id] : rest }
+}
+
+export function withItemMore(
+  prefs: NavPrefs,
+  id: string,
+  more: boolean,
+): NavPrefs {
+  const without = (list: string[] = []) => list.filter((x) => x !== id)
+  return {
+    ...prefs,
+    primaryItems: more
+      ? without(prefs.primaryItems)
+      : [...without(prefs.primaryItems), id],
+    moreItems: more
+      ? [...without(prefs.moreItems), id]
+      : without(prefs.moreItems),
+  }
 }
 
 // Compact keeps only the always-on ungrouped items; the group holding the current page still shows.

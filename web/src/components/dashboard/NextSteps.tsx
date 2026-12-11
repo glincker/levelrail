@@ -32,8 +32,6 @@ import { showGuideEntryPoints } from '../../lib/setupGuide'
 import { useMinuteNow } from '../../hooks/useMinuteNow'
 import { useFleetDeploys } from '../../queries/fleetTraffic'
 import { useSetupGuide } from '../../queries/setupGuide'
-import { useUiMode } from '../../hooks/useUiMode'
-import { fitGuide } from '../../lib/uiMode'
 import { useDashboardAttention } from './useDashboardAttention'
 import { SAMPLE_APP_CAP } from './FleetTiles'
 import { FLOATING_CARD } from './cardStyle'
@@ -282,8 +280,7 @@ export function NextSteps({
 }) {
   const { t } = useTranslation('dashboard')
   const { visible, isLoading } = useDashboardAttention()
-  const { data: fullGuide } = useSetupGuide()
-  const guide = fitGuide(fullGuide, useUiMode().mode)
+  const { data: guide } = useSetupGuide()
   const run = useSuggestionRunner()
   const now = useMinuteNow()
   const names = useMemo(() => pickSampleApps(sample, SAMPLE_APP_CAP), [sample])

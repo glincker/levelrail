@@ -55,6 +55,8 @@ func runAuth(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAuthActivity(prog, args[1:], stdout, stderr, lookupEnv)
 	case "preferences":
 		return runAuthPreferences(prog, args[1:], stdout, stderr, lookupEnv)
+	case "ui":
+		return runAuthUI(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "export":
 		return runAuthExport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "unlink":
@@ -92,6 +94,7 @@ func authUsage(prog string) string {
   %[1]s auth code-login [flags]      show or change the auth.code_login setting
   %[1]s auth activity [flags]        show your own account activity feed
   %[1]s auth preferences get|set     your timezone, language, theme, landing page and avatar
+  %[1]s auth ui mode|layout <verb>   your usage mode and saved layout
   %[1]s auth export [flags]          download a zip of your own account data
   %[1]s auth unlink <provider>       remove a linked sign-in provider
   %[1]s auth email-change request|confirm  change your account email

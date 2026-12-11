@@ -86,6 +86,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Screenshots](https://docs.levelrail.com/screenshots): a visual tour of the dashboard.
 - [Docker](https://docs.levelrail.com/docker): how Levelrail talks to the Docker Engine API directly.
 - [Command palette](https://docs.levelrail.com/command-palette): keyboard-first navigation and quick app actions in the dashboard.
+- [Usage modes](https://docs.levelrail.com/usage-modes): tell the dashboard how you use it (server, home lab, hybrid, this computer) so the relevant pages come first.
 - [Domains and ingress](https://docs.levelrail.com/domains-and-ingress): custom domains, TLS, maintenance mode, redirects, WAF, and the embedded Caddy ingress.
 - [Standalone domains](https://docs.levelrail.com/standalone-domains): proxy a domain to a port, address, URL, app port or container without an app, plus the server address for DNS records.
 - [DNS zones and records](https://docs.levelrail.com/dns): zones and records at Cloudflare or Route53, name server delegation, propagation checks, and wildcard subdomains.

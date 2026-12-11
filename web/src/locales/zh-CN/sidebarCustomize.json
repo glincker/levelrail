@@ -18,5 +18,12 @@
     "group": "最近",
     "app": "应用",
     "database": "数据库"
-  }
+  },
+  "more": "更多",
+  "toMore": "将 {{label}} 移到“更多”",
+  "toSidebar": "在侧边栏中显示 {{label}}",
+  "toMoreShort": "移到更多",
+  "toSidebarShort": "显示",
+  "movedToMore": "{{label}} 已移到“更多”",
+  "movedToSidebar": "{{label}} 已移到侧边栏"
 }

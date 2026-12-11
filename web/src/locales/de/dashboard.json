@@ -248,7 +248,12 @@
     "show": "{{name}} anzeigen",
     "moveUp": "{{name}} nach oben verschieben",
     "moveDown": "{{name}} nach unten verschieben",
-    "hide": "{{name}} ausblenden"
+    "hide": "{{name}} ausblenden",
+    "toMore": "{{name}} nach Mehr verschieben",
+    "toDashboard": "{{name}} in der Übersicht zeigen",
+    "toMoreShort": "Zu Mehr",
+    "toDashboardShort": "Zeigen",
+    "moreCards": "Mehr ({{count}})"
   },
   "newApp": {
     "label": "Neue App",
@@ -380,7 +385,7 @@
     "cancel": "Abbrechen"
   },
   "mode": {
-    "title": "Where is Levelrail running?",
+    "title": "Wie nutzt du Levelrail?",
     "skip": "Skip",
     "none": "Not chosen yet",
     "current": "Current: {{mode}}",
@@ -390,37 +395,26 @@
     "applyMe": "Apply for me",
     "back": "Back",
     "diff": {
-      "pack": "Opens the {{pack}} dashboard",
-      "hide": "Hides by default: {{groups}}",
-      "navKept": "Sidebar stays as it is",
-      "checklist": "Checklist: {{steps}}",
+      "reorder": "Ordnet Seitenleiste, Übersicht, Einstellungen und Vorlagen neu.",
       "settings": "Sets defaults: {{keys}}",
-      "safe": "Nothing is deleted and your own choices stay."
+      "safe": "Nichts wird entfernt und deine Auswahl bleibt."
     },
     "modes": {
-      "laptop": {
-        "name": "Laptop",
-        "hint": "Trying it locally"
+      "server": {
+        "name": "Server",
+        "hint": "Apps und Websites, die andere erreichen"
       },
-      "homelab": {
-        "name": "Homelab",
-        "hint": "Home server on your LAN"
+      "home": {
+        "name": "Heimlabor",
+        "hint": "Medien, Dateien und Werkzeuge zu Hause"
       },
-      "vps-single": {
-        "name": "One server",
-        "hint": "One site on a VPS"
+      "hybrid": {
+        "name": "Alles",
+        "hint": "Von allem etwas, nichts wird bevorzugt"
       },
-      "vps-multi": {
-        "name": "Many sites",
-        "hint": "Agency or side projects"
-      },
-      "team-k8s": {
-        "name": "Team or Kubernetes",
-        "hint": "Several people, clusters"
-      },
-      "iac": {
-        "name": "Infrastructure as code",
-        "hint": "Everything from files"
+      "computer": {
+        "name": "Dieser Computer",
+        "hint": "Hier entwickeln und ausprobieren"
       }
     },
     "detected": {
@@ -443,7 +437,9 @@
       "one_cloud": "Ein Server bei einem Cloud-Anbieter.",
       "one_home": "Ein Server nur mit einer Heimnetzadresse.",
       "unsure": "Es lässt sich nicht sicher sagen, wo dies läuft."
-    }
+    },
+    "pickPrompt": "Wähle, wie du Levelrail nutzt, damit Wichtiges zuerst kommt.",
+    "addPack": "Dashboard {{name}} hinzufügen"
   },
   "quiet": {
     "label": "Hinweise",

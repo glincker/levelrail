@@ -111,6 +111,10 @@
       "clear": "フィルターを解除",
       "catalogTitle": "カタログは空です",
       "catalogDescription": "現在、利用できるテンプレートはありません。新しいサービスをゼロから作成できます。"
+    },
+    "suggested": {
+      "title": "おすすめ",
+      "subtitle": "Levelrail の使い方に基づく"
     }
   },
   "requirements": {

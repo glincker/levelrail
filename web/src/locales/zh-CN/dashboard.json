@@ -227,7 +227,12 @@
     "show": "显示 {{name}}",
     "moveUp": "上移 {{name}}",
     "moveDown": "下移 {{name}}",
-    "hide": "隐藏 {{name}}"
+    "hide": "隐藏 {{name}}",
+    "toMore": "将 {{name}} 移到“更多”",
+    "toDashboard": "在概览中显示 {{name}}",
+    "toMoreShort": "移到更多",
+    "toDashboardShort": "显示",
+    "moreCards": "更多（{{count}}）"
   },
   "newApp": {
     "label": "新建应用",
@@ -356,7 +361,7 @@
     "cancel": "取消"
   },
   "mode": {
-    "title": "Where is Levelrail running?",
+    "title": "你如何使用 Levelrail？",
     "skip": "Skip",
     "none": "Not chosen yet",
     "current": "Current: {{mode}}",
@@ -366,37 +371,26 @@
     "applyMe": "Apply for me",
     "back": "Back",
     "diff": {
-      "pack": "Opens the {{pack}} dashboard",
-      "hide": "Hides by default: {{groups}}",
-      "navKept": "Sidebar stays as it is",
-      "checklist": "Checklist: {{steps}}",
+      "reorder": "重新排列侧边栏、概览、设置和模板。",
       "settings": "Sets defaults: {{keys}}",
-      "safe": "Nothing is deleted and your own choices stay."
+      "safe": "不会删除任何内容，你的选择保持不变。"
     },
     "modes": {
-      "laptop": {
-        "name": "Laptop",
-        "hint": "Trying it locally"
+      "server": {
+        "name": "服务器",
+        "hint": "供他人访问的应用和网站"
       },
-      "homelab": {
-        "name": "Homelab",
-        "hint": "Home server on your LAN"
+      "home": {
+        "name": "家庭实验室",
+        "hint": "家中的媒体、文件和工具"
       },
-      "vps-single": {
-        "name": "One server",
-        "hint": "One site on a VPS"
+      "hybrid": {
+        "name": "全部",
+        "hint": "各取一些，不分先后"
       },
-      "vps-multi": {
-        "name": "Many sites",
-        "hint": "Agency or side projects"
-      },
-      "team-k8s": {
-        "name": "Team or Kubernetes",
-        "hint": "Several people, clusters"
-      },
-      "iac": {
-        "name": "Infrastructure as code",
-        "hint": "Everything from files"
+      "computer": {
+        "name": "这台电脑",
+        "hint": "在本机开发和试用"
       }
     },
     "detected": {
@@ -419,7 +413,9 @@
       "one_cloud": "一台位于云服务商的服务器。",
       "one_home": "一台只有家庭网络地址的服务器。",
       "unsure": "信息不足，无法判断运行位置。"
-    }
+    },
+    "pickPrompt": "选择你使用 Levelrail 的方式，让重要内容排在前面。",
+    "addPack": "添加 {{name}} 仪表板"
   },
   "quiet": {
     "label": "通知",

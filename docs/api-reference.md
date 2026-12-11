@@ -2984,6 +2984,9 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/setup/access | AbilityRoot | handleUpdateAccessSetup |
 | POST | /api/v1/setup/access/apply | AbilityRoot | handleApplyAccessSetup |
 | GET | /api/v1/storage/volume-usage | AbilityRead | handleVolumeUsage |
+| GET | /api/v1/me/preferences/layout | Public | handleGetMeLayout |
+| PUT | /api/v1/me/preferences/layout | Public | handlePutMeLayout |
+| DELETE | /api/v1/me/preferences/layout | Public | handleDeleteMeLayout |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

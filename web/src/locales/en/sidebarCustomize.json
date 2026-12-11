@@ -18,5 +18,12 @@
     "group": "Recent",
     "app": "App",
     "database": "Database"
-  }
+  },
+  "more": "More",
+  "toMore": "Move {{label}} to More",
+  "toSidebar": "Show {{label}} in the sidebar",
+  "toMoreShort": "To More",
+  "toSidebarShort": "Show",
+  "movedToMore": "{{label}} moved to More",
+  "movedToSidebar": "{{label}} moved to the sidebar"
 }

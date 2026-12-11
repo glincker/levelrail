@@ -18,5 +18,12 @@
     "group": "Недавние",
     "app": "Приложение",
     "database": "База данных"
-  }
+  },
+  "more": "Ещё",
+  "toMore": "Переместить {{label}} в «Ещё»",
+  "toSidebar": "Показать {{label}} в боковой панели",
+  "toMoreShort": "В «Ещё»",
+  "toSidebarShort": "Показать",
+  "movedToMore": "{{label}} перемещено в «Ещё»",
+  "movedToSidebar": "{{label}} перемещено в боковую панель"
 }

@@ -9,7 +9,8 @@ import {
 } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { PinGlassIcon } from '@thesvg/ui-react'
-import type * as NavPrefsModule from '@/lib/navPrefs'
+import type * as NavArrangeModule from '@/lib/usage/nav'
+import { useModeRanking } from '@/hooks/useUiMode'
 import { useNavPrefsRaw, useNavRecentRaw } from './useNavPrefs'
 import { useTranslation } from 'react-i18next'
 import {
@@ -46,6 +47,7 @@ import {
   resolveOpen,
   visibleGlobalFooter,
   visibleGlobalGroups,
+  type GlobalNavGroup,
   type GlobalNavItem,
 } from './navModel'
 import { useExperimentalFeatures } from '@/hooks/useExperimental'
@@ -58,7 +60,18 @@ import { useNavPins } from './useNavPins'
 
 const GLOBAL_NAV_STORAGE_KEY = 'shell.nav.global.open'
 
-type PrefsApi = typeof NavPrefsModule
+type NavArrange = typeof NavArrangeModule
+// Pages the mode ranks lower; it behaves like a group that starts closed.
+const MORE_ID = 'more'
+
+function withMore(
+  groups: GlobalNavGroup[],
+  more: GlobalNavGroup['items'],
+): GlobalNavGroup[] {
+  return more.length > 0
+    ? [...groups, { id: MORE_ID, label: 'More', items: more }]
+    : groups
+}
 const NavRecentGroup = lazy(() =>
   import('./NavRecentGroup').then((m) => ({ default: m.NavRecentGroup })),
 )
@@ -275,24 +288,27 @@ export function GlobalNav() {
   const { pins, toggle, full, max } = useNavPins()
   const prefsRaw = useNavPrefsRaw()
   const recentRaw = useNavRecentRaw()
-  // The ordering code loads only for users who stored prefs or have recents.
-  const [prefsApi, setPrefsApi] = useState<PrefsApi | null>(null)
-  const needsApi = prefsRaw !== null
+  const ranking = useModeRanking()
+  // The ordering code loads only when a mode or stored prefs change the order.
+  const [navApi, setNavApi] = useState<NavArrange | null>(null)
+  const needsApi = prefsRaw !== null || ranking.navMore !== undefined
   useEffect(() => {
-    if (needsApi && !prefsApi) void import('@/lib/navPrefs').then(setPrefsApi)
-  }, [needsApi, prefsApi])
+    if (needsApi && !navApi) void import('@/lib/usage/nav').then(setNavApi)
+  }, [needsApi, navApi])
   const activeId = activeGlobalItemId(pathname, [
     ...baseGroups.flatMap((gr) => gr.items),
     ...visibleGlobalFooter(),
   ])
-  const groups =
-    prefsApi && prefsRaw !== null
-      ? prefsApi.applyNavPrefs(
+  const arranged =
+    navApi && needsApi
+      ? navApi.arrangeNav(
           baseGroups,
-          prefsApi.parseNavPrefs(prefsRaw),
+          navApi.parseNavPrefs(prefsRaw),
+          ranking,
           activeId,
         )
-      : baseGroups
+      : { groups: baseGroups, more: [] }
+  const groups = withMore(arranged.groups, arranged.more)
   const pinned = pinnedGlobalItems(groups, pins)
   const pinFor = (id: string): PinControl => ({
     pinned: pins.includes(id),
@@ -304,13 +320,15 @@ export function GlobalNav() {
   // Decided once on mount so navigating never flips a group the user did not touch.
   const [initialOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
-      groups.map((gr) => [
-        gr.id,
-        defaultGroupOpen(
-          window.innerHeight,
-          gr.items.some((i) => isGlobalItemActive(pathname, i)),
-        ),
-      ]),
+      groups.map((gr) => {
+        const active = gr.items.some((i) => isGlobalItemActive(pathname, i))
+        return [
+          gr.id,
+          gr.id === MORE_ID
+            ? active
+            : defaultGroupOpen(window.innerHeight, active),
+        ]
+      }),
     ),
   )
 
@@ -396,7 +414,11 @@ export function GlobalNav() {
                 ))}
             </SidebarMenu>
           )
-          if (rail || group.ungrouped || isSingleItemGroup(group)) {
+          if (
+            rail ||
+            group.ungrouped ||
+            (group.id !== MORE_ID && isSingleItemGroup(group))
+          ) {
             return (
               <SidebarGroup
                 key={group.id}
@@ -418,7 +440,7 @@ export function GlobalNav() {
               open={resolveOpen(
                 stored,
                 group.id,
-                initialOpen[group.id] ?? true,
+                initialOpen[group.id] ?? group.id !== MORE_ID,
               )}
               onOpenChange={(open) => setOpen(group.id, open)}
               header={t(`shell.navGroup.${group.id}`, {

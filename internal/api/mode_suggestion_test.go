@@ -19,7 +19,7 @@ func TestModeSuggestionReadsTheManagedMarkerAndNeedsRoot(t *testing.T) {
 	t.Setenv("APP_LOCAL_MODE", "1")
 	h := newCodeHarness(t, false)
 	rec := h.send(http.MethodGet, "/api/v1/system/mode-suggestion", "", "", adminSessionForTest(t, h))
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"mode":"laptop"`) || !strings.Contains(rec.Body.String(), `"reason_code":"managed_vm"`) {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"mode":"computer"`) || !strings.Contains(rec.Body.String(), `"reason_code":"managed_vm"`) {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())
 	}
 	if got := h.rt.localModeResource(); !got.ManagedVM || got.HostLabel != "MacBook Pro" {

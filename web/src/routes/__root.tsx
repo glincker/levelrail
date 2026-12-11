@@ -35,6 +35,7 @@ import { Toaster } from '../components/ui/toast'
 
 // The shortcuts overlay is only needed once someone opens it.
 // Conditional banners render nothing until data says otherwise, so they stay off the first load.
+const LayoutSync = React.lazy(() => import('@/components/usage/LayoutSync'))
 const ShellBanners = React.lazy(
   () => import('../components/shell/ShellBanners'),
 )
@@ -269,6 +270,7 @@ function AppShell() {
         <ShellBanner />
         <React.Suspense fallback={null}>
           <ShellBanners />
+          <LayoutSync />
           <TwoFactorNudge />
         </React.Suspense>
         <main

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2755 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2758 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1979,6 +1979,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/me/preferences/appearance", Ability: "Public", Group: "Other", Handler: "handleDeleteMePreferenceAppearance", Description: ""},
 	{Method: "GET", Path: "/api/v1/me/preferences/appearance", Ability: "Public", Group: "Other", Handler: "handleGetMePreferenceAppearance", Description: ""},
 	{Method: "PUT", Path: "/api/v1/me/preferences/appearance", Ability: "Public", Group: "Other", Handler: "handlePutMePreferenceAppearance", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/me/preferences/layout", Ability: "Public", Group: "Other", Handler: "handleDeleteMeLayout", Description: "Drops your saved layout so the mode's layout applies."},
+	{Method: "GET", Path: "/api/v1/me/preferences/layout", Ability: "Public", Group: "Other", Handler: "handleGetMeLayout", Description: "Returns your own saved layout, or null."},
+	{Method: "PUT", Path: "/api/v1/me/preferences/layout", Ability: "Public", Group: "Other", Handler: "handlePutMeLayout", Description: "Saves your layout; the body is the layout document."},
 	{Method: "DELETE", Path: "/api/v1/me/preferences/ui-mode", Ability: "Public", Group: "Other", Handler: "handleDeleteMeUIMode", Description: ""},
 	{Method: "GET", Path: "/api/v1/me/preferences/ui-mode", Ability: "Public", Group: "Other", Handler: "handleGetMeUIMode", Description: ""},
 	{Method: "PUT", Path: "/api/v1/me/preferences/ui-mode", Ability: "Public", Group: "Other", Handler: "handlePutMeUIMode", Description: ""},

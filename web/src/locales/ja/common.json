@@ -564,7 +564,8 @@
       "infrastructure": "インフラストラクチャ",
       "platform": "プラットフォーム",
       "access": "セキュリティ",
-      "ai": "AI"
+      "ai": "AI",
+      "more": "その他"
     },
     "nav": {
       "update-center": "アップデートセンター",

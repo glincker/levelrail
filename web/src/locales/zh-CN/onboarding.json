@@ -14,6 +14,11 @@
       "title": "欢迎使用 Levelrail",
       "description": "你在这台服务器上运行应用,Levelrail 负责照看它们。"
     },
+    "usage": {
+      "label": "使用方式",
+      "title": "你打算如何使用 Levelrail？",
+      "description": "这只改变内容的先后顺序。"
+    },
     "profile": {
       "label": "个人资料",
       "title": "你的个人资料",
@@ -102,5 +107,8 @@
   "language": {
     "hint": "按 Enter 键继续。您可以随时在顶部栏或设置中更改。",
     "label": "语言"
+  },
+  "usage": {
+    "later": "以后可以在设置中更改。"
   }
 }

@@ -141,7 +141,7 @@ describe('DashboardNotices', () => {
   it('offers to continue a setup in progress', async () => {
     stubApi({ onboarding: { state: 'in_progress', current_step: 'profile' } })
     show()
-    expect(await screen.findByText('You stopped at step 3 of 5.')).toBeTruthy()
+    expect(await screen.findByText('You stopped at step 4 of 6.')).toBeTruthy()
   })
 
   it('leaves a far behind release to the status strip', async () => {

@@ -18,5 +18,12 @@
     "group": "Zuletzt",
     "app": "App",
     "database": "Datenbank"
-  }
+  },
+  "more": "Mehr",
+  "toMore": "{{label}} nach Mehr verschieben",
+  "toSidebar": "{{label}} in der Seitenleiste zeigen",
+  "toMoreShort": "Zu Mehr",
+  "toSidebarShort": "Zeigen",
+  "movedToMore": "{{label}} nach Mehr verschoben",
+  "movedToSidebar": "{{label}} in die Seitenleiste verschoben"
 }

@@ -576,7 +576,8 @@
       "infrastructure": "Infrastructure",
       "platform": "Platform",
       "access": "Security",
-      "ai": "AI"
+      "ai": "AI",
+      "more": "More"
     },
     "nav": {
       "dashboard": "Dashboard",

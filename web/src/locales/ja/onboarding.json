@@ -14,6 +14,11 @@
       "title": "Levelrailへようこそ",
       "description": "このサーバーでアプリを実行します。Levelrailがそれらを管理します。"
     },
+    "usage": {
+      "label": "使い方",
+      "title": "Levelrail をどう使いますか？",
+      "description": "表示の順番が変わるだけです。"
+    },
     "profile": {
       "label": "プロフィール",
       "title": "あなたのプロフィール",
@@ -102,5 +107,8 @@
   "language": {
     "hint": "Enter キーで続行します。これはヘッダーまたは設定からいつでも変更できます。",
     "label": "言語"
+  },
+  "usage": {
+    "later": "あとで設定から変更できます。"
   }
 }
