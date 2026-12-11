@@ -1151,6 +1151,7 @@ security.audit_sensitive_reads
 security.bind_allowed_roots
 security.bind_block_credential_dirs
 security.docker_guard_max_items
+security.guest_link_max_sessions
 security.log_leak_alerts
 security.log_leak_flush_interval
 security.log_leak_max_pending

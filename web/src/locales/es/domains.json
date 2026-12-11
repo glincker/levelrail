@@ -1909,5 +1909,24 @@
     "unavailable": "Configura primero el dominio principal de la plataforma. La página de inicio de sesión se sirve desde él.",
     "bypass": "Esta aplicación también tiene puertos abiertos fuera de sus dominios. Esos puertos no piden inicio de sesión.",
     "badgeInherited": "Inicio de sesión heredado de la aplicación"
+  },
+  "guestLink": {
+    "title": "Enlaces de invitado",
+    "description": "Invita a alguien solo a esta app. No obtiene acceso al panel.",
+    "label": "Para quién es",
+    "expires": "Caduca en",
+    "duration": {
+      "1d": "1 día",
+      "7d": "7 días",
+      "30d": "30 días"
+    },
+    "create": "Crear enlace",
+    "once": "Copia este enlace ahora. No se volverá a mostrar.",
+    "copy": "Copiar",
+    "copied": "Enlace copiado",
+    "until": "hasta {{date}}",
+    "revoke": "Revocar",
+    "revokeTitle": "¿Revocar el enlace de {{label}}?",
+    "revokeConsequence": "Quien use este enlace pierde la sesión al instante."
   }
 }

@@ -361,6 +361,25 @@ flowchart TD
 | Linking a provider to an existing account | Needs a live session: `GET /api/v1/auth/oauth/{provider}/link/start`. |
 | `AllowedEmailDomain` set on the provider | A new signup outside that domain is refused. |
 
+### Guest links
+
+A guest link lets one person into one app that has require sign-in turned
+on, without a Levelrail account. It always expires, you can revoke it at
+any time (which also ends open sessions), and it is deleted with the app.
+It never signs anyone in to the dashboard or API.
+
+- Dashboard: open the app, then Network, then Guest links.
+- CLI: `levelrail apps guest-link create <app> --label Sam --expires-in 7d`,
+  `list` and `revoke --id`.
+- API: `GET`, `POST` and `DELETE /api/v1/apps/{name}/guest-links`.
+
+Creating one needs the same permission as changing the app's sign-in. The
+link is shown once. Anyone who holds it can use it until it ends, so send it
+over a private channel. One link holds at most 3 unexpired sessions at once (runtime
+setting `security.guest_link_max_sessions`). The app receives no user identity headers for a
+guest. Domains with their own auth gate, and preview deploys, do not accept
+guest links.
+
 ### Team invites
 
 `POST /api/v1/invites` mints a token for one named email, with either `--role` or `--abilities`.

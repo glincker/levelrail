@@ -171,7 +171,7 @@
           "replace": {
             "Cookie": [
               {
-                "search_regexp": "(^|;)[ \\t]*(?:__Host-)?gate_(?:session|state)=[^;]*",
+                "search_regexp": "(^|;)[ \\t]*(?:__Host-)?gate_(?:session|state|guest)=[^;]*",
                 "replace": "$1"
               },
               {

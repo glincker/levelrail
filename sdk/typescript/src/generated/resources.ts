@@ -357,6 +357,8 @@ export function createResources(op: Bind) {
       createFeatureFlag: op("handleCreateFeatureFlag"),
       /** Create Form Requires `deploy`. POST /api/v1/apps/{name}/forms */
       createForm: op("handleCreateForm"),
+      /** Handles POST .../guest-links. Requires `root`. POST /api/v1/apps/{name}/guest-links */
+      createGuestLink: op("handleCreateGuestLink"),
       /** Create Pipeline Requires `write`. POST /api/v1/apps/{name}/pipelines */
       createPipeline: op("handleCreatePipeline"),
       /** Handles POST .../pipeline-runs/{id}/status-link. Requires `deploy`. POST /api/v1/apps/{name}/pipeline-runs/{id}/status-link */
@@ -917,6 +919,8 @@ export function createResources(op: Bind) {
       listGitSourceCommits: op("handleListGitSourceCommits"),
       /** List Git Sources Requires `read`. GET /api/v1/apps/git-sources */
       listGitSources: op("handleListGitSources"),
+      /** Guest links open one signed-in app, so only whoever may change its sign-in manages them. Requires `root`. GET /api/v1/apps/{name}/guest-links */
+      listGuestLinks: op("handleListGuestLinks"),
       /** Previously-built image tags for this app's repo, so the deploy trigger form can offer a dropdown instead of... Requires `read`. GET /api/v1/apps/{name}/images */
       listImages: op("handleListImages"),
       /** List PR Preview Env Requires `read`. GET /api/v1/apps/{name}/previews/{number}/env */
@@ -1169,6 +1173,8 @@ export function createResources(op: Bind) {
       revokeBuildHook: op("handleRevokeBuildHook"),
       /** Revokes one deploy log link of an app. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/deploy-log-shares/{shareId} */
       revokeDeployLogShare: op("handleRevokeDeployLogShare"),
+      /** Handles DELETE .../guest-links/{id}; its sessions end at once. Requires `root`. DELETE /api/v1/apps/{name}/guest-links/{id} */
+      revokeGuestLink: op("handleRevokeGuestLink"),
       /** Handles DELETE .../pipeline-runs/{id}/status-link. Requires `deploy`. DELETE /api/v1/apps/{name}/pipeline-runs/{id}/status-link */
       revokePipelineStatusLinks: op("handleRevokePipelineStatusLinks"),
       /** Rollback Compose Requires `deploy`. POST /api/v1/apps/{name}/compose/rollback */

@@ -123,6 +123,13 @@ type GateStore interface {
 	ListOrganizations(ctx context.Context) ([]store.Organization, error)
 	GetRole(ctx context.Context, id string) (store.Role, error)
 	ListRoles(ctx context.Context) ([]store.Role, error)
+	CreateGuestLink(ctx context.Context, l store.GuestLink) error
+	ListGuestLinks(ctx context.Context, app string) ([]store.GuestLink, error)
+	GetGuestLinkByToken(ctx context.Context, tokenHash string) (store.GuestLink, bool, error)
+	RevokeGuestLink(ctx context.Context, app, id string, now time.Time) error
+	CreateGuestSession(ctx context.Context, s store.GuestSession, now time.Time, maxLive int) (bool, error)
+	GetGuestSession(ctx context.Context, tokenHash string) (store.GuestSession, store.GuestLink, bool, error)
+	PruneGuestData(ctx context.Context, now, cutoff time.Time) error
 }
 
 // SetGate enables the built-in auth gate provider. An empty secret leaves
@@ -167,6 +174,9 @@ func (rt *Router) RunGateSweeper(ctx context.Context, interval time.Duration) er
 			rt.flushGateEvents(ctx)
 		case <-ticker.C:
 			cutoff := time.Now().Add(-rt.effectiveGateSettings().EventRetention)
+			if err := rt.gate.PruneGuestData(ctx, time.Now(), cutoff); err != nil {
+				rt.logger.Warn("api: guest link sweep failed", slog.String("error", err.Error()))
+			}
 			if n, err := rt.gate.PruneGateData(ctx, cutoff); err != nil {
 				rt.logger.Warn("api: auth gate sweep tick failed", slog.String("error", err.Error()))
 			} else if n > 0 {

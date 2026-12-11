@@ -7,20 +7,27 @@ import (
 
 const hooksPrefix = "/api/v1/hooks/"
 
+// GuestLinkPathPrefix is where an app host receives a guest link; the rest of the path is the secret.
+const GuestLinkPathPrefix = "/_guest/"
+
 // secretHooks maps a hook kind to how many segments after it are safe to keep.
 var secretHooks = map[string]int{
 	"calendar": 0, "deploy-log-share": 0, "pipeline-status": 0,
 	"deploy": 1, "image-update": 1, "pages": 1, "pipeline": 1,
 }
 
-// RedactSecretPath hides the secret carried in a hook URL before the path is logged, counted or exported.
+// RedactSecretPath hides the secret carried in a hook or guest link URL before the path is logged, counted or exported.
 func RedactSecretPath(raw string) string {
 	// ref: c5003ea5700a
 	if raw == "" {
 		return raw
 	}
 	// Clean first so /hooks/./pages/x/secret and doubled slashes cannot dodge the match.
-	rest, ok := strings.CutPrefix(pathpkg.Clean(raw), hooksPrefix)
+	clean := pathpkg.Clean(raw)
+	if strings.HasPrefix(clean, GuestLinkPathPrefix) {
+		return GuestLinkPathPrefix + "redacted"
+	}
+	rest, ok := strings.CutPrefix(clean, hooksPrefix)
 	if !ok {
 		return raw
 	}

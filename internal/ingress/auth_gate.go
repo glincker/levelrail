@@ -288,7 +288,7 @@ func (g AuthGate) handlers() ([]any, error) {
 // Built-in gate credentials; internal/api sets these names.
 const (
 	gateTokenQueryParam = "_gate_token"
-	gateCookiePattern   = `(^|;)[ \t]*(?:__Host-)?gate_(?:session|state)=[^;]*`
+	gateCookiePattern   = `(^|;)[ \t]*(?:__Host-)?gate_(?:session|state|guest)=[^;]*`
 )
 
 func stripGateCookies() HeadersHandler {

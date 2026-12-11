@@ -1719,6 +1719,54 @@ func (c *Client) SetAppLoginGate(ctx context.Context, name string, req SetAppLog
 	return out, err
 }
 
+// GuestLinkResource mirrors one entry of /api/v1/apps/{name}/guest-links.
+type GuestLinkResource struct {
+	ID         string     `json:"id"`
+	App        string     `json:"app"`
+	Label      string     `json:"label"`
+	CreatedBy  string     `json:"created_by"`
+	CreatedAt  time.Time  `json:"created_at"`
+	ExpiresAt  time.Time  `json:"expires_at"`
+	RevokedAt  *time.Time `json:"revoked_at,omitempty"`
+	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
+	Status     string     `json:"status"`
+}
+
+// CreateGuestLinkRequest is the POST body; ExpiresIn is required.
+type CreateGuestLinkRequest struct {
+	Label     string `json:"label"`
+	ExpiresIn string `json:"expires_in"`
+}
+
+// CreatedGuestLink carries the secret URL, returned only once.
+type CreatedGuestLink struct {
+	GuestLinkResource
+	URL string `json:"url"`
+}
+
+func guestLinksPath(name string) string {
+	return "/api/v1/apps/" + PathEscape(name) + "/guest-links"
+}
+
+// ListGuestLinks calls GET /api/v1/apps/{name}/guest-links.
+func (c *Client) ListGuestLinks(ctx context.Context, name string) ([]GuestLinkResource, error) {
+	var out []GuestLinkResource
+	err := c.do(ctx, http.MethodGet, guestLinksPath(name), nil, &out)
+	return out, err
+}
+
+// CreateGuestLink calls POST /api/v1/apps/{name}/guest-links.
+func (c *Client) CreateGuestLink(ctx context.Context, name string, req CreateGuestLinkRequest) (CreatedGuestLink, error) {
+	var out CreatedGuestLink
+	err := c.do(ctx, http.MethodPost, guestLinksPath(name), req, &out)
+	return out, err
+}
+
+// RevokeGuestLink calls DELETE /api/v1/apps/{name}/guest-links/{id}.
+func (c *Client) RevokeGuestLink(ctx context.Context, name, id string) error {
+	return c.do(ctx, http.MethodDelete, guestLinksPath(name)+"/"+PathEscape(id), nil, nil)
+}
+
 func domainAuthGatePath(name, domain string) string {
 	return "/api/v1/apps/" + PathEscape(name) + "/domains/" + PathEscape(domain) + "/auth-gate"
 }
