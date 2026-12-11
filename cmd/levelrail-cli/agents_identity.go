@@ -47,6 +47,7 @@ func agentsIdentityUsage(prog string) string {
   %[1]s agents token <id>
   %[1]s agents suspend|resume|revoke <id>
   %[1]s agents production approve|remove <id>
+  %[1]s agents budget <id> [--max-deploys N] [--max-deletes N]
 
 agents login is run by the AI agent: it prints a link and code, a person signed in to the dashboard
 approves it and picks the abilities, and the agent token is saved under profile agent-<name>.

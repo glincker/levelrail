@@ -70,6 +70,7 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"DELETE /api/v1/settings/vacation-freeze",
 		"PUT /api/v1/apps/{name}/publish-lock",
 		"DELETE /api/v1/apps/{name}/publish-lock",
+		"PUT /api/v1/agents/{id}/budget",
 		"PUT /api/v1/apps/{name}/budget",
 		"DELETE /api/v1/apps/{name}/budget",
 		"POST /api/v1/apps/{name}/budget/override",
@@ -296,11 +297,19 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 		rt.internalError(w, "api: ai control decision failed", err, slog.String("token_id", rec.ID))
 		return true
 	}
+	status := http.StatusForbidden
 	if allowed {
-		return false
+		if reason, err = rt.agentBudgetRefusal(ctx, rec, newAgentRequest(r, required)); err != nil {
+			rt.internalError(w, "api: agent budget check failed", err, slog.String("token_id", rec.ID))
+			return true
+		}
+		if reason == "" {
+			return false
+		}
+		status = http.StatusTooManyRequests
 	}
-	rt.recordAudit(withAgentName(ctx, rec.AgentName), r, required, "token", rec.ID, rec.Name, http.StatusForbidden)
-	writeError(w, http.StatusForbidden, reason)
+	rt.recordAudit(withAgentName(ctx, rec.AgentName), r, required, "token", rec.ID, rec.Name, status)
+	writeError(w, status, reason)
 	return true
 }
 

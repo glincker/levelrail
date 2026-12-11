@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2810 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2812 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1369,6 +1369,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/agents/sign-in/start", Ability: "Public", Group: "Other", Handler: "handleAgentSignInStart", Description: "Handles the public POST /api/v1/agents/sign-in/start."},
 	{Method: "POST", Path: "/api/v1/agents/sign-in/token", Ability: "Public", Group: "Other", Handler: "handleAgentSignInToken", Description: "Handles the public POST /api/v1/agents/sign-in/token poll."},
 	{Method: "GET", Path: "/api/v1/agents/{id}", Ability: "Session", Group: "Other", Handler: "handleGetAgent", Description: ""},
+	{Method: "GET", Path: "/api/v1/agents/{id}/budget", Ability: "Session", Group: "Other", Handler: "handleGetAgentBudget", Description: "Returns an agent's daily deploy and delete caps and how much of today it used."},
+	{Method: "PUT", Path: "/api/v1/agents/{id}/budget", Ability: "Session", Group: "Other", Handler: "handlePutAgentBudget", Description: "Sets an agent's daily deploy and delete caps; 0 removes a cap."},
 	{Method: "POST", Path: "/api/v1/agents/{id}/production", Ability: "Session", Group: "Other", Handler: "handleAgentProduction", Description: ""},
 	{Method: "POST", Path: "/api/v1/agents/{id}/resume", Ability: "Session", Group: "Other", Handler: "handleResumeAgent", Description: ""},
 	{Method: "POST", Path: "/api/v1/agents/{id}/revoke", Ability: "Session", Group: "Other", Handler: "handleRevokeAgent", Description: ""},

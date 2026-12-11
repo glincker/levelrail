@@ -33,6 +33,8 @@ export const operations = {
   handleAgentSignInStart: ["POST","/api/v1/agents/sign-in/start",1,0],
   handleAgentSignInToken: ["POST","/api/v1/agents/sign-in/token",1,0],
   handleGetAgent: ["GET","/api/v1/agents/{id}",0,0],
+  handleGetAgentBudget: ["GET","/api/v1/agents/{id}/budget",0,0],
+  handlePutAgentBudget: ["PUT","/api/v1/agents/{id}/budget",1,0],
   handleAgentProduction: ["POST","/api/v1/agents/{id}/production",1,0],
   handleResumeAgent: ["POST","/api/v1/agents/{id}/resume",1,0],
   handleRevokeAgent: ["POST","/api/v1/agents/{id}/revoke",1,0],
