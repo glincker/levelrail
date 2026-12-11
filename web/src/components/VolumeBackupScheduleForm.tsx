@@ -12,6 +12,7 @@ import {
   type ScheduleFormValues,
 } from '../lib/cronSchedule'
 import { BackupScheduleFormView } from './BackupScheduleForm'
+import { VolumeSqliteCopies } from './VolumeSqliteCopies'
 
 function toFieldValues(schedule: {
   target_id?: string
@@ -63,6 +64,8 @@ export function VolumeBackupScheduleForm({
         schedule: toCron(values),
         retain: Math.round(Number(values.retain)),
         retain_days: Math.round(Number(values.retainDays)),
+        // Leaving the path out would clear it and turn short-interval copies off.
+        sqlite_path: schedule?.sqlite_path,
       },
       {
         onSuccess: () => {
@@ -110,6 +113,16 @@ export function VolumeBackupScheduleForm({
       clearPending={clearSchedule.isPending}
       onSubmit={handleSubmit}
       onClear={handleClear}
+      footer={
+        scheduled && schedule ? (
+          <VolumeSqliteCopies
+            key={schedule.sqlite_path ?? ''}
+            appName={appName}
+            volumeName={volumeName}
+            schedule={schedule}
+          />
+        ) : null
+      }
     />
   )
 }

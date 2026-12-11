@@ -100,6 +100,7 @@ import type dbBranches from '../locales/en/dbBranches.json'
 import type dbBackupSetup from '../locales/en/dbBackupSetup.json'
 import type dbExplorerStrip from '../locales/en/dbExplorerStrip.json'
 import type databaseUpgrades from '../locales/en/databaseUpgrades.json'
+import type oplog from '../locales/en/oplog.json'
 import type updateCenter from '../locales/en/updateCenter.json'
 import type databaseVersions from '../locales/en/databaseVersions.json'
 import type iam from '../locales/en/iam.json'
@@ -327,6 +328,7 @@ declare module 'i18next' {
       dbBackupSetup: typeof dbBackupSetup
       dbExplorerStrip: typeof dbExplorerStrip
       databaseUpgrades: typeof databaseUpgrades
+      oplog: typeof oplog
       updateCenter: typeof updateCenter
       databaseVersions: typeof databaseVersions
       iam: typeof iam

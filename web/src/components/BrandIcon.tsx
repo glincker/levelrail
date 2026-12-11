@@ -22,6 +22,7 @@ export type BrandIconName =
   | 'redis'
   | 'mysql'
   | 'mongodb'
+  | 'sqlite'
   | 'mariadb'
   | 'keydb'
   | 'dragonfly'
@@ -222,6 +223,7 @@ const LOADERS: Record<
   redis: () => import('@thesvg/react/redis'),
   mysql: () => import('@thesvg/react/mysql'),
   mongodb: () => import('@thesvg/react/mongodb'),
+  sqlite: () => import('@thesvg/react/sqlite'),
   mariadb: () => import('@thesvg/react/mariadb'),
   keydb: () => import('@thesvg/react/keydb'),
   dragonfly: () => import('@thesvg/react/dragonfly'),

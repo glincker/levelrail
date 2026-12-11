@@ -850,5 +850,21 @@
         "three": "Enregistrez-le comme partage réseau, puis testez-le."
       }
     }
+  },
+  "sqliteCopies": {
+    "title": "Base de données SQLite",
+    "pathLabel": "Fichier de base de données",
+    "pathHint": "Chemin dans le volume. Les sauvegardes planifiées copient ce fichier de manière cohérente.",
+    "savePath": "Enregistrer le chemin",
+    "saved": "Enregistré.",
+    "toggle": "Copier souvent en cas de modification",
+    "toggleHint": "Copie aussi la base entre les sauvegardes planifiées, uniquement si elle a changé.",
+    "lossWindow_one": "Une restauration peut perdre jusqu'à {{count}} minute d'écritures.",
+    "lossWindow_other": "Une restauration peut perdre jusqu'à {{count}} minutes d'écritures.",
+    "lastCopy": "Dernière copie",
+    "noCopy": "Aucune copie pour l'instant",
+    "size": "Taille",
+    "lastError": "La dernière copie a échoué : {{error}}",
+    "lossWindow_many": "Une restauration peut perdre jusqu'à {{count}} minutes d'écritures."
   }
 }

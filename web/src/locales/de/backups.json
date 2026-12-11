@@ -841,5 +841,20 @@
         "three": "Als Netzwerkfreigabe registrieren und dann testen."
       }
     }
+  },
+  "sqliteCopies": {
+    "title": "SQLite-Datenbank",
+    "pathLabel": "Datenbankdatei",
+    "pathHint": "Pfad innerhalb des Volumes. Geplante Backups kopieren diese Datei konsistent.",
+    "savePath": "Pfad speichern",
+    "saved": "Gespeichert.",
+    "toggle": "Bei Änderungen häufig kopieren",
+    "toggleHint": "Kopiert die Datenbank auch zwischen geplanten Backups, nur wenn sie sich geändert hat.",
+    "lossWindow_one": "Bei einer Wiederherstellung können Schreibvorgänge von bis zu {{count}} Minute verloren gehen.",
+    "lossWindow_other": "Bei einer Wiederherstellung können Schreibvorgänge von bis zu {{count}} Minuten verloren gehen.",
+    "lastCopy": "Letzte Kopie",
+    "noCopy": "Noch keine Kopie",
+    "size": "Größe",
+    "lastError": "Letzte Kopie fehlgeschlagen: {{error}}"
   }
 }
