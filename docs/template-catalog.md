@@ -25,7 +25,7 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (662 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (665 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
@@ -33,7 +33,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (662 en
 | [Analytics](#analytics) | 10 |
 | [Applications](#applications) | 45 |
 | [Automation](#automation) | 12 |
-| [Communication](#communication) | 32 |
+| [Communication](#communication) | 33 |
 | [Dashboard](#dashboard) | 9 |
 | [Database Tools](#database-tools) | 50 |
 | [Developer Tools](#developer-tools) | 92 |
@@ -43,11 +43,11 @@ Generated from `internal/catalog.Templates` plus registry-only templates (662 en
 | [IoT](#iot) | 3 |
 | [Media](#media) | 61 |
 | [Monitoring](#monitoring) | 54 |
-| [Productivity](#productivity) | 104 |
+| [Productivity](#productivity) | 105 |
 | [Security](#security) | 29 |
 | [Starter Kits](#starter-kits) | 7 |
 | [Storage](#storage) | 24 |
-| [Backups](#backups) | 2 |
+| [Backups](#backups) | 3 |
 | [Database](#database) | 1 |
 | [Databases](#databases) | 8 |
 | [Mail](#mail) | 3 |
@@ -208,6 +208,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (662 en
 | [FreeScout](https://github.com/freescout-helpdesk/freescout/wiki) | A free, self-hosted help desk and shared mailbox, a lighter alternative to Zendesk or Help Scout. | `freescout` |  |
 | [Gancio](https://gancio.org/install/docker) | A shared agenda for local communities, with events, federation and no tracking. | `gancio` |  |
 | [Gotify](https://gotify.net/docs/) | A simple push notification server with a REST API and web UI, for sending messages to your devices. | `gotify` |  |
+| [Libredesk](https://docs.libredesk.io) | A customer support desk with a shared inbox, live chat and automations. Runs the app with its own PostgreSQL and Redis. Sign in as System with the password you set. | `libredesk` |  |
 | [Listmonk](https://listmonk.app/docs/) | A self-hosted newsletter and mailing list manager with a fast, dependency-light core. | `listmonk` |  |
 | [LiveKit](https://docs.livekit.io/) | Open-source WebRTC server for real-time audio, video and data, with an API for rooms and tokens. The install form carries livekit.yaml as an editable file and generates the API key and secret. | `livekit` |  |
 | [Mail server (mox, experimental)](https://www.xmox.nl/) | Experimental. Needs the mail module, which is off by default: turn it on in Settings, Beta features. While off this template is hidden and cannot be installed.
@@ -649,6 +650,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Joplin Server](https://joplinapp.org/help/api/server_config/) | A self-hosted sync target for the Joplin note-taking app, replacing Dropbox or OneDrive sync. | `joplin-server` |  |
 | [Jotty](https://github.com/fccview/jotty/blob/main/howto/DOCKER.md) | A lightweight self-hosted checklist and notes app with shared lists, categories, an API and optional single sign-on. Data lives as files in named volumes. The first account created becomes the admin. | `jotty` |  |
 | [Kanboard](https://docs.kanboard.org) | A minimalist, keyboard-friendly kanban board for personal and team task tracking. | `kanboard` |  |
+| [Kaneo](https://kaneo.app/docs/core) | Project management with boards, lists and Gantt charts. Runs the app with its own PostgreSQL. Create the first account on the sign up page. | `kaneo` |  |
 | [Karakeep](https://docs.karakeep.app) | A self-hosted bookmark, note, and read-it-later manager with full-text search and tagging. | `karakeep` |  |
 | [Kimai](https://www.kimai.org/documentation/) | A self-hosted time tracking tool for freelancers and teams, with invoicing and reporting. | `kimai` |  |
 | [KitchenOwl](https://docs.kitchenowl.org/) | A shared grocery list, recipe and expense app for your household, with web and mobile clients. | `kitchenowl` |  |
@@ -795,6 +797,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | Template | Slogan | ID | Notes |
 | --- | --- | --- | --- |
 | [Backrest](https://garethgeorge.github.io/backrest/) | A web UI for restic backups with scheduled snapshots, retention policies and restore browsing (GPL-3.0). Create the admin user on first visit, before exposing the address publicly. | `backrest` |  |
+| [Portabase](https://portabase.io/docs) | Schedules database backups and restores through agents you run next to each database. Runs the dashboard with its own PostgreSQL. The first account to sign up becomes the admin. | `portabase` |  |
 | [rclone](https://rclone.org/gui/) | The rclone remote control web GUI for managing and syncing files across dozens of cloud storage providers. | `rclone` |  |
 
 ## Database

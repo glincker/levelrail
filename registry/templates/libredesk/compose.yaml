@@ -1,0 +1,46 @@
+services:
+    libredesk:
+        image: ghcr.io/abhinavxd/libredesk:v2.10.0
+        ports: ["9000"]
+        command: ["sh", "-c", "./libredesk --install --idempotent-install --yes --config /libredesk/config.toml && ./libredesk --upgrade --yes --config /libredesk/config.toml && exec ./libredesk --config /libredesk/config.toml"]
+        environment:
+            LIBREDESK_APP__ENV: prod
+            LIBREDESK_APP__LOG_LEVEL: info
+            LIBREDESK_APP__ENCRYPTION_KEY: $SERVICE_HEX_32_ENCRYPTION
+            LIBREDESK_DB__PASSWORD: $SERVICE_PASSWORD_32_DB
+            LIBREDESK_SYSTEM_USER_PASSWORD: ${SERVICE_PROMPT_ADMIN_PASSWORD}
+        depends_on:
+            db:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        volumes:
+            - uploads:/libredesk/uploads
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9000/health || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 60s
+    db:
+        image: postgres:17.12-alpine
+        environment:
+            POSTGRES_USER: libredesk
+            POSTGRES_DB: libredesk
+            POSTGRES_PASSWORD: $SERVICE_PASSWORD_32_DB
+        volumes:
+            - db:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U libredesk -d libredesk"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+    redis:
+        image: redis:7.4.7-alpine
+        volumes:
+            - redis:/data
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
