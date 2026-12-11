@@ -1157,6 +1157,7 @@
       "appExpiry": "Stops the app at a date you pick, then deletes it after a grace period.",
       "restartSchedule": "Restarts the app on a cron or interval schedule.",
       "startAfter": "Waits for other apps or databases before this app starts.",
+      "devices": "Gives this app a USB radio, camera or GPU render node.",
       "ciTemplates": "Gives you a ready pipeline file for your CI system."
     }
   },

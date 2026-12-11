@@ -69,7 +69,8 @@
     "ciTemplates": "CI-Pipeline-Dateien",
     "healthProbe": "Health-Probe",
     "sleep": "Ruhezustand bei Leerlauf",
-    "startAfter": "Start nach"
+    "startAfter": "Start nach",
+    "devices": "Geräte"
   },
   "chips": {
     "on": "An",

@@ -59,12 +59,12 @@ func (c *Controller) applyHostGrants(ctx context.Context, desired *store.Desired
 	}
 	devices := dockerguard.DevicesFromCaps(desired.GrantedCaps)
 	if len(devices) == 0 {
-		return nil
+		return c.applyDeviceGrants(desired, spec)
 	}
 	if !c.devicesOn(ctx) {
 		return fmt.Errorf("devices grant for %s needs templates.cap_devices", desired.Name)
 	}
 	spec.Devices = append(spec.Devices, devices...)
 	spec.GrantedDevices = append(spec.GrantedDevices, devices...)
-	return nil
+	return c.applyDeviceGrants(desired, spec)
 }

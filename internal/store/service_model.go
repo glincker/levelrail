@@ -72,6 +72,8 @@ type DesiredService struct {
 	// GrantedCaps are the approved template capabilities added to this service's
 	// containers. Kept apart from Runtime so no user-editable block can set them.
 	GrantedCaps []string
+	// AdminDevices is filled by the reconciler from the admin device grants; never saved or decoded.
+	AdminDevices []string `json:"-"`
 	// DependsOn names sibling services (bare key, e.g. "db") this service waits
 	// on before its containers start, like compose depends_on service_started.
 	DependsOn []string

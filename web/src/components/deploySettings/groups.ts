@@ -38,4 +38,5 @@ export type SettingsCardKey =
   | 'appExpiry'
   | 'restartSchedule'
   | 'startAfter'
+  | 'devices'
   | 'ciTemplates'

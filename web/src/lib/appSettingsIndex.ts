@@ -39,6 +39,7 @@ export const APP_SETTINGS: readonly AppSettingEntry[] = [
   entry('run', 'port', 'listen expose http', true),
   entry('run', 'strategy', 'rolling recreate blue-green replicas'),
   entry('run', 'rolloutPolicy', 'surge unavailable waves'),
+  entry('run', 'devices', 'usb serial radio video camera gpu'),
   entry('run', 'hooks', 'predeploy postdeploy migration command'),
   entry('safety', 'safety', 'readiness gate drain stable window', true),
   entry('safety', 'watch', 'post-deploy regression restarts', true),

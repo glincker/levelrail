@@ -60,6 +60,7 @@
     "appExpiry": "App expiry",
     "restartSchedule": "Restart schedule",
     "startAfter": "Start after",
+    "devices": "Devices",
     "scheduled": "Scheduled deploys",
     "cancelSuperseded": "Cancel superseded deploys",
     "preview": "Deploy previews",

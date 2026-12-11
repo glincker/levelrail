@@ -811,6 +811,8 @@ export function createResources(op: Bind) {
       goLiveRun: op("handleGoLiveRun"),
       /** Handles GET .../domains/{domain}/go-live: the poll friendly current state, never a write, bounded by goLive... Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/go-live */
       goLiveStatus: op("handleGoLiveStatus"),
+      /** Gives the app one serial, video or GPU render device; instance admins only. Requires `root`. PUT /api/v1/apps/{name}/devices */
+      grantAppDevice: op("handleGrantAppDevice"),
       /** Bundle import: write tier; deploy=true and replace=true are gated again in the handler. Requires `write`. POST /api/v1/apps/import-bundle */
       importAppBundle: op("handleImportAppBundle"),
       /** Import Load Balancer Requires `write`. POST /api/v1/apps/{name}/loadbalancer/import */
@@ -843,6 +845,8 @@ export function createResources(op: Bind) {
       listAppContainers: op("handleListAppContainers"),
       /** List App Contexts Requires `read`. GET /api/v1/apps/{name}/contexts */
       listAppContexts: op("handleListAppContexts"),
+      /** Returns the host devices granted to the app. Requires `read`. GET /api/v1/apps/{name}/devices */
+      listAppDevices: op("handleListAppDevices"),
       /** List App Files Requires `read`. GET /api/v1/apps/{name}/files */
       listAppFiles: op("handleListAppFiles"),
       /** List App Integrations Requires `read`. GET /api/v1/apps/{name}/integrations */
@@ -1157,6 +1161,8 @@ export function createResources(op: Bind) {
       revealSecret: op("handleRevealSecret"),
       /** Revert App Requires `write`. POST /api/v1/apps/{name}/revert */
       revertApp: op("handleRevertApp"),
+      /** Takes a device away; the app is recreated without it. Requires `root`. DELETE /api/v1/apps/{name}/devices */
+      revokeAppDevice: op("handleRevokeAppDevice"),
       /** Handles DELETE .../auth-gate/sessions: every visitor signed in to domain through the built-in provider sign... Requires `root`. DELETE /api/v1/apps/{name}/domains/{domain}/auth-gate/sessions */
       revokeAuthGateSessions: op("handleRevokeAuthGateSessions"),
       /** Revoke Build Hook Requires `write:sensitive`. DELETE /api/v1/apps/{name}/build-hooks/{id} */

@@ -166,6 +166,7 @@ export const NAMESPACES = [
   'secretScan',
   'appExpiry',
   'appStartAfter',
+  'appDevices',
   'ups',
   'templateFleet',
   'tokenExpiry',

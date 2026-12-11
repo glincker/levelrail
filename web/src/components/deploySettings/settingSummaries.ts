@@ -1,5 +1,6 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { useAppDevices } from '../../queries/appDevices'
 import { useAppExpiry } from '../../queries/appExpiry'
 import { useAppRestartSchedule } from '../../queries/appRestartSchedule'
 import { useAppStartAfter } from '../../queries/appStartAfter'
@@ -74,6 +75,7 @@ export function useSettingSummaries(
   const expiry = useAppExpiry(appName)
   const restart = useAppRestartSchedule(appName)
   const startAfter = useAppStartAfter(appName)
+  const devices = useAppDevices(appName)
   const scheduled = useQuery(appScheduleQueryOptions(appName))
   const superseded = useQuery({
     ...cancelSupersededQueryOptions(appName),
@@ -279,6 +281,11 @@ export function useSettingSummaries(
         true,
       )
     }),
+    devices: read(devices, (d) =>
+      d.devices.length > 0
+        ? summary('info', d.devices.map((e) => e.path).join(', '), true)
+        : off(),
+    ),
     startAfter: read(startAfter, ({ start_after }) =>
       start_after.length > 0
         ? summary('info', start_after.map((e) => e.name).join(', '), true, {

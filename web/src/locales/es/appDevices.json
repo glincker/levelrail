@@ -1,0 +1,23 @@
+{
+  "title": "Dispositivos",
+  "description": "Radios USB, cámaras y nodos de render de GPU que esta app puede usar. Un cambio recrea el contenedor.",
+  "empty": "No hay dispositivos concedidos.",
+  "grant": "Conceder",
+  "revoke": "Revocar",
+  "inactive": "Inactivo",
+  "stillAttached": "Revocado, aún conectado",
+  "unsupported": "Solo se pueden conceder dispositivos a apps que se ejecutan en este servidor.",
+  "pathLabel": "Ruta del dispositivo",
+  "adminOnly": "Solo un administrador de la instancia puede conceder o revocar un dispositivo.",
+  "confirmTitle": "¿Conceder este dispositivo?",
+  "confirmDescription": "La app {{app}} podrá leer y escribir en este dispositivo.",
+  "cancel": "Cancelar",
+  "granted": "Dispositivo concedido",
+  "revoked": "Dispositivo revocado",
+  "failed": "No se pudo cambiar el dispositivo",
+  "class": {
+    "serial": "Serie",
+    "video": "Vídeo",
+    "gpu-render": "Render de GPU"
+  }
+}

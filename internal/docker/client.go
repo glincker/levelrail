@@ -35,6 +35,7 @@ import (
 // per the project's Docker Engine API only rule.
 type Client struct {
 	volSizes volumeSizeCache
+	devices  sync.Map
 
 	cli *dockerclient.Client
 
@@ -835,6 +836,34 @@ func buildHostConfig(spec ContainerSpec, portBindings nat.PortMap) *container.Ho
 		hostConfig.Tmpfs = map[string]string{"/tmp": hardenedTmpfsOpts}
 	}
 	return hostConfig
+}
+
+// DeviceInspector reports the device nodes a container was created with.
+type DeviceInspector interface {
+	InspectDevices(ctx context.Context, id string) ([]string, error)
+}
+
+// InspectDevices returns the in-container paths of HostConfig.Devices. They are fixed
+// for a container's lifetime, so each ID is read once.
+func (c *Client) InspectDevices(ctx context.Context, id string) ([]string, error) {
+	if v, ok := c.devices.Load(id); ok {
+		return v.([]string), nil
+	}
+	resp, err := c.cli.ContainerInspect(ctx, id)
+	if cerrdefs.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("docker: inspect devices of %q: %w", id, err)
+	}
+	var out []string
+	if resp.HostConfig != nil {
+		for _, d := range resp.HostConfig.Devices {
+			out = append(out, d.PathInContainer)
+		}
+	}
+	c.devices.Store(id, out)
+	return out, nil
 }
 
 // toDeviceMapping parses "host[:container[:perms]]"; perms default to rwm.

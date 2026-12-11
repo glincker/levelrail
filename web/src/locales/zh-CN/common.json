@@ -1146,7 +1146,8 @@
       "appExpiry": "在指定日期停止应用，宽限期过后删除。",
       "restartSchedule": "按 cron 或固定间隔重启应用。",
       "ciTemplates": "提供适用于你的 CI 系统的流水线文件。",
-      "startAfter": "先等待其他应用或数据库启动，然后再启动此应用。"
+      "startAfter": "先等待其他应用或数据库启动，然后再启动此应用。",
+      "devices": "为应用提供 USB 无线电、摄像头或 GPU 渲染节点。"
     }
   },
   "cardSkeleton": {

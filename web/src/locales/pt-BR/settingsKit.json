@@ -70,7 +70,8 @@
     "ciTemplates": "Arquivos de pipeline CI",
     "healthProbe": "Sonda de saúde",
     "sleep": "Dormir quando ocioso",
-    "startAfter": "Iniciar depois de"
+    "startAfter": "Iniciar depois de",
+    "devices": "Dispositivos"
   },
   "chips": {
     "on": "Ativado",

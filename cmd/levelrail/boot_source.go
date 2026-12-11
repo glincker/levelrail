@@ -23,6 +23,7 @@ import (
 	"github.com/glincker/levelrail/internal/dbprovision"
 	"github.com/glincker/levelrail/internal/deployurls"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/experimental"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/janitor"
@@ -516,6 +517,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 	if deps.hostNetworkGrant != nil || deps.devicesGrant != nil {
 		appOpts = append(appOpts, application.WithHostGrants(deps.hostNetworkGrant, deps.devicesGrant))
 	}
+	appOpts = append(appOpts, application.WithDeviceGrants(deps.db, deps.meshCfg.localNodeID, dockerguard.HostDeviceFS()))
 	if deps.dockerAPI != nil {
 		appOpts = append(appOpts, application.WithDockerAPI(deps.dockerAPI))
 	}
