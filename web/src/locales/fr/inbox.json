@@ -137,7 +137,16 @@
     "deleted_other": "{{count}} éléments supprimés.",
     "deleted_many": "{{count}} éléments supprimés.",
     "undo": "Annuler",
-    "deleteError": "Impossible de supprimer. Rien n'a été retiré."
+    "deleteError": "Impossible de supprimer. Rien n'a été retiré.",
+    "row": {
+      "named": "{{action}} : {{title}}",
+      "review": "Examiner",
+      "dismiss": "Ignorer",
+      "redeployLastGood": "Redéployer la dernière version saine",
+      "confirmRedeploy": "Confirmer le redéploiement",
+      "confirmRetry": "Confirmer la relance",
+      "pendingApproval": "Le redéploiement de {{app}} attend une approbation."
+    }
   },
   "certCard": {
     "domain": "Domaine",

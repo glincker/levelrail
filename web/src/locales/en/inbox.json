@@ -130,7 +130,16 @@
     "deleted_one": "{{count}} item deleted.",
     "deleted_other": "{{count}} items deleted.",
     "undo": "Undo",
-    "deleteError": "Could not delete. Nothing was removed."
+    "deleteError": "Could not delete. Nothing was removed.",
+    "row": {
+      "named": "{{action}}: {{title}}",
+      "review": "Review",
+      "dismiss": "Dismiss",
+      "redeployLastGood": "Redeploy last good",
+      "confirmRedeploy": "Confirm redeploy",
+      "confirmRetry": "Confirm retry",
+      "pendingApproval": "The redeploy of {{app}} is waiting for approval."
+    }
   },
   "certCard": {
     "domain": "Domain",

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useTranslation } from 'react-i18next'
 import {
@@ -13,6 +14,10 @@ import { cn } from '@/lib/utils'
 import type { InboxEntry } from '../../lib/inboxEntries'
 import type { InboxRow } from '../../lib/inboxManage'
 import { formatAge } from '../../lib/format'
+import { appListQueryOptions } from '../../queries/apps'
+import { databaseListQueryOptions } from '../../queries/databases'
+import { InboxRowAction } from './InboxRowAction'
+import { InboxRowLogo } from './InboxRowLogo'
 import { SignInDecision } from './SignInDecision'
 
 const SEVERITY_DOT: Record<InboxEntry['severity'], string> = {
@@ -54,6 +59,7 @@ export interface InboxListProps {
   onToggleGroup: (key: string) => void
   onArchiveMany: (entries: InboxEntry[]) => void
   onDeleteMany: (entries: InboxEntry[]) => void
+  onDismiss: (e: InboxEntry) => void
   loadMore: () => void
 }
 
@@ -61,10 +67,20 @@ export function InboxList(p: InboxListProps) {
   const { t } = useTranslation('inbox')
   const parentRef = useRef<HTMLDivElement>(null)
   const flat = useMemo(() => flatten(p.rows, p.expanded), [p.rows, p.expanded])
+  // Only for logos: a forbidden or failing list leaves the fallback mark.
+  const apps = useQuery({ ...appListQueryOptions(), retry: false })
+  const databases = useQuery({ ...databaseListQueryOptions(), retry: false })
+  const logos = useMemo(
+    () => ({
+      images: new Map(apps.data?.map((a) => [a.name, a.image])),
+      engines: new Map(databases.data?.map((d) => [d.name, d.engine])),
+    }),
+    [apps.data, databases.data],
+  )
   const virtualizer = useVirtualizer({
     count: flat.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => 56,
+    estimateSize: () => 60,
     overscan: 8,
   })
   const items = virtualizer.getVirtualItems()
@@ -100,7 +116,15 @@ export function InboxList(p: InboxListProps) {
               {row.type === 'group' ? (
                 <GroupRow row={row} p={p} />
               ) : (
-                <EntryRow entry={row.entry} nested={row.nested} p={p} />
+                <EntryRow
+                  entry={row.entry}
+                  nested={row.nested}
+                  image={
+                    row.entry.image ?? logos.images.get(row.entry.app ?? '')
+                  }
+                  engine={logos.engines.get(row.entry.database ?? '')}
+                  p={p}
+                />
               )}
             </div>
           )
@@ -184,10 +208,14 @@ function GroupRow({
 function EntryRow({
   entry: e,
   nested,
+  image,
+  engine,
   p,
 }: {
   entry: InboxEntry
   nested: boolean
+  image?: string
+  engine?: string
   p: InboxListProps
 }) {
   const { t } = useTranslation('inbox')
@@ -195,50 +223,56 @@ function EntryRow({
     <>
       <div
         className={cn(
-          'flex items-start gap-2 px-3 py-2.5 hover:bg-muted',
+          'flex flex-wrap items-center gap-2 px-3 py-2.5 hover:bg-muted',
           nested && 'pl-9',
           e.id === p.selectedId && 'bg-muted',
         )}
       >
-        <Checkbox
-          className="mt-1"
-          aria-label={t('page.selectItem', { title: e.title })}
-          checked={p.checked.has(e.id)}
-          onCheckedChange={() => undefined}
-          onClick={(ev) => {
-            p.onCheck(e.id, ev.shiftKey)
-          }}
-        />
-        <button
-          type="button"
-          aria-current={e.id === p.selectedId}
-          onClick={() => {
-            p.onOpen(e)
-          }}
-          className="flex min-w-0 flex-1 items-start gap-3 text-left"
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              'mt-1.5 size-2 shrink-0 rounded-full',
-              e.read ? 'bg-muted-foreground/30' : SEVERITY_DOT[e.severity],
-            )}
+        <div className="flex min-w-52 flex-1 items-center gap-2">
+          <Checkbox
+            aria-label={t('page.selectItem', { title: e.title })}
+            checked={p.checked.has(e.id)}
+            onCheckedChange={() => undefined}
+            onClick={(ev) => {
+              p.onCheck(e.id, ev.shiftKey)
+            }}
           />
-          <span className="min-w-0 flex-1">
-            <span
-              className={cn(
-                'block truncate text-sm',
-                e.read ? 'text-muted-foreground' : 'font-medium',
-              )}
-            >
-              {e.title}
+          <button
+            type="button"
+            aria-current={e.id === p.selectedId}
+            onClick={() => {
+              p.onOpen(e)
+            }}
+            className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          >
+            <span className="relative shrink-0">
+              <InboxRowLogo entry={e} image={image} engine={engine} />
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute -top-0.5 -right-0.5 size-2 rounded-full ring-2 ring-background',
+                  e.read ? 'bg-muted-foreground/30' : SEVERITY_DOT[e.severity],
+                )}
+              />
             </span>
-            <span className="block truncate text-xs text-muted-foreground">
-              {t(`page.kind.${e.kind}`)}
-              {e.at ? ` - ${formatAge(e.at)}` : ''}
+            <span className="min-w-0 flex-1">
+              <span
+                className={cn(
+                  'block truncate text-sm',
+                  e.read ? 'text-muted-foreground' : 'font-medium',
+                )}
+              >
+                {e.title}
+              </span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {t(`page.kind.${e.kind}`)}
+                {e.at ? ` - ${formatAge(e.at)}` : ''}
+              </span>
             </span>
-          </span>
-        </button>
+          </button>
+        </div>
+        {/* Keyed by entry so an armed confirm never carries to another row. */}
+        <InboxRowAction key={e.id} entry={e} onDismiss={p.onDismiss} />
       </div>
       {e.action?.type === 'signIn' && !e.archived ? (
         <div className="px-3 pb-2.5 pl-12">

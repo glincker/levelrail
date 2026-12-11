@@ -123,7 +123,16 @@
     },
     "deleted_other": "{{count}}件を削除しました。",
     "undo": "元に戻す",
-    "deleteError": "削除できませんでした。何も削除されていません。"
+    "deleteError": "削除できませんでした。何も削除されていません。",
+    "row": {
+      "named": "{{action}}: {{title}}",
+      "review": "確認する",
+      "dismiss": "閉じる",
+      "redeployLastGood": "直近の正常版を再デプロイ",
+      "confirmRedeploy": "再デプロイを確定",
+      "confirmRetry": "再試行を確定",
+      "pendingApproval": "{{app}} の再デプロイは承認待ちです。"
+    }
   },
   "certCard": {
     "domain": "ドメイン",

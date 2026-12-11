@@ -17,7 +17,12 @@ export const INBOX_KINDS: InboxKind[] = [
 export type InboxAction =
   | { type: 'deployApproval'; approvalId: string }
   | { type: 'signIn'; approvalId: string }
-  | { type: 'retryDeploy'; app: string; image: string }
+  | {
+      type: 'retryDeploy'
+      app: string
+      image: string
+      lastGoodImage?: string
+    }
   | { type: 'link'; to: string }
 
 export interface InboxEntry {
@@ -34,6 +39,10 @@ export interface InboxEntry {
   resolved: boolean
   groupKey?: string
   action?: InboxAction
+  // What the row's logo is drawn from; each is set only when the source has it.
+  app?: string
+  image?: string
+  database?: string
 }
 
 export interface InboxSources {
@@ -80,6 +89,7 @@ export function buildInboxEntries(src: InboxSources): InboxEntry[] {
         detail: a.detail ?? '',
         at: a.at,
         href: a.app ? `/apps/${a.app}/alerts` : '/alerts',
+        app: a.app || undefined,
         resolved: a.resolved,
         groupKey: [
           a.rule_id,
@@ -105,6 +115,8 @@ export function buildInboxEntries(src: InboxSources): InboxEntry[] {
       }),
       at: a.created_at,
       href: '/approvals',
+      app: a.service_name,
+      image: a.image,
       action: { type: 'deployApproval', approvalId: a.id },
     })
   }
@@ -129,8 +141,15 @@ export function buildInboxEntries(src: InboxSources): InboxEntry[] {
       detail: d.error ?? '',
       at: d.finished_at ?? d.started_at,
       href: `/apps/${d.service_name}/deploys`,
+      app: d.service_name,
+      image: d.image,
       action: d.image
-        ? { type: 'retryDeploy', app: d.service_name, image: d.image }
+        ? {
+            type: 'retryDeploy',
+            app: d.service_name,
+            image: d.image,
+            lastGoodImage: d.last_good_image,
+          }
         : { type: 'link', to: `/apps/${d.service_name}/deploys` },
     })
   }
@@ -161,6 +180,7 @@ export function buildInboxEntries(src: InboxSources): InboxEntry[] {
       title: f.title,
       detail: f.detail,
       href: f.link,
+      database: f.kind === 'db_upgrade_failed' ? f.subject : undefined,
       action: { type: 'link', to: f.link },
     })
   }
