@@ -2,6 +2,8 @@ package backup
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -44,11 +46,22 @@ func (c oplogChunk) name() string {
 	return fmt.Sprintf("%08d_%010d.%010d-%010d.%010d%s.bson", c.seq, c.from.t, c.from.i, c.to.t, c.to.i, suffix)
 }
 
+// oplogHashSuffix names the object holding a chunk's sha256.
+const oplogHashSuffix = ".sha256"
+
+// parseOplogChunks lists complete chunks. One without a stored hash was never
+// finished, so it is shipped again.
 func parseOplogChunks(prefix string, objs []RemoteObject) []oplogChunk {
+	hashed := map[string]bool{}
+	for _, o := range objs {
+		if k, ok := strings.CutSuffix(o.Key, oplogHashSuffix); ok {
+			hashed[k] = true
+		}
+	}
 	var out []oplogChunk
 	for _, o := range objs {
 		m := oplogChunkRe.FindStringSubmatch(strings.TrimPrefix(o.Key, prefix))
-		if m == nil {
+		if m == nil || !hashed[o.Key] {
 			continue
 		}
 		seq, err := strconv.Atoi(m[1])
@@ -224,6 +237,9 @@ func (s *OplogShipper) Prune(ctx context.Context, dest Destination, root, curren
 			if err := s.Deleter.Delete(ctx, dest, prefix+c.name()); err != nil {
 				return removed, fmt.Errorf("delete expired oplog chunk: %w", err)
 			}
+			if err := s.Deleter.Delete(ctx, dest, prefix+c.name()+oplogHashSuffix); err != nil {
+				return removed, fmt.Errorf("delete expired oplog chunk hash: %w", err)
+			}
 			removed++
 		}
 	}
@@ -281,7 +297,7 @@ func (s *OplogShipper) Ship(ctx context.Context, dest Destination, prefix, conta
 		err = errors.New("oplog rolled over while it was being copied, retrying on the next pass")
 	}
 	if err != nil {
-		return 0, errors.Join(err, s.Deleter.Delete(ctx, dest, key))
+		return 0, errors.Join(err, s.Deleter.Delete(ctx, dest, key), s.Deleter.Delete(ctx, dest, key+oplogHashSuffix))
 	}
 	return 1, nil
 }
@@ -293,12 +309,17 @@ func (s *OplogShipper) upload(ctx context.Context, dest Destination, key, contai
 	}
 	defer func() { _ = rc.Close() }()
 	body := &errCapture{r: rc}
-	if err := s.Uploader.Upload(ctx, dest, key, body, -1); err != nil {
+	h := sha256.New()
+	if err := s.Uploader.Upload(ctx, dest, key, io.TeeReader(body, h), -1); err != nil {
 		return fmt.Errorf("ship oplog chunk %q: %w", key, err)
 	}
 	// An uploader that swallowed a read error would leave a truncated chunk behind.
 	if body.err != nil && !errors.Is(body.err, io.EOF) {
 		return errors.Join(fmt.Errorf("dump oplog of %q: %w", containerName, body.err), s.Deleter.Delete(ctx, dest, key))
+	}
+	sum := hex.EncodeToString(h.Sum(nil))
+	if err := s.Uploader.Upload(ctx, dest, key+oplogHashSuffix, strings.NewReader(sum), int64(len(sum))); err != nil {
+		return errors.Join(fmt.Errorf("ship oplog chunk hash %q: %w", key, err), s.Deleter.Delete(ctx, dest, key))
 	}
 	return nil
 }

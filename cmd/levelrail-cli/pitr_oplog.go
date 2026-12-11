@@ -87,7 +87,9 @@ func printOplogCapture(w io.Writer, name string, res apiclient.OplogCaptureResou
 	if res.Shipping != nil && res.Shipping.LastError != "" {
 		_, _ = fmt.Fprintf(w, "capture FAILING since %s: %s\n", res.Shipping.LastAttemptAt, res.Shipping.LastError)
 	}
-	_, _ = fmt.Fprintln(w, "restoring from the captured oplog is not available yet")
+	if res.RestoreAvailable {
+		_, _ = fmt.Fprintf(w, "restore into a new database with: pitr restore %s --base-backup BACKUP_ID --target-time TIME --restore-as NEW\n", name)
+	}
 }
 
 func pitrOplogUsage(prog string) string {
@@ -97,7 +99,8 @@ func pitrOplogUsage(prog string) string {
   %[1]s pitr oplog status <database> [flags]
 
 Ships the oplog of a managed MongoDB database to a backup target and reports
-the captured range and any gaps. Restoring from it is not available yet.
+the captured range and any gaps. "pitr restore" with --restore-as replays it
+onto a backup into a new database.
 Chunks older than the retention are deleted and the captured range follows; run
 enable again to change it. An idle database ships nothing, so the range ends at
 its last write.

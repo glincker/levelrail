@@ -58,7 +58,7 @@ type oplogCaptureResource struct {
 	TargetID  string `json:"target_id,omitempty"`
 	// RetentionDays is how long chunks are kept; the captured range shrinks with it.
 	RetentionDays int `json:"retention_days,omitempty"`
-	// RestoreAvailable is false: the oplog is captured, replaying it is not built yet.
+	// RestoreAvailable reports that there is captured history this server can restore from.
 	RestoreAvailable bool   `json:"restore_available"`
 	CapturedStart    string `json:"captured_start,omitempty"`
 	CapturedEnd      string `json:"captured_end,omitempty"`
@@ -182,6 +182,7 @@ func (rt *Router) writeOplogCapture(w http.ResponseWriter, r *http.Request, noti
 		case err != nil:
 			res.WindowError = err.Error()
 		case win.Chunks > 0:
+			res.RestoreAvailable = rt.mongoPITRRestoreRunner != nil
 			res.CapturedStart = win.Start.Format(time.RFC3339)
 			res.CapturedEnd = win.End.Format(time.RFC3339)
 			for _, g := range win.Gaps {

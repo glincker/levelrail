@@ -416,6 +416,16 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			api.WithBaseBackupRunner(baseBackupRunner),
 			api.WithPITRRestoreRunner(pitrRunner),
 			api.WithMySQLPITRRestoreRunner(newMySQLPITRRunner(db, secretsManager, client, routedStorage(agentRegistry), logger)),
+			api.WithMongoPITRRestoreRunner(&backup.MongoPITRRunner{
+				Store:      db,
+				Secrets:    secretsManager,
+				Downloader: routedStorage(agentRegistry),
+				Lister:     backup.S3Lister{},
+				Restorer:   &backup.ContainerRestorer{Runtime: client, Fences: d.db},
+				Runtime:    client,
+				Identities: backupIdentities(backupRunner),
+				Nudge:      engine.Nudge,
+			}),
 			api.WithMajorUpgrader(newMajorUpgradeRunner(db, client, engine.Nudge, logger)),
 		)
 		// Optional: without a dial address the

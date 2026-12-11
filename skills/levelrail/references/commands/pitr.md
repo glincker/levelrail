@@ -16,7 +16,7 @@ Usage:
   levelrail-cli pitr restores <database> [flags]                                           list point-in-time restore attempts
   levelrail-cli pitr restore <database> --base-backup ID --target-time RFC3339 [--confirm NAME] [flags]
                                                                                      restore a database to an exact point in time (destructive)
-  levelrail-cli pitr oplog enable|disable|status <database> [flags]                        MongoDB oplog capture (no restore from it yet)
+  levelrail-cli pitr oplog enable|disable|status <database> [flags]                        MongoDB oplog capture
 
 Point-in-time restore only ever covers the time range from when
 "pitr enable" was called, forward. Nothing from before that moment is
@@ -49,7 +49,8 @@ Usage:
   levelrail-cli pitr oplog status <database> [flags]
 
 Ships the oplog of a managed MongoDB database to a backup target and reports
-the captured range and any gaps. Restoring from it is not available yet.
+the captured range and any gaps. "pitr restore" with --restore-as replays it
+onto a backup into a new database.
 Chunks older than the retention are deleted and the captured range follows; run
 enable again to change it. An idle database ships nothing, so the range ends at
 its last write.
