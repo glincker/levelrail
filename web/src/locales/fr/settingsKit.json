@@ -70,7 +70,8 @@
     "ciTemplates": "Fichiers de pipeline CI",
     "healthProbe": "Sonde de santé",
     "sleep": "Veille en cas d'inactivité",
-    "startAfter": "Démarrer après"
+    "startAfter": "Démarrer après",
+    "devices": "Périphériques"
   },
   "chips": {
     "on": "Activé",

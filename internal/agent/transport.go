@@ -72,6 +72,19 @@ func (l Local) InspectImageID(ctx context.Context, ref string) (string, error) {
 	return id, nil
 }
 
+// InspectDevices implements docker.DeviceInspector by forwarding.
+func (l Local) InspectDevices(ctx context.Context, id string) ([]string, error) {
+	inspector, ok := l.Runtime.(docker.DeviceInspector)
+	if !ok {
+		return nil, nil
+	}
+	devices, err := inspector.InspectDevices(ctx, id)
+	if err != nil {
+		return nil, fmt.Errorf("agent: local inspect devices: %w", err)
+	}
+	return devices, nil
+}
+
 // InspectImageLayers implements docker.ImageLayerInspector by forwarding.
 func (l Local) InspectImageLayers(ctx context.Context, ref string) ([]string, error) {
 	inspector, ok := l.Runtime.(docker.ImageLayerInspector)

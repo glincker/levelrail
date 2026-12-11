@@ -1,0 +1,23 @@
+{
+  "title": "Périphériques",
+  "description": "Radios USB, caméras et nœuds de rendu GPU que cette application peut utiliser. Un changement recrée le conteneur.",
+  "empty": "Aucun périphérique accordé.",
+  "grant": "Accorder",
+  "revoke": "Retirer",
+  "inactive": "Inactif",
+  "stillAttached": "Révoqué, encore attaché",
+  "unsupported": "Les périphériques ne peuvent être accordés qu'aux applications exécutées sur ce serveur.",
+  "pathLabel": "Chemin du périphérique",
+  "adminOnly": "Seul un administrateur de l'instance peut accorder ou retirer un périphérique.",
+  "confirmTitle": "Accorder ce périphérique ?",
+  "confirmDescription": "L'application {{app}} pourra lire et écrire sur ce périphérique.",
+  "cancel": "Annuler",
+  "granted": "Périphérique accordé",
+  "revoked": "Périphérique retiré",
+  "failed": "La modification du périphérique a échoué",
+  "class": {
+    "serial": "Série",
+    "video": "Vidéo",
+    "gpu-render": "Rendu GPU"
+  }
+}

@@ -137,6 +137,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploylog"
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/edgefw"
 	"github.com/glincker/levelrail/internal/email"
 	"github.com/glincker/levelrail/internal/exposure"
@@ -298,8 +299,9 @@ type Router struct {
 	scaleInOnce             sync.Once
 	imageGuard              *rollbackref.Guard // nil is valid: no rollback image protection or integrity routes
 	pruneScan               func() hostdiag.PruneScan
-	localNodeID             string // "" means "not mesh-enabled", set via WithLocalNodeID; the one node HostDiskCollector/HostMemoryCollector's readings are real for
-	meshZone                string // "" means mesh DNS resolution is off, set via SetMeshZone; mirrors application.Controller's own meshZone, see GET /api/v1/apps/{name}/connections' own doc comment
+	deviceFS                *dockerguard.DeviceFS // nil reads the host, see app_devices.go
+	localNodeID             string                // "" means "not mesh-enabled", set via WithLocalNodeID; the one node HostDiskCollector/HostMemoryCollector's readings are real for
+	meshZone                string                // "" means mesh DNS resolution is off, set via SetMeshZone; mirrors application.Controller's own meshZone, see GET /api/v1/apps/{name}/connections' own doc comment
 	readiness               ReadinessProbes
 	pendingStages           func() []string
 	meshSettings            meshSettingsState     // see mesh_settings.go

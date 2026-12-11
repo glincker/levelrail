@@ -932,6 +932,9 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/restarts | AbilityRead | handleListAppRestarts |
 | GET | /api/v1/apps/{name}/login-gate | AbilityRead | handleGetAppLoginGate |
 | PUT | /api/v1/apps/{name}/login-gate | AbilityRoot | handleSetAppLoginGate |
+| GET | /api/v1/apps/{name}/devices | AbilityRead | handleListAppDevices |
+| PUT | /api/v1/apps/{name}/devices | AbilityRoot | handleGrantAppDevice |
+| DELETE | /api/v1/apps/{name}/devices | AbilityRoot | handleRevokeAppDevice |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

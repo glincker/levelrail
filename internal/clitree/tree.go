@@ -58,6 +58,7 @@ var Tree = map[string]*Node{
 		"restart-history":         nil,
 		"restart-schedule":        nil,
 		"start-after":             nil,
+		"devices":                 nil,
 		"unprotect":               nil,
 		"lock":                    nil,
 		"maintenance":             {Subs: map[string]*Node{"show": nil, "set": nil, "clear": nil}},

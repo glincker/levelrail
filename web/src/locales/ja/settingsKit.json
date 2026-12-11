@@ -68,7 +68,8 @@
     "ciTemplates": "CI パイプラインファイル",
     "healthProbe": "ヘルスプローブ",
     "sleep": "アイドル時にスリープ",
-    "startAfter": "起動順序"
+    "startAfter": "起動順序",
+    "devices": "デバイス"
   },
   "chips": {
     "on": "オン",
