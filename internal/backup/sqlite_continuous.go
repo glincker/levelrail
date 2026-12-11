@@ -27,6 +27,7 @@ type ContinuousStore interface {
 	RecordContinuousError(ctx context.Context, serviceName, volumeName, msg string) error
 	PruneContinuousVolumeBackups(ctx context.Context, serviceName, volumeName string, keep int) ([]store.PrunedBackup, error)
 	DeleteBackupHistory(ctx context.Context, id string) error
+	DeleteServiceVolumeBackups(ctx context.Context, serviceName string) error
 }
 
 // Bounds the status write and pruning that follow a copy.
@@ -87,6 +88,7 @@ func (s *SqliteContinuous) Tick(ctx context.Context) {
 		s.log().Warn("backup: list short-interval copy volumes failed", slog.String("error", err.Error()))
 		return
 	}
+	list = s.dropOrphans(ctx, list)
 	cfg := s.Settings(ctx)
 	now := s.Runner.now()
 
@@ -142,6 +144,26 @@ func (s *SqliteContinuous) Tick(ctx context.Context) {
 		}(v, states[i])
 	}
 	wg.Wait()
+}
+
+// dropOrphans deletes the schedules of apps that no longer exist, so they stop failing every tick.
+func (s *SqliteContinuous) dropOrphans(ctx context.Context, list []store.ServiceVolumeBackupConfig) []store.ServiceVolumeBackupConfig {
+	gone := map[string]bool{}
+	kept := list[:0:0]
+	for _, v := range list {
+		if gone[v.ServiceName] {
+			continue
+		}
+		if _, err := s.Store.GetDesiredService(ctx, v.ServiceName); errors.Is(err, store.ErrServiceNotFound) {
+			if err := s.Store.DeleteServiceVolumeBackups(ctx, v.ServiceName); err != nil {
+				s.log().Warn("backup: remove schedules of a deleted app failed", slog.String("service", v.ServiceName), slog.String("error", err.Error()))
+			}
+			gone[v.ServiceName] = true
+			continue
+		}
+		kept = append(kept, v)
+	}
+	return kept
 }
 
 func (s *SqliteContinuous) copyOne(ctx context.Context, v store.ServiceVolumeBackupConfig, st *continuousVolume, cfg runtimesettings.BackupContinuous) {

@@ -81,9 +81,11 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: delete app failed", err, slog.String("name", name))
 		return
 	}
-	// A failed teardown keeps the volumes, so their schedules stay too.
-	if purge && teardownErr == nil {
+	// A failed teardown keeps the app retrying, so its schedules stay too.
+	if teardownErr == nil {
 		rt.dropVolumeBackups(context.WithoutCancel(r.Context()), name)
+	}
+	if purge && teardownErr == nil {
 		rt.purgeVolumes(context.WithoutCancel(r.Context()), "app/"+name, volumes)
 	}
 	rt.changes.Publish(changeApps, name)
@@ -105,7 +107,7 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// dropVolumeBackups removes the schedules of an app deleted with its data: nothing could clear them afterwards.
+// dropVolumeBackups removes the schedules of a deleted app: the API cannot clear them once the app is gone.
 func (rt *Router) dropVolumeBackups(ctx context.Context, name string) {
 	st, ok := rt.serviceVolumeBackupSchedule.(interface {
 		DeleteServiceVolumeBackups(ctx context.Context, serviceName string) error

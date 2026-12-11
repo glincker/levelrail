@@ -202,8 +202,9 @@ func (c *SqliteContinuousCopier) ensureHelper(ctx context.Context, v *sqliteVolu
 	// The network stays on because sqlite is installed after start.
 	ctx = withHelperHardening(ctx, func(s *docker.ContainerSpec) {
 		s.Labels = map[string]string{sqliteCopyLabel: "true"}
+		// Only caps inside the guard profile: apk needs them, DAC_OVERRIDE reads any owner's file.
 		s.CapDrop = []string{"ALL"}
-		s.CapAdd = []string{"DAC_READ_SEARCH"}
+		s.CapAdd = []string{"CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID", "SETGID", "SETUID"}
 		s.PidsLimit = transferHelperPids
 		s.Resources = &docker.Resources{MemoryBytes: transferHelperMemory, SwapMemoryBytes: transferHelperMemory}
 	})

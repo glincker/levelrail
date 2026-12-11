@@ -3,10 +3,16 @@ package backup
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/dockerguard"
 )
 
 type sqliteCopyFake struct {
@@ -99,5 +105,36 @@ func TestSqliteContinuousCopierRefusals(t *testing.T) {
 				t.Fatalf("err = %v removed = %d", err, rt.removed)
 			}
 		})
+	}
+}
+
+// The helper spec must pass the Docker guard, or no copy is ever written.
+func TestSqliteCopierHelperPassesDockerGuard(t *testing.T) {
+	rt := (&sqliteCopyFake{stat: "db 1 7 t\nmode 1\n"}).runtime()
+	c := &SqliteContinuousCopier{Runtime: rt}
+	if err := c.ensureHelper(context.Background(), c.volume("vol"), "vol"); err != nil {
+		t.Fatal(err)
+	}
+	spec := rt.specs[0]
+	caps := spec.CapAdd
+	if spec.Hardened {
+		caps = spec.HardenedCapAdd
+	}
+	body, _ := json.Marshal(map[string]any{
+		"Image":      spec.Image,
+		"HostConfig": map[string]any{"CapDrop": spec.CapDrop, "CapAdd": caps},
+	})
+	tun, _ := dockerguard.TunablesFromEnv(func(string) (string, bool) { return "", false })
+	g := dockerguard.New(dockerguard.Config{
+		Mode: dockerguard.ModeEnforce, Upstream: t.TempDir() + "/none.sock", Grants: dockerguard.NewGrants(), Tunables: tun,
+		Policy: dockerguard.PolicyFromHardening(docker.HardeningConfig{Mode: docker.HardeningEnforce}, tun),
+	})
+	defer g.Close()
+	req := httptest.NewRequest(http.MethodPost, "/v1.47/containers/create", bytes.NewReader(body))
+	rec := httptest.NewRecorder()
+	g.ServeHTTP(rec, req)
+	// Allowed requests reach the missing upstream (502); denied ones stop at 403.
+	if rec.Code == http.StatusForbidden {
+		t.Fatalf("guard denied the copy helper: %s", rec.Body.String())
 	}
 }

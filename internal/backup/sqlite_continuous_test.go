@@ -53,13 +53,23 @@ type fakeContinuousStore struct {
 	copied  int
 	errMsg  string
 	deleted []string
+	missing map[string]bool
+	dropped []string
+}
+
+func (f *fakeContinuousStore) DeleteServiceVolumeBackups(_ context.Context, name string) error {
+	f.dropped = append(f.dropped, name)
+	return nil
 }
 
 func (f *fakeContinuousStore) ListContinuousServiceVolumes(context.Context) ([]store.ServiceVolumeBackupConfig, error) {
 	return f.list, nil
 }
 
-func (f *fakeContinuousStore) GetDesiredService(context.Context, string) (*store.DesiredService, error) {
+func (f *fakeContinuousStore) GetDesiredService(_ context.Context, name string) (*store.DesiredService, error) {
+	if f.missing[name] {
+		return nil, store.ErrServiceNotFound
+	}
 	return &store.DesiredService{}, nil
 }
 
@@ -171,5 +181,26 @@ func TestSqliteCopierReplacesHelperOnTheOldNode(t *testing.T) {
 	}
 	if old.removed != 1 || next.removed != 0 || len(next.specs) != 1 {
 		t.Fatalf("old removed=%d new removed=%d creates=%d", old.removed, next.removed, len(next.specs))
+	}
+}
+
+func TestSqliteContinuousDropsSchedulesOfDeletedApps(t *testing.T) {
+	now := time.Date(2026, 8, 14, 3, 0, 0, 0, time.UTC)
+	st := &fakeContinuousStore{
+		list:    []store.ServiceVolumeBackupConfig{{ServiceName: "gone", VolumeName: "data", BackupTargetID: "bkt_test", SqlitePath: "app.db"}},
+		missing: map[string]bool{"gone": true},
+	}
+	fake := &sqliteCopyFake{stat: "db 100 7 t1\nmode 2\n"}
+	loop := &SqliteContinuous{
+		Store:  st,
+		Runner: &Runner{Store: &fakeHistoryStore{}, Secrets: newTestSecrets(), WorkDir: t.TempDir(), Now: func() time.Time { return now }},
+		Local:  fake.runtime(),
+		Settings: func(context.Context) runtimesettings.BackupContinuous {
+			return runtimesettings.BackupContinuous{Interval: time.Minute, MaxBytes: 1000, Keep: 2, Timeout: time.Minute, Concurrency: 1}
+		},
+	}
+	loop.Tick(context.Background())
+	if len(st.dropped) != 1 || st.dropped[0] != "gone" || st.errMsg != "" || st.copied != 0 {
+		t.Fatalf("dropped=%v err=%q copied=%d", st.dropped, st.errMsg, st.copied)
 	}
 }
