@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2814 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2815 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1724,6 +1724,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/dns/zones/{zone}/records/import", Ability: "AbilityRoot", Group: "Other", Handler: "handleImportDNSZoneRecords", Description: ""},
 	{Method: "POST", Path: "/api/v1/dns/zones/{zone}/templates/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleApplyDNSTemplate", Description: ""},
 	{Method: "GET", Path: "/api/v1/doctor/explain", Ability: "AbilityRead", Group: "Other", Handler: "handleDoctorExplain", Description: ""},
+	{Method: "GET", Path: "/api/v1/doctor/host-readiness", Ability: "AbilityRoot", Group: "Other", Handler: "handleDoctorHostReadiness", Description: "Reports host kernel settings, clock sync and OS support date, read only, root only."},
 	{Method: "GET", Path: "/api/v1/doctor/reachability", Ability: "AbilityRead", Group: "Other", Handler: "handleDoctorReachability", Description: ""},
 	{Method: "POST", Path: "/api/v1/event-webhook-deliveries/{id}/replay", Ability: "AbilityRoot", Group: "Other", Handler: "handleReplayEventWebhookDelivery", Description: ""},
 	{Method: "GET", Path: "/api/v1/event-webhook-types", Ability: "AbilityRoot", Group: "Other", Handler: "handleListEventWebhookTypes", Description: ""},

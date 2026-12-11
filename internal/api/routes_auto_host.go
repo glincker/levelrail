@@ -22,4 +22,5 @@ func (rt *Router) registerAutoHostRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/auto-host", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetAppAutoHost))
 	mux.HandleFunc("GET /api/v1/certificates/budget", rt.requireAbility(AbilityRead, rt.handleGetCertBudget))
 	mux.HandleFunc("GET /api/v1/doctor/reachability", rt.requireAbility(AbilityRead, rt.handleDoctorReachability))
+	mux.HandleFunc("GET /api/v1/doctor/host-readiness", rt.requireAbility(AbilityRoot, rt.handleDoctorHostReadiness))
 }

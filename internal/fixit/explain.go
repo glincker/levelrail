@@ -52,6 +52,8 @@ func buildExplainTable() map[string]Explanation {
 			"Set a retention rule on each listed database, or set backup.default_retention_hours in runtime settings. Nothing is deleted right away.", "", KindManual),
 		ex("fd_headroom", "The control plane or Docker is close to its open file limit.", "Past the limit, new connections and containers start failing.",
 			"Raise the limit with a systemd drop-in, using the command shown in the check.", "", KindManual),
+		ex("host_readiness", "A host kernel setting or the operating system release is below what heavy apps need.", "Search engines fail to start and file sync apps stop seeing changes.",
+			"Open the check, copy its command, run it on the host, persist it under /etc/sysctl.d, then press Re-check. The control plane never changes host settings itself.", "", KindManual),
 		ex("restore_points_disk", "Upgrade restore points use a large share of the data disk.", "A full disk stops builds, backups and the control plane.",
 			"Lower updates.restore_points_keep or updates.restore_points_max_mb in runtime settings.", "", KindManual),
 		ex("tls_min_version_low", "The minimum TLS version is below 1.2.", "Older versions have known weaknesses.",

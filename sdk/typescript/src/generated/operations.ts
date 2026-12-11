@@ -1397,6 +1397,7 @@ export const operations = {
   handleDockerHubTags: ["GET","/api/v1/dockerhub/repositories/{namespace}/{repo}/tags",0,0],
   handleDockerHubSearch: ["GET","/api/v1/dockerhub/search",0,0],
   handleDoctorExplain: ["GET","/api/v1/doctor/explain",0,0],
+  handleDoctorHostReadiness: ["GET","/api/v1/doctor/host-readiness",0,0],
   handleDoctorReachability: ["GET","/api/v1/doctor/reachability",0,0],
   handleListDomains: ["GET","/api/v1/domains",0,0],
   handleListAutomationRuns: ["GET","/api/v1/domains/automation/runs",0,0],

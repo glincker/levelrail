@@ -224,6 +224,9 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 		}
 	}
 	out := templateInstallResponse{composeDeployResponse: resp, ManagedDatabase: dbName}
+	if target == nil || target.id == "" {
+		out.HostWarnings = hostRequirementWarnings(tpl)
+	}
 	if req.Protect != nil {
 		out.Protection = rt.applyTemplateProtection(r, *req.Protect, name, dbName)
 	}

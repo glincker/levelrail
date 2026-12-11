@@ -53,11 +53,19 @@ type Manifest struct {
 	Capabilities []ManifestCapability `yaml:"capabilities" json:"capabilities,omitempty"`
 	// RequiresKernelModules names host kernel modules that must already be loaded; the container is never given SYS_MODULE to load them.
 	RequiresKernelModules []string `yaml:"requires_kernel_modules" json:"-"`
+	// HostRequirements lists kernel settings the host must meet for the app to run well; unmet ones warn at install, never block.
+	HostRequirements []HostRequirement `yaml:"host_requirements,omitempty" json:"host_requirements,omitempty"`
 	// Platforms lists the linux/<arch> pairs the images support; empty means unverified.
 	Platforms []string `yaml:"platforms,omitempty" json:"-"`
 	// RequiresGPU marks a template that reserves an NVIDIA GPU.
 	RequiresGPU bool   `yaml:"requires_gpu,omitempty" json:"-"`
 	Compose     string `yaml:"-" json:"-"`
+}
+
+// HostRequirement is one minimum a host kernel setting must meet, such as vm.max_map_count.
+type HostRequirement struct {
+	Check string `yaml:"check" json:"check"`
+	Min   int64  `yaml:"min" json:"min"`
 }
 
 // EnvPrompt is one ${KEY} placeholder the installer asks for.

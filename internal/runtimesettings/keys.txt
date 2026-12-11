@@ -630,6 +630,10 @@ docker.log_read_max_seconds
 docker.log_reader_max_age_minutes
 doctor.cert_store_min_free_mb
 doctor.fd_warn_pct
+doctor.host_eol_warn_days
+doctor.host_min_inotify_instances
+doctor.host_min_inotify_watches
+doctor.host_min_map_count
 doctor.low_memory_mb
 doctor.reachability_dialback_allow_private
 doctor.reachability_dialback_url

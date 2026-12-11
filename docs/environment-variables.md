@@ -1018,6 +1018,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DOCKER_LOG_READER_MAX_AGE_MINUTES` | [`docker.log_reader_max_age_minutes`](/runtime-settings#observability) | `60` |
 | `APP_DOCTOR_CERT_STORE_MIN_FREE_MB` | [`doctor.cert_store_min_free_mb`](/runtime-settings#observability) | `200` |
 | `APP_DOCTOR_FD_WARN_PCT` | [`doctor.fd_warn_pct`](/runtime-settings#observability) | `70` |
+| `APP_DOCTOR_HOST_EOL_WARN_DAYS` | [`doctor.host_eol_warn_days`](/runtime-settings#observability) | `90` |
+| `APP_DOCTOR_HOST_MIN_INOTIFY_INSTANCES` | [`doctor.host_min_inotify_instances`](/runtime-settings#observability) | `128` |
+| `APP_DOCTOR_HOST_MIN_INOTIFY_WATCHES` | [`doctor.host_min_inotify_watches`](/runtime-settings#observability) | `524288` |
+| `APP_DOCTOR_HOST_MIN_MAP_COUNT` | [`doctor.host_min_map_count`](/runtime-settings#observability) | `262144` |
 | `APP_DOCTOR_LOW_MEMORY_MB` | [`doctor.low_memory_mb`](/runtime-settings#observability) | `1536` |
 | `APP_ENV_CHANGE_FEED_HOURS` | [`env.change_feed.hours`](/runtime-settings#observability) | `24` |
 | `APP_ERROR_DEDUP_HOURS` | [`errors.dedup_hours`](/runtime-settings#observability) | `168` |

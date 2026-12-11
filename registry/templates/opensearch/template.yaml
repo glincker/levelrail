@@ -30,6 +30,9 @@ manifest:
         - Read the generated admin password from the app secrets, then call the API over HTTPS as the admin user from a service in the same project.
     compose_file: compose.yaml
     recommended_memory_bytes: 1610612736
+    host_requirements:
+        - check: vm.max_map_count
+          min: 262144
     env: []
     domains:
         - service: opensearch

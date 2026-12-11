@@ -809,6 +809,7 @@ var Operations = map[string]Operation{
 	"handleDockerHubTagBrowse":                 {Method: "GET", Path: "/api/v1/registries/dockerhub/tags", HasBody: false, Stream: false},
 	"handleDockerHubTags":                      {Method: "GET", Path: "/api/v1/dockerhub/repositories/{namespace}/{repo}/tags", HasBody: false, Stream: false},
 	"handleDoctorExplain":                      {Method: "GET", Path: "/api/v1/doctor/explain", HasBody: false, Stream: false},
+	"handleDoctorHostReadiness":                {Method: "GET", Path: "/api/v1/doctor/host-readiness", HasBody: false, Stream: false},
 	"handleDoctorReachability":                 {Method: "GET", Path: "/api/v1/doctor/reachability", HasBody: false, Stream: false},
 	"handleDomainActivity":                     {Method: "GET", Path: "/api/v1/domains/{domain}/activity", HasBody: false, Stream: false},
 	"handleDomainConnectReturn":                {Method: "GET", Path: "/api/v1/domains/dns/connect/return", HasBody: false, Stream: false},

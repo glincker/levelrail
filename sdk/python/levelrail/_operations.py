@@ -817,6 +817,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleDockerHubTagBrowse": Operation("GET", "/api/v1/registries/dockerhub/tags", False, False),
     "handleDockerHubTags": Operation("GET", "/api/v1/dockerhub/repositories/{namespace}/{repo}/tags", False, False),
     "handleDoctorExplain": Operation("GET", "/api/v1/doctor/explain", False, False),
+    "handleDoctorHostReadiness": Operation("GET", "/api/v1/doctor/host-readiness", False, False),
     "handleDoctorReachability": Operation("GET", "/api/v1/doctor/reachability", False, False),
     "handleDomainActivity": Operation("GET", "/api/v1/domains/{domain}/activity", False, False),
     "handleDomainConnectReturn": Operation("GET", "/api/v1/domains/dns/connect/return", False, False),
