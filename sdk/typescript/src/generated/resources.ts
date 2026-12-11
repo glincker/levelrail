@@ -853,6 +853,8 @@ export function createResources(op: Bind) {
       listAppPreviewEnvExcludes: op("handleListAppPreviewEnvExcludes"),
       /** Read-only list of the app's release snapshots (app_releases.go), newest first, plus its current binding. Requires `read`. GET /api/v1/apps/{name}/releases */
       listAppReleases: op("handleListAppReleases"),
+      /** Lists when the app's container restarted, its exit code and whether it ran out of memory. Requires `read`. GET /api/v1/apps/{name}/restarts */
+      listAppRestarts: op("handleListAppRestarts"),
       /** Returns recent schedule evaluations, newest first, including skipped freeze windows. Requires `read`. GET /api/v1/apps/{name}/schedule/history */
       listAppScheduleHistory: op("handleListAppScheduleHistory"),
       /** Network shares attached to an app (app_shares.go), with the last mount status. Requires `read`. GET /api/v1/apps/{name}/shares */

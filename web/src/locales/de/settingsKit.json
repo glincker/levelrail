@@ -212,6 +212,10 @@
       "log": "Fehler in den Logs",
       "condition": "Nicht bereit"
     },
+    "history": {
+      "title": "Neustartverlauf",
+      "unknown": "Exit-Code nicht erfasst"
+    },
     "charts": {
       "title": "Letzte 24 Stunden",
       "cpu": "CPU",

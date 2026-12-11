@@ -219,6 +219,10 @@
       "log": "Erreur dans les journaux",
       "condition": "Pas prête"
     },
+    "history": {
+      "title": "Historique des redémarrages",
+      "unknown": "Code de sortie non relevé"
+    },
     "charts": {
       "title": "Dernières 24 heures",
       "cpu": "CPU",

@@ -208,6 +208,10 @@
       "log": "ログにエラー",
       "condition": "準備できていません"
     },
+    "history": {
+      "title": "再起動の履歴",
+      "unknown": "終了コードは未取得"
+    },
     "charts": {
       "title": "過去 24 時間",
       "cpu": "CPU",

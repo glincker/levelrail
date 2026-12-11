@@ -36,11 +36,13 @@ const containerHashLen = 8
 // RestartTracker counts each container start after a container's first as a restart, since a crashloop is repeated restarts.
 type RestartTracker struct {
 	mu       sync.Mutex
-	restarts map[string][]time.Time // resourceID -> restart timestamps, oldest first
-	byName   map[string][]time.Time // container name -> restart timestamps, oldest first
-	ooms     map[string][]time.Time // resourceID -> kernel OOM kill timestamps, oldest first
-	seen     map[string]bool        // container names whose first start has already been observed
-	recorder RestartRecorder        // optional: persists each restart as a metric sample, nil in every existing test in this package
+	restarts map[string][]time.Time   // resourceID -> restart timestamps, oldest first
+	byName   map[string][]time.Time   // container name -> restart timestamps, oldest first
+	ooms     map[string][]time.Time   // resourceID -> kernel OOM kill timestamps, oldest first
+	seen     map[string]bool          // container names whose first start has already been observed
+	exits    map[string]containerExit // container name -> how it last stopped, until its next start
+	history  RestartHistory           // optional
+	recorder RestartRecorder          // optional: persists each restart as a metric sample, nil in every existing test in this package
 	logger   *slog.Logger
 }
 
@@ -51,6 +53,7 @@ func NewRestartTracker() *RestartTracker {
 		byName:   make(map[string][]time.Time),
 		ooms:     make(map[string][]time.Time),
 		seen:     make(map[string]bool),
+		exits:    make(map[string]containerExit),
 	}
 }
 
@@ -67,9 +70,16 @@ func (t *RestartTracker) WithRecorder(recorder RestartRecorder, logger *slog.Log
 // Observe records one start event for containerName, owned by resourceID, and is safe for concurrent use.
 func (t *RestartTracker) Observe(resourceID, containerName string, at time.Time) {
 	t.mu.Lock()
+	exit := t.exits[containerName]
+	delete(t.exits, containerName)
+	history := t.history
 	if !t.seen[containerName] {
 		t.seen[containerName] = true
 		t.mu.Unlock()
+		// After a control plane restart the first start looks new; a crash exit says otherwise.
+		if exit.crashed() {
+			t.recordHistory(history, resourceID, containerName, at, exit)
+		}
 		return
 	}
 	t.restarts[resourceID] = append(t.restarts[resourceID], at)
@@ -77,6 +87,7 @@ func (t *RestartTracker) Observe(resourceID, containerName string, at time.Time)
 	recorder := t.recorder
 	logger := t.logger
 	t.mu.Unlock()
+	t.recordHistory(history, resourceID, containerName, at, exit)
 
 	if recorder == nil {
 		return
@@ -97,6 +108,7 @@ func (t *RestartTracker) Forget(containerName string) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	delete(t.seen, containerName)
+	delete(t.exits, containerName)
 }
 
 // CountSince returns how many restarts resourceID has had strictly
@@ -149,6 +161,11 @@ func (t *RestartTracker) Prune(olderThan time.Time) {
 		}
 	}
 	pruneTimes(t.ooms, olderThan)
+	for name, e := range t.exits {
+		if !e.at.After(olderThan) {
+			delete(t.exits, name)
+		}
+	}
 	for id, times := range t.restarts {
 		kept := times[:0]
 		for _, ts := range times {
@@ -201,14 +218,19 @@ func (t *RestartTracker) Run(ctx context.Context, source EventSource, services S
 			if !ok {
 				return nil
 			}
-			if ev.Action != docker.EventStart && ev.Action != docker.EventOOM {
+			if ev.Action != docker.EventStart && ev.Action != docker.EventOOM && ev.Action != docker.EventDie {
 				continue
 			}
 			resourceID, ok := resolveResourceID(known, ev.ContainerName)
 			if !ok {
 				continue // not a container this tracker's known services own (someone else's container, or a service deleted since the last refresh)
 			}
+			if ev.Action == docker.EventDie {
+				t.noteExit(ev.ContainerName, ev.Time, ev.ExitCode, ev.HasExitCode)
+				continue
+			}
 			if ev.Action == docker.EventOOM {
+				t.noteOOM(ev.ContainerName, ev.Time)
 				t.ObserveOOM(resourceID, ev.Time)
 				continue
 			}

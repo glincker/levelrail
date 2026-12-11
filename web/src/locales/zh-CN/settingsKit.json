@@ -208,6 +208,10 @@
       "log": "日志中有错误",
       "condition": "未就绪"
     },
+    "history": {
+      "title": "重启历史",
+      "unknown": "未获取到退出代码"
+    },
     "charts": {
       "title": "过去 24 小时",
       "cpu": "CPU",

@@ -47,7 +47,7 @@ var completeFlagEnums = map[string][]string{
 var completeVerbKinds = buildVerbKinds(map[string][]string{
 	kindApps: {
 		"deploy", "logs", "restart", "rollback",
-		"apps get", "apps deploy", "apps wait", "apps restart", "apps stop", "apps start", "apps delete", "apps status",
+		"apps get", "apps deploy", "apps wait", "apps restart", "apps restart-history", "apps stop", "apps start", "apps delete", "apps status",
 		"apps logs", "apps rollback", "apps scale", "apps sleep", "apps diagnose", "apps metrics", "apps exec",
 		"apps settings", "apps timeline", "apps revert", "apps summary",
 		"env run", "apps scan exceptions list", "apps scan exceptions add", "apps scan exceptions remove",

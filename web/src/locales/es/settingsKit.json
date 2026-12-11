@@ -219,6 +219,10 @@
       "log": "Error en los registros",
       "condition": "No está lista"
     },
+    "history": {
+      "title": "Historial de reinicios",
+      "unknown": "Código de salida no registrado"
+    },
     "charts": {
       "title": "Últimas 24 horas",
       "cpu": "CPU",

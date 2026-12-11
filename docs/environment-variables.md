@@ -882,6 +882,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_APP_METRICS_SCRAPE_TIMEOUT` | [`app_metrics.scrape_timeout`](/runtime-settings#observability) | `5s` |
 | `APP_APP_METRICS_SCRAPE_WORKERS` | [`app_metrics.scrape_workers`](/runtime-settings#observability) | `4` |
 | `APP_CONTAINERS_INSPECT_TIMEOUT` | [`apps.containers_inspect_timeout`](/runtime-settings#observability) | `5s` |
+| `APP_RESTART_HISTORY_KEEP` | [`apps.restart_history_keep`](/runtime-settings#observability) | `50` |
 | `APP_APPS_SUMMARY_CACHE_MAX_ENTRIES` | [`apps.summary_cache_max_entries`](/runtime-settings#observability) | `500` |
 | `APP_APPS_SUMMARY_CACHE_SECONDS` | [`apps.summary_cache_seconds`](/runtime-settings#observability) | `30` |
 | `APP_APPS_SUMMARY_TIMEOUT` | [`apps.summary_timeout`](/runtime-settings#observability) | `800ms` |

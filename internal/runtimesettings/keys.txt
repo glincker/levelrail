@@ -132,6 +132,7 @@ apps.env_apply_on_set
 apps.max_replicas_per_service
 apps.resources_max_io_bps
 apps.resources_max_net_mbit
+apps.restart_history_keep
 apps.size_presets
 apps.start_after_timeout
 apps.summary_cache_max_entries

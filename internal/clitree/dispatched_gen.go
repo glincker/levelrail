@@ -717,6 +717,7 @@ var DispatchedVerbs = []string{
 	"resource-usage",
 	"resources",
 	"restart",
+	"restart-history",
 	"restart-schedule",
 	"restore",
 	"restore-app",

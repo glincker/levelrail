@@ -166,7 +166,8 @@ func (s *bootState) startAlerting() {
 	pushSender := s.pushSender
 	telemetryDB := s.telemetryDB
 	// WithRecorder also persists restarts as a container_restart_count sample for the metrics dashboard.
-	restartTracker := alerting.NewRestartTracker().WithRecorder(telemetryDB, logger)
+	restartTracker := alerting.NewRestartTracker().WithRecorder(telemetryDB, logger).
+		WithHistory(newRestartHistory(db, apiRouter.RuntimeSettings), logger)
 	s.crashBackoff(logger).SetIdleObserver(restartTracker.Forget)
 	apiRouter.SetRestartCounter(restartTracker)
 	go func() {

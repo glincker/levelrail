@@ -1466,6 +1466,7 @@ var Operations = map[string]Operation{
 	"handleListAppModels":                      {Method: "GET", Path: "/api/v1/apps/{name}/models", HasBody: false, Stream: false},
 	"handleListAppPreviewEnvExcludes":          {Method: "GET", Path: "/api/v1/apps/{name}/preview-env-exclude", HasBody: false, Stream: false},
 	"handleListAppReleases":                    {Method: "GET", Path: "/api/v1/apps/{name}/releases", HasBody: false, Stream: false},
+	"handleListAppRestarts":                    {Method: "GET", Path: "/api/v1/apps/{name}/restarts", HasBody: false, Stream: false},
 	"handleListAppScheduleHistory":             {Method: "GET", Path: "/api/v1/apps/{name}/schedule/history", HasBody: false, Stream: false},
 	"handleListAppShares":                      {Method: "GET", Path: "/api/v1/apps/{name}/shares", HasBody: false, Stream: false},
 	"handleListAppStreams":                     {Method: "GET", Path: "/api/v1/apps/{name}/streams", HasBody: false, Stream: false},

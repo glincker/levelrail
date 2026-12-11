@@ -10,6 +10,7 @@ import { HealthChecks } from './HealthChecks'
 import { HealthProbes } from './HealthProbes'
 import { HealthProblems } from './HealthProblems'
 import { HealthVerdictCard } from './HealthVerdictCard'
+import { RestartHistory } from './RestartHistory'
 import { useHealthActions } from './useHealthActions'
 import { useHealthVerdict } from './useHealthVerdict'
 import { VerdictAction, VerdictCommand } from './VerdictAction'
@@ -68,6 +69,7 @@ export function HealthPage({ app }: Readonly<{ app: AppDetail }>) {
           onEditProbe={edit}
         />
       )}
+      <RestartHistory app={app.name} />
       <HealthCharts app={app.name} asleepSince={asleepSince}>
         <HealthProbes app={app} actions={actions} onOpen={edit} />
       </HealthCharts>

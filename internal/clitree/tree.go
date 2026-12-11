@@ -54,6 +54,7 @@ var Tree = map[string]*Node{
 		"freeze":                  {Subs: map[string]*Node{"set": nil, "show": nil, "clear": nil}},
 		"protect":                 nil,
 		"expiry":                  nil,
+		"restart-history":         nil,
 		"restart-schedule":        nil,
 		"start-after":             nil,
 		"unprotect":               nil,

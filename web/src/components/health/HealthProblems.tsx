@@ -7,6 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { restartFact, type HealthVerdict } from '../../lib/healthVerdict'
 import type { AppStatus } from '../../queries/appStatus'
+import { appRestartsQueryOptions } from '../../queries/restartHistory'
 import { deployAttemptsQueryOptions } from '../../queries/deployAttempts'
 import type { AppDetail } from '../../types/appDetail'
 import type { ReconcileCondition } from '../../types/deploy'
@@ -100,6 +101,7 @@ function useProblems({
 }: Props): Problem[] {
   const { t } = useTranslation('settingsKit')
   const { data: attempts } = useQuery(deployAttemptsQueryOptions(app.name))
+  const { data: history } = useQuery(appRestartsQueryOptions(app.name))
   // Asleep and stopped are deliberate, so nothing counts as a problem.
   if (verdict.state === 'asleep' || verdict.state === 'stopped') return []
 
@@ -180,7 +182,11 @@ function useProblems({
   const restarts = restartFact({ explain, status, restartTimes })
   const looping = Boolean(explain?.crashloop || backoff)
   if (looping || restarts) {
-    const exit = attempts?.find((a) => a.exit)?.exit
+    const last = history?.[0]
+    const exit =
+      last?.exit_code === undefined
+        ? attempts?.find((a) => a.exit)?.exit
+        : { exit_code: last.exit_code, oom_killed: last.oom_killed }
     const cause = exit
       ? exit.oom_killed
         ? t('healthPage.problems.oom', { code: exit.exit_code })

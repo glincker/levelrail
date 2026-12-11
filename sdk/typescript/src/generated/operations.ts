@@ -615,6 +615,7 @@ export const operations = {
   handleGetAppRestartSchedule: ["GET","/api/v1/apps/{name}/restart-schedule",0,0],
   handleSetAppRestartSchedule: ["PUT","/api/v1/apps/{name}/restart-schedule",1,0],
   handleClearAppRestartSchedule: ["DELETE","/api/v1/apps/{name}/restart-schedule",0,0],
+  handleListAppRestarts: ["GET","/api/v1/apps/{name}/restarts",0,0],
   handleAppRestoreToNode: ["POST","/api/v1/apps/{name}/restore-to-node",1,0],
   handleResumeApp: ["POST","/api/v1/apps/{name}/resume",1,0],
   handleRevertApp: ["POST","/api/v1/apps/{name}/revert",1,0],

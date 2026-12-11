@@ -1454,12 +1454,16 @@ func (c *Client) Events(ctx context.Context) (<-chan Event, <-chan error) {
 				if action == "" || isHolderEvent(msg.Actor.Attributes) {
 					continue // not a lifecycle action a controller needs
 				}
-				select {
-				case out <- Event{
+				ev := Event{
 					Action:        action,
 					ContainerName: msg.Actor.Attributes["name"],
 					Time:          eventTime(msg),
-				}:
+				}
+				if code, err := strconv.Atoi(msg.Actor.Attributes["exitCode"]); err == nil && action == EventDie {
+					ev.ExitCode, ev.HasExitCode = code, true
+				}
+				select {
+				case out <- ev:
 				case <-ctx.Done():
 					return
 				}

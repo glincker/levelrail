@@ -1474,6 +1474,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleListAppModels": Operation("GET", "/api/v1/apps/{name}/models", False, False),
     "handleListAppPreviewEnvExcludes": Operation("GET", "/api/v1/apps/{name}/preview-env-exclude", False, False),
     "handleListAppReleases": Operation("GET", "/api/v1/apps/{name}/releases", False, False),
+    "handleListAppRestarts": Operation("GET", "/api/v1/apps/{name}/restarts", False, False),
     "handleListAppScheduleHistory": Operation("GET", "/api/v1/apps/{name}/schedule/history", False, False),
     "handleListAppShares": Operation("GET", "/api/v1/apps/{name}/shares", False, False),
     "handleListAppStreams": Operation("GET", "/api/v1/apps/{name}/streams", False, False),

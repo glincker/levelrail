@@ -219,6 +219,10 @@
       "log": "Erro nos logs",
       "condition": "Não está pronto"
     },
+    "history": {
+      "title": "Histórico de reinicializações",
+      "unknown": "Código de saída não registrado"
+    },
     "charts": {
       "title": "Últimas 24 horas",
       "cpu": "CPU",

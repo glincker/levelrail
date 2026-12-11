@@ -212,6 +212,10 @@
       "log": "Error in the logs",
       "condition": "Not ready"
     },
+    "history": {
+      "title": "Restart history",
+      "unknown": "Exit code not seen"
+    },
     "charts": {
       "title": "Last 24 hours",
       "cpu": "CPU",
