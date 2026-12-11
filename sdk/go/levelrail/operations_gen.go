@@ -174,6 +174,8 @@ var Operations = map[string]Operation{
 	"handleAddonsRollback":                     {Method: "POST", Path: "/api/v1/addons/{id}/rollback", HasBody: true, Stream: false},
 	"handleAdoptDiscovery":                     {Method: "GET", Path: "/api/v1/migration/adopt/discovery", HasBody: false, Stream: false},
 	"handleAdoptExternalDatabase":              {Method: "POST", Path: "/api/v1/external-databases/adopt", HasBody: true, Stream: false},
+	"handleAdoptFolderApply":                   {Method: "POST", Path: "/api/v1/migration/adopt/folders/apply", HasBody: true, Stream: false},
+	"handleAdoptFolderScan":                    {Method: "GET", Path: "/api/v1/migration/adopt/folders", HasBody: false, Stream: false},
 	"handleAdoptProviderMachine":               {Method: "POST", Path: "/api/v1/cloud-accounts/{id}/machines/{mid}/adopt", HasBody: true, Stream: false},
 	"handleAdoptProviderMachines":              {Method: "POST", Path: "/api/v1/cloud-accounts/{id}/machines/adopt", HasBody: true, Stream: false},
 	"handleAdvisoryRefresh":                    {Method: "POST", Path: "/api/v1/apps/{name}/advisory-refresh", HasBody: true, Stream: false},

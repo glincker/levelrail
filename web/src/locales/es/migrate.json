@@ -299,6 +299,31 @@
       "no_restart": "No tiene política de reinicio y no volverá tras reiniciar el servidor.",
       "other_platform": "Parece que {{subject}} lo gestiona y podría recrearlo o eliminarlo.",
       "engine_guess": "El motor de base de datos ({{subject}}) se deduce solo del nombre de la imagen."
+    },
+    "folders": {
+      "title": "Carpetas Compose en este servidor",
+      "intro": "Indique una carpeta con proyectos Compose. La aplicación se crea detenida y sus volúmenes se copian; los archivos y datos originales no se modifican.",
+      "path": "Carpeta en el servidor",
+      "find": "Buscar proyectos",
+      "empty": "No hay proyectos Compose en esa carpeta.",
+      "truncated": "El análisis alcanzó su límite. Indique una carpeta más concreta.",
+      "running": "Sigue en ejecución, deténgalo primero",
+      "copy": "Se copia",
+      "reuse": "Se usa en su sitio",
+      "missing": "No se encontraron datos",
+      "envNames": "Nombres de variables de entorno ({{n}}), los valores no se muestran",
+      "blockers": "Por qué no se puede incorporar",
+      "appName": "Nombre de la aplicación",
+      "reviewed": "He revisado lo que no se conservará",
+      "move": "Incorporar",
+      "moving": "Copiando datos",
+      "moved": "Creada como aplicación detenida. Revísela y después iníciela.",
+      "open": "Abrir la aplicación",
+      "status": {
+        "copied": "Copiado",
+        "missing": "No se encontraron datos",
+        "failed": "La copia falló, consulte el registro del servidor"
+      }
     }
   },
   "start": {

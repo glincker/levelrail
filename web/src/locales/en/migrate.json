@@ -299,6 +299,31 @@
       "no_restart": "It has no restart policy and will not come back after a reboot.",
       "other_platform": "{{subject}} appears to manage it and may recreate or remove it.",
       "engine_guess": "The database engine ({{subject}}) is inferred from the image name only."
+    },
+    "folders": {
+      "title": "Compose folders on this server",
+      "intro": "Point at a folder of compose projects. An app is created stopped and its volumes are copied; the original files and data are not changed.",
+      "path": "Folder on the server",
+      "find": "Find projects",
+      "empty": "No compose projects in that folder.",
+      "truncated": "The scan stopped at its size limit. Point at a narrower folder.",
+      "running": "Still running, stop it first",
+      "copy": "Copied",
+      "reuse": "Used in place",
+      "missing": "No data found",
+      "envNames": "Environment variable names ({{n}}), values are not shown",
+      "blockers": "Why it cannot be moved in",
+      "appName": "App name",
+      "reviewed": "I reviewed what will not carry over",
+      "move": "Move in",
+      "moving": "Copying data",
+      "moved": "Created as a stopped app. Check it, then start it.",
+      "open": "Open the app",
+      "status": {
+        "copied": "Copied",
+        "missing": "No data found",
+        "failed": "Copy failed, see the server log"
+      }
     }
   },
   "start": {

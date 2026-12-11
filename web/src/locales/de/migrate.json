@@ -299,6 +299,31 @@
       "no_restart": "Er hat keine Neustartregel und startet nach einem Reboot nicht.",
       "other_platform": "{{subject}} scheint ihn zu verwalten und könnte ihn neu anlegen oder entfernen.",
       "engine_guess": "Die Datenbank-Engine ({{subject}}) wird nur aus dem Image-Namen abgeleitet."
+    },
+    "folders": {
+      "title": "Compose-Ordner auf diesem Server",
+      "intro": "Wählen Sie einen Ordner mit Compose-Projekten. Die App wird gestoppt angelegt und ihre Volumes werden kopiert; die Originaldateien und Daten bleiben unverändert.",
+      "path": "Ordner auf dem Server",
+      "find": "Projekte suchen",
+      "empty": "Keine Compose-Projekte in diesem Ordner.",
+      "truncated": "Die Suche hat ihr Größenlimit erreicht. Wählen Sie einen engeren Ordner.",
+      "running": "Läuft noch, zuerst stoppen",
+      "copy": "Wird kopiert",
+      "reuse": "Bleibt am Ort",
+      "missing": "Keine Daten gefunden",
+      "envNames": "Namen der Umgebungsvariablen ({{n}}), Werte werden nicht angezeigt",
+      "blockers": "Warum es nicht übernommen werden kann",
+      "appName": "App-Name",
+      "reviewed": "Ich habe geprüft, was nicht übernommen wird",
+      "move": "Übernehmen",
+      "moving": "Daten werden kopiert",
+      "moved": "Als gestoppte App angelegt. Prüfen und dann starten.",
+      "open": "App öffnen",
+      "status": {
+        "copied": "Kopiert",
+        "missing": "Keine Daten gefunden",
+        "failed": "Kopieren fehlgeschlagen, siehe Serverprotokoll"
+      }
     }
   },
   "start": {

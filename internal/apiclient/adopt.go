@@ -1,6 +1,10 @@
 package apiclient
 
-import "context"
+import (
+	"context"
+	"net/http"
+	"net/url"
+)
 
 // AdoptNote is one coded finding about a discovered workload.
 type AdoptNote struct {
@@ -82,4 +86,71 @@ type AdoptReport struct {
 func (c *Client) AdoptDiscovery(ctx context.Context) (AdoptReport, error) {
 	// ref: e8b4dcc19b6b
 	return getJSON[AdoptReport](ctx, c, "/api/v1/migration/adopt/discovery")
+}
+
+// AdoptFolderVolume is data a folder project uses: copied, or reused in place.
+type AdoptFolderVolume struct {
+	Service string `json:"service"`
+	Kind    string `json:"kind"`
+	Source  string `json:"source"`
+	Dest    string `json:"dest,omitempty"`
+	Target  string `json:"target"`
+	Missing bool   `json:"missing,omitempty"`
+}
+
+// AdoptFolderProject is one compose project found in a folder.
+type AdoptFolderProject struct {
+	Name     string `json:"name"`
+	AppName  string `json:"app_name"`
+	Path     string `json:"path"`
+	File     string `json:"compose_file"`
+	Services []struct {
+		Name  string `json:"name"`
+		Image string `json:"image"`
+	} `json:"services"`
+	Volumes  []AdoptFolderVolume `json:"volumes"`
+	Env      []AdoptEnvName      `json:"env"`
+	Warnings []AdoptNote         `json:"warnings"`
+	Blockers []AdoptNote         `json:"blockers"`
+	Running  bool                `json:"running"`
+}
+
+// AdoptFolderScan is the compose projects under a folder on the server.
+type AdoptFolderScan struct {
+	Root      string               `json:"root"`
+	Projects  []AdoptFolderProject `json:"projects"`
+	Truncated bool                 `json:"truncated"`
+}
+
+// AdoptFolderApply asks to move one project in. Confirm acknowledges the preview.
+type AdoptFolderApply struct {
+	Path    string `json:"path"`
+	Project string `json:"project"`
+	Name    string `json:"name,omitempty"`
+	Confirm bool   `json:"confirm"`
+}
+
+// AdoptFolderResult is the stopped app that was created and what was copied.
+type AdoptFolderResult struct {
+	App      string   `json:"app"`
+	Services []string `json:"services"`
+	Volumes  []struct {
+		Source string `json:"source"`
+		Dest   string `json:"dest"`
+		Status string `json:"status"`
+		Error  string `json:"error,omitempty"`
+	} `json:"volumes"`
+	Warnings []AdoptNote `json:"warnings"`
+}
+
+// AdoptFolders calls GET /api/v1/migration/adopt/folders.
+func (c *Client) AdoptFolders(ctx context.Context, path string) (AdoptFolderScan, error) {
+	return getJSON[AdoptFolderScan](ctx, c, "/api/v1/migration/adopt/folders?"+url.Values{"path": {path}}.Encode())
+}
+
+// ApplyAdoptFolder calls POST /api/v1/migration/adopt/folders/apply.
+func (c *Client) ApplyAdoptFolder(ctx context.Context, req AdoptFolderApply) (AdoptFolderResult, error) {
+	var out AdoptFolderResult
+	err := c.do(ctx, http.MethodPost, "/api/v1/migration/adopt/folders/apply", req, &out)
+	return out, err
 }
