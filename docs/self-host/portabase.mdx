@@ -1,0 +1,71 @@
+---
+title: "Self-host Portabase with Docker"
+sidebarTitle: "Portabase"
+description: "Schedules database backups and restores through agents you run next to each database. Runs the dashboard with its own PostgreSQL. The first account to sign up becomes the admin."
+"og:url": "https://docs.levelrail.com/self-host/portabase"
+---
+
+Schedules database backups and restores through agents you run next to each database. Runs the dashboard with its own PostgreSQL. The first account to sign up becomes the admin.
+
+This page describes the Levelrail template for Portabase (Backups). It deploys the services below as one Docker Compose app on your own server. Project site: https://portabase.io/docs.
+
+Recommended memory: about 1024 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `db` | `postgres:17.12-alpine` | none | `db -&#62; /var/lib/postgresql/data` |
+| `portabase` | `portabase/portabase:1.37.1` | 80 | `data -&#62; /data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `db` | `POSTGRES_DB` | Preset in the template |
+| `db` | `POSTGRES_PASSWORD` | Generated at deploy |
+| `db` | `POSTGRES_USER` | Preset in the template |
+| `portabase` | `DATABASE_URL` | Generated at deploy |
+| `portabase` | `PROJECT_SECRET` | Generated at deploy |
+| `portabase` | `PROJECT_URL` | Preset in the template |
+| `portabase` | `TZ` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`db`, `portabase`): DATABASE_URL, PROJECT_SECRET, POSTGRES_PASSWORD.
+- Stores data in named volumes (`db`, `portabase`): data, db.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Portabase with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Portabase. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy portabase --name my-portabase
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Backups templates
+
+- [Backrest](/self-host/backrest)
+- [rclone](/self-host/rclone)
+
+All templates are listed in the [self-host gallery](/self-host).

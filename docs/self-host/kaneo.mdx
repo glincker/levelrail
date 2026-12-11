@@ -1,0 +1,74 @@
+---
+title: "Self-host Kaneo with Docker"
+sidebarTitle: "Kaneo"
+description: "Project management with boards, lists and Gantt charts. Runs the app with its own PostgreSQL. Create the first account on the sign up page."
+"og:url": "https://docs.levelrail.com/self-host/kaneo"
+---
+
+Project management with boards, lists and Gantt charts. Runs the app with its own PostgreSQL. Create the first account on the sign up page.
+
+This page describes the Levelrail template for Kaneo (Productivity). It deploys the services below as one Docker Compose app on your own server. Project site: https://kaneo.app/docs/core.
+
+Recommended memory: about 512 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `db` | `postgres:17.12-alpine` | none | `db -&#62; /var/lib/postgresql/data` |
+| `kaneo` | `ghcr.io/usekaneo/kaneo:2.52.0` | 5173 | none |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `db` | `POSTGRES_DB` | Preset in the template |
+| `db` | `POSTGRES_PASSWORD` | Generated at deploy |
+| `db` | `POSTGRES_USER` | Preset in the template |
+| `kaneo` | `AUTH_SECRET` | Generated at deploy |
+| `kaneo` | `DATABASE_URL` | Generated at deploy |
+| `kaneo` | `DISABLE_GUEST_ACCESS` | Preset in the template |
+| `kaneo` | `KANEO_CLIENT_URL` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`db`, `kaneo`): AUTH_SECRET, DATABASE_URL, POSTGRES_PASSWORD.
+- Stores data in named volumes (`db`): db.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Kaneo with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Kaneo. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy kaneo --name my-kaneo
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Productivity templates
+
+- [AFFiNE](/self-host/affine)
+- [AppFlowy](/self-host/appflowy)
+- [ArchiveBox](/self-host/archivebox)
+- [Baby Buddy](/self-host/babybuddy)
+- [Baikal](/self-host/baikal)
+
+All templates are listed in the [self-host gallery](/self-host).

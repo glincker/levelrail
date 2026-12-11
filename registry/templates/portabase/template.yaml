@@ -1,0 +1,61 @@
+id: portabase
+name: Portabase
+slogan: Schedules database backups and restores through agents you run next to each database. Runs the dashboard with its own PostgreSQL. The first account to sign up becomes the admin.
+description: Schedules database backups and restores through agents you run next to each database. Runs the dashboard with its own PostgreSQL. The first account to sign up becomes the admin.
+category: Backups
+documentation_url: https://portabase.io/docs
+recommended_memory_bytes: 1073741824
+requires_gpu: false
+manifest:
+    id: portabase
+    name: Portabase
+    description: Schedules database backups and restores through agents you run next to each database. Runs the dashboard with its own PostgreSQL. The first account to sign up becomes the admin.
+    icon: archive
+    category: Backups
+    documentation_url: https://portabase.io/docs
+    source_repo: https://github.com/Portabase/portabase
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/Portabase/portabase/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Register right after install. The first account becomes the admin.
+        - Install an agent next to each database you want to back up.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 1073741824
+    env:
+        - key: TZ
+          label: Time zone
+          description: IANA time zone for schedules and logs.
+          default: Etc/UTC
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: portabase
+          port: 80
+          description: Public address of Portabase.
+    healthcheck:
+        service: portabase
+        port: 80
+        path: /api/health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

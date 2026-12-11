@@ -1,0 +1,32 @@
+id: libredesk
+name: Libredesk
+description: A customer support desk with a shared inbox, live chat and automations. Runs the app with its own PostgreSQL and Redis. Sign in as System with the password you set.
+icon: chat-circle
+category: Communication
+documentation_url: https://docs.libredesk.io
+source_repo: https://github.com/abhinavxd/libredesk
+license: AGPL-3.0-only
+license_class: network-copyleft
+license_url: https://github.com/abhinavxd/libredesk/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Sign in with the email System and the admin password you set at install.
+  - Set the root URL to your public address under Admin, General.
+env:
+  - key: ADMIN_PASSWORD
+    label: Admin password
+    description: 10 to 72 characters with an uppercase letter, a lowercase letter, a number and a symbol. Used on first start only.
+    required: true
+    secret: true
+domains:
+  - service: libredesk
+    port: 9000
+    description: Public address of Libredesk.
+healthcheck:
+  service: libredesk
+  port: 9000
+  path: /health
