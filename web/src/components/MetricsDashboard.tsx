@@ -73,7 +73,7 @@ interface ChartGroupConfig {
 const CHART_GROUPS: ChartGroupConfig[] = [
   {
     titleKey: 'cpu',
-    unit: 'percent',
+    unit: 'cpu',
     primary: {
       metric: 'cpu_percent',
       label: 'CPU',

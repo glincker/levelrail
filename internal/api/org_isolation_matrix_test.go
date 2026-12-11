@@ -202,7 +202,7 @@ apps-metrics apps-summary archives assets audit-log backup-targets backups bench
 build-limits builds cdn certificates changelog ci cleanup cloud cloud-accounts clusters compliance compose connections control-plane costs dashboards database-catalog
 database-engines database-migrations database-versions databases deploy-policies deploy-targets deployments deploys diagnose dns dockerhub doctor domains
 environments event-webhook-deliveries event-webhook-types event-webhooks export external-databases field-descriptors firewall
-firewall-rules fixes flags forgejo-app frameworks function-invocations function-kv functions git git-connections
+firewall-rules fixes flags forgejo-app frameworks function-invocations function-kv functions git git-connections github-connect
 git-providers git-sources gitea-app github-app gitlab-app go-live gpus health-presets hub iac iam images import imports inbox incidents ingress
 instance integrations invites jobs loadbalancers local-mode log-archive log-drains logs mail maintenance mcp me mesh migration migrations
 mobile model-cache model-catalog model-endpoints models monitors network network-shares node-drains node-moves node-pools

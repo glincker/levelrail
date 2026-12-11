@@ -111,7 +111,8 @@ function ChartCard({
   const title = t(`charts.${def.titleKey}`)
   const spanMs = range.to.getTime() - range.from.getTime()
   const domain = useMemo(() => {
-    if (def.unit !== 'percent' && def.unit !== 'bytes') return undefined
+    if (def.unit !== 'percent' && def.unit !== 'cpu' && def.unit !== 'bytes')
+      return undefined
     const vals = rows.flatMap((r) =>
       def.series.flatMap((_, i) =>
         shown.has(i) && r[`s${i}`] !== undefined ? [r[`s${i}`] as number] : [],

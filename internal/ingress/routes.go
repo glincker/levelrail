@@ -772,6 +772,10 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		cfg.Apps.HTTP.GracePeriod = opts.Hardening.GracePeriod.String()
 	}
 
+	if opts.Hardening != nil {
+		cfg.reloadDrain = opts.Hardening.ReloadDrain
+	}
+
 	cfg.Admin = newAdminConfig(opts.AdminListen)
 	switch {
 	case opts.CertStorage != nil:

@@ -486,7 +486,7 @@ If Vault is unreachable, not configured, or the secret/field doesn't exist, the 
 
 ### Procfile and app.json at deploy
 
-A repo with a `Procfile` and no app spec (`app.yaml`, `app.yml`, `deploy.yaml`, `deploy.yml`) is translated at deploy time. A repo that has an app spec is never touched. The offline `import config` command uses the same rules, so you can preview the result first.
+A repo with a `Procfile` and no app spec (`app.yaml`, `app.yml`, `deploy.yaml`, `deploy.yml`) is translated at deploy time. A repo that has an app spec is never touched. This applies to a git-connected app that has not deployed yet and has no additional services or databases on its git source; an app already deployed keeps its single service. The offline `import config` command uses the same rules, so you can preview the result first.
 
 ```text
 web: bundle exec puma

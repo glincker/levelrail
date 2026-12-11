@@ -116,7 +116,7 @@ func (rt *Router) pipelineForge(ctx context.Context, app string) *forge {
 	if err != nil || !gs.ReportStatus {
 		return nil
 	}
-	f, err := rt.resolveForge(ctx, gs.RepoURL, gs.ConnectionID)
+	f, err := rt.resolveForge(ctx, gs)
 	if err != nil || f.kind != forgeGitHub {
 		return nil
 	}

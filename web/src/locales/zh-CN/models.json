@@ -348,5 +348,26 @@
         "body": "请查看服务器自身的日志，待其恢复正常后再重新检查。"
       }
     }
+  },
+  "appCard": {
+    "title": "AI 模型",
+    "empty": "尚未连接模型。连接后，应用会以环境变量方式获得模型地址、名称和密钥。",
+    "attachLabel": "连接模型",
+    "choose": "选择模型",
+    "prefixLabel": "环境变量前缀",
+    "attach": "连接",
+    "attaching": "正在连接...",
+    "attached": "模型已连接。",
+    "attachedDescription": "应用将在下次容器启动时获得 {{vars}}。",
+    "attachFailed": "无法连接模型。",
+    "hint": "添加 <PREFIX>_BASE_URL、<PREFIX>_NAME 和 <PREFIX>_API_KEY。密钥以机密形式保存，永远不会显示。",
+    "noModels": "没有其他可连接的模型。请在 AI 模型页面部署一个。",
+    "noAccess": "你没有连接模型的权限。",
+    "detach": "断开连接",
+    "detaching": "正在断开...",
+    "detachTitle": "断开此模型？",
+    "detachDescription": "应用在下次容器启动时将不再获得 {{model}} 的环境变量，其密钥会被吊销。",
+    "detached": "模型已断开连接。",
+    "detachFailed": "无法断开模型。"
   }
 }

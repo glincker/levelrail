@@ -252,9 +252,9 @@ func (rt *Router) refreshGitConn(ctx context.Context, conn store.GitConnection, 
 			return rt.readGitOAuthState(ctx, rt.gitConnSecrets, conn.SecretsKey, gitConnAccessTokenKey, gitConnRefreshTokenKey, gitConnTokenExpiresKey)
 		},
 		exchange: func(ctx context.Context, refresh string) (gitOAuthTokens, error) {
-			secret, err := rt.gitConnSecrets.Resolve(ctx, conn.SecretsKey, adapter.secretKey)
+			secret, err := rt.gitClientSecret(ctx, adapter, conn)
 			if err != nil {
-				return gitOAuthTokens{}, fmt.Errorf("resolve client secret: %w", err)
+				return gitOAuthTokens{}, err
 			}
 			return adapter.refresh(ctx, conn, secret, refresh)
 		},
@@ -316,6 +316,9 @@ func (rt *Router) SweepGitOAuth(ctx context.Context, now time.Time) {
 }
 
 func gitAuthorizePath(c store.GitConnection) string {
+	if c.Provider == gitProviderGitHub {
+		return "" // device flow: sign in again from the GitHub settings page
+	}
 	return "/api/v1/" + c.Provider + "-app/connect?connection_id=" + url.QueryEscape(c.ID)
 }
 

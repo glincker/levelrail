@@ -63,7 +63,7 @@ describe('AppScalePanel', () => {
       </QueryClientProvider>,
     )
     expect(screen.getByText('512 MiB')).toBeTruthy()
-    expect(screen.getByText('42%')).toBeTruthy()
+    expect(screen.getByText('42.0%')).toBeTruthy()
     expect(screen.getByText('Replica 2')).toBeTruthy()
     expect(screen.getByText('Unhealthy')).toBeTruthy()
     expect(screen.getByText(/same server/)).toBeTruthy()

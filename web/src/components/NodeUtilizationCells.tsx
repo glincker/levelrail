@@ -8,12 +8,7 @@ import { Progress } from '@/components/ui/progress'
 // Memory, Disk), all reading one shared NodeResourceUsage row so
 // routes/nodes/index.tsx only has to look the row up once per node. Kept
 // as one file rather than three since none is useful without the others
-// and they share formatPercent/UsageBar below.
-
-function formatPercent(value?: number): string {
-  if (value === undefined) return '-'
-  return `${value.toFixed(1)}%`
-}
+// and they share UsageBar below.
 
 // UsageBar is deliberately not color-thresholded (amber/destructive):
 // this component has no access to this project's real alert thresholds
@@ -52,7 +47,7 @@ export function NodeCPUCell({ usage }: { usage?: NodeResourceUsage }) {
     <div className="min-w-0 space-y-1">
       <HostCPULine usage={usage} />
       <span className="block truncate text-xs text-muted-foreground tabular-nums">
-        CPU {formatPercent(usage.cpu_percent)}
+        CPU {formatCpuPercent(usage.cpu_percent)}
       </span>
       <UsageBar value={usage.cpu_percent} />
     </div>

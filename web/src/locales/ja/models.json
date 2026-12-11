@@ -348,5 +348,26 @@
         "body": "サーバー自身のログを確認し、正常になってから、再確認してください。"
       }
     }
+  },
+  "appCard": {
+    "title": "AIモデル",
+    "empty": "接続されたモデルはありません。接続すると、アドレス、名前、キーが環境変数としてアプリに渡されます。",
+    "attachLabel": "モデルを接続",
+    "choose": "モデルを選択",
+    "prefixLabel": "環境変数の接頭辞",
+    "attach": "接続",
+    "attaching": "接続中...",
+    "attached": "モデルを接続しました。",
+    "attachedDescription": "次回のコンテナ起動時に {{vars}} がアプリに渡されます。",
+    "attachFailed": "モデルを接続できませんでした。",
+    "hint": "<PREFIX>_BASE_URL、<PREFIX>_NAME、<PREFIX>_API_KEY を追加します。キーはシークレットとして保存され、表示されません。",
+    "noModels": "接続できるモデルが他にありません。AIモデルのページからデプロイしてください。",
+    "noAccess": "モデルを接続する権限がありません。",
+    "detach": "接続を解除",
+    "detaching": "解除中...",
+    "detachTitle": "このモデルの接続を解除しますか？",
+    "detachDescription": "次回のコンテナ起動から {{model}} の環境変数は渡されなくなり、キーは失効します。",
+    "detached": "モデルの接続を解除しました。",
+    "detachFailed": "モデルの接続を解除できませんでした。"
   }
 }

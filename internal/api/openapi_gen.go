@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2735 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2743 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -406,6 +406,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/maintenance", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleClearAppMaintenance", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/maintenance", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppMaintenance", Description: "Maintenance mode: GET is AbilityRead, matching the auth routes' own passive-visibility tier. PUT/DELETE are AbilityDeploy, not AbilityRoot: this changes an app's runtime routing behavior, the same \"app lifecycle\" tier POST .../stop and .../start already use, not a credential-bearing change like basic auth."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/maintenance", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppMaintenance", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/models", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppModels", Description: "Lists the models attached to an app."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/models", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAttachAppModel", Description: "Attaches a model to an app with its own key."},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/models/{model}", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDetachAppModel", Description: "Detaches a model from an app and revokes its key."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/move", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStartMove", Description: "Starts a verified move: stage on the target, wait for readiness, then stop the source (or for stateful resources: stop, copy volumes, start on the target), rolling back when the target never becomes ready."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/move-with-volumes", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleMoveAppWithVolumes", Description: "move-with-volumes: the same AbilityRoot tier as the plain node move above, since this both changes placement and does an in-place, full-overwrite restore of every named volume onto the destination node (the same risk class POST .../volumes/{volume}/restore already sits behind). The two GETs are AbilityRead, matching every other history listing in this file."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/moves", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppVolumeMoves", Description: ""},
@@ -1053,7 +1056,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/github-app", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGetGitHubAppStatus", Description: ""},
 	{Method: "GET", Path: "/api/v1/github-app/callback", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGitHubAppCallback", Description: ""},
 	{Method: "GET", Path: "/api/v1/github-app/installations", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleListGitHubAppInstallations", Description: ""},
+	{Method: "POST", Path: "/api/v1/github-app/installations", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleConnectGitHubAppInstallation", Description: "Connects an installation an operator confirmed."},
 	{Method: "DELETE", Path: "/api/v1/github-app/installations/{id}", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleDeleteGitHubAppInstallation", Description: ""},
+	{Method: "GET", Path: "/api/v1/github-app/installations/{id}/preview", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handlePreviewGitHubAppInstallation", Description: "Names the account behind an installation id."},
 	{Method: "GET", Path: "/api/v1/github-app/installed", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGitHubAppInstalled", Description: ""},
 	{Method: "PUT", Path: "/api/v1/github-app/manual", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleConnectGitHubAppManually", Description: ""},
 	{Method: "GET", Path: "/api/v1/github-app/register/preview", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGetGitHubAppManifestPreview", Description: ""},
@@ -1801,6 +1806,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/git-sources/preview", Ability: "AbilityWrite", Group: "Other", Handler: "handlePreviewRepo", Description: ""},
 	{Method: "GET", Path: "/api/v1/gitea-app/callback", Ability: "AbilityRoot", Group: "Other", Handler: "handleGitConnectCallback", Description: "Returns the handler of GET /api/v1/{provider}-app/callback."},
 	{Method: "GET", Path: "/api/v1/gitea-app/connect", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartGitConnect", Description: "Returns the handler of GET /api/v1/{provider}-app/connect: the redirect into the provider's OAuth2 authorization page for one connection."},
+	{Method: "GET", Path: "/api/v1/github-connect", Ability: "AbilityRoot", Group: "Other", Handler: "handleGitHubConnectStatus", Description: "Quick connect: device flow sign in to a shared public GitHub App, so a server needs no App key. AbilityRoot, like every other connection write."},
+	{Method: "POST", Path: "/api/v1/github-connect/poll", Ability: "AbilityRoot", Group: "Other", Handler: "handleGitHubConnectPoll", Description: "Checks a started sign in, asking GitHub at most once per interval."},
+	{Method: "POST", Path: "/api/v1/github-connect/start", Ability: "AbilityRoot", Group: "Other", Handler: "handleGitHubConnectStart", Description: "Starts a GitHub sign in and returns the code to type on GitHub."},
 	{Method: "GET", Path: "/api/v1/go-live/status", Ability: "AbilityRead", Group: "Other", Handler: "handleLiveBadges", Description: ""},
 	{Method: "GET", Path: "/api/v1/health-presets", Ability: "AbilityRead", Group: "Other", Handler: "handleGetHealthPresets", Description: ""},
 	{Method: "GET", Path: "/api/v1/heartbeat/{token}", Ability: "Public", Group: "Other", Handler: "handleHeartbeatPing", Description: "Heartbeat ping for a cron monitor, authenticated only by the secret token in the path. Answers 204 or a uniform 404."},

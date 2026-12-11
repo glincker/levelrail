@@ -56,7 +56,7 @@ func printCPHealth(out io.Writer, h apiclient.CPHealth) {
 	}
 	_, _ = fmt.Fprintf(out, "streams:     %d of %d\n", h.Streams.Active, h.Streams.Cap)
 	fp := h.Footprint
-	_, _ = fmt.Fprintf(out, "footprint:   rss %d MiB, %d threads, cpu %.1f%%, metrics db %d MiB, memory limit %d MiB (%s)\n", fp.RSSBytes>>20, fp.Threads, fp.CPUPercent, fp.TelemetryBytes>>20, fp.MemoryLimit.LimitBytes>>20, fp.MemoryLimit.Source)
+	_, _ = fmt.Fprintf(out, "footprint:   rss %d MiB, %d threads, cpu %s, metrics db %d MiB, memory limit %d MiB (%s)\n", fp.RSSBytes>>20, fp.Threads, footprint.FormatCPUPercent(fp.CPUPercent), fp.TelemetryBytes>>20, fp.MemoryLimit.LimitBytes>>20, fp.MemoryLimit.Source)
 	printIdleFootprint(out, h.Idle)
 	for _, l := range fp.Loops {
 		_, _ = fmt.Fprintf(out, "  loop %-28s every %6.0fs runs %-6d last %6.1f ms cost %.3f%%\n", l.Name, l.IntervalSecs, l.Runs, l.LastDuration, l.CostPercent)
@@ -81,8 +81,8 @@ func printIdleFootprint(out io.Writer, a footprint.Assessment) {
 	if a.Status == "" {
 		return
 	}
-	_, _ = fmt.Fprintf(out, "idle:        %s (%s), rss %d MiB, cpu %.2f%% over %.0f s, %d goroutines, %d open fds\n",
-		a.Status, a.Platform, a.Current.RSSBytes>>20, a.Current.CPUPercent, a.Current.CPUWindowSeconds, a.Current.Goroutines, a.Current.OpenFDs)
+	_, _ = fmt.Fprintf(out, "idle:        %s (%s), rss %d MiB, cpu %s over %.0f s, %d goroutines, %d open fds\n",
+		a.Status, a.Platform, a.Current.RSSBytes>>20, footprint.FormatCPUPercent(a.Current.CPUPercent), a.Current.CPUWindowSeconds, a.Current.Goroutines, a.Current.OpenFDs)
 	if a.Detail != "" {
 		_, _ = fmt.Fprintf(out, "  %s\n", a.Detail)
 	}

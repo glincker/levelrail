@@ -1281,5 +1281,54 @@
     "table": {
       "failing": "失敗 ({{streak}})"
     }
+  },
+  "githubConnect": {
+    "confirm": {
+      "title": "{{account}} を接続しますか?",
+      "body": "自分が管理するアカウントのみ接続してください。",
+      "connect": "接続",
+      "dismiss": "閉じる",
+      "connected": "{{account}} を接続しました。"
+    },
+    "recommended": "推奨",
+    "app": {
+      "title": "自分の GitHub App",
+      "body": "すべてのリポジトリ、プッシュでデプロイ。",
+      "manual": "手動で接続",
+      "add": "GitHub App を追加"
+    },
+    "appLabel": "アプリ",
+    "createApp": "先にアプリを作成",
+    "token": {
+      "title": "アクセストークン",
+      "body": "非公開リポジトリ 1 つをトークンで接続。",
+      "action": "リポジトリを追加"
+    },
+    "key": {
+      "title": "デプロイキー",
+      "body": "アプリ 1 つに、リポジトリの SSH キー 1 つ。",
+      "action": "キーを設定"
+    },
+    "actions": {
+      "title": "GitHub Actions",
+      "body": "プッシュでワークフローがデプロイ。保存する秘密情報は不要。",
+      "action": "ワークフローを設定"
+    },
+    "quick": {
+      "title": "GitHub でサインイン",
+      "body": "App の登録は不要です。GitHub でワンタイムコードを入力します。",
+      "repos": "リポジトリを選ぶ",
+      "signIn": "サインイン",
+      "code": "あなたのコード",
+      "enter": "GitHub でコードを入力",
+      "waiting": "GitHub を待っています...",
+      "expired": "コードの期限が切れました。もう一度サインインしてください。",
+      "denied": "GitHub でサインインがキャンセルされました。",
+      "connected": "接続済み",
+      "signInAgain": "もう一度サインイン",
+      "disconnect": "接続を解除",
+      "disconnectTitle": "{{account}} の接続を解除しますか？",
+      "disconnectEffect": "このアカウントから選んだアプリは、再度サインインするまでクローンできません。"
+    }
   }
 }

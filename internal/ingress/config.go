@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
+	"time"
 )
 
 // Config is the root of a Caddy JSON config document
@@ -46,6 +47,8 @@ type Config struct {
 	// ownedPorts are ports bound through inherited sockets, which listenPortsOf
 	// cannot read from an fd address.
 	ownedPorts []int
+	// reloadDrain is how long a load waits for just accepted connections.
+	reloadDrain time.Duration
 }
 
 // AdminConfig configures Caddy's admin API endpoint. Leaving Listen empty
@@ -117,6 +120,8 @@ type HTTPApp struct {
 type Server struct {
 	Listen []string `json:"listen,omitempty"`
 	Routes []Route  `json:"routes,omitempty"`
+	// ListenerWrappers is set by Apply only, see withHandoff.
+	ListenerWrappers []map[string]string `json:"listener_wrappers,omitempty"`
 
 	// AutomaticHTTPS controls Caddy's automatic-HTTPS behavior for this
 	// server specifically. This spike disables the HTTP->HTTPS redirect

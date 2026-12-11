@@ -67,7 +67,7 @@ interface NodeChartGroupConfig {
 const NODE_CHART_GROUPS: NodeChartGroupConfig[] = [
   {
     title: 'CPU',
-    unit: 'percent',
+    unit: 'cpu',
     primary: { metric: 'cpu_percent', label: 'CPU', color: chartSlot.cpu },
   },
   {

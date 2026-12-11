@@ -167,6 +167,8 @@ func (rt *Router) connectionRepoFetch(c store.GitConnection) repolist.FetchFunc 
 			}
 		case gitProviderAzureDevOps:
 			repos, res, err = rt.azureDevOpsRepos(ctx, conn, token)
+		case gitProviderGitHub:
+			repos, res, err = rt.githubDeviceRepos(ctx, conn, token)
 		default:
 			var list []giteaapp.Repo
 			list, res, err = rt.giteaAppClient.ListRepos(ctx, conn.InstanceURL, token, rt.repoListOptions())

@@ -58,6 +58,7 @@ const COST_ROWS = 5
 const NO_FILTER = { q: '', kind: '', tags: [] } as const
 
 function unitFor(metric: string): ChartUnit {
+  if (metric.endsWith('cpu_percent')) return 'cpu'
   if (metric.endsWith('_percent')) return 'percent'
   if (metric.endsWith('_bytes')) return 'bytes'
   if (metric.endsWith('_seconds')) return 'seconds'

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -150,7 +151,7 @@ func nodeResourceUsageNotice(node store.Node, overCPU bool, cpuPercent, cpuThres
 
 	var parts []string
 	if overCPU {
-		parts = append(parts, fmt.Sprintf("CPU %.1f%% used (threshold %.1f%%)", cpuPercent, cpuThreshold))
+		parts = append(parts, fmt.Sprintf("CPU %s used (threshold %.1f%%)", footprint.FormatCPUPercent(cpuPercent), cpuThreshold))
 	}
 	if overMem {
 		const gib = 1 << 30

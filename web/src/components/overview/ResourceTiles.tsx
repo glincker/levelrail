@@ -3,6 +3,7 @@ import { CpuGlassIcon, MemoryStickGlassIcon } from '@thesvg/ui-react'
 import { InfoTip, SkeletonTile, Sparkline } from '@/components/kit'
 import { formatBytes } from '../../lib/format'
 import { usageRatio, type ResourceReading } from './useResourceReading'
+import { formatCpuPercent } from '../../lib/cpuAlerts'
 
 function Bar({ ratio, label }: { ratio: number; label: string }) {
   const high = ratio >= 0.9
@@ -83,7 +84,7 @@ export function ResourceTiles({ reading }: { reading: ResourceReading }) {
       <ResourceTile
         label="CPU"
         icon={<CpuGlassIcon className="size-5" />}
-        value={cpuNow === null ? 'n/a' : `${cpuNow.toFixed(1)}%`}
+        value={cpuNow === null ? 'n/a' : formatCpuPercent(cpuNow)}
         context={cores > 0 ? `of ${cores} CPU limit` : 'no CPU limit set'}
         ratio={cpuRatio}
         series={reading.cpuSeries}

@@ -1284,5 +1284,54 @@
     "table": {
       "failing": "Fehlgeschlagen ({{streak}})"
     }
+  },
+  "githubConnect": {
+    "confirm": {
+      "title": "{{account}} verbinden?",
+      "body": "Verbinde nur ein Konto, das du selbst kontrollierst.",
+      "connect": "Verbinden",
+      "dismiss": "Verwerfen",
+      "connected": "{{account}} verbunden."
+    },
+    "recommended": "Empfohlen",
+    "app": {
+      "title": "Eigene GitHub App",
+      "body": "Alle Repositorys, Deployment bei jedem Push.",
+      "manual": "Manuell verbinden",
+      "add": "GitHub App hinzufügen"
+    },
+    "appLabel": "App",
+    "createApp": "Zuerst eine App anlegen",
+    "token": {
+      "title": "Zugriffstoken",
+      "body": "Ein privates Repository, mit Token.",
+      "action": "Repository hinzufügen"
+    },
+    "key": {
+      "title": "Deploy-Schlüssel",
+      "body": "Eine App, ein SSH-Schlüssel im Repository.",
+      "action": "Schlüssel einrichten"
+    },
+    "actions": {
+      "title": "GitHub Actions",
+      "body": "Ein Workflow deployt bei jedem Push, ohne gespeichertes Secret.",
+      "action": "Workflow einrichten"
+    },
+    "quick": {
+      "title": "Mit GitHub anmelden",
+      "body": "Keine App registrieren: Einmalcode auf GitHub eingeben.",
+      "repos": "Repositorys wählen",
+      "signIn": "Anmelden",
+      "code": "Dein Code",
+      "enter": "Code auf GitHub eingeben",
+      "waiting": "Warte auf GitHub...",
+      "expired": "Der Code ist abgelaufen. Bitte erneut anmelden.",
+      "denied": "Die Anmeldung wurde auf GitHub abgebrochen.",
+      "connected": "Verbunden",
+      "signInAgain": "Erneut anmelden",
+      "disconnect": "Trennen",
+      "disconnectTitle": "{{account}} trennen?",
+      "disconnectEffect": "Aus diesem Konto gewählte Apps klonen erst wieder nach erneuter Anmeldung."
+    }
   }
 }

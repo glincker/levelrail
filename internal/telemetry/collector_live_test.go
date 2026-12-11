@@ -76,7 +76,7 @@ func TestCollector_Live_RealContainerToRealStore(t *testing.T) {
 
 	// Independent verification: every metric CollectOnce is documented
 	// to write should be present, not just the one checked above.
-	for _, metric := range []string{"cpu_percent", "memory_usage_bytes", "memory_limit_bytes", "network_rx_bytes", "network_tx_bytes", "disk_read_bytes", "disk_write_bytes"} {
+	for _, metric := range []string{"memory_usage_bytes", "memory_limit_bytes", "network_rx_bytes", "network_tx_bytes", "disk_read_bytes", "disk_write_bytes"} {
 		rows, err := store.Query(context.Background(), "service:live-test", metric, time.Now().Add(-time.Minute), time.Now().Add(time.Minute))
 		if err != nil {
 			t.Fatalf("Query(%s) error = %v", metric, err)

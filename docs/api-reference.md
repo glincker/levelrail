@@ -914,6 +914,9 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/base-image | AbilityRead | handleGetBaseImage |
 | POST | /api/v1/apps/{name}/base-image/check | AbilityDeploy | handleCheckBaseImage |
 | POST | /api/v1/apps/{name}/base-image/rebuild | AbilityDeploy | handleRebuildBaseImage |
+| GET | /api/v1/apps/{name}/models | AbilityRead | handleListAppModels |
+| POST | /api/v1/apps/{name}/models | AbilityWriteSensitive | handleAttachAppModel |
+| DELETE | /api/v1/apps/{name}/models/{model} | AbilityWrite | handleDetachAppModel |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1659,6 +1662,8 @@ Endpoints for:
 | GET | /api/v1/bitbucket-app/connect | AbilityRoot | handleStartGitConnect |
 | GET | /api/v1/bitbucket-app/callback | AbilityRoot | handleGitConnectCallback |
 | GET | /api/v1/github-app/installations | AbilityRoot | handleListGitHubAppInstallations |
+| POST | /api/v1/github-app/installations | AbilityRoot | handleConnectGitHubAppInstallation |
+| GET | /api/v1/github-app/installations/{id}/preview | AbilityRoot | handlePreviewGitHubAppInstallation |
 | DELETE | /api/v1/github-app/installations/{id} | AbilityRoot | handleDeleteGitHubAppInstallation |
 | POST | /api/v1/git-providers/{provider}/validate | AbilityRoot | handleValidateGitProvider |
 | POST | /api/v1/github-app/webhook | Public | handleGitHubAppWebhook |
@@ -2964,6 +2969,9 @@ Routes that do not fit an existing group.
 | POST | /api/v1/storage/buckets/{id}/rotate-key | AbilityWriteSensitive | handleRotateBucketKey |
 | GET | /api/v1/preview-groups | AbilityRead | handleListPreviewGroups |
 | POST | /api/v1/preview-groups/teardown | AbilityDeploy | handleTeardownPreviewGroup |
+| GET | /api/v1/github-connect | AbilityRoot | handleGitHubConnectStatus |
+| POST | /api/v1/github-connect/start | AbilityRoot | handleGitHubConnectStart |
+| POST | /api/v1/github-connect/poll | AbilityRoot | handleGitHubConnectPoll |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

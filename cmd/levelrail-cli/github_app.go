@@ -31,6 +31,8 @@ func runGitHubApp(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runGitHubAppUseAsSource(prog, args[1:], stdout, stderr, lookupEnv)
 	case "register-url":
 		return runGitHubAppRegisterURL(prog, args[1:], stdout, stderr, lookupEnv)
+	case "quick":
+		return runGitHubAppQuick(prog, args[1:], stdout, stderr, lookupEnv)
 	case "installations":
 		return runGitHubAppInstallations(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -43,6 +45,7 @@ func runGitHubApp(prog string, args []string, stdout, stderr io.Writer, lookupEn
 func githubAppUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s github-app status [flags]                                         show the connection status
+  %[1]s github-app quick <status|start|poll|disconnect>                  sign in without registering an App
   %[1]s github-app disconnect [flags]                                     forget the stored connection (local only)
   %[1]s github-app repos [flags]                                          list repos every connected installation can access
   %[1]s github-app branches <owner> <repo> [flags]                        list a repo's branches
@@ -50,6 +53,7 @@ func githubAppUsage(prog string) string {
   %[1]s github-app register-url [--owner ORG] [--public] [flags]          print the URL that starts App registration in a browser
   %[1]s github-app installations list [flags]                             list every connected account/org
   %[1]s github-app installations add [flags]                              print the URL to install the App on another account/org
+  %[1]s github-app installations confirm <installation-id> [flags]        connect an installation awaiting confirmation
   %[1]s github-app installations remove <id> [flags]                      disconnect one account/org
 
 Connecting the GitHub App itself happens in a browser (it's a real redirect
@@ -201,6 +205,8 @@ func runGitHubAppInstallations(prog string, args []string, stdout, stderr io.Wri
 		return runGitHubAppInstallationsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "add":
 		return runGitHubAppInstallationsAdd(prog, args[1:], stdout, stderr, lookupEnv)
+	case "confirm":
+		return runGitHubAppInstallationsConfirm(prog, args[1:], stdout, stderr, lookupEnv)
 	case "remove":
 		return runGitHubAppInstallationsRemove(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -214,6 +220,8 @@ func githubAppInstallationsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s github-app installations list [flags]        list every connected account/org
   %[1]s github-app installations add [flags]         print the URL to install the App on another account/org
+  %[1]s github-app installations confirm <installation-id> [flags]
+                                                     connect an installation GitHub redirected back with
   %[1]s github-app installations remove <id> [flags] disconnect one account/org
 
 Run "%[1]s github-app installations <subcommand> -h" for a subcommand's own flags.
@@ -301,5 +309,37 @@ func runGitHubAppInstallationsRemove(prog string, args []string, stdout, stderr 
 
 	return writeScheduledTaskResult(stdout, stderr, of, map[string]bool{"removed": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "installation %d removed\n", id)
+	})
+}
+
+func runGitHubAppInstallationsConfirm(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	const label = "github-app installations confirm"
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the connected installation as JSON to stdout and nothing else", stderr)
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s %s <installation-id> [flags]\n\nConnects a GitHub account/org that installed the App and is awaiting\nconfirmation. The id is GitHub's installation id, as shown in the redirect URL.\n\nFlags:\n", prog, label)
+		fs.PrintDefaults()
+	}
+
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	idRaw, ok := requireOneArg(fs, stderr, prog, label, "installation id")
+	if !ok {
+		return exitUsage
+	}
+	id, err := strconv.ParseInt(idRaw, 10, 64)
+	if err != nil || id <= 0 {
+		_, _ = fmt.Fprintf(stderr, "%s: %s: %q is not a valid installation id\n", prog, label, idRaw)
+		return exitUsage
+	}
+
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	connected, err := client.ConnectGitHubAppInstallation(context.Background(), id)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("connect github app installation %d: %w", id, err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, connected, func() {
+		_, _ = fmt.Fprintf(stdout, "connected %s (%s)\n", connected.AccountLogin, connected.AccountType)
 	})
 }
