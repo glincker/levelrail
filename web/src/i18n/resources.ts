@@ -25,6 +25,7 @@ import type settings from '../locales/en/settings.json'
 import type dashboard from '../locales/en/dashboard.json'
 import type recovery from '../locales/en/recovery.json'
 import type auditLog from '../locales/en/auditLog.json'
+import type schedules from '../locales/en/schedules.json'
 import type streams from '../locales/en/streams.json'
 import type networkProxy from '../locales/en/networkProxy.json'
 import type privateNetworks from '../locales/en/privateNetworks.json'
@@ -251,6 +252,7 @@ declare module 'i18next' {
       dashboard: typeof dashboard
       recovery: typeof recovery
       auditLog: typeof auditLog
+      schedules: typeof schedules
       streams: typeof streams
       networkProxy: typeof networkProxy
       privateNetworks: typeof privateNetworks

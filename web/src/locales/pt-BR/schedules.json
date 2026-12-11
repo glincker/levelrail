@@ -1,0 +1,19 @@
+{
+  "title": "Agendamentos",
+  "description_one": "Tudo o que está previsto para o próximo dia.",
+  "description_other": "Tudo o que está previsto para os próximos {{count}} dias.",
+  "error": "Não foi possível carregar os agendamentos.",
+  "retry": "Tentar novamente",
+  "emptyTitle": "Nada agendado",
+  "emptyDescription": "Backups, tarefas, reinícios, implantações, suspensões e manutenções aparecem aqui.",
+  "truncated": "Alguns agendamentos têm mais execuções do que as exibidas.",
+  "kinds": {
+    "backup": "Backup",
+    "task": "Tarefa",
+    "restart": "Reinício",
+    "deploy": "Implantação",
+    "sleep": "Suspensão",
+    "wake": "Reativação",
+    "maintenance": "Manutenção"
+  }
+}

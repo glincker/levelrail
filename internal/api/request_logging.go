@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/accesslog"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
@@ -145,30 +146,15 @@ func isStreamingResponse(rec *statusRecorder) bool {
 
 const imageUpdateHookPrefix = "/api/v1/hooks/image-update/"
 
-// loggablePath hides the secret in a webhook URL (/hooks/image-update/{name}/{token}) before it reaches a log line.
+// loggablePath hides the secrets some paths carry before they reach a log line.
 func loggablePath(raw string) string {
-	// Clean first so /hooks/./pages/x/secret and doubled slashes cannot dodge the prefix match.
-	path := raw
+	// Clean first so doubled slashes cannot dodge the prefix match.
 	if raw != "" {
-		path = pathpkg.Clean(raw)
-	}
-	// The status link token is the whole remainder, so nothing of it is kept.
-	if strings.HasPrefix(path, pipelineStatusPrefix) {
-		return pipelineStatusPrefix + "redacted"
-	}
-	if redacted, ok := redactAgentSignInCode(path); ok {
-		return redacted
-	}
-	if strings.HasPrefix(path, deployLogShareHookPrefix) {
-		return deployLogShareHookPrefix + "redacted"
-	}
-	for _, prefix := range []string{imageUpdateHookPrefix, pipelineHookPrefix, buildHookURLPrefix, pagesHookURLPrefix} {
-		if rest, ok := strings.CutPrefix(path, prefix); ok {
-			name, _, _ := strings.Cut(rest, "/")
-			return prefix + name + "/redacted"
+		if redacted, ok := redactAgentSignInCode(pathpkg.Clean(raw)); ok {
+			return redacted
 		}
 	}
-	return raw
+	return accesslog.RedactSecretPath(raw)
 }
 
 type requestTimingsKey struct{}

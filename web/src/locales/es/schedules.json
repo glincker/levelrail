@@ -1,0 +1,19 @@
+{
+  "title": "Programaciones",
+  "description_one": "Todo lo previsto para el próximo día.",
+  "description_other": "Todo lo previsto para los próximos {{count}} días.",
+  "error": "No se pudieron cargar las programaciones.",
+  "retry": "Reintentar",
+  "emptyTitle": "Nada programado",
+  "emptyDescription": "Aquí aparecen copias de seguridad, tareas, reinicios, despliegues, reposo y mantenimiento.",
+  "truncated": "Algunas programaciones tienen más ejecuciones de las que se muestran.",
+  "kinds": {
+    "backup": "Copia de seguridad",
+    "task": "Tarea",
+    "restart": "Reinicio",
+    "deploy": "Despliegue",
+    "sleep": "Reposo",
+    "wake": "Reactivación",
+    "maintenance": "Mantenimiento"
+  }
+}

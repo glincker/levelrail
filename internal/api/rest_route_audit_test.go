@@ -167,6 +167,8 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/auth/saml/{id}/acs",
 	},
 	"handler writes its own audit_log row (recordAudit or sign-in audit helper)": {
+		"POST /api/v1/calendar-feed",
+		"DELETE /api/v1/calendar-feed",
 		"POST /api/v1/auth/login-code/request",
 		"POST /api/v1/auth/login-code/redeem",
 		"PUT /api/v1/auth/password",

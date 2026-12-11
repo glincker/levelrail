@@ -1,0 +1,19 @@
+{
+  "title": "Schedules",
+  "description_one": "Everything due in the next day.",
+  "description_other": "Everything due in the next {{count}} days.",
+  "error": "Could not load schedules.",
+  "retry": "Retry",
+  "emptyTitle": "Nothing scheduled",
+  "emptyDescription": "Backups, jobs, restarts, deploys, sleep and maintenance windows show up here.",
+  "truncated": "Some schedules have more runs than shown.",
+  "kinds": {
+    "backup": "Backup",
+    "task": "Job",
+    "restart": "Restart",
+    "deploy": "Deploy",
+    "sleep": "Sleep",
+    "wake": "Wake",
+    "maintenance": "Maintenance"
+  }
+}

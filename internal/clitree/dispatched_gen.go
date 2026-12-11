@@ -129,6 +129,7 @@ var DispatchedVerbs = []string{
 	"bundles",
 	"bypass",
 	"cache",
+	"calendar",
 	"canary",
 	"cancel",
 	"cancel-superseded",

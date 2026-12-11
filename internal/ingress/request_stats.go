@@ -15,6 +15,7 @@ import (
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 
 	"github.com/glincker/levelrail/internal/abuse"
+	"github.com/glincker/levelrail/internal/accesslog"
 	"github.com/glincker/levelrail/internal/probemark"
 	"github.com/glincker/levelrail/internal/reqinspect"
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -117,14 +118,15 @@ func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, ne
 		in = 0
 	}
 	elapsed := time.Since(start)
+	path := accesslog.RedactSecretPath(r.URL.Path)
 	finishCapture(status, elapsed)
 	DefaultRequestStats().ObserveRequest(m.Key, RequestObservation{
-		Method: r.Method, Path: r.URL.Path, Status: status, Duration: elapsed, BytesIn: in, BytesOut: rec.bytes,
+		Method: r.Method, Path: path, Status: status, Duration: elapsed, BytesIn: in, BytesOut: rec.bytes,
 		UpstreamErr: upstreamErr, Upstream: upstreamHostport(r), RequestID: requestID, At: start,
 		Referrer: requestReferrerHost(r), Country: requestCountry(r),
 	})
 	ar := AccessRecord{
-		Time: start, Host: r.Host, Method: r.Method, Path: r.URL.Path, Status: status,
+		Time: start, Host: r.Host, Method: r.Method, Path: path, Status: status,
 		Millis: float64(elapsed) / float64(time.Millisecond), BytesIn: in, BytesOut: rec.bytes,
 		RequestID: requestID, TraceID: traceID, Upstream: upstreamErr, Cold: rec.cold,
 		Client: requestClientAddr(r), UserAgent: truncate(r.UserAgent(), maxRecordedAgent),

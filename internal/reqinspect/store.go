@@ -15,6 +15,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/glincker/levelrail/internal/accesslog"
 )
 
 // Limits bounds captures and replays; every value is a runtime setting.
@@ -402,7 +404,7 @@ func (s *Store) Begin(app, routeKey string, r *http.Request, at time.Time) *Capt
 	}
 	c := &Capture{store: s, app: app, session: ses, lim: s.limits(r.Context())}
 	rec := &Record{
-		At: at, Method: r.Method, Host: r.Host, Path: r.URL.Path, RawPath: r.URL.RawPath, RawQuery: r.URL.RawQuery,
+		At: at, Method: r.Method, Host: r.Host, Path: accesslog.RedactSecretPath(r.URL.Path), RawPath: accesslog.RedactSecretPath(r.URL.RawPath), RawQuery: r.URL.RawQuery,
 		Header: r.Header.Clone(), TLS: r.TLS != nil, routeKey: routeKey, Upgrade: isUpgrade(r),
 		Replayed: r.Header.Get(ReplayHeader) != "",
 	}

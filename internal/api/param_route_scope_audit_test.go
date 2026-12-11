@@ -641,6 +641,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"POST /api/v1/hooks/image-update/{name}/{token}":                                        "public or token-authenticated: handleImageUpdateWebhook",
 	"POST /api/v1/hooks/pipeline/{id}/{token}":                                              "public or token-authenticated: handlePipelineWebhook",
 	"GET /api/v1/hooks/deploy-log-share/{token}":                                            "public or token-authenticated: handlePublicDeployLogShare",
+	"GET /api/v1/hooks/calendar/{token}":                                                    "public or token-authenticated: handlePublicCalendarFeed",
 	"GET /api/v1/hooks/pipeline-status/{token}":                                             "public or token-authenticated: handlePublicPipelineStatus",
 	"POST /api/v1/hooks/stacks/{name}/refresh":                                              "public or token-authenticated: handleStackSyncRefreshWebhook",
 	"POST /api/v1/hooks/stacks/{name}/sync":                                                 "public or token-authenticated: handleStackSyncWebhook",

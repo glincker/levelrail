@@ -227,6 +227,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runDomains(prog, args[1:], stdout, stderr, lookupEnv)
 	case "sleep":
 		return runSleep(prog, args[1:], stdout, stderr, lookupEnv)
+	case "schedules":
+		return runSchedules(prog, args[1:], stdout, stderr, lookupEnv)
 	case "backups":
 		return runBackups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pitr":
@@ -347,6 +349,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runCDN(prog, args[1:], stdout, stderr, lookupEnv)
 	case "instance":
 		return runInstance(prog, args[1:], stdout, stderr, lookupEnv)
+	case "calendar":
+		return runCalendar(prog, args[1:], stdout, stderr, lookupEnv)
 	case "maintenance":
 		return runMaintenance(prog, args[1:], stdout, stderr, lookupEnv)
 	case "policy":
@@ -665,6 +669,7 @@ Usage:
   %[1]s app-types list|apply|check [flags]                      admin-defined app types and spec conformance checks
   %[1]s instance show [flags]                                  Instance ID, fingerprint, Backup set ID and pin status of the server
   %[1]s maintenance list|create|delete [flags]              scheduled maintenance windows with banner, status page and optional deploy freeze
+  %[1]s calendar status|create|revoke                      private .ics link with maintenance windows and certificate expiry
   %[1]s cdn overview [--window 1h]                          fleet traffic, edge cache hit rate and per-node request share
   %[1]s apps tag <name> <tag> [flags]                          attach a tag (by name) to an app
   %[1]s apps untag <name> <tag> [flags]                        detach a tag (by name) from an app

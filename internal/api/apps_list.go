@@ -129,15 +129,21 @@ func (rt *Router) callerAppAccess(r *http.Request, ability string) (canRead func
 	if err != nil {
 		return nil, false, err
 	}
-	canRead = func(app string) bool {
+	canRead = rt.appAccess(r.Context(), abilities, policies, scope, ability)
+	return canRead, len(policies) > 0 || scope.restricted(), nil
+}
+
+// appAccess is the per-app predicate for an already resolved principal.
+func (rt *Router) appAccess(ctx context.Context, abilities []string, policies []store.Policy, scope *resourceScope, ability string) func(string) bool {
+	canRead := func(app string) bool {
 		return scope.authorize(abilities, policies, ability, resourcePrefixApp, app)
 	}
 	if scope.teams != nil && rt.teamDB() != nil {
-		canRead = rt.composeAwareRead(r.Context(), scope, canRead, func(stack, member string) bool {
+		canRead = rt.composeAwareRead(ctx, scope, canRead, func(stack, member string) bool {
 			return scope.authorizeAsMember(abilities, policies, ability, resourcePrefixApp, stack, member)
 		})
 	}
-	return canRead, len(policies) > 0 || scope.restricted(), nil
+	return canRead
 }
 
 type serviceMembershipStore interface {

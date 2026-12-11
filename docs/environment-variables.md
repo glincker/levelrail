@@ -770,6 +770,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RUNTIME_TMPFS_MAX_BYTES` | [`runtime.tmpfs_max_bytes`](/runtime-settings#deploys) | `1073741824` |
 | `APP_RUNTIME_ULIMIT_BYTES_MAX` | [`runtime.ulimit_bytes_max`](/runtime-settings#deploys) | `1073741824` |
 | `APP_RUNTIME_ULIMIT_COUNT_MAX` | [`runtime.ulimit_count_max`](/runtime-settings#deploys) | `4194304` |
+| `SCHEDULE_OVERVIEW_DAYS` | [`schedules.overview_days`](/runtime-settings#deploys) | `7` |
+| `SCHEDULE_OVERVIEW_PER_ITEM` | [`schedules.overview_per_item`](/runtime-settings#deploys) | `25` |
 | `APP_SLEEP_BULK_MAX_TARGETS` | [`sleep.bulk.max_targets`](/runtime-settings#deploys) | `50` |
 | `APP_SLEEP_BULK_READY_WAIT_SECONDS` | [`sleep.bulk.ready_wait_seconds`](/runtime-settings#deploys) | `120` |
 | `APP_SLEEP_SCHEDULES` | [`sleep.schedules.enabled`](/runtime-settings#deploys) | `true` |

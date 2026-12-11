@@ -99,6 +99,7 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 	"POST /api/v1/hooks/stacks/{name}/refresh":       "authenticated by the HMAC SHA-256 signature or GitLab token of the stack's sync webhook secret, uniform 404 on any mismatch, rate limited",
 	"POST /api/v1/webhooks/functions/{name}":         "authenticated by the HMAC of timestamp and body with the function's own webhook secret, inside a replay window, rate limited per IP and function",
 	"GET /api/v1/hooks/deploy-log-share/{token}":     "authenticated by an expiring, revocable link token (only its sha256 is stored, uniform 404), off by default, one masked deploy log only, rate limited",
+	"GET /api/v1/hooks/calendar/{token}":             "authenticated by a revocable per-user link token (only its sha256 is stored, uniform 404), off until created, shows only what that user can read now, rate limited",
 	"GET /api/v1/hooks/pipeline-status/{token}":      "authenticated by an expiring, revocable status link token (only its sha256 is stored, uniform 404), off by default, one run status only",
 	"POST /api/v1/hooks/pipeline/{id}/{token}":       "authenticated by the per-pipeline secret URL token (sha256 compared in constant time, uniform 404 on any mismatch), optionally plus a body HMAC, rate limited",
 	"POST /api/v1/ci/oidc-exchange":                  "authenticated by a CI provider OIDC identity token (signature, issuer, audience and expiry verified) that must match a per-app trust, rate limited",

@@ -169,3 +169,51 @@ export function useAlertHistory(filter: AlertHistoryFilter) {
     refetchInterval: pollMs('steady'),
   })
 }
+
+export interface CalendarFeedStatus {
+  active: boolean
+  created_at?: string
+}
+
+export interface CalendarFeedCreated {
+  path: string
+  url: string
+  created_at: string
+}
+
+const calendarFeedKey = ['calendar-feed'] as const
+
+export function useCalendarFeed() {
+  return useQuery(
+    queryOptions({
+      queryKey: calendarFeedKey,
+      queryFn: () =>
+        request<CalendarFeedStatus>(
+          '/api/v1/calendar-feed',
+          'load calendar feed',
+        ),
+    }),
+  )
+}
+
+export function useCreateCalendarFeed() {
+  return useInvalidatingMutation({
+    mutationFn: () =>
+      request<CalendarFeedCreated>(
+        '/api/v1/calendar-feed',
+        'create calendar link',
+        { method: 'POST' },
+      ),
+    invalidate: () => [calendarFeedKey],
+  })
+}
+
+export function useRevokeCalendarFeed() {
+  return useInvalidatingMutation({
+    mutationFn: () =>
+      request<undefined>('/api/v1/calendar-feed', 'revoke calendar link', {
+        method: 'DELETE',
+      }),
+    invalidate: () => [calendarFeedKey],
+  })
+}

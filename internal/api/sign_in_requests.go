@@ -320,6 +320,7 @@ func (rt *Router) resetSignInTrust(ctx context.Context, r *http.Request, userID,
 	rt.revokeCLIPairing(ctx, r, userID, reason)
 	if userID != "" {
 		rt.revokeLoginLinks(ctx, userID)
+		rt.revokeCalendarFeed(ctx, userID)
 	}
 	if rt.security != nil && (reason == "password_changed" || reason == "password_reset") {
 		if err := rt.security.ClearUserResetFlag(ctx, userID, time.Now()); err != nil {

@@ -4,6 +4,7 @@ coreapi 36
 coreapi/corev1 32
 coreapi/wire 32
 internal/abuse 100
+internal/accesslog 28
 internal/alerting 24
 internal/auditchain 216
 internal/autoscale 227
@@ -82,11 +83,12 @@ internal/secretsource 26
 internal/sourcecache 28
 internal/spec 226
 internal/spendcap 229
-internal/startorder 207
+internal/startorder 230
 internal/staticroutes 48
 internal/store 215
 internal/supplychain 32
 internal/telemetry 69
+internal/trafficclass 29
 internal/trafficpolicy 63
 internal/updatewindow 97
 internal/usagecost 216

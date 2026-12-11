@@ -594,6 +594,7 @@
       "status": "Status",
       "apps": "Apps",
       "deployments": "Deploys",
+      "schedules": "Agendamentos",
       "projects": "Projetos",
       "templates": "Templates",
       "tags": "Tags",
@@ -1795,5 +1796,14 @@
       "title": "Decisões pausadas, motor reiniciando",
       "body": "As alocações existentes permanecem como estão. Nenhum node é esvaziado e nenhuma nova alocação remota é feita até que o motor externo volte."
     }
+  },
+  "calendarFeed": {
+    "title": "Feed de calendário",
+    "description": "Janelas de manutenção e expiração de certificados em qualquer aplicativo de calendário.",
+    "create": "Criar link",
+    "replace": "Novo link",
+    "revoke": "Revogar",
+    "linkLabel": "Link do feed de calendário",
+    "shownOnce": "Copie agora, ele é exibido apenas uma vez. Qualquer pessoa com este link pode ler seu feed."
   }
 }

@@ -1,0 +1,19 @@
+{
+  "title": "Planifications",
+  "description_one": "Tout ce qui est prévu le jour à venir.",
+  "description_other": "Tout ce qui est prévu dans les {{count}} prochains jours.",
+  "error": "Impossible de charger les planifications.",
+  "retry": "Réessayer",
+  "emptyTitle": "Rien de planifié",
+  "emptyDescription": "Les sauvegardes, tâches, redémarrages, déploiements, mises en veille et maintenances apparaissent ici.",
+  "truncated": "Certaines planifications ont plus d’exécutions que celles affichées.",
+  "kinds": {
+    "backup": "Sauvegarde",
+    "task": "Tâche",
+    "restart": "Redémarrage",
+    "deploy": "Déploiement",
+    "sleep": "Mise en veille",
+    "wake": "Réveil",
+    "maintenance": "Maintenance"
+  }
+}

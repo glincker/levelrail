@@ -1347,7 +1347,10 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	}
 	if ls, ok := any(s).(LoginLinkStore); ok {
 		rt.loginLinks = ls
-		rt.sessions.onRevokeAll = func(userID string) { rt.revokeLoginLinks(context.Background(), userID) }
+		rt.sessions.onRevokeAll = func(userID string) {
+			rt.revokeLoginLinks(context.Background(), userID)
+			rt.revokeCalendarFeed(context.Background(), userID)
+		}
 	}
 	rt.attachAuthEngine(s)
 	rt.attachSSO(s)

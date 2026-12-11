@@ -1,0 +1,19 @@
+{
+  "title": "Zeitpläne",
+  "description_one": "Alles, was am nächsten Tag ansteht.",
+  "description_other": "Alles, was in den nächsten {{count}} Tagen ansteht.",
+  "error": "Zeitpläne konnten nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "emptyTitle": "Nichts geplant",
+  "emptyDescription": "Backups, Jobs, Neustarts, Deployments, Ruhezeiten und Wartungsfenster erscheinen hier.",
+  "truncated": "Einige Zeitpläne haben mehr Läufe als angezeigt.",
+  "kinds": {
+    "backup": "Backup",
+    "task": "Job",
+    "restart": "Neustart",
+    "deploy": "Deployment",
+    "sleep": "Ruhezustand",
+    "wake": "Aufwecken",
+    "maintenance": "Wartung"
+  }
+}

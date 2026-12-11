@@ -34,7 +34,7 @@ type Event struct {
 // resolved for its route key.
 func NewEvent(app string, rec accesslog.AccessRecord) Event {
 	return Event{
-		Time: rec.Time, App: app, Host: rec.Host, Method: rec.Method, Path: rec.Path,
+		Time: rec.Time, App: app, Host: rec.Host, Method: rec.Method, Path: accesslog.RedactSecretPath(rec.Path),
 		Status: rec.Status, DurationMS: rec.Millis, BytesIn: rec.BytesIn, BytesOut: rec.BytesOut,
 		RequestID: rec.RequestID, TraceID: rec.TraceID, UpstreamError: rec.Upstream, ColdStart: rec.Cold,
 	}

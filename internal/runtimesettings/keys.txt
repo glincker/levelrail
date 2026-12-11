@@ -1127,6 +1127,8 @@ runtime.ulimit_bytes_max
 runtime.ulimit_count_max
 scheduled_tasks.history_keep
 scheduled_tasks.max_output_bytes
+schedules.overview_days
+schedules.overview_per_item
 secrets.drill_failed_names_max
 secrets.provider_cache_ttl_seconds
 secrets.provider_max_response_kib

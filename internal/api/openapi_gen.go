@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2774 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2779 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1464,6 +1464,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/builds/runners/elastic/preview", Ability: "AbilityRoot", Group: "Other", Handler: "handleElasticRunnersPreview", Description: "A dry run plan only: it reads settings and facts and never creates or destroys a runner."},
 	{Method: "GET", Path: "/api/v1/builds/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetBuild", Description: ""},
 	{Method: "GET", Path: "/api/v1/builds/{id}/record", Ability: "AbilityRead", Group: "Other", Handler: "handleGetBuildRecord", Description: "The record names an app's builder and digest, so it is hidden unless the caller can see the app's environment."},
+	{Method: "DELETE", Path: "/api/v1/calendar-feed", Ability: "AbilityRead", Group: "Other", Handler: "handleRevokeCalendarFeed", Description: "Revokes your calendar feed link."},
+	{Method: "GET", Path: "/api/v1/calendar-feed", Ability: "AbilityRead", Group: "Other", Handler: "handleGetCalendarFeed", Description: "Reports whether you have a calendar feed link, never the link itself."},
+	{Method: "POST", Path: "/api/v1/calendar-feed", Ability: "AbilityRead", Group: "Other", Handler: "handleCreateCalendarFeed", Description: "Creates your private calendar feed link, shown once, replacing any earlier one."},
 	{Method: "GET", Path: "/api/v1/cdn/overview", Ability: "AbilityRead", Group: "Other", Handler: "handleCDNOverview", Description: ""},
 	{Method: "GET", Path: "/api/v1/changelog", Ability: "AbilityRead", Group: "Other", Handler: "handleGetChangelog", Description: "\"What's new\" dashboard panel: recent entries parsed from the repo's own CHANGELOG.md, AbilityRead like updates above."},
 	{Method: "POST", Path: "/api/v1/ci/oidc-exchange", Ability: "Public", Group: "Other", Handler: "handleCIOIDCExchange", Description: ""},
@@ -1832,6 +1835,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/heartbeat/{token}/{signal}", Ability: "Public", Group: "Other", Handler: "handleHeartbeatPing", Description: "Heartbeat start or fail signal; a fail marks the monitor down at once."},
 	{Method: "POST", Path: "/api/v1/heartbeat/{token}/{signal}", Ability: "Public", Group: "Other", Handler: "handleHeartbeatPing", Description: "Heartbeat start or fail signal; a fail marks the monitor down at once."},
 	{Method: "GET", Path: "/api/v1/home/bundle", Ability: "AbilityRead", Group: "Other", Handler: "", Description: "Home bundle: fixed reads for the home page, each replayed as the caller with its own gates."},
+	{Method: "GET", Path: "/api/v1/hooks/calendar/{token}", Ability: "Public", Group: "Other", Handler: "handlePublicCalendarFeed", Description: "Serves the iCalendar behind a feed link."},
 	{Method: "GET", Path: "/api/v1/hooks/deploy-log-share/{token}", Ability: "Public", Group: "Other", Handler: "handlePublicDeployLogShare", Description: "Returns the masked deploy log behind a share link token."},
 	{Method: "POST", Path: "/api/v1/hooks/deploy/{id}/{token}", Ability: "Public", Group: "Other", Handler: "handleBuildHookTrigger", Description: "Is the public hook URL."},
 	{Method: "POST", Path: "/api/v1/hooks/image-update/{name}/{token}", Ability: "Public", Group: "Other", Handler: "handleImageUpdateWebhook", Description: "Is the public registry push hook."},
@@ -2210,6 +2214,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/scheduled-maintenance", Ability: "AbilityRead", Group: "Other", Handler: "handleListScheduledMaintenance", Description: ""},
 	{Method: "POST", Path: "/api/v1/scheduled-maintenance", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleCreateScheduledMaintenance", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/scheduled-maintenance/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleDeleteScheduledMaintenance", Description: ""},
+	{Method: "GET", Path: "/api/v1/schedules", Ability: "AbilityRead", Group: "Other", Handler: "handleScheduleOverview", Description: "Lists upcoming backups, jobs, restarts, deploys, sleep and maintenance the caller can see."},
 	{Method: "GET", Path: "/api/v1/scim/v2/Groups", Ability: "Public", Group: "Other", Handler: "handleSCIM", Description: "Fronts the library's SCIM 2.0 endpoints."},
 	{Method: "POST", Path: "/api/v1/scim/v2/Groups", Ability: "Public", Group: "Other", Handler: "handleSCIM", Description: "Fronts the library's SCIM 2.0 endpoints."},
 	{Method: "DELETE", Path: "/api/v1/scim/v2/Groups/{id}", Ability: "Public", Group: "Other", Handler: "handleSCIM", Description: "Fronts the library's SCIM 2.0 endpoints."},

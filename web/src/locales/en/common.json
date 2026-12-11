@@ -586,6 +586,7 @@
       "status": "Status",
       "apps": "Apps",
       "deployments": "Deployments",
+      "schedules": "Schedules",
       "projects": "Projects",
       "templates": "Templates",
       "tags": "Tags",
@@ -1785,5 +1786,14 @@
       "title": "Decisions paused, engine restarting",
       "body": "Existing placements stay as they are. No nodes are evacuated and no new remote placements are made until the external engine is back."
     }
+  },
+  "calendarFeed": {
+    "title": "Calendar feed",
+    "description": "Maintenance windows and certificate expiry in any calendar app.",
+    "create": "Create link",
+    "replace": "New link",
+    "revoke": "Revoke",
+    "linkLabel": "Calendar feed link",
+    "shownOnce": "Copy it now, it is shown only once. Anyone with this link can read your feed."
   }
 }

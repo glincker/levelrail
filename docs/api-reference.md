@@ -927,12 +927,12 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/shares | AbilityRead | handleListAppShares |
 | PUT | /api/v1/apps/{name}/shares | AbilityWriteSensitive | handleSetAppShares |
 | POST | /api/v1/apps/{name}/shares/check | AbilityWriteSensitive | handleCheckAppShares |
-| GET | /api/v1/apps/{name}/restarts | AbilityRead | handleListAppRestarts |
 | GET | /api/v1/apps/{name}/start-after | AbilityRead | handleGetAppStartAfter |
 | PUT | /api/v1/apps/{name}/start-after | AbilityWrite | handleSetAppStartAfter |
-| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
+| GET | /api/v1/apps/{name}/restarts | AbilityRead | handleListAppRestarts |
 | GET | /api/v1/apps/{name}/login-gate | AbilityRead | handleGetAppLoginGate |
 | PUT | /api/v1/apps/{name}/login-gate | AbilityRoot | handleSetAppLoginGate |
+| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -2996,15 +2996,20 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/setup/access | AbilityRoot | handleUpdateAccessSetup |
 | POST | /api/v1/setup/access/apply | AbilityRoot | handleApplyAccessSetup |
 | GET | /api/v1/storage/volume-usage | AbilityRead | handleVolumeUsage |
-| POST | /mcp | Public |  |
+| GET | /api/v1/calendar-feed | AbilityRead | handleGetCalendarFeed |
+| POST | /api/v1/calendar-feed | AbilityRead | handleCreateCalendarFeed |
+| DELETE | /api/v1/calendar-feed | AbilityRead | handleRevokeCalendarFeed |
+| GET | /api/v1/hooks/calendar/{token} | Public | handlePublicCalendarFeed |
 | GET | /api/v1/me/preferences/layout | Public | handleGetMeLayout |
 | PUT | /api/v1/me/preferences/layout | Public | handlePutMeLayout |
 | DELETE | /api/v1/me/preferences/layout | Public | handleDeleteMeLayout |
 | GET | /api/v1/me/preferences/template-favorites | Public | handleGetMeTemplateFavorites |
 | PUT | /api/v1/me/preferences/template-favorites | Public | handlePutMeTemplateFavorites |
-| GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/network-shares/discover | AbilityRoot | handleNASDiscoverPlan |
 | POST | /api/v1/network-shares/discover | AbilityRoot | handleNASDiscover |
+| GET | /api/v1/schedules | AbilityRead | handleScheduleOverview |
+| POST | /mcp | Public |  |
+| GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also
