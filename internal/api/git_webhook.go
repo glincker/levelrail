@@ -584,6 +584,7 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 	buildReq := deploy.Request{
 		ServiceName: name,
 		Service:     svcSpec,
+		Stored:      existing,
 		SourceDir:   sourceDir,
 		CommitSHA:   commitLabel,
 		ImageRepo:   rt.ownImageRepo(ctx, name, existing.Image),
@@ -783,6 +784,7 @@ func (rt *Router) deployAdditionalServices(ctx context.Context, additional map[s
 		req := deploy.Request{
 			ServiceName:     svcName,
 			Service:         svcSpec,
+			Stored:          svc,
 			SourceDir:       sourceDir,
 			CommitSHA:       commitSHA,
 			ImageRepo:       svcName,

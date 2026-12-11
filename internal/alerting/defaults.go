@@ -125,6 +125,7 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 		{"database-backup-missing", "A database has no recent backup", KindDatabaseBackupMissing, SeverityWarning},
 		{"database-cache-hit-low", "A database cache hit ratio is low", KindDatabaseCacheHitLow, SeverityWarning},
 		{"database-long-queries", "A database has long running queries", KindDatabaseLongQueries, SeverityWarning},
+		{"volume-usage", "An app volume needs attention", KindVolumeUsage, SeverityWarning},
 	}
 	if cfg.MonitorsEnabled {
 		platform = append(platform, struct {

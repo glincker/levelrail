@@ -233,6 +233,12 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/network-shares/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleUpdateNetworkShare))
 	mux.HandleFunc("DELETE /api/v1/network-shares/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleDeleteNetworkShare))
 	mux.HandleFunc("POST /api/v1/network-shares/{id}/test", rt.requireAbility(AbilityRead, rt.handleTestNetworkShare))
+	// Network shares attached to an app (app_shares.go), with the last mount status.
+	mux.HandleFunc("GET /api/v1/apps/{name}/shares", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppShares))
+	// Replace the app's attached shares. Sensitive: shares are instance-wide and may carry a password.
+	mux.HandleFunc("PUT /api/v1/apps/{name}/shares", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.requireAbility(AbilityWriteSensitive, rt.handleSetAppShares)))
+	// Mount the app's shares on its node now and record whether each one works.
+	mux.HandleFunc("POST /api/v1/apps/{name}/shares/check", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.requireAbility(AbilityWriteSensitive, rt.handleCheckAppShares)))
 
 	// Firewall rules (firewall_rules.go): declarative host firewall
 	// rules internal/reconcile/firewall converges onto ufw.

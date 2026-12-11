@@ -31,7 +31,12 @@ func executeListVolumes(ctx context.Context, rt docker.Runtime) (*agentpb.ListVo
 	}
 	out := &agentpb.ListVolumesResponse{Volumes: make([]*agentpb.VolumeEntry, 0, len(vols))}
 	for _, v := range vols {
-		out.Volumes = append(out.Volumes, &agentpb.VolumeEntry{Name: v.Name, Mounted: v.Mounted})
+		e := &agentpb.VolumeEntry{Name: v.Name, Mounted: v.Mounted}
+		if v.SizeBytes >= 0 {
+			size := v.SizeBytes
+			e.SizeBytes = &size
+		}
+		out.Volumes = append(out.Volumes, e)
 	}
 	return out, nil
 }
@@ -53,7 +58,11 @@ func (t *GRPCTransport) ListNodeVolumes(ctx context.Context) ([]docker.NamedVolu
 	}
 	out := make([]docker.NamedVolume, 0, len(r.GetVolumes()))
 	for _, v := range r.GetVolumes() {
-		out = append(out, docker.NamedVolume{Name: v.GetName(), Mounted: v.GetMounted(), SizeBytes: -1})
+		size := int64(-1)
+		if v.SizeBytes != nil {
+			size = v.GetSizeBytes()
+		}
+		out = append(out, docker.NamedVolume{Name: v.GetName(), Mounted: v.GetMounted(), SizeBytes: size})
 	}
 	return out, nil
 }

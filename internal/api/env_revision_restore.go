@@ -114,6 +114,15 @@ func (rt *Router) handleRestoreEnvRevision(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusConflict, "this revision cannot be restored as is: "+msg)
 		return
 	}
+	var written []string
+	for k, v := range updated.Env {
+		if old, had := svc.Env[k]; !had || old != v {
+			written = append(written, k)
+		}
+	}
+	if rt.refuseModelOwned(w, r, name, written...) {
+		return
+	}
 	contractDone, ok := rt.envContractWriteGuardService(w, r, svc, &updated)
 	if !ok {
 		return

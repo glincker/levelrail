@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useTriggerVolumeRestore } from '../queries/volumeRestoreHistory'
 import { ConfirmRestoreDialog } from './RestoreBackupDialog'
 import type { BackupHistoryRecord } from '../types/backupHistory'
@@ -17,6 +18,7 @@ export function RestoreVolumeBackupDialog({
   volumeName: string
   backup: BackupHistoryRecord
 }) {
+  const { t } = useTranslation('backups')
   const target = `${appName}/${volumeName}`
   const triggerRestore = useTriggerVolumeRestore(appName, volumeName)
   return (
@@ -27,6 +29,7 @@ export function RestoreVolumeBackupDialog({
       confirmButtonLabel="Restore volume"
       backupId={backup.id}
       triggerRestore={triggerRestore}
+      note={t('volumeRestoreNote')}
     />
   )
 }

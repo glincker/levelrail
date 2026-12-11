@@ -44,6 +44,8 @@ type VolumeCloneRestoreRunner struct {
 	Downloader     Downloader
 	VolumeRestorer VolumeRestorer
 	Volumes        VolumeCreator
+	// Nodes puts the new volume on the source app's node, so it can be attached there.
+	Nodes VolumeNodeFunc
 	// OwnerApp is the app the new volume is labeled for.
 	OwnerApp string
 	// Identities decrypt sealed backups; empty is valid for raw ones.
@@ -82,7 +84,7 @@ func (r *VolumeCloneRestoreRunner) RunVolumeCloneRestore(ctx context.Context, hi
 		return fmt.Errorf("backup: start volume clone restore %q: %w", historyID, err)
 	}
 
-	runErr := r.createAndRestore(ctx, newVolumeName, backupHistoryID)
+	runErr := r.createAndRestore(ctx, sourceServiceName, newVolumeName, backupHistoryID)
 
 	status := store.BackupStatusSucceeded
 	errMsg := ""
@@ -100,9 +102,17 @@ func (r *VolumeCloneRestoreRunner) RunVolumeCloneRestore(ctx context.Context, hi
 // createAndRestore is RunVolumeCloneRestore's actual work, the same
 // "keep RunX's own body a flat start/run/finish sequence" split
 // CloneRestoreRunner.waitAndRestore's own doc comment describes.
-func (r *VolumeCloneRestoreRunner) createAndRestore(ctx context.Context, newVolumeName, backupHistoryID string) error {
-	if err := docker.EnsureVolumeFor(ctx, r.Volumes, newVolumeName, docker.VolumeOwner{App: r.OwnerApp, Name: newVolumeName}); err != nil {
+func (r *VolumeCloneRestoreRunner) createAndRestore(ctx context.Context, sourceServiceName, newVolumeName, backupHistoryID string) error {
+	volumes, restorer := r.Volumes, r.VolumeRestorer
+	rt, err := r.Nodes.runtime(ctx, sourceServiceName)
+	if err != nil {
+		return err
+	}
+	if rt != nil {
+		volumes, restorer = rt, &ContainerVolumeRestorer{Runtime: rt}
+	}
+	if err := docker.EnsureVolumeFor(ctx, volumes, newVolumeName, docker.VolumeOwner{App: r.OwnerApp, Name: newVolumeName}); err != nil {
 		return fmt.Errorf("create volume %q: %w", newVolumeName, err)
 	}
-	return downloadAndRestoreVolume(ctx, r.Store, r.Secrets, r.Downloader, r.VolumeRestorer, r.Identities, newVolumeName, backupHistoryID)
+	return downloadAndRestoreVolume(ctx, r.Store, r.Secrets, r.Downloader, restorer, r.Identities, newVolumeName, backupHistoryID)
 }

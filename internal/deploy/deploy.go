@@ -186,6 +186,9 @@ type Request struct {
 	// fields edited during a long build are not overwritten by the snapshot
 	// the request was built from.
 	RefreshDesired func(ctx context.Context, desired *store.DesiredService) error
+	// Stored is the app Service was rebuilt from, so fields a spec cannot
+	// carry survive the save. Nil for a deploy of a user's own spec.
+	Stored *store.DesiredService
 	// Preview marks a pull request preview build, which may not use
 	// build.secrets unless APP_PREVIEW_BUILD_SECRETS is true.
 	Preview bool
@@ -500,6 +503,9 @@ func (p *Pipeline) finishDeploy(ctx context.Context, req Request, res *build.Res
 	if err := checkVolumeOwners(ctx, p.store, desired); err != nil {
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
+	if err := p.keepStored(ctx, req, &desired); err != nil {
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
 	applyNextImageCache(&desired, req.ServiceName, req.nextImageCacheMount)
 	if req.nextDeploymentID != "" {
 		if desired.Env == nil {
@@ -584,6 +590,9 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 			return "", fmt.Errorf("deploy: service %q: registry credential %q: %w", req.ServiceName, req.Service.Build.RegistryCredential, err)
 		}
 		desired.RegistryCredentialID = cred.ID
+	}
+	if err := p.keepStored(ctx, req, &desired); err != nil {
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
 	pullCredentialID, err := p.pullCredentialID(ctx, desired)
 	if err != nil {

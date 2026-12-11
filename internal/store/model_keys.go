@@ -61,14 +61,18 @@ func insertModelKey(ctx context.Context, ex execer, k ModelKey) error {
 	if err != nil {
 		return fmt.Errorf("marshal allow models: %w", err)
 	}
-	_, err = ex.ExecContext(ctx, `INSERT INTO model_keys (`+modelKeyColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+	// Conditional on the model row so a concurrent delete cannot leave a key behind.
+	res, err := ex.ExecContext(ctx, `INSERT INTO model_keys (`+modelKeyColumns+`) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM models WHERE name = ?)`,
 		k.ID, k.ModelName, k.Name, k.KeyHash, k.KeyPrefix, k.RPM, k.TPM, k.MaxParallel, string(paths), string(models),
-		k.ReplacedBy, formatTime(k.CreatedAt), timeOrEmpty(k.ExpiresAt), timeOrEmpty(k.RevokedAt), timeOrEmpty(k.LastUsedAt), k.TPD, k.CreatedBy)
+		k.ReplacedBy, formatTime(k.CreatedAt), timeOrEmpty(k.ExpiresAt), timeOrEmpty(k.RevokedAt), timeOrEmpty(k.LastUsedAt), k.TPD, k.CreatedBy, k.ModelName)
 	if err != nil {
 		if strings.Contains(err.Error(), "model_keys.model_name") {
 			return ErrModelKeyExists
 		}
 		return err
+	}
+	if n, err := res.RowsAffected(); err != nil || n == 0 {
+		return errors.Join(ErrModelNotFound, err)
 	}
 	return nil
 }

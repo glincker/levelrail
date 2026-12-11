@@ -175,7 +175,15 @@ func (rt *Router) handleExportEnvRevealed(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusNotImplemented, "secrets are not configured on this control plane (no master key set)")
 		return
 	}
+	owned, err := rt.modelOwnedEnv(r.Context(), name)
+	if err != nil {
+		rt.internalError(w, "api: export env: check model env names", err, slog.String("name", name))
+		return
+	}
 	for _, k := range secretKeys {
+		if owned[k] {
+			continue
+		}
 		v, err := rt.secrets.Resolve(r.Context(), name, k)
 		if err != nil {
 			rt.internalError(w, "api: export env: resolve secret failed", err, slog.String("name", name), slog.String("key", k))

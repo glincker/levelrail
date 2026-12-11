@@ -58,6 +58,11 @@ export const ALERT_KIND_COPY = {
     description: 'alertKinds.database_crash_loop.description',
     action: 'alertKinds.database_crash_loop.action',
   },
+  volume_usage: {
+    label: 'alertKinds.volume_usage.label',
+    description: 'alertKinds.volume_usage.description',
+    action: 'alertKinds.volume_usage.action',
+  },
   database_disk_growth: {
     label: 'alertKinds.database_disk_growth.label',
     description: 'alertKinds.database_disk_growth.description',

@@ -21,6 +21,17 @@ func TestBuiltinBucketDeleteReportsPending(t *testing.T) {
 	}
 }
 
+func TestBuiltinBucketPendingAsksToRetry(t *testing.T) {
+	e, _ := newBucketEnv(t)
+	if _, err := e.db.CreateBuiltinBucket(context.Background(), store.StorageBucket{ID: "sb_p", Name: "media", BackendBucket: "lr-01"}); err != nil {
+		t.Fatalf("CreateBuiltinBucket() error = %v", err)
+	}
+	rec := e.do(t, http.MethodGet, "/api/v1/storage/buckets/sb_p/objects", "")
+	if rec.Code != http.StatusServiceUnavailable || rec.Header().Get("Retry-After") == "" || !strings.Contains(rec.Body.String(), "being set up") {
+		t.Fatalf("status = %d body = %s, want retryable 503", rec.Code, rec.Body.String())
+	}
+}
+
 func TestBuiltinBucketRowsAreHiddenAndRemoteAppsRefused(t *testing.T) {
 	ctx := context.Background()
 	e, _ := newBucketEnv(t)

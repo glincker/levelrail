@@ -1,0 +1,25 @@
+{
+  "title": "网络共享",
+  "description": "在应用运行所在节点上挂载到该应用的 NFS 或 SMB 共享。更改在下次部署或重启时生效。",
+  "check": "立即检查",
+  "checking": "检查中...",
+  "attach": "挂载共享",
+  "detach": "卸载 {{name}}",
+  "attached": "已挂载共享“{{name}}”。",
+  "detached": "已卸载共享“{{name}}”。",
+  "register": "请先注册网络共享",
+  "selectShare": "选择共享",
+  "readOnly": "只读",
+  "force": "允许数据库数据目录",
+  "field": {
+    "name": "挂载名称",
+    "share": "共享",
+    "path": "容器内路径",
+    "subpath": "子文件夹（可选）"
+  },
+  "status": {
+    "ready": "已挂载",
+    "error": "错误",
+    "pending": "未检查"
+  }
+}

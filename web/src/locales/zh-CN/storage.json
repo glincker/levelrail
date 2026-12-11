@@ -56,5 +56,15 @@
   },
   "errors": {
     "status": "暂时无法读取磁盘用量。"
+  },
+  "volumeUsage": {
+    "title": "应用卷",
+    "unmeasured": "尚未测量",
+    "stale": "最新读数已过期",
+    "ofBudget": "已用预算的 {{percent}}%",
+    "ofDisk": "占磁盘的 {{percent}}%",
+    "growth": "每天增加 {{size}}",
+    "full_one": "约 {{count}} 天后写满",
+    "full_other": "约 {{count}} 天后写满"
   }
 }

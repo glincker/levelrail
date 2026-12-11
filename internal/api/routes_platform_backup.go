@@ -36,6 +36,7 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	// ever a merged read of history metadata already visible per-resource.
 	mux.HandleFunc("GET /api/v1/backups", rt.requireAbility(AbilityRead, rt.handleListAllBackups))
 	mux.HandleFunc("GET /api/v1/usage/summary", rt.requireAbility(AbilityRead, rt.handleUsageSummary))
+	mux.HandleFunc("GET /api/v1/storage/volume-usage", rt.requireAbility(AbilityRead, rt.handleVolumeUsage))
 
 	// Backup download streams the dump bytes: AbilityReadSensitive, since it is a read but exposes a
 	// full database. Not AbilityRoot: unlike restore it destroys nothing.

@@ -12,6 +12,8 @@ const (
 	KeyVolumesTransferMaxBytes = "volumes.transfer_max_bytes"
 	KeyVolumesTransferTimeout  = "volumes.transfer_timeout"
 	KeyVolumesImportOverwrite  = "volumes.import_overwrite"
+	// KeyVolumesRestoreSkipSafetyCopy turns off the copy taken before a restore or move overwrites files.
+	KeyVolumesRestoreSkipSafetyCopy = "volumes.restore_skip_safety_copy"
 	// KeyVolumesTransferMaxConcurrent bounds uploads staged at once on a control plane.
 	KeyVolumesTransferMaxConcurrent = "volumes.transfer_max_concurrent"
 	// KeyVolumesTransferSpoolDir names the folder under the data dir that stages import archives.
@@ -42,6 +44,12 @@ func init() {
 		Env: "APP_VOLUMES_IMPORT_OVERWRITE", Apply: ApplyLive, Risk: RiskWeakensSecurity, TrueIsWeaker: true,
 		Title:       "Allow volume import over existing files",
 		Description: "When on, an import with the overwrite flag may replace a volume that already holds files. Off by default: imports only fill an empty volume. Take a backup first when you turn it on.",
+	})
+	Register(Definition{
+		Key: KeyVolumesRestoreSkipSafetyCopy, Category: CategoryDeploys, Kind: KindBool, Default: "false",
+		Env: "APP_VOLUMES_RESTORE_SKIP_SAFETY_COPY", Apply: ApplyLive, Risk: RiskWeakensSecurity, TrueIsWeaker: true,
+		Title:       "Restore volumes without a safety copy",
+		Description: "Off by default: before a restore or move overwrites a volume's files they are copied to a scratch volume on the same server and put back if it fails, which needs free disk space the size of the volume. Turn on only when that space is not there. A change applies to the next run.",
 	})
 	registerLimit(Definition{
 		Key: KeyVolumesTransferMaxConcurrent, Category: CategoryDeploys, Default: "1", Env: "APP_VOLUMES_TRANSFER_MAX_CONCURRENT", Apply: ApplyLive,

@@ -295,6 +295,11 @@
       "label": "Watched query condition",
       "description": "Fires while a watched saved query meets its condition on the first cell of its first row.",
       "action": "Open the database console, check the watched query and its current number, then fix the data or change the watch."
+    },
+    "volume_usage": {
+      "label": "App volume needs attention",
+      "description": "Fires when an app volume passes its size limit, is about to fill, grows too fast, stops reporting, or its backup is overdue.",
+      "action": "Free space in the volume, raise its budget, or check its node and backup schedule."
     }
   },
   "budgetThreshold": {

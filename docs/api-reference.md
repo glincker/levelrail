@@ -921,6 +921,9 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/email | AbilityRoot | handleAttachAppEmail |
 | DELETE | /api/v1/apps/{name}/email | AbilityRoot | handleDetachAppEmail |
 | POST | /api/v1/apps/{name}/email/test | AbilityRoot | handleTestAppEmail |
+| GET | /api/v1/apps/{name}/shares | AbilityRead | handleListAppShares |
+| PUT | /api/v1/apps/{name}/shares | AbilityWriteSensitive | handleSetAppShares |
+| POST | /api/v1/apps/{name}/shares/check | AbilityWriteSensitive | handleCheckAppShares |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -2979,6 +2982,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/setup/access | AbilityRead | handleGetAccessSetup |
 | PUT | /api/v1/setup/access | AbilityRoot | handleUpdateAccessSetup |
 | POST | /api/v1/setup/access/apply | AbilityRoot | handleApplyAccessSetup |
+| GET | /api/v1/storage/volume-usage | AbilityRead | handleVolumeUsage |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

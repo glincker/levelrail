@@ -20,6 +20,8 @@ func runAppsVolumes(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitOK
 	case "get":
 		return runAppsVolumesGet(prog, args[1:], stdout, stderr, lookupEnv)
+	case "usage":
+		return runAppsVolumesUsage(prog, args[1:], stdout, stderr, lookupEnv)
 	case "attach":
 		return runAppsVolumesAttach(prog, args[1:], stdout, stderr, lookupEnv)
 	case "detach":
@@ -46,6 +48,7 @@ func runAppsVolumes(prog string, args []string, stdout, stderr io.Writer, lookup
 func appsVolumesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps volumes get <name> [flags]                                          list an app's named Docker volumes
+  %[1]s apps volumes usage [app] [flags]                               size, growth and days until full of app volumes
   %[1]s apps volumes attach <name> --name NAME --path PATH [flags]   attach a new named volume
   %[1]s apps volumes detach <name> --name NAME [flags]                remove an attached volume
   %[1]s apps volumes ls <app> <volume> [path] [flags]                  list files in a volume

@@ -88,6 +88,15 @@ func (rt *Router) resolveRevealValue(w http.ResponseWriter, r *http.Request, svc
 		writeError(w, http.StatusNotFound, "no variable with this key on this app")
 		return "", "", false
 	}
+	owned, err := rt.modelOwnedEnv(r.Context(), svc.Name)
+	if err != nil {
+		rt.internalError(w, "api: reveal: check model env names", err, slog.String("name", svc.Name))
+		return "", "", false
+	}
+	if owned[key] {
+		writeError(w, http.StatusForbidden, "this key belongs to an attached model and cannot be revealed")
+		return "", "", false
+	}
 	if rt.secrets == nil {
 		writeError(w, http.StatusNotImplemented, "secrets are not configured on this control plane (no master key set)")
 		return "", "", false

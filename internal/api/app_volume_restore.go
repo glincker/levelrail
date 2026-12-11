@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -52,7 +53,7 @@ func (rt *Router) handleTriggerVolumeRestore(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	backup, err := rt.backupHistory.GetBackupHistory(r.Context(), req.BackupID)
+	hist, err := rt.backupHistory.GetBackupHistory(r.Context(), req.BackupID)
 	if errors.Is(err, store.ErrBackupHistoryNotFound) {
 		writeError(w, http.StatusNotFound, "backup not found")
 		return
@@ -61,15 +62,15 @@ func (rt *Router) handleTriggerVolumeRestore(w http.ResponseWriter, r *http.Requ
 		rt.internalError(w, "api: trigger volume restore: load backup history failed", err, slog.String("backup_id", req.BackupID))
 		return
 	}
-	if backup.ServiceName != serviceName || backup.VolumeName != volumeName {
+	if hist.ServiceName != serviceName || hist.VolumeName != volumeName {
 		writeError(w, http.StatusBadRequest, fmt.Sprintf("backup %q was not taken from %s/%s", req.BackupID, serviceName, volumeName))
 		return
 	}
-	if rt.refuseForeignVolumeBackup(w, r, serviceName, backup) {
+	if rt.refuseForeignVolumeBackup(w, r, serviceName, hist) {
 		return
 	}
-	if backup.Status != store.BackupStatusSucceeded {
-		writeError(w, http.StatusConflict, fmt.Sprintf("backup %q has status %q, only a succeeded backup can be restored from", req.BackupID, backup.Status))
+	if hist.Status != store.BackupStatusSucceeded {
+		writeError(w, http.StatusConflict, fmt.Sprintf("backup %q has status %q, only a succeeded backup can be restored from", req.BackupID, hist.Status))
 		return
 	}
 
@@ -79,8 +80,9 @@ func (rt *Router) handleTriggerVolumeRestore(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	runCtx := backup.WithAppStopper(rt.volumeRestoreContext(r.Context()), rt.stopAppForRestore)
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, the same reasoning handleTriggerRestore's own goroutine gives
-		if err := rt.serviceVolumeRestoreRunner.RunVolumeRestore(context.Background(), historyID, serviceName, volumeName, dockerVolumeName, req.BackupID); err != nil {
+		if err := rt.serviceVolumeRestoreRunner.RunVolumeRestore(runCtx, historyID, serviceName, volumeName, dockerVolumeName, req.BackupID); err != nil {
 			rt.logger.Error("api: volume restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("service", serviceName), slog.String("volume", volumeName))
 		}
 	}()

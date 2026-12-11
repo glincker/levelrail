@@ -1,0 +1,25 @@
+{
+  "title": "Netzwerkfreigaben",
+  "description": "NFS- oder SMB-Freigaben, die auf dem Node dieser App in sie eingebunden werden. Änderungen gelten ab dem nächsten Deployment oder Neustart.",
+  "check": "Jetzt prüfen",
+  "checking": "Wird geprüft...",
+  "attach": "Freigabe anhängen",
+  "detach": "{{name}} trennen",
+  "attached": "Freigabe \"{{name}}\" angehängt.",
+  "detached": "Freigabe \"{{name}}\" getrennt.",
+  "register": "Zuerst eine Netzwerkfreigabe registrieren",
+  "selectShare": "Freigabe auswählen",
+  "readOnly": "Nur lesen",
+  "force": "Datenbank-Datenverzeichnis erlauben",
+  "field": {
+    "name": "Name der Einbindung",
+    "share": "Freigabe",
+    "path": "Pfad im Container",
+    "subpath": "Unterordner (optional)"
+  },
+  "status": {
+    "ready": "Eingebunden",
+    "error": "Fehler",
+    "pending": "Nicht geprüft"
+  }
+}

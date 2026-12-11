@@ -1,4 +1,5 @@
 {
+  "volumeRestoreNote": "O app é parado enquanto os arquivos são substituídos e depois iniciado novamente. Se a restauração falhar, os arquivos atuais são recolocados.",
   "health": {
     "title": "Saúde dos backups",
     "description": "Todos os bancos de dados e volumes de apps com backup, agrupados por app. Um backup só conta depois que uma restauração dele for comprovada.",

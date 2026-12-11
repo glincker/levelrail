@@ -33,6 +33,8 @@ type NetworkShare struct {
 	MountOptions string
 	Username     string
 	CreatedAt    string
+	// Revision starts at 1 and grows on every edit.
+	Revision int64
 }
 
 // NetworkShareSecretsKey is the internal/secrets serviceName a network
@@ -59,7 +61,7 @@ func scanNetworkShare(row interface {
 	Scan(dest ...any) error
 }) (NetworkShare, error) {
 	var s NetworkShare
-	err := row.Scan(&s.ID, &s.Name, &s.Protocol, &s.Host, &s.RemotePath, &s.MountOptions, &s.Username, &s.CreatedAt)
+	err := row.Scan(&s.ID, &s.Name, &s.Protocol, &s.Host, &s.RemotePath, &s.MountOptions, &s.Username, &s.CreatedAt, &s.Revision)
 	return s, err
 }
 
@@ -67,7 +69,7 @@ func scanNetworkShare(row interface {
 // ErrNetworkShareNotFound.
 func (db *DB) GetNetworkShare(ctx context.Context, id string) (NetworkShare, error) {
 	row := db.QueryRowContext(ctx, `
-		SELECT id, name, protocol, host, remote_path, mount_options, username, created_at
+		SELECT id, name, protocol, host, remote_path, mount_options, username, created_at, revision
 		FROM network_shares
 		WHERE id = ?
 	`, id)
@@ -87,7 +89,7 @@ func (db *DB) GetNetworkShare(ctx context.Context, id string) (NetworkShare, err
 // GetRegistryCredentialByName's own doc comment gives for app.yaml.
 func (db *DB) GetNetworkShareByName(ctx context.Context, name string) (NetworkShare, error) {
 	row := db.QueryRowContext(ctx, `
-		SELECT id, name, protocol, host, remote_path, mount_options, username, created_at
+		SELECT id, name, protocol, host, remote_path, mount_options, username, created_at, revision
 		FROM network_shares
 		WHERE name = ?
 	`, name)
@@ -104,7 +106,7 @@ func (db *DB) GetNetworkShareByName(ctx context.Context, name string) (NetworkSh
 // ListNetworkShares returns every network share, oldest first.
 func (db *DB) ListNetworkShares(ctx context.Context) ([]NetworkShare, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, name, protocol, host, remote_path, mount_options, username, created_at
+		SELECT id, name, protocol, host, remote_path, mount_options, username, created_at, revision
 		FROM network_shares
 		ORDER BY created_at
 	`)
@@ -138,7 +140,7 @@ func (db *DB) ListNetworkShares(ctx context.Context) ([]NetworkShare, error) {
 func (db *DB) UpdateNetworkShare(ctx context.Context, id, name, protocol, host, remotePath, mountOptions, username string) error {
 	res, err := db.ExecContext(ctx, `
 		UPDATE network_shares
-		SET name = ?, protocol = ?, host = ?, remote_path = ?, mount_options = ?, username = ?
+		SET name = ?, protocol = ?, host = ?, remote_path = ?, mount_options = ?, username = ?, revision = revision + 1
 		WHERE id = ?
 	`, name, protocol, host, remotePath, mountOptions, username, id)
 	if err != nil {

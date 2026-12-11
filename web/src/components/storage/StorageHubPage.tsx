@@ -34,6 +34,7 @@ import { StorageItemList } from './StorageItemList'
 import { StoragePolicyStrip } from './StoragePolicyStrip'
 import { StorageTrend } from './StorageTrend'
 import { StorageVerdict } from './StorageVerdict'
+import { VolumeUsageList } from './VolumeUsageList'
 import {
   buildDiskCategories,
   diskHealth,
@@ -206,6 +207,7 @@ export function StorageHubPage({
       <div className="flex flex-col gap-4">
         {overview}
         {local ? <StorageTrend /> : null}
+        <VolumeUsageList />
         {local ? <StoragePolicyStrip /> : null}
         <StorageItemList
           key={node}
