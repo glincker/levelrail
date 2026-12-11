@@ -100,6 +100,18 @@ With `DB_PASSWORD` missing from the app env the deploy fails with `set a databas
 A plain `${VAR}` with no value is left as written and reported as a warning (names only, never values). `SERVICE_*` tokens behave exactly as before.
 - Anything else has no value and is reported as unresolved. A template with an unresolved token is marked `requires_configuration`, and the one-click route refuses it. Deploy it through the dashboard's Compose editor, or with `apps deploy-compose`, after filling the value in.
 
+### Use a managed database
+
+Some templates that ship their own PostgreSQL, MySQL or MariaDB container can use a [managed database](/managed-databases) instead. You then get its backups, point-in-time recovery, TLS settings and upgrades. This is a choice per install, and the bundled container stays the default.
+
+- Dashboard: on the template page, turn on the database switch in the install form, or use **Deploy with managed database**.
+- CLI: `levelrail-cli templates install <id> --managed-database [--database-name NAME]`. `templates get <id>` says whether a template supports it.
+- API: `POST /api/v1/service-templates/{id}/install` with `"managed_database": true` and an optional `"database_name"`.
+
+The install creates a new database, named after the app plus `db` unless you give a name, and refuses a name that is already taken. The app reads the host, port, user, password and name from the database when each container starts, so the password is never written into the compose file or the app settings. If the deploy fails, the new database is removed again. Deleting the app keeps the database.
+
+Add `--protect` (or `"protect"` in the API) to schedule backups for it during the install. A redeploy of the app keeps the database link and does not bring the bundled container back.
+
 ## Save an app as a template
 
 Custom templates turn an app you already run into a reusable one-click template. They are stored in the database, not in the binary.

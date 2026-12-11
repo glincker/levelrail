@@ -860,6 +860,7 @@ type Router struct {
 	sessionLinkTokens            SessionLinkTokenStore                                      // always set, same shape as passwordResetTokens above
 	forgotPasswordByIP           *loginLimiter                                              // per-IP forgot-password budget, distinct from logins above
 	forgotPasswordByEmail        *loginLimiter                                              // per-(IP,email) forgot-password budget; both this and forgotPasswordByIP must allow a request
+	loginLinks                   LoginLinkStore                                             // nil when the store lacks it: login links then read as off
 	auditLog                     AuditStore                                                 // always set, same "core Store interface" shape as backupTargets/certs above: requireAbility's audit hook (auth.go) writes through this on every request, GET /api/v1/audit-log (audit.go) reads through it
 	scheduledTasks               ScheduledTaskStore                                         // always set, same "core Store interface" shape as backupTargets above: CRUD on a scheduled task needs no runner configuration, only actually running one does
 	idempotency                  IdempotencyStore                                           // nil when the store lacks it: Idempotency-Key is then ignored
@@ -1329,6 +1330,10 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	rt.sessions = newSessionStore(rt.sessionTTL)
 	if ps, ok := any(s).(PinnedSessionStore); ok {
 		rt.sessions.db = ps
+	}
+	if ls, ok := any(s).(LoginLinkStore); ok {
+		rt.loginLinks = ls
+		rt.sessions.onRevokeAll = func(userID string) { rt.revokeLoginLinks(context.Background(), userID) }
 	}
 	rt.attachAuthEngine(s)
 	rt.attachSSO(s)

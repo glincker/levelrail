@@ -4,7 +4,7 @@
   "beta": "Beta",
   "link": "画布",
   "loadError": "无法为画布加载此项目。请检查网络连接后重新加载。",
-  "asideLabel": "草稿更改",
+  "asideLabel": "连接",
   "iacOff": {
     "title": "平台即代码已关闭",
     "description": "画布通过平台即代码 API 把你的草稿转成计划，因此必须先开启该功能，才能审阅或应用。",
@@ -12,19 +12,15 @@
   },
   "empty": {
     "title": "此项目中还没有任何内容",
-    "description": "从草稿面板添加应用或数据库即可开始搭建。在你应用之前不会创建任何内容。"
+    "description": "使用上方按钮添加应用或数据库，或将其拖到此区域。应用更改之前不会创建任何内容。"
   },
   "draft": {
     "title": "草稿",
-    "none": "还没有更改。请添加应用或数据库，或者连接这里已有的两个资源。",
     "count_other": "{{count}} 项待处理更改",
     "remove": "从草稿中移除：{{label}}",
     "review": "审阅更改",
-    "discard": "丢弃草稿"
-  },
-  "add": {
-    "app": "添加应用",
-    "database": "添加数据库"
+    "discard": "丢弃草稿",
+    "details": "详情"
   },
   "appForm": {
     "title": "添加应用",
@@ -116,5 +112,21 @@
   "toast": {
     "applied": "画布更改已应用。",
     "failed": "部分画布更改未能应用。"
+  },
+  "palette": {
+    "label": "添加到草稿",
+    "hint": "拖到画布上，或直接点击。将应用上的加号拖到数据库即可连接。",
+    "item": {
+      "app": "应用",
+      "postgres": "Postgres",
+      "redis": "Redis",
+      "mysql": "MySQL"
+    },
+    "add": {
+      "app": "添加应用",
+      "postgres": "添加 Postgres 数据库",
+      "redis": "添加 Redis 数据库",
+      "mysql": "添加 MySQL 数据库"
+    }
   }
 }

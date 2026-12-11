@@ -130,6 +130,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Host firewall](https://docs.levelrail.com/host-firewall): manage allow and deny rules for the control plane host's ufw, with a lockout guard.
 - [Master key rotation](https://docs.levelrail.com/master-key-rotation): rotate the envelope-encryption master key used for secrets.
 - [Identity and access](https://docs.levelrail.com/identity-and-access): users, roles, IAM policies, API tokens, and audit logs.
+- [One-time login links](https://docs.levelrail.com/login-links): sign in to the dashboard once from a URL made by the CLI or dashboard.
 - [Security center](https://docs.levelrail.com/security-center): security score and checklist, sessions and devices, sign-in approval scope, new sign-in alerts and API token hygiene.
 - [Teams and roles](https://docs.levelrail.com/teams-and-roles): teams own projects, apps and databases; owner, admin, developer and viewer roles, invitations and team scoped tokens.
 - [Projects and organizations](https://docs.levelrail.com/projects-and-organizations): grouping apps and databases into projects, organizations, and environments.

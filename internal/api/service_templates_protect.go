@@ -25,6 +25,7 @@ import (
 const (
 	protectKindVolume          = "volume"
 	protectKindComposeDatabase = "compose_database"
+	protectKindDatabase        = "database"
 	protectKindHostDirectory   = "host_directory"
 
 	protectStatusPlanned    = "planned"
@@ -86,12 +87,16 @@ type templateProtectReport struct {
 type templateInstallResponse struct {
 	composeDeployResponse
 	Protection *templateProtectReport `json:"protection,omitempty"`
+	// ManagedDatabase names the managed database created for this install.
+	ManagedDatabase string `json:"managed_database,omitempty"`
 }
 
 type templateInstallPlanResponse struct {
 	Name       string                `json:"name"`
 	Services   []string              `json:"services"`
 	Protection templateProtectReport `json:"protection"`
+	// ManagedDatabase names the managed database an install would create.
+	ManagedDatabase string `json:"managed_database,omitempty"`
 }
 
 type templatePlanKey struct{}
@@ -286,6 +291,22 @@ func (rt *Router) predictProtectDenial(r *http.Request, allowed func(resourceRef
 	})
 }
 
+// withDatabaseItem adds the managed database's own backup schedule to the stack's items.
+func withDatabaseItem(items []templateProtectItem, database string) []templateProtectItem {
+	if database == "" {
+		return items
+	}
+	return append(items, templateProtectItem{Kind: protectKindDatabase, App: database, Name: database})
+}
+
+func (rt *Router) predictDatabaseProtectDenial(r *http.Request, allowed func(resourceRef) (bool, error), name string) (string, error) {
+	return rt.predictCallDenial(r, allowed, databaseRef(name), "scheduling backups needs the "+AbilityWriteSensitive+" ability on this database", agentRequest{
+		Ability: AbilityWriteSensitive, Method: http.MethodPut,
+		Path:    "/api/v1/databases/" + name + "/backup-schedule",
+		Pattern: "PUT /api/v1/databases/{name}/backup-schedule", ResourceKind: "database", ResourceName: name,
+	})
+}
+
 // predictCallDenial previews whether a write:sensitive call on one resource would be refused for this caller.
 func (rt *Router) predictCallDenial(r *http.Request, allowed func(resourceRef) (bool, error), ref resourceRef, denied string, req agentRequest) (string, error) {
 	ok, err := allowed(ref)
@@ -315,13 +336,13 @@ func (rt *Router) predictCallDenial(r *http.Request, allowed func(resourceRef) (
 }
 
 // planTemplateProtection is the dry run: it lists what an install with protect would schedule.
-func (rt *Router) planTemplateProtection(w http.ResponseWriter, r *http.Request, p templateProtectRequest, name string, tpl catalog.Template, body []byte, interpEnv map[string]string, capGrants map[string][]string) {
+func (rt *Router) planTemplateProtection(w http.ResponseWriter, r *http.Request, p templateProtectRequest, name string, tpl catalog.Template, body []byte, interpEnv map[string]string, capGrants map[string][]string, database string) {
 	services, err := plannedServices(name, body, interpEnv, capGrants)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	rep := rt.newProtectReport(r, p, protectItems(name, services))
+	rep := rt.newProtectReport(r, p, withDatabaseItem(protectItems(name, services), database))
 	allowed, err := rt.authorizeRefPredicate(r, AbilityWriteSensitive)
 	if err != nil {
 		rt.internalError(w, "api: template protect plan: authorize", err, slog.String("template", tpl.ID))
@@ -332,7 +353,13 @@ func (rt *Router) planTemplateProtection(w http.ResponseWriter, r *http.Request,
 		if it.Status == protectStatusNotCovered {
 			continue
 		}
-		reason, err := rt.predictProtectDenial(r, allowed, it.App)
+		var reason string
+		var err error
+		if it.Kind == protectKindDatabase {
+			reason, err = rt.predictDatabaseProtectDenial(r, allowed, it.Name)
+		} else {
+			reason, err = rt.predictProtectDenial(r, allowed, it.App)
+		}
 		if err != nil {
 			rt.internalError(w, "api: template protect plan: authorize", err, slog.String("template", tpl.ID))
 			return
@@ -348,18 +375,18 @@ func (rt *Router) planTemplateProtection(w http.ResponseWriter, r *http.Request,
 	for _, s := range services {
 		names = append(names, s.Name)
 	}
-	writeJSON(w, http.StatusOK, templateInstallPlanResponse{Name: name, Services: names, Protection: rep})
+	writeJSON(w, http.StatusOK, templateInstallPlanResponse{Name: name, Services: names, Protection: rep, ManagedDatabase: database})
 }
 
 // applyTemplateProtection schedules backups for the installed stack. Each item stands alone and
 // a failure never touches the running app.
-func (rt *Router) applyTemplateProtection(r *http.Request, p templateProtectRequest, app string) *templateProtectReport {
+func (rt *Router) applyTemplateProtection(r *http.Request, p templateProtectRequest, app, database string) *templateProtectReport {
 	services, err := rt.appGroups.ListServicesByApp(r.Context(), app)
 	if err != nil {
 		rt.logger.Error("api: template protect: list services failed", slog.String("app", app), slog.String("error", err.Error()))
 		return &templateProtectReport{Schedule: p.Schedule, Retain: p.Retain, RetainDays: p.RetainDays, Items: []templateProtectItem{}, Notes: []string{"the app is installed, but its resources could not be read, so no backups were scheduled"}}
 	}
-	rep := rt.newProtectReport(r, p, protectItems(app, services))
+	rep := rt.newProtectReport(r, p, withDatabaseItem(protectItems(app, services), database))
 	for i := range rep.Items {
 		it := &rep.Items[i]
 		if it.Status != "" {
@@ -375,6 +402,9 @@ func (rt *Router) scheduleProtectItem(r *http.Request, it templateProtectItem, t
 	path := base + "/volumes/" + url.PathEscape(it.Name) + "/backup-schedule"
 	if it.Kind == protectKindComposeDatabase {
 		path = base + "/compose-db-services/" + url.PathEscape(it.Name) + "/backup-schedule"
+	}
+	if it.Kind == protectKindDatabase {
+		path = "/api/v1/databases/" + url.PathEscape(it.Name) + "/backup-schedule"
 	}
 	code, body, err := rt.callAsCaller(r, http.MethodPut, path, setVolumeBackupScheduleRequest{TargetID: targetID, Schedule: p.Schedule, Retain: p.Retain, RetainDays: p.RetainDays})
 	if err != nil {

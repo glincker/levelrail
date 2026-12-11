@@ -285,6 +285,15 @@ func (l *authLibMFA) verify(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusTooManyRequests, "too many failed attempts, try again later")
 		return
 	}
+	// Before the code check, so a refused link does not burn a recovery code.
+	linkID := rt.mfaPending.linkID(req.MFAToken)
+	if linkID != "" {
+		if link, lerr := rt.recheckLoginLink(r.Context(), linkID); lerr != nil {
+			l.seam.RevokePending(req.MFAToken)
+			rt.refuseLoginLink(r.Context(), w, r, link, lerr)
+			return
+		}
+	}
 	if !l.mfa.TOTPAvailable() {
 		writeError(w, http.StatusNotImplemented, "two-factor authentication is not available")
 		return
@@ -300,6 +309,9 @@ func (l *authLibMFA) verify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.mfaVerify.recordSuccess(limiterKey)
+	if linkID != "" {
+		r = withLoginLink(r, linkID)
+	}
 	l.seam.RevokePending(req.MFAToken)
 	user, err := rt.auth.GetUserByID(r.Context(), userID)
 	if err != nil {

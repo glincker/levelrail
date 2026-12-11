@@ -25,6 +25,8 @@ export function groupEnvPrompts(prompts: TemplateEnvPrompt[]): EnvFormGroups {
 }
 
 export interface FormValues {
+  managedDatabase?: boolean
+  databaseName?: string
   name: string
   env: Record<string, string>
   customDomain: boolean
@@ -69,6 +71,10 @@ export function buildInstallPayload(values: FormValues): TemplateInstallInput {
     domains: values.customDomain ? pick(values.domains) : {},
     project_id: values.project || undefined,
     node_id: values.node || undefined,
+    managed_database: values.managedDatabase || undefined,
+    database_name: values.managedDatabase
+      ? values.databaseName || undefined
+      : undefined,
   }
 }
 

@@ -24,7 +24,7 @@ func (c *Controller) externalStore() ExternalDatabaseStore {
 }
 
 // lookupExternal returns the external record for name, or nil when none
-// exists or no external store is configured.
+// exists, belongs to another team than this app, or no external store is configured.
 func (c *Controller) lookupExternal(ctx context.Context, name string) (*store.ExternalDatabase, error) {
 	ext := c.externalStore()
 	if ext == nil {
@@ -37,7 +37,38 @@ func (c *Controller) lookupExternal(ctx context.Context, name string) (*store.Ex
 	if err != nil {
 		return nil, fmt.Errorf("get external database %q: %w", name, err)
 	}
+	usable, err := c.externalUsable(ctx, rec)
+	if err != nil || !usable {
+		return nil, err
+	}
 	return rec, nil
+}
+
+type projectTeamLookup interface {
+	TeamOfProject(ctx context.Context, projectID string) (string, error)
+}
+
+// externalUsable reports whether this app's team owns rec; no project means the default team.
+func (c *Controller) externalUsable(ctx context.Context, rec *store.ExternalDatabase) (bool, error) {
+	owners := c.ownerLookup()
+	teams, ok := owners.(projectTeamLookup)
+	if !ok {
+		return true, nil
+	}
+	app, err := owners.OwnerOfApp(ctx, c.serviceName)
+	if err != nil {
+		return false, fmt.Errorf("owner of app %q: %w", c.serviceName, err)
+	}
+	if app == nil {
+		return false, nil
+	}
+	team := store.DefaultTeamID
+	if rec.ProjectID != "" {
+		if team, err = teams.TeamOfProject(ctx, rec.ProjectID); err != nil {
+			return false, fmt.Errorf("team of external database %q: %w", rec.Name, err)
+		}
+	}
+	return team == app.TeamID, nil
 }
 
 func (c *Controller) resolveExternalField(ctx context.Context, rec *store.ExternalDatabase, field string) (string, error) {

@@ -6,6 +6,7 @@ import { brandQueryOptions } from '../queries/brand'
 import { LoginScreen } from '../components/LoginScreen'
 import { setupTokenFromHash } from '../lib/setupTokenHash'
 import { sessionLinkFromHash } from '../lib/sessionLinkHash'
+import { loginLinkFromHash } from '../lib/loginLinkHash'
 
 interface LoginSearch {
   redirect?: string
@@ -43,7 +44,10 @@ export const Route = createFileRoute('/login')({
   validateSearch: validateLoginSearch,
   beforeLoad: ({ search, location }) => {
     // A one-time link wins over whatever name this browser remembers.
-    if (sessionLinkFromHash(location.hash)) {
+    if (
+      sessionLinkFromHash(location.hash) ||
+      loginLinkFromHash(location.hash)
+    ) {
       return
     }
     // A stale stored name must not skip the form on the way back to an app.
@@ -96,6 +100,31 @@ function LoginPage() {
       )
     }
   }, [hashLink])
+  const [loginLink, setLoginLink] = useState(() =>
+    loginLinkFromHash(window.location.hash),
+  )
+  useEffect(() => {
+    const take = () => {
+      const next = loginLinkFromHash(window.location.hash)
+      if (next) {
+        setLoginLink(next)
+      }
+    }
+    window.addEventListener('hashchange', take)
+    return () => {
+      window.removeEventListener('hashchange', take)
+    }
+  }, [])
+  useEffect(() => {
+    // The token leaves the address bar and history as soon as it is read.
+    if (loginLink) {
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.search,
+      )
+    }
+  }, [loginLink])
   const {
     session_link: sessionLink,
     approval,
@@ -108,6 +137,10 @@ function LoginPage() {
       sessionLink={hashLink ?? sessionLink}
       onDismissSessionLink={() => {
         setHashLink(undefined)
+      }}
+      loginLink={loginLink}
+      onDismissLoginLink={() => {
+        setLoginLink(undefined)
       }}
       resumeApprovalId={approval}
       sessionEnded={signedOut === 'session'}

@@ -164,6 +164,18 @@ func (rt *Router) establishLibSession(w http.ResponseWriter, r *http.Request, us
 	if err != nil {
 		return fmt.Errorf("create session: %w", err)
 	}
+	if linkID := loginLinkFrom(r.Context()); linkID != "" {
+		sid, ok := rt.libSessions.SessionIDFor(r.Context(), token)
+		if !ok {
+			rt.libSessions.Revoke(r.Context(), token)
+			return errors.New("create session: link session has no id")
+		}
+		// Fail closed: an unmarked link session could mint further links.
+		if err := rt.loginLinks.SetLoginLinkSession(r.Context(), linkID, sid); err != nil {
+			rt.libSessions.Revoke(r.Context(), token)
+			return fmt.Errorf("create session: %w", err)
+		}
+	}
 	rt.finishLibSession(w, r, user, token)
 	return nil
 }

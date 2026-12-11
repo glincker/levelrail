@@ -163,7 +163,11 @@ func securityHeadersMiddleware(hstsEnabled bool) func(http.Handler) http.Handler
 			h := w.Header()
 			h.Set("X-Content-Type-Options", "nosniff")
 			h.Set("X-Frame-Options", "DENY")
-			h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+			referrer := "strict-origin-when-cross-origin"
+			if r.URL.Path == "/login" {
+				referrer = "no-referrer"
+			}
+			h.Set("Referrer-Policy", referrer)
 			h.Set("Content-Security-Policy", contentSecurityPolicy)
 			h.Set("Permissions-Policy", permissionsPolicy)
 			h.Set("Cross-Origin-Opener-Policy", "same-origin")

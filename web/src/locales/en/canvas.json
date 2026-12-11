@@ -4,7 +4,7 @@
   "beta": "Beta",
   "link": "Canvas",
   "loadError": "Could not load this project for the canvas. Check your connection and reload.",
-  "asideLabel": "Draft changes",
+  "asideLabel": "Connections",
   "iacOff": {
     "title": "Platform as code is switched off",
     "description": "Canvas turns your draft into a plan with the platform-as-code API, so that feature has to be on before you can review or apply.",
@@ -12,20 +12,16 @@
   },
   "empty": {
     "title": "Nothing in this project yet",
-    "description": "Add an app or a database from the draft panel to start building. Nothing is created until you apply."
+    "description": "Add an app or a database with the buttons above, or drag one onto this area. Nothing is created until you apply."
   },
   "draft": {
     "title": "Draft",
-    "none": "No changes yet. Add an app or a database, or connect two things that are already here.",
     "count_one": "{{count}} pending change",
     "count_other": "{{count}} pending changes",
     "remove": "Remove from draft: {{label}}",
     "review": "Review changes",
-    "discard": "Discard draft"
-  },
-  "add": {
-    "app": "Add app",
-    "database": "Add database"
+    "discard": "Discard draft",
+    "details": "Details"
   },
   "appForm": {
     "title": "Add an app",
@@ -117,5 +113,21 @@
   "toast": {
     "applied": "Canvas changes applied.",
     "failed": "Some Canvas changes did not apply."
+  },
+  "palette": {
+    "label": "Add to draft",
+    "hint": "Drag onto the canvas, or click. Drag the plus on an app to a database to connect them.",
+    "item": {
+      "app": "App",
+      "postgres": "Postgres",
+      "redis": "Redis",
+      "mysql": "MySQL"
+    },
+    "add": {
+      "app": "Add app",
+      "postgres": "Add Postgres database",
+      "redis": "Add Redis database",
+      "mysql": "Add MySQL database"
+    }
   }
 }

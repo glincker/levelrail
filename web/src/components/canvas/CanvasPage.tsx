@@ -10,16 +10,26 @@ import { toast } from '@/components/ui/toast'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { cn } from '@/lib/utils'
 import { Breadcrumbs } from '../Breadcrumbs'
-import { InfraCanvas } from '../topology/InfraCanvas'
+import { InfraCanvas, PALETTE_MIME } from '../topology/InfraCanvas'
+import { useIsMobile } from '@/hooks/use-mobile'
+import type { CanvasPositions, Point } from '../../lib/infraCanvasLayout'
+import { CanvasChangeBar } from './CanvasChangeBar'
+import { CanvasMobileList } from './CanvasMobileList'
+import { CanvasPalette } from './CanvasPalette'
+import { isPaletteItem, type PaletteItem } from './paletteItems'
 import { useCanvasReview } from '../../hooks/useCanvasReview'
 import { useExperimentalFeatures } from '../../hooks/useExperimental'
 import { BETA_FEATURES_PATH, lockedSearch } from '../../lib/experimental'
 import {
   addConnection,
+  appNodeId,
+  databaseNodeId,
   effectiveGraph,
   hasPlanOps,
   removeConnection,
   removeOp,
+  suggestName,
+  type DraftEngine,
   type DraftOp,
 } from '../../lib/canvasDraft'
 import { useLiveProjectTopology } from '../../queries/projectTopology'
@@ -31,17 +41,53 @@ import { AddAppDialog, AddDatabaseDialog } from './CanvasForms'
 let opCounter = 0
 const nextId = () => `op-${++opCounter}`
 
+interface Adding {
+  seq: number
+  open: boolean
+  item: PaletteItem
+  at?: Point
+}
+
+const dbEngine = (item: PaletteItem): DraftEngine =>
+  item === 'app' ? 'postgres' : item
+
 export function CanvasPage({ projectId }: { projectId: string }) {
   const { t } = useTranslation('canvas')
   const { data: project } = useProject(projectId)
   const { data: live } = useLiveProjectTopology(projectId)
   const iacOn = useExperimentalFeatures().includes('iac')
   const [ops, setOps] = useState<DraftOp[]>([])
-  const [addApp, setAddApp] = useState(false)
-  const [addDb, setAddDb] = useState(false)
+  const [adding, setAdding] = useState<Adding>({
+    seq: 0,
+    open: false,
+    item: 'app',
+  })
+  const [placements, setPlacements] = useState<CanvasPositions>({})
+  const isMobile = useIsMobile()
 
   const graph = useMemo(() => effectiveGraph(live, ops), [live, ops])
   const review = useCanvasReview(projectId, project.name, ops)
+
+  function startAdd(item: PaletteItem, at?: Point) {
+    setAdding((cur) => ({ seq: cur.seq + 1, open: true, item, at }))
+  }
+  const closeAdd = (open: boolean) => setAdding((cur) => ({ ...cur, open }))
+  function place(nodeId: string) {
+    const { at } = adding
+    if (at) setPlacements((cur) => ({ ...cur, [nodeId]: at }))
+    closeAdd(false)
+  }
+  const connect = (app: string, database: string, envVar: string) =>
+    setOps((cur) => addConnection(cur, live, app, database, envVar, nextId()))
+  const disconnect = (app: string, database: string) =>
+    setOps((cur) => removeConnection(cur, app, database, nextId()))
+  function connectNodes(appId: string, targetId: string) {
+    const app = graph.nodes.find((n) => n.id === appId)
+    const db = graph.nodes.find((n) => n.id === targetId)
+    if (app?.kind === 'app' && db?.kind === 'database') {
+      connect(app.label, db.label, '')
+    }
+  }
 
   async function onApply() {
     const result = await review.apply().catch(() => null)
@@ -65,21 +111,8 @@ export function CanvasPage({ projectId }: { projectId: string }) {
       aside={
         <CanvasDraftPanel
           graph={graph}
-          ops={ops}
-          canReview={ops.length > 0 && iacOn}
-          onAddApp={() => setAddApp(true)}
-          onAddDatabase={() => setAddDb(true)}
-          onConnect={(app, database, envVar) =>
-            setOps((cur) =>
-              addConnection(cur, live, app, database, envVar, nextId()),
-            )
-          }
-          onDisconnect={(app, database) =>
-            setOps((cur) => removeConnection(cur, app, database, nextId()))
-          }
-          onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
-          onDiscard={() => setOps([])}
-          onReview={review.review}
+          onConnect={connect}
+          onDisconnect={disconnect}
         />
       }
       asideLabel={t('asideLabel')}
@@ -100,38 +133,75 @@ export function CanvasPage({ projectId }: { projectId: string }) {
         </Alert>
       )}
 
+      <CanvasPalette draggable={!isMobile} onAdd={startAdd} />
+
       {graph.nodes.length === 0 ? (
-        <EmptyState
-          icon={<LayoutGridGlassIcon className="size-6" />}
-          title={t('empty.title')}
-          description={t('empty.description')}
-        />
+        <div
+          onDragOver={(e) => {
+            if (e.dataTransfer.types.includes(PALETTE_MIME)) e.preventDefault()
+          }}
+          onDrop={(e) => {
+            const item = e.dataTransfer.getData(PALETTE_MIME)
+            if (!isPaletteItem(item)) return
+            e.preventDefault()
+            startAdd(item)
+          }}
+        >
+          <EmptyState
+            icon={<LayoutGridGlassIcon className="size-6" />}
+            title={t('empty.title')}
+            description={t('empty.description')}
+          />
+        </div>
+      ) : isMobile ? (
+        <CanvasMobileList graph={graph} onDisconnect={disconnect} />
       ) : (
-        <InfraCanvas projectId={projectId} graph={graph} />
+        <InfraCanvas
+          projectId={projectId}
+          graph={graph}
+          placements={placements}
+          onDropItem={(item, at) => {
+            if (isPaletteItem(item)) startAdd(item, at)
+          }}
+          onConnectNodes={connectNodes}
+        />
       )}
 
+      <CanvasChangeBar
+        ops={ops}
+        canReview={iacOn}
+        onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
+        onDiscard={() => setOps([])}
+        onReview={review.review}
+      />
+
       <AddAppDialog
-        open={addApp}
+        key={`app-${adding.item === 'app' ? adding.seq : 0}`}
+        open={adding.open && adding.item === 'app'}
+        initialName={suggestName('app', graph, 'app')}
         graph={graph}
-        onOpenChange={setAddApp}
+        onOpenChange={closeAdd}
         onAdd={(name, image, port) => {
           setOps((cur) => [
             ...cur,
             { id: nextId(), type: 'add-app', name, image, port },
           ])
-          setAddApp(false)
+          place(appNodeId(name))
         }}
       />
       <AddDatabaseDialog
-        open={addDb}
+        key={`db-${adding.item === 'app' ? 0 : adding.seq}`}
+        open={adding.open && adding.item !== 'app'}
+        initialName={suggestName(dbEngine(adding.item), graph, 'database')}
+        initialEngine={dbEngine(adding.item)}
         graph={graph}
-        onOpenChange={setAddDb}
+        onOpenChange={closeAdd}
         onAdd={(name, engine, version) => {
           setOps((cur) => [
             ...cur,
             { id: nextId(), type: 'add-database', name, engine, version },
           ])
-          setAddDb(false)
+          place(databaseNodeId(name))
         }}
       />
       <CanvasReviewDialog

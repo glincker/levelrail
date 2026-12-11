@@ -4,7 +4,7 @@
   "beta": "Bêta",
   "link": "Canevas",
   "loadError": "Impossible de charger ce projet pour le canevas. Vérifiez votre connexion et rechargez.",
-  "asideLabel": "Changements du brouillon",
+  "asideLabel": "Connexions",
   "iacOff": {
     "title": "La plateforme en tant que code est désactivée",
     "description": "Le canevas transforme votre brouillon en plan avec l'API de plateforme en tant que code, cette fonctionnalité doit donc être activée avant de pouvoir examiner ou appliquer.",
@@ -12,21 +12,17 @@
   },
   "empty": {
     "title": "Rien dans ce projet pour l'instant",
-    "description": "Ajoutez une app ou une base de données depuis le panneau de brouillon pour commencer. Rien n'est créé tant que vous n'appliquez pas."
+    "description": "Ajoutez une application ou une base de données avec les boutons ci-dessus, ou faites-en glisser une dans cette zone. Rien n’est créé avant d’appliquer."
   },
   "draft": {
     "title": "Brouillon",
-    "none": "Aucun changement pour l'instant. Ajoutez une app ou une base de données, ou reliez deux éléments déjà présents.",
     "count_one": "{{count}} changement en attente",
     "count_other": "{{count}} changements en attente",
     "count_many": "{{count}} changements en attente",
     "remove": "Retirer du brouillon : {{label}}",
     "review": "Examiner les changements",
-    "discard": "Abandonner le brouillon"
-  },
-  "add": {
-    "app": "Ajouter une app",
-    "database": "Ajouter une base de données"
+    "discard": "Abandonner le brouillon",
+    "details": "Détails"
   },
   "appForm": {
     "title": "Ajouter une app",
@@ -118,5 +114,21 @@
   "toast": {
     "applied": "Changements du canevas appliqués.",
     "failed": "Certains changements du canevas n'ont pas été appliqués."
+  },
+  "palette": {
+    "label": "Ajouter au brouillon",
+    "hint": "Faites glisser sur le canevas ou cliquez. Faites glisser le plus d’une application vers une base de données pour les relier.",
+    "item": {
+      "app": "Application",
+      "postgres": "Postgres",
+      "redis": "Redis",
+      "mysql": "MySQL"
+    },
+    "add": {
+      "app": "Ajouter une application",
+      "postgres": "Ajouter une base de données Postgres",
+      "redis": "Ajouter une base de données Redis",
+      "mysql": "Ajouter une base de données MySQL"
+    }
   }
 }

@@ -36,15 +36,17 @@ export function AddAppDialog({
   graph,
   onOpenChange,
   onAdd,
+  initialName = '',
 }: {
   open: boolean
   graph: ProjectTopologyGraph
   onOpenChange: (open: boolean) => void
   onAdd: (name: string, image: string, port: number) => void
+  initialName?: string
 }) {
   const { t } = useTranslation('canvas')
   const uid = useId()
-  const [name, setName] = useState('')
+  const [name, setName] = useState(initialName)
   const [image, setImage] = useState('')
   const [port, setPort] = useState('3000')
   const [submitted, setSubmitted] = useState(false)
@@ -135,16 +137,20 @@ export function AddDatabaseDialog({
   graph,
   onOpenChange,
   onAdd,
+  initialName = '',
+  initialEngine = 'postgres',
 }: {
   open: boolean
   graph: ProjectTopologyGraph
   onOpenChange: (open: boolean) => void
   onAdd: (name: string, engine: DraftEngine, version: string) => void
+  initialName?: string
+  initialEngine?: DraftEngine
 }) {
   const { t } = useTranslation('canvas')
   const uid = useId()
-  const [name, setName] = useState('')
-  const [engine, setEngine] = useState<DraftEngine>('postgres')
+  const [name, setName] = useState(initialName)
+  const [engine, setEngine] = useState<DraftEngine>(initialEngine)
   const [version, setVersion] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const nameErr = validateNewName(name, graph, 'database')

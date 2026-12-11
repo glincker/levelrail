@@ -24,6 +24,7 @@ import { OAuthErrorBanner } from './OAuthErrorBanner'
 import { SsoAutoRedirect } from './SsoAutoRedirect'
 import { SignInFlow } from './SignInFlow'
 import { SessionLinkPanel } from './SessionLinkPanel'
+import { LoginLinkPanel } from './LoginLinkPanel'
 import { InsecureConnectionBanner } from './InsecureConnectionBanner'
 import { ThemeToggle } from './ThemeToggle'
 import { HeaderLanguageSelect } from './language/HeaderLanguageSelect'
@@ -51,6 +52,8 @@ export function LoginScreen({
   setup,
   sessionLink,
   onDismissSessionLink,
+  loginLink,
+  onDismissLoginLink,
   resumeApprovalId,
   sessionEnded = false,
   passwordMode = false,
@@ -58,6 +61,8 @@ export function LoginScreen({
   setup?: string
   sessionLink?: string
   onDismissSessionLink?: () => void
+  loginLink?: string
+  onDismissLoginLink?: () => void
   resumeApprovalId?: string
   sessionEnded?: boolean
   passwordMode?: boolean
@@ -111,7 +116,7 @@ export function LoginScreen({
     />
   )
 
-  if (sessionLink) {
+  if (sessionLink || loginLink) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-6 px-4">
         <div className="flex flex-col items-center gap-2 text-center">
@@ -133,11 +138,19 @@ export function LoginScreen({
         </div>
         <Card className="w-full max-w-sm shadow-sm">
           <CardContent className="space-y-4 pt-6">
-            <SessionLinkPanel
-              key={sessionLink}
-              token={sessionLink}
-              onDismiss={onDismissSessionLink}
-            />
+            {loginLink ? (
+              <LoginLinkPanel
+                key={loginLink}
+                token={loginLink}
+                onDismiss={onDismissLoginLink}
+              />
+            ) : sessionLink ? (
+              <SessionLinkPanel
+                key={sessionLink}
+                token={sessionLink}
+                onDismiss={onDismissSessionLink}
+              />
+            ) : null}
           </CardContent>
         </Card>
       </div>

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useMemo, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -17,21 +17,35 @@ import {
   buildCanvasView,
   healthOf,
   nodeIntersects,
+  NODE_HEIGHT,
+  NODE_WIDTH,
+  type CanvasPositions,
+  type Point,
 } from '../../lib/infraCanvasLayout'
+import { InfraCanvasConnectHandle } from './InfraCanvasConnectHandle'
 import { InfraCanvasEdges } from './InfraCanvasEdges'
 import { InfraCanvasNode } from './InfraCanvasNode'
 import { InfraCanvasPanel } from './InfraCanvasPanel'
 
 const PAN_STEP = 80
 
+export const PALETTE_MIME = 'application/x-levelrail-canvas'
+
 const TopologyExportMenu = lazy(() => import('./TopologyExportMenu'))
 
 export function InfraCanvas({
   projectId,
   graph: fullGraph,
+  placements,
+  onDropItem,
+  onConnectNodes,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
+  // Editing hooks, only the Canvas beta passes them.
+  placements?: CanvasPositions
+  onDropItem?: (item: string, at: Point) => void
+  onConnectNodes?: (appId: string, targetId: string) => void
 }) {
   const { t } = useTranslation('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
@@ -41,7 +55,8 @@ export function InfraCanvas({
     [fullGraph, showInfra],
   )
   const graph = canvasView.graph
-  const c = useInfraCanvas(projectId, graph, containerRef)
+  const c = useInfraCanvas(projectId, graph, containerRef, placements)
+  const [link, setLink] = useState<{ from: Point; to: Point } | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const pan = useRef<{ x: number; y: number } | null>(null)
   const databases = useDatabases()
@@ -105,6 +120,23 @@ export function InfraCanvas({
           else if (e.key === '-') c.zoomBy(1 / 1.2)
         }}
         tabIndex={0}
+        onDragOver={(e) => {
+          if (!onDropItem) return
+          if (!e.dataTransfer.types.includes(PALETTE_MIME)) return
+          e.preventDefault()
+          e.dataTransfer.dropEffect = 'copy'
+        }}
+        onDrop={(e) => {
+          const item = e.dataTransfer.getData(PALETTE_MIME)
+          if (!onDropItem || !item) return
+          e.preventDefault()
+          const rect = e.currentTarget.getBoundingClientRect()
+          const { x, y, scale } = c.view
+          onDropItem(item, {
+            x: (e.clientX - rect.left - x) / scale - NODE_WIDTH / 2,
+            y: (e.clientY - rect.top - y) / scale - NODE_HEIGHT / 2,
+          })
+        }}
         className="absolute inset-0 touch-none cursor-grab focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
       >
         <div
@@ -121,12 +153,27 @@ export function InfraCanvas({
             visible={visibleIds}
             highlighted={selectedId}
           />
+          {link ? (
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 size-px overflow-visible"
+            >
+              <line
+                x1={link.from.x}
+                y1={link.from.y}
+                x2={link.to.x}
+                y2={link.to.y}
+                strokeDasharray="6 4"
+                strokeWidth={2}
+                className="stroke-ring"
+              />
+            </svg>
+          ) : null}
           {visibleNodes.map((n) => {
             const pos = c.positions[n.id]
             if (!pos) return null
-            return (
+            const card = (
               <InfraCanvasNode
-                key={n.id}
                 node={n}
                 position={pos}
                 health={healthOf(n)}
@@ -139,6 +186,21 @@ export function InfraCanvas({
                 onMove={c.moveNode}
                 onMoveEnd={c.persist}
               />
+            )
+            return (
+              <Fragment key={n.id}>
+                {card}
+                {onConnectNodes && n.kind === 'app' ? (
+                  <InfraCanvasConnectHandle
+                    appId={n.id}
+                    position={pos}
+                    scale={c.view.scale}
+                    title={t('connectHandle', { name: n.label })}
+                    onDrag={setLink}
+                    onDrop={onConnectNodes}
+                  />
+                ) : null}
+              </Fragment>
             )
           })}
         </div>
