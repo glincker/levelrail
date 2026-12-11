@@ -363,6 +363,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsVitals(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "volumes":
 		return runAppsVolumes(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "shares":
+		return runAppsShares(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "integrations":
 		return runAppsIntegrations(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	default:
@@ -541,6 +543,7 @@ func appsUsage(prog string) string {
   %[1]s apps health-score <name> [flags]  pass/warn/fail readiness verdict: deploy, security, resilience, observability
   %[1]s apps vitals <name> [flags]        p75 web vitals (LCP, INP, CLS, TTFB, FCP) overall and per route
   %[1]s apps volumes <verb> [flags]       get/attach/detach a named Docker volume outside a redeploy
+  %[1]s apps shares <verb> [flags]        list/attach/detach/check NFS or SMB network shares
 
 Run "%[1]s apps <subcommand> -h" for a subcommand's own flags.
 `, prog)

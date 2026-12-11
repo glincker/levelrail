@@ -494,6 +494,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 			return 0
 		}),
 	}
+	appOpts = append(appOpts, application.WithShareMounts(newShareMounts(deps.db, deps.secretsManager)))
 	appOpts = append(appOpts, deps.deployGate.appOptions(deps.db)...)
 	// Always on: a quorum app (KRaft) is not ready until its siblings run, so a blocking wait would starve them even with one worker.
 	appOpts = append(appOpts, application.WithReadinessRequeue(pendingReadiness(), application.ReadinessRequeueFromEnv(os.Getenv)))

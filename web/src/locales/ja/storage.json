@@ -56,5 +56,15 @@
   },
   "errors": {
     "status": "現在、ディスク使用量を読み取れません。"
+  },
+  "volumeUsage": {
+    "title": "アプリのボリューム",
+    "unmeasured": "未計測",
+    "stale": "最新の計測値が古くなっています",
+    "ofBudget": "予算の {{percent}}%",
+    "ofDisk": "ディスクの {{percent}}%",
+    "growth": "1日あたり +{{size}}",
+    "full_one": "約 {{count}} 日で満杯",
+    "full_other": "約 {{count}} 日で満杯"
   }
 }

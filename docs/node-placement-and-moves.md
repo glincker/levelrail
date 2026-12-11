@@ -216,7 +216,7 @@ Every step is recorded on a `store.AppVolumeMove` row. Poll with `GET /apps/{nam
 - (nothing past that)
 
 <Warning>
-This is not atomic and has no automatic health gate or rollback. If any step fails, the app is left suspended (stopped) and `node_id` never changes until all volumes have copied. Retrying is safe: archiving is read-only and restoring is a full overwrite. Clean up unreferenced volumes on the destination by hand if needed.
+There is no health gate after the move. If any step before the placement change fails, the app is started again on its source node (a `resume_on_source` step) and `node_id` stays the same. An app that was stopped before the move stays stopped. A destination volume that already holds files is copied aside first, checked against the source file count and size, and put back on failure (see [volume restores](/backups-and-storage#what-a-volume-restore-does)). Retrying is safe: archiving is read-only. Clean up unreferenced volumes on the destination by hand if needed.
 </Warning>
 
 <Accordion title="Special cases">

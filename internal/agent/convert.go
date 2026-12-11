@@ -91,7 +91,7 @@ func volumesToPB(vs []docker.VolumeMount) []*agentpb.VolumeMount {
 	}
 	out := make([]*agentpb.VolumeMount, len(vs))
 	for i, v := range vs {
-		out[i] = &agentpb.VolumeMount{Name: v.Name, ContainerPath: v.ContainerPath}
+		out[i] = &agentpb.VolumeMount{Name: v.Name, ContainerPath: v.ContainerPath, ReadOnly: v.ReadOnly, NoCopy: v.NoCopy}
 	}
 	return out
 }
@@ -102,7 +102,7 @@ func volumesFromPB(vs []*agentpb.VolumeMount) []docker.VolumeMount {
 	}
 	out := make([]docker.VolumeMount, len(vs))
 	for i, v := range vs {
-		out[i] = docker.VolumeMount{Name: v.GetName(), ContainerPath: v.GetContainerPath()}
+		out[i] = docker.VolumeMount{Name: v.GetName(), ContainerPath: v.GetContainerPath(), ReadOnly: v.GetReadOnly(), NoCopy: v.GetNoCopy()}
 	}
 	return out
 }

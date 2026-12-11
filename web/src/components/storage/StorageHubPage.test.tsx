@@ -53,6 +53,7 @@ vi.mock('../../queries/diskHistory', () => ({
     data: { samples: [], forecast: { days_until_full: 38, basis_days: 10 } },
   }),
 }))
+vi.mock('./VolumeUsageList', () => ({ VolumeUsageList: () => null }))
 vi.mock('../shell/PageTemplate', () => ({
   PageTemplate: ({
     children,

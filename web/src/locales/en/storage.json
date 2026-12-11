@@ -57,5 +57,15 @@
   },
   "errors": {
     "status": "Disk usage could not be read right now."
+  },
+  "volumeUsage": {
+    "title": "App volumes",
+    "unmeasured": "Not measured yet",
+    "stale": "Last reading is out of date",
+    "ofBudget": "{{percent}}% of budget",
+    "ofDisk": "{{percent}}% of disk",
+    "growth": "+{{size}} per day",
+    "full_one": "Full in about {{count}} day",
+    "full_other": "Full in about {{count}} days"
   }
 }

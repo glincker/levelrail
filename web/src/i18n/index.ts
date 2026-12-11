@@ -175,6 +175,7 @@ export const NAMESPACES = [
   'badRelease',
   'maintenance',
   'appBuildCache',
+  'appShares',
   'buildPerformance',
   'buildMemory',
   'janitor',

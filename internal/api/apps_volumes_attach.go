@@ -68,6 +68,16 @@ func (rt *Router) handleSetAppVolumes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	clash, err := rt.shareClashesVolume(r.Context(), name, volumes)
+	if err != nil {
+		rt.internalError(w, "api: set app volumes: share check failed", err, slog.String("name", name))
+		return
+	}
+	if clash != "" {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("mount path %q is already used by a network share", clash))
+		return
+	}
+
 	if rt.refuseForeignAppVolumes(w, r, name, svc.NodeID, volumes, true) {
 		return
 	}

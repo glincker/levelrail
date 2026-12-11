@@ -86,6 +86,8 @@ func buildExplainTable() map[string]Explanation {
 			"Open the database logs. If the data directory was written by another major version, change the version in Settings to match the data, then press Re-check.", "", KindManual),
 
 		// Host
+		ex("domain_defaults", "The dashboard address or the domain for new apps still points at an IP style hostname.", "Links and certificates are less reliable than with the domain you already use.",
+			nextFixButton+"It lists the changes before anything is applied. "+nextCLIFix, "settings.domains.detected", KindAuto),
 		ex("disk_space", "The disk that holds your data is nearly full.", "A full disk stops deploys, builds and databases.",
 			nextFixButton+"It lists what can be reclaimed and asks first. "+nextCLIFix, "disk.reclaim", KindAuto),
 		ex("inodes", "The data volume is running out of file entries, not space.", "Writes fail even when free space remains.",

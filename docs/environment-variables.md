@@ -816,6 +816,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SAVED_VIEW_MAX_PER_USER` | [`views.max_per_user`](/runtime-settings#deploys) | `100` |
 | `APP_SAVED_VIEW_NAME_MAX_CHARS` | [`views.name_max_chars`](/runtime-settings#deploys) | `64` |
 | `APP_VOLUMES_IMPORT_OVERWRITE` | [`volumes.import_overwrite`](/runtime-settings#deploys) | `false` |
+| `APP_VOLUMES_RESTORE_SKIP_SAFETY_COPY` | [`volumes.restore_skip_safety_copy`](/runtime-settings#deploys) | `false` |
 | `APP_VOLUMES_TRANSFER_MAX_BYTES` | [`volumes.transfer_max_bytes`](/runtime-settings#deploys) | `10737418240` |
 | `APP_VOLUMES_TRANSFER_MAX_CONCURRENT` | [`volumes.transfer_max_concurrent`](/runtime-settings#deploys) | `1` |
 | `APP_VOLUMES_TRANSFER_SPOOL_DIR` | [`volumes.transfer_spool_dir`](/runtime-settings#deploys) | `volume-transfer` |
@@ -1183,6 +1184,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_VITALS_RATE_PER_IP` | [`vitals.rate_limit_per_ip_per_minute`](/runtime-settings#observability) | `120` |
 | `APP_VITALS_RATE_PER_MIN` | [`vitals.rate_limit_per_minute`](/runtime-settings#observability) | `600` |
 | `APP_VITALS_REPORT_TOP_ROUTES` | [`vitals.report_top_routes`](/runtime-settings#observability) | `50` |
+| `APP_VOLUMES_BACKUP_STALE_INTERVALS` | [`volumes.backup_stale_intervals`](/runtime-settings#observability) | `2` |
+| `APP_VOLUMES_FORECAST_WARN_DAYS` | [`volumes.forecast_warn_days`](/runtime-settings#observability) | `14` |
+| `APP_VOLUMES_GROWTH_ALERT_PER_DAY` | [`volumes.growth_alert_per_day`](/runtime-settings#observability) | empty |
+| `APP_VOLUMES_SIZE_BUDGETS` | [`volumes.size_budgets`](/runtime-settings#observability) | empty |
 | `APP_VOLUMES_SIZE_HISTORY_RETENTION` | [`volumes.size_history_retention`](/runtime-settings#observability) | `168h` |
 | `APP_VOLUMES_USAGE_ALERT_PERCENT` | [`volumes.usage_alert_percent`](/runtime-settings#observability) | `90` |
 | `APP_VOLUME_USAGE_SAMPLE_INTERVAL` | [`volumes.usage_sample_interval`](/runtime-settings#observability) | `1h` |

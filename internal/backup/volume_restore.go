@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
 )
@@ -23,8 +24,13 @@ type ContainerVolumeRestorer struct {
 	Runtime docker.Runtime
 }
 
-// Restore implements VolumeRestorer.
+// Restore implements VolumeRestorer. A stream that is not a tar is refused. A volume that holds files is copied
+// aside first and put back if the extract or the file check fails.
 func (r *ContainerVolumeRestorer) Restore(ctx context.Context, volumeName string, archive io.Reader) error {
+	archive, err := requireTar(archive)
+	if err != nil {
+		return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
+	}
 	id, err := createVolumeHelper(ctx, r.Runtime, volumeName, "volrestore", false)
 	if err != nil {
 		return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
@@ -33,21 +39,55 @@ func (r *ContainerVolumeRestorer) Restore(ctx context.Context, volumeName string
 		_ = r.Runtime.Remove(context.Background(), id, true)
 	}()
 
-	rc, err := r.Runtime.ExecWithInput(ctx, id, volumeRestoreCmd, archive)
+	var safety *safetyCopy
+	if skip, _ := ctx.Value(skipSafetyKey{}).(bool); !skip {
+		held, err := helperOutput(ctx, r.Runtime, id, "ls -A "+volumeMountPath+" | head -n 1")
+		if err != nil {
+			return fmt.Errorf("backup: restore volume %q: inspect: %w", volumeName, err)
+		}
+		if strings.TrimSpace(held) != "" {
+			if safety, err = takeSafetyCopy(ctx, r.Runtime, volumeName); err != nil {
+				return fmt.Errorf("backup: restore volume %q: safety copy failed, nothing was changed (free disk space, or turn on volumes.restore_skip_safety_copy): %w", volumeName, err)
+			}
+			defer safety.remove()
+		}
+	}
+
+	if err := r.extract(ctx, id, archive); err != nil {
+		if safety == nil {
+			return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
+		}
+		if rbErr := safety.rollback(context.WithoutCancel(ctx)); rbErr != nil {
+			return fmt.Errorf("backup: restore volume %q: %w; putting the previous files back also failed (%w), they are kept in docker volume %q", volumeName, err, rbErr, safety.volume)
+		}
+		return fmt.Errorf("backup: restore volume %q, previous files were put back: %w", volumeName, err)
+	}
+	return nil
+}
+
+func (r *ContainerVolumeRestorer) extract(ctx context.Context, id string, archive io.Reader) error {
+	tally := newArchiveTally(archive)
+	defer tally.finish()
+
+	rc, err := r.Runtime.ExecWithInput(ctx, id, volumeRestoreCmd, tally)
 	if err != nil {
-		return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
+		return err
 	}
 	defer func() {
 		_ = rc.Close()
 	}()
-	// The restore command writes no meaningful stdout of its own; this
-	// only drains it so the exec session reaches EOF and a non-zero exit
-	// surfaces as an error here, the same reasoning ContainerRestorer.
-	// Restore's own doc comment (restore.go) gives for its own drain.
+	// Draining reaches the exec's EOF, where a non-zero exit surfaces.
 	if _, err := io.Copy(io.Discard, rc); err != nil {
-		return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
+		return err
 	}
-	return nil
+	if _, err := io.Copy(io.Discard, tally); err != nil {
+		return fmt.Errorf("read backup stream: %w", err)
+	}
+	if tally.readErr != nil {
+		return fmt.Errorf("read backup stream: %w", tally.readErr)
+	}
+	tally.finish()
+	return verifyRestored(ctx, r.Runtime, id, tally)
 }
 
 // volumeRestoreCmd wipes volumeMountPath's entire existing contents,
@@ -59,4 +99,4 @@ func (r *ContainerVolumeRestorer) Restore(ctx context.Context, volumeName string
 // POSIX-shell way to clear a directory's contents without also matching
 // "." or ".." themselves; rm -f silently tolerates whichever pattern
 // matches nothing.
-var volumeRestoreCmd = []string{"sh", "-c", "cd " + volumeMountPath + " && rm -rf -- ..?* .[!.]* *; exec tar -xf - -C " + volumeMountPath}
+var volumeRestoreCmd = []string{"sh", "-c", wipeVolumeScript + "; exec tar -xf - -C " + volumeMountPath}

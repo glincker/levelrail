@@ -52,6 +52,11 @@ func (c *Controller) buildContainerSpec(ctx context.Context, desired *store.Desi
 	if err != nil {
 		return JobSpec{}, fmt.Errorf("container spec: %w", err)
 	}
+	shareMounts, err := c.ensureShares(ctx, desired)
+	if err != nil {
+		return JobSpec{}, err
+	}
+	spec.Volumes = append(spec.Volumes, shareMounts...)
 	// A user-chosen command must never run with a service's template grants.
 	spec.CapAdd = nil
 	spec.NoNewPrivilegesOff = false

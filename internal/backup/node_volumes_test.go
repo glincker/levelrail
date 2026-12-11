@@ -115,6 +115,7 @@ func TestRunVolumeBackup_RemoteNode(t *testing.T) {
 }
 
 func TestRunVolumeRestore_RemoteNode(t *testing.T) {
+	archive := string(make([]byte, 2*tarBlockBytes))
 	for _, resolveErr := range []error{nil, errors.New("not registered")} {
 		rs := &fakeRestoreHistoryStore{
 			targets: map[string]store.BackupTarget{"bkt_test": newTestTarget()},
@@ -122,14 +123,14 @@ func TestRunVolumeRestore_RemoteNode(t *testing.T) {
 		}
 		local := &fakeVolumeRestorer{}
 		rt := &fakeNodeRuntime{}
-		r := &RestoreRunner{Store: rs, Secrets: newTestSecrets(), Downloader: &fakeDownloader{content: "tar-bytes"}, VolumeRestorer: local, Nodes: nodeFunc(rt, resolveErr)}
+		r := &RestoreRunner{Store: rs, Secrets: newTestSecrets(), Downloader: &fakeDownloader{content: archive}, VolumeRestorer: local, Nodes: nodeFunc(rt, resolveErr)}
 
 		err := r.RunVolumeRestore(context.Background(), "rsh_1", "web", "data", "app-web-data", "bkh_1")
 
 		if local.gotVolumeName != "" {
 			t.Errorf("local restorer ran for volume %q of an app on another node", local.gotVolumeName)
 		}
-		if resolveErr == nil && (err != nil || rt.input != "tar-bytes") {
+		if resolveErr == nil && (err != nil || rt.input != archive) {
 			t.Errorf("node restore: err = %v, node received %q", err, rt.input)
 		}
 		if resolveErr != nil && (err == nil || len(rt.created) != 0) {

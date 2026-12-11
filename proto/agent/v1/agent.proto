@@ -367,6 +367,9 @@ message AgentRequest {
     // MonitorProbe runs one uptime check of an external target from this node.
     // Sent only to agents advertising "monitor_probe".
     MonitorProbeRequest monitor_probe = 32;
+    // EnsureShareVolume mounts a network share on this node. An agent that
+    // predates it answers with an unknown op error instead of a local volume.
+    EnsureShareVolumeRequest ensure_share_volume = 33;
   }
 }
 
@@ -502,6 +505,8 @@ message ListVolumesRequest {}
 message VolumeEntry {
   string name = 1;
   bool mounted = 2;
+  // Absent from older agents and when the daemon reports no size.
+  optional int64 size_bytes = 3;
 }
 
 message ListVolumesResponse {
@@ -545,6 +550,8 @@ message Resources {
 message VolumeMount {
   string name = 1;
   string container_path = 2;
+  bool read_only = 3;
+  bool no_copy = 4;
 }
 
 message ContainerSpec {
@@ -783,6 +790,14 @@ message ListByPrefixRequest {
 }
 message ListByPrefixResponse {
   repeated ContainerState containers = 1;
+}
+
+message EnsureShareVolumeRequest {
+  string name = 1;
+  // Local-driver options; may hold the share password, never log them.
+  map<string, string> driver_opts = 2;
+  // NAS host:port dialed before mounting.
+  string address = 3;
 }
 
 message EnsureVolumeRequest {

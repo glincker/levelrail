@@ -1,4 +1,5 @@
 {
+  "volumeRestoreNote": "The app is stopped while files are replaced, then started again. If the restore fails, the current files are put back.",
   "health": {
     "title": "Backup health",
     "description": "Every backed up database and app volume, grouped by app. A backup only counts once a restore of it has been proven to work.",

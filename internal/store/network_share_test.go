@@ -14,6 +14,7 @@ func newTestNetworkShare() NetworkShare {
 		Host:       "nas.lan",
 		RemotePath: "/export/media",
 		CreatedAt:  "2026-10-01T00:00:00Z",
+		Revision:   1,
 	}
 }
 

@@ -122,6 +122,11 @@
       "label": "Condición de consulta vigilada",
       "description": "Se activa mientras una consulta guardada vigilada cumple su condición en la primera celda de su primera fila.",
       "action": "Abra la consola de la base de datos, revise la consulta vigilada y su número actual, y luego corrija los datos o cambie la vigilancia."
+    },
+    "volume_usage": {
+      "label": "Un volumen de app requiere atención",
+      "description": "Se activa cuando un volumen de app supera su límite de tamaño, está a punto de llenarse, crece demasiado rápido, deja de informar o su copia de seguridad está atrasada.",
+      "action": "Libere espacio en el volumen, aumente su presupuesto o revise su nodo y la programación de copias."
     }
   },
   "budgetThreshold": {

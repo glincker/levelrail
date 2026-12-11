@@ -2,28 +2,44 @@ package alerting
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
+	"github.com/glincker/levelrail/kit/cronexpr"
+	"github.com/glincker/levelrail/kit/forecast"
 )
 
-// KindVolumeUsage fires when a volume's used percent meets the configured threshold.
+// KindVolumeUsage fires when a volume is filling up, over budget, unmeasured or badly backed up.
 const KindVolumeUsage Kind = "volume_usage"
 
-// Volume size samples are stored under "volume:<id>" so a size history is a plain metrics query.
+// Volume size samples are stored under "volume:<app>/<volume>" so a size history is a plain metrics query.
 const (
 	MetricVolumeUsedBytes  = "volume_used_bytes"
 	MetricVolumeTotalBytes = "volume_total_bytes"
+	MetricVolumeFreeBytes  = "volume_free_bytes"
 	volumeUsageLookback    = 10 * time.Minute
+	volumeGrowthWindow     = 7 * 24 * time.Hour
+)
+
+// Volume reading states.
+const (
+	VolumeStatusOK         = "ok"
+	VolumeStatusStale      = "stale"
+	VolumeStatusUnmeasured = "unmeasured"
 )
 
 // VolumeRef names one volume the evaluator checks.
 type VolumeRef struct {
-	ID   string
-	Name string
-	App  string
+	ID         string
+	Name       string
+	App        string
+	NodeID     string
+	DockerName string
 }
 
 // VolumeSource lists the volumes to check.
@@ -31,15 +47,100 @@ type VolumeSource interface {
 	ListVolumes(ctx context.Context) ([]VolumeRef, error)
 }
 
+// ServiceVolumes lists every app volume under its logical name, the one the API takes.
+func ServiceVolumes(svcs []store.DesiredService) []VolumeRef {
+	var out []VolumeRef
+	for _, s := range svcs {
+		for _, v := range s.Volumes {
+			name := strings.TrimPrefix(v.Name, "app-"+s.Name+"-")
+			out = append(out, VolumeRef{ID: s.Name + "/" + name, Name: name, App: s.Name, NodeID: s.NodeID, DockerName: v.Name})
+		}
+	}
+	return out
+}
+
 // VolumeResourceID is the metrics resource ID for a volume.
 func VolumeResourceID(volumeID string) string { return "volume:" + volumeID }
 
-// volumeSampleCadence lets a source that samples slowly widen the lookback.
-type volumeSampleCadence interface{ SampleInterval() time.Duration }
+// VolumePolicy holds the live alert limits; a zero limit turns that check off.
+type VolumePolicy struct {
+	ThresholdPercent     float64
+	ForecastWarnDays     int
+	GrowthBytesPerDay    int64
+	BackupStaleIntervals int
+	SampleInterval       time.Duration
+	// Budgets maps "<app>/<volume>" to bytes.
+	Budgets map[string]int64
+}
 
-// EvaluateVolumeUsage fires while any volume is at or above thresholdPercent and resolves once all are below.
-// A volume without a recent sample or a positive total is skipped; a failing query is logged and skipped.
-func EvaluateVolumeUsage(ctx context.Context, vols VolumeSource, metrics MetricsSource, r Rule, thresholdPercent float64, now time.Time, logger *slog.Logger) (Rule, []string, error) {
+// VolumeStatus is the latest reading of one volume.
+type VolumeStatus struct {
+	VolumeRef
+	Status            string
+	SampledAt         time.Time
+	UsedBytes         int64
+	TotalBytes        int64
+	BudgetBytes       int64
+	Percent           float64
+	GrowthBytesPerDay float64
+	// DaysUntilFull is nil when usage is flat, shrinking or the history is too short.
+	DaysUntilFull *float64
+}
+
+// ReadVolumeStatus reads one volume's samples; a volume never measured is reported, not dropped.
+func ReadVolumeStatus(ctx context.Context, metrics MetricsSource, v VolumeRef, p VolumePolicy, now time.Time) (VolumeStatus, error) {
+	s := VolumeStatus{VolumeRef: v, Status: VolumeStatusUnmeasured, BudgetBytes: p.Budgets[v.ID]}
+	id := VolumeResourceID(v.ID)
+	from := now.Add(-volumeGrowthWindow)
+	used, err := metrics.QueryMetrics(ctx, id, MetricVolumeUsedBytes, from, now)
+	if err != nil || len(used) == 0 {
+		return s, err
+	}
+	total, err := metrics.QueryMetrics(ctx, id, MetricVolumeTotalBytes, from, now)
+	if err != nil {
+		return s, err
+	}
+	last := used[len(used)-1]
+	s.SampledAt, s.UsedBytes, s.Status = last.Timestamp, int64(last.Value), VolumeStatusOK
+	// Two missed samples before a reading counts as stale.
+	if now.Sub(last.Timestamp) > 2*p.SampleInterval+volumeUsageLookback {
+		s.Status = VolumeStatusStale
+	}
+	if len(total) > 0 {
+		s.TotalBytes = int64(total[len(total)-1].Value)
+	}
+	limit := float64(s.BudgetBytes)
+	if limit <= 0 {
+		limit = float64(s.TotalBytes)
+	}
+	if limit <= 0 {
+		return s, nil
+	}
+	s.Percent = last.Value / limit * 100
+	// Without a budget the volume can only grow into what the filesystem still has free.
+	if s.BudgetBytes <= 0 {
+		free, err := metrics.QueryMetrics(ctx, id, MetricVolumeFreeBytes, from, now)
+		if err != nil {
+			return s, err
+		}
+		if len(free) > 0 {
+			limit = last.Value + free[len(free)-1].Value
+		}
+	}
+	points := make([]forecast.Point, len(used))
+	for i, u := range used {
+		points[i] = forecast.Point{Timestamp: u.Timestamp, UsedBytes: u.Value}
+	}
+	if pr := forecast.Project(points, limit, now); pr != nil {
+		days := pr.DaysUntilFull
+		s.GrowthBytesPerDay, s.DaysUntilFull = pr.SlopeBytesPerDay, &days
+	}
+	return s, nil
+}
+
+// EvaluateVolumeUsage fires while any volume breaches a limit and resolves once none do.
+// A failing query is logged and the volume skipped; backups may be nil.
+func EvaluateVolumeUsage(ctx context.Context, vols VolumeSource, metrics MetricsSource, backups BackupSource, r Rule, p VolumePolicy, now time.Time, logger *slog.Logger) (Rule, []string, error) {
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -49,28 +150,37 @@ func EvaluateVolumeUsage(ctx context.Context, vols VolumeSource, metrics Metrics
 	}
 	next := r
 	next.LastEvaluatedAt = &now
-	lookback := volumeUsageLookback
-	if s, ok := vols.(volumeSampleCadence); ok {
-		// Two missed samples at most before a volume counts as unknown.
-		lookback = max(lookback, 2*s.SampleInterval()+volumeUsageLookback)
-	}
-	from := now.Add(-lookback)
 
 	var (
 		notices []string
 		maxPct  float64
 		have    bool
+		seen    = map[string]bool{}
 	)
 	for _, v := range all {
-		pct, ok := volumePercent(ctx, metrics, v, from, now, logger)
-		if !ok {
+		// Services of one compose app can mount the same volume; report it once.
+		if key := v.NodeID + "/" + v.DockerName; v.DockerName != "" {
+			if seen[key] {
+				continue
+			}
+			seen[key] = true
+		}
+		s, err := ReadVolumeStatus(ctx, metrics, v, p, now)
+		if err != nil {
+			logger.Warn("alerting: volume usage query failed, skipping volume", slog.String("volume_id", v.ID), slog.String("error", err.Error()))
 			continue
 		}
-		if !have || pct > maxPct {
-			maxPct, have = pct, true
+		if s.Status == VolumeStatusOK && s.Percent > 0 && (!have || s.Percent > maxPct) {
+			maxPct, have = s.Percent, true
 		}
-		if pct >= thresholdPercent {
-			notices = append(notices, fmt.Sprintf("%s: volume %.1f%% used (threshold %.1f%%)", volumeLabel(v), pct, thresholdPercent))
+		notices = append(notices, volumeNotices(s, p, now)...)
+		if backups != nil && p.BackupStaleIntervals > 0 {
+			n, err := volumeBackupNotice(ctx, backups, v, p.BackupStaleIntervals, now)
+			if err != nil {
+				logger.Warn("alerting: volume backup check failed", slog.String("volume_id", v.ID), slog.String("error", err.Error()))
+			} else if n != "" {
+				notices = append(notices, n)
+			}
 		}
 	}
 	if have {
@@ -79,33 +189,56 @@ func EvaluateVolumeUsage(ctx context.Context, vols VolumeSource, metrics Metrics
 	return advanceState(next, r, len(notices) > 0, 0, now), notices, nil
 }
 
-func volumePercent(ctx context.Context, metrics MetricsSource, v VolumeRef, from, to time.Time, logger *slog.Logger) (float64, bool) {
-	id := VolumeResourceID(v.ID)
-	used, err := metrics.QueryMetrics(ctx, id, MetricVolumeUsedBytes, from, to)
-	if err != nil {
-		logger.Warn("alerting: volume usage query failed, skipping volume", slog.String("volume_id", v.ID), slog.String("error", err.Error()))
-		return 0, false
+func volumeNotices(s VolumeStatus, p VolumePolicy, now time.Time) []string {
+	const gib = float64(1 << 30)
+	switch s.Status {
+	case VolumeStatusUnmeasured:
+		return nil
+	case VolumeStatusStale:
+		return []string{fmt.Sprintf("%s: no size reading for %s, check that its node is online and its agent is current", s.ID, now.Sub(s.SampledAt).Round(time.Minute))}
 	}
-	total, err := metrics.QueryMetrics(ctx, id, MetricVolumeTotalBytes, from, to)
-	if err != nil {
-		logger.Warn("alerting: volume capacity query failed, skipping volume", slog.String("volume_id", v.ID), slog.String("error", err.Error()))
-		return 0, false
+	var out []string
+	if p.ThresholdPercent > 0 && s.Percent >= p.ThresholdPercent {
+		of := "of its filesystem"
+		if s.BudgetBytes > 0 {
+			of = "of its size budget"
+		}
+		out = append(out, fmt.Sprintf("%s: volume %.1f%% used %s (threshold %.1f%%)", s.ID, s.Percent, of, p.ThresholdPercent))
 	}
-	if len(used) == 0 || len(total) == 0 || total[len(total)-1].Value <= 0 {
-		return 0, false
+	if p.ForecastWarnDays > 0 && s.DaysUntilFull != nil && *s.DaysUntilFull <= float64(p.ForecastWarnDays) {
+		out = append(out, fmt.Sprintf("%s: full in about %.0f days at %.2f GiB per day", s.ID, *s.DaysUntilFull, s.GrowthBytesPerDay/gib))
 	}
-	return used[len(used)-1].Value / total[len(total)-1].Value * 100, true
+	if p.GrowthBytesPerDay > 0 && s.GrowthBytesPerDay >= float64(p.GrowthBytesPerDay) {
+		out = append(out, fmt.Sprintf("%s: growing %.2f GiB per day (limit %.2f GiB)", s.ID, s.GrowthBytesPerDay/gib, float64(p.GrowthBytesPerDay)/gib))
+	}
+	return out
 }
 
-func volumeLabel(v VolumeRef) string {
-	name := v.Name
-	if name == "" {
-		name = v.ID
+// volumeBackupNotice is empty for an unscheduled, paused or recent enough backup.
+func volumeBackupNotice(ctx context.Context, src BackupSource, v VolumeRef, intervals int, now time.Time) (string, error) {
+	cfg, err := src.GetServiceVolumeBackupSchedule(ctx, v.App, v.Name)
+	if errors.Is(err, store.ErrServiceVolumeBackupNotFound) {
+		return "", nil
 	}
-	if v.App != "" {
-		return v.App + "/" + name
+	if err != nil || cfg.BackupPaused || cfg.BackupSchedule == "" {
+		return "", err
 	}
-	return name
+	history, err := src.ListServiceVolumeBackupHistory(ctx, v.App, v.Name, backupMissingHistoryLookback, nil)
+	if err != nil || len(history) == 0 {
+		return "", err
+	}
+	sched, err := cronexpr.Parse(cfg.BackupSchedule)
+	if err != nil {
+		return "", err
+	}
+	first := sched.Next(now)
+	interval := sched.Next(first).Sub(first)
+	// BackupOverdue already allows one interval, so the grace adds the rest.
+	overdue, anchor, ok, err := BackupOverdue(history, cfg.BackupSchedule, time.Duration(intervals-1)*interval, now)
+	if err != nil || !overdue {
+		return "", err
+	}
+	return backupMissingNotice(v.ID, history[0].Status, anchor, ok, now), nil
 }
 
 // VolumeSizeHistory returns used-byte samples for one volume, oldest first, for the size history view.

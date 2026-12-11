@@ -265,6 +265,8 @@ export function createResources(op: Bind) {
       capturePreview: op("handleCapturePreview"),
       /** Check App Exposure Requires `read`. POST /api/v1/apps/{name}/exposure/check */
       checkAppExposure: op("handleCheckAppExposure"),
+      /** Mount the app's shares on its node now and record whether each one works. Requires `write:sensitive`. POST /api/v1/apps/{name}/shares/check */
+      checkAppShares: op("handleCheckAppShares"),
       /** Ask the registry for the current base image digests now. Requires `deploy`. POST /api/v1/apps/{name}/base-image/check */
       checkBaseImage: op("handleCheckBaseImage"),
       /** Domain DNS check (domain_check.go): the guidance layer on top of domain connection, so DomainEditor can sho... Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/check */
@@ -849,6 +851,8 @@ export function createResources(op: Bind) {
       listAppReleases: op("handleListAppReleases"),
       /** Returns recent schedule evaluations, newest first, including skipped freeze windows. Requires `read`. GET /api/v1/apps/{name}/schedule/history */
       listAppScheduleHistory: op("handleListAppScheduleHistory"),
+      /** Network shares attached to an app (app_shares.go), with the last mount status. Requires `read`. GET /api/v1/apps/{name}/shares */
+      listAppShares: op("handleListAppShares"),
       /** Streams (app_streams.go): raw TCP port forwards, host port to one container port, proxied by Caddy's layer4... Requires `read`. GET /api/v1/apps/{name}/streams */
       listAppStreams: op("handleListAppStreams"),
       /** List App Tags Requires `read`. GET /api/v1/apps/{name}/tags */
@@ -1241,6 +1245,8 @@ export function createResources(op: Bind) {
       setAppRestartSchedule: op("handleSetAppRestartSchedule"),
       /** Sets or replaces the app's redeploy schedule: recurring (cron) or one-time (run_at). Requires `write:sensitive`. PUT /api/v1/apps/{name}/schedule */
       setAppSchedule: op("handleSetAppSchedule"),
+      /** Replace the app's attached shares. Requires `write:sensitive`. PUT /api/v1/apps/{name}/shares */
+      setAppShares: op("handleSetAppShares"),
       /** Enables sleeping after idle_minutes without requests, or disables it with 0 (waking the app first if it is... Requires `deploy`. PUT /api/v1/apps/{name}/sleep */
       setAppSleep: op("handleSetAppSleep"),
       /** Object-storage attachment per app: AbilityWriteSensitive, it decides which bucket credentials the container... Requires `write:sensitive`. PUT /api/v1/apps/{name}/storage */

@@ -58,6 +58,7 @@ export const ALERT_ROUTE_KINDS = Object.keys({
   database_connections_high: 0,
   database_connections_saturated: 0,
   database_crash_loop: 0,
+  volume_usage: 0,
   database_disk_growth: 0,
   database_disk_high: 0,
   database_down: 0,

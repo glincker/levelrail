@@ -116,6 +116,19 @@ func Execute(ctx context.Context, rt docker.Runtime, req *agentpb.AgentRequest, 
 		}
 		resp.Result = emptyResult()
 
+	case *agentpb.AgentRequest_EnsureShareVolume:
+		ensurer, ok := rt.(docker.ShareVolumeEnsurer)
+		if !ok {
+			resp.Error = "agent: this node's container runtime cannot mount network shares"
+			return resp
+		}
+		sv := op.EnsureShareVolume
+		if err := ensurer.EnsureShareVolume(ctx, docker.ShareVolume{Name: sv.GetName(), DriverOpts: sv.GetDriverOpts(), Address: sv.GetAddress()}); err != nil {
+			resp.Error = docker.RedactMountSecrets(err.Error())
+			return resp
+		}
+		resp.Result = emptyResult()
+
 	case *agentpb.AgentRequest_EnsureNetwork:
 		id, err := ensureNetwork(ctx, rt, op.EnsureNetwork.GetName(), op.EnsureNetwork.GetLabels())
 		if err != nil {

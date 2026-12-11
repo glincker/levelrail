@@ -30,3 +30,7 @@ Operators running Levelrail on a home lab or small office box commonly already h
 ## Consequences
 
 Operators can connect a NAS once, under Settings, and reuse it across shares and (once the sibling branch lands) app volumes. The `local`-driver approach means no new runtime dependency on the control plane side; the kernel NFS/CIFS client on each node is the only new requirement, now surfaced by a doctor check instead of a failed deploy.
+
+## Update 2026-12-10: attach to apps
+
+Apps now mount shares. Attachments live in `app_share_mounts`, separate from `ServiceVolume`, so a share keeps its own status and never enters volume backup or resize paths. The node that runs the container creates the volume (name derived from share id, share revision, subpath and mode) and proves it mounts with a short lived probe container before the app starts, so an unreachable NAS fails the deploy with a clear message instead of hanging it or writing to local disk. Volume copy-up is disabled for these mounts.

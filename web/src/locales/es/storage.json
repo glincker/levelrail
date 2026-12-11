@@ -57,5 +57,16 @@
   },
   "errors": {
     "status": "No se pudo leer el uso del disco ahora."
+  },
+  "volumeUsage": {
+    "title": "Volúmenes de apps",
+    "unmeasured": "Aún sin medir",
+    "stale": "La última lectura está desactualizada",
+    "ofBudget": "{{percent}} % del presupuesto",
+    "ofDisk": "{{percent}} % del disco",
+    "growth": "+{{size}} al día",
+    "full_one": "Lleno en aproximadamente {{count}} día",
+    "full_other": "Lleno en aproximadamente {{count}} días",
+    "full_many": "Lleno en aproximadamente {{count}} días"
   }
 }

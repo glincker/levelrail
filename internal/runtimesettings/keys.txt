@@ -1310,7 +1310,12 @@ views.filter_max_keys
 views.filter_value_max_bytes
 views.max_per_user
 views.name_max_chars
+volumes.backup_stale_intervals
+volumes.forecast_warn_days
+volumes.growth_alert_per_day
 volumes.import_overwrite
+volumes.restore_skip_safety_copy
+volumes.size_budgets
 volumes.size_history_retention
 volumes.transfer_max_bytes
 volumes.transfer_max_concurrent

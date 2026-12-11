@@ -67,6 +67,7 @@ export function ConfirmRestoreDialog({
   backupId,
   triggerRestore,
   previewDatabase,
+  note,
 }: {
   target: string
   confirmInputId: string
@@ -76,6 +77,7 @@ export function ConfirmRestoreDialog({
   triggerRestore: UseMutationResult<RestoreHistoryRecord, ApiError, string>
   // Set for database restores only: volumes have no preview endpoint yet.
   previewDatabase?: string
+  note?: string
 }) {
   const [open, setOpen] = useState(false)
   const [confirmText, setConfirmText] = useState('')
@@ -111,6 +113,7 @@ export function ConfirmRestoreDialog({
             was taken is permanently lost. This cannot be undone.
           </DialogDescription>
         </DialogHeader>
+        {note ? <p className="text-sm text-muted-foreground">{note}</p> : null}
         {open && previewDatabase ? (
           <RestorePreviewPanel
             databaseName={previewDatabase}

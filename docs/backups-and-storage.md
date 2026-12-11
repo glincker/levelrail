@@ -218,6 +218,18 @@ New app volume backups are streamed as tar, compressed with zstd and encrypted w
 
 Database dumps are not re-encoded: they stream straight from the dump command as before.
 
+### What a volume restore does
+
+An in-place restore stops the app, copies the volume's current files to a scratch volume on the same server, extracts the backup, then compares the file count and total size with the backup before starting the app again. If the extract or the check fails, the previous files are put back and the restore is recorded as failed. An app that was already stopped stays stopped. Only one volume restore runs per app at a time.
+
+A backup that does not read as a tar archive is refused before anything is deleted. A SQLite backup (a volume with `sqlite_path` set) is a single database file: restoring it replaces the file at `sqlite_path` and removes its `-wal`, `-shm` and `-journal` files, leaving the rest of the volume as it is. If the volume no longer has a `sqlite_path`, the restore is refused.
+
+The safety copy needs free disk space the size of the volume. If it cannot be made, nothing is changed. The `volumes.restore_skip_safety_copy` setting turns it off:
+
+```
+levelrail-cli settings runtime set volumes.restore_skip_safety_copy true
+```
+
 ### Restore to a new volume, app or node
 
 `POST /api/v1/apps/{name}/volumes/{volume}/restore-to` restores a volume backup into a new volume and never writes to an existing one. It takes an optional `target_app` (names the volume for that app so deploying it mounts the data), an optional `node_id`, and an optional `new_volume_name`. On the CLI:
