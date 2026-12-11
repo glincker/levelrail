@@ -7,6 +7,7 @@ export type SetupGuideStepId =
   | 'public_address'
   | 'git_provider'
   | 'first_app'
+  | 'access'
   | 'first_database'
   | 'connect_agent'
   | 'app_domain'
@@ -31,6 +32,7 @@ export type SetupGuideReason =
   | 'certificates_pending'
   | 'acme_disabled'
   | 'marked_done'
+  | 'access_incomplete'
 
 export interface SetupGuideStep {
   id: SetupGuideStepId
@@ -98,6 +100,7 @@ export const ESSENTIAL_STEPS: readonly SetupGuideStepId[] = [
 
 /** PRODUCTION_FIRST orders the "Make it production ready" group; unlisted steps keep the server order after these. */
 const PRODUCTION_FIRST: readonly SetupGuideStepId[] = [
+  'access',
   'public_address',
   'secure_admin',
   'git_provider',

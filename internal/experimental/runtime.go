@@ -3,7 +3,7 @@ package experimental
 // Toggleable reports whether f applies the moment it is switched, with no
 // restart (the mcp-http gate is checked per request). Every other feature is saved at once but wired at startup.
 func Toggleable(f Feature) bool {
-	return f == ResourceAdvisor || f == AIChat || f == CLIConsole || f == MobileAPI || f == SAMLSCIM || f == GitPush || f == Canvas || f == TrafficAnalytics || f == MacOSAgent || f == MCPHTTP || f == DynamoDB
+	return f == ResourceAdvisor || f == AIChat || f == CLIConsole || f == MobileAPI || f == SAMLSCIM || f == GitPush || f == Canvas || f == TrafficAnalytics || f == MacOSAgent || f == MCPHTTP || f == DynamoDB || f == Mail
 }
 
 // ToggleableList returns every feature Settings may switch, sorted.
@@ -17,12 +17,24 @@ func ToggleableList() []Feature {
 	return out
 }
 
+// EnvSeedsOnly reports whether the environment only sets f's default, so a Settings choice wins.
+func EnvSeedsOnly(f Feature) bool { return f == Mail }
+
+// dropEnvDefault forgets the env value once a choice exists; mu must be held.
+func dropEnvDefault(f Feature) {
+	if EnvSeedsOnly(f) {
+		load()
+		delete(enabled, f)
+	}
+}
+
 // SetRuntime records the Settings choice for a feature. A live feature applies
 // now; a startup-wired one only records the choice (see Pending). It never
 // turns off a feature the environment enables.
 func SetRuntime(f Feature, on bool) {
 	mu.Lock()
 	defer mu.Unlock()
+	dropEnvDefault(f)
 	desired[f] = on
 	if Toggleable(f) {
 		runtime[f] = on
@@ -34,6 +46,7 @@ func SetRuntime(f Feature, on bool) {
 func ApplyAtBoot(f Feature, on bool) {
 	mu.Lock()
 	defer mu.Unlock()
+	dropEnvDefault(f)
 	desired[f] = on
 	runtime[f] = on
 }
@@ -63,6 +76,7 @@ func ApplyRemote(on map[Feature]bool) {
 	mu.Lock()
 	defer mu.Unlock()
 	for _, f := range All() {
+		dropEnvDefault(f)
 		runtime[f] = on[f]
 	}
 }

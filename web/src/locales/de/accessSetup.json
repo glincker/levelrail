@@ -1,0 +1,121 @@
+{
+  "title": "So wird dieser Server erreicht",
+  "choose": "Diesen Weg nutzen",
+  "readOnly": "Nur ein Administrator kann das ändern.",
+  "records": "Anzulegende DNS-Einträge",
+  "mode": {
+    "ip": {
+      "name": "Server-IP",
+      "none": "Keine öffentliche Adresse erkannt",
+      "help": "Den Server über seine öffentliche Adresse erreichen. Gut zum Ausprobieren, nicht für Browser oder Anmeldung.",
+      "check": "Adresse prüfen"
+    },
+    "domain": {
+      "name": "Eigene Domain mit DNS",
+      "none": "Keine Domain gewählt",
+      "help": "DNS-Einträge auf diesen Server zeigen lassen, er stellt dann Zertifikate aus."
+    },
+    "tunnel": {
+      "name": "Cloudflare-Tunnel",
+      "none": "Nicht eingerichtet",
+      "help": "Keine offenen Ports nötig: Cloudflare leitet den Verkehr über einen Connector auf diesem Server."
+    }
+  },
+  "state": {
+    "ready": "Bereit",
+    "incomplete": "Einrichtung nötig",
+    "not_set_up": "Nicht eingerichtet"
+  },
+  "inUse": {
+    "chosen": "Aktiv",
+    "detected": "Aktiv (erkannt)"
+  },
+  "checkState": {
+    "ok": "Erfüllt",
+    "missing": "Offen",
+    "warn": "Warnung"
+  },
+  "check": {
+    "public_ip": {
+      "label": "Öffentliche Adresse",
+      "missing": "Keine öffentliche IP-Adresse erkannt. Oben eintragen."
+    },
+    "encryption": {
+      "label": "Verschlüsselte Anmeldung",
+      "warn": "Eine IP-Adresse bekommt kein öffentliches Zertifikat, Browser vertrauen dem Dashboard daher nicht.",
+      "domain": "Domain nutzen",
+      "tunnel": "Tunnel nutzen"
+    },
+    "domain": {
+      "label": "Domain",
+      "missing": "Keine Domain gewählt. Gib die Domain ein, unter der der Server antworten soll.",
+      "save": "Domain speichern",
+      "placeholder": "apps.example.com"
+    },
+    "dns": {
+      "label": "DNS-Einträge",
+      "ok": "{{domain}} zeigt auf diesen Server",
+      "missing": "{{domain}} zeigt noch nicht auf diesen Server. Lege die Einträge unten an.",
+      "recheck": "Erneut prüfen"
+    },
+    "primary_domain": {
+      "label": "Primäre Domain",
+      "missing": "Nicht auf {{domain}} gesetzt",
+      "fix": "Als primär setzen"
+    },
+    "dashboard_url": {
+      "label": "Dashboard-URL",
+      "fix": "Diese Adresse nutzen",
+      "open": "{{host}} öffnen, um sie zu setzen"
+    },
+    "tunnel_enabled": {
+      "label": "Cloudflare-Tunnel",
+      "ok": "Eingerichtet",
+      "missing": "Nicht eingerichtet. Connector-Token hinzufügen.",
+      "fix": "Tunnel einrichten"
+    },
+    "connector": {
+      "label": "Connector",
+      "ok": "Läuft",
+      "missing": "Der Connector ist nicht bereit.",
+      "fix": "Connector-Log lesen"
+    },
+    "public_hostname": {
+      "label": "Öffentlicher Hostname",
+      "warn": "Noch kein öffentlicher Hostname gesehen. Lege in Cloudflare einen an, der auf host.docker.internal zeigt.",
+      "hidden": "Nur für Administratoren sichtbar.",
+      "fix": "Tunnel-Einstellungen"
+    }
+  },
+  "field": {
+    "dashboard_url": "Dashboard-URL",
+    "primary_domain": "Primäre Domain",
+    "apps_base_domain": "Domain für neue Apps"
+  },
+  "suggestion": {
+    "title": "Bessere Domain-Einstellungen erkannt",
+    "noted": "Zu deinen Domain-Einstellungen",
+    "apply": "Anwenden",
+    "dismiss": "Verwerfen",
+    "unset": "nicht gesetzt",
+    "to": "ändert sich zu"
+  },
+  "why": {
+    "signedInTunnel": "Du bist unter diesem Host über den Cloudflare-Tunnel am Dashboard angemeldet.",
+    "signedIn": "Du bist unter diesem Host am Dashboard angemeldet.",
+    "tunnelRoute": "Der Cloudflare-Tunnel leitet diesen Hostnamen an diesen Server, und keine App nutzt ihn.",
+    "appsShare_one": "{{count}} Apps nutzen bereits Hostnamen unter dieser Domain, neue Apps bekämen auch einen.",
+    "appsShare_other": "{{count}} Apps nutzen bereits Hostnamen unter dieser Domain, neue Apps bekämen auch einen."
+  },
+  "note": {
+    "signInFirst": "Öffne das Dashboard per https unter dem erkannten Host, um die Dashboard-URL zu setzen, damit die Anmeldung dort zuerst belegt ist.",
+    "passkeys": "Passkeys für die alte Dashboard-Adresse funktionieren unter der neuen nicht."
+  },
+  "apply": {
+    "title": "Domain-Einstellungen anwenden?",
+    "description": "Bestehende Apps behalten ihre Hostnamen.",
+    "confirm": "Anwenden",
+    "pending": "Wird angewendet...",
+    "changed": "Der Vorschlag hat sich geändert. Prüfe die neuen Werte und wende erneut an."
+  }
+}

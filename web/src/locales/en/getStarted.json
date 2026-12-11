@@ -49,9 +49,16 @@
     "no_alert_rule": "You have a channel but no alert rule. Create a rule so the channel gets used.",
     "certificates_pending": "Waiting for certificates to be issued.",
     "acme_disabled": "Automatic certificates are turned off.",
-    "marked_done": "Marked done by an operator."
+    "marked_done": "Marked done by an operator.",
+    "access_incomplete": "Some checks are not passing yet"
   },
   "steps": {
+    "access": {
+      "title": "Choose how this server is reached",
+      "what": "Pick server IP only, your own domain with DNS records, or a Cloudflare tunnel, then fix what is missing.",
+      "why": "Addresses for the dashboard and new apps follow from this choice.",
+      "cta": "Set up access"
+    },
     "secure_admin": {
       "title": "Secure the admin account",
       "what": "Add a second sign-in check to the account that controls every deployment: an authenticator app code (two-factor) or a passkey (fingerprint, face or device PIN).",

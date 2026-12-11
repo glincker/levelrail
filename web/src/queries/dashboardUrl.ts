@@ -11,7 +11,7 @@ export interface DashboardUrlSetting {
   dashboard_url: string
 }
 
-const dashboardUrlKey = ['settings', 'dashboard-url'] as const
+export const dashboardUrlKey = ['settings', 'dashboard-url'] as const
 
 export async function fetchDashboardUrl(): Promise<DashboardUrlSetting> {
   const res = await fetch('/api/v1/settings/dashboard-url')

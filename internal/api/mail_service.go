@@ -6,10 +6,12 @@ import (
 	"log/slog"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/dnsstatus"
 	"github.com/glincker/levelrail/internal/email"
+	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/mailcast"
 	"github.com/glincker/levelrail/internal/mailgroups"
 	"github.com/glincker/levelrail/internal/mailrecords"
@@ -75,6 +77,10 @@ type mailState struct {
 	// statusResolver is nil in production (net.DefaultResolver); statusCache absorbs retry bursts.
 	statusResolver dnsstatus.Resolver
 	statusCache    dnsstatus.Cache
+	// The queue loop exists only while the mail module is on.
+	queueMu   sync.Mutex
+	queueCtx  context.Context
+	queueStop context.CancelFunc
 }
 
 func (rt *Router) attachMail(s any) {
@@ -93,15 +99,31 @@ func (rt *Router) attachMail(s any) {
 }
 
 // StartMailQueue starts scheduled broadcasts when due and resumes interrupted
-// ones, until ctx ends. A no-op without a mail store.
+// ones, until ctx ends, while the mail module is on. A no-op without a mail store.
 func (rt *Router) StartMailQueue(ctx context.Context) {
-	if rt.mail.runner == nil {
-		return
+	rt.mail.queueMu.Lock()
+	rt.mail.queueCtx = ctx
+	rt.mail.queueMu.Unlock()
+	rt.syncMailQueue()
+}
+
+// syncMailQueue starts or stops the queue loop to match the module switch.
+func (rt *Router) syncMailQueue() {
+	rt.mail.queueMu.Lock()
+	defer rt.mail.queueMu.Unlock()
+	on := experimental.Enabled(experimental.Mail)
+	switch {
+	case !on && rt.mail.queueStop != nil:
+		rt.mail.queueStop()
+		rt.mail.queueStop = nil
+	case on && rt.mail.queueStop == nil && rt.mail.queueCtx != nil && rt.mail.runner != nil:
+		ctx, stop := context.WithCancel(rt.mail.queueCtx)
+		rt.mail.queueStop = stop
+		footprint.ScheduleNow(ctx, "mail queue", mailTickInterval, rt.logger, func(ctx context.Context) error {
+			rt.mail.runner.Tick(ctx, time.Now())
+			return nil
+		})
 	}
-	footprint.ScheduleNow(ctx, "mail queue", mailTickInterval, rt.logger, func(ctx context.Context) error {
-		rt.mail.runner.Tick(ctx, time.Now())
-		return nil
-	})
 }
 
 func (rt *Router) mailBranding(ctx context.Context) mailtemplates.Branding {

@@ -34,7 +34,7 @@ Plan and apply flags (same values on both, or the plan hash will not match):
 Without --provider, plan and apply use the connected provider the domain's
 nameservers point at, falling back to the first connected one.
 
-Experimental: needs APP_EXPERIMENTAL=mail. The default is add-only: existing
+Experimental, off by default: enable with %[1]s settings beta-features set mail on. The default is add-only: existing
 MX, SPF, DKIM and DMARC records are never replaced unless --replace-existing
 lists their kind (MX, SPF, DKIM, DMARC, HOST, MTASTS, TLSRPT, AUTOCONFIG).
 Presets: %[2]s.

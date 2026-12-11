@@ -307,6 +307,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsConnect(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "disconnect":
 		return runAppsDisconnect(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "email":
+		return runAppsEmail(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "models":
 		return runAppsModels(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "connections":
@@ -518,6 +520,7 @@ func appsUsage(prog string) string {
   %[1]s apps disconnect <app> <env-var> [flags]                                  remove one connection by its env var name
   %[1]s apps connections list|suggest <app> [flags]                              list current connections, or managed databases <app> could connect to
   %[1]s apps models list|attach|detach <app> [model] [flags]                     give <app> a deployed model's address, name and own key
+  %[1]s apps email show|attach|detach|test <app> [provider-id] [flags]           give <app> SMTP_* settings from a sending provider
   %[1]s apps builds trigger <name> --repo URL --ref REF [flags]   build and deploy an image from a git source
   %[1]s apps moves <verb> [flags]      inspect "apps set-node --with-volumes" move-with-volumes history
   %[1]s apps vault-env <verb> [flags]   declare/remove an env var resolved live from an external Vault instance

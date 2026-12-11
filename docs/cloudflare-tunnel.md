@@ -173,6 +173,7 @@ This token is separate from the DNS-01 token in `domains cloudflare-dns`. For th
 | `APP_CLOUDFLARED_LOG_LINES` | `40` | Log lines scanned for a refused token |
 | `APP_CLOUDFLARED_LOGS_LINES` | `200` | Default lines returned by the logs view |
 | `APP_CLOUDFLARED_LOGS_MAX_LINES` | `1000` | Most lines one logs request returns |
+| `APP_CLOUDFLARED_HOSTNAMES_TTL` | `30s` | How long the routed hostnames read from the log are reused |
 
 ## Security notes
 

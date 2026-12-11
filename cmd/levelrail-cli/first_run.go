@@ -22,7 +22,7 @@ var setupLogin = runAuthLogin
 
 func setupFlowUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s setup [--api-url URL] [--profile NAME] [--device] [--code CODE]
+  %[1]s setup [--api-url URL] [--profile NAME] [--device] [--code CODE] [--access ip|domain|tunnel [--domain D]]
 
 Asks for the server URL, signs in, pins the server and prints three next steps.
 With --api-url, or without a terminal, it never prompts.
@@ -38,6 +38,8 @@ func runSetupFlow(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	profileFlag := fs.String("profile", "", "named credentials profile")
 	device := fs.Bool("device", false, "sign in with the device code flow")
 	code := fs.String("code", "", "pairing code from the dashboard")
+	access := fs.String("access", "", "how this server is reached: ip, domain or tunnel")
+	domain := fs.String("domain", "", "domain for --access domain")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, setupFlowUsage(prog)) }
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -70,10 +72,20 @@ func runSetupFlow(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if rc := setupLogin(prog, loginArgs, stdout, stderr, lookupEnv, stdin); rc != exitOK {
 		return rc
 	}
-	if creds, err := readCredentialsFile(prog, profile); err == nil && creds.InstanceID != "" {
+	creds, err := readCredentialsFile(prog, profile)
+	if err == nil && creds.InstanceID != "" {
 		_, _ = fmt.Fprintf(stdout, "Pinned server %s (fingerprint %s)\n", target, creds.Fingerprint)
 	}
 	printFirstRunLogo(prog, target, stdout, lookupEnv, tty)
+	switch {
+	case *access != "":
+		setArgs := []string{"set", "--mode", *access, "--domain", *domain, "--api-url", target, "--profile", profile}
+		if rc := runSetupAccess(prog, setArgs, stdout, stderr, lookupEnv, stdin, false); rc != exitOK {
+			return rc
+		}
+	case interactive && creds.Token != "":
+		offerAccessSetup(prog, target, profile, stdin, stdout, stderr, lookupEnv)
+	}
 	_, _ = fmt.Fprintf(stdout, "Next steps:\n  %[1]s doctor   check this machine and the server\n  %[1]s up       deploy the app in this folder\n  %[1]s ls       list your apps\n", prog)
 	return exitOK
 }

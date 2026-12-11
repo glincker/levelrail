@@ -4,6 +4,7 @@ import { renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import settingsEn from '../locales/en/settings.json'
 import paletteSettingsEn from '../locales/en/paletteSettings.json'
+import { isModuleOff } from './experimental'
 import { rankItems } from './paletteSearch'
 import { settingsNavSections } from './settingsNav'
 import { useSettingsPaletteEntries } from './settingsPaletteEntries'
@@ -42,7 +43,9 @@ const NOT_NAV_PAGES: Record<string, string> = {
 }
 
 const allItems = settingsNavSections.flatMap((s) =>
-  s.items.map((i) => ({ section: s.id, item: i })),
+  s.items
+    .filter((i) => !isModuleOff(i.feature, []))
+    .map((i) => ({ section: s.id, item: i })),
 )
 
 beforeEach(() => {
@@ -121,7 +124,9 @@ describe('settings route coverage', () => {
       .filter((f) => f.endsWith('.tsx') && !f.endsWith('.test.tsx'))
       .map((f) => f.replace(/\.tsx$/, ''))
       .filter((f) => f !== 'index')
-    const navPaths = new Set(allItems.map((a) => a.item.to))
+    const navPaths = new Set(
+      settingsNavSections.flatMap((s) => s.items.map((i) => i.to)),
+    )
     const missing = files.filter(
       (f) => !navPaths.has(`/settings/${f}`) && !(f in NOT_NAV_PAGES),
     )

@@ -7,7 +7,7 @@ import {
   type SettingsItemId,
   type SettingsNavItem,
 } from '../lib/settingsNav'
-import { isFeatureLocked } from '../lib/experimental'
+import { isFeatureLocked, isModuleOff } from '../lib/experimental'
 import { useExperimentalFeatures } from './useExperimental'
 
 export interface LabelledSettingsItem extends SettingsNavItem {
@@ -58,11 +58,13 @@ export function useSettingsNav(): LabelledSettingsSection[] {
     id: section.id,
     title: t(`nav.areas.${section.id}.title`),
     description: t(`nav.areas.${section.id}.description`),
-    items: section.items.map((item) => ({
-      ...item,
-      locked: isFeatureLocked(item.feature, experimental),
-      ...itemLabels(item.id, t, tExtra),
-    })),
+    items: section.items
+      .filter((item) => !isModuleOff(item.feature, experimental))
+      .map((item) => ({
+        ...item,
+        locked: isFeatureLocked(item.feature, experimental),
+        ...itemLabels(item.id, t, tExtra),
+      })),
   }))
 }
 

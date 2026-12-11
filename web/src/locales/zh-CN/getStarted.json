@@ -49,9 +49,16 @@
     "no_alert_rule": "你有渠道但没有告警规则。请创建一条规则，让渠道得以使用。",
     "certificates_pending": "正在等待证书签发。",
     "acme_disabled": "自动证书已关闭。",
-    "marked_done": "已由运维人员标为完成。"
+    "marked_done": "已由运维人员标为完成。",
+    "access_incomplete": "部分检查尚未通过"
   },
   "steps": {
+    "access": {
+      "title": "选择访问此服务器的方式",
+      "what": "选择仅使用服务器 IP、带 DNS 记录的自有域名或 Cloudflare 隧道，然后补齐缺少的项目。",
+      "why": "控制台和新应用的地址由此选择决定。",
+      "cta": "设置访问"
+    },
     "secure_admin": {
       "title": "保护管理员账户",
       "what": "为控制所有部署的账户添加第二重登录验证：验证器应用的代码（双重验证）或通行密钥（指纹、面容或设备 PIN）。",

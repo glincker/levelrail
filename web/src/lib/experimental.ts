@@ -18,6 +18,14 @@ export type ExperimentalFeature =
   | 'canvas'
   | 'mail'
 
+// Modules are removed from navigation when off, not shown locked.
+export function isModuleOff(
+  feature: ExperimentalFeature | undefined,
+  enabled: readonly string[],
+): boolean {
+  return feature === 'mail' && !enabled.includes(feature)
+}
+
 export const BETA_FEATURES_PATH = '/settings/beta-features'
 
 // A type alias, not an interface: router search params need the implicit index signature.

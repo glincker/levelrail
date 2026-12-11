@@ -17,10 +17,18 @@ func requestIsHTTPS(r *http.Request) bool {
 	if r.TLS != nil {
 		return true
 	}
+	// A verified tunnel connector relays the scheme its edge saw, so the visitor was on TLS.
+	if hop := ingressHopOf(r); hop.tunnel && isHTTPSProto(hop.proto) {
+		return true
+	}
 	if !peerIsTrustedProxy(r) {
 		return false
 	}
-	proto, _, _ := strings.Cut(r.Header.Get("X-Forwarded-Proto"), ",")
+	return isHTTPSProto(r.Header.Get("X-Forwarded-Proto"))
+}
+
+func isHTTPSProto(header string) bool {
+	proto, _, _ := strings.Cut(header, ",")
 	return strings.EqualFold(strings.TrimSpace(proto), "https")
 }
 

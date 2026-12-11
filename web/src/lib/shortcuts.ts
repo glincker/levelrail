@@ -1,6 +1,7 @@
 import {
   BETA_FEATURES_PATH,
   isFeatureLocked,
+  isModuleOff,
   lockedSearch,
   type BetaFeaturesSearch,
   type ExperimentalFeature,
@@ -110,7 +111,11 @@ export function stepChord(
       return { state: INITIAL_CHORD, action: { type: 'open-cli' } }
     }
     const target = GO_TARGETS[input.key]
-    if (target && (!target.requiresRoute || routeAvailable(target.to))) {
+    if (
+      target &&
+      !isModuleOff(target.feature, enabled) &&
+      (!target.requiresRoute || routeAvailable(target.to))
+    ) {
       // A switched-off feature leads to Beta features instead of a dead key.
       if (isFeatureLocked(target.feature, enabled)) {
         return {

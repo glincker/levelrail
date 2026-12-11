@@ -1,0 +1,122 @@
+{
+  "title": "Comment ce serveur est joint",
+  "choose": "Utiliser ce mode",
+  "readOnly": "Seul un administrateur peut le modifier.",
+  "records": "Enregistrements DNS à créer",
+  "mode": {
+    "ip": {
+      "name": "IP du serveur",
+      "none": "Aucune adresse publique détectée",
+      "help": "Joindre le serveur par son adresse publique. Pratique pour essayer, pas pour les navigateurs ni la connexion.",
+      "check": "Vérifier l’adresse"
+    },
+    "domain": {
+      "name": "Votre domaine avec DNS",
+      "none": "Aucun domaine choisi",
+      "help": "Pointez les enregistrements DNS vers ce serveur, il émettra les certificats."
+    },
+    "tunnel": {
+      "name": "Tunnel Cloudflare",
+      "none": "Non configuré",
+      "help": "Aucun port à ouvrir : Cloudflare transmet le trafic par un connecteur sur ce serveur."
+    }
+  },
+  "state": {
+    "ready": "Prêt",
+    "incomplete": "À configurer",
+    "not_set_up": "Non configuré"
+  },
+  "inUse": {
+    "chosen": "Utilisé",
+    "detected": "Utilisé (détecté)"
+  },
+  "checkState": {
+    "ok": "Validé",
+    "missing": "À faire",
+    "warn": "Avertissement"
+  },
+  "check": {
+    "public_ip": {
+      "label": "Adresse publique",
+      "missing": "Aucune adresse IP publique détectée. Saisissez-la ci-dessus."
+    },
+    "encryption": {
+      "label": "Connexion chiffrée",
+      "warn": "Une adresse IP ne peut pas obtenir de certificat public, les navigateurs ne font donc pas confiance au tableau de bord.",
+      "domain": "Utiliser un domaine",
+      "tunnel": "Utiliser un tunnel"
+    },
+    "domain": {
+      "label": "Domaine",
+      "missing": "Aucun domaine choisi. Saisissez celui sur lequel ce serveur doit répondre.",
+      "save": "Enregistrer le domaine",
+      "placeholder": "apps.example.com"
+    },
+    "dns": {
+      "label": "Enregistrements DNS",
+      "ok": "{{domain}} pointe vers ce serveur",
+      "missing": "{{domain}} ne pointe pas encore vers ce serveur. Créez les enregistrements ci-dessous.",
+      "recheck": "Revérifier"
+    },
+    "primary_domain": {
+      "label": "Domaine principal",
+      "missing": "Pas défini sur {{domain}}",
+      "fix": "Définir comme principal"
+    },
+    "dashboard_url": {
+      "label": "URL du tableau de bord",
+      "fix": "Utiliser cette adresse",
+      "open": "Ouvrir {{host}} pour la définir"
+    },
+    "tunnel_enabled": {
+      "label": "Tunnel Cloudflare",
+      "ok": "Configuré",
+      "missing": "Non configuré. Ajoutez le jeton du connecteur.",
+      "fix": "Configurer le tunnel"
+    },
+    "connector": {
+      "label": "Connecteur",
+      "ok": "En cours d’exécution",
+      "missing": "Le connecteur n’est pas prêt.",
+      "fix": "Lire le journal du connecteur"
+    },
+    "public_hostname": {
+      "label": "Nom d’hôte public",
+      "warn": "Aucun nom d’hôte public vu pour l’instant. Dans Cloudflare, ajoutez-en un qui pointe vers host.docker.internal.",
+      "hidden": "Visible par les administrateurs uniquement.",
+      "fix": "Réglages du tunnel"
+    }
+  },
+  "field": {
+    "dashboard_url": "URL du tableau de bord",
+    "primary_domain": "Domaine principal",
+    "apps_base_domain": "Domaine des nouvelles applications"
+  },
+  "suggestion": {
+    "title": "De meilleurs réglages de domaine détectés",
+    "noted": "À propos de vos réglages de domaine",
+    "apply": "Appliquer",
+    "dismiss": "Ignorer",
+    "unset": "non défini",
+    "to": "devient"
+  },
+  "why": {
+    "signedInTunnel": "Vous êtes connecté au tableau de bord sur cet hôte via le tunnel Cloudflare.",
+    "signedIn": "Vous êtes connecté au tableau de bord sur cet hôte.",
+    "tunnelRoute": "Le tunnel Cloudflare achemine ce nom d’hôte vers ce serveur et aucune application ne l’utilise.",
+    "appsShare_one": "{{count}} applications utilisent déjà des noms sous ce domaine, les nouvelles en auraient aussi un.",
+    "appsShare_many": "{{count}} applications utilisent déjà des noms sous ce domaine, les nouvelles en auraient aussi un.",
+    "appsShare_other": "{{count}} applications utilisent déjà des noms sous ce domaine, les nouvelles en auraient aussi un."
+  },
+  "note": {
+    "signInFirst": "Ouvrez le tableau de bord en https sur l’hôte détecté pour définir son URL, afin de vérifier d’abord la connexion.",
+    "passkeys": "Les passkeys enregistrées sur l’ancienne adresse ne fonctionneront pas sur la nouvelle."
+  },
+  "apply": {
+    "title": "Appliquer les réglages de domaine ?",
+    "description": "Les applications existantes gardent leurs noms d’hôte.",
+    "confirm": "Appliquer",
+    "pending": "Application...",
+    "changed": "La suggestion a changé. Vérifiez les nouvelles valeurs puis appliquez à nouveau."
+  }
+}

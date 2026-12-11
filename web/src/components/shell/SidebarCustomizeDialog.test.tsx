@@ -13,6 +13,9 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
   return { ...actual, useRouterState: () => '/apps' }
 })
+vi.mock('@/hooks/useExperimental', () => ({
+  useExperimentalFeatures: () => [],
+}))
 vi.mock('@/lib/routeAvailability', () => ({
   useRouteAvailable: () => () => true,
 }))

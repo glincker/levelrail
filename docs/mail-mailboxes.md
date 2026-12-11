@@ -5,7 +5,7 @@ description: Create team owned mailboxes on the mox mail server, suspend and res
 "og:url": "https://docs.levelrail.com/mail-mailboxes"
 ---
 
-<Note>Available only when `APP_EXPERIMENTAL=mail` is set on the control plane and a mail app from the [mail-mox template](/mail-template) is running.</Note>
+<Note>Available only when the experimental mail module is on (`levelrail-cli settings beta-features set mail on`) and a mail app from the [mail-mox template](/mail-template) is running.</Note>
 
 ## Who owns what
 

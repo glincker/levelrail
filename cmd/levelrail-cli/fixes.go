@@ -10,6 +10,11 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
+const (
+	domainDefaultsFixID = "settings.domains.detected"
+	suggestionParam     = "suggestion_id"
+)
+
 // paramFlags collects repeated --param key=value flags.
 type paramFlags map[string]string
 
@@ -63,14 +68,20 @@ func runFixes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		}
 		return finishRender(stdout, stderr, of, f, func() { printFixDetail(stdout, f) })
 	}
-	if !*yes {
+	// The domain defaults fix applies only the suggestion that was previewed.
+	if !*yes || (rest[0] == domainDefaultsFixID && params[suggestionParam] == "") {
 		f, err := client.PreviewFix(ctx, rest[0])
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview fix: %w", err))
 		}
+		if f.Param != nil && f.Param.Name == suggestionParam && params[suggestionParam] == "" {
+			params[suggestionParam] = f.Param.Default
+		}
 		printFixDetail(stderr, f)
-		if err := confirmFixApply(stderr); err != nil {
-			return reportError(stdout, stderr, jsonOut, newValidationError("%v", err))
+		if !*yes {
+			if err := confirmFixApply(stderr); err != nil {
+				return reportError(stdout, stderr, jsonOut, newValidationError("%v", err))
+			}
 		}
 	}
 	res, err := client.ApplyFix(ctx, rest[0], params)
