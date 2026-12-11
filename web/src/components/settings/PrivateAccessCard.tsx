@@ -21,7 +21,7 @@ import {
   type PrivateAccessExposure,
   type PrivateAccessStatus,
 } from '../../queries/privateAccess'
-import { SettingsFormAlerts } from './SettingsCard'
+import { SettingsFormAlerts } from '../SettingsCard'
 
 // Product names, not translated copy.
 const TAILSCALE = 'Tailscale'
@@ -167,7 +167,7 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
               <p className="text-muted-foreground">
                 {t('privateAccess.disabled')}{' '}
                 <Link
-                  to="/settings/runtime"
+                  to="/settings/security-runtime"
                   className="underline underline-offset-4"
                 >
                   {t('privateAccess.openSettings')}
