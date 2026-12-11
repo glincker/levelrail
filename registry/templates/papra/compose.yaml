@@ -1,0 +1,15 @@
+services:
+    papra:
+        image: ghcr.io/papra-hq/papra:26.7.1-rootless
+        ports: ["1221"]
+        environment:
+            APP_BASE_URL: ${SERVICE_URL_PAPRA:-http://localhost:1221}
+            AUTH_SECRET: $SERVICE_PASSWORD_64_AUTH
+        volumes:
+            - data:/app/app-data
+        healthcheck:
+            test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1221/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

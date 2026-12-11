@@ -1,0 +1,25 @@
+id: papra
+name: Papra
+description: A document archive that stores, tags and searches your files. Runs in one container with SQLite. Create the first account on the sign up page.
+icon: book
+category: Productivity
+documentation_url: https://docs.papra.app/self-hosting/using-docker
+source_repo: https://github.com/papra-hq/papra
+license: AGPL-3.0-only
+license_class: network-copyleft
+license_url: https://github.com/papra-hq/papra/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Register right after install. Sign up is open to anyone who can reach the address.
+domains:
+  - service: papra
+    port: 1221
+    description: Public address of Papra.
+healthcheck:
+  service: papra
+  port: 1221
+  path: /api/health

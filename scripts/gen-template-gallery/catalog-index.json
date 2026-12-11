@@ -63956,6 +63956,131 @@
    }
   },
   {
+   "id": "papra",
+   "aliases": [],
+   "name": "Papra",
+   "slogan": "A document archive that stores, tags and searches your files. Runs in one container with SQLite. Create the first account on the sign up page.",
+   "description": "A document archive that stores, tags and searches your files. Runs in one container with SQLite. Create the first account on the sign up page.",
+   "first_run": [
+    "Register right after install. Sign up is open to anyone who can reach the address."
+   ],
+   "category": "Productivity",
+   "status": "active",
+   "source_repo": "https://github.com/papra-hq/papra",
+   "documentation_url": "https://docs.papra.app/self-hosting/using-docker",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/papra-hq/papra/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "papra",
+     "image": "ghcr.io/papra-hq/papra",
+     "tag": "26.7.1-rootless",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "papra",
+     "image": "ghcr.io/papra-hq/papra:26.7.1-rootless",
+     "ports": [
+      1221
+     ],
+     "volumes": [
+      "data -> /app/app-data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "papra",
+     "name": "APP_BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "papra",
+     "name": "AUTH_SECRET",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "papra"
+      ],
+      "detail": "AUTH_SECRET",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "papra"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "paradedb",
    "aliases": [],
    "name": "ParadeDB",

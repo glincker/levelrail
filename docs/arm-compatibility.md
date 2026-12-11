@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 182 unknown, of 661 templates.
+464 listed, 15 amd64 only, 183 unknown, of 662 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -455,6 +455,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `palworld` | listed | not tested |
 | `paperless-ai` | unknown | not tested |
 | `paperless-ngx` | listed | pass |
+| `papra` | unknown | not tested |
 | `paradedb` | listed | not tested |
 | `parseable` | listed | not tested |
 | `passbolt` | listed | not tested |
