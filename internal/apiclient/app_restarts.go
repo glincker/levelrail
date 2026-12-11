@@ -2,7 +2,6 @@ package apiclient
 
 import (
 	"context"
-	"net/http"
 	"net/url"
 	"strconv"
 	"time"
@@ -28,7 +27,5 @@ func (c *Client) ListAppRestarts(ctx context.Context, appName string, limit int)
 	if limit > 0 {
 		path += "?limit=" + strconv.Itoa(limit)
 	}
-	var out AppRestarts
-	err := c.do(ctx, http.MethodGet, path, nil, &out)
-	return out, err
+	return getJSON[AppRestarts](ctx, c, path)
 }
