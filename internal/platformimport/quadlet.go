@@ -114,7 +114,11 @@ func quadletApp(u QuadletUnit) (EmitApp, error) {
 		app.Command = strings.Fields(ex)
 	}
 	if hc := first("HealthCmd"); hc != "" {
-		app.HealthExec = strings.Fields(hc)
+		argv, note := quadletHealthExec(hc)
+		app.HealthExec = argv
+		if note != "" {
+			app.Notes = append(app.Notes, note)
+		}
 	}
 	if m := first("Memory"); m != "" {
 		app.Memory = m
@@ -195,4 +199,27 @@ func volumeTarget(v string) string {
 		return parts[1]
 	}
 	return parts[0]
+}
+
+// quadletHealthExec maps a podman HealthCmd to an argv the exec probe runs
+// directly. Shell forms become one sh -c string so operators like || survive.
+func quadletHealthExec(hc string) ([]string, string) {
+	hc = strings.TrimSpace(hc)
+	head, rest, _ := strings.Cut(hc, " ")
+	rest = strings.TrimSpace(rest)
+	switch head {
+	case "NONE":
+		return nil, ""
+	case "CMD-SHELL":
+		hc = rest
+	case "CMD":
+		if rest != "" && !strings.ContainsAny(rest, "|&;<>$`'\"()") {
+			return strings.Fields(rest), ""
+		}
+		hc = rest
+	}
+	if hc == "" || len(hc) > 4096 {
+		return nil, "HealthCmd could not be mapped to an exec probe, add the health check by hand"
+	}
+	return []string{"/bin/sh", "-c", hc}, ""
 }

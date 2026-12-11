@@ -78,3 +78,84 @@ func TestHandleSearchAllLogs_SkipsAppsTheTokenCannotRead(t *testing.T) {
 		t.Fatalf("scoped token sees %+v, want only web", got)
 	}
 }
+
+func TestHandleSearchAllLogs_ScopedTokensSearchOnlyTheirOrg(t *testing.T) {
+	f := newOrgFixture(t)
+	ctx := context.Background()
+	tdb := newTestTelemetryDB(t)
+	f.rt.telemetry = telemetry.NewLocalFederator(tdb)
+	now := time.Now().UTC().Truncate(time.Second)
+	for _, app := range []string{appA, appA2, appB} {
+		if err := tdb.WriteLogBatch(ctx, []telemetry.LogEntry{{ResourceID: "service:" + app, Stream: "stdout", Timestamp: now, Message: "hello " + app}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// A scope only narrows its owner, so the org B token needs an org B owner.
+	ownerB, err := f.rt.createLocalUserInTeam(ctx, "logs-owner@org-b.test", "", teamMatrixPassword, store.TeamRoleAbilities(store.TeamRoleOwner), teamB, store.TeamRoleOwner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mk := func(id, team, project string) string {
+		plain := "logs-scoped-" + id
+		owner := f.members[store.TeamRoleOwner].ID
+		if team == teamB {
+			owner = ownerB.ID
+		}
+		if err := f.db.SaveAPIToken(ctx, store.APIToken{ID: id, Name: id, TokenHash: hashToken(plain), Abilities: []string{AbilityRead}, OwnerUserID: owner}); err != nil {
+			t.Fatal(err)
+		}
+		if err := f.db.SetAPITokenScope(ctx, store.APITokenScope{TokenID: id, TeamID: team, ProjectID: project, Role: store.TeamRoleOwner}); err != nil {
+			t.Fatal(err)
+		}
+		return plain
+	}
+	url := "/api/v1/logs/search?from=" + now.Add(-time.Hour).Format(time.RFC3339) + "&to=" + now.Add(time.Minute).Format(time.RFC3339)
+	apps := func(tok string) string {
+		code, body := teamDo(t, f.rt, http.MethodGet, url, "", bearer(tok))
+		if code != http.StatusOK {
+			t.Fatalf("status = %d, body = %s", code, body)
+		}
+		var got allLogsResponse
+		if err := json.Unmarshal([]byte(body), &got); err != nil {
+			t.Fatal(err)
+		}
+		seen := map[string]bool{}
+		for _, e := range got.Entries {
+			seen[e.App] = true
+		}
+		out := ""
+		for _, a := range []string{appA, appA2, appB} {
+			if seen[a] {
+				out += a + ","
+			}
+		}
+		return out
+	}
+	if got := apps(mk("org-a", teamA, "")); got != appA+","+appA2+"," {
+		t.Errorf("org A token sees %q, want only org A apps", got)
+	}
+	if got := apps(mk("org-b", teamB, "")); got != appB+"," {
+		t.Errorf("org B token sees %q, want only org B apps", got)
+	}
+	if got := apps(mk("proj-a", teamA, projA)); got != appA+"," {
+		t.Errorf("project A token sees %q, want only its project app", got)
+	}
+}
+
+func TestHandleCreateApp_VolumesAreStoredBeforeFirstContainer(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	body := `{"name":"vol-app","image":"levelrail/x:1","port":4000,"volumes":[{"name":"data","container_path":"/data"}]}`
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps", body))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	svc, err := db.GetDesiredService(context.Background(), "vol-app")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(svc.Volumes) != 1 || svc.Volumes[0].ContainerPath != "/data" || svc.Volumes[0].Name != store.ServiceVolumeName("vol-app", "data") {
+		t.Fatalf("stored volumes = %+v, want data at /data", svc.Volumes)
+	}
+}

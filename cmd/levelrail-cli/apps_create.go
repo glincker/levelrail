@@ -82,7 +82,7 @@ type createPlan struct {
 	CreateBody appResource
 	Build      *buildTriggerRequest
 	DeploySpec *deploySpecCreatePlan
-	// Volumes are sent with a follow-up PUT after create, since POST /apps never accepts them.
+	// Volumes ride the create body; a follow-up PUT is only a fallback for servers that ignore them.
 	Volumes []spec.Volume
 	// Rollout is the spec's rollout: block, saved with a follow-up PUT since POST /apps never accepts it.
 	Rollout *spec.Rollout
@@ -791,6 +791,9 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		}
 	}
 
+	for _, v := range plan.Volumes {
+		plan.CreateBody.Volumes = append(plan.CreateBody.Volumes, appVolumeResource{Name: v.Name, ContainerPath: v.Path})
+	}
 	created, err := client.CreateApp(ctx, plan.CreateBody)
 	if err != nil {
 		return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("create app %q: %w", plan.CreateBody.Name, err))
@@ -816,7 +819,8 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		}
 	}
 
-	if len(plan.Volumes) > 0 {
+	// Only a server that ignores volumes on create needs the follow-up PUT.
+	if len(plan.Volumes) > len(created.Volumes) {
 		if volErr := attachPlanVolumes(ctx, client, created.Name, plan.Volumes, stderr, f.jsonOut); volErr != nil {
 			return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created but attaching its volumes failed: %w", created.Name, volErr))
 		}

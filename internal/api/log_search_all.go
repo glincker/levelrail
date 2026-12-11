@@ -10,6 +10,11 @@ import (
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
+// Tenants may search: the handler only touches apps callerAppVisibility allows.
+func init() {
+	tenantRoutes["GET /api/v1/logs/search"] = true
+}
+
 type allLogEntryResource struct {
 	App string `json:"app"`
 	logEntryResource

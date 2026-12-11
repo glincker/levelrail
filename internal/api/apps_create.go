@@ -174,6 +174,22 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	desired.Egress = egress
+	// Volumes ride the create so the first container mounts them; a follow-up PUT would land after it exists.
+	if len(req.Volumes) > 0 {
+		vols, msg := resolveAppVolumes(req.Name, req.Volumes, nil)
+		if msg != "" {
+			writeError(w, http.StatusBadRequest, msg)
+			return
+		}
+		if clash, cerr := rt.volumeCollision(r.Context(), req.Name, vols); cerr != nil {
+			rt.internalError(w, "api: create app: volume collision check failed", cerr, slog.String("name", req.Name))
+			return
+		} else if clash != "" {
+			writeError(w, http.StatusConflict, clash)
+			return
+		}
+		desired.Volumes = vols
+	}
 	// Required: false for every entry here, since this endpoint has no
 	// { required: true } concept of its own to carry over (that only
 	// ever comes from app.yaml, via internal/deploy's translate.go); the
@@ -308,6 +324,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	if !spec.IsPendingImage(req.Image) {
 		rt.recordResolvedDeployAttempt(r.Context(), desired, desired.Image, store.DeployAttemptSourceImage, resolution, createTrace)
 	}
+	req.Volumes = toAppVolumeResources(desired)
 	req.Image = desired.Image
 	req.ImageDigest = appImageDigest(desired)
 
