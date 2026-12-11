@@ -1,7 +1,7 @@
 // Package modedetect suggests where this instance runs, from local facts only.
 package modedetect
 
-import "github.com/glincker/levelrail/internal/usagemode"
+import "github.com/glincker/levelrail/internal/runtimesettings"
 
 // Confidence levels. Low never carries a mode.
 const (
@@ -71,23 +71,23 @@ func Detect(f Facts) Suggestion {
 	internet := f.PublicIPv4 || f.CloudHost
 	switch {
 	case f.ManagedVM:
-		return suggest(usagemode.Computer, High, ReasonManagedVM)
+		return suggest(runtimesettings.ModeComputer, High, ReasonManagedVM)
 	case f.LocalMode:
-		return suggest(usagemode.Computer, High, ReasonLocalMode)
+		return suggest(runtimesettings.ModeComputer, High, ReasonLocalMode)
 	case f.K8sClusters > 0:
-		return suggest(usagemode.Server, Medium, ReasonKubernetes)
+		return suggest(runtimesettings.ModeServer, Medium, ReasonKubernetes)
 	case f.GitSyncs > 0:
-		return suggest(usagemode.Server, Medium, ReasonGitSync)
+		return suggest(runtimesettings.ModeServer, Medium, ReasonGitSync)
 	case f.Agents > 0 && internet:
-		return suggest(usagemode.Server, Medium, ReasonSeveralPublic)
+		return suggest(runtimesettings.ModeServer, Medium, ReasonSeveralPublic)
 	case f.Agents > 0 && f.HomeLAN:
-		return suggest(usagemode.Home, Medium, ReasonSeveralHome)
+		return suggest(runtimesettings.ModeHome, Medium, ReasonSeveralHome)
 	case f.Agents == 0 && f.PublicIPv4:
-		return suggest(usagemode.Server, Medium, ReasonOnePublic)
+		return suggest(runtimesettings.ModeServer, Medium, ReasonOnePublic)
 	case f.Agents == 0 && f.CloudHost:
-		return suggest(usagemode.Server, Medium, ReasonOneCloud)
+		return suggest(runtimesettings.ModeServer, Medium, ReasonOneCloud)
 	case f.Agents == 0 && f.HomeLAN:
-		return suggest(usagemode.Home, Medium, ReasonOneHome)
+		return suggest(runtimesettings.ModeHome, Medium, ReasonOneHome)
 	}
 	return suggest("", Low, ReasonNotEnoughSignal)
 }

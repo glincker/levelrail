@@ -3,6 +3,7 @@ package diagnose
 import (
 	"strings"
 
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/kit/untrusted"
 )
 
@@ -53,24 +54,10 @@ var conditionCauses = map[string]ConditionCause{
 	ReasonHealthCheckFailing: {"the health check is failing", "Check the health check path and logs", TargetHealth},
 }
 
-// PullReason sorts an image pull error into the condition reason that names it.
-func PullReason(message string) string {
-	m := strings.ToLower(message)
-	switch {
-	case strings.Contains(m, "no matching manifest"):
-		return "PlatformMismatch"
-	case strings.Contains(m, "unauthorized"), strings.Contains(m, "denied"), strings.Contains(m, "authentication required"), strings.Contains(m, "no basic auth"):
-		return "RegistryAuthDenied"
-	case strings.Contains(m, "manifest unknown"), strings.Contains(m, "not found"):
-		return "ImageNotFound"
-	}
-	return "ImagePullFailed"
-}
-
 // RefineReason narrows a generic create failure that was really an image pull.
 func RefineReason(reason, message string) string {
 	if reason == "CreateFailed" && strings.Contains(message, "docker: pull image") {
-		return PullReason(message)
+		return reconcile.PullReason(message)
 	}
 	return reason
 }
@@ -100,4 +87,29 @@ func Brief(message string) string {
 		return string(r[:maxBriefLen]) + "..."
 	}
 	return line
+}
+
+// AlertCause names why an unhealthy app is down, preferring Ready. Condition messages are left out because the result leaves the server.
+func AlertCause(conditions []reconcile.Condition, noReason bool) (cause, fix string) {
+	reason := ""
+	for _, c := range conditions {
+		if c.Status != reconcile.ConditionFalse {
+			continue
+		}
+		if c.Type == reconcile.ConditionTypeReady {
+			reason = RefineReason(c.Reason, c.Message)
+			break
+		}
+		if reason == "" {
+			reason = RefineReason(c.Reason, c.Message)
+		}
+	}
+	if reason == "" && noReason {
+		reason = ReasonHealthCheckFailing
+	}
+	if reason == "" {
+		return "", ""
+	}
+	found := ForCondition(reason, "")
+	return found.Cause, found.FixLabel
 }

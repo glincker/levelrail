@@ -14,7 +14,7 @@ var serverSubcommands = map[string]bool{
 	"version": true, "retain": true, "upgrade-note": true, "rollback": true,
 	"self-upgrade": true, "restore-point": true, "migrate-check": true, "recover-admin": true,
 	"emergency-token": true, "approve-signin": true, "restore-db": true, "restore-snapshot": true,
-	"restore": true, "setup-token": true, "healthcheck": true, "demo": true, "access-policy-reset": true, "emergency-unlock": true,
+	"restore": true, "rebuild": true, "setup-token": true, "healthcheck": true, "demo": true, "access-policy-reset": true, "emergency-unlock": true,
 	"plugin-egress": true, "wrap-master-key": true, "enable-https": true, "security": true,
 }
 
@@ -37,6 +37,7 @@ Commands:
   restore-db         restore the database from a backup file
   restore-snapshot   restore a full snapshot
   restore            restore from a backup target
+  rebuild            rebuild a lost server from its backup target
   rollback           roll the binary back to the previous release
   self-upgrade       upgrade this binary in place
   restore-point      restore a pre-upgrade restore point (binary, unit file, database if needed)

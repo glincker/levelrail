@@ -25,6 +25,7 @@ import (
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/deployurls"
+	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/footprint"
@@ -190,7 +191,7 @@ func (s *bootState) startAlerting() {
 	appHealth := alerting.NewAppHealthTracker()
 	alertingEngine.SetAppHealth(alerting.WithCauses(alerting.WithFailedWakes(appHealth, db), func(c context.Context, service string) ([]reconcile.Condition, error) {
 		return db.GetConditions(c, application.ControllerName(service))
-	}))
+	}, diagnose.AlertCause))
 	canary.SetDefaultSignals(alerting.NewCanarySignals(appHealth, alertingDB))
 	s.liveness().SetObserver(func(container, service string, unhealthy bool, failures int, at time.Time) {
 		appHealth.Record(container, service, unhealthy, failures, at)

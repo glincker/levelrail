@@ -1,4 +1,4 @@
-// The one list of usage modes in the web; internal/usagemode holds the Go twin.
+// The one list of usage modes in the web; internal/runtimesettings holds the Go twin.
 export const MODES = ['server', 'home', 'hybrid', 'computer'] as const
 export type UsageMode = (typeof MODES)[number]
 

@@ -10,8 +10,8 @@ import (
 
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/deploytrace"
-	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -145,7 +145,7 @@ const (
 )
 
 func classifyPullError(err error) string {
-	return diagnose.PullReason(err.Error())
+	return reconcile.PullReason(err.Error())
 }
 
 func errorText(err error) string { return strings.TrimSpace(err.Error()) }

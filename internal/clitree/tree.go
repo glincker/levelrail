@@ -63,6 +63,7 @@ var Tree = map[string]*Node{
 		"next-image-cache":        {Subs: map[string]*Node{"set": nil}},
 		"unlock":                  nil,
 		"publish":                 nil,
+		"login-gate":              {Subs: map[string]*Node{"get": nil, "enable": nil, "disable": nil}},
 		"sbom":                    nil,
 		"scan":                    {Subs: map[string]*Node{"enable": nil, "disable": nil, "status": nil, "run": nil, "gate": nil, "override": nil, "exceptions": {Subs: map[string]*Node{"list": nil, "add": nil, "remove": nil}}}},
 		"create":                  nil,

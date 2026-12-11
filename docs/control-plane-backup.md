@@ -117,6 +117,20 @@ To roll back to that snapshot after a bad upgrade, stop the service, install the
 
 If the database has a schema version newer than the binary understands, the server refuses to start and says so. Run a newer release, or restore a snapshot taken by this version.
 
+## Rebuild a lost server
+
+On a fresh server, install Levelrail, stop the service, set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, then run:
+
+```sh
+levelrail rebuild --from s3://bucket --endpoint https://s3.example.com --list
+levelrail rebuild --from s3://bucket --identity identity.txt --escrow escrow.age --dry-run
+levelrail rebuild --from s3://bucket --identity identity.txt --escrow escrow.age
+```
+
+It restores the master key, agent CA and app data backup key from the escrow bundle, then the control plane database, and lists what has nothing to restore. Escrow is normally stored apart from the backups, so pass `--escrow` as a file or an `s3://` key. A server that already holds users, apps or databases is left alone unless you pass `--overwrite`. A wrong identity or master key stops it before anything changes.
+
+Then start the service and restore app data with `levelrail-cli control-plane rehydrate plan` and `levelrail-cli control-plane rehydrate run --yes`.
+
 ## Taking and managing backups
 
 ```bash

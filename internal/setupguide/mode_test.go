@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/glincker/levelrail/internal/usagemode"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 func TestDeriveByMode(t *testing.T) {
@@ -22,10 +22,10 @@ func TestDeriveByMode(t *testing.T) {
 	}{
 		{"", StepFirstApp, false},
 		{"vps-multi", StepFirstApp, false},
-		{usagemode.Hybrid, StepFirstApp, false},
-		{usagemode.Server, StepFirstApp, false},
-		{usagemode.Home, StepFirstApp, false},
-		{usagemode.Computer, StepFirstApp, true},
+		{runtimesettings.ModeHybrid, StepFirstApp, false},
+		{runtimesettings.ModeServer, StepFirstApp, false},
+		{runtimesettings.ModeHome, StepFirstApp, false},
+		{runtimesettings.ModeComputer, StepFirstApp, true},
 		{"laptop", StepFirstApp, true},
 	} {
 		g := Derive(Input{Mode: tc.mode})
@@ -33,7 +33,7 @@ func TestDeriveByMode(t *testing.T) {
 		if got[0] != tc.first {
 			t.Errorf("%q: first step %q, want %q", tc.mode, got[0], tc.first)
 		}
-		if usagemode.Normalize(tc.mode) == usagemode.Hybrid && !slices.Equal(got, base) {
+		if runtimesettings.NormalizeUsageMode(tc.mode) == runtimesettings.ModeHybrid && !slices.Equal(got, base) {
 			t.Errorf("%q: order differs from the default", tc.mode)
 		}
 		sorted, want := slices.Clone(got), slices.Clone(base)

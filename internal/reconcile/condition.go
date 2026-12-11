@@ -1,6 +1,9 @@
 package reconcile
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 // ConditionStatus mirrors Kubernetes' tri-state convention deliberately:
 // "Unknown" is a real, distinct state from "False": a controller that
@@ -39,4 +42,18 @@ type Result struct {
 	// KeyOnly makes RequeueAfter a fixed delay that re-runs only this
 	// controller on the keyed pool, without backoff or a full pass.
 	KeyOnly bool
+}
+
+// PullReason sorts an image pull error into the condition reason that names it.
+func PullReason(message string) string {
+	m := strings.ToLower(message)
+	switch {
+	case strings.Contains(m, "no matching manifest"):
+		return "PlatformMismatch"
+	case strings.Contains(m, "unauthorized"), strings.Contains(m, "denied"), strings.Contains(m, "authentication required"), strings.Contains(m, "no basic auth"):
+		return "RegistryAuthDenied"
+	case strings.Contains(m, "manifest unknown"), strings.Contains(m, "not found"):
+		return "ImageNotFound"
+	}
+	return "ImagePullFailed"
 }

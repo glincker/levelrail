@@ -6,7 +6,6 @@ import (
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
-	"github.com/glincker/levelrail/internal/usagemode"
 )
 
 const (
@@ -26,7 +25,7 @@ func (rt *Router) effectiveUIMode(r *http.Request) string {
 		userID = rec.OwnerUserID
 	}
 	if db := rt.userPreferencesDB(); db != nil && userID != "" {
-		if v, found, err := db.GetUserPreference(r.Context(), userID, preferenceUIModeKey); err == nil && found && usagemode.Valid(v) {
+		if v, found, err := db.GetUserPreference(r.Context(), userID, preferenceUIModeKey); err == nil && found && runtimesettings.ValidUsageMode(v) {
 			return v
 		}
 	}
@@ -54,7 +53,7 @@ func (rt *Router) handleGetMeUIMode(w http.ResponseWriter, r *http.Request) {
 	}
 	out := meUIModeResource{}
 	// A stored value outside the known list (older build) reads as unset.
-	if found && usagemode.Valid(v) {
+	if found && runtimesettings.ValidUsageMode(v) {
 		out.Mode = &v
 	}
 	writeJSON(w, http.StatusOK, out)
@@ -78,8 +77,8 @@ func (rt *Router) handlePutMeUIMode(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	if !usagemode.Valid(req.Mode) {
-		writeError(w, http.StatusBadRequest, "mode must be one of "+strings.Join(usagemode.All, ", "))
+	if !runtimesettings.ValidUsageMode(req.Mode) {
+		writeError(w, http.StatusBadRequest, "mode must be one of "+strings.Join(runtimesettings.UsageModes, ", "))
 		return
 	}
 	if err := db.SetUserPreference(r.Context(), userID, preferenceUIModeKey, req.Mode, preferenceDefaultMaxBytes); err != nil {

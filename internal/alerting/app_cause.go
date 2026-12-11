@@ -4,22 +4,25 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/reconcile"
 )
 
 // AppConditionLookup returns an app's stored reconcile conditions.
 type AppConditionLookup func(ctx context.Context, service string) ([]reconcile.Condition, error)
 
+// CauseDescriber turns conditions into a cause and fix; noReason marks an app known only from its probe.
+type CauseDescriber func(conditions []reconcile.Condition, noReason bool) (cause, fix string)
+
 type causeAwareHealth struct {
-	src    AppHealthSource
-	lookup AppConditionLookup
+	src      AppHealthSource
+	lookup   AppConditionLookup
+	describe CauseDescriber
 }
 
-// WithCauses adds the cause and fix to each unhealthy app. Condition messages are left out of external channels.
-func WithCauses(src AppHealthSource, lookup AppConditionLookup) AppHealthSource {
+// WithCauses adds the cause and fix to each unhealthy app.
+func WithCauses(src AppHealthSource, lookup AppConditionLookup, describe CauseDescriber) AppHealthSource {
 	// ref: f45e6a52beee
-	return causeAwareHealth{src: src, lookup: lookup}
+	return causeAwareHealth{src: src, lookup: lookup, describe: describe}
 }
 
 func (h causeAwareHealth) UnhealthyApps() []UnhealthyApp {
@@ -27,36 +30,13 @@ func (h causeAwareHealth) UnhealthyApps() []UnhealthyApp {
 	ctx, cancel := context.WithTimeout(context.Background(), wakeFailureQueryTimeout)
 	defer cancel()
 	for i := range out {
-		reason := failingReason(ctx, h.lookup, out[i].Service)
-		if reason == "" && out[i].Reason == "" {
-			reason = diagnose.ReasonHealthCheckFailing
+		conditions, err := h.lookup(ctx, out[i].Service)
+		if err != nil {
+			slog.Warn("alerting: read app conditions failed", slog.String("error", err.Error()))
 		}
-		if reason == "" {
-			continue
+		if cause, fix := h.describe(conditions, out[i].Reason == ""); cause != "" {
+			out[i].Cause, out[i].Fix = cause, fix
 		}
-		c := diagnose.ForCondition(reason, "")
-		out[i].Cause, out[i].Fix = c.Cause, c.FixLabel
 	}
 	return out
-}
-
-func failingReason(ctx context.Context, lookup AppConditionLookup, service string) string {
-	conditions, err := lookup(ctx, service)
-	if err != nil {
-		slog.Warn("alerting: read app conditions failed", slog.String("error", err.Error()))
-		return ""
-	}
-	reason := ""
-	for _, c := range conditions {
-		if c.Status != reconcile.ConditionFalse {
-			continue
-		}
-		if c.Type == reconcile.ConditionTypeReady {
-			return diagnose.RefineReason(c.Reason, c.Message)
-		}
-		if reason == "" {
-			reason = diagnose.RefineReason(c.Reason, c.Message)
-		}
-	}
-	return reason
 }

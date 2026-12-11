@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/reconcile"
 )
 
@@ -21,7 +22,7 @@ func TestEvaluateAppUnhealthyNamesCause(t *testing.T) {
 			{Type: "EgressPolicyReady", Status: reconcile.ConditionFalse, Reason: "PolicyApplyFailed"},
 			{Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionFalse, Reason: "CrashLoopBackOff", Message: "secret log line"},
 		}, nil
-	})
+	}, diagnose.AlertCause)
 	_, msg, err := EvaluateAppUnhealthy(context.Background(), src, Rule{Kind: KindAppUnhealthy}, time.Now())
 	if err != nil {
 		t.Fatal(err)
