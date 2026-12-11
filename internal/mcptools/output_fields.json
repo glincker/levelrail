@@ -232,6 +232,16 @@
   "verified_at",
   "verified_ok"
  ],
+ "create_project_restore_point": [
+  "created_at",
+  "error",
+  "id",
+  "items",
+  "items_failed",
+  "label",
+  "restored_at",
+  "status"
+ ],
  "create_storage_bucket": [
   "apps",
   "created_at",
@@ -1265,6 +1275,11 @@
   "template_id",
   "to_version"
  ],
+ "get_update_center": [
+  "classes",
+  "pending_total",
+  "unknown_total"
+ ],
  "get_upgrade_readiness": [
   "breaking",
   "can_apply",
@@ -1274,6 +1289,17 @@
   "notes_available",
   "steps",
   "target_version"
+ ],
+ "get_ups_status": [
+  "charge_percent",
+  "error",
+  "has_password",
+  "model",
+  "phase",
+  "read_at",
+  "runtime_seconds",
+  "status",
+  "stopped"
  ],
  "investigate_app": [
   "app",
@@ -1944,6 +1970,9 @@
   "status",
   "status_reason",
   "updated_at"
+ ],
+ "list_project_restore_points": [
+  "points"
  ],
  "list_projects": [
   "created_at",
