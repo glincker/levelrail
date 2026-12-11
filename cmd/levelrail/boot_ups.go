@@ -5,6 +5,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/startorder"
 	"github.com/glincker/levelrail/internal/ups"
 )
@@ -29,7 +30,7 @@ func (w upsWorkloads) Ready(ctx context.Context, ref startorder.Ref) (bool, erro
 	return len(pending) == 0, err
 }
 
-// startUPS runs the UPS monitor; it does nothing until ups.enabled is on.
+// startUPS wires the UPS monitor; its loop starts once the UPS is enabled and has a host.
 func startUPS(ctx context.Context, router *api.Router, deps dynamicSourceDeps) {
 	monitor := &ups.Monitor{
 		Settings: router.RuntimeSettings(),
@@ -41,5 +42,12 @@ func startUPS(ctx context.Context, router *api.Router, deps dynamicSourceDeps) {
 		Logger: deps.logger,
 	}
 	router.SetUPS(monitor)
-	go monitor.Run(ctx)
+	settings := monitor.Settings
+	configured := func(c context.Context) bool {
+		return settings.Bool(c, runtimesettings.KeyUPSEnabled) && settings.String(c, runtimesettings.KeyUPSHost) != ""
+	}
+	if !configured(ctx) {
+		monitor.Tick(ctx) // reports the disabled phase while no loop runs
+	}
+	startWhenConfigured(ctx, settings.Duration(ctx, runtimesettings.KeyUPSPollInterval), configured, func() { go monitor.Run(ctx) })
 }

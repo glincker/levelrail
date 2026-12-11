@@ -16,6 +16,9 @@ const StandbyPrefix = "cp-standby"
 // standbyWake is how often settings are re-read, so a change applies without a restart.
 const standbyWake = 10 * time.Second
 
+// StandbyWakeInterval is how often a caller deferring Run should look for a target.
+const StandbyWakeInterval = standbyWake
+
 // Standby states. Anything but StandbyFresh means the copy cannot be trusted to be current.
 const (
 	StandbyOff           = "off"

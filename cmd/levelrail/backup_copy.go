@@ -30,6 +30,28 @@ func startBackupCopies(ctx context.Context, logger *slog.Logger, db *store.DB, s
 	}()
 }
 
+// startSqliteCopies runs the short-interval copy loop once a volume opts in.
+func startSqliteCopies(ctx context.Context, logger *slog.Logger, continuous *backup.SqliteContinuous, db *store.DB) {
+	configured := func(c context.Context) bool {
+		list, err := db.ListContinuousServiceVolumes(c)
+		if err != nil {
+			logger.Warn("backup: short-interval copy check failed", slog.String("error", err.Error()))
+		}
+		return len(list) > 0
+	}
+	if !configured(ctx) {
+		// A separate value, so the one-off sweep never shares state with Run.
+		go (&backup.SqliteContinuous{Local: continuous.Local, Logger: logger}).SweepLeftovers(ctx)
+	}
+	startWhenConfigured(ctx, backup.ContinuousWakeInterval, configured, func() {
+		go func() {
+			if err := continuous.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Error("sqlite copy loop stopped", slog.String("error", err.Error()))
+			}
+		}()
+	})
+}
+
 // backupCopyAlertSource feeds kind=backup_copy_behind rules from the copy table.
 type backupCopyAlertSource struct{ db *store.DB }
 

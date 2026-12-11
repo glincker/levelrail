@@ -44,7 +44,10 @@ func setupControlPlaneDR(ctx context.Context, logger *slog.Logger, db *store.DB,
 			c := rs.CPStandby(ctx)
 			return cpbackup.StandbyConfig{TargetID: c.TargetID, Interval: c.Interval, StaleAfter: c.StaleAfter}
 		}, Allowed: standbyTargetAllowed(db)}
-		go svc.Standby.Run(ctx)
+		standby := svc.Standby
+		startWhenConfigured(ctx, cpbackup.StandbyWakeInterval,
+			func(c context.Context) bool { return rs.CPStandby(c).TargetID != "" },
+			func() { go standby.Run(ctx) })
 	}
 	if interval := cpbackup.ReplicaInterval(os.LookupEnv); interval > 0 {
 		svc.Replica = &cpbackup.Replicator{Svc: svc, DBPath: filepath.Join(dataDir, storeFilename), Interval: interval}

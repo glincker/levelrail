@@ -35,6 +35,12 @@ const continuousRecordTimeout = time.Minute
 // The loop wakes this often; the copy interval itself is a runtime setting.
 const continuousWake = 10 * time.Second
 
+// ContinuousWakeInterval is how often a caller deferring Run should look for opted-in volumes.
+const ContinuousWakeInterval = continuousWake
+
+// SweepLeftovers removes helpers a previous process left, for callers that defer Run.
+func (s *SqliteContinuous) SweepLeftovers(ctx context.Context) { s.sweep(ctx, "local", s.Local) }
+
 // SqliteContinuous copies opted-in SQLite databases to their backup target on a short interval.
 type SqliteContinuous struct {
 	Store      ContinuousStore

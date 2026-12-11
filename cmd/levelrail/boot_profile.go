@@ -121,3 +121,16 @@ func hasScheduledBackups(db *store.DB) func(context.Context) (bool, error) {
 		return volumesAwaitProtection(ctx, db)
 	}
 }
+
+// startWhenConfigured runs start once the opt-in feature is configured. Waiting on a timer
+// holds no goroutine, so an unused feature costs nothing and still applies without a restart.
+func startWhenConfigured(ctx context.Context, every time.Duration, configured func(context.Context) bool, start func()) {
+	if ctx.Err() != nil {
+		return
+	}
+	if configured(ctx) {
+		start()
+		return
+	}
+	time.AfterFunc(max(every, time.Second), func() { startWhenConfigured(ctx, every, configured, start) })
+}
