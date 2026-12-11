@@ -50,6 +50,11 @@ const ProvisioningPanel = lazy(() =>
     default: m.ProvisioningPanel,
   })),
 )
+const OplogCaptureCard = lazy(() =>
+  import('../../../components/databases/OplogCaptureCard').then((m) => ({
+    default: m.OplogCaptureCard,
+  })),
+)
 const DatabaseSleepCard = lazy(() =>
   import('../../../components/sleep/DatabaseSleepCard').then((m) => ({
     default: m.DatabaseSleepCard,
@@ -191,6 +196,11 @@ function OverviewSection() {
         ) : (
           <NoBackupsCard engine={database.engine} />
         )}
+        {database.engine === 'mongodb' ? (
+          <Suspense fallback={null}>
+            <OplogCaptureCard database={database} />
+          </Suspense>
+        ) : null}
       </div>
 
       <div id="placement" className="scroll-mt-20">

@@ -856,5 +856,20 @@
         "three": "Register it as a network share, then test it."
       }
     }
+  },
+  "sqliteCopies": {
+    "title": "SQLite database",
+    "pathLabel": "Database file",
+    "pathHint": "Path inside the volume. Scheduled backups copy this file consistently.",
+    "savePath": "Save path",
+    "saved": "Saved.",
+    "toggle": "Copy often when it changes",
+    "toggleHint": "Also copies the database between scheduled backups, only when it changed.",
+    "lossWindow_one": "A restore can lose up to {{count}} minute of writes.",
+    "lossWindow_other": "A restore can lose up to {{count}} minutes of writes.",
+    "lastCopy": "Last copy",
+    "noCopy": "No copy yet",
+    "size": "Size",
+    "lastError": "Last copy failed: {{error}}"
   }
 }

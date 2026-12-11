@@ -71,6 +71,7 @@ export const NAMESPACES = [
   'dbBackupSetup',
   'dbExplorerStrip',
   'databaseUpgrades',
+  'oplog',
   'updateCenter',
   'databaseVersions',
   'iam',

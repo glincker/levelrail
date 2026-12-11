@@ -856,5 +856,21 @@
         "three": "Regístrala como recurso compartido y pruébala."
       }
     }
+  },
+  "sqliteCopies": {
+    "title": "Base de datos SQLite",
+    "pathLabel": "Archivo de base de datos",
+    "pathHint": "Ruta dentro del volumen. Las copias programadas copian este archivo de forma consistente.",
+    "savePath": "Guardar ruta",
+    "saved": "Guardado.",
+    "toggle": "Copiar a menudo cuando cambie",
+    "toggleHint": "También copia la base de datos entre copias programadas, solo si ha cambiado.",
+    "lossWindow_one": "Una restauración puede perder hasta {{count}} minuto de escrituras.",
+    "lossWindow_other": "Una restauración puede perder hasta {{count}} minutos de escrituras.",
+    "lastCopy": "Última copia",
+    "noCopy": "Aún no hay copia",
+    "size": "Tamaño",
+    "lastError": "La última copia falló: {{error}}",
+    "lossWindow_many": "Una restauración puede perder hasta {{count}} minutos de escrituras."
   }
 }

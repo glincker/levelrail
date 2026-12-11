@@ -845,5 +845,20 @@
         "three": "将其注册为网络共享，然后测试。"
       }
     }
+  },
+  "sqliteCopies": {
+    "title": "SQLite 数据库",
+    "pathLabel": "数据库文件",
+    "pathHint": "卷内路径。定时备份会以一致的方式复制此文件。",
+    "savePath": "保存路径",
+    "saved": "已保存。",
+    "toggle": "有变更时频繁复制",
+    "toggleHint": "在定时备份之间也会复制数据库，仅在内容变化时进行。",
+    "lossWindow_one": "恢复时最多可能丢失 {{count}} 分钟的写入。",
+    "lossWindow_other": "恢复时最多可能丢失 {{count}} 分钟的写入。",
+    "lastCopy": "上次复制",
+    "noCopy": "尚无副本",
+    "size": "大小",
+    "lastError": "上次复制失败：{{error}}"
   }
 }

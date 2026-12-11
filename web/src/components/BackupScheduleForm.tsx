@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   fillIfEmpty,
@@ -151,6 +152,7 @@ export function BackupScheduleFormView({
   clearPending,
   onSubmit,
   onClear,
+  footer,
 }: {
   idPrefix: string
   values: ScheduleFormValues
@@ -162,6 +164,7 @@ export function BackupScheduleFormView({
   clearPending: boolean
   onSubmit: (values: ScheduleFormValues) => void
   onClear: () => void
+  footer?: ReactNode
 }) {
   const { control, register, handleSubmit, watch, formState } =
     useForm<ScheduleFormValues>({
@@ -293,6 +296,7 @@ export function BackupScheduleFormView({
           <AlertDescription>{submitError}</AlertDescription>
         </Alert>
       ) : null}
+      {footer}
     </div>
   )
 }

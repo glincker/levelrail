@@ -865,5 +865,21 @@
         "three": "Registre como compartilhamento de rede e teste."
       }
     }
+  },
+  "sqliteCopies": {
+    "title": "Banco de dados SQLite",
+    "pathLabel": "Arquivo do banco de dados",
+    "pathHint": "Caminho dentro do volume. Os backups agendados copiam este arquivo de forma consistente.",
+    "savePath": "Salvar caminho",
+    "saved": "Salvo.",
+    "toggle": "Copiar com frequência quando mudar",
+    "toggleHint": "Também copia o banco entre os backups agendados, somente quando houver mudança.",
+    "lossWindow_one": "Uma restauração pode perder até {{count}} minuto de gravações.",
+    "lossWindow_other": "Uma restauração pode perder até {{count}} minutos de gravações.",
+    "lastCopy": "Última cópia",
+    "noCopy": "Nenhuma cópia ainda",
+    "size": "Tamanho",
+    "lastError": "A última cópia falhou: {{error}}",
+    "lossWindow_many": "Uma restauração pode perder até {{count}} minutos de gravações."
   }
 }
