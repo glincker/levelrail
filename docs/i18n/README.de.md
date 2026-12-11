@@ -40,7 +40,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 ## Ein kurzer Blick auf das Dashboard
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Levelrail-Dashboard-Tour: Flottenübersicht, Build-Log eines Deployments, App-Traffic, Vorlagenkatalog und Nutzungskosten" width="680"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Levelrail-Dashboard-Tour: Flottenübersicht, Build-Log eines Deployments, App-Traffic, Vorlagenkatalog und Nutzungskosten" width="100%"></picture></p>
 
 ## Was ist Levelrail?
 

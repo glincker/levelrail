@@ -42,7 +42,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 ## Un vistazo rápido al panel
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Recorrido por el panel de Levelrail: resumen de la flota, registro de compilación de un despliegue, tráfico de una app, catálogo de plantillas y coste de uso" width="680"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Recorrido por el panel de Levelrail: resumen de la flota, registro de compilación de un despliegue, tráfico de una app, catálogo de plantillas y coste de uso" width="100%"></picture></p>
 
 ## ¿Qué es Levelrail?
 

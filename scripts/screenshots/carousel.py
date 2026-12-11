@@ -2,7 +2,7 @@
 """Build docs/assets/readme/carousel-{light,dark}.webp from demo mode.
 
 Captures the frames in shots-carousel.yml with capture-demo.sh, then lays each
-screenshot, uncropped, under a headline on a grain and aurora backdrop.
+screenshot beside a headline on a 16:9 canvas on a grain and aurora backdrop.
 
   python3 scripts/screenshots/carousel.py
   DEMO_URL=http://127.0.0.1:8181 python3 scripts/screenshots/carousel.py
@@ -27,8 +27,8 @@ ROOT = HERE.parent.parent
 OUT = ROOT / "docs/assets/readme"
 FONT = ROOT / "web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
 FRAME_MS = 3000
-W, SHOT_W, SHOT_H, TOP = 1280, 1200, 900, 132
-H = TOP + SHOT_H + 36
+W, H = 1600, 900
+SHOT_W, SHOT_H, SHOT_X, SHOT_Y = 1060, 795, 500, 52
 
 # (headline, accent, subline), same order as shots-carousel.yml.
 COPY = [
@@ -70,14 +70,14 @@ def page_html(theme, index, shot):
 html,body{{margin:0;width:{W}px;height:{H}px;overflow:hidden;background:{t["bg"]};font-family:I,sans-serif;-webkit-font-smoothing:antialiased}}
 .glow{{position:absolute;inset:0;background:radial-gradient(ellipse 46% 34% at 100% 0%,{a},transparent 70%),radial-gradient(ellipse 36% 26% at 62% 0%,{b},transparent 70%),radial-gradient(ellipse 34% 30% at 0% 0%,{c},transparent 72%),radial-gradient(ellipse 40% 26% at 100% 100%,{d},transparent 72%),radial-gradient(ellipse 44% 30% at 0% 100%,{a},transparent 72%)}}
 .grain{{position:absolute;inset:0;background-image:url({grain});opacity:{t["grain"]};mix-blend-mode:{t["blend"]}}}
-header{{position:absolute;left:40px;right:40px;top:0;height:{TOP}px;display:flex;flex-direction:column;justify-content:center;gap:10px}}
-h1{{margin:0;font-size:46px;line-height:1.1;font-weight:600;letter-spacing:-.03em;color:{t["ink"]}}}
-h1 em{{font-style:normal;background:{t["grad"]};-webkit-background-clip:text;color:transparent;padding-right:.05em}}
-p{{margin:0;font-size:24px;color:{t["sub"]};font-weight:450}}
-nav{{position:absolute;right:40px;top:40px;display:flex;gap:10px}}
+header{{position:absolute;left:56px;width:410px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:22px}}
+h1{{margin:0;font-size:60px;line-height:1.08;font-weight:600;letter-spacing:-.03em;color:{t["ink"]}}}
+h1 em{{display:block;font-style:normal;background:{t["grad"]};-webkit-background-clip:text;color:transparent;padding-right:.05em}}
+p{{margin:0;font-size:25px;line-height:1.4;color:{t["sub"]};font-weight:450}}
+nav{{position:absolute;left:56px;bottom:56px;display:flex;gap:10px}}
 nav i{{width:10px;height:10px;border-radius:9px;background:{t["dot"]}}}
 nav i.on{{width:32px;background:{t["on"]}}}
-img{{position:absolute;left:{(W - SHOT_W) // 2}px;top:{TOP}px;width:{SHOT_W}px;height:{SHOT_H}px;border-radius:14px;box-shadow:0 0 0 1px {t["ring"]},0 18px 40px {t["shadow"]}}}
+img{{position:absolute;left:{SHOT_X}px;top:{SHOT_Y}px;width:{SHOT_W}px;height:{SHOT_H}px;border-radius:14px;box-shadow:0 0 0 1px {t["ring"]},0 18px 40px {t["shadow"]}}}
 </style><div class="glow"></div><div class="grain"></div>
 <header><h1>{head} <em>{accent}</em></h1><p>{sub}</p></header><nav>{dots}</nav>
 <img src="{data_uri("image/png", shot.read_bytes())}">"""
@@ -110,7 +110,7 @@ def compose(frames):
 
 
 def contact_sheet(sheet, path):
-    cw, ch = 640, H // 2
+    cw, ch = 640, 360
     canvas = Image.new("RGB", (cw * len(sheet) + 12, (ch + 12) * len(COPY)), "#888888")
     for col, images in enumerate(sheet):
         for row, im in enumerate(images):
