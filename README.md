@@ -26,7 +26,7 @@ Free HTTPS, managed databases, preview environments, rollbacks and 660+ one-clic
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail: your server, own your cloud. Animated tour of the dashboard, a finished build, backups and restore drills, and the template catalog" width="720"></picture></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail: your server, own your cloud. Animated tour of the dashboard, a finished build, templates, databases, AI agent deploys" width="720"></picture></a></p>
 
 <p><b>Install the server on Linux</b>, or <a href="https://demo.levelrail.com">try the live demo</a>:</p>
 
@@ -512,6 +512,8 @@ Yes. Paste a token into the built-in [Cloudflare Tunnel](docs/cloudflare-tunnel.
 ### Does it work with Kubernetes and the cloud?
 
 It can use existing Kubernetes clusters as deploy targets and create nodes on cloud accounts you already have. [Feature status](docs/feature-status.md) shows where each feature stands.
+
+<p align="center"><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_content=bottom"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="levelrail.com: your server, own your cloud" width="720"></a></p>
 
 ## Community
 
