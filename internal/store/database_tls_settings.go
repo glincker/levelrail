@@ -62,7 +62,7 @@ func DatabaseTLSEffective(engine, mode string) bool {
 func DatabaseTLSToggleable(engine string) bool {
 	switch engine {
 	case EngineMySQL, EngineMariaDB, EngineMongoDB, EngineRedis, EngineValkey, EngineKeyDB, EngineDragonfly,
-		EngineClickHouse, EngineMeilisearch, EngineQdrant, EngineTypesense:
+		EngineClickHouse, EngineMeilisearch, EngineQdrant, EngineTypesense, EngineNATS:
 		return true
 	}
 	return false

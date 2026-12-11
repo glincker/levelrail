@@ -781,7 +781,7 @@
       "required": ["engine"],
       "additionalProperties": false,
       "properties": {
-        "engine": { "description": "Database engine.", "enum": ["postgres", "redis", "mysql", "mongodb", "documentdb", "dynamodb", "mariadb", "keydb", "clickhouse", "dragonfly", "valkey", "meilisearch", "qdrant", "typesense", "memcached"] },
+        "engine": { "description": "Database engine.", "enum": ["postgres", "redis", "mysql", "mongodb", "documentdb", "dynamodb", "mariadb", "keydb", "clickhouse", "dragonfly", "valkey", "meilisearch", "qdrant", "typesense", "memcached", "nats"] },
         "version": { "description": "Engine version.", "type": "string", "minLength": 1 },
         "backup": { "description": "Backup schedule.", "$ref": "#/$defs/backup" },
         "ephemeralInPreviews": { "description": "Give each preview its own disposable instance.", "default": false, "type": "boolean" },

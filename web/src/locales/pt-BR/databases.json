@@ -892,7 +892,8 @@
       "meilisearch": "Busca de texto completo tolerante a erros de digitação com resultados instantâneos por uma API HTTP.",
       "qdrant": "Banco de dados de vetores para embeddings, busca semântica e recuperação para RAG.",
       "typesense": "Mecanismo de busca rápido e tolerante a erros de digitação, com facetas e busca geográfica.",
-      "memcached": "Cache simples em memória para sessões e resultados de consultas. Nada é mantido em disco."
+      "memcached": "Cache simples em memória para sessões e resultados de consultas. Nada é mantido em disco.",
+      "nats": "Broker de mensagens com streams duráveis. Protegido por senha."
     },
     "chips": {
       "port": "Porta {{port}}",
@@ -1204,6 +1205,7 @@
       "qdrant": "Busca de vetores",
       "typesense": "Mecanismo de busca",
       "memcached": "Cache em memória",
+      "nats": "Broker de mensagens",
       "documentdb": "Compatível com MongoDB, sobre Postgres"
     },
     "secretsWarning": "Nenhuma chave mestra de segredos está configurada, então este banco de dados é criado, mas não inicia até que uma seja.",

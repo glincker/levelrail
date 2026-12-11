@@ -55,6 +55,8 @@ func (d *ContainerDumper) Dump(ctx context.Context, engine, containerName string
 		cmd = dragonflyDumpCmd
 	case store.EngineClickHouse:
 		cmd = clickhouseDumpCmd
+	case store.EngineNATS:
+		cmd = natsDumpCmd
 	default:
 		// A genuinely unknown engine, not a known-but-unsupported one: this
 		// is the complete list internal/reconcile/database's controller
@@ -69,6 +71,10 @@ func (d *ContainerDumper) Dump(ctx context.Context, engine, containerName string
 	}
 	return rc, nil
 }
+
+// natsDumpCmd archives the JetStream store while the server runs: a file copy, so
+// messages published during the archive may be missing from it.
+var natsDumpCmd = []string{"sh", "-c", `exec tar -czf - -C /data jetstream`}
 
 // postgresDumpCmd authenticates off $POSTGRES_USER alone: the controller
 // never sets POSTGRES_DB, so the official image defaults the database

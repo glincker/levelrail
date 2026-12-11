@@ -533,7 +533,7 @@ func detectDependsOnCycle(services map[string]Service) error {
 var supportedSpecEngineOrder = []string{
 	EnginePostgres, EngineRedis, EngineMySQL, EngineMongoDB, EngineDocumentDB, EngineDynamoDB, EngineMariaDB,
 	EngineKeyDB, EngineClickHouse, EngineDragonfly, EngineValkey,
-	EngineMeilisearch, EngineQdrant, EngineTypesense, EngineMemcached,
+	EngineMeilisearch, EngineQdrant, EngineTypesense, EngineMemcached, EngineNATS,
 }
 
 var supportedSpecEngines = func() map[string]bool {

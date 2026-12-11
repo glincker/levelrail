@@ -61,6 +61,8 @@ func dataPath(engine string) (string, bool) {
 		return "/data", true
 	case store.EngineDynamoDB:
 		return "/home/dynamodblocal/data", true
+	case store.EngineNATS:
+		return "/data", true
 	}
 	if store.IsRedisFamily(engine) {
 		return "/data", true

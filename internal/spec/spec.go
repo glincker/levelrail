@@ -458,6 +458,7 @@ const (
 	EngineQdrant      = "qdrant"
 	EngineTypesense   = "typesense"
 	EngineMemcached   = "memcached"
+	EngineNATS        = "nats"
 )
 
 // Database is one entry under databases:.

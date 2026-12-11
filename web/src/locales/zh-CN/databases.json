@@ -878,7 +878,8 @@
       "meilisearch": "容错拼写的全文搜索，通过 HTTP API 即时返回结果。",
       "qdrant": "向量数据库，用于嵌入、语义搜索和 RAG 检索。",
       "typesense": "快速、容错拼写的搜索引擎，支持分面和地理搜索。",
-      "memcached": "用于会话和查询结果的纯内存缓存。不会在磁盘上保留任何内容。"
+      "memcached": "用于会话和查询结果的纯内存缓存。不会在磁盘上保留任何内容。",
+      "nats": "支持持久化流的消息代理。有密码保护。"
     },
     "chips": {
       "port": "端口 {{port}}",
@@ -1188,6 +1189,7 @@
       "qdrant": "向量搜索",
       "typesense": "搜索引擎",
       "memcached": "内存缓存",
+      "nats": "消息代理",
       "documentdb": "兼容 MongoDB，基于 Postgres"
     },
     "secretsWarning": "未配置密钥主密钥，因此此数据库会被创建，但在配置之前不会启动。",

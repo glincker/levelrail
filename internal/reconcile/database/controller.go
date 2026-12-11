@@ -601,6 +601,9 @@ func (c *Controller) reconcileOnce(ctx context.Context) (reconcile.Result, error
 	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
 		return c.reconcileSearchEngine(ctx, desired)
 
+	case store.EngineNATS:
+		return c.reconcileNATS(ctx, desired)
+
 	case store.EngineDynamoDB:
 		if desired.PubliclyAccessible && desired.PublicBindAddress != "" && desired.PublicBindAddress != bindaddr.Private {
 			err := errors.New("dynamodb has no authentication, so it is only published on the host's loopback address")

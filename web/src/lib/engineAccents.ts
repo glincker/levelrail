@@ -89,6 +89,11 @@ const ACCENTS: Record<string, EngineAccent> = {
     orb: 'bg-orange-500/20',
     ring: 'ring-orange-500/25',
   },
+  nats: {
+    wash: 'from-sky-500/15',
+    orb: 'bg-sky-500/20',
+    ring: 'ring-sky-500/25',
+  },
   memcached: {
     wash: 'from-teal-500/15',
     orb: 'bg-teal-500/20',

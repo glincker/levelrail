@@ -68,6 +68,8 @@ func ContainerPort(engine string) (int, bool) {
 		return memcachedContainerPort, true
 	case store.EngineDynamoDB:
 		return dynamoDBContainerPort, true
+	case store.EngineNATS:
+		return natsContainerPort, true
 	default:
 		return 0, false
 	}
@@ -95,6 +97,8 @@ func PasswordSecretKey(engine string) (key string, ok bool) {
 		return QdrantAPIKeyEnvKey, true
 	case store.EngineTypesense:
 		return TypesenseAPIKeyEnvKey, true
+	case store.EngineNATS:
+		return NATSPasswordEnvKey, true
 	default:
 		return "", false
 	}
@@ -121,7 +125,7 @@ const (
 func SupportsTLS(engine string) bool {
 	switch engine {
 	case store.EnginePostgres, store.EngineRedis, store.EngineValkey, store.EngineKeyDB, store.EngineDragonfly,
-		store.EngineClickHouse, store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
+		store.EngineClickHouse, store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense, store.EngineNATS:
 		return true
 	}
 	return false
@@ -148,6 +152,8 @@ func TLSContainerPort(engine string) (int, bool) {
 		return redisContainerPort, true
 	case store.EngineClickHouse:
 		return clickhouseTLSContainerPort, true
+	case store.EngineNATS:
+		return natsContainerPort, true
 	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
 		return searchLayouts[engine].Port, true
 	default:
@@ -166,6 +172,10 @@ func SupportsField(engine, field string) bool {
 		_, ok := ContainerPort(engine)
 		return ok
 	case "username", "database":
+		// NATS has a login but no named database.
+		if engine == store.EngineNATS {
+			return field == "username"
+		}
 		if store.IsRedisFamily(engine) || store.IsSearchEngine(engine) || engine == store.EngineMemcached || engine == store.EngineDynamoDB {
 			return false
 		}
@@ -181,7 +191,7 @@ func SupportsField(engine, field string) bool {
 		// The server certificate is self-signed, so it is its own trust anchor.
 		return SupportsTLS(engine)
 	case "tls_port":
-		return SupportsTLS(engine) && engine != store.EnginePostgres && engine != store.EngineDragonfly
+		return SupportsTLS(engine) && engine != store.EnginePostgres && engine != store.EngineDragonfly && engine != store.EngineNATS
 	case "direct_url":
 		// Always bypasses the pooler, for migrations and session features.
 		return engine == store.EnginePostgres

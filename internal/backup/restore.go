@@ -122,6 +122,8 @@ func (r *ContainerRestorer) Restore(ctx context.Context, engine, containerName s
 		return r.restoreRedisLike(ctx, containerName, dump, redisCLIBin, redisDisableAutoSaveCmd)
 	case store.EngineDragonfly:
 		return r.restoreRedisLike(ctx, containerName, dump, redisCLIBin, dragonflyDisableAutoSaveCmd)
+	case store.EngineNATS:
+		return r.restoreNATS(ctx, containerName, dump)
 	}
 
 	var cmd []string
@@ -217,6 +219,11 @@ func (r *ContainerRestorer) restoreRedisLike(ctx context.Context, containerName 
 		return fmt.Errorf("backup: restore %s container %q: write dump.rdb: %w", cliBin, containerName, writeErr)
 	}
 
+	return r.restartForRestore(ctx, cliBin, containerName)
+}
+
+// restartForRestore stops and starts a database so it loads the restored files.
+func (r *ContainerRestorer) restartForRestore(ctx context.Context, cliBin, containerName string) error {
 	state, err := r.Runtime.InspectByName(ctx, containerName)
 	if err != nil {
 		return fmt.Errorf("backup: restore %s container %q: inspect: %w", cliBin, containerName, err)
@@ -237,6 +244,33 @@ func (r *ContainerRestorer) restoreRedisLike(ctx context.Context, containerName 
 		return fmt.Errorf("backup: restore %s container %q: start: %w", cliBin, containerName, err)
 	}
 	return nil
+}
+
+// natsRestoreCmd unpacks beside the live store; the marker tells the boot script
+// the archive arrived whole.
+var natsRestoreCmd = []string{"sh", "-c", `rm -rf ` + database.NATSRestoreDir + ` && mkdir -p ` + database.NATSRestoreDir + ` && tar -xzf - -C ` + database.NATSRestoreDir + ` && test -d ` + database.NATSRestoreDir + `/jetstream && touch ` + database.NATSRestoreDir + `/.complete`}
+
+var natsDiscardRestoreCmd = []string{"sh", "-c", `rm -rf ` + database.NATSRestoreDir}
+
+func (r *ContainerRestorer) restoreNATS(ctx context.Context, containerName string, dump *guardedReader) error {
+	if err := r.checkStartAllowed(ctx, containerName); err != nil {
+		return fmt.Errorf("backup: restore nats container %q: %w", containerName, err)
+	}
+	rc, err := r.Runtime.ExecWithInput(ctx, containerName, natsRestoreCmd, dump)
+	if err != nil {
+		return fmt.Errorf("backup: restore nats container %q: unpack: %w", containerName, err)
+	}
+	_, err = io.Copy(io.Discard, rc)
+	_ = rc.Close()
+	if err == nil {
+		err = dump.err
+	}
+	if err != nil {
+		// A cut off archive must not be swapped in by a later restart.
+		_ = r.drainExec(ctx, containerName, natsDiscardRestoreCmd)
+		return fmt.Errorf("backup: restore nats container %q: unpack: %w", containerName, err)
+	}
+	return r.restartForRestore(ctx, "nats", containerName)
 }
 
 // redisRestoreWriteCmd streams ExecWithInput's stdin straight onto disk
