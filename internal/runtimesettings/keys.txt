@@ -197,6 +197,11 @@ backup.sftp_max_entries
 backup.sftp_scan_per_minute
 backup.size_anomaly_baseline
 backup.size_anomaly_percent
+backup.sqlite_continuous_concurrency
+backup.sqlite_continuous_interval
+backup.sqlite_continuous_keep
+backup.sqlite_continuous_max_mb
+backup.sqlite_continuous_timeout
 backup.upload_kb_per_sec
 backup.webdav_allow_private_networks
 backup.webdav_header_timeout

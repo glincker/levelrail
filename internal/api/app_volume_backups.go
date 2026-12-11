@@ -34,6 +34,11 @@ type triggerVolumeBackupRequest struct {
 	TargetID string `json:"target_id"`
 }
 
+// volumeContinuousStore is the optional store capability behind short-interval copies.
+type volumeContinuousStore interface {
+	SetServiceVolumeContinuous(ctx context.Context, serviceName, volumeName string, on bool) error
+}
+
 // handleTriggerVolumeBackup starts a volume backup and returns once it is recorded and under way.
 func (rt *Router) handleTriggerVolumeBackup(w http.ResponseWriter, r *http.Request) {
 	if rt.serviceVolumeBackupRunner == nil {
@@ -150,6 +155,33 @@ type volumeBackupScheduleResource struct {
 	SqlitePath  string `json:"sqlite_path,omitempty"`
 	// Paused is true while the scheduler skips this schedule; the config stays saved.
 	Paused bool `json:"paused,omitempty"`
+	// Continuous copies the SQLite database every ContinuousIntervalSeconds when it changed.
+	Continuous                bool   `json:"continuous,omitempty"`
+	ContinuousIntervalSeconds int    `json:"continuous_interval_seconds,omitempty"`
+	ContinuousLastCopyAt      string `json:"continuous_last_copy_at,omitempty"`
+	ContinuousLastBytes       int64  `json:"continuous_last_bytes,omitempty"`
+	ContinuousLastError       string `json:"continuous_last_error,omitempty"`
+}
+
+func (rt *Router) volumeBackupScheduleResource(ctx context.Context, serviceName, volumeName string, cfg store.ServiceVolumeBackupConfig) volumeBackupScheduleResource {
+	res := volumeBackupScheduleResource{
+		ServiceName: serviceName,
+		VolumeName:  volumeName,
+		TargetID:    cfg.BackupTargetID,
+		Schedule:    cfg.BackupSchedule,
+		Retain:      cfg.BackupRetain,
+		RetainDays:  cfg.BackupRetainDays,
+		SqlitePath:  cfg.SqlitePath,
+		Paused:      cfg.BackupPaused,
+	}
+	if cfg.Continuous {
+		res.Continuous = true
+		res.ContinuousIntervalSeconds = int(rt.tunableDuration(ctx, runtimesettings.KeyBackupContinuousInterval, "APP_BACKUP_SQLITE_CONTINUOUS_INTERVAL", 5*time.Minute).Seconds())
+		res.ContinuousLastCopyAt = cfg.ContinuousLastAt
+		res.ContinuousLastBytes = cfg.ContinuousLastBytes
+		res.ContinuousLastError = cfg.ContinuousLastError
+	}
+	return res
 }
 
 // handleGetVolumeBackupSchedule handles GET .../backup-schedule. A missing schedule is a normal state, not an error.
@@ -167,16 +199,7 @@ func (rt *Router) handleGetVolumeBackupSchedule(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	writeJSON(w, http.StatusOK, volumeBackupScheduleResource{
-		ServiceName: serviceName,
-		VolumeName:  volumeName,
-		TargetID:    cfg.BackupTargetID,
-		Schedule:    cfg.BackupSchedule,
-		Retain:      cfg.BackupRetain,
-		RetainDays:  cfg.BackupRetainDays,
-		SqlitePath:  cfg.SqlitePath,
-		Paused:      cfg.BackupPaused,
-	})
+	writeJSON(w, http.StatusOK, rt.volumeBackupScheduleResource(r.Context(), serviceName, volumeName, cfg))
 }
 
 type setVolumeBackupScheduleRequest struct {
@@ -185,6 +208,8 @@ type setVolumeBackupScheduleRequest struct {
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
 	SqlitePath string `json:"sqlite_path,omitempty"`
+	// Continuous left out keeps the current setting; it needs SqlitePath.
+	Continuous *bool `json:"continuous,omitempty"`
 }
 
 // handleSetVolumeBackupSchedule validates the cron and retention synchronously before writing state.
@@ -212,6 +237,17 @@ func (rt *Router) handleSetVolumeBackupSchedule(w http.ResponseWriter, r *http.R
 			return
 		}
 	}
+	continuousStore, canCopy := rt.serviceVolumeBackupSchedule.(volumeContinuousStore)
+	if req.Continuous != nil && *req.Continuous {
+		if req.SqlitePath == "" {
+			writeError(w, http.StatusBadRequest, "continuous needs sqlite_path: short-interval copies work only for a SQLite database")
+			return
+		}
+		if !canCopy {
+			writeError(w, http.StatusNotImplemented, "short-interval copies are not supported here")
+			return
+		}
+	}
 	if !rt.loadBackupTarget(w, r, req.TargetID, "api: set volume backup schedule: load backup target failed") {
 		return
 	}
@@ -221,15 +257,19 @@ func (rt *Router) handleSetVolumeBackupSchedule(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	writeJSON(w, http.StatusOK, volumeBackupScheduleResource{
-		ServiceName: serviceName,
-		VolumeName:  volumeName,
-		TargetID:    req.TargetID,
-		Schedule:    req.Schedule,
-		Retain:      req.Retain,
-		RetainDays:  req.RetainDays,
-		SqlitePath:  req.SqlitePath,
-	})
+	if req.Continuous != nil && canCopy {
+		if err := continuousStore.SetServiceVolumeContinuous(r.Context(), serviceName, volumeName, *req.Continuous); err != nil {
+			rt.internalError(w, "api: set volume continuous copies failed", err, slog.String("service", serviceName), slog.String("volume", volumeName))
+			return
+		}
+	}
+
+	cfg, err := rt.serviceVolumeBackupSchedule.GetServiceVolumeBackupSchedule(r.Context(), serviceName, volumeName)
+	if err != nil {
+		rt.internalError(w, "api: set volume backup schedule: reload failed", err, slog.String("service", serviceName), slog.String("volume", volumeName))
+		return
+	}
+	writeJSON(w, http.StatusOK, rt.volumeBackupScheduleResource(r.Context(), serviceName, volumeName, cfg))
 }
 
 func (rt *Router) handleClearVolumeBackupSchedule(w http.ResponseWriter, r *http.Request) {

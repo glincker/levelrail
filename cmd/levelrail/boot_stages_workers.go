@@ -425,6 +425,18 @@ func (s *bootState) startSchedulers() {
 			startBackupDrills(ctx, logger, db, newBackupProtection(db, secretsManager, client, routedStorage(agentRegistry), backupRunner, logger), alertingEngine)
 			startBackupCopies(ctx, logger, db, secretsManager, routedStorage(agentRegistry))
 			go func() {
+				continuous := &backup.SqliteContinuous{
+					Store: db, Runner: backupRunner, Local: client,
+					Deleter: routedStorage(agentRegistry), Tombstones: db, Logger: logger,
+					Settings: func(ctx context.Context) runtimesettings.BackupContinuous {
+						return s.apiRouter.RuntimeSettings().BackupContinuous(ctx)
+					},
+				}
+				if err := continuous.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
+					logger.Error("sqlite copy loop stopped", slog.String("error", err.Error()))
+				}
+			}()
+			go func() {
 				if err := scheduler.Run(ctx, backupSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 					logger.Error("backup scheduler stopped", slog.String("error", err.Error()))
 				}

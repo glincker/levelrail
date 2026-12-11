@@ -96,9 +96,9 @@ func (db *DB) ListSucceededVolumeBackups(ctx context.Context, serviceName, volum
 	rows, err := db.QueryContext(ctx, `
 		SELECT `+backupHistoryColumns+`
 		FROM backup_history
-		WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND status = ?
+		WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND status = ? AND instr(object_key, ?) = 0
 		ORDER BY started_at DESC
-	`, BackupResourceKindVolume, serviceName, volumeName, BackupStatusSucceeded)
+	`, BackupResourceKindVolume, serviceName, volumeName, BackupStatusSucceeded, ContinuousCopyMarker)
 	if err != nil {
 		return nil, fmt.Errorf("store: list succeeded backups for %q/%q: %w", serviceName, volumeName, err)
 	}
@@ -142,9 +142,9 @@ func (db *DB) ListNewestSucceededBackups(ctx context.Context) ([]BackupHistory, 
 				SELECT id, ROW_NUMBER() OVER (
 					PARTITION BY resource_kind, COALESCE(database_name, ''), COALESCE(service_name, ''), COALESCE(volume_name, '')
 					ORDER BY started_at DESC) AS rn
-				FROM backup_history WHERE status = ?
+				FROM backup_history WHERE status = ? AND instr(object_key, ?) = 0
 			) WHERE rn = 1)
-	`, BackupStatusSucceeded)
+	`, BackupStatusSucceeded, ContinuousCopyMarker)
 	if err != nil {
 		return nil, fmt.Errorf("store: list newest succeeded backups: %w", err)
 	}

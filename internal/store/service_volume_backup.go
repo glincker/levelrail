@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 )
 
 // ErrServiceVolumeBackupNotFound is returned by GetServiceVolumeBackupSchedule
@@ -29,6 +30,36 @@ type ServiceVolumeBackupConfig struct {
 	SqlitePath string
 	// BackupPaused keeps the schedule configured but stops the scheduler from running it.
 	BackupPaused bool
+	// Continuous turns on short-interval SQLite copies; the Continuous* fields report them.
+	Continuous          bool
+	ContinuousLastAt    string
+	ContinuousLastBytes int64
+	ContinuousLastError string
+}
+
+// ContinuousCopyMarker is the object key segment of short-interval copies. They
+// have their own retention, so schedule rules and catch-up skip them.
+const ContinuousCopyMarker = "/~continuous/"
+
+// IsContinuousCopy reports whether an object key belongs to a short-interval copy.
+func IsContinuousCopy(objectKey string) bool {
+	return strings.Contains(objectKey, ContinuousCopyMarker)
+}
+
+type scheduledOnlyKey struct{}
+
+// ScheduledBackupsOnly makes history listings leave out short-interval copies,
+// so they never read as the last scheduled backup or attempt.
+func ScheduledBackupsOnly(ctx context.Context) context.Context {
+	return context.WithValue(ctx, scheduledOnlyKey{}, true)
+}
+
+// hiddenCopyMarker is the key segment a listing under ctx excludes, "" for none.
+func hiddenCopyMarker(ctx context.Context) string {
+	if v, _ := ctx.Value(scheduledOnlyKey{}).(bool); v {
+		return ContinuousCopyMarker
+	}
+	return ""
 }
 
 // SetServiceVolumeBackupSchedule upserts serviceName/volumeName's backup
@@ -46,7 +77,8 @@ func (db *DB) SetServiceVolumeBackupSchedule(ctx context.Context, serviceName, v
 			backup_schedule = excluded.backup_schedule,
 			backup_retain = excluded.backup_retain,
 			backup_retain_days = excluded.backup_retain_days,
-			sqlite_path = excluded.sqlite_path
+			sqlite_path = excluded.sqlite_path,
+			continuous = CASE WHEN excluded.sqlite_path = '' OR excluded.backup_schedule = '' THEN 0 ELSE continuous END
 	`, serviceName, volumeName, sql.NullString{String: targetID, Valid: targetID != ""}, schedule, retain, retainDays, sqlitePath)
 	if err != nil {
 		return fmt.Errorf("store: set backup schedule for service %q volume %q: %w", serviceName, volumeName, err)
@@ -62,10 +94,12 @@ func (db *DB) GetServiceVolumeBackupSchedule(ctx context.Context, serviceName, v
 		backupTargetID sql.NullString
 	)
 	err := db.QueryRowContext(ctx, `
-		SELECT service_name, volume_name, backup_target_id, backup_schedule, backup_retain, backup_retain_days, sqlite_path, backup_paused
+		SELECT service_name, volume_name, backup_target_id, backup_schedule, backup_retain, backup_retain_days, sqlite_path, backup_paused,
+			continuous, continuous_last_at, continuous_last_bytes, continuous_last_error
 		FROM service_volume_backups
 		WHERE service_name = ? AND volume_name = ?
-	`, serviceName, volumeName).Scan(&c.ServiceName, &c.VolumeName, &backupTargetID, &c.BackupSchedule, &c.BackupRetain, &c.BackupRetainDays, &c.SqlitePath, &c.BackupPaused)
+	`, serviceName, volumeName).Scan(&c.ServiceName, &c.VolumeName, &backupTargetID, &c.BackupSchedule, &c.BackupRetain, &c.BackupRetainDays, &c.SqlitePath, &c.BackupPaused,
+		&c.Continuous, &c.ContinuousLastAt, &c.ContinuousLastBytes, &c.ContinuousLastError)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ServiceVolumeBackupConfig{}, ErrServiceVolumeBackupNotFound
 	}
@@ -136,6 +170,64 @@ func (db *DB) DeleteServiceVolumeBackups(ctx context.Context, serviceName string
 		if _, err := db.ExecContext(ctx, q, serviceName); err != nil {
 			return fmt.Errorf("store: delete volume backups of service %q: %w", serviceName, err)
 		}
+	}
+	return nil
+}
+
+// SetServiceVolumeContinuous turns short-interval copies on or off for a volume that has a schedule row.
+func (db *DB) SetServiceVolumeContinuous(ctx context.Context, serviceName, volumeName string, on bool) error {
+	res, err := db.ExecContext(ctx, `UPDATE service_volume_backups SET continuous = ?, continuous_last_error = '' WHERE service_name = ? AND volume_name = ?`, on, serviceName, volumeName)
+	if err != nil {
+		return fmt.Errorf("store: set continuous copies for service %q volume %q: %w", serviceName, volumeName, err)
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return fmt.Errorf("store: set continuous copies for service %q volume %q: rows affected: %w", serviceName, volumeName, err)
+	} else if n == 0 {
+		return ErrServiceVolumeBackupNotFound
+	}
+	return nil
+}
+
+// ListContinuousServiceVolumes returns the volumes whose short-interval copies should run now.
+func (db *DB) ListContinuousServiceVolumes(ctx context.Context) ([]ServiceVolumeBackupConfig, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT service_name, volume_name, backup_target_id, sqlite_path, continuous_last_at
+		FROM service_volume_backups
+		WHERE continuous = 1 AND backup_paused = 0 AND backup_schedule != '' AND sqlite_path != '' AND backup_target_id IS NOT NULL
+		ORDER BY service_name, volume_name
+	`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list continuous service volumes: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []ServiceVolumeBackupConfig
+	for rows.Next() {
+		c := ServiceVolumeBackupConfig{Continuous: true}
+		if err := rows.Scan(&c.ServiceName, &c.VolumeName, &c.BackupTargetID, &c.SqlitePath, &c.ContinuousLastAt); err != nil {
+			return nil, fmt.Errorf("store: scan continuous service volume: %w", err)
+		}
+		out = append(out, c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate continuous service volumes: %w", err)
+	}
+	return out, nil
+}
+
+// RecordContinuousCopy stores a successful copy's time and size and clears the error.
+func (db *DB) RecordContinuousCopy(ctx context.Context, serviceName, volumeName, at string, size int64) error {
+	_, err := db.ExecContext(ctx, `UPDATE service_volume_backups SET continuous_last_at = ?, continuous_last_bytes = ?, continuous_last_error = '' WHERE service_name = ? AND volume_name = ?`, at, size, serviceName, volumeName)
+	if err != nil {
+		return fmt.Errorf("store: record continuous copy of %q/%q: %w", serviceName, volumeName, err)
+	}
+	return nil
+}
+
+// RecordContinuousError stores why the last attempt failed; "" clears it.
+func (db *DB) RecordContinuousError(ctx context.Context, serviceName, volumeName, msg string) error {
+	_, err := db.ExecContext(ctx, `UPDATE service_volume_backups SET continuous_last_error = ? WHERE service_name = ? AND volume_name = ?`, msg, serviceName, volumeName)
+	if err != nil {
+		return fmt.Errorf("store: record continuous error of %q/%q: %w", serviceName, volumeName, err)
 	}
 	return nil
 }
