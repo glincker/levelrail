@@ -24,6 +24,8 @@ func runPITR(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runPITRDisable(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status":
 		return runPITRStatus(prog, args[1:], stdout, stderr, lookupEnv)
+	case "oplog":
+		return runPITROplog(prog, args[1:], stdout, stderr, lookupEnv)
 	case "base-backups":
 		return runPITRBaseBackups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restores":
@@ -47,6 +49,7 @@ func pitrUsage(prog string) string {
   %[1]s pitr restores <database> [flags]                                           list point-in-time restore attempts
   %[1]s pitr restore <database> --base-backup ID --target-time RFC3339 [--confirm NAME] [flags]
                                                                                      restore a database to an exact point in time (destructive)
+  %[1]s pitr oplog enable|disable|status <database> [flags]                        MongoDB oplog capture (no restore from it yet)
 
 Point-in-time restore only ever covers the time range from when
 "pitr enable" was called, forward. Nothing from before that moment is

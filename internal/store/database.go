@@ -148,6 +148,11 @@ type DesiredDatabase struct {
 	// BackupSchedule/Suspended above; only SetDatabasePITR writes these
 	// two. PITREnabledAt is "" whenever PITREnabled is false.
 	PITREnabled bool
+	// OplogTargetID is the backup target MongoDB oplog capture ships to; "" means off.
+	OplogTargetID  string
+	OplogEnabledAt string
+	// OplogRetentionDays is how long shipped oplog chunks are kept.
+	OplogRetentionDays int
 	// EngineParams is the applied, validated tuning set the container runs
 	// with (migrations/3236). Only ApplyDatabaseEngineParams writes it.
 	EngineParams  EngineParamSet
@@ -427,6 +432,20 @@ func (db *DB) SetDatabasePITR(ctx context.Context, name string, enabled bool, en
 		return fmt.Errorf("store: set pitr for database %q: rows affected: %w", name, err)
 	}
 	if n == 0 {
+		return ErrDatabaseNotFound
+	}
+	return nil
+}
+
+// SetDatabaseOplogCapture turns MongoDB oplog capture on (targetID set) or off.
+func (db *DB) SetDatabaseOplogCapture(ctx context.Context, name, targetID, enabledAt string, retentionDays int) error {
+	res, err := db.ExecContext(ctx, `UPDATE desired_databases SET oplog_target_id = ?, oplog_enabled_at = ?, oplog_retention_days = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`, targetID, enabledAt, retentionDays, name)
+	if err != nil {
+		return fmt.Errorf("store: set oplog capture for database %q: %w", name, err)
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return fmt.Errorf("store: set oplog capture for database %q: rows affected: %w", name, err)
+	} else if n == 0 {
 		return ErrDatabaseNotFound
 	}
 	return nil
@@ -842,7 +861,7 @@ func (db *DB) ListScheduledDatabases(ctx context.Context) ([]DesiredDatabase, er
 // ListDesiredDatabasesByNode, ListDesiredDatabasesByProject,
 // ListScheduledDatabases), the database-kind counterpart to
 // desiredServiceColumns in service.go.
-const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, wal_root, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason, has_writer_fence"
+const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, wal_root, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason, has_writer_fence, oplog_target_id, oplog_enabled_at, oplog_retention_days"
 
 // scanDesiredDatabase reads the column shape desiredDatabaseColumns
 // selects, via either row.Scan or rows.Scan (same signature), so the
@@ -861,7 +880,7 @@ func scanDesiredDatabase(scan func(dest ...any) error) (*DesiredDatabase, error)
 		pitrEnabled               bool
 		engineParamsJSON          string
 	)
-	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.WALRoot, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason, &d.HasWriterFence); err != nil {
+	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.WALRoot, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason, &d.HasWriterFence, &d.OplogTargetID, &d.OplogEnabledAt, &d.OplogRetentionDays); err != nil {
 		return nil, err
 	}
 	d.Suspended = suspended

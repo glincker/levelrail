@@ -1195,6 +1195,9 @@ Endpoints for:
 | GET | /api/v1/databases/{name}/copies | AbilityRead | handleListDatabaseCopies |
 | POST | /api/v1/databases/{name}/copies | AbilityRoot | handleAddDatabaseCopy |
 | DELETE | /api/v1/databases/{name}/copies/{node} | AbilityRoot | handleRemoveDatabaseCopy |
+| POST | /api/v1/databases/{name}/oplog-capture | AbilityWriteSensitive | handleEnableOplogCapture |
+| DELETE | /api/v1/databases/{name}/oplog-capture | AbilityWriteSensitive | handleDisableOplogCapture |
+| GET | /api/v1/databases/{name}/oplog-capture | AbilityRead | handleGetOplogCapture |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

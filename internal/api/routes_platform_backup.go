@@ -113,6 +113,10 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/pitr", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetPITRStatus))
 	mux.HandleFunc("POST /api/v1/databases/{name}/base-backups", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleTriggerBaseBackup))
 	mux.HandleFunc("GET /api/v1/databases/{name}/base-backups", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListBaseBackupHistory))
+	// MongoDB oplog capture (oplog_capture.go): same tiers as the PITR toggle.
+	mux.HandleFunc("POST /api/v1/databases/{name}/oplog-capture", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleEnableOplogCapture))
+	mux.HandleFunc("DELETE /api/v1/databases/{name}/oplog-capture", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleDisableOplogCapture))
+	mux.HandleFunc("GET /api/v1/databases/{name}/oplog-capture", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetOplogCapture))
 	mux.HandleFunc("POST /api/v1/databases/{name}/pitr-restore", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleTriggerPITRRestore))
 	mux.HandleFunc("GET /api/v1/databases/{name}/pitr-restores", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListPITRRestoreHistory))
 	mux.HandleFunc("POST /api/v1/databases/{name}/major-upgrade", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleMajorUpgrade))

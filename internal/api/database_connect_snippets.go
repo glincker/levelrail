@@ -69,7 +69,8 @@ func BuildConnectSnippets(t ConnectSnippetTarget, password string, reveal bool) 
 			{"python", "Python (redis-py)", fmt.Sprintf("r = redis.Redis.from_url(%q)", u)},
 		}
 	case "mongodb", "documentdb":
-		q := map[string]string{"authSource": "admin"}
+		// A one member replica set advertises an in-cluster name, directConnection skips it.
+		q := map[string]string{"authSource": "admin", "directConnection": "true"}
 		if t.Engine == "documentdb" {
 			q = map[string]string{"tls": "true", "tlsAllowInvalidCertificates": "true", "authSource": "admin", "directConnection": "true"}
 		}
