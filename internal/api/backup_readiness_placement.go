@@ -194,9 +194,23 @@ func (rt *Router) readinessTargets(ctx context.Context, list []store.BackupTarge
 	for _, t := range list {
 		rtg := readinessTarget{known: true, endpoint: t.Endpoint}
 		if drillable(t.Endpoint) && prover != nil {
-			rtg.remote = prover.remote(lctx, t.Endpoint)
+			rtg.remote = prover.remote(lctx, rt.provableEndpoint(lctx, t.Endpoint))
 		}
 		out[t.ID] = rtg
 	}
 	return out
+}
+
+// provableEndpoint swaps a share reference for the NAS host so off server placement can be proven.
+func (rt *Router) provableEndpoint(ctx context.Context, endpoint string) string {
+	id, ok := strings.CutPrefix(endpoint, store.ShareEndpointScheme)
+	if !ok {
+		return endpoint
+	}
+	share, err := rt.networkShares.GetNetworkShare(ctx, id)
+	if err != nil {
+		// A single label never proves remote.
+		return "nfs://unknown"
+	}
+	return "nfs://" + net.JoinHostPort(share.Host, "2049")
 }

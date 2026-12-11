@@ -1625,6 +1625,7 @@ Endpoints for:
 | GET | /api/v1/domains/{domain}/dns/connect/status | AbilityRoot | handleDomainConnectStatus |
 | GET | /api/v1/backup-targets/local-status | AbilityRead | handleLocalBackupStatus |
 | GET | /api/v1/domains/{domain}/tls-check | AbilityRead | handleDomainTLSCheck |
+| PUT | /api/v1/backup-targets/{id}/incremental-volumes | AbilityWriteSensitive | handleSetBackupTargetIncremental |
 
 ## Built-in Container Registry
 

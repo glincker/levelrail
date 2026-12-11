@@ -13,6 +13,9 @@ const AgentEndpointScheme = "agent://"
 // LocalEndpointScheme marks a backup target stored on a directory of the control plane host (endpoint "local://", bucket = path relative to APP_BACKUP_LOCAL_ROOT).
 const LocalEndpointScheme = "local://"
 
+// ShareEndpointScheme marks a backup target stored on a registered network share (endpoint "share://<share id>", bucket = optional folder in the share).
+const ShareEndpointScheme = "share://"
+
 // StorageOptions are the per-destination settings layered on a BackupTarget.
 type StorageOptions struct {
 	TargetID  string

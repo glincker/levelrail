@@ -2365,6 +2365,7 @@ var Operations = map[string]Operation{
 	"handleSetBackupCopySettings":              {Method: "PUT", Path: "/api/v1/backups/copy-settings", HasBody: true, Stream: false},
 	"handleSetBackupSchedule":                  {Method: "PUT", Path: "/api/v1/databases/{name}/backup-schedule", HasBody: true, Stream: false},
 	"handleSetBackupTargetEncryption":          {Method: "PUT", Path: "/api/v1/backup-targets/{id}/encryption", HasBody: true, Stream: false},
+	"handleSetBackupTargetIncremental":         {Method: "PUT", Path: "/api/v1/backup-targets/{id}/incremental-volumes", HasBody: true, Stream: false},
 	"handleSetBadgeSettings":                   {Method: "PUT", Path: "/api/v1/apps/{name}/badge", HasBody: true, Stream: false},
 	"handleSetBetaFeature":                     {Method: "PUT", Path: "/api/v1/settings/beta-features/{feature}", HasBody: true, Stream: false},
 	"handleSetBranchDeploySettings":            {Method: "PUT", Path: "/api/v1/apps/{name}/branch-deploys", HasBody: true, Stream: false},

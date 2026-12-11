@@ -94,7 +94,7 @@ func (db *DB) EnqueueBackupCopies(ctx context.Context, targetID, since, now stri
 	_, err := db.ExecContext(ctx, `
 		INSERT OR IGNORE INTO backup_copies (backup_history_id, target_id, status, queued_at)
 		SELECT id, ?, 'pending', ? FROM backup_history
-		WHERE status = ? AND object_key != '' AND target_id != ? AND finished_at >= ?`,
+		WHERE status = ? AND object_key != '' AND object_key NOT LIKE 'restic:%' AND target_id != ? AND finished_at >= ?`,
 		targetID, now, BackupStatusSucceeded, targetID, since)
 	if err != nil {
 		return fmt.Errorf("store: enqueue backup copies: %w", err)

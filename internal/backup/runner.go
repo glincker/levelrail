@@ -8,9 +8,9 @@ import (
 	"hash"
 	"io"
 	"log/slog"
-	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -39,6 +39,11 @@ type HistoryStore interface {
 // constructor" pattern every other cross-package dependency in this
 // codebase already follows) and calls RunBackup per triggered backup.
 type Runner struct {
+	// Restic, when set, takes volume backups for targets with incremental backups on.
+	Restic *Restic
+	// nodeRuntime is the app node of this copy, nil for this server.
+	nodeRuntime docker.Runtime
+
 	// volumeLocks keeps two backups of one volume from overlapping.
 	volumeLocks *volumeLockSet
 
@@ -230,8 +235,14 @@ func (r *Runner) RunVolumeBackup(ctx context.Context, historyID, serviceName, vo
 	if runErr == nil {
 		run, runErr = r.onAppNode(ctx, serviceName, dockerVolumeName)
 	}
+	incremental := false
+	if runErr == nil {
+		incremental, runErr = run.incrementalTarget(ctx, targetID, sqlitePath)
+	}
 	switch {
 	case runErr != nil:
+	case incremental:
+		size, sealed.warning, runErr = run.runResticVolume(ctx, historyID, serviceName, volumeName, dockerVolumeName, targetID)
 	case r.Volume != nil && r.Volume.Sealer != nil:
 		size, checksum, sealed, runErr = run.runSealedVolume(ctx, serviceName, volumeName, dockerVolumeName, sqlitePath, targetID, objectKey)
 	case sqlitePath != "":
@@ -322,8 +333,8 @@ func (r *Runner) ResolveDestination(ctx context.Context, targetID string) (Desti
 		return Destination{}, fmt.Errorf("get backup target %q: %w", targetID, err)
 	}
 
-	if strings.HasPrefix(target.Endpoint, AgentEndpointScheme) || strings.HasPrefix(target.Endpoint, LocalEndpointScheme) {
-		return Destination{Provider: target.Provider, Endpoint: target.Endpoint, Bucket: target.Bucket}, nil
+	if keyless(target.Endpoint) {
+		return Destination{TargetID: targetID, Provider: target.Provider, Endpoint: target.Endpoint, Bucket: target.Bucket}, nil
 	}
 
 	secretsKey := store.BackupTargetSecretsKey(targetID)
@@ -337,6 +348,7 @@ func (r *Runner) ResolveDestination(ctx context.Context, targetID string) (Desti
 	}
 
 	return withWebDAVExtras(ctx, r.Secrets, secretsKey, Destination{
+		TargetID:        targetID,
 		Provider:        target.Provider,
 		Endpoint:        target.Endpoint,
 		Region:          target.Region,

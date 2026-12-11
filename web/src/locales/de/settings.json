@@ -1205,7 +1205,35 @@
       "drillFailed": "\"{{name}}\" hat die Wiederherstellungsübung nicht bestanden.",
       "drillDeleteAllowed": "Diese Zugangsdaten dürfen Objekte löschen, ein geleakter Schlüssel könnte also Backups löschen. Aktiviere Object Lock oder eine Richtlinie, die Löschen verbietet.",
       "drillDeleteAllowedTitle": "\"{{name}}\": Diese Zugangsdaten können Backups löschen",
-      "drillDeleteDenied": "Das Testobjekt konnte nicht gelöscht werden, diese Zugangsdaten können Backups also möglicherweise nicht löschen."
+      "drillDeleteDenied": "Das Testobjekt konnte nicht gelöscht werden, diese Zugangsdaten können Backups also möglicherweise nicht löschen.",
+      "incremental": "Volume-Backups"
+    },
+    "incremental": {
+      "on": "Inkrementell",
+      "off": "Vollkopien",
+      "enable": "Inkrementell einschalten",
+      "disable": "Inkrementell ausschalten",
+      "enabled": "Volume-Backups nach \"{{name}}\" sind jetzt inkrementell.",
+      "disabled": "Volume-Backups nach \"{{name}}\" sind jetzt Vollkopien.",
+      "createLabel": "Inkrementelle Volume-Backups (verschlüsselt und dedupliziert)"
+    },
+    "rail": {
+      "label": "Übersicht der Backup-Ziele",
+      "targets": "Ziele",
+      "count": "Verbundene Ziele",
+      "providers": "Anbieter",
+      "provider": {
+        "aws": "AWS S3",
+        "r2": "Cloudflare R2",
+        "custom": "S3-kompatibel",
+        "local": "Lokales Verzeichnis",
+        "sftp": "SFTP",
+        "share": "NAS-Freigabe"
+      },
+      "status": "Backup-Status",
+      "statusBody": "Läufe, Abdeckung und Wiederherstellungsübungen findest du auf der Seite Backups.",
+      "statusLink": "Backups öffnen",
+      "docs": "Dokumentation"
     }
   },
   "localBackupStatus": {

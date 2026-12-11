@@ -15,7 +15,8 @@ import (
 func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backup-targets create", "print the created backup target as JSON to stdout and nothing else", stderr)
 	var targetType string
-	var trustNewHostKey bool
+	var trustNewHostKey, incremental bool
+	fs.BoolVar(&incremental, "incremental-volumes", false, "back up volumes as encrypted, deduplicated restic snapshots (S3, local, sftp with a key)")
 	fs.StringVar(&targetType, "type", "", "alias of --provider")
 	fs.BoolVar(&trustNewHostKey, "trust-new-host-key", false, "sftp: fetch the server key now, print its fingerprint and pin it without a prior check (explicit trust on first use)")
 	// Flags come from the field descriptors so a new field needs no edit here.
@@ -34,7 +35,7 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 	if provider == "" {
 		provider = targetType
 	}
-	if provider == "sftp" && bucket == "" {
+	if (provider == "sftp" || provider == "share") && bucket == "" {
 		bucket = localPath
 	}
 	if provider == "local" {
@@ -57,7 +58,7 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 	if msg := backupTargetDescriptorProblem(map[string]string{
 		"name": name, "provider": provider, "endpoint": endpoint, "region": region, "bucket": bucket,
 		"access_key_id": accessKeyID, "secret_access_key": secretAccessKey, "private_key": privateKeyFile,
-		"host_key": hostKey,
+		"host_key": hostKey, "share_id": val("share"),
 	}, trustNewHostKey); msg != "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("%s", msg))
 	}
@@ -92,6 +93,8 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 		Name: name, Provider: provider, Endpoint: endpoint, Region: region, Bucket: bucket,
 		AccessKeyID: accessKeyID, SecretAccessKey: secretAccessKey, CABundle: caBundle,
 		PrivateKey: privateKey, PrivateKeyPassphrase: passphrase, HostKey: hostKey,
+		IncrementalVolumes: incremental,
+		ShareID:            val("share"),
 	})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create backup target %q: %w", name, err))
@@ -141,7 +144,7 @@ Connects a new backup target.
 
 Flags:
   --name string                  display name for the backup target (required)
-  --provider string               provider: aws, r2, custom, local, webdav or sftp (required; --type is an alias)
+  --provider string               provider: aws, r2, custom, local, webdav, sftp or share (required; --type is an alias)
   --path string                   directory under APP_BACKUP_LOCAL_ROOT, default APP_DATA_DIR/backups (local type, replaces bucket and keys; lives on the server, so it does not survive losing it)
   --endpoint string               S3-compatible endpoint URL (required for r2 and custom)
   --region string                 bucket region (required for custom)
@@ -153,6 +156,9 @@ Flags:
   --trust-new-host-key            sftp: pin the key the server shows now and print it (explicit trust on first use)
   --private-key-file string       SSH private key file instead of a password (sftp)
   --private-key-passphrase string passphrase of an encrypted private key (sftp)
+  --share string                  registered network share name or id (share type; --path is the folder in it, no keys). Prefer NFS or SFTP:
+                                  restic warns against repositories on SMB
+  --incremental-volumes           back up volumes as encrypted, deduplicated restic snapshots (aws, r2, custom, local, sftp with a key)
   --token string                 API token (default: %[2]s env var, then the credentials file)
   --api-url string               control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string               named credentials profile to read (overrides APP_PROFILE, default "default")

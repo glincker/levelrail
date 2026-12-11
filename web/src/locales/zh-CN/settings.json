@@ -1704,7 +1704,8 @@
         "r2": "Cloudflare R2",
         "custom": "兼容 S3",
         "local": "本地目录",
-        "sftp": "SFTP"
+        "sftp": "SFTP",
+        "share": "NAS 共享"
       },
       "status": "备份状态",
       "statusBody": "运行情况、覆盖范围和恢复演练位于“备份”页面。",
@@ -1742,7 +1743,8 @@
       "drillFailed": "“{{name}}”未通过恢复演练。",
       "drillDeleteAllowed": "这些凭据可以删除对象，因此泄露的密钥可能会清除备份。请开启对象锁定或禁止删除的策略。",
       "drillDeleteAllowedTitle": "“{{name}}”：此凭据可以删除备份",
-      "drillDeleteDenied": "无法删除测试样本，因此此凭据可能无法删除备份。"
+      "drillDeleteDenied": "无法删除测试样本，因此此凭据可能无法删除备份。",
+      "incremental": "卷备份"
     },
     "encryption": {
       "on": "已加密",
@@ -1755,6 +1757,15 @@
       "confirm": "启用加密",
       "pending": "启用中...",
       "enabled": "发送到“{{name}}”的数据库转储现已加密。"
+    },
+    "incremental": {
+      "on": "增量",
+      "off": "完整副本",
+      "enable": "开启增量备份",
+      "disable": "关闭增量备份",
+      "enabled": "备份到 \"{{name}}\" 的卷现在使用增量备份。",
+      "disabled": "备份到 \"{{name}}\" 的卷现在使用完整副本。",
+      "createLabel": "增量卷备份（加密并去重）"
     }
   },
   "certificatesPage": {

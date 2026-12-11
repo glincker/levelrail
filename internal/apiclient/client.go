@@ -2786,6 +2786,13 @@ func (c *Client) SetBackupTargetEncryption(ctx context.Context, id string, enabl
 	return out, err
 }
 
+// SetBackupTargetIncrementalVolumes calls PUT /api/v1/backup-targets/{id}/incremental-volumes.
+func (c *Client) SetBackupTargetIncrementalVolumes(ctx context.Context, id string, enabled bool) (BackupTargetResource, error) {
+	var out BackupTargetResource
+	err := c.do(ctx, http.MethodPut, backupTargetPath(id)+"/incremental-volumes", map[string]bool{"enabled": enabled}, &out)
+	return out, err
+}
+
 // TestBackupTarget calls POST /api/v1/backup-targets/{id}/test: probes
 // the target's stored credentials against its configured bucket, without
 // uploading or deleting anything.

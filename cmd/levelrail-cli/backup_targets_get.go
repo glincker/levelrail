@@ -52,6 +52,7 @@ func printBackupTargetHuman(out io.Writer, t backupTargetResource) {
 	}
 	_, _ = fmt.Fprintf(out, "created:   %s\n", t.CreatedAt)
 	_, _ = fmt.Fprintf(out, "encrypt dumps: %t\n", t.EncryptDumps)
+	_, _ = fmt.Fprintf(out, "incremental volumes: %t\n", t.IncrementalVolumes)
 }
 
 func backupTargetsGetUsage(prog string) string {

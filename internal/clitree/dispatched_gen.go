@@ -430,6 +430,7 @@ var DispatchedVerbs = []string{
 	"inbox",
 	"incidents",
 	"include",
+	"incremental",
 	"index",
 	"info",
 	"ingress",

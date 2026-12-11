@@ -74,6 +74,7 @@ func (r *Runner) onAppNode(ctx context.Context, serviceName, dockerVolumeName st
 		return r, err
 	}
 	node := *r
+	node.nodeRuntime = rt
 	node.VolumeArchiver = &ContainerVolumeArchiver{Runtime: rt}
 	node.SqliteSnapshotter = &ContainerSqliteSnapshotter{Runtime: rt}
 	return &node, nil

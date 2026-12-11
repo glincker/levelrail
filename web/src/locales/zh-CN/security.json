@@ -664,6 +664,7 @@
       "backup_tls_proven": "目标使用 TLS 或 SSH，且有成功的备份或目标检查。",
       "backup_tls_configured": "目标使用 TLS 或 SSH，但没有成功的备份或目标检查记录。",
       "backup_plain": "目标使用明文 HTTP。",
+      "backup_share": "NFS 或 SMB 共享：Levelrail 无法得知挂载是否对网络流量加密。",
       "backup_local": "主机上的目录：没有网络传输。",
       "backup_scheme_unknown": "无法从目标地址判断传输方式。",
       "backup_sealed": "该目标上最新的成功数据库转储已加密。卷归档和更早的转储不在范围内。",

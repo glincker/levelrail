@@ -63,6 +63,11 @@ export interface BackupCoverage {
   targets: CoverageTarget[]
   defaults: BackupDefaults
   encryption: CoverageEncryption
+  repository_problems?: {
+    target_id: string
+    error: string
+    checked_at: string
+  }[]
 }
 
 export interface ProtectPlanItem {

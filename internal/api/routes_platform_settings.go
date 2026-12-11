@@ -191,6 +191,7 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/backup-targets/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleDeleteBackupTarget))
 	mux.HandleFunc("GET /api/v1/backup-targets/{id}/encryption", rt.requireAbility(AbilityRead, rt.handleGetBackupTargetEncryption))
 	mux.HandleFunc("PUT /api/v1/backup-targets/{id}/encryption", rt.requireAbility(AbilityRoot, rt.handleSetBackupTargetEncryption))
+	mux.HandleFunc("PUT /api/v1/backup-targets/{id}/incremental-volumes", rt.requireAbility(AbilityWriteSensitive, rt.handleSetBackupTargetIncremental))
 	mux.HandleFunc("POST /api/v1/backup-targets/{id}/probe", rt.requireAbility(AbilityWriteSensitive, rt.handleProbeBackupTarget))
 	mux.HandleFunc("POST /api/v1/backup-targets/{id}/drill", rt.requireAbility(AbilityWriteSensitive, rt.handleDrillBackupTarget))
 	mux.HandleFunc("POST /api/v1/backup-targets/{id}/test", rt.requireAbility(AbilityWriteSensitive, rt.handleTestBackupTarget))

@@ -11,7 +11,7 @@ The dashboard form, the CLI flags and the API all read one field registry, serve
 | Field | Type | Required | Shown when | CLI flag | Description |
 | --- | --- | --- | --- | --- | --- |
 | `name` (name) | string | yes | always | `--name` | display name for the backup target |
-| `provider` (provider) | select | yes | always | `--provider` | provider: aws, r2, custom, local, webdav or sftp |
+| `provider` (provider) | select | yes | always | `--provider` | provider: aws, r2, custom, local, webdav, sftp or share |
 | `bucket` (s3.bucket) | string | yes | `provider` is aws or r2 or custom | `--bucket` | bucket name |
 | `region` (s3.region) | string | no | `provider` is aws or r2 or custom | `--region` | bucket region (required for custom) |
 | `endpoint` (s3.endpoint) | string | no | `provider` is r2 or custom | `--endpoint` | S3-compatible endpoint URL (required for r2 and custom) |
@@ -19,6 +19,8 @@ The dashboard form, the CLI flags and the API all read one field registry, serve
 | `secret_access_key` (s3.secret_access_key) | secret, write only | yes | `provider` is aws or r2 or custom | `--secret-access-key` | secret access key, write only |
 | `region` (custom.region) | string | yes | `provider` is custom | none | bucket region required by custom providers |
 | `bucket` (local.path) | string | yes | `provider` is local | `--path` | directory under the control plane local backup root |
+| `share_id` (share.share_id) | string | yes | `provider` is share | `--share` | name or id of a registered NFS or SMB network share |
+| `bucket` (share.folder) | string | no | `provider` is share | none | folder inside the share, default its root |
 | `endpoint` (webdav.endpoint) | string | yes | `provider` is webdav | none | https URL of the WebDAV share |
 | `bucket` (webdav.directory) | string | yes | `provider` is webdav | none | remote directory on the share |
 | `access_key_id` (webdav.username) | string | yes | `provider` is webdav | none | WebDAV username |

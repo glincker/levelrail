@@ -93,6 +93,8 @@ levelrail-cli apps shares detach web --name photos
 - **NFS**: enable NFS and set the maximum protocol to NFSv4.1 (Control Panel, File Services). Add an NFS rule on the shared folder for the node's address. The remote path is the mount path DSM shows, for example `/volume1/media`. To stay on NFSv3, set the share's mount options to `nfsvers=3,nolock`.
 - **SMB**: create a dedicated user with access to that one folder. The remote path is the folder name, for example `/media`. Add `uid=1000,gid=1000,file_mode=0660,dir_mode=0770` to match the user your container runs as.
 
+A registered share can also be a backup destination, see [NAS target](backups-and-storage.md#nas-target-nfs-or-smb-share-or-sftp). For backups over NFS, the helper containers write as root: map all users to admin (Synology squash setting) or give root write access to the folder.
+
 ## API
 
 | Method | Path | Ability |

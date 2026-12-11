@@ -1203,7 +1203,35 @@
       "drillFailed": "「{{name}}」は復元ドリルに失敗しました。",
       "drillDeleteAllowed": "この認証情報はオブジェクトを削除できるため、鍵が漏れるとバックアップが消される恐れがあります。オブジェクトロックまたは削除を拒否するポリシーを有効にしてください。",
       "drillDeleteAllowedTitle": "「{{name}}」: この認証情報はバックアップを削除できます",
-      "drillDeleteDenied": "テスト用サンプルを削除できなかったため、この認証情報ではバックアップを削除できない可能性があります。"
+      "drillDeleteDenied": "テスト用サンプルを削除できなかったため、この認証情報ではバックアップを削除できない可能性があります。",
+      "incremental": "ボリュームバックアップ"
+    },
+    "incremental": {
+      "on": "増分",
+      "off": "完全コピー",
+      "enable": "増分を有効にする",
+      "disable": "増分を無効にする",
+      "enabled": "\"{{name}}\" へのボリュームバックアップは増分になりました。",
+      "disabled": "\"{{name}}\" へのボリュームバックアップは完全コピーになりました。",
+      "createLabel": "ボリュームの増分バックアップ (暗号化と重複排除)"
+    },
+    "rail": {
+      "label": "バックアップ先の概要",
+      "targets": "バックアップ先",
+      "count": "接続済みの宛先",
+      "providers": "プロバイダー",
+      "provider": {
+        "aws": "AWS S3",
+        "r2": "Cloudflare R2",
+        "custom": "S3 互換",
+        "local": "ローカルディレクトリ",
+        "sftp": "SFTP",
+        "share": "NAS 共有"
+      },
+      "status": "バックアップの状態",
+      "statusBody": "実行履歴、カバレッジ、復元訓練はバックアップページで確認できます。",
+      "statusLink": "バックアップを開く",
+      "docs": "ドキュメント"
     }
   },
   "localBackupStatus": {

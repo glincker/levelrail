@@ -1,3 +1,4 @@
+import { Checkbox } from '@/components/ui/checkbox'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -31,7 +32,12 @@ import {
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { ApiError } from '../lib/apiError'
-import { useCreateBackupTarget } from '../queries/backupTargets'
+import {
+  useCreateBackupTarget,
+  useTestBackupTarget,
+} from '../queries/backupTargets'
+import { NasGuide } from './NasGuide'
+import { NasShareField } from './NasShareField'
 import { useQuery } from '@tanstack/react-query'
 import { backupTargetFieldsQueryOptions } from '../queries/fieldDescriptors'
 import { DescriptorFields } from './DescriptorFields'
@@ -49,28 +55,43 @@ import type { BackupProvider } from '../types/backupTarget'
 // client-side fast feedback only, same reasoning createDatabaseSchema's
 // own comment gives elsewhere: the real request still goes out on
 // submit and the real response is what onSubmit below shows.
+// Providers that sign in with no access key of their own.
+function keyless(provider: string): boolean {
+  return provider === 'local' || provider === 'share'
+}
+
 const createBackupTargetSchema = z
   .object({
     name: z.string().trim().min(1, 'Name is required'),
-    provider: z.enum(['aws', 'r2', 'custom', 'local', 'sftp']),
-    bucket: z.string().trim().min(1, 'Bucket is required'),
+    provider: z.enum(['aws', 'r2', 'custom', 'local', 'sftp', 'share']),
+    bucket: z.string().trim(),
+    share_id: z.string().optional(),
     region: z.string().trim().optional(),
     endpoint: z.string().trim().optional(),
     access_key_id: z.string().trim().optional(),
     secret_access_key: z.string().optional(),
     auth: z.enum(['password', 'key']),
+    incremental_volumes: z.boolean(),
     private_key: z.string().optional(),
     private_key_passphrase: z.string().optional(),
     host_key: z.string().optional(),
     host_key_confirmed: z.boolean(),
   })
-  .refine((v) => v.provider === 'local' || (v.access_key_id ?? '') !== '', {
+  .refine((v) => v.provider === 'share' || v.bucket !== '', {
+    message: 'Bucket is required',
+    path: ['bucket'],
+  })
+  .refine((v) => v.provider !== 'share' || (v.share_id ?? '') !== '', {
+    message: 'Choose a network share',
+    path: ['share_id'],
+  })
+  .refine((v) => keyless(v.provider) || (v.access_key_id ?? '') !== '', {
     message: 'Access key ID is required',
     path: ['access_key_id'],
   })
   .refine(
     (v) =>
-      v.provider === 'local' ||
+      keyless(v.provider) ||
       (v.provider === 'sftp' && v.auth === 'key') ||
       (v.secret_access_key ?? '') !== '',
     {
@@ -98,17 +119,14 @@ const createBackupTargetSchema = z
     message: 'Path must not contain ..',
     path: ['bucket'],
   })
-  .refine(
-    (v) => v.provider !== 'local' || !v.bucket.split('/').includes('..'),
-    {
-      message: 'Path must stay inside the allowed root',
-      path: ['bucket'],
-    },
-  )
+  .refine((v) => !keyless(v.provider) || !v.bucket.split('/').includes('..'), {
+    message: 'Path must stay inside the allowed root',
+    path: ['bucket'],
+  })
   .refine(
     (values) =>
       values.provider === 'aws' ||
-      values.provider === 'local' ||
+      keyless(values.provider) ||
       (values.endpoint ?? '').length > 0,
     {
       message: 'Endpoint is required for R2, custom and SFTP providers',
@@ -131,6 +149,8 @@ const defaultValues: CreateBackupTargetFormValues = {
   private_key_passphrase: '',
   host_key: '',
   host_key_confirmed: false,
+  share_id: '',
+  incremental_volumes: false,
 }
 
 const ENDPOINT_PLACEHOLDER: Record<BackupProvider, string> = {
@@ -139,6 +159,7 @@ const ENDPOINT_PLACEHOLDER: Record<BackupProvider, string> = {
   custom: 'https://s3.example.com',
   local: '',
   sftp: 'backup.example.com:22',
+  share: '',
 }
 
 // Connects a new S3-compatible bucket as a backup destination. POST
@@ -162,6 +183,7 @@ export function CreateBackupTargetDialog() {
   const [open, setOpen] = useState(false)
   const [revealSecret, setRevealSecret] = useState(false)
   const createBackupTarget = useCreateBackupTarget()
+  const testTarget = useTestBackupTarget()
   const { control, register, handleSubmit, formState, reset, setValue, watch } =
     useForm<CreateBackupTargetFormValues>({
       resolver: zodResolver(createBackupTargetSchema),
@@ -192,7 +214,7 @@ export function CreateBackupTargetDialog() {
   // switching back to aws clears whatever was typed rather than leaving
   // a stale value that onSubmit would just have to strip anyway.
   useEffect(() => {
-    if (watchedProvider === 'aws' || watchedProvider === 'local') {
+    if (watchedProvider === 'aws' || keyless(watchedProvider)) {
       setValue('endpoint', '')
     }
     setValue('host_key', '')
@@ -201,6 +223,32 @@ export function CreateBackupTargetDialog() {
     // identity churn on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [watchedProvider])
+
+  // Over SFTP restic can only sign in with a key that has no passphrase.
+  const incrementalAllowed =
+    watchedProvider !== 'sftp' ||
+    (watch('auth') === 'key' && !watch('private_key_passphrase'))
+
+  // A NAS destination is proven by a real write before anyone relies on it.
+  function runNasTest(created: { id: string; name: string }) {
+    testTarget.mutate(created.id, {
+      onSuccess: () => {
+        toast.add({
+          title: tb('nasTarget.testOk', { name: created.name }),
+          type: 'success',
+        })
+      },
+      onError: (error) => {
+        toast.add({
+          title: tb('nasTarget.testFailed', {
+            name: created.name,
+            error: error.message,
+          }),
+          type: 'error',
+        })
+      },
+    })
+  }
 
   const onSubmit = handleSubmit((values) => {
     const sftpCredentials =
@@ -220,22 +268,29 @@ export function CreateBackupTargetDialog() {
     createBackupTarget.mutate(
       {
         ...sftpCredentials,
+        ...(values.incremental_volumes && incrementalAllowed
+          ? { incremental_volumes: true }
+          : {}),
         name: values.name.trim(),
         provider: values.provider,
+        ...(values.provider === 'share' ? { share_id: values.share_id } : {}),
         bucket: values.bucket.trim(),
-        ...(values.provider !== 'local' &&
+        ...(!keyless(values.provider) &&
         values.provider !== 'sftp' &&
         values.region?.trim()
           ? { region: values.region.trim() }
           : {}),
         ...(values.provider !== 'aws' &&
-        values.provider !== 'local' &&
+        !keyless(values.provider) &&
         values.endpoint?.trim()
           ? { endpoint: values.endpoint.trim() }
           : {}),
-        access_key_id: (values.access_key_id ?? '').trim(),
+        access_key_id: keyless(values.provider)
+          ? ''
+          : (values.access_key_id ?? '').trim(),
         secret_access_key:
-          values.provider === 'sftp' && values.auth === 'key'
+          keyless(values.provider) ||
+          (values.provider === 'sftp' && values.auth === 'key')
             ? ''
             : (values.secret_access_key ?? ''),
       },
@@ -246,6 +301,9 @@ export function CreateBackupTargetDialog() {
             title: `Backup target "${created.name}" connected.`,
             type: 'success',
           })
+          if (created.provider === 'share' || created.provider === 'sftp') {
+            runNasTest(created)
+          }
         },
       },
     )
@@ -264,7 +322,7 @@ export function CreateBackupTargetDialog() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={<Button />}>Connect bucket</DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         {notConfigured ? (
           <>
             <DialogHeader>
@@ -397,6 +455,21 @@ export function CreateBackupTargetDialog() {
                         </Field>
                       )
                     }
+                    if (f.id === 'share.share_id') {
+                      return (
+                        <NasShareField
+                          key={f.id}
+                          label={t(f.label_key)}
+                          value={watch('share_id') ?? ''}
+                          error={formState.errors.share_id?.message}
+                          onChange={(id) => {
+                            setValue('share_id', id, {
+                              shouldValidate: formState.isSubmitted,
+                            })
+                          }}
+                        />
+                      )
+                    }
                     if (f.id === 'sftp.auth') {
                       return (
                         <Field key={f.id}>
@@ -498,6 +571,29 @@ export function CreateBackupTargetDialog() {
                   }}
                 />
               )}
+
+              {watchedProvider === 'share' || watchedProvider === 'sftp' ? (
+                <NasGuide sftp={watchedProvider === 'sftp'} />
+              ) : null}
+
+              {incrementalAllowed ? (
+                <Field orientation="horizontal">
+                  <Controller
+                    control={control}
+                    name="incremental_volumes"
+                    render={({ field }) => (
+                      <Checkbox
+                        id="backup-target-incremental"
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    )}
+                  />
+                  <FieldLabel htmlFor="backup-target-incremental">
+                    {t('backupTargetsPage.incremental.createLabel')}
+                  </FieldLabel>
+                </Field>
+              ) : null}
 
               {generalError ? (
                 <Alert variant="destructive">

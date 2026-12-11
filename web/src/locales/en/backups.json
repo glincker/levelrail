@@ -645,6 +645,16 @@
           "label": "Host key",
           "help": "Pinned server key. Compare its fingerprint with one from the server owner."
         }
+      },
+      "share": {
+        "share_id": {
+          "label": "Network share",
+          "help": "Registered NFS or SMB share that stores the backups."
+        },
+        "folder": {
+          "label": "Folder",
+          "help": "Folder inside the share. Empty uses its root."
+        }
       }
     }
   },
@@ -791,6 +801,47 @@
       "default": "Global interval",
       "off": "Off",
       "every": "Every {{every}}"
+    }
+  },
+  "repositoryCheckFailed": "The backup repository check failed on {{name}}: {{error}}",
+  "nasTarget": {
+    "title": "NAS setup",
+    "otherBrand": "Other NAS",
+    "chooseShare": "Choose a share",
+    "noShares": "No network share is registered yet.",
+    "addShare": "Add a network share",
+    "testShare": "Test share",
+    "shareOk": "The server answers on its share port.",
+    "smbWarning": "restic repositories are safer on NFS or SFTP than on SMB. Use a dedicated NAS user: its password is stored in the Docker volume options.",
+    "sftpHint": "No share needed? Choose SFTP and point it at the NAS.",
+    "testOk": "A test file was written to \"{{name}}\", read back and removed.",
+    "testFailed": "Saved \"{{name}}\", but the test failed: {{error}}",
+    "steps": {
+      "synology": {
+        "one": "Control Panel, File Services: turn on NFS, SMB or SFTP.",
+        "two": "Create a shared folder for backups and a dedicated user with read and write access.",
+        "three": "NFS: add a permission rule for this server on the folder and map all users to admin."
+      },
+      "truenas": {
+        "one": "Create a dataset for the backups.",
+        "two": "Add an NFS or SMB share, or turn on the SSH service for SFTP.",
+        "three": "NFS: allow only this server and map all users to the dataset owner."
+      },
+      "unraid": {
+        "one": "Add a share for the backups under Shares.",
+        "two": "Turn on NFS or SMB in Settings and allow this server in the export rule.",
+        "three": "For SFTP, turn on SSH and use a user with access to the share."
+      },
+      "qnap": {
+        "one": "Control Panel, Network and File Services: turn on NFS, SMB or SFTP.",
+        "two": "Create a shared folder and a dedicated user.",
+        "three": "NFS: give this server read and write access to the folder."
+      },
+      "other": {
+        "one": "Export a folder over NFS or SMB, or turn on SFTP.",
+        "two": "Give a dedicated user read and write access.",
+        "three": "Register it as a network share, then test it."
+      }
     }
   }
 }

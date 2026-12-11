@@ -1216,7 +1216,35 @@
       "drillFailed": "\"{{name}}\" a échoué à l'exercice de restauration.",
       "drillDeleteAllowed": "Ces identifiants peuvent supprimer des objets, donc une clé divulguée pourrait effacer des sauvegardes. Activez le verrouillage d'objets ou une politique qui interdit la suppression.",
       "drillDeleteAllowedTitle": "\"{{name}}\" : ces identifiants peuvent effacer des sauvegardes",
-      "drillDeleteDenied": "L'échantillon de test n'a pas pu être supprimé, ces identifiants ne peuvent donc peut-être pas effacer de sauvegardes."
+      "drillDeleteDenied": "L'échantillon de test n'a pas pu être supprimé, ces identifiants ne peuvent donc peut-être pas effacer de sauvegardes.",
+      "incremental": "Sauvegardes de volumes"
+    },
+    "incremental": {
+      "on": "Incrémentale",
+      "off": "Copies complètes",
+      "enable": "Activer l'incrémental",
+      "disable": "Désactiver l'incrémental",
+      "enabled": "Les sauvegardes de volumes vers \"{{name}}\" sont désormais incrémentales.",
+      "disabled": "Les sauvegardes de volumes vers \"{{name}}\" sont désormais des copies complètes.",
+      "createLabel": "Sauvegardes incrémentales des volumes (chiffrées et dédupliquées)"
+    },
+    "rail": {
+      "label": "Résumé des cibles de sauvegarde",
+      "targets": "Cibles",
+      "count": "Cibles connectées",
+      "providers": "Fournisseurs",
+      "provider": {
+        "aws": "AWS S3",
+        "r2": "Cloudflare R2",
+        "custom": "Compatible S3",
+        "local": "Répertoire local",
+        "sftp": "SFTP",
+        "share": "Partage NAS"
+      },
+      "status": "État des sauvegardes",
+      "statusBody": "Les exécutions, la couverture et les exercices de restauration se trouvent sur la page Sauvegardes.",
+      "statusLink": "Ouvrir Sauvegardes",
+      "docs": "Documentation"
     }
   },
   "localBackupStatus": {

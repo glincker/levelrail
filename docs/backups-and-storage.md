@@ -218,6 +218,26 @@ New app volume backups are streamed as tar, compressed with zstd and encrypted w
 
 Database dumps are not re-encoded: they stream straight from the dump command as before.
 
+### Incremental volume backups
+
+Turn this on per backup target and new volume backups become encrypted, deduplicated [restic](https://restic.net) snapshots: only data that changed since the last run is uploaded. It is off by default, and existing archives stay restorable.
+
+```bash
+levelrail-cli backup-targets create --name offsite --provider aws --bucket my-bucket \
+  --access-key-id ID --secret-access-key KEY --incremental-volumes
+levelrail-cli backup-targets incremental <target-id> [--off] [--json]
+```
+
+In the dashboard, use **Turn on incremental** under **Settings, Backup targets**. The API is `PUT /api/v1/backup-targets/{id}/incremental-volumes` with `{"enabled": true}`.
+
+How it runs: restic starts as a short-lived container on the app's node, only while a backup, restore or delete runs. The image is pinned by digest; `backup.restic_image` (seeded by `APP_BACKUP_RESTIC_IMAGE`) points at a mirror. The repository is `<bucket or directory>/restic-volumes`. Restores read a tar stream from the snapshot and go through the same safety copy and checks as archives.
+
+- Works with S3 compatible targets, local directories and SFTP with a private key without a passphrase. WebDAV, node endpoints, SFTP password sign in and SQLite volumes keep full archives, as does a local directory target for an app on another node.
+- The repository password is generated once and stored as an encrypted secret. It is also written to the [control plane escrow bundle](/disaster-recovery) as `restic-keys.json`. Write a new bundle after turning this on.
+- Deleting a backup (or retention) runs `restic forget --prune` for that snapshot.
+- The size shown for a backup is the volume size restic processed, not the space it added.
+- Backup copies to a second target do not include incremental backups yet.
+
 ### What a volume restore does
 
 An in-place restore stops the app, copies the volume's current files to a scratch volume on the same server, extracts the backup, then compares the file count and total size with the backup before starting the app again. If the extract or the check fails, the previous files are put back and the restore is recorded as failed. An app that was already stopped stays stopped. Only one volume restore runs per app at a time.
@@ -343,6 +363,25 @@ What is verified and what is not:
 - Symbolic links on the server are not followed when listing. A link inside the base directory that points elsewhere could still be followed by the server on read or write, so give the SSH user a directory it owns, or a chroot, and do not rely on this client to contain it.
 - A target that lives on a machine you control is still a copy you must keep: test it with `backup-targets test` and a restore drill.
 
+### NAS target (NFS or SMB share, or SFTP)
+
+A NAS can receive backups in two ways. SFTP needs no share: use the [SFTP target](#sftp-target) and point it at the NAS. For NFS or SMB, first register the folder as a [network share](network-shares.md), then connect it as a destination:
+
+```sh
+levelrail-cli network-shares create --name nas --protocol nfs --host nas.lan --remote-path /volume1/backups
+levelrail-cli backup-targets create --name nas --provider share --share nas --path levelrail --json
+levelrail-cli backup-targets test <id>
+```
+
+In the dashboard, choose **NAS share** in the connect dialog. It shows the setup steps for Synology, TrueNAS, Unraid and QNAP, can test the share before saving, and writes, reads back and removes a test file after saving.
+
+- The share is mounted by Docker into a short lived helper container for each operation and the volume is removed afterwards. The host needs `nfs-common` or `cifs-utils`.
+- `--path` is a folder inside the share. Dumps and archives are stored under their usual keys, and restic repositories under `restic-volumes`.
+- Prefer NFS or SFTP: restic repositories on SMB are known to be fragile. For SMB use a dedicated NAS user, because Docker keeps the password in the volume options.
+- Point in time recovery (base backups and WAL shipping) is not supported on a share target.
+- A share that is used by a destination cannot be deleted.
+- Maintenance (prune and check) also runs for repositories that only hold manual snapshots.
+
 ### Orphaned data
 
 Deleting a database or app does not delete its Docker volumes, so a mistaken delete never destroys data. Volumes this control plane created whose database or app no longer exists are listed under **Orphaned data** with size, age, which resource they belonged to, and the last backup of it (a volume with no backup is flagged).
@@ -360,6 +399,19 @@ levelrail-cli backups orphans reclaim app-web-uploads --confirm app-web-uploads
 ```
 
 Coverage, protect-all and orphaned data are instance wide. Members of non-default teams cannot reach them.
+
+## New volumes are protected automatically
+
+`backup.auto_protect_volumes` is on by default. A volume attached from now on, by any path, gets a daily backup (kept 7 daily, 4 weekly, 6 monthly) as soon as a backup target exists. The target is `backup.auto_protect_target` when set, otherwise the oldest off disk target, otherwise a local one (which is not a backup).
+
+- Volumes that were already attached before the upgrade are not changed. Use **Protect all** on the Backups page.
+- Shares, canary and temporary environments are skipped.
+- Clear a volume's schedule to opt it out. It is not scheduled again.
+- A run missed while the server was down starts on the next pass.
+
+Incremental repositories are pruned once a week and one slice of their data is read back, so everything is read after `backup.repo_check_subsets` checks. A failed check shows on the Backups page and in `backups coverage` (`repository_problems`). See [Runtime settings](/runtime-settings#data-retention) for the knobs.
+
+Restore drills of SQLite files also run `PRAGMA integrity_check`.
 
 ## Retention
 

@@ -15,6 +15,7 @@ const PROVIDER_GLYPH: Partial<Record<BackupProvider, Glyph>> = {
   custom: BlockStorageGlassIcon,
   sftp: TerminalGlassIcon,
   local: FolderGlassIcon,
+  share: BlockStorageGlassIcon,
 }
 
 export function BackupProviderTile({

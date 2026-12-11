@@ -899,6 +899,7 @@ export const operations = {
   handleDrillBackupTarget: ["POST","/api/v1/backup-targets/{id}/drill",1,0],
   handleGetBackupTargetEncryption: ["GET","/api/v1/backup-targets/{id}/encryption",0,0],
   handleSetBackupTargetEncryption: ["PUT","/api/v1/backup-targets/{id}/encryption",1,0],
+  handleSetBackupTargetIncremental: ["PUT","/api/v1/backup-targets/{id}/incremental-volumes",1,0],
   handleProbeBackupTarget: ["POST","/api/v1/backup-targets/{id}/probe",1,0],
   handleTestBackupTarget: ["POST","/api/v1/backup-targets/{id}/test",1,0],
   handleListAllBackups: ["GET","/api/v1/backups",0,0],

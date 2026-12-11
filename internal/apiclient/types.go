@@ -2757,10 +2757,13 @@ type BackupTargetResource struct {
 	CreatedAt string `json:"created_at"`
 	// EncryptDumps is true when new database dumps are age-sealed.
 	EncryptDumps bool `json:"encrypt_dumps"`
+	// IncrementalVolumes is true when new volume backups are encrypted and deduplicated with restic.
+	IncrementalVolumes bool `json:"incremental_volumes"`
 	// LocalRoot is the control plane APP_BACKUP_LOCAL_ROOT, set for local targets only.
 	LocalRoot string `json:"local_root,omitempty"`
 	// HostKey is the pinned SSH host key of an sftp target.
 	HostKey string `json:"host_key,omitempty"`
+	ShareID string `json:"share_id,omitempty"`
 }
 
 // BackupTargetEncryptionResource mirrors internal/api's backupTargetEncryptionResource.
@@ -2776,19 +2779,21 @@ type BackupTargetEncryptionResource struct {
 // createBackupTargetRequest: AccessKeyID/SecretAccessKey are required
 // here, unlike UpdateBackupTargetRequest where they're optional.
 type CreateBackupTargetRequest struct {
-	Name            string `json:"name"`
-	Provider        string `json:"provider"`
-	Endpoint        string `json:"endpoint,omitempty"`
-	Region          string `json:"region,omitempty"`
-	Bucket          string `json:"bucket"`
-	AccessKeyID     string `json:"access_key_id"`
-	SecretAccessKey string `json:"secret_access_key"`
-	EncryptDumps    *bool  `json:"encrypt_dumps,omitempty"`
-	CABundle        string `json:"ca_bundle,omitempty"`
+	Name               string `json:"name"`
+	Provider           string `json:"provider"`
+	Endpoint           string `json:"endpoint,omitempty"`
+	Region             string `json:"region,omitempty"`
+	Bucket             string `json:"bucket"`
+	AccessKeyID        string `json:"access_key_id"`
+	SecretAccessKey    string `json:"secret_access_key"`
+	EncryptDumps       *bool  `json:"encrypt_dumps,omitempty"`
+	IncrementalVolumes bool   `json:"incremental_volumes,omitempty"`
+	CABundle           string `json:"ca_bundle,omitempty"`
 	// Write-only sftp key credentials and the pinned server key.
 	PrivateKey           string `json:"private_key,omitempty"`
 	PrivateKeyPassphrase string `json:"private_key_passphrase,omitempty"`
 	HostKey              string `json:"host_key,omitempty"`
+	ShareID              string `json:"share_id,omitempty"`
 }
 
 // UpdateBackupTargetRequest mirrors internal/api's
@@ -2808,6 +2813,7 @@ type UpdateBackupTargetRequest struct {
 	PrivateKey           string `json:"private_key,omitempty"`
 	PrivateKeyPassphrase string `json:"private_key_passphrase,omitempty"`
 	HostKey              string `json:"host_key,omitempty"`
+	ShareID              string `json:"share_id,omitempty"`
 }
 
 // SFTPHostKeyScan mirrors internal/api's sftpHostKeyResponse.

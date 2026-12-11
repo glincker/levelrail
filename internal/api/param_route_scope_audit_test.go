@@ -751,6 +751,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"PUT /api/v1/alert-maintenance-windows/{id}":                                            "requireAbility, handler checks scope: handleUpdateMaintenanceWindow",
 	"PUT /api/v1/assets/buckets/{id}/objects":                                               "bucket resolved and checked by wrapper",
 	"PUT /api/v1/backup-targets/{id}":                                                       "requireAbility, handler checks scope: handleUpdateBackupTarget",
+	"PUT /api/v1/backup-targets/{id}/incremental-volumes":                                   "requireAbility, handler checks scope: handleSetBackupTargetIncremental",
 	"PUT /api/v1/backup-targets/{id}/encryption":                                            "requireAbility, handler checks scope: handleSetBackupTargetEncryption",
 	"PUT /api/v1/bootstrap-scripts/{id}":                                                    "requireAbility, handler checks scope: handleUpdateBootstrapScript",
 	"PUT /api/v1/cleanup/{id}/mode":                                                         "requireAbility, handler checks scope: handleSetCleanupMode",

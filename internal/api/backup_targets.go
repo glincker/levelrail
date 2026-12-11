@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"strconv"
 	"strings"
 	"time"
 
@@ -79,10 +80,14 @@ type backupTargetResource struct {
 	CreatedAt string `json:"created_at"`
 	// EncryptDumps is true when new database dumps to this target are age-sealed.
 	EncryptDumps bool `json:"encrypt_dumps"`
+	// IncrementalVolumes is true when new volume backups go to an encrypted, deduplicated restic repository.
+	IncrementalVolumes bool `json:"incremental_volumes"`
 	// LocalRoot is the read-only APP_BACKUP_LOCAL_ROOT a local target lives under; empty for other providers.
 	LocalRoot string `json:"local_root,omitempty"`
 	// HostKey is the pinned SSH host key ("type SHA256:...") of an sftp target; public, never a secret.
 	HostKey string `json:"host_key,omitempty"`
+	// ShareID is the registered network share a share target is stored on; bucket is the folder in it.
+	ShareID string `json:"share_id,omitempty"`
 }
 
 // backupProviderLocal is the API-only provider name for a host directory target.
@@ -93,6 +98,9 @@ const backupProviderWebDAV = "webdav"
 
 // backupProviderSFTP is the API-only provider name for an SFTP server; stored as custom with an sftp+ endpoint.
 const backupProviderSFTP = "sftp"
+
+// backupProviderShare is the API-only provider name for a registered NFS or SMB share.
+const backupProviderShare = "share"
 
 // sftpKeyAuthMarker fills the password secret of a key-auth target so the shared resolvers keep working.
 const sftpKeyAuthMarker = "private-key"
@@ -196,7 +204,13 @@ func toBackupTargetResource(t store.BackupTarget) backupTargetResource {
 		provider, endpoint = backupProviderLocal, ""
 		localRoot = backup.ResolvedLocalRoot()
 	}
+	shareID := ""
+	if strings.HasPrefix(t.Endpoint, store.ShareEndpointScheme) {
+		provider, endpoint, region = backupProviderShare, "", ""
+		shareID = strings.TrimPrefix(t.Endpoint, store.ShareEndpointScheme)
+	}
 	return backupTargetResource{
+		ShareID:      shareID,
 		ID:           t.ID,
 		Name:         t.Name,
 		Provider:     provider,
@@ -207,6 +221,8 @@ func toBackupTargetResource(t store.BackupTarget) backupTargetResource {
 		EncryptDumps: t.EncryptDumps,
 		LocalRoot:    localRoot,
 		HostKey:      hostKey,
+
+		IncrementalVolumes: t.IncrementalVolumes,
 	}
 }
 
@@ -223,12 +239,16 @@ type createBackupTargetRequest struct {
 	SecretAccessKey string `json:"secret_access_key"`
 	// EncryptDumps defaults to on when this control plane has a backup key.
 	EncryptDumps *bool `json:"encrypt_dumps,omitempty"`
+	// IncrementalVolumes turns on restic volume backups (S3, SFTP key auth or local).
+	IncrementalVolumes bool `json:"incremental_volumes,omitempty"`
 	// CABundle is an optional write-only PEM bundle for webdav targets, stored as a secret.
 	CABundle string `json:"ca_bundle,omitempty"`
 	// PrivateKey and PrivateKeyPassphrase are write-only sftp key credentials; HostKey is the pinned server key.
 	PrivateKey           string `json:"private_key,omitempty"`
 	PrivateKeyPassphrase string `json:"private_key_passphrase,omitempty"`
 	HostKey              string `json:"host_key,omitempty"`
+	// ShareID is the id or name of a registered network share (provider share).
+	ShareID string `json:"share_id,omitempty"`
 }
 
 // validateCreateBackupTargetRequest checks everything except whether the
@@ -258,7 +278,7 @@ func validateBackupTargetFields(name, provider, endpoint, region, bucket string)
 	}
 	// Internal forms are only produced server side by the matching provider paths.
 	low := strings.ToLower(strings.TrimSpace(endpoint))
-	for _, internal := range []string{store.WebDAVEndpointScheme, store.LocalEndpointScheme, store.AgentEndpointScheme, store.SFTPEndpointScheme} {
+	for _, internal := range []string{store.WebDAVEndpointScheme, store.LocalEndpointScheme, store.AgentEndpointScheme, store.SFTPEndpointScheme, store.ShareEndpointScheme} {
 		if strings.HasPrefix(low, internal) {
 			return errors.New("endpoint must be an http or https URL")
 		}
@@ -284,7 +304,7 @@ func backupTargetDestination(provider, endpoint, region string) string {
 		kind, raw = backupProviderWebDAV, strings.TrimPrefix(endpoint, store.WebDAVEndpointScheme)
 	case strings.HasPrefix(endpoint, store.LocalEndpointScheme):
 		return backupProviderLocal
-	case strings.HasPrefix(endpoint, store.AgentEndpointScheme):
+	case strings.HasPrefix(endpoint, store.AgentEndpointScheme), strings.HasPrefix(endpoint, store.ShareEndpointScheme):
 		return endpoint
 	}
 	u, err := url.Parse(raw)
@@ -319,9 +339,12 @@ func descriptorProblem(values map[string]string, skip ...string) error {
 func validateCreateBackupTargetRequest(ctx context.Context, req createBackupTargetRequest) error {
 	if err := descriptorProblem(map[string]string{
 		"name": req.Name, "provider": req.Provider, "endpoint": req.Endpoint, "region": req.Region, "bucket": req.Bucket,
-		"access_key_id": req.AccessKeyID, "secret_access_key": req.SecretAccessKey, "private_key": req.PrivateKey, "host_key": req.HostKey,
+		"access_key_id": req.AccessKeyID, "secret_access_key": req.SecretAccessKey, "private_key": req.PrivateKey, "host_key": req.HostKey, "share_id": req.ShareID,
 	}); err != nil {
 		return err
+	}
+	if req.Provider == backupProviderShare {
+		return validateShareTarget(req.Name, req.ShareID, req.Bucket)
 	}
 	if req.Provider == backupProviderSFTP {
 		if err := validateSFTPTarget(ctx, req.Name, req.Endpoint, req.Bucket, req.HostKey); err != nil {
@@ -360,6 +383,40 @@ func validateCreateBackupTargetRequest(ctx context.Context, req createBackupTarg
 	return nil
 }
 
+func validateShareTarget(name, shareID, folder string) error {
+	if name == "" {
+		return errors.New("name is required")
+	}
+	if shareID == "" {
+		return errors.New("share_id (a registered network share) is required")
+	}
+	_, err := backup.CleanShareFolder(folder)
+	return err
+}
+
+// resolveBackupShare accepts a share id or name and answers 400 itself when there is none.
+func (rt *Router) resolveBackupShare(w http.ResponseWriter, r *http.Request, ref string) (string, bool) {
+	share, err := rt.networkShares.GetNetworkShare(r.Context(), ref)
+	if errors.Is(err, store.ErrNetworkShareNotFound) {
+		share, err = rt.networkShares.GetNetworkShareByName(r.Context(), ref)
+	}
+	if errors.Is(err, store.ErrNetworkShareNotFound) {
+		writeError(w, http.StatusBadRequest, "no network share named "+strconv.Quote(ref)+": add it under network shares first")
+		return "", false
+	}
+	if err != nil {
+		rt.internalError(w, "api: backup target: load network share failed", err)
+		return "", false
+	}
+	return share.ID, true
+}
+
+// shareStored maps an API share target onto the stored custom provider shape.
+func shareStored(t *store.BackupTarget, shareID, folder string) {
+	clean, _ := backup.CleanShareFolder(folder)
+	t.Provider, t.Endpoint, t.Region, t.Bucket = store.BackupProviderCustom, store.ShareEndpointScheme+shareID, "", clean
+}
+
 // updateBackupTargetRequest is handleUpdateBackupTarget's request body:
 // the same shape createBackupTargetRequest uses, except AccessKeyID and
 // SecretAccessKey are optional. Left blank, the target's stored
@@ -381,14 +438,19 @@ type updateBackupTargetRequest struct {
 	PrivateKey           string `json:"private_key,omitempty"`
 	PrivateKeyPassphrase string `json:"private_key_passphrase,omitempty"`
 	HostKey              string `json:"host_key,omitempty"`
+	// ShareID is the id or name of a registered network share (provider share).
+	ShareID string `json:"share_id,omitempty"`
 }
 
 func validateUpdateBackupTargetRequest(ctx context.Context, req updateBackupTargetRequest) error {
 	if err := descriptorProblem(map[string]string{
 		"name": req.Name, "provider": req.Provider, "endpoint": req.Endpoint, "region": req.Region, "bucket": req.Bucket,
-		"private_key": req.PrivateKey, "host_key": req.HostKey,
+		"private_key": req.PrivateKey, "host_key": req.HostKey, "share_id": req.ShareID,
 	}, "access_key_id", "secret_access_key", "private_key"); err != nil {
 		return err
+	}
+	if req.Provider == backupProviderShare {
+		return validateShareTarget(req.Name, req.ShareID, req.Bucket)
 	}
 	if req.Provider == backupProviderSFTP {
 		if err := validateSFTPTarget(ctx, req.Name, req.Endpoint, req.Bucket, req.HostKey); err != nil {
@@ -508,6 +570,11 @@ func (rt *Router) handleCreateBackupTarget(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	if p := incrementalProblem(req.Provider, req.PrivateKey, req.PrivateKeyPassphrase); req.IncrementalVolumes && p != "" {
+		writeError(w, http.StatusBadRequest, p)
+		return
+	}
+
 	id, err := randomBackupTargetID()
 	if err != nil {
 		rt.internalError(w, "api: create backup target: generate id failed", err)
@@ -523,8 +590,22 @@ func (rt *Router) handleCreateBackupTarget(w http.ResponseWriter, r *http.Reques
 		Bucket:       req.Bucket,
 		CreatedAt:    time.Now().UTC().Format(time.RFC3339),
 		EncryptDumps: encryptDumps,
+
+		IncrementalVolumes: req.IncrementalVolumes,
+	}
+	if req.IncrementalVolumes {
+		if err := rt.ensureResticPassword(r.Context(), id); err != nil {
+			rt.internalError(w, "api: create backup target: set repository password failed", err, slog.String("id", id))
+			return
+		}
 	}
 	switch req.Provider {
+	case backupProviderShare:
+		shareID, ok := rt.resolveBackupShare(w, r, req.ShareID)
+		if !ok {
+			return
+		}
+		shareStored(&target, shareID, req.Bucket)
 	case backupProviderLocal:
 		clean, _ := backup.CleanLocalPath(req.Bucket)
 		target.Provider, target.Endpoint, target.Region, target.Bucket = store.BackupProviderCustom, store.LocalEndpointScheme, "", clean
@@ -599,8 +680,18 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 		sftpStored(&t, req.Endpoint, req.Bucket, req.HostKey)
 		provider, endpoint, region, bucket = t.Provider, t.Endpoint, t.Region, t.Bucket
 	}
+	if req.Provider == backupProviderShare {
+		shareID, ok := rt.resolveBackupShare(w, r, req.ShareID)
+		if !ok {
+			return
+		}
+		var t store.BackupTarget
+		shareStored(&t, shareID, req.Bucket)
+		provider, endpoint, region, bucket = t.Provider, t.Endpoint, t.Region, t.Bucket
+	}
 	// Stored credentials only follow an unchanged destination; a new one needs its own.
-	if req.AccessKeyID == "" && backupTargetDestination(current.Provider, current.Endpoint, current.Region) != backupTargetDestination(provider, endpoint, region) {
+	// A share target holds none: the password stays with the registered share.
+	if req.Provider != backupProviderShare && req.AccessKeyID == "" && backupTargetDestination(current.Provider, current.Endpoint, current.Region) != backupTargetDestination(provider, endpoint, region) {
 		writeError(w, http.StatusBadRequest, "changing the provider or endpoint requires access_key_id and secret_access_key in the same request")
 		return
 	}
@@ -629,7 +720,7 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 			rt.internalError(w, "api: update backup target: set sftp credentials failed", err, slog.String("id", id))
 			return
 		}
-	} else if req.AccessKeyID != "" {
+	} else if req.AccessKeyID != "" && req.Provider != backupProviderShare {
 		if rt.backupSecrets == nil {
 			writeError(w, http.StatusNotImplemented, "backup targets are not configured on this control plane (no master key set)")
 			return

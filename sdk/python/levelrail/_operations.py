@@ -2373,6 +2373,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleSetBackupCopySettings": Operation("PUT", "/api/v1/backups/copy-settings", True, False),
     "handleSetBackupSchedule": Operation("PUT", "/api/v1/databases/{name}/backup-schedule", True, False),
     "handleSetBackupTargetEncryption": Operation("PUT", "/api/v1/backup-targets/{id}/encryption", True, False),
+    "handleSetBackupTargetIncremental": Operation("PUT", "/api/v1/backup-targets/{id}/incremental-volumes", True, False),
     "handleSetBadgeSettings": Operation("PUT", "/api/v1/apps/{name}/badge", True, False),
     "handleSetBetaFeature": Operation("PUT", "/api/v1/settings/beta-features/{feature}", True, False),
     "handleSetBranchDeploySettings": Operation("PUT", "/api/v1/apps/{name}/branch-deploys", True, False),

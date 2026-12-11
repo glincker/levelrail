@@ -34,7 +34,10 @@ func (b backupNodeFiles) List(ctx context.Context, nodeID, prefix string) ([]bac
 	return out, nil
 }
 
+// volumeRestic is set by buildRunners before any routedStorage user; nil without a master key.
+var volumeRestic *backup.Restic
+
 // routedStorage sends S3 destinations to the S3 clients and agent node destinations over registry's sessions.
 func routedStorage(registry *agent.Registry) backup.Routed {
-	return backup.Routed{Files: backupNodeFiles{files: agent.NewNodeFiles(registry)}, LocalRootFn: backup.ResolvedLocalRoot}
+	return backup.Routed{Files: backupNodeFiles{files: agent.NewNodeFiles(registry)}, LocalRootFn: backup.ResolvedLocalRoot, Restic: volumeRestic}
 }

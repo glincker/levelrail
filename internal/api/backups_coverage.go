@@ -43,6 +43,9 @@ func currentBackupDefaults() backupDefaults {
 	return d
 }
 
+// DefaultBackupSchedule is the cron used when nothing else names one.
+func DefaultBackupSchedule() string { return currentBackupDefaults().Schedule }
+
 type coverageRowResource struct {
 	Kind            string `json:"kind"`
 	AppName         string `json:"app_name,omitempty"`
@@ -93,12 +96,38 @@ type coverageEncryptionResource struct {
 	AcknowledgedAt  string `json:"acknowledged_at,omitempty"`
 }
 
+type repositoryProblemResource struct {
+	TargetID  string `json:"target_id"`
+	Error     string `json:"error"`
+	CheckedAt string `json:"checked_at"`
+}
+
+// repositoryProblems lists incremental repositories whose latest check failed.
+func (rt *Router) repositoryProblems(ctx context.Context) ([]repositoryProblemResource, error) {
+	lister, ok := rt.backupTargets.(interface {
+		ListFailedRepositoryChecks(ctx context.Context) ([]store.RepositoryCheck, error)
+	})
+	if !ok {
+		return nil, nil
+	}
+	failed, err := lister.ListFailedRepositoryChecks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]repositoryProblemResource, 0, len(failed))
+	for _, f := range failed {
+		out = append(out, repositoryProblemResource{TargetID: f.TargetID, Error: f.LastError, CheckedAt: f.LastRunAt.Format(time.RFC3339)})
+	}
+	return out, nil
+}
+
 type backupCoverageResponse struct {
-	Summary    coverageSummaryResource    `json:"summary"`
-	Resources  []coverageRowResource      `json:"resources"`
-	Targets    []coverageTargetResource   `json:"targets"`
-	Defaults   backupDefaults             `json:"defaults"`
-	Encryption coverageEncryptionResource `json:"encryption"`
+	Summary            coverageSummaryResource     `json:"summary"`
+	Resources          []coverageRowResource       `json:"resources"`
+	Targets            []coverageTargetResource    `json:"targets"`
+	Defaults           backupDefaults              `json:"defaults"`
+	Encryption         coverageEncryptionResource  `json:"encryption"`
+	RepositoryProblems []repositoryProblemResource `json:"repository_problems,omitempty"`
 }
 
 // backupKeyAckStore is satisfied by *store.DB. It is asserted rather than
@@ -307,6 +336,12 @@ func (rt *Router) handleBackupCoverage(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		resp.Targets = append(resp.Targets, coverageTargetResource{ID: t.ID, Name: t.Name, Provider: t.Provider})
+	}
+	if !hidden {
+		if resp.RepositoryProblems, err = rt.repositoryProblems(r.Context()); err != nil {
+			rt.internalError(w, "api: backup coverage: repository checks failed", err)
+			return
+		}
 	}
 	writeJSON(w, http.StatusOK, resp)
 }

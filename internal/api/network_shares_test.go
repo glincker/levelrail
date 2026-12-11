@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -260,5 +261,23 @@ func TestHandleTestNetworkShare_DialsHostPort(t *testing.T) {
 	}
 	if dialedNetwork != "tcp" || dialedAddr != "nas.lan:445" {
 		t.Errorf("dialed %s %s, want tcp nas.lan:445 (cifs default port)", dialedNetwork, dialedAddr)
+	}
+}
+
+func TestHandleDeleteNetworkShare_UsedByBackupDestination(t *testing.T) {
+	rt, db := newTestRouterWithNetworkShareSecrets(t, &fakeNetworkShareSecretsSetter{})
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	share := store.NetworkShare{ID: "s1", Name: "nas", Protocol: "nfs", Host: "nas.lan", RemotePath: "/export", CreatedAt: "2026-01-01T00:00:00Z"}
+	if err := db.SaveNetworkShare(ctx, share); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveBackupTarget(ctx, store.BackupTarget{ID: "t1", Name: "offsite", Provider: store.BackupProviderCustom, Endpoint: store.ShareEndpointScheme + "s1", CreatedAt: "2026-01-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, "/api/v1/network-shares/s1", ""))
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "offsite") {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
 }

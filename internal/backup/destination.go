@@ -28,7 +28,7 @@ func resolveTargetDestination(ctx context.Context, targets TargetGetter, secrets
 		return Destination{}, fmt.Errorf("get backup target %q: %w", targetID, err)
 	}
 
-	if strings.HasPrefix(target.Endpoint, AgentEndpointScheme) || strings.HasPrefix(target.Endpoint, LocalEndpointScheme) {
+	if keyless(target.Endpoint) {
 		return Destination{}, ErrAgentDestinationUnsupported
 	}
 
@@ -43,6 +43,7 @@ func resolveTargetDestination(ctx context.Context, targets TargetGetter, secrets
 	}
 
 	return withWebDAVExtras(ctx, secrets, secretsKey, Destination{
+		TargetID:        targetID,
 		Provider:        target.Provider,
 		Endpoint:        target.Endpoint,
 		Region:          target.Region,
@@ -59,10 +60,16 @@ func resolveCopyDestination(ctx context.Context, targets TargetGetter, secrets S
 	if err != nil {
 		return Destination{}, fmt.Errorf("get backup target %q: %w", targetID, err)
 	}
-	if strings.HasPrefix(target.Endpoint, AgentEndpointScheme) || strings.HasPrefix(target.Endpoint, LocalEndpointScheme) {
-		return Destination{Provider: target.Provider, Endpoint: target.Endpoint, Bucket: target.Bucket}, nil
+	if keyless(target.Endpoint) {
+		return Destination{TargetID: targetID, Provider: target.Provider, Endpoint: target.Endpoint, Bucket: target.Bucket}, nil
 	}
 	return resolveTargetDestination(ctx, targets, secrets, targetID)
+}
+
+// keyless reports destinations that hold no S3 style credentials of their own.
+func keyless(endpoint string) bool {
+	return strings.HasPrefix(endpoint, AgentEndpointScheme) || strings.HasPrefix(endpoint, LocalEndpointScheme) ||
+		strings.HasPrefix(endpoint, ShareEndpointScheme)
 }
 
 // withWebDAVExtras adds the optional CA bundle (WebDAV) or key secrets (SFTP).

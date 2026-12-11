@@ -649,6 +649,16 @@
           "label": "Chave do host",
           "help": "Chave do servidor fixada. Compare a impressão digital com a do dono do servidor."
         }
+      },
+      "share": {
+        "share_id": {
+          "label": "Compartilhamento de rede",
+          "help": "Compartilhamento NFS ou SMB registrado que armazena os backups."
+        },
+        "folder": {
+          "label": "Pasta",
+          "help": "Pasta dentro do compartilhamento. Vazio usa a raiz."
+        }
       }
     }
   },
@@ -801,5 +811,46 @@
     "unprotected_other": "{{count}} recursos não têm backup",
     "targetsHint": "Defina as metas nas configurações: backups.target_rpo_hours e backups.target_rto_minutes.",
     "loadFailed": "Não foi possível carregar a postura de recuperação."
+  },
+  "repositoryCheckFailed": "A verificação do repositório de backup em {{name}} falhou: {{error}}",
+  "nasTarget": {
+    "title": "Configurar o NAS",
+    "otherBrand": "Outro NAS",
+    "chooseShare": "Escolha um compartilhamento",
+    "noShares": "Nenhum compartilhamento de rede registrado.",
+    "addShare": "Adicionar compartilhamento de rede",
+    "testShare": "Testar compartilhamento",
+    "shareOk": "O servidor responde na porta do compartilhamento.",
+    "smbWarning": "Repositórios restic são mais seguros em NFS ou SFTP do que em SMB. Use um usuário dedicado no NAS: a senha fica nas opções do volume do Docker.",
+    "sftpHint": "Não precisa de compartilhamento? Escolha SFTP e aponte para o NAS.",
+    "testOk": "Um arquivo de teste foi gravado em \"{{name}}\", lido e removido.",
+    "testFailed": "\"{{name}}\" foi salvo, mas o teste falhou: {{error}}",
+    "steps": {
+      "synology": {
+        "one": "Painel de controle, Serviços de arquivos: ative NFS, SMB ou SFTP.",
+        "two": "Crie uma pasta compartilhada para backups e um usuário dedicado com leitura e escrita.",
+        "three": "NFS: adicione na pasta uma regra para este servidor e mapeie todos os usuários para admin."
+      },
+      "truenas": {
+        "one": "Crie um dataset para os backups.",
+        "two": "Adicione um compartilhamento NFS ou SMB, ou ative o serviço SSH para SFTP.",
+        "three": "NFS: permita apenas este servidor e mapeie todos os usuários para o dono do dataset."
+      },
+      "unraid": {
+        "one": "Adicione em Shares um compartilhamento para os backups.",
+        "two": "Ative NFS ou SMB em Settings e permita este servidor na regra de exportação.",
+        "three": "Para SFTP, ative o SSH e use um usuário com acesso ao compartilhamento."
+      },
+      "qnap": {
+        "one": "Painel de controle, Serviços de rede e arquivos: ative NFS, SMB ou SFTP.",
+        "two": "Crie uma pasta compartilhada e um usuário dedicado.",
+        "three": "NFS: dê a este servidor leitura e escrita na pasta."
+      },
+      "other": {
+        "one": "Exporte uma pasta por NFS ou SMB, ou ative SFTP.",
+        "two": "Dê leitura e escrita a um usuário dedicado.",
+        "three": "Registre como compartilhamento de rede e teste."
+      }
+    }
   }
 }

@@ -326,6 +326,16 @@ func (rt *Router) handleDeleteNetworkShare(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	targets, err := rt.shareBackupTargets(r.Context(), id)
+	if err != nil {
+		rt.internalError(w, "api: delete network share: check backup destinations failed", err, slog.String("id", id))
+		return
+	}
+	if targets != "" {
+		writeError(w, http.StatusConflict, "the share holds backups for: "+targets+". Delete those destinations first")
+		return
+	}
+
 	err = rt.networkShares.DeleteNetworkShare(r.Context(), id)
 	if errors.Is(err, store.ErrNetworkShareNotFound) {
 		writeError(w, http.StatusNotFound, "network share not found")
@@ -379,4 +389,19 @@ func randomNetworkShareID() (string, error) {
 		return "", fmt.Errorf("api: generate network share id: %w", err)
 	}
 	return "ns_" + base64.RawURLEncoding.EncodeToString(buf), nil
+}
+
+// shareBackupTargets names the backup destinations stored on share id.
+func (rt *Router) shareBackupTargets(ctx context.Context, id string) (string, error) {
+	targets, err := rt.backupTargets.ListBackupTargets(ctx)
+	if err != nil {
+		return "", err
+	}
+	var names []string
+	for _, t := range targets {
+		if t.Endpoint == store.ShareEndpointScheme+id {
+			names = append(names, t.Name)
+		}
+	}
+	return strings.Join(names, ", "), nil
 }

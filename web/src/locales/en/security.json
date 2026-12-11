@@ -665,6 +665,7 @@
       "backup_tls_proven": "The endpoint uses TLS or SSH and a backup or target check has succeeded against it.",
       "backup_tls_configured": "The endpoint uses TLS or SSH, but no successful backup or target check is recorded.",
       "backup_plain": "The endpoint uses plain HTTP.",
+      "backup_share": "An NFS or SMB share: Levelrail cannot see whether the mount encrypts network traffic.",
       "backup_local": "A directory on the host: there is no network transport.",
       "backup_scheme_unknown": "The transport cannot be told from the endpoint.",
       "backup_sealed": "The newest successful database dump found on this target is encrypted. Volume archives and older dumps are not covered.",

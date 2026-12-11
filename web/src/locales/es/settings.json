@@ -535,7 +535,8 @@
         "custom": "Compatible con S3",
         "local": "Directorio local",
         "r2": "Cloudflare R2",
-        "sftp": "SFTP"
+        "sftp": "SFTP",
+        "share": "Recurso del NAS"
       },
       "providers": "Proveedores",
       "status": "Estado de las copias de seguridad",
@@ -561,9 +562,19 @@
       "drillFailed": "\"{{name}}\" falló el simulacro de restauración.",
       "drillDeleteAllowed": "Estas credenciales pueden borrar objetos, así que una clave filtrada podría borrar copias. Activa el bloqueo de objetos o una política que impida borrar.",
       "drillDeleteAllowedTitle": "\"{{name}}\": estas credenciales pueden borrar copias de seguridad",
-      "drillDeleteDenied": "No se pudo eliminar la muestra de la prueba, así que quizá estas credenciales no puedan borrar copias de seguridad."
+      "drillDeleteDenied": "No se pudo eliminar la muestra de la prueba, así que quizá estas credenciales no puedan borrar copias de seguridad.",
+      "incremental": "Copias de volúmenes"
     },
-    "title": "Destinos de copias de seguridad"
+    "title": "Destinos de copias de seguridad",
+    "incremental": {
+      "on": "Incremental",
+      "off": "Copias completas",
+      "enable": "Activar incremental",
+      "disable": "Desactivar incremental",
+      "enabled": "Las copias de volúmenes en \"{{name}}\" ahora son incrementales.",
+      "disabled": "Las copias de volúmenes en \"{{name}}\" ahora son completas.",
+      "createLabel": "Copias incrementales de volúmenes (cifradas y deduplicadas)"
+    }
   },
   "generalPage": {
     "banner": {

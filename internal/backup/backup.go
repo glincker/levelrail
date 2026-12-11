@@ -28,6 +28,8 @@ import (
 // store.BackupTargetSecretsKey): never persisted or logged as a whole,
 // since AccessKeyID and SecretAccessKey are live credentials.
 type Destination struct {
+	// TargetID names the stored target, for secrets looked up after resolution.
+	TargetID string
 	// Provider is one of store.BackupProviderAWS / R2 / Custom. An
 	// Uploader implementation may use it to pick defaults (e.g. AWS's
 	// per-region default endpoint), but Endpoint below is always the

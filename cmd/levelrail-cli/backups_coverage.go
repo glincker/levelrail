@@ -45,6 +45,9 @@ func printCoverage(out io.Writer, cov apiclient.BackupCoverageResponse) {
 	_, _ = fmt.Fprintf(out, "%d of %d resources protected (%d verified, %d not verified, %d never ran, %d failing, %d not protected)\n",
 		s.Protected, s.Total, s.Verified, s.Unverified, s.NeverRan, s.Failing, s.Unprotected)
 	_, _ = fmt.Fprintf(out, "last verified restore: %s   next run: %s   storage used: %d bytes\n\n", orDash(s.LastVerifiedRestore), orDash(s.NextRun), s.StorageBytes)
+	for _, p := range cov.RepositoryProblems {
+		_, _ = fmt.Fprintf(out, "repository check failed on target %s at %s: %s\n", p.TargetID, p.CheckedAt, p.Error)
+	}
 	if len(cov.Resources) == 0 {
 		_, _ = fmt.Fprintln(out, "no resources to show")
 		return

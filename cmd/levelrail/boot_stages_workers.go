@@ -396,6 +396,7 @@ func (s *bootState) startSchedulers() {
 		scheduler.Verifier = backupVerifyRunner
 		scheduler.Policies, scheduler.GFS = db, db
 		scheduler.Tombstones = db
+		attachVolumeProtection(scheduler, s.apiRouter, db, backupRunner, logger)
 		scheduler.DefaultRetentionHours = func(ctx context.Context) int {
 			return s.apiRouter.RuntimeSettings().Int(ctx, runtimesettings.KeyBackupDefaultRetentionHours)
 		}

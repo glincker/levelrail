@@ -168,7 +168,7 @@ func (r *VerifyRunner) runVerify(ctx context.Context, backupHistoryID, engine st
 		// rather than a false alarm.
 		checksumMatch: h.ChecksumSHA256 == "" || checksum == h.ChecksumSHA256,
 		// h.SizeBytes of 0 is the equivalent legacy gap for size.
-		sizeMatch:       h.SizeBytes == 0 || n == h.SizeBytes,
+		sizeMatch:       h.SizeBytes == 0 || IsResticKey(h.ObjectKey) || n == h.SizeBytes,
 		formatValid:     formatValid,
 		formatError:     formatError,
 		downloadedBytes: n,

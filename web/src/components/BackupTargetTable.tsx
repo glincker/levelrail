@@ -22,6 +22,10 @@ import {
   EnableDumpEncryptionButton,
 } from './BackupTargetEncryption'
 import {
+  IncrementalBadge,
+  IncrementalToggleButton,
+} from './BackupTargetIncremental'
+import {
   useDrillBackupTarget,
   useTestBackupTarget,
   type BackupTargetDrillReport,
@@ -201,6 +205,12 @@ export function BackupTargetTable({
       cell: (target) => <DumpEncryptionBadge target={target} />,
     },
     {
+      id: 'incremental',
+      header: t('backupTargetsPage.table.incremental'),
+      priority: 2,
+      cell: (target) => <IncrementalBadge target={target} />,
+    },
+    {
       id: 'location',
       header: t('backupTargetsPage.table.region'),
       priority: 3,
@@ -239,6 +249,7 @@ export function BackupTargetTable({
       renderActions={(target) => (
         <div className="flex flex-wrap items-center justify-end gap-2">
           <EnableDumpEncryptionButton target={target} />
+          <IncrementalToggleButton target={target} />
           <TestButton target={target} />
           <DrillButton
             target={target}

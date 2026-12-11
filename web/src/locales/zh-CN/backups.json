@@ -631,6 +631,16 @@
           "label": "主机密钥",
           "help": "已固定的服务器密钥。请将其指纹与服务器所有者提供的核对。"
         }
+      },
+      "share": {
+        "share_id": {
+          "label": "网络共享",
+          "help": "用于存放备份的已注册 NFS 或 SMB 共享。"
+        },
+        "folder": {
+          "label": "文件夹",
+          "help": "共享内的文件夹。留空则使用根目录。"
+        }
       }
     }
   },
@@ -781,5 +791,46 @@
     "unprotected_other": "{{count}} 个资源没有备份",
     "targetsHint": "在设置中配置目标：backups.target_rpo_hours 和 backups.target_rto_minutes。",
     "loadFailed": "无法加载恢复状态。"
+  },
+  "repositoryCheckFailed": "{{name}} 上的备份仓库检查失败：{{error}}",
+  "nasTarget": {
+    "title": "NAS 设置",
+    "otherBrand": "其他 NAS",
+    "chooseShare": "选择共享",
+    "noShares": "尚未注册网络共享。",
+    "addShare": "添加网络共享",
+    "testShare": "测试共享",
+    "shareOk": "服务器在共享端口上有响应。",
+    "smbWarning": "与 SMB 相比，restic 仓库放在 NFS 或 SFTP 上更安全。请使用专用的 NAS 用户：其密码会保存在 Docker 卷选项中。",
+    "sftpHint": "不需要共享？请选择 SFTP 并指向 NAS。",
+    "testOk": "已向“{{name}}”写入测试文件，读回后删除。",
+    "testFailed": "已保存“{{name}}”，但测试失败：{{error}}",
+    "steps": {
+      "synology": {
+        "one": "控制面板，文件服务：启用 NFS、SMB 或 SFTP。",
+        "two": "为备份创建共享文件夹，并创建具有读写权限的专用用户。",
+        "three": "NFS：在文件夹上为本服务器添加权限规则，并将所有用户映射为 admin。"
+      },
+      "truenas": {
+        "one": "为备份创建数据集。",
+        "two": "添加 NFS 或 SMB 共享，或为 SFTP 启用 SSH 服务。",
+        "three": "NFS：仅允许本服务器，并将所有用户映射为数据集所有者。"
+      },
+      "unraid": {
+        "one": "在 Shares 中为备份添加共享。",
+        "two": "在 Settings 中启用 NFS 或 SMB，并在导出规则中允许本服务器。",
+        "three": "使用 SFTP 时启用 SSH，并使用可访问该共享的用户。"
+      },
+      "qnap": {
+        "one": "控制面板，网络与文件服务：启用 NFS、SMB 或 SFTP。",
+        "two": "创建共享文件夹和专用用户。",
+        "three": "NFS：授予本服务器对该文件夹的读写权限。"
+      },
+      "other": {
+        "one": "通过 NFS 或 SMB 导出文件夹，或启用 SFTP。",
+        "two": "为专用用户授予读写权限。",
+        "three": "将其注册为网络共享，然后测试。"
+      }
+    }
   }
 }

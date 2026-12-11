@@ -8,6 +8,7 @@ import (
 	"path"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -56,7 +57,8 @@ func (rt *Router) handleDownloadVolumeBackup(w http.ResponseWriter, r *http.Requ
 // (backup_download.go), falling back to service/volume plus timestamp
 // instead of database name.
 func volumeDownloadFilename(h store.BackupHistory) string {
-	if base := path.Base(h.ObjectKey); base != "" && base != "." && base != "/" {
+	// A snapshot key ends in an ID, not a file name; those fall through to the dated .tar name.
+	if base := path.Base(h.ObjectKey); !backup.IsResticKey(h.ObjectKey) && base != "" && base != "." && base != "/" {
 		return base
 	}
 	return fmt.Sprintf("%s-%s-%s.tar", h.ServiceName, h.VolumeName, strings.ReplaceAll(h.StartedAt, ":", ""))
