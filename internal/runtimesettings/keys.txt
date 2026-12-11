@@ -133,6 +133,7 @@ apps.max_replicas_per_service
 apps.resources_max_io_bps
 apps.resources_max_net_mbit
 apps.size_presets
+apps.start_after_timeout
 apps.summary_cache_max_entries
 apps.summary_cache_seconds
 apps.summary_timeout

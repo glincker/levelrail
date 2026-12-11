@@ -1163,7 +1163,8 @@
       "imageRetention": "Apaga imagens antigas deste app, mantendo a quantidade escolhida.",
       "appExpiry": "Para o app na data escolhida e o apaga após um período de carência.",
       "restartSchedule": "Reinicia o app em um agendamento cron ou por intervalo.",
-      "ciTemplates": "Entrega um arquivo de pipeline pronto para o seu CI."
+      "ciTemplates": "Entrega um arquivo de pipeline pronto para o seu CI.",
+      "startAfter": "Aguarda outros apps ou bancos de dados antes de iniciar este app."
     }
   },
   "cardSkeleton": {

@@ -164,6 +164,7 @@ export const NAMESPACES = [
   'statePlaceholders',
   'secretScan',
   'appExpiry',
+  'appStartAfter',
   'templateFleet',
   'tokenExpiry',
   'agentIdentities',

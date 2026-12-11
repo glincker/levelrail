@@ -24,6 +24,10 @@ func (c *Controller) restartPolicyFor(ctx context.Context, desired *store.Desire
 	if c.restartPolicy == nil || desired.RunsToCompletion() {
 		return ""
 	}
+	// Docker would bring an ordered app back on its own, ahead of what it starts after.
+	if c.hasStartAfter(ctx) {
+		return "no"
+	}
 	switch p := c.restartPolicy(ctx); p {
 	case "unless-stopped", "on-failure":
 		return p
@@ -32,8 +36,8 @@ func (c *Controller) restartPolicyFor(ctx context.Context, desired *store.Desire
 }
 
 // sweepRestartPolicy brings a ready container created before the default to the
-// desired policy through the update API, never a recreate. It only upgrades
-// (desired non-empty), so setting containers.restart_policy to no turns it off.
+// desired policy through the update API, never a recreate. An empty
+// policy is left alone, so setting containers.restart_policy to no turns it off.
 // A failure is logged once per container and never fails the pass.
 func (c *Controller) sweepRestartPolicy(ctx context.Context, state *docker.ContainerState, desired *store.DesiredService) {
 	syncer, ok := c.runtime.(docker.RestartPolicySyncer)
@@ -44,7 +48,7 @@ func (c *Controller) sweepRestartPolicy(ctx context.Context, state *docker.Conta
 	if want == "" {
 		return
 	}
-	if _, done := c.policySwept.Load(state.ID); done {
+	if done, ok := c.policySwept.Load(state.ID); ok && done == want {
 		return
 	}
 	changed, err := syncer.SyncRestartPolicy(ctx, state.ID, want)
@@ -52,7 +56,7 @@ func (c *Controller) sweepRestartPolicy(ctx context.Context, state *docker.Conta
 		slog.Warn("reconcile: restart policy sweep failed", slog.String("service", c.serviceName), slog.String("container", state.Name), slog.String("error", err.Error()))
 		return
 	}
-	c.policySwept.Store(state.ID, struct{}{})
+	c.policySwept.Store(state.ID, want)
 	if changed {
 		slog.Info("reconcile: restart policy updated in place", slog.String("service", c.serviceName), slog.String("container", state.Name), slog.String("policy", want))
 	}

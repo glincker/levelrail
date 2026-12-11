@@ -59,6 +59,7 @@
     "imageRetention": "Image retention",
     "appExpiry": "App expiry",
     "restartSchedule": "Restart schedule",
+    "startAfter": "Start after",
     "scheduled": "Scheduled deploys",
     "cancelSuperseded": "Cancel superseded deploys",
     "preview": "Deploy previews",

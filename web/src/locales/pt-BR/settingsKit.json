@@ -69,7 +69,8 @@
     "ciDeploy": "Confiança de deploy CI",
     "ciTemplates": "Arquivos de pipeline CI",
     "healthProbe": "Sonda de saúde",
-    "sleep": "Dormir quando ocioso"
+    "sleep": "Dormir quando ocioso",
+    "startAfter": "Iniciar depois de"
   },
   "chips": {
     "on": "Ativado",

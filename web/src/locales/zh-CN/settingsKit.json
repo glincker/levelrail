@@ -67,7 +67,8 @@
     "ciDeploy": "CI 部署信任",
     "ciTemplates": "CI 流水线文件",
     "healthProbe": "健康探针",
-    "sleep": "空闲时休眠"
+    "sleep": "空闲时休眠",
+    "startAfter": "启动顺序"
   },
   "chips": {
     "on": "开启",

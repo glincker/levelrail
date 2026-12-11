@@ -174,6 +174,10 @@ type Service struct {
 	// the reference and cycle checks.
 	DependsOn []string `yaml:"dependsOn,omitempty"`
 
+	// StartAfter lists "app:<name>" or "database:<name>" that must be ready
+	// before this service starts. Nil keeps what is stored, empty clears it.
+	StartAfter []string `yaml:"startAfter,omitempty"`
+
 	// Restart "no" or "on-failure[:N]" runs the service to completion, as in compose.
 	Restart string `yaml:"restart,omitempty"`
 

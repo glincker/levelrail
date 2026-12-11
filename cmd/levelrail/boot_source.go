@@ -139,6 +139,8 @@ type dynamicSourceDeps struct {
 	dockerAPI application.DockerAPISockets
 	// dependsOnTimeout reads the live compose depends_on wait limit.
 	dependsOnTimeout func(context.Context) time.Duration
+	// startAfterTimeout reads the live start-after wait limit.
+	startAfterTimeout func(context.Context) time.Duration
 	// spreadPlan picks replica nodes for apps under placement.replica_spread; nil keeps every replica home.
 	spreadPlan spreadPlanner
 	// spreadNodes outlives each pass so a hung node never gets a second call for the same app.
@@ -519,6 +521,9 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 	}
 	if deps.dependsOnTimeout != nil {
 		appOpts = append(appOpts, application.WithDependsOnTimeout(deps.dependsOnTimeout))
+	}
+	if deps.startAfterTimeout != nil {
+		appOpts = append(appOpts, application.WithStartAfter(startAfterResolver(deps), deps.startAfterTimeout))
 	}
 	if deps.retainedDeploys != nil {
 		appOpts = append(appOpts, application.WithRetainedDeploys(deps.retainedDeploys))
@@ -990,4 +995,17 @@ func (d dynamicSourceDeps) settingsService() *runtimesettings.Service {
 		return nil
 	}
 	return d.runtimeSettings()
+}
+
+func startAfterResolver(deps dynamicSourceDeps) application.StartAfterResolver {
+	return application.StartAfterResolver{
+		Store:      deps.db,
+		Conditions: deps.db,
+		Runtime: func(nodeID string) (docker.Runtime, error) {
+			return resolveNodeTransport(deps.runtime, deps.agentRegistry, runtimeNodeID(deps, nodeID))
+		},
+		DatabaseController: func(name string) string { return "database/" + name },
+		DatabaseContainer:  database.ContainerName,
+		Expand:             store.ExpandStartRefs,
+	}
 }

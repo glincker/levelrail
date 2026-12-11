@@ -1144,7 +1144,8 @@
       "imageRetention": "删除此应用的旧镜像，保留你指定的数量。",
       "appExpiry": "在指定日期停止应用，宽限期过后删除。",
       "restartSchedule": "按 cron 或固定间隔重启应用。",
-      "ciTemplates": "提供适用于你的 CI 系统的流水线文件。"
+      "ciTemplates": "提供适用于你的 CI 系统的流水线文件。",
+      "startAfter": "先等待其他应用或数据库启动，然后再启动此应用。"
     }
   },
   "cardSkeleton": {

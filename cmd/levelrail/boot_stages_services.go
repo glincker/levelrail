@@ -586,6 +586,9 @@ func (s *bootState) startReconciler() {
 		devicesGrant: func(c context.Context) bool {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyTemplatesCapDevices)
 		},
+		startAfterTimeout: func(c context.Context) time.Duration {
+			return s.apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyAppsStartAfterTimeout)
+		},
 		dependsOnTimeout: func(c context.Context) time.Duration {
 			return s.apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyComposeDependsOnTimeout)
 		},

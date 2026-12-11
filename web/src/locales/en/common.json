@@ -1155,6 +1155,7 @@
       "imageRetention": "Deletes older images of this app, keeping the number you choose.",
       "appExpiry": "Stops the app at a date you pick, then deletes it after a grace period.",
       "restartSchedule": "Restarts the app on a cron or interval schedule.",
+      "startAfter": "Waits for other apps or databases before this app starts.",
       "ciTemplates": "Gives you a ready pipeline file for your CI system."
     }
   },

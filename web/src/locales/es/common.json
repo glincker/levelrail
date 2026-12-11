@@ -825,7 +825,8 @@
       "imageRetention": "Borra imágenes antiguas de esta app y conserva las que elijas.",
       "appExpiry": "Detiene la app en la fecha elegida y la borra tras un periodo de gracia.",
       "restartSchedule": "Reinicia la app según un horario cron o por intervalo.",
-      "ciTemplates": "Te da un archivo de pipeline listo para tu sistema CI."
+      "ciTemplates": "Te da un archivo de pipeline listo para tu sistema CI.",
+      "startAfter": "Espera a otras apps o bases de datos antes de iniciar esta app."
     }
   },
   "cardSkeleton": {

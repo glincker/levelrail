@@ -51,6 +51,7 @@ export const APP_SETTINGS: readonly AppSettingEntry[] = [
   entry('safety', 'secretScan', 'leaked credentials tokens'),
   entry('safety', 'imageRetention', 'keep images cleanup disk'),
   entry('safety', 'appExpiry', 'expire delete temporary ttl'),
+  entry('automation', 'startAfter', 'boot order depends on wait database'),
   entry('automation', 'restartSchedule', 'cron restart interval'),
   entry('automation', 'scheduled', 'cron deploy later'),
   entry('automation', 'cancelSuperseded', 'queue newer replace'),

@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/bindaddr"
 	"github.com/glincker/levelrail/internal/placement"
+	"github.com/glincker/levelrail/internal/startorder"
 )
 
 // egressHostLike restricts egress.allow hosts to a hostname or IPv4
@@ -109,6 +110,9 @@ func (s *Spec) Validate() error {
 func (svc *Service) validate(name string) error {
 	if err := svc.validateProcesses(name); err != nil {
 		return err
+	}
+	if _, err := startorder.ParseAll(svc.StartAfter); err != nil {
+		return fmt.Errorf("spec: service %q: startAfter: %w", name, err)
 	}
 	if _, err := ParseRestartPolicy(svc.Restart); err != nil {
 		return fmt.Errorf("spec: service %q: %w", name, err)

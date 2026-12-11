@@ -353,12 +353,15 @@ type Controller struct {
 	dependsOnTimeout     func(context.Context) time.Duration // nil waits forever, see WithDependsOnTimeout
 	dependsOnMu          sync.Mutex
 	dependsOnSince       map[string]dependencyWait // first pass a service waited on a dependency
-	volumeWrites         volumeWriteMemo           // last volume write check per container, see probeVolumeWrites
-	replicaIndexes       replicaIndexFilter        // zero value runs every replica, see WithReplicaIndexes
-	keptIdx              []int                     // committed replica indexes on this node outside its plan, spared whatever the release until the spread commits
-	spreadTargets        []string                  // this pass's targets, for FinishSpread
-	spreadDesired        *store.DesiredService     // this pass's desired state, for FinishSpread
-	hookPending          bool                      // a deferred post-deploy hook waits for FinishSpread
+	startAfter           StartAfter                // nil ignores start-after, see WithStartAfter
+	startAfterLimit      func(context.Context) time.Duration
+	startAfterSince      time.Time             // guarded by dependsOnMu
+	volumeWrites         volumeWriteMemo       // last volume write check per container, see probeVolumeWrites
+	replicaIndexes       replicaIndexFilter    // zero value runs every replica, see WithReplicaIndexes
+	keptIdx              []int                 // committed replica indexes on this node outside its plan, spared whatever the release until the spread commits
+	spreadTargets        []string              // this pass's targets, for FinishSpread
+	spreadDesired        *store.DesiredService // this pass's desired state, for FinishSpread
+	hookPending          bool                  // a deferred post-deploy hook waits for FinishSpread
 }
 
 // Option configures optional Controller behavior.
@@ -827,6 +830,10 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	}
 
 	if blocked := c.dependencyBlock(ctx, desired); blocked != nil {
+		return *blocked, nil
+	}
+
+	if blocked := c.startAfterBlock(ctx, desired); blocked != nil {
 		return *blocked, nil
 	}
 

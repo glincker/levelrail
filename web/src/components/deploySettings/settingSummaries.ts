@@ -2,6 +2,7 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useAppExpiry } from '../../queries/appExpiry'
 import { useAppRestartSchedule } from '../../queries/appRestartSchedule'
+import { useAppStartAfter } from '../../queries/appStartAfter'
 import { appRolloutQueryOptions } from '../../queries/appRollout'
 import { appScheduleQueryOptions } from '../../queries/appSchedule'
 import { autoRollbackQueryOptions } from '../../queries/autoRollback'
@@ -72,6 +73,7 @@ export function useSettingSummaries(
   const retention = useImageRetention(appName)
   const expiry = useAppExpiry(appName)
   const restart = useAppRestartSchedule(appName)
+  const startAfter = useAppStartAfter(appName)
   const scheduled = useQuery(appScheduleQueryOptions(appName))
   const superseded = useQuery({
     ...cancelSupersededQueryOptions(appName),
@@ -277,6 +279,13 @@ export function useSettingSummaries(
         true,
       )
     }),
+    startAfter: read(startAfter, ({ start_after }) =>
+      start_after.length > 0
+        ? summary('info', start_after.map((e) => e.name).join(', '), true, {
+            set: start_after.map((e) => e.ref).join(','),
+          })
+        : off(),
+    ),
     restartSchedule: read(restart, ({ schedule }) =>
       schedule
         ? summary(

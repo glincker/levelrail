@@ -10,6 +10,8 @@ func (rt *Router) registerAutoHostRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/expiry", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppExpiry))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/expiry", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetAppExpiry))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/expiry", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleClearAppExpiry))
+	mux.HandleFunc("GET /api/v1/apps/{name}/start-after", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppStartAfter))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/start-after", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetAppStartAfter))
 	mux.HandleFunc("GET /api/v1/apps/{name}/restart-schedule", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppRestartSchedule))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/restart-schedule", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetAppRestartSchedule))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/restart-schedule", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleClearAppRestartSchedule))

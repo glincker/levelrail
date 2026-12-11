@@ -211,6 +211,11 @@
           "items": { "type": "string", "minLength": 1 },
           "minItems": 1
         },
+        "startAfter": {
+          "description": "Apps or managed databases that must be ready before this service starts, for example database:main or app:api.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(app|database):[^: ,/]+$" }
+        },
         "restart": { "description": "Container restart policy: no, always, unless-stopped, on-failure or on-failure:N (N is accepted but ignored).", "type": "string" }
       }
     },

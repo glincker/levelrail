@@ -82,6 +82,7 @@ internal/secretsource 26
 internal/sourcecache 28
 internal/spec 226
 internal/spendcap 229
+internal/startorder 206
 internal/staticroutes 48
 internal/store 215
 internal/supplychain 32

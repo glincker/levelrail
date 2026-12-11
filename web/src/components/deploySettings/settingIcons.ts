@@ -25,6 +25,7 @@ import {
   SplitGlassIcon,
   TerminalGlassIcon,
   AlarmClockGlassIcon,
+  ListOrderedGlassIcon,
   WebhookGlassIcon,
   WorkflowGlassIcon,
 } from '@thesvg/ui-react'
@@ -52,6 +53,7 @@ export const SETTING_ICONS: Record<
   secretScan: KeyGlassIcon,
   imageRetention: ArchiveGlassIcon,
   appExpiry: ClockGlassIcon,
+  startAfter: ListOrderedGlassIcon,
   restartSchedule: AlarmClockGlassIcon,
   scheduled: CalendarClockGlassIcon,
   cancelSuperseded: ActivityGlassIcon,

@@ -68,7 +68,8 @@
     "ciDeploy": "CI-Deploy-Vertrauen",
     "ciTemplates": "CI-Pipeline-Dateien",
     "healthProbe": "Health-Probe",
-    "sleep": "Ruhezustand bei Leerlauf"
+    "sleep": "Ruhezustand bei Leerlauf",
+    "startAfter": "Start nach"
   },
   "chips": {
     "on": "An",

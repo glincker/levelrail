@@ -609,6 +609,8 @@ export function createResources(op: Bind) {
       getAppSchedule: op("handleGetAppSchedule"),
       /** Get App Sleep Requires `read`. GET /api/v1/apps/{name}/sleep */
       getAppSleep: op("handleGetAppSleep"),
+      /** Returns the apps and databases this app waits for, with their state. Requires `read`. GET /api/v1/apps/{name}/start-after */
+      getAppStartAfter: op("handleGetAppStartAfter"),
       /** Exposure: port, direct host port and its tagged firewall rule. Requires `read`. GET /api/v1/apps/{name}/urls */
       getAppURLs: op("handleGetAppURLs"),
       /** Get App Volume Move Requires `read`. GET /api/v1/apps/{name}/moves/{id} */
@@ -1255,6 +1257,8 @@ export function createResources(op: Bind) {
       setAppShares: op("handleSetAppShares"),
       /** Enables sleeping after idle_minutes without requests, or disables it with 0 (waking the app first if it is... Requires `deploy`. PUT /api/v1/apps/{name}/sleep */
       setAppSleep: op("handleSetAppSleep"),
+      /** Replaces what the app starts after; an empty list clears it and a cycle is refused. Requires `write`. PUT /api/v1/apps/{name}/start-after */
+      setAppStartAfter: op("handleSetAppStartAfter"),
       /** Object-storage attachment per app: AbilityWriteSensitive, it decides which bucket credentials the container... Requires `write:sensitive`. PUT /api/v1/apps/{name}/storage */
       setAppStorage: op("handleSetAppStorage"),
       /** One Vault-sourced env var declaration at a time (apps_vault_env.go): same AbilityWrite tier and "config wri... Requires `write`. PUT /api/v1/apps/{name}/vault-env/{key} */

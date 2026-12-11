@@ -866,6 +866,7 @@ var DispatchedVerbs = []string{
 	"stand-down",
 	"standalone",
 	"start",
+	"start-after",
 	"state",
 	"static-ips",
 	"static-sites",

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2768 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2770 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -573,6 +573,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/apps/{name}/split", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetSplitWeights", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/split/promote", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePromoteSplit", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/start", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStartApp", Description: "Starts a stopped app."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/start-after", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppStartAfter", Description: "Returns the apps and databases this app waits for, with their state."},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/start-after", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppStartAfter", Description: "Replaces what the app starts after; an empty list clears it and a cycle is refused."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/static-routes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetStaticRoutes", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/static-routes/lint", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleLintStaticRoutes", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/static-routes/test", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleTestStaticRoutes", Description: ""},

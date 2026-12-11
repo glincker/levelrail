@@ -67,7 +67,8 @@
     "ciDeploy": "CI デプロイの信頼設定",
     "ciTemplates": "CI パイプラインファイル",
     "healthProbe": "ヘルスプローブ",
-    "sleep": "アイドル時にスリープ"
+    "sleep": "アイドル時にスリープ",
+    "startAfter": "起動順序"
   },
   "chips": {
     "on": "オン",

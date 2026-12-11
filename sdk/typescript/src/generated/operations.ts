@@ -688,6 +688,8 @@ export const operations = {
   handleStopSplit: ["DELETE","/api/v1/apps/{name}/split",0,0],
   handlePromoteSplit: ["POST","/api/v1/apps/{name}/split/promote",1,0],
   StartAppPostapiv1appsnamestart: ["POST","/api/v1/apps/{name}/start",1,0],
+  handleGetAppStartAfter: ["GET","/api/v1/apps/{name}/start-after",0,0],
+  handleSetAppStartAfter: ["PUT","/api/v1/apps/{name}/start-after",1,0],
   handleGetStaticRoutes: ["GET","/api/v1/apps/{name}/static-routes",0,0],
   handleLintStaticRoutes: ["POST","/api/v1/apps/{name}/static-routes/lint",1,0],
   handleTestStaticRoutes: ["POST","/api/v1/apps/{name}/static-routes/test",1,0],

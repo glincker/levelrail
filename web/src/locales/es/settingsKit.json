@@ -69,7 +69,8 @@
     "ciDeploy": "Confianza de despliegue CI",
     "ciTemplates": "Archivos de pipeline CI",
     "healthProbe": "Sonda de salud",
-    "sleep": "Suspender sin actividad"
+    "sleep": "Suspender sin actividad",
+    "startAfter": "Iniciar después de"
   },
   "chips": {
     "on": "Activado",
