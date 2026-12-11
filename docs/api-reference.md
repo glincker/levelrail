@@ -3035,6 +3035,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/migration/adopt/folders | AbilityRoot | handleAdoptFolderScan |
 | POST | /api/v1/migration/adopt/folders/apply | AbilityRoot | handleAdoptFolderApply |
 | GET | /api/v1/agent-activity | AbilityRoot | handleListAgentActivity |
+| GET | /api/v1/logs/search | AbilityRead | handleSearchAllLogs |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

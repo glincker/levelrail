@@ -1712,6 +1712,7 @@ export const operations = {
   handleCreateSavedLogQuery: ["POST","/api/v1/logs/queries",1,0],
   handleUpdateSavedLogQuery: ["PUT","/api/v1/logs/queries/{id}",1,0],
   handleDeleteSavedLogQuery: ["DELETE","/api/v1/logs/queries/{id}",0,0],
+  handleSearchAllLogs: ["GET","/api/v1/logs/search",0,0],
   handleLogUsage: ["GET","/api/v1/logs/usage",0,0],
   handleListMailAliases: ["GET","/api/v1/mail/aliases",0,0],
   handleAddMailAlias: ["POST","/api/v1/mail/aliases",1,0],

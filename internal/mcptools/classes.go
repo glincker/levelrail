@@ -115,6 +115,7 @@ var toolTable = map[string]Meta{
 	"set_app_domains":                       {clsM, "domains", 0},
 	"get_app_logs":                          {clsR, "logs", unt},
 	"query_logs":                            {clsR, "logs", unt},
+	"search_all_logs":                       {clsR, "logs", unt},
 	"log_signatures":                        {clsR, "logs", unt},
 	"get_app_env":                           {clsR, "apps", 0},
 	"list_app_images":                       {clsR, "apps", 0},

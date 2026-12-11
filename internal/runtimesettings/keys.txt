@@ -1281,6 +1281,9 @@ telemetry.disk_budget_mb
 telemetry.disk_budget_warn_days
 telemetry.log_budget_mb
 telemetry.log_budget_warn_pct
+telemetry.log_search_all_max_apps
+telemetry.log_search_all_max_rows
+telemetry.log_search_all_max_window
 telemetry.logs_retention
 telemetry.metrics_retention
 telemetry.retention_batch_pause

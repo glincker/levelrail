@@ -34,7 +34,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | imports | 1 | 183 |
 | inbox | 1 | 50 |
 | loadbalancer | 9 | 1110 |
-| logs | 13 | 1478 |
+| logs | 14 | 1700 |
 | metrics | 11 | 836 |
 | migrate | 8 | 489 |
 | models | 16 | 1858 |
@@ -55,7 +55,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | teams | 2 | 88 |
 | templates | 2 | 118 |
 | webhooks | 1 | 124 |
-| **total** | **267** | **24629** |
+| **total** | **268** | **24851** |
 
 ## Default session (progressive disclosure)
 

@@ -1,0 +1,25 @@
+{
+  "title": "Pesquisar em todos os logs",
+  "queryLabel": "Texto da pesquisa",
+  "queryPlaceholder": "Pesquisar nos logs de todos os apps",
+  "levelLabel": "Nível mínimo",
+  "anyLevel": "Qualquer nível",
+  "rangeLabel": "Período",
+  "search": "Pesquisar",
+  "saveName": "Nome da pesquisa",
+  "save": "Salvar",
+  "deleteSaved": "Excluir a pesquisa salva {{name}}",
+  "errorTitle": "A pesquisa falhou",
+  "emptyTitle": "Nenhuma linha correspondente",
+  "emptyDescription": "Tente um período maior ou outra frase.",
+  "summary": "Mostrando {{shown}} de {{total}} linhas correspondentes em {{apps}} apps.",
+  "skipped": "Não foi possível pesquisar {{count}} apps.",
+  "delete": "Excluir",
+  "range": {
+    "15m": "Últimos 15 minutos",
+    "1h": "Última hora",
+    "6h": "Últimas 6 horas",
+    "24h": "Últimas 24 horas",
+    "7d": "Últimos 7 dias"
+  }
+}

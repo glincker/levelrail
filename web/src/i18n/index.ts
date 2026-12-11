@@ -21,6 +21,7 @@ export const NAMESPACES = [
   'dashboard',
   'recovery',
   'auditLog',
+  'logSearchAll',
   'schedules',
   'streams',
   'networkProxy',

@@ -155,6 +155,7 @@ describe('nav registry', () => {
     expect(extra.sort()).toEqual([
       'get-started',
       'integrations-aws-link',
+      'log-search',
       'schedules',
       'welcome',
     ])

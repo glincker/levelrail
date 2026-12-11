@@ -1,0 +1,25 @@
+{
+  "title": "搜索所有日志",
+  "queryLabel": "搜索文本",
+  "queryPlaceholder": "搜索所有应用的日志",
+  "levelLabel": "最低级别",
+  "anyLevel": "任何级别",
+  "rangeLabel": "时间范围",
+  "search": "搜索",
+  "saveName": "为此搜索命名",
+  "save": "保存",
+  "deleteSaved": "删除已保存的搜索 {{name}}",
+  "errorTitle": "搜索失败",
+  "emptyTitle": "没有匹配的行",
+  "emptyDescription": "请尝试更大的时间范围或其他短语。",
+  "summary": "在 {{apps}} 个应用中显示 {{shown}} / {{total}} 行匹配内容。",
+  "skipped": "有 {{count}} 个应用无法搜索。",
+  "delete": "删除",
+  "range": {
+    "15m": "最近 15 分钟",
+    "1h": "最近 1 小时",
+    "6h": "最近 6 小时",
+    "24h": "最近 24 小时",
+    "7d": "最近 7 天"
+  }
+}

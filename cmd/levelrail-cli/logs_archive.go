@@ -26,6 +26,7 @@ func logsUsage(prog string) string {
   %[1]s logs fetch --target ID --key KEY [--out FILE]   download one archived object (gzip NDJSON)
   %[1]s logs query <app> [--level L] [--since 30m] [--deploy ID] [--text T] [--max-lines N]   capped excerpt of the newest matching lines
   %[1]s logs search <app> [--q T] [--level L] [--container ID] [--stream S] [--field k=v]... [--since 1h] [--limit N]   full text and structured field search
+  %[1]s logs find [--q T] [--level L] [--app A]... [--since 1h] [--limit N]   one search across every app you can read
   %[1]s logs failure <app>                     last 200 lines of the crashlooping container or the failed deploy
   %[1]s logs access [--app A] [--status 5xx] [--path /p] [--q T] [--since 1h]   search recent HTTP requests at the edge
   %[1]s logs signatures <app> [--since 24h] [--new]   top clusters of similar error lines
@@ -64,6 +65,8 @@ func runLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAPICmd(prog, logsQueryCommand(lookupEnv), rest, stdout, stderr, lookupEnv)
 	case "search":
 		return runAPICmd(prog, logsSearchCommand(), rest, stdout, stderr, lookupEnv)
+	case "find":
+		return runAPICmd(prog, logsFindCommand(), rest, stdout, stderr, lookupEnv)
 	case "failure":
 		return runAPICmd(prog, logsFailureCommand(), rest, stdout, stderr, lookupEnv)
 	case "access":

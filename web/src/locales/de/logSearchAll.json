@@ -1,0 +1,25 @@
+{
+  "title": "Alle Logs durchsuchen",
+  "queryLabel": "Suchtext",
+  "queryPlaceholder": "Logs aller Apps durchsuchen",
+  "levelLabel": "Mindeststufe",
+  "anyLevel": "Jede Stufe",
+  "rangeLabel": "Zeitraum",
+  "search": "Suchen",
+  "saveName": "Suche benennen",
+  "save": "Speichern",
+  "deleteSaved": "Gespeicherte Suche {{name}} löschen",
+  "errorTitle": "Suche fehlgeschlagen",
+  "emptyTitle": "Keine passenden Zeilen",
+  "emptyDescription": "Versuche einen größeren Zeitraum oder eine andere Phrase.",
+  "summary": "{{shown}} von {{total}} passenden Zeilen in {{apps}} Apps.",
+  "skipped": "{{count}} Apps konnten nicht durchsucht werden.",
+  "delete": "Löschen",
+  "range": {
+    "15m": "Letzte 15 Minuten",
+    "1h": "Letzte Stunde",
+    "6h": "Letzte 6 Stunden",
+    "24h": "Letzte 24 Stunden",
+    "7d": "Letzte 7 Tage"
+  }
+}

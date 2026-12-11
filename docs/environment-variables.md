@@ -1197,6 +1197,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_TELEMETRY_DISK_BUDGET_WARN_DAYS` | [`telemetry.disk_budget_warn_days`](/runtime-settings#observability) | `7` |
 | `APP_LOG_BUDGET_MB` | [`telemetry.log_budget_mb`](/runtime-settings#observability) | `1024` |
 | `APP_LOG_BUDGET_WARN_PCT` | [`telemetry.log_budget_warn_pct`](/runtime-settings#observability) | `90` |
+| `APP_LOG_SEARCH_ALL_MAX_APPS` | [`telemetry.log_search_all_max_apps`](/runtime-settings#observability) | `200` |
+| `APP_LOG_SEARCH_ALL_MAX_ROWS` | [`telemetry.log_search_all_max_rows`](/runtime-settings#observability) | `500` |
+| `APP_LOG_SEARCH_ALL_MAX_WINDOW` | [`telemetry.log_search_all_max_window`](/runtime-settings#observability) | `168h` |
 | `APP_LOGS_RETENTION` | [`telemetry.logs_retention`](/runtime-settings#observability) | `360h` |
 | `APP_METRICS_RETENTION` | [`telemetry.metrics_retention`](/runtime-settings#observability) | `360h` |
 | `APP_RETENTION_BATCH_PAUSE` | [`telemetry.retention_batch_pause`](/runtime-settings#observability) | `50ms` |

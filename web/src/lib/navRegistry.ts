@@ -435,6 +435,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'log-search',
+    path: '/log-search',
+    area: 'automation',
+    titleKey: 'logSearchAll:title',
+    icon: 'FileSearch',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+  },
+  {
     id: 'alerts',
     path: '/alerts',
     area: 'automation',

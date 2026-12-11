@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2806 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2807 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1925,6 +1925,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/logs/queries", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateSavedLogQuery", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/logs/queries/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteSavedLogQuery", Description: ""},
 	{Method: "PUT", Path: "/api/v1/logs/queries/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleUpdateSavedLogQuery", Description: ""},
+	{Method: "GET", Path: "/api/v1/logs/search", Ability: "AbilityRead", Group: "Other", Handler: "handleSearchAllLogs", Description: "Searches the log lines of every app the caller can read over one time range and returns the newest matches across apps, each tagged with its app."},
 	{Method: "GET", Path: "/api/v1/logs/usage", Ability: "AbilityRead", Group: "Other", Handler: "handleLogUsage", Description: ""},
 	{Method: "GET", Path: "/api/v1/mail/aliases", Ability: "AbilityRead", Group: "Other", Handler: "handleListMailAliases", Description: ""},
 	{Method: "POST", Path: "/api/v1/mail/aliases", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleAddMailAlias", Description: ""},
