@@ -839,7 +839,7 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		}
 	}
 
-	return fetchAndPrintCreatedApp(ctx, client, created.Name, prog, plan.Build == nil, stdout, stderr, of)
+	return fetchAndPrintCreatedApp(ctx, client, created.Name, prog, createPlanStopped(plan), stdout, stderr, of)
 }
 
 // validatePlanVolumes rejects bind mounts, which the volumes endpoint cannot take. Compose deploys carry them.
@@ -927,6 +927,11 @@ func runAppsCreateStatic(ctx context.Context, client *Client, plan *deploySpecCr
 		return exitAPIError
 	}
 	return exitOK
+}
+
+// createPlanStopped is true only when nothing will run: a real image starts as soon as the app exists, so only a pending placeholder waits for a deploy.
+func createPlanStopped(plan createPlan) bool {
+	return plan.Build == nil && spec.IsPendingImage(plan.CreateBody.Image)
 }
 
 // fetchAndPrintCreatedApp re-fetches name's now-final state and prints

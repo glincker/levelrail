@@ -389,7 +389,27 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if mode == ModeDryRun && len(rep.Findings) > 0 {
 		return result(reconcile.ConditionTrue, "DryRun", fmt.Sprintf("%d orphan(s) found, none removed", len(rep.Findings))), nil
 	}
+	if n, at := pendingGrace(rep); n > 0 {
+		return result(reconcile.ConditionTrue, "GracePending", fmt.Sprintf("%d orphan(s) waiting out the grace period, first removal after %s", n, at.UTC().Format(time.RFC3339))), nil
+	}
 	return result(reconcile.ConditionTrue, "Converged", ""), nil
+}
+
+// pendingGrace counts reapable orphans still inside their grace period and
+// returns the earliest time one becomes due, so Converged never hides a leftover.
+func pendingGrace(rep Report) (int, time.Time) {
+	var n int
+	var first time.Time
+	for _, f := range rep.Findings {
+		if f.Due || !f.Reapable() || f.ReapAfter == nil {
+			continue
+		}
+		n++
+		if first.IsZero() || f.ReapAfter.Before(first) {
+			first = *f.ReapAfter
+		}
+	}
+	return n, first
 }
 
 func result(s reconcile.ConditionStatus, reason, msg string) reconcile.Result {

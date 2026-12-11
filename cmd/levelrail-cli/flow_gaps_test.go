@@ -172,7 +172,7 @@ func TestRun_AppsDeploy_WaitFlagPointsToDeploysWait(t *testing.T) {
 	}
 }
 
-func TestRun_AppsCreate_ImageSaysStoppedUntilDeployed(t *testing.T) {
+func TestRun_AppsCreate_ImageDoesNotClaimStopped(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method == http.MethodPost {
@@ -182,7 +182,7 @@ func TestRun_AppsCreate_ImageSaysStoppedUntilDeployed(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	_, stderr := runCLIExpectOK(t, []string{"apps", "create", "--name", "web", "--image", "nginx:1", "--port", "80", "--api-url", srv.URL})
-	if !strings.Contains(stderr, "stays stopped until it is deployed") || !strings.Contains(stderr, "apps deploy web --image IMAGE") {
-		t.Errorf("stderr = %q, want the stopped note and deploy command", stderr)
+	if strings.Contains(stderr, "stays stopped") {
+		t.Errorf("stderr = %q, an existing image starts on create so no stopped note belongs here", stderr)
 	}
 }

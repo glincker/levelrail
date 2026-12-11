@@ -407,3 +407,36 @@ func TestReapStaleCertificates(t *testing.T) {
 		t.Fatalf("keys left = %d, want the live and wildcard certificates untouched", len(certs.keys))
 	}
 }
+
+// An app that vanished from the database (restore rollback) leaves a labeled container behind:
+// the pass must say it is waiting, then remove it after the grace period and nothing else.
+func TestControllerReapsGoneAppAfterGraceAndSparesOthers(t *testing.T) {
+	ctx := context.Background()
+	db := storetest.Open(t)
+	kept := seedService(t, db, "web")
+	foreign := ours(application.ContainerName("other", "img:v1", ""))
+	foreign.Labels = map[string]string{spec.InstanceLabelKey: "inst-2"}
+	plain := docker.ContainerState{ID: "id-plain", Name: application.ContainerName("plain", "img:v1", "")}
+	gone := ours(application.ContainerName("lrmx-app2", "img:v1", ""))
+	rt := &fakeRuntime{containers: []docker.ContainerState{ours(application.ContainerName("web", application.NameImage(kept), "")), gone, foreign, plain}}
+	now := time.Now()
+	cfg := DefaultConfig()
+	cfg.Interval = 0
+	c := NewController(newReaper(t, db, rt, nil, &now, cfg))
+
+	res, err := c.Reconcile(ctx)
+	if err != nil || res.Conditions[0].Reason != "GracePending" {
+		t.Fatalf("first pass reason=%q err=%v, want GracePending", res.Conditions[0].Reason, err)
+	}
+	now = now.Add(cfg.Grace + time.Second)
+	if _, err = c.Reconcile(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if len(rt.removed) != 1 || rt.removed[0] != gone.ID {
+		t.Fatalf("removed=%v, want only %s", rt.removed, gone.ID)
+	}
+	rt.containers = []docker.ContainerState{rt.containers[0], foreign, plain}
+	if res, _ = c.Reconcile(ctx); res.Conditions[0].Reason != "Converged" {
+		t.Fatalf("reason=%q, want Converged once only foreign and unlabeled remain", res.Conditions[0].Reason)
+	}
+}
