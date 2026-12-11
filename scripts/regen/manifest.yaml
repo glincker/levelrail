@@ -219,7 +219,7 @@ entries:
     run: ["node", "scripts/gen-versions-table.mjs"]
     needs: [node]
     inputs: ["CHANGELOG.md", "scripts/gen-versions-table.mjs"]
-    outputs: ["VERSIONING.md"]
+    outputs: [".github/VERSIONING.md"]
     deterministic: content
     note: also run by the release PR workflow
 

@@ -36,7 +36,7 @@ export function splice(doc, table) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const cl = process.env.VERSIONS_CHANGELOG ?? 'CHANGELOG.md'
-  const target = process.env.VERSIONS_TARGET ?? 'VERSIONING.md'
+  const target = process.env.VERSIONS_TARGET ?? '.github/VERSIONING.md'
   const repo = process.env.VERSIONS_REPO ?? 'glincker/levelrail'
   const table = renderTable(parseReleases(fs.readFileSync(cl, 'utf8')), repo)
   fs.writeFileSync(target, splice(fs.readFileSync(target, 'utf8'), table))

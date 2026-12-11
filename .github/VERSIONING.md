@@ -22,18 +22,18 @@ The release takes the highest bump among its commits. `Release-As:` is a repair 
 
 The stable surface is the HTTP API, CLI flags and exit codes, stable IaC fields, config keys, the Terraform provider and SDK contracts, and migrations that need operator action. Adding a field, route, flag or variable is not breaking. Removing or renaming one, or changing its meaning, is.
 
-- **HTTP API (v1 and v2):** routes, request and response fields and status codes. Removing or renaming one is breaking. See the [API reference](docs/api-reference.md).
-- **CLI:** command names, flag names, exit codes and `--json` fields. See the [CLI reference](docs/cli-reference.md).
-- **Terraform provider:** resource and attribute names and meaning. The provider is built from source today and has no separate release number. See [Terraform provider](docs/terraform-provider.md).
-- **Agent protocol:** the agent reports its version when it connects, and `APP_AGENT_MIN_VERSION` flags older agents. No wire compatibility promise is documented. See [Multi-node](docs/node-security-and-upkeep.md#agent-version).
-- **Database schema:** migrations after the baseline must be additive, enforced by `go test ./internal/store`. The SQLite schema itself is internal, use the API. See [Upgrade compatibility](docs/upgrade-compatibility.md).
-- **Config:** documented `APP_*` variables. See [Environment variables](docs/environment-variables.md).
+- **HTTP API (v1 and v2):** routes, request and response fields and status codes. Removing or renaming one is breaking. See the [API reference](../docs/api-reference.md).
+- **CLI:** command names, flag names, exit codes and `--json` fields. See the [CLI reference](../docs/cli-reference.md).
+- **Terraform provider:** resource and attribute names and meaning. The provider is built from source today and has no separate release number. See [Terraform provider](../docs/terraform-provider.md).
+- **Agent protocol:** the agent reports its version when it connects, and `APP_AGENT_MIN_VERSION` flags older agents. No wire compatibility promise is documented. See [Multi-node](../docs/node-security-and-upkeep.md#agent-version).
+- **Database schema:** migrations after the baseline must be additive, enforced by `go test ./internal/store`. The SQLite schema itself is internal, use the API. See [Upgrade compatibility](../docs/upgrade-compatibility.md).
+- **Config:** documented `APP_*` variables. See [Environment variables](../docs/environment-variables.md).
 
-Beta and experimental features are outside these promises. See [Feature status](docs/feature-status.md) and [Experimental features](docs/experimental-features.md).
+Beta and experimental features are outside these promises. See [Feature status](../docs/feature-status.md) and [Experimental features](../docs/experimental-features.md).
 
 ## Support window
 
-The [support policy](docs/support-policy.md) is a draft and is not in force. It proposes security fixes for the latest minor, high and critical fixes for the previous minor, and a deprecation window of at least two minor releases. Until it is confirmed, treat the latest release as the only supported one. The tracker below leaves the status column blank for versions the policy does not classify.
+The [support policy](../docs/support-policy.md) is a draft and is not in force. It proposes security fixes for the latest minor, high and critical fixes for the previous minor, and a deprecation window of at least two minor releases. Until it is confirmed, treat the latest release as the only supported one. The tracker below leaves the status column blank for versions the policy does not classify.
 
 ## Upgrading and rolling back
 
@@ -41,7 +41,7 @@ The [support policy](docs/support-policy.md) is a draft and is not in force. It 
 - Every upgrade takes a restore point first. A failed health check restores the old binary and, when the schema changed, the old database.
 - A binary older than the database schema refuses to start and leaves the database unchanged. A downgrade through `self-upgrade --to` is refused.
 
-Pages: [Upgrade safely](docs/upgrade-safely.md), [Upgrade compatibility](docs/upgrade-compatibility.md), [Upgrade history](docs/upgrade-history.md), [Rollback](docs/rollback.md).
+Pages: [Upgrade safely](../docs/upgrade-safely.md), [Upgrade compatibility](../docs/upgrade-compatibility.md), [Upgrade history](../docs/upgrade-history.md), [Rollback](../docs/rollback.md).
 
 ## Components
 

@@ -35,7 +35,7 @@ forum on the [GLINR Discord](https://discord.gg/Ar5pcaZB99).
 ## Contributor terms
 
 By opening a pull request you confirm that you wrote the change or have the
-right to submit it, and you agree to the [contributor terms](../CLA.md): your
+right to submit it, and you agree to the [contributor terms](CLA.md): your
 contribution is licensed under the Apache License 2.0, and you also grant
 GLINR Studios the right to relicense it in future releases. You keep your
 copyright. If you cannot agree to this, say so in the PR before it is reviewed.

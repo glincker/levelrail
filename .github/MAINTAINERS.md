@@ -1,6 +1,6 @@
 # Maintainers
 
-Levelrail currently has one maintainer. The owner of every path is set in [.github/CODEOWNERS](.github/CODEOWNERS).
+Levelrail currently has one maintainer. The owner of every path is set in [.github/CODEOWNERS](CODEOWNERS).
 
 | Name | GitHub | Role |
 | --- | --- | --- |

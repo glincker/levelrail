@@ -1,12 +1,12 @@
 # Governance
 
-Levelrail is a single maintainer-led open source project under the Apache License 2.0 (see [LICENSE](LICENSE)).
+Levelrail is a single maintainer-led open source project under the Apache License 2.0 (see [LICENSE](../LICENSE)).
 
 ## How decisions are made
 
-- The maintainer decides scope, releases and architecture. Architecture decisions are recorded in [adr/](adr/), and a locked decision is changed only by a new ADR.
+- The maintainer decides scope, releases and architecture. Architecture decisions are recorded in [adr/](../adr/), and a locked decision is changed only by a new ADR.
 - Bug reports, feature requests and design questions are discussed in GitHub issues and [Discussions](https://github.com/glincker/levelrail/discussions). Public discussion is open to everyone.
-- Security reports follow [.github/SECURITY.md](.github/SECURITY.md) and are never discussed in public first.
+- Security reports follow [.github/SECURITY.md](SECURITY.md) and are never discussed in public first.
 
 ## Becoming a maintainer
 

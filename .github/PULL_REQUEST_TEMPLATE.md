@@ -73,4 +73,4 @@
 ## Rollback
 
 <!-- How to undo: revert, flag off, setting back, data caveats. -->
-- [ ] I agree to the [contributor terms](../CLA.md)
+- [ ] I agree to the [contributor terms](CLA.md)
