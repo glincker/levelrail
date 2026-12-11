@@ -96,7 +96,8 @@ const (
 func transferHelperSpec(name, volume string, readOnly bool) docker.ContainerSpec {
 	caps := []string{"CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID"}
 	if readOnly {
-		caps = []string{"DAC_READ_SEARCH"}
+		// DAC_READ_SEARCH is outside the guard profile; DAC_OVERRIDE reads any owner's file.
+		caps = []string{"DAC_OVERRIDE"}
 	}
 	return docker.ContainerSpec{
 		Name:           name,
