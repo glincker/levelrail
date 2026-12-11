@@ -92,7 +92,10 @@
     "enableConsequence2": "Les agents des autres nodes se connectent à ce control plane via le mesh.",
     "enableConsequence3": "Les apps et bases de données reçoivent des adresses internes joignables d'un serveur à l'autre.",
     "disableConsequence1": "Les apps et bases de données des autres serveurs perdent leurs adresses internes inter-serveurs.",
-    "disableConsequence2": "Tout ce qui se trouve sur ce serveur continue de fonctionner localement."
+    "disableConsequence2": "Tout ce qui se trouve sur ce serveur continue de fonctionner localement.",
+    "agentHost": "Adresse de connexion des agents",
+    "agentHostSave": "Enregistrer l’adresse",
+    "agentHostHint": "Nom d’hôte ou IP publique de ce serveur, sans port. Appliqué immédiatement. Laissez vide pour utiliser la valeur par défaut."
   },
   "banner": {
     "diagram": {

@@ -39,6 +39,8 @@ A create with no `node_id` fails with `409` and lists each node's shortfall, for
 
 If no node is registered, or every node is cordoned or offline, the create still falls back to the local node as before.
 
+Without mesh networking the control plane server has no node entry, so it is kept as a fallback: when no registered node can take a create or a drain with no target, it is used if the workload's selector, rules and size allow it there. A create or drain fails only when the control plane server cannot take it either. GPU apps are placed by [GPU scheduling](/ai-models#gpu-scheduling).
+
 ## The overcommit policy
 
 Operator settings on the control plane, read at start:

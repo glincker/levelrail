@@ -110,6 +110,12 @@ func (rt *Router) evacuationCandidates(ctx context.Context, lost func(placement.
 	return cands, nil
 }
 
+// controlHostCandidates is the control plane host alone; it has no row of its own only without the mesh.
+func (rt *Router) controlHostCandidates(ctx context.Context) ([]placement.Candidate, error) {
+	cands, err := rt.evacuationCandidates(ctx, func(placement.Candidate) bool { return true })
+	return slices.DeleteFunc(cands, func(c placement.Candidate) bool { return c.ID != controlHostID }), err
+}
+
 // controlHostCanTake applies the resource's selector, rules and size to the control plane host alone.
 func (rt *Router) controlHostCanTake(ctx context.Context, kind, name, from string) bool {
 	if rt.localNodeID != "" || from == "" {
@@ -124,11 +130,10 @@ func (rt *Router) controlHostCanTake(ctx context.Context, kind, name, from strin
 			return false
 		}
 	}
-	cands, err := rt.evacuationCandidates(ctx, func(placement.Candidate) bool { return true })
+	cands, err := rt.controlHostCandidates(ctx)
 	if err != nil {
 		return false
 	}
-	cands = slices.DeleteFunc(cands, func(c placement.Candidate) bool { return c.ID != controlHostID })
 	sel, err := rt.selectorFor(ctx, kind, name)
 	if err != nil {
 		return false

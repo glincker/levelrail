@@ -92,7 +92,10 @@
     "enableConsequence2": "Los agentes de otros nodos se conectan a este plano de control por la malla.",
     "enableConsequence3": "Las aplicaciones y bases de datos reciben direcciones internas accesibles entre servidores.",
     "disableConsequence1": "Las aplicaciones y bases de datos de otros servidores pierden sus direcciones internas entre servidores.",
-    "disableConsequence2": "Todo lo que hay en este servidor sigue funcionando localmente."
+    "disableConsequence2": "Todo lo que hay en este servidor sigue funcionando localmente.",
+    "agentHost": "Dirección a la que se conectan los agentes",
+    "agentHostSave": "Guardar dirección",
+    "agentHostHint": "Nombre de host o IP pública de este servidor, sin puerto. Se aplica de inmediato. Déjalo vacío para usar el valor predeterminado."
   },
   "banner": {
     "diagram": {

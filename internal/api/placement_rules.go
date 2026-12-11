@@ -85,6 +85,9 @@ func (rt *Router) withWorkloads(ctx context.Context, rules placementRules, exclu
 		if node == "" {
 			node = rt.localNodeID
 		}
+		if node == "" {
+			node = controlHostID
+		}
 		l := make(map[string]string, len(labels[s.Name])+1)
 		for k, v := range labels[s.Name] {
 			l[k] = v

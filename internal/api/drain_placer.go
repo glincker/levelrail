@@ -96,6 +96,9 @@ func (p *drainPlacer) next(ctx context.Context, claim *gpu.Claim, ref drainRef) 
 	}
 	d, err := core.PlanDrain(ctx, ref.kind, ref.name, cands, req)
 	if err != nil {
+		if !errors.Is(err, core.ErrPaused) && p.rt.controlHostCanTake(ctx, ref.kind, ref.name, p.fromID) {
+			return "", nil
+		}
 		if errors.Is(err, core.ErrPaused) || d.CapacityBlocked() {
 			return "", err
 		}

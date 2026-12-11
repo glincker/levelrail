@@ -287,6 +287,7 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// successful deploy and drops env values, the diff shown before a
 	// deploy. AbilityRead, same sensitivity as the deploy-attempts list.
 	mux.HandleFunc("GET /api/v1/apps/{name}/deploys/compare", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleCompareDeploys))
+	mux.HandleFunc("GET /api/v1/apps/{name}/deploys/bisect", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleDeployBisect))
 	// Release notes (release_notes.go): the commits between two deploys,
 	// grouped by conventional-commit type, plus a markdown rendering.
 	mux.HandleFunc("GET /api/v1/apps/{name}/deploys/release-notes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleReleaseNotes))

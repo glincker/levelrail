@@ -194,6 +194,7 @@ import type costIdle from '../locales/en/costIdle.json'
 import type resources from '../locales/en/resources.json'
 import type deployDetail from '../locales/en/deployDetail.json'
 import type staticRoutes from '../locales/en/staticRoutes.json'
+import type deployBisect from '../locales/en/deployBisect.json'
 import type deployTimeline from '../locales/en/deployTimeline.json'
 import type hub from '../locales/en/hub.json'
 import type deployEvents from '../locales/en/deployEvents.json'
@@ -394,6 +395,7 @@ declare module 'i18next' {
       costs: typeof costs
       costIdle: typeof costIdle
       resources: typeof resources
+      deployBisect: typeof deployBisect
       deployTimeline: typeof deployTimeline
       hub: typeof hub
       deployEvents: typeof deployEvents

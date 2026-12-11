@@ -57,9 +57,29 @@ func (rt *Router) autoPlaceNode(ctx context.Context, preferLocalIngress bool, ne
 	case errors.Is(err, core.ErrPaused):
 		return "", nil, err
 	case d.CapacityBlocked():
+		if hd, ok := rt.controlHostCreateFallback(ctx, req, rules); ok {
+			return "", &hd, nil
+		}
 		return "", &d, err
 	}
 	return "", nil, nil
+}
+
+// controlHostCreateFallback places a create no registered node has room for on the control plane host.
+func (rt *Router) controlHostCreateFallback(ctx context.Context, req placement.Request, rules placementRules) (placement.Decision, bool) {
+	if rt.localNodeID != "" {
+		return placement.Decision{}, false
+	}
+	cands, err := rt.controlHostCandidates(ctx)
+	if err != nil {
+		return placement.Decision{}, false
+	}
+	if cands, err = rt.withWorkloads(ctx, rules, "", cands); err != nil {
+		return placement.Decision{}, false
+	}
+	d, err := core.Spread(ctx, cands, req)
+	d.NodeID = ""
+	return d, err == nil
 }
 
 // nodeIDKeyPresent reports whether body's top-level JSON object includes
