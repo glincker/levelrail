@@ -559,10 +559,11 @@ func (db *DB) ListGitSourcesByConnection(ctx context.Context, connectionID strin
 // RelinkOrphanedGitSources points sources whose recorded connection no
 // longer exists, and whose repository is on host, at connectionID. It
 // returns how many sources it moved.
+// Team scoped sources are skipped so a new connection's token never reaches them.
 func (db *DB) RelinkOrphanedGitSources(ctx context.Context, host, connectionID string) (int, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT s.service_name, s.repo_url FROM service_git_sources s
-		WHERE s.connection_id != '' AND NOT EXISTS (SELECT 1 FROM git_provider_connections c WHERE c.id = s.connection_id)`)
+		WHERE s.connection_id != '' AND s.app_auth != 0 AND NOT EXISTS (SELECT 1 FROM git_provider_connections c WHERE c.id = s.connection_id)`)
 	if err != nil {
 		return 0, fmt.Errorf("store: find orphaned git sources: %w", err)
 	}

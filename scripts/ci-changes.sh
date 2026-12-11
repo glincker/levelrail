@@ -82,6 +82,10 @@ for f in "${files[@]}"; do
 		go=true go_full=true lint=all dep_full=true
 		reasons+=("import graph can't scope: $f")
 		;;
+	coreapi/go.mod | coreapi/go.sum)
+		go=true go_full=true dep_full=true
+		reasons+=("import graph can't scope: $f")
+		;;
 	kit/go.mod | kit/go.sum)
 		go=true go_full=true kit=true dep_full=true
 		reasons+=("import graph can't scope: $f")

@@ -78,6 +78,10 @@ func (rt *Router) planStaticGit(w http.ResponseWriter, r *http.Request, name str
 		writeError(w, http.StatusNotImplemented, "git sources are not configured on this control plane (no master key set)")
 		return nil, false
 	}
+	if g.AccountID != "" && !gitHubAppTokenAllowed(r.Context()) {
+		writeError(w, http.StatusForbidden, gitConnAdminOnly)
+		return nil, false
+	}
 	if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "app not found"), appRef(name)) {
 		return nil, false
 	}

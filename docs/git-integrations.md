@@ -289,7 +289,7 @@ For an app that already exists, `levelrail-cli apps git-source get|set|delete <n
 
 ### Validate access
 
-The git source card has a **Validate access** button (CLI: `levelrail-cli apps git-source validate <name>`). It reads the app's branch with the credential a deploy would use (a stored deploy token, else the connected GitHub App) and reports a typed fix: no credential for a private repo, a rejected or expired token, a token that cannot see the repository, a missing branch, or an unreachable host. Each provider settings page has the same button for the connection itself (`levelrail-cli git-providers validate <provider>`). Installation tokens minted from the GitHub App are registered with the secret masker, so they never appear in logs or stored output.
+The git source card has a **Validate access** button (CLI: `levelrail-cli apps git-source validate <name>`). It reads the app's branch with the credential a deploy would use (a stored deploy token, else the git connection the repository was picked from, else the connected GitHub App) and reports a typed fix: no credential for a private repo, a rejected or expired token, a token that cannot see the repository, a missing branch, or an unreachable host. Each provider settings page has the same button for the connection itself (`levelrail-cli git-providers validate <provider>`). Installation tokens minted from the GitHub App are registered with the secret masker, so they never appear in logs or stored output.
 
 ## Deploy triggers: push or release
 
@@ -706,9 +706,9 @@ The `root` tier covers routes that read or write credential material itself, the
 Bitbucket's `repo:push` payload marks each change as a branch or a tag, but the webhook parser discards that and always treats the change as a branch. A Bitbucket tag push is therefore never recognized, so `release` mode never deploys from Bitbucket. This fails closed: a tag push simply does not deploy.
 
 </Accordion>
-<Accordion title="Private GitLab, Bitbucket, and Gitea repositories need a deploy token">
+<Accordion title="Private repositories picked from a connection use that connection's token">
 
-`use-as-source` connects the repository and registers the webhook, but does not carry the OAuth token forward as the git source's deploy token. A private repository only builds once you paste a personal access token into the app's git source card. GitHub does not have this gap, because its installation token is minted fresh on every call. Likewise `can_auth_clone` in `GET /api/v1/git-providers` is true only for GitHub.
+An app connected with `use-as-source` clones and polls with the connection's token, so no deploy token is needed and `has_token` stays false. The token is sent only to the connection's own host. A stored deploy token still takes precedence. A repository pasted by URL needs its own deploy token.
 
 </Accordion>
 <Accordion title="GitHub Enterprise Server is not tested against a live instance">

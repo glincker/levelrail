@@ -1,6 +1,6 @@
 <!-- translated-from: README.md blob:48baeaaf4b63571f3d96167d750b7fb17b73c1af lang:zh-Hans -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="GLINR Studios 出品的 Levelrail" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="GLINR Studios 出品的 Levelrail" height="72"></picture></a></p>
 <h3>Levelrail：开源自托管 PaaS，Vercel 和 Coolify 的替代方案</h3>
 <p><strong>在你自己的服务器上拥有自己的云：一次 git push 即可发布应用、数据库和 AI 工具。</strong><br>
 免费 HTTPS、托管数据库、预览环境、回滚，以及 660+ 个一键应用，全部在一个 Go 二进制文件中。</p>
@@ -27,7 +27,7 @@
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail：你的服务器，你自己的云。网站、应用和数据库都运行在你自己的服务器上" width="720"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail：你的服务器，你自己的云。网站、应用和数据库都运行在你自己的服务器上" width="720"></a></p>
 
 <p><b>在 Linux 上安装服务器</b>，或<a href="https://demo.levelrail.com">试用在线演示</a>：</p>
 ```sh
@@ -40,20 +40,20 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 ## 仪表盘速览
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/carousel-dark.webp"><img src="../../docs/assets/readme/carousel-light.webp" alt="Levelrail 仪表盘导览：仪表盘、实时部署日志、数据库、分支、SQL 控制台和结构图" width="680"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Levelrail 仪表盘导览：仪表盘、实时部署日志、数据库、分支、SQL 控制台和结构图" width="680"></picture></p>
 
 <table>
   <tr>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="../../docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Levelrail 仪表盘：从任何来源部署" width="100%"></picture></a><br />
+      <a href="../../docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Levelrail 仪表盘：从任何来源部署" width="100%"></picture></a><br />
       <strong>从任何来源部署</strong><br />仓库、模板、镜像或文件夹。
     </td>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-app-metrics-dark.webp"><img src="../../docs/assets/readme/gallery-app-metrics-light.webp" alt="Levelrail 仪表盘：内置实时指标" width="100%"></picture></a><br />
+      <a href="../../docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-app-metrics-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-app-metrics-light.webp" alt="Levelrail 仪表盘：内置实时指标" width="100%"></picture></a><br />
       <strong>内置实时指标</strong><br />CPU、内存、网络和磁盘，并标注部署时间点。
     </td>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-domains-list-dark.webp"><img src="../../docs/assets/readme/gallery-domains-list-light.webp" alt="Levelrail 仪表盘：带 HTTPS 的域名" width="100%"></picture></a><br />
+      <a href="../../docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-domains-list-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-domains-list-light.webp" alt="Levelrail 仪表盘：带 HTTPS 的域名" width="100%"></picture></a><br />
       <strong>带 HTTPS 的域名</strong><br />证书自动为你签发和续期。
     </td>
   </tr>
@@ -64,7 +64,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail 是属于你自己的自托管平台，用于运行应用、数据库、AI 工具和域名。</strong><br />
 把它安装到你的服务器上，执行 <code>git push</code> 或选择一个一键应用，它就能通过 HTTPS 上线。一个开源的 Go 二进制文件（Apache 2.0），可通过仪表盘、CLI、API、Terraform 或 MCP 操作。</p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme-stats-zh-Hans-dark.svg"><img src="../../docs/assets/readme-stats-zh-Hans-light.svg" alt="660+ 个一键应用、13 种数据库引擎、259 个 MCP 工具、空闲时 223 MB 内存、1.2 秒从休眠中唤醒、每席位 $0" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-zh-Hans-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-zh-Hans-light.svg" alt="660+ 个一键应用、13 种数据库引擎、259 个 MCP 工具、空闲时 223 MB 内存、1.2 秒从休眠中唤醒、每席位 $0" width="100%"></picture>
 
 <table>
   <tr>
@@ -266,7 +266,7 @@ sudo sh install.sh
 
 <table>
   <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-branches.png"><img src="../../docs/assets/screenshots/database-branches-light.png" alt="带数据脱敏规则的 Postgres 数据库分支" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-branches.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-branches-light.png" alt="带数据脱敏规则的 Postgres 数据库分支" width="100%"></picture></a></td>
     <td width="40%" align="center">
       <h3>每个拉取请求一份数据库副本</h3>
       <p>为你的 Postgres 创建分支，对邮箱和姓名脱敏，用形态真实的数据做测试，用完即丢。</p>
@@ -279,10 +279,10 @@ sudo sh install.sh
       <p>每一步都有计时，密钥会被扫描，最后一个可用镜像保持固定以便回滚。</p>
       <a href="../../docs/deploy-safety.md">查看安全部署</a>
     </td>
-    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/deploy-live-log.png"><img src="../../docs/assets/screenshots/deploy-live-log-light.png" alt="部署日志显示应用在 39 秒内上线，并带有回滚按钮" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/deploy-live-log.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/deploy-live-log-light.png" alt="部署日志显示应用在 39 秒内上线，并带有回滚按钮" width="100%"></picture></a></td>
   </tr>
   <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-schema-map.png"><img src="../../docs/assets/screenshots/database-schema-map-light.png" alt="数据库表及其关系的可视化结构图" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-schema-map.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-schema-map-light.png" alt="数据库表及其关系的可视化结构图" width="100%"></picture></a></td>
     <td width="40%" align="center">
       <h3>你的数据库，有图可看、可直接查询</h3>
       <p>结构图和 SQL 编辑器就在同一个仪表盘里，无需安装额外工具。</p>

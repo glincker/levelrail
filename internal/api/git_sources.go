@@ -799,6 +799,12 @@ func (rt *Router) connectGitSource(ctx context.Context, name string, p connectGi
 	if triggerMode == "" {
 		triggerMode = spec.TriggerModePush
 	}
+	// A team scoped repoint must not carry the connection's credential to another repository.
+	if !creating && prev != nil && prev.ConnectionID != "" && rt.gitConns != nil && !gitHubAppTokenAllowed(ctx) && !sameRepoURL(prev.RepoURL, p.RepoURL) {
+		if err := rt.gitConns.SetGitSourceConnection(ctx, name, ""); err != nil {
+			return connectGitSourceResult{}, fmt.Errorf("clear git source connection: %w", err)
+		}
+	}
 	if err := rt.gitSources.SaveGitSourceWithAppAuth(ctx, store.GitSource{
 		ServiceName: name, RepoURL: p.RepoURL, Branch: p.Branch, BuildType: p.BuildType, BuildPath: p.BuildPath, BaseDirectory: p.BaseDirectory, BuildCommand: p.BuildCommand, PublishDir: p.PublishDir, StaticSPA: staticSPA,
 		AdditionalServices: p.AdditionalServices, Services: p.Services, Databases: p.Databases,
