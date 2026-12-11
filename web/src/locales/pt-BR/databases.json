@@ -946,7 +946,10 @@
     "viewTable": "Tabela",
     "viewCards": "Cartões",
     "connect": "Conectar",
-    "explorer": "Explorador"
+    "explorer": "Explorador",
+    "colData": "Tamanho dos dados",
+    "sizeTrend": "Tamanho dos dados de {{name}}, últimos 7 dias",
+    "sizeChange": "{{change}} em 7 dias"
   },
   "detail": {
     "backupNow": "Fazer backup agora",
@@ -1129,15 +1132,14 @@
     "description": "Conecte um app para injetar a string de conexão deste banco de dados como uma variável de ambiente. Ela é criptografada em repouso, nunca registrada em log e acompanha a rotação de credenciais na próxima vez que o app iniciar.",
     "empty": "Nenhum app está conectado a este banco de dados ainda.",
     "appLabel": "App",
-    "appPlaceholder": "Escolha um app",
     "noApps": "Ainda não há apps para conectar.",
-    "connect": "Conectar",
-    "connecting": "Conectando...",
     "envVar": "Variável de ambiente",
     "toastConnected": "App conectado.",
     "toastConnectedBody": "{{app}} recebe a string de conexão como {{envVar}} na próxima inicialização.",
     "toastFailed": "Não foi possível conectar o app.",
-    "loadFailed": "Não foi possível carregar os apps conectados."
+    "loadFailed": "Não foi possível carregar os apps conectados.",
+    "connectApp": "Conectar {{app}}",
+    "showMore": "Mostrar mais {{count}}"
   },
   "banner": {
     "title": "Bancos de dados",

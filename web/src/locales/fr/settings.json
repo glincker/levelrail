@@ -563,6 +563,17 @@
       "confirm": "Réinitialiser",
       "stepUp": "confirmez votre identité pour réinitialiser la double authentification",
       "done": "Double authentification réinitialisée pour {{email}}"
+    },
+    "invites": {
+      "empty": "Aucune invitation en attente",
+      "emptyBody": "Invitez un collègue pour lui donner son propre compte.",
+      "dates": "Envoyée {{sent}} · Expire {{expires}}",
+      "expired": "Expirée",
+      "pending": "En attente",
+      "copyLink": "Copier le lien",
+      "copied": "Lien d’invitation copié.",
+      "linkGone": "Le lien n’a été affiché qu’à la création. Révoquez puis invitez de nouveau.",
+      "revoke": "Révoquer"
     }
   },
   "accountPage": {
@@ -1166,6 +1177,11 @@
     "gravatarStop": "Turn off Gravatar"
   },
   "tokens": {
+    "scopeChip": {
+      "platform": "Plateforme",
+      "team": "Équipe : {{name}}",
+      "project": "Projet : {{name}}"
+    },
     "revoke": "Revoke",
     "rowActions": "Actions for {{name}}"
   },

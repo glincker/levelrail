@@ -42,6 +42,9 @@ describe('TopRoutesCard', () => {
       </I18nextProvider>,
     )
     expect(screen.getByText('/pricing')).toBeInTheDocument()
+    expect(
+      screen.getByRole('progressbar', { name: /pricing/ }),
+    ).toBeInTheDocument()
     expect(screen.queryByText('/_next/static/chunks/*')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: /Assets/ }))
     expect(screen.getByText('/_next/static/chunks/*')).toBeInTheDocument()

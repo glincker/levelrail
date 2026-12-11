@@ -66,6 +66,14 @@
     "ofDisk": "{{percent}} % der Festplatte",
     "growth": "+{{size}} pro Tag",
     "full_one": "In etwa {{count}} Tag voll",
-    "full_other": "In etwa {{count}} Tagen voll"
+    "full_other": "In etwa {{count}} Tagen voll",
+    "barLabel": "Wie voll {{name}} ist",
+    "isFull": "Voll",
+    "overAlert": "Über der Warnschwelle",
+    "withinAlert": "Innerhalb des Limits",
+    "grow": "Wachstum prüfen",
+    "growLabel": "Wachstumsreserve für {{name}} prüfen",
+    "clean": "Aufräumen",
+    "cleanLabel": "Dateien in {{name}} aufräumen"
   }
 }

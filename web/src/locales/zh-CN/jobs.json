@@ -15,7 +15,8 @@
     "lastRun": "上次运行",
     "nextRun": "下次运行",
     "enabled": "已启用",
-    "actions": "操作"
+    "actions": "操作",
+    "recent": "最近运行"
   },
   "mode": {
     "fresh": "全新容器",
@@ -312,5 +313,9 @@
     "hint": "每当此应用的所选任务成功时运行。",
     "after": "在 {{name}} 之后",
     "onSuccess": "成功后"
+  },
+  "dots": {
+    "label": "{{name}} 的最近运行",
+    "run": "{{status}}，{{time}}。查看日志"
   }
 }

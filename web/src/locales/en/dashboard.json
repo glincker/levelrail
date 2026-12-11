@@ -228,7 +228,8 @@
     "view": {
       "grid": "Grid view",
       "list": "List view"
-    }
+    },
+    "open": "Open {{domain}}"
   },
   "widgets": {
     "attention": "Needs you",

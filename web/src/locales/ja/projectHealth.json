@@ -1,0 +1,8 @@
+{
+  "failing": "異常のあるアプリ: {{affected}}/{{total}}",
+  "deploying": "更新中のアプリ: {{affected}}/{{total}}",
+  "stopped": "停止中のアプリ: {{affected}}/{{total}}",
+  "asleep": "スリープ中のアプリ: {{affected}}/{{total}}",
+  "running": "正常なアプリ: {{affected}}/{{total}}",
+  "empty": "アプリはまだありません"
+}

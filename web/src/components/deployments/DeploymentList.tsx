@@ -12,9 +12,11 @@ import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
+import { AppLogo } from '../apps/AppMetaChips'
 import { cn } from '@/lib/utils'
 import type { Deployment } from '../../types/deployment'
 import {
+  durationMs,
   headline,
   isRollback,
   rowKind,
@@ -106,6 +108,8 @@ export function DeploymentList({
   scrollRef,
 }: DeploymentListProps) {
   const { t } = useTranslation('deploys')
+  // Bars are relative to the longest deploy currently listed.
+  const maxMs = rows.reduce((m, d) => Math.max(m, durationMs(d, now) ?? 0), 0)
   const columns = useMemo<ResponsiveColumn<Deployment>[]>(
     () => [
       {
@@ -118,19 +122,19 @@ export function DeploymentList({
         id: 'status',
         header: t('table.status'),
         width: 'w-44',
-        cell: (d) => <StatusCell d={d} now={now} />,
+        cell: (d) => <StatusCell d={d} now={now} maxMs={maxMs} />,
       },
       {
         id: 'app',
         header: t('table.app'),
         priority: 2,
-        width: 'w-36',
+        width: 'w-44',
         cell: (d) => (
-          <span
-            className="block truncate text-sm text-foreground"
-            title={d.app}
-          >
-            {d.app}
+          <span className="flex min-w-0 items-center gap-2">
+            <AppLogo image={d.image} />
+            <span className="truncate text-sm text-foreground" title={d.app}>
+              {d.app}
+            </span>
           </span>
         ),
       },
@@ -195,7 +199,7 @@ export function DeploymentList({
         ),
       },
     ],
-    [t, now],
+    [t, now, maxMs],
   )
   // Columns with no value on any row are dropped so the headline gets the space.
   const visibleColumns = useMemo(() => {

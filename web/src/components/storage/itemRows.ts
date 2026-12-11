@@ -64,6 +64,7 @@ export interface StorageItemRow {
   mono: boolean
   bytes: number | null
   ownerApp: string | null
+  ownerDatabase?: string
   reason: ItemReason
   tone: 'neutral' | 'amber'
   protected: boolean
@@ -167,6 +168,7 @@ export function buildItemRows(input: {
       mono: true,
       bytes: v.size_bytes ?? null,
       ownerApp: v.owner_app ?? null,
+      ownerDatabase: v.database,
       reason: volumeReason(v, dbLocked),
       tone: dbLocked ? 'amber' : 'neutral',
       protected: v.protected,
@@ -217,7 +219,8 @@ export function filterRows(
     return (
       r.name.toLowerCase().includes(q) ||
       r.id.toLowerCase().includes(q) ||
-      (r.ownerApp ?? '').toLowerCase().includes(q)
+      (r.ownerApp ?? '').toLowerCase().includes(q) ||
+      (r.ownerDatabase ?? '').toLowerCase().includes(q)
     )
   })
 }

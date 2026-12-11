@@ -57,7 +57,7 @@ export function CoverageSummary({
           </Button>
         ) : null}
       </div>
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           label={t('summary.lastVerified')}
           value={
@@ -73,6 +73,10 @@ export function CoverageSummary({
               ? formatDate(summary.next_run, '-')
               : t('health.notScheduled')
           }
+        />
+        <Stat
+          label={t('summary.singleCopy')}
+          value={String(summary.single_copy ?? 0)}
         />
         <Stat
           label={t('summary.storage')}

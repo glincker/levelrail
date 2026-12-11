@@ -49,6 +49,7 @@ import type iacForm from '../locales/en/iacForm.json'
 import type stackSync from '../locales/en/stackSync.json'
 import type statusPage from '../locales/en/statusPage.json'
 import type assets from '../locales/en/assets.json'
+import type launch from '../locales/en/launch.json'
 import type pagesSites from '../locales/en/pagesSites.json'
 import type appPages from '../locales/en/appPages.json'
 import type integrations from '../locales/en/integrations.json'
@@ -61,6 +62,7 @@ import type gitSource from '../locales/en/gitSource.json'
 import type gitConnect from '../locales/en/gitConnect.json'
 import type certBudget from '../locales/en/certBudget.json'
 import type appRows from '../locales/en/appRows.json'
+import type projectHealth from '../locales/en/projectHealth.json'
 import type tokensNotices from '../locales/en/tokensNotices.json'
 import type tokenList from '../locales/en/tokenList.json'
 import type firstRun from '../locales/en/firstRun.json'
@@ -269,6 +271,7 @@ declare module 'i18next' {
       stackSync: typeof stackSync
       statusPage: typeof statusPage
       assets: typeof assets
+      launch: typeof launch
       pagesSites: typeof pagesSites
       appPages: typeof appPages
       integrations: typeof integrations
@@ -279,6 +282,7 @@ declare module 'i18next' {
       relatedLinks: typeof relatedLinks
       certBudget: typeof certBudget
       appRows: typeof appRows
+      projectHealth: typeof projectHealth
       tokensNotices: typeof tokensNotices
       tokenList: typeof tokenList
       firstRun: typeof firstRun

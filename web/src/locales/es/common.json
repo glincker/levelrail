@@ -427,6 +427,7 @@
     "nav": {
       "update-center": "Centro de actualizaciones",
       "build-server": "Servidor de compilación",
+      "launch": "Lanzador",
       "dashboard": "Panel",
       "incidents": "Incidentes",
       "status": "Estado",

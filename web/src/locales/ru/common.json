@@ -600,6 +600,7 @@
     "nav": {
       "update-center": "Центр обновлений",
       "build-server": "Сервер сборки",
+      "launch": "Запуск",
       "dashboard": "Панель",
       "incidents": "Инциденты",
       "status": "Статус",

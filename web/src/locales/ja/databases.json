@@ -930,7 +930,10 @@
     "viewTable": "表",
     "viewCards": "カード",
     "connect": "接続",
-    "explorer": "エクスプローラー"
+    "explorer": "エクスプローラー",
+    "colData": "データサイズ",
+    "sizeTrend": "{{name}} のデータサイズ（過去7日間）",
+    "sizeChange": "7日間で {{change}}"
   },
   "detail": {
     "backupNow": "今すぐバックアップ",
@@ -1113,15 +1116,14 @@
     "description": "アプリを接続すると、このデータベースの接続文字列が環境変数として注入されます。保存時に暗号化され、ログには記録されず、認証情報のローテーションは次回のアプリ起動時に反映されます。",
     "empty": "このデータベースに接続されているアプリはまだありません。",
     "appLabel": "アプリ",
-    "appPlaceholder": "アプリを選択",
     "noApps": "接続できるアプリはまだありません。",
-    "connect": "接続",
-    "connecting": "接続中...",
     "envVar": "環境変数",
     "toastConnected": "アプリを接続しました。",
     "toastConnectedBody": "{{app}}は次回の起動時に、接続文字列を{{envVar}}として受け取ります。",
     "toastFailed": "アプリを接続できませんでした。",
-    "loadFailed": "接続済みのアプリを読み込めませんでした。"
+    "loadFailed": "接続済みのアプリを読み込めませんでした。",
+    "connectApp": "{{app}} を接続",
+    "showMore": "他 {{count}} 件を表示"
   },
   "banner": {
     "title": "データベース",

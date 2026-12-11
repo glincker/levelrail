@@ -49,10 +49,15 @@ type CoverageRow struct {
 	LastVerifiedAt string
 	// LastVerifiedDurationMS is how long the newest passed drill took, the measured restore time.
 	LastVerifiedDurationMS int64
-	TotalBytes             int64
-	BackupCount            int
-	Encrypted              bool
-	ProtectionLevel        string
+	// LastDrillAt and LastDrillStatus are the newest finished drill, passed or not.
+	LastDrillAt     string
+	LastDrillStatus string
+	// LastBackupTargetID is where the newest backup landed, which may not be the scheduled target.
+	LastBackupTargetID string
+	TotalBytes         int64
+	BackupCount        int
+	Encrypted          bool
+	ProtectionLevel    string
 }
 
 // CoverageSummary aggregates the non-scratch rows.
@@ -146,6 +151,10 @@ func fillFromHealth(row *CoverageRow, h *ResourceHealth) {
 	row.Encrypted, row.ProtectionLevel = h.Encrypted, h.ProtectionLevel
 	if h.LastBackup != nil {
 		row.LastBackupAt, row.LastBackupID = h.LastBackup.At, h.LastBackup.ID
+		row.LastBackupTargetID = h.LastBackup.TargetID
+	}
+	if h.LastDrill != nil {
+		row.LastDrillAt, row.LastDrillStatus = h.LastDrill.At, h.LastDrill.Status
 	}
 	if h.LastVerifiedRestore != nil {
 		row.LastVerifiedAt = h.LastVerifiedRestore.At

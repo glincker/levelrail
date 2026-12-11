@@ -8,6 +8,7 @@ import {
   CollapsiblePanel,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
+import { InlineDisclosure } from '@/components/ui/inline-disclosure'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
@@ -23,11 +24,11 @@ import {
   metricKeys,
   resultsByGroup,
   shortCommit,
+  stepSeries,
 } from '../../lib/benchmarkFormat'
 import type { BenchmarkResult, BenchmarkRun } from '../../queries/benchmarks'
-import type { ThroughputPoint } from './BenchmarkThroughputChart'
 
-const ThroughputChart = lazy(() => import('./BenchmarkThroughputChart'))
+const StepCharts = lazy(() => import('./BenchmarkThroughputChart'))
 
 const STATUS_VARIANT = {
   passed: 'success',
@@ -192,22 +193,35 @@ function MetricTable({
   )
 }
 
-function throughputPoints(results: BenchmarkResult[]): ThroughputPoint[] {
-  const first = results.find((r) => r.scenario === 'ingress-concurrency')
-  if (!first?.metrics) return []
-  const out: ThroughputPoint[] = []
-  for (const [k, v] of Object.entries(first.metrics)) {
-    const m = /^c(\d+)_rps$/.exec(k)
-    if (m?.[1]) out.push({ label: m[1], rps: v })
-  }
-  return out.sort((a, b) => Number(a.label) - Number(b.label))
+// Charted scenarios keep their exact numbers one click away.
+function ScenarioNumbers({
+  scenario,
+  results,
+}: {
+  scenario: string
+  results: BenchmarkResult[]
+}) {
+  const { t } = useTranslation('resilience')
+  const series = stepSeries(results[0])
+  const table = <MetricTable scenario={scenario} results={results} />
+  if (!series) return table
+  const title = t(`scenario.${scenario}`, { defaultValue: scenario })
+  return (
+    <div className="space-y-3">
+      <Suspense fallback={<Skeleton className="h-48 w-full" />}>
+        <StepCharts kind={series.kind} points={series.points} title={title} />
+      </Suspense>
+      <InlineDisclosure summary={t('benchmarks.allNumbers')}>
+        {table}
+      </InlineDisclosure>
+    </div>
+  )
 }
 
 export function BenchmarkRunDetail({ run }: { run: BenchmarkRun }) {
   const { t } = useTranslation('resilience', { keyPrefix: 'benchmarks' })
   const { t: tr } = useTranslation('resilience')
   const grouped = resultsByGroup(run.report.results, run.groups)
-  const points = throughputPoints(run.report.results)
   return (
     <div className="space-y-(--glinr-page-gap)">
       <BenchmarkCaveats caveats={run.report.caveats} />
@@ -223,16 +237,8 @@ export function BenchmarkRunDetail({ run }: { run: BenchmarkRun }) {
             </CardHeader>
             <CardContent className="space-y-6">
               <ResultTable results={results} />
-              {g === 'throughput' && points.length > 0 ? (
-                <Suspense fallback={<Skeleton className="h-48 w-full" />}>
-                  <ThroughputChart
-                    points={points}
-                    title={tr('scenario.ingress-concurrency')}
-                  />
-                </Suspense>
-              ) : null}
               {scenarios.map((s) => (
-                <MetricTable
+                <ScenarioNumbers
                   key={s}
                   scenario={s}
                   results={results.filter((r) => r.scenario === s)}

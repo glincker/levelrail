@@ -46,7 +46,14 @@ import {
   isProxyManagedCert,
 } from '../lib/certStatus'
 import { cn } from '../lib/utils'
-import { TLS_TONE_CLASS, tlsDaysText, tlsTone } from '../lib/domainTls'
+import {
+  TLS_BAR_DAYS,
+  TLS_TONE_CLASS,
+  tlsDaysText,
+  tlsTone,
+} from '../lib/domainTls'
+import { ShareBar } from './kit/ShareBar'
+import { RenewCertButton } from './domains/RenewCertButton'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import { CertTruthBadge } from './CertTruthBadge'
 import type { CertificateStatus } from '../queries/certificates'
@@ -576,6 +583,35 @@ export function DomainDnsCell({ domain }: { domain: Domain }) {
   )
 }
 
+// Renew only applies to certificates this server issues over ACME for an app.
+function canRenew(domain: Domain, cert?: CertificateStatus): boolean {
+  if (!cert || isStandaloneDomain(domain) || isInternalCert(cert)) return false
+  if (cert.source !== 'acme' || isProxyManagedCert(cert)) return false
+  return cert.status !== 'healthy' || cert.renewal === 'stalled'
+}
+
+function ExpiryBar({
+  cert,
+  daysLeft,
+}: {
+  cert?: CertificateStatus
+  daysLeft?: number
+}) {
+  const { t } = useTranslation('domains')
+  if (daysLeft === undefined || (cert && isInternalCert(cert))) return null
+  const tone = tlsTone(daysLeft)
+  const { key, count } = tlsDaysText(daysLeft)
+  return (
+    <ShareBar
+      value={daysLeft}
+      max={TLS_BAR_DAYS}
+      tone={tone}
+      label={t(key, { count })}
+      className="max-w-40"
+    />
+  )
+}
+
 export function DomainCertCell({
   domain,
   cert,
@@ -585,9 +621,13 @@ export function DomainCertCell({
 }) {
   const effective = effectiveDomainCert(domain, cert)
   return (
-    <div className="flex min-w-0 flex-col items-start gap-0.5">
+    <div className="flex w-full min-w-0 flex-col items-start gap-1">
       <CertCell domain={domain} cert={effective} />
       <ExpiryLine cert={effective} daysLeft={domain.tls_days_left} />
+      <ExpiryBar cert={effective} daysLeft={domain.tls_days_left} />
+      {canRenew(domain, effective) ? (
+        <RenewCertButton app={domain.service_name} domain={domain.domain} />
+      ) : null}
     </div>
   )
 }

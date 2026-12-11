@@ -104,5 +104,10 @@
     "channelName": "Correo del propietario",
     "done": "Las alertas por correo están activas",
     "failed": "No se pudieron configurar las alertas por correo"
+  },
+  "preview": {
+    "title": "{{label}} en las últimas 24 horas",
+    "threshold": "Umbral {{value}}",
+    "crossed": "{{count}} de {{total}} puntos cruzaron el umbral"
   }
 }

@@ -178,7 +178,8 @@
     "protectEverything": "Alles schützen",
     "lastVerified": "Letzte verifizierte Wiederherstellung",
     "nextRun": "Nächster Lauf",
-    "storage": "Belegter Speicher"
+    "storage": "Belegter Speicher",
+    "singleCopy": "Nur eine Kopie"
   },
   "coverage": {
     "state": {
@@ -191,7 +192,19 @@
     "lastBackup": "Letztes Backup",
     "lastRestore": "Verifizierte Wiederherstellung",
     "nextRun": "Nächster Lauf",
-    "size": "Größe"
+    "size": "Größe",
+    "copies": "Kopien",
+    "lastDrill": "Letzte Übung",
+    "unknownPlace": "Unbekanntes Ziel",
+    "copyStatus": {
+      "pending": "{{name}}: wartet",
+      "copying": "{{name}}: wird kopiert",
+      "failed": "{{name}}: Kopie fehlgeschlagen"
+    },
+    "drill": {
+      "passed": "Bestanden {{date}}",
+      "failed": "Fehlgeschlagen {{date}}"
+    }
   },
   "row": {
     "kind": {

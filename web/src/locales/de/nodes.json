@@ -5,7 +5,17 @@
     "description": "Das Join-Token ist bereits verbraucht, daher kann der Agent nicht selbst erneut versuchen. Prüfen Sie die Agent-Logs auf dem Host (zum Beispiel ist das Identitätsverzeichnis möglicherweise nicht beschreibbar), räumen Sie diesen Node dann auf und registrieren Sie ihn mit einem neuen Join-Token erneut. Ein Node, der sich nie verbindet, wird nach einer Weile auch automatisch entfernt.",
     "cleanUp": "Node aufräumen",
     "cleaningUp": "Wird aufgeräumt",
-    "cleanedUp": "{{name}} entfernt, sein Name ist wieder frei"
+    "cleanedUp": "{{name}} entfernt, sein Name ist wieder frei",
+    "token": "Join-Token",
+    "tokenState": "Verwendet",
+    "tokenFix": "Der Agent kann damit nicht erneut versuchen. Räumen Sie auf und registrieren Sie den Node mit einem neuen Token erneut.",
+    "agent": "Agent-Verbindung",
+    "agentState": "Nie verbunden",
+    "agentFix": "Ein Node, der nie eine Verbindung herstellt, wird nach einiger Zeit automatisch entfernt.",
+    "host": "Identitätsverzeichnis auf dem Host",
+    "hostState": "Nicht geprüft",
+    "hostFix": "Der Server kann den Host nicht sehen. Lesen Sie die Agent-Logs, zum Beispiel bei einem nicht beschreibbaren Verzeichnis.",
+    "logs": "Agent-Logs, auf dem Node ausführen"
   },
   "join": {
     "trigger": "Node hinzufügen",
@@ -345,6 +355,13 @@
       "no_peer": "kein Peer konfiguriert",
       "unknown": "unbekannt"
     }
+  },
+  "trend": {
+    "cpu": "CPU",
+    "memory": "Speicher",
+    "disk": "Datenträger",
+    "label": "{{metric}} in den letzten 6 Stunden",
+    "empty": "{{metric}}: noch kein Verlauf"
   },
   "list": {
     "title": "Nodes",

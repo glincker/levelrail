@@ -32,8 +32,7 @@
     "privateToast": "La base de données est privée",
     "publishedToast": "Base de données publiée",
     "failedToast": "Impossible de modifier l'exposition",
-    "linkedTitle": "Qui se connecte",
-    "linkApp": "Lier une app"
+    "linkedTitle": "Qui se connecte"
   },
   "credentials": {
     "title": "Identifiants",

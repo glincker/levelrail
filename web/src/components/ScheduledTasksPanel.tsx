@@ -19,6 +19,7 @@ import { nextRunDisplay } from '../lib/nextRun'
 import { jobErrorMessage } from '../lib/jobAccess'
 import { HistoryKeptCard } from './HistoryKeptCard'
 import { JobDialog } from './JobDialog'
+import { JobRunDots } from './JobRunDots'
 import { JobRunsPanel } from './JobRunsPanel'
 import { guardsSummaryParts } from '../lib/jobGuards'
 import { JobStatusBadge } from './JobStatusBadge'
@@ -193,6 +194,12 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
         id: 'lastRun',
         header: t('columns.lastRun'),
         cell: (task) => <LastRunCell task={task} />,
+      },
+      {
+        id: 'recent',
+        header: t('columns.recent'),
+        priority: 2,
+        cell: (task) => <JobRunDots appName={appName} task={task} />,
       },
       {
         id: 'enabled',

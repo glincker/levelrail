@@ -573,6 +573,7 @@
     "nav": {
       "update-center": "更新中心",
       "build-server": "构建服务器",
+      "launch": "启动台",
       "dashboard": "仪表盘",
       "incidents": "事件",
       "status": "状态",

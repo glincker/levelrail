@@ -249,7 +249,8 @@
     "view": {
       "grid": "Vue en grille",
       "list": "Vue en liste"
-    }
+    },
+    "open": "Ouvrir {{domain}}"
   },
   "widgets": {
     "attention": "Vous êtes attendu",

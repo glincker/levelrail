@@ -717,6 +717,11 @@
     "title": "Seguridad"
   },
   "tokens": {
+    "scopeChip": {
+      "platform": "Plataforma",
+      "team": "Equipo: {{name}}",
+      "project": "Proyecto: {{name}}"
+    },
     "abilities": "Permisos",
     "actions": "Acciones",
     "active": "Activo",
@@ -884,6 +889,17 @@
       "confirm": "Restablecer dos pasos",
       "stepUp": "confirma que eres tú para restablecer la verificación en dos pasos",
       "done": "Verificación en dos pasos restablecida para {{email}}"
+    },
+    "invites": {
+      "empty": "No hay invitaciones pendientes",
+      "emptyBody": "Invita a alguien del equipo para darle su propia cuenta.",
+      "dates": "Enviada {{sent}} · Caduca {{expires}}",
+      "expired": "Caducada",
+      "pending": "Pendiente",
+      "copyLink": "Copiar enlace",
+      "copied": "Enlace de invitación copiado.",
+      "linkGone": "El enlace solo se mostró al crear la invitación. Revócala e invita de nuevo.",
+      "revoke": "Revocar"
     }
   },
   "accountPage": {

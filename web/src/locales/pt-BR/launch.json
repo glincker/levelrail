@@ -1,0 +1,14 @@
+{
+  "title": "Lançador",
+  "description": "Abra seus apps com um toque.",
+  "search": "Buscar apps",
+  "open": "Abrir",
+  "openApp": "Abrir {{name}}",
+  "manageApp": "Gerenciar {{name}}",
+  "noAddress": "Sem endereço web",
+  "noMatch": "Nenhum app corresponde à busca.",
+  "emptyTitle": "Nenhum app ainda",
+  "emptyBody": "Faça o deploy de um app e ele aparece aqui.",
+  "loadFailed": "Não foi possível carregar seus apps.",
+  "more": "Mostrar mais"
+}

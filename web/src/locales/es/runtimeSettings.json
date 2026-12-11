@@ -370,5 +370,17 @@
   },
   "category": {
     "weaker": "{{count}} debilitados"
+  },
+  "units": {
+    "bytes": "bytes",
+    "mb": "MB",
+    "kbPerSec": "KB/s",
+    "percent": "%",
+    "seconds": "segundos",
+    "minutes": "minutos",
+    "hours": "horas",
+    "days": "días",
+    "perMinute": "por minuto",
+    "perHour": "por hora"
   }
 }

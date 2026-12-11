@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-  CheckGlassIcon,
   CopyGlassIcon,
   EllipsisGlassIcon,
   MailGlassIcon,
@@ -16,35 +15,10 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { toast } from '@/components/ui/toast'
 import { RevokeInviteDialog } from './RevokeInviteDialog'
 import type { InviteResource } from '../queries/invites'
 import { formatDate } from '@/lib/formatDate'
-
-function CopyLinkButton({ link }: { link: string }) {
-  const [copied, setCopied] = useState(false)
-  return (
-    <Button
-      type="button"
-      size="sm"
-      variant="outline"
-      onClick={() => {
-        void navigator.clipboard.writeText(link).then(() => {
-          setCopied(true)
-          setTimeout(() => {
-            setCopied(false)
-          }, 2000)
-        })
-      }}
-    >
-      {copied ? (
-        <CheckGlassIcon size="1.4em" />
-      ) : (
-        <CopyGlassIcon size="1.4em" />
-      )}
-      {copied ? 'Copied' : 'Copy link'}
-    </Button>
-  )
-}
 
 // InvitesTable renders the Users settings page's pending-invites list.
 // links maps invite ID to its plaintext accept link, known only for
@@ -83,10 +57,10 @@ export function InvitesTable({
         </div>
         <div className="space-y-0.5">
           <p className="text-sm font-medium text-foreground">
-            No pending invites
+            {t('usersPage.invites.empty')}
           </p>
           <p className="text-sm text-muted-foreground">
-            Invite a teammate to give them their own account.
+            {t('usersPage.invites.emptyBody')}
           </p>
         </div>
       </div>
@@ -116,53 +90,70 @@ function InviteRow({
   link?: string
   canRevoke: boolean
 }) {
+  const { t } = useTranslation('settings')
   const [revokeOpen, setRevokeOpen] = useState(false)
+
+  function copyLink(value: string) {
+    void navigator.clipboard.writeText(value).then(() => {
+      toast.add({ title: t('usersPage.invites.copied'), type: 'success' })
+    })
+  }
+
   return (
     <>
       <DataListRow
+        wrapStatus
         className={invite.expired ? 'opacity-60' : undefined}
         leading={<MailGlassIcon className="size-5" />}
         title={invite.email}
-        subtitle={`${invite.role ?? 'custom'} · Sent ${formatDate(new Date(invite.created_at))} · Expires ${formatDate(new Date(invite.expires_at))}`}
+        subtitle={t('usersPage.invites.dates', {
+          sent: formatDate(new Date(invite.created_at)),
+          expires: formatDate(new Date(invite.expires_at)),
+        })}
         status={
-          invite.expired ? (
-            <Badge variant="destructive">Expired</Badge>
-          ) : (
-            <Badge variant="muted">Pending</Badge>
-          )
-        }
-        actions={
-          link ? (
-            <CopyLinkButton link={link} />
-          ) : (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled
-              title="The invite link was only shown when this invite was created. Revoke and send a new one if it's needed again."
-            >
-              <CopyGlassIcon size="1.4em" />
-              Copy link
-            </Button>
-          )
+          <div className="flex flex-wrap items-center gap-1 sm:justify-end">
+            <Badge variant="outline">
+              {invite.role ?? t('usersPage.table.custom')}
+            </Badge>
+            <Badge variant={invite.expired ? 'destructive' : 'muted'}>
+              {invite.expired
+                ? t('usersPage.invites.expired')
+                : t('usersPage.invites.pending')}
+            </Badge>
+          </div>
         }
         menu={
-          canRevoke ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Actions for ${invite.email}`}
-                  />
-                }
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t('usersPage.table.rowActions', {
+                    email: invite.email,
+                  })}
+                />
+              }
+            >
+              <EllipsisGlassIcon size="1.4em" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                disabled={!link}
+                onClick={() => {
+                  if (link) copyLink(link)
+                }}
               >
-                <EllipsisGlassIcon size="1.4em" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+                <CopyGlassIcon size="1.4em" />
+                {t('usersPage.invites.copyLink')}
+              </DropdownMenuItem>
+              {!link ? (
+                <p className="max-w-56 px-2 py-1 text-xs text-muted-foreground">
+                  {t('usersPage.invites.linkGone')}
+                </p>
+              ) : null}
+              {canRevoke ? (
                 <DropdownMenuItem
                   className="text-destructive"
                   onClick={() => {
@@ -170,11 +161,11 @@ function InviteRow({
                   }}
                 >
                   <TrashGlassIcon size="1.4em" />
-                  Revoke
+                  {t('usersPage.invites.revoke')}
                 </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
         }
       />
       {canRevoke ? (

@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CircleCheckGlassIcon,
   LoaderCircleGlassIcon,
   LockGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import { httpsStatusQueryOptions, useEnableHttps } from '../queries/httpsStatus'
+import {
+  httpsStatusKey,
+  httpsStatusQueryOptions,
+  useEnableHttps,
+} from '../queries/httpsStatus'
+import { HttpsPreflightLights } from './HttpsPreflightLights'
 import type { HttpsStatus } from '../queries/httpsStatus'
 import { useUpdateDashboardUrl } from '../queries/dashboardUrl'
 import { usePublicIp } from '../lib/publicIp'
@@ -123,40 +128,24 @@ function EnableForm({
 
 function StatusBody({
   status,
-  preflight,
   onRetry,
   onRecheck,
   rechecking,
 }: {
   status: HttpsStatus
-  preflight?: HttpsStatus['preflight']
   onRetry: () => void
   onRecheck: () => void
   rechecking: boolean
 }) {
   const { t } = useTranslation('https')
   if (status.state === 'pending') {
-    const closed = (preflight ?? []).filter((p) => !p.reachable)
     return (
       <div className="space-y-3">
         <p className="flex items-center gap-2 text-sm" role="status">
           <LoaderCircleGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
           {t('card.pending', { domain: status.domain })}
         </p>
-        {closed.length > 0 ? (
-          <Alert>
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertTitle>{t('card.preflightTitle')}</AlertTitle>
-            <AlertDescription>
-              {t('card.preflightBody', {
-                ports: closed.map((p) => p.port).join(', '),
-              })}
-            </AlertDescription>
-          </Alert>
-        ) : null}
+        <HttpsPreflightLights />
       </div>
     )
   }
@@ -203,6 +192,7 @@ function StatusBody({
           ) : null}
         </AlertDescription>
       </Alert>
+      <HttpsPreflightLights hint={status.hint} />
       <p className="text-xs text-muted-foreground">{t('card.recheckHelp')}</p>
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={onRecheck} disabled={rechecking}>
@@ -219,6 +209,7 @@ function StatusBody({
 /** EnableHttpsCard is the one-click zero-DNS HTTPS flow for the dashboard. */
 export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation('https')
+  const queryClient = useQueryClient()
   const [expanded, setExpanded] = useState(false)
   const {
     data: status,
@@ -282,6 +273,11 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
       </CardHeader>
       <CardContent>
         {status && showForm && status.suggested_domain ? (
+          <div className="mb-4">
+            <HttpsPreflightLights />
+          </div>
+        ) : null}
+        {status && showForm && status.suggested_domain ? (
           <EnableForm
             suggestedDomain={status.suggested_domain}
             initialEmail={initialEmail}
@@ -298,9 +294,11 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
         {status && !showForm && status.state !== 'off' ? (
           <StatusBody
             status={status}
-            preflight={enable.data?.preflight}
             onRetry={() => setRetrying(true)}
-            onRecheck={() => void refetch()}
+            onRecheck={() => {
+              void refetch()
+              void queryClient.invalidateQueries({ queryKey: httpsStatusKey })
+            }}
             rechecking={isFetching}
           />
         ) : null}

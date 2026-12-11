@@ -109,5 +109,36 @@
     "waiting": "A origem está saudável e sem mudanças há {{healthy}}. A promoção exige {{required}}, faltam {{remaining}}.",
     "unhealthy": "A origem não está saudável agora. A promoção exige {{required}} de saúde contínua.",
     "override": "Promover antes do tempo mínimo (fica auditado)"
+  },
+  "compare": {
+    "title": "Comparar ambientes",
+    "pickTitle": "Escolha dois ambientes",
+    "labelA": "A",
+    "labelB": "B",
+    "selectPlaceholder": "Selecione um ambiente",
+    "pickHint": "Escolha acima um ambiente para A e B para ver quais variáveis diferem.",
+    "sameTitle": "Escolha dois ambientes diferentes",
+    "sameHint": "A e B são o mesmo ambiente, não há nada a comparar.",
+    "drift": "Diferenças de variáveis",
+    "onlyDiff": "Somente diferenças",
+    "noDiff": "Nenhuma variável difere entre {{a}} e {{b}}.",
+    "tableLabel": "Variáveis lado a lado",
+    "key": "Chave",
+    "actions": "Ações",
+    "missing": "Não definida",
+    "empty": "(vazio)",
+    "secretHidden": "Segredo, não exibido",
+    "copyTo": "Copiar para {{name}}",
+    "confirm": "Confirmar",
+    "copyAria": "Copiar {{key}} para {{name}}",
+    "confirmAria": "Confirmar a substituição de {{key}} em {{name}}",
+    "copied": "{{key}} copiada para {{name}}.",
+    "copyFailed": "Não foi possível copiar {{key}}.",
+    "status": {
+      "only_in_a": "Somente em {{a}}",
+      "only_in_b": "Somente em {{b}}",
+      "changed": "Alterada",
+      "masked": "Segredo"
+    }
   }
 }

@@ -1776,6 +1776,8 @@ export const operations = {
   handleGetMeLayout: ["GET","/api/v1/me/preferences/layout",0,0],
   handlePutMeLayout: ["PUT","/api/v1/me/preferences/layout",1,0],
   handleDeleteMeLayout: ["DELETE","/api/v1/me/preferences/layout",0,0],
+  handleGetMeTemplateFavorites: ["GET","/api/v1/me/preferences/template-favorites",0,0],
+  handlePutMeTemplateFavorites: ["PUT","/api/v1/me/preferences/template-favorites",1,0],
   handleGetMeUIMode: ["GET","/api/v1/me/preferences/ui-mode",0,0],
   handlePutMeUIMode: ["PUT","/api/v1/me/preferences/ui-mode",1,0],
   handleDeleteMeUIMode: ["DELETE","/api/v1/me/preferences/ui-mode",0,0],

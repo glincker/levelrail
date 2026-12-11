@@ -73,6 +73,38 @@ export function settingItemId(key: string): string {
     .join('')
 }
 
+export type SettingUnit =
+  | 'bytes'
+  | 'mb'
+  | 'kbPerSec'
+  | 'percent'
+  | 'seconds'
+  | 'minutes'
+  | 'hours'
+  | 'days'
+  | 'perMinute'
+  | 'perHour'
+
+// Registry keys end in their unit; the first match wins.
+const UNIT_SUFFIXES: [RegExp, SettingUnit][] = [
+  [/_kb_per_sec$/, 'kbPerSec'],
+  [/(_rpm|_per_minute)$/, 'perMinute'],
+  [/_per_hour$/, 'perHour'],
+  [/_bytes$/, 'bytes'],
+  [/_mb$/, 'mb'],
+  [/(_percent|_pct)$/, 'percent'],
+  [/_seconds$/, 'seconds'],
+  [/_minutes$/, 'minutes'],
+  [/_hours$/, 'hours'],
+  [/_days$/, 'days'],
+]
+
+/** settingUnit reads the unit from an int setting's key, or null when it has none. */
+export function settingUnit(setting: RuntimeSetting): SettingUnit | null {
+  if (setting.kind !== 'int') return null
+  return UNIT_SUFFIXES.find(([re]) => re.test(setting.key))?.[1] ?? null
+}
+
 export interface RuntimeSettingFilter {
   query: string
   changedOnly: boolean

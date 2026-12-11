@@ -5,6 +5,8 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { RelativeTime, StatusPill } from '@/components/kit'
+import { DurationBar } from '@/components/kit/DurationBar'
+import { AppLogo } from '../apps/AppMetaChips'
 import { deployLogsPath } from '../../queries/deployments'
 import { ImageBloatNote } from './ImageBloatNote'
 import { useBuildAction, type BuildRow } from '../../queries/buildCenter'
@@ -20,17 +22,27 @@ import {
 
 const VIRTUALIZE_ABOVE = 50
 const ROW_HEIGHT_PX = 76
-const GRID =
-  'grid grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_5rem_4rem_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.6fr)] items-center gap-3 px-4'
+const COLS =
+  '@3xl:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_5rem_4rem_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.6fr)] items-start gap-x-3 px-4 @3xl:items-center'
+// Narrow containers stack each row: name and status, then metrics, then actions.
+const ROW = `grid grid-cols-[repeat(3,minmax(0,1fr))_auto] gap-y-2 py-3 @3xl:h-[76px] @3xl:py-0 ${COLS}`
+const NARROW_LABEL = 'block text-xs text-muted-foreground @3xl:hidden'
 
 interface RowProps {
   row: BuildRow
   running: number
   nowMs: number
+  maxSeconds: number
   onFixCache: () => void
 }
 
-function BuildRowItem({ row, running, nowMs, onFixCache }: RowProps) {
+function BuildRowItem({
+  row,
+  running,
+  nowMs,
+  maxSeconds,
+  onFixCache,
+}: RowProps) {
   const { t } = useTranslation('buildCenter')
   const cancel = useBuildAction('cancel')
   const retry = useBuildAction('retry')
@@ -58,17 +70,20 @@ function BuildRowItem({ row, running, nowMs, onFixCache }: RowProps) {
 
   return (
     <div
-      className={`${GRID} h-[76px] border-b border-border text-sm`}
+      className={`${ROW} border-b border-border text-sm`}
       data-testid={`build-row-${row.id}`}
     >
-      <span className="min-w-0">
-        <span className="block truncate font-medium">{row.app}</span>
-        <span className="block truncate font-mono text-xs text-muted-foreground">
-          {row.commit_sha ? row.commit_sha.slice(0, 8) : row.id}
-          {row.branch ? ` ${row.branch}` : ''}
+      <span className="col-span-3 flex min-w-0 items-center gap-2 @3xl:col-span-1">
+        <AppLogo image={row.image ?? ''} />
+        <span className="min-w-0">
+          <span className="block truncate font-medium">{row.app}</span>
+          <span className="block truncate font-mono text-xs text-muted-foreground">
+            {row.commit_sha ? row.commit_sha.slice(0, 8) : row.id}
+            {row.branch ? ` ${row.branch}` : ''}
+          </span>
         </span>
       </span>
-      <span className="flex min-w-0 flex-col items-start gap-1">
+      <span className="flex min-w-0 flex-col items-end gap-1 @3xl:items-start">
         <StatusPill
           tone={stuck ? 'warning' : statusTone(row.status)}
           label={stuck ? t('status.stuck') : status}
@@ -79,11 +94,19 @@ function BuildRowItem({ row, running, nowMs, onFixCache }: RowProps) {
           <RelativeTime at={row.started_at} />
         </span>
       </span>
-      <span className="tabular-nums">
+      <span className="flex flex-col gap-1 tabular-nums">
+        <span className={NARROW_LABEL}>{t('columns.duration')}</span>
         {durationLabel(row.duration_seconds)}
+        {row.duration_seconds === undefined ? null : (
+          <DurationBar value={row.duration_seconds} max={maxSeconds} />
+        )}
       </span>
-      <span className="tabular-nums">{cacheLabel(row.cache_hit_ratio)}</span>
+      <span className="tabular-nums">
+        <span className={NARROW_LABEL}>{t('columns.cache')}</span>
+        {cacheLabel(row.cache_hit_ratio)}
+      </span>
       <span className="min-w-0">
+        <span className={NARROW_LABEL}>{t('columns.image')}</span>
         <span className="block tabular-nums">{sizeLabel(row.image_bytes)}</span>
         {delta ? (
           <span className="block text-xs text-muted-foreground tabular-nums">
@@ -92,11 +115,12 @@ function BuildRowItem({ row, running, nowMs, onFixCache }: RowProps) {
         ) : null}
         <ImageBloatNote bloat={row.image_bloat} />
       </span>
-      <span className="min-w-0 text-muted-foreground">
+      <span className="max-w-32 min-w-0 text-muted-foreground @3xl:max-w-none">
+        <span className={NARROW_LABEL}>{t('columns.node')}</span>
         <span className="block truncate">{row.node || t('node.local')}</span>
         <span className="block truncate text-xs">{row.platform ?? '-'}</span>
       </span>
-      <span className="flex min-w-0 flex-col items-end gap-1">
+      <span className="col-span-4 flex min-w-0 flex-col items-end gap-1 @3xl:col-span-1">
         {row.hint ? (
           <span
             className="block max-w-full truncate text-xs text-tone-warning"
@@ -160,6 +184,10 @@ export function BuildsTable({ rows, running, onFixCache }: TableProps) {
   const parentRef = useRef<HTMLDivElement>(null)
   const virtualize = rows.length > VIRTUALIZE_ABOVE
   const nowMs = Date.now()
+  const maxSeconds = rows.reduce(
+    (m, r) => Math.max(m, r.duration_seconds ?? 0),
+    0,
+  )
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => parentRef.current,
@@ -170,10 +198,10 @@ export function BuildsTable({ rows, running, onFixCache }: TableProps) {
   return (
     <div
       ref={parentRef}
-      className={`overflow-auto rounded-lg border border-border bg-card ${virtualize ? 'h-[60vh]' : ''}`}
+      className={`@container overflow-auto rounded-lg border border-border bg-card ${virtualize ? 'h-[60vh]' : ''}`}
     >
       <div
-        className={`${GRID} sticky top-0 z-10 border-b border-border bg-card py-2 text-xs font-medium text-muted-foreground`}
+        className={`${COLS} sticky top-0 z-10 hidden border-b border-border bg-card py-2 text-xs font-medium text-muted-foreground @3xl:grid`}
       >
         <span>{t('columns.build')}</span>
         <span>{t('columns.status')}</span>
@@ -194,6 +222,8 @@ export function BuildsTable({ rows, running, onFixCache }: TableProps) {
             return (
               <div
                 key={row.id}
+                ref={virtualizer.measureElement}
+                data-index={v.index}
                 className="absolute top-0 left-0 w-full"
                 style={{ transform: `translateY(${v.start}px)` }}
               >
@@ -201,6 +231,7 @@ export function BuildsTable({ rows, running, onFixCache }: TableProps) {
                   row={row}
                   running={running}
                   nowMs={nowMs}
+                  maxSeconds={maxSeconds}
                   onFixCache={onFixCache}
                 />
               </div>
@@ -214,6 +245,7 @@ export function BuildsTable({ rows, running, onFixCache }: TableProps) {
             row={row}
             running={running}
             nowMs={nowMs}
+            maxSeconds={maxSeconds}
             onFixCache={onFixCache}
           />
         ))

@@ -93,6 +93,8 @@
       "show": "スターターキットを表示"
     },
     "card": {
+      "favorite": "{{name}} をお気に入りに追加",
+      "recent": "最近使用",
       "deploy": "デプロイ",
       "deployNeedsSetup": "デプロイ(設定が必要)",
       "deploying": "デプロイ中...",

@@ -4807,8 +4807,9 @@ type HTTPSStatusResource struct {
 	DashboardURL     string     `json:"dashboard_url,omitempty"`
 	DefaultEmail     string     `json:"default_email,omitempty"`
 	Notice           string     `json:"notice,omitempty"`
-	// Preflight is set on the enable response only.
+	// Preflight is set on the enable response, or by GET ?preflight=true.
 	Preflight []HTTPSPreflightPort `json:"preflight,omitempty"`
+	DNSOK     *bool                `json:"dns_ok,omitempty"`
 }
 
 // HTTPSPreflightPort is one self-dial result; false is a hint, not proof.

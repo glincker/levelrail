@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NewSurfacesProviders } from '../../test/NewSurfacesProviders'
 import { jsonResponse, newSurfacesI18n } from '../../test/newSurfacesI18n'
@@ -48,6 +49,37 @@ describe('DatabaseLinksCard', () => {
       '/apps/web',
     )
     expect(screen.getByText('DATABASE_URL')).toBeInTheDocument()
+  })
+
+  it('connects an app with one click', async () => {
+    const fetchMock = vi.fn((input: string, init?: RequestInit) =>
+      Promise.resolve(
+        init?.method === 'POST'
+          ? jsonResponse({ app: 'api', env_var: 'DATABASE_URL' })
+          : input.includes('/links')
+            ? jsonResponse({ links: [] })
+            : jsonResponse([{ name: 'api', image: 'nginx:1' }]),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <NewSurfacesProviders>
+        <DatabaseLinksCard database="orders-db" />
+      </NewSurfacesProviders>,
+    )
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: newSurfacesI18n.t('links.connectApp', {
+          ns: 'databases',
+          app: 'api',
+        }),
+      }),
+    )
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(([, init]) => init?.method === 'POST'),
+      ).toBe(true),
+    )
   })
 
   it('shows the empty state when nothing is connected', async () => {

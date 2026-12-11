@@ -580,6 +580,7 @@
       "more": "More"
     },
     "nav": {
+      "launch": "Launcher",
       "dashboard": "Dashboard",
       "incidents": "Incidents",
       "status": "Status",

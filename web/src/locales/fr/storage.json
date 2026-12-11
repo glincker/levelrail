@@ -68,6 +68,14 @@
     "growth": "+{{size}} par jour",
     "full_one": "Plein dans environ {{count}} jour",
     "full_other": "Plein dans environ {{count}} jours",
-    "full_many": "Plein dans environ {{count}} jours"
+    "full_many": "Plein dans environ {{count}} jours",
+    "barLabel": "Niveau de remplissage de {{name}}",
+    "isFull": "Plein",
+    "overAlert": "Au-dessus du seuil d'alerte",
+    "withinAlert": "Dans la limite",
+    "grow": "Vérifier la marge",
+    "growLabel": "Vérifier la marge de croissance de {{name}}",
+    "clean": "Nettoyer",
+    "cleanLabel": "Nettoyer les fichiers de {{name}}"
   }
 }

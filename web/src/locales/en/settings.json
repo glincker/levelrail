@@ -194,6 +194,11 @@
     "alertHistory": "Alert history entries"
   },
   "tokens": {
+    "scopeChip": {
+      "platform": "Platform",
+      "team": "Team: {{name}}",
+      "project": "Project: {{name}}"
+    },
     "tableLabel": "API tokens",
     "lastIp": "Last IP",
     "server": "Server",
@@ -1911,6 +1916,17 @@
       "confirm": "Reset two-factor",
       "stepUp": "confirm it is you to reset two-factor authentication",
       "done": "Two-factor authentication reset for {{email}}"
+    },
+    "invites": {
+      "empty": "No pending invites",
+      "emptyBody": "Invite a teammate to give them their own account.",
+      "dates": "Sent {{sent}} · Expires {{expires}}",
+      "expired": "Expired",
+      "pending": "Pending",
+      "copyLink": "Copy link",
+      "copied": "Invite link copied.",
+      "linkGone": "The link was only shown when the invite was created. Revoke and invite again.",
+      "revoke": "Revoke"
     }
   },
   "cliAccessPage": {

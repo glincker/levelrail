@@ -177,7 +177,8 @@
     "protectEverything": "すべてを保護",
     "lastVerified": "最終の検証済みリストア",
     "nextRun": "次回の実行",
-    "storage": "使用中のストレージ"
+    "storage": "使用中のストレージ",
+    "singleCopy": "コピーが1つだけ"
   },
   "coverage": {
     "state": {
@@ -190,7 +191,19 @@
     "lastBackup": "最終バックアップ",
     "lastRestore": "検証済みリストア",
     "nextRun": "次回の実行",
-    "size": "サイズ"
+    "size": "サイズ",
+    "copies": "コピー数",
+    "lastDrill": "直近の復元テスト",
+    "unknownPlace": "不明な保存先",
+    "copyStatus": {
+      "pending": "{{name}}: 待機中",
+      "copying": "{{name}}: コピー中",
+      "failed": "{{name}}: コピー失敗"
+    },
+    "drill": {
+      "passed": "成功 {{date}}",
+      "failed": "失敗 {{date}}"
+    }
   },
   "row": {
     "kind": {

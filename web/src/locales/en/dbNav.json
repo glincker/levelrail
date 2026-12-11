@@ -32,8 +32,7 @@
     "privateToast": "Database is private",
     "publishedToast": "Database published",
     "failedToast": "Could not change exposure",
-    "linkedTitle": "Who connects",
-    "linkApp": "Link app"
+    "linkedTitle": "Who connects"
   },
   "credentials": {
     "title": "Credentials",

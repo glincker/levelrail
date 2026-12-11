@@ -35,7 +35,7 @@ export interface EnvEditorToolbarProps {
   writeOnlyPending: boolean
   onAdd: () => void
   onToggleMode: () => void
-  onImport: (text: string) => void
+  onImport: (file: File) => void
   onExport: (format: ExportFormat, full: boolean) => void
   onWriteOnly: (value: boolean) => void
   onReview: () => void
@@ -91,9 +91,7 @@ export function EnvEditorToolbar(props: EnvEditorToolbarProps) {
         onChange={(e) => {
           const file = e.target.files?.[0]
           e.target.value = ''
-          if (file) {
-            void file.text().then(props.onImport)
-          }
+          if (file) props.onImport(file)
         }}
       />
       <DropdownMenu>

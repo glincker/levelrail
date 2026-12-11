@@ -27,7 +27,8 @@
   },
   "groups": {
     "Page actions": "Page actions",
-    "Jump": "Jump to"
+    "Jump": "Jump to",
+    "Problems": "Needs attention"
   },
   "pageActions": {
     "restart": "Restart {{name}}",
@@ -41,5 +42,10 @@
     "reissueCert": "Re-issue the certificate for {{name}}",
     "cordoned": "Cordoned \"{{name}}\".",
     "uncordoned": "Uncordoned \"{{name}}\"."
+  },
+  "problems": {
+    "open": "Open",
+    "restart": "Restart app",
+    "keywords": "problem issue alert error fix"
   }
 }

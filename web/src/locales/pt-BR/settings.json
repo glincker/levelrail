@@ -200,6 +200,11 @@
     "alertHistory": "Entradas do histórico de alertas"
   },
   "tokens": {
+    "scopeChip": {
+      "platform": "Plataforma",
+      "team": "Equipe: {{name}}",
+      "project": "Projeto: {{name}}"
+    },
     "tableLabel": "Tokens de API",
     "lastIp": "Último IP",
     "server": "Servidor",
@@ -1939,6 +1944,17 @@
       "confirm": "Redefinir duas etapas",
       "stepUp": "confirme que é você para redefinir a verificação em duas etapas",
       "done": "Verificação em duas etapas redefinida para {{email}}"
+    },
+    "invites": {
+      "empty": "Nenhum convite pendente",
+      "emptyBody": "Convide um colega para dar a ele uma conta própria.",
+      "dates": "Enviado {{sent}} · Expira {{expires}}",
+      "expired": "Expirado",
+      "pending": "Pendente",
+      "copyLink": "Copiar link",
+      "copied": "Link do convite copiado.",
+      "linkGone": "O link só foi exibido na criação. Revogue e convide novamente.",
+      "revoke": "Revogar"
     }
   },
   "cliAccessPage": {

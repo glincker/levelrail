@@ -65,6 +65,14 @@
     "ofDisk": "ディスクの {{percent}}%",
     "growth": "1日あたり +{{size}}",
     "full_one": "約 {{count}} 日で満杯",
-    "full_other": "約 {{count}} 日で満杯"
+    "full_other": "約 {{count}} 日で満杯",
+    "barLabel": "{{name}} の使用率",
+    "isFull": "満杯",
+    "overAlert": "アラートレベルを超えています",
+    "withinAlert": "上限内",
+    "grow": "拡張の確認",
+    "growLabel": "{{name}} の拡張余地を確認",
+    "clean": "クリーンアップ",
+    "cleanLabel": "{{name}} 内のファイルをクリーンアップ"
   }
 }

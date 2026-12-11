@@ -34,6 +34,7 @@ import { useStatusSettingPaletteItems } from '../components/statusSettings/useSt
 import { useSettingsPaletteEntries } from '../lib/settingsPaletteEntries'
 import { useExperimentalFeatures } from './useExperimental'
 import { usePalettePageActions } from './usePalettePageActions'
+import { useProblemPaletteItems } from './useProblemPaletteItems'
 
 const NEXT_THEME: Record<Theme, Theme> = {
   light: 'dark',
@@ -68,6 +69,7 @@ export function usePaletteBaseItems(
   const statusSettingItems = useStatusSettingPaletteItems()
   const mailItems = useMailPaletteItems()
   const pageActionItems = usePalettePageActions()
+  const problemItems = useProblemPaletteItems()
   const settingsEntries = useSettingsPaletteEntries()
   const { data: orgs } = useQuery(teamListQueryOptions())
   const multiOrg = (orgs?.length ?? 0) > 1
@@ -163,6 +165,7 @@ export function usePaletteBaseItems(
       ...statusSettingItems,
       ...mailItems,
       ...pageActionItems,
+      ...problemItems,
     )
     return items
   }, [
@@ -176,6 +179,7 @@ export function usePaletteBaseItems(
     statusSettingItems,
     mailItems,
     pageActionItems,
+    problemItems,
     multiOrg,
     onShowShortcuts,
     pageActions,

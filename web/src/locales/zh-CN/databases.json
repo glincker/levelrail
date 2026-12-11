@@ -930,7 +930,10 @@
     "viewTable": "表格",
     "viewCards": "卡片",
     "connect": "连接",
-    "explorer": "浏览器"
+    "explorer": "浏览器",
+    "colData": "数据大小",
+    "sizeTrend": "{{name}} 最近 7 天的数据大小",
+    "sizeChange": "7 天内 {{change}}"
   },
   "detail": {
     "backupNow": "立即备份",
@@ -1113,15 +1116,14 @@
     "description": "连接应用后，会把此数据库的连接字符串作为环境变量注入。它在存储时加密，从不记入日志，并会在应用下次启动时跟随凭据轮换。",
     "empty": "还没有应用连接到此数据库。",
     "appLabel": "应用",
-    "appPlaceholder": "选择一个应用",
     "noApps": "还没有可连接的应用。",
-    "connect": "连接",
-    "connecting": "连接中...",
     "envVar": "环境变量",
     "toastConnected": "应用已连接。",
     "toastConnectedBody": "{{app}} 会在下次启动时以 {{envVar}} 获得连接字符串。",
     "toastFailed": "无法连接应用。",
-    "loadFailed": "无法加载已连接的应用。"
+    "loadFailed": "无法加载已连接的应用。",
+    "connectApp": "连接 {{app}}",
+    "showMore": "再显示 {{count}} 个"
   },
   "banner": {
     "title": "数据库",

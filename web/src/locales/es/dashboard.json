@@ -228,7 +228,8 @@
     "view": {
       "grid": "Vista de cuadrícula",
       "list": "Vista de lista"
-    }
+    },
+    "open": "Abrir {{domain}}"
   },
   "widgets": {
     "attention": "Te necesita",

@@ -7,6 +7,7 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { AnimatedNumber } from '@/components/kit/AnimatedNumber'
+import { DurationBar } from '@/components/kit/DurationBar'
 import type { ImageInventory } from '../../queries/imageInventory'
 import { sizeLabel } from './imageFormat'
 
@@ -71,6 +72,9 @@ export function ImageTiles({ totals, inUseCount, canRemove, onReview }: Props) {
         tone={freeable > 0 ? 'text-tone-warning' : 'text-foreground'}
         caption={
           <div className="flex flex-col gap-1.5">
+            {freeable > 0 ? (
+              <DurationBar value={freeable} max={totals.size_bytes} />
+            ) : null}
             <span className="text-xs text-muted-foreground">
               {t('tiles.freeableSplit', {
                 platform: sizeLabel(totals.reclaimable_bytes),

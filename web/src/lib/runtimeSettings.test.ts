@@ -8,6 +8,7 @@ import {
   parseCategory,
   splitMatches,
   settingItemId,
+  settingUnit,
 } from './runtimeSettings'
 
 function setting(over: Partial<RuntimeSetting>): RuntimeSetting {
@@ -107,5 +108,16 @@ describe('category and highlight helpers', () => {
       { text: 'TRUST', match: true },
     ])
     expect(splitMatches('abc', '  ')).toEqual([{ text: 'abc', match: false }])
+  })
+})
+
+describe('settingUnit', () => {
+  it.each([
+    ['disk.low_free_mb', 'mb'],
+    ['api.rate_limit_read_rpm', 'perMinute'],
+    ['api.max_body_bytes', 'bytes'],
+    ['deploy.max_concurrent', null],
+  ])('reads the unit of %s', (key, unit) => {
+    expect(settingUnit({ key, kind: 'int' } as RuntimeSetting)).toBe(unit)
   })
 })

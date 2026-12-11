@@ -120,6 +120,7 @@ describe('alert noise UI', () => {
     await screen.findByText('high cpu')
     expect(screen.getByText('silenced')).toBeInTheDocument()
     expect(screen.getByText('silence sil_9')).toBeInTheDocument()
+    expect(screen.getByTestId('alert-kind-icon')).toBeInTheDocument()
   })
 
   it('status components form explains that only the public name is shown', async () => {

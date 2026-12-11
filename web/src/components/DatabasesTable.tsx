@@ -27,6 +27,7 @@ import type { DatabaseListEntry } from '../types/databaseDetail'
 import { StatusLabel } from './AppRow'
 import { BrandTile } from './BrandLogoBadge'
 import { DatabaseLocationBadge } from './DatabaseLocationBadge'
+import { DatabaseSizeTrend } from './databases/DatabaseSizeTrend'
 import { ManagedByStackTag } from './stacks/ManagedByStackNotice'
 
 const MIB = 1024 * 1024
@@ -226,6 +227,13 @@ export function DatabasesTable({
               : t('list.sizeMb', { value: Math.round(bytes / MIB) })
           return <span className="font-mono text-xs">{label}</span>
         },
+      },
+      {
+        id: 'data',
+        header: t('list.colData'),
+        priority: 3,
+        width: 'w-36',
+        cell: (db) => <DatabaseSizeTrend database={db} />,
       },
       {
         id: 'backups',

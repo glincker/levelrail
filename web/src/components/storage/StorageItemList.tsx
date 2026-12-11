@@ -2,6 +2,9 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LockGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
 import { StorageEmptyState } from '../empty/StorageEmptyState'
+import { AppLogo } from '../apps/AppMetaChips'
+import { StorageOwner } from './StorageOwner'
+import { useOwnerMarks, type OwnerMarks } from './useOwnerMarks'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { RelativeTime } from '@/components/kit'
@@ -92,7 +95,15 @@ function SortHead({
   )
 }
 
-function GroupHeader({ group, view }: { group: ItemGroup; view: ItemView }) {
+function GroupHeader({
+  group,
+  view,
+  marks,
+}: {
+  group: ItemGroup
+  view: ItemView
+  marks: OwnerMarks
+}) {
   const { t } = useTranslation('storageList')
   const title =
     view === 'type' && group.kind
@@ -106,7 +117,13 @@ function GroupHeader({ group, view }: { group: ItemGroup; view: ItemView }) {
   )
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 bg-muted/40 px-4 py-2">
-      <h3 className="text-sm font-medium">{title}</h3>
+      <h3 className="self-center text-sm font-medium">
+        {view === 'app' && group.app ? (
+          <StorageOwner app={group.app} database={null} marks={marks} />
+        ) : (
+          title
+        )}
+      </h3>
       <span className="text-xs text-muted-foreground">
         {t('group.total', { size: formatSize(group.bytes) })}
       </span>
@@ -159,6 +176,8 @@ export function StorageItemList({
     () => groupRows(filterRows(rows, activeFilter, query), activeView, sort),
     [rows, activeFilter, query, activeView, sort],
   )
+
+  const marks = useOwnerMarks(rows.some((r) => r.ownerDatabase))
 
   if (unsupported) {
     return (
@@ -301,7 +320,7 @@ export function StorageItemList({
               role="rowgroup"
               className="border-b last:border-b-0"
             >
-              <GroupHeader group={group} view={activeView} />
+              <GroupHeader group={group} view={activeView} marks={marks} />
               <ul className="divide-y">
                 {group.rows.map((row) => (
                   <li key={row.id} className={cn(grid, 'py-2')}>
@@ -325,10 +344,26 @@ export function StorageItemList({
                         formatSize(row.bytes)
                       )}
                     </span>
-                    <span className="min-w-0 truncate text-xs text-muted-foreground">
-                      {activeView === 'type'
-                        ? (row.ownerApp ?? t('noApp'))
-                        : t(`kindOne.${row.kind}`)}
+                    <span className="min-w-0 text-xs text-muted-foreground">
+                      {activeView === 'type' ? (
+                        row.ownerApp || row.ownerDatabase ? (
+                          <StorageOwner
+                            app={row.ownerApp}
+                            database={row.ownerDatabase ?? null}
+                            marks={marks}
+                          />
+                        ) : (
+                          t('noApp')
+                        )
+                      ) : row.ownerDatabase ? (
+                        <StorageOwner
+                          app={null}
+                          database={row.ownerDatabase}
+                          marks={marks}
+                        />
+                      ) : (
+                        t(`kindOne.${row.kind}`)
+                      )}
                     </span>
                     <Reason row={row} />
                     {renderRowAction && (

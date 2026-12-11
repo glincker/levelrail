@@ -20,6 +20,7 @@ import { sidebarArea } from './sidebarArea'
 import { isBoolRecord, readJson, writeJson } from './persist'
 
 const EXPECTED_GLOBAL = [
+  '/launch',
   '/',
   '/status',
   '/apps',
@@ -148,18 +149,19 @@ describe('global nav model', () => {
     expect(GLOBAL_NAV_GROUPS.length).toBeLessThanOrEqual(8)
   })
 
-  it('shows the Overview rows ungrouped and twenty-three or fewer sidebar rows', () => {
+  it('shows the Overview rows ungrouped and twenty-four or fewer sidebar rows', () => {
     const primary = GLOBAL_NAV_GROUPS.filter((g) => g.ungrouped)
     expect(primary).toHaveLength(1)
     expect(primary[0]?.items.map((i) => i.label)).toEqual([
       'Dashboard',
+      'Launcher',
       'Projects',
       'Inbox',
       'Alerts',
     ])
     const rows = GLOBAL_NAV_GROUPS.flatMap((g) => g.items)
-    // Pages got its own Build row, so the cap is one higher than before.
-    expect(rows.length).toBeLessThanOrEqual(23)
+    // Pages and Launcher each got a row, so the cap rose with them.
+    expect(rows.length).toBeLessThanOrEqual(24)
   })
 
   it('groups Domains, Traffic, Firewall and Mail under Network', () => {

@@ -15,7 +15,8 @@
     "lastRun": "Última ejecución",
     "nextRun": "Próxima ejecución",
     "enabled": "Activa",
-    "actions": "Acciones"
+    "actions": "Acciones",
+    "recent": "Ejecuciones recientes"
   },
   "mode": {
     "fresh": "Contenedor nuevo",
@@ -314,5 +315,9 @@
     "hint": "Se ejecuta cada vez que el trabajo elegido de esta app termina con éxito.",
     "after": "Después de {{name}}",
     "onSuccess": "Tras el éxito"
+  },
+  "dots": {
+    "label": "Ejecuciones recientes de {{name}}",
+    "run": "{{status}}, {{time}}. Ver registro"
   }
 }

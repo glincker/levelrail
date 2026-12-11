@@ -109,5 +109,36 @@
     "waiting": "Die Quelle ist seit {{healthy}} gesund und unverändert. Für die Promotion sind {{required}} nötig, noch {{remaining}}.",
     "unhealthy": "Die Quelle ist derzeit nicht gesund. Für die Promotion sind {{required}} durchgehend gesunder Zustand nötig.",
     "override": "Vor Ablauf der Mindestzeit promoten (wird protokolliert)"
+  },
+  "compare": {
+    "title": "Umgebungen vergleichen",
+    "pickTitle": "Zwei Umgebungen wählen",
+    "labelA": "A",
+    "labelB": "B",
+    "selectPlaceholder": "Umgebung wählen",
+    "pickHint": "Wähle oben eine Umgebung für A und B, um abweichende Variablen zu sehen.",
+    "sameTitle": "Zwei verschiedene Umgebungen wählen",
+    "sameHint": "A und B sind dieselbe Umgebung, es gibt nichts zu vergleichen.",
+    "drift": "Abweichende Variablen",
+    "onlyDiff": "Nur Unterschiede",
+    "noDiff": "Zwischen {{a}} und {{b}} weicht keine Variable ab.",
+    "tableLabel": "Variablen im direkten Vergleich",
+    "key": "Schlüssel",
+    "actions": "Aktionen",
+    "missing": "Nicht gesetzt",
+    "empty": "(leer)",
+    "secretHidden": "Geheimnis, nicht angezeigt",
+    "copyTo": "Nach {{name}} kopieren",
+    "confirm": "Bestätigen",
+    "copyAria": "{{key}} nach {{name}} kopieren",
+    "confirmAria": "Überschreiben von {{key}} in {{name}} bestätigen",
+    "copied": "{{key}} nach {{name}} kopiert.",
+    "copyFailed": "{{key}} konnte nicht kopiert werden.",
+    "status": {
+      "only_in_a": "Nur in {{a}}",
+      "only_in_b": "Nur in {{b}}",
+      "changed": "Geändert",
+      "masked": "Geheimnis"
+    }
   }
 }

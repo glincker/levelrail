@@ -15,7 +15,8 @@
     "lastRun": "前回の実行",
     "nextRun": "次回の実行",
     "enabled": "有効",
-    "actions": "操作"
+    "actions": "操作",
+    "recent": "最近の実行"
   },
   "mode": {
     "fresh": "新しいコンテナ",
@@ -312,5 +313,9 @@
     "hint": "このアプリの選択したジョブが成功するたびに実行されます。",
     "after": "{{name}} の後",
     "onSuccess": "成功後"
+  },
+  "dots": {
+    "label": "{{name}} の最近の実行",
+    "run": "{{status}}、{{time}}。ログを表示"
   }
 }

@@ -11,17 +11,19 @@ import (
 )
 
 type volumeStatusResource struct {
-	App               string     `json:"app"`
-	Volume            string     `json:"volume"`
-	NodeID            string     `json:"node_id,omitempty"`
-	Status            string     `json:"status"`
-	SampledAt         *time.Time `json:"sampled_at,omitempty"`
-	UsedBytes         *int64     `json:"used_bytes,omitempty"`
-	CapacityBytes     *int64     `json:"capacity_bytes,omitempty"`
-	BudgetBytes       int64      `json:"budget_bytes,omitempty"`
-	Percent           *float64   `json:"percent,omitempty"`
-	GrowthBytesPerDay float64    `json:"growth_bytes_per_day,omitempty"`
-	DaysUntilFull     *float64   `json:"days_until_full,omitempty"`
+	App           string     `json:"app"`
+	Volume        string     `json:"volume"`
+	NodeID        string     `json:"node_id,omitempty"`
+	Status        string     `json:"status"`
+	SampledAt     *time.Time `json:"sampled_at,omitempty"`
+	UsedBytes     *int64     `json:"used_bytes,omitempty"`
+	CapacityBytes *int64     `json:"capacity_bytes,omitempty"`
+	BudgetBytes   int64      `json:"budget_bytes,omitempty"`
+	Percent       *float64   `json:"percent,omitempty"`
+	// AlertPercent is the live volume alert limit, 0 when that alert is off.
+	AlertPercent      float64  `json:"alert_percent,omitempty"`
+	GrowthBytesPerDay float64  `json:"growth_bytes_per_day,omitempty"`
+	DaysUntilFull     *float64 `json:"days_until_full,omitempty"`
 }
 
 // VolumeUsagePolicy reads the live volume alert limits.
@@ -78,7 +80,7 @@ func (rt *Router) handleVolumeUsage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		res := volumeStatusResource{
-			App: s.App, Volume: s.Name, NodeID: s.NodeID, Status: s.Status, BudgetBytes: s.BudgetBytes,
+			App: s.App, Volume: s.Name, NodeID: s.NodeID, Status: s.Status, BudgetBytes: s.BudgetBytes, AlertPercent: policy.ThresholdPercent,
 			GrowthBytesPerDay: s.GrowthBytesPerDay, DaysUntilFull: s.DaysUntilFull,
 		}
 		if s.Status != alerting.VolumeStatusUnmeasured {

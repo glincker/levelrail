@@ -128,8 +128,15 @@
       "status": "Status"
     },
     "method": "How these numbers were taken",
+    "allNumbers": "All numbers",
     "chart": {
-      "aria": "{{title}}, requests per second by concurrency: {{summary}}"
+      "aria": "{{title}}, requests per second by concurrency: {{summary}}",
+      "rateAria": "{{title}}, requests per second by offered rate: {{summary}}",
+      "latencyAria": "{{title}}, latency percentiles per step: {{summary}}",
+      "throughput": "Throughput (req/s) by {{axis}}",
+      "latency": "Latency (ms) by {{axis}}",
+      "concurrency": "concurrency",
+      "offeredRate": "offered rate (req/s)"
     },
     "compare": {
       "title": "Compare",

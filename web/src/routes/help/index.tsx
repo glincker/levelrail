@@ -1,7 +1,9 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { CircleQuestionMarkGlassIcon } from '@thesvg/ui-react'
 import { loadDocsManifest } from '../../lib/docsManifestLoader'
 import { GlossaryList } from '../../components/help/GlossaryList'
+import { HelpTaskCards } from '../../components/help/HelpTaskCards'
 
 export const Route = createFileRoute('/help/')({
   loader: () => loadDocsManifest(),
@@ -10,6 +12,7 @@ export const Route = createFileRoute('/help/')({
 
 function HelpIndexPage() {
   const manifest = Route.useLoaderData()
+  const { t } = useTranslation('help')
 
   return (
     <div className="space-y-6">
@@ -19,41 +22,15 @@ function HelpIndexPage() {
         </div>
         <div>
           <h2 className="text-base font-semibold text-foreground">
-            Documentation
+            {t('index.title')}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Every guide bundled with this control plane, searchable and readable
-            without an internet connection. Pick a topic from the sidebar, or
-            search above.
+            {t('index.description')}
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {manifest.categories.map((category) => (
-          <div
-            key={category.name}
-            className="rounded-lg border border-border p-4"
-          >
-            <h3 className="mb-2 text-sm font-semibold text-foreground">
-              {category.name}
-            </h3>
-            <ul className="space-y-1">
-              {category.docs.map((doc) => (
-                <li key={doc.path}>
-                  <Link
-                    to="/help/$"
-                    params={{ _splat: doc.path.slice(1) }}
-                    className="inline-flex items-center text-sm text-primary underline-offset-2 hover:underline pointer-coarse:min-h-10"
-                  >
-                    {doc.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <HelpTaskCards categories={manifest.categories} />
 
       <GlossaryList />
     </div>

@@ -8,6 +8,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'action-create-database': 'db database postgres mysql redis new provision',
   'nav-backups': 'backup restore snapshot db database dump recovery',
   'nav-pages': 'pages static site website html host publish drop folder zip',
+  'nav-launch': 'launcher launch open apps home phone tiles',
   'nav-assets': 'assets cdn images bucket r2 s3 upload files media static',
   'settings-backup-targets': 'backup s3 bucket storage restore destination',
   'settings-storage': 's3 bucket object storage volume disk',

@@ -6,8 +6,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { RelativeTime } from '@/components/kit'
+import { DurationBar } from '@/components/kit/DurationBar'
 import { cn } from '@/lib/utils'
 import type { ImageEntry } from '../../queries/imageInventory'
+import { AppLogo } from '../apps/AppMetaChips'
 import { imageTitle, shortId, sizeLabel, uniqueApps } from './imageFormat'
 
 export const VIRTUALIZE_ABOVE = 50
@@ -20,6 +22,7 @@ interface RowProps {
   selected: boolean
   leaving: boolean
   canRemove: boolean
+  maxBytes: number
   onToggle: (image: ImageEntry, checked: boolean, range: boolean) => void
   onOpen: (image: ImageEntry) => void
   onRemove: (image: ImageEntry) => void
@@ -30,6 +33,7 @@ function ImageRow({
   selected,
   leaving,
   canRemove,
+  maxBytes,
   onToggle,
   onOpen,
   onRemove,
@@ -81,27 +85,31 @@ function ImageRow({
           e.stopPropagation()
           onOpen(image)
         }}
-        className="min-w-0 rounded-sm text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="flex min-w-0 items-center gap-3 rounded-sm text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        <span className="flex items-center gap-2">
-          <span className="truncate font-medium">{title}</span>
-          {image.unmanaged ? (
-            <Badge variant="muted">{t('badge.other')}</Badge>
-          ) : null}
-          {image.in_use ? (
-            <Badge variant="info">{t('badge.inUse')}</Badge>
-          ) : null}
-        </span>
-        <span className="block truncate font-mono text-xs text-muted-foreground">
-          {shortId(image.id)}
-          <span className="md:hidden">
-            {' '}
-            · {sizeLabel(image.size_bytes)} · {statusText}
+        <AppLogo image={image.tags[0] ?? ''} />
+        <span className="min-w-0">
+          <span className="flex items-center gap-2">
+            <span className="truncate font-medium">{title}</span>
+            {image.unmanaged ? (
+              <Badge variant="muted">{t('badge.other')}</Badge>
+            ) : null}
+            {image.in_use ? (
+              <Badge variant="info">{t('badge.inUse')}</Badge>
+            ) : null}
+          </span>
+          <span className="block truncate font-mono text-xs text-muted-foreground">
+            {shortId(image.id)}
+            <span className="md:hidden">
+              {' '}
+              · {sizeLabel(image.size_bytes)} · {statusText}
+            </span>
           </span>
         </span>
       </button>
-      <span className="hidden tabular-nums md:block">
+      <span className="hidden flex-col gap-1 tabular-nums md:flex">
         {sizeLabel(image.size_bytes)}
+        <DurationBar value={image.size_bytes} max={maxBytes} />
       </span>
       <span className="hidden truncate text-muted-foreground md:block">
         {apps.length > 0 ? apps.join(', ') : '-'}
@@ -172,6 +180,7 @@ export function ImageList({
   const { t } = useTranslation('images')
   const parentRef = useRef<HTMLDivElement>(null)
   const virtualize = images.length > VIRTUALIZE_ABOVE
+  const maxBytes = images.reduce((m, i) => Math.max(m, i.size_bytes), 0)
   const virtualizer = useVirtualizer({
     count: images.length,
     getScrollElement: () => parentRef.current,
@@ -185,6 +194,7 @@ export function ImageList({
       selected={selected.has(image.id)}
       leaving={leaving.has(image.id)}
       canRemove={canRemove}
+      maxBytes={maxBytes}
       onToggle={onToggle}
       onOpen={onOpen}
       onRemove={onRemove}

@@ -183,7 +183,9 @@
       "ok": "Sin errores vistos",
       "errors": "Errores",
       "unknown": "Desconocido"
-    }
+    },
+    "graphLabel": "Gráfico de llamadas entre apps. La tabla de abajo tiene las cifras.",
+    "edgeSummary": "{{from}} llama a {{to}}: {{state}}"
   },
   "serviceMapLink": "Mapa de servicios"
 }

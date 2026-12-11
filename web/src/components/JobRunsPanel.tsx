@@ -1,6 +1,6 @@
 import { EmptyState } from '@/components/ui/empty-state'
 import { ClockGlassIcon } from '@thesvg/ui-react'
-import { useState } from 'react'
+import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RestoreGlassIcon } from '@thesvg/ui-react'
 import {
@@ -178,7 +178,15 @@ function DurationTrend({ runs }: { runs: JobRun[] }) {
   )
 }
 
-function RunLogsDialog({ appName, run }: { appName: string; run: JobRun }) {
+export function RunLogsDialog({
+  appName,
+  run,
+  trigger,
+}: {
+  appName: string
+  run: JobRun
+  trigger?: ReactElement
+}) {
   const { t } = useTranslation('jobs')
   const [open, setOpen] = useState(false)
   const { data, isLoading } = useJobRun(
@@ -190,9 +198,13 @@ function RunLogsDialog({ appName, run }: { appName: string; run: JobRun }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        {t('history.viewLogs')}
-      </DialogTrigger>
+      {trigger ? (
+        <DialogTrigger render={trigger} />
+      ) : (
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>
+          {t('history.viewLogs')}
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t('history.logsTitle')}</DialogTitle>

@@ -318,7 +318,12 @@
       "expiredAgo_other": "Expired {{count}} days ago",
       "fallback": "Untrusted certificate",
       "fallbackHint": "Browsers will warn: a public certificate could not be issued and a temporary local one is in use. Renew the certificate once DNS points here.",
-      "expiryLine": "{{date}}, {{days}}"
+      "expiryLine": "{{date}}, {{days}}",
+      "renew": "Renew",
+      "renewLabel": "Renew certificate for {{domain}}",
+      "renewTitle": "Renew the certificate for {{domain}}?",
+      "renewConsequence": "The stored certificate is removed and a new one requested. HTTPS can fail briefly until it is issued.",
+      "renewRequested": "Renewal requested for {{domain}}"
     },
     "visibility": {
       "toggle": "Allow search engines to index {{domain}}",

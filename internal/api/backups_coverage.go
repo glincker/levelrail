@@ -64,6 +64,17 @@ type coverageRowResource struct {
 	BackupCount     int    `json:"backup_count"`
 	Encrypted       bool   `json:"encrypted"`
 	ProtectionLevel string `json:"protection_level,omitempty"`
+	LastDrillAt     string `json:"last_drill_at,omitempty"`
+	LastDrillStatus string `json:"last_drill_status,omitempty"`
+	// Copies counts destinations that hold the newest backup.
+	Copies int                     `json:"copies"`
+	Places []coveragePlaceResource `json:"places,omitempty"`
+}
+
+type coveragePlaceResource struct {
+	TargetID string `json:"target_id"`
+	Role     string `json:"role"`
+	Status   string `json:"status"`
 }
 
 type coverageSummaryResource struct {
@@ -78,6 +89,8 @@ type coverageSummaryResource struct {
 	StorageBytes        int64  `json:"storage_bytes"`
 	LastVerifiedRestore string `json:"last_verified_restore,omitempty"`
 	NextRun             string `json:"next_run,omitempty"`
+	// SingleCopy counts backed up, non-scratch resources held in only one place.
+	SingleCopy int `json:"single_copy"`
 }
 
 type coverageTargetResource struct {
@@ -119,6 +132,46 @@ func (rt *Router) repositoryProblems(ctx context.Context) ([]repositoryProblemRe
 		out = append(out, repositoryProblemResource{TargetID: f.TargetID, Error: f.LastError, CheckedAt: f.LastRunAt.Format(time.RFC3339)})
 	}
 	return out, nil
+}
+
+const (
+	coveragePlacePrimary = "primary"
+	coveragePlaceSecond  = "second"
+	// coverageCopyScan matches the history window Health reads.
+	coverageCopyScan = 5000
+)
+
+// coverageCopies indexes second-destination copies by backup id.
+func (rt *Router) coverageCopies(ctx context.Context) (map[string]store.BackupCopy, error) {
+	st, ok := rt.backupTargets.(backupCopyStore)
+	if !ok {
+		return nil, nil
+	}
+	copies, err := st.ListBackupCopies(ctx, coverageCopyScan)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]store.BackupCopy, len(copies))
+	for _, c := range copies {
+		out[c.BackupHistoryID] = c
+	}
+	return out, nil
+}
+
+// coveragePlaces lists where the newest backup is, counting only finished copies.
+func coveragePlaces(c backup.CoverageRow, copies map[string]store.BackupCopy) (places []coveragePlaceResource, held int) {
+	if c.LastBackupID == "" {
+		return nil, 0
+	}
+	places = []coveragePlaceResource{{TargetID: c.LastBackupTargetID, Role: coveragePlacePrimary, Status: store.BackupCopySucceeded}}
+	held = 1
+	if cp, ok := copies[c.LastBackupID]; ok {
+		places = append(places, coveragePlaceResource{TargetID: cp.TargetID, Role: coveragePlaceSecond, Status: cp.Status})
+		if cp.Status == store.BackupCopySucceeded && cp.TargetID != c.LastBackupTargetID {
+			held++
+		}
+	}
+	return places, held
 }
 
 type backupCoverageResponse struct {
@@ -318,8 +371,23 @@ func (rt *Router) handleBackupCoverage(w http.ResponseWriter, r *http.Request) {
 		Defaults:   currentBackupDefaults(),
 		Encryption: rt.encryptionResource(r.Context()),
 	}
+	copies, err := rt.coverageCopies(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: backup coverage: list copies failed", err)
+		return
+	}
+	used := map[string]bool{}
 	for _, c := range rows {
+		places, held := coveragePlaces(c, copies)
+		for _, p := range places {
+			used[p.TargetID] = true
+		}
+		used[c.TargetID] = true
+		if held == 1 && !c.Scratch {
+			resp.Summary.SingleCopy++
+		}
 		resp.Resources = append(resp.Resources, coverageRowResource{
+			LastDrillAt: c.LastDrillAt, LastDrillStatus: c.LastDrillStatus, Copies: held, Places: places,
 			Kind: c.Kind, AppName: c.AppName, Name: c.Name, Scratch: c.Scratch, State: c.State, Reason: c.Reason,
 			PrimaryAction: c.PrimaryAction, Schedule: c.Schedule, TargetID: c.TargetID, NextRun: c.NextRun,
 			LastBackupAt: c.LastBackupAt, LastBackupID: c.LastBackupID, LastVerifiedAt: c.LastVerifiedAt,
@@ -327,10 +395,6 @@ func (rt *Router) handleBackupCoverage(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 	// A caller with hidden resources sees only the targets its own rows use.
-	used := map[string]bool{}
-	for _, c := range rows {
-		used[c.TargetID] = true
-	}
 	for _, t := range targets {
 		if hidden && !used[t.ID] {
 			continue

@@ -555,6 +555,17 @@
       "confirm": "Zwei-Faktor zurücksetzen",
       "stepUp": "Bestätige deine Identität, um die Zwei-Faktor-Authentifizierung zurückzusetzen",
       "done": "Zwei-Faktor für {{email}} zurückgesetzt"
+    },
+    "invites": {
+      "empty": "Keine offenen Einladungen",
+      "emptyBody": "Lade jemanden ein, um ein eigenes Konto zu geben.",
+      "dates": "Gesendet {{sent}} · Läuft ab {{expires}}",
+      "expired": "Abgelaufen",
+      "pending": "Ausstehend",
+      "copyLink": "Link kopieren",
+      "copied": "Einladungslink kopiert.",
+      "linkGone": "Der Link wurde nur beim Erstellen angezeigt. Widerrufen und neu einladen.",
+      "revoke": "Widerrufen"
     }
   },
   "accountPage": {
@@ -1155,6 +1166,11 @@
     "gravatarStop": "Turn off Gravatar"
   },
   "tokens": {
+    "scopeChip": {
+      "platform": "Plattform",
+      "team": "Team: {{name}}",
+      "project": "Projekt: {{name}}"
+    },
     "revoke": "Revoke",
     "rowActions": "Actions for {{name}}"
   },

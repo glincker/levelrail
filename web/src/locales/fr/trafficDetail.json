@@ -1,4 +1,5 @@
 {
+  "shareOfBusiest": "{{name}} : part de la ligne la plus active",
   "title": "Trafic",
   "subtitle": "Débit, erreurs et durée des requêtes servies via l'ingress, sans aucune modification de l'app.",
   "windowLabel": "Fenêtre de temps",

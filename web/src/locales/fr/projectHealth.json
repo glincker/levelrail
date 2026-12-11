@@ -1,0 +1,8 @@
+{
+  "failing": "Applications en échec : {{affected}}/{{total}}",
+  "deploying": "Applications en cours de mise à jour : {{affected}}/{{total}}",
+  "stopped": "Applications arrêtées : {{affected}}/{{total}}",
+  "asleep": "Applications en veille : {{affected}}/{{total}}",
+  "running": "Applications en bon état : {{affected}}/{{total}}",
+  "empty": "Aucune application"
+}

@@ -180,7 +180,8 @@
     "protectEverything": "Защитить всё",
     "lastVerified": "Последнее проверенное восстановление",
     "nextRun": "Следующий запуск",
-    "storage": "Занято в хранилище"
+    "storage": "Занято в хранилище",
+    "singleCopy": "Только одна копия"
   },
   "coverage": {
     "state": {
@@ -193,7 +194,19 @@
     "lastBackup": "Последняя копия",
     "lastRestore": "Проверенное восстановление",
     "nextRun": "Следующий запуск",
-    "size": "Размер"
+    "size": "Размер",
+    "copies": "Копии",
+    "lastDrill": "Последняя проверка",
+    "unknownPlace": "Неизвестное хранилище",
+    "copyStatus": {
+      "pending": "{{name}}: ожидает",
+      "copying": "{{name}}: копируется",
+      "failed": "{{name}}: ошибка копирования"
+    },
+    "drill": {
+      "passed": "Пройдена {{date}}",
+      "failed": "Не пройдена {{date}}"
+    }
   },
   "row": {
     "kind": {

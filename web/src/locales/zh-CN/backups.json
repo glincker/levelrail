@@ -177,7 +177,8 @@
     "protectEverything": "保护所有资源",
     "lastVerified": "上次验证的恢复",
     "nextRun": "下次运行",
-    "storage": "已用存储"
+    "storage": "已用存储",
+    "singleCopy": "仅有一份副本"
   },
   "coverage": {
     "state": {
@@ -190,7 +191,19 @@
     "lastBackup": "上次备份",
     "lastRestore": "已验证的恢复",
     "nextRun": "下次运行",
-    "size": "大小"
+    "size": "大小",
+    "copies": "副本数",
+    "lastDrill": "最近一次演练",
+    "unknownPlace": "未知目标",
+    "copyStatus": {
+      "pending": "{{name}}：等待中",
+      "copying": "{{name}}：复制中",
+      "failed": "{{name}}：复制失败"
+    },
+    "drill": {
+      "passed": "通过 {{date}}",
+      "failed": "失败 {{date}}"
+    }
   },
   "row": {
     "kind": {

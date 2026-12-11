@@ -25,6 +25,12 @@
     "refresh": "刷新"
   },
   "logToolbar": {
+    "strip": {
+      "label": "这些行中的错误和警告",
+      "bar": "第 {{from}} 至 {{to}} 行：错误 {{errors}}，警告 {{warnings}}。跳转到该处。",
+      "errors": "错误 {{n}}",
+      "warnings": "警告 {{n}}"
+    },
     "level": "日志级别",
     "levels": {
       "all": "全部",

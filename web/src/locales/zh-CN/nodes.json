@@ -5,7 +5,17 @@
     "description": "加入令牌已被使用，因此 agent 无法自行重试。请检查主机上的 agent 日志（例如，身份目录可能不可写），然后清理此节点，并使用新的加入令牌重新注册。从未连接的节点在一段时间后也会被自动移除。",
     "cleanUp": "清理节点",
     "cleaningUp": "清理中",
-    "cleanedUp": "已移除 {{name}}，该名称可再次使用"
+    "cleanedUp": "已移除 {{name}}，该名称可再次使用",
+    "token": "加入令牌",
+    "tokenState": "已使用",
+    "tokenFix": "agent 无法使用该令牌重试。请清理后，使用新令牌重新注册。",
+    "agent": "Agent 连接",
+    "agentState": "从未连接",
+    "agentFix": "从未连接的节点也会在一段时间后被自动移除。",
+    "host": "主机上的身份目录",
+    "hostState": "未检查",
+    "hostFix": "服务器无法访问该主机。请查看 agent 日志，例如目录不可写的情况。",
+    "logs": "Agent 日志，在节点上运行"
   },
   "join": {
     "trigger": "添加节点",
@@ -343,6 +353,13 @@
       "no_peer": "未配置对端",
       "unknown": "未知"
     }
+  },
+  "trend": {
+    "cpu": "CPU",
+    "memory": "内存",
+    "disk": "磁盘",
+    "label": "过去 6 小时的{{metric}}",
+    "empty": "{{metric}}：暂无历史数据"
   },
   "list": {
     "title": "节点",

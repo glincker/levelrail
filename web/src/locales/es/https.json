@@ -25,8 +25,6 @@
     "dashboardUrlFailed": "No se pudo guardar la URL del panel.",
     "failedTitle": "No se pudo obtener un certificado",
     "enableFailed": "No se pudo activar HTTPS.",
-    "preflightTitle": "Los puertos 80 o 443 pueden estar cerrados",
-    "preflightBody": "Este servidor no pudo alcanzarse a sí mismo en el puerto {{ports}} en su dirección pública. Let's Encrypt debe llegar al puerto 80 (y al 443 para las renovaciones) desde internet. Ábrelos en el firewall de tu nube o ejecuta el paso de firewall de la configuración. Esta comprobación puede equivocarse detrás de algunos routers, así que espera al certificado antes de cambiar nada.",
     "noHostnameKnownIp": "La dirección IP pública de este servidor es {{ip}}, pero aún no tiene un nombre de host sin DNS. Define APP_PUBLIC_HOST con esa IP y reinicia, o usa tu propio dominio abajo."
   },
   "hint": {
@@ -206,5 +204,19 @@
       "range": "\"{{entry}}\": los puertos deben estar entre 1 y 65535",
       "duplicate": "\"{{entry}}\" aparece dos veces"
     }
+  },
+  "preflight": {
+    "title": "Comprobaciones antes del certificado",
+    "scope": "Se comprueba solo desde este servidor, así que un firewall de la nube puede seguir bloqueando el acceso desde internet.",
+    "dns": "El nombre DNS apunta aquí",
+    "port": "El puerto {{port}} responde",
+    "state": {
+      "pass": "Correcto",
+      "warn": "Sin respuesta",
+      "fail": "Falló",
+      "unchecked": "Sin comprobar"
+    },
+    "dnsFix": "Apunta el nombre a la IP pública de este servidor y vuelve a comprobarlo.",
+    "portFix": "Abre TCP {{port}} en el firewall del host y en el grupo de seguridad de tu proveedor de nube. Algunos routers bloquean esta autocomprobación."
   }
 }

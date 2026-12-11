@@ -1,0 +1,14 @@
+{
+  "title": "ランチャー",
+  "description": "ワンタップでアプリを開けます。",
+  "search": "アプリを検索",
+  "open": "開く",
+  "openApp": "{{name}} を開く",
+  "manageApp": "{{name}} を管理",
+  "noAddress": "Web アドレスなし",
+  "noMatch": "検索に一致するアプリはありません。",
+  "emptyTitle": "アプリはまだありません",
+  "emptyBody": "アプリをデプロイするとここに表示されます。",
+  "loadFailed": "アプリを読み込めませんでした。",
+  "more": "さらに表示"
+}

@@ -206,11 +206,15 @@ function extractCategories(
   const lines = body.split('\n')
   const categories: DocCategory[] = []
   let current: DocCategory | null = null
+  let task: string | undefined
   for (const line of lines) {
+    const sub = /^####\s+(.+)$/.exec(line)
+    if (sub?.[1]) task = sub[1].trim()
     const heading = /^###\s+(.+)$/.exec(line)
     if (heading?.[1]) {
       current = { name: heading[1].trim(), docs: [] }
       categories.push(current)
+      task = undefined
       continue
     }
     if (!current) continue
@@ -226,7 +230,7 @@ function extractCategories(
     // README.md's own link text is the bare filename (a GitHub-preview
     // convention), not a human title; the sidebar wants the page's real
     // title (its own H1), not "getting-started.md".
-    current.docs.push({ path: routePath, title: page.title })
+    current.docs.push({ path: routePath, title: page.title, task })
   }
   return categories
 }

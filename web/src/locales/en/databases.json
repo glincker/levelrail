@@ -938,7 +938,10 @@
     "viewTable": "Table",
     "viewCards": "Cards",
     "connect": "Connect",
-    "explorer": "Explorer"
+    "explorer": "Explorer",
+    "colData": "Data size",
+    "sizeTrend": "Data size of {{name}}, last 7 days",
+    "sizeChange": "{{change}} in 7 days"
   },
   "detail": {
     "backupNow": "Back up now",
@@ -1121,15 +1124,14 @@
     "description": "Connect an app to inject this database connection string as an env var. It is encrypted at rest, never logged, and follows credential rotation the next time the app starts.",
     "empty": "No app is connected to this database yet.",
     "appLabel": "App",
-    "appPlaceholder": "Choose an app",
     "noApps": "There are no apps to connect yet.",
-    "connect": "Connect",
-    "connecting": "Connecting...",
     "envVar": "Env var",
     "toastConnected": "App connected.",
     "toastConnectedBody": "{{app}} gets the connection string as {{envVar}} on its next start.",
     "toastFailed": "Could not connect the app.",
-    "loadFailed": "Could not load connected apps."
+    "loadFailed": "Could not load connected apps.",
+    "connectApp": "Connect {{app}}",
+    "showMore": "Show {{count}} more"
   },
   "banner": {
     "title": "Databases",

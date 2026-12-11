@@ -24,7 +24,8 @@ import type {
   ProjectRestartResponse,
 } from '../types/projectDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { appKeys } from './apps'
+import { appKeys, fetchApps } from './apps'
+import { projectHealth } from '../lib/projectHealth'
 import { useApiMutation } from './useApiMutation'
 import { databaseKeys } from './databases'
 
@@ -59,6 +60,16 @@ export function projectListQueryOptions() {
 // useApp/useNodes' own ordinary-suspense shape.
 export function useProjects() {
   return useSuspenseQuery(projectListQueryOptions())
+}
+
+// Unscoped app list, so a card's health is not narrowed by the header filters.
+export function useProjectHealth(projectId: string) {
+  return useQuery({
+    queryKey: appKeys.list(),
+    queryFn: () => fetchApps(),
+    select: (apps) => projectHealth(apps, projectId),
+    retry: false,
+  })
 }
 
 // For call sites that show a project picker as an optional convenience

@@ -5,7 +5,17 @@
     "description": "El token de unión ya se usó, así que el agente no puede reintentar por sí solo. Revisa los logs del agente en el host (por ejemplo, el directorio de identidad podría no ser escribible), luego limpia este nodo y regístralo de nuevo con un token de unión nuevo. Un nodo que nunca se conecta también se elimina automáticamente pasado un tiempo.",
     "cleanUp": "Limpiar nodo",
     "cleaningUp": "Limpiando",
-    "cleanedUp": "Se eliminó {{name}}, su nombre vuelve a estar libre"
+    "cleanedUp": "Se eliminó {{name}}, su nombre vuelve a estar libre",
+    "token": "Token de unión",
+    "tokenState": "Usado",
+    "tokenFix": "El agente no puede reintentarlo con él. Límpialo y vuelve a registrarlo con un token nuevo.",
+    "agent": "Conexión del agente",
+    "agentState": "Nunca conectado",
+    "agentFix": "Un nodo que nunca se conecta también se elimina automáticamente después de un tiempo.",
+    "host": "Directorio de identidad en el host",
+    "hostState": "Sin comprobar",
+    "hostFix": "El servidor no puede ver el host. Revisa los registros del agente, por ejemplo por un directorio sin permiso de escritura.",
+    "logs": "Registros del agente, ejecutar en el nodo"
   },
   "join": {
     "trigger": "Añadir nodo",
@@ -345,6 +355,13 @@
       "no_peer": "sin par configurado",
       "unknown": "desconocido"
     }
+  },
+  "trend": {
+    "cpu": "CPU",
+    "memory": "Memoria",
+    "disk": "Disco",
+    "label": "{{metric}} en las últimas 6 horas",
+    "empty": "{{metric}}: aún sin historial"
   },
   "list": {
     "title": "Nodos",

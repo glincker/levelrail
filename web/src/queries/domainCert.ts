@@ -124,3 +124,19 @@ export function useGetCertificate(domain: string) {
     },
   })
 }
+
+export function useRenewCertificate(app: string, domain: string) {
+  const queryClient = useQueryClient()
+  return useMutation<void, ApiError, void>({
+    mutationFn: async () => {
+      const res = await fetch(
+        `/api/v1/apps/${encodeURIComponent(app)}/domains/${encodeURIComponent(domain)}/cert/renew`,
+        { method: 'POST' },
+      )
+      if (!res.ok) throw await failure(res, 'renew certificate')
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: certificatesKeys.all })
+    },
+  })
+}

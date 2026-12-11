@@ -15,7 +15,8 @@
     "lastRun": "Last run",
     "nextRun": "Next run",
     "enabled": "Enabled",
-    "actions": "Actions"
+    "actions": "Actions",
+    "recent": "Recent runs"
   },
   "mode": {
     "fresh": "Fresh container",
@@ -314,5 +315,9 @@
     "hint": "Runs each time the chosen job of this app succeeds.",
     "after": "After {{name}}",
     "onSuccess": "After success"
+  },
+  "dots": {
+    "label": "Recent runs of {{name}}",
+    "run": "{{status}}, {{time}}. View log"
   }
 }

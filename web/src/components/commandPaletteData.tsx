@@ -119,6 +119,7 @@ export interface RouteEntry {
 }
 
 export const GROUP_ORDER = [
+  'Problems',
   'Suggested',
   'Recent',
   'App actions',
@@ -309,6 +310,12 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
   ),
   nav('nav-backups', 'Backups', <UploadGlassIcon size="1.4em" />, '/backups'),
   nav('nav-pages', 'Pages', <LayoutTemplateGlassIcon size="1.4em" />, '/pages'),
+  nav(
+    'nav-launch',
+    'Launcher',
+    <LayoutGridGlassIcon size="1.4em" />,
+    '/launch',
+  ),
   nav('nav-assets', 'Assets', <ImagesGlassIcon size="1.4em" />, '/assets'),
   nav(
     'nav-deployments',

@@ -367,5 +367,17 @@
   },
   "category": {
     "weaker": "{{count}} 项已削弱"
+  },
+  "units": {
+    "bytes": "字节",
+    "mb": "MB",
+    "kbPerSec": "KB/秒",
+    "percent": "%",
+    "seconds": "秒",
+    "minutes": "分钟",
+    "hours": "小时",
+    "days": "天",
+    "perMinute": "每分钟",
+    "perHour": "每小时"
   }
 }

@@ -1,0 +1,8 @@
+{
+  "failing": "Приложения со сбоями: {{affected}}/{{total}}",
+  "deploying": "Приложения обновляются: {{affected}}/{{total}}",
+  "stopped": "Остановленные приложения: {{affected}}/{{total}}",
+  "asleep": "Спящие приложения: {{affected}}/{{total}}",
+  "running": "Исправные приложения: {{affected}}/{{total}}",
+  "empty": "Приложений пока нет"
+}

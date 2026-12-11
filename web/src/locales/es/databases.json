@@ -938,7 +938,10 @@
     "viewTable": "Tabla",
     "viewCards": "Tarjetas",
     "connect": "Conectar",
-    "explorer": "Explorador"
+    "explorer": "Explorador",
+    "colData": "Tamaño de datos",
+    "sizeTrend": "Tamaño de datos de {{name}}, últimos 7 días",
+    "sizeChange": "{{change}} en 7 días"
   },
   "detail": {
     "backupNow": "Respaldar ahora",
@@ -1121,15 +1124,14 @@
     "description": "Conecta una aplicación para inyectar la cadena de conexión de esta base de datos como variable de entorno. Se cifra en reposo, nunca se registra en logs y sigue la rotación de credenciales la próxima vez que la aplicación inicie.",
     "empty": "Aún no hay ninguna aplicación conectada a esta base de datos.",
     "appLabel": "Aplicación",
-    "appPlaceholder": "Elige una aplicación",
     "noApps": "Aún no hay aplicaciones para conectar.",
-    "connect": "Conectar",
-    "connecting": "Conectando...",
     "envVar": "Variable de entorno",
     "toastConnected": "Aplicación conectada.",
     "toastConnectedBody": "{{app}} recibe la cadena de conexión como {{envVar}} en su próximo inicio.",
     "toastFailed": "No se pudo conectar la aplicación.",
-    "loadFailed": "No se pudieron cargar las aplicaciones conectadas."
+    "loadFailed": "No se pudieron cargar las aplicaciones conectadas.",
+    "connectApp": "Conectar {{app}}",
+    "showMore": "Ver {{count}} más"
   },
   "banner": {
     "title": "Bases de datos",

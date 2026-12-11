@@ -17,6 +17,7 @@ import {
   STARTER_KITS_CATEGORY,
   countCategories,
   filterTemplates,
+  pinTemplates,
   sortTemplates,
   type TemplateFacets,
   type TemplateSort,
@@ -26,6 +27,7 @@ import {
   type ServiceTemplateListItem,
 } from '../queries/serviceTemplates'
 import { useCustomTemplates } from '../queries/customTemplates'
+import { useTemplateFavorites } from '../queries/templateFavorites'
 import { TemplateCategoryRail } from './templates/TemplateCategoryRail'
 import { TemplateFeaturedStrip } from './templates/TemplateFeaturedStrip'
 import { TemplateGrid } from './templates/TemplateGrid'
@@ -98,15 +100,18 @@ export function TemplateMarketplace({
     () => suggestTemplates(templates, ranking),
     [templates, ranking],
   )
-  const visible = useMemo(
-    () =>
-      sortTemplates(
-        filterTemplates(templates, search, category, verifiedOnly, facets),
-        sort,
-        search,
-      ),
-    [templates, search, category, sort, verifiedOnly, facets],
-  )
+  const { doc: pins } = useTemplateFavorites()
+  const visible = useMemo(() => {
+    const sorted = sortTemplates(
+      filterTemplates(templates, search, category, verifiedOnly, facets),
+      sort,
+      search,
+    )
+    // An explicit sort or a search keeps its own order.
+    return sort === 'relevance' && search.trim() === ''
+      ? pinTemplates(sorted, pins)
+      : sorted
+  }, [templates, search, category, sort, verifiedOnly, facets, pins])
   const starterKits = useMemo(
     () => templates.filter((tpl) => tpl.category === STARTER_KITS_CATEGORY),
     [templates],

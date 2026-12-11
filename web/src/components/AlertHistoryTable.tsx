@@ -3,6 +3,9 @@ import { ListKeyboardHint } from '@/components/ListKeyboardHint'
 import { useListKeyboard } from '../hooks/useListKeyboard'
 import { useTranslation } from 'react-i18next'
 import { AlertKindGuidance } from './AlertKindGuidance'
+import { AlertKindIcon } from './AlertKindIcon'
+import { StatusShape } from './kit/StatusShape'
+import type { StatusState } from './kit/tone'
 import { alertKindLabel, isAlertKindCopyKind } from './alertKindCopy'
 import {
   ChevronDownGlassIcon,
@@ -66,6 +69,18 @@ const EVENTS: AlertEventName[] = ['fired', 'resolved', 'flapping', 'flap_ended']
 
 const ALL = 'all'
 
+const EVENT_STATE: Record<AlertEventName, StatusState> = {
+  fired: 'failed',
+  resolved: 'healthy',
+  flapping: 'degraded',
+  flap_ended: 'stopped',
+}
+
+// Below md each row becomes a wrapped card: rule first, then chips and context.
+const CARD_ROW =
+  'max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-1.5 max-md:p-3'
+const CARD_CELL = 'max-md:p-0 max-md:whitespace-normal'
+
 function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
   const [open, setOpen] = useState(false)
   const { t: tKind } = useTranslation('observability')
@@ -73,8 +88,10 @@ function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
   const canExpand = entry.event === 'fired' && Boolean(entry.app)
   return (
     <Fragment>
-      <TableRow>
-        <TableCell className="whitespace-nowrap text-muted-foreground">
+      <TableRow className={CARD_ROW}>
+        <TableCell
+          className={`${CARD_CELL} whitespace-nowrap text-muted-foreground max-md:text-xs`}
+        >
           {canExpand ? (
             <button
               type="button"
@@ -94,7 +111,12 @@ function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
           ) : null}
           {formatDateTime(new Date(entry.at))}
         </TableCell>
-        <TableCell className="font-medium text-foreground">
+        <TableCell
+          className={`${CARD_CELL} font-medium text-foreground max-md:order-first max-md:basis-full max-md:break-words`}
+        >
+          <span className="mr-2 inline-flex align-middle">
+            <AlertKindIcon kind={entry.rule_kind} />
+          </span>
           {entry.rule_name}
           <span className="ml-2 text-xs text-muted-foreground">
             <span title={entry.rule_kind}>
@@ -107,27 +129,35 @@ function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
             </div>
           ) : null}
         </TableCell>
-        <TableCell className="text-muted-foreground">
+        <TableCell
+          className={`${CARD_CELL} text-muted-foreground max-md:text-xs`}
+        >
           {entry.app ?? '-'}
           {entry.node ? ` on ${entry.node}` : ''}
         </TableCell>
-        <TableCell>
+        <TableCell className={`${CARD_CELL} max-md:order-first`}>
           <Badge variant={entry.event === 'fired' ? 'destructive' : 'outline'}>
+            <StatusShape state={EVENT_STATE[entry.event]} />
             {entry.event.replace('_', ' ')}
           </Badge>
         </TableCell>
-        <TableCell>
+        <TableCell className={`${CARD_CELL} max-md:order-first`}>
           <Badge variant={OUTCOME_VARIANT[entry.outcome]}>
             {entry.outcome}
           </Badge>
         </TableCell>
-        <TableCell className="max-w-[22rem] truncate text-xs text-muted-foreground">
+        <TableCell
+          className={`${CARD_CELL} max-w-[22rem] truncate text-xs text-muted-foreground max-md:max-w-full max-md:basis-full max-md:overflow-visible max-md:break-words`}
+        >
           {detail || '-'}
         </TableCell>
       </TableRow>
       {open && entry.app ? (
-        <TableRow>
-          <TableCell colSpan={6} className="bg-muted/30 whitespace-normal">
+        <TableRow className="max-md:block">
+          <TableCell
+            colSpan={6}
+            className="bg-muted/30 whitespace-normal max-md:block"
+          >
             <RecentChanges app={entry.app} until={entry.at} />
           </TableCell>
         </TableRow>
@@ -216,8 +246,11 @@ export function AlertHistoryTable({ app }: { app?: string }) {
           tabIndex={0}
           className="overflow-x-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <Table aria-label={t('a11y.tables.alertHistory', { ns: 'common' })}>
-            <TableHeader>
+          <Table
+            className="max-md:block"
+            aria-label={t('a11y.tables.alertHistory', { ns: 'common' })}
+          >
+            <TableHeader className="max-md:sr-only">
               <TableRow>
                 <TableHead>Time</TableHead>
                 <TableHead>Rule</TableHead>
@@ -227,7 +260,7 @@ export function AlertHistoryTable({ app }: { app?: string }) {
                 <TableHead>Detail</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody className="max-md:block">
               {entries.map((entry) => (
                 <HistoryRow key={entry.id} entry={entry} />
               ))}

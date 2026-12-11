@@ -7,6 +7,8 @@ export type { MetricDelta } from './metricDelta'
 export { AnimatedNumber, type AnimatedNumberProps } from './AnimatedNumber'
 export { TypedText, type TypedTextProps } from './TypedText'
 export { InfoTip, type InfoTipProps } from './InfoTip'
+export { CheckLight, type CheckLightProps, type CheckState } from './CheckLight'
+export { FillBar, type FillBarProps } from './FillBar'
 export {
   Suggestion,
   type SuggestionProps,

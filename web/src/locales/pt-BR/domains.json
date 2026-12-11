@@ -318,7 +318,12 @@
       "expiredAgo_other": "Expirou há {{count}} dias",
       "fallback": "Certificado não confiável",
       "fallbackHint": "Os navegadores vão avisar: não foi possível emitir um certificado público e um certificado local temporário está em uso. Renove o certificado assim que o DNS apontar para cá.",
-      "expiryLine": "{{date}}, {{days}}"
+      "expiryLine": "{{date}}, {{days}}",
+      "renew": "Renovar",
+      "renewLabel": "Renovar o certificado de {{domain}}",
+      "renewTitle": "Renovar o certificado de {{domain}}?",
+      "renewConsequence": "O certificado armazenado é removido e um novo é solicitado. O HTTPS pode falhar brevemente até a emissão.",
+      "renewRequested": "Renovação solicitada para {{domain}}"
     },
     "visibility": {
       "toggle": "Permitir que mecanismos de busca indexem {{domain}}",

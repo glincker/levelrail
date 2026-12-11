@@ -20,6 +20,7 @@ import type {
   TrafficSample,
 } from '../../types/trafficDetail'
 import { formatMs, formatPercent, formatRate } from './format'
+import { ShareBar } from '../kit/ShareBar'
 import { formatTime } from '@/lib/formatDate'
 
 function Section({
@@ -39,9 +40,36 @@ function Section({
 }
 
 const NUM = 'text-right tabular-nums'
+// Long paths wrap instead of pushing the sticky first column over the numbers.
+const NAME =
+  'max-w-40 font-mono text-xs break-all whitespace-normal sm:max-w-md'
+
+// Share of the busiest row, drawn under the name so no column is added.
+function NameCell({
+  name,
+  requests,
+  max,
+}: Readonly<{ name: string; requests: number; max: number }>) {
+  const { t } = useTranslation('trafficDetail')
+  return (
+    <TableCell className={NAME}>
+      {name}
+      <ShareBar
+        value={requests}
+        max={max}
+        label={t('shareOfBusiest', { name })}
+        className="mt-1"
+      />
+    </TableCell>
+  )
+}
+
+const busiest = (rows: readonly { requests: number }[]) =>
+  Math.max(0, ...rows.map((r) => r.requests))
 
 export function ReplicaTable({ rows }: Readonly<{ rows: TrafficReplica[] }>) {
   const { t } = useTranslation('trafficDetail')
+  const max = busiest(rows)
   return (
     <Section title={t('replicas.title')} hint={t('replicas.hint')}>
       {rows.length === 0 ? (
@@ -66,9 +94,7 @@ export function ReplicaTable({ rows }: Readonly<{ rows: TrafficReplica[] }>) {
           <TableBody>
             {rows.map((r) => (
               <TableRow key={r.upstream}>
-                <TableCell className="font-mono text-xs">
-                  {r.upstream}
-                </TableCell>
+                <NameCell name={r.upstream} requests={r.requests} max={max} />
                 <TableCell className={NUM}>{r.requests}</TableCell>
                 <TableCell className={NUM}>
                   {formatRate(r.rate_per_sec)}
@@ -90,6 +116,7 @@ export function ReplicaTable({ rows }: Readonly<{ rows: TrafficReplica[] }>) {
 
 function RouteRows({ rows }: Readonly<{ rows: TrafficRoute[] }>) {
   const { t } = useTranslation('trafficDetail')
+  const max = busiest(rows)
   return (
     <Table aria-label={t('a11y.tables.trafficBreakdown', { ns: 'common' })}>
       <TableHeader>
@@ -103,7 +130,7 @@ function RouteRows({ rows }: Readonly<{ rows: TrafficRoute[] }>) {
       <TableBody>
         {rows.map((r) => (
           <TableRow key={r.route}>
-            <TableCell className="font-mono text-xs">{r.route}</TableCell>
+            <NameCell name={r.route} requests={r.requests} max={max} />
             <TableCell className={NUM}>{r.requests}</TableCell>
             <TableCell className={NUM}>{formatMs(r.avg_ms)}</TableCell>
             <TableCell className={NUM}>
@@ -196,6 +223,7 @@ export function AudienceTable({
   rows,
 }: Readonly<{ kind: 'referrers' | 'countries'; rows: TrafficLabel[] }>) {
   const { t } = useTranslation('trafficDetail')
+  const max = busiest(rows)
   return (
     <Section
       title={t(`audience.${kind}.title`)}
@@ -221,7 +249,7 @@ export function AudienceTable({
           <TableBody>
             {rows.map((r) => (
               <TableRow key={r.label}>
-                <TableCell className="font-mono text-xs">{r.label}</TableCell>
+                <NameCell name={r.label} requests={r.requests} max={max} />
                 <TableCell className={NUM}>{r.requests}</TableCell>
                 <TableCell className={NUM}>{formatPercent(r.share)}</TableCell>
               </TableRow>

@@ -111,3 +111,17 @@ export function memoryTier(bytes: number): 1 | 2 | 3 {
   if (mib <= 1024) return 2
   return 3
 }
+
+/** Lifts recently used templates (newest first), then favorites, above the rest. */
+export function pinTemplates<T extends { id: string }>(
+  templates: T[],
+  pins: { favorites: string[]; recent: string[] } | undefined,
+): T[] {
+  if (!pins) return templates
+  const rank = (id: string) => {
+    const recent = pins.recent.indexOf(id)
+    if (recent >= 0) return recent
+    return pins.recent.length + (pins.favorites.includes(id) ? 0 : 1)
+  }
+  return [...templates].sort((a, b) => rank(a.id) - rank(b.id))
+}

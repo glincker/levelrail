@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
+  ExternalLinkGlassIcon,
   LayoutGridGlassIcon,
   ListGlassIcon,
   SearchGlassIcon,
@@ -39,6 +40,7 @@ function imageTag(image: string): string {
 }
 
 function AppTile({ app, list }: { app: AppListEntry; list: boolean }) {
+  const { t } = useTranslation('dashboard')
   const domain = app.domains?.[0]
   return (
     <li
@@ -61,6 +63,20 @@ function AppTile({ app, list }: { app: AppListEntry; list: boolean }) {
         </span>
       </span>
       <AppStatusText app={app} />
+      {domain ? (
+        <Button
+          size="icon-sm"
+          variant="outline"
+          className="relative z-10 shrink-0 pointer-coarse:size-11"
+          aria-label={t('apps.open', { domain })}
+          nativeButton={false}
+          render={
+            <a href={`https://${domain}`} target="_blank" rel="noreferrer" />
+          }
+        >
+          <ExternalLinkGlassIcon size="1.4em" />
+        </Button>
+      ) : null}
     </li>
   )
 }

@@ -1,0 +1,14 @@
+{
+  "title": "Starter",
+  "description": "Öffnen Sie Ihre Apps mit einem Tippen.",
+  "search": "Apps suchen",
+  "open": "Öffnen",
+  "openApp": "{{name}} öffnen",
+  "manageApp": "{{name}} verwalten",
+  "noAddress": "Keine Webadresse",
+  "noMatch": "Keine App passt zu Ihrer Suche.",
+  "emptyTitle": "Noch keine Apps",
+  "emptyBody": "Stellen Sie eine App bereit, dann erscheint sie hier.",
+  "loadFailed": "Ihre Apps konnten nicht geladen werden.",
+  "more": "Mehr anzeigen"
+}

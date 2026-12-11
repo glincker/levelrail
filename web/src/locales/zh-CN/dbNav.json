@@ -32,8 +32,7 @@
     "privateToast": "数据库已设为私有",
     "publishedToast": "数据库已发布",
     "failedToast": "无法更改暴露级别",
-    "linkedTitle": "谁在连接",
-    "linkApp": "关联应用"
+    "linkedTitle": "谁在连接"
   },
   "credentials": {
     "title": "凭据",

@@ -1,0 +1,14 @@
+{
+  "title": "Launcher",
+  "description": "Open your apps with one tap.",
+  "search": "Search apps",
+  "open": "Open",
+  "openApp": "Open {{name}}",
+  "manageApp": "Manage {{name}}",
+  "noAddress": "No web address",
+  "noMatch": "No apps match your search.",
+  "emptyTitle": "No apps yet",
+  "emptyBody": "Deploy an app and it shows up here.",
+  "loadFailed": "Could not load your apps.",
+  "more": "Show more"
+}

@@ -23,7 +23,7 @@ export interface DocPageMeta {
 export interface DocCategory {
   name: string
   /** In README.md's own index order. */
-  docs: { path: string; title: string }[]
+  docs: { path: string; title: string; task?: string }[]
 }
 
 export interface DocsManifest {

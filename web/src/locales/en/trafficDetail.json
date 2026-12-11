@@ -1,4 +1,5 @@
 {
+  "shareOfBusiest": "{{name}}: share of the busiest row",
   "title": "Traffic",
   "subtitle": "Rate, errors and duration for requests served through the ingress, with no app changes.",
   "windowLabel": "Time window",

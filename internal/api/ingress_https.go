@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/mail"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -62,10 +63,11 @@ type httpsStatusResource struct {
 	DefaultEmail string `json:"default_email,omitempty"`
 	// Notice explains a pending wait, such as a failed CA switch retrying later.
 	Notice string `json:"notice,omitempty"`
-	// Preflight is set on the enable response only: a non-blocking dial of
-	// ports 80 and 443 on the public IP, so a closed firewall shows up now
-	// instead of as a failed issuance minutes later.
+	// Preflight (enable response, or GET ?preflight=true) dials ports 80 and
+	// 443 on the public IP, so a closed firewall shows up before issuance fails.
 	Preflight []httpsPreflightPort `json:"preflight,omitempty"`
+	// DNSOK is set by GET ?preflight=true only: the hostname resolves here.
+	DNSOK *bool `json:"dns_ok,omitempty"`
 }
 
 // httpsPreflightPort is one port's self-dial result; false is only a hint,
@@ -100,6 +102,20 @@ func (rt *Router) httpsPreflight(ctx context.Context, host string) []httpsPrefli
 	}
 	wg.Wait()
 	return out
+}
+
+// httpsDNSCheck reports whether domain resolves to the public IP, nil when
+// there is nothing to compare.
+func (rt *Router) httpsDNSCheck(ctx context.Context, domain, host string) *bool {
+	want := net.ParseIP(host)
+	if want == nil || domain == "" {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, httpsPreflightTimeout)
+	defer cancel()
+	addrs, err := rt.lookupHost(ctx, domain)
+	ok := err == nil && slices.ContainsFunc(addrs, func(a string) bool { return want.Equal(net.ParseIP(a)) })
+	return &ok
 }
 
 type enableHTTPSRequest struct {
@@ -282,6 +298,15 @@ func (rt *Router) handleGetHTTPSStatus(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		rt.internalError(w, "api: https status failed", err)
 		return
+	}
+	if r.URL.Query().Get("preflight") == "true" {
+		domain := out.Domain
+		if out.State == httpsStateOff {
+			// Enabling always uses the suggested name, not a stored one.
+			domain = out.SuggestedDomain
+		}
+		out.DNSOK = rt.httpsDNSCheck(r.Context(), domain, rt.publicHost)
+		out.Preflight = rt.httpsPreflight(r.Context(), rt.publicHost)
 	}
 	writeJSON(w, http.StatusOK, out)
 }

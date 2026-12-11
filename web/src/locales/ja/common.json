@@ -570,6 +570,7 @@
     "nav": {
       "update-center": "アップデートセンター",
       "build-server": "ビルドサーバー",
+      "launch": "ランチャー",
       "dashboard": "ダッシュボード",
       "incidents": "インシデント",
       "status": "ステータス",

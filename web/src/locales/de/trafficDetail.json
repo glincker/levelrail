@@ -1,4 +1,5 @@
 {
+  "shareOfBusiest": "{{name}}: Anteil an der meistgenutzten Zeile",
   "title": "Traffic",
   "subtitle": "Rate, Fehler und Dauer für Anfragen, die über den Ingress ausgeliefert werden, ohne Änderungen an der App.",
   "windowLabel": "Zeitfenster",

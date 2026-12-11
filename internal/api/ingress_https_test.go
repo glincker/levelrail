@@ -140,6 +140,32 @@ func TestHandleEnableHTTPS(t *testing.T) {
 		}
 	})
 
+	t.Run("status preflight runs only when asked", func(t *testing.T) {
+		db := openTestDB(t)
+		rt := NewRouter(discardLogger(), testBrand(), db, WithPublicHost("203.0.113.5"))
+		rt.doctorDialContext = fakeDoctorOfflineDialContext
+		rt.lookupHost = func(context.Context, string) ([]string, error) { return []string{"203.0.113.5"}, nil }
+		cookie := loginTestSession(t, rt, db)
+		get := func(path string) httpsStatusResource {
+			req := httptest.NewRequest(http.MethodGet, path, nil)
+			req.AddCookie(cookie)
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, req)
+			var out httpsStatusResource
+			if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+				t.Fatalf("%d %s", rec.Code, rec.Body.String())
+			}
+			return out
+		}
+		if got := get("/api/v1/settings/ingress/https"); got.DNSOK != nil || got.Preflight != nil {
+			t.Fatalf("unasked preflight: %+v", got)
+		}
+		got := get("/api/v1/settings/ingress/https?preflight=true")
+		if got.DNSOK == nil || !*got.DNSOK || len(got.Preflight) != 2 || got.Preflight[0].Reachable {
+			t.Fatalf("preflight = %v %+v", got.DNSOK, got.Preflight)
+		}
+	})
+
 	t.Run("rejects bad email and rate limits production", func(t *testing.T) {
 		db := openTestDB(t)
 		rt := NewRouter(discardLogger(), testBrand(), db, WithPublicHost("203.0.113.5"), WithHTTPSEnableLimits(1, 0))

@@ -1,0 +1,8 @@
+{
+  "failing": "异常应用：{{affected}}/{{total}}",
+  "deploying": "更新中的应用：{{affected}}/{{total}}",
+  "stopped": "已停止的应用：{{affected}}/{{total}}",
+  "asleep": "休眠中的应用：{{affected}}/{{total}}",
+  "running": "正常的应用：{{affected}}/{{total}}",
+  "empty": "还没有应用"
+}

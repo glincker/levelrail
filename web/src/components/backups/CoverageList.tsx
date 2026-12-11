@@ -50,6 +50,35 @@ function ResourceName({ row }: { row: CoverageRow }) {
   )
 }
 
+function Places({
+  row,
+  targets,
+}: {
+  row: CoverageRow
+  targets: CoverageTarget[]
+}) {
+  const { t } = useTranslation('backups')
+  if (!row.places?.length) return null
+  return (
+    <ul className="flex flex-wrap gap-1">
+      {row.places.map((place) => {
+        const name =
+          targets.find((x) => x.id === place.target_id)?.name ??
+          t('coverage.unknownPlace')
+        return (
+          <li key={`${place.role}:${place.target_id}`}>
+            <Badge variant={place.status === 'succeeded' ? 'outline' : 'muted'}>
+              {place.status === 'succeeded'
+                ? name
+                : t(`coverage.copyStatus.${place.status}`, { name })}
+            </Badge>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 function Row({
   row,
   targets,
@@ -77,6 +106,19 @@ function Row({
           {row.last_backup_at
             ? formatDate(row.last_backup_at, '-')
             : t('health.none')}
+        </dd>
+        <dt>{t('coverage.copies')}</dt>
+        <dd className="space-y-1 text-foreground">
+          <span>{row.copies ?? 0}</span>
+          <Places row={row} targets={targets} />
+        </dd>
+        <dt>{t('coverage.lastDrill')}</dt>
+        <dd className="text-foreground">
+          {row.last_drill_at && row.last_drill_status
+            ? t(`coverage.drill.${row.last_drill_status}`, {
+                date: formatDate(row.last_drill_at, '-'),
+              })
+            : t('health.never')}
         </dd>
         <dt>{t('coverage.lastRestore')}</dt>
         <dd className="text-foreground">

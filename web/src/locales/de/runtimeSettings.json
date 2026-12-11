@@ -370,5 +370,17 @@
   },
   "category": {
     "weaker": "{{count}} abgeschwächt"
+  },
+  "units": {
+    "bytes": "Bytes",
+    "mb": "MB",
+    "kbPerSec": "KB/s",
+    "percent": "%",
+    "seconds": "Sekunden",
+    "minutes": "Minuten",
+    "hours": "Stunden",
+    "days": "Tage",
+    "perMinute": "pro Minute",
+    "perHour": "pro Stunde"
   }
 }

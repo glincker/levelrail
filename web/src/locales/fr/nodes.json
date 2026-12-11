@@ -5,7 +5,17 @@
     "description": "Le token d'adhésion est déjà utilisé, l'agent ne peut donc pas réessayer seul. Consultez les logs de l'agent sur l'hôte (par exemple, le répertoire d'identité n'est peut-être pas accessible en écriture), puis nettoyez ce node et enrôlez-le à nouveau avec un nouveau token d'adhésion. Un node qui ne se connecte jamais est aussi supprimé automatiquement au bout d'un moment.",
     "cleanUp": "Nettoyer le node",
     "cleaningUp": "Nettoyage en cours",
-    "cleanedUp": "{{name}} supprimé, son nom est de nouveau libre"
+    "cleanedUp": "{{name}} supprimé, son nom est de nouveau libre",
+    "token": "Jeton d'enrôlement",
+    "tokenState": "Utilisé",
+    "tokenFix": "L'agent ne peut pas réessayer avec lui. Nettoyez, puis enrôlez à nouveau avec un nouveau jeton.",
+    "agent": "Connexion de l'agent",
+    "agentState": "Jamais connecté",
+    "agentFix": "Un node qui ne se connecte jamais est aussi supprimé automatiquement après un moment.",
+    "host": "Répertoire d'identité sur l'hôte",
+    "hostState": "Non vérifié",
+    "hostFix": "Le serveur ne voit pas l'hôte. Lisez les journaux de l'agent, par exemple pour un répertoire non inscriptible.",
+    "logs": "Journaux de l'agent, à exécuter sur le node"
   },
   "join": {
     "trigger": "Ajouter un node",
@@ -347,6 +357,13 @@
       "no_peer": "aucun pair configuré",
       "unknown": "inconnue"
     }
+  },
+  "trend": {
+    "cpu": "CPU",
+    "memory": "Mémoire",
+    "disk": "Disque",
+    "label": "{{metric}} sur les 6 dernières heures",
+    "empty": "{{metric}} : pas encore d’historique"
   },
   "list": {
     "title": "Nodes",

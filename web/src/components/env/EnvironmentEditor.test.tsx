@@ -1,5 +1,11 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
@@ -221,6 +227,18 @@ describe('EnvironmentEditor', () => {
     ).toBeInTheDocument()
     expect(screen.getAllByText('Hidden value').length).toBeGreaterThan(0)
     expect(document.body.textContent).not.toContain(REAL_SECRET)
+  })
+
+  it('opens the review dialog for a dropped env file', async () => {
+    mockServer()
+    renderEditor()
+    await screen.findByText('REGION')
+    const file = new File(['NEW_FLAG=on\n'], 'prod.env')
+    fireEvent.drop(screen.getByText(/Drag an env file/), {
+      dataTransfer: { types: ['Files'], files: [file] },
+    })
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('NEW_FLAG')).toBeInTheDocument()
   })
 
   it('marks build time variables with a badge', async () => {

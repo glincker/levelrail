@@ -93,6 +93,8 @@
       "show": "Starterpakete anzeigen"
     },
     "card": {
+      "favorite": "{{name}} als Favorit markieren",
+      "recent": "Zuletzt genutzt",
       "deploy": "Deployen",
       "deployNeedsSetup": "Deployen (erfordert Einrichtung)",
       "deploying": "Wird deployt...",

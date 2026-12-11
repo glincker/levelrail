@@ -946,7 +946,10 @@
     "viewTable": "Tableau",
     "viewCards": "Cartes",
     "connect": "Se connecter",
-    "explorer": "Explorateur"
+    "explorer": "Explorateur",
+    "colData": "Taille des données",
+    "sizeTrend": "Taille des données de {{name}}, 7 derniers jours",
+    "sizeChange": "{{change}} en 7 jours"
   },
   "detail": {
     "backupNow": "Sauvegarder maintenant",
@@ -1129,15 +1132,14 @@
     "description": "Connectez une app pour injecter la chaîne de connexion de cette base de données comme variable d'env. Elle est chiffrée au repos, jamais journalisée, et suit le renouvellement des identifiants au prochain démarrage de l'app.",
     "empty": "Aucune app n'est encore connectée à cette base de données.",
     "appLabel": "App",
-    "appPlaceholder": "Choisir une app",
     "noApps": "Il n'y a pas encore d'apps à connecter.",
-    "connect": "Connecter",
-    "connecting": "Connexion...",
     "envVar": "Variable d'env",
     "toastConnected": "App connectée.",
     "toastConnectedBody": "{{app}} reçoit la chaîne de connexion sous {{envVar}} à son prochain démarrage.",
     "toastFailed": "Impossible de connecter l'app.",
-    "loadFailed": "Impossible de charger les apps connectées."
+    "loadFailed": "Impossible de charger les apps connectées.",
+    "connectApp": "Connecter {{app}}",
+    "showMore": "Afficher {{count}} de plus"
   },
   "banner": {
     "title": "Bases de données",
