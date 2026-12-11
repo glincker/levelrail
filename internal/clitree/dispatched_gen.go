@@ -26,6 +26,7 @@ var DispatchedVerbs = []string{
 	"advisories",
 	"affected",
 	"agent",
+	"agent-activity",
 	"agent-update",
 	"agents",
 	"ages",

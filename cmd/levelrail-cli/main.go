@@ -385,6 +385,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runChangelog(prog, args[1:], stdout, stderr, lookupEnv)
 	case "ai-control":
 		return runAIControl(prog, args[1:], stdout, stderr, lookupEnv)
+	case "agent-activity":
+		return runAgentActivity(prog, args[1:], stdout, stderr, lookupEnv)
 	case "audit-log":
 		return runAuditLog(prog, args[1:], stdout, stderr, lookupEnv)
 	case "audit-verify":

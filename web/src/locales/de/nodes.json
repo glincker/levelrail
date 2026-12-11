@@ -1466,5 +1466,18 @@
     "destroyed": "Destroyed at provider",
     "suspended": "Suspended",
     "since": "Not seen since {{when}}"
+  },
+  "wake": {
+    "trigger": "Aufwecken",
+    "title": "{{name}} aufwecken",
+    "description": "Sendet ein Wake-on-LAN-Paket von dieser Control Plane. Sie muss im selben Netzwerk wie der Server sein, und der Server braucht aktiviertes Wake on LAN in der Firmware.",
+    "confirm": "Wake-Paket senden",
+    "saveAndWake": "Speichern und aufwecken",
+    "sending": "Wird gesendet",
+    "sent": "Wake-Paket gesendet. Der Server erscheint online, sobald er sich meldet.",
+    "macLabel": "MAC-Adresse des Servers",
+    "macPlaceholder": "aa:bb:cc:dd:ee:ff",
+    "lastWake": "Zuletzt aufgeweckt {{at}}",
+    "target": "Weckt {{mac}}"
   }
 }

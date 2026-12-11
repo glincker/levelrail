@@ -6,9 +6,11 @@ import { BotGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '../ui/badge'
 import { EmptyState } from '../ui/empty-state'
 import { TableSkeleton } from '../ui/table-skeleton'
-import { fetchAuditLog, type AuditLogEntry } from '../../queries/auditLog'
+import {
+  fetchAgentActivity,
+  type AgentActivityEntry,
+} from '../../queries/auditLog'
 import { fetchDeployApprovals } from '../../queries/deployApprovals'
-import { approvalIdOf, isNonHumanEntry } from '../../lib/agentActivity'
 import { auditFriendlyLabel } from '../../lib/auditLabels'
 import type { DeployApprovalResource } from '../../types/deployApproval'
 import { formatDateTime } from '@/lib/formatDate'
@@ -39,12 +41,12 @@ function ActivityRow({
   entry,
   approvals,
 }: {
-  entry: AuditLogEntry
+  entry: AgentActivityEntry
   approvals: Map<string, DeployApprovalResource>
 }) {
   const { t } = useTranslation('auditLog')
   const friendly = auditFriendlyLabel(entry)
-  const id = approvalIdOf(entry)
+  const id = entry.approval_id
   const summary = friendly
     ? t(friendly.labelKey)
     : t('agentActivity.summary', { method: entry.method, path: entry.path })
@@ -75,18 +77,15 @@ function ActivityRow({
 export default function AgentActivityPanel() {
   const { t } = useTranslation('auditLog')
   const log = useQuery({
-    queryKey: ['audit-log', 'agent-activity'],
-    queryFn: () => fetchAuditLog({ limit: AGENT_ACTIVITY_LIMIT }),
+    queryKey: ['agent-activity'],
+    queryFn: () => fetchAgentActivity({ limit: AGENT_ACTIVITY_LIMIT }),
   })
   const approvalsQuery = useQuery({
     queryKey: ['deploy-approvals', 'agent-activity'],
     queryFn: () => fetchDeployApprovals('all'),
     retry: false,
   })
-  const rows = useMemo(
-    () => (log.data ?? []).filter(isNonHumanEntry),
-    [log.data],
-  )
+  const rows = log.data ?? []
   const approvals = useMemo(
     () => new Map((approvalsQuery.data ?? []).map((a) => [a.id, a])),
     [approvalsQuery.data],

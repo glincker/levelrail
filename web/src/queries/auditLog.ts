@@ -136,6 +136,27 @@ export async function fetchAuditLog(
   return ((await res.json()) as AuditLogEntry[] | null) ?? []
 }
 
+// AgentActivityEntry is an audit row from a token, MCP or API client or AI agent,
+// tagged server-side with the deploy approval it decided.
+export interface AgentActivityEntry extends AuditLogEntry {
+  approval_id?: string
+  approval_decision?: string
+}
+
+export async function fetchAgentActivity(
+  opts: AuditLogQueryOptions = {},
+): Promise<AgentActivityEntry[]> {
+  const qs = buildAuditLogParams(opts).toString()
+  const res = await fetch(`/api/v1/agent-activity${qs ? `?${qs}` : ''}`)
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `fetch agent activity failed: ${res.status}`),
+    )
+  }
+  return ((await res.json()) as AgentActivityEntry[] | null) ?? []
+}
+
 // AUDIT_LOG_EXPORT_LIMIT mirrors internal/api/audit.go's own
 // maxAuditLogLimit: the export always asks for the server's largest
 // allowed page rather than whatever page size the live table happens to

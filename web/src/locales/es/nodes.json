@@ -1466,5 +1466,18 @@
     "destroyed": "Destroyed at provider",
     "suspended": "Suspended",
     "since": "Not seen since {{when}}"
+  },
+  "wake": {
+    "trigger": "Despertar",
+    "title": "Despertar {{name}}",
+    "description": "Envía un paquete Wake on LAN desde este plano de control. Debe estar en la misma red que el servidor, y el servidor necesita Wake on LAN activado en su firmware.",
+    "confirm": "Enviar paquete de activación",
+    "saveAndWake": "Guardar y despertar",
+    "sending": "Enviando",
+    "sent": "Paquete de activación enviado. El servidor aparece en línea cuando se reporta.",
+    "macLabel": "Dirección MAC del servidor",
+    "macPlaceholder": "aa:bb:cc:dd:ee:ff",
+    "lastWake": "Último despertar {{at}}",
+    "target": "Despertará {{mac}}"
   }
 }

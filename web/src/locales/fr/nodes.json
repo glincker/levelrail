@@ -1480,5 +1480,18 @@
     "destroyed": "Destroyed at provider",
     "suspended": "Suspended",
     "since": "Not seen since {{when}}"
+  },
+  "wake": {
+    "trigger": "Réveiller",
+    "title": "Réveiller {{name}}",
+    "description": "Envoie un paquet Wake on LAN depuis ce plan de contrôle. Il doit être sur le même réseau que le serveur, et le serveur doit avoir Wake on LAN activé dans son firmware.",
+    "confirm": "Envoyer le paquet de réveil",
+    "saveAndWake": "Enregistrer et réveiller",
+    "sending": "Envoi en cours",
+    "sent": "Paquet de réveil envoyé. Le serveur apparaît en ligne dès qu'il se signale.",
+    "macLabel": "Adresse MAC du serveur",
+    "macPlaceholder": "aa:bb:cc:dd:ee:ff",
+    "lastWake": "Dernier réveil {{at}}",
+    "target": "Réveillera {{mac}}"
   }
 }

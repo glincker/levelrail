@@ -12,9 +12,9 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | Toolset | Tools | Est. tokens |
 | --- | ---: | ---: |
 | account | 5 | 315 |
-| alerts | 12 | 1141 |
-| apps | 22 | 2668 |
-| audit | 2 | 253 |
+| alerts | 12 | 1150 |
+| apps | 22 | 2713 |
+| audit | 3 | 479 |
 | backups | 14 | 992 |
 | builds | 5 | 454 |
 | canary | 4 | 450 |
@@ -55,7 +55,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | teams | 2 | 88 |
 | templates | 2 | 118 |
 | webhooks | 1 | 124 |
-| **total** | **266** | **24349** |
+| **total** | **267** | **24629** |
 
 ## Default session (progressive disclosure)
 

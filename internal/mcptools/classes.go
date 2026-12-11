@@ -243,6 +243,7 @@ var toolTable = map[string]Meta{
 	"list_notification_deliveries":          {clsR, "notifications", unt},
 	"list_deploy_notify_targets":            {clsR, "notifications", sens},
 	"list_audit_log":                        {clsR, "audit", unt},
+	"list_agent_activity":                   {clsR, "audit", unt},
 	"verify_audit_log":                      {clsR, "audit", 0},
 	"list_inbox":                            {clsR, "inbox", unt},
 	"simulate_placement":                    {clsR, "nodes", 0},

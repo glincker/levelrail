@@ -1500,5 +1500,18 @@
     "destroyed": "Destroyed at provider",
     "suspended": "Suspended",
     "since": "Not seen since {{when}}"
+  },
+  "wake": {
+    "trigger": "Включить",
+    "title": "Включить {{name}}",
+    "description": "Отправляет пакет Wake on LAN с этой панели управления. Она должна быть в одной сети с сервером, а на сервере в прошивке должен быть включён Wake on LAN.",
+    "confirm": "Отправить пакет пробуждения",
+    "saveAndWake": "Сохранить и включить",
+    "sending": "Отправка",
+    "sent": "Пакет пробуждения отправлен. Сервер появится в сети, когда выйдет на связь.",
+    "macLabel": "MAC-адрес сервера",
+    "macPlaceholder": "aa:bb:cc:dd:ee:ff",
+    "lastWake": "Последнее включение {{at}}",
+    "target": "Будет включён {{mac}}"
   }
 }

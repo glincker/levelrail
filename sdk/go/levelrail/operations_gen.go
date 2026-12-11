@@ -1454,6 +1454,7 @@ var Operations = map[string]Operation{
 	"handleListAccessReviews":                  {Method: "GET", Path: "/api/v1/compliance/access-reviews", HasBody: false, Stream: false},
 	"handleListAddons":                         {Method: "GET", Path: "/api/v1/addons", HasBody: false, Stream: false},
 	"handleListAdoptions":                      {Method: "GET", Path: "/api/v1/provider-pool/adoptions", HasBody: false, Stream: false},
+	"handleListAgentActivity":                  {Method: "GET", Path: "/api/v1/agent-activity", HasBody: false, Stream: false},
 	"handleListAgentSignIns":                   {Method: "GET", Path: "/api/v1/agents/sign-in/requests", HasBody: false, Stream: false},
 	"handleListAgents":                         {Method: "GET", Path: "/api/v1/agents", HasBody: false, Stream: false},
 	"handleListAlertHistory":                   {Method: "GET", Path: "/api/v1/alert-history", HasBody: false, Stream: false},

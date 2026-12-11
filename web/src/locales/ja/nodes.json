@@ -1450,5 +1450,18 @@
     "destroyed": "Destroyed at provider",
     "suspended": "Suspended",
     "since": "Not seen since {{when}}"
+  },
+  "wake": {
+    "trigger": "起動",
+    "title": "{{name}} を起動",
+    "description": "このコントロールプレーンから Wake on LAN パケットを送信します。サーバーと同じネットワークにあり、サーバーのファームウェアで Wake on LAN が有効である必要があります。",
+    "confirm": "起動パケットを送信",
+    "saveAndWake": "保存して起動",
+    "sending": "送信中",
+    "sent": "起動パケットを送信しました。サーバーが報告するとオンラインと表示されます。",
+    "macLabel": "サーバーの MAC アドレス",
+    "macPlaceholder": "aa:bb:cc:dd:ee:ff",
+    "lastWake": "最後の起動 {{at}}",
+    "target": "{{mac}} を起動します"
   }
 }

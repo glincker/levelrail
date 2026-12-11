@@ -18,6 +18,7 @@ export const operations = {
   handleAddonsRefresh: ["POST","/api/v1/addons/refresh",1,0],
   handleAddonsRemove: ["DELETE","/api/v1/addons/{id}",0,0],
   handleAddonsRollback: ["POST","/api/v1/addons/{id}/rollback",1,0],
+  handleListAgentActivity: ["GET","/api/v1/agent-activity",0,0],
   handleAgentUpdateRollout: ["GET","/api/v1/agent-update/rollout",0,0],
   handleAgentUpdateRolloutControl: ["POST","/api/v1/agent-update/rollout/abort",1,0],
   AgentUpdateRolloutControlPostapiv1agentupdaterolloutpause: ["POST","/api/v1/agent-update/rollout/pause",1,0],

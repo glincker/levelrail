@@ -1462,6 +1462,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleListAccessReviews": Operation("GET", "/api/v1/compliance/access-reviews", False, False),
     "handleListAddons": Operation("GET", "/api/v1/addons", False, False),
     "handleListAdoptions": Operation("GET", "/api/v1/provider-pool/adoptions", False, False),
+    "handleListAgentActivity": Operation("GET", "/api/v1/agent-activity", False, False),
     "handleListAgentSignIns": Operation("GET", "/api/v1/agents/sign-in/requests", False, False),
     "handleListAgents": Operation("GET", "/api/v1/agents", False, False),
     "handleListAlertHistory": Operation("GET", "/api/v1/alert-history", False, False),

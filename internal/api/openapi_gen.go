@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2805 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2806 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1354,6 +1354,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/addons/refresh", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsRefresh", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/addons/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsRemove", Description: ""},
 	{Method: "POST", Path: "/api/v1/addons/{id}/rollback", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsRollback", Description: ""},
+	{Method: "GET", Path: "/api/v1/agent-activity", Ability: "AbilityRoot", Group: "Other", Handler: "handleListAgentActivity", Description: "Timeline of what tokens, MCP clients and AI agents did, each row tagged with the deploy approval it decided."},
 	{Method: "GET", Path: "/api/v1/agent-update/rollout", Ability: "AbilityRoot", Group: "Other", Handler: "handleAgentUpdateRollout", Description: ""},
 	{Method: "POST", Path: "/api/v1/agent-update/rollout/abort", Ability: "AbilityRoot", Group: "Other", Handler: "handleAgentUpdateRolloutControl", Description: "Serves pause, resume and abort for the current target."},
 	{Method: "POST", Path: "/api/v1/agent-update/rollout/pause", Ability: "AbilityRoot", Group: "Other", Handler: "handleAgentUpdateRolloutControl", Description: "Serves pause, resume and abort for the current target."},

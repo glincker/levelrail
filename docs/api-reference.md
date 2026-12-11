@@ -3034,6 +3034,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/peer-backups/pair | Public | handleRedeemPeerBackupCode |
 | GET | /api/v1/migration/adopt/folders | AbilityRoot | handleAdoptFolderScan |
 | POST | /api/v1/migration/adopt/folders/apply | AbilityRoot | handleAdoptFolderApply |
+| GET | /api/v1/agent-activity | AbilityRoot | handleListAgentActivity |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

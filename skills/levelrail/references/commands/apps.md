@@ -1577,7 +1577,7 @@ Run "levelrail-cli apps previews pr-status <enable|disable> -h" for a verb's own
 
 ## levelrail-cli apps projects
 
-Subcommands: apps, backfill-default-env, create, databases, delete, env-get, env-set, export, get, import, list, rename, restart, show, start, stop, topology
+Subcommands: apps, backfill-default-env, create, databases, delete, env-get, env-set, export, get, import, list, rename, restart, restore-point, restore-points, show, start, stop, topology
 
 ```
 Usage:
@@ -1606,6 +1606,26 @@ shared env vars sit between its organization's own shared env vars and
 any of its environments' shared env vars.
 
 Run "levelrail-cli apps projects <subcommand> -h" for a subcommand's own flags.
+```
+
+## levelrail-cli apps projects restore-point
+
+Subcommands: create, delete, list, restore, show
+
+```
+error: unknown restore-point command "--help"
+why:   no command with that name
+next:  levelrail-cli restore-point --help
+```
+
+## levelrail-cli apps projects restore-points
+
+Subcommands: create, delete, list, restore, show
+
+```
+error: unknown restore-point command "--help"
+why:   no command with that name
+next:  levelrail-cli restore-point --help
 ```
 
 ## levelrail-cli apps recently-deleted
