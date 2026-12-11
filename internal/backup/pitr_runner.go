@@ -2,6 +2,7 @@ package backup
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -155,13 +156,22 @@ func (r *PITRRunner) run(ctx context.Context, databaseName, containerName, dataV
 		return fmt.Errorf("base backup %q has status %q, not %q: refusing to restore from an attempt that did not succeed", baseBackupHistoryID, bh.Status, store.BackupStatusSucceeded)
 	}
 
+	// Recovery cannot stop before the backup is consistent, so refuse before anything is wiped.
+	if done, err := time.Parse(time.RFC3339, bh.FinishedAt); err == nil && targetTime.Before(done) {
+		return fmt.Errorf("target time %s is before base backup %q finished at %s", targetTime.UTC().Format(time.RFC3339), baseBackupHistoryID, bh.FinishedAt)
+	}
+
 	dest, err := resolveTargetDestination(ctx, r.Store, r.Secrets, bh.TargetID)
 	if err != nil {
 		return err
 	}
 
 	if r.WAL != nil && r.WALVolume != nil {
-		if _, err := r.WAL.Fetch(ctx, dest, databaseName, r.WALVolume(databaseName), bh.LSN); err != nil {
+		root, err := walRoot(ctx, r.Store, databaseName)
+		if err != nil {
+			return err
+		}
+		if _, err := r.WAL.Fetch(ctx, dest, root, r.WALVolume(databaseName), bh.LSN); err != nil {
 			return fmt.Errorf("fetch shipped wal for %q: %w", databaseName, err)
 		}
 	}
@@ -185,7 +195,11 @@ func (r *PITRRunner) destructivePhase(ctx context.Context, databaseName, contain
 		return fmt.Errorf("suspend database %q: %w", databaseName, err)
 	}
 	r.nudge()
+	held := false
 	defer func() {
+		if held {
+			return
+		}
 		if err := r.Store.UpdateDatabaseSuspended(context.Background(), databaseName, false); err != nil {
 			return
 		}
@@ -196,6 +210,25 @@ func (r *PITRRunner) destructivePhase(ctx context.Context, databaseName, contain
 		return err
 	}
 
+	safety, err := takeSafetyCopy(ctx, r.Runtime, dataVolumeName)
+	if err != nil {
+		return fmt.Errorf("keep a copy of volume %q before restoring, nothing was changed: %w", dataVolumeName, err)
+	}
+	defer safety.remove()
+
+	restoreErr := r.applyRestore(ctx, databaseName, containerName, dataVolumeName, tar, targetTime)
+	if restoreErr == nil {
+		return nil
+	}
+	if err := r.rollbackData(context.WithoutCancel(ctx), databaseName, containerName, safety); err != nil {
+		// Starting a half restored volume could initialise an empty database over it.
+		safety.keep, held = true, true
+		return errors.Join(restoreErr, fmt.Errorf("could not put the previous data back, the database is left stopped and the old data is in volume %q: %w", safety.volume, err))
+	}
+	return fmt.Errorf("%w (the data from before the restore was put back)", restoreErr)
+}
+
+func (r *PITRRunner) applyRestore(ctx context.Context, databaseName, containerName, dataVolumeName string, tar io.Reader, targetTime time.Time) error {
 	if err := r.Restorer.Restore(ctx, dataVolumeName, tar, targetTime); err != nil {
 		return fmt.Errorf("restore data volume %q: %w", dataVolumeName, err)
 	}
@@ -212,6 +245,17 @@ func (r *PITRRunner) destructivePhase(ctx context.Context, databaseName, contain
 		return err
 	}
 	return r.waitPromoted(ctx, containerName)
+}
+
+func (r *PITRRunner) rollbackData(ctx context.Context, databaseName, containerName string, safety *safetyCopy) error {
+	if err := r.Store.UpdateDatabaseSuspended(ctx, databaseName, true); err != nil {
+		return fmt.Errorf("suspend database %q: %w", databaseName, err)
+	}
+	r.nudge()
+	if err := r.waitContainerGone(ctx, containerName); err != nil {
+		return err
+	}
+	return safety.rollback(ctx)
 }
 
 // waitContainerRunning polls Runtime.InspectByName until containerName
@@ -287,9 +331,9 @@ func (r *PITRRunner) Window(ctx context.Context, databaseName, containerName str
 		return PITRWindow{}, ErrNoBaseBackup
 	}
 
-	startedAt, err := time.Parse(time.RFC3339, oldest.StartedAt)
+	startedAt, err := baseBackupSettledAt(oldest)
 	if err != nil {
-		return PITRWindow{}, fmt.Errorf("parse base backup %q started_at %q: %w", oldest.ID, oldest.StartedAt, err)
+		return PITRWindow{}, err
 	}
 
 	end, err := RecoverableWindowEnd(ctx, r.Runtime, containerName)
@@ -318,8 +362,24 @@ func (r *PITRRunner) ValidateTarget(ctx context.Context, databaseName, container
 	if err != nil {
 		return err
 	}
-	return ValidatePITRTarget(win, target)
+	if err := ValidatePITRTarget(win, target); err != nil {
+		return err
+	}
+	return ensureCommitAfterTarget(ctx, r.Runtime, containerName)
 }
+
+// ensureCommitAfterTarget commits and archives a marker transaction: Postgres
+// aborts recovery when no commit follows the target, as on an idle database.
+// It runs after the window check, so its commit time is later than the target.
+func ensureCommitAfterTarget(ctx context.Context, rt Runtime, containerName string) error {
+	if _, err := execOutput(ctx, rt, containerName, pgCommitMarkerCmd); err != nil {
+		return fmt.Errorf("backup: commit recovery marker: %w", err)
+	}
+	_, err := RecoverableWindowEnd(ctx, rt, containerName)
+	return err
+}
+
+var pgCommitMarkerCmd = []string{"sh", "-c", `exec psql --no-password -U "$POSTGRES_USER" -Atq -c "SELECT txid_current()"`}
 
 // waitContainerGone polls Runtime.InspectByName until containerName no
 // longer exists (Controller.Teardown's own effect once Suspended takes

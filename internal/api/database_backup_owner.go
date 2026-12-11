@@ -1,9 +1,12 @@
 package api
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -33,6 +36,41 @@ func (rt *Router) refuseForeignBaseBackup(w http.ResponseWriter, r *http.Request
 	for _, b := range rows {
 		if b.ID == baseID {
 			return refuseForeignBackup(w, db, b.ID, b.InstanceID, b.StartedAt)
+		}
+	}
+	// The store hides an earlier database's rows from the list, so look the id up directly.
+	getter, ok := rt.baseBackupHistory.(interface {
+		GetBaseBackupHistory(ctx context.Context, id string) (store.BaseBackupHistory, error)
+	})
+	if !ok {
+		return false
+	}
+	b, err := getter.GetBaseBackupHistory(r.Context(), baseID)
+	if errors.Is(err, store.ErrBaseBackupHistoryNotFound) || (err == nil && b.DatabaseName != db.Name) {
+		return false
+	}
+	if err != nil {
+		rt.internalError(w, "api: check base backup owner failed", err, slog.String("name", db.Name))
+		return true
+	}
+	return refuseForeignBackup(w, db, b.ID, b.InstanceID, b.StartedAt)
+}
+
+// refuseTargetBeforeBackup writes a 409 when target predates the end of the chosen base backup, which recovery cannot reach.
+func (rt *Router) refuseTargetBeforeBackup(w http.ResponseWriter, r *http.Request, db *store.DesiredDatabase, baseID string, target time.Time) bool {
+	if rt.baseBackupHistory == nil {
+		return false
+	}
+	rows, err := rt.baseBackupHistory.ListBaseBackupHistory(r.Context(), db.Name)
+	if err != nil {
+		rt.internalError(w, "api: check base backup time failed", err, slog.String("name", db.Name))
+		return true
+	}
+	for _, b := range rows {
+		done, perr := time.Parse(time.RFC3339, b.FinishedAt)
+		if b.ID == baseID && perr == nil && target.Before(done) {
+			writeError(w, http.StatusConflict, fmt.Sprintf("target_time is before base backup %q finished at %s: pick a later time or an older base backup", baseID, b.FinishedAt))
+			return true
 		}
 	}
 	return false

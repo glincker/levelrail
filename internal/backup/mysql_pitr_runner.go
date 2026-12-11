@@ -171,11 +171,15 @@ func (r *MySQLPITRRunner) run(ctx context.Context, sourceName, newName, baseBack
 	if err != nil {
 		return err
 	}
-	if err := r.shipSource(ctx, dest, sourceName, sourceContainer); err != nil {
+	root, err := walRoot(ctx, r.Store, sourceName)
+	if err != nil {
+		return err
+	}
+	if err := r.shipSource(ctx, dest, root, sourceContainer); err != nil {
 		return err
 	}
 
-	files, err := r.binlogsFrom(ctx, dest, sourceName, m[1])
+	files, err := r.binlogsFrom(ctx, dest, root, m[1])
 	if err != nil {
 		return err
 	}
@@ -189,7 +193,7 @@ func (r *MySQLPITRRunner) run(ctx context.Context, sourceName, newName, baseBack
 	if err := r.loadDump(ctx, dest, bh, engine, newContainer); err != nil {
 		return err
 	}
-	return r.replay(ctx, dest, sourceName, newName, newContainer, files, startPos, target)
+	return r.replay(ctx, dest, root, sourceName, newName, newContainer, files, startPos, target)
 }
 
 func (r *MySQLPITRRunner) shipSource(ctx context.Context, dest Destination, sourceName, sourceContainer string) error {
@@ -252,7 +256,7 @@ func (r *MySQLPITRRunner) loadDumpOnce(ctx context.Context, dest Destination, bh
 // replay stages the shipped binlog files where a binlog reader is, converts them
 // to SQL and loads that into the new database. The MariaDB image ships its reader;
 // the MySQL image does not, so a short-lived tools container supplies one.
-func (r *MySQLPITRRunner) replay(ctx context.Context, dest Destination, sourceName, newName, newContainer string, files []string, startPos int64, target time.Time) error {
+func (r *MySQLPITRRunner) replay(ctx context.Context, dest Destination, root, sourceName, newName, newContainer string, files []string, startPos int64, target time.Time) error {
 	tool := newContainer
 	if err := r.exec(ctx, newContainer, binlogToolCmd, nil); err != nil {
 		id, cleanup, herr := r.startToolsContainer(ctx)
@@ -267,7 +271,7 @@ func (r *MySQLPITRRunner) replay(ctx context.Context, dest Destination, sourceNa
 		return fmt.Errorf("stage binlogs: %w", err)
 	}
 	for _, name := range files {
-		body, err := r.Downloader.Download(ctx, dest, BinlogPrefix(sourceName)+name)
+		body, err := r.Downloader.Download(ctx, dest, BinlogPrefix(root)+name)
 		if err != nil {
 			return fmt.Errorf("download binlog %q: %w", name, err)
 		}

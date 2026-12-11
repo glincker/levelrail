@@ -114,7 +114,12 @@ func (m *PITRMaintainer) pruneRemoteWAL(ctx context.Context, databaseName string
 	if IsBinlogCoordinate(oldestKept.LSN) {
 		pruneRemote = PruneRemoteBinlogs
 	}
-	if _, err := pruneRemote(ctx, dest, m.Lister, m.Deleter, databaseName, oldestKept.LSN); err != nil {
+	root, err := walRoot(ctx, m.Store, databaseName)
+	if err != nil {
+		m.log().Warn("backup: remote wal prune skipped", slog.String("database", databaseName), slog.String("error", err.Error()))
+		return
+	}
+	if _, err := pruneRemote(ctx, dest, m.Lister, m.Deleter, root, oldestKept.LSN); err != nil {
 		m.log().Warn("backup: remote wal prune failed", slog.String("database", databaseName), slog.String("error", err.Error()))
 	}
 }

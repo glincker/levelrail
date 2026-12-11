@@ -193,6 +193,10 @@ func (r *BaseBackupRunner) shipWAL(ctx context.Context, engine, databaseName, co
 	if err != nil {
 		return err
 	}
-	_, err = r.shipperFor(engine).Ship(ctx, dest, databaseName, containerName)
+	root, err := walRoot(ctx, r.Store, databaseName)
+	if err != nil {
+		return err
+	}
+	_, err = r.shipperFor(engine).Ship(ctx, dest, root, containerName)
 	return err
 }

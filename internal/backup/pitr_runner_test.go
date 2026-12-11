@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -257,15 +258,15 @@ func TestPITRRunner_RunPITRRestore_RestoreFails_StillUnsuspends(t *testing.T) {
 		targets: map[string]store.BackupTarget{"tgt_1": {ID: "tgt_1"}},
 	}
 	restorer := &fakePITRRestorer{err: errors.New("volume extract failed: disk full")}
-	rt := &fakePITRRuntime{goneAfter: 0}
+	rt := &fakePITRRuntime{goneAfter: 100}
 	r := newTestPITRRunner(st, restorer, rt, nil)
 
 	err := r.RunPITRRestore(context.Background(), "pitr_1", "mydb", "db-mydb", "db-mydb-data", "bbh_1", time.Now())
 	if err == nil {
 		t.Fatal("RunPITRRestore() error = nil, want the restore failure")
 	}
-	if len(st.suspendCalls) != 2 || st.suspendCalls[0] != true || st.suspendCalls[1] != false {
-		t.Fatalf("suspendCalls = %v, want [true, false]: a failed restore must still leave the database unsuspended", st.suspendCalls)
+	if !strings.Contains(err.Error(), "was put back") || !slices.Equal(st.suspendCalls, []bool{true, true, false}) {
+		t.Fatalf("suspendCalls = %v, err = %v, want [true, true, false] and the data put back: a failed restore must still leave the database unsuspended", st.suspendCalls, err)
 	}
 	if len(st.finished) != 1 || st.finished[0].status != store.BackupStatusFailed {
 		t.Fatalf("finished = %+v, want one failed row", st.finished)

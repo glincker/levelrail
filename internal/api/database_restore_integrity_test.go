@@ -96,11 +96,14 @@ func TestBranchAtTime_IgnoresBaseBackupsOfDeletedSameNameDatabase(t *testing.T) 
 		t.Fatal(err)
 	}
 	cur, _ := db.GetDesiredDatabase(ctx, "m")
-	bases, _ := db.ListBaseBackupHistory(ctx, "m")
-	if len(bases) != 1 || bases[0].InstanceID == "" || bases[0].InstanceID == cur.InstanceID {
-		t.Fatalf("base row instance = %+v, current = %q, want a different non-empty id", bases, cur.InstanceID)
+	old, err := db.GetBaseBackupHistory(ctx, "base_old")
+	if err != nil || old.InstanceID == "" || old.InstanceID == cur.InstanceID {
+		t.Fatalf("base row instance = %+v, %v, current = %q, want a different non-empty id", old, err, cur.InstanceID)
 	}
-	if cur.OwnsBackup(bases[0].InstanceID, bases[0].StartedAt) {
+	if listed, _ := db.ListBaseBackupHistory(ctx, "m"); len(listed) != 0 {
+		t.Errorf("listed = %+v, want nothing from the deleted database", listed)
+	}
+	if cur.OwnsBackup(old.InstanceID, old.StartedAt) {
 		t.Error("current database owns the deleted database's base backup")
 	}
 }

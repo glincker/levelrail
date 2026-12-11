@@ -102,16 +102,17 @@ func (s *WALShipScheduler) Tick(ctx context.Context) {
 		}
 		switch d.Engine {
 		case store.EnginePostgres:
-			s.shipOne(ctx, d.Name, s.Shipper)
+			s.shipOne(ctx, d, s.Shipper)
 		case store.EngineMySQL, store.EngineMariaDB:
 			if s.BinlogShipper != nil {
-				s.shipOne(ctx, d.Name, s.BinlogShipper)
+				s.shipOne(ctx, d, s.BinlogShipper)
 			}
 		}
 	}
 }
 
-func (s *WALShipScheduler) shipOne(ctx context.Context, name string, shipper WALShipping) {
+func (s *WALShipScheduler) shipOne(ctx context.Context, d store.DesiredDatabase, shipper WALShipping) {
+	name := d.Name
 	history, err := s.Store.ListBaseBackupHistory(ctx, name)
 	if err != nil {
 		s.log().Error("backup: wal ship: list base backups failed", slog.String("database", name), slog.String("error", err.Error()))
@@ -132,7 +133,7 @@ func (s *WALShipScheduler) shipOne(ctx context.Context, name string, shipper WAL
 	dest, err := s.Resolve(ctx, targetID)
 	var n int
 	if err == nil {
-		n, err = shipper.Ship(ctx, dest, name, s.ContainerName(name))
+		n, err = shipper.Ship(ctx, dest, d.WALKeyRoot(), s.ContainerName(name))
 	}
 	s.record(name, func(st *WALShipStatus) {
 		st.LastAttemptAt = now

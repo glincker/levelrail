@@ -154,7 +154,11 @@ func (r *PITRRunner) clone(ctx context.Context, historyID string, c pitrClone) (
 			return fmt.Errorf("create volume %q: %w", stagingVolume, err)
 		}
 		created = append(created, stagingVolume)
-		if _, err := r.WAL.Fetch(ctx, dest, c.sourceName, stagingVolume, bh.LSN); err != nil {
+		root, err := walRoot(ctx, r.Store, c.sourceName)
+		if err != nil {
+			return err
+		}
+		if _, err := r.WAL.Fetch(ctx, dest, root, stagingVolume, bh.LSN); err != nil {
 			return fmt.Errorf("fetch shipped wal for %q: %w", c.sourceName, err)
 		}
 	}
