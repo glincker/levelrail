@@ -137,7 +137,16 @@
     "deleted_many": "{{count}} itens excluídos.",
     "deleted_other": "{{count}} itens excluídos.",
     "undo": "Desfazer",
-    "deleteError": "Não foi possível excluir. Nada foi removido."
+    "deleteError": "Não foi possível excluir. Nada foi removido.",
+    "row": {
+      "named": "{{action}}: {{title}}",
+      "review": "Revisar",
+      "dismiss": "Dispensar",
+      "redeployLastGood": "Reimplantar a última boa",
+      "confirmRedeploy": "Confirmar reimplantação",
+      "confirmRetry": "Confirmar nova tentativa",
+      "pendingApproval": "A reimplantação de {{app}} aguarda aprovação."
+    }
   },
   "certCard": {
     "domain": "Domínio",

@@ -335,6 +335,9 @@ export function InboxView() {
               }}
               onArchiveMany={archiveMany}
               onDeleteMany={deleteMany}
+              onDismiss={(e) => {
+                archiveMany([e])
+              }}
             />
           </Suspense>
           {selected ? (

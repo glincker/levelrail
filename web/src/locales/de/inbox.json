@@ -130,7 +130,16 @@
     "deleted_one": "{{count}} Eintrag gelöscht.",
     "deleted_other": "{{count}} Einträge gelöscht.",
     "undo": "Rückgängig",
-    "deleteError": "Löschen nicht möglich. Es wurde nichts entfernt."
+    "deleteError": "Löschen nicht möglich. Es wurde nichts entfernt.",
+    "row": {
+      "named": "{{action}}: {{title}}",
+      "review": "Prüfen",
+      "dismiss": "Ausblenden",
+      "redeployLastGood": "Letzten guten Stand deployen",
+      "confirmRedeploy": "Deployment bestätigen",
+      "confirmRetry": "Wiederholen bestätigen",
+      "pendingApproval": "Das erneute Deployment von {{app}} wartet auf Freigabe."
+    }
   },
   "certCard": {
     "domain": "Domain",
