@@ -86,7 +86,12 @@ func runRestoreSnapshot(ctx context.Context, args []string, dataDir string, stdi
 			return errors.New("aborted, nothing changed")
 		}
 	}
-	return runRestoreDB(ctx, []string{path}, dataDir, stdout)
+	if err := runRestoreDB(ctx, []string{path}, dataDir, stdout); err != nil {
+		return err
+	}
+	// Snapshots hold only levelrail.db, so these two files keep their current rows.
+	_, _ = fmt.Fprintln(stdout, "note: alerting.db and telemetry.db are not rolled back, snapshots do not contain them; they keep their current data.")
+	return nil
 }
 
 func pickSnapshot(snaps []cpbackup.Info, name string) (cpbackup.Info, error) {

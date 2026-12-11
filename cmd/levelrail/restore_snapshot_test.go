@@ -45,7 +45,7 @@ func TestRestoreSnapshot(t *testing.T) {
 		{"dry run changes nothing", func(cpbackup.Info) []string { return []string{"--dry-run", "latest"} }, "", "", "dry run", false},
 		{"declined prompt aborts", func(cpbackup.Info) []string { return []string{"latest"} }, "no\n", "aborted", "", false},
 		{"unknown name", func(cpbackup.Info) []string { return []string{"nope.db"} }, "", "no local snapshot named", "", false},
-		{"confirmed restore", func(cpbackup.Info) []string { return []string{"latest"} }, "yes\n", "", "restored", true},
+		{"confirmed restore", func(cpbackup.Info) []string { return []string{"latest"} }, "yes\n", "", "alerting.db and telemetry.db are not rolled back", true},
 		{"yes flag restores by name", func(i cpbackup.Info) []string { return []string{"--yes", i.Name} }, "", "", "restored", true},
 	}
 	for _, tc := range tests {

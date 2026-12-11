@@ -172,3 +172,10 @@ func TestReapOrphansAtStartup(t *testing.T) {
 		t.Fatal("partial download directory kept")
 	}
 }
+
+func TestWriteHeartbeatCreatesMissingDir(t *testing.T) {
+	j := &Journal{Dir: filepath.Join(t.TempDir(), "self-upgrade")}
+	if err := j.WriteHeartbeat("abc123", Heartbeat{Step: "fetch"}); err != nil {
+		t.Fatalf("heartbeat into a missing dir: %v", err)
+	}
+}

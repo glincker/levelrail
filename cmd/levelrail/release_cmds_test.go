@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/rollback"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -91,5 +92,18 @@ func TestSplitCommand(t *testing.T) {
 				t.Fatalf("got %q, want %q", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestPrintPlanNamesRestoreFlagWhenRequired(t *testing.T) {
+	p := rollback.Plan{CurrentVersion: "v1.7.2", RestoreRequired: true,
+		Command:        "sudo levelrail rollback --to v1.7.1",
+		RestoreCommand: "sudo levelrail rollback --to v1.7.1 --restore-backup snap.db --confirm-data-loss snap.db"}
+	var out bytes.Buffer
+	if err := printPlan(&out, p, false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "apply: sudo levelrail rollback --to v1.7.1 --restore-backup snap.db") {
+		t.Errorf("hint omits --restore-backup:\n%s", out.String())
 	}
 }

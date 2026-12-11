@@ -289,7 +289,12 @@ func printPlan(out io.Writer, p rollback.Plan, asJSON bool) error {
 			_, _ = fmt.Fprintf(out, "  %s taken %s schema %d compatible=%v\n", b.Name, b.CreatedAt.Format(time.RFC3339), b.SchemaVersion, b.Compatible)
 		}
 	}
-	_, _ = fmt.Fprintf(out, "apply: %s\n", p.Command)
+	// A plain command is refused when the schema is newer, so name the restore form.
+	cmd := p.Command
+	if p.RestoreRequired && p.RestoreCommand != "" {
+		cmd = p.RestoreCommand
+	}
+	_, _ = fmt.Fprintf(out, "apply: %s\n", cmd)
 	return nil
 }
 

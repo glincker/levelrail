@@ -44,7 +44,8 @@ func DowngradeMessage(in GuardInput) string {
 	} else {
 		fmt.Fprintf(&b, "  1. Install it: %s sh -s upgrade\n", in.InstallerCommand)
 	}
-	fmt.Fprintf(&b, "  2. Or, if you must run %s, restore a backup taken by it: sudo %s restore-snapshot --list\n",
-		in.BinaryVersion, in.Program)
+	fmt.Fprintf(&b, "  2. Or, if you must run %s, restore the backup taken before the upgrade: sudo %s restore-snapshot --list, then sudo %s restore-snapshot <name>.\n",
+		in.BinaryVersion, in.Program, in.Program)
+	b.WriteString("     Anything changed since the upgrade is lost if you restore that backup.\n")
 	return b.String()
 }
