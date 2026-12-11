@@ -164,6 +164,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ORGS_STRICT_ISOLATION` | [`orgs.strict_isolation`](/runtime-settings#security) | `false` |
 | `APP_PIPELINE_STATUS_LINK_TTL` | [`pipelines.status_link_ttl`](/runtime-settings#security) | `24h` |
 | `APP_PIPELINE_STATUS_LINKS` | [`pipelines.status_links`](/runtime-settings#security) | `false` |
+| `APP_POLICY_BACKUP_WINDOW_HOURS` | [`policy.backup_window_hours`](/runtime-settings#security) | `24` |
 | `APP_POLICY_IMAGE_SIGNATURE_CACHE_MINUTES` | [`policy.image_signature_cache_minutes`](/runtime-settings#security) | `10` |
 | `APP_POLICY_IMAGE_SIGNATURE_TIMEOUT_SECONDS` | [`policy.image_signature_timeout_seconds`](/runtime-settings#security) | `15` |
 | `APP_POLICY_IMAGE_TRUSTED_SIGNERS` | [`policy.image_trusted_signers`](/runtime-settings#security) | empty |

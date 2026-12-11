@@ -76,6 +76,11 @@
     "require_provenance_commit_match": {
       "title": "Require provenance to match the commit",
       "hint": "Git built images whose attestation names another commit are blocked. Images without provenance pass."
+    },
+    "require_recent_backup": {
+      "title": "最近のバックアップを必須にする",
+      "hint": "ボリュームまたは接続済みデータベースを持つアプリは、期間内に成功したバックアップが必要です。時間を空欄にするとサーバーの既定値を使います。",
+      "placeholder": "24"
     }
   },
   "save": "ポリシーを保存",

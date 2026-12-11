@@ -8,6 +8,7 @@ const NEW_RULES = [
   'require_image_digest',
   'require_resource_limits',
   'require_image_signature',
+  'require_recent_backup',
 ] as const
 
 describe('image and limit policy rules', () => {
@@ -40,6 +41,21 @@ describe('image and limit policy rules', () => {
         require_resource_limits: { mode: 'enforce' },
         require_image_signature: { mode: 'enforce' },
       },
+    })
+  })
+})
+
+describe('require_recent_backup limit', () => {
+  it('sends no limit when the hours are empty and rejects a bad value', () => {
+    const modes = { require_recent_backup: 'enforce' } as const
+    expect(rulesFromInputs(modes, {})).toEqual({
+      rules: { require_recent_backup: { mode: 'enforce' } },
+    })
+    expect(rulesFromInputs(modes, { require_recent_backup: '12' })).toEqual({
+      rules: { require_recent_backup: { mode: 'enforce', limit: 12 } },
+    })
+    expect(rulesFromInputs(modes, { require_recent_backup: '-1' })).toEqual({
+      badRule: 'require_recent_backup',
     })
   })
 })

@@ -45,6 +45,7 @@ const (
 	RuleRequireLimits     = "require_resource_limits"
 	RuleRequireSignature  = "require_image_signature"
 	RuleProvenanceCommit  = "require_provenance_commit_match"
+	RuleRequireBackup     = "require_recent_backup"
 )
 
 // Stable machine readable violation codes.
@@ -63,6 +64,7 @@ const (
 	CodeSignatureRequired   = "policy_image_signature_required"
 	CodeSignatureUnverified = "policy_image_signature_unverifiable"
 	CodeProvenanceMismatch  = "policy_provenance_commit_mismatch"
+	CodeBackupRequired      = "policy_recent_backup_required"
 	// CodeProvenanceLookupFailed is the fail-closed code for a registry error.
 	CodeProvenanceLookupFailed = "policy_provenance_lookup_failed"
 	// CodeProvenanceMissing is the require-mode refusal for an image with no attestation.
@@ -107,6 +109,9 @@ type Subject struct {
 	// Provenance compares the attested build commit with the deployed one;
 	// nil means no check ran, which passes.
 	Provenance *ProvenanceVerdict
+	// Backup is the app data and its newest successful backups; nil means no
+	// check ran, which passes.
+	Backup *BackupState
 }
 
 // Violation is one rule a subject breaks, with a stable code and the next
@@ -128,6 +133,7 @@ func RuleIDs() []string {
 		RuleAllowedRegistries, RuleRequireReadiness, RuleMaxMemoryMB, RuleMaxCPU,
 		RuleForbidPrivileged, RuleForbidHostMounts, RuleRequiredLabels, RuleMaxReplicas,
 		RuleForbidLatestTag, RuleRequireDigest, RuleRequireLimits, RuleRequireSignature, RuleProvenanceCommit,
+		RuleRequireBackup,
 	}
 }
 
@@ -286,6 +292,8 @@ func evalRule(id string, r Rule, s Subject) []Violation {
 		return evalSignature(s)
 	case RuleProvenanceCommit:
 		return evalProvenance(s, r.Mode == ModeRequire)
+	case RuleRequireBackup:
+		return evalBackup(r, s)
 	}
 	return nil
 }
