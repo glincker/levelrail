@@ -1361,5 +1361,21 @@
       "disconnectTitle": "{{account}} trennen?",
       "disconnectEffect": "Aus diesem Konto gewählte Apps klonen erst wieder nach erneuter Anmeldung."
     }
+  },
+  "networkSharesPage": {
+    "discover": {
+      "betaHint": "Neu: noch nicht auf echter NAS-Hardware erprobt.",
+      "title": "Hosts in deinem Netzwerk finden",
+      "description": "Sucht NAS- und Docker-Hosts im privaten Netzwerk des Servers. Es läuft nichts, bis du es startest.",
+      "scope": "Durchsucht nur {{subnets}}.",
+      "find": "NAS finden",
+      "scanning": "Suche läuft",
+      "none": "Keine Hosts gefunden. Gib die Adresse von Hand ein.",
+      "partial": "Ein Teil des Netzwerks wurde nicht geprüft.",
+      "openDocker": "Die Docker-API ist ohne Passwort offen: jeder in diesem Netzwerk kann sie steuern.",
+      "sshOnly": "SSH-Host zum Prüfen, keine Dateifreigaben gesehen.",
+      "addShare": "Freigabe hinzufügen",
+      "addNode": "Als Node hinzufügen"
+    }
   }
 }

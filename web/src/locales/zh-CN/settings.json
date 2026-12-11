@@ -2381,6 +2381,20 @@
         "usernameRequired": "SMB 共享需要用户名。",
         "passwordRequired": "SMB 共享需要密码。"
       }
+    },
+    "discover": {
+      "betaHint": "新功能：尚未在真实 NAS 硬件上验证。",
+      "title": "查找网络中的主机",
+      "description": "在服务器的私有网络中查找 NAS 和 Docker 主机。只有在你发起后才会执行。",
+      "scope": "仅扫描 {{subnets}}。",
+      "find": "查找 NAS",
+      "scanning": "正在扫描",
+      "none": "未找到主机。请手动输入地址。",
+      "partial": "部分网络未被检查。",
+      "openDocker": "Docker API 无需密码即可访问：此网络中的任何人都能控制它。",
+      "sshOnly": "待确认的 SSH 主机，未发现文件共享。",
+      "addShare": "添加共享",
+      "addNode": "添加为节点"
     }
   },
   "organizationsPage": {

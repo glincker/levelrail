@@ -2417,6 +2417,20 @@
         "usernameRequired": "SMB shares need a username.",
         "passwordRequired": "SMB shares need a password."
       }
+    },
+    "discover": {
+      "betaHint": "New: not yet proven on real NAS hardware.",
+      "title": "Find hosts on your network",
+      "description": "Looks for NAS and Docker hosts on the server's private network. Nothing runs until you ask.",
+      "scope": "Scans only {{subnets}}.",
+      "find": "Find NAS",
+      "scanning": "Scanning",
+      "none": "No hosts found. Enter the address by hand.",
+      "partial": "Part of the network was not checked.",
+      "openDocker": "Docker API is open without a password: anyone on this network can control it.",
+      "sshOnly": "SSH host to check, no file shares seen.",
+      "addShare": "Add share",
+      "addNode": "Add as node"
     }
   },
   "organizationsPage": {

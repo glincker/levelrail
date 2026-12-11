@@ -96,12 +96,17 @@ export interface AddNodeWizardProps {
   builds?: boolean
   /** Trigger text, defaults to "Add node". */
   triggerLabel?: string
+  /** Opens at SSH enrollment with this machine filled in. */
+  sshHost?: string
+  sshName?: string
 }
 
 export function AddNodeWizard({
   preselect,
   builds = false,
   triggerLabel = 'Add node',
+  sshHost,
+  sshName,
 }: AddNodeWizardProps = {}) {
   const [open, setOpen] = useState(false)
   return (
@@ -115,6 +120,8 @@ export function AddNodeWizard({
           key={open ? 'open' : 'closed'}
           preselect={preselect}
           builds={builds}
+          sshHost={sshHost}
+          sshName={sshName}
           onClose={() => setOpen(false)}
         />
       </DialogContent>
@@ -126,15 +133,25 @@ function WizardBody({
   onClose,
   preselect,
   builds,
+  sshHost,
+  sshName,
 }: {
   onClose: () => void
   preselect?: ProviderId | 'custom'
   builds: boolean
+  sshHost?: string
+  sshName?: string
 }) {
   const { t } = useTranslation('nodes')
   const navigate = useNavigate()
   const [step, setStep] = useState<Step>(
-    preselect === 'custom' ? 'manual' : preselect ? 'region' : 'method',
+    sshHost
+      ? 'ssh'
+      : preselect === 'custom'
+        ? 'manual'
+        : preselect
+          ? 'region'
+          : 'method',
   )
   const [provider, setProvider] = useState<ProviderId | null>(
     preselect && preselect !== 'custom' ? preselect : null,
@@ -169,7 +186,14 @@ function WizardBody({
   }
 
   if (step === 'ssh') {
-    return <SSHEnrollFields onDone={onClose} onBack={() => setStep('method')} />
+    return (
+      <SSHEnrollFields
+        initialHost={sshHost}
+        initialName={sshName}
+        onDone={onClose}
+        onBack={() => setStep('method')}
+      />
+    )
   }
 
   if (step === 'method') {

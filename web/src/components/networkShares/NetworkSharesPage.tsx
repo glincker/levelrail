@@ -4,6 +4,7 @@ import { PageBanner } from '../PageBanner'
 import { NetworkSharesDiagram } from '../banners/NetworkSharesDiagram'
 import { CreateNetworkShareDialog } from '../CreateNetworkShareDialog'
 import { NetworkShareTable } from '../NetworkShareTable'
+import { DiscoverPanel } from './DiscoverPanel'
 import type { NetworkShare } from '../../types/networkShare'
 
 export function NetworkSharesPage({
@@ -26,6 +27,7 @@ export function NetworkSharesPage({
         illustration={<NetworkSharesDiagram size={size} />}
         size={size}
       />
+      <DiscoverPanel />
       {isEmpty ? (
         <p className="max-w-prose text-sm text-muted-foreground">
           {t('networkSharesPage.banner.whatFor')}

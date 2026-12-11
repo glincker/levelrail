@@ -1875,6 +1875,8 @@ OPERATIONS: Dict[str, Operation] = {
     "handleMyAccess": Operation("GET", "/api/v1/auth/my-access", False, False),
     "handleMyActivity": Operation("GET", "/api/v1/auth/my-activity", False, False),
     "handleMyCredentials": Operation("GET", "/api/v1/auth/my-credentials", False, False),
+    "handleNASDiscover": Operation("POST", "/api/v1/network-shares/discover", True, False),
+    "handleNASDiscoverPlan": Operation("GET", "/api/v1/network-shares/discover", False, False),
     "handleNextAdvisor": Operation("GET", "/api/v1/apps/{name}/next-advisor", False, False),
     "handleNextBuildReport": Operation("GET", "/api/v1/apps/{name}/deploys/{deployId}/build-report", False, False),
     "handleNodeAgentUpdate": Operation("GET", "/api/v1/nodes/{id}/agent-update", False, False),

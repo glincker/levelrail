@@ -861,6 +861,11 @@ models.hf_timeout_seconds
 monitors.enabled
 monitors.raw_retention
 monitors.unknown_alert_rounds
+nas.discover.dial_timeout_ms
+nas.discover.max_hosts
+nas.discover.mdns_window_ms
+nas.discover.timeout_seconds
+nas.discover.workers
 net.outbound_timeout
 network.gc_max_removals
 networking.lan_open_allow_unrestricted

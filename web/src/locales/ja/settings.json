@@ -1358,5 +1358,21 @@
       "disconnectTitle": "{{account}} の接続を解除しますか？",
       "disconnectEffect": "このアカウントから選んだアプリは、再度サインインするまでクローンできません。"
     }
+  },
+  "networkSharesPage": {
+    "discover": {
+      "betaHint": "新機能：実際の NAS ハードウェアではまだ検証していません。",
+      "title": "ネットワーク上のホストを探す",
+      "description": "サーバーのプライベートネットワークで NAS と Docker ホストを探します。実行するまで何も動きません。",
+      "scope": "{{subnets}} だけをスキャンします。",
+      "find": "NAS を探す",
+      "scanning": "スキャン中",
+      "none": "ホストが見つかりません。アドレスを手入力してください。",
+      "partial": "ネットワークの一部は確認されていません。",
+      "openDocker": "Docker API がパスワードなしで公開されています。このネットワーク上の誰でも操作できます。",
+      "sshOnly": "確認が必要な SSH ホストです。ファイル共有は見つかりません。",
+      "addShare": "共有を追加",
+      "addNode": "ノードとして追加"
+    }
   }
 }

@@ -1896,6 +1896,8 @@ export const operations = {
   handleRotateHeartbeat: ["POST","/api/v1/monitors/{id}/rotate-token",1,0],
   handleListNetworkShares: ["GET","/api/v1/network-shares",0,0],
   handleCreateNetworkShare: ["POST","/api/v1/network-shares",1,0],
+  handleNASDiscoverPlan: ["GET","/api/v1/network-shares/discover",0,0],
+  handleNASDiscover: ["POST","/api/v1/network-shares/discover",1,0],
   handleGetNetworkShare: ["GET","/api/v1/network-shares/{id}",0,0],
   handleUpdateNetworkShare: ["PUT","/api/v1/network-shares/{id}",1,0],
   handleDeleteNetworkShare: ["DELETE","/api/v1/network-shares/{id}",0,0],

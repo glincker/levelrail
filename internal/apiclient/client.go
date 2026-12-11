@@ -2969,6 +2969,20 @@ func networkSharePath(id string) string {
 	return networkSharesCollectionPath() + "/" + PathEscape(id)
 }
 
+// NetworkDiscoverPlan calls GET /api/v1/network-shares/discover: what a scan would cover.
+func (c *Client) NetworkDiscoverPlan(ctx context.Context) (NetworkDiscoverResource, error) {
+	var out NetworkDiscoverResource
+	err := c.do(ctx, http.MethodGet, networkSharesCollectionPath()+"/discover", nil, &out)
+	return out, err
+}
+
+// DiscoverNetworkHosts calls POST /api/v1/network-shares/discover: one scan of the server's private subnets.
+func (c *Client) DiscoverNetworkHosts(ctx context.Context) (NetworkDiscoverResource, error) {
+	var out NetworkDiscoverResource
+	err := c.do(ctx, http.MethodPost, networkSharesCollectionPath()+"/discover", nil, &out)
+	return out, err
+}
+
 // CreateNetworkShare calls POST /api/v1/network-shares.
 func (c *Client) CreateNetworkShare(ctx context.Context, req CreateNetworkShareRequest) (NetworkShareResource, error) {
 	var out NetworkShareResource

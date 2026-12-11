@@ -12,6 +12,7 @@ import {
 } from '@tanstack/react-query'
 import type {
   CreateNetworkShareRequest,
+  DiscoverResult,
   NetworkShare,
   UpdateNetworkShareRequest,
 } from '../types/networkShare'
@@ -178,4 +179,28 @@ export function useTestNetworkShare() {
   return useMutation<void, ApiError, string>({
     mutationFn: testNetworkShare,
   })
+}
+
+// GET reports what a scan would cover, POST runs it (admin only).
+async function discoverHosts(method: 'GET' | 'POST'): Promise<DiscoverResult> {
+  const res = await fetch('/api/v1/network-shares/discover', { method })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `network scan failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as DiscoverResult
+}
+
+export function useDiscoverPlan() {
+  return useQuery({
+    queryKey: [...networkShareKeys.all, 'discover-plan'],
+    queryFn: () => discoverHosts('GET'),
+    retry: false,
+  })
+}
+
+export function useDiscoverHosts() {
+  return useMutation({ mutationFn: () => discoverHosts('POST') })
 }

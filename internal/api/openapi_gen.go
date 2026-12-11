@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2758 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2760 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2078,6 +2078,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/monitors/{id}/rotate-token", Ability: "AbilityWrite", Group: "Other", Handler: "handleRotateHeartbeat", Description: "Replace a heartbeat monitor's secret ping URL; the old one stops working at once and the new one is shown once."},
 	{Method: "GET", Path: "/api/v1/network-shares", Ability: "AbilityRead", Group: "Other", Handler: "handleListNetworkShares", Description: "Network shares (network_shares.go): an NFS/CIFS export mountable as a Docker local-driver volume. Same ability tiers as registry credentials just above: POST/PUT/DELETE handle a live CIFS password, test is a read-only reachability dial."},
 	{Method: "POST", Path: "/api/v1/network-shares", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleCreateNetworkShare", Description: ""},
+	{Method: "GET", Path: "/api/v1/network-shares/discover", Ability: "AbilityRoot", Group: "Other", Handler: "handleNASDiscoverPlan", Description: "Reports which private subnets a network scan would cover."},
+	{Method: "POST", Path: "/api/v1/network-shares/discover", Ability: "AbilityRoot", Group: "Other", Handler: "handleNASDiscover", Description: "Scans those subnets for NAS and Docker hosts, one scan at a time, storing nothing."},
 	{Method: "DELETE", Path: "/api/v1/network-shares/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleDeleteNetworkShare", Description: ""},
 	{Method: "GET", Path: "/api/v1/network-shares/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetNetworkShare", Description: ""},
 	{Method: "PUT", Path: "/api/v1/network-shares/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleUpdateNetworkShare", Description: ""},

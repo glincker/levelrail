@@ -162,6 +162,7 @@ type (
 	registryCredentialResource      = apiclient.RegistryCredentialResource
 	createRegistryCredentialRequest = apiclient.CreateRegistryCredentialRequest
 	updateRegistryCredentialRequest = apiclient.UpdateRegistryCredentialRequest
+	networkDiscoverResource         = apiclient.NetworkDiscoverResource
 	networkShareResource            = apiclient.NetworkShareResource
 	createNetworkShareRequest       = apiclient.CreateNetworkShareRequest
 	updateNetworkShareRequest       = apiclient.UpdateNetworkShareRequest

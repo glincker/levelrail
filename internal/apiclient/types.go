@@ -2940,6 +2940,24 @@ type UpdateRegistryCredentialRequest struct {
 	ExpiresAt    *time.Time `json:"expires_at,omitempty"`
 }
 
+// NetworkDiscoverHost mirrors internal/api's nasDiscoverHost.
+type NetworkDiscoverHost struct {
+	IP       string   `json:"ip"`
+	Name     string   `json:"name,omitempty"`
+	Vendor   string   `json:"vendor,omitempty"`
+	Services []string `json:"services"`
+}
+
+// NetworkDiscoverResource mirrors internal/api's nasDiscoverResource.
+type NetworkDiscoverResource struct {
+	Subnets       []string              `json:"subnets"`
+	LimitedReason string                `json:"limited_reason,omitempty"`
+	Message       string                `json:"message,omitempty"`
+	Hosts         []NetworkDiscoverHost `json:"hosts"`
+	Truncated     bool                  `json:"truncated,omitempty"`
+	Incomplete    bool                  `json:"incomplete,omitempty"`
+}
+
 // NetworkShareResource mirrors internal/api's networkShareResource.
 // Deliberately no password field: never echoed back by the API.
 type NetworkShareResource struct {

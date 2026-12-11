@@ -2117,7 +2117,21 @@
       "title": "Añadir recurso compartido de red",
       "username": "Nombre de usuario"
     },
-    "title": "Recursos compartidos de red"
+    "title": "Recursos compartidos de red",
+    "discover": {
+      "betaHint": "Nuevo: aún sin probar en hardware NAS real.",
+      "title": "Buscar equipos en tu red",
+      "description": "Busca equipos NAS y Docker en la red privada del servidor. Nada se ejecuta hasta que lo pidas.",
+      "scope": "Solo analiza {{subnets}}.",
+      "find": "Buscar NAS",
+      "scanning": "Analizando",
+      "none": "No se encontraron equipos. Escribe la dirección a mano.",
+      "partial": "Una parte de la red no se comprobó.",
+      "openDocker": "La API de Docker está abierta sin contraseña: cualquiera en esta red puede controlarla.",
+      "sshOnly": "Equipo SSH por revisar, no se vieron recursos compartidos.",
+      "addShare": "Añadir recurso",
+      "addNode": "Añadir como nodo"
+    }
   },
   "doctorPage": {
     "allPassedBody": "Nada requiere atención en este momento.",

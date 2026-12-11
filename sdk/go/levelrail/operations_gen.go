@@ -1867,6 +1867,8 @@ var Operations = map[string]Operation{
 	"handleMyAccess":                           {Method: "GET", Path: "/api/v1/auth/my-access", HasBody: false, Stream: false},
 	"handleMyActivity":                         {Method: "GET", Path: "/api/v1/auth/my-activity", HasBody: false, Stream: false},
 	"handleMyCredentials":                      {Method: "GET", Path: "/api/v1/auth/my-credentials", HasBody: false, Stream: false},
+	"handleNASDiscover":                        {Method: "POST", Path: "/api/v1/network-shares/discover", HasBody: true, Stream: false},
+	"handleNASDiscoverPlan":                    {Method: "GET", Path: "/api/v1/network-shares/discover", HasBody: false, Stream: false},
 	"handleNextAdvisor":                        {Method: "GET", Path: "/api/v1/apps/{name}/next-advisor", HasBody: false, Stream: false},
 	"handleNextBuildReport":                    {Method: "GET", Path: "/api/v1/apps/{name}/deploys/{deployId}/build-report", HasBody: false, Stream: false},
 	"handleNodeAgentUpdate":                    {Method: "GET", Path: "/api/v1/nodes/{id}/agent-update", HasBody: false, Stream: false},

@@ -343,6 +343,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_HF_MAX_LISTED_FILES` | [`models.hf_max_listed_files`](/runtime-settings#networking) | `100` |
 | `APP_HF_MAX_RESPONSE_BYTES` | [`models.hf_max_response_bytes`](/runtime-settings#networking) | `16777216` |
 | `APP_HF_TIMEOUT_SECONDS` | [`models.hf_timeout_seconds`](/runtime-settings#networking) | `10` |
+| `APP_NAS_DISCOVER_DIAL_TIMEOUT_MS` | [`nas.discover.dial_timeout_ms`](/runtime-settings#networking) | `400` |
+| `APP_NAS_DISCOVER_MAX_HOSTS` | [`nas.discover.max_hosts`](/runtime-settings#networking) | `512` |
+| `APP_NAS_DISCOVER_MDNS_WINDOW_MS` | [`nas.discover.mdns_window_ms`](/runtime-settings#networking) | `2000` |
+| `APP_NAS_DISCOVER_TIMEOUT_SECONDS` | [`nas.discover.timeout_seconds`](/runtime-settings#networking) | `30` |
+| `APP_NAS_DISCOVER_WORKERS` | [`nas.discover.workers`](/runtime-settings#networking) | `64` |
 | `APP_NET_OUTBOUND_TIMEOUT` | [`net.outbound_timeout`](/runtime-settings#networking) | `30s` |
 | `APP_NETWORK_GC_MAX_REMOVALS` | [`network.gc_max_removals`](/runtime-settings#networking) | `20` |
 | `APP_PAGES_IMAGE_RESIZE` | [`pages.image_resize`](/runtime-settings#networking) | `false` |

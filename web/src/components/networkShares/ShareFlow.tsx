@@ -46,9 +46,12 @@ const INITIAL: ShareValues = {
   options: '',
 }
 
-export function ShareFlow({ onClose }: Readonly<{ onClose: () => void }>) {
+export function ShareFlow({
+  onClose,
+  prefill,
+}: Readonly<{ onClose: () => void; prefill?: Partial<ShareValues> }>) {
   const { t } = useTranslation('settings')
-  const draft = useDraft('network-share', INITIAL)
+  const draft = useDraft('network-share', { ...INITIAL, ...prefill })
   const values = draft.value
   const setValues = draft.setValue
   const [nameTouched, setNameTouched] = useState(false)

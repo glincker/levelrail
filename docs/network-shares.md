@@ -125,3 +125,19 @@ Volumes and host-directory bind mounts.
 
 </Card>
 </CardGroup>
+
+## Find hosts on your network
+
+An admin can scan the server's own private network for NAS and Docker hosts, from **Find NAS** on the Network shares page or with `levelrail network-shares discover`. It reads mDNS names and checks ports 22, 445, 2049, 2375 and 2376. Only private IPv4 subnets attached to the server are scanned (each narrowed to a /24), one scan at a time, and nothing is stored.
+
+A server in a container on the default bridge network cannot see your LAN, so scanning is unavailable there. Host networking restores it. An open port 2375 means anyone on that network can control that Docker daemon.
+
+The scan limits are the `nas.discover.*` [runtime settings](runtime-settings.md).
+
+## Find hosts on your network
+
+An admin can scan the server's own private network for NAS and Docker hosts, from **Find NAS** on the Network shares page or with `levelrail network-shares discover`. It reads mDNS names and checks ports 22, 445, 2049, 2375 and 2376. Only private IPv4 subnets attached to the server are scanned (each narrowed to a /24), one scan at a time, and nothing is stored.
+
+A server in a container on the default bridge network cannot see your LAN, so scanning is unavailable there. Host networking restores it. An open port 2375 means anyone on that network can control that Docker daemon.
+
+The scan limits are the `nas.discover.*` [runtime settings](runtime-settings.md).
