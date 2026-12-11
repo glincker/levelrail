@@ -1807,6 +1807,24 @@
       "enabled": "Os backups de volume para \"{{name}}\" agora são incrementais.",
       "disabled": "Os backups de volume para \"{{name}}\" agora são cópias completas.",
       "createLabel": "Backups incrementais de volume (criptografados e deduplicados)"
+    },
+    "peer": {
+      "title": "Fazer backup em outro Levelrail",
+      "description": "Cópias criptografadas também podem ir para um segundo servidor seu.",
+      "sendTitle": "Enviar backups para outro servidor",
+      "name": "Nome do destino",
+      "code": "Código de pareamento do outro servidor",
+      "add": "Parear e adicionar destino",
+      "added": "Servidor pareado. Agora é um destino de backup.",
+      "receiveTitle": "Receber backups de outro servidor",
+      "url": "Endereço que o outro servidor usa para chegar a este",
+      "createCode": "Criar código de pareamento",
+      "expires": "Uso único. Expira em {{time}}.",
+      "revoke": "Revogar",
+      "revokeTitle": "Revogar {{name}}?",
+      "revokeConsequence": "O servidor não poderá mais ler nem gravar aqui. Os arquivos já armazenados são mantidos.",
+      "revokeDelete": "Revogar e excluir arquivos",
+      "revokeDeleteConsequence": "O servidor não poderá mais ler nem gravar aqui, e todos os backups que ele armazenou neste servidor serão excluídos."
     }
   },
   "certificatesPage": {

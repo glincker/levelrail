@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2779 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2784 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2136,6 +2136,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/pages/{site}/deploys/{deployId}/logs", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handlePagesDeployLogs", Description: ""},
 	{Method: "GET", Path: "/api/v1/pairings", Ability: "AbilityRoot", Group: "Other", Handler: "handleListPairings", Description: "Lists pending CLI, mobile and node codes without their secrets."},
 	{Method: "DELETE", Path: "/api/v1/pairings/{kind}/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleRevokePairing", Description: "Closes one pending code so it can no longer be redeemed."},
+	{Method: "GET", Path: "/api/v1/peer-backups/clients", Ability: "AbilityRoot", Group: "Other", Handler: "handleListPeerBackupClients", Description: "Lists the instances allowed to store backups here."},
+	{Method: "DELETE", Path: "/api/v1/peer-backups/clients/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeletePeerBackupClient", Description: "Revokes an instance's storage credential; files it stored are kept."},
+	{Method: "POST", Path: "/api/v1/peer-backups/codes", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreatePeerBackupCode", Description: "Creates a single use, expiring code that lets another instance store backups here. Root only."},
+	{Method: "POST", Path: "/api/v1/peer-backups/pair", Ability: "Public", Group: "Other", Handler: "handleRedeemPeerBackupCode", Description: "Trades a pairing code for a storage only credential. Unauthenticated, rate limited per IP."},
 	{Method: "GET", Path: "/api/v1/pipeline-runs", Ability: "AbilityRead", Group: "Other", Handler: "handleListAllPipelineRuns", Description: ""},
 	{Method: "POST", Path: "/api/v1/pipelines/filters", Ability: "AbilityRead", Group: "Other", Handler: "handlePipelineFilters", Description: ""},
 	{Method: "GET", Path: "/api/v1/pipelines/oidc", Ability: "AbilityRead", Group: "Other", Handler: "handleGetPipelineOIDCInfo", Description: ""},
@@ -2570,6 +2574,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/backup-targets", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleCreateBackupTarget", Description: ""},
 	{Method: "GET", Path: "/api/v1/backup-targets/field-descriptors", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleGetBackupTargetFields", Description: ""},
 	{Method: "GET", Path: "/api/v1/backup-targets/local-status", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleLocalBackupStatus", Description: ""},
+	{Method: "POST", Path: "/api/v1/backup-targets/pair-peer", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handlePairPeerBackupTarget", Description: "Pairs with another instance using its code and saves it as an encrypted backup target."},
 	{Method: "POST", Path: "/api/v1/backup-targets/sftp-host-key", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleScanSFTPHostKey", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/backup-targets/{id}", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDeleteBackupTarget", Description: ""},
 	{Method: "GET", Path: "/api/v1/backup-targets/{id}", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleGetBackupTarget", Description: ""},

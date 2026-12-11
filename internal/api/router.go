@@ -146,6 +146,7 @@ import (
 	"github.com/glincker/levelrail/internal/heartbeat"
 	"github.com/glincker/levelrail/internal/imagelife"
 	"github.com/glincker/levelrail/internal/importplan"
+	"github.com/glincker/levelrail/internal/peerbackup"
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/plugin"
@@ -210,29 +211,33 @@ type Router struct {
 	organizations          OrganizationStore
 	environments           EnvironmentStore
 	envProtect             envProtection
-	plugins                *plugin.Manager                     // plugin runtime, nil until SetPluginManager, see plugins.go
-	pluginFetch            plugin.FetchFunc                    // nil uses plugin.Fetch, overridable in tests
-	marketplace            *plugin.Marketplace                 // signed plugin index and one-click install, see plugins_marketplace.go
-	cliConsole             *cliConsoleState                    // web CLI console limits and config, see cli_console.go
-	mobile                 *mobileState                        // phone pairing rate limits, see mobile.go
-	cliPair                *cliPairState                       // CLI pairing rate limits, see cli_pairing.go
-	secrets                SecretSetter                        // nil is valid: a control plane with no master key configured serves everything except secret-setting
-	compliance             *compliance.Service                 // nil until SetCompliance: compliance routes answer 501
-	rotation               atomic.Pointer[secretRotationState] // nil until SetSecretRotation: rotation policy endpoints answer 501
-	composeSecrets         ComposeSecretStore                  // nil is valid: a compose file needing a generated secret fails loudly instead, see handleDeployCompose
-	crashBreaker           atomic.Pointer[CrashBreaker]
-	restartCounter         atomic.Pointer[RestartCounter]
-	telemetry              TelemetryQuerier // nil is valid: metrics/logs query routes return 501, same shape as secrets above
-	traces                 TraceStore       // nil is valid: trace routes answer 501
-	logPipelines           LogPipelineStore // nil is valid: log pipeline routes answer 501
-	logBudgets             LogBudgetStore   // nil is valid: log budget routes answer 501
-	logUsageCache          logUsageCache
-	telemetryStorage       telemetryStorageState // nil store: telemetry storage routes answer 501
-	traceKeys              traceKeyCache
-	errTrack               errorTrackingState
-	access                 AccessSource // nil is valid: the access route answers 501
-	fnInputs               functionInputs
-	requestSummaryWindow   time.Duration // 0 keeps defaultRequestSummaryWindow
+	plugins                *plugin.Manager     // plugin runtime, nil until SetPluginManager, see plugins.go
+	pluginFetch            plugin.FetchFunc    // nil uses plugin.Fetch, overridable in tests
+	marketplace            *plugin.Marketplace // signed plugin index and one-click install, see plugins_marketplace.go
+	cliConsole             *cliConsoleState    // web CLI console limits and config, see cli_console.go
+	mobile                 *mobileState        // phone pairing rate limits, see mobile.go
+	cliPair                *cliPairState       // CLI pairing rate limits, see cli_pairing.go
+	peerPair               *apiRateLimiter     // peer backup pairing redeems per IP, see peer_backup.go
+	// peerUploads shares per peer quota use between uploads; peerHTTP overrides the pairing client in tests.
+	peerUploads          *peerbackup.Tracker
+	peerHTTP             func() (*http.Client, error)
+	secrets              SecretSetter                        // nil is valid: a control plane with no master key configured serves everything except secret-setting
+	compliance           *compliance.Service                 // nil until SetCompliance: compliance routes answer 501
+	rotation             atomic.Pointer[secretRotationState] // nil until SetSecretRotation: rotation policy endpoints answer 501
+	composeSecrets       ComposeSecretStore                  // nil is valid: a compose file needing a generated secret fails loudly instead, see handleDeployCompose
+	crashBreaker         atomic.Pointer[CrashBreaker]
+	restartCounter       atomic.Pointer[RestartCounter]
+	telemetry            TelemetryQuerier // nil is valid: metrics/logs query routes return 501, same shape as secrets above
+	traces               TraceStore       // nil is valid: trace routes answer 501
+	logPipelines         LogPipelineStore // nil is valid: log pipeline routes answer 501
+	logBudgets           LogBudgetStore   // nil is valid: log budget routes answer 501
+	logUsageCache        logUsageCache
+	telemetryStorage     telemetryStorageState // nil store: telemetry storage routes answer 501
+	traceKeys            traceKeyCache
+	errTrack             errorTrackingState
+	access               AccessSource // nil is valid: the access route answers 501
+	fnInputs             functionInputs
+	requestSummaryWindow time.Duration // 0 keeps defaultRequestSummaryWindow
 	// requestLogThresholds are requestLoggingMiddleware's Warn/Error
 	// duration bands (request_logging.go). Zero fields mean "use the
 	// matching default", set via WithRequestLogThresholds;
@@ -1358,6 +1363,8 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	rt.cliConsole = newCLIConsoleState()
 	rt.mobile = newMobileState()
 	rt.cliPair = newCLIPairState()
+	rt.peerPair = newAPIRateLimiter(envInt(envPeerPairPerMinute, 10))
+	rt.peerUploads = peerbackup.NewTracker()
 	if is, ok := s.(IdempotencyStore); ok {
 		rt.idempotency = is
 	}

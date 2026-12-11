@@ -1771,6 +1771,24 @@
       "enabled": "备份到 \"{{name}}\" 的卷现在使用增量备份。",
       "disabled": "备份到 \"{{name}}\" 的卷现在使用完整副本。",
       "createLabel": "增量卷备份（加密并去重）"
+    },
+    "peer": {
+      "title": "备份到另一台 Levelrail",
+      "description": "加密的备份副本也可以发送到你的第二台服务器。",
+      "sendTitle": "将备份发送到另一台服务器",
+      "name": "目标名称",
+      "code": "另一台服务器的配对码",
+      "add": "配对并添加目标",
+      "added": "配对成功，已添加为备份目标。",
+      "receiveTitle": "接收另一台服务器的备份",
+      "url": "另一台服务器访问本机所用的地址",
+      "createCode": "生成配对码",
+      "expires": "仅可使用一次，{{time}} 过期。",
+      "revoke": "撤销",
+      "revokeTitle": "撤销 {{name}}？",
+      "revokeConsequence": "该服务器将无法再读写本机。已存储的文件会保留。",
+      "revokeDelete": "撤销并删除文件",
+      "revokeDeleteConsequence": "该服务器将无法再在此读写，它在此服务器上存储的所有备份都会被删除。"
     }
   },
   "certificatesPage": {

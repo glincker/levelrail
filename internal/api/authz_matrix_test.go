@@ -71,6 +71,7 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 	"POST /api/v1/auth/device/token":                 "CLI device login poll, authenticated by the device code",
 	"POST /api/v1/agents/sign-in/start":              "AI agent sign-in request, off by setting, rate limited per IP with a global pending cap, grants nothing until a signed-in human approves",
 	"POST /api/v1/agents/sign-in/token":              "AI agent sign-in poll, authenticated by the single-use 256 bit device code, rate limited and paced",
+	"POST /api/v1/peer-backups/pair":                 "peer backup pairing, authenticated by a single-use expiring 256 bit code an admin created, rate limited per IP",
 	"POST /api/v1/auth/cli-pairing/redeem":           "CLI pairing, authenticated by the single-use code a signed-in browser issued, rate limited per IP and code",
 	"GET /.well-known/oauth-protected-resource":      "RFC 9728 discovery document, public by design, 404 unless mcp-http is on",
 	"GET /.well-known/oauth-protected-resource/mcp":  "RFC 9728 discovery document, public by design, 404 unless mcp-http is on",

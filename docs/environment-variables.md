@@ -413,6 +413,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SLEEP_USAGE_WINDOW_MINUTES` | [`appsleep.usage_window_minutes`](/runtime-settings#deploys) | `5` |
 | `APP_SLEEP_WAKE_WAIT_SECONDS` | [`appsleep.wake_wait_seconds`](/runtime-settings#deploys) | `0` |
 | `APP_BACKUP_LOCAL_ROOT` | [`backup.local_root`](/runtime-settings#deploys) | empty |
+| `APP_PEER_MAX_CONCURRENT_UPLOADS` | [`backup.peer_max_concurrent_uploads`](/runtime-settings#deploys) | `4` |
+| `APP_PEER_QUOTA_MIB` | [`backup.peer_quota_mib`](/runtime-settings#deploys) | `102400` |
 | `APP_BACKUP_SFTP_CONNECT_TIMEOUT` | [`backup.sftp_connect_timeout`](/runtime-settings#deploys) | `15s` |
 | `APP_BACKUP_SFTP_IDLE_TIMEOUT` | [`backup.sftp_idle_timeout`](/runtime-settings#deploys) | `1m` |
 | `APP_BACKUP_SFTP_MAX_CONNECTIONS` | [`backup.sftp_max_connections`](/runtime-settings#deploys) | `4` |

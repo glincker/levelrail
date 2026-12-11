@@ -355,6 +355,7 @@ func (r *Runner) ResolveDestination(ctx context.Context, targetID string) (Desti
 		Bucket:          target.Bucket,
 		AccessKeyID:     accessKeyID,
 		SecretAccessKey: secretAccessKey,
+		Peer:            target.Peer,
 	}), nil
 }
 

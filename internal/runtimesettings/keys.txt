@@ -182,6 +182,8 @@ backup.hook_timeout_seconds
 backup.local_keep
 backup.local_min_free_mb
 backup.local_root
+backup.peer_max_concurrent_uploads
+backup.peer_quota_mib
 backup.repo_check_interval_hours
 backup.repo_check_subsets
 backup.restic_image

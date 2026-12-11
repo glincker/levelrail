@@ -31,6 +31,8 @@ func runBackupTargets(prog string, args []string, stdout, stderr io.Writer, look
 		return runBackupTargetsScanHostKey(prog, args[1:], stdout, stderr, lookupEnv)
 	case "incremental":
 		return runBackupTargetsIncremental(prog, args[1:], stdout, stderr, lookupEnv)
+	case "peer":
+		return runBackupTargetsPeer(prog, args[1:], stdout, stderr, lookupEnv)
 	case "drill":
 		return runBackupTargetsDrill(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -51,6 +53,10 @@ func backupTargetsUsage(prog string) string {
   %[1]s backup-targets scan-host-key --endpoint HOST[:PORT] [flags]                              show the SSH host key an SFTP server offers, to verify and pin (sends no credentials)
   %[1]s backup-targets incremental <id> [--off] [flags]                                           turn encrypted, deduplicated volume backups on or off
   %[1]s backup-targets drill <id> [flags]                                                         write a sample object, restore it and compare, then clean up
+  %[1]s backup-targets peer code [--url URL] [flags]                                              on the receiving server: create a single use pairing code
+  %[1]s backup-targets peer add --name NAME --code CODE [flags]                                   on the sending server: pair and add the other server as a target
+  %[1]s backup-targets peer list [flags]                                                          servers allowed to store backups here
+  %[1]s backup-targets peer revoke <id> [flags]                                                   stop accepting backups from a server
 
 Valid --provider values: aws, r2, custom, local, webdav, sftp, share. --endpoint is required for r2 and custom (aws resolves its own default endpoint per region).
 

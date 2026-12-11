@@ -1261,6 +1261,24 @@
       "statusBody": "Les exécutions, la couverture et les exercices de restauration se trouvent sur la page Sauvegardes.",
       "statusLink": "Ouvrir Sauvegardes",
       "docs": "Documentation"
+    },
+    "peer": {
+      "title": "Sauvegarder vers un autre Levelrail",
+      "description": "Des copies chiffrées peuvent aussi aller vers un second serveur à vous.",
+      "sendTitle": "Envoyer les sauvegardes à un autre serveur",
+      "name": "Nom de la destination",
+      "code": "Code d’appairage de l’autre serveur",
+      "add": "Appairer et ajouter",
+      "added": "Serveur appairé. C’est maintenant une destination de sauvegarde.",
+      "receiveTitle": "Recevoir les sauvegardes d’un autre serveur",
+      "url": "Adresse utilisée par l’autre serveur pour joindre celui-ci",
+      "createCode": "Créer un code d’appairage",
+      "expires": "Usage unique. Expire : {{time}}.",
+      "revoke": "Révoquer",
+      "revokeTitle": "Révoquer {{name}} ?",
+      "revokeConsequence": "Le serveur ne pourra plus lire ni écrire ici. Les fichiers déjà stockés sont conservés.",
+      "revokeDelete": "Révoquer et supprimer les fichiers",
+      "revokeDeleteConsequence": "Le serveur ne pourra plus lire ni écrire ici, et toutes les sauvegardes qu’il a stockées sur ce serveur seront supprimées."
     }
   },
   "localBackupStatus": {

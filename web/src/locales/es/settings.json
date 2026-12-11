@@ -574,6 +574,24 @@
       "enabled": "Las copias de volúmenes en \"{{name}}\" ahora son incrementales.",
       "disabled": "Las copias de volúmenes en \"{{name}}\" ahora son completas.",
       "createLabel": "Copias incrementales de volúmenes (cifradas y deduplicadas)"
+    },
+    "peer": {
+      "title": "Respaldar en otro Levelrail",
+      "description": "Las copias cifradas también pueden ir a un segundo servidor propio.",
+      "sendTitle": "Enviar copias a otro servidor",
+      "name": "Nombre del destino",
+      "code": "Código de emparejamiento del otro servidor",
+      "add": "Emparejar y añadir destino",
+      "added": "Servidor emparejado. Ahora es un destino de copias.",
+      "receiveTitle": "Recibir copias de otro servidor",
+      "url": "Dirección con la que el otro servidor llega a este",
+      "createCode": "Crear código de emparejamiento",
+      "expires": "Un solo uso. Caduca: {{time}}.",
+      "revoke": "Revocar",
+      "revokeTitle": "¿Revocar {{name}}?",
+      "revokeConsequence": "El servidor ya no podrá leer ni escribir aquí. Los archivos guardados se conservan.",
+      "revokeDelete": "Revocar y eliminar archivos",
+      "revokeDeleteConsequence": "El servidor ya no podrá leer ni escribir aquí y se eliminarán todas las copias de seguridad que guardó en este servidor."
     }
   },
   "generalPage": {

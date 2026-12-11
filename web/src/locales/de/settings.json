@@ -1250,6 +1250,24 @@
       "statusBody": "Läufe, Abdeckung und Wiederherstellungsübungen findest du auf der Seite Backups.",
       "statusLink": "Backups öffnen",
       "docs": "Dokumentation"
+    },
+    "peer": {
+      "title": "Auf ein anderes Levelrail sichern",
+      "description": "Verschlüsselte Backup-Kopien können zusätzlich auf einen zweiten eigenen Server gehen.",
+      "sendTitle": "Backups an einen anderen Server senden",
+      "name": "Name des Ziels",
+      "code": "Kopplungscode vom anderen Server",
+      "add": "Koppeln und Ziel hinzufügen",
+      "added": "Server gekoppelt. Er ist jetzt ein Backup-Ziel.",
+      "receiveTitle": "Backups von einem anderen Server empfangen",
+      "url": "Adresse, unter der der andere Server diesen erreicht",
+      "createCode": "Kopplungscode erstellen",
+      "expires": "Einmal verwendbar. Läuft ab: {{time}}.",
+      "revoke": "Widerrufen",
+      "revokeTitle": "{{name}} widerrufen?",
+      "revokeConsequence": "Der Server kann hier nicht mehr lesen oder schreiben. Bereits gespeicherte Dateien bleiben erhalten.",
+      "revokeDelete": "Widerrufen und Dateien löschen",
+      "revokeDeleteConsequence": "Der Server kann hier weder lesen noch schreiben, und alle Sicherungen, die er auf diesem Server abgelegt hat, werden gelöscht."
     }
   },
   "localBackupStatus": {

@@ -1637,6 +1637,7 @@ Endpoints for:
 | GET | /api/v1/backup-targets/local-status | AbilityRead | handleLocalBackupStatus |
 | GET | /api/v1/domains/{domain}/tls-check | AbilityRead | handleDomainTLSCheck |
 | PUT | /api/v1/backup-targets/{id}/incremental-volumes | AbilityWriteSensitive | handleSetBackupTargetIncremental |
+| POST | /api/v1/backup-targets/pair-peer | AbilityWriteSensitive | handlePairPeerBackupTarget |
 
 ## Built-in Container Registry
 
@@ -3008,6 +3009,10 @@ Routes that do not fit an existing group.
 | GET | /api/v1/network-shares/discover | AbilityRoot | handleNASDiscoverPlan |
 | POST | /api/v1/network-shares/discover | AbilityRoot | handleNASDiscover |
 | GET | /api/v1/schedules | AbilityRead | handleScheduleOverview |
+| POST | /api/v1/peer-backups/codes | AbilityRoot | handleCreatePeerBackupCode |
+| GET | /api/v1/peer-backups/clients | AbilityRoot | handleListPeerBackupClients |
+| DELETE | /api/v1/peer-backups/clients/{id} | AbilityRoot | handleDeletePeerBackupClient |
+| POST | /api/v1/peer-backups/pair | Public | handleRedeemPeerBackupCode |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

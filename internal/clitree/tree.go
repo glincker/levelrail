@@ -360,7 +360,7 @@ var Tree = map[string]*Node{
 	"env":                {Subs: map[string]*Node{"revisions": {Subs: map[string]*Node{"diff": nil}}, "set": nil, "unset": nil, "pull": nil, "push": nil, "run": nil}},
 	"shared-env":         {Subs: map[string]*Node{"list": nil, "set": nil, "delete": nil, "usage": nil, "rotate": nil}},
 	"commit-signing":     {Subs: map[string]*Node{"show": nil, "set": nil}},
-	"backup-targets":     {Subs: map[string]*Node{"list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "scan-host-key": nil, "incremental": nil}},
+	"backup-targets":     {Subs: map[string]*Node{"list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "scan-host-key": nil, "incremental": nil, "peer": {Subs: map[string]*Node{"code": nil, "add": nil, "list": nil, "revoke": nil}}}},
 	"firewall": {Subs: map[string]*Node{"list": nil, "allow": nil, "deny": nil, "delete": nil, "exposure": nil, "restrict": nil, "unrestrict": nil,
 		"ingress": {Subs: map[string]*Node{
 			"status": nil, "traffic": nil, "audit": nil, "block": nil, "bypass": nil,

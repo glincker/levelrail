@@ -1790,6 +1790,24 @@
       "enabled": "Volume backups to \"{{name}}\" are now incremental.",
       "disabled": "Volume backups to \"{{name}}\" are now full copies.",
       "createLabel": "Incremental volume backups (encrypted and deduplicated)"
+    },
+    "peer": {
+      "title": "Back up to another Levelrail",
+      "description": "Encrypted backup copies can also go to a second server you control.",
+      "sendTitle": "Send backups to another server",
+      "name": "Target name",
+      "code": "Pairing code from the other server",
+      "add": "Pair and add target",
+      "added": "Server paired. It is now a backup target.",
+      "receiveTitle": "Receive backups from another server",
+      "url": "Address the other server uses to reach this one",
+      "createCode": "Create pairing code",
+      "expires": "Single use. Expires {{time}}.",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke {{name}}?",
+      "revokeConsequence": "The server can no longer read or write here. Files it already stored are kept.",
+      "revokeDelete": "Revoke and delete files",
+      "revokeDeleteConsequence": "The server can no longer read or write here, and every backup it stored on this server is deleted."
     }
   },
   "certificatesPage": {

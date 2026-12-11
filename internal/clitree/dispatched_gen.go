@@ -579,6 +579,7 @@ var DispatchedVerbs = []string{
 	"paths",
 	"pause",
 	"paused",
+	"peer",
 	"pending-changes",
 	"pin",
 	"pipelines",

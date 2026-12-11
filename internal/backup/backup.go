@@ -28,6 +28,8 @@ import (
 // store.BackupTargetSecretsKey): never persisted or logged as a whole,
 // since AccessKeyID and SecretAccessKey are live credentials.
 type Destination struct {
+	// Peer is the stored flag of a target that is another instance.
+	Peer bool
 	// TargetID names the stored target, for secrets looked up after resolution.
 	TargetID string
 	// Provider is one of store.BackupProviderAWS / R2 / Custom. An
