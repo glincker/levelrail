@@ -4,7 +4,7 @@
   "beta": "Beta",
   "link": "Canvas",
   "loadError": "Não foi possível carregar este projeto para o canvas. Verifique sua conexão e recarregue.",
-  "asideLabel": "Alterações do rascunho",
+  "asideLabel": "Conexões",
   "iacOff": {
     "title": "A plataforma como código está desativada",
     "description": "O Canvas transforma seu rascunho em um plano com a API de plataforma como código, então esse recurso precisa estar ativado antes de você revisar ou aplicar.",
@@ -12,21 +12,17 @@
   },
   "empty": {
     "title": "Ainda não há nada neste projeto",
-    "description": "Adicione um app ou um banco de dados pelo painel de rascunho para começar a construir. Nada é criado até você aplicar."
+    "description": "Adicione um app ou um banco de dados com os botões acima, ou arraste um para esta área. Nada é criado até você aplicar."
   },
   "draft": {
     "title": "Rascunho",
-    "none": "Ainda não há alterações. Adicione um app ou um banco de dados, ou conecte duas coisas que já estão aqui.",
     "count_one": "{{count}} alteração pendente",
     "count_many": "{{count}} alterações pendentes",
     "count_other": "{{count}} alterações pendentes",
     "remove": "Remover do rascunho: {{label}}",
     "review": "Revisar alterações",
-    "discard": "Descartar rascunho"
-  },
-  "add": {
-    "app": "Adicionar app",
-    "database": "Adicionar banco de dados"
+    "discard": "Descartar rascunho",
+    "details": "Detalhes"
   },
   "appForm": {
     "title": "Adicionar um app",
@@ -118,5 +114,21 @@
   "toast": {
     "applied": "Alterações do Canvas aplicadas.",
     "failed": "Algumas alterações do Canvas não foram aplicadas."
+  },
+  "palette": {
+    "label": "Adicionar ao rascunho",
+    "hint": "Arraste para o canvas ou clique. Arraste o sinal de mais de um app até um banco de dados para conectá-los.",
+    "item": {
+      "app": "App",
+      "postgres": "Postgres",
+      "redis": "Redis",
+      "mysql": "MySQL"
+    },
+    "add": {
+      "app": "Adicionar app",
+      "postgres": "Adicionar banco de dados Postgres",
+      "redis": "Adicionar banco de dados Redis",
+      "mysql": "Adicionar banco de dados MySQL"
+    }
   }
 }

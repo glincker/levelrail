@@ -41,8 +41,21 @@ export function settingNumber(
   return Number.isFinite(n) ? n : undefined
 }
 
+// Idle apps sit far below 1%, so small readings keep enough decimals to stay non-zero.
+export function formatCpuPercent(value: number): string
+export function formatCpuPercent(value: number | undefined): string | null
 export function formatCpuPercent(value: number | undefined): string | null {
-  return value === undefined ? null : `${value.toFixed(1)}%`
+  if (value === undefined) return null
+  if (!Number.isFinite(value)) return '-'
+  if (value === 0) return '0%'
+  if (value > 0 && value < 0.001) return '<0.001%'
+  const decimals = value < 1 ? 3 : value < 10 ? 2 : 1
+  return `${value.toFixed(decimals)}%`
+}
+
+// For locale strings that already carry the percent sign.
+export function formatCpuNumber(value: number): string {
+  return formatCpuPercent(value).replace('%', '')
 }
 
 // ref: 86ccb91d7304

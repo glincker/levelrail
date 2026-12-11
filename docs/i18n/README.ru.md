@@ -1,6 +1,6 @@
 <!-- translated-from: README.md blob:48baeaaf4b63571f3d96167d750b7fb17b73c1af lang:ru -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail от GLINR Studios" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="Levelrail от GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail: самохостируемая PaaS с открытым исходным кодом, альтернатива Vercel и Coolify</h3>
 <p><strong>Ваше собственное облако на ваших серверах: разворачивайте приложения, базы данных и ИИ-инструменты одним git push.</strong><br>
 Бесплатный HTTPS, управляемые базы данных, превью-окружения, откаты и 660+ приложений в один клик в одном Go-бинарнике.</p>
@@ -27,7 +27,7 @@
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail: ваш сервер, ваше собственное облако. Сайты, приложения и базы данных на ваших серверах" width="720"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail: ваш сервер, ваше собственное облако. Сайты, приложения и базы данных на ваших серверах" width="720"></picture></a></p>
 
 <p><b>Установите сервер в Linux</b> или <a href="https://demo.levelrail.com">откройте живое демо</a>:</p>
 ```sh
@@ -40,20 +40,20 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 ## Краткий обзор панели
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/carousel-dark.webp"><img src="../../docs/assets/readme/carousel-light.webp" alt="Обзор панели Levelrail: панель, логи деплоя в реальном времени, базы данных, ветки, SQL-консоль и карта схемы" width="680"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Обзор панели Levelrail: сводка по инфраструктуре, лог сборки деплоя, трафик приложения, каталог шаблонов и стоимость использования" width="680"></picture></p>
 
 <table>
   <tr>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="../../docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Панель Levelrail: деплой откуда угодно" width="100%"></picture></a><br />
+      <a href="../../docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Панель Levelrail: деплой откуда угодно" width="100%"></picture></a><br />
       <strong>Деплой откуда угодно</strong><br />Репозиторий, шаблон, образ или папка.
     </td>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-app-metrics-dark.webp"><img src="../../docs/assets/readme/gallery-app-metrics-light.webp" alt="Панель Levelrail: встроенные метрики в реальном времени" width="100%"></picture></a><br />
+      <a href="../../docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-app-metrics-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-app-metrics-light.webp" alt="Панель Levelrail: встроенные метрики в реальном времени" width="100%"></picture></a><br />
       <strong>Встроенные метрики в реальном времени</strong><br />CPU, память, сеть и диск с отметками деплоев.
     </td>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-domains-list-dark.webp"><img src="../../docs/assets/readme/gallery-domains-list-light.webp" alt="Панель Levelrail: домены с HTTPS" width="100%"></picture></a><br />
+      <a href="../../docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-domains-list-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-domains-list-light.webp" alt="Панель Levelrail: домены с HTTPS" width="100%"></picture></a><br />
       <strong>Домены с HTTPS</strong><br />Сертификаты выпускаются и продлеваются за вас.
     </td>
   </tr>
@@ -64,7 +64,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail: ваша собственная самохостинговая платформа для приложений, баз данных, ИИ-инструментов и доменов.</strong><br />
 Установите её на свой сервер, сделайте <code>git push</code> или выберите приложение в один клик, и оно уже работает по HTTPS. Один Go-бинарник с открытым исходным кодом (Apache 2.0), которым можно управлять из панели, CLI, API, Terraform или MCP.</p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme-stats-ru-dark.svg"><img src="../../docs/assets/readme-stats-ru-light.svg" alt="660+ приложений в один клик, 13 движков баз данных, 259 инструментов MCP, 223 МБ ОЗУ в простое, пробуждение из сна за 1,2 с, $0 за пользователя" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-ru-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-ru-light.svg" alt="660+ приложений в один клик, 13 движков баз данных, 259 инструментов MCP, 223 МБ ОЗУ в простое, пробуждение из сна за 1,2 с, $0 за пользователя" width="100%"></picture>
 
 <table>
   <tr>
@@ -266,7 +266,7 @@ sudo sh install.sh
 
 <table>
   <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-branches.png"><img src="../../docs/assets/screenshots/database-branches-light.png" alt="Ветки базы данных Postgres с правилами маскирования данных" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-branches.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-branches-light.png" alt="Ветки базы данных Postgres с правилами маскирования данных" width="100%"></picture></a></td>
     <td width="40%" align="center">
       <h3>Копия базы данных для каждого pull request</h3>
       <p>Создайте ветку Postgres, замаскируйте адреса почты и имена, протестируйте на данных, похожих на настоящие, а затем удалите её.</p>
@@ -279,10 +279,10 @@ sudo sh install.sh
       <p>Время каждого шага измеряется, код сканируется на секреты, а последний рабочий образ остаётся закреплённым для отката.</p>
       <a href="../../docs/deploy-safety.md">О безопасных деплоях</a>
     </td>
-    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/deploy-live-log.png"><img src="../../docs/assets/screenshots/deploy-live-log-light.png" alt="Лог деплоя: приложение запущено за 39 секунд, есть кнопка отката" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/deploy-live-log.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/deploy-live-log-light.png" alt="Лог деплоя: приложение запущено за 39 секунд, есть кнопка отката" width="100%"></picture></a></td>
   </tr>
   <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-schema-map.png"><img src="../../docs/assets/screenshots/database-schema-map-light.png" alt="Визуальная карта таблиц базы данных и связей между ними" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-schema-map.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-schema-map-light.png" alt="Визуальная карта таблиц базы данных и связей между ними" width="100%"></picture></a></td>
     <td width="40%" align="center">
       <h3>Ваша база данных: на карте и доступна для запросов</h3>
       <p>Карта схемы и SQL-редактор в той же панели, без установки дополнительных инструментов.</p>
@@ -514,6 +514,8 @@ v1.x, стабильная и готовая к продакшену. Levelrail 
 ### Работает ли он с Kubernetes и облаками?
 
 Он может использовать существующие кластеры Kubernetes как цели деплоя и создавать узлы в уже имеющихся у вас облачных аккаунтах. [Статус функций](../../docs/feature-status.md) показывает, в каком состоянии каждая функция.
+
+<p align="center"><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_content=bottom"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="levelrail.com: your server, own your cloud" width="720"></a></p>
 
 ## Сообщество
 

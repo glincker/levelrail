@@ -43,6 +43,7 @@ func (rt *Router) autoPlaceNode(ctx context.Context, preferLocalIngress bool, ne
 	if err != nil {
 		return "", nil, err
 	}
+	cands = rt.reachableCandidates(ctx, cands)
 	req := rules.request(placement.Request{Needs: needs, Policy: rt.currentPlacementPolicy(ctx)})
 	if cands, err = rt.withWorkloads(ctx, rules, "", cands); err != nil {
 		return "", nil, err
@@ -57,9 +58,47 @@ func (rt *Router) autoPlaceNode(ctx context.Context, preferLocalIngress bool, ne
 	case errors.Is(err, core.ErrPaused):
 		return "", nil, err
 	case d.CapacityBlocked():
+		if hd, ok := rt.controlHostCreateFallback(ctx, req, rules); ok {
+			return "", &hd, nil
+		}
 		return "", &d, err
 	}
 	return "", nil, nil
+}
+
+// reachableCandidates drops nodes this control plane cannot send traffic to.
+func (rt *Router) reachableCandidates(ctx context.Context, cands []placement.Candidate) []placement.Candidate {
+	if rt.meshPaths == nil {
+		return cands
+	}
+	out := make([]placement.Candidate, 0, len(cands))
+	for _, c := range cands {
+		if rt.isLocalNode(c.ID) || rt.viaAgentTunnel(c.ID) {
+			out = append(out, c)
+			continue
+		}
+		if path, err := rt.meshPaths.Path(ctx, c.ID); err == nil && (path.Local || path.Usable) {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// controlHostCreateFallback places a create no registered node has room for on the control plane host.
+func (rt *Router) controlHostCreateFallback(ctx context.Context, req placement.Request, rules placementRules) (placement.Decision, bool) {
+	if rt.localNodeID != "" {
+		return placement.Decision{}, false
+	}
+	cands, err := rt.controlHostCandidates(ctx)
+	if err != nil {
+		return placement.Decision{}, false
+	}
+	if cands, err = rt.withWorkloads(ctx, rules, "", cands); err != nil {
+		return placement.Decision{}, false
+	}
+	d, err := core.Spread(ctx, cands, req)
+	d.NodeID = ""
+	return d, err == nil
 }
 
 // nodeIDKeyPresent reports whether body's top-level JSON object includes

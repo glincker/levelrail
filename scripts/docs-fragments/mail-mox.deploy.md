@@ -1,4 +1,4 @@
-This template is experimental: set `APP_EXPERIMENTAL=mail` on the control plane first, or it is hidden.
+This template is experimental: turn the mail module on first (`levelrail-cli settings beta-features set mail on`), or it is hidden.
 
 In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Mail server (mox, experimental). You do not edit the Compose body. Fill in the form:
 

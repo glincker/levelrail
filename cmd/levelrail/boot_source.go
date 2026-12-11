@@ -6,13 +6,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/glincker/levelrail/internal/dbadvisor/migrationlint"
-	"github.com/glincker/levelrail/internal/deploysafety"
-	"github.com/glincker/levelrail/internal/runtimesettings"
 	"log/slog"
 	"os"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/dbadvisor/migrationlint"
+	"github.com/glincker/levelrail/internal/deploysafety"
+	"github.com/glincker/levelrail/internal/objectstore"
+	"github.com/glincker/levelrail/internal/reconcile/objectstorage"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/appsleep"
@@ -214,6 +217,10 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		if deps.dashboardDial != "" {
 			ingressOpts = append(ingressOpts, ingressreconcile.WithDashboardDial(deps.dashboardDial), ingressreconcile.WithGateSecret(deps.gateSecret))
 		}
+		tunnelRoutes := &cloudflaretunnel.RouteReader{}
+		ingressOpts = append(ingressOpts, ingressreconcile.WithTunnelRoutes(func(ctx context.Context) []string {
+			return tunnelRoutes.Hostnames(ctx, deps.db, deps.runtime, deps.networkPrefix)
+		}))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithStandaloneControlPorts(standaloneSafety().ControlPorts))
 		// Cloudflare DNS-01 for wildcard domains: same nil-secretsManager
 		// hazard as the Tunnel token below, and the same "skipped
@@ -299,6 +306,8 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 			registryCreds = deps.secretsManager
 		}
 		controllers = append(controllers, registryreconcile.New(deps.db, registryCreds, deps.runtime, registryreconcile.WithContainerPrefix(deps.networkPrefix)))
+
+		controllers = append(controllers, newObjectStorageController(deps.db, deps.secretsManager, deps.runtime, deps.networkPrefix))
 
 		// requiredPorts matches the API's list, so the write-time refusal and this skip never disagree.
 		controllers = append(controllers, firewallreconcile.New(deps.db, firewall.New(deps.firewallRulePrefix), firewallreconcile.WithRequiredPorts(platformRequiredPorts()), firewallreconcile.WithLogger(deps.logger)))
@@ -413,7 +422,12 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithWakeProbe(deps.db, appsleep.ConfigFromEnv(os.Getenv).WakeProbeInterval),
 		application.WithStorageTargets(deps.db),
 		application.WithBucketBindings(deps.db),
+		application.WithObjectGateway(application.ObjectGateway{
+			NodeID: localNodeIDOf(deps), Endpoint: objectstorage.InternalEndpoint(deps.networkPrefix), Region: objectstore.BuiltinRegion,
+		}),
 		application.WithDatabaseAttachments(deps.db),
+		application.WithModelAttachments(deps.db, newModelHostResolver().BaseURL),
+		application.WithAppEmailEnv(appEmailEnv(deps)),
 		application.WithDatabaseScope(deps.db),
 		application.WithVaultSettings(deps.db),
 		application.WithSecretSources(currentSecretSources),
@@ -480,6 +494,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 			return 0
 		}),
 	}
+	appOpts = append(appOpts, application.WithShareMounts(newShareMounts(deps.db, deps.secretsManager)))
 	appOpts = append(appOpts, deps.deployGate.appOptions(deps.db)...)
 	// Always on: a quorum app (KRaft) is not ready until its siblings run, so a blocking wait would starve them even with one worker.
 	appOpts = append(appOpts, application.WithReadinessRequeue(pendingReadiness(), application.ReadinessRequeueFromEnv(os.Getenv)))

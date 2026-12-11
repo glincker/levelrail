@@ -2603,6 +2603,14 @@ func (c *Client) PendingDeployDiff(ctx context.Context, name, image string) (Dep
 	return out, err
 }
 
+// DeployBisect calls GET .../deploys/bisect: the next release to try between the good and bad marks.
+func (c *Client) DeployBisect(ctx context.Context, name string, good, bad, skip []string) (DeployBisectResource, error) {
+	q := url.Values{"good": good, "bad": bad, "skip": skip}
+	var out DeployBisectResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name)+"/deploys/bisect?"+q.Encode(), nil, &out)
+	return out, err
+}
+
 // ReleaseNotes calls GET /api/v1/apps/{name}/deploys/release-notes: the
 // commits between two deploys, grouped by conventional-commit type. to
 // empty means the newest deploy that recorded a commit.
@@ -5180,6 +5188,23 @@ func (c *Client) ListGitHubAppInstallations(ctx context.Context) (GitHubAppInsta
 	return out, err
 }
 
+// ConnectGitHubAppInstallation calls POST
+// /api/v1/github-app/installations: records an installation an operator confirmed.
+func (c *Client) ConnectGitHubAppInstallation(ctx context.Context, installationID int64) (GitHubAppPendingInstallationResource, error) {
+	var out GitHubAppPendingInstallationResource
+	req := map[string]int64{"installation_id": installationID}
+	err := c.do(ctx, http.MethodPost, "/api/v1/github-app/installations", req, &out)
+	return out, err
+}
+
+// PreviewGitHubAppInstallation calls GET
+// /api/v1/github-app/installations/{id}/preview: names the account before it is connected.
+func (c *Client) PreviewGitHubAppInstallation(ctx context.Context, installationID int64) (GitHubAppPendingInstallationResource, error) {
+	var out GitHubAppPendingInstallationResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/github-app/installations/"+strconv.FormatInt(installationID, 10)+"/preview", nil, &out)
+	return out, err
+}
+
 // DeleteGitHubAppInstallation calls DELETE
 // /api/v1/github-app/installations/{id}: disconnects one account/org.
 // Refused with a 409 (surfaced as *APIError) while a git source still
@@ -5464,4 +5489,11 @@ func (c *Client) PutCommitSigning(ctx context.Context, name string, in CommitSig
 	var out CommitSigningResource
 	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/commit-signing", in, &out)
 	return out, err
+}
+
+// GitHubAppPendingInstallationResource is an installation of the App, by GitHub's own id.
+type GitHubAppPendingInstallationResource struct {
+	InstallationID int64  `json:"installation_id"`
+	AccountLogin   string `json:"account_login"`
+	AccountType    string `json:"account_type"`
 }

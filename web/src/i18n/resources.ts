@@ -104,6 +104,7 @@ import type signIn from '../locales/en/signIn.json'
 import type security from '../locales/en/security.json'
 import type packageSearch from '../locales/en/packageSearch.json'
 import type emergencyLock from '../locales/en/emergencyLock.json'
+import type loginLinks from '../locales/en/loginLinks.json'
 import type tokenNetworks from '../locales/en/tokenNetworks.json'
 import type traffic from '../locales/en/traffic.json'
 import type dns from '../locales/en/dns.json'
@@ -119,6 +120,8 @@ import type deployContexts from '../locales/en/deployContexts.json'
 import type restorePreview from '../locales/en/restorePreview.json'
 import type dbOverview from '../locales/en/dbOverview.json'
 import type previewDomain from '../locales/en/previewDomain.json'
+import type accessSetup from '../locales/en/accessSetup.json'
+import type appEmail from '../locales/en/appEmail.json'
 import type backups from '../locales/en/backups.json'
 import type backupPins from '../locales/en/backupPins.json'
 import type alertEscalation from '../locales/en/alertEscalation.json'
@@ -149,6 +152,7 @@ import type mcpConsent from '../locales/en/mcpConsent.json'
 import type trafficExport from '../locales/en/trafficExport.json'
 import type maintenance from '../locales/en/maintenance.json'
 import type appBuildCache from '../locales/en/appBuildCache.json'
+import type appShares from '../locales/en/appShares.json'
 import type buildPerformance from '../locales/en/buildPerformance.json'
 import type buildMemory from '../locales/en/buildMemory.json'
 import type janitor from '../locales/en/janitor.json'
@@ -193,6 +197,7 @@ import type costIdle from '../locales/en/costIdle.json'
 import type resources from '../locales/en/resources.json'
 import type deployDetail from '../locales/en/deployDetail.json'
 import type staticRoutes from '../locales/en/staticRoutes.json'
+import type deployBisect from '../locales/en/deployBisect.json'
 import type deployTimeline from '../locales/en/deployTimeline.json'
 import type hub from '../locales/en/hub.json'
 import type deployEvents from '../locales/en/deployEvents.json'
@@ -317,6 +322,7 @@ declare module 'i18next' {
       security: typeof security
       packageSearch: typeof packageSearch
       emergencyLock: typeof emergencyLock
+      loginLinks: typeof loginLinks
       tokenNetworks: typeof tokenNetworks
       traffic: typeof traffic
       dns: typeof dns
@@ -330,6 +336,8 @@ declare module 'i18next' {
       restorePreview: typeof restorePreview
       dbOverview: typeof dbOverview
       previewDomain: typeof previewDomain
+      accessSetup: typeof accessSetup
+      appEmail: typeof appEmail
       backupPins: typeof backupPins
       alertEscalation: typeof alertEscalation
       actionConfirm: typeof actionConfirm
@@ -392,6 +400,7 @@ declare module 'i18next' {
       costs: typeof costs
       costIdle: typeof costIdle
       resources: typeof resources
+      deployBisect: typeof deployBisect
       deployTimeline: typeof deployTimeline
       hub: typeof hub
       deployEvents: typeof deployEvents
@@ -426,6 +435,7 @@ declare module 'i18next' {
       badRelease: typeof badRelease
       maintenance: typeof maintenance
       appBuildCache: typeof appBuildCache
+      appShares: typeof appShares
       buildPerformance: typeof buildPerformance
       buildMemory: typeof buildMemory
       janitor: typeof janitor

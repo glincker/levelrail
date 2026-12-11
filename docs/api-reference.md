@@ -371,6 +371,12 @@ Endpoints for:
 | GET | /api/v1/security/host-hardening | AbilityRoot | handleHostHardening |
 | GET | /api/v1/security/encryption | AbilityRoot | handleSecurityEncryption |
 | POST | /api/v1/invites/preview | Public | handlePreviewInvite |
+| POST | /api/v1/auth/login-links | AbilityRoot | handleMintLoginLink |
+| GET | /api/v1/auth/login-links | AbilityRoot | handleListLoginLinks |
+| DELETE | /api/v1/auth/login-links/{id} | AbilityRoot | handleRevokeLoginLink |
+| POST | /api/v1/auth/login-links/redeem | Public | handleRedeemLoginLink |
+| GET | /api/v1/settings/object-storage | AbilityRead | handleGetObjectStorageSettings |
+| PUT | /api/v1/settings/object-storage | AbilityWriteSensitive | handleUpdateObjectStorageSettings |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -426,6 +432,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/deploy-attempts | AbilityRead | handleListDeployAttempts |
 | GET | /api/v1/deploys/failed | AbilityRead | handleListFailedDeploys |
 | GET | /api/v1/apps/{name}/deploys/compare | AbilityRead | handleCompareDeploys |
+| GET | /api/v1/apps/{name}/deploys/bisect | AbilityRead | handleDeployBisect |
 | GET | /api/v1/apps/{name}/promote/preview | AbilityRead | handlePromotePreview |
 | POST | /api/v1/apps/{name}/promote | AbilityDeploy | handlePromoteApp |
 | GET | /api/v1/apps/{name}/deploys/{deployId}/logs | AbilityRead | handleDeployLogStream |
@@ -907,6 +914,16 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/base-image | AbilityRead | handleGetBaseImage |
 | POST | /api/v1/apps/{name}/base-image/check | AbilityDeploy | handleCheckBaseImage |
 | POST | /api/v1/apps/{name}/base-image/rebuild | AbilityDeploy | handleRebuildBaseImage |
+| GET | /api/v1/apps/{name}/models | AbilityRead | handleListAppModels |
+| POST | /api/v1/apps/{name}/models | AbilityWriteSensitive | handleAttachAppModel |
+| DELETE | /api/v1/apps/{name}/models/{model} | AbilityWrite | handleDetachAppModel |
+| GET | /api/v1/apps/{name}/email | AbilityRead | handleGetAppEmail |
+| PUT | /api/v1/apps/{name}/email | AbilityRoot | handleAttachAppEmail |
+| DELETE | /api/v1/apps/{name}/email | AbilityRoot | handleDetachAppEmail |
+| POST | /api/v1/apps/{name}/email/test | AbilityRoot | handleTestAppEmail |
+| GET | /api/v1/apps/{name}/shares | AbilityRead | handleListAppShares |
+| PUT | /api/v1/apps/{name}/shares | AbilityWriteSensitive | handleSetAppShares |
+| POST | /api/v1/apps/{name}/shares/check | AbilityWriteSensitive | handleCheckAppShares |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1652,6 +1669,8 @@ Endpoints for:
 | GET | /api/v1/bitbucket-app/connect | AbilityRoot | handleStartGitConnect |
 | GET | /api/v1/bitbucket-app/callback | AbilityRoot | handleGitConnectCallback |
 | GET | /api/v1/github-app/installations | AbilityRoot | handleListGitHubAppInstallations |
+| POST | /api/v1/github-app/installations | AbilityRoot | handleConnectGitHubAppInstallation |
+| GET | /api/v1/github-app/installations/{id}/preview | AbilityRoot | handlePreviewGitHubAppInstallation |
 | DELETE | /api/v1/github-app/installations/{id} | AbilityRoot | handleDeleteGitHubAppInstallation |
 | POST | /api/v1/git-providers/{provider}/validate | AbilityRoot | handleValidateGitProvider |
 | POST | /api/v1/github-app/webhook | Public | handleGitHubAppWebhook |
@@ -2954,6 +2973,16 @@ Routes that do not fit an existing group.
 | GET | /api/v1/status-page/domain | AbilityRead | handleGetStatusPageDomain |
 | POST | /api/v1/status-page/domain/dns | AbilityRoot | handleStatusPageDomainDNS |
 | POST | /api/v1/status-page/domain/cert/renew | AbilityRoot | handleRenewStatusPageCert |
+| POST | /api/v1/storage/buckets/{id}/rotate-key | AbilityWriteSensitive | handleRotateBucketKey |
+| GET | /api/v1/preview-groups | AbilityRead | handleListPreviewGroups |
+| POST | /api/v1/preview-groups/teardown | AbilityDeploy | handleTeardownPreviewGroup |
+| GET | /api/v1/github-connect | AbilityRoot | handleGitHubConnectStatus |
+| POST | /api/v1/github-connect/start | AbilityRoot | handleGitHubConnectStart |
+| POST | /api/v1/github-connect/poll | AbilityRoot | handleGitHubConnectPoll |
+| GET | /api/v1/setup/access | AbilityRead | handleGetAccessSetup |
+| PUT | /api/v1/setup/access | AbilityRoot | handleUpdateAccessSetup |
+| POST | /api/v1/setup/access/apply | AbilityRoot | handleApplyAccessSetup |
+| GET | /api/v1/storage/volume-usage | AbilityRead | handleVolumeUsage |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

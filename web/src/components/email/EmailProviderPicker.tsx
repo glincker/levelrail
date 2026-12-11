@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { MailGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { fetchMailStatus, isMailUp } from '@/queries/mailStatus'
+import { useExperimentalFeatures } from '@/hooks/useExperimental'
 import { SYSTEM_EMAIL_ANCHOR } from '@/queries/mailSystemEmail'
 import { ProviderMark } from './ProviderMark'
 import {
@@ -20,8 +21,10 @@ interface Props {
 /** EmailProviderPicker lists provider templates; choosing one opens the edit panel already filled. */
 export function EmailProviderPicker({ onPick, onCancel }: Readonly<Props>) {
   const { t } = useTranslation('settings')
+  const experimental = useExperimentalFeatures()
   // Shares the Mail page cache key; no retry, a 404 just means the mail feature is off.
   const mail = useQuery({
+    enabled: experimental.includes('mail'),
     queryKey: ['mail', 'status'],
     queryFn: fetchMailStatus,
     retry: false,
@@ -72,7 +75,7 @@ export function EmailProviderPicker({ onPick, onCancel }: Readonly<Props>) {
             </li>
           )
         })}
-        {isMailUp(mail) ? (
+        {experimental.includes('mail') && isMailUp(mail) ? (
           <li>
             <Link
               to="/mail"

@@ -80,6 +80,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_AUDIT_ANCHOR_WEBHOOK_URL` | [`audit.anchor_webhook_url`](/runtime-settings#security) | empty |
 | `APP_AUTH_ENGINE_RATE_LIMIT_PER_EMAIL` | [`auth.engine_rate_limit_per_email`](/runtime-settings#security) | `60` |
 | `APP_AUTH_ENGINE_RATE_LIMIT_PER_IP` | [`auth.engine_rate_limit_per_ip`](/runtime-settings#security) | `60` |
+| `APP_AUTH_LOGIN_LINK_ENABLED` | [`auth.login_link_enabled`](/runtime-settings#security) | `true` |
+| `APP_AUTH_LOGIN_LINK_TTL_SECONDS` | [`auth.login_link_ttl_seconds`](/runtime-settings#security) | `300` |
 | `APP_AUTH_ENGINE_MFA_LOCKOUT` | [`auth.mfa_lockout`](/runtime-settings#security) | `15m` |
 | `APP_AUTH_ENGINE_MFA_MAX_FAILURES` | [`auth.mfa_max_failures`](/runtime-settings#security) | `5` |
 | `APP_AUTH_SIGN_IN_LINK_PER_HOUR` | [`auth.sign_in_link_per_hour`](/runtime-settings#security) | `10` |
@@ -127,6 +129,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DEPLOY_IMAGE_CONFIG_SCAN` | [`deploy.image_config_scan`](/runtime-settings#security) | `false` |
 | `APP_DESKTOP_SESSION_TTL` | [`desktop.session_ttl`](/runtime-settings#security) | `12h` |
 | `APP_DOCTOR_SECRET_REF_MAX_CHECKS` | [`doctor.secret_ref_max_checks`](/runtime-settings#security) | `50` |
+| `APP_EMAIL_APP_TEST_PER_HOUR` | [`email.app_test_per_hour`](/runtime-settings#security) | `10` |
 | `APP_ENV_CONTRACT_MODE` | [`env.contract.mode`](/runtime-settings#security) | `warn` |
 | `APP_ENV_DANGEROUS_KEYS_MODE` | [`env.dangerous_keys_mode`](/runtime-settings#security) | `refuse` |
 | `APP_ENV_KEY_MAX_LENGTH` | [`env.key_max_length`](/runtime-settings#security) | `255` |
@@ -136,6 +139,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ENV_VALUE_MAX_BYTES` | [`env.value_max_bytes`](/runtime-settings#security) | `65536` |
 | `APP_FIREWALL_CONFIRM_WINDOW` | [`firewall.confirm_window`](/runtime-settings#security) | `60s` |
 | `APP_FIXIT_MAX_PER_HOUR` | [`fixit.max_per_hour`](/runtime-settings#security) | `0` |
+| `APP_GITHUB_SHARED_APP_SLUG` | [`git.github_shared_app_slug`](/runtime-settings#security) | empty |
+| `APP_GITHUB_SHARED_CLIENT_ID` | [`git.github_shared_client_id`](/runtime-settings#security) | empty |
 | `APP_GIT_LFS_HOSTS` | [`git.lfs_hosts`](/runtime-settings#security) | empty |
 | `APP_GIT_OAUTH_REFRESH_ENABLED` | [`git.oauth_refresh_enabled`](/runtime-settings#security) | `true` |
 | `APP_GIT_OAUTH_REFRESH_FAILURE_GRACE` | [`git.oauth_refresh_failure_grace`](/runtime-settings#security) | `30m` |
@@ -811,6 +816,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SAVED_VIEW_MAX_PER_USER` | [`views.max_per_user`](/runtime-settings#deploys) | `100` |
 | `APP_SAVED_VIEW_NAME_MAX_CHARS` | [`views.name_max_chars`](/runtime-settings#deploys) | `64` |
 | `APP_VOLUMES_IMPORT_OVERWRITE` | [`volumes.import_overwrite`](/runtime-settings#deploys) | `false` |
+| `APP_VOLUMES_RESTORE_SKIP_SAFETY_COPY` | [`volumes.restore_skip_safety_copy`](/runtime-settings#deploys) | `false` |
 | `APP_VOLUMES_TRANSFER_MAX_BYTES` | [`volumes.transfer_max_bytes`](/runtime-settings#deploys) | `10737418240` |
 | `APP_VOLUMES_TRANSFER_MAX_CONCURRENT` | [`volumes.transfer_max_concurrent`](/runtime-settings#deploys) | `1` |
 | `APP_VOLUMES_TRANSFER_SPOOL_DIR` | [`volumes.transfer_spool_dir`](/runtime-settings#deploys) | `volume-transfer` |
@@ -1178,6 +1184,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_VITALS_RATE_PER_IP` | [`vitals.rate_limit_per_ip_per_minute`](/runtime-settings#observability) | `120` |
 | `APP_VITALS_RATE_PER_MIN` | [`vitals.rate_limit_per_minute`](/runtime-settings#observability) | `600` |
 | `APP_VITALS_REPORT_TOP_ROUTES` | [`vitals.report_top_routes`](/runtime-settings#observability) | `50` |
+| `APP_VOLUMES_BACKUP_STALE_INTERVALS` | [`volumes.backup_stale_intervals`](/runtime-settings#observability) | `2` |
+| `APP_VOLUMES_FORECAST_WARN_DAYS` | [`volumes.forecast_warn_days`](/runtime-settings#observability) | `14` |
+| `APP_VOLUMES_GROWTH_ALERT_PER_DAY` | [`volumes.growth_alert_per_day`](/runtime-settings#observability) | empty |
+| `APP_VOLUMES_SIZE_BUDGETS` | [`volumes.size_budgets`](/runtime-settings#observability) | empty |
 | `APP_VOLUMES_SIZE_HISTORY_RETENTION` | [`volumes.size_history_retention`](/runtime-settings#observability) | `168h` |
 | `APP_VOLUMES_USAGE_ALERT_PERCENT` | [`volumes.usage_alert_percent`](/runtime-settings#observability) | `90` |
 | `APP_VOLUME_USAGE_SAMPLE_INTERVAL` | [`volumes.usage_sample_interval`](/runtime-settings#observability) | `1h` |

@@ -25,7 +25,15 @@ func (rt *Router) handleListGitConnectionBranches(w http.ResponseWriter, r *http
 		return
 	}
 	ctx := r.Context()
-	conn, token, err := rt.gitConnToken(ctx, r.PathValue("id"))
+	picked, ok := rt.loadGitConnection(w, r)
+	if !ok {
+		return
+	}
+	if picked.Provider == gitProviderGitHub && !gitHubAppTokenAllowed(ctx) {
+		writeError(w, http.StatusForbidden, gitConnAdminOnly)
+		return
+	}
+	conn, token, err := rt.gitConnToken(ctx, picked.ID)
 	if err != nil {
 		rt.writeGitConnTokenError(w, "api: mint git access token for branch listing failed", err)
 		return
@@ -48,12 +56,14 @@ func (rt *Router) handleListGitConnectionBranches(w http.ResponseWriter, r *http
 // the picked repository becomes the app's git source, the webhook is
 // registered through the same connection, and the source records which
 // connection it came from.
-//
-// Known gap: no deploy token is set from this path, so a private repository
-// builds only once a token is pasted into the app's git-source card.
+// Clones and branch polls then use that connection's token (connectionCloneToken).
 func (rt *Router) handleUseGitConnectionRepoAsSource(w http.ResponseWriter, r *http.Request) {
 	if rt.gitSourceSecrets == nil {
 		writeError(w, http.StatusNotImplemented, "git sources are not configured on this control plane (no master key set)")
+		return
+	}
+	if !gitHubAppTokenAllowed(r.Context()) {
+		writeError(w, http.StatusForbidden, gitConnAdminOnly)
 		return
 	}
 	req, buildType, triggerMode, ok := rt.decodeUseAsSourceRequest(w, r, "api: use git connection repo as source")
@@ -99,9 +109,18 @@ func (rt *Router) handleUseGitConnectionRepoAsSource(w http.ResponseWriter, r *h
 	}
 	result.Resource.ConnectionID = conn.ID
 
+	status := http.StatusOK
+	if result.Creating {
+		status = http.StatusCreated
+	}
 	if _, err := rt.controlPlaneBaseURL(ctx); err != nil {
 		if errors.Is(err, errNoPrimaryDomain) {
 			rt.recordWebhookRegistration(ctx, req.AppName, errWebhookNoPublicURL)
+			// Sign-in connections serve installs GitHub cannot reach; the git poller deploys pushes there.
+			if adapter.publicClient {
+				writeJSON(w, status, useGitHubRepoAsSourceResponse{gitSourceResource: result.Resource, WebhookRegistered: false, WebhookError: gitPollFallbackNote})
+				return
+			}
 			writeError(w, http.StatusConflict, "git source connected, but set a primary domain in ingress settings before "+adapter.label+" can reach a webhook here")
 			return
 		}
@@ -113,19 +132,15 @@ func (rt *Router) handleUseGitConnectionRepoAsSource(w http.ResponseWriter, r *h
 		rt.internalError(w, "api: resolve git source webhook secret failed", err, slog.String("app_name", req.AppName))
 		return
 	}
-	status := http.StatusOK
-	if result.Creating {
-		status = http.StatusCreated
-	}
 	hookErr := adapter.webhook(ctx, conn, token, repo, result.Resource.WebhookURL, webhookSecret)
 	rt.recordWebhookRegistration(ctx, req.AppName, hookErr)
 	if hookErr != nil {
 		rt.logger.Error("api: register git repo webhook failed", slog.String("connection", conn.ID), slog.String("repo", repo), slog.String("app_name", req.AppName), slog.String("error", hookErr.Error()))
-		if conn.Provider == gitProviderGitLab {
+		if conn.Provider == gitProviderGitLab || adapter.publicClient {
 			// Like GitHub: the source stays connected and the response keeps the secret so the hook can be added by hand.
 			writeJSON(w, status, useGitHubRepoAsSourceResponse{
 				gitSourceResource: result.Resource, WebhookRegistered: false,
-				WebhookError: "registering the webhook on " + adapter.label + " failed; add it manually with the webhook url and secret",
+				WebhookError: webhookFailureNote(adapter),
 			})
 			return
 		}
@@ -139,4 +154,13 @@ func (rt *Router) handleUseGitConnectionRepoAsSource(w http.ResponseWriter, r *h
 		return
 	}
 	writeJSON(w, status, result.Resource)
+}
+
+const gitPollFallbackNote = "no webhook was created; new pushes are picked up by git polling"
+
+func webhookFailureNote(a gitProviderAdapter) string {
+	if a.publicClient {
+		return gitPollFallbackNote
+	}
+	return "registering the webhook on " + a.label + " failed; add it manually with the webhook url and secret"
 }

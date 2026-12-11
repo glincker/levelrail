@@ -89,7 +89,7 @@ func (db *DB) ListBackupTargets(ctx context.Context) ([]BackupTarget, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT id, name, provider, endpoint, region, bucket, created_at, encrypt_dumps
 		FROM backup_targets
-		WHERE deleted_at = ''
+		WHERE deleted_at = '' AND provider <> 'builtin'
 		ORDER BY created_at
 	`)
 	if err != nil {

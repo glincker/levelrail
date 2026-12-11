@@ -36,6 +36,8 @@ const (
 	defaultPublicBucketMaxBytes   int64 = 100 << 20
 	bucketObjectSandboxPolicy           = "sandbox; default-src 'none'"
 	storageBucketIDPrefix               = "sb_"
+	bucketSetupRetryAfterSecs           = "5"
+	bucketSettingUpMessage              = "bucket is still being set up, retry in a few seconds"
 )
 
 var (
@@ -79,12 +81,18 @@ type storageBucketResource struct {
 	CreatedAt     string         `json:"created_at"`
 	Apps          []bucketAppRef `json:"apps"`
 	EnvKeys       []string       `json:"env_keys,omitempty"`
+	Builtin       bool           `json:"builtin,omitempty"`
+	State         string         `json:"state,omitempty"`
+	StateReason   string         `json:"state_reason,omitempty"`
 }
 
 func bucketResource(b store.StorageBucket, apps []bucketAppRef) storageBucketResource {
 	res := storageBucketResource{
 		ID: b.ID, Name: b.Name, TargetID: b.TargetID, Prefix: b.Prefix, Public: b.Public, QuotaBytes: b.QuotaBytes,
 		LifecycleDays: b.LifecycleDays, LastSweptAt: b.LastSweptAt, CreatedAt: b.CreatedAt, Apps: apps,
+	}
+	if b.BackendBucket != "" {
+		res.Builtin, res.State, res.StateReason = true, b.State, b.StateReason
 	}
 	if res.Apps == nil {
 		res.Apps = []bucketAppRef{}
@@ -217,22 +225,31 @@ func (rt *Router) handleCreateStorageBucket(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, "env_prefix must be uppercase letters, digits and underscores")
 		return
 	}
-	if _, err := rt.backupTargets.GetBackupTarget(r.Context(), req.TargetID); errors.Is(err, store.ErrBackupTargetNotFound) {
-		writeError(w, http.StatusBadRequest, "unknown target_id")
-		return
-	} else if err != nil {
-		rt.internalError(w, "api: create bucket: look up destination failed", err)
-		return
+	builtin := req.TargetID == builtinTargetName || req.TargetID == ""
+	if !builtin {
+		_, err := rt.userBackupTarget(r.Context(), req.TargetID)
+		if errors.Is(err, store.ErrBackupTargetNotFound) {
+			writeError(w, http.StatusBadRequest, "unknown target_id")
+			return
+		} else if err != nil {
+			rt.internalError(w, "api: create bucket: look up destination failed", err)
+			return
+		}
 	}
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown app_name"), appRef(req.AppName)) {
 		return
 	}
 	if req.AppName != "" {
-		if _, err := rt.apps.GetDesiredService(r.Context(), req.AppName); errors.Is(err, store.ErrServiceNotFound) {
+		svc, err := rt.apps.GetDesiredService(r.Context(), req.AppName)
+		if errors.Is(err, store.ErrServiceNotFound) {
 			writeError(w, http.StatusBadRequest, "unknown app_name")
 			return
 		} else if err != nil {
 			rt.internalError(w, "api: create bucket: look up app failed", err)
+			return
+		}
+		if builtin && rt.appOnRemoteNode(svc.NodeID) {
+			writeError(w, http.StatusBadRequest, remoteNodeBucketMessage)
 			return
 		}
 	}
@@ -241,15 +258,18 @@ func (rt *Router) handleCreateStorageBucket(w http.ResponseWriter, r *http.Reque
 		rt.internalError(w, "api: create bucket: mint id failed", err)
 		return
 	}
-	b, err := d.Buckets.CreateStorageBucket(r.Context(), store.StorageBucket{
+	b := store.StorageBucket{
 		ID: id, Name: req.Name, TargetID: req.TargetID, Prefix: objectstore.BucketPrefix(id),
 		Public: req.Public, QuotaBytes: req.QuotaBytes, LifecycleDays: req.LifecycleDays,
-	})
-	if errors.Is(err, store.ErrStorageBucketExists) {
+	}
+	if builtin {
+		if b, ok = rt.createBuiltinBucket(w, r, b); !ok {
+			return
+		}
+	} else if b, err = d.Buckets.CreateStorageBucket(r.Context(), b); errors.Is(err, store.ErrStorageBucketExists) {
 		writeError(w, http.StatusConflict, "a bucket with that name already exists")
 		return
-	}
-	if err != nil {
+	} else if err != nil {
 		rt.internalError(w, "api: create bucket failed", err)
 		return
 	}
@@ -413,6 +433,10 @@ func (rt *Router) handleDeleteStorageBucket(w http.ResponseWriter, r *http.Reque
 	if !ok {
 		return
 	}
+	if b.BackendBucket != "" {
+		rt.deleteBuiltinBucket(w, r, d, b)
+		return
+	}
 	if r.URL.Query().Get("purge") == "true" {
 		ctx, cancel := context.WithTimeout(r.Context(), bucketOpTimeout)
 		defer cancel()
@@ -430,6 +454,7 @@ func (rt *Router) handleDeleteStorageBucket(w http.ResponseWriter, r *http.Reque
 		rt.internalError(w, "api: delete bucket failed", err)
 		return
 	}
+	rt.auditStorage(r, "storage_bucket.deleted", http.StatusNoContent, map[string]string{"bucket_id": b.ID, "name": b.Name, "purge": r.URL.Query().Get("purge")})
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -478,14 +503,19 @@ func (rt *Router) handleBindAppBucket(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "env_prefix must be uppercase letters, digits and underscores")
 		return
 	}
-	if _, err := rt.apps.GetDesiredService(r.Context(), app); errors.Is(err, store.ErrServiceNotFound) {
+	svc, err := rt.apps.GetDesiredService(r.Context(), app)
+	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: bind bucket: look up app failed", err)
 		return
 	}
-	err := d.Buckets.BindStorageBucket(r.Context(), b.ID, app, req.EnvPrefix)
+	if b.BackendBucket != "" && rt.appOnRemoteNode(svc.NodeID) {
+		writeError(w, http.StatusConflict, remoteNodeBucketMessage)
+		return
+	}
+	err = d.Buckets.BindStorageBucket(r.Context(), b.ID, app, req.EnvPrefix)
 	if errors.Is(err, store.ErrStorageBucketExists) {
 		writeError(w, http.StatusConflict, "this app already uses that env prefix for another bucket")
 		return
@@ -514,6 +544,12 @@ func (rt *Router) handleUnbindAppBucket(w http.ResponseWriter, r *http.Request) 
 }
 
 func (rt *Router) bucketClient(ctx context.Context, w http.ResponseWriter, d *StorageDeps, b store.StorageBucket) (*objectstore.Client, bool) {
+	// A built-in bucket has no keys on the gateway until the controller has run.
+	if b.State == store.BucketStatePending {
+		w.Header().Set("Retry-After", bucketSetupRetryAfterSecs)
+		writeError(w, http.StatusServiceUnavailable, bucketSettingUpMessage)
+		return nil, false
+	}
 	client, _, err := d.Clients.Client(ctx, b.TargetID)
 	if err != nil {
 		rt.internalError(w, "api: bucket: resolve destination failed", err, slog.String("bucket_id", b.ID))
@@ -811,17 +847,25 @@ func (rt *Router) handlePresignBucketObject(w http.ResponseWriter, r *http.Reque
 		}
 		url, err = client.PresignPut(ctx, key, ttl)
 		if err != nil {
-			rt.internalError(w, "api: presign put failed", err, slog.String("bucket_id", b.ID))
+			rt.presignError(w, err, b.ID)
 			return
 		}
 	} else {
 		url, err = client.PresignGet(ctx, key, ttl)
 		if err != nil {
-			rt.internalError(w, "api: presign get failed", err, slog.String("bucket_id", b.ID))
+			rt.presignError(w, err, b.ID)
 			return
 		}
 	}
 	writeJSON(w, http.StatusOK, presignResource{URL: url, Method: req.Method, ExpiresAt: time.Now().Add(ttl).UTC().Format(time.RFC3339)})
+}
+
+func (rt *Router) presignError(w http.ResponseWriter, err error, bucketID string) {
+	if errors.Is(err, objectstore.ErrNoPublicEndpoint) {
+		writeError(w, http.StatusConflict, "presigned URLs are not available for built-in object storage yet")
+		return
+	}
+	rt.internalError(w, "api: presign failed", err, slog.String("bucket_id", bucketID))
 }
 
 // handleSweepStorageBucket handles POST /api/v1/storage/buckets/{id}/lifecycle/run.

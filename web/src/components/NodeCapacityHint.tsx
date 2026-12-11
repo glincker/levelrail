@@ -1,5 +1,6 @@
 import { useNodeCapacityHint } from '../hooks/useNodeCapacityHint'
 import { formatBytes } from '../lib/format'
+import { formatCpuPercent } from '../lib/cpuAlerts'
 
 // Renders next to the memory or CPU limit field in ResourceLimitsEditor
 // and DatabaseResourceLimitsEditor: purely informational context on what
@@ -20,7 +21,7 @@ export function NodeCapacityHint({
   if (value === null) return null
 
   const formatted =
-    dimension === 'memory' ? formatBytes(value) : `${value.toFixed(1)}%`
+    dimension === 'memory' ? formatBytes(value) : formatCpuPercent(value)
   const label = dimension === 'memory' ? 'memory' : 'CPU'
   const services =
     hint.serviceCount > 0

@@ -60,7 +60,7 @@ func TestIdleHourDockerCalls(t *testing.T) {
 		t.Fatal(err)
 	}
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	volumes := &volumeUsage{docker: rt, services: db, logger: logger, total: func() int64 { return 1 }}
+	volumes := &volumeUsage{node: volumeNodes{local: rt, dataRoot: t.TempDir()}.read, services: db, logger: logger}
 
 	// Passes per idle hour: stats at the 1m idle interval, logs every 30s, database stats every 2m.
 	stats := telemetryTargets(db, rt, agent.NewRegistry(), nil, logger)

@@ -1,0 +1,25 @@
+{
+  "title": "Compartilhamentos de rede",
+  "description": "Compartilhamentos NFS ou SMB montados neste app no nó em que ele roda. As mudanças valem no próximo deploy ou reinício.",
+  "check": "Verificar agora",
+  "checking": "Verificando...",
+  "attach": "Anexar compartilhamento",
+  "detach": "Desanexar {{name}}",
+  "attached": "Compartilhamento \"{{name}}\" anexado.",
+  "detached": "Compartilhamento \"{{name}}\" desanexado.",
+  "register": "Cadastre primeiro um compartilhamento de rede",
+  "selectShare": "Selecione um compartilhamento",
+  "readOnly": "Somente leitura",
+  "force": "Permitir um diretório de dados de banco",
+  "field": {
+    "name": "Nome da montagem",
+    "share": "Compartilhamento",
+    "path": "Caminho no contêiner",
+    "subpath": "Subpasta (opcional)"
+  },
+  "status": {
+    "ready": "Montado",
+    "error": "Erro",
+    "pending": "Não verificado"
+  }
+}

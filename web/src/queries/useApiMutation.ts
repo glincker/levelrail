@@ -15,6 +15,7 @@ export interface ApiMutationOptions<TData, TVars> {
   onSuccess?: (data: TData, vars: TVars) => void | Promise<unknown>
   onError?: (error: Error, vars: TVars) => void
   meta?: MutationMeta
+  gcTime?: number
 }
 
 // Awaits the refetches so mutateAsync resolves with fresh data, which is the
@@ -25,11 +26,13 @@ export function useApiMutation<TData, TVars = void>({
   onSuccess,
   onError,
   meta,
+  gcTime,
 }: ApiMutationOptions<TData, TVars>): UseMutationResult<TData, Error, TVars> {
   const queryClient = useQueryClient()
   return useMutation<TData, Error, TVars>({
     mutationFn: fn,
     meta,
+    ...(gcTime === undefined ? {} : { gcTime }),
     onSuccess: async (data, vars) => {
       const keys =
         typeof invalidate === 'function' ? invalidate(vars, data) : invalidate

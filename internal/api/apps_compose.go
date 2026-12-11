@@ -129,6 +129,17 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	if !opts.nameLocked {
 		defer lockAppName(name)()
 	}
+	if _, bound := catalog.DatabaseBindingFor(opts.templateID); bound {
+		existing, err := rt.appGroups.ListServicesByApp(r.Context(), name)
+		if err != nil {
+			rt.internalError(w, "api: deploy compose: list previous services failed", err, slog.String("name", name))
+			return composeDeployResponse{}, false
+		}
+		if body, err = keepManagedDatabase(name, opts.templateID, body, existing); err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return composeDeployResponse{}, false
+		}
+	}
 	trace := deploytrace.NewBuffered()
 	parseSpan := trace.Begin(r.Context(), deploytrace.StepComposeParse, fmt.Sprintf("parsing compose file (%d bytes)", len(body)))
 	file, err := compose.Parse(body)
@@ -206,6 +217,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		writeError(w, http.StatusBadRequest, err.Error())
 		return composeDeployResponse{}, false
 	}
+	applyDatabaseLinks(name, services, previousServices, opts.databaseLinks)
 	bindMounts := hasBindMount(services)
 	if bindMounts && !opts.allowBindMounts && !rt.callerHasAbility(r, AbilityRoot) {
 		writeError(w, http.StatusForbidden, "this compose file bind-mounts a host directory, which requires the root ability")

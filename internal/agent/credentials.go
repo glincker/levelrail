@@ -8,6 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"slices"
+	"sync"
 	"time"
 
 	"google.golang.org/grpc/credentials"
@@ -49,9 +51,16 @@ func NewServerCredentials(ca *CA, hosts []string, validFor time.Duration, opts .
 		NextProtos: []string{"h2"},
 		Time:       co.now,
 	}
+	var live *liveServerCert
+	if co.hosts != nil {
+		live = &liveServerCert{ca: ca, validFor: validFor, hosts: co.hosts, issuedFor: slices.Clone(hosts), cert: cert}
+	}
 	base.GetConfigForClient = func(hello *tls.ClientHelloInfo) (*tls.Config, error) {
 		cfg := base.Clone()
 		cfg.GetConfigForClient = nil
+		if live != nil {
+			cfg.Certificates = []tls.Certificate{live.current()}
+		}
 		ip := remoteHost(hello.Conn)
 		cfg.VerifyConnection = func(cs tls.ConnectionState) error {
 			if len(cs.PeerCertificates) == 0 {
@@ -79,6 +88,43 @@ type CredentialOption func(*credentialConfig)
 type credentialConfig struct {
 	onReject func(RejectedHandshake)
 	now      func() time.Time
+	hosts    func() []string
+}
+
+// WithLiveHosts reissues the server certificate when f returns a different host list.
+func WithLiveHosts(f func() []string) CredentialOption {
+	return func(c *credentialConfig) { c.hosts = f }
+}
+
+type liveServerCert struct {
+	ca       *CA
+	validFor time.Duration
+	hosts    func() []string
+
+	mu        sync.Mutex
+	issuedFor []string
+	cert      tls.Certificate
+}
+
+// current keeps serving the last good certificate if reissuing fails.
+func (l *liveServerCert) current() tls.Certificate {
+	want := l.hosts()
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if len(want) == 0 || slices.Equal(want, l.issuedFor) {
+		return l.cert
+	}
+	certPEM, keyPEM, err := l.ca.IssueServerCert(want, l.validFor)
+	if err != nil {
+		return l.cert
+	}
+	cert, err := tls.X509KeyPair(certPEM, keyPEM)
+	if err != nil {
+		return l.cert
+	}
+	cert.Certificate = append(cert.Certificate, l.ca.certDER)
+	l.cert, l.issuedFor = cert, slices.Clone(want)
+	return l.cert
 }
 
 // RejectedHandshake describes a client certificate refused during the TLS

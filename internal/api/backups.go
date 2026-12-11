@@ -67,7 +67,7 @@ func (rt *Router) loadDatabaseForRunner(w http.ResponseWriter, r *http.Request, 
 // itself on failure, the shared shape handleTriggerBackup and
 // handleSetBackupSchedule both need before using a target.
 func (rt *Router) loadBackupTarget(w http.ResponseWriter, r *http.Request, targetID, logContext string) bool {
-	if _, err := rt.backupTargets.GetBackupTarget(r.Context(), targetID); errors.Is(err, store.ErrBackupTargetNotFound) {
+	if _, err := rt.userBackupTarget(r.Context(), targetID); errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusNotFound, "backup target not found")
 		return false
 	} else if err != nil {

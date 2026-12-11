@@ -49,9 +49,16 @@
     "no_alert_rule": "Sie haben einen Kanal, aber keine Alarmregel. Erstellen Sie eine Regel, damit der Kanal genutzt wird.",
     "certificates_pending": "Warten auf die Ausstellung der Zertifikate.",
     "acme_disabled": "Automatische Zertifikate sind ausgeschaltet.",
-    "marked_done": "Von einem Operator als erledigt markiert."
+    "marked_done": "Von einem Operator als erledigt markiert.",
+    "access_incomplete": "Einige Prüfungen sind noch offen"
   },
   "steps": {
+    "access": {
+      "title": "Zugriff auf diesen Server festlegen",
+      "what": "Wähle nur Server-IP, eine eigene Domain mit DNS-Einträgen oder einen Cloudflare-Tunnel und ergänze, was fehlt.",
+      "why": "Die Adressen für das Dashboard und neue Apps ergeben sich aus dieser Wahl.",
+      "cta": "Zugriff einrichten"
+    },
     "secure_admin": {
       "title": "Das Admin-Konto absichern",
       "what": "Fügen Sie dem Konto, das jedes Deployment steuert, eine zweite Anmeldeprüfung hinzu: einen Code aus einer Authenticator-App (Zwei-Faktor) oder einen Passkey (Fingerabdruck, Gesicht oder Geräte-PIN).",

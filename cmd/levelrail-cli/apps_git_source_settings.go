@@ -7,9 +7,11 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 // ciGateUnreadableHint explains the 422 the API answers when no CI reader can be built for the app's source.
@@ -35,6 +37,9 @@ func runAppsGitSourceSettings(prog string, args []string, stdout, stderr io.Writ
 	var ciChecks csvListFlag
 	var tagPattern, branchPattern string
 	var submodules, lfs, depFilter bool
+	var fromFile, service string
+	fs.StringVar(&fromFile, "from-file", "", "set the paths from build.watchPaths and build.watchPathsIgnore of an app.yaml file")
+	fs.StringVar(&service, "service", "", "with --from-file: which service to read, when the file declares several")
 	fs.BoolVar(&depFilter, "dependency-filter", false, "skip pushes that change nothing this app depends on, read from pnpm, npm, yarn or go.work manifests; deploys whenever unsure")
 	fs.Var(&paths, "paths", "deploy only when a push changes a file matching these globs (comma separated, ** supported); empty clears the filter")
 	fs.Var(&ignore, "paths-ignore", "skip the deploy when every changed file matches these globs (comma separated); empty clears the filter")
@@ -82,8 +87,19 @@ func runAppsGitSourceSettings(prog string, args []string, stdout, stderr io.Writ
 			req.DependencyFilter = &depFilter
 		}
 	})
+	if fromFile != "" {
+		if req.DeployPaths != nil || req.DeployPathsIgnore != nil {
+			_, _ = fmt.Fprintf(stderr, "%s: --from-file cannot be combined with --paths or --paths-ignore\n", prog)
+			return exitUsage
+		}
+		watch, ignored, err := watchPathsFromFile(fromFile, service)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		req.DeployPaths, req.DeployPathsIgnore = &watch, &ignored
+	}
 	if req.DeployPaths == nil && req.DeployPathsIgnore == nil && req.ReportStatus == nil && req.WaitForCI == nil && req.CIRequiredChecks == nil && req.TagPattern == nil && req.BranchPattern == nil && req.FetchSubmodules == nil && req.FetchLFS == nil && req.DependencyFilter == nil {
-		_, _ = fmt.Fprintf(stderr, "%s: apps git-source settings needs --paths, --paths-ignore, --report-status, --wait-for-ci, --ci-check, --tag-pattern, --branch-pattern, --submodules, --lfs or --dependency-filter\n\n", prog)
+		_, _ = fmt.Fprintf(stderr, "%s: apps git-source settings needs --paths, --paths-ignore, --report-status, --wait-for-ci, --ci-check, --tag-pattern, --branch-pattern, --submodules, --lfs, --dependency-filter or --from-file\n\n", prog)
 		fs.Usage()
 		return exitUsage
 	}
@@ -152,4 +168,25 @@ func splitOutsideBraces(s string) []string {
 		}
 	}
 	return append(parts, s[start:])
+}
+
+// watchPathsFromFile reads one service's watch paths out of an app.yaml.
+func watchPathsFromFile(path, service string) (watch, ignored []string, err error) {
+	data, err := os.ReadFile(path) //nolint:gosec // operator-supplied CLI flag
+	if err != nil {
+		return nil, nil, fmt.Errorf("read %s: %w", path, err)
+	}
+	fileSpec, err := spec.Parse(data)
+	if err != nil {
+		return nil, nil, newValidationError("parse %s: %v", path, err)
+	}
+	key, err := selectService(fileSpec, service)
+	if err != nil {
+		return nil, nil, err
+	}
+	build := fileSpec.Services[key].Build
+	if len(build.WatchPaths) == 0 && len(build.WatchPathsIgnore) == 0 {
+		return nil, nil, newValidationError("service %q in %s declares no build.watchPaths or build.watchPathsIgnore", key, path)
+	}
+	return append([]string{}, build.WatchPaths...), append([]string{}, build.WatchPathsIgnore...), nil
 }

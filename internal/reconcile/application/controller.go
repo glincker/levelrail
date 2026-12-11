@@ -235,6 +235,7 @@ type Controller struct {
 	// legacyVaultEventAt coalesces the stored legacy vault path refusal event.
 	legacyVaultEventAt atomic.Int64
 	runtime            docker.Runtime
+	shares             ShareMounter  // nil is valid: no network shares are mounted
 	snap               *PassSnapshot // nil is valid: every listing goes to the runtime, see WithPassSnapshot
 	snapNode           string
 	imageIDs           *ImageIDCache // nil is valid: every check asks the runtime, see WithImageIDCache
@@ -258,7 +259,11 @@ type Controller struct {
 	environmentEnv         EnvironmentEnvLister // nil is valid: environment vars are just skipped, see WithEnvironmentEnv
 	appIntegrations        AppIntegrationStore  // nil is valid: attached-integration env vars are just skipped, see WithAppIntegrations
 	bucketBindings         BucketBindingStore   // nil is valid: bound buckets are just skipped, see WithBucketBindings
-	networkPrefix          string               // empty falls back to defaultNetworkPrefix, see WithNetworkPrefix
+	gateway                ObjectGateway        // built-in object storage
+	modelAttachments       ModelAttachmentStore // nil is valid: attached models are just skipped
+	appEmailEnv            AppEmailEnv          // nil is valid: no SMTP_* env is injected
+	modelBaseURL           func(store.Model) string
+	networkPrefix          string // empty falls back to defaultNetworkPrefix, see WithNetworkPrefix
 	pullTokens             func(image string) (string, bool, error)
 	pullTokenActive        func() bool
 	registryCreds          RegistryCredentialStore // nil is valid: a service with no RegistryCredentialID never needs one, see WithRegistryCredentials
@@ -1675,6 +1680,14 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		}
 	}
 
+	var shareMounts []docker.VolumeMount
+	if c.shares != nil {
+		if err := traceStep(ctx, tr, deploytrace.StepEnsureVolume, deploytrace.StepEnsureVolume+".shares", "mounting network shares",
+			func() (err error) { shareMounts, err = c.ensureShares(ctx, desired); return err }, "EnsureShareFailed", "network shares mounted"); err != nil {
+			return err
+		}
+	}
+
 	if err := c.refuseRemotePublishedPorts(desired); err != nil {
 		return err
 	}
@@ -1689,6 +1702,7 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	if err != nil {
 		return fmt.Errorf("container spec: %w", err)
 	}
+	spec.Volumes = append(spec.Volumes, shareMounts...)
 	spec.RestartPolicy = c.restartPolicyFor(ctx, desired)
 	c.applyMeshBind(ctx, desired, &spec)
 	if err := c.applyDockerAPI(desired, &spec); err != nil {
@@ -1879,7 +1893,7 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 	hasAppIntegrations := c.appIntegrations != nil
 	hasBucketBindings := c.bucketBindings != nil
 	hasDatabaseEnv := len(desired.DatabaseEnv) > 0 || desired.DatabaseAttachment != nil
-	if len(desired.SecretEnv) == 0 && len(desired.VaultEnv) == 0 && desired.StorageTargetID == "" && !hasProjectEnv && !hasOrgEnv && !hasEnvironmentEnv && !hasAppIntegrations && !hasBucketBindings && !hasDatabaseEnv {
+	if len(desired.SecretEnv) == 0 && len(desired.VaultEnv) == 0 && desired.StorageTargetID == "" && !hasProjectEnv && !hasOrgEnv && !hasEnvironmentEnv && !hasAppIntegrations && !hasBucketBindings && !hasDatabaseEnv && c.modelAttachments == nil && c.appEmailEnv == nil {
 		return desired.Env, nil
 	}
 
@@ -1921,6 +1935,17 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 			return nil, fmt.Errorf("resolve integration env: %w", err)
 		}
 		for k, v := range integrationVars {
+			env[k] = v
+		}
+	}
+
+	// Before the app's own env, so a name the app sets itself wins.
+	if c.appEmailEnv != nil {
+		emailEnv, err := c.resolveEmailEnv(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("resolve email env: %w", err)
+		}
+		for k, v := range emailEnv {
 			env[k] = v
 		}
 	}
@@ -1981,11 +2006,21 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 	}
 
 	if hasBucketBindings {
-		bucketEnv, err := c.resolveBucketEnv(ctx)
+		bucketEnv, err := c.resolveBucketEnv(ctx, desired.NodeID)
 		if err != nil {
 			return nil, fmt.Errorf("resolve bucket env: %w", err)
 		}
 		for k, v := range bucketEnv {
+			env[k] = v
+		}
+	}
+
+	if c.modelAttachments != nil {
+		modelEnv, err := c.resolveModelEnv(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("resolve model env: %w", err)
+		}
+		for k, v := range modelEnv {
 			env[k] = v
 		}
 	}

@@ -12,7 +12,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 
 - [Levelrail documentation](/index): Levelrail is an open source, self-hosted deployment platform in one Go binary: git deploys, templates, databases, TLS, backups, observability and MCP.
 - [What is Levelrail](/what-is-levelrail): Levelrail is a self-hosted control plane that runs apps, databases, domains, TLS, backups and logs on your own servers or cloud accounts, with CLI, API and MCP.
-- [All features](/features): Every Levelrail feature by area, with a docs link and a stable, beta or experimental label for each.
+- [All features](/features): Every Levelrail feature by area, with where to use it, a docs link and a stable, beta or experimental label.
 - [What's new in Levelrail](/whats-new): The most useful features from Levelrail 1.6.0 to 1.6.2, each with a short guide: pipelines, recovery, alerts, deploy safety and AI agent sign-in.
 - [Sleep when idle](/sleep-when-idle): Idle apps stop using CPU and, by default, memory, then wake on the next request. Turn it on per app from the dashboard, CLI or an AI agent.
 - [Cloudflare Tunnel](/cloudflare-tunnel): Publish apps and the dashboard through your Cloudflare account with no open inbound port. Paste a tunnel token and Levelrail runs the connector.
@@ -193,7 +193,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Mail DNS](/mail-dns): Build, review, apply and check the DNS records a domain needs for email, for your own mail server or an external provider. Add-only by default.
 - [Mail server template](/mail-template): Install the mox mail server as a one-click template, with private admin ports, your own certificate, optional relay mode and backup notes.
 - [Mailboxes, aliases and the mail queue](/mail-mailboxes): Create team owned mailboxes on the mox mail server, suspend and reset them, forward addresses with aliases, and hold or release outgoing mail.
-- [Mail backup and restore](/mail-backup): Back up, verify and restore the mox mail server from the Mail page, the CLI or the API. Everything here needs APP_EXPERIMENTAL=mail on the control plane.
+- [Mail backup and restore](/mail-backup): Back up, verify and restore the mox mail server from the Mail page, the CLI or the API. Everything here needs the experimental mail module.
 - [Mail storage](/mail-storage): Each mail service brings its own S3 compatible bucket for backups, mailbox archives and exports. Mailbox addresses appear only as hashes in keys.
 - [Diagnose a domain](/domain-diagnosis): Find out why a domain is not working, see the exact DNS record to create, and fix it from the dashboard, the CLI or the API.
 - [Domain traffic controls](/domain-traffic-controls): Set per-domain traffic controls in the embedded ingress: header rules, path forwarders, country rules, caching, redirects, raw ports and limits.
@@ -250,7 +250,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Volume files](/volume-files): List, download, upload and delete single files in an app's named volume, and restore one file from a backup, without SSH.
 - [Prove your backups work](/prove-your-backups-work): Run a restore drill that restores a backup into a scratch resource and checks it, so the last verified restore is green before you need the backup.
 - [Object storage](/object-storage): Connect S3-compatible buckets for log archive, build cache, and backups.
-- [Network shares](/network-shares): Register and test network shares (NFS and CIFS) with the control plane.
+- [Built-in object storage](/builtin-object-storage): Run an S3-compatible object gateway on your own server, create buckets in it and hand their keys to apps as environment variables.
+- [Assets](/asset-buckets): Asset buckets serve files from an S3-compatible storage destination, private by default, with direct or CDN URLs and a CLI for upload, listing and cleanup.
+- [Network shares](/network-shares): Register NFS and CIFS (SMB) network shares and mount them into apps.
 - [Log explorer](/log-explorer): Search logs, save queries, group errors into signatures, and create alert rules.
 - [Custom dashboards](/custom-dashboards): Build your own views of metrics, logs, deploys, alerts and cost, share them, and keep them in version control.
 - [Tracing](/tracing): Receive OpenTelemetry traces from your apps, keep them on the node and read them as a waterfall in the dashboard.
@@ -310,6 +312,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Environments](/environments): Instance-wide environments (dev, test, UAT, production, custom), the switcher, and moving apps and databases between them with approval for protected ones.
 - [Promotions and release notes](/promotions-and-releases): Promote the same image between environments without a rebuild, see what a deploy changes (commits, env keys, digest), and generate release notes.
 - [Identity and access: users, roles, and IAM policies](/identity-and-access): Authentication, authorization, roles, IAM policies, and audit logging for users and API tokens.
+- [One-time login links](/login-links): Print one URL that signs a person into the dashboard once, with no password or passkey, for remote and development servers.
 - [SAML single sign-on](/sso-saml): Sign in through Okta, Microsoft Entra ID, Keycloak or any SAML 2.0 identity provider, map directory groups to roles, require SSO and keep a break-glass path.
 - [OAuth and OIDC single sign-on](/sso-oidc): Map identity provider groups to roles, create accounts on first sign-in only when allowed, restrict email domains and route users by email domain.
 - [SCIM provisioning](/scim): Provision and deprovision accounts and groups from Okta, Microsoft Entra ID or any SCIM 2.0 client, with hashed bearer tokens, instant revocation and audit.
@@ -349,6 +352,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Web vitals](/web-vitals): Collect real user LCP, INP, CLS, TTFB and FCP for an app without a vendor SDK.
 - [Public status page](/status-page): An opt-in public status page with operator-chosen components, 90 day uptime bars, incidents, maintenance announcements and an RSS feed.
 - [Monitors](/monitors): Experimental http, tcp, heartbeat, tls, dns and ping uptime monitors with hourly rollups. Off until the monitors.enabled setting is on.
+- [Incidents and postmortems](/incidents): Internal incidents opened from monitors and alerts, with notes, a draft public update, publishing to the status page and a structured postmortem.
 - [External monitoring](/external-monitoring): Watch Levelrail from outside the server with the built-in public status page and the off-host heartbeat ping, and know which one answers which question.
 - [Scheduled maintenance](/scheduled-maintenance): Announce planned downtime ahead of time with a dashboard banner, a status page entry and a channel notice, and optionally hold automatic deploys for the window.
 - [Deploy policies](/deploy-policies): Guardrails checked before every deploy at organization, project and environment scope, with warn or enforce modes and an audited override.
@@ -473,6 +477,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [REST API Reference](/api-reference): Complete HTTP API reference for the control plane, organized by resource group.
 - [API v2: uniform resource view](/api-v2): The v2 API gives apps, nodes and databases one object shape, a resource version and list and watch, mapped from the v1 data on each request.
 - [API explorer](/api-explorer): The in-dashboard API explorer under Settings, where signed-in operators browse every control plane route and try requests against their own instance.
+- [SDKs](/sdks): Go and Python clients for the Levelrail control plane API, with scoped tokens, cursor pagination, the change stream and deploy helpers.
 - [Mobile API](/mobile-api): Pair a phone with the control plane: one-time pairing codes, scoped device tokens, revocation, and the single round trip overview endpoint.
 - [Plugins](/plugins): Run signed, operator-approved plugins in locked-down containers. The first release supports notification channels.
 - [Publishing plugins](/plugin-publishing): Sign a plugin, make a marketplace index entry and sign an index, all offline.

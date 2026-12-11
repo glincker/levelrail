@@ -1,0 +1,31 @@
+id: portabase
+name: Portabase
+description: Schedules database backups and restores through agents you run next to each database. Runs the dashboard with its own PostgreSQL. The first account to sign up becomes the admin.
+icon: archive
+category: Backups
+documentation_url: https://portabase.io/docs
+source_repo: https://github.com/Portabase/portabase
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/Portabase/portabase/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 1073741824
+first_run:
+  - Register right after install. The first account becomes the admin.
+  - Install an agent next to each database you want to back up.
+env:
+  - key: TZ
+    label: Time zone
+    description: IANA time zone for schedules and logs.
+    default: Etc/UTC
+domains:
+  - service: portabase
+    port: 80
+    description: Public address of Portabase.
+healthcheck:
+  service: portabase
+  port: 80
+  path: /api/health

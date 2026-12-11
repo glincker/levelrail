@@ -147,7 +147,7 @@ export function MetricChartCard({
 
   // Compute Y domain for percent and bytes charts with adaptive formatting.
   const yDomain = useMemo(() => {
-    if (unit !== 'percent' && unit !== 'bytes') {
+    if (unit !== 'percent' && unit !== 'cpu' && unit !== 'bytes') {
       return undefined
     }
     // A memory limit line is hidden by default, so it must not stretch the scale.
@@ -166,10 +166,10 @@ export function MetricChartCard({
 
   // Compute Y ticks with unique labels for percent charts.
   const yTicks = useMemo(() => {
-    if (unit !== 'percent' || !yDomain) {
+    if ((unit !== 'percent' && unit !== 'cpu') || !yDomain) {
       return undefined
     }
-    return generateUniqueTicks(yDomain, yDomain[1], 'percent')
+    return generateUniqueTicks(yDomain, yDomain[1], unit)
   }, [unit, yDomain])
 
   // Check if secondary is a limit line that should be shown as reference.

@@ -71,5 +71,6 @@
     "downloadAll": "下载 {{format}}（所有项目）",
     "copied": "拓扑已复制。",
     "failed": "无法导出拓扑。"
-  }
+  },
+  "connectHandle": "拖到数据库以连接 {{name}}"
 }

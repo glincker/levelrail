@@ -88,7 +88,7 @@ The action does not build your image. Build and push it in an earlier step, then
 | Input | Required | Default | Meaning |
 | --- | --- | --- | --- |
 | `api-url` | yes | none | Control plane base URL |
-| `api-token` | yes | none | API token with at least the `deploy` ability |
+| `api-token` | yes | none | API token with the `read` and `deploy` abilities |
 | `app` | yes | none | Name of the existing app |
 | `image` | yes | none | Image reference to deploy |
 | `confirm` | no | `false` | Set `true` to deploy into a protected environment (same as `apps deploy --confirm`) |
@@ -96,7 +96,7 @@ The action does not build your image. Build and push it in an earlier step, then
 | `timeout` | no | `5m` | How long to wait for the rollout to converge |
 | `cli-version` | no | `latest` | `levelrail-cli` release tag to install |
 
-The `status` output is `succeeded`, `failed`, or `skipped` (when `wait` is `false`).
+The `status` output is `succeeded`, `failed`, `skipped` (when `wait` is `false`) or `pending-approval`. `pending-approval` means a protected environment held the deploy: the job stays green, but nothing is deployed until someone approves it. Gate later steps on `status == 'succeeded'`.
 
 The action installs a prebuilt `levelrail-cli` from GitHub Releases (Linux and macOS, amd64 and arm64), verifies its checksum, and by default picks the newest release. Pin one with `cli-version: vX.Y.Z`.
 
@@ -132,7 +132,7 @@ steps:
       environment-url: https://my-app.example.com
 ```
 
-The `status` output is `succeeded`, `failed`, `timeout`, or `accepted` (when `wait` is `false`, the check run ends neutral). A failed report call never fails the deploy: the deploy result stays as is, the job prints a warning, and `report-warnings` counts the failed calls.
+The `status` output is `succeeded`, `failed`, `timeout`, `accepted` (when `wait` is `false`) or `pending-approval` (held by a protected environment). The last two end the check run neutral. A failed report call never fails the deploy: the deploy result stays as is, the job prints a warning, and `report-warnings` counts the failed calls.
 
 Triggers are ordinary GitHub triggers on your workflow: `push`, `workflow_dispatch`, or `repository_dispatch` (for example `curl -X POST -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/OWNER/REPO/dispatches -d '{"event_type":"levelrail-deploy"}'`). Teams that deploy several apps can call the reusable workflow `.github/workflows/levelrail-deploy.yml` with `uses:` and pass `app` and `image`.
 
@@ -160,7 +160,7 @@ The same settings are available at `GET/PUT /api/v1/apps/{name}/github-actions`.
 Set two secrets in your GitHub repository or environment:
 
 - `LEVELRAIL_API_URL`: your control plane's base URL, for example the domain fronting it or `https://host:8080`.
-- `LEVELRAIL_API_TOKEN`: a token with at least the `deploy` ability. Create it under **Settings > Tokens** or with `levelrail-cli tokens create --name github-actions --abilities deploy`. Storing it as a secret keeps it out of workflow logs.
+- `LEVELRAIL_API_TOKEN`: a token with the `read` and `deploy` abilities. Create it under **Settings > Tokens** or with `levelrail-cli tokens create --name github-actions --abilities read,deploy`. Storing it as a secret keeps it out of workflow logs.
 
 ## Next steps
 

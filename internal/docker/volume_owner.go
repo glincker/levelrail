@@ -42,7 +42,7 @@ func (c *Client) chownFreshVolumes(ctx context.Context, containerID, image, user
 		return err
 	}
 	for _, v := range volumes {
-		if v.ReadOnly {
+		if v.ReadOnly || v.NoCopy {
 			continue
 		}
 		root, empty, err := c.volumeRoot(ctx, containerID, v.ContainerPath)

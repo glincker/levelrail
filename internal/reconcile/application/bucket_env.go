@@ -20,16 +20,37 @@ func WithBucketBindings(s BucketBindingStore) Option {
 	return func(ctrl *Controller) { ctrl.bucketBindings = s }
 }
 
-func (c *Controller) resolveBucketEnv(ctx context.Context) (map[string]string, error) {
+// ObjectGateway is where apps reach built-in storage: only the gateway's own node can.
+type ObjectGateway struct {
+	NodeID, Endpoint, Region string
+}
+
+// WithObjectGateway is injected so this package stays independent of the gateway's reconciler.
+func WithObjectGateway(g ObjectGateway) Option {
+	return func(ctrl *Controller) { ctrl.gateway = g }
+}
+
+func (c *Controller) resolveBucketEnv(ctx context.Context, appNodeID string) (map[string]string, error) {
 	bindings, err := c.bucketBindings.ListStorageBucketBindings(ctx, c.serviceName)
 	if err != nil {
 		return nil, fmt.Errorf("list bucket bindings: %w", err)
 	}
 	env := map[string]string{}
 	for _, b := range bindings {
+		if b.Bucket.BackendBucket != "" && !SameNode(appNodeID, "", c.gateway.NodeID) {
+			return nil, fmt.Errorf("bucket %q is built-in storage, which an app on another server cannot reach", b.Bucket.Name)
+		}
 		target, err := c.resolveStorageEnv(ctx, b.Bucket.TargetID)
 		if err != nil {
 			return nil, fmt.Errorf("bucket %q: %w", b.Bucket.Name, err)
+		}
+		if b.Bucket.BackendBucket != "" {
+			if b.Bucket.State != store.BucketStateReady {
+				return nil, fmt.Errorf("bucket %q is not ready yet (%s)", b.Bucket.Name, b.Bucket.State)
+			}
+			// The stored endpoint is the control plane's loopback; apps use the private network name.
+			target[envKeyS3Endpoint] = c.gateway.Endpoint
+			target[envKeyS3Region] = c.gateway.Region
 		}
 		p := b.EnvPrefix + "_"
 		env[p+"BUCKET"] = target[envKeyS3Bucket]

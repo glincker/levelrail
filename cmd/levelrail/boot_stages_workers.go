@@ -259,12 +259,14 @@ func (s *bootState) startAlerting() {
 	alertingEngine.SetLogHazards(apiRouter.HostLogHazards)
 	docker.SetLogReadLimits(liveLogReadLimits(apiRouter.RuntimeSettings))
 	alertingEngine.SetLocalCPUNode(meshLocalNodeID(meshCfg))
-	volumeInterval := func() time.Duration {
-		return apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyVolumesUsageSampleInterval)
-	}
 	// Slightly under the interval, so each sampler pass gets a fresh report and other readers share it.
-	client.SetVolumeSizeTTL(func() time.Duration { return volumeInterval() * 9 / 10 })
-	wireVolumeUsage(ctx, alertingEngine, client, db, telemetryDB, volumeInterval, logger)
+	client.SetVolumeSizeTTL(func() time.Duration {
+		return apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyVolumesUsageSampleInterval) * 9 / 10
+	})
+	keepLegacyVolumePercent(logger)
+	wireVolumeUsage(ctx, alertingEngine,
+		volumeNodes{local: client, localNodeID: meshLocalNodeID(meshCfg), registry: agentRegistry, remoteDisk: apiRouter.NodeDiskBytes},
+		db, telemetryDB, func() alerting.VolumePolicy { return apiRouter.VolumeUsagePolicy(context.Background()) }, logger)
 	alertingEngine.SetEmailDelivery(db)
 	alertingEngine.SetCleanup(apiRouter)
 	alertingEngine.SetQueryWatches(apiRouter)

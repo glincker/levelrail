@@ -17,6 +17,7 @@ import { StorageDefaultsCard } from '../../components/StorageDefaultsCard'
 import { StorageDestinationTable } from '../../components/StorageDestinationTable'
 import { LogArchivePanel } from '../../components/LogArchivePanel'
 import { BuildCacheCard } from '../../components/BuildCacheCard'
+import { BuiltinStorageSection } from '../../components/storageBuckets/BuiltinStorageSection'
 
 export const Route = createFileRoute('/settings/storage')({
   loader: ({ context: { queryClient } }) =>
@@ -54,6 +55,8 @@ function StoragePage() {
           />
         </div>
       </div>
+
+      <BuiltinStorageSection />
 
       {notConfigured ? (
         <Alert>

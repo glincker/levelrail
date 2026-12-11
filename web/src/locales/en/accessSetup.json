@@ -1,0 +1,121 @@
+{
+  "title": "How this server is reached",
+  "choose": "Use this way",
+  "readOnly": "Only an administrator can change this.",
+  "records": "DNS records to create",
+  "mode": {
+    "ip": {
+      "name": "Server IP",
+      "none": "No public address detected",
+      "help": "Reach the server by its public address. Good for a first try, not for browsers or sign-in.",
+      "check": "Check address"
+    },
+    "domain": {
+      "name": "Your domain with DNS",
+      "none": "No domain chosen",
+      "help": "Point DNS records at this server and let it issue certificates."
+    },
+    "tunnel": {
+      "name": "Cloudflare tunnel",
+      "none": "Not configured",
+      "help": "No open ports needed: Cloudflare forwards traffic through a connector on this server."
+    }
+  },
+  "state": {
+    "ready": "Ready",
+    "incomplete": "Needs setup",
+    "not_set_up": "Not set up"
+  },
+  "inUse": {
+    "chosen": "In use",
+    "detected": "In use (detected)"
+  },
+  "checkState": {
+    "ok": "Passed",
+    "missing": "Not done",
+    "warn": "Warning"
+  },
+  "check": {
+    "public_ip": {
+      "label": "Public address",
+      "missing": "No public IP address was detected. Set it above."
+    },
+    "encryption": {
+      "label": "Encrypted sign-in",
+      "warn": "An IP address cannot get a public certificate, so browsers do not trust the dashboard.",
+      "domain": "Use a domain",
+      "tunnel": "Use a tunnel"
+    },
+    "domain": {
+      "label": "Domain",
+      "missing": "No domain is chosen. Enter the one this server should answer on.",
+      "save": "Save domain",
+      "placeholder": "apps.example.com"
+    },
+    "dns": {
+      "label": "DNS records",
+      "ok": "{{domain}} points at this server",
+      "missing": "{{domain}} does not point at this server yet. Create the records below.",
+      "recheck": "Check again"
+    },
+    "primary_domain": {
+      "label": "Primary domain",
+      "missing": "Not set to {{domain}}",
+      "fix": "Set as primary"
+    },
+    "dashboard_url": {
+      "label": "Dashboard URL",
+      "fix": "Use this address",
+      "open": "Open {{host}} to set it"
+    },
+    "tunnel_enabled": {
+      "label": "Cloudflare tunnel",
+      "ok": "Configured",
+      "missing": "Not configured. Add the connector token.",
+      "fix": "Set up tunnel"
+    },
+    "connector": {
+      "label": "Connector",
+      "ok": "Running",
+      "missing": "The connector is not ready.",
+      "fix": "Read connector log"
+    },
+    "public_hostname": {
+      "label": "Public hostname",
+      "warn": "No public hostname seen yet. In Cloudflare, add one that points at host.docker.internal.",
+      "hidden": "Visible to administrators only.",
+      "fix": "Tunnel settings"
+    }
+  },
+  "field": {
+    "dashboard_url": "Dashboard URL",
+    "primary_domain": "Primary domain",
+    "apps_base_domain": "Domain for new apps"
+  },
+  "suggestion": {
+    "title": "Better domain settings detected",
+    "noted": "About your domain settings",
+    "apply": "Apply",
+    "dismiss": "Dismiss",
+    "unset": "not set",
+    "to": "changes to"
+  },
+  "why": {
+    "signedInTunnel": "You are signed in to the dashboard at this host through the Cloudflare tunnel.",
+    "signedIn": "You are signed in to the dashboard at this host.",
+    "tunnelRoute": "The Cloudflare tunnel routes this hostname to this server and no app uses it.",
+    "appsShare_one": "{{count}} apps already use hostnames under this domain, so new apps would get one too.",
+    "appsShare_other": "{{count}} apps already use hostnames under this domain, so new apps would get one too."
+  },
+  "note": {
+    "signInFirst": "Open the dashboard over https at the detected host to set the dashboard URL, so sign-in there is proven first.",
+    "passkeys": "Passkeys registered on the old dashboard address will not work on the new one."
+  },
+  "apply": {
+    "title": "Apply domain settings?",
+    "description": "Existing apps keep their hostnames.",
+    "confirm": "Apply",
+    "pending": "Applying...",
+    "changed": "The suggestion changed. Review the new values, then apply again."
+  }
+}

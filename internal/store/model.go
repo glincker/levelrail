@@ -302,7 +302,11 @@ func (db *DB) DeleteModel(ctx context.Context, name string) error {
 		return fmt.Errorf("store: begin delete model %q: %w", name, err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	for _, q := range []string{`DELETE FROM model_keys WHERE model_name = ?`, `DELETE FROM model_usage_hourly WHERE model_name = ?`, `DELETE FROM inference_endpoints WHERE name = ?`, `DELETE FROM models WHERE name = ?`} {
+	for _, q := range []string{
+		`UPDATE desired_services SET env_dirty = 1 WHERE name IN (SELECT app_name FROM app_model_attachments WHERE model_name = ?)`,
+		`DELETE FROM service_secret_values WHERE (service_name, env_key) IN (SELECT app_name, env_prefix || '_API_KEY' FROM app_model_attachments WHERE model_name = ?)`,
+		`DELETE FROM app_model_attachments WHERE model_name = ?`,
+		`DELETE FROM model_keys WHERE model_name = ?`, `DELETE FROM model_usage_hourly WHERE model_name = ?`, `DELETE FROM inference_endpoints WHERE name = ?`, `DELETE FROM models WHERE name = ?`} {
 		if _, err := tx.ExecContext(ctx, q, name); err != nil {
 			return fmt.Errorf("store: delete model %q: %w", name, err)
 		}

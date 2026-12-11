@@ -1,0 +1,122 @@
+{
+  "title": "Como este servidor é acessado",
+  "choose": "Usar este modo",
+  "readOnly": "Só um administrador pode alterar.",
+  "records": "Registros DNS a criar",
+  "mode": {
+    "ip": {
+      "name": "IP do servidor",
+      "none": "Nenhum endereço público detectado",
+      "help": "Acesse o servidor pelo endereço público. Bom para testar, não para navegadores nem login.",
+      "check": "Verificar endereço"
+    },
+    "domain": {
+      "name": "Seu domínio com DNS",
+      "none": "Nenhum domínio escolhido",
+      "help": "Aponte os registros DNS para este servidor e ele emite os certificados."
+    },
+    "tunnel": {
+      "name": "Túnel do Cloudflare",
+      "none": "Não configurado",
+      "help": "Sem portas abertas: o Cloudflare encaminha o tráfego por um conector neste servidor."
+    }
+  },
+  "state": {
+    "ready": "Pronto",
+    "incomplete": "Precisa configurar",
+    "not_set_up": "Não configurado"
+  },
+  "inUse": {
+    "chosen": "Em uso",
+    "detected": "Em uso (detectado)"
+  },
+  "checkState": {
+    "ok": "Concluído",
+    "missing": "Pendente",
+    "warn": "Atenção"
+  },
+  "check": {
+    "public_ip": {
+      "label": "Endereço público",
+      "missing": "Nenhum IP público foi detectado. Informe acima."
+    },
+    "encryption": {
+      "label": "Login criptografado",
+      "warn": "Um endereço IP não recebe certificado público, então os navegadores não confiam no painel.",
+      "domain": "Usar um domínio",
+      "tunnel": "Usar um túnel"
+    },
+    "domain": {
+      "label": "Domínio",
+      "missing": "Nenhum domínio escolhido. Informe o domínio em que este servidor deve responder.",
+      "save": "Salvar domínio",
+      "placeholder": "apps.example.com"
+    },
+    "dns": {
+      "label": "Registros DNS",
+      "ok": "{{domain}} aponta para este servidor",
+      "missing": "{{domain}} ainda não aponta para este servidor. Crie os registros abaixo.",
+      "recheck": "Verificar de novo"
+    },
+    "primary_domain": {
+      "label": "Domínio principal",
+      "missing": "Não definido como {{domain}}",
+      "fix": "Definir como principal"
+    },
+    "dashboard_url": {
+      "label": "URL do painel",
+      "fix": "Usar este endereço",
+      "open": "Abrir {{host}} para definir"
+    },
+    "tunnel_enabled": {
+      "label": "Túnel do Cloudflare",
+      "ok": "Configurado",
+      "missing": "Não configurado. Adicione o token do conector.",
+      "fix": "Configurar túnel"
+    },
+    "connector": {
+      "label": "Conector",
+      "ok": "Em execução",
+      "missing": "O conector não está pronto.",
+      "fix": "Ver log do conector"
+    },
+    "public_hostname": {
+      "label": "Nome de host público",
+      "warn": "Nenhum nome de host público visto ainda. No Cloudflare, adicione um que aponte para host.docker.internal.",
+      "hidden": "Visível apenas para administradores.",
+      "fix": "Configurações do túnel"
+    }
+  },
+  "field": {
+    "dashboard_url": "URL do painel",
+    "primary_domain": "Domínio principal",
+    "apps_base_domain": "Domínio para novos apps"
+  },
+  "suggestion": {
+    "title": "Configurações de domínio melhores detectadas",
+    "noted": "Sobre suas configurações de domínio",
+    "apply": "Aplicar",
+    "dismiss": "Dispensar",
+    "unset": "não definido",
+    "to": "muda para"
+  },
+  "why": {
+    "signedInTunnel": "Você está conectado ao painel neste host pelo túnel do Cloudflare.",
+    "signedIn": "Você está conectado ao painel neste host.",
+    "tunnelRoute": "O túnel do Cloudflare direciona este nome de host para este servidor e nenhum app o usa.",
+    "appsShare_one": "{{count}} apps já usam nomes sob este domínio, então os novos também teriam um.",
+    "appsShare_many": "{{count}} apps já usam nomes sob este domínio, então os novos também teriam um.",
+    "appsShare_other": "{{count}} apps já usam nomes sob este domínio, então os novos também teriam um."
+  },
+  "note": {
+    "signInFirst": "Abra o painel por https no host detectado para definir a URL do painel, assim o login é comprovado primeiro.",
+    "passkeys": "Passkeys registradas no endereço antigo do painel não funcionarão no novo."
+  },
+  "apply": {
+    "title": "Aplicar configurações de domínio?",
+    "description": "Os apps existentes mantêm seus nomes de host.",
+    "confirm": "Aplicar",
+    "pending": "Aplicando...",
+    "changed": "A sugestão mudou. Revise os novos valores e aplique novamente."
+  }
+}

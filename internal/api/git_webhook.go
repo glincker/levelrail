@@ -238,6 +238,10 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 	}
 	if msg := rt.skipPushForPaths(ctx, name, gs, ev.Ref, ev.Before, ev.After, ev.Forced, ev.Changed); msg != "" {
 		rt.logger.Info("api: git push webhook: push skipped by path filter", slog.String("name", name), slog.String("ref", ev.Ref))
+		// Otherwise the poller sees an unknown head and deploys what was just skipped.
+		if ev.Ref == gateRef(gs.Branch) {
+			rt.noteGitHead(ctx, name, ev.After)
+		}
 		return http.StatusOK, msg
 	}
 
@@ -580,6 +584,7 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 	buildReq := deploy.Request{
 		ServiceName: name,
 		Service:     svcSpec,
+		Stored:      existing,
 		SourceDir:   sourceDir,
 		CommitSHA:   commitLabel,
 		ImageRepo:   rt.ownImageRepo(ctx, name, existing.Image),
@@ -779,6 +784,7 @@ func (rt *Router) deployAdditionalServices(ctx context.Context, additional map[s
 		req := deploy.Request{
 			ServiceName:     svcName,
 			Service:         svcSpec,
+			Stored:          svc,
 			SourceDir:       sourceDir,
 			CommitSHA:       commitSHA,
 			ImageRepo:       svcName,

@@ -1,0 +1,33 @@
+services:
+  portabase:
+    image: portabase/portabase:1.37.1
+    ports: ["80"]
+    environment:
+      TZ: ${TZ}
+      PROJECT_URL: ${SERVICE_URL_PORTABASE:-http://localhost:8887}
+      PROJECT_SECRET: $SERVICE_HEX_64_SECRET
+      DATABASE_URL: postgresql://portabase:$SERVICE_PASSWORD_32_DB@db:5432/portabase
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: portabase
+      POSTGRES_DB: portabase
+      POSTGRES_PASSWORD: $SERVICE_PASSWORD_32_DB
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portabase -d portabase"]
+      interval: 10s
+      timeout: 5s
+      retries: 10

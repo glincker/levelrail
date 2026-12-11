@@ -56,6 +56,10 @@ type StorageDeps struct {
 	BuildCache         BuildCacheService
 	BuildCacheSettings BuildCacheSettingsStore
 
+	// Objects and ObjectKeys enable built-in object storage; nil answers 501.
+	Objects    ObjectStorageStore
+	ObjectKeys ObjectKeyWriter
+
 	// Buckets enables /api/v1/storage/buckets; nil answers 501. BucketSweeper runs lifecycle rules on demand.
 	Buckets       BucketRowStore
 	BucketSweeper BucketSweepService
@@ -199,7 +203,7 @@ func (rt *Router) handleGetStorageDestination(w http.ResponseWriter, r *http.Req
 }
 
 func (rt *Router) loadStorageTarget(w http.ResponseWriter, r *http.Request, id string) (store.BackupTarget, bool) {
-	t, err := rt.backupTargets.GetBackupTarget(r.Context(), id)
+	t, err := rt.userBackupTarget(r.Context(), id)
 	if errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusNotFound, "storage destination not found")
 		return store.BackupTarget{}, false

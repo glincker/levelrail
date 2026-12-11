@@ -4,7 +4,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 "og:url": "https://docs.levelrail.com/self-host"
 ---
 
-661 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
+665 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
 
 ## AI
 
@@ -140,6 +140,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 ## Backups
 
 - [Backrest](/self-host/backrest): A web UI for restic backups with scheduled snapshots, retention policies and restore browsing (GPL-3.0). Create the admin user on first visit, before exposing the address publicly.
+- [Portabase](/self-host/portabase): Schedules database backups and restores through agents you run next to each database. Runs the dashboard with its own PostgreSQL. The first account to sign up becomes the admin.
 - [rclone](/self-host/rclone): The rclone remote control web GUI for managing and syncing files across dozens of cloud storage providers.
 
 ## Communication
@@ -155,9 +156,10 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [FreeScout](/self-host/freescout): A free, self-hosted help desk and shared mailbox, a lighter alternative to Zendesk or Help Scout.
 - [Gancio](/self-host/gancio): A shared agenda for local communities, with events, federation and no tracking.
 - [Gotify](/self-host/gotify): A simple push notification server with a REST API and web UI, for sending messages to your devices.
+- [Libredesk](/self-host/libredesk): A customer support desk with a shared inbox, live chat and automations. Runs the app with its own PostgreSQL and Redis. Sign in as System with the password you set.
 - [Listmonk](/self-host/listmonk): A self-hosted newsletter and mailing list manager with a fast, dependency-light core.
 - [LiveKit](/self-host/livekit): Open-source WebRTC server for real-time audio, video and data, with an API for rooms and tokens. The install form carries livekit.yaml as an editable file and generates the API key and secret.
-- [Mail server (mox, experimental)](/self-host/mail-mox): Experimental. Needs APP_EXPERIMENTAL=mail on the control plane: without it this template is hidden and cannot be installed.
+- [Mail server (mox, experimental)](/self-host/mail-mox): Experimental. Needs the mail module, which is off by default: turn it on in Settings, Beta features. While off this template is hidden and cannot be installed.
 Install with the MAIL_FIRST_DOMAIN setting (templates install mail-mox --env MAIL_FIRST_DOMAIN=example.com). MAIL_HOSTNAME (the FQDN other servers connect to) defaults to mail. that domain and MAIL_ADMIN_EMAIL to postmaster@ that domain.
 Ports 25, 465, 587 and 993 are published on the host with a private bind by default. After install, open them with the CLI command mail ports open --confirm (or Open mail ports on the Mail page): that makes only those four ports public and allows them in the host firewall, then set up DNS. Webmail and the account UI are on port 8025 (private, no admin pages). The admin API and metrics are never published; never make them public.
 TLS: the first start makes a self-signed certificate (valid for localhost only, made by mox itself) so the server comes up with no manual steps. Replace it before sending real mail: put your certificate and key in the config volume and set MAIL_TLS_CERT_FILE and MAIL_TLS_KEY_FILE (paths under /mox/config, for example certs/cur.pem and certs/cur.key). Existing files at those paths are never overwritten. A changed certificate needs a container restart.
@@ -607,6 +609,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Joplin Server](/self-host/joplin-server): A self-hosted sync target for the Joplin note-taking app, replacing Dropbox or OneDrive sync.
 - [Jotty](/self-host/jotty): A lightweight self-hosted checklist and notes app with shared lists, categories, an API and optional single sign-on. Data lives as files in named volumes. The first account created becomes the admin.
 - [Kanboard](/self-host/kanboard): A minimalist, keyboard-friendly kanban board for personal and team task tracking.
+- [Kaneo](/self-host/kaneo): Project management with boards, lists and Gantt charts. Runs the app with its own PostgreSQL. Create the first account on the sign up page.
 - [Karakeep](/self-host/karakeep): A self-hosted bookmark, note, and read-it-later manager with full-text search and tagging.
 - [Kimai](/self-host/kimai): A self-hosted time tracking tool for freelancers and teams, with invoicing and reporting.
 - [KitchenOwl](/self-host/kitchenowl): A shared grocery list, recipe and expense app for your household, with web and mobile clients.
@@ -631,6 +634,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Outline](/self-host/outline): A fast, structured team wiki and knowledge base with real-time collaborative editing.
 - [PairDrop](/self-host/pairdrop): An AirDrop-style app for sending files and messages between devices on the same network, from any browser.
 - [Paperless-ngx](/self-host/paperless-ngx): Scan, index, and archive your paper documents into a searchable digital library.
+- [Papra](/self-host/papra): A document archive that stores, tags and searches your files. Runs in one container with SQLite. Create the first account on the sign up page.
 - [Penpot](/self-host/penpot): An open-source design and prototyping platform, a self-hosted alternative to Figma.
 - [Pinry](/self-host/pinry): A tiling image board for saving and sharing pins, self hosted.
 - [Plane](/self-host/plane): An open-source project management tool for tracking issues and cycles, an alternative to Linear and Jira.

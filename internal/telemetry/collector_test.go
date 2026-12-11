@@ -42,7 +42,7 @@ func TestCollectOnce_WritesSamplesForEveryTarget(t *testing.T) {
 		{ResourceID: "service:worker", ContainerID: "c2"},
 	}
 
-	// First poll has no previous sample to diff against (cpu_percent 0,
+	// First poll has no previous sample to diff against (no cpu_percent,
 	// see cpuPercent's own doc comment); the second establishes a real
 	// delta, the collector's actual contract, not just a passthrough.
 	if err := c.CollectOnce(context.Background(), targets); err != nil {
@@ -144,6 +144,24 @@ func TestCollectOnce_CPUPercent_UsesOwnPreviousSample(t *testing.T) {
 	want := (500.0 / 5000.0) * 1 * 100.0 // (1500-1000)/(6000-1000) * 1 core * 100
 	if len(got) != 1 || got[0].Value != want {
 		t.Errorf("service:web cpu_percent = %+v, want one sample with value %v", got, want)
+	}
+}
+
+func TestCollectOnce_FirstPollOmitsCPUSample(t *testing.T) {
+	db := newTestDB(t)
+	source := &fakeStatsSource{stats: map[string]docker.ContainerStats{"c1": {MemoryUsageBytes: 100}}}
+	c := NewCollector(source, db, time.Second, nil)
+	if err := c.CollectOnce(context.Background(), []Target{{ResourceID: "service:web", ContainerID: "c1"}}); err != nil {
+		t.Fatalf("CollectOnce() error = %v", err)
+	}
+	for metric, want := range map[string]int{"cpu_percent": 0, "memory_usage_bytes": 1} {
+		got, err := db.Query(context.Background(), "service:web", metric, time.Now().Add(-time.Minute), time.Now().Add(time.Minute))
+		if err != nil {
+			t.Fatalf("Query() error = %v", err)
+		}
+		if len(got) != want {
+			t.Errorf("%s = %+v, want %d samples", metric, got, want)
+		}
 	}
 }
 

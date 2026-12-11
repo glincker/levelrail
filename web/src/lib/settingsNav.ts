@@ -346,16 +346,19 @@ export const settingsNavSections: SettingsNavSection[] = [
         id: 'email-templates',
         to: '/settings/email-templates',
         icon: MailGlassIcon,
+        feature: 'mail',
       },
       {
         id: 'email-audiences',
         to: '/settings/email-audiences',
         icon: UsersGlassIcon,
+        feature: 'mail',
       },
       {
         id: 'email-messages',
         to: '/settings/email-messages',
         icon: MailGlassIcon,
+        feature: 'mail',
       },
       {
         id: 'email-log',

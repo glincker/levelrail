@@ -182,7 +182,9 @@ A backup target does not know what it is backing up: databases and app volumes r
 
 Both trigger endpoints validate `target_id` against a real backup target, create a backup history record, start the dump-and-upload (or volume-tar-and-upload) in the background, and return `202 Accepted` immediately. Poll the history endpoint to see the result: status starts at `running`.
 
-A database dump and a volume archive both stream from their source to the bucket and never touch local disk. The one local write is the backup's own history row, in the control plane's SQLite database under `APP_DATA_DIR`. Before starting, the control plane checks free space there and fails fast with `507` instead of failing confusingly partway through. The floor is `APP_MIN_BACKUP_DISK_MB` (default `256`); an unconfigured or unreadable data directory skips the check.
+A database dump and a volume archive both stream from their source to the bucket and never touch local disk. The one local write is the backup's own history row, in the control plane's SQLite database under `APP_DATA_DIR`. Before starting, the control plane checks free space there and fails fast with `507` instead of failing confusingly partway through. The floor is `APP_MIN_BACKUP_DISK_MB` (default `256`); an unconfigured or unreadable data directory skips the check. If space runs out after a request was accepted, the backup or restore is recorded as failed with the reason.
+
+App volume backups (manual and scheduled), restores and restore-as-new run on the node the app is on, through that node's agent. If the node is not connected, the agent is too old, or the volume is not on that node, the run is recorded as failed with the reason. It never falls back to the control plane's own Docker.
 
 ### Schedules
 
@@ -215,6 +217,18 @@ levelrail-cli app-volume-backups restore-as-new <app> <volume> --backup ID
 New app volume backups are streamed as tar, compressed with zstd and encrypted with age on the control plane before upload, so the bucket only ever holds ciphertext. Each backup records its encoding, so backups from before this feature stay restorable. The key, retention buckets, consistency hooks and size and time budgets are covered in [Prove your backups work](/prove-your-backups-work).
 
 Database dumps are not re-encoded: they stream straight from the dump command as before.
+
+### What a volume restore does
+
+An in-place restore stops the app, copies the volume's current files to a scratch volume on the same server, extracts the backup, then compares the file count and total size with the backup before starting the app again. If the extract or the check fails, the previous files are put back and the restore is recorded as failed. An app that was already stopped stays stopped. Only one volume restore runs per app at a time.
+
+A backup that does not read as a tar archive is refused before anything is deleted. A SQLite backup (a volume with `sqlite_path` set) is a single database file: restoring it replaces the file at `sqlite_path` and removes its `-wal`, `-shm` and `-journal` files, leaving the rest of the volume as it is. If the volume no longer has a `sqlite_path`, the restore is refused.
+
+The safety copy needs free disk space the size of the volume. If it cannot be made, nothing is changed. The `volumes.restore_skip_safety_copy` setting turns it off:
+
+```
+levelrail-cli settings runtime set volumes.restore_skip_safety_copy true
+```
 
 ### Restore to a new volume, app or node
 

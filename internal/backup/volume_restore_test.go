@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"strings"
@@ -11,13 +12,14 @@ func TestContainerVolumeRestorer_Restore(t *testing.T) {
 	rt := &fakeVolumeRuntime{}
 	r := &ContainerVolumeRestorer{Runtime: rt}
 
-	err := r.Restore(context.Background(), "app-web-data", strings.NewReader("tar-bytes"))
+	archive := make([]byte, 2*tarBlockBytes) // an empty archive, nothing to verify
+	err := r.Restore(context.Background(), "app-web-data", bytes.NewReader(archive))
 	if err != nil {
 		t.Fatalf("Restore() error = %v", err)
 	}
 
-	if rt.gotStdin != "tar-bytes" {
-		t.Errorf("stdin fed to ExecWithInput = %q, want %q", rt.gotStdin, "tar-bytes")
+	if rt.gotStdin != string(archive) {
+		t.Errorf("stdin fed to ExecWithInput = %d bytes, want the %d byte archive", len(rt.gotStdin), len(archive))
 	}
 	if !strings.Contains(rt.gotInputCmd[2], "rm -rf") || !strings.Contains(rt.gotInputCmd[2], "tar -xf") {
 		t.Errorf("restore cmd = %q, want it to wipe the volume then extract the tar", rt.gotInputCmd[2])
@@ -34,7 +36,7 @@ func TestContainerVolumeRestorer_Restore_CreateFailure(t *testing.T) {
 	rt := &fakeVolumeRuntime{createErr: errors.New("create failed")}
 	r := &ContainerVolumeRestorer{Runtime: rt}
 
-	err := r.Restore(context.Background(), "app-web-data", strings.NewReader("x"))
+	err := r.Restore(context.Background(), "app-web-data", bytes.NewReader(testTar(t)))
 	if err == nil {
 		t.Fatal("Restore() error = nil, want the Create failure")
 	}
@@ -44,7 +46,7 @@ func TestContainerVolumeRestorer_Restore_ExecFailure_StillRemovesHelper(t *testi
 	rt := &fakeVolumeRuntime{execInputErr: errors.New("exec failed")}
 	r := &ContainerVolumeRestorer{Runtime: rt}
 
-	err := r.Restore(context.Background(), "app-web-data", strings.NewReader("x"))
+	err := r.Restore(context.Background(), "app-web-data", bytes.NewReader(testTar(t)))
 	if err == nil {
 		t.Fatal("Restore() error = nil, want the ExecWithInput failure")
 	}

@@ -69,6 +69,7 @@ func (s *bootState) buildRunners() error {
 			SqliteSnapshotter: &backup.ContainerSqliteSnapshotter{Runtime: client},
 			Uploader:          routedStorage(agentRegistry),
 		}
+		backupRunner.Nodes = appVolumeNodes(db, client, agentRegistry)
 		backupVerifyRunner = &backup.VerifyRunner{
 			Store:      db,
 			Secrets:    secretsManager,

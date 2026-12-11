@@ -95,6 +95,15 @@ func authOf(ctx context.Context) transport.AuthMethod {
 	return v
 }
 
+// TokenUsername is the basic auth user a token goes with: Bitbucket Cloud
+// rejects any other name, the other hosts accept any non-empty one.
+func TokenUsername(repoURL string) string {
+	if u, err := url.Parse(repoURL); err == nil && strings.EqualFold(u.Hostname(), "bitbucket.org") {
+		return "x-token-auth"
+	}
+	return "x-access-token"
+}
+
 // RemoteAuth is the auth a one-off remote call outside the cache uses: the
 // ctx auth or its error, ErrSSHAuthRequired for ssh with none, else the token.
 func RemoteAuth(ctx context.Context, repoURL, token string) (transport.AuthMethod, error) {
@@ -108,7 +117,7 @@ func RemoteAuth(ctx context.Context, repoURL, token string) (transport.AuthMetho
 		return nil, ErrSSHAuthRequired
 	}
 	if token != "" {
-		return &githttp.BasicAuth{Username: "x-access-token", Password: token}, nil
+		return &githttp.BasicAuth{Username: TokenUsername(repoURL), Password: token}, nil
 	}
 	return nil, nil
 }
@@ -361,7 +370,7 @@ func normalizeURL(raw string) string {
 
 func authFor(repoURL, token string) transport.AuthMethod {
 	if token != "" {
-		return &githttp.BasicAuth{Username: "x-access-token", Password: token}
+		return &githttp.BasicAuth{Username: TokenUsername(repoURL), Password: token}
 	}
 	if u, err := url.Parse(repoURL); err == nil && u.User != nil {
 		if pw, ok := u.User.Password(); ok {

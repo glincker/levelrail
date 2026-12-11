@@ -76,9 +76,6 @@ func (c *ComposeServiceRunner) now() time.Time {
 // RunComposeServiceBackup dumps app/service to targetID and records the attempt in the
 // compose run history. Every failure after the row exists finishes it as failed.
 func (c *ComposeServiceRunner) RunComposeServiceBackup(ctx context.Context, runID, app, service, engine, targetID string) error {
-	if err := checkDiskSpace(resolveWorkDir(c.Runner.WorkDir)); err != nil {
-		return err
-	}
 	startedAt := c.now()
 	sealer, sealErr := c.Runner.dumpSealer(ctx, targetID)
 	objectKey := ""
@@ -97,6 +94,9 @@ func (c *ComposeServiceRunner) RunComposeServiceBackup(ctx context.Context, runI
 		checksum string
 		runErr   = sealErr
 	)
+	if runErr == nil {
+		runErr = checkDiskSpace(resolveWorkDir(c.Runner.WorkDir))
+	}
 	if runErr == nil {
 		size, checksum, runErr = c.dump(ctx, app, service, engine, targetID, objectKey, sealer)
 	}

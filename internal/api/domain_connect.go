@@ -452,7 +452,7 @@ func (rt *Router) handleDomainConnectStatus(w http.ResponseWriter, r *http.Reque
 	if r.URL.Query().Get("kind") == domainconnect.KindPreview {
 		checkName = dcProbeLabel + "." + domain
 	}
-	chk := rt.runDomainCheck(ctx, checkName, rt.domainConnectServerIP(ctx), false)
+	chk := rt.runDomainCheck(ctx, checkName, rt.domainConnectServerIP(ctx))
 	out.DNSStatus = chk.Status
 	out.DNSOK = chk.Status == domainCheckStatusConnected
 	if out.DNSOK && rt.dcMarkVerified(domain) {

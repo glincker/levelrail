@@ -124,6 +124,10 @@ func writeProject(dir string, t catalog.Template) error {
 	if t.Manifest != nil {
 		for _, p := range t.Manifest.Env {
 			env[p.Key] = promptValue(p)
+			// Catalog compose refers to unsupplied required prompts by this name.
+			if p.Required && p.Default == "" && p.Generate == "" {
+				env["SERVICE_PROMPT_"+p.Key] = env[p.Key]
+			}
 		}
 	}
 	keys := make([]string, 0, len(env))
@@ -172,6 +176,9 @@ func promptValue(p catalog.EnvPrompt) string {
 			n = 32
 		}
 		return randomHex((n + 1) / 2)[:n]
+	case p.Secret:
+		// Some apps enforce password rules on first boot.
+		return "Smoke!Value-1234"
 	default:
 		return "smoke"
 	}

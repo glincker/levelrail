@@ -15,6 +15,7 @@ const (
 	StepPublicAddress  StepID = "public_address"
 	StepGitProvider    StepID = "git_provider"
 	StepFirstApp       StepID = "first_app"
+	StepAccess         StepID = "access"
 	StepFirstDatabase  StepID = "first_database"
 	StepConnectAgent   StepID = "connect_agent"
 	StepAppDomain      StepID = "app_domain"
@@ -50,6 +51,7 @@ const (
 	ReasonCertsPending = "certificates_pending"
 	ReasonACMEOff      = "acme_disabled"
 	ReasonManual       = "marked_done"
+	ReasonAccess       = "access_incomplete"
 )
 
 // Override values an operator can record.
@@ -74,12 +76,15 @@ type Input struct {
 	SignInApprover   bool
 	SecurityReviewed bool
 	DashboardURL     string
-	ServerAddress    string
-	BehindProxy      bool
-	ACMEEnabled      bool
-	GitConnected     bool
-	Apps             int
-	Databases        int
+	// AccessMode is how the operator said this server is reached, and AccessReady that its checks pass.
+	AccessMode    string
+	AccessReady   bool
+	ServerAddress string
+	BehindProxy   bool
+	ACMEEnabled   bool
+	GitConnected  bool
+	Apps          int
+	Databases     int
 	// AgentConnected means a live agent token has been used at least once.
 	AgentConnected       bool
 	Domains              []DomainTLS
@@ -146,13 +151,14 @@ type stepMeta struct {
 
 var catalog = []stepMeta{
 	{id: StepFirstApp, title: "Deploy your first app", minutes: 5, href: "/apps"},
+	{id: StepAccess, title: "Choose how this server is reached", minutes: 5, href: "/domains"},
 	{id: StepFirstDatabase, title: "Create your first database", optional: true, minutes: 3, href: "/databases"},
 	{id: StepConnectAgent, title: "Connect an AI agent", optional: true, minutes: 3, href: "/settings/agents"},
-	{id: StepAppDomain, title: "Put the app on your domain", minutes: 4, href: "/domains", needs: []StepID{StepFirstApp}},
+	{id: StepAppDomain, title: "Put the app on your domain", minutes: 4, href: "/domains", needs: []StepID{StepFirstApp, StepAccess}},
 	{id: StepTLS, title: "Get a valid TLS certificate", minutes: 2, href: "/settings/certificates", needs: []StepID{StepAppDomain}},
-	{id: StepPublicAddress, title: "Set the public dashboard address", minutes: 3, href: "/settings/general"},
+	{id: StepPublicAddress, title: "Set the public dashboard address", minutes: 3, href: "/settings/general", needs: []StepID{StepAccess}},
 	{id: StepGitProvider, title: "Connect a Git provider", optional: true, minutes: 3, href: "/settings/github-app"},
-	{id: StepDNS, title: "Connect a DNS provider or proxy", optional: true, minutes: 3, href: "/domains"},
+	{id: StepDNS, title: "Connect a DNS provider or proxy", optional: true, minutes: 3, href: "/domains", needs: []StepID{StepAccess}},
 	{id: StepSecureAdmin, title: "Secure the admin account", minutes: 2, href: "/settings/security"},
 	{id: StepSignInRecovery, title: "Set up a way back in", minutes: 3, href: "/settings/security"},
 	{id: StepSecurityReview, title: "Review your security defaults", minutes: 2, href: "/settings/security-runtime"},
@@ -213,6 +219,14 @@ func derive(id StepID, in Input) verdict {
 		return flag(in.Databases > 0)
 	case StepConnectAgent:
 		return flag(in.AgentConnected)
+	case StepAccess:
+		switch {
+		case in.AccessReady:
+			return verdict{state: StateDone}
+		case in.AccessMode != "":
+			return verdict{state: StateInProgress, reason: ReasonAccess}
+		}
+		return verdict{state: StateTodo}
 	case StepAppDomain:
 		return flag(len(in.Domains) > 0)
 	case StepDNS:
@@ -309,7 +323,9 @@ func Derive(in Input) Guide {
 	}
 	for i, m := range catalog {
 		for _, dep := range m.needs {
-			if byID[dep] != StateDone && byID[dep] != StateNotApplicable {
+			// The access choice is a prerequisite that can be skipped.
+			skipped := dep == StepAccess && byID[dep] == StateSkipped
+			if !skipped && byID[dep] != StateDone && byID[dep] != StateNotApplicable {
 				steps[i].BlockedBy = append(steps[i].BlockedBy, dep)
 			}
 		}

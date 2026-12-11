@@ -19,8 +19,8 @@ func mailMoxTemplate() Template {
 	base := Template{
 		ID:     "mail-mox",
 		Name:   "Mail server (mox, experimental)",
-		Slogan: "Experimental, needs APP_EXPERIMENTAL=mail. Self-hosted mail server: SMTP, IMAP, webmail and an admin API in one small container (MIT).",
-		Description: "Experimental. Needs APP_EXPERIMENTAL=mail on the control plane: without it this template is hidden and cannot be installed.\n" +
+		Slogan: "Experimental, needs the mail module. Self-hosted mail server: SMTP, IMAP, webmail and an admin API in one small container (MIT).",
+		Description: "Experimental. Needs the mail module, which is off by default: turn it on in Settings, Beta features. While off this template is hidden and cannot be installed.\n" +
 			"Install with the MAIL_FIRST_DOMAIN setting (templates install mail-mox --env MAIL_FIRST_DOMAIN=example.com). MAIL_HOSTNAME (the FQDN other servers connect to) defaults to mail. that domain and MAIL_ADMIN_EMAIL to postmaster@ that domain.\n" +
 			"Ports 25, 465, 587 and 993 are published on the host with a private bind by default. After install, open them with the CLI command mail ports open --confirm (or Open mail ports on the Mail page): that makes only those four ports public and allows them in the host firewall, then set up DNS. Webmail and the account UI are on port 8025 (private, no admin pages). The admin API and metrics are never published; never make them public.\n" +
 			"TLS: the first start makes a self-signed certificate (valid for localhost only, made by mox itself) so the server comes up with no manual steps. Replace it before sending real mail: put your certificate and key in the config volume and set MAIL_TLS_CERT_FILE and MAIL_TLS_KEY_FILE (paths under /mox/config, for example certs/cur.pem and certs/cur.key). Existing files at those paths are never overwritten. A changed certificate needs a container restart.\n" +
@@ -117,20 +117,24 @@ services:
         set -e
         cd /mox
         mkdir -p config data
-        [ -n "$MAIL_FIRST_DOMAIN" ] || { echo "mail template: the mail domain is not set. Install with: levelrail-cli templates install mail-mox --env MAIL_FIRST_DOMAIN=example.com (or fill in Mail domain in the dashboard install form)" >&2; exit 1; }
-        : "${MAIL_HOSTNAME:=mail.$MAIL_FIRST_DOMAIN}" "${MAIL_TLS_CERT_FILE:=certs/selfsigned.pem}" "${MAIL_TLS_KEY_FILE:=certs/selfsigned.key}" "${MAIL_SMARTHOST_PORT:=587}"
-        have_c=0; have_k=0; [ -f "config/$MAIL_TLS_CERT_FILE" ] && have_c=1; [ -f "config/$MAIL_TLS_KEY_FILE" ] && have_k=1
-        if [ "$have_c$have_k" = 00 ] && [ "$MAIL_TLS_CERT_FILE" = certs/selfsigned.pem ] && [ "$MAIL_TLS_KEY_FILE" = certs/selfsigned.key ]; then
+        # A deploy that skips the install form leaves unset settings as literal $$-brace text
+        for v in MAIL_FIRST_DOMAIN MAIL_HOSTNAME MAIL_ADMIN_EMAIL MAIL_TLS_CERT_FILE MAIL_TLS_KEY_FILE MAIL_SMARTHOST_HOST MAIL_SMARTHOST_PORT MAIL_SMARTHOST_USER MAIL_SMARTHOST_PASSWORD; do
+          case "$$(printenv "$$v")" in '$$''{'*) unset "$$v" ;; esac
+        done
+        [ -n "$$MAIL_FIRST_DOMAIN" ] || { echo "mail template: the mail domain is not set. Install with: levelrail-cli templates install mail-mox --env MAIL_FIRST_DOMAIN=example.com (or fill in Mail domain in the dashboard install form)" >&2; exit 1; }
+        : "$${MAIL_HOSTNAME:=mail.$$MAIL_FIRST_DOMAIN}" "$${MAIL_TLS_CERT_FILE:=certs/selfsigned.pem}" "$${MAIL_TLS_KEY_FILE:=certs/selfsigned.key}" "$${MAIL_SMARTHOST_PORT:=587}"
+        have_c=0; have_k=0; [ -f "config/$$MAIL_TLS_CERT_FILE" ] && have_c=1; [ -f "config/$$MAIL_TLS_KEY_FILE" ] && have_k=1
+        if [ "$$have_c$$have_k" = 00 ] && [ "$$MAIL_TLS_CERT_FILE" = certs/selfsigned.pem ] && [ "$$MAIL_TLS_KEY_FILE" = certs/selfsigned.key ]; then
           rm -rf /tmp/cert; mox localserve -initonly -dir /tmp/cert >/dev/null 2>&1 || { echo "mail template: could not make a self-signed certificate, put your certificate and key in the config volume and set MAIL_TLS_CERT_FILE and MAIL_TLS_KEY_FILE" >&2; exit 1; }
-          mkdir -p config/certs; cp /tmp/cert/localhost.crt "config/$MAIL_TLS_CERT_FILE"; cp /tmp/cert/localhost.key "config/$MAIL_TLS_KEY_FILE"
-          chmod 640 "config/$MAIL_TLS_KEY_FILE"; touch config/certs/.selfsigned; rm -rf /tmp/cert
+          mkdir -p config/certs; cp /tmp/cert/localhost.crt "config/$$MAIL_TLS_CERT_FILE"; cp /tmp/cert/localhost.key "config/$$MAIL_TLS_KEY_FILE"
+          chmod 640 "config/$$MAIL_TLS_KEY_FILE"; touch config/certs/.selfsigned; rm -rf /tmp/cert
         fi
-        if [ ! -f "config/$MAIL_TLS_CERT_FILE" ] || [ ! -f "config/$MAIL_TLS_KEY_FILE" ]; then echo "mail template: the certificate or key file is missing from the config volume ($MAIL_TLS_CERT_FILE, $MAIL_TLS_KEY_FILE under /mox/config). Add both files or clear both settings, then restart." >&2; exit 1; fi
-        : "${MAIL_ADMIN_EMAIL:=postmaster@$MAIL_FIRST_DOMAIN}"
+        if [ ! -f "config/$$MAIL_TLS_CERT_FILE" ] || [ ! -f "config/$$MAIL_TLS_KEY_FILE" ]; then echo "mail template: the certificate or key file is missing from the config volume ($$MAIL_TLS_CERT_FILE, $$MAIL_TLS_KEY_FILE under /mox/config). Add both files or clear both settings, then restart." >&2; exit 1; fi
+        : "$${MAIL_ADMIN_EMAIL:=postmaster@$$MAIL_FIRST_DOMAIN}"
         if [ ! -f config/.initialized ]; then
           if [ -e config/mox.conf ] || [ -e config/domains.conf ] || [ -e config/adminpasswd ]; then echo "mail template: mox config exists but was never initialised, refusing to overwrite" >&2; exit 1; fi
           rm -rf /tmp/init; mkdir /tmp/init; cd /tmp/init
-          mox quickstart -skipdial -hostname $MAIL_HOSTNAME $MAIL_ADMIN_EMAIL 1000 </dev/null >/tmp/init/quickstart.out 2>&1 || { tail -n 20 /tmp/init/quickstart.out >&2; exit 1; }
+          mox quickstart -skipdial -hostname $$MAIL_HOSTNAME $$MAIL_ADMIN_EMAIL 1000 </dev/null >/tmp/init/quickstart.out 2>&1 || { tail -n 20 /tmp/init/quickstart.out >&2; exit 1; }
           cp -a config/. /mox/config/
           cp -a data/. /mox/data/
           cp /mox/config/mox.conf /mox/config/mox.conf.quickstart
@@ -138,26 +142,26 @@ services:
           cd /mox
         fi
         {
-          if [ -n "$MAIL_SMARTHOST_HOST" ]; then
-            if [ "$MAIL_SMARTHOST_PORT" = 465 ]; then mode=Submissions; else mode=Submission; fi
-            printf 'Transports:\n  relay1:\n    %s:\n      Host: %s\n      Port: %s\n' $mode $MAIL_SMARTHOST_HOST $MAIL_SMARTHOST_PORT
-            if [ -n "$MAIL_SMARTHOST_USER" ]; then
-              printf '      Auth:\n        Username: %s\n        Password: "%s"\n' $MAIL_SMARTHOST_USER "$MAIL_SMARTHOST_PASSWORD"
+          if [ -n "$$MAIL_SMARTHOST_HOST" ]; then
+            if [ "$$MAIL_SMARTHOST_PORT" = 465 ]; then mode=Submissions; else mode=Submission; fi
+            printf 'Transports:\n  relay1:\n    %s:\n      Host: %s\n      Port: %s\n' $$mode $$MAIL_SMARTHOST_HOST $$MAIL_SMARTHOST_PORT
+            if [ -n "$$MAIL_SMARTHOST_USER" ]; then
+              printf '      Auth:\n        Username: %s\n        Password: "%s"\n' $$MAIL_SMARTHOST_USER "$$MAIL_SMARTHOST_PASSWORD"
             fi
           fi
           printf 'Listeners:\n  admin:\n    IPs:\n      - 0.0.0.0\n    Hostname: localhost\n    AdminHTTP:\n      Enabled: true\n      Port: 8080\n    MetricsHTTP:\n      Enabled: true\n      Port: 8010\n'
           printf '  web:\n    IPs:\n      - 0.0.0.0\n    Hostname: localhost\n    AccountHTTP:\n      Enabled: true\n      Port: 8081\n    WebmailHTTP:\n      Enabled: true\n      Port: 8081\n    WebAPIHTTP:\n      Enabled: true\n      Port: 8081\n'
           printf '  public:\n    IPs:\n      - 0.0.0.0\n    TLS:\n'
-          printf '      KeyCerts:\n        -\n          CertFile: %s\n          KeyFile: %s\n' $MAIL_TLS_CERT_FILE $MAIL_TLS_KEY_FILE
+          printf '      KeyCerts:\n        -\n          CertFile: %s\n          KeyFile: %s\n' $$MAIL_TLS_CERT_FILE $$MAIL_TLS_KEY_FILE
           printf '    SMTP:\n      Enabled: true\n    Submission:\n      Enabled: true\n    Submissions:\n      Enabled: true\n    IMAPS:\n      Enabled: true\n    AutoconfigHTTPS:\n      Enabled: true\n    MTASTSHTTPS:\n      Enabled: true\n'
-        } | awk '{ match($0, /^ */); s = ""; for (i = 0; i < RLENGTH / 2; i++) s = s "\t"; print s substr($0, RLENGTH + 1) }' > /tmp/mox.gen
+        } | awk '{ match($$0, /^ */); s = ""; for (i = 0; i < RLENGTH / 2; i++) s = s "\t"; print s substr($$0, RLENGTH + 1) }' > /tmp/mox.gen
         # Keep quickstart's own keys (paths, Postmaster, TLS reports); only listeners, ACME and transports are ours
-        awk '/^[A-Za-z]/ { p = ($1 != "ACME:" && $1 != "Listeners:") } /^[ \t]*#/ { next } p' config/mox.conf.quickstart | sed 's/^LogLevel:.*/LogLevel: info/' > config/mox.conf
+        awk '/^[A-Za-z]/ { p = ($$1 != "ACME:" && $$1 != "Listeners:") } /^[ \t]*#/ { next } p' config/mox.conf.quickstart | sed 's/^LogLevel:.*/LogLevel: info/' > config/mox.conf
         cat /tmp/mox.gen >> config/mox.conf
-        if [ -n "$MAIL_SMARTHOST_HOST" ] && ! grep -q '^Routes:' config/domains.conf; then
+        if [ -n "$$MAIL_SMARTHOST_HOST" ] && ! grep -q '^Routes:' config/domains.conf; then
           printf 'Routes:\n\t-\n\t\tTransport: relay1\n' >> config/domains.conf
         fi
-        printf '%s' "$MAIL_ADMIN_PASSWORD" | mox setadminpassword
+        printf '%s' "$$MAIL_ADMIN_PASSWORD" | mox setadminpassword
         find /mox/config /mox/data -maxdepth 0 -user 1000 | grep -q . || chown -R 1000:1000 /mox/config /mox/data
         chown 1000:1000 config/mox.conf config/adminpasswd config/domains.conf
         chmod 640 config/mox.conf

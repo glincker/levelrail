@@ -90,6 +90,7 @@ import (
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/nodeinsight"
 	"github.com/glincker/levelrail/internal/nodescale"
+	"github.com/glincker/levelrail/internal/reconcile/cloudflaretunnel"
 	"github.com/glincker/levelrail/internal/repolayout"
 	"github.com/glincker/levelrail/internal/repolist"
 	"github.com/glincker/levelrail/internal/rollbackref"
@@ -500,6 +501,11 @@ type Router struct {
 	webhookIPRateLimit *apiRateLimiter
 	// webhookGate caps inbound webhook handlers in flight across all senders (webhook_gate.go).
 	webhookGate webhookGate
+	// emailAttachMu keeps attaching a provider apart from changing or deleting one.
+	emailAttachMu     sync.Mutex
+	appEmailTestOnce  sync.Once
+	appEmailTestLimit *apiRateLimiter
+
 	// tokenRedeemRateLimit throttles the unauthenticated token-redeeming
 	// routes (reset-password, invite accept) per client IP. nil means unthrottled.
 	tokenRedeemRateLimit *apiRateLimiter
@@ -775,32 +781,35 @@ type Router struct {
 	gitSourceFetch               gitSourceFetchFunc                                    // git-source fetcher for handleGitPushWebhook; always non-nil, defaulted to gitCheckoutWithToken in NewRouter, overridable in this package's own tests, the same "seam, not an interface" shape fetch/listBranches above already use
 	githubAppPublicProbe         func(ctx context.Context, apiBase, slug string) *bool // nil: real GitHub probe; tests inject
 	appVisibility                appVisibilityCache
-	githubApp                    GitHubAppStore                                             // always set, same "core Store interface" shape as backupTargets/certs above: the connection row/its absence is always queryable, no secrets configuration needed just to read status
-	security                     SecurityStore                                              // always set, security center policy, alerts and token hygiene
-	sec                          *securityState                                             // always set
-	repoLayoutSource             repoLayoutSourceFunc                                       // nil uses defaultRepoLayoutSource; tests serve a fake tree
-	repoPreview                  repoPreviewState                                           // lazily built repository preview builder
-	gitCommits                   *gitCommitsCache                                           // brief provider-side cache for the deploy sheet's commits list
-	gitConn                      gitConnectionStore                                         // nil is valid: provider connection health is then not recorded
-	gitRel                       gitReliabilityStore                                        // nil is valid: webhook registration and poll bookkeeping are then not recorded
-	retryRegistryNext            map[string]time.Time                                       // guarded by gitEnqueueMu: when the last automatic retry per registry host is due
-	gitEnqueueMu                 sync.Mutex                                                 // serializes the dedupe check and enqueue of a git head, so a webhook and the poller never both queue one commit
-	lostImageNoted               sync.Map                                                   // app and image refs already given a not-rebuilt event this process
-	gitOAuthLocks                gitOAuthLocks                                              // per-provider mutexes serializing OAuth token refresh
-	repoCache                    *repolist.Cache                                            // always set: per-connection repository list cache behind every git repo picker
-	backupProtection             BackupProtection                                           // nil is valid: backup health, drill, policy and restore-to routes return 501
-	backupProtectionStore        BackupProtectionStore                                      // nil is valid, same as backupProtection above
-	cutover                      cutoverService                                             // in-memory cutover workers, zero value is ready
-	takeover                     takeoverService                                            // port takeover test seams, zero value is ready
-	githubAppSecrets             GitHubAppSecrets                                           // nil is valid: every github-app route that needs it (register/start, callback, installed, repos, branches) returns 501, same shape as backupSecrets above
-	githubAppClient              GitHubAppClient                                            // always set (NewRouter defaults it to a real *githubapp.Client, which needs no configuration to construct), overridable in this package's own tests the same way fetch is
-	githubAppState               *pendingState                                              // always set (NewRouter constructs one unconditionally); purely in-memory bookkeeping, see pendingState's own doc comment
-	githubAppManifestConfig      githubapp.ManifestConfig                                   // always set, defaulted to githubapp.DefaultManifestConfig() in NewRouter, overridable via WithGitHubAppManifestConfig: the permissions/events a fresh App registration requests
-	gitConns                     GitConnectionsStore                                        // always set: GitLab, Bitbucket and Gitea connections, many per provider
-	tokenState                   tokenStateBook                                             // reminder levels and pending rotation revocations
-	gitConnSecrets               GitConnSecrets                                             // nil is valid: every git connection route that needs it returns 501
-	gitConnState                 *pendingState                                              // always set; in-memory OAuth CSRF state carrying the connection id of each attempt
-	gitAccountTried              sync.Map                                                   // connection ids whose account lookup was already attempted this process
+	githubApp                    GitHubAppStore           // always set, same "core Store interface" shape as backupTargets/certs above: the connection row/its absence is always queryable, no secrets configuration needed just to read status
+	security                     SecurityStore            // always set, security center policy, alerts and token hygiene
+	sec                          *securityState           // always set
+	prFiles                      prFilesFunc              // nil asks the forge; tests serve a fake list
+	repoLayoutSource             repoLayoutSourceFunc     // nil uses defaultRepoLayoutSource; tests serve a fake tree
+	repoPreview                  repoPreviewState         // lazily built repository preview builder
+	gitCommits                   *gitCommitsCache         // brief provider-side cache for the deploy sheet's commits list
+	gitConn                      gitConnectionStore       // nil is valid: provider connection health is then not recorded
+	gitRel                       gitReliabilityStore      // nil is valid: webhook registration and poll bookkeeping are then not recorded
+	retryRegistryNext            map[string]time.Time     // guarded by gitEnqueueMu: when the last automatic retry per registry host is due
+	gitEnqueueMu                 sync.Mutex               // serializes the dedupe check and enqueue of a git head, so a webhook and the poller never both queue one commit
+	lostImageNoted               sync.Map                 // app and image refs already given a not-rebuilt event this process
+	gitOAuthLocks                gitOAuthLocks            // per-provider mutexes serializing OAuth token refresh
+	repoCache                    *repolist.Cache          // always set: per-connection repository list cache behind every git repo picker
+	backupProtection             BackupProtection         // nil is valid: backup health, drill, policy and restore-to routes return 501
+	backupProtectionStore        BackupProtectionStore    // nil is valid, same as backupProtection above
+	cutover                      cutoverService           // in-memory cutover workers, zero value is ready
+	takeover                     takeoverService          // port takeover test seams, zero value is ready
+	githubAppSecrets             GitHubAppSecrets         // nil is valid: every github-app route that needs it (register/start, callback, installed, repos, branches) returns 501, same shape as backupSecrets above
+	githubAppClient              GitHubAppClient          // always set (NewRouter defaults it to a real *githubapp.Client, which needs no configuration to construct), overridable in this package's own tests the same way fetch is
+	githubAppState               *pendingState            // always set (NewRouter constructs one unconditionally); purely in-memory bookkeeping, see pendingState's own doc comment
+	githubAppManifestConfig      githubapp.ManifestConfig // always set, defaulted to githubapp.DefaultManifestConfig() in NewRouter, overridable via WithGitHubAppManifestConfig: the permissions/events a fresh App registration requests
+	gitConns                     GitConnectionsStore      // always set: GitLab, Bitbucket and Gitea connections, many per provider
+	tokenState                   tokenStateBook           // reminder levels and pending rotation revocations
+	gitConnSecrets               GitConnSecrets           // nil is valid: every git connection route that needs it returns 501
+	gitConnState                 *pendingState            // always set; in-memory OAuth CSRF state carrying the connection id of each attempt
+	gitAccountTried              sync.Map                 // connection ids whose account lookup was already attempted this process
+	githubUser                   GitHubUserClient
+	githubDeviceFlows            githubDeviceFlows
 	gitlabAppClient              GitLabAppClient                                            // always set (NewRouter defaults it to a real *gitlabapp.Client), overridable in this package's own tests
 	oauthSettings                OAuthSettingsStore                                         // always set, same "core Store interface" shape as ingressSettings above: both provider rows always exist (migrations/0035's own seeded rows)
 	oauthIdentities              OAuthIdentityStore                                         // always set, same shape as oauthSettings above
@@ -860,6 +869,7 @@ type Router struct {
 	sessionLinkTokens            SessionLinkTokenStore                                      // always set, same shape as passwordResetTokens above
 	forgotPasswordByIP           *loginLimiter                                              // per-IP forgot-password budget, distinct from logins above
 	forgotPasswordByEmail        *loginLimiter                                              // per-(IP,email) forgot-password budget; both this and forgotPasswordByIP must allow a request
+	loginLinks                   LoginLinkStore                                             // nil when the store lacks it: login links then read as off
 	auditLog                     AuditStore                                                 // always set, same "core Store interface" shape as backupTargets/certs above: requireAbility's audit hook (auth.go) writes through this on every request, GET /api/v1/audit-log (audit.go) reads through it
 	scheduledTasks               ScheduledTaskStore                                         // always set, same "core Store interface" shape as backupTargets above: CRUD on a scheduled task needs no runner configuration, only actually running one does
 	idempotency                  IdempotencyStore                                           // nil when the store lacks it: Idempotency-Key is then ignored
@@ -1081,6 +1091,8 @@ type Router struct {
 	dnsCredCache dnsCredentialCache
 	// secretRefCache holds the last scheduled secret reference check.
 	secretRefCache secretRefHealthCache
+
+	tunnelRoutes cloudflaretunnel.RouteReader
 }
 
 // NewRouter builds a Router. logger defaults to slog.Default() if nil.
@@ -1187,6 +1199,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		security:                    s,
 		sec:                         newSecurityState(),
 		githubAppClient:             githubapp.NewClient(),
+		githubUser:                  githubapp.NewClient(),
 		githubAppState:              newPendingState(),
 		githubAppManifestConfig:     githubapp.DefaultManifestConfig(),
 		gitConns:                    s,
@@ -1329,6 +1342,10 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	rt.sessions = newSessionStore(rt.sessionTTL)
 	if ps, ok := any(s).(PinnedSessionStore); ok {
 		rt.sessions.db = ps
+	}
+	if ls, ok := any(s).(LoginLinkStore); ok {
+		rt.loginLinks = ls
+		rt.sessions.onRevokeAll = func(userID string) { rt.revokeLoginLinks(context.Background(), userID) }
 	}
 	rt.attachAuthEngine(s)
 	rt.attachSSO(s)

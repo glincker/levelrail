@@ -15,7 +15,7 @@ your CI: build image, push to registry  ->  levelrail-cli apps deploy --image  -
 ## The three steps
 
 1. **Install the CLI** in the job, or call the [API](/api-reference) directly. The installer is `sh install-cli.sh` (download and verify it first, see [Installing](/installing)). Set `LEVELRAIL_CLI_INSTALL_DIR` to a directory you can write to (the default is `/usr/local/bin` for root and `~/.local/bin` otherwise) and `LEVELRAIL_VERSION=vX.Y.Z` to pin a release.
-2. **Authenticate with environment variables only.** `LEVELRAIL_API_URL` is your control plane URL and `LEVELRAIL_TOKEN` is an API token with at least the `deploy` ability. `LEVELRAIL_PROFILE` picks a saved profile and is not needed in CI. The CLI also reads `CI=true` (or `LEVELRAIL_CI=true`) and then never prompts, and it does so by itself when stdin or stdout is not a terminal.
+2. **Authenticate with environment variables only.** `LEVELRAIL_API_URL` is your control plane URL and `LEVELRAIL_TOKEN` is an API token with the `read` and `deploy` abilities. `LEVELRAIL_PROFILE` picks a saved profile and is not needed in CI. The CLI also reads `CI=true` (or `LEVELRAIL_CI=true`) and then never prompts, and it does so by itself when stdin or stdout is not a terminal.
 3. **Deploy by image, then wait.** `apps deploy` returns as soon as the deploy is accepted. `apps wait` is what tells you whether the rollout worked.
 
 ```bash
@@ -116,7 +116,7 @@ curl -fsS -X POST "$LEVELRAIL_API_URL/api/v1/apps/my-app/deploys" \
 ```
 
 - `image` takes `name:tag`, `name@sha256:digest` or `name:tag@sha256:digest`. Pin by digest so a re-pushed tag can never change what runs.
-- The token needs the `deploy` ability on the app, the same as the CLI. An OIDC exchange token from GitHub, GitLab or CircleCI works here too.
+- The token needs the `read` (to poll the result) and `deploy` abilities on the app, the same as the CLI. An OIDC exchange token from GitHub, GitLab or CircleCI works here too.
 - The `Idempotency-Key` makes a retried hook apply once: a repeat with the same key and body within 24 hours replays the first response, and the same key with a different body is refused.
 - Deploy freezes, protected environment approvals (add `"confirm": true`), deploy policies and rate limits apply exactly as they do to any other deploy, and the call is recorded in the audit log.
 - A `202` means accepted. Poll `GET /api/v1/apps/my-app/deploy-attempts`, or run `levelrail-cli apps wait my-app`, to learn whether it became healthy.
@@ -276,7 +276,7 @@ Keep the secrets in your agent environment hook, a secrets manager plugin, or **
 | Exit 4, `401` from `apps ci token` | The identity token was refused: its issuer is not on a trust of this app, its audience is not the dashboard URL, it expired, or the key fetch failed. |
 | Exit 4, `403` from `apps ci token` | No trust matches the project, ref or environment (or the GitLab ref is not protected while the trust requires it). Check `apps ci trust list`. |
 | Exit 4, `401` | The token is missing, wrong, revoked or expired. Check `LEVELRAIL_TOKEN` reaches the step (masked or protected variables are not exposed to unprotected branches). |
-| Exit 4, `403` | The token lacks the `deploy` ability for this app, or an IAM policy denies it. Create it with `--preset deployer`. |
+| Exit 4, `403` | The token lacks the `read` or `deploy` ability for this app, or an IAM policy denies it. Create it with `--preset deployer`. |
 | Exit 4, `409` on deploy | The app is in a protected environment. Add `--confirm` to `apps deploy`. |
 | Exit 4, `429` | Rate limited. The CLI already retries with the idempotency key; raise `LEVELRAIL_RETRY_MAX` or `LEVELRAIL_RETRY_MAX_WAIT` if it runs out. |
 | Exit 3 | The runner cannot reach `LEVELRAIL_API_URL`. Check DNS, firewall and the URL. |

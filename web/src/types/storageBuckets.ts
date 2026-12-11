@@ -1,3 +1,11 @@
+export type BucketState = 'pending' | 'ready' | 'failed' | 'deleting'
+
+export interface ObjectStorageSettings {
+  enabled: boolean
+  status: 'running' | 'stopped' | 'error'
+  message?: string
+}
+
 export interface BucketAppRef {
   app_name: string
   env_prefix: string
@@ -17,6 +25,9 @@ export interface StorageBucket {
   created_at: string
   apps: BucketAppRef[]
   env_keys?: string[]
+  builtin?: boolean
+  state?: BucketState
+  state_reason?: string
 }
 
 export interface CreateStorageBucketRequest {

@@ -73,6 +73,8 @@ export function createResources(op: Bind) {
       createDeployLogShare: op("handleCreateDeployLogShare"),
       /** Delete Deploy Policy Requires `root`. DELETE /api/v1/deploy-policies/{scope}/{id} */
       deleteDeployPolicy: op("handleDeleteDeployPolicy"),
+      /** Suggests the next release to try. Requires `read`. GET /api/v1/apps/{name}/deploys/bisect */
+      deployBisect: op("handleDeployBisect"),
       /** Rebuilds the app from the local source cache without contacting the git host, so a deploy still works durin... Requires `deploy`. POST /api/v1/apps/{name}/deploys/from-cache */
       deployFromCache: op("handleDeployFromCache"),
       /** Lists an app's past deploys, newest first, with their outcome. Requires `read`. GET /api/v1/apps/{name}/deploys */
@@ -233,8 +235,12 @@ export function createResources(op: Bind) {
       approveRepair: op("handleApproveRepair"),
       /** Apps Sleep Overview Requires `read`. GET /api/v1/apps/sleep/overview */
       appsSleepOverview: op("handleAppsSleepOverview"),
+      /** Attaches a sending provider so the app receives SMTP_* env vars. Requires `root`. PUT /api/v1/apps/{name}/email */
+      attachAppEmail: op("handleAttachAppEmail"),
       /** Values are stored with the same envelope encryption as app secrets; an app's own literal env var still wins... Requires `write:sensitive`. POST /api/v1/apps/{name}/integrations */
       attachAppIntegration: op("handleAttachAppIntegration"),
+      /** Attaches a model to an app with its own key. Requires `write:sensitive`. POST /api/v1/apps/{name}/models */
+      attachAppModel: op("handleAttachAppModel"),
       /** Attach App Tag Requires `write`. POST /api/v1/apps/{name}/tags */
       attachAppTag: op("handleAttachAppTag"),
       /** Autoscale History Requires `read`. GET /api/v1/apps/{name}/autoscale/history */
@@ -259,6 +265,8 @@ export function createResources(op: Bind) {
       capturePreview: op("handleCapturePreview"),
       /** Check App Exposure Requires `read`. POST /api/v1/apps/{name}/exposure/check */
       checkAppExposure: op("handleCheckAppExposure"),
+      /** Mount the app's shares on its node now and record whether each one works. Requires `write:sensitive`. POST /api/v1/apps/{name}/shares/check */
+      checkAppShares: op("handleCheckAppShares"),
       /** Ask the registry for the current base image digests now. Requires `deploy`. POST /api/v1/apps/{name}/base-image/check */
       checkBaseImage: op("handleCheckBaseImage"),
       /** Domain DNS check (domain_check.go): the guidance layer on top of domain connection, so DomainEditor can sho... Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/check */
@@ -463,8 +471,12 @@ export function createResources(op: Bind) {
       deployComposeSource: op("handleDeployComposeSource"),
       /** Multi-service fan-out (handleDeploySpec's own doc comment, apps_multi.go): one app.yaml's services: map, bu... Requires `deploy`. POST /api/v1/apps/{name}/deploy-spec */
       deploySpec: op("handleDeploySpec"),
+      /** Removes the provider; no credential was copied to the app. Requires `root`. DELETE /api/v1/apps/{name}/email */
+      detachAppEmail: op("handleDetachAppEmail"),
       /** Detach removes the attachment and its stored field values together, so no orphaned secrets remain. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/integrations/{id} */
       detachAppIntegration: op("handleDetachAppIntegration"),
+      /** Detaches a model from an app and revokes its key. Requires `write`. DELETE /api/v1/apps/{name}/models/{model} */
+      detachAppModel: op("handleDetachAppModel"),
       /** Detach App Tag Requires `write`. DELETE /api/v1/apps/{name}/tags/{id} */
       detachAppTag: op("handleDetachAppTag"),
       /** Detect Git Source Build Requires `deploy`. POST /api/v1/apps/{name}/git-source/detect */
@@ -553,6 +565,8 @@ export function createResources(op: Bind) {
       getAppEdge: op("handleGetAppEdge"),
       /** Outbound allowlist per app: AbilityWriteSensitive, it changes the exfiltration surface. Requires `read`. GET /api/v1/apps/{name}/egress-policy */
       getAppEgressPolicy: op("handleGetAppEgressPolicy"),
+      /** Shows the sending provider attached to an app. Requires `read`. GET /api/v1/apps/{name}/email */
+      getAppEmail: op("handleGetAppEmail"),
       /** Get App Environment Domains Requires `read`. GET /api/v1/apps/{name}/environment-domains */
       getAppEnvironmentDomains: op("handleGetAppEnvironmentDomains"),
       /** Get App Expiry Requires `read`. GET /api/v1/apps/{name}/expiry */
@@ -829,12 +843,16 @@ export function createResources(op: Bind) {
       listAppFiles: op("handleListAppFiles"),
       /** List App Integrations Requires `read`. GET /api/v1/apps/{name}/integrations */
       listAppIntegrations: op("handleListAppIntegrations"),
+      /** Lists the models attached to an app. Requires `read`. GET /api/v1/apps/{name}/models */
+      listAppModels: op("handleListAppModels"),
       /** Lists the env var names app keeps out of previews, never values. Requires `read`. GET /api/v1/apps/{name}/preview-env-exclude */
       listAppPreviewEnvExcludes: op("handleListAppPreviewEnvExcludes"),
       /** Read-only list of the app's release snapshots (app_releases.go), newest first, plus its current binding. Requires `read`. GET /api/v1/apps/{name}/releases */
       listAppReleases: op("handleListAppReleases"),
       /** Returns recent schedule evaluations, newest first, including skipped freeze windows. Requires `read`. GET /api/v1/apps/{name}/schedule/history */
       listAppScheduleHistory: op("handleListAppScheduleHistory"),
+      /** Network shares attached to an app (app_shares.go), with the last mount status. Requires `read`. GET /api/v1/apps/{name}/shares */
+      listAppShares: op("handleListAppShares"),
       /** Streams (app_streams.go): raw TCP port forwards, host port to one container port, proxied by Caddy's layer4... Requires `read`. GET /api/v1/apps/{name}/streams */
       listAppStreams: op("handleListAppStreams"),
       /** List App Tags Requires `read`. GET /api/v1/apps/{name}/tags */
@@ -1227,6 +1245,8 @@ export function createResources(op: Bind) {
       setAppRestartSchedule: op("handleSetAppRestartSchedule"),
       /** Sets or replaces the app's redeploy schedule: recurring (cron) or one-time (run_at). Requires `write:sensitive`. PUT /api/v1/apps/{name}/schedule */
       setAppSchedule: op("handleSetAppSchedule"),
+      /** Replace the app's attached shares. Requires `write:sensitive`. PUT /api/v1/apps/{name}/shares */
+      setAppShares: op("handleSetAppShares"),
       /** Enables sleeping after idle_minutes without requests, or disables it with 0 (waking the app first if it is... Requires `deploy`. PUT /api/v1/apps/{name}/sleep */
       setAppSleep: op("handleSetAppSleep"),
       /** Object-storage attachment per app: AbilityWriteSensitive, it decides which bucket credentials the container... Requires `write:sensitive`. PUT /api/v1/apps/{name}/storage */
@@ -1401,6 +1421,8 @@ export function createResources(op: Bind) {
       teardownPreviewEnvironment: op("handleTeardownPreviewEnvironment"),
       /** Test App DNS Provider Requires `write:sensitive`. POST /api/v1/apps/{name}/dns-provider/test */
       testAppDNSProvider: op("handleTestAppDNSProvider"),
+      /** Sends one message over the same SMTP connection the app receives. Requires `root`. POST /api/v1/apps/{name}/email/test */
+      testAppEmail: op("handleTestAppEmail"),
       /** Test Static Routes Requires `read`. POST /api/v1/apps/{name}/static-routes/test */
       testStaticRoutes: op("handleTestStaticRoutes"),
       /** Trigger Build Requires `deploy`. POST /api/v1/apps/{name}/builds */

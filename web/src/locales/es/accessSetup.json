@@ -1,0 +1,122 @@
+{
+  "title": "Cómo se accede a este servidor",
+  "choose": "Usar esta vía",
+  "readOnly": "Solo un administrador puede cambiarlo.",
+  "records": "Registros DNS que crear",
+  "mode": {
+    "ip": {
+      "name": "IP del servidor",
+      "none": "No se detectó una dirección pública",
+      "help": "Accede al servidor por su dirección pública. Sirve para probar, no para navegadores ni inicio de sesión.",
+      "check": "Revisar dirección"
+    },
+    "domain": {
+      "name": "Tu dominio con DNS",
+      "none": "Sin dominio elegido",
+      "help": "Apunta los registros DNS a este servidor y emitirá los certificados."
+    },
+    "tunnel": {
+      "name": "Túnel de Cloudflare",
+      "none": "Sin configurar",
+      "help": "No hace falta abrir puertos: Cloudflare reenvía el tráfico a través de un conector en este servidor."
+    }
+  },
+  "state": {
+    "ready": "Listo",
+    "incomplete": "Falta configurar",
+    "not_set_up": "Sin configurar"
+  },
+  "inUse": {
+    "chosen": "En uso",
+    "detected": "En uso (detectado)"
+  },
+  "checkState": {
+    "ok": "Correcto",
+    "missing": "Pendiente",
+    "warn": "Aviso"
+  },
+  "check": {
+    "public_ip": {
+      "label": "Dirección pública",
+      "missing": "No se detectó una IP pública. Indícala arriba."
+    },
+    "encryption": {
+      "label": "Inicio de sesión cifrado",
+      "warn": "Una dirección IP no puede obtener un certificado público, así que los navegadores no confían en el panel.",
+      "domain": "Usar un dominio",
+      "tunnel": "Usar un túnel"
+    },
+    "domain": {
+      "label": "Dominio",
+      "missing": "No hay dominio elegido. Escribe el dominio en el que debe responder este servidor.",
+      "save": "Guardar dominio",
+      "placeholder": "apps.example.com"
+    },
+    "dns": {
+      "label": "Registros DNS",
+      "ok": "{{domain}} apunta a este servidor",
+      "missing": "{{domain}} aún no apunta a este servidor. Crea los registros de abajo.",
+      "recheck": "Comprobar otra vez"
+    },
+    "primary_domain": {
+      "label": "Dominio principal",
+      "missing": "No está puesto en {{domain}}",
+      "fix": "Poner como principal"
+    },
+    "dashboard_url": {
+      "label": "URL del panel",
+      "fix": "Usar esta dirección",
+      "open": "Abrir {{host}} para configurarla"
+    },
+    "tunnel_enabled": {
+      "label": "Túnel de Cloudflare",
+      "ok": "Configurado",
+      "missing": "Sin configurar. Añade el token del conector.",
+      "fix": "Configurar túnel"
+    },
+    "connector": {
+      "label": "Conector",
+      "ok": "En ejecución",
+      "missing": "El conector no está listo.",
+      "fix": "Ver registro del conector"
+    },
+    "public_hostname": {
+      "label": "Nombre de host público",
+      "warn": "Aún no se ha visto un nombre de host público. En Cloudflare, añade uno que apunte a host.docker.internal.",
+      "hidden": "Visible solo para administradores.",
+      "fix": "Ajustes del túnel"
+    }
+  },
+  "field": {
+    "dashboard_url": "URL del panel",
+    "primary_domain": "Dominio principal",
+    "apps_base_domain": "Dominio para apps nuevas"
+  },
+  "suggestion": {
+    "title": "Se detectaron mejores ajustes de dominio",
+    "noted": "Sobre tus ajustes de dominio",
+    "apply": "Aplicar",
+    "dismiss": "Descartar",
+    "unset": "sin definir",
+    "to": "cambia a"
+  },
+  "why": {
+    "signedInTunnel": "Has iniciado sesión en el panel en este host a través del túnel de Cloudflare.",
+    "signedIn": "Has iniciado sesión en el panel en este host.",
+    "tunnelRoute": "El túnel de Cloudflare dirige este nombre de host a este servidor y ninguna app lo usa.",
+    "appsShare_one": "{{count}} apps ya usan nombres bajo este dominio, así que las nuevas también tendrían uno.",
+    "appsShare_many": "{{count}} apps ya usan nombres bajo este dominio, así que las nuevas también tendrían uno.",
+    "appsShare_other": "{{count}} apps ya usan nombres bajo este dominio, así que las nuevas también tendrían uno."
+  },
+  "note": {
+    "signInFirst": "Abre el panel por https en el host detectado para definir la URL del panel, así se comprueba primero el inicio de sesión.",
+    "passkeys": "Las passkeys registradas en la dirección anterior del panel no funcionarán en la nueva."
+  },
+  "apply": {
+    "title": "¿Aplicar los ajustes de dominio?",
+    "description": "Las apps existentes conservan sus nombres de host.",
+    "confirm": "Aplicar",
+    "pending": "Aplicando...",
+    "changed": "La sugerencia ha cambiado. Revisa los nuevos valores y aplica de nuevo."
+  }
+}

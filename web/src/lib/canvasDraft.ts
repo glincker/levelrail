@@ -56,6 +56,18 @@ export function validateNewName(
   return graph.nodes.some((n) => n.id === id) ? 'taken' : null
 }
 
+// First free name for a new item: postgres, postgres-2, postgres-3.
+export function suggestName(
+  base: string,
+  graph: ProjectTopologyGraph,
+  kind: 'app' | 'database',
+): string {
+  for (let i = 1; ; i++) {
+    const name = i === 1 ? base : `${base}-${i}`
+    if (validateNewName(name, graph, kind) !== 'taken') return name
+  }
+}
+
 export function validateEnvVar(raw: string): boolean {
   return raw === '' || ENV_VAR_RE.test(raw)
 }
@@ -144,6 +156,7 @@ export function effectiveGraph(
         kind: 'database',
         label: op.name,
         draft: true,
+        engine: op.engine,
       })
     } else if (op.type === 'connect') {
       edges.push({

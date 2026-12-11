@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -643,6 +644,19 @@ func (t *GRPCTransport) EnsureOwnedVolume(ctx context.Context, name string, owne
 			Name: name, OwnerApp: owner.App, OwnerService: owner.Service, OwnerVolume: owner.Name,
 		}},
 	})
+	return err
+}
+
+// EnsureShareVolume implements docker.ShareVolumeEnsurer so the share is mounted by the node's own Docker.
+func (t *GRPCTransport) EnsureShareVolume(ctx context.Context, share docker.ShareVolume) error {
+	_, err := t.mux.Call(ctx, &agentpb.AgentRequest{
+		Op: &agentpb.AgentRequest_EnsureShareVolume{EnsureShareVolume: &agentpb.EnsureShareVolumeRequest{
+			Name: share.Name, DriverOpts: share.DriverOpts, Address: share.Address,
+		}},
+	})
+	if err != nil && strings.Contains(err.Error(), "unknown request op") {
+		return errors.New("agent: this node's agent is too old to mount network shares, upgrade it")
+	}
 	return err
 }
 

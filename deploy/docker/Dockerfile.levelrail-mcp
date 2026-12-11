@@ -6,6 +6,7 @@ ARG VERSION
 WORKDIR /src
 COPY go.mod go.sum ./
 COPY kit/go.mod ./kit/
+COPY coreapi/go.mod ./coreapi/
 RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build \

@@ -16,7 +16,7 @@ import (
 func storageBucketsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s storage buckets list [--app NAME]                  list buckets
-  %[1]s storage buckets create --name N --destination ID [--app NAME] [--env-prefix P] [--public] [--quota-mb N] [--expire-days N]
+  %[1]s storage buckets create --name N [--destination ID] [--app NAME] [--env-prefix P] [--public] [--quota-mb N] [--expire-days N]
   %[1]s storage buckets update <id> [--public=true|false] [--quota-mb N] [--expire-days N]
   %[1]s storage buckets delete <id> [--purge]              remove a bucket, --purge also deletes its files
   %[1]s storage buckets bind <id> --app NAME [--env-prefix P]   inject its S3 env vars into an app at next container start
@@ -28,6 +28,7 @@ func storageBucketsUsage(prog string) string {
   %[1]s storage buckets rm <id> <key>                      delete a file
   %[1]s storage buckets presign <id> <key> [--method GET|PUT] [--expires 15m]
   %[1]s storage buckets sweep <id>                         run the expire-after-N-days rule now
+  %[1]s storage buckets rotate-key <id>                    new secret key for a built-in bucket, restarts bound apps
 %[2]s`, prog, commonFlagsHelp)
 }
 
@@ -67,6 +68,8 @@ func runStorageBuckets(prog string, args []string, stdout, stderr io.Writer, loo
 		return runBucketsPresign(prog, rest, stdout, stderr, lookupEnv)
 	case "sweep":
 		return runBucketsSweep(prog, rest, stdout, stderr, lookupEnv)
+	case "rotate-key":
+		return runBucketsRotateKey(prog, rest, stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown storage buckets subcommand %q\n\n%s", prog, args[0], storageBucketsUsage(prog))
 		return exitUsage
@@ -120,7 +123,7 @@ func runBucketsCreate(prog string, args []string, stdout, stderr io.Writer, look
 	var days int
 	c, code, ok := parseCLICall(prog, "storage buckets create", storageBucketsUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&name, "name", "", "bucket name (required)")
-		fs.StringVar(&dest, "destination", "", "storage destination id (required, see storage list)")
+		fs.StringVar(&dest, "destination", "", "storage destination id (default: built-in object storage, see storage list)")
 		fs.StringVar(&app, "app", "", "bind to this app right away")
 		fs.StringVar(&envPrefix, "env-prefix", "", "env var prefix for the binding (default S3)")
 		fs.BoolVar(&public, "public", false, "serve files without authentication")
@@ -130,8 +133,8 @@ func runBucketsCreate(prog string, args []string, stdout, stderr io.Writer, look
 	if !ok {
 		return code
 	}
-	if name == "" || dest == "" {
-		return c.invalid("--name and --destination are required")
+	if name == "" {
+		return c.invalid("--name is required")
 	}
 	b, err := c.client.CreateStorageBucket(context.Background(), apiclient.CreateStorageBucketRequest{
 		Name: name, TargetID: dest, AppName: app, EnvPrefix: envPrefix, Public: public, QuotaBytes: quotaMB * bytesPerMB, LifecycleDays: days,
@@ -197,8 +200,14 @@ func runBucketsDelete(prog string, args []string, stdout, stderr io.Writer, look
 	if !ok {
 		return exitUsage
 	}
-	if err := c.client.DeleteStorageBucket(context.Background(), id, purge); err != nil {
+	state, err := c.client.DeleteStorageBucket(context.Background(), id, purge)
+	if err != nil {
 		return c.fail(fmt.Errorf("delete bucket %q: %w", id, err))
+	}
+	if state != "" {
+		return c.render(map[string]any{"deleted": false, "state": state}, func() {
+			_, _ = fmt.Fprintf(stdout, "bucket %q is %s, not removed yet: check with \"%s storage buckets list\"\n", id, state, prog)
+		})
 	}
 	return c.render(map[string]bool{"deleted": true}, func() { _, _ = fmt.Fprintf(stdout, "bucket %q deleted\n", id) })
 }
@@ -232,6 +241,25 @@ func runBucketsBind(prog, verb string, args []string, stdout, stderr io.Writer, 
 	}
 	return c.render(b, func() {
 		_, _ = fmt.Fprintf(stdout, "bucket %q bound to %s; env vars %s arrive at the next container start\n", b.Name, app, strings.Join(b.EnvKeys, ", "))
+	})
+}
+
+func runBucketsRotateKey(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	const label = "storage buckets rotate-key"
+	c, code, ok := parseCLICall(prog, label, storageBucketsUsage(prog), args, stdout, stderr, lookupEnv, nil)
+	if !ok {
+		return code
+	}
+	id, ok := requireOneArg(c.fs, stderr, prog, label, "bucket id")
+	if !ok {
+		return exitUsage
+	}
+	b, err := c.client.RotateBucketKey(context.Background(), id)
+	if err != nil {
+		return c.fail(fmt.Errorf("rotate key of bucket %q: %w", id, err))
+	}
+	return c.render(b, func() {
+		_, _ = fmt.Fprintf(stdout, "new key issued for bucket %q; bound apps pick it up when they restart\n", b.Name)
 	})
 }
 

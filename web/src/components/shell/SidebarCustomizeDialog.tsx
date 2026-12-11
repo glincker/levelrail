@@ -38,6 +38,7 @@ import {
   visibleGlobalFooter,
   visibleGlobalGroups,
 } from './navModel'
+import { useExperimentalFeatures } from '@/hooks/useExperimental'
 import { resetNavPersonalization, useNavPrefs } from './useNavPrefsParsed'
 
 const ICON_BTN =
@@ -158,13 +159,14 @@ export function SidebarCustomizeDialog({
   const { t: tc } = useTranslation()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const routeAvailable = useRouteAvailable()
+  const experimental = useExperimentalFeatures()
   const { prefs, update } = useNavPrefs()
   const [announce, setAnnounce] = useState('')
   const [dragId, setDragId] = useState<string | null>(null)
 
   const base = useMemo(
-    () => visibleGlobalGroups(routeAvailable),
-    [routeAvailable],
+    () => visibleGlobalGroups(routeAvailable, experimental),
+    [routeAvailable, experimental],
   )
   const activeId = activeGlobalItemId(pathname, [
     ...base.flatMap((g) => g.items),

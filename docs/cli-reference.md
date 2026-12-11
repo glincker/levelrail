@@ -904,6 +904,9 @@ levelrail-cli auth whoami [--access] [flags]
 levelrail-cli auth status [flags]
 levelrail-cli auth trust-server [--yes] [flags]
 levelrail-cli auth session-link [flags]
+levelrail-cli auth login-link [--user EMAIL] [--ttl 2m] [flags]
+levelrail-cli auth login-link list [flags]
+levelrail-cli auth login-link revoke <id> [flags]
 levelrail-cli auth code [flags]
 levelrail-cli auth approve <id> --match N [flags]
 levelrail-cli auth deny <id> [flags]
@@ -1021,7 +1024,7 @@ levelrail-cli domains standalone remove <domain> [flags]
 
 ## Mail DNS
 
-Experimental, needs `APP_EXPERIMENTAL=mail`. See [Mail DNS](/mail-dns).
+Experimental, needs the mail module (`levelrail-cli settings beta-features set mail on`). See [Mail DNS](/mail-dns).
 
 ```
 levelrail-cli mail dns plan <domain> [--host H] [--ipv4 IP] [--ipv6 IP] [--mx-priority N] [--preset ID] [--spf-mode server|include] [--spf-include HOSTS] [--dkim-selector S] [--dkim-key-file F] [--dmarc-policy none|quarantine|reject] [--dmarc-rua ADDR] [--dmarc-pct N] [--mta-sts testing|enforce] [--tls-rpt] [--autoconfig] [--replace-existing KINDS] [--provider P] [--json]
@@ -2324,6 +2327,7 @@ levelrail-cli github-app branches <owner> <repo> [flags]
 levelrail-cli github-app use-as-source <owner> <repo> --app-name NAME [flags]
 levelrail-cli github-app register-url [--owner ORG] [--public] [--instance-url URL] [--name NAME] [flags]
 levelrail-cli github-app installations list|add [flags]
+levelrail-cli github-app installations preview|confirm <installation-id> [flags]
 levelrail-cli github-app installations remove <id> [flags]
 levelrail-cli git-providers connections [--provider P] [flags]
 levelrail-cli git-providers add <gitlab|bitbucket|bitbucket_server|azure_devops|gitea|forgejo> [--instance-url URL] [--client-id ID] [--client-secret S] [--pat TOKEN] [--label L] [--reuse ID] [flags]
@@ -2348,7 +2352,7 @@ levelrail-cli git-providers use-as-source --id ID --repo REPO --app-name NAME [f
 levelrail-cli templates list [--custom] [--verified] [--license-class CLASS] [--arch amd64|arm64] [--category NAME] [--hide-deprecated] [flags]
 levelrail-cli templates get <id> [flags]
 levelrail-cli templates deploy <id> [--name NAME] [flags]
-levelrail-cli templates install <id> [--name NAME] [--env KEY=VALUE]... [--domain SERVICE=HOST]... [flags]
+levelrail-cli templates install <id> [--name NAME] [--env KEY=VALUE]... [--domain SERVICE=HOST]... [--managed-database] [--database-name NAME] [flags]
 levelrail-cli templates delete <id> [flags]
 levelrail-cli templates import <file | -> [--id ID] [--name NAME] [--description TEXT] [--var NAME]... [flags]
 levelrail-cli templates service list|show <id>|validate -f <template.yaml | dir>|install <id> [--yes]|deploy <id> [--yes] [flags]
@@ -2359,7 +2363,7 @@ levelrail-cli templates service list|show <id>|validate -f <template.yaml | dir>
 
 `import` saves a local compose file (or `-` for stdin) as a custom template through `POST /api/v1/templates/custom`. The id defaults to the file name; an id used by a built-in or an existing custom template is refused. `--var` names a `${NAME}` placeholder the file must use.
 
-`install` is for manifest templates (the ones `get` shows with settings): it fills each `${KEY}` setting from `--env`, a generated secret or its default, puts the listed services behind `--domain` hosts, and deploys the result as a compose app that is not a trial. See [Compose apps](/compose-apps#templates).
+`install` is for manifest templates (the ones `get` shows with settings): it fills each `${KEY}` setting from `--env`, a generated secret or its default, puts the listed services behind `--domain` hosts, and deploys the result as a compose app that is not a trial. See [Compose apps](/compose-apps#templates). `--managed-database` replaces the bundled database with a managed one, also for templates without settings that `get` marks with `managed_database`. See [Use a managed database](/templates-and-registry#use-a-managed-database).
 
 ## Compose
 

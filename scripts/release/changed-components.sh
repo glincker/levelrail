@@ -89,7 +89,7 @@ if [ -n "$cmd" ]; then
 	# Module files outside this repo (dependencies) are covered by go.mod and go.sum.
 	go_files="$(printf '%s\n' "$go_files" | sed -n "s#^${root}/##p" | sort -u)"
 	[ -n "$go_files" ] || changed_true "no Go inputs resolved, publishing"
-	inputs+=$'\n'"go.mod"$'\n'"go.sum"$'\n'"kit/go.mod"$'\n'"kit/go.sum"$'\n'"${go_files}"
+	inputs+=$'\n'"go.mod"$'\n'"go.sum"$'\n'"kit/go.mod"$'\n'"kit/go.sum"$'\n'"coreapi/go.mod"$'\n'"coreapi/go.sum"$'\n'"${go_files}"
 fi
 
 exact="$(printf '%s\n' "$inputs" | grep -v '/$' | grep -v '^$' || true)"

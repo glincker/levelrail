@@ -256,7 +256,7 @@ func (rt *Router) handleCreateAssetBucket(w http.ResponseWriter, r *http.Request
 		writeCodedError(w, http.StatusBadRequest, errCodeAssetConfirm, "making a bucket public needs confirm_name set to the bucket name")
 		return
 	}
-	if _, err := rt.backupTargets.GetBackupTarget(r.Context(), req.TargetID); errors.Is(err, store.ErrBackupTargetNotFound) {
+	if _, err := rt.userBackupTarget(r.Context(), req.TargetID); errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusBadRequest, "unknown target_id")
 		return
 	} else if err != nil {

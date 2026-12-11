@@ -5,9 +5,9 @@ description: Install the mox mail server as a one-click template, with private a
 "og:url": "https://docs.levelrail.com/mail-template"
 ---
 
-<Note>This template appears in the catalog, and can be installed, only when `APP_EXPERIMENTAL=mail` is set on the control plane. With the flag off it is hidden from the listing and refused at install.</Note>
+<Note>This template appears in the catalog, and can be installed, only when the experimental mail module is on (`levelrail-cli settings beta-features set mail on`). With the module off it is hidden from the listing and refused at install.</Note>
 
-The `mail-mox` template runs the official [mox](https://www.xmox.nl/) image (MIT) as a normal app. It is experimental: the control plane manages it from Settings, Mail only with `APP_EXPERIMENTAL=mail` (see [Experimental features](/experimental-features)). The template is named "Mail server (mox, experimental)" and is shown only when that flag is on. Read [Deliverability](#deliverability-reality) before you move real mail onto it.
+The `mail-mox` template runs the official [mox](https://www.xmox.nl/) image (MIT) as a normal app. It is experimental: the control plane manages it from the Mail page only while the mail module is on (see [Experimental features](/experimental-features)). The template is named "Mail server (mox, experimental)" and is shown only when that module is on. Read [Deliverability](#deliverability-reality) before you move real mail onto it.
 
 Stalwart stays the separate, optional groupware template (`stalwart`, with JMAP and its own management console). This template does not replace or change it.
 

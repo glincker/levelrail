@@ -35,6 +35,7 @@ import {
 import type { AppDetail } from '../../types/appDetail'
 import type { StorageBucket } from '../../types/storageBuckets'
 import { BucketBrowserDialog } from './BucketBrowserDialog'
+import { BucketStateBadge } from './BucketStateBadge'
 import { CreateBucketDialog } from './CreateBucketDialog'
 
 const BYTES_PER_MB = 1024 * 1024
@@ -279,6 +280,7 @@ function BucketRow({
           <Badge variant={bucket.public ? 'warning' : 'outline'}>
             {bucket.public ? t('card.public') : t('card.private')}
           </Badge>
+          <BucketStateBadge bucket={bucket} />
         </div>
         <div className="flex gap-2">
           <Button type="button" size="sm" onClick={onBrowse}>
@@ -301,6 +303,12 @@ function BucketRow({
           ? ` · ${t('card.expire', { days: bucket.lifecycle_days })}`
           : ''}
       </p>
+      {bucket.builtin ? (
+        <p className="text-xs text-muted-foreground">
+          {t('builtin.localOnly')}
+          {bucket.state_reason ? ` ${bucket.state_reason}` : ''}
+        </p>
+      ) : null}
       {bucket.env_keys && bucket.env_keys.length > 0 ? (
         <p className="text-xs text-muted-foreground">
           {t('card.envLabel')}:{' '}

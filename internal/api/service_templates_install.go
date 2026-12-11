@@ -33,6 +33,10 @@ type templateInstallRequest struct {
 	NodeSelector string `json:"node_selector,omitempty"`
 	// Protect schedules backups for the stack's volumes and databases once it is installed.
 	Protect *templateProtectRequest `json:"protect,omitempty"`
+	// ManagedDatabase replaces the template's bundled database with a managed one.
+	ManagedDatabase bool `json:"managed_database,omitempty"`
+	// DatabaseName names the managed database; derived from the app name when empty.
+	DatabaseName string `json:"database_name,omitempty"`
 }
 
 func manifestIcon(m *catalog.Manifest) string {
@@ -69,14 +73,29 @@ func (rt *Router) installServiceTemplate(w http.ResponseWriter, r *http.Request)
 // installTemplate is the one install path for built-in and source templates, so
 // the compose guard, platform preflight and capability grants cannot differ.
 func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl catalog.Template) {
-	id := tpl.ID
-	if tpl.Manifest == nil {
-		writeError(w, http.StatusConflict, "this template has no install manifest, so it cannot be configured at install time; use 'templates deploy "+id+"' (POST /api/v1/service-templates/"+id+"/deploy) instead")
+	noManifest := "this template has no install manifest, so it cannot be configured at install time; use 'templates deploy " + tpl.ID + "' (POST /api/v1/service-templates/" + tpl.ID + "/deploy) instead"
+	binding, bound := catalog.DatabaseBindingFor(tpl.ID)
+	if tpl.Manifest == nil && !bound {
+		writeError(w, http.StatusConflict, noManifest)
 		return
 	}
 	var req templateInstallRequest
 	if err := decodeJSONBody(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON body: "+err.Error())
+		return
+	}
+	switch {
+	case tpl.Manifest == nil && !req.ManagedDatabase:
+		writeError(w, http.StatusConflict, noManifest)
+		return
+	case req.ManagedDatabase && !bound:
+		writeError(w, http.StatusBadRequest, "this template cannot use a managed database")
+		return
+	case !req.ManagedDatabase && req.DatabaseName != "":
+		writeError(w, http.StatusBadRequest, "database_name needs managed_database")
+		return
+	case tpl.Manifest == nil && (len(req.Env) > 0 || len(req.Domains) > 0):
+		writeError(w, http.StatusBadRequest, "this template takes no env or domains at install; set them on the app afterwards")
 		return
 	}
 	plan := isTemplatePlan(r)
@@ -138,27 +157,50 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
-	if err := tpl.Manifest.CheckFileInputs(req.Env, rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyTemplatesFileInputMaxBytes)); err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
-		return
-	}
-	body, err := tpl.Manifest.Render(catalog.InstallInput{Env: req.Env, Domains: req.Domains}, false)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
-		return
-	}
-	grants, ok := rt.resolveTemplateCapabilities(w, r, tpl.Manifest)
+	body, grants, interpEnv, ok := rt.renderTemplateInstall(w, r, tpl, req)
 	if !ok {
 		return
 	}
-	interpEnv := interpEnvWithoutFiles(tpl.Manifest, req.Env)
+	var dbName string
+	var links map[string]map[string]store.DatabaseEnvRef
+	if req.ManagedDatabase {
+		var err error
+		if dbName, err = managedDatabaseName(name, req.DatabaseName); err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		if body, err = binding.Strip(body, true); err != nil {
+			rt.internalError(w, "api: install template: apply database binding failed", err, slog.String("template", tpl.ID))
+			return
+		}
+		if !rt.managedDatabaseFree(w, r, dbName) {
+			return
+		}
+		links = managedDatabaseLinks(binding, dbName)
+	}
 	if plan {
-		rt.planTemplateProtection(w, r, *req.Protect, name, tpl, []byte(body), interpEnv, catalog.CapGrantMap(grants))
+		rt.planTemplateProtection(w, r, *req.Protect, name, tpl, body, interpEnv, catalog.CapGrantMap(grants), dbName)
 		return
 	}
 	r = r.WithContext(store.WithDomainClaimProject(r.Context(), req.ProjectID))
-	resp, ok := rt.lockedComposeDeploy(w, r, name, []byte(body), composeDeployOpts{source: store.ComposeRevisionSourceTemplate, templateID: tpl.ID, interpEnv: interpEnv, capGrants: catalog.CapGrantMap(grants), node: target})
+	if dbName != "" {
+		create := managedDatabaseCreate{Name: dbName, Engine: binding.Engine, Version: binding.Version, ProjectID: req.ProjectID}
+		if target != nil {
+			create.NodeID = target.id
+		}
+		if !rt.createManagedDatabase(w, r, create) {
+			return
+		}
+	}
+	deployW, failed := w, &deployErrorBuffer{header: http.Header{}}
+	if dbName != "" {
+		deployW = failed
+	}
+	resp, ok := rt.lockedComposeDeploy(deployW, r, name, body, composeDeployOpts{source: store.ComposeRevisionSourceTemplate, templateID: tpl.ID, interpEnv: interpEnv, capGrants: catalog.CapGrantMap(grants), node: target, databaseLinks: links})
 	if !ok {
+		if dbName != "" {
+			rt.failManagedInstall(w, r, failed, dbName)
+		}
 		return
 	}
 	if n, ok := rt.lowMemoryNotice(tpl.RecommendedMemoryBytes); ok {
@@ -172,7 +214,7 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 			}
 		}
 	}
-	if !rt.auditCapabilityGrants(r, name, tpl.Manifest, grants) {
+	if tpl.Manifest != nil && !rt.auditCapabilityGrants(r, name, tpl.Manifest, grants) {
 		w.Header().Set("X-Audit-Incomplete", "true")
 	}
 	for _, g := range grants {
@@ -181,11 +223,32 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 			break
 		}
 	}
-	out := templateInstallResponse{composeDeployResponse: resp}
+	out := templateInstallResponse{composeDeployResponse: resp, ManagedDatabase: dbName}
 	if req.Protect != nil {
-		out.Protection = rt.applyTemplateProtection(r, *req.Protect, name)
+		out.Protection = rt.applyTemplateProtection(r, *req.Protect, name, dbName)
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// renderTemplateInstall returns the compose body to deploy; a template without a manifest is used as written.
+func (rt *Router) renderTemplateInstall(w http.ResponseWriter, r *http.Request, tpl catalog.Template, req templateInstallRequest) ([]byte, []catalog.CapabilityGrant, map[string]string, bool) {
+	if tpl.Manifest == nil {
+		return []byte(tpl.Compose), nil, nil, true
+	}
+	if err := tpl.Manifest.CheckFileInputs(req.Env, rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyTemplatesFileInputMaxBytes)); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return nil, nil, nil, false
+	}
+	body, err := tpl.Manifest.Render(catalog.InstallInput{Env: req.Env, Domains: req.Domains}, false)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return nil, nil, nil, false
+	}
+	grants, ok := rt.resolveTemplateCapabilities(w, r, tpl.Manifest)
+	if !ok {
+		return nil, nil, nil, false
+	}
+	return []byte(body), grants, interpEnvWithoutFiles(tpl.Manifest, req.Env), true
 }
 
 // interpEnvWithoutFiles drops file bodies from the install env so a config file

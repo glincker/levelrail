@@ -2,6 +2,7 @@ package application
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/reconcile"
@@ -53,5 +54,18 @@ func TestController_Reconcile_BucketBindings_InjectedUnderEnvPrefix(t *testing.T
 		if gotV := rt.lastCreateEnv[k]; gotV != wantV {
 			t.Errorf("container env %s = %q, want %q", k, gotV, wantV)
 		}
+	}
+}
+
+func TestController_BuiltinBucketRefusedOnRemoteNode(t *testing.T) {
+	bindings := &fakeBucketBindings{bindings: []store.StorageBucketBinding{
+		{AppName: "web", EnvPrefix: "S3", Bucket: store.StorageBucket{ID: "sb_1", Name: "media", BackendBucket: "lr-01", State: store.BucketStateReady}},
+	}}
+	c := New("web", &fakeStore{}, newFakeRuntime(0), WithBucketBindings(bindings),
+		WithStorageTargets(&fakeStorageTargetStore{}), WithSecretResolver(newFakeSecretResolver(nil)), WithObjectGateway(ObjectGateway{NodeID: "node-1"}))
+
+	_, err := c.resolveBucketEnv(context.Background(), "node-2")
+	if err == nil || !strings.Contains(err.Error(), "another server") {
+		t.Fatalf("resolveBucketEnv() error = %v, want a remote node refusal", err)
 	}
 }

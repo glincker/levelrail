@@ -6,7 +6,7 @@ description: List your product or an open source app in the Levelrail template c
 
 Anyone can add a template: a product vendor, a maintainer or a user of the app. You open a pull request on the public Levelrail repository that adds two files. Listing is free, nobody pays for placement, and the order in the directory is alphabetical. The rules below are the same for vendors and community contributors.
 
-Target the open release branch (`release/v0.8.14` at the time of writing). A maintainer will retarget the pull request if you pick another branch.
+Target the open `release/*` branch. A maintainer will retarget the pull request if you pick another branch.
 
 ## The two files
 
@@ -140,6 +140,7 @@ The badge means ownership and nothing else. A maintainer confirms it one of two 
 ## Check it locally
 
 ```bash
+go run ./scripts/export-registry         # write registry/templates/<id> from your manifest
 scripts/template-lint.sh <id>            # validate the files and the submission rules
 scripts/template-lint.sh <id> --smoke    # also start it under Docker and check it stays up
 ```

@@ -92,7 +92,10 @@
     "enableConsequence2": "其他节点上的 agent 通过 mesh 连接到此控制平面。",
     "enableConsequence3": "应用和数据库会获得可跨服务器访问的内部地址。",
     "disableConsequence1": "其他服务器上的应用和数据库将失去跨服务器的内部地址。",
-    "disableConsequence2": "此服务器上的所有内容仍可在本地继续工作。"
+    "disableConsequence2": "此服务器上的所有内容仍可在本地继续工作。",
+    "agentHost": "代理连接的地址",
+    "agentHostSave": "保存地址",
+    "agentHostHint": "本服务器的公网主机名或 IP，不含端口。立即生效。留空则使用默认值。"
   },
   "banner": {
     "diagram": {

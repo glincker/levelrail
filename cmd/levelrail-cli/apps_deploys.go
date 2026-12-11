@@ -34,6 +34,8 @@ func runAppsDeploys(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runAppsDeploysShow(prog, args[1:], stdout, stderr, lookupEnv)
 	case "explain":
 		return runAppsDeploysExplain(prog, args[1:], stdout, stderr, lookupEnv)
+	case "bisect":
+		return runAppsDeploysBisect(prog, args[1:], stdout, stderr, lookupEnv)
 	case "compare":
 		return runAppsDeploysCompare(prog, args[1:], stdout, stderr, lookupEnv)
 	case "release-notes":
@@ -86,6 +88,7 @@ func appsDeploysUsage(prog string) string {
   %[1]s apps deploys wait <name> [deploy-id] [--timeout 10m]      block until a deploy is healthy or fails, exit 7 when it does not succeed
   %[1]s apps deploys explain <name> [deploy-id] [flags]          why a deploy failed, the evidence and a fix as a diff (nothing applied)
   %[1]s apps deploys show <name> [deploy-id] [flags]              one deploy attempt with its structured failure (newest by default)
+  %[1]s apps deploys bisect <name> --good ID --bad ID [flags]      suggest the next release to try to find the one that broke it
   %[1]s apps deploys compare <name> --from ID [--to ID] [flags]   diff two deploy attempts, or one against the current live state
   %[1]s apps deploys release-notes <name> --from ID [--to ID]   markdown release notes from the commits between two deploys
   %[1]s apps deploys receipt <name> <deploy-id> [--out file]       downloadable deploy receipt: commit, digest, approver, gate timeline

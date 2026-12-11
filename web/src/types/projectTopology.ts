@@ -37,6 +37,8 @@ export interface ProjectTopologyNode {
   status?: ProjectTopologyStatus
   // Client-only: set by the Canvas beta on nodes that exist only in the draft.
   draft?: boolean
+  // Client-only: engine of a draft database, for its brand logo.
+  engine?: string
 }
 
 export interface ProjectTopologyEdge {

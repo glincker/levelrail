@@ -1994,6 +1994,15 @@ type ServiceTemplateDetail struct {
 	Requirements           TemplateRequirements `json:"requirements"`
 	Manifest               *TemplateManifest    `json:"manifest,omitempty"`
 	TemplateFacts
+	// ManagedDatabase is set when the template can use a managed database.
+	ManagedDatabase *TemplateManagedDatabase `json:"managed_database,omitempty"`
+}
+
+// TemplateManagedDatabase is the engine and the bundled service a managed database replaces.
+type TemplateManagedDatabase struct {
+	Engine  string `json:"engine"`
+	Version string `json:"version"`
+	Service string `json:"service"`
 }
 
 // TemplateManifest carries only the manifest fields the CLI acts on.
@@ -5321,4 +5330,23 @@ type TemplateCompatItem struct {
 	LastSeen   string `json:"last_seen"`
 	Cause      string `json:"cause"`
 	Fix        string `json:"fix"`
+}
+
+// BisectRelease mirrors one release in a deploy bisect.
+type BisectRelease struct {
+	DeployID  string    `json:"deploy_id"`
+	Image     string    `json:"image"`
+	CommitSHA string    `json:"commit_sha,omitempty"`
+	StartedAt time.Time `json:"started_at"`
+}
+
+// DeployBisectResource mirrors GET /api/v1/apps/{name}/deploys/bisect's response.
+type DeployBisectResource struct {
+	LastGood  BisectRelease   `json:"last_good"`
+	FirstBad  BisectRelease   `json:"first_bad"`
+	Next      *BisectRelease  `json:"next,omitempty"`
+	Culprit   *BisectRelease  `json:"culprit,omitempty"`
+	Suspects  []BisectRelease `json:"suspects,omitempty"`
+	Remaining int             `json:"remaining"`
+	StepsLeft int             `json:"steps_left"`
 }

@@ -1,3 +1,4 @@
+import { formatCpuPercent } from './cpuAlerts'
 import { describe, expect, it } from 'vitest'
 import {
   computeNiceYDomain,
@@ -120,4 +121,16 @@ describe('generateUniqueTicks', () => {
     const min = Math.min(...ticks)
     expect(min).toBeGreaterThanOrEqual(0)
   })
+})
+
+describe('cpu axis', () => {
+  it.each([[[0.0002, 0.0003]], [[0.003, 0.004]], [[0.18, 0.18]], [[0, 0.9]]])(
+    'gives distinct tick labels for %j',
+    (values) => {
+      const domain = computeNiceYDomain(values, 'cpu')
+      const ticks = generateUniqueTicks(domain, domain[1], 'cpu')
+      expect(ticks).toHaveLength(5)
+      expect(new Set(ticks.map((v) => formatCpuPercent(v))).size).toBe(5)
+    },
+  )
 })

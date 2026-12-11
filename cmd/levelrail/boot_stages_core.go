@@ -210,7 +210,9 @@ func (s *bootState) startAgentServer() error {
 		agentRegistry.SetLocal(id, agent.NewLocal(client))
 	}
 	var agentServerRef atomic.Pointer[agent.Server]
-	agentCreds, err := agent.NewServerCredentials(agentCA, []string{advertiseHostFromStore(ctx, db)}, agentServerCertValidity,
+	bootAdvertiseHost := advertiseHostFromStore(ctx, db)
+	agentCreds, err := agent.NewServerCredentials(agentCA, []string{bootAdvertiseHost}, agentServerCertValidity,
+		agent.WithLiveHosts(agentCertHosts(bootAdvertiseHost, db)),
 		agent.WithRejectObserver(func(r agent.RejectedHandshake) {
 			if srv := agentServerRef.Load(); srv != nil {
 				srv.ObserveRejected(r)

@@ -54,8 +54,8 @@ type Collector struct {
 	now        func() time.Time
 
 	// prevCPU replaces a one-shot stats response's own PreCPUStats (see
-	// docker.ContainerStats.CPUPercent): a container's first sample
-	// reads 0 and self-corrects next tick.
+	// docker.ContainerStats.CPUPercent): a container's first poll
+	// writes no CPU sample.
 	cpuMu   sync.Mutex
 	prevCPU map[string]docker.CPUStatsRaw
 }
@@ -159,14 +159,15 @@ func (c *Collector) collect(ctx context.Context, targets []Target, prune bool) e
 			failed[target.ResourceID] = true
 			continue
 		}
-		stats.CPUPercent = c.cpuPercent(cpuCacheKey(target.NodeID, target.ContainerID), stats.CPURaw)
+		cpu, haveCPU := c.cpuPercent(cpuCacheKey(target.NodeID, target.ContainerID), stats.CPURaw)
+		stats.CPUPercent = cpu
 		acc, ok := combined[target.ResourceID]
 		if !ok {
 			acc = &statsAgg{}
 			combined[target.ResourceID] = acc
 			order = append(order, target.ResourceID)
 		}
-		acc.add(stats)
+		acc.add(stats, haveCPU)
 	}
 	for _, id := range order {
 		samples = append(samples, combined[id].samples(id, now, failed[id])...)
@@ -184,16 +185,19 @@ func (c *Collector) collect(ctx context.Context, targets []Target, prune bool) e
 
 // statsAgg folds one resource's containers into a single sample set.
 type statsAgg struct {
-	n                        int
+	n, cpuN                  int
 	cpu                      float64
 	mem                      float64
 	memLimit                 float64
 	rx, tx, diskRead, diskWr float64
 }
 
-func (a *statsAgg) add(s docker.ContainerStats) {
+func (a *statsAgg) add(s docker.ContainerStats, haveCPU bool) {
 	a.n++
-	a.cpu += s.CPUPercent
+	if haveCPU {
+		a.cpuN++
+		a.cpu += s.CPUPercent
+	}
 	a.mem += float64(s.MemoryUsageBytes)
 	a.memLimit = max(a.memLimit, float64(s.MemoryLimitBytes))
 	a.rx += float64(s.NetworkRxBytes)
@@ -206,9 +210,12 @@ func (a *statsAgg) add(s docker.ContainerStats) {
 func (a *statsAgg) samples(id string, at time.Time, skipCounters bool) []Sample {
 	n := float64(a.n)
 	out := []Sample{
-		{ResourceID: id, Metric: "cpu_percent", Timestamp: at, Value: a.cpu / n},
 		{ResourceID: id, Metric: "memory_usage_bytes", Timestamp: at, Value: a.mem / n},
 		{ResourceID: id, Metric: "memory_limit_bytes", Timestamp: at, Value: a.memLimit},
+	}
+	// No previous reading means unknown CPU, which must not be stored as 0.
+	if a.cpuN > 0 {
+		out = append(out, Sample{ResourceID: id, Metric: "cpu_percent", Timestamp: at, Value: a.cpu / float64(a.cpuN)})
 	}
 	if skipCounters {
 		return out
@@ -221,15 +228,15 @@ func (a *statsAgg) samples(id string, at time.Time, skipCounters bool) []Sample 
 	)
 }
 
-func (c *Collector) cpuPercent(cacheKey string, raw docker.CPUStatsRaw) float64 {
+func (c *Collector) cpuPercent(cacheKey string, raw docker.CPUStatsRaw) (float64, bool) {
 	c.cpuMu.Lock()
 	defer c.cpuMu.Unlock()
 	prev, ok := c.prevCPU[cacheKey]
 	c.prevCPU[cacheKey] = raw
 	if !ok {
-		return 0
+		return 0, false
 	}
-	return docker.CPUPercent(raw, prev)
+	return docker.CPUPercent(raw, prev), true
 }
 
 // cpuCacheKey scopes the previous-sample cache by node as well as

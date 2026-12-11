@@ -202,7 +202,8 @@
     "kind": {
       "volume": "Том",
       "compose_database": "Дамп базы данных",
-      "host_directory": "Каталог хоста"
+      "host_directory": "Каталог хоста",
+      "database": "Управляемая база данных"
     },
     "status": {
       "planned": "будет запланировано",

@@ -1,0 +1,25 @@
+{
+  "title": "Recursos de red",
+  "description": "Recursos NFS o SMB montados en esta aplicación en el nodo donde se ejecuta. Los cambios se aplican en el próximo despliegue o reinicio.",
+  "check": "Comprobar ahora",
+  "checking": "Comprobando...",
+  "attach": "Conectar recurso",
+  "detach": "Desconectar {{name}}",
+  "attached": "Recurso \"{{name}}\" conectado.",
+  "detached": "Recurso \"{{name}}\" desconectado.",
+  "register": "Registra primero un recurso de red",
+  "selectShare": "Selecciona un recurso",
+  "readOnly": "Solo lectura",
+  "force": "Permitir un directorio de datos de base de datos",
+  "field": {
+    "name": "Nombre del montaje",
+    "share": "Recurso",
+    "path": "Ruta en el contenedor",
+    "subpath": "Subcarpeta (opcional)"
+  },
+  "status": {
+    "ready": "Montado",
+    "error": "Error",
+    "pending": "Sin comprobar"
+  }
+}

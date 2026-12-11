@@ -222,6 +222,7 @@ Every proxied domain gets the same edge policy, on by default. All of it is tune
 | `APP_INGRESS_UNAVAILABLE_RETRY_AFTER` | `5` | Seconds in the `Retry-After` header of the friendly 503. |
 | `APP_INGRESS_GRACE_PERIOD` | `0` (`3s` with socket activation) | How long open requests get to finish when the config is reloaded or the process stops. `0` waits without limit. With HTTP/3 on, a value above `0` also cuts open HTTP/3 streams after each reload. |
 | `APP_INGRESS_STREAM_CLOSE_DELAY` | `24h` | How long WebSockets and other upgraded connections stay open after the ingress config reloads. The config reloads whenever any app is published or its route changes, and Caddy closes upgraded connections at once unless this is set. `0` restores that. A per-domain stream close delay in tuning wins for that domain. |
+| `APP_INGRESS_RELOAD_DRAIN` | `1s` | How long a config reload may hold new connections while just accepted ones send their request, so none is dropped without a response. `0` turns this off. |
 | `APP_INGRESS_HOLD_WINDOW` | `10m` | How long a previously routed domain keeps its route and certificate while its app has no ready container (see [When a backend is down](#when-a-backend-is-down)). |
 
 A config reload (a new domain, a deploy cutover) does not cut open WebSockets, server-sent events or slow responses. Idle keep-alive connections are closed and clients reconnect. A stream still ends when the container serving it stops.

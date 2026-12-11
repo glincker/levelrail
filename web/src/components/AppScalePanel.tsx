@@ -18,6 +18,7 @@ import { useAppMetricsRow } from '../queries/appsMetrics'
 import { formatBytes, formatSize } from '../lib/format'
 import type { AppDetail } from '../types/appDetail'
 import { formatTime } from '@/lib/formatDate'
+import { formatCpuPercent } from '../lib/cpuAlerts'
 
 const STATES: readonly UpstreamState[] = [
   'healthy',
@@ -73,7 +74,7 @@ export function AppScalePanel({ app }: { app: AppDetail }) {
             value={
               m?.cpu_percent === undefined
                 ? t('unknown')
-                : `${m.cpu_percent.toFixed(0)}%`
+                : formatCpuPercent(m.cpu_percent)
             }
           />
           <Stat

@@ -22,6 +22,8 @@ report path.json /app/dist/other.mjs private-key
 report rule.json /app/dist/index.mjs github-pat
 report twice.json /app/dist/index.mjs private-key /app/dist/index.mjs private-key
 report mixed.json /app/dist/index.mjs private-key /app/.npmrc npm-access-token
+report snake.json /etc/ssl/private/ssl-cert-snakeoil.key private-key
+report snake-more.json /etc/ssl/private/ssl-cert-snakeoil.key private-key /app/server.key private-key
 echo '{}' >"$tmp/none.json"
 
 check 0 voidauth/voidauth:1.19.1 hit.json
@@ -33,6 +35,9 @@ check 1 voidauth/voidauth:1.19.1 mixed.json
 check 1 ghcr.io/voidauth/voidauth:1.19.1 hit.json
 check 1 voidauth/voidauth-extra:1.19.1 hit.json
 check 1 postgres:17.12-alpine hit.json
+check 0 portabase/portabase:1.37.1 snake.json
+check 1 portabase/portabase:1.37.1 snake-more.json
+check 1 postgres:17.12-alpine snake.json
 check 0 voidauth/voidauth:1.19.1 none.json
 [ "$fail" = 0 ] && echo "ok template-secret-count"
 exit "$fail"

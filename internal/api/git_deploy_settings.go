@@ -271,8 +271,7 @@ func validateDeployPaths(s gitDeploySettings) error {
 // and records why. It returns a non-empty message when the push should not
 // deploy. Unknown changed files or manifests let the push through.
 func (rt *Router) skipPushForPaths(ctx context.Context, name string, gs store.GitSource, ref, before, after string, forced bool, inline []string) string {
-	f := deployPathFilter(gs)
-	if (f.IsZero() && !gs.DependencyFilter) || strings.HasPrefix(ref, "refs/tags/") {
+	if !hasPushFilter(gs) || strings.HasPrefix(ref, "refs/tags/") {
 		return ""
 	}
 	if why := rt.noFilterBaseline(ctx, name, forced); why != "" {
@@ -287,7 +286,7 @@ func (rt *Router) skipPushForPaths(ctx context.Context, name string, gs store.Gi
 		}
 		files = fetched
 	}
-	v := pushVerdict(f, gs.DependencyFilter, files, func(kept []string) repolayout.Verdict {
+	v := sourcePushVerdict(gs, files, func(kept []string) repolayout.Verdict {
 		return rt.dependencyVerdict(ctx, name, gs, after, gs.AppAuth, kept)
 	})
 	rt.recordPushDecision(ctx, name, ref, after, v)

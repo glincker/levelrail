@@ -184,6 +184,9 @@ func (c *Controller) releasePinnedPort(ctx context.Context, target string, desir
 				return nil, fmt.Errorf("ensure volume %q: %w", v.Name, err)
 			}
 		}
+		if _, err := c.ensureShares(ctx, desired); err != nil {
+			return nil, err
+		}
 		if err := c.checkBindSources(desired); err != nil {
 			return nil, err
 		}

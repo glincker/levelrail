@@ -36096,6 +36096,180 @@
    }
   },
   {
+   "id": "kaneo",
+   "aliases": [],
+   "name": "Kaneo",
+   "slogan": "Project management with boards, lists and Gantt charts. Runs the app with its own PostgreSQL. Create the first account on the sign up page.",
+   "description": "Project management with boards, lists and Gantt charts. Runs the app with its own PostgreSQL. Create the first account on the sign up page.",
+   "first_run": [
+    "Register right after install. Sign up is open to anyone who can reach the address."
+   ],
+   "category": "Productivity",
+   "status": "active",
+   "source_repo": "https://github.com/usekaneo/kaneo",
+   "documentation_url": "https://kaneo.app/docs/core",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/usekaneo/kaneo/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "kaneo",
+     "image": "ghcr.io/usekaneo/kaneo",
+     "tag": "2.52.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DISABLE_GUEST_ACCESS",
+      "label": "Disable guest access",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "db",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "db -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "kaneo",
+     "image": "ghcr.io/usekaneo/kaneo:2.52.0",
+     "ports": [
+      5173
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "kaneo",
+     "name": "AUTH_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "kaneo",
+     "name": "DATABASE_URL",
+     "kind": "generated"
+    },
+    {
+     "service": "kaneo",
+     "name": "DISABLE_GUEST_ACCESS",
+     "kind": "preset"
+    },
+    {
+     "service": "kaneo",
+     "name": "KANEO_CLIENT_URL",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "db",
+       "kaneo"
+      ],
+      "detail": "AUTH_SECRET, DATABASE_URL, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db"
+      ],
+      "detail": "db",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "kapowarr",
    "aliases": [],
    "name": "Kapowarr",
@@ -40525,6 +40699,217 @@
    }
   },
   {
+   "id": "libredesk",
+   "aliases": [],
+   "name": "Libredesk",
+   "slogan": "A customer support desk with a shared inbox, live chat and automations. Runs the app with its own PostgreSQL and Redis. Sign in as System with the password you set.",
+   "description": "A customer support desk with a shared inbox, live chat and automations. Runs the app with its own PostgreSQL and Redis. Sign in as System with the password you set.",
+   "first_run": [
+    "Sign in with the email System and the admin password you set at install.",
+    "Set the root URL to your public address under Admin, General."
+   ],
+   "category": "Communication",
+   "status": "active",
+   "source_repo": "https://github.com/abhinavxd/libredesk",
+   "documentation_url": "https://docs.libredesk.io",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/abhinavxd/libredesk/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "libredesk",
+     "image": "ghcr.io/abhinavxd/libredesk",
+     "tag": "v2.10.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "redis",
+     "image": "redis",
+     "tag": "7.4.7-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": true,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": true,
+      "default_kind": "none"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "db",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "db -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "libredesk",
+     "image": "ghcr.io/abhinavxd/libredesk:v2.10.0",
+     "ports": [
+      9000
+     ],
+     "volumes": [
+      "uploads -> /libredesk/uploads"
+     ]
+    },
+    {
+     "name": "redis",
+     "image": "redis:7.4.7-alpine",
+     "ports": [],
+     "volumes": [
+      "redis -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "libredesk",
+     "name": "LIBREDESK_APP__ENCRYPTION_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "libredesk",
+     "name": "LIBREDESK_APP__ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "libredesk",
+     "name": "LIBREDESK_APP__LOG_LEVEL",
+     "kind": "preset"
+    },
+    {
+     "service": "libredesk",
+     "name": "LIBREDESK_DB__PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "libredesk",
+     "name": "LIBREDESK_SYSTEM_USER_PASSWORD",
+     "kind": "required"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "required_secrets",
+      "severity": "info",
+      "services": [
+       "libredesk"
+      ],
+      "detail": "LIBREDESK_SYSTEM_USER_PASSWORD",
+      "message": "You must provide one or more secrets before it can deploy"
+     },
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "db",
+       "libredesk"
+      ],
+      "detail": "LIBREDESK_APP__ENCRYPTION_KEY, LIBREDESK_DB__PASSWORD, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db",
+       "libredesk",
+       "redis"
+      ],
+      "detail": "db, redis, uploads",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "libreoffice",
    "aliases": [],
    "name": "LibreOffice (Remote Desktop)",
@@ -44640,8 +45025,8 @@
    "id": "mail-mox",
    "aliases": [],
    "name": "Mail server (mox, experimental)",
-   "slogan": "Experimental. Needs APP_EXPERIMENTAL=mail on the control plane: without it this template is hidden and cannot be installed.\nInstall with the MAIL_FIRST_DOMAIN setting (templates install mail-mox --env MAIL_FIRST_DOMAIN=example.com). MAIL_HOSTNAME (the FQDN other servers connect to) defaults to mail. that domain and MAIL_ADMIN_EMAIL to postmaster@ that domain.\nPorts 25, 465, 587 and 993 are published on the host with a private bind by default. After install, open them with the CLI command mail ports open --confirm (or Open mail ports on the Mail page): that makes only those four ports public and allows them in the host firewall, then set up DNS. Webmail and the account UI are on port 8025 (private, no admin pages). The admin API and metrics are never published; never make them public.\nTLS: the first start makes a self-signed certificate (valid for localhost only, made by mox itself) so the server comes up with no manual steps. Replace it before sending real mail: put your certificate and key in the config volume and set MAIL_TLS_CERT_FILE and MAIL_TLS_KEY_FILE (paths under /mox/config, for example certs/cur.pem and certs/cur.key). Existing files at those paths are never overwritten. A changed certificate needs a container restart.\nRelay mode: set MAIL_SMARTHOST_HOST (and port, user, password) to send through a provider. Changing it needs a restart.\nThe admin password is the generated secret SERVICE_PASSWORD_MAILADMIN. Back up the config and data volumes together.\nDeliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail template guide. Licence: MIT.",
-   "description": "Experimental. Needs APP_EXPERIMENTAL=mail on the control plane: without it this template is hidden and cannot be installed.\nInstall with the MAIL_FIRST_DOMAIN setting (templates install mail-mox --env MAIL_FIRST_DOMAIN=example.com). MAIL_HOSTNAME (the FQDN other servers connect to) defaults to mail. that domain and MAIL_ADMIN_EMAIL to postmaster@ that domain.\nPorts 25, 465, 587 and 993 are published on the host with a private bind by default. After install, open them with the CLI command mail ports open --confirm (or Open mail ports on the Mail page): that makes only those four ports public and allows them in the host firewall, then set up DNS. Webmail and the account UI are on port 8025 (private, no admin pages). The admin API and metrics are never published; never make them public.\nTLS: the first start makes a self-signed certificate (valid for localhost only, made by mox itself) so the server comes up with no manual steps. Replace it before sending real mail: put your certificate and key in the config volume and set MAIL_TLS_CERT_FILE and MAIL_TLS_KEY_FILE (paths under /mox/config, for example certs/cur.pem and certs/cur.key). Existing files at those paths are never overwritten. A changed certificate needs a container restart.\nRelay mode: set MAIL_SMARTHOST_HOST (and port, user, password) to send through a provider. Changing it needs a restart.\nThe admin password is the generated secret SERVICE_PASSWORD_MAILADMIN. Back up the config and data volumes together.\nDeliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail template guide. Licence: MIT.",
+   "slogan": "Experimental. Needs the mail module, which is off by default: turn it on in Settings, Beta features. While off this template is hidden and cannot be installed.\nInstall with the MAIL_FIRST_DOMAIN setting (templates install mail-mox --env MAIL_FIRST_DOMAIN=example.com). MAIL_HOSTNAME (the FQDN other servers connect to) defaults to mail. that domain and MAIL_ADMIN_EMAIL to postmaster@ that domain.\nPorts 25, 465, 587 and 993 are published on the host with a private bind by default. After install, open them with the CLI command mail ports open --confirm (or Open mail ports on the Mail page): that makes only those four ports public and allows them in the host firewall, then set up DNS. Webmail and the account UI are on port 8025 (private, no admin pages). The admin API and metrics are never published; never make them public.\nTLS: the first start makes a self-signed certificate (valid for localhost only, made by mox itself) so the server comes up with no manual steps. Replace it before sending real mail: put your certificate and key in the config volume and set MAIL_TLS_CERT_FILE and MAIL_TLS_KEY_FILE (paths under /mox/config, for example certs/cur.pem and certs/cur.key). Existing files at those paths are never overwritten. A changed certificate needs a container restart.\nRelay mode: set MAIL_SMARTHOST_HOST (and port, user, password) to send through a provider. Changing it needs a restart.\nThe admin password is the generated secret SERVICE_PASSWORD_MAILADMIN. Back up the config and data volumes together.\nDeliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail template guide. Licence: MIT.",
+   "description": "Experimental. Needs the mail module, which is off by default: turn it on in Settings, Beta features. While off this template is hidden and cannot be installed.\nInstall with the MAIL_FIRST_DOMAIN setting (templates install mail-mox --env MAIL_FIRST_DOMAIN=example.com). MAIL_HOSTNAME (the FQDN other servers connect to) defaults to mail. that domain and MAIL_ADMIN_EMAIL to postmaster@ that domain.\nPorts 25, 465, 587 and 993 are published on the host with a private bind by default. After install, open them with the CLI command mail ports open --confirm (or Open mail ports on the Mail page): that makes only those four ports public and allows them in the host firewall, then set up DNS. Webmail and the account UI are on port 8025 (private, no admin pages). The admin API and metrics are never published; never make them public.\nTLS: the first start makes a self-signed certificate (valid for localhost only, made by mox itself) so the server comes up with no manual steps. Replace it before sending real mail: put your certificate and key in the config volume and set MAIL_TLS_CERT_FILE and MAIL_TLS_KEY_FILE (paths under /mox/config, for example certs/cur.pem and certs/cur.key). Existing files at those paths are never overwritten. A changed certificate needs a container restart.\nRelay mode: set MAIL_SMARTHOST_HOST (and port, user, password) to send through a provider. Changing it needs a restart.\nThe admin password is the generated secret SERVICE_PASSWORD_MAILADMIN. Back up the config and data volumes together.\nDeliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail template guide. Licence: MIT.",
    "first_run": [],
    "category": "Communication",
    "status": "active",
@@ -63956,6 +64341,131 @@
    }
   },
   {
+   "id": "papra",
+   "aliases": [],
+   "name": "Papra",
+   "slogan": "A document archive that stores, tags and searches your files. Runs in one container with SQLite. Create the first account on the sign up page.",
+   "description": "A document archive that stores, tags and searches your files. Runs in one container with SQLite. Create the first account on the sign up page.",
+   "first_run": [
+    "Register right after install. Sign up is open to anyone who can reach the address."
+   ],
+   "category": "Productivity",
+   "status": "active",
+   "source_repo": "https://github.com/papra-hq/papra",
+   "documentation_url": "https://docs.papra.app/self-hosting/using-docker",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/papra-hq/papra/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "papra",
+     "image": "ghcr.io/papra-hq/papra",
+     "tag": "26.7.1-rootless",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "papra",
+     "image": "ghcr.io/papra-hq/papra:26.7.1-rootless",
+     "ports": [
+      1221
+     ],
+     "volumes": [
+      "data -> /app/app-data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "papra",
+     "name": "APP_BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "papra",
+     "name": "AUTH_SECRET",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "papra"
+      ],
+      "detail": "AUTH_SECRET",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "papra"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "paradedb",
    "aliases": [],
    "name": "ParadeDB",
@@ -69087,6 +69597,184 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "portabase",
+   "aliases": [],
+   "name": "Portabase",
+   "slogan": "Schedules database backups and restores through agents you run next to each database. Runs the dashboard with its own PostgreSQL. The first account to sign up becomes the admin.",
+   "description": "Schedules database backups and restores through agents you run next to each database. Runs the dashboard with its own PostgreSQL. The first account to sign up becomes the admin.",
+   "first_run": [
+    "Register right after install. The first account becomes the admin.",
+    "Install an agent next to each database you want to back up."
+   ],
+   "category": "Backups",
+   "status": "active",
+   "source_repo": "https://github.com/Portabase/portabase",
+   "documentation_url": "https://portabase.io/docs",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/Portabase/portabase/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "portabase",
+     "image": "portabase/portabase",
+     "tag": "1.37.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TZ",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "db",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "db -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "portabase",
+     "image": "portabase/portabase:1.37.1",
+     "ports": [
+      80
+     ],
+     "volumes": [
+      "data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "portabase",
+     "name": "DATABASE_URL",
+     "kind": "generated"
+    },
+    {
+     "service": "portabase",
+     "name": "PROJECT_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "portabase",
+     "name": "PROJECT_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "portabase",
+     "name": "TZ",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "db",
+       "portabase"
+      ],
+      "detail": "DATABASE_URL, PROJECT_SECRET, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db",
+       "portabase"
+      ],
+      "detail": "data, db",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "volume_backups",
@@ -81463,7 +82151,8 @@
    "description": "An all-in-one SMTP, IMAP, JMAP, and WebDAV mail server in a single lightweight container. Runs as a single container from the stalwart image, listening on port 8080; data is kept in named volumes.",
    "first_run": [],
    "category": "Communication",
-   "status": "active",
+   "status": "deprecated",
+   "status_reason": "only the management port is exposed, so it cannot send or receive mail",
    "documentation_url": "https://stalw.art/docs/install/platform/docker/",
    "hosted_use": "unknown",
    "listing": {

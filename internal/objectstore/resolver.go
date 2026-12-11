@@ -76,8 +76,37 @@ func (r *Resolver) Config(ctx context.Context, targetID string) (Config, store.B
 		return Config{}, store.BackupTarget{}, fmt.Errorf("objectstore: resolve secret access key for %q: %w", targetID, err)
 	}
 
-	return Config{
+	cfg := Config{
 		Endpoint: target.Endpoint, Region: target.Region, Bucket: target.Bucket,
 		AccessKeyID: accessKeyID, SecretAccessKey: secret, PathStyle: pathStyle, HTTPClient: r.HTTPClient, MaxAttempts: r.MaxAttempts,
-	}, target, nil
+	}
+	if target.Provider == store.ProviderBuiltin {
+		if err := r.builtinConfig(ctx, &cfg); err != nil {
+			return Config{}, store.BackupTarget{}, err
+		}
+	}
+	return cfg, target, nil
+}
+
+// builtinConfig is the one path allowed to reach a loopback endpoint, and only for rows the server wrote.
+func (r *Resolver) builtinConfig(ctx context.Context, cfg *Config) error {
+	if !strings.HasPrefix(cfg.Endpoint, "http://127.0.0.1:") {
+		return fmt.Errorf("objectstore: built-in storage is not ready yet")
+	}
+	cfg.PathStyle, cfg.Region, cfg.NoPresign = true, BuiltinRegion, true
+	if cfg.HTTPClient == nil {
+		cfg.HTTPClient = NewLoopbackClient()
+	}
+	settings, ok := r.Store.(BuiltinSettingsReader)
+	if !ok {
+		return nil
+	}
+	host, err := settings.PublicObjectHost(ctx)
+	if err != nil {
+		return fmt.Errorf("objectstore: %w", err)
+	}
+	if host != "" {
+		cfg.PresignEndpoint, cfg.NoPresign = "https://"+host, false
+	}
+	return nil
 }

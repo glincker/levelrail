@@ -387,6 +387,8 @@ type RoutesOptions struct {
 	FallbackCertLifetime string
 	// LazyCertHosts get their certificate on the first TLS handshake instead of when the config loads.
 	LazyCertHosts []string
+	// InternalTLSHosts get the internal issuer only: their public TLS ends upstream (a tunnel).
+	InternalTLSHosts []string
 	// PlainHTTP serves the same routes over unencrypted HTTP on HTTPPort,
 	// for a proxy in front that terminates TLS and dials this port.
 	PlainHTTP bool
@@ -772,6 +774,10 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		cfg.Apps.HTTP.GracePeriod = opts.Hardening.GracePeriod.String()
 	}
 
+	if opts.Hardening != nil {
+		cfg.reloadDrain = opts.Hardening.ReloadDrain
+	}
+
 	cfg.Admin = newAdminConfig(opts.AdminListen)
 	switch {
 	case opts.CertStorage != nil:
@@ -820,6 +826,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		}
 
 		deferHostCerts(cfg.Apps.TLS, opts.LazyCertHosts)
+		internalIssuerHosts(cfg.Apps.TLS, opts.InternalTLSHosts)
 
 		if opts.Inherited.Active() {
 			disableHTTPChallenge(cfg.Apps.TLS)

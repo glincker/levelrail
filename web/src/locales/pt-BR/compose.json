@@ -199,7 +199,8 @@
     "kind": {
       "volume": "Volume",
       "compose_database": "Dump de banco de dados",
-      "host_directory": "Diretório do host"
+      "host_directory": "Diretório do host",
+      "database": "Banco de dados gerenciado"
     },
     "status": {
       "planned": "será agendado",

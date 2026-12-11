@@ -242,6 +242,9 @@ func (rt *Router) cloneCredential(ctx context.Context, name, repoURL string, all
 	if t := rt.storedGitSourceToken(ctx, name, repoURL); t != "" {
 		return t, "app:" + name
 	}
+	if t := rt.connectionCloneToken(ctx, name, repoURL); t != "" {
+		return t, "app:" + name
+	}
 	if !allowPrivateRepoAuth || rt.githubAppSecrets == nil {
 		return "", ""
 	}

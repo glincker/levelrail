@@ -1,4 +1,5 @@
 {
+  "volumeRestoreNote": "L'application est arrêtée pendant le remplacement des fichiers, puis redémarrée. Si la restauration échoue, les fichiers actuels sont remis en place.",
   "health": {
     "title": "Santé des sauvegardes",
     "description": "Chaque base de données et volume d'app sauvegardé, regroupé par app. Une sauvegarde ne compte que lorsqu'une restauration a été prouvée fonctionnelle.",

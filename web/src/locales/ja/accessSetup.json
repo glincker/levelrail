@@ -1,0 +1,120 @@
+{
+  "title": "このサーバーへのアクセス方法",
+  "choose": "この方法を使う",
+  "readOnly": "変更できるのは管理者のみです。",
+  "records": "作成する DNS レコード",
+  "mode": {
+    "ip": {
+      "name": "サーバー IP",
+      "none": "公開アドレスが検出されません",
+      "help": "公開アドレスでサーバーにアクセスします。お試しには便利ですが、ブラウザーやサインインには向きません。",
+      "check": "アドレスを確認"
+    },
+    "domain": {
+      "name": "独自ドメインと DNS",
+      "none": "ドメインが未選択です",
+      "help": "DNS レコードをこのサーバーに向けると、証明書が発行されます。"
+    },
+    "tunnel": {
+      "name": "Cloudflare トンネル",
+      "none": "未設定",
+      "help": "ポートを開ける必要はありません。Cloudflare がこのサーバーのコネクター経由で通信を転送します。"
+    }
+  },
+  "state": {
+    "ready": "準備完了",
+    "incomplete": "設定が必要",
+    "not_set_up": "未設定"
+  },
+  "inUse": {
+    "chosen": "使用中",
+    "detected": "使用中（検出）"
+  },
+  "checkState": {
+    "ok": "完了",
+    "missing": "未完了",
+    "warn": "注意"
+  },
+  "check": {
+    "public_ip": {
+      "label": "公開アドレス",
+      "missing": "公開 IP アドレスが検出されませんでした。上で設定してください。"
+    },
+    "encryption": {
+      "label": "暗号化サインイン",
+      "warn": "IP アドレスには公開証明書を発行できないため、ブラウザーはダッシュボードを信頼しません。",
+      "domain": "ドメインを使う",
+      "tunnel": "トンネルを使う"
+    },
+    "domain": {
+      "label": "ドメイン",
+      "missing": "ドメインが未選択です。このサーバーが応答するドメインを入力してください。",
+      "save": "ドメインを保存",
+      "placeholder": "apps.example.com"
+    },
+    "dns": {
+      "label": "DNS レコード",
+      "ok": "{{domain}} はこのサーバーを指しています",
+      "missing": "{{domain}} はまだこのサーバーを指していません。下のレコードを作成してください。",
+      "recheck": "再確認"
+    },
+    "primary_domain": {
+      "label": "プライマリドメイン",
+      "missing": "{{domain}} に設定されていません",
+      "fix": "プライマリに設定"
+    },
+    "dashboard_url": {
+      "label": "ダッシュボード URL",
+      "fix": "このアドレスを使う",
+      "open": "{{host}} を開いて設定"
+    },
+    "tunnel_enabled": {
+      "label": "Cloudflare トンネル",
+      "ok": "設定済み",
+      "missing": "未設定です。コネクタートークンを追加してください。",
+      "fix": "トンネルを設定"
+    },
+    "connector": {
+      "label": "コネクター",
+      "ok": "稼働中",
+      "missing": "コネクターの準備ができていません。",
+      "fix": "コネクターのログを見る"
+    },
+    "public_hostname": {
+      "label": "公開ホスト名",
+      "warn": "公開ホスト名はまだ確認できません。Cloudflare で host.docker.internal を指す公開ホスト名を追加してください。",
+      "hidden": "管理者のみ表示されます。",
+      "fix": "トンネル設定"
+    }
+  },
+  "field": {
+    "dashboard_url": "ダッシュボード URL",
+    "primary_domain": "プライマリドメイン",
+    "apps_base_domain": "新しいアプリのドメイン"
+  },
+  "suggestion": {
+    "title": "より適切なドメイン設定が見つかりました",
+    "noted": "ドメイン設定について",
+    "apply": "適用",
+    "dismiss": "閉じる",
+    "unset": "未設定",
+    "to": "変更後"
+  },
+  "why": {
+    "signedInTunnel": "Cloudflare トンネル経由でこのホストのダッシュボードにサインインしています。",
+    "signedIn": "このホストのダッシュボードにサインインしています。",
+    "tunnelRoute": "Cloudflare トンネルがこのホスト名をこのサーバーに転送しており、使用中のアプリはありません。",
+    "appsShare_other": "{{count}} 個のアプリがこのドメイン配下のホスト名を使用しているため、新しいアプリにも割り当てます。"
+  },
+  "note": {
+    "signInFirst": "先にサインインを確認するため、検出されたホストを https で開いてダッシュボード URL を設定してください。",
+    "passkeys": "以前のダッシュボードアドレスで登録したパスキーは、新しいアドレスでは使えません。"
+  },
+  "apply": {
+    "title": "ドメイン設定を適用しますか？",
+    "description": "既存のアプリのホスト名は変わりません。",
+    "confirm": "適用",
+    "pending": "適用中...",
+    "changed": "提案内容が変わりました。新しい値を確認してから、もう一度適用してください。"
+  }
+}

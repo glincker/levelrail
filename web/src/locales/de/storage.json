@@ -57,5 +57,15 @@
   },
   "errors": {
     "status": "Die Speicherbelegung konnte gerade nicht gelesen werden."
+  },
+  "volumeUsage": {
+    "title": "App-Volumes",
+    "unmeasured": "Noch nicht gemessen",
+    "stale": "Letzter Messwert ist veraltet",
+    "ofBudget": "{{percent}} % des Budgets",
+    "ofDisk": "{{percent}} % der Festplatte",
+    "growth": "+{{size}} pro Tag",
+    "full_one": "In etwa {{count}} Tag voll",
+    "full_other": "In etwa {{count}} Tagen voll"
   }
 }

@@ -126,6 +126,8 @@ type gitBranchInfo struct {
 // repo identifies a repository: a numeric project id for GitLab, an
 // "owner/name" path for the others.
 type gitProviderAdapter struct {
+	// publicClient marks an OAuth application with no client secret (device flow).
+	publicClient bool
 	provider     string
 	label        string
 	secretKey    string
@@ -161,6 +163,8 @@ func (rt *Router) gitAdapter(provider string) (gitProviderAdapter, bool) {
 		return rt.bitbucketServerAdapter(), true
 	case gitProviderAzureDevOps:
 		return rt.azureDevOpsAdapter(), true
+	case gitProviderGitHub:
+		return rt.githubDeviceAdapter(), true
 	}
 	return gitProviderAdapter{}, false
 }

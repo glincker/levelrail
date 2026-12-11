@@ -29,6 +29,9 @@ type StorageBucket struct {
 	CreatedAt     string         `json:"created_at"`
 	Apps          []BucketAppRef `json:"apps"`
 	EnvKeys       []string       `json:"env_keys,omitempty"`
+	Builtin       bool           `json:"builtin,omitempty"`
+	State         string         `json:"state,omitempty"`
+	StateReason   string         `json:"state_reason,omitempty"`
 }
 
 // CreateStorageBucketRequest is the body of POST /api/v1/storage/buckets.
@@ -109,13 +112,17 @@ func (c *Client) UpdateStorageBucket(ctx context.Context, id string, req UpdateS
 	return out, err
 }
 
-// DeleteStorageBucket calls DELETE /api/v1/storage/buckets/{id}.
-func (c *Client) DeleteStorageBucket(ctx context.Context, id string, purge bool) error {
+// DeleteStorageBucket calls DELETE /api/v1/storage/buckets/{id}; state is "deleting" while removal is pending, empty once removed.
+func (c *Client) DeleteStorageBucket(ctx context.Context, id string, purge bool) (state string, err error) {
 	path := bucketPath(id)
 	if purge {
 		path += "?purge=true"
 	}
-	return c.del(ctx, path)
+	var out struct {
+		State string `json:"state"`
+	}
+	err = c.do(ctx, http.MethodDelete, path, nil, &out)
+	return out.State, err
 }
 
 // BindAppBucket calls PUT /api/v1/apps/{name}/buckets/{id}.

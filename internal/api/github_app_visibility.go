@@ -79,7 +79,8 @@ func (rt *Router) githubAppPublic(ctx context.Context, instanceURL, slug string)
 	out := probe(ctx, githubAppAPIBase(instanceURL), slug)
 
 	c.mu.Lock()
-	if out != nil {
+	// A private answer is not cached: the owner returns right after making the App public.
+	if out != nil && *out {
 		c.slug, c.at, c.public, c.fetched = slug, time.Now(), out, true
 	}
 	c.mu.Unlock()

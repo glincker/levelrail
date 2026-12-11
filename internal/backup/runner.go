@@ -65,6 +65,8 @@ type Runner struct {
 	// backup, which streams straight from its source to its destination
 	// bucket, still has a real local directory worth guarding.
 	WorkDir string
+	// Nodes finds the node holding an app's volume; nil means every volume is local.
+	Nodes VolumeNodeFunc
 	// Volume holds the optional sealed-backup behavior: compression,
 	// encryption, hooks, budgets. nil keeps the raw legacy encoding.
 	Volume *VolumeBackupOptions
@@ -84,10 +86,6 @@ func (r *Runner) now() time.Time {
 
 // RunBackup dumps databaseName (running in containerName under engine)
 func (r *Runner) RunBackup(ctx context.Context, historyID, databaseName, engine, containerName, targetID string) error {
-	if err := checkDiskSpace(resolveWorkDir(r.WorkDir)); err != nil {
-		return err
-	}
-
 	startedAt := r.now()
 	sealer, err := r.dumpSealer(ctx, targetID)
 	if err != nil {
@@ -105,7 +103,12 @@ func (r *Runner) RunBackup(ctx context.Context, historyID, databaseName, engine,
 		return fmt.Errorf("backup: start history %q: %w", historyID, err)
 	}
 
-	size, checksum, summary, runErr := r.runDumpAndUpload(ctx, databaseName, engine, containerName, targetID, objectKey, sealer)
+	var size int64
+	var checksum, summary string
+	runErr := checkDiskSpace(resolveWorkDir(r.WorkDir))
+	if runErr == nil {
+		size, checksum, summary, runErr = r.runDumpAndUpload(ctx, databaseName, engine, containerName, targetID, objectKey, sealer)
+	}
 	if runErr == nil && sealer != nil {
 		if err := r.recordSeal(ctx, historyID, sealedResult{codec: sealer.Codec()}); err != nil {
 			runErr = err
@@ -196,9 +199,6 @@ func (r *Runner) RunVolumeBackup(ctx context.Context, historyID, serviceName, vo
 		return r.recordVolumeBusy(ctx, historyID, serviceName, volumeName, targetID)
 	}
 	defer release()
-	if err := checkDiskSpace(resolveWorkDir(r.WorkDir)); err != nil {
-		return err
-	}
 
 	startedAt := r.now()
 	ext := "tar"
@@ -224,15 +224,20 @@ func (r *Runner) RunVolumeBackup(ctx context.Context, historyID, serviceName, vo
 
 	var size int64
 	var checksum string
-	var runErr error
 	var sealed sealedResult
+	run := r
+	runErr := checkDiskSpace(resolveWorkDir(r.WorkDir))
+	if runErr == nil {
+		run, runErr = r.onAppNode(ctx, serviceName, dockerVolumeName)
+	}
 	switch {
+	case runErr != nil:
 	case r.Volume != nil && r.Volume.Sealer != nil:
-		size, checksum, sealed, runErr = r.runSealedVolume(ctx, serviceName, volumeName, dockerVolumeName, sqlitePath, targetID, objectKey)
+		size, checksum, sealed, runErr = run.runSealedVolume(ctx, serviceName, volumeName, dockerVolumeName, sqlitePath, targetID, objectKey)
 	case sqlitePath != "":
-		size, checksum, runErr = r.runSqliteSnapshotAndUpload(ctx, dockerVolumeName, sqlitePath, targetID, objectKey)
+		size, checksum, runErr = run.runSqliteSnapshotAndUpload(ctx, dockerVolumeName, sqlitePath, targetID, objectKey)
 	default:
-		size, checksum, runErr = r.runArchiveAndUpload(ctx, serviceName, volumeName, dockerVolumeName, targetID, objectKey)
+		size, checksum, runErr = run.runArchiveAndUpload(ctx, serviceName, volumeName, dockerVolumeName, targetID, objectKey)
 	}
 
 	if sealed.codec != "" && runErr == nil {

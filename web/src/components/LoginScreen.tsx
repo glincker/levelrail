@@ -1,4 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { FlaskConicalGlassIcon, LogOutGlassIcon } from '@thesvg/ui-react'
@@ -12,7 +19,6 @@ import {
   type ApprovalRequiredResponse,
 } from '../queries/auth'
 import { getLastUsername } from '../lib/authStore'
-import { Card, CardContent } from './ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { Button } from './ui/button'
 import { Alert, AlertDescription } from './ui/alert'
@@ -33,6 +39,11 @@ import { LoginBrandPanel } from './LoginBrandPanel'
 import { LoginAttribution } from './LoginAttribution'
 import { Display, Eyebrow, Lede } from './ui/typography'
 
+// Only visitors with a one-time link need it, so it stays out of the login chunk.
+const LoginLinkPanel = lazy(() =>
+  import('./LoginLinkPanel').then((m) => ({ default: m.LoginLinkPanel })),
+)
+
 // internal/api/devmode.go's fixed pair; release builds ignore dev mode entirely (ADR 013).
 const DEV_MODE_USERNAME = 'dev'
 const DEV_MODE_PASSWORD = 'dev'
@@ -51,6 +62,8 @@ export function LoginScreen({
   setup,
   sessionLink,
   onDismissSessionLink,
+  loginLink,
+  onDismissLoginLink,
   resumeApprovalId,
   sessionEnded = false,
   passwordMode = false,
@@ -58,12 +71,12 @@ export function LoginScreen({
   setup?: string
   sessionLink?: string
   onDismissSessionLink?: () => void
+  loginLink?: string
+  onDismissLoginLink?: () => void
   resumeApprovalId?: string
   sessionEnded?: boolean
   passwordMode?: boolean
 }) {
-  const brand = useBrand()
-  const stockWordmark = useHasStockWordmark()
   const { t } = useTranslation('common')
   const setupStatus = useQuery(setupStatusQueryOptions())
   const [chosenTab, setTab] = useState<LoginTab | null>(
@@ -71,7 +84,6 @@ export function LoginScreen({
   )
   const tab: LoginTab =
     chosenTab ?? (setupStatus.data?.needs_setup ? 'register' : 'sign-in')
-  const brandLabel = brand.ShortName || brand.Name
   const isRegister = tab === 'register'
   // Offered only when known to be needed: while loading or failed it is a dead tab.
   const showRegisterTab =
@@ -111,39 +123,170 @@ export function LoginScreen({
     />
   )
 
-  if (sessionLink) {
+  if (sessionLink || loginLink) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-6 px-4">
-        <div className="flex flex-col items-center gap-2 text-center">
-          {stockWordmark ? (
-            <BrandWordmark width={140} height={49} />
-          ) : (
-            <>
-              <div
-                aria-hidden="true"
-                className="flex size-10 items-center justify-center rounded-lg text-base font-semibold shadow-[0_0_0_4px_rgb(245_158_11_/_0.12)]"
-              >
-                <BrandMarkGlyph />
-              </div>
-              <span className="text-sm font-medium text-foreground">
-                {brandLabel}
-              </span>
-            </>
-          )}
-        </div>
-        <Card className="w-full max-w-sm shadow-sm">
-          <CardContent className="space-y-4 pt-6">
+      <LoginShell>
+        {loginLink ? (
+          <Suspense fallback={<PageSpinner />}>
+            <LoginLinkPanel
+              key={loginLink}
+              token={loginLink}
+              onDismiss={onDismissLoginLink}
+            />
+          </Suspense>
+        ) : sessionLink ? (
+          <div className="space-y-4">
             <SessionLinkPanel
               key={sessionLink}
               token={sessionLink}
               onDismiss={onDismissSessionLink}
             />
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        ) : null}
+      </LoginShell>
     )
   }
 
+  return (
+    <LoginShell>
+      <InsecureConnectionBanner />
+      <OAuthErrorBanner />
+      <SsoAutoRedirect
+        passwordMode={passwordMode}
+        sessionEnded={sessionEnded}
+      />
+      {sessionEnded ? (
+        <Alert role="status">
+          <LogOutGlassIcon size="1.4em" />
+          <AlertDescription>{t('sessionEnded.notice')}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      <div className="space-y-2">
+        {isRegister ? (
+          <Eyebrow>{t('foundation.signIn.eyebrowSetup')}</Eyebrow>
+        ) : null}
+        <Display as="h1" size="greeting">
+          {isRegister
+            ? t('foundation.signIn.titleSetup')
+            : t('foundation.signIn.titleSignIn')}
+        </Display>
+        <Lede>
+          {isRegister
+            ? t('foundation.signIn.subtitleSetup')
+            : t('foundation.signIn.subtitleSignIn')}
+        </Lede>
+      </div>
+
+      <div className="space-y-4">
+        {showRegisterTab ? (
+          <Tabs value={tab} onValueChange={handleTabChange}>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="sign-in">
+                {t('foundation.signIn.tabSignIn')}
+              </TabsTrigger>
+              <TabsTrigger value="register">
+                {t('foundation.signIn.tabSetup')}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="sign-in" className="space-y-3 pt-2">
+              {signInContent}
+            </TabsContent>
+            <TabsContent value="register" className="pt-2">
+              <div hidden={showRestore}>
+                <RegisterForm
+                  onSwitchToSignIn={() => setTab('sign-in')}
+                  initialSetupToken={setup ?? ''}
+                />
+                {setupStatus.data?.needs_setup ? (
+                  <Button
+                    ref={restoreTrigger}
+                    type="button"
+                    variant="link"
+                    className="mt-2 w-full"
+                    onClick={() => {
+                      setRestoreOpened(true)
+                      setRestoring(true)
+                    }}
+                  >
+                    {t('foundation.signIn.restoreLostServer')}
+                  </Button>
+                ) : null}
+              </div>
+              {restoreOpened ? (
+                <div hidden={!showRestore}>
+                  <Suspense fallback={<PageSpinner />}>
+                    <RestorePreflight
+                      active={showRestore}
+                      initialSetupToken={setup ?? ''}
+                      onBack={() => {
+                        returnFocus.current = true
+                        setRestoring(false)
+                      }}
+                    />
+                  </Suspense>
+                </div>
+              ) : null}
+            </TabsContent>
+          </Tabs>
+        ) : (
+          <div className="space-y-3">{signInContent}</div>
+        )}
+        {isRegister ? <OAuthButtons /> : null}
+        <DemoLoginEntry />
+      </div>
+
+      {devMode.data?.enabled ? (
+        <div className="space-y-2 rounded-lg border border-border/60 p-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="w-full max-sm:h-10"
+            disabled={quickLogin.isPending}
+            onClick={() => {
+              quickLogin.mutate(
+                {
+                  username: DEV_MODE_USERNAME,
+                  password: DEV_MODE_PASSWORD,
+                },
+                {
+                  onSuccess: (result) => {
+                    if (isApprovalRequired(result)) {
+                      setQuickApproval(result)
+                    }
+                  },
+                },
+              )
+            }}
+          >
+            <FlaskConicalGlassIcon size="1.4em" />
+            {quickLogin.isPending
+              ? 'Signing in...'
+              : `Quick dev login (${DEV_MODE_USERNAME}/${DEV_MODE_PASSWORD})`}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="w-full text-muted-foreground max-sm:h-10"
+            onClick={() => {
+              setUsername(DEV_MODE_USERNAME)
+            }}
+          >
+            Fill username only (test the sign-in flow above)
+          </Button>
+        </div>
+      ) : null}
+    </LoginShell>
+  )
+}
+
+/** LoginShell is the frame every signed-out screen shares: header, centred column, brand panel. */
+function LoginShell({ children }: { children: ReactNode }) {
+  const brand = useBrand()
+  const stockWordmark = useHasStockWordmark()
+  const brandLabel = brand.ShortName || brand.Name
   return (
     <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <div className="relative flex min-w-0 flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10">
@@ -170,135 +313,7 @@ export function LoginScreen({
         </header>
 
         <main className="relative z-10 mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 py-6">
-          <InsecureConnectionBanner />
-          <OAuthErrorBanner />
-          <SsoAutoRedirect
-            passwordMode={passwordMode}
-            sessionEnded={sessionEnded}
-          />
-          {sessionEnded ? (
-            <Alert role="status">
-              <LogOutGlassIcon size="1.4em" />
-              <AlertDescription>{t('sessionEnded.notice')}</AlertDescription>
-            </Alert>
-          ) : null}
-
-          <div className="space-y-2">
-            {isRegister ? (
-              <Eyebrow>{t('foundation.signIn.eyebrowSetup')}</Eyebrow>
-            ) : null}
-            <Display as="h1" size="greeting">
-              {isRegister
-                ? t('foundation.signIn.titleSetup')
-                : t('foundation.signIn.titleSignIn')}
-            </Display>
-            <Lede>
-              {isRegister
-                ? t('foundation.signIn.subtitleSetup')
-                : t('foundation.signIn.subtitleSignIn')}
-            </Lede>
-          </div>
-
-          <div className="space-y-4">
-            {showRegisterTab ? (
-              <Tabs value={tab} onValueChange={handleTabChange}>
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="sign-in">
-                    {t('foundation.signIn.tabSignIn')}
-                  </TabsTrigger>
-                  <TabsTrigger value="register">
-                    {t('foundation.signIn.tabSetup')}
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent value="sign-in" className="space-y-3 pt-2">
-                  {signInContent}
-                </TabsContent>
-                <TabsContent value="register" className="pt-2">
-                  <div hidden={showRestore}>
-                    <RegisterForm
-                      onSwitchToSignIn={() => setTab('sign-in')}
-                      initialSetupToken={setup ?? ''}
-                    />
-                    {setupStatus.data?.needs_setup ? (
-                      <Button
-                        ref={restoreTrigger}
-                        type="button"
-                        variant="link"
-                        className="mt-2 w-full"
-                        onClick={() => {
-                          setRestoreOpened(true)
-                          setRestoring(true)
-                        }}
-                      >
-                        {t('foundation.signIn.restoreLostServer')}
-                      </Button>
-                    ) : null}
-                  </div>
-                  {restoreOpened ? (
-                    <div hidden={!showRestore}>
-                      <Suspense fallback={<PageSpinner />}>
-                        <RestorePreflight
-                          active={showRestore}
-                          initialSetupToken={setup ?? ''}
-                          onBack={() => {
-                            returnFocus.current = true
-                            setRestoring(false)
-                          }}
-                        />
-                      </Suspense>
-                    </div>
-                  ) : null}
-                </TabsContent>
-              </Tabs>
-            ) : (
-              <div className="space-y-3">{signInContent}</div>
-            )}
-            {isRegister ? <OAuthButtons /> : null}
-            <DemoLoginEntry />
-          </div>
-
-          {devMode.data?.enabled ? (
-            <div className="space-y-2 rounded-lg border border-border/60 p-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-full max-sm:h-10"
-                disabled={quickLogin.isPending}
-                onClick={() => {
-                  quickLogin.mutate(
-                    {
-                      username: DEV_MODE_USERNAME,
-                      password: DEV_MODE_PASSWORD,
-                    },
-                    {
-                      onSuccess: (result) => {
-                        if (isApprovalRequired(result)) {
-                          setQuickApproval(result)
-                        }
-                      },
-                    },
-                  )
-                }}
-              >
-                <FlaskConicalGlassIcon size="1.4em" />
-                {quickLogin.isPending
-                  ? 'Signing in...'
-                  : `Quick dev login (${DEV_MODE_USERNAME}/${DEV_MODE_PASSWORD})`}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="w-full text-muted-foreground max-sm:h-10"
-                onClick={() => {
-                  setUsername(DEV_MODE_USERNAME)
-                }}
-              >
-                Fill username only (test the sign-in flow above)
-              </Button>
-            </div>
-          ) : null}
+          {children}
         </main>
 
         <footer className="mx-auto w-full max-w-sm">

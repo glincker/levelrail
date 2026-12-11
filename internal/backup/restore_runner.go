@@ -59,6 +59,10 @@ type RestoreRunner struct {
 	// RunRestore. nil is valid, the same "optional capability" shape
 	// Runner.VolumeArchiver's own doc comment establishes.
 	VolumeRestorer VolumeRestorer
+	// Nodes finds the node holding an app's volume, as Runner.Nodes does.
+	Nodes VolumeNodeFunc
+	// volumeRestores admits one volume restore per app, so one cannot restart the app under another.
+	volumeRestores volumeLockSet
 	// Identities decrypt sealed volume backups; empty is valid for raw ones.
 	Identities []age.Identity
 	// WorkDir is RunRestore/RunVolumeRestore's disk-space preflight
@@ -81,15 +85,6 @@ func (r *RestoreRunner) now() time.Time {
 // applies it to containerName (running engine) as databaseName's new
 // contents, recording the attempt in store.RestoreHistory throughout: a.
 func (r *RestoreRunner) RunRestore(ctx context.Context, historyID, databaseName, backupHistoryID, engine, containerName string) error {
-	ctx, release, lockErr := LockRestore(ctx, containerName)
-	if lockErr != nil {
-		return lockErr
-	}
-	defer release()
-	if err := checkDiskSpace(resolveWorkDir(r.WorkDir)); err != nil {
-		return err
-	}
-
 	startedAt := r.now()
 
 	if err := r.Store.StartRestoreHistory(ctx, store.RestoreHistory{
@@ -101,7 +96,16 @@ func (r *RestoreRunner) RunRestore(ctx context.Context, historyID, databaseName,
 		return fmt.Errorf("backup: start restore history %q: %w", historyID, err)
 	}
 
-	runErr := r.runDownloadAndRestore(ctx, databaseName, backupHistoryID, engine, containerName)
+	// Locked after the row exists, so a refused run still resolves the id the caller holds.
+	locked, release, runErr := LockRestore(ctx, containerName)
+	if runErr == nil {
+		ctx = locked
+		defer release()
+		runErr = checkDiskSpace(resolveWorkDir(r.WorkDir))
+	}
+	if runErr == nil {
+		runErr = r.runDownloadAndRestore(ctx, databaseName, backupHistoryID, engine, containerName)
+	}
 
 	var stepErr *restoreStepError
 	if engine == store.EngineDocumentDB && errors.As(runErr, &stepErr) {
@@ -222,10 +226,6 @@ func (e *restoreStepError) Unwrap() error { return e.err }
 // the full reasoning this mirrors, including the identical refusal to
 // proceed against a backup whose Status isn't store.BackupStatusSucceeded.
 func (r *RestoreRunner) RunVolumeRestore(ctx context.Context, historyID, serviceName, volumeName, dockerVolumeName, backupHistoryID string) error {
-	if err := checkDiskSpace(resolveWorkDir(r.WorkDir)); err != nil {
-		return err
-	}
-
 	startedAt := r.now()
 
 	if err := r.Store.StartRestoreHistory(ctx, store.RestoreHistory{
@@ -239,8 +239,10 @@ func (r *RestoreRunner) RunVolumeRestore(ctx context.Context, historyID, service
 		return fmt.Errorf("backup: start restore history %q: %w", historyID, err)
 	}
 
-	runErr := r.runDownloadAndRestoreVolume(ctx, dockerVolumeName, backupHistoryID)
+	runErr := r.restoreStoppedVolume(ctx, serviceName, dockerVolumeName, backupHistoryID)
 
+	// The row must finish even if the run's context ended.
+	ctx = context.WithoutCancel(ctx)
 	status := store.BackupStatusSucceeded
 	errMsg := ""
 	if runErr != nil {
@@ -254,10 +256,51 @@ func (r *RestoreRunner) RunVolumeRestore(ctx context.Context, historyID, service
 	return runErr
 }
 
+// AppStopper stops an app and returns the call that brings it back to how it was.
+type AppStopper func(ctx context.Context, serviceName string) (resume func(context.Context) error, err error)
+
+type appStopperKey struct{}
+
+// WithAppStopper makes volume restores under ctx stop the app around the file swap.
+func WithAppStopper(ctx context.Context, stop AppStopper) context.Context {
+	return context.WithValue(ctx, appStopperKey{}, stop)
+}
+
+func (r *RestoreRunner) restoreStoppedVolume(ctx context.Context, serviceName, dockerVolumeName, backupHistoryID string) (runErr error) {
+	release, ok := r.volumeRestores.tryLock(serviceName, "")
+	if !ok {
+		return ErrRestoreInProgress
+	}
+	defer release()
+	if err := checkDiskSpace(resolveWorkDir(r.WorkDir)); err != nil {
+		return err
+	}
+	if stop, ok := ctx.Value(appStopperKey{}).(AppStopper); ok {
+		resume, err := stop(ctx, serviceName)
+		if err != nil {
+			return fmt.Errorf("stop app %q before restoring: %w", serviceName, err)
+		}
+		defer func() {
+			if err := resume(context.WithoutCancel(ctx)); err != nil {
+				runErr = errors.Join(runErr, fmt.Errorf("start app %q again: %w", serviceName, err))
+			}
+		}()
+	}
+	return r.runDownloadAndRestoreVolume(ctx, serviceName, dockerVolumeName, backupHistoryID)
+}
+
 // runDownloadAndRestoreVolume is RunVolumeRestore's actual work, the
 // volume counterpart of runDownloadAndRestore.
-func (r *RestoreRunner) runDownloadAndRestoreVolume(ctx context.Context, dockerVolumeName, backupHistoryID string) error {
-	return downloadAndRestoreVolume(ctx, r.Store, r.Secrets, r.Downloader, r.VolumeRestorer, r.Identities, dockerVolumeName, backupHistoryID)
+func (r *RestoreRunner) runDownloadAndRestoreVolume(ctx context.Context, serviceName, dockerVolumeName, backupHistoryID string) error {
+	restorer := r.VolumeRestorer
+	rt, err := r.Nodes.runtime(ctx, serviceName)
+	if err != nil {
+		return err
+	}
+	if rt != nil {
+		restorer = &ContainerVolumeRestorer{Runtime: rt}
+	}
+	return downloadAndRestoreVolume(ctx, r.Store, r.Secrets, r.Downloader, restorer, r.Identities, dockerVolumeName, backupHistoryID)
 }
 
 // downloadAndRestoreVolume resolves backupHistoryID down to a live object
@@ -282,6 +325,15 @@ func downloadAndRestoreVolume(ctx context.Context, resolver backupResolver, secr
 		return err
 	}
 
+	restore := func(in io.Reader) error { return restorer.Restore(ctx, dockerVolumeName, in) }
+	if isSQLiteObject(bh) {
+		files, relPath, err := sqliteTarget(ctx, resolver, restorer, bh)
+		if err != nil {
+			return err
+		}
+		restore = func(in io.Reader) error { return files.RestoreSQLite(ctx, dockerVolumeName, relPath, in) }
+	}
+
 	if err := verifyObjectBeforeRestore(ctx, downloader, dest, bh); err != nil {
 		return err
 	}
@@ -302,7 +354,7 @@ func downloadAndRestoreVolume(ctx context.Context, resolver backupResolver, secr
 		_ = archive.Close()
 	}()
 
-	if err := restorer.Restore(ctx, dockerVolumeName, archive); err != nil {
+	if err := restore(archive); err != nil {
 		return fmt.Errorf("restore volume %q from backup %q: %w", dockerVolumeName, backupHistoryID, err)
 	}
 	return nil

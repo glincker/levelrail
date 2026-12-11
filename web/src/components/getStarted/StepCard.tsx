@@ -37,6 +37,11 @@ export interface StepCardProps {
   onMarkDone: () => void
 }
 
+// The access step lands on the panel, not the top of the Domains page.
+function stepHash(step: SetupGuideStep) {
+  return step.id === 'access' ? 'access' : undefined
+}
+
 export function StepCard({
   step,
   highlighted = false,
@@ -78,7 +83,7 @@ export function StepCard({
             size="sm"
             variant="ghost"
             className="pointer-coarse:min-h-10"
-            render={<Link to={step.href} />}
+            render={<Link to={step.href} hash={stepHash(step)} />}
             nativeButton={false}
           >
             {t(`steps.${step.id}.cta`)}
@@ -142,7 +147,7 @@ export function StepCard({
                 size="sm"
                 variant={highlighted ? 'default' : 'outline'}
                 className="pointer-coarse:min-h-10"
-                render={<Link to={step.href} />}
+                render={<Link to={step.href} hash={stepHash(step)} />}
                 nativeButton={false}
               >
                 {t(`steps.${step.id}.cta`)}

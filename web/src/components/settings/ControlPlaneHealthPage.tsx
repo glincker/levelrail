@@ -34,6 +34,7 @@ import {
   type CPHealthFinding,
   type CPHealthFix,
 } from '../../queries/controlPlaneHealth'
+import { formatCpuPercent } from '../../lib/cpuAlerts'
 
 const FootprintCard = lazy(() =>
   import('@/components/settings/FootprintCard').then((m) => ({
@@ -184,7 +185,7 @@ function MetricsGrid({ h }: { h: CPHealth }) {
       <Metric label={t('threads')} value={String(h.footprint.threads)} />
       <Metric
         label={t('cpu')}
-        value={`${h.footprint.cpu_percent.toFixed(1)} %`}
+        value={formatCpuPercent(h.footprint.cpu_percent)}
       />
       <Metric
         label={t('telemetry')}

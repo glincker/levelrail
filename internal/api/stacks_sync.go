@@ -124,6 +124,9 @@ func (rt *Router) stackSyncFetch(ctx context.Context, rec store.StackSyncRecord)
 				}
 			}
 		}
+		if token == "" {
+			token = rt.connectionCloneToken(ctx, name, url)
+		}
 		fctx = rt.gitAuthCtx(ctx, name, url)
 	}
 	// The mirror may hold history the checkout does not: cap it at the repo cap too.

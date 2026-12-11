@@ -143,6 +143,8 @@ func appBucket(s *apiclient.AppStatusSummary) string {
 		return "running"
 	case s.Variant == "destructive":
 		return "failed"
+	case s.Label == "Asleep":
+		return "asleep"
 	case s.Label == "Stopped", s.Label == "Not deployed":
 		return "stopped"
 	}
@@ -194,7 +196,7 @@ func firingAlerts(entries []apiclient.AlertHistoryEntry) []statusAlert {
 // collectStatus runs every call concurrently; only the system status failing fails the whole summary.
 func collectStatusSummary(ctx context.Context, c *Client, cfg statusConfig) (statusSummary, error) {
 	s := statusSummary{
-		Apps:    statusApps{Counts: map[string]int{"running": 0, "deploying": 0, "failed": 0, "stopped": 0}, Unhealthy: []statusApp{}},
+		Apps:    statusApps{Counts: map[string]int{"running": 0, "deploying": 0, "failed": 0, "stopped": 0, "asleep": 0}, Unhealthy: []statusApp{}},
 		Deploys: []statusDeploy{},
 		Alerts:  statusAlerts{Top: []statusAlert{}},
 		Errors:  map[string]string{},
@@ -324,7 +326,11 @@ func printStatusSummary(w io.Writer, st clistyle.Styler, prog string, s statusSu
 		p("%-9s %s\n", "Apps", st.Muted(msg))
 	} else {
 		c := s.Apps.Counts
-		p("%-9s %d running, %d deploying, %d failed, %d stopped\n", "Apps", c["running"], c["deploying"], c["failed"], c["stopped"])
+		asleep := ""
+		if c["asleep"] > 0 {
+			asleep = fmt.Sprintf(", %d asleep", c["asleep"])
+		}
+		p("%-9s %d running, %d deploying, %d failed, %d stopped%s\n", "Apps", c["running"], c["deploying"], c["failed"], c["stopped"], asleep)
 		for _, a := range s.Apps.Unhealthy {
 			p("  %s %-*s %s\n", st.Fail("!"), statusNameWidth, a.Name, st.Fail(a.State))
 		}

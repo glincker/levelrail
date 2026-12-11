@@ -1,9 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { toast } from '@/components/ui/toast'
 import { GitProviderPage } from '@/components/settings/GitProviderPage'
 import { GitHubAppConnectionCard } from '../../components/GitHubAppConnectionCard'
+import { GitHubAppConfirmInstallation } from '../../components/GitHubAppConfirmInstallation'
 import { githubAppStatusQueryOptions } from '../../queries/githubApp'
 import { ingressSettingsQueryOptions } from '../../queries/domains'
 import {
@@ -49,6 +50,13 @@ function GitHubAppSettingsPage() {
   useSuspenseQuery(githubAppStatusQueryOptions())
   const navigate = useNavigate()
 
+  // An installation GitHub redirected back with that needs an explicit yes.
+  const [pendingID, setPendingID] = useState(() => {
+    const params = new URLSearchParams(window.location.search)
+    const id = Number(params.get('installation_id'))
+    return params.get('github_app') === 'confirm' && id > 0 ? id : 0
+  })
+
   // GitHub's post-install redirect (setup_url,
   // internal/api's handleGitHubAppInstalled) lands back here with
   // ?github_app=installed on success: a one-time toast, then the query
@@ -70,6 +78,15 @@ function GitHubAppSettingsPage() {
 
   return (
     <GitProviderPage provider="github">
+      {pendingID ? (
+        <GitHubAppConfirmInstallation
+          installationID={pendingID}
+          onDone={() => {
+            setPendingID(0)
+            void navigate({ to: '/settings/github-app', replace: true })
+          }}
+        />
+      ) : null}
       <GitHubAppConnectionCard />
     </GitProviderPage>
   )

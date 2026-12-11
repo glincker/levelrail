@@ -1,6 +1,6 @@
 <!-- translated-from: README.md blob:48baeaaf4b63571f3d96167d750b7fb17b73c1af lang:fr -->
 <div align="center">
-<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/brand/levelrail-lockup-dark.svg"><img src="../../docs/assets/brand/levelrail-lockup.svg" alt="Levelrail par GLINR Studios" height="72"></picture></a></p>
+<p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="Levelrail par GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail : un PaaS open source auto-hébergé, une alternative à Vercel et Coolify</h3>
 <p><strong>Votre propre cloud, sur vos propres serveurs : livrez des apps, des bases de données et des outils d'IA avec un seul git push.</strong><br>
 HTTPS gratuit, bases de données managées, environnements de prévisualisation, rollbacks et 660+ apps en un clic dans un seul binaire Go.</p>
@@ -27,7 +27,7 @@ HTTPS gratuit, bases de données managées, environnements de prévisualisation,
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero-day-night.webp" alt="Levelrail : votre serveur, votre propre cloud. Sites web, applications et bases de données sur des serveurs qui vous appartiennent" width="720"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail : votre serveur, votre propre cloud. Sites web, applications et bases de données sur des serveurs qui vous appartiennent" width="720"></picture></a></p>
 
 <p><b>Installez le serveur sous Linux</b>, ou <a href="https://demo.levelrail.com">essayez la démo en ligne</a> :</p>
 ```sh
@@ -40,20 +40,20 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 ## Un aperçu du tableau de bord
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/carousel-dark.webp"><img src="../../docs/assets/readme/carousel-light.webp" alt="Visite du tableau de bord Levelrail : tableau de bord, journaux de déploiement en direct, bases de données, branches, console SQL et carte du schéma" width="680"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Visite du tableau de bord Levelrail : vue de la flotte, journal de build d'un déploiement, trafic d'une application, catalogue de modèles et coût d'usage" width="680"></picture></p>
 
 <table>
   <tr>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="../../docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Tableau de bord Levelrail : déployez depuis n'importe où" width="100%"></picture></a><br />
+      <a href="../../docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Tableau de bord Levelrail : déployez depuis n'importe où" width="100%"></picture></a><br />
       <strong>Déployez depuis n'importe où</strong><br />Un dépôt, un modèle, une image ou un dossier.
     </td>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-app-metrics-dark.webp"><img src="../../docs/assets/readme/gallery-app-metrics-light.webp" alt="Tableau de bord Levelrail : métriques en direct intégrées" width="100%"></picture></a><br />
+      <a href="../../docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-app-metrics-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-app-metrics-light.webp" alt="Tableau de bord Levelrail : métriques en direct intégrées" width="100%"></picture></a><br />
       <strong>Métriques en direct intégrées</strong><br />CPU, mémoire, réseau et disque, avec les déploiements repérés.
     </td>
     <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/gallery-domains-list-dark.webp"><img src="../../docs/assets/readme/gallery-domains-list-light.webp" alt="Tableau de bord Levelrail : des domaines en HTTPS" width="100%"></picture></a><br />
+      <a href="../../docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-domains-list-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-domains-list-light.webp" alt="Tableau de bord Levelrail : des domaines en HTTPS" width="100%"></picture></a><br />
       <strong>Des domaines en HTTPS</strong><br />Les certificats sont émis et renouvelés pour vous.
     </td>
   </tr>
@@ -64,7 +64,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail est votre propre plateforme d'auto-hébergement pour les apps, les bases de données, les outils d'IA et les domaines.</strong><br />
 Installez-le sur votre serveur, faites un <code>git push</code> ou choisissez une app en un clic, et elle est en ligne en HTTPS. Un seul binaire Go open source (Apache 2.0), piloté depuis le tableau de bord, la CLI, l'API, Terraform ou MCP.</p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme-stats-fr-dark.svg"><img src="../../docs/assets/readme-stats-fr-light.svg" alt="660+ apps en un clic, 13 moteurs de base de données, 259 outils MCP, 223 Mo de RAM au repos, réveil en 1,2 s après mise en veille, 0 $ par utilisateur" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-fr-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-fr-light.svg" alt="660+ apps en un clic, 13 moteurs de base de données, 259 outils MCP, 223 Mo de RAM au repos, réveil en 1,2 s après mise en veille, 0 $ par utilisateur" width="100%"></picture>
 
 <table>
   <tr>
@@ -266,7 +266,7 @@ Sous macOS, utilisez `shasum -a 256 -c -` au lieu de `sha256sum -c -`. `checksum
 
 <table>
   <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-branches.png"><img src="../../docs/assets/screenshots/database-branches-light.png" alt="Branches de base de données Postgres avec règles de masquage des données" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-branches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-branches.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-branches-light.png" alt="Branches de base de données Postgres avec règles de masquage des données" width="100%"></picture></a></td>
     <td width="40%" align="center">
       <h3>Une copie de la base de données pour chaque pull request</h3>
       <p>Créez une branche de votre Postgres, masquez les e-mails et les noms, testez sur des données réalistes, puis jetez-la.</p>
@@ -279,10 +279,10 @@ Sous macOS, utilisez `shasum -a 256 -c -` au lieu de `sha256sum -c -`. `checksum
       <p>Chaque étape est chronométrée, les secrets sont analysés et la dernière image saine reste épinglée pour le rollback.</p>
       <a href="../../docs/deploy-safety.md">Voir les déploiements sûrs</a>
     </td>
-    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/deploy-live-log.png"><img src="../../docs/assets/screenshots/deploy-live-log-light.png" alt="Journal de déploiement montrant une app en ligne en 39 secondes avec un bouton de rollback" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/deploy-live-log.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/deploy-live-log.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/deploy-live-log-light.png" alt="Journal de déploiement montrant une app en ligne en 39 secondes avec un bouton de rollback" width="100%"></picture></a></td>
   </tr>
   <tr>
-    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/screenshots/database-schema-map.png"><img src="../../docs/assets/screenshots/database-schema-map-light.png" alt="Carte visuelle des tables de la base de données et de leurs relations" width="100%"></picture></a></td>
+    <td width="42%"><a href="../../docs/assets/screenshots/database-schema-map.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-schema-map.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/screenshots/database-schema-map-light.png" alt="Carte visuelle des tables de la base de données et de leurs relations" width="100%"></picture></a></td>
     <td width="40%" align="center">
       <h3>Votre base de données, cartographiée et interrogeable</h3>
       <p>Une carte du schéma et un éditeur SQL dans le même tableau de bord, sans outil supplémentaire à installer.</p>
@@ -514,6 +514,8 @@ Oui. Collez un jeton dans le [Cloudflare Tunnel](../../docs/cloudflare-tunnel.md
 ### Fonctionne-t-il avec Kubernetes et le cloud ?
 
 Il peut utiliser des clusters Kubernetes existants comme cibles de déploiement et créer des nœuds sur les comptes cloud que vous avez déjà. [Feature status](../../docs/feature-status.md) indique où en est chaque fonctionnalité.
+
+<p align="center"><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_content=bottom"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="levelrail.com: your server, own your cloud" width="720"></a></p>
 
 ## Communauté
 

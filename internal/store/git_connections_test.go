@@ -124,6 +124,7 @@ func TestGitSources_RelinkOrphansOnlyOnMatchingHost(t *testing.T) {
 		"orphan-other-host": "https://git.other.example/g/b.git",
 		"attached":          "https://gitlab.com/g/c.git",
 		"pasted":            "https://gitlab.com/g/d.git",
+		"orphan-team":       "https://gitlab.com/g/e.git",
 	} {
 		if _, err := db.ExecContext(ctx, `INSERT INTO service_git_sources (service_name, repo_url, branch, build_type) VALUES (?, ?, 'main', 'dockerfile')`, name, repo); err != nil {
 			t.Fatal(err)
@@ -134,11 +135,17 @@ func TestGitSources_RelinkOrphansOnlyOnMatchingHost(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if err := db.SetGitSourceConnection(ctx, "orphan-team", "gc_gone"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetGitSourceAppAuth(ctx, "orphan-team", false); err != nil {
+		t.Fatal(err)
+	}
 	n, err := db.RelinkOrphanedGitSources(ctx, "gitlab.com", live.ID)
 	if err != nil || n != 1 {
 		t.Fatalf("relinked = %d, err %v; want 1", n, err)
 	}
-	want := map[string]string{"orphan-same-host": live.ID, "orphan-other-host": "gc_gone", "attached": live.ID, "pasted": ""}
+	want := map[string]string{"orphan-same-host": live.ID, "orphan-other-host": "gc_gone", "attached": live.ID, "pasted": "", "orphan-team": "gc_gone"}
 	for name, conn := range want {
 		gs, err := db.GetGitSource(ctx, name)
 		if err != nil || gs.ConnectionID != conn {

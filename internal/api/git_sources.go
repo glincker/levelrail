@@ -374,6 +374,12 @@ func validateGitSourceServices(services map[string]spec.Service, additional map[
 	if len(additional) > 0 {
 		return errors.New("services and additional_services cannot both be set: a services map already fans out every service on push")
 	}
+	for key, svc := range services {
+		// A malformed glob matches nothing, which would silently skip every push.
+		if err := validateDeployPaths(gitDeploySettings{DeployPaths: svc.Build.WatchPaths, DeployPathsIgnore: svc.Build.WatchPathsIgnore}); err != nil {
+			return fmt.Errorf("service %q watch paths: %w", key, err)
+		}
+	}
 	return validateDeploySpecServiceTypes(services)
 }
 
@@ -798,6 +804,12 @@ func (rt *Router) connectGitSource(ctx context.Context, name string, p connectGi
 	triggerMode := p.TriggerMode
 	if triggerMode == "" {
 		triggerMode = spec.TriggerModePush
+	}
+	// A team scoped repoint must not carry the connection's credential to another repository.
+	if !creating && prev != nil && prev.ConnectionID != "" && rt.gitConns != nil && !gitHubAppTokenAllowed(ctx) && !sameRepoURL(prev.RepoURL, p.RepoURL) {
+		if err := rt.gitConns.SetGitSourceConnection(ctx, name, ""); err != nil {
+			return connectGitSourceResult{}, fmt.Errorf("clear git source connection: %w", err)
+		}
 	}
 	if err := rt.gitSources.SaveGitSourceWithAppAuth(ctx, store.GitSource{
 		ServiceName: name, RepoURL: p.RepoURL, Branch: p.Branch, BuildType: p.BuildType, BuildPath: p.BuildPath, BaseDirectory: p.BaseDirectory, BuildCommand: p.BuildCommand, PublishDir: p.PublishDir, StaticSPA: staticSPA,

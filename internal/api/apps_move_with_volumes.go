@@ -154,8 +154,9 @@ func (rt *Router) handleMoveAppWithVolumes(w http.ResponseWriter, r *http.Reques
 		volumeNames[i] = v.Name
 	}
 
+	runCtx, wasStopped := rt.volumeRestoreContext(r.Context()), existing.Suspended
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, the same reasoning handleTriggerVolumeBackup's own goroutine gives
-		rt.runAppVolumeMove(context.Background(), moveID, name, fromNodeID, req.NodeID, volumeNames)
+		rt.runAppVolumeMove(runCtx, moveID, name, fromNodeID, req.NodeID, volumeNames, wasStopped)
 	}()
 
 	writeJSON(w, http.StatusAccepted, appVolumeMoveResource{
@@ -172,6 +173,8 @@ type appVolumeMoveSteps struct {
 	ctx    context.Context
 	moveID string
 	steps  []store.AppVolumeMoveStep
+	// recover runs once before a failed move is finished.
+	recover func()
 }
 
 // start appends a new running step and persists it, returning a finish
@@ -205,12 +208,16 @@ func (s *appVolumeMoveSteps) persist() {
 // node_id, resume. Every step's outcome is persisted before the next
 // (appVolumeMoveSteps), so a poller sees exactly how far it got.
 //
-// Not atomic: a failed step leaves the app suspended rather than guessed
-// back to running, and node_id changes only after every volume has
-// already copied. Always safe to retry, though: Archive never touches
-// the source, Restore always fully overwrites the destination.
-func (rt *Router) runAppVolumeMove(ctx context.Context, moveID, serviceName, fromNodeID, toNodeID string, volumeNames []string) {
+// node_id changes only after every volume has copied and checked out, so a
+// failed step starts the app again on its source, which Archive never touches.
+func (rt *Router) runAppVolumeMove(ctx context.Context, moveID, serviceName, fromNodeID, toNodeID string, volumeNames []string, wasStopped bool) {
 	steps := &appVolumeMoveSteps{rt: rt, ctx: ctx, moveID: moveID}
+	if !wasStopped {
+		steps.recover = func() {
+			finish := steps.start("resume_on_source")
+			finish(rt.resumeStoppedApp(ctx, serviceName))
+		}
+	}
 
 	srcRuntime, err := rt.execRuntime(fromNodeID)
 	if err != nil {
@@ -231,6 +238,9 @@ func (rt *Router) runAppVolumeMove(ctx context.Context, moveID, serviceName, fro
 
 	dstRuntime, err := rt.execRuntime(toNodeID)
 	if err != nil {
+		if steps.recover != nil {
+			steps.recover()
+		}
 		rt.finishAppVolumeMove(ctx, moveID, fmt.Errorf("resolve destination node runtime: %w", err))
 		return
 	}
@@ -277,6 +287,9 @@ func (rt *Router) runMoveStep(ctx context.Context, steps *appVolumeMoveSteps, mo
 	finish := steps.start(name)
 	if err := op(); err != nil {
 		finish(err)
+		if steps.recover != nil {
+			steps.recover()
+		}
 		rt.finishAppVolumeMove(ctx, moveID, err)
 		return true
 	}

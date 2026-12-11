@@ -29,6 +29,7 @@ import {
 import { allocateWidths, widthClass } from './widthClass'
 import { FLOATING_CARD } from './cardStyle'
 import { InstanceWideLabel } from './ScopeIndicator'
+import { formatCpuNumber, formatCpuPercent } from '../../lib/cpuAlerts'
 
 const TOP_ROWS = 8
 const TABLE_CAP = 50
@@ -104,7 +105,7 @@ function HostCard({ host }: { host: HostGauge }) {
             label={t('resources.cpu')}
             value={cpuRatio}
             detail={t('resources.cpuOfCores', {
-              percent: host.cpu.percent.toFixed(1),
+              percent: formatCpuNumber(host.cpu.percent),
               cores: host.cpu.cores,
             })}
           />
@@ -113,7 +114,7 @@ function HostCard({ host }: { host: HostGauge }) {
             <span className="text-muted-foreground">{t('resources.cpu')}</span>
             <span className="tabular-nums">
               {t('resources.cpuContainers', {
-                percent: host.cpu.percent.toFixed(1),
+                percent: formatCpuNumber(host.cpu.percent),
               })}
             </span>
           </div>
@@ -296,7 +297,7 @@ function ConsumerRow({
       <span className="w-16 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
         {sort === 'memory'
           ? formatSize(c.memoryBytes)
-          : `${c.cpuPercent.toFixed(1)}%`}
+          : formatCpuPercent(c.cpuPercent)}
       </span>
     </>
   )

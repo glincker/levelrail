@@ -21,6 +21,7 @@ import { Meter } from '../dashboards/widgets/parts'
 import { formatBytes } from '../../lib/format'
 import { formatDurationMs } from '../../lib/deployDuration'
 import type { AppContainer } from '../../types/appContainers'
+import { formatCpuPercent } from '../../lib/cpuAlerts'
 
 const STATE_VIEW: Record<string, { tone: Tone; icon: UiIcon }> = {
   running: { tone: 'success', icon: CircleCheckGlassIcon },
@@ -235,7 +236,7 @@ export function AppContainerCard({ c, now }: { c: AppContainer; now: number }) {
               <UsageBar
                 label={t('fields.cpu')}
                 percent={stats.cpu_percent}
-                text={`${stats.cpu_percent.toFixed(1)}%`}
+                text={formatCpuPercent(stats.cpu_percent)}
               />
             ) : c.state === 'running' && missing('stats') ? (
               <Unavailable />

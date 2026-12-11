@@ -170,6 +170,7 @@ func (rt *Router) collectSetupGuideInput(r *http.Request) setupguide.Input {
 		in.SecurityReviewed = reviewed
 	}
 
+	rt.collectSetupGuideAccess(ctx, &in)
 	rt.collectSetupGuideSecurity(r, &in, unavailable)
 	rt.collectSetupGuideSignInRecovery(r.Context(), &in)
 	rt.collectSetupGuideSource(ctx, &in)
@@ -243,7 +244,7 @@ func (rt *Router) userHasSecondFactor(ctx context.Context, userID string) bool {
 }
 
 func (rt *Router) collectSetupGuideSource(ctx context.Context, in *setupguide.Input) {
-	statuses := []gitProviderResource{rt.githubProviderStatus(ctx)}
+	statuses := []gitProviderResource{rt.withDeviceAccounts(ctx, rt.githubProviderStatus(ctx))}
 	for _, p := range connectionGitProviders {
 		statuses = append(statuses, rt.gitProviderStatusFor(ctx, p))
 	}

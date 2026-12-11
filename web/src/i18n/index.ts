@@ -77,6 +77,7 @@ export const NAMESPACES = [
   'security',
   'packageSearch',
   'emergencyLock',
+  'loginLinks',
   'tokenNetworks',
   'advisories',
   'traffic',
@@ -142,6 +143,7 @@ export const NAMESPACES = [
   'costs',
   'costIdle',
   'resources',
+  'deployBisect',
   'deployTimeline',
   'hub',
   'deployEvents',
@@ -173,6 +175,7 @@ export const NAMESPACES = [
   'badRelease',
   'maintenance',
   'appBuildCache',
+  'appShares',
   'buildPerformance',
   'buildMemory',
   'janitor',
@@ -243,6 +246,8 @@ export const NAMESPACES = [
   'restorePreview',
   'dbOverview',
   'previewDomain',
+  'accessSetup',
+  'appEmail',
 ] as const
 
 void i18n

@@ -73,6 +73,7 @@ func managerNamespaceMethods(t *testing.T) map[string]nsMethod {
 // namespaceAllowlist names the call sites whose namespace is not routed through the reserved name guard, each with why it is safe.
 // Key is "path under internal:function".
 var namespaceAllowlist = map[string]string{ //nolint:gosec // call site names, not credentials
+	"reconcile/objectstorage/controller.go:ensureKeyPair":                `namespace is "object-storage/root" or "backup-target/<id>"; the slash means no app name can take it`,
 	"api/connection_profiles.go:profileWire":                             `namespace is "connection-profile/<name>"; the slash means no app name can take it`,
 	"api/connection_profiles.go:profileSecretsFor":                       `namespace is "connection-profile/<name>"; the slash means no app name can take it`,
 	"api/connection_profiles.go:storeImportedSecrets":                    `namespace is "connection-profile/<name>"; the slash means no app name can take it`,
@@ -119,6 +120,7 @@ var namespaceAllowlist = map[string]string{ //nolint:gosec // call site names, n
 	"api/k8s_pull_secrets.go:handleDeleteK8sPullSecret":                  "namespace is the cluster secrets key plus /pull, always slashed",
 	"api/k8s_pull_secrets.go:handleListK8sPullSecrets":                   "namespace is the cluster secrets key plus /pull, always slashed",
 	"api/k8s_pull_secrets.go:loadK8sPullSecret":                          "namespace is the cluster secrets key plus /pull, always slashed",
+	"api/apps_models.go:revokeAttachedKey":                               "AST false positive, the call is models.Service.ListKeys, not a secrets call",
 	"api/mail_groups_api.go:audience":                                    "AST false positive, the call is mailgroups.Resolve, not a secrets call",
 	"api/mail_mailboxes.go:AdminPassword":                                "the instance mail app's own namespace, store name guard ran at its creation",
 	"api/migration_hub_receipt.go:buildHubConnection":                    "REVIEW: app or service scoped, creation names go through the store name guard; this site has no own guard",

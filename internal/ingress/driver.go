@@ -210,7 +210,7 @@ func (d *Driver) Apply(ctx context.Context, cfg *Config) error {
 	d.applyMu.Lock()
 	defer d.applyMu.Unlock()
 	d.pinEphemeralListens(cfg)
-	payload, err := json.Marshal(cfg)
+	payload, err := json.Marshal(withHandoff(cfg))
 	if err != nil {
 		return fmt.Errorf("ingress: apply: marshal config: %w", err)
 	}
@@ -228,6 +228,9 @@ func (d *Driver) Apply(ctx context.Context, cfg *Config) error {
 	prev := d.lastGood
 	failedReset, failedAt, retryAfter := d.failedReset, d.failedAt, d.retryAfter
 	d.mu.Unlock()
+	if cfg.reloadDrain > 0 && prev != nil {
+		defer handoff.drain(cfg.reloadDrain)()
+	}
 	// Without a known-good config to restore, a reset could leave nothing serving.
 	if switchedCA && prev != nil {
 		// One reset attempt per changed payload, so a failing switch is not

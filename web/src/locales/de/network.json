@@ -92,7 +92,10 @@
     "enableConsequence2": "Agents auf anderen Nodes verbinden sich über das Mesh mit dieser Control Plane.",
     "enableConsequence3": "Apps und Datenbanken erhalten interne Adressen, die serverübergreifend erreichbar sind.",
     "disableConsequence1": "Apps und Datenbanken auf anderen Servern verlieren ihre serverübergreifenden internen Adressen.",
-    "disableConsequence2": "Alles auf diesem Server funktioniert lokal weiter."
+    "disableConsequence2": "Alles auf diesem Server funktioniert lokal weiter.",
+    "agentHost": "Adresse, mit der sich Agenten verbinden",
+    "agentHostSave": "Adresse speichern",
+    "agentHostHint": "Öffentlicher Hostname oder IP dieses Servers, ohne Port. Gilt sofort. Leer lassen, um den Standard zu verwenden."
   },
   "banner": {
     "diagram": {

@@ -202,5 +202,12 @@ func bulkEnvTarget(svc *store.DesiredService, key, value string) *store.DesiredS
 }
 
 func (rt *Router) bulkEnvRefusal(ctx context.Context, key, value string, svc *store.DesiredService) string {
+	owned, err := rt.modelOwnedEnv(ctx, svc.Name)
+	if err != nil {
+		return "could not check the names owned by attached models, try again"
+	}
+	if owned[key] {
+		return modelOwnedMessage(key)
+	}
 	return rt.envRefusal(ctx, map[string]string{key: value}, existingEnv(svc), envrules.Options{Multiline: true})
 }

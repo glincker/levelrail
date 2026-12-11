@@ -15,9 +15,10 @@
 import { useMemo } from 'react'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { MetricSeries } from '../types/metrics'
+import { formatCpuPercent } from './cpuAlerts'
 
 export type ChartUnit =
-  'percent' | 'bytes' | 'count' | 'seconds' | 'rate' | 'ms'
+  'percent' | 'cpu' | 'bytes' | 'count' | 'seconds' | 'rate' | 'ms'
 
 export interface ChartRow {
   t: number
@@ -93,6 +94,8 @@ export function formatMetricValue(unit: ChartUnit, value: number): string {
   switch (unit) {
     case 'percent':
       return `${value.toFixed(1)}%`
+    case 'cpu':
+      return formatCpuPercent(value)
     case 'bytes':
       return formatByteValue(value)
     case 'seconds':

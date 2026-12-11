@@ -31,8 +31,8 @@ func TestNetworkShareDriverOpts_NFS_NoExtraOptions(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NetworkShareDriverOpts() error = %v", err)
 	}
-	if opts["o"] != "addr=nas.lan" {
-		t.Errorf("o = %q, want %q", opts["o"], "addr=nas.lan")
+	if opts["o"] != "addr=nas.lan,nfsvers=4" {
+		t.Errorf("o = %q, want %q", opts["o"], "addr=nas.lan,nfsvers=4")
 	}
 }
 

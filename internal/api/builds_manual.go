@@ -31,6 +31,7 @@ func manualBuildRequest(name string, existing store.DesiredService, req triggerB
 	return deploy.Request{
 		ServiceName: name,
 		Service:     svc,
+		Stored:      &existing,
 		CommitSHA:   req.Ref,
 		ImageRepo:   imageRepo,
 		NoCache:     req.NoCache,

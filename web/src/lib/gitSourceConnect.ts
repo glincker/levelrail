@@ -50,7 +50,11 @@ export async function connectGitSource(
       )
       return { resource, autoRegistered, webhookError }
     }
-    const resource = await connectRepoAsSource(form.providerRef.connectionId, {
+    const {
+      webhook_registered: registered = true,
+      webhook_error: hookError,
+      ...resource
+    } = await connectRepoAsSource(form.providerRef.connectionId, {
       app_name: appName,
       repo: form.providerRef.repo,
       branch,
@@ -59,7 +63,7 @@ export async function connectGitSource(
       base_directory: baseDirectory,
       trigger_mode: form.triggerMode,
     })
-    return { resource, autoRegistered: true }
+    return { resource, autoRegistered: registered, webhookError: hookError }
   }
 
   // Settings this form does not show (build command, publish dir, databases)

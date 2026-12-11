@@ -7,22 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"net"
 	"net/http"
-	"strconv"
+	"slices"
+	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/sharemount"
 	"github.com/glincker/levelrail/internal/store"
-)
-
-// Default ports NetworkShareDriverOpts' two protocols listen on, used
-// only by handleTestNetworkShare's reachability dial; an operator's own
-// mount_options (e.g. a non-standard NFS port) never changes which port
-// this check probes, since Docker's own NFS/CIFS mount helpers resolve
-// the real port themselves at mount time.
-const (
-	defaultNFSPort  = 2049
-	defaultCIFSPort = 445
 )
 
 // networkShareTestTimeout bounds handleTestNetworkShare's synchronous
@@ -38,6 +29,10 @@ type NetworkShareStore interface {
 	ListNetworkShares(ctx context.Context) ([]store.NetworkShare, error)
 	UpdateNetworkShare(ctx context.Context, id, name, protocol, host, remotePath, mountOptions, username string) error
 	DeleteNetworkShare(ctx context.Context, id string) error
+	ListAppShareMounts(ctx context.Context, serviceName string) ([]store.AppShareMount, error)
+	ListShareMountsByShare(ctx context.Context, shareID string) ([]store.AppShareMount, error)
+	SetAppShareMounts(ctx context.Context, serviceName string, mounts []store.AppShareMount) error
+	SetAppShareMountStatus(ctx context.Context, serviceName, name, status, message, checkedAt string) error
 }
 
 // NetworkShareSecretsSetter is the surface network share create/update
@@ -106,6 +101,13 @@ func validateNetworkShareFields(name, protocol, host, remotePath, username, pass
 	if remotePath == "" {
 		return errors.New("remote_path is required")
 	}
+	// These land in a comma-separated mount option string.
+	if strings.ContainsAny(host, ",/ \n") || strings.ContainsAny(remotePath, ",\n") || strings.ContainsAny(username, ",\n") {
+		return errors.New("host, remote_path and username must not contain commas or newlines, and host must be a bare hostname or address")
+	}
+	if !strings.HasPrefix(remotePath, "/") {
+		return errors.New("remote_path must start with /")
+	}
 	if protocol == store.NetworkShareProtocolCIFS {
 		if username == "" {
 			return errors.New("username is required for a cifs share")
@@ -129,6 +131,19 @@ func (rt *Router) handleListNetworkShares(w http.ResponseWriter, r *http.Request
 		out = append(out, toNetworkShareResource(s))
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+var secretMountOptions = []string{"password", "password2", "pass", "credentials", "cred"}
+
+// validateMountOptions keeps secrets out of options, which GET echoes back.
+func validateMountOptions(options string) error {
+	for _, part := range strings.Split(options, ",") {
+		name, _, _ := strings.Cut(strings.TrimSpace(part), "=")
+		if slices.Contains(secretMountOptions, strings.ToLower(name)) || strings.Contains(part, "\n") {
+			return fmt.Errorf("mount_options must not set %q, use the password field", name)
+		}
+	}
+	return nil
 }
 
 // handleGetNetworkShare handles GET /api/v1/network-shares/{id}.
@@ -159,6 +174,10 @@ func (rt *Router) handleCreateNetworkShare(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	if err := validateNetworkShareFields(req.Name, req.Protocol, req.Host, req.RemotePath, req.Username, req.Password, true); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if err := validateMountOptions(req.MountOptions); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
@@ -245,6 +264,10 @@ func (rt *Router) handleUpdateNetworkShare(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if err := validateMountOptions(req.MountOptions); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 
 	if existing, err := rt.networkShares.GetNetworkShareByName(r.Context(), req.Name); err == nil && existing.ID != id {
 		writeError(w, http.StatusConflict, "a network share with this name already exists")
@@ -293,7 +316,17 @@ func (rt *Router) handleUpdateNetworkShare(w http.ResponseWriter, r *http.Reques
 func (rt *Router) handleDeleteNetworkShare(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
-	err := rt.networkShares.DeleteNetworkShare(r.Context(), id)
+	apps, err := rt.shareInUse(r.Context(), id)
+	if err != nil {
+		rt.internalError(w, "api: delete network share: check mounts failed", err, slog.String("id", id))
+		return
+	}
+	if apps != "" {
+		writeError(w, http.StatusConflict, "the share is attached to: "+apps+". Detach it first")
+		return
+	}
+
+	err = rt.networkShares.DeleteNetworkShare(r.Context(), id)
 	if errors.Is(err, store.ErrNetworkShareNotFound) {
 		writeError(w, http.StatusNotFound, "network share not found")
 		return
@@ -326,11 +359,7 @@ func (rt *Router) handleTestNetworkShare(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	port := defaultNFSPort
-	if share.Protocol == store.NetworkShareProtocolCIFS {
-		port = defaultCIFSPort
-	}
-	addr := net.JoinHostPort(share.Host, strconv.Itoa(port))
+	addr := sharemount.Address(share)
 
 	ctx, cancel := context.WithTimeout(r.Context(), networkShareTestTimeout)
 	defer cancel()

@@ -11,6 +11,7 @@ import { formatBytes, formatNanoCpus } from '../../../lib/format'
 import type { DatabaseResource } from '../../../types/databaseDetail'
 import { headroom } from './sizingHelpers'
 import { useResourceUsage } from './useResourceUsage'
+import { formatCpuPercent } from '../../../lib/cpuAlerts'
 
 export function ResourceUsagePanel({
   database,
@@ -71,7 +72,7 @@ export function ResourceUsagePanel({
               </dt>
               <dd className="mt-1 text-sm text-foreground">
                 {t('sizing.usedOfLimit', {
-                  used: `${(cpuNow ?? 0).toFixed(1)}%`,
+                  used: formatCpuPercent(cpuNow ?? 0),
                   limit:
                     cpuLimit > 0
                       ? formatNanoCpus(cpuLimit)
@@ -79,7 +80,7 @@ export function ResourceUsagePanel({
                 })}
               </dd>
               <dd className="text-xs text-muted-foreground">
-                {t('sizing.peak', { value: `${(cpuPeak ?? 0).toFixed(1)}%` })}
+                {t('sizing.peak', { value: formatCpuPercent(cpuPeak ?? 0) })}
               </dd>
             </div>
           </dl>

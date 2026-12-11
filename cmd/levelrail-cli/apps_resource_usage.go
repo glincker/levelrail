@@ -6,6 +6,8 @@ import (
 	"io"
 	"sort"
 	"text/tabwriter"
+
+	"github.com/glincker/levelrail/internal/footprint"
 )
 
 // The table sorts by CPU descending; --json keeps the server's name order.
@@ -68,7 +70,7 @@ func formatCPUPercent(v *float64) string {
 	if v == nil {
 		return "-"
 	}
-	return fmt.Sprintf("%.1f%%", *v)
+	return footprint.FormatCPUPercent(*v)
 }
 
 func formatMemoryUsage(usage, limit *float64) string {

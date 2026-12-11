@@ -157,6 +157,8 @@ audit.anchor_webhook_url
 audit.verify_interval_minutes
 auth.engine_rate_limit_per_email
 auth.engine_rate_limit_per_ip
+auth.login_link_enabled
+auth.login_link_ttl_seconds
 auth.mfa_lockout
 auth.mfa_max_failures
 auth.password_min_length
@@ -636,6 +638,7 @@ domains.tuning_min_timeout_seconds
 domains.wait_poll
 domains.wait_timeout
 domains.www_mode
+email.app_test_per_hour
 env.change_feed.hours
 env.contract.mode
 env.dangerous_keys_mode
@@ -675,6 +678,8 @@ git.access_names_max
 git.depgraph.max_manifest_kb
 git.depgraph.max_members
 git.depgraph.timeout_seconds
+git.github_shared_app_slug
+git.github_shared_client_id
 git.gitlab_deployments
 git.gitlab_deployments_connections
 git.lfs_hosts
@@ -1305,7 +1310,12 @@ views.filter_max_keys
 views.filter_value_max_bytes
 views.max_per_user
 views.name_max_chars
+volumes.backup_stale_intervals
+volumes.forecast_warn_days
+volumes.growth_alert_per_day
 volumes.import_overwrite
+volumes.restore_skip_safety_copy
+volumes.size_budgets
 volumes.size_history_retention
 volumes.transfer_max_bytes
 volumes.transfer_max_concurrent

@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -164,7 +165,7 @@ func share(samples []telemetry.Sample, match func(float64) bool) float64 {
 func cpuNotice(signal, label string, latest *float64, threshold float64, window time.Duration) string {
 	now := "no recent reading"
 	if latest != nil {
-		now = fmt.Sprintf("now %.0f%%", *latest)
+		now = "now " + footprint.FormatCPUPercent(*latest)
 	}
 	unit := "of one core"
 	if signal == CPUSignalHostBusy {

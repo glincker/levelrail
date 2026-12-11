@@ -39,6 +39,8 @@ func runAppsPreviews(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsPreviewsSetEnabled(prog, args[1:], stdout, stderr, lookupEnv, false)
 	case "pr-status":
 		return runAppsPreviewsPRStatus(prog, args[1:], stdout, stderr, lookupEnv)
+	case "groups":
+		return runAppsPreviewsGroups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "sweep":
 		return runAppsPreviewsSweep(prog, args[1:], stdout, stderr, lookupEnv)
 	case "limits":
@@ -67,6 +69,8 @@ func appsPreviewsUsage(prog string) string {
   %[1]s apps previews pr-status enable <app-name> [flags]    opt into a GitHub PR comment/commit status per preview deploy
   %[1]s apps previews pr-status disable <app-name> [flags]   opt back out
   %[1]s apps previews sweep [flags]                          tear down every stale preview now, across all apps
+  %[1]s apps previews groups list [flags]                     list sibling previews by repository and pull request
+  %[1]s apps previews groups teardown <repo> <pr-number> [flags]   tear down every preview of one group
 
 A preview environment deploys automatically when a pull request opens
 or gets new commits against a git-connected app with previews enabled,

@@ -59,7 +59,7 @@ func TestPlacementDecisionRecordedOnAutoPlace(t *testing.T) {
 func TestCreateFailsFastWhenNothingFits(t *testing.T) {
 	rt, cookie := seedCapacityCluster(t)
 
-	rec := mnDo(t, rt, cookie, http.MethodPost, "/api/v1/apps", `{"name":"big","image":"img:1","port":80,"resources":{"memory_bytes":68719476736}}`)
+	rec := mnDo(t, rt, cookie, http.MethodPost, "/api/v1/apps", `{"name":"big","image":"img:1","port":80,"resources":{"memory_bytes":1125899906842624}}`)
 	if rec.Code != http.StatusConflict {
 		t.Fatalf("create = %d: %s", rec.Code, rec.Body.String())
 	}
@@ -71,6 +71,23 @@ func TestCreateFailsFastWhenNothingFits(t *testing.T) {
 	}
 	if rec := mnDo(t, rt, cookie, http.MethodGet, "/api/v1/apps/big", ""); rec.Code != http.StatusNotFound {
 		t.Fatalf("app must not exist after a refused create, got %d", rec.Code)
+	}
+}
+
+func TestControlPlaneHostTakesWhatNoWorkerCan(t *testing.T) {
+	rt, db, cookie := newMultiNodeRouter(t)
+	seedMNNode(t, db, "node_a", nil)
+	reports := agent.NewHostReportStore()
+	reports.SetNodeHostReport("node_a", agent.HostReport{CPUCores: 4, MemoryTotalBytes: testGiB / 4, DiskTotalBytes: 100 * testGiB, DiskFreeBytes: 80 * testGiB})
+	rt.SetNodeHostReports(reports)
+
+	rec := mnDo(t, rt, cookie, http.MethodPost, "/api/v1/apps", `{"name":"web","image":"img:1","port":80,"resources":{"memory_bytes":536870912}}`)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create = %d: %s", rec.Code, rec.Body.String())
+	}
+	svc, err := db.GetDesiredService(t.Context(), "web")
+	if err != nil || svc.NodeID != "" {
+		t.Fatalf("web should be on the control plane host: %+v %v", svc, err)
 	}
 }
 
