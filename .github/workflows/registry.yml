@@ -147,7 +147,7 @@ jobs:
         run: echo "::warning title=legacy smoke failed::$ID is a legacy template, not blocking"
 
       - name: Compose logs on failure
-        if: steps.up.outcome == 'failure'
+        if: ${{ !cancelled() && steps.up.outcome == 'failure' }}
         env:
           ID: ${{ matrix.id }}
         run: timeout 60 docker compose -p "lrtest-$ID" -f "$RUNNER_TEMP/compose.rendered.yaml" logs --tail 80

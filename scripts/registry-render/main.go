@@ -18,6 +18,9 @@ import (
 
 const sampleValue = "sample-value"
 
+// Apps enforce password rules on first boot, so secret prompts need a mixed value.
+const sampleSecret = "Sample-value-1"
+
 func main() {
 	id := flag.String("id", "", "template id under registry/templates")
 	dir := flag.String("dir", "", "template folder (overrides -id)")
@@ -67,6 +70,9 @@ func renderFolder(folder string) (string, error) {
 		for _, p := range m.Env {
 			if p.Required && p.Default == "" && p.Generate == "" {
 				in.Env[p.Key] = sampleValue
+				if p.Secret {
+					in.Env[p.Key] = sampleSecret
+				}
 			}
 		}
 		if body, err = m.Render(in, false); err != nil {

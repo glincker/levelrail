@@ -17,6 +17,7 @@ Usage:
   levelrail-cli github-app register-url [--owner ORG] [--public] [flags]          print the URL that starts App registration in a browser
   levelrail-cli github-app installations list [flags]                             list every connected account/org
   levelrail-cli github-app installations add [flags]                              print the URL to install the App on another account/org
+  levelrail-cli github-app installations preview <installation-id> [flags]        show the account awaiting confirmation
   levelrail-cli github-app installations confirm <installation-id> [flags]        connect an installation awaiting confirmation
   levelrail-cli github-app installations remove <id> [flags]                      disconnect one account/org
 
@@ -37,6 +38,8 @@ Subcommands: add, confirm, list, remove
 Usage:
   levelrail-cli github-app installations list [flags]        list every connected account/org
   levelrail-cli github-app installations add [flags]         print the URL to install the App on another account/org
+  levelrail-cli github-app installations preview <installation-id> [flags]
+                                                     show the account behind an installation id
   levelrail-cli github-app installations confirm <installation-id> [flags]
                                                      connect an installation GitHub redirected back with
   levelrail-cli github-app installations remove <id> [flags] disconnect one account/org

@@ -6,6 +6,7 @@ import type { DeployAttempt } from '../types/deployAttempt'
 import type { BisectRelease } from '../types/deployBisect'
 import { useDeployBisect, type BisectMarks } from '../queries/deployBisect'
 import { Button } from '@/components/ui/button'
+import { formatDateTime } from '@/lib/formatDate'
 
 const NO_MARKS: BisectMarks = { good: [], bad: [], skip: [] }
 
@@ -71,7 +72,7 @@ export function DeployBisectPanel({
         <option value="">{t('pick')}</option>
         {succeeded.map((a) => (
           <option key={a.id} value={a.id}>
-            {`${new Date(a.started_at).toLocaleString()} · ${a.image}`}
+            {`${formatDateTime(a.started_at)} · ${a.image}`}
           </option>
         ))}
       </select>

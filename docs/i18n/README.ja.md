@@ -40,7 +40,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 ## ダッシュボードをひと目で
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Levelrail ダッシュボードのツアー：ダッシュボード、ライブデプロイログ、データベース、ブランチ、SQL コンソール、スキーママップ" width="680"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Levelrail ダッシュボードのツアー：全体の概要、デプロイのビルドログ、アプリのトラフィック、テンプレートカタログ、利用コスト" width="680"></picture></p>
 
 <table>
   <tr>

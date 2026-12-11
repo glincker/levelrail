@@ -5197,6 +5197,14 @@ func (c *Client) ConnectGitHubAppInstallation(ctx context.Context, installationI
 	return out, err
 }
 
+// PreviewGitHubAppInstallation calls GET
+// /api/v1/github-app/installations/{id}/preview: names the account before it is connected.
+func (c *Client) PreviewGitHubAppInstallation(ctx context.Context, installationID int64) (GitHubAppPendingInstallationResource, error) {
+	var out GitHubAppPendingInstallationResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/github-app/installations/"+strconv.FormatInt(installationID, 10)+"/preview", nil, &out)
+	return out, err
+}
+
 // DeleteGitHubAppInstallation calls DELETE
 // /api/v1/github-app/installations/{id}: disconnects one account/org.
 // Refused with a 409 (surfaced as *APIError) while a git source still

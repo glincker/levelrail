@@ -26,7 +26,7 @@ Free HTTPS, managed databases, preview environments, rollbacks and 660+ one-clic
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail: your server, own your cloud. Websites, apps and databases on servers you own" width="720"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail: your server, own your cloud. The dashboard from day to night: fleet metrics, new app, site traffic and app metrics" width="720"></a></p>
 
 <p><b>Install the server on Linux</b>, or <a href="https://demo.levelrail.com">try the live demo</a>:</p>
 
@@ -38,7 +38,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 ## A quick look at the dashboard
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Levelrail dashboard tour: dashboard, live deploy logs, databases, branches, SQL console and schema map" width="680"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Levelrail dashboard tour: fleet dashboard, deploy build log, app traffic, template catalog and usage cost" width="680"></picture></p>
 
 <table>
   <tr>

@@ -14,7 +14,7 @@ func TestDomainCheckAcceptsEitherAddressFamily(t *testing.T) {
 	rt.detectPublicIPs = func(context.Context) []string { return []string{"72.61.8.70", "2a02:4780:2d:55d7::1"} }
 	rt.lookupHost = func(context.Context, string) ([]string, error) { return []string{"72.61.8.70"}, nil }
 
-	got := rt.runDomainCheck(context.Background(), "server.example.com", rt.publicHost, false)
+	got := rt.runDomainCheck(context.Background(), "server.example.com", rt.publicHost)
 	if got.Status != domainCheckStatusConnected {
 		t.Errorf("status = %q, want connected: an A record to this host's IPv4 is this server", got.Status)
 	}

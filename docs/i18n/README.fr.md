@@ -40,7 +40,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 ## Un aperçu du tableau de bord
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Visite du tableau de bord Levelrail : tableau de bord, journaux de déploiement en direct, bases de données, branches, console SQL et carte du schéma" width="680"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Visite du tableau de bord Levelrail : vue de la flotte, journal de build d'un déploiement, trafic d'une application, catalogue de modèles et coût d'usage" width="680"></picture></p>
 
 <table>
   <tr>

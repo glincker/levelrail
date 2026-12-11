@@ -11,6 +11,7 @@
 # Env: OUT_DIR (default docs/assets/screenshots), SCALE_FACTOR (device pixel ratio, default 1), NO_OPTIMIZE=1, KEEP_SCRATCH=1, SHOT_WORKERS (parallel
 # shot-scraper processes per theme, default 4), ONLY="name1,name2" (output names),
 # THEMES="dark,light", FORCE_BUILD=1 (ignore the build cache), WAIT_FLOOR_MS (default 800),
+# SHOTS_FILE (another shot list; the stubbed views are skipped then),
 # DEMO_URL (shoot an already running demo instance, skips build, seed and serve).
 set -uo pipefail
 
@@ -213,7 +214,7 @@ CHROME_JS_SED="${CHROME_JS_SED//#/\\#}"
 
 BASE_CFG="$SCRATCH_DIR/shots.base.yml"
 sed -e "s#__BASE_URL__#${BASE_URL}#g" -e "s#__OUT_DIR__#${OUT_DIR}#g" -e "s#__CHROME_JS__#${CHROME_JS_SED}#g" \
-  "$SCRIPT_DIR/shots-demo.yml" >"$BASE_CFG"
+  "${SHOTS_FILE:-$SCRIPT_DIR/shots-demo.yml}" >"$BASE_CFG"
 
 # Page-ready condition: main mounted and no loading skeleton or busy region left.
 WAIT_FOR_JS="document.querySelector('main') !== null && !document.querySelector('[aria-busy=true], [data-slot=skeleton], .animate-pulse.bg-muted')"
@@ -257,7 +258,7 @@ for ((idx = 0; idx < ${#PIDS[@]}; idx++)); do
   fi
 done
 [ "$failed" = "0" ] || fail "shot-scraper run failed"
-python3 "$SCRIPT_DIR/stub_shots.py" run "$BASE_URL" "$OUT_DIR" "$CHROME_JS" "$WAIT_FOR_JS" "$THEMES" "$ONLY" "$STATE_DARK" "$STATE_LIGHT" \
+[ -n "${SHOTS_FILE:-}" ] || python3 "$SCRIPT_DIR/stub_shots.py" run "$BASE_URL" "$OUT_DIR" "$CHROME_JS" "$WAIT_FOR_JS" "$THEMES" "$ONLY" "$STATE_DARK" "$STATE_LIGHT" \
   || fail "stubbed shot run failed"
 T_CAP="$(( $(date +%s) - T_CAP0 ))"
 

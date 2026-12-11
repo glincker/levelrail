@@ -8,11 +8,12 @@ repo="${ref%@*}"
 [[ "${repo##*/}" == *:* ]] && repo="${repo%:*}"
 repo="${repo#docker.io/}"
 
-# One reviewed exception: voidauth bundles the ssh2 library, whose fixed Node feature-probe
-# key literal trips this rule. It is not a VoidAuth secret. A second hit still blocks.
+# Reviewed exceptions, one hit each, any other finding still blocks:
+# voidauth bundles ssh2, whose fixed feature-probe key literal trips this rule.
+# portabase ships the Debian ssl-cert package's throwaway snakeoil key.
 jq --arg repo "$repo" '
-  [.Results[]? | .Target as $target | .Secrets[]? | {target: $target, rule: .RuleID}]
-  | length - (if $repo == "voidauth/voidauth"
-      and any(.[]; .target == "/app/dist/index.mjs" and .rule == "private-key")
-    then 1 else 0 end)
+  {"voidauth/voidauth": "/app/dist/index.mjs",
+   "portabase/portabase": "/etc/ssl/private/ssl-cert-snakeoil.key"}[$repo] as $known
+  | [.Results[]? | .Target as $target | .Secrets[]? | {target: $target, rule: .RuleID}]
+  | length - (if any(.[]; .target == $known and .rule == "private-key") then 1 else 0 end)
 ' "$report"

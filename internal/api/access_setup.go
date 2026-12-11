@@ -172,7 +172,7 @@ func (rt *Router) requestHostServed(ctx context.Context, f accessFacts) bool {
 	if ips := rt.detectedPublicIPs(ctx); len(ips) > 0 {
 		expected = ips[0]
 	}
-	status := rt.runDomainCheck(ctx, f.requestHost, expected, false).Status
+	status := rt.runDomainCheck(ctx, f.requestHost, expected).Status
 	return status == domainCheckStatusConnected || status == domainCheckStatusPropagating
 }
 
@@ -335,7 +335,7 @@ func (rt *Router) accessDomainOption(ctx context.Context, f accessFacts, chosen 
 	if len(ips) > 0 {
 		expected = ips[0]
 	}
-	switch rt.runDomainCheck(ctx, domain, expected, false).Status {
+	switch rt.runDomainCheck(ctx, domain, expected).Status {
 	case domainCheckStatusConnected, domainCheckStatusPropagating:
 		checks = append(checks, accessPass("dns", "DNS records", domain+" points at this server"))
 	default:

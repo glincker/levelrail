@@ -1,0 +1,36 @@
+# Frames of the README carousel, in order. Composed by carousel.py.
+
+- output: __OUT_DIR__/carousel-1.png
+  url: __BASE_URL__/?board=metrics
+  width: 1280
+  height: 960
+  wait: 7000
+  javascript: "__CHROME_JS__; new Promise((done) => setTimeout(() => { { let p = [...document.querySelectorAll('main *')].findLast((e) => e.textContent.trim().startsWith('Set up your dashboard')); while (p && p.parentElement && !/(^| )border( |$)/.test(p.getAttribute('class') || '')) p = p.parentElement; if (p && p.tagName !== 'MAIN') p.style.display = 'none'; } { const leaf = [...document.querySelectorAll('main *')].findLast((e) => e.textContent.trim().startsWith('Fleet capacity')); let b = leaf; while (b && b.parentElement && b.parentElement.tagName !== 'MAIN' && b.parentElement.textContent.trim().startsWith(b.textContent.trim().slice(0, 12))) b = b.parentElement; if (b) b.style.visibility = 'hidden'; } { const leaf = [...document.querySelectorAll('main *')].findLast((e) => e.textContent.trim().startsWith('Resource counts')); let b = leaf; while (b && b.parentElement && b.parentElement.tagName !== 'MAIN' && b.parentElement.textContent.trim().startsWith(b.textContent.trim().slice(0, 12))) b = b.parentElement; if (b) b.style.visibility = 'hidden'; } for (const a of document.querySelectorAll('a, button')) { let p = a.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; if (!p || p.clientWidth > 320) continue; const r = a.getBoundingClientRect(), c = p.getBoundingClientRect(); if (r.top < c.top - 1 || r.bottom > c.bottom + 1) a.style.visibility = 'hidden'; } setTimeout(done, 800); }, 1500))"
+
+- output: __OUT_DIR__/carousel-2.png
+  url: __BASE_URL__/apps/storefront-api/deploys/dep_storefront-api_009/logs
+  width: 1280
+  height: 960
+  wait: 7000
+  javascript: "__CHROME_JS__; new Promise((done) => setTimeout(() => { { const leaf = [...document.querySelectorAll('main *')].findLast((e) => e.textContent.trim().startsWith('Source, build and supply chain')); let b = leaf; while (b && b.parentElement && b.parentElement.tagName !== 'MAIN' && b.parentElement.textContent.trim().startsWith(b.textContent.trim().slice(0, 12))) b = b.parentElement; if (b) b.style.visibility = 'hidden'; } for (const a of document.querySelectorAll('a, button')) { let p = a.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; if (!p || p.clientWidth > 320) continue; const r = a.getBoundingClientRect(), c = p.getBoundingClientRect(); if (r.top < c.top - 1 || r.bottom > c.bottom + 1) a.style.visibility = 'hidden'; } setTimeout(done, 800); }, 1500))"
+
+- output: __OUT_DIR__/carousel-3.png
+  url: __BASE_URL__/apps/marketing-site/traffic
+  width: 1280
+  height: 960
+  wait: 7000
+  javascript: "__CHROME_JS__; new Promise((done) => setTimeout(() => { { const leaf = [...document.querySelectorAll('main *')].findLast((e) => e.textContent.trim().startsWith('Abuse defense')); let b = leaf; while (b && b.parentElement && b.parentElement.tagName !== 'MAIN' && b.parentElement.textContent.trim().startsWith(b.textContent.trim().slice(0, 12))) b = b.parentElement; if (b) b.style.visibility = 'hidden'; } for (const a of document.querySelectorAll('a, button')) { let p = a.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; if (!p || p.clientWidth > 320) continue; const r = a.getBoundingClientRect(), c = p.getBoundingClientRect(); if (r.top < c.top - 1 || r.bottom > c.bottom + 1) a.style.visibility = 'hidden'; } setTimeout(done, 800); }, 1500))"
+
+- output: __OUT_DIR__/carousel-4.png
+  url: __BASE_URL__/templates
+  width: 1280
+  height: 960
+  wait: 7000
+  javascript: "__CHROME_JS__; new Promise((done) => setTimeout(() => { const k = [...document.querySelectorAll('button')].find((e) => e.textContent.trim() === 'Hide starter kits'); if (k) k.click(); setTimeout(() => { for (const e of document.querySelectorAll('main [class*=rounded]')) { const r = e.getBoundingClientRect(); if (r.height > 120 && r.height < 600 && r.top < innerHeight && r.bottom > innerHeight - 12) e.style.visibility = 'hidden'; } for (const a of document.querySelectorAll('a, button')) { let p = a.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; if (!p || p.clientWidth > 320) continue; const r = a.getBoundingClientRect(), c = p.getBoundingClientRect(); if (r.top < c.top - 1 || r.bottom > c.bottom + 1) a.style.visibility = 'hidden'; } const end = Math.max(...[...document.querySelectorAll('main [class*=rounded]')].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).visibility !== 'hidden' && r.height > 120 && r.height < 600 && r.bottom < innerHeight; }).map((e) => e.getBoundingClientRect().bottom)); for (const e of document.querySelectorAll('main button, main a, main li')) { const r = e.getBoundingClientRect(); if (r.width < 260 && r.height < 60 && r.bottom > end) e.style.visibility = 'hidden'; } setTimeout(done, 800); }, 1500); }, 1500))"
+
+- output: __OUT_DIR__/carousel-5.png
+  url: __BASE_URL__/usage
+  width: 1280
+  height: 960
+  wait: 7000
+  javascript: "__CHROME_JS__; new Promise((done) => setTimeout(() => { { const leaf = [...document.querySelectorAll('main *')].findLast((e) => e.textContent.trim().startsWith('Biggest movers')); let b = leaf; while (b && b.parentElement && b.parentElement.tagName !== 'MAIN' && b.parentElement.textContent.trim().startsWith(b.textContent.trim().slice(0, 12))) b = b.parentElement; if (b) b.style.visibility = 'hidden'; } for (const a of document.querySelectorAll('a, button')) { let p = a.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; if (!p || p.clientWidth > 320) continue; const r = a.getBoundingClientRect(), c = p.getBoundingClientRect(); if (r.top < c.top - 1 || r.bottom > c.bottom + 1) a.style.visibility = 'hidden'; } setTimeout(done, 800); }, 1500))"

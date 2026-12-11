@@ -40,7 +40,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 ## Краткий обзор панели
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Обзор панели Levelrail: панель, логи деплоя в реальном времени, базы данных, ветки, SQL-консоль и карта схемы" width="680"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Обзор панели Levelrail: сводка по инфраструктуре, лог сборки деплоя, трафик приложения, каталог шаблонов и стоимость использования" width="680"></picture></p>
 
 <table>
   <tr>

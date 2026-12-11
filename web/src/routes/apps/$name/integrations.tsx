@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useApp } from '../../../queries/apps'
 import { StorageAttachmentCard } from '../../../components/StorageAttachmentCard'
@@ -6,8 +7,18 @@ import { LogDrainCard } from '../../../components/LogDrainCard'
 import { DatabaseAttachmentCard } from '../../../components/DatabaseAttachmentCard'
 import { DatabaseConnectionsCard } from '../../../components/DatabaseConnectionsCard'
 import { AppIntegrationsCard } from '../../../components/AppIntegrationsCard'
-import { AppModelsCard } from '../../../components/AppModelsCard'
-import { AppEmailCard } from '../../../components/AppEmailCard'
+
+// Below the fold, split out so the tab chunk stays within its budget.
+const AppModelsCard = lazy(() =>
+  import('../../../components/AppModelsCard').then((m) => ({
+    default: m.AppModelsCard,
+  })),
+)
+const AppEmailCard = lazy(() =>
+  import('../../../components/AppEmailCard').then((m) => ({
+    default: m.AppEmailCard,
+  })),
+)
 
 // Former Overview-page cards (bucket/log-sink/database attachment)
 // plus the curated third-party tool catalog (AppIntegrationsCard):
@@ -29,8 +40,10 @@ function IntegrationsSection() {
       <LogDrainCard app={app} />
       <DatabaseAttachmentCard app={app} />
       <DatabaseConnectionsCard app={app} />
-      <AppModelsCard appName={name} />
-      <AppEmailCard appName={name} />
+      <Suspense fallback={null}>
+        <AppModelsCard appName={name} />
+        <AppEmailCard appName={name} />
+      </Suspense>
     </div>
   )
 }

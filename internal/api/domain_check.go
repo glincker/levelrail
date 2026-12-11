@@ -245,8 +245,8 @@ func (rt *Router) probedPublicIPs(ctx context.Context) []string {
 	return ips
 }
 
-func (rt *Router) runDomainCheck(ctx context.Context, domain, expectedHost string, inferred bool) domainCheckResponse {
-	return rt.runDomainCheckOpts(ctx, domain, expectedHost, inferred, false)
+func (rt *Router) runDomainCheck(ctx context.Context, domain, expectedHost string) domainCheckResponse {
+	return rt.runDomainCheckOpts(ctx, domain, expectedHost, false, false)
 }
 
 // resolverResult is what one resolver answered for the domain, so the
@@ -381,7 +381,7 @@ func (rt *Router) handleCheckDomain(w http.ResponseWriter, r *http.Request) {
 
 // CheckDomainStatus exposes runDomainCheck to alerting's domain_health rule, using only APP_PUBLIC_HOST since engine ticks have no Host header.
 func (rt *Router) CheckDomainStatus(ctx context.Context, domain string) (string, error) {
-	return rt.runDomainCheck(ctx, domain, rt.publicHost, false).Status, nil
+	return rt.runDomainCheck(ctx, domain, rt.publicHost).Status, nil
 }
 
 // handleDomainDNSCheck handles GET and POST /api/v1/domains/{domain}/dns-check:

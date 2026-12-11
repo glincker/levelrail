@@ -835,6 +835,7 @@
             "group": "Backups",
             "pages": [
               "self-host/backrest",
+              "self-host/portabase",
               "self-host/rclone"
             ]
           },
@@ -852,6 +853,7 @@
               "self-host/freescout",
               "self-host/gancio",
               "self-host/gotify",
+              "self-host/libredesk",
               "self-host/listmonk",
               "self-host/livekit",
               "self-host/mail-mox",
@@ -1326,6 +1328,7 @@
               "self-host/joplin-server",
               "self-host/jotty",
               "self-host/kanboard",
+              "self-host/kaneo",
               "self-host/karakeep",
               "self-host/kimai",
               "self-host/kitchenowl",

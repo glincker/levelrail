@@ -144,7 +144,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 183 not checked** of 662 templates.
+Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 186 not checked** of 665 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -393,6 +393,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 183 not checked** of 
 | `kafka-cluster` | not checked | - |
 | `kafka-ui` | yes | linux/amd64, linux/arm64 |
 | `kanboard` | yes | linux/amd64, linux/arm, linux/arm64 |
+| `kaneo` | not checked | - |
 | `kapowarr` | not checked | - |
 | `karakeep` | yes | linux/amd64, linux/arm64 |
 | `karma` | not checked | - |
@@ -420,6 +421,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 183 not checked** of 
 | `leantime` | yes | linux/amd64, linux/arm64 |
 | `librechat` | yes | linux/amd64, linux/arm64 |
 | `libredb-studio` | yes | linux/amd64, linux/arm64 |
+| `libredesk` | not checked | - |
 | `libreoffice` | yes | linux/amd64, linux/arm64 |
 | `librespeed` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `libretranslate` | yes | linux/amd64, linux/arm64 |
@@ -609,6 +611,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 183 not checked** of 
 | `plunk` | yes | linux/amd64, linux/arm64 |
 | `pocket-id` | yes | linux/amd64, linux/arm64 |
 | `pocketbase` | yes | linux/amd64, linux/arm, linux/arm64 |
+| `portabase` | not checked | - |
 | `portainer` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, windows/amd64 |
 | `portkey-gateway` | yes | linux/amd64, linux/arm64 |
 | `postgres` | not checked | - |

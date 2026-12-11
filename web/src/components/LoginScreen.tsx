@@ -30,7 +30,6 @@ import { OAuthErrorBanner } from './OAuthErrorBanner'
 import { SsoAutoRedirect } from './SsoAutoRedirect'
 import { SignInFlow } from './SignInFlow'
 import { SessionLinkPanel } from './SessionLinkPanel'
-import { LoginLinkPanel } from './LoginLinkPanel'
 import { InsecureConnectionBanner } from './InsecureConnectionBanner'
 import { ThemeToggle } from './ThemeToggle'
 import { HeaderLanguageSelect } from './language/HeaderLanguageSelect'
@@ -39,6 +38,11 @@ import { BrandWordmark } from './BrandWordmark'
 import { LoginBrandPanel } from './LoginBrandPanel'
 import { LoginAttribution } from './LoginAttribution'
 import { Display, Eyebrow, Lede } from './ui/typography'
+
+// Only visitors with a one-time link need it, so it stays out of the login chunk.
+const LoginLinkPanel = lazy(() =>
+  import('./LoginLinkPanel').then((m) => ({ default: m.LoginLinkPanel })),
+)
 
 // internal/api/devmode.go's fixed pair; release builds ignore dev mode entirely (ADR 013).
 const DEV_MODE_USERNAME = 'dev'
@@ -123,11 +127,13 @@ export function LoginScreen({
     return (
       <LoginShell>
         {loginLink ? (
-          <LoginLinkPanel
-            key={loginLink}
-            token={loginLink}
-            onDismiss={onDismissLoginLink}
-          />
+          <Suspense fallback={<PageSpinner />}>
+            <LoginLinkPanel
+              key={loginLink}
+              token={loginLink}
+              onDismiss={onDismissLoginLink}
+            />
+          </Suspense>
         ) : sessionLink ? (
           <div className="space-y-4">
             <SessionLinkPanel
