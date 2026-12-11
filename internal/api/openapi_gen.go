@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2770 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2773 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2750,6 +2750,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/system/telemetry/storage", Ability: "AbilityRead", Group: "System", Handler: "handleGetTelemetryStorage", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/telemetry/storage/preview", Ability: "AbilityRoot", Group: "System", Handler: "handlePreviewTelemetryStorage", Description: "A preview runs uncached scans of the telemetry database, so AbilityRoot."},
 	{Method: "POST", Path: "/api/v1/system/telemetry/storage/reclaim", Ability: "AbilityRoot", Group: "System", Handler: "handleReclaimTelemetryStorage", Description: "Deletes stored telemetry, so AbilityRoot; it refuses while enforcement is off."},
+	{Method: "GET", Path: "/api/v1/system/ups", Ability: "AbilityRead", Group: "System", Handler: "handleGetUPS", Description: "Reports the last UPS reading and what is held stopped."},
+	{Method: "PUT", Path: "/api/v1/system/ups/password", Ability: "AbilityRoot", Group: "System", Handler: "handleSetUPSPassword", Description: "Stores the NUT password encrypted; it is never returned."},
+	{Method: "POST", Path: "/api/v1/system/ups/restore", Ability: "AbilityRoot", Group: "System", Handler: "handleRestoreUPS", Description: "Starts everything an ordered stop is still holding, in order."},
 	{Method: "GET", Path: "/api/v1/system/volumes/orphaned", Ability: "AbilityRead", Group: "System", Handler: "handleListOrphanedVolumes", Description: "Lists volumes that no app uses any more."},
 	{Method: "POST", Path: "/api/v1/system/volumes/orphaned/cleanup", Ability: "AbilityRoot", Group: "System", Handler: "handleCleanupOrphanedVolumes", Description: ""},
 	{Method: "GET", Path: "/api/v1/updates", Ability: "AbilityRead", Group: "System", Handler: "handleGetUpdates", Description: "Updates (Settings > Updates page): running version vs. GitHub's latest published release, AbilityRead like system/status above."},

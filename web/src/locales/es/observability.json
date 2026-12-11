@@ -78,6 +78,7 @@
       "description": "Se activa mientras los correos salientes sigan fallando al enviarse.",
       "action": "Revisa la configuración del proveedor de correo y los errores de entrega recientes, y envía un correo de prueba."
     },
+    "ups_on_battery": {"label": "SAI en batería", "description": "Se activa mientras el SAI indica que funciona con batería.", "action": "Revisa el suministro eléctrico. La parada ordenada solo actúa cuando la batería está baja."},
     "cleanup_failing": {
       "label": "Fallo en la limpieza de datos",
       "description": "Se activa mientras las limpiezas de datos programadas o manuales sigan fallando.",

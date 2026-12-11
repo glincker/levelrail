@@ -274,6 +274,7 @@ func (s *bootState) startAlerting() {
 		db, telemetryDB, func() alerting.VolumePolicy { return apiRouter.VolumeUsagePolicy(context.Background()) }, logger)
 	alertingEngine.SetEmailDelivery(db)
 	alertingEngine.SetCleanup(apiRouter)
+	alertingEngine.SetUPSPower(apiRouter)
 	alertingEngine.SetQueryWatches(apiRouter)
 	alertingEngine.SetDatabaseHealth(apiRouter)
 	alertingEngine.SetDatabaseAlerts(apiRouter, apiRouter.DatabaseAlertPolicy)

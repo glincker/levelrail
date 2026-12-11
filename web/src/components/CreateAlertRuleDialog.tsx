@@ -566,6 +566,8 @@ export function CreateAlertRuleDialog({
             <AlertKindGuidance kind="email_delivery_failing" />
           ) : kind === 'cleanup_failing' ? (
             <AlertKindGuidance kind="cleanup_failing" />
+          ) : kind === 'ups_on_battery' ? (
+            <AlertKindGuidance kind="ups_on_battery" />
           ) : kind === 'deploy_duration_regression' ? (
             <p className="text-sm text-muted-foreground">
               {tRegression('hint')}

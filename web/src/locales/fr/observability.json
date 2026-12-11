@@ -251,6 +251,7 @@
       "description": "Se déclenche tant que les e-mails sortants échouent à l'envoi.",
       "action": "Vérifiez les réglages du fournisseur d'e-mail et les erreurs de livraison récentes, puis envoyez un e-mail de test."
     },
+    "ups_on_battery": {"label": "Onduleur sur batterie", "description": "Se déclenche tant que l'onduleur signale un fonctionnement sur batterie.", "action": "Vérifiez l'alimentation. L'arrêt ordonné n'agit que lorsque la batterie est faible."},
     "cleanup_failing": {
       "label": "Nettoyage de données en échec",
       "description": "Se déclenche tant que les exécutions de nettoyage de données, planifiées ou manuelles, échouent.",

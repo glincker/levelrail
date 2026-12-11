@@ -161,6 +161,40 @@ func (r StartAfterResolver) Pending(ctx context.Context, refs []startorder.Ref) 
 	return pending, nil
 }
 
+// Running reports whether ref still has a live container, suspended or not.
+func (r StartAfterResolver) Running(ctx context.Context, ref startorder.Ref) (bool, error) {
+	var nodeID, prefix string
+	var owns func(string) bool
+	switch ref.Kind {
+	case startorder.KindDatabase:
+		db, err := r.Store.GetDesiredDatabase(ctx, ref.Name)
+		if err != nil {
+			return false, fmt.Errorf("get database %q: %w", ref.Name, err)
+		}
+		container := r.DatabaseContainer(ref.Name)
+		nodeID, prefix, owns = db.NodeID, container, func(n string) bool { return n == container }
+	default:
+		services, err := r.Store.ListDesiredServices(ctx)
+		if err != nil {
+			return false, fmt.Errorf("list services: %w", err)
+		}
+		i := slices.IndexFunc(services, func(s store.DesiredService) bool { return s.Name == ref.Name })
+		if i < 0 {
+			return false, nil
+		}
+		nodeID, prefix, owns = services[i].NodeID, ref.Name+"-", func(n string) bool { return ownsContainer(ref.Name, n) }
+	}
+	runtime, err := r.Runtime(nodeID)
+	if err != nil {
+		return false, fmt.Errorf("node for %s: %w", ref, err)
+	}
+	states, err := runtime.ListByPrefix(ctx, prefix)
+	if err != nil {
+		return false, fmt.Errorf("list containers for %s: %w", ref, err)
+	}
+	return slices.ContainsFunc(states, func(s docker.ContainerState) bool { return s.Running && owns(s.Name) }), nil
+}
+
 // state is empty when ref is up, otherwise why it is not.
 func (r StartAfterResolver) state(ctx context.Context, services []store.DesiredService, ref startorder.Ref) (string, error) {
 	var (

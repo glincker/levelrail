@@ -593,6 +593,7 @@ func (s *bootState) startReconciler() {
 			return s.apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyComposeDependsOnTimeout)
 		},
 	}
+	startUPS(ctx, s.apiRouter, sourceDeps)
 	s.setupDNS01Check()
 	sourceDeps.lanes = reconcile.NewLanes()
 	sourceDeps.spreadNodes = s.spreadNodes

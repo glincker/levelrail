@@ -23,6 +23,7 @@ import {
   filterGroups,
   type DoctorFilter,
 } from '../../lib/doctorDiagnostics'
+import { UpsCard } from '../../components/settings/UpsCard'
 import { DiskResilienceCard } from '../../components/DiskResilienceCard'
 import { ResilienceReportCard } from '../../components/ResilienceReportCard'
 import { useDiagnosticsBundle } from '../../queries/diagnosticsBundle'
@@ -203,6 +204,7 @@ function DoctorPage() {
       <ReachabilityCard />
       <DiskResilienceCard />
       <ResilienceReportCard />
+      <UpsCard />
     </div>
   )
 }

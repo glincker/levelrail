@@ -961,6 +961,7 @@ var DispatchedVerbs = []string{
 	"upgrade-policy",
 	"upgrades",
 	"upload",
+	"ups",
 	"upstream",
 	"uptime-report",
 	"url",

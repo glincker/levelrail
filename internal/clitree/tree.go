@@ -480,7 +480,7 @@ var Tree = map[string]*Node{
 	"views":                    {Subs: map[string]*Node{"list": nil, "save": nil, "delete": nil, "apply": nil}},
 	"janitor":                  {Subs: map[string]*Node{"status": nil, "run": nil, "policy": nil}},
 	"containers":               {Subs: map[string]*Node{"list": nil, "stop": nil, "remove": nil, "claim": nil, "orphans": nil, "reap": nil}},
-	"system":                   {Subs: map[string]*Node{"address": nil, "engine": nil, "mode-suggestion": nil, "restart": {Subs: map[string]*Node{"status": nil}}, "health": nil, "integrity": nil, "db-space": nil, "slow-statements": nil, "processes": nil, "networks": {Subs: map[string]*Node{"prune": nil}}, "disk": {Subs: map[string]*Node{"history": nil}}}},
+	"system":                   {Subs: map[string]*Node{"address": nil, "ups": nil, "engine": nil, "mode-suggestion": nil, "restart": {Subs: map[string]*Node{"status": nil}}, "health": nil, "integrity": nil, "db-space": nil, "slow-statements": nil, "processes": nil, "networks": {Subs: map[string]*Node{"prune": nil}}, "disk": {Subs: map[string]*Node{"history": nil}}}},
 	"system-prune":             nil,
 	"volumes-orphaned":         nil,
 	"volumes-orphaned-cleanup": nil,

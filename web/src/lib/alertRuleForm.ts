@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   ArchiveGlassIcon,
+  BatteryGlassIcon,
   CountdownGlassIcon,
   CpuGlassIcon,
   GaugeGlassIcon,
@@ -119,6 +120,7 @@ export const ALERT_KIND_OPTIONS: {
     Icon: MailGlassIcon,
   },
   { value: 'cleanup_failing', Icon: ArchiveGlassIcon },
+  { value: 'ups_on_battery', Icon: BatteryGlassIcon },
   { value: 'deploy_failed', Icon: RocketGlassIcon },
   { value: 'monitor_down', Icon: GlobeGlassIcon },
   { value: 'monitor_unknown', Icon: GlobeGlassIcon },
@@ -172,6 +174,7 @@ export const alertRuleFormSchema = z
       'budget_threshold',
       'email_delivery_failing',
       'cleanup_failing',
+      'ups_on_battery',
       'deploy_failed',
       'monitor_down',
       'monitor_unknown',
@@ -215,6 +218,7 @@ export const alertRuleFormSchema = z
       data.kind === 'version_skew' ||
       data.kind === 'email_delivery_failing' ||
       data.kind === 'cleanup_failing' ||
+      data.kind === 'ups_on_battery' ||
       data.kind === 'deploy_failed' ||
       data.kind === 'job_failing' ||
       data.kind === 'monitor_down' ||

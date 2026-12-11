@@ -150,6 +150,7 @@ type Engine struct {
 
 	emailDelivery EmailDeliverySource
 	cleanup       CleanupSource
+	upsPower      UPSSource
 	queryWatches  QueryWatchSource
 
 	// volumes and volumeThreshold back kind=volume_usage rules; the threshold is read per tick so a runtime setting change applies live.
@@ -322,6 +323,9 @@ func (e *Engine) SetQueryWatches(src QueryWatchSource) {
 
 // SetCleanup enables kind=cleanup_failing rules.
 func (e *Engine) SetCleanup(src CleanupSource) { e.cleanup = src }
+
+// SetUPSPower enables kind=ups_on_battery rules.
+func (e *Engine) SetUPSPower(src UPSSource) { e.upsPower = src }
 
 // SetAppHealth wires the source the app_unhealthy rule reads; unset keeps the rule inert.
 func (e *Engine) SetAppHealth(src AppHealthSource) { e.appHealth = src }
@@ -918,6 +922,11 @@ func (e *Engine) Tick(ctx context.Context) error {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
 			}
+		case KindUPSOnBattery:
+			if e.upsPower == nil {
+				continue
+			}
+			next, backupMissingNoticeText = EvaluateUPSOnBattery(e.upsPower, r, now)
 		case KindBudgetThreshold:
 			if e.budgets == nil {
 				continue

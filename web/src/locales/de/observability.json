@@ -251,6 +251,7 @@
       "description": "Löst aus, solange das Senden ausgehender E-Mails weiter fehlschlägt.",
       "action": "Prüfen Sie die Einstellungen des E-Mail-Anbieters und die letzten Zustellungsfehler und senden Sie dann eine Test-E-Mail."
     },
+    "ups_on_battery": {"label": "USV im Batteriebetrieb", "description": "Wird ausgelöst, solange die USV Batteriebetrieb meldet.", "action": "Prüfe die Stromversorgung. Das geordnete Stoppen greift erst bei niedrigem Akkustand."},
     "cleanup_failing": {
       "label": "Datenbereinigung schlägt fehl",
       "description": "Löst aus, solange geplante oder manuelle Datenbereinigungsläufe weiter fehlschlagen.",

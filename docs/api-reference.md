@@ -142,6 +142,9 @@ System endpoints for:
 | POST | /api/v1/system/encryption-keys/drill | AbilityRoot | handleKeyDrill |
 | POST | /api/v1/system/encryption-keys/escrow-check | AbilityRoot | handleKeyEscrowCheck |
 | GET | /api/v1/system/core | AbilityRead | handleCoreStatus |
+| GET | /api/v1/system/ups | AbilityRead | handleGetUPS |
+| PUT | /api/v1/system/ups/password | AbilityRoot | handleSetUPSPassword |
+| POST | /api/v1/system/ups/restore | AbilityRoot | handleRestoreUPS |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -926,9 +929,9 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/shares/check | AbilityWriteSensitive | handleCheckAppShares |
 | GET | /api/v1/apps/{name}/start-after | AbilityRead | handleGetAppStartAfter |
 | PUT | /api/v1/apps/{name}/start-after | AbilityWrite | handleSetAppStartAfter |
-| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/login-gate | AbilityRead | handleGetAppLoginGate |
 | PUT | /api/v1/apps/{name}/login-gate | AbilityRoot | handleSetAppLoginGate |
+| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -2992,15 +2995,15 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/setup/access | AbilityRoot | handleUpdateAccessSetup |
 | POST | /api/v1/setup/access/apply | AbilityRoot | handleApplyAccessSetup |
 | GET | /api/v1/storage/volume-usage | AbilityRead | handleVolumeUsage |
-| POST | /mcp | Public |  |
 | GET | /api/v1/me/preferences/layout | Public | handleGetMeLayout |
 | PUT | /api/v1/me/preferences/layout | Public | handlePutMeLayout |
 | DELETE | /api/v1/me/preferences/layout | Public | handleDeleteMeLayout |
 | GET | /api/v1/me/preferences/template-favorites | Public | handleGetMeTemplateFavorites |
 | PUT | /api/v1/me/preferences/template-favorites | Public | handlePutMeTemplateFavorites |
-| GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/network-shares/discover | AbilityRoot | handleNASDiscoverPlan |
 | POST | /api/v1/network-shares/discover | AbilityRoot | handleNASDiscover |
+| POST | /mcp | Public |  |
+| GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also
