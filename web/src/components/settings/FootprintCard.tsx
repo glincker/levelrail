@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import type { IdleFootprint } from '../../queries/controlPlaneHealth'
+import { formatCpuPercent } from '../../lib/cpuAlerts'
 
 const STATUS_VARIANT = {
   within_tolerance: 'success',
@@ -16,7 +17,7 @@ const MIB = 1 << 20
 
 function formatValue(name: string, v: number): string {
   if (name === 'rss') return `${v.toFixed(1)} MB`
-  if (name === 'cpu') return `${v.toFixed(2)} %`
+  if (name === 'cpu') return formatCpuPercent(v)
   return String(Math.round(v))
 }
 
@@ -88,7 +89,7 @@ export function FootprintCard({ idle }: { idle: IdleFootprint }) {
             {(
               [
                 ['rss', `${(current.rss_bytes / MIB).toFixed(1)} MB`],
-                ['cpu', `${current.cpu_percent.toFixed(2)} %`],
+                ['cpu', formatCpuPercent(current.cpu_percent)],
                 ['goroutines', String(current.goroutines)],
                 ['open_fds', String(current.open_fds)],
               ] as const

@@ -677,6 +677,8 @@ git.access_names_max
 git.depgraph.max_manifest_kb
 git.depgraph.max_members
 git.depgraph.timeout_seconds
+git.github_shared_app_slug
+git.github_shared_client_id
 git.gitlab_deployments
 git.gitlab_deployments_connections
 git.lfs_hosts

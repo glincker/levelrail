@@ -354,5 +354,26 @@
         "body": "Consultez le log du serveur lui-même, puis revérifiez une fois qu'il est sain."
       }
     }
+  },
+  "appCard": {
+    "title": "Modèles d'IA",
+    "empty": "Aucun modèle associé. Associez-en un pour que l'application reçoive son adresse, son nom et une clé en variables d'environnement.",
+    "attachLabel": "Associer un modèle",
+    "choose": "Choisir un modèle",
+    "prefixLabel": "Préfixe des variables",
+    "attach": "Associer",
+    "attaching": "Association...",
+    "attached": "Modèle associé.",
+    "attachedDescription": "L'application recevra {{vars}} au prochain démarrage du conteneur.",
+    "attachFailed": "Impossible d'associer le modèle.",
+    "hint": "Ajoute <PREFIX>_BASE_URL, <PREFIX>_NAME et <PREFIX>_API_KEY. La clé est stockée comme secret et jamais affichée.",
+    "noModels": "Aucun autre modèle à associer. Déployez-en un depuis la page des modèles d'IA.",
+    "noAccess": "Vous n'avez pas accès à l'association de modèles.",
+    "detach": "Dissocier",
+    "detaching": "Dissociation...",
+    "detachTitle": "Dissocier ce modèle ?",
+    "detachDescription": "L'application ne reçoit plus les variables de {{model}} au prochain démarrage du conteneur et sa clé est révoquée.",
+    "detached": "Modèle dissocié.",
+    "detachFailed": "Impossible de dissocier le modèle."
   }
 }

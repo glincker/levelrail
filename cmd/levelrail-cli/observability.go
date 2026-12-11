@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/footprint"
 )
 
 func metricsUsage(prog string) string {
@@ -192,7 +193,7 @@ func printUsage(w io.Writer, rows []apiclient.AppResourceUsageResource) {
 		if bytes {
 			return humanBytes(int64(*p))
 		}
-		return fmt.Sprintf("%.1f", *p)
+		return strings.TrimSuffix(footprint.FormatCPUPercent(*p), "%")
 	}
 	for _, r := range rows {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", r.Name, f(r.CPUPercent, false), f(r.MemoryUsageBytes, true), f(r.NetworkRxBytes, true), f(r.NetworkTxBytes, true))

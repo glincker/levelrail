@@ -392,7 +392,7 @@
     "addOrg": "Add organization",
     "addOrgHelp": "GitHub shows the accounts you can install on. Pick the organization. If you are not an owner, GitHub sends the request to its owners.",
     "privateTitle": "This GitHub App is private, so GitHub only allows it on the account that owns it.",
-    "privateBody": "To add an organization, open the App's Advanced settings, choose Make public (Any account), then come back and press Add organization. Or register a new App owned by the organization.",
+    "privateBody": "To add an organization, open the App's Advanced settings, choose Make public (Any account), then come back to this tab and Add organization appears. Or register a new App owned by the organization.",
     "makePublic": "Make the App public on GitHub",
     "noSlug": "This connection was registered before Levelrail could remember the App's install link. Reconnect the App above (or use manual setup) to enable Add organization here."
   },
@@ -4625,5 +4625,54 @@
   "alertHistoryEmptyTitle": "No alert history yet",
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
-  "alertHistoryFilterEvent": "Filter by event"
+  "alertHistoryFilterEvent": "Filter by event",
+  "githubConnect": {
+    "confirm": {
+      "title": "Connect {{account}}?",
+      "body": "Only connect an account you control.",
+      "connect": "Connect",
+      "dismiss": "Dismiss",
+      "connected": "Connected {{account}}."
+    },
+    "recommended": "Recommended",
+    "app": {
+      "title": "Your own GitHub App",
+      "body": "Every repository, deploy on push.",
+      "manual": "Connect manually",
+      "add": "Add GitHub App"
+    },
+    "appLabel": "App",
+    "createApp": "Create an app first",
+    "token": {
+      "title": "Access token",
+      "body": "One private repository, with a token.",
+      "action": "Add repository"
+    },
+    "key": {
+      "title": "Deploy key",
+      "body": "One app, one SSH key on its repository.",
+      "action": "Set up key"
+    },
+    "actions": {
+      "title": "GitHub Actions",
+      "body": "A workflow deploys on push, no stored secret.",
+      "action": "Set up workflow"
+    },
+    "quick": {
+      "title": "Sign in with GitHub",
+      "body": "No App to register: type a one-time code on GitHub.",
+      "repos": "Choose repositories",
+      "signIn": "Sign in",
+      "code": "Your code",
+      "enter": "Enter code on GitHub",
+      "waiting": "Waiting for GitHub...",
+      "expired": "The code expired. Sign in again.",
+      "denied": "Sign in was cancelled on GitHub.",
+      "connected": "Connected",
+      "signInAgain": "Sign in again",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect {{account}}?",
+      "disconnectEffect": "Apps picked from this account stop cloning until it signs in again."
+    }
+  }
 }

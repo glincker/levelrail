@@ -427,6 +427,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"GET /api/v1/git-connections/{id}/access":                                               "requireAbility, handler checks scope: handleGetGitConnectionAccess",
 	"GET /api/v1/git-connections/{id}/branches":                                             "requireAbility, handler checks scope: handleListGitConnectionBranches",
 	"GET /api/v1/git/{repo}/info/refs":                                                      "public or token-authenticated: handleGitInfoRefs",
+	"GET /api/v1/github-app/installations/{id}/preview":                                     "requireAbility, handler checks scope: handlePreviewGitHubAppInstallation",
 	"GET /api/v1/github-app/repos/{owner}/{repo}/branches":                                  "requireAbility, handler checks scope: handleListGitHubAppBranches",
 	"GET /api/v1/heartbeat/{token}":                                                         "public or token-authenticated: handleHeartbeatPing",
 	"GET /api/v1/heartbeat/{token}/{signal}":                                                "public or token-authenticated: handleHeartbeatPing",

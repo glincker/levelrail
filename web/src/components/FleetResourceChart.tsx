@@ -116,7 +116,7 @@ export function FleetResourceChart() {
       <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FleetSparkline
           label="Total CPU"
-          unit="percent"
+          unit="cpu"
           color={chartSlot.cpu}
           rows={cpuRows}
           hasData={cpuCount > 0}

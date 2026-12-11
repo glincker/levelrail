@@ -403,6 +403,18 @@ Counts are aggregated in memory and written in bounded batches, so the request p
 
 The control plane has no Prometheus endpoint yet, so usage is exposed through `GET /api/v1/models/{name}/usage?since=24h`, the CLI and the `get_model_usage` MCP tool.
 
+## Attaching a model to an app
+
+Attach a model to give an app its address, name and a key without copying them by hand. The app gets three env vars, `MODEL_BASE_URL` (the `/v1` address), `MODEL_NAME` (the name clients send) and `MODEL_API_KEY`. Change the `MODEL` prefix to attach a second model.
+
+- Dashboard: the app's Integrations page, AI models card.
+- CLI: `levelrail-cli apps models attach <app> <model> [--env-prefix PREFIX]`, `apps models list <app>`, `apps models detach <app> <model>` (all accept `--json`).
+- API: `GET` and `POST /api/v1/apps/{name}/models`, `DELETE /api/v1/apps/{name}/models/{model}`.
+
+Each attachment mints its own virtual key, named `app-<app>`, stored as an app secret. It is never returned or logged. The variables are applied at the app's next container start, so restart or redeploy after attaching. Detaching revokes the key and removes the variables, and deleting the app does the same. The app keeps the key it was given, so after rotating it, detach and attach again.
+
+The model needs a domain, because the base address comes from it. Attaching needs access to both the app and the model: `write:sensitive` on each, and team members who are not instance members cannot use models.
+
 ## GPU apps
 
 Any app can request a GPU with `resources.gpu` in `app.yaml` (see the [app spec reference](/app-spec-reference)). Such an app only runs on a node with a usable GPU: the reconciler reports `NoGPUOnNode` or `GPURuntimeMissing` instead of starting it, and moving it to a node without one is rejected.

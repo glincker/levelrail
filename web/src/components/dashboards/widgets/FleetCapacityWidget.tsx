@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { formatBytes } from '@/lib/format'
 import { useFleetResourceUsage } from '@/queries/fleetResourceUsage'
 import { Meter, Muted, WidgetSkeleton } from './parts'
+import { formatCpuPercent } from '../../../lib/cpuAlerts'
 
 interface Row {
   key: 'cpu' | 'memory' | 'disk'
@@ -52,7 +53,9 @@ export function FleetCapacityWidget() {
             <span className="tabular-nums text-muted-foreground">
               {r.percent === undefined
                 ? t('widget.unknown')
-                : `${Math.round(r.percent)}%`}
+                : r.key === 'cpu'
+                  ? formatCpuPercent(r.percent)
+                  : `${Math.round(r.percent)}%`}
               {r.detail ? ` (${r.detail})` : ''}
             </span>
           </div>

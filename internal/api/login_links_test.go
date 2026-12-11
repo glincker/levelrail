@@ -225,6 +225,24 @@ func TestLoginLink_SecondFactorStepRechecks(t *testing.T) {
 	}
 }
 
+func TestLoginLink_PreviewNamesExpiryAndRole(t *testing.T) {
+	h := newLinkHarness(t)
+	_, url := h.seed(h.admin, time.Minute)
+	rec := h.redeem(url, `,"preview":true`)
+	var got loginLinkPreviewResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if until := time.Until(got.ExpiresAt); rec.Code != http.StatusOK || until <= 0 || until > time.Minute || got.Role != loginLinkRoleInstanceAdmin {
+		t.Fatalf("preview = %d: %s", rec.Code, rec.Body.String())
+	}
+	_, gone := h.seed(h.user.ID, -time.Minute)
+	rec = h.redeem(gone, `,"preview":true`)
+	if body := rec.Body.String(); rec.Code != http.StatusUnauthorized || strings.Contains(body, "role") || strings.Contains(body, "expires_at") {
+		t.Fatalf("expired preview = %d: %s", rec.Code, body)
+	}
+}
+
 func TestLoginLink_ClaimRefusesExpired(t *testing.T) {
 	h := newLinkHarness(t)
 	id, _ := h.seed(h.user.ID, time.Minute)

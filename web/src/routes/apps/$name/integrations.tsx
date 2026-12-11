@@ -6,6 +6,7 @@ import { LogDrainCard } from '../../../components/LogDrainCard'
 import { DatabaseAttachmentCard } from '../../../components/DatabaseAttachmentCard'
 import { DatabaseConnectionsCard } from '../../../components/DatabaseConnectionsCard'
 import { AppIntegrationsCard } from '../../../components/AppIntegrationsCard'
+import { AppModelsCard } from '../../../components/AppModelsCard'
 
 // Former Overview-page cards (bucket/log-sink/database attachment)
 // plus the curated third-party tool catalog (AppIntegrationsCard):
@@ -27,6 +28,7 @@ function IntegrationsSection() {
       <LogDrainCard app={app} />
       <DatabaseAttachmentCard app={app} />
       <DatabaseConnectionsCard app={app} />
+      <AppModelsCard appName={name} />
     </div>
   )
 }

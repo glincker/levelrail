@@ -15,6 +15,7 @@ import {
   type PlacementKind,
   type PlacementNode,
 } from './placementPick'
+import { formatCpuNumber } from '../../lib/cpuAlerts'
 
 // Cloud and datacenter panels pull in provider queries and the join flow,
 // so they load only when one of those two choices is picked.
@@ -173,7 +174,7 @@ export function ExistingNodes({
     )
     if (n.cpuPercent !== undefined) {
       parts.push(
-        t('flow.placement.load', { percent: Math.round(n.cpuPercent) }),
+        t('flow.placement.load', { percent: formatCpuNumber(n.cpuPercent) }),
       )
     }
     parts.push(t('flow.placement.workloads', { count: n.workloads }))

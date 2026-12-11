@@ -351,5 +351,26 @@
         "body": "Sehen Sie sich das eigene Log des Servers an und prüfen Sie erneut, sobald er fehlerfrei ist."
       }
     }
+  },
+  "appCard": {
+    "title": "KI-Modelle",
+    "empty": "Keine Modelle verbunden. Verbinden Sie eines, damit die App Adresse, Name und Schlüssel als Umgebungsvariablen erhält.",
+    "attachLabel": "Modell verbinden",
+    "choose": "Modell wählen",
+    "prefixLabel": "Präfix der Umgebungsvariablen",
+    "attach": "Verbinden",
+    "attaching": "Wird verbunden...",
+    "attached": "Modell verbunden.",
+    "attachedDescription": "Die App erhält {{vars}} beim nächsten Containerstart.",
+    "attachFailed": "Modell konnte nicht verbunden werden.",
+    "hint": "Fügt <PREFIX>_BASE_URL, <PREFIX>_NAME und <PREFIX>_API_KEY hinzu. Der Schlüssel wird als Secret gespeichert und nie angezeigt.",
+    "noModels": "Keine weiteren Modelle vorhanden. Stellen Sie eines auf der Seite KI-Modelle bereit.",
+    "noAccess": "Sie haben keinen Zugriff, um Modelle zu verbinden.",
+    "detach": "Trennen",
+    "detaching": "Wird getrennt...",
+    "detachTitle": "Dieses Modell trennen?",
+    "detachDescription": "Die App erhält die Umgebungsvariablen für {{model}} ab dem nächsten Containerstart nicht mehr, und der Schlüssel wird widerrufen.",
+    "detached": "Modell getrennt.",
+    "detachFailed": "Modell konnte nicht getrennt werden."
   }
 }

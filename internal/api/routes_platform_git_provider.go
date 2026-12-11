@@ -30,6 +30,8 @@ func (rt *Router) registerGitProviderRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/github-app/callback", rt.requireAbility(AbilityRoot, rt.handleGitHubAppCallback))
 	mux.HandleFunc("GET /api/v1/github-app/installed", rt.requireAbility(AbilityRoot, rt.handleGitHubAppInstalled))
 	mux.HandleFunc("GET /api/v1/github-app/installations", rt.requireAbility(AbilityRoot, rt.handleListGitHubAppInstallations))
+	mux.HandleFunc("GET /api/v1/github-app/installations/{id}/preview", rt.requireAbility(AbilityRoot, rt.handlePreviewGitHubAppInstallation))
+	mux.HandleFunc("POST /api/v1/github-app/installations", rt.requireAbility(AbilityRoot, rt.handleConnectGitHubAppInstallation))
 	mux.HandleFunc("DELETE /api/v1/github-app/installations/{id}", rt.requireAbility(AbilityRoot, rt.handleDeleteGitHubAppInstallation))
 	mux.HandleFunc("GET /api/v1/github-app/repos", rt.requireAbility(AbilityReadSensitive, rt.handleListGitHubAppRepos))
 	mux.HandleFunc("GET /api/v1/github-app/repos/{owner}/{repo}/branches", rt.requireAbility(AbilityReadSensitive, rt.handleListGitHubAppBranches))
@@ -52,6 +54,12 @@ func (rt *Router) registerGitProviderRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/git-connections/{id}/branches", rt.requireAbility(AbilityReadSensitive, rt.handleListGitConnectionBranches))
 	mux.HandleFunc("GET /api/v1/git-connections/{id}/access", rt.requireAbility(AbilityReadSensitive, rt.handleGetGitConnectionAccess))
 	mux.HandleFunc("POST /api/v1/git-connections/{id}/use-as-source", rt.requireAbility(AbilityWriteSensitive, rt.handleUseGitConnectionRepoAsSource))
+
+	// Quick connect: device flow sign in to a shared public GitHub App, so a
+	// server needs no App key. AbilityRoot, like every other connection write.
+	mux.HandleFunc("GET /api/v1/github-connect", rt.requireAbility(AbilityRoot, rt.handleGitHubConnectStatus))
+	mux.HandleFunc("POST /api/v1/github-connect/start", rt.requireAbility(AbilityRoot, rt.handleGitHubConnectStart))
+	mux.HandleFunc("POST /api/v1/github-connect/poll", rt.requireAbility(AbilityRoot, rt.handleGitHubConnectPoll))
 	mux.HandleFunc("GET /api/v1/gitlab-app/connect", rt.requireAbility(AbilityRoot, rt.handleStartGitConnect(gitProviderGitLab)))
 	mux.HandleFunc("GET /api/v1/gitlab-app/callback", rt.requireAbility(AbilityRoot, rt.handleGitConnectCallback(gitProviderGitLab)))
 	mux.HandleFunc("GET /api/v1/bitbucket-app/connect", rt.requireAbility(AbilityRoot, rt.handleStartGitConnect(gitProviderBitbucket)))

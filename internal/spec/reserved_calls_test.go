@@ -120,6 +120,7 @@ var namespaceAllowlist = map[string]string{ //nolint:gosec // call site names, n
 	"api/k8s_pull_secrets.go:handleDeleteK8sPullSecret":                  "namespace is the cluster secrets key plus /pull, always slashed",
 	"api/k8s_pull_secrets.go:handleListK8sPullSecrets":                   "namespace is the cluster secrets key plus /pull, always slashed",
 	"api/k8s_pull_secrets.go:loadK8sPullSecret":                          "namespace is the cluster secrets key plus /pull, always slashed",
+	"api/apps_models.go:revokeAttachedKey":                               "AST false positive, the call is models.Service.ListKeys, not a secrets call",
 	"api/mail_groups_api.go:audience":                                    "AST false positive, the call is mailgroups.Resolve, not a secrets call",
 	"api/mail_mailboxes.go:AdminPassword":                                "the instance mail app's own namespace, store name guard ran at its creation",
 	"api/migration_hub_receipt.go:buildHubConnection":                    "REVIEW: app or service scoped, creation names go through the store name guard; this site has no own guard",

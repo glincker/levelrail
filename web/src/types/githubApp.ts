@@ -97,6 +97,14 @@ export interface GitHubAppInstallation {
   settings_url?: string
 }
 
+// GitHubAppPendingInstallation is an installation awaiting confirmation,
+// identified by GitHub's own installation id.
+export interface GitHubAppPendingInstallation {
+  installation_id: number
+  account_login: string
+  account_type: 'user' | 'organization'
+}
+
 // GitHubAppInstallationListResponse mirrors
 // gitHubAppInstallationListResource: GET /api/v1/github-app/installations's
 // response. add_org_url is absent when the connection predates

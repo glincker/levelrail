@@ -243,7 +243,7 @@ func (rt *Router) userHasSecondFactor(ctx context.Context, userID string) bool {
 }
 
 func (rt *Router) collectSetupGuideSource(ctx context.Context, in *setupguide.Input) {
-	statuses := []gitProviderResource{rt.githubProviderStatus(ctx)}
+	statuses := []gitProviderResource{rt.withDeviceAccounts(ctx, rt.githubProviderStatus(ctx))}
 	for _, p := range connectionGitProviders {
 		statuses = append(statuses, rt.gitProviderStatusFor(ctx, p))
 	}

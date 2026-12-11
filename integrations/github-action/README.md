@@ -26,7 +26,7 @@ See `example-workflow.yml` for push, `workflow_dispatch` and `repository_dispatc
 | Input | Default | Meaning |
 | --- | --- | --- |
 | `api-url`, `app`, `image` | required | Same as the plain deploy action |
-| `api-token` | empty | Deploy token, or leave empty and set `oidc: true` |
+| `api-token` | empty | Token with `read` and `deploy`, or leave empty and set `oidc: true` |
 | `oidc` | `false` | Swap the job OIDC identity for a 15 minute, app-scoped token. Needs `id-token: write` and a CI trust on the app, so no long-lived secret is stored |
 | `rollback-on-failure` | `false` | Redeploy the previously running image when the deploy fails or times out |
 | `confirm` | `false` | Deploy into a protected environment |
@@ -41,7 +41,11 @@ See `example-workflow.yml` for push, `workflow_dispatch` and `repository_dispatc
 
 Preview mode needs `pull-requests: write` to comment; without it the URL goes to the job summary and the `preview-url` output.
 
-Outputs: `preview-url`, `status` (`succeeded`, `failed`, `timeout`, `accepted`) and `report-warnings`.
+Outputs: `preview-url`, `status` (`succeeded`, `failed`, `timeout`, `accepted`, `pending-approval`) and `report-warnings`.
+
+`pending-approval` means a protected environment held the deploy: the job stays green and the check
+run is neutral, but nothing is deployed until someone approves it in Levelrail. Gate later steps on
+`status == 'succeeded'`.
 
 A failed report call never changes the deploy result: the deploy stays green, the failure is
 printed as a workflow warning and counted in `report-warnings`.

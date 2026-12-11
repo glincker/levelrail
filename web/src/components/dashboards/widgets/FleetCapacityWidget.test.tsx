@@ -39,7 +39,7 @@ describe('FleetCapacityWidget', () => {
     }
     renderWidget(<FleetCapacityWidget />)
     expect(screen.getAllByRole('meter')).toHaveLength(3)
-    expect(screen.getByText('40%')).toBeInTheDocument()
+    expect(screen.getByText('40.0%')).toBeInTheDocument()
     expect(screen.getByText('50% (4.0 GiB / 8.0 GiB)')).toBeInTheDocument()
   })
 })

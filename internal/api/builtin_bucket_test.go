@@ -3,10 +3,23 @@ package api
 import (
 	"context"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
 )
+
+func TestBuiltinBucketDeleteReportsPending(t *testing.T) {
+	e, _ := newBucketEnv(t)
+	e.rt.SetStorage(StorageDeps{Options: e.db, Buckets: e.db, Objects: e.db})
+	if _, err := e.db.CreateBuiltinBucket(context.Background(), store.StorageBucket{ID: "sb_b", Name: "media", BackendBucket: "lr-01"}); err != nil {
+		t.Fatalf("CreateBuiltinBucket() error = %v", err)
+	}
+	rec := e.do(t, http.MethodDelete, "/api/v1/storage/buckets/sb_b?purge=true", "")
+	if rec.Code != http.StatusAccepted || !strings.Contains(rec.Body.String(), `"state":"deleting"`) {
+		t.Fatalf("status = %d body = %s, want 202 deleting", rec.Code, rec.Body.String())
+	}
+}
 
 func TestBuiltinBucketRowsAreHiddenAndRemoteAppsRefused(t *testing.T) {
 	ctx := context.Background()

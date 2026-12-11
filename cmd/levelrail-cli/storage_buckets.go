@@ -200,8 +200,14 @@ func runBucketsDelete(prog string, args []string, stdout, stderr io.Writer, look
 	if !ok {
 		return exitUsage
 	}
-	if err := c.client.DeleteStorageBucket(context.Background(), id, purge); err != nil {
+	state, err := c.client.DeleteStorageBucket(context.Background(), id, purge)
+	if err != nil {
 		return c.fail(fmt.Errorf("delete bucket %q: %w", id, err))
+	}
+	if state != "" {
+		return c.render(map[string]any{"deleted": false, "state": state}, func() {
+			_, _ = fmt.Fprintf(stdout, "bucket %q is %s, not removed yet: check with \"%s storage buckets list\"\n", id, state, prog)
+		})
 	}
 	return c.render(map[string]bool{"deleted": true}, func() { _, _ = fmt.Fprintf(stdout, "bucket %q deleted\n", id) })
 }

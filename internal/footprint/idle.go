@@ -184,5 +184,20 @@ func Assess(cur Reading, rows []BaselineRow, goos, goarch string, tol Tolerance,
 	return a
 }
 
+// FormatCPUPercent renders a CPU reading, keeping idle values distinguishable from zero.
+func FormatCPUPercent(v float64) string {
+	switch {
+	case v == 0:
+		return "0%"
+	case v > 0 && v < 0.001:
+		return "<0.001%"
+	case v < 1:
+		return fmt.Sprintf("%.3f%%", v)
+	case v < 10:
+		return fmt.Sprintf("%.2f%%", v)
+	}
+	return fmt.Sprintf("%.1f%%", v)
+}
+
 func round1(v float64) float64 { return math.Round(v*10) / 10 }
 func round2(v float64) float64 { return math.Round(v*100) / 100 }

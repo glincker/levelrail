@@ -84,6 +84,36 @@ type loginLinkPreviewResponse struct {
 	Email            string `json:"email"`
 	DifferentAccount bool   `json:"different_account"`
 	CurrentEmail     string `json:"current_email,omitempty"`
+	// ExpiresAt and Role are sent only after the token has been validated.
+	ExpiresAt time.Time `json:"expires_at"`
+	Role      string    `json:"role,omitempty"`
+}
+
+const loginLinkRoleInstanceAdmin = "instance_admin"
+
+// loginLinkRole names the account's standing for the confirmation screen; empty when unknown.
+func (rt *Router) loginLinkRole(ctx context.Context, user *store.User) string {
+	if hasAbility(user.Abilities, AbilityRoot) {
+		return loginLinkRoleInstanceAdmin
+	}
+	db, ok := rt.auth.(interface {
+		UserTeamRoles(ctx context.Context, userID string) (map[string]string, error)
+	})
+	if !ok {
+		return ""
+	}
+	roles, err := db.UserTeamRoles(ctx, user.ID)
+	if err != nil {
+		rt.logger.Warn("api: login link: read team roles failed", slog.String("user_id", user.ID), slog.String("error", err.Error()))
+		return ""
+	}
+	best := ""
+	for _, role := range roles {
+		if best == "" || store.TeamRoleAtLeast(role, best) {
+			best = role
+		}
+	}
+	return best
 }
 
 func (rt *Router) loginLinksEnabled(ctx context.Context) bool {
@@ -471,7 +501,10 @@ func (rt *Router) handleRedeemLoginLink(w http.ResponseWriter, r *http.Request) 
 	}
 	different := signedIn && current.key != user.ID
 	if req.Preview {
-		writeJSON(w, http.StatusOK, loginLinkPreviewResponse{Email: user.Email, DifferentAccount: different, CurrentEmail: current.label})
+		writeJSON(w, http.StatusOK, loginLinkPreviewResponse{
+			Email: user.Email, DifferentAccount: different, CurrentEmail: current.label,
+			ExpiresAt: link.ExpiresAt, Role: rt.loginLinkRole(ctx, user),
+		})
 		return
 	}
 	if different && !req.SwitchAccount {

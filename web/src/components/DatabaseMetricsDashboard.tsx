@@ -55,7 +55,7 @@ const CHART_GROUPS: ChartGroupConfig[] = [
   {
     id: 'cpu',
     title: 'CPU',
-    unit: 'percent',
+    unit: 'cpu',
     primary: {
       metric: 'cpu_percent',
       label: 'CPU',

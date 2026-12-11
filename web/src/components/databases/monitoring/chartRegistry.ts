@@ -58,7 +58,7 @@ export const CHART_DEFS: readonly ChartDef[] = [
   {
     id: 'cpu',
     titleKey: 'cpu',
-    unit: 'percent',
+    unit: 'cpu',
     engines: 'all',
     series: [
       { metric: 'cpu_percent', labelKey: 'cpu', color: chartPalette.primary },

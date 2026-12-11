@@ -119,6 +119,10 @@ func (rt *Router) handleGetGitConnectionAccess(w http.ResponseWriter, r *http.Re
 		return
 	}
 	ctx := r.Context()
+	if c.Provider == gitProviderGitHub && !gitHubAppTokenAllowed(ctx) {
+		writeError(w, http.StatusForbidden, gitConnAdminOnly)
+		return
+	}
 	ttl := rt.gitAccessTTL(ctx)
 	gitAccessCacheMu.Lock()
 	if e, hit := gitAccessCache[c.ID]; hit && time.Since(e.at) < ttl {

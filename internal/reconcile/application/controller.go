@@ -259,7 +259,9 @@ type Controller struct {
 	appIntegrations        AppIntegrationStore  // nil is valid: attached-integration env vars are just skipped, see WithAppIntegrations
 	bucketBindings         BucketBindingStore   // nil is valid: bound buckets are just skipped, see WithBucketBindings
 	gateway                ObjectGateway        // built-in object storage
-	networkPrefix          string               // empty falls back to defaultNetworkPrefix, see WithNetworkPrefix
+	modelAttachments       ModelAttachmentStore // nil is valid: attached models are just skipped
+	modelBaseURL           func(store.Model) string
+	networkPrefix          string // empty falls back to defaultNetworkPrefix, see WithNetworkPrefix
 	pullTokens             func(image string) (string, bool, error)
 	pullTokenActive        func() bool
 	registryCreds          RegistryCredentialStore // nil is valid: a service with no RegistryCredentialID never needs one, see WithRegistryCredentials
@@ -1880,7 +1882,7 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 	hasAppIntegrations := c.appIntegrations != nil
 	hasBucketBindings := c.bucketBindings != nil
 	hasDatabaseEnv := len(desired.DatabaseEnv) > 0 || desired.DatabaseAttachment != nil
-	if len(desired.SecretEnv) == 0 && len(desired.VaultEnv) == 0 && desired.StorageTargetID == "" && !hasProjectEnv && !hasOrgEnv && !hasEnvironmentEnv && !hasAppIntegrations && !hasBucketBindings && !hasDatabaseEnv {
+	if len(desired.SecretEnv) == 0 && len(desired.VaultEnv) == 0 && desired.StorageTargetID == "" && !hasProjectEnv && !hasOrgEnv && !hasEnvironmentEnv && !hasAppIntegrations && !hasBucketBindings && !hasDatabaseEnv && c.modelAttachments == nil {
 		return desired.Env, nil
 	}
 
@@ -1987,6 +1989,16 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 			return nil, fmt.Errorf("resolve bucket env: %w", err)
 		}
 		for k, v := range bucketEnv {
+			env[k] = v
+		}
+	}
+
+	if c.modelAttachments != nil {
+		modelEnv, err := c.resolveModelEnv(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("resolve model env: %w", err)
+		}
+		for k, v := range modelEnv {
 			env[k] = v
 		}
 	}

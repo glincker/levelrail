@@ -25,7 +25,10 @@ const DEFAULT_BRANCH = 'main'
 /** Maps a picked repository onto the wizard's source value. */
 export function sourceFromRepo(repo: NormalizedRepoOption): GitRepoSourceValue {
   return {
-    provider: repo.providerRef.kind,
+    provider:
+      repo.providerRef.kind === 'github_account'
+        ? 'github'
+        : repo.providerRef.kind,
     repoUrl: repo.cloneUrl,
     branch: repo.defaultBranch,
     providerRef: repo.providerRef,

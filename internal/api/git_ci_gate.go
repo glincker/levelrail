@@ -113,7 +113,7 @@ func (rt *Router) gateOnCIAs(ctx context.Context, name string, gs store.GitSourc
 		if !ciGateHTTPS(gs.RepoURL) {
 			return nil, &cigate.TerminalError{Reason: msgCIProviderUnreadable}
 		}
-		f, err := rt.resolveForge(c, gs.RepoURL, gs.ConnectionID)
+		f, err := rt.resolveForge(c, &gs)
 		if err != nil {
 			return nil, err
 		}
@@ -263,7 +263,7 @@ func (rt *Router) ciGateUnavailable(ctx context.Context, name string) (int, stri
 	if !ciGateHTTPS(gs.RepoURL) {
 		return http.StatusUnprocessableEntity, never
 	}
-	f, err := rt.resolveForge(ctx, gs.RepoURL, gs.ConnectionID)
+	f, err := rt.resolveForge(ctx, gs)
 	if err != nil {
 		return http.StatusServiceUnavailable, transient
 	}

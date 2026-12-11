@@ -180,8 +180,9 @@ func (rt *Router) deleteBuiltinBucket(w http.ResponseWriter, r *http.Request, d 
 	if purge {
 		action = "storage_bucket.purged"
 	}
-	rt.auditStorage(r, action, http.StatusNoContent, map[string]string{"bucket_id": b.ID, "name": b.Name})
-	w.WriteHeader(http.StatusNoContent)
+	rt.auditStorage(r, action, http.StatusAccepted, map[string]string{"bucket_id": b.ID, "name": b.Name})
+	// The controller removes the bucket later, so this is accepted rather than done.
+	writeJSON(w, http.StatusAccepted, map[string]string{"id": b.ID, "name": b.Name, "state": store.BucketStateDeleting})
 }
 
 var errBucketNotEmpty = errors.New("api: bucket is not empty")

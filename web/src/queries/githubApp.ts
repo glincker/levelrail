@@ -23,6 +23,7 @@ import type {
   GitHubAppBranch,
   GitHubAppInstallationListResponse,
   GitHubAppManifestPreview,
+  GitHubAppPendingInstallation,
   GitHubAppManualConnectRequest,
   GitHubAppRepoListResponse,
   GitHubAppStatus,
@@ -226,6 +227,58 @@ export function useGitHubAppInstallations(enabled: boolean) {
     queryKey: githubAppKeys.installations(),
     queryFn: fetchGitHubAppInstallations,
     enabled,
+    // Visibility changes on github.com, so check again when the tab regains focus.
+    refetchOnWindowFocus: 'always',
+  })
+}
+
+export async function fetchGitHubAppInstallationPreview(
+  installationID: number,
+): Promise<GitHubAppPendingInstallation> {
+  const res = await fetch(
+    `/api/v1/github-app/installations/${installationID}/preview`,
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `preview installation failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as GitHubAppPendingInstallation
+}
+
+export function useGitHubAppInstallationPreview(installationID: number) {
+  return useQuery({
+    queryKey: [...githubAppKeys.all, 'preview', installationID],
+    queryFn: () => fetchGitHubAppInstallationPreview(installationID),
+    retry: false,
+  })
+}
+
+export async function connectGitHubAppInstallation(
+  installationID: number,
+): Promise<GitHubAppPendingInstallation> {
+  const res = await fetch('/api/v1/github-app/installations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ installation_id: installationID }),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `connect installation failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as GitHubAppPendingInstallation
+}
+
+export function useConnectGitHubAppInstallation() {
+  const queryClient = useQueryClient()
+  return useMutation<GitHubAppPendingInstallation, ApiError, number>({
+    mutationFn: connectGitHubAppInstallation,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: githubAppKeys.all })
+    },
   })
 }
 

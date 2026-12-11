@@ -2,6 +2,8 @@
 // with adaptive precision, tick generation with unique labels, and
 // percent/bytes formatters that adapt to the axis range.
 
+import { formatCpuPercent } from './cpuAlerts'
+
 // Compute decimals based on the axis max value.
 // Max >= 10: 0 decimals; 1 to 10: 1; 0.1 to 1: 2; below 0.1: 3.
 function decimalsForMax(max: number): number {
@@ -32,14 +34,16 @@ export function formatPercentWithAdaptivePrecision(
 // Ensures all tick labels are unique after formatting (no dupe 0.0% ticks).
 export function computeNiceYDomain(
   values: number[],
-  unit: 'percent' | 'bytes' | 'count',
+  unit: 'percent' | 'cpu' | 'bytes' | 'count',
 ): [number, number] {
   const finiteValues = values.filter(Number.isFinite)
   if (finiteValues.length === 0) {
-    return unit === 'percent' ? [0, 0.1] : [0, 100]
+    return unit === 'percent' || unit === 'cpu' ? [0, 0.1] : [0, 100]
   }
   const min = Math.min(...finiteValues)
   const max = Math.max(...finiteValues)
+
+  if (unit === 'cpu') return cpuDomain(min, max)
 
   // For percent, ensure headroom and non-degenerate range.
   if (unit === 'percent') {
@@ -65,12 +69,24 @@ export function computeNiceYDomain(
   return [domainMin, domainMax]
 }
 
+// Keeps the span wide enough that five CPU ticks format to distinct labels.
+function cpuDomain(min: number, max: number): [number, number] {
+  if (max === 0) return [0, 0.1]
+  const headroom = (max - min || max) * 0.1
+  const low = Math.max(0, min - headroom)
+  const high = max + headroom
+  const minSpan = high >= 10 ? 0.4 : high >= 1 ? 0.04 : 0.004
+  if (high - low >= minSpan) return [low, high]
+  const start = Math.max(0, (low + high - minSpan) / 2)
+  return [start, start + minSpan]
+}
+
 // Generate tick values for the Y axis that will have unique labels
 // after formatting, avoiding the "0.0%, 0.0%, 0.0%, 0.0%" problem.
 export function generateUniqueTicks(
   domain: [number, number],
   axisMax: number,
-  unit: 'percent' | 'bytes' | 'count',
+  unit: 'percent' | 'cpu' | 'bytes' | 'count',
   count: number = 5,
 ): number[] {
   const [min, max] = domain
@@ -85,7 +101,9 @@ export function generateUniqueTicks(
   const unique: number[] = []
   for (const value of candidates) {
     let label: string
-    if (unit === 'percent') {
+    if (unit === 'cpu') {
+      label = formatCpuPercent(value)
+    } else if (unit === 'percent') {
       label = formatPercentWithAdaptivePrecision(value, axisMax)
     } else if (unit === 'bytes') {
       label = formatByteValue(value)
