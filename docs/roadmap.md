@@ -148,7 +148,7 @@ The first items in [Now, next, later](#now-next-later) (real public ACME, multi-
 
 - Idle footprint on Linux: measured in a Docker Desktop container (not bare metal) with a harness and opt-in regression guard. A bare metal or VPS number is still open. See [performance](/performance).
 - Template coverage: a sample of the templates is deployed by e2e tests, not the whole catalog.
-- Other database engines: PITR covers Postgres, MySQL and MariaDB only (MongoDB has no oplog here), and the remaining engines have no TLS by default.
+- Other database engines: PITR covers Postgres, MySQL, MariaDB and MongoDB, and the remaining engines have no TLS by default.
 - Real pause or scale-to-zero for spend caps: `pause` serves a maintenance response and does not stop containers. A real pause needs an ADR first.
 - Remote Go build cache for CI: needs a storage bucket before it can be enabled.
 - Load and failover numbers: the harness exists (`levelrail-cli bench run`), no published results yet. See [benchmarks](/benchmarks).

@@ -469,6 +469,10 @@ func (rt *Router) handleTriggerPITRRestore(w http.ResponseWriter, r *http.Reques
 		rt.handleTriggerMySQLPITRRestore(w, r, db)
 		return
 	}
+	if db.Engine == store.EngineMongoDB {
+		rt.handleTriggerMongoPITRRestore(w, r, db)
+		return
+	}
 	if rt.pitrRestoreRunner == nil {
 		writeError(w, http.StatusNotImplemented, "restores are not configured on this control plane (no master key set)")
 		return

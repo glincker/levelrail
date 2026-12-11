@@ -19,7 +19,7 @@ func TestOplogWindowReportsGaps(t *testing.T) {
 	}
 	var objs []RemoteObject
 	for _, c := range []int{3, 0, 2, 1} {
-		objs = append(objs, RemoteObject{Key: prefix + chunks[c].name()})
+		objs = append(objs, hashedChunk(prefix, chunks[c])...)
 	}
 	w := oplogWindow(parseOplogChunks(prefix, objs))
 	if w.Chunks != 4 || w.Start.Unix() != 450 || w.End.Unix() != 600 {
@@ -29,10 +29,14 @@ func TestOplogWindowReportsGaps(t *testing.T) {
 		t.Fatalf("gaps = %+v", w.Gaps)
 	}
 	// A missing chunk is a gap even without a marker.
-	w = oplogWindow(parseOplogChunks(prefix, []RemoteObject{{Key: prefix + chunks[0].name()}, {Key: prefix + chunks[3].name()}}))
+	w = oplogWindow(parseOplogChunks(prefix, append(hashedChunk(prefix, chunks[0]), hashedChunk(prefix, chunks[3])...)))
 	if len(w.Gaps) != 1 || w.Start.Unix() != 500 {
 		t.Fatalf("missing chunk window = %+v", w)
 	}
+}
+
+func hashedChunk(prefix string, c oplogChunk) []RemoteObject {
+	return []RemoteObject{{Key: prefix + c.name()}, {Key: prefix + c.name() + oplogHashSuffix}}
 }
 
 type oplogObjects map[string]bool
@@ -56,7 +60,10 @@ func TestOplogPruneFollowsRetention(t *testing.T) {
 	first := oplogChunk{seq: 1, from: at(100), to: at(200)}
 	second := oplogChunk{seq: 2, from: at(200), to: at(300)}
 	third := oplogChunk{seq: 3, from: at(300), to: at(400)}
-	objs := oplogObjects{old + stale.name(): true, current + first.name(): true, current + second.name(): true, current + third.name(): true}
+	objs := oplogObjects{}
+	for _, k := range []string{old + stale.name(), current + first.name(), current + second.name(), current + third.name()} {
+		objs[k], objs[k+oplogHashSuffix] = true, true
+	}
 	s := &OplogShipper{Lister: objs, Deleter: objs}
 	n, err := s.Prune(context.Background(), Destination{}, "db/i-1", current, time.Unix(250, 0))
 	if err != nil || n != 2 {
@@ -67,7 +74,7 @@ func TestOplogPruneFollowsRetention(t *testing.T) {
 		t.Fatalf("window = %+v", w)
 	}
 	// Everything expired still leaves the chunk the next pass continues from.
-	if _, err := s.Prune(context.Background(), Destination{}, "db/i-1", current, time.Unix(9999, 0)); err != nil || len(objs) != 1 || !objs[current+third.name()] {
+	if _, err := s.Prune(context.Background(), Destination{}, "db/i-1", current, time.Unix(9999, 0)); err != nil || len(objs) != 2 || !objs[current+third.name()] {
 		t.Fatalf("left %v, err %v", objs, err)
 	}
 }
@@ -111,7 +118,7 @@ func TestOplogShipStartsAfterEnableAndEndsAtCommitPoint(t *testing.T) {
 		t.Fatalf("ship = %d, %v", n, err)
 	}
 	want := (oplogChunk{seq: 1, from: oplogTS{1500, 1}, to: oplogTS{1800, 1}}).name()
-	if len(f.keys) != 1 || !strings.HasSuffix(f.keys[0], "/oplog/1000/"+want) {
+	if len(f.keys) != 2 || !strings.HasSuffix(f.keys[0], "/oplog/1000/"+want) || f.keys[1] != f.keys[0]+oplogHashSuffix {
 		t.Fatalf("keys = %v, want suffix %s", f.keys, want)
 	}
 	if js := f.scripts[0]; !strings.Contains(js, "Timestamp(1001, 0)") || !strings.Contains(js, "lastCommittedOpTime") || strings.Contains(js, "$natural: -1") {

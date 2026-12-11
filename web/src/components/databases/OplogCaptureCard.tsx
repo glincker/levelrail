@@ -23,6 +23,7 @@ import type { BackupTarget } from '../../types/backupTarget'
 import type { DatabaseResource } from '../../types/databaseDetail'
 import { ApiErrorAlert } from '../ApiErrorAlert'
 import { BrandTile } from '../BrandLogoBadge'
+import { OplogRestoreForm } from './OplogRestoreForm'
 
 // The server accepts only S3 compatible targets for oplog capture.
 const S3_PROVIDERS = new Set(['aws', 'r2', 'custom'])
@@ -47,11 +48,17 @@ export function OplogCaptureCard({ database }: { database: DatabaseResource }) {
           {t('oplog.description')}
         </p>
         <p className="text-sm font-medium text-foreground">
-          {t('oplog.noRestore')}
+          {t('oplog.restoreNote')}
         </p>
         {status.isLoading ? <Skeleton className="h-16 w-full" /> : null}
         {status.isError ? <ApiErrorAlert error={status.error} /> : null}
         {status.data?.enabled ? <CapturedRange capture={status.data} /> : null}
+        {status.data ? (
+          <OplogRestoreForm
+            databaseName={database.name}
+            capture={status.data}
+          />
+        ) : null}
         {status.data ? (
           <OplogForm
             key={`${status.data.target_id ?? ''}:${status.data.retention_days ?? ''}`}
@@ -291,7 +298,7 @@ function OplogForm({
         ) : (
           <ConfirmAction
             title={t('oplog.enableTitle', { name: database.name })}
-            consequences={[t('oplog.enableRestart'), t('oplog.noRestore')]}
+            consequences={[t('oplog.enableRestart'), t('oplog.restoreNote')]}
             confirmLabel={t('oplog.enableConfirm')}
             pending={enable.isPending}
             error={enable.isError ? enable.error.message : null}

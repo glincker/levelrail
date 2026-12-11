@@ -25,6 +25,7 @@ function stubApi(capture: Record<string, unknown>) {
     'fetch',
     vi.fn((input: string, init?: RequestInit) => {
       let body: unknown = targets
+      if (/\/(backups|pitr-restores)$/.test(input)) body = []
       if (input.endsWith('/oplog-capture')) {
         calls.push({
           method: init?.method ?? 'GET',
@@ -54,8 +55,8 @@ describe('OplogCaptureCard', () => {
     renderWithQueryI18n(<OplogCaptureCard database={database} />)
 
     expect(
-      screen.getByText('Restore from the captured oplog is not available yet.'),
-    ).toBeInTheDocument()
+      screen.queryByRole('button', { name: 'Restore into new database' }),
+    ).not.toBeInTheDocument()
     await screen.findByRole('option', { name: 'offsite' })
     await user.click(screen.getByRole('button', { name: 'Enable capture' }))
     expect(calls.some((c) => c.method === 'POST')).toBe(false)
@@ -84,6 +85,24 @@ describe('OplogCaptureCard', () => {
     expect(await screen.findByText(/1 gap in the history/)).toBeInTheDocument()
     expect(screen.getByRole('listitem')).toBeInTheDocument()
     expect(screen.getByText('Captured range')).toBeInTheDocument()
+  })
+
+  it('offers a restore into a new database when history is captured', async () => {
+    stubApi({
+      enabled: true,
+      target_id: 't1',
+      restore_available: true,
+      captured_start: '2026-12-10T10:00:00Z',
+      captured_end: '2026-12-10T11:00:00Z',
+    })
+    renderWithQueryI18n(<OplogCaptureCard database={database} />)
+
+    expect(
+      await screen.findByRole('button', { name: 'Restore into new database' }),
+    ).toBeDisabled()
+    expect(screen.getByLabelText('New database name')).toHaveValue(
+      'docs-restore',
+    )
   })
 
   it('blocks the disable button without the ability', async () => {

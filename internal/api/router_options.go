@@ -339,6 +339,11 @@ func WithMySQLPITRRestoreRunner(r MySQLPITRRestoreRunner) Option {
 	return func(rt *Router) { rt.mysqlPITRRestoreRunner = r }
 }
 
+// WithMongoPITRRestoreRunner enables point-in-time restore for MongoDB from the captured oplog.
+func WithMongoPITRRestoreRunner(r MongoPITRRestoreRunner) Option {
+	return func(rt *Router) { rt.mongoPITRRestoreRunner = r }
+}
+
 // WithServiceVolumeBackupRunner enables
 // POST /api/v1/apps/{name}/volumes/{volume}/backups. Without one
 // configured (the default), that route returns 501, the same

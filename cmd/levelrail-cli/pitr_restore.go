@@ -11,9 +11,9 @@ import (
 func runPITRRestore(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "pitr restore", "print the started restore attempt as JSON to stdout and nothing else", stderr)
 	var baseBackupID, targetTime, confirm, restoreAs string
-	fs.StringVar(&baseBackupID, "base-backup", "", "id of a previously succeeded base backup to replay WAL forward from (required)")
+	fs.StringVar(&baseBackupID, "base-backup", "", "id of a previously succeeded base backup (for MongoDB, a backup) to replay forward from (required)")
 	fs.StringVar(&targetTime, "target-time", "", "RFC3339 timestamp to restore to (required; must fall within \"pitr status\"'s reported window)")
-	fs.StringVar(&restoreAs, "restore-as", "", "name of a new database to restore into, leaving the source untouched (required for MySQL and MariaDB)")
+	fs.StringVar(&restoreAs, "restore-as", "", "name of a new database to restore into, leaving the source untouched (required for MySQL, MariaDB and MongoDB)")
 	fs.StringVar(&confirm, "confirm", "", "must exactly equal the database name to skip the interactive confirmation prompt")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, pitrRestoreUsage(prog)) }
 
@@ -57,15 +57,16 @@ func pitrRestoreUsage(prog string) string {
   %[1]s pitr restore <database> --base-backup ID --target-time RFC3339 [--confirm NAME | --restore-as NEW] [flags]
 
 With --restore-as, creates a new database from --base-backup plus the
-archived WAL (Postgres) or binlog (MySQL, MariaDB) up to --target-time. The
+archived WAL (Postgres), binlog (MySQL, MariaDB) or captured oplog (MongoDB)
+up to --target-time. For MongoDB, --base-backup is the id of a backup. The
 source is never written to, so no confirmation is asked.
 
 Without it, Postgres overwrites the live database's data in place. That is
-destructive and not undoable short of restoring again. MySQL and MariaDB
-require --restore-as.
+destructive and not undoable short of restoring again. MySQL, MariaDB and
+MongoDB require --restore-as.
 
 --target-time must fall within the window "%[1]s pitr status <database>"
-reports; a timestamp outside it is rejected before anything is touched.
+(MongoDB: "%[1]s pitr oplog status <database>") reports; a timestamp outside it is rejected before anything is touched.
 
 An in-place restore requires typing the database's exact name to confirm: pass it as
 --confirm, or leave --confirm off to be prompted for it interactively.
