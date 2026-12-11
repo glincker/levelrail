@@ -40,9 +40,9 @@ func backupTargetsTestUsage(prog string) string {
   %[1]s backup-targets test <id> [flags]
 
 Probes a connected backup target's bucket over its stored credentials
-with a lightweight HeadBucket call, catching a bad or stale credential or
-a renamed/deleted bucket before the next scheduled backup fails against
-it silently. Never uploads or deletes anything.
+with a HeadBucket call and a one-object listing, catching a bad or stale
+credential or a renamed/deleted bucket before the next scheduled backup
+fails against it silently. Never uploads or deletes anything.
 
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)

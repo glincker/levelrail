@@ -949,6 +949,14 @@ func backupTargetTestErrorMessage(err error) string {
 			return "bucket not found at the configured endpoint: check the bucket name, region, and endpoint"
 		}
 	}
+	if errors.Is(err, backup.ErrNotS3Endpoint) {
+		return "the endpoint did not answer like an S3 API: check that it is the S3 API address and port, not a web console"
+	}
+	var opErr *net.OpError
+	var dnsErr *net.DNSError
+	if errors.As(err, &opErr) || errors.As(err, &dnsErr) || errors.Is(err, context.DeadlineExceeded) {
+		return "could not reach backup target: no answer from the endpoint, check its host and port"
+	}
 	return fmt.Sprintf("could not reach backup target: %s", err.Error())
 }
 
