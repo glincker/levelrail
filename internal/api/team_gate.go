@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -220,8 +221,8 @@ type approvalStore interface {
 	GetDeployApproval(ctx context.Context, id string) (store.DeployApproval, error)
 }
 
-// approvalDecision authorizes a deploy approval by the apps it changes and
-// reads. Approving is the protected environment gate, so it needs admin.
+// approvalDecision authorizes a deploy approval by the resources it changes
+// and reads. Approving is the protected environment gate, so it needs admin.
 func (rt *Router) approvalDecision(r *http.Request, scope *teamScope, required string, abilities []string) (int, string, error) {
 	db, ok := rt.teamDB().(approvalStore)
 	if !ok {
@@ -240,17 +241,19 @@ func (rt *Router) approvalDecision(r *http.Request, scope *teamScope, required s
 // approvalScopeStatus is approvalDecision's team check for a loaded approval,
 // also re-run on each counted vote when a deploy needs several approvers.
 func (rt *Router) approvalScopeStatus(ctx context.Context, scope *teamScope, a store.DeployApproval, required string, abilities []string) (int, string, error) {
-	for _, app := range []string{a.ServiceName, a.SourceServiceName} {
-		if app == "" {
+	prefix := approvalResourcePrefix(a)
+	for _, name := range []string{a.ServiceName, a.SourceServiceName} {
+		if name == "" {
 			continue
 		}
-		owners, err := rt.ownersForResource(ctx, resourcePrefixApp, app)
+		owners, err := rt.ownersForResource(ctx, prefix, name)
 		if err != nil {
 			return 0, "", err
 		}
 		// Visibility first for every owner, so a partial member of a compose stack gets the same 404.
 		for _, o := range owners {
-			if scope.roleFor(o.owner) == "" {
+			// A database with no owner row must not fall back to the default team.
+			if (prefix == resourcePrefixDatabase && o.owner == nil) || scope.roleFor(o.owner) == "" {
 				return http.StatusNotFound, "approval not found", nil
 			}
 		}
@@ -259,12 +262,45 @@ func (rt *Router) approvalScopeStatus(ctx context.Context, scope *teamScope, a s
 			if !hasAbility(capAbilities(abilities, ownerTeam(o.owner), role), required) {
 				return http.StatusForbidden, msgTeamRoleTooLow, nil
 			}
-			if required != AbilityRead && app == a.ServiceName && !store.TeamRoleAtLeast(role, store.TeamRoleAdmin) {
+			if required != AbilityRead && name == a.ServiceName && !store.TeamRoleAtLeast(role, store.TeamRoleAdmin) {
 				return http.StatusForbidden, "deciding a protected environment deploy needs the admin or owner role", nil
 			}
 		}
 	}
 	return 0, "", nil
+}
+
+// approvalResourcePrefix is the kind of resource a.ServiceName names.
+func approvalResourcePrefix(a store.DeployApproval) string {
+	if a.Action == store.DeployApprovalActionMoveDatabase {
+		return resourcePrefixDatabase
+	}
+	return resourcePrefixApp
+}
+
+// approvalVisibilityFilter reports whether the caller can read an approval,
+// judging a database move by the database and everything else by the app.
+func (rt *Router) approvalVisibilityFilter(r *http.Request) (func(store.DeployApproval) bool, error) {
+	canSeeApp, err := rt.appVisibilityFilter(r)
+	if err != nil {
+		return nil, err
+	}
+	abilities, policies, scope, err := rt.callerScope(r)
+	if err != nil {
+		return nil, fmt.Errorf("resolve caller scope: %w", err)
+	}
+	return func(a store.DeployApproval) bool {
+		if approvalResourcePrefix(a) != resourcePrefixDatabase {
+			return canSeeApp(a.ServiceName)
+		}
+		if len(policies) == 0 && !scope.restricted() {
+			return true
+		}
+		if scope.teams != nil && scope.owner(resourcePrefixDatabase, a.ServiceName) == nil {
+			return false
+		}
+		return scope.authorize(abilities, policies, AbilityRead, resourcePrefixDatabase, a.ServiceName)
+	}, nil
 }
 
 // instanceMembersOnly closes a session only route to tenants. Used where a
