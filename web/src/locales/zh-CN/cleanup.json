@@ -180,5 +180,15 @@
     "timeline": "运行时间线",
     "loadMore": "加载更多",
     "loadingMore": "正在加载..."
+  },
+  "unused": {
+    "title": "未使用的项目",
+    "noDelete": "此列表仅作报告，不会删除任何内容。",
+    "stopped": "已停止 {{count}} 天",
+    "reason": {
+      "app_stopped": "应用已停止",
+      "app_deleted": "应用已删除",
+      "no_reference": "没有任何引用"
+    }
   }
 }

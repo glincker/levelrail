@@ -109,6 +109,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/storage/buckets/{id}/objects",
 	"GET /api/v1/storage/buckets/{id}/objects/download",
 	"GET /api/v1/supply-chain/search",
+	"GET /api/v1/unused-report",
 	"GET /api/v1/teams/{id}/events",
 	"GET /api/v2/apps",
 	"GET /metrics",

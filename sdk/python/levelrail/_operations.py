@@ -2706,6 +2706,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleUnpinDeploy": Operation("DELETE", "/api/v1/apps/{name}/deploys/{deployId}/pin", False, False),
     "handleUnpinVolumeBackup": Operation("DELETE", "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin", False, False),
     "handleUnrestrictDomainPort": Operation("DELETE", "/api/v1/apps/{name}/domains/{domain}/ports/{port}/restrict", False, False),
+    "handleUnusedReport": Operation("GET", "/api/v1/unused-report", False, False),
     "handleUnusedTokens": Operation("GET", "/api/v1/tokens/unused", False, False),
     "handleUpdateAIAssistantSettings": Operation("PUT", "/api/v1/settings/ai-assistant", True, False),
     "handleUpdateAIControl": Operation("PUT", "/api/v1/settings/ai-control", True, False),

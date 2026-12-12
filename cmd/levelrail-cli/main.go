@@ -417,6 +417,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runGoLiveChecklist(prog, args[1:], stdout, stderr, lookupEnv)
 	case "doctor":
 		return runDoctor(prog, args[1:], stdout, stderr, lookupEnv)
+	case "unused":
+		return runUnused(prog, args[1:], stdout, stderr, lookupEnv)
 	case "theme":
 		return runTheme(prog, args[1:], stdout, stderr, lookupEnv)
 	case "swap":
@@ -754,6 +756,7 @@ Usage:
   %[1]s search <query...> [--kind K] [flags]                  find apps, databases, nodes, templates, settings and actions; search saved list|add|rm keeps queries
   %[1]s views list|save|delete|apply [--list L] [flags]       saved list filters for apps, databases, domains, builds and deployments, private or shared with your team
   %[1]s janitor <status|run|policy> [flags]                   automatic cleanup of unused images, build cache, volumes and old deploy attempts
+  %[1]s unused [flags]                                        stopped apps, unreferenced secrets and dead domains (read only)
   %[1]s disk gc [--apply] [--if-needed] [flags]               preview or remove unused images and idle build cache, reclaimable bytes by category
   %[1]s system-prune [flags]                               remove stopped containers, dangling images, and unused volumes/build cache, fleet-wide
   %[1]s volumes export|import <app> <volume> [flags]          move a volume out of or into Levelrail as a tar.gz

@@ -188,5 +188,15 @@
     "timeline": "Lauf-Zeitachse",
     "loadMore": "Mehr laden",
     "loadingMore": "Wird geladen..."
+  },
+  "unused": {
+    "title": "Ungenutzte Elemente",
+    "noDelete": "Diese Liste zeigt nur an. Es wird nichts gelöscht.",
+    "stopped": "Seit {{count}} Tagen gestoppt",
+    "reason": {
+      "app_stopped": "App ist gestoppt",
+      "app_deleted": "App wurde gelöscht",
+      "no_reference": "Nichts verweist darauf"
+    }
   }
 }

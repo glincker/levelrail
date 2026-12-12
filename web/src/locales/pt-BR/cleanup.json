@@ -196,5 +196,15 @@
     "timeline": "Linha do tempo das execuções",
     "loadMore": "Carregar mais",
     "loadingMore": "Carregando..."
+  },
+  "unused": {
+    "title": "Itens sem uso",
+    "noDelete": "Esta lista apenas informa. Nada é excluído.",
+    "stopped": "Parado há {{count}} dias",
+    "reason": {
+      "app_stopped": "O app está parado",
+      "app_deleted": "O app foi excluído",
+      "no_reference": "Nada faz referência a isso"
+    }
   }
 }

@@ -210,7 +210,7 @@ node-providers node-provisions nodes notification-channels connection-profiles p
 pipeline-runs pipelines plugin-keys plugin-marketplace plugin-panels plugins preflight preview-groups previews private-networks
 project-templates projects prometheus template-upgrades recently-deleted registries registry registry-credentials registry-vendors resilience roles scheduled-maintenance scim
 search secret-rotation security service-templates settings setup silences ssh-node-provisions slo sso stack-templates stacks
-service-map static-sites status-page status-reasons storage storage-env-keys supply-chain system tags teams templates tokens topology updates usage users`)
+service-map static-sites status-page status-reasons storage storage-env-keys supply-chain system tags teams templates tokens topology unused-report updates usage users`)
 
 func orgRouteClass(key, pattern string) string {
 	_, path, _ := strings.Cut(key, " ")

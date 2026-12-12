@@ -3047,6 +3047,7 @@ Routes that do not fit an existing group.
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
+| GET | /api/v1/unused-report | AbilityRead | handleUnusedReport |
 
 ## See also
 

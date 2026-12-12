@@ -2698,6 +2698,7 @@ var Operations = map[string]Operation{
 	"handleUnpinDeploy":                        {Method: "DELETE", Path: "/api/v1/apps/{name}/deploys/{deployId}/pin", HasBody: false, Stream: false},
 	"handleUnpinVolumeBackup":                  {Method: "DELETE", Path: "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin", HasBody: false, Stream: false},
 	"handleUnrestrictDomainPort":               {Method: "DELETE", Path: "/api/v1/apps/{name}/domains/{domain}/ports/{port}/restrict", HasBody: false, Stream: false},
+	"handleUnusedReport":                       {Method: "GET", Path: "/api/v1/unused-report", HasBody: false, Stream: false},
 	"handleUnusedTokens":                       {Method: "GET", Path: "/api/v1/tokens/unused", HasBody: false, Stream: false},
 	"handleUpdateAIAssistantSettings":          {Method: "PUT", Path: "/api/v1/settings/ai-assistant", HasBody: true, Stream: false},
 	"handleUpdateAIControl":                    {Method: "PUT", Path: "/api/v1/settings/ai-control", HasBody: true, Stream: false},

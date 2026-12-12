@@ -188,5 +188,15 @@
     "timeline": "Cronología de ejecuciones",
     "loadMore": "Cargar más",
     "loadingMore": "Cargando..."
+  },
+  "unused": {
+    "title": "Elementos sin uso",
+    "noDelete": "Esta lista solo informa. No se elimina nada.",
+    "stopped": "Detenida hace {{count}} días",
+    "reason": {
+      "app_stopped": "La app está detenida",
+      "app_deleted": "La app fue eliminada",
+      "no_reference": "Nada lo referencia"
+    }
   }
 }

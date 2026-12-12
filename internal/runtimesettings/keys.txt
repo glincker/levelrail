@@ -1331,6 +1331,7 @@ tokens.system_rotation_lead_minutes
 tokens.unused_alert_days
 ui.mode
 ui.outbound_utm
+unused.idle_days
 updates.announcements
 updates.announcements_clock_skew
 updates.announcements_dev_keys

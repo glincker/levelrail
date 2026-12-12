@@ -188,5 +188,15 @@
     "timeline": "Run timeline",
     "loadMore": "Load more",
     "loadingMore": "Loading..."
+  },
+  "unused": {
+    "title": "Unused items",
+    "noDelete": "This list only reports. Nothing is deleted.",
+    "stopped": "Stopped {{count}} days",
+    "reason": {
+      "app_stopped": "App is stopped",
+      "app_deleted": "App was deleted",
+      "no_reference": "Nothing refers to it"
+    }
   }
 }

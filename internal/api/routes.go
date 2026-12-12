@@ -21,6 +21,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerStandbyRoutes(mux)
 	rt.registerAssetRoutes(mux)
 	rt.registerBackupCoverageRoutes(mux)
+	rt.registerUnusedReportRoutes(mux)
 	rt.registerPipelineRoutes(mux)
 	rt.registerSearchRoutes(mux)
 	rt.registerSavedViewsRoutes(mux)
