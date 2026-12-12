@@ -31,6 +31,70 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 * keep the web bundle within its budgets
 * safer point in time restore for Postgres
 * scope approval decisions to the owning team and project
+
+
+**Also in this release**
+
+#### Features
+
+* back up to a second Levelrail server and keep a control plane standby copy
+* restore one file from a backup, or download a folder from a volume backup as a tar.gz
+* short-interval SQLite volume copies, MongoDB oplog capture and point in time restore into a new database
+* managed NATS JetStream database engine with password, TLS and backup
+* project restore points with one-step restore, scheduled with retention, plus MCP tools for restore points, the update center and UPS status
+* deploy policy rule that requires a recent backup
+* bind mounts can require a mounted disk
+* start an app after another app or database
+* guest links that open one signed-in app until they expire
+* guided private access for the dashboard and apps
+* edit text files in an app volume from the dashboard, with upload and listing caps as runtime settings
+* one log search across every readable app, with API, CLI, MCP tool and dashboard page
+* agent activity timeline over API, CLI and MCP
+* daily deploy and delete caps for AI agents
+* give an app a USB, video or GPU device (instance admins)
+* wake a sleeping server on the LAN from the dashboard or CLI
+* check host readiness for heavy apps before deploying
+* report unused apps and secrets
+* move compose folders on this server into apps, with their data
+* move apps in from a CasaOS or Umbrel folder with a dry run report
+* import Podman Quadlet units and Swarm stack files
+* `levelrail apps from-run` previews and creates an app from a docker run line
+* Grafana dashboard pack
+* LAN names with trusted HTTPS over DNS-01
+* UPS status with ordered shutdown on low battery
+* schedule timeline and calendar feed for maintenance and certificate expiry
+* container restart history with exit code and out of memory cause
+* open Approve or Reject from a deploy approval push notification
+* actor and action icons, client chips and scroll loading in the audit log
+* app launcher page and health on project cards
+* inbox rows show a logo and one inline action
+
+#### Bug Fixes
+
+* deploy policy gate now covers compose apply, cloned apps and imported apps
+* restore points undo after a failed restore and capture the current env
+* unused report skips internal secrets and counts suspended apps
+* scoped tokens search only their own app logs
+* creating an app mounts volumes on first container, and the Quadlet health probe is valid
+* backup connection test no longer passes on a missing bucket or a non-S3 endpoint
+* fix ownership of a managed volume for an explicit service user
+* short-interval SQLite copies run with the hardened capability set and clear with their app
+* UPS, standby copy and short SQLite copy loops start only when configured
+* flags are accepted before folder adopt arguments, and the server boots without a mesh config
+* the reaper reports pending orphans instead of Converged, and create with a real image no longer claims it stays stopped
+* clearer upgrade and rollback messages
+* Quadlet and Swarm imports and agent activity flags show in the CLI help
+
+#### Templates
+
+* media server and smart home bundles with one shared media folder
+* template and bundle ports are container only, and bundle catalog entries match
+* smart home bundle Mosquitto credentials expand inside the container
+
+#### Docs
+
+* README leads with the home page animation and a widescreen carousel
+* API reference refreshed
 </Update>
 
 <Update label="1.7.2" description="2026-12-11">
