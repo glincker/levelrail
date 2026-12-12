@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
 import { useUnusedReport } from '../../queries/unusedReport'
 
 function reasonLabel(t: TFunction<'cleanup'>, reason: string): string {
@@ -67,7 +68,7 @@ export function UnusedReportPanel() {
             <Link
               to="/domains/$domain"
               params={{ domain: r.domain }}
-              search={{ app: r.app ?? undefined }}
+              search={{ app: r.app ?? STANDALONE_SCOPE }}
               className="font-medium hover:underline"
             >
               {r.domain}
