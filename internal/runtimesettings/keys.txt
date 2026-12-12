@@ -999,6 +999,7 @@ pipelines.test_reports.max_failures
 pipelines.test_reports.max_files
 placement.affinity_max_terms
 placement.replica_spread_node_wait
+plugins.egress_mode
 policy.backup_window_hours
 policy.image_signature_cache_minutes
 policy.image_signature_timeout_seconds

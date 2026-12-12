@@ -158,3 +158,21 @@ func TestPrivateDirsAreChownedToTheContainerUser(t *testing.T) {
 		t.Fatalf("egress dir = %v, %v", st, err)
 	}
 }
+
+func TestEgressModeFollowsLiveSettingAndFailsClosed(t *testing.T) {
+	h := newHarness(t)
+	cur := ""
+	h.m.SetEgressModeSource(func() string { return cur })
+	for _, tc := range []struct{ set, want string }{
+		{"", EgressProxy},
+		{"proxy", EgressProxy},
+		{"garbage", EgressProxy},
+		{" OPEN ", EgressOpen},
+		{"proxy", EgressProxy},
+	} {
+		cur = tc.set
+		if got := h.m.EgressMode(); got != tc.want {
+			t.Fatalf("setting %q: mode = %q, want %q", tc.set, got, tc.want)
+		}
+	}
+}

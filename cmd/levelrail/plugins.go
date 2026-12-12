@@ -13,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/plugin"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/version"
 )
@@ -32,6 +33,8 @@ func setupPlugins(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *
 		cfg.EgressImage = "ghcr.io/glincker/levelrail:" + version.ImageTag(version.Version)
 	}
 	mgr := plugin.NewManager(plugin.NewSQLStore(db), client, api.PluginAuditor{DB: db}, cfg, logger)
+	settings := runtimesettings.New(db, os.LookupEnv)
+	mgr.SetEgressModeSource(func() string { return settings.String(ctx, runtimesettings.KeyPluginsEgressMode) })
 	go mgr.Run(ctx)
 	return mgr
 }

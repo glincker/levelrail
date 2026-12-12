@@ -164,6 +164,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ORGS_STRICT_ISOLATION` | [`orgs.strict_isolation`](/runtime-settings#security) | `false` |
 | `APP_PIPELINE_STATUS_LINK_TTL` | [`pipelines.status_link_ttl`](/runtime-settings#security) | `24h` |
 | `APP_PIPELINE_STATUS_LINKS` | [`pipelines.status_links`](/runtime-settings#security) | `false` |
+| `APP_PLUGIN_EGRESS_MODE` | [`plugins.egress_mode`](/runtime-settings#security) | `proxy` |
 | `APP_POLICY_BACKUP_WINDOW_HOURS` | [`policy.backup_window_hours`](/runtime-settings#security) | `24` |
 | `APP_POLICY_IMAGE_SIGNATURE_CACHE_MINUTES` | [`policy.image_signature_cache_minutes`](/runtime-settings#security) | `10` |
 | `APP_POLICY_IMAGE_SIGNATURE_TIMEOUT_SECONDS` | [`policy.image_signature_timeout_seconds`](/runtime-settings#security) | `15` |
@@ -1753,7 +1754,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `APP_PLUGIN_EGRESS_MODE` | `open` | `open` keeps the shared plugin network and shows a dashboard warning that declared hosts are not enforced. `proxy` runs the allowlisting sidecar and gives plugins a network with no gateway. Control plane. |
+| `APP_PLUGIN_EGRESS_MODE` | `proxy` | Starting value of the `plugins.egress_mode` setting, changeable live. `open` keeps the shared plugin network and shows a dashboard warning that declared hosts are not enforced. `proxy` runs the allowlisting sidecar and gives plugins a network with no gateway. Control plane. |
 | `APP_PG_POOLER_IMAGE` | `edoburu/pgbouncer:v1.26.1-p0` | Postgres pooler image. Keep it pinned to a tag or digest. Control plane. See [Postgres pooler](/postgres-pooler). |
 | `APP_PLUGIN_EGRESS_IMAGE` | matching release image | Image that runs the `plugin-egress` sidecar in proxy mode. Required for development builds. Control plane. |
 | `APP_PLUGIN_EGRESS_CONNECT_TIMEOUT` | `10s` | Time limit for opening an outbound connection for a plugin. Control plane. |
