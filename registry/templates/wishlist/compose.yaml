@@ -1,0 +1,15 @@
+services:
+    wishlist:
+        image: ghcr.io/cmintey/wishlist:v0.70.0
+        ports: ["3280"]
+        environment:
+            ORIGIN: ${SERVICE_URL_WISHLIST:-http://localhost:3280}
+        volumes:
+            - uploads:/usr/src/app/uploads
+            - data:/usr/src/app/data
+        healthcheck:
+            test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3280/').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

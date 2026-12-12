@@ -25,25 +25,25 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (668 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (674 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
 | [AI](#ai) | 53 |
 | [Analytics](#analytics) | 10 |
-| [Applications](#applications) | 45 |
+| [Applications](#applications) | 46 |
 | [Automation](#automation) | 13 |
 | [Communication](#communication) | 33 |
 | [Dashboard](#dashboard) | 9 |
-| [Database Tools](#database-tools) | 50 |
+| [Database Tools](#database-tools) | 51 |
 | [Developer Tools](#developer-tools) | 92 |
 | [Finance](#finance) | 14 |
 | [Games](#games) | 5 |
 | [Infrastructure](#infrastructure) | 37 |
 | [IoT](#iot) | 3 |
-| [Media](#media) | 62 |
+| [Media](#media) | 64 |
 | [Monitoring](#monitoring) | 54 |
-| [Productivity](#productivity) | 105 |
+| [Productivity](#productivity) | 106 |
 | [Security](#security) | 29 |
 | [Starter Kits](#starter-kits) | 7 |
 | [Storage](#storage) | 24 |
@@ -51,7 +51,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (668 en
 | [Database](#database) | 1 |
 | [Databases](#databases) | 8 |
 | [Mail](#mail) | 3 |
-| [Networking](#networking) | 7 |
+| [Networking](#networking) | 8 |
 | [Social](#social) | 1 |
 
 ## AI
@@ -172,6 +172,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (668 en
 | [ThingsBoard](https://thingsboard.io/docs/) | An IoT platform to collect, store and visualise device data, in one container with its own PostgreSQL. | `thingsboard` |  |
 | [Vvveb CMS](https://docs.vvveb.com) | A CMS for building websites, blogs, and ecommerce stores. | `vvveb` |  |
 | [Webtop](https://docs.linuxserver.io/images/docker-webtop/) | A full Linux desktop in your browser, running as a container with a login. | `webtop` |  |
+| [Wishlist](https://github.com/cmintey/wishlist) | A self-hosted wishlist app for families and friends. Users add items with links and prices, and others can reserve gifts without the owner seeing. Runs in one container with SQLite and stores image uploads in a volume. The first account becomes the admin. | `wishlist` |  |
 | [Wizarr](https://docs.wizarr.dev/) | An invitation and onboarding manager for Jellyfin, Plex and Emby servers. MIT licensed. On first open, create the admin account, then connect your media server. | `wizarr` |  |
 | [WordPress](https://wordpress.org/documentation/) | The world's most widely used content management system, self-hosted with its own database. | `wordpress` |  |
 | [YOURLS](https://yourls.org/docs/) | A self-hosted URL shortener with custom keywords, click statistics and a plugin system. Runs with a bundled MariaDB database. The admin login is the user and password you set in the install form. | `yourls` |  |
@@ -263,6 +264,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [ArangoDB](https://docs.arangodb.com/3.12/) | A multi model database for documents, graphs and key value data with a web interface, a generated root password and a data volume. Source available under the BSL for the community line. | `arangodb` |  |
 | [Baserow](https://baserow.io/docs/installation%2Finstall-with-docker) | A no-code database and spreadsheet hybrid you can build internal tools and apps on top of. | `baserow` |  |
 | [Bytebase](https://docs.bytebase.com/get-started/step-by-step/deploy-with-docker) | A database schema change and migration tool with review workflows built in. | `bytebase` |  |
+| [ChartDB](https://github.com/chartdb/chartdb) | A browser based database diagram editor. Paste a schema query result and it draws the entity diagram, then exports SQL for several dialects. The app is static and keeps diagrams in the browser, so the container holds no data. | `chartdb` |  |
 | [Chroma](https://docs.trychroma.com) | A developer-friendly embedding database for AI applications, served over a simple HTTP API. Open to anyone who can reach it, so reach it from other services in this project at chroma:8000, or attach a domain only behind Basic Auth. Not published on the host. | `chroma` |  |
 | [ClickHouse](https://hub.docker.com/r/clickhouse/clickhouse-server) | A columnar database built for fast analytical queries over large datasets. | `clickhouse` |  |
 | [CloudBeaver](https://dbeaver.com/docs/cloudbeaver/) | A web-based database manager for browsing and querying Postgres, MySQL, SQLite and more. | `cloudbeaver` |  |
@@ -538,11 +540,13 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Radarr](https://wiki.servarr.com/radarr) | Watches your favorite indexers for movies and automatically grabs, sorts, and renames them. | `radarr` |  |
 | [RomM](https://docs.romm.app/latest/) | A self-hosted retro game library manager. It scans your ROM collection, matches metadata and cover art, and lets you browse, search and play games in the browser. Runs with a bundled MariaDB database. On first open, the setup page asks you to create the admin login. | `romm` |  |
 | [Shelfmark](https://github.com/calibrain/shelfmark) | A web app to search for books and audiobooks and send them to your library folders. | `shelfmark` |  |
+| [SickChill](https://docs.linuxserver.io/images/docker-sickchill/) | A TV show manager that tracks series, searches indexers, hands downloads to a client and renames finished episodes. Configuration lives in a named volume. This uses the LinuxServer.io image. | `sickchill` |  |
 | [SickGear](https://github.com/SickGear/SickGear/wiki) | An automatic TV show downloader and library manager with a modern web UI. | `sickgear` |  |
 | [slskd](https://github.com/slskd/slskd) | A modern web client and server for the Soulseek peer to peer network, with a REST API. | `slskd` |  |
 | [Sonarr](https://wiki.servarr.com/sonarr) | Watches your favorite indexers for new TV episodes and automatically grabs, sorts, and renames them. | `sonarr` |  |
 | [Stash](https://docs.stashapp.cc/) | A self hosted organiser and player for your personal video library, with tags and scraping. | `stash` |  |
 | [Stump](https://www.stumpapp.dev/) | A comics, manga and digital book server with a web reader and OPDS support. | `stump` |  |
+| [Suwayomi](https://github.com/Suwayomi/Suwayomi-Server-docker) | A self-hosted manga reader and library server with extension sources, downloads and a web reader. Settings, the library and downloads live in one named volume. It starts without a login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it. | `suwayomi` |  |
 | [Tdarr](https://docs.tdarr.io) | Automated media transcoding, health checks, and library-wide format standardization. | `tdarr` |  |
 | [Transmission](https://docs.linuxserver.io/images/docker-transmission/) | A fast, lightweight BitTorrent client with a simple web interface. | `transmission` |  |
 | [TubeSync](https://github.com/meeb/tubesync) | Syncs chosen video channels and playlists to local storage on a schedule and keeps media library files tidy. | `tubesync` |  |
@@ -626,6 +630,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Chhoto URL](https://github.com/SinTan1729/chhoto-url) | A very small self-hosted URL shortener with a simple web UI. | `chhoto-url` |  |
 | [CommaFeed](https://github.com/Athou/commafeed) | A fast self-hosted RSS reader with a clean web client and keyboard shortcuts. It uses an embedded database kept on a volume. | `commafeed` |  |
 | [ConvertX](https://github.com/C4illin/ConvertX) | A self-hosted online file converter supporting over a thousand formats. | `convertx-app` |  |
+| [Dillinger](https://docs.linuxserver.io/images/docker-dillinger/) | An online Markdown editor with live preview, document export to HTML and PDF, and optional cloud storage links. Documents are saved in the browser. This uses the LinuxServer.io image. | `dillinger` |  |
 | [Docmost](https://docmost.com/docs) | An open-source, Notion-style collaborative wiki and documentation workspace. | `docmost` |  |
 | [Documenso](https://docs.documenso.com/) | An open-source document signing platform, a self-hosted alternative to DocuSign. | `documenso` |  |
 | [DocuSeal](https://www.docuseal.co/) | A free, open-source document signing tool, a lighter alternative to DocuSign. | `docuseal` |  |
@@ -837,6 +842,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Blocky](https://0xerr0r.github.io/blocky/) | DNS proxy and ad blocker with caching and conditional forwarding. The install form carries config.yml as an editable file, so it starts with a small denylist and public upstream resolvers. | `blocky` |  |
 | [CoreDNS](https://coredns.io/manual/toc/) | Plugin based DNS server on the official image. The install form carries the Corefile as an editable file, so it starts as a caching forwarder with health and readiness endpoints. | `coredns` |  |
 | [DDNS Updater](https://github.com/qdm12/ddns-updater) | Keeps DNS records pointed at your changing public IP for many providers, with a small web page showing each record's status. The install form carries config.json as an editable file, so you add your providers there. | `ddns-updater` |  |
+| [Ladder](https://github.com/everywall/ladder) | A self-hosted web proxy that fetches a page for you with a configurable ruleset, useful for reading pages that block reading tools. It has no login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it. | `ladder` |  |
 | [Syncthing Discovery Server](https://docs.syncthing.net/users/stdiscosrv.html) | Private global discovery server that lets your Syncthing devices find each other without the public one. Plain HTTP mode, meant to sit behind your own TLS proxy. | `syncthing-discovery` |  |
 | [Syncthing Relay Server](https://docs.syncthing.net/users/strelaysrv.html) | Private relay server that carries Syncthing traffic between devices that cannot connect directly. Exposes a small status page. | `syncthing-relay` |  |
 | [UpSnap](https://github.com/seriousm4x/UpSnap/wiki) | Web dashboard to wake, shut down and ping devices on your network, with scheduled wake ups and per device ports. | `upsnap` |  |

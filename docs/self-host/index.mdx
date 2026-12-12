@@ -4,7 +4,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 "og:url": "https://docs.levelrail.com/self-host"
 ---
 
-668 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
+674 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
 
 ## AI
 
@@ -118,6 +118,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [ThingsBoard](/self-host/thingsboard): An IoT platform to collect, store and visualise device data, in one container with its own PostgreSQL.
 - [Vvveb CMS](/self-host/vvveb): A CMS for building websites, blogs, and ecommerce stores.
 - [Webtop](/self-host/webtop): A full Linux desktop in your browser, running as a container with a login.
+- [Wishlist](/self-host/wishlist): A self-hosted wishlist app for families and friends. Users add items with links and prices, and others can reserve gifts without the owner seeing. Runs in one container with SQLite and stores image uploads in a volume. The first account becomes the admin.
 - [Wizarr](/self-host/wizarr): An invitation and onboarding manager for Jellyfin, Plex and Emby servers. MIT licensed. On first open, create the admin account, then connect your media server.
 - [WordPress](/self-host/wordpress): The world's most widely used content management system, self-hosted with its own database.
 - [YOURLS](/self-host/yourls): A self-hosted URL shortener with custom keywords, click statistics and a plugin system. Runs with a bundled MariaDB database. The admin login is the user and password you set in the install form.
@@ -211,6 +212,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [ArangoDB](/self-host/arangodb): A multi model database for documents, graphs and key value data with a web interface, a generated root password and a data volume. Source available under the BSL for the community line.
 - [Baserow](/self-host/baserow): A no-code database and spreadsheet hybrid you can build internal tools and apps on top of.
 - [Bytebase](/self-host/bytebase): A database schema change and migration tool with review workflows built in.
+- [ChartDB](/self-host/chartdb): A browser based database diagram editor. Paste a schema query result and it draws the entity diagram, then exports SQL for several dialects. The app is static and keeps diagrams in the browser, so the container holds no data.
 - [Chroma](/self-host/chroma): A developer-friendly embedding database for AI applications, served over a simple HTTP API. Open to anyone who can reach it, so reach it from other services in this project at chroma:8000, or attach a domain only behind Basic Auth. Not published on the host.
 - [ClickHouse](/self-host/clickhouse): A columnar database built for fast analytical queries over large datasets.
 - [CloudBeaver](/self-host/cloudbeaver): A web-based database manager for browsing and querying Postgres, MySQL, SQLite and more.
@@ -491,11 +493,13 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Radarr](/self-host/radarr): Watches your favorite indexers for movies and automatically grabs, sorts, and renames them.
 - [RomM](/self-host/romm): A self-hosted retro game library manager. It scans your ROM collection, matches metadata and cover art, and lets you browse, search and play games in the browser. Runs with a bundled MariaDB database. On first open, the setup page asks you to create the admin login.
 - [Shelfmark](/self-host/shelfmark): A web app to search for books and audiobooks and send them to your library folders.
+- [SickChill](/self-host/sickchill): A TV show manager that tracks series, searches indexers, hands downloads to a client and renames finished episodes. Configuration lives in a named volume. This uses the LinuxServer.io image.
 - [SickGear](/self-host/sickgear): An automatic TV show downloader and library manager with a modern web UI.
 - [slskd](/self-host/slskd): A modern web client and server for the Soulseek peer to peer network, with a REST API.
 - [Sonarr](/self-host/sonarr): Watches your favorite indexers for new TV episodes and automatically grabs, sorts, and renames them.
 - [Stash](/self-host/stash): A self hosted organiser and player for your personal video library, with tags and scraping.
 - [Stump](/self-host/stump): A comics, manga and digital book server with a web reader and OPDS support.
+- [Suwayomi](/self-host/suwayomi): A self-hosted manga reader and library server with extension sources, downloads and a web reader. Settings, the library and downloads live in one named volume. It starts without a login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it.
 - [Tdarr](/self-host/tdarr): Automated media transcoding, health checks, and library-wide format standardization.
 - [Transmission](/self-host/transmission): A fast, lightweight BitTorrent client with a simple web interface.
 - [TubeSync](/self-host/tubesync): Syncs chosen video channels and playlists to local storage on a schedule and keeps media library files tidy.
@@ -566,6 +570,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Blocky](/self-host/blocky): DNS proxy and ad blocker with caching and conditional forwarding. The install form carries config.yml as an editable file, so it starts with a small denylist and public upstream resolvers.
 - [CoreDNS](/self-host/coredns): Plugin based DNS server on the official image. The install form carries the Corefile as an editable file, so it starts as a caching forwarder with health and readiness endpoints.
 - [DDNS Updater](/self-host/ddns-updater): Keeps DNS records pointed at your changing public IP for many providers, with a small web page showing each record's status. The install form carries config.json as an editable file, so you add your providers there.
+- [Ladder](/self-host/ladder): A self-hosted web proxy that fetches a page for you with a configurable ruleset, useful for reading pages that block reading tools. It has no login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it.
 - [Syncthing Discovery Server](/self-host/syncthing-discovery): Private global discovery server that lets your Syncthing devices find each other without the public one. Plain HTTP mode, meant to sit behind your own TLS proxy.
 - [Syncthing Relay Server](/self-host/syncthing-relay): Private relay server that carries Syncthing traffic between devices that cannot connect directly. Exposes a small status page.
 - [UpSnap](/self-host/upsnap): Web dashboard to wake, shut down and ping devices on your network, with scheduled wake ups and per device ports.
@@ -585,6 +590,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Chhoto URL](/self-host/chhoto-url): A very small self-hosted URL shortener with a simple web UI.
 - [CommaFeed](/self-host/commafeed): A fast self-hosted RSS reader with a clean web client and keyboard shortcuts. It uses an embedded database kept on a volume.
 - [ConvertX](/self-host/convertx-app): A self-hosted online file converter supporting over a thousand formats.
+- [Dillinger](/self-host/dillinger): An online Markdown editor with live preview, document export to HTML and PDF, and optional cloud storage links. Documents are saved in the browser. This uses the LinuxServer.io image.
 - [Docmost](/self-host/docmost): An open-source, Notion-style collaborative wiki and documentation workspace.
 - [Documenso](/self-host/documenso): An open-source document signing platform, a self-hosted alternative to DocuSign.
 - [DocuSeal](/self-host/docuseal): A free, open-source document signing tool, a lighter alternative to DocuSign.

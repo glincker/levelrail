@@ -187,6 +187,8 @@
   },
   "runView": {
     "jobsLabel": "Jobs",
+    "environment": "Environment {{name}}",
+    "heldForApproval": "Held for approval",
     "stage": "Stage {{stage}}",
     "node": "Node {{node}}",
     "nodeWhy": "Node {{node}}: {{why}}",

@@ -133,6 +133,9 @@ type Config struct {
 	// RunEnv returns extra environment variables for a run's steps, for
 	// example the preview environment a pull request run belongs to. Optional.
 	RunEnv func(ctx context.Context, run store.PipelineRun) map[string]string
+	// EnvironmentProtected reports whether a job's environment needs approval before it runs.
+	// Nil, or an environment the project does not have, counts as protected.
+	EnvironmentProtected func(ctx context.Context, app, environment string) (protected, found bool)
 	// ForkOnControlPlane lets fork pull request runs use the control plane; nil refuses.
 	ForkOnControlPlane func(ctx context.Context) bool
 	// IsLocalNode reports whether a node ID is the control plane's own host.

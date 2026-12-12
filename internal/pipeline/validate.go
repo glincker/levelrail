@@ -240,6 +240,14 @@ func stepIssues(root *yaml.Node, jp string, job *Job) []Issue {
 	if needsContainer && job.Image == "" {
 		add(jp+".image", "image is required when a job has steps that run in a container")
 	}
+	if job.Environment != "" {
+		for _, t := range mapText(job.Env) {
+			if secretRefRe.MatchString(t) {
+				add(jp+".env", "a job with an environment passes secrets per step, name them under the step's secrets or env")
+				break
+			}
+		}
+	}
 	return issues
 }
 

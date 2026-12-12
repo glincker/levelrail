@@ -111,8 +111,9 @@ func (rt *Router) idempotent(next http.HandlerFunc) http.HandlerFunc {
 		}
 
 		rw := &recordingWriter{ResponseWriter: w}
-		next(rw, r)
-		if rw.over || !idempotencyCacheable(rw.status) {
+		var skip bool
+		next(rw, r.WithContext(context.WithValue(r.Context(), idempotencySkipKey{}, &skip)))
+		if rw.over || skip || !idempotencyCacheable(rw.status) {
 			return
 		}
 		put := store.IdempotencyRecord{
@@ -122,6 +123,16 @@ func (rt *Router) idempotent(next http.HandlerFunc) http.HandlerFunc {
 		if err := rt.idempotency.PutIdempotencyRecord(context.WithoutCancel(r.Context()), put); err != nil {
 			rt.logger.Warn("api: idempotency store failed", slog.String("error", err.Error()))
 		}
+	}
+}
+
+type idempotencySkipKey struct{}
+
+// skipIdempotencyRecord keeps this response out of the replay store, for a
+// not found that depends on state a retry may have changed.
+func skipIdempotencyRecord(r *http.Request) {
+	if p, ok := r.Context().Value(idempotencySkipKey{}).(*bool); ok {
+		*p = true
 	}
 }
 

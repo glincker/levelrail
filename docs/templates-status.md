@@ -144,7 +144,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 189 not checked** of 668 templates.
+Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 674 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -207,6 +207,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 189 not checked** of 
 | `cassandra` | not checked | - |
 | `castopod` | yes | linux/amd64, linux/arm64 |
 | `changedetection` | yes | linux/amd64, linux/arm, linux/arm64 |
+| `chartdb` | not checked | - |
 | `chatwoot` | yes | linux/amd64, linux/arm64 |
 | `checkmate` | yes | linux/amd64, linux/arm64 |
 | `chhoto-url` | yes | linux/amd64, linux/arm64 |
@@ -247,6 +248,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 189 not checked** of 
 | `deluge` | yes | linux/amd64, linux/arm64 |
 | `dex` | not checked | - |
 | `dgraph` | yes | linux/amd64, linux/arm64 |
+| `dillinger` | not checked | - |
 | `directus` | yes | linux/amd64, linux/arm64 |
 | `diun` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le |
 | `docker-registry` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
@@ -415,6 +417,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 189 not checked** of 
 | `kubo` | yes | linux/amd64, linux/arm64 |
 | `kutt` | yes | linux/amd64, linux/arm64 |
 | `label-studio` | yes | linux/amd64, linux/arm64 |
+| `ladder` | not checked | - |
 | `langflow` | yes | linux/amd64, linux/arm64 |
 | `langfuse` | yes | linux/amd64, linux/arm64 |
 | `languagetool` | yes | linux/amd64, linux/arm64 |
@@ -676,6 +679,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 189 not checked** of 
 | `shelfmark` | not checked | - |
 | `shiori` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `shlink` | yes | linux/amd64, linux/arm64 |
+| `sickchill` | not checked | - |
 | `sickgear` | yes | linux/amd64, linux/arm64 |
 | `sillytavern` | not checked | - |
 | `silverbullet` | yes | linux/amd64, linux/arm, linux/arm64 |
@@ -718,6 +722,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 189 not checked** of 
 | `supertokens` | yes | linux/amd64, linux/arm64 |
 | `sure` | yes | linux/amd64, linux/arm64 |
 | `surrealdb` | not checked | - |
+| `suwayomi` | not checked | - |
 | `svix` | not checked | - |
 | `swagger-editor` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
 | `swagger-ui` | not checked | - |
@@ -798,6 +803,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 189 not checked** of 
 | `wikijs` | yes | linux/amd64, linux/arm64 |
 | `windmill` | yes | linux/amd64, linux/arm64 |
 | `wiremock` | not checked | - |
+| `wishlist` | not checked | - |
 | `wizarr` | yes | linux/amd64, linux/arm64 |
 | `woodpecker` | yes | freebsd/amd64, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64 |
 | `wordpress` | yes | linux/amd64, linux/arm64 |

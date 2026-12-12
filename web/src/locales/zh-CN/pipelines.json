@@ -187,6 +187,8 @@
   },
   "runView": {
     "jobsLabel": "作业",
+    "environment": "环境 {{name}}",
+    "heldForApproval": "等待批准",
     "stage": "阶段 {{stage}}",
     "node": "节点 {{node}}",
     "nodeWhy": "节点 {{node}}:{{why}}",

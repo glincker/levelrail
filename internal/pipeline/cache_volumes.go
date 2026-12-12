@@ -2,6 +2,8 @@ package pipeline
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"log/slog"
 	"sort"
@@ -132,8 +134,8 @@ func (e *Engine) enforceCacheCap(ctx context.Context) {
 	}
 }
 
-// RemoveAppCacheVolumes deletes the job cache volumes whose owner label names
-// app. Matching by label, not name prefix, keeps "web" from taking "web-api" volumes.
+// RemoveAppCacheVolumes deletes the unmounted job cache volumes app owns. Real
+// volumes carry no owner label, so ownership is proven by recomputing the name hash.
 func (e *Engine) RemoveAppCacheVolumes(ctx context.Context, app string) (int, error) {
 	cv, err := e.cacheVolumeRuntime()
 	if err != nil {
@@ -142,12 +144,16 @@ func (e *Engine) RemoveAppCacheVolumes(ctx context.Context, app string) (int, er
 	removed := 0
 	var firstErr error
 	for _, kind := range []string{"-plcache-", "-plprcache-"} {
+		seed := ""
+		if kind == "-plprcache-" {
+			seed = "pr\x00"
+		}
 		vols, err := cv.ListVolumesByPrefix(ctx, e.cfg.NamePrefix+kind)
 		if err != nil {
 			return removed, err
 		}
 		for _, v := range vols {
-			if app == "" || v.Owner != app || v.Mounted {
+			if app == "" || v.Mounted || (v.Owner != app && !e.ownsCacheVolume(v.Name, kind, seed, app)) {
 				continue
 			}
 			if err := cv.RemoveVolume(ctx, v.Name); err != nil {
@@ -160,4 +166,16 @@ func (e *Engine) RemoveAppCacheVolumes(ctx context.Context, app string) (int, er
 		}
 	}
 	return removed, firstErr
+}
+
+// ownsCacheVolume checks name against prefix-app-key-hash. Prefix matching alone
+// would let "web" claim "web-api" volumes, the hash over the exact pair rules that out.
+func (e *Engine) ownsCacheVolume(name, kind, seed, app string) bool {
+	rest, ok := strings.CutPrefix(name, e.cfg.NamePrefix+kind+sanitizeName(app)+"-")
+	if !ok || len(rest) < 10 || rest[len(rest)-9] != '-' {
+		return false
+	}
+	key, hash := rest[:len(rest)-9], rest[len(rest)-8:]
+	sum := sha256.Sum256([]byte(seed + app + "\x00" + key))
+	return hash == hex.EncodeToString(sum[:4])
 }

@@ -90,3 +90,37 @@ func TestRemoveAppCacheVolumesOnlyOwnedAndUnmounted(t *testing.T) {
 		t.Fatalf("removed = %d %v err=%v", n, rt.removed, err)
 	}
 }
+
+func TestRemoveAppCacheVolumesByNameWithoutLabels(t *testing.T) {
+	t.Parallel()
+	e, _ := cacheVolEngine(t, 0, nil)
+	cases := []struct {
+		name    string
+		vol     docker.NamedVolume
+		removed bool
+	}{
+		{"owned", docker.NamedVolume{Name: e.cacheVolume("app1", "go-build")}, true},
+		{"owned pr", docker.NamedVolume{Name: e.prCacheVolume("app1", "npm")}, true},
+		{"prefix collision", docker.NamedVolume{Name: e.cacheVolume("app1-x", "go")}, false},
+		{"digit collision", docker.NamedVolume{Name: e.cacheVolume("app10", "go")}, false},
+		{"mounted", docker.NamedVolume{Name: e.cacheVolume("app1", "busy"), Mounted: true}, false},
+		{"pr name under trusted kind", docker.NamedVolume{Name: strings.Replace(e.prCacheVolume("app1", "x"), "plprcache", "plcache", 1)}, false},
+	}
+	vols := make([]docker.NamedVolume, 0, len(cases))
+	for _, c := range cases {
+		vols = append(vols, c.vol)
+	}
+	e, rt := cacheVolEngine(t, 0, vols)
+	if _, err := e.RemoveAppCacheVolumes(context.Background(), "app1"); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]bool{}
+	for _, n := range rt.removed {
+		got[n] = true
+	}
+	for _, c := range cases {
+		if got[c.vol.Name] != c.removed {
+			t.Errorf("%s: removed=%v want %v", c.name, got[c.vol.Name], c.removed)
+		}
+	}
+}

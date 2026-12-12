@@ -9280,6 +9280,89 @@
    }
   },
   {
+   "id": "chartdb",
+   "aliases": [],
+   "name": "ChartDB",
+   "slogan": "A browser based database diagram editor. Paste a schema query result and it draws the entity diagram, then exports SQL for several dialects. The app is static and keeps diagrams in the browser, so the container holds no data.",
+   "description": "A browser based database diagram editor. Paste a schema query result and it draws the entity diagram, then exports SQL for several dialects. The app is static and keeps diagrams in the browser, so the container holds no data.",
+   "first_run": [],
+   "category": "Database Tools",
+   "status": "active",
+   "source_repo": "https://github.com/chartdb/chartdb",
+   "documentation_url": "https://github.com/chartdb/chartdb",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/chartdb/chartdb/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "chartdb",
+     "image": "ghcr.io/chartdb/chartdb",
+     "tag": "1.21.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 64,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "chartdb",
+     "image": "ghcr.io/chartdb/chartdb:1.21.0",
+     "ports": [
+      80
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "chatwoot",
    "aliases": [],
    "name": "Chatwoot",
@@ -14373,6 +14456,128 @@
        "dgraph"
       ],
       "detail": "dgraph_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "dillinger",
+   "aliases": [],
+   "name": "Dillinger",
+   "slogan": "An online Markdown editor with live preview, document export to HTML and PDF, and optional cloud storage links. Documents are saved in the browser. This uses the LinuxServer.io image.",
+   "description": "An online Markdown editor with live preview, document export to HTML and PDF, and optional cloud storage links. Documents are saved in the browser. This uses the LinuxServer.io image.",
+   "first_run": [],
+   "category": "Productivity",
+   "status": "active",
+   "source_repo": "https://github.com/joemccann/dillinger",
+   "documentation_url": "https://docs.linuxserver.io/images/docker-dillinger/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/joemccann/dillinger/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "dillinger",
+     "image": "ghcr.io/linuxserver/dillinger",
+     "tag": "3.39.1",
+     "source_class": "rebuilder",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TZ",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "dillinger",
+     "image": "ghcr.io/linuxserver/dillinger:3.39.1",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "config -> /config"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "dillinger",
+     "name": "PGID",
+     "kind": "preset"
+    },
+    {
+     "service": "dillinger",
+     "name": "PUID",
+     "kind": "preset"
+    },
+    {
+     "service": "dillinger",
+     "name": "TZ",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "dillinger"
+      ],
+      "detail": "config",
       "message": "Stores data in named volumes"
      }
     ],
@@ -39280,6 +39485,97 @@
      {
       "code": "volume_backups",
       "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ladder",
+   "aliases": [],
+   "name": "Ladder",
+   "slogan": "A self-hosted web proxy that fetches a page for you with a configurable ruleset, useful for reading pages that block reading tools. It has no login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it.",
+   "description": "A self-hosted web proxy that fetches a page for you with a configurable ruleset, useful for reading pages that block reading tools. It has no login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it.",
+   "first_run": [
+    "Anyone who can reach the address can use the proxy, so turn on Levelrail sign-in (sign-in required) for its domain before you share it."
+   ],
+   "category": "Networking",
+   "status": "active",
+   "source_repo": "https://github.com/everywall/ladder",
+   "documentation_url": "https://github.com/everywall/ladder",
+   "license": {
+    "spdx": "GPL-3.0-only",
+    "class": "copyleft",
+    "url": "https://github.com/everywall/ladder/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "ladder",
+     "image": "ghcr.io/everywall/ladder",
+     "tag": "v0.0.23",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 128,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "ladder",
+     "image": "ghcr.io/everywall/ladder:v0.0.23",
+     "ports": [
+      8080
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "ladder",
+     "name": "PORT",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "health_gated_deploy",
@@ -78895,6 +79191,132 @@
    }
   },
   {
+   "id": "sickchill",
+   "aliases": [],
+   "name": "SickChill",
+   "slogan": "A TV show manager that tracks series, searches indexers, hands downloads to a client and renames finished episodes. Configuration lives in a named volume. This uses the LinuxServer.io image.",
+   "description": "A TV show manager that tracks series, searches indexers, hands downloads to a client and renames finished episodes. Configuration lives in a named volume. This uses the LinuxServer.io image.",
+   "first_run": [
+    "Open Config, then General, and set a web interface username and password before you share the address."
+   ],
+   "category": "Media",
+   "status": "active",
+   "source_repo": "https://github.com/SickChill/sickchill",
+   "documentation_url": "https://docs.linuxserver.io/images/docker-sickchill/",
+   "license": {
+    "spdx": "GPL-3.0-only",
+    "class": "copyleft",
+    "url": "https://github.com/SickChill/sickchill/blob/master/LICENSE.md"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "sickchill",
+     "image": "ghcr.io/linuxserver/sickchill",
+     "tag": "2024.2.2",
+     "source_class": "rebuilder",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TZ",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "sickchill",
+     "image": "ghcr.io/linuxserver/sickchill:2024.2.2",
+     "ports": [
+      8081
+     ],
+     "volumes": [
+      "config -> /config",
+      "downloads -> /downloads",
+      "tv -> /tv"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "sickchill",
+     "name": "PGID",
+     "kind": "preset"
+    },
+    {
+     "service": "sickchill",
+     "name": "PUID",
+     "kind": "preset"
+    },
+    {
+     "service": "sickchill",
+     "name": "TZ",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "sickchill"
+      ],
+      "detail": "config, downloads, tv",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "sickgear",
    "aliases": [],
    "name": "SickGear",
@@ -84966,6 +85388,120 @@
      {
       "code": "secret_masking",
       "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "suwayomi",
+   "aliases": [],
+   "name": "Suwayomi",
+   "slogan": "A self-hosted manga reader and library server with extension sources, downloads and a web reader. Settings, the library and downloads live in one named volume. It starts without a login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it.",
+   "description": "A self-hosted manga reader and library server with extension sources, downloads and a web reader. Settings, the library and downloads live in one named volume. It starts without a login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it.",
+   "first_run": [
+    "Turn on Levelrail sign-in (sign-in required) for its domain before you share the address, then optionally enable an authentication mode under Settings, Server."
+   ],
+   "category": "Media",
+   "status": "active",
+   "source_repo": "https://github.com/Suwayomi/Suwayomi-Server",
+   "documentation_url": "https://github.com/Suwayomi/Suwayomi-Server-docker",
+   "license": {
+    "spdx": "MPL-2.0",
+    "class": "copyleft",
+    "url": "https://github.com/Suwayomi/Suwayomi-Server/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "suwayomi",
+     "image": "ghcr.io/suwayomi/suwayomi-server",
+     "tag": "v2.4.2512",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TZ",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "suwayomi",
+     "image": "ghcr.io/suwayomi/suwayomi-server:v2.4.2512",
+     "ports": [
+      4567
+     ],
+     "volumes": [
+      "data -> /home/suwayomi/.local/share/Tachidesk"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "suwayomi",
+     "name": "TZ",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "suwayomi"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "volume_backups",
@@ -96347,6 +96883,114 @@
        "wiremock"
       ],
       "detail": "mappings",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "wishlist",
+   "aliases": [],
+   "name": "Wishlist",
+   "slogan": "A self-hosted wishlist app for families and friends. Users add items with links and prices, and others can reserve gifts without the owner seeing. Runs in one container with SQLite and stores image uploads in a volume. The first account becomes the admin.",
+   "description": "A self-hosted wishlist app for families and friends. Users add items with links and prices, and others can reserve gifts without the owner seeing. Runs in one container with SQLite and stores image uploads in a volume. The first account becomes the admin.",
+   "first_run": [
+    "Sign up right after install. The first account becomes the admin."
+   ],
+   "category": "Applications",
+   "status": "active",
+   "source_repo": "https://github.com/cmintey/wishlist",
+   "documentation_url": "https://github.com/cmintey/wishlist",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/cmintey/wishlist/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "wishlist",
+     "image": "ghcr.io/cmintey/wishlist",
+     "tag": "v0.70.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "wishlist",
+     "image": "ghcr.io/cmintey/wishlist:v0.70.0",
+     "ports": [
+      3280
+     ],
+     "volumes": [
+      "uploads -> /usr/src/app/uploads",
+      "data -> /usr/src/app/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "wishlist",
+     "name": "ORIGIN",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "wishlist"
+      ],
+      "detail": "data, uploads",
       "message": "Stores data in named volumes"
      }
     ],

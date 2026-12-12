@@ -59,6 +59,17 @@ func TestEnvironmentLadderAndPromoteNext(t *testing.T) {
 	if rec := call(http.MethodGet, "/api/v1/apps/web-dev/promote/preview?to=next", ""); rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), "no app tagged") {
 		t.Fatalf("no staging app: %d %s", rec.Code, rec.Body.String())
 	}
+	// A refused promote must not be replayed once the target app exists.
+	promoteNext := func() *httptest.ResponseRecorder {
+		req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web-dev/promote", `{"to":"next"}`)
+		req.Header.Set("Idempotency-Key", "promote-web-dev")
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		return rec
+	}
+	if rec := promoteNext(); rec.Code != http.StatusNotFound {
+		t.Fatalf("first promote: %d %s", rec.Code, rec.Body.String())
+	}
 	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web-stg", Image: "levelrail/web:1", Port: 3000}); err != nil {
 		t.Fatal(err)
 	}
@@ -67,6 +78,9 @@ func TestEnvironmentLadderAndPromoteNext(t *testing.T) {
 	}
 	if err := db.SetServiceEnvironment(ctx, "web-stg", "env_old"); err != nil {
 		t.Fatal(err)
+	}
+	if rec := promoteNext(); rec.Header().Get("Idempotent-Replayed") != "" || rec.Code == http.StatusNotFound {
+		t.Fatalf("retry replayed the earlier refusal: %d %s", rec.Code, rec.Body.String())
 	}
 	rec = call(http.MethodGet, "/api/v1/apps/web-dev/promote/preview?to=next", "")
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"target_app":"web-stg"`) {

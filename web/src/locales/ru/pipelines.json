@@ -187,6 +187,8 @@
   },
   "runView": {
     "jobsLabel": "Задачи",
+    "environment": "Среда {{name}}",
+    "heldForApproval": "Ожидает одобрения",
     "stage": "Стадия {{stage}}",
     "node": "Узел {{node}}",
     "nodeWhy": "Узел {{node}}: {{why}}",

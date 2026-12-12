@@ -355,6 +355,7 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 	}
 	switch len(candidates) {
 	case 0:
+		skipIdempotencyRecord(r)
 		writeError(w, http.StatusNotFound, "no app tagged with environment "+envID+" found in this project; specify ?target=<app-name>")
 		return promoteResolution{}, false
 	case 1:

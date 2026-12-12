@@ -187,6 +187,8 @@
   },
   "runView": {
     "jobsLabel": "Jobs",
+    "environment": "Umgebung {{name}}",
+    "heldForApproval": "Wartet auf Freigabe",
     "stage": "Stage {{stage}}",
     "node": "Knoten {{node}}",
     "nodeWhy": "Knoten {{node}}: {{why}}",

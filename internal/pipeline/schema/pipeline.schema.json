@@ -163,6 +163,7 @@
         "if": { "type": "string" },
         "image": { "type": "string" },
         "node": { "type": "string" },
+        "environment": { "type": "string" },
         "services": { "type": "array", "items": { "$ref": "#/$defs/service" } },
         "runs_on": { "$ref": "#/$defs/stringOrList" },
         "env": { "$ref": "#/$defs/stringMap" },

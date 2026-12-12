@@ -21,6 +21,7 @@ const (
 const (
 	RuleImageUnpinned = "image-unpinned"
 	RuleLiteralSecret = "literal-secret"
+	RuleNoEnvironment = "deploy-without-environment"
 )
 
 var secretEnvName = regexp.MustCompile(`(?i)(token|secret|passw(or)?d|api_?key|private_?key|access_?key|credential)`)
@@ -81,6 +82,9 @@ func warnings(def *Definition, root *yaml.Node) []Issue {
 		if unpinnedImage(j.Image) {
 			add(jp+".image", RuleImageUnpinned, fmt.Sprintf("image %q has no tag or uses latest, pin a version or digest", j.Image))
 		}
+		if j.Environment == "" && deploysApp(j) {
+			add(jp, RuleNoEnvironment, "job deploys but names no environment, set environment so a protected one asks for approval")
+		}
 		for i, s := range j.Services {
 			if unpinnedImage(s.Image) {
 				add(fmt.Sprintf("%s.services.%d.image", jp, i), RuleImageUnpinned, fmt.Sprintf("image %q has no tag or uses latest, pin a version or digest", s.Image))
@@ -114,4 +118,14 @@ func unpinnedImage(image string) bool {
 	last := image[strings.LastIndex(image, "/")+1:]
 	tag, found := strings.CutPrefix(last[strings.Index(last+":", ":"):], ":")
 	return !found || tag == "" || tag == "latest"
+}
+
+// deploysApp is true for a job with a deploy or promote step.
+func deploysApp(j *Job) bool {
+	for _, s := range j.Steps {
+		if k := s.Kind(); k == KindDeploy || k == KindPromote {
+			return true
+		}
+	}
+	return false
 }

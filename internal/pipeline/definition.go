@@ -274,6 +274,9 @@ type Job struct {
 	If    string     `yaml:"if,omitempty" json:"if,omitempty"`
 	Image string     `yaml:"image,omitempty" json:"image,omitempty"`
 	Node  string     `yaml:"node,omitempty" json:"node,omitempty"`
+	// Environment names the project environment the job deploys to. A protected
+	// one holds the job for approval first, and secrets then reach only the steps that name them.
+	Environment string `yaml:"environment,omitempty" json:"environment,omitempty"`
 	// RunsOn lists node labels ("key" or "key=value") a job without node requires.
 	RunsOn StringList        `yaml:"runs_on,omitempty" json:"runs_on,omitempty"`
 	Env    map[string]string `yaml:"env,omitempty" json:"env,omitempty"`

@@ -1,0 +1,25 @@
+id: ladder
+name: Ladder
+description: A self-hosted web proxy that fetches a page for you with a configurable ruleset, useful for reading pages that block reading tools. It has no login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it.
+icon: globe
+category: Networking
+documentation_url: https://github.com/everywall/ladder
+source_repo: https://github.com/everywall/ladder
+license: GPL-3.0-only
+license_class: copyleft
+license_url: https://github.com/everywall/ladder/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 134217728
+first_run:
+  - Anyone who can reach the address can use the proxy, so turn on Levelrail sign-in (sign-in required) for its domain before you share it.
+domains:
+  - service: ladder
+    port: 8080
+    description: Address of Ladder.
+healthcheck:
+  service: ladder
+  port: 8080
+  path: /

@@ -1,0 +1,65 @@
+---
+title: "Self-host Suwayomi with Docker"
+sidebarTitle: "Suwayomi"
+description: "A self-hosted manga reader and library server with extension sources, downloads and a web reader. Settings, the library and downloads live in one named volume. It starts without a login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it."
+"og:url": "https://docs.levelrail.com/self-host/suwayomi"
+---
+
+A self-hosted manga reader and library server with extension sources, downloads and a web reader. Settings, the library and downloads live in one named volume. It starts without a login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it.
+
+This page describes the Levelrail template for Suwayomi (Media). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/Suwayomi/Suwayomi-Server-docker.
+
+Recommended memory: about 1024 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `suwayomi` | `ghcr.io/suwayomi/suwayomi-server:v2.4.2512` | 4567 | `data -&#62; /home/suwayomi/.local/share/Tachidesk` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `suwayomi` | `TZ` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`suwayomi`): data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Suwayomi with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Suwayomi. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy suwayomi --name my-suwayomi
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Media templates
+
+- [Airsonic Advanced](/self-host/airsonic-advanced)
+- [Ampache](/self-host/ampache)
+- [Audiobookshelf](/self-host/audiobookshelf)
+- [Bazarr](/self-host/bazarr)
+- [Calibre](/self-host/calibre)
+
+All templates are listed in the [self-host gallery](/self-host).

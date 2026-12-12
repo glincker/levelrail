@@ -979,7 +979,7 @@ whole contract unless --add is given. Names and reasons are printed, never value
 
 ## levelrail-cli apps environments
 
-Subcommands: clone, clone-preview, create, delete, env-diff, env-get, env-set, list, set-default, update
+Subcommands: clone, clone-preview, create, delete, env-diff, env-get, env-set, ladder, list, set-default, update
 
 ```
 Usage:

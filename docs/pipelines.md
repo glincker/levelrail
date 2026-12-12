@@ -724,6 +724,12 @@ Secrets come from the app's existing secrets (`PUT /api/v1/apps/{name}/secrets/{
 
 Pipeline steps can read every secret of their own app, so treat write access to a pipeline as write access to those secrets.
 
+### Environments, approval and secret scope
+
+Set `environment: production` on a job to say which project environment it deploys to. When that environment is protected, the job waits for an approval from someone with the deploy ability before its first step, and the container is not started until then. An environment that is not protected runs straight through. A name the project does not have also waits, so a typo cannot skip the gate. Set the ladder up once with `levelrail apps environments ladder <project-id>`.
+
+A job with an environment passes secrets per step: only the steps that list a secret under `secrets:` or use <span v-pre>`${{ secrets.NAME }}`</span> receive it. Putting a secret reference in the job's `env:` is a validation error. To ship an image you already built, promote it with `levelrail apps promote <app> --to next`, which pins the recorded digest and never rebuilds.
+
 ### Cloud credentials via OIDC
 
 A job can opt into a short-lived, signed OIDC token instead of a long-lived cloud credential stored as a secret:

@@ -1,0 +1,47 @@
+id: chartdb
+name: ChartDB
+slogan: A browser based database diagram editor. Paste a schema query result and it draws the entity diagram, then exports SQL for several dialects. The app is static and keeps diagrams in the browser, so the container holds no data.
+description: A browser based database diagram editor. Paste a schema query result and it draws the entity diagram, then exports SQL for several dialects. The app is static and keeps diagrams in the browser, so the container holds no data.
+category: Database Tools
+documentation_url: https://github.com/chartdb/chartdb
+recommended_memory_bytes: 67108864
+requires_gpu: false
+manifest:
+    id: chartdb
+    name: ChartDB
+    description: A browser based database diagram editor. Paste a schema query result and it draws the entity diagram, then exports SQL for several dialects. The app is static and keeps diagrams in the browser, so the container holds no data.
+    icon: database
+    category: Database Tools
+    documentation_url: https://github.com/chartdb/chartdb
+    source_repo: https://github.com/chartdb/chartdb
+    license: AGPL-3.0-only
+    license_class: network-copyleft
+    license_url: https://github.com/chartdb/chartdb/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run: []
+    compose_file: compose.yaml
+    recommended_memory_bytes: 67108864
+    env: []
+    domains:
+        - service: chartdb
+          port: 80
+          description: Public address of ChartDB.
+    healthcheck:
+        service: chartdb
+        port: 80
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

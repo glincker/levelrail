@@ -262,6 +262,12 @@ func (jr *jobRun) runPlan(ctx context.Context) outcome {
 			continue
 		}
 		step := jr.stepAt(p)
+		if p.Kind == KindEnvironmentGate {
+			if jr.gateEnvironment(ctx, k) {
+				return outcomeWaiting
+			}
+			continue
+		}
 		if p.Kind == KindApproval {
 			if jr.gateApproval(ctx, k, step) {
 				return outcomeWaiting
