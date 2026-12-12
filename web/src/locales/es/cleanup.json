@@ -192,11 +192,14 @@
   "unused": {
     "title": "Elementos sin uso",
     "noDelete": "Esta lista solo informa. No se elimina nada.",
-    "stopped": "Detenida hace {{count}} días",
+    "stopped_one": "Detenida hace {{count}} día",
+    "stopped_other": "Detenida hace {{count}} días",
     "reason": {
       "app_stopped": "La app está detenida",
       "app_deleted": "La app fue eliminada",
       "no_reference": "Nada lo referencia"
-    }
+    },
+    "empty": "Nada sin uso por ahora.",
+    "error": "No se pudo cargar el informe de elementos sin uso."
   }
 }

@@ -200,11 +200,14 @@
   "unused": {
     "title": "Itens sem uso",
     "noDelete": "Esta lista apenas informa. Nada é excluído.",
-    "stopped": "Parado há {{count}} dias",
+    "stopped_one": "Parado há {{count}} dia",
+    "stopped_other": "Parado há {{count}} dias",
     "reason": {
       "app_stopped": "O app está parado",
       "app_deleted": "O app foi excluído",
       "no_reference": "Nada faz referência a isso"
-    }
+    },
+    "empty": "Nada sem uso no momento.",
+    "error": "Não foi possível carregar o relatório de itens sem uso."
   }
 }

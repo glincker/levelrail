@@ -192,11 +192,14 @@
   "unused": {
     "title": "Unused items",
     "noDelete": "This list only reports. Nothing is deleted.",
-    "stopped": "Stopped {{count}} days",
+    "stopped_one": "Stopped {{count}} day",
+    "stopped_other": "Stopped {{count}} days",
     "reason": {
       "app_stopped": "App is stopped",
       "app_deleted": "App was deleted",
       "no_reference": "Nothing refers to it"
-    }
+    },
+    "empty": "Nothing unused right now.",
+    "error": "Could not load the unused report."
   }
 }

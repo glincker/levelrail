@@ -184,11 +184,13 @@
   "unused": {
     "title": "未使用の項目",
     "noDelete": "この一覧は報告のみです。何も削除されません。",
-    "stopped": "{{count}}日間停止中",
+    "stopped_other": "{{count}}日間停止中",
     "reason": {
       "app_stopped": "アプリは停止中です",
       "app_deleted": "アプリは削除されました",
       "no_reference": "どこからも参照されていません"
-    }
+    },
+    "empty": "現在、未使用の項目はありません。",
+    "error": "未使用レポートを読み込めませんでした。"
   }
 }

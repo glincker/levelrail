@@ -192,11 +192,14 @@
   "unused": {
     "title": "Ungenutzte Elemente",
     "noDelete": "Diese Liste zeigt nur an. Es wird nichts gelöscht.",
-    "stopped": "Seit {{count}} Tagen gestoppt",
+    "stopped_one": "Seit {{count}} Tag gestoppt",
+    "stopped_other": "Seit {{count}} Tagen gestoppt",
     "reason": {
       "app_stopped": "App ist gestoppt",
       "app_deleted": "App wurde gelöscht",
       "no_reference": "Nichts verweist darauf"
-    }
+    },
+    "empty": "Derzeit ist nichts ungenutzt.",
+    "error": "Der Bericht über ungenutzte Elemente konnte nicht geladen werden."
   }
 }
