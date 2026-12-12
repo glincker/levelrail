@@ -207,7 +207,7 @@
   },
   "egress": {
     "openTitle": "Deklarierte Hosts werden nicht durchgesetzt",
-    "openBody": "Plugins, die ausgehende Hosts deklarieren, teilen sich ein allgemeines Netzwerk. Setzen Sie APP_PLUGIN_EGRESS_MODE=proxy, um jedes Plugin auf die von ihm deklarierten Hosts zu beschränken.",
+    "openBody": "Plugins, die ausgehende Hosts deklarieren, teilen sich ein allgemeines Netzwerk. Setzen Sie plugins.egress_mode=proxy, um jedes Plugin auf die von ihm deklarierten Hosts zu beschränken.",
     "summary": {
       "none": "Keine abgelehnten Verbindungen",
       "last": "zuletzt {{when}}",

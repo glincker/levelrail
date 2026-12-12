@@ -129,6 +129,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DEPLOY_IMAGE_CONFIG_SCAN` | [`deploy.image_config_scan`](/runtime-settings#security) | `false` |
 | `APP_DESKTOP_SESSION_TTL` | [`desktop.session_ttl`](/runtime-settings#security) | `12h` |
 | `APP_DOCTOR_SECRET_REF_MAX_CHECKS` | [`doctor.secret_ref_max_checks`](/runtime-settings#security) | `50` |
+| `LEVELRAIL_EGRESS_DENIAL_ALERT_WINDOW_MINUTES` | [`egress.denial_alert_window_minutes`](/runtime-settings#security) | `60` |
+| `LEVELRAIL_EGRESS_DENIAL_COLLECT_SECONDS` | [`egress.denial_collect_seconds`](/runtime-settings#security) | `60` |
+| `LEVELRAIL_EGRESS_DENIAL_MAX_ROWS` | [`egress.denial_max_rows`](/runtime-settings#security) | `10000` |
+| `LEVELRAIL_EGRESS_DENIAL_RETENTION_HOURS` | [`egress.denial_retention_hours`](/runtime-settings#security) | `72` |
 | `APP_EMAIL_APP_TEST_PER_HOUR` | [`email.app_test_per_hour`](/runtime-settings#security) | `10` |
 | `APP_ENV_CONTRACT_MODE` | [`env.contract.mode`](/runtime-settings#security) | `warn` |
 | `APP_ENV_DANGEROUS_KEYS_MODE` | [`env.dangerous_keys_mode`](/runtime-settings#security) | `refuse` |

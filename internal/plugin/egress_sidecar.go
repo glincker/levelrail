@@ -72,6 +72,11 @@ func (m *Manager) EgressMode() string {
 	return EgressOpen
 }
 
+// EgressSidecarStatus reports the active mode and whether a sidecar image is configured.
+func (m *Manager) EgressSidecarStatus() (mode string, usable bool) {
+	return m.EgressMode(), strings.TrimSpace(m.cfg.EgressImage) != ""
+}
+
 func (m *Manager) proxyMode() bool { return m.EgressMode() == EgressProxy }
 
 func (m *Manager) pluginsNetwork() string { return m.cfg.Namespace + "-plugins" }
@@ -98,7 +103,13 @@ func (m *Manager) ensurePluginNetwork(ctx context.Context) error {
 	m.egMu.Lock()
 	wasProxy := m.egWasProxy
 	m.egWasProxy = proxy
+	firstPass := !m.egNetChecked
+	m.egNetChecked = true
 	m.egMu.Unlock()
+	if !proxy {
+		// After a restart the previous mode is unknown, so an open mode drops a gateway-less network.
+		opts.ReplaceInternal = true
+	}
 	// Leaving proxy mode must replace the gateway-less network, or plugins stay offline.
 	if !proxy && wasProxy {
 		opts.Recreate = true
@@ -107,7 +118,7 @@ func (m *Manager) ensurePluginNetwork(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if recreated && (proxy || wasProxy) {
+	if recreated && (proxy || wasProxy || firstPass) {
 		m.resetAfterNetworkReplace(ctx)
 	}
 	return nil

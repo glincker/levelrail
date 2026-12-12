@@ -111,6 +111,7 @@ var toolTable = map[string]Meta{
 	"get_app":                               {clsR, "apps", 0},
 	"get_app_status":                        {clsR, "apps", unt},
 	"get_app_timeline":                      {clsR, "apps", unt},
+	"get_app_egress_log":                    {clsR, "apps", unt},
 	"get_app_pending_changes":               {clsR, "apps", 0},
 	"set_app_domains":                       {clsM, "domains", 0},
 	"get_app_logs":                          {clsR, "logs", unt},

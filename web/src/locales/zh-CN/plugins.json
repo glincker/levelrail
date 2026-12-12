@@ -207,7 +207,7 @@
   },
   "egress": {
     "openTitle": "声明的主机未被强制执行",
-    "openBody": "声明了出站主机的插件共享一个通用网络。设置 APP_PLUGIN_EGRESS_MODE=proxy 可将每个插件限制在其声明的主机范围内。",
+    "openBody": "声明了出站主机的插件共享一个通用网络。设置 plugins.egress_mode=proxy 可将每个插件限制在其声明的主机范围内。",
     "summary": {
       "none": "没有被拒绝的连接",
       "last": "最近 {{when}}",

@@ -705,6 +705,12 @@
   "Status",
   "Type"
  ],
+ "get_app_egress_log": [
+  "app",
+  "denied",
+  "records",
+  "retention_hours"
+ ],
  "get_app_timeline": [
   "items",
   "next_cursor"

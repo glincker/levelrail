@@ -207,7 +207,7 @@
   },
   "egress": {
     "openTitle": "Les hôtes déclarés ne sont pas appliqués",
-    "openBody": "Les plugins qui déclarent des hôtes sortants partagent un réseau général. Définissez APP_PLUGIN_EGRESS_MODE=proxy pour limiter chaque plugin aux hôtes qu'il a déclarés.",
+    "openBody": "Les plugins qui déclarent des hôtes sortants partagent un réseau général. Définissez plugins.egress_mode=proxy pour limiter chaque plugin aux hôtes qu'il a déclarés.",
     "summary": {
       "none": "Aucune connexion refusée",
       "last": "dernière {{when}}",

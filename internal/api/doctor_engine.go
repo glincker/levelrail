@@ -141,6 +141,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("service_name_namespace", doctorGroupSecurity, rt.doctorCheckServiceNameNamespace),
 		one("name_namespace_collision", doctorGroupSecurity, rt.doctorCheckNameNamespaceCollision),
 		one("reachability", doctorGroupNetwork, rt.doctorCheckReachability),
+		one("plugin_egress", doctorGroupSecurity, rt.doctorCheckPluginEgress),
 		one("scanner_image", doctorGroupSecurity, rt.doctorCheckScannerImage),
 
 		one("master_key_rotation", doctorGroupSecurity, rt.doctorCheckMasterKeyRotation),

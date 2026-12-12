@@ -213,6 +213,7 @@ type Router struct {
 	organizations          OrganizationStore
 	environments           EnvironmentStore
 	envProtect             envProtection
+	egressDenials          EgressDenialReader
 	plugins                *plugin.Manager     // plugin runtime, nil until SetPluginManager, see plugins.go
 	pluginFetch            plugin.FetchFunc    // nil uses plugin.Fetch, overridable in tests
 	marketplace            *plugin.Marketplace // signed plugin index and one-click install, see plugins_marketplace.go

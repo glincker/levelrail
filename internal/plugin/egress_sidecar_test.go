@@ -113,6 +113,21 @@ func TestOpenModeKeepsBridgeAndTurnsICCOff(t *testing.T) {
 	}
 }
 
+func TestOpenModeAfterRestartReplacesGatewaylessNetwork(t *testing.T) {
+	h := newHarness(t)
+	h.dk.existingInternal = true
+	rec := hostRecord()
+	if err := h.m.start(context.Background(), rec, h.m.inst(rec.Name)); err != nil {
+		t.Fatal(err)
+	}
+	if h.dk.existingInternal {
+		t.Fatal("gateway-less network survived a switch to open mode across a restart")
+	}
+	if !h.dk.isolated[0].ReplaceInternal || h.dk.isolated[0].Recreate {
+		t.Fatalf("open mode network options = %+v", h.dk.isolated[0])
+	}
+}
+
 func TestEgressModeDefaultsToOpen(t *testing.T) {
 	get := func(map[string]string) func(string) (string, bool) {
 		return func(string) (string, bool) { return "", false }

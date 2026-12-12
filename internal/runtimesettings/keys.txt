@@ -664,6 +664,10 @@ domains.tuning_min_timeout_seconds
 domains.wait_poll
 domains.wait_timeout
 domains.www_mode
+egress.denial_alert_window_minutes
+egress.denial_collect_seconds
+egress.denial_max_rows
+egress.denial_retention_hours
 email.app_test_per_hour
 env.change_feed.hours
 env.contract.mode

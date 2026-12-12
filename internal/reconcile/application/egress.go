@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/egressdeny"
 	"github.com/glincker/levelrail/internal/reconcile"
 	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -104,6 +105,7 @@ const egressBootScript = `set -e
 IPSET=` + egressIPSetName + `
 ipset create "$IPSET" hash:ip,port -exist
 ipset create "${IPSET}_tmp" hash:ip,port -exist
+ipset create ` + egressdeny.SetName + ` hash:ip,port counters maxelem 1024 -exist
 
 iptables -F OUTPUT
 iptables -P OUTPUT DROP
@@ -112,6 +114,7 @@ iptables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 iptables -A OUTPUT -p udp --dport 53 -j ACCEPT
 iptables -A OUTPUT -p tcp --dport 53 -j ACCEPT
 iptables -A OUTPUT -m set --match-set "$IPSET" dst,dst -j ACCEPT
+iptables -A OUTPUT -j SET --add-set ` + egressdeny.SetName + ` dst,dst --exist
 
 resolve_allowlist() {
   ipset flush "${IPSET}_tmp"
@@ -440,6 +443,7 @@ func (c *Controller) ensureEgressSidecar(ctx context.Context, target string, exi
 	}
 
 	spec := egressSidecarSpec(target, appState.ID, policy)
+	spec.Labels[egressdeny.AppLabelKey] = c.serviceName
 	id, err := c.createContainer(ctx, spec)
 	if err != nil {
 		return false, fmt.Errorf("create egress sidecar %q: %w", sidecarName, err)

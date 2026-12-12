@@ -153,3 +153,37 @@ func TestSetEgressPolicyPortRange(t *testing.T) {
 		t.Fatal("reversed range accepted")
 	}
 }
+
+type fakeDenials struct{}
+
+func (fakeDenials) ListEgressDenials(_ context.Context, app string, _ int) ([]store.EgressDenial, error) {
+	return []store.EgressDenial{{App: app, Host: "203.0.113.9", Port: 443, Proto: "tcp", Verdict: "deny", Count: 4}}, nil
+}
+
+func TestAppEgressLogDeniedHonoursAppPermission(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	rt.SetEgressDenials(fakeDenials{})
+	for _, app := range []string{"web", "api"} {
+		if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: app, Image: app + ":1", Port: 80}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tok := seedMatrixToken(t, db, "scoped-tok", []string{AbilityRead})
+	attachTestPolicy(t, db, "deny-api", "Deny", "*", "app:api", store.PrincipalTypeToken, "scoped-tok")
+	get := func(path string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		bearer(tok)(req)
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		return rec
+	}
+	rec := get("/api/v1/apps/web/egress-log")
+	var out egressLogResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || rec.Code != http.StatusOK || len(out.Denied) != 1 || out.Denied[0].Verdict != "deny" {
+		t.Fatalf("web = %d %s", rec.Code, rec.Body)
+	}
+	if rec := get("/api/v1/apps/api/egress-log"); rec.Code != http.StatusForbidden {
+		t.Fatalf("other project's app = %d, want 403", rec.Code)
+	}
+}

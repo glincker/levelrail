@@ -204,6 +204,7 @@ func (s *bootState) startAlerting() {
 		func(c context.Context) string {
 			return apiRouter.RuntimeSettings().String(c, runtimesettings.KeyAlertsAdvisoryMinSeverity)
 		})
+	startEgressDenialCollector(ctx, client, db, apiRouter, logger)
 	if s.supplyChainSvc != nil {
 		alertingEngine.SetVulnWatch(vulnWatchSource{svc: s.supplyChainSvc})
 	}

@@ -48,10 +48,12 @@ type Manager struct {
 	egDirty    bool
 	egModeFn   func() string
 	egWasProxy bool
-	chown      func(path string, uid, gid int) error
-	pushFn     func(ctx context.Context, socket string, p egress.Policy) error
-	denials    denialsCache
-	denialsFn  func(ctx context.Context, socket string, timeout time.Duration) ([]egress.DenialCount, error)
+	// egNetChecked is set once the plugin network was reconciled with the mode in this process.
+	egNetChecked bool
+	chown        func(path string, uid, gid int) error
+	pushFn       func(ctx context.Context, socket string, p egress.Policy) error
+	denials      denialsCache
+	denialsFn    func(ctx context.Context, socket string, timeout time.Duration) ([]egress.DenialCount, error)
 }
 
 // NewManager builds a Manager. audit and docker must be non-nil.

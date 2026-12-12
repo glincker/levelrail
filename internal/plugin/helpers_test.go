@@ -152,7 +152,9 @@ type fakeDocker struct {
 	nextID     int
 	networks   []string
 	isolated   []docker.IsolatedNetworkOptions
-	connects   []string
+	// existingInternal simulates a gateway-less network left from an earlier proxy mode.
+	existingInternal bool
+	connects         []string
 
 	createErr error
 	startErr  error
@@ -249,6 +251,10 @@ func (f *fakeDocker) EnsureIsolatedNetwork(_ context.Context, name string, opts 
 	defer f.mu.Unlock()
 	f.networks = append(f.networks, name)
 	f.isolated = append(f.isolated, opts)
+	if f.existingInternal && !opts.Internal && (opts.Recreate || opts.ReplaceInternal) {
+		f.existingInternal = false
+		return name, true, nil
+	}
 	return name, false, nil
 }
 

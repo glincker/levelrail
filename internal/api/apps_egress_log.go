@@ -20,6 +20,14 @@ type EgressDryRunLogReader interface {
 	ListEgressDryRunNames(ctx context.Context, app string, since time.Time) ([]store.EgressDryRunName, error)
 }
 
+// EgressDenialReader reads the denied connections the sidecars reported.
+type EgressDenialReader interface {
+	ListEgressDenials(ctx context.Context, app string, limit int) ([]store.EgressDenial, error)
+}
+
+// SetEgressDenials wires the denied connection log; nil leaves the list empty.
+func (rt *Router) SetEgressDenials(d EgressDenialReader) { rt.egressDenials = d }
+
 // SetEgressDryRunLog wires the persisted dry run log; nil leaves the route reporting it unavailable.
 func (rt *Router) SetEgressDryRunLog(l EgressDryRunLogReader) { rt.egressLog = l }
 
@@ -32,6 +40,8 @@ type egressLogResponse struct {
 	RetentionHours int                        `json:"retention_hours"`
 	Message        string                     `json:"message,omitempty"`
 	Records        []store.EgressDryRunRecord `json:"records"`
+	// Denied lists destinations the egress sidecar dropped; Verdict is deny on each.
+	Denied []store.EgressDenial `json:"denied"`
 }
 
 func (rt *Router) handleAppEgressLog(w http.ResponseWriter, r *http.Request) {
@@ -49,7 +59,7 @@ func (rt *Router) handleAppEgressLog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	limit = min(limit, runtimesettings.DNSEgressLogMaxRowsMax)
-	out := egressLogResponse{App: name, Records: []store.EgressDryRunRecord{}}
+	out := egressLogResponse{App: name, Records: []store.EgressDryRunRecord{}, Denied: []store.EgressDenial{}}
 	if rt.runtimeSettings != nil {
 		out.RetentionHours = rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyDNSQueryLogRetention)
 	}
@@ -65,6 +75,14 @@ func (rt *Router) handleAppEgressLog(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		out.Records = recs
+	}
+	if rt.egressDenials != nil {
+		denied, err := rt.egressDenials.ListEgressDenials(r.Context(), name, limit)
+		if err != nil {
+			rt.internalError(w, "api: egress log: list denied failed", err, slog.String("name", name))
+			return
+		}
+		out.Denied = denied
 	}
 	writeJSON(w, http.StatusOK, out)
 }

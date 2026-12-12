@@ -272,6 +272,8 @@ func buildExplainTable() map[string]Explanation {
 			"Press Fix on this check to see which program holds the port and the guided step to free it.", "mesh.udp_port.holder", KindGuided),
 		ex("public_address", "Other nodes do not know this host's public address.", "They cannot connect back to it.",
 			nextFixButton+"It offers the detected addresses to choose from.", "mesh.public_address.set", KindAuto),
+		ex("plugin_egress", "Plugins run in proxy egress mode but no sidecar image is set.", "Plugins that need the network stay down.",
+			"Set the sidecar image, or change the plugins.egress_mode setting to open in Settings.", "", KindGuided),
 		ex("scanner_image", "The vulnerability scanner image is referenced by a tag only.", "A moved tag could change the tool that judges your images.",
 			"Set APP_SCANNER_IMAGE to the image with an @sha256: digest, or unset it to use the pinned default.", "", KindGuided),
 		ex("telemetry_budget", "Stored metrics, logs and traces are near or over their disk budget.", "A small server can fill its disk with telemetry.",
