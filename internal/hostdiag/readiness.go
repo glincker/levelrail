@@ -73,7 +73,8 @@ type Result struct {
 
 // SysctlFix is the display-only command pair for a sysctl value.
 func SysctlFix(check string, want int64) string {
-	return fmt.Sprintf("Run `sudo sysctl -w %s=%d` now, and persist it with `echo '%s=%d' | sudo tee /etc/sysctl.d/99-levelrail.conf`.", check, want, check, want)
+	// One file per setting keeps the persist command idempotent when several settings are unmet.
+	return fmt.Sprintf("Run now:\n  sudo sysctl -w %s=%d\nPersist (safe to re-run):\n  echo '%s=%d' | \\\n    sudo tee /etc/sysctl.d/99-levelrail-%s.conf", check, want, check, want, check)
 }
 
 // CheckSysctl compares one sysctl against a minimum.
@@ -112,7 +113,7 @@ func CheckClockSync(r Reader, goos string) Result {
 	if _, err := r.ReadFile("/run/systemd/timesync/synchronized"); err == nil {
 		return Result{Check: NameClockSync, Status: StatusOK, Message: "the system clock is synchronized"}
 	}
-	return Result{Check: NameClockSync, Status: StatusUnknown, Message: "clock sync state is not readable here (no systemd-timesyncd marker)",
+	return Result{Check: NameClockSync, Status: StatusUnknown, Message: "clock sync state not readable here",
 		Fix: "Check with `timedatectl status`; enable sync with `sudo timedatectl set-ntp true`."}
 }
 

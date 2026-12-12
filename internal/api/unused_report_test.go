@@ -76,3 +76,34 @@ func TestUnusedReport_AdminSeesStoppedAppAndNoValues(t *testing.T) {
 		t.Fatal("an env value leaked into the report")
 	}
 }
+
+func TestUnusedReport_SkipsInternalSecretsAndCountsSuspended(t *testing.T) {
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	cookie := loginTestSession(t, rt, db)
+	old := time.Now().Add(-90 * 24 * time.Hour)
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "stopped-app", Image: "img:v1", Port: 3000, Replicas: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceSuspended(ctx, "stopped-app", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AddAppEvent(ctx, store.AppEvent{AppName: "stopped-app", Kind: store.AppEventSuspend, Title: "Stopped", CreatedAt: old}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "running-app", Image: "img:v1", Port: 3000, Replicas: 1}); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/unused-report", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("unused report = %d: %s", rec.Code, rec.Body.String())
+	}
+	var got unusedReportResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Apps) != 1 || got.Apps[0].Name != "stopped-app" || got.Apps[0].IdleDays < 89 {
+		t.Fatalf("apps = %+v", got.Apps)
+	}
+}

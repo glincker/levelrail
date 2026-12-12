@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/unused"
 )
@@ -102,9 +103,14 @@ func (rt *Router) unusedApps(ctx context.Context, svcs []store.DesiredService) [
 	for _, s := range svcs {
 		a := unused.App{Name: s.Name, Domains: s.Domains, LastActive: last[s.Name]}
 		since, asleep := sleeping[s.Name]
-		a.Stopped = s.Replicas == 0 || asleep
+		a.Stopped = s.Replicas == 0 || s.Suspended || asleep
 		if asleep && since.After(a.LastActive) {
 			a.LastActive = since
+		}
+		if a.Stopped && !asleep {
+			if at := rt.lastStopEvent(ctx, s.Name); at.After(a.LastActive) {
+				a.LastActive = at
+			}
 		}
 		seen := map[string]bool{}
 		add := func(conn string) {
@@ -122,6 +128,20 @@ func (rt *Router) unusedApps(ctx context.Context, svcs []store.DesiredService) [
 		out = append(out, a)
 	}
 	return out
+}
+
+// lastStopEvent is when an operator stop or a scale (to zero) was last recorded; it dates
+// idleness better than the last deploy. Zero when no event store or no event.
+func (rt *Router) lastStopEvent(ctx context.Context, name string) time.Time {
+	events := rt.appEvents()
+	if events == nil {
+		return time.Time{}
+	}
+	list, err := events.ListAppEvents(ctx, name, nil, time.Time{}, []string{store.AppEventSuspend, store.AppEventScale}, 1)
+	if err != nil || len(list) == 0 {
+		return time.Time{}
+	}
+	return list[0].CreatedAt
 }
 
 func (rt *Router) unusedInstanceItems(ctx context.Context, apps []unused.App) ([]unused.Secret, []unused.Route, error) {
@@ -142,7 +162,7 @@ func (rt *Router) unusedInstanceItems(ctx context.Context, apps []unused.App) ([
 			return nil, nil, err
 		}
 		for _, s := range rows {
-			if s.Scope == "app" {
+			if s.Scope == "app" && !spec.IsInternalSecretOwner(s.Owner) {
 				owned = append(owned, unused.OwnedSecret{Owner: s.Owner, Key: s.Key})
 			}
 		}

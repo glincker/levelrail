@@ -50,3 +50,9 @@ func IsReservedName(name string) bool {
 func ReservedNameCovers(lit string) bool {
 	return IsReservedName(lit)
 }
+
+// IsInternalSecretOwner reports whether a secret owner is a control plane namespace
+// (underscore or slash scoped, or reserved) rather than an app a user manages.
+func IsInternalSecretOwner(owner string) bool {
+	return strings.HasPrefix(owner, "_") || strings.Contains(owner, "/") || IsReservedName(owner)
+}

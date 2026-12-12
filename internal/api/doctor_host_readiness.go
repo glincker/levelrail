@@ -51,7 +51,7 @@ func (rt *Router) doctorCheckHostReadiness(ctx context.Context) []doctorCheckRes
 		if h.Status == hostdiag.StatusNA {
 			continue
 		}
-		c := doctorCheckResource{Code: "host_readiness:" + h.Check, Name: "Host readiness " + h.Check, Message: h.Message, Fix: h.Fix}
+		c := doctorCheckResource{Code: "host_readiness:" + h.Check, Name: h.Check, Message: hostReadinessSummary(h), Fix: h.Fix}
 		switch h.Status {
 		case hostdiag.StatusOK:
 			c.Status = doctorStatusOK
@@ -65,6 +65,24 @@ func (rt *Router) doctorCheckHostReadiness(ctx context.Context) []doctorCheckRes
 	return out
 }
 
+// hostReadinessSummary is the one line table text: state, value and wanted, short enough for
+// 80 columns. The full sentence stays in the host-readiness route.
+func hostReadinessSummary(h hostdiag.Result) string {
+	if h.Value == "" || h.Want == "" {
+		if hostdiag.ValidRequirementCheck(h.Check) {
+			return "could not be read"
+		}
+		return h.Message
+	}
+	if !hostdiag.ValidRequirementCheck(h.Check) {
+		return h.Value + ", date " + h.Want
+	}
+	if h.Status == hostdiag.StatusOK {
+		return h.Value + " (needs " + h.Want + ")"
+	}
+	return h.Value + ", needs " + h.Want
+}
+
 // hostRequirementWarnings lists unmet host_requirements of a template on the control plane host.
 // It warns and never blocks an install.
 func hostRequirementWarnings(tpl catalog.Template) []string {
@@ -75,7 +93,7 @@ func hostRequirementWarnings(tpl catalog.Template) []string {
 	for _, h := range tpl.Manifest.HostRequirements {
 		res := hostdiag.CheckSysctl(hostReadinessReader, hostReadinessGOOS, h.Check, h.Min)
 		if res.Status == hostdiag.StatusWarn {
-			out = append(out, res.Message+". "+res.Fix)
+			out = append(out, res.Message+".\n"+res.Fix)
 		}
 	}
 	return out
