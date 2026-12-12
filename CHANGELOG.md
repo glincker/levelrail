@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.7.3](https://github.com/glincker/levelrail/compare/v1.7.2...v1.7.3) (2026-12-12)
+
+
+### Features
+
+* alerts that name the cause and offer the fix ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+* **apps:** safe updates with automatic rollback ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+* **backup:** incremental encrypted backups, protected by default, NAS targets ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+* **backup:** protect new volumes and verify incremental repositories ([22c8d94](https://github.com/glincker/levelrail/commit/22c8d94c758a56a5d88857dfb465a4d42a3ef313))
+* **backup:** rebuild a lost server from its backup target ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+* choose how you use Levelrail ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+* find NAS and Docker hosts on your network ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+* incremental encrypted volume backups ([22c8d94](https://github.com/glincker/levelrail/commit/22c8d94c758a56a5d88857dfb465a4d42a3ef313))
+* mode-ranked sidebar, dashboard, settings and templates ([22c8d94](https://github.com/glincker/levelrail/commit/22c8d94c758a56a5d88857dfb465a4d42a3ef313))
+* per-account layout sync with API and CLI support ([22c8d94](https://github.com/glincker/levelrail/commit/22c8d94c758a56a5d88857dfb465a4d42a3ef313))
+* put a sign-in in front of any app ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+* release 1.7.3, incremental backups, app sign-in and safe updates ([#2013](https://github.com/glincker/levelrail/issues/2013)) ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+* release 1.7.3, restore points, deploy gates, imports and log search ([#2016](https://github.com/glincker/levelrail/issues/2016)) ([22c8d94](https://github.com/glincker/levelrail/commit/22c8d94c758a56a5d88857dfb465a4d42a3ef313))
+* show the Levelrail logo in the installer and CLI ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+* usage modes and mode-aware setup ([22c8d94](https://github.com/glincker/levelrail/commit/22c8d94c758a56a5d88857dfb465a4d42a3ef313))
+* use a NAS share as a backup destination ([22c8d94](https://github.com/glincker/levelrail/commit/22c8d94c758a56a5d88857dfb465a4d42a3ef313))
+
+
+### Bug Fixes
+
+* **backup:** local incremental copies and schedule cleanup on delete ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+* keep the web bundle within its budgets ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+* safer point in time restore for Postgres ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+* scope approval decisions to the owning team and project ([06019a0](https://github.com/glincker/levelrail/commit/06019a09fed2321ca33caaf0a1ee059b9c763562))
+
 ## [1.7.2](https://github.com/glincker/levelrail/compare/v1.7.1...v1.7.2) (2026-12-11)
 
 
