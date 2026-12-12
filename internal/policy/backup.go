@@ -20,6 +20,10 @@ type BackupState struct {
 	// WindowHours is the default window, used when the rule sets no limit.
 	WindowHours float64
 	Now         time.Time
+	// Proofs and ProofWindowHours feed the proven restore rule: the same
+	// resources, each with the finish of its newest passed restore drill.
+	Proofs           []BackupResource
+	ProofWindowHours float64
 }
 
 func evalBackup(r Rule, s Subject) []Violation {

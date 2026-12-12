@@ -21,6 +21,7 @@ import (
 // SetName is the ipset the sidecar adds every dropped destination to; AppLabelKey names the app on the sidecar.
 const (
 	SetName     = "levelrail_denied"
+	SetName6    = "levelrail_denied6"
 	AppLabelKey = appspec.ReservedLabelPrefix + "egress-app"
 )
 
@@ -32,7 +33,7 @@ type Entry struct {
 	Packets int64
 }
 
-var addLine = regexp.MustCompile(`^add ` + SetName + ` (\S+),([a-z0-9]+):(\d+)(?:/\d+)?(?: .*?packets (\d+))?`)
+var addLine = regexp.MustCompile(`^add levelrail_denied6? (\S+),([a-z0-9]+):(\d+)(?:/\d+)?(?: .*?packets (\d+))?`)
 
 // Parse reads `ipset save` output and keeps the add lines for the drop set.
 func Parse(r io.Reader) []Entry {
@@ -145,6 +146,8 @@ func (c *Collector) Collect(ctx context.Context) error {
 		return err
 	}
 	window := c.Settings.AlertWindow(ctx)
+	seen := map[string]bool{}
+	complete := true
 	for _, sc := range sidecars {
 		app := sc.Labels[AppLabelKey]
 		if app == "" || !sc.Running {
@@ -152,11 +155,13 @@ func (c *Collector) Collect(ctx context.Context) error {
 		}
 		entries, err := c.read(ctx, sc.ID)
 		if err != nil {
+			complete = false
 			continue
 		}
 		obs := make([]store.EgressDenialObservation, 0, len(entries))
 		for _, e := range entries {
 			key := app + "|" + e.Host + "|" + strconv.Itoa(e.Port) + "|" + e.Proto
+			seen[key] = true
 			if d := c.delta(key, e.Packets); d > 0 {
 				obs = append(obs, store.EgressDenialObservation{Host: e.Host, Port: e.Port, Proto: e.Proto, Count: d})
 			}
@@ -171,12 +176,38 @@ func (c *Collector) Collect(ctx context.Context) error {
 			}
 		}
 	}
+	if complete {
+		c.prune(seen)
+	}
 	return c.Sink.SweepEgressDenials(ctx, now.Add(-time.Duration(hours)*time.Hour), c.Settings.MaxRows(ctx))
 }
 
-// read runs ipset save in one sidecar. A sidecar from before the drop set existed exits nonzero and is skipped.
+// prune forgets counters for destinations a full pass no longer saw, so the map cannot grow without bound.
+func (c *Collector) prune(seen map[string]bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for k := range c.last {
+		if !seen[k] {
+			delete(c.last, k)
+		}
+	}
+}
+
+// read runs ipset save in one sidecar. A sidecar from before the drop set existed exits nonzero and is skipped;
+// one from before the IPv6 set existed still reports its IPv4 drops.
 func (c *Collector) read(ctx context.Context, id string) ([]Entry, error) {
-	rc, err := c.RT.Exec(ctx, id, []string{"ipset", "save", SetName})
+	entries, err := c.readSet(ctx, id, SetName)
+	if err != nil {
+		return nil, err
+	}
+	if more, err := c.readSet(ctx, id, SetName6); err == nil {
+		entries = append(entries, more...)
+	}
+	return entries, nil
+}
+
+func (c *Collector) readSet(ctx context.Context, id, set string) ([]Entry, error) {
+	rc, err := c.RT.Exec(ctx, id, []string{"ipset", "save", set})
 	if err != nil {
 		return nil, err
 	}

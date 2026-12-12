@@ -146,7 +146,9 @@
       "checkAgain": "再確認",
       "chartLabel": "許可とブロックの問い合わせの推移",
       "columns": {
-        "time": "時刻"
+        "time": "時刻",
+        "destination": "宛先",
+        "count": "件数"
       },
       "window": "保存された最新の問い合わせ（{{hours}} 時間保持）。",
       "empty": {
@@ -162,7 +164,10 @@
           "title": "ブロックされるものはありません",
           "body": "保存された問い合わせはすべて許可リストにあります。"
         }
-      }
+      },
+      "deniedCount": "拒否された接続: {{total}}",
+      "deniedHint": "アプリが名前をどう解決しても、宛先アドレスで破棄された接続です。",
+      "deniedTitle": "拒否された接続"
     }
   },
   "serviceMap": {

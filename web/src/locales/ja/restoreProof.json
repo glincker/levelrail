@@ -1,0 +1,19 @@
+{
+  "title": "最後に実証された復元",
+  "state": {
+    "proven": "実証済み",
+    "stale": "古い",
+    "failing": "失敗",
+    "never": "未実証",
+    "none": "データなし"
+  },
+  "kind": {
+    "volume": "ボリューム",
+    "database": "データベース"
+  },
+  "run": "ドリルを実行",
+  "started": "{{count}} 件の復元ドリルを開始しました。結果はここに表示されます。",
+  "startFailed": "復元ドリルを開始できませんでした。",
+  "summary": "最後に実証された復元: {{date}}、{{total}} 件中 {{proven}} 件のリソース。",
+  "summaryNone": "完全な実証はまだありません。{{total}} 件中 {{proven}} 件が実証済みです。"
+}

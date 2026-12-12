@@ -1,0 +1,111 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { CircleAlertGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { StatusBadge } from '@/components/ui/status-badge'
+import { toast } from '@/components/ui/toast'
+import type { Tone } from '@/components/kit/tone'
+import { formatDateTime } from '@/lib/formatDate'
+import {
+  useRestoreProof,
+  useRunAppDrill,
+  type RestoreProofState,
+} from '../../queries/restoreProof'
+
+const STATE_TONE: Record<RestoreProofState, Tone> = {
+  proven: 'success',
+  stale: 'warning',
+  failing: 'danger',
+  never: 'warning',
+  none: 'neutral',
+}
+
+// A started drill runs in the background, so the card re-reads for a while.
+const WATCH_MS = Number(import.meta.env.VITE_RESTORE_PROOF_WATCH_MS) || 600_000
+
+/** RestoreProofCard shows when the app's data was last restored in a drill. */
+export function RestoreProofCard({ appName }: { appName: string }) {
+  const { t } = useTranslation('restoreProof')
+  const [watching, setWatching] = useState(false)
+  const proof = useRestoreProof(appName, watching)
+  const run = useRunAppDrill(appName)
+  const data = proof.data
+  if (!data || data.state === 'none') return null
+
+  const Icon =
+    data.state === 'proven' ? CircleCheckGlassIcon : CircleAlertGlassIcon
+  const drillable = data.resources.filter((r) => r.latest_backup_id)
+
+  return (
+    <Card>
+      <CardContent className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-foreground">
+              {t('title')}
+            </h2>
+            <StatusBadge
+              tone={STATE_TONE[data.state]}
+              label={t(`state.${data.state}`)}
+              icon={Icon}
+            />
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={run.isPending || drillable.length === 0}
+            onClick={() =>
+              run.mutate(drillable, {
+                onSuccess: (started) => {
+                  setWatching(true)
+                  window.setTimeout(() => setWatching(false), WATCH_MS)
+                  toast.add({
+                    title: t('started', { count: started }),
+                    type: 'success',
+                  })
+                },
+                onError: (error) =>
+                  toast.add({
+                    title: t('startFailed'),
+                    description: error.message,
+                    type: 'error',
+                  }),
+              })
+            }
+          >
+            {t('run')}
+          </Button>
+        </div>
+        <p className="text-sm text-foreground">
+          {data.last_proven_at
+            ? t('summary', {
+                date: formatDateTime(data.last_proven_at),
+                proven: data.proven,
+                total: data.total,
+              })
+            : t('summaryNone', { proven: data.proven, total: data.total })}
+        </p>
+        <ul className="space-y-1 text-xs text-muted-foreground">
+          {data.resources.map((r) => (
+            <li
+              key={`${r.kind}/${r.name}`}
+              className="flex flex-wrap items-center gap-x-2"
+            >
+              <span className="text-foreground">
+                {t(`kind.${r.kind}`, { defaultValue: r.kind })} {r.name}
+              </span>
+              <span>{t(`state.${r.state}`)}</span>
+              {r.last_passed_at ? (
+                <span>{formatDateTime(r.last_passed_at)}</span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  )
+}
+
+// ref: 6a89976439c5

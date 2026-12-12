@@ -8,19 +8,19 @@
   "full": {
     "tools": 21,
     "tokens": 2800,
-    "allTools": 272,
-    "allTokens": 32900
+    "allTools": 273,
+    "allTokens": 33000
   },
   "read-only": {
     "tools": 15,
     "tokens": 1800,
-    "allTools": 220,
-    "allTokens": 23900
+    "allTools": 221,
+    "allTokens": 24000
   },
   "standard": {
     "tools": 19,
     "tokens": 2500,
-    "allTools": 256,
-    "allTokens": 30500
+    "allTools": 257,
+    "allTokens": 30600
   }
 }

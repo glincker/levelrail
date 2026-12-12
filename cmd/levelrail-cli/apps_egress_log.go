@@ -28,14 +28,22 @@ func runAppsEgressLog(prog string, args []string, stdout, stderr io.Writer, look
 	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printEgressLog(stdout, result) })
 }
 
+// egressLogResolverNote explains why the lookup list can be empty while denied rows exist.
+const egressLogResolverNote = "Denied connections are counted by destination and do not depend on how the app resolves names. Lookups are listed only for apps using mesh DNS."
+
 func printEgressLog(w io.Writer, r apiclient.EgressLog) {
+	// The message only concerns the lookup list; denied rows are collected on their own setting.
 	if r.Message != "" {
 		_, _ = fmt.Fprintln(w, r.Message)
-		return
 	}
 	if len(r.Records) == 0 && len(r.Denied) == 0 {
-		_, _ = fmt.Fprintf(w, "no saved lookups or denied connections for %s yet\n", r.App)
+		if r.Message == "" {
+			_, _ = fmt.Fprintf(w, "no saved lookups or denied connections for %s yet\n%s\n", r.App, egressLogResolverNote)
+		}
 		return
+	}
+	if len(r.Records) == 0 {
+		_, _ = fmt.Fprintln(w, egressLogResolverNote)
 	}
 	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
 	if len(r.Records) > 0 {

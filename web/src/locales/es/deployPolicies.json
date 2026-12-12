@@ -81,6 +81,11 @@
       "title": "Exigir una copia de seguridad reciente",
       "hint": "Las apps con un volumen o una base de datos adjunta necesitan una copia correcta dentro de la ventana. Deja las horas vacías para usar el valor del servidor.",
       "placeholder": "24"
+    },
+    "require_proven_restore": {
+      "title": "Exigir una restauración probada",
+      "hint": "Las apps con un volumen o una base de datos adjunta necesitan un simulacro de restauración superado dentro de la ventana. Deja las horas vacías para usar el valor del servidor.",
+      "placeholder": "168"
     }
   },
   "save": "Guardar política",

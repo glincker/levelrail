@@ -31,7 +31,7 @@ func TestParseKeepsOnlyTheDropSet(t *testing.T) {
 	}
 }
 
-type fakeRT struct{ out string }
+type fakeRT struct{ out, out6 string }
 
 func (f fakeRT) ListByPrefix(context.Context, string) ([]docker.ContainerState, error) {
 	return []docker.ContainerState{
@@ -40,7 +40,10 @@ func (f fakeRT) ListByPrefix(context.Context, string) ([]docker.ContainerState, 
 	}, nil
 }
 
-func (f fakeRT) Exec(context.Context, string, []string) (io.ReadCloser, error) {
+func (f fakeRT) Exec(_ context.Context, _ string, cmd []string) (io.ReadCloser, error) {
+	if cmd[len(cmd)-1] == SetName6 {
+		return io.NopCloser(strings.NewReader(f.out6)), nil
+	}
 	return io.NopCloser(strings.NewReader(f.out)), nil
 }
 
@@ -131,5 +134,47 @@ func TestZeroRetentionCollectsNothing(t *testing.T) {
 	c.Settings.RetentionHours = func(context.Context) int { return 0 }
 	if err := c.Collect(context.Background()); err != nil || len(sink.counts) != 0 || sink.swept != 0 {
 		t.Fatalf("retention 0 stored data: %v %+v", err, sink)
+	}
+}
+
+func TestParseReadsIPv6Set(t *testing.T) {
+	got := Parse(strings.NewReader("add levelrail_denied6 2001:db8::9,tcp:443 packets 3 bytes 180\n"))
+	want := Entry{"2001:db8::9", 443, "tcp", 3}
+	if len(got) != 1 || got[0] != want {
+		t.Fatalf("entries = %+v, want %+v", got, want)
+	}
+}
+
+func TestCollectIncludesIPv6Drops(t *testing.T) {
+	sink := &memSink{seen: map[string]bool{}, counts: map[string]int64{}}
+	clock := time.Date(2026, 12, 11, 10, 0, 0, 0, time.UTC)
+	var notified []string
+	out6 := "add levelrail_denied6 2001:db8::9,tcp:443 packets 3 bytes 180\n"
+	c := newCollector(fakeRT{out: saved, out6: out6}, sink, &notified, &clock)
+	if err := c.Collect(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if sink.counts["web2001:db8::9"] != 3 || sink.counts["web203.0.113.9"] != 7 {
+		t.Fatalf("counts = %v", sink.counts)
+	}
+}
+
+func TestCollectPrunesCountersOfGoneDestinations(t *testing.T) {
+	sink := &memSink{seen: map[string]bool{}, counts: map[string]int64{}}
+	clock := time.Date(2026, 12, 11, 10, 0, 0, 0, time.UTC)
+	var notified []string
+	c := newCollector(fakeRT{out: saved}, sink, &notified, &clock)
+	if err := c.Collect(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(c.last) != 3 {
+		t.Fatalf("last = %v", c.last)
+	}
+	c.RT = fakeRT{out: "add levelrail_denied 203.0.113.9,tcp:443 packets 7 bytes 420\n"}
+	if err := c.Collect(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(c.last) != 1 {
+		t.Fatalf("stale counters kept: %v", c.last)
 	}
 }

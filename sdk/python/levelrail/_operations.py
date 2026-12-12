@@ -226,6 +226,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleAppListeningPorts": Operation("GET", "/api/v1/apps/{name}/listening-ports", False, False),
     "handleAppResourceRecommendation": Operation("GET", "/api/v1/apps/{name}/resource-recommendation", False, False),
     "handleAppResourceUsage": Operation("GET", "/api/v1/apps/resource-usage", False, False),
+    "handleAppRestoreProof": Operation("GET", "/api/v1/apps/{name}/restore-proof", False, False),
     "handleAppRestoreToNode": Operation("POST", "/api/v1/apps/{name}/restore-to-node", True, False),
     "handleAppSleepHistory": Operation("GET", "/api/v1/apps/{name}/sleep/history", False, False),
     "handleAppSpendDryRun": Operation("POST", "/api/v1/apps/{name}/budget/dry-run", True, False),

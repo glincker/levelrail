@@ -1,0 +1,19 @@
+{
+  "title": "Última restauración probada",
+  "state": {
+    "proven": "Probada",
+    "stale": "Desactualizada",
+    "failing": "Fallando",
+    "never": "Sin probar",
+    "none": "Sin datos"
+  },
+  "kind": {
+    "volume": "Volumen",
+    "database": "Base de datos"
+  },
+  "run": "Ejecutar simulacro",
+  "started": "Se iniciaron {{count}} simulacro(s) de restauración. Los resultados aparecen aquí.",
+  "startFailed": "No se pudo iniciar el simulacro de restauración.",
+  "summary": "Última restauración probada: {{date}}, {{proven}} de {{total}} recursos.",
+  "summaryNone": "Aún sin prueba completa, {{proven}} de {{total}} recursos probados."
+}

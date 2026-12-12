@@ -81,6 +81,11 @@
       "title": "Exigir um backup recente",
       "hint": "Apps com volume ou banco de dados anexado precisam de um backup bem-sucedido dentro da janela. Deixe as horas vazias para usar o padrão do servidor.",
       "placeholder": "24"
+    },
+    "require_proven_restore": {
+      "title": "Exigir uma restauração comprovada",
+      "hint": "Apps com volume ou banco de dados anexado precisam de uma simulação de restauração aprovada dentro da janela. Deixe as horas vazias para usar o padrão do servidor.",
+      "placeholder": "168"
     }
   },
   "save": "Salvar política",

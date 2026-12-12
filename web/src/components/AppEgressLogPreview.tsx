@@ -18,8 +18,69 @@ import { useAppEgressReport } from '../queries/appEgressReport'
 const BUCKETS = 32
 const BAR_HEIGHT = 40
 
-// Saved lookups, marked with what a deny policy would have blocked.
+// Connections the sidecar dropped, then the saved lookups a deny policy would have blocked.
 export function AppEgressLogPreview({ appName }: { appName: string }) {
+  return (
+    <div className="space-y-3">
+      <DeniedConnections appName={appName} />
+      <LookupLog appName={appName} />
+    </div>
+  )
+}
+
+// Counted by destination, so it works however the app resolves names.
+function DeniedConnections({ appName }: { appName: string }) {
+  const { t } = useTranslation('network')
+  const log = useAppEgressLog(appName)
+  const denied = log.data?.denied ?? []
+  if (denied.length === 0) return null
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <Badge variant="warning">
+          {t('egress.log.deniedCount', { total: denied.length })}
+        </Badge>
+        <p className="text-xs text-muted-foreground">
+          {t('egress.log.deniedHint')}
+        </p>
+      </div>
+      <div className="max-h-64 overflow-auto">
+        <table className="w-full text-sm">
+          <caption className="sr-only">{t('egress.log.deniedTitle')}</caption>
+          <thead className="text-left text-xs text-muted-foreground">
+            <tr>
+              <th scope="col" className="py-1 pr-3 font-medium">
+                {t('egress.log.columns.time')}
+              </th>
+              <th scope="col" className="py-1 pr-3 font-medium">
+                {t('egress.log.columns.destination')}
+              </th>
+              <th scope="col" className="py-1 text-right font-medium">
+                {t('egress.log.columns.count')}
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {denied.map((d) => (
+              <tr key={`${d.host}:${String(d.port)}/${d.proto}`}>
+                <td className="py-1 pr-3 whitespace-nowrap tabular-nums">
+                  {formatDateTime(d.last_seen)}
+                </td>
+                <td className="py-1 pr-3 font-mono break-all">
+                  {d.host}:{d.port}/{d.proto}
+                </td>
+                <td className="py-1 text-right tabular-nums">{d.count}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+// Saved lookups, marked with what a deny policy would have blocked.
+function LookupLog({ appName }: { appName: string }) {
   const { t } = useTranslation('network')
   const log = useAppEgressLog(appName)
   const report = useAppEgressReport(appName)

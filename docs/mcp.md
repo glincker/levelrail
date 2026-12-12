@@ -59,6 +59,7 @@ All are `read` class and available in every mode. Tools marked untrusted return 
 | `traffic_summary` | Domain and certificate counts, domains not resolving, attention count. | no |
 | `backups_health` | Per resource backup state, last backup and verified restore, target warnings. Unhealthy first. | no |
 | `list_backup_drills` | Restore drill history. | yes |
+| `get_restore_proof` | Whether an app's data was restored in a passed drill recently: state, N of N resources, last proven time. | no |
 | `get_upgrade_readiness` | Upgrade plan: breaking changes and whether it can be applied. Never applies one. | yes |
 | `get_template_upgrade_plan` | Risk, blockers and changes if a template app moved to the current template. Never applies one. | no |
 | `list_node_moves` | Status of app and database moves between nodes. | yes |

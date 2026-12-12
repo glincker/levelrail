@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/glincker/levelrail/internal/apiclient"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -137,5 +138,27 @@ func TestRun_AppsEgress_UnknownSubcommand(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), "unknown apps egress subcommand") {
 		t.Errorf("stderr = %q, want an unknown-subcommand error", stderr.String())
+	}
+}
+
+func TestPrintEgressLog_DeniedShownWithMessage(t *testing.T) {
+	r := apiclient.EgressLog{
+		App:     "web",
+		Message: "persistence is off (set dns.query_log_retention_hours above 0)",
+		Denied:  []apiclient.EgressDenial{{Host: "203.0.113.9", Port: 443, Proto: "tcp", Verdict: "deny", Count: 4}},
+	}
+	var buf bytes.Buffer
+	printEgressLog(&buf, r)
+	out := buf.String()
+	if !strings.Contains(out, "203.0.113.9:443/tcp") || !strings.Contains(out, "do not depend on how the app resolves names") {
+		t.Errorf("denied rows or the resolver note missing: %q", out)
+	}
+}
+
+func TestPrintEgressLog_EmptyExplainsResolver(t *testing.T) {
+	var buf bytes.Buffer
+	printEgressLog(&buf, apiclient.EgressLog{App: "web"})
+	if !strings.Contains(buf.String(), "mesh DNS") {
+		t.Errorf("empty output must mention the mesh DNS limit: %q", buf.String())
 	}
 }

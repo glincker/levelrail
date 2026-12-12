@@ -551,6 +551,13 @@
   "vault_env",
   "volumes"
  ],
+ "get_app_egress_log": [
+  "app",
+  "denied",
+  "message",
+  "records",
+  "retention_hours"
+ ],
  "get_app_env": [
   "contract_violations",
   "env",
@@ -704,12 +711,6 @@
   "Reason",
   "Status",
   "Type"
- ],
- "get_app_egress_log": [
-  "app",
-  "denied",
-  "records",
-  "retention_hours"
  ],
  "get_app_timeline": [
   "items",
@@ -1388,6 +1389,15 @@
   "saving_provider",
   "service_name"
  ],
+ "get_restore_proof": [
+  "app",
+  "interval_hours",
+  "last_proven_at",
+  "proven",
+  "resources",
+  "state",
+  "total"
+ ],
  "get_scheduled_task": [
   "after_job",
   "after_job_name",
@@ -1592,7 +1602,9 @@
   "on_behalf_of",
   "path",
   "remote_addr",
-  "status_code"
+  "risk",
+  "status_code",
+  "undo"
  ],
  "list_alert_history": [
   "app",

@@ -6,7 +6,7 @@ import { AppEgressLogPreview } from './AppEgressLogPreview'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { AllI18n } from '@/test/allI18n'
 
-function mockApi(names: unknown[], records: unknown[]) {
+function mockApi(names: unknown[], records: unknown[], denied: unknown[] = []) {
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string) =>
@@ -14,7 +14,7 @@ function mockApi(names: unknown[], records: unknown[]) {
         new Response(
           JSON.stringify(
             url.endsWith('/egress-log')
-              ? { app: 'web', retention_hours: 24, records }
+              ? { app: 'web', retention_hours: 24, records, denied }
               : { app: 'web', names },
           ),
         ),
@@ -66,5 +66,26 @@ describe('AppEgressLogPreview', () => {
     expect(
       screen.getByRole('button', { name: 'Check again' }),
     ).toBeInTheDocument()
+  })
+
+  it('shows denied connections even when no lookups were saved', async () => {
+    mockApi(
+      [],
+      [],
+      [
+        {
+          host: '203.0.113.9',
+          port: 443,
+          proto: 'tcp',
+          verdict: 'deny',
+          count: 4,
+          first_seen: '2026-01-01T00:00:00Z',
+          last_seen: '2026-01-01T00:05:00Z',
+        },
+      ],
+    )
+    renderPreview()
+    expect(await screen.findByText('203.0.113.9:443/tcp')).toBeInTheDocument()
+    expect(screen.getByText('Denied connections: 1')).toBeInTheDocument()
   })
 })

@@ -354,3 +354,30 @@ func (c *Client) SetDatabaseDrillSchedule(ctx context.Context, name, every strin
 func (c *Client) ListDatabaseDrills(ctx context.Context, name string) (DatabaseDrillsResource, error) {
 	return getJSON[DatabaseDrillsResource](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/drills")
 }
+
+// RestoreProofResource mirrors internal/api's restoreProofResource.
+type RestoreProofResource struct {
+	Kind           string `json:"kind"`
+	Name           string `json:"name"`
+	State          string `json:"state"`
+	LastPassedAt   string `json:"last_passed_at,omitempty"`
+	LastDrillAt    string `json:"last_drill_at,omitempty"`
+	LastDrillState string `json:"last_drill_status,omitempty"`
+	LatestBackupID string `json:"latest_backup_id,omitempty"`
+}
+
+// RestoreProof mirrors internal/api's restoreProofResponse.
+type RestoreProof struct {
+	App           string                 `json:"app"`
+	State         string                 `json:"state"`
+	Proven        int                    `json:"proven"`
+	Total         int                    `json:"total"`
+	LastProvenAt  string                 `json:"last_proven_at,omitempty"`
+	IntervalHours int                    `json:"interval_hours"`
+	Resources     []RestoreProofResource `json:"resources"`
+}
+
+// GetAppRestoreProof calls GET /api/v1/apps/{name}/restore-proof.
+func (c *Client) GetAppRestoreProof(ctx context.Context, app string) (RestoreProof, error) {
+	return getJSON[RestoreProof](ctx, c, "/api/v1/apps/"+PathEscape(app)+"/restore-proof")
+}

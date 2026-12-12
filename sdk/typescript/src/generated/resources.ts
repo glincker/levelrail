@@ -193,6 +193,8 @@ export function createResources(op: Bind) {
       appResourceRecommendation: op("handleAppResourceRecommendation"),
       /** Returns every app in one call, so the dashboard avoids per-app fetches. Requires `read`. GET /api/v1/apps/resource-usage */
       appResourceUsage: op("handleAppResourceUsage"),
+      /** Restore proof of one app: newest passed restore drill of each volume and database. Requires `read`. GET /api/v1/apps/{name}/restore-proof */
+      appRestoreProof: op("handleAppRestoreProof"),
       /** App Restore To Node Requires `write:sensitive`. POST /api/v1/apps/{name}/restore-to-node */
       appRestoreToNode: op("handleAppRestoreToNode"),
       /** App Sleep History Requires `read`. GET /api/v1/apps/{name}/sleep/history */

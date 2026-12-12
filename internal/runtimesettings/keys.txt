@@ -1010,6 +1010,7 @@ policy.backup_window_hours
 policy.image_signature_cache_minutes
 policy.image_signature_timeout_seconds
 policy.image_trusted_signers
+policy.proven_restore_window_hours
 preview.browser_cpu_millis
 preview.browser_memory_mb
 preview.default_mode

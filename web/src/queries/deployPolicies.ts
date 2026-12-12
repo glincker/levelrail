@@ -22,6 +22,7 @@ export const POLICY_RULE_IDS = [
   'require_image_signature',
   'require_provenance_commit_match',
   'require_recent_backup',
+  'require_proven_restore',
 ] as const
 
 export type PolicyRuleId = (typeof POLICY_RULE_IDS)[number]

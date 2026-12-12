@@ -72,6 +72,12 @@ const egressDefaultResolveIntervalSeconds = "30"
 
 const egressIPSetName = "levelrail_egress"
 
+// The drop sets expire entries so a flood of junk destinations cannot fill them for good.
+const (
+	egressDeniedTTLEnv            = "LEVELRAIL_EGRESS_DENIED_TTL_SECONDS"
+	egressDefaultDeniedTTLSeconds = "3600"
+)
+
 // defaultEgressReadyBudget bounds how long waitEgressReady waits, after
 // starting a freshly (re)created sidecar, for egressReadyMarkerPath to
 // appear before giving up: a stuck sidecar must surface as
@@ -109,16 +115,53 @@ const egressBootScript = `set -e
 IPSET=` + egressIPSetName + `
 ipset create "$IPSET" hash:ip,port -exist
 ipset create "${IPSET}_tmp" hash:ip,port -exist
-ipset create ` + egressdeny.SetName + ` hash:ip,port counters maxelem 1024 -exist
+ipset create ` + egressdeny.SetName + ` hash:ip,port counters timeout "${` + egressDeniedTTLEnv + `:-` + egressDefaultDeniedTTLSeconds + `}" maxelem 1024 -exist
+
+# DNS may only reach the resolvers this container is configured with (127.0.0.11 passes through lo).
+NS4=""
+NS6=""
+for ns in $(awk '$1=="nameserver"{print $2}' /etc/resolv.conf 2>/dev/null); do
+  case "$ns" in
+    *:*) NS6="$NS6 ${ns%%%*}" ;;
+    *) NS4="$NS4 $ns" ;;
+  esac
+done
 
 iptables -F OUTPUT
 iptables -P OUTPUT DROP
 iptables -A OUTPUT -o lo -j ACCEPT
 iptables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-iptables -A OUTPUT -p udp --dport 53 -j ACCEPT
-iptables -A OUTPUT -p tcp --dport 53 -j ACCEPT
+for ns in $NS4; do
+  iptables -A OUTPUT -d "$ns" -p udp --dport 53 -j ACCEPT
+  iptables -A OUTPUT -d "$ns" -p tcp --dport 53 -j ACCEPT
+done
 iptables -A OUTPUT -m set --match-set "$IPSET" dst,dst -j ACCEPT
 iptables -A OUTPUT -j SET --add-set ` + egressdeny.SetName + ` dst,dst --exist
+
+# Global IPv6 address (scope 00) or a default route means v6 traffic could leave.
+has_global_v6() {
+  awk '$6!="lo" && $4=="00" {f=1} END{exit !f}' /proc/net/if_inet6 2>/dev/null && return 0
+  ip -6 route show default 2>/dev/null | grep -q . && return 0
+  return 1
+}
+
+# IPv6 has no allowlist (the set above is IPv4 only), so only loopback, replies and DNS pass.
+# Without an IPv6 filter table the script fails closed when the netns could still reach IPv6.
+if ip6tables -L OUTPUT >/dev/null 2>&1; then
+  ipset create ` + egressdeny.SetName6 + ` hash:ip,port family inet6 counters timeout "${` + egressDeniedTTLEnv + `:-` + egressDefaultDeniedTTLSeconds + `}" maxelem 1024 -exist
+  ip6tables -F OUTPUT
+  ip6tables -P OUTPUT DROP
+  ip6tables -A OUTPUT -o lo -j ACCEPT
+  ip6tables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+  for ns in $NS6; do
+    ip6tables -A OUTPUT -d "$ns" -p udp --dport 53 -j ACCEPT
+    ip6tables -A OUTPUT -d "$ns" -p tcp --dport 53 -j ACCEPT
+  done
+  ip6tables -A OUTPUT -j SET --add-set ` + egressdeny.SetName6 + ` dst,dst --exist
+elif has_global_v6; then
+  echo "egress: IPv6 is reachable but ip6tables is unusable, refusing to start" >&2
+  exit 1
+fi
 
 resolve_allowlist() {
   ipset flush "${IPSET}_tmp"

@@ -25,9 +25,7 @@ type AppBrokerList struct {
 // ListAppBrokers calls GET /api/v1/apps/{name}/credential-brokers.
 func (c *Client) ListAppBrokers(ctx context.Context, name string) (AppBrokerList, error) {
 	// ref: bc74052fd5ef
-	var out AppBrokerList
-	err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name)+"/credential-brokers", nil, &out)
-	return out, err
+	return getJSON[AppBrokerList](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/credential-brokers")
 }
 
 // SetAppBroker calls PUT /api/v1/apps/{name}/credential-brokers.

@@ -11,6 +11,7 @@ import (
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dockerguard"
+	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -29,12 +30,18 @@ func (s dockerGuardSink) RecordDecision(ctx context.Context, d dockerguard.Decis
 // exists, so every client below dials through it. Enforce-mode failures
 // stop the control plane rather than run it unguarded.
 func bootDockerGuard(ctx context.Context, logger *slog.Logger, db *store.DB) (dockerguard.Booted, error) {
+	// The brand is not loaded yet at this stage; without it no plugin egress bind is exempted.
+	egressName := ""
+	if br, err := loadBrand(); err == nil {
+		egressName = plugin.EgressSidecarName(br.ShortName)
+	}
 	b, err := dockerguard.Boot(ctx, dockerguard.BootConfig{
-		DataDir:         dataDirFromEnv(),
-		ResolveSymlinks: !dockerguard.RunningInContainer(),
-		ManagedRepoRoot: backup.ResolvedLocalRoot,
-		Sink:            dockerGuardSink{db: db},
-		Logger:          logger,
+		DataDir:          dataDirFromEnv(),
+		ResolveSymlinks:  !dockerguard.RunningInContainer(),
+		ManagedRepoRoot:  backup.ResolvedLocalRoot,
+		PluginEgressName: egressName,
+		Sink:             dockerGuardSink{db: db},
+		Logger:           logger,
 	})
 	if err != nil {
 		return dockerguard.Booted{}, fmt.Errorf("docker guard: %w", err)

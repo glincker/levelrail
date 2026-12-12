@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/egressdeny"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -513,5 +514,57 @@ func TestReconcileEgress_AppRestartSameID_Recreates(t *testing.T) {
 				t.Errorf("removeCalls = %d, want %d", rt.removeCalls, tc.wantRemoves)
 			}
 		})
+	}
+}
+
+func TestEgressBootScriptFiltersIPv6(t *testing.T) {
+	for _, want := range []string{
+		"ip6tables -P OUTPUT DROP",
+		"ip6tables -A OUTPUT -o lo -j ACCEPT",
+		"ip6tables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
+		"ip6tables -A OUTPUT -j SET --add-set " + egressdeny.SetName6,
+		"ipset create " + egressdeny.SetName6 + " hash:ip,port family inet6",
+		"elif has_global_v6",
+		"exit 1",
+	} {
+		if !strings.Contains(egressBootScript, want) {
+			t.Errorf("boot script lacks %q", want)
+		}
+	}
+	// No IPv6 address may ever be allowed: the allowlist set is IPv4 only.
+	if strings.Contains(egressBootScript, "ip6tables -A OUTPUT -m set") {
+		t.Error("boot script must not allow IPv6 destinations through the IPv4 allowlist set")
+	}
+	// The IPv6 set is created only after the IPv4 DROP policy is installed.
+	if strings.Index(egressBootScript, "ipset create "+egressdeny.SetName6) < strings.Index(egressBootScript, "iptables -P OUTPUT DROP") {
+		t.Error("IPv6 set must be created after the IPv4 DROP policy")
+	}
+}
+
+func TestEgressBootScriptLimitsDNSToResolvers(t *testing.T) {
+	for _, bad := range []string{
+		"iptables -A OUTPUT -p udp --dport 53 -j ACCEPT",
+		"iptables -A OUTPUT -p tcp --dport 53 -j ACCEPT",
+		"ip6tables -A OUTPUT -p udp --dport 53 -j ACCEPT",
+		"ip6tables -A OUTPUT -p tcp --dport 53 -j ACCEPT",
+	} {
+		if strings.Contains(egressBootScript, bad) {
+			t.Errorf("DNS must not be open to any destination: %q", bad)
+		}
+	}
+	for _, want := range []string{
+		"/etc/resolv.conf",
+		`iptables -A OUTPUT -d "$ns" -p udp --dport 53 -j ACCEPT`,
+		`ip6tables -A OUTPUT -d "$ns" -p tcp --dport 53 -j ACCEPT`,
+	} {
+		if !strings.Contains(egressBootScript, want) {
+			t.Errorf("boot script lacks %q", want)
+		}
+	}
+}
+
+func TestEgressBootScriptDropSetsExpire(t *testing.T) {
+	if strings.Count(egressBootScript, "counters timeout") != 2 {
+		t.Error("both drop sets need a timeout")
 	}
 }

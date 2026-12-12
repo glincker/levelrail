@@ -947,6 +947,7 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/credential-brokers | AbilityWriteSensitive | handleSetAppBroker |
 | DELETE | /api/v1/apps/{name}/credential-brokers/{route} | AbilityWriteSensitive | handleDeleteAppBroker |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
+| GET | /api/v1/apps/{name}/restore-proof | AbilityRead | handleAppRestoreProof |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

@@ -45,6 +45,8 @@ type Policy struct {
 	DataDir string
 	// ManagedRepoRoot returns the local backup root; nil allows no managed repository.
 	ManagedRepoRoot func() string
+	// PluginEgressName is the only container allowed to bind the plugin egress directory.
+	PluginEgressName string
 }
 
 // PolicyFromHardening builds the default policy from the hardening profile

@@ -218,6 +218,7 @@ var Operations = map[string]Operation{
 	"handleAppListeningPorts":                  {Method: "GET", Path: "/api/v1/apps/{name}/listening-ports", HasBody: false, Stream: false},
 	"handleAppResourceRecommendation":          {Method: "GET", Path: "/api/v1/apps/{name}/resource-recommendation", HasBody: false, Stream: false},
 	"handleAppResourceUsage":                   {Method: "GET", Path: "/api/v1/apps/resource-usage", HasBody: false, Stream: false},
+	"handleAppRestoreProof":                    {Method: "GET", Path: "/api/v1/apps/{name}/restore-proof", HasBody: false, Stream: false},
 	"handleAppRestoreToNode":                   {Method: "POST", Path: "/api/v1/apps/{name}/restore-to-node", HasBody: true, Stream: false},
 	"handleAppSleepHistory":                    {Method: "GET", Path: "/api/v1/apps/{name}/sleep/history", HasBody: false, Stream: false},
 	"handleAppSpendDryRun":                     {Method: "POST", Path: "/api/v1/apps/{name}/budget/dry-run", HasBody: true, Stream: false},

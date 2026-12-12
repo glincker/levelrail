@@ -59,6 +59,12 @@ A failed drill fires the platform-wide `restore_drill_failed` alert rule. Create
 
 While any resource is failing, the drill history card shows a **Fix the failing restore drill** action. It re-checks the latest drill of every resource and, from the first failure's error, says which of these it is: rejected credentials (update the access key on the backup target), an unreachable destination (check the endpoint and use **Test connection**), a full host disk (use **Clean up unused Docker data**), a missing or damaged object (take a new backup), or something else (open the failed drill for its stage and error). **Re-check** clears it once the next drill passes. The same fix is listed by `levelrail-cli fixes list --subject backup`.
 
+## Prove one app's restore
+
+`levelrail-cli apps drill <app>` runs a restore drill for every volume and database the app owns, one after another, on each resource's newest succeeded backup. It exits `0` when every drill passes and `1` when any fails or has no backup to drill. `--timeout` (default 30 minutes) caps the wait, and `--json` prints `{app, passed, resources, proof}`.
+
+`GET /api/v1/apps/{name}/restore-proof` and the **Last proven restore** card on the app overview report the result as one of `proven`, `stale` (the last pass is older than the drill interval), `failing` (the newest drill failed) or `never`, with `N of N resources` proven. The card has a **Run drill** button for admins. To refuse deploys of an app that has no recent proof, turn on the `require_proven_restore` rule in [Deploy policies](/deploy-policies).
+
 ## Read backup health
 
 The **Backups** page groups every backed up database and app volume by app:

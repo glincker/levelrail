@@ -146,7 +146,9 @@
       "checkAgain": "Erneut prüfen",
       "chartLabel": "Erlaubte und blockierte Abfragen im Zeitverlauf",
       "columns": {
-        "time": "Zeit"
+        "time": "Zeit",
+        "destination": "Ziel",
+        "count": "Anzahl"
       },
       "window": "Neueste gespeicherte Abfragen, {{hours}} Std. aufbewahrt.",
       "empty": {
@@ -162,7 +164,10 @@
           "title": "Nichts würde blockiert",
           "body": "Jede gespeicherte Abfrage steht auf der Zulassungsliste."
         }
-      }
+      },
+      "deniedCount": "Abgewiesene Verbindungen: {{total}}",
+      "deniedHint": "Nach Zieladresse verworfen, unabhängig davon, wie die App Namen auflöst.",
+      "deniedTitle": "Abgewiesene Verbindungen"
     }
   },
   "serviceMap": {

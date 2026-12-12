@@ -9,6 +9,7 @@ import { BuildQueueBanner } from '../../../components/buildQueue/BuildQueueBanne
 import { OverviewPage } from '../../../components/overview/OverviewPage'
 import { SleepOverviewRow } from '../../../components/sleep/SleepOverviewRow'
 import { AppEdgeCard } from '../../../components/apps/AppEdgeCard'
+import { RestoreProofCard } from '../../../components/apps/RestoreProofCard'
 import { ManagedByStackPanel } from '../../../components/apps/ManagedByStackPanel'
 import { AppHelpersCard } from '../../../components/apps/AppHelpersCard'
 import { OomHintCard } from '../../../components/apps/OomHintCard'
@@ -78,6 +79,7 @@ function OverviewSection() {
       <OverviewPage app={app} conditions={conditions} attempts={attempts} />
       <AppActionsCard appName={name} />
       <AppEdgeCard appName={name} />
+      <RestoreProofCard appName={name} />
       <Suspense fallback={null}>
         <AppResourceTree app={app} conditions={conditions} />
         <NextStatusCard app={app} />

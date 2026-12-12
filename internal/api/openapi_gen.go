@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2820 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2821 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -520,6 +520,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/restart-schedule", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppRestartSchedule", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/restart-schedule", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppRestartSchedule", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/restarts", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppRestarts", Description: "Lists when the app's container restarted, its exit code and whether it ran out of memory."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/restore-proof", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppRestoreProof", Description: "Restore proof of one app: newest passed restore drill of each volume and database."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/restore-to-node", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppRestoreToNode", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/resume", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleResumeApp", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/revert", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRevertApp", Description: ""},

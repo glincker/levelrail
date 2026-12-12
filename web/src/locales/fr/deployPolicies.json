@@ -81,6 +81,11 @@
       "title": "Exiger une sauvegarde récente",
       "hint": "Les apps avec un volume ou une base de données rattachée ont besoin d'une sauvegarde réussie dans la fenêtre. Laissez les heures vides pour la valeur du serveur.",
       "placeholder": "24"
+    },
+    "require_proven_restore": {
+      "title": "Exiger une restauration prouvée",
+      "hint": "Les apps avec un volume ou une base de données attachée doivent avoir réussi un test de restauration dans la fenêtre. Laissez les heures vides pour utiliser la valeur du serveur.",
+      "placeholder": "168"
     }
   },
   "save": "Enregistrer la politique",

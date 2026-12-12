@@ -11,6 +11,7 @@ Usage:
   levelrail-cli apps create [flags]         create an app (existing image, git build, --file, or --interactive)
   levelrail-cli apps list [flags]             list apps
   levelrail-cli apps get <name> [flags]       show one app
+  levelrail-cli apps drill <app> [flags]      restore the newest backup of every volume and database into a scratch copy and check it
   levelrail-cli apps validate-spec <app> --file PATH|- [flags]   check an app.yaml on the server without deploying
   levelrail-cli apps listening-ports <app> [flags]   show which ports the running container listens on
   levelrail-cli apps next-advisor <app> [flags]   check a Next.js app's saved config and list what to fix

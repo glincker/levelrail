@@ -56,11 +56,23 @@ export interface EgressLogRecord {
   seen_at: string
 }
 
+// Mirrors internal/store's EgressDenial: a destination the egress sidecar dropped.
+export interface EgressDenial {
+  host: string
+  port: number
+  proto: string
+  verdict: string
+  count: number
+  first_seen: string
+  last_seen: string
+}
+
 export interface EgressLog {
   app: string
   retention_hours: number
   message?: string
   records: EgressLogRecord[]
+  denied?: EgressDenial[]
 }
 
 export function useAppEgressLog(appName: string) {

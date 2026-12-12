@@ -19,6 +19,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, appsUsage(prog))
 		return exitOK
+	case "drill":
+		return runAppsDrill(prog, args[1:], stdout, stderr, lookupEnv)
 	case "create":
 		return runAppsCreate(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "list":
@@ -392,6 +394,7 @@ func appsUsage(prog string) string {
   %[1]s apps create [flags]         create an app (existing image, git build, --file, or --interactive)
   %[1]s apps list [flags]             list apps
   %[1]s apps get <name> [flags]       show one app
+  %[1]s apps drill <app> [flags]      restore the newest backup of every volume and database into a scratch copy and check it
   %[1]s apps validate-spec <app> --file PATH|- [flags]   check an app.yaml on the server without deploying
   %[1]s apps listening-ports <app> [flags]   show which ports the running container listens on
   %[1]s apps next-advisor <app> [flags]   check a Next.js app's saved config and list what to fix

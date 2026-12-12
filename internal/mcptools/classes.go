@@ -98,6 +98,7 @@ var toolTable = map[string]Meta{
 	"traffic_summary":                       {clsR, "domains", 0},
 	"backups_health":                        {clsR, "backups", 0},
 	"list_backup_drills":                    {clsR, "backups", unt},
+	"get_restore_proof":                     {clsR, "backups", 0},
 	"get_upgrade_readiness":                 {clsR, "system", unt},
 	"get_template_upgrade_plan":             {clsR, "apps", 0},
 	"list_node_moves":                       {clsR, "nodes", unt},

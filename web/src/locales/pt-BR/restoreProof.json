@@ -1,0 +1,19 @@
+{
+  "title": "Última restauração comprovada",
+  "state": {
+    "proven": "Comprovada",
+    "stale": "Desatualizada",
+    "failing": "Falhando",
+    "never": "Não comprovada",
+    "none": "Sem dados"
+  },
+  "kind": {
+    "volume": "Volume",
+    "database": "Banco de dados"
+  },
+  "run": "Executar simulação",
+  "started": "{{count}} simulação(ões) de restauração iniciada(s). Os resultados aparecem aqui.",
+  "startFailed": "Não foi possível iniciar a simulação de restauração.",
+  "summary": "Última restauração comprovada: {{date}}, {{proven}} de {{total}} recursos.",
+  "summaryNone": "Ainda sem prova completa, {{proven}} de {{total}} recursos comprovados."
+}

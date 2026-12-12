@@ -1,0 +1,19 @@
+{
+  "title": "Dernière restauration prouvée",
+  "state": {
+    "proven": "Prouvée",
+    "stale": "Périmée",
+    "failing": "En échec",
+    "never": "Non prouvée",
+    "none": "Aucune donnée"
+  },
+  "kind": {
+    "volume": "Volume",
+    "database": "Base de données"
+  },
+  "run": "Lancer un test",
+  "started": "{{count}} test(s) de restauration lancé(s). Les résultats s'affichent ici.",
+  "startFailed": "Impossible de lancer le test de restauration.",
+  "summary": "Dernière restauration prouvée : {{date}}, {{proven}} ressources sur {{total}}.",
+  "summaryNone": "Pas encore de preuve complète, {{proven}} ressources sur {{total}} prouvées."
+}

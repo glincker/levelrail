@@ -83,7 +83,10 @@ func (m *Manager) pluginsNetwork() string { return m.cfg.Namespace + "-plugins" 
 
 func (m *Manager) egressNetwork() string { return m.cfg.Namespace + "-plugin-egress" }
 
-func (m *Manager) egressName() string { return m.cfg.Namespace + "-egress-proxy" }
+func (m *Manager) egressName() string { return EgressSidecarName(m.cfg.Namespace) }
+
+// EgressSidecarName is the proxy container's name, which the Docker guard needs to scope its bind exemption.
+func EgressSidecarName(namespace string) string { return namespace + "-egress-proxy" }
 
 func (m *Manager) egressDir() string { return filepath.Join(m.cfg.DataDir, "plugins", ".egress") }
 
