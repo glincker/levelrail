@@ -163,7 +163,7 @@ func (rt *Router) servingReplica(ctx context.Context, runtime docker.Runtime, ap
 	var best *servingReplica
 	var bestCreated time.Time
 	for _, c := range list {
-		if c.Name == skip || !c.Running || strings.HasSuffix(c.Name, "-egress") || extraReplicaName.MatchString(c.Name) {
+		if c.Name == skip || !c.Running || strings.HasSuffix(c.Name, "-egress") || strings.HasSuffix(c.Name, "-broker") || extraReplicaName.MatchString(c.Name) {
 			continue
 		}
 		if owner, ok := application.ParseContainerName(c.Name); !ok || owner != app {

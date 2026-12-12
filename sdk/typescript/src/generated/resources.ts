@@ -385,6 +385,8 @@ export function createResources(op: Bind) {
       deleteAppBinding: op("handleDeleteAppBinding"),
       /** Deletes by opaque id, since branch names may contain '/'. Requires `write`. DELETE /api/v1/apps/{name}/branch-env/{id} */
       deleteAppBranchEnv: op("handleDeleteAppBranchEnv"),
+      /** Removes one credential broker route, restoring plain behavior for that upstream. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/credential-brokers/{route} */
+      deleteAppBroker: op("handleDeleteAppBroker"),
       /** Idempotent: removing an already-removed connection is not an error. Requires `write`. DELETE /api/v1/apps/{name}/connections/{env_var} */
       deleteAppConnection: op("handleDeleteAppConnection"),
       /** Delete App Context Requires `write`. DELETE /api/v1/apps/{name}/contexts */
@@ -839,6 +841,8 @@ export function createResources(op: Bind) {
       listAppBindings: op("handleListAppBindings"),
       /** Branch-scoped env var overrides (apps_branch_env.go): a narrower, pattern-matched sibling of PUT/DELETE ...... Requires `read`. GET /api/v1/apps/{name}/branch-env */
       listAppBranchEnv: op("handleListAppBranchEnv"),
+      /** Credential broker routes: AbilityWriteSensitive, they decide which upstream receives a stored secret. Requires `read`. GET /api/v1/apps/{name}/credential-brokers */
+      listAppBrokers: op("handleListAppBrokers"),
       /** List App Buckets Requires `read`. GET /api/v1/apps/{name}/buckets */
       listAppBuckets: op("handleListAppBuckets"),
       /** Multi-connection app-to-database (apps_connections.go): the DatabaseEnv-map-backed sibling of PUT/DELETE ..... Requires `read`. GET /api/v1/apps/{name}/connections */
@@ -1219,6 +1223,8 @@ export function createResources(op: Bind) {
       setAppAutoHost: op("handleSetAppAutoHost"),
       /** Branch-scoped env wins over the app's own env and unscoped preview overrides, and applies only when a previ... Requires `write:sensitive`. POST /api/v1/apps/{name}/branch-env */
       setAppBranchEnv: op("handleSetAppBranchEnv"),
+      /** Adds or replaces one credential broker route after the upstream and header pass the decider. Requires `write:sensitive`. PUT /api/v1/apps/{name}/credential-brokers */
+      setAppBroker: op("handleSetAppBroker"),
       /** An app's CPU and memory cap decides how much of the host its builds can take, so root only. Requires `root`. PUT /api/v1/apps/{name}/build-limits */
       setAppBuildLimits: op("handleSetAppBuildLimits"),
       /** Choosing where an app builds changes where its source and secrets are read, so deploy rights on the app. Requires `deploy`. PUT /api/v1/apps/{name}/build-runner */

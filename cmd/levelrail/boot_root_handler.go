@@ -165,6 +165,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithContainerLister(client),
 		api.WithDockerDiskUsager(client),
 		api.WithDockerPruner(client),
+		api.WithAppBrokers(db),
 		api.WithOrphanedVolumeManager(client),
 		api.WithOrphanedContainerManager(client),
 		api.WithRegistryAuthTester(client),

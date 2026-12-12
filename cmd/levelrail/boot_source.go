@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/glincker/levelrail/internal/version"
 	"log/slog"
 	"os"
 	"sync"
@@ -433,6 +434,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithDatabaseAttachments(deps.db),
 		application.WithModelAttachments(deps.db, newModelHostResolver().BaseURL),
 		application.WithAppEmailEnv(appEmailEnv(deps)),
+		application.WithCredentialBroker(deps.db, brokerSettingsFor(deps)),
 		application.WithDatabaseScope(deps.db),
 		application.WithVaultSettings(deps.db),
 		application.WithSecretSources(currentSecretSources),
@@ -1012,5 +1014,20 @@ func startAfterResolver(deps dynamicSourceDeps) application.StartAfterResolver {
 		DatabaseController: func(name string) string { return "database/" + name },
 		DatabaseContainer:  database.ContainerName,
 		Expand:             store.ExpandStartRefs,
+	}
+}
+
+// brokerSettingsFor reads the broker image and port live; an empty image falls back to this build's own image.
+func brokerSettingsFor(deps dynamicSourceDeps) application.BrokerSettings {
+	return func(ctx context.Context) (string, int) {
+		image, port := "", 18400
+		if s := deps.settingsService(); s != nil {
+			image = s.String(ctx, runtimesettings.KeyEgressBrokerImage)
+			port = s.Int(ctx, runtimesettings.KeyEgressBrokerPort)
+		}
+		if image == "" {
+			image = "ghcr.io/glincker/levelrail:" + version.ImageTag(version.Version)
+		}
+		return image, port
 	}
 }

@@ -224,6 +224,7 @@ type Router struct {
 	// peerUploads shares per peer quota use between uploads; peerHTTP overrides the pairing client in tests.
 	peerUploads          *peerbackup.Tracker
 	peerHTTP             func() (*http.Client, error)
+	appBrokers           AppBrokerStore                      // nil is valid: broker routes return 501
 	secrets              SecretSetter                        // nil is valid: a control plane with no master key configured serves everything except secret-setting
 	compliance           *compliance.Service                 // nil until SetCompliance: compliance routes answer 501
 	rotation             atomic.Pointer[secretRotationState] // nil until SetSecretRotation: rotation policy endpoints answer 501

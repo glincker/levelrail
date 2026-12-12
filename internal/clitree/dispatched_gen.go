@@ -108,6 +108,7 @@ var DispatchedVerbs = []string{
 	"branches",
 	"branding",
 	"broadcasts",
+	"broker",
 	"buckets",
 	"budget",
 	"budgets",

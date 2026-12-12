@@ -301,7 +301,7 @@ func (c *Controller) reconcileEgressWith(ctx context.Context, existing []docker.
 	allApplied := true
 	var pending []string
 	for _, target := range targets {
-		applied, err := c.ensureEgressSidecar(ctx, target, existingByName[egressSidecarName(target)], desired.Egress)
+		applied, err := c.ensureEgressSidecar(ctx, target, existingByName[egressSidecarName(target)], c.withBrokerHosts(ctx, desired.Egress))
 		if err != nil && firstErr == nil {
 			firstErr = err
 		}
