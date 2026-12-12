@@ -138,12 +138,12 @@ func TestCommandTree_MatchesDispatchSwitches(t *testing.T) {
 
 	for name := range dispatched {
 		if !tree[name] {
-			t.Errorf("command %q is dispatched in source (switch args[0]) but missing from clitree.Tree: add `%q: nil,` (or its Subs) to internal/clitree/tree.go, nothing else lists it", name, name)
+			t.Errorf("command %q is dispatched in source (switch args[0]) but missing from clitree.Tree: add `%q: nil,` (or its Subs) to internal/clitree/tree.go, nothing else lists it. Then run: go test ./cmd/levelrail-cli -run TestCommandTree_MatchesDispatchSwitches", name, name)
 		}
 	}
 	for name := range tree {
 		if !dispatched[name] {
-			t.Errorf("command %q is listed in cliCommandTree but no dispatch switch in source has a matching case anymore", name)
+			t.Errorf("command %q is listed in cliCommandTree but no dispatch switch in source has a matching case anymore. Fix: remove it from internal/clitree/tree.go, then run: go test ./cmd/levelrail-cli -run TestCommandTree_MatchesDispatchSwitches", name)
 		}
 	}
 }

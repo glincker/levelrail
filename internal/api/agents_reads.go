@@ -54,6 +54,8 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/git-connections/{id}/branches",
 	"GET /api/v1/git-providers",
 	"GET /api/v1/git/repos",
+	"GET /api/v1/git/repos/{owner}/{repo}/file",
+	"GET /api/v1/git/repos/{owner}/{repo}/tree",
 	"GET /api/v1/github-app/repos",
 	"GET /api/v1/github-app/repos/{owner}/{repo}/branches",
 	"GET /api/v1/iac/unmanaged",

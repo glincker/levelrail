@@ -64,6 +64,8 @@ sudo levelrail restore-db <data dir>/control-plane-backups/<backup file>
 sudo systemctl start levelrail
 ```
 
+Verified: the restore point and the pre migration snapshot were taken on a real test server during two upgrades on 2026-12-12. Not verified on a real host: the automatic restore after a failed verification (harness only) and a systemd restart with agent reconnection. See [Feature status](/feature-status).
+
 The upgrade prints the exact backup file name. `levelrail-cli upgrade` (no flags) also takes a backup, prints how to restore it and exits non-zero if the backup fails, unless you pass `--skip-backup`.
 
 ## Where it lives on the host

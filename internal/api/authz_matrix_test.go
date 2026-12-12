@@ -315,12 +315,12 @@ func TestAuthzMatrix_PublicAllowlistIsCurrent(t *testing.T) {
 	}
 	for k := range publicRoutes {
 		if !registered[k] {
-			t.Errorf("public allowlist entry %q is not a registered route, remove it", k)
+			t.Errorf("public allowlist entry %q is not a registered route. Fix: delete it from publicRoutes in internal/api/authz_matrix_test.go, then run: go test ./internal/api -run AuthzMatrix_PublicAllowlistIsCurrent", k)
 		}
 	}
 	for k := range readOnlyMayMutate {
 		if !registered[k] {
-			t.Errorf("readOnlyMayMutate entry %q is not a registered route, remove it", k)
+			t.Errorf("readOnlyMayMutate entry %q is not a registered route. Fix: delete it from readOnlyMayMutate in internal/api/authz_matrix_test.go, then run: go test ./internal/api -run AuthzMatrix_PublicAllowlistIsCurrent", k)
 		}
 	}
 }

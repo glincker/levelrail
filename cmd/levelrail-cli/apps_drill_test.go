@@ -50,3 +50,20 @@ func TestRun_AppsDrill_MissingApp(t *testing.T) {
 		t.Fatalf("exit = %d, want %d", got, exitUsage)
 	}
 }
+
+func TestRun_AppsDrill_LocalOnlyJSONIsConflictAndRealCommand(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"app":"web","state":"none","local_only":true,"resources":[]}`))
+	}))
+	t.Cleanup(srv.Close)
+	var out, errb strings.Builder
+	run("levelrail-cli-test", []string{"apps", "drill", "web", "--json", "--api-url", srv.URL}, &out, &errb, envMap())
+	all := out.String() + errb.String()
+	if strings.Contains(all, `"network"`) || strings.Contains(all, "could not reach") {
+		t.Errorf("local-only drill must not report network: %s", all)
+	}
+	if !strings.Contains(all, `"conflict"`) || !strings.Contains(all, "backup-targets create") || strings.Contains(all, "backups targets add") {
+		t.Errorf("want conflict code and the real command, got %s", all)
+	}
+}

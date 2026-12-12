@@ -12,6 +12,8 @@ import (
 const (
 	AgentActionDeploy = "deploy"
 	AgentActionDelete = "delete"
+	// AgentActionGitWrite is a commit or pull request written to a connected repository; it has no cap, only the hold.
+	AgentActionGitWrite = "git_write"
 )
 
 // AgentBudget is an agent's daily caps and today's use; a cap of 0 means no cap.

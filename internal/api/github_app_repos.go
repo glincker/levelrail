@@ -176,6 +176,12 @@ func (rt *Router) githubAppInstallationFor(ctx context.Context, ownerLogin strin
 // repository and to contents:read plus metadata:read, for cloning only.
 // Callers that list repos or manage the installation keep the broad token.
 func (rt *Router) mintGitHubAppCloneToken(ctx context.Context, owner, repo string) (string, error) {
+	return rt.mintGitHubAppRepoToken(ctx, owner, repo, cloneTokenPermissions)
+}
+
+// mintGitHubAppRepoToken mints an installation token limited to one
+// repository and the given permissions.
+func (rt *Router) mintGitHubAppRepoToken(ctx context.Context, owner, repo string, perms map[string]string) (string, error) {
 	instanceURL, appJWT, installationID, err := rt.githubAppInstallationFor(ctx, owner)
 	if err != nil {
 		return "", err
@@ -190,7 +196,7 @@ func (rt *Router) mintGitHubAppCloneToken(ctx context.Context, owner, repo strin
 		secretmask.Add(tok.Token)
 		return tok.Token, nil
 	}
-	body, err := json.Marshal(cloneTokenRequest{Repositories: []string{repo}, Permissions: cloneTokenPermissions})
+	body, err := json.Marshal(cloneTokenRequest{Repositories: []string{repo}, Permissions: perms})
 	if err != nil {
 		return "", fmt.Errorf("encode clone token request: %w", err)
 	}

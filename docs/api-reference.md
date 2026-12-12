@@ -947,6 +947,11 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/credential-brokers | AbilityWriteSensitive | handleSetAppBroker |
 | DELETE | /api/v1/apps/{name}/credential-brokers/{route} | AbilityWriteSensitive | handleDeleteAppBroker |
 | GET | /api/v1/apps/{name}/restore-proof | AbilityRead | handleAppRestoreProof |
+| GET | /api/v1/git/repos/{owner}/{repo}/file | AbilityReadSensitive | handleGitFileGet |
+| GET | /api/v1/git/repos/{owner}/{repo}/tree | AbilityReadSensitive | handleGitTree |
+| POST | /api/v1/git/repos/{owner}/{repo}/commits | AbilityWriteSensitive | handleGitCommit |
+| POST | /api/v1/git/repos/{owner}/{repo}/pulls | AbilityWriteSensitive | handleGitPullOpen |
+| GET | /api/v1/git/repos/{owner}/{repo}/author | AbilityReadSensitive | handleGitAuthor |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

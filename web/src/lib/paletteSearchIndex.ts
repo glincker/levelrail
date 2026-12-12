@@ -55,6 +55,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-templates': 'template catalog one click marketplace store apps deploy',
   'nav-variables': 'env shared secrets org project',
   'nav-sources': 'git github gitlab bitbucket provider',
+  'nav-git-writeback':
+    'git commit pull request pr edit file branch write back repo',
   'nav-tags': 'tag label group filter env organize apps',
   'nav-scanning': 'scan cve gate',
   'nav-bootstrap': 'cloud init',

@@ -39,8 +39,12 @@ func TestProjectPipelineSaveApplyAndGraph(t *testing.T) {
 	if rec := do(http.MethodGet, "/api/v1/projects/p1/pipelines", ""); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"name":"ci"`) {
 		t.Fatalf("list: %d %s", rec.Code, rec.Body.String())
 	}
-	if rec := do(http.MethodPost, "/api/v1/projects/p1/pipelines/ci/apply", `{"app":"other"}`); rec.Code != http.StatusNotFound {
-		t.Fatalf("apply to app outside project: %d", rec.Code)
+	if rec := do(http.MethodPost, "/api/v1/projects/p1/pipelines/ci/apply", `{"app":"other"}`); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "apps set-project other") {
+		t.Fatalf("apply to app outside project: %d %s", rec.Code, rec.Body.String())
+	}
+	missing := do(http.MethodPost, "/api/v1/projects/p1/pipelines/ci/apply", `{"app":"nope"}`)
+	if missing.Code != http.StatusNotFound || strings.Contains(missing.Body.String(), "set-project") {
+		t.Fatalf("missing app: %d %s", missing.Code, missing.Body.String())
 	}
 	if rec := do(http.MethodPost, "/api/v1/projects/p1/pipelines/ci/apply", `{"app":"web"}`); rec.Code != http.StatusOK {
 		t.Fatalf("apply: %d %s", rec.Code, rec.Body.String())

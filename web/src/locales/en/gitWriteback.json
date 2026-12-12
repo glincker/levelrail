@@ -1,0 +1,79 @@
+{
+  "title": "Git write-back",
+  "description": "Edit a file in a connected repository and commit it to a branch, with a pull request if you want one.",
+  "repo": {
+    "label": "Repository",
+    "change": "Change",
+    "pick": "Pick a repository"
+  },
+  "tree": {
+    "title": "Files",
+    "root": "Repository root",
+    "up": "Up one folder",
+    "empty": "This folder is empty.",
+    "loading": "Loading files",
+    "label": "Repository files",
+    "open": "Open {{name}}"
+  },
+  "file": {
+    "none": "Pick a file to edit.",
+    "notFound": "That file is no longer on this branch.",
+    "loadFailed": "The file could not be loaded.",
+    "loading": "Loading file",
+    "contentLabel": "File content",
+    "unchanged": "No changes yet.",
+    "changed": "Edited"
+  },
+  "form": {
+    "message": "Commit message",
+    "branch": "Branch",
+    "base": "Base branch",
+    "basePlaceholder": "Default branch",
+    "baseHint": "Leave empty to use the repository default.",
+    "prTitle": "Pull request title",
+    "author": "Commits as {{name}} <{{email}}>",
+    "limits": "Up to {{files}} files, {{bytes}} bytes each.",
+    "commitPr": "Commit and open PR",
+    "commitOnly": "Commit only",
+    "committing": "Committing"
+  },
+  "result": {
+    "title": "Committed to {{branch}}",
+    "commit": "View commit",
+    "pr": "Open pull request #{{number}}",
+    "another": "Edit another file"
+  },
+  "held": {
+    "title": "Waiting for approval",
+    "body": "An approver has to sign off before this commit lands. Nothing was written yet.",
+    "link": "Open approvals"
+  },
+  "needsApp": {
+    "title": "The GitHub App needs write access",
+    "body": "Commits and pull requests need contents and pull request write permission. Accept the permission update on GitHub, then try again.",
+    "settings": "Open GitHub App settings",
+    "docs": "Read the guide",
+    "deployKey": "A deploy key with write access also works instead of the App."
+  },
+  "refused": {
+    "title": "Commit refused",
+    "findings": "Possible credentials found",
+    "findingLine": "{{path}} line {{line}} ({{rule}})",
+    "findingsNote": "Matched values are never shown. Remove the secret and try again.",
+    "codes": {
+      "no_changes": "Nothing changed in the file.",
+      "too_many_files": "Too many files in one commit.",
+      "file_too_large": "The file is too large.",
+      "bad_path": "That path is not allowed.",
+      "duplicate_path": "The same path appears twice.",
+      "binary_content": "Binary content cannot be committed here.",
+      "bad_branch": "That branch name is not valid.",
+      "default_branch": "Commits to the default branch are not allowed. Use a new branch.",
+      "no_message": "A commit message is required.",
+      "secret_found": "A credential was found in the file."
+    }
+  },
+  "error": {
+    "title": "Could not complete the request"
+  }
+}

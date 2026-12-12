@@ -820,6 +820,7 @@ type Router struct {
 	takeover                     takeoverService          // port takeover test seams, zero value is ready
 	githubAppSecrets             GitHubAppSecrets         // nil is valid: every github-app route that needs it (register/start, callback, installed, repos, branches) returns 501, same shape as backupSecrets above
 	githubAppClient              GitHubAppClient          // always set (NewRouter defaults it to a real *githubapp.Client, which needs no configuration to construct), overridable in this package's own tests the same way fetch is
+	gitWriteback                 gitWritebackConnector    // nil means the connected GitHub App; tests inject a fake provider
 	githubAppState               *pendingState            // always set (NewRouter constructs one unconditionally); purely in-memory bookkeeping, see pendingState's own doc comment
 	githubAppManifestConfig      githubapp.ManifestConfig // always set, defaulted to githubapp.DefaultManifestConfig() in NewRouter, overridable via WithGitHubAppManifestConfig: the permissions/events a fresh App registration requests
 	gitConns                     GitConnectionsStore      // always set: GitLab, Bitbucket and Gitea connections, many per provider

@@ -6,6 +6,13 @@ func Toggleable(f Feature) bool {
 	return f == ResourceAdvisor || f == AIChat || f == CLIConsole || f == MobileAPI || f == SAMLSCIM || f == GitPush || f == Canvas || f == TrafficAnalytics || f == MacOSAgent || f == MCPHTTP || f == DynamoDB || f == Mail
 }
 
+// defaultOn lists live toggles that are on until Settings switches them off.
+// Empty today: a feature joins it only after its proof is recorded.
+var defaultOn = map[Feature]bool{}
+
+// DefaultOn reports whether f is on until a Settings choice says otherwise.
+func DefaultOn(f Feature) bool { return defaultOn[f] && Toggleable(f) }
+
 // ToggleableList returns every feature Settings may switch, sorted.
 func ToggleableList() []Feature {
 	out := []Feature{}
@@ -36,6 +43,7 @@ func SetRuntime(f Feature, on bool) {
 	defer mu.Unlock()
 	dropEnvDefault(f)
 	desired[f] = on
+	chosen[f] = true
 	if Toggleable(f) {
 		runtime[f] = on
 	}
@@ -48,6 +56,7 @@ func ApplyAtBoot(f Feature, on bool) {
 	defer mu.Unlock()
 	dropEnvDefault(f)
 	desired[f] = on
+	chosen[f] = true
 	runtime[f] = on
 }
 
@@ -77,6 +86,7 @@ func ApplyRemote(on map[Feature]bool) {
 	defer mu.Unlock()
 	for _, f := range All() {
 		dropEnvDefault(f)
+		chosen[f] = true
 		runtime[f] = on[f]
 	}
 }

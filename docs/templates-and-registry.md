@@ -1,6 +1,5 @@
 ---
 title: "Service template catalog"
-tag: "Beta"
 description: Deploy ready-made services from the built-in template catalog, save your own apps as templates, and see how templates, Compose and static sites relate.
 "og:url": "https://docs.levelrail.com/templates-and-registry"
 ---
@@ -8,6 +7,8 @@ description: Deploy ready-made services from the built-in template catalog, save
 A template is a curated Docker Compose file for a well-known service (n8n, Gatus, a Postgres-backed app, a local LLM runtime). Deploying one fills in a Compose body for you and sends it through the same endpoint as `levelrail-cli apps deploy-compose`. There is no separate template deploy path, so a template-deployed app behaves like any other Compose app.
 
 Some templates also come with an install manifest: a short list of settings (generated secrets, values with defaults, required values) and the services you can put behind a domain. Their template page shows an **Install** form, and `levelrail-cli templates install <id>` does the same from the CLI. See [Compose apps](/compose-apps#templates).
+
+**What is verified.** Catalog entries are shape tested, a live fleet of 16 templates deploys in CI, and on 2026-12-12 the OpenClaw and Hermes templates ran on a real test server. Most other entries have no recorded real-engine pass yet and the catalog marks those as preview. See [Feature status](/feature-status) for the evidence.
 
 This page covers how to deploy templates, how `$SERVICE_...` variables work, and how to save your own apps as templates. To see what is in the catalog, read the [template catalog](/template-catalog). The seven multi-service wiring examples are described in [Starter kit templates](/templates).
 

@@ -62,6 +62,12 @@ var agentDeployRoutes = []string{
 	"POST /api/v1/apps/{name}/promote",
 }
 
+// agentGitWriteRoutes write to a connected repository.
+var agentGitWriteRoutes = []string{
+	"POST /api/v1/git/repos/{owner}/{repo}/commits",
+	"POST /api/v1/git/repos/{owner}/{repo}/pulls",
+}
+
 func agentBudgetDay(now time.Time) string { return now.UTC().Format("2006-01-02") }
 
 func agentActionKind(req agentRequest) string {
@@ -71,6 +77,8 @@ func agentActionKind(req agentRequest) string {
 		return store.AgentActionDelete
 	case slices.Contains(agentDeployRoutes, req.Pattern):
 		return store.AgentActionDeploy
+	case slices.Contains(agentGitWriteRoutes, req.Pattern):
+		return store.AgentActionGitWrite
 	}
 	return ""
 }
@@ -93,6 +101,13 @@ func (rt *Router) agentBudgetRefusal(ctx context.Context, rec *store.APIToken, r
 	b, err := budgets.GetAgentBudget(ctx, rec.AgentID, day)
 	if err != nil {
 		return agentBudgetVerdict{}, fmt.Errorf("api: read agent budget: %w", err)
+	}
+	if kind == store.AgentActionGitWrite {
+		// Repository writes are not counted: an agent set to hold parks every one for a human.
+		if b.OnExceed == store.AgentOnExceedHold && rt.deployApprovals != nil {
+			return rt.holdOrRelease(ctx, rec, req, r, kind, 0)
+		}
+		return agentBudgetVerdict{}, nil
 	}
 	limit := b.MaxDeploysPerDay
 	if kind == store.AgentActionDelete {
@@ -174,7 +189,7 @@ func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req ag
 		RequestedByType: store.PrincipalTypeToken, RequestedBy: rec.ID, RequestedByName: rec.Name,
 		RequesterUserID: human, RequesterRecorded: true,
 		CreatedAt: store.FormatAuditTime(t), ExpiresAt: store.FormatAuditTime(t.Add(rt.effectiveDeployApprovalTTL())),
-		Reason:      fmt.Sprintf("over the daily cap of %d %ss", limit, kind),
+		Reason:      heldReason(kind, limit),
 		HeldAgentID: rec.AgentID, HeldMethod: req.Method, HeldPath: req.Path, HeldRequestHash: hash,
 	}
 	if err := rt.deployApprovals.SaveDeployApproval(ctx, a); err != nil {
@@ -187,6 +202,13 @@ func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req ag
 	rt.notifyApprovalRequested(ctx, a)
 	rt.auditSystemEvent(ctx, "agent:"+rec.AgentName, "agent.action.held", fmt.Sprintf("%s %s held as %s", req.Method, req.Path, id))
 	return agentBudgetVerdict{Held: &a}, nil
+}
+
+func heldReason(kind string, limit int) string {
+	if kind == store.AgentActionGitWrite {
+		return "this agent writes to a repository only after a person approves"
+	}
+	return fmt.Sprintf("over the daily cap of %d %ss", limit, kind)
 }
 
 // countReleasedAgentAction books a released action against today's usage and audits it with its approval id.

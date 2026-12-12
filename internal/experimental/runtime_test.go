@@ -84,3 +84,31 @@ func TestPendingForStartupWiredFeature(t *testing.T) {
 		t.Fatal("live features apply at once")
 	}
 }
+
+func TestDefaultOnSwitchableOff(t *testing.T) {
+	defaultOn[ResourceAdvisor] = true
+	defer delete(defaultOn, ResourceAdvisor)
+	t.Setenv(EnvVar, "")
+	Reset()
+	defer Reset()
+	if !Enabled(ResourceAdvisor) {
+		t.Fatal("default on feature should be on with no choice")
+	}
+	SetRuntime(ResourceAdvisor, false)
+	if Enabled(ResourceAdvisor) {
+		t.Fatal("a Settings off choice must win over the default")
+	}
+	SetRuntime(ResourceAdvisor, true)
+	if !Enabled(ResourceAdvisor) {
+		t.Fatal("switching back on must work")
+	}
+	if Enabled(IaC) {
+		t.Fatal("a feature outside defaultOn stays off")
+	}
+	defaultOn[IaC] = true
+	defer delete(defaultOn, IaC)
+	Reset()
+	if Enabled(IaC) {
+		t.Fatal("a non toggleable feature is never default on")
+	}
+}

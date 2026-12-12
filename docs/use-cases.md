@@ -168,7 +168,7 @@ avoids.
   Vercel's own AI integrations feel limited. The same HTTP API surface is
   exposed to AI agents, and AI is never in the reconcile path
   ([comparison.md](/comparison#where-levelrail-differs), labeled beta,
-  259 tools in on-demand toolsets, in
+  271 tools in on-demand toolsets, in
   [feature-status.md](/feature-status#ai-assistant-mcp-server-and-in-app-chat)).
 
 ### What should I verify before relying on it?

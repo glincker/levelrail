@@ -44,5 +44,18 @@ export default defineConfig({
     // Testing Library default on a loaded 4-core runner.
     testTimeout: asyncTimeoutMs * 5,
     env: { TEST_ASYNC_TIMEOUT_MS: String(asyncTimeoutMs) },
+    // Opt in with --coverage; needs @vitest/coverage-v8 matching the vitest version.
+    // json-summary feeds scripts, lcov feeds Codecov and editors.
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'json-summary', 'lcov'],
+      reportsDirectory: process.env.VITEST_COVERAGE_DIR ?? './coverage',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'src/test/**',
+        'src/routeTree.gen.ts',
+      ],
+    },
   },
 })

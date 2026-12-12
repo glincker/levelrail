@@ -342,11 +342,11 @@ func TestRESTMutatingRoutesAreAudited(t *testing.T) {
 	sort.Strings(stale)
 	if len(unaudited) > 0 {
 		t.Errorf("mutating routes that are not audited and not exempt:\n  %s\nGate each with rt.requireAbility* at a non-read ability, call recordAudit in the handler, "+
-			"or add the exact key to restExemptions in rest_route_audit_test.go with a reason.",
+			"or add the exact key to restExemptions in rest_route_audit_test.go with a reason. Re-run: go test ./internal/api -run TestRESTMutatingRoutesAreAudited",
 			strings.Join(unaudited, "\n  "))
 	}
 	if len(stale) > 0 {
-		t.Errorf("exemption entries match no route (remove them):\n  %s", strings.Join(stale, "\n  "))
+		t.Errorf("exemption entries match no route. Fix: remove them from restExemptions in rest_route_audit_test.go, then run: go test ./internal/api -run TestRESTMutatingRoutesAreAudited\n  %s", strings.Join(stale, "\n  "))
 	}
 	for k, r := range restExemptions {
 		if strings.TrimSpace(r) == "" {

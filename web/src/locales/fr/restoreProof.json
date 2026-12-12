@@ -17,5 +17,5 @@
   "startFailed": "Impossible de lancer le test de restauration.",
   "summary": "Dernière restauration prouvée : {{date}}, {{proven}} ressources sur {{total}}.",
   "summaryNone": "Pas encore de preuve complète, {{proven}} ressources sur {{total}} prouvées.",
-  "localOnly": "Les tests de restauration demandent une cible de sauvegarde distante. Ajoutez-en une avec `levelrail-cli backups targets add --type r2 --name offsite ...`."
+  "localOnly": "Les tests de restauration demandent une cible de sauvegarde distante. Ajoutez-en une avec `levelrail-cli backup-targets create --provider r2 --name offsite ...`."
 }

@@ -24,9 +24,9 @@ const charsPerToken = 4
 // Override one with APP_MCP_TOKEN_BUDGET_<MODE>, where MODE is upper case with
 // dashes as underscores (e.g. READ_ONLY).
 var modeTokenBudgets = map[Mode]int{
-	ModeReadOnly: 46500,
-	ModeStandard: 59450,
-	ModeFull:     64600,
+	ModeReadOnly: 46950,
+	ModeStandard: 60400,
+	ModeFull:     65500,
 }
 
 // compactTokenBudgets are the ceilings for the listing levelrail-mcp serves
@@ -34,8 +34,8 @@ var modeTokenBudgets = map[Mode]int{
 // APP_MCP_TOKEN_BUDGET_COMPACT_<MODE>.
 var compactTokenBudgets = map[Mode]int{
 	ModeReadOnly: 24550,
-	ModeStandard: 31250,
-	ModeFull:     34100,
+	ModeStandard: 31800,
+	ModeFull:     34150,
 }
 
 func budgetEnvKey(mode Mode) string {
@@ -120,7 +120,7 @@ func checkBudget(t *testing.T, label string, tools []*mcp.Tool, budget int, envK
 	got := estimateTokens(t, tools)
 	t.Logf("%s: %d tools, ~%d tokens, budget %d, headroom %d (%.1f%%)", label, len(tools), got, budget, budget-got, 100*float64(budget-got)/float64(budget))
 	if got > budget {
-		t.Errorf("%s tools/list is ~%d tokens, over the %d budget by %d: trim descriptions or schemas, or raise %s deliberately%s",
+		t.Errorf("%s tools/list is ~%d tokens, over the %d budget by %d: trim descriptions or schemas (see the heaviest tools below), or raise %s deliberately. Per-mode report: scripts/mcp-token-budget.sh%s",
 			label, got, budget, got-budget, envKey, perToolReport(tools, 8))
 	}
 }

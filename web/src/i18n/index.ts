@@ -16,6 +16,7 @@ export { SUPPORTED_LANGUAGES }
 export const NAMESPACES = [
   'common',
   'gitRepos',
+  'gitWriteback',
   'deploys',
   'settings',
   'dashboard',

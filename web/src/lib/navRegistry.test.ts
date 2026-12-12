@@ -64,6 +64,7 @@ const ALLOWLIST: Record<string, string> = {
   '/tags': 'tab',
   '/variables': 'tab',
   '/sources': 'tab',
+  '/git-writeback': 'tab',
   '/security/image-scanning': 'tab',
   '/nodes/bootstrap-scripts': 'tab',
   '/deploy-timeline': 'tab',

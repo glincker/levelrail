@@ -17,6 +17,12 @@ exec 3>&2
 . scripts/lib/slot.sh
 
 fail=0
+# Names the first failing step so the last output line says what to fix.
+failed_step=""
+mark_fail() { fail=1; [ -n "$failed_step" ] || failed_step="$1"; }
+
+# Hook-only lint budget: a loaded laptop outran the CI value (.golangci.yml, 12m) twice on big changes.
+hook_lint_timeout="${LEVELRAIL_HOOK_LINT_TIMEOUT:-25m}"
 
 echo "pre-commit: gofmt"
 staged_go_files=$(git diff --cached --name-only --diff-filter=ACM -- '*.go')
@@ -28,7 +34,7 @@ if [ -n "$staged_go_files" ]; then
 	if [ -n "$unformatted" ]; then
 		echo "not gofmt-formatted:"
 		echo "$unformatted"
-		fail=1
+		mark_fail "gofmt"
 	fi
 fi
 
@@ -48,7 +54,7 @@ else
 	1)
 		cat "$regen_log"
 		echo "a generator is stale or failed. Fix it, or set REGEN_PRECOMMIT=off to skip this step once."
-		fail=1
+		mark_fail "regen (generated files)"
 		;;
 	*)
 		tail -n 20 "$regen_log"
@@ -62,14 +68,14 @@ echo "pre-commit: migration version collisions"
 staged_migrations=$(git diff --cached --name-only --diff-filter=ACM -- 'internal/store/migrations/*.sql')
 if [ -n "$staged_migrations" ]; then
 	if ! scripts/check-migration-versions.sh; then
-		fail=1
+		mark_fail "migration versions"
 	fi
 fi
 
 echo "pre-commit: UI tells ratchet"
 if [ -n "$(git diff --cached --name-only --diff-filter=ACMR -- web/src)" ]; then
 	if ! LEVELRAIL_UI_TELLS_MODE=ratchet sh scripts/check-ui-tells.sh; then
-		fail=1
+		mark_fail "UI tells"
 	fi
 fi
 
@@ -77,7 +83,7 @@ echo "pre-commit: gitleaks (staged changes)"
 if command -v gitleaks >/dev/null; then
 	if ! gitleaks protect --staged --redact --no-banner -c .gitleaks.toml; then
 		echo "possible secret staged, commit aborted. If it is a false positive, extend .gitleaks.toml."
-		fail=1
+		mark_fail "gitleaks"
 	fi
 else
 	echo "gitleaks not installed, skipping (install: brew install gitleaks)"
@@ -133,7 +139,7 @@ elif command -v golangci-lint >/dev/null; then
 	lint_start="$(date +%s)"
 	while :; do
 		# shellcheck disable=SC2086
-		slot_run lint env GOLANGCI_LINT_CACHE="$lint_cache" golangci-lint run --allow-parallel-runners --new-from-rev=HEAD $go_pkg_dirs >"$lint_log" 2>&1
+		slot_run lint env GOLANGCI_LINT_CACHE="$lint_cache" golangci-lint run --timeout="$hook_lint_timeout" --allow-parallel-runners --new-from-rev=HEAD $go_pkg_dirs >"$lint_log" 2>&1
 		lint_rc=$?
 		cat "$lint_log"
 		if [ "$lint_rc" -eq 0 ]; then
@@ -142,14 +148,19 @@ elif command -v golangci-lint >/dev/null; then
 		if grep -q "parallel golangci-lint is running" "$lint_log"; then
 			if [ $(($(date +%s) - lint_start)) -ge "$lint_wait" ]; then
 				echo "golangci-lint lock still held after ${lint_wait}s (APP_LINT_LOCK_WAIT_SECONDS), lint NOT run, commit aborted."
-				fail=1
+				mark_fail "golangci-lint (lock held)"
 				break
 			fi
 			echo "golangci-lint lock held by another run, retrying in 5s (limit ${lint_wait}s)"
 			sleep 5
 			continue
 		fi
-		fail=1
+		if grep -qE "Timeout exceeded|context deadline exceeded" "$lint_log"; then
+			echo "golangci-lint hit its ${hook_lint_timeout} budget, raise LEVELRAIL_HOOK_LINT_TIMEOUT (for example 40m) and retry, the cache keeps finished packages."
+			mark_fail "golangci-lint (timeout)"
+		else
+			mark_fail "golangci-lint (findings)"
+		fi
 		break
 	done
 	rm -f "$lint_log"
@@ -160,7 +171,7 @@ fi
 if [ -n "$vet_pid" ]; then
 	if ! wait "$vet_pid"; then
 		cat "$vet_log"
-		fail=1
+		mark_fail "go vet"
 	fi
 fi
 rm -f "$vet_log"
@@ -169,21 +180,21 @@ echo "pre-commit: kit (vet, lint, build, brand strings)"
 staged_kit_files=$(git diff --cached --name-only --diff-filter=ACM -- 'kit/')
 if [ -n "$staged_kit_files" ]; then
 	if ! go -C kit vet ./... 2>&1; then
-		fail=1
+		mark_fail "kit vet"
 	fi
 	if ! go -C kit build ./... 2>&1; then
-		fail=1
+		mark_fail "kit build"
 	fi
 	if command -v golangci-lint >/dev/null; then
-		if ! (cd kit && slot_run lint env GOLANGCI_LINT_CACHE="$(git rev-parse --absolute-git-dir)/golangci-lint-cache" golangci-lint run ./...); then
-			fail=1
+		if ! (cd kit && slot_run lint env GOLANGCI_LINT_CACHE="$(git rev-parse --absolute-git-dir)/golangci-lint-cache" golangci-lint run --timeout="$hook_lint_timeout" ./...); then
+			mark_fail "kit golangci-lint"
 		fi
 	fi
 	staged_kit_go=$(echo "$staged_kit_files" | grep '\.go$' || true)
 	if [ -n "$staged_kit_go" ]; then
 		# shellcheck disable=SC2086
 		if ! scripts/check-brand-strings.sh $staged_kit_go; then
-			fail=1
+			mark_fail "brand strings"
 		fi
 	fi
 fi
@@ -192,13 +203,13 @@ echo "pre-commit: terraform-provider (vet, build, brand strings)"
 staged_tf_files=$(git diff --cached --name-only --diff-filter=ACM -- 'integrations/terraform-provider/')
 if [ -n "$staged_tf_files" ]; then
 	if ! go -C integrations/terraform-provider vet ./... 2>&1; then
-		fail=1
+		mark_fail "terraform-provider vet"
 	fi
 	if ! go -C integrations/terraform-provider build ./... 2>&1; then
-		fail=1
+		mark_fail "terraform-provider build"
 	fi
 	if ! scripts/check-brand-strings.sh; then
-		fail=1
+		mark_fail "brand strings"
 	fi
 fi
 
@@ -213,7 +224,7 @@ dash_hits="$(printf '%s\n' "$staged_files" | while IFS= read -r f; do [ -f "$f" 
 if [ -n "$dash_hits" ]; then
 	echo "em dash or en dash found in:$dash_hits"
 	echo "No em dashes or en dashes anywhere. Use commas, periods, parentheses, or colons."
-	fail=1
+	mark_fail "dash sweep"
 fi
 
 # A bad batch merge has twice committed unresolved <<<<<<< / ======= /
@@ -225,7 +236,7 @@ marker_hits="$(printf '%s\n' "$staged_files" | while IFS= read -r f; do [ -f "$f
 [ -n "$marker_hits" ] && marker_hits=" $marker_hits"
 if [ -n "$marker_hits" ]; then
 	echo "unresolved merge conflict markers found in:$marker_hits"
-	fail=1
+	mark_fail "merge conflict markers"
 fi
 
 echo "pre-commit: comment density (new Go/TS/TSX lines only, >8 consecutive)"
@@ -247,14 +258,14 @@ done
 if [ -n "$bloat_hits" ]; then
 	echo "long new comment block(s):$bloat_hits"
 	echo "Comment the why in 1-3 lines (CLAUDE.md, Comments). Design history goes in the commit message or an ADR, not inline."
-	fail=1
+	mark_fail "comment density"
 fi
 
 echo "pre-commit: go build (changed packages, only when golangci-lint is not run)"
 if [ -n "$go_pkg_dirs" ] && [ "$lint_runs" -eq 0 ]; then
 	# shellcheck disable=SC2086
 	if ! go build $go_pkg_dirs 2>&1; then
-		fail=1
+		mark_fail "go build"
 	fi
 fi
 
@@ -264,8 +275,11 @@ if [ -n "$staged_web_files" ]; then
 	rel_web_files=$(echo "$staged_web_files" | sed 's#^web/##')
 	web_bin="$PWD/web/node_modules/.bin"
 	if [ ! -x "$web_bin/eslint" ] || [ ! -x "$web_bin/prettier" ]; then
-		echo "web/node_modules missing, run npm ci in web/"
-		fail=1
+		echo "web/node_modules missing (needed for eslint and prettier). Create it: (cd web && npm ci), or run scripts/dev-bootstrap.sh"
+		mark_fail "web/node_modules missing"
+	elif ! scripts/ensure-route-tree.sh; then
+		echo "web/src/routeTree.gen.ts is missing or stale and could not be generated. Create it: node scripts/gen-route-tree.mjs"
+		mark_fail "web/src/routeTree.gen.ts missing"
 	else
 		lint_rc=0
 		# shellcheck disable=SC2086
@@ -275,7 +289,7 @@ if [ -n "$staged_web_files" ]; then
 			echo "not prettier-formatted (run: npx prettier --write <file>, inside web/)"
 			lint_rc=1
 		fi
-		[ "$lint_rc" -eq 0 ] || fail=1
+		[ "$lint_rc" -eq 0 ] || mark_fail "web eslint/prettier"
 	fi
 fi
 
@@ -291,7 +305,7 @@ icon_lib_hits="$(printf '%s\n' "$staged_all_files" | while IFS= read -r f; do [ 
 if [ -n "$icon_lib_hits" ]; then
 	echo "Another icon library is imported in:$icon_lib_hits"
 	echo "UI icons come from @thesvg/ui-react only (glass look, ADR 053)."
-	fail=1
+	mark_fail "icon library sweep"
 fi
 
 # Icon and logo rules: brand marks from @thesvg/react through BrandIcon, UI
@@ -301,14 +315,14 @@ staged_web_src=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^web
 if [ -n "$staged_web_src" ]; then
 	# shellcheck disable=SC2086
 	if ! scripts/check-icon-rules.sh $staged_web_src; then
-		fail=1
+		mark_fail "icon and logo rules"
 	fi
 fi
 
 # No literal JSX text in new web files (scripts/check-i18n.sh, docs/i18n.md).
 echo "pre-commit: i18n gate"
 if ! scripts/check-i18n.sh; then
-	fail=1
+	mark_fail "i18n gate"
 fi
 
 # The installer CI job runs this exact shellcheck command and fails on info-level
@@ -327,7 +341,7 @@ if [ -n "$staged_install_scripts" ]; then
 		# shellcheck disable=SC2086
 		if ! shellcheck -s sh $install_scripts; then
 			echo "shellcheck findings in the installer scripts (CI fails on these too)"
-			fail=1
+			mark_fail "shellcheck"
 		fi
 	else
 		echo "shellcheck is not installed: skipping (CI will run it; brew install shellcheck)"
@@ -344,6 +358,7 @@ fi
 if [ "$fail" -ne 0 ]; then
 	echo ""
 	echo "pre-commit checks failed, commit aborted."
+	echo "FAILED: ${failed_step:-unknown step}"
 	exit 1
 fi
 

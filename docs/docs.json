@@ -630,6 +630,7 @@
               "mcp-tool-surface",
               "agent-tooling-audit",
               "agent-plan-before-apply",
+              "git-writeback",
               "kit",
               "terraform-provider"
             ],

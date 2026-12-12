@@ -1,0 +1,94 @@
+---
+title: "Git write-back"
+tag: "Beta"
+description: Let Levelrail read files from a connected repository and commit changes to a branch and pull request under a bot identity, with a secret scan and an audit entry on every write.
+---
+
+Levelrail can write to a repository you connected through the GitHub App. A change always lands on a branch, and you can open a pull request from it in the same call. It never pushes to the default branch.
+
+## What you need
+
+- The GitHub App is connected and installed on the account that owns the repository.
+- The App has contents and pull request write access. Apps registered before this feature only asked for read access: GitHub shows an update request on the App, accept it. Until then a write answers 409 with that message.
+
+### Deploy key instead of the App
+
+With no GitHub App access, or while the App still lacks write access, Levelrail falls back to the SSH deploy key of an app whose source is the same repository (an `ssh` repo URL with a deploy key and a pinned host key, see the git source settings). The deploy key needs write access on the repository. The same bot identity, secret scan, limits and audit entry apply. A deploy key can push a branch but cannot open a pull request: the response carries `pr_note` and the audit entry says `via: deploy_key`. Open the pull request on the git host.
+
+## Identity
+
+Commits are authored and committed by a bot identity, not by whoever called the API. Two settings control it, both live:
+
+| Setting | Default |
+| --- | --- |
+| `git.author_name` | `levelrail-bot` |
+| `git.author_email` | `levelrail-bot@users.noreply.github.com` |
+| `git.author_overrides` | none. One entry per repository: `owner/repo=Name <email>` |
+
+Other limits: `git.writeback_max_files` (20), `git.writeback_max_file_bytes` (512 KiB) and `git.writeback_branch_prefix` (`levelrail/`). Branches you name must start with the prefix.
+
+## CLI
+
+```sh
+levelrail git file get acme/web docs/setup.md
+levelrail git file put acme/web docs/setup.md --from ./setup.md --message "docs: update setup" --pr
+levelrail git commit acme/web --message "chore: bump config" --change app/config.yml=./config.yml --delete old.yml --pr
+levelrail git pr open acme/web --head levelrail/20261212-101500 --title "Update setup docs"
+```
+
+Every command accepts `--json`.
+
+## API
+
+| Call | Purpose |
+| --- | --- |
+| `GET /api/v1/git/repos/{owner}/{repo}/file?path=&ref=` | read one file |
+| `GET /api/v1/git/repos/{owner}/{repo}/tree?path=&ref=` | list a directory |
+| `GET /api/v1/git/repos/{owner}/{repo}/author` | the bot identity and limits a commit here would use |
+| `POST /api/v1/git/repos/{owner}/{repo}/commits` | commit changes to a branch, optional `open_pr` |
+| `POST /api/v1/git/repos/{owner}/{repo}/pulls` | open a pull request from a branch |
+
+Reads need the sensitive read ability, writes the sensitive write ability.
+
+## Dashboard
+
+The repository page shows the file tree, opens a file in an editor, and commits the change to a branch with an optional pull request. It shows the bot author before you commit. If the GitHub App has no write access yet, the page says so and links to the App settings on GitHub, and a deploy key can stand in.
+
+## MCP tools
+
+| Tool | Purpose |
+| --- | --- |
+| `git_file_get` | read one file at a ref |
+| `git_file_put` | commit one file to a branch, optional pull request |
+| `git_pr_open` | open a pull request from an existing branch |
+
+The write tools only exist when the server runs with writes allowed, and an agent token is held for approval when its operator controls say so.
+
+## What gets refused
+
+A refused commit answers 422 with a list of `refusals`, each with a stable `code`, and nothing is written.
+
+| Code | Meaning |
+| --- | --- |
+| `default_branch` | the branch is the default or a protected name |
+| `bad_branch` | the branch does not start with the configured prefix |
+| `bad_path` | absolute path, `..`, or a path inside `.git` |
+| `duplicate_path` | the same path twice in one commit |
+| `file_too_large`, `too_many_files` | over the configured limits |
+| `binary_content` | the file is not text |
+| `no_message`, `no_changes` | missing message or empty change list |
+| `secret_found` | a file looks like it holds a credential |
+
+For `secret_found` the response lists `findings` with the rule, path, line and a fingerprint. The value itself is never returned or logged. Move the credential into a secret reference and try again.
+
+## Agents and approval
+
+A call made with an agent token is held for a person when that agent's operator controls are set to hold. The request waits in the approvals list like any other held agent action and runs once, as sent, after approval. Human sessions and plain tokens are not held.
+
+## Audit and tokens
+
+Every commit, refusal and pull request writes an audit entry with the actor, the agent name when there is one, the repository, branch, commit and file paths. File contents are never recorded. The GitHub token is minted per call, limited to that one repository, kept in memory and never returned.
+
+## Not covered yet
+
+Gitea and GitLab repositories, signed commits, and opening a pull request through a deploy key.

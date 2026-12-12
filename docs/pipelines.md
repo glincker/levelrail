@@ -170,7 +170,7 @@ on:
 | `tag` | a tag matching a pattern is pushed |
 | `merge_group` | GitHub's merge queue asks for checks on a queued group |
 | `schedule` | a five-field cron expression comes due (missed runs are not replayed) |
-| `manual` | someone starts it from the dashboard or CLI, with the declared parameters |
+| `manual` | someone starts it from the dashboard or a CLI login session, with the declared parameters. API tokens and CI need `api: true` |
 | `api` | an API token starts it |
 | `webhook` | another system POSTs to the pipeline's secret webhook URL |
 

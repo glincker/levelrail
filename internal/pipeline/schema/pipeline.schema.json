@@ -127,7 +127,7 @@
           }
         },
         "schedule": { "type": "array", "items": { "type": "string" } },
-        "api": { "type": "boolean" },
+        "api": { "oneOf": [ { "type": "boolean" }, { "type": "object", "maxProperties": 0 } ] },
         "webhook": { "type": ["object", "null"], "additionalProperties": false }
       }
     },

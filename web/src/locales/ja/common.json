@@ -440,6 +440,7 @@
         "tags": "タグ",
         "variables": "変数",
         "sources": "ソース",
+        "gitWriteback": "Git書き戻し",
         "pipelines": "パイプライン",
         "approvals": "承認",
         "databases": "データベース",

@@ -294,6 +294,7 @@ name: nightly
 on:
   schedule: ["0 3 * * *"]
   manual: {}
+  api: true
 jobs:
   nightly:
     image: alpine:3.20

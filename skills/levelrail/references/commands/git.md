@@ -14,6 +14,8 @@ Usage:
   levelrail-cli git remote branch <app> <branch> [flags]   choose the branch that deploys (default main)
   levelrail-cli git remote revoke <app> [flags]         turn the remote off and invalidate its token
 
+  levelrail-cli git file get|put, git commit, git pr open   write to a connected repository through a branch and pull request ("levelrail-cli git file -h")
+
 Run "levelrail-cli git remote <subcommand> -h" for a subcommand's own flags.
 ```
 
@@ -28,6 +30,8 @@ Usage:
   levelrail-cli git remote rotate <app> [flags]         issue a new token, the old one stops working at once; --apply updates the repo's remote
   levelrail-cli git remote branch <app> <branch> [flags]   choose the branch that deploys (default main)
   levelrail-cli git remote revoke <app> [flags]         turn the remote off and invalidate its token
+
+  levelrail-cli git file get|put, git commit, git pr open   write to a connected repository through a branch and pull request ("levelrail-cli git file -h")
 
 Run "levelrail-cli git remote <subcommand> -h" for a subcommand's own flags.
 ```

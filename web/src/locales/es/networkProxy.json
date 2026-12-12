@@ -32,7 +32,7 @@
   },
   "automaticDomain": {
     "badge": "Automático",
-    "betaHint": "Dirección de prueba gratuita de un servicio público de DNS comodín. Solo funciona mientras ese servicio se resuelva en tu red. Añade tu propio dominio para producción.",
+    "testHint": "Dirección de prueba gratuita de un servicio público de DNS comodín. Solo funciona mientras ese servicio se resuelva en tu red. Añade tu propio dominio para producción.",
     "hint": "Asignado por Levelrail a partir de la IP de este servidor para que la app funcione sin configurar DNS. Añade abajo tu propio dominio para reemplazarlo.",
     "open": "Abrir",
     "tlsNote": "Esta URL automática usa un certificado autofirmado hasta que se active HTTPS en Dominios. El http simple recibe una redirección 308 hacia ella."

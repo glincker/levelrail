@@ -708,6 +708,9 @@ games.status_cache
 games.status_timeout
 git.access_cache_ttl_seconds
 git.access_names_max
+git.author_email
+git.author_name
+git.author_overrides
 git.depgraph.max_manifest_kb
 git.depgraph.max_members
 git.depgraph.timeout_seconds
@@ -737,6 +740,9 @@ git.trigger_pattern_list_max_bytes
 git.trigger_pattern_max_length
 git.trigger_patterns_max
 git.trigger_ref_max_bytes
+git.writeback_branch_prefix
+git.writeback_max_file_bytes
+git.writeback_max_files
 heartbeat.job_backoff_base
 heartbeat.job_backoff_max
 heartbeat.job_max_attempts

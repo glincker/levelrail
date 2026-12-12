@@ -33,7 +33,7 @@
   },
   "automaticDomain": {
     "badge": "Automatique",
-    "betaHint": "Adresse de test gratuite fournie par un service DNS wildcard public. Ne fonctionne que tant que ce service est résolu sur votre réseau. Ajoutez votre propre domaine pour la production.",
+    "testHint": "Adresse de test gratuite fournie par un service DNS wildcard public. Ne fonctionne que tant que ce service est résolu sur votre réseau. Ajoutez votre propre domaine pour la production.",
     "hint": "Attribuée par Levelrail à partir de l'IP de ce serveur pour que l'app fonctionne sans configuration DNS. Ajoutez votre propre domaine ci-dessous pour la remplacer.",
     "open": "Ouvrir",
     "tlsNote": "Cette URL automatique utilise un certificat auto-signé tant que HTTPS n'est pas activé sous Domaines. Le http simple reçoit une redirection 308 vers celle-ci."

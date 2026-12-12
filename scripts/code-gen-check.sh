@@ -38,7 +38,7 @@ fi
 if [ -d web/node_modules ]; then run node scripts/gen-route-tree.mjs; fi
 
 if [ "$(snap)" != "$before" ]; then
-	echo "generated files are stale, regenerate and commit:" >&2
+	echo "generated files are stale. Fix: scripts/regen.sh -fix (or go run ./scripts/gen-api-reference), then git add the files below:" >&2
 	git status --porcelain >&2
 	fail=1
 fi

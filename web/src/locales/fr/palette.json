@@ -156,6 +156,7 @@
       "nav-templates": "Catalogue de services prêts à l'emploi que vous pouvez déployer en quelques clics.",
       "nav-variables": "Où vivent les variables partagées : organisations, projets et apps, avec leur nombre.",
       "nav-sources": "Fournisseurs git connectés et leur statut.",
+      "nav-git-writeback": "Modifiez un fichier d'un dépôt connecté et validez-le dans une branche ou une pull request.",
       "nav-tags": "Étiquettes pour regrouper et filtrer les apps. Renommez, supprimez ou voyez ce que couvre chaque tag.",
       "nav-scanning": "Politique d'analyse de vulnérabilités par défaut et barrière de déploiement de l'instance.",
       "nav-bootstrap": "Scripts exécutés en root sur les nodes cloud nouvellement provisionnés.",

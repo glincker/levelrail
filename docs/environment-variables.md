@@ -652,6 +652,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_REPAIR_VERIFY_TIMEOUT_SECONDS` | [`fixit.repair_verify_timeout_seconds`](/runtime-settings#deploys) | `900` |
 | `APP_GIT_ACCESS_CACHE_TTL_SECONDS` | [`git.access_cache_ttl_seconds`](/runtime-settings#deploys) | `60` |
 | `APP_GIT_ACCESS_NAMES_MAX` | [`git.access_names_max`](/runtime-settings#deploys) | `25` |
+| `APP_GIT_AUTHOR_EMAIL` | [`git.author_email`](/runtime-settings#deploys) | `levelrail-bot@users.noreply.github.com` |
+| `APP_GIT_AUTHOR_NAME` | [`git.author_name`](/runtime-settings#deploys) | `levelrail-bot` |
+| `APP_GIT_AUTHOR_OVERRIDES` | [`git.author_overrides`](/runtime-settings#deploys) | empty |
 | `APP_DEPGRAPH_MAX_MANIFEST_KB` | [`git.depgraph.max_manifest_kb`](/runtime-settings#deploys) | `64` |
 | `APP_DEPGRAPH_MAX_MEMBERS` | [`git.depgraph.max_members`](/runtime-settings#deploys) | `200` |
 | `APP_DEPGRAPH_TIMEOUT_SECONDS` | [`git.depgraph.timeout_seconds`](/runtime-settings#deploys) | `15` |
@@ -670,6 +673,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_GIT_TRIGGER_PATTERN_MAX_LENGTH` | [`git.trigger_pattern_max_length`](/runtime-settings#deploys) | `128` |
 | `APP_GIT_TRIGGER_PATTERNS_MAX` | [`git.trigger_patterns_max`](/runtime-settings#deploys) | `32` |
 | `APP_GIT_TRIGGER_REF_MAX_BYTES` | [`git.trigger_ref_max_bytes`](/runtime-settings#deploys) | `1024` |
+| `APP_GIT_WRITEBACK_BRANCH_PREFIX` | [`git.writeback_branch_prefix`](/runtime-settings#deploys) | `levelrail/` |
+| `APP_GIT_WRITEBACK_MAX_FILE_BYTES` | [`git.writeback_max_file_bytes`](/runtime-settings#deploys) | `524288` |
+| `APP_GIT_WRITEBACK_MAX_FILES` | [`git.writeback_max_files`](/runtime-settings#deploys) | `20` |
 | `APP_IAC_APPLY_ENABLED` | [`iac.apply_enabled`](/runtime-settings#deploys) | `true` |
 | `APP_IAC_COMPOSE_MAX_FILE_KB` | [`iac.compose_max_file_kb`](/runtime-settings#deploys) | `256` |
 | `APP_IAC_COMPOSE_MAX_FILES` | [`iac.compose_max_files`](/runtime-settings#deploys) | `20` |

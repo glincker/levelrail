@@ -1,0 +1,95 @@
+import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import {
+  ArrowUpGlassIcon,
+  FileTextGlassIcon,
+  FolderGlassIcon,
+} from '@thesvg/ui-react'
+import { Alert } from '@/components/ui/alert'
+import { Skeleton } from '@/components/ui/skeleton'
+import { parentPath } from '@/lib/gitWriteback'
+import { writebackTreeQueryOptions } from '@/queries/gitWriteback'
+
+const ROW =
+  'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1'
+
+export function WritebackTree({
+  owner,
+  repo,
+  dir,
+  selected,
+  onDir,
+  onFile,
+}: Readonly<{
+  owner: string
+  repo: string
+  dir: string
+  selected: string
+  onDir: (path: string) => void
+  onFile: (path: string) => void
+}>) {
+  const { t } = useTranslation('gitWriteback', { keyPrefix: 'tree' })
+  const tree = useQuery(writebackTreeQueryOptions(owner, repo, '', dir))
+
+  let body: React.ReactNode
+  if (tree.isLoading) {
+    body = <Skeleton className="h-32 w-full" aria-label={t('loading')} />
+  } else if (tree.isError) {
+    body = <Alert variant="danger">{tree.error.message}</Alert>
+  } else if ((tree.data ?? []).length === 0) {
+    body = <p className="px-2 text-xs text-muted-foreground">{t('empty')}</p>
+  } else {
+    const entries = [...(tree.data ?? [])].sort((a, b) =>
+      a.type === b.type
+        ? a.path.localeCompare(b.path)
+        : a.type === 'dir'
+          ? -1
+          : 1,
+    )
+    body = (
+      <ul className="space-y-0.5">
+        {entries.map((e) => {
+          const name = e.path.slice(e.path.lastIndexOf('/') + 1)
+          const isDir = e.type === 'dir'
+          return (
+            <li key={e.path}>
+              <button
+                type="button"
+                className={ROW}
+                aria-label={t('open', { name })}
+                aria-current={e.path === selected ? 'true' : undefined}
+                onClick={() => (isDir ? onDir(e.path) : onFile(e.path))}
+              >
+                {isDir ? (
+                  <FolderGlassIcon aria-hidden="true" className="size-4" />
+                ) : (
+                  <FileTextGlassIcon aria-hidden="true" className="size-4" />
+                )}
+                <span className="truncate">{name}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    )
+  }
+
+  return (
+    <nav aria-label={t('label')} className="space-y-1">
+      <p className="truncate px-2 font-mono text-xs text-muted-foreground">
+        {dir || t('root')}
+      </p>
+      {dir ? (
+        <button
+          type="button"
+          className={ROW}
+          onClick={() => onDir(parentPath(dir))}
+        >
+          <ArrowUpGlassIcon aria-hidden="true" className="size-4" />
+          {t('up')}
+        </button>
+      ) : null}
+      {body}
+    </nav>
+  )
+}

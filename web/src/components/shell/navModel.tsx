@@ -25,6 +25,7 @@ export type GlobalTo =
   | '/tags'
   | '/variables'
   | '/sources'
+  | '/git-writeback'
   | '/databases'
   | '/backups'
   | '/assets'
@@ -125,7 +126,12 @@ export const COST_GROUP_PATHS = [
   '/resources',
 ] as const
 
-export const APPS_GROUP_PATHS = ['/tags', '/variables', '/sources'] as const
+export const APPS_GROUP_PATHS = [
+  '/tags',
+  '/variables',
+  '/sources',
+  '/git-writeback',
+] as const
 export const PIPELINE_GROUP_PATHS = [
   '/pipelines',
   '/pipelines/build-server',
@@ -384,6 +390,12 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   folded('tags', 'Tags', '/tags', glass('List')),
   folded('variables', 'Variables', '/variables', glass('Braces')),
   folded('sources', 'Sources', '/sources', glass('GitBranch')),
+  folded(
+    'git-writeback',
+    'Git write-back',
+    '/git-writeback',
+    glass('GitBranch'),
+  ),
   folded('approvals', 'Deploy approvals', '/approvals', glass('Gavel')),
   folded(
     'build-server',

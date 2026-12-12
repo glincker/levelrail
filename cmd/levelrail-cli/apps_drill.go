@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/http"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -46,7 +47,8 @@ func runAppsDrill(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return c.fail(fmt.Errorf("read restore proof of %q: %w", rest[0], err))
 	}
 	if proof.LocalOnly {
-		return c.fail(fmt.Errorf("restore drills are not applicable to local targets. %s", drillLocalHint(prog)))
+		// A real API-shaped conflict so --json reports "conflict", not "network".
+		return c.fail(&apiError{StatusCode: http.StatusConflict, Code: "drill_not_applicable", Message: "restore drills are not applicable to local targets. " + drillLocalHint(prog)})
 	}
 	res := appDrillResult{App: rest[0], Passed: true}
 	if len(proof.Resources) == 0 {
@@ -123,7 +125,7 @@ func printAppDrill(prog string, out io.Writer, res appDrillResult) {
 
 // drillLocalHint is the one-line next step when an app has only local backup targets.
 func drillLocalHint(prog string) string {
-	return fmt.Sprintf("Next step: add a remote backup target, for example `%s backups targets add --type r2 --name offsite ...`, then back up to it.", prog)
+	return fmt.Sprintf("Next step: add a remote backup target, for example `%s backup-targets create --provider r2 --name offsite --bucket BUCKET --access-key-id ID --secret-access-key KEY --endpoint URL`, then back up to it.", prog)
 }
 
 func appsDrillUsage(prog string) string {

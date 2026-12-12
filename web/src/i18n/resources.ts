@@ -1,5 +1,6 @@
 import type common from '../locales/en/common.json'
 import type gitRepos from '../locales/en/gitRepos.json'
+import type gitWriteback from '../locales/en/gitWriteback.json'
 import type firewall from '../locales/en/firewall.json'
 import type storageBuckets from '../locales/en/storageBuckets.json'
 import type storageCli from '../locales/en/storageCli.json'
@@ -253,6 +254,7 @@ declare module 'i18next' {
     resources: {
       common: typeof common
       gitRepos: typeof gitRepos
+      gitWriteback: typeof gitWriteback
       deploys: typeof deploys
       settings: typeof settings
       dashboard: typeof dashboard

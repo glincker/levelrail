@@ -48,7 +48,10 @@ describe.each(languages)('%s locale', (lang) => {
   })
 
   it('passes every other check', () => {
-    expect(result.problems).toEqual([])
+    expect(
+      result.problems,
+      'Fix the listed locale files under web/src/locales, then run: cd web && npx vitest run src/i18n/locales.test.ts',
+    ).toEqual([])
   })
 
   it('falls back to English for keys it does not translate', async () => {

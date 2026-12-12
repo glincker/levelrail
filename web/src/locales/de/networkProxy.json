@@ -32,7 +32,7 @@
   },
   "automaticDomain": {
     "badge": "Automatisch",
-    "betaHint": "Kostenlose Testadresse eines öffentlichen Wildcard-DNS-Dienstes. Funktioniert nur, solange dieser Dienst in Ihrem Netzwerk auflöst. Fügen Sie für die Produktion Ihre eigene Domain hinzu.",
+    "testHint": "Kostenlose Testadresse eines öffentlichen Wildcard-DNS-Dienstes. Funktioniert nur, solange dieser Dienst in Ihrem Netzwerk auflöst. Fügen Sie für die Produktion Ihre eigene Domain hinzu.",
     "hint": "Von Levelrail anhand der IP dieses Servers vergeben, damit die App ohne DNS-Einrichtung funktioniert. Fügen Sie unten Ihre eigene Domain hinzu, um sie zu ersetzen.",
     "open": "Öffnen",
     "tlsNote": "Diese automatische URL verwendet ein selbstsigniertes Zertifikat, bis HTTPS unter Domains aktiviert wird. Einfaches HTTP wird per 308 dorthin umgeleitet."

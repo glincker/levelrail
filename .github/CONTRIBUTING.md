@@ -73,6 +73,12 @@ backstop instead of running it all by hand.
    (`--list` shows the plan). `scripts/affected-tests.sh` is the wider option:
    changed packages plus their dependents.
    Web: `cd web && npx tsc -b && npx vitest run --changed`.
+   `scripts/check-local.sh` mirrors the CI lanes for your changed files and
+   prints one PASS, FAIL or SKIP line per lane (lint, Go tests, web typecheck
+   and vitest, guards). `--fast` skips lint and typecheck. It tells you how to
+   create `web/node_modules` or `web/src/routeTree.gen.ts` when they are
+   missing. The pre-commit hook lints with `LEVELRAIL_HOOK_LINT_TIMEOUT`
+   (default 25m) and ends with `FAILED: <step>` naming the step to fix.
 2. **Prove it works for real**: unit tests can pass on a feature that does
    not work. Boot the actual control plane from your tree and drive it with
    the CLI:

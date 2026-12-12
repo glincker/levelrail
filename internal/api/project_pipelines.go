@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"time"
@@ -167,15 +168,20 @@ func (rt *Router) handleApplyProjectPipeline(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	svc, err := rt.apps.GetDesiredService(r.Context(), body.App)
-	if errors.Is(err, store.ErrServiceNotFound) || (err == nil && svc.ProjectID != id) {
-		writeError(w, http.StatusNotFound, "app not found in this project")
+	if errors.Is(err, store.ErrServiceNotFound) {
+		writeError(w, http.StatusNotFound, "app not found")
 		return
 	}
 	if err != nil {
 		rt.internalError(w, "api: apply project pipeline: load app", err)
 		return
 	}
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found in this project"), appRefs([]string{body.App})...) {
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "app not found"), appRefs([]string{body.App})...) {
+		return
+	}
+	// Checked after authz so an app the caller cannot see never leaks its project.
+	if svc.ProjectID != id {
+		writeError(w, http.StatusUnprocessableEntity, fmt.Sprintf("app %q is not in this project; move it first with `levelrail-cli apps set-project %s <project-id>`", body.App, body.App))
 		return
 	}
 	pp, err := st.GetProjectPipeline(r.Context(), id, r.PathValue("pname"))
