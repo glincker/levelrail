@@ -54,3 +54,28 @@ func TestDeleteDesiredService_ClearsEnvRevisions(t *testing.T) {
 		t.Fatalf("recreated app revisions = %+v, %v", got, err)
 	}
 }
+
+func TestEnvRevisions_KeepsRevisionHeldByRestorePoint(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if _, err := db.AddEnvRevision(ctx, "web", "me", nil, []byte("x"), 2, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.CreateProjectRestorePoint(ctx, ProjectRestorePoint{ID: "rp_h", ProjectID: "prj_a", Status: RestorePointReady, CreatedAt: "2026-12-11T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveProjectRestorePointItem(ctx, ProjectRestorePointItem{PointID: "rp_h", Kind: "env", Name: "web", DeployID: "1", Status: RestorePointReady}); err != nil {
+		t.Fatal(err)
+	}
+	for range 4 {
+		if _, err := db.AddEnvRevision(ctx, "web", "me", nil, []byte("x"), 2, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := db.GetEnvRevision(ctx, "web", 1); err != nil {
+		t.Fatalf("held revision was pruned: %v", err)
+	}
+	if _, err := db.GetEnvRevision(ctx, "web", 2); !errors.Is(err, ErrEnvRevisionNotFound) {
+		t.Fatalf("unheld revision should be pruned, err = %v", err)
+	}
+}

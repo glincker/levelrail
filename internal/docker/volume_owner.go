@@ -187,7 +187,8 @@ func (c *Client) resolveImageUser(ctx context.Context, containerID, user string)
 	}
 	if hasGroup {
 		if g, convErr := strconv.Atoi(groupPart); convErr == nil {
-			if !validNumericID(g) {
+			// Group 0 is a valid group for a non-root user (1000:0); only the user must be non-root.
+			if g < 0 || g > 2147483647 {
 				return 0, 0, errors.New("resolve group: numeric id out of range")
 			}
 			return uid, g, nil

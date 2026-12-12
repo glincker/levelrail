@@ -39,6 +39,7 @@ var agentDeployRoutes = []string{
 	"POST /api/v1/apps/{name}/deploys",
 	"POST /api/v1/apps/{name}/deploys/from-cache",
 	"POST /api/v1/apps/{name}/deploys/{deployId}/rollback",
+	"POST /api/v1/apps/{name}/deploys/{deployId}/rollback-lock",
 	"POST /api/v1/apps/{name}/promote",
 }
 

@@ -196,7 +196,7 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 	if dbName != "" {
 		deployW = failed
 	}
-	resp, ok := rt.lockedComposeDeploy(deployW, r, name, body, composeDeployOpts{source: store.ComposeRevisionSourceTemplate, templateID: tpl.ID, interpEnv: interpEnv, capGrants: catalog.CapGrantMap(grants), node: target, databaseLinks: links})
+	resp, ok := rt.lockedComposeDeploy(deployW, r, name, body, composeDeployOpts{source: store.ComposeRevisionSourceTemplate, templateID: tpl.ID, projectID: req.ProjectID, interpEnv: interpEnv, capGrants: catalog.CapGrantMap(grants), node: target, databaseLinks: links})
 	if !ok {
 		if dbName != "" {
 			rt.failManagedInstall(w, r, failed, dbName)

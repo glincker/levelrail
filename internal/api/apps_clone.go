@@ -126,7 +126,9 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	clone.ProjectID = source.ProjectID
-	if !rt.policyGateNewApps(w, r, []store.DesiredService{clone}) {
+	gated := clone
+	gated.EnvironmentID = req.EnvironmentID
+	if !rt.policyGateNewApps(w, r, []store.DesiredService{gated}) {
 		rt.releaseImageRepoClaim(r.Context(), req.NewName)
 		return
 	}

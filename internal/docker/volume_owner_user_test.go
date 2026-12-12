@@ -21,7 +21,7 @@ func TestChownFreshVolumes_SpecRootUserSkipsImageLookup(t *testing.T) {
 
 func TestResolveImageUser_RejectsOutOfRangeIDs(t *testing.T) {
 	c := &Client{}
-	for _, u := range []string{"-1", "2147483648", "99999999999", "1000:-5", "1000:2147483648", "1000:0"} {
+	for _, u := range []string{"-1", "2147483648", "99999999999", "1000:-5", "1000:2147483648"} {
 		if _, _, err := c.resolveImageUser(context.Background(), "cid", u); err == nil {
 			t.Errorf("resolveImageUser(%q) accepted an out of range id", u)
 		}

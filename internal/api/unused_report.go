@@ -3,9 +3,11 @@ package api
 import (
 	"context"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/secretconn"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/unused"
@@ -120,7 +122,12 @@ func (rt *Router) unusedApps(ctx context.Context, svcs []store.DesiredService) [
 			}
 		}
 		for _, v := range s.VaultEnv {
-			add(v.Conn)
+			// A legacy reference has no connection name; it uses the implicit vault connection.
+			conn := v.Conn
+			if conn == "" {
+				conn = secretconn.LegacyVaultName
+			}
+			add(conn)
 		}
 		for _, v := range s.Env {
 			add(unused.ConnFromEnv(v))
@@ -177,5 +184,16 @@ func (rt *Router) unusedInstanceItems(ctx context.Context, apps []unused.App) ([
 			redirects = append(redirects, d.Domain)
 		}
 	}
-	return unused.FindSecrets(conns, owned, apps), unused.DeadRoutes(stoppedOnly(apps), redirects), nil
+	// Running apps and static sites still serve their domains, so only a redirect nobody serves is dead.
+	serving := slices.Clone(apps)
+	if rt.staticSites != nil {
+		sites, err := rt.staticSites.ListStaticSites(ctx)
+		if err != nil {
+			return nil, nil, err
+		}
+		for _, site := range sites {
+			serving = append(serving, unused.App{Name: site.Name, Domains: site.Domains})
+		}
+	}
+	return unused.FindSecrets(conns, owned, apps), unused.DeadRoutes(serving, redirects), nil
 }

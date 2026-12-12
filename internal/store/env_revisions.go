@@ -25,6 +25,10 @@ type EnvRevision struct {
 	Snapshot []byte
 }
 
+// envRevisionUnheld excludes revisions that a project restore point still references.
+const envRevisionUnheld = ` AND NOT EXISTS (SELECT 1 FROM project_restore_point_items i
+	WHERE i.kind = 'env' AND i.name = env_revisions.app_name AND i.deploy_id = CAST(env_revisions.rev AS TEXT))`
+
 // AddEnvRevision stores a revision as the app's newest, then prunes: only the newest keep revisions
 // survive, and older than maxAge (when positive) go too, but the newest one always stays.
 func (db *DB) AddEnvRevision(ctx context.Context, app, actor string, names []string, snapshot []byte, keep int, maxAge time.Duration) (int, error) {
@@ -53,12 +57,13 @@ func (db *DB) AddEnvRevision(ctx context.Context, app, actor string, names []str
 	if keep < 1 {
 		keep = 1
 	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM env_revisions WHERE app_name = ? AND rev <= ?`, app, rev-keep); err != nil {
+	// A revision a restore point holds is kept past the count and age caps until the point is released.
+	if _, err := tx.ExecContext(ctx, `DELETE FROM env_revisions WHERE app_name = ? AND rev <= ?`+envRevisionUnheld, app, rev-keep); err != nil {
 		return 0, fmt.Errorf("store: prune env revisions: %w", err)
 	}
 	if maxAge > 0 {
 		cutoff := now.Add(-maxAge).Format(envRevisionTimeLayout)
-		if _, err := tx.ExecContext(ctx, `DELETE FROM env_revisions WHERE app_name = ? AND rev < ? AND at < ?`, app, rev, cutoff); err != nil {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM env_revisions WHERE app_name = ? AND rev < ? AND at < ?`+envRevisionUnheld, app, rev, cutoff); err != nil {
 			return 0, fmt.Errorf("store: prune env revisions: %w", err)
 		}
 	}

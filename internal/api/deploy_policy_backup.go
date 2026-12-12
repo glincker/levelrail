@@ -77,7 +77,7 @@ func (rt *Router) backupState(ctx context.Context, set policy.Set, svc store.Des
 			if err != nil {
 				rt.logger.Warn("api: deploy policy: database backup history", slog.String("name", svc.Name), slog.Any("error", err))
 			}
-			res.LastSuccess = newestSuccess(rows)
+			res.LastSuccess = newestSuccess(rt.currentDatabaseBackups(ctx, att.DatabaseName, rows))
 		}
 		st.Resources = append(st.Resources, res)
 	}
@@ -89,4 +89,24 @@ func (rt *Router) subjectWithBackup(ctx context.Context, set policy.Set, svc sto
 	subj := deployPolicySubject(svc)
 	subj.Backup = rt.backupState(ctx, set, svc)
 	return subj
+}
+
+// currentDatabaseBackups keeps the rows the live database owns, so a backup of
+// an earlier database with the same name never satisfies the rule. A lookup
+// failure keeps nothing: the rule fails closed.
+func (rt *Router) currentDatabaseBackups(ctx context.Context, name string, rows []store.BackupHistory) []store.BackupHistory {
+	if rt.databases == nil {
+		return rows
+	}
+	db, err := rt.databases.GetDesiredDatabase(ctx, name)
+	if err != nil {
+		return nil
+	}
+	out := make([]store.BackupHistory, 0, len(rows))
+	for _, h := range rows {
+		if db.OwnsBackup(h.InstanceID, h.StartedAt) {
+			out = append(out, h)
+		}
+	}
+	return out
 }

@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/iac"
@@ -390,6 +391,26 @@ func (rt *Router) trimRestorePoints(ctx context.Context, d iac.Doer, projectID s
 	}
 }
 
+// deployPinHeldElsewhere reports whether another point of the project still
+// references the same deploy, since two points can share one pin.
+func (rt *Router) deployPinHeldElsewhere(ctx context.Context, pt store.ProjectRestorePoint, app, deployID string) bool {
+	all, err := rt.projectRestorePoints.ListProjectRestorePoints(ctx, pt.ProjectID)
+	if err != nil {
+		return true
+	}
+	for _, other := range all {
+		if other.ID == pt.ID {
+			continue
+		}
+		for _, it := range other.Items {
+			if it.Kind == "app" && it.Name == app && it.DeployID == deployID {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (rt *Router) releaseRestorePoint(ctx context.Context, d iac.Doer, pt store.ProjectRestorePoint) {
 	for _, it := range pt.Items {
 		var path string
@@ -399,6 +420,9 @@ func (rt *Router) releaseRestorePoint(ctx context.Context, d iac.Doer, pt store.
 		case it.Kind == "volume" && it.BackupHistoryID != "":
 			path = "/api/v1/apps/" + url.PathEscape(it.Name) + "/volumes/" + url.PathEscape(it.Volume) + "/backups/" + url.PathEscape(it.BackupHistoryID) + "/pin"
 		case it.Kind == "app" && it.DeployID != "":
+			if rt.deployPinHeldElsewhere(ctx, pt, it.Name, it.DeployID) {
+				continue
+			}
 			path = "/api/v1/apps/" + url.PathEscape(it.Name) + "/deploys/" + url.PathEscape(it.DeployID) + "/pin"
 		default:
 			continue
@@ -519,15 +543,46 @@ func (rt *Router) handleRestoreRestorePoint(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
+	// One restore per project: a second job would restart workloads the first is still restoring.
+	if _, busy := projectRestoreSlots.LoadOrStore(p.ID, struct{}{}); busy {
+		writeError(w, http.StatusConflict, "a restore is already running for this project")
+		return
+	}
+	if rt.otherRestoreRunning(r.Context(), p.ID, pt.ID) {
+		projectRestoreSlots.Delete(p.ID)
+		writeError(w, http.StatusConflict, "a restore is already running for this project")
+		return
+	}
 	if err := rt.projectRestorePoints.SetProjectRestorePointRestore(r.Context(), pt.ID, store.RestorePointRunning, ""); err != nil {
+		projectRestoreSlots.Delete(p.ID)
 		rt.internalError(w, "api: restore point: mark restore failed", err, slog.String("id", pt.ID))
 		return
 	}
 	d := rt.iacDoer(r)
 	actor := rt.actorLabel(r)
-	go rt.runProjectRestore(d, p, pt, req.AllowPartial, actor) //nolint:gosec // outlives the request on purpose, bounded by the restore point time limit
+	go func() { //nolint:gosec // outlives the request on purpose, bounded by the restore point time limit
+		defer projectRestoreSlots.Delete(p.ID)
+		rt.runProjectRestore(d, p, pt, req.AllowPartial, actor)
+	}() //nolint:gosec // outlives the request on purpose, bounded by the restore point time limit
 	pt.RestoreStatus = store.RestorePointRunning
 	writeJSON(w, http.StatusAccepted, pt)
+}
+
+// projectRestoreSlots holds the project ids with a restore in flight.
+var projectRestoreSlots sync.Map
+
+// otherRestoreRunning covers a restore another point of the project still shows as running.
+func (rt *Router) otherRestoreRunning(ctx context.Context, projectID, exceptID string) bool {
+	all, err := rt.projectRestorePoints.ListProjectRestorePoints(ctx, projectID)
+	if err != nil {
+		return true
+	}
+	for _, p := range all {
+		if p.ID != exceptID && p.RestoreStatus == store.RestorePointRunning {
+			return true
+		}
+	}
+	return false
 }
 
 // verifyRestorePointBackups refuses a point whose recorded backup is gone or belongs to another resource.
@@ -567,6 +622,9 @@ func (rt *Router) runProjectRestore(d iac.Doer, p store.Project, pt store.Projec
 
 func (rt *Router) restoreSteps(ctx context.Context, d iac.Doer, p store.Project, pt store.ProjectRestorePoint, allowPartial bool, actor string) error {
 	bg := context.WithoutCancel(ctx)
+	if err := rt.verifyRestorePointEnv(ctx, d, pt); err != nil {
+		return err
+	}
 	sc, err := rt.loadRestorePointScope(ctx, d, p.ID)
 	if err != nil {
 		return err
@@ -690,4 +748,39 @@ func manualRestoreActor(actor string) string {
 		return actor + " (user)"
 	}
 	return actor
+}
+
+// verifyRestorePointEnv refuses a restore whose saved env revision is gone, before any live data changes.
+func (rt *Router) verifyRestorePointEnv(ctx context.Context, d iac.Doer, pt store.ProjectRestorePoint) error {
+	for _, it := range pt.Items {
+		if it.Kind != restoreKindEnv || it.Status != store.RestorePointReady {
+			continue
+		}
+		want, err := strconv.Atoi(it.DeployID)
+		if err != nil {
+			return fmt.Errorf("env revision for %s is not valid", it.Name)
+		}
+		var raw json.RawMessage
+		if err := d.Do(ctx, http.MethodGet, "/api/v1/apps/"+url.PathEscape(it.Name)+"/env/revisions?limit="+strconv.Itoa(envRevisionsListMax), nil, &raw); err != nil {
+			return fmt.Errorf("read env revisions for %s: %w", it.Name, err)
+		}
+		var resp struct {
+			Revisions []envRevisionResource `json:"revisions"`
+		}
+		if err := json.Unmarshal(raw, &resp); err != nil {
+			return fmt.Errorf("read env revisions for %s: unexpected response shape", it.Name)
+		}
+		found, oldest := false, 0
+		for _, r := range resp.Revisions {
+			found = found || r.Rev == want
+			if oldest == 0 || r.Rev < oldest {
+				oldest = r.Rev
+			}
+		}
+		// A full page that starts above the wanted number only says the list is capped.
+		if !found && (len(resp.Revisions) < envRevisionsListMax || want >= oldest) {
+			return fmt.Errorf("env revision %d for %s is no longer available", want, it.Name)
+		}
+	}
+	return nil
 }

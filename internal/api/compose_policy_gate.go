@@ -20,9 +20,10 @@ func composeServicePolicyChanged(prev, next store.DesiredService) bool {
 }
 
 // composePolicyGate runs the deploy policy gate for every service this compose
-// apply adds or changes. An approved replay was gated when it was held.
+// apply adds or changes. An approved replay was gated when it was held, and a
+// rollback restores a revision that already ran, so neither is blocked.
 func (rt *Router) composePolicyGate(w http.ResponseWriter, r *http.Request, previous, services []store.DesiredService, opts composeDeployOpts) bool {
-	if opts.approved {
+	if opts.approved || opts.source == store.ComposeRevisionSourceRollback {
 		return true
 	}
 	prevByName := make(map[string]store.DesiredService, len(previous))
@@ -36,6 +37,10 @@ func (rt *Router) composePolicyGate(w http.ResponseWriter, r *http.Request, prev
 				continue
 			}
 			candidate.ProjectID, candidate.EnvironmentID = prev.ProjectID, prev.EnvironmentID
+			// Compose translation drops the attachment, so the saved one decides the backup rule.
+			candidate.DatabaseAttachment = prev.DatabaseAttachment
+		} else if opts.projectID != "" {
+			candidate.ProjectID = opts.projectID
 		}
 		if _, ok := rt.policyGate(w, r, candidate, opts.policyOverride); !ok {
 			return false
