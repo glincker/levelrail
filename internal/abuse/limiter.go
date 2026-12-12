@@ -78,6 +78,10 @@ func hashAddr(a netip.Addr) uint64 {
 // Allow takes one token for addr from a bucket refilling at rps up to burst.
 // When it refuses, retryAfter is how long until a token exists.
 func (l *Limiter) Allow(addr netip.Addr, rps float64, burst int) (ok bool, retryAfter time.Duration) {
+	// A zero burst would refuse the very first request, so one token is the floor.
+	if burst < 1 {
+		burst = 1
+	}
 	now := l.clock()
 	sh := &l.shards[hashAddr(addr)&l.mask]
 	sh.mu.Lock()

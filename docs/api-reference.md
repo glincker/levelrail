@@ -952,8 +952,9 @@ Endpoints for:
 | POST | /api/v1/git/repos/{owner}/{repo}/commits | AbilityWriteSensitive | handleGitCommit |
 | POST | /api/v1/git/repos/{owner}/{repo}/pulls | AbilityWriteSensitive | handleGitPullOpen |
 | GET | /api/v1/git/repos/{owner}/{repo}/author | AbilityReadSensitive | handleGitAuthor |
-| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | POST | /api/v1/apps/{name}/iac/export | AbilityWriteSensitive | handleAppIaCGitExport |
+| DELETE | /api/v1/apps/{name}/budget/override | AbilityRoot | handleSpendOverrideRevoke |
+| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

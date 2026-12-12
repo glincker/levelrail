@@ -214,3 +214,33 @@ func (rt *Router) handleSpendOverride(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, status)
 }
+
+// handleSpendOverrideRevoke ends every deploy override of an app early. Needs a root token.
+func (rt *Router) handleSpendOverrideRevoke(w http.ResponseWriter, r *http.Request) {
+	name := r.PathValue("name")
+	st, ok := rt.apps.(interface {
+		RevokeSpendOverrides(ctx context.Context, app string, ev spendcap.Event) (int64, error)
+	})
+	g := rt.spendGuard()
+	if !ok || g == nil {
+		writeError(w, http.StatusNotImplemented, "spend caps are not available")
+		return
+	}
+	now := time.Now()
+	ev := spendcap.Event{App: name, Period: spendcap.Period(now), Kind: spendcap.EventCleared, At: now, Detail: rt.eventActor(r) + " revoked the deploy override"}
+	n, err := st.RevokeSpendOverrides(r.Context(), name, ev)
+	if err != nil {
+		rt.internalError(w, "api: revoke spend override", err, slog.String("name", name))
+		return
+	}
+	if n == 0 {
+		writeError(w, http.StatusNotFound, "no deploy override is active for this app")
+		return
+	}
+	status, err := g.Check(r.Context(), name)
+	if err != nil {
+		rt.internalError(w, "api: revoke spend override: check", err, slog.String("name", name))
+		return
+	}
+	writeJSON(w, http.StatusOK, status)
+}

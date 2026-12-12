@@ -152,6 +152,7 @@ export const operations = {
   handleAppSpendDryRun: ["POST","/api/v1/apps/{name}/budget/dry-run",1,0],
   handleSpendCapHistory: ["GET","/api/v1/apps/{name}/budget/history",0,0],
   handleSpendOverride: ["POST","/api/v1/apps/{name}/budget/override",1,0],
+  handleSpendOverrideRevoke: ["DELETE","/api/v1/apps/{name}/budget/override",0,0],
   handleSpendCapResume: ["POST","/api/v1/apps/{name}/budget/resume",1,0],
   handleGetAppBuildCache: ["GET","/api/v1/apps/{name}/build-cache",0,0],
   handleClearAppBuildCache: ["DELETE","/api/v1/apps/{name}/build-cache",0,0],

@@ -14,6 +14,7 @@ Usage:
   levelrail-cli spend caps rm app|project NAME
   levelrail-cli spend caps dry-run app|project NAME
   levelrail-cli spend caps override app NAME --reason TEXT
+  levelrail-cli spend caps revoke app NAME
   levelrail-cli spend caps paused
   levelrail-cli spend caps resume app NAME --reason TEXT
 
@@ -26,7 +27,7 @@ for app caps only. Setting block_deploys needs a root token.
 
 ## levelrail-cli spend caps
 
-Subcommands: dry-run, list, override, paused, resume, rm, set, status
+Subcommands: dry-run, list, override, paused, resume, revoke, rm, set, status
 
 ```
 error: unknown spend caps subcommand "--help"
@@ -40,6 +41,7 @@ Usage:
   levelrail-cli spend caps rm app|project NAME
   levelrail-cli spend caps dry-run app|project NAME
   levelrail-cli spend caps override app NAME --reason TEXT
+  levelrail-cli spend caps revoke app NAME
   levelrail-cli spend caps paused
   levelrail-cli spend caps resume app NAME --reason TEXT
 

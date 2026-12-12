@@ -2572,6 +2572,7 @@ var Operations = map[string]Operation{
 	"handleSpendCapHistory":                    {Method: "GET", Path: "/api/v1/apps/{name}/budget/history", HasBody: false, Stream: false},
 	"handleSpendCapResume":                     {Method: "POST", Path: "/api/v1/apps/{name}/budget/resume", HasBody: true, Stream: false},
 	"handleSpendOverride":                      {Method: "POST", Path: "/api/v1/apps/{name}/budget/override", HasBody: true, Stream: false},
+	"handleSpendOverrideRevoke":                {Method: "DELETE", Path: "/api/v1/apps/{name}/budget/override", HasBody: false, Stream: false},
 	"handleStackApply":                         {Method: "POST", Path: "/api/v1/stacks/{name}/apply", HasBody: true, Stream: false},
 	"handleStackApprove":                       {Method: "POST", Path: "/api/v1/stacks/{name}/revisions/{n}/approve", HasBody: true, Stream: false},
 	"handleStackDiff":                          {Method: "GET", Path: "/api/v1/stacks/{name}/revisions/{n}/diff", HasBody: false, Stream: false},

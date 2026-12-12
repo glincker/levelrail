@@ -627,6 +627,7 @@ var DispatchedVerbs = []string{
 	"previews",
 	"price",
 	"print",
+	"print-config",
 	"private-access",
 	"private-networks",
 	"probe",

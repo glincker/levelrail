@@ -108,3 +108,29 @@ func TestSpendGuard_AppCapKeepsGuardWhenOmitted(t *testing.T) {
 		t.Fatalf("lift guard = %d", res.StatusCode)
 	}
 }
+
+func TestSpendGuard_RevokeEndsOverride(t *testing.T) {
+	skipEarlyInMonth(t)
+	f := newUsageFixture(t)
+	f.configureNode(t, 0)
+	body := jsonBody(t, map[string]any{"name": "team a", "scope": "project", "scope_value": usageProjA, "monthly": 0.01, "guard_mode": "block_deploys"})
+	if rec := f.do(t, f.admin, http.MethodPost, "/api/v1/costs/budgets", body); rec.Code != http.StatusCreated {
+		t.Fatalf("create = %d: %s", rec.Code, rec.Body.String())
+	}
+	path := "/api/v1/apps/" + usageAppA + "/budget/override"
+	if rec := f.do(t, f.admin, http.MethodDelete, path, ""); rec.Code != http.StatusNotFound {
+		t.Fatalf("revoke without an override = %d, want 404", rec.Code)
+	}
+	if rec := f.do(t, f.admin, http.MethodPost, path, `{"reason":"hotfix"}`); rec.Code != http.StatusOK {
+		t.Fatalf("override = %d", rec.Code)
+	}
+	if rec := f.do(t, f.viewer, http.MethodDelete, path, ""); rec.Code != http.StatusForbidden {
+		t.Fatalf("revoke by a non-root = %d, want 403", rec.Code)
+	}
+	if rec := f.do(t, f.admin, http.MethodDelete, path, ""); rec.Code != http.StatusOK {
+		t.Fatalf("revoke = %d", rec.Code)
+	}
+	if st, _ := f.rt.spendGuard().Check(t.Context(), usageAppA); !st.Blocked || st.Override != nil {
+		t.Fatalf("revoked override must block again: %+v", st)
+	}
+}

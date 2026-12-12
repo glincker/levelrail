@@ -2580,6 +2580,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleSpendCapHistory": Operation("GET", "/api/v1/apps/{name}/budget/history", False, False),
     "handleSpendCapResume": Operation("POST", "/api/v1/apps/{name}/budget/resume", True, False),
     "handleSpendOverride": Operation("POST", "/api/v1/apps/{name}/budget/override", True, False),
+    "handleSpendOverrideRevoke": Operation("DELETE", "/api/v1/apps/{name}/budget/override", False, False),
     "handleStackApply": Operation("POST", "/api/v1/stacks/{name}/apply", True, False),
     "handleStackApprove": Operation("POST", "/api/v1/stacks/{name}/revisions/{n}/approve", True, False),
     "handleStackDiff": Operation("GET", "/api/v1/stacks/{name}/revisions/{n}/diff", False, False),
