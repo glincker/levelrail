@@ -63,6 +63,18 @@ func limitFindings(r Resource, th Thresholds, now time.Time) []Finding {
 	return out
 }
 
+// headroomPhrase words the room a limit leaves above p95; a huge ratio on a near idle app reads as "well above".
+func headroomPhrase(limit int64, p95 float64) string {
+	if p95 <= 0 {
+		return "leaves ample room above its measured use"
+	}
+	pct := (float64(limit)/p95 - 1) * 100
+	if pct > 200 {
+		return "leaves well over 3x its p95 as room"
+	}
+	return fmt.Sprintf("keeps about %.0f%% headroom above p95", pct)
+}
+
 func memoryLimitFinding(r Resource, rec rightsizing.DimensionRecommendation, mem []Sample, oom *rightsizing.OOMEvidence, th Thresholds, fullWindow bool) (Finding, bool) {
 	if len(mem) == 0 {
 		return Finding{}, false
@@ -74,8 +86,8 @@ func memoryLimitFinding(r Resource, rec rightsizing.DimensionRecommendation, mem
 		value = max(value, rightsizing.RoundMemoryUp(ev.Max))
 		f := newFinding(KindMemoryLimitMissing, SeveritySuggest, r.Ref)
 		f.Title = fmt.Sprintf("Set a memory limit on %s", r.Ref.Name)
-		f.Why = fmt.Sprintf("%s has no memory limit, so a leak or a spike can take memory from every other container on the server. Over the %s its p95 was %s and its peak %s; a %s limit keeps %.0f%% headroom above p95 while capping the blast radius.",
-			r.Ref.Name, ev.Window, rightsizing.FormatMemory(int64(ev.P95)), rightsizing.FormatMemory(int64(ev.Max)), rightsizing.FormatMemory(value), (float64(value)/math.Max(ev.P95, 1)-1)*100)
+		f.Why = fmt.Sprintf("%s has no memory limit, so a leak or a spike can take memory from every other container on the server. Over the %s its p95 was %s and its peak %s; a %s limit %s while capping the blast radius.",
+			r.Ref.Name, ev.Window, rightsizing.FormatMemory(int64(ev.P95)), rightsizing.FormatMemory(int64(ev.Max)), rightsizing.FormatMemory(value), headroomPhrase(value, ev.P95))
 		f.Evidence = ev
 		f.Impact.Risk = "Without a limit the kernel picks the OOM victim, which can be another app, a database or the control plane."
 		f.Action = &Action{Type: ActionSetMemoryLimit, Value: value}
@@ -129,7 +141,8 @@ func cpuLimitFinding(r Resource, rec rightsizing.DimensionRecommendation, cpu []
 	ev := cpuEvidence(cpu, r.NanoCPUs, th.Window)
 	switch {
 	case r.NanoCPUs <= 0:
-		value := rightsizing.RoundCPUUp(math.Max(ev.P99, ev.P95*th.CPUHeadroom))
+		// An idle app measures 0, which must never become a "0 cores" cap: floor at the smallest step.
+		value := max(rightsizing.RoundCPUUp(math.Max(ev.P99, ev.P95*th.CPUHeadroom)), rightsizing.RoundCPUUp(1))
 		// Databases burst on checkpoints, vacuum and index builds, so a
 		// cap sized from a quiet average would stall them.
 		if r.Ref.Kind == ResourceDatabase {
@@ -155,7 +168,7 @@ func cpuLimitFinding(r Resource, rec rightsizing.DimensionRecommendation, cpu []
 		f.Params["value"], f.Params["limit"], f.Params["window"] = rightsizing.FormatCPU(value), rightsizing.FormatCPU(r.NanoCPUs), ev.Window
 		return f, true
 	case fullWindow && ev.P99 <= th.OverProvisionRatio*float64(r.NanoCPUs):
-		value := rightsizing.RoundCPUUp(math.Max(ev.P99*th.CPUHeadroom, ev.Max))
+		value := max(rightsizing.RoundCPUUp(math.Max(ev.P99*th.CPUHeadroom, ev.Max)), rightsizing.RoundCPUUp(1))
 		if value >= r.NanoCPUs {
 			return Finding{}, false
 		}

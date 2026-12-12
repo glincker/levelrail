@@ -265,8 +265,10 @@ func (e *Engine) volumes(ctx context.Context, p Policy, dry, pressure bool, now 
 			item := Item{Name: fmt.Sprintf("%d anonymous volumes", len(dangling)), SizeBytes: total, Action: ActionKept,
 				Detail: "unused volumes from image VOLUME directives; deletion is off"}
 			switch {
-			case dry:
+			case dry && p.DeleteOrphanVolumes:
 				item.Action, item.Detail = ActionWouldRemove, "unused volumes from image VOLUME directives"
+			case dry:
+				// Same outcome as a real run: with deletion off nothing is removed, so nothing is promised.
 			case p.DeleteOrphanVolumes:
 				pr, perr := e.Docker.PruneAnonymousVolumes(ctx)
 				if perr != nil {

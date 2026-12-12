@@ -187,6 +187,8 @@ export function createResources(op: Bind) {
       appEgressLog: op("handleAppEgressLog"),
       /** App Egress Report Requires `read`. GET /api/v1/apps/{name}/egress-report */
       appEgressReport: op("handleAppEgressReport"),
+      /** Exports one app as declarative documents, shows how the repository copy differs from live state, and commit... Requires `write:sensitive`. POST /api/v1/apps/{name}/iac/export */
+      appIaCGitExport: op("handleAppIaCGitExport"),
       /** App Listening Ports Requires `read`. GET /api/v1/apps/{name}/listening-ports */
       appListeningPorts: op("handleAppListeningPorts"),
       /** Read-only resource right-sizing suggestion (resource_recommendation.go): synthesizes the app's historical C... Requires `read`. GET /api/v1/apps/{name}/resource-recommendation */

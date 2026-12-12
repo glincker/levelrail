@@ -83,6 +83,8 @@ type gitRemoteResource struct {
 	LastPushCommit string     `json:"last_push_commit,omitempty"`
 	LastPushResult string     `json:"last_push_result,omitempty"`
 	MaxPushBytes   int64      `json:"max_push_bytes"`
+	// PublicURL is the server's public base URL, empty when it cannot be determined.
+	PublicURL string `json:"public_url,omitempty"`
 }
 
 type gitRemoteIssued struct {
@@ -144,6 +146,9 @@ func (rt *Router) gitRemoteResourceFor(ctx context.Context, name string, rm *sto
 		Username:     gitPushUsername,
 		Branch:       gitPushDefaultBranch,
 		MaxPushBytes: gitPushLimits().maxPushBytes,
+	}
+	if base, err := rt.controlPlaneBaseURL(ctx); err == nil {
+		res.PublicURL = base
 	}
 	if rm != nil {
 		res.Configured = true

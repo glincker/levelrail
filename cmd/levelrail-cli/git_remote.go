@@ -35,6 +35,8 @@ func runGit(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 		return runGitCommit(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pr":
 		return runGitPR(prog, args[1:], stdout, stderr, lookupEnv)
+	case "export":
+		return runGitExport(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown git subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, gitUsage(prog))
@@ -134,7 +136,11 @@ func runGitRemoteIssue(prog, verb string, args []string, stdout, stderr io.Write
 	if *applyFlag {
 		serverHost := ""
 		if helper {
-			serverHost = hostOf(client.BaseURL())
+			// The API may be reached through a tunnel or private address; the server states its own public host.
+			serverHost = hostOf(g.PublicURL)
+			if serverHost == "" {
+				serverHost = hostOf(client.BaseURL())
+			}
 			if serverHost == "" {
 				serverHost = "-"
 			}
@@ -195,7 +201,7 @@ func applyGitRemote(ctx context.Context, dir, name, rawURL, username, token, hel
 	if helperHost != "" {
 		// A helper sends the token to whatever host the URL names, so it must be this server.
 		if u.Host != helperHost {
-			return "", errors.New("remote URL host does not match the configured server")
+			return "", fmt.Errorf("remote URL host %q does not match the server host %q; set the server public URL in settings, or point --api-url at the public host", u.Host, helperHost)
 		}
 		if username == "" {
 			username = "git"

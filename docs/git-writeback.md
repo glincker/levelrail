@@ -50,6 +50,10 @@ Every command accepts `--json`.
 
 Reads need the sensitive read ability, writes the sensitive write ability.
 
+## Export an app
+
+An app can be written to the repository as `levelrail.yaml`, see [Export an app to git](/docs/iac/git-export).
+
 ## Dashboard
 
 The repository page shows the file tree, opens a file in an editor, and commits the change to a branch with an optional pull request. It shows the bot author before you commit. If the GitHub App has no write access yet, the page says so and links to the App settings on GitHub, and a deploy key can stand in.

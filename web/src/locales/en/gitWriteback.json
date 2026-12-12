@@ -75,5 +75,25 @@
   },
   "error": {
     "title": "Could not complete the request"
+  },
+  "export": {
+    "action": "Export to git...",
+    "title": "Export {{name}} to git",
+    "description": "Writes the app as a file on a new branch as the bot. Env values stay placeholders.",
+    "repo": "Repository (owner/name)",
+    "path": "File",
+    "driftOnly": "Compare only, write nothing",
+    "openPr": "Open a pull request",
+    "run": "Export",
+    "compare": "Compare",
+    "state": {
+      "missing": "The file does not exist yet.",
+      "same": "The file already matches the running app.",
+      "differs": "The file differs from the running app.",
+      "unreadable": "The existing file could not be read."
+    },
+    "committed": "Committed {{sha}} to {{branch}}.",
+    "nothing": "Nothing to commit, the file already matches.",
+    "held": "Held for approval."
   }
 }

@@ -34,8 +34,8 @@ var modeTokenBudgets = map[Mode]int{
 // APP_MCP_TOKEN_BUDGET_COMPACT_<MODE>.
 var compactTokenBudgets = map[Mode]int{
 	ModeReadOnly: 24550,
-	ModeStandard: 31800,
-	ModeFull:     34150,
+	ModeStandard: 31900,
+	ModeFull:     34300,
 }
 
 func budgetEnvKey(mode Mode) string {

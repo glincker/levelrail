@@ -17,6 +17,8 @@ type CreateDeclaration struct {
 	CapAdd    []string
 	// ManagedRepoBind is a backup repository the guard may allow under the data dir.
 	ManagedRepoBind string
+	// PluginRunBind is set only by the plugin supervisor for its run dir bind.
+	PluginRunBind bool
 }
 
 // CreateDeclarer receives a declaration before each container create; the
@@ -47,6 +49,7 @@ func (c *Client) declare(spec ContainerSpec) func() {
 		GPU:                spec.GPU != nil,
 		CapAdd:             append([]string(nil), spec.CapAdd...),
 		ManagedRepoBind:    spec.ManagedRepoBind,
+		PluginRunBind:      spec.PluginRunBind,
 	}
 	for _, dev := range spec.GrantedDevices {
 		host, _, _ := strings.Cut(dev, ":")

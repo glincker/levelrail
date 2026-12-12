@@ -1,6 +1,7 @@
 package resourceadvisor
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -110,5 +111,23 @@ func TestOverProvisionedSaving(t *testing.T) {
 	f := kinds(limitFindings(r, DefaultThresholds(), testNow))[KindMemoryOverProvisioned]
 	if f.Impact.SavingMemoryBytes != r.MemoryLimit-f.Action.Value || f.Impact.SavingMemoryBytes <= 0 {
 		t.Fatalf("saving = %d for value %d", f.Impact.SavingMemoryBytes, f.Action.Value)
+	}
+}
+
+func TestIdleAppNeverSuggestsZeroCPUOrHugeHeadroom(t *testing.T) {
+	th := DefaultThresholds()
+	res := Resource{Ref: app("web"),
+		Memory:     series(week, 5*time.Minute, 0, flat(2*mib)),
+		CPUPercent: series(week, 5*time.Minute, 0, flat(0))}
+	for _, f := range limitFindings(res, th, testNow) {
+		if f.Kind == KindCPULimitMissing && (f.Action == nil || f.Action.Value < 100_000_000) {
+			t.Fatalf("cpu cap = %+v, want at least a tenth of a core", f.Action)
+		}
+		if f.Kind == KindMemoryLimitMissing && strings.Contains(f.Why, "%") {
+			t.Fatalf("memory why quotes a raw percentage: %q", f.Why)
+		}
+	}
+	if got := headroomPhrase(64*mib, 2*float64(mib)); strings.Contains(got, "%") {
+		t.Fatalf("headroomPhrase = %q", got)
 	}
 }

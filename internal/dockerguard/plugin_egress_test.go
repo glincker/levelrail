@@ -125,3 +125,48 @@ func TestPluginEgressBindScopedToSidecar(t *testing.T) {
 		}
 	}
 }
+
+func TestPluginRunDirBind(t *testing.T) {
+	t.Parallel()
+	data, _ := filepath.EvalSymlinks(t.TempDir())
+	runA := filepath.Join(data, "plugins", "a", "run")
+	runB := filepath.Join(data, "plugins", "b", "run")
+	for _, d := range []string{runA, runB, filepath.Join(data, "secrets")} {
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tests := []struct {
+		name, container, source string
+		deny, noFlag            bool
+	}{
+		{name: "app named like a plugin without the flag", container: "lr-plugin-a", source: runA, deny: true, noFlag: true},
+		{name: "own run dir", container: "lr-plugin-a", source: runA},
+		{name: "other plugin run dir", container: "lr-plugin-a", source: runB, deny: true},
+		{name: "plugin parent", container: "lr-plugin-a", source: filepath.Join(data, "plugins", "a"), deny: true},
+		{name: "foreign container", container: "evil", source: runA, deny: true},
+		{name: "empty id", container: "lr-plugin-", source: runA, deny: true},
+		{name: "traversal id", container: "lr-plugin-../secrets", source: filepath.Join(data, "secrets", "run"), deny: true},
+		{name: "secrets", container: "lr-plugin-a", source: filepath.Join(data, "secrets"), deny: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			p := PolicyFromHardening(docker.HardeningConfig{}, Tunables{}, data)
+			p.DataDir = data
+			p.ResolveSymlinks = true
+			p.PluginNamePrefix = "lr-plugin-"
+			req := container.CreateRequest{HostConfig: &container.HostConfig{Mounts: []mount.Mount{{Type: mount.TypeBind, Source: tc.source}}}}
+			got := p.validateCreate(req, docker.CreateDeclaration{Name: tc.container, BindPaths: []string{tc.source}, PluginRunBind: !tc.noFlag})
+			if !tc.deny {
+				if len(got) != 0 {
+					t.Fatalf("violations = %+v, want none", got)
+				}
+				return
+			}
+			if len(got) != 1 || got[0].Rule != RuleBindSensitive {
+				t.Fatalf("violations = %+v, want %s", got, RuleBindSensitive)
+			}
+		})
+	}
+}

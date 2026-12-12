@@ -130,3 +130,15 @@ func TestIsReservedName(t *testing.T) {
 		}
 	}
 }
+
+func TestReservePrefixesRefusesServiceNames(t *testing.T) {
+	ReservePrefixes("zz-plugin-", "zz-egress-proxy")
+	for _, n := range []string{"zz-plugin-x", "zz-egress-proxy"} {
+		if ValidateServiceName(n) == nil {
+			t.Errorf("ValidateServiceName(%q) should refuse", n)
+		}
+	}
+	if err := ValidateServiceName("zz-web"); err != nil {
+		t.Errorf("unrelated name refused: %v", err)
+	}
+}

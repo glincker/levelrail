@@ -39,6 +39,7 @@ import { DeployLinkDialog } from '../newapp/DeployLinkDialog'
 import { CopyAsCommand } from '../CopyAsCommand'
 import { useIacExportDialog } from '../useIacExportDialog'
 import { IacImportPreview } from '../IacImportPreview'
+import { ExportToGitDialog } from './ExportToGitDialog'
 import { usePublishLockMenuItem } from '../usePublishLockMenuItem'
 
 // One primary action, Restart beside it, everything else behind the overflow
@@ -69,6 +70,8 @@ export function AppActionBar({
   const publishLockItem = usePublishLockMenuItem(app.name)
   const exportDialog = useIacExportDialog('app', app.name)
   const [importOpen, setImportOpen] = useState(false)
+  const [gitExportOpen, setGitExportOpen] = useState(false)
+  const { t: tg } = useTranslation('gitWriteback')
   const deployButton = (
     <Button
       size="sm"
@@ -239,6 +242,14 @@ export function AppActionBar({
             onSelect: exportDialog.open,
           },
           {
+            id: 'export-git',
+            label: tg('export.action'),
+            icon: <CodeGlassIcon size="1.4em" />,
+            onSelect: () => {
+              setGitExportOpen(true)
+            },
+          },
+          {
             id: 'import-yaml',
             label: ts('iacImport.button'),
             icon: <UploadGlassIcon size="1.4em" />,
@@ -258,6 +269,14 @@ export function AppActionBar({
         ]}
       />
       {exportDialog.element}
+      {gitExportOpen ? (
+        <ExportToGitDialog
+          app={app.name}
+          repoUrl={gitSource?.repo_url}
+          open
+          onOpenChange={setGitExportOpen}
+        />
+      ) : null}
       <IacImportPreview
         name={app.name}
         control={{ open: importOpen, onOpenChange: setImportOpen }}

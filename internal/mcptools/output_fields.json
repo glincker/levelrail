@@ -1516,6 +1516,14 @@
   "status",
   "stopped"
  ],
+ "git_export_app": [
+  "changed",
+  "commit",
+  "content",
+  "drift",
+  "path",
+  "warnings"
+ ],
  "git_file_get": [
   "content",
   "path",

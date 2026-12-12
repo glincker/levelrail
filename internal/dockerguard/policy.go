@@ -47,6 +47,8 @@ type Policy struct {
 	ManagedRepoRoot func() string
 	// PluginEgressName is the only container allowed to bind the plugin egress directory.
 	PluginEgressName string
+	// PluginNamePrefix is the plugin runtime container name prefix; each plugin may bind only its own run dir.
+	PluginNamePrefix string
 }
 
 // PolicyFromHardening builds the default policy from the hardening profile

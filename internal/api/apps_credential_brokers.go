@@ -77,6 +77,9 @@ func (rt *Router) handleSetAppBroker(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	app := r.PathValue("name")
+	if refuseReservedApp(w, app) {
+		return
+	}
 	var req brokerResource
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")

@@ -12,6 +12,7 @@ const (
 	KeyStackSyncMinFreeMB       = "stacks.sync_min_free_mb"
 	KeyStackSyncWebhookMaxKB    = "stacks.sync_webhook_max_body_kb"
 	KeyStackSyncSparseWatchMS   = "stacks.sync_sparse_watch_ms"
+	KeyStackSyncReportStatus    = "stacks.sync_report_status"
 )
 
 func init() {
@@ -41,4 +42,10 @@ func init() {
 		"Largest push webhook body in KB the stack sync webhook reads, from 1 to 25600. A larger body is refused with 413 before it is read. The next delivery uses a changed value.")
 	syncInt(KeyStackSyncSparseWatchMS, "500", "APP_SYNC_SPARSE_WATCH_INTERVAL", 50, 5000, "Stack sync size check interval",
 		"Milliseconds between size checks of a checkout while a stack sync fetches it, from 50 to 5000. The next sync uses a changed value.")
+	Register(Definition{
+		Key: KeyStackSyncReportStatus, Category: CategoryDeploys, Kind: KindBool, Default: "true",
+		Env: "APP_STACK_SYNC_REPORT_STATUS", Apply: ApplyLive,
+		Title:       "Stack sync: commit status",
+		Description: "Posts one commit status per synced commit to the git host of the stack's repository: failure on an error, pending while changes wait to be applied, success when the plan is empty or applied. Applies to the next sync.",
+	})
 }

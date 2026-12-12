@@ -75,6 +75,18 @@ Two URLs exist per stack:
 
 The webhook answers at once and never waits for the fetch. Only the ref and the head commit are read from the payload. Repeated deliveries are harmless: a stack never runs two syncs at once, and a burst becomes at most one running and one pending sync. Each trigger emits a `stacks.sync_triggered` event with the verb, branch, short commit and provider, never the payload.
 
+## Commit status on the repository
+
+After each sync of a commit, Levelrail posts one commit status named `levelrail/stack-sync/<stack>` to the git host of the repository (GitHub, GitLab, Gitea or Bitbucket, using the connected app or the `credential-ref` app's connection):
+
+| State | When |
+| --- | --- |
+| `failure` | The sync failed. The description holds the error code only, never file content. |
+| `pending` | The plan has changes that are not applied yet, or an approval is outstanding. The description lists the create, update and delete counts. |
+| `success` | The plan is empty, or the commit was applied. |
+
+A status is posted again only when the commit or the state changes, so a poll that finds nothing new posts nothing. A failed post is logged and never changes the sync. Turn it off with the runtime setting `stacks.sync_report_status` (default on).
+
 ## Safety checks on every sync
 
 - A document that holds a plaintext secret is refused with `sync_secret_in_repo`. Reference secrets instead of writing them into git.

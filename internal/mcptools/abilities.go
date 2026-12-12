@@ -35,7 +35,7 @@ var deployTierTools = map[string]struct{}{
 }
 
 // writeSensitiveTools are write tools whose API route needs write:sensitive, so a plain write token cannot call them.
-var writeSensitiveTools = map[string]struct{}{"git_file_put": {}, "git_pr_open": {}}
+var writeSensitiveTools = map[string]struct{}{"git_file_put": {}, "git_pr_open": {}, "git_export_app": {}}
 
 // rootTierTools are read tools whose API route needs the root ability, so a read token cannot call them.
 var rootTierTools = map[string]struct{}{

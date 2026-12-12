@@ -170,6 +170,7 @@ var toolTable = map[string]Meta{
 	"git_file_get":                          {clsR, "git", sens | unt},
 	"git_file_put":                          {clsM, "git", outb | wg},
 	"git_pr_open":                           {clsM, "git", outb | wg},
+	"git_export_app":                        {clsM, "git", outb | wg},
 	"get_app_hook_runs":                     {clsR, "apps", sens | unt},
 	"get_domain_tls_cert_status":            {clsR, "domains", 0},
 	"set_app_env":                           {clsM, "apps", sens},

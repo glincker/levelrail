@@ -1,0 +1,99 @@
+{
+  "title": "Écriture dans Git",
+  "description": "Modifiez un fichier d'un dépôt connecté et enregistrez-le dans une branche, avec une pull request si vous le souhaitez.",
+  "repo": {
+    "label": "Dépôt",
+    "change": "Modifier",
+    "pick": "Choisissez un dépôt"
+  },
+  "tree": {
+    "title": "Fichiers",
+    "root": "Racine du dépôt",
+    "up": "Remonter d'un dossier",
+    "empty": "Ce dossier est vide.",
+    "loading": "Chargement des fichiers",
+    "label": "Fichiers du dépôt",
+    "open": "Ouvrir {{name}}"
+  },
+  "file": {
+    "none": "Choisissez un fichier à modifier.",
+    "notFound": "Ce fichier n'existe plus sur cette branche.",
+    "loadFailed": "Le fichier n'a pas pu être chargé.",
+    "loading": "Chargement du fichier",
+    "contentLabel": "Contenu du fichier",
+    "unchanged": "Aucune modification pour le moment.",
+    "changed": "Modifié"
+  },
+  "form": {
+    "message": "Message de commit",
+    "branch": "Branche",
+    "base": "Branche de base",
+    "basePlaceholder": "Branche par défaut",
+    "baseHint": "Laissez vide pour utiliser la branche par défaut du dépôt.",
+    "prTitle": "Titre de la pull request",
+    "author": "Commits au nom de {{name}} <{{email}}>",
+    "limits": "Jusqu'à {{files}} fichiers, {{bytes}} octets chacun.",
+    "commitPr": "Enregistrer et ouvrir une PR",
+    "commitOnly": "Enregistrer seulement",
+    "committing": "Enregistrement"
+  },
+  "result": {
+    "title": "Enregistré dans {{branch}}",
+    "commit": "Voir le commit",
+    "pr": "Ouvrir la pull request n° {{number}}",
+    "another": "Modifier un autre fichier"
+  },
+  "held": {
+    "title": "En attente d'approbation",
+    "body": "Une personne approbatrice doit valider ce commit avant qu'il soit appliqué. Rien n'a encore été écrit.",
+    "link": "Ouvrir les approbations"
+  },
+  "needsApp": {
+    "title": "La GitHub App a besoin d'un accès en écriture",
+    "body": "Les commits et les pull requests nécessitent l'autorisation d'écriture sur le contenu et sur les pull requests. Acceptez la mise à jour des autorisations sur GitHub, puis réessayez.",
+    "settings": "Ouvrir les paramètres de la GitHub App",
+    "docs": "Lire le guide",
+    "deployKey": "Une deploy key avec accès en écriture fonctionne aussi à la place de l'App."
+  },
+  "refused": {
+    "title": "Commit refusé",
+    "findings": "Identifiants possibles détectés",
+    "findingLine": "{{path}} ligne {{line}} ({{rule}})",
+    "findingsNote": "Les valeurs détectées ne sont jamais affichées. Supprimez le secret et réessayez.",
+    "codes": {
+      "no_changes": "Le fichier n'a pas changé.",
+      "too_many_files": "Trop de fichiers dans un seul commit.",
+      "file_too_large": "Le fichier est trop volumineux.",
+      "bad_path": "Ce chemin n'est pas autorisé.",
+      "duplicate_path": "Le même chemin apparaît deux fois.",
+      "binary_content": "Le contenu binaire ne peut pas être enregistré ici.",
+      "bad_branch": "Ce nom de branche n'est pas valide.",
+      "default_branch": "Les commits sur la branche par défaut ne sont pas autorisés. Utilisez une nouvelle branche.",
+      "no_message": "Un message de commit est requis.",
+      "secret_found": "Un identifiant a été trouvé dans le fichier."
+    }
+  },
+  "error": {
+    "title": "Impossible de terminer la demande"
+  },
+  "export": {
+    "action": "Exporter vers git...",
+    "title": "Exporter {{name}} vers git",
+    "description": "Écrit l'app comme fichier sur une nouvelle branche, en tant que bot. Les valeurs d'environnement restent des espaces réservés.",
+    "repo": "Dépôt (owner/name)",
+    "path": "Fichier",
+    "driftOnly": "Comparer seulement, rien écrire",
+    "openPr": "Ouvrir une pull request",
+    "run": "Exporter",
+    "compare": "Comparer",
+    "state": {
+      "missing": "Le fichier n'existe pas encore.",
+      "same": "Le fichier correspond déjà à l'app en cours.",
+      "differs": "Le fichier diffère de l'app en cours.",
+      "unreadable": "Le fichier existant n'a pas pu être lu."
+    },
+    "committed": "{{sha}} validé sur {{branch}}.",
+    "nothing": "Rien à valider, le fichier correspond déjà.",
+    "held": "En attente d'approbation."
+  }
+}

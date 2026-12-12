@@ -97,7 +97,21 @@ func printNodeCleanup(out io.Writer, r apiclient.NodeCleanupResult) {
 		_, _ = fmt.Fprintf(out, "Would free about %s. Run again with --yes to remove.\n", formatRecommendationBytes(r.Preview.TotalBytes))
 		return
 	}
-	_, _ = fmt.Fprintf(out, "Freed %s.\n", formatRecommendationBytes(r.FreedBytes))
+	removed := 0
+	for _, c := range r.Preview.Classes {
+		for _, it := range c.Items {
+			if it.Action != "removed" {
+				continue
+			}
+			removed++
+			_, _ = fmt.Fprintf(out, "removed %s  %s  (%s)\n", humanBytes(it.SizeBytes), it.Name, c.Name)
+		}
+	}
+	if removed == 0 && r.FreedBytes <= 0 {
+		_, _ = fmt.Fprintln(out, "Nothing was removed: no safe candidates were found.")
+	} else {
+		_, _ = fmt.Fprintf(out, "Freed %s across %d item(s).\n", humanBytes(r.FreedBytes), removed)
+	}
 	if r.Error != "" {
 		_, _ = fmt.Fprintf(out, "Partly failed: %s\n", r.Error)
 	}

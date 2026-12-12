@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -209,5 +210,12 @@ func TestRun_GitRemoteRejectsHelperWithStoreToken(t *testing.T) {
 	got := run("levelrail-cli-test", []string{"git", "remote", "add", "web", "--apply", "--credential-helper", "--store-token-in-config", "--dir", t.TempDir(), "--api-url", srv.URL}, &o, &e, envMap())
 	if got == exitOK || !strings.Contains(o.String()+e.String(), "cannot be combined") {
 		t.Errorf("exit=%d out=%q err=%q, want usage error", got, o.String(), e.String())
+	}
+}
+
+func TestApplyGitRemoteHostMismatchNamesBothHosts(t *testing.T) {
+	_, err := applyGitRemote(context.Background(), t.TempDir(), "lr", "https://apps.example.com/git/web.git", "git", "", "127.0.0.1:8080")
+	if err == nil || !strings.Contains(err.Error(), "apps.example.com") || !strings.Contains(err.Error(), "127.0.0.1:8080") {
+		t.Fatalf("err = %v, want a message naming both hosts", err)
 	}
 }

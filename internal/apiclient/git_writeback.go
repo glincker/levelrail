@@ -108,3 +108,38 @@ func (c *Client) OpenGitPullRequest(ctx context.Context, owner, repo string, req
 	err := c.do(ctx, http.MethodPost, gitRepoPath(owner, repo)+"/pulls", req, &out)
 	return out, err
 }
+
+// IaCExportRequest asks for one app to be exported to a repository file.
+type IaCExportRequest struct {
+	Repo      string `json:"repo"`
+	Path      string `json:"path,omitempty"`
+	Base      string `json:"base,omitempty"`
+	Branch    string `json:"branch,omitempty"`
+	DriftOnly bool   `json:"drift_only,omitempty"`
+	OpenPR    bool   `json:"open_pr,omitempty"`
+	PRTitle   string `json:"pr_title,omitempty"`
+}
+
+// IaCDrift compares the repository file with live state.
+type IaCDrift struct {
+	State   string           `json:"state"`
+	Summary map[string]int   `json:"summary,omitempty"`
+	Changes []map[string]any `json:"changes,omitempty"`
+}
+
+// IaCExportResult is the outcome of an app export to git.
+type IaCExportResult struct {
+	Path     string           `json:"path"`
+	Drift    IaCDrift         `json:"drift"`
+	Changed  bool             `json:"changed"`
+	Warnings []string         `json:"warnings,omitempty"`
+	Content  string           `json:"content,omitempty"`
+	Commit   *GitCommitResult `json:"commit,omitempty"`
+}
+
+// ExportAppToGit exports one app as a levelrail.yaml file and commits it to a branch.
+func (c *Client) ExportAppToGit(ctx context.Context, app string, req IaCExportRequest) (IaCExportResult, error) {
+	var out IaCExportResult
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(app)+"/iac/export", req, &out)
+	return out, err
+}

@@ -38,6 +38,14 @@ type gitPROpenInput struct {
 	Body  string `json:"body,omitempty" jsonschema:"description"`
 }
 
+type gitExportInput struct {
+	App       string `json:"app" jsonschema:"app name"`
+	Repo      string `json:"repo" jsonschema:"owner/name"`
+	Path      string `json:"path,omitempty" jsonschema:"file, default levelrail.yaml"`
+	DriftOnly bool   `json:"drift_only,omitempty" jsonschema:"compare only"`
+	OpenPR    bool   `json:"open_pr,omitempty" jsonschema:"open a pull request"`
+}
+
 func registerGitWritebackTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 423423c4d0e7
 	addTool(server, &mcp.Tool{
@@ -74,5 +82,16 @@ func registerGitWritebackTools(server *mcp.Server, client *apiclient.Client) {
 			return nil, apiclient.GitPullRequest{}, fmt.Errorf("open pull request in %s/%s: %w", in.Owner, in.Repo, err)
 		}
 		return nil, pr, nil
+	})
+
+	addTool(server, &mcp.Tool{
+		Name:        "git_export_app",
+		Description: "Export an app as levelrail.yaml to a branch as the bot. Env values stay placeholders; may be held for approval.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in gitExportInput) (*mcp.CallToolResult, apiclient.IaCExportResult, error) {
+		res, err := client.ExportAppToGit(ctx, in.App, apiclient.IaCExportRequest{Repo: in.Repo, Path: in.Path, DriftOnly: in.DriftOnly, OpenPR: in.OpenPR})
+		if err != nil {
+			return nil, apiclient.IaCExportResult{}, fmt.Errorf("export %s to %s: %w", in.App, in.Repo, err)
+		}
+		return nil, res, nil
 	})
 }

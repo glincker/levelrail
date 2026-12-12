@@ -953,6 +953,7 @@ Endpoints for:
 | POST | /api/v1/git/repos/{owner}/{repo}/pulls | AbilityWriteSensitive | handleGitPullOpen |
 | GET | /api/v1/git/repos/{owner}/{repo}/author | AbilityReadSensitive | handleGitAuthor |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
+| POST | /api/v1/apps/{name}/iac/export | AbilityWriteSensitive | handleAppIaCGitExport |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

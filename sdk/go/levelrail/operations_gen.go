@@ -199,6 +199,7 @@ var Operations = map[string]Operation{
 	"handleAppDrift":                           {Method: "GET", Path: "/api/v1/apps/{name}/drift", HasBody: false, Stream: false},
 	"handleAppEgressLog":                       {Method: "GET", Path: "/api/v1/apps/{name}/egress-log", HasBody: false, Stream: false},
 	"handleAppEgressReport":                    {Method: "GET", Path: "/api/v1/apps/{name}/egress-report", HasBody: false, Stream: false},
+	"handleAppIaCGitExport":                    {Method: "POST", Path: "/api/v1/apps/{name}/iac/export", HasBody: true, Stream: false},
 	"handleAppImportCutover":                   {Method: "GET", Path: "/api/v1/migration/apps/sessions/{id}/cutover", HasBody: false, Stream: false},
 	"handleAppImportCutoverPlan":               {Method: "GET", Path: "/api/v1/migration/apps/sessions/{id}/items/{item}/cutover/plan", HasBody: false, Stream: false},
 	"handleAppImportCutoverVerify":             {Method: "GET", Path: "/api/v1/migration/apps/sessions/{id}/cutover/verify", HasBody: false, Stream: false},

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2832 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2833 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -375,6 +375,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/health-score", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppHealthScore", Description: "Computes the score fresh on each call, with no cache."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/health/discover", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDiscoverAppHealth", Description: "Health check auto-detect (apps_health_discover.go): AbilityRead, the same tier GET .../diagnose already uses for an active probe against a running container (routes.go), since this changes nothing and only reads what the container's own HTTP port already exposes."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/hook-runs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppHookRuns", Description: "Latest pre/post-deploy hook outcome (apps_hooks.go, internal/reconcile/application's own HookRunRecorder). Read-only, same ability tier as the group route just above."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/iac/export", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppIaCGitExport", Description: "Exports one app as declarative documents, shows how the repository copy differs from live state, and commits the export to a branch as the bot identity."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/image-retention", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetImageRetention", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/image-retention", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetImageRetention", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/image-retention/preview", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePreviewImageRetention", Description: ""},

@@ -168,6 +168,13 @@ func (rt *Router) handleGitCommit(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if resp, ok := rt.commitAndOpenPR(w, r, repo, body); ok {
+		writeJSON(w, http.StatusCreated, resp)
+	}
+}
+
+// commitAndOpenPR runs the shared write path. On any failure it has already written the response and reports false.
+func (rt *Router) commitAndOpenPR(w http.ResponseWriter, r *http.Request, repo gitwriteback.Repo, body gitCommitBody) (gitCommitResponse, bool) {
 	id, lim := rt.writebackSettings(r.Context(), repo)
 	if body.Branch == "" {
 		body.Branch = lim.BranchPrefix + time.Now().UTC().Format("20060102-150405")
@@ -175,7 +182,7 @@ func (rt *Router) handleGitCommit(w http.ResponseWriter, r *http.Request) {
 	prov, tok, err := rt.connectWriteback(r.Context(), repo.Owner, repo.Name, true)
 	if err != nil {
 		rt.writebackError(w, "api: git commit: connect failed", err)
-		return
+		return gitCommitResponse{}, false
 	}
 	req := gitwriteback.CommitRequest{Repo: repo, Base: body.Base, Branch: body.Branch, Message: body.Message, Changes: body.Changes, Author: id}
 	out, err := gitwriteback.Write(r.Context(), prov, tok, req, lim, secretscan.DefaultLimits())
@@ -189,12 +196,12 @@ func (rt *Router) handleGitCommit(w http.ResponseWriter, r *http.Request) {
 	paths := changePaths(body.Changes)
 	if err != nil {
 		rt.writebackError(w, "api: git commit: write failed", err)
-		return
+		return gitCommitResponse{}, false
 	}
 	if len(out.Refusals) > 0 {
 		rt.auditGitWrite(r, "git.commit.refused", map[string]any{"repo": repo.Owner + "/" + repo.Name, "branch": body.Branch, "files": paths, "refusals": out.Refusals, "findings": out.Findings})
 		writeJSON(w, http.StatusUnprocessableEntity, gitRefusalResponse{Error: "commit refused", Refusals: out.Refusals, Findings: out.Findings})
-		return
+		return gitCommitResponse{}, false
 	}
 	resp := gitCommitResponse{CommitResult: out.Result, Via: "github_app"}
 	detail := map[string]any{"repo": repo.Owner + "/" + repo.Name, "branch": out.Result.Branch, "base": out.Result.Base, "commit_sha": out.Result.CommitSHA, "files": paths}
@@ -210,7 +217,7 @@ func (rt *Router) handleGitCommit(w http.ResponseWriter, r *http.Request) {
 		if perr != nil {
 			rt.auditGitWrite(r, "git.commit", detail)
 			rt.writebackError(w, "api: git commit: open pull request failed", perr)
-			return
+			return gitCommitResponse{}, false
 		}
 		if resp.PRNote == "" {
 			resp.PullRequest = &pr
@@ -218,7 +225,7 @@ func (rt *Router) handleGitCommit(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	rt.auditGitWrite(r, "git.commit", detail)
-	writeJSON(w, http.StatusCreated, resp)
+	return resp, true
 }
 
 func prTitle(b gitCommitBody) string {

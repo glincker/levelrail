@@ -207,6 +207,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleAppDrift": Operation("GET", "/api/v1/apps/{name}/drift", False, False),
     "handleAppEgressLog": Operation("GET", "/api/v1/apps/{name}/egress-log", False, False),
     "handleAppEgressReport": Operation("GET", "/api/v1/apps/{name}/egress-report", False, False),
+    "handleAppIaCGitExport": Operation("POST", "/api/v1/apps/{name}/iac/export", True, False),
     "handleAppImportCutover": Operation("GET", "/api/v1/migration/apps/sessions/{id}/cutover", False, False),
     "handleAppImportCutoverPlan": Operation("GET", "/api/v1/migration/apps/sessions/{id}/items/{item}/cutover/plan", False, False),
     "handleAppImportCutoverVerify": Operation("GET", "/api/v1/migration/apps/sessions/{id}/cutover/verify", False, False),

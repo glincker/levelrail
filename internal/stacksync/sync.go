@@ -45,6 +45,10 @@ type ApplyOutcome struct {
 // Emit sends one event; status carries codes and counts only.
 type Emit func(ctx context.Context, typ string, rec store.StackSyncRecord, st store.StackSyncStatus)
 
+// Report posts the outcome of one sync to the git forge. prev is the status
+// before this sync, so an implementation can skip an unchanged outcome.
+type Report func(ctx context.Context, rec store.StackSyncRecord, prev, st store.StackSyncStatus)
+
 // Limits are read from runtime settings on every tick.
 type Limits struct {
 	Tick         time.Duration
@@ -73,6 +77,8 @@ type Syncer struct {
 	Fetch Fetch
 	Plan  Plan
 	Emit  Emit
+	// Report is optional; a failure inside it never changes the sync outcome.
+	Report Report
 	// Apply is nil on a plan only control plane; a stack must also set apply.
 	Apply Apply
 	// FreeBytes probes the disk a fetch writes to; an error refuses the fetch.
@@ -224,6 +230,9 @@ func (s *Syncer) SyncOne(ctx context.Context, rec store.StackSyncRecord) store.S
 	}
 	if serr := s.Store.SetStackSyncStatus(context.WithoutCancel(ctx), rec.StackID, st); serr != nil {
 		s.logger().Warn("stack sync: save status failed", slog.String("stack", rec.StackName), slog.String("error", serr.Error()))
+	}
+	if s.Report != nil && st.LastSHA != "" {
+		s.Report(context.WithoutCancel(ctx), rec, prev, st)
 	}
 	return st
 }

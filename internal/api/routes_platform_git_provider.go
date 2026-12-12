@@ -38,6 +38,7 @@ func (rt *Router) registerGitProviderRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/git/repos/{owner}/{repo}/tree", rt.requireAbility(AbilityReadSensitive, rt.handleGitTree))
 	mux.HandleFunc("POST /api/v1/git/repos/{owner}/{repo}/commits", rt.requireAbility(AbilityWriteSensitive, rt.handleGitCommit))
 	mux.HandleFunc("POST /api/v1/git/repos/{owner}/{repo}/pulls", rt.requireAbility(AbilityWriteSensitive, rt.handleGitPullOpen))
+	mux.HandleFunc("POST /api/v1/apps/{name}/iac/export", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleAppIaCGitExport))
 	mux.HandleFunc("GET /api/v1/github-app/repos", rt.requireAbility(AbilityReadSensitive, rt.handleListGitHubAppRepos))
 	mux.HandleFunc("GET /api/v1/github-app/repos/{owner}/{repo}/branches", rt.requireAbility(AbilityReadSensitive, rt.handleListGitHubAppBranches))
 	mux.HandleFunc("POST /api/v1/github-app/repos/{owner}/{repo}/use-as-source", rt.requireAbility(AbilityWriteSensitive, rt.handleUseGitHubRepoAsSource))

@@ -508,6 +508,7 @@
               "iac/ci",
               "iac/github-action",
               "iac/git-sync",
+              "iac/git-export",
               "iac/cloud-connect",
               "iac/resources",
               "iac/cron-and-alerts",

@@ -66,6 +66,7 @@ var agentDeployRoutes = []string{
 var agentGitWriteRoutes = []string{
 	"POST /api/v1/git/repos/{owner}/{repo}/commits",
 	"POST /api/v1/git/repos/{owner}/{repo}/pulls",
+	"POST /api/v1/apps/{name}/iac/export",
 }
 
 func agentBudgetDay(now time.Time) string { return now.UTC().Format("2006-01-02") }

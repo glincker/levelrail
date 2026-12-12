@@ -64,7 +64,7 @@ func (rt *Router) stackSyncState() *stackSyncState {
 	st := &stackSyncState{refresh: map[string]time.Time{}}
 	if ss := rt.stackSyncStore(); ss != nil {
 		st.syncer = &stacksync.Syncer{Store: ss, Fetch: rt.stackSyncFetch, Plan: rt.stackSyncPlan, Apply: rt.stackSyncApply,
-			FreeBytes: rt.stackSyncFreeBytes, Emit: rt.emitStackSyncEvent, Limits: rt.stackSyncLimits, Logger: rt.logger}
+			FreeBytes: rt.stackSyncFreeBytes, Emit: rt.emitStackSyncEvent, Report: rt.reportStackSync, Limits: rt.stackSyncLimits, Logger: rt.logger}
 	}
 	v, _ := stackSyncers.LoadOrStore(rt, st)
 	return v.(*stackSyncState)

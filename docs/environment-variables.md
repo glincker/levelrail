@@ -811,6 +811,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_STACK_SYNC_MIN_FREE_MB` | [`stacks.sync_min_free_mb`](/runtime-settings#deploys) | `2048` |
 | `APP_STACK_SYNC_MIN_INTERVAL_SECONDS` | [`stacks.sync_min_interval_seconds`](/runtime-settings#deploys) | `60` |
 | `APP_STACK_SYNC_REFRESH_MIN_SECONDS` | [`stacks.sync_refresh_min_seconds`](/runtime-settings#deploys) | `30` |
+| `APP_STACK_SYNC_REPORT_STATUS` | [`stacks.sync_report_status`](/runtime-settings#deploys) | `true` |
 | `APP_SYNC_SPARSE_WATCH_INTERVAL` | [`stacks.sync_sparse_watch_ms`](/runtime-settings#deploys) | `500` |
 | `APP_STACK_SYNC_TICK_SECONDS` | [`stacks.sync_tick_seconds`](/runtime-settings#deploys) | `60` |
 | `APP_STACK_SYNC_WEBHOOK_MAX_BODY_KB` | [`stacks.sync_webhook_max_body_kb`](/runtime-settings#deploys) | `64` |

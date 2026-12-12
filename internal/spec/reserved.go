@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 )
 
 // ErrReservedNamespace is returned when app scoped code names a control plane namespace.
@@ -33,12 +34,35 @@ var reservedNames = map[string]bool{
 // reservedPrefixes are namespace families keyed by an id appended to the prefix.
 var reservedPrefixes = []string{"ai-assistant-provider-", "dns-", "monitor-"}
 
+var (
+	dynamicMu       sync.RWMutex
+	dynamicPrefixes []string
+)
+
+// ReservePrefixes adds name prefixes no app may take, such as the plugin and egress sidecar container names.
+func ReservePrefixes(prefixes ...string) {
+	dynamicMu.Lock()
+	defer dynamicMu.Unlock()
+	for _, p := range prefixes {
+		if p != "" {
+			dynamicPrefixes = append(dynamicPrefixes, p)
+		}
+	}
+}
+
 // IsReservedName reports whether name is, or could alias, a control plane secrets namespace.
 func IsReservedName(name string) bool {
 	if reservedNames[name] {
 		return true
 	}
 	for _, p := range reservedPrefixes {
+		if strings.HasPrefix(name, p) {
+			return true
+		}
+	}
+	dynamicMu.RLock()
+	defer dynamicMu.RUnlock()
+	for _, p := range dynamicPrefixes {
 		if strings.HasPrefix(name, p) {
 			return true
 		}

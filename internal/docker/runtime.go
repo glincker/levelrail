@@ -208,6 +208,8 @@ type ContainerSpec struct {
 	BindMounts []BindMount
 	// ManagedRepoBind is the backup runner's own restic repository bind, never set from an app or user spec.
 	ManagedRepoBind string
+	// PluginRunBind marks the plugin supervisor's own run dir bind, never set from an app or user spec.
+	PluginRunBind bool
 	// DNS lists nameserver IPs Docker writes into the container's
 	// /etc/resolv.conf, ahead of whatever the daemon would otherwise
 	// configure. Empty/nil is byte-identical to today: only a caller

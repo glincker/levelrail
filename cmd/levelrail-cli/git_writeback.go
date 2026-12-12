@@ -16,6 +16,7 @@ func gitWritebackUsage(prog string) string {
   %[1]s git file get <owner/repo> <path> [--ref <ref>]       print one file of a connected repository
   %[1]s git file put <owner/repo> <path> --from <file|-> --message <text> [flags]   commit one file to a branch
   %[1]s git commit <owner/repo> --message <text> [--change <path>=<local file>]... [--delete <path>]... [flags]
+  %[1]s git export <app> --repo <owner/repo> [--path levelrail.yaml] [--drift-only] [flags]   write an app as levelrail.yaml
   %[1]s git pr open <owner/repo> --head <branch> --title <text> [--base <branch>] [--body <text>]
 
 Writes go to a branch, never the default branch. Flags for put and commit:
@@ -185,4 +186,40 @@ func runGitPR(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return c.fail(fmt.Errorf("open pull request: %w", err))
 	}
 	return c.render(pr, func() { _, _ = fmt.Fprintf(stdout, "Pull request #%d: %s\n", pr.Number, pr.URL) })
+}
+
+func runGitExport(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	c := newProtectionCmd(prog, "git export", gitWritebackUsage(prog), stdout, stderr, lookupEnv)
+	var g gitWriteFlags
+	var repoFlag, path string
+	var driftOnly bool
+	c.fs.StringVar(&repoFlag, "repo", "", "repository as owner/repo (required)")
+	c.fs.StringVar(&path, "path", "levelrail.yaml", "file path in the repository")
+	c.fs.BoolVar(&driftOnly, "drift-only", false, "compare only, write nothing")
+	g.bind(c)
+	rest, exit, ok := c.parse(args, 1)
+	if !ok {
+		return exit
+	}
+	if _, _, valid := splitRepo(repoFlag); !valid {
+		return c.fail(fmt.Errorf("--repo must look like owner/repo"))
+	}
+	res, err := c.client.ExportAppToGit(context.Background(), rest[0], apiclient.IaCExportRequest{
+		Repo: repoFlag, Path: path, Base: g.base, Branch: g.branch, DriftOnly: driftOnly, OpenPR: g.pr, PRTitle: g.prTitle,
+	})
+	if err != nil {
+		return c.fail(fmt.Errorf("export %s: %w", rest[0], err))
+	}
+	return c.render(res, func() {
+		_, _ = fmt.Fprintf(stdout, "%s: repository copy is %s\n", res.Path, res.Drift.State)
+		for _, w := range res.Warnings {
+			_, _ = fmt.Fprintf(stdout, "note: %s\n", w)
+		}
+		switch {
+		case res.Commit != nil:
+			printGitCommit(stdout, *res.Commit)
+		case !res.Changed:
+			_, _ = fmt.Fprintln(stdout, "Nothing to commit, the file already matches.")
+		}
+	})
 }

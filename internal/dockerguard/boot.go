@@ -24,6 +24,8 @@ type BootConfig struct {
 	ManagedRepoRoot func() string
 	// PluginEgressName is the plugin egress sidecar's container name; empty allows no plugin egress bind.
 	PluginEgressName string
+	// PluginNamePrefix is the plugin container name prefix; empty allows no plugin run dir bind.
+	PluginNamePrefix string
 	// ResolveSymlinks is false when this process does not share the
 	// daemon's view of the host filesystem.
 	ResolveSymlinks bool
@@ -145,6 +147,7 @@ func start(ctx context.Context, cfg BootConfig, lookup func(string) (string, boo
 	}
 	policy.ManagedRepoRoot = cfg.ManagedRepoRoot
 	policy.PluginEgressName = cfg.PluginEgressName
+	policy.PluginNamePrefix = cfg.PluginNamePrefix
 	g := New(Config{Mode: mode, Upstream: upstream, Policy: policy, Grants: grants, Tunables: tunables, Sink: cfg.Sink, Logger: logger})
 	return Listen(ctx, g, socket)
 }
