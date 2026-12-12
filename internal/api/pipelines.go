@@ -104,6 +104,9 @@ type pipelineRunResource struct {
 	StartedAt    *time.Time        `json:"started_at,omitempty"`
 	FinishedAt   *time.Time        `json:"finished_at,omitempty"`
 	Jobs         []pipelineJobView `json:"jobs,omitempty"`
+	// ComputeSeconds sums the job run times; CostMicros is the estimate at the configured rate and is absent when the rate is 0.
+	ComputeSeconds int64 `json:"compute_seconds,omitempty"`
+	CostMicros     int64 `json:"cost_micros,omitempty"`
 	// View is the shared run view model, additive to the fields above.
 	View      *runview.Run       `json:"view,omitempty"`
 	Approvals []pipelineApproval `json:"approvals,omitempty"`
@@ -700,6 +703,7 @@ func (rt *Router) handleGetPipelineRun(w http.ResponseWriter, r *http.Request) {
 			RequiredAbility: a.RequiredAbility, Decision: a.Decision, DecidedBy: a.DecidedBy, Comment: a.Comment,
 			ExpiresAt: a.ExpiresAt, CreatedAt: a.CreatedAt, DecidedAt: a.DecidedAt})
 	}
+	res.ComputeSeconds, res.CostMicros = pipelineRunCost(jobs, rt.pipelineCostRate(r.Context()))
 	view := runview.FromPipeline(run, jobs, time.Now())
 	res.View = &view
 	writeJSON(w, http.StatusOK, res)

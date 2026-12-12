@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 195 unknown, of 674 templates.
+464 listed, 15 amd64 only, 194 unknown, of 673 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -295,7 +295,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `kubo` | listed | not tested |
 | `kutt` | listed | not tested |
 | `label-studio` | listed | not tested |
-| `ladder` | unknown | not tested |
 | `langflow` | listed | not tested |
 | `langfuse` | listed | not tested |
 | `languagetool` | listed | not tested |

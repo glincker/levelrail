@@ -172,7 +172,15 @@
     "diffTitle": "最新の実行と、直近で完全に成功した実行との比較",
     "before": "以前",
     "now": "現在",
-    "change": "変化"
+    "change": "変化",
+    "trendTitle": "実行時間",
+    "trendLabel": "直近{{count}}回の実行時間(古い順)。赤い棒は失敗です。",
+    "trendSlower": "最新の実行は中央値より{{percent}}%遅いです",
+    "trendFaster": "最新の実行は中央値より{{percent}}%速いです",
+    "runCost": "推定コスト: {{cost}} (計算時間 {{minutes}} 分)",
+    "costTrend": "これらの実行の推定コスト: {{cost}} (計算1分あたり {{rate}})",
+    "stepsTitle": "失敗または不安定なステップ",
+    "step": "ステップ"
   },
   "holdGate": {
     "body": "まだ何も実行されておらず、シークレットも読み取られていません。プルリクエストの変更内容を確認した場合にのみ承認してください。",
@@ -290,7 +298,10 @@
     "errored": "エラー {{value}}",
     "skipped": "スキップ {{value}}",
     "truncated": "レポートの上限に達したため、結果は一部のみです。",
-    "noDetail": "失敗メッセージは保存されていません。"
+    "noDetail": "失敗メッセージは保存されていません。",
+    "coverage": "カバレッジ",
+    "coverageLines": "{{total}} 行中 {{covered}} 行",
+    "coverageBranches": "分岐 {{value}}%"
   },
   "testHistory": {
     "title": "テスト履歴: {{name}}",

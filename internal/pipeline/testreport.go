@@ -16,7 +16,7 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// ReportJUnit is the only test report format read today.
+// ReportJUnit is the JUnit XML test report type; ReportCoverage is in coverage.go.
 const ReportJUnit = "junit"
 
 // ReportSpec declares test report files a job leaves in its workspace.

@@ -203,7 +203,7 @@
             "type": "object",
             "required": ["type", "path"],
             "additionalProperties": false,
-            "properties": { "type": { "enum": ["junit"] }, "path": { "type": "string", "minLength": 1 } }
+            "properties": { "type": { "enum": ["junit", "coverage"] }, "path": { "type": "string", "minLength": 1 } }
           }
         },
         "cache": {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -129,6 +130,29 @@ func runPipelinesInsights(prog string, args []string, stdout, stderr io.Writer, 
 			_, _ = fmt.Fprintf(tw, "%s\t%d\t%.0f\t%ds\t%ds\t%s\n", j.Job, j.Runs, j.FailureRate*100, j.P50Seconds, j.LastSeconds, flaky)
 		}
 		_ = tw.Flush()
+		if len(in.Steps) > 0 {
+			_, _ = fmt.Fprintln(stdout, "\nsteps that failed or are flaky")
+			tw = tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
+			_, _ = fmt.Fprintln(tw, "STEP\tRUNS\tFAIL%\tP50\tFLAKY")
+			for _, st := range in.Steps {
+				flaky := ""
+				if st.Flaky {
+					flaky = st.FlakyReason
+				}
+				_, _ = fmt.Fprintf(tw, "%s/%s\t%d\t%.0f\t%ds\t%s\n", st.Job, st.Step, st.Runs, st.FailureRate*100, st.P50Seconds, flaky)
+			}
+			_ = tw.Flush()
+		}
+		if len(in.Trend) > 0 {
+			durs := make([]string, 0, len(in.Trend))
+			for _, p := range in.Trend {
+				durs = append(durs, fmt.Sprintf("%ds", p.DurationSeconds))
+			}
+			_, _ = fmt.Fprintf(stdout, "\nrun duration, oldest first: %s (newest %+.0f%% vs median)\n", strings.Join(durs, " "), in.TrendPercent)
+		}
+		if in.RateMicros > 0 {
+			_, _ = fmt.Fprintf(stdout, "est. cost of these %d runs: %s at %s per compute minute\n", len(in.Trend), formatCostMicros(in.CostMicros), formatCostMicros(in.RateMicros))
+		}
 		if len(in.Diff) == 0 {
 			return
 		}
@@ -140,4 +164,9 @@ func runPipelinesInsights(prog string, args []string, stdout, stderr io.Writer, 
 		}
 		_ = tw.Flush()
 	})
+}
+
+// formatCostMicros prints millionths of a currency unit with the digits a cost estimate can claim.
+func formatCostMicros(m int64) string {
+	return fmt.Sprintf("%.4f", float64(m)/1e6)
 }

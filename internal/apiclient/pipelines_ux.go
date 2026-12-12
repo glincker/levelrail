@@ -42,13 +42,40 @@ type PipelineJobDelta struct {
 	DeltaPercent    float64 `json:"delta_percent"`
 }
 
+// PipelineStepInsight is one step's stats, listed when it failed or is flaky.
+type PipelineStepInsight struct {
+	Job         string  `json:"job"`
+	Step        string  `json:"step"`
+	Runs        int     `json:"runs"`
+	Failures    int     `json:"failures"`
+	FailureRate float64 `json:"failure_rate"`
+	P50Seconds  int64   `json:"p50_seconds"`
+	Flaky       bool    `json:"flaky"`
+	FlakyReason string  `json:"flaky_reason,omitempty"`
+}
+
+// PipelineRunPoint is one run on the duration trend.
+type PipelineRunPoint struct {
+	RunID           string `json:"run_id"`
+	Number          int    `json:"number"`
+	Status          string `json:"status"`
+	DurationSeconds int64  `json:"duration_seconds"`
+	ComputeSeconds  int64  `json:"compute_seconds"`
+	CostMicros      int64  `json:"cost_micros,omitempty"`
+}
+
 // PipelineInsights is the run-over-run view of one pipeline.
 type PipelineInsights struct {
-	Window     int                  `json:"window"`
-	Jobs       []PipelineJobInsight `json:"jobs"`
-	DiffRunID  string               `json:"diff_run_id,omitempty"`
-	DiffBaseID string               `json:"diff_base_run_id,omitempty"`
-	Diff       []PipelineJobDelta   `json:"diff"`
+	Window       int                   `json:"window"`
+	Jobs         []PipelineJobInsight  `json:"jobs"`
+	Steps        []PipelineStepInsight `json:"steps"`
+	Trend        []PipelineRunPoint    `json:"trend"`
+	TrendPercent float64               `json:"trend_percent"`
+	RateMicros   int64                 `json:"rate_micros,omitempty"`
+	CostMicros   int64                 `json:"cost_micros,omitempty"`
+	DiffRunID    string                `json:"diff_run_id,omitempty"`
+	DiffBaseID   string                `json:"diff_base_run_id,omitempty"`
+	Diff         []PipelineJobDelta    `json:"diff"`
 }
 
 // ListPipelineRunFixes calls GET .../pipeline-runs/{id}/fixes.

@@ -212,15 +212,28 @@ func (rt *Router) handlePipelineInsights(w http.ResponseWriter, r *http.Request)
 			rt.internalError(w, "api: list pipeline jobs failed", err)
 			return
 		}
-		s := pipeline.RunSample{RunID: run.ID, Number: run.Number, CommitSHA: run.CommitSHA}
+		s := pipeline.RunSample{RunID: run.ID, Number: run.Number, CommitSHA: run.CommitSHA, Status: run.Status}
+		if run.StartedAt != nil && run.FinishedAt != nil {
+			s.DurationSeconds = int64(run.FinishedAt.Sub(*run.StartedAt).Seconds())
+		}
 		for _, j := range jobs {
 			var d int64
 			if j.StartedAt != nil && j.FinishedAt != nil {
 				d = int64(j.FinishedAt.Sub(*j.StartedAt).Seconds())
 			}
-			s.Jobs = append(s.Jobs, pipeline.JobSample{Key: j.Key, Status: j.Status, DurationSeconds: d, Attempt: j.Attempt})
+			js := pipeline.JobSample{Key: j.Key, Status: j.Status, DurationSeconds: d, Attempt: j.Attempt}
+			for _, st := range j.Steps {
+				var sd int64
+				if st.StartedAt != nil && st.FinishedAt != nil {
+					sd = int64(st.FinishedAt.Sub(*st.StartedAt).Seconds())
+				}
+				js.Steps = append(js.Steps, pipeline.StepSample{Name: st.Name, Status: st.Status, DurationSeconds: sd, Attempt: st.Attempt})
+			}
+			s.Jobs = append(s.Jobs, js)
 		}
 		samples = append(samples, s)
 	}
-	writeJSON(w, http.StatusOK, pipeline.ComputeInsights(samples))
+	ins := pipeline.ComputeInsights(samples)
+	ins.PriceRuns(rt.pipelineCostRate(r.Context()))
+	writeJSON(w, http.StatusOK, ins)
 }

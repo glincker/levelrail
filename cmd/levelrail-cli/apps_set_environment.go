@@ -7,8 +7,10 @@ import (
 )
 
 // runAppsSetEnvironment implements "apps set-environment": PUT /api/v1/apps/{name}/environment.
-func runAppsSetEnvironment(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+func runAppsSetEnvironment(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps set-environment", "print the updated app as JSON to stdout and nothing else", stderr)
+	var confirm bool
+	bindConfirmFlag(fs, &confirm, "confirm tagging an app into a protected environment; omit to be prompted interactively if needed")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsSetEnvironmentUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -23,7 +25,12 @@ func runAppsSetEnvironment(prog string, args []string, stdout, stderr io.Writer,
 	name, environmentID := rest[0], rest[1]
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	updated, err := client.SetAppEnvironment(context.Background(), name, environmentID)
+	var updated appResource
+	_, err := confirmProtectedEnvironment(confirm, stdin, stderr, func(confirm bool) (deployTriggerResult, error) {
+		var err error
+		updated, err = client.SetAppEnvironmentConfirmed(context.Background(), name, environmentID, confirm)
+		return deployTriggerResult{}, err
+	})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set environment for app %q: %w", name, err))
 	}
@@ -38,9 +45,12 @@ func appsSetEnvironmentUsage(prog string) string {
   %[1]s apps set-environment <name> <environment-id> [flags]
 
 Tags an app with an environment (create one first via "%[1]s apps
-environments create").
+environments create"). If the environment is protected, this fails unless
+--confirm is set or you type "yes" at the interactive prompt.
 
 Flags:
+  --confirm                  confirm tagging into a protected environment, skipping the interactive prompt
+  --yes, -y                  same as --confirm
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

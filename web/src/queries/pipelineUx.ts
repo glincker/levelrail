@@ -55,9 +55,34 @@ export interface PipelineJobDelta {
   delta_percent: number
 }
 
+export interface PipelineStepInsight {
+  job: string
+  step: string
+  runs: number
+  failures: number
+  failure_rate: number
+  p50_seconds: number
+  flaky: boolean
+  flaky_reason?: string
+}
+
+export interface PipelineRunPoint {
+  run_id: string
+  number: number
+  status: string
+  duration_seconds: number
+  compute_seconds: number
+  cost_micros?: number
+}
+
 export interface PipelineInsights {
   window: number
   jobs: PipelineJobInsight[]
+  steps: PipelineStepInsight[]
+  trend: PipelineRunPoint[]
+  trend_percent: number
+  rate_micros?: number
+  cost_micros?: number
   diff_run_id?: string
   diff_base_run_id?: string
   diff: PipelineJobDelta[]

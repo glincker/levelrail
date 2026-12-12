@@ -509,6 +509,9 @@ func reportSummary(r *apiclient.PipelineReport) string {
 func printPipelineRun(out io.Writer, r apiclient.PipelineRunResource) {
 	_, _ = fmt.Fprintf(out, "run #%d of %s: %s (%s)\n", r.Number, r.PipelineName, r.Status, r.Reason)
 	_, _ = fmt.Fprintf(out, "  trigger: %s %s\n", r.Trigger, r.Actor)
+	if r.CostMicros > 0 {
+		_, _ = fmt.Fprintf(out, "  est. cost: %s (%.1f compute min)\n", formatCostMicros(r.CostMicros), float64(r.ComputeSeconds)/60)
+	}
 	for _, k := range sortedKeys(r.Inputs) {
 		_, _ = fmt.Fprintf(out, "  param %s=%s\n", k, r.Inputs[k])
 	}

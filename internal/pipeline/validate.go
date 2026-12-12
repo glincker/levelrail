@@ -354,8 +354,8 @@ func artifactIssues(root *yaml.Node, jp string, job *Job) []Issue {
 		}
 	}
 	for i, r := range job.Reports {
-		if r.Type != ReportJUnit {
-			add(fmt.Sprintf("%s.reports.%d.type", jp, i), "report type must be junit")
+		if r.Type != ReportJUnit && r.Type != ReportCoverage {
+			add(fmt.Sprintf("%s.reports.%d.type", jp, i), "report type must be junit or coverage")
 		}
 		if _, _, err := splitReportPath(r.Path); err != nil {
 			add(fmt.Sprintf("%s.reports.%d.path", jp, i), err.Error())

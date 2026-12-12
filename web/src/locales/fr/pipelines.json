@@ -172,7 +172,15 @@
     "diffTitle": "Dernière exécution par rapport à la dernière exécution entièrement réussie",
     "before": "Avant",
     "now": "Maintenant",
-    "change": "Variation"
+    "change": "Variation",
+    "trendTitle": "Durée d'exécution",
+    "trendLabel": "Durée des {{count}} dernières exécutions, de la plus ancienne à la plus récente. Les barres rouges ont échoué.",
+    "trendSlower": "La dernière exécution est {{percent}}% plus lente que la médiane",
+    "trendFaster": "La dernière exécution est {{percent}}% plus rapide que la médiane",
+    "runCost": "Cout estime : {{cost}} ({{minutes}} min de calcul)",
+    "costTrend": "Cout estime de ces executions : {{cost}} a {{rate}} la minute de calcul",
+    "stepsTitle": "Étapes en échec ou instables",
+    "step": "Étape"
   },
   "holdGate": {
     "body": "Rien n'a été exécuté et aucun secret n'a été lu. N'approuvez que si vous avez examiné les changements de la pull request.",
@@ -290,7 +298,10 @@
     "errored": "{{value}} erreurs",
     "skipped": "{{value}} ignorés",
     "truncated": "Ces résultats sont incomplets, car une limite de rapport a été atteinte.",
-    "noDetail": "Aucun message d'échec n'a été conservé."
+    "noDetail": "Aucun message d'échec n'a été conservé.",
+    "coverage": "Couverture",
+    "coverageLines": "{{covered}} lignes sur {{total}}",
+    "coverageBranches": "Branches {{value}} %"
   },
   "testHistory": {
     "title": "Historique des tests : {{name}}",

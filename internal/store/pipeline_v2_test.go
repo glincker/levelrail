@@ -93,3 +93,29 @@ func TestPipelineWebhookDeliveryIdempotency(t *testing.T) {
 		t.Errorf("missing delivery = %v", err)
 	}
 }
+
+func TestPipelineTestReportKeepsCoverage(t *testing.T) {
+	t.Parallel()
+	db := openTestDB(t)
+	seedPipelineRun(t, db)
+	ctx := context.Background()
+	now := time.Now().UTC()
+	with := PipelineTestReport{RunID: "r1", JobKey: "unit", Files: 1, Total: 3, CreatedAt: now,
+		Coverage: &PipelineCoverage{Format: "lcov", LinesCovered: 13, LinesTotal: 20, BranchesCovered: 2, BranchesTotal: 4, Percent: 65}}
+	without := PipelineTestReport{RunID: "r1", JobKey: "lint", Files: 1, Total: 1, CreatedAt: now}
+	for _, r := range []PipelineTestReport{with, without} {
+		if err := db.SavePipelineTestReport(ctx, r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := db.ListPipelineTestReports(ctx, "r1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c := got["unit"].Coverage; c == nil || *c != *with.Coverage {
+		t.Fatalf("coverage must round trip, got %+v", got["unit"].Coverage)
+	}
+	if got["lint"].Coverage != nil {
+		t.Fatalf("a job without coverage must read back nil, got %+v", got["lint"].Coverage)
+	}
+}

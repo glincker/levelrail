@@ -3909,8 +3909,13 @@ func (c *Client) RotateSharedEnvSecret(ctx context.Context, scope, id, key, valu
 // SetAppEnvironment calls PUT /api/v1/apps/{name}/environment. An empty
 // environmentID clears the assignment. Returns the updated app.
 func (c *Client) SetAppEnvironment(ctx context.Context, name, environmentID string) (AppResource, error) {
+	return c.SetAppEnvironmentConfirmed(ctx, name, environmentID, false)
+}
+
+// SetAppEnvironmentConfirmed is SetAppEnvironment with the protected-environment confirmation sent along.
+func (c *Client) SetAppEnvironmentConfirmed(ctx context.Context, name, environmentID string, confirm bool) (AppResource, error) {
 	var out AppResource
-	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/environment", SetAppEnvironmentRequest{EnvironmentID: environmentID}, &out)
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/environment", SetAppEnvironmentRequest{EnvironmentID: environmentID, Confirm: confirm}, &out)
 	return out, err
 }
 

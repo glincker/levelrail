@@ -980,6 +980,7 @@ perf.slow_statement_ring
 perf.statement_timing
 pipelines.cache_volume_max_mb
 pipelines.check_runs
+pipelines.cost_per_compute_minute_micros
 pipelines.finally_timeout
 pipelines.fork_runs_on_control_plane
 pipelines.max_parallel

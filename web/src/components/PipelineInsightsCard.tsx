@@ -13,8 +13,53 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { formatCostMicros } from '../lib/pipelineStatus'
 import { usePipelineInsights } from '../queries/pipelineUx'
+import type { PipelineRunPoint } from '../queries/pipelineUx'
 import type { Pipeline } from '../types/pipelines'
+
+const BAR_W = 8
+const BAR_GAP = 3
+const CHART_H = 48
+
+function TrendBars({
+  points,
+  label,
+}: {
+  points: PipelineRunPoint[]
+  label: string
+}) {
+  const max = Math.max(1, ...points.map((p) => p.duration_seconds))
+  const width = points.length * (BAR_W + BAR_GAP)
+  return (
+    <svg
+      role="img"
+      aria-label={label}
+      viewBox={`0 0 ${width} ${CHART_H}`}
+      className="h-12 w-full max-w-md"
+      preserveAspectRatio="none"
+    >
+      {points.map((p, i) => {
+        const h = Math.max(2, (Math.max(0, p.duration_seconds) / max) * CHART_H)
+        return (
+          <rect
+            key={p.run_id}
+            x={i * (BAR_W + BAR_GAP)}
+            y={CHART_H - h}
+            width={BAR_W}
+            height={h}
+            rx={1}
+            className={
+              p.status === 'succeeded' ? 'fill-primary' : 'fill-destructive'
+            }
+          >
+            <title>{`#${p.number} ${secs(p.duration_seconds)}`}</title>
+          </rect>
+        )
+      })}
+    </svg>
+  )
+}
 
 function secs(n: number): string {
   if (n < 60) {
@@ -74,6 +119,41 @@ export function PipelineInsightsCard({
           />
         ) : (
           <>
+            {data.trend.length > 1 ? (
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {t('insights.trendTitle')}
+                </p>
+                <TrendBars
+                  points={data.trend}
+                  label={t('insights.trendLabel', { count: data.trend.length })}
+                />
+                {data.rate_micros && data.cost_micros ? (
+                  <p className="text-xs text-muted-foreground">
+                    {t('insights.costTrend', {
+                      cost: formatCostMicros(data.cost_micros),
+                      rate: formatCostMicros(data.rate_micros),
+                    })}
+                  </p>
+                ) : null}
+                {Math.abs(data.trend_percent) >= 1 ? (
+                  <p
+                    className={
+                      data.trend_percent > 20
+                        ? 'text-xs text-destructive'
+                        : 'text-xs text-muted-foreground'
+                    }
+                  >
+                    {t(
+                      data.trend_percent > 0
+                        ? 'insights.trendSlower'
+                        : 'insights.trendFaster',
+                      { percent: Math.abs(Math.round(data.trend_percent)) },
+                    )}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
             <Table
               aria-label={t('a11y.tables.pipelineInsights', { ns: 'common' })}
             >
@@ -108,6 +188,52 @@ export function PipelineInsightsCard({
                 ))}
               </TableBody>
             </Table>
+            {data.steps.length > 0 ? (
+              <div>
+                <p className="mb-1 text-xs font-medium text-muted-foreground">
+                  {t('insights.stepsTitle')}
+                </p>
+                <Table
+                  aria-label={t('a11y.tables.pipelineInsights', {
+                    ns: 'common',
+                  })}
+                >
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('insights.step')}</TableHead>
+                      <TableHead>{t('insights.runs')}</TableHead>
+                      <TableHead>{t('insights.failRate')}</TableHead>
+                      <TableHead>{t('insights.p50')}</TableHead>
+                      <TableHead />
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {data.steps.map((st) => (
+                      <TableRow
+                        key={`${st.job}/${st.step}`}
+                        className="tabular-nums"
+                      >
+                        <TableCell className="font-medium text-foreground">
+                          {st.job}/{st.step}
+                        </TableCell>
+                        <TableCell>{st.runs}</TableCell>
+                        <TableCell>
+                          {Math.round(st.failure_rate * 100)}%
+                        </TableCell>
+                        <TableCell>{secs(st.p50_seconds)}</TableCell>
+                        <TableCell>
+                          {st.flaky ? (
+                            <Badge variant="warning" title={st.flaky_reason}>
+                              {t('insights.flaky')}
+                            </Badge>
+                          ) : null}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            ) : null}
             {data.diff.length > 0 ? (
               <div>
                 <p className="mb-1 text-xs font-medium text-muted-foreground">

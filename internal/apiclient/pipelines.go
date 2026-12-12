@@ -52,28 +52,31 @@ type PipelineValidation struct {
 
 // PipelineRunResource mirrors internal/api's pipelineRunResource.
 type PipelineRunResource struct {
-	ID           string             `json:"id"`
-	PipelineID   string             `json:"pipeline_id"`
-	PipelineName string             `json:"pipeline_name"`
-	App          string             `json:"app"`
-	Number       int                `json:"number"`
-	Trigger      string             `json:"trigger"`
-	Actor        string             `json:"actor,omitempty"`
-	Ref          string             `json:"ref,omitempty"`
-	CommitSHA    string             `json:"commit_sha,omitempty"`
-	Inputs       map[string]string  `json:"inputs,omitempty"`
-	RerunNote    string             `json:"rerun_note,omitempty"`
-	PayloadBytes int                `json:"payload_bytes,omitempty"`
-	PayloadType  string             `json:"payload_type,omitempty"`
-	Status       string             `json:"status"`
-	Reason       string             `json:"reason,omitempty"`
-	CreatedAt    time.Time          `json:"created_at"`
-	StartedAt    *time.Time         `json:"started_at,omitempty"`
-	FinishedAt   *time.Time         `json:"finished_at,omitempty"`
-	Jobs         []PipelineJobView  `json:"jobs,omitempty"`
-	Approvals    []PipelineApproval `json:"approvals,omitempty"`
-	Hold         *PipelineHold      `json:"hold,omitempty"`
-	Report       *PipelineReport    `json:"report,omitempty"`
+	ID           string            `json:"id"`
+	PipelineID   string            `json:"pipeline_id"`
+	PipelineName string            `json:"pipeline_name"`
+	App          string            `json:"app"`
+	Number       int               `json:"number"`
+	Trigger      string            `json:"trigger"`
+	Actor        string            `json:"actor,omitempty"`
+	Ref          string            `json:"ref,omitempty"`
+	CommitSHA    string            `json:"commit_sha,omitempty"`
+	Inputs       map[string]string `json:"inputs,omitempty"`
+	RerunNote    string            `json:"rerun_note,omitempty"`
+	PayloadBytes int               `json:"payload_bytes,omitempty"`
+	PayloadType  string            `json:"payload_type,omitempty"`
+	Status       string            `json:"status"`
+	Reason       string            `json:"reason,omitempty"`
+	CreatedAt    time.Time         `json:"created_at"`
+	StartedAt    *time.Time        `json:"started_at,omitempty"`
+	FinishedAt   *time.Time        `json:"finished_at,omitempty"`
+	Jobs         []PipelineJobView `json:"jobs,omitempty"`
+	// ComputeSeconds sums the job run times; CostMicros is the estimate in millionths, absent when no rate is set.
+	ComputeSeconds int64              `json:"compute_seconds,omitempty"`
+	CostMicros     int64              `json:"cost_micros,omitempty"`
+	Approvals      []PipelineApproval `json:"approvals,omitempty"`
+	Hold           *PipelineHold      `json:"hold,omitempty"`
+	Report         *PipelineReport    `json:"report,omitempty"`
 }
 
 // PipelineReport mirrors internal/api's pipelineReport: the run's commit
@@ -114,6 +117,17 @@ type PipelineTestReport struct {
 	Truncated  bool                  `json:"truncated,omitempty"`
 	Failures   []PipelineTestFailure `json:"failures,omitempty"`
 	Warnings   []string              `json:"warnings,omitempty"`
+	Coverage   *PipelineCoverage     `json:"coverage,omitempty"`
+}
+
+// PipelineCoverage is the coverage summary a job's coverage reports added up to.
+type PipelineCoverage struct {
+	Format          string  `json:"format"`
+	LinesCovered    int64   `json:"lines_covered"`
+	LinesTotal      int64   `json:"lines_total"`
+	BranchesCovered int64   `json:"branches_covered,omitempty"`
+	BranchesTotal   int64   `json:"branches_total,omitempty"`
+	Percent         float64 `json:"percent"`
 }
 
 // PipelineTestFailure is one failed test case.

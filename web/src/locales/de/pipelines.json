@@ -172,7 +172,15 @@
     "diffTitle": "Neuester Lauf gegenüber dem letzten vollständig erfolgreichen Lauf",
     "before": "Vorher",
     "now": "Jetzt",
-    "change": "Änderung"
+    "change": "Änderung",
+    "trendTitle": "Laufzeit",
+    "trendLabel": "Dauer der letzten {{count}} Läufe, älteste zuerst. Rote Balken sind fehlgeschlagen.",
+    "trendSlower": "Der letzte Lauf ist {{percent}}% langsamer als der Median",
+    "trendFaster": "Der letzte Lauf ist {{percent}}% schneller als der Median",
+    "runCost": "Geschaetzte Kosten: {{cost}} ({{minutes}} Rechenminuten)",
+    "costTrend": "Geschaetzte Kosten dieser Laeufe: {{cost}} bei {{rate}} pro Rechenminute",
+    "stepsTitle": "Fehlgeschlagene oder instabile Schritte",
+    "step": "Schritt"
   },
   "holdGate": {
     "body": "Es lief nichts und es wurde kein Secret gelesen. Genehmigen Sie nur, wenn Sie die Änderungen des Pull Requests geprüft haben.",
@@ -290,7 +298,10 @@
     "errored": "{{value}} Fehler",
     "skipped": "{{value}} übersprungen",
     "truncated": "Diese Ergebnisse sind unvollständig, weil ein Berichtslimit erreicht wurde.",
-    "noDetail": "Es wurde keine Fehlermeldung gespeichert."
+    "noDetail": "Es wurde keine Fehlermeldung gespeichert.",
+    "coverage": "Abdeckung",
+    "coverageLines": "{{covered}} von {{total}} Zeilen",
+    "coverageBranches": "Zweige {{value}} %"
   },
   "testHistory": {
     "title": "Testverlauf: {{name}}",

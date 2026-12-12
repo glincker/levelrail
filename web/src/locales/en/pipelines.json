@@ -172,7 +172,15 @@
     "diffTitle": "Latest run against the last fully passing run",
     "before": "Before",
     "now": "Now",
-    "change": "Change"
+    "change": "Change",
+    "trendTitle": "Run duration",
+    "trendLabel": "Duration of the last {{count}} runs, oldest first. Red bars failed.",
+    "trendSlower": "Latest run is {{percent}}% slower than the median",
+    "trendFaster": "Latest run is {{percent}}% faster than the median",
+    "runCost": "Estimated cost: {{cost}} ({{minutes}} compute min)",
+    "costTrend": "Estimated cost of these runs: {{cost}} at {{rate}} per compute minute",
+    "stepsTitle": "Steps that failed or are flaky",
+    "step": "Step"
   },
   "holdGate": {
     "body": "Nothing has run and no secret has been read. Approve only if you have reviewed the pull request's changes.",
@@ -290,7 +298,10 @@
     "errored": "{{value}} errors",
     "skipped": "{{value}} skipped",
     "truncated": "These results are incomplete because a report limit was reached.",
-    "noDetail": "No failure message was kept."
+    "noDetail": "No failure message was kept.",
+    "coverage": "Coverage",
+    "coverageLines": "{{covered}} of {{total}} lines",
+    "coverageBranches": "Branches {{value}}%"
   },
   "testHistory": {
     "title": "Test history: {{name}}",

@@ -3328,6 +3328,7 @@ type EnvironmentCloneResultResource struct {
 // assignment.
 type SetAppEnvironmentRequest struct {
 	EnvironmentID string `json:"environment_id"`
+	Confirm       bool   `json:"confirm,omitempty"`
 }
 
 // EnvironmentEnvEntryResource mirrors internal/api's

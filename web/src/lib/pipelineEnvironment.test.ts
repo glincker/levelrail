@@ -26,7 +26,7 @@ describe('jobEnvironment', () => {
       ],
     }
     expect(jobEnvironment(job)).toEqual({ name: 'production', held: true })
-    job.steps[0].status = 'succeeded'
+    job.steps[0]!.status = 'succeeded'
     expect(jobEnvironment(job)?.held).toBe(false)
   })
 

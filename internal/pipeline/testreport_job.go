@@ -71,6 +71,9 @@ func (jr *jobRun) collectTestReports(ctx context.Context) {
 		}
 	}
 	jr.logJob(fmt.Sprintf("test report: %d tests, %d failed, %d errors, %d skipped from %d files", rep.Total, rep.Failed, rep.Errored, rep.Skipped, rep.Files))
+	if rep.Coverage != nil {
+		jr.logJob(fmt.Sprintf("coverage: %.1f%% of %d lines (%s)", rep.Coverage.Percent, rep.Coverage.LinesTotal, rep.Coverage.Format))
+	}
 }
 
 // maskAllSecrets registers every secret the job references, including those of
@@ -171,7 +174,11 @@ func (jr *jobRun) readReport(ctx context.Context, cid string, spec ReportSpec, b
 		}
 		*left -= int64(len(data))
 		b.rep.Files++
-		if err := b.parseJUnit(data); err != nil {
+		parse := b.parseJUnit
+		if spec.Type == ReportCoverage {
+			parse = b.parseCoverage
+		}
+		if err := parse(data); err != nil {
 			b.warn(file, err.Error())
 		}
 	}

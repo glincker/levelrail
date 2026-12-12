@@ -172,7 +172,15 @@
     "diffTitle": "最近一次运行与上次完全通过的运行对比",
     "before": "之前",
     "now": "现在",
-    "change": "变化"
+    "change": "变化",
+    "trendTitle": "运行时长",
+    "trendLabel": "最近 {{count}} 次运行的时长,从旧到新。红色柱表示失败。",
+    "trendSlower": "最新一次运行比中位数慢 {{percent}}%",
+    "trendFaster": "最新一次运行比中位数快 {{percent}}%",
+    "runCost": "预计费用:{{cost}}(计算 {{minutes}} 分钟)",
+    "costTrend": "这些运行的预计费用:{{cost}},每计算分钟 {{rate}}",
+    "stepsTitle": "失败或不稳定的步骤",
+    "step": "步骤"
   },
   "holdGate": {
     "body": "尚未运行任何内容,也未读取任何密钥。只有在你审查过拉取请求的变更后才批准。",
@@ -290,7 +298,10 @@
     "errored": "错误 {{value}}",
     "skipped": "跳过 {{value}}",
     "truncated": "由于达到报告上限，结果不完整。",
-    "noDetail": "未保存失败信息。"
+    "noDetail": "未保存失败信息。",
+    "coverage": "覆盖率",
+    "coverageLines": "{{total}} 行中覆盖 {{covered}} 行",
+    "coverageBranches": "分支 {{value}}%"
   },
   "testHistory": {
     "title": "测试历史：{{name}}",

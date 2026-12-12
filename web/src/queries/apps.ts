@@ -339,13 +339,17 @@ export function useSetAppProject() {
 export async function setAppEnvironment(
   name: string,
   environmentId: string,
+  confirm = false,
 ): Promise<AppDetail> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(name)}/environment`,
     {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ environment_id: environmentId }),
+      body: JSON.stringify({
+        environment_id: environmentId,
+        ...(confirm ? { confirm: true } : {}),
+      }),
     },
   )
   if (!res.ok) {
@@ -364,10 +368,12 @@ export function useSetAppEnvironment() {
     mutationFn: ({
       name,
       environmentId,
+      confirm,
     }: {
       name: string
       environmentId: string
-    }) => setAppEnvironment(name, environmentId),
+      confirm?: boolean
+    }) => setAppEnvironment(name, environmentId, confirm),
     onSuccess: (updated) => {
       queryClient.setQueryData(appKeys.detail(updated.name), updated)
       invalidateAppList(queryClient)

@@ -76,3 +76,50 @@ func TestRun_AppsClearEnvironment_NoName(t *testing.T) {
 		t.Errorf("stderr = %q, want a missing app name usage error", stderr.String())
 	}
 }
+
+func protectedSetEnvironmentServer(t *testing.T) (*httptest.Server, *int) {
+	t.Helper()
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		var body setAppEnvironmentRequest
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		w.Header().Set("Content-Type", "application/json")
+		if !body.Confirm {
+			w.WriteHeader(http.StatusConflict)
+			_, _ = w.Write([]byte(`{"error":"environment \"production\" is protected; set confirm: true to proceed"}`))
+			return
+		}
+		_ = json.NewEncoder(w).Encode(appResource{Name: "web", EnvironmentID: body.EnvironmentID})
+	}))
+	return srv, &calls
+}
+
+func TestRun_AppsSetEnvironment_ProtectedPromptConfirms(t *testing.T) {
+	srv, calls := protectedSetEnvironmentServer(t)
+	defer srv.Close()
+
+	var stdout, stderr bytes.Buffer
+	got := runAppsSetEnvironment("levelrail-cli-test", []string{"web", "env_prod", "--api-url", srv.URL}, &stdout, &stderr, envMap(), strings.NewReader("yes\n"))
+	if got != exitOK || *calls != 2 {
+		t.Fatalf("exit = %d calls = %d, want ok after a blocked and a confirmed call (stderr=%q)", got, *calls, stderr.String())
+	}
+}
+
+func TestRun_AppsSetEnvironment_ProtectedConfirmFlagAndFailClosed(t *testing.T) {
+	srv, calls := protectedSetEnvironmentServer(t)
+	defer srv.Close()
+
+	var stdout, stderr bytes.Buffer
+	got := runAppsSetEnvironment("levelrail-cli-test", []string{"web", "env_prod", "--yes", "--api-url", srv.URL}, &stdout, &stderr, envMap(), strings.NewReader(""))
+	if got != exitOK || *calls != 1 {
+		t.Fatalf("flag: exit = %d calls = %d, want one confirmed call", got, *calls)
+	}
+	*calls = 0
+	stdout.Reset()
+	stderr.Reset()
+	got = runAppsSetEnvironment("levelrail-cli-test", []string{"web", "env_prod", "--api-url", srv.URL}, &stdout, &stderr, envMap(), strings.NewReader(""))
+	if got == exitOK || *calls != 1 {
+		t.Fatalf("no terminal: exit = %d calls = %d, want a refusal after one call", got, *calls)
+	}
+}

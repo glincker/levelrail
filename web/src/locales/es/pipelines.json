@@ -172,7 +172,15 @@
     "diffTitle": "Última ejecución frente a la última que pasó por completo",
     "before": "Antes",
     "now": "Ahora",
-    "change": "Cambio"
+    "change": "Cambio",
+    "trendTitle": "Duración de la ejecución",
+    "trendLabel": "Duración de las últimas {{count}} ejecuciones, de la más antigua a la más reciente. Las barras rojas fallaron.",
+    "trendSlower": "La última ejecución es un {{percent}}% más lenta que la mediana",
+    "trendFaster": "La última ejecución es un {{percent}}% más rápida que la mediana",
+    "runCost": "Coste estimado: {{cost}} ({{minutes}} min de computo)",
+    "costTrend": "Coste estimado de estas ejecuciones: {{cost}} a {{rate}} por minuto de computo",
+    "stepsTitle": "Pasos que fallaron o son inestables",
+    "step": "Paso"
   },
   "holdGate": {
     "body": "No se ha ejecutado nada y no se ha leído ningún secreto. Aprueba solo si has revisado los cambios del pull request.",
@@ -290,7 +298,10 @@
     "errored": "{{value}} errores",
     "skipped": "{{value}} omitidas",
     "truncated": "Estos resultados están incompletos porque se alcanzó un límite del informe.",
-    "noDetail": "No se guardó ningún mensaje de fallo."
+    "noDetail": "No se guardó ningún mensaje de fallo.",
+    "coverage": "Cobertura",
+    "coverageLines": "{{covered}} de {{total}} líneas",
+    "coverageBranches": "Ramas {{value}}%"
   },
   "testHistory": {
     "title": "Historial de pruebas: {{name}}",

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report name="demo">
+  <package name="p"><class name="p/A"><counter type="LINE" missed="5" covered="5"/></class><counter type="LINE" missed="5" covered="5"/></package>
+  <counter type="INSTRUCTION" missed="10" covered="90"/>
+  <counter type="BRANCH" missed="4" covered="12"/>
+  <counter type="LINE" missed="20" covered="80"/>
+</report>

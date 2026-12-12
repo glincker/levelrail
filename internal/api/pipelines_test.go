@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/pipeline"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -277,5 +278,46 @@ func TestPipelineRoutesNotConfigured(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/pipelines", ""))
 	if rec.Code != http.StatusNotImplemented && rec.Code != http.StatusNotFound {
 		t.Fatalf("unconfigured: %d", rec.Code)
+	}
+}
+
+func TestPipelineRunDetailEstimatesCost(t *testing.T) {
+	rt, db, _ := newPipelineRouter(t)
+	rt.runtimeSettings = runtimesettings.New(db, func(string) (string, bool) { return "", false })
+	cookie := loginTestSession(t, rt, db)
+	seedScheduledTaskApp(t, db, "web")
+	ctx := context.Background()
+	now := time.Now().UTC()
+	p, _ := db.SavePipeline(ctx, store.Pipeline{ID: "p1", AppName: "web", Name: "ci", YAML: apiPipelineYAML, Enabled: true, CreatedAt: now, UpdatedAt: now})
+	_, _ = db.CreatePipelineRun(ctx, store.PipelineRun{ID: "r1", PipelineID: p.ID, AppName: "web", TriggerKind: "manual", Definition: apiPipelineYAML, CreatedAt: now})
+	_ = db.CreatePipelineJobs(ctx, []store.PipelineJob{{ID: "j1", RunID: "r1", Key: "t", DisplayName: "t", NeedsJSON: "[]", MatrixJSON: "{}", OutputsJSON: "{}", Status: store.PipelineStatusQueued}})
+	start, end := now.Add(-3*time.Minute), now
+	if err := db.SetPipelineJobStatus(ctx, "j1", store.PipelineStatusSucceeded, "", "", 1, &start, &end); err != nil {
+		t.Fatal(err)
+	}
+	h := rt.Handler()
+	get := func() pipelineRunResource {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/pipeline-runs/r1", ""))
+		var run pipelineRunResource
+		if err := json.Unmarshal(rec.Body.Bytes(), &run); err != nil {
+			t.Fatalf("detail: %s (%v)", rec.Body.String(), err)
+		}
+		return run
+	}
+	if run := get(); run.CostMicros != 0 || run.ComputeSeconds != 180 {
+		t.Fatalf("default rate must show no cost: %+v", run)
+	}
+	if _, err := rt.runtimeSettings.Set(ctx, runtimesettings.KeyPipelineCostRate, json.RawMessage(`2000`), "test"); err != nil {
+		t.Fatal(err)
+	}
+	if run := get(); run.CostMicros != 6000 {
+		t.Fatalf("a live rate change must apply to the next read, got %d", run.CostMicros)
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/pipelines/ci/insights", ""))
+	var ins pipeline.Insights
+	if err := json.Unmarshal(rec.Body.Bytes(), &ins); err != nil || ins.RateMicros != 2000 {
+		t.Fatalf("insights must carry the rate: %s (%v)", rec.Body.String(), err)
 	}
 }

@@ -562,6 +562,24 @@ jobs:
 
 JUnit XML files are read after the job, also when it failed. The path is relative to the workspace, wildcards work in the file name only, and absolute paths, `..` and symlinks are refused. The run page, `levelrail-cli pipelines` run output and the job's GitHub check run show the counts. Failed cases are stored with their message after the job's secrets are masked. Fork pull requests and public repositories never quote failures in a check run. A report never changes the job result; problems show up as warnings.
 
+#### Coverage summaries
+
+```yaml
+jobs:
+  test:
+    image: golang:1.23
+    reports:
+      - type: junit
+        path: reports/unit.xml
+      - type: coverage
+        path: reports/coverage.out
+    steps:
+      - run: go test -coverprofile=reports/coverage.out ./...
+```
+
+A `coverage` report is read like a test report: after the job, also when it failed, with the same path rules and size limits. The format is detected from the file: Cobertura XML, JaCoCo XML, LCOV (`lcov.info`) or a Go cover profile. Only totals are kept, never file names or source: covered and total lines, covered and total branches where the format has them, and the line percentage. Several coverage files in one job are added together. A file that is none of these formats, or that has a DTD, becomes a warning and never changes the job result. The run page shows the percentage next to the test counts, and `levelrail-cli pipelines` run output prints a `coverage:` line.
+
+
 Limits are live settings: `pipelines.test_reports.max_bytes`, `max_files`, `max_cases`, `max_failures` and `check_failures`. Files with a document type declaration are refused.
 
 #### How artifacts move
@@ -864,6 +882,10 @@ Runs report to GitHub as check runs, one for the run and one per job. When the G
 `pipelines.pr_comment` (off by default) keeps one comment per pull request with stages, durations and a short redacted excerpt of the first failed job (`pipelines.pr_comment_excerpt_lines`). Only runs started by the `pull_request` trigger get an excerpt, and only when the repository is private or the run has no secrets (`on.pull_request.secrets: none`). If the visibility cannot be read, there is no excerpt. Fork pull requests never get one. A re-run of a pull request run keeps its pull request trust level. Run links require sign in.
 
 `pipelines.status_links` (off by default) allows a status link for one run: `POST /api/v1/apps/{name}/pipeline-runs/{id}/status-link` returns it once, and `DELETE` on the same path revokes every link of the run. It shows run and job status only, expires after `pipelines.status_link_ttl`, and only a hash of the token is stored.
+
+## Estimated cost
+
+Set the runtime setting `pipelines.cost_per_compute_minute_micros` (Settings, or `levelrail settings set`) to the price of one compute minute in millionths of your currency, for example 2000 for 0.002. Each run then shows an estimate of its summed job time times that rate, and pipeline insights add the cost of the runs in the window. The default is 0, which hides the estimate. A change applies to the next view and prices past runs too, because the estimate is computed on read.
 
 ## Permissions
 

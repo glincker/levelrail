@@ -1298,7 +1298,6 @@
               "self-host/blocky",
               "self-host/coredns",
               "self-host/ddns-updater",
-              "self-host/ladder",
               "self-host/syncthing-discovery",
               "self-host/syncthing-relay",
               "self-host/upsnap",
@@ -1619,6 +1618,11 @@
     }
   },
   "redirects": [
+    {
+      "source": "/self-host/ladder",
+      "destination": "/self-host",
+      "permanent": false
+    },
     {
       "source": "/self-host/uptime-kuma",
       "destination": "/self-host",
