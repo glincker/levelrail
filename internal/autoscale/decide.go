@@ -119,10 +119,11 @@ func Decide(p Policy, in Input) Decision {
 	reading := fmt.Sprintf("%s %.1f against a target of %.1f", p.Metric, in.Value, p.Target)
 
 	switch {
-	case in.Value > upper && raw > in.Current:
+	case in.Value > upper && (raw > in.Current || in.Current >= hi):
 		d.resetDown()
 		return d.up(p, in, raw, hi, capBy, reading)
-	case in.Value < lower && raw < in.Current:
+	// At the bound the raw count can equal the current one, which would read as on target.
+	case in.Value < lower && (raw < in.Current || in.Current <= lo):
 		return d.down(p, in, max(raw, lo), lo, reading)
 	}
 	d.resetDown()

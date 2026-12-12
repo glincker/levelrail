@@ -122,6 +122,7 @@ describe('helpers', () => {
   })
 
   it('abbreviates row estimates', () => {
+    expect(formatRowEstimate(-1)).toBe('?')
     expect(formatRowEstimate(950)).toBe('950')
     expect(formatRowEstimate(1500)).toBe('1.5k')
     expect(formatRowEstimate(2_400_000)).toBe('2.4M')

@@ -75,7 +75,7 @@ func pgStructureSQL(schema, table string) string {
 	}
 	return `SELECT json_build_object(
  'kind', CASE c.relkind WHEN 'r' THEN 'table' WHEN 'p' THEN 'table' WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized_view' ELSE 'foreign_table' END,
- 'row_estimate', GREATEST(c.reltuples, 0)::bigint,
+ 'row_estimate', c.reltuples::bigint,
  'size_bytes', CASE WHEN c.relkind IN ('r','p','m') THEN pg_total_relation_size(c.oid) ELSE 0 END::bigint,
  'columns', ` + pgSchemaColumnsSQL + `,
  'indexes', (SELECT COALESCE(json_agg(json_build_object('name', ic.relname, 'definition', pg_get_indexdef(i.indexrelid),
