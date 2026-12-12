@@ -65,6 +65,8 @@ type composeDeployOpts struct {
 	// requester's root check from hold time, since a replay has no caller.
 	approved        bool
 	allowBindMounts bool
+	// policyOverride is the audited escape hatch, read from the request query.
+	policyOverride policyOverride
 }
 
 type composeServiceStatus struct {

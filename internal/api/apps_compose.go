@@ -98,6 +98,8 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	opts.node = node
+	q := r.URL.Query()
+	opts.policyOverride = policyOverride{PolicyOverride: q.Get("override_policy") == "true", PolicyReason: q.Get("override_policy_reason")}
 	resp, ok := rt.lockedComposeDeploy(w, r, name, body, opts)
 	if !ok {
 		return
@@ -221,6 +223,9 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	bindMounts := hasBindMount(services)
 	if bindMounts && !opts.allowBindMounts && !rt.callerHasAbility(r, AbilityRoot) {
 		writeError(w, http.StatusForbidden, "this compose file bind-mounts a host directory, which requires the root ability")
+		return composeDeployResponse{}, false
+	}
+	if !rt.composePolicyGate(w, r, previousServices, services, opts) {
 		return composeDeployResponse{}, false
 	}
 	// Every caller saves desired state below, so the protected gate lives here, before any write.
