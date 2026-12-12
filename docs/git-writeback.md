@@ -1,7 +1,7 @@
 ---
 title: "Git write-back"
 tag: "Beta"
-description: Let Levelrail read files from a connected repository and commit changes to a branch and pull request under a bot identity, with a secret scan and an audit entry on every write.
+description: Read files from a connected repository and commit changes to a branch or pull request under a bot identity, with a secret scan and an audit entry on every write.
 ---
 
 Levelrail can write to a repository you connected through the GitHub App. A change always lands on a branch, and you can open a pull request from it in the same call. It never pushes to the default branch.
@@ -52,7 +52,7 @@ Reads need the sensitive read ability, writes the sensitive write ability.
 
 ## Export an app
 
-An app can be written to the repository as `levelrail.yaml`, see [Export an app to git](/docs/iac/git-export).
+An app can be written to the repository as `levelrail.yaml`, see [Export an app to git](/iac/git-export).
 
 ## Dashboard
 

@@ -30,9 +30,9 @@ It writes nothing and never prints a token: the stdio snippet forwards `APP_API_
 | Mode | Tools at session start | All tools |
 | --- | --- | --- |
 | `agent-core` | 15 | 15 |
-| `read-only` | 15 | 220 |
-| `standard` | 19 | 256 |
-| `full` | 21 | 272 |
+| `read-only` | 15 | 222 |
+| `standard` | 19 | 258 |
+| `full` | 21 | 274 |
 
 These numbers are checked against the budget tests, so a listing never states a count the server does not have.
 

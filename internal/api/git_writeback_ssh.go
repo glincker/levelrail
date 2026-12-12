@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	gitssh "github.com/go-git/go-git/v5/plumbing/transport/ssh"
 	"net/url"
 	"strings"
 
@@ -47,6 +48,9 @@ func (rt *Router) sshWritebackProvider(ctx context.Context, owner, repo string) 
 		auth, err := gitsshkey.DeployKeyAuth(ctx, rt.gitSourceSecrets, store.GitSourceSecretsKey(s.ServiceName))
 		if err != nil {
 			continue
+		}
+		if pk, ok := auth.(*gitssh.PublicKeys); ok {
+			pk.User = gitsshkey.User(s.RepoURL)
 		}
 		return &gitwriteback.SSH{URL: s.RepoURL, Auth: auth}, true
 	}

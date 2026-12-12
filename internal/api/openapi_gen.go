@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2833 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2836 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -163,6 +163,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/apps/{name}/budget", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutSpendCap", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/budget/dry-run", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppSpendDryRun", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/budget/history", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSpendCapHistory", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/budget/override", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSpendOverrideRevoke", Description: "Ends every deploy override of an app early."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/budget/override", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSpendOverride", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/budget/resume", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSpendCapResume", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/build-cache", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleClearAppBuildCache", Description: ""},
@@ -2171,6 +2172,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/peer-backups/codes", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreatePeerBackupCode", Description: "Creates a single use, expiring code that lets another instance store backups here. Root only."},
 	{Method: "POST", Path: "/api/v1/peer-backups/pair", Ability: "Public", Group: "Other", Handler: "handleRedeemPeerBackupCode", Description: "Trades a pairing code for a storage only credential. Unauthenticated, rate limited per IP."},
 	{Method: "GET", Path: "/api/v1/pipeline-runs", Ability: "AbilityRead", Group: "Other", Handler: "handleListAllPipelineRuns", Description: ""},
+	{Method: "GET", Path: "/api/v1/pipelines/cache-volumes", Ability: "AbilityRead", Group: "Other", Handler: "handleListPipelineCacheVolumes", Description: "Lists the job cache volumes of the control plane node."},
+	{Method: "POST", Path: "/api/v1/pipelines/cache-volumes/prune", Ability: "AbilityRoot", Group: "Other", Handler: "handlePrunePipelineCacheVolumes", Description: "Evicts old unused job cache volumes down to the cap."},
 	{Method: "POST", Path: "/api/v1/pipelines/filters", Ability: "AbilityRead", Group: "Other", Handler: "handlePipelineFilters", Description: ""},
 	{Method: "POST", Path: "/api/v1/pipelines/graph", Ability: "AbilityRead", Group: "Other", Handler: "handlePipelineGraph", Description: "Returns the jobs and needs edges of a definition for the read-only graph."},
 	{Method: "GET", Path: "/api/v1/pipelines/oidc", Ability: "AbilityRead", Group: "Other", Handler: "handleGetPipelineOIDCInfo", Description: ""},

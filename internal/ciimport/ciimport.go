@@ -81,8 +81,12 @@ type source struct {
 }
 
 var sources = map[string]source{
-	"github":  {discover: discoverGitHub, convert: convertGitHub},
-	"jenkins": {discover: discoverJenkins, convert: convertJenkins},
+	"github":     {discover: discoverGitHub, convert: convertGitHub},
+	"gitea":      {discover: discoverForge(".gitea"), convert: convertGitHub},
+	"forgejo":    {discover: discoverForge(".forgejo"), convert: convertGitHub},
+	"jenkins":    {discover: discoverJenkins, convert: convertJenkins},
+	"woodpecker": {discover: discoverWoodpecker, convert: convertWoodpecker},
+	"drone":      {discover: discoverDrone, convert: convertDrone},
 }
 
 // Sources lists the supported source names.

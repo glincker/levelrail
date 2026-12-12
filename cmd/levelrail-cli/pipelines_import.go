@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/ciimport"
@@ -31,12 +32,18 @@ func runPipelinesImport(prog string, args []string, stdout, stderr io.Writer, lo
 		usage()
 		return exitUsage
 	}
-	switch args[0] {
-	case "github", "jenkins":
-	case "-h", "--help", "help":
+	switch {
+	case slices.Contains(ciimport.Sources(), args[0]):
+	case args[0] == "-h" || args[0] == "--help" || args[0] == "help":
 		usage()
 		return exitOK
 	default:
+		// Parse leading flags so an unknown flag reports itself, not just usage.
+		if strings.HasPrefix(args[0], "-") {
+			if err := fs.Parse(args); err != nil {
+				return exitUsage
+			}
+		}
 		usage()
 		return exitUsage
 	}

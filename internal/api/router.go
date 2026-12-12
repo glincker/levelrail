@@ -190,6 +190,7 @@ type Router struct {
 	auth                   AuthStore
 	tokens                 TokenStore
 	stackDrift             stackDriftToken
+	iacDrift               stackDriftToken
 	nodes                  NodeStore
 	doctorLookupHost       func(ctx context.Context, host string) ([]string, error) // nil uses the system resolver
 	agentCAFingerprint     string                                                   // empty: join tokens are returned without a CA pin
@@ -907,6 +908,7 @@ type Router struct {
 	pipelineWebhookKeep          int                                                        // deliveries kept per pipeline, 0 means the default
 	pipelineEvents               PipelineEvents                                             // nil is valid: git events start no pipelines
 	forgeDeployments             ForgeDeploymentStore                                       // nil is valid: app deploys are not reported to git forges
+	pipelineCacheVolumes         PipelineCacheVolumes                                       // nil is valid: cache volume routes return 501
 	pipelineStepCache            pipeline.StepCache                                         // nil is valid: step cache routes return 501
 	pipelineSync                 *pipelineSyncWiring                                        // nil is valid: pushes do not sync pipeline files and the sync routes return 501
 	oidcJWKS                     OIDCJWKSProvider                                           // nil is valid: GET /.well-known/jwks.json returns 404, no pipeline job can mint an oidc token either (internal/pipeline.Config.OIDCIssuer is left unset by cmd wiring in that case)

@@ -39,7 +39,7 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
   %[1]s pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project
   %[1]s pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)
-  %[1]s pipelines import github|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]   convert GitHub Actions workflows or a declarative Jenkinsfile locally (no API call)
+  %[1]s pipelines import github|gitea|forgejo|woodpecker|drone|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]   convert GitHub Actions, Gitea, Forgejo, Woodpecker, Drone or Jenkins files locally (no API call)
   %[1]s pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]   create or update pipelines from a file, or every file in a repo's pipeline directory
   %[1]s pipelines delete <app> <name> [flags]              delete a pipeline
   %[1]s pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow | --watch] [flags]   --watch prints each job and step status change; --input is the older spelling of --param
@@ -52,6 +52,7 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines sync <app> [--repo-truth=true|false] [flags]   sync pipeline files from the repository now, or set repository as source of truth
   %[1]s pipelines artifacts <app> <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive
   %[1]s pipelines cache <app> [--clear] [flags]            show the step cache entries of an app, or clear them
+  %[1]s pipelines cache-volumes [--prune [--apply]] [flags]  list job cache volumes, or evict down to the cap (dry run unless --apply)
   %[1]s pipelines triggers <app> [flags]                   why recent git events did or did not start runs
   %[1]s pipelines triggers <app> <pipeline> [--enable [--hmac]|--disable|--rotate|--delete|--deliveries|--replay ID] [flags]   manage the pipeline's inbound webhook trigger
   %[1]s pipelines templates [<id>] [--out FILE] [--create APP [--name N]] [flags]   list the starter pipelines, print one, write it to a file, or save it on an app
@@ -110,6 +111,8 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runPipelinesSync(prog, rest, stdout, stderr, lookupEnv)
 	case "artifacts":
 		return runPipelinesArtifacts(prog, rest, stdout, stderr, lookupEnv)
+	case "cache-volumes":
+		return runPipelinesCacheVolumes(prog, rest, stdout, stderr, lookupEnv)
 	case "cache":
 		return runPipelinesCache(prog, rest, stdout, stderr, lookupEnv)
 	case "triggers":

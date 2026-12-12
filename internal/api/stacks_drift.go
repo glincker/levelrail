@@ -23,6 +23,7 @@ const (
 	envStackDriftTTL          = "APP_STACK_DRIFT_TOKEN_TTL"
 	defaultStackDriftTokenTTL = 2 * time.Hour
 	stackDriftTokenName       = "stack-drift"
+	iacDriftTokenName         = "iac-drift"
 
 	auditActionTokenRotated = "tokens.rotated"
 )
@@ -74,7 +75,7 @@ func (rt *Router) RevokeStaleStackDriftTokens(ctx context.Context) {
 		return
 	}
 	for _, t := range toks {
-		if t.Name != stackDriftTokenName || t.RevokedAt != nil || t.OwnerUserID != "" || t.AgentName != "" {
+		if (t.Name != stackDriftTokenName && t.Name != iacDriftTokenName) || t.RevokedAt != nil || t.OwnerUserID != "" || t.AgentName != "" {
 			continue
 		}
 		if err := rt.tokens.RevokeAPIToken(ctx, t.ID); err != nil && !errors.Is(err, store.ErrAPITokenNotFound) {
@@ -136,7 +137,11 @@ type stackDriftToken struct {
 // than the renew window of its life is left. StackDriftLive must stay single
 // caller: rotation revokes the old token, so a second caller would get 401s mid pass.
 func (rt *Router) driftToken(ctx context.Context) (string, error) {
-	d := &rt.stackDrift
+	return rt.readToken(ctx, &rt.stackDrift, stackDriftTokenName)
+}
+
+// readToken rotates and returns one in-process read token held in d under name.
+func (rt *Router) readToken(ctx context.Context, d *stackDriftToken, name string) (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	ttl, renew := rt.stackDriftTokenLife(ctx)
@@ -152,7 +157,7 @@ func (rt *Router) driftToken(ctx context.Context) (string, error) {
 		d.raw, d.id = "", ""
 	}
 	expires := time.Now().Add(ttl)
-	raw, rec, err := MintAgentAPIToken(ctx, rt.tokens, stackDriftTokenName, []string{AbilityRead}, &expires, agentIdentity{}, "")
+	raw, rec, err := MintAgentAPIToken(ctx, rt.tokens, name, []string{AbilityRead}, &expires, agentIdentity{}, "")
 	if err == nil {
 		err = rt.markSystemToken(ctx, rec.ID)
 		if err != nil {
@@ -164,7 +169,7 @@ func (rt *Router) driftToken(ctx context.Context) (string, error) {
 	}
 	d.raw, d.id, d.expires = raw, rec.ID, expires
 	if oldID != "" {
-		rt.recordSystemTokenRotation(context.WithoutCancel(ctx), stackDriftTokenName, oldID, rec.ID, oldRevoked)
+		rt.recordSystemTokenRotation(context.WithoutCancel(ctx), name, oldID, rec.ID, oldRevoked)
 	}
 	return raw, nil
 }

@@ -1,6 +1,5 @@
 ---
 title: "Cleanup center"
-tag: "Beta"
 description: Keep control plane data bounded with per-data-type retention, a scheduled cleanup with preview mode, floors for security data, and an exportable run history.
 "og:url": "https://docs.levelrail.com/cleanup-center"
 ---

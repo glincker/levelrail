@@ -952,8 +952,9 @@ Endpoints for:
 | POST | /api/v1/git/repos/{owner}/{repo}/commits | AbilityWriteSensitive | handleGitCommit |
 | POST | /api/v1/git/repos/{owner}/{repo}/pulls | AbilityWriteSensitive | handleGitPullOpen |
 | GET | /api/v1/git/repos/{owner}/{repo}/author | AbilityReadSensitive | handleGitAuthor |
-| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | POST | /api/v1/apps/{name}/iac/export | AbilityWriteSensitive | handleAppIaCGitExport |
+| DELETE | /api/v1/apps/{name}/budget/override | AbilityRoot | handleSpendOverrideRevoke |
+| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -3062,6 +3063,8 @@ Routes that do not fit an existing group.
 | GET | /api/v1/unused-report | AbilityRead | handleUnusedReport |
 | GET | /api/v1/agents/{id}/timeline | Session | handleGetAgentTimeline |
 | POST | /api/v1/pipelines/graph | AbilityRead | handlePipelineGraph |
+| GET | /api/v1/pipelines/cache-volumes | AbilityRead | handleListPipelineCacheVolumes |
+| POST | /api/v1/pipelines/cache-volumes/prune | AbilityRoot | handlePrunePipelineCacheVolumes |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

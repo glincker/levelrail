@@ -1419,6 +1419,8 @@ export function createResources(op: Bind) {
       spendCapResume: op("handleSpendCapResume"),
       /** Spend Override Requires `root`. POST /api/v1/apps/{name}/budget/override */
       spendOverride: op("handleSpendOverride"),
+      /** Ends every deploy override of an app early. Requires `root`. DELETE /api/v1/apps/{name}/budget/override */
+      spendOverrideRevoke: op("handleSpendOverrideRevoke"),
       /** Starts a stopped app. Requires `deploy`. POST /api/v1/apps/{name}/compose/services/{service}/start */
       startApp: op("handleStartApp"),
       /** Starts a stopped app. Requires `deploy`. POST /api/v1/apps/{name}/start */

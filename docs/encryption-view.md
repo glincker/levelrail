@@ -1,4 +1,7 @@
-# Encryption view
+---
+title: "Encryption view in the Security center"
+description: "See path by path what is encrypted right now: dashboard access, app certificates, agent links and node traffic, from the dashboard, the CLI or the API."
+---
 
 The Security center has an **Encryption** tab that shows, path by path, what is encrypted right now. It needs root access. Agent tokens and demo visitors cannot read it.
 

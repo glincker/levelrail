@@ -31,6 +31,11 @@ type SSH struct {
 
 const sshMaxReadBytes = 2 << 20
 
+// HeadCommit is not offered over a deploy key: there is no forge to post a status to.
+func (s *SSH) HeadCommit(context.Context, string, Repo, string) (string, error) {
+	return "", ErrUnsupported
+}
+
 // DefaultBranch reads the remote HEAD target.
 func (s *SSH) DefaultBranch(ctx context.Context, _ string, _ Repo) (string, error) {
 	// ref: ce8a2d51dbd8

@@ -6,7 +6,7 @@ description: How the database explorer lists tables, what its empty and error st
 
 ## Explorer
 
-The explorer (Beta) reads schemas through a short-lived helper that runs inside the database container. It is read-only and subject to the same row, cell and time limits as the SQL console.
+The explorer reads schemas through a short-lived helper that runs inside the database container. It is read-only and subject to the same row, cell and time limits as the SQL console.
 
 - The table list loads as an outline: names, row estimates and sizes. Columns, indexes, keys and the definition load when a table is opened.
 - Search matches every word against `schema.table`. The last opened table is remembered per database in the browser.

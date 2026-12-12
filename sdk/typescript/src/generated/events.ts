@@ -13,6 +13,8 @@ export const EventType = {
   DatabasesDelete: "databases.delete",
   GitConnectionsExpiring: "git_connections.expiring",
   GitConnectionsReauthNeeded: "git_connections.reauth_needed",
+  IacDriftCleared: "iac.drift_cleared",
+  IacDriftDetected: "iac.drift_detected",
   SettingsUpdate: "settings.update",
   StacksApplied: "stacks.applied",
   StacksApplyFailed: "stacks.apply_failed",

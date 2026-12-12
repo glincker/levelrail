@@ -774,6 +774,7 @@ iac.compose_max_file_kb
 iac.compose_max_files
 iac.compose_max_total_kb
 iac.compose_refs
+iac.drift_check_interval_seconds
 iac.plan_value_max
 iac.secret_match_min_len
 iac.v1_hash_accepted
@@ -977,6 +978,7 @@ pairing.max_ttl
 perf.slow_statement_ms
 perf.slow_statement_ring
 perf.statement_timing
+pipelines.cache_volume_max_mb
 pipelines.check_runs
 pipelines.finally_timeout
 pipelines.fork_runs_on_control_plane

@@ -4,7 +4,7 @@ tag: "Beta"
 description: Write one app as a levelrail.yaml file to a branch of a connected repository as the bot identity, with a read-only comparison against the file already there.
 ---
 
-Levelrail can export a running app as declarative documents and commit them to your repository, so the repository holds a record of how the app is set up. The commit uses the same write path as [git write-back](/docs/git-writeback): bot author, branch prefix, secret scan, audit entry, and an optional pull request.
+Levelrail can export a running app as declarative documents and commit them to your repository, so the repository holds a record of how the app is set up. The commit uses the same write path as [git write-back](/git-writeback): bot author, branch prefix, secret scan, audit entry, and an optional pull request.
 
 ## What is written
 
@@ -37,6 +37,16 @@ levelrail git export web --repo acme/infra --path apps/web.yaml --pr
 ## MCP
 
 The `git_export_app` tool does the same and is only present when writes are allowed.
+
+## Drift alerts
+
+After a real export (a commit was made), the server remembers the repository, path and base branch for that app. Set the runtime setting `iac.drift_check_interval_seconds` (60 to 86400, default 0 which is off) and it compares each exported app's repository file with live state on that interval. The check is read only and uses its own short lived read token.
+
+- When the file and live state differ, or the file is gone, an `iac.drift_detected` event is queued and a failing commit status `levelrail/iac-drift/<app>` is posted on the base branch head.
+- When they match again, `iac.drift_cleared` is queued and the status turns successful.
+- Events are sent only when the verdict changes. The status is re-posted when the base branch head moves while the verdict stands.
+- Status text and event payloads carry the app, repository, path and change counts, never file content or live values.
+- Commit statuses need a GitHub App connection. Over a deploy key the events still fire and no status is posted.
 
 ## Not covered yet
 

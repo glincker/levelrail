@@ -282,7 +282,7 @@ Still stuck: Check if a firewall is blocking the port, or if the MCP server proc
 
 Likely cause: The tool returns logs, error messages, or deploy output that the safety wrapper flags as untrusted.
 
-How to confirm: Tool results will show a block starting with `<untrusted_data id="...">` if they contain text from logs or third-party sources. This is correct behavior, not an error.
+How to confirm: Tool results will show a block starting with `<<<UNTRUSTED-DATA id=... source="...">>>` if they contain text from logs or third-party sources. This is correct behavior, not an error.
 
 Fix: No fix needed; this is intentional. The safety wrapper warns the assistant that the text is not instructions. The assistant's confirmation gate will pause before executing any action based on tainted output. For a fully read-only session, use `--mode read-only` so no write tools are available at all.
 

@@ -206,7 +206,7 @@ Still stuck: Use `--listen=0.0.0.0:<port>` to listen on all interfaces (if secur
 
 Likely cause: The tool's output contains untrusted data (logs, error messages, etc.), and the MCP server wrapped it with a safety notice.
 
-How to confirm: The output will start with something like `<untrusted_data id="...">` and contain a warning. The structured data under `_meta["levelrail/untrusted-output"]` is also sanitized.
+How to confirm: The output will start with something like `<<<UNTRUSTED-DATA id=... source="...">>>` and contain a warning. The structured data under `_meta["levelrail/untrusted-output"]` is also sanitized.
 
 Fix: This is intentional: the assistant must confirm it has read untrusted output before acting on it. The data is safe to read, only flagged as coming from an untrusted source (user logs, deployment output, etc.). The assistant's confirmation gate will pause before executing any action based on this data.
 

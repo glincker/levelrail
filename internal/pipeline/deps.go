@@ -137,6 +137,8 @@ type Config struct {
 	ForkOnControlPlane func(ctx context.Context) bool
 	// IsLocalNode reports whether a node ID is the control plane's own host.
 	IsLocalNode func(nodeID string) bool
+	// CacheVolumeLimit is the byte cap on job cache volumes; 0 or nil means no cap.
+	CacheVolumeLimit func(ctx context.Context) int64
 	// RestrictedPidsLimit caps processes in isolated jobs; nil uses the default.
 	RestrictedPidsLimit func(ctx context.Context) int64
 	// Services runs job service containers on the local daemon; nil refuses jobs that declare services.

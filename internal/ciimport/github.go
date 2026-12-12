@@ -26,6 +26,20 @@ func discoverGitHub(dir string) ([]string, error) {
 	return listFiles(dir, func(n string) bool { return strings.HasSuffix(n, ".yml") || strings.HasSuffix(n, ".yaml") })
 }
 
+// discoverForge reads a Gitea or Forgejo repository: its own workflow folder
+// first, then .github/workflows, which both also run. The syntax is GitHub's.
+func discoverForge(own string) func(string) ([]string, error) {
+	return func(dir string) ([]string, error) {
+		for _, sub := range []string{own, ".github"} {
+			if d := filepath.Join(dir, sub, "workflows"); isDir(d) {
+				dir = d
+				break
+			}
+		}
+		return listFiles(dir, func(n string) bool { return strings.HasSuffix(n, ".yml") || strings.HasSuffix(n, ".yaml") })
+	}
+}
+
 func isDir(p string) bool {
 	st, err := os.Stat(p)
 	return err == nil && st.IsDir()
@@ -121,7 +135,9 @@ func checkTree(n *yaml.Node, depth int, nodes *int, l Limits) error {
 
 var yamlLine = regexp.MustCompile(`line (\d+)`)
 
-func convertGitHub(data []byte, c *conv) *pipeline.Definition {
+// parseRoot decodes one yaml document whose top level is a mapping, recording
+// why when it cannot.
+func parseRoot(data []byte, c *conv) *yaml.Node {
 	dec := yaml.NewDecoder(bytes.NewReader(data))
 	var doc yaml.Node
 	if err := dec.Decode(&doc); err != nil {
@@ -145,7 +161,14 @@ func convertGitHub(data []byte, c *conv) *pipeline.Definition {
 		c.unsupported(1, "file", "not a workflow mapping")
 		return nil
 	}
-	root := doc.Content[0]
+	return doc.Content[0]
+}
+
+func convertGitHub(data []byte, c *conv) *pipeline.Definition {
+	root := parseRoot(data, c)
+	if root == nil {
+		return nil
+	}
 	base := strings.TrimSuffix(filepath.Base(c.file), filepath.Ext(c.file))
 	def := &pipeline.Definition{Version: pipeline.SchemaVersion, Name: slug(base, "pipeline"), Jobs: map[string]*pipeline.Job{}}
 	env := scopeEnv{}

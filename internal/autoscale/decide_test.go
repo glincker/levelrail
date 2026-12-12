@@ -27,6 +27,7 @@ func TestDecide(t *testing.T) {
 		reason  string
 		blocked string
 	}{
+		{"idle at the minimum reports AtMinimum not WithinTarget", nil, known(2, 20), 2, ReasonAtMinimum, BlockedMinReplicas},
 		{"inside the band holds", nil, known(4, 60), 4, ReasonWithinTarget, ""},
 		{"just above target but under the up tolerance holds", nil, known(4, 65), 4, ReasonWithinTarget, ""},
 		{"just below target but over the down tolerance holds", nil, known(4, 45), 4, ReasonWithinTarget, ""},

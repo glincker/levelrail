@@ -72,6 +72,15 @@ func (db *DB) SaveSpendCap(ctx context.Context, c spendcap.Cap, ev spendcap.Even
 		return fmt.Errorf("store: save spend cap: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
+	// A deploy override was granted under the old guard mode, so a mode change ends it.
+	var prevMode string
+	if qerr := tx.QueryRowContext(ctx, `SELECT guard_mode FROM app_spend_caps WHERE app_name = ?`, c.App).Scan(&prevMode); qerr != nil && !errors.Is(qerr, sql.ErrNoRows) {
+		return fmt.Errorf("store: load spend cap mode %q: %w", c.App, qerr)
+	} else if qerr == nil && prevMode != c.GuardMode {
+		if _, derr := tx.ExecContext(ctx, `DELETE FROM spend_guard_overrides WHERE app_name = ?`, c.App); derr != nil {
+			return fmt.Errorf("store: drop spend overrides %q: %w", c.App, derr)
+		}
+	}
 	_, err = tx.ExecContext(ctx, `
 		INSERT INTO app_spend_caps (app_name, monthly_egress_bytes, monthly_cost_ceiling, thresholds, action, throttle_rps, guard_mode, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -101,6 +110,9 @@ func (db *DB) DeleteSpendCap(ctx context.Context, app string, ev spendcap.Event)
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return spendcap.ErrNotFound
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM spend_guard_overrides WHERE app_name = ?`, app); err != nil {
+		return fmt.Errorf("store: delete spend overrides %q: %w", app, err)
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM app_spend_cap_state WHERE app_name = ?`, app); err != nil {
 		return fmt.Errorf("store: delete spend cap state %q: %w", app, err)
@@ -226,6 +238,26 @@ func (db *DB) SaveSpendOverride(ctx context.Context, o spendcap.Override, ev spe
 		return o, fmt.Errorf("store: record spend override event %q: %w", o.App, err)
 	}
 	return o, tx.Commit()
+}
+
+// RevokeSpendOverrides ends every override of an app and records ev, returning how many were removed.
+func (db *DB) RevokeSpendOverrides(ctx context.Context, app string, ev spendcap.Event) (int64, error) {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, fmt.Errorf("store: revoke spend override: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `DELETE FROM spend_guard_overrides WHERE app_name = ?`, app)
+	if err != nil {
+		return 0, fmt.Errorf("store: revoke spend override %q: %w", app, err)
+	}
+	n, _ := res.RowsAffected()
+	if n > 0 {
+		if err := insertSpendCapEvent(ctx, tx, ev); err != nil {
+			return 0, fmt.Errorf("store: record spend revoke event %q: %w", app, err)
+		}
+	}
+	return n, tx.Commit()
 }
 
 // ActiveSpendOverride returns the latest unexpired override for an app.

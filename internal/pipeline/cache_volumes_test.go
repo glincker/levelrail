@@ -1,0 +1,77 @@
+package pipeline
+
+import (
+	"context"
+	"strings"
+	"testing"
+
+	"github.com/glincker/levelrail/internal/docker"
+)
+
+type cacheVolRuntime struct {
+	*fakeRuntime
+	vols    []docker.NamedVolume
+	removed []string
+}
+
+func (c *cacheVolRuntime) ListVolumesByPrefix(_ context.Context, prefix string) ([]docker.NamedVolume, error) {
+	var out []docker.NamedVolume
+	for _, v := range c.vols {
+		if strings.HasPrefix(v.Name, prefix) {
+			out = append(out, v)
+		}
+	}
+	return out, nil
+}
+
+func (c *cacheVolRuntime) RemoveVolume(_ context.Context, name string) error {
+	c.removed = append(c.removed, name)
+	return nil
+}
+
+func cacheVolEngine(t *testing.T, limit int64, vols []docker.NamedVolume) (*Engine, *cacheVolRuntime) {
+	t.Helper()
+	h := newHarness(t, okHandler)
+	rt := &cacheVolRuntime{fakeRuntime: h.rt, vols: vols}
+	e := New(Config{
+		Store: h.db, Actions: h.act, NamePrefix: "t", NewID: func() string { return "x" },
+		Runtime:          func(string) (Runtime, error) { return rt, nil },
+		CacheVolumeLimit: func(context.Context) int64 { return limit },
+	})
+	t.Cleanup(e.Close)
+	return e, rt
+}
+
+func TestPruneCacheVolumesEvictsOldestUnusedFirst(t *testing.T) {
+	t.Parallel()
+	e, rt := cacheVolEngine(t, 250, []docker.NamedVolume{
+		{Name: "t-plcache-web-a-1", SizeBytes: 100, CreatedAt: "2026-01-01T00:00:00Z", Mounted: true},
+		{Name: "t-plcache-web-b-2", SizeBytes: 100, CreatedAt: "2026-02-01T00:00:00Z"},
+		{Name: "t-plprcache-web-c-3", SizeBytes: 100, CreatedAt: "2026-03-01T00:00:00Z"},
+		{Name: "t-pl-other-ws", SizeBytes: 999, CreatedAt: "2026-01-01T00:00:00Z"},
+	})
+	dry, err := e.PruneCacheVolumes(context.Background(), true)
+	if err != nil || len(dry.Removed) != 1 || dry.Removed[0].Name != "t-plcache-web-b-2" || len(rt.removed) != 0 {
+		t.Fatalf("dry run = %+v err=%v removed=%v", dry, err, rt.removed)
+	}
+	res, err := e.PruneCacheVolumes(context.Background(), false)
+	if err != nil || len(rt.removed) != 1 || rt.removed[0] != "t-plcache-web-b-2" || res.FreedBytes != 100 || res.Over != 0 {
+		t.Fatalf("prune = %+v err=%v removed=%v", res, err, rt.removed)
+	}
+}
+
+func TestPruneCacheVolumesNeverRemovesInUseAndZeroMeansNoCap(t *testing.T) {
+	t.Parallel()
+	vols := []docker.NamedVolume{
+		{Name: "t-plcache-web-a-1", SizeBytes: 500, CreatedAt: "2026-01-01T00:00:00Z", Mounted: true},
+	}
+	e, rt := cacheVolEngine(t, 100, vols)
+	res, err := e.PruneCacheVolumes(context.Background(), false)
+	if err != nil || len(rt.removed) != 0 || res.Over != 400 {
+		t.Fatalf("in use volume: %+v err=%v removed=%v", res, err, rt.removed)
+	}
+	e2, rt2 := cacheVolEngine(t, 0, vols)
+	if _, err := e2.PruneCacheVolumes(context.Background(), false); err != nil || len(rt2.removed) != 0 {
+		t.Fatalf("no cap must evict nothing: err=%v removed=%v", err, rt2.removed)
+	}
+}

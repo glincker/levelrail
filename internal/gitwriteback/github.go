@@ -128,6 +128,26 @@ func (g *GitHub) GetFile(ctx context.Context, token string, repo Repo, ref, p st
 	return File{Path: item.Path, Ref: ref, SHA: item.SHA, Size: item.Size, Content: string(data)}, nil
 }
 
+// HeadCommit returns the sha a ref (default branch when empty) points at.
+func (g *GitHub) HeadCommit(ctx context.Context, token string, repo Repo, ref string) (string, error) {
+	if ref == "" {
+		var err error
+		if ref, err = g.DefaultBranch(ctx, token, repo); err != nil {
+			return "", err
+		}
+	}
+	var out struct {
+		SHA string `json:"sha"`
+	}
+	if err := g.do(ctx, token, http.MethodGet, repoPath(repo)+"/commits/"+url.PathEscape(ref), nil, &out); err != nil {
+		return "", err
+	}
+	if out.SHA == "" {
+		return "", fmt.Errorf("%w: no commit at %s", ErrNotFound, ref)
+	}
+	return out.SHA, nil
+}
+
 // ListDir lists one directory at ref (the root when path is empty).
 func (g *GitHub) ListDir(ctx context.Context, token string, repo Repo, ref, p string) ([]Entry, error) {
 	var items []contentItem

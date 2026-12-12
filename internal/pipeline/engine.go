@@ -283,6 +283,7 @@ func (e *Engine) maybeFinish(ctx context.Context, run store.PipelineRun, def *De
 		}
 	}
 	e.cleanupRun(ctx, run, jobs)
+	e.enforceCacheCap(ctx)
 	if run.CancelRequested {
 		if run.Reason == reasonTimeout {
 			return e.finishRun(ctx, run, store.PipelineStatusFailed, "run timed out after "+time.Duration(def.Timeout).String())

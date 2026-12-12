@@ -83,6 +83,8 @@ type PullRequest struct {
 type Provider interface {
 	DefaultBranch(ctx context.Context, token string, repo Repo) (string, error)
 	GetFile(ctx context.Context, token string, repo Repo, ref, path string) (File, error)
+	// HeadCommit returns the commit sha at ref (default branch when empty), or ErrUnsupported.
+	HeadCommit(ctx context.Context, token string, repo Repo, ref string) (string, error)
 	ListDir(ctx context.Context, token string, repo Repo, ref, path string) ([]Entry, error)
 	Commit(ctx context.Context, token string, req CommitRequest) (CommitResult, error)
 	OpenPullRequest(ctx context.Context, token string, req PullRequestRequest) (PullRequest, error)
@@ -91,6 +93,7 @@ type Provider interface {
 // Errors the API maps to status codes.
 var (
 	ErrNotFound      = errors.New("gitwriteback: not found")
+	ErrUnsupported   = errors.New("gitwriteback: not supported by this provider")
 	ErrNeedsWriteApp = errors.New("gitwriteback: the git provider app lacks write access")
 )
 

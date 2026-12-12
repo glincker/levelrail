@@ -134,9 +134,6 @@ func group(rep janitor.Report, executed bool) Preview {
 			if !n.deletable {
 				it.Action = janitor.ActionKept
 			}
-			if executed && n.deletable && it.Action != janitor.ActionRemoved {
-				continue
-			}
 			c.Items = append(c.Items, it)
 		}
 		if executed && n.deletable {

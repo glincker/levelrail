@@ -133,3 +133,12 @@ func TestPlanEnvImport_MaskedValueKeepsStoredValue(t *testing.T) {
 		t.Fatalf("explicit new value should replace: %v", plan.Merged)
 	}
 }
+
+func TestAppsEnvList_NamesOnly(t *testing.T) {
+	srv, _ := fakeRevealServer(t)
+	stubPrompts(t)
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "env", "list", "web", "--json", "--api-url", srv.URL})
+	if strings.Contains(stdout, cliSecretValue) || !strings.Contains(stdout, "API_SECRET") || !strings.Contains(stdout, `"type"`) {
+		t.Fatalf("stdout = %q", stdout)
+	}
+}

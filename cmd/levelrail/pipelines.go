@@ -94,6 +94,9 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		IsLocalNode: func(nodeID string) bool {
 			return nodeID == readLocalNodeID(agentDataDir)
 		},
+		CacheVolumeLimit: func(ctx context.Context) int64 {
+			return int64(acts.settings.Int(ctx, runtimesettings.KeyPipelineCacheVolumeMaxMB)) << 20
+		},
 		RestrictedPidsLimit: func(ctx context.Context) int64 {
 			return int64(acts.settings.Int(ctx, runtimesettings.KeyPipelineRestrictedPids))
 		},
@@ -162,6 +165,7 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 	}
 	engine := pipeline.New(cfg)
 	apiRouter.SetPipelines(db, engine)
+	apiRouter.SetPipelineCacheVolumes(engine)
 	if stepCache != nil {
 		apiRouter.SetPipelineStepCache(stepCache)
 	}
@@ -724,4 +728,22 @@ func (n archiveNode) CopyToContainer(ctx context.Context, containerID, dir strin
 		return docker.ErrArchiveUnsupported
 	}
 	return ar.CopyToContainer(ctx, containerID, dir, content, maxBytes)
+}
+
+// ListVolumesByPrefix and RemoveVolume pass through so the job cache cap and
+// the volume cleanup see the node's docker client, not just the Runtime subset.
+func (n archiveNode) ListVolumesByPrefix(ctx context.Context, prefix string) ([]docker.NamedVolume, error) {
+	l, ok := n.Runtime.(pipeline.CacheVolumeRuntime)
+	if !ok {
+		return nil, pipeline.ErrCacheVolumesUnsupported
+	}
+	return l.ListVolumesByPrefix(ctx, prefix)
+}
+
+func (n archiveNode) RemoveVolume(ctx context.Context, name string) error {
+	r, ok := n.Runtime.(pipeline.VolumeRemover)
+	if !ok {
+		return pipeline.ErrCacheVolumesUnsupported
+	}
+	return r.RemoveVolume(ctx, name)
 }

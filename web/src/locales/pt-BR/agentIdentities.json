@@ -130,6 +130,42 @@
     "deploys": "Deploys hoje: {{used}} de {{cap}}",
     "deletes": "Exclusões hoje: {{used}} de {{cap}}",
     "noCap": "sem limite",
-    "save": "Salvar limites"
+    "save": "Salvar limites",
+    "onExceed": "Quando um limite é atingido",
+    "onExceedOption": {
+      "refuse": "Recusar a ação",
+      "hold": "Reter para aprovação"
+    },
+    "onExceedHint": {
+      "refuse": "O agente recebe um erro e a ação não é executada.",
+      "hold": "A ação aguarda em Aprovações até que um administrador a libere ou negue."
+    },
+    "resets": "As contagens são zeradas {{time}}."
+  },
+  "timeline": {
+    "toggle": "Linha do tempo",
+    "title": "Linha do tempo de {{name}}",
+    "rangeLabel": "Filtrar por período",
+    "empty": "Nada foi registrado para este agente neste período.",
+    "loading": "Carregando linha do tempo...",
+    "loadOlder": "Carregar entradas mais antigas",
+    "failed": "Não foi possível carregar a linha do tempo.",
+    "action": "{{method}} {{path}}",
+    "status": "Status {{code}}",
+    "risk": {
+      "deploy": "Deploy",
+      "rollback": "Rollback",
+      "delete": "Exclusão",
+      "config": "Alteração de configuração"
+    },
+    "undo": {
+      "rollback": "Reverter",
+      "restore": "Restaurar"
+    },
+    "undoFor": "{{undo}} para {{action}}"
+  },
+  "held": {
+    "label": "Agente retido",
+    "context": "{{agent}} atingiu seu limite: {{reason}}"
   }
 }

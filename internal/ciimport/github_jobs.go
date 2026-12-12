@@ -3,6 +3,7 @@ package ciimport
 import (
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -114,6 +115,8 @@ func (c *conv) githubJob(p pair, ids map[string]string, outer scopeEnv, defaultD
 			}
 		case "strategy":
 			c.strategy(f, name, job, block)
+		case "services":
+			job.Services = c.githubServices(f, name, env)
 		case "environment":
 			gates = append(gates, pipeline.Step{Name: "approve environment", Uses: pipeline.KindApproval})
 			c.partial(f.line, name, "replaced by an approval step, environment secrets and rules are not carried over")
@@ -147,6 +150,69 @@ func (c *conv) githubJob(p pair, ids map[string]string, outer scopeEnv, defaultD
 	}
 	job.Image = image
 	return job
+}
+
+// githubServices converts service containers. Ports are not published because
+// steps reach a service by its name on the job network; options other than
+// --health-cmd are left out and reported.
+func (c *conv) githubServices(f pair, name string, env scopeEnv) []pipeline.Service {
+	if f.val.Kind != yaml.MappingNode {
+		c.unsupported(f.line, name, "services must be a mapping")
+		return nil
+	}
+	var out []pipeline.Service
+	for _, sp := range pairs(f.val) {
+		sname := name + "." + sp.key
+		svc := pipeline.Service{Name: sp.key}
+		img, isStr := scalar(sp.val)
+		if isStr {
+			svc.Image = img
+		}
+		for _, p := range pairs(sp.val) {
+			switch p.key {
+			case "image":
+				svc.Image, _ = scalar(p.val)
+			case "env":
+				svc.Env = c.githubEnv(p, sname+".env", env)
+			case "ports":
+				c.partial(p.line, sname+".ports", "not published, reach the service by its name on the job network")
+			case "options":
+				o, _ := scalar(p.val)
+				cmd, rest := healthOptions(o)
+				if cmd != "" {
+					svc.Health = &pipeline.ServiceHealth{Command: cmd}
+				}
+				if rest != "" {
+					c.unsupported(p.line, sname+".options", "only --health-cmd is converted, left out: "+rest)
+				} else {
+					c.mapped(p.line, sname+".options", "")
+				}
+			default:
+				c.unsupported(p.line, sname+"."+p.key, "no equivalent")
+			}
+		}
+		v, bad := c.text(svc.Image, env, false)
+		if v == "" || len(bad) > 0 || strings.Contains(v, "secrets.") || !identRe.MatchString(strings.ReplaceAll(sp.key, "-", "_")) {
+			c.unsupported(sp.line, sname, "service not converted, image or name could not be resolved")
+			continue
+		}
+		svc.Image = v
+		c.mapped(sp.line, sname, "")
+		out = append(out, svc)
+	}
+	return out
+}
+
+var healthCmdRe = regexp.MustCompile(`--health-cmd(?:=|\s+)("[^"]*"|'[^']*'|\S+)`)
+
+// healthOptions pulls --health-cmd out of a docker options string and returns
+// the remaining text.
+func healthOptions(o string) (cmd, rest string) {
+	if m := healthCmdRe.FindStringSubmatch(o); m != nil {
+		cmd = strings.Trim(m[1], `"'`)
+		o = strings.Replace(o, m[0], "", 1)
+	}
+	return cmd, strings.TrimSpace(o)
 }
 
 type blockFunc func(line int, what, note string)
@@ -196,8 +262,39 @@ func (c *conv) container(f pair, name string, env scopeEnv, block blockFunc) str
 }
 
 func (c *conv) strategy(f pair, name string, job *pipeline.Job, block blockFunc) {
+	// GitHub cancels the rest of a matrix on the first failure unless told not to.
+	failFast, maxPar := true, 0
+	defer func() {
+		if job.Matrix != nil {
+			job.Matrix.FailFast, job.Matrix.MaxParallel = failFast, maxPar
+		}
+	}()
 	for _, p := range pairs(f.val) {
-		if p.key != "matrix" {
+		switch p.key {
+		case "matrix":
+		case "fail-fast":
+			s, _ := scalar(p.val)
+			if s != "true" && s != "false" {
+				c.unsupported(p.line, name+".fail-fast", "expressions have no equivalent, fail_fast is on")
+			} else {
+				failFast = s == "true"
+				if failFast {
+					c.partial(p.line, name+".fail-fast", "instances not started yet are skipped, running ones are not cancelled")
+				} else {
+					c.mapped(p.line, name+".fail-fast", "")
+				}
+			}
+			continue
+		case "max-parallel":
+			n, err := strconv.Atoi(strings.TrimSpace(func() string { v, _ := scalar(p.val); return v }()))
+			if err != nil || n < 1 {
+				c.unsupported(p.line, name+".max-parallel", "not a whole number, no cap is set")
+			} else {
+				maxPar = n
+				c.mapped(p.line, name+".max-parallel", "")
+			}
+			continue
+		default:
 			c.unsupported(p.line, name+"."+p.key, "no equivalent")
 			continue
 		}

@@ -213,6 +213,10 @@ type Matrix struct {
 	Vars    map[string]StringList `yaml:",inline" json:"vars,omitempty"`
 	Include []map[string]string   `yaml:"include,omitempty" json:"include,omitempty"`
 	Exclude []map[string]string   `yaml:"exclude,omitempty" json:"exclude,omitempty"`
+	// FailFast skips the instances not yet started once one instance fails.
+	FailFast bool `yaml:"fail_fast,omitempty" json:"fail_fast,omitempty"`
+	// MaxParallel caps how many instances of the job run at once; 0 means no cap.
+	MaxParallel int `yaml:"max_parallel,omitempty" json:"max_parallel,omitempty"`
 }
 
 // Resources caps a job container. Memory uses Kubernetes-style suffixes.

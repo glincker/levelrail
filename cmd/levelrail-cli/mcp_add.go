@@ -119,11 +119,13 @@ func mcpEntryTOML(existing string, o agentinit.Options) (string, error) {
 }
 
 func runMCP(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	if len(args) > 0 && args[0] == "verify" {
-		return runMCPVerify(prog, args[1:], stdout, stderr, lookupEnv)
-	}
-	if len(args) > 0 && args[0] == "print-config" {
-		return runMCPPrintConfig(prog, args[1:], stdout, stderr, lookupEnv)
+	if len(args) > 0 {
+		switch args[0] {
+		case "verify":
+			return runMCPVerify(prog, args[1:], stdout, stderr, lookupEnv)
+		case "print-config":
+			return runMCPPrintConfig(prog, args[1:], stdout, stderr, lookupEnv)
+		}
 	}
 	if len(args) == 0 || args[0] != "add" {
 		_, _ = fmt.Fprint(stderr, mcpUsage(prog))

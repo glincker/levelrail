@@ -18,6 +18,7 @@ var knownEventTypes = []string{
 	"stacks.rolled_back", "stacks.drifted", "stacks.apply_failed",
 	"stacks.plan_started", "stacks.plan_finished",
 	"stacks.sync_pending", "stacks.sync_failed", "stacks.sync_triggered",
+	"iac.drift_detected", "iac.drift_cleared",
 }
 
 // All lists the event types the platform emits today, sorted.

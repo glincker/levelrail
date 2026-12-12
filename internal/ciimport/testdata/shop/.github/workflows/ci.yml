@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         go: ['1.22', '1.23']
     container: golang:${{ matrix.go }}
@@ -53,7 +54,14 @@ jobs:
     environment: production
     services:
       redis:
-        image: redis
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: --health-cmd "redis-cli ping" --health-interval 5s
+      pg:
+        image: postgres:16
+        env:
+          POSTGRES_USER: app
     steps:
       - run: ./deploy.sh
         working-directory: ops

@@ -70,8 +70,18 @@ func TestGitHubConvert(t *testing.T) {
 	}
 	wantRow(t, res, StatusUnsupported, "actions/setup-go")
 	wantRow(t, res, StatusUnsupported, "permissions")
-	wantRow(t, res, StatusUnsupported, "services")
-	wantRow(t, res, StatusUnsupported, "fail-fast")
+	wantRow(t, res, StatusMapped, "deploy.services.pg")
+	wantRow(t, res, StatusPartial, "services.redis.ports")
+	wantRow(t, res, StatusUnsupported, "services.redis.options")
+	svcs := def.Jobs["deploy"].Services
+	if len(svcs) != 2 || svcs[0].Name != "redis" || svcs[0].Image != "redis:7" || svcs[0].Health == nil || svcs[0].Health.Command != "redis-cli ping" || svcs[1].Env["POSTGRES_USER"] != "app" {
+		t.Errorf("services: %+v", svcs)
+	}
+	wantRow(t, res, StatusMapped, "strategy.fail-fast")
+	wantRow(t, res, StatusMapped, "strategy.max-parallel")
+	if m := test.Matrix; m.FailFast || m.MaxParallel != 2 {
+		t.Errorf("matrix limits: %+v", m)
+	}
 	wantRow(t, res, StatusUnsupported, "jobs.shared.uses")
 	wantRow(t, res, StatusUnsupported, "run expression")
 	wantRow(t, res, StatusMapped, "actions/checkout")
@@ -150,4 +160,80 @@ func TestUnsafeTriggerFailsClosed(t *testing.T) {
 		t.Errorf("job not closed: %+v", def.Jobs["a"])
 	}
 	wantRow(t, res, StatusUnsupported, "pull_request_target")
+}
+
+func TestForgeSourcesDiscover(t *testing.T) {
+	dir := t.TempDir()
+	wf := filepath.Join(dir, ".forgejo", "workflows")
+	if err := os.MkdirAll(wf, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	src := "name: ci\non: push\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: make test\n"
+	if err := os.WriteFile(filepath.Join(wf, "ci.yml"), []byte(src), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"forgejo", "gitea"} {
+		res, err := Import(name, dir, Options{})
+		if name == "gitea" {
+			// No .gitea folder: it falls back to .github, which is absent here.
+			if err == nil && len(res.Files) != 0 {
+				t.Errorf("gitea should not read .forgejo: %d files", len(res.Files))
+			}
+			continue
+		}
+		if err != nil || len(res.Files) != 1 {
+			t.Fatalf("%s: %v %+v", name, err, res)
+		}
+	}
+}
+
+func TestWoodpeckerConvert(t *testing.T) {
+	res, defs := convert(t, "woodpecker", "testdata/wp")
+	def := defs["ci.yaml"]
+	if def == nil {
+		t.Fatalf("no ci.yaml: %s", res.Report.Markdown())
+	}
+	if def.On.Push == nil || def.On.PullRequest == nil || def.On.Push.Branches[0] != "main" {
+		t.Errorf("triggers: %+v", def.On)
+	}
+	build := def.Jobs["build"]
+	if build == nil || build.Image != "golang:${{ matrix.GO }}" || len(build.Matrix.Vars["GO"]) != 2 || len(build.Services) != 1 {
+		t.Fatalf("build job: %+v", build)
+	}
+	if len(build.Steps) != 2 || !strings.HasPrefix(build.Steps[0].Run, "set -e\ngo build") || build.Steps[0].Env["TOKEN"] != "${{ secrets.DEPLOY_TOKEN }}" {
+		t.Errorf("build steps: %+v", build.Steps)
+	}
+	if !build.Steps[1].ContinueOnError {
+		t.Error("failure: ignore not kept")
+	}
+	if !strings.Contains(def.Jobs["notify"].Steps[0].If, "failure()") {
+		t.Errorf("status: %q", def.Jobs["notify"].Steps[0].If)
+	}
+	if got := strings.Join(res.Report.Secrets, ","); got != "DEPLOY_TOKEN" {
+		t.Errorf("secrets %q", got)
+	}
+	wantRow(t, res, StatusUnsupported, "steps.publish")
+	wantRow(t, res, StatusPartial, "steps.notify")
+	wantRow(t, res, StatusMapped, "services.db")
+}
+
+func TestDroneConvert(t *testing.T) {
+	res, defs := convert(t, "drone", "testdata/drone")
+	def := defs["drone.yaml"]
+	if def == nil {
+		t.Fatalf("no output: %s", res.Report.Markdown())
+	}
+	if def.On.Push != nil || def.On.Tag != nil || def.On.Manual == nil {
+		t.Errorf("an exclude filter must leave triggers off: %+v", def.On)
+	}
+	wantRow(t, res, StatusUnsupported, "when.branch")
+	if strings.Contains(string(res.Files[0].Data), "hunter2") {
+		t.Error("literal credential copied")
+	}
+	if got := strings.Join(res.Report.Secrets, ","); got != "NPM_TOKEN" {
+		t.Errorf("secrets %q", got)
+	}
+	if def.Jobs["deploy"].Steps[0].If != "success() && ((branch == 'main') && (trigger == 'push'))" && !strings.Contains(def.Jobs["deploy"].Steps[0].If, "branch == 'main'") {
+		t.Errorf("deploy if: %q", def.Jobs["deploy"].Steps[0].If)
+	}
 }

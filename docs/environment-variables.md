@@ -681,6 +681,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_IAC_COMPOSE_MAX_FILES` | [`iac.compose_max_files`](/runtime-settings#deploys) | `20` |
 | `APP_IAC_COMPOSE_MAX_TOTAL_KB` | [`iac.compose_max_total_kb`](/runtime-settings#deploys) | `2048` |
 | `APP_IAC_COMPOSE_REFS` | [`iac.compose_refs`](/runtime-settings#deploys) | `false` |
+| `APP_IAC_DRIFT_CHECK_INTERVAL_SECONDS` | [`iac.drift_check_interval_seconds`](/runtime-settings#deploys) | `0` |
 | `APP_IAC_PLAN_VALUE_MAX` | [`iac.plan_value_max`](/runtime-settings#deploys) | `120` |
 | `APP_IMAGES_INTEGRITY_INTERVAL` | [`images.integrity_interval`](/runtime-settings#deploys) | `1h` |
 | `APP_IMAGE_KEEP_PER_APP` | [`images.keep_per_app`](/runtime-settings#deploys) | `3` |
@@ -706,6 +707,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODE_JOIN_TOKEN_TTL_MINUTES` | [`nodes.join_token_ttl_minutes`](/runtime-settings#deploys) | `15` |
 | `APP_PAGES_PREVIEW_MAX_PER_SITE` | [`pages.preview_max_per_site`](/runtime-settings#deploys) | `20` |
 | `APP_PAGES_SERVING_WAIT` | [`pages.serving_wait`](/runtime-settings#deploys) | `8s` |
+| `APP_PIPELINE_CACHE_VOLUME_MAX_MB` | [`pipelines.cache_volume_max_mb`](/runtime-settings#deploys) | `0` |
 | `APP_PIPELINE_CHECK_RUNS` | [`pipelines.check_runs`](/runtime-settings#deploys) | `true` |
 | `APP_PIPELINE_FINALLY_TIMEOUT` | [`pipelines.finally_timeout`](/runtime-settings#deploys) | `10m0s` |
 | `APP_PIPELINE_FORK_RUNS_ON_CONTROL_PLANE` | [`pipelines.fork_runs_on_control_plane`](/runtime-settings#deploys) | `false` |

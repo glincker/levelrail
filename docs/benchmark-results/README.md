@@ -1,4 +1,7 @@
-# Benchmark results
+---
+title: "Benchmark result files and how to read them"
+description: "Raw load and failover result files from Levelrail runs, with the date and hardware of each, how they were produced, and how to reproduce or contribute one."
+---
 
 This folder holds the raw result files from Levelrail load and failover runs, each with the date and hardware it was measured on. The tables and prose built from them are in [Load and failover benchmarks](../benchmarks.md). The steps to produce a new run are in the [benchmark runbook](../benchmark-runbook.md).
 

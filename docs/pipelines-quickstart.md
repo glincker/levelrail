@@ -59,4 +59,4 @@ levelrail-cli pipelines run web ci --ref refs/heads/main --watch
 
 ## Not covered yet
 
-Importers for Woodpecker, Drone, GitLab CI and Gitea workflows are not available. GitHub Actions and Jenkins files convert with [pipelines import](/pipelines-import). Editing stages and dependencies in the graph is also not available.
+An importer for GitLab CI is not available. GitHub Actions, Gitea, Forgejo, Woodpecker, Drone and Jenkins files convert with [pipelines import](/pipelines-import). Editing stages and dependencies in the graph is also not available.

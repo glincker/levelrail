@@ -130,6 +130,42 @@
     "deploys": "本日のデプロイ: {{used}} / {{cap}}",
     "deletes": "本日の削除: {{used}} / {{cap}}",
     "noCap": "上限なし",
-    "save": "上限を保存"
+    "save": "上限を保存",
+    "onExceed": "上限に達したとき",
+    "onExceedOption": {
+      "refuse": "操作を拒否する",
+      "hold": "承認待ちにする"
+    },
+    "onExceedHint": {
+      "refuse": "エージェントにはエラーが返され、操作は実行されません。",
+      "hold": "管理者が解除または拒否するまで、操作は承認で待機します。"
+    },
+    "resets": "カウントは{{time}}にリセットされます。"
+  },
+  "timeline": {
+    "toggle": "タイムライン",
+    "title": "{{name}}のタイムライン",
+    "rangeLabel": "期間で絞り込む",
+    "empty": "この期間にこのエージェントの記録はありません。",
+    "loading": "タイムラインを読み込み中...",
+    "loadOlder": "古いエントリを読み込む",
+    "failed": "タイムラインを読み込めませんでした。",
+    "action": "{{method}} {{path}}",
+    "status": "ステータス {{code}}",
+    "risk": {
+      "deploy": "デプロイ",
+      "rollback": "ロールバック",
+      "delete": "削除",
+      "config": "設定変更"
+    },
+    "undo": {
+      "rollback": "ロールバックする",
+      "restore": "復元する"
+    },
+    "undoFor": "{{action}}の{{undo}}"
+  },
+  "held": {
+    "label": "エージェント保留中",
+    "context": "{{agent}}が上限に達しました: {{reason}}"
   }
 }

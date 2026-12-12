@@ -35,13 +35,21 @@ func (e *Engine) containers(ctx context.Context, dry, pressure bool) StageResult
 		return skipped(StageContainers, noPressure)
 	}
 	if dry {
-		u, err := e.Docker.DiskUsage(ctx)
+		planner, ok := e.Docker.(containerPlanner)
+		if !ok {
+			return skipped(StageContainers, "this daemon cannot preview container removal")
+		}
+		keep, err := e.DesiredContainers(ctx)
+		if err != nil {
+			return failed(StageContainers, err)
+		}
+		plan, err := planner.PlanContainerPrune(ctx, keep)
 		if err != nil {
 			return failed(StageContainers, err)
 		}
 		res := StageResult{Stage: StageContainers, Status: StatusRan, Items: []Item{}}
-		if u.ContainersReclaimableBytes > 0 {
-			res.Items = append(res.Items, Item{Name: "stopped containers", Detail: "upper bound, apps still wanted are kept", SizeBytes: u.ContainersReclaimableBytes, Action: ActionWouldRemove})
+		for _, pc := range plan {
+			res.Items = append(res.Items, Item{Name: pc.Name, SizeBytes: pc.SizeBytes, Action: ActionWouldRemove})
 		}
 		return res
 	}
@@ -150,7 +158,12 @@ func (e *Engine) buildCache(ctx context.Context, p Policy, dry, pressure bool, n
 		reason = "cache over budget or disk short"
 	}
 	res := StageResult{Stage: StageBuildCache, Status: StatusRan, Reason: reason, Items: []Item{}}
-	plan := docker.PlanBuildCachePrune(recs, age, now)
+	plan, shared := splitSharedRecords(docker.PlanBuildCachePrune(recs, age, now))
+	// The daemon prune skips shared records, so they are reported, never counted.
+	for _, r := range shared {
+		res.Items = append(res.Items, Item{Name: "cache record " + r.ID, SizeBytes: r.SizeBytes, Action: ActionKept,
+			Detail: "shared with another cache record, the daemon will not prune it"})
+	}
 	if dry {
 		var sum int64
 		for _, r := range plan {
@@ -283,7 +296,7 @@ func (e *Engine) volumes(ctx context.Context, p Policy, dry, pressure bool, now 
 	if pressure && !dry && !p.DeleteOrphanVolumes {
 		// Anonymous volumes can hold real data, so pressure never overrides the opt-in.
 		res.Items = append(res.Items, Item{Name: "anonymous volumes", Action: ActionKept,
-			Detail: "skipped under disk pressure: volume deletion is off"})
+			Detail: "skipped: volume deletion is off in the janitor policy"})
 	}
 	if pressure && !dry && p.DeleteOrphanVolumes {
 		pr, err := e.Docker.PruneAnonymousVolumes(ctx)
@@ -331,6 +344,22 @@ func (e *Engine) attempts(ctx context.Context, p Policy, dry bool, now time.Time
 		res.Items = append(res.Items, Item{Name: n, Detail: fmt.Sprintf("%d old failed or superseded attempts", perApp[n]), Count: perApp[n], Action: act})
 	}
 	return res
+}
+
+// containerPlanner lists the containers a real prune would remove.
+type containerPlanner interface {
+	PlanContainerPrune(ctx context.Context, keep []string) ([]docker.PlannedContainer, error)
+}
+
+func splitSharedRecords(plan []docker.BuildCacheRecord) (removable, shared []docker.BuildCacheRecord) {
+	for _, r := range plan {
+		if r.Shared {
+			shared = append(shared, r)
+		} else {
+			removable = append(removable, r)
+		}
+	}
+	return removable, shared
 }
 
 // anonymousVolumeLister is the optional read-only listing a local daemon offers.

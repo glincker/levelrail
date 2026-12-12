@@ -139,3 +139,10 @@ func (c *Client) OverrideSpendGuard(ctx context.Context, app, reason string) (Sp
 	err := c.do(ctx, http.MethodPost, appBudgetPath(app)+"/override", map[string]string{"reason": reason}, &out)
 	return out, err
 }
+
+// RevokeSpendOverride calls DELETE /api/v1/apps/{name}/budget/override.
+func (c *Client) RevokeSpendOverride(ctx context.Context, app string) (SpendGuardInfo, error) {
+	var out SpendGuardInfo
+	err := c.do(ctx, http.MethodDelete, appBudgetPath(app)+"/override", nil, &out)
+	return out, err
+}

@@ -141,6 +141,9 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 		if _, err := job.Matrix.Expand(); err != nil {
 			add(jp+".matrix", err.Error())
 		}
+		if job.Matrix != nil && (job.Matrix.MaxParallel < 0 || job.Matrix.MaxParallel > MaxMatrixCombinations) {
+			add(jp+".matrix.max_parallel", fmt.Sprintf("must be between 0 and %d", MaxMatrixCombinations))
+		}
 		if msg := parallelProblem(job); msg != "" {
 			add(jp+".parallel", msg)
 		}

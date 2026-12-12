@@ -37,6 +37,10 @@ func (f *fakeWriteProvider) Commit(_ context.Context, _ string, req gitwriteback
 	return gitwriteback.CommitResult{Branch: req.Branch, Base: req.Base, CommitSHA: "abc123"}, nil
 }
 
+func (f *fakeWriteProvider) HeadCommit(context.Context, string, gitwriteback.Repo, string) (string, error) {
+	return "headsha1", nil
+}
+
 func (f *fakeWriteProvider) OpenPullRequest(_ context.Context, _ string, req gitwriteback.PullRequestRequest) (gitwriteback.PullRequest, error) {
 	f.prs = append(f.prs, req)
 	return gitwriteback.PullRequest{Number: 7, URL: "https://x/pull/7", Head: req.Head, Base: req.Base}, nil

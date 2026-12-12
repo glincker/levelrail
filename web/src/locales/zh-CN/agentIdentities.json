@@ -130,6 +130,42 @@
     "deploys": "今日部署：{{used}} / {{cap}}",
     "deletes": "今日删除：{{used}} / {{cap}}",
     "noCap": "无上限",
-    "save": "保存上限"
+    "save": "保存上限",
+    "onExceed": "达到上限时",
+    "onExceedOption": {
+      "refuse": "拒绝该操作",
+      "hold": "暂停并等待批准"
+    },
+    "onExceedHint": {
+      "refuse": "智能体会收到错误，该操作不会执行。",
+      "hold": "该操作会在审批中等待，直到管理员放行或拒绝。"
+    },
+    "resets": "计数将在{{time}}重置。"
+  },
+  "timeline": {
+    "toggle": "时间线",
+    "title": "{{name}}的时间线",
+    "rangeLabel": "按时间范围筛选",
+    "empty": "此时间范围内没有该智能体的记录。",
+    "loading": "正在加载时间线...",
+    "loadOlder": "加载更早的记录",
+    "failed": "无法加载时间线。",
+    "action": "{{method}} {{path}}",
+    "status": "状态 {{code}}",
+    "risk": {
+      "deploy": "部署",
+      "rollback": "回滚",
+      "delete": "删除",
+      "config": "配置变更"
+    },
+    "undo": {
+      "rollback": "回滚",
+      "restore": "恢复"
+    },
+    "undoFor": "{{action}}的{{undo}}"
+  },
+  "held": {
+    "label": "智能体已暂停",
+    "context": "{{agent}}已达到上限：{{reason}}"
   }
 }

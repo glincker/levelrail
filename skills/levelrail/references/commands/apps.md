@@ -944,6 +944,7 @@ Subcommands: check, contract, convert-to-secret, diff, export, get, history, imp
 Usage:
   levelrail-cli apps env import <name> --file .env [--dry-run] [--keep-existing] [--all-secrets|--all-plain] [--secret-pattern GLOBS] [flags]   merge a .env file: sensitive keys to secrets, the rest to plain env
   levelrail-cli apps env export <name> [--out FILE] [--reveal] [--format dotenv|json]      write an app's env vars as .env text
+  levelrail-cli apps env list <name> [flags]                                              list variable names and types, never values
   levelrail-cli apps env get <name> <KEY> [--reveal] [flags]                              print one variable
   levelrail-cli apps env convert-to-secret <name> <KEY> [flags]                           move a plain variable into the secret store
   levelrail-cli apps env diff <app-a> <app-b> [flags]                                     compare two apps' env vars (secrets by key only)

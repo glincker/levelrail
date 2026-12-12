@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 
@@ -152,7 +153,7 @@ func printSchemaHuman(out io.Writer, s apiclient.DatabaseSchemaResource, columns
 	_, _ = fmt.Fprintln(tw, "SCHEMA\tNAME\tKIND\tROWS (EST)\tSIZE")
 	for _, sc := range s.Schemas {
 		for _, t := range sc.Tables {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\n", sc.Name, t.Name, t.Kind, t.RowEstimate, humanBytes(t.SizeBytes))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", sc.Name, t.Name, t.Kind, rowEstimateText(t.RowEstimate), humanBytes(t.SizeBytes))
 		}
 	}
 	_ = tw.Flush()
@@ -200,4 +201,12 @@ Flags:
   --token, --api-url, --profile, --json, --output, --query  (as every command)
   -h, --help         show this help
 `, prog)
+}
+
+// rowEstimateText shows -1 (never analyzed) as unknown rather than a misleading 0.
+func rowEstimateText(n int64) string {
+	if n < 0 {
+		return "unknown"
+	}
+	return strconv.FormatInt(n, 10)
 }

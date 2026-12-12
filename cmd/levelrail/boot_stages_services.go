@@ -296,6 +296,7 @@ func (s *bootState) wireRouter() {
 	startCanaryReconciler(ctx, logger, db, apiRouter)
 	startStackDrift(ctx, logger, db, apiRouter)
 	apiRouter.StartStackSync(ctx)
+	apiRouter.StartIaCDriftCheck(ctx)
 	apiRouter.StartBranchExpiry(ctx)
 	apiRouter.StartProviderCapabilityRecheck(ctx)
 	apiRouter.StartSplitTesting(ctx)

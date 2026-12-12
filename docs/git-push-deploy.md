@@ -1,14 +1,14 @@
 ---
 title: "Deploy with git push"
-description: Push a branch to a git remote on your own server and it builds and deploys that exact commit. A beta feature, off by default, with a per-app token.
+description: Push a branch to a git remote on your own server and it builds and deploys that exact commit. Off by default, with a per-app token.
 "og:url": "https://docs.levelrail.com/git-push-deploy"
 ---
 
 If you are used to deploying with a plain `git push`, this is that flow: add your server as a git remote, push, and the app builds and deploys the commit you pushed. There is no git provider, webhook or SSH key involved: the control plane speaks git over HTTPS on the address you already use for the dashboard.
 
-<Warning>
-Beta. It is off by default, it only accepts pushes, and it has not run in production for long. Read [Limits](#limits) before relying on it.
-</Warning>
+<Note>
+It is off by default and it only accepts pushes. Read [Limits](#limits) before relying on it. `git remote rotate --apply` needs the CLI API URL to be the same public host as the remote.
+</Note>
 
 ## Turn it on
 

@@ -39,6 +39,8 @@ func (rt *Router) registerPipelineRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipeline-triggers", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPipelineTriggers))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipeline-cache", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPipelineStepCache))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/pipeline-cache", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleClearPipelineStepCache))
+	mux.HandleFunc("GET /api/v1/pipelines/cache-volumes", rt.requireAbility(AbilityRead, rt.handleListPipelineCacheVolumes))
+	mux.HandleFunc("POST /api/v1/pipelines/cache-volumes/prune", rt.requireAbility(AbilityRoot, rt.handlePrunePipelineCacheVolumes))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipeline-sync", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPipelineSync))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/pipeline-sync", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetPipelineSync))
 	mux.HandleFunc("POST /api/v1/apps/{name}/pipeline-sync", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleRunPipelineSync))

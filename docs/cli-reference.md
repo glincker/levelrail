@@ -541,6 +541,7 @@ levelrail-cli apps build-cache remove <name>|--global
 ```
 levelrail-cli apps env import <name> --file .env [--dry-run] [--keep-existing] [--all-secrets|--all-plain] [--secret-pattern GLOBS] [--strict] [--apply|--no-apply] [flags]
 levelrail-cli apps env export <name> [--out FILE] [--reveal] [--format dotenv|json] [flags]
+levelrail-cli apps env list <name> [flags]
 levelrail-cli apps env get <name> <KEY> [--reveal] [flags]
 levelrail-cli apps env diff <app-a> <app-b> [flags]
 levelrail-cli apps env convert-to-secret <name> <KEY> [flags]
@@ -718,7 +719,7 @@ Tags are arbitrary labels for organizing and filtering apps and databases, alway
 levelrail-cli pipelines list <app> [flags]
 levelrail-cli pipelines get <app> <name> [flags]
 levelrail-cli pipelines validate <file> [--json]
-levelrail-cli pipelines import github|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]
+levelrail-cli pipelines import github|gitea|forgejo|woodpecker|drone|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]
 levelrail-cli pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]
 levelrail-cli pipelines delete <app> <name> [flags]
 levelrail-cli pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow] [flags]

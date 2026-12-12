@@ -648,6 +648,20 @@ jobs:
       - uses: build
 ```
 
+Two optional keys shape how the matrix runs. `fail_fast: true` skips the instances that have not started yet as soon as one instance fails (instances already running finish, and the run still fails). `max_parallel: 2` runs at most two instances of that job at once, on top of the global job limit. Neither is set by default, so every instance starts as soon as it can. A job with `continue_on_error` never triggers `fail_fast`.
+
+```yaml
+jobs:
+  test:
+    image: golang:1.23
+    matrix:
+      go: ["1.22", "1.23", "1.24"]
+      fail_fast: true
+      max_parallel: 2
+    steps:
+      - run: go test ./...
+```
+
 ### Strict stage graph (version 2)
 
 Set `version: 2` to opt into a strict stage graph. Stages run in the order listed, jobs inside a stage run in parallel, and `needs` still works for finer ordering inside or across earlier stages. Validation then requires a `stages` list, a `stage` on every job, no empty stage, and no `needs` that points at a later stage. Files with `version: 1` behave exactly as before.
@@ -807,6 +821,8 @@ The key is a hash of the step, the job image, the variable names the step sees, 
 An exact hit restores `paths` and skips the step. A `restore_keys` match restores the newest older entry and still runs the step, then saves the result under the new key. A miss runs the step. A successful run saves `paths`. A job reports `hit`, `partial` or `miss` in the run view, the stream and the CLI follow output.
 
 Pull request runs and runs held for approval only read the cache and never write it. Entries are scoped per app and never shared across apps. Size and age are the runtime settings `pipelines.step_cache.max_bytes` and `pipelines.step_cache.ttl`. `levelrail-cli pipelines cache <app>` lists entries and `--clear` removes them.
+
+Job `cache:` volumes (the directories a job mounts between runs) have their own cap. The runtime setting `pipelines.cache_volume_max_mb` (default 0, no cap) limits the total size of all job cache volumes on the control plane node. After a run finishes, the oldest volumes that no container uses are removed until the total fits; a removed cache is rebuilt by the next run. `levelrail-cli pipelines cache-volumes` lists them, and `--prune` shows what an eviction would remove (add `--apply` to remove). The same is `GET /api/v1/pipelines/cache-volumes` and `POST /api/v1/pipelines/cache-volumes/prune` (a body without `dry_run` is a dry run). Oldest means oldest created, not least recently used.
 
 ## Retry and cancel one job
 

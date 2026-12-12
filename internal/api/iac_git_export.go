@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -98,24 +99,30 @@ func (rt *Router) handleAppIaCGitExport(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	resp.Commit = &commit
+	rt.recordIaCExportTarget(r.Context(), name, body)
 	writeJSON(w, http.StatusCreated, resp)
 }
 
 // iacGitDrift plans the repository copy against live state without applying it.
 func (rt *Router) iacGitDrift(r *http.Request, text, path string, missing bool) iacGitDrift {
+	return iacGitDriftWith(r.Context(), rt.iacDoer(r), func(o iac.Options) iac.Options { return rt.belowRootOpts(r, o) }, text, path, missing)
+}
+
+// iacGitDriftWith is the request free core, so the scheduled check shares it.
+func iacGitDriftWith(ctx context.Context, doer iac.Doer, opts func(iac.Options) iac.Options, text, path string, missing bool) iacGitDrift {
 	if missing {
 		return iacGitDrift{State: "missing"}
 	}
 	req := iacRequest{Files: []iacFile{{Name: path, Content: text}}}
-	res, opts, issues := req.build()
+	res, o, issues := req.build()
 	if len(issues) > 0 {
 		return iacGitDrift{State: "unreadable", Issues: issues}
 	}
-	st, err := iac.Load(r.Context(), rt.iacDoer(r), res, rt.belowRootOpts(r, opts))
+	st, err := iac.Load(ctx, doer, res, opts(o))
 	if err != nil {
 		return iacGitDrift{State: "unreadable"}
 	}
-	plan := iac.PlanFor(st, res, opts)
+	plan := iac.PlanFor(st, res, o)
 	d := iacGitDrift{State: "same", Summary: &plan.Summary}
 	if plan.Pending() {
 		d.State = "differs"
