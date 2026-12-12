@@ -9,7 +9,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/secretconn"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/unused"
 )
 
 func TestUnusedReport_ScopedAndNoSecretValues(t *testing.T) {
@@ -105,5 +107,18 @@ func TestUnusedReport_SkipsInternalSecretsAndCountsSuspended(t *testing.T) {
 	}
 	if len(got.Apps) != 1 || got.Apps[0].Name != "stopped-app" || got.Apps[0].IdleDays < 89 {
 		t.Fatalf("apps = %+v", got.Apps)
+	}
+}
+
+func TestUnusedApps_LegacyVaultRefCountsAsVaultConnection(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	apps := rt.unusedApps(context.Background(), []store.DesiredService{
+		{Name: "legacy", Image: "img:v1", Replicas: 1, VaultEnv: map[string]store.VaultEnvRef{"TOKEN": {Path: "kv/a", Key: "k"}}},
+	})
+	if len(apps) != 1 || len(apps[0].SecretConns) != 1 || apps[0].SecretConns[0] != secretconn.LegacyVaultName {
+		t.Fatalf("secret conns = %+v", apps)
+	}
+	if got := unused.FindSecrets([]string{secretconn.LegacyVaultName}, nil, apps); len(got) != 0 {
+		t.Fatalf("vault listed as unused: %+v", got)
 	}
 }
