@@ -5,7 +5,8 @@
     "stale": "Out of date",
     "failing": "Failing",
     "never": "Not proven",
-    "none": "No data"
+    "none": "No data",
+    "not_applicable": "Not applicable"
   },
   "kind": {
     "volume": "Volume",
@@ -15,5 +16,6 @@
   "started": "Started {{count}} restore drill(s). Results appear here.",
   "startFailed": "Could not start the restore drill.",
   "summary": "Last proven restore: {{date}}, {{proven}} of {{total}} resources.",
-  "summaryNone": "No full proof yet, {{proven}} of {{total}} resources proven."
+  "summaryNone": "No full proof yet, {{proven}} of {{total}} resources proven.",
+  "localOnly": "Restore drills need a remote backup target. Add one with `levelrail-cli backups targets add --type r2 --name offsite ...`."
 }

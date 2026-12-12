@@ -20,6 +20,7 @@ import {
   useValidatePipeline,
 } from '../queries/pipelines'
 import { lineOffsets, NEW_PIPELINE_YAML } from '../lib/pipelineTemplate'
+import { PipelineDefinitionGraph } from './PipelineDefinitionGraph'
 import { PipelineTriggerFilters } from './PipelineTriggerFilters'
 import type { PipelineIssue } from '../types/pipelines'
 
@@ -253,6 +254,7 @@ export function PipelineEditor({
           onApply={setYaml}
         />
       ) : null}
+      {valid ? <PipelineDefinitionGraph yaml={debounced} /> : null}
       <div aria-live="polite" className="text-sm">
         {valid ? (
           <p className="flex items-center gap-1.5 text-green-700 dark:text-green-400">

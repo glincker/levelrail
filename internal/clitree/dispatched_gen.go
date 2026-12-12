@@ -633,6 +633,7 @@ var DispatchedVerbs = []string{
 	"production",
 	"profile",
 	"profiles",
+	"project",
 	"projects",
 	"promote",
 	"prompt",

@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-query'
 import type {
   Pipeline,
+  PipelineDefinitionGraphData,
   PipelineFiltersRequest,
   PipelineLogLine,
   PipelineRun,
@@ -168,6 +169,19 @@ export function useValidatePipeline() {
         'validate pipeline',
         jsonInit('POST', { yaml }),
       ),
+  })
+}
+
+export function usePipelineDefinitionGraph() {
+  return useMutation({
+    mutationFn: async (yaml: string) => {
+      const res = await requestJson<{ graph: PipelineDefinitionGraphData }>(
+        '/api/v1/pipelines/graph',
+        'read pipeline graph',
+        jsonInit('POST', { yaml }),
+      )
+      return res.graph
+    },
   })
 }
 

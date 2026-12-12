@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
@@ -20,6 +21,8 @@ const (
 	proofStale   = "stale"
 	proofProven  = "proven"
 	proofNone    = "none"
+	// proofLocalOnly marks data whose only backup targets are local, which a drill cannot read back.
+	proofLocalOnly = "not_applicable"
 )
 
 type restoreProofResource struct {
@@ -33,13 +36,15 @@ type restoreProofResource struct {
 }
 
 type restoreProofResponse struct {
-	App           string                 `json:"app"`
-	State         string                 `json:"state"`
-	Proven        int                    `json:"proven"`
-	Total         int                    `json:"total"`
-	LastProvenAt  string                 `json:"last_proven_at,omitempty"`
-	IntervalHours int                    `json:"interval_hours"`
-	Resources     []restoreProofResource `json:"resources"`
+	App           string `json:"app"`
+	State         string `json:"state"`
+	Proven        int    `json:"proven"`
+	Total         int    `json:"total"`
+	LastProvenAt  string `json:"last_proven_at,omitempty"`
+	IntervalHours int    `json:"interval_hours"`
+	// LocalOnly is true when every resource has only local backup targets, so the state is none, not never.
+	LocalOnly bool                   `json:"local_only,omitempty"`
+	Resources []restoreProofResource `json:"resources"`
 }
 
 // proofRank orders states so the roll up is the worst resource.
@@ -105,11 +110,11 @@ func (rt *Router) appRestoreProof(ctx context.Context, svc store.DesiredService,
 			return nil, err
 		}
 	}
-	return appRestoreProofFromRows(rows, svc, now, interval), nil
+	return appRestoreProofFromRows(rows, rt.localBackupTargetIDs(ctx), svc, now, interval), nil
 }
 
 // appRestoreProofFromRows lets a caller that judges many apps read the health rows once.
-func appRestoreProofFromRows(rows []backup.ResourceHealth, svc store.DesiredService, now time.Time, interval time.Duration) []restoreProofResource {
+func appRestoreProofFromRows(rows []backup.ResourceHealth, local map[string]bool, svc store.DesiredService, now time.Time, interval time.Duration) []restoreProofResource {
 	find := func(kind, app, name string) *backup.ResourceHealth {
 		for i := range rows {
 			h := &rows[i]
@@ -119,6 +124,26 @@ func appRestoreProofFromRows(rows []backup.ResourceHealth, svc store.DesiredServ
 		}
 		return nil
 	}
+	// onlyLocal: the resource has backup rows and every one targets a local or agent target.
+	onlyLocal := func(kind, app, name string) bool {
+		seen := false
+		for i := range rows {
+			h := &rows[i]
+			if h.Kind != kind || h.ResourceName != name || h.AppName != app {
+				continue
+			}
+			if !local[h.TargetID] {
+				return false
+			}
+			seen = true
+		}
+		return seen
+	}
+	mark := func(r *restoreProofResource, onlyLocal bool) {
+		if onlyLocal && r.State != proofProven {
+			r.State = proofLocalOnly
+		}
+	}
 	var out []restoreProofResource
 	for _, v := range svc.Volumes {
 		logical, owned := ownedVolume(svc, v)
@@ -127,11 +152,13 @@ func appRestoreProofFromRows(rows []backup.ResourceHealth, svc store.DesiredServ
 		}
 		r := resourceProofState(find(store.BackupResourceKindVolume, svc.Name, logical), now, interval)
 		r.Kind, r.Name = store.BackupResourceKindVolume, logical
+		mark(&r, onlyLocal(store.BackupResourceKindVolume, svc.Name, logical))
 		out = append(out, r)
 	}
 	if att := svc.DatabaseAttachment; att != nil && att.DatabaseName != "" {
 		r := resourceProofState(find(store.BackupResourceKindDatabase, "", att.DatabaseName), now, interval)
 		r.Kind, r.Name = store.BackupResourceKindDatabase, att.DatabaseName
+		mark(&r, onlyLocal(store.BackupResourceKindDatabase, "", att.DatabaseName))
 		out = append(out, r)
 	}
 	return out
@@ -147,7 +174,12 @@ func rollUpRestoreProof(app string, res []restoreProofResource, intervalHours in
 	}
 	out.State = proofProven
 	var oldest time.Time
+	counted := 0
 	for _, r := range res {
+		if r.State == proofLocalOnly {
+			continue
+		}
+		counted++
 		if proofRank(r.State) < proofRank(out.State) {
 			out.State = r.State
 		}
@@ -161,6 +193,11 @@ func rollUpRestoreProof(app string, res []restoreProofResource, intervalHours in
 			oldest = t
 		}
 	}
+	if counted == 0 {
+		out.State, out.LocalOnly, out.Total = proofNone, true, 0
+		return out
+	}
+	out.Total = counted
 	if out.Proven == out.Total {
 		out.LastProvenAt = oldest.UTC().Format(time.RFC3339)
 	}
@@ -214,4 +251,22 @@ func (rt *Router) provenRestoreState(ctx context.Context, st *policy.BackupState
 		}
 		st.Proofs = append(st.Proofs, pr)
 	}
+}
+
+// localBackupTargetIDs lists targets a drill cannot read back: local paths and node directories.
+func (rt *Router) localBackupTargetIDs(ctx context.Context) map[string]bool {
+	out := map[string]bool{}
+	if rt.backupTargets == nil {
+		return out
+	}
+	list, err := rt.backupTargets.ListBackupTargets(ctx)
+	if err != nil {
+		return out
+	}
+	for _, t := range list {
+		if strings.HasPrefix(t.Endpoint, store.LocalEndpointScheme) || strings.HasPrefix(t.Endpoint, backup.AgentEndpointScheme) {
+			out[t.ID] = true
+		}
+	}
+	return out
 }

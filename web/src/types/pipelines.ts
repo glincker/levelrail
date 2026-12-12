@@ -346,3 +346,17 @@ export interface PipelineWebhookDelivery {
   body_bytes: number
   replayable: boolean
 }
+
+export interface PipelineGraphNode {
+  key: string
+  name: string
+  stage?: string
+  depth: number
+  needs: string[]
+  steps: string[]
+}
+
+export interface PipelineDefinitionGraphData {
+  stages: string[]
+  nodes: PipelineGraphNode[]
+}

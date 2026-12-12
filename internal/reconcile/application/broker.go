@@ -39,7 +39,7 @@ const (
 	// Defaults for the proxy limits, overridable through the environment.
 	envBrokerMemoryMB    = "LEVELRAIL_BROKER_MEMORY_MB"
 	envBrokerCPUMilli    = "LEVELRAIL_BROKER_CPU_MILLI"
-	defaultBrokerMemMB   = 64
+	defaultBrokerMemMB   = 384
 	defaultBrokerCPUMill = 250
 	// brokerDummyKey is what an app holding a brokered key variable sees; the real value never reaches it.
 	brokerDummyKey = "brokered"
@@ -57,6 +57,21 @@ type brokerState struct {
 	mu     sync.Mutex
 	salt   []byte
 	pushed map[string]string
+}
+
+// WithBrokerMemory sets the live source of the broker memory limit in MiB; without it the default applies.
+func WithBrokerMemory(fn func(ctx context.Context) int) Option {
+	return func(ctrl *Controller) { ctrl.brokerMemMiB = fn }
+}
+
+// brokerMemory is the proxy limit in MiB. The exec that delivers secrets maps the whole proxy binary, so a small limit OOM kills it.
+func (c *Controller) brokerMemory(ctx context.Context) int {
+	if c.brokerMemMiB != nil {
+		if n := c.brokerMemMiB(ctx); n > 0 {
+			return n
+		}
+	}
+	return envInt(envBrokerMemoryMB, defaultBrokerMemMB)
 }
 
 // WithCredentialBroker enables per-app credential brokers: routes come from src, values from the secret resolver.
@@ -169,16 +184,16 @@ func (c *Controller) withBrokerHosts(ctx context.Context, policy *store.ServiceE
 	return &cp, added
 }
 
-func brokerConfigHash(image string, port int, appID string, routes []credbroker.Route) string {
+func brokerConfigHash(image string, port, memMiB int, appID string, routes []credbroker.Route) string {
 	b, _ := json.Marshal(routes)
-	sum := sha256.Sum256([]byte(image + "|" + strconv.Itoa(port) + "|" + appID + "|" + string(b)))
+	sum := sha256.Sum256([]byte(image + "|" + strconv.Itoa(port) + "|" + strconv.Itoa(memMiB) + "|" + appID + "|" + string(b)))
 	return hex.EncodeToString(sum[:8])
 }
 
 // brokerLimits sizes the proxy, a small forwarder that must not starve the app it shares a network with.
-func brokerLimits() *docker.Resources {
+func brokerLimits(memMiB int) *docker.Resources {
 	return &docker.Resources{
-		MemoryBytes: int64(envInt(envBrokerMemoryMB, defaultBrokerMemMB)) << 20,
+		MemoryBytes: int64(memMiB) << 20,
 		NanoCPUs:    int64(envInt(envBrokerCPUMilli, defaultBrokerCPUMill)) * 1_000_000,
 	}
 }
@@ -190,7 +205,7 @@ func envInt(key string, def int) int {
 	return def
 }
 
-func brokerSidecarSpec(target, appID, appStarted, image string, port int, routes []credbroker.Route, cfg string) (docker.ContainerSpec, error) {
+func brokerSidecarSpec(target, appID, appStarted, image string, port, memMiB int, routes []credbroker.Route, cfg string) (docker.ContainerSpec, error) {
 	rj, err := json.Marshal(routes)
 	if err != nil {
 		return docker.ContainerSpec{}, err
@@ -203,7 +218,7 @@ func brokerSidecarSpec(target, appID, appStarted, image string, port int, routes
 		NetworkMode: "container:" + appID,
 		Hardened:    true,
 		User:        strconv.Itoa(brokerRunAs) + ":" + strconv.Itoa(brokerRunAs),
-		Resources:   brokerLimits(),
+		Resources:   brokerLimits(memMiB),
 		Labels:      map[string]string{brokerTargetIDLabelKey: appID, brokerConfigLabelKey: cfg, brokerTargetStartLabel: appStarted},
 	}, nil
 }
@@ -299,7 +314,8 @@ func (c *Controller) ensureBroker(ctx context.Context, target string, existing d
 	for i, r := range routes {
 		cfgRoutes[i] = credbroker.Route{Name: r.Name, Upstream: r.Upstream, Header: r.Header, ValuePrefix: r.ValuePrefix}
 	}
-	cfg := brokerConfigHash(image, port, app.ID, cfgRoutes)
+	memMiB := c.brokerMemory(ctx)
+	cfg := brokerConfigHash(image, port, memMiB, app.ID, cfgRoutes)
 	secrets, reason, err := c.brokerSecrets(ctx, routes)
 	if err != nil {
 		return reason, err
@@ -315,7 +331,7 @@ func (c *Controller) ensureBroker(ctx context.Context, target string, existing d
 		id = ""
 	}
 	if id == "" {
-		spec, err := brokerSidecarSpec(target, app.ID, started, image, port, cfgRoutes, cfg)
+		spec, err := brokerSidecarSpec(target, app.ID, started, image, port, memMiB, cfgRoutes, cfg)
 		if err != nil {
 			return "BrokerApplyFailed", err
 		}

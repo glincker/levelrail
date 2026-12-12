@@ -1,11 +1,11 @@
 ---
 title: "Self-host Hermes Agent with Docker"
 sidebarTitle: "Hermes Agent"
-description: "A self-hosted AI agent from Nous Research that runs a gateway for chat platforms and an OpenAI compatible API server. The API port is not published on the host and every request needs the generated API key. The memory figure is an advisory, not a measurement, and the container is capped at 4 GiB. Add the provider key as a Levelrail secret."
+description: "A self-hosted AI agent from Nous Research that runs a gateway for chat platforms and an OpenAI compatible API server. The API port is not reachable from the network, it binds only to a random loopback port that the Levelrail proxy uses, and every request needs the generated API key. The memory figure is an advisory, not a measurement, and the container is capped at 4 GiB. Add the provider key as a Levelrail secret."
 "og:url": "https://docs.levelrail.com/self-host/hermes-agent"
 ---
 
-A self-hosted AI agent from Nous Research that runs a gateway for chat platforms and an OpenAI compatible API server. The API port is not published on the host and every request needs the generated API key. The memory figure is an advisory, not a measurement, and the container is capped at 4 GiB. Add the provider key as a Levelrail secret.
+A self-hosted AI agent from Nous Research that runs a gateway for chat platforms and an OpenAI compatible API server. The API port is not reachable from the network, it binds only to a random loopback port that the Levelrail proxy uses, and every request needs the generated API key. The memory figure is an advisory, not a measurement, and the container is capped at 4 GiB. Add the provider key as a Levelrail secret.
 
 This page describes the Levelrail template for Hermes Agent (AI). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/NousResearch/hermes-agent.
 

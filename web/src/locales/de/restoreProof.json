@@ -5,7 +5,8 @@
     "stale": "Veraltet",
     "failing": "Fehlgeschlagen",
     "never": "Nicht nachgewiesen",
-    "none": "Keine Daten"
+    "none": "Keine Daten",
+    "not_applicable": "Nicht anwendbar"
   },
   "kind": {
     "volume": "Volume",
@@ -15,5 +16,6 @@
   "started": "{{count}} Wiederherstellungs-Drill(s) gestartet. Ergebnisse erscheinen hier.",
   "startFailed": "Der Wiederherstellungs-Drill konnte nicht gestartet werden.",
   "summary": "Zuletzt nachgewiesene Wiederherstellung: {{date}}, {{proven}} von {{total}} Ressourcen.",
-  "summaryNone": "Noch kein vollständiger Nachweis, {{proven}} von {{total}} Ressourcen nachgewiesen."
+  "summaryNone": "Noch kein vollständiger Nachweis, {{proven}} von {{total}} Ressourcen nachgewiesen.",
+  "localOnly": "Wiederherstellungs-Drills brauchen ein entferntes Backup-Ziel. Fügen Sie eines hinzu mit `levelrail-cli backups targets add --type r2 --name offsite ...`."
 }

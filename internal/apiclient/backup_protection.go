@@ -374,6 +374,7 @@ type RestoreProof struct {
 	Total         int                    `json:"total"`
 	LastProvenAt  string                 `json:"last_proven_at,omitempty"`
 	IntervalHours int                    `json:"interval_hours"`
+	LocalOnly     bool                   `json:"local_only,omitempty"`
 	Resources     []RestoreProofResource `json:"resources"`
 }
 

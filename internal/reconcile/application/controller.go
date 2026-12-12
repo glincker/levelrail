@@ -268,6 +268,7 @@ type Controller struct {
 	appEmailEnv            AppEmailEnv                 // nil is valid: no SMTP_* env is injected
 	brokerSrc              BrokerSource                // nil is valid: no credential broker, see WithCredentialBroker
 	brokerSettings         BrokerSettings
+	brokerMemMiB           func(ctx context.Context) int
 	broker                 *brokerState
 	modelBaseURL           func(store.Model) string
 	networkPrefix          string // empty falls back to defaultNetworkPrefix, see WithNetworkPrefix

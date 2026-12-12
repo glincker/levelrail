@@ -321,5 +321,14 @@
       "errored": "Fehler",
       "skipped": "Übersprungen"
     }
+  },
+  "definitionGraph": {
+    "title": "Job-Graph",
+    "description": "Schreibgeschuetzte Ansicht der Jobs in dieser Datei und ihrer Abhaengigkeiten. Aendere das YAML oben, um sie zu bearbeiten.",
+    "needs": "Benoetigt",
+    "noDeps": "Keine Abhaengigkeiten",
+    "stage": "Stage",
+    "steps": "Schritte",
+    "empty": "Fuege einen Job hinzu, um den Graphen zu sehen."
   }
 }

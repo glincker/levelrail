@@ -41,14 +41,15 @@ func (rt *Router) restoreProofAttentionItems(r *http.Request, abilities []string
 		return nil
 	}
 	interval := time.Duration(rt.globalDrillHours(ctx)) * time.Hour
+	local := rt.localBackupTargetIDs(ctx)
 	now := time.Now()
 	var names []string
 	for _, svc := range services {
 		if store.IsCanaryService(svc.Name) || !canSeeApp(svc.Name) {
 			continue
 		}
-		for _, res := range appRestoreProofFromRows(rows, svc, now, interval) {
-			if res.LatestBackupID != "" && res.State != proofProven {
+		for _, res := range appRestoreProofFromRows(rows, local, svc, now, interval) {
+			if res.LatestBackupID != "" && res.State != proofProven && res.State != proofLocalOnly {
 				names = append(names, svc.Name)
 				break
 			}

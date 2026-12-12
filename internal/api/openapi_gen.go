@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2821 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2827 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2166,6 +2166,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/peer-backups/pair", Ability: "Public", Group: "Other", Handler: "handleRedeemPeerBackupCode", Description: "Trades a pairing code for a storage only credential. Unauthenticated, rate limited per IP."},
 	{Method: "GET", Path: "/api/v1/pipeline-runs", Ability: "AbilityRead", Group: "Other", Handler: "handleListAllPipelineRuns", Description: ""},
 	{Method: "POST", Path: "/api/v1/pipelines/filters", Ability: "AbilityRead", Group: "Other", Handler: "handlePipelineFilters", Description: ""},
+	{Method: "POST", Path: "/api/v1/pipelines/graph", Ability: "AbilityRead", Group: "Other", Handler: "handlePipelineGraph", Description: "Returns the jobs and needs edges of a definition for the read-only graph."},
 	{Method: "GET", Path: "/api/v1/pipelines/oidc", Ability: "AbilityRead", Group: "Other", Handler: "handleGetPipelineOIDCInfo", Description: ""},
 	{Method: "POST", Path: "/api/v1/pipelines/oidc/rotate-key", Ability: "AbilityRoot", Group: "Other", Handler: "handleRotatePipelineOIDCKey", Description: ""},
 	{Method: "GET", Path: "/api/v1/pipelines/schema", Ability: "AbilityRead", Group: "Other", Handler: "handlePipelineSchema", Description: ""},
@@ -2544,6 +2545,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/projects/{id}/export", Ability: "AbilityReadSensitive", Group: "Projects / Organizations / Environments", Handler: "handleExportProject", Description: ""},
 	{Method: "POST", Path: "/api/v1/projects/{id}/export", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleExportProjectArchive", Description: ".lrx archive (project_transfer.go): write:sensitive, per-app and secret checks run in the handlers."},
 	{Method: "PUT", Path: "/api/v1/projects/{id}/organization", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetProjectOrganization", Description: ""},
+	{Method: "GET", Path: "/api/v1/projects/{id}/pipelines", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListProjectPipelines", Description: "Lists the pipeline definitions stored on a project."},
+	{Method: "DELETE", Path: "/api/v1/projects/{id}/pipelines/{pname}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteProjectPipeline", Description: "Removes a stored project pipeline definition."},
+	{Method: "GET", Path: "/api/v1/projects/{id}/pipelines/{pname}", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetProjectPipeline", Description: "Returns one stored project pipeline with its YAML."},
+	{Method: "PUT", Path: "/api/v1/projects/{id}/pipelines/{pname}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handlePutProjectPipeline", Description: "Stores a validated project pipeline definition."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/pipelines/{pname}/apply", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleApplyProjectPipeline", Description: "Saves a project pipeline as the pipeline of one app in the project, through the same checks as a direct save."},
 	{Method: "DELETE", Path: "/api/v1/projects/{id}/quota", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteQuota", Description: ""},
 	{Method: "GET", Path: "/api/v1/projects/{id}/quota", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetQuota", Description: ""},
 	{Method: "PUT", Path: "/api/v1/projects/{id}/quota", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetQuota", Description: ""},

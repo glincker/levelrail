@@ -182,3 +182,21 @@ func TestWithBrokerHostsReportsOnlyAddedHosts(t *testing.T) {
 		t.Errorf("stored policy changed or result wrong: %d, %d", len(pol.Allow), len(got.Allow))
 	}
 }
+
+func TestBrokerMemoryLimitFollowsSetting(t *testing.T) {
+	c := &Controller{}
+	if got := c.brokerMemory(context.Background()); got != defaultBrokerMemMB {
+		t.Fatalf("default = %d", got)
+	}
+	c.brokerMemMiB = func(context.Context) int { return 512 }
+	if got := c.brokerMemory(context.Background()); got != 512 {
+		t.Fatalf("setting = %d", got)
+	}
+	spec, err := brokerSidecarSpec("t", "id", "s", "img", 18400, 512, nil, "cfg")
+	if err != nil || spec.Resources.MemoryBytes != 512<<20 {
+		t.Fatalf("spec memory = %v err %v", spec.Resources, err)
+	}
+	if brokerConfigHash("i", 1, 64, "a", nil) == brokerConfigHash("i", 1, 512, "a", nil) {
+		t.Fatal("memory change must recreate the broker")
+	}
+}

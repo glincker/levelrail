@@ -5,7 +5,8 @@
     "stale": "Desatualizada",
     "failing": "Falhando",
     "never": "Não comprovada",
-    "none": "Sem dados"
+    "none": "Sem dados",
+    "not_applicable": "Não aplicável"
   },
   "kind": {
     "volume": "Volume",
@@ -15,5 +16,6 @@
   "started": "{{count}} simulação(ões) de restauração iniciada(s). Os resultados aparecem aqui.",
   "startFailed": "Não foi possível iniciar a simulação de restauração.",
   "summary": "Última restauração comprovada: {{date}}, {{proven}} de {{total}} recursos.",
-  "summaryNone": "Ainda sem prova completa, {{proven}} de {{total}} recursos comprovados."
+  "summaryNone": "Ainda sem prova completa, {{proven}} de {{total}} recursos comprovados.",
+  "localOnly": "Os testes de restauração precisam de um destino de backup remoto. Adicione um com `levelrail-cli backups targets add --type r2 --name offsite ...`."
 }

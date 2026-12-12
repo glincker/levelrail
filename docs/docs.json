@@ -381,6 +381,7 @@
               "use-any-ci",
               "pipelines",
               "pipelines-oidc",
+              "pipelines-quickstart",
               "pipelines-import",
               "git-integrations",
               "azure-devops",

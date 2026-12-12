@@ -314,3 +314,45 @@ func (c *Client) DecidePipelineApproval(ctx context.Context, app, runID string, 
 	body := map[string]string{"decision": decision, "comment": comment}
 	return c.do(ctx, http.MethodPost, pipelinePath(app, "pipeline-runs", runID, "approvals", fmt.Sprint(approvalID)), body, nil)
 }
+
+// ProjectPipelineResource mirrors internal/api's projectPipelineResource.
+type ProjectPipelineResource struct {
+	Project   string    `json:"project"`
+	Name      string    `json:"name"`
+	YAML      string    `json:"yaml,omitempty"`
+	Jobs      int       `json:"jobs"`
+	Valid     bool      `json:"valid"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+func projectPipelinePath(project string, parts ...string) string {
+	p := "/api/v1/projects/" + PathEscape(project) + "/pipelines"
+	for _, s := range parts {
+		p += "/" + PathEscape(s)
+	}
+	return p
+}
+
+// ListProjectPipelines calls GET /api/v1/projects/{project}/pipelines.
+func (c *Client) ListProjectPipelines(ctx context.Context, project string) ([]ProjectPipelineResource, error) {
+	var out []ProjectPipelineResource
+	return out, c.do(ctx, http.MethodGet, projectPipelinePath(project), nil, &out)
+}
+
+// SaveProjectPipeline calls PUT /api/v1/projects/{project}/pipelines/{name}.
+func (c *Client) SaveProjectPipeline(ctx context.Context, project, name, yamlText string) (ProjectPipelineResource, error) {
+	var out ProjectPipelineResource
+	return out, c.do(ctx, http.MethodPut, projectPipelinePath(project, name), PipelineSaveRequest{Name: name, YAML: yamlText}, &out)
+}
+
+// ApplyProjectPipeline calls POST /api/v1/projects/{project}/pipelines/{name}/apply.
+func (c *Client) ApplyProjectPipeline(ctx context.Context, project, name, app string) (PipelineResource, error) {
+	var out PipelineResource
+	return out, c.do(ctx, http.MethodPost, projectPipelinePath(project, name, "apply"), map[string]string{"app": app}, &out)
+}
+
+// DeleteProjectPipeline calls DELETE /api/v1/projects/{project}/pipelines/{name}.
+func (c *Client) DeleteProjectPipeline(ctx context.Context, project, name string) error {
+	return c.del(ctx, projectPipelinePath(project, name))
+}

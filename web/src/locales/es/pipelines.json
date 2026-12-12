@@ -321,5 +321,14 @@
       "errored": "Error",
       "skipped": "Omitida"
     }
+  },
+  "definitionGraph": {
+    "title": "Grafo de jobs",
+    "description": "Vista de solo lectura de los jobs de este archivo y lo que necesita cada uno. Edita el YAML de arriba para cambiarlo.",
+    "needs": "Necesita",
+    "noDeps": "Sin dependencias",
+    "stage": "Etapa",
+    "steps": "Pasos",
+    "empty": "Anade un job para ver el grafo."
   }
 }

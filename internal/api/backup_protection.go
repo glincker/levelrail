@@ -309,7 +309,7 @@ func (rt *Router) handleStartBackupDrill(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if t, terr := rt.backupTargets.GetBackupTarget(r.Context(), h.TargetID); terr == nil && (strings.HasPrefix(t.Endpoint, store.LocalEndpointScheme) || strings.HasPrefix(t.Endpoint, backup.AgentEndpointScheme)) {
-		writeError(w, http.StatusConflict, "restore drills are "+backup.DrillNotApplicable)
+		writeError(w, http.StatusConflict, "restore drills are "+backup.DrillNotApplicable+". Add a remote backup target to prove restores.")
 		return
 	}
 	id, err := rt.backupProtection.StartDrill(r.Context(), req.BackupID)

@@ -19,6 +19,7 @@ const STATE_TONE: Record<RestoreProofState, Tone> = {
   failing: 'danger',
   never: 'warning',
   none: 'neutral',
+  not_applicable: 'neutral',
 }
 
 // A started drill runs in the background, so the card re-reads for a while.
@@ -31,7 +32,20 @@ export function RestoreProofCard({ appName }: { appName: string }) {
   const proof = useRestoreProof(appName, watching)
   const run = useRunAppDrill(appName)
   const data = proof.data
-  if (!data || data.state === 'none') return null
+  if (!data) return null
+  if (data.state === 'none') {
+    if (!data.local_only) return null
+    return (
+      <Card>
+        <CardContent className="space-y-1">
+          <h2 className="text-sm font-semibold text-foreground">
+            {t('title')}
+          </h2>
+          <p className="text-sm text-muted-foreground">{t('localOnly')}</p>
+        </CardContent>
+      </Card>
+    )
+  }
 
   const Icon =
     data.state === 'proven' ? CircleCheckGlassIcon : CircleAlertGlassIcon

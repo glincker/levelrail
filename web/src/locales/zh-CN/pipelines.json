@@ -321,5 +321,14 @@
       "errored": "错误",
       "skipped": "跳过"
     }
+  },
+  "definitionGraph": {
+    "title": "任务图",
+    "description": "只读显示此文件中的任务及其依赖。如需修改,请编辑上方的 YAML。",
+    "needs": "依赖",
+    "noDeps": "无依赖",
+    "stage": "阶段",
+    "steps": "步骤",
+    "empty": "添加任务后即可查看图。"
   }
 }

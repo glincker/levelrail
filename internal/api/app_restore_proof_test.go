@@ -99,3 +99,16 @@ func TestDeployPolicyRequiresProvenRestore(t *testing.T) {
 		t.Fatalf("missing app = %d", rec.Code)
 	}
 }
+
+func TestRestoreProofLocalOnlyIsNotNever(t *testing.T) {
+	res := []restoreProofResource{{Kind: "volume", Name: "data", State: proofLocalOnly, LatestBackupID: "bh_1"}}
+	got := rollUpRestoreProof("a", res, 168)
+	if got.State != proofNone || !got.LocalOnly || got.Total != 0 {
+		t.Fatalf("local only roll up = %+v", got)
+	}
+	res = append(res, restoreProofResource{Kind: "database", Name: "db", State: proofNever})
+	got = rollUpRestoreProof("a", res, 168)
+	if got.State != proofNever || got.LocalOnly || got.Total != 1 {
+		t.Fatalf("mixed roll up = %+v", got)
+	}
+}

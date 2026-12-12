@@ -5,7 +5,8 @@
     "stale": "Périmée",
     "failing": "En échec",
     "never": "Non prouvée",
-    "none": "Aucune donnée"
+    "none": "Aucune donnée",
+    "not_applicable": "Non applicable"
   },
   "kind": {
     "volume": "Volume",
@@ -15,5 +16,6 @@
   "started": "{{count}} test(s) de restauration lancé(s). Les résultats s'affichent ici.",
   "startFailed": "Impossible de lancer le test de restauration.",
   "summary": "Dernière restauration prouvée : {{date}}, {{proven}} ressources sur {{total}}.",
-  "summaryNone": "Pas encore de preuve complète, {{proven}} ressources sur {{total}} prouvées."
+  "summaryNone": "Pas encore de preuve complète, {{proven}} ressources sur {{total}} prouvées.",
+  "localOnly": "Les tests de restauration demandent une cible de sauvegarde distante. Ajoutez-en une avec `levelrail-cli backups targets add --type r2 --name offsite ...`."
 }

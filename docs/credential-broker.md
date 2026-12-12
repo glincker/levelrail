@@ -34,5 +34,6 @@ The secret must already exist for the app, and must not also be one of its env s
 | --- | --- | --- |
 | `egress.broker_image` | this build's image | Image the proxy runs from. |
 | `egress.broker_port` | `18400` | Loopback port inside the app's namespace. |
+| `egress.broker_memory_mib` | `384` | Memory limit of the proxy in MiB. Applies live and recreates the proxy. |
 
 Routes need the write sensitive ability on the app. Changes are audited. Removing the last route removes the proxy and the app gets plain behavior back.

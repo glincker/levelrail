@@ -130,6 +130,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DESKTOP_SESSION_TTL` | [`desktop.session_ttl`](/runtime-settings#security) | `12h` |
 | `APP_DOCTOR_SECRET_REF_MAX_CHECKS` | [`doctor.secret_ref_max_checks`](/runtime-settings#security) | `50` |
 | `LEVELRAIL_EGRESS_BROKER_IMAGE` | [`egress.broker_image`](/runtime-settings#security) | empty |
+| `LEVELRAIL_EGRESS_BROKER_MEMORY_MIB` | [`egress.broker_memory_mib`](/runtime-settings#security) | `384` |
 | `LEVELRAIL_EGRESS_BROKER_PORT` | [`egress.broker_port`](/runtime-settings#security) | `18400` |
 | `LEVELRAIL_EGRESS_DENIAL_ALERT_WINDOW_MINUTES` | [`egress.denial_alert_window_minutes`](/runtime-settings#security) | `60` |
 | `LEVELRAIL_EGRESS_DENIAL_COLLECT_SECONDS` | [`egress.denial_collect_seconds`](/runtime-settings#security) | `60` |

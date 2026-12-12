@@ -5,7 +5,8 @@
     "stale": "已过期",
     "failing": "失败",
     "never": "未验证",
-    "none": "无数据"
+    "none": "无数据",
+    "not_applicable": "不适用"
   },
   "kind": {
     "volume": "卷",
@@ -15,5 +16,6 @@
   "started": "已启动 {{count}} 个恢复演练。结果会显示在这里。",
   "startFailed": "无法启动恢复演练。",
   "summary": "最近验证的恢复:{{date}},{{total}} 个资源中的 {{proven}} 个。",
-  "summaryNone": "尚无完整验证,{{total}} 个资源中已验证 {{proven}} 个。"
+  "summaryNone": "尚无完整验证,{{total}} 个资源中已验证 {{proven}} 个。",
+  "localOnly": "恢复演练需要远程备份目标。用 `levelrail-cli backups targets add --type r2 --name offsite ...` 添加一个。"
 }

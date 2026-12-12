@@ -665,6 +665,7 @@ domains.wait_poll
 domains.wait_timeout
 domains.www_mode
 egress.broker_image
+egress.broker_memory_mib
 egress.broker_port
 egress.denial_alert_window_minutes
 egress.denial_collect_seconds

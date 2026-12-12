@@ -946,8 +946,8 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/credential-brokers | AbilityRead | handleListAppBrokers |
 | PUT | /api/v1/apps/{name}/credential-brokers | AbilityWriteSensitive | handleSetAppBroker |
 | DELETE | /api/v1/apps/{name}/credential-brokers/{route} | AbilityWriteSensitive | handleDeleteAppBroker |
-| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/restore-proof | AbilityRead | handleAppRestoreProof |
+| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -1317,6 +1317,11 @@ Endpoints for:
 | DELETE | /api/v1/projects/{id}/restore-points/{pointId} | AbilityWriteSensitive | handleDeleteRestorePoint |
 | GET | /api/v1/projects/{id}/restore-schedule | AbilityRead | handleGetRestoreSchedule |
 | PUT | /api/v1/projects/{id}/restore-schedule | AbilityWriteSensitive | handlePutRestoreSchedule |
+| GET | /api/v1/projects/{id}/pipelines | AbilityRead | handleListProjectPipelines |
+| GET | /api/v1/projects/{id}/pipelines/{pname} | AbilityRead | handleGetProjectPipeline |
+| PUT | /api/v1/projects/{id}/pipelines/{pname} | AbilityWrite | handlePutProjectPipeline |
+| DELETE | /api/v1/projects/{id}/pipelines/{pname} | AbilityWrite | handleDeleteProjectPipeline |
+| POST | /api/v1/projects/{id}/pipelines/{pname}/apply | AbilityDeploy | handleApplyProjectPipeline |
 
 ## Nodes
 
@@ -3050,6 +3055,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/doctor/host-readiness | AbilityRoot | handleDoctorHostReadiness |
 | GET | /api/v1/unused-report | AbilityRead | handleUnusedReport |
 | GET | /api/v1/agents/{id}/timeline | Session | handleGetAgentTimeline |
+| POST | /api/v1/pipelines/graph | AbilityRead | handlePipelineGraph |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

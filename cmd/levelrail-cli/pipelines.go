@@ -36,12 +36,13 @@ func pipelinesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s pipelines list <app> [flags]                       list an app's pipelines
   %[1]s pipelines get <app> <name> [flags]                 show one pipeline and its definition
-  %[1]s pipelines validate <file> [--json]                 validate a pipeline file locally (no API call)
+  %[1]s pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
+  %[1]s pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project
   %[1]s pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)
   %[1]s pipelines import github|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]   convert GitHub Actions workflows or a declarative Jenkinsfile locally (no API call)
   %[1]s pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]   create or update pipelines from a file, or every file in a repo's pipeline directory
   %[1]s pipelines delete <app> <name> [flags]              delete a pipeline
-  %[1]s pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow] [flags]   --input is the older spelling of --param
+  %[1]s pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow | --watch] [flags]   --watch prints each job and step status change; --input is the older spelling of --param
   %[1]s pipelines runs <app> [<run-id>] [--pipeline N] [--limit N] [flags]   list runs, or show one run's jobs and steps
   %[1]s pipelines runs --all [--status S] [--app A] [--trigger T] [--pipeline N] [--limit N] [flags]   list runs across every app
   %[1]s pipelines logs <app> <run-id> [--job KEY] [--follow] [flags]
@@ -79,8 +80,10 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runPipelinesList(prog, rest, stdout, stderr, lookupEnv)
 	case "get":
 		return runPipelinesGet(prog, rest, stdout, stderr, lookupEnv)
-	case "validate":
+	case "validate", "lint":
 		return runPipelinesValidate(prog, rest, stdout, stderr)
+	case "project":
+		return runPipelinesProject(prog, rest, stdout, stderr, lookupEnv)
 	case "run-local":
 		return runPipelinesRunLocal(prog, rest, stdout, stderr, lookupEnv)
 	case "import":
@@ -233,6 +236,7 @@ func runPipelinesValidate(prog string, args []string, stdout, stderr io.Writer) 
 func runPipelinesSave(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	c := newPipelineCmd(prog, "pipelines save", "print the saved pipelines as JSON", stdout, stderr)
 	name := c.fs.String("name", "", "pipeline name for a single file (default: the file's name field)")
+	project := c.fs.Bool("project", false, "the first argument is a project id: save at project level instead of on an app")
 	var paths, ignore csvListFlag
 	var report bool
 	c.fs.Var(&paths, "paths", "run push and pull_request triggers only when a changed file matches these globs (comma separated, ** supported); empty clears the filter")
@@ -241,6 +245,9 @@ func runPipelinesSave(prog string, args []string, stdout, stderr io.Writer, look
 	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)
 	if !ok {
 		return code
+	}
+	if *project {
+		return savePipelinesToProject(c, client, pos, *name, jsonOut, of)
 	}
 	var edit filterEdit
 	c.fs.Visit(func(f *flag.Flag) {
@@ -380,11 +387,15 @@ func runPipelinesGet(prog string, args []string, stdout, stderr io.Writer, looku
 	})
 }
 
+var watchInterval time.Duration
+
 func runPipelinesRun(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	c := newPipelineCmd(prog, "pipelines run", "print the started run as JSON", stdout, stderr)
 	ref := c.fs.String("ref", "", "git ref the run reports, e.g. refs/heads/main")
 	sha := c.fs.String("sha", "", "commit SHA to check out and tag builds with")
 	follow := c.fs.Bool("follow", false, "stream the run's logs until it finishes")
+	watch := c.fs.Bool("watch", false, "print job and step status changes until the run finishes")
+	c.fs.DurationVar(&watchInterval, "interval", time.Second, "how often --watch reads the run")
 	inputs := kvFlag{}
 	c.fs.Var(inputs, "param", "run parameter as key=value (repeatable)")
 	c.fs.Var(inputs, "input", "older spelling of --param")
@@ -396,8 +407,11 @@ func runPipelinesRun(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start pipeline %q: %w", pos[1], err))
 	}
-	if code := c.write(of, run, func() { _, _ = fmt.Fprintf(stdout, "run #%d started (%s)\n", run.Number, run.ID) }); code != exitOK || !*follow {
+	if code := c.write(of, run, func() { _, _ = fmt.Fprintf(stdout, "run #%d started (%s)\n", run.Number, run.ID) }); code != exitOK || (!*follow && !*watch) {
 		return code
+	}
+	if *watch {
+		return watchPipelineRun(prog, client, pos[0], run.ID, stdout, stderr, jsonOut)
 	}
 	return followPipelineRun(prog, client, pos[0], run.ID, "", stdout, stderr, jsonOut)
 }

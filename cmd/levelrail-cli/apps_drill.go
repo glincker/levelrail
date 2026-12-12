@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -44,11 +45,17 @@ func runAppsDrill(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return c.fail(fmt.Errorf("read restore proof of %q: %w", rest[0], err))
 	}
+	if proof.LocalOnly {
+		return c.fail(fmt.Errorf("restore drills are not applicable to local targets. %s", drillLocalHint(prog)))
+	}
 	res := appDrillResult{App: rest[0], Passed: true}
 	if len(proof.Resources) == 0 {
 		return c.fail(fmt.Errorf("app %q has no volume or database to drill", rest[0]))
 	}
 	for _, r := range proof.Resources {
+		if r.State == "not_applicable" {
+			continue
+		}
 		row := drillOneResource(ctx, c.client, r, timeout)
 		if row.Status != "passed" {
 			res.Passed = false
@@ -58,7 +65,7 @@ func runAppsDrill(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if after, err := c.client.GetAppRestoreProof(ctx, rest[0]); err == nil {
 		res.Proof = &after
 	}
-	code := c.render(res, func() { printAppDrill(stdout, res) })
+	code := c.render(res, func() { printAppDrill(prog, stdout, res) })
 	if code == exitOK && !res.Passed {
 		return exitCheckFailed
 	}
@@ -96,16 +103,27 @@ func drillOneResource(ctx context.Context, client *apiclient.Client, r apiclient
 	}
 }
 
-func printAppDrill(out io.Writer, res appDrillResult) {
+func printAppDrill(prog string, out io.Writer, res appDrillResult) {
 	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "RESOURCE\tBACKUP\tRESULT\tTIME\tDETAIL")
 	for _, r := range res.Rows {
 		_, _ = fmt.Fprintf(tw, "%s %s\t%s\t%s\t%d ms\t%s\n", r.Kind, r.Name, r.BackupID, r.Status, r.DurationMS, r.Error)
 	}
 	_ = tw.Flush()
+	for _, r := range res.Rows {
+		if strings.Contains(r.Error, "not applicable to local") {
+			_, _ = fmt.Fprintln(out, drillLocalHint(prog))
+			break
+		}
+	}
 	if res.Proof != nil {
 		_, _ = fmt.Fprintf(out, "restore proof: %s (%d of %d resources)\n", res.Proof.State, res.Proof.Proven, res.Proof.Total)
 	}
+}
+
+// drillLocalHint is the one-line next step when an app has only local backup targets.
+func drillLocalHint(prog string) string {
+	return fmt.Sprintf("Next step: add a remote backup target, for example `%s backups targets add --type r2 --name offsite ...`, then back up to it.", prog)
 }
 
 func appsDrillUsage(prog string) string {

@@ -5,7 +5,8 @@
     "stale": "Desactualizada",
     "failing": "Fallando",
     "never": "Sin probar",
-    "none": "Sin datos"
+    "none": "Sin datos",
+    "not_applicable": "No aplicable"
   },
   "kind": {
     "volume": "Volumen",
@@ -15,5 +16,6 @@
   "started": "Se iniciaron {{count}} simulacro(s) de restauración. Los resultados aparecen aquí.",
   "startFailed": "No se pudo iniciar el simulacro de restauración.",
   "summary": "Última restauración probada: {{date}}, {{proven}} de {{total}} recursos.",
-  "summaryNone": "Aún sin prueba completa, {{proven}} de {{total}} recursos probados."
+  "summaryNone": "Aún sin prueba completa, {{proven}} de {{total}} recursos probados.",
+  "localOnly": "Los simulacros de restauración necesitan un destino de copia remoto. Añada uno con `levelrail-cli backups targets add --type r2 --name offsite ...`."
 }

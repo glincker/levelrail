@@ -6,7 +6,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
 
 export type RestoreProofState =
-  'proven' | 'stale' | 'failing' | 'never' | 'none'
+  'proven' | 'stale' | 'failing' | 'never' | 'none' | 'not_applicable'
 
 export interface RestoreProofResource {
   kind: string
@@ -25,6 +25,7 @@ export interface RestoreProof {
   total: number
   last_proven_at?: string
   interval_hours: number
+  local_only?: boolean
   resources: RestoreProofResource[]
 }
 

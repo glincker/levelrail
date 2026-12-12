@@ -10,12 +10,13 @@ Subcommands: approve, artifacts, cache, cancel, checks, delete, fixes, get, impo
 Usage:
   levelrail-cli pipelines list <app> [flags]                       list an app's pipelines
   levelrail-cli pipelines get <app> <name> [flags]                 show one pipeline and its definition
-  levelrail-cli pipelines validate <file> [--json]                 validate a pipeline file locally (no API call)
+  levelrail-cli pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
+  levelrail-cli pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project
   levelrail-cli pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)
   levelrail-cli pipelines import github|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]   convert GitHub Actions workflows or a declarative Jenkinsfile locally (no API call)
   levelrail-cli pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]   create or update pipelines from a file, or every file in a repo's pipeline directory
   levelrail-cli pipelines delete <app> <name> [flags]              delete a pipeline
-  levelrail-cli pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow] [flags]   --input is the older spelling of --param
+  levelrail-cli pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow | --watch] [flags]   --watch prints each job and step status change; --input is the older spelling of --param
   levelrail-cli pipelines runs <app> [<run-id>] [--pipeline N] [--limit N] [flags]   list runs, or show one run's jobs and steps
   levelrail-cli pipelines runs --all [--status S] [--app A] [--trigger T] [--pipeline N] [--limit N] [flags]   list runs across every app
   levelrail-cli pipelines logs <app> <run-id> [--job KEY] [--follow] [flags]
