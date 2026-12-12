@@ -75,3 +75,18 @@ func TestPruneCacheVolumesNeverRemovesInUseAndZeroMeansNoCap(t *testing.T) {
 		t.Fatalf("no cap must evict nothing: err=%v removed=%v", err, rt2.removed)
 	}
 }
+
+func TestRemoveAppCacheVolumesOnlyOwnedAndUnmounted(t *testing.T) {
+	t.Parallel()
+	e, rt := cacheVolEngine(t, 0, []docker.NamedVolume{
+		{Name: "t-plcache-web-a-1", Owner: "web"},
+		{Name: "t-plprcache-web-a-2", Owner: "web"},
+		{Name: "t-plcache-web-api-a-3", Owner: "web-api"},
+		{Name: "t-plcache-web-busy-4", Owner: "web", Mounted: true},
+		{Name: "t-plcache-unlabeled-5"},
+	})
+	n, err := e.RemoveAppCacheVolumes(context.Background(), "web")
+	if err != nil || n != 2 || len(rt.removed) != 2 || rt.removed[0] != "t-plcache-web-a-1" || rt.removed[1] != "t-plprcache-web-a-2" {
+		t.Fatalf("removed = %d %v err=%v", n, rt.removed, err)
+	}
+}

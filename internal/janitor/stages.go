@@ -159,6 +159,7 @@ func (e *Engine) buildCache(ctx context.Context, p Policy, dry, pressure bool, n
 	}
 	res := StageResult{Stage: StageBuildCache, Status: StatusRan, Reason: reason, Items: []Item{}}
 	plan, shared := splitSharedRecords(docker.PlanBuildCachePrune(recs, age, now))
+	plan = dropRecordsKeptChildrenNeed(recs, plan)
 	// The daemon prune skips shared records, so they are reported, never counted.
 	for _, r := range shared {
 		res.Items = append(res.Items, Item{Name: "cache record " + r.ID, SizeBytes: r.SizeBytes, Action: ActionKept,
@@ -170,7 +171,7 @@ func (e *Engine) buildCache(ctx context.Context, p Policy, dry, pressure bool, n
 			sum += r.SizeBytes
 		}
 		if len(plan) > 0 {
-			res.Items = append(res.Items, Item{Name: fmt.Sprintf("%d cache records", len(plan)), SizeBytes: sum, Action: ActionWouldRemove})
+			res.Items = append(res.Items, Item{Name: fmt.Sprintf("up to %d cache records", len(plan)), SizeBytes: sum, Action: ActionWouldRemove})
 		}
 		return res
 	}
@@ -360,6 +361,36 @@ func splitSharedRecords(plan []docker.BuildCacheRecord) (removable, shared []doc
 		}
 	}
 	return removable, shared
+}
+
+// dropRecordsKeptChildrenNeed removes from the plan every record a kept record
+// builds on, repeatedly, because the daemon never prunes a parent of a kept child.
+func dropRecordsKeptChildrenNeed(all, plan []docker.BuildCacheRecord) []docker.BuildCacheRecord {
+	inPlan := make(map[string]bool, len(plan))
+	for _, r := range plan {
+		inPlan[r.ID] = true
+	}
+	for changed := true; changed; {
+		changed = false
+		for _, r := range all {
+			if inPlan[r.ID] {
+				continue
+			}
+			for _, par := range r.Parents {
+				if inPlan[par] {
+					delete(inPlan, par)
+					changed = true
+				}
+			}
+		}
+	}
+	out := make([]docker.BuildCacheRecord, 0, len(plan))
+	for _, r := range plan {
+		if inPlan[r.ID] {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 // anonymousVolumeLister is the optional read-only listing a local daemon offers.

@@ -7,7 +7,11 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { useEnvironments } from '../queries/environments'
+import { toast } from '@/components/ui/toast'
+import {
+  useCreateEnvironmentLadder,
+  useEnvironments,
+} from '../queries/environments'
 import { CreateEnvironmentDialog } from './CreateEnvironmentDialog'
 import { DeleteEnvironmentDialog } from './DeleteEnvironmentDialog'
 
@@ -19,6 +23,11 @@ import { DeleteEnvironmentDialog } from './DeleteEnvironmentDialog'
 // itself is set from an app/database's Overview, not from this page.
 export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
   const { data: environments } = useEnvironments(projectId)
+  const ladder = useCreateEnvironmentLadder(projectId)
+  const names = new Set(environments.map((e) => e.name.toLowerCase()))
+  const ladderComplete = ['dev', 'staging', 'production'].every((n) =>
+    names.has(n),
+  )
 
   return (
     <Card>
@@ -47,6 +56,25 @@ export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
               Compare
             </Button>
           ) : null}
+          {ladderComplete ? null : (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={ladder.isPending}
+              onClick={() =>
+                ladder.mutate(undefined, {
+                  onError: (err) =>
+                    toast.add({
+                      title: 'Could not set up environments',
+                      description: err.message,
+                      type: 'error',
+                    }),
+                })
+              }
+            >
+              Set up dev, staging, production
+            </Button>
+          )}
           <CreateEnvironmentDialog projectId={projectId} />
         </div>
       </CardHeader>

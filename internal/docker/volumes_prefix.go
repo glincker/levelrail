@@ -28,7 +28,7 @@ func (c *Client) ListVolumesByPrefix(ctx context.Context, prefix string) ([]Name
 		if c.hasInstanceLabel() && v.Labels[c.instanceLabelKey] != c.instanceLabelValue {
 			continue
 		}
-		out = append(out, NamedVolume{Name: v.Name, SizeBytes: volumeSize(v), CreatedAt: v.CreatedAt, Mounted: inUse[v.Name]})
+		out = append(out, NamedVolume{Name: v.Name, SizeBytes: volumeSize(v), CreatedAt: v.CreatedAt, Mounted: inUse[v.Name], Owner: v.Labels[VolumeOwnerAppLabel]})
 	}
 	return out, nil
 }

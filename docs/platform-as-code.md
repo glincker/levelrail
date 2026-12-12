@@ -12,7 +12,7 @@ Everything goes through the ordinary REST API with your own token. If a policy d
 <Warning>
 **Experimental**
 
-Platform as code is off by default. Set `APP_EXPERIMENTAL=iac` on the control plane, and in the shell where you run the CLI or the MCP server, to enable `apply`, `diff` and `export`. See [Experimental features](/experimental-features).
+Platform as code is on by default and can be switched off in Settings, Beta features (a stored choice always wins). The CLI and MCP server follow the control plane, or set `APP_EXPERIMENTAL=iac` in their shell, to use `apply`, `diff` and `export`. See [Experimental features](/experimental-features).
 </Warning>
 
 ## Quick start

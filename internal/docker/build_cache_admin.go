@@ -25,6 +25,8 @@ type BuildCacheRecord struct {
 	LastUsedAt  time.Time
 	// Engine names a non-BuildKit source of the record, empty for BuildKit.
 	Engine string
+	// Parents are the IDs of records this one builds on; the daemon keeps a record while a kept child needs it.
+	Parents []string
 }
 
 // BuildCacheAdmin lists and prunes the BuildKit cache of one node.
@@ -52,6 +54,7 @@ func (c *Client) BuildCacheRecords(ctx context.Context) ([]BuildCacheRecord, err
 		if r.LastUsedAt != nil {
 			rec.LastUsedAt = *r.LastUsedAt
 		}
+		rec.Parents = append(rec.Parents, r.Parents...)
 		out = append(out, rec)
 	}
 	if extra, err := c.extraRecords(ctx); err == nil {

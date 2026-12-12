@@ -17,7 +17,7 @@ func TestRuntimeToggle(t *testing.T) {
 		{"off by default", "", ResourceAdvisor, false, false},
 		{"settings turns it on", "", ResourceAdvisor, true, true},
 		{"env wins over settings off", "resource-advisor", ResourceAdvisor, false, true},
-		{"non toggleable ignores settings", "", IaC, true, false},
+		{"non toggleable ignores settings", "", Plugins, true, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -64,19 +64,19 @@ func TestToggleableListAndMessage(t *testing.T) {
 func TestPendingForStartupWiredFeature(t *testing.T) {
 	Set()
 	defer Reset()
-	if Pending(IaC) {
+	if Pending(Plugins) {
 		t.Fatal("nothing saved yet")
 	}
-	SetRuntime(IaC, true)
-	if Enabled(IaC) || !Pending(IaC) {
-		t.Fatalf("saved on must wait for restart: enabled=%v pending=%v", Enabled(IaC), Pending(IaC))
+	SetRuntime(Plugins, true)
+	if Enabled(Plugins) || !Pending(Plugins) {
+		t.Fatalf("saved on must wait for restart: enabled=%v pending=%v", Enabled(Plugins), Pending(Plugins))
 	}
-	ApplyAtBoot(IaC, true)
-	if !Enabled(IaC) || Pending(IaC) {
+	ApplyAtBoot(Plugins, true)
+	if !Enabled(Plugins) || Pending(Plugins) {
 		t.Fatal("boot applies the saved choice")
 	}
-	SetRuntime(IaC, false)
-	if !Enabled(IaC) || !Pending(IaC) {
+	SetRuntime(Plugins, false)
+	if !Enabled(Plugins) || !Pending(Plugins) {
 		t.Fatal("switching off also waits for restart")
 	}
 	SetRuntime(AIChat, true)
@@ -102,13 +102,13 @@ func TestDefaultOnSwitchableOff(t *testing.T) {
 	if !Enabled(ResourceAdvisor) {
 		t.Fatal("switching back on must work")
 	}
-	if Enabled(IaC) {
+	if Enabled(Plugins) {
 		t.Fatal("a feature outside defaultOn stays off")
 	}
-	defaultOn[IaC] = true
-	defer delete(defaultOn, IaC)
+	defaultOn[Plugins] = true
+	defer delete(defaultOn, Plugins)
 	Reset()
-	if Enabled(IaC) {
+	if Enabled(Plugins) {
 		t.Fatal("a non toggleable feature is never default on")
 	}
 }

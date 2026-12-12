@@ -292,3 +292,16 @@ func TestStatusAndBreaches(t *testing.T) {
 		t.Errorf("last month's breach leaked into november: %+v", b)
 	}
 }
+
+func TestStatusReflectsConfiguredActionBeforeFirstTick(t *testing.T) {
+	st := newFakeStore(Cap{App: "web", MonthlyEgressBytes: 10 * gib, Action: ActionPause})
+	u := &fakeUsage{use: map[string]Usage{"web": {EgressBytes: 11 * gib}}}
+	now := time.Date(2026, 10, 10, 0, 0, 0, 0, time.UTC)
+	var nudges int
+	var nudgeErr error
+	c := newController(st, u, &now, &nudges, &nudgeErr)
+	s, err := c.Status(context.Background(), "web")
+	if err != nil || s.Condition.Reason != ReasonEnforcementPending {
+		t.Fatalf("first status = %+v err=%v", s.Condition, err)
+	}
+}

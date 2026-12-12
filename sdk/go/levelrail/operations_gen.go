@@ -469,6 +469,7 @@ var Operations = map[string]Operation{
 	"handleCreateDeployNotifyTarget":           {Method: "POST", Path: "/api/v1/apps/{name}/deploy-notify-targets", HasBody: true, Stream: false},
 	"handleCreateEmailProvider":                {Method: "POST", Path: "/api/v1/settings/email/providers", HasBody: true, Stream: false},
 	"handleCreateEnvironment":                  {Method: "POST", Path: "/api/v1/projects/{id}/environments", HasBody: true, Stream: false},
+	"handleCreateEnvironmentLadder":            {Method: "POST", Path: "/api/v1/projects/{id}/environments/ladder", HasBody: true, Stream: false},
 	"handleCreateEventWebhook":                 {Method: "POST", Path: "/api/v1/event-webhooks", HasBody: true, Stream: false},
 	"handleCreateEvidencePack":                 {Method: "POST", Path: "/api/v1/compliance/evidence-packs", HasBody: true, Stream: false},
 	"handleCreateExportDestination":            {Method: "POST", Path: "/api/v1/export/destinations", HasBody: true, Stream: false},

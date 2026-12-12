@@ -131,3 +131,33 @@ func (e *Engine) enforceCacheCap(ctx context.Context) {
 		e.cfg.Logger.Warn("pipeline: cache volume eviction failed", slog.String("error", err.Error()))
 	}
 }
+
+// RemoveAppCacheVolumes deletes the job cache volumes whose owner label names
+// app. Matching by label, not name prefix, keeps "web" from taking "web-api" volumes.
+func (e *Engine) RemoveAppCacheVolumes(ctx context.Context, app string) (int, error) {
+	cv, err := e.cacheVolumeRuntime()
+	if err != nil {
+		return 0, err
+	}
+	removed := 0
+	var firstErr error
+	for _, kind := range []string{"-plcache-", "-plprcache-"} {
+		vols, err := cv.ListVolumesByPrefix(ctx, e.cfg.NamePrefix+kind)
+		if err != nil {
+			return removed, err
+		}
+		for _, v := range vols {
+			if app == "" || v.Owner != app || v.Mounted {
+				continue
+			}
+			if err := cv.RemoveVolume(ctx, v.Name); err != nil {
+				if firstErr == nil {
+					firstErr = err
+				}
+				continue
+			}
+			removed++
+		}
+	}
+	return removed, firstErr
+}

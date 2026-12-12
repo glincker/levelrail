@@ -2168,6 +2168,7 @@ export const operations = {
   handleListEnvironments: ["GET","/api/v1/projects/{id}/environments",0,0],
   handleCreateEnvironment: ["POST","/api/v1/projects/{id}/environments",1,0],
   handleCompareEnvironmentEnv: ["GET","/api/v1/projects/{id}/environments/compare",0,0],
+  handleCreateEnvironmentLadder: ["POST","/api/v1/projects/{id}/environments/ladder",1,0],
   handleEnvironmentPromote: ["POST","/api/v1/projects/{id}/environments/promote",1,0],
   handleEnvironmentPromotePreview: ["GET","/api/v1/projects/{id}/environments/promote-preview",0,0],
   handleExportProject: ["GET","/api/v1/projects/{id}/export",0,0],

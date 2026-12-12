@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -282,6 +283,7 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		}
 	}
 	rt.removeAppArtifactsUnlessReused(ctx, name, existing.NodeID)
+	rt.removeAppCacheVolumes(ctx, name)
 	// Schedules go with the app; run history and stored objects stay, like volume backup history.
 	if cd, ok := rt.composeDBBackups.(interface {
 		DeleteComposeServiceBackupsForApp(ctx context.Context, app string) error
@@ -549,4 +551,18 @@ func (rt *Router) removeDeletedAppDNS(ctx context.Context, name string, domains 
 		}
 	}
 	return failed
+}
+
+// removeAppCacheVolumes drops the app's pipeline cache volumes; a failure only
+// leaves them for the cache cap to evict.
+func (rt *Router) removeAppCacheVolumes(ctx context.Context, name string) {
+	rm, ok := rt.pipelineCacheVolumes.(interface {
+		RemoveAppCacheVolumes(ctx context.Context, app string) (int, error)
+	})
+	if !ok {
+		return
+	}
+	if _, err := rm.RemoveAppCacheVolumes(context.WithoutCancel(ctx), name); err != nil && !errors.Is(err, pipeline.ErrCacheVolumesUnsupported) {
+		rt.logger.Warn("api: delete app: remove pipeline cache volumes failed", slog.String("error", err.Error()), slog.String("name", name))
+	}
 }

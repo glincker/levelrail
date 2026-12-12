@@ -147,6 +147,7 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 var readOnlyMayMutate = map[string]string{ //nolint:gosec // route paths and reasons, not credentials
 	"POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview": "lists which backups a proposed retention policy would prune, deletes nothing",
 	"POST /api/v1/apps/{name}/volumes/{volume}/growth-check":          "disk check of a requested volume size against node free disk, changes nothing",
+	"POST /api/v1/pipelines/graph":                                    "computes the jobs and needs edges of a posted definition, reads nothing and persists nothing",
 	"POST /api/v1/sleep/bulk/plan":                                    "dry run of a bulk sleep or wake, reads state and persists nothing",
 	"POST /oauth/token":                                               "public OAuth token endpoint, needs a valid code or refresh token, not a token-gated mutation", //nolint:gosec // route path, not a credential
 	"POST /api/v1/apps/{name}/abuse/dry-run":                          "replays recent in-memory access records against a draft policy and counts what it would block, persists nothing",

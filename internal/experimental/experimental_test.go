@@ -10,8 +10,8 @@ func TestDefaultOffAndOnWhenListed(t *testing.T) {
 		t.Run(string(f), func(t *testing.T) {
 			t.Setenv(EnvVar, "")
 			Reset()
-			if Enabled(f) {
-				t.Fatalf("%s enabled by default", f)
+			if Enabled(f) != DefaultOn(f) {
+				t.Fatalf("%s enabled by default: %v, want %v", f, Enabled(f), DefaultOn(f))
 			}
 			t.Setenv(EnvVar, " "+strings.ToUpper(string(f))+" , ")
 			Reset()
@@ -19,7 +19,7 @@ func TestDefaultOffAndOnWhenListed(t *testing.T) {
 				t.Fatalf("%s not enabled when listed", f)
 			}
 			for _, other := range All() {
-				if other != f && Enabled(other) {
+				if other != f && Enabled(other) && !DefaultOn(other) {
 					t.Fatalf("%s leaked on with only %s listed", other, f)
 				}
 			}
@@ -70,5 +70,29 @@ func TestLenientLoadIgnoresTypos(t *testing.T) {
 	}
 	if Validate() == nil {
 		t.Fatal("Validate should flag the typo")
+	}
+}
+
+func TestGraduatedDefaultsAndChoiceWins(t *testing.T) {
+	t.Setenv(EnvVar, "")
+	Reset()
+	defer Reset()
+	for _, f := range []Feature{GitPush, IaC} {
+		if !Enabled(f) {
+			t.Fatalf("%s should be on when never chosen", f)
+		}
+		SetRuntime(f, false)
+		if Enabled(f) {
+			t.Fatalf("%s: an explicit off must beat the default", f)
+		}
+	}
+	Reset()
+	ApplyAtBoot(GitPush, false)
+	if Enabled(GitPush) {
+		t.Fatal("a stored off must survive boot")
+	}
+	Reset()
+	if Enabled(ResourceAdvisor) {
+		t.Fatal("the advisor stays off by default")
 	}
 }

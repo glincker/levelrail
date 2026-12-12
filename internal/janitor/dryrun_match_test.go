@@ -144,7 +144,7 @@ func TestBuildCacheDryRunReportsSharedWithReason(t *testing.T) {
 			kept = &items[i]
 		}
 	}
-	if would == nil || would.SizeBytes != 50 || would.Name != "1 cache records" {
+	if would == nil || would.SizeBytes != 50 || would.Name != "up to 1 cache records" {
 		t.Fatalf("would-remove = %+v, want one record of 50 bytes", would)
 	}
 	if kept == nil || kept.SizeBytes != 90 || kept.Detail == "" {

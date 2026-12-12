@@ -35,7 +35,7 @@ levelrail-cli pipelines templates go-ci --out ci.yaml
 levelrail-cli pipelines lint ci.yaml
 ```
 
-`lint` is `validate`: it checks the file locally with the same rules the server applies on save, prints each problem with its line, and exits non-zero when there is one. The editor shows the same problems as you type, and a graph of the jobs and what each one needs sits under the YAML. The graph is read only; the YAML is the source.
+`lint` is `validate`: it checks the file locally with the same rules the server applies on save, prints each problem with its line, severity and rule id, and exits non-zero when there is an error. Warnings (`image-unpinned` for an image with no tag or `latest`, `literal-secret` for a credential-looking variable set to a literal value) are printed but do not change the exit code. The editor shows the same problems as you type, and a graph of the jobs and what each one needs sits under the YAML. The graph is read only; the YAML is the source.
 
 ## 3. Keep it at project level
 
@@ -59,4 +59,4 @@ levelrail-cli pipelines run web ci --ref refs/heads/main --watch
 
 ## Not covered yet
 
-An importer for GitLab CI is not available. GitHub Actions, Gitea, Forgejo, Woodpecker, Drone and Jenkins files convert with [pipelines import](/pipelines-import). Editing stages and dependencies in the graph is also not available.
+GitHub Actions, Gitea, Forgejo, Woodpecker, Drone, GitLab CI and Jenkins files convert with [pipelines import](/pipelines-import). Editing stages and dependencies in the graph is also not available.

@@ -1329,6 +1329,7 @@ Endpoints for:
 | PUT | /api/v1/projects/{id}/pipelines/{pname} | AbilityWrite | handlePutProjectPipeline |
 | DELETE | /api/v1/projects/{id}/pipelines/{pname} | AbilityWrite | handleDeleteProjectPipeline |
 | POST | /api/v1/projects/{id}/pipelines/{pname}/apply | AbilityDeploy | handleApplyProjectPipeline |
+| POST | /api/v1/projects/{id}/environments/ladder | AbilityWrite | handleCreateEnvironmentLadder |
 
 ## Nodes
 

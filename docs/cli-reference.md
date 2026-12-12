@@ -149,7 +149,7 @@ DEBUG: GET http://10.0.0.5:8080/api/v1/apps -> 200 OK (42ms)
 
 ## Experimental command groups
 
-Some groups are off by default and stay hidden from `--help` and shell completion until the shell you run the CLI from sets `APP_EXPERIMENTAL`. This page marks them. The keys are `ai-chat` (`ai`, `settings ai-assistant`), `ai-models` (`models`), `load-balancer` (`lb`), `iac` (`apply`, `diff`, `export`) and `cloudflare-tunnel` (`cloudflare-tunnel`). See [Experimental features](/experimental-features).
+Some groups are off by default and stay hidden from `--help` and shell completion until the shell you run the CLI from sets `APP_EXPERIMENTAL`. This page marks them. The keys are `ai-chat` (`ai`, `settings ai-assistant`), `ai-models` (`models`), `load-balancer` (`lb`) and `cloudflare-tunnel` (`cloudflare-tunnel`). See [Experimental features](/experimental-features).
 
 ## Web CLI console: host diagnostics
 
@@ -285,7 +285,7 @@ levelrail-cli apps deploy-compose <name> --file compose.yaml [flags]
 levelrail-cli apps deploy-spec <name> --file app.yaml --repo-url <url> --ref <ref> [flags]
 levelrail-cli apps builds trigger <name> --repo URL --ref REF [flags]
 levelrail-cli apps rollback <name> [--image IMAGE | --release RELEASE_ID] [flags]
-levelrail-cli apps promote <name> --to ENVIRONMENT_ID [--target NAME] [--release RELEASE_ID] [--preview] [flags]
+levelrail-cli apps promote <name> --to ENVIRONMENT_ID|next [--target NAME] [--release RELEASE_ID] [--preview] [flags]
 levelrail-cli apps wait <name> [--attempt-id ID] [--timeout 5m] [--poll-interval 3s] [flags]
 levelrail-cli apps restart <name> [--service S] [flags]
 levelrail-cli apps apply <name> [flags]
@@ -673,6 +673,7 @@ levelrail-cli apps projects env-set <id> --var KEY=VALUE [--var KEY=VALUE ...] [
 levelrail-cli apps projects topology <id> [flags]
 levelrail-cli apps projects apps <id> [flags]
 levelrail-cli apps projects databases <id> [flags]
+levelrail-cli apps environments ladder <project-id> [flags]
 levelrail-cli apps environments create <project-id> --name NAME [--protected] [flags]
 levelrail-cli apps environments list <project-id> [flags]
 levelrail-cli apps environments update <id> --protected=true|false [flags]
@@ -719,7 +720,7 @@ Tags are arbitrary labels for organizing and filtering apps and databases, alway
 levelrail-cli pipelines list <app> [flags]
 levelrail-cli pipelines get <app> <name> [flags]
 levelrail-cli pipelines validate <file> [--json]
-levelrail-cli pipelines import github|gitea|forgejo|woodpecker|drone|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]
+levelrail-cli pipelines import github|gitea|forgejo|woodpecker|drone|gitlab|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]
 levelrail-cli pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]
 levelrail-cli pipelines delete <app> <name> [flags]
 levelrail-cli pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow] [flags]
@@ -1631,7 +1632,7 @@ A boolean, plus an optional gradual rollout percentage, that the app's own code 
 
 ## Apply, diff and export {#apply-diff-and-export}
 
-Experimental: requires `APP_EXPERIMENTAL=iac`. See [Platform as code](/platform-as-code) for the document format, secrets handling, prune rules and CI use.
+Experimental, on by default (switch it off in Settings, Beta features). See [Platform as code](/platform-as-code) for the document format, secrets handling, prune rules and CI use.
 
 ```
 levelrail-cli apply -f file|dir|- [--dry-run] [--exit-code] [--summary] [--prune --source NAME] [--project P] [--yes] [--secret K=env:VAR] [--var NAME=VALUE] [--values FILE.yaml] [--var-file PATH] [--allow-env NAME[,NAME...]] [--no-deploy] [--continue-on-error] [--wait [--ready-timeout D] [--ready-interval D]] [flags]

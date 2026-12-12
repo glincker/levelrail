@@ -20,6 +20,9 @@ type Issue struct {
 	Path    string `json:"path"`
 	Line    int    `json:"line"`
 	Message string `json:"message"`
+	// Severity is error or warning. Rule names the check, empty only on a hand built Issue.
+	Severity string `json:"severity,omitempty"`
+	Rule     string `json:"rule,omitempty"`
 }
 
 func (i Issue) String() string {
@@ -35,6 +38,15 @@ var yamlLineRe = regexp.MustCompile(`line (\d+)`)
 // semantic checks (needs graph, conditions, step arguments, cron
 // expressions). The definition is non-nil only when there are no issues.
 func Validate(data []byte) (*Definition, []Issue) {
+	def, issues := validate(data)
+	for i := range issues {
+		issues[i].Severity = SeverityError
+		issues[i].Rule = ruleFor(issues[i].Path)
+	}
+	return def, issues
+}
+
+func validate(data []byte) (*Definition, []Issue) {
 	var root yaml.Node
 	if err := yaml.NewDecoder(bytes.NewReader(data)).Decode(&root); err != nil {
 		line := 0

@@ -19,6 +19,8 @@ type NamedVolume struct {
 	Name      string
 	SizeBytes int64  // -1 if the volume driver doesn't report size
 	CreatedAt string // Docker's own volume creation timestamp, RFC3339
+	// Owner is the app recorded in the volume's owner label, empty when unlabeled.
+	Owner string
 	// Mounted reports whether this volume is currently attached to any
 	// container, running or stopped, the same mountedVolumeNames signal
 	// PruneAnonymousVolumes already relies on. A caller can use this as

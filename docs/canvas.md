@@ -10,7 +10,7 @@ Canvas is a beta editor on top of the [project topology graph](/service-topology
 <Warning>
 **Beta**
 
-Canvas is off by default. Turn it on in Settings, Beta features (the `canvas` switch). It applies at once, with no restart. Review and Apply also need [Platform as code](/platform-as-code) (`iac`) switched on, because the plan and the apply are its API. If `iac` is off, Canvas says so and links to the switch.
+Canvas is off by default. Turn it on in Settings, Beta features (the `canvas` switch). It applies at once, with no restart. Review and Apply also need [Platform as code](/platform-as-code) (`iac`, on by default) switched on, because the plan and the apply are its API. If `iac` is off, Canvas says so and links to the switch.
 </Warning>
 
 ## Open it

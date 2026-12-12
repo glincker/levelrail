@@ -39,7 +39,7 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
   %[1]s pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project
   %[1]s pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)
-  %[1]s pipelines import github|gitea|forgejo|woodpecker|drone|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]   convert GitHub Actions, Gitea, Forgejo, Woodpecker, Drone or Jenkins files locally (no API call)
+  %[1]s pipelines import github|gitea|forgejo|woodpecker|drone|gitlab|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]   convert GitHub Actions, Gitea, Forgejo, Woodpecker, Drone, GitLab CI or Jenkins files locally (no API call)
   %[1]s pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]   create or update pipelines from a file, or every file in a repo's pipeline directory
   %[1]s pipelines delete <app> <name> [flags]              delete a pipeline
   %[1]s pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow | --watch] [flags]   --watch prints each job and step status change; --input is the older spelling of --param
@@ -217,20 +217,21 @@ func runPipelinesValidate(prog string, args []string, stdout, stderr io.Writer) 
 	if err != nil {
 		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("read %s: %w", fs.Arg(0), err))
 	}
-	_, issues := pipeline.Validate(data)
+	_, issues := pipeline.Lint(data)
+	failed := pipeline.HasErrors(issues)
 	if *jsonOut {
 		if issues == nil {
 			issues = []pipeline.Issue{}
 		}
-		_ = writeJSONValue(stdout, map[string]any{"valid": len(issues) == 0, "issues": issues})
+		_ = writeJSONValue(stdout, map[string]any{"valid": !failed, "issues": issues})
 	} else if len(issues) == 0 {
 		_, _ = fmt.Fprintf(stdout, "%s is valid\n", fs.Arg(0))
 	} else {
 		for _, i := range issues {
-			_, _ = fmt.Fprintf(stderr, "%s:%s\n", fs.Arg(0), i)
+			_, _ = fmt.Fprintf(stderr, "%s:%s [%s %s]\n", fs.Arg(0), i, i.Severity, i.Rule)
 		}
 	}
-	if len(issues) > 0 {
+	if failed {
 		return exitValidation
 	}
 	return exitOK

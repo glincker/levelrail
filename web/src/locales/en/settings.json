@@ -2055,6 +2055,13 @@
       "deviceRemoved": "Trusted device removed",
       "canApprove": "Can approve sign-ins",
       "signedInAt": "Signed in",
+      "deviceClass": {
+        "desktop": "Desktop",
+        "tablet": "Tablet",
+        "mobile": "Mobile",
+        "cli": "CLI",
+        "api": "API"
+      },
       "networks_one": "{{count}} network",
       "networks_other": "{{count}} networks",
       "tone": {

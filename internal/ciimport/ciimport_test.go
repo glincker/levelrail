@@ -237,3 +237,84 @@ func TestDroneConvert(t *testing.T) {
 		t.Errorf("deploy if: %q", def.Jobs["deploy"].Steps[0].If)
 	}
 }
+
+func TestForgeWorkflowDirPrecedence(t *testing.T) {
+	cases := []struct {
+		name   string
+		source string
+		dirs   []string
+		want   string
+	}{
+		{"forgejo reads only .gitea", "forgejo", []string{".gitea"}, ".gitea"},
+		{"forgejo prefers .forgejo over .gitea", "forgejo", []string{".gitea", ".forgejo", ".github"}, ".forgejo"},
+		{"forgejo falls back to .github", "forgejo", []string{".github"}, ".github"},
+		{"gitea prefers .gitea over .github", "gitea", []string{".github", ".gitea"}, ".gitea"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			for _, d := range tc.dirs {
+				wf := filepath.Join(dir, d, "workflows")
+				if err := os.MkdirAll(wf, 0o750); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(wf, "ci.yml"), []byte("on: push\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			files, err := sources[tc.source].discover(dir)
+			if err != nil || len(files) != 1 || files[0] != filepath.Join(dir, tc.want, "workflows", "ci.yml") {
+				t.Fatalf("files = %v err=%v, want only %s", files, err, tc.want)
+			}
+		})
+	}
+}
+
+func TestImportReportsLintRows(t *testing.T) {
+	res, _ := convert(t, "drone", "testdata/drone")
+	found := false
+	for _, r := range res.Report.Rows {
+		if strings.HasPrefix(r.Construct, "lint ") && strings.Contains(r.Note, "image-unpinned") {
+			found = r.Status == StatusPartial
+		}
+	}
+	if !found {
+		t.Errorf("no lint row for the unpinned image: %s", res.Report.Markdown())
+	}
+}
+
+func TestGitLabConvert(t *testing.T) {
+	res, defs := convert(t, "gitlab", "testdata/gitlab")
+	def := defs["gitlab-ci.yaml"]
+	if def == nil {
+		def = defs[".gitlab-ci.yaml"]
+	}
+	if def == nil {
+		t.Fatalf("no output %v: %s", defs, res.Report.Markdown())
+	}
+	build, unit := def.Jobs["build"], def.Jobs["unit"]
+	if build.Stage != "build" || len(build.Artifacts) != 1 || build.Artifacts[0] != "bin" || build.Image != "golang:1.23" {
+		t.Errorf("build: %+v", build)
+	}
+	if unit.Needs[0] != "build" || len(unit.Services) != 1 || unit.Services[0].Name != "db" || !unit.ContinueOnError || len(unit.Finally) != 1 {
+		t.Errorf("unit: %+v", unit)
+	}
+	if !strings.Contains(unit.Steps[0].Run, "echo start\ngo test") {
+		t.Errorf("before_script not prepended: %q", unit.Steps[0].Run)
+	}
+	if got := def.Jobs["release"].If; got != "success() && ((trigger == 'tag' && !(branch == 'wip')))" {
+		t.Errorf("release if: %q", got)
+	}
+	if def.Jobs["manual-deploy"].If != "false" || def.Jobs["odd"].If != "false" {
+		t.Error("unsupported jobs must be disabled")
+	}
+	if def.Env["DEPLOY_TOKEN"] != "${{ secrets.DEPLOY_TOKEN }}" || def.Env["GOFLAGS"] == "" {
+		t.Errorf("env: %+v", def.Env)
+	}
+	if strings.Contains(string(res.Files[0].Data), "abc123") {
+		t.Error("literal credential copied")
+	}
+	wantRow(t, res, StatusUnsupported, "jobs.manual-deploy.when")
+	wantRow(t, res, StatusUnsupported, "jobs.odd.extends")
+	wantRow(t, res, StatusPartial, "jobs.unit.needs")
+}

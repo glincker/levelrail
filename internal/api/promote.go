@@ -291,6 +291,18 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 		writeError(w, http.StatusBadRequest, "to is required")
 		return promoteResolution{}, false
 	}
+	if envID == promoteNextEnvironment {
+		next, msg := rt.nextEnvironment(r, *source)
+		if next == "" {
+			if msg == "" {
+				rt.internalError(w, "api: resolve promotion: list environments failed", errors.New("list failed"), slog.String("name", sourceName))
+				return promoteResolution{}, false
+			}
+			writeError(w, http.StatusBadRequest, msg)
+			return promoteResolution{}, false
+		}
+		envID = next
+	}
 	if !rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusBadRequest, "unknown environment: "+envID), environmentRef(envID)) {
 		return promoteResolution{}, false
 	}

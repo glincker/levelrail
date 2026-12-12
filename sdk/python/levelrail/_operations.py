@@ -477,6 +477,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleCreateDeployNotifyTarget": Operation("POST", "/api/v1/apps/{name}/deploy-notify-targets", True, False),
     "handleCreateEmailProvider": Operation("POST", "/api/v1/settings/email/providers", True, False),
     "handleCreateEnvironment": Operation("POST", "/api/v1/projects/{id}/environments", True, False),
+    "handleCreateEnvironmentLadder": Operation("POST", "/api/v1/projects/{id}/environments/ladder", True, False),
     "handleCreateEventWebhook": Operation("POST", "/api/v1/event-webhooks", True, False),
     "handleCreateEvidencePack": Operation("POST", "/api/v1/compliance/evidence-packs", True, False),
     "handleCreateExportDestination": Operation("POST", "/api/v1/export/destinations", True, False),

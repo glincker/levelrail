@@ -106,6 +106,45 @@ export function useCreateEnvironment(projectId: string) {
   })
 }
 
+// POST /api/v1/projects/{id}/environments/ladder: dev, staging and
+// production in promotion order, production protected. Existing names stay.
+export async function createEnvironmentLadder(projectId: string): Promise<{
+  created: EnvironmentResource[]
+  existing: EnvironmentResource[]
+}> {
+  const res = await fetch(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/environments/ladder`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `create environments failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as {
+    created: EnvironmentResource[]
+    existing: EnvironmentResource[]
+  }
+}
+
+export function useCreateEnvironmentLadder(projectId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: () => createEnvironmentLadder(projectId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: environmentKeys.list(projectId),
+      })
+    },
+  })
+}
+
 // PATCH /api/v1/environments/{id} (handleUpdateEnvironment): the only
 // field this ever changes today, matching the API's own scope.
 export async function setEnvironmentProtected(

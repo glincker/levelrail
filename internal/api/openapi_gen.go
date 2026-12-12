@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2836 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2837 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2549,6 +2549,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/projects/{id}/environments", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListEnvironments", Description: "Environments (environments.go): staging/production-style labels scoped to a project, tagged onto a service via its own app route."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/environments", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCreateEnvironment", Description: ""},
 	{Method: "GET", Path: "/api/v1/projects/{id}/environments/compare", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleCompareEnvironmentEnv", Description: "Cross-environment env var drift check (environment_compare.go): resolved effective env vars for two of this project's environments, secret values always redacted."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/environments/ladder", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCreateEnvironmentLadder", Description: "Creates dev, staging and production for a project in promotion order."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/environments/promote", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentPromote", Description: ""},
 	{Method: "GET", Path: "/api/v1/projects/{id}/environments/promote-preview", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentPromotePreview", Description: "Clone environment (environment_clone.go): copy a whole environment's app set plus config into a brand-new environment, AbilityDeploy-gated like promote.go's own trigger route since it actually deploys real containers, not just database rows. Bulk promote (environment_promote.go): whole environment diff, then one request and one approval batch."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/export", Ability: "AbilityReadSensitive", Group: "Projects / Organizations / Environments", Handler: "handleExportProject", Description: ""},

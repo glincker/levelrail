@@ -83,9 +83,10 @@ type source struct {
 var sources = map[string]source{
 	"github":     {discover: discoverGitHub, convert: convertGitHub},
 	"gitea":      {discover: discoverForge(".gitea"), convert: convertGitHub},
-	"forgejo":    {discover: discoverForge(".forgejo"), convert: convertGitHub},
+	"forgejo":    {discover: discoverForge(".forgejo", ".gitea"), convert: convertGitHub},
 	"jenkins":    {discover: discoverJenkins, convert: convertJenkins},
 	"woodpecker": {discover: discoverWoodpecker, convert: convertWoodpecker},
+	"gitlab":     {discover: discoverGitLab, convert: convertGitLab},
 	"drone":      {discover: discoverDrone, convert: convertDrone},
 }
 
@@ -182,6 +183,7 @@ func Import(name, path string, opts Options) (*Result, error) {
 			continue
 		}
 		res.Files = append(res.Files, File{Name: outputName(p, used), Data: out})
+		c.lintRows(out)
 	}
 	return res, nil
 }
@@ -307,4 +309,18 @@ func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''
 func workspacePath(p string) bool {
 	return p != "" && !strings.ContainsAny(p, "*?[\n\r$") && !strings.HasPrefix(p, "/") && !strings.HasPrefix(p, "~") &&
 		filepath.IsLocal(p) && filepath.Clean(p) != "."
+}
+
+// lintRows adds one row per lint finding on the converted file, so the report
+// says where a converted pipeline still needs attention.
+func (c *conv) lintRows(out []byte) {
+	_, issues := pipeline.Lint(out)
+	for _, i := range issues {
+		note := i.Message + " (" + i.Rule + ")"
+		if i.Severity == pipeline.SeverityWarning {
+			c.partial(max(i.Line, 1), "lint "+i.Path, note)
+		} else {
+			c.unsupported(max(i.Line, 1), "lint "+i.Path, note)
+		}
+	}
 }

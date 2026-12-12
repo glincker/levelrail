@@ -23,7 +23,7 @@ func writePipelineFile(t *testing.T, body string) string {
 }
 
 func TestRun_PipelinesValidate(t *testing.T) {
-	good := writePipelineFile(t, "version: 1\nname: ci\njobs:\n  t:\n    image: alpine\n    steps:\n      - run: echo hi\n")
+	good := writePipelineFile(t, "version: 1\nname: ci\njobs:\n  t:\n    image: alpine:3.20\n    steps:\n      - run: echo hi\n")
 	var stdout, stderr bytes.Buffer
 	if got := run("cli", []string{"pipelines", "validate", good}, &stdout, &stderr, envMap()); got != exitOK || !strings.Contains(stdout.String(), "is valid") {
 		t.Fatalf("good file: exit %d stdout %q stderr %q", got, stdout.String(), stderr.String())
@@ -34,6 +34,19 @@ func TestRun_PipelinesValidate(t *testing.T) {
 	stderr.Reset()
 	if got := run("cli", []string{"pipelines", "validate", bad}, &stdout, &stderr, envMap()); got != exitValidation || !strings.Contains(stderr.String(), "needs unknown job") {
 		t.Fatalf("bad file: exit %d stderr %q", got, stderr.String())
+	}
+}
+
+func TestRun_PipelinesValidateWarnings(t *testing.T) {
+	f := writePipelineFile(t, "version: 1\nname: ci\njobs:\n  t:\n    image: alpine\n    env:\n      API_TOKEN: abc\n    steps:\n      - run: echo hi\n")
+	var stdout, stderr bytes.Buffer
+	if got := run("cli", []string{"pipelines", "validate", f}, &stdout, &stderr, envMap()); got != exitOK || !strings.Contains(stderr.String(), "[warning image-unpinned]") || !strings.Contains(stderr.String(), "[warning literal-secret]") {
+		t.Fatalf("warnings must not fail validation: exit %d stderr %q", got, stderr.String())
+	}
+	stdout.Reset()
+	stderr.Reset()
+	if got := run("cli", []string{"pipelines", "validate", "--json", f}, &stdout, &stderr, envMap()); got != exitOK || !strings.Contains(stdout.String(), `"valid": true`) || !strings.Contains(stdout.String(), `"rule": "literal-secret"`) {
+		t.Fatalf("json: exit %d stdout %q", got, stdout.String())
 	}
 }
 

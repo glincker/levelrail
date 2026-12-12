@@ -42,13 +42,14 @@ type RevealedLoginCode struct {
 
 // TrustedDevice mirrors internal/api's trustedDeviceResource.
 type TrustedDevice struct {
-	ID         string    `json:"id"`
-	Label      string    `json:"label"`
-	IP         string    `json:"ip"`
-	CreatedAt  time.Time `json:"created_at"`
-	LastUsedAt time.Time `json:"last_used_at"`
-	ExpiresAt  time.Time `json:"expires_at"`
-	Current    bool      `json:"current"`
+	ID          string    `json:"id"`
+	Label       string    `json:"label"`
+	DeviceClass string    `json:"device_class,omitempty"`
+	IP          string    `json:"ip"`
+	CreatedAt   time.Time `json:"created_at"`
+	LastUsedAt  time.Time `json:"last_used_at"`
+	ExpiresAt   time.Time `json:"expires_at"`
+	Current     bool      `json:"current"`
 }
 
 // CodeLoginSettings mirrors internal/api's codeLoginSettingsResource.

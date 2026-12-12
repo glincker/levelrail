@@ -1,0 +1,53 @@
+stages: [build, test, deploy]
+
+image: golang:1.23
+
+variables:
+  GOFLAGS: "-mod=readonly"
+  DEPLOY_TOKEN: "abc123"
+
+build:
+  stage: build
+  script:
+    - go build ./...
+  artifacts:
+    paths:
+      - bin/
+    expire_in: 1 week
+
+unit:
+  stage: test
+  services:
+    - name: postgres:16
+      alias: db
+  needs: [build]
+  before_script:
+    - echo start
+  script:
+    - go test ./...
+    - echo $CI_COMMIT_SHA
+  after_script:
+    - echo done
+  allow_failure: true
+
+release:
+  stage: deploy
+  script:
+    - ./release.sh
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "wip"'
+      when: never
+    - if: '$CI_COMMIT_TAG'
+
+manual-deploy:
+  stage: deploy
+  script:
+    - ./deploy.sh
+  when: manual
+
+odd:
+  stage: test
+  script:
+    - ./x.sh
+  extends: .base
+  environment: prod

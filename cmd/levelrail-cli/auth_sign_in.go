@@ -184,7 +184,7 @@ func runAuthDevices(prog string, args []string, stdout, stderr io.Writer, lookup
 			_, _ = fmt.Fprintln(stdout, "No trusted browsers.")
 		}
 		for _, d := range devices {
-			_, _ = fmt.Fprintf(stdout, "%s  %s  %s  last used %s\n", d.ID, d.IP, d.Label, d.LastUsedAt.Local().Format(time.RFC822))
+			_, _ = fmt.Fprintf(stdout, "%s  %s  %s  %s  last used %s\n", d.ID, classOrDash(d.DeviceClass), d.IP, d.Label, d.LastUsedAt.Local().Format(time.RFC822))
 		}
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)

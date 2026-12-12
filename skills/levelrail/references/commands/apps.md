@@ -984,6 +984,7 @@ Subcommands: clone, clone-preview, create, delete, env-diff, env-get, env-set, l
 ```
 Usage:
   levelrail-cli apps environments create <project-id> --name NAME [--protected] [flags]   create an environment under a project
+  levelrail-cli apps environments ladder <project-id> [flags]                                create dev, staging and production (production protected)
   levelrail-cli apps environments list <project-id> [flags]                                    list a project's environments
   levelrail-cli apps environments update <id> --protected=true|false [flags]                update an environment's protected flag
   levelrail-cli apps environments delete <id> [flags]                                          delete an environment

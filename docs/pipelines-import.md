@@ -1,7 +1,7 @@
 ---
 title: "Pipelines: import from other CI"
 sidebarTitle: "Import from other CI"
-description: "Convert GitHub Actions, Gitea, Forgejo, Woodpecker, Drone and declarative Jenkins files into pipeline files, with a report that accounts for every construct."
+description: "Convert GitHub Actions, Gitea, Forgejo, Woodpecker, Drone, GitLab CI and declarative Jenkins files into pipeline files, with a report that accounts for every construct."
 "og:url": "https://docs.levelrail.com/pipelines-import"
 ---
 
@@ -61,6 +61,27 @@ levelrail-cli pipelines import forgejo . --out ./.pipelines
 ```
 
 Actions are resolved on the forge, so `uses` steps stay unsupported just as for GitHub.
+
+## GitLab CI
+
+`gitlab` reads `.gitlab-ci.yml`. Jobs keep their stage, `needs`, `image`, `services`, `variables`, `before_script`, `script` and `allow_failure`. `after_script` becomes a `finally` step and `artifacts.paths` become job artifacts.
+
+```sh
+levelrail-cli pipelines import gitlab .gitlab-ci.yml
+```
+
+| Source | Result |
+| --- | --- |
+| `stages`, job `stage` | `stages` and job `stage` |
+| `rules` with `if` on `$CI_COMMIT_BRANCH`, `$CI_COMMIT_TAG` or `$CI_PIPELINE_SOURCE` and `when: never` | job `if`, first match wins |
+| `when: always`, `on_failure`, `never` | `always()`, `failure()`, `false` |
+| `variables` with literal values | `env`, credential-looking names become secret references |
+
+The workflow starts on every push, tag and merge request, so narrow it with the job rules. `include`, `workflow`, `extends`, `only` and `except`, `parallel`, `environment`, `trigger`, `retry`, `timeout`, `when: manual` and `delayed`, rules with `changes` or other conditions, and variables that refer to other variables are not converted: the job is disabled or the step fails, and the report says why. `cache`, `tags` and `interruptible` are dropped. Because `needs` keeps stage order, a job never starts earlier than in GitLab.
+
+## Lint rows
+
+Each converted file is also linted. A finding appears in the report as a row named `lint <path>` with the rule id in the note: a warning shows as partial, an error as unsupported, so a file that converted but still needs attention is visible in one place.
 
 ## Woodpecker and Drone
 

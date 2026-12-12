@@ -28,9 +28,9 @@ func discoverGitHub(dir string) ([]string, error) {
 
 // discoverForge reads a Gitea or Forgejo repository: its own workflow folder
 // first, then .github/workflows, which both also run. The syntax is GitHub's.
-func discoverForge(own string) func(string) ([]string, error) {
+func discoverForge(own ...string) func(string) ([]string, error) {
 	return func(dir string) ([]string, error) {
-		for _, sub := range []string{own, ".github"} {
+		for _, sub := range append(append([]string(nil), own...), ".github") {
 			if d := filepath.Join(dir, sub, "workflows"); isDir(d) {
 				dir = d
 				break

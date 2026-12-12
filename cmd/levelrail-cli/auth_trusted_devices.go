@@ -80,7 +80,7 @@ func runAuthTrustedList(prog string, args []string, stdout, stderr io.Writer, lo
 			if d.Current {
 				cur = "  (this browser)"
 			}
-			_, _ = fmt.Fprintf(stdout, "%s  %s  %s  last used %s  expires %s%s\n", d.ID, d.IP, d.Label,
+			_, _ = fmt.Fprintf(stdout, "%s  %s  %s  %s  last used %s  expires %s%s\n", d.ID, classOrDash(d.DeviceClass), d.IP, d.Label,
 				d.LastUsedAt.Local().Format(time.RFC822), d.ExpiresAt.Local().Format(time.RFC822), cur)
 		}
 	})

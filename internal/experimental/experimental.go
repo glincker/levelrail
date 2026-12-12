@@ -155,7 +155,11 @@ func Set(fs ...Feature) {
 	loaded = true
 	runtime = map[Feature]bool{}
 	desired = map[Feature]bool{}
+	// Every feature counts as chosen so a test sees exactly the set it passed.
 	chosen = map[Feature]bool{}
+	for _, f := range All() {
+		chosen[f] = true
+	}
 }
 
 // Reset forgets the cached environment, for tests.

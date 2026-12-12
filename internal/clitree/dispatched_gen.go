@@ -474,6 +474,7 @@ var DispatchedVerbs = []string{
 	"kv",
 	"label",
 	"labels",
+	"ladder",
 	"lan",
 	"launchd",
 	"layers",

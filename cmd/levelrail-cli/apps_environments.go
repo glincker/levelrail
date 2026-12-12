@@ -23,6 +23,8 @@ func runAppsEnvironments(prog string, args []string, stdout, stderr io.Writer, l
 		return exitOK
 	case "create":
 		return runAppsEnvironmentsCreate(prog, args[1:], stdout, stderr, lookupEnv)
+	case "ladder":
+		return runAppsEnvironmentsLadder(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list":
 		return runAppsEnvironmentsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "update":
@@ -51,6 +53,7 @@ func runAppsEnvironments(prog string, args []string, stdout, stderr io.Writer, l
 func appsEnvironmentsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps environments create <project-id> --name NAME [--protected] [flags]   create an environment under a project
+  %[1]s apps environments ladder <project-id> [flags]                                create dev, staging and production (production protected)
   %[1]s apps environments list <project-id> [flags]                                    list a project's environments
   %[1]s apps environments update <id> --protected=true|false [flags]                update an environment's protected flag
   %[1]s apps environments delete <id> [flags]                                          delete an environment
