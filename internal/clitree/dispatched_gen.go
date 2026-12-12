@@ -371,6 +371,7 @@ var DispatchedVerbs = []string{
 	"fish",
 	"fit",
 	"fix",
+	"fix-request",
 	"fixes",
 	"flags",
 	"fleet",

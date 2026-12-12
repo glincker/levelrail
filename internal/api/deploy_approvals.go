@@ -60,6 +60,8 @@ type deployApprovalResource struct {
 	HeldAgentID string `json:"held_agent_id,omitempty"`
 	HeldMethod  string `json:"held_method,omitempty"`
 	HeldPath    string `json:"held_path,omitempty"`
+	// Vulnerabilities is why the vulnerability gate held a promote for review.
+	Vulnerabilities *promoteVuln `json:"vulnerabilities,omitempty"`
 }
 
 func toDeployApprovalResource(a store.DeployApproval) deployApprovalResource {

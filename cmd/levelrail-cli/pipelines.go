@@ -57,6 +57,7 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines triggers <app> <pipeline> [--enable [--hmac]|--disable|--rotate|--delete|--deliveries|--replay ID] [flags]   manage the pipeline's inbound webhook trigger
   %[1]s pipelines templates [<id>] [--out FILE] [--create APP [--name N]] [flags]   list the starter pipelines, print one, write it to a file, or save it on an app
   %[1]s pipelines fixes <app> <run-id> [--apply KIND --job J [--rerun]] [flags]   known-error fixes for a failed run, or apply an automatic one
+  %[1]s pipelines fix-request <app> <run-id> [--show] [flags]   assemble the failing step log tail, definition and commit for an agent
   %[1]s pipelines insights <app> <pipeline> [flags]        per-job failure rate, p50 time, flaky jobs, and the latest run's timing diff
   %[1]s pipelines tests <app> <pipeline> [--flaky | --new-failures | --test ID] [--ref R] [--job KEY] [--search S] [--limit N] [--offset N] [flags]   per test history, flaky tests and new failures
   %[1]s pipelines oidc [flags]                             whether pipeline jobs can mint OIDC tokens, and the JWKS URL to wire to a cloud provider
@@ -124,6 +125,8 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runPipelinesTemplates(prog, rest, stdout, stderr, lookupEnv)
 	case "fixes":
 		return runPipelinesFixes(prog, rest, stdout, stderr, lookupEnv)
+	case "fix-request":
+		return runPipelinesFixRequest(prog, rest, stdout, stderr, lookupEnv)
 	case "insights":
 		return runPipelinesInsights(prog, rest, stdout, stderr, lookupEnv)
 	case "tests":

@@ -48,6 +48,8 @@ func (rt *Router) registerPipelineRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/pipelines/templates/{id}", rt.requireAbility(AbilityRead, rt.handleGetPipelineTemplate))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipeline-runs/{id}/fixes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPipelineRunFixes))
 	mux.HandleFunc("POST /api/v1/apps/{name}/pipeline-runs/{id}/fixes/apply", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleApplyPipelineRunFix))
+	mux.HandleFunc("GET /api/v1/apps/{name}/pipeline-runs/{id}/fix-request", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPipelineRunFixRequest))
+	mux.HandleFunc("POST /api/v1/apps/{name}/pipeline-runs/{id}/fix-request", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleProposePipelineRunFix))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipelines/{pname}/insights", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePipelineInsights))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipelines/{pname}/tests", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPipelineTests))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipelines/{pname}/tests/{tid}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPipelineTest))

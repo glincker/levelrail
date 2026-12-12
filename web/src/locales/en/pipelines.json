@@ -156,7 +156,12 @@
     },
     "applied": "Pipeline updated.",
     "startedRun": "New run started.",
-    "job": "Job {{job}}"
+    "job": "Job {{job}}",
+    "request": {
+      "button": "Prepare fix request",
+      "copied": "Fix request copied. Hand it to your agent.",
+      "copyFailed": "The fix request is ready but could not be copied."
+    }
   },
   "insights": {
     "title": "Reliability and timing",

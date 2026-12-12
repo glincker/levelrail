@@ -498,6 +498,8 @@ type DeployApprovalResource struct {
 	DecidedAt         string `json:"decided_at,omitempty"`
 	ApprovalsRequired int    `json:"approvals_required,omitempty"`
 	ApprovalsReceived int    `json:"approvals_received,omitempty"`
+	// Vulnerabilities is why the vulnerability gate held a promote for review.
+	Vulnerabilities *PromoteVuln `json:"vulnerabilities,omitempty"`
 }
 
 // DeployApprovalListResult mirrors internal/api's
@@ -1469,6 +1471,7 @@ type PromoteVuln struct {
 	Fixable   int        `json:"fixable"`
 	Threshold string     `json:"threshold"`
 	Blocked   bool       `json:"blocked"`
+	Held      bool       `json:"held,omitempty"`
 	Reason    string     `json:"reason,omitempty"`
 }
 

@@ -111,7 +111,8 @@
     "override": "Promover antes del tiempo mínimo (queda auditado)"
   },
   "promoteVuln": {
-    "summary": "Último análisis: {{critical}} críticas, {{high}} altas, {{medium}} medias, {{low}} bajas."
+    "summary": "Último análisis: {{critical}} críticas, {{high}} altas, {{medium}} medias, {{low}} bajas.",
+    "held": "En espera de revisión: la barrera de vulnerabilidades envía esta promoción a quienes aprueban."
   },
   "compare": {
     "title": "Comparar entornos",

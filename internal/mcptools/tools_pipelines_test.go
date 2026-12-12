@@ -32,6 +32,8 @@ func TestPipelineTools(t *testing.T) {
 				{ID: 1, Job: "test", Step: 0, Line: "checkout"},
 				{ID: 2, Job: "test", Step: 1, Line: "FAIL TestX"},
 			})
+		case "/api/v1/apps/web/pipeline-runs/r1/fix-request":
+			_ = json.NewEncoder(w).Encode(apiclient.PipelineFixRequest{RunID: "r1", Job: "test", LogTail: []string{"FAIL TestX"}})
 		default:
 			t.Errorf("unexpected %s %q", r.Method, r.URL.Path)
 		}
@@ -55,6 +57,9 @@ func TestPipelineTools(t *testing.T) {
 	decodeStructured(t, res, &ex)
 	if ex.FailedJob != "test" || ex.FailedStep != "go test" || ex.ExitCode == nil || *ex.ExitCode != 2 {
 		t.Fatalf("explanation = %+v", ex)
+	}
+	if fr, ok := ex.FixRequest.(map[string]any); !ok || fr["run_id"] != "r1" {
+		t.Errorf("fix request = %v, want the stored request", ex.FixRequest)
 	}
 	if len(ex.LogTail) != 1 || ex.LogTail[0] != "FAIL TestX" {
 		t.Errorf("log tail = %v, want only the failed step's lines", ex.LogTail)

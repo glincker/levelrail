@@ -19,7 +19,9 @@ type promoteVuln struct {
 	Fixable   int                `json:"fixable"`
 	Threshold string             `json:"threshold"`
 	Blocked   bool               `json:"blocked"`
-	Reason    string             `json:"reason,omitempty"`
+	// Held is set instead of Blocked when the gate action is hold: the promote goes to the approvers.
+	Held   bool   `json:"held,omitempty"`
+	Reason string `json:"reason,omitempty"`
 }
 
 // promoteVulnAtOrAbove counts findings at or above threshold; unknown severity only counts for "low".
@@ -67,6 +69,17 @@ func (rt *Router) promoteVulnReport(ctx context.Context, source, image string, p
 	return nil
 }
 
+// approvalVulnReport is the gate's view of a pending promote approval, only when the gate holds it.
+func (rt *Router) approvalVulnReport(ctx context.Context, a store.DeployApproval) *promoteVuln {
+	if a.Action != store.DeployApprovalActionPromote || a.Status != store.DeployApprovalStatusPending || a.SourceServiceName == "" {
+		return nil
+	}
+	if v := rt.promoteVulnReport(ctx, a.SourceServiceName, a.Image, true); v != nil && v.Held {
+		return v
+	}
+	return nil
+}
+
 func (rt *Router) evaluatePromoteVuln(ctx context.Context, scan *supplychain.ScanSummary, protected bool) *promoteVuln {
 	threshold := "off"
 	if rt.runtimeSettings != nil {
@@ -77,7 +90,11 @@ func (rt *Router) evaluatePromoteVuln(ctx context.Context, scan *supplychain.Sca
 		return out
 	}
 	if n := promoteVulnAtOrAbove(scan.Counts, threshold); n > 0 {
-		out.Blocked = true
+		if rt.runtimeSettings != nil && rt.runtimeSettings.String(ctx, runtimesettings.KeyPromoteVulnGateAction) == "hold" {
+			out.Held = true
+		} else {
+			out.Blocked = true
+		}
 		out.Reason = fmt.Sprintf("image has %d findings at or above %s (%d critical, %d high), the vulnerability gate for protected environments", n, threshold, scan.Counts.Critical, scan.Counts.High)
 	}
 	return out

@@ -156,7 +156,12 @@
     },
     "applied": "流水线已更新。",
     "startedRun": "新的运行已开始。",
-    "job": "作业 {{job}}"
+    "job": "作业 {{job}}",
+    "request": {
+      "button": "准备修复请求",
+      "copied": "修复请求已复制，请交给你的智能体。",
+      "copyFailed": "修复请求已生成，但无法复制。"
+    }
   },
   "insights": {
     "title": "可靠性与耗时",

@@ -156,7 +156,12 @@
     },
     "applied": "Pipeline mis à jour.",
     "startedRun": "Nouvelle exécution démarrée.",
-    "job": "Job {{job}}"
+    "job": "Job {{job}}",
+    "request": {
+      "button": "Préparer la demande de correctif",
+      "copied": "Demande copiée. Transmettez-la à votre agent.",
+      "copyFailed": "La demande est prête mais n'a pas pu être copiée."
+    }
   },
   "insights": {
     "title": "Fiabilité et durées",

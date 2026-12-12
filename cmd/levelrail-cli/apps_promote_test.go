@@ -218,3 +218,10 @@ func TestRun_AppsPromote_PreviewShowsVulnerabilities(t *testing.T) {
 		t.Errorf("stdout = %q, want the severity counts and the gate hint", stdout)
 	}
 }
+
+func TestPromoteVulnLine_Held(t *testing.T) {
+	line := promoteVulnLine(apiclient.PromoteVuln{Counts: apiclient.VulnCounts{Critical: 1}, Threshold: "critical", Held: true})
+	if !strings.Contains(line, "held for the approvers") || strings.Contains(line, "--force") {
+		t.Errorf("line = %q, want the hold wording and no force hint", line)
+	}
+}

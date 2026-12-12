@@ -31,15 +31,16 @@ Exit codes depend on the output format:
 
 ```bash
 levelrail-cli doctor --fix
-levelrail-cli doctor --fix --yes
+levelrail-cli doctor --fix --apply
+levelrail-cli doctor --fix --apply --yes
 ```
 
-`--fix` builds a plan from the failing and warning checks that offer an automatic fix. It prints the plan and asks `Apply N fix(es)? [y/N]`. `--yes` applies without asking.
+`--fix` builds a plan from the failing and warning checks that offer an automatic fix and prints it. It is a dry run: nothing is changed. `--fix --apply` runs the plan, printing each action and its result, and asks `Apply N fix(es)? [y/N]` first. `--yes` skips the question. The JSON output carries `dry_run`, `plan`, `applied` and `skipped`. The command exits non-zero when an apply step fails.
 
 - Only fixes that are automatic and marked `safe` are applied.
 - Any other fix is listed as skipped with the reason. A fix with a higher risk is applied on purpose with `levelrail-cli fixes apply <fix-id>`, which can also take `--param k=v`.
 - A fix the server reports as rate limited or demoted is skipped with the server's reason.
-- Without a terminal, `--fix` refuses to run unless you pass `--yes`.
+- Without a terminal, `--fix --apply` refuses to run unless you pass `--yes`.
 - After applying, the report runs again and the result is printed.
 
 `--fix` needs a control plane. With none configured, it stops with an error.

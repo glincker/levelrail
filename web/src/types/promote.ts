@@ -47,6 +47,7 @@ export interface PromoteVuln {
   fixable: number
   threshold: string
   blocked: boolean
+  held?: boolean
   reason?: string
 }
 

@@ -395,7 +395,7 @@ var Tree = map[string]*Node{
 		"package-registries": {Subs: map[string]*Node{"list": nil, "add": nil, "test": nil, "delete": nil}},
 	}},
 	"flags":        {Subs: map[string]*Node{"create": nil, "list": nil, "get": nil, "set": nil, "delete": nil}},
-	"pipelines":    {Subs: map[string]*Node{"get": nil, "list": nil, "validate": nil, "import": nil, "cache-volumes": nil, "save": nil, "delete": nil, "run": nil, "runs": nil, "logs": nil, "cancel": nil, "approve": nil, "sync": nil, "artifacts": nil, "cache": nil, "triggers": nil, "templates": nil, "fixes": nil, "insights": nil, "tests": nil, "oidc": nil, "checks": nil, "run-local": nil, "project": {Subs: map[string]*Node{"list": nil, "apply": nil, "delete": nil}}}},
+	"pipelines":    {Subs: map[string]*Node{"get": nil, "list": nil, "validate": nil, "import": nil, "cache-volumes": nil, "save": nil, "delete": nil, "run": nil, "runs": nil, "logs": nil, "cancel": nil, "approve": nil, "sync": nil, "artifacts": nil, "cache": nil, "triggers": nil, "templates": nil, "fixes": nil, "fix-request": nil, "insights": nil, "tests": nil, "oidc": nil, "checks": nil, "run-local": nil, "project": {Subs: map[string]*Node{"list": nil, "apply": nil, "delete": nil}}}},
 	"preview":      {Subs: map[string]*Node{"history": nil, "image": nil, "status": nil, "enable": nil, "disable": nil, "capture": nil, "prune": nil}},
 	"environments": {Subs: map[string]*Node{"list": nil, "create": nil, "update": nil, "delete": nil, "promote": nil, "set-default": nil, "builders": {Subs: map[string]*Node{"get": nil, "set": nil}}, "defaults": {Subs: map[string]*Node{"show": nil, "set": nil, "clear": nil}}}},
 	"hub":          nil,

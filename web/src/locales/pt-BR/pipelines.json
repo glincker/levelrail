@@ -156,7 +156,12 @@
     },
     "applied": "Pipeline atualizado.",
     "startedRun": "Nova execução iniciada.",
-    "job": "Job {{job}}"
+    "job": "Job {{job}}",
+    "request": {
+      "button": "Preparar pedido de correção",
+      "copied": "Pedido copiado. Entregue ao seu agente.",
+      "copyFailed": "O pedido está pronto, mas não foi possível copiá-lo."
+    }
   },
   "insights": {
     "title": "Confiabilidade e tempo",

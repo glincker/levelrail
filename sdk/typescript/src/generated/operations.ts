@@ -546,6 +546,8 @@ export const operations = {
   handleListPipelineRunArtifacts: ["GET","/api/v1/apps/{name}/pipeline-runs/{id}/artifacts",0,0],
   handleDownloadPipelineArtifact: ["GET","/api/v1/apps/{name}/pipeline-runs/{id}/artifacts/{aid}/download",0,0],
   handleCancelPipelineRun: ["POST","/api/v1/apps/{name}/pipeline-runs/{id}/cancel",1,0],
+  handleGetPipelineRunFixRequest: ["GET","/api/v1/apps/{name}/pipeline-runs/{id}/fix-request",0,0],
+  handleProposePipelineRunFix: ["POST","/api/v1/apps/{name}/pipeline-runs/{id}/fix-request",1,0],
   handleListPipelineRunFixes: ["GET","/api/v1/apps/{name}/pipeline-runs/{id}/fixes",0,0],
   handleApplyPipelineRunFix: ["POST","/api/v1/apps/{name}/pipeline-runs/{id}/fixes/apply",1,0],
   handleDecidePipelineRunHold: ["POST","/api/v1/apps/{name}/pipeline-runs/{id}/hold",1,0],

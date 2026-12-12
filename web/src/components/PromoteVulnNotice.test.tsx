@@ -33,4 +33,21 @@ describe('PromoteVulnNotice', () => {
       screen.getByText('Latest scan: 2 critical, 1 high, 0 medium, 4 low.'),
     ).toBeInTheDocument()
   })
+
+  it('adds the hold sentence when the gate held the promote', () => {
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <PromoteVulnNotice
+          vuln={{
+            counts: { critical: 1, high: 0, medium: 0, low: 0, unknown: 0 },
+            fixable: 0,
+            threshold: 'critical',
+            blocked: false,
+            held: true,
+          }}
+        />
+      </I18nextProvider>,
+    )
+    expect(screen.getByText(/Held for review/)).toBeInTheDocument()
+  })
 })

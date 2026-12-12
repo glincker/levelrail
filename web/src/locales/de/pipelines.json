@@ -156,7 +156,12 @@
     },
     "applied": "Pipeline aktualisiert.",
     "startedRun": "Neuer Lauf gestartet.",
-    "job": "Job {{job}}"
+    "job": "Job {{job}}",
+    "request": {
+      "button": "Fehleranfrage vorbereiten",
+      "copied": "Fix-Anfrage kopiert. Übergib sie deinem Agenten.",
+      "copyFailed": "Die Fix-Anfrage ist bereit, konnte aber nicht kopiert werden."
+    }
   },
   "insights": {
     "title": "Zuverlässigkeit und Zeiten",

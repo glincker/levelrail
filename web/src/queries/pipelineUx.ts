@@ -157,3 +157,23 @@ export function usePipelineInsights(app: string, name: string) {
       ),
   })
 }
+
+export interface PipelineFixRequest {
+  run_id: string
+  job?: string
+  step?: string
+  log_tail: string[]
+  definition: string
+  known_fixes: PipelineFix[]
+}
+
+export function useProposePipelineFix(app: string, runId: string) {
+  return useMutation({
+    mutationFn: () =>
+      requestJson<PipelineFixRequest>(
+        `${base(app)}/pipeline-runs/${encodeURIComponent(runId)}/fix-request`,
+        'prepare pipeline fix request',
+        { method: 'POST' },
+      ),
+  })
+}

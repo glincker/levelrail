@@ -42,8 +42,112 @@ func seedScannedPromotion(t *testing.T, protected bool) (*Router, *http.Cookie) 
 
 func setPromoteVulnGate(t *testing.T, rt *Router, value string) {
 	t.Helper()
-	if _, err := rt.runtimeSettings.Set(context.Background(), runtimesettings.KeyPromoteVulnGate, json.RawMessage(`"`+value+`"`), "test"); err != nil {
+	setPromoteVulnSetting(t, rt, runtimesettings.KeyPromoteVulnGate, value)
+}
+
+func setPromoteVulnSetting(t *testing.T, rt *Router, key, value string) {
+	t.Helper()
+	if _, err := rt.runtimeSettings.Set(context.Background(), key, json.RawMessage(`"`+value+`"`), "test"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// seedScannedBulk is the staging and production pair of the bulk promote tests with web-staging scanned.
+func seedScannedBulk(t *testing.T) (*Router, *http.Cookie) {
+	t.Helper()
+	rt, db, svc, _ := newSupplyChainTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	seedBulkPromoteFixture(t, db)
+	if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{ID: "dep_vuln", ServiceName: "web-staging", Image: "levelrail/web:2", Source: store.DeployAttemptSourceImage, Status: store.DeployAttemptStatusSucceeded, StartedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.AfterBuild(ctx, "web-staging", "dep_vuln", build.Attestations{SBOM: []byte(testSPDX), Provenance: []byte(`{}`)}); err != nil {
+		t.Fatal(err)
+	}
+	on := true
+	if _, err := svc.SaveSettings(ctx, "web-staging", supplychain.SettingsPatch{Enabled: &on}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.ScanNow(ctx, "web-staging", "dep_vuln"); err != nil {
+		t.Fatal(err)
+	}
+	return rt, cookie
+}
+
+func TestPromoteVulnGate_BulkBlocksUnlessForced(t *testing.T) {
+	rt, cookie := seedScannedBulk(t)
+	setPromoteVulnGate(t, rt, "critical")
+
+	var preview environmentPromotePreview
+	rec := scCall(t, rt, cookie, http.MethodGet, "/api/v1/projects/proj_1/environments/promote-preview?from=env_stg&to=env_prod", "")
+	if err := json.Unmarshal(rec.Body.Bytes(), &preview); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("preview status %d err %v body %s", rec.Code, err, rec.Body.String())
+	}
+	if len(preview.Apps) != 1 || preview.Apps[0].Vulnerabilities == nil || !preview.Apps[0].Vulnerabilities.Blocked {
+		t.Fatalf("preview apps = %+v, want the changed row reported as blocked", preview.Apps)
+	}
+
+	var res environmentPromoteResult
+	rec = scCall(t, rt, cookie, http.MethodPost, "/api/v1/projects/proj_1/environments/promote", `{"from":"env_stg","to":"env_prod","confirm":true}`)
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
+		t.Fatalf("decode %v body %s", err, rec.Body.String())
+	}
+	if res.Pending != 0 || len(res.Apps) != 1 || res.Apps[0].Status != bulkPromoteBlocked || !strings.Contains(res.Apps[0].Reason, "vulnerability gate") {
+		t.Fatalf("result = %+v, want the app blocked by the gate and nothing pending", res)
+	}
+
+	res = environmentPromoteResult{}
+	rec = scCall(t, rt, cookie, http.MethodPost, "/api/v1/projects/proj_1/environments/promote", `{"from":"env_stg","to":"env_prod","confirm":true,"force":true}`)
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || res.Pending != 1 {
+		t.Fatalf("forced result = %+v err %v body %s, want one pending approval", res, err, rec.Body.String())
+	}
+}
+
+func TestPromoteVulnGate_HoldGoesToApprovers(t *testing.T) {
+	rt, cookie := seedScannedBulk(t)
+	setPromoteVulnGate(t, rt, "critical")
+	setPromoteVulnSetting(t, rt, runtimesettings.KeyPromoteVulnGateAction, "hold")
+
+	var preview environmentPromotePreview
+	rec := scCall(t, rt, cookie, http.MethodGet, "/api/v1/projects/proj_1/environments/promote-preview?from=env_stg&to=env_prod", "")
+	if err := json.Unmarshal(rec.Body.Bytes(), &preview); err != nil || len(preview.Apps) != 1 {
+		t.Fatalf("preview err %v body %s", err, rec.Body.String())
+	}
+	if v := preview.Apps[0].Vulnerabilities; v == nil || !v.Held || v.Blocked {
+		t.Fatalf("preview vulnerabilities = %+v, want held and not blocked", v)
+	}
+
+	var res environmentPromoteResult
+	rec = scCall(t, rt, cookie, http.MethodPost, "/api/v1/projects/proj_1/environments/promote", `{"from":"env_stg","to":"env_prod","confirm":true}`)
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || res.Pending != 1 {
+		t.Fatalf("hold result = %+v err %v body %s, want one pending approval without force", res, err, rec.Body.String())
+	}
+
+	var list struct {
+		Approvals []deployApprovalResource `json:"approvals"`
+	}
+	rec = scCall(t, rt, cookie, http.MethodGet, "/api/v1/deploy-approvals?status=pending", "")
+	if err := json.Unmarshal(rec.Body.Bytes(), &list); err != nil || len(list.Approvals) != 1 {
+		t.Fatalf("approvals err %v body %s", err, rec.Body.String())
+	}
+	if v := list.Approvals[0].Vulnerabilities; v == nil || !v.Held || v.Counts.Critical != 1 {
+		t.Fatalf("approval vulnerabilities = %+v, want the held findings next to the request", v)
+	}
+}
+
+func TestPromoteVulnGate_HoldSinglePromoteIsNotARefusal(t *testing.T) {
+	rt, cookie := seedScannedPromotion(t, true)
+	setPromoteVulnGate(t, rt, "high")
+	setPromoteVulnSetting(t, rt, runtimesettings.KeyPromoteVulnGateAction, "hold")
+
+	var got promotePreviewResource
+	rec := scCall(t, rt, cookie, http.MethodGet, "/api/v1/apps/web-staging/promote/preview?to=env_prod", "")
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || got.Vulnerabilities == nil || !got.Vulnerabilities.Held || len(got.Blockers) != 0 {
+		t.Fatalf("preview = %+v blockers %v err %v, want held and no blocker", got.Vulnerabilities, got.Blockers, err)
+	}
+	if rec := scCall(t, rt, cookie, http.MethodPost, "/api/v1/apps/web-staging/promote", `{"to":"env_prod","confirm":true}`); rec.Code != http.StatusAccepted {
+		t.Fatalf("status %d body %s, want 202 pending approval", rec.Code, rec.Body.String())
 	}
 }
 

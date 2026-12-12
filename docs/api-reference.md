@@ -661,6 +661,8 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/builds/{id}/retry | AbilityDeploy | handleRetryBuild |
 | GET | /api/v1/apps/{name}/pipeline-runs/{id}/fixes | AbilityRead | handleListPipelineRunFixes |
 | POST | /api/v1/apps/{name}/pipeline-runs/{id}/fixes/apply | AbilityDeploy | handleApplyPipelineRunFix |
+| GET | /api/v1/apps/{name}/pipeline-runs/{id}/fix-request | AbilityRead | handleGetPipelineRunFixRequest |
+| POST | /api/v1/apps/{name}/pipeline-runs/{id}/fix-request | AbilityDeploy | handleProposePipelineRunFix |
 | GET | /api/v1/apps/{name}/pipelines/{pname}/insights | AbilityRead | handlePipelineInsights |
 | GET | /api/v1/apps/{name}/build-speed | AbilityRead | handleBuildSpeed |
 | GET | /api/v1/apps/{name}/ci/workflow | AbilityRead | handleGetCIWorkflow |

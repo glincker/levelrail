@@ -109,6 +109,31 @@ func runPipelinesFixes(prog string, args []string, stdout, stderr io.Writer, loo
 	})
 }
 
+func runPipelinesFixRequest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	c := newPipelineCmd(prog, "pipelines fix-request", "print the fix request as JSON", stdout, stderr)
+	show := c.fs.Bool("show", false, "print the stored request without proposing a new one")
+	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)
+	if !ok {
+		return code
+	}
+	var (
+		req apiclient.PipelineFixRequest
+		err error
+	)
+	if *show {
+		req, err = client.GetPipelineRunFixRequest(context.Background(), pos[0], pos[1])
+	} else {
+		req, err = client.ProposePipelineRunFix(context.Background(), pos[0], pos[1])
+	}
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("fix request for run %q: %w", pos[1], err))
+	}
+	return c.write(of, req, func() {
+		_, _ = fmt.Fprintf(stdout, "run %s (#%d) of %s failed at job %s step %s, commit %s\n", req.RunID, req.Number, req.Pipeline, req.Job, req.Step, req.CommitSHA)
+		_, _ = fmt.Fprintf(stdout, "%d log lines, %d known fixes; use --json to hand the request to an agent\n", len(req.LogTail), len(req.Known))
+	})
+}
+
 func runPipelinesInsights(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	c := newPipelineCmd(prog, "pipelines insights", "print the insights as JSON", stdout, stderr)
 	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)

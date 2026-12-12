@@ -38,7 +38,7 @@ func ex(id, plain, why, next, fixID string, kind Kind) Explanation {
 
 const (
 	nextFixButton = "Press Fix on this check in Doctor. "
-	nextCLIFix    = "From a terminal, levelrail-cli doctor --fix does the same."
+	nextCLIFix    = "From a terminal, levelrail-cli doctor --fix --apply does the same."
 )
 
 var explainTable = buildExplainTable()

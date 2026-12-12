@@ -111,7 +111,8 @@
     "override": "Promouvoir avant la durée minimale (journalisé)"
   },
   "promoteVuln": {
-    "summary": "Dernière analyse : {{critical}} critiques, {{high}} élevées, {{medium}} moyennes, {{low}} faibles."
+    "summary": "Dernière analyse : {{critical}} critiques, {{high}} élevées, {{medium}} moyennes, {{low}} faibles.",
+    "held": "En attente de revue : la barrière de vulnérabilités envoie cette promotion aux approbateurs."
   },
   "compare": {
     "title": "Comparer les environnements",

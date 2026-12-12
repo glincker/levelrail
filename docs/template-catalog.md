@@ -25,13 +25,13 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (673 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (674 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
 | [AI](#ai) | 53 |
 | [Analytics](#analytics) | 10 |
-| [Applications](#applications) | 46 |
+| [Applications](#applications) | 47 |
 | [Automation](#automation) | 13 |
 | [Communication](#communication) | 33 |
 | [Dashboard](#dashboard) | 9 |
@@ -147,6 +147,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (673 en
 | [HortusFox](https://github.com/danielbrendel/hortusfox-web) | A collaborative plant management app for home gardens and plant collections. | `hortusfox` |  |
 | [Huginn](https://github.com/huginn/huginn/wiki) | A tool that builds agents which watch the web and act for you, such as tracking a page, filtering a feed or sending an email when something changes. This image bundles its own MySQL, so it is one container. | `huginn` |  |
 | [Joomla](https://docs.joomla.org) | A long-established CMS with a large extension ecosystem for business sites, portals, and communities. | `joomla` |  |
+| [Keila](https://www.keila.io/docs) | A newsletter tool for subscriber lists, campaigns and signup forms, with a visual editor and a PostgreSQL backend. The first admin is created from the email and password you set at deploy time, and open sign-up is off. Add your SMTP server details to send mail. | `keila` |  |
 | [Kutt](https://docs.kutt.it/) | A modern URL shortener with custom domains, link analytics and an API, backed by Postgres and Redis. | `kutt` |  |
 | [LinkStack](https://docs.linkstack.org/) | A self hosted link in bio page builder with a web setup wizard and a data volume. Finish the setup on first visit, because the first visitor creates the admin account. | `linkstack` |  |
 | [Lowcoder](https://docs.lowcoder.cloud) | An open-source low-code platform for building internal apps, dashboards, and workflows with drag-and-drop. | `lowcoder` |  |

@@ -7,7 +7,8 @@ Doctor: health checks for this machine and the control plane.
   {prog} doctor --local         local checks only, never contact a control plane
   {prog} doctor disk            read-only disk usage and a suggested cleanup it never runs
   {prog} doctor explain <id>    what one check means and how to fix it
-  {prog} doctor --fix           apply safe fixes after showing the plan
+  {prog} doctor --fix           show the plan of safe fixes, change nothing
+  {prog} doctor --fix --apply   apply the plan
   {prog} doctor --bundle        write a redacted support zip for a bug report
 
 Exit code is 0 when every check is ok or warn, 1 when any check fails.

@@ -144,7 +144,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 194 not checked** of 673 templates.
+Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 674 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -401,6 +401,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 194 not checked** of 
 | `karakeep` | yes | linux/amd64, linux/arm64 |
 | `karma` | not checked | - |
 | `kavita` | yes | linux/amd64, linux/arm, linux/arm64 |
+| `keila` | not checked | - |
 | `kellnr` | not checked | - |
 | `kener` | not checked | - |
 | `kestra` | not checked | - |

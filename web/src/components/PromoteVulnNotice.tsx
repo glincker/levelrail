@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { PromoteVuln } from '../types/promote'
 
-// Severity counts of the image's latest scan; a refusal shows as a blocker with the force box.
+// Severity counts of the image's latest scan; a refusal shows as a blocker with the force box, a hold as one more sentence.
 export function PromoteVulnNotice({ vuln }: { vuln: PromoteVuln }) {
   const { t } = useTranslation('environments')
   return (
@@ -12,6 +12,7 @@ export function PromoteVulnNotice({ vuln }: { vuln: PromoteVuln }) {
         medium: vuln.counts.medium,
         low: vuln.counts.low,
       })}
+      {vuln.held ? ` ${t('promoteVuln.held')}` : ''}
     </p>
   )
 }

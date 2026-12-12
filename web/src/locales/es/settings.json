@@ -1053,6 +1053,13 @@
       "revokedOthers_other": "Se cerraron {{count}} otras sesiones",
       "revoking": "Cerrando sesión...",
       "signedInAt": "Inicio de sesión",
+      "deviceClass": {
+        "desktop": "Escritorio",
+        "tablet": "Tableta",
+        "mobile": "Móvil",
+        "cli": "CLI",
+        "api": "API"
+      },
       "title": "Sesiones activas y dispositivos de confianza",
       "tone": {
         "idle": "Inactiva",

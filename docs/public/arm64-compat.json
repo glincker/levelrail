@@ -2,14 +2,14 @@
   "generated_at": "2026-12-10T03:16:46Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 673,
-    "images": 721,
+    "templates": 674,
+    "images": 722,
     "arm64_yes": 411,
     "arm64_no": 15,
-    "arm64_unknown": 247,
+    "arm64_unknown": 248,
     "image_arm64_yes": 453,
     "image_arm64_no": 15,
-    "image_arm64_unknown": 253
+    "image_arm64_unknown": 254
   },
   "templates": [
     {
@@ -5717,6 +5717,36 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "keila",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "pentacent/keila:0.40.2",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "postgres:16-alpine",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/riscv64",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "manifest",
+          "checked_at": "2026-12-10T03:16:46Z"
         }
       ]
     },

@@ -207,7 +207,7 @@ func TestRun_Doctor_FixAppliesOnlySafeAutoFixes(t *testing.T) {
 	defer srv.Close()
 
 	var stdout, stderr bytes.Buffer
-	got := run("levelrail-cli-test", []string{"doctor", "--fix", "--yes", "--output", "json", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	got := run("levelrail-cli-test", []string{"doctor", "--fix", "--apply", "--yes", "--output", "json", "--api-url", srv.URL}, &stdout, &stderr, envMap())
 	if got != exitOK {
 		t.Fatalf("exit = %d, stderr=%q", got, stderr.String())
 	}
@@ -226,15 +226,60 @@ func TestRun_Doctor_FixAppliesOnlySafeAutoFixes(t *testing.T) {
 	}
 }
 
+func TestRun_Doctor_FixIsDryRunByDefault(t *testing.T) {
+	for _, extra := range [][]string{{}, {"--yes"}} {
+		fs := &doctorFixServer{}
+		srv := httptest.NewServer(http.HandlerFunc(fs.handler))
+		var stdout, stderr bytes.Buffer
+		args := append([]string{"doctor", "--fix", "--output", "json", "--api-url", srv.URL}, extra...)
+		got := run("levelrail-cli-test", args, &stdout, &stderr, envMap())
+		srv.Close()
+		if got != exitOK {
+			t.Fatalf("exit = %d, stderr=%q", got, stderr.String())
+		}
+		if len(fs.applied) != 0 {
+			t.Fatalf("--fix %v applied %v without --apply", extra, fs.applied)
+		}
+		var out doctorOutput
+		if err := json.Unmarshal(stdout.Bytes(), &out); err != nil {
+			t.Fatalf("decode: %v: %s", err, stdout.String())
+		}
+		if !out.DryRun || len(out.Plan) != 1 || out.Plan[0].ID != "disk.reclaim" || len(out.Applied) != 0 {
+			t.Errorf("dry_run=%v plan=%d applied=%d", out.DryRun, len(out.Plan), len(out.Applied))
+		}
+		if !strings.Contains(stderr.String(), "nothing was changed") {
+			t.Errorf("stderr lacks the dry run notice: %q", stderr.String())
+		}
+	}
+}
+
+func TestRun_Doctor_FixApplyFailureExitsNonZero(t *testing.T) {
+	fs := &doctorFixServer{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/apply") {
+			http.Error(w, `{"error":"boom"}`, http.StatusInternalServerError)
+			return
+		}
+		fs.handler(w, r)
+	}))
+	defer srv.Close()
+
+	var stdout, stderr bytes.Buffer
+	got := run("levelrail-cli-test", []string{"doctor", "--fix", "--apply", "--yes", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if got == exitOK {
+		t.Fatalf("a failed apply step exited 0")
+	}
+}
+
 func TestRun_Doctor_FixWithoutYesNeedsTerminal(t *testing.T) {
 	fs := &doctorFixServer{}
 	srv := httptest.NewServer(http.HandlerFunc(fs.handler))
 	defer srv.Close()
 
 	var stdout, stderr bytes.Buffer
-	got := run("levelrail-cli-test", []string{"doctor", "--fix", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	got := run("levelrail-cli-test", []string{"doctor", "--fix", "--apply", "--api-url", srv.URL}, &stdout, &stderr, envMap())
 	if got == exitOK {
-		t.Fatalf("--fix without --yes on a non-terminal exited 0")
+		t.Fatalf("--fix --apply without --yes on a non-terminal exited 0")
 	}
 	if len(fs.applied) != 0 {
 		t.Errorf("applied %v without confirmation", fs.applied)

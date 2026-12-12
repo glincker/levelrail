@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2837 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2839 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -449,6 +449,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/artifacts", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListPipelineRunArtifacts", Description: "Handles GET .../pipeline-runs/{id}/artifacts."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/artifacts/{aid}/download", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDownloadPipelineArtifact", Description: "Handles GET .../artifacts/{aid}/download."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/cancel", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCancelPipelineRun", Description: "Handles POST .../pipeline-runs/{id}/cancel."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/fix-request", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetPipelineRunFixRequest", Description: "Handles GET .../pipeline-runs/{id}/fix-request."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/fix-request", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleProposePipelineRunFix", Description: "Handles POST .../pipeline-runs/{id}/fix-request: it assembles and stores the fix request of a failed run for an agent to use."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/fixes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListPipelineRunFixes", Description: "Handles GET .../pipeline-runs/{id}/fixes: typed suggestions for each failed job, matched from known error patterns."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/fixes/apply", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleApplyPipelineRunFix", Description: "Handles POST .../pipeline-runs/{id}/fixes/apply."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/hold", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDecidePipelineRunHold", Description: "Handles POST .../pipeline-runs/{id}/hold: an approver releases or rejects a run held for approval, such as a pull request from a fork."},

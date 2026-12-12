@@ -795,6 +795,7 @@
               "self-host/hortusfox",
               "self-host/huginn",
               "self-host/joomla",
+              "self-host/keila",
               "self-host/kutt",
               "self-host/linkstack",
               "self-host/lowcoder",

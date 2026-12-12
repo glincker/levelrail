@@ -1,0 +1,71 @@
+id: keila
+name: Keila
+description: A newsletter tool for subscriber lists, campaigns and signup forms, with a visual editor and a PostgreSQL backend. The first admin is created from the email and password you set at deploy time, and open sign-up is off. Add your SMTP server details to send mail.
+icon: envelope
+category: Applications
+documentation_url: https://www.keila.io/docs
+source_repo: https://github.com/pentacent/keila
+license: AGPL-3.0
+license_class: network-copyleft
+license_url: https://github.com/pentacent/keila/blob/main/LICENSE.md
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Sign in with the admin email and password you set at deploy time.
+  - Open Settings and check the SMTP values before sending a campaign.
+env:
+  - key: SECRET_KEY_BASE
+    label: Secret key
+    description: Signs sessions and tokens. Changing it signs every user out.
+    generate: hex
+    length: 64
+    secret: true
+  - key: DB_PASSWORD
+    label: Database password
+    description: Password for the bundled PostgreSQL database.
+    generate: password
+    length: 32
+    secret: true
+  - key: ADMIN_EMAIL
+    label: Admin email
+    description: Email address of the first admin account.
+    default: admin@example.com
+  - key: ADMIN_PASSWORD
+    label: Admin password
+    description: Password of the first admin account. It only applies on the first start.
+    generate: password
+    length: 24
+    secret: true
+  - key: SMTP_HOST
+    label: SMTP host
+    description: Server Keila sends mail through. Mail fails until this points at a real server.
+    default: localhost
+  - key: SMTP_PORT
+    label: SMTP port
+    description: Port of the SMTP server.
+    default: "587"
+  - key: SMTP_FROM
+    label: Sender address
+    description: From address for system mail.
+    default: keila@example.com
+  - key: SMTP_USER
+    label: SMTP user
+    description: Login for the SMTP server, usually the sender address.
+    default: keila@example.com
+  - key: SMTP_PASSWORD
+    label: SMTP password
+    description: Password for the SMTP server.
+    generate: password
+    length: 24
+    secret: true
+domains:
+  - service: keila
+    port: 4000
+    description: Public address of Keila.
+healthcheck:
+  service: keila
+  port: 4000
+  path: /

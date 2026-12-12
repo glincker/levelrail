@@ -110,7 +110,8 @@
     "override": "在最短健康时间之前提升（会记入审计）"
   },
   "promoteVuln": {
-    "summary": "最近一次扫描：严重 {{critical}}，高 {{high}}，中 {{medium}}，低 {{low}}。"
+    "summary": "最近一次扫描：严重 {{critical}}，高 {{high}}，中 {{medium}}，低 {{low}}。",
+    "held": "待审核:漏洞门禁将此次晋升交给审批人。"
   },
   "compare": {
     "title": "比较环境",

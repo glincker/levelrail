@@ -96,3 +96,34 @@ func (c *Client) GetPipelineInsights(ctx context.Context, app, name string) (Pip
 	var out PipelineInsights
 	return out, c.do(ctx, http.MethodGet, pipelinePath(app, "pipelines", name, "insights"), nil, &out)
 }
+
+// PipelineFixRequest is the structured context assembled for a failed run:
+// the failing step's output tail, the definition and the commit.
+type PipelineFixRequest struct {
+	RunID      string        `json:"run_id"`
+	App        string        `json:"app"`
+	Pipeline   string        `json:"pipeline"`
+	Number     int           `json:"number"`
+	Ref        string        `json:"ref,omitempty"`
+	CommitSHA  string        `json:"commit_sha,omitempty"`
+	Job        string        `json:"job,omitempty"`
+	Step       string        `json:"step,omitempty"`
+	ExitCode   *int          `json:"exit_code,omitempty"`
+	Reason     string        `json:"reason,omitempty"`
+	LogTail    []string      `json:"log_tail"`
+	Definition string        `json:"definition"`
+	Known      []PipelineFix `json:"known_fixes"`
+	CreatedAt  string        `json:"created_at"`
+}
+
+// ProposePipelineRunFix calls POST .../pipeline-runs/{id}/fix-request.
+func (c *Client) ProposePipelineRunFix(ctx context.Context, app, runID string) (PipelineFixRequest, error) {
+	var out PipelineFixRequest
+	return out, c.do(ctx, http.MethodPost, pipelinePath(app, "pipeline-runs", runID, "fix-request"), nil, &out)
+}
+
+// GetPipelineRunFixRequest calls GET .../pipeline-runs/{id}/fix-request.
+func (c *Client) GetPipelineRunFixRequest(ctx context.Context, app, runID string) (PipelineFixRequest, error) {
+	var out PipelineFixRequest
+	return out, c.do(ctx, http.MethodGet, pipelinePath(app, "pipeline-runs", runID, "fix-request"), nil, &out)
+}

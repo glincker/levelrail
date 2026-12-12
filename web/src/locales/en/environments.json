@@ -111,7 +111,8 @@
     "override": "Promote before the minimum healthy time (audited)"
   },
   "promoteVuln": {
-    "summary": "Latest scan: {{critical}} critical, {{high}} high, {{medium}} medium, {{low}} low."
+    "summary": "Latest scan: {{critical}} critical, {{high}} high, {{medium}} medium, {{low}} low.",
+    "held": "Held for review: the vulnerability gate sends this promote to the approvers."
   },
   "compare": {
     "title": "Compare environments",

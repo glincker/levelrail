@@ -29,6 +29,7 @@ import { formatCostMicros, formatDuration } from '../lib/pipelineStatus'
 import { PipelineRunGraph } from './PipelineRunGraph'
 import { PipelineArtifactsPanel } from './PipelineArtifactsPanel'
 import { PipelineFailureSummary } from './PipelineFailureSummary'
+import { PipelineFixRequest } from './PipelineFixRequest'
 import { PipelineFixes } from './PipelineFixes'
 import { PipelineActionButton } from './PipelineActionButton'
 import { PipelineHoldGate } from './PipelineHoldGate'
@@ -286,6 +287,7 @@ export function PipelineRunDetail({
       ))}
       <PipelineFailureSummary run={run} onOpen={(key) => onPick(key)} />
       <PipelineFixes app={app} run={run} />
+      <PipelineFixRequest app={app} run={run} />
       {jobs.length > 0 ? (
         <PipelineRunGraph
           jobs={jobs}

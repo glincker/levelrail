@@ -111,7 +111,8 @@
     "override": "Promover antes do tempo mínimo (fica auditado)"
   },
   "promoteVuln": {
-    "summary": "Última varredura: {{critical}} críticas, {{high}} altas, {{medium}} médias, {{low}} baixas."
+    "summary": "Última varredura: {{critical}} críticas, {{high}} altas, {{medium}} médias, {{low}} baixas.",
+    "held": "Retido para revisão: o portão de vulnerabilidades envia esta promoção aos aprovadores."
   },
   "compare": {
     "title": "Comparar ambientes",

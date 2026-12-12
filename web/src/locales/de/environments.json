@@ -111,7 +111,8 @@
     "override": "Vor Ablauf der Mindestzeit promoten (wird protokolliert)"
   },
   "promoteVuln": {
-    "summary": "Letzter Scan: {{critical}} kritisch, {{high}} hoch, {{medium}} mittel, {{low}} niedrig."
+    "summary": "Letzter Scan: {{critical}} kritisch, {{high}} hoch, {{medium}} mittel, {{low}} niedrig.",
+    "held": "Zur Prüfung zurückgehalten: Das Schwachstellen-Gate gibt diese Promotion an die Freigebenden."
   },
   "compare": {
     "title": "Umgebungen vergleichen",

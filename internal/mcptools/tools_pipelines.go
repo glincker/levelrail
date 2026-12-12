@@ -38,6 +38,8 @@ type pipelineRunExplanation struct {
 	LogTail           []string                      `json:"log_tail,omitempty"`
 	WaitingOnApproval []apiclient.PipelineApproval  `json:"waiting_on_approval,omitempty"`
 	SkippedJobs       []string                      `json:"skipped_jobs,omitempty"`
+	// FixRequest is the stored fix request (an apiclient.PipelineFixRequest), typed any to keep the tool schema small.
+	FixRequest any `json:"fix_request,omitempty"`
 }
 
 func registerPipelineTools(server *mcp.Server, client *apiclient.Client) {
@@ -92,6 +94,12 @@ func explainPipelineRun(ctx context.Context, client *apiclient.Client, app strin
 		}
 		if ex.FailedStep == "" {
 			ex.FailedStepReason = j.Reason
+		}
+	}
+
+	if run.Status == "failed" {
+		if fr, err := client.GetPipelineRunFixRequest(ctx, app, run.ID); err == nil {
+			ex.FixRequest = fr
 		}
 	}
 

@@ -139,6 +139,9 @@ func promoteVulnLine(v apiclient.PromoteVuln) string {
 	if v.Blocked {
 		return line + fmt.Sprintf(", above the %s gate (use --force to promote anyway)", v.Threshold)
 	}
+	if v.Held {
+		return line + fmt.Sprintf(", above the %s gate (held for the approvers)", v.Threshold)
+	}
 	return line
 }
 

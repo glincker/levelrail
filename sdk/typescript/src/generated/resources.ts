@@ -735,6 +735,8 @@ export function createResources(op: Bind) {
       getPipeline: op("handleGetPipeline"),
       /** Get Pipeline Run Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id} */
       getPipelineRun: op("handleGetPipelineRun"),
+      /** Handles GET .../pipeline-runs/{id}/fix-request. Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id}/fix-request */
+      getPipelineRunFixRequest: op("handleGetPipelineRunFixRequest"),
       /** Handles GET .../pipeline-cache. Requires `read`. GET /api/v1/apps/{name}/pipeline-cache */
       getPipelineStepCache: op("handleGetPipelineStepCache"),
       /** Get Pipeline Sync Requires `read`. GET /api/v1/apps/{name}/pipeline-sync */
@@ -1051,6 +1053,8 @@ export function createResources(op: Bind) {
       promotePreview: op("handlePromotePreview"),
       /** Promote Split Requires `deploy`. POST /api/v1/apps/{name}/split/promote */
       promoteSplit: op("handlePromoteSplit"),
+      /** Handles POST .../pipeline-runs/{id}/fix-request: it assembles and stores the fix request of a failed run fo... Requires `deploy`. POST /api/v1/apps/{name}/pipeline-runs/{id}/fix-request */
+      proposePipelineRunFix: op("handleProposePipelineRunFix"),
       /** Prune Preview Requires `write`. POST /api/v1/apps/{name}/preview/prune */
       prunePreview: op("handlePrunePreview"),
       /** 404s identically for unknown apps and disabled badges, so probers cannot tell them apart. GET /api/v1/apps/{name}/badge.svg */
