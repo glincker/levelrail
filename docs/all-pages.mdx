@@ -33,6 +33,8 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Desktop runtime (managed VM)](/desktop-runtime): Run Levelrail in a private Linux VM on your Mac. Experimental, Apple silicon first. Apps run isolated from your files, with no host Docker install.
 - [Desktop app](/desktop-app): A small macOS and Windows app that watches your Levelrail servers from the tray and opens each dashboard in its own window. Built from the open repository, with unsigned CI builds.
 - [Getting started](/getting-started): Install Levelrail on a Linux server with one command, open the dashboard, deploy a template and a Git app, then add a domain with HTTPS in about ten minutes.
+- [First week checklist](/first-week): Seven things to set up in your first week with Levelrail before you rely on it: master key backup, HTTPS, a domain, secrets, a database with backups, an alert and a control plane backup.
+- [Concepts](/concepts): The words Levelrail uses, in one screen: control plane, node, app, deploy, template, domain, secret, environment and project, with how they fit together.
 - [Zero to HTTPS](/zero-to-https): From the install command to a trusted HTTPS address, first on a test address and then on your own domain, with what each failure means.
 - [One command quickstart](/quickstart-one-command): Deploy a project with `levelrail-cli up`, which infers the name, port and build, then keep every advanced flag when you need it.
 - [Deploy a Docker app to your own server](/tutorials/deploy-a-docker-app): Deploy a Docker image to your own Linux server with Levelrail, attach a custom domain, ship a second version, and roll back in one command. About 10 minutes.
@@ -364,6 +366,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 
 - [Working with AI agents](/agents): Connect an AI coding agent to your instance, scope its token, and give it the instructions it needs to deploy safely.
 - [Set up your coding agent](/coding-agents): MCP config and a paste-ready deploy prompt for Claude Code, Cursor, Codex, Gemini CLI, GitHub Copilot, Windsurf, Cline, Zed and Grok.
+- [Agent runtimes](/agent-runtimes): How the OpenClaw and Hermes Agent templates run private by default, what guardrails they carry, and how an agent gets a scoped Docker socket for its own sandbox containers.
 - [AI control](/ai-control): Set what AI agents and agent tokens may do on your instance, from off to admin, with a server-side limit by environment kind, plus pause and revoke controls.
 
 ### Templates and catalog
@@ -375,6 +378,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Template catalog](/template-catalog): Every service in Levelrail's one-click template catalog, grouped by category, generated straight from the Go source
 - [Deploy to Levelrail button](/deploy-button): Add a Deploy to Levelrail button to your project's README so readers can launch it on their own server, with every URL parameter, limits and copy-paste snippets
 - [Template status](/templates-status): Measured pass rate of the one-click template catalog from the local smoke run
+- [Run Adminer on Levelrail](/templates/adminer): Deploy Adminer from the template catalog: command, ports, required settings and when it was last proven.
+- [Run BookStack on Levelrail](/templates/bookstack): Deploy BookStack from the template catalog: command, ports, required settings and when it was last proven.
+- [Run Changedetection.io on Levelrail](/templates/changedetection): Deploy Changedetection.io from the template catalog: command, ports, required settings and when it was last proven.
 - [Catalog index](/catalog-index): The versioned JSON file that describes every template in the Levelrail catalog, used by the docs, the marketing site and a future catalog API.
 - [Add a template](/add-a-template): List your product or an open source app in the Levelrail template catalog with a pull request. Listing is free and the rules are the same for everyone.
 - [Arm64 compatibility](/arm-compatibility): Which one-click templates list a linux/arm64 image, for Raspberry Pi and Arm VMs, generated from the registry scan.
@@ -405,6 +411,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 
 - [AI assistant integration: levelrail-mcp](/ai-assistant): Run levelrail-mcp over stdio for a local client or over the network for a remote MCP assistant, and how to scope the API token it uses.
 - [MCP tools, token budget and write mode](/mcp): The levelrail-mcp tool listing, token budget, read-only diagnostic tools, confirm-gated write tools behind --allow-write, and the prompt injection threat model.
+- [MCP listings and client config](/mcp-listings): What is ready to list Levelrail's MCP server in agent registries and marketplaces, what needs an owner account, and how to print a ready config for your client.
 - [Connect an AI assistant safely](/mcp-safe-setup): Wire Claude or another MCP client to Levelrail with a read-only token by default, know what each scope allows, what is audited, and how to revoke access.
 - [MCP recipes](/mcp-recipes): Real conversations with an AI assistant connected to the MCP server, showing what you ask, which prompts and tools run, and what comes back.
 - [In-app AI assistant chat](/ai-assistant-chat): The in-app AI assistant with your own key for Anthropic, OpenAI compatible, Gemini or self-hosted models, behind the ai-chat experimental flag.

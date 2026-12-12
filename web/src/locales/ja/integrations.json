@@ -318,5 +318,13 @@
   },
   "logDrain": {
     "advanced": "詳細設定"
+  },
+  "agentListing": {
+    "title": "コーディングエージェントに追加",
+    "description": "MCPサーバーの設定をそのままコピーできます。トークンは環境変数への参照で、値は含まれません。",
+    "client": "クライアント",
+    "stdio": "ローカルサーバー (stdio)",
+    "http": "リモートエンドポイント (HTTP、mcp-http 機能が必要)",
+    "hint": "同じスニペットの出力: {{cli}} mcp print-config {{client}}"
   }
 }

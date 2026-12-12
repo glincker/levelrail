@@ -318,5 +318,13 @@
   },
   "logDrain": {
     "advanced": "高级"
+  },
+  "agentListing": {
+    "title": "添加到你的编码代理",
+    "description": "复制现成的 MCP 服务器配置。令牌是环境变量引用，不是具体值。",
+    "client": "客户端",
+    "stdio": "本地服务器 (stdio)",
+    "http": "远程端点 (HTTP，需要 mcp-http 功能)",
+    "hint": "用命令打印同一份配置: {{cli}} mcp print-config {{client}}"
   }
 }

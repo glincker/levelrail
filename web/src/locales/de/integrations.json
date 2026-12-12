@@ -323,5 +323,13 @@
   },
   "logDrain": {
     "advanced": "Erweitert"
+  },
+  "agentListing": {
+    "title": "Zum Coding-Agenten hinzufügen",
+    "description": "Kopiere eine fertige Konfiguration für den MCP-Server. Das Token ist ein Verweis auf eine Umgebungsvariable, nie ein Wert.",
+    "client": "Client",
+    "stdio": "Lokaler Server (stdio)",
+    "http": "Remote-Endpunkt (HTTP, braucht die Funktion mcp-http)",
+    "hint": "Dasselbe Snippet ausgeben: {{cli}} mcp print-config {{client}}"
   }
 }

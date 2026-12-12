@@ -1,0 +1,72 @@
+---
+title: "Self-host Hermes Agent with Docker"
+sidebarTitle: "Hermes Agent"
+description: "A self-hosted AI agent from Nous Research that runs a gateway for chat platforms and an OpenAI compatible API server. The API port is not published on the host and every request needs the generated API key. The memory figure is an advisory, not a measurement, and the container is capped at 4 GiB. Add the provider key as a Levelrail secret."
+"og:url": "https://docs.levelrail.com/self-host/hermes-agent"
+---
+
+A self-hosted AI agent from Nous Research that runs a gateway for chat platforms and an OpenAI compatible API server. The API port is not published on the host and every request needs the generated API key. The memory figure is an advisory, not a measurement, and the container is capped at 4 GiB. Add the provider key as a Levelrail secret.
+
+This page describes the Levelrail template for Hermes Agent (AI). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/NousResearch/hermes-agent.
+
+Recommended memory: about 2048 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `hermes` | `nousresearch/hermes-agent:v1.0.2` | 8642 | `hermes_data -&#62; /opt/data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `hermes` | `API_SERVER_ENABLED` | Preset in the template |
+| `hermes` | `API_SERVER_HOST` | Preset in the template |
+| `hermes` | `API_SERVER_KEY` | Generated at deploy |
+| `hermes` | `API_SERVER_PORT` | Preset in the template |
+| `hermes` | `HERMES_GID` | Preset in the template |
+| `hermes` | `HERMES_UID` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`hermes`): API_SERVER_KEY.
+- No health check, so a deploy is judged by the process starting (`hermes`).
+- Stores data in named volumes (`hermes`): hermes_data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Hermes Agent with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Hermes Agent. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy hermes-agent --name my-hermes-agent
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More AI templates
+
+- [Agentgateway](/self-host/agentgateway)
+- [AnythingLLM](/self-host/anythingllm)
+- [Argilla](/self-host/argilla)
+- [Bifrost](/self-host/bifrost)
+- [Big-AGI](/self-host/big-agi)
+
+All templates are listed in the [self-host gallery](/self-host).

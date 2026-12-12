@@ -6,6 +6,8 @@ import (
 	"net/netip"
 	"net/url"
 	"strings"
+
+	"golang.org/x/net/http/httpguts"
 )
 
 // BrokerRoute is what a credential broker route asks for, before it is stored.
@@ -42,6 +44,9 @@ func DecideBrokerRoute(r BrokerRoute) (host string, err error) {
 		if ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsUnspecified() || ip.IsMulticast() {
 			return "", refuse("upstream host must be a public address")
 		}
+	}
+	if r.Header == "" || !httpguts.ValidHeaderFieldName(r.Header) {
+		return "", refuse("header must be a valid HTTP header name")
 	}
 	if blockedBrokerHeaders[strings.ToLower(r.Header)] {
 		return "", refuse("header cannot carry a credential")

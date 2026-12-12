@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -115,7 +116,7 @@ func (rt *Router) handleSetAppBroker(w http.ResponseWriter, r *http.Request) {
 	// The app must never hold the value it is meant not to see.
 	for _, ref := range svc.SecretEnv {
 		if ref.Name == req.SecretName && req.KeyEnv != ref.Name {
-			writeError(w, http.StatusConflict, "this secret is also an env secret of the app; remove it from the app env first")
+			writeError(w, http.StatusConflict, "this secret is also an env secret of the app: set key_env to \""+ref.Name+"\" (CLI: --key-env "+ref.Name+") to keep it as the placeholder variable, or remove it from the app env first")
 			return
 		}
 	}
@@ -126,6 +127,25 @@ func (rt *Router) handleSetAppBroker(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "secret does not exist for this app")
 		return
 	}
+	// Creating a route or moving its upstream decides where the key is sent, so write:sensitive alone is not enough.
+	rows, err := rt.appBrokers.ListAppBrokers(r.Context(), app)
+	if err != nil {
+		rt.internalError(w, "api: set credential broker: list routes failed", err, slog.String("name", app))
+		return
+	}
+	oldUpstream, exists := "", false
+	for _, row := range rows {
+		if row.Name == req.Name {
+			oldUpstream, exists = row.Upstream, true
+		}
+	}
+	if (!exists || oldUpstream != req.Upstream) && !rt.callerHasAbility(r, AbilityReadSensitive) {
+		writeError(w, http.StatusForbidden, "creating a route or changing its upstream needs read:sensitive")
+		return
+	}
+	if !exists || oldUpstream != req.Upstream {
+		rt.auditBrokerUpstream(r, app, req.Name, oldUpstream, req.Upstream)
+	}
 	b := store.AppBroker{App: app, Name: req.Name, Upstream: req.Upstream, Header: req.Header, ValuePrefix: req.ValuePrefix, SecretName: req.SecretName, BaseURLEnv: req.BaseURLEnv, KeyEnv: req.KeyEnv}
 	if err := rt.appBrokers.UpsertAppBroker(r.Context(), b, time.Now().UTC()); err != nil {
 		rt.internalError(w, "api: set credential broker failed", err, slog.String("name", app))
@@ -133,6 +153,27 @@ func (rt *Router) handleSetAppBroker(w http.ResponseWriter, r *http.Request) {
 	}
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusOK, brokerResourceFrom(b))
+}
+
+// auditBrokerUpstream records where a brokered key was pointed before and after, hosts only.
+func (rt *Router) auditBrokerUpstream(r *http.Request, app, route, oldUp, newUp string) {
+	ptype, pid, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		rt.logger.Warn("api: audit credential broker upstream: resolve caller failed", slog.String("name", app), slog.String("error", err.Error()))
+		return
+	}
+	rt.auditSignIn(r.Context(), r, signInActor{kind: ptype, id: pid, name: pid}, "credential_broker.upstream_set",
+		"/api/v1/apps/"+app+"/credential-brokers route="+route+" from="+upstreamHost(oldUp)+" to="+upstreamHost(newUp), http.StatusOK)
+}
+
+func upstreamHost(raw string) string {
+	if raw == "" {
+		return "none"
+	}
+	if u, err := url.Parse(raw); err == nil && u.Host != "" {
+		return u.Host
+	}
+	return "invalid"
 }
 
 // handleDeleteAppBroker removes one credential broker route, restoring plain behavior for that upstream.

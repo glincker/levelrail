@@ -12,6 +12,31 @@ description: "Levelrail is an open source, self-hosted deployment platform in on
 
 The control plane idles at 223 MB of RAM on a 1 vCPU Ampere A1 VM, measured 2026-11-18 (see [Performance](/performance) and [Benchmarks](/benchmarks)). Your apps use their own resources on top. There is one edition and no license key.
 
+## Install in one screen
+
+On a fresh Linux server (amd64 or arm64, systemd, root, 1 vCPU and 1 GB RAM), with ports 80 and 443 free:
+
+```bash
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
+grep ' install.sh$' checksums.txt | sha256sum -c -
+sudo sh install.sh
+```
+
+The installer prints `Levelrail vX.Y.Z installed and running.` and a setup link. Open it, choose the admin password, and back up `/var/lib/levelrail-data/master.key` before anything else. The full walk through is [Install and deploy your first app](/getting-started).
+
+## Choose your path
+
+| I want to | Start here |
+| --- | --- |
+| Run it on a server I can SSH into | [Getting started](/getting-started) |
+| Try it on my laptop first | [Local development](/local-development) |
+| Keep the proxy I already run on ports 80 and 443 | [Behind an existing proxy](/behind-an-existing-proxy) |
+| Use a cloud VM | [Install on cloud](/install-on-cloud) |
+| Move apps from another platform | [Migrate to Levelrail](/migrate-to-levelrail) |
+| Let an AI agent do the install | [Install with an AI agent](/install-with-ai-agent) |
+| Learn the vocabulary first | [Concepts](/concepts) |
+
 <CardGroup cols={3}>
   <Card title="What is Levelrail" icon="/assets/icons/house.svg" href="/what-is-levelrail">
     The definition, what it replaces and who it is for.
@@ -81,3 +106,11 @@ Every feature is labelled stable, beta or experimental in [Feature status](/feat
 Levelrail drives Docker directly and plugs into the tools you already use.
 
 <div className="flex flex-wrap items-center gap-2 not-prose"><span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white p-2 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="26" height="26" /></span><span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white p-2 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="26" height="26" /></span><span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white p-2 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="26" height="26" /></span><span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white p-2 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/default.svg" alt="GitHub" title="GitHub" width="26" height="26" /></span><span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white p-2 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitlab/default.svg" alt="GitLab" title="GitLab" width="26" height="26" /></span><span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white p-2 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/caddy/default.svg" alt="Caddy" title="Caddy" width="26" height="26" /></span><span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white p-2 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/letsencrypt/default.svg" alt="Let's Encrypt" title="Let's Encrypt" width="26" height="26" /></span><span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white p-2 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/wireguard/default.svg" alt="WireGuard" title="WireGuard" width="26" height="26" /></span><span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white p-2 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/minio/default.svg" alt="MinIO" title="MinIO" width="26" height="26" /></span><span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white p-2 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="26" height="26" /></span></div>
+
+## Next steps
+
+1. [Getting started](/getting-started): install, sign in and deploy your first app.
+2. [First week checklist](/first-week): the seven things worth doing before you rely on it.
+3. [Concepts](/concepts): app, environment, node, deploy and template in one page.
+4. [Troubleshooting](/troubleshooting): find a fix by what you see.
+5. [Upgrade safely](/upgrade-safely): plan, back up, upgrade, roll back.

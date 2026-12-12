@@ -15,6 +15,7 @@ import { useConnections } from '../../queries/connections'
 import { CardGrid, ObjectCardSkeleton } from '../cards/ObjectCard'
 import { AttentionStrip } from './AttentionStrip'
 import { CloudAccountsSection } from '../cloudAccounts/CloudAccountsSection'
+import { AgentListingCard } from './AgentListingCard'
 import { CatalogSection } from './CatalogSection'
 import { ConnectionCard } from './ConnectionCard'
 import { FilterBar } from './FilterBar'
@@ -160,12 +161,14 @@ export function IntegrationsPage({
             {catalog}
             <InfraGroups />
             <CloudAccountsSection />
+            <AgentListingCard />
           </>
         ) : (
           <>
             <AttentionStrip items={attentionList(all, now)} now={now} />
             <InfraGroups />
             <CloudAccountsSection />
+            <AgentListingCard />
             <section
               aria-labelledby="integrations-connected"
               className="space-y-4"

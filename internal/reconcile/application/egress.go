@@ -52,6 +52,10 @@ const egressSidecarSuffix = "-egress"
 // silently stale.
 const egressTargetIDLabelKey = appspec.ReservedLabelPrefix + "egress-target-id"
 
+// egressTargetStartLabelKey records the app's start time: a plain restart keeps the container ID
+// but gives it a new network namespace, so the ID alone cannot prove the sidecar is still attached.
+const egressTargetStartLabelKey = appspec.ReservedLabelPrefix + "egress-target-started"
+
 // egressAllowEnv/egressResolveIntervalEnv name the env vars
 // egressBootScript reads at container start and on every resolve loop
 // iteration.
@@ -185,7 +189,7 @@ func egressAllowEnvValue(allow []store.ServiceEgressAllow) string {
 // appContainerID so those rules apply to the app container's own traffic,
 // not the sidecar's (a sidecar on its own netns would only restrict
 // itself).
-func egressSidecarSpec(target, appContainerID string, policy *store.ServiceEgressPolicy) docker.ContainerSpec {
+func egressSidecarSpec(target, appContainerID, appStarted string, policy *store.ServiceEgressPolicy) docker.ContainerSpec {
 	return docker.ContainerSpec{
 		Name:        egressSidecarName(target),
 		Image:       egressImage,
@@ -197,7 +201,7 @@ func egressSidecarSpec(target, appContainerID string, policy *store.ServiceEgres
 			egressAllowEnv:           egressAllowEnvValue(policy.Allow),
 			egressResolveIntervalEnv: egressDefaultResolveIntervalSeconds,
 		},
-		Labels: map[string]string{egressTargetIDLabelKey: appContainerID},
+		Labels: map[string]string{egressTargetIDLabelKey: appContainerID, egressTargetStartLabelKey: appStarted},
 	}
 }
 
@@ -300,8 +304,9 @@ func (c *Controller) reconcileEgressWith(ctx context.Context, existing []docker.
 
 	allApplied := true
 	var pending []string
+	policy, brokerAdded := c.withBrokerHosts(ctx, desired.Egress)
 	for _, target := range targets {
-		applied, err := c.ensureEgressSidecar(ctx, target, existingByName[egressSidecarName(target)], c.withBrokerHosts(ctx, desired.Egress))
+		applied, err := c.ensureEgressSidecar(ctx, target, existingByName[egressSidecarName(target)], policy)
 		if err != nil && firstErr == nil {
 			firstErr = err
 		}
@@ -320,7 +325,11 @@ func (c *Controller) reconcileEgressWith(ctx context.Context, existing []docker.
 			Message: "waiting for the app container to be running and its egress sidecar to confirm enforcement rules are installed for: " + strings.Join(pending, ", "),
 		}
 	}
-	return reconcile.Condition{Type: "EgressPolicyReady", Status: reconcile.ConditionTrue, Reason: "PoliciesApplied"}
+	cond := reconcile.Condition{Type: "EgressPolicyReady", Status: reconcile.ConditionTrue, Reason: "PoliciesApplied"}
+	if len(brokerAdded) > 0 {
+		cond.Message = "credential broker upstreams also allowed: " + strings.Join(brokerAdded, ", ")
+	}
+	return cond
 }
 
 // effectiveEgressReadyBudget returns c.egressReadyBudget
@@ -427,7 +436,8 @@ func (c *Controller) ensureEgressSidecar(ctx context.Context, target string, exi
 
 	sidecarName := egressSidecarName(target)
 	if existing.Name == sidecarName {
-		if existing.Running && existing.Labels[egressTargetIDLabelKey] == appState.ID {
+		started := c.appStartStamp(ctx, target)
+		if existing.Running && existing.Labels[egressTargetIDLabelKey] == appState.ID && existing.Labels[egressTargetStartLabelKey] == started {
 			ready, err := c.checkEgressRulesInstalled(ctx, existing.ID)
 			if err != nil {
 				return false, fmt.Errorf("check egress sidecar %q ready: %w", sidecarName, err)
@@ -442,7 +452,7 @@ func (c *Controller) ensureEgressSidecar(ctx context.Context, target string, exi
 		}
 	}
 
-	spec := egressSidecarSpec(target, appState.ID, policy)
+	spec := egressSidecarSpec(target, appState.ID, c.appStartStamp(ctx, target), policy)
 	spec.Labels[egressdeny.AppLabelKey] = c.serviceName
 	id, err := c.createContainer(ctx, spec)
 	if err != nil {

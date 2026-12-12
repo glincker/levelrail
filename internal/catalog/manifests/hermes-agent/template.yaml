@@ -1,0 +1,34 @@
+id: hermes-agent
+name: Hermes Agent
+description: A self-hosted AI agent from Nous Research that runs a gateway for chat platforms and an OpenAI compatible API server. The API port is not published on the host and every request needs the generated API key. The memory figure is an advisory, not a measurement, and the container is capped at 4 GiB. Add the provider key as a Levelrail secret.
+icon: bot
+category: AI
+documentation_url: https://github.com/NousResearch/hermes-agent
+source_repo: https://github.com/NousResearch/hermes-agent
+license: MIT
+license_class: permissive
+license_url: https://github.com/NousResearch/hermes-agent/blob/main/LICENSE
+recommended_memory_bytes: 2147483648
+status: active
+listing:
+  by: community
+first_run:
+  - Store your model provider key as a Levelrail secret and reference it from the deployment variables, or route calls through the credential broker. Do not run hermes setup, it writes the key into the data volume.
+  - Call the API with the generated key (API_SERVER_KEY in the deployment variables) as a bearer token.
+  - Egress is open after install, the allowlist in the agent runtime block is not applied for you. Set the app egress mode to allowlist and keep only the provider hosts the agent needs.
+agent_runtime:
+  egress_mode: allowlist
+  egress_allow:
+    - {host: openrouter.ai, port: 443}
+    - {host: api.anthropic.com, port: 443}
+    - {host: api.openai.com, port: 443}
+  secrets_note: Store model provider keys as Levelrail secrets and reference them from the deployment variables, never paste them into files in the data volume.
+  memory_limit_bytes: 4294967296
+domains:
+  - service: hermes
+    port: 8642
+    description: Address of the Hermes API server. Every request needs the API key.
+healthcheck:
+  service: hermes
+  port: 8642
+  kind: tcp

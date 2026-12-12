@@ -1,7 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.glincker/levelrail",
+  "title": "Levelrail",
   "description": "Self-hosted MCP server for your Levelrail deployments, servers, databases and domains.",
+  "websiteUrl": "https://levelrail.com",
   "repository": {
     "url": "https://github.com/glincker/levelrail",
     "source": "github"
@@ -34,6 +36,36 @@
           "description": "Tool exposure: read-only, standard (default) or full.",
           "isRequired": false,
           "format": "string"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://{levelrail_host}/mcp",
+      "variables": {
+        "levelrail_host": {
+          "description": "Host name of your Levelrail control plane, for example console.example.com. Remote MCP needs the mcp-http feature on.",
+          "isRequired": true,
+          "format": "string"
+        }
+      },
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer token: an API token created on your Levelrail instance. A read-only token is recommended.",
+          "value": "Bearer {api_token}",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "api_token": {
+              "description": "Levelrail API token.",
+              "isRequired": true,
+              "isSecret": true,
+              "format": "string"
+            }
+          }
         }
       ]
     }

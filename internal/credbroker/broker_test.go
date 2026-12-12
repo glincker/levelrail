@@ -71,7 +71,12 @@ func TestHandlerRefusesUnknownRouteAndTraversal(t *testing.T) {
 	}
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/../../admin", nil))
-	if tr.got != nil && !strings.HasPrefix(tr.got.URL.Path, "/v1") {
+	switch {
+	case tr.got == nil:
+		if rec.Code < 400 {
+			t.Errorf("nothing forwarded but status = %d", rec.Code)
+		}
+	case !strings.HasPrefix(tr.got.URL.Path, "/v1") || strings.Contains(tr.got.URL.Path, ".."):
 		t.Errorf("escaped the upstream base path: %s", tr.got.URL.Path)
 	}
 }

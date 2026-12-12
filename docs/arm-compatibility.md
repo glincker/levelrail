@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 188 unknown, of 667 templates.
+464 listed, 15 amd64 only, 189 unknown, of 668 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -228,6 +228,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `healthchecks` | listed | not tested |
 | `hedgedoc` | listed | not tested |
 | `heimdall` | listed | pass |
+| `hermes-agent` | unknown | not tested |
 | `hertzbeat` | unknown | not tested |
 | `heyform` | listed | not tested |
 | `hollama` | unknown | not tested |

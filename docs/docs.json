@@ -99,6 +99,8 @@
               "desktop-runtime",
               "desktop-app",
               "getting-started",
+              "first-week",
+              "concepts",
               "zero-to-https",
               "quickstart-one-command",
               "tutorials/deploy-a-docker-app",
@@ -469,6 +471,7 @@
             "pages": [
               "agents",
               "coding-agents",
+              "agent-runtimes",
               "ai-control"
             ],
             "icon": "/assets/icons/sparkle.svg"
@@ -483,6 +486,9 @@
               "template-catalog",
               "deploy-button",
               "templates-status",
+              "templates/adminer",
+              "templates/bookstack",
+              "templates/changedetection",
               "catalog-index",
               "add-a-template",
               "arm-compatibility",
@@ -519,6 +525,7 @@
             "pages": [
               "ai-assistant",
               "mcp",
+              "mcp-listings",
               "mcp-safe-setup",
               "mcp-recipes",
               "ai-assistant-chat",
@@ -706,6 +713,7 @@
               "self-host/docling-serve",
               "self-host/flowise",
               "self-host/flowise-postgres",
+              "self-host/hermes-agent",
               "self-host/hollama",
               "self-host/jupyter-gpu",
               "self-host/kokoro-fastapi",

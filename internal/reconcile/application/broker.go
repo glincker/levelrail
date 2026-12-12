@@ -1,7 +1,6 @@
 package application
 
 import (
-	"archive/tar"
 	"bytes"
 	"context"
 	"crypto/rand"
@@ -10,11 +9,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/url"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/glincker/levelrail/internal/credbroker"
 	"github.com/glincker/levelrail/internal/docker"
@@ -33,7 +35,12 @@ const (
 	brokerConfigLabelKey   = appspec.ReservedLabelPrefix + "broker-config"
 	brokerSecretDir        = "/tmp/broker" //nolint:gosec // a tmpfs path, not a credential
 	brokerRunAs            = 65532
-	brokerSecretMaxBytes   = 1 << 20
+	brokerTargetStartLabel = appspec.ReservedLabelPrefix + "broker-target-started"
+	// Defaults for the proxy limits, overridable through the environment.
+	envBrokerMemoryMB    = "LEVELRAIL_BROKER_MEMORY_MB"
+	envBrokerCPUMilli    = "LEVELRAIL_BROKER_CPU_MILLI"
+	defaultBrokerMemMB   = 64
+	defaultBrokerCPUMill = 250
 	// brokerDummyKey is what an app holding a brokered key variable sees; the real value never reaches it.
 	brokerDummyKey = "brokered"
 )
@@ -95,13 +102,14 @@ func (c *Controller) brokerEnv(ctx context.Context) (map[string]string, error) {
 }
 
 // dropBrokeredSecrets removes any env var that carries a secret a broker holds, so the app never has both.
-func (c *Controller) dropBrokeredSecrets(ctx context.Context, env map[string]string, desired *store.DesiredService) {
+// A lookup failure is returned so the app is never started with a key the broker was meant to hold.
+func (c *Controller) dropBrokeredSecrets(ctx context.Context, env map[string]string, desired *store.DesiredService) error {
 	if c.brokerSrc == nil || len(desired.SecretEnv) == 0 {
-		return
+		return nil
 	}
 	routes, err := c.brokerSrc.ListAppBrokers(ctx, c.serviceName)
 	if err != nil {
-		return
+		return fmt.Errorf("list credential brokers: %w", err)
 	}
 	for _, r := range routes {
 		for _, ref := range desired.SecretEnv {
@@ -110,6 +118,7 @@ func (c *Controller) dropBrokeredSecrets(ctx context.Context, env map[string]str
 			}
 		}
 	}
+	return nil
 }
 
 // brokerAllowEntries are the upstream host:port pairs a broker needs through the app's egress allowlist.
@@ -137,14 +146,27 @@ func (c *Controller) brokerAllowEntries(ctx context.Context) []store.ServiceEgre
 }
 
 // withBrokerHosts returns policy plus the broker upstreams, never touching the stored policy.
-func (c *Controller) withBrokerHosts(ctx context.Context, policy *store.ServiceEgressPolicy) *store.ServiceEgressPolicy {
+// added lists the host:port pairs that were not already allowed, so the widening is visible.
+func (c *Controller) withBrokerHosts(ctx context.Context, policy *store.ServiceEgressPolicy) (*store.ServiceEgressPolicy, []string) {
 	extra := c.brokerAllowEntries(ctx)
 	if policy == nil || len(extra) == 0 {
-		return policy
+		return policy, nil
+	}
+	have := map[string]bool{}
+	for _, a := range policy.Allow {
+		have[a.Host+":"+strconv.Itoa(a.Port)] = true
+	}
+	var added []string
+	for _, a := range extra {
+		k := a.Host + ":" + strconv.Itoa(a.Port)
+		if !have[k] {
+			have[k] = true
+			added = append(added, k)
+		}
 	}
 	cp := *policy
 	cp.Allow = append(append([]store.ServiceEgressAllow{}, policy.Allow...), extra...)
-	return &cp
+	return &cp, added
 }
 
 func brokerConfigHash(image string, port int, appID string, routes []credbroker.Route) string {
@@ -153,7 +175,22 @@ func brokerConfigHash(image string, port int, appID string, routes []credbroker.
 	return hex.EncodeToString(sum[:8])
 }
 
-func brokerSidecarSpec(target, appID, image string, port int, routes []credbroker.Route, cfg string) (docker.ContainerSpec, error) {
+// brokerLimits sizes the proxy, a small forwarder that must not starve the app it shares a network with.
+func brokerLimits() *docker.Resources {
+	return &docker.Resources{
+		MemoryBytes: int64(envInt(envBrokerMemoryMB, defaultBrokerMemMB)) << 20,
+		NanoCPUs:    int64(envInt(envBrokerCPUMilli, defaultBrokerCPUMill)) * 1_000_000,
+	}
+}
+
+func envInt(key string, def int) int {
+	if n, err := strconv.Atoi(os.Getenv(key)); err == nil && n > 0 {
+		return n
+	}
+	return def
+}
+
+func brokerSidecarSpec(target, appID, appStarted, image string, port int, routes []credbroker.Route, cfg string) (docker.ContainerSpec, error) {
 	rj, err := json.Marshal(routes)
 	if err != nil {
 		return docker.ContainerSpec{}, err
@@ -166,7 +203,8 @@ func brokerSidecarSpec(target, appID, image string, port int, routes []credbroke
 		NetworkMode: "container:" + appID,
 		Hardened:    true,
 		User:        strconv.Itoa(brokerRunAs) + ":" + strconv.Itoa(brokerRunAs),
-		Labels:      map[string]string{brokerTargetIDLabelKey: appID, brokerConfigLabelKey: cfg},
+		Resources:   brokerLimits(),
+		Labels:      map[string]string{brokerTargetIDLabelKey: appID, brokerConfigLabelKey: cfg, brokerTargetStartLabel: appStarted},
 	}, nil
 }
 
@@ -243,7 +281,7 @@ func (c *Controller) reconcileBroker(ctx context.Context, targets []string) reco
 	return brokerCondition(reconcile.ConditionTrue, "BrokerApplied", "")
 }
 
-var errBrokerImage = errors.New("no credential broker image is configured, set egress.broker_image")
+var errBrokerImage = errors.New("no credential broker image is configured: this build has no published image, set egress.broker_image to an image that contains the levelrail binary")
 
 func (c *Controller) ensureBroker(ctx context.Context, target string, existing docker.ContainerState, routes []store.AppBroker) (string, error) {
 	app, err := c.inspectByName(ctx, target)
@@ -267,7 +305,9 @@ func (c *Controller) ensureBroker(ctx context.Context, target string, existing d
 		return reason, err
 	}
 	id := existing.ID
-	if existing.Name == brokerSidecarName(target) && (!existing.Running || existing.Labels[brokerTargetIDLabelKey] != app.ID || existing.Labels[brokerConfigLabelKey] != cfg) {
+	started := c.appStartStamp(ctx, target)
+	// A restarted app keeps its ID but gets a new network namespace, so the proxy must be recreated to join it.
+	if existing.Name == brokerSidecarName(target) && (!existing.Running || existing.Labels[brokerTargetIDLabelKey] != app.ID || existing.Labels[brokerConfigLabelKey] != cfg || existing.Labels[brokerTargetStartLabel] != started) {
 		if err := c.removeContainers(ctx, []docker.ContainerState{existing}); err != nil {
 			return "BrokerApplyFailed", fmt.Errorf("remove stale broker %q: %w", existing.Name, err)
 		}
@@ -275,7 +315,7 @@ func (c *Controller) ensureBroker(ctx context.Context, target string, existing d
 		id = ""
 	}
 	if id == "" {
-		spec, err := brokerSidecarSpec(target, app.ID, image, port, cfgRoutes, cfg)
+		spec, err := brokerSidecarSpec(target, app.ID, started, image, port, cfgRoutes, cfg)
 		if err != nil {
 			return "BrokerApplyFailed", err
 		}
@@ -287,6 +327,19 @@ func (c *Controller) ensureBroker(ctx context.Context, target string, existing d
 		}
 	}
 	return c.pushBrokerSecrets(ctx, id, secrets)
+}
+
+// appStartStamp is the app's last start time, empty when the transport cannot report it.
+func (c *Controller) appStartStamp(ctx context.Context, name string) string {
+	insp, ok := c.runtime.(docker.ExitStateInspector)
+	if !ok {
+		return ""
+	}
+	st, err := insp.InspectExitState(ctx, name)
+	if err != nil || st == nil || st.StartedAt.IsZero() {
+		return ""
+	}
+	return st.StartedAt.UTC().Format(time.RFC3339Nano)
 }
 
 // brokerSecrets resolves each route's secret. An error names the secret, never its value.
@@ -319,7 +372,8 @@ func (c *Controller) forgetBrokerPush(id string) {
 	c.broker.mu.Unlock()
 }
 
-// pushBrokerSecrets writes the values into the broker's tmpfs, only when they changed since the last push.
+// pushBrokerSecrets streams the values over exec stdin into the broker's tmpfs, only when they changed.
+// The rootfs is read-only so an archive copy cannot work, and stdin keeps values out of argv, env and disk.
 func (c *Controller) pushBrokerSecrets(ctx context.Context, id string, secrets map[string]string) (string, error) {
 	fp := c.brokerFingerprint(secrets)
 	c.broker.mu.Lock()
@@ -328,33 +382,36 @@ func (c *Controller) pushBrokerSecrets(ctx context.Context, id string, secrets m
 	if same {
 		return "", nil
 	}
-	ar, ok := c.runtime.(docker.ArchiveRuntime)
-	if !ok {
-		return "BrokerApplyFailed", errors.New("this runtime cannot copy files into a container")
+	payload, err := json.Marshal(secrets)
+	if err != nil {
+		return "BrokerApplyFailed", errors.New("encode broker credentials failed")
 	}
-	var buf bytes.Buffer
-	tw := tar.NewWriter(&buf)
-	_ = tw.WriteHeader(&tar.Header{Typeflag: tar.TypeDir, Name: "broker/", Mode: 0o700, Uid: brokerRunAs, Gid: brokerRunAs})
-	names := make([]string, 0, len(secrets))
-	for n := range secrets {
-		names = append(names, n)
+	// The broker is PID 1, so its own binary is reachable without knowing the image layout.
+	cmd := []string{"/proc/1/exe", "credential-broker", "ingest", brokerSecretDir}
+	out, err := c.runtime.ExecWithInput(ctx, id, cmd, bytes.NewReader(payload))
+	if err != nil {
+		return "BrokerApplyFailed", brokerDeliveryError(err, secrets)
 	}
-	sort.Strings(names)
-	for _, n := range names {
-		v := secrets[n]
-		_ = tw.WriteHeader(&tar.Header{Typeflag: tar.TypeReg, Name: "broker/" + n, Mode: 0o400, Size: int64(len(v)), Uid: brokerRunAs, Gid: brokerRunAs})
-		_, _ = tw.Write([]byte(v))
-	}
-	if err := tw.Close(); err != nil {
-		return "BrokerApplyFailed", err
-	}
-	if err := ar.CopyToContainer(ctx, id, "/tmp", &buf, brokerSecretMaxBytes); err != nil {
-		return "BrokerApplyFailed", errors.New("write broker credentials failed")
+	_, derr := io.Copy(io.Discard, out)
+	_ = out.Close()
+	if derr != nil {
+		return "BrokerApplyFailed", brokerDeliveryError(derr, secrets)
 	}
 	c.broker.mu.Lock()
 	c.broker.pushed[id] = fp
 	c.broker.mu.Unlock()
 	return "", nil
+}
+
+// brokerDeliveryError keeps the cause visible in the condition but masks any secret value it might echo.
+func brokerDeliveryError(cause error, secrets map[string]string) error {
+	msg := cause.Error()
+	for _, v := range secrets {
+		if v != "" {
+			msg = strings.ReplaceAll(msg, v, "***")
+		}
+	}
+	return errors.New("write broker credentials failed: " + msg)
 }
 
 // brokerFingerprint is a salted in-memory digest, so a changed secret is noticed without storing or labelling it.

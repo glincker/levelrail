@@ -9,6 +9,7 @@ import (
 	"github.com/glincker/levelrail/internal/version"
 	"log/slog"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -1025,7 +1026,8 @@ func brokerSettingsFor(deps dynamicSourceDeps) application.BrokerSettings {
 			image = s.String(ctx, runtimesettings.KeyEgressBrokerImage)
 			port = s.Int(ctx, runtimesettings.KeyEgressBrokerPort)
 		}
-		if image == "" {
+		// A dev build has no published image, so it must be told one rather than pull a tag that is not there.
+		if image == "" && strings.HasPrefix(version.Version, "v") {
 			image = "ghcr.io/glincker/levelrail:" + version.ImageTag(version.Version)
 		}
 		return image, port

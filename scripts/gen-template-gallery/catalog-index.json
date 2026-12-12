@@ -29712,6 +29712,157 @@
    }
   },
   {
+   "id": "hermes-agent",
+   "aliases": [],
+   "name": "Hermes Agent",
+   "slogan": "A self-hosted AI agent from Nous Research that runs a gateway for chat platforms and an OpenAI compatible API server. The API port is not published on the host and every request needs the generated API key. The memory figure is an advisory, not a measurement, and the container is capped at 4 GiB. Add the provider key as a Levelrail secret.",
+   "description": "A self-hosted AI agent from Nous Research that runs a gateway for chat platforms and an OpenAI compatible API server. The API port is not published on the host and every request needs the generated API key. The memory figure is an advisory, not a measurement, and the container is capped at 4 GiB. Add the provider key as a Levelrail secret.",
+   "first_run": [
+    "Store your model provider key as a Levelrail secret and reference it from the deployment variables, or route calls through the credential broker. Do not run hermes setup, it writes the key into the data volume.",
+    "Call the API with the generated key (API_SERVER_KEY in the deployment variables) as a bearer token.",
+    "Egress is open after install, the allowlist in the agent runtime block is not applied for you. Set the app egress mode to allowlist and keep only the provider hosts the agent needs."
+   ],
+   "category": "AI",
+   "status": "active",
+   "source_repo": "https://github.com/NousResearch/hermes-agent",
+   "documentation_url": "https://github.com/NousResearch/hermes-agent",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/NousResearch/hermes-agent/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "hermes",
+     "image": "nousresearch/hermes-agent",
+     "tag": "v1.0.2",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "hermes",
+     "image": "nousresearch/hermes-agent:v1.0.2",
+     "ports": [
+      8642
+     ],
+     "volumes": [
+      "hermes_data -> /opt/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "hermes",
+     "name": "API_SERVER_ENABLED",
+     "kind": "preset"
+    },
+    {
+     "service": "hermes",
+     "name": "API_SERVER_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "hermes",
+     "name": "API_SERVER_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "hermes",
+     "name": "API_SERVER_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "hermes",
+     "name": "HERMES_GID",
+     "kind": "preset"
+    },
+    {
+     "service": "hermes",
+     "name": "HERMES_UID",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "hermes"
+      ],
+      "detail": "API_SERVER_KEY",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "hermes"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "hermes"
+      ],
+      "detail": "hermes_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "hertzbeat",
    "aliases": [],
    "name": "HertzBeat",
@@ -60682,10 +60833,11 @@
    "id": "openclaw",
    "aliases": [],
    "name": "OpenClaw",
-   "slogan": "A self-hosted personal AI agent gateway that connects chat apps and tools to the model provider you choose. Recommended container limit is 2 GiB. Measured use is 0.9 to 1.3 GiB, so a Levelrail VM needs at least 4096 MiB. The gateway trusts the ingress proxy through gateway.trustedProxies, written once to openclaw.json in the data volume.",
-   "description": "A self-hosted personal AI agent gateway that connects chat apps and tools to the model provider you choose. Recommended container limit is 2 GiB. Measured use is 0.9 to 1.3 GiB, so a Levelrail VM needs at least 4096 MiB. The gateway trusts the ingress proxy through gateway.trustedProxies, written once to openclaw.json in the data volume.",
+   "slogan": "A self-hosted personal AI agent gateway that connects chat apps and tools to the model provider you choose. The gateway port is not published on the host, it is reachable only through the Levelrail address or the private network. Recommended container limit is 2 GiB. Measured use is 0.9 to 1.3 GiB, so a Levelrail VM needs at least 4096 MiB. The gateway trusts the ingress proxy through gateway.trustedProxies, written once to openclaw.json in the data volume.",
+   "description": "A self-hosted personal AI agent gateway that connects chat apps and tools to the model provider you choose. The gateway port is not published on the host, it is reachable only through the Levelrail address or the private network. Recommended container limit is 2 GiB. Measured use is 0.9 to 1.3 GiB, so a Levelrail VM needs at least 4096 MiB. The gateway trusts the ingress proxy through gateway.trustedProxies, written once to openclaw.json in the data volume.",
    "first_run": [
-    "Open the app address, then paste the generated gateway token (OPENCLAW_GATEWAY_TOKEN in the deployment variables) to sign in."
+    "Open the app address, then paste the generated gateway token (OPENCLAW_GATEWAY_TOKEN in the deployment variables) to sign in.",
+    "Provider API keys belong in the app secrets, not in the compose file. Egress is open after install, the allowlist in the agent runtime block is not applied for you. Set the app egress mode to allowlist and keep the hosts the agent really needs, or route provider calls through the credential broker."
    ],
    "category": "AI",
    "status": "active",
@@ -60783,15 +60935,6 @@
    "requirements": {
     "level": "standard",
     "findings": [
-     {
-      "code": "published_ports",
-      "severity": "info",
-      "services": [
-       "openclaw-gateway"
-      ],
-      "detail": "18789:18789",
-      "message": "Publishes ports directly on the host"
-     },
      {
       "code": "generated_secrets",
       "severity": "info",

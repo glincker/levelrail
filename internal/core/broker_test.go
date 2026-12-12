@@ -20,6 +20,10 @@ func TestDecideBrokerRoute(t *testing.T) {
 		{"internal name", BrokerRoute{Upstream: "https://db.internal", Header: "Authorization"}, false},
 		{"dotless", BrokerRoute{Upstream: "https://intranet", Header: "Authorization"}, false},
 		{"host header", BrokerRoute{Upstream: "https://api.example.com", Header: "Host"}, false},
+		{"empty header", BrokerRoute{Upstream: "https://api.example.com", Header: ""}, false},
+		{"header with space", BrokerRoute{Upstream: "https://api.example.com", Header: "X Key"}, false},
+		{"header with colon", BrokerRoute{Upstream: "https://api.example.com", Header: "X-Key:"}, false},
+		{"header with newline", BrokerRoute{Upstream: "https://api.example.com", Header: "X-Key\nEvil"}, false},
 		{"query", BrokerRoute{Upstream: "https://api.example.com?a=1", Header: "Authorization"}, false},
 	}
 	for _, c := range cases {

@@ -2089,7 +2089,9 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 		}
 	}
 
-	c.dropBrokeredSecrets(ctx, env, desired)
+	if err := c.dropBrokeredSecrets(ctx, env, desired); err != nil {
+		return nil, err
+	}
 	for k, v := range brokerVars {
 		env[k] = v
 	}

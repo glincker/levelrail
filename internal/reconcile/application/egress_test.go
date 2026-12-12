@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -299,13 +300,14 @@ func TestController_Reconcile_Egress_ConditionAppended(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Reconcile() error = %v", err)
 	}
-	if len(result.Conditions) != 2 {
-		t.Fatalf("Conditions = %+v, want 2 (Ready, EgressPolicyReady)", result.Conditions)
+	// The broker condition is always present, so find the egress one by type.
+	if len(result.Conditions) != 3 {
+		t.Fatalf("Conditions = %+v, want 3 (Ready, CredentialBrokerReady, EgressPolicyReady)", result.Conditions)
 	}
 	if result.Conditions[0].Type != "Ready" || result.Conditions[0].Status != reconcile.ConditionTrue {
 		t.Errorf("Conditions[0] = %+v, want a successful Ready condition", result.Conditions[0])
 	}
-	egressCond := result.Conditions[1]
+	egressCond := result.Conditions[2]
 	if egressCond.Type != "EgressPolicyReady" || egressCond.Status != reconcile.ConditionTrue || egressCond.Reason != "PoliciesApplied" {
 		t.Errorf("Conditions[1] = %+v, want Type=EgressPolicyReady Status=True Reason=PoliciesApplied", egressCond)
 	}
@@ -480,5 +482,36 @@ func TestReconcileEgress_AlreadyExists_NotYetReady_NotReportedApplied(t *testing
 	}
 	if rt.createCalls != 0 || rt.removeCalls != 0 {
 		t.Errorf("createCalls=%d removeCalls=%d, want 0/0: a not-yet-ready sidecar is still converging, not stale, so it must not be recreated", rt.createCalls, rt.removeCalls)
+	}
+}
+
+// A plain restart keeps the app container ID but replaces its network namespace, so the sidecar
+// must be recreated when only the start time changed, and left alone when nothing changed.
+func TestReconcileEgress_AppRestartSameID_Recreates(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		labelStart  string
+		wantRemoves int
+	}{
+		{"restarted", "2026-01-01T00:00:00Z", 1},
+		{"unchanged", "2026-02-01T00:00:00Z", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rt := newFakeRuntime(0)
+			desired := &store.DesiredService{Name: "web", Image: "img:v1", Port: 80, Egress: allowlistPolicy(store.ServiceEgressAllow{Host: "api.example.com", Port: 443})}
+			target := ContainerName("web", desired.Image, "")
+			rt.seed(target, true)
+			started := time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)
+			rt.setExitState(target, &docker.ExitState{Running: true, StartedAt: started})
+			appState, _ := rt.InspectByName(context.Background(), target)
+			rt.seedLabeled(egressSidecarName(target), true, map[string]string{egressTargetIDLabelKey: appState.ID, egressTargetStartLabelKey: tc.labelStart})
+			c := New("web", &fakeStore{svc: desired}, rt)
+
+			c.reconcileEgress(context.Background(), []string{target}, desired)
+
+			if rt.removeCalls != tc.wantRemoves {
+				t.Errorf("removeCalls = %d, want %d", rt.removeCalls, tc.wantRemoves)
+			}
+		})
 	}
 }

@@ -95,6 +95,7 @@ func (m Manifest) Validate() error {
 	errs = append(errs, m.validateMarketplaceFields()...)
 	errs = append(errs, m.validatePrompts()...)
 	errs = append(errs, m.validateCapabilityShape()...)
+	errs = append(errs, m.validateAgentRuntime()...)
 	if len(errs) == 0 {
 		errs = append(errs, m.validateRender()...)
 	}

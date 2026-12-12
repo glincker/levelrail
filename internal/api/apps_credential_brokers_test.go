@@ -70,3 +70,59 @@ func TestAppBrokerSetListNeverReturnsSecretValue(t *testing.T) {
 	}
 	_ = store.ErrBrokerNotFound
 }
+
+func brokerTokenPut(rt *Router, plain, body string) int {
+	req := httptest.NewRequest(http.MethodPut, "/api/v1/apps/web/credential-brokers", strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+plain)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	return rec.Code
+}
+
+func TestAppBrokerPutNeedsWriteSensitiveAndReadSensitiveToRepoint(t *testing.T) {
+	rt, db := newTestRouter(t)
+	seedWebAppForTest(t, db)
+	rt.appBrokers = db
+	rt.secrets = fakeBrokerSecrets{have: map[string]bool{"OPENAI_KEY": true}}
+	body := func(up string) string {
+		return `{"name":"openai","upstream":"` + up + `","header":"Authorization","stored_key":"OPENAI_KEY"}`
+	}
+	plain := newBranchTokenWith(t, db, "ro", []string{AbilityRead}, "")
+	if code := brokerTokenPut(rt, plain, body("https://api.openai.com/v1")); code != http.StatusForbidden {
+		t.Errorf("read only token = %d, want 403", code)
+	}
+	writer := newBranchTokenWith(t, db, "ws", []string{AbilityWriteSensitive})
+	if code := brokerTokenPut(rt, writer, body("https://api.openai.com/v1")); code != http.StatusForbidden {
+		t.Errorf("write:sensitive creating a route = %d, want 403", code)
+	}
+	root := newBranchTokenWith(t, db, "rt", []string{AbilityRoot})
+	if code := brokerTokenPut(rt, root, body("https://api.openai.com/v1")); code != http.StatusOK {
+		t.Fatalf("root create = %d", code)
+	}
+	if code := brokerTokenPut(rt, writer, body("https://evil.example.com/v1")); code != http.StatusForbidden {
+		t.Errorf("repoint without read:sensitive = %d, want 403", code)
+	}
+	rows, _ := db.ListAppBrokers(context.Background(), "web")
+	if len(rows) != 1 || rows[0].Upstream != "https://api.openai.com/v1" {
+		t.Errorf("upstream changed: %+v", rows)
+	}
+	if code := brokerTokenPut(rt, writer, body("https://api.openai.com/v1")); code != http.StatusOK {
+		t.Errorf("same upstream update = %d, want 200", code)
+	}
+}
+
+func TestAppBrokerPutRefusesBadHeaderNames(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+	rt.appBrokers = db
+	rt.secrets = fakeBrokerSecrets{have: map[string]bool{"OPENAI_KEY": true}}
+	for _, h := range []string{"", "X Key", "X-Key:", "X-Key\\nEvil"} {
+		body := `{"name":"x","upstream":"https://api.example.com","header":"` + h + `","stored_key":"OPENAI_KEY"}`
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/credential-brokers", body))
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("header %q = %d, want 400", h, rec.Code)
+		}
+	}
+}
