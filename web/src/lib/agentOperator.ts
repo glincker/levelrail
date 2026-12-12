@@ -13,11 +13,9 @@ export function undoLink(undo: AgentUndo | undefined): UndoLink | null {
   return name ? { to: '/apps/$name', name: decodeURIComponent(name) } : null
 }
 
-const HELD_REASON = /^over the daily cap of \d+ \w+s$/
-
-// A parked agent action is the only token approval that carries the cap text as its reason.
+// The server names the holding agent on every parked agent action and on nothing else.
 export function isAgentHeld(a: DeployApprovalResource): boolean {
-  return a.requested_by_type === 'token' && HELD_REASON.test(a.reason ?? '')
+  return Boolean(a.held_agent_id)
 }
 
 // ref: aebc94fbfef4

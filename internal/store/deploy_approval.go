@@ -115,7 +115,9 @@ type DeployApproval struct {
 	HeldAgentID string
 	HeldMethod  string
 	HeldPath    string
-	HeldUsedAt  string
+	// HeldRequestHash is the SHA-256 of the held method, path, query and body: only that exact retry is released.
+	HeldRequestHash string
+	HeldUsedAt      string
 }
 
 // deployApprovalIDPrefix mirrors auditEntryIDPrefix's own "short,
@@ -145,15 +147,15 @@ func (db *DB) SaveDeployApproval(ctx context.Context, a DeployApproval) error {
 			approved_by_type, approved_by, approved_by_name, reason,
 			created_at, expires_at, decided_at, freeze_override, pull, include_env, promote_env,
 			requester_user_id, release_id, held_attempt_id, batch_id,
-			held_agent_id, held_method, held_path, held_used_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			held_agent_id, held_method, held_path, held_request_hash, held_used_at
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`, a.ID, a.ServiceName, a.SourceServiceName, a.EnvironmentID, a.Action, a.Image, a.Status,
 		a.RequestedByType, a.RequestedBy, a.RequestedByName,
 		a.ApprovedByType, a.ApprovedBy, a.ApprovedByName, a.Reason,
 		a.CreatedAt, a.ExpiresAt, a.DecidedAt, a.FreezeOverride, a.Pull, a.IncludeEnv, a.PromoteEnv,
 		sql.NullString{String: a.RequesterUserID, Valid: a.RequesterRecorded},
 		sql.NullString{String: a.ReleaseID, Valid: a.ReleaseID != ""}, a.HeldAttemptID, a.BatchID,
-		a.HeldAgentID, a.HeldMethod, a.HeldPath, a.HeldUsedAt)
+		a.HeldAgentID, a.HeldMethod, a.HeldPath, a.HeldRequestHash, a.HeldUsedAt)
 	if err != nil {
 		return fmt.Errorf("store: save deploy approval %q: %w", a.ID, err)
 	}
@@ -279,7 +281,7 @@ const deployApprovalSelect = `
 		approved_by_type, approved_by, approved_by_name, reason,
 		created_at, expires_at, decided_at, freeze_override, pull, include_env, promote_env,
 		requester_user_id, release_id, held_attempt_id, batch_id,
-		held_agent_id, held_method, held_path, held_used_at
+		held_agent_id, held_method, held_path, held_request_hash, held_used_at
 	FROM deploy_approvals
 `
 
@@ -295,18 +297,18 @@ func scanDeployApproval(s rowScanner) (DeployApproval, error) {
 		&a.ApprovedByType, &a.ApprovedBy, &a.ApprovedByName, &a.Reason,
 		&a.CreatedAt, &a.ExpiresAt, &a.DecidedAt, &a.FreezeOverride, &a.Pull, &a.IncludeEnv, &a.PromoteEnv,
 		&requester, &releaseID, &a.HeldAttemptID, &a.BatchID,
-		&a.HeldAgentID, &a.HeldMethod, &a.HeldPath, &a.HeldUsedAt,
+		&a.HeldAgentID, &a.HeldMethod, &a.HeldPath, &a.HeldRequestHash, &a.HeldUsedAt,
 	)
 	a.ReleaseID = releaseID.String
 	a.RequesterUserID, a.RequesterRecorded = requester.String, requester.Valid
 	return a, err
 }
 
-// FindPendingAgentHold returns the pending hold of this agent for this exact request, so a retry
-// while it waits reuses one approval instead of piling up another.
-func (db *DB) FindPendingAgentHold(ctx context.Context, agentID, method, path, now string) (DeployApproval, bool, error) {
-	row := db.QueryRowContext(ctx, deployApprovalSelect+`WHERE action = ? AND status = ? AND held_agent_id = ? AND held_method = ? AND held_path = ? AND expires_at > ? ORDER BY created_at LIMIT 1`,
-		DeployApprovalActionAgentHold, DeployApprovalStatusPending, agentID, method, path, now)
+// FindPendingAgentHold returns the open hold (pending, or being approved) of this agent for this exact
+// request hash, so a retry while it waits reuses one approval instead of piling up another.
+func (db *DB) FindPendingAgentHold(ctx context.Context, agentID, requestHash, now string) (DeployApproval, bool, error) {
+	row := db.QueryRowContext(ctx, deployApprovalSelect+`WHERE action = ? AND status IN (?, ?) AND held_agent_id = ? AND held_request_hash = ? AND expires_at > ? ORDER BY created_at LIMIT 1`,
+		DeployApprovalActionAgentHold, DeployApprovalStatusPending, DeployApprovalStatusApproving, agentID, requestHash, now)
 	a, err := scanDeployApproval(row)
 	if errors.Is(err, sql.ErrNoRows) {
 		return DeployApproval{}, false, nil
@@ -317,15 +319,36 @@ func (db *DB) FindPendingAgentHold(ctx context.Context, agentID, method, path, n
 	return a, true, nil
 }
 
-// UseApprovedAgentHold marks one approved, unexpired hold for this exact request as used and reports
-// whether there was one. The single UPDATE keeps two racing retries from sharing one approval.
-func (db *DB) UseApprovedAgentHold(ctx context.Context, agentID, method, path, now string) (bool, error) {
+// ExpireStaleAgentHolds closes pending holds of this request whose time ran out, so the unique open-hold
+// index never blocks a fresh hold behind a dead one.
+func (db *DB) ExpireStaleAgentHolds(ctx context.Context, agentID, requestHash, now string) error {
 	defer db.noteChange(ChangeDeploys)
-	res, err := db.ExecContext(ctx, `
+	_, err := db.ExecContext(ctx, `UPDATE deploy_approvals SET status = ?, decided_at = ?
+		WHERE action = ? AND status = ? AND held_agent_id = ? AND held_request_hash = ? AND expires_at <= ?`,
+		DeployApprovalStatusExpired, now, DeployApprovalActionAgentHold, DeployApprovalStatusPending, agentID, requestHash, now)
+	if err != nil {
+		return fmt.Errorf("store: expire stale agent holds: %w", err)
+	}
+	return nil
+}
+
+// UseApprovedAgentHold marks one approved, unexpired hold for this exact request as used and returns its
+// id ("" when there was none). The single UPDATE keeps two racing retries from sharing one approval.
+func (db *DB) UseApprovedAgentHold(ctx context.Context, agentID, requestHash, now string) (string, error) {
+	defer db.noteChange(ChangeDeploys)
+	var id string
+	err := db.QueryRowContext(ctx, `
 		UPDATE deploy_approvals SET held_used_at = ?
 		WHERE id = (SELECT id FROM deploy_approvals
-			WHERE action = ? AND status = ? AND held_used_at = '' AND held_agent_id = ? AND held_method = ? AND held_path = ? AND expires_at > ?
+			WHERE action = ? AND status = ? AND held_used_at = '' AND held_agent_id = ? AND held_request_hash = ? AND expires_at > ?
 			ORDER BY created_at LIMIT 1) AND held_used_at = ''
-	`, now, DeployApprovalActionAgentHold, DeployApprovalStatusApproved, agentID, method, path, now)
-	return deployApprovalAffected(res, err, "use agent hold", agentID)
+		RETURNING id
+	`, now, DeployApprovalActionAgentHold, DeployApprovalStatusApproved, agentID, requestHash, now).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("store: use agent hold %s: %w", agentID, err)
+	}
+	return id, nil
 }

@@ -105,9 +105,11 @@ describe('agent operator helpers', () => {
     })
     const a = {
       requested_by_type: 'token',
-      reason: 'over the daily cap of 5 deploys',
+      held_agent_id: 'agt_1',
+      held_method: 'POST',
+      held_path: '/api/v1/apps/web/deploys',
     } as DeployApprovalResource
     expect(isAgentHeld(a)).toBe(true)
-    expect(isAgentHeld({ ...a, reason: 'manual' })).toBe(false)
+    expect(isAgentHeld({ ...a, held_agent_id: undefined })).toBe(false)
   })
 })

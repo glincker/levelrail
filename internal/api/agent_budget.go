@@ -1,9 +1,15 @@
 package api
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
+	"log/slog"
 	"net/http"
 	"slices"
 	"time"
@@ -19,6 +25,7 @@ type AgentBudgetStore interface {
 	SetAgentBudget(ctx context.Context, id string, maxDeploys, maxDeletes int) error
 	ConsumeAgentAction(ctx context.Context, id, day, kind string, limit int) (bool, error)
 	SetAgentOnExceed(ctx context.Context, id, onExceed string) error
+	RecordReleasedAgentAction(ctx context.Context, id, day, kind string) error
 }
 
 type agentBudgetResource struct {
@@ -75,7 +82,7 @@ func (rt *Router) agentBudgets() (AgentBudgetStore, bool) {
 
 // agentBudgetRefusal counts a linked agent's deploy or delete. Past the day's cap it refuses, or
 // holds the request for approval when the agent is set to hold; an approved hold lets one retry through.
-func (rt *Router) agentBudgetRefusal(ctx context.Context, rec *store.APIToken, req agentRequest) (agentBudgetVerdict, error) {
+func (rt *Router) agentBudgetRefusal(ctx context.Context, rec *store.APIToken, req agentRequest, r *http.Request) (agentBudgetVerdict, error) {
 	kind := agentActionKind(req)
 	budgets, ok := rt.agentBudgets()
 	if kind == "" || rec.AgentID == "" || !ok {
@@ -99,20 +106,58 @@ func (rt *Router) agentBudgetRefusal(ctx context.Context, rec *store.APIToken, r
 		return agentBudgetVerdict{}, nil
 	}
 	if b.OnExceed == store.AgentOnExceedHold && rt.deployApprovals != nil {
-		return rt.holdOrRelease(ctx, rec, req, kind, limit)
+		return rt.holdOrRelease(ctx, rec, req, r, kind, limit)
 	}
 	return agentBudgetVerdict{Reason: fmt.Sprintf("this agent reached its daily cap of %d %ss: its owner can raise the cap or wait until 00:00 UTC", limit, kind)}, nil
 }
 
+// errHeldRequestTooLarge means the body is over the API body limit, so it cannot be fingerprinted for a hold.
+var errHeldRequestTooLarge = errors.New("api: request too large to hold for approval")
+
+// heldRequestHash fingerprints method, path, raw query and body, then restores the body for the handler.
+func (rt *Router) heldRequestHash(r *http.Request) (string, error) {
+	var body []byte
+	if r.Body != nil && r.Body != http.NoBody {
+		limit := rt.maxBodyBytes(r.Context())
+		data, err := io.ReadAll(io.LimitReader(r.Body, limit+1))
+		if err != nil {
+			return "", fmt.Errorf("api: read request to hold: %w", err)
+		}
+		if int64(len(data)) > limit {
+			return "", errHeldRequestTooLarge
+		}
+		body = data
+		r.Body = io.NopCloser(bytes.NewReader(data))
+	}
+	h := sha256.New()
+	for _, part := range [][]byte{[]byte(r.Method), []byte(r.URL.Path), []byte(r.URL.RawQuery), body} {
+		_, _ = fmt.Fprintf(h, "%d:", len(part))
+		_, _ = h.Write(part)
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
 // holdOrRelease lets an approved hold through once, reuses a pending one, or parks a new one.
-func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req agentRequest, kind string, limit int) (agentBudgetVerdict, error) {
-	now := store.FormatAuditTime(time.Now())
-	used, err := rt.deployApprovals.UseApprovedAgentHold(ctx, rec.AgentID, req.Method, req.Path, now)
-	if err != nil || used {
+func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req agentRequest, r *http.Request, kind string, limit int) (agentBudgetVerdict, error) {
+	hash, err := rt.heldRequestHash(r)
+	if errors.Is(err, errHeldRequestTooLarge) {
+		return agentBudgetVerdict{Reason: "this request is too large to hold for approval: shrink it or ask the agent's owner to raise the cap"}, nil
+	}
+	if err != nil {
 		return agentBudgetVerdict{}, err
 	}
-	if pending, found, err := rt.deployApprovals.FindPendingAgentHold(ctx, rec.AgentID, req.Method, req.Path, now); err != nil || found {
+	now := store.FormatAuditTime(time.Now())
+	if used, err := rt.deployApprovals.UseApprovedAgentHold(ctx, rec.AgentID, hash, now); err != nil {
+		return agentBudgetVerdict{}, err
+	} else if used != "" {
+		rt.countReleasedAgentAction(ctx, rec, req, kind, used)
+		return agentBudgetVerdict{}, nil
+	}
+	if pending, found, err := rt.deployApprovals.FindPendingAgentHold(ctx, rec.AgentID, hash, now); err != nil || found {
 		return agentBudgetVerdict{Held: &pending}, err
+	}
+	if err := rt.deployApprovals.ExpireStaleAgentHolds(ctx, rec.AgentID, hash, now); err != nil {
+		return agentBudgetVerdict{}, err
 	}
 	id, err := store.NewDeployApprovalID()
 	if err != nil {
@@ -130,14 +175,28 @@ func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req ag
 		RequesterUserID: human, RequesterRecorded: true,
 		CreatedAt: store.FormatAuditTime(t), ExpiresAt: store.FormatAuditTime(t.Add(rt.effectiveDeployApprovalTTL())),
 		Reason:      fmt.Sprintf("over the daily cap of %d %ss", limit, kind),
-		HeldAgentID: rec.AgentID, HeldMethod: req.Method, HeldPath: req.Path,
+		HeldAgentID: rec.AgentID, HeldMethod: req.Method, HeldPath: req.Path, HeldRequestHash: hash,
 	}
 	if err := rt.deployApprovals.SaveDeployApproval(ctx, a); err != nil {
+		// A racing identical request won the unique open-hold index: hand back its approval.
+		if existing, found, ferr := rt.deployApprovals.FindPendingAgentHold(ctx, rec.AgentID, hash, now); ferr == nil && found {
+			return agentBudgetVerdict{Held: &existing}, nil
+		}
 		return agentBudgetVerdict{}, fmt.Errorf("api: hold agent action: %w", err)
 	}
 	rt.notifyApprovalRequested(ctx, a)
 	rt.auditSystemEvent(ctx, "agent:"+rec.AgentName, "agent.action.held", fmt.Sprintf("%s %s held as %s", req.Method, req.Path, id))
 	return agentBudgetVerdict{Held: &a}, nil
+}
+
+// countReleasedAgentAction books a released action against today's usage and audits it with its approval id.
+func (rt *Router) countReleasedAgentAction(ctx context.Context, rec *store.APIToken, req agentRequest, kind, approvalID string) {
+	if budgets, ok := rt.agentBudgets(); ok {
+		if err := budgets.RecordReleasedAgentAction(ctx, rec.AgentID, agentBudgetDay(time.Now()), kind); err != nil {
+			rt.logger.Warn("api: count released agent action failed", slog.String("error", err.Error()), slog.String("approval", approvalID))
+		}
+	}
+	rt.auditSystemEvent(ctx, "agent:"+rec.AgentName, "agent.action.consumed", fmt.Sprintf("%s %s ran on approval %s", req.Method, req.Path, approvalID))
 }
 
 func agentBudgetResourceFor(b store.AgentBudget, now time.Time) agentBudgetResource {
@@ -217,6 +276,21 @@ func newHeldActionResponse(a store.DeployApproval) heldActionResponse {
 }
 
 var errHoldNeedsPerson = &deployApprovalDecisionError{http.StatusForbidden, "a held agent action can only be decided by a signed in person or a non-agent API token, never by an agent or a chat channel"}
+
+var errHoldNeedsOwner = &deployApprovalDecisionError{http.StatusForbidden, "a held agent action can only be decided by the agent's owner or an admin, signed in"}
+
+// heldDeciderAllowed is the same bar as raising the agent's cap: a signed-in owner or admin, never a token.
+func (rt *Router) heldDeciderAllowed(r *http.Request, a store.DeployApproval) bool {
+	callerID, session := rt.currentSessionUserID(r)
+	if !session {
+		return false
+	}
+	if rt.callerIsAdmin(r) {
+		return true
+	}
+	agent, err := rt.agents.GetAgent(r.Context(), a.HeldAgentID)
+	return err == nil && agent.OwnerUserID != "" && agent.OwnerUserID == callerID
+}
 
 // checkHoldDecider stops an agent token, or a chat actor, from deciding a held agent action.
 func (rt *Router) checkHoldDecider(ctx context.Context, a store.DeployApproval, deciderType, deciderID string) error {

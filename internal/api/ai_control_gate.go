@@ -299,7 +299,7 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 	}
 	status := http.StatusForbidden
 	if allowed {
-		verdict, berr := rt.agentBudgetRefusal(ctx, rec, newAgentRequest(r, required))
+		verdict, berr := rt.agentBudgetRefusal(ctx, rec, newAgentRequest(r, required), r)
 		if berr != nil {
 			rt.internalError(w, "api: agent budget check failed", berr, slog.String("token_id", rec.ID))
 			return true

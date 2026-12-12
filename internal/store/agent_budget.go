@@ -97,6 +97,17 @@ func (db *DB) ConsumeAgentAction(ctx context.Context, id, day, kind string, limi
 	return n > 0, nil
 }
 
+// RecordReleasedAgentAction counts an action a person approved past the cap, so used_* shows what really ran.
+func (db *DB) RecordReleasedAgentAction(ctx context.Context, id, day, kind string) error {
+	_, err := db.ExecContext(ctx, `
+		INSERT INTO agent_action_counts (agent_id, day, kind, count) VALUES (?, ?, ?, 1)
+		ON CONFLICT (agent_id, day, kind) DO UPDATE SET count = count + 1`, id, day, kind)
+	if err != nil {
+		return fmt.Errorf("store: record released agent action: %w", err)
+	}
+	return nil
+}
+
 // SetAgentOnExceed stores what happens to an action past the agent's cap.
 func (db *DB) SetAgentOnExceed(ctx context.Context, id, onExceed string) error {
 	if onExceed != AgentOnExceedRefuse && onExceed != AgentOnExceedHold {

@@ -56,6 +56,10 @@ type deployApprovalResource struct {
 	// environment needs more than one distinct approver; omitted otherwise.
 	ApprovalsRequired int `json:"approvals_required,omitempty"`
 	ApprovalsReceived int `json:"approvals_received,omitempty"`
+	// HeldAgentID, HeldMethod and HeldPath show an approver which agent request a hold releases (never the body).
+	HeldAgentID string `json:"held_agent_id,omitempty"`
+	HeldMethod  string `json:"held_method,omitempty"`
+	HeldPath    string `json:"held_path,omitempty"`
 }
 
 func toDeployApprovalResource(a store.DeployApproval) deployApprovalResource {
@@ -66,6 +70,7 @@ func toDeployApprovalResource(a store.DeployApproval) deployApprovalResource {
 		ApprovedByType: a.ApprovedByType, ApprovedBy: a.ApprovedBy, ApprovedByName: a.ApprovedByName,
 		Reason: a.Reason, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt, DecidedAt: a.DecidedAt,
 		FreezeOverride: a.FreezeOverride, Pull: a.Pull, IncludeEnv: a.IncludeEnv,
+		HeldAgentID: a.HeldAgentID, HeldMethod: a.HeldMethod, HeldPath: a.HeldPath,
 	}
 }
 
@@ -370,6 +375,10 @@ func (rt *Router) loadDecidableApproval(w http.ResponseWriter, r *http.Request, 
 		rt.writeApprovalDecideError(w, "api: load deploy approval failed", id, err)
 		return store.DeployApproval{}, false
 	}
+	if a.Action == store.DeployApprovalActionAgentHold && !rt.heldDeciderAllowed(r, a) {
+		rt.writeApprovalDecideError(w, "api: load deploy approval failed", id, errHoldNeedsOwner)
+		return store.DeployApproval{}, false
+	}
 	return a, true
 }
 
@@ -440,6 +449,10 @@ func (rt *Router) applyAndDecideApproval(ctx context.Context, a store.DeployAppr
 	if gate.image != "" {
 		// Deploy the digest every approver saw, not whatever the tag points at now.
 		a.Image = gate.image
+	}
+	if a.Action == store.DeployApprovalActionAgentHold {
+		// The audit of a release names who released it, which only the claim knows.
+		a.ApprovedByType, a.ApprovedBy, a.ApprovedByName = deciderType, deciderID, deciderName
 	}
 	resp, err := rt.applyClaimedApproval(ctx, a)
 	if gate.multi {

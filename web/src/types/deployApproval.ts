@@ -32,6 +32,10 @@ export interface DeployApprovalResource {
   // Set when the environment needs more than one distinct approver.
   approvals_required?: number
   approvals_received?: number
+  // Set on a held agent action: which agent, and the request a release lets through.
+  held_agent_id?: string
+  held_method?: string
+  held_path?: string
 }
 
 export interface DeployApprovalListResult {

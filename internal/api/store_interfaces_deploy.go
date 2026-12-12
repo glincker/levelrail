@@ -84,6 +84,7 @@ type DeployApprovalStore interface {
 	ClaimDeployApproval(ctx context.Context, id, approvedByType, approvedBy, approvedByName, claimedAt string) (bool, error)
 	FinishDeployApproval(ctx context.Context, id, claimedAt, decidedAt string) (bool, error)
 	ReleaseDeployApproval(ctx context.Context, id, claimedAt string) (bool, error)
-	FindPendingAgentHold(ctx context.Context, agentID, method, path, now string) (store.DeployApproval, bool, error)
-	UseApprovedAgentHold(ctx context.Context, agentID, method, path, now string) (bool, error)
+	FindPendingAgentHold(ctx context.Context, agentID, requestHash, now string) (store.DeployApproval, bool, error)
+	ExpireStaleAgentHolds(ctx context.Context, agentID, requestHash, now string) error
+	UseApprovedAgentHold(ctx context.Context, agentID, requestHash, now string) (string, error)
 }

@@ -83,6 +83,9 @@ function RequestedBy({
           reason: approval.reason,
         })}
       </span>
+      <span className="font-mono text-xs text-muted-foreground">
+        {approval.held_method} {approval.held_path}
+      </span>
     </span>
   )
 }
