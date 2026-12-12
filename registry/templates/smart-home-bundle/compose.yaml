@@ -6,7 +6,7 @@ services:
       - media:/media
   home-assistant:
     image: ghcr.io/home-assistant/home-assistant:2025.10.2
-    ports: ["8123:8123"]
+    ports: ["8123"]
     depends_on:
       volume-owner:
         condition: service_completed_successfully
@@ -20,7 +20,7 @@ services:
       retries: 3
   mosquitto:
     image: eclipse-mosquitto:2.0.20
-    ports: ["1883:1883"]
+    ports: ["1883"]
     environment:
       MQTT_USER: $SERVICE_USER_MQTT
       MQTT_PASSWORD: $SERVICE_PASSWORD_MQTT
@@ -35,7 +35,7 @@ services:
       start_period: 10s
   nodered:
     image: nodered/node-red:4.1.15-22
-    ports: ["1880:1880"]
+    ports: ["1880"]
     command: ["--settings", "/etc/node-red/settings.js"]
     environment:
       NODE_RED_PASSWORD: $SERVICE_PASSWORD_NODERED

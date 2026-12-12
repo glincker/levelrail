@@ -6,7 +6,7 @@ services:
       - media:/data
   jellyfin:
     image: lscr.io/linuxserver/jellyfin:10.11.8
-    ports: ["8096:8096"]
+    ports: ["8096"]
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -24,7 +24,7 @@ services:
       retries: 3
   sonarr:
     image: lscr.io/linuxserver/sonarr:4.0.12
-    ports: ["8989:8989"]
+    ports: ["8989"]
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -42,7 +42,7 @@ services:
       retries: 3
   radarr:
     image: lscr.io/linuxserver/radarr:6.4.4
-    ports: ["7878:7878"]
+    ports: ["7878"]
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -60,7 +60,7 @@ services:
       retries: 3
   bazarr:
     image: lscr.io/linuxserver/bazarr:1.5.1
-    ports: ["6767:6767"]
+    ports: ["6767"]
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -79,7 +79,7 @@ services:
       start_period: 30s
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:5.0.3
-    ports: ["8080:8080"]
+    ports: ["8080"]
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -107,7 +107,7 @@ services:
       start_period: 20s
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:2.6.5
-    ports: ["9696:9696"]
+    ports: ["9696"]
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -121,7 +121,7 @@ services:
       retries: 3
   jellyseerr:
     image: fallenbagel/jellyseerr:2.7.3
-    ports: ["5055:5055"]
+    ports: ["5055"]
     volumes:
       - jellyseerr_config:/app/config
     healthcheck:
